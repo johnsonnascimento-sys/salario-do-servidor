@@ -16,13 +16,14 @@ interface SubstitutionCardProps {
     eligibleFunctionKeys?: string[];
     functionDetails?: SubstitutionFunctionDetail[];
     calculationReady?: boolean;
+    calculationPending?: boolean;
     competenciaReferencia: string;
     styles: any;
 }
 
 export const SubstitutionCard: React.FC<SubstitutionCardProps> = ({
     entry, updateEntry, functionKeys, eligibleFunctionKeys = [], functionDetails = [],
-    calculationReady = true, competenciaReferencia, styles
+    calculationReady = true, calculationPending = false, competenciaReferencia, styles
 }) => {
     const fieldId = React.useId();
     const irRegime = entry.excluirIR ? 'excluir' : entry.isEA ? 'rra' : 'mensal';
@@ -34,7 +35,8 @@ export const SubstitutionCard: React.FC<SubstitutionCardProps> = ({
     const focusSelectRef = React.useRef(false);
     const selectedFunctions = Object.keys(entry.dias || {});
     const availableFunctions = functionKeys.filter(key => !selectedFunctions.includes(key));
-    const canAdd = calculationReady && availableFunctions.some(key => eligibleFunctionKeys.includes(key));
+    const canEditWhilePending = calculationPending && eligibleFunctionKeys.length > 0;
+    const canAdd = (calculationReady || canEditWhilePending) && availableFunctions.some(key => eligibleFunctionKeys.includes(key));
     const hasManualGross = entry.valorBrutoManual !== undefined;
     const paymentMonth = getCalendarMonthBounds(competenciaReferencia);
     const selections = selectedFunctions.map(key => {
@@ -98,7 +100,8 @@ export const SubstitutionCard: React.FC<SubstitutionCardProps> = ({
                     </div>
                     <p role="status" className="text-body-xs text-neutral-500 dark:text-neutral-400">
                         {hasPendingPeriod ? 'Revise as datas selecionadas para concluir o cálculo.'
-                            : !calculationReady ? 'Atualizando cálculo e funções elegíveis…'
+                            : calculationPending ? 'A apuração do abate-teto está pendente. Você pode ajustar os dias; o resultado só será liberado após resolver essa pendência.'
+                            : !calculationReady ? 'Calculando funções elegíveis…'
                             : functionKeys.length === 0 ? 'Catálogo de funções indisponível para esta simulação.'
                             : !eligibleFunctionKeys.length ? 'Nenhuma função gera diferença de substituição nesta simulação.'
                             : !canAdd ? 'Todas as funções elegíveis já foram adicionadas.'
@@ -117,7 +120,7 @@ export const SubstitutionCard: React.FC<SubstitutionCardProps> = ({
                             ? details.some(detail => detail.elegivel) : eligibleFunctionKeys.includes(key);
                         const fieldPrefix = `${fieldId}-${key}`;
                         const disableDays = !inCatalog || (calculationReady && !eligible);
-                        const daysReadOnly = !calculationReady && !hasPendingPeriod;
+                        const daysReadOnly = !calculationReady && !canEditWhilePending && !hasPendingPeriod;
                         const quantity = Number(entry.dias[key]) || 0;
                         const updateQuantity = (value: number) => updateEntry(entry.id, {
                             dias: { ...entry.dias, [key]: Number.isFinite(value) ? Math.max(0, value) : 0 }
@@ -174,7 +177,7 @@ export const SubstitutionCard: React.FC<SubstitutionCardProps> = ({
                                 <div className="min-w-0 text-body-xs text-neutral-600 dark:text-neutral-400">
                                     <span className="block">{hasManualGross ? 'Subtotal por dias (referência)' : 'Subtotal bruto'}</span>
                                     <output aria-label={`${key.toUpperCase()} — Subtotal bruto`} className="block py-3 font-mono font-semibold text-neutral-800 dark:text-neutral-200 break-words">
-                                        {selection?.error ? 'Datas a revisar' : !calculationReady ? (hasPendingPeriod ? 'Aguardando revisão…' : 'Atualizando…') : details.length
+                                        {selection?.error ? 'Datas a revisar' : !calculationReady ? (calculationPending ? 'Apuração pendente' : hasPendingPeriod ? 'Aguardando revisão…' : 'Calculando…') : details.length
                                             ? subtotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : hasManualGross ? 'Sem subtotal de referência' : 'Aguardando cálculo…'}
                                     </output>
                                 </div>

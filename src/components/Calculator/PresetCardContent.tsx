@@ -25,6 +25,7 @@ interface PresetCardContentProps {
     updateSubstitutionEntry: (id: string, patch: Partial<SubstitutionEntry>) => void;
     courtConfig: CourtConfig;
     calculationReady?: boolean;
+    calculationPending?: boolean;
     inputState?: CalculatorState;
     onVacationEditingChange?: (editing: boolean) => void;
     onThirteenthEditingChange?: (editing: boolean) => void;
@@ -45,6 +46,7 @@ export const PresetCardContent: React.FC<PresetCardContentProps> = ({
     updateSubstitutionEntry,
     courtConfig,
     calculationReady = false,
+    calculationPending = false,
     inputState,
     onVacationEditingChange,
     onThirteenthEditingChange,
@@ -126,6 +128,7 @@ export const PresetCardContent: React.FC<PresetCardContentProps> = ({
                 entry={substitutionEntry}
                 updateEntry={updateSubstitutionEntry}
                 calculationReady={calculationReady}
+                calculationPending={calculationPending}
                 eligibleFunctionKeys={state.substitutionCalculatedEntries?.find(item => item.id === substitutionEntry.id)?.funcoesSubstituicaoElegiveis}
                 functionDetails={state.substitutionCalculatedEntries?.find(item => item.id === substitutionEntry.id)?.detalhamentoPorFuncao}
                 functionKeys={functionKeys}

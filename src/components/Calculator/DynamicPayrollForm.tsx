@@ -686,6 +686,7 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
                             updateSubstitutionEntry={updateSubstitutionEntry}
                             courtConfig={courtConfig}
                             lines={getPresetGrossLines(instance)}
+                            calculationPending={state.abateTetoMemory?.status === 'pending'}
                             calculationReady={calculationReady}
                         />
                     </div>

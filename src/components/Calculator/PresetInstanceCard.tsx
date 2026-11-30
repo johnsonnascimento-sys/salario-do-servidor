@@ -40,6 +40,7 @@ interface PresetInstanceCardProps {
     courtConfig: CourtConfig;
     lines: PresetGrossLine[];
     calculationReady?: boolean;
+    calculationPending?: boolean;
     editor?: RubricEditorControls;
 }
 
@@ -141,6 +142,7 @@ export const PresetInstanceCard: React.FC<PresetInstanceCardProps> = ({
     courtConfig,
     lines,
     calculationReady = false,
+    calculationPending = false,
     editor
 }) => {
     const headerInfo = getPresetHeaderInfo(instance.presetId, courtConfig, presetLabel, instance, state);
@@ -198,6 +200,7 @@ export const PresetInstanceCard: React.FC<PresetInstanceCardProps> = ({
             <PresetCardContent
                 instance={instance}
                 calculationReady={calculationReady}
+                calculationPending={calculationPending}
                 inputState={inputState}
                 onVacationEditingChange={setVacationEditing}
                 onThirteenthEditingChange={setThirteenthEditing}
