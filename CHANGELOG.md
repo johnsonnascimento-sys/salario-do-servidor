@@ -1,3 +1,7 @@
+## Abate-teto estimado por padrão na substituição da JMU — 30/11/2026
+
+- A calculadora aplica automaticamente o critério de estimativa nas substituições elegíveis do piloto da JMU (desde 11/2026). O excesso reduz o crédito de substituição na apuração do IRRF e preserva a base de RPPS. O card **Abate-teto constitucional** permite desativar ou reativar a estimativa. Veja o [critério e suas fontes](src/docs/regras/TETO_REMUNERATORIO.md#estimativa-automática-na-substituição-da-jmu).
+
 ## Estimativa de abate-teto na substituição da JMU — 30/11/2026
 
 - Nas competências cobertas pelo piloto desde 11/2026, a opção de estimativa abate o excesso da substituição tributável no IR mensal sem reduzir a base de RPPS, no recorte descrito em [Teto remuneratório](src/docs/regras/TETO_REMUNERATORIO.md). A ajuda explica a ordem das retenções do Tema 639 do STF e a analogia com o Parecer AGU nº 001/2020, itens 115 a 118. A estimativa aparece em tela com rótulo próprio.

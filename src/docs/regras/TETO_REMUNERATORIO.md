@@ -24,7 +24,7 @@ A matriz comum fica em `power_config`, chave `abate_teto_rules`, no PJU, com có
 | Exclusões | `abono`, `auxAlimentacao`, `auxPreEscolar`, `auxTransporte`, `diarias`, `indenizacaoTransporte` | Art. 4º, I, III e IV, conforme o dispositivo de cada código |
 | Apuração própria | `ferias`, `decimoTerceiro`, `horasExtras` | Art. 3º, I a IV |
 
-O valor do abate é o excesso da soma mensal classificada sobre o teto da competência, calculado em centavos. O motor retira o excesso das bases de IRRF e RPPS antes das retenções quando todas as parcelas atingidas integram essas duas bases. O limite do RGPS, quando aplicável ao RPPS, é observado na etapa previdenciária. O abono de permanência acompanha a contribuição previdenciária apurada. Excesso com incidências distintas mantém a apuração pendente até existir critério documentado de distribuição da redução.
+O valor do abate é o excesso da soma mensal classificada sobre o teto da competência, calculado em centavos. O motor retira o excesso das bases de IRRF e RPPS antes das retenções quando todas as parcelas atingidas integram essas duas bases. O limite do RGPS, quando aplicável ao RPPS, é observado na etapa previdenciária. O abono de permanência acompanha a contribuição previdenciária apurada. Excesso com incidências distintas mantém a apuração definitiva pendente até existir critério documentado de distribuição da redução.
 
 ### Distribuição do excesso com incidências distintas
 
@@ -32,9 +32,11 @@ O Tema 639 do STF e o art. 9º do ATN STM nº 863/2025 fixam a ordem das retenç
 
 Quando a composição inteira estiver apurada, o card mostra base, teto e excesso, ainda que a distribuição esteja pendente. Os dias de substituição continuam editáveis. Para adotar um critério definitivo de distribuição, é necessário obter orientação formal do órgão pagador sobre a imputação do excesso e seus reflexos nas bases de IRRF e RPPS, com competência e exemplo de folha.
 
-### Estimativa opcional na substituição da JMU
+### Estimativa automática na substituição da JMU
 
-Nas competências cobertas pelo piloto da JMU (a partir de 11/2026), a opção **Estimar com substituição desta competência** permite simular um único lançamento positivo de substituição tributável no IR mensal, sem incidência de RPPS, com a composição padrão e sem opção de contribuição sobre FC/CJ. A opção exige que todo o excesso possa ser abatido da substituição e que as demais parcelas da base tenham incidência simultânea de IRRF e RPPS. A base de RPPS deve coincidir, em centavos, com a soma sujeita ao teto sem a substituição. Se os dias forem informados por quantidade, a escolha pressupõe que se referem à competência da folha. Períodos históricos, composição personalizada e demais hipóteses fora do recorte continuam sem estimativa.
+Nas competências cobertas pelo piloto da JMU (a partir de 11/2026), o motor estima o abate automaticamente quando há um único lançamento positivo de substituição tributável no IR mensal, sem incidência de RPPS, com a composição padrão e sem opção de contribuição sobre FC/CJ. Todo o excesso deve caber no crédito da substituição e as demais parcelas da base devem ter incidência simultânea de IRRF e RPPS. A base de RPPS deve coincidir, em centavos, com a soma sujeita ao teto sem a substituição. Os dias informados por quantidade são tratados como da competência da folha. Períodos históricos, composição personalizada e demais hipóteses fora do recorte continuam sem estimativa.
+
+No card **Abate-teto constitucional**, em **Descontos**, o usuário pode desativar ou reativar a estimativa para a simulação. A escolha continua em vigor ao editar outros dados da mesma simulação. Com a estimativa desativada, o card informa o excesso identificado e a apuração permanece pendente.
 
 O motor reduz o rendimento tributável mensal da substituição pelo excesso e preserva a base de RPPS. O detalhamento registra um único desconto no total da folha e identifica sua atribuição à substituição. O líquido recebe rótulo de estimativa e fica disponível para conferência em tela. Salvar e exportar exigem uma apuração definitiva.
 

@@ -143,13 +143,15 @@ export async function calculateAbateTeto(
             positiveEntries.length === 1 && !entry.excluirIR && !entry.isEA && !entry.pssIsEA &&
             selectedCandidates.every(component => component.contributes || component.code === 'substituicao') &&
             excess <= substitutionCents && cents(pension.baseRppsIntegral) === monthlyCents - substitutionCents;
-        if (canEstimateSubstitution && params.abateTetoSubstitutionEstimate === true) {
+        if (canEstimateSubstitution && params.abateTetoSubstitutionEstimate !== false) {
             return { ...memory, rppsAfter: pension.baseRppsIntegral, canEstimateSubstitution,
                 substitutionEstimate: { entryId: entry.id } };
         }
         return { ...memory, status: 'pending', amount: 0, rppsAfter: undefined,
             unallocatedExcess: hasSelectedExcluded ? undefined : excess / 100, canEstimateSubstitution,
-            reason: MIXED_INCIDENCE_REASON };
+            reason: canEstimateSubstitution
+                ? 'A estimativa de abate na substituição está desativada nesta simulação.'
+                : MIXED_INCIDENCE_REASON };
     }
     return memory;
 }

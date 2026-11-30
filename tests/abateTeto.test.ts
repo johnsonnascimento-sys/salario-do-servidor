@@ -154,17 +154,22 @@ test('mantém fora do piloto as folhas sem classificação mensal homologada', a
     assert.equal(mixed.rppsAfter, undefined);
 });
 
-test('JMU: a estimativa opcional corta R$ 95,74 da substituição e preserva a base de RPPS', async () => {
+test('JMU: a estimativa padrão corta R$ 95,74 da substituição e preserva a base de RPPS', async () => {
     const config = court('jmu', 4073.63);
     const entry = { id: 'subst-mensal', dias: {}, valorBrutoManual: 36685.22, isEA: false, pssIsEA: false, excluirIR: false };
     const state = input({ substitutionEntries: [entry] });
-    const pending = memory(await calculate(config, state));
+    const disabled = hydrateCalculatorState(JSON.parse(JSON.stringify({ ...state, abateTetoSubstitutionEstimate: false })));
+    assert.equal(disabled.abateTetoSubstitutionEstimate, false);
+    const pending = memory(await calculate(config, disabled));
     assert.equal(pending.status, 'pending');
     assert.equal(pending.canEstimateSubstitution, true);
     assert.equal(pending.unallocatedExcess, 95.74);
 
-    const optedIn = { ...state, abateTetoSubstitutionEstimate: true };
-    const result = await calculate(config, optedIn);
+    assert.match(pending.reason ?? '', /desativada/);
+    const belowLimit = memory(await calculate(config, { ...disabled, substitutionEntries: [{ ...entry, valorBrutoManual: 100 }] }));
+    assert.equal(belowLimit.status, 'ready');
+    assert.equal(belowLimit.substitutionEstimate, undefined);
+    const result = await calculate(config, state);
     const estimate = memory(result);
     const baseline = await calculate(config);
     assert.deepEqual(estimate.substitutionEstimate, { entryId: entry.id });
@@ -175,7 +180,13 @@ test('JMU: a estimativa opcional corta R$ 95,74 da substituição e preserva a b
     assert.equal(estimate.rppsBefore, estimate.rppsAfter);
     assert.equal(round(result.breakdown.substituicaoIrMensal), round(result.breakdown.irrf - baseline.breakdown.irrf));
     assert.equal(round(result.netSalary + result.totalDeductions), 46461.93);
-    assert.equal(hydrateCalculatorState(optedIn).abateTetoSubstitutionEstimate, true);
+    assert.equal(hydrateCalculatorState(state).abateTetoSubstitutionEstimate, undefined);
+    const enabled = hydrateCalculatorState({ ...state, abateTetoSubstitutionEstimate: true });
+    assert.equal(enabled.abateTetoSubstitutionEstimate, true);
+    assert.deepEqual(memory(await calculate(config, enabled)), estimate);
+    const historical = input({ substitutionEntries: [{ ...entry, dias: { fc1: 1 },
+        periodosPorFuncao: { fc1: { modo: 'avulsos', diasAvulsos: ['2026-10-31'] } } }] });
+    assert.equal(memory(await calculate(config, historical)).status, 'out_of_scope');
 
     const invalidCases: Partial<CalculatorState>[] = [
         { substitutionEntries: [{ ...entry, excluirIR: true }] },
@@ -185,12 +196,12 @@ test('JMU: a estimativa opcional corta R$ 95,74 da substituição e preserva a b
         { abateTetoComposicao: { gaj: false }, substitutionEntries: [{ ...entry, valorBrutoManual: 46000 }] },
     ];
     for (const patch of invalidCases) {
-        const invalid = memory(await calculate(config, { ...optedIn, ...patch }));
+        const invalid = memory(await calculate(config, { ...state, ...patch }));
         assert.equal(invalid.status, 'pending');
         assert.equal(invalid.substitutionEstimate, undefined);
     }
-    assert.equal(memory(await calculate(court('cjf', 4073.63), optedIn)).status, 'pending');
-    assert.equal(memory(await calculate(court('jmu', 20000), optedIn)).status, 'pending');
+    assert.equal(memory(await calculate(court('cjf', 4073.63), state)).status, 'pending');
+    assert.equal(memory(await calculate(court('jmu', 20000), state)).status, 'pending');
 });
 
 test('holerite e exportações registram o abate uma vez, com memória e bloqueio de incidências mistas', async () => {
@@ -238,19 +249,19 @@ test('holerite e exportações registram o abate uma vez, com memória e bloquei
     }
 });
 
-test('card oferece estimativa para a competência e permite desativá-la', async () => {
+test('card mostra a estimativa padrão e permite desativá-la e reativá-la', async () => {
     const config = court('jmu', 4073.63);
     const entry = { id: 'subst-mensal', dias: {}, valorBrutoManual: 36685.22, isEA: false, pssIsEA: false, excluirIR: false };
     const state = input({ substitutionEntries: [entry] });
-    const pending = memory(await calculate(config, state));
-    const estimated = memory(await calculate(config, { ...state, abateTetoSubstitutionEstimate: true }));
+    const estimated = memory(await calculate(config, state));
+    const pending = memory(await calculate(config, { ...state, abateTetoSubstitutionEstimate: false }));
     let selected: boolean | undefined;
     const props = {
         styles: {}, onChangeComposicao: () => {},
         onChangeSubstitutionEstimate: (enabled: boolean) => { selected = enabled; },
     };
     let tree!: ReturnType<typeof create>;
-    await act(async () => { tree = create(React.createElement(AbateTetoCard, { ...props, memory: pending, calculationReady: false })); });
+    await act(async () => { tree = create(React.createElement(AbateTetoCard, { ...props, memory: estimated, calculationReady: true })); });
     try {
         const button = (label: string) => {
             const match = tree.root.findAllByType('button').find(item => item.children.join('').includes(label));
@@ -258,13 +269,13 @@ test('card oferece estimativa para a competência e permite desativá-la', async
             return match;
         };
         await act(async () => { button('Editar').props.onClick(); });
-        await act(async () => { button('Estimar com substituição desta competência').props.onClick(); });
-        assert.equal(selected, true);
-        await act(async () => { tree.update(React.createElement(AbateTetoCard, { ...props, memory: estimated, calculationReady: true })); });
         assert.match(JSON.stringify(tree.toJSON()), /Abate-teto estimado/);
         assert.match(JSON.stringify(tree.toJSON()), /base de RPPS foi preservada/);
         await act(async () => { button('Desativar estimativa').props.onClick(); });
         assert.equal(selected, false);
+        await act(async () => { tree.update(React.createElement(AbateTetoCard, { ...props, memory: pending, calculationReady: false })); });
+        await act(async () => { button('Reativar estimativa').props.onClick(); });
+        assert.equal(selected, true);
     } finally {
         act(() => tree.unmount());
     }

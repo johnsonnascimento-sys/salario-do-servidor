@@ -348,7 +348,6 @@ export default function Calculator() {
         kind: 'element', step: CALCULATOR_STEP.discounts, elementId: 'abate-teto-card'
     });
     const isCeilingPending = calculationStatus === 'ceiling_pending';
-    const canEstimateSubstitution = effectiveState.abateTetoMemory?.canEstimateSubstitution;
     const resultLabel = isCeilingEstimate ? 'Líquido com abate estimado'
         : dailiesResultRows.length > 0 ? 'Total estimado' : 'Líquido do holerite';
     const pendingActionClass = step === CALCULATOR_STEP.result
@@ -428,7 +427,7 @@ export default function Calculator() {
                             <span>{displayCalculationError || 'Abate-teto pendente: revise as parcelas incluídas na base do teto.'}</span>
                         </p>
                         <button type="button" className="min-h-11 font-semibold underline underline-offset-4" onClick={reviewCeilingAssessment}>
-                            {canEstimateSubstitution ? 'Ver opção de estimativa' : 'Revisar abate-teto'}
+                            Revisar abate-teto
                         </button>
                     </div>}
                     <DynamicPayrollForm
@@ -494,13 +493,11 @@ export default function Calculator() {
                         <div className="space-y-3 bg-white px-4 py-4 text-body dark:bg-neutral-800 sm:px-6">
                             <p>{displayCalculationError}</p>
                             <p className="text-body-sm text-neutral-600 dark:text-neutral-300">
-                                {canEstimateSubstitution
-                                    ? 'Se a substituição ocorreu nesta competência, abra o card de abate-teto em Descontos para estimar o líquido.'
-                                    : 'Abra o card de abate-teto em Descontos para conferir as parcelas que compõem a base.'}
+                                Abra o card de abate-teto em Descontos para revisar a apuração.
                             </p>
                             <div>
                                 <button type="button" onClick={reviewCeilingAssessment} className="min-h-11 rounded-lg bg-secondary-800 px-4 font-semibold text-white hover:bg-secondary-900">
-                                    {canEstimateSubstitution ? 'Ver opção de estimativa' : 'Revisar abate-teto'}
+                                    Revisar abate-teto
                                 </button>
                             </div>
                         </div>

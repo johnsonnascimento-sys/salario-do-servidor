@@ -67,8 +67,9 @@ export const AbateTetoCard: React.FC<AbateTetoCardProps> = ({
                         Parecer AGU nº 001/2020, itens 115 a 118
                     </a>{' '}
                     orienta preservar a base previdenciária quando o excesso decorre de honorários que já ficam fora dela.
-                    Por analogia, esta estimativa atribui todo o excesso à substituição mensal sem RPPS, quando ela é a única parcela que gera a diferença de incidência e absorve todo o corte.
-                    O IRRF considera a remuneração após o abate. O valor é uma simulação, sujeita ao critério da folha.
+                    Por analogia, a calculadora estima automaticamente o abate na substituição mensal sem RPPS quando ela é a única parcela com incidência diferente e absorve todo o excesso.
+                    O IRRF considera a remuneração após o abate. Se os dias forem informados por quantidade, a estimativa considera que todos pertencem à competência da folha.
+                    O resultado é uma estimativa sujeita ao critério da folha. Você pode desativá-la neste card.
                 </p>
             </div>
         ),
@@ -143,7 +144,7 @@ export const AbateTetoCard: React.FC<AbateTetoCardProps> = ({
                     {memory.status === 'pending' && (
                         <div role="status" className="space-y-1.5 rounded-lg bg-warning-50 p-3 text-body-xs text-warning-800 dark:bg-warning-900/30 dark:text-warning-200">
                             <p>{memory.reason}</p>
-                            {memory.unallocatedExcess !== undefined && (
+                            {memory.unallocatedExcess !== undefined && !memory.canEstimateSubstitution && (
                                 <p>
                                     O excesso está identificado. As retenções e o líquido dependem da confirmação de quais parcelas o desconto reduz.
                                 </p>
@@ -181,12 +182,12 @@ export const AbateTetoCard: React.FC<AbateTetoCardProps> = ({
                             <p className="text-body-sm">
                                 {isEstimate
                                     ? 'O excesso foi abatido da substituição. A base de RPPS foi preservada. O líquido é estimado.'
-                                    : 'Se a substituição se refere integralmente a esta competência, você pode estimar o líquido abatendo o excesso da substituição.'}
+                                    : 'Reative a estimativa se toda a substituição se refere à competência da folha.'}
                             </p>
                             <button type="button"
                                 onClick={() => onChangeSubstitutionEstimate(!isEstimate)}
                                 className="min-h-11 rounded-lg border border-neutral-300 px-4 py-2 text-body-sm font-semibold dark:border-neutral-600">
-                                {isEstimate ? 'Desativar estimativa' : 'Estimar com substituição desta competência'}
+                                {isEstimate ? 'Desativar estimativa' : 'Reativar estimativa'}
                             </button>
                         </div>
                     )}

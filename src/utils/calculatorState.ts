@@ -191,7 +191,9 @@ export const hydrateCalculatorState = (snapshot: unknown, savedRows: PayslipResu
         ...INITIAL_STATE,
         ...safeSnapshot,
         abateTetoVersion: safeSnapshot.abateTetoVersion === 1 ? 1 as const : undefined,
-        abateTetoSubstitutionEstimate: safeSnapshot.abateTetoSubstitutionEstimate === true ? true : undefined,
+        abateTetoSubstitutionEstimate: typeof safeSnapshot.abateTetoSubstitutionEstimate === 'boolean'
+            ? safeSnapshot.abateTetoSubstitutionEstimate
+            : undefined,
         abateTetoComposicao: safeSnapshot.abateTetoComposicao && typeof safeSnapshot.abateTetoComposicao === 'object' && !Array.isArray(safeSnapshot.abateTetoComposicao)
             ? Object.fromEntries(
                 Object.entries(safeSnapshot.abateTetoComposicao)

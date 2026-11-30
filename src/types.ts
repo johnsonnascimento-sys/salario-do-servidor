@@ -285,6 +285,7 @@ export interface SubstitutionEntry {
 export interface CalculatorState {
   abateTetoVersion?: 1;
   abateTetoComposicao?: Record<string, boolean>;
+  /** Undefined uses the default estimate when eligible. False disables it for this simulation. */
   abateTetoSubstitutionEstimate?: boolean;
   abateTetoMemory?: AbateTetoMemory;
   commissionProfile?: ExternalCommissionProfile;
