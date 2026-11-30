@@ -11,6 +11,7 @@ interface MobileResultsBarProps {
     onOpenPayslips?: () => void;
     onClearCalculator?: () => void;
     calculationReady?: boolean;
+    canSaveOrExport?: boolean;
     resultMessage?: string;
     resultLabel?: string;
     savingPayslip?: boolean;
@@ -18,7 +19,8 @@ interface MobileResultsBarProps {
 
 export const MobileResultsBar: React.FC<MobileResultsBarProps> = ({
     liquido, onExportPDF, onExportExcel, onSavePayslip, onOpenPayslips, onClearCalculator,
-    calculationReady = true, resultMessage = 'Calculando...', resultLabel = 'Líquido do holerite', savingPayslip = false,
+    calculationReady = true, canSaveOrExport = calculationReady, resultMessage = 'Calculando...',
+    resultLabel = 'Líquido do holerite', savingPayslip = false,
 }) => {
     const [isAccordionOpen, setIsAccordionOpen] = useState(false);
     const panelId = useId();
@@ -46,9 +48,9 @@ export const MobileResultsBar: React.FC<MobileResultsBarProps> = ({
                     <div className="grid grid-cols-2 gap-2">
                         <button type="button" onClick={onClearCalculator} className={actionClass}><RotateCcw size={18} aria-hidden="true" />Limpar</button>
                         <button type="button" onClick={onOpenPayslips} className={actionClass}><User size={18} aria-hidden="true" />Holerites</button>
-                        <button type="button" onClick={onSavePayslip} disabled={!calculationReady || savingPayslip} className={actionClass}><Save size={18} aria-hidden="true" />{savingPayslip ? 'Salvando...' : 'Salvar'}</button>
-                        <button type="button" onClick={onExportPDF} disabled={!calculationReady} className={actionClass}><FileText size={18} aria-hidden="true" />PDF</button>
-                        <button type="button" onClick={onExportExcel} disabled={!calculationReady} className={actionClass}><TableIcon size={18} aria-hidden="true" />Excel</button>
+                        <button type="button" onClick={onSavePayslip} disabled={!canSaveOrExport || savingPayslip} className={actionClass}><Save size={18} aria-hidden="true" />{savingPayslip ? 'Salvando...' : 'Salvar'}</button>
+                        <button type="button" onClick={onExportPDF} disabled={!canSaveOrExport} className={actionClass}><FileText size={18} aria-hidden="true" />PDF</button>
+                        <button type="button" onClick={onExportExcel} disabled={!canSaveOrExport} className={actionClass}><TableIcon size={18} aria-hidden="true" />Excel</button>
                     </div>
                     <div className="flex justify-center border-t border-secondary-800 pt-2"><VersionBadge /></div>
                 </div>

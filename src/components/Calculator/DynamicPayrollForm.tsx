@@ -635,6 +635,7 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
                     memory={state.abateTetoMemory}
                     composicao={inputState.abateTetoComposicao}
                     onChangeComposicao={next => update('abateTetoComposicao', next)}
+                    onChangeSubstitutionEstimate={enabled => update('abateTetoSubstitutionEstimate', enabled)}
                     styles={styles}
                     calculationReady={calculationReady}
                 />

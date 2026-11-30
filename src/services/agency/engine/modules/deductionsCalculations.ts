@@ -187,8 +187,9 @@ export async function calculateDeductions(
     }
 
     const reduction = abateTeto?.status === 'ready' ? abateTeto.amount : 0;
+    const substitutionReduction = abateTeto?.substitutionEstimate ? reduction : 0;
     const basePssBefore = pensionContext?.baseRppsIntegral || 0;
-    const basePSS = Math.max(0, basePssBefore - reduction);
+    const basePSS = Math.max(0, basePssBefore - (reduction - substitutionReduction));
     if (abateTeto?.status === 'ready') {
         abateTeto.rppsBefore = basePssBefore;
         abateTeto.rppsAfter = basePSS;
@@ -350,7 +351,7 @@ export async function calculateDeductions(
         overtimeIr += overtimeIrMensal;
     }
 
-    const substMensalBase = substitutionMensalBase;
+    const substMensalBase = Math.max(0, substitutionMensalBase - substitutionReduction);
     if (substMensalBase > 0) {
         const irSemSubst = taxWithoutIncome(substMensalBase);
         substitutionIrMensal = Math.max(0, irMensal - irSemSubst);

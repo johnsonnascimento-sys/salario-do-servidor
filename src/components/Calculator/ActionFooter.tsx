@@ -12,6 +12,7 @@ interface ActionFooterProps {
     savingPayslip?: boolean;
     onClearCalculator?: () => void;
     calculationReady?: boolean;
+    canSaveOrExport?: boolean;
     resultMessage?: string;
     resultLabel?: string;
     errorDetail?: string | null;
@@ -19,7 +20,7 @@ interface ActionFooterProps {
 
 export const ActionFooter: React.FC<ActionFooterProps> = ({
     state, onExportPDF, onExportExcel, onSavePayslip, onOpenPayslips, savingPayslip,
-    onClearCalculator, calculationReady = true, resultMessage = 'Calculando...',
+    onClearCalculator, calculationReady = true, canSaveOrExport = calculationReady, resultMessage = 'Calculando...',
     resultLabel = 'Líquido do holerite', errorDetail,
 }) => {
     const exportMenu = useRef<HTMLDetailsElement>(null);
@@ -45,7 +46,7 @@ export const ActionFooter: React.FC<ActionFooterProps> = ({
                 <div className="flex items-center gap-2">
                     <button type="button" onClick={onClearCalculator} className={buttonClass}><RotateCcw size={18} aria-hidden="true" />Limpar</button>
                     <button type="button" onClick={onOpenPayslips} className={buttonClass}><User size={18} aria-hidden="true" />Holerites</button>
-                    <button type="button" title="Salvar na minha área" onClick={onSavePayslip} disabled={savingPayslip || !calculationReady} className={buttonClass}>
+                    <button type="button" title="Salvar na minha área" onClick={onSavePayslip} disabled={savingPayslip || !canSaveOrExport} className={buttonClass}>
                         <Save size={18} aria-hidden="true" />{savingPayslip ? 'Salvando...' : 'Salvar'}
                     </button>
                     <details ref={exportMenu} className="relative" onKeyDown={event => {
@@ -60,8 +61,8 @@ export const ActionFooter: React.FC<ActionFooterProps> = ({
                             <Download size={18} aria-hidden="true" />Exportar<ChevronDown size={16} aria-hidden="true" />
                         </summary>
                         <div className="absolute bottom-full right-0 mb-3 w-52 space-y-1 rounded-xl border border-neutral-200 bg-white p-2 text-neutral-800 shadow-xl dark:border-neutral-600 dark:bg-neutral-800 dark:text-white">
-                            <button type="button" title="Exportar PDF/Holerite" onClick={() => exportFile(onExportPDF)} disabled={!calculationReady} className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-body font-semibold hover:bg-neutral-100 disabled:opacity-50 dark:hover:bg-neutral-700"><FileText size={18} aria-hidden="true" />PDF / Holerite</button>
-                            <button type="button" title="Exportar Excel" onClick={() => exportFile(onExportExcel)} disabled={!calculationReady} className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-body font-semibold hover:bg-neutral-100 disabled:opacity-50 dark:hover:bg-neutral-700"><TableIcon size={18} aria-hidden="true" />Excel</button>
+                            <button type="button" title="Exportar PDF/Holerite" onClick={() => exportFile(onExportPDF)} disabled={!canSaveOrExport} className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-body font-semibold hover:bg-neutral-100 disabled:opacity-50 dark:hover:bg-neutral-700"><FileText size={18} aria-hidden="true" />PDF / Holerite</button>
+                            <button type="button" title="Exportar Excel" onClick={() => exportFile(onExportExcel)} disabled={!canSaveOrExport} className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-body font-semibold hover:bg-neutral-100 disabled:opacity-50 dark:hover:bg-neutral-700"><TableIcon size={18} aria-hidden="true" />Excel</button>
                         </div>
                     </details>
                 </div>

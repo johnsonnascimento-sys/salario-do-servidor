@@ -8,6 +8,7 @@ interface AbateTetoCardProps {
     memory?: AbateTetoMemory;
     composicao?: Record<string, boolean>;
     onChangeComposicao: (next: Record<string, boolean> | undefined) => void;
+    onChangeSubstitutionEstimate?: (enabled: boolean) => void;
     styles: any;
     calculationReady: boolean;
 }
@@ -18,6 +19,7 @@ export const AbateTetoCard: React.FC<AbateTetoCardProps> = ({
     memory,
     composicao,
     onChangeComposicao,
+    onChangeSubstitutionEstimate,
     styles,
     calculationReady,
 }) => {
@@ -29,6 +31,7 @@ export const AbateTetoCard: React.FC<AbateTetoCardProps> = ({
     const items = memory.composicaoBase ?? [];
     const canCustomize = items.length > 0 && memory.status !== 'out_of_scope';
     const displayedAmount = memory.status === 'ready' ? memory.amount : memory.unallocatedExcess;
+    const isEstimate = memory.status === 'ready' && Boolean(memory.substitutionEstimate);
     const help = {
         label: 'Informações legais e constitucionais sobre o abate-teto',
         content: (
@@ -56,7 +59,16 @@ export const AbateTetoCard: React.FC<AbateTetoCardProps> = ({
                     <a className="underline" href="https://portal.stf.jus.br/jurisprudenciaRepercussao/tema.asp?num=639" target="_blank" rel="noreferrer">
                         Tema 639 do STF
                     </a>
-                    , o excesso acima do teto é deduzido das bases de RPPS e IRRF antes da apuração dos tributos quando todas as parcelas atingidas integram essas duas bases.
+                    , compara-se a remuneração bruta com o teto antes de calcular o IRRF e o RPPS. O julgamento tratou da ordem desses descontos.
+                </p>
+                <p>
+                    <strong>Estimativa na substituição:</strong> O{' '}
+                    <a className="underline" href="https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3030249&amp;filename=Tramitacao-RIC+4316%2F2025#page=36" target="_blank" rel="noreferrer">
+                        Parecer AGU nº 001/2020, itens 115 a 118
+                    </a>{' '}
+                    orienta preservar a base previdenciária quando o excesso decorre de honorários que já ficam fora dela.
+                    Por analogia, esta estimativa atribui todo o excesso à substituição mensal sem RPPS, quando ela é a única parcela que gera a diferença de incidência e absorve todo o corte.
+                    O IRRF considera a remuneração após o abate. O valor é uma simulação, sujeita ao critério da folha.
                 </p>
             </div>
         ),
@@ -102,7 +114,7 @@ export const AbateTetoCard: React.FC<AbateTetoCardProps> = ({
                 icon={Gauge}
                 discount
                 amount={memory.status === 'ready' ? { value: memory.amount, kind: 'discount' } : undefined}
-                notice={memory.status === 'pending' ? 'Apuração pendente' : memory.isCustomized ? 'Personalizado' : undefined}
+                notice={isEstimate ? 'Estimativa por analogia' : memory.status === 'pending' ? 'Apuração pendente' : memory.isCustomized ? 'Personalizado' : undefined}
                 help={help}
                 panelId="abate-teto-panel"
                 onEdit={() => setExpanded(true)}
@@ -155,12 +167,27 @@ export const AbateTetoCard: React.FC<AbateTetoCardProps> = ({
                             </div>
                             <div>
                                 <span className="block text-body-xs text-neutral-500 dark:text-neutral-400">
-                                    {memory.status === 'ready' ? 'Abate-teto apurado' : 'Excesso acima do teto'}
+                                    {isEstimate ? 'Abate-teto estimado' : memory.status === 'ready' ? 'Abate-teto apurado' : 'Excesso acima do teto'}
                                 </span>
                                 <span className="font-mono text-body font-semibold text-error-700 dark:text-error-300">
                                     {formatBRL(displayedAmount)}
                                 </span>
                             </div>
+                        </div>
+                    )}
+
+                    {memory.canEstimateSubstitution && onChangeSubstitutionEstimate && (
+                        <div className="space-y-2 rounded-lg bg-neutral-50 p-3 dark:bg-neutral-900/50">
+                            <p className="text-body-sm">
+                                {isEstimate
+                                    ? 'O excesso foi abatido da substituição. A base de RPPS foi preservada. O líquido é estimado.'
+                                    : 'Se a substituição se refere integralmente a esta competência, você pode estimar o líquido abatendo o excesso da substituição.'}
+                            </p>
+                            <button type="button"
+                                onClick={() => onChangeSubstitutionEstimate(!isEstimate)}
+                                className="min-h-11 rounded-lg border border-neutral-300 px-4 py-2 text-body-sm font-semibold dark:border-neutral-600">
+                                {isEstimate ? 'Desativar estimativa' : 'Estimar com substituição desta competência'}
+                            </button>
                         </div>
                     )}
 

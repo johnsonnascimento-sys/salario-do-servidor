@@ -4,6 +4,7 @@ import type { IAgencyCalculationParams } from '../types';
 import { calculateBaseComponents } from './baseCalculations';
 import { calculateMonthlyPensionContext } from './pensionContext';
 import { resolveCalendarDays } from '../../../../utils/calendarDaySelection';
+import type { SubstitutionResult } from './substitutionCalculations';
 
 const cents = (value: number) => Math.round((value + Number.EPSILON) * 100);
 const MIXED_INCIDENCE_REASON = 'Apuração pendente: falta confirmar como distribuir o excesso entre parcelas com incidências distintas de IRRF e RPPS.';
@@ -28,7 +29,7 @@ const onDate = <T extends Version>(versions: T[] | undefined, date: string): T |
 /** Resolves only the reviewed, single-employment monthly pilot. */
 export async function calculateAbateTeto(
     params: IAgencyCalculationParams,
-    substitution: { total: number; entries: Array<{ isEA: boolean; pssIsEA: boolean }> },
+    substitution: SubstitutionResult,
     overtimeAmount: number,
 ): Promise<AbateTetoMemory | undefined> {
     if (params.abateTetoVersion !== 1 || params.agencyConfig?.abateTetoActivation === undefined) return undefined;
@@ -135,8 +136,20 @@ export async function calculateAbateTeto(
         // Excluded items selected by the user have not been evaluated at this point.
         const hasSelectedExcluded = Object.entries(params.abateTetoComposicao ?? {})
             .some(([code, selected]) => selected && rule.rubrics[code]?.kind === 'excluded');
+        const positiveEntries = substitution.entries.filter(entry => entry.total > 0);
+        const entry = positiveEntries[0];
+        const substitutionCents = cents(substitution.total);
+        const canEstimateSubstitution = params.orgSlug === 'jmu' && !isCustomized && !hasSelectedExcluded && !params.pssSobreFC &&
+            positiveEntries.length === 1 && !entry.excluirIR && !entry.isEA && !entry.pssIsEA &&
+            selectedCandidates.every(component => component.contributes || component.code === 'substituicao') &&
+            excess <= substitutionCents && cents(pension.baseRppsIntegral) === monthlyCents - substitutionCents;
+        if (canEstimateSubstitution && params.abateTetoSubstitutionEstimate === true) {
+            return { ...memory, rppsAfter: pension.baseRppsIntegral, canEstimateSubstitution,
+                substitutionEstimate: { entryId: entry.id } };
+        }
         return { ...memory, status: 'pending', amount: 0, rppsAfter: undefined,
-            unallocatedExcess: hasSelectedExcluded ? undefined : excess / 100, reason: MIXED_INCIDENCE_REASON };
+            unallocatedExcess: hasSelectedExcluded ? undefined : excess / 100, canEstimateSubstitution,
+            reason: MIXED_INCIDENCE_REASON };
     }
     return memory;
 }
@@ -158,6 +171,9 @@ export function appendExcludedCeilingComponents(
         if (!Number.isFinite(value) || value < 0 || classification?.kind !== 'excluded' || !classification.provision) {
             memory.status = 'pending';
             memory.amount = 0;
+            memory.rppsAfter = undefined;
+            memory.substitutionEstimate = undefined;
+            memory.canEstimateSubstitution = false;
             memory.reason = 'Apuração pendente: exclusão sem classificação homologada para ' + (labels[code] || code) + '.';
             return memory;
         }

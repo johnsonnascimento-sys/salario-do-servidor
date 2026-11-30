@@ -46,6 +46,8 @@ export interface AbateTetoMemory {
     limit?: number;
     amount: number;
     unallocatedExcess?: number;
+    canEstimateSubstitution?: boolean;
+    substitutionEstimate?: { entryId: string };
     components?: Array<{ code: string; label: string; amount: number; kind: AbateTetoRubricKind; provision: string }>;
     composicaoBase?: AbateTetoCompositionItem[];
     isCustomized?: boolean;

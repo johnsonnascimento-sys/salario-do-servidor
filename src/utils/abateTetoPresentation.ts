@@ -26,6 +26,9 @@ export function abateTetoAuditRows(memory?: AbateTetoMemory): [string, string][]
     for (const [label, value] of amounts) {
         if (value !== undefined) rows.push([label, formatCurrency(value)]);
     }
+    if (memory.substitutionEstimate) {
+        rows.push(['Critério estimado', 'Excesso integral na substituição. IRRF após o abate e base de RPPS preservada. Analogia ao Parecer AGU nº 001/2020, itens 115 a 118.']);
+    }
     for (const component of memory.components ?? []) {
         rows.push([component.label, formatCurrency(component.amount) + ' · ' +
             classificationLabels[component.kind] + ' · ' + component.provision]);

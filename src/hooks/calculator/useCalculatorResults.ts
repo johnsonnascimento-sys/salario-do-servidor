@@ -35,7 +35,7 @@ export const useCalculatorResults = (
 ) => {
     const inputToken = useMemo(() => ({ state, agencyService, courtConfig, agency }), [
         agencyService,
-        state.mesRef, state.anoRef, state.abateTetoVersion, state.abateTetoComposicao,
+        state.mesRef, state.anoRef, state.abateTetoVersion, state.abateTetoComposicao, state.abateTetoSubstitutionEstimate,
         state.periodo, state.cargo, state.padrao, state.funcao, state.commissionProfile,
         state.aqTituloPerc, state.aqTreinoPerc, state.aqTituloVR, state.aqTreinoVR,
         state.recebeAbono, state.gratEspecificaTipo, state.gratEspecificaValor,
@@ -385,7 +385,9 @@ export const useCalculatorResults = (
         if (effectiveState.ir13 && effectiveState.ir13 > 0) rows.push({ label: 'IMPOSTO DE RENDA-GN(13º) EC', value: effectiveState.ir13, type: 'D' });
         if (!effectiveState.thirteenthMemory && effectiveState.debitoPrimeiraParcela13 > 0) rows.push({ label: 'GRATIFICACAO NATALINA-ADIANT. 1a PARCELA (ABATIMENTO)', value: effectiveState.debitoPrimeiraParcela13, type: 'D', displayGroup: 'thirteenth-advance' });
         if (effectiveState.abateTetoMemory?.status === 'ready' && effectiveState.abateTetoMemory.amount > 0) {
-            rows.push({ label: 'Abate-teto constitucional', type: 'D', value: effectiveState.abateTetoMemory.amount });
+            const label = effectiveState.abateTetoMemory.substitutionEstimate
+                ? 'Abate-teto constitucional (estimado)' : 'Abate-teto constitucional';
+            rows.push({ label, type: 'D', value: effectiveState.abateTetoMemory.amount });
         }
         if (effectiveState.auxTransporteDesc > 0) rows.push({ label: 'COTA-PARTE AUXÍLIO-TRANSPORTE', value: effectiveState.auxTransporteDesc, type: 'D' });
         if (effectiveState.emprestimos > 0) rows.push({ label: 'CONSIGNAÇÕES / EMPRÉSTIMOS', value: effectiveState.emprestimos, type: 'D' });

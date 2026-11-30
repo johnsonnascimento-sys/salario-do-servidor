@@ -1,3 +1,7 @@
+## Estimativa de abate-teto na substituição da JMU — 30/11/2026
+
+- Nas competências cobertas pelo piloto desde 11/2026, a opção de estimativa abate o excesso da substituição tributável no IR mensal sem reduzir a base de RPPS, no recorte descrito em [Teto remuneratório](src/docs/regras/TETO_REMUNERATORIO.md). A ajuda explica a ordem das retenções do Tema 639 do STF e a analogia com o Parecer AGU nº 001/2020, itens 115 a 118. A estimativa aparece em tela com rótulo próprio.
+
 ## Excesso do teto com retenções pendentes — 30/11/2026
 
 - No piloto mensal da JMU e do CJF, a partir de 11/2026, o card mostra o excesso quando a base está apurada e mantém editáveis os dias da substituição. A distribuição do desconto entre rubricas com incidências diferentes de IRRF e RPPS depende de orientação formal da folha. O art. 9º do ATN STM nº 863/2025 e o Tema 639 do STF fixam a ordem das retenções. O art. 2º, II, c, da Resolução CNJ nº 14/2006 inclui a substituição no teto.

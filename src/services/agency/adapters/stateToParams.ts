@@ -40,6 +40,7 @@ export function mapStateToAgencyParams(
         periodo: state.periodo,
         abateTetoVersion: state.abateTetoVersion,
         abateTetoComposicao: state.abateTetoComposicao,
+        abateTetoSubstitutionEstimate: state.abateTetoSubstitutionEstimate,
         commissionProfile: state.commissionProfile,
         cargo: state.cargo,
         padrao: state.padrao,

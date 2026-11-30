@@ -77,26 +77,28 @@ export const useCalculator = () => {
         agency
     );
     const calculationReady = calculationStatus === 'ready' && !loadingAgency && !loadingConfig && !configError && !agencyError;
+    const isCeilingEstimate = calculationReady && Boolean(calculatedState.abateTetoMemory?.substitutionEstimate);
+    const canSaveOrExport = calculationReady && !isCeilingEstimate;
     const effectiveState = { ...resolvedState };
     // Pending results must not overwrite fields that also serve as form inputs.
     if (!calculationReady) {
         PERSISTED_CALCULATED_INPUT_KEYS.forEach((key) => { effectiveState[key] = state[key]; });
     }
     const initiateExportPDF = () => {
-        if (calculationReady) {
+        if (canSaveOrExport) {
             setExportError(null);
             initiateExportPDFBase();
         }
     };
     const initiateExportExcel = () => {
-        if (calculationReady) {
+        if (canSaveOrExport) {
             setExportError(null);
             initiateExportExcelBase();
         }
     };
 
     const handleDonationComplete = () => {
-        if (!calculationReady) return;
+        if (!canSaveOrExport) return;
         handleDonationCompleteBase(effectiveState, resultRows, courtConfig).catch((error) => {
             setExportError('Não foi possível gerar o arquivo. Seus dados foram mantidos. Selecione PDF ou Excel para tentar novamente.');
             console.error('Falha ao exportar arquivo:', error);
@@ -163,7 +165,7 @@ export const useCalculator = () => {
     }, [state, resultRows, calculatedState]);
 
     const saveCurrentPayslip = useCallback(async () => {
-        if (!calculationReady) {
+        if (!canSaveOrExport) {
             return { success: false, reason: 'calculation' as const };
         }
         if (!user) {
@@ -221,7 +223,7 @@ export const useCalculator = () => {
         } finally {
             setSavingPayslip(false);
         }
-    }, [user, navigate, state, slug, agency?.name, resultRows, editPayslipId, calculatedState, calculationReady]);
+    }, [user, navigate, state, slug, agency?.name, resultRows, editPayslipId, calculatedState, canSaveOrExport]);
 
     return {
         state,
@@ -231,6 +233,8 @@ export const useCalculator = () => {
         calculationPending,
         pensionContexts,
         calculationReady,
+        isCeilingEstimate,
+        canSaveOrExport,
         effectiveState,
         update,
         updateMany,

@@ -43,6 +43,8 @@ export default function Calculator() {
         calculationPending,
         pensionContexts,
         calculationReady,
+        isCeilingEstimate,
+        canSaveOrExport,
         loadingAgency,
         agencyError,
         update,
@@ -346,6 +348,9 @@ export default function Calculator() {
         kind: 'element', step: CALCULATOR_STEP.discounts, elementId: 'abate-teto-card'
     });
     const isCeilingPending = calculationStatus === 'ceiling_pending';
+    const canEstimateSubstitution = effectiveState.abateTetoMemory?.canEstimateSubstitution;
+    const resultLabel = isCeilingEstimate ? 'Líquido com abate estimado'
+        : dailiesResultRows.length > 0 ? 'Total estimado' : 'Líquido do holerite';
     const pendingActionClass = step === CALCULATOR_STEP.result
         ? 'min-h-11 rounded-lg bg-secondary-800 px-4 font-semibold text-white hover:bg-secondary-900'
         : 'min-h-11 font-semibold underline underline-offset-4';
@@ -362,8 +367,9 @@ export default function Calculator() {
     return (
         <>
             <MobileResultsBar
-                resultLabel={dailiesResultRows.length > 0 ? 'Total estimado' : 'Líquido do holerite'}
+                resultLabel={resultLabel}
                 calculationReady={calculationReady}
+                canSaveOrExport={canSaveOrExport}
                 resultMessage={resultMessage}
                 savingPayslip={savingPayslip}
                 liquido={effectiveState.liquido}
@@ -422,7 +428,7 @@ export default function Calculator() {
                             <span>{displayCalculationError || 'Abate-teto pendente: revise as parcelas incluídas na base do teto.'}</span>
                         </p>
                         <button type="button" className="min-h-11 font-semibold underline underline-offset-4" onClick={reviewCeilingAssessment}>
-                            Personalizar abate-teto
+                            {canEstimateSubstitution ? 'Ver opção de estimativa' : 'Revisar abate-teto'}
                         </button>
                     </div>}
                     <DynamicPayrollForm
@@ -488,11 +494,13 @@ export default function Calculator() {
                         <div className="space-y-3 bg-white px-4 py-4 text-body dark:bg-neutral-800 sm:px-6">
                             <p>{displayCalculationError}</p>
                             <p className="text-body-sm text-neutral-600 dark:text-neutral-300">
-                                Para concluir a simulação, acesse a etapa <strong>Descontos</strong> e clique em <strong>Personalizar cálculo</strong> no card de Abate-teto constitucional para escolher quais parcelas entram na base do teto.
+                                {canEstimateSubstitution
+                                    ? 'Se a substituição ocorreu nesta competência, abra o card de abate-teto em Descontos para estimar o líquido.'
+                                    : 'Abra o card de abate-teto em Descontos para conferir as parcelas que compõem a base.'}
                             </p>
                             <div>
                                 <button type="button" onClick={reviewCeilingAssessment} className="min-h-11 rounded-lg bg-secondary-800 px-4 font-semibold text-white hover:bg-secondary-900">
-                                    Personalizar abate-teto
+                                    {canEstimateSubstitution ? 'Ver opção de estimativa' : 'Revisar abate-teto'}
                                 </button>
                             </div>
                         </div>
@@ -540,9 +548,10 @@ export default function Calculator() {
                 </button>
 
                 <ActionFooter
-                    resultLabel={dailiesResultRows.length > 0 ? 'Total estimado' : 'Líquido do holerite'}
+                    resultLabel={resultLabel}
                     errorDetail={pensionFeedback?.configuration ? 'Seus dados estão preservados. A equipe do site precisa atualizar a tabela da Funpresp.' : displayCalculationError}
                     calculationReady={calculationReady}
+                    canSaveOrExport={canSaveOrExport}
                     resultMessage={resultMessage}
                     state={effectiveState}
                     onExportPDF={initiateExportPDF}
@@ -554,7 +563,7 @@ export default function Calculator() {
                 />
 
                 <DonationModal
-                    isOpen={donationModalOpen && calculationReady}
+                    isOpen={donationModalOpen && canSaveOrExport}
                     onClose={() => setDonationModalOpen(false)}
                     onDownloadReady={handleDonationComplete}
                     exportType={pendingExportType}

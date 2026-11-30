@@ -226,6 +226,8 @@ export const buildPresetGrossLines = ({
             const entries = state.substitutionCalculatedEntries ?? [];
             const entry = instance.substitutionEntryId ? entries.find(item => item.id === instance.substitutionEntryId) : entries[0];
             if (!entry) return [];
+            const estimate = state.abateTetoMemory;
+            const ceilingDiscount = estimate?.substitutionEstimate?.entryId === entry.id ? estimate.amount : 0;
             const mensalBase = entries.filter(item => !item.isEA && !item.excluirIR).reduce((sum, item) => sum + item.total, 0);
             const pssBase = entries.filter(item => item.pssIsEA).reduce((sum, item) => sum + item.total, 0);
             const ir = entry.excluirIR ? 0 : entry.isEA
@@ -281,9 +283,10 @@ export const buildPresetGrossLines = ({
                     { label: 'Valor bruto documentado utilizado', value: entry.total },
                 ] : []),
                 { label: 'Total substituição Bruto', value: entry.total, cardAmount: 'gross' },
+                ...(ceilingDiscount > 0 ? [{ label: 'Abate-teto na substituição (estimado)', value: ceilingDiscount, isDiscount: true }] : []),
                 { label: irLabel, value: ir, isDiscount: true },
                 { label: 'Desconto PSS (Substituição)', value: pss, isDiscount: true },
-                { label: 'Total substituição Líquido', value: roundCurrency(Math.max(0, entry.total - ir - pss)), cardAmount: 'net' },
+                { label: 'Total substituição Líquido', value: roundCurrency(Math.max(0, entry.total - ir - pss - ceilingDiscount)), cardAmount: 'net' },
             ];
         }
         case 'licenca':
