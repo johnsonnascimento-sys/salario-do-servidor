@@ -6,6 +6,7 @@ import { calculateMonthlyPensionContext } from './pensionContext';
 import { resolveCalendarDays } from '../../../../utils/calendarDaySelection';
 
 const cents = (value: number) => Math.round((value + Number.EPSILON) * 100);
+const MIXED_INCIDENCE_REASON = 'Apuração pendente: falta confirmar como distribuir o excesso entre parcelas com incidências distintas de IRRF e RPPS.';
 
 type Version = { valid_from: string; valid_to: string | null };
 const validDate = (value: unknown): value is string => {
@@ -131,8 +132,11 @@ export async function calculateAbateTeto(
         rppsBefore: pension.baseRppsIntegral, rppsAfter: Math.max(0, pension.baseRppsIntegral - excess / 100) };
     if (excess > 0 && (selectedCandidates.some(component => !component.contributes) ||
         (!isCustomized && cents(pension.baseRppsIntegral) !== monthlyCents))) {
-        return { ...memory, status: 'pending', amount: 0, rppsAfter: pension.baseRppsIntegral,
-            reason: 'Apuração pendente: parcelas sujeitas ao teto têm incidências distintas de IRRF e RPPS.' };
+        // Excluded items selected by the user have not been evaluated at this point.
+        const hasSelectedExcluded = Object.entries(params.abateTetoComposicao ?? {})
+            .some(([code, selected]) => selected && rule.rubrics[code]?.kind === 'excluded');
+        return { ...memory, status: 'pending', amount: 0, rppsAfter: undefined,
+            unallocatedExcess: hasSelectedExcluded ? undefined : excess / 100, reason: MIXED_INCIDENCE_REASON };
     }
     return memory;
 }
@@ -189,8 +193,9 @@ export function appendExcludedCeilingComponents(
         if (excess > 0) {
             memory.status = 'pending';
             memory.amount = 0;
-            memory.rppsAfter = memory.rppsBefore;
-            memory.reason = 'Apuração pendente: parcelas sujeitas ao teto têm incidências distintas de IRRF e RPPS.';
+            memory.rppsAfter = undefined;
+            memory.unallocatedExcess = excess / 100;
+            memory.reason = MIXED_INCIDENCE_REASON;
         }
     }
     return memory;

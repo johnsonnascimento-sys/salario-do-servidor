@@ -26,6 +26,14 @@ A matriz comum fica em `power_config`, chave `abate_teto_rules`, no PJU, com có
 
 O valor do abate é o excesso da soma mensal classificada sobre o teto da competência, calculado em centavos. O motor retira o excesso das bases de IRRF e RPPS antes das retenções quando todas as parcelas atingidas integram essas duas bases. O limite do RGPS, quando aplicável ao RPPS, é observado na etapa previdenciária. O abono de permanência acompanha a contribuição previdenciária apurada. Excesso com incidências distintas mantém a apuração pendente até existir critério documentado de distribuição da redução.
 
+### Distribuição do excesso com incidências distintas
+
+O Tema 639 do STF e o art. 9º do ATN STM nº 863/2025 fixam a ordem das retenções. O rateio admitido nos arts. 6º e 7º do ATN, na redação do ATN nº 936/2026, trata de acumulações. A conferência das fontes e do catálogo em 30/11/2026 não identificou regra de distribuição por rubrica dentro do mesmo vínculo na JMU ou no CJF. A inclusão da substituição no teto pelo art. 2º, II, c, da Resolução CNJ nº 14/2006 é independente da sua incidência previdenciária. [Tema 639 do STF](https://portal.stf.jus.br/jurisprudenciaRepercussao/tema.asp?num=639) · [ATN STM nº 863/2025 consolidado](https://www2.stm.jus.br/sislegis/index.php/ctrl_publico_pdf/visualizar/35441-ATN-000863_16-06-2025_STM_1.pdf) · [Lei nº 10.887/2004, art. 4º](https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l10.887.htm)
+
+Quando a composição inteira estiver apurada, o card mostra base, teto e excesso, ainda que a distribuição esteja pendente. Os dias de substituição continuam editáveis. Para aplicar a distribuição automática, é necessário obter orientação formal do órgão pagador sobre a imputação do excesso e seus reflexos nas bases de IRRF e RPPS, com competência e exemplo de folha. Na JMU, o art. 16 do ATN nº 863/2025 atribui os casos omissos ou controversos de servidores ao Diretor-Geral. Se o pagamento reunir substituições de meses anteriores, conferir a competência de exercício antes da apuração mensal.
+
+### Escopo e memória
+
 Rubricas manuais avulsas, retroativos, parcelas com apuração própria, participação ativa na Funpresp, vínculos externos, GAACTA e licença compensatória ficam fora do recorte inicial. ATS e VPNI somente entram quando identificados como os cards fixos de vantagens pessoais e sem competência histórica. A interface informa os casos fora do recorte. Pendências preservam as entradas e impedem conclusão, salvamento e exportação de resultado definitivo.
 
 O holerite mostra o desconto **Abate-teto constitucional** uma única vez. Memória, PDF e Excel registram competência, fonte, teto, componentes, excesso e bases antes e depois da redução. Holerites anteriores preservam o fluxo de cálculo identificado pelo marcador de versão.

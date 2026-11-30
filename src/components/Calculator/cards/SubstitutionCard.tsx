@@ -35,8 +35,7 @@ export const SubstitutionCard: React.FC<SubstitutionCardProps> = ({
     const focusSelectRef = React.useRef(false);
     const selectedFunctions = Object.keys(entry.dias || {});
     const availableFunctions = functionKeys.filter(key => !selectedFunctions.includes(key));
-    const canEditWhilePending = calculationPending && eligibleFunctionKeys.length > 0;
-    const canAdd = (calculationReady || canEditWhilePending) && availableFunctions.some(key => eligibleFunctionKeys.includes(key));
+    const canAdd = calculationReady && availableFunctions.some(key => eligibleFunctionKeys.includes(key));
     const hasManualGross = entry.valorBrutoManual !== undefined;
     const paymentMonth = getCalendarMonthBounds(competenciaReferencia);
     const selections = selectedFunctions.map(key => {
@@ -89,7 +88,7 @@ export const SubstitutionCard: React.FC<SubstitutionCardProps> = ({
                             onChange={event => setFunctionToAdd(event.target.value)}>
                             <option value="">Selecione uma função</option>
                             {availableFunctions.map(key => <option key={key} value={key} disabled={!eligibleFunctionKeys.includes(key)}>
-                                {key.toUpperCase()}{!eligibleFunctionKeys.includes(key) ? ' — Sem diferença de substituição' : ''}
+                                {key.toUpperCase()}{calculationReady && !eligibleFunctionKeys.includes(key) ? ' — Sem diferença de substituição' : ''}
                             </option>)}
                         </select>
                         <button type="button" onClick={addFunction}
@@ -101,7 +100,7 @@ export const SubstitutionCard: React.FC<SubstitutionCardProps> = ({
                     <p role="status" className="text-body-xs text-neutral-500 dark:text-neutral-400">
                         {hasPendingPeriod ? 'Revise as datas selecionadas para concluir o cálculo.'
                             : calculationPending ? 'A apuração do abate-teto está pendente. Você pode ajustar os dias; o resultado só será liberado após resolver essa pendência.'
-                            : !calculationReady ? 'Calculando funções elegíveis…'
+                            : !calculationReady ? 'Atualizando cálculo e funções elegíveis…'
                             : functionKeys.length === 0 ? 'Catálogo de funções indisponível para esta simulação.'
                             : !eligibleFunctionKeys.length ? 'Nenhuma função gera diferença de substituição nesta simulação.'
                             : !canAdd ? 'Todas as funções elegíveis já foram adicionadas.'
@@ -111,7 +110,7 @@ export const SubstitutionCard: React.FC<SubstitutionCardProps> = ({
                         O valor bruto documentado substitui o cálculo por dias. Os subtotais por função são apenas referência. Para usar o cálculo por dias, limpe o valor documentado em Ajustar tributação.
                     </p>}
                 </div>
-                <div className="divide-y divide-neutral-200 dark:divide-neutral-700" aria-busy={!calculationReady && !hasPendingPeriod}>
+                <div className="divide-y divide-neutral-200 dark:divide-neutral-700" aria-busy={!calculationReady && !hasPendingPeriod && !calculationPending}>
                     {selections.map(({ key, period, selection }) => {
                         const inCatalog = functionKeys.includes(key);
                         const details = functionDetails.filter(item => item.funcao === key);
@@ -120,7 +119,7 @@ export const SubstitutionCard: React.FC<SubstitutionCardProps> = ({
                             ? details.some(detail => detail.elegivel) : eligibleFunctionKeys.includes(key);
                         const fieldPrefix = `${fieldId}-${key}`;
                         const disableDays = !inCatalog || (calculationReady && !eligible);
-                        const daysReadOnly = !calculationReady && !canEditWhilePending && !hasPendingPeriod;
+                        const daysReadOnly = !calculationReady && !calculationPending && !hasPendingPeriod;
                         const quantity = Number(entry.dias[key]) || 0;
                         const updateQuantity = (value: number) => updateEntry(entry.id, {
                             dias: { ...entry.dias, [key]: Number.isFinite(value) ? Math.max(0, value) : 0 }

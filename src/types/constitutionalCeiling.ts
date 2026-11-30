@@ -45,6 +45,7 @@ export interface AbateTetoMemory {
     reason?: string;
     limit?: number;
     amount: number;
+    unallocatedExcess?: number;
     components?: Array<{ code: string; label: string; amount: number; kind: AbateTetoRubricKind; provision: string }>;
     composicaoBase?: AbateTetoCompositionItem[];
     isCustomized?: boolean;

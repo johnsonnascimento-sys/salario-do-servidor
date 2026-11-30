@@ -28,6 +28,7 @@ export const AbateTetoCard: React.FC<AbateTetoCardProps> = ({
 
     const items = memory.composicaoBase ?? [];
     const canCustomize = items.length > 0 && memory.status !== 'out_of_scope';
+    const displayedAmount = memory.status === 'ready' ? memory.amount : memory.unallocatedExcess;
     const help = {
         label: 'Informações legais e constitucionais sobre o abate-teto',
         content: (
@@ -100,7 +101,7 @@ export const AbateTetoCard: React.FC<AbateTetoCardProps> = ({
                 title="Abate-teto constitucional"
                 icon={Gauge}
                 discount
-                amount={{ value: memory.amount, kind: 'discount' }}
+                amount={memory.status === 'ready' ? { value: memory.amount, kind: 'discount' } : undefined}
                 notice={memory.status === 'pending' ? 'Apuração pendente' : memory.isCustomized ? 'Personalizado' : undefined}
                 help={help}
                 panelId="abate-teto-panel"
@@ -129,33 +130,35 @@ export const AbateTetoCard: React.FC<AbateTetoCardProps> = ({
 
                     {memory.status === 'pending' && (
                         <div role="status" className="space-y-1.5 rounded-lg bg-warning-50 p-3 text-body-xs text-warning-800 dark:bg-warning-900/30 dark:text-warning-200">
-                            <p><strong>Apuração pendente.</strong> {memory.reason}</p>
-                            {canCustomize && (
+                            <p>{memory.reason}</p>
+                            {memory.unallocatedExcess !== undefined && (
                                 <p>
-                                    Parcelas sem incidência de RPPS (como <em>AQ de treinamento</em> ou <em>Substituição de função</em>) impedem a conclusão quando há excesso acima do teto. Clique em <strong>Personalizar cálculo</strong> abaixo para ajustar quais verbas entram na base do teto.
+                                    O excesso está identificado. As retenções e o líquido dependem da confirmação de quais parcelas o desconto reduz.
                                 </p>
                             )}
                         </div>
                     )}
 
-                    {memory.status === 'ready' && (
+                    {displayedAmount !== undefined && memory.monthlyGross !== undefined && memory.limit !== undefined && (
                         <div className="grid grid-cols-1 gap-3 rounded-lg bg-neutral-50 p-3 dark:bg-neutral-900/50 sm:grid-cols-3">
                             <div>
                                 <span className="block text-body-xs text-neutral-500 dark:text-neutral-400">Base no teto</span>
                                 <span className="font-mono text-body font-semibold text-neutral-900 dark:text-neutral-100">
-                                    {formatBRL(memory.monthlyGross ?? 0)}
+                                    {formatBRL(memory.monthlyGross)}
                                 </span>
                             </div>
                             <div>
                                 <span className="block text-body-xs text-neutral-500 dark:text-neutral-400">Teto da competência</span>
                                 <span className="font-mono text-body font-semibold text-neutral-900 dark:text-neutral-100">
-                                    {formatBRL(memory.limit ?? 0)}
+                                    {formatBRL(memory.limit)}
                                 </span>
                             </div>
                             <div>
-                                <span className="block text-body-xs text-neutral-500 dark:text-neutral-400">Abate-teto apurado</span>
+                                <span className="block text-body-xs text-neutral-500 dark:text-neutral-400">
+                                    {memory.status === 'ready' ? 'Abate-teto apurado' : 'Excesso acima do teto'}
+                                </span>
                                 <span className="font-mono text-body font-semibold text-error-700 dark:text-error-300">
-                                    {formatBRL(memory.amount)}
+                                    {formatBRL(displayedAmount)}
                                 </span>
                             </div>
                         </div>

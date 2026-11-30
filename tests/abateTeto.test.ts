@@ -148,6 +148,9 @@ test('mantém fora do piloto as folhas sem classificação mensal homologada', a
     assert.equal(mixed?.status, 'pending');
     assert.match(mixed.reason ?? '', /incidências distintas/);
     assert.equal(mixed.components?.find(item => item.code === 'aqTreino')?.amount, 200);
+    assert.equal(mixed.unallocatedExcess, 1833.81);
+    assert.equal(mixed.amount, 0);
+    assert.equal(mixed.rppsAfter, undefined);
 });
 
 test('holerite e exportações registram o abate uma vez, com memória e bloqueio de incidências mistas', async () => {
@@ -189,6 +192,7 @@ test('holerite e exportações registram o abate uma vez, com memória e bloquei
         assert.equal(latest.calculatedState.liquido, 0);
         assert.equal(latest.effectiveState.funcao, 'fc1');
         assert.ok(latest.effectiveState.abateTetoMemory?.composicaoBase?.some(item => item.code === 'fc'));
+        assert.equal(latest.effectiveState.abateTetoMemory?.unallocatedExcess, 3633.81);
     } finally {
         act(() => tree.unmount());
     }

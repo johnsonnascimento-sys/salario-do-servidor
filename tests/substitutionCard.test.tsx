@@ -206,6 +206,13 @@ test('substituição: subtotal vem do motor e desaparece durante atualização; 
     assert.doesNotMatch(text(tree!.root), /123,45/);
     assert.match(text(tree!.root), /Atualizando cálculo/);
     assert.equal(days(tree!.root, 'cj1').props.readOnly, true);
+    act(() => tree!.update(<SubstitutionCard {...props} entry={{ ...props.entry, dias: { cj1: 100 } }}
+        eligibleFunctionKeys={[]} functionDetails={[]} calculationReady={false} calculationPending />));
+    assert.match(text(tree!.root), /apuração do abate-teto está pendente/);
+    assert.doesNotMatch(text(tree!.root), /Atualizando cálculo|Sem diferença de substituição/);
+    assert.equal(days(tree!.root, 'cj1').props.value, 100);
+    assert.equal(days(tree!.root, 'cj1').props.readOnly, false);
+    assert.equal(days(tree!.root, 'cj1').props.disabled, false);
     act(() => tree!.update(<SubstitutionCard {...props} eligibleFunctionKeys={[]} />));
     assert.match(text(tree!.root), /Nenhuma função gera diferença/);
     assert.equal(days(tree!.root, 'cj1').props.disabled, true);
