@@ -9,7 +9,7 @@ import { formatCurrency } from '../../../utils/calculations';
 import { PresetGrossSummary } from '../PresetGrossSummary';
 import { toReferenceMonthIndex } from '../referenceDateUtils';
 
-type Mode = 'none' | 'gaacta' | 'licenca';
+type Variant = 'gaacta' | 'historica' | 'bage';
 
 interface Props {
     state: CalculatorState;
@@ -19,12 +19,6 @@ interface Props {
     functionValues: Record<string, number>;
     styles: Record<string, string>;
 }
-
-const options = [
-    { value: 'none', label: 'Nenhuma' },
-    { value: 'gaacta', label: 'GAACTA' },
-    { value: 'licenca', label: 'Licença Compensatória' }
-] as const;
 
 const baseOptions = [
     { license: 'vencimento', gaacta: 'gaactaIncideVencimento', label: 'Vencimento básico' },
@@ -44,7 +38,36 @@ const formatGaactaPercentage = (percentage: number) =>
 const jmuLicenseStart = '2025-07';
 const jmuGaactaStart = '2026-06';
 
-export function GaactaCompensatoryLeaveCard({ state, updateMany, courtConfig, calculationReady, functionValues, styles }: Props) {
+export function GaactaCompensatoryLeaveCard(props: Props) {
+    const { state, updateMany, courtConfig } = props;
+    const bage = state.licencaBage;
+    const updateBage = (patch: Partial<CalculatorState>) => {
+        const next = { dias: 0, baseLicenca: 'auto', incluirAbono: false, ...bage };
+        if (patch.licencaDias !== undefined) next.dias = patch.licencaDias;
+        if (patch.baseLicenca !== undefined) next.baseLicenca = patch.baseLicenca;
+        if (patch.incluirAbonoLicenca !== undefined) next.incluirAbono = patch.incluirAbonoLicenca;
+        if (patch.licencaComposicaoBase !== undefined) next.composicaoBase = patch.licencaComposicaoBase;
+        if (patch.licencaDiasElegiveis !== undefined) next.diasElegiveis = patch.licencaDiasElegiveis;
+        if (patch.licencaResidenciaConfirmada !== undefined) next.residenciaConfirmada = patch.licencaResidenciaConfirmada;
+        if (patch.licencaComplementoBase !== undefined) next.complementoBase = patch.licencaComplementoBase;
+        updateMany({ licencaBage: next, ...(patch.commissionProfile ? { commissionProfile: patch.commissionProfile } : {}) });
+    };
+    const bageState: CalculatorState = { ...state, licencaModalidade: 'lotacao_bage',
+        licencaDias: bage?.dias ?? 0, baseLicenca: bage?.baseLicenca ?? 'auto',
+        incluirAbonoLicenca: bage?.incluirAbono ?? false, licencaComposicaoBase: bage?.composicaoBase,
+        licencaDiasElegiveis: bage?.diasElegiveis, licencaResidenciaConfirmada: bage?.residenciaConfirmada,
+        licencaComplementoBase: bage?.complementoBase, licencaValor: state.licencaBageValor ?? 0 };
+    const org = (courtConfig.orgSlug || '').toLowerCase();
+    const showBage = org === 'jmu' || org === 'stm' || Boolean(bage) ||
+        courtConfig.compensatoryLeaveRules?.versions.some(rule => rule.id === 'lotacao_bage');
+    return <div className="space-y-4">
+        <IndependentBenefitCard {...props} variant="gaacta" />
+        <IndependentBenefitCard {...props} variant="historica" state={{ ...state, licencaModalidade: 'historica' }} />
+        {showBage && <IndependentBenefitCard {...props} variant="bage" state={bageState} updateMany={updateBage} />}
+    </div>;
+}
+
+function IndependentBenefitCard({ state, updateMany, courtConfig, calculationReady, functionValues, styles, variant }: Props & { variant: Variant }) {
     const id = useId();
     const [licenseSelected, setLicenseSelected] = useState(false);
     const previousDays = useRef(0);
@@ -66,13 +89,14 @@ export function GaactaCompensatoryLeaveCard({ state, updateMany, courtConfig, ca
     const isJmu = org === 'jmu' || org === 'stm';
     const isCjf = org === 'cjf';
     const gaactaAvailable = Boolean(state.gaactaAtivo || courtConfig.gaactaRules?.enabled || isJmu || org === 'cjf' || org.startsWith('trf'));
-    const bothSelected = state.gaactaAtivo && state.licencaDias > 0;
-    const mode = bothSelected ? null : state.gaactaAtivo ? 'gaacta' : state.licencaDias > 0 || licenseSelected ? 'licenca' : 'none';
+    const isGaacta = variant === 'gaacta';
+    const mode = isGaacta ? (state.gaactaAtivo ? 'gaacta' : 'none') : (state.licencaDias > 0 || licenseSelected ? 'licenca' : 'none');
+    const title = isGaacta ? 'GAACTA' : variant === 'bage' ? 'Licença compensatória — Bagé (Resolução STM nº 366/2025)'
+        : isJmu ? 'Licença compensatória — cumulação de acervo (Resolução STM nº 376/2025)' : 'Licença compensatória — regime histórico';
     const month = toReferenceMonthIndex(state.mesRef);
     const competence = month ? `${state.anoRef}-${String(month).padStart(2, '0')}` : '';
     const rule = resolveGaactaRule(courtConfig, competence);
-    const localLicense = Boolean(state.licencaModalidade && state.licencaModalidade !== 'historica');
-    const localRules = courtConfig.compensatoryLeaveRules?.versions ?? [];
+    const localLicense = variant === 'bage';
     const localRule = resolveCompensatoryLeaveRule(courtConfig, state.licencaModalidade, competence);
     const acquisition = localRule ? acquiredLeaveDays(state.licencaDiasElegiveis ?? 0, localRule) : 0;
     const licenseDivisor = courtConfig.payrollRules?.monthDayDivisor;
@@ -98,10 +122,14 @@ export function GaactaCompensatoryLeaveCard({ state, updateMany, courtConfig, ca
     const hasOvertime = state.heTotal > 0 || state.heQtd50 > 0 || state.heQtd100 > 0 ||
         state.overtimeEntries.some(entry => entry.qtd50 > 0 || entry.qtd100 > 0 || Number(entry.valorBrutoManual) > 0);
 
-    const selectMode = (nextMode: Mode) => {
-        if (mode === 'licenca' || bothSelected) previousDays.current = state.licencaDias;
-        setLicenseSelected(nextMode === 'licenca');
-        updateMany({ gaactaAtivo: nextMode === 'gaacta', licencaDias: nextMode === 'licenca' ? previousDays.current : 0 });
+    const setEnabled = (enabled: boolean) => {
+        if (isGaacta) {
+            updateMany({ gaactaAtivo: enabled });
+            return;
+        }
+        if (!enabled) previousDays.current = state.licencaDias;
+        setLicenseSelected(enabled);
+        updateMany({ licencaDias: enabled ? previousDays.current : 0 });
     };
 
     const form = { ...state, ...draft };
@@ -119,12 +147,12 @@ export function GaactaCompensatoryLeaveCard({ state, updateMany, courtConfig, ca
     };
     const creditOptions = state.rubricasExtras.filter(rubrica => rubrica.tipo === 'C');
     const lines = calculationReady ? [
-        ...(state.gaactaAtivo ? [
+        ...(isGaacta && state.gaactaAtivo ? [
             { label: 'Base apurada da GAACTA', value: state.gaactaBaseCalculo },
             ...(rule ? [{ label: 'Percentual da GAACTA', value: 0, displayValue: formatGaactaPercentage(state.gaactaPercentual || rule.percentage) }] : []),
             { label: 'Total da GAACTA', value: state.gaactaValor }
         ] : []),
-        ...(mode === 'licenca' || bothSelected ? [
+        ...(mode === 'licenca' ? [
             { label: 'Dias a indenizar', value: 0, displayValue: String(state.licencaDias) },
             { label: 'Divisor mensal', value: 0, displayValue: String(licenseDivisor ?? '—') },
             { label: 'Abono estimado na base', value: 0, displayValue: state.incluirAbonoLicenca ? 'Incluído' : 'Excluído' },
@@ -144,7 +172,7 @@ export function GaactaCompensatoryLeaveCard({ state, updateMany, courtConfig, ca
         vpni: (state.vpni_lei || 0) + (state.vpni_decisao || 0),
         ats: state.ats
     } : {};
-    const modeLabel = mode === 'licenca' ? 'Licença Compensatória' : 'GAACTA';
+    const modeLabel = title;
     const check = (label: string, checked: boolean, onChange: (checked: boolean) => void, value?: number, key = label) => (
         <label key={key} className={styles.checkboxLabel}>
             <input type="checkbox" className={styles.checkbox} checked={checked} onChange={event => onChange(event.target.checked)} />
@@ -158,24 +186,24 @@ export function GaactaCompensatoryLeaveCard({ state, updateMany, courtConfig, ca
     );
 
     return (
-        <section className={`${styles.formSection} space-y-4`} aria-labelledby={`${id}-title`}>
-            <CalculatorCardHeading help={{ label: "Cálculo, normas e vigência de GAACTA e Licença Compensatória", content: <>
+        <section id={isGaacta ? 'gaacta-card' : localLicense ? 'licenca-bage-card' : 'licenca-historica-card'} tabIndex={-1} className={`${styles.formSection} space-y-4`} aria-labelledby={`${id}-title`}>
+            <CalculatorCardHeading help={{ label: `Cálculo, normas e vigência: ${title}`, content: <>
                 <p className="font-semibold">Cálculo, normas e vigência</p>
-                <p><strong>GAACTA.</strong> Gratificação por Atuação de Alta Complexidade, Técnica e Administrativa para ocupantes de cargos em comissão nas condições da norma aplicável. {rule
+                {isGaacta && <p><strong>GAACTA.</strong> Gratificação por Atuação de Alta Complexidade, Técnica e Administrativa para ocupantes de cargos em comissão nas condições da norma aplicável. {rule
                     ? <>Na competência selecionada, o percentual é de <strong>{formatGaactaPercentage(rule.percentage)} sobre a remuneração</strong>.</>
-                    : 'Não há percentual de GAACTA cadastrado e vigente para este órgão na competência selecionada.'}</p>
-                <p>Em <strong>Personalizar cálculo</strong>, você pode conferir as parcelas da base da simulação, como vencimento básico, GAJ, cargo em comissão e adicional de qualificação, ou informar uma base manual.</p>
-                <p><strong>Licença Compensatória.</strong> A indenização é proporcional aos dias informados. A simulação usa <strong>base selecionada ÷ divisor mensal{licenseDivisor ? ` (${licenseDivisor})` : ''} × dias a indenizar</strong>. A base é composta pelas parcelas marcadas em <strong>Personalizar cálculo</strong>, com abono de permanência estimado se essa opção estiver marcada.</p>
+                    : 'Não há percentual de GAACTA cadastrado e vigente para este órgão na competência selecionada.'}</p>}
+                <p>Em <strong>Personalizar cálculo</strong>, você pode conferir as parcelas da base da simulação, como vencimento básico, GAJ, cargo em comissão e adicional de qualificação.{isGaacta && ' A GAACTA também permite informar uma base manual.'}</p>
+                {!isGaacta && <p><strong>Licença Compensatória.</strong> A indenização é proporcional aos dias informados. A simulação usa <strong>base selecionada ÷ divisor mensal{licenseDivisor ? ` (${licenseDivisor})` : ''} × dias a indenizar</strong>. A base é composta pelas parcelas marcadas em <strong>Personalizar cálculo</strong>, com abono de permanência estimado se essa opção estiver marcada.</p>}
                 {isJmu ? <>
-                    <p>A licença por lotação e residência em Bagé (Resolução STM nº 366/2025, arts. 6º a 8º e 12) é modalidade própria, com efeitos financeiros desde janeiro de 2025. Férias, recesso e feriados contam; licenças e demais afastamentos remunerados não contam. Conversão sujeita a homologação e disponibilidade orçamentária. A base exclui férias e 13º.</p>
-                    <p>A Resolução STM nº 376, de 6 de agosto de 2025, produziu efeitos a partir de 1º de julho de 2025.</p>
-                    <p>A Resolução STM nº 397, de 19 de junho de 2026, revogou a Resolução STM nº 376/2025 e instituiu a GAACTA, com efeitos financeiros a partir de 1º de junho de 2026.</p>
+                    {localLicense && <p>A licença por lotação e residência em Bagé (Resolução STM nº 366/2025, arts. 6º a 8º e 12) tem efeitos financeiros desde janeiro de 2025. Férias, recesso e feriados contam; licenças e demais afastamentos remunerados não contam. Conversão sujeita a homologação e disponibilidade orçamentária. A base exclui férias e 13º.</p>}
+                    {!localLicense && <p>A Resolução STM nº 376, de 6 de agosto de 2025, previu a licença por cumulação de acervo, com efeitos a partir de 1º de julho de 2025.</p>}
+                    {!localLicense && <p>A Resolução STM nº 397, de 19 de junho de 2026, revogou a Resolução STM nº 376/2025 e instituiu a GAACTA, com efeitos financeiros a partir de 1º de junho de 2026.</p>}
                 </> : isCjf ? <>
                     <p>A <a className="underline" href="https://www.cjf.jus.br/publico/biblioteca/Res_986-2026.pdf" target="_blank" rel="noopener noreferrer">Resolução CJF nº 986/2026</a> instituiu a GAACTA nas estruturas do Conselho da Justiça Federal, com efeitos financeiros desde 1º de junho de 2026 (art. 7º).</p>
                     <p>O art. 6º revogou a <a className="underline" href="https://www.cjf.jus.br/publico/biblioteca/Res_965-2025.pdf" target="_blank" rel="noopener noreferrer">Resolução CJF nº 965/2025</a>, que disciplinava as funções relevantes singulares e fundamentava a licença compensatória para ocupantes de CJ-2 a CJ-4 no Conselho.</p>
                 </> : <p>{rule?.reference || 'A vigência da GAACTA segue a regra cadastrada para o órgão e a competência selecionados.'}</p>}
             </> }}>
-                <h4 id={`${id}-title`} className={`${styles.innerBoxTitle} !mb-0`}>GAACTA / Licença Compensatória</h4>
+                <h4 id={`${id}-title`} className={`${styles.innerBoxTitle} !mb-0`}>{title}</h4>
             </CalculatorCardHeading>
             {validityWarning && <div role="status" className="flex items-start gap-2 rounded-xl border border-warning-200 bg-warning-50 p-3 text-body-xs text-warning-800 dark:border-warning-800 dark:bg-warning-950/30 dark:text-warning-300">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -183,33 +211,14 @@ export function GaactaCompensatoryLeaveCard({ state, updateMany, courtConfig, ca
             </div>}
 
             {!editing ? <>
-                <fieldset>
-                    <legend className="sr-only">Escolha entre GAACTA e Licença Compensatória</legend>
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                        {options.filter(option => option.value !== 'gaacta' || gaactaAvailable).map(option => (
-                            <label key={option.value} className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-4 py-3 text-body font-medium ${mode === option.value ? 'border-neutral-600 bg-neutral-100 text-neutral-900 dark:border-neutral-400 dark:bg-neutral-700 dark:text-neutral-100' : 'border-neutral-200 text-neutral-700 dark:border-neutral-700 dark:text-neutral-200'}`}>
-                                <input type="radio" name={`${id}-modalidade`} value={option.value} checked={mode === option.value}
-                                    className="accent-neutral-700 dark:accent-neutral-300" onChange={() => selectMode(option.value)} />
-                                <span>{option.label}</span>
-                            </label>
-                        ))}
-                    </div>
-                </fieldset>
-                {mode === 'licenca' && (isJmu || localRules.length > 0 || localLicense) && <div className="space-y-3">
-                    <label htmlFor={`${id}-tipo-licenca`} className={styles.label}>Modalidade da licença</label>
-                    <select id={`${id}-tipo-licenca`} className={styles.input} value={state.licencaModalidade || 'historica'}
-                        onChange={event => updateMany({ licencaModalidade: event.target.value, licencaDias: 0,
-                            licencaResidenciaConfirmada: false, licencaDiasElegiveis: 0, licencaComplementoBase: 0,
-                            incluirAbonoLicenca: false, licencaComposicaoBase: undefined })}>
-                        <option value="historica">Cumulação de acervo — regime histórico</option>
-                        {Array.from(new Map(localRules.map(item => [item.id, item])).values()).map(item =>
-                            <option key={item.id} value={item.id}>{item.label}</option>)}
-                        {localLicense && !localRules.some(item => item.id === state.licencaModalidade) &&
-                            <option value={state.licencaModalidade}>Modalidade salva sem configuração disponível</option>}
-                    </select>
-                    {localLicense && <>
+                <label className={styles.checkboxLabel}>
+                    <input type="checkbox" className={styles.checkbox} checked={mode !== 'none'}
+                        disabled={isGaacta && !gaactaAvailable} onChange={event => setEnabled(event.target.checked)} />
+                    <span>{isGaacta ? 'Incluir GAACTA' : localLicense ? 'Incluir licença de Bagé' : isJmu ? 'Incluir licença por cumulação de acervo' : 'Incluir licença compensatória histórica'}</span>
+                </label>
+                {mode === 'licenca' && localLicense && <div className="space-y-3">
                         <p className={inputLabel}>{localRule?.reference}</p>
-                        <p className={inputLabel}>A indenização não sofre IR nem PSS nesta simulação. A seleção de uma verba por vez neste card não decide eventual direito de cumulação.</p>
+                        <p className={inputLabel}>A indenização não sofre IR nem PSS nesta simulação. Seus dias, base e valor são independentes das demais verbas.</p>
                         <label className={styles.checkboxLabel}>
                             <input type="checkbox" className={styles.checkbox} checked={state.licencaResidenciaConfirmada === true}
                                 onChange={event => updateMany({ licencaResidenciaConfirmada: event.target.checked })} />
@@ -224,7 +233,6 @@ export function GaactaCompensatoryLeaveCard({ state, updateMany, courtConfig, ca
                         <input id={`${id}-complemento`} type="number" min="0" step="0.01" className={styles.input}
                             value={state.licencaComplementoBase ?? ''} onChange={event => updateMany({ licencaComplementoBase: nonNegative(event.target.value) })} />
                         <p className={inputLabel}>Informe vantagens permanentes e acréscimos de substituição ainda ausentes da base. Confira as parcelas em Personalizar cálculo para evitar duplicação. Use a remuneração do momento da conversão.</p>
-                    </>}
                 </div>}
                 {mode === 'licenca' && !localLicense && state.commissionProfile && <label className={styles.checkboxLabel}>
                     <input type="checkbox" className={styles.checkbox} checked={state.commissionProfile.compensatoryLeaveEligible === true}
@@ -251,7 +259,6 @@ export function GaactaCompensatoryLeaveCard({ state, updateMany, courtConfig, ca
                         }} />
                     <p className={inputLabel}>Informe o valor documentado. A parcela será considerada somente na base desta licença.</p>
                 </div>}
-                {bothSelected && <p className={inputLabel}>Esta simulação salva contém as duas rubricas. Selecione a que deseja manter.</p>}
                 {mode === 'licenca' && <div className="max-w-xs">
                     <label htmlFor={`${id}-dias`} className={styles.label}>Dias a indenizar</label>
                     <div className="flex items-center gap-2">

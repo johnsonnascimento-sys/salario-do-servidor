@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { acquiredLeaveDays, resolveCompensatoryLeaveRule, calculateCompensatoryLeave } from '../src/services/agency/engine/modules/leaveCalculations';
+import { acquiredLeaveDays, resolveCompensatoryLeaveRule, calculateCompensatoryLeave, calculateCompensatoryLeaves } from '../src/services/agency/engine/modules/leaveCalculations';
 
 const rule = { id: 'lotacao_bage', label: 'Bagé', validFrom: '2025-01', acquisitionDays: 4,
     maxDaysPerMonth: 7, reference: 'Res. 366/2025', conversionStatus: 'confirmed' as const, conversionDivisor: 'payroll' as const, incidences: { ir: false, pss: false } };
@@ -38,4 +38,18 @@ test('conversão de saldo acumulado considera base e complemento, preserva fraç
         aqTituloPerc: 0, aqTreinoPerc: 0, incluirAbonoLicenca: false };
     assert.equal(await calculateCompensatoryLeave(params), 1567.5); // (1000 + 1400 + 600 + 300) / 30 * 14.25
     assert.equal(await calculateCompensatoryLeave({ ...params, licencaDias: 0 }), 0);
+});
+
+
+test('outubro/2025: duas licenças de 4 e 7 dias reproduzem a referência apresentada', async () => {
+    const agencyConfig: any = { ...config, careerCatalog: { noFunctionCode: '0' },
+        payrollRules: { gajRate: 1.4, monthDayDivisor: 30, vrRateOnCj1: 0.05 },
+        bases: { salario: { analista: { C13: 9292.14 } }, funcoes: { cj3: 10029.94 } } };
+    const result = await calculateCompensatoryLeaves({ agencyConfig, competencia: '2025-10',
+        licencaDias: 4, incluirAbonoLicenca: false, baseLicenca: 'auto', periodo: 0, cargo: 'analista', padrao: 'C13',
+        funcao: 'cj3', aqTituloPerc: 7.5, aqTreinoPerc: 0,
+        licencaBage: { dias: 7, residenciaConfirmada: true, baseLicenca: 'auto', incluirAbono: false } } as any);
+    assert.equal(result.historical, 4403.73);
+    assert.equal(result.bage, 7706.53);
+    assert.equal(result.total, 12110.26);
 });

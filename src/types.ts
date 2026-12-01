@@ -381,6 +381,8 @@ export interface CalculatorState {
   incluirAbonoLicenca: boolean;
   licencaComposicaoBase?: LicencaComposicaoBase;
   licencaValor: number;
+  licencaBage?: import('./types/licenca').LicencaBageState;
+  licencaBageValor?: number;
   transporteIndenizacaoAtivo: boolean;
   transporteIndenizacaoDias: number;
   transporteIndenizacaoSelecao?: CalendarDaySelection;
@@ -692,6 +694,7 @@ export type CalculatedPayrollState = Pick<
   | 'diariasDiasDescontoAlimentacaoCalc'
   | 'diariasDiasDescontoTransporteCalc'
   | 'licencaValor'
+  | 'licencaBageValor'
   | 'transporteIndenizacaoValor'
   | 'transporteIndenizacaoMemory'
   | 'gaactaValor'
@@ -766,6 +769,7 @@ export const INITIAL_STATE: CalculatorState = {
   baseLicenca: 'auto',
   incluirAbonoLicenca: true,
   licencaValor: 0,
+  licencaBageValor: 0,
   transporteIndenizacaoAtivo: false,
   transporteIndenizacaoDias: 0,
   transporteIndenizacaoValor: 0,

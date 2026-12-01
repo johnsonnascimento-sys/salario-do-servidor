@@ -407,8 +407,42 @@ test('Bagé: integração não acrescenta IR/PSS e identifica o crédito fora do
     const engine = new AgencyCalculationEngine();
     const withLeave = await engine.calculateTotal(mapStateToAgencyParams(state, 'jmu', config));
     const withoutLeave = await engine.calculateTotal(mapStateToAgencyParams({ ...state, licencaDias: 0 }, 'jmu', config));
-    assert.ok(withLeave.breakdown.licencaCompensatoria > 0);
+    assert.ok(withLeave.breakdown.licencaCompensatoriaBage > 0);
     assert.equal(withLeave.breakdown.pss, withoutLeave.breakdown.pss);
     assert.equal(withLeave.breakdown.irrf, withoutLeave.breakdown.irrf);
-    assert.equal(Math.round((withLeave.netSalary - withoutLeave.netSalary) * 100), Math.round(withLeave.breakdown.licencaCompensatoria * 100));
+    assert.equal(Math.round((withLeave.netSalary - withoutLeave.netSalary) * 100), Math.round(withLeave.breakdown.licencaCompensatoriaBage * 100));
+});
+
+
+test('GAACTA e as duas licenças somam uma vez, com bases independentes e IR/PSS preservados', async () => {
+    const config: any = { ...mockJmuConfig, compensatoryLeaveRules: { versions: [{
+        id: 'lotacao_bage', label: 'Bagé', validFrom: '2025-01', acquisitionDays: 4, maxDaysPerMonth: 7,
+        conversionStatus: 'confirmed', conversionDivisor: 'payroll', incidences: { ir: false, pss: false }, reference: 'Res. 366/2025'
+    }] } };
+    const state: any = { ...INITIAL_STATE, periodo: 1, cargo: 'analista', padrao: 'C13', funcao: 'cj3',
+        tabelaPSS: '2026', tabelaIR: '2025_maio', regimePrev: 'rpc', anoRef: 2026, mesRef: 'Outubro',
+        gaactaAtivo: true, gaactaManualBase: true, gaactaBaseManualValor: 10000,
+        licencaDias: 4, incluirAbonoLicenca: false,
+        licencaBage: { dias: 7, residenciaConfirmada: true, baseLicenca: 'auto', incluirAbono: false,
+            complementoBase: 300, composicaoBase: { parcelas: { funcao: false } } } };
+    const engine = new AgencyCalculationEngine();
+    const run = (input: any) => engine.calculateTotal(mapStateToAgencyParams(input, 'jmu', config));
+    const all = await run(state);
+    const none = await run({ ...state, gaactaAtivo: false, licencaDias: 0, licencaBage: undefined });
+    const historical = await run({ ...state, gaactaAtivo: false, licencaBage: undefined });
+    const bage = await run({ ...state, gaactaAtivo: false, licencaDias: 0 });
+    const gaacta = await run({ ...state, licencaDias: 0, licencaBage: undefined });
+    assert.ok(all.breakdown.licencaCompensatoria > 0);
+    assert.ok(all.breakdown.licencaCompensatoriaBage > 0);
+    assert.equal(all.breakdown.gaacta, 1500);
+    assert.equal(all.breakdown.licencaCompensatoria, historical.breakdown.licencaCompensatoria);
+    assert.equal(all.breakdown.licencaCompensatoriaBage, bage.breakdown.licencaCompensatoriaBage);
+    assert.equal(all.breakdown.pss, none.breakdown.pss);
+    assert.equal(all.breakdown.irrf, none.breakdown.irrf);
+    const expected = historical.netSalary + bage.netSalary + gaacta.netSalary - 2 * none.netSalary;
+    assert.equal(Math.round(all.netSalary * 100), Math.round(expected * 100));
+    const changed = await run({ ...state, licencaBage: { ...state.licencaBage, dias: 1, complementoBase: 0 } });
+    assert.equal(changed.breakdown.gaacta, all.breakdown.gaacta);
+    assert.equal(changed.breakdown.licencaCompensatoria, all.breakdown.licencaCompensatoria);
+    assert.notEqual(changed.breakdown.licencaCompensatoriaBage, all.breakdown.licencaCompensatoriaBage);
 });

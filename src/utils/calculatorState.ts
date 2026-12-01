@@ -1,3 +1,4 @@
+import { splitCompensatoryLeaveInputs } from '../types/licenca';
 import { CALCULATOR_DRAFT_STORAGE_KEY } from '../constants/storage';
 import { CalculatorState, CalculatedPayrollState, INITIAL_STATE, OvertimeEntry } from '../types';
 import type { PayslipResultRow } from '../types/user';
@@ -101,6 +102,7 @@ export const CALCULATED_STATE_KEYS: Array<keyof CalculatedPayrollState> = [
     'diariasDiasDescontoAlimentacaoCalc',
     'diariasDiasDescontoTransporteCalc',
     'licencaValor',
+    'licencaBageValor',
     'transporteIndenizacaoValor',
     'transporteIndenizacaoMemory',
     'gaactaValor',
@@ -158,7 +160,12 @@ export const hydrateCalculatorState = (snapshot: unknown, savedRows: PayslipResu
         return INITIAL_STATE;
     }
 
-    const safeSnapshot = cloneCalculatorSnapshot(snapshot);
+    const clonedSnapshot = cloneCalculatorSnapshot(snapshot);
+    const safeSnapshot = splitCompensatoryLeaveInputs(clonedSnapshot);
+    if (clonedSnapshot.licencaModalidade === 'lotacao_bage') {
+        safeSnapshot.licencaBageValor = clonedSnapshot.licencaBageValor ?? clonedSnapshot.licencaValor ?? 0;
+        safeSnapshot.licencaValor = 0;
+    }
     // O antigo padrão true não registrava se houve escolha do usuário.
     // Solicita confirmação explícita uma vez, preservando escolhas posteriores.
     if (safeSnapshot.pensaoGAACTAEscolhaExplicita !== true) {

@@ -1,3 +1,9 @@
+## GAACTA e licenças compensatórias independentes — 01/12/2026
+
+- Separados os cards de GAACTA (Resolução STM nº 397/2026), licença por cumulação de acervo (Resolução STM nº 376/2025) e licença de Bagé (Resolução STM nº 366/2025). Dias, composição da base e resultado de cada licença são independentes; a inclusão de uma verba não desativa outra.
+- O motor soma cada crédito uma vez e o holerite/PDF/Excel apresentam rubricas distintas. Snapshots do seletor anterior de Bagé migram sem duplicação e preservam a GAACTA. Mantidas as vigências já cadastradas e as condições do piloto de abate-teto.
+- A folha de outubro/2025 fornecida pelo responsável contém simultaneamente Bagé (R$ 7.706,53) e rubrica rotulada GAACTA (R$ 4.403,73). Testes reproduzem os valores para 7 e 4 dias da mesma base, sem concluir a origem normativa da segunda rubrica nem antecipar a vigência da GAACTA. Veja [regras e evidências](src/docs/regras/GAACTA_E_LICENCA_COMPENSATORIA.md#independência-das-rubricas-e-referências-de-folha--01122026).
+
 ## Licença compensatória por lotação em Bagé — 01/12/2026
 
 - Incluída modalidade própria da Resolução STM nº 366/2025, arts. 6º, III e §§ 1º a 3º, 7º, 8º, 10 e 12, com efeitos financeiros desde janeiro/2025. A modalidade histórica da Resolução nº 376/2025 permanece separada da nova regra e da GAACTA instituída pela nº 397/2026.

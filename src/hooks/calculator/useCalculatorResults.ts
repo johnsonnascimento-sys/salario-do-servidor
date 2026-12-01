@@ -74,7 +74,7 @@ export const useCalculatorResults = (
         state.diariasDescontarAlimentacao, state.diariasDescontarTransporte,
         state.diariasAssessoramentoMagistrado, state.diariasAcompanhamentoIntegral, state.diariasAutoridadeAssistida,
         state.diariasEquipeTrabalho, state.diariasEquipeTrabalhoMaiorCargo,
-        state.licencaModalidade, state.licencaResidenciaConfirmada, state.licencaComplementoBase, state.licencaDiasElegiveis, state.licencaDias, state.baseLicenca, state.incluirAbonoLicenca, state.licencaComposicaoBase,
+        state.licencaBage, state.licencaModalidade, state.licencaResidenciaConfirmada, state.licencaComplementoBase, state.licencaDiasElegiveis, state.licencaDias, state.baseLicenca, state.incluirAbonoLicenca, state.licencaComposicaoBase,
         state.transporteIndenizacaoAtivo, state.transporteIndenizacaoDias, state.transporteIndenizacaoSelecao,
         state.gaactaAtivo, state.gaactaValor, state.gaactaPercentual, state.gaactaRecesso,
         state.gaactaIncideVencimento, state.gaactaIncideGAJ, state.gaactaIncideFuncao,
@@ -222,6 +222,7 @@ export const useCalculatorResults = (
                     diariasDiasDescontoAlimentacaoCalc: bd.diariasDiasDescAlim || 0,
                     diariasDiasDescontoTransporteCalc: bd.diariasDiasDescTransp || 0,
                     licencaValor: bd.licencaCompensatoria || 0,
+                    licencaBageValor: bd.licencaCompensatoriaBage || 0,
                     transporteIndenizacaoValor: bd.transporteIndenizacaoValor || 0,
                     transporteIndenizacaoMemory: bd.transporteIndenizacaoMemory,
                     gaactaValor: bd.gaacta || 0,
@@ -334,7 +335,8 @@ export const useCalculatorResults = (
         if (effectiveState.auxPreEscolarValor > 0) rows.push({ label: 'AUXÍLIO PRÉ-ESCOLAR', value: effectiveState.auxPreEscolarValor, type: 'C' });
         if (effectiveState.auxTransporteValor > 0) rows.push({ label: 'AUXÍLIO-TRANSPORTE', value: effectiveState.auxTransporteValor, type: 'C' });
         if (effectiveState.transporteIndenizacaoValor > 0) rows.push({ label: 'INDENIZAÇÃO DE TRANSPORTE', value: effectiveState.transporteIndenizacaoValor, type: 'C' });
-        if (effectiveState.licencaValor > 0) rows.push({ label: effectiveState.licencaModalidade === 'lotacao_bage' ? 'INDENIZAÇÃO LICENÇA COMPENSATÓRIA — BAGÉ' : 'INDENIZAÇÃO LICENÇA COMPENSATÓRIA', value: effectiveState.licencaValor, type: 'C' });
+        if (effectiveState.licencaValor > 0) rows.push({ label: 'INDENIZAÇÃO LICENÇA COMPENSATÓRIA — CUMULAÇÃO DE ACERVO', value: effectiveState.licencaValor, type: 'C' });
+        if ((effectiveState.licencaBageValor ?? 0) > 0) rows.push({ label: 'INDENIZAÇÃO LICENÇA COMPENSATÓRIA — BAGÉ (RES. 366/2025)', value: effectiveState.licencaBageValor!, type: 'C' });
         if (effectiveState.gaactaValor > 0) rows.push({ label: 'INDENIZAÇÃO- GRAT AT ALTA COMPLEX TEC ADM (GAACTA) - EC', value: effectiveState.gaactaValor, type: 'C' });
         if (effectiveState.abonoPermanencia > 0) rows.push({ label: 'ABONO DE PERMANÊNCIA', value: effectiveState.abonoPermanencia, type: 'C' });
         if (effectiveState.ferias1_3 > 0) rows.push({ label: 'ADICIONAL 1/3 FÉRIAS', value: effectiveState.ferias1_3, type: 'C' });

@@ -74,7 +74,7 @@ export async function calculateAbateTeto(
     if (params.ferias1_3 > 0 || params.feriasAntecipadas || thirteenth || overtime) {
         return outside('férias, 13º ou horas extras exigem apuração separada.');
     }
-    if (params.gaactaAtivo || params.licencaDias > 0) {
+    if (params.gaactaAtivo || params.licencaDias > 0 || (params.licencaBage?.dias ?? 0) > 0) {
         return outside('GAACTA ou licença compensatória fora da matriz homologada.');
     }
     if (!validPeriods(config?.abateTetoRules?.versions)) return pending('Vigências das regras do abate-teto inválidas.');

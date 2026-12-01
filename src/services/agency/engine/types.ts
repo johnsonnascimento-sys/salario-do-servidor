@@ -149,6 +149,7 @@ export interface IAgencyCalculationParams extends ICalculationParams {
     licencaDiasElegiveis?: number;
     licencaResidenciaConfirmada?: boolean;
     licencaComplementoBase?: number;
+    licencaBage?: import('../../../types/licenca').LicencaBageState;
     licencaDias: number;
     transporteIndenizacaoAtivo?: boolean;
     transporteIndenizacaoDias?: number;

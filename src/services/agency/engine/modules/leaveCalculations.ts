@@ -7,6 +7,7 @@
  */
 
 import { CourtConfig } from '../../../../types';
+import { splitCompensatoryLeaveInputs } from '../../../../types/licenca';
 import type { LicencaBaseComponent } from '../../../../types/licenca';
 import { calculatePss } from '../../../../core/calculations/taxUtils';
 import { IAgencyCalculationParams } from '../types';
@@ -57,7 +58,22 @@ export async function calculateCompensatoryLeave(params: IAgencyCalculationParam
     return calculateCompensatoryLeaveGross(params, local);
 }
 
+/** Calcula as duas licenças uma vez cada, com entradas e composições isoladas. */
+export async function calculateCompensatoryLeaves(source: IAgencyCalculationParams) {
+    const params = splitCompensatoryLeaveInputs(source);
+    const historical = await calculateCompensatoryLeave(params);
+    const input = params.licencaBage;
+    const bage = input ? await calculateCompensatoryLeave({
+        ...params, licencaModalidade: 'lotacao_bage', licencaDias: input.dias,
+        licencaDiasElegiveis: input.diasElegiveis, licencaResidenciaConfirmada: input.residenciaConfirmada,
+        licencaComplementoBase: input.complementoBase, baseLicenca: input.baseLicenca,
+        incluirAbonoLicenca: input.incluirAbono, licencaComposicaoBase: input.composicaoBase,
+    }) : 0;
+    return { historical, bage, total: Math.round((historical + bage) * 100) / 100 };
+}
+
 async function calculateCompensatoryLeaveGross(params: IAgencyCalculationParams, local = false): Promise<number> {
+    if (!(params.licencaDias > 0)) return 0;
     const config = requireAgencyConfig(params);
     if (params.commissionProfile && !local) {
         if (!(params.licencaDias > 0)) return 0;

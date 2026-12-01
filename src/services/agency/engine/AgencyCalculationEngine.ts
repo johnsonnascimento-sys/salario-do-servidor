@@ -30,7 +30,7 @@ import { calculateThirteenth } from './modules/thirteenthCalculations';
 import { calculateOvertime } from './modules/overtimeCalculations';
 import { calculateSubstitution } from './modules/substitutionCalculations';
 import { calculateDailies } from './modules/dailiesCalculations';
-import { calculateCompensatoryLeave } from './modules/leaveCalculations';
+import { calculateCompensatoryLeaves } from './modules/leaveCalculations';
 import { calculateGaacta } from './modules/gaactaCalculations';
 import { calculateDeductions } from './modules/deductionsCalculations';
 import { calculateAbateTeto, appendExcludedCeilingComponents } from './modules/abateTetoCalculations';
@@ -122,7 +122,8 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
             (transportIndemnity.status === 'invalid' && (params.commissionProfile || transportMode === 'datas' || transportMode === 'avulsos'))) {
             throw new Error(`Indenização de Transporte: ${transportIndemnity.reason}`);
         }
-        const compensatoryLeave = await calculateCompensatoryLeave(params);
+        const leaves = await calculateCompensatoryLeaves(params);
+        const compensatoryLeave = leaves.total;
         const rubricasTotals = calculateRubricasTotals(params.rubricasExtras || []);
         let abateTeto = await calculateAbateTeto(params, substitution, overtime.heTotal);
         if (abateTeto?.status === 'pending') {
@@ -274,7 +275,8 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
                 diariasDescTranspRetorno: dailies.descTranspRetorno,
                 diariasDiasDescAlim: dailies.diasDescontoAlim,
                 diariasDiasDescTransp: dailies.diasDescontoTransp,
-                licencaCompensatoria: compensatoryLeave,
+                licencaCompensatoria: leaves.historical,
+                licencaCompensatoriaBage: leaves.bage,
                 gaacta: gaactaResult.valor,
                 gaactaBase: gaactaResult.baseCalculo,
                 transporteIndenizacaoValor: transportIndemnity.amount,

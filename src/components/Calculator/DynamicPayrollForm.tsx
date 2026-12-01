@@ -440,7 +440,7 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
                 />
                 <CommissionProfileFields section="basic" state={state} update={update} styles={styles} />
 
-                <section id="gaacta-licenca" tabIndex={-1} aria-label="GAACTA / Licença Compensatória" className={calculatorTargetClass}>
+                <section id="gaacta-licenca" tabIndex={-1} aria-label="GAACTA e licenças compensatórias independentes" className={calculatorTargetClass}>
                     <GaactaCompensatoryLeaveCard state={state} updateMany={updateMany} courtConfig={courtConfig}
                         calculationReady={calculationReady} functionValues={state.commissionProfile
                             ? { ...currentTables.funcoes, [state.funcao]: calculationReady ? state.funcaoValor || 0 : 0 }
