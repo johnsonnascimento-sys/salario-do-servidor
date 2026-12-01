@@ -9,10 +9,11 @@
 
 import type { AbateTetoMemory } from '../../../../types/constitutionalCeiling';
 import { calculateGecc } from './geccCalculations';
+import type { GeccMemory } from '../../../../types/gecc';
 import { CourtConfig, Rubrica, RubricaTaxDetail } from '../../../../types';
 import { calculatePss, calculateIrrf } from '../../../../core/calculations/taxUtils';
 import type { IrEaMemory, CalculatedOvertimeEntry, CalculatedSubstitutionEntry } from '../../../../types/irEa';
-import { calculateIrEa, classifyIrEaSources, type IrEaSource } from './irEaCalculations';
+import { allocateIrEaCents, calculateIrEa, classifyIrEaSources, type IrEaSource } from './irEaCalculations';
 import { IAgencyCalculationParams } from '../types';
 import { getPayrollRules } from './configRules';
 import { calculateMonthlyPensionContext } from './pensionContext';
@@ -44,6 +45,7 @@ export interface DeductionsResult {
     irEaCurrentYearKeys: string[];
     overtimeCalculatedEntries: CalculatedOvertimeEntry[];
     substitutionCalculatedEntries: CalculatedSubstitutionEntry[];
+    geccMemory: GeccMemory;
     aqIr: number;
     aqPss: number;
     gratIr: number;
@@ -134,7 +136,12 @@ export async function calculateDeductions(
 
     const overtime = await calculateOvertime(params);
     const substitution = await calculateSubstitution(params);
+    const gecc = calculateGecc(params);
+    if (gecc.status === 'pending') throw new Error(`GECC: ${gecc.reason}`);
     const eaSources: IrEaSource[] = [
+        ...gecc.entries.filter(entry => entry.isEA).map(entry => ({
+            key: `gecc:${entry.id}`, value: entry.amount, competencias: entry.competenciasEA
+        })),
         ...overtime.entries.filter(entry => entry.isEA && !entry.excluirIR).map(entry => ({
             key: `he:${entry.id}`, value: entry.heTotal,
             competencias: params.overtimeEntries?.find(input => input.id === entry.id)?.competenciasEA ?? params.heCompetenciasEA
@@ -164,6 +171,9 @@ export async function calculateDeductions(
     // Classification affects IR only. Preserve all pension flags and values.
     overtime.entries.forEach(entry => { if (currentEaKeys.has(`he:${entry.id}`)) entry.isEA = false; });
     substitution.entries.forEach(entry => { if (currentEaKeys.has(`subst:${entry.id}`)) entry.isEA = false; });
+    gecc.entries.forEach(entry => { entry.isEA = Boolean(entry.isEA && !currentEaKeys.has(`gecc:${entry.id}`)); });
+    const geccMensalEntries = gecc.entries.filter(entry => !entry.isEA);
+    const geccMensalBase = roundPension(geccMensalEntries.reduce((sum, entry) => sum + entry.amount, 0));
     const hasOvertimeEntries = (params.overtimeEntries?.length || 0) > 0;
     const overtimeMensalBase = overtime.entries
         .filter((entry) => !entry.isEA && !entry.excluirIR)
@@ -295,9 +305,7 @@ export async function calculateDeductions(
     // Regra HE: se heExcluirIR estiver ativo, nao entra em nenhuma base de IR.
     totalTrib += overtimeMensalBase;
     totalTrib += substitutionMensalBase;
-    const gecc = calculateGecc(params);
-    if (gecc.status === 'pending') throw new Error(`GECC: ${gecc.reason}`);
-    totalTrib += gecc.amount;
+    totalTrib += geccMensalBase;
 
     const currentManualEa = classifiedEa.current.filter(source => source.key.startsWith('rubrica:'))
         .reduce((sum, source) => sum + source.value, 0);
@@ -361,6 +369,24 @@ export async function calculateDeductions(
         substitutionIrMensal = Math.max(0, irMensal - irSemSubst);
         substitutionIr += substitutionIrMensal;
     }
+
+    const geccMarginalIr = Math.max(0, irMensal - taxWithoutIncome(geccMensalBase));
+    const monthlyTaxBalance = Math.max(0, roundPension(irMensal - overtimeIrMensal - substitutionIrMensal));
+    const geccIrMensal = roundPension(Math.min(geccMarginalIr, monthlyTaxBalance));
+    const geccMensalTax = allocateIrEaCents(geccIrMensal, geccMensalEntries.map(entry => ({ key: `gecc:${entry.id}`, value: entry.amount })));
+    const geccMemory: GeccMemory = {
+        ...gecc,
+        mensalAmount: geccMensalBase,
+        eaAmount: roundPension(gecc.entries.filter(entry => entry.isEA).reduce((sum, entry) => sum + entry.amount, 0)),
+        irMensal: geccIrMensal,
+        irEA: roundPension(gecc.entries.reduce((sum, entry) => sum + (eaResult.entryTax[`gecc:${entry.id}`] ?? 0), 0)),
+        entries: gecc.entries.map(entry => {
+            const irMensal = geccMensalTax[`gecc:${entry.id}`] ?? 0;
+            const irEA = eaResult.entryTax[`gecc:${entry.id}`] ?? 0;
+            const ir = roundPension(irMensal + irEA);
+            return { ...entry, irMensal, irEA, ir, netAmount: roundPension(entry.amount - ir) };
+        })
+    };
 
     overtimeIrEA = Math.round(Object.entries(eaResult.entryTax).filter(([key]) => key.startsWith('he:')).reduce((sum, [, value]) => sum + value, 0) * 100) / 100;
     substitutionIrEA = Math.round(Object.entries(eaResult.entryTax).filter(([key]) => key.startsWith('subst:')).reduce((sum, [, value]) => sum + value, 0) * 100) / 100;
@@ -429,6 +455,7 @@ export async function calculateDeductions(
         irEaCurrentYearKeys: [...currentEaKeys],
         overtimeCalculatedEntries: overtime.entries,
         substitutionCalculatedEntries: substitution.entries,
+        geccMemory,
         aqIr,
         aqPss,
         gratIr,

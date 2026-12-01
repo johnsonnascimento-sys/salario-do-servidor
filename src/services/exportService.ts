@@ -17,6 +17,9 @@ const geccAuditRows = (state: CalculatorState): string[][] => {
     return memory.entries.flatMap((entry, index) => [
         [`Lançamento ${index + 1}`, `${entry.activityLabel} — ${entry.educationLevelLabel}`],
         ['Competência de referência da simulação', entry.competence?.split('-').reverse().join('/') ?? ''],
+        ['Tributação', entry.isEA ? 'Exercícios anteriores (RRA)' : 'IR mensal'],
+        ...(entry.isEA && entry.competenciasEA?.length ? [['Competências de origem para o RRA',
+            [...new Set(entry.competenciasEA)].sort().map(month => month.split('-').reverse().join('/')).join(', ')]] : []),
         ['Horas informadas', String(entry.hours)],
         ...(entry.planningPercent > 0 ? [['Planejamento', `${entry.planningPercent}% (${entry.planningHours} horas)`]] : []),
         ['Horas remuneráveis', String(entry.payableHours)],
@@ -25,6 +28,8 @@ const geccAuditRows = (state: CalculatorState): string[][] => {
         ...(entry.hourValuePercent !== undefined ? [['Parcela do valor da hora na instrutoria simultânea', `${entry.hourValuePercent}%`]] : []),
         ['Valor por hora', formatCurrency(entry.hourValue)],
         ['Valor do lançamento', formatCurrency(entry.amount)],
+        ...(entry.ir !== undefined ? [['IR do lançamento', formatCurrency(entry.ir)]] : []),
+        ...(entry.netAmount !== undefined ? [['Valor líquido do lançamento', formatCurrency(entry.netAmount)]] : []),
         ['Fonte da regra', entry.ruleSource],
         ['Fonte do vencimento de referência', entry.referenceSource],
     ]).concat(memory.warnings.map(warning => ['Aviso', warning]));

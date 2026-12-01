@@ -4,6 +4,29 @@ import type { GeccEntry } from '../../../types/gecc';
 import { createUniqueId } from '../dynamicPayrollForm.helpers';
 import { formatCurrency } from '../../../utils/calculations';
 import { resolveGeccRule } from '../../../services/agency/engine/modules/geccCalculations';
+import { IrEaCompetencias } from '../IrEaCompetencias';
+import { IR_OPTIONS, IR_SUMMARY, TaxAdjustmentPanel, TaxChoices } from '../TaxAdjustmentPanel';
+
+const GECC_IR_OPTIONS = IR_OPTIONS.filter(option => option.value !== 'excluir');
+
+function GeccTaxAdjustment({ entry, edit, styles, competenciaReferencia, currentYear }: {
+    entry: GeccEntry;
+    edit: (patch: Partial<GeccEntry>) => void;
+    styles: Props['styles'];
+    competenciaReferencia: string;
+    currentYear: boolean;
+}) {
+    const fieldId = React.useId();
+    const [open, setOpen] = React.useState(Boolean(entry.isEA));
+    const regime = entry.isEA ? 'rra' : 'mensal';
+    return <TaxAdjustmentPanel open={open} onToggle={setOpen} summary={currentYear ? 'IR mensal · mesmo ano' : IR_SUMMARY[regime]}>
+        <TaxChoices title="Imposto de Renda (IR)" name={fieldId} value={regime} options={GECC_IR_OPTIONS}
+            onChange={value => edit({ isEA: value === 'rra' })} />
+        {entry.isEA && <IrEaCompetencias compact tipo="rubrica" value={entry.competenciasEA}
+            onChange={competenciasEA => edit({ competenciasEA })} suggestNextMonth={false}
+            styles={styles} competenciaReferencia={competenciaReferencia} />}
+    </TaxAdjustmentPanel>;
+}
 
 interface Props {
     state: CalculatorState;
@@ -60,6 +83,8 @@ export function GeccCard({ state, update, styles, courtConfig, competenciaRefere
                 </div>
                 {memory?.status === 'ready' && <p className="text-body-sm">{memory.payableHours} h × {formatCurrency(memory.hourValue)} = <strong>{formatCurrency(memory.amount)}</strong> · referência {formatCurrency(memory.referenceAmount)} · {memory.percent}%</p>}
                 {memory?.status === 'pending' && <p role="status" className="text-body-sm text-warning-700">{memory.reason}</p>}
+                <GeccTaxAdjustment entry={entry} edit={patch => edit(entry.id, patch)} styles={styles}
+                    competenciaReferencia={competenciaReferencia} currentYear={Boolean(state.irEaCurrentYearKeys?.includes(`gecc:${entry.id}`))} />
                 <button type="button" className="text-body-sm font-semibold text-secondary-800 underline" onClick={() => update('geccEntries', entries.filter(item => item.id !== entry.id))}>Remover atividade {index + 1}</button>
             </fieldset>;
         })}

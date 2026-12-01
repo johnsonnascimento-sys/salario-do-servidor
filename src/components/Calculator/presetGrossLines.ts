@@ -310,8 +310,17 @@ export const buildPresetGrossLines = ({
         case 'gecc': {
             const memory = state.geccMemory;
             if (!memory || memory.status === 'pending') return [{ label: 'Apuração pendente', value: 0, displayValue: '—' }];
-            return [...memory.entries.map(entry => ({ label: `${entry.activityLabel} · ${entry.competence}`, value: entry.amount })),
-                { label: 'Total bruto', value: memory.amount, cardAmount: 'gross' as const }];
+            const lines: PresetGrossLine[] = memory.entries.map(entry => ({
+                label: `${entry.activityLabel} · ${entry.isEA ? 'RRA' : 'IR mensal'}`,
+                value: entry.amount
+            }));
+            lines.push({ label: 'Total bruto', value: memory.amount, cardAmount: 'gross' });
+            if (memory.irMensal) lines.push({ label: 'Desconto IR mensal (GECC)', value: memory.irMensal, isDiscount: true });
+            if (memory.irEA) lines.push({ label: 'Desconto IR-EA (GECC)', value: memory.irEA, isDiscount: true });
+            if (memory.irMensal !== undefined && memory.irEA !== undefined) {
+                lines.push({ label: 'Total líquido da GECC', value: roundCurrency(memory.amount - memory.irMensal - memory.irEA), cardAmount: 'net' });
+            }
+            return lines;
         }
         case 'indenizacao_transporte': {
             const memory = state.transporteIndenizacaoMemory;

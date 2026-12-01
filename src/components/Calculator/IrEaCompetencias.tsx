@@ -9,6 +9,7 @@ interface Props {
     tipo?: 'horas_extras' | 'substituicao' | 'rubrica';
     competenciaReferencia?: string;
     anoReferencia?: string | number;
+    suggestNextMonth?: boolean;
 }
 
 export const extractYearFromRef = (ref?: string | number): number => {
@@ -50,7 +51,8 @@ export const IrEaCompetencias: React.FC<Props> = ({
     tipo,
     competenciaReferencia,
     anoReferencia,
-    compact = false
+    compact = false,
+    suggestNextMonth = true
 }) => {
     const scrollToIrEa = () => {
         if (typeof document === 'undefined') return;
@@ -93,7 +95,7 @@ export const IrEaCompetencias: React.FC<Props> = ({
     };
 
     const handleAddMonth = () => {
-        if (!competenciaReferencia && !anoReferencia) {
+        if (!suggestNextMonth || (!competenciaReferencia && !anoReferencia)) {
             onChange([...value, '']);
             return;
         }

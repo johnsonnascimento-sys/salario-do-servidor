@@ -1,3 +1,7 @@
+## Tributação da GECC — 01/12/2026
+
+- Os lançamentos da GECC da JMU e do CJF permitem escolher IR mensal ou Exercícios anteriores (RRA) nas competências cobertas pelo simulador, a partir de abril de 2026. As competências de origem entram na apuração conjunta de RRA, conforme o art. 12-A da Lei nº 7.713/1988 e os arts. 36 a 39 da IN RFB nº 1.500/2014. O holerite e as exportações distinguem a tributação. A competência da folha continua sendo a referência do valor bruto.
+
 ## GECC da Justiça Federal — 01/12/2026
 
 - Configurada tabela própria do CJF para a rota da Justiça Federal, conforme a Resolução CJF nº 835/2023, arts. 16 a 18 e 25 e Anexo. O card aceita vários lançamentos com horas remuneráveis apuradas pelo órgão, explica as bases por atividade e oferece o ajuste de valor da hora em instrutoria simultânea. A memória e a ajuda identificam a competência da folha como referência da estimativa.

@@ -45,6 +45,8 @@ export interface GeccEntry {
   hours: number;
   planningPercent: number;
   simultaneousInstruction?: boolean;
+  isEA?: boolean;
+  competenciasEA?: string[];
 }
 
 export interface GeccEntryMemory extends GeccEntry {
@@ -61,6 +63,10 @@ export interface GeccEntryMemory extends GeccEntry {
   referenceAmount: number;
   ruleSource: string;
   referenceSource: string;
+  irMensal?: number;
+  irEA?: number;
+  ir?: number;
+  netAmount?: number;
 }
 
 export interface GeccMemory {
@@ -69,4 +75,8 @@ export interface GeccMemory {
   entries: GeccEntryMemory[];
   warnings: string[];
   reason?: string;
+  mensalAmount?: number;
+  eaAmount?: number;
+  irMensal?: number;
+  irEA?: number;
 }

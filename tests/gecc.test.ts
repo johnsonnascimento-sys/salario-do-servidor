@@ -134,6 +134,35 @@ test('GECC CJF: instrutoria simultânea reduz o valor da hora e conserva as hora
   assert.equal(calculate([{ ...instructor, planningPercent: 1 }]).status, 'pending');
 });
 
+test('GECC: IR mensal e RRA pertencem a bases distintas e meses repetidos com HE contam uma vez', async () => {
+  const court: CourtConfig = { ...config, historico_ir_brackets: { teste: [{ min: 0, max: Infinity, rate: .2, deduction: 0 }] },
+    historico_ir_metadata: { teste: { validFrom: '2026-01-01', reference: 'Tabela sintética',
+      rra: { reductionApplicable: false, deductDependents: false, deductComplementaryPension: false } } } };
+  const monthly = entry({ hours: 1 });
+  const retro = entry({ id: 'retro', hours: 2, isEA: true, competenciasEA: ['2025-09'] });
+  const overtime = [{ id: 'he', qtd50: 0, qtd100: 0, valorBrutoManual: 1000, isEA: true, competenciasEA: ['2025-09'] }];
+  const engine = new AgencyCalculationEngine();
+  const calculate = (geccEntries: GeccEntry[], overtimeEntries = overtime) =>
+    engine.calculateTotal(mapStateToAgencyParams({ ...state(geccEntries), overtimeEntries }, 'jmu', court));
+  const baseline = await calculate([monthly], []);
+  const result = await calculate([monthly, retro]);
+  assert.equal(result.breakdown.irrf, baseline.breakdown.irrf);
+  assert.equal(result.breakdown.irEaMemory.baseBruta, 2040.16);
+  assert.equal(result.breakdown.irEaMemory.meses, 1);
+  assert.deepEqual(result.breakdown.irEaMemory.competencias, ['2025-09']);
+  assert.equal(result.breakdown.irEaMemory.imposto, 408.03);
+  assert.equal(result.breakdown.irEaEntryTax['gecc:retro'], 208.03);
+  assert.equal(result.breakdown.irEaEntryTax['he:he'], 200);
+  assert.equal(result.breakdown.geccMemory.mensalAmount, 520.08);
+  assert.equal(result.breakdown.geccMemory.eaAmount, 1040.16);
+  assert.equal(result.breakdown.geccMemory.entries[1].netAmount, 832.13);
+  assert.equal((await calculate([{ ...retro, competenciasEA: ['2025-09', ''] }], [])).breakdown.geccMemory.status, 'pending');
+  const currentYear = await calculate([{ ...retro, competenciasEA: ['2026-09'] }], []);
+  assert.equal(currentYear.breakdown.geccMemory.mensalAmount, 1040.16);
+  assert.equal(currentYear.breakdown.geccMemory.eaAmount, 0);
+  assert(currentYear.breakdown.irEaCurrentYearKeys.includes('gecc:retro'));
+});
+
 test('GECC: exclusão do teto preserva o abate e as bases antes e depois da redução', async () => {
   const ceilingConfig: CourtConfig = { ...config,
     constitutionalCeilingReference: { versions: [{ valid_from: '2026-01-01', valid_to: null, amount: 8500, source: 'https://example.org/teto-sintetico' }] },

@@ -12,7 +12,7 @@ A configuração específica da JMU contém as atividades, formações, percentu
 
 Cada lançamento informa atividade, formação, horas e percentual de planejamento quando aplicável. A competência da folha selecionada determina a regra e o maior vencimento básico aplicáveis; o simulador não coleta o mês de realização, cujo controle cabe ao servidor. O valor usa o percentual por hora sobre o maior vencimento básico da competência e as horas remuneráveis, com arredondamento do lançamento em centavos. O adicional de planejamento não é automático. As horas em outros órgãos também contam para o limite anual; o aviso não certifica o saldo disponível nem substitui autorização excepcional.
 
-A verba integra o rendimento tributável mensal e não integra a base de previdência ou de outras vantagens nem o teto na regra configurada. A memória conserva parâmetros e fontes, e a falta de configuração ou a presença de lançamentos inválidos impede resultado definitivo, salvamento e exportação.
+A verba integra a base de imposto de renda e fica fora da base de previdência, de outras vantagens e do teto. A memória conserva parâmetros e fontes. A falta de configuração ou a presença de lançamentos inválidos impede resultado definitivo, salvamento e exportação.
 
 ## CJF e Justiça Federal de 1º e 2º graus
 
@@ -21,3 +21,9 @@ A [Resolução CJF nº 835/2023](https://www.cjf.jus.br/publico/biblioteca/Res%2
 O mesmo card aceita vários lançamentos, cada um com atividade, formação e **horas remuneráveis apuradas pelo órgão**. A orientação por atividade mostra os critérios de carga horária e de laudas do Anexo. O simulador não converte laudas nem presume o máximo de horas autorizado. Em curso híbrido, lance as partes síncrona e assíncrona separadamente. Em instrutoria simultânea na mesma turma, a opção específica aplica 75% do valor da hora sem reduzir as horas informadas. Se o órgão autorizar pagamento integral ou apurar as horas proporcionais, informe as horas correspondentes e use o valor integral da hora. O CJF usa a tabela própria do Anexo e não aplica o adicional de planejamento da JMU.
 
 A estimativa usa a competência da folha para selecionar o maior vencimento básico federal. O art. 16, § 3º, usa o mês da realização para o pagamento. Quando o valor mudar entre esses meses, a estimativa pode divergir do pagamento. A cobertura inicial começa em abril de 2026, com a referência dos arts. 3º e 4º da [Portaria SGP/MGI nº 3.887/2026](https://in.gov.br/web/dou/-/portaria-sgp/mgi-n-3.887-de-6-de-maio-de-2026-704094312). Isso não altera a vigência formal da resolução.
+
+## Tributação na JMU e no CJF
+
+Cada atividade começa em **IR mensal**. Em **Ajustar tributação**, selecione **Exercícios anteriores (RRA)** e informe as competências de origem documentadas, conforme o [art. 12-A da Lei nº 7.713/1988](https://www.planalto.gov.br/ccivil_03/leis/l7713compilada.htm). As competências alimentam a apuração conjunta de [IR-EA/RRA](IR_RRA.md), sem alterar o valor bruto calculado pela competência da folha. Valores do ano do recebimento integram a base mensal. Separe em lançamentos diferentes os valores relativos ao próprio ano e os de anos anteriores.
+
+O holerite distingue os créditos e descontos da GECC mensal e em RRA. A memória da GECC registra a tributação e o IR atribuído a cada lançamento. O desconto de RRA é apurado uma única vez sobre a base conjunta e depois rateado. Para o limite de horas, um lançamento de RRA com competências de um único exercício é somado ao ano informado. Quando abranger mais de um exercício, o simulador pede a conferência da distribuição com o órgão.

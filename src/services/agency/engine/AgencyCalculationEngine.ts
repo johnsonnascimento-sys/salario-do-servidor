@@ -193,7 +193,7 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
                 retroativos: deductions.pensionRetroMemory },
             breakdown: {
                 geccValor: gecc.amount,
-                geccMemory: gecc,
+                geccMemory: deductions.geccMemory,
                 abateTeto,
                 // Componentes Base Individuais
                 vencimento: baseComponents.vencimento,

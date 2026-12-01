@@ -341,7 +341,10 @@ export const useCalculatorResults = (
 
         if (effectiveState.auxPreEscolarValor > 0) rows.push({ label: 'AUXÍLIO PRÉ-ESCOLAR', value: effectiveState.auxPreEscolarValor, type: 'C' });
         if (effectiveState.auxTransporteValor > 0) rows.push({ label: 'AUXÍLIO-TRANSPORTE', value: effectiveState.auxTransporteValor, type: 'C' });
-        if ((effectiveState.geccValor || 0) > 0) rows.push({ label: 'GRATIFICAÇÃO POR ENCARGO DE CURSO OU CONCURSO', value: effectiveState.geccValor || 0, type: 'C' });
+        const geccMonthly = effectiveState.geccMemory?.mensalAmount ?? effectiveState.geccValor ?? 0;
+        const geccRra = effectiveState.geccMemory?.eaAmount ?? 0;
+        if (geccMonthly > 0) rows.push({ label: 'GRATIFICAÇÃO POR ENCARGO DE CURSO OU CONCURSO', value: geccMonthly, type: 'C' });
+        if (geccRra > 0) rows.push({ label: 'GRATIFICAÇÃO POR ENCARGO DE CURSO OU CONCURSO (RRA)', value: geccRra, type: 'C' });
         if (effectiveState.transporteIndenizacaoValor > 0) rows.push({ label: 'INDENIZAÇÃO DE TRANSPORTE', value: effectiveState.transporteIndenizacaoValor, type: 'C' });
         if (effectiveState.licencaValor > 0) rows.push({ label: 'INDENIZAÇÃO LICENÇA COMPENSATÓRIA — CUMULAÇÃO DE ACERVO', value: effectiveState.licencaValor, type: 'C' });
         if ((effectiveState.licencaBageValor ?? 0) > 0) rows.push({ label: 'INDENIZAÇÃO LICENÇA COMPENSATÓRIA — BAGÉ (RES. 366/2025)', value: effectiveState.licencaBageValor!, type: 'C' });
@@ -372,12 +375,16 @@ export const useCalculatorResults = (
         const heIrEA = Math.max(0, effectiveState.heIrEA || 0);
         const substIrMensal = Math.max(0, effectiveState.substIrMensal || 0);
         const substIrEA = Math.max(0, effectiveState.substIrEA || 0);
-        const irMensalOutrasRubricas = Math.max(0, (effectiveState.irMensal || 0) - heIrMensal - substIrMensal);
+        const geccIrMensal = effectiveState.geccMemory?.irMensal ?? 0;
+        const geccIrEA = effectiveState.geccMemory?.irEA ?? 0;
+        const irMensalOutrasRubricas = Math.max(0, roundCurrency((effectiveState.irMensal || 0) - heIrMensal - substIrMensal - geccIrMensal));
         if (irMensalOutrasRubricas > 0) rows.push({ label: 'IMPOSTO DE RENDA-EC (DEMAIS RUBRICAS)', value: irMensalOutrasRubricas, type: 'D' });
         if (heIrMensal > 0) rows.push({ label: 'IMPOSTO DE RENDA-EC (HORA EXTRA)', value: heIrMensal, type: 'D' });
         if (substIrMensal > 0) rows.push({ label: 'IMPOSTO DE RENDA-EC (SUBSTITUIÇÃO)', value: substIrMensal, type: 'D' });
+        if (geccIrMensal > 0) rows.push({ label: 'IMPOSTO DE RENDA-EC (GECC)', value: geccIrMensal, type: 'D' });
         if (heIrEA > 0) rows.push({ label: 'IMPOSTO DE RENDA-EA (HORA EXTRA)', value: heIrEA, type: 'D' });
         if (substIrEA > 0) rows.push({ label: 'IMPOSTO DE RENDA-EA (SUBSTITUIÇÃO)', value: substIrEA, type: 'D' });
+        if (geccIrEA > 0) rows.push({ label: 'IMPOSTO DE RENDA-EA (GECC)', value: geccIrEA, type: 'D' });
 
         effectiveState.rubricasExtras.filter(r => r.tipo === 'C' && r.isEA && !effectiveState.irEaCurrentYearKeys?.includes(`rubrica:${r.id}`)).forEach((rubrica, index) => {
             const value = effectiveState.irEaEntryTax?.[`rubrica:${rubrica.id}`] ?? 0;

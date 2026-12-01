@@ -51,6 +51,10 @@ export function calculateGecc(params: IAgencyCalculationParams): GeccMemory {
     if (!entry.id?.trim() || ids.has(entry.id)) return pending('Identificação ausente ou duplicada no lançamento de GECC.');
     ids.add(entry.id);
     if (!validCompetence(competence)) return pending('Informe uma competência válida para a folha.');
+    if (entry.isEA && (!Array.isArray(entry.competenciasEA) || entry.competenciasEA.length === 0 ||
+      entry.competenciasEA.some(month => !validCompetence(month)))) {
+      return pending('Informe competências válidas e completas para a tributação de exercícios anteriores da GECC.');
+    }
     if (!finiteNonnegative(entry.hours) || entry.hours === 0 || !finiteNonnegative(entry.planningPercent)) return pending('Informe horas maiores que zero e percentual de planejamento não negativo.');
     const rule = resolveGeccRule(params.agencyConfig?.gecc, competence);
     if (!rule) return pending('Não há uma regra de GECC confirmada e única que cubra toda a competência da folha.');
@@ -81,12 +85,17 @@ export function calculateGecc(params: IAgencyCalculationParams): GeccMemory {
     const hourValue = (reference.amount * percent / 100) * ((hourValuePercent ?? 100) / 100);
     const rawAmount = hourValue * payableHours;
     if (!Number.isFinite(rawAmount)) return pending('O valor calculado excede o intervalo numérico permitido.');
-    const year = competence.slice(0, 4);
-    const running = annual.get(year) ?? { hours: 0, ordinary: rule.annualHoursLimit, maximum: rule.annualHoursLimit + rule.exceptionalHoursLimit };
-    running.hours += payableHours;
-    running.ordinary = Math.min(running.ordinary, rule.annualHoursLimit);
-    running.maximum = Math.min(running.maximum, rule.annualHoursLimit + rule.exceptionalHoursLimit);
-    annual.set(year, running);
+    const years = entry.isEA ? [...new Set(entry.competenciasEA!.map(month => month.slice(0, 4)))] : [competence.slice(0, 4)];
+    if (years.length === 1) {
+      const year = years[0];
+      const running = annual.get(year) ?? { hours: 0, ordinary: rule.annualHoursLimit, maximum: rule.annualHoursLimit + rule.exceptionalHoursLimit };
+      running.hours += payableHours;
+      running.ordinary = Math.min(running.ordinary, rule.annualHoursLimit);
+      running.maximum = Math.min(running.maximum, rule.annualHoursLimit + rule.exceptionalHoursLimit);
+      annual.set(year, running);
+    } else {
+      warnings.add(`A atividade ${activity.label} abrange mais de um exercício. Confira a distribuição das horas e o limite anual em cada ano com o órgão responsável.`);
+    }
     return { ...memory, status: 'ready' as const, activityLabel: activity.label, educationLevelLabel: levels[0].label,
       planningHours, payableHours, percent, hourValue, hourValuePercent, amount: round(rawAmount), referenceAmount: reference.amount,
       ruleSource: rule.source, referenceSource: reference.source };
