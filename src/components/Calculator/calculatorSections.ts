@@ -1,4 +1,4 @@
-import { Award, Calendar, Coins, FileText, HandCoins, MinusCircle, PlusCircle, ReceiptText, Shield, StickyNote, UserRound } from 'lucide-react';
+import { Award, Calendar, Coins, FileText, HandCoins, MinusCircle, PlusCircle, ReceiptText, Shield, StickyNote, UserRound, Briefcase } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 interface CalculatorSection {
@@ -17,12 +17,13 @@ export const CALCULATOR_STEP = {
     qualification: 2,
     personalAdvantages: 3,
     benefits: 4,
-    pension: 5,
-    incomeTax: 6,
-    credits: 7,
-    discounts: 8,
-    notes: 9,
-    result: 10
+    specialCompensation: 5,
+    pension: 6,
+    incomeTax: 7,
+    credits: 8,
+    discounts: 9,
+    notes: 10,
+    result: 11
 } as const;
 
 export const CALCULATOR_SECTIONS: CalculatorSection[] = [
@@ -50,6 +51,11 @@ export const CALCULATOR_SECTIONS: CalculatorSection[] = [
         label: 'Benefícios',
         Icon: HandCoins,
         description: 'Preencha os auxílios que se aplicam a esta competência.',
+    },
+    {
+        label: 'Gratificações e licenças específicas',
+        Icon: Briefcase,
+        description: 'Revise GAACTA e licenças compensatórias quando aplicáveis.',
     },
     {
         label: 'Previdência e abono',

@@ -1,3 +1,7 @@
+## GAACTA e licenças após Benefícios — 01/12/2026
+
+- UX: movidos os cards de GAACTA e licenças compensatórias de Dados básicos para uma etapa própria imediatamente após Benefícios; busca da calculadora e documentação atualizadas. Estado, cálculo e regras de elegibilidade permanecem inalterados.
+
 ## GAACTA e licenças compensatórias independentes — 01/12/2026
 
 - Separados os cards de GAACTA (Resolução STM nº 397/2026), licença por cumulação de acervo (Resolução STM nº 376/2025) e licença de Bagé (Resolução STM nº 366/2025). Dias, composição da base e resultado de cada licença são independentes; a inclusão de uma verba não desativa outra.

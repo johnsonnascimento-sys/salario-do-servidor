@@ -36,9 +36,9 @@ const element = (step: number, elementId: string, label: string, aliases: string
 const fixedEntries = [
     element(CALCULATOR_STEP.competence, 'competencia', 'Mês e ano da folha', ['mês', 'ano', 'referência', 'enquadramento normativo']),
     element(CALCULATOR_STEP.basic, 'dados-principais', 'Dados principais', ['cargo', 'classe', 'padrão', 'FC/CJ', 'função', 'PSS sobre FC/CJ', 'vencimento básico', 'GAJ']),
-    element(CALCULATOR_STEP.basic, 'gaacta-card', 'GAACTA', ['gratificação de alta complexidade']),
-    element(CALCULATOR_STEP.basic, 'licenca-historica-card', 'Licença compensatória por cumulação de acervo', ['licença histórica', 'Resolução 376']),
-    element(CALCULATOR_STEP.basic, 'licenca-bage-card', 'Licença compensatória de Bagé', ['lotação e residência', 'Resolução 366']),
+    element(CALCULATOR_STEP.specialCompensation, 'gaacta-card', 'GAACTA', ['gratificação de alta complexidade']),
+    element(CALCULATOR_STEP.specialCompensation, 'licenca-historica-card', 'Licença compensatória por cumulação de acervo', ['licença histórica', 'Resolução 376']),
+    element(CALCULATOR_STEP.specialCompensation, 'licenca-bage-card', 'Licença compensatória de Bagé', ['lotação e residência', 'Resolução 366']),
     element(CALCULATOR_STEP.basic, 'gratificacao-especifica', 'Gratificação específica (GAE / GAS)', ['GAE', 'GAS']),
     element(CALCULATOR_STEP.personalAdvantages, 'vantagem-vpni', 'VPNI', ['vantagem pessoal nominalmente identificada']),
     element(CALCULATOR_STEP.personalAdvantages, 'vantagem-ats', 'ATS', ['adicional por tempo de serviço', 'anuênio']),

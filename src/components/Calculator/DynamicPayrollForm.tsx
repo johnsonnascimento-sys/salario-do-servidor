@@ -440,13 +440,6 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
                 />
                 <CommissionProfileFields section="basic" state={state} update={update} styles={styles} />
 
-                <section id="gaacta-licenca" tabIndex={-1} aria-label="GAACTA e licenças compensatórias independentes" className={calculatorTargetClass}>
-                    <GaactaCompensatoryLeaveCard state={state} updateMany={updateMany} courtConfig={courtConfig}
-                        calculationReady={calculationReady} functionValues={state.commissionProfile
-                            ? { ...currentTables.funcoes, [state.funcao]: calculationReady ? state.funcaoValor || 0 : 0 }
-                            : currentTables.funcoes ?? {}} styles={styles} />
-                </section>
-
                 {!state.commissionProfile && <section id="gratificacao-especifica" tabIndex={-1} aria-labelledby="gratificacao-especifica-titulo" className={`${styles.formSection} ${calculatorTargetClass}`}>
                     <CalculatorCardHeading help={{ label: "Sobre GAE e GAS", content: <>
                         <p className="font-semibold">Quando escolher cada opção?</p>
@@ -591,6 +584,13 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
                         <dd className="font-mono font-semibold">{calculationReady ? formatCurrency(state.commissionProfile ? state.commissionFoodAllowance || 0 : state.auxAlimentacao) : '—'}</dd>
                     </dl>}
                 </section>
+            </section>
+
+            <section id="gaacta-licenca" tabIndex={-1} aria-label="GAACTA e licenças compensatórias independentes" className="scroll-mt-24" hidden={step !== CALCULATOR_STEP.specialCompensation}>
+                <GaactaCompensatoryLeaveCard state={state} updateMany={updateMany} courtConfig={courtConfig}
+                    calculationReady={calculationReady} functionValues={state.commissionProfile
+                        ? { ...currentTables.funcoes, [state.funcao]: calculationReady ? state.funcaoValor || 0 : 0 }
+                        : currentTables.funcoes ?? {}} styles={styles} />
             </section>
 
             <div id={rubricMode === 'C' ? 'creditos-eventuais' : rubricMode === 'D' ? 'descontos' : undefined}
