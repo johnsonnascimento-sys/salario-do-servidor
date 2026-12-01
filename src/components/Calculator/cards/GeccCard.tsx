@@ -52,7 +52,12 @@ export function GeccCard({ state, update, styles, courtConfig, competenciaRefere
             const activity = rule?.activities.find(item => item.id === entry.activityId);
             const memory = state.geccMemory?.entries.find(item => item.id === entry.id);
             return <fieldset key={entry.id} className="space-y-3 rounded-lg border border-neutral-200 p-3 dark:border-neutral-700">
-                <legend className="px-1 font-semibold">Atividade {index + 1}</legend>
+                <div className="flex items-center justify-between gap-2 border-b border-neutral-200 pb-2 dark:border-neutral-700">
+                    <legend className="px-1 font-semibold">Atividade {index + 1}</legend>
+                    <button type="button" aria-label={`Remover atividade ${index + 1}`}
+                        className="min-h-11 shrink-0 rounded-lg px-3 text-body-xs font-semibold text-error-700 hover:bg-error-50 dark:text-error-300 dark:hover:bg-error-950/30"
+                        onClick={() => update('geccEntries', entries.filter(item => item.id !== entry.id))}>Remover</button>
+                </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                     <label className={styles.label}>Atividade
                         <select className={styles.input} value={entry.activityId} onChange={e => edit(entry.id, { activityId: e.target.value, planningPercent: 0, simultaneousInstruction: undefined })}>
@@ -85,7 +90,6 @@ export function GeccCard({ state, update, styles, courtConfig, competenciaRefere
                 {memory?.status === 'pending' && <p role="status" className="text-body-sm text-warning-700">{memory.reason}</p>}
                 <GeccTaxAdjustment entry={entry} edit={patch => edit(entry.id, patch)} styles={styles}
                     competenciaReferencia={competenciaReferencia} currentYear={Boolean(state.irEaCurrentYearKeys?.includes(`gecc:${entry.id}`))} />
-                <button type="button" className="text-body-sm font-semibold text-secondary-800 underline" onClick={() => update('geccEntries', entries.filter(item => item.id !== entry.id))}>Remover atividade {index + 1}</button>
             </fieldset>;
         })}
         <button type="button" className="rounded-lg border border-secondary px-3 py-2 font-semibold text-secondary-800" onClick={add}>Adicionar atividade</button>
