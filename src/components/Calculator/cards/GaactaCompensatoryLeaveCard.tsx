@@ -37,6 +37,8 @@ const formatGaactaPercentage = (percentage: number) =>
 
 const jmuLicenseStart = '2025-07';
 const jmuGaactaStart = '2026-06';
+const cjfHistoricalLicenseStart = '2026-01';
+const cjfGaactaStart = '2026-06';
 
 export function GaactaCompensatoryLeaveCard(props: Props) {
     const { state, updateMany, courtConfig } = props;
@@ -106,6 +108,13 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
             validityWarning = 'A Licença Compensatória da Resolução STM nº 376/2025 tem efeitos a partir de julho de 2025.';
         } else if (competence >= jmuGaactaStart) {
             validityWarning = 'Esta competência é posterior ao período da licença por cumulação de acervo (Resolução nº 376/2025). A GAACTA tem efeitos financeiros a partir de junho de 2026.';
+        }
+    }
+    if (competence && mode === 'licenca' && isCjf && !localLicense) {
+        if (competence < cjfHistoricalLicenseStart) {
+            validityWarning = 'O regime histórico de licença compensatória do CJF tem efeitos a partir de janeiro de 2026.';
+        } else if (competence >= cjfGaactaStart) {
+            validityWarning = 'Esta competência é posterior ao período do regime histórico de licença compensatória do CJF. A GAACTA tem efeitos financeiros a partir de junho de 2026.';
         }
     }
     if (competence && mode === 'gaacta' && !rule) {

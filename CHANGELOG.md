@@ -1,3 +1,7 @@
+## Alerta de vigência do regime histórico do CJF — 01/12/2026
+
+- UX: o card de Licença compensatória histórica do CJF agora alerta competências anteriores a janeiro/2026 e a partir de junho/2026, conforme vigência cadastrada (01/2026 a 05/2026). Sem alteração no cálculo ou na elegibilidade.
+
 ## GAACTA e licenças após Benefícios — 01/12/2026
 
 - UX: movidos os cards de GAACTA e licenças compensatórias de Dados básicos para uma etapa própria imediatamente após Benefícios; busca da calculadora e documentação atualizadas. Estado, cálculo e regras de elegibilidade permanecem inalterados.
