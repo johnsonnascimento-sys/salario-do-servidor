@@ -1,3 +1,7 @@
+## Ajuda contextual da GECC — 01/12/2026
+
+- Incluído ícone de ajuda no card da GECC com conceito, preenchimento, fórmula, controle de horas, incidências configuradas e links para os atos normativos oficiais.
+
 ## Competência da folha na GECC — 01/12/2026
 
 - Removido do card GECC o campo mês de realização. A competência da folha passa a determinar a regra e a referência usadas no cálculo; atividades, formações, horas e planejamento continuam repetíveis por lançamento.

@@ -82,7 +82,7 @@ const getPresetHeaderInfo = (
                 normBadge: 'Lei 8.112/90, art. 38'
             };
         case 'gecc':
-            return { title: 'Gratificação por Encargo de Curso ou Concurso' };
+            return { title: 'Gratificação por Encargo de Curso ou Concurso', normBadge: 'ATN STM nº 31/2011, alterado pelo ATN STM nº 37/2013' };
         case 'indenizacao_transporte':
             return { title: 'Indenização de Transporte', normBadge: state?.transporteIndenizacaoMemory?.normativeLabel || (state?.transporteIndenizacaoMemory?.status === 'unavailable' ? undefined : courtConfig.transportIndemnity?.normativeLabel) };
         case 'diarias': {
@@ -181,6 +181,12 @@ export const PresetInstanceCard: React.FC<PresetInstanceCardProps> = ({
             {instance.presetId === 'diarias' ? <DailiesHelp config={courtConfig} /> : instance.presetId === 'decimo' ? <>
                 <span className="mt-2 block">A 1ª parcela é o adiantamento, sem IR e PSS. Na 2ª parcela, as retenções consideram a remuneração integral e o abatimento do adiantamento, sem PSS sobre FC/CJ.</span>
                 <span className="mt-2 block">Use Personalizar cálculo para escolher a composição da remuneração ou informar os valores recebidos.</span>
+            </> : instance.presetId === 'gecc' ? <>
+                <span className="mt-2 block">A GECC retribui servidor que atua como instrutor ou em outras atividades de curso e concurso previstas na regulamentação. O pagamento depende de atividade elegível, designação, comprovação das horas e autorização da Administração.</span>
+                <span className="mt-2 block">Na simulação, adicione um lançamento para cada atividade. Selecione a atividade e a formação, informe as horas realizadas e, quando a atividade permitir e houver atribuição, o percentual de planejamento. Você pode incluir vários lançamentos.</span>
+                <span className="mt-2 block">O cálculo aplica o percentual por hora cadastrado para a combinação de atividade e formação ao maior vencimento básico da União configurado para a competência da folha; depois multiplica pelas horas remuneráveis. A hora-aula corresponde a 60 minutos. A competência da folha seleciona os parâmetros da simulação; o mês de realização não é solicitado e deve ser controlado pelo servidor.</span>
+                <span className="mt-2 block">As horas de outros órgãos também contam para o limite anual. A simulação não consulta seu saldo funcional nem presume autorização para eventual acréscimo excepcional. Na configuração atual da JMU, a GECC integra o rendimento tributável mensal, mas não a base previdenciária nem o teto remuneratório.</span>
+                <span className="mt-2 block">Fundamento: arts. 10, 11, 13 e 18 e anexos I e II do ATN STM nº 31/2011, com redação do ATN STM nº 37/2013. Consulte os <a className="underline" href="https://www2.stm.jus.br/sislegis/index.php/ctrl_publico_pdf/visualizar/7020-ATN-000031_29-12-2011_STM_1.pdf" target="_blank" rel="noreferrer">anexos e o texto consolidado</a> e o <a className="underline" href="https://www2.stm.jus.br/sislegis/index.php/ctrl_publico_pdf/visualizar/5712-ATN-000037_22-08-2013_STM.pdf" target="_blank" rel="noreferrer">ATN STM nº 37/2013</a>.</span>
             </> : instance.presetId === 'ferias' ? <>
                 <span className="mt-2 block">O adicional de 1/3 de férias corresponde a um terço da remuneração de referência do servidor no período de usufruto (art. 7º, XVII, da CF/88 c/c art. 76 da Lei nº 8.112/1990).</span>
                 <span className="mt-2 block">Use Personalizar cálculo para escolher a composição, informar um valor manual ou ajustar o desconto por recebimento anterior.</span>
