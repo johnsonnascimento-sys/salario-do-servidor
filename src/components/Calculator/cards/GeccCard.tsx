@@ -18,22 +18,18 @@ export function GeccCard({ state, update, styles, courtConfig, competenciaRefere
     const [month, year] = competenciaReferencia.split('/');
     const folha = `${year}-${month}`;
     const edit = (id: string, patch: Partial<GeccEntry>) => update('geccEntries', entries.map(entry => entry.id === id ? { ...entry, ...patch } : entry));
-    const add = () => update('geccEntries', [...entries, { id: createUniqueId('gecc'), activityId: '', educationLevelId: '', competence: folha, hours: 0, planningPercent: 0 }]);
+    const add = () => update('geccEntries', [...entries, { id: createUniqueId('gecc'), activityId: '', educationLevelId: '', hours: 0, planningPercent: 0 }]);
     const rulesFor = (competence: string) => resolveGeccRule(courtConfig.gecc, competence);
     const latest = rulesFor(folha);
     return <div className="space-y-4">
-        <p className="text-body-sm text-neutral-600 dark:text-neutral-300">Informe cada atividade e o mês em que foi realizada. A hora-aula corresponde ao tempo previsto na regra aplicável.</p>
+        <p className="text-body-sm text-neutral-600 dark:text-neutral-300">Informe cada atividade, formação e horas realizadas. A hora-aula corresponde ao tempo previsto na regra aplicável à competência da folha.</p>
         {entries.map((entry, index) => {
-            const competence = entry.competence || folha;
-            const rule = rulesFor(competence);
+            const rule = latest;
             const activity = rule?.activities.find(item => item.id === entry.activityId);
             const memory = state.geccMemory?.entries.find(item => item.id === entry.id);
             return <fieldset key={entry.id} className="space-y-3 rounded-lg border border-neutral-200 p-3 dark:border-neutral-700">
                 <legend className="px-1 font-semibold">Atividade {index + 1}</legend>
                 <div className="grid gap-3 sm:grid-cols-2">
-                    <label className={styles.label}>Mês de realização
-                        <input className={styles.input} type="month" max={folha} value={entry.competence} onChange={e => edit(entry.id, { competence: e.target.value })} />
-                    </label>
                     <label className={styles.label}>Atividade
                         <select className={styles.input} value={entry.activityId} onChange={e => edit(entry.id, { activityId: e.target.value, planningPercent: 0 })}>
                             <option value="">Selecione</option>

@@ -37,7 +37,8 @@ export interface GeccEntry {
   id: string;
   activityId: string;
   educationLevelId: string;
-  competence: string;
+  /** Legacy snapshots may contain this field; calculations use the payroll competence. */
+  competence?: string;
   hours: number;
   planningPercent: number;
 }

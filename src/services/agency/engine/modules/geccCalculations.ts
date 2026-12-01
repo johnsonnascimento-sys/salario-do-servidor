@@ -45,16 +45,15 @@ export function calculateGecc(params: IAgencyCalculationParams): GeccMemory {
   const annual = new Map<string, { hours: number; ordinary: number; maximum: number }>();
   const warnings = new Set<string>();
   const memories = entries.map(entry => {
-    const memory = emptyEntry(entry);
+    const competence = params.competencia;
+    const memory = emptyEntry({ ...entry, competence });
     const pending = (reason: string) => ({ ...memory, reason });
     if (!entry.id?.trim() || ids.has(entry.id)) return pending('Identificação ausente ou duplicada no lançamento de GECC.');
     ids.add(entry.id);
-    if (!validCompetence(entry.competence) || !validCompetence(params.competencia)) return pending('Informe competências válidas para a atividade e para a folha.');
-    if (entry.competence > params.competencia) return pending('A atividade não pode ser posterior à competência da folha.');
-    if (entry.competence.slice(0, 4) !== params.competencia.slice(0, 4)) return pending('GECC de exercício anterior exige apuração específica de IR-EA/RRA antes de concluir.');
+    if (!validCompetence(competence)) return pending('Informe uma competência válida para a folha.');
     if (!finiteNonnegative(entry.hours) || entry.hours === 0 || !finiteNonnegative(entry.planningPercent)) return pending('Informe horas maiores que zero e percentual de planejamento não negativo.');
-    const rule = resolveGeccRule(params.agencyConfig?.gecc, entry.competence);
-    if (!rule) return pending('Não há uma regra de GECC confirmada e única que cubra toda a competência da atividade.');
+    const rule = resolveGeccRule(params.agencyConfig?.gecc, competence);
+    if (!rule) return pending('Não há uma regra de GECC confirmada e única que cubra toda a competência da folha.');
     if (!Number.isFinite(rule.minutesPerHour) || rule.minutesPerHour <= 0 || !finiteNonnegative(rule.planningMaxPercent) ||
       !Number.isFinite(rule.annualHoursLimit) || rule.annualHoursLimit <= 0 || !finiteNonnegative(rule.exceptionalHoursLimit) ||
       !Array.isArray(rule.activities) || !Array.isArray(rule.educationLevels) ||
@@ -69,14 +68,14 @@ export function calculateGecc(params: IAgencyCalculationParams): GeccMemory {
     if (!finiteNonnegative(percent) || percent === 0) return pending('Percentual não cadastrado para a atividade e a formação selecionadas.');
     if (entry.planningPercent > rule.planningMaxPercent) return pending(`O adicional de planejamento excede o limite configurado de ${rule.planningMaxPercent}%.`);
     if (entry.planningPercent > 0 && (activity.kind !== 'course' || !activity.allowPlanning)) return pending('Esta atividade não admite adicional de planejamento.');
-    const reference = resolveFederalMaxBasicSalary(params.agencyConfig?.federalMaxBasicSalaryReference, entry.competence);
-    if (!reference) return pending('Não há maior vencimento básico federal confirmado e único que cubra toda a competência da atividade.');
+    const reference = resolveFederalMaxBasicSalary(params.agencyConfig?.federalMaxBasicSalaryReference, competence);
+    if (!reference) return pending('Não há maior vencimento básico federal confirmado e único que cubra toda a competência da folha.');
     const planningHours = entry.hours * entry.planningPercent / 100;
     const payableHours = entry.hours + planningHours;
     const hourValue = reference.amount * percent / 100;
     const rawAmount = hourValue * payableHours;
     if (!Number.isFinite(rawAmount)) return pending('O valor calculado excede o intervalo numérico permitido.');
-    const year = entry.competence.slice(0, 4);
+    const year = competence.slice(0, 4);
     const running = annual.get(year) ?? { hours: 0, ordinary: rule.annualHoursLimit, maximum: rule.annualHoursLimit + rule.exceptionalHoursLimit };
     running.hours += payableHours;
     running.ordinary = Math.min(running.ordinary, rule.annualHoursLimit);

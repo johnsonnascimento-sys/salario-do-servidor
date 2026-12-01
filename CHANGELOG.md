@@ -1,3 +1,7 @@
+## Competência da folha na GECC — 01/12/2026
+
+- Removido do card GECC o campo mês de realização. A competência da folha passa a determinar a regra e a referência usadas no cálculo; atividades, formações, horas e planejamento continuam repetíveis por lançamento.
+
 ## Conferência normativa e histórico GECC — 01/12/2026
 
 - Conferidas as publicações dos ATNs STM nº 31/2011 e nº 37/2013; o art. 2º do segundo prevê efeitos financeiros desde 14/02/2013. Fichas e vínculos atualizados no catálogo administrativo; a cobertura do cálculo permanece desde 04/2026. O histórico remoto de migrations registra a GECC já aplicada.
