@@ -1,3 +1,8 @@
+## Conferência normativa e histórico GECC — 01/12/2026
+
+- Conferidas as publicações dos ATNs STM nº 31/2011 e nº 37/2013; o art. 2º do segundo prevê efeitos financeiros desde 14/02/2013. Fichas e vínculos atualizados no catálogo administrativo; a cobertura do cálculo permanece desde 04/2026. O histórico remoto de migrations registra a GECC já aplicada.
+- Corrigida expectativa obsoleta de teste de snapshot de Bagé: a regra atual obtém a função dos dados principais e não usa complemento legado, sem alteração de cálculo.
+
 ## Gratificação por encargo de curso ou concurso — 01/12/2026
 
 - Adicionados card com vários lançamentos, cálculo no motor oficial, memória e exportações para a JMU. ATN STM nº 31/2011, arts. 10, 11, 13 e 18, e anexos na redação do ATN nº 37/2013: atividade, formação, horas e adicional de planejamento são independentes por lançamento; IR incide sem integrar previdência ou teto.

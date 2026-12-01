@@ -14,8 +14,9 @@ test('snapshot com Bagé no seletor antigo migra sem apagar GAACTA nem duplicar 
     assert.equal(state.licencaValor, 0);
     assert.equal(state.licencaBageValor, 999);
     assert.equal(state.licencaBage?.dias, 7.25);
-    assert.equal(state.licencaBage?.baseLicenca, 'cj3');
-    assert.equal(state.licencaBage?.complementoBase, 300);
+    // O regime atual obtém a função dos dados principais e não usa complemento legado.
+    assert.equal(state.licencaBage?.baseLicenca, undefined);
+    assert.equal(state.licencaBage?.complementoBase, undefined);
     assert.equal(state.licencaBage?.composicaoBase?.parcelas?.funcao, false);
     assert.deepEqual(hydrateCalculatorState(state), state);
     assert.equal(original.licencaDias, 7.25);
