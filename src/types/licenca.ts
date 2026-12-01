@@ -10,9 +10,10 @@ export interface LicencaBageState {
     dias: number;
     diasElegiveis?: number;
     residenciaConfirmada?: boolean;
-    complementoBase?: number;
-    baseLicenca: string;
     incluirAbono: boolean;
+    baseManual?: boolean;
+    baseManualValor?: number;
+    outrasParcelasBase?: number;
     composicaoBase?: LicencaComposicaoBase;
 }
 
@@ -37,8 +38,6 @@ export function splitCompensatoryLeaveInputs<T extends LeaveInputs>(source: T): 
             dias: source.licencaDias ?? 0,
             diasElegiveis: source.licencaDiasElegiveis,
             residenciaConfirmada: source.licencaResidenciaConfirmada === true,
-            complementoBase: source.licencaComplementoBase,
-            baseLicenca: source.baseLicenca ?? 'auto',
             incluirAbono: source.incluirAbonoLicenca === true,
             composicaoBase: source.licencaComposicaoBase,
         },

@@ -44,21 +44,24 @@ export function GaactaCompensatoryLeaveCard(props: Props) {
     const { state, updateMany, courtConfig } = props;
     const bage = state.licencaBage;
     const updateBage = (patch: Partial<CalculatorState>) => {
-        const next = { dias: 0, baseLicenca: 'auto', incluirAbono: false, ...bage };
+        const next = { dias: 0, incluirAbono: false, ...bage };
         if (patch.licencaDias !== undefined) next.dias = patch.licencaDias;
-        if (patch.baseLicenca !== undefined) next.baseLicenca = patch.baseLicenca;
         if (patch.incluirAbonoLicenca !== undefined) next.incluirAbono = patch.incluirAbonoLicenca;
+        if (patch.gaactaManualBase !== undefined) next.baseManual = patch.gaactaManualBase;
+        if (patch.gaactaBaseManualValor !== undefined) next.baseManualValor = patch.gaactaBaseManualValor;
+        if (patch.gaactaOutrasParcelas !== undefined) next.outrasParcelasBase = patch.gaactaOutrasParcelas;
         if (patch.licencaComposicaoBase !== undefined) next.composicaoBase = patch.licencaComposicaoBase;
         if (patch.licencaDiasElegiveis !== undefined) next.diasElegiveis = patch.licencaDiasElegiveis;
         if (patch.licencaResidenciaConfirmada !== undefined) next.residenciaConfirmada = patch.licencaResidenciaConfirmada;
-        if (patch.licencaComplementoBase !== undefined) next.complementoBase = patch.licencaComplementoBase;
         updateMany({ licencaBage: next, ...(patch.commissionProfile ? { commissionProfile: patch.commissionProfile } : {}) });
     };
     const bageState: CalculatorState = { ...state, licencaModalidade: 'lotacao_bage',
-        licencaDias: bage?.dias ?? 0, baseLicenca: bage?.baseLicenca ?? 'auto',
+        licencaDias: bage?.dias ?? 0, baseLicenca: 'auto',
+        gaactaManualBase: bage?.baseManual ?? false, gaactaBaseManualValor: bage?.baseManualValor ?? 0,
+        gaactaOutrasParcelas: bage?.outrasParcelasBase ?? 0,
         incluirAbonoLicenca: bage?.incluirAbono ?? false, licencaComposicaoBase: bage?.composicaoBase,
         licencaDiasElegiveis: bage?.diasElegiveis, licencaResidenciaConfirmada: bage?.residenciaConfirmada,
-        licencaComplementoBase: bage?.complementoBase, licencaValor: state.licencaBageValor ?? 0 };
+        licencaComplementoBase: undefined, licencaValor: state.licencaBageValor ?? 0 };
     const org = (courtConfig.orgSlug || '').toLowerCase();
     const showBage = org === 'jmu' || org === 'stm' || Boolean(bage) ||
         courtConfig.compensatoryLeaveRules?.versions.some(rule => rule.id === 'lotacao_bage');
@@ -171,6 +174,12 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
     const button = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-neutral-300 px-4 py-2 text-body font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary-700 dark:border-neutral-600';
 
     const baseFunction = mode === 'licenca' && form.baseLicenca !== 'auto' ? form.baseLicenca : state.funcao;
+    const manualBaseEnabled = form.gaactaManualBase;
+    const manualBaseValue = form.gaactaBaseManualValor;
+    const otherBaseParts = form.gaactaOutrasParcelas;
+    const editManualBase = (enabled: boolean) => edit({ gaactaManualBase: enabled });
+    const editManualBaseValue = (value: number) => edit({ gaactaBaseManualValor: value });
+    const editOtherBaseParts = (value: number) => edit({ gaactaOutrasParcelas: value });
     const baseValues: Partial<Record<LicencaBaseComponent, number>> = calculationReady ? {
         vencimento: state.vencimento,
         gaj: state.gaj,
@@ -237,10 +246,6 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
                             value={state.licencaDiasElegiveis ?? ''} onChange={event => updateMany({ licencaDiasElegiveis: nonNegative(event.target.value) })} />
                         <p className={inputLabel}>Dias de referência adquiridos: {acquisition.toLocaleString('pt-BR')}{localRule &&
                             ` (1 a cada ${localRule.acquisitionDays}, limitados a ${localRule.maxDaysPerMonth} por mês)`}. A apuração proporcional depende de homologação. O saldo a converter pode abranger outros meses.</p>
-                        <label htmlFor={`${id}-complemento`} className={styles.label}>Complemento documentado da base (R$)</label>
-                        <input id={`${id}-complemento`} type="number" min="0" step="0.01" className={styles.input}
-                            value={state.licencaComplementoBase ?? ''} onChange={event => updateMany({ licencaComplementoBase: nonNegative(event.target.value) })} />
-                        <p className={inputLabel}>Informe vantagens permanentes e acréscimos de substituição ainda ausentes da base. Confira as parcelas em Personalizar cálculo para evitar duplicação. Use a remuneração do momento da conversão.</p>
                 </div>}
                 {mode === 'licenca' && !localLicense && state.commissionProfile && <label className={styles.checkboxLabel}>
                     <input type="checkbox" className={styles.checkbox} checked={state.commissionProfile.compensatoryLeaveEligible === true}
@@ -305,11 +310,11 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
                     <h6 id={`${id}-composition`} className="text-body font-semibold">Composição da base ({modeLabel})</h6>
                     <p className="text-body-xs text-neutral-500 dark:text-neutral-400">A base é dinâmica. Os créditos que você adicionar em outras páginas podem influenciar o cálculo conforme as parcelas selecionadas aqui.</p>
                     {mode === 'licenca' && <p className="text-body-xs text-neutral-500 dark:text-neutral-400">Marque os créditos avulsos que deseja incluir na base da licença para esta simulação.</p>}
-                    {mode === 'gaacta' && check('Informar valor fixo para a base', form.gaactaManualBase, checked => edit({ gaactaManualBase: checked }))}
-                    {mode === 'gaacta' && form.gaactaManualBase ? <div>
+                    {(mode === 'gaacta' || localLicense) && check('Informar valor fixo para a base', manualBaseEnabled, editManualBase)}
+                    {(mode === 'gaacta' || localLicense) && manualBaseEnabled ? <div>
                         <label htmlFor={`${id}-base-manual`} className={styles.label}>Base manual (R$)</label>
                         <input id={`${id}-base-manual`} type="number" min="0" step="0.01" className={styles.input}
-                            value={form.gaactaBaseManualValor || ''} onChange={event => edit({ gaactaBaseManualValor: nonNegative(event.target.value) })} />
+                            value={manualBaseValue || ''} onChange={event => editManualBaseValue(nonNegative(event.target.value))} />
                     </div> : <div className="flex flex-col divide-y divide-neutral-200 dark:divide-neutral-700 [&>label]:py-3">
                         {baseOptions.map(({ license, gaacta, label }) => {
                             if (mode === 'licenca') return check(label, form.licencaComposicaoBase?.parcelas?.[license] !== false,
@@ -333,21 +338,13 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
                             }, rubrica.valor, `credit-${rubrica.id}`);
                         })}
                     </div>}
-                    {mode === 'licenca' && form.licencaComposicaoBase?.parcelas?.funcao !== false && <div>
-                        <label htmlFor={`${id}-funcao`} className={styles.label}>Função usada na base</label>
-                        <select id={`${id}-funcao`} className={styles.input} value={form.baseLicenca}
-                            onChange={event => edit({ baseLicenca: event.target.value })}>
-                            <option value="auto">Função dos dados principais</option>
-                            {Object.keys(functionValues).map(key => <option key={key} value={key}>{key.toUpperCase()}</option>)}
-                        </select>
-                    </div>}
-                    {mode === 'gaacta' && !form.gaactaManualBase && <div className="flex flex-col justify-between gap-2 border-t border-neutral-200 pt-3 dark:border-neutral-700 sm:flex-row sm:items-center">
+                    {(mode === 'gaacta' || localLicense) && !manualBaseEnabled && <div className="flex flex-col justify-between gap-2 border-t border-neutral-200 pt-3 dark:border-neutral-700 sm:flex-row sm:items-center">
                         <label htmlFor={`${id}-ajustes`} className={inputLabel}>Outras parcelas da base</label>
                         <div className="relative w-full sm:w-44">
                             <span className="absolute left-3 top-2.5 font-mono text-body-xs text-neutral-500" aria-hidden="true">R$</span>
                             <input id={`${id}-ajustes`} type="number" min="0" step="0.01"
                                 className={`${styles.input} pl-9 py-1.5 text-right font-mono text-body-xs`} placeholder="0,00"
-                                value={form.gaactaOutrasParcelas || ''} onChange={event => edit({ gaactaOutrasParcelas: nonNegative(event.target.value) })} />
+                                value={otherBaseParts || ''} onChange={event => editOtherBaseParts(nonNegative(event.target.value))} />
                         </div>
                     </div>}
                 </section>

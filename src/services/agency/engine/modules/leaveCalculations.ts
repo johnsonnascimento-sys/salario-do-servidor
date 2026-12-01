@@ -66,7 +66,9 @@ export async function calculateCompensatoryLeaves(source: IAgencyCalculationPara
     const bage = input ? await calculateCompensatoryLeave({
         ...params, licencaModalidade: 'lotacao_bage', licencaDias: input.dias,
         licencaDiasElegiveis: input.diasElegiveis, licencaResidenciaConfirmada: input.residenciaConfirmada,
-        licencaComplementoBase: input.complementoBase, baseLicenca: input.baseLicenca,
+        licencaComplementoBase: undefined, baseLicenca: 'auto',
+        licencaBaseManual: input.baseManual, licencaBaseManualValor: input.baseManualValor,
+        licencaOutrasParcelasBase: input.outrasParcelasBase,
         incluirAbonoLicenca: input.incluirAbono, licencaComposicaoBase: input.composicaoBase,
     }) : 0;
     return { historical, bage, total: Math.round((historical + bage) * 100) / 100 };
@@ -152,8 +154,11 @@ async function calculateCompensatoryLeaveGross(params: IAgencyCalculationParams,
         }
     }
 
-    // Complemento documentado de parcelas permanentes/substituição, exclusivo da modalidade local.
-    if (local) baseLicencaTotal += Math.max(0, Number(params.licencaComplementoBase) || 0);
+    if (local && params.licencaBaseManual && Number(params.licencaBaseManualValor) > 0) {
+        baseLicencaTotal = Number(params.licencaBaseManualValor);
+    } else if (local) {
+        baseLicencaTotal += Math.max(0, Number(params.licencaOutrasParcelasBase) || 0);
+    }
 
     // Abono sobre licenca (opcional)
     let abonoEstimadoLicenca = 0;

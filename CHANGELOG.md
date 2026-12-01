@@ -1069,3 +1069,7 @@
 
 - Exibido o subtotal bruto do motor na visão principal de HE por horas globais; no modo de substituição, cada função selecionada já apresenta seu subtotal bruto. Valores antigos ficam ocultos durante recálculo.
 - Sem alteração de fórmula, incidência ou apresentação de líquido nesta mudança.
+
+## Personalização da licença de Bagé — 01/12/2026
+
+- Alinhada a personalização da base ao padrão da GAACTA, incluindo base fixa e outras parcelas. Removidos o campo de complemento documentado e o seletor de função para Bagé; a função é resolvida pelos dados principais e snapshots antigos não acrescentam complemento ao cálculo.
