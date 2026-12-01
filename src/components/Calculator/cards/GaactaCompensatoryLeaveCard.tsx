@@ -3,6 +3,7 @@ import React, { useId, useLayoutEffect, useRef, useState } from 'react';
 import { AlertTriangle, Minus, Plus, SlidersHorizontal } from 'lucide-react';
 import type { CalculatorState, CourtConfig } from '../../../types';
 import type { LicencaBaseComponent } from '../../../types/licenca';
+import { acquiredLeaveDays, resolveCompensatoryLeaveRule } from '../../../services/agency/engine/modules/leaveCalculations';
 import { resolveGaactaRule } from '../../../services/agency/engine/modules/gaactaCalculations';
 import { formatCurrency } from '../../../utils/calculations';
 import { PresetGrossSummary } from '../PresetGrossSummary';
@@ -70,13 +71,17 @@ export function GaactaCompensatoryLeaveCard({ state, updateMany, courtConfig, ca
     const month = toReferenceMonthIndex(state.mesRef);
     const competence = month ? `${state.anoRef}-${String(month).padStart(2, '0')}` : '';
     const rule = resolveGaactaRule(courtConfig, competence);
+    const localLicense = Boolean(state.licencaModalidade && state.licencaModalidade !== 'historica');
+    const localRules = courtConfig.compensatoryLeaveRules?.versions ?? [];
+    const localRule = resolveCompensatoryLeaveRule(courtConfig, state.licencaModalidade, competence);
+    const acquisition = localRule ? acquiredLeaveDays(state.licencaDiasElegiveis ?? 0, localRule) : 0;
     const licenseDivisor = courtConfig.payrollRules?.monthDayDivisor;
     let validityWarning = '';
-    if (competence && mode === 'licenca' && isJmu) {
+    if (competence && mode === 'licenca' && isJmu && !localLicense) {
         if (competence < jmuLicenseStart) {
             validityWarning = 'A Licença Compensatória da Resolução STM nº 376/2025 tem efeitos a partir de julho de 2025.';
         } else if (competence >= jmuGaactaStart) {
-            validityWarning = 'Esta competência é posterior ao período da Licença Compensatória na JMU. A GAACTA tem efeitos financeiros a partir de junho de 2026.';
+            validityWarning = 'Esta competência é posterior ao período da licença por cumulação de acervo (Resolução nº 376/2025). A GAACTA tem efeitos financeiros a partir de junho de 2026.';
         }
     }
     if (competence && mode === 'gaacta' && !rule) {
@@ -84,8 +89,12 @@ export function GaactaCompensatoryLeaveCard({ state, updateMany, courtConfig, ca
             ? 'A GAACTA tem efeitos financeiros na JMU a partir de junho de 2026.'
             : 'Não há regra de GAACTA cadastrada e vigente para esta competência no órgão selecionado.';
     }
+    if (mode === 'licenca' && localLicense) {
+        validityWarning = !localRule ? 'Não há regra cadastrada para esta modalidade e competência.' :
+            'A indenização depende de homologação e da disponibilidade financeira e orçamentária do STM (arts. 8º e 10).';
+    }
     const licenseDays = state.licencaDias || 0;
-    const setLicenseDays = (days: number) => updateMany({ licencaDias: Math.max(0, Math.floor(days)) });
+    const setLicenseDays = (days: number) => updateMany({ licencaDias: Math.max(0, localLicense ? days : Math.floor(days)) });
     const hasOvertime = state.heTotal > 0 || state.heQtd50 > 0 || state.heQtd100 > 0 ||
         state.overtimeEntries.some(entry => entry.qtd50 > 0 || entry.qtd100 > 0 || Number(entry.valorBrutoManual) > 0);
 
@@ -158,6 +167,7 @@ export function GaactaCompensatoryLeaveCard({ state, updateMany, courtConfig, ca
                 <p>Em <strong>Personalizar cálculo</strong>, você pode conferir as parcelas da base da simulação, como vencimento básico, GAJ, cargo em comissão e adicional de qualificação, ou informar uma base manual.</p>
                 <p><strong>Licença Compensatória.</strong> A indenização é proporcional aos dias informados. A simulação usa <strong>base selecionada ÷ divisor mensal{licenseDivisor ? ` (${licenseDivisor})` : ''} × dias a indenizar</strong>. A base é composta pelas parcelas marcadas em <strong>Personalizar cálculo</strong>, com abono de permanência estimado se essa opção estiver marcada.</p>
                 {isJmu ? <>
+                    <p>A licença por lotação e residência em Bagé (Resolução STM nº 366/2025, arts. 6º a 8º e 12) é modalidade própria, com efeitos financeiros desde janeiro de 2025. Férias, recesso e feriados contam; licenças e demais afastamentos remunerados não contam. Conversão sujeita a homologação e disponibilidade orçamentária. A base exclui férias e 13º.</p>
                     <p>A Resolução STM nº 376, de 6 de agosto de 2025, produziu efeitos a partir de 1º de julho de 2025.</p>
                     <p>A Resolução STM nº 397, de 19 de junho de 2026, revogou a Resolução STM nº 376/2025 e instituiu a GAACTA, com efeitos financeiros a partir de 1º de junho de 2026.</p>
                 </> : isCjf ? <>
@@ -185,12 +195,43 @@ export function GaactaCompensatoryLeaveCard({ state, updateMany, courtConfig, ca
                         ))}
                     </div>
                 </fieldset>
-                {mode === 'licenca' && state.commissionProfile && <label className={styles.checkboxLabel}>
+                {mode === 'licenca' && (isJmu || localRules.length > 0 || localLicense) && <div className="space-y-3">
+                    <label htmlFor={`${id}-tipo-licenca`} className={styles.label}>Modalidade da licença</label>
+                    <select id={`${id}-tipo-licenca`} className={styles.input} value={state.licencaModalidade || 'historica'}
+                        onChange={event => updateMany({ licencaModalidade: event.target.value, licencaDias: 0,
+                            licencaResidenciaConfirmada: false, licencaDiasElegiveis: 0, licencaComplementoBase: 0,
+                            incluirAbonoLicenca: false, licencaComposicaoBase: undefined })}>
+                        <option value="historica">Cumulação de acervo — regime histórico</option>
+                        {Array.from(new Map(localRules.map(item => [item.id, item])).values()).map(item =>
+                            <option key={item.id} value={item.id}>{item.label}</option>)}
+                        {localLicense && !localRules.some(item => item.id === state.licencaModalidade) &&
+                            <option value={state.licencaModalidade}>Modalidade salva sem configuração disponível</option>}
+                    </select>
+                    {localLicense && <>
+                        <p className={inputLabel}>{localRule?.reference}</p>
+                        <p className={inputLabel}>A indenização não sofre IR nem PSS nesta simulação. A seleção de uma verba por vez neste card não decide eventual direito de cumulação.</p>
+                        <label className={styles.checkboxLabel}>
+                            <input type="checkbox" className={styles.checkbox} checked={state.licencaResidenciaConfirmada === true}
+                                onChange={event => updateMany({ licencaResidenciaConfirmada: event.target.checked })} />
+                            <span>Confirmo lotação e residência efetivas na sede da 2ª Auditoria da 3ª CJM.</span>
+                        </label>
+                        <label htmlFor={`${id}-elegiveis`} className={styles.label}>Dias elegíveis na competência selecionada</label>
+                        <input id={`${id}-elegiveis`} type="number" min="0" max="31" step="1" className={styles.input}
+                            value={state.licencaDiasElegiveis ?? ''} onChange={event => updateMany({ licencaDiasElegiveis: nonNegative(event.target.value) })} />
+                        <p className={inputLabel}>Dias de referência adquiridos: {acquisition.toLocaleString('pt-BR')}{localRule &&
+                            ` (1 a cada ${localRule.acquisitionDays}, limitados a ${localRule.maxDaysPerMonth} por mês)`}. A apuração proporcional depende de homologação. O saldo a converter pode abranger outros meses.</p>
+                        <label htmlFor={`${id}-complemento`} className={styles.label}>Complemento documentado da base (R$)</label>
+                        <input id={`${id}-complemento`} type="number" min="0" step="0.01" className={styles.input}
+                            value={state.licencaComplementoBase ?? ''} onChange={event => updateMany({ licencaComplementoBase: nonNegative(event.target.value) })} />
+                        <p className={inputLabel}>Informe vantagens permanentes e acréscimos de substituição ainda ausentes da base. Confira as parcelas em Personalizar cálculo para evitar duplicação. Use a remuneração do momento da conversão.</p>
+                    </>}
+                </div>}
+                {mode === 'licenca' && !localLicense && state.commissionProfile && <label className={styles.checkboxLabel}>
                     <input type="checkbox" className={styles.checkbox} checked={state.commissionProfile.compensatoryLeaveEligible === true}
                         onChange={event => updateMany({ commissionProfile: { ...state.commissionProfile!, compensatoryLeaveEligible: event.target.checked } })} />
                     <span>Confirmo o direito à licença compensatória na competência indicada.</span>
                 </label>}
-                {mode === 'licenca' && state.commissionProfile && courtConfig.commission?.compensatoryLeave?.documentedGross && <div>
+                {mode === 'licenca' && !localLicense && state.commissionProfile && courtConfig.commission?.compensatoryLeave?.documentedGross && <div>
                     <label htmlFor={`${id}-gross-license`} className={styles.label}>Valor bruto documentado da licença na folha do Judiciário</label>
                     <input id={`${id}-gross-license`} type="number" min="0" step="0.01" inputMode="decimal" className={styles.input}
                         value={state.commissionProfile.compensatoryLeaveDocumentedGross ?? ''}
@@ -199,7 +240,7 @@ export function GaactaCompensatoryLeaveCard({ state, updateMany, courtConfig, ca
                                 compensatoryLeaveDocumentedGross: event.target.value === '' ? undefined : Number(event.target.value) } });
                         }} />
                 </div>}
-                {mode === 'licenca' && !courtConfig.commission?.compensatoryLeave?.documentedGross && state.commissionProfile?.kind === 'external' &&
+                {mode === 'licenca' && (localLicense || !courtConfig.commission?.compensatoryLeave?.documentedGross) && state.commissionProfile?.kind === 'external' &&
                     (state.commissionProfile.payment !== 'judiciary' || state.commissionProfile.cjOption === 'full') && <div>
                     <label htmlFor={`${id}-origin-license`} className={styles.label}>Remuneração permanente de origem para a base da licença</label>
                     <input id={`${id}-origin-license`} type="number" min="0" step="0.01" inputMode="decimal" className={styles.input}
@@ -218,7 +259,7 @@ export function GaactaCompensatoryLeaveCard({ state, updateMany, courtConfig, ca
                             className={`${button} w-11 shrink-0 px-0 disabled:opacity-40`} onClick={() => setLicenseDays(licenseDays - 1)}>
                             <Minus size={16} aria-hidden="true" />
                         </button>
-                        <input id={`${id}-dias`} type="number" min="0" step="1" inputMode="numeric" value={licenseDays || ''} placeholder="0"
+                        <input id={`${id}-dias`} type="number" min="0" step={localLicense ? '0.25' : '1'} inputMode={localLicense ? 'decimal' : 'numeric'} value={licenseDays || ''} placeholder="0"
                             className={`${styles.input} min-w-0 text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none`}
                             onChange={event => setLicenseDays(nonNegative(event.target.value))} />
                         <button type="button" aria-label="Aumentar dias a indenizar"
@@ -238,7 +279,7 @@ export function GaactaCompensatoryLeaveCard({ state, updateMany, courtConfig, ca
                 </div>}
                 <PresetGrossSummary compact lines={lines}>
                     {mode === 'licenca' && <p className={inputLabel}>
-                        O cálculo divide a base selecionada pelo divisor mensal e multiplica o resultado pelos dias a indenizar.
+                        A simulação divide a base selecionada pelo divisor mensal e multiplica o resultado pelos dias a indenizar.
                     </p>}
                 </PresetGrossSummary>
             </> : <section className="space-y-6" aria-labelledby={`${id}-customize`}>

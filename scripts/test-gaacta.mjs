@@ -8,6 +8,7 @@ const server = await createServer({
 });
 try {
     await server.ssrLoadModule('/tests/gaacta.test.ts');
+    await server.ssrLoadModule('/tests/compensatoryLeave.test.ts');
 } finally {
     await server.close();
 }

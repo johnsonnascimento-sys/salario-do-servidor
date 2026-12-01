@@ -211,6 +211,7 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
         } : undefined,
         // No fallback: an organ without a registered rule cannot offer this credit.
         transportIndemnity: effective.transport_indemnity,
+        compensatoryLeaveRules: effective.compensatory_leave_rules,
         gaactaRules: effective.gaacta_rules,
         adjustment_schedule: toAdjustmentSchedule(effective.adjustment_schedule),
         bases: {

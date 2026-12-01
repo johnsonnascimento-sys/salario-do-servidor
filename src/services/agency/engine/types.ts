@@ -145,6 +145,10 @@ export interface IAgencyCalculationParams extends ICalculationParams {
     diariasAutoridadeAssistida?: 'ministro_cjf' | 'ministro_stm' | 'desembargador_trf' | 'juiz_federal' | 'juiz_militar';
     diariasEquipeTrabalho?: boolean;
     diariasEquipeTrabalhoMaiorCargo?: string;
+    licencaModalidade?: string;
+    licencaDiasElegiveis?: number;
+    licencaResidenciaConfirmada?: boolean;
+    licencaComplementoBase?: number;
     licencaDias: number;
     transporteIndenizacaoAtivo?: boolean;
     transporteIndenizacaoDias?: number;

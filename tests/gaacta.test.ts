@@ -393,3 +393,22 @@ test('GAACTA: abono de permanência fica selecionado por padrão e incide quando
     const diffBase = Math.round((resComAbono.breakdown.gaactaBase - resSemAbono.breakdown.gaactaBase) * 100) / 100;
     assert.equal(diffBase, resComAbono.breakdown.pss, 'A base da GAACTA deve incluir o valor do abono por padrão');
 });
+
+
+test('Bagé: integração não acrescenta IR/PSS e identifica o crédito fora do regime histórico', async () => {
+    const config: any = { ...mockJmuConfig, compensatoryLeaveRules: { versions: [{
+        id: 'lotacao_bage', label: 'Bagé', validFrom: '2025-01', acquisitionDays: 4, maxDaysPerMonth: 7,
+        conversionStatus: 'confirmed', conversionDivisor: 'payroll', incidences: { ir: false, pss: false }, reference: 'Res. 366/2025'
+    }] } };
+    const state: any = { ...INITIAL_STATE, periodo: 1, cargo: 'analista', padrao: 'C13', funcao: 'cj3',
+        tabelaPSS: '2026', tabelaIR: '2025_maio', regimePrev: 'rpc', anoRef: 2026, mesRef: 'Novembro',
+        licencaModalidade: 'lotacao_bage', licencaResidenciaConfirmada: true, licencaDias: 7,
+        incluirAbonoLicenca: false };
+    const engine = new AgencyCalculationEngine();
+    const withLeave = await engine.calculateTotal(mapStateToAgencyParams(state, 'jmu', config));
+    const withoutLeave = await engine.calculateTotal(mapStateToAgencyParams({ ...state, licencaDias: 0 }, 'jmu', config));
+    assert.ok(withLeave.breakdown.licencaCompensatoria > 0);
+    assert.equal(withLeave.breakdown.pss, withoutLeave.breakdown.pss);
+    assert.equal(withLeave.breakdown.irrf, withoutLeave.breakdown.irrf);
+    assert.equal(Math.round((withLeave.netSalary - withoutLeave.netSalary) * 100), Math.round(withLeave.breakdown.licencaCompensatoria * 100));
+});

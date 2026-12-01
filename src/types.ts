@@ -200,6 +200,7 @@ export interface CourtConfig {
   };
   dailies?: DailiesConfig;
   transportIndemnity?: TransportIndemnityConfig;
+  compensatoryLeaveRules?: import('./types/licenca').CompensatoryLeaveRules;
   gaactaRules?: GaactaRulesConfig;
   payrollRules?: PayrollRulesConfig;
   previdenciaComplementar?: PrevidenciaComplementarConfig;
@@ -371,6 +372,10 @@ export interface CalculatorState {
   substPssIsEA: boolean;
 
   // License & Aids
+  licencaModalidade?: string;
+  licencaDiasElegiveis?: number;
+  licencaResidenciaConfirmada?: boolean;
+  licencaComplementoBase?: number;
   licencaDias: number;
   baseLicenca: string; // 'auto', 'cj4', 'cj3'...
   incluirAbonoLicenca: boolean;

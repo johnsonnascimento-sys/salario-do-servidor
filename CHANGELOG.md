@@ -1,3 +1,9 @@
+## Licença compensatória por lotação em Bagé — 01/12/2026
+
+- Incluída modalidade própria da Resolução STM nº 366/2025, arts. 6º, III e §§ 1º a 3º, 7º, 8º, 10 e 12, com efeitos financeiros desde janeiro/2025. A modalidade histórica da Resolução nº 376/2025 permanece separada da nova regra e da GAACTA instituída pela nº 397/2026.
+- Aquisição proporcional de 1 dia a cada 4 dias elegíveis, limitada a 7 por mês; conversão de saldo acumulado separada da aquisição. Base personalizável e complemento documentado para permanentes/substituição; confirmação de lotação e residência; aviso de homologação e disponibilidade orçamentária.
+- Conversão pelo divisor mensal da folha como critério da simulação, sem IR/PSS por orientação expressa do responsável em 01/12/2026 sobre a natureza indenizatória. Regras próprias versionadas no órgão, cadastro de Normas e vigências, holerite identificado e preservação dos snapshots históricos. Ver [regras e fontes](src/docs/regras/GAACTA_E_LICENCA_COMPENSATORIA.md).
+
 ## Abate-teto estimado por padrão na substituição da JMU — 30/11/2026
 
 - A calculadora aplica automaticamente o critério de estimativa nas substituições elegíveis do piloto da JMU (desde 11/2026). O excesso reduz o crédito de substituição na apuração do IRRF e preserva a base de RPPS. O card **Abate-teto constitucional** permite desativar ou reativar a estimativa. Veja o [critério e suas fontes](src/docs/regras/TETO_REMUNERATORIO.md#estimativa-automática-na-substituição-da-jmu).

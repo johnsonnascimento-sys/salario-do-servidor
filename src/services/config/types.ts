@@ -110,6 +110,7 @@ export interface PowerConfig {
     career_catalog?: CareerCatalogConfig;
     /** Specific external-service reimbursement, enabled only by an organ rule. */
     transport_indemnity?: TransportIndemnityConfig;
+    compensatory_leave_rules?: import('../../types/licenca').CompensatoryLeaveRules;
     gaacta_rules?: GaactaRulesConfig;
 }
 

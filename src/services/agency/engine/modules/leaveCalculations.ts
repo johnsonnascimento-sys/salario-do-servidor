@@ -25,9 +25,41 @@ const requireAgencyConfig = (params: IAgencyCalculationParams): CourtConfig => {
 /**
  * Calcula Licenca Compensatoria
  */
+export function resolveCompensatoryLeaveRule(config: CourtConfig, id: string | undefined, competence: string) {
+    if (!id || id === 'historica') return undefined;
+    return config.compensatoryLeaveRules?.versions.filter(rule => rule.id === id &&
+        rule.validFrom <= competence && (!rule.validTo || competence <= rule.validTo))
+        .sort((a, b) => b.validFrom.localeCompare(a.validFrom))[0];
+}
+
+export function acquiredLeaveDays(days: number, rule: import('../../../../types/licenca').CompensatoryLeaveRule) {
+    if (!Number.isFinite(days) || days < 0 || !Number.isInteger(days) || days > 31 ||
+        !(rule.acquisitionDays > 0) || !(rule.maxDaysPerMonth > 0)) return 0;
+    return Math.min(days / rule.acquisitionDays, rule.maxDaysPerMonth);
+}
+
+/** Cada modalidade usa sua própria vigência e condições, sem herdar elegibilidade histórica. */
 export async function calculateCompensatoryLeave(params: IAgencyCalculationParams): Promise<number> {
+    const local = Boolean(params.licencaModalidade && params.licencaModalidade !== 'historica');
+    if (local) {
+        if (!(params.licencaDias > 0)) return 0;
+        const rule = resolveCompensatoryLeaveRule(requireAgencyConfig(params), params.licencaModalidade, params.competencia);
+        if (!rule || rule.conversionStatus !== 'confirmed' || rule.conversionDivisor !== 'payroll' ||
+            rule.incidences?.ir !== false || rule.incidences?.pss !== false) {
+            throw new Error('Licença compensatória: conversão sem regra vigente de divisor e incidências confirmadas.');
+        }
+        if (params.licencaResidenciaConfirmada !== true) {
+            throw new Error('Licença compensatória: confirme lotação e residência efetivas na sede da 2ª Auditoria da 3ª CJM.');
+        }
+        if (!Number.isFinite(params.licencaDias) || !Number.isFinite(params.licencaComplementoBase ?? 0) ||
+            (params.licencaComplementoBase ?? 0) < 0) throw new Error('Licença compensatória: valores inválidos.');
+    }
+    return calculateCompensatoryLeaveGross(params, local);
+}
+
+async function calculateCompensatoryLeaveGross(params: IAgencyCalculationParams, local = false): Promise<number> {
     const config = requireAgencyConfig(params);
-    if (params.commissionProfile) {
+    if (params.commissionProfile && !local) {
         if (!(params.licencaDias > 0)) return 0;
         const rule = config.commission?.compensatoryLeave;
         const competence = `${params.competencia}-01`;
@@ -104,6 +136,9 @@ export async function calculateCompensatoryLeave(params: IAgencyCalculationParam
         }
     }
 
+    // Complemento documentado de parcelas permanentes/substituição, exclusivo da modalidade local.
+    if (local) baseLicencaTotal += Math.max(0, Number(params.licencaComplementoBase) || 0);
+
     // Abono sobre licenca (opcional)
     let abonoEstimadoLicenca = 0;
     if (params.incluirAbonoLicenca) {
@@ -114,7 +149,8 @@ export async function calculateCompensatoryLeave(params: IAgencyCalculationParam
     }
 
     // Valor da Licenca = (Base + Abono) / 30 * Dias (Regra 4.2.2: dias não aceitam valor negativo)
-    const safeDias = Math.max(0, Math.floor(Number(params.licencaDias) || 0));
+    const days = Number(params.licencaDias);
+    const safeDias = Number.isFinite(days) ? Math.max(0, local ? days : Math.floor(days)) : 0;
     const licencaVal =
         ((baseLicencaTotal + abonoEstimadoLicenca) / payrollRules.monthDayDivisor) * safeDias;
 
