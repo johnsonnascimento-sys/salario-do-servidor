@@ -93,7 +93,7 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
     const gaactaAvailable = Boolean(state.gaactaAtivo || courtConfig.gaactaRules?.enabled || isJmu || org === 'cjf' || org.startsWith('trf'));
     const isGaacta = variant === 'gaacta';
     const mode = isGaacta ? (state.gaactaAtivo ? 'gaacta' : 'none') : (state.licencaDias > 0 || licenseSelected ? 'licenca' : 'none');
-    const title = isGaacta ? 'GAACTA' : variant === 'bage' ? 'Licença compensatória — Bagé (Resolução STM nº 366/2025)'
+    const title = isGaacta ? 'GAACTA — Gratificação por Atuação de Alta Complexidade, Técnica e Administrativa' : variant === 'bage' ? 'Licença compensatória — Bagé (Resolução STM nº 366/2025)'
         : isJmu ? 'Licença compensatória — cumulação de acervo (Resolução STM nº 376/2025)' : 'Licença compensatória — regime histórico';
     const month = toReferenceMonthIndex(state.mesRef);
     const competence = month ? `${state.anoRef}-${String(month).padStart(2, '0')}` : '';
