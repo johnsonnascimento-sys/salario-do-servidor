@@ -3,7 +3,7 @@ import React, { useId, useLayoutEffect, useRef, useState } from 'react';
 import { AlertTriangle, Minus, Plus, SlidersHorizontal } from 'lucide-react';
 import type { CalculatorState, CourtConfig } from '../../../types';
 import type { LicencaBaseComponent } from '../../../types/licenca';
-import { acquiredLeaveDays, resolveCompensatoryLeaveRule } from '../../../services/agency/engine/modules/leaveCalculations';
+import { resolveCompensatoryLeaveRule } from '../../../services/agency/engine/modules/leaveCalculations';
 import { resolveGaactaRule } from '../../../services/agency/engine/modules/gaactaCalculations';
 import { formatCurrency } from '../../../utils/calculations';
 import { PresetGrossSummary } from '../PresetGrossSummary';
@@ -103,7 +103,6 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
     const rule = resolveGaactaRule(courtConfig, competence);
     const localLicense = variant === 'bage';
     const localRule = resolveCompensatoryLeaveRule(courtConfig, state.licencaModalidade, competence);
-    const acquisition = localRule ? acquiredLeaveDays(state.licencaDiasElegiveis ?? 0, localRule) : 0;
     const licenseDivisor = courtConfig.payrollRules?.monthDayDivisor;
     let validityWarning = '';
     if (competence && mode === 'licenca' && isJmu && !localLicense) {
@@ -236,16 +235,6 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
                 {mode === 'licenca' && localLicense && <div className="space-y-3">
                         <p className={inputLabel}>{localRule?.reference}</p>
                         <p className={inputLabel}>A indenização não sofre IR nem PSS nesta simulação. Seus dias, base e valor são independentes das demais verbas.</p>
-                        <label className={styles.checkboxLabel}>
-                            <input type="checkbox" className={styles.checkbox} checked={state.licencaResidenciaConfirmada === true}
-                                onChange={event => updateMany({ licencaResidenciaConfirmada: event.target.checked })} />
-                            <span>Confirmo lotação e residência efetivas na sede da 2ª Auditoria da 3ª CJM.</span>
-                        </label>
-                        <label htmlFor={`${id}-elegiveis`} className={styles.label}>Dias elegíveis na competência selecionada</label>
-                        <input id={`${id}-elegiveis`} type="number" min="0" max="31" step="1" className={styles.input}
-                            value={state.licencaDiasElegiveis ?? ''} onChange={event => updateMany({ licencaDiasElegiveis: nonNegative(event.target.value) })} />
-                        <p className={inputLabel}>Dias de referência adquiridos: {acquisition.toLocaleString('pt-BR')}{localRule &&
-                            ` (1 a cada ${localRule.acquisitionDays}, limitados a ${localRule.maxDaysPerMonth} por mês)`}. A apuração proporcional depende de homologação. O saldo a converter pode abranger outros meses.</p>
                 </div>}
                 {mode === 'licenca' && !localLicense && state.commissionProfile && <label className={styles.checkboxLabel}>
                     <input type="checkbox" className={styles.checkbox} checked={state.commissionProfile.compensatoryLeaveEligible === true}

@@ -49,9 +49,6 @@ export async function calculateCompensatoryLeave(params: IAgencyCalculationParam
             rule.incidences?.ir !== false || rule.incidences?.pss !== false) {
             throw new Error('Licença compensatória: conversão sem regra vigente de divisor e incidências confirmadas.');
         }
-        if (params.licencaResidenciaConfirmada !== true) {
-            throw new Error('Licença compensatória: confirme lotação e residência efetivas na sede da 2ª Auditoria da 3ª CJM.');
-        }
         if (!Number.isFinite(params.licencaDias) || !Number.isFinite(params.licencaComplementoBase ?? 0) ||
             (params.licencaComplementoBase ?? 0) < 0) throw new Error('Licença compensatória: valores inválidos.');
     }

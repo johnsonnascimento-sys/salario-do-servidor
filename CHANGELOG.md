@@ -1073,3 +1073,7 @@
 ## Personalização da licença de Bagé — 01/12/2026
 
 - Alinhada a personalização da base ao padrão da GAACTA, incluindo base fixa e outras parcelas. Removidos o campo de complemento documentado e o seletor de função para Bagé; a função é resolvida pelos dados principais e snapshots antigos não acrescentam complemento ao cálculo.
+
+## Campos da licença compensatória de Bagé — 01/12/2026
+
+- O cartão recebe somente os dias a indenizar; removidos os campos de dias elegíveis e confirmação de lotação/residência. A simulação não valida elegibilidade administrativa nem bloqueia o cálculo por falta dessas confirmações.
