@@ -1,3 +1,8 @@
+## Gratificação por encargo de curso ou concurso — 01/12/2026
+
+- Adicionados card com vários lançamentos, cálculo no motor oficial, memória e exportações para a JMU. ATN STM nº 31/2011, arts. 10, 11, 13 e 18, e anexos na redação do ATN nº 37/2013: atividade, formação, horas e adicional de planejamento são independentes por lançamento; IR incide sem integrar previdência ou teto.
+- Preparada série global do maior vencimento básico de R$ 32.504,91 desde 04/2026, conforme arts. 2º e 4º da Portaria SGP/MGI nº 3.887/2026. Competências sem dados confirmados e exercício anterior permanecem pendentes. Cadastro normativo remoto e publicação dos atos locais requerem conferência; a migration preserva fichas já existentes.
+
 ## Nome completo da GAACTA no título — 01/12/2026
 
 - UX: título do card exibe a sigla GAACTA acompanhada do nome por extenso.

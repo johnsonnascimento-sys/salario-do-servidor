@@ -1,6 +1,7 @@
 import { supabase } from '../../lib/supabase';
 import { validatePensionConfigurationInput, validatePensionConfigurationChange, validateOrgPensionOverrideChange } from './pensionConfigValidation';
 import { validateConfigVersionDate } from './configVersionValidation';
+import { preserveFederalSalaryReferenceHistory, validateFederalSalaryReference } from './federalSalaryReferenceValidation';
 import {
   GlobalConfig,
   OrgConfig,
@@ -80,6 +81,13 @@ export class AdminService {
 
   static async upsertGlobalConfig(payload: UpsertGlobalConfigDTO): Promise<GlobalConfig> {
     const configValue = parseJsonIfString(payload.config_value, 'config_value');
+    if (payload.config_key === 'federal_max_basic_salary_reference') {
+      validateFederalSalaryReference(configValue);
+      const { data, error } = await supabase.from('global_config').select('id')
+        .eq('config_key', payload.config_key).limit(1);
+      if (error) throw new Error('Não foi possível conferir o histórico da referência federal.');
+      if (payload.id || data?.length) throw new Error('Use o versionamento para preservar a referência federal existente.');
+    }
     const sanitized = sanitizePayload({ ...payload, config_value: configValue });
 
     const { data, error } = await supabase
@@ -97,6 +105,16 @@ export class AdminService {
 
   static async versionGlobalConfig(payload: UpsertGlobalConfigDTO & { previous_id: string }): Promise<void> {
     const configValue = parseJsonIfString(payload.config_value, 'config_value');
+    if (payload.config_key === 'federal_max_basic_salary_reference') {
+      const { data: previous, error } = await supabase.from('global_config')
+        .select('config_key,config_value,valid_from,valid_to').eq('id', payload.previous_id).single();
+      if (error || !previous || previous.config_key !== payload.config_key) {
+        throw new Error('Não foi possível conferir a referência federal anterior.');
+      }
+      const dateError = validateConfigVersionDate(previous, payload.valid_from);
+      if (dateError) throw new Error(dateError);
+      preserveFederalSalaryReferenceHistory(previous.config_value, configValue);
+    }
     const { error } = await supabase.rpc('admin_version_global_config', {
       p_previous_id: payload.previous_id,
       p_config_key: payload.config_key,

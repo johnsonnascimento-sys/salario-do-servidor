@@ -14,6 +14,7 @@ interface PresetControlsSectionProps {
     instanceCount: number;
     enabledPresets: PresetInstance[];
     transportIndemnityEnabled: boolean;
+    geccEnabled?: boolean;
     searchDestination?: PresetSearchDestination | null;
     onSearchFallback?: () => void;
     includePreset: (presetId: PredefinedRubricId) => string | undefined;
@@ -26,7 +27,7 @@ const normalizeSearch = (value: string) => value.normalize('NFD').replace(/[\u03
 const actionClass = 'inline-flex items-center justify-center gap-2 rounded-lg border border-secondary/40 px-3 py-2 text-body-sm font-semibold text-secondary-800 hover:bg-secondary-50 dark:text-secondary-300 dark:hover:bg-secondary-950';
 
 export const PresetControlsSection: React.FC<PresetControlsSectionProps> = ({
-    mode, instanceCount, enabledPresets, transportIndemnityEnabled, searchDestination, onSearchFallback,
+    mode, instanceCount, enabledPresets, transportIndemnityEnabled, geccEnabled, searchDestination, onSearchFallback,
     includePreset, addRubrica, onEditCard, children
 }) => {
     const id = useId();
@@ -47,8 +48,9 @@ export const PresetControlsSection: React.FC<PresetControlsSectionProps> = ({
     const term = normalizeSearch(search.trim());
     const catalog = useMemo(() => PRESET_CATALOG.filter(item =>
         (item.category === 'descontos') === !credit &&
-        (item.id !== 'indenizacao_transporte' || transportIndemnityEnabled)
-    ), [credit, transportIndemnityEnabled]);
+        (item.id !== 'indenizacao_transporte' || transportIndemnityEnabled) &&
+        (item.id !== 'gecc' || geccEnabled)
+    ), [credit, transportIndemnityEnabled, geccEnabled]);
     const filtered = catalog.filter(item => exactSearch ? item.id === exactSearch.presetId :
         (category === 'todos' || item.category === category) &&
         normalizeSearch([item.label, item.description, ...item.tags].join(' ')).includes(term)

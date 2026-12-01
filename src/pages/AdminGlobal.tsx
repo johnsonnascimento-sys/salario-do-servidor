@@ -71,7 +71,7 @@ export default function AdminGlobal() {
       <div className="max-w-6xl mx-auto">
         <div className="mb-6">
           <h1 className="text-h4 font-bold text-gray-900">Admin - Regras Globais</h1>
-          <p className="text-body text-gray-500">Gerencie tabelas globais (IR, PSS, deducoes).</p>
+          <p className="text-body text-gray-500">Gerencie tabelas globais, deduções e referências federais com histórico.</p>
         </div>
 
         {loading ? (
@@ -93,6 +93,13 @@ export default function AdminGlobal() {
             </div>
 
             <ConfigVersionDateField previous={editing} value={versionDate} onChange={setVersionDate} />
+            {editing.config_key === 'federal_max_basic_salary_reference' && (
+              <p className="mb-3 text-body-xs text-gray-600">
+                Maior vencimento básico federal: mantenha as versões anteriores em versions, encerre a vigência anterior
+                em valid_to e acrescente o novo valor com valid_from, amount e source. A data de efeitos do valor é
+                independente da data desta versão administrativa; não use a data de assinatura como publicação.
+              </p>
+            )}
             <JsonEditor value={editValue} onChange={setEditValue} />
             {saveError && <p role="alert" className="mt-3 text-error-600">{saveError}</p>}
 

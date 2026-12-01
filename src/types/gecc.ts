@@ -1,0 +1,66 @@
+export interface FederalMaxBasicSalaryReference {
+  versions: Array<{
+    valid_from: string;
+    valid_to: string | null;
+    amount: number;
+    source: string;
+    publication_date?: string;
+  }>;
+}
+
+export interface GeccRuleVersion {
+  valid_from: string;
+  valid_to: string | null;
+  source: string;
+  minutesPerHour: number;
+  planningMaxPercent: number;
+  annualHoursLimit: number;
+  exceptionalHoursLimit: number;
+  educationLevels: Array<{ id: string; label: string }>;
+  activities: Array<{
+    id: string;
+    label: string;
+    kind: 'course' | 'exam';
+    allowPlanning: boolean;
+    /** Human-readable percentage: 1.6 means 1.6%, not a factor of 1.6. */
+    rates: Record<string, number>;
+  }>;
+  incidences: { ir: boolean; pss: boolean; funpresp: boolean; ceiling: boolean };
+}
+
+export interface GeccConfig {
+  enabled: boolean;
+  versions: GeccRuleVersion[];
+}
+
+export interface GeccEntry {
+  id: string;
+  activityId: string;
+  educationLevelId: string;
+  competence: string;
+  hours: number;
+  planningPercent: number;
+}
+
+export interface GeccEntryMemory extends GeccEntry {
+  status: 'ready' | 'pending';
+  reason?: string;
+  activityLabel: string;
+  educationLevelLabel: string;
+  planningHours: number;
+  payableHours: number;
+  percent: number;
+  hourValue: number;
+  amount: number;
+  referenceAmount: number;
+  ruleSource: string;
+  referenceSource: string;
+}
+
+export interface GeccMemory {
+  status: 'inactive' | 'ready' | 'pending';
+  amount: number;
+  entries: GeccEntryMemory[];
+  warnings: string[];
+  reason?: string;
+}

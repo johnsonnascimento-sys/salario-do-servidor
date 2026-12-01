@@ -1,3 +1,4 @@
+import type { FederalMaxBasicSalaryReference, GeccConfig } from '../../types/gecc';
 import type { IrTableMetadata } from '../../types/irEa';
 import type { TransportIndemnityConfig } from '../../types/transportIndemnity';
 import type { GaactaRulesConfig } from '../../types/gaacta';
@@ -20,6 +21,7 @@ export interface GlobalConfig {
     dependent_deduction: number;
     rgps_tables?: RgpsTablesConfig;
     constitutional_ceiling_reference?: ConstitutionalCeilingReference;
+    federal_max_basic_salary_reference?: FederalMaxBasicSalaryReference;
 }
 
 export interface RgpsTablesConfig {
@@ -95,6 +97,7 @@ export interface PSSTablesConfig {
  * Regras compartilhadas por um poder (PJU, Executivo, etc.)
  */
 export interface PowerConfig {
+    gecc_rules?: GeccConfig;
     abate_teto_rules?: AbateTetoRules;
     abate_teto_activation?: AbateTetoActivation;
     commission_rules?: CommissionRulesConfig;

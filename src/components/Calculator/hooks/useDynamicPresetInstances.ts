@@ -7,6 +7,7 @@ import {
     PredefinedRubricId,
     PresetInstance,
     createUniqueId,
+    formatReferenciaMesAno,
     hasPresetValue
 } from '../dynamicPayrollForm.helpers';
 
@@ -398,6 +399,9 @@ export const useDynamicPresetInstances = ({
                 update('substPssIsEA', false);
                 update('substitutionEntries', []);
                 break;
+            case 'gecc':
+                update('geccEntries', []);
+                break;
             case 'indenizacao_transporte':
                 update('transporteIndenizacaoAtivo', false);
                 update('transporteIndenizacaoDias', 0);
@@ -472,6 +476,10 @@ export const useDynamicPresetInstances = ({
             return key;
         }
 
+        if (preset === 'gecc' && !enabledPresetIds.has(preset)) {
+            const [month, year] = formatReferenciaMesAno(state.mesRef, state.anoRef).split('/');
+            update('geccEntries', [{ id: createUniqueId('gecc'), activityId: '', educationLevelId: '', competence: `${year}-${month}`, hours: 0, planningPercent: 0 }]);
+        }
         if (preset === 'abono') {
             update('recebeAbono', true);
             update('gaactaIncideAbono', true);

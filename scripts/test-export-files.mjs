@@ -20,6 +20,10 @@ try {
     const { exportToPDF, exportToExcel } = await server.ssrLoadModule('/src/services/exportService.ts');
     const state = { ...INITIAL_STATE, nome: 'VALIDACAO DE EXPORTACAO', mesRef: 'NOVEMBRO', anoRef: 2026,
         totalBruto: 1350, totalDescontos: 125, liquido: 1225,
+        geccMemory: { status: 'ready', amount: 650.10, warnings: ['Limite anual GECC'], entries: [{
+            activityLabel: 'INSTRUTORIA TESTE', educationLevelLabel: 'Mestrado', competence: '2026-11', hours: 1,
+            planningPercent: 0, planningHours: 0, payableHours: 1, referenceAmount: 32504.91, percent: 2,
+            hourValue: 650.0982, amount: 650.10, ruleSource: 'Fonte GECC 31', referenceSource: 'Fonte referencia 3887' }] },
         transporteIndenizacaoAtivo: true, transporteIndenizacaoMemory: { transitionWarning: 'ALERTA TESTE DE VIGENCIA' },
         irEaMemory: { status: 'ready', mesPagamento: '2026-11', competencias: ['2024-01', '2024-02'], meses: 2,
             tabela: 'Tabela documentada', baseBruta: 10000, deducoes: 1000, baseCalculo: 9000,
@@ -48,9 +52,14 @@ try {
     assert(pdfContent.includes('ALERTA TESTE DE VIGENCIA'), 'PDF preserves transition warning');
     assert(pdfContent.includes('2024-01, 2024-02'), 'PDF preserves original EA months');
     assert(pdfContent.includes('Documento EA 123'), 'PDF preserves documented deduction');
+    assert(pdfContent.includes('INSTRUTORIA TESTE') && pdfContent.includes('Fonte GECC 31'), 'PDF preserves GECC memory');
     assert(pdfContent.includes('%%EOF'), 'PDF must have a complete trailer.');
     const excelBytes = new Uint8Array(await excel.blob.arrayBuffer());
     const workbook = XLSX.read(excelBytes, { type: 'array' });
+    assert(workbook.SheetNames.includes('Memória GECC'));
+    const geccCells = XLSX.utils.sheet_to_json(workbook.Sheets['Memória GECC'], { header: 1 });
+    assert(geccCells.some(row => row[1]?.includes?.('INSTRUTORIA TESTE')));
+    assert(geccCells.some(row => row[1] === 'Fonte referencia 3887'));
     assert(workbook.SheetNames.includes('Memória IR-EA'));
     const memoryCells = XLSX.utils.sheet_to_json(workbook.Sheets['Memória IR-EA'], { header: 1 });
     assert(memoryCells.some(row => row[0] === 'Número de meses (NM)' && row[1] === '2'));

@@ -4,6 +4,7 @@ import { toReferenceMonthIndex } from './referenceDateUtils';
 export type PredefinedRubricId =
     | 'aq'
     | 'gratificacao'
+    | 'gecc'
     | 'vantagens'
     | 'abono'
     | 'ferias'
@@ -38,6 +39,7 @@ export const PREDEFINED_OPTIONS: Array<{ id: PredefinedRubricId; label: string }
     { id: 'abono', label: 'Abono de Permanencia' },
     { id: 'diarias', label: 'Diarias de Viagem' },
     { id: 'ferias', label: 'Ferias' },
+    { id: 'gecc', label: 'Gratificação por Encargo de Curso ou Concurso' },
     { id: 'gratificacao', label: 'Gratificacao Especifica (GAE/GAS)' },
     { id: 'gaacta', label: 'Gratificação por Atividades de Alta Complexidade (GAACTA)' },
     { id: 'hora_extra', label: 'Horas Extras' },
@@ -75,6 +77,7 @@ export const PRESET_CATEGORIES = [
 ] as const;
 
 export const PRESET_CATALOG: PresetCatalogItem[] = [
+    { id: 'gecc', label: 'Gratificação por Encargo de Curso ou Concurso', description: 'Atividades de curso ou concurso', category: 'trabalho', tags: ['gecc', 'instrutoria', 'curso', 'concurso'] },
     {
         id: 'hora_extra',
         label: 'Horas extras',
@@ -237,6 +240,8 @@ export const hasPresetValue = (presetId: PredefinedRubricId, state: CalculatorSt
     switch (presetId) {
         case 'aq':
             return state.aqTituloPerc > 0 || state.aqTreinoPerc > 0 || state.aqTituloVR > 0 || state.aqTreinoVR > 0;
+        case 'gecc':
+            return Boolean(state.geccEntries?.length);
         case 'gratificacao':
             return state.gratEspecificaTipo !== '0' || state.gratEspecificaValor > 0;
         case 'vantagens':

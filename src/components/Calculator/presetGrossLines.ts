@@ -307,6 +307,12 @@ export const buildPresetGrossLines = ({
                 { label: 'Auxílio-transporte Líquido', value: roundCurrency(Math.max(0, transporteBruto - cotaParte)) }
             ];
         }
+        case 'gecc': {
+            const memory = state.geccMemory;
+            if (!memory || memory.status === 'pending') return [{ label: 'Apuração pendente', value: 0, displayValue: '—' }];
+            return [...memory.entries.map(entry => ({ label: `${entry.activityLabel} · ${entry.competence}`, value: entry.amount })),
+                { label: 'Total bruto', value: memory.amount, cardAmount: 'gross' as const }];
+        }
         case 'indenizacao_transporte': {
             const memory = state.transporteIndenizacaoMemory;
             if (!memory || memory.status === 'unavailable' || memory.status === 'invalid') return [{ label: 'Valor indisponível para esta competência', value: 0, displayValue: '—' }];

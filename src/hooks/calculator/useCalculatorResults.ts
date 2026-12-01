@@ -75,7 +75,7 @@ export const useCalculatorResults = (
         state.diariasAssessoramentoMagistrado, state.diariasAcompanhamentoIntegral, state.diariasAutoridadeAssistida,
         state.diariasEquipeTrabalho, state.diariasEquipeTrabalhoMaiorCargo,
         state.licencaBage, state.licencaModalidade, state.licencaResidenciaConfirmada, state.licencaComplementoBase, state.licencaDiasElegiveis, state.licencaDias, state.baseLicenca, state.incluirAbonoLicenca, state.licencaComposicaoBase,
-        state.transporteIndenizacaoAtivo, state.transporteIndenizacaoDias, state.transporteIndenizacaoSelecao,
+        state.transporteIndenizacaoAtivo, state.transporteIndenizacaoDias, state.transporteIndenizacaoSelecao, state.geccEntries,
         state.gaactaAtivo, state.gaactaValor, state.gaactaPercentual, state.gaactaRecesso,
         state.gaactaIncideVencimento, state.gaactaIncideGAJ, state.gaactaIncideFuncao,
         state.gaactaIncideAQTitulo, state.gaactaIncideAQTreino, state.gaactaIncideATS,
@@ -103,6 +103,7 @@ export const useCalculatorResults = (
     const calculatedState = useMemo(() => {
         if (calculationStatus === 'ready' && completed) return completed.state;
         const empty = getEmptyCalculatedPayrollState();
+        if (completed?.state.geccMemory?.status === 'pending') empty.geccMemory = completed.state.geccMemory;
         if (calculationStatus === 'ceiling_pending' && completed) {
             empty.abateTetoMemory = completed.state.abateTetoMemory;
         }
@@ -137,6 +138,11 @@ export const useCalculatorResults = (
                 }
 
                 const bd = result.breakdown;
+                if (bd.geccMemory?.status === 'pending') {
+                    setCompleted({ token: inputToken, pensionContexts, error: bd.geccMemory.reason || 'Revise as atividades de curso ou concurso.',
+                        state: { ...getEmptyCalculatedPayrollState(), geccMemory: bd.geccMemory } });
+                    return;
+                }
                 const abateTetoMemory = bd.abateTeto as AbateTetoMemory | undefined;
                 if (abateTetoMemory?.status === 'pending') {
                     setCompleted({ token: inputToken, pensionContexts, ceilingPending: true,
@@ -225,6 +231,7 @@ export const useCalculatorResults = (
                     licencaBageValor: bd.licencaCompensatoriaBage || 0,
                     transporteIndenizacaoValor: bd.transporteIndenizacaoValor || 0,
                     transporteIndenizacaoMemory: bd.transporteIndenizacaoMemory,
+                    geccValor: bd.geccValor || 0, geccMemory: bd.geccMemory,
                     gaactaValor: bd.gaacta || 0,
                     gaactaBaseCalculo: bd.gaactaBase || 0,
                     rubricasTax: bd.rubricasTax || {},
@@ -334,6 +341,7 @@ export const useCalculatorResults = (
 
         if (effectiveState.auxPreEscolarValor > 0) rows.push({ label: 'AUXÍLIO PRÉ-ESCOLAR', value: effectiveState.auxPreEscolarValor, type: 'C' });
         if (effectiveState.auxTransporteValor > 0) rows.push({ label: 'AUXÍLIO-TRANSPORTE', value: effectiveState.auxTransporteValor, type: 'C' });
+        if ((effectiveState.geccValor || 0) > 0) rows.push({ label: 'GRATIFICAÇÃO POR ENCARGO DE CURSO OU CONCURSO', value: effectiveState.geccValor || 0, type: 'C' });
         if (effectiveState.transporteIndenizacaoValor > 0) rows.push({ label: 'INDENIZAÇÃO DE TRANSPORTE', value: effectiveState.transporteIndenizacaoValor, type: 'C' });
         if (effectiveState.licencaValor > 0) rows.push({ label: 'INDENIZAÇÃO LICENÇA COMPENSATÓRIA — CUMULAÇÃO DE ACERVO', value: effectiveState.licencaValor, type: 'C' });
         if ((effectiveState.licencaBageValor ?? 0) > 0) rows.push({ label: 'INDENIZAÇÃO LICENÇA COMPENSATÓRIA — BAGÉ (RES. 366/2025)', value: effectiveState.licencaBageValor!, type: 'C' });

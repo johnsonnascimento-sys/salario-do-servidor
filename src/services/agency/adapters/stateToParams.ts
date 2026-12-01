@@ -32,6 +32,7 @@ export function mapStateToAgencyParams(
         discounts: state.emprestimos + state.planoSaude + state.pensao,
         otherDeductions: 0,
         rubricasExtras: ats.rubricas,
+        geccEntries: state.geccEntries,
         atsCalculationError: ats.error,
 
         // Agency Slug

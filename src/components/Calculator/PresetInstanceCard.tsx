@@ -81,6 +81,8 @@ const getPresetHeaderInfo = (
                 title: 'Substituição de Função',
                 normBadge: 'Lei 8.112/90, art. 38'
             };
+        case 'gecc':
+            return { title: 'Gratificação por Encargo de Curso ou Concurso' };
         case 'indenizacao_transporte':
             return { title: 'Indenização de Transporte', normBadge: state?.transporteIndenizacaoMemory?.normativeLabel || (state?.transporteIndenizacaoMemory?.status === 'unavailable' ? undefined : courtConfig.transportIndemnity?.normativeLabel) };
         case 'diarias': {

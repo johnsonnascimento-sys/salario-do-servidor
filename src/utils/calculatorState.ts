@@ -105,6 +105,7 @@ export const CALCULATED_STATE_KEYS: Array<keyof CalculatedPayrollState> = [
     'licencaBageValor',
     'transporteIndenizacaoValor',
     'transporteIndenizacaoMemory',
+    'geccValor', 'geccMemory',
     'gaactaValor',
     'gaactaBaseCalculo',
     'rubricasTax',
@@ -271,6 +272,7 @@ export const hydrateCalculatorState = (snapshot: unknown, savedRows: PayslipResu
             ? safeSnapshot.diariasTrechosTransporte.filter((leg): leg is string => typeof leg === 'string')
             : undefined,
         licencaDias: Math.max(0, merged.licencaModalidade && merged.licencaModalidade !== 'historica' ? Number(merged.licencaDias) || 0 : Math.floor(Number(merged.licencaDias) || 0)),
+        geccEntries: Array.isArray(merged.geccEntries) ? merged.geccEntries.map(entry => ({ ...entry, id: entry.id || createEntryId('gecc') })) : [],
         transporteIndenizacaoAtivo: merged.transporteIndenizacaoAtivo === true,
         // Keep invalid days visible for validation; never silently truncate a decimal into a payable day.
         transporteIndenizacaoDias: Number.isFinite(Number(merged.transporteIndenizacaoDias))

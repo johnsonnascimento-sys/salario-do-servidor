@@ -1,0 +1,291 @@
+{
+  "reference": {
+    "versions": [
+      {
+        "valid_from": "2026-04-01",
+        "valid_to": null,
+        "amount": 32504.91,
+        "source": "https://in.gov.br/web/dou/-/portaria-sgp/mgi-n-3.887-de-6-de-maio-de-2026-704094312",
+        "publication_date": "2026-05-08"
+      }
+    ]
+  },
+  "rule": {
+    "enabled": true,
+    "versions": [
+      {
+        "valid_from": "2026-04-01",
+        "valid_to": null,
+        "source": "https://www2.stm.jus.br/sislegis/index.php/ctrl_publico_pdf/visualizar/7020-ATN-000031_29-12-2011_STM_1.pdf",
+        "minutesPerHour": 60,
+        "planningMaxPercent": 30,
+        "annualHoursLimit": 120,
+        "exceptionalHoursLimit": 120,
+        "activities": [
+          {
+            "id": "instrutoria_presencial",
+            "label": "Instrutoria em ações presenciais",
+            "kind": "course",
+            "allowPlanning": true,
+            "rates": {
+              "medio": 1.6,
+              "superior": 1.9,
+              "especializacao": 2,
+              "mestrado": 2.1,
+              "doutorado": 2.2
+            }
+          },
+          {
+            "id": "tutoria_ead",
+            "label": "Tutoria em educação a distância",
+            "kind": "course",
+            "allowPlanning": true,
+            "rates": {
+              "medio": 1,
+              "superior": 1.15,
+              "especializacao": 1.25,
+              "mestrado": 1.35,
+              "doutorado": 1.45
+            }
+          },
+          {
+            "id": "coordenacao_tecnica",
+            "label": "Coordenação técnica",
+            "kind": "course",
+            "allowPlanning": true,
+            "rates": {
+              "medio": 1,
+              "superior": 1.15,
+              "especializacao": 1.25,
+              "mestrado": 1.35,
+              "doutorado": 1.45
+            }
+          },
+          {
+            "id": "coordenacao_pedagogica",
+            "label": "Coordenação pedagógica",
+            "kind": "course",
+            "allowPlanning": true,
+            "rates": {
+              "medio": 1,
+              "superior": 1.15,
+              "especializacao": 1.25,
+              "mestrado": 1.35,
+              "doutorado": 1.45
+            }
+          },
+          {
+            "id": "material_didatico",
+            "label": "Elaboração de material didático-pedagógico",
+            "kind": "course",
+            "allowPlanning": true,
+            "rates": {
+              "medio": 1,
+              "superior": 1.15,
+              "especializacao": 1.25,
+              "mestrado": 1.35,
+              "doutorado": 1.45
+            }
+          },
+          {
+            "id": "design_instrucional",
+            "label": "Design instrucional",
+            "kind": "course",
+            "allowPlanning": true,
+            "rates": {
+              "medio": 1,
+              "superior": 1.15,
+              "especializacao": 1.25,
+              "mestrado": 1.35,
+              "doutorado": 1.45
+            }
+          },
+          {
+            "id": "exame_oral",
+            "label": "Exame oral",
+            "kind": "exam",
+            "allowPlanning": false,
+            "rates": {
+              "medio": 1.65,
+              "superior": 1.75,
+              "especializacao": 1.85,
+              "mestrado": 1.95,
+              "doutorado": 2.05
+            }
+          },
+          {
+            "id": "analise_curricular",
+            "label": "Análise curricular",
+            "kind": "exam",
+            "allowPlanning": false,
+            "rates": {
+              "medio": 0.8,
+              "superior": 0.9,
+              "especializacao": 1,
+              "mestrado": 1.1,
+              "doutorado": 1.2
+            }
+          },
+          {
+            "id": "correcao_discursiva",
+            "label": "Correção de prova discursiva",
+            "kind": "exam",
+            "allowPlanning": false,
+            "rates": {
+              "medio": 1.4,
+              "superior": 1.6,
+              "especializacao": 1.8,
+              "mestrado": 2,
+              "doutorado": 2.2
+            }
+          },
+          {
+            "id": "elaboracao_questao",
+            "label": "Elaboração de questão de prova",
+            "kind": "exam",
+            "allowPlanning": false,
+            "rates": {
+              "medio": 1.4,
+              "superior": 1.6,
+              "especializacao": 1.8,
+              "mestrado": 2,
+              "doutorado": 2.2
+            }
+          },
+          {
+            "id": "julgamento_recurso",
+            "label": "Julgamento de recurso",
+            "kind": "exam",
+            "allowPlanning": false,
+            "rates": {
+              "medio": 1.4,
+              "superior": 1.6,
+              "especializacao": 1.8,
+              "mestrado": 2,
+              "doutorado": 2.2
+            }
+          },
+          {
+            "id": "logistica_planejamento",
+            "label": "Logística — Planejamento",
+            "kind": "exam",
+            "allowPlanning": false,
+            "rates": {
+              "medio": 1.2,
+              "superior": 1.2,
+              "especializacao": 1.2,
+              "mestrado": 1.2,
+              "doutorado": 1.2
+            }
+          },
+          {
+            "id": "logistica_coordenacao",
+            "label": "Logística — Coordenação",
+            "kind": "exam",
+            "allowPlanning": false,
+            "rates": {
+              "medio": 1.2,
+              "superior": 1.2,
+              "especializacao": 1.2,
+              "mestrado": 1.2,
+              "doutorado": 1.2
+            }
+          },
+          {
+            "id": "logistica_supervisao",
+            "label": "Logística — Supervisão",
+            "kind": "exam",
+            "allowPlanning": false,
+            "rates": {
+              "medio": 0.9,
+              "superior": 0.9,
+              "especializacao": 0.9,
+              "mestrado": 0.9,
+              "doutorado": 0.9
+            }
+          },
+          {
+            "id": "logistica_execucao",
+            "label": "Logística — Execução",
+            "kind": "exam",
+            "allowPlanning": false,
+            "rates": {
+              "medio": 0.75,
+              "superior": 0.75,
+              "especializacao": 0.75,
+              "mestrado": 0.75,
+              "doutorado": 0.75
+            }
+          },
+          {
+            "id": "aplicacao_provas",
+            "label": "Aplicação de provas",
+            "kind": "exam",
+            "allowPlanning": false,
+            "rates": {
+              "medio": 0.45,
+              "superior": 0.45,
+              "especializacao": 0.45,
+              "mestrado": 0.45,
+              "doutorado": 0.45
+            }
+          },
+          {
+            "id": "fiscalizacao_provas",
+            "label": "Fiscalização de provas",
+            "kind": "exam",
+            "allowPlanning": false,
+            "rates": {
+              "medio": 0.9,
+              "superior": 0.9,
+              "especializacao": 0.9,
+              "mestrado": 0.9,
+              "doutorado": 0.9
+            }
+          },
+          {
+            "id": "supervisao_provas",
+            "label": "Supervisão de provas",
+            "kind": "exam",
+            "allowPlanning": false,
+            "rates": {
+              "medio": 1.2,
+              "superior": 1.2,
+              "especializacao": 1.2,
+              "mestrado": 1.2,
+              "doutorado": 1.2
+            }
+          }
+        ],
+        "educationLevels": [
+          {
+            "id": "medio",
+            "label": "Nível médio"
+          },
+          {
+            "id": "superior",
+            "label": "Nível superior"
+          },
+          {
+            "id": "especializacao",
+            "label": "Pós-graduação lato sensu"
+          },
+          {
+            "id": "mestrado",
+            "label": "Mestrado"
+          },
+          {
+            "id": "doutorado",
+            "label": "Doutorado"
+          }
+        ],
+        "incidences": {
+          "ir": true,
+          "pss": false,
+          "funpresp": false,
+          "ceiling": false
+        }
+      }
+    ]
+  }
+}

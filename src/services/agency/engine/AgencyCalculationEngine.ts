@@ -36,6 +36,7 @@ import { calculateDeductions } from './modules/deductionsCalculations';
 import { calculateAbateTeto, appendExcludedCeilingComponents } from './modules/abateTetoCalculations';
 import { calculateTransportIndemnity } from './modules/transportIndemnityCalculations';
 import { applyCommissionProfile } from './modules/commissionContext';
+import { calculateGecc } from './modules/geccCalculations';
 
 const calculateRubricasTotals = (rubricas: Array<{ tipo?: string; valor?: number }> = []) => {
     return rubricas.reduce(
@@ -105,6 +106,10 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
      */
     async calculateTotal(params: IAgencyCalculationParams): Promise<ICalculationResult> {
         params = this.withResolvedAts(params);
+        const gecc = calculateGecc(params);
+        if (gecc.status === 'pending') {
+            return { netSalary: 0, totalDeductions: 0, totalBenefits: 0, breakdown: { geccMemory: gecc, geccValor: 0 } };
+        }
         // 1. Calcular Base Salarial (agora async)
         const base = await calculateBase(params);
         const baseComponents = await calculateBaseComponents(params);
@@ -159,13 +164,19 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
             abono: abonoPerm, auxAlimentacao: benefits.auxAlimentacao, auxPreEscolar: benefits.auxPreEscolar,
             auxTransporte: benefits.auxTransporte, diarias: dailies.valor, indenizacaoTransporte: transportIndemnity.amount,
         });
+        // GECC has its own local, versioned classification; it never enters the
+        // monthly ceiling or the pension base, even with a customized composition.
+        if (abateTeto?.status === 'ready' && gecc.amount > 0) {
+            abateTeto.components = [...(abateTeto.components ?? []), { code: 'gecc', label: 'Gratificação por Encargo de Curso ou Concurso',
+                amount: gecc.amount, kind: 'excluded', provision: gecc.entries.map(entry => entry.ruleSource).filter((source, index, all) => all.indexOf(source) === index).join('; ') }];
+        }
         if (abateTeto?.status === 'pending') {
             return { netSalary: 0, totalDeductions: 0, totalBenefits: 0, breakdown: { abateTeto } };
         }
         // 5. Calcular Totais
         const totalGross = base + abonoPerm + benefits.auxAlimentacao + benefits.auxPreEscolar +
             benefits.auxTransporte + vacation.value + thirteenth.gratNatalinaTotal + overtime.heTotal +
-            substitution.total + dailies.valor + compensatoryLeave + gaactaResult.valor + rubricasTotals.creditos + transportIndemnity.amount;
+            substitution.total + dailies.valor + compensatoryLeave + gaactaResult.valor + rubricasTotals.creditos + transportIndemnity.amount + gecc.amount;
 
         const totalDeductions = deductions.total + (abateTeto?.amount || 0) + benefits.auxTransporteDebito +
             (params.discounts || 0) + (params.otherDeductions || 0) +
@@ -181,6 +192,8 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
             pensionMemory: params.commissionProfile ? undefined : { mensal: deductions.pensionMemory, thirteenth: thirteenth.pensionMemory,
                 retroativos: deductions.pensionRetroMemory },
             breakdown: {
+                geccValor: gecc.amount,
+                geccMemory: gecc,
                 abateTeto,
                 // Componentes Base Individuais
                 vencimento: baseComponents.vencimento,

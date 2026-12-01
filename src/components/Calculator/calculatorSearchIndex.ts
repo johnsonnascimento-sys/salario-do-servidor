@@ -52,11 +52,11 @@ const fixedEntries = [
     element(CALCULATOR_STEP.discounts, 'abate-teto-card', 'Abate-teto constitucional', ['abate teto', 'teto remuneratório', 'personalizar abate-teto'])
 ];
 
-export const buildCalculatorSearchIndex = (config: Pick<CourtConfig, 'previdenciaComplementar' | 'transportIndemnity'>): SearchEntry[] => {
+export const buildCalculatorSearchIndex = (config: Pick<CourtConfig, 'previdenciaComplementar' | 'transportIndemnity' | 'gecc'>): SearchEntry[] => {
     const sections = CALCULATOR_SECTIONS.map(({ label }, step): SearchEntry => ({
         id: `step-${step}`, label, aliases: sectionAliases[step] ?? [], destination: { kind: 'step', step }
     }));
-    const presets = PRESET_CATALOG.filter(item => item.id !== 'indenizacao_transporte' || config.transportIndemnity?.enabled)
+    const presets = PRESET_CATALOG.filter(item => (item.id !== 'indenizacao_transporte' || config.transportIndemnity?.enabled) && (item.id !== 'gecc' || config.gecc?.enabled))
         .map(({ id, label, description, tags, category }): SearchEntry => ({
             id, label, aliases: [description, ...tags], destination: { kind: 'preset', step: category === 'descontos' ? CALCULATOR_STEP.discounts : CALCULATOR_STEP.credits, presetId: id }
         }));

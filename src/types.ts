@@ -3,6 +3,8 @@ export type SecondThirteenthMode = 'excluir' | 'automatico' | 'manual';
 import type { IrEaContext, IrEaMemory, IrTableMetadata, CalculatedOvertimeEntry, CalculatedSubstitutionEntry } from './types/irEa';
 import type { PensionParticipation, PensionRetroEntry, PensionMemory } from './types/pension';
 import type { TransportIndemnityConfig, TransportIndemnityMemory } from './types/transportIndemnity';
+import type { GeccConfig, GeccEntry, GeccMemory, FederalMaxBasicSalaryReference } from './types/gecc';
+export type { GeccConfig, GeccEntry, GeccMemory, GeccEntryMemory, GeccRuleVersion, FederalMaxBasicSalaryReference } from './types/gecc';
 import type { GaactaRulesConfig } from './types/gaacta';
 import type { AbateTetoActivation, AbateTetoMemory, AbateTetoRules, ConstitutionalCeilingReference } from './types/constitutionalCeiling';
 import type { LicencaComposicaoBase } from './types/licenca';
@@ -200,6 +202,8 @@ export interface CourtConfig {
   };
   dailies?: DailiesConfig;
   transportIndemnity?: TransportIndemnityConfig;
+  gecc?: GeccConfig;
+  federalMaxBasicSalaryReference?: FederalMaxBasicSalaryReference;
   compensatoryLeaveRules?: import('./types/licenca').CompensatoryLeaveRules;
   gaactaRules?: GaactaRulesConfig;
   payrollRules?: PayrollRulesConfig;
@@ -388,6 +392,9 @@ export interface CalculatorState {
   transporteIndenizacaoSelecao?: CalendarDaySelection;
   transporteIndenizacaoValor: number;
   transporteIndenizacaoMemory?: TransportIndemnityMemory;
+  geccEntries?: GeccEntry[];
+  geccValor?: number;
+  geccMemory?: GeccMemory;
   // GAACTA (Resolução STM nº 397/2026)
   gaactaAtivo: boolean;
   gaactaValor: number;
@@ -697,6 +704,8 @@ export type CalculatedPayrollState = Pick<
   | 'licencaBageValor'
   | 'transporteIndenizacaoValor'
   | 'transporteIndenizacaoMemory'
+  | 'geccValor'
+  | 'geccMemory'
   | 'gaactaValor'
   | 'gaactaBaseCalculo'
   | 'rubricasTax'

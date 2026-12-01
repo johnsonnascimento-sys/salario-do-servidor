@@ -8,6 +8,7 @@
  */
 
 import type { AbateTetoMemory } from '../../../../types/constitutionalCeiling';
+import { calculateGecc } from './geccCalculations';
 import { CourtConfig, Rubrica, RubricaTaxDetail } from '../../../../types';
 import { calculatePss, calculateIrrf } from '../../../../core/calculations/taxUtils';
 import type { IrEaMemory, CalculatedOvertimeEntry, CalculatedSubstitutionEntry } from '../../../../types/irEa';
@@ -294,6 +295,9 @@ export async function calculateDeductions(
     // Regra HE: se heExcluirIR estiver ativo, nao entra em nenhuma base de IR.
     totalTrib += overtimeMensalBase;
     totalTrib += substitutionMensalBase;
+    const gecc = calculateGecc(params);
+    if (gecc.status === 'pending') throw new Error(`GECC: ${gecc.reason}`);
+    totalTrib += gecc.amount;
 
     const currentManualEa = classifiedEa.current.filter(source => source.key.startsWith('rubrica:'))
         .reduce((sum, source) => sum + source.value, 0);

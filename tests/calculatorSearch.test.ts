@@ -39,10 +39,12 @@ test('Competência antecede Dados básicos e a busca separa período de cargo', 
 test('índice cobre as etapas e o catálogo e respeita a disponibilidade por órgão', () => {
     const enabled = buildCalculatorSearchIndex({
         previdenciaComplementar: { enabled: true } as CourtConfig['previdenciaComplementar'],
-        transportIndemnity: { enabled: true } as CourtConfig['transportIndemnity']
+        transportIndemnity: { enabled: true } as CourtConfig['transportIndemnity'],
+        gecc: { enabled: true, versions: [] }
     });
-    assert.equal(enabled.filter(entry => entry.destination.kind === 'step').length, 11);
+    assert.equal(enabled.filter(entry => entry.destination.kind === 'step').length, CALCULATOR_SECTIONS.length);
     assert.deepEqual(enabled.filter(entry => entry.destination.kind === 'preset').map(entry => entry.id), PRESET_CATALOG.map(item => item.id));
+    assert.equal(searchCalculator(enabled, 'gecc')[0]?.id, 'gecc');
     assert.equal(searchCalculator(enabled, 'funpresp')[0]?.id, 'funpresp-settings');
     assert.equal(searchCalculator(enabled, 'indenização de transporte')[0]?.id, 'indenizacao_transporte');
     assert.deepEqual(searchCalculator(enabled, 'pensão alimentícia')[0]?.destination, {
@@ -50,6 +52,7 @@ test('índice cobre as etapas e o catálogo e respeita a disponibilidade por ór
     });
 
     const disabled = buildCalculatorSearchIndex({});
+    assert.deepEqual(searchCalculator(disabled, 'gecc'), []);
     assert.deepEqual(searchCalculator(disabled, 'funpresp'), []);
     assert.deepEqual(searchCalculator(disabled, 'indenização de transporte'), []);
 });

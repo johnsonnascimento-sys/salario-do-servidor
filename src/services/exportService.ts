@@ -11,6 +11,24 @@ import { CalculatorState, CourtConfig, type TransportIndemnityMemory } from '../
 import { formatCurrency } from '../utils/calculations';
 import { formatCalendarRanges } from '../utils/calendarDaySelection';
 
+const geccAuditRows = (state: CalculatorState): string[][] => {
+    const memory = state.geccMemory;
+    if (!memory || memory.status !== 'ready') return [];
+    return memory.entries.flatMap((entry, index) => [
+        [`Lançamento ${index + 1}`, `${entry.activityLabel} — ${entry.educationLevelLabel}`],
+        ['Competência da atividade', entry.competence.split('-').reverse().join('/')],
+        ['Horas da atividade', String(entry.hours)],
+        ['Planejamento', `${entry.planningPercent}% (${entry.planningHours} horas)`],
+        ['Horas remuneráveis', String(entry.payableHours)],
+        ['Maior vencimento básico federal', formatCurrency(entry.referenceAmount)],
+        ['Percentual por hora', `${entry.percent}%`],
+        ['Valor por hora', formatCurrency(entry.hourValue)],
+        ['Valor do lançamento', formatCurrency(entry.amount)],
+        ['Fonte da regra', entry.ruleSource],
+        ['Fonte do vencimento de referência', entry.referenceSource],
+    ]).concat(memory.warnings.map(warning => ['Aviso', warning]));
+};
+
 const transportMonthlyRows = (months: NonNullable<TransportIndemnityMemory['months']>) => months.flatMap(month => {
     const label = (month.serviceCompetence ?? month.competence).split('-').reverse().join('/');
     return [
@@ -151,6 +169,13 @@ export const exportToPDF = (
         doc.autoTable({ head: [['Alerta da simulação']], body: [[transitionWarning]],
             startY: 24, theme: 'grid', styles: { fontSize: 9 }, margin: { bottom: 20 } });
     }
+    const geccRows = geccAuditRows(state);
+    if (geccRows.length) {
+        doc.addPage(); doc.setFontSize(12); doc.setTextColor(0);
+        doc.text('Memória da gratificação por curso ou concurso', 14, 18);
+        doc.autoTable({ head: [['Campo', 'Valor']], body: geccRows,
+            startY: 24, theme: 'grid', styles: { fontSize: 8 }, margin: { bottom: 20 } });
+    }
     const thirteenthRows = thirteenthAuditRows(state);
     if (thirteenthRows.length > 0) {
         doc.addPage(); doc.setFontSize(12); doc.setTextColor(0);
@@ -262,6 +287,12 @@ export const exportToExcel = (
     const ws = XLSX.utils.aoa_to_sheet(wsData);
     ws['!cols'] = [{ wch: 5 }, { wch: 40 }, { wch: 15 }, { wch: 15 }];
     XLSX.utils.book_append_sheet(wb, ws, 'Holerite');
+    const geccRows = geccAuditRows(state);
+    if (geccRows.length) {
+        const sheet = XLSX.utils.aoa_to_sheet([['Campo', 'Valor'], ...geccRows]);
+        sheet['!cols'] = [{ wch: 45 }, { wch: 75 }];
+        XLSX.utils.book_append_sheet(wb, sheet, 'Memória GECC');
+    }
     const thirteenthRows = thirteenthAuditRows(state);
     if (thirteenthRows.length > 0) {
         const auditSheet = XLSX.utils.aoa_to_sheet([['Campo / Vínculo', 'Valor'], ...thirteenthRows]);
