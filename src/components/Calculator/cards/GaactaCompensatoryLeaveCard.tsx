@@ -123,8 +123,7 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
             : 'Não há regra de GAACTA cadastrada e vigente para esta competência no órgão selecionado.';
     }
     if (mode === 'licenca' && localLicense) {
-        validityWarning = !localRule ? 'Não há regra cadastrada para esta modalidade e competência.' :
-            'A indenização depende de homologação e da disponibilidade financeira e orçamentária do STM (arts. 8º e 10).';
+        validityWarning = !localRule ? 'Não há regra cadastrada para esta modalidade e competência.' : '';
     }
     const licenseDays = state.licencaDias || 0;
     const setLicenseDays = (days: number) => updateMany({ licencaDias: Math.max(0, localLicense ? days : Math.floor(days)) });
