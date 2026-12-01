@@ -16,12 +16,13 @@ const geccAuditRows = (state: CalculatorState): string[][] => {
     if (!memory || memory.status !== 'ready') return [];
     return memory.entries.flatMap((entry, index) => [
         [`Lançamento ${index + 1}`, `${entry.activityLabel} — ${entry.educationLevelLabel}`],
-        ['Competência da atividade', entry.competence.split('-').reverse().join('/')],
-        ['Horas da atividade', String(entry.hours)],
-        ['Planejamento', `${entry.planningPercent}% (${entry.planningHours} horas)`],
+        ['Competência de referência da simulação', entry.competence?.split('-').reverse().join('/') ?? ''],
+        ['Horas informadas', String(entry.hours)],
+        ...(entry.planningPercent > 0 ? [['Planejamento', `${entry.planningPercent}% (${entry.planningHours} horas)`]] : []),
         ['Horas remuneráveis', String(entry.payableHours)],
         ['Maior vencimento básico federal', formatCurrency(entry.referenceAmount)],
         ['Percentual por hora', `${entry.percent}%`],
+        ...(entry.hourValuePercent !== undefined ? [['Parcela do valor da hora na instrutoria simultânea', `${entry.hourValuePercent}%`]] : []),
         ['Valor por hora', formatCurrency(entry.hourValue)],
         ['Valor do lançamento', formatCurrency(entry.amount)],
         ['Fonte da regra', entry.ruleSource],

@@ -16,12 +16,15 @@ export interface GeccRuleVersion {
   planningMaxPercent: number;
   annualHoursLimit: number;
   exceptionalHoursLimit: number;
+  hoursMode?: 'certified';
   educationLevels: Array<{ id: string; label: string }>;
   activities: Array<{
     id: string;
     label: string;
     kind: 'course' | 'exam';
     allowPlanning: boolean;
+    hoursBasisNote?: string;
+    simultaneousHourPercent?: number;
     /** Human-readable percentage: 1.6 means 1.6%, not a factor of 1.6. */
     rates: Record<string, number>;
   }>;
@@ -41,6 +44,7 @@ export interface GeccEntry {
   competence?: string;
   hours: number;
   planningPercent: number;
+  simultaneousInstruction?: boolean;
 }
 
 export interface GeccEntryMemory extends GeccEntry {
@@ -52,6 +56,7 @@ export interface GeccEntryMemory extends GeccEntry {
   payableHours: number;
   percent: number;
   hourValue: number;
+  hourValuePercent?: number;
   amount: number;
   referenceAmount: number;
   ruleSource: string;

@@ -13,6 +13,8 @@ import { RubricEditorDialog, type RubricEditorControls } from './RubricEditorDia
 import { PresetGrossLine, PresetInstance, PredefinedRubricId, MULTI_INSTANCE_PRESETS, roundCurrency } from './dynamicPayrollForm.helpers';
 import { CalculatorState, CourtConfig, OvertimeEntry, SubstitutionEntry } from '../../types';
 
+const isFederalJustice = (config: CourtConfig) => /^(cjf|trf[1-6])$/i.test(config.orgSlug ?? '');
+
 interface PresetInstanceCardProps {
     instance: PresetInstance;
     presetLabel: string;
@@ -82,7 +84,12 @@ const getPresetHeaderInfo = (
                 normBadge: 'Lei 8.112/90, art. 38'
             };
         case 'gecc':
-            return { title: 'Gratificação por Encargo de Curso ou Concurso', normBadge: 'ATN STM nº 31/2011, alterado pelo ATN STM nº 37/2013' };
+            return {
+                title: 'Gratificação por Encargo de Curso ou Concurso',
+                normBadge: isFederalJustice(courtConfig)
+                    ? 'Resolução CJF nº 835/2023'
+                    : 'ATN STM nº 31/2011, alterado pelo ATN STM nº 37/2013'
+            };
         case 'indenizacao_transporte':
             return { title: 'Indenização de Transporte', normBadge: state?.transporteIndenizacaoMemory?.normativeLabel || (state?.transporteIndenizacaoMemory?.status === 'unavailable' ? undefined : courtConfig.transportIndemnity?.normativeLabel) };
         case 'diarias': {
@@ -181,6 +188,13 @@ export const PresetInstanceCard: React.FC<PresetInstanceCardProps> = ({
             {instance.presetId === 'diarias' ? <DailiesHelp config={courtConfig} /> : instance.presetId === 'decimo' ? <>
                 <span className="mt-2 block">A 1ª parcela é o adiantamento, sem IR e PSS. Na 2ª parcela, as retenções consideram a remuneração integral e o abatimento do adiantamento, sem PSS sobre FC/CJ.</span>
                 <span className="mt-2 block">Use Personalizar cálculo para escolher a composição da remuneração ou informar os valores recebidos.</span>
+            </> : instance.presetId === 'gecc' && isFederalJustice(courtConfig) ? <>
+                <p>A GECC remunera a atuação eventual em atividades de curso ou concurso previstas na resolução. O pagamento depende de autorização e da apuração do órgão responsável.</p>
+                <p>Adicione um lançamento por atividade e informe a formação e as horas remuneráveis apuradas pelo órgão. Em cursos híbridos, lance separadamente as partes síncrona e assíncrona. Para conteudoria e revisão, confira os limites de carga horária e a conversão por laudas indicados no campo.</p>
+                <p>O valor da hora é o maior vencimento básico federal multiplicado pelo percentual do Anexo para a atividade e a formação. O resultado é multiplicado pelas horas remuneráveis. Em instrutoria simultânea, selecione o ajuste do valor da hora, salvo se o órgão tiver autorizado pagamento integral ou apurado as horas proporcionais.</p>
+                <p>A estimativa usa o valor da hora da competência da folha selecionada. Para o pagamento, o órgão usa o valor vigente no mês de realização da atividade, conforme o art. 16, § 3º.</p>
+                <p>Considere também as horas realizadas em outros órgãos para o limite anual. A GECC entra na base do imposto de renda e fica fora da base previdenciária e do teto remuneratório.</p>
+                <p>Veja os arts. 16 a 18 e 25 e o Anexo na <a className="underline" href="https://www.cjf.jus.br/publico/biblioteca/Res%20835-2023.pdf" target="_blank" rel="noreferrer">Resolução CJF nº 835/2023</a>.</p>
             </> : instance.presetId === 'gecc' ? <>
                 <span className="mt-2 block">A GECC retribui servidor que atua como instrutor ou em outras atividades de curso e concurso previstas na regulamentação. O pagamento depende de atividade elegível, designação, comprovação das horas e autorização da Administração.</span>
                 <span className="mt-2 block">Na simulação, adicione um lançamento para cada atividade. Selecione a atividade e a formação, informe as horas realizadas e, quando a atividade permitir e houver atribuição, o percentual de planejamento. Você pode incluir vários lançamentos.</span>

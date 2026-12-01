@@ -52,7 +52,7 @@ test('GECC pendente bloqueia resultado, mantém entradas e volta a calcular apó
     };
     let state: CalculatorState = { ...INITIAL_STATE, anoRef: 2026, mesRef: 'NOVEMBRO', cargo: 'tecnico', padrao: 'A1', funcao: '0',
         tabelaPSS: 'teste', tabelaIR: 'teste', geccEntries: [{ id: '1', activityId: 'docencia', educationLevelId: 'superior',
-            competence: '2026-12', hours: 2, planningPercent: 0 }] };
+            competence: '2026-12', hours: 0, planningPercent: 0 }] };
     const engine = new AgencyCalculationEngine();
     const agency = { slug: 'jmu', name: 'JMU', type: 'judiciary' };
     let latest!: ReturnType<typeof useCalculatorResults>;
@@ -63,7 +63,7 @@ test('GECC pendente bloqueia resultado, mantém entradas e volta a calcular apó
     assert.equal(latest.effectiveState.geccMemory?.status, 'pending');
     assert.equal(latest.resultRows.length, 0);
     assert.equal(latest.effectiveState.geccEntries?.[0].competence, '2026-12');
-    state = { ...state, geccEntries: [{ ...state.geccEntries![0], competence: '2026-11' }] };
+    state = { ...state, geccEntries: [{ ...state.geccEntries![0], hours: 2 }] };
     await act(async () => { tree.update(<Probe />); });
     assert.equal(latest.calculationStatus, 'ready', latest.calculationError ?? '');
     assert.equal(latest.resultRows.find(row => row.label.includes('ENCARGO DE CURSO'))?.value, 600);

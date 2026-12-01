@@ -1,3 +1,8 @@
+## GECC da Justiça Federal — 01/12/2026
+
+- Configurada tabela própria do CJF para a rota da Justiça Federal, conforme a Resolução CJF nº 835/2023, arts. 16 a 18 e 25 e Anexo. O card aceita vários lançamentos com horas remuneráveis apuradas pelo órgão, explica as bases por atividade e oferece o ajuste de valor da hora em instrutoria simultânea. A memória e a ajuda identificam a competência da folha como referência da estimativa.
+- A cobertura inicial começa em 04/2026 pela referência compartilhada dos arts. 3º e 4º da Portaria SGP/MGI nº 3.887/2026. A ficha registra a vigência formal da Resolução CJF desde 11/08/2023.
+
 ## Ajuda contextual da GECC — 01/12/2026
 
 - Incluído ícone de ajuda no card da GECC com conceito, preenchimento, fórmula, controle de horas, incidências configuradas e links para os atos normativos oficiais.

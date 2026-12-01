@@ -55,7 +55,7 @@ test('GECC: múltiplos lançamentos preservam atividade, formação e valor indi
 test('GECC: entradas inválidas impedem resultado definitivo sem perder outros lançamentos', () => {
   for (const change of [{ hours: -1 }, { hours: NaN }, { hours: Infinity }, { planningPercent: -1 }, { planningPercent: 30.1 },
     { activityId: 'ausente' }, { educationLevelId: 'ausente' }, { activityId: 'aplicacao', planningPercent: 1 },
-    { competence: '2026-12' }, { competence: '2025-11' }, { competence: '2026-13' }]) {
+    { simultaneousInstruction: true }]) {
     const result = calculateGecc(params([entry(), entry({ id: 'gecc-2', ...change })]));
     assert.equal(result.status, 'pending', JSON.stringify(change));
     assert.equal(result.amount, 0);
@@ -66,7 +66,10 @@ test('GECC: entradas inválidas impedem resultado definitivo sem perder outros l
 });
 
 test('GECC: referência e percentuais são históricos, sem presumir cobertura ou resolver sobreposição', () => {
-  assert.equal(calculateGecc(params([entry({ competence: '2026-03' })])).status, 'pending');
+  assert.equal(calculateGecc({ ...params(), competencia: '2026-03' }).status, 'pending');
+  const restored = calculateGecc(params([entry({ competence: '2025-11' })]));
+  assert.equal(restored.status, 'ready');
+  assert.equal(restored.entries[0].competence, '2026-11');
   assert.equal(resolveGeccRule({ enabled: false, versions: [rule] }, '2026-11'), undefined);
   const reference = { versions: [
     { valid_from: '2026-01-01', valid_to: '2026-10-31', amount: 10000, source: 'Antes' },
@@ -106,9 +109,29 @@ test('GECC: motor inclui IR mensal e crédito, preservando RPPS, férias, 13º e
   assert.equal(round(after.breakdown.irrf - before.breakdown.irrf), 104.02);
   assert.equal(round(after.netSalary - before.netSalary), 416.06);
   for (const key of ['base', 'feriasConstitucional', 'gratificacaoNatalina', 'heTotal']) assert.equal(after.breakdown[key], before.breakdown[key]);
-  const pending = await engine.calculateTotal(params([entry({ competence: '2026-12' })]));
+  const pending = await engine.calculateTotal(params([entry({ hours: 0 })]));
   assert.equal(pending.breakdown.geccMemory.status, 'pending');
   assert.equal(pending.netSalary, 0);
+});
+
+test('GECC CJF: instrutoria simultânea reduz o valor da hora e conserva as horas remuneráveis', () => {
+  const cjfRule: GeccRuleVersion = { ...rule, hoursMode: 'certified', planningMaxPercent: 0,
+    activities: [
+      { id: 'instrutoria', label: 'Instrutoria', kind: 'course', allowPlanning: false, simultaneousHourPercent: 75, rates: { superior: 1.10 } },
+      { id: 'tutoria', label: 'Tutoria', kind: 'course', allowPlanning: false, rates: { superior: 0.64 } },
+    ] };
+  const court = { ...config, orgSlug: 'cjf', gecc: { enabled: true, versions: [cjfRule] } };
+  const calculate = (entries: GeccEntry[]) => calculateGecc(mapStateToAgencyParams(state(entries), 'cjf', court));
+  const instructor = entry({ educationLevelId: 'superior', competence: undefined, hours: 2, simultaneousInstruction: true });
+  const tutor = entry({ id: 'tutor', activityId: 'tutoria', educationLevelId: 'superior', competence: undefined, hours: 3 });
+  const result = calculate([instructor, tutor]);
+  assert.equal(result.status, 'ready');
+  assert.deepEqual(result.entries.map(item => item.amount), [536.33, 624.09]);
+  assert.equal(result.amount, 1160.42);
+  assert.equal(result.entries[0].hourValuePercent, 75);
+  assert.equal(result.entries[0].payableHours, 2);
+  assert.equal(calculate([{ ...tutor, simultaneousInstruction: true }]).status, 'pending');
+  assert.equal(calculate([{ ...instructor, planningPercent: 1 }]).status, 'pending');
 });
 
 test('GECC: exclusão do teto preserva o abate e as bases antes e depois da redução', async () => {

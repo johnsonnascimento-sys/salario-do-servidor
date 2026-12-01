@@ -19,19 +19,20 @@ export function GeccCard({ state, update, styles, courtConfig, competenciaRefere
     const folha = `${year}-${month}`;
     const edit = (id: string, patch: Partial<GeccEntry>) => update('geccEntries', entries.map(entry => entry.id === id ? { ...entry, ...patch } : entry));
     const add = () => update('geccEntries', [...entries, { id: createUniqueId('gecc'), activityId: '', educationLevelId: '', hours: 0, planningPercent: 0 }]);
-    const rulesFor = (competence: string) => resolveGeccRule(courtConfig.gecc, competence);
-    const latest = rulesFor(folha);
+    const rule = resolveGeccRule(courtConfig.gecc, folha);
+    const certifiedHours = rule?.hoursMode === 'certified';
     return <div className="space-y-4">
-        <p className="text-body-sm text-neutral-600 dark:text-neutral-300">Informe cada atividade, formação e horas realizadas. A hora-aula corresponde ao tempo previsto na regra aplicável à competência da folha.</p>
+        <p className="text-body-sm text-neutral-600 dark:text-neutral-300">{certifiedHours
+            ? `Informe as horas remuneráveis apuradas pelo órgão para cada atividade. A hora-aula tem ${rule.minutesPerHour} minutos. A estimativa usa o valor da hora da competência da folha selecionada.`
+            : 'Informe cada atividade, formação e horas realizadas. A hora-aula corresponde ao tempo previsto na regra aplicável à competência da folha.'}</p>
         {entries.map((entry, index) => {
-            const rule = latest;
             const activity = rule?.activities.find(item => item.id === entry.activityId);
             const memory = state.geccMemory?.entries.find(item => item.id === entry.id);
             return <fieldset key={entry.id} className="space-y-3 rounded-lg border border-neutral-200 p-3 dark:border-neutral-700">
                 <legend className="px-1 font-semibold">Atividade {index + 1}</legend>
                 <div className="grid gap-3 sm:grid-cols-2">
                     <label className={styles.label}>Atividade
-                        <select className={styles.input} value={entry.activityId} onChange={e => edit(entry.id, { activityId: e.target.value, planningPercent: 0 })}>
+                        <select className={styles.input} value={entry.activityId} onChange={e => edit(entry.id, { activityId: e.target.value, planningPercent: 0, simultaneousInstruction: undefined })}>
                             <option value="">Selecione</option>
                             {rule?.activities.map(item => <option value={item.id} key={item.id}>{item.label}</option>)}
                         </select>
@@ -42,9 +43,16 @@ export function GeccCard({ state, update, styles, courtConfig, competenciaRefere
                             {rule?.educationLevels.map(item => <option value={item.id} key={item.id}>{item.label}</option>)}
                         </select>
                     </label>
-                    <label className={styles.label}>Horas realizadas
+                    <label className={styles.label}>{certifiedHours ? 'Horas remuneráveis' : 'Horas realizadas'}
                         <input className={styles.input} type="number" min="0" step="any" value={entry.hours || ''} onChange={e => edit(entry.id, { hours: Math.max(0, Number(e.target.value) || 0) })} />
+                        {activity?.hoursBasisNote && <span className="block text-body-xs">{activity.hoursBasisNote}</span>}
                     </label>
+                    {activity?.simultaneousHourPercent !== undefined && <label className={styles.label}>Valor da hora na instrutoria
+                        <select className={styles.input} value={entry.simultaneousInstruction ? 'simultaneous' : 'regular'} onChange={e => edit(entry.id, { simultaneousInstruction: e.target.value === 'simultaneous' })}>
+                            <option value="regular">Integral ou horas proporcionais já apuradas</option>
+                            <option value="simultaneous">Instrutoria simultânea — {activity.simultaneousHourPercent}% do valor da hora</option>
+                        </select>
+                    </label>}
                     {activity?.allowPlanning && <label className={styles.label}>Adicional de planejamento atribuído (%)
                         <input className={styles.input} type="number" min="0" max={rule?.planningMaxPercent} step="any" value={entry.planningPercent || ''} onChange={e => edit(entry.id, { planningPercent: Math.max(0, Number(e.target.value) || 0) })} />
                         <span className="block text-body-xs">Até {rule?.planningMaxPercent}% das horas do evento, conforme atribuído.</span>
@@ -57,6 +65,6 @@ export function GeccCard({ state, update, styles, courtConfig, competenciaRefere
         })}
         <button type="button" className="rounded-lg border border-secondary px-3 py-2 font-semibold text-secondary-800" onClick={add}>Adicionar atividade</button>
         {state.geccMemory?.warnings.map(warning => <p role="status" key={warning} className="text-body-sm text-warning-700">{warning}</p>)}
-        {latest && <p className="text-body-xs text-neutral-600 dark:text-neutral-300">O limite anual é de {latest.annualHoursLimit} horas. Considere também as horas realizadas em outros órgãos; o acréscimo excepcional depende de autorização prévia. A soma desta simulação não comprova o limite anual.</p>}
+        {rule && <p className="text-body-xs text-neutral-600 dark:text-neutral-300">O limite anual é de {rule.annualHoursLimit} horas. Considere também as horas realizadas em outros órgãos; o acréscimo excepcional depende de autorização prévia. A soma desta simulação não comprova o limite anual.</p>}
     </div>;
 }
