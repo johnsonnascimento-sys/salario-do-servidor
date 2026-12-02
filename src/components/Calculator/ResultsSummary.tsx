@@ -223,7 +223,7 @@ export const ResultsSummary: React.FC<ResultsSummaryProps> = ({ state, resultRow
                 )}
 
                 {state.occupationalPayMemory?.status === 'ready' && <details className="border-t border-neutral-200 py-4 dark:border-neutral-700">
-                    <summary className="cursor-pointer font-semibold">Memória de insalubridade e raios X</summary>
+                    <summary className="cursor-pointer font-semibold">Memória de insalubridade</summary>
                     <dl className="mt-2 space-y-2 text-body-sm">
                         {occupationalPayAuditRows(state.occupationalPayMemory).map(([label, value], index) =>
                             <div key={index} className="grid gap-1 sm:grid-cols-2">

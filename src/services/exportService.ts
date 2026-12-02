@@ -180,7 +180,7 @@ export const exportToPDF = (
     if (occupationalRows.length) {
         doc.addPage();
         doc.setFontSize(14);
-        doc.text('Memória de insalubridade e raios X', 14, 20);
+        doc.text('Memória de insalubridade', 14, 20);
         doc.autoTable({ head: [['Campo', 'Valor']], body: occupationalRows, startY: 25,
             styles: { fontSize: 8 }, columnStyles: { 0: { cellWidth: 53 } } });
     }
