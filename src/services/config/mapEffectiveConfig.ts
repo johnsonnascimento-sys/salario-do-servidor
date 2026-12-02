@@ -175,6 +175,10 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
         constitutionalCeilingReference: effective.constitutional_ceiling_reference,
         federalMaxBasicSalaryReference: effective.federal_max_basic_salary_reference,
         gecc: effective.gecc_rules,
+        federalOccupationalPay: effective.occupational_pay,
+        cjfOccupationalPay: effective.cjf_occupational_pay,
+        analystC13Salary: effective.analyst_c13_salary,
+        pjuOccupationalCeiling: effective.pju_occupational_ceiling,
         abateTetoRules: effective.abate_teto_rules,
         abateTetoActivation: effective.abate_teto_activation,
         commission: effective.commission_rules ? {

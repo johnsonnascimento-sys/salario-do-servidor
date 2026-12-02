@@ -105,7 +105,7 @@ export const CALCULATED_STATE_KEYS: Array<keyof CalculatedPayrollState> = [
     'licencaBageValor',
     'transporteIndenizacaoValor',
     'transporteIndenizacaoMemory',
-    'geccValor', 'geccMemory',
+    'geccValor', 'geccMemory', 'occupationalPayMemory',
     'gaactaValor',
     'gaactaBaseCalculo',
     'rubricasTax',

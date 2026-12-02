@@ -612,6 +612,7 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
                     return key;
                 }}
                 transportIndemnityEnabled={transportIndemnityEnabled}
+                occupationalPayEnabled={Boolean(courtConfig.federalOccupationalPay?.versions?.length)}
                 geccEnabled={Boolean(courtConfig.gecc?.enabled)}
                 addRubrica={addRubrica}
                 onEditCard={openRubricEditor}

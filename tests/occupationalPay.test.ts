@@ -1,0 +1,190 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import React from 'react';
+import { act, create } from 'react-test-renderer';
+import { useCalculatorResults } from '../src/hooks/calculator/useCalculatorResults';
+import { INITIAL_STATE, type CalculatorState, type CourtConfig } from '../src/types';
+import type { OccupationalPayInput } from '../src/types/occupationalPay';
+import { AgencyCalculationEngine } from '../src/services/agency/engine/AgencyCalculationEngine';
+import { mapStateToAgencyParams } from '../src/services/agency/adapters/stateToParams';
+import { calculateOccupationalPay, OCCUPATIONAL_RRA_KEY, occupationalConfirmationKey } from '../src/services/agency/engine/modules/occupationalPayCalculations';
+import { deepMergeMultiple } from '../src/services/config/mergeConfig';
+import { mapEffectiveConfigToCourtConfig } from '../src/services/config/mapEffectiveConfig';
+import type { EffectiveConfig } from '../src/services/config/types';
+import { hydrateCalculatorState, stripCalculatedFieldsFromCalculatorState } from '../src/utils/calculatorState';
+
+const period = { valid_from: '2025-02-01', valid_to: null, source: 'Fonte sintética' };
+const federal = { versions: [{ ...period, rates: { minimum: 5, medium: 10, maximum: 20, xray: 10 },
+    pss: false as const, pssSource: 'Fonte PSS', incomeTaxSource: 'Fonte IR', funprespSource: 'Fonte Funpresp' }] };
+const salary = { versions: [
+    { ...period, valid_to: '2026-06-30', amount: 9292.14 },
+    { ...period, valid_from: '2026-07-01', amount: 10035.51 },
+] };
+const cjfRule = { versions: [{ ...period, source: 'Fonte CJF', externalBase: 'limited_origin' as const,
+    exclusiveBase: 'reference' as const, rgpsSource: 'Fonte RGPS' }] };
+const config: CourtConfig = {
+    orgSlug: 'jmu', powerName: 'PJU', federalOccupationalPay: federal,
+    bases: { salario: { tecnico: { A1: 6000 } }, funcoes: { cj1: 5000 } }, values: {},
+    historico_pss: { teste: { teto_rgps: 5000, faixas: [{ min: 0, max: 100000, rate: .1 }] } },
+    historico_ir: { teste: 100 },
+    historico_ir_brackets: { teste: [{ min: 0, max: Infinity, rate: .2, deduction: 0 }] },
+    historico_ir_metadata: { teste: { validFrom: '2026-01-01', reference: 'Tabela sintética',
+        rra: { reductionApplicable: false, deductDependents: false, deductComplementaryPension: false },
+        payroll: { simplifiedDeduction: 0, reductionApplicable: false } } },
+    payrollRules: { gajRate: .5, specificGratificationRate: .1, vrRateOnCj1: .1, monthDayDivisor: 30,
+        overtimeMonthHours: 200, transportWorkdays: 22, transportDiscountRate: .06, irrfTopRate: .2 },
+    careerCatalog: { noFunctionCode: '0', noFunctionLabel: 'Sem função', cargoLabels: {} },
+};
+const cjf: CourtConfig = {
+    ...config, orgSlug: 'cjf', cjfOccupationalPay: cjfRule, analystC13Salary: salary,
+    commission: { enabled: true, versions: [{ validFrom: '2026-01-01', validTo: '2027-01-01', source: 'Tabela CJ sintética',
+        cjIntegral: { cj1: 5000 }, fc: { fc1: 1000 }, cjOptionRate: .65 }] },
+    rgps: { versions: [{ validFrom: '2026-01-01', validTo: '2027-01-01', teto: 8000,
+        faixas: [{ ate: 8000, aliq: .1 }], source: 'Tabela INSS sintética' }] },
+};
+const state: CalculatorState = { ...INITIAL_STATE, anoRef: 2026, mesRef: 'NOVEMBRO', cargo: 'tecnico',
+    padrao: 'A1', funcao: '0', tabelaPSS: 'teste', tabelaIR: 'teste', regimePrev: 'antigo' };
+const input: OccupationalPayInput = { modality: 'medium', basicSalary: 6000 };
+const params = (patch: Partial<CalculatorState> = {}, court = config) => mapStateToAgencyParams({
+    ...state, occupationalPay: input, ...patch,
+}, court.orgSlug, court);
+const engine = new AgencyCalculationEngine();
+const ready = (p = params()) => {
+    const memory = calculateOccupationalPay(p);
+    assert(memory?.status === 'ready', memory?.status === 'pending' ? memory.reason : 'no credit');
+    return memory;
+};
+
+test('percentuais e vencimento básico informados alimentam o motor mesmo com FC/CJ', () => {
+    for (const [modality, percentage] of [['minimum', 5], ['medium', 10], ['maximum', 20], ['xray', 10]] as const) {
+        const result = ready(params({ funcao: 'cj1', occupationalPay: { modality, basicSalary: 1234.56 } }, cjf));
+        assert.equal(result.months[0].base, 1234.56);
+        assert.equal(result.months[0].percentage, percentage);
+        assert.equal(result.amount, Math.round(1234.56 * percentage) / 100);
+        assert.equal(result.months[0].cjfSource, 'Fonte CJF');
+    }
+});
+
+test('vencimento C13 por competência limita a origem e é a base do CJ exclusivo', async () => {
+    const external = { kind: 'external' as const, originLink: 'statutory' as const, pensionRegime: 'rpps' as const };
+    const high = { modality: 'maximum' as const, basicSalary: 20000, requisitionConfirmed: true };
+    const requisitioned = { ...input, requisitionConfirmed: true };
+    const below = ready(params({ commissionProfile: external, occupationalPay: requisitioned }, cjf));
+    assert.equal(below.amount, 600);
+    assert.equal(ready(params({ commissionProfile: external, occupationalPay: high, mesRef: 'JUNHO' }, cjf)).amount, 1858.43);
+    assert.equal(ready(params({ commissionProfile: external, occupationalPay: high, mesRef: 'JULHO' }, cjf)).amount, 2007.10);
+    const exclusive = { commissionProfile: { kind: 'exclusive_cj' as const }, funcao: 'cj1' };
+    const before = await engine.calculateTotal(params({ ...exclusive, occupationalPay: undefined }, cjf));
+    const after = await engine.calculateTotal(params({ ...exclusive, occupationalPay: { modality: 'xray', basicSalary: 10 } }, cjf));
+    assert.equal(after.breakdown.occupationalPayMemory.amount, 1003.55);
+    assert.equal(after.breakdown.occupationalPayMemory.inss, 100.36);
+    assert.equal(after.breakdown.pss, 0);
+    assert.equal(Math.round((after.breakdown.rgpsMemory.base - before.breakdown.rgpsMemory.base) * 100), 100355);
+    const externalRgps = { ...external, pensionRegime: 'rgps' as const, withholdingMonthly: 120 };
+    const key = occupationalConfirmationKey(requisitioned, '2026-11', cjf, externalRgps);
+    const confirmed = { ...requisitioned, externalRgpsConfirmation: key };
+    assert.equal(ready(params({ commissionProfile: externalRgps, occupationalPay: confirmed }, cjf)).amount, 600);
+    assert.match((calculateOccupationalPay(params({ commissionProfile: { ...externalRgps, withholdingMonthly: 121 },
+        occupationalPay: confirmed }, cjf)) as { reason: string }).reason, /INSS documentado/);
+});
+
+test('IR mensal inicial e exclusão documentada preservam bruto e PSS', async () => {
+    const baseline = await engine.calculateTotal(params({ occupationalPay: undefined }));
+    const monthly = await engine.calculateTotal(params());
+    assert.equal(monthly.breakdown.occupationalPayMemory.irMensal, 120);
+    assert.equal(monthly.breakdown.pss, baseline.breakdown.pss);
+    assert.equal(monthly.breakdown.baseRpps, baseline.breakdown.baseRpps);
+    assert.equal(monthly.breakdown.irrf - baseline.breakdown.irrf, 120);
+    assert.equal(monthly.netSalary - baseline.netSalary, 480);
+    const exempt = await engine.calculateTotal(params({ occupationalPay: { ...input, tax: 'excluir', exclusionReference: 'Ato de teste' } }));
+    assert.equal(exempt.breakdown.irrf, baseline.breakdown.irrf);
+    assert.equal(exempt.breakdown.occupationalPayMemory.amount, monthly.breakdown.occupationalPayMemory.amount);
+    assert.equal(exempt.netSalary - baseline.netSalary, 600);
+    assert.equal(calculateOccupationalPay(params({ occupationalPay: { ...input, tax: 'excluir' } }))?.status, 'pending');
+});
+
+test('RRA usa os meses documentados, preserva bruto e não duplica competência de HE', async () => {
+    const historic = { ...input, competenciasEA: ['2025-09', '2025-10'] };
+    const confirmed = { ...historic, historicalCeilingConfirmation: occupationalConfirmationKey(historic, '2026-11', config, undefined) };
+    const overtimeEntries = [{ id: 'he', qtd50: 0, qtd100: 0, valorBrutoManual: 1000, isEA: true, competenciasEA: ['2025-09'] }];
+    const rra = await engine.calculateTotal(params({ occupationalPay: { ...confirmed, tax: 'rra' }, overtimeEntries }));
+    assert.equal(rra.breakdown.occupationalPayMemory.amount, ready(params({ occupationalPay: confirmed })).amount);
+    assert.equal(rra.breakdown.irEaMemory.baseBruta, 2200);
+    assert.equal(rra.breakdown.irEaMemory.meses, 2);
+    assert.equal(rra.breakdown.irEaEntryTax[OCCUPATIONAL_RRA_KEY], 240);
+    assert.equal(rra.breakdown.occupationalPayMemory.irMensal, 0);
+    assert.equal(calculateOccupationalPay(params({ occupationalPay: confirmed, mesRef: 'OUTUBRO' }))?.status, 'pending');
+    const current = { ...input, tax: 'rra' as const, competenciasEA: ['2026-09'] };
+    const sameYear = await engine.calculateTotal(params({ occupationalPay: { ...current,
+        historicalCeilingConfirmation: occupationalConfirmationKey(current, '2026-11', config, undefined) } }));
+    assert.equal(sameYear.breakdown.occupationalPayMemory.tax, 'mensal');
+    assert(sameYear.breakdown.irEaCurrentYearKeys.includes(OCCUPATIONAL_RRA_KEY));
+});
+
+test('configuração efetiva respeita hierarquia, vigência e ausência de dados', () => {
+    const effective = deepMergeMultiple<EffectiveConfig>(
+        { occupational_pay: federal },
+        { cjf_occupational_pay: cjfRule, analyst_c13_salary: salary },
+        { org_slug: 'cjf', org_name: 'Justiça Federal', power_name: 'PJU' },
+    );
+    const mapped = mapEffectiveConfigToCourtConfig(effective);
+    assert.equal(mapped.federalOccupationalPay, federal);
+    assert.equal(mapped.cjfOccupationalPay, cjfRule);
+    assert.equal(mapped.analystC13Salary, salary);
+    assert.equal(calculateOccupationalPay(params({ anoRef: 2025, mesRef: 'JANEIRO' }, mapped))?.status, 'pending');
+    assert.equal(calculateOccupationalPay(params({}, { ...mapped, cjfOccupationalPay: undefined }))?.status, 'pending');
+    const overlapping = { versions: [federal.versions[0], { ...federal.versions[0], valid_from: '2026-11-15' }] };
+    assert.equal(calculateOccupationalPay(params({}, { ...mapped, federalOccupationalPay: overlapping }))?.status, 'pending');
+    const incomplete = { versions: [{ ...federal.versions[0], valid_from: '2026-11-15' }] };
+    assert.equal(calculateOccupationalPay(params({}, { ...mapped, federalOccupationalPay: incomplete }))?.status, 'pending');
+});
+
+test('bloqueia duplicidade, incidências sem informação e excesso misto; preserva snapshots antigos', async () => {
+    const rubric = { id: 'p1', descricao: 'Adicional de Periculosidade', valor: 50, tipo: 'C' as const,
+        incideIR: true, incidePSS: false, isEA: false, pssCompetenciaSeparada: false };
+    for (const patch of [{ rubricasExtras: [rubric] }, { funprespParticipacao: 'patrocinado' as const }, { ferias1_3: 500 }]) {
+        const result = await engine.calculateTotal(params(patch));
+        assert.equal(result.breakdown.occupationalPayMemory.status, 'pending');
+        assert.equal(result.netSalary, 0);
+    }
+    const ceiling: CourtConfig = { ...config, pjuOccupationalCeiling: { versions: [period] },
+        constitutionalCeilingReference: { versions: [{ ...period, source: 'https://example.org/teto', amount: 9200 }] },
+        abateTetoRules: { versions: [{ ...period, rubrics: {
+            vencimento: { kind: 'monthly', provision: 'Fonte' }, gaj: { kind: 'monthly', provision: 'Fonte' },
+        } }] },
+        abateTetoActivation: { versions: [{ ...period, enabled: true }] } };
+    const result = await engine.calculateTotal(params({}, ceiling));
+    assert.equal(result.breakdown.abateTeto.status, 'pending');
+    assert.equal(result.breakdown.abateTeto.unallocatedExcess, 400);
+    assert.equal(hydrateCalculatorState({ nome: 'Holerite arquivado' }).occupationalPay, undefined);
+    const saved = stripCalculatedFieldsFromCalculatorState({ ...state, occupationalPay: input, occupationalPayMemory: ready() });
+    assert.deepEqual(hydrateCalculatorState(saved).occupationalPay, input);
+    assert.equal(saved.occupationalPayMemory, undefined);
+});
+
+test('resultado oficial invalida a pendência e concilia crédito, IR e total', async () => {
+    let form = { ...state, occupationalPay: { modality: '' as OccupationalPayInput['modality'] } as OccupationalPayInput };
+    let latest!: ReturnType<typeof useCalculatorResults>;
+    const agency = { slug: 'jmu', name: 'JMU', type: 'judiciary' };
+    const Probe = () => { latest = useCalculatorResults(form, engine, config, agency); return null; };
+    let tree!: ReturnType<typeof create>;
+    await act(async () => { tree = create(React.createElement(Probe)); });
+    assert.equal(latest.calculationStatus, 'error');
+    assert.equal(latest.resultRows.length, 0);
+    assert.equal(latest.effectiveState.occupationalPayMemory?.status, 'pending');
+    form = { ...form, occupationalPay: input };
+    await act(async () => { tree.update(React.createElement(Probe)); });
+    assert.equal(latest.calculationStatus, 'ready', latest.calculationError ?? '');
+    assert.deepEqual(latest.resultRows.filter(row => row.label === 'ADICIONAL DE INSALUBRIDADE').map(row => row.value), [600]);
+    assert.equal(latest.resultRows.find(row => row.label === 'IMPOSTO DE RENDA (ADICIONAL DE INSALUBRIDADE)')?.value, 120);
+    for (const [type, amount] of [['C', latest.effectiveState.totalBruto], ['D', latest.effectiveState.totalDescontos]] as const) {
+        const rowTotal = latest.resultRows.filter(row => row.type === type).reduce((sum, row) => sum + row.value, 0);
+        assert.equal(Math.round(rowTotal * 100), Math.round(amount * 100));
+    }
+    form = { ...form, tabelaIR: 'fora_da_vigencia' };
+    await act(async () => { tree.update(React.createElement(Probe)); });
+    assert.equal(latest.calculationStatus, 'error');
+    assert.match(latest.calculationError ?? '', /tabela de IR mensal com vigência confirmada/);
+    assert.equal(latest.resultRows.length, 0);
+    await act(async () => tree.unmount());
+});

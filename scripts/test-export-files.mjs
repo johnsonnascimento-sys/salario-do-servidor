@@ -20,6 +20,12 @@ try {
     const { exportToPDF, exportToExcel } = await server.ssrLoadModule('/src/services/exportService.ts');
     const state = { ...INITIAL_STATE, nome: 'VALIDACAO DE EXPORTACAO', mesRef: 'NOVEMBRO', anoRef: 2026,
         totalBruto: 1350, totalDescontos: 125, liquido: 1225,
+        occupationalPayMemory: { status: 'ready', code: 'insalubridade', modality: 'medium', amount: 300,
+            label: 'ADICIONAL DE INSALUBRIDADE', link: 'external', tax: 'mensal', competence: '2026-11',
+            inputBase: 12000, incomeTaxSource: 'Fonte IR teste', irMensal: 60,
+            months: [{ competence: '2026-11', percentage: 10, base: 3000, amount: 300,
+                federalSource: 'Fonte federal teste', cjfSource: 'Fonte CJF teste', pssSource: 'Fonte PSS teste',
+                salaryReference: { amount: 3000, source: 'Fonte C13 teste' } }] },
         geccMemory: { status: 'ready', amount: 650.10, warnings: ['Limite anual GECC'], entries: [{
             activityLabel: 'INSTRUTORIA TESTE', educationLevelLabel: 'Mestrado', competence: '2026-11', hours: 1,
             planningPercent: 0, planningHours: 0, payableHours: 1, referenceAmount: 32504.91, percent: 2,
@@ -53,9 +59,13 @@ try {
     assert(pdfContent.includes('2024-01, 2024-02'), 'PDF preserves original EA months');
     assert(pdfContent.includes('Documento EA 123'), 'PDF preserves documented deduction');
     assert(pdfContent.includes('INSTRUTORIA TESTE') && pdfContent.includes('Fonte GECC 31'), 'PDF preserves GECC memory');
+    assert(pdfContent.includes('ADICIONAL DE INSALUBRIDADE') && pdfContent.includes('Fonte C13 teste'));
     assert(pdfContent.includes('%%EOF'), 'PDF must have a complete trailer.');
     const excelBytes = new Uint8Array(await excel.blob.arrayBuffer());
     const workbook = XLSX.read(excelBytes, { type: 'array' });
+    const occupationalCells = XLSX.utils.sheet_to_json(workbook.Sheets['Memória Insalubridade'], { header: 1 });
+    assert(occupationalCells.some(row => row[0] === 'Percentual aplicado' && row[1] === '10%'));
+    assert(occupationalCells.some(row => row[0] === 'Fonte da tabela salarial' && row[1] === 'Fonte C13 teste'));
     assert(workbook.SheetNames.includes('Memória GECC'));
     const geccCells = XLSX.utils.sheet_to_json(workbook.Sheets['Memória GECC'], { header: 1 });
     assert(geccCells.some(row => row[1]?.includes?.('INSTRUTORIA TESTE')));
@@ -85,6 +95,7 @@ try {
     assert(auditPdf.includes('demo-first / grupo:cargo'), 'PDF retains original payment links');
     const auditWorkbook = XLSX.read(new Uint8Array(await downloads[3].blob.arrayBuffer()), { type: 'array' });
     assert(auditWorkbook.SheetNames.includes('Memória do 13º'));
+    assert(!auditWorkbook.SheetNames.includes('Memória Insalubridade'));
     const auditCells = XLSX.utils.sheet_to_json(auditWorkbook.Sheets['Memória do 13º'], { header: 1 });
     assert(auditCells.some(row => row[0] === 'Identificador / vínculo' && row[1] === 'demo-first / grupo:cargo'));
     const unifiedCells = XLSX.utils.sheet_to_json(auditWorkbook.Sheets.Holerite, { header: 1 });

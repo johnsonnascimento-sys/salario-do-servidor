@@ -1,3 +1,9 @@
+## Insalubridade e trabalhos com raios X — 02/12/2026
+
+- Incluídos card, cálculo por agência, ajuste de IR, memória e exportações para as competências cobertas desde 02/2025. Lei nº 8.270/1991, art. 12, I e §§ 2º e 3º, e Lei nº 8.112/1990, art. 68, § 1º. PSS excluído conforme o recorte do art. 4º, § 1º, VII e XXII da Lei nº 10.887/2004.
+- A Justiça Federal aplica a Resolução CJF nº 4/2008, arts. 32 a 41, e a série salarial do Analista C13, com mudança em 07/2026 pelo Anexo I da Lei nº 15.293/2025. O catálogo também registra a alteração de perícia da Resolução CJF nº 988/2026.
+- O motor preserva o enquadramento previdenciário do vínculo e o fluxo do abate-teto mensal. Referências de férias/13º que dependam do adicional, opção contributiva na Funpresp e retroativo com RGPS ficam pendentes.
+
 ## Tributação da GECC — 01/12/2026
 
 - Os lançamentos da GECC da JMU e do CJF permitem escolher IR mensal ou Exercícios anteriores (RRA) nas competências cobertas pelo simulador, a partir de abril de 2026. As competências de origem entram na apuração conjunta de RRA, conforme o art. 12-A da Lei nº 7.713/1988 e os arts. 36 a 39 da IN RFB nº 1.500/2014. O holerite e as exportações distinguem a tributação. A competência da folha continua sendo a referência do valor bruto.

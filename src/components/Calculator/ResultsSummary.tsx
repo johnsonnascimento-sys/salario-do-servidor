@@ -2,6 +2,7 @@ import { IrEaMemory } from './IrEaMemory';
 import { IrEaContextSection } from './IrEaContextSection';
 import { toReferenceMonthIndex } from './referenceDateUtils';
 import { PensionMemory } from './PensionMemory';
+import { occupationalPayAuditRows } from '../../utils/occupationalPayPresentation';
 import React from 'react';
 import { Receipt } from 'lucide-react';
 import { CalculatorState, CourtConfig } from '../../types';
@@ -221,6 +222,16 @@ export const ResultsSummary: React.FC<ResultsSummaryProps> = ({ state, resultRow
                     </>
                 )}
 
+                {state.occupationalPayMemory?.status === 'ready' && <details className="border-t border-neutral-200 py-4 dark:border-neutral-700">
+                    <summary className="cursor-pointer font-semibold">Memória de insalubridade e raios X</summary>
+                    <dl className="mt-2 space-y-2 text-body-sm">
+                        {occupationalPayAuditRows(state.occupationalPayMemory).map(([label, value], index) =>
+                            <div key={index} className="grid gap-1 sm:grid-cols-2">
+                                <dt className="font-medium">{label}</dt>
+                                <dd className="break-words">{value}</dd>
+                            </div>)}
+                    </dl>
+                </details>}
                 {(state.pensionMemory || (state.irEaMemory && state.irEaMemory.status === 'ready')) && (
                     <div className="pt-6 border-t border-neutral-200 dark:border-neutral-700 space-y-4">
                         <h4 className="text-body font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-widest flex items-center gap-2">

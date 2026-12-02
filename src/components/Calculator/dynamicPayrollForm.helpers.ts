@@ -4,6 +4,7 @@ import { toReferenceMonthIndex } from './referenceDateUtils';
 export type PredefinedRubricId =
     | 'aq'
     | 'gratificacao'
+    | 'insalubridade'
     | 'gecc'
     | 'vantagens'
     | 'abono'
@@ -39,6 +40,7 @@ export const PREDEFINED_OPTIONS: Array<{ id: PredefinedRubricId; label: string }
     { id: 'abono', label: 'Abono de Permanencia' },
     { id: 'diarias', label: 'Diarias de Viagem' },
     { id: 'ferias', label: 'Ferias' },
+    { id: 'insalubridade', label: 'Insalubridade e raios X' },
     { id: 'gecc', label: 'Gratificação por Encargo de Curso ou Concurso' },
     { id: 'gratificacao', label: 'Gratificacao Especifica (GAE/GAS)' },
     { id: 'gaacta', label: 'Gratificação por Atividades de Alta Complexidade (GAACTA)' },
@@ -77,6 +79,7 @@ export const PRESET_CATEGORIES = [
 ] as const;
 
 export const PRESET_CATALOG: PresetCatalogItem[] = [
+    { id: 'insalubridade', label: 'Insalubridade e raios X', description: 'Adicional ou gratificação reconhecidos pelo órgão', category: 'trabalho', tags: ['insalubridade', 'raio x', 'substâncias radioativas'] },
     { id: 'gecc', label: 'Gratificação por Encargo de Curso ou Concurso', description: 'Atividades de curso ou concurso', category: 'trabalho', tags: ['gecc', 'instrutoria', 'curso', 'concurso'] },
     {
         id: 'hora_extra',
@@ -240,6 +243,8 @@ export const hasPresetValue = (presetId: PredefinedRubricId, state: CalculatorSt
     switch (presetId) {
         case 'aq':
             return state.aqTituloPerc > 0 || state.aqTreinoPerc > 0 || state.aqTituloVR > 0 || state.aqTreinoVR > 0;
+        case 'insalubridade':
+            return Boolean(state.occupationalPay);
         case 'gecc':
             return Boolean(state.geccEntries?.length);
         case 'gratificacao':

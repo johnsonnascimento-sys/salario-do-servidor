@@ -83,6 +83,9 @@ const getPresetHeaderInfo = (
                 title: 'Substituição de Função',
                 normBadge: 'Lei 8.112/90, art. 38'
             };
+        case 'insalubridade':
+            return { title: fallbackLabel, normBadge: isFederalJustice(courtConfig)
+                ? 'Resolução CJF nº 4/2008, art. 37' : 'Lei nº 8.270/1991, art. 12' };
         case 'gecc':
             return {
                 title: 'Gratificação por Encargo de Curso ou Concurso',

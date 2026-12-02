@@ -1,3 +1,4 @@
+import { formatCurrency } from '../../utils/calculations';
 import { unifiedThirteenthLines } from '../../utils/thirteenthPresentation';
 import { resolveSecondThirteenthMode } from '../../services/agency/engine/modules/thirteenthModes';
 import { CalculatorState, CourtConfig } from '../../types';
@@ -306,6 +307,22 @@ export const buildPresetGrossLines = ({
                 { label: 'Desconto PSS (Auxílio-transporte)', value: 0, isDiscount: true },
                 { label: 'Auxílio-transporte Líquido', value: roundCurrency(Math.max(0, transporteBruto - cotaParte)) }
             ];
+        }
+        case 'insalubridade': {
+            const memory = state.occupationalPayMemory;
+            if (memory?.status !== 'ready') return [{ label: 'Apuração pendente', value: 0, displayValue: '—' }];
+            const lines: PresetGrossLine[] = memory.months.map(month => ({
+                label: `${month.competence.split('-').reverse().join('/')} · ${month.percentage}% sobre ${formatCurrency(month.base)}`,
+                value: month.amount,
+            }));
+            lines.push({ label: 'Total bruto', value: memory.amount, cardAmount: 'gross' });
+            if (memory.irMensal) lines.push({ label: 'IR mensal', value: memory.irMensal, isDiscount: true });
+            if (memory.irEA) lines.push({ label: 'IR de exercícios anteriores', value: memory.irEA, isDiscount: true });
+            if (memory.inss) lines.push({ label: 'INSS atribuído à parcela', value: memory.inss, isDiscount: true });
+            if (!(memory.link === 'external' && memory.rgpsSource)) lines.push({
+                label: 'Total líquido da parcela', value: roundCurrency(memory.amount - (memory.irMensal ?? 0) - (memory.irEA ?? 0) - (memory.inss ?? 0)), cardAmount: 'net',
+            });
+            return lines;
         }
         case 'gecc': {
             const memory = state.geccMemory;

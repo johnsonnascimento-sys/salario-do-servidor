@@ -1,0 +1,77 @@
+export type OccupationalModality = 'minimum' | 'medium' | 'maximum' | 'xray';
+export type OccupationalTax = 'mensal' | 'rra' | 'excluir';
+export type OccupationalLink = 'effective' | 'external' | 'exclusive_cj';
+
+export interface OccupationalPayInput {
+    modality: OccupationalModality | '';
+    basicSalary?: number;
+    requisitionConfirmed?: boolean;
+    tax?: OccupationalTax;
+    competenciasEA?: string[];
+    exclusionReference?: string;
+    noFunprespOption?: boolean;
+    historicalCeilingConfirmation?: string;
+    externalRgpsConfirmation?: string;
+}
+
+export interface OccupationalPeriod {
+    valid_from: string;
+    valid_to: string | null;
+    source: string;
+}
+
+export interface FederalOccupationalConfig {
+    versions: Array<OccupationalPeriod & {
+        rates: Record<OccupationalModality, number>;
+        pss: false;
+        pssSource: string;
+        incomeTaxSource: string;
+        funprespSource: string;
+    }>;
+}
+
+export interface CjfOccupationalConfig {
+    versions: Array<OccupationalPeriod & {
+        externalBase: 'limited_origin';
+        exclusiveBase: 'reference';
+        rgpsSource: string;
+    }>;
+}
+
+export interface AnalystC13SalaryConfig {
+    versions: Array<OccupationalPeriod & { amount: number }>;
+}
+
+export type OccupationalPayMemory = { status: 'pending'; reason: string }
+    | {
+        status: 'ready';
+        months: OccupationalPayMonth[];
+        modality: OccupationalModality;
+        code: 'insalubridade' | 'raiosX';
+        label: string;
+        competence: string;
+        link: OccupationalLink;
+        inputBase?: number;
+        amount: number;
+        tax: OccupationalTax;
+        incomeTaxSource: string;
+        funprespSource?: string;
+        rgpsSource?: string;
+        exclusionReference?: string;
+        competenciasEA?: string[];
+        historicalCeilingConfirmed?: boolean;
+        irEA?: number;
+        irMensal?: number;
+        inss?: number;
+    };
+
+export interface OccupationalPayMonth {
+    competence: string;
+    base: number;
+    percentage: number;
+    amount: number;
+    federalSource: string;
+    cjfSource?: string;
+    salaryReference?: { amount: number; source: string };
+    pssSource: string;
+}

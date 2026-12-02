@@ -8,6 +8,9 @@
  */
 
 import type { AbateTetoMemory } from '../../../../types/constitutionalCeiling';
+import { resolveMonth } from '../../../config/monthlyRule';
+import { calculateOccupationalPay, OCCUPATIONAL_RRA_KEY } from './occupationalPayCalculations';
+import type { OccupationalPayMemory } from '../../../../types/occupationalPay';
 import { calculateGecc } from './geccCalculations';
 import type { GeccMemory } from '../../../../types/gecc';
 import { CourtConfig, Rubrica, RubricaTaxDetail } from '../../../../types';
@@ -46,6 +49,7 @@ export interface DeductionsResult {
     overtimeCalculatedEntries: CalculatedOvertimeEntry[];
     substitutionCalculatedEntries: CalculatedSubstitutionEntry[];
     geccMemory: GeccMemory;
+    occupationalPayMemory?: OccupationalPayMemory;
     aqIr: number;
     aqPss: number;
     gratIr: number;
@@ -121,7 +125,9 @@ const getMarginalPssRate = (
  */
 export async function calculateDeductions(
     grossValue: number, params: IAgencyCalculationParams, abateTeto?: AbateTetoMemory,
+    occupationalPay = calculateOccupationalPay(params),
 ): Promise<DeductionsResult> {
+    if (occupationalPay?.status === 'pending') throw new Error(occupationalPay.reason);
     if (!params.commissionProfile) assertPensionRubricsReady(params);
     const config = requireAgencyConfig(params);
     const commission = params.commissionProfile ? resolveCommissionPay(params) : undefined;
@@ -139,6 +145,9 @@ export async function calculateDeductions(
     const gecc = calculateGecc(params);
     if (gecc.status === 'pending') throw new Error(`GECC: ${gecc.reason}`);
     const eaSources: IrEaSource[] = [
+        ...(occupationalPay?.tax === 'rra' ? [{
+            key: OCCUPATIONAL_RRA_KEY, value: occupationalPay.amount, competencias: occupationalPay.competenciasEA,
+        }] : []),
         ...gecc.entries.filter(entry => entry.isEA).map(entry => ({
             key: `gecc:${entry.id}`, value: entry.amount, competencias: entry.competenciasEA
         })),
@@ -168,6 +177,17 @@ export async function calculateDeductions(
         }
     }
     const currentEaKeys = new Set(classifiedEa.current.map(source => source.key));
+    const occupationalTax = currentEaKeys.has(OCCUPATIONAL_RRA_KEY) ? 'mensal' : occupationalPay?.tax;
+    const occupationalMensalBase = occupationalTax === 'mensal' ? occupationalPay?.amount ?? 0 : 0;
+    if (occupationalMensalBase > 0) {
+        const metadata = config.historico_ir_metadata?.[params.tabelaIR];
+        const version = metadata && resolveMonth([{
+            valid_from: metadata.validFrom, valid_to: metadata.validTo ?? null, source: metadata.reference,
+        }], params.competencia ?? '');
+        if (!version || !Number.isFinite(config.historico_ir?.[params.tabelaIR])) {
+            throw new Error('Insalubridade e raios X: selecione uma tabela de IR mensal com vigência confirmada para a folha.');
+        }
+    }
     // Classification affects IR only. Preserve all pension flags and values.
     overtime.entries.forEach(entry => { if (currentEaKeys.has(`he:${entry.id}`)) entry.isEA = false; });
     substitution.entries.forEach(entry => { if (currentEaKeys.has(`subst:${entry.id}`)) entry.isEA = false; });
@@ -216,6 +236,7 @@ export async function calculateDeductions(
     let substitutionPss = 0;
     let inss = 0;
     let vacationInss = 0;
+    let occupationalInss = 0;
     let rgpsMemory: CommissionInssMemory | undefined;
 
     if (!commission && pssTable) {
@@ -264,9 +285,13 @@ export async function calculateDeductions(
         const vacationPrincipal = params.commissionVacationPayInMonthly ?? 0;
         if (!Number.isFinite(vacationBase) || vacationBase < 0) throw new Error('INSS: base de férias inválida.');
         if (!Number.isFinite(vacationPrincipal) || vacationPrincipal < 0) throw new Error('INSS: remuneração de férias inválida.');
-        rgpsMemory = calculateCommissionInss(params, monthlyBase + vacationBase);
+        const occupationalInssBase = occupationalPay?.amount ?? 0;
+        rgpsMemory = calculateCommissionInss(params, monthlyBase + vacationBase + occupationalInssBase);
+        if (occupationalInssBase > 0) {
+            occupationalInss = roundPension(rgpsMemory.amount - calculateCommissionInss(params, monthlyBase + vacationBase).amount);
+        }
         inss = rgpsMemory.amount;
-        vacationInss = roundPension(inss - calculateCommissionInss(params, Math.max(0, monthlyBase - vacationPrincipal)).amount);
+        vacationInss = roundPension(inss - calculateCommissionInss(params, Math.max(0, monthlyBase + occupationalInssBase - vacationPrincipal)).amount);
     } else if (commission) {
         const documented = resolveCommissionWithholding(params);
         if (commission.regime === 'rgps') inss = documented;
@@ -305,7 +330,7 @@ export async function calculateDeductions(
     // Regra HE: se heExcluirIR estiver ativo, nao entra em nenhuma base de IR.
     totalTrib += overtimeMensalBase;
     totalTrib += substitutionMensalBase;
-    totalTrib += geccMensalBase;
+    totalTrib += geccMensalBase + occupationalMensalBase;
 
     const currentManualEa = classifiedEa.current.filter(source => source.key.startsWith('rubrica:'))
         .reduce((sum, source) => sum + source.value, 0);
@@ -332,8 +357,8 @@ export async function calculateDeductions(
 
     const deductionVal = config.historico_ir?.[params.tabelaIR] || 0;
     const irMensal = incomeTaxMemory?.amount ?? calculateIrrf(baseIR, payrollRules.irrfTopRate, deductionVal);
-    const taxWithoutIncome = (value: number) => commission
-        ? calculateCommissionIncomeTax(params, Math.max(0, totalTrib - value), legalDeductions).amount
+    const taxWithoutIncome = (value: number, removedDeduction = 0) => commission
+        ? calculateCommissionIncomeTax(params, Math.max(0, totalTrib - value), Math.max(0, legalDeductions - removedDeduction)).amount
         : calculateIrrf(Math.max(0, baseIR - value), payrollRules.irrfTopRate, deductionVal);
 
     const pssRateBase = Math.max(0, usaTeto ? Math.min(basePSS, teto) : basePSS);
@@ -386,6 +411,18 @@ export async function calculateDeductions(
             const ir = roundPension(irMensal + irEA);
             return { ...entry, irMensal, irEA, ir, netAmount: roundPension(entry.amount - ir) };
         })
+    };
+
+    const occupationalIrMensal = occupationalMensalBase > 0
+        ? roundPension(Math.min(Math.max(0, irMensal - taxWithoutIncome(occupationalMensalBase, occupationalInss)),
+            Math.max(0, monthlyTaxBalance - geccIrMensal)))
+        : 0;
+    const occupationalPayMemory = occupationalPay && {
+        ...occupationalPay,
+        tax: occupationalTax ?? occupationalPay.tax,
+        irMensal: occupationalIrMensal,
+        irEA: eaResult.entryTax[OCCUPATIONAL_RRA_KEY] ?? 0,
+        inss: occupationalInss,
     };
 
     overtimeIrEA = Math.round(Object.entries(eaResult.entryTax).filter(([key]) => key.startsWith('he:')).reduce((sum, [, value]) => sum + value, 0) * 100) / 100;
@@ -456,6 +493,7 @@ export async function calculateDeductions(
         overtimeCalculatedEntries: overtime.entries,
         substitutionCalculatedEntries: substitution.entries,
         geccMemory,
+        occupationalPayMemory,
         aqIr,
         aqPss,
         gratIr,

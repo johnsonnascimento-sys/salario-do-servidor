@@ -1,3 +1,4 @@
+import type { AnalystC13SalaryConfig, CjfOccupationalConfig, FederalOccupationalConfig, OccupationalPeriod } from '../../types/occupationalPay';
 import type { FederalMaxBasicSalaryReference, GeccConfig } from '../../types/gecc';
 import type { IrTableMetadata } from '../../types/irEa';
 import type { TransportIndemnityConfig } from '../../types/transportIndemnity';
@@ -16,6 +17,7 @@ import type { AbateTetoActivation, AbateTetoRules, ConstitutionalCeilingReferenc
  * Regras que se aplicam a todos os órgãos (IR, PSS, etc.)
  */
 export interface GlobalConfig {
+    occupational_pay?: FederalOccupationalConfig;
     ir_deduction: IRDeductionConfig;
     pss_tables: PSSTablesConfig;
     dependent_deduction: number;
@@ -97,6 +99,9 @@ export interface PSSTablesConfig {
  * Regras compartilhadas por um poder (PJU, Executivo, etc.)
  */
 export interface PowerConfig {
+    cjf_occupational_pay?: CjfOccupationalConfig;
+    analyst_c13_salary?: AnalystC13SalaryConfig;
+    pju_occupational_ceiling?: { versions: OccupationalPeriod[] };
     gecc_rules?: GeccConfig;
     abate_teto_rules?: AbateTetoRules;
     abate_teto_activation?: AbateTetoActivation;

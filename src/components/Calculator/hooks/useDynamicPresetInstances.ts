@@ -398,6 +398,9 @@ export const useDynamicPresetInstances = ({
                 update('substPssIsEA', false);
                 update('substitutionEntries', []);
                 break;
+            case 'insalubridade':
+                update('occupationalPay', undefined);
+                break;
             case 'gecc':
                 update('geccEntries', []);
                 break;
@@ -475,6 +478,9 @@ export const useDynamicPresetInstances = ({
             return key;
         }
 
+        if (preset === 'insalubridade' && !enabledPresetIds.has(preset)) {
+            update('occupationalPay', { modality: '' });
+        }
         if (preset === 'gecc' && !enabledPresetIds.has(preset)) {
             update('geccEntries', [{ id: createUniqueId('gecc'), activityId: '', educationLevelId: '', hours: 0, planningPercent: 0 }]);
         }

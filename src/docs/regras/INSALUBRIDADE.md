@@ -1,0 +1,23 @@
+# Insalubridade e raios X
+
+As regras comuns estão em [PROJECT_RULES.md](../../../PROJECT_RULES.md).
+
+## Enquadramento e base
+
+O card recebe um grau de insalubridade ou a modalidade de trabalhos com raios X ou substâncias radioativas reconhecida pelo órgão. A calculadora usa a informação do laudo ou do ato. A escolha entre insalubridade e periculosidade cabe ao servidor conforme o art. 68, § 1º, da [Lei nº 8.112/1990](https://www.planalto.gov.br/ccivil_03/leis/l8112cons.htm). O motor bloqueia lançamentos manuais identificáveis que duplicam a parcela ou acumulam insalubridade e periculosidade.
+
+O art. 12, I e §§ 2º e 3º, da [Lei nº 8.270/1991](https://www.planalto.gov.br/ccivil_03/leis/l8270.htm) define os graus mínimo, médio e máximo em 5%, 10% e 20%, e a gratificação por raios X ou substâncias radioativas em 10%, sobre o vencimento do cargo efetivo. O motor lê a tabela de `global_config.occupational_pay` por competência.
+
+Na Justiça Federal, os arts. 32 a 41 da [Resolução CJF nº 4/2008](https://www.cjf.jus.br/publico/biblioteca/Res%20004-2008.pdf) aplicam o vencimento básico do cargo efetivo mesmo com FC/CJ, limitam o vencimento básico de origem de requisitado ao Analista C13 e usam o próprio C13 para comissionado sem vínculo. A referência original C15 é enquadrada no C13 pelo Anexo V da Lei nº 11.416/2006. A regra do CJF e a série do vencimento do Analista C13 ficam em `power_config`. O art. 41 trata da não incorporação da insalubridade e periculosidade aos proventos. A Resolução nº 988/2026 alterou a regra de perícia do art. 39, § 2º.
+
+A cobertura inicial começa em 02/2025. A série salarial muda em 07/2026, conforme o Anexo I da Lei nº 15.293/2025. Vigência legal e cobertura do simulador são registradas separadamente. Lacuna, sobreposição ou regra que cobre só parte do mês deixa a apuração pendente.
+
+## Incidências e memória
+
+O IR é mensal por padrão. O ajuste permite exclusão documentada e RRA, pelo art. 12-A da Lei nº 7.713/1988. Em **Calcular meses de origem**, informe meses integrais com o mesmo enquadramento e vencimento básico, conferidos na origem. O motor resolve percentual e base por mês, soma os subtotais arredondados e, ao selecionar RRA, classifica o IR pelo ano do pagamento. A escolha do regime preserva o bruto. Para valores de um mesmo crédito que combinem exercícios anteriores e o próprio ano ou remunerações de origem distintas, a entrada atual exige apuração separada.
+
+A parcela fica fora do PSS. A participação na Funpresp exige declarar que não houve opção de inclusão desta verba. Apuração com essa opção, retroativo com contribuição ao RGPS ou referência de férias/13º junto da parcela ficam pendentes. Exclusivo CJ integra a parcela ao INSS mensal. No requisitado vinculado ao RGPS o servidor confirma que o desconto documentado da folha já considera a parcela, seguindo o fluxo do perfil existente.
+
+No piloto de [abate-teto](TETO_REMUNERATORIO.md), o crédito da competência entra na base mensal, segundo o art. 2º, I e art. 4º, § 1º, da Resolução CNJ nº 14/2006. Excesso com incidências distintas permanece pendente. Fora do piloto, a parcela da competência exige conferência quando o total dos créditos correntes pode ultrapassar o teto. Retroativos no PJU exigem que o usuário confira o teto nas competências de origem e confirme que os valores são devidos integralmente.
+
+Holerite, PDF e Excel apresentam o crédito e guardam a memória de cada competência. Simulações sem o novo lançamento e holerites salvos mantêm seu comportamento e suas linhas.

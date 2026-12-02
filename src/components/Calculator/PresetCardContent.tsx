@@ -6,6 +6,7 @@ import { ThirteenthCard } from './cards/ThirteenthCard';
 import { OvertimeCard } from './cards/OvertimeCard';
 import { SubstitutionCard } from './cards/SubstitutionCard';
 import { TransportIndemnityCard } from './cards/TransportIndemnityCard';
+import { OccupationalPayCard } from './cards/OccupationalPayCard';
 import { GeccCard } from './cards/GeccCard';
 import { DailiesCard } from './cards/DailiesCard';
 import { PensaoAlimenticiaCard } from './cards/PensaoAlimenticiaCard';
@@ -76,6 +77,10 @@ export const PresetCardContent: React.FC<PresetCardContentProps> = ({
 
     if (presetId === 'gratificacao') {
         return <GratificationCard state={state} update={update} styles={styles} courtConfig={courtConfig} competenciaReferencia={competenciaReferencia} />;
+    }
+
+    if (presetId === 'insalubridade') {
+        return <OccupationalPayCard state={state} update={update} styles={styles} courtConfig={courtConfig} competenciaReferencia={competenciaReferencia} />;
     }
 
     if (presetId === 'gecc') {

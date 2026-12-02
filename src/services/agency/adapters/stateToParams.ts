@@ -33,6 +33,7 @@ export function mapStateToAgencyParams(
         otherDeductions: 0,
         rubricasExtras: ats.rubricas,
         geccEntries: state.geccEntries,
+        occupationalPay: state.occupationalPay,
         atsCalculationError: ats.error,
 
         // Agency Slug

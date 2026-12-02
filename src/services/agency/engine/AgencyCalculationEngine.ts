@@ -36,6 +36,8 @@ import { calculateDeductions } from './modules/deductionsCalculations';
 import { calculateAbateTeto, appendExcludedCeilingComponents } from './modules/abateTetoCalculations';
 import { calculateTransportIndemnity } from './modules/transportIndemnityCalculations';
 import { applyCommissionProfile } from './modules/commissionContext';
+import { resolveConstitutionalCeiling } from '../../config/constitutionalCeiling';
+import { calculateOccupationalPay } from './modules/occupationalPayCalculations';
 import { calculateGecc } from './modules/geccCalculations';
 
 const calculateRubricasTotals = (rubricas: Array<{ tipo?: string; valor?: number }> = []) => {
@@ -106,6 +108,10 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
      */
     async calculateTotal(params: IAgencyCalculationParams): Promise<ICalculationResult> {
         params = this.withResolvedAts(params);
+        const occupationalPay = calculateOccupationalPay(params);
+        if (occupationalPay?.status === 'pending') {
+            return { netSalary: 0, totalDeductions: 0, totalBenefits: 0, breakdown: { occupationalPayMemory: occupationalPay } };
+        }
         const gecc = calculateGecc(params);
         if (gecc.status === 'pending') {
             return { netSalary: 0, totalDeductions: 0, totalBenefits: 0, breakdown: { geccMemory: gecc, geccValor: 0 } };
@@ -130,7 +136,7 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
         const leaves = await calculateCompensatoryLeaves(params);
         const compensatoryLeave = leaves.total;
         const rubricasTotals = calculateRubricasTotals(params.rubricasExtras || []);
-        let abateTeto = await calculateAbateTeto(params, substitution, overtime.heTotal);
+        let abateTeto = await calculateAbateTeto(params, substitution, overtime.heTotal, occupationalPay);
         if (abateTeto?.status === 'pending') {
             return { netSalary: 0, totalDeductions: 0, totalBenefits: 0, breakdown: { abateTeto } };
         }
@@ -141,7 +147,7 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
             ...params,
             rgpsVacationBase: vacationPreview && !params.feriasAntecipadas ? vacationPreview.value : undefined,
             commissionVacationPayInMonthly: vacationPreview?.taxableRemunerationInMonthly,
-        }, abateTeto);
+        }, abateTeto, occupationalPay);
         const abonoPerm = params.recebeAbono ? deductions.pss : 0;
         const vacation = await calculateVacation({
             ...params,
@@ -176,7 +182,22 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
         // 5. Calcular Totais
         const totalGross = base + abonoPerm + benefits.auxAlimentacao + benefits.auxPreEscolar +
             benefits.auxTransporte + vacation.value + thirteenth.gratNatalinaTotal + overtime.heTotal +
-            substitution.total + dailies.valor + compensatoryLeave + gaactaResult.valor + rubricasTotals.creditos + transportIndemnity.amount + gecc.amount;
+            substitution.total + dailies.valor + compensatoryLeave + gaactaResult.valor + rubricasTotals.creditos + transportIndemnity.amount + gecc.amount + (occupationalPay?.amount ?? 0);
+
+        if (occupationalPay && abateTeto?.status !== 'ready' && params.agencyConfig?.pjuOccupationalCeiling &&
+            occupationalPay.months.some(month => month.competence === occupationalPay.competence)) {
+            const [year, month] = occupationalPay.competence.split('-').map(Number);
+            const ceiling = resolveConstitutionalCeiling(params.agencyConfig.constitutionalCeilingReference, year, month);
+            const retro = occupationalPay.months.filter(item => item.competence !== occupationalPay.competence)
+                .reduce((sum, item) => sum + item.amount, 0);
+            // Fora do piloto, só há certeza de que não existe excesso se até o total
+            // dos créditos correntes ficar dentro do teto.
+            if (!ceiling || Math.round((totalGross - retro) * 100) > Math.round(ceiling.amount * 100)) {
+                return { netSalary: 0, totalDeductions: 0, totalBenefits: 0, breakdown: {
+                    occupationalPayMemory: { status: 'pending', reason: 'Confira o teto remuneratório. O enquadramento desta folha exige apuração fora do piloto de abate-teto.' },
+                } };
+            }
+        }
 
         const totalDeductions = deductions.total + (abateTeto?.amount || 0) + benefits.auxTransporteDebito +
             (params.discounts || 0) + (params.otherDeductions || 0) +
@@ -192,6 +213,7 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
             pensionMemory: params.commissionProfile ? undefined : { mensal: deductions.pensionMemory, thirteenth: thirteenth.pensionMemory,
                 retroativos: deductions.pensionRetroMemory },
             breakdown: {
+                occupationalPayMemory: deductions.occupationalPayMemory,
                 geccValor: gecc.amount,
                 geccMemory: deductions.geccMemory,
                 abateTeto,

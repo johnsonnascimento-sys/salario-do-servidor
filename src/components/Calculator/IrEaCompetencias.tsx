@@ -10,6 +10,7 @@ interface Props {
     competenciaReferencia?: string;
     anoReferencia?: string | number;
     suggestNextMonth?: boolean;
+    maxOriginMonth?: string;
 }
 
 export const extractYearFromRef = (ref?: string | number): number => {
@@ -52,7 +53,8 @@ export const IrEaCompetencias: React.FC<Props> = ({
     competenciaReferencia,
     anoReferencia,
     compact = false,
-    suggestNextMonth = true
+    suggestNextMonth = true,
+    maxOriginMonth
 }) => {
     const scrollToIrEa = () => {
         if (typeof document === 'undefined') return;
@@ -120,7 +122,7 @@ export const IrEaCompetencias: React.FC<Props> = ({
         return Number.isFinite(anoMes) && anoMes >= anoPagamento;
     };
 
-    const emptyWarning = tipo === 'horas_extras'
+    const emptyWarning = maxOriginMonth ? 'Adicione as competências de origem informadas no documento.' : tipo === 'horas_extras'
         ? `Adicione o mês e ano em que as horas foram realizadas (até dez/${anoMaximoEa}) para calcular o imposto de anos anteriores.`
         : tipo === 'substituicao'
             ? `Adicione o mês e ano em que a substituição ocorreu (até dez/${anoMaximoEa}) para calcular o imposto de anos anteriores.`
@@ -138,7 +140,7 @@ export const IrEaCompetencias: React.FC<Props> = ({
                     </h4>
                     <span className="text-body-xs text-neutral-500 dark:text-neutral-400" aria-live="polite">{value.length === 1 ? '1 mês informado' : `${value.length} meses informados`}</span>
                 </div>
-                <p className="text-body-xs text-neutral-500 dark:text-neutral-400">Informe os meses indicados no comprovante de pagamento (até dez/{anoMaximoEa}).</p>
+                {!maxOriginMonth && <p className="text-body-xs text-neutral-500 dark:text-neutral-400">Informe os meses indicados no comprovante de pagamento (até dez/{anoMaximoEa}).</p>}
             </> : <>
             <legend className={styles.label}>
                 Meses em que o serviço foi prestado (Ano Anterior{anoPagamento ? ` — até dez/${anoMaximoEa}` : ''})
@@ -200,7 +202,7 @@ export const IrEaCompetencias: React.FC<Props> = ({
             {value.length > 0 && (
                 <div className="space-y-3">
                     {value.map((month, index) => {
-                        const isAnoCorrente = isMesAnoCorrenteOuPosterior(month);
+                        const isAnoCorrente = !maxOriginMonth && isMesAnoCorrenteOuPosterior(month);
                         return (
                             <div key={index} className="space-y-1.5">
                                 <div className="flex items-center gap-2">
@@ -210,7 +212,7 @@ export const IrEaCompetencias: React.FC<Props> = ({
                                             type="month"
                                             className={`${styles.input} ${isAnoCorrente ? 'border-amber-400 dark:border-amber-600 focus:ring-amber-500' : ''}`}
                                             value={month}
-                                            max={maxCompetenciaEa}
+                                            max={maxOriginMonth ?? maxCompetenciaEa}
                                             required
                                             onChange={event => handleMonthChange(index, event.target.value)}
                                         />

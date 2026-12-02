@@ -2,6 +2,7 @@ import { thirteenthAuditRows } from '../utils/thirteenthPresentation';
 import { buildIrEaAuditRows } from '../utils/irEaExport';
 import { buildPensionAuditRows } from '../utils/pensionExport';
 import { abateTetoAuditRows } from '../utils/abateTetoPresentation';
+import { occupationalPayAuditRows } from '../utils/occupationalPayPresentation';
 import { commissionAuditRows } from '../utils/commissionPresentation';
 import { saveAs } from 'file-saver';
 import { jsPDF } from 'jspdf';
@@ -175,6 +176,14 @@ export const exportToPDF = (
         doc.autoTable({ head: [['Alerta da simulação']], body: [[transitionWarning]],
             startY: 24, theme: 'grid', styles: { fontSize: 9 }, margin: { bottom: 20 } });
     }
+    const occupationalRows = occupationalPayAuditRows(state.occupationalPayMemory);
+    if (occupationalRows.length) {
+        doc.addPage();
+        doc.setFontSize(14);
+        doc.text('Memória de insalubridade e raios X', 14, 20);
+        doc.autoTable({ head: [['Campo', 'Valor']], body: occupationalRows, startY: 25,
+            styles: { fontSize: 8 }, columnStyles: { 0: { cellWidth: 53 } } });
+    }
     const geccRows = geccAuditRows(state);
     if (geccRows.length) {
         doc.addPage(); doc.setFontSize(12); doc.setTextColor(0);
@@ -293,6 +302,12 @@ export const exportToExcel = (
     const ws = XLSX.utils.aoa_to_sheet(wsData);
     ws['!cols'] = [{ wch: 5 }, { wch: 40 }, { wch: 15 }, { wch: 15 }];
     XLSX.utils.book_append_sheet(wb, ws, 'Holerite');
+    const occupationalRows = occupationalPayAuditRows(state.occupationalPayMemory);
+    if (occupationalRows.length) {
+        const sheet = XLSX.utils.aoa_to_sheet([['Campo', 'Valor'], ...occupationalRows]);
+        sheet['!cols'] = [{ wch: 43 }, { wch: 100 }];
+        XLSX.utils.book_append_sheet(wb, sheet, 'Memória Insalubridade');
+    }
     const geccRows = geccAuditRows(state);
     if (geccRows.length) {
         const sheet = XLSX.utils.aoa_to_sheet([['Campo', 'Valor'], ...geccRows]);

@@ -1,5 +1,7 @@
 import type { AbateTetoCompositionItem, AbateTetoMemory, AbateTetoRuleVersion } from '../../../../types/constitutionalCeiling';
+import { resolveMonth } from '../../../config/monthlyRule';
 import { resolveConstitutionalCeiling } from '../../../config/constitutionalCeiling';
+import type { OccupationalPayMemory } from '../../../../types/occupationalPay';
 import type { IAgencyCalculationParams } from '../types';
 import { calculateBaseComponents } from './baseCalculations';
 import { calculateMonthlyPensionContext } from './pensionContext';
@@ -31,6 +33,7 @@ export async function calculateAbateTeto(
     params: IAgencyCalculationParams,
     substitution: SubstitutionResult,
     overtimeAmount: number,
+    occupationalPay?: Extract<OccupationalPayMemory, { status: 'ready' }>,
 ): Promise<AbateTetoMemory | undefined> {
     if (params.abateTetoVersion !== 1 || params.agencyConfig?.abateTetoActivation === undefined) return undefined;
     const competence = params.competencia || '';
@@ -88,6 +91,10 @@ export async function calculateAbateTeto(
     const vpni = fixedRubric('VPNI');
     const ats = fixedRubric('ATS');
     const fullyContributory = (entries: typeof rubrics) => entries.every(entry => entry.incideIR && entry.incidePSS);
+    const occupationalMonthly = occupationalPay?.months.find(month => month.competence === competence);
+    const occupationalCeiling = occupationalMonthly
+        ? resolveMonth(config?.pjuOccupationalCeiling?.versions, competence)
+        : undefined;
     const candidates = [
         { code: 'vencimento', label: 'Vencimento básico', amount: base.vencimento, contributes: true },
         { code: 'gaj', label: 'GAJ', amount: base.gaj, contributes: true },
@@ -98,6 +105,9 @@ export async function calculateAbateTeto(
         { code: 'vpni', label: 'VPNI', amount: base.vpniLei + base.vpniDecisao + vpni.reduce((sum, rubric) => sum + rubric.valor, 0), contributes: fullyContributory(vpni) },
         { code: 'ats', label: 'ATS', amount: base.ats + ats.reduce((sum, rubric) => sum + rubric.valor, 0), contributes: fullyContributory(ats) },
         { code: 'substituicao', label: 'Substituição de função', amount: substitution.total, contributes: false },
+        ...(occupationalPay && occupationalMonthly ? [{
+            code: occupationalPay.code, label: occupationalPay.label, amount: occupationalMonthly.amount, contributes: false,
+        }] : []),
     ];
     const components: NonNullable<AbateTetoMemory['components']> = [];
     const composicaoBase: AbateTetoCompositionItem[] = [];
@@ -105,7 +115,9 @@ export async function calculateAbateTeto(
     for (const candidate of candidates) {
         if (!Number.isFinite(candidate.amount) || candidate.amount < 0) return pending('Componente inválido na base do abate-teto.');
         if (candidate.amount === 0) continue;
-        const classification = rule.rubrics[candidate.code];
+        const classification = candidate.code === occupationalPay?.code
+            ? occupationalCeiling && { kind: 'monthly' as const, provision: occupationalCeiling.source }
+            : rule.rubrics[candidate.code];
         if (classification?.kind !== 'monthly' || !classification.provision) return pending('Classificação mensal ausente para ' + candidate.label + '.');
         const defaultSelected = true;
         const selected = params.abateTetoComposicao?.[candidate.code] ?? defaultSelected;
