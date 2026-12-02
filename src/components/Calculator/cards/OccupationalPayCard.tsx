@@ -63,8 +63,11 @@ export function OccupationalPayCard({ state, update, styles, courtConfig, compet
         </label>}
         <TaxAdjustmentPanel open={open} onToggle={setOpen} summary={state.irEaCurrentYearKeys?.includes(OCCUPATIONAL_RRA_KEY) ? 'IR mensal · mesmo ano' : IR_SUMMARY[tax]}>
             <TaxChoices title="Imposto de Renda (IR)" name={id + '-tax'} value={tax} options={IR_OPTIONS}
-                onChange={value => edit({ tax: value as OccupationalTax,
-                    competenciasEA: value === 'rra' && input.competenciasEA === undefined ? [] : input.competenciasEA })} />
+                onChange={value => {
+                    if (value === 'rra') setOpen(true);
+                    edit({ tax: value as OccupationalTax,
+                        competenciasEA: value === 'rra' && input.competenciasEA === undefined ? [] : input.competenciasEA });
+                }} />
             {(tax === 'rra' || input.competenciasEA !== undefined) && <>
                 <p className="text-body-xs">Informe cada competência de origem em que a parcela foi reconhecida. O regime de IR não muda o valor bruto apurado.</p>
                 <IrEaCompetencias compact tipo="rubrica" value={input.competenciasEA ?? []}
