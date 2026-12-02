@@ -71,13 +71,8 @@ export function OccupationalPayCard({ state, update, styles, courtConfig, compet
             {(tax === 'rra' || input.competenciasEA !== undefined) && <>
                 <p className="text-body-xs">Informe cada competência de origem em que a parcela foi reconhecida. O regime de IR não muda o valor bruto apurado.</p>
                 <IrEaCompetencias compact tipo="rubrica" value={input.competenciasEA ?? []}
-                    onChange={competenciasEA => edit({ competenciasEA, historicalCeilingConfirmation: undefined })} suggestNextMonth={false}
+                    onChange={competenciasEA => edit({ competenciasEA })} suggestNextMonth={false}
                     styles={styles} competenciaReferencia={competenciaReferencia} />
-                {courtConfig.powerName === 'PJU' && input.competenciasEA?.some(month => month !== competence) && <label className={styles.checkboxLabel}>
-                    <input type="checkbox" className={styles.checkbox} checked={input.historicalCeilingConfirmation === confirmationKey}
-                        onChange={event => edit({ historicalCeilingConfirmation: event.target.checked ? confirmationKey : undefined })} />
-                    Conferi o teto nas competências de origem e os valores são devidos integralmente.
-                </label>}
             </>}
             {tax === 'excluir' && <div>
                 <label htmlFor={id + '-exclusion'} className={styles.label}>Documento que fundamenta a exclusão de IR</label>

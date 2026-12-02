@@ -105,18 +105,16 @@ test('IR mensal inicial e exclusão documentada preservam bruto e PSS', async ()
 
 test('RRA usa os meses documentados, preserva bruto e não duplica competência de HE', async () => {
     const historic = { ...input, competenciasEA: ['2025-09', '2025-10'] };
-    const confirmed = { ...historic, historicalCeilingConfirmation: occupationalConfirmationKey(historic, '2026-11', config, undefined) };
     const overtimeEntries = [{ id: 'he', qtd50: 0, qtd100: 0, valorBrutoManual: 1000, isEA: true, competenciasEA: ['2025-09'] }];
-    const rra = await engine.calculateTotal(params({ occupationalPay: { ...confirmed, tax: 'rra' }, overtimeEntries }));
-    assert.equal(rra.breakdown.occupationalPayMemory.amount, ready(params({ occupationalPay: confirmed })).amount);
+    const rra = await engine.calculateTotal(params({ occupationalPay: { ...historic, tax: 'rra' }, overtimeEntries }));
+    assert.equal(rra.breakdown.occupationalPayMemory.amount, ready(params({ occupationalPay: historic })).amount);
     assert.equal(rra.breakdown.irEaMemory.baseBruta, 2200);
     assert.equal(rra.breakdown.irEaMemory.meses, 2);
     assert.equal(rra.breakdown.irEaEntryTax[OCCUPATIONAL_RRA_KEY], 240);
     assert.equal(rra.breakdown.occupationalPayMemory.irMensal, 0);
-    assert.equal(calculateOccupationalPay(params({ occupationalPay: confirmed, mesRef: 'OUTUBRO' }))?.status, 'pending');
+    assert.equal(calculateOccupationalPay(params({ occupationalPay: historic, mesRef: 'OUTUBRO' }))?.status, 'ready');
     const current = { ...input, tax: 'rra' as const, competenciasEA: ['2026-09'] };
-    const sameYear = await engine.calculateTotal(params({ occupationalPay: { ...current,
-        historicalCeilingConfirmation: occupationalConfirmationKey(current, '2026-11', config, undefined) } }));
+    const sameYear = await engine.calculateTotal(params({ occupationalPay: current }));
     assert.equal(sameYear.breakdown.occupationalPayMemory.tax, 'mensal');
     assert(sameYear.breakdown.irEaCurrentYearKeys.includes(OCCUPATIONAL_RRA_KEY));
 });

@@ -20,6 +20,6 @@ O IR é mensal por padrão. O ajuste permite exclusão documentada e RRA, pelo a
 
 A parcela fica fora do PSS. A participação na Funpresp exige declarar que não houve opção de inclusão desta verba. Apuração com essa opção, retroativo com contribuição ao RGPS ou referência de férias/13º junto da parcela ficam pendentes. Exclusivo CJ integra a parcela ao INSS mensal. No requisitado vinculado ao RGPS o servidor confirma que o desconto documentado da folha já considera a parcela, seguindo o fluxo do perfil existente.
 
-No piloto de [abate-teto](TETO_REMUNERATORIO.md), o crédito da competência entra na base mensal, segundo o art. 2º, I e art. 4º, § 1º, da Resolução CNJ nº 14/2006. Excesso com incidências distintas permanece pendente. Fora do piloto, a parcela da competência exige conferência quando o total dos créditos correntes pode ultrapassar o teto. Retroativos no PJU exigem que o usuário confira o teto nas competências de origem e confirme que os valores são devidos integralmente.
+No piloto de [abate-teto](TETO_REMUNERATORIO.md), o crédito da competência entra na base mensal, segundo o art. 2º, I e art. 4º, § 1º, da Resolução CNJ nº 14/2006. Excesso com incidências distintas permanece pendente. Fora do piloto, a parcela da competência exige conferência quando o total dos créditos correntes pode ultrapassar o teto. A apuração automática do teto não cobre os meses retroativos.
 
 Holerite, PDF e Excel apresentam o crédito e guardam a memória de cada competência. Simulações sem o novo lançamento e holerites salvos mantêm seu comportamento e suas linhas.

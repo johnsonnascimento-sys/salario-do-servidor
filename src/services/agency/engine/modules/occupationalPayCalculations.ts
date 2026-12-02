@@ -63,14 +63,10 @@ export function calculateOccupationalPay(params: IAgencyCalculationParams): Occu
     }
 
     const historical = Boolean(originalMonths?.some(month => month !== competence));
-    const confirmCeiling = historical && config?.powerName === 'PJU';
     const externalRgps = params.commissionProfile?.kind === 'external' && params.commissionProfile.pensionRegime === 'rgps';
-    const confirmationKey = confirmCeiling || externalRgps
+    const confirmationKey = externalRgps
         ? occupationalConfirmationKey(input, competence, config, params.commissionProfile)
         : undefined;
-    if (confirmCeiling && input.historicalCeilingConfirmation !== confirmationKey) {
-        return pending('Confirme a apuração do teto nas competências de origem antes de concluir o retroativo.');
-    }
 
     const code = modality === 'xray' ? 'raiosX' : 'insalubridade';
     const duplicate = params.rubricasExtras?.some(rubric => {
@@ -134,6 +130,5 @@ export function calculateOccupationalPay(params: IAgencyCalculationParams): Occu
         incomeTaxSource: paymentRule.incomeTaxSource, funprespSource: funpresp ? paymentRule.funprespSource : undefined,
         rgpsSource, exclusionReference: tax === 'excluir' ? input.exclusionReference?.trim() : undefined,
         competenciasEA: tax === 'rra' ? months.map(month => month.competence) : undefined,
-        historicalCeilingConfirmed: confirmCeiling,
     };
 }

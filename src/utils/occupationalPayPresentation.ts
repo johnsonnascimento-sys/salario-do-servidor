@@ -25,7 +25,6 @@ export const occupationalPayAuditRows = (memory: OccupationalPayMemory | undefin
         ['Competência da folha', memory.competence.split('-').reverse().join('/')],
         ...(memory.inputBase !== undefined ? [['Vencimento básico informado', formatCurrency(memory.inputBase)]] : []),
         ...months,
-        ...(memory.historicalCeilingConfirmed ? [['Teto na origem', 'Usuário confirmou integralidade dos valores após conferir o teto por competência.']] : []),
         ['Total bruto', formatCurrency(memory.amount)],
         ['Tributação', regime[memory.tax]],
         ['Fonte da tributação padrão', memory.incomeTaxSource],

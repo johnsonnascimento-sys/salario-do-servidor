@@ -10,7 +10,6 @@ export interface OccupationalPayInput {
     competenciasEA?: string[];
     exclusionReference?: string;
     noFunprespOption?: boolean;
-    historicalCeilingConfirmation?: string;
     externalRgpsConfirmation?: string;
 }
 
@@ -59,7 +58,6 @@ export type OccupationalPayMemory = { status: 'pending'; reason: string }
         rgpsSource?: string;
         exclusionReference?: string;
         competenciasEA?: string[];
-        historicalCeilingConfirmed?: boolean;
         irEA?: number;
         irMensal?: number;
         inss?: number;

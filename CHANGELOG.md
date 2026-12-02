@@ -6,6 +6,7 @@
 - Incluídos card, cálculo por agência, ajuste de IR, memória e exportações para as competências cobertas desde 02/2025. Lei nº 8.270/1991, art. 12, I e §§ 2º e 3º, e Lei nº 8.112/1990, art. 68, § 1º. PSS excluído conforme o recorte do art. 4º, § 1º, VII e XXII da Lei nº 10.887/2004.
 - A Justiça Federal aplica a Resolução CJF nº 4/2008, arts. 32 a 41, e a série salarial do Analista C13, com mudança em 07/2026 pelo Anexo I da Lei nº 15.293/2025. O catálogo também registra a alteração de perícia da Resolução CJF nº 988/2026.
 - O motor preserva o enquadramento previdenciário do vínculo e o fluxo do abate-teto mensal. Referências de férias/13º que dependam do adicional, opção contributiva na Funpresp e retroativo com RGPS ficam pendentes.
+- Removido o aceite manual de conferência do teto nas competências de origem do retroativo. O teto continua sendo aplicado quando coberto pelo piloto e conferido na competência corrente; a simulação não calcula automaticamente o abate-teto dos meses retroativos.
 
 ## Tributação da GECC — 01/12/2026
 
