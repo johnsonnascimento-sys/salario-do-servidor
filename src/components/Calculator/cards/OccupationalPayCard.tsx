@@ -12,6 +12,7 @@ export function OccupationalPayCard({ state, update, styles, courtConfig, compet
     styles: any;
     courtConfig: CourtConfig;
     competenciaReferencia: string;
+    careerBasicSalary?: number;
 }) {
     const input = state.occupationalPay ?? { modality: '' };
     const edit = (patch: Partial<OccupationalPayInput>) => update('occupationalPay', { ...input, ...patch });
@@ -22,10 +23,13 @@ export function OccupationalPayCard({ state, update, styles, courtConfig, compet
     const profile = state.commissionProfile;
     const exclusive = cjf && profile?.kind === 'exclusive_cj';
     const requisitioned = cjf && profile?.kind === 'external';
+    const autoBasicSalary = cjf && !profile && careerBasicSalary !== undefined && careerBasicSalary > 0 ? careerBasicSalary : undefined;
+    const basicSalary = autoBasicSalary ?? input.basicSalary;
+    const effectiveInput = autoBasicSalary === undefined ? input : { ...input, basicSalary: autoBasicSalary };
     const participating = !profile && (state.funprespParticipacao !== 'nao' || state.funprespFacul > 0 || (state.funprespFaculValor ?? 0) > 0);
     const memory = state.occupationalPayMemory;
     const competence = `${state.anoRef}-${String(toReferenceMonthIndex(state.mesRef)).padStart(2, '0')}`;
-    const confirmationKey = occupationalConfirmationKey(input, competence, courtConfig, profile);
+    const confirmationKey = occupationalConfirmationKey(effectiveInput, competence, courtConfig, profile);
 
     return <div className="space-y-4">
         <p className="text-body-sm">Informe a modalidade reconhecida em laudo ou ato de concessão.</p>
@@ -45,8 +49,10 @@ export function OccupationalPayCard({ state, update, styles, courtConfig, compet
         {exclusive ? <p className="text-body-sm">Cargo em comissão sem vínculo efetivo: a base é o vencimento básico do Analista Judiciário C13 na competência.</p>
             : <div className={styles.field}>
                 <label className={styles.label} htmlFor={id + '-base'}>{requisitioned ? 'Vencimento básico do cargo ou emprego de origem (R$)' : 'Vencimento básico do cargo efetivo (R$)'}</label>
-                <input type="number" id={id + '-base'} min="0" step="0.01" className={styles.input} value={input.basicSalary ?? ''}
-                    onChange={event => edit({ basicSalary: event.target.value === '' ? undefined : Math.max(0, event.target.valueAsNumber) })} />
+                <input type="number" id={id + '-base'} min="0" step="0.01" className={styles.input} value={basicSalary ?? ''}
+                    readOnly={autoBasicSalary !== undefined}
+                onChange={event => edit({ basicSalary: event.target.value === '' ? undefined : Math.max(0, event.target.valueAsNumber) })} />
+                {autoBasicSalary !== undefined && <p className="text-body-xs">Obtido dos Dados Básicos para o cargo e a competência selecionados.</p>}
                 {requisitioned && <p className="text-body-xs">A base fica limitada ao vencimento básico do Analista Judiciário C13 da competência.</p>}
             </div>}
         {requisitioned && <label className={styles.checkboxLabel}>

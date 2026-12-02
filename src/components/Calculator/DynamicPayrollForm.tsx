@@ -355,6 +355,7 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
             updateOvertimeEntry={updateOvertimeEntry}
             updateSubstitutionEntry={updateSubstitutionEntry}
             courtConfig={courtConfig}
+            careerBasicSalary={state.commissionProfile ? undefined : baseVencimento}
         />
     );
 

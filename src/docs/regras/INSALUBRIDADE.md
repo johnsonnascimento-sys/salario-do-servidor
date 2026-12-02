@@ -10,6 +10,8 @@ O art. 12, I e §§ 2º e 3º, da [Lei nº 8.270/1991](https://www.planalto.gov.
 
 Na Justiça Federal, os arts. 32 a 41 da [Resolução CJF nº 4/2008](https://www.cjf.jus.br/publico/biblioteca/Res%20004-2008.pdf) aplicam o vencimento básico do cargo efetivo mesmo com FC/CJ, limitam o vencimento básico de origem de requisitado ao Analista C13 e usam o próprio C13 para comissionado sem vínculo. A referência original C15 é enquadrada no C13 pelo Anexo V da Lei nº 11.416/2006. A regra do CJF e a série do vencimento do Analista C13 ficam em `power_config`. O art. 41 trata da não incorporação da insalubridade e periculosidade aos proventos. A Resolução nº 988/2026 alterou a regra de perícia do art. 39, § 2º.
 
+No formulário da Justiça Federal, para servidor de carreira, a base é preenchida pelos Dados Básicos com o vencimento do cargo e padrão na competência selecionada. Para comissionado sem vínculo, a referência C13 é aplicada pelo motor; para requisitado, o usuário informa o vencimento básico de origem, limitado pelo C13. Se não houver base de carreira disponível nos Dados Básicos, o formulário mantém a entrada manual para permitir revisão.
+
 A cobertura inicial começa em 02/2025. A série salarial muda em 07/2026, conforme o Anexo I da Lei nº 15.293/2025. Vigência legal e cobertura do simulador são registradas separadamente. Lacuna, sobreposição ou regra que cobre só parte do mês deixa a apuração pendente.
 
 ## Incidências e memória

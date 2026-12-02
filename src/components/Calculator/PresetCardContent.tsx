@@ -26,6 +26,7 @@ interface PresetCardContentProps {
     updateOvertimeEntry: (id: string, patch: Partial<OvertimeEntry>) => void;
     updateSubstitutionEntry: (id: string, patch: Partial<SubstitutionEntry>) => void;
     courtConfig: CourtConfig;
+    careerBasicSalary?: number;
     calculationReady?: boolean;
     calculationPending?: boolean;
     inputState?: CalculatorState;
@@ -47,6 +48,7 @@ export const PresetCardContent: React.FC<PresetCardContentProps> = ({
     updateOvertimeEntry,
     updateSubstitutionEntry,
     courtConfig,
+    careerBasicSalary,
     calculationReady = false,
     calculationPending = false,
     inputState,
@@ -80,7 +82,7 @@ export const PresetCardContent: React.FC<PresetCardContentProps> = ({
     }
 
     if (presetId === 'insalubridade') {
-        return <OccupationalPayCard state={state} update={update} styles={styles} courtConfig={courtConfig} competenciaReferencia={competenciaReferencia} />;
+        return <OccupationalPayCard state={state} update={update} styles={styles} courtConfig={courtConfig} competenciaReferencia={competenciaReferencia} careerBasicSalary={careerBasicSalary} />;
     }
 
     if (presetId === 'gecc') {
