@@ -24,9 +24,11 @@ export function mapStateToAgencyParams(
     const occupationalCareerSalary = state.occupationalPay && !state.commissionProfile && usesCjfOccupationalRule(agencyConfig, orgSlug)
         ? getTablesForPeriod(state.periodo, agencyConfig).salario[state.cargo]?.[state.padrao]
         : undefined;
-    const occupationalPay = state.occupationalPay && occupationalCareerSalary !== undefined && occupationalCareerSalary > 0
+    const occupationalPay = state.occupationalPay && !state.commissionProfile && occupationalCareerSalary !== undefined && occupationalCareerSalary > 0
         ? { ...state.occupationalPay, basicSalary: occupationalCareerSalary }
-        : state.occupationalPay;
+        : state.occupationalPay && state.commissionProfile?.kind === 'external' && usesCjfOccupationalRule(agencyConfig, orgSlug)
+            ? { ...state.occupationalPay, basicSalary: state.commissionProfile.originBasicSalary }
+            : state.occupationalPay;
     return applyCommissionProfile({
         // Base (ICalculationParams)
         grossSalary: 0, // Ignorado pelo JMU (calcula de cargo/padrao)
