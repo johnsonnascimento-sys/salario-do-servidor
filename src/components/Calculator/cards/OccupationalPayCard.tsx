@@ -6,7 +6,7 @@ import { toReferenceMonthIndex } from '../referenceDateUtils';
 import { IrEaCompetencias } from '../IrEaCompetencias';
 import { IR_OPTIONS, IR_SUMMARY, TaxAdjustmentPanel, TaxChoices } from '../TaxAdjustmentPanel';
 
-export function OccupationalPayCard({ state, update, styles, courtConfig, competenciaReferencia }: {
+export function OccupationalPayCard({ state, update, styles, courtConfig, competenciaReferencia, careerBasicSalary }: {
     state: CalculatorState;
     update: (field: keyof CalculatorState, input: OccupationalPayInput) => void;
     styles: any;
