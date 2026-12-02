@@ -56,7 +56,7 @@ export function OccupationalPayCard({ state, update, styles, courtConfig, compet
             </div> : <div className={styles.field}>
                 <p className={styles.label}>Vencimento básico do cargo efetivo</p>
                 <p className="text-body-sm">{basicSalary && basicSalary > 0 ? new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(basicSalary) : 'Indisponível nos Dados Básicos para o cargo e a competência selecionados.'}</p>
-                <p className="text-body-xs">Obtido dos Dados Básicos para o cargo e a competência selecionados.</p>
+                {basicSalary && basicSalary > 0 && <p className="text-body-xs">Obtido dos Dados Básicos para o cargo e a competência selecionados.</p>}
             </div>}
         {requisitioned && <label className={styles.checkboxLabel}>
             <input type="checkbox" className={styles.checkbox} checked={input.requisitionConfirmed === true}

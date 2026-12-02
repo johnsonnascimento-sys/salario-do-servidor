@@ -21,7 +21,7 @@ export function mapStateToAgencyParams(
     state = splitCompensatoryLeaveInputs(state);
     const ats = resolveAtsRubrics(state.rubricasExtras, { ...state, agencyConfig });
     const competencia = `${state.anoRef}-${String(['JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO', 'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'].indexOf(state.mesRef.toUpperCase()) + 1).padStart(2, '0')}`;
-    const occupationalCareerSalary = state.occupationalPay && !state.commissionProfile && usesCjfOccupationalRule(agencyConfig, orgSlug)
+    const occupationalCareerSalary = state.occupationalPay && !state.commissionProfile
         ? getTablesForPeriod(state.periodo, agencyConfig).salario[state.cargo]?.[state.padrao]
         : undefined;
     const occupationalPay = state.occupationalPay && !state.commissionProfile && occupationalCareerSalary !== undefined && occupationalCareerSalary > 0
