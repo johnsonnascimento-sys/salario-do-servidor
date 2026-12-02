@@ -1,10 +1,12 @@
 import type { CourtConfig } from '../../../../types';
 import type { ExternalCommissionProfile } from '../../../../types/commissionProfile';
-import type { OccupationalModality, OccupationalPayInput, OccupationalPayMemory, OccupationalPayMonth } from '../../../../types/occupationalPay';
+import type { OccupationalModality, OccupationalPayEntry, OccupationalPayInput, OccupationalPayMemory, OccupationalPayMonth } from '../../../../types/occupationalPay';
 import type { IAgencyCalculationParams } from '../types';
 import { resolveMonth, validCompetence } from '../../../config/monthlyRule';
 
 export const OCCUPATIONAL_RRA_KEY = 'occupationalPay';
+export const occupationalRraKey = (entryId?: string) => entryId && entryId !== 'occupational-legacy'
+    ? `occupational:${entryId}` : OCCUPATIONAL_RRA_KEY;
 export const OCCUPATIONAL_LABELS: Record<OccupationalModality, string> = {
     minimum: 'Grau mínimo', medium: 'Grau médio', maximum: 'Grau máximo',
     xray: 'Trabalhos com raios X ou substâncias radioativas',
@@ -13,19 +15,26 @@ export const OCCUPATIONAL_LABELS: Record<OccupationalModality, string> = {
 export const usesCjfOccupationalRule = (config: CourtConfig | undefined, slug?: string) =>
     config?.powerName === 'PJU' && /^(cjf|trf[1-6])$/i.test(config.orgSlug ?? slug ?? '');
 
-export function occupationalConfirmationKey(input: OccupationalPayInput, competence: string,
+export function occupationalConfirmationKey(input: OccupationalPayInput | OccupationalPayEntry[], competence: string,
     config: CourtConfig | undefined, profile: ExternalCommissionProfile | undefined) {
-    const months = input.competenciasEA?.length ? [...input.competenciasEA].sort() : [competence];
+    const entries = Array.isArray(input) ? input : [input];
     return JSON.stringify([
         competence, config?.orgSlug, profile?.kind, profile?.kind === 'external' ? [
             profile.originLink, profile.pensionRegime, profile.withholdingMonthly, profile.payment, profile.cjOption,
         ] : undefined,
-        input.modality, input.basicSalary, input.requisitionConfirmed, months.map(month => [
-            month, resolveMonth(config?.federalOccupationalPay?.versions, month),
-            resolveMonth(config?.cjfOccupationalPay?.versions, month),
-            resolveMonth(config?.analystC13Salary?.versions, month),
-            resolveMonth(config?.pjuOccupationalCeiling?.versions, month),
-        ]),
+        entries.map((entry, index) => {
+            const months = entry.competenciasEA?.length ? [...entry.competenciasEA].sort() : [competence];
+            return [
+                'id' in entry ? entry.id : index,
+                entry.modality, entry.basicSalary, entry.requisitionConfirmed,
+                months.map(month => [
+                    month, resolveMonth(config?.federalOccupationalPay?.versions, month),
+                    resolveMonth(config?.cjfOccupationalPay?.versions, month),
+                    resolveMonth(config?.analystC13Salary?.versions, month),
+                    resolveMonth(config?.pjuOccupationalCeiling?.versions, month),
+                ]),
+            ];
+        }),
     ]);
 }
 
@@ -64,8 +73,9 @@ export function calculateOccupationalPay(params: IAgencyCalculationParams): Occu
 
     const historical = Boolean(originalMonths?.some(month => month !== competence));
     const externalRgps = params.commissionProfile?.kind === 'external' && params.commissionProfile.pensionRegime === 'rgps';
+    const confirmationEntries = Array.isArray(params.occupationalPayEntries) ? params.occupationalPayEntries : [input];
     const confirmationKey = externalRgps
-        ? occupationalConfirmationKey(input, competence, config, params.commissionProfile)
+        ? occupationalConfirmationKey(confirmationEntries, competence, config, params.commissionProfile)
         : undefined;
 
     const code = modality === 'xray' ? 'raiosX' : 'insalubridade';
@@ -131,4 +141,14 @@ export function calculateOccupationalPay(params: IAgencyCalculationParams): Occu
         rgpsSource, exclusionReference: tax === 'excluir' ? input.exclusionReference?.trim() : undefined,
         competenciasEA: tax === 'rra' ? months.map(month => month.competence) : undefined,
     };
+}
+
+export function calculateOccupationalPayEntries(params: IAgencyCalculationParams): OccupationalPayMemory[] {
+    const entries: OccupationalPayEntry[] = Array.isArray(params.occupationalPayEntries)
+        ? params.occupationalPayEntries
+        : params.occupationalPay ? [{ ...params.occupationalPay, id: 'occupational-legacy' }] : [];
+    return entries.flatMap(entry => {
+        const memory = calculateOccupationalPay({ ...params, occupationalPay: entry, occupationalPayEntries: entries });
+        return memory ? [{ ...memory, entryId: entry.id }] : [];
+    });
 }

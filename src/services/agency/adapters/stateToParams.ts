@@ -21,14 +21,19 @@ export function mapStateToAgencyParams(
     state = splitCompensatoryLeaveInputs(state);
     const ats = resolveAtsRubrics(state.rubricasExtras, { ...state, agencyConfig });
     const competencia = `${state.anoRef}-${String(['JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO', 'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'].indexOf(state.mesRef.toUpperCase()) + 1).padStart(2, '0')}`;
-    const occupationalCareerSalary = state.occupationalPay && !state.commissionProfile
-        ? getTablesForPeriod(state.periodo, agencyConfig).salario[state.cargo]?.[state.padrao]
-        : undefined;
-    const occupationalPay = state.occupationalPay && !state.commissionProfile && occupationalCareerSalary !== undefined && occupationalCareerSalary > 0
-        ? { ...state.occupationalPay, basicSalary: occupationalCareerSalary }
-        : state.occupationalPay && state.commissionProfile?.kind === 'external' && usesCjfOccupationalRule(agencyConfig, orgSlug)
-            ? { ...state.occupationalPay, basicSalary: state.commissionProfile.originBasicSalary }
-            : state.occupationalPay;
+    const occupationalEntries = Array.isArray(state.occupationalPayEntries)
+        ? state.occupationalPayEntries
+        : state.occupationalPay ? [{ ...state.occupationalPay, id: 'occupational-legacy' }] : [];
+    const occupationalPayEntries = occupationalEntries.map(entry => {
+        const careerSalary = !state.commissionProfile
+            ? getTablesForPeriod(state.periodo, agencyConfig).salario[state.cargo]?.[state.padrao]
+            : undefined;
+        if (!state.commissionProfile && careerSalary !== undefined && careerSalary > 0) return { ...entry, basicSalary: careerSalary };
+        if (state.commissionProfile?.kind === 'external' && usesCjfOccupationalRule(agencyConfig, orgSlug)) {
+            return { ...entry, basicSalary: state.commissionProfile.originBasicSalary };
+        }
+        return entry;
+    });
     return applyCommissionProfile({
         // Base (ICalculationParams)
         grossSalary: 0, // Ignorado pelo JMU (calcula de cargo/padrao)
@@ -43,7 +48,8 @@ export function mapStateToAgencyParams(
         otherDeductions: 0,
         rubricasExtras: ats.rubricas,
         geccEntries: state.geccEntries,
-        occupationalPay,
+        occupationalPay: state.occupationalPay,
+        occupationalPayEntries,
         atsCalculationError: ats.error,
 
         // Agency Slug

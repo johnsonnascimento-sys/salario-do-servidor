@@ -1,4 +1,4 @@
-# Insalubridade e raios X
+# Insalubridade
 
 As regras comuns estão em [PROJECT_RULES.md](../../../PROJECT_RULES.md).
 
@@ -7,6 +7,8 @@ As regras comuns estão em [PROJECT_RULES.md](../../../PROJECT_RULES.md).
 O card recebe um grau de insalubridade ou a modalidade de trabalhos com raios X ou substâncias radioativas reconhecida pelo órgão. A calculadora usa a informação do laudo ou do ato. A escolha entre insalubridade e periculosidade cabe ao servidor conforme o art. 68, § 1º, da [Lei nº 8.112/1990](https://www.planalto.gov.br/ccivil_03/leis/l8112cons.htm). O motor bloqueia lançamentos manuais identificáveis que duplicam a parcela ou acumulam insalubridade e periculosidade.
 
 O art. 12, I e §§ 2º e 3º, da [Lei nº 8.270/1991](https://www.planalto.gov.br/ccivil_03/leis/l8270.htm) define os graus mínimo, médio e máximo em 5%, 10% e 20%, e a gratificação por raios X ou substâncias radioativas em 10%, sobre o vencimento do cargo efetivo. O motor lê a tabela de `global_config.occupational_pay` por competência.
+
+O seletor permite incluir vários cartões independentes, como em Horas Extras. Cada cartão corresponde a um lançamento completo e tem modalidade, tributação e competências de origem próprias. Competências repetidas em cartões diferentes contam uma só vez para o número de meses do RRA, conforme a regra de [IR-EA/RRA](IR_RRA.md), mas cada cartão representa o valor integral informado para aquele mês. O motor soma os créditos mensais, calcula IR e contribuição ao RGPS sobre as bases agregadas e distribui os valores em centavos entre os lançamentos. No piloto do teto, lançamentos ocupacionais da mesma competência e código são somados.
 
 Na Justiça Federal, os arts. 32 a 41 da [Resolução CJF nº 4/2008](https://www.cjf.jus.br/publico/biblioteca/Res%20004-2008.pdf) aplicam o vencimento básico do cargo efetivo mesmo com FC/CJ, limitam o vencimento básico de origem de requisitado ao Analista C13 e usam o próprio C13 para comissionado sem vínculo. A referência original C15 é enquadrada no C13 pelo Anexo V da Lei nº 11.416/2006. A regra do CJF e a série do vencimento do Analista C13 ficam em `power_config`. O art. 41 trata da não incorporação da insalubridade e periculosidade aos proventos. A Resolução nº 988/2026 alterou a regra de perícia do art. 39, § 2º.
 
@@ -22,4 +24,4 @@ A parcela fica fora do PSS. A participação na Funpresp exige declarar que não
 
 No piloto de [abate-teto](TETO_REMUNERATORIO.md), o crédito da competência entra na base mensal, segundo o art. 2º, I e art. 4º, § 1º, da Resolução CNJ nº 14/2006. Excesso com incidências distintas permanece pendente. Fora do piloto, a parcela da competência exige conferência quando o total dos créditos correntes pode ultrapassar o teto. A apuração automática do teto não cobre os meses retroativos.
 
-Holerite, PDF e Excel apresentam o crédito e guardam a memória de cada competência. Simulações sem o novo lançamento e holerites salvos mantêm seu comportamento e suas linhas.
+Holerite, PDF e Excel apresentam cada lançamento e guardam sua memória por competência. Snapshots antigos com um único adicional são migrados para um cartão sem alterar seus dados.

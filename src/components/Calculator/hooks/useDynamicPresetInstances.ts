@@ -1,5 +1,6 @@
 import { DragEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { CalculatorState, OvertimeEntry, SubstitutionEntry } from '../../../types';
+import type { OccupationalPayEntry } from '../../../types/occupationalPay';
 import {
     DEFAULT_PRESETS,
     MULTI_INSTANCE_PRESETS,
@@ -41,6 +42,16 @@ const createSubstitutionEntry = (): SubstitutionEntry => ({
     pssIsEA: false
 });
 
+const createOccupationalPayEntry = (): OccupationalPayEntry => ({
+    id: createUniqueId('occupational-entry'),
+    modality: ''
+});
+
+const getOccupationalEntries = (state: CalculatorState): OccupationalPayEntry[] =>
+    Array.isArray(state.occupationalPayEntries)
+        ? state.occupationalPayEntries
+        : state.occupationalPay ? [{ ...state.occupationalPay, id: 'occupational-legacy' }] : [];
+
 export const useDynamicPresetInstances = ({
     state,
     initialState = state,
@@ -79,6 +90,12 @@ export const useDynamicPresetInstances = ({
                     });
                 });
                 return;
+            }
+            if (presetId === 'insalubridade') {
+                getOccupationalEntries(state).forEach(entry => instances.push({
+                    key: createUniqueId(`preset-${presetId}`), presetId, occupationalPayEntryId: entry.id
+                }));
+                if (instances.some(instance => instance.presetId === presetId)) return;
             }
 
             instances.push({
@@ -277,6 +294,20 @@ export const useDynamicPresetInstances = ({
     }, [enabledPresets, hasLegacySubstitution, state.substDias, state.substIsEA, state.substPssIsEA, state.substitutionEntries, update]);
 
     useEffect(() => {
+        const occupationalInstances = enabledPresets.filter(item => item.presetId === 'insalubridade');
+        const currentEntries = getOccupationalEntries(state);
+        if (!occupationalInstances.length || occupationalInstances.length !== currentEntries.length ||
+            occupationalInstances.some(instance => !instance.occupationalPayEntryId)) return;
+        const entriesById = new Map(currentEntries.map(entry => [entry.id, entry]));
+        const orderedEntries = occupationalInstances.map(instance => entriesById.get(instance.occupationalPayEntryId!));
+        if (orderedEntries.some(entry => !entry)) return;
+        const nextEntries = orderedEntries as OccupationalPayEntry[];
+        if (nextEntries.some((entry, index) => entry.id !== currentEntries[index]?.id)) {
+            update('occupationalPayEntries', nextEntries);
+        }
+    }, [enabledPresets, state.occupationalPayEntries, state.occupationalPay, update]);
+
+    useEffect(() => {
         if (overtimeLegacyMigratedRef.current) return;
         if (state.overtimeEntries.length > 0) {
             overtimeLegacyMigratedRef.current = true;
@@ -400,6 +431,7 @@ export const useDynamicPresetInstances = ({
                 break;
             case 'insalubridade':
                 update('occupationalPay', undefined);
+                update('occupationalPayEntries', []);
                 break;
             case 'gecc':
                 update('geccEntries', []);
@@ -478,9 +510,16 @@ export const useDynamicPresetInstances = ({
             return key;
         }
 
-        if (preset === 'insalubridade' && !enabledPresetIds.has(preset)) {
-            update('occupationalPay', { modality: '' });
+        if (preset === 'insalubridade') {
+            const entry = createOccupationalPayEntry();
+            const key = createUniqueId('preset-insalubridade');
+            const existing = getOccupationalEntries(state);
+            update('occupationalPayEntries', [entry, ...existing]);
+            update('occupationalPay', undefined);
+            setEnabledPresets(prev => [{ key, presetId: preset, occupationalPayEntryId: entry.id }, ...prev]);
+            return key;
         }
+
         if (preset === 'gecc' && !enabledPresetIds.has(preset)) {
             update('geccEntries', [{ id: createUniqueId('gecc'), activityId: '', educationLevelId: '', hours: 0, planningPercent: 0 }]);
         }
@@ -515,13 +554,18 @@ export const useDynamicPresetInstances = ({
 
         const overtime = initialState.overtimeEntries.find(entry => entry.id === instance.overtimeEntryId);
         const substitution = initialState.substitutionEntries.find(entry => entry.id === instance.substitutionEntryId);
+        const occupational = getOccupationalEntries(state).find(entry => entry.id === instance.occupationalPayEntryId);
+        const occupationalIndex = occupational ? getOccupationalEntries(state).findIndex(entry => entry.id === occupational.id) : -1;
         if (overtime) update('overtimeEntries', initialState.overtimeEntries.filter(entry => entry.id !== overtime.id));
         if (substitution) update('substitutionEntries', initialState.substitutionEntries.filter(entry => entry.id !== substitution.id));
+        if (occupational) update('occupationalPayEntries', getOccupationalEntries(state).filter(entry => entry.id !== occupational.id));
 
         const previousFields = new Map<keyof CalculatorState, CalculatorState[keyof CalculatorState]>();
         if (!remainingInstances.some(item => item.presetId === instance.presetId)) {
             clearPreset(instance.presetId, (field, value) => {
-                if (field !== 'overtimeEntries' && field !== 'substitutionEntries') previousFields.set(field, initialState[field]);
+                if (field !== 'overtimeEntries' && field !== 'substitutionEntries' && field !== 'occupationalPayEntries' && field !== 'occupationalPay') {
+                    previousFields.set(field, initialState[field]);
+                }
                 update(field, value);
             });
             if (instance.presetId === 'substituicao') {
@@ -538,6 +582,11 @@ export const useDynamicPresetInstances = ({
             if (!samePresetExists) previousFields.forEach((value, field) => update(field, value));
             if (overtime) update('overtimeEntries', [...current.overtimeEntries, overtime]);
             if (substitution) update('substitutionEntries', [...current.substitutionEntries, substitution]);
+            if (occupational) {
+                const entries = [...getOccupationalEntries(current)];
+                entries.splice(Math.min(Math.max(occupationalIndex, 0), entries.length), 0, occupational);
+                update('occupationalPayEntries', entries);
+            }
             setEnabledPresets(previous => [
                 ...previous.slice(0, index), instance, ...previous.slice(index)
             ]);

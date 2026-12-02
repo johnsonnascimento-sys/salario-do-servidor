@@ -1,5 +1,6 @@
 import type { PayslipResultRow } from '../../types/user';
 import type { AbateTetoMemory } from '../../types/constitutionalCeiling';
+import type { OccupationalPayMemory } from '../../types/occupationalPay';
 import { thirteenthPaymentRows } from '../../utils/thirteenthPresentation';
 /**
  * Hook de Resultados - Calculadora
@@ -75,7 +76,7 @@ export const useCalculatorResults = (
         state.diariasAssessoramentoMagistrado, state.diariasAcompanhamentoIntegral, state.diariasAutoridadeAssistida,
         state.diariasEquipeTrabalho, state.diariasEquipeTrabalhoMaiorCargo,
         state.licencaBage, state.licencaModalidade, state.licencaResidenciaConfirmada, state.licencaComplementoBase, state.licencaDiasElegiveis, state.licencaDias, state.baseLicenca, state.incluirAbonoLicenca, state.licencaComposicaoBase,
-        state.transporteIndenizacaoAtivo, state.transporteIndenizacaoDias, state.transporteIndenizacaoSelecao, state.geccEntries, state.occupationalPay,
+        state.transporteIndenizacaoAtivo, state.transporteIndenizacaoDias, state.transporteIndenizacaoSelecao, state.geccEntries, state.occupationalPay, state.occupationalPayEntries,
         state.gaactaAtivo, state.gaactaValor, state.gaactaPercentual, state.gaactaRecesso,
         state.gaactaIncideVencimento, state.gaactaIncideGAJ, state.gaactaIncideFuncao,
         state.gaactaIncideAQTitulo, state.gaactaIncideAQTreino, state.gaactaIncideATS,
@@ -105,6 +106,7 @@ export const useCalculatorResults = (
         const empty = getEmptyCalculatedPayrollState();
         if (isCurrent && completed.state.occupationalPayMemory?.status === 'pending') {
             empty.occupationalPayMemory = completed.state.occupationalPayMemory;
+            empty.occupationalPayMemories = completed.state.occupationalPayMemories;
         }
         if (completed?.state.geccMemory?.status === 'pending') empty.geccMemory = completed.state.geccMemory;
         if (calculationStatus === 'ceiling_pending' && completed) {
@@ -143,7 +145,8 @@ export const useCalculatorResults = (
                 const bd = result.breakdown;
                 if (bd.occupationalPayMemory?.status === 'pending') {
                     setCompleted({ token: inputToken, pensionContexts, error: bd.occupationalPayMemory.reason,
-                        state: { ...getEmptyCalculatedPayrollState(), occupationalPayMemory: bd.occupationalPayMemory } });
+                        state: { ...getEmptyCalculatedPayrollState(), occupationalPayMemory: bd.occupationalPayMemory,
+                            occupationalPayMemories: bd.occupationalPayMemories } });
                     return;
                 }
                 if (bd.geccMemory?.status === 'pending') {
@@ -240,6 +243,7 @@ export const useCalculatorResults = (
                     transporteIndenizacaoValor: bd.transporteIndenizacaoValor || 0,
                     transporteIndenizacaoMemory: bd.transporteIndenizacaoMemory,
                     occupationalPayMemory: bd.occupationalPayMemory,
+                    occupationalPayMemories: bd.occupationalPayMemories,
                     geccValor: bd.geccValor || 0, geccMemory: bd.geccMemory,
                     gaactaValor: bd.gaacta || 0,
                     gaactaBaseCalculo: bd.gaactaBase || 0,
@@ -350,10 +354,17 @@ export const useCalculatorResults = (
 
         if (effectiveState.auxPreEscolarValor > 0) rows.push({ label: 'AUXÍLIO PRÉ-ESCOLAR', value: effectiveState.auxPreEscolarValor, type: 'C' });
         if (effectiveState.auxTransporteValor > 0) rows.push({ label: 'AUXÍLIO-TRANSPORTE', value: effectiveState.auxTransporteValor, type: 'C' });
-        const occupationalPay = effectiveState.occupationalPayMemory?.status === 'ready' ? effectiveState.occupationalPayMemory : undefined;
-        const occupationalLabel = occupationalPay?.label.toUpperCase();
-        if (occupationalPay) rows.push({
-            label: occupationalLabel + (occupationalPay.tax === 'rra' ? ' (RRA)' : ''), value: occupationalPay.amount, type: 'C',
+        const occupationalPays = (Array.isArray(effectiveState.occupationalPayMemories)
+            ? effectiveState.occupationalPayMemories
+            : effectiveState.occupationalPayMemory ? [effectiveState.occupationalPayMemory] : [])
+            .filter((memory): memory is Extract<OccupationalPayMemory, { status: 'ready' }> => memory.status === 'ready');
+        const occupationalIrMensalTotal = occupationalPays.reduce((sum, pay) => sum + (pay.irMensal ?? 0), 0);
+        occupationalPays.forEach((pay, index) => {
+            const instanceSuffix = occupationalPays.length > 1 ? ` — INSTÂNCIA ${index + 1}` : '';
+            const occupationalLabel = pay.label.toUpperCase();
+            rows.push({
+                label: occupationalLabel + instanceSuffix + (pay.tax === 'rra' ? ' (RRA)' : ''), value: pay.amount, type: 'C',
+            });
         });
         const geccMonthly = effectiveState.geccMemory?.mensalAmount ?? effectiveState.geccValor ?? 0;
         const geccRra = effectiveState.geccMemory?.eaAmount ?? 0;
@@ -391,12 +402,16 @@ export const useCalculatorResults = (
         const substIrEA = Math.max(0, effectiveState.substIrEA || 0);
         const geccIrMensal = effectiveState.geccMemory?.irMensal ?? 0;
         const geccIrEA = effectiveState.geccMemory?.irEA ?? 0;
-        const irMensalOutrasRubricas = Math.max(0, roundCurrency((effectiveState.irMensal || 0) - heIrMensal - substIrMensal - geccIrMensal - (occupationalPay?.irMensal ?? 0)));
+        const irMensalOutrasRubricas = Math.max(0, roundCurrency((effectiveState.irMensal || 0) - heIrMensal - substIrMensal - geccIrMensal - occupationalIrMensalTotal));
         if (irMensalOutrasRubricas > 0) rows.push({ label: 'IMPOSTO DE RENDA-EC (DEMAIS RUBRICAS)', value: irMensalOutrasRubricas, type: 'D' });
         if (heIrMensal > 0) rows.push({ label: 'IMPOSTO DE RENDA-EC (HORA EXTRA)', value: heIrMensal, type: 'D' });
         if (substIrMensal > 0) rows.push({ label: 'IMPOSTO DE RENDA-EC (SUBSTITUIÇÃO)', value: substIrMensal, type: 'D' });
-        if (occupationalPay?.irMensal) rows.push({ label: `IMPOSTO DE RENDA (${occupationalLabel})`, value: occupationalPay.irMensal, type: 'D' });
-        if (occupationalPay?.irEA) rows.push({ label: `IMPOSTO DE RENDA-EA (${occupationalLabel})`, value: occupationalPay.irEA, type: 'D' });
+        occupationalPays.forEach((pay, index) => {
+            const instanceSuffix = occupationalPays.length > 1 ? ` — INSTÂNCIA ${index + 1}` : '';
+            const occupationalLabel = pay.label.toUpperCase();
+            if (pay.irMensal) rows.push({ label: `IMPOSTO DE RENDA (${occupationalLabel}${instanceSuffix})`, value: pay.irMensal, type: 'D' });
+            if (pay.irEA) rows.push({ label: `IMPOSTO DE RENDA-EA (${occupationalLabel}${instanceSuffix})`, value: pay.irEA, type: 'D' });
+        });
         if (geccIrMensal > 0) rows.push({ label: 'IMPOSTO DE RENDA-EC (GECC)', value: geccIrMensal, type: 'D' });
         if (heIrEA > 0) rows.push({ label: 'IMPOSTO DE RENDA-EA (HORA EXTRA)', value: heIrEA, type: 'D' });
         if (substIrEA > 0) rows.push({ label: 'IMPOSTO DE RENDA-EA (SUBSTITUIÇÃO)', value: substIrEA, type: 'D' });

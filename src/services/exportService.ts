@@ -176,14 +176,18 @@ export const exportToPDF = (
         doc.autoTable({ head: [['Alerta da simulação']], body: [[transitionWarning]],
             startY: 24, theme: 'grid', styles: { fontSize: 9 }, margin: { bottom: 20 } });
     }
-    const occupationalRows = occupationalPayAuditRows(state.occupationalPayMemory);
-    if (occupationalRows.length) {
+    const occupationalMemories = Array.isArray(state.occupationalPayMemories)
+        ? state.occupationalPayMemories
+        : state.occupationalPayMemory ? [state.occupationalPayMemory] : [];
+    occupationalMemories.forEach((memory, index) => {
+        const occupationalRows = occupationalPayAuditRows(memory);
+        if (!occupationalRows.length) return;
         doc.addPage();
         doc.setFontSize(14);
-        doc.text('Memória de insalubridade', 14, 20);
+        doc.text(`Memória de ${memory.status === 'ready' ? memory.label.toLowerCase() : 'insalubridade'}${occupationalMemories.length > 1 ? ` — Instância ${index + 1}` : ''}`, 14, 20);
         doc.autoTable({ head: [['Campo', 'Valor']], body: occupationalRows, startY: 25,
             styles: { fontSize: 8 }, columnStyles: { 0: { cellWidth: 53 } } });
-    }
+    });
     const geccRows = geccAuditRows(state);
     if (geccRows.length) {
         doc.addPage(); doc.setFontSize(12); doc.setTextColor(0);
@@ -302,12 +306,17 @@ export const exportToExcel = (
     const ws = XLSX.utils.aoa_to_sheet(wsData);
     ws['!cols'] = [{ wch: 5 }, { wch: 40 }, { wch: 15 }, { wch: 15 }];
     XLSX.utils.book_append_sheet(wb, ws, 'Holerite');
-    const occupationalRows = occupationalPayAuditRows(state.occupationalPayMemory);
-    if (occupationalRows.length) {
+    const occupationalMemories = Array.isArray(state.occupationalPayMemories)
+        ? state.occupationalPayMemories
+        : state.occupationalPayMemory ? [state.occupationalPayMemory] : [];
+    occupationalMemories.forEach((memory, index) => {
+        const occupationalRows = occupationalPayAuditRows(memory);
+        if (!occupationalRows.length) return;
         const sheet = XLSX.utils.aoa_to_sheet([['Campo', 'Valor'], ...occupationalRows]);
         sheet['!cols'] = [{ wch: 43 }, { wch: 100 }];
-        XLSX.utils.book_append_sheet(wb, sheet, 'Memória Insalubridade');
-    }
+        const sheetName = occupationalMemories.length === 1 ? 'Memória Insalubridade' : `Insalubridade ${index + 1}`;
+        XLSX.utils.book_append_sheet(wb, sheet, sheetName);
+    });
     const geccRows = geccAuditRows(state);
     if (geccRows.length) {
         const sheet = XLSX.utils.aoa_to_sheet([['Campo', 'Valor'], ...geccRows]);

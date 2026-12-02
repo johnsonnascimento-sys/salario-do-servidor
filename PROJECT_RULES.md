@@ -74,7 +74,7 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 | [GAACTA e licença compensatória](src/docs/regras/GAACTA_E_LICENCA_COMPENSATORIA.md) | Elegibilidade, cálculo e seleção dessas verbas. |
 | [Indenização de transporte](src/docs/regras/INDENIZACAO_DE_TRANSPORTE.md) | Indenização por diligência externa. |
 | [Teto remuneratório](src/docs/regras/TETO_REMUNERATORIO.md) | Referência federal, vigências, subtetos e apuração de abate-teto. |
-| [Insalubridade e raios X](src/docs/regras/INSALUBRIDADE.md) | Adicional e gratificação, bases por vínculo e incidências. |
+| [Insalubridade](src/docs/regras/INSALUBRIDADE.md) | Adicional e gratificação, bases por vínculo e incidências. |
 | [Gratificação por encargo de curso ou concurso](src/docs/regras/GECC.md) | Cálculo, configuração e incidências da GECC. |
 
 ### 4.0 Navegação por páginas

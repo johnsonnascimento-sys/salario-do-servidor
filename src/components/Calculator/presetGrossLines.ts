@@ -309,7 +309,9 @@ export const buildPresetGrossLines = ({
             ];
         }
         case 'insalubridade': {
-            const memory = state.occupationalPayMemory;
+            const memory = state.occupationalPayMemories?.find(item => item && 'entryId' in item && item.entryId === instance.occupationalPayEntryId)
+                ?? (state.occupationalPayMemory && 'entryId' in state.occupationalPayMemory && state.occupationalPayMemory.entryId === instance.occupationalPayEntryId
+                    ? state.occupationalPayMemory : Array.isArray(state.occupationalPayEntries) ? undefined : state.occupationalPayMemory);
             if (memory?.status !== 'ready') return [{ label: 'Apuração pendente', value: 0, displayValue: '—' }];
             const lines: PresetGrossLine[] = memory.months.map(month => ({
                 label: `${month.competence.split('-').reverse().join('/')} · ${month.percentage}% sobre ${formatCurrency(month.base)}`,

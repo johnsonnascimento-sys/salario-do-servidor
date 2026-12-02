@@ -33,6 +33,7 @@ export interface PresetInstance {
     presetId: PredefinedRubricId;
     overtimeEntryId?: string;
     substitutionEntryId?: string;
+    occupationalPayEntryId?: string;
 }
 
 export const PREDEFINED_OPTIONS: Array<{ id: PredefinedRubricId; label: string }> = [
@@ -51,7 +52,7 @@ export const PREDEFINED_OPTIONS: Array<{ id: PredefinedRubricId; label: string }
     { id: 'substituicao', label: 'Substituicao' }
 ];
 
-export const MULTI_INSTANCE_PRESETS = new Set<string>(['hora_extra', 'substituicao']);
+export const MULTI_INSTANCE_PRESETS = new Set<string>(['hora_extra', 'substituicao', 'insalubridade']);
 export const DEFAULT_PRESETS: PredefinedRubricId[] = [];
 
 export interface PresetCatalogItem {
@@ -244,7 +245,7 @@ export const hasPresetValue = (presetId: PredefinedRubricId, state: CalculatorSt
         case 'aq':
             return state.aqTituloPerc > 0 || state.aqTreinoPerc > 0 || state.aqTituloVR > 0 || state.aqTreinoVR > 0;
         case 'insalubridade':
-            return Boolean(state.occupationalPay);
+            return Boolean(Array.isArray(state.occupationalPayEntries) ? state.occupationalPayEntries.length : state.occupationalPay);
         case 'gecc':
             return Boolean(state.geccEntries?.length);
         case 'gratificacao':

@@ -82,7 +82,7 @@ export const PresetCardContent: React.FC<PresetCardContentProps> = ({
     }
 
     if (presetId === 'insalubridade') {
-        return <OccupationalPayCard state={state} update={update} styles={styles} courtConfig={courtConfig} competenciaReferencia={competenciaReferencia} careerBasicSalary={careerBasicSalary} />;
+        return <OccupationalPayCard state={state} update={update} entryId={instance.occupationalPayEntryId ?? 'occupational-legacy'} styles={styles} courtConfig={courtConfig} competenciaReferencia={competenciaReferencia} careerBasicSalary={careerBasicSalary} />;
     }
 
     if (presetId === 'gecc') {

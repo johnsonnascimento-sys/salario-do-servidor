@@ -33,7 +33,7 @@ export async function calculateAbateTeto(
     params: IAgencyCalculationParams,
     substitution: SubstitutionResult,
     overtimeAmount: number,
-    occupationalPay?: Extract<OccupationalPayMemory, { status: 'ready' }>,
+    occupationalPays: Array<Extract<OccupationalPayMemory, { status: 'ready' }>> = [],
 ): Promise<AbateTetoMemory | undefined> {
     if (params.abateTetoVersion !== 1 || params.agencyConfig?.abateTetoActivation === undefined) return undefined;
     const competence = params.competencia || '';
@@ -91,8 +91,15 @@ export async function calculateAbateTeto(
     const vpni = fixedRubric('VPNI');
     const ats = fixedRubric('ATS');
     const fullyContributory = (entries: typeof rubrics) => entries.every(entry => entry.incideIR && entry.incidePSS);
-    const occupationalMonthly = occupationalPay?.months.find(month => month.competence === competence);
-    const occupationalCeiling = occupationalMonthly
+    const occupationalCurrent = occupationalPays.flatMap(pay => {
+        const month = pay.months.find(item => item.competence === competence);
+        return month ? [{ pay, month }] : [];
+    });
+    const occupationalByCode = [...new Set(occupationalCurrent.map(item => item.pay.code))].map(code => {
+        const entries = occupationalCurrent.filter(item => item.pay.code === code);
+        return { code, label: entries[0].pay.label, amount: entries.reduce((sum, item) => sum + item.month.amount, 0) };
+    });
+    const occupationalCeiling = occupationalCurrent.length
         ? resolveMonth(config?.pjuOccupationalCeiling?.versions, competence)
         : undefined;
     const candidates = [
@@ -105,9 +112,7 @@ export async function calculateAbateTeto(
         { code: 'vpni', label: 'VPNI', amount: base.vpniLei + base.vpniDecisao + vpni.reduce((sum, rubric) => sum + rubric.valor, 0), contributes: fullyContributory(vpni) },
         { code: 'ats', label: 'ATS', amount: base.ats + ats.reduce((sum, rubric) => sum + rubric.valor, 0), contributes: fullyContributory(ats) },
         { code: 'substituicao', label: 'Substituição de função', amount: substitution.total, contributes: false },
-        ...(occupationalPay && occupationalMonthly ? [{
-            code: occupationalPay.code, label: occupationalPay.label, amount: occupationalMonthly.amount, contributes: false,
-        }] : []),
+        ...occupationalByCode.map(item => ({ ...item, contributes: false })),
     ];
     const components: NonNullable<AbateTetoMemory['components']> = [];
     const composicaoBase: AbateTetoCompositionItem[] = [];
@@ -115,7 +120,7 @@ export async function calculateAbateTeto(
     for (const candidate of candidates) {
         if (!Number.isFinite(candidate.amount) || candidate.amount < 0) return pending('Componente inválido na base do abate-teto.');
         if (candidate.amount === 0) continue;
-        const classification = candidate.code === occupationalPay?.code
+        const classification = occupationalByCode.some(item => candidate.code === item.code)
             ? occupationalCeiling && { kind: 'monthly' as const, provision: occupationalCeiling.source }
             : rule.rubrics[candidate.code];
         if (classification?.kind !== 'monthly' || !classification.provision) return pending('Classificação mensal ausente para ' + candidate.label + '.');

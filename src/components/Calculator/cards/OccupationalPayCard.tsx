@@ -1,21 +1,31 @@
 import React from 'react';
 import type { CalculatorState, CourtConfig } from '../../../types';
-import type { OccupationalPayInput, OccupationalTax } from '../../../types/occupationalPay';
-import { OCCUPATIONAL_LABELS, OCCUPATIONAL_RRA_KEY, occupationalConfirmationKey, usesCjfOccupationalRule } from '../../../services/agency/engine/modules/occupationalPayCalculations';
+import type { OccupationalPayEntry, OccupationalPayInput, OccupationalTax } from '../../../types/occupationalPay';
+import { OCCUPATIONAL_LABELS, occupationalConfirmationKey, occupationalRraKey, usesCjfOccupationalRule } from '../../../services/agency/engine/modules/occupationalPayCalculations';
 import { toReferenceMonthIndex } from '../referenceDateUtils';
 import { IrEaCompetencias } from '../IrEaCompetencias';
 import { IR_OPTIONS, IR_SUMMARY, TaxAdjustmentPanel, TaxChoices } from '../TaxAdjustmentPanel';
 
-export function OccupationalPayCard({ state, update, styles, courtConfig, competenciaReferencia, careerBasicSalary }: {
+export function OccupationalPayCard({ state, update, entryId = 'occupational-legacy', styles, courtConfig, competenciaReferencia, careerBasicSalary }: {
     state: CalculatorState;
-    update: (field: keyof CalculatorState, input: OccupationalPayInput) => void;
+    update: (field: keyof CalculatorState, input: any) => void;
+    entryId?: string;
     styles: any;
     courtConfig: CourtConfig;
     competenciaReferencia: string;
     careerBasicSalary?: number;
 }) {
-    const input = state.occupationalPay ?? { modality: '' };
-    const edit = (patch: Partial<OccupationalPayInput>) => update('occupationalPay', { ...input, ...patch });
+    const entries: OccupationalPayEntry[] = Array.isArray(state.occupationalPayEntries)
+        ? state.occupationalPayEntries
+        : state.occupationalPay ? [{ ...state.occupationalPay, id: 'occupational-legacy' }] : [];
+    const input = entries.find(entry => entry.id === entryId) ?? { id: entryId, modality: '' as const };
+    const edit = (patch: Partial<OccupationalPayInput>) => {
+        const next = entries.some(entry => entry.id === entryId)
+            ? entries.map(entry => entry.id === entryId ? { ...entry, ...patch } : entry)
+            : [...entries, { ...input, ...patch }];
+        update('occupationalPayEntries', next);
+        update('occupationalPay', entryId === 'occupational-legacy' ? { ...input, ...patch } : undefined);
+    };
     const tax = input.tax ?? 'mensal';
     const id = React.useId();
     const [open, setOpen] = React.useState(tax !== 'mensal');
@@ -27,12 +37,18 @@ export function OccupationalPayCard({ state, update, styles, courtConfig, compet
         ? { ...input, basicSalary: profile?.originBasicSalary }
         : autoBasicSalary === undefined ? input : { ...input, basicSalary: autoBasicSalary };
     const participating = !profile && (state.funprespParticipacao !== 'nao' || state.funprespFacul > 0 || (state.funprespFaculValor ?? 0) > 0);
-    const memory = state.occupationalPayMemory;
+    const memory = state.occupationalPayMemories?.find(item => item && 'entryId' in item && item.entryId === entryId)
+        ?? (state.occupationalPayMemory && 'entryId' in state.occupationalPayMemory && state.occupationalPayMemory.entryId === entryId
+            ? state.occupationalPayMemory : Array.isArray(state.occupationalPayEntries) ? undefined : state.occupationalPayMemory);
     const competence = `${state.anoRef}-${String(toReferenceMonthIndex(state.mesRef)).padStart(2, '0')}`;
-    const confirmationKey = occupationalConfirmationKey(effectiveInput, competence, courtConfig, profile);
+    const confirmationInputs = entries.map(entry => !profile && careerBasicSalary && careerBasicSalary > 0
+        ? { ...entry, basicSalary: careerBasicSalary }
+        : requisitioned ? { ...entry, basicSalary: profile?.originBasicSalary } : entry);
+    const confirmationKey = occupationalConfirmationKey(confirmationInputs.length ? confirmationInputs : [effectiveInput], competence, courtConfig, profile);
 
     return <div className="space-y-4">
         <p className="text-body-sm">Informe a modalidade reconhecida em laudo ou ato de concessão.</p>
+        <p className="text-body-xs">Cada cartão é um lançamento independente. Se repetir uma competência de origem, o valor integral desse mês será considerado em cada lançamento.</p>
         <div className={styles.field}>
             <label className={styles.label} htmlFor={id + '-modality'}>Grau ou modalidade reconhecida</label>
             <select className={styles.select ?? styles.input} id={id + '-modality'} value={input.modality}
@@ -61,7 +77,7 @@ export function OccupationalPayCard({ state, update, styles, courtConfig, compet
                 onChange={event => edit({ noFunprespOption: event.target.checked })} />
             Confirmo que não optei por incluir esta verba na base da Funpresp.
         </label>}
-        <TaxAdjustmentPanel open={open} onToggle={setOpen} summary={state.irEaCurrentYearKeys?.includes(OCCUPATIONAL_RRA_KEY) ? 'IR mensal · mesmo ano' : IR_SUMMARY[tax]}>
+        <TaxAdjustmentPanel open={open} onToggle={setOpen} summary={state.irEaCurrentYearKeys?.includes(occupationalRraKey(entryId)) ? 'IR mensal · mesmo ano' : IR_SUMMARY[tax]}>
             <TaxChoices title="Imposto de Renda (IR)" name={id + '-tax'} value={tax} options={IR_OPTIONS}
                 onChange={value => {
                     if (value === 'rra') setOpen(true);

@@ -222,16 +222,18 @@ export const ResultsSummary: React.FC<ResultsSummaryProps> = ({ state, resultRow
                     </>
                 )}
 
-                {state.occupationalPayMemory?.status === 'ready' && <details className="border-t border-neutral-200 py-4 dark:border-neutral-700">
-                    <summary className="cursor-pointer font-semibold">Memória de insalubridade</summary>
-                    <dl className="mt-2 space-y-2 text-body-sm">
-                        {occupationalPayAuditRows(state.occupationalPayMemory).map(([label, value], index) =>
-                            <div key={index} className="grid gap-1 sm:grid-cols-2">
-                                <dt className="font-medium">{label}</dt>
-                                <dd className="break-words">{value}</dd>
-                            </div>)}
-                    </dl>
-                </details>}
+                {(Array.isArray(state.occupationalPayMemories) ? state.occupationalPayMemories
+                    : state.occupationalPayMemory ? [state.occupationalPayMemory] : []).map((memory, memoryIndex, memories) =>
+                    memory.status === 'ready' && <details key={memory.entryId ?? memoryIndex} className="border-t border-neutral-200 py-4 dark:border-neutral-700">
+                        <summary className="cursor-pointer font-semibold">Memória de {memory.label.toLowerCase()}{memories.length > 1 ? ` · instância ${memoryIndex + 1}` : ''}</summary>
+                        <dl className="mt-2 space-y-2 text-body-sm">
+                            {occupationalPayAuditRows(memory).map(([label, value], index) =>
+                                <div key={index} className="grid gap-1 sm:grid-cols-2">
+                                    <dt className="font-medium">{label}</dt>
+                                    <dd className="break-words">{value}</dd>
+                                </div>)}
+                        </dl>
+                    </details>)}
                 {(state.pensionMemory || (state.irEaMemory && state.irEaMemory.status === 'ready')) && (
                     <div className="pt-6 border-t border-neutral-200 dark:border-neutral-700 space-y-4">
                         <h4 className="text-body font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-widest flex items-center gap-2">

@@ -18,7 +18,7 @@ import { toReferenceMonthIndex } from './referenceDateUtils';
 
 const isFederalJustice = (config: CourtConfig) => /^(cjf|trf[1-6])$/i.test(config.orgSlug ?? '');
 
-function occupationalSalaryDetails(state: CalculatorState, config: CourtConfig, careerBasicSalary?: number): PresetGrossLine[] {
+function occupationalSalaryDetails(state: CalculatorState, config: CourtConfig, careerBasicSalary?: number, instance?: PresetInstance): PresetGrossLine[] {
     const salaryLine = (label: string, value: number | undefined, unavailable: string): PresetGrossLine =>
         value !== undefined && Number.isFinite(value) && value > 0
             ? { label, value }
@@ -26,7 +26,10 @@ function occupationalSalaryDetails(state: CalculatorState, config: CourtConfig, 
 
     const profile = state.commissionProfile;
     if (!profile) {
-        const salary = careerBasicSalary && careerBasicSalary > 0 ? careerBasicSalary : state.occupationalPay?.basicSalary;
+        const input = state.occupationalPayEntries?.find(entry => entry.id === instance?.occupationalPayEntryId)
+            ?? (instance?.occupationalPayEntryId === 'occupational-legacy' ? state.occupationalPay : undefined)
+            ?? state.occupationalPay;
+        const salary = careerBasicSalary && careerBasicSalary > 0 ? careerBasicSalary : input?.basicSalary;
         return [salaryLine('Vencimento básico do cargo efetivo', salary,
             'Indisponível nos Dados Básicos')];
     }
@@ -204,7 +207,7 @@ export const PresetInstanceCard: React.FC<PresetInstanceCardProps> = ({
     const calculatedDetailLines = ((editor || ['decimo', 'substituicao', 'ferias', 'diarias'].includes(instance.presetId))
         && !calculationReady) || !dailiesPeriodReady ? [] : detailLines;
     const summaryLines = occupational
-        ? [...occupationalSalaryDetails(state, courtConfig, careerBasicSalary), ...calculatedDetailLines]
+        ? [...occupationalSalaryDetails(state, courtConfig, careerBasicSalary, instance), ...calculatedDetailLines]
         : calculatedDetailLines;
     // Os totais do 13º incluem o adiantamento. O cabeçalho mostra o saldo desta folha.
     const advanceDebit = instance.presetId === 'decimo' ? state.debitoPrimeiraParcela13 ?? 0 : 0;

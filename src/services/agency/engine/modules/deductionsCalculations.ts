@@ -9,7 +9,7 @@
 
 import type { AbateTetoMemory } from '../../../../types/constitutionalCeiling';
 import { resolveMonth } from '../../../config/monthlyRule';
-import { calculateOccupationalPay, OCCUPATIONAL_RRA_KEY } from './occupationalPayCalculations';
+import { calculateOccupationalPayEntries, occupationalRraKey } from './occupationalPayCalculations';
 import type { OccupationalPayMemory } from '../../../../types/occupationalPay';
 import { calculateGecc } from './geccCalculations';
 import type { GeccMemory } from '../../../../types/gecc';
@@ -50,6 +50,7 @@ export interface DeductionsResult {
     substitutionCalculatedEntries: CalculatedSubstitutionEntry[];
     geccMemory: GeccMemory;
     occupationalPayMemory?: OccupationalPayMemory;
+    occupationalPayMemories?: OccupationalPayMemory[];
     aqIr: number;
     aqPss: number;
     gratIr: number;
@@ -125,9 +126,11 @@ const getMarginalPssRate = (
  */
 export async function calculateDeductions(
     grossValue: number, params: IAgencyCalculationParams, abateTeto?: AbateTetoMemory,
-    occupationalPay = calculateOccupationalPay(params),
+    inputOccupationalMemories = calculateOccupationalPayEntries(params),
 ): Promise<DeductionsResult> {
-    if (occupationalPay?.status === 'pending') throw new Error(occupationalPay.reason);
+    const occupationalPending = inputOccupationalMemories.find(memory => memory.status === 'pending');
+    if (occupationalPending?.status === 'pending') throw new Error(occupationalPending.reason);
+    const occupationalPays = inputOccupationalMemories.filter((memory): memory is Extract<OccupationalPayMemory, { status: 'ready' }> => memory.status === 'ready');
     if (!params.commissionProfile) assertPensionRubricsReady(params);
     const config = requireAgencyConfig(params);
     const commission = params.commissionProfile ? resolveCommissionPay(params) : undefined;
@@ -145,9 +148,9 @@ export async function calculateDeductions(
     const gecc = calculateGecc(params);
     if (gecc.status === 'pending') throw new Error(`GECC: ${gecc.reason}`);
     const eaSources: IrEaSource[] = [
-        ...(occupationalPay?.tax === 'rra' ? [{
-            key: OCCUPATIONAL_RRA_KEY, value: occupationalPay.amount, competencias: occupationalPay.competenciasEA,
-        }] : []),
+        ...occupationalPays.filter(pay => pay.tax === 'rra').map(pay => ({
+            key: occupationalRraKey(pay.entryId), value: pay.amount, competencias: pay.competenciasEA,
+        })),
         ...gecc.entries.filter(entry => entry.isEA).map(entry => ({
             key: `gecc:${entry.id}`, value: entry.amount, competencias: entry.competenciasEA
         })),
@@ -177,8 +180,12 @@ export async function calculateDeductions(
         }
     }
     const currentEaKeys = new Set(classifiedEa.current.map(source => source.key));
-    const occupationalTax = currentEaKeys.has(OCCUPATIONAL_RRA_KEY) ? 'mensal' : occupationalPay?.tax;
-    const occupationalMensalBase = occupationalTax === 'mensal' ? occupationalPay?.amount ?? 0 : 0;
+    const occupationalTaxes = occupationalPays.map(pay => ({
+        pay,
+        tax: currentEaKeys.has(occupationalRraKey(pay.entryId)) ? 'mensal' as const : pay.tax,
+    }));
+    const occupationalMonthlyPays = occupationalTaxes.filter(item => item.tax === 'mensal').map(item => item.pay);
+    const occupationalMensalBase = occupationalMonthlyPays.reduce((sum, pay) => sum + pay.amount, 0);
     if (occupationalMensalBase > 0) {
         const metadata = config.historico_ir_metadata?.[params.tabelaIR];
         const version = metadata && resolveMonth([{
@@ -285,7 +292,7 @@ export async function calculateDeductions(
         const vacationPrincipal = params.commissionVacationPayInMonthly ?? 0;
         if (!Number.isFinite(vacationBase) || vacationBase < 0) throw new Error('INSS: base de férias inválida.');
         if (!Number.isFinite(vacationPrincipal) || vacationPrincipal < 0) throw new Error('INSS: remuneração de férias inválida.');
-        const occupationalInssBase = occupationalPay?.amount ?? 0;
+        const occupationalInssBase = occupationalPays.reduce((sum, pay) => sum + pay.amount, 0);
         rgpsMemory = calculateCommissionInss(params, monthlyBase + vacationBase + occupationalInssBase);
         if (occupationalInssBase > 0) {
             occupationalInss = roundPension(rgpsMemory.amount - calculateCommissionInss(params, monthlyBase + vacationBase).amount);
@@ -417,13 +424,23 @@ export async function calculateDeductions(
         ? roundPension(Math.min(Math.max(0, irMensal - taxWithoutIncome(occupationalMensalBase, occupationalInss)),
             Math.max(0, monthlyTaxBalance - geccIrMensal)))
         : 0;
-    const occupationalPayMemory = occupationalPay && {
-        ...occupationalPay,
-        tax: occupationalTax ?? occupationalPay.tax,
-        irMensal: occupationalIrMensal,
-        irEA: eaResult.entryTax[OCCUPATIONAL_RRA_KEY] ?? 0,
-        inss: occupationalInss,
-    };
+    const occupationalMonthlyIrAllocation = allocateIrEaCents(occupationalIrMensal, occupationalMonthlyPays.map(pay => ({
+        key: occupationalRraKey(pay.entryId), value: pay.amount,
+    })));
+    const occupationalInssAllocation = allocateIrEaCents(occupationalInss, occupationalPays.map(pay => ({
+        key: occupationalRraKey(pay.entryId), value: pay.amount,
+    })));
+    const occupationalPayMemories = occupationalTaxes.map(({ pay, tax }) => {
+        const key = occupationalRraKey(pay.entryId);
+        return {
+            ...pay,
+            tax,
+            irMensal: occupationalMonthlyIrAllocation[key] ?? 0,
+            irEA: eaResult.entryTax[key] ?? 0,
+            inss: occupationalInssAllocation[key] ?? 0,
+        };
+    });
+    const occupationalPayMemory = occupationalPayMemories.length === 1 ? occupationalPayMemories[0] : undefined;
 
     overtimeIrEA = Math.round(Object.entries(eaResult.entryTax).filter(([key]) => key.startsWith('he:')).reduce((sum, [, value]) => sum + value, 0) * 100) / 100;
     substitutionIrEA = Math.round(Object.entries(eaResult.entryTax).filter(([key]) => key.startsWith('subst:')).reduce((sum, [, value]) => sum + value, 0) * 100) / 100;
@@ -494,6 +511,7 @@ export async function calculateDeductions(
         substitutionCalculatedEntries: substitution.entries,
         geccMemory,
         occupationalPayMemory,
+        occupationalPayMemories,
         aqIr,
         aqPss,
         gratIr,

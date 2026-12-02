@@ -3,7 +3,7 @@ export type SecondThirteenthMode = 'excluir' | 'automatico' | 'manual';
 import type { IrEaContext, IrEaMemory, IrTableMetadata, CalculatedOvertimeEntry, CalculatedSubstitutionEntry } from './types/irEa';
 import type { PensionParticipation, PensionRetroEntry, PensionMemory } from './types/pension';
 import type { TransportIndemnityConfig, TransportIndemnityMemory } from './types/transportIndemnity';
-import type { AnalystC13SalaryConfig, CjfOccupationalConfig, FederalOccupationalConfig, OccupationalPayInput, OccupationalPayMemory, OccupationalPeriod } from './types/occupationalPay';
+import type { AnalystC13SalaryConfig, CjfOccupationalConfig, FederalOccupationalConfig, OccupationalPayEntry, OccupationalPayInput, OccupationalPayMemory, OccupationalPeriod } from './types/occupationalPay';
 import type { GeccConfig, GeccEntry, GeccMemory, FederalMaxBasicSalaryReference } from './types/gecc';
 export type { GeccConfig, GeccEntry, GeccMemory, GeccEntryMemory, GeccRuleVersion, FederalMaxBasicSalaryReference } from './types/gecc';
 import type { GaactaRulesConfig } from './types/gaacta';
@@ -399,7 +399,9 @@ export interface CalculatorState {
   transporteIndenizacaoMemory?: TransportIndemnityMemory;
   geccEntries?: GeccEntry[];
   occupationalPay?: OccupationalPayInput;
+  occupationalPayEntries?: OccupationalPayEntry[];
   occupationalPayMemory?: OccupationalPayMemory;
+  occupationalPayMemories?: OccupationalPayMemory[];
   geccValor?: number;
   geccMemory?: GeccMemory;
   // GAACTA (Resolução STM nº 397/2026)
@@ -714,6 +716,7 @@ export type CalculatedPayrollState = Pick<
   | 'geccValor'
   | 'geccMemory'
   | 'occupationalPayMemory'
+  | 'occupationalPayMemories'
   | 'gaactaValor'
   | 'gaactaBaseCalculo'
   | 'rubricasTax'
@@ -731,6 +734,7 @@ export const INITIAL_STATE: CalculatorState = {
   overtimeCalculatedEntries: [],
   substitutionCalculatedEntries: [],
   rubricasExtras: [],
+  occupationalPayEntries: [],
   overtimeEntries: [],
   substitutionEntries: [],
   dadosBancarios: { banco: '', agencia: '', conta: '' },

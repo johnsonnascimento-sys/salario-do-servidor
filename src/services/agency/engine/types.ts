@@ -2,7 +2,7 @@ import type { ThirteenthPayrollInput } from '../../../types/thirteenth';
 import type { IrEaContext } from '../../../types/irEa';
 import type { LicencaComposicaoBase } from '../../../types/licenca';
 import type { ExternalCommissionProfile } from '../../../types/commissionProfile';
-import type { OccupationalPayInput } from '../../../types/occupationalPay';
+import type { OccupationalPayEntry, OccupationalPayInput } from '../../../types/occupationalPay';
 import type { GeccEntry } from '../../../types/gecc';
 /**
  * Interface de Parametros de Calculo da Agencia
@@ -17,6 +17,7 @@ import type { PensionParticipation, PensionRetroEntry } from '../../../types/pen
 export interface IAgencyCalculationParams extends ICalculationParams {
     geccEntries?: GeccEntry[];
     occupationalPay?: OccupationalPayInput;
+    occupationalPayEntries?: OccupationalPayEntry[];
     abateTetoVersion?: 1;
     abateTetoComposicao?: Record<string, boolean>;
     abateTetoSubstitutionEstimate?: boolean;

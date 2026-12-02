@@ -13,6 +13,10 @@ export interface OccupationalPayInput {
     externalRgpsConfirmation?: string;
 }
 
+export interface OccupationalPayEntry extends OccupationalPayInput {
+    id: string;
+}
+
 export interface OccupationalPeriod {
     valid_from: string;
     valid_to: string | null;
@@ -41,9 +45,10 @@ export interface AnalystC13SalaryConfig {
     versions: Array<OccupationalPeriod & { amount: number }>;
 }
 
-export type OccupationalPayMemory = { status: 'pending'; reason: string }
+export type OccupationalPayMemory = { status: 'pending'; entryId?: string; reason: string }
     | {
         status: 'ready';
+        entryId?: string;
         months: OccupationalPayMonth[];
         modality: OccupationalModality;
         code: 'insalubridade' | 'raiosX';

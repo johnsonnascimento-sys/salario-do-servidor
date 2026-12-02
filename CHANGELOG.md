@@ -1,3 +1,9 @@
+## Instâncias de Insalubridade — 02/12/2026
+
+- O card Insalubridade pode ser repetido. Cada lançamento mantém modalidade, ajuste de IR, competências de origem e memória independentes; IR mensal e INSS são apurados sobre as bases agregadas e rateados por lançamento.
+- RRA usa uma chave por instância e conta competências de origem distintas conforme a regra compartilhada. O piloto do abate-teto soma as instâncias atuais pelo código da parcela. Snapshots antigos com campo singular migram para a coleção de instâncias.
+- A ajuda informa que cada instância representa o valor integral do mês; competências repetidas em instâncias distintas contam como créditos integrais adicionais. Resolução CJF nº 4/2008 e regras de incidência existentes permanecem aplicáveis.
+
 ## Insalubridade e trabalhos com raios X — 02/12/2026
 
 - O detalhamento do cálculo reúne os valores de vencimento por vínculo e mostra a referência do Analista Judiciário C13 na competência selecionada.
