@@ -12,6 +12,7 @@ import { RubricCardHeading } from './RubricCardHeading';
 import { RubricEditorDialog, type RubricEditorControls } from './RubricEditorDialog';
 import { PresetGrossLine, PresetInstance, PredefinedRubricId, MULTI_INSTANCE_PRESETS, roundCurrency } from './dynamicPayrollForm.helpers';
 import { CalculatorState, CourtConfig, OvertimeEntry, SubstitutionEntry } from '../../types';
+import { usesCjfOccupationalRule } from '../../services/agency/engine/modules/occupationalPayCalculations';
 
 const isFederalJustice = (config: CourtConfig) => /^(cjf|trf[1-6])$/i.test(config.orgSlug ?? '');
 
@@ -40,6 +41,7 @@ interface PresetInstanceCardProps {
     updateOvertimeEntry: (id: string, patch: Partial<OvertimeEntry>) => void;
     updateSubstitutionEntry: (id: string, patch: Partial<SubstitutionEntry>) => void;
     courtConfig: CourtConfig;
+    careerBasicSalary?: number;
     lines: PresetGrossLine[];
     calculationReady?: boolean;
     calculationPending?: boolean;
@@ -152,6 +154,7 @@ export const PresetInstanceCard: React.FC<PresetInstanceCardProps> = ({
     updateOvertimeEntry,
     updateSubstitutionEntry,
     courtConfig,
+    careerBasicSalary,
     lines,
     calculationReady = false,
     calculationPending = false,
@@ -211,6 +214,12 @@ export const PresetInstanceCard: React.FC<PresetInstanceCardProps> = ({
                 <span className="mt-2 block">A GAE e a GAS correspondem a 35% do vencimento básico, conforme os arts. 16, § 1º, e 17, § 1º, da Lei nº 11.416/2006.</span>
                 <span className="mt-2 block">Use Personalizar cálculo para conferir a composição da base e os ajustes aplicados.</span>
             </> : instance.presetId === 'substituicao' ? <span className="mt-2 block">Para cada função, informe a quantidade, adicione períodos ou marque dias avulsos no calendário. Períodos podem atravessar meses e incluem o primeiro e o último dia. Consulte Ver detalhamento do cálculo para conferir os dias e a tabela aplicada a cada mês.</span> : null}
+            {instance.presetId === 'insalubridade' && <>
+                {usesCjfOccupationalRule(courtConfig) && <p>A insalubridade não se incorpora aos proventos de aposentadoria. Se também tiver direito à periculosidade, lance só o adicional escolhido.</p>}
+                <p>A parcela fica fora do PSS.</p>
+                {usesCjfOccupationalRule(courtConfig) && state.commissionProfile?.kind === 'exclusive_cj' &&
+                    <p>O INSS é apurado na base mensal do cargo em comissão.</p>}
+            </>}
             {transport && <>
                 <span className="mt-2 block">{headerInfo.normBadge || 'Não há norma cadastrada e vigente para esta competência.'}</span>
                 <span className="mt-2 block">{courtConfig.transportIndemnity?.info}</span>
@@ -241,6 +250,7 @@ export const PresetInstanceCard: React.FC<PresetInstanceCardProps> = ({
                 updateOvertimeEntry={updateOvertimeEntry}
                 updateSubstitutionEntry={updateSubstitutionEntry}
                 courtConfig={courtConfig}
+                careerBasicSalary={careerBasicSalary}
             />
 
             {!thirteenthEditing && !vacationEditing && !dailiesEditing && <PresetGrossSummary compact={Boolean(editor) || ['hora_extra', 'indenizacao_transporte', 'decimo', 'substituicao', 'ferias', 'diarias'].includes(instance.presetId)} lines={((editor || ['decimo', 'substituicao', 'ferias', 'diarias'].includes(instance.presetId)) && !calculationReady) || !dailiesPeriodReady ? [] : detailLines}>

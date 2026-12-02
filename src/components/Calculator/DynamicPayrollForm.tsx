@@ -689,6 +689,7 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
                             updateOvertimeEntry={updateOvertimeEntry}
                             updateSubstitutionEntry={updateSubstitutionEntry}
                             courtConfig={courtConfig}
+                            careerBasicSalary={state.commissionProfile ? undefined : baseVencimento}
                             lines={getPresetGrossLines(instance)}
                             calculationPending={state.abateTetoMemory?.status === 'pending'}
                             calculationReady={calculationReady}

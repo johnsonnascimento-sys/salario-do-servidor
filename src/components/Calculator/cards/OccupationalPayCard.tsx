@@ -63,8 +63,6 @@ export function OccupationalPayCard({ state, update, styles, courtConfig, compet
                 onChange={event => edit({ requisitionConfirmed: event.target.checked })} />
             O ato de concessão reconhece o vínculo como requisitado.
         </label>}
-        {cjf && <p className="text-body-xs">A insalubridade não se incorpora aos proventos de aposentadoria. Se também tiver direito à periculosidade, lance só o adicional escolhido.</p>}
-        <p className="text-body-xs">A parcela fica fora do PSS.{exclusive ? ' O INSS é apurado na base mensal do cargo em comissão.' : ''}</p>
         {requisitioned && profile.pensionRegime === 'rgps' && <label className={styles.checkboxLabel}>
             <input type="checkbox" className={styles.checkbox} checked={input.externalRgpsConfirmation === confirmationKey}
                 onChange={event => edit({ externalRgpsConfirmation: event.target.checked ? confirmationKey : undefined })} />

@@ -1,5 +1,6 @@
 ## Insalubridade e trabalhos com raios X — 02/12/2026
 
+- O editor de Créditos Eventuais exibe o vencimento dos Dados Básicos. Os avisos sobre aposentadoria, periculosidade e PSS ficam na Ajuda do card.
 - Removida a digitação da base do card para servidor de carreira; o vencimento básico vem dos Dados Básicos em todos os órgãos. Para requisitado, o card exibe o vencimento de origem informado nos Dados Básicos do vínculo.
 - Incluídos card, cálculo por agência, ajuste de IR, memória e exportações para as competências cobertas desde 02/2025. Lei nº 8.270/1991, art. 12, I e §§ 2º e 3º, e Lei nº 8.112/1990, art. 68, § 1º. PSS excluído conforme o recorte do art. 4º, § 1º, VII e XXII da Lei nº 10.887/2004.
 - A Justiça Federal aplica a Resolução CJF nº 4/2008, arts. 32 a 41, e a série salarial do Analista C13, com mudança em 07/2026 pelo Anexo I da Lei nº 15.293/2025. O catálogo também registra a alteração de perícia da Resolução CJF nº 988/2026.
