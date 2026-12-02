@@ -247,7 +247,11 @@ export const PresetInstanceCard: React.FC<PresetInstanceCardProps> = ({
                 <span className="mt-2 block">Use Personalizar cálculo para conferir a composição da base e os ajustes aplicados.</span>
             </> : instance.presetId === 'substituicao' ? <span className="mt-2 block">Para cada função, informe a quantidade, adicione períodos ou marque dias avulsos no calendário. Períodos podem atravessar meses e incluem o primeiro e o último dia. Consulte Ver detalhamento do cálculo para conferir os dias e a tabela aplicada a cada mês.</span> : null}
             {instance.presetId === 'insalubridade' && <>
-                {usesCjfOccupationalRule(courtConfig) && <p>A insalubridade não se incorpora aos proventos de aposentadoria. Se também tiver direito à periculosidade, lance só o adicional escolhido.</p>}
+                {usesCjfOccupationalRule(courtConfig) ? <>
+                    <p>Informe o grau ou a modalidade de Raios X/substâncias radioativas reconhecida em laudo e ato de concessão. Os percentuais são 5%, 10% ou 20% para os graus mínimo, médio ou máximo; para Raios X ou substâncias radioativas, 10%.</p>
+                    <p>A base é o vencimento básico do cargo efetivo, mesmo durante FC/CJ. Para requisitado, considera-se o vencimento básico do cargo ou emprego de origem, limitado ao vencimento básico de referência do Analista Judiciário C13; para ocupante exclusivamente de cargo em comissão, usa-se essa referência C13.</p>
+                    <p>A concessão depende do exercício e de laudo pericial e ato pertinentes. A parcela cessa ou pode ser revista quando mudarem os riscos ou as condições de trabalho. Insalubridade e periculosidade não podem ser acumuladas: se houver direito a ambas, escolha uma. A insalubridade não se incorpora aos proventos de aposentadoria.</p>
+                </> : <p>Se também tiver direito à periculosidade, lance só o adicional escolhido.</p>}
                 <p>A parcela fica fora do PSS.</p>
                 {usesCjfOccupationalRule(courtConfig) && state.commissionProfile?.kind === 'exclusive_cj' &&
                     <p>O INSS é apurado na base mensal do cargo em comissão.</p>}
