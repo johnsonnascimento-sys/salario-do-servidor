@@ -61,26 +61,21 @@ export function OccupationalPayCard({ state, update, styles, courtConfig, compet
                 onChange={event => edit({ noFunprespOption: event.target.checked })} />
             Confirmo que não optei por incluir esta verba na base da Funpresp.
         </label>}
-        <label className={styles.checkboxLabel}>
-            <input type="checkbox" className={styles.checkbox} checked={input.competenciasEA !== undefined}
-                onChange={event => edit({ competenciasEA: event.target.checked ? [] : undefined, historicalCeilingConfirmation: undefined })} />
-            Calcular meses de origem
-        </label>
-        {input.competenciasEA !== undefined && <>
-            <p className="text-body-xs">Informe os meses integrais reconhecidos no mesmo grau e com o mesmo vencimento. Cada mês usa a regra e o limite vigentes.</p>
-            <IrEaCompetencias compact tipo="rubrica" value={input.competenciasEA} maxOriginMonth={competence}
-                onChange={competenciasEA => edit({ competenciasEA, historicalCeilingConfirmation: undefined })} suggestNextMonth={false}
-                styles={styles} competenciaReferencia={competenciaReferencia} />
-            {courtConfig.powerName === 'PJU' && input.competenciasEA.some(month => month !== competence) && <label className={styles.checkboxLabel}>
-                <input type="checkbox" className={styles.checkbox} checked={input.historicalCeilingConfirmation === confirmationKey}
-                    onChange={event => edit({ historicalCeilingConfirmation: event.target.checked ? confirmationKey : undefined })} />
-                Conferi o teto nas competências de origem e os valores são devidos integralmente.
-            </label>}
-        </>}
         <TaxAdjustmentPanel open={open} onToggle={setOpen} summary={state.irEaCurrentYearKeys?.includes(OCCUPATIONAL_RRA_KEY) ? 'IR mensal · mesmo ano' : IR_SUMMARY[tax]}>
             <TaxChoices title="Imposto de Renda (IR)" name={id + '-tax'} value={tax} options={IR_OPTIONS}
-                onChange={value => edit({ tax: value as OccupationalTax })} />
-            {tax === 'rra' && <p className="text-body-xs">Preencha os meses em Calcular meses de origem. O regime de IR não muda o valor bruto apurado.</p>}
+                onChange={value => edit({ tax: value as OccupationalTax,
+                    competenciasEA: value === 'rra' && input.competenciasEA === undefined ? [] : input.competenciasEA })} />
+            {(tax === 'rra' || input.competenciasEA !== undefined) && <>
+                <p className="text-body-xs">Informe cada competência de origem em que a parcela foi reconhecida. O regime de IR não muda o valor bruto apurado.</p>
+                <IrEaCompetencias compact tipo="rubrica" value={input.competenciasEA ?? []}
+                    onChange={competenciasEA => edit({ competenciasEA, historicalCeilingConfirmation: undefined })} suggestNextMonth={false}
+                    styles={styles} competenciaReferencia={competenciaReferencia} />
+                {courtConfig.powerName === 'PJU' && input.competenciasEA?.some(month => month !== competence) && <label className={styles.checkboxLabel}>
+                    <input type="checkbox" className={styles.checkbox} checked={input.historicalCeilingConfirmation === confirmationKey}
+                        onChange={event => edit({ historicalCeilingConfirmation: event.target.checked ? confirmationKey : undefined })} />
+                    Conferi o teto nas competências de origem e os valores são devidos integralmente.
+                </label>}
+            </>}
             {tax === 'excluir' && <div>
                 <label htmlFor={id + '-exclusion'} className={styles.label}>Documento que fundamenta a exclusão de IR</label>
                 <input id={id + '-exclusion'} className={styles.input} value={input.exclusionReference ?? ''}
