@@ -13,8 +13,34 @@ import { RubricEditorDialog, type RubricEditorControls } from './RubricEditorDia
 import { PresetGrossLine, PresetInstance, PredefinedRubricId, MULTI_INSTANCE_PRESETS, roundCurrency } from './dynamicPayrollForm.helpers';
 import { CalculatorState, CourtConfig, OvertimeEntry, SubstitutionEntry } from '../../types';
 import { usesCjfOccupationalRule } from '../../services/agency/engine/modules/occupationalPayCalculations';
+import { resolveMonth } from '../../services/config/monthlyRule';
+import { toReferenceMonthIndex } from './referenceDateUtils';
 
 const isFederalJustice = (config: CourtConfig) => /^(cjf|trf[1-6])$/i.test(config.orgSlug ?? '');
+
+function occupationalSalaryDetails(state: CalculatorState, config: CourtConfig, careerBasicSalary?: number): PresetGrossLine[] {
+    const salaryLine = (label: string, value: number | undefined, unavailable: string): PresetGrossLine =>
+        value !== undefined && Number.isFinite(value) && value > 0
+            ? { label, value }
+            : { label, value: 0, displayValue: unavailable };
+
+    const profile = state.commissionProfile;
+    if (!profile) {
+        const salary = careerBasicSalary && careerBasicSalary > 0 ? careerBasicSalary : state.occupationalPay?.basicSalary;
+        return [salaryLine('Vencimento básico do cargo efetivo', salary,
+            'Indisponível nos Dados Básicos')];
+    }
+    if (!usesCjfOccupationalRule(config)) return [];
+
+    const month = String(toReferenceMonthIndex(state.mesRef)).padStart(2, '0');
+    const reference = resolveMonth(config.analystC13Salary?.versions, `${state.anoRef}-${month}`);
+    const referenceLabel = profile.kind === 'external' ? 'Limite do Analista Judiciário C13' : 'Vencimento básico do Analista Judiciário C13';
+    const referenceLine = salaryLine(`${referenceLabel} · ${month}/${state.anoRef}`, reference?.amount, 'Indisponível nesta competência');
+    if (profile.kind !== 'external') return [referenceLine];
+
+    return [salaryLine('Vencimento básico do cargo ou emprego de origem', profile.originBasicSalary,
+        'Preencha o vencimento de origem do vínculo'), referenceLine];
+}
 
 interface PresetInstanceCardProps {
     instance: PresetInstance;
@@ -174,6 +200,12 @@ export const PresetInstanceCard: React.FC<PresetInstanceCardProps> = ({
     const net = cardLines.find(line => line.cardAmount === 'net')?.value;
     const alimony = instance.presetId === 'pensao';
     const detailLines = alimony && editor ? cardLines.filter(line => line !== cardAmount) : lines;
+    const occupational = instance.presetId === 'insalubridade';
+    const calculatedDetailLines = ((editor || ['decimo', 'substituicao', 'ferias', 'diarias'].includes(instance.presetId))
+        && !calculationReady) || !dailiesPeriodReady ? [] : detailLines;
+    const summaryLines = occupational
+        ? [...occupationalSalaryDetails(state, courtConfig, careerBasicSalary), ...calculatedDetailLines]
+        : calculatedDetailLines;
     // Os totais do 13º incluem o adiantamento. O cabeçalho mostra o saldo desta folha.
     const advanceDebit = instance.presetId === 'decimo' ? state.debitoPrimeiraParcela13 ?? 0 : 0;
     const amountForPayroll = (value: number) => advanceDebit ? roundCurrency(value - advanceDebit) : value;
@@ -253,7 +285,7 @@ export const PresetInstanceCard: React.FC<PresetInstanceCardProps> = ({
                 careerBasicSalary={careerBasicSalary}
             />
 
-            {!thirteenthEditing && !vacationEditing && !dailiesEditing && <PresetGrossSummary compact={Boolean(editor) || ['hora_extra', 'indenizacao_transporte', 'decimo', 'substituicao', 'ferias', 'diarias'].includes(instance.presetId)} lines={((editor || ['decimo', 'substituicao', 'ferias', 'diarias'].includes(instance.presetId)) && !calculationReady) || !dailiesPeriodReady ? [] : detailLines}>
+            {!thirteenthEditing && !vacationEditing && !dailiesEditing && <PresetGrossSummary compact={Boolean(editor) || occupational || ['hora_extra', 'indenizacao_transporte', 'decimo', 'substituicao', 'ferias', 'diarias'].includes(instance.presetId)} lines={summaryLines}>
                 {calculationReady && dailiesPeriodReady && instance.presetId === 'diarias' && <DailiesCalculationNotes state={state} config={courtConfig} />}
                 {calculationReady && instance.presetId === 'decimo' && state.pensionMemory?.thirteenth && <SharedPensionSummary memory={state.pensionMemory} rubricas={state.rubricasExtras} scope="thirteenth" embedded />}
             </PresetGrossSummary>}

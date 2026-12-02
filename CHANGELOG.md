@@ -1,5 +1,6 @@
 ## Insalubridade e trabalhos com raios X — 02/12/2026
 
+- O detalhamento do cálculo reúne os valores de vencimento por vínculo e mostra a referência do Analista Judiciário C13 na competência selecionada.
 - O editor de Créditos Eventuais exibe o vencimento dos Dados Básicos. Os avisos sobre aposentadoria, periculosidade e PSS ficam na Ajuda do card.
 - Removida a digitação da base do card para servidor de carreira; o vencimento básico vem dos Dados Básicos em todos os órgãos. Para requisitado, o card exibe o vencimento de origem informado nos Dados Básicos do vínculo.
 - Incluídos card, cálculo por agência, ajuste de IR, memória e exportações para as competências cobertas desde 02/2025. Lei nº 8.270/1991, art. 12, I e §§ 2º e 3º, e Lei nº 8.112/1990, art. 68, § 1º. PSS excluído conforme o recorte do art. 4º, § 1º, VII e XXII da Lei nº 10.887/2004.

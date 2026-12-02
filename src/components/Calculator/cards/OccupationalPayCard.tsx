@@ -21,10 +21,8 @@ export function OccupationalPayCard({ state, update, styles, courtConfig, compet
     const [open, setOpen] = React.useState(tax !== 'mensal');
     const cjf = usesCjfOccupationalRule(courtConfig);
     const profile = state.commissionProfile;
-    const exclusive = cjf && profile?.kind === 'exclusive_cj';
     const requisitioned = cjf && profile?.kind === 'external';
     const autoBasicSalary = !profile && careerBasicSalary !== undefined && careerBasicSalary > 0 ? careerBasicSalary : undefined;
-    const basicSalary = requisitioned ? profile?.originBasicSalary : autoBasicSalary ?? input.basicSalary;
     const effectiveInput = requisitioned
         ? { ...input, basicSalary: profile?.originBasicSalary }
         : autoBasicSalary === undefined ? input : { ...input, basicSalary: autoBasicSalary };
@@ -48,16 +46,6 @@ export function OccupationalPayCard({ state, update, styles, courtConfig, compet
                 <option value="xray">{OCCUPATIONAL_LABELS.xray}</option>
             </select>
         </div>
-        {exclusive ? <p className="text-body-sm">Cargo em comissão sem vínculo efetivo: a base é o vencimento básico do Analista Judiciário C13 na competência.</p>
-            : requisitioned ? <div className={styles.field}>
-                <p className={styles.label}>Vencimento básico do cargo ou emprego de origem</p>
-                <p className="text-body-sm">{basicSalary && basicSalary > 0 ? new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(basicSalary) : 'Preencha nos Dados Básicos do vínculo.'}</p>
-                <p className="text-body-xs">A base fica limitada ao vencimento básico do Analista Judiciário C13 da competência.</p>
-            </div> : <div className={styles.field}>
-                <p className={styles.label}>Vencimento básico do cargo efetivo</p>
-                <p className="text-body-sm">{basicSalary && basicSalary > 0 ? new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(basicSalary) : 'Indisponível nos Dados Básicos para o cargo e a competência selecionados.'}</p>
-                {basicSalary && basicSalary > 0 && <p className="text-body-xs">Obtido dos Dados Básicos para o cargo e a competência selecionados.</p>}
-            </div>}
         {requisitioned && <label className={styles.checkboxLabel}>
             <input type="checkbox" className={styles.checkbox} checked={input.requisitionConfirmed === true}
                 onChange={event => edit({ requisitionConfirmed: event.target.checked })} />
