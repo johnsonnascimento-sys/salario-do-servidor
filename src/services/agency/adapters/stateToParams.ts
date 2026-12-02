@@ -3,6 +3,8 @@ import { CalculatorState, CourtConfig } from '../../../types';
 import { IAgencyCalculationParams } from '../engine/types';
 import { resolveAtsRubrics } from '../engine/modules/atsCalculations';
 import { applyCommissionProfile } from '../engine/modules/commissionContext';
+import { usesCjfOccupationalRule } from '../engine/modules/occupationalPayCalculations';
+import { getTablesForPeriod } from '../../../utils/calculations';
 
 /**
  * Adaptador: Converte estado React para parâmetros do motor de cálculo da agência.
@@ -19,6 +21,12 @@ export function mapStateToAgencyParams(
     state = splitCompensatoryLeaveInputs(state);
     const ats = resolveAtsRubrics(state.rubricasExtras, { ...state, agencyConfig });
     const competencia = `${state.anoRef}-${String(['JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO', 'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'].indexOf(state.mesRef.toUpperCase()) + 1).padStart(2, '0')}`;
+    const occupationalCareerSalary = state.occupationalPay && !state.commissionProfile && usesCjfOccupationalRule(agencyConfig, orgSlug)
+        ? getTablesForPeriod(state.periodo, agencyConfig).salario[state.cargo]?.[state.padrao]
+        : undefined;
+    const occupationalPay = state.occupationalPay && occupationalCareerSalary !== undefined && occupationalCareerSalary > 0
+        ? { ...state.occupationalPay, basicSalary: occupationalCareerSalary }
+        : state.occupationalPay;
     return applyCommissionProfile({
         // Base (ICalculationParams)
         grossSalary: 0, // Ignorado pelo JMU (calcula de cargo/padrao)
@@ -33,7 +41,7 @@ export function mapStateToAgencyParams(
         otherDeductions: 0,
         rubricasExtras: ats.rubricas,
         geccEntries: state.geccEntries,
-        occupationalPay: state.occupationalPay,
+        occupationalPay,
         atsCalculationError: ats.error,
 
         // Agency Slug
