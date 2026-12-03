@@ -1,3 +1,7 @@
+## Insalubridade — 03/12/2026
+
+- Padroniza a seção **Funpresp** do card de Insalubridade com o mesmo layout simplificado da VPNI e da Periculosidade, permitindo marcar **Incluir na base da Funpresp** na folha mensal sem exigir protocolo ou data (Lei nº 12.618/2012, art. 16, § 1º).
+
 ## Adicional de periculosidade — 03/12/2026
 
 - Simplifica a inclusão facultativa de Periculosidade na Funpresp para seguir o padrão visual do módulo de VPNI: ao marcar **Incluir na base da Funpresp**, o valor mensal do adicional integra diretamente a base compartilhada da Funpresp, sem exigir data de protocolo, referência documental ou valor elegível parcial (Lei nº 12.618/2012, art. 16, § 1º). A apuração compartilhada preserva a base de PSS.

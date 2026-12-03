@@ -114,9 +114,9 @@ export function calculateOccupationalPay(params: IAgencyCalculationParams): Occu
     if (!paymentRule?.incomeTaxSource?.trim()) return pending('Falta regra federal de tributação vigente na competência da folha.');
     const funpresp = link === 'effective' && ((params.funprespParticipacao ?? 'nao') !== 'nao' ||
         params.funprespFacul > 0 || (params.funprespFaculValor ?? 0) > 0);
-    const includeDangerInFunpresp = danger && funpresp && input.noFunprespOption === false;
-    if (funpresp && (!paymentRule.funprespSource?.trim() || (input.noFunprespOption !== true && !includeDangerInFunpresp))) {
-        return pending('Confirme se a opção de incluir esta verba na Funpresp está ausente. A opção pela inclusão exige apuração própria.');
+    const includeInFunpresp = funpresp && !historical && input.noFunprespOption === false;
+    if (funpresp && (!paymentRule.funprespSource?.trim() || (input.noFunprespOption !== true && !includeInFunpresp))) {
+        return pending('Confirme se a opção de incluir esta verba na Funpresp está ausente ou marque a inclusão mensal.');
     }
     if (params.ferias1_3 > 0 || params.feriasAntecipadas || params.thirteenthPayroll !== undefined ||
         (params.tipoCalculo && params.tipoCalculo !== 'comum') ||
@@ -158,7 +158,7 @@ export function calculateOccupationalPay(params: IAgencyCalculationParams): Occu
             salaryReference: reference && { amount: reference.amount, source: reference.source }, pssSource: federal.pssSource });
     }
     const amount = round(months.reduce((sum, month) => sum + month.amount, 0));
-    const funprespOption: Extract<OccupationalPayMemory, { status: 'ready' }>['funprespOption'] = includeDangerInFunpresp
+    const funprespOption: Extract<OccupationalPayMemory, { status: 'ready' }>['funprespOption'] = includeInFunpresp
         ? { amount }
         : undefined;
     return {

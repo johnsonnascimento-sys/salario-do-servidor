@@ -4,7 +4,8 @@ import type { OccupationalPayEntry, OccupationalPayInput, OccupationalTax } from
 import { OCCUPATIONAL_LABELS, occupationalConfirmationKey, occupationalRraKey, usesCjfOccupationalRule } from '../../../services/agency/engine/modules/occupationalPayCalculations';
 import { toReferenceMonthIndex } from '../referenceDateUtils';
 import { IrEaCompetencias } from '../IrEaCompetencias';
-import { IR_OPTIONS, IR_SUMMARY, TaxAdjustmentPanel, TaxChoices } from '../TaxAdjustmentPanel';
+import { FunprespClassification } from '../PensionRubricFields';
+import { funprespCheckboxClass, FunprespAdjustment, IR_OPTIONS, IR_SUMMARY, TaxAdjustmentPanel, TaxChoices } from '../TaxAdjustmentPanel';
 
 export function OccupationalPayCard({ state, update, entryId = 'occupational-legacy', styles, courtConfig, competenciaReferencia, careerBasicSalary }: {
     state: CalculatorState;
@@ -37,6 +38,7 @@ export function OccupationalPayCard({ state, update, entryId = 'occupational-leg
         ? { ...input, basicSalary: profile?.originBasicSalary }
         : autoBasicSalary === undefined ? input : { ...input, basicSalary: autoBasicSalary };
     const participating = !profile && (state.funprespParticipacao !== 'nao' || state.funprespFacul > 0 || (state.funprespFaculValor ?? 0) > 0);
+    const includedInFunpresp = input.noFunprespOption === false;
     const memory = state.occupationalPayMemories?.find(item => item && 'entryId' in item && item.entryId === entryId)
         ?? (state.occupationalPayMemory && 'entryId' in state.occupationalPayMemory && state.occupationalPayMemory.entryId === entryId
             ? state.occupationalPayMemory : Array.isArray(state.occupationalPayEntries) ? undefined : state.occupationalPayMemory);
@@ -72,11 +74,6 @@ export function OccupationalPayCard({ state, update, entryId = 'occupational-leg
                 onChange={event => edit({ externalRgpsConfirmation: event.target.checked ? confirmationKey : undefined })} />
             Confirmo que o INSS documentado na etapa Previdência considera esta parcela.
         </label>}
-        {participating && <label className={styles.checkboxLabel}>
-            <input type="checkbox" className={styles.checkbox} checked={input.noFunprespOption === true}
-                onChange={event => edit({ noFunprespOption: event.target.checked })} />
-            Confirmo que não optei por incluir esta verba na base da Funpresp.
-        </label>}
         <TaxAdjustmentPanel open={open} onToggle={setOpen} summary={state.irEaCurrentYearKeys?.includes(occupationalRraKey(entryId)) ? 'IR mensal · mesmo ano' : IR_SUMMARY[tax]}>
             <TaxChoices title="Imposto de Renda (IR)" name={id + '-tax'} value={tax} options={IR_OPTIONS}
                 onChange={value => {
@@ -95,6 +92,29 @@ export function OccupationalPayCard({ state, update, entryId = 'occupational-leg
                 <input id={id + '-exclusion'} className={styles.input} value={input.exclusionReference ?? ''}
                     onChange={event => edit({ exclusionReference: event.target.value })} />
             </div>}
+            <FunprespAdjustment expanded={includedInFunpresp}>
+                <FunprespClassification>
+                    <label className={styles.label}>Natureza da verba
+                        <input className={styles.input} type="text"
+                            value={input.modality ? OCCUPATIONAL_LABELS[input.modality] : 'Adicional de insalubridade'} readOnly />
+                    </label>
+                </FunprespClassification>
+                <label className={styles.checkboxLabel}>
+                    <input type="checkbox" className={funprespCheckboxClass} checked={includedInFunpresp}
+                        disabled={!participating}
+                        onChange={event => edit({ noFunprespOption: !event.target.checked })} />
+                    <span>Incluir na base da Funpresp</span>
+                </label>
+                {!participating && <p className="text-body-xs">A participação na Funpresp é informada na etapa Previdência.</p>}
+                {participating && includedInFunpresp && state.funprespParticipacao === 'vinculado' && (
+                    <p className="text-body-xs">Confira o salário de participação informado na etapa Previdência.</p>
+                )}
+                {participating && input.noFunprespOption === undefined &&
+                    <button type="button" className="min-h-11 text-body-xs font-semibold underline"
+                        onClick={() => edit({ noFunprespOption: true })}>
+                        Confirmar sem inclusão na Funpresp
+                    </button>}
+            </FunprespAdjustment>
         </TaxAdjustmentPanel>
         {memory?.status === 'pending' && <p role="status" className="text-body-sm text-warning-700">{memory.reason}</p>}
     </div>;
