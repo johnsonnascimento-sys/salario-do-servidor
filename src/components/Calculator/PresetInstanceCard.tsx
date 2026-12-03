@@ -252,8 +252,15 @@ export const PresetInstanceCard: React.FC<PresetInstanceCardProps> = ({
                 <span className="mt-2 block">Use Personalizar cálculo para conferir a composição da base e os ajustes aplicados.</span>
             </> : instance.presetId === 'substituicao' ? <span className="mt-2 block">Para cada função, informe a quantidade, adicione períodos ou marque dias avulsos no calendário. Períodos podem atravessar meses e incluem o primeiro e o último dia. Consulte Ver detalhamento do cálculo para conferir os dias e a tabela aplicada a cada mês.</span> : null}
             {instance.presetId === 'periculosidade' && <>
-                <p>Se houver direito a Insalubridade e Periculosidade na mesma competência, lance somente o adicional escolhido.</p>
-                <p>A base é o vencimento do cargo efetivo em Dados básicos. A apuração usa IR mensal.</p>
+                {usesCjfOccupationalRule(courtConfig) ? <>
+                    <p>O adicional corresponde a 10% sobre o vencimento básico do cargo efetivo em Dados básicos (art. 12, II e § 3º, da Lei nº 8.270/1991).</p>
+                    <p>Na CJF, a concessão depende do exercício e de laudo pericial e ato pertinentes, cessando ou podendo ser revista quando mudarem os riscos ou as condições de trabalho (Resolução CJF nº 4/2008).</p>
+                    <p>Insalubridade e periculosidade não podem ser acumuladas na mesma competência: se houver direito a ambas, lance somente o adicional escolhido (art. 68, §§ 1º e 2º, da Lei nº 8.112/1990). O adicional não se incorpora aos proventos de aposentadoria.</p>
+                </> : <>
+                    <p>Se houver direito a Insalubridade e Periculosidade na mesma competência, lance somente o adicional escolhido (art. 68, §§ 1º e 2º, da Lei nº 8.112/1990).</p>
+                    <p>A base é o vencimento do cargo efetivo em Dados básicos (10%, art. 12, II e § 3º, da Lei nº 8.270/1991).</p>
+                </>}
+                <p>A apuração usa IR mensal e fica fora do PSS na ausência de opção de inclusão.</p>
             </>}
             {instance.presetId === 'insalubridade' && <>
                 {usesCjfOccupationalRule(courtConfig) ? <>

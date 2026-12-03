@@ -4,7 +4,7 @@ As regras comuns estão em [PROJECT_RULES.md](../../../PROJECT_RULES.md).
 
 ## Folha mensal
 
-O recorte inicial abrange a folha mensal integral de servidores efetivos da JMU, com cobertura a partir de 02/2025 e habilitação por órgão. A inclusão do card lança o adicional na competência da folha. A cobertura do simulador é distinta dos efeitos legais gerais da Lei nº 8.270/1991. Apuração proporcional, retroativos, vínculos externos e cargos em comissão sem vínculo exigem apuração própria.
+O recorte inicial abrange a folha mensal integral de servidores efetivos da JMU e da CJF, com cobertura a partir de 02/2025 e habilitação por órgão. A inclusão do card lança o adicional na competência da folha. A cobertura do simulador é distinta dos efeitos legais gerais da Lei nº 8.270/1991 e da Resolução CJF nº 4/2008. Apuração proporcional, retroativos, vínculos externos e cargos em comissão sem vínculo exigem apuração própria.
 
 O motor aplica 10% sobre o vencimento do cargo efetivo em Dados básicos, conforme o art. 12, II e § 3º, da [Lei nº 8.270/1991](https://www.planalto.gov.br/ccivil_03/leis/l8270compilado.htm). O percentual e as fontes vêm de `global_config.periculosidade_pay` por competência. A chave `periculosidade_activation` em `org_config.configuration` habilita o card. Sem habilitação, vencimento ou regra válida, o motor mantém a apuração pendente.
 
