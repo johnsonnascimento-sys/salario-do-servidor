@@ -4,7 +4,7 @@ As regras comuns estão em [PROJECT_RULES.md](../../../PROJECT_RULES.md).
 
 ## Folha mensal e vínculos
 
-O módulo apura o **Adicional de Atividade Penosa** na folha mensal integral para o **CJF**, com cobertura alinhada do simulador a partir de 02/2025. A base normativa é o art. 71 da [Lei nº 8.112/1990](https://www.planalto.gov.br/ccivil_03/leis/l8112cons.htm) e a [Resolução CJF nº 954, de 20 de maio de 2025](https://www.cjf.jus.br/publico/biblioteca/Res%20954-2025.pdf).
+O módulo apura o **Adicional de Atividade Penosa** na folha mensal integral para o **CJF**, com cobertura alinhada do simulador a partir de 02/2025. A base normativa são os arts. 61, IV, e 71 da [Lei nº 8.112/1990](https://www.planalto.gov.br/ccivil_03/leis/l8112cons.htm), a Resolução CJF nº 953, de 20 de maio de 2025, e a [Resolução CJF nº 954, de 20 de maio de 2025](https://www.cjf.jus.br/publico/biblioteca/Res%20954-2025.pdf).
 
 O motor aplica **20%** sobre a base configurada (`global_config.penosidade_pay`), habilitado por órgão em `org_config.configuration.penosidade_activation`:
 
