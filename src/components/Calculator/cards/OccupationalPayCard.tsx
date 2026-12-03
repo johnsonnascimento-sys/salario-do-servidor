@@ -5,7 +5,9 @@ import { OCCUPATIONAL_LABELS, occupationalConfirmationKey, occupationalRraKey, u
 import { toReferenceMonthIndex } from '../referenceDateUtils';
 import { IrEaCompetencias } from '../IrEaCompetencias';
 import { FunprespClassification } from '../PensionRubricFields';
-import { funprespCheckboxClass, FunprespAdjustment, IR_OPTIONS, IR_SUMMARY, TaxAdjustmentPanel, TaxChoices } from '../TaxAdjustmentPanel';
+import { funprespCheckboxClass, FunprespAdjustment, IR_OPTIONS, IR_SUMMARY, PSS_OPTIONS, TaxAdjustmentPanel, TaxChoices } from '../TaxAdjustmentPanel';
+
+const occupationalPssOptions = PSS_OPTIONS.map(option => ({ ...option, disabled: option.value !== 'excluir' }));
 
 export function OccupationalPayCard({ state, update, entryId = 'occupational-legacy', styles, courtConfig, competenciaReferencia, careerBasicSalary }: {
     state: CalculatorState;
@@ -74,7 +76,7 @@ export function OccupationalPayCard({ state, update, entryId = 'occupational-leg
                 onChange={event => edit({ externalRgpsConfirmation: event.target.checked ? confirmationKey : undefined })} />
             Confirmo que o INSS documentado na etapa Previdência considera esta parcela.
         </label>}
-        <TaxAdjustmentPanel open={open} onToggle={setOpen} summary={state.irEaCurrentYearKeys?.includes(occupationalRraKey(entryId)) ? 'IR mensal · mesmo ano' : IR_SUMMARY[tax]}>
+        <TaxAdjustmentPanel open={open} onToggle={setOpen} summary={`${state.irEaCurrentYearKeys?.includes(occupationalRraKey(entryId)) ? 'IR mensal · mesmo ano' : IR_SUMMARY[tax]} · Sem PSS`}>
             <TaxChoices title="Imposto de Renda (IR)" name={id + '-tax'} value={tax} options={IR_OPTIONS}
                 onChange={value => {
                     if (value === 'rra') setOpen(true);
@@ -92,6 +94,11 @@ export function OccupationalPayCard({ state, update, entryId = 'occupational-leg
                 <input id={id + '-exclusion'} className={styles.input} value={input.exclusionReference ?? ''}
                     onChange={event => edit({ exclusionReference: event.target.value })} />
             </div>}
+            <TaxChoices title="Previdência (PSS)" name={id + '-pss'} value="excluir"
+                options={occupationalPssOptions} onChange={() => {}} />
+            <p className="text-body-xs text-neutral-700 dark:text-neutral-300">
+                O simulador apura este adicional sem incidência na base do PSS.
+            </p>
             <FunprespAdjustment expanded={includedInFunpresp}>
                 <FunprespClassification>
                     <label className={styles.label}>Natureza da verba
