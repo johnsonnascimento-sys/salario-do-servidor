@@ -288,7 +288,7 @@ export const PresetInstanceCard: React.FC<PresetInstanceCardProps> = ({
                 </>
             ) : null}
             {instance.presetId === 'penosidade' && <>
-                <p>O Adicional de Atividade Penosa corresponde a 20% sobre o vencimento básico mensal, devido aos servidores em exercício em zonas de fronteira ou em localidades de difícil provimento reconhecidas pelo CJF (arts. 61, IV, e 71 da Lei nº 8.112/1990; Resoluções CJF nº 953 e nº 954, de 20 de maio de 2025).</p>
+                <p>O Adicional de Atividade Penosa corresponde a 20% sobre o vencimento básico mensal, devido aos servidores em exercício em zonas de fronteira ou em localidades de difícil provimento reconhecidas pelo CJF (arts. 61, IV, e 71 da Lei nº 8.112/1990; Resolução CNJ nº 557, de 30/04/2024; Resoluções CJF nº 953 e nº 954, de 20 de maio de 2025).</p>
                 <p>Para servidor efetivo, a base é o vencimento básico do cargo efetivo em Dados básicos. Por analogia à regra de insalubridade prevista no art. 37, § 2º, da Resolução CJF nº 4/2008 (que referencia o vencimento básico da classe &quot;C&quot;, padrão 15, do cargo de Analista Judiciário — correspondendo atualmente ao padrão C13), aplica-se essa referência C13 aos comissionados sem vínculo efetivo e como teto da base de origem aos requisitados de fora do PJU.</p>
                 <p>Nos termos do art. 4º da Resolução CJF nº 954/2025, o adicional não se incorpora aos proventos de aposentadoria ou disponibilidade e não serve de base de cálculo para a contribuição previdenciária (PSS). Integra a base mensal do Imposto de Renda e permite inclusão opcional na Funpresp.</p>
                 {usesCjfOccupationalRule(courtConfig) && state.commissionProfile?.kind === 'exclusive_cj' &&
