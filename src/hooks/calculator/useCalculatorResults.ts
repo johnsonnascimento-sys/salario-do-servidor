@@ -66,7 +66,7 @@ export const useCalculatorResults = (
         state.decimoIncideAQTitulo, state.decimoIncideAQTreino, state.decimoIncideATS,
         state.decimoIncideVPNI, state.decimoIncideAbono, state.decimoIncideGrat,
         state.decimoOutrasParcelas, state.decimoRubricasInclusas,
-        state.heQtd50, state.heQtd100, state.heIsEA, state.heExcluirIR, state.overtimeEntries, state.substDias, state.substIsEA, state.substPssIsEA, state.substitutionEntries,
+        state.heQtd50, state.heQtd100, state.heIsEA, state.heExcluirIR, state.overtimeEntries, state.nightShiftEntries, state.substDias, state.substIsEA, state.substPssIsEA, state.substitutionEntries,
         state.diariasQtd, state.diariasEmbarque, state.diariasTrechosTransporte,
         state.diariasModoDesconto, state.diariasDataInicio, state.diariasDataFim,
         state.diariasFeriados,

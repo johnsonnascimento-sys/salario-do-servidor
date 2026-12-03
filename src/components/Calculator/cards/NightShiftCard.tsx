@@ -259,36 +259,40 @@ export const NightShiftCard: React.FC<NightShiftCardProps> = ({
                     </details>
 
                     {baseItems.length > 0 && (
-                        <div className="space-y-2 rounded-xl border border-neutral-200 p-3.5 dark:border-neutral-700">
-                            <h5 className="text-body-xs font-semibold text-neutral-700 dark:text-neutral-200">
-                                Composição da base remuneratória
-                            </h5>
-                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        <div className="space-y-3">
+                            <p className="mt-3 text-body-xs text-neutral-500 dark:text-neutral-400">
+                                Selecione as parcelas que compõem a remuneração para fins de cálculo do adicional noturno:
+                            </p>
+                            <div className="flex flex-col divide-y divide-neutral-200 dark:divide-neutral-700 [&>label]:py-3">
                                 {baseItems.map(part => {
-                                    const checked = entry.composicaoBase?.[part.key] ?? part.selecionado;
+                                    const checked = draft.composicaoBase?.[part.key] ?? part.selecionado;
                                     return (
-                                        <label key={part.key} className="flex items-center justify-between gap-2 text-body-xs text-neutral-700 dark:text-neutral-300 cursor-pointer">
-                                            <span className="inline-flex items-center gap-2">
-                                                <input
-                                                    type="checkbox"
-                                                    checked={checked}
-                                                    onChange={e => updateEntry(entry.id, {
-                                                        composicaoBase: {
-                                                            ...(entry.composicaoBase || {}),
-                                                            [part.key]: e.target.checked
-                                                        }
-                                                    })}
-                                                    className="rounded text-secondary focus:ring-secondary w-4 h-4"
-                                                />
+                                        <label key={part.key} className={styles.checkboxLabel}>
+                                            <input
+                                                type="checkbox"
+                                                className={styles.checkbox}
+                                                checked={checked}
+                                                aria-label={`Incluir ${part.label} na base do adicional noturno`}
+                                                onChange={e => updateEntry(entry.id, {
+                                                    composicaoBase: {
+                                                        ...(entry.composicaoBase || {}),
+                                                        [part.key]: e.target.checked
+                                                    }
+                                                })}
+                                            />
+                                            <span className="flex flex-1 justify-between gap-2 text-body-xs">
                                                 <span>{part.label}</span>
-                                            </span>
-                                            <span className="font-mono text-neutral-500 dark:text-neutral-400">
-                                                {part.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                                                <span className="shrink-0 font-mono font-semibold text-neutral-600 dark:text-neutral-400">
+                                                    {part.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                                                </span>
                                             </span>
                                         </label>
                                     );
                                 })}
                             </div>
+                            <p className="mt-3 text-body-xs text-neutral-500 dark:text-neutral-400">
+                                Créditos dinâmicos entram somente quando selecionados. A seleção é uma opção da simulação e deve refletir as parcelas admitidas na sua folha.
+                            </p>
                         </div>
                     )}
 
