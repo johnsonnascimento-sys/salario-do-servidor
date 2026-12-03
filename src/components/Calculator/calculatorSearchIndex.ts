@@ -1,6 +1,7 @@
 import type { CourtConfig } from '../../types';
 import { CALCULATOR_SECTIONS, CALCULATOR_STEP } from './calculatorSections';
 import { PRESET_CATALOG, type PredefinedRubricId } from './dynamicPayrollForm.helpers';
+import { isDangerPayEnabled } from '../../services/agency/engine/modules/occupationalPayCalculations';
 
 export type CalculatorSearchDestination =
     | { kind: 'step'; step: number }
@@ -52,12 +53,13 @@ const fixedEntries = [
     element(CALCULATOR_STEP.discounts, 'abate-teto-card', 'Abate-teto constitucional', ['abate teto', 'teto remuneratório', 'personalizar abate-teto'])
 ];
 
-export const buildCalculatorSearchIndex = (config: Pick<CourtConfig, 'previdenciaComplementar' | 'transportIndemnity' | 'gecc' | 'federalOccupationalPay'>): SearchEntry[] => {
+export const buildCalculatorSearchIndex = (config: Pick<CourtConfig, 'previdenciaComplementar' | 'transportIndemnity' | 'gecc' | 'federalOccupationalPay' | 'dangerPayEnabled' | 'federalDangerPay'>): SearchEntry[] => {
     const sections = CALCULATOR_SECTIONS.map(({ label }, step): SearchEntry => ({
         id: `step-${step}`, label, aliases: sectionAliases[step] ?? [], destination: { kind: 'step', step }
     }));
     const presets = PRESET_CATALOG.filter(item => (item.id !== 'indenizacao_transporte' || config.transportIndemnity?.enabled) && (item.id !== 'gecc' || config.gecc?.enabled) &&
-        (item.id !== 'insalubridade' || config.federalOccupationalPay?.versions?.length))
+        (item.id !== 'insalubridade' || config.federalOccupationalPay?.versions?.length) &&
+        (item.id !== 'periculosidade' || isDangerPayEnabled(config)))
         .map(({ id, label, description, tags, category }): SearchEntry => ({
             id, label, aliases: [description, ...tags], destination: { kind: 'preset', step: category === 'descontos' ? CALCULATOR_STEP.discounts : CALCULATOR_STEP.credits, presetId: id }
         }));

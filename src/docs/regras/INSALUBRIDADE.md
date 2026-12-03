@@ -6,6 +6,8 @@ As regras comuns estão em [PROJECT_RULES.md](../../../PROJECT_RULES.md).
 
 O card recebe um grau de insalubridade ou a modalidade de trabalhos com raios X ou substâncias radioativas reconhecida pelo órgão. A calculadora usa a informação do laudo ou do ato. A escolha entre insalubridade e periculosidade cabe ao servidor conforme o art. 68, § 1º, da [Lei nº 8.112/1990](https://www.planalto.gov.br/ccivil_03/leis/l8112cons.htm). O motor bloqueia lançamentos manuais identificáveis que duplicam a parcela ou acumulam insalubridade e periculosidade.
 
+O card de [Periculosidade](PERICULOSIDADE.md) usa a mesma coleção de lançamentos. Quando há um grau de insalubridade para a mesma competência da periculosidade, a apuração fica pendente até o servidor manter o adicional escolhido.
+
 O art. 12, I e §§ 2º e 3º, da [Lei nº 8.270/1991](https://www.planalto.gov.br/ccivil_03/leis/l8270.htm) define os graus mínimo, médio e máximo em 5%, 10% e 20%, e a gratificação por raios X ou substâncias radioativas em 10%, sobre o vencimento do cargo efetivo. O motor lê a tabela de `global_config.occupational_pay` por competência.
 
 O seletor permite incluir vários cartões independentes, como em Horas Extras. Cada cartão corresponde a um lançamento completo e tem modalidade, tributação e competências de origem próprias. Competências repetidas em cartões diferentes contam uma só vez para o número de meses do RRA, conforme a regra de [IR-EA/RRA](IR_RRA.md), mas cada cartão representa o valor integral informado para aquele mês. O motor soma os créditos mensais, calcula IR e contribuição ao RGPS sobre as bases agregadas e distribui os valores em centavos entre os lançamentos. No piloto do teto, lançamentos ocupacionais da mesma competência e código são somados.

@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 03/12/2026 14:56
+Atualizado em: 03/12/2026 15:53
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -77,6 +77,7 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 | [Indenização de transporte](src/docs/regras/INDENIZACAO_DE_TRANSPORTE.md) | Indenização por diligência externa. |
 | [Teto remuneratório](src/docs/regras/TETO_REMUNERATORIO.md) | Referência federal, vigências, subtetos e apuração de abate-teto. |
 | [Insalubridade](src/docs/regras/INSALUBRIDADE.md) | Adicional e gratificação, bases por vínculo e incidências. |
+| [Periculosidade](src/docs/regras/PERICULOSIDADE.md) | Adicional na folha mensal, base, incompatibilidades e incidências. |
 | [Gratificação por encargo de curso ou concurso](src/docs/regras/GECC.md) | Cálculo, configuração e incidências da GECC. |
 
 ### 4.0 Navegação por páginas

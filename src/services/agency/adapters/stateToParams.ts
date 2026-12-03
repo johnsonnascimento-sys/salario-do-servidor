@@ -29,6 +29,7 @@ export function mapStateToAgencyParams(
             ? getTablesForPeriod(state.periodo, agencyConfig).salario[state.cargo]?.[state.padrao]
             : undefined;
         if (!state.commissionProfile && careerSalary !== undefined && careerSalary > 0) return { ...entry, basicSalary: careerSalary };
+        if (entry.modality === 'danger') return { ...entry, basicSalary: undefined };
         if (state.commissionProfile?.kind === 'external' && usesCjfOccupationalRule(agencyConfig, orgSlug)) {
             return { ...entry, basicSalary: state.commissionProfile.originBasicSalary };
         }

@@ -184,7 +184,7 @@ export const exportToPDF = (
         if (!occupationalRows.length) return;
         doc.addPage();
         doc.setFontSize(14);
-        doc.text(`Memória de ${memory.status === 'ready' ? memory.label.toLowerCase() : 'insalubridade'}${occupationalMemories.length > 1 ? ` — Instância ${index + 1}` : ''}`, 14, 20);
+        doc.text(`Memória de ${memory.status === 'ready' ? memory.label.toLowerCase() : 'adicional ocupacional'}${occupationalMemories.length > 1 ? ` — Instância ${index + 1}` : ''}`, 14, 20);
         doc.autoTable({ head: [['Campo', 'Valor']], body: occupationalRows, startY: 25,
             styles: { fontSize: 8 }, columnStyles: { 0: { cellWidth: 53 } } });
     });
@@ -314,7 +314,8 @@ export const exportToExcel = (
         if (!occupationalRows.length) return;
         const sheet = XLSX.utils.aoa_to_sheet([['Campo', 'Valor'], ...occupationalRows]);
         sheet['!cols'] = [{ wch: 43 }, { wch: 100 }];
-        const sheetName = occupationalMemories.length === 1 ? 'Memória Insalubridade' : `Insalubridade ${index + 1}`;
+        const title = memory.status === 'ready' && memory.code === 'periculosidade' ? 'Periculosidade' : 'Insalubridade';
+        const sheetName = occupationalMemories.length === 1 ? `Memória ${title}` : `${title} ${index + 1}`;
         XLSX.utils.book_append_sheet(wb, sheet, sheetName);
     });
     const geccRows = geccAuditRows(state);

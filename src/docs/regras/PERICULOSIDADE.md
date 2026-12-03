@@ -1,0 +1,17 @@
+# Periculosidade
+
+As regras comuns estão em [PROJECT_RULES.md](../../../PROJECT_RULES.md).
+
+## Folha mensal
+
+O recorte inicial abrange servidores efetivos da JMU, com cobertura a partir de 02/2025 e habilitação por órgão. A cobertura do simulador é distinta dos efeitos legais gerais da Lei nº 8.270/1991. O servidor confirma que o ato de concessão cobre o mês integral da folha. Apuração proporcional, retroativos, vínculos externos e cargos em comissão sem vínculo exigem apuração própria.
+
+O motor aplica 10% sobre o vencimento do cargo efetivo em Dados básicos, conforme o art. 12, II e § 3º, da [Lei nº 8.270/1991](https://www.planalto.gov.br/ccivil_03/leis/l8270compilado.htm). O percentual e as fontes vêm de `global_config.periculosidade_pay` por competência. A chave `periculosidade_activation` em `org_config.configuration` habilita o card. Sem habilitação, vencimento ou regra válida, o motor mantém a apuração pendente.
+
+Cada folha aceita um lançamento. Se houver periculosidade e [insalubridade](INSALUBRIDADE.md) na mesma competência de origem, o servidor precisa manter apenas o adicional escolhido. O motor também sinaliza rubricas manuais identificadas como insalubridade ou periculosidade para revisão. O fundamento é o art. 68, §§ 1º e 2º, da [Lei nº 8.112/1990](https://www.planalto.gov.br/ccivil_03/leis/l8112cons.htm).
+
+## Incidências e memória
+
+A verba integra a base mensal de IR (art. 36 do [Decreto nº 9.580/2018](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/decreto/d9580.htm?sck=direto)). A apuração exige confirmação de ausência de opção de inclusão no PSS, conforme art. 4º, § 1º, VII e § 2º, I, da [Lei nº 10.887/2004](https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l10.887.htm). Para participantes da Funpresp, também exige ausência de opção de inclusão nessa contribuição, conforme art. 16, § 1º, da [Lei nº 12.618/2012](https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12618.htm).
+
+O crédito entra na base mensal do [piloto de abate-teto](TETO_REMUNERATORIO.md) conforme art. 2º, I, da [Resolução CNJ nº 14/2006](https://atos.cnj.jus.br/atos/detalhar/178). Excesso sem critério confirmado de distribuição e folha combinada com férias ou 13º permanecem pendentes. Holerite, PDF e Excel identificam a periculosidade em separado e usam a memória do motor.

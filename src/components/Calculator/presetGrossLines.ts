@@ -308,6 +308,7 @@ export const buildPresetGrossLines = ({
                 { label: 'Auxílio-transporte Líquido', value: roundCurrency(Math.max(0, transporteBruto - cotaParte)) }
             ];
         }
+        case 'periculosidade':
         case 'insalubridade': {
             const memory = state.occupationalPayMemories?.find(item => item && 'entryId' in item && item.entryId === instance.occupationalPayEntryId)
                 ?? (state.occupationalPayMemory && 'entryId' in state.occupationalPayMemory && state.occupationalPayMemory.entryId === instance.occupationalPayEntryId

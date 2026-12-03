@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { mapStateToAgencyParams } from '../../services/agency/adapters/stateToParams';
 import { getAtsCalculationContext } from '../../services/agency/engine/modules/atsCalculations';
+import { isDangerPayEnabled } from '../../services/agency/engine/modules/occupationalPayCalculations';
 import type { PensionSelectionContexts } from '../../services/agency/engine/modules/pensionSelectionContext';
 import { usePensionSelection } from './hooks/usePensionSelection';
 import { GripVertical, X } from 'lucide-react';
@@ -165,7 +166,8 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
         update,
         updateSubstDays,
         functionKeys,
-        transportIndemnityEnabled
+        transportIndemnityEnabled,
+        dangerPayEnabled: !state.commissionProfile && isDangerPayEnabled(courtConfig)
     });
 
     const [removedCard, setRemovedCard] = useState<{
@@ -614,6 +616,7 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
                 }}
                 transportIndemnityEnabled={transportIndemnityEnabled}
                 occupationalPayEnabled={Boolean(courtConfig.federalOccupationalPay?.versions?.length)}
+                dangerPayEnabled={!state.commissionProfile && isDangerPayEnabled(courtConfig)}
                 geccEnabled={Boolean(courtConfig.gecc?.enabled)}
                 addRubrica={addRubrica}
                 onEditCard={openRubricEditor}

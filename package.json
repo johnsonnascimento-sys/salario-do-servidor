@@ -29,6 +29,7 @@
     "test:vacation": "node scripts/test-vacation-isolation.mjs",
     "test:gratification": "node scripts/test-gratification-isolation.mjs",
     "test:occupational-pay": "node scripts/test-occupational-pay.mjs",
+    "test:danger-pay": "node scripts/test-danger-pay.mjs",
     "test:gecc": "node scripts/test-gecc.mjs && node scripts/test-gecc-config.mjs && node scripts/test-gecc-card.mjs",
     "test:config": "node scripts/test-config-service.mjs",
     "test:abate-teto": "node scripts/test-abate-teto.mjs",

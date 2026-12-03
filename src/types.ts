@@ -205,6 +205,8 @@ export interface CourtConfig {
   transportIndemnity?: TransportIndemnityConfig;
   gecc?: GeccConfig;
   federalOccupationalPay?: FederalOccupationalConfig;
+  federalDangerPay?: FederalOccupationalConfig<'danger'>;
+  dangerPayEnabled?: boolean;
   cjfOccupationalPay?: CjfOccupationalConfig;
   analystC13Salary?: AnalystC13SalaryConfig;
   pjuOccupationalCeiling?: { versions: OccupationalPeriod[] };

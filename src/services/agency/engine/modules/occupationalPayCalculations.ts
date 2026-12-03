@@ -10,7 +10,11 @@ export const occupationalRraKey = (entryId?: string) => entryId && entryId !== '
 export const OCCUPATIONAL_LABELS: Record<OccupationalModality, string> = {
     minimum: 'Grau mínimo', medium: 'Grau médio', maximum: 'Grau máximo',
     xray: 'Trabalhos com raios X ou substâncias radioativas',
+    danger: 'Adicional de periculosidade',
 };
+
+export const isDangerPayEnabled = (config?: Pick<CourtConfig, 'dangerPayEnabled' | 'federalDangerPay'>) =>
+    config?.dangerPayEnabled === true && Boolean(config.federalDangerPay?.versions?.length);
 
 export const usesCjfOccupationalRule = (config: CourtConfig | undefined, slug?: string) =>
     config?.powerName === 'PJU' && /^(cjf|trf[1-6])$/i.test(config.orgSlug ?? slug ?? '');
@@ -55,6 +59,24 @@ export function calculateOccupationalPay(params: IAgencyCalculationParams): Occu
     }
     const cjf = usesCjfOccupationalRule(config, params.orgSlug);
     const link = params.commissionProfile?.kind ?? 'effective';
+    const danger = modality === 'danger';
+    if (danger) {
+        if (!isDangerPayEnabled(config) || link !== 'effective') {
+            return pending('A periculosidade está disponível somente para servidores efetivos dos órgãos habilitados.');
+        }
+        if (input.dangerGrantedForFullMonth !== true) {
+            return pending('Confirme que o adicional de periculosidade foi concedido para a competência mensal integral.');
+        }
+        if (input.dangerNoPssOption !== true) {
+            return pending('A apuração exige confirmar que não houve opção de incluir o adicional de periculosidade no PSS.');
+        }
+        if ((input.tax && input.tax !== 'mensal') || input.competenciasEA !== undefined) {
+            return pending('O cálculo de periculosidade está disponível para a folha mensal da competência, sem retroativo.');
+        }
+        if (!resolveMonth(config?.pjuOccupationalCeiling?.versions, competence)) {
+            return pending('Falta a classificação da periculosidade para o teto remuneratório nesta competência.');
+        }
+    }
     if (link !== 'effective' && !cjf) return pending('Falta regra para o vínculo informado neste órgão.');
     if (link === 'external' && input.requisitionConfirmed !== true) {
         return pending('Confirme que o ato reconhece o vínculo como requisitado para aplicar a regra do CJF.');
@@ -78,7 +100,7 @@ export function calculateOccupationalPay(params: IAgencyCalculationParams): Occu
         ? occupationalConfirmationKey(confirmationEntries, competence, config, params.commissionProfile)
         : undefined;
 
-    const code = modality === 'xray' ? 'raiosX' : 'insalubridade';
+    const code = danger ? 'periculosidade' : modality === 'xray' ? 'raiosX' : 'insalubridade';
     const duplicate = params.rubricasExtras?.some(rubric => {
         if (rubric.tipo !== 'C' || !(rubric.valor > 0)) return false;
         const name = rubric.descricao.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -88,7 +110,10 @@ export function calculateOccupationalPay(params: IAgencyCalculationParams): Occu
     });
     if (duplicate) return pending('Revise a rubrica manual antes de calcular. Insalubridade e periculosidade são inacumuláveis e o mesmo crédito deve ser lançado uma única vez.');
 
-    const paymentRule = resolveMonth(config?.federalOccupationalPay?.versions, competence);
+    const lookupRule = (month: string) => danger
+        ? resolveMonth(config?.federalDangerPay?.versions, month)
+        : resolveMonth(config?.federalOccupationalPay?.versions, month);
+    const paymentRule = lookupRule(competence);
     if (!paymentRule?.incomeTaxSource?.trim()) return pending('Falta regra federal de tributação vigente na competência da folha.');
     const funpresp = link === 'effective' && ((params.funprespParticipacao ?? 'nao') !== 'nao' ||
         params.funprespFacul > 0 || (params.funprespFaculValor ?? 0) > 0);
@@ -116,8 +141,9 @@ export function calculateOccupationalPay(params: IAgencyCalculationParams): Occu
 
     const months: OccupationalPayMonth[] = [];
     for (const month of originalMonths ? [...originalMonths].sort() : [competence]) {
-        const federal = resolveMonth(config?.federalOccupationalPay?.versions, month);
-        const percentage = federal?.rates?.[modality as OccupationalModality];
+        const federal = lookupRule(month);
+        const rates: Partial<Record<OccupationalModality, number>> | undefined = federal?.rates;
+        const percentage = rates?.[modality as OccupationalModality];
         if (!federal || federal.pss !== false || !federal.pssSource?.trim() || !positive(percentage) || percentage > 100) {
             return pending(`Faltam percentual ou incidências federais confirmados para ${month}.`);
         }
@@ -135,7 +161,8 @@ export function calculateOccupationalPay(params: IAgencyCalculationParams): Occu
     }
     return {
         status: 'ready', modality: modality as OccupationalModality, code, competence, link, inputBase, months,
-        label: code === 'raiosX' ? 'Gratificação por trabalhos com raios X ou substâncias radioativas' : 'Adicional de insalubridade',
+        label: danger ? OCCUPATIONAL_LABELS.danger : code === 'raiosX'
+            ? 'Gratificação por trabalhos com raios X ou substâncias radioativas' : 'Adicional de insalubridade',
         amount: round(months.reduce((sum, month) => sum + month.amount, 0)), tax,
         incomeTaxSource: paymentRule.incomeTaxSource, funprespSource: funpresp ? paymentRule.funprespSource : undefined,
         rgpsSource, exclusionReference: tax === 'excluir' ? input.exclusionReference?.trim() : undefined,
@@ -148,6 +175,17 @@ export function calculateOccupationalPayEntries(params: IAgencyCalculationParams
         ? params.occupationalPayEntries
         : params.occupationalPay ? [{ ...params.occupationalPay, id: 'occupational-legacy' }] : [];
     return entries.flatMap(entry => {
+        if (entry.modality === 'danger') {
+            const duplicates = entries.filter(other => other.modality === 'danger').length > 1;
+            const overlappingUnhealthy = entries.some(other =>
+                (other.modality === 'minimum' || other.modality === 'medium' || other.modality === 'maximum') &&
+                (!other.competenciasEA?.length || other.competenciasEA.includes(params.competencia)));
+            if (duplicates || overlappingUnhealthy) {
+                return [{ ...pending(duplicates
+                    ? 'Mantenha apenas um lançamento de periculosidade na competência da folha.'
+                    : 'Escolha insalubridade ou periculosidade para a mesma competência de origem.'), entryId: entry.id }];
+            }
+        }
         const memory = calculateOccupationalPay({ ...params, occupationalPay: entry, occupationalPayEntries: entries });
         return memory ? [{ ...memory, entryId: entry.id }] : [];
     });

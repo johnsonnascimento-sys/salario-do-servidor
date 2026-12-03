@@ -114,6 +114,8 @@ const getPresetHeaderInfo = (
                 title: 'Substituição de Função',
                 normBadge: 'Lei 8.112/90, art. 38'
             };
+        case 'periculosidade':
+            return { title: fallbackLabel, normBadge: 'Lei nº 8.270/1991, art. 12, II' };
         case 'insalubridade':
             return { title: fallbackLabel, normBadge: isFederalJustice(courtConfig)
                 ? 'Resolução CJF nº 4/2008, art. 37' : 'Lei nº 8.270/1991, art. 12' };
@@ -203,7 +205,7 @@ export const PresetInstanceCard: React.FC<PresetInstanceCardProps> = ({
     const net = cardLines.find(line => line.cardAmount === 'net')?.value;
     const alimony = instance.presetId === 'pensao';
     const detailLines = alimony && editor ? cardLines.filter(line => line !== cardAmount) : lines;
-    const occupational = instance.presetId === 'insalubridade';
+    const occupational = instance.presetId === 'insalubridade' || instance.presetId === 'periculosidade';
     const calculatedDetailLines = ((editor || ['decimo', 'substituicao', 'ferias', 'diarias'].includes(instance.presetId))
         && !calculationReady) || !dailiesPeriodReady ? [] : detailLines;
     const summaryLines = occupational
@@ -249,6 +251,10 @@ export const PresetInstanceCard: React.FC<PresetInstanceCardProps> = ({
                 <span className="mt-2 block">A GAE e a GAS correspondem a 35% do vencimento básico, conforme os arts. 16, § 1º, e 17, § 1º, da Lei nº 11.416/2006.</span>
                 <span className="mt-2 block">Use Personalizar cálculo para conferir a composição da base e os ajustes aplicados.</span>
             </> : instance.presetId === 'substituicao' ? <span className="mt-2 block">Para cada função, informe a quantidade, adicione períodos ou marque dias avulsos no calendário. Períodos podem atravessar meses e incluem o primeiro e o último dia. Consulte Ver detalhamento do cálculo para conferir os dias e a tabela aplicada a cada mês.</span> : null}
+            {instance.presetId === 'periculosidade' && <>
+                <p>Use o adicional concedido para o mês integral. Se houver direito a Insalubridade e Periculosidade na mesma competência, lance somente o adicional escolhido.</p>
+                <p>A base é o vencimento do cargo efetivo em Dados básicos. A apuração usa IR mensal.</p>
+            </>}
             {instance.presetId === 'insalubridade' && <>
                 {usesCjfOccupationalRule(courtConfig) ? <>
                     <p>Informe o grau ou a modalidade de Raios X/substâncias radioativas reconhecida em laudo e ato de concessão. Os percentuais são 5%, 10% ou 20% para os graus mínimo, médio ou máximo; para Raios X ou substâncias radioativas, 10%.</p>

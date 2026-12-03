@@ -18,6 +18,7 @@ interface UseDynamicPresetInstancesParams {
     updateSubstDays: (key: string, days: number) => void;
     functionKeys: string[];
     transportIndemnityEnabled: boolean;
+    dangerPayEnabled?: boolean;
 }
 
 const isCatalogPreset = (id: PredefinedRubricId) =>
@@ -58,7 +59,8 @@ export const useDynamicPresetInstances = ({
     update,
     updateSubstDays,
     functionKeys,
-    transportIndemnityEnabled
+    transportIndemnityEnabled,
+    dangerPayEnabled = false
 }: UseDynamicPresetInstancesParams) => {
     const overtimeLegacyMigratedRef = useRef(false);
     const substitutionLegacyMigratedRef = useRef(false);
@@ -91,8 +93,10 @@ export const useDynamicPresetInstances = ({
                 });
                 return;
             }
-            if (presetId === 'insalubridade') {
-                getOccupationalEntries(state).forEach(entry => instances.push({
+            if (presetId === 'insalubridade' || presetId === 'periculosidade') {
+                getOccupationalEntries(state).filter(entry =>
+                    (entry.modality === 'danger') === (presetId === 'periculosidade')
+                ).forEach(entry => instances.push({
                     key: createUniqueId(`preset-${presetId}`), presetId, occupationalPayEntryId: entry.id
                 }));
                 if (instances.some(instance => instance.presetId === presetId)) return;
@@ -114,6 +118,7 @@ export const useDynamicPresetInstances = ({
     );
     const availablePresets = PREDEFINED_OPTIONS.filter(
         option => (option.id !== 'indenizacao_transporte' || transportIndemnityEnabled) &&
+            (option.id !== 'periculosidade' || dangerPayEnabled) &&
             isCatalogPreset(option.id) &&
             (MULTI_INSTANCE_PRESETS.has(option.id) || !enabledPresetIds.has(option.id))
     );
@@ -122,7 +127,7 @@ export const useDynamicPresetInstances = ({
         if (!availablePresets.some(option => option.id === selectedPreset)) {
             setSelectedPreset(availablePresets[0]?.id || '');
         }
-    }, [enabledPresets, transportIndemnityEnabled, selectedPreset]);
+    }, [enabledPresets, transportIndemnityEnabled, dangerPayEnabled, selectedPreset]);
     const [reorderMode, setReorderMode] = useState(false);
     const [draggingPreset, setDraggingPreset] = useState<string | null>(null);
     const [reorderAnnouncement, setReorderAnnouncement] = useState('');
@@ -294,7 +299,8 @@ export const useDynamicPresetInstances = ({
     }, [enabledPresets, hasLegacySubstitution, state.substDias, state.substIsEA, state.substPssIsEA, state.substitutionEntries, update]);
 
     useEffect(() => {
-        const occupationalInstances = enabledPresets.filter(item => item.presetId === 'insalubridade');
+        const occupationalInstances = enabledPresets.filter(item =>
+            item.presetId === 'insalubridade' || item.presetId === 'periculosidade');
         const currentEntries = getOccupationalEntries(state);
         if (!occupationalInstances.length || occupationalInstances.length !== currentEntries.length ||
             occupationalInstances.some(instance => !instance.occupationalPayEntryId)) return;
@@ -430,8 +436,8 @@ export const useDynamicPresetInstances = ({
                 update('substitutionEntries', []);
                 break;
             case 'insalubridade':
+            case 'periculosidade':
                 update('occupationalPay', undefined);
-                update('occupationalPayEntries', []);
                 break;
             case 'gecc':
                 update('geccEntries', []);
@@ -477,6 +483,7 @@ export const useDynamicPresetInstances = ({
         const preset = targetPreset || selectedPreset;
         if (!preset || !isCatalogPreset(preset)) return;
         if (preset === 'indenizacao_transporte' && !transportIndemnityEnabled) return;
+        if (preset === 'periculosidade' && !dangerPayEnabled) return;
 
         if (preset === 'hora_extra') {
             const newEntry = createOvertimeEntry();
@@ -510,9 +517,11 @@ export const useDynamicPresetInstances = ({
             return key;
         }
 
-        if (preset === 'insalubridade') {
-            const entry = createOccupationalPayEntry();
-            const key = createUniqueId('preset-insalubridade');
+        if (preset === 'insalubridade' || preset === 'periculosidade') {
+            if (preset === 'periculosidade' && enabledPresetIds.has(preset)) return;
+            const entry: OccupationalPayEntry = { ...createOccupationalPayEntry(),
+                modality: preset === 'periculosidade' ? 'danger' : '' };
+            const key = createUniqueId(`preset-${preset}`);
             const existing = getOccupationalEntries(state);
             update('occupationalPayEntries', [entry, ...existing]);
             update('occupationalPay', undefined);

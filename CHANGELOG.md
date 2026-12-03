@@ -1,3 +1,8 @@
+## Adicional de periculosidade — 03/12/2026
+
+- Novo card na folha mensal de efetivos da JMU a partir de 02/2025, mediante configuração do órgão. Vencimento efetivo e percentual vêm da configuração, conforme Lei nº 8.270/1991, art. 12, II e § 3º.
+- Impede acúmulo com insalubridade na mesma competência (Lei nº 8.112/1990, art. 68, § 1º). Integra IR mensal e teto (Decreto nº 9.580/2018, art. 36, e Resolução CNJ nº 14/2006, art. 2º, I). Ausência de opção contributiva segue Lei nº 10.887/2004, art. 4º, § 1º, VII e § 2º, I, e Lei nº 12.618/2012, art. 16, § 1º.
+
 ## Padrão para módulos da calculadora — 03/12/2026
 
 - Modelo e registro para novos módulos, com checagem de integração do card e do motor, configuração, estado, resultado, página de regras e testes.

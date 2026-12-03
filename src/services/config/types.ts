@@ -18,6 +18,7 @@ import type { AbateTetoActivation, AbateTetoRules, ConstitutionalCeilingReferenc
  */
 export interface GlobalConfig {
     occupational_pay?: FederalOccupationalConfig;
+    periculosidade_pay?: FederalOccupationalConfig<'danger'>;
     ir_deduction: IRDeductionConfig;
     pss_tables: PSSTablesConfig;
     dependent_deduction: number;
@@ -99,6 +100,7 @@ export interface PSSTablesConfig {
  * Regras compartilhadas por um poder (PJU, Executivo, etc.)
  */
 export interface PowerConfig {
+    periculosidade_activation?: { enabled: boolean };
     cjf_occupational_pay?: CjfOccupationalConfig;
     analyst_c13_salary?: AnalystC13SalaryConfig;
     pju_occupational_ceiling?: { versions: OccupationalPeriod[] };

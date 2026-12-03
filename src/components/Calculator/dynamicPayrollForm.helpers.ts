@@ -5,6 +5,7 @@ export type PredefinedRubricId =
     | 'aq'
     | 'gratificacao'
     | 'insalubridade'
+    | 'periculosidade'
     | 'gecc'
     | 'vantagens'
     | 'abono'
@@ -42,6 +43,7 @@ export const PREDEFINED_OPTIONS: Array<{ id: PredefinedRubricId; label: string }
     { id: 'diarias', label: 'Diarias de Viagem' },
     { id: 'ferias', label: 'Ferias' },
     { id: 'insalubridade', label: 'Insalubridade' },
+    { id: 'periculosidade', label: 'Periculosidade' },
     { id: 'gecc', label: 'Gratificação por Encargo de Curso ou Concurso' },
     { id: 'gratificacao', label: 'Gratificacao Especifica (GAE/GAS)' },
     { id: 'gaacta', label: 'Gratificação por Atividades de Alta Complexidade (GAACTA)' },
@@ -81,6 +83,7 @@ export const PRESET_CATEGORIES = [
 
 export const PRESET_CATALOG: PresetCatalogItem[] = [
     { id: 'insalubridade', label: 'Insalubridade', description: 'Adicional ou gratificação reconhecidos pelo órgão', category: 'trabalho', tags: ['insalubridade', 'raio x', 'substâncias radioativas'] },
+    { id: 'periculosidade', label: 'Periculosidade', description: 'Adicional concedido por atividade perigosa', category: 'trabalho', tags: ['atividade perigosa', 'risco de vida'] },
     { id: 'gecc', label: 'Gratificação por Encargo de Curso ou Concurso', description: 'Atividades de curso ou concurso', category: 'trabalho', tags: ['gecc', 'instrutoria', 'curso', 'concurso'] },
     {
         id: 'hora_extra',
@@ -245,7 +248,13 @@ export const hasPresetValue = (presetId: PredefinedRubricId, state: CalculatorSt
         case 'aq':
             return state.aqTituloPerc > 0 || state.aqTreinoPerc > 0 || state.aqTituloVR > 0 || state.aqTreinoVR > 0;
         case 'insalubridade':
-            return Boolean(Array.isArray(state.occupationalPayEntries) ? state.occupationalPayEntries.length : state.occupationalPay);
+            return Array.isArray(state.occupationalPayEntries)
+                ? state.occupationalPayEntries.some(entry => entry.modality !== 'danger')
+                : Boolean(state.occupationalPay && state.occupationalPay.modality !== 'danger');
+        case 'periculosidade':
+            return Array.isArray(state.occupationalPayEntries)
+                ? state.occupationalPayEntries.some(entry => entry.modality === 'danger')
+                : state.occupationalPay?.modality === 'danger';
         case 'gecc':
             return Boolean(state.geccEntries?.length);
         case 'gratificacao':

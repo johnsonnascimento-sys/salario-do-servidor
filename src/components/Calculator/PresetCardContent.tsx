@@ -7,6 +7,7 @@ import { OvertimeCard } from './cards/OvertimeCard';
 import { SubstitutionCard } from './cards/SubstitutionCard';
 import { TransportIndemnityCard } from './cards/TransportIndemnityCard';
 import { OccupationalPayCard } from './cards/OccupationalPayCard';
+import { DangerPayCard } from './cards/DangerPayCard';
 import { GeccCard } from './cards/GeccCard';
 import { DailiesCard } from './cards/DailiesCard';
 import { PensaoAlimenticiaCard } from './cards/PensaoAlimenticiaCard';
@@ -79,6 +80,10 @@ export const PresetCardContent: React.FC<PresetCardContentProps> = ({
 
     if (presetId === 'gratificacao') {
         return <GratificationCard state={state} update={update} styles={styles} courtConfig={courtConfig} competenciaReferencia={competenciaReferencia} />;
+    }
+
+    if (presetId === 'periculosidade' && instance.occupationalPayEntryId) {
+        return <DangerPayCard state={state} update={update} entryId={instance.occupationalPayEntryId} styles={styles} />;
     }
 
     if (presetId === 'insalubridade') {

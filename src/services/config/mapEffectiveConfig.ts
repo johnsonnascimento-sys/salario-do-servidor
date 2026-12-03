@@ -176,6 +176,8 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
         federalMaxBasicSalaryReference: effective.federal_max_basic_salary_reference,
         gecc: effective.gecc_rules,
         federalOccupationalPay: effective.occupational_pay,
+        federalDangerPay: effective.periculosidade_pay,
+        dangerPayEnabled: effective.periculosidade_activation?.enabled === true,
         cjfOccupationalPay: effective.cjf_occupational_pay,
         analystC13Salary: effective.analyst_c13_salary,
         pjuOccupationalCeiling: effective.pju_occupational_ceiling,
