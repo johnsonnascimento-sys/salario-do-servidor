@@ -15,6 +15,22 @@ export const PSS_OPTIONS = [
     { value: 'excluir', label: 'Sem incidência' }
 ];
 
+export const funprespCheckboxClass = 'h-4 w-4 shrink-0 accent-secondary-800 dark:accent-secondary-400';
+
+export function FunprespAdjustment({ children, expanded }: {
+    children: React.ReactNode;
+    expanded?: boolean;
+}) {
+    return <details className="group/funpresp border-t border-neutral-200 dark:border-neutral-700"
+        open={expanded || undefined}>
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-body-xs font-semibold [&::-webkit-details-marker]:hidden">
+            {expanded ? 'Funpresp' : 'Configurar Funpresp'}
+            <ChevronDown className="h-4 w-4 shrink-0 text-neutral-400 group-open/funpresp:rotate-180" aria-hidden="true" />
+        </summary>
+        <div className="space-y-3">{children}</div>
+    </details>;
+}
+
 export function TaxChoices({ title, name, value, options, onChange }: {
     title: string;
     name: string;

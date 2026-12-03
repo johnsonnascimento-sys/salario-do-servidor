@@ -102,7 +102,7 @@ test('card inicia sem incidência de PSS e preserva os demais lançamentos', () 
             transportIndemnityEnabled: false, dangerPayEnabled: true });
         const danger = actions.enabledPresets.find(preset => preset.presetId === 'periculosidade');
         return danger && <DangerPayCard state={inputs} update={update} entryId={danger.occupationalPayEntryId!}
-            styles={{ checkbox: '', checkboxLabel: '' }} />;
+            styles={{ checkboxLabel: '', label: '', input: '' }} />;
     }
     let setInputs: React.Dispatch<React.SetStateAction<CalculatorState>>;
     let tree: ReturnType<typeof create>;

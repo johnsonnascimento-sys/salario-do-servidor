@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { Plus, ChevronDown, CheckCircle2 } from 'lucide-react';
+import { Plus, CheckCircle2 } from 'lucide-react';
 import { Rubrica, RubricaTaxDetail, PrevidenciaComplementarConfig } from '../../types';
 import { PresetGrossSummary } from './PresetGrossSummary';
 import { PresetGrossLine } from './dynamicPayrollForm.helpers';
@@ -10,7 +10,7 @@ import { SharedPensionSummary } from './SharedPensionSummary';
 import { PensionRubricFields } from './PensionRubricFields';
 import { resolvePensionRubricRule } from '../../services/agency/engine/modules/pensionCatalog';
 import { IrEaCompetencias, getDefaultEaCompetencia } from './IrEaCompetencias';
-import { IR_OPTIONS, IR_SUMMARY, PSS_OPTIONS, TaxAdjustmentPanel, TaxChoices } from './TaxAdjustmentPanel';
+import { funprespCheckboxClass, FunprespAdjustment, IR_OPTIONS, IR_SUMMARY, PSS_OPTIONS, TaxAdjustmentPanel, TaxChoices } from './TaxAdjustmentPanel';
 import { CalculatorCardHeading } from './CalculatorCardHeading';
 import { AtsValueFields } from './AtsValueFields';
 import type { getAtsCalculationContext } from '../../services/agency/engine/modules/atsCalculations';
@@ -298,7 +298,7 @@ export const ManualRubricasSection: React.FC<ManualRubricasSectionProps> = ({
                     <label className={styles.checkboxLabel}>
                         <input
                             type="checkbox"
-                            className="h-4 w-4 shrink-0 accent-secondary-800 dark:accent-secondary-400"
+                            className={funprespCheckboxClass}
                             checked={Boolean(rubrica.incideFunpresp)}
                             disabled={
                                 !historical &&
@@ -381,23 +381,17 @@ export const ManualRubricasSection: React.FC<ManualRubricasSectionProps> = ({
                                 Distribuir PSS por competência original
                             </a>
                         )}
-                        <details className="group/funpresp border-t border-neutral-200 dark:border-neutral-700" open={showFunpresp || undefined}>
-                            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-body-xs font-semibold [&::-webkit-details-marker]:hidden">
-                                {showFunpresp ? 'Funpresp' : 'Configurar Funpresp'}
-                                <ChevronDown className="h-4 w-4 shrink-0 text-neutral-400 group-open/funpresp:rotate-180" aria-hidden="true" />
-                            </summary>
-                            <div className="space-y-3">
-                                {pensionFields}
-                                {funprespInclusion}
-                                {(rubrica.incideFunpresp || rubrica.funprespCompetenciaSeparada) && funprespHistory}
-                                {rubrica.incideFunpresp && rubrica.funprespCompetenciaSeparada && pssRegime !== 'original' && (
-                                    <a className="inline-flex min-h-11 items-center text-body-xs font-semibold underline"
-                                        href="#pension-retro-form" onClick={goToHistoricalPension}>
-                                        Distribuir Funpresp por competência original
-                                    </a>
-                                )}
-                            </div>
-                        </details></>}
+                        <FunprespAdjustment expanded={showFunpresp}>
+                            {pensionFields}
+                            {funprespInclusion}
+                            {(rubrica.incideFunpresp || rubrica.funprespCompetenciaSeparada) && funprespHistory}
+                            {rubrica.incideFunpresp && rubrica.funprespCompetenciaSeparada && pssRegime !== 'original' && (
+                                <a className="inline-flex min-h-11 items-center text-body-xs font-semibold underline"
+                                    href="#pension-retro-form" onClick={goToHistoricalPension}>
+                                    Distribuir Funpresp por competência original
+                                </a>
+                            )}
+                        </FunprespAdjustment></>}
                     </TaxAdjustmentPanel>
                 );
                 const calculationNotices = (

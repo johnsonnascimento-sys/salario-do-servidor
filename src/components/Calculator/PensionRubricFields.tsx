@@ -10,6 +10,13 @@ interface Props {
     updateRubrica: (id: string, field: keyof Rubrica, value: any) => void;
 }
 
+export function FunprespClassification({ children }: { children: React.ReactNode }) {
+    return <fieldset className="rounded-xl border border-neutral-200 dark:border-neutral-700 p-3 space-y-2">
+        <legend className="text-body-xs font-semibold">Enquadramento da verba na Funpresp</legend>
+        {children}
+    </fieldset>;
+}
+
 /** Classification and legal effects are validated by the engine, including in every historical group. */
 export const PensionRubricFields: React.FC<Props> = ({ rubrica, competencia, config, styles, updateRubrica }) => {
     const historical = Boolean(rubrica.pssCompetenciaSeparada || (rubrica.incideFunpresp && rubrica.funprespCompetenciaSeparada));
@@ -18,8 +25,7 @@ export const PensionRubricFields: React.FC<Props> = ({ rubrica, competencia, con
     let rule: ReturnType<typeof resolvePensionRubricRule> | undefined;
     try { rule = resolvePensionRubricRule(config, rubrica.pensionRubricId, competencia); } catch { /* Incomplete drafts remain editable. */ }
     const names = { obrigatoria: 'Inclusão obrigatória', facultativa: 'Inclusão por opção expressa', excluida: 'Excluída da base', pendente: 'Enquadramento pendente' };
-    return <fieldset className="rounded-xl border border-neutral-200 dark:border-neutral-700 p-3 space-y-2">
-        <legend className="text-body-xs font-semibold">Enquadramento da verba na Funpresp</legend>
+    return <FunprespClassification>
         <label className={styles.label}>Natureza da verba
             <select aria-label={`Natureza previdenciária de ${rubrica.descricao || rubrica.id}`} className={styles.input}
                 value={rubrica.pensionRubricId ?? ''} onChange={event => {
@@ -62,5 +68,5 @@ export const PensionRubricFields: React.FC<Props> = ({ rubrica, competencia, con
                 <span>O valor lançado considera somente a parcela elegível a partir da data da opção.</span>
             </label>
         </div>}
-    </fieldset>;
+    </FunprespClassification>;
 };
