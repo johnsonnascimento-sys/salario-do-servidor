@@ -7,6 +7,7 @@ import { INITIAL_STATE, type CalculatorState, type CourtConfig } from '../src/ty
 import type { OccupationalPayEntry } from '../src/types/occupationalPay';
 import { mapStateToAgencyParams } from '../src/services/agency/adapters/stateToParams';
 import { AgencyCalculationEngine } from '../src/services/agency/engine/AgencyCalculationEngine';
+import { calculateMonthlyPensionContext } from '../src/services/agency/engine/modules/pensionContext';
 import { mapEffectiveConfigToCourtConfig } from '../src/services/config/mapEffectiveConfig';
 import type { EffectiveConfig } from '../src/services/config/types';
 import { buildCalculatorSearchIndex, searchCalculator } from '../src/components/Calculator/calculatorSearchIndex';
@@ -68,6 +69,47 @@ test('motor bloqueia duplicata e coincidência de competência com insalubridade
     assert.match(duplicate.breakdown.occupationalPayMemory.reason, /apenas um lançamento/);
     const otherMonth = await calculate([entry, { ...unhealthy, tax: 'rra', competenciasEA: ['2025-11'] }]);
     assert.equal(otherMonth.breakdown.occupationalPayMemories.find(pay => pay.entryId === entry.id)?.status, 'ready');
+});
+
+test('Periculosidade integra a Funpresp mensal documentada sem alterar o PSS', async () => {
+    const court: CourtConfig = { ...config, previdenciaComplementar: {
+        enabled: true, scope: 'patrocinado', baseRule: 'excedente_teto_rgps', includeThirteenth: true,
+        sponsoredRate: { min: .065, max: .085, step: .005, defaultRpc: .085 },
+        facultativeRate: { minIfPositive: .025, default: 0 },
+        linkedRate: { min: .065, max: .22, step: .005 }, minimumUrpUnits: 10,
+        urpByCompetence: { '2026-11': 100 }, urpSourcesByCompetence: { '2026-11': 'https://example.test/urp' },
+    } };
+    const payroll = { regimePrev: 'rpc', funprespParticipacao: 'patrocinado', funprespAliq: .085 };
+    const election = { ...entry, noFunprespOption: false, funprespOptionReference: 'PROTOCOLO-TESTE',
+        funprespOptionDate: '2026-10-20' };
+    const baseline = await calculate([{ ...entry, noFunprespOption: true }], payroll, court);
+    const full = await calculate([election], payroll, court);
+    assert.equal(full.breakdown.occupationalPayMemory.status, 'ready');
+    assert.equal(full.pensionMemory?.mensal.componentes.periculosidade, 600);
+    assert.equal(full.pensionMemory?.mensal.descontoFolha, baseline.pensionMemory!.mensal.descontoFolha + 51);
+    assert.equal(full.breakdown.pss, baseline.breakdown.pss);
+    assert.equal(full.breakdown.irrf, baseline.breakdown.irrf - 10.2);
+    const partial = { ...election, funprespOptionDate: '2026-11-15', funprespEligibleAmount: 300,
+        funprespEligibleBasicSalary: 6000 };
+    const partialResult = await calculate([partial], payroll, court);
+    assert.equal(partialResult.pensionMemory?.mensal.componentes.periculosidade, 300);
+    assert.equal(partialResult.breakdown.occupationalPayMemory.amount, 600);
+    const linked = await calculate([election], { ...payroll, regimePrev: 'antigo',
+        funprespParticipacao: 'vinculado', funprespBaseIntegral: 9500, funprespVinculadaInicio: '2026-11' }, court);
+    assert.equal(linked.pensionMemory?.mensal.componentes.periculosidade, 600);
+    assert.equal(linked.pensionMemory?.mensal.baseComplementar, 9500);
+    assert.equal(linked.pensionMemory?.mensal.patrocinador, 0);
+    const crossCeiling = { ...court, historico_pss: { teste: { ...config.historico_pss!.teste, teto_rgps: 9200 } } };
+    const selectionParams = mapStateToAgencyParams({ ...state, regimePrev: 'rpc',
+        funprespParticipacao: 'nao', occupationalPayEntries: [election] }, 'jmu', crossCeiling);
+    const selection = await calculateMonthlyPensionContext(selectionParams);
+    assert.deepEqual(selection.allowed, ['nao', 'patrocinado']);
+    for (const invalid of [{ ...partial, funprespEligibleBasicSalary: 5000 },
+        { ...partial, funprespEligibleAmount: 601 }, { ...election, funprespOptionDate: '2026-12-01' },
+        { ...election, funprespOptionReference: '' }]) {
+        const result = await calculate([invalid], payroll, court);
+        assert.equal(result.breakdown.occupationalPayMemory.status, 'pending');
+    }
 });
 
 test('confirmações, cobertura e hipóteses fora do recorte são validadas pelo motor', async () => {

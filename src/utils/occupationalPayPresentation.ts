@@ -20,7 +20,7 @@ export const occupationalPayAuditRows = (memory: OccupationalPayMemory | undefin
     const links = { effective: 'Cargo efetivo', external: 'Requisitado', exclusive_cj: 'Cargo em comissão sem vínculo efetivo' };
     return [
         ['Parcela', memory.label],
-        ['Enquadramento reconhecido', { minimum: 'Grau mínimo', medium: 'Grau médio', maximum: 'Grau máximo', xray: 'Raios X ou substâncias radioativas' }[memory.modality]],
+        ['Enquadramento reconhecido', { minimum: 'Grau mínimo', medium: 'Grau médio', maximum: 'Grau máximo', xray: 'Raios X ou substâncias radioativas', danger: 'Periculosidade' }[memory.modality]],
         ['Vínculo', links[memory.link]],
         ['Competência da folha', memory.competence.split('-').reverse().join('/')],
         ...(memory.inputBase !== undefined ? [['Vencimento básico informado', formatCurrency(memory.inputBase)]] : []),
@@ -29,7 +29,12 @@ export const occupationalPayAuditRows = (memory: OccupationalPayMemory | undefin
         ['Tributação', regime[memory.tax]],
         ['Fonte da tributação padrão', memory.incomeTaxSource],
         ...(memory.exclusionReference ? [['Documento da exclusão de IR', memory.exclusionReference]] : []),
-        ...(memory.funprespSource ? [['Funpresp sem opção de inclusão', memory.funprespSource]] : []),
+        ...(memory.funprespOption ? [
+            ['Base compartilhada da Funpresp', formatCurrency(memory.funprespOption.amount)],
+            ['Data do protocolo da opção', memory.funprespOption.date],
+            ['Referência da opção', memory.funprespOption.reference],
+            ['Fonte Funpresp', memory.funprespSource ?? ''],
+        ] : memory.funprespSource ? [['Funpresp sem opção de inclusão', memory.funprespSource]] : []),
         ...(memory.rgpsSource ? [['RGPS', memory.rgpsSource]] : []),
         ...(memory.irMensal ? [['IR mensal atribuído à parcela', formatCurrency(memory.irMensal)]] : []),
         ...(memory.irEA ? [['IR de exercícios anteriores', formatCurrency(memory.irEA)]] : []),

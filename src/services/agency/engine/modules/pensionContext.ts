@@ -1,5 +1,7 @@
 import type { IAgencyCalculationParams } from '../types';
 import type { PensionParticipation } from '../../../../types/pension';
+import type { OccupationalPayMemory } from '../../../../types/occupationalPay';
+import { calculateOccupationalPayEntries } from './occupationalPayCalculations';
 import { getDataForPeriod, normalizeAQPercent } from './baseCalculations';
 import { getPayrollRules, isNoFunction } from './configRules';
 import { buildComplementaryBase, getPensionEligibility, requirePensionTable, type PensionComponents } from './pensionCalculations';
@@ -33,7 +35,9 @@ export interface MonthlyPensionContext extends PensionContext {
 }
 
 /** Shared composition for deductions and eligibility; never validates the current participation or its elected salary/rate. */
-export const calculateMonthlyPensionContext = async (params: IAgencyCalculationParams): Promise<MonthlyPensionContext> => {
+export const calculateMonthlyPensionContext = async (
+    params: IAgencyCalculationParams, occupationalMemories?: OccupationalPayMemory[],
+): Promise<MonthlyPensionContext> => {
     const config = params.agencyConfig;
     if (!config) throw new Error('agencyConfig is required for JMU calculations.');
     const rules = getPayrollRules(config);
@@ -56,7 +60,15 @@ export const calculateMonthlyPensionContext = async (params: IAgencyCalculationP
         if (rubrica.incideFunpresp && !rubrica.funprespCompetenciaSeparada) rubricas += signed;
         if (rubrica.incidePSS && !rubrica.pssCompetenciaSeparada) rubricasRpps += signed;
     }
-    const salaryComponents = { vencimento, gaj, aqTitulo, aqTreino, fc, gratificacao, vantagens, rubricas };
+    // The form needs the eligible base even before the participant selects a modality.
+    const previewDangerOption = !occupationalMemories && params.funprespParticipacao === 'nao' &&
+        (params.occupationalPayEntries ?? (params.occupationalPay ? [params.occupationalPay] : []))
+            .some(entry => entry.modality === 'danger' && entry.noFunprespOption === false);
+    const occupational = occupationalMemories ?? calculateOccupationalPayEntries(previewDangerOption
+        ? { ...params, funprespParticipacao: 'patrocinado' } : params);
+    const periculosidade = occupational.reduce((sum, pay) =>
+        sum + (pay.status === 'ready' ? pay.funprespOption?.amount ?? 0 : 0), 0);
+    const salaryComponents = { vencimento, gaj, aqTitulo, aqTreino, fc, gratificacao, vantagens, rubricas, periculosidade };
     Object.entries(salaryComponents).forEach(([name, value]) => {
         if (!Number.isFinite(value)) throw new Error(`Previdência: componente ${name} inválido.`);
     });

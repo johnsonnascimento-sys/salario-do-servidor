@@ -40,7 +40,7 @@ export const resolvePensionRubricRule = (
     return matches[0];
 };
 
-const validDate = (value: unknown): value is string => {
+export const validPensionOptionDate = (value: unknown): value is string => {
     if (typeof value !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])-\d{2}$/.test(value)) return false;
     const parsed = new Date(`${value}T00:00:00.000Z`);
     return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
@@ -64,7 +64,7 @@ export const validatePensionRubric = (
         reject('a verba tem inclusão obrigatória na Funpresp; revise a incidência informada.');
     }
     if (rule.classification === 'facultativa' && rubric.incideFunpresp) {
-        if (!validDate(rubric.pensionOptionDate) || rubric.pensionOptionDate.slice(0, 7) > competencia ||
+        if (!validPensionOptionDate(rubric.pensionOptionDate) || rubric.pensionOptionDate.slice(0, 7) > competencia ||
             typeof rubric.pensionOptionReference !== 'string' || !rubric.pensionOptionReference.trim()) {
             reject('a inclusão facultativa exige data real do protocolo e referência da opção, com efeitos até a competência.');
         }

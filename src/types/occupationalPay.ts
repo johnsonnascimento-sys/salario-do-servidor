@@ -10,6 +10,10 @@ export interface OccupationalPayInput {
     competenciasEA?: string[];
     exclusionReference?: string;
     noFunprespOption?: boolean;
+    funprespOptionDate?: string;
+    funprespOptionReference?: string;
+    funprespEligibleAmount?: number;
+    funprespEligibleBasicSalary?: number;
     dangerNoPssOption?: boolean;
     externalRgpsConfirmation?: string;
 }
@@ -61,6 +65,7 @@ export type OccupationalPayMemory = { status: 'pending'; entryId?: string; reaso
         tax: OccupationalTax;
         incomeTaxSource: string;
         funprespSource?: string;
+        funprespOption?: { date: string; reference: string; amount: number };
         rgpsSource?: string;
         exclusionReference?: string;
         competenciasEA?: string[];

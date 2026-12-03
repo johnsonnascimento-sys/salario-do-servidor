@@ -62,6 +62,7 @@ export interface PensionComponents {
     vantagens: number;
     fc: number;
     rubricas: number;
+    periculosidade?: number;
 }
 
 /** Separate participation base: opting into FC/GAS never changes the RPPS base. */
@@ -75,6 +76,7 @@ export const buildComplementaryBase = (
         aqTitulo: components.aqTitulo,
         vantagens: components.vantagens,
         rubricas: components.rubricas,
+        ...(components.periculosidade ? { periculosidade: components.periculosidade } : {}),
         fc: 0, gratificacao: 0, aqTreino: 0,
     };
     const include = (flag: boolean | undefined, allowed: boolean | undefined, amount: number, name: string) => {

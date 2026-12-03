@@ -137,7 +137,7 @@ export async function calculateDeductions(
     const payrollRules = getPayrollRules(config);
     const rubricasAdjustments = calculateRubricasBaseAdjustments(params.rubricasExtras);
 
-    const pensionContext = commission ? undefined : await calculateMonthlyPensionContext(params);
+    const pensionContext = commission ? undefined : await calculateMonthlyPensionContext(params, inputOccupationalMemories);
     const { vencimento: baseVencimento, gaj, aqTitulo: aqTituloVal, aqTreino: aqTreinoVal,
         fc: funcaoValor, gratificacao: gratVal } = pensionContext?.salaryComponents || {
             vencimento: 0, gaj: 0, aqTitulo: 0, aqTreino: 0, fc: commission!.funcaoValor, gratificacao: 0,

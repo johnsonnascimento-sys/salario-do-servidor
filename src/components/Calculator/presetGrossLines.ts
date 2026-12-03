@@ -322,7 +322,10 @@ export const buildPresetGrossLines = ({
             if (memory.irMensal) lines.push({ label: 'IR mensal', value: memory.irMensal, isDiscount: true });
             if (memory.irEA) lines.push({ label: 'IR de exercícios anteriores', value: memory.irEA, isDiscount: true });
             if (memory.inss) lines.push({ label: 'INSS atribuído à parcela', value: memory.inss, isDiscount: true });
-            if (!(memory.link === 'external' && memory.rgpsSource)) lines.push({
+            if (memory.funprespOption) lines.push({
+                label: 'Valor na base compartilhada da Funpresp', value: memory.funprespOption.amount,
+            });
+            else if (!(memory.link === 'external' && memory.rgpsSource)) lines.push({
                 label: 'Total líquido da parcela', value: roundCurrency(memory.amount - (memory.irMensal ?? 0) - (memory.irEA ?? 0) - (memory.inss ?? 0)), cardAmount: 'net',
             });
             return lines;
