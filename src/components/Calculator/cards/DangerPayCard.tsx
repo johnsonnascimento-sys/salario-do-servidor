@@ -1,7 +1,8 @@
 import React from 'react';
 import type { CalculatorState } from '../../../types';
 import type { OccupationalPayInput } from '../../../types/occupationalPay';
-import { OCCUPATIONAL_LABELS } from '../../../services/agency/engine/modules/occupationalPayCalculations';
+import { buildOccupationalComposicaoBase, OCCUPATIONAL_LABELS } from '../../../services/agency/engine/modules/occupationalPayCalculations';
+import { OccupationalBaseCustomizer, OccupationalBaseCustomizerButton } from './OccupationalBaseCustomizer';
 import { FunprespClassification } from '../PensionRubricFields';
 import { funprespCheckboxClass, FunprespAdjustment, IR_OPTIONS, IR_SUMMARY, PSS_OPTIONS, TaxAdjustmentPanel, TaxChoices } from '../TaxAdjustmentPanel';
 
@@ -16,8 +17,9 @@ interface Props {
     styles: { checkboxLabel: string; label: string; input: string };
 }
 
-export function DangerPayCard({ state, update, entryId, styles }: Props) {
+export function DangerPayCard({ state, update, entryId, careerBasicSalary, styles }: Props) {
     const [taxOpen, setTaxOpen] = React.useState(false);
+    const [draft, setDraft] = React.useState<Record<string, boolean> | null>(null);
     const entries = state.occupationalPayEntries ?? [];
     const entry = entries.find(item => item.id === entryId && item.modality === 'danger');
     const memory = state.occupationalPayMemories?.find(item => item.entryId === entryId);
@@ -28,8 +30,25 @@ export function DangerPayCard({ state, update, entryId, styles }: Props) {
         state.funprespFacul > 0 || (state.funprespFaculValor ?? 0) > 0;
     const irRegime = entry.tax === 'excluir' ? 'excluir' : entry.competenciasEA !== undefined ? 'rra' : entry.tax ?? 'mensal';
     const includedInFunpresp = entry.noFunprespOption === false;
+    const baseItems = (memory?.status === 'ready' && memory.composicaoBase)
+        ? memory.composicaoBase
+        : buildOccupationalComposicaoBase(
+            {
+                funcao: state.funcao,
+                aqTituloPerc: state.aqTituloPerc,
+                aqTituloVR: state.aqTituloVR,
+                aqTreinoPerc: state.aqTreinoPerc,
+                aqTreinoVR: state.aqTreinoVR,
+                gratEspecificaTipo: state.gratEspecificaTipo,
+                abonoPermanencia: state.abonoPermanencia,
+                rubricasExtras: state.rubricasExtras,
+            },
+            careerBasicSalary ?? entry.basicSalary ?? 0,
+            entry.composicaoBase,
+        );
 
     return <div className="space-y-3">
+        {!draft && <>
         <TaxAdjustmentPanel open={taxOpen} onToggle={setTaxOpen}
             summary={`${IR_SUMMARY[irRegime]} · ${entry.dangerNoPssOption ? 'Sem PSS' : 'PSS a confirmar'}`}>
             <TaxChoices title="Imposto de Renda (IR)" name={`danger-tax-${entryId}`} value={irRegime}
@@ -72,6 +91,21 @@ export function DangerPayCard({ state, update, entryId, styles }: Props) {
                     </button>}
             </FunprespAdjustment>
         </TaxAdjustmentPanel>
+        <OccupationalBaseCustomizerButton onOpen={() => setDraft({ ...(entry.composicaoBase ?? {}) })} />
+        </>}
+        <OccupationalBaseCustomizer
+            title="Personalizar periculosidade"
+            ariaLabel="Personalizar cálculo de Periculosidade"
+            items={baseItems}
+            draft={draft}
+            onChangeDraft={setDraft}
+            onCancel={() => setDraft(null)}
+            onApply={() => {
+                edit({ composicaoBase: draft ?? undefined });
+                setDraft(null);
+            }}
+            styles={styles}
+        />
         {memory?.status === 'pending' && <p role="status" className="text-body-sm text-warning-700">{memory.reason}</p>}
     </div>;
 }

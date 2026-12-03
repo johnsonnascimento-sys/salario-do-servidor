@@ -1,7 +1,8 @@
 import React from 'react';
 import type { CalculatorState, CourtConfig } from '../../../types';
 import type { OccupationalPayEntry, OccupationalPayInput, OccupationalTax } from '../../../types/occupationalPay';
-import { OCCUPATIONAL_LABELS, occupationalConfirmationKey, occupationalRraKey, usesCjfOccupationalRule } from '../../../services/agency/engine/modules/occupationalPayCalculations';
+import { buildOccupationalComposicaoBase, OCCUPATIONAL_LABELS, occupationalConfirmationKey, occupationalRraKey, usesCjfOccupationalRule } from '../../../services/agency/engine/modules/occupationalPayCalculations';
+import { OccupationalBaseCustomizer, OccupationalBaseCustomizerButton } from './OccupationalBaseCustomizer';
 import { toReferenceMonthIndex } from '../referenceDateUtils';
 import { IrEaCompetencias } from '../IrEaCompetencias';
 import { FunprespClassification } from '../PensionRubricFields';
@@ -32,6 +33,7 @@ export function OccupationalPayCard({ state, update, entryId = 'occupational-leg
     const tax = input.tax ?? 'mensal';
     const id = React.useId();
     const [open, setOpen] = React.useState(tax !== 'mensal');
+    const [draft, setDraft] = React.useState<Record<string, boolean> | null>(null);
     const cjf = usesCjfOccupationalRule(courtConfig);
     const profile = state.commissionProfile;
     const requisitioned = cjf && profile?.kind === 'external';
@@ -49,8 +51,26 @@ export function OccupationalPayCard({ state, update, entryId = 'occupational-leg
         ? { ...entry, basicSalary: careerBasicSalary }
         : requisitioned ? { ...entry, basicSalary: profile?.originBasicSalary } : entry);
     const confirmationKey = occupationalConfirmationKey(confirmationInputs.length ? confirmationInputs : [effectiveInput], competence, courtConfig, profile);
+    const baseItems = (memory?.status === 'ready' && memory.composicaoBase)
+        ? memory.composicaoBase
+        : buildOccupationalComposicaoBase(
+            {
+                agencyConfig: courtConfig,
+                funcao: state.funcao,
+                aqTituloPerc: state.aqTituloPerc,
+                aqTituloVR: state.aqTituloVR,
+                aqTreinoPerc: state.aqTreinoPerc,
+                aqTreinoVR: state.aqTreinoVR,
+                gratEspecificaTipo: state.gratEspecificaTipo,
+                abonoPermanencia: state.abonoPermanencia,
+                rubricasExtras: state.rubricasExtras,
+            },
+            effectiveInput.basicSalary ?? 0,
+            input.composicaoBase,
+        );
 
     return <div className="space-y-4">
+        {!draft && <>
         <p className="text-body-sm">Informe a modalidade reconhecida em laudo ou ato de concessão.</p>
         <p className="text-body-xs">Cada cartão é um lançamento independente. Se repetir uma competência de origem, o valor integral desse mês será considerado em cada lançamento.</p>
         <div className={styles.field}>
@@ -123,6 +143,21 @@ export function OccupationalPayCard({ state, update, entryId = 'occupational-leg
                     </button>}
             </FunprespAdjustment>
         </TaxAdjustmentPanel>
+        <OccupationalBaseCustomizerButton onOpen={() => setDraft({ ...(input.composicaoBase ?? {}) })} />
+        </>}
+        <OccupationalBaseCustomizer
+            title="Personalizar insalubridade"
+            ariaLabel="Personalizar cálculo de Insalubridade"
+            items={baseItems}
+            draft={draft}
+            onChangeDraft={setDraft}
+            onCancel={() => setDraft(null)}
+            onApply={() => {
+                edit({ composicaoBase: draft ?? undefined });
+                setDraft(null);
+            }}
+            styles={styles}
+        />
         {memory?.status === 'pending' && <p role="status" className="text-body-sm text-warning-700">{memory.reason}</p>}
     </div>;
 }

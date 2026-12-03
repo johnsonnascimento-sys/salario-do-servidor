@@ -16,6 +16,14 @@ export interface OccupationalPayInput {
     funprespEligibleBasicSalary?: number;
     dangerNoPssOption?: boolean;
     externalRgpsConfirmation?: string;
+    composicaoBase?: Record<string, boolean>;
+}
+
+export interface OccupationalCompositionItem {
+    key: string;
+    label: string;
+    valor: number;
+    selecionado: boolean;
 }
 
 export interface OccupationalPayEntry extends OccupationalPayInput {
@@ -72,6 +80,7 @@ export type OccupationalPayMemory = { status: 'pending'; entryId?: string; reaso
         irEA?: number;
         irMensal?: number;
         inss?: number;
+        composicaoBase?: OccupationalCompositionItem[];
     };
 
 export interface OccupationalPayMonth {
