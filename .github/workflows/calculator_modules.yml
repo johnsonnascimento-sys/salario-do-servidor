@@ -1,0 +1,37 @@
+name: Módulos da calculadora
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  calculator-modules:
+    name: Padrão dos módulos da calculadora
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Conferir lista fixa de legado
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          legacy=src/docs/modulos/legado.json
+          if git cat-file -e "$BASE_SHA:$legacy" 2>/dev/null; then
+            git diff --exit-code "$BASE_SHA" HEAD -- "$legacy"
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - run: npm run validate:calculator-modules
+      - run: npm run test:calculator-modules
+      - run: npm run typecheck

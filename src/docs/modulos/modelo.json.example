@@ -1,0 +1,41 @@
+{
+  "id": "novo_modulo",
+  "presets": [
+    "novo_modulo"
+  ],
+  "steps": [],
+  "card": {
+    "files": [
+      "src/components/Calculator/cards/NovoModuloCard.tsx"
+    ],
+    "entry": "src/components/Calculator/PresetCardContent.tsx"
+  },
+  "engine": {
+    "files": [
+      "src/services/agency/engine/modules/novoModuloCalculations.ts"
+    ],
+    "entry": "src/services/agency/engine/AgencyCalculationEngine.ts"
+  },
+  "configuration": {
+    "layers": [
+      "power"
+    ],
+    "files": [
+      "src/services/config/mapEffectiveConfig.ts",
+      "supabase/migrations/AAAAMMDDHHMMSS_novo_modulo.sql"
+    ]
+  },
+  "state": [
+    "src/services/agency/adapters/stateToParams.ts",
+    "src/utils/calculatorState.ts"
+  ],
+  "result": [
+    "src/hooks/calculator/useCalculatorResults.ts",
+    "src/services/exportService.ts"
+  ],
+  "rule": "src/docs/regras/NOVO_MODULO.md",
+  "tests": [
+    "tests/novoModulo.test.ts",
+    "tests/novoModuloCard.test.tsx"
+  ]
+}

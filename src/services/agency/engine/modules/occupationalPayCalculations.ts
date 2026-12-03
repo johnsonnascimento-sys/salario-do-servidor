@@ -15,7 +15,7 @@ export const OCCUPATIONAL_LABELS: Record<OccupationalModality, string> = {
 export const usesCjfOccupationalRule = (config: CourtConfig | undefined, slug?: string) =>
     config?.powerName === 'PJU' && /^(cjf|trf[1-6])$/i.test(config.orgSlug ?? slug ?? '');
 
-export function occupationalConfirmationKey(input: OccupationalPayInput | OccupationalPayEntry[], competence: string,
+export function occupationalConfirmationKey(input: OccupationalPayInput | OccupationalPayInput[], competence: string,
     config: CourtConfig | undefined, profile: ExternalCommissionProfile | undefined) {
     const entries = Array.isArray(input) ? input : [input];
     return JSON.stringify([

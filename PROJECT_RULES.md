@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 02/12/2026 18:06
+Atualizado em: 03/12/2026 14:56
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -56,6 +56,8 @@ Regra de precedencia: `org > power > global`.
 ## 4. Regras funcionais da calculadora
 
 ### Índice de regras por módulo
+
+Novos módulos e novas peças estruturais de módulos existentes devem seguir o [padrão para módulos da calculadora](src/docs/modulos/README.md), com registro em `src/docs/modulos` e validação pelo comando `npm run validate:calculator-modules`.
 
 O documento principal é obrigatório em toda tarefa. Para alterações de cálculo, configuração, comportamento funcional ou documentação de regra, leia cada página dos módulos afetados. Ajustes de layout ou de texto da interface sem efeito funcional exigem apenas este documento entre os documentos de regras. Se o escopo mudar, leia as páginas adicionais antes de editar. Páginas de módulo têm força normativa para seu escopo e cada regra detalhada possui um único local canônico.
 

@@ -1,3 +1,8 @@
+## Padrão para módulos da calculadora — 03/12/2026
+
+- Modelo e registro para novos módulos, com checagem de integração do card e do motor, configuração, estado, resultado, página de regras e testes.
+- O GitHub Actions e o build npm executam a checagem. Os módulos atuais conservam a estrutura registrada na adoção do padrão.
+
 ## Instâncias de Insalubridade — 02/12/2026
 
 - O card Insalubridade pode ser repetido. Cada lançamento mantém modalidade, ajuste de IR, competências de origem e memória independentes; IR mensal e INSS são apurados sobre as bases agregadas e rateados por lançamento.

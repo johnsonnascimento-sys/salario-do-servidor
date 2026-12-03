@@ -5,9 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "prebuild": "node scripts/generate-version.js",
+    "prebuild": "npm run validate:calculator-modules && node scripts/generate-version.js",
     "build": "vite build",
     "typecheck": "tsc --noEmit",
+    "validate:calculator-modules": "node scripts/validate-calculator-modules.mjs",
+    "test:calculator-modules": "node --test scripts/test-calculator-modules.mjs",
     "test:ats": "node scripts/test-ats.mjs",
     "test:sorting": "node scripts/test-payslip-sorting.cjs",
     "test:pension": "node scripts/test-pension.mjs && node scripts/test-pension-integration.mjs",
