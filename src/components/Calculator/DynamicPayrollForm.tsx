@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { mapStateToAgencyParams } from '../../services/agency/adapters/stateToParams';
 import { getAtsCalculationContext } from '../../services/agency/engine/modules/atsCalculations';
-import { isDangerPayEnabled } from '../../services/agency/engine/modules/occupationalPayCalculations';
+import { isDangerPayEnabled, isHardshipPayEnabled } from '../../services/agency/engine/modules/occupationalPayCalculations';
 import type { PensionSelectionContexts } from '../../services/agency/engine/modules/pensionSelectionContext';
 import { usePensionSelection } from './hooks/usePensionSelection';
 import { GripVertical, X } from 'lucide-react';
@@ -168,6 +168,7 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
         functionKeys,
         transportIndemnityEnabled,
         dangerPayEnabled: !state.commissionProfile && isDangerPayEnabled(courtConfig),
+        hardshipPayEnabled: isHardshipPayEnabled(courtConfig),
         nightShiftEnabled: Boolean(courtConfig.nightShift?.enabled)
     });
 
@@ -628,6 +629,7 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
                 transportIndemnityEnabled={transportIndemnityEnabled}
                 occupationalPayEnabled={Boolean(courtConfig.federalOccupationalPay?.versions?.length)}
                 dangerPayEnabled={!state.commissionProfile && isDangerPayEnabled(courtConfig)}
+                hardshipPayEnabled={isHardshipPayEnabled(courtConfig)}
                 nightShiftEnabled={Boolean(courtConfig.nightShift?.enabled)}
                 geccEnabled={Boolean(courtConfig.gecc?.enabled)}
                 addRubrica={addRubrica}

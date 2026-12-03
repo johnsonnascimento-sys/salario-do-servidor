@@ -19,6 +19,7 @@ import type { AbateTetoActivation, AbateTetoRules, ConstitutionalCeilingReferenc
 export interface GlobalConfig {
     occupational_pay?: FederalOccupationalConfig;
     periculosidade_pay?: FederalOccupationalConfig<'danger'>;
+    penosidade_pay?: FederalOccupationalConfig<'hardship'>;
     ir_deduction: IRDeductionConfig;
     pss_tables: PSSTablesConfig;
     dependent_deduction: number;
@@ -101,6 +102,7 @@ export interface PSSTablesConfig {
  */
 export interface PowerConfig {
     periculosidade_activation?: { enabled: boolean };
+    penosidade_activation?: { enabled: boolean };
     adicional_noturno?: {
         enabled: boolean;
         rate: number;

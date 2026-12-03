@@ -20,7 +20,7 @@ export const occupationalPayAuditRows = (memory: OccupationalPayMemory | undefin
     const links = { effective: 'Cargo efetivo', external: 'Requisitado', exclusive_cj: 'Cargo em comissão sem vínculo efetivo' };
     return [
         ['Parcela', memory.label],
-        ['Enquadramento reconhecido', { minimum: 'Grau mínimo', medium: 'Grau médio', maximum: 'Grau máximo', xray: 'Raios X ou substâncias radioativas', danger: 'Periculosidade' }[memory.modality]],
+        ['Enquadramento reconhecido', { minimum: 'Grau mínimo', medium: 'Grau médio', maximum: 'Grau máximo', xray: 'Raios X ou substâncias radioativas', danger: 'Periculosidade', hardship: 'Penosidade' }[memory.modality]],
         ['Vínculo', links[memory.link]],
         ['Competência da folha', memory.competence.split('-').reverse().join('/')],
         ...(memory.inputBase !== undefined ? [['Vencimento básico informado', formatCurrency(memory.inputBase)]] : []),

@@ -1,3 +1,9 @@
+## Adicional de atividade penosa (Penosidade — CJF) — 03/12/2026
+
+- Cria o card **Penosidade** (`HardshipPayCard.tsx`) habilitado para o **CJF** (`penosidade_activation` em `org_config` e `penosidade_pay` em `global_config` com 20% a partir de `2025-02-01`), com base no art. 71 da Lei nº 8.112/1990 e na Resolução CJF nº 954, de 20 de maio de 2025.
+- Contempla servidores efetivos (vencimento básico em Dados Básicos), comissionados sem vínculo efetivo e requisitados de fora do PJU usando a referência do último padrão de Analista Judiciário (C13, originalmente classe "C", padrão 15), por analogia ao art. 37, § 2º, da Resolução CJF nº 4/2008.
+- Inclui **Ajustar tributação** (IR mensal e PSS com **Sem incidência** selecionado por padrão, conforme o art. 4º da Resolução CJF nº 954/2025), **Configurar Funpresp**, **Personalizar cálculo** e **Ver detalhamento do cálculo**, sem bloquear acúmulo com insalubridade ou periculosidade.
+
 ## Adicional noturno e Hora Extra Noturna (JMU) — 03/12/2026
 
 - Habilita na calculadora da **JMU** o card próprio de **Adicional Noturno** e a seção opcional de **Hora Extra Noturna** no card de Serviço Extraordinário (`OvertimeCard`), com divisor padrão de 175h (35h semanais) e textos de ajuda específicos (`PresetInstanceCard.tsx` e `NightShiftCard.tsx`), via `org_config.configuration.adicional_noturno` (`20261203191500_adicional_noturno_jmu.sql`).

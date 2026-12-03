@@ -12,10 +12,14 @@ export const OCCUPATIONAL_LABELS: Record<OccupationalModality, string> = {
     minimum: 'Grau mínimo', medium: 'Grau médio', maximum: 'Grau máximo',
     xray: 'Trabalhos com raios X ou substâncias radioativas',
     danger: 'Adicional de periculosidade',
+    hardship: 'Adicional de atividade penosa',
 };
 
 export const isDangerPayEnabled = (config?: Pick<CourtConfig, 'dangerPayEnabled' | 'federalDangerPay'>) =>
     config?.dangerPayEnabled === true && Boolean(config.federalDangerPay?.versions?.length);
+
+export const isHardshipPayEnabled = (config?: Pick<CourtConfig, 'hardshipPayEnabled' | 'federalHardshipPay'>) =>
+    config?.hardshipPayEnabled === true && Boolean(config.federalHardshipPay?.versions?.length);
 
 export const usesCjfOccupationalRule = (config: CourtConfig | undefined, slug?: string) =>
     config?.powerName === 'PJU' && /^(cjf|trf[1-6])$/i.test(config.orgSlug ?? slug ?? '');
@@ -34,6 +38,7 @@ export function occupationalConfirmationKey(input: OccupationalPayInput | Occupa
                 entry.modality, entry.basicSalary, entry.requisitionConfirmed,
                 months.map(month => [
                     month, resolveMonth(config?.federalOccupationalPay?.versions, month),
+                    resolveMonth(config?.federalHardshipPay?.versions, month),
                     resolveMonth(config?.cjfOccupationalPay?.versions, month),
                     resolveMonth(config?.analystC13Salary?.versions, month),
                     resolveMonth(config?.pjuOccupationalCeiling?.versions, month),
@@ -102,6 +107,7 @@ export function calculateOccupationalPay(params: IAgencyCalculationParams): Occu
     const cjf = usesCjfOccupationalRule(config, params.orgSlug);
     const link = params.commissionProfile?.kind ?? 'effective';
     const danger = modality === 'danger';
+    const hardship = modality === 'hardship';
     if (danger) {
         if (!isDangerPayEnabled(config) || link !== 'effective') {
             return pending('A periculosidade está disponível somente para servidores efetivos dos órgãos habilitados.');
@@ -114,6 +120,20 @@ export function calculateOccupationalPay(params: IAgencyCalculationParams): Occu
         }
         if (!resolveMonth(config?.pjuOccupationalCeiling?.versions, competence)) {
             return pending('Falta a classificação da periculosidade para o teto remuneratório nesta competência.');
+        }
+    }
+    if (hardship) {
+        if (!isHardshipPayEnabled(config)) {
+            return pending('O adicional de atividade penosa está disponível apenas nos órgãos habilitados.');
+        }
+        if (input.hardshipNoPssOption !== true) {
+            return pending('Em Ajustar tributação, selecione Sem incidência no PSS conforme o art. 4º da Resolução CJF nº 954/2025.');
+        }
+        if ((input.tax && input.tax !== 'mensal') || input.competenciasEA !== undefined) {
+            return pending('O cálculo de penosidade está disponível para a folha mensal da competência, sem retroativo.');
+        }
+        if (!resolveMonth(config?.pjuOccupationalCeiling?.versions, competence)) {
+            return pending('Falta a classificação da penosidade para o teto remuneratório nesta competência.');
         }
     }
     if (link !== 'effective' && !cjf) return pending('Falta regra para o vínculo informado neste órgão.');
@@ -139,19 +159,24 @@ export function calculateOccupationalPay(params: IAgencyCalculationParams): Occu
         ? occupationalConfirmationKey(confirmationEntries, competence, config, params.commissionProfile)
         : undefined;
 
-    const code = danger ? 'periculosidade' : modality === 'xray' ? 'raiosX' : 'insalubridade';
+    const code = danger ? 'periculosidade' : hardship ? 'penosidade' : modality === 'xray' ? 'raiosX' : 'insalubridade';
     const duplicate = params.rubricasExtras?.some(rubric => {
         if (rubric.tipo !== 'C' || !(rubric.valor > 0)) return false;
         const name = rubric.descricao.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
         const knownCode = rubric.pensionRubricId?.toLowerCase();
         if (code === 'raiosX') return /raios?\s*[- ]?x|substancias radioativas/.test(name) || knownCode === 'raiosx';
+        if (code === 'penosidade') return /penosidade|atividade penosa/.test(name) || knownCode === 'penosidade';
         return /insalubridade|periculosidade/.test(name) || knownCode === 'insalubridade' || knownCode === 'periculosidade';
     });
-    if (duplicate) return pending('Revise a rubrica manual antes de calcular. Insalubridade e periculosidade são inacumuláveis e o mesmo crédito deve ser lançado uma única vez.');
+    if (duplicate) return pending(code === 'penosidade'
+        ? 'Revise a rubrica manual antes de calcular. O adicional de atividade penosa deve ser lançado uma única vez.'
+        : 'Revise a rubrica manual antes de calcular. Insalubridade e periculosidade são inacumuláveis e o mesmo crédito deve ser lançado uma única vez.');
 
     const lookupRule = (month: string) => danger
         ? resolveMonth(config?.federalDangerPay?.versions, month)
-        : resolveMonth(config?.federalOccupationalPay?.versions, month);
+        : hardship
+            ? resolveMonth(config?.federalHardshipPay?.versions, month)
+            : resolveMonth(config?.federalOccupationalPay?.versions, month);
     const paymentRule = lookupRule(competence);
     if (!paymentRule?.incomeTaxSource?.trim()) return pending('Falta regra federal de tributação vigente na competência da folha.');
     const funpresp = link === 'effective' && ((params.funprespParticipacao ?? 'nao') !== 'nao' ||
@@ -217,7 +242,7 @@ export function calculateOccupationalPay(params: IAgencyCalculationParams): Occu
         : undefined;
     return {
         status: 'ready', modality: modality as OccupationalModality, code, competence, link, inputBase, months,
-        label: danger ? OCCUPATIONAL_LABELS.danger : code === 'raiosX'
+        label: danger ? OCCUPATIONAL_LABELS.danger : hardship ? OCCUPATIONAL_LABELS.hardship : code === 'raiosX'
             ? 'Gratificação por trabalhos com raios X ou substâncias radioativas' : 'Adicional de insalubridade',
         amount, tax,
         incomeTaxSource: paymentRule.incomeTaxSource, funprespSource: funpresp ? paymentRule.funprespSource : undefined,
@@ -243,6 +268,9 @@ export function calculateOccupationalPayEntries(params: IAgencyCalculationParams
                     ? 'Mantenha apenas um lançamento de periculosidade na competência da folha.'
                     : 'Escolha insalubridade ou periculosidade para a mesma competência de origem.'), entryId: entry.id }];
             }
+        }
+        if (entry.modality === 'hardship' && entries.filter(other => other.modality === 'hardship').length > 1) {
+            return [{ ...pending('Mantenha apenas um lançamento de penosidade na competência da folha.'), entryId: entry.id }];
         }
         const memory = calculateOccupationalPay({ ...params, occupationalPay: entry, occupationalPayEntries: entries });
         return memory ? [{ ...memory, entryId: entry.id }] : [];

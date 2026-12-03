@@ -61,14 +61,16 @@ export const calculateMonthlyPensionContext = async (
         if (rubrica.incidePSS && !rubrica.pssCompetenciaSeparada) rubricasRpps += signed;
     }
     // The form needs the eligible base even before the participant selects a modality.
-    const previewDangerOption = !occupationalMemories && params.funprespParticipacao === 'nao' &&
+    const previewOccupationalOption = !occupationalMemories && params.funprespParticipacao === 'nao' &&
         (params.occupationalPayEntries ?? (params.occupationalPay ? [params.occupationalPay] : []))
-            .some(entry => entry.modality === 'danger' && entry.noFunprespOption === false);
-    const occupational = occupationalMemories ?? calculateOccupationalPayEntries(previewDangerOption
+            .some(entry => (entry.modality === 'danger' || entry.modality === 'hardship') && entry.noFunprespOption === false);
+    const occupational = occupationalMemories ?? calculateOccupationalPayEntries(previewOccupationalOption
         ? { ...params, funprespParticipacao: 'patrocinado' } : params);
     const periculosidade = occupational.reduce((sum, pay) =>
-        sum + (pay.status === 'ready' ? pay.funprespOption?.amount ?? 0 : 0), 0);
-    const salaryComponents = { vencimento, gaj, aqTitulo, aqTreino, fc, gratificacao, vantagens, rubricas, periculosidade };
+        sum + (pay.status === 'ready' && pay.code !== 'penosidade' ? pay.funprespOption?.amount ?? 0 : 0), 0);
+    const penosidade = occupational.reduce((sum, pay) =>
+        sum + (pay.status === 'ready' && pay.code === 'penosidade' ? pay.funprespOption?.amount ?? 0 : 0), 0);
+    const salaryComponents = { vencimento, gaj, aqTitulo, aqTreino, fc, gratificacao, vantagens, rubricas, periculosidade, penosidade };
     Object.entries(salaryComponents).forEach(([name, value]) => {
         if (!Number.isFinite(value)) throw new Error(`Previdência: componente ${name} inválido.`);
     });

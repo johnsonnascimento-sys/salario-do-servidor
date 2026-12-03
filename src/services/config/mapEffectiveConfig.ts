@@ -178,6 +178,8 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
         federalOccupationalPay: effective.occupational_pay,
         federalDangerPay: effective.periculosidade_pay,
         dangerPayEnabled: effective.periculosidade_activation?.enabled === true,
+        federalHardshipPay: effective.penosidade_pay,
+        hardshipPayEnabled: effective.penosidade_activation?.enabled === true,
         nightShift: effective.adicional_noturno ? {
             enabled: effective.adicional_noturno.enabled === true,
             rate: Number(effective.adicional_noturno.rate ?? 0),

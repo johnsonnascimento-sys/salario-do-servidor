@@ -127,6 +127,8 @@ const getPresetHeaderInfo = (
             };
         case 'periculosidade':
             return { title: fallbackLabel, normBadge: 'Lei nº 8.270/1991, art. 12, II' };
+        case 'penosidade':
+            return { title: fallbackLabel, normBadge: 'Resolução CJF nº 954/2025' };
         case 'insalubridade':
             return { title: fallbackLabel, normBadge: isFederalJustice(courtConfig)
                 ? 'Resolução CJF nº 4/2008, art. 37' : 'Lei nº 8.270/1991, art. 12' };
@@ -217,7 +219,7 @@ export const PresetInstanceCard: React.FC<PresetInstanceCardProps> = ({
     const net = cardLines.find(line => line.cardAmount === 'net')?.value;
     const alimony = instance.presetId === 'pensao';
     const detailLines = alimony && editor ? cardLines.filter(line => line !== cardAmount) : lines;
-    const occupational = instance.presetId === 'insalubridade' || instance.presetId === 'periculosidade';
+    const occupational = instance.presetId === 'insalubridade' || instance.presetId === 'periculosidade' || instance.presetId === 'penosidade';
     const calculatedDetailLines = ((editor || ['decimo', 'substituicao', 'ferias', 'diarias'].includes(instance.presetId))
         && !calculationReady) || !dailiesPeriodReady ? [] : detailLines;
     const summaryLines = occupational
@@ -285,6 +287,13 @@ export const PresetInstanceCard: React.FC<PresetInstanceCardProps> = ({
                     <p className="mt-2">Use Personalizar cálculo para ajustar o divisor mensal e a composição da base remuneratória. A parcela integra a base do Imposto de Renda e não sofre incidência de PSS.</p>
                 </>
             ) : null}
+            {instance.presetId === 'penosidade' && <>
+                <p>O Adicional de Atividade Penosa corresponde a 20% sobre o vencimento básico mensal, devido aos servidores em exercício em zonas de fronteira ou em localidades de difícil provimento reconhecidas pelo CJF (art. 71 da Lei nº 8.112/1990; Resolução CJF nº 954/2025).</p>
+                <p>Para servidor efetivo, a base é o vencimento básico do cargo efetivo em Dados básicos. Por analogia à regra de insalubridade prevista no art. 37, § 2º, da Resolução CJF nº 4/2008 (que referencia o vencimento básico da classe &quot;C&quot;, padrão 15, do cargo de Analista Judiciário — correspondendo atualmente ao padrão C13), aplica-se essa referência C13 aos comissionados sem vínculo efetivo e como teto da base de origem aos requisitados de fora do PJU.</p>
+                <p>Nos termos do art. 4º da Resolução CJF nº 954/2025, o adicional não se incorpora aos proventos de aposentadoria ou disponibilidade e não serve de base de cálculo para a contribuição previdenciária (PSS). Integra a base mensal do Imposto de Renda e permite inclusão opcional na Funpresp.</p>
+                {usesCjfOccupationalRule(courtConfig) && state.commissionProfile?.kind === 'exclusive_cj' &&
+                    <p>O INSS é apurado na base mensal do cargo em comissão.</p>}
+            </>}
             {instance.presetId === 'periculosidade' && <>
                 {usesCjfOccupationalRule(courtConfig) ? <>
                     <p>O adicional corresponde a 10% sobre o vencimento básico do cargo efetivo em Dados básicos (art. 12, II e § 3º, da Lei nº 8.270/1991).</p>

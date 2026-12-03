@@ -314,7 +314,11 @@ export const exportToExcel = (
         if (!occupationalRows.length) return;
         const sheet = XLSX.utils.aoa_to_sheet([['Campo', 'Valor'], ...occupationalRows]);
         sheet['!cols'] = [{ wch: 43 }, { wch: 100 }];
-        const title = memory.status === 'ready' && memory.code === 'periculosidade' ? 'Periculosidade' : 'Insalubridade';
+        const title = memory.status === 'ready' && memory.code === 'periculosidade'
+            ? 'Periculosidade'
+            : memory.status === 'ready' && memory.code === 'penosidade'
+                ? 'Penosidade'
+                : 'Insalubridade';
         const sheetName = occupationalMemories.length === 1 ? `Memória ${title}` : `${title} ${index + 1}`;
         XLSX.utils.book_append_sheet(wb, sheet, sheetName);
     });

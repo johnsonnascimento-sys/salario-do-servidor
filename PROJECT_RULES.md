@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 03/12/2026 18:10
+Atualizado em: 03/12/2026 19:45
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -79,6 +79,7 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 | [Teto remuneratório](src/docs/regras/TETO_REMUNERATORIO.md) | Referência federal, vigências, subtetos e apuração de abate-teto. |
 | [Insalubridade](src/docs/regras/INSALUBRIDADE.md) | Adicional e gratificação, bases por vínculo e incidências. |
 | [Periculosidade](src/docs/regras/PERICULOSIDADE.md) | Adicional na folha mensal, base, incompatibilidades e incidências. |
+| [Penosidade](src/docs/regras/PENOSIDADE.md) | Adicional de atividade penosa no CJF, base por vínculo e não incidência de PSS. |
 | [Gratificação por encargo de curso ou concurso](src/docs/regras/GECC.md) | Cálculo, configuração e incidências da GECC. |
 
 ### 4.0 Navegação por páginas

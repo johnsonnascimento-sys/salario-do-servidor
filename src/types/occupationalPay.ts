@@ -1,4 +1,4 @@
-export type OccupationalModality = 'minimum' | 'medium' | 'maximum' | 'xray' | 'danger';
+export type OccupationalModality = 'minimum' | 'medium' | 'maximum' | 'xray' | 'danger' | 'hardship';
 export type OccupationalTax = 'mensal' | 'rra' | 'excluir';
 export type OccupationalLink = 'effective' | 'external' | 'exclusive_cj';
 
@@ -15,6 +15,7 @@ export interface OccupationalPayInput {
     funprespEligibleAmount?: number;
     funprespEligibleBasicSalary?: number;
     dangerNoPssOption?: boolean;
+    hardshipNoPssOption?: boolean;
     externalRgpsConfirmation?: string;
     composicaoBase?: Record<string, boolean>;
 }
@@ -36,7 +37,7 @@ export interface OccupationalPeriod {
     source: string;
 }
 
-export interface FederalOccupationalConfig<Modality extends OccupationalModality = Exclude<OccupationalModality, 'danger'>> {
+export interface FederalOccupationalConfig<Modality extends OccupationalModality = Exclude<OccupationalModality, 'danger' | 'hardship'>> {
     versions: Array<OccupationalPeriod & {
         rates: Record<Modality, number>;
         pss: false;
@@ -64,7 +65,7 @@ export type OccupationalPayMemory = { status: 'pending'; entryId?: string; reaso
         entryId?: string;
         months: OccupationalPayMonth[];
         modality: OccupationalModality;
-        code: 'insalubridade' | 'raiosX' | 'periculosidade';
+        code: 'insalubridade' | 'raiosX' | 'periculosidade' | 'penosidade';
         label: string;
         competence: string;
         link: OccupationalLink;

@@ -359,6 +359,7 @@ export const buildPresetGrossLines = ({
             ];
         }
         case 'periculosidade':
+        case 'penosidade':
         case 'insalubridade': {
             const memory = state.occupationalPayMemories?.find(item => item && 'entryId' in item && item.entryId === instance.occupationalPayEntryId)
                 ?? (state.occupationalPayMemory && 'entryId' in state.occupationalPayMemory && state.occupationalPayMemory.entryId === instance.occupationalPayEntryId

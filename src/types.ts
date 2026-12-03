@@ -209,6 +209,8 @@ export interface CourtConfig {
   federalOccupationalPay?: FederalOccupationalConfig;
   federalDangerPay?: FederalOccupationalConfig<'danger'>;
   dangerPayEnabled?: boolean;
+  federalHardshipPay?: FederalOccupationalConfig<'hardship'>;
+  hardshipPayEnabled?: boolean;
   nightShift?: NightShiftConfig;
   cjfOccupationalPay?: CjfOccupationalConfig;
   analystC13Salary?: AnalystC13SalaryConfig;
