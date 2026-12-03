@@ -15,7 +15,7 @@ import { useDynamicPresetInstances } from '../src/components/Calculator/hooks/us
 import { hydrateCalculatorState, stripCalculatedFieldsFromCalculatorState } from '../src/utils/calculatorState';
 
 const entry: OccupationalPayEntry = {
-    id: 'danger-1', modality: 'danger', dangerGrantedForFullMonth: true, dangerNoPssOption: true,
+    id: 'danger-1', modality: 'danger', dangerNoPssOption: true,
 };
 const period = { valid_from: '2025-02-01', valid_to: null, source: 'Fonte de teste' };
 const federal = {
@@ -55,6 +55,9 @@ test('motor usa somente vencimento, com IR mensal e sem alterar PSS', async () =
     assert.equal(result.breakdown.pss, baseline.breakdown.pss);
     assert.equal(result.breakdown.irrf - baseline.breakdown.irrf, 120);
     assert.equal(result.netSalary - baseline.netSalary, 480);
+    const previousEntry = { ...entry, dangerGrantedForFullMonth: false };
+    const restored = hydrateCalculatorState({ ...state, occupationalPayEntries: [previousEntry] });
+    assert.equal((await calculate(restored.occupationalPayEntries ?? [])).breakdown.occupationalPayMemory.amount, 600);
 });
 
 test('motor bloqueia duplicata e coincidência de competência com insalubridade', async () => {
@@ -69,7 +72,6 @@ test('motor bloqueia duplicata e coincidência de competência com insalubridade
 
 test('confirmações, cobertura e hipóteses fora do recorte são validadas pelo motor', async () => {
     for (const result of [
-        await calculate([{ ...entry, dangerGrantedForFullMonth: false }]),
         await calculate([{ ...entry, dangerNoPssOption: false }]),
         await calculate([{ ...entry, tax: 'rra', competenciasEA: ['2025-10'] }]),
         await calculate([entry], { funprespParticipacao: 'patrocinado' }),
@@ -89,7 +91,7 @@ test('configuração e busca exigem habilitação; snapshot preserva o lançamen
     assert.deepEqual(hydrateCalculatorState(snapshot).occupationalPayEntries, [entry]);
 });
 
-test('card pede confirmação e mantém instâncias independentes ao editar e remover', () => {
+test('card coloca a confirmação de PSS no painel tributário e preserva os demais lançamentos', () => {
     const other: OccupationalPayEntry = { id: 'insal', modality: 'medium' };
     let inputs: CalculatorState;
     let actions: ReturnType<typeof useDynamicPresetInstances>;
@@ -106,10 +108,14 @@ test('card pede confirmação e mantém instâncias independentes ao editar e re
     let tree: ReturnType<typeof create>;
     act(() => { tree = create(<Harness />); });
     act(() => { actions!.includePreset('periculosidade'); });
-    const checkbox = tree!.root.findAllByType('input');
-    assert.equal(checkbox.length, 2);
-    act(() => { checkbox[0].props.onChange({ target: { checked: true } }); });
-    assert.equal(inputs!.occupationalPayEntries?.find(input => input.modality === 'danger')?.dangerGrantedForFullMonth, true);
+    const panel = tree!.root.findByType('details');
+    assert.equal(panel.props.open, false);
+    assert.equal(tree!.root.findAllByType('input').length, 1);
+    const checkbox = panel.findByType('input');
+    act(() => { panel.props.onToggle({ currentTarget: { open: true } }); });
+    assert.equal(panel.props.open, true);
+    act(() => { checkbox.props.onChange({ target: { checked: true } }); });
+    assert.equal(inputs!.occupationalPayEntries?.find(input => input.modality === 'danger')?.dangerNoPssOption, true);
     act(() => { actions!.removePreset(actions!.enabledPresets.find(item => item.presetId === 'insalubridade')!); });
     assert.deepEqual(inputs!.occupationalPayEntries?.map(item => item.modality), ['danger']);
     act(() => { actions!.removePreset(actions!.enabledPresets.find(item => item.presetId === 'periculosidade')!); });

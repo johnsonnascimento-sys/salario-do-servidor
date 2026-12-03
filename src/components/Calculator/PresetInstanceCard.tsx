@@ -252,7 +252,7 @@ export const PresetInstanceCard: React.FC<PresetInstanceCardProps> = ({
                 <span className="mt-2 block">Use Personalizar cálculo para conferir a composição da base e os ajustes aplicados.</span>
             </> : instance.presetId === 'substituicao' ? <span className="mt-2 block">Para cada função, informe a quantidade, adicione períodos ou marque dias avulsos no calendário. Períodos podem atravessar meses e incluem o primeiro e o último dia. Consulte Ver detalhamento do cálculo para conferir os dias e a tabela aplicada a cada mês.</span> : null}
             {instance.presetId === 'periculosidade' && <>
-                <p>Use o adicional concedido para o mês integral. Se houver direito a Insalubridade e Periculosidade na mesma competência, lance somente o adicional escolhido.</p>
+                <p>Se houver direito a Insalubridade e Periculosidade na mesma competência, lance somente o adicional escolhido.</p>
                 <p>A base é o vencimento do cargo efetivo em Dados básicos. A apuração usa IR mensal.</p>
             </>}
             {instance.presetId === 'insalubridade' && <>

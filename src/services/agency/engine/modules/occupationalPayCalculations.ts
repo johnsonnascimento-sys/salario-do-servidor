@@ -64,11 +64,8 @@ export function calculateOccupationalPay(params: IAgencyCalculationParams): Occu
         if (!isDangerPayEnabled(config) || link !== 'effective') {
             return pending('A periculosidade está disponível somente para servidores efetivos dos órgãos habilitados.');
         }
-        if (input.dangerGrantedForFullMonth !== true) {
-            return pending('Confirme que o adicional de periculosidade foi concedido para a competência mensal integral.');
-        }
         if (input.dangerNoPssOption !== true) {
-            return pending('A apuração exige confirmar que não houve opção de incluir o adicional de periculosidade no PSS.');
+            return pending('Em Ajustar tributação, confirme que não optou por incluir o adicional de periculosidade na base do PSS.');
         }
         if ((input.tax && input.tax !== 'mensal') || input.competenciasEA !== undefined) {
             return pending('O cálculo de periculosidade está disponível para a folha mensal da competência, sem retroativo.');

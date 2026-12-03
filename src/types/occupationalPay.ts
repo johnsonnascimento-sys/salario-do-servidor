@@ -10,7 +10,6 @@ export interface OccupationalPayInput {
     competenciasEA?: string[];
     exclusionReference?: string;
     noFunprespOption?: boolean;
-    dangerGrantedForFullMonth?: boolean;
     dangerNoPssOption?: boolean;
     externalRgpsConfirmation?: string;
 }
