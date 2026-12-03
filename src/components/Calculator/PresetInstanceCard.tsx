@@ -262,7 +262,12 @@ export const PresetInstanceCard: React.FC<PresetInstanceCardProps> = ({
             </> : instance.presetId === 'gratificacao' ? <>
                 <span className="mt-2 block">A GAE e a GAS correspondem a 35% do vencimento básico, conforme os arts. 16, § 1º, e 17, § 1º, da Lei nº 11.416/2006.</span>
                 <span className="mt-2 block">Use Personalizar cálculo para conferir a composição da base e os ajustes aplicados.</span>
-            </> : instance.presetId === 'substituicao' ? <span className="mt-2 block">Para cada função, informe a quantidade, adicione períodos ou marque dias avulsos no calendário. Períodos podem atravessar meses e incluem o primeiro e o último dia. Consulte Ver detalhamento do cálculo para conferir os dias e a tabela aplicada a cada mês.</span> : null}
+            </> : instance.presetId === 'substituicao' ? <span className="mt-2 block">Para cada função, informe a quantidade, adicione períodos ou marque dias avulsos no calendário. Períodos podem atravessar meses e incluem o primeiro e o último dia. Consulte Ver detalhamento do cálculo para conferir os dias e a tabela aplicada a cada mês.</span> : instance.presetId === 'adicional_noturno' ? <>
+                <p className="mt-2">O serviço noturno, prestado em horário compreendido entre 22 horas de um dia e 5 horas do dia seguinte, terá o valor-hora acrescido de 25%, computando-se cada hora como 52 minutos e 30 segundos, consideradas as frações de hora (art. 75 da Lei nº 8.112/1990 e art. 51, caput e § 1º, da Resolução CJF nº 4/2008).</p>
+                <p className="mt-2">Os servidores que trabalham em sistema de revezamento também têm direito ao adicional (art. 51, § 3º). Em se tratando de serviço extraordinário noturno, o acréscimo de 25% incide sobre a hora extra de 50% ou 100% diretamente no card de Horas Extras (art. 51, § 2º, e art. 75, parágrafo único, da Lei nº 8.112/1990).</p>
+                <p className="mt-2">Não é permitido o pagamento de adicional noturno a servidor que exerça cargo em comissão ou função comissionada (art. 52 da Resolução CJF nº 4/2008).</p>
+                <p className="mt-2">Use Personalizar cálculo para ajustar o divisor mensal e a composição da base remuneratória. A parcela integra a base do Imposto de Renda e não sofre incidência de PSS.</p>
+            </> : null}
             {instance.presetId === 'periculosidade' && <>
                 {usesCjfOccupationalRule(courtConfig) ? <>
                     <p>O adicional corresponde a 10% sobre o vencimento básico do cargo efetivo em Dados básicos (art. 12, II e § 3º, da Lei nº 8.270/1991).</p>
