@@ -113,7 +113,7 @@ export const NightShiftCard: React.FC<NightShiftCardProps> = ({
                             <div className="space-y-1">
                                 <p className="font-semibold">Vedado para titular de FC ou CJ (Art. 52 da Resolução CJF nº 4/2008)</p>
                                 <p>
-                                    Não é permitido o pagamento de adicional noturno a servidor que exerça cargo em comissão ou função comissionada. O valor foi mantido zerado enquanto houver FC/CJ ativa.
+                                    Na Justiça Federal, não é permitido o pagamento de adicional noturno a servidor que exerça cargo em comissão ou função comissionada. O cálculo continua liberado para fins de simulação.
                                 </p>
                             </div>
                         </div>

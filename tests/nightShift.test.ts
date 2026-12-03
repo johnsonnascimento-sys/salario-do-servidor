@@ -137,7 +137,7 @@ test('Adicional Noturno ordinario no CJF calcula +25% com hora ficta 52m30s sobr
     assert.equal(result.entries[0].inelegivelPorFuncao, false);
 });
 
-test('Art. 52 veda pagamento de Adicional Noturno ordinario para servidor com FC ou CJ', async () => {
+test('Art. 52 sinaliza alerta para servidor com FC ou CJ sem travar calculo do Adicional Noturno ordinario', async () => {
     const config = makeCjfConfig();
     const params = makeBaseParams(config, {
         funcao: 'fc5',
@@ -148,8 +148,8 @@ test('Art. 52 veda pagamento de Adicional Noturno ordinario para servidor com FC
 
     assert.equal(isNightShiftBlockedByCommission(params, config, 2500), true);
     const result = await calculateNightShift(params);
-    assert.equal(result.total, 0);
-    assert.equal(result.entries[0].valorBruto, 0);
+    assert.equal(result.total, 240);
+    assert.equal(result.entries[0].valorBruto, 240);
     assert.equal(result.entries[0].inelegivelPorFuncao, true);
 });
 

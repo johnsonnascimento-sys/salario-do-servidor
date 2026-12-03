@@ -146,15 +146,13 @@ export async function calculateNightShift(params: IAgencyCalculationParams): Pro
         const horasComputadas = convertToNightHours(horasRelogio, reducedHourMinutes, horasJaConvertidas);
 
         let valorBruto = 0;
-        if (!inelegivelPorFuncao) {
-            if (entry.valorBrutoManual !== undefined) {
-                if (!Number.isFinite(entry.valorBrutoManual) || entry.valorBrutoManual < 0) {
-                    throw new Error('Adicional Noturno: valor bruto manual inválido.');
-                }
-                valorBruto = roundCurrency(entry.valorBrutoManual);
-            } else {
-                valorBruto = roundCurrency(rawValorAdicionalHora * horasComputadas);
+        if (entry.valorBrutoManual !== undefined) {
+            if (!Number.isFinite(entry.valorBrutoManual) || entry.valorBrutoManual < 0) {
+                throw new Error('Adicional Noturno: valor bruto manual inválido.');
             }
+            valorBruto = roundCurrency(entry.valorBrutoManual);
+        } else {
+            valorBruto = roundCurrency(rawValorAdicionalHora * horasComputadas);
         }
 
         return {

@@ -3,7 +3,7 @@
 - Implementa o módulo **Adicional Noturno** (card próprio repetível para serviço noturno ordinário entre 22h e 5h) e o suporte opcional a **Hora Extra Noturna** no card de Serviço Extraordinário para o CJF, habilitados via `org_config.configuration.adicional_noturno` (`20261203180500_adicional_noturno_cjf.sql`).
 - Base legal: Resolução CJF nº 4, de 14 de março de 2008, arts. 51 (caput, §§ 1º, 2º e 3º — acréscimo de 25%, hora noturna reduzida de 52m30s com frações e incidência cumulativa sobre o serviço extraordinário) e 52 (vedação de pagamento a servidor que exerça cargo em comissão ou função comissionada).
 - Integra o cálculo ao motor oficial (`nightShiftCalculations.ts`, `overtimeCalculations.ts`, `deductionsCalculations.ts` e `AgencyCalculationEngine.ts`), com incidência de IR (mensal / IR-EA / isento), não incidência de PSS, memória unitária nos cards, detalhamento no holerite e registro do módulo em `src/docs/modulos/adicional_noturno.json`.
-- Exibe a opção de hora extra noturna também no modo de substituição de função no card de Serviço Extraordinário (`OvertimeCard`), mantendo o alerta informativo do art. 52 da Resolução CJF nº 4/2008 para FC/CJ sem travar ou zerar o cálculo das horas extras noturnas e diurnas.
+- Exibe a opção de hora extra noturna também no modo de substituição de função no card de Serviço Extraordinário (`OvertimeCard`), mantendo o alerta informativo do art. 52 da Resolução CJF nº 4/2008 para FC/CJ sem travar ou zerar o cálculo das horas extras noturnas e diurnas, bem como no card de Adicional Noturno ordinário (`NightShiftCard`).
 
 ## Insalubridade — 03/12/2026
 
