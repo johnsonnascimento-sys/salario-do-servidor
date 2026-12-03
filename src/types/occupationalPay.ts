@@ -65,7 +65,7 @@ export type OccupationalPayMemory = { status: 'pending'; entryId?: string; reaso
         tax: OccupationalTax;
         incomeTaxSource: string;
         funprespSource?: string;
-        funprespOption?: { date: string; reference: string; amount: number };
+        funprespOption?: { amount: number; date?: string; reference?: string };
         rgpsSource?: string;
         exclusionReference?: string;
         competenciasEA?: string[];

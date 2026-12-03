@@ -71,7 +71,7 @@ test('motor bloqueia duplicata e coincidência de competência com insalubridade
     assert.equal(otherMonth.breakdown.occupationalPayMemories.find(pay => pay.entryId === entry.id)?.status, 'ready');
 });
 
-test('Periculosidade integra a Funpresp mensal documentada sem alterar o PSS', async () => {
+test('Periculosidade integra a Funpresp mensal ao marcar a inclusão sem alterar o PSS', async () => {
     const court: CourtConfig = { ...config, previdenciaComplementar: {
         enabled: true, scope: 'patrocinado', baseRule: 'excedente_teto_rgps', includeThirteenth: true,
         sponsoredRate: { min: .065, max: .085, step: .005, defaultRpc: .085 },
@@ -80,8 +80,7 @@ test('Periculosidade integra a Funpresp mensal documentada sem alterar o PSS', a
         urpByCompetence: { '2026-11': 100 }, urpSourcesByCompetence: { '2026-11': 'https://example.test/urp' },
     } };
     const payroll = { regimePrev: 'rpc', funprespParticipacao: 'patrocinado', funprespAliq: .085 };
-    const election = { ...entry, noFunprespOption: false, funprespOptionReference: 'PROTOCOLO-TESTE',
-        funprespOptionDate: '2026-10-20' };
+    const election = { ...entry, noFunprespOption: false };
     const baseline = await calculate([{ ...entry, noFunprespOption: true }], payroll, court);
     const full = await calculate([election], payroll, court);
     assert.equal(full.breakdown.occupationalPayMemory.status, 'ready');
@@ -89,11 +88,6 @@ test('Periculosidade integra a Funpresp mensal documentada sem alterar o PSS', a
     assert.equal(full.pensionMemory?.mensal.descontoFolha, baseline.pensionMemory!.mensal.descontoFolha + 51);
     assert.equal(full.breakdown.pss, baseline.breakdown.pss);
     assert.equal(full.breakdown.irrf, baseline.breakdown.irrf - 10.2);
-    const partial = { ...election, funprespOptionDate: '2026-11-15', funprespEligibleAmount: 300,
-        funprespEligibleBasicSalary: 6000 };
-    const partialResult = await calculate([partial], payroll, court);
-    assert.equal(partialResult.pensionMemory?.mensal.componentes.periculosidade, 300);
-    assert.equal(partialResult.breakdown.occupationalPayMemory.amount, 600);
     const linked = await calculate([election], { ...payroll, regimePrev: 'antigo',
         funprespParticipacao: 'vinculado', funprespBaseIntegral: 9500, funprespVinculadaInicio: '2026-11' }, court);
     assert.equal(linked.pensionMemory?.mensal.componentes.periculosidade, 600);
@@ -104,12 +98,6 @@ test('Periculosidade integra a Funpresp mensal documentada sem alterar o PSS', a
         funprespParticipacao: 'nao', occupationalPayEntries: [election] }, 'jmu', crossCeiling);
     const selection = await calculateMonthlyPensionContext(selectionParams);
     assert.deepEqual(selection.allowed, ['nao', 'patrocinado']);
-    for (const invalid of [{ ...partial, funprespEligibleBasicSalary: 5000 },
-        { ...partial, funprespEligibleAmount: 601 }, { ...election, funprespOptionDate: '2026-12-01' },
-        { ...election, funprespOptionReference: '' }]) {
-        const result = await calculate([invalid], payroll, court);
-        assert.equal(result.breakdown.occupationalPayMemory.status, 'pending');
-    }
 });
 
 test('confirmações, cobertura e hipóteses fora do recorte são validadas pelo motor', async () => {
@@ -160,6 +148,11 @@ test('card inicia sem incidência de PSS e preserva os demais lançamentos', () 
     act(() => { panel.props.onToggle({ currentTarget: { open: true } }); });
     assert.equal(panel.props.open, true);
     assert.equal(inputs!.occupationalPayEntries?.find(input => input.modality === 'danger')?.dangerNoPssOption, true);
+    act(() => { setInputs(current => ({ ...current, funprespParticipacao: 'patrocinado' })); });
+    const funprespCheckbox = panel.findAllByType('input').find(input => input.props.type === 'checkbox')!;
+    act(() => { funprespCheckbox.props.onChange({ target: { checked: true } }); });
+    assert.equal(inputs!.occupationalPayEntries?.find(input => input.modality === 'danger')?.noFunprespOption, false);
+    assert.equal(panel.findAllByType('input').some(input => input.props.type === 'date' || input.props.type === 'number'), false);
     act(() => { actions!.removePreset(actions!.enabledPresets.find(item => item.presetId === 'insalubridade')!); });
     assert.deepEqual(inputs!.occupationalPayEntries?.map(item => item.modality), ['danger']);
     act(() => { actions!.removePreset(actions!.enabledPresets.find(item => item.presetId === 'periculosidade')!); });

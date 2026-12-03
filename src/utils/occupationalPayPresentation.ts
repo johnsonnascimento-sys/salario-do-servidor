@@ -31,8 +31,8 @@ export const occupationalPayAuditRows = (memory: OccupationalPayMemory | undefin
         ...(memory.exclusionReference ? [['Documento da exclusão de IR', memory.exclusionReference]] : []),
         ...(memory.funprespOption ? [
             ['Base compartilhada da Funpresp', formatCurrency(memory.funprespOption.amount)],
-            ['Data do protocolo da opção', memory.funprespOption.date],
-            ['Referência da opção', memory.funprespOption.reference],
+            ...(memory.funprespOption.date ? [['Data do protocolo da opção', memory.funprespOption.date]] : []),
+            ...(memory.funprespOption.reference ? [['Referência da opção', memory.funprespOption.reference]] : []),
             ['Fonte Funpresp', memory.funprespSource ?? ''],
         ] : memory.funprespSource ? [['Funpresp sem opção de inclusão', memory.funprespSource]] : []),
         ...(memory.rgpsSource ? [['RGPS', memory.rgpsSource]] : []),

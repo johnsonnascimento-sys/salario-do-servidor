@@ -1,6 +1,6 @@
 ## Adicional de periculosidade — 03/12/2026
 
-- Permite a inclusão facultativa de Periculosidade na Funpresp da folha mensal da JMU nas competências cobertas desde 02/2025, com protocolo, referência e valor documentado quando parcial (Lei nº 12.618/2012, art. 16, § 1º). A apuração compartilhada preserva a base de PSS.
+- Simplifica a inclusão facultativa de Periculosidade na Funpresp para seguir o padrão visual do módulo de VPNI: ao marcar **Incluir na base da Funpresp**, o valor mensal do adicional integra diretamente a base compartilhada da Funpresp, sem exigir data de protocolo, referência documental ou valor elegível parcial (Lei nº 12.618/2012, art. 16, § 1º). A apuração compartilhada preserva a base de PSS.
 
 - Novo card na folha mensal de efetivos da JMU a partir de 02/2025, mediante configuração do órgão. Vencimento efetivo e percentual vêm da configuração, conforme Lei nº 8.270/1991, art. 12, II e § 3º.
 - Impede acúmulo com insalubridade na mesma competência (Lei nº 8.112/1990, art. 68, § 1º). Integra IR mensal e teto (Decreto nº 9.580/2018, art. 36, e Resolução CNJ nº 14/2006, art. 2º, I). Ausência de opção contributiva segue Lei nº 10.887/2004, art. 4º, § 1º, VII e § 2º, I, e Lei nº 12.618/2012, art. 16, § 1º.

@@ -3,7 +3,6 @@ import type { ExternalCommissionProfile } from '../../../../types/commissionProf
 import type { OccupationalModality, OccupationalPayEntry, OccupationalPayInput, OccupationalPayMemory, OccupationalPayMonth } from '../../../../types/occupationalPay';
 import type { IAgencyCalculationParams } from '../types';
 import { resolveMonth, validCompetence } from '../../../config/monthlyRule';
-import { validPensionOptionDate } from './pensionCatalog';
 
 export const OCCUPATIONAL_RRA_KEY = 'occupationalPay';
 export const occupationalRraKey = (entryId?: string) => entryId && entryId !== 'occupational-legacy'
@@ -159,21 +158,9 @@ export function calculateOccupationalPay(params: IAgencyCalculationParams): Occu
             salaryReference: reference && { amount: reference.amount, source: reference.source }, pssSource: federal.pssSource });
     }
     const amount = round(months.reduce((sum, month) => sum + month.amount, 0));
-    let funprespOption: Extract<OccupationalPayMemory, { status: 'ready' }>['funprespOption'];
-    if (includeDangerInFunpresp) {
-        const date = input.funprespOptionDate;
-        const reference = typeof input.funprespOptionReference === 'string' ? input.funprespOptionReference.trim() : '';
-        if (!validPensionOptionDate(date) || date.slice(0, 7) > competence || !reference) {
-            return pending('Informe a data do protocolo e a referência da opção de incluir Periculosidade na Funpresp.');
-        }
-        const partial = date.slice(0, 7) === competence && date.slice(8) !== '01';
-        const eligible = partial ? input.funprespEligibleAmount : amount;
-        if (!positive(eligible) || round(eligible) !== eligible || eligible > amount ||
-            (partial && input.funprespEligibleBasicSalary !== inputBase)) {
-            return pending('Informe o valor elegível documentado da Periculosidade a partir do protocolo, limitado ao bruto do adicional.');
-        }
-        funprespOption = { date, reference, amount: eligible };
-    }
+    const funprespOption: Extract<OccupationalPayMemory, { status: 'ready' }>['funprespOption'] = includeDangerInFunpresp
+        ? { amount }
+        : undefined;
     return {
         status: 'ready', modality: modality as OccupationalModality, code, competence, link, inputBase, months,
         label: danger ? OCCUPATIONAL_LABELS.danger : code === 'raiosX'
