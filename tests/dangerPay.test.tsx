@@ -91,7 +91,7 @@ test('configuração e busca exigem habilitação; snapshot preserva o lançamen
     assert.deepEqual(hydrateCalculatorState(snapshot).occupationalPayEntries, [entry]);
 });
 
-test('card coloca a confirmação de PSS no painel tributário e preserva os demais lançamentos', () => {
+test('card inicia sem incidência de PSS e preserva os demais lançamentos', () => {
     const other: OccupationalPayEntry = { id: 'insal', modality: 'medium' };
     let inputs: CalculatorState;
     let actions: ReturnType<typeof useDynamicPresetInstances>;
@@ -114,10 +114,9 @@ test('card coloca a confirmação de PSS no painel tributário e preserva os dem
     const availableChoices = radios.filter(input => !input.props.disabled);
     assert.deepEqual(availableChoices.map(input => input.props.value), ['mensal', 'excluir']);
     const pssExclusion = availableChoices[1];
-    assert.equal(pssExclusion.props.checked, false);
+    assert.equal(pssExclusion.props.checked, true);
     act(() => { panel.props.onToggle({ currentTarget: { open: true } }); });
     assert.equal(panel.props.open, true);
-    act(() => { pssExclusion.props.onChange(); });
     assert.equal(inputs!.occupationalPayEntries?.find(input => input.modality === 'danger')?.dangerNoPssOption, true);
     act(() => { actions!.removePreset(actions!.enabledPresets.find(item => item.presetId === 'insalubridade')!); });
     assert.deepEqual(inputs!.occupationalPayEntries?.map(item => item.modality), ['danger']);

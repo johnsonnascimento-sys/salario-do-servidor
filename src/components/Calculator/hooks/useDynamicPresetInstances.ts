@@ -519,8 +519,10 @@ export const useDynamicPresetInstances = ({
 
         if (preset === 'insalubridade' || preset === 'periculosidade') {
             if (preset === 'periculosidade' && enabledPresetIds.has(preset)) return;
-            const entry: OccupationalPayEntry = { ...createOccupationalPayEntry(),
-                modality: preset === 'periculosidade' ? 'danger' : '' };
+            const baseEntry = createOccupationalPayEntry();
+            const entry: OccupationalPayEntry = preset === 'periculosidade'
+                ? { ...baseEntry, modality: 'danger', dangerNoPssOption: true }
+                : baseEntry;
             const key = createUniqueId(`preset-${preset}`);
             const existing = getOccupationalEntries(state);
             update('occupationalPayEntries', [entry, ...existing]);

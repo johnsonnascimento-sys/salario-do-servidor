@@ -36,12 +36,9 @@ export function DangerPayCard({ state, update, entryId, styles }: Props) {
                 value={entry.dangerNoPssOption ? 'excluir' : ''} options={dangerPssOptions}
                 onChange={() => edit({ dangerNoPssOption: true })} />
             <p className="text-body-xs text-neutral-700 dark:text-neutral-300">
-                O simulador apura este adicional na folha mensal. Se você não optou por incluí-lo na base do PSS, selecione Sem incidência.
+                O simulador apura este adicional na folha mensal quando não houve opção de inclusão na base do PSS.
+                {!entry.dangerNoPssOption && ' Se esse for o seu caso, selecione Sem incidência.'}
             </p>
-            {entry.dangerNoPssOption && <button type="button" className="min-h-11 text-body-xs font-semibold underline"
-                onClick={() => edit({ dangerNoPssOption: false })}>
-                Retirar confirmação de PSS
-            </button>}
             <details className="group/funpresp border-t border-neutral-200 dark:border-neutral-700">
                 <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-body-xs font-semibold [&::-webkit-details-marker]:hidden">
                     Configurar Funpresp
