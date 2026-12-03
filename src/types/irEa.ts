@@ -75,6 +75,8 @@ export interface CalculatedOvertimeEntry {
     id: string;
     heVal50: number;
     heVal100: number;
+    heVal50Noturna?: number;
+    heVal100Noturna?: number;
     heTotal: number;
     isEA: boolean;
     excluirIR: boolean;
@@ -82,6 +84,11 @@ export interface CalculatedOvertimeEntry {
     valorHoraNormal?: number;
     valorHora50?: number;
     valorHora100?: number;
+    valorHora50Noturna?: number;
+    valorHora100Noturna?: number;
+    horas50NoturnasComputadas?: number;
+    horas100NoturnasComputadas?: number;
+    noturnoBloqueadoPorFuncao?: boolean;
     funcoesSubstituicaoElegiveis?: string[];
 }
 

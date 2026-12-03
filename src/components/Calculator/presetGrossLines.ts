@@ -174,6 +174,8 @@ export const buildPresetGrossLines = ({
             if (!entry) return [];
             const he50Bruto = entry.heVal50;
             const he100Bruto = entry.heVal100;
+            const he50NoturnaBruto = entry.heVal50Noturna ?? 0;
+            const he100NoturnaBruto = entry.heVal100Noturna ?? 0;
             const heTotalBruto = entry.heTotal;
             const orgSlug = (courtConfig?.orgSlug || '').toLowerCase();
             const isJMU = orgSlug === 'jmu' || orgSlug === 'stm';
@@ -190,7 +192,7 @@ export const buildPresetGrossLines = ({
                 : isCurrentYearEa
                     ? 'Desconto IR mensal (mesmo ano da folha — sem RRA)'
                     : 'Desconto IR (Hora extra)';
-            if (Math.abs(roundCurrency(he50Bruto + he100Bruto) - heTotalBruto) > 0.001) {
+            if (Math.abs(roundCurrency(he50Bruto + he100Bruto + he50NoturnaBruto + he100NoturnaBruto) - heTotalBruto) > 0.001) {
                 return [
                     { label: 'Valor bruto manual/importado', value: heTotalBruto, cardAmount: 'gross' },
                     { label: irLabel, value: heIr, isDiscount: true },
@@ -208,19 +210,67 @@ export const buildPresetGrossLines = ({
                     { label: 'Valor unitário da Hora (+50%)', value: v50 },
                     { label: 'Valor unitário da Hora (+100%)', value: v100 }
                 );
+                if (entry.valorHora50Noturna !== undefined && entry.valorHora100Noturna !== undefined) {
+                    unitLines.push(
+                        { label: 'Valor unitário HE 50% Noturna (+25% sobre HE)', value: entry.valorHora50Noturna },
+                        { label: 'Valor unitário HE 100% Noturna (+25% sobre HE)', value: entry.valorHora100Noturna }
+                    );
+                }
             }
 
             const desconto50 = roundCurrency(heTotalBruto > 0 ? heIr * he50Bruto / heTotalBruto : 0);
+            const nightLines: PresetGrossLine[] = [];
+            if (he50NoturnaBruto > 0) {
+                nightLines.push({ label: 'Hora extra 50% Noturna Bruto', value: he50NoturnaBruto });
+            }
+            if (he100NoturnaBruto > 0) {
+                nightLines.push({ label: 'Hora extra 100% Noturna Bruto', value: he100NoturnaBruto });
+            }
             return [
                 ...unitLines,
                 { label: 'Hora extra 50% Bruto', value: he50Bruto },
                 { label: 'Hora extra 100% Bruto', value: he100Bruto },
+                ...nightLines,
                 { label: irLabel, value: heIr, isDiscount: true },
                 { label: 'Desconto PSS (Hora extra)', value: 0, isDiscount: true },
-                { label: 'Hora extra 50% Líquido', value: roundCurrency(Math.max(0, he50Bruto - desconto50)) },
-                { label: 'Hora extra 100% Líquido', value: roundCurrency(Math.max(0, he100Bruto - (heIr - desconto50))) },
+                ...(nightLines.length === 0 ? [
+                    { label: 'Hora extra 50% Líquido', value: roundCurrency(Math.max(0, he50Bruto - desconto50)) },
+                    { label: 'Hora extra 100% Líquido', value: roundCurrency(Math.max(0, he100Bruto - (heIr - desconto50))) },
+                ] : []),
                 { label: 'Total hora extra Bruto', value: heTotalBruto, cardAmount: 'gross' },
                 { label: 'Total hora extra Líquido', value: roundCurrency(Math.max(0, heTotalBruto - heIr)), cardAmount: 'net' },
+            ];
+        }
+        case 'adicional_noturno': {
+            const entries = state.nightShiftCalculatedEntries ?? [];
+            const entry = instance.nightShiftEntryId ? entries.find(item => item.id === instance.nightShiftEntryId) : entries[0];
+            if (!entry) return [];
+            const bruto = entry.valorBruto;
+            const mensalBase = entries.filter(item => !item.isEA && !item.excluirIR).reduce((sum, item) => sum + item.valorBruto, 0);
+            const ir = entry.excluirIR ? 0 : entry.isEA
+                ? (state.irEaEntryTax?.[`noturno:${entry.id}`] ?? 0)
+                : roundCurrency(mensalBase > 0 ? (state.adicionalNoturnoIrMensal || 0) * bruto / mensalBase : 0);
+            const isCurrentYearEa = state.irEaCurrentYearKeys?.includes(`noturno:${entry.id}`);
+            const irLabel = entry.isEA
+                ? 'Desconto IR-EA (Adicional noturno)'
+                : isCurrentYearEa
+                    ? 'Desconto IR mensal (mesmo ano da folha — sem RRA)'
+                    : 'Desconto IR (Adicional noturno)';
+            const rateLabel = `${(entry.aliquota * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%`;
+            return [
+                ...(entry.valorHoraNormal > 0 ? [
+                    { label: `Valor da Hora Normal (divisor ${entry.divisor})`, value: entry.valorHoraNormal },
+                    { label: `Adicional Noturno unitário (+${rateLabel})`, value: entry.valorAdicionalHora },
+                ] : []),
+                {
+                    label: 'Horas noturnas computadas (52m30s)',
+                    value: entry.horasComputadas,
+                    displayValue: `${entry.horasComputadas.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} h`
+                },
+                { label: irLabel, value: ir, isDiscount: true },
+                { label: 'Desconto PSS (Adicional noturno)', value: 0, isDiscount: true },
+                { label: 'Total adicional noturno Bruto', value: bruto, cardAmount: 'gross' },
+                { label: 'Total adicional noturno Líquido', value: roundCurrency(Math.max(0, bruto - ir)), cardAmount: 'net' },
             ];
         }
         case 'substituicao': {

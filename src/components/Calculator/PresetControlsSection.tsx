@@ -17,6 +17,7 @@ interface PresetControlsSectionProps {
     geccEnabled?: boolean;
     occupationalPayEnabled?: boolean;
     dangerPayEnabled?: boolean;
+    nightShiftEnabled?: boolean;
     searchDestination?: PresetSearchDestination | null;
     onSearchFallback?: () => void;
     includePreset: (presetId: PredefinedRubricId) => string | undefined;
@@ -29,7 +30,7 @@ const normalizeSearch = (value: string) => value.normalize('NFD').replace(/[\u03
 const actionClass = 'inline-flex items-center justify-center gap-2 rounded-lg border border-secondary/40 px-3 py-2 text-body-sm font-semibold text-secondary-800 hover:bg-secondary-50 dark:text-secondary-300 dark:hover:bg-secondary-950';
 
 export const PresetControlsSection: React.FC<PresetControlsSectionProps> = ({
-    mode, instanceCount, enabledPresets, transportIndemnityEnabled, geccEnabled, occupationalPayEnabled, dangerPayEnabled, searchDestination, onSearchFallback,
+    mode, instanceCount, enabledPresets, transportIndemnityEnabled, geccEnabled, occupationalPayEnabled, dangerPayEnabled, nightShiftEnabled, searchDestination, onSearchFallback,
     includePreset, addRubrica, onEditCard, children
 }) => {
     const id = useId();
@@ -53,8 +54,9 @@ export const PresetControlsSection: React.FC<PresetControlsSectionProps> = ({
         (item.id !== 'indenizacao_transporte' || transportIndemnityEnabled) &&
         (item.id !== 'gecc' || geccEnabled) &&
         (item.id !== 'insalubridade' || occupationalPayEnabled) &&
-        (item.id !== 'periculosidade' || dangerPayEnabled)
-    ), [credit, transportIndemnityEnabled, geccEnabled, occupationalPayEnabled, dangerPayEnabled]);
+        (item.id !== 'periculosidade' || dangerPayEnabled) &&
+        (item.id !== 'adicional_noturno' || nightShiftEnabled)
+    ), [credit, transportIndemnityEnabled, geccEnabled, occupationalPayEnabled, dangerPayEnabled, nightShiftEnabled]);
     const filtered = catalog.filter(item => exactSearch ? item.id === exactSearch.presetId :
         (category === 'todos' || item.category === category) &&
         normalizeSearch([item.label, item.description, ...item.tags].join(' ')).includes(term)

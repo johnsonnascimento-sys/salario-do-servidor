@@ -5,7 +5,7 @@ import { isDangerPayEnabled } from '../../services/agency/engine/modules/occupat
 import type { PensionSelectionContexts } from '../../services/agency/engine/modules/pensionSelectionContext';
 import { usePensionSelection } from './hooks/usePensionSelection';
 import { GripVertical, X } from 'lucide-react';
-import { CalculatorState, CourtConfig, OvertimeEntry, Rubrica, SubstitutionEntry } from '../../types';
+import { CalculatorState, CourtConfig, NightShiftEntry, OvertimeEntry, Rubrica, SubstitutionEntry } from '../../types';
 import { formatCurrency, getTablesForPeriod } from '../../utils/calculations';
 import { BenefitHelp, type BenefitHelpKind } from './BenefitHelp';
 import { CalculatorCardHeading } from './CalculatorCardHeading';
@@ -167,7 +167,8 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
         updateSubstDays,
         functionKeys,
         transportIndemnityEnabled,
-        dangerPayEnabled: !state.commissionProfile && isDangerPayEnabled(courtConfig)
+        dangerPayEnabled: !state.commissionProfile && isDangerPayEnabled(courtConfig),
+        nightShiftEnabled: Boolean(courtConfig.nightShift?.enabled)
     });
 
     const [removedCard, setRemovedCard] = useState<{
@@ -322,6 +323,15 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
         );
     };
 
+    const updateNightShiftEntry = (id: string, patch: Partial<NightShiftEntry>) => {
+        update(
+            'nightShiftEntries',
+            (state.nightShiftEntries || []).map((entry) => (
+                entry.id === id ? { ...entry, ...patch } : entry
+            ))
+        );
+    };
+
     const updateSubstitutionEntry = (id: string, patch: Partial<SubstitutionEntry>) => {
         update(
             'substitutionEntries',
@@ -355,6 +365,7 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
             competenciaReferencia={competenciaReferencia}
             functionKeys={functionKeys}
             updateOvertimeEntry={updateOvertimeEntry}
+            updateNightShiftEntry={updateNightShiftEntry}
             updateSubstitutionEntry={updateSubstitutionEntry}
             courtConfig={courtConfig}
             careerBasicSalary={state.commissionProfile ? undefined : baseVencimento}
@@ -617,6 +628,7 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
                 transportIndemnityEnabled={transportIndemnityEnabled}
                 occupationalPayEnabled={Boolean(courtConfig.federalOccupationalPay?.versions?.length)}
                 dangerPayEnabled={!state.commissionProfile && isDangerPayEnabled(courtConfig)}
+                nightShiftEnabled={Boolean(courtConfig.nightShift?.enabled)}
                 geccEnabled={Boolean(courtConfig.gecc?.enabled)}
                 addRubrica={addRubrica}
                 onEditCard={openRubricEditor}
@@ -690,6 +702,7 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
                             competenciaReferencia={competenciaReferencia}
                             functionKeys={functionKeys}
                             updateOvertimeEntry={updateOvertimeEntry}
+                            updateNightShiftEntry={updateNightShiftEntry}
                             updateSubstitutionEntry={updateSubstitutionEntry}
                             courtConfig={courtConfig}
                             careerBasicSalary={state.commissionProfile ? undefined : baseVencimento}

@@ -163,6 +163,7 @@ export function mapStateToAgencyParams(
         hePssIsEA: false,
         heExcluirIR: state.heExcluirIR,
         overtimeEntries: state.overtimeEntries,
+    nightShiftEntries: state.nightShiftEntries,
         substitutionEntries: state.substitutionEntries,
         substDias: state.substDias,
         substIsEA: state.substIsEA,

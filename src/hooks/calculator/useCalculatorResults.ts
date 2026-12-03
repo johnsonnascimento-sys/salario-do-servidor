@@ -191,6 +191,7 @@ export const useCalculatorResults = (
                     irEaEntryTax: bd.irEaEntryTax,
                     irEaCurrentYearKeys: bd.irEaCurrentYearKeys,
                     overtimeCalculatedEntries: bd.overtimeCalculatedEntries,
+                    nightShiftCalculatedEntries: bd.nightShiftCalculatedEntries,
                     substitutionCalculatedEntries: bd.substitutionCalculatedEntries,
                     aqIr: bd.aqIr || 0,
                     aqPss: bd.aqPss || 0,
@@ -223,6 +224,10 @@ export const useCalculatorResults = (
                     heIrMensal: bd.heIrMensal || 0,
                     heIrEA: bd.heIrEA || 0,
                     hePss: bd.hePss || 0,
+                    adicionalNoturnoTotal: bd.adicionalNoturnoTotal || 0,
+                    adicionalNoturnoIr: bd.adicionalNoturnoIr || 0,
+                    adicionalNoturnoIrMensal: bd.adicionalNoturnoIrMensal || 0,
+                    adicionalNoturnoIrEA: bd.adicionalNoturnoIrEA || 0,
                     substTotal: bd.substituicao || 0,
                     substIr: bd.substituicaoIr || 0,
                     substIrMensal: bd.substituicaoIrMensal || 0,
@@ -333,6 +338,11 @@ export const useCalculatorResults = (
             if (entry.heTotal <= 0) continue;
             const label = entry.excluirIR ? 'EXCLUÍDO IR' : entry.isEA ? 'IR EA' : 'IR MENSAL';
             rows.push({ label: `SERVIÇO EXTRAORDINÁRIO (${label})`, value: entry.heTotal, type: 'C' });
+        }
+        for (const entry of effectiveState.nightShiftCalculatedEntries ?? []) {
+            if (entry.valorBruto <= 0) continue;
+            const label = entry.excluirIR ? 'EXCLUÍDO IR' : entry.isEA ? 'IR EA' : 'IR MENSAL';
+            rows.push({ label: `ADICIONAL NOTURNO (${label})`, value: entry.valorBruto, type: 'C' });
         }
 
         if (!effectiveState.commissionProfile) {

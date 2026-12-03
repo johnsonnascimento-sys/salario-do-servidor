@@ -198,6 +198,7 @@ const buildIrrfDetails = (
     | 'irEaEntryTax'
     | 'irEaCurrentYearKeys'
     | 'overtimeCalculatedEntries'
+    | 'nightShiftCalculatedEntries'
     | 'substitutionCalculatedEntries'
   >,
   isEa = false
@@ -206,6 +207,7 @@ const buildIrrfDetails = (
   if (isEa) {
     const items = [
       ...(state.overtimeCalculatedEntries ?? []).filter(entry => entry.isEA && !entry.excluirIR).map((entry, index) => toRow(`HORA EXTRA (IR EA) #${index + 1}`, state.irEaEntryTax?.[`he:${entry.id}`] ?? 0)),
+      ...(state.nightShiftCalculatedEntries ?? []).filter(entry => entry.isEA && !entry.excluirIR).map((entry, index) => toRow(`ADICIONAL NOTURNO (IR EA) #${index + 1}`, state.irEaEntryTax?.[`noturno:${entry.id}`] ?? 0)),
       ...(state.substitutionCalculatedEntries ?? []).filter(entry => entry.isEA && !entry.excluirIR).map((entry, index) => toRow(`SUBSTITUIÇÃO (IR EA) #${index + 1}`, state.irEaEntryTax?.[`subst:${entry.id}`] ?? 0)),
       ...(state.rubricasExtras ?? []).filter(entry => entry.tipo === 'C' && entry.isEA && !state.irEaCurrentYearKeys?.includes(`rubrica:${entry.id}`)).map((entry, index) => toRow(rubricaLabel(entry, index), state.irEaEntryTax?.[`rubrica:${entry.id}`] ?? 0)),
     ];
@@ -344,6 +346,7 @@ export const groupPayslipRowsForDisplay = <T extends RowLike>(
     | 'irEaEntryTax'
     | 'irEaCurrentYearKeys'
     | 'overtimeCalculatedEntries'
+    | 'nightShiftCalculatedEntries'
     | 'substitutionCalculatedEntries'
     | 'pssMensal'
     | 'pssEA'

@@ -1,5 +1,5 @@
 import { DragEvent, useEffect, useMemo, useRef, useState } from 'react';
-import { CalculatorState, OvertimeEntry, SubstitutionEntry } from '../../../types';
+import { CalculatorState, NightShiftEntry, OvertimeEntry, SubstitutionEntry } from '../../../types';
 import type { OccupationalPayEntry } from '../../../types/occupationalPay';
 import {
     DEFAULT_PRESETS,
@@ -19,6 +19,7 @@ interface UseDynamicPresetInstancesParams {
     functionKeys: string[];
     transportIndemnityEnabled: boolean;
     dangerPayEnabled?: boolean;
+    nightShiftEnabled?: boolean;
 }
 
 const isCatalogPreset = (id: PredefinedRubricId) =>
@@ -33,6 +34,14 @@ const createOvertimeEntry = (): OvertimeEntry => ({
     usarSubstituicaoFuncao: false,
     competenciaRef: '',
     emRecesso: false
+});
+
+const createNightShiftEntry = (): NightShiftEntry => ({
+    id: createUniqueId('noturno-entry'),
+    horasRelogio: 0,
+    horasJaConvertidas: false,
+    isEA: false,
+    excluirIR: false
 });
 
 const createSubstitutionEntry = (): SubstitutionEntry => ({
@@ -60,7 +69,8 @@ export const useDynamicPresetInstances = ({
     updateSubstDays,
     functionKeys,
     transportIndemnityEnabled,
-    dangerPayEnabled = false
+    dangerPayEnabled = false,
+    nightShiftEnabled = false
 }: UseDynamicPresetInstancesParams) => {
     const overtimeLegacyMigratedRef = useRef(false);
     const substitutionLegacyMigratedRef = useRef(false);
@@ -79,6 +89,16 @@ export const useDynamicPresetInstances = ({
                         key: createUniqueId(`preset-${presetId}`),
                         presetId,
                         overtimeEntryId: entry.id
+                    });
+                });
+                return;
+            }
+            if (presetId === 'adicional_noturno' && (state.nightShiftEntries?.length || 0) > 0) {
+                (state.nightShiftEntries || []).forEach((entry) => {
+                    instances.push({
+                        key: createUniqueId(`preset-${presetId}`),
+                        presetId,
+                        nightShiftEntryId: entry.id
                     });
                 });
                 return;
@@ -119,6 +139,7 @@ export const useDynamicPresetInstances = ({
     const availablePresets = PREDEFINED_OPTIONS.filter(
         option => (option.id !== 'indenizacao_transporte' || transportIndemnityEnabled) &&
             (option.id !== 'periculosidade' || dangerPayEnabled) &&
+            (option.id !== 'adicional_noturno' || nightShiftEnabled) &&
             isCatalogPreset(option.id) &&
             (MULTI_INSTANCE_PRESETS.has(option.id) || !enabledPresetIds.has(option.id))
     );
@@ -127,7 +148,7 @@ export const useDynamicPresetInstances = ({
         if (!availablePresets.some(option => option.id === selectedPreset)) {
             setSelectedPreset(availablePresets[0]?.id || '');
         }
-    }, [enabledPresets, transportIndemnityEnabled, dangerPayEnabled, selectedPreset]);
+    }, [enabledPresets, transportIndemnityEnabled, dangerPayEnabled, nightShiftEnabled, selectedPreset]);
     const [reorderMode, setReorderMode] = useState(false);
     const [draggingPreset, setDraggingPreset] = useState<string | null>(null);
     const [reorderAnnouncement, setReorderAnnouncement] = useState('');
@@ -484,6 +505,24 @@ export const useDynamicPresetInstances = ({
         if (!preset || !isCatalogPreset(preset)) return;
         if (preset === 'indenizacao_transporte' && !transportIndemnityEnabled) return;
         if (preset === 'periculosidade' && !dangerPayEnabled) return;
+        if (preset === 'adicional_noturno' && !nightShiftEnabled) return;
+
+        if (preset === 'adicional_noturno') {
+            const newEntry = createNightShiftEntry();
+            const key = createUniqueId('preset-adicional_noturno');
+            const currentEntries = state.nightShiftEntries || [];
+            const hasActive = enabledPresets.some(item => item.presetId === 'adicional_noturno');
+            update('nightShiftEntries', hasActive ? [newEntry, ...currentEntries] : [newEntry]);
+            setEnabledPresets(prev => [
+                {
+                    key,
+                    presetId: 'adicional_noturno',
+                    nightShiftEntryId: newEntry.id
+                },
+                ...prev
+            ]);
+            return key;
+        }
 
         if (preset === 'hora_extra') {
             const newEntry = createOvertimeEntry();
@@ -564,17 +603,19 @@ export const useDynamicPresetInstances = ({
         setEnabledPresets(remainingInstances);
 
         const overtime = initialState.overtimeEntries.find(entry => entry.id === instance.overtimeEntryId);
+        const nightShift = (initialState.nightShiftEntries || []).find(entry => entry.id === instance.nightShiftEntryId);
         const substitution = initialState.substitutionEntries.find(entry => entry.id === instance.substitutionEntryId);
         const occupational = getOccupationalEntries(state).find(entry => entry.id === instance.occupationalPayEntryId);
         const occupationalIndex = occupational ? getOccupationalEntries(state).findIndex(entry => entry.id === occupational.id) : -1;
         if (overtime) update('overtimeEntries', initialState.overtimeEntries.filter(entry => entry.id !== overtime.id));
+        if (nightShift) update('nightShiftEntries', (initialState.nightShiftEntries || []).filter(entry => entry.id !== nightShift.id));
         if (substitution) update('substitutionEntries', initialState.substitutionEntries.filter(entry => entry.id !== substitution.id));
         if (occupational) update('occupationalPayEntries', getOccupationalEntries(state).filter(entry => entry.id !== occupational.id));
 
         const previousFields = new Map<keyof CalculatorState, CalculatorState[keyof CalculatorState]>();
         if (!remainingInstances.some(item => item.presetId === instance.presetId)) {
             clearPreset(instance.presetId, (field, value) => {
-                if (field !== 'overtimeEntries' && field !== 'substitutionEntries' && field !== 'occupationalPayEntries' && field !== 'occupationalPay') {
+                if (field !== 'overtimeEntries' && field !== 'nightShiftEntries' && field !== 'substitutionEntries' && field !== 'occupationalPayEntries' && field !== 'occupationalPay') {
                     previousFields.set(field, initialState[field]);
                 }
                 update(field, value);
@@ -592,6 +633,7 @@ export const useDynamicPresetInstances = ({
             if (samePresetExists && !MULTI_INSTANCE_PRESETS.has(instance.presetId)) return;
             if (!samePresetExists) previousFields.forEach((value, field) => update(field, value));
             if (overtime) update('overtimeEntries', [...current.overtimeEntries, overtime]);
+            if (nightShift) update('nightShiftEntries', [...(current.nightShiftEntries || []), nightShift]);
             if (substitution) update('substitutionEntries', [...current.substitutionEntries, substitution]);
             if (occupational) {
                 const entries = [...getOccupationalEntries(current)];

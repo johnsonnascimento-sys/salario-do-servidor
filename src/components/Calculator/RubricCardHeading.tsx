@@ -1,11 +1,12 @@
 import React from 'react';
-import { ArrowLeftRight, Car, Clock, FileSpreadsheet, Gift, Pencil, Plane, Scale, Sun } from 'lucide-react';
+import { ArrowLeftRight, Car, Clock, FileSpreadsheet, Gift, Moon, Pencil, Plane, Scale, Sun } from 'lucide-react';
 import { CalculatorCardHeading } from './CalculatorCardHeading';
 import { formatCurrency } from '../../utils/calculations';
 import type { PredefinedRubricId, PresetGrossLine } from './dynamicPayrollForm.helpers';
 
 const icons: Partial<Record<PredefinedRubricId, typeof Clock>> = {
     hora_extra: Clock,
+    adicional_noturno: Moon,
     substituicao: ArrowLeftRight,
     ferias: Sun,
     decimo: Gift,

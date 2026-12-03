@@ -1,6 +1,6 @@
 import { IrEaCompetencias, getDefaultEaCompetencia } from '../IrEaCompetencias';
 import React from 'react';
-import { AlertTriangle, Clock, SlidersHorizontal, ChevronDown } from 'lucide-react';
+import { AlertTriangle, Clock, Moon, SlidersHorizontal, ChevronDown } from 'lucide-react';
 import { IR_OPTIONS, IR_SUMMARY, TaxAdjustmentPanel, TaxChoices } from '../TaxAdjustmentPanel';
 import { CourtConfig, OvertimeEntry } from '../../../types';
 import type { OvertimeFunctionDetail } from '../../../types/irEa';
@@ -20,6 +20,9 @@ interface OvertimeCardProps {
     courtConfig?: CourtConfig;
     gaactaAtivo?: boolean;
     gaactaRecesso?: boolean;
+    noturnoBloqueadoPorFuncao?: boolean;
+    horas50NoturnasComputadas?: number;
+    horas100NoturnasComputadas?: number;
 }
 
 export const OvertimeCard: React.FC<OvertimeCardProps> = ({
@@ -35,7 +38,10 @@ export const OvertimeCard: React.FC<OvertimeCardProps> = ({
     styles,
     courtConfig,
     gaactaAtivo,
-    gaactaRecesso
+    gaactaRecesso,
+    noturnoBloqueadoPorFuncao = false,
+    horas50NoturnasComputadas,
+    horas100NoturnasComputadas
 }) => {
     const fieldId = React.useId();
     const [taxOpen, setTaxOpen] = React.useState(Boolean(savedEntry.isEA || savedEntry.excluirIR));
@@ -99,12 +105,17 @@ export const OvertimeCard: React.FC<OvertimeCardProps> = ({
 
     const currentDivisor = entry.divisor && entry.divisor > 0 ? entry.divisor : defaultDivisor;
 
+    const nightOvertimeEnabled = Boolean(courtConfig?.nightShift?.enabled && courtConfig.nightShift.applyToOvertime);
     const totalHoras: number = usarSubstituicaoFuncao
         ? Object.entries((entry.horasPorFuncao || {}) as Record<string, { qtd50?: number; qtd100?: number }>).reduce(
             (acc: number, [key, h]) => acc + (eligibleFunctionKeys.includes(key) ? (Number(h?.qtd50) || 0) + (Number(h?.qtd100) || 0) : 0),
             0
         )
-        : (Number(entry.qtd50) || 0) + (Number(entry.qtd100) || 0);
+        : (Number(entry.qtd50) || 0) + (Number(entry.qtd100) || 0) +
+          (nightOvertimeEnabled && entry.incluirNoturno && !noturnoBloqueadoPorFuncao
+              ? (horas50NoturnasComputadas ?? (Number(entry.qtd50Noturna) || 0)) +
+                (horas100NoturnasComputadas ?? (Number(entry.qtd100Noturna) || 0))
+              : 0);
 
     const tetoHoras = isJMU ? (entry.emRecesso ? 50 : 30) : 44;
     const isExcedido = totalHoras > tetoHoras;
@@ -280,6 +291,89 @@ export const OvertimeCard: React.FC<OvertimeCardProps> = ({
                                     />
                                 </div>
                             </div>
+
+                            {nightOvertimeEnabled && (
+                                <div className="space-y-3 rounded-xl border border-neutral-200 bg-neutral-50/70 p-3 dark:border-neutral-700 dark:bg-neutral-900/40">
+                                    <label className="flex items-center gap-2 text-body-xs font-semibold text-neutral-700 dark:text-neutral-200 cursor-pointer">
+                                        <input
+                                            type="checkbox"
+                                            checked={Boolean(entry.incluirNoturno)}
+                                            onChange={e => updateEntry(entry.id, { incluirNoturno: e.target.checked })}
+                                            className="rounded text-secondary focus:ring-secondary w-4 h-4"
+                                        />
+                                        <Moon className="h-3.5 w-3.5 text-secondary" aria-hidden="true" />
+                                        <span>Incluir horas extras noturnas (22h–5h · +25% sobre a HE · 52m30s)</span>
+                                    </label>
+
+                                    {entry.incluirNoturno && (
+                                        noturnoBloqueadoPorFuncao ? (
+                                            <div role="alert" className="flex items-start gap-2 rounded-lg border border-warning-300 bg-warning-50/90 p-2.5 text-body-xs text-warning-900 dark:border-warning-700/80 dark:bg-warning-950/40 dark:text-warning-200">
+                                                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning-600 dark:text-warning-400" aria-hidden="true" />
+                                                <span>
+                                                    Vedado para titular de FC ou CJ (Art. 52 da Resolução CJF nº 4/2008). As horas extras diurnas continuam sendo calculadas normalmente.
+                                                </span>
+                                            </div>
+                                        ) : (
+                                            <div className="space-y-3">
+                                                <div className="grid grid-cols-2 gap-4">
+                                                    <div>
+                                                        <label htmlFor={`${fieldId}-not-50`} className={styles.label}>HE 50% Noturna</label>
+                                                        <input
+                                                            id={`${fieldId}-not-50`}
+                                                            type="number"
+                                                            min={0}
+                                                            step="any"
+                                                            className={styles.input}
+                                                            value={entry.qtd50Noturna || ''}
+                                                            placeholder="0"
+                                                            onChange={e => {
+                                                                const val = Number(e.target.value);
+                                                                updateEntry(entry.id, { qtd50Noturna: Number.isFinite(val) ? Math.max(0, val) : 0 });
+                                                            }}
+                                                        />
+                                                        {Boolean(entry.qtd50Noturna) && horas50NoturnasComputadas !== undefined && (
+                                                            <p className="mt-1 text-label text-neutral-500 dark:text-neutral-400">
+                                                                Computadas: {horas50NoturnasComputadas.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} h
+                                                            </p>
+                                                        )}
+                                                    </div>
+                                                    <div>
+                                                        <label htmlFor={`${fieldId}-not-100`} className={styles.label}>HE 100% Noturna</label>
+                                                        <input
+                                                            id={`${fieldId}-not-100`}
+                                                            type="number"
+                                                            min={0}
+                                                            step="any"
+                                                            className={styles.input}
+                                                            value={entry.qtd100Noturna || ''}
+                                                            placeholder="0"
+                                                            onChange={e => {
+                                                                const val = Number(e.target.value);
+                                                                updateEntry(entry.id, { qtd100Noturna: Number.isFinite(val) ? Math.max(0, val) : 0 });
+                                                            }}
+                                                        />
+                                                        {Boolean(entry.qtd100Noturna) && horas100NoturnasComputadas !== undefined && (
+                                                            <p className="mt-1 text-label text-neutral-500 dark:text-neutral-400">
+                                                                Computadas: {horas100NoturnasComputadas.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} h
+                                                            </p>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                                <label className="flex items-center gap-2 text-body-xs text-neutral-600 dark:text-neutral-400 cursor-pointer">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={Boolean(entry.horasNoturnasJaConvertidas)}
+                                                        onChange={e => updateEntry(entry.id, { horasNoturnasJaConvertidas: e.target.checked })}
+                                                        className="rounded text-secondary focus:ring-secondary w-4 h-4"
+                                                    />
+                                                    <span>Horas noturnas já convertidas (52m30s)</span>
+                                                </label>
+                                            </div>
+                                        )
+                                    )}
+                                </div>
+                            )}
+
                             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-neutral-200 pt-3 dark:border-neutral-700">
                                 <span className="text-body-xs text-neutral-600 dark:text-neutral-400">Subtotal bruto</span>
                                 <output aria-label="Subtotal bruto de horas extras" className="font-mono text-body font-semibold text-neutral-900 dark:text-neutral-100">

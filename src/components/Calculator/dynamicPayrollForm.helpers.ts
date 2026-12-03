@@ -12,6 +12,7 @@ export type PredefinedRubricId =
     | 'ferias'
     | 'decimo'
     | 'hora_extra'
+    | 'adicional_noturno'
     | 'substituicao'
     | 'licenca'
     | 'gaacta'
@@ -33,6 +34,7 @@ export interface PresetInstance {
     key: string;
     presetId: PredefinedRubricId;
     overtimeEntryId?: string;
+    nightShiftEntryId?: string;
     substitutionEntryId?: string;
     occupationalPayEntryId?: string;
 }
@@ -48,13 +50,14 @@ export const PREDEFINED_OPTIONS: Array<{ id: PredefinedRubricId; label: string }
     { id: 'gratificacao', label: 'Gratificacao Especifica (GAE/GAS)' },
     { id: 'gaacta', label: 'Gratificação por Atividades de Alta Complexidade (GAACTA)' },
     { id: 'hora_extra', label: 'Horas Extras' },
+    { id: 'adicional_noturno', label: 'Adicional Noturno' },
     { id: 'indenizacao_transporte', label: 'Indenização de Transporte' },
     { id: 'licenca', label: 'Licenca Compensatoria' },
     { id: 'pensao', label: 'Pensão Alimentícia' },
     { id: 'substituicao', label: 'Substituicao' }
 ];
 
-export const MULTI_INSTANCE_PRESETS = new Set<string>(['hora_extra', 'substituicao', 'insalubridade']);
+export const MULTI_INSTANCE_PRESETS = new Set<string>(['hora_extra', 'adicional_noturno', 'substituicao', 'insalubridade']);
 export const DEFAULT_PRESETS: PredefinedRubricId[] = [];
 
 export interface PresetCatalogItem {
@@ -90,7 +93,14 @@ export const PRESET_CATALOG: PresetCatalogItem[] = [
         label: 'Horas extras',
         description: 'Serviço extraordinário',
         category: 'trabalho',
-        tags: ['hora extra', 'he', 'jornada', 'divisor', '50%', '100%']
+        tags: ['hora extra', 'he', 'jornada', 'divisor', '50%', '100%', 'noturna']
+    },
+    {
+        id: 'adicional_noturno',
+        label: 'Adicional noturno',
+        description: 'Serviço noturno (22h às 5h · +25% · 52m30s)',
+        category: 'trabalho',
+        tags: ['adicional noturno', 'noturno', '22h', '5h', 'revezamento', '52m30s', 'cjf']
     },
     {
         id: 'substituicao',
@@ -297,6 +307,8 @@ export const hasPresetValue = (presetId: PredefinedRubricId, state: CalculatorSt
                     )
                 )
             );
+        case 'adicional_noturno':
+            return Boolean(state.nightShiftEntries && state.nightShiftEntries.length > 0);
         case 'substituicao':
             return (
                 state.substitutionEntries.length > 0 ||

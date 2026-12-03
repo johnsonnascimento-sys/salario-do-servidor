@@ -28,6 +28,7 @@ import { calculateBenefits } from './modules/benefitsCalculations';
 import { calculateVacation } from './modules/vacationCalculations';
 import { calculateThirteenth } from './modules/thirteenthCalculations';
 import { calculateOvertime } from './modules/overtimeCalculations';
+import { calculateNightShift } from './modules/nightShiftCalculations';
 import { calculateSubstitution } from './modules/substitutionCalculations';
 import { calculateDailies } from './modules/dailiesCalculations';
 import { calculateCompensatoryLeaves } from './modules/leaveCalculations';
@@ -129,6 +130,7 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
 
         // 3. Calcular Rendimentos Variáveis (alguns agora async)
         const overtime = await calculateOvertime(params);
+        const nightShift = await calculateNightShift(params);
         const substitution = await calculateSubstitution(params);
         const dailies = await calculateDailies(params);
         const transportIndemnity = calculateTransportIndemnity(params);
@@ -185,7 +187,7 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
         }
         // 5. Calcular Totais
         const totalGross = base + abonoPerm + benefits.auxAlimentacao + benefits.auxPreEscolar +
-            benefits.auxTransporte + vacation.value + thirteenth.gratNatalinaTotal + overtime.heTotal +
+            benefits.auxTransporte + vacation.value + thirteenth.gratNatalinaTotal + overtime.heTotal + nightShift.total +
             substitution.total + dailies.valor + compensatoryLeave + gaactaResult.valor + rubricasTotals.creditos + transportIndemnity.amount + gecc.amount + occupationalPays.reduce((sum, pay) => sum + pay.amount, 0);
 
         const occupationalCurrentPays = occupationalPays.filter(pay => pay.months.some(month => month.competence === pay.competence));
@@ -254,6 +256,7 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
                 irEaEntryTax: deductions.irEaEntryTax,
                 irEaCurrentYearKeys: deductions.irEaCurrentYearKeys,
                 overtimeCalculatedEntries: deductions.overtimeCalculatedEntries,
+                nightShiftCalculatedEntries: deductions.nightShiftCalculatedEntries,
                 substitutionCalculatedEntries: deductions.substitutionCalculatedEntries,
                 funpresp: deductions.funpresp,
                 funpresp13: thirteenth.funpresp13,
@@ -299,6 +302,10 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
                 heIrMensal: deductions.overtimeIrMensal,
                 heIrEA: deductions.overtimeIrEA,
                 hePss: deductions.overtimePss,
+                adicionalNoturnoTotal: nightShift.total,
+                adicionalNoturnoIr: deductions.nightShiftIr,
+                adicionalNoturnoIrMensal: deductions.nightShiftIrMensal,
+                adicionalNoturnoIrEA: deductions.nightShiftIrEA,
                 substituicao: substitution.total,
                 substituicaoIr: deductions.substitutionIr,
                 substituicaoIrMensal: deductions.substitutionIrMensal,

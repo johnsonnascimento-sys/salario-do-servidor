@@ -101,6 +101,14 @@ export interface PSSTablesConfig {
  */
 export interface PowerConfig {
     periculosidade_activation?: { enabled: boolean };
+    adicional_noturno?: {
+        enabled: boolean;
+        rate: number;
+        reduced_hour_minutes: number;
+        block_for_commissioned?: boolean;
+        apply_to_overtime?: boolean;
+        norm_reference?: string;
+    };
     cjf_occupational_pay?: CjfOccupationalConfig;
     analyst_c13_salary?: AnalystC13SalaryConfig;
     pju_occupational_ceiling?: { versions: OccupationalPeriod[] };

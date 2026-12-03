@@ -1,9 +1,10 @@
 import React from 'react';
-import { CalculatorState, CourtConfig, OvertimeEntry, SubstitutionEntry } from '../../types';
+import { CalculatorState, CourtConfig, NightShiftEntry, OvertimeEntry, SubstitutionEntry } from '../../types';
 import { VacationCard } from './cards/VacationCard';
 import { GratificationCard } from './cards/GratificationCard';
 import { ThirteenthCard } from './cards/ThirteenthCard';
 import { OvertimeCard } from './cards/OvertimeCard';
+import { NightShiftCard } from './cards/NightShiftCard';
 import { SubstitutionCard } from './cards/SubstitutionCard';
 import { TransportIndemnityCard } from './cards/TransportIndemnityCard';
 import { OccupationalPayCard } from './cards/OccupationalPayCard';
@@ -25,6 +26,7 @@ interface PresetCardContentProps {
     competenciaReferencia: string;
     functionKeys: string[];
     updateOvertimeEntry: (id: string, patch: Partial<OvertimeEntry>) => void;
+    updateNightShiftEntry?: (id: string, patch: Partial<NightShiftEntry>) => void;
     updateSubstitutionEntry: (id: string, patch: Partial<SubstitutionEntry>) => void;
     courtConfig: CourtConfig;
     careerBasicSalary?: number;
@@ -47,6 +49,7 @@ export const PresetCardContent: React.FC<PresetCardContentProps> = ({
     competenciaReferencia,
     functionKeys,
     updateOvertimeEntry,
+    updateNightShiftEntry,
     updateSubstitutionEntry,
     courtConfig,
     careerBasicSalary,
@@ -114,22 +117,49 @@ export const PresetCardContent: React.FC<PresetCardContentProps> = ({
             return <UnlinkedPresetEntryNotice />;
         }
 
+        const calculatedOvertime = state.overtimeCalculatedEntries?.find(item => item.id === overtimeEntry.id);
         return (
             <OvertimeCard
                 entry={overtimeEntry}
                 updateEntry={updateOvertimeEntry}
                 calculationReady={calculationReady}
-                grossTotal={state.overtimeCalculatedEntries?.find(item => item.id === overtimeEntry.id)?.heTotal ?? 0}
-                functionDetails={state.overtimeCalculatedEntries?.find(item => item.id === overtimeEntry.id)?.detalhamentoPorFuncao}
+                grossTotal={calculatedOvertime?.heTotal ?? 0}
+                functionDetails={calculatedOvertime?.detalhamentoPorFuncao}
                 functionKeys={functionKeys}
-                eligibleFunctionKeys={state.overtimeCalculatedEntries?.find(item => item.id === overtimeEntry.id)?.funcoesSubstituicaoElegiveis ?? []}
-                baseItems={state.overtimeCalculatedEntries?.find(item => item.id === overtimeEntry.id)?.composicaoBase}
-                baseTotal={state.overtimeCalculatedEntries?.find(item => item.id === overtimeEntry.id)?.baseRemuneracao}
+                eligibleFunctionKeys={calculatedOvertime?.funcoesSubstituicaoElegiveis ?? []}
+                baseItems={calculatedOvertime?.composicaoBase}
+                baseTotal={calculatedOvertime?.baseRemuneracao}
+                noturnoBloqueadoPorFuncao={calculatedOvertime?.noturnoBloqueadoPorFuncao}
+                horas50NoturnasComputadas={calculatedOvertime?.horas50NoturnasComputadas}
+                horas100NoturnasComputadas={calculatedOvertime?.horas100NoturnasComputadas}
                 competenciaReferencia={competenciaReferencia}
                 styles={styles}
                 courtConfig={courtConfig}
                 gaactaAtivo={Boolean(state.gaactaAtivo)}
                 gaactaRecesso={Boolean(state.gaactaRecesso)}
+            />
+        );
+    }
+
+    if (presetId === 'adicional_noturno') {
+        const nightShiftEntry = instance.nightShiftEntryId
+            ? state.nightShiftEntries?.find(e => e.id === instance.nightShiftEntryId)
+            : state.nightShiftEntries?.[0];
+
+        if (!nightShiftEntry || !updateNightShiftEntry) {
+            return <UnlinkedPresetEntryNotice />;
+        }
+
+        const calculatedNightShift = state.nightShiftCalculatedEntries?.find(item => item.id === nightShiftEntry.id);
+        return (
+            <NightShiftCard
+                entry={nightShiftEntry}
+                calculated={calculatedNightShift}
+                updateEntry={updateNightShiftEntry}
+                calculationReady={calculationReady}
+                competenciaReferencia={competenciaReferencia}
+                styles={styles}
+                courtConfig={courtConfig}
             />
         );
     }

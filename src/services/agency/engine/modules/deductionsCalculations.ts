@@ -21,6 +21,8 @@ import { IAgencyCalculationParams } from '../types';
 import { getPayrollRules } from './configRules';
 import { calculateMonthlyPensionContext } from './pensionContext';
 import { calculateOvertime } from './overtimeCalculations';
+import { calculateNightShift } from './nightShiftCalculations';
+import type { CalculatedNightShiftEntry } from '../../../../types/nightShift';
 import { calculateSubstitution } from './substitutionCalculations';
 import { calculateComplementaryPension, calculatePensionRetroactives, hasPensionCeiling, roundPension } from './pensionCalculations';
 import { assertPensionRubricsReady, PensionCalculationPendingError } from './pensionPending';
@@ -47,6 +49,7 @@ export interface DeductionsResult {
     irEaEntryTax: Record<string, number>;
     irEaCurrentYearKeys: string[];
     overtimeCalculatedEntries: CalculatedOvertimeEntry[];
+    nightShiftCalculatedEntries: CalculatedNightShiftEntry[];
     substitutionCalculatedEntries: CalculatedSubstitutionEntry[];
     geccMemory: GeccMemory;
     occupationalPayMemory?: OccupationalPayMemory;
@@ -62,6 +65,9 @@ export interface DeductionsResult {
     overtimeIrMensal: number;
     overtimeIrEA: number;
     overtimePss: number;
+    nightShiftIr: number;
+    nightShiftIrMensal: number;
+    nightShiftIrEA: number;
     substitutionIr: number;
     substitutionIrMensal: number;
     substitutionIrEA: number;
@@ -144,6 +150,7 @@ export async function calculateDeductions(
         };
 
     const overtime = await calculateOvertime(params);
+    const nightShift = await calculateNightShift(params);
     const substitution = await calculateSubstitution(params);
     const gecc = calculateGecc(params);
     if (gecc.status === 'pending') throw new Error(`GECC: ${gecc.reason}`);
@@ -157,6 +164,10 @@ export async function calculateDeductions(
         ...overtime.entries.filter(entry => entry.isEA && !entry.excluirIR).map(entry => ({
             key: `he:${entry.id}`, value: entry.heTotal,
             competencias: params.overtimeEntries?.find(input => input.id === entry.id)?.competenciasEA ?? params.heCompetenciasEA
+        })),
+        ...nightShift.entries.filter(entry => entry.isEA && !entry.excluirIR && entry.valorBruto > 0).map(entry => ({
+            key: `noturno:${entry.id}`, value: entry.valorBruto,
+            competencias: params.nightShiftEntries?.find(input => input.id === entry.id)?.competenciasEA
         })),
         ...substitution.entries.filter(entry => entry.isEA && !entry.excluirIR).map(entry => ({
             key: `subst:${entry.id}`, value: entry.total,
@@ -197,6 +208,7 @@ export async function calculateDeductions(
     }
     // Classification affects IR only. Preserve all pension flags and values.
     overtime.entries.forEach(entry => { if (currentEaKeys.has(`he:${entry.id}`)) entry.isEA = false; });
+    nightShift.entries.forEach(entry => { if (currentEaKeys.has(`noturno:${entry.id}`)) entry.isEA = false; });
     substitution.entries.forEach(entry => { if (currentEaKeys.has(`subst:${entry.id}`)) entry.isEA = false; });
     gecc.entries.forEach(entry => { entry.isEA = Boolean(entry.isEA && !currentEaKeys.has(`gecc:${entry.id}`)); });
     const geccMensalEntries = gecc.entries.filter(entry => !entry.isEA);
@@ -205,6 +217,9 @@ export async function calculateDeductions(
     const overtimeMensalBase = overtime.entries
         .filter((entry) => !entry.isEA && !entry.excluirIR)
         .reduce((acc, entry) => acc + entry.heTotal, 0);
+    const nightShiftMensalBase = nightShift.entries
+        .filter((entry) => !entry.isEA && !entry.excluirIR)
+        .reduce((acc, entry) => acc + entry.valorBruto, 0);
     const hasSubstitutionEntries = (params.substitutionEntries?.length || 0) > 0;
     const substitutionMensalBase = substitution.entries
         .filter((entry) => !entry.isEA && !entry.excluirIR)
@@ -336,6 +351,7 @@ export async function calculateDeductions(
     // Hora extra / substituicao: entram no mensal apenas quando NAO marcadas como EA.
     // Regra HE: se heExcluirIR estiver ativo, nao entra em nenhuma base de IR.
     totalTrib += overtimeMensalBase;
+    totalTrib += nightShiftMensalBase;
     totalTrib += substitutionMensalBase;
     totalTrib += geccMensalBase + occupationalMensalBase;
 
@@ -384,6 +400,9 @@ export async function calculateDeductions(
     let overtimeIr = 0;
     let overtimeIrMensal = 0;
     let overtimeIrEA = 0;
+    let nightShiftIr = 0;
+    let nightShiftIrMensal = 0;
+    let nightShiftIrEA = 0;
     let substitutionIr = 0;
     let substitutionIrMensal = 0;
     let substitutionIrEA = 0;
@@ -393,6 +412,12 @@ export async function calculateDeductions(
         const irSemHe = taxWithoutIncome(heMensalBase);
         overtimeIrMensal = Math.max(0, irMensal - irSemHe);
         overtimeIr += overtimeIrMensal;
+    }
+
+    if (nightShiftMensalBase > 0) {
+        const irSemNoturno = taxWithoutIncome(nightShiftMensalBase);
+        nightShiftIrMensal = Math.max(0, irMensal - irSemNoturno);
+        nightShiftIr += nightShiftIrMensal;
     }
 
     const substMensalBase = Math.max(0, substitutionMensalBase - substitutionReduction);
@@ -443,8 +468,10 @@ export async function calculateDeductions(
     const occupationalPayMemory = occupationalPayMemories.length === 1 ? occupationalPayMemories[0] : undefined;
 
     overtimeIrEA = Math.round(Object.entries(eaResult.entryTax).filter(([key]) => key.startsWith('he:')).reduce((sum, [, value]) => sum + value, 0) * 100) / 100;
+    nightShiftIrEA = Math.round(Object.entries(eaResult.entryTax).filter(([key]) => key.startsWith('noturno:')).reduce((sum, [, value]) => sum + value, 0) * 100) / 100;
     substitutionIrEA = Math.round(Object.entries(eaResult.entryTax).filter(([key]) => key.startsWith('subst:')).reduce((sum, [, value]) => sum + value, 0) * 100) / 100;
     overtimeIr += overtimeIrEA;
+    nightShiftIr += nightShiftIrEA;
     substitutionIr += substitutionIrEA;
     const rubricasTax: Record<string, RubricaTaxDetail> = {};
 
@@ -508,6 +535,7 @@ export async function calculateDeductions(
         irEaEntryTax: eaResult.entryTax,
         irEaCurrentYearKeys: [...currentEaKeys],
         overtimeCalculatedEntries: overtime.entries,
+        nightShiftCalculatedEntries: nightShift.entries,
         substitutionCalculatedEntries: substitution.entries,
         geccMemory,
         occupationalPayMemory,
@@ -523,6 +551,9 @@ export async function calculateDeductions(
         overtimeIrMensal,
         overtimeIrEA,
         overtimePss,
+        nightShiftIr,
+        nightShiftIrMensal,
+        nightShiftIrEA,
         substitutionIr,
         substitutionIrMensal,
         substitutionIrEA,

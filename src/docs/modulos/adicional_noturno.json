@@ -1,0 +1,33 @@
+{
+  "id": "adicional_noturno",
+  "presets": ["adicional_noturno"],
+  "steps": [],
+  "card": {
+    "files": ["src/components/Calculator/cards/NightShiftCard.tsx"],
+    "entry": "src/components/Calculator/PresetCardContent.tsx"
+  },
+  "engine": {
+    "files": ["src/services/agency/engine/modules/nightShiftCalculations.ts"],
+    "entry": "src/services/agency/engine/AgencyCalculationEngine.ts"
+  },
+  "configuration": {
+    "layers": ["org"],
+    "files": [
+      "src/services/config/mapEffectiveConfig.ts",
+      "supabase/migrations/20261203180500_adicional_noturno_cjf.sql"
+    ]
+  },
+  "state": [
+    "src/types/nightShift.ts",
+    "src/components/Calculator/hooks/useDynamicPresetInstances.ts",
+    "src/services/agency/adapters/stateToParams.ts",
+    "src/utils/calculatorState.ts"
+  ],
+  "result": [
+    "src/components/Calculator/presetGrossLines.ts",
+    "src/hooks/calculator/useCalculatorResults.ts",
+    "src/utils/payslipRows.ts"
+  ],
+  "rule": "src/docs/regras/ADICIONAL_NOTURNO.md",
+  "tests": ["tests/nightShift.test.ts"]
+}

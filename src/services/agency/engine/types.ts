@@ -4,6 +4,7 @@ import type { LicencaComposicaoBase } from '../../../types/licenca';
 import type { ExternalCommissionProfile } from '../../../types/commissionProfile';
 import type { OccupationalPayEntry, OccupationalPayInput } from '../../../types/occupationalPay';
 import type { GeccEntry } from '../../../types/gecc';
+import type { NightShiftEntry } from '../../../types/nightShift';
 /**
  * Interface de Parametros de Calculo da Agencia
  *
@@ -16,6 +17,7 @@ import type { PensionParticipation, PensionRetroEntry } from '../../../types/pen
 
 export interface IAgencyCalculationParams extends ICalculationParams {
     geccEntries?: GeccEntry[];
+    nightShiftEntries?: NightShiftEntry[];
     occupationalPay?: OccupationalPayInput;
     occupationalPayEntries?: OccupationalPayEntry[];
     abateTetoVersion?: 1;

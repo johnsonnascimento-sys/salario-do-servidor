@@ -11,7 +11,7 @@ import { CalculatorCardHeading } from './CalculatorCardHeading';
 import { RubricCardHeading } from './RubricCardHeading';
 import { RubricEditorDialog, type RubricEditorControls } from './RubricEditorDialog';
 import { PresetGrossLine, PresetInstance, PredefinedRubricId, MULTI_INSTANCE_PRESETS, roundCurrency } from './dynamicPayrollForm.helpers';
-import { CalculatorState, CourtConfig, OvertimeEntry, SubstitutionEntry } from '../../types';
+import { CalculatorState, CourtConfig, NightShiftEntry, OvertimeEntry, SubstitutionEntry } from '../../types';
 import { usesCjfOccupationalRule } from '../../services/agency/engine/modules/occupationalPayCalculations';
 import { resolveMonth } from '../../services/config/monthlyRule';
 import { toReferenceMonthIndex } from './referenceDateUtils';
@@ -68,6 +68,7 @@ interface PresetInstanceCardProps {
     competenciaReferencia: string;
     functionKeys: string[];
     updateOvertimeEntry: (id: string, patch: Partial<OvertimeEntry>) => void;
+    updateNightShiftEntry?: (id: string, patch: Partial<NightShiftEntry>) => void;
     updateSubstitutionEntry: (id: string, patch: Partial<SubstitutionEntry>) => void;
     courtConfig: CourtConfig;
     careerBasicSalary?: number;
@@ -97,6 +98,16 @@ const getPresetHeaderInfo = (
             return {
                 title: 'Serviço Extraordinário (HE)',
                 normBadge: isJMU ? `Res. STM Nº 374/2025 • Divisor ${divisor}` : `Res. CJF Nº 4/2008 • Divisor ${divisor}`
+            };
+        }
+        case 'adicional_noturno': {
+            const entry = instance?.nightShiftEntryId
+                ? state?.nightShiftEntries?.find(e => e.id === instance.nightShiftEntryId)
+                : state?.nightShiftEntries?.[0];
+            const divisor = entry?.divisor && entry.divisor > 0 ? entry.divisor : defaultDivisor;
+            return {
+                title: 'Adicional Noturno',
+                normBadge: `${courtConfig?.nightShift?.normReference ?? 'Res. CJF Nº 4/2008, arts. 51 e 52'} • Divisor ${divisor}`
             };
         }
         case 'ferias':
@@ -183,6 +194,7 @@ export const PresetInstanceCard: React.FC<PresetInstanceCardProps> = ({
     competenciaReferencia,
     functionKeys,
     updateOvertimeEntry,
+    updateNightShiftEntry,
     updateSubstitutionEntry,
     courtConfig,
     careerBasicSalary,
@@ -300,6 +312,7 @@ export const PresetInstanceCard: React.FC<PresetInstanceCardProps> = ({
                 competenciaReferencia={competenciaReferencia}
                 functionKeys={functionKeys}
                 updateOvertimeEntry={updateOvertimeEntry}
+                updateNightShiftEntry={updateNightShiftEntry}
                 updateSubstitutionEntry={updateSubstitutionEntry}
                 courtConfig={courtConfig}
                 careerBasicSalary={careerBasicSalary}

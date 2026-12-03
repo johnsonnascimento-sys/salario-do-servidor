@@ -56,6 +56,11 @@ export const CALCULATED_STATE_KEYS: Array<keyof CalculatedPayrollState> = [
     'irEaEntryTax',
     'irEaCurrentYearKeys',
     'overtimeCalculatedEntries',
+    'nightShiftCalculatedEntries',
+    'adicionalNoturnoTotal',
+    'adicionalNoturnoIr',
+    'adicionalNoturnoIrMensal',
+    'adicionalNoturnoIrEA',
     'substitutionCalculatedEntries',
     'aqIr',
     'aqPss',
@@ -252,8 +257,33 @@ export const hydrateCalculatorState = (snapshot: unknown, savedRows: PayslipResu
                 if (entry?.emRecesso !== undefined) {
                     nextEntry.emRecesso = Boolean(entry.emRecesso);
                 }
+                if (entry?.incluirNoturno !== undefined) {
+                    nextEntry.incluirNoturno = Boolean(entry.incluirNoturno);
+                }
+                if (entry?.qtd50Noturna !== undefined) {
+                    nextEntry.qtd50Noturna = Math.max(0, Number(entry.qtd50Noturna) || 0);
+                }
+                if (entry?.qtd100Noturna !== undefined) {
+                    nextEntry.qtd100Noturna = Math.max(0, Number(entry.qtd100Noturna) || 0);
+                }
+                if (entry?.horasNoturnasJaConvertidas !== undefined) {
+                    nextEntry.horasNoturnasJaConvertidas = Boolean(entry.horasNoturnasJaConvertidas);
+                }
                 return nextEntry;
             })
+            : [],
+        nightShiftEntries: Array.isArray(merged.nightShiftEntries)
+            ? merged.nightShiftEntries.map((entry) => ({
+                ...entry,
+                id: entry?.id || createEntryId('noturno-entry'),
+                horasRelogio: Math.max(0, Number(entry?.horasRelogio || 0)),
+                horasJaConvertidas: Boolean(entry?.horasJaConvertidas),
+                isEA: Boolean(entry?.isEA),
+                excluirIR: Boolean(entry?.excluirIR),
+                ...(entry?.divisor !== undefined ? { divisor: Math.max(1, Number(entry.divisor) || 0) } : {}),
+                ...(entry?.jornadaSemanal !== undefined ? { jornadaSemanal: Math.max(1, Number(entry.jornadaSemanal) || 0) } : {}),
+                ...(entry?.jornadaPersonalizada !== undefined ? { jornadaPersonalizada: Boolean(entry.jornadaPersonalizada) } : {}),
+            }))
             : [],
             substitutionEntries: Array.isArray(merged.substitutionEntries)
             ? merged.substitutionEntries.map((entry) => ({

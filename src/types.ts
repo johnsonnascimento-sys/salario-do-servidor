@@ -6,6 +6,8 @@ import type { TransportIndemnityConfig, TransportIndemnityMemory } from './types
 import type { AnalystC13SalaryConfig, CjfOccupationalConfig, FederalOccupationalConfig, OccupationalPayEntry, OccupationalPayInput, OccupationalPayMemory, OccupationalPeriod } from './types/occupationalPay';
 import type { GeccConfig, GeccEntry, GeccMemory, FederalMaxBasicSalaryReference } from './types/gecc';
 export type { GeccConfig, GeccEntry, GeccMemory, GeccEntryMemory, GeccRuleVersion, FederalMaxBasicSalaryReference } from './types/gecc';
+import type { NightShiftConfig, NightShiftEntry, CalculatedNightShiftEntry } from './types/nightShift';
+export type { NightShiftConfig, NightShiftEntry, CalculatedNightShiftEntry, NightShiftResult } from './types/nightShift';
 import type { GaactaRulesConfig } from './types/gaacta';
 import type { AbateTetoActivation, AbateTetoMemory, AbateTetoRules, ConstitutionalCeilingReference } from './types/constitutionalCeiling';
 import type { LicencaComposicaoBase } from './types/licenca';
@@ -207,6 +209,7 @@ export interface CourtConfig {
   federalOccupationalPay?: FederalOccupationalConfig;
   federalDangerPay?: FederalOccupationalConfig<'danger'>;
   dangerPayEnabled?: boolean;
+  nightShift?: NightShiftConfig;
   cjfOccupationalPay?: CjfOccupationalConfig;
   analystC13Salary?: AnalystC13SalaryConfig;
   pjuOccupationalCeiling?: { versions: OccupationalPeriod[] };
@@ -266,6 +269,10 @@ export interface OvertimeEntry {
   jornadaSemanal?: number;
   jornadaPersonalizada?: boolean;
   emRecesso?: boolean;
+  incluirNoturno?: boolean;
+  qtd50Noturna?: number;
+  qtd100Noturna?: number;
+  horasNoturnasJaConvertidas?: boolean;
 }
 
 export interface CalendarDayRange {
@@ -316,10 +323,16 @@ export interface CalculatorState {
   irEaEntryTax?: Record<string, number>;
   irEaCurrentYearKeys?: string[];
   overtimeCalculatedEntries?: CalculatedOvertimeEntry[];
+  nightShiftCalculatedEntries?: CalculatedNightShiftEntry[];
   substitutionCalculatedEntries?: CalculatedSubstitutionEntry[];
   // Rubricas Dinâmicas
   rubricasExtras: Rubrica[];
   overtimeEntries: OvertimeEntry[];
+  nightShiftEntries?: NightShiftEntry[];
+  adicionalNoturnoTotal?: number;
+  adicionalNoturnoIr?: number;
+  adicionalNoturnoIrMensal?: number;
+  adicionalNoturnoIrEA?: number;
   substitutionEntries: SubstitutionEntry[];
 
   // Dados de Impressão (UI)
@@ -664,6 +677,11 @@ export type CalculatedPayrollState = Pick<
   | 'irEaEntryTax'
   | 'irEaCurrentYearKeys'
   | 'overtimeCalculatedEntries'
+  | 'nightShiftCalculatedEntries'
+  | 'adicionalNoturnoTotal'
+  | 'adicionalNoturnoIr'
+  | 'adicionalNoturnoIrMensal'
+  | 'adicionalNoturnoIrEA'
   | 'substitutionCalculatedEntries'
   | 'irMensal'
   | 'irEA'
@@ -738,6 +756,11 @@ export const INITIAL_STATE: CalculatorState = {
   rubricasExtras: [],
   occupationalPayEntries: [],
   overtimeEntries: [],
+  nightShiftEntries: [],
+  adicionalNoturnoTotal: 0,
+  adicionalNoturnoIr: 0,
+  adicionalNoturnoIrMensal: 0,
+  adicionalNoturnoIrEA: 0,
   substitutionEntries: [],
   dadosBancarios: { banco: '', agencia: '', conta: '' },
   lotacao: 'Xa AUD Xa CJM',

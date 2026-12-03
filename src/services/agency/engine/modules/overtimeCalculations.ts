@@ -18,6 +18,7 @@ import { getDataForPeriod, normalizeAQPercent } from './baseCalculations';
 import { getPayrollRules, isNoFunction } from './configRules';
 import { resolveCommissionPay } from './commissionCalculations';
 import { resolveCommissionAlternativePay } from './commissionContext';
+import { convertToNightHours, isNightShiftBlockedByCommission } from './nightShiftCalculations';
 
 export interface OvertimeResult {
     heVal50: number;
@@ -27,6 +28,8 @@ export interface OvertimeResult {
         id: string;
         heVal50: number;
         heVal100: number;
+        heVal50Noturna?: number;
+        heVal100Noturna?: number;
         heTotal: number;
         isEA: boolean;
         excluirIR: boolean;
@@ -35,6 +38,11 @@ export interface OvertimeResult {
         valorHoraNormal?: number;
         valorHora50?: number;
         valorHora100?: number;
+        valorHora50Noturna?: number;
+        valorHora100Noturna?: number;
+        horas50NoturnasComputadas?: number;
+        horas100NoturnasComputadas?: number;
+        noturnoBloqueadoPorFuncao?: boolean;
         funcoesSubstituicaoElegiveis?: string[];
         composicaoBase?: Array<{ key: string; label: string; valor: number; selecionado: boolean }>;
         baseRemuneracao?: number;
@@ -225,10 +233,51 @@ export async function calculateOvertime(params: IAgencyCalculationParams): Promi
             const valorHora50 = roundCurrency(valorHoraNormal * 1.5);
             const valorHora100 = roundCurrency(valorHoraNormal * 2.0);
 
+            const nightOvertimeEnabled = Boolean(config.nightShift?.enabled && config.nightShift?.applyToOvertime);
+            const nightRate = nightOvertimeEnabled && Number.isFinite(config.nightShift?.rate) ? Math.max(0, config.nightShift!.rate) : 0;
+            const nightReducedMinutes = nightOvertimeEnabled && Number.isFinite(config.nightShift?.reducedHourMinutes) && config.nightShift!.reducedHourMinutes > 0
+                ? config.nightShift!.reducedHourMinutes
+                : 52.5;
+            const noturnoBloqueadoPorFuncao = nightOvertimeEnabled
+                ? isNightShiftBlockedByCommission(params, config, commission.funcaoValor)
+                : false;
+
+            let heVal50Noturna = 0;
+            let heVal100Noturna = 0;
+            let horas50NoturnasComputadas = 0;
+            let horas100NoturnasComputadas = 0;
+
+            if (nightOvertimeEnabled && entry.incluirNoturno && !entry.usarSubstituicaoFuncao && entry.valorBrutoManual === undefined) {
+                const q50Not = Math.max(0, Number(entry.qtd50Noturna || 0));
+                const q100Not = Math.max(0, Number(entry.qtd100Noturna || 0));
+                const alreadyConv = Boolean(entry.horasNoturnasJaConvertidas);
+                horas50NoturnasComputadas = Math.round(convertToNightHours(q50Not, nightReducedMinutes, alreadyConv) * 10000) / 10000;
+                horas100NoturnasComputadas = Math.round(convertToNightHours(q100Not, nightReducedMinutes, alreadyConv) * 10000) / 10000;
+                if (!noturnoBloqueadoPorFuncao) {
+                    const exactH50 = convertToNightHours(q50Not, nightReducedMinutes, alreadyConv);
+                    const exactH100 = convertToNightHours(q100Not, nightReducedMinutes, alreadyConv);
+                    heVal50Noturna = roundCurrency(unitRes.valorHora * 1.5 * (1 + nightRate) * exactH50);
+                    heVal100Noturna = roundCurrency(unitRes.valorHora * 2.0 * (1 + nightRate) * exactH100);
+                    heTotal = sumCurrency([heTotal, heVal50Noturna, heVal100Noturna]);
+                }
+            }
+
+            const valorHora50Noturna = nightOvertimeEnabled ? roundCurrency(valorHoraNormal * 1.5 * (1 + nightRate)) : undefined;
+            const valorHora100Noturna = nightOvertimeEnabled ? roundCurrency(valorHoraNormal * 2.0 * (1 + nightRate)) : undefined;
+
             return {
                 id: entry.id || `he-${index}`,
                 heVal50,
                 heVal100,
+                ...(nightOvertimeEnabled ? {
+                    heVal50Noturna,
+                    heVal100Noturna,
+                    valorHora50Noturna,
+                    valorHora100Noturna,
+                    horas50NoturnasComputadas,
+                    horas100NoturnasComputadas,
+                    noturnoBloqueadoPorFuncao,
+                } : {}),
                 heTotal,
                 isEA: Boolean(entry.isEA),
                 excluirIR: Boolean(entry.excluirIR),
