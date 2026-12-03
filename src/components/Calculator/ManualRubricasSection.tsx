@@ -10,7 +10,7 @@ import { SharedPensionSummary } from './SharedPensionSummary';
 import { PensionRubricFields } from './PensionRubricFields';
 import { resolvePensionRubricRule } from '../../services/agency/engine/modules/pensionCatalog';
 import { IrEaCompetencias, getDefaultEaCompetencia } from './IrEaCompetencias';
-import { IR_OPTIONS, IR_SUMMARY, TaxAdjustmentPanel, TaxChoices } from './TaxAdjustmentPanel';
+import { IR_OPTIONS, IR_SUMMARY, PSS_OPTIONS, TaxAdjustmentPanel, TaxChoices } from './TaxAdjustmentPanel';
 import { CalculatorCardHeading } from './CalculatorCardHeading';
 import { AtsValueFields } from './AtsValueFields';
 import type { getAtsCalculationContext } from '../../services/agency/engine/modules/atsCalculations';
@@ -38,12 +38,6 @@ const VPNI_HELP = {
         </p>
     </>
 };
-
-const PSS_OPTIONS = [
-    { value: 'mensal', label: 'Mensal' },
-    { value: 'original', label: 'Competência original' },
-    { value: 'excluir', label: 'Sem incidência' }
-];
 
 const revisitHistoricalPension = () => {
     if (window.location.hash === '#pension-retro-form') {

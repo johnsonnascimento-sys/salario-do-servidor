@@ -9,11 +9,17 @@ export const IR_OPTIONS = [
 
 export const IR_SUMMARY = { mensal: 'IR mensal', rra: 'IR em RRA', excluir: 'Sem IR' } as const;
 
+export const PSS_OPTIONS = [
+    { value: 'mensal', label: 'Mensal' },
+    { value: 'original', label: 'Competência original' },
+    { value: 'excluir', label: 'Sem incidência' }
+];
+
 export function TaxChoices({ title, name, value, options, onChange }: {
     title: string;
     name: string;
     value: string;
-    options: { value: string; label: string }[];
+    options: { value: string; label: string; disabled?: boolean }[];
     onChange: (value: string) => void;
 }) {
     return (
@@ -22,8 +28,9 @@ export function TaxChoices({ title, name, value, options, onChange }: {
             <div className={`grid grid-cols-1 gap-2 ${options.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
                 {options.map(option => (
                     <label key={option.value}
-                        className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-neutral-200 bg-white px-2.5 py-2 text-body-xs text-neutral-700 has-[:checked]:border-secondary-600 has-[:checked]:bg-secondary-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 dark:has-[:checked]:border-secondary-400 dark:has-[:checked]:bg-secondary-900/40">
+                        className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-neutral-200 bg-white px-2.5 py-2 text-body-xs text-neutral-700 has-[:checked]:border-secondary-600 has-[:checked]:bg-secondary-50 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 dark:has-[:checked]:border-secondary-400 dark:has-[:checked]:bg-secondary-900/40">
                         <input type="radio" name={name} value={option.value} checked={value === option.value}
+                            disabled={option.disabled}
                             className="h-4 w-4 shrink-0 accent-secondary-800 dark:accent-secondary-400"
                             onChange={() => onChange(option.value)} />
                         {option.label}
