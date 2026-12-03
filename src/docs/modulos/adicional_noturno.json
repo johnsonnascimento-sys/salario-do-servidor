@@ -14,7 +14,8 @@
     "layers": ["org"],
     "files": [
       "src/services/config/mapEffectiveConfig.ts",
-      "supabase/migrations/20261203180500_adicional_noturno_cjf.sql"
+      "supabase/migrations/20261203180500_adicional_noturno_cjf.sql",
+      "supabase/migrations/20261203191500_adicional_noturno_jmu.sql"
     ]
   },
   "state": [

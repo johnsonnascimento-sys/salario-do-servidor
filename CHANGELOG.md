@@ -1,3 +1,8 @@
+## Adicional noturno e Hora Extra Noturna (JMU) — 03/12/2026
+
+- Habilita na calculadora da **JMU** o card próprio de **Adicional Noturno** e a seção opcional de **Hora Extra Noturna** no card de Serviço Extraordinário (`OvertimeCard`), com divisor padrão de 175h (35h semanais) e textos de ajuda específicos (`PresetInstanceCard.tsx` e `NightShiftCard.tsx`), via `org_config.configuration.adicional_noturno` (`20261203191500_adicional_noturno_jmu.sql`).
+- Base legal: Ato Normativo STM nº 683, de 11 de dezembro de 2023, art. 10 (redação dada pelo Ato Normativo nº 737, de 21 de março de 2024), c/c art. 75 da Lei nº 8.112/1990. Como não há vedação expressa na JMU para ocupantes de FC ou CJ, configura `block_for_commissioned: false`, permitindo o cálculo ordinário e em horas extras noturnas (inclusive em substituição de função) sem alerta impeditivo.
+
 ## Adicional noturno e Hora Extra Noturna (CJF) — 03/12/2026
 
 - Implementa o módulo **Adicional Noturno** (card próprio repetível para serviço noturno ordinário entre 22h e 5h) e o suporte opcional a **Hora Extra Noturna** no card de Serviço Extraordinário para o CJF, habilitados via `org_config.configuration.adicional_noturno` (`20261203180500_adicional_noturno_cjf.sql`).

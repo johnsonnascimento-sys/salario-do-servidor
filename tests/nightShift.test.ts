@@ -264,3 +264,93 @@ test('Art. 52 em Horas Extras durante substituicao sinaliza alerta e calcula HE 
     assert.equal(result.entries[0].detalhamentoPorFuncao?.[0].heTotal, 2385);
     assert.equal(result.heTotal, 2385);
 });
+
+const makeJmuConfig = (overrides: Partial<CourtConfig> = {}): CourtConfig => makeCjfConfig({
+    orgSlug: 'jmu',
+    orgName: 'Justiça Militar da União',
+    payrollRules: {
+        gajRate: 1.4,
+        specificGratificationRate: 0.35,
+        vrRateOnCj1: 0.05,
+        monthDayDivisor: 30,
+        overtimeMonthHours: 175,
+        transportWorkdays: 22,
+        transportDiscountRate: 0.06,
+        irrfTopRate: 0.275
+    },
+    nightShift: {
+        enabled: true,
+        rate: 0.25,
+        reducedHourMinutes: 52.5,
+        blockForCommissioned: false,
+        applyToOvertime: true,
+        normReference: 'Ato Normativo STM nº 683/2023, art. 10 (red. Ato nº 737/2024)'
+    },
+    ...overrides
+});
+
+test('JMU: Adicional Noturno ordinario usa divisor padrao 175 e nao bloqueia titular de FC/CJ', async () => {
+    const config = makeJmuConfig();
+    // Base = 10.000 + 14.000 = 24.000 (FC5 nao entra no Adicional Noturno ordinario a menos que esteja em composicaoBase)
+    // Hora normal = 24.000 / 175 = 137.142857...
+    // Adicional unitario (25%) = 34.285714...; 7h relogio = 8h computadas => 274,29
+    const params = makeBaseParams(config, {
+        funcao: 'fc5',
+        nightShiftEntries: [
+            { id: 'not-jmu-fc', horasRelogio: 7, isEA: false, excluirIR: false }
+        ]
+    });
+
+    assert.equal(isNightShiftBlockedByCommission(params, config, 2500), false);
+    const result = await calculateNightShift(params);
+    assert.equal(result.entries.length, 1);
+    assert.equal(result.entries[0].inelegivelPorFuncao, false);
+    assert.equal(result.entries[0].divisor, 175);
+    assert.equal(result.entries[0].horasComputadas, 8);
+    assert.equal(result.entries[0].valorBruto, Math.round((24000 / 175) * 0.25 * 8 * 100) / 100);
+});
+
+test('JMU: Hora Extra Noturna (modo comum e substituicao) nao sinaliza bloqueio para FC/CJ', async () => {
+    const config = makeJmuConfig();
+
+    const commonParams = makeBaseParams(config, {
+        funcao: 'fc5',
+        overtimeEntries: [
+            {
+                id: 'he-jmu-comum',
+                qtd50: 1,
+                qtd100: 0,
+                incluirNoturno: true,
+                qtd50Noturna: 7,
+                qtd100Noturna: 0,
+                isEA: false,
+                excluirIR: false
+            }
+        ]
+    });
+    const commonResult = await calculateOvertime(commonParams);
+    assert.equal(commonResult.entries[0].noturnoBloqueadoPorFuncao, false);
+    // Base com FC5 = 26.500; divisor 175 => hora normal = 26.500 / 175
+    const expectedHoraNormal = 26500 / 175;
+    assert.equal(commonResult.entries[0].heVal50, Math.round(expectedHoraNormal * 1.5 * 100) / 100);
+    assert.equal(commonResult.entries[0].heVal50Noturna, Math.round(expectedHoraNormal * 1.5 * 1.25 * 8 * 100) / 100);
+
+    const substParams = makeBaseParams(config, {
+        funcao: '0',
+        overtimeEntries: [
+            {
+                id: 'he-jmu-subst',
+                qtd50: 0,
+                qtd100: 0,
+                usarSubstituicaoFuncao: true,
+                horasPorFuncao: { fc5: { qtd50: 1, qtd100: 0, qtd50Noturna: 7, qtd100Noturna: 0 } },
+                incluirNoturno: true,
+                isEA: false,
+                excluirIR: false
+            }
+        ]
+    });
+    const substResult = await calculateOvertime(substParams);
+    assert.equal(substResult.entries[0].noturnoBloqueadoPorFuncao, false);
+    assert.equal(substResult.entries[0].heVal50Noturna, Math.round(expectedHoraNormal * 1.5 * 1.25 * 8 * 100) / 100);
+});

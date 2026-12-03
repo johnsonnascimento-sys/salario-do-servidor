@@ -53,7 +53,10 @@ export const NightShiftCard: React.FC<NightShiftCardProps> = ({
     const nightConfig = courtConfig?.nightShift;
     const ratePercent = ((nightConfig?.rate ?? 0.25) * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
     const reducedMinutes = nightConfig?.reducedHourMinutes ?? 52.5;
-    const defaultDivisor = courtConfig?.payrollRules?.overtimeMonthHours || 200;
+    const orgSlug = (courtConfig?.orgSlug || '').toLowerCase();
+    const isJMU = orgSlug === 'jmu' || orgSlug === 'stm';
+    const defaultJornada = isJMU ? 35 : 40;
+    const defaultDivisor = courtConfig?.payrollRules?.overtimeMonthHours || (isJMU ? 175 : 200);
     const currentDivisor = entry.divisor && entry.divisor > 0 ? entry.divisor : defaultDivisor;
 
     const baseItems = calculated?.composicaoBase ?? [];
@@ -76,15 +79,15 @@ export const NightShiftCard: React.FC<NightShiftCardProps> = ({
     const getJornadaOption = (): string => {
         if (entry.jornadaPersonalizada === true) return 'custom';
         if (entry.jornadaPersonalizada === false) {
-            return isStandardPreset(entry.jornadaSemanal, currentDivisor) ?? '40';
+            return isStandardPreset(entry.jornadaSemanal, currentDivisor) ?? String(defaultJornada);
         }
         if (entry.jornadaSemanal !== undefined) {
             return isStandardPreset(entry.jornadaSemanal, currentDivisor) ?? 'custom';
         }
         if (entry.divisor !== undefined) {
-            return isStandardPreset(40, entry.divisor) ?? 'custom';
+            return isStandardPreset(defaultJornada, entry.divisor) ?? 'custom';
         }
-        return '40';
+        return String(defaultJornada);
     };
 
     const selectedOption = getJornadaOption();
@@ -233,8 +236,17 @@ export const NightShiftCard: React.FC<NightShiftCardProps> = ({
                                         value={selectedOption}
                                         onChange={e => handleJornadaChange(e.target.value)}
                                     >
-                                        <option value="40">40h semanais (Divisor 200) — Padrão da JF</option>
-                                        <option value="35">35h semanais (Divisor 175)</option>
+                                        {isJMU ? (
+                                            <>
+                                                <option value="35">35h semanais (Divisor 175) — Padrão da JMU</option>
+                                                <option value="40">40h semanais (Divisor 200)</option>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <option value="40">40h semanais (Divisor 200) — Padrão da JF</option>
+                                                <option value="35">35h semanais (Divisor 175)</option>
+                                            </>
+                                        )}
                                         <option value="30">30h semanais (Divisor 150)</option>
                                         <option value="20">20h semanais (Divisor 100)</option>
                                         <option value="custom">Outra jornada personalizada...</option>
