@@ -7,6 +7,7 @@
     "src/components/Calculator/cards/GaactaCompensatoryLeaveCard.tsx",
     "src/components/Calculator/cards/GeccCard.tsx",
     "src/components/Calculator/cards/GratificationCard.tsx",
+    "src/components/Calculator/cards/OccupationalBaseCustomizer.tsx",
     "src/components/Calculator/cards/OccupationalPayCard.tsx",
     "src/components/Calculator/cards/OvertimeCard.tsx",
     "src/components/Calculator/cards/PensaoAlimenticiaCard.tsx",
