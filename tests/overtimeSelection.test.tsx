@@ -3,7 +3,7 @@ import test from 'node:test';
 import React, { useState } from 'react';
 import { act, create, type ReactTestInstance } from 'react-test-renderer';
 import { OvertimeCard } from '../src/components/Calculator/cards/OvertimeCard';
-import { INITIAL_STATE, type OvertimeEntry } from '../src/types';
+import { INITIAL_STATE, type CourtConfig, type OvertimeEntry } from '../src/types';
 import { hydrateCalculatorState, stripCalculatedFieldsFromCalculatorState } from '../src/utils/calculatorState';
 import { styles } from '../src/components/Calculator/styles';
 
@@ -15,7 +15,7 @@ const selectFunction = (root: ReactTestInstance, func: string) => {
     act(() => root.findAllByType('select')[0].props.onChange({ target: { value: func } }));
     act(() => button(root, 'Adicionar função').props.onClick());
 };
-const setup = (entries = [emptyEntry()]) => {
+const setup = (entries = [emptyEntry()], courtConfig?: CourtConfig) => {
     let current = entries;
     const Wrapper = () => {
         const [state, setState] = useState(entries);
@@ -23,6 +23,7 @@ const setup = (entries = [emptyEntry()]) => {
         return <>{state.map(entry => <OvertimeCard key={entry.id} entry={entry}
             updateEntry={(id, patch) => setState(prev => prev.map(item => item.id === id ? { ...item, ...patch } : item))}
             functionKeys={['fc1', 'cj1', 'cj2']} eligibleFunctionKeys={['cj1', 'cj2']}
+            courtConfig={courtConfig}
             styles={styles} competenciaReferencia="2026-11" />)}</>;
     };
     let tree: ReturnType<typeof create>;
@@ -100,4 +101,39 @@ test('HE: distingue recálculo, catálogo ausente e ausência de funções eleg�
     assert.match(textOf(tree!.root), /Catálogo de funções indisponível/);
     assert.match(textOf(tree!.root), /Aguardando cálculo/);
     act(() => tree!.unmount());
+});
+
+test('HE: exibe opção noturna e alerta do Art. 52 durante substituição no CJF, mas oculta na JMU', () => {
+    const cjfNightConfig = {
+        nightShift: {
+            enabled: true,
+            rate: 0.25,
+            reducedHourMinutes: 52.5,
+            blockForCommissioned: true,
+            applyToOvertime: true,
+        }
+    } as CourtConfig;
+
+    const { tree, current } = setup([emptyEntry()], cjfNightConfig);
+    assert.match(textOf(tree.root), /Incluir horas extras noturnas/);
+
+    const nightCheckbox = tree.root.findAllByType('input').find(
+        node => node.props.type === 'checkbox' && node.props.checked === Boolean(current()[0].incluirNoturno) && node.props.checked === false
+    )!;
+    act(() => nightCheckbox.props.onChange({ target: { checked: true } }));
+
+    assert.equal(current()[0].incluirNoturno, true);
+    assert.match(
+        textOf(tree.root),
+        /Vedado para titular de FC ou CJ \(Art\. 52 da Resolução CJF nº 4\/2008\)\. As horas extras diurnas continuam sendo calculadas normalmente\./
+    );
+    assert.equal(
+        tree.root.findAllByType('input').some(node => node.props.id?.includes('-not-50')),
+        false
+    );
+    act(() => tree.unmount());
+
+    const jmuSetup = setup([emptyEntry()], { orgSlug: 'jmu' } as CourtConfig);
+    assert.doesNotMatch(textOf(jmuSetup.tree.root), /Incluir horas extras noturnas/);
+    act(() => jmuSetup.tree.unmount());
 });

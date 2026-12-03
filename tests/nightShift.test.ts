@@ -228,3 +228,34 @@ test('Isolamento por orgao: JMU sem adicional_noturno habilitado nao calcula adi
     assert.equal(result.total, 0);
     assert.equal(result.entries.length, 0);
 });
+
+test('Art. 52 em Horas Extras durante substituicao bloqueia parcela noturna mantendo HE diurna da funcao substituida', async () => {
+    const config = makeCjfConfig();
+    // Servidor sem funcao titular ('0') substituindo FC5 (2.500):
+    // Base com FC5 = 10.000 + 14.000 + 2.500 = 26.500 => hora normal = 132,50
+    // HE 50% diurna (2h) = 132,50 * 1.5 * 2 = 397,50
+    const params = makeBaseParams(config, {
+        funcao: '0',
+        overtimeEntries: [
+            {
+                id: 'he-subst-not',
+                qtd50: 0,
+                qtd100: 0,
+                usarSubstituicaoFuncao: true,
+                horasPorFuncao: { fc5: { qtd50: 2, qtd100: 0 } },
+                incluirNoturno: true,
+                isEA: false,
+                excluirIR: false
+            }
+        ]
+    });
+
+    const result = await calculateOvertime(params);
+    assert.equal(result.entries[0].noturnoBloqueadoPorFuncao, true);
+    assert.equal(result.entries[0].heVal50Noturna, 0);
+    assert.equal(result.entries[0].heVal100Noturna, 0);
+    assert.equal(result.entries[0].heVal50, 397.5);
+    assert.equal(result.entries[0].detalhamentoPorFuncao?.[0].heVal50, 397.5);
+    assert.equal(result.entries[0].detalhamentoPorFuncao?.[0].heTotal, 397.5);
+    assert.equal(result.heTotal, 397.5);
+});

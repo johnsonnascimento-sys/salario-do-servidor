@@ -239,7 +239,10 @@ export async function calculateOvertime(params: IAgencyCalculationParams): Promi
                 ? config.nightShift!.reducedHourMinutes
                 : 52.5;
             const noturnoBloqueadoPorFuncao = nightOvertimeEnabled
-                ? isNightShiftBlockedByCommission(params, config, commission.funcaoValor)
+                ? (
+                    isNightShiftBlockedByCommission(params, config, commission.funcaoValor) ||
+                    (Boolean(entry.usarSubstituicaoFuncao) && config.nightShift?.blockForCommissioned !== false)
+                )
                 : false;
 
             let heVal50Noturna = 0;
