@@ -185,11 +185,13 @@ test('Art. 51, § 2º: Hora Extra Noturna aplica +25% sobre HE 50% e 100% com ho
     assert.equal(result.heTotal, 3360);
 });
 
-test('Art. 52 em Horas Extras bloqueia parcela noturna para FC/CJ mantendo HE diurna intacta', async () => {
+test('Art. 52 em Horas Extras sinaliza alerta para FC/CJ sem travar calculo noturno nem diurno', async () => {
     const config = makeCjfConfig();
     // Base com FC5 (2.500): 10.000 + 14.000 + 2.500 = 26.500 => hora normal = 132,50
     // HE 50% diurna (2h) = 132.5 * 1.5 * 2 = 397,50
-    // HE noturna bloqueada pelo art. 52 => 0,00
+    // HE 50% noturna (7h relogio = 8h computadas) = 132.5 * 1.5 * 1.25 * 8 = 1.987,50
+    // HE 100% noturna (3.5h relogio = 4h computadas) = 132.5 * 2.0 * 1.25 * 4 = 1.325,00
+    // Total = 3.710,00
     const params = makeBaseParams(config, {
         funcao: 'fc5',
         overtimeEntries: [
@@ -208,10 +210,10 @@ test('Art. 52 em Horas Extras bloqueia parcela noturna para FC/CJ mantendo HE di
 
     const result = await calculateOvertime(params);
     assert.equal(result.entries[0].noturnoBloqueadoPorFuncao, true);
-    assert.equal(result.entries[0].heVal50Noturna, 0);
-    assert.equal(result.entries[0].heVal100Noturna, 0);
+    assert.equal(result.entries[0].heVal50Noturna, 1987.5);
+    assert.equal(result.entries[0].heVal100Noturna, 1325);
     assert.equal(result.entries[0].heVal50, 397.5);
-    assert.equal(result.heTotal, 397.5);
+    assert.equal(result.heTotal, 3710);
 });
 
 test('Isolamento por orgao: JMU sem adicional_noturno habilitado nao calcula adicional noturno', async () => {
@@ -229,11 +231,13 @@ test('Isolamento por orgao: JMU sem adicional_noturno habilitado nao calcula adi
     assert.equal(result.entries.length, 0);
 });
 
-test('Art. 52 em Horas Extras durante substituicao bloqueia parcela noturna mantendo HE diurna da funcao substituida', async () => {
+test('Art. 52 em Horas Extras durante substituicao sinaliza alerta e calcula HE noturna e diurna pela funcao substituida', async () => {
     const config = makeCjfConfig();
     // Servidor sem funcao titular ('0') substituindo FC5 (2.500):
     // Base com FC5 = 10.000 + 14.000 + 2.500 = 26.500 => hora normal = 132,50
     // HE 50% diurna (2h) = 132,50 * 1.5 * 2 = 397,50
+    // HE 50% noturna (7h relogio = 8h computadas) = 132,50 * 1.5 * 1.25 * 8 = 1.987,50
+    // Total = 2.385,00
     const params = makeBaseParams(config, {
         funcao: '0',
         overtimeEntries: [
@@ -242,7 +246,7 @@ test('Art. 52 em Horas Extras durante substituicao bloqueia parcela noturna mant
                 qtd50: 0,
                 qtd100: 0,
                 usarSubstituicaoFuncao: true,
-                horasPorFuncao: { fc5: { qtd50: 2, qtd100: 0 } },
+                horasPorFuncao: { fc5: { qtd50: 2, qtd100: 0, qtd50Noturna: 7, qtd100Noturna: 0 } },
                 incluirNoturno: true,
                 isEA: false,
                 excluirIR: false
@@ -252,10 +256,11 @@ test('Art. 52 em Horas Extras durante substituicao bloqueia parcela noturna mant
 
     const result = await calculateOvertime(params);
     assert.equal(result.entries[0].noturnoBloqueadoPorFuncao, true);
-    assert.equal(result.entries[0].heVal50Noturna, 0);
+    assert.equal(result.entries[0].heVal50Noturna, 1987.5);
     assert.equal(result.entries[0].heVal100Noturna, 0);
     assert.equal(result.entries[0].heVal50, 397.5);
     assert.equal(result.entries[0].detalhamentoPorFuncao?.[0].heVal50, 397.5);
-    assert.equal(result.entries[0].detalhamentoPorFuncao?.[0].heTotal, 397.5);
-    assert.equal(result.heTotal, 397.5);
+    assert.equal(result.entries[0].detalhamentoPorFuncao?.[0].heVal50Noturna, 1987.5);
+    assert.equal(result.entries[0].detalhamentoPorFuncao?.[0].heTotal, 2385);
+    assert.equal(result.heTotal, 2385);
 });

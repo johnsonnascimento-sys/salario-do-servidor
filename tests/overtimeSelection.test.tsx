@@ -103,7 +103,7 @@ test('HE: distingue recálculo, catálogo ausente e ausência de funções eleg�
     act(() => tree!.unmount());
 });
 
-test('HE: exibe opção noturna e alerta do Art. 52 durante substituição no CJF, mas oculta na JMU', () => {
+test('HE: exibe opção noturna, alerta informativo do Art. 52 e campos noturnos durante substituição no CJF, mas oculta na JMU', () => {
     const cjfNightConfig = {
         nightShift: {
             enabled: true,
@@ -115,6 +115,7 @@ test('HE: exibe opção noturna e alerta do Art. 52 durante substituição no CJ
     } as CourtConfig;
 
     const { tree, current } = setup([emptyEntry()], cjfNightConfig);
+    selectFunction(tree.root, 'cj1');
     assert.match(textOf(tree.root), /Incluir horas extras noturnas/);
 
     const nightCheckbox = tree.root.findAllByType('input').find(
@@ -127,10 +128,13 @@ test('HE: exibe opção noturna e alerta do Art. 52 durante substituição no CJ
         textOf(tree.root),
         /Vedado para titular de FC ou CJ \(Art\. 52 da Resolução CJF nº 4\/2008\)\. As horas extras diurnas continuam sendo calculadas normalmente\./
     );
-    assert.equal(
-        tree.root.findAllByType('input').some(node => node.props.id?.includes('-not-50')),
-        false
-    );
+    const night50Input = tree.root.findAllByType('input').find(node => node.props['aria-label'] === 'CJ1 — HE 50% Noturna')!;
+    const night100Input = tree.root.findAllByType('input').find(node => node.props['aria-label'] === 'CJ1 — HE 100% Noturna')!;
+    assert.ok(night50Input);
+    assert.ok(night100Input);
+
+    act(() => night50Input.props.onChange({ target: { value: '3.5' } }));
+    assert.equal(current()[0].horasPorFuncao?.cj1?.qtd50Noturna, 3.5);
     act(() => tree.unmount());
 
     const jmuSetup = setup([emptyEntry()], { orgSlug: 'jmu' } as CourtConfig);

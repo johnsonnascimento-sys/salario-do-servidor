@@ -63,14 +63,14 @@ const sumCurrency = (values: number[]) => values.reduce((cents, value) => cents 
 // A memória deve fechar com o agregado já arredondado, sem alterar a folha.
 // Distribui os centavos residuais por modalidade, com desempate pelo código.
 const distributeDetailCents = (
-    details: OvertimeFunctionDetail[], field: 'heVal50' | 'heVal100', total: number
+    details: OvertimeFunctionDetail[], field: 'heVal50' | 'heVal100' | 'heVal50Noturna' | 'heVal100Noturna', total: number
 ) => {
     const allocations = details.map(detail => {
-        const cents = detail[field] * 100;
+        const cents = (detail[field] ?? 0) * 100;
         return { detail, cents: Math.floor(cents), remainder: cents - Math.floor(cents) };
     });
     let remaining = Math.round(total * 100) - allocations.reduce((sum, item) => sum + item.cents, 0);
-    const ranked = allocations.filter(item => item.detail[field] > 0).sort((a, b) =>
+    const ranked = allocations.filter(item => (item.detail[field] ?? 0) > 0).sort((a, b) =>
         b.remainder - a.remainder || (a.detail.funcao < b.detail.funcao ? -1 : a.detail.funcao > b.detail.funcao ? 1 : 0)
     );
     for (const item of ranked) {
@@ -172,9 +172,26 @@ export async function calculateOvertime(params: IAgencyCalculationParams): Promi
         const entries = overtimeEntries.map((entry, index) => {
             let heVal50 = 0;
             let heVal100 = 0;
+            let heVal50Noturna = 0;
+            let heVal100Noturna = 0;
+            let horas50NoturnasComputadas = 0;
+            let horas100NoturnasComputadas = 0;
             const detalhamentoPorFuncao: OvertimeFunctionDetail[] | undefined = entry.usarSubstituicaoFuncao ? [] : undefined;
 
             const entryDivisor = entry.divisor && entry.divisor > 0 ? Number(entry.divisor) : fallbackDivisor;
+
+            const nightOvertimeEnabled = Boolean(config.nightShift?.enabled && config.nightShift?.applyToOvertime);
+            const nightRate = nightOvertimeEnabled && Number.isFinite(config.nightShift?.rate) ? Math.max(0, config.nightShift!.rate) : 0;
+            const nightReducedMinutes = nightOvertimeEnabled && Number.isFinite(config.nightShift?.reducedHourMinutes) && config.nightShift!.reducedHourMinutes > 0
+                ? config.nightShift!.reducedHourMinutes
+                : 52.5;
+            const noturnoBloqueadoPorFuncao = nightOvertimeEnabled
+                ? (
+                    isNightShiftBlockedByCommission(params, config, commission.funcaoValor) ||
+                    (Boolean(entry.usarSubstituicaoFuncao) && config.nightShift?.blockForCommissioned !== false)
+                )
+                : false;
+            const alreadyConv = Boolean(entry.horasNoturnasJaConvertidas);
 
             const qtd50Global = Math.max(0, Number(entry.qtd50 || 0));
             const qtd100Global = Math.max(0, Number(entry.qtd100 || 0));
@@ -192,19 +209,39 @@ export async function calculateOvertime(params: IAgencyCalculationParams): Promi
                     const elegivel = funcoesSubstituicaoElegiveis.includes(funcKey);
                     const h50 = Math.max(0, Number(horas.qtd50 || 0));
                     const h100 = Math.max(0, Number(horas.qtd100 || 0));
-                    if (!commission.allowCareer && (h50 > 0 || h100 > 0) && !functionPay(funcKey)) {
+                    const h50Not = nightOvertimeEnabled && entry.incluirNoturno ? Math.max(0, Number(horas.qtd50Noturna || 0)) : 0;
+                    const h100Not = nightOvertimeEnabled && entry.incluirNoturno ? Math.max(0, Number(horas.qtd100Noturna || 0)) : 0;
+                    if (!commission.allowCareer && (h50 > 0 || h100 > 0 || h50Not > 0 || h100Not > 0) && !functionPay(funcKey)) {
                         throw new Error('Hora extra pendente: use o modo comum e informe o bruto documentado quando a substituição alterar a modalidade de CJ/FC.');
                     }
                     const detail: OvertimeFunctionDetail = {
                         funcao: funcKey, elegivel, qtd50: h50, qtd100: h100,
+                        ...(nightOvertimeEnabled && entry.incluirNoturno ? {
+                            qtd50Noturna: h50Not,
+                            qtd100Noturna: h100Not,
+                            heVal50Noturna: 0,
+                            heVal100Noturna: 0,
+                        } : {}),
                         heVal50: 0, heVal100: 0, heTotal: 0
                     };
-                    if (elegivel && (h50 > 0 || h100 > 0)) {
+                    if (elegivel && (h50 > 0 || h100 > 0 || h50Not > 0 || h100Not > 0)) {
                         const res = calcHEForFunction(funcKey, h50, h100, entryDivisor, entry);
                         heVal50 += res.v50;
                         heVal100 += res.v100;
                         detail.heVal50 = res.v50;
                         detail.heVal100 = res.v100;
+                        if (nightOvertimeEnabled && entry.incluirNoturno && (h50Not > 0 || h100Not > 0)) {
+                            const exactH50Not = convertToNightHours(h50Not, nightReducedMinutes, alreadyConv);
+                            const exactH100Not = convertToNightHours(h100Not, nightReducedMinutes, alreadyConv);
+                            horas50NoturnasComputadas += exactH50Not;
+                            horas100NoturnasComputadas += exactH100Not;
+                            const v50Not = res.valorHora * 1.5 * (1 + nightRate) * exactH50Not;
+                            const v100Not = res.valorHora * 2.0 * (1 + nightRate) * exactH100Not;
+                            heVal50Noturna += v50Not;
+                            heVal100Noturna += v100Not;
+                            detail.heVal50Noturna = v50Not;
+                            detail.heVal100Noturna = v100Not;
+                        }
                     }
                     detalhamentoPorFuncao!.push(detail);
                 }
@@ -212,12 +249,25 @@ export async function calculateOvertime(params: IAgencyCalculationParams): Promi
 
             heVal50 = roundCurrency(heVal50);
             heVal100 = roundCurrency(heVal100);
+            heVal50Noturna = roundCurrency(heVal50Noturna);
+            heVal100Noturna = roundCurrency(heVal100Noturna);
             if (detalhamentoPorFuncao) {
                 distributeDetailCents(detalhamentoPorFuncao, 'heVal50', heVal50);
                 distributeDetailCents(detalhamentoPorFuncao, 'heVal100', heVal100);
-                for (const detail of detalhamentoPorFuncao) detail.heTotal = sumCurrency([detail.heVal50, detail.heVal100]);
+                if (nightOvertimeEnabled && entry.incluirNoturno) {
+                    distributeDetailCents(detalhamentoPorFuncao, 'heVal50Noturna', heVal50Noturna);
+                    distributeDetailCents(detalhamentoPorFuncao, 'heVal100Noturna', heVal100Noturna);
+                }
+                for (const detail of detalhamentoPorFuncao) {
+                    detail.heTotal = sumCurrency([
+                        detail.heVal50,
+                        detail.heVal100,
+                        detail.heVal50Noturna ?? 0,
+                        detail.heVal100Noturna ?? 0
+                    ]);
+                }
             }
-            let heTotal = sumCurrency([heVal50, heVal100]);
+            let heTotal = sumCurrency([heVal50, heVal100, heVal50Noturna, heVal100Noturna]);
             if (entry.valorBrutoManual !== undefined && !entry.usarSubstituicaoFuncao) {
                 if (!Number.isFinite(entry.valorBrutoManual) || entry.valorBrutoManual < 0) {
                     throw new Error('IR-EA: valor bruto manual de hora extra inválido.');
@@ -233,37 +283,20 @@ export async function calculateOvertime(params: IAgencyCalculationParams): Promi
             const valorHora50 = roundCurrency(valorHoraNormal * 1.5);
             const valorHora100 = roundCurrency(valorHoraNormal * 2.0);
 
-            const nightOvertimeEnabled = Boolean(config.nightShift?.enabled && config.nightShift?.applyToOvertime);
-            const nightRate = nightOvertimeEnabled && Number.isFinite(config.nightShift?.rate) ? Math.max(0, config.nightShift!.rate) : 0;
-            const nightReducedMinutes = nightOvertimeEnabled && Number.isFinite(config.nightShift?.reducedHourMinutes) && config.nightShift!.reducedHourMinutes > 0
-                ? config.nightShift!.reducedHourMinutes
-                : 52.5;
-            const noturnoBloqueadoPorFuncao = nightOvertimeEnabled
-                ? (
-                    isNightShiftBlockedByCommission(params, config, commission.funcaoValor) ||
-                    (Boolean(entry.usarSubstituicaoFuncao) && config.nightShift?.blockForCommissioned !== false)
-                )
-                : false;
-
-            let heVal50Noturna = 0;
-            let heVal100Noturna = 0;
-            let horas50NoturnasComputadas = 0;
-            let horas100NoturnasComputadas = 0;
-
             if (nightOvertimeEnabled && entry.incluirNoturno && !entry.usarSubstituicaoFuncao && entry.valorBrutoManual === undefined) {
                 const q50Not = Math.max(0, Number(entry.qtd50Noturna || 0));
                 const q100Not = Math.max(0, Number(entry.qtd100Noturna || 0));
-                const alreadyConv = Boolean(entry.horasNoturnasJaConvertidas);
-                horas50NoturnasComputadas = Math.round(convertToNightHours(q50Not, nightReducedMinutes, alreadyConv) * 10000) / 10000;
-                horas100NoturnasComputadas = Math.round(convertToNightHours(q100Not, nightReducedMinutes, alreadyConv) * 10000) / 10000;
-                if (!noturnoBloqueadoPorFuncao) {
-                    const exactH50 = convertToNightHours(q50Not, nightReducedMinutes, alreadyConv);
-                    const exactH100 = convertToNightHours(q100Not, nightReducedMinutes, alreadyConv);
-                    heVal50Noturna = roundCurrency(unitRes.valorHora * 1.5 * (1 + nightRate) * exactH50);
-                    heVal100Noturna = roundCurrency(unitRes.valorHora * 2.0 * (1 + nightRate) * exactH100);
-                    heTotal = sumCurrency([heTotal, heVal50Noturna, heVal100Noturna]);
-                }
+                const exactH50 = convertToNightHours(q50Not, nightReducedMinutes, alreadyConv);
+                const exactH100 = convertToNightHours(q100Not, nightReducedMinutes, alreadyConv);
+                horas50NoturnasComputadas = exactH50;
+                horas100NoturnasComputadas = exactH100;
+                heVal50Noturna = roundCurrency(unitRes.valorHora * 1.5 * (1 + nightRate) * exactH50);
+                heVal100Noturna = roundCurrency(unitRes.valorHora * 2.0 * (1 + nightRate) * exactH100);
+                heTotal = sumCurrency([heTotal, heVal50Noturna, heVal100Noturna]);
             }
+
+            horas50NoturnasComputadas = Math.round(horas50NoturnasComputadas * 10000) / 10000;
+            horas100NoturnasComputadas = Math.round(horas100NoturnasComputadas * 10000) / 10000;
 
             const valorHora50Noturna = nightOvertimeEnabled ? roundCurrency(valorHoraNormal * 1.5 * (1 + nightRate)) : undefined;
             const valorHora100Noturna = nightOvertimeEnabled ? roundCurrency(valorHoraNormal * 2.0 * (1 + nightRate)) : undefined;

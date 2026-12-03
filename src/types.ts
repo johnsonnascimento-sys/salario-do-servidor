@@ -264,7 +264,7 @@ export interface OvertimeEntry {
   usarSubstituicaoFuncao?: boolean;
   competenciaRef?: string;
   valorBrutoManual?: number; // Para retrocompatibilidade/dados importados
-  horasPorFuncao?: Record<string, { qtd50: number; qtd100: number }>;
+  horasPorFuncao?: Record<string, { qtd50: number; qtd100: number; qtd50Noturna?: number; qtd100Noturna?: number }>;
   divisor?: number;
   jornadaSemanal?: number;
   jornadaPersonalizada?: boolean;

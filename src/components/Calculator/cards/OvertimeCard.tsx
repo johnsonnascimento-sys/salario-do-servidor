@@ -121,15 +121,16 @@ export const OvertimeCard: React.FC<OvertimeCardProps> = ({
             </label>
 
             {entry.incluirNoturno && (
-                isNightBlocked ? (
-                    <div role="alert" className="flex items-start gap-2 rounded-lg border border-warning-300 bg-warning-50/90 p-2.5 text-body-xs text-warning-900 dark:border-warning-700/80 dark:bg-warning-950/40 dark:text-warning-200">
-                        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning-600 dark:text-warning-400" aria-hidden="true" />
-                        <span>
-                            Vedado para titular de FC ou CJ (Art. 52 da Resolução CJF nº 4/2008). As horas extras diurnas continuam sendo calculadas normalmente.
-                        </span>
-                    </div>
-                ) : (
-                    <div className="space-y-3">
+                <div className="space-y-3">
+                    {isNightBlocked && (
+                        <div role="alert" className="flex items-start gap-2 rounded-lg border border-warning-300 bg-warning-50/90 p-2.5 text-body-xs text-warning-900 dark:border-warning-700/80 dark:bg-warning-950/40 dark:text-warning-200">
+                            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning-600 dark:text-warning-400" aria-hidden="true" />
+                            <span>
+                                Vedado para titular de FC ou CJ (Art. 52 da Resolução CJF nº 4/2008). As horas extras diurnas continuam sendo calculadas normalmente.
+                            </span>
+                        </div>
+                    )}
+                    {!usarSubstituicaoFuncao && (
                         <div className="grid grid-cols-2 gap-4">
                             <div>
                                 <label htmlFor={`${fieldId}-not-50`} className={styles.label}>HE 50% Noturna</label>
@@ -174,27 +175,32 @@ export const OvertimeCard: React.FC<OvertimeCardProps> = ({
                                 )}
                             </div>
                         </div>
-                        <label className="flex items-center gap-2 text-body-xs text-neutral-600 dark:text-neutral-400 cursor-pointer">
-                            <input
-                                type="checkbox"
-                                checked={Boolean(entry.horasNoturnasJaConvertidas)}
-                                onChange={e => updateEntry(entry.id, { horasNoturnasJaConvertidas: e.target.checked })}
-                                className="rounded text-secondary focus:ring-secondary w-4 h-4"
-                            />
-                            <span>Horas noturnas já convertidas (52m30s)</span>
-                        </label>
-                    </div>
-                )
+                    )}
+                    <label className="flex items-center gap-2 text-body-xs text-neutral-600 dark:text-neutral-400 cursor-pointer">
+                        <input
+                            type="checkbox"
+                            checked={Boolean(entry.horasNoturnasJaConvertidas)}
+                            onChange={e => updateEntry(entry.id, { horasNoturnasJaConvertidas: e.target.checked })}
+                            className="rounded text-secondary focus:ring-secondary w-4 h-4"
+                        />
+                        <span>Horas noturnas já convertidas (52m30s)</span>
+                    </label>
+                </div>
             )}
         </div>
     ) : null;
     const totalHoras: number = usarSubstituicaoFuncao
-        ? Object.entries((entry.horasPorFuncao || {}) as Record<string, { qtd50?: number; qtd100?: number }>).reduce(
-            (acc: number, [key, h]) => acc + (eligibleFunctionKeys.includes(key) ? (Number(h?.qtd50) || 0) + (Number(h?.qtd100) || 0) : 0),
+        ? Object.entries((entry.horasPorFuncao || {}) as Record<string, { qtd50?: number; qtd100?: number; qtd50Noturna?: number; qtd100Noturna?: number }>).reduce(
+            (acc: number, [key, h]) => acc + (eligibleFunctionKeys.includes(key)
+                ? (Number(h?.qtd50) || 0) + (Number(h?.qtd100) || 0) +
+                  (nightOvertimeEnabled && entry.incluirNoturno
+                      ? (Number(h?.qtd50Noturna) || 0) + (Number(h?.qtd100Noturna) || 0)
+                      : 0)
+                : 0),
             0
         )
         : (Number(entry.qtd50) || 0) + (Number(entry.qtd100) || 0) +
-          (nightOvertimeEnabled && entry.incluirNoturno && !noturnoBloqueadoPorFuncao
+          (nightOvertimeEnabled && entry.incluirNoturno
               ? (horas50NoturnasComputadas ?? (Number(entry.qtd50Noturna) || 0)) +
                 (horas100NoturnasComputadas ?? (Number(entry.qtd100Noturna) || 0))
               : 0);
@@ -457,6 +463,38 @@ export const OvertimeCard: React.FC<OvertimeCardProps> = ({
                                                     Remover
                                                 </button>
                                             </div>
+                                            {nightOvertimeEnabled && entry.incluirNoturno && (
+                                                <div className="grid grid-cols-2 gap-3 pt-1">
+                                                    {(['qtd50Noturna', 'qtd100Noturna'] as const).map((kind, index) => (
+                                                        <div key={kind}>
+                                                            <label htmlFor={`${fieldId}-${func}-${kind}`} className={styles.label}>
+                                                                {index === 0 ? 'HE 50% Noturna' : 'HE 100% Noturna'}
+                                                            </label>
+                                                            <input
+                                                                id={`${fieldId}-${func}-${kind}`}
+                                                                type="number"
+                                                                min="0"
+                                                                step="any"
+                                                                value={hours[kind] || ''}
+                                                                disabled={!inCatalog || (calculationReady && !eligible)}
+                                                                readOnly={!calculationReady}
+                                                                aria-label={`${func.toUpperCase()} — ${index === 0 ? 'HE 50% Noturna' : 'HE 100% Noturna'}`}
+                                                                onChange={e => {
+                                                                    const value = Number(e.target.value);
+                                                                    updateEntry(entry.id, {
+                                                                        horasPorFuncao: {
+                                                                            ...entry.horasPorFuncao,
+                                                                            [func]: { ...hours, [kind]: Number.isFinite(value) ? Math.max(0, value) : 0 }
+                                                                        }
+                                                                    });
+                                                                }}
+                                                                className={`${styles.input} min-h-11 disabled:opacity-40 disabled:cursor-not-allowed`}
+                                                                placeholder="0"
+                                                            />
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
                                             {!inCatalog && <p className="text-body-xs text-warning-700 dark:text-warning-300">Função indisponível no catálogo. Revise este lançamento.</p>}
                                             {inCatalog && calculationReady && !eligible && <p className="text-body-xs text-neutral-500 dark:text-neutral-400">Sem diferença de substituição. Horas preservadas, sem valor neste modo.</p>}
                                         </div>

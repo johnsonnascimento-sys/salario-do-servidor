@@ -63,8 +63,12 @@ export interface OvertimeFunctionDetail {
     elegivel: boolean;
     qtd50: number;
     qtd100: number;
+    qtd50Noturna?: number;
+    qtd100Noturna?: number;
     heVal50: number;
     heVal100: number;
+    heVal50Noturna?: number;
+    heVal100Noturna?: number;
     heTotal: number;
 }
 
