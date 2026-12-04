@@ -29,7 +29,8 @@ const editableFields = [
     'feriasIncideAQTitulo', 'feriasIncideAQTreino', 'feriasIncideVPNI',
     'feriasIncideATS', 'feriasIncideGrat', 'feriasIncideAbono',
     'feriasRubricasInclusas', 'feriasOutrasParcelas', 'manualFerias',
-    'ferias1_3', 'feriasAntecipadas', 'feriasDescManual', 'feriasDesc'
+    'ferias1_3', 'feriasAntecipadas', 'feriasDescManual', 'feriasDesc',
+    'commissionProfile'
 ] as const satisfies readonly (keyof CalculatorState)[];
 type VacationDraft = Pick<CalculatorState, typeof editableFields[number]>;
 const pickInputs = (state: CalculatorState): VacationDraft =>
@@ -40,11 +41,18 @@ export const VacationCard: React.FC<VacationCardProps> = ({ state: savedState, i
     const fieldId = React.useId();
     const inputs = inputState ?? savedState;
     const [draft, setDraft] = useState<VacationDraft | null>(null);
+    const [hasExtraTaxableVacation, setHasExtraTaxableVacation] = useState(false);
     const initialDraft = useRef<VacationDraft | null>(null);
     const headingRef = useRef<HTMLHeadingElement>(null);
     const buttonRef = useRef<HTMLButtonElement>(null);
     const wasEditing = useRef(false);
-    const previewInput = useMemo(() => ({ ...inputs, ...draft }), [inputs, draft]);
+    const previewInput = useMemo(() => {
+        const merged = { ...inputs, ...draft };
+        if (draft?.commissionProfile && draft.commissionProfile.vacationTaxableRemuneration === undefined) {
+            merged.commissionProfile = { ...draft.commissionProfile, vacationTaxableRemuneration: 0 };
+        }
+        return merged;
+    }, [inputs, draft]);
     const preview = useVacationPreview(previewInput, courtConfig, Boolean(draft));
     const state = { ...savedState, ...preview.values, ...draft };
     useLayoutEffect(() => {
@@ -59,6 +67,7 @@ export const VacationCard: React.FC<VacationCardProps> = ({ state: savedState, i
     const openEditor = () => {
         const next = pickInputs(inputs);
         initialDraft.current = next;
+        setHasExtraTaxableVacation((inputs.commissionProfile?.vacationTaxableRemuneration ?? 0) > 0);
         setDraft(next);
         onEditingChange?.(true);
     };
@@ -69,6 +78,7 @@ export const VacationCard: React.FC<VacationCardProps> = ({ state: savedState, i
             });
         }
         setDraft(null);
+        setHasExtraTaxableVacation(false);
         initialDraft.current = null;
         onEditingChange?.(false);
     };
@@ -192,14 +202,33 @@ export const VacationCard: React.FC<VacationCardProps> = ({ state: savedState, i
         }
     };
 
+    const feriasAtivo = inputs.ferias1_3 > 0 || (!inputs.manualFerias && inputs.tipoCalculo === 'jan');
+
+    const handleClosedFeriasAntecipadasChange = (checked: boolean) => {
+        saveField('feriasAntecipadas', checked);
+
+        if (!checked) {
+            saveField('feriasDescManual', false);
+            saveField('feriasDesc', 0);
+            return;
+        }
+
+        if (!inputs.feriasDescManual) {
+            saveField('feriasDesc', Math.round((savedState.ferias1_3 ?? 0) * 100) / 100);
+        }
+    };
+
     return (
         <div className="space-y-4 text-neutral-700 dark:text-neutral-200">
             {!draft ? <>
                 <label className={styles.checkboxLabel}>
                     <input type="checkbox" className={styles.checkbox}
-                        checked={inputs.ferias1_3 > 0 || (!inputs.manualFerias && inputs.tipoCalculo === 'jan')}
+                        checked={feriasAtivo}
                         disabled={!inputs.manualFerias && inputs.tipoCalculo === 'jan'}
                         onChange={e => {
+                            if (e.target.checked && inputs.commissionProfile && inputs.commissionProfile.vacationTaxableRemuneration === undefined) {
+                                saveField('commissionProfile', { ...inputs.commissionProfile, vacationTaxableRemuneration: 0 });
+                            }
                             if (e.target.checked && inputs.manualFerias) openEditor();
                             else saveField('ferias1_3', e.target.checked ? 1 : 0);
                         }} />
@@ -208,14 +237,27 @@ export const VacationCard: React.FC<VacationCardProps> = ({ state: savedState, i
                 <p className="text-body-xs text-neutral-500 dark:text-neutral-400">
                     {inputs.manualFerias ? 'Valor manual' : 'Cálculo automático'}
                 </p>
-                {inputs.commissionProfile && (inputs.ferias1_3 > 0 || (!inputs.manualFerias && inputs.tipoCalculo === 'jan')) && <div>
-                    <label htmlFor={`${fieldId}-taxable-vacation`} className={styles.label}>Remuneração tributável das férias já incluída na folha do mês</label>
-                    <input id={`${fieldId}-taxable-vacation`} className={styles.input} type="number" min="0" step="0.01" inputMode="decimal"
-                        value={inputs.commissionProfile.vacationTaxableRemuneration ?? ''}
-                        onChange={event => saveField('commissionProfile', { ...inputs.commissionProfile,
-                            vacationTaxableRemuneration: event.target.value === '' ? undefined : Number(event.target.value) })} />
-                    <p className="text-body-xs text-neutral-500 dark:text-neutral-400">Informe zero quando a folha pagar somente o adicional de férias.</p>
-                </div>}
+                {feriasAtivo && (
+                    <div className="space-y-1">
+                        <label className={styles.checkboxLabel}>
+                            <input
+                                type="checkbox"
+                                className={styles.checkbox}
+                                checked={Boolean(inputs.feriasAntecipadas)}
+                                onChange={e => handleClosedFeriasAntecipadasChange(e.target.checked)}
+                            />
+                            Já recebi o 1/3 de férias em mês anterior
+                        </label>
+                        <p className="ml-6 text-body-xs text-neutral-500 dark:text-neutral-400">
+                            Marque se recebeu em contracheque anterior (ex.: pago em dezembro e descontado em janeiro, sem novo IR).
+                        </p>
+                    </div>
+                )}
+                {inputs.commissionProfile && (inputs.commissionProfile.vacationTaxableRemuneration ?? 0) > 0 && (
+                    <p className="text-body-xs text-neutral-500 dark:text-neutral-400">
+                        Parcela tributável de férias informada para o IR: {formatCurrency(inputs.commissionProfile.vacationTaxableRemuneration || 0)}
+                    </p>
+                )}
                 {inputs.feriasAntecipadas && <p className="text-body-xs text-neutral-500 dark:text-neutral-400">Recebimento anterior informado · desconto {inputs.feriasDescManual ? 'personalizado' : 'automático'}.</p>}
                 {overview}
                 <div className="flex justify-end border-t border-neutral-200 pt-4 dark:border-neutral-700">
@@ -498,6 +540,54 @@ export const VacationCard: React.FC<VacationCardProps> = ({ state: savedState, i
                     </div>
                 )}
             </div>
+
+            {state.commissionProfile && (
+                <section className="space-y-3 border-t border-neutral-100 pt-4 dark:border-neutral-700" aria-labelledby={`${fieldId}-commission-ir-title`}>
+                    <h5 id={`${fieldId}-commission-ir-title`} className="text-body font-semibold">Imposto de Renda das férias (cargo em comissão)</h5>
+                    <label className={styles.checkboxLabel}>
+                        <input
+                            type="checkbox"
+                            className={styles.checkbox}
+                            checked={hasExtraTaxableVacation}
+                            onChange={e => {
+                                const checked = e.target.checked;
+                                setHasExtraTaxableVacation(checked);
+                                if (!checked && state.commissionProfile) {
+                                    update('commissionProfile', { ...state.commissionProfile, vacationTaxableRemuneration: 0 });
+                                }
+                            }}
+                        />
+                        A folha inclui outra parcela tributável de férias além do 1/3
+                    </label>
+                    {hasExtraTaxableVacation && (
+                        <div className="ml-6 space-y-1.5">
+                            <label htmlFor={`${fieldId}-taxable-vacation`} className={styles.label}>
+                                Valor tributável das férias já incluído na folha (para cálculo do IR)
+                            </label>
+                            <div className="relative w-full sm:w-52">
+                                <span className="absolute left-3 top-2.5 text-body-xs font-mono text-neutral-400">R$</span>
+                                <input
+                                    id={`${fieldId}-taxable-vacation`}
+                                    className={`${styles.input} pl-9`}
+                                    type="number"
+                                    min="0"
+                                    step="0.01"
+                                    inputMode="decimal"
+                                    value={state.commissionProfile.vacationTaxableRemuneration || ''}
+                                    onChange={event => {
+                                        const parsed = event.target.value === '' ? 0 : Math.max(0, Number(event.target.value) || 0);
+                                        update('commissionProfile', { ...state.commissionProfile, vacationTaxableRemuneration: parsed });
+                                    }}
+                                    placeholder="0,00"
+                                />
+                            </div>
+                            <p className="text-body-xs text-neutral-500 dark:text-neutral-400">
+                                Informe apenas o valor tributável pago além do 1/3. Não repita o salário normal do mês.
+                            </p>
+                        </div>
+                    )}
+                </section>
+            )}
 
             <div role="status" className="text-body-xs text-neutral-600 dark:text-neutral-300">
                 {preview.loading ? 'Calculando prévia…' : preview.error ? preview.error : preview.result && <>

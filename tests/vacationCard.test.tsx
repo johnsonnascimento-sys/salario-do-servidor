@@ -32,7 +32,7 @@ function setup(overrides: Partial<CalculatorState> = {}) {
 }
 test('abrir e cancelar não gravam entradas; composição só aparece no editor', async () => {
     const { tree, patches } = setup();
-    assert.equal(tree.root.findAllByType('input').length, 1);
+    assert.equal(tree.root.findAllByType('input').length, 2);
     assert.doesNotMatch(textOf(tree.root), /Composição da remuneração/);
     act(() => button(tree, 'Personalizar cálculo').props.onClick());
     await flush();
@@ -117,5 +117,28 @@ test('resumo de férias concilia bruto, IR e desconto anterior, sem ocultar sald
     act(() => tree.update(<VacationOverview lines={lines} calculationReady={false} />));
     assert.doesNotMatch(textOf(tree.root), /3.000,00/);
     assert.match(textOf(tree.root), /Aguardando cálculo/);
+    act(() => tree.unmount());
+});
+
+test('checkbox de 1/3 recebido em mês anterior aparece no card fechado e grava antecipação', () => {
+    const { tree, patches } = setup();
+    act(() => checkbox(tree, 'Já recebi o 1/3 de férias em mês anterior').props.onChange({ target: { checked: true } }));
+    assert.ok(patches.some(([key, value]) => key === 'feriasAntecipadas' && value === true));
+    assert.ok(patches.some(([key, value]) => key === 'feriasDesc' && value === 3333.33));
+    act(() => tree.unmount());
+});
+
+test('perfil comissionado oculta campo técnico no card fechado e permite configurar em personalizar cálculo', async () => {
+    const { tree, patches } = setup({ commissionProfile: { kind: 'exclusive_cj' } });
+    assert.doesNotMatch(textOf(tree.root), /Remuneração tributável das férias/);
+    act(() => button(tree, 'Personalizar cálculo').props.onClick());
+    await flush();
+    act(() => checkbox(tree, 'A folha inclui outra parcela tributável de férias além do 1/3').props.onChange({ target: { checked: true } }));
+    const taxableInput = tree.root.findByProps({ type: 'number', inputMode: 'decimal' });
+    act(() => taxableInput.props.onChange({ target: { value: '2500.5' } }));
+    act(() => button(tree, 'Aplicar ajustes').props.onClick());
+    const commissionPatch = patches.find(([key]) => key === 'commissionProfile');
+    assert.ok(commissionPatch);
+    assert.equal(commissionPatch[1].vacationTaxableRemuneration, 2500.5);
     act(() => tree.unmount());
 });
