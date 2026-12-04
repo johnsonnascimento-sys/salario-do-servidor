@@ -1,3 +1,4 @@
+import { specificCreditAmountsFromState, specificCreditParts } from '../../../utils/specificCredits';
 import React from 'react';
 import type { CalculatorState, CourtConfig } from '../../../types';
 import type { OccupationalPayInput } from '../../../types/occupationalPay';
@@ -52,8 +53,12 @@ export function HardshipPayCard({ state, update, entryId, courtConfig, careerBas
     const irRegime = entry.tax === 'excluir' ? 'excluir' : entry.competenciasEA !== undefined ? 'rra' : entry.tax ?? 'mensal';
     const noPssSelected = entry.hardshipNoPssOption !== false;
     const includedInFunpresp = entry.noFunprespOption === false;
+    const specificCredits = specificCreditAmountsFromState(state);
+    const specificValues = new Map(specificCreditParts(specificCredits).map(part => [String(part.key), part.valor]));
     const baseItems = (memory?.status === 'ready' && memory.composicaoBase)
-        ? memory.composicaoBase
+        ? memory.composicaoBase.map(part => ({
+            ...part, valor: specificValues.get(part.key) ?? part.valor,
+        }))
         : buildOccupationalComposicaoBase(
             {
                 agencyConfig: courtConfig,
@@ -65,6 +70,7 @@ export function HardshipPayCard({ state, update, entryId, courtConfig, careerBas
                 gratEspecificaTipo: state.gratEspecificaTipo,
                 abonoPermanencia: state.abonoPermanencia,
                 rubricasExtras: state.rubricasExtras,
+                specificCreditAmounts: specificCredits,
             },
             effectiveBasicSalary,
             entry.composicaoBase,

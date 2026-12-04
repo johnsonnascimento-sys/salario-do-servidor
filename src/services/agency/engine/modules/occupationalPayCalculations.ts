@@ -1,3 +1,4 @@
+import { specificCreditParts } from '../../../../utils/specificCredits';
 import type { CourtConfig } from '../../../../types';
 import type { ExternalCommissionProfile } from '../../../../types/commissionProfile';
 import type { OccupationalCompositionItem, OccupationalModality, OccupationalPayEntry, OccupationalPayInput, OccupationalPayMemory, OccupationalPayMonth } from '../../../../types/occupationalPay';
@@ -54,7 +55,7 @@ const round = (value: number) => Math.round((value + Number.EPSILON) * 100) / 10
 const pending = (reason: string): OccupationalPayMemory => ({ status: 'pending', reason });
 
 export function buildOccupationalComposicaoBase(
-    params: Pick<IAgencyCalculationParams, 'agencyConfig' | 'funcao' | 'aqTituloPerc' | 'aqTituloVR' | 'aqTreinoPerc' | 'aqTreinoVR' | 'gratEspecificaTipo' | 'abonoPermanencia' | 'rubricasExtras'>,
+    params: Pick<IAgencyCalculationParams, 'agencyConfig' | 'funcao' | 'aqTituloPerc' | 'aqTituloVR' | 'aqTreinoPerc' | 'aqTreinoVR' | 'gratEspecificaTipo' | 'abonoPermanencia' | 'rubricasExtras' | 'specificCreditAmounts'>,
     basicSalary: number,
     composicaoBase?: Record<string, boolean>,
 ): OccupationalCompositionItem[] {
@@ -89,6 +90,7 @@ export function buildOccupationalComposicaoBase(
         item('aqTreino', 'AQ Treinamento', aqTreinoVal),
         item('grat', 'GAE / GAS', gratVal),
         item('abono', 'Abono de Permanência', abonoVal),
+        ...specificCreditParts(params.specificCreditAmounts).map(part => item(part.key, part.label, part.valor)),
         ...(params.rubricasExtras || []).filter(r => r.tipo === 'C').map((r, index) =>
             item(`rubrica:${r.id}`, r.descricao?.trim() || `Crédito Dinâmico #${index + 1}`, Number(r.valor) || 0)),
     ];

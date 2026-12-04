@@ -26,7 +26,8 @@ export const useVacationPreview = (state: CalculatorState, config: CourtConfig |
                     loading: false,
                     values: { vencimento: b.vencimento, gaj: b.gaj, aqTituloValor: b.aqTitulo,
                         aqTreinoValor: b.aqTreino, gratEspecificaValor: b.gratEspecifica,
-                        abonoPermanencia: b.abono, pssMensal: b.pss },
+                        abonoPermanencia: b.abono, pssMensal: b.pss,
+                        gaactaValor: b.gaacta, licencaValor: b.licencaCompensatoria, licencaBageValor: b.licencaCompensatoriaBage },
                     result: { value: b.feriasConstitucional || 0, irFerias: b.impostoFerias || 0,
                         descontoAntecipacao: b.feriasDesconto || 0 }
                 } });

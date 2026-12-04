@@ -1,3 +1,8 @@
+## Gratificações e licenças nas bases personalizadas — 04/12/2026
+
+- Oferece GAACTA e as licenças por cumulação de acervo e por lotação em Bagé como opções independentes em **Personalizar cálculo** de 13º, férias, horas extras, adicional noturno, insalubridade, periculosidade e penosidade. As opções começam desmarcadas e usam os valores da competência simulada.
+- A seleção altera a base do crédito escolhido e preserva o lançamento original. No 13º com pagamentos vinculados, cada opção selecionada aparece como componente da referência.
+
 ## Adicional de atividade penosa (Penosidade — CJF) — 03/12/2026
 
 - Cria o card **Penosidade** (`HardshipPayCard.tsx`) habilitado para o **CJF** (`penosidade_activation` em `org_config` e `penosidade_pay` em `global_config` com 20% a partir de `2025-02-01`), com base no art. 71 da Lei nº 8.112/1990 e na Resolução CJF nº 954, de 20 de maio de 2025.

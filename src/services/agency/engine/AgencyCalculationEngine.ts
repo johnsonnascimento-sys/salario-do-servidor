@@ -32,6 +32,7 @@ import { calculateNightShift } from './modules/nightShiftCalculations';
 import { calculateSubstitution } from './modules/substitutionCalculations';
 import { calculateDailies } from './modules/dailiesCalculations';
 import { calculateCompensatoryLeaves } from './modules/leaveCalculations';
+import { prepareSpecificCreditAmounts } from './specificCreditComposition';
 import { calculateGaacta } from './modules/gaactaCalculations';
 import { calculateDeductions } from './modules/deductionsCalculations';
 import { calculateAbateTeto, appendExcludedCeilingComponents } from './modules/abateTetoCalculations';
@@ -85,7 +86,7 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
      * Calcula as deduÃ§Ãµes (PSS, IRRF, Funpresp)
      */
     async calculateDeductions(grossValue: number, params: ICalculationParams): Promise<any> {
-        return await calculateDeductions(grossValue, this.withResolvedAts(params as IAgencyCalculationParams));
+        return await calculateDeductions(grossValue, await prepareSpecificCreditAmounts(this.withResolvedAts(params as IAgencyCalculationParams)));
     }
 
     /**
@@ -108,7 +109,7 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
      * REFATORADO: Agora Ã© async para suportar ConfigService
      */
     async calculateTotal(params: IAgencyCalculationParams): Promise<ICalculationResult> {
-        params = this.withResolvedAts(params);
+        params = await prepareSpecificCreditAmounts(this.withResolvedAts(params));
         const occupationalPayMemories = calculateOccupationalPayEntries(params);
         const occupationalPending = occupationalPayMemories.find(memory => memory.status === 'pending');
         if (occupationalPending?.status === 'pending') {
@@ -155,22 +156,20 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
             commissionVacationPayInMonthly: vacationPreview?.taxableRemunerationInMonthly,
         }, abateTeto, occupationalPayMemories);
         const abonoPerm = params.recebeAbono ? deductions.pss : 0;
-        const vacation = await calculateVacation({
-            ...params,
-            abonoPermanencia: abonoPerm || params.abonoPermanencia || params.pssMensal,
-            calculatedPss: deductions.pss,
-            commissionVacationInss: deductions.vacationInss
-        });
-        const thirteenth = await calculateThirteenth({
-            ...params,
-            abonoPermanencia: abonoPerm || params.abonoPermanencia || params.pssMensal,
-            calculatedPss: deductions.pss
-        }, deductions.pensionRetroMemory);
         const gaactaResult = await calculateGaacta({
             ...params,
             abonoPermanencia: abonoPerm,
             calculatedPss: deductions.pss
         });
+
+        const periodicParams = {
+            ...params,
+            abonoPermanencia: abonoPerm || params.abonoPermanencia || params.pssMensal,
+            calculatedPss: deductions.pss,
+            specificCreditAmounts: { gaacta: gaactaResult.valor, licencaAcervo: leaves.historical, licencaBage: leaves.bage },
+        };
+        const vacation = await calculateVacation({ ...periodicParams, commissionVacationInss: deductions.vacationInss });
+        const thirteenth = await calculateThirteenth(periodicParams, deductions.pensionRetroMemory);
 
         abateTeto = appendExcludedCeilingComponents(abateTeto, params, {
             abono: abonoPerm, auxAlimentacao: benefits.auxAlimentacao, auxPreEscolar: benefits.auxPreEscolar,

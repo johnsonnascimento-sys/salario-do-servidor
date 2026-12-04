@@ -1,3 +1,4 @@
+import { specificCreditAmountsFromState, specificCreditParts } from '../../../utils/specificCredits';
 import React from 'react';
 import type { CalculatorState, CourtConfig } from '../../../types';
 import type { OccupationalPayEntry, OccupationalPayInput, OccupationalTax } from '../../../types/occupationalPay';
@@ -51,8 +52,12 @@ export function OccupationalPayCard({ state, update, entryId = 'occupational-leg
         ? { ...entry, basicSalary: careerBasicSalary }
         : requisitioned ? { ...entry, basicSalary: profile?.originBasicSalary } : entry);
     const confirmationKey = occupationalConfirmationKey(confirmationInputs.length ? confirmationInputs : [effectiveInput], competence, courtConfig, profile);
+    const specificCredits = specificCreditAmountsFromState(state);
+    const specificValues = new Map(specificCreditParts(specificCredits).map(part => [String(part.key), part.valor]));
     const baseItems = (memory?.status === 'ready' && memory.composicaoBase)
-        ? memory.composicaoBase
+        ? memory.composicaoBase.map(part => ({
+            ...part, valor: specificValues.get(part.key) ?? part.valor,
+        }))
         : buildOccupationalComposicaoBase(
             {
                 agencyConfig: courtConfig,
@@ -64,6 +69,7 @@ export function OccupationalPayCard({ state, update, entryId = 'occupational-leg
                 gratEspecificaTipo: state.gratEspecificaTipo,
                 abonoPermanencia: state.abonoPermanencia,
                 rubricasExtras: state.rubricasExtras,
+                specificCreditAmounts: specificCredits,
             },
             effectiveInput.basicSalary ?? 0,
             input.composicaoBase,

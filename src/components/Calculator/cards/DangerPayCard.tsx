@@ -1,3 +1,4 @@
+import { specificCreditAmountsFromState, specificCreditParts } from '../../../utils/specificCredits';
 import React from 'react';
 import type { CalculatorState } from '../../../types';
 import type { OccupationalPayInput } from '../../../types/occupationalPay';
@@ -30,8 +31,12 @@ export function DangerPayCard({ state, update, entryId, careerBasicSalary, style
         state.funprespFacul > 0 || (state.funprespFaculValor ?? 0) > 0;
     const irRegime = entry.tax === 'excluir' ? 'excluir' : entry.competenciasEA !== undefined ? 'rra' : entry.tax ?? 'mensal';
     const includedInFunpresp = entry.noFunprespOption === false;
+    const specificCredits = specificCreditAmountsFromState(state);
+    const specificValues = new Map(specificCreditParts(specificCredits).map(part => [String(part.key), part.valor]));
     const baseItems = (memory?.status === 'ready' && memory.composicaoBase)
-        ? memory.composicaoBase
+        ? memory.composicaoBase.map(part => ({
+            ...part, valor: specificValues.get(part.key) ?? part.valor,
+        }))
         : buildOccupationalComposicaoBase(
             {
                 funcao: state.funcao,
@@ -42,6 +47,7 @@ export function DangerPayCard({ state, update, entryId, careerBasicSalary, style
                 gratEspecificaTipo: state.gratEspecificaTipo,
                 abonoPermanencia: state.abonoPermanencia,
                 rubricasExtras: state.rubricasExtras,
+                specificCreditAmounts: specificCredits,
             },
             careerBasicSalary ?? entry.basicSalary ?? 0,
             entry.composicaoBase,

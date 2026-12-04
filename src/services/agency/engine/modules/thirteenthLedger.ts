@@ -1,3 +1,5 @@
+import { specificCreditReferenceId } from '../../../../utils/specificCredits';
+import { resolvePeriodicSpecificCredits } from '../specificCreditComposition';
 import type { IAgencyCalculationParams } from '../types';
 import type { ThirteenthResult } from './thirteenthCalculations';
 import type { Rubrica } from '../../../../types';
@@ -67,6 +69,9 @@ const buildComponents = async (params: IAgencyCalculationParams, paymentSelected
                 ir: typeof rubric.incideIR === 'boolean' ? rubric.incideIR : null,
                 pss: params.commissionProfile ? rubric.incideINSS === true : typeof rubric.incidePSS === 'boolean' ? rubric.incidePSS : null, rubric });
         }
+    }
+    for (const part of await resolvePeriodicSpecificCredits(params, params.decimoRubricasInclusas)) {
+        add(specificCreditReferenceId(part.key), part.label, part.valor, true);
     }
     if ((params.decimoOutrasParcelas || 0) > 0) output.push({ id: 'outras', label: 'Outras parcelas / ajustes',
         amount: params.decimoOutrasParcelas!, ir: null, pss: null });

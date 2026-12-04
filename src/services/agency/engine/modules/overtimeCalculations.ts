@@ -7,9 +7,10 @@
  * - Total de Hora Extra
  */
 
+import { specificCreditParts } from '../../../../utils/specificCredits';
 import { CourtConfig, OvertimeEntry } from '../../../../types';
 import type { OvertimeFunctionDetail } from '../../../../types/irEa';
-import { calculateGaacta } from './gaactaCalculations';
+import { resolveSpecificCreditAmounts } from '../specificCreditComposition';
 import { calculateMonthlyPensionContext } from './pensionContext';
 import { hasPensionCeiling, roundPension } from './pensionCalculations';
 import { calculatePss } from '../../../../core/calculations/taxUtils';
@@ -126,7 +127,7 @@ export async function calculateOvertime(params: IAgencyCalculationParams): Promi
             ? roundPension(calculatePss(Math.min(context.baseRppsIntegral, pssTable.teto_rgps), pssTable))
             : calculatePss(context.baseRppsIntegral, pssTable);
     }
-    const gaacta = await calculateGaacta({ ...params, abonoPermanencia: abonoMensal });
+    const specificCredits = params.specificCreditAmounts ?? await resolveSpecificCreditAmounts(params, abonoMensal);
     const buildBase = (funcKey: string, entry?: OvertimeEntry) => {
         const item = (key: string, label: string, valor: number, padrao = true) => ({
             key, label, valor: Number.isFinite(valor) ? Math.max(0, valor) : 0,
@@ -141,7 +142,8 @@ export async function calculateOvertime(params: IAgencyCalculationParams): Promi
             item('aqTreino', 'AQ Treinamento', aqTreinoVal),
             item('grat', 'GAE / GAS', gratVal),
             item('abono', 'Abono de Permanência', abonoMensal),
-            item('gaacta', 'GAACTA', gaacta.valor, false),
+            ...specificCreditParts(specificCredits)
+                .map(part => item(part.key, part.label, part.valor, false)),
             ...(params.rubricasExtras || []).filter(r => r.tipo === 'C').map((r, index) =>
                 item(`rubrica:${r.id}`, r.descricao?.trim() || `Crédito Dinâmico #${index + 1}`, Number(r.valor) || 0, false))
         ];
@@ -163,7 +165,7 @@ export async function calculateOvertime(params: IAgencyCalculationParams): Promi
     const isJMU = orgSlug === 'jmu' || orgSlug === 'stm';
     const fallbackDivisor = payrollRules.overtimeMonthHours > 0 ? payrollRules.overtimeMonthHours : (isJMU ? 175 : 200);
     const checkGaactaIncompatibility = (heTotal: number) => {
-        if (params.commissionProfile && gaacta.valor > 0 && heTotal > 0 && !params.gaactaRecesso) {
+        if (params.commissionProfile && (specificCredits.gaacta ?? 0) > 0 && heTotal > 0 && !params.gaactaRecesso) {
             throw new Error('Serviço extraordinário pendente: reveja a acumulação com a GAACTA fora do recesso.');
         }
     };

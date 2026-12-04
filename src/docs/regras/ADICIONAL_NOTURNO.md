@@ -15,3 +15,5 @@ Regras funcionais canônicas do módulo. Leia também [PROJECT_RULES.md](../../.
    - **Justiça Federal (Art. 52 da Resolução CJF nº 4/2008):** não é permitido o pagamento de adicional noturno a servidor que exerça cargo em comissão (CJ) ou função comissionada (FC). Tanto no card próprio de Adicional Noturno ordinário (`inelegivelPorFuncao: true`) quanto em Horas Extras — inclusive durante substituição de função — (`noturnoBloqueadoPorFuncao: true`), o motor sinaliza a condição para exibir o alerta informativo do Art. 52 na interface, sem travar ou zerar o cálculo simulado.
    - **Justiça Militar da União:** não há vedação expressa para ocupantes de FC ou CJ (`block_for_commissioned: false`). O cálculo ordinário e a hora extra noturna ocorrem normalmente, sem alerta de vedação.
 7. **Incidências tributárias e previdenciárias:** o Adicional Noturno integra a base do Imposto de Renda (com opções de IR mensal, IR-EA/RRA ou exclusão de IR) e **não** incide PSS.
+
+A personalização da base oferece a [seleção individual de GAACTA e das duas licenças compensatórias para simulação](GAACTA_E_LICENCA_COMPENSATORIA.md#uso-em-bases-personalizadas-de-créditos-eventuais).

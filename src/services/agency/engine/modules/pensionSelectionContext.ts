@@ -1,5 +1,6 @@
 import type { IAgencyCalculationParams } from '../types';
 import type { PensionRetroEntry } from '../../../../types/pension';
+import { prepareSpecificCreditAmounts } from '../specificCreditComposition';
 import { buildPensionContext, calculateMonthlyPensionContext, type PensionContext } from './pensionContext';
 import { deriveLinkedPensionBases, linkedHistoricalPensionParams } from './pensionPending';
 
@@ -41,7 +42,7 @@ export interface PensionSelectionContexts {
 }
 
 export const resolvePensionSelectionContexts = async (params: IAgencyCalculationParams): Promise<PensionSelectionContexts> => {
-    const monthly = await calculateMonthlyPensionContext(params);
+    const monthly = await calculateMonthlyPensionContext(await prepareSpecificCreditAmounts(params));
     const retro: PensionSelectionContexts['retro'] = {};
     let requiresChoice = !monthly.allowed.includes(params.funprespParticipacao);
     for (const entry of params.pensionRetroEntries ?? []) {

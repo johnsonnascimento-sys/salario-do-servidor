@@ -10,6 +10,7 @@
  * - Abono sobre 13o
  */
 
+import { resolvePeriodicSpecificCredits } from '../specificCreditComposition';
 import { calculateThirteenthLedger } from './thirteenthLedger';
 import type { ThirteenthCalculationMemory } from '../../../../types/thirteenth';
 import { automaticSecondThirteenthAmount, resolveSecondThirteenthMode } from './thirteenthModes';
@@ -121,6 +122,10 @@ export async function calculateThirteenth(params: IAgencyCalculationParams, retr
     if (params.decimoOutrasParcelas && params.decimoOutrasParcelas > 0) {
         baseSemFC += params.decimoOutrasParcelas;
     }
+
+    const specificCredits = legacyThirteenthSelected
+        ? await resolvePeriodicSpecificCredits(params, params.decimoRubricasInclusas) : [];
+    baseSemFC += specificCredits.reduce((sum, part) => sum + part.valor, 0);
 
     const metadeVencimento13 = baseSemFC / 2;
     const metadeFC13 = funcaoValor / 2;

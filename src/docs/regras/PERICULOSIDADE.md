@@ -19,3 +19,5 @@ A verba integra a base mensal de IR (art. 36 do [Decreto nº 9.580/2018](https:/
 Em **Configurar Funpresp**, o participante pode marcar **Incluir na base da Funpresp** para somar o adicional integral à base mensal compartilhada, seguindo o mesmo layout simplificado da seção Funpresp no módulo de VPNI. Para participação vinculada, a verba compõe o limite elegível do salário de participação, que continua sendo o valor escolhido pelo participante. [Orientações da Funpresp-Jud](https://www.funprespjud.com.br/adesao/)
 
 O crédito entra na base mensal do [piloto de abate-teto](TETO_REMUNERATORIO.md) conforme art. 2º, I, da [Resolução CNJ nº 14/2006](https://atos.cnj.jus.br/atos/detalhar/178). Excesso sem critério confirmado de distribuição e folha combinada com férias ou 13º permanecem pendentes. Holerite, PDF e Excel identificam a periculosidade em separado e usam a memória do motor.
+
+A personalização da base oferece a [seleção individual de GAACTA e das duas licenças compensatórias para simulação](GAACTA_E_LICENCA_COMPENSATORIA.md#uso-em-bases-personalizadas-de-créditos-eventuais).

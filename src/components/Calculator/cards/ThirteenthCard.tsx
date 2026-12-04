@@ -1,3 +1,4 @@
+import { specificCreditAmountsFromState, specificCreditParts, specificCreditReferenceId } from '../../../utils/specificCredits';
 import React, { useLayoutEffect, useRef, useState, useMemo } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
 import { CalculatorState, CourtConfig } from '../../../types';
@@ -70,6 +71,9 @@ export const ThirteenthCard: React.FC<ThirteenthCardProps> = ({
     const temAbonoAtivo = !state.commissionProfile && Boolean(state.recebeAbono);
     const valorAbono = temAbonoAtivo ? (Number(state.abonoPermanencia) || Number(state.pssMensal) || 0) : 0;
     const creditRubricas = (state.rubricasExtras || []).filter(r => r.tipo === 'C');
+    const specificCredits = specificCreditParts(specificCreditAmountsFromState(state)).map(part => ({
+        id: specificCreditReferenceId(part.key), descricao: part.label, valor: part.valor,
+    }));
     const incideVenc = state.decimoIncideVencimento !== false;
     const incideGAJ = state.decimoIncideGAJ !== false;
     const incideFuncao = state.decimoIncideFuncao !== false;
@@ -89,7 +93,7 @@ export const ThirteenthCard: React.FC<ThirteenthCardProps> = ({
         (!state.commissionProfile && incideGrat ? state.gratEspecificaValor || 0 : 0) +
         (!state.commissionProfile && incideVPNI ? (state.vpni_lei || 0) + (state.vpni_decisao || 0) : 0) +
         (!state.commissionProfile && incideATS ? state.ats || 0 : 0) + (incideAbono ? valorAbono : 0) +
-        creditRubricas.filter(r => state.decimoRubricasInclusas?.[r.id]).reduce((sum, r) => sum + (r.valor || 0), 0) +
+        [...creditRubricas, ...specificCredits].filter(r => state.decimoRubricasInclusas?.[r.id]).reduce((sum, r) => sum + (r.valor || 0), 0) +
         (state.decimoOutrasParcelas || 0)
     );
     const totalBaseApurada = preview.reference?.referenceTotal ?? roundCurrency(baseSemFC + funcaoValor);
@@ -284,8 +288,7 @@ export const ThirteenthCard: React.FC<ThirteenthCardProps> = ({
                         </span>
                     </label>
 
-                    {/* Rubricas Manuais de Crédito dinâmicas */}
-                    {creditRubricas.map((rubrica, idx) => {
+                    {[...creditRubricas, ...specificCredits].map((rubrica, idx) => {
                         const isChecked = Boolean(state.decimoRubricasInclusas?.[rubrica.id]);
                         const label = rubrica.descricao.trim() || `Crédito Dinâmico #${idx + 1}`;
                         return (

@@ -170,6 +170,7 @@ export interface IAgencyCalculationParams extends ICalculationParams {
     rubricasExtras?: Rubrica[];
     // GAACTA (Resolução STM nº 397/2026)
     gaactaAtivo?: boolean;
+    specificCreditAmounts?: import('../../../utils/specificCredits').SpecificCreditAmounts;
     gaactaValor?: number;
     gaactaPercentual?: number;
     gaactaRecesso?: boolean;

@@ -6,6 +6,7 @@
  * - IR sobre Ferias
  */
 
+import { resolvePeriodicSpecificCredits } from '../specificCreditComposition';
 import { CourtConfig } from '../../../../types';
 import { calculateIrrf } from '../../../../core/calculations/taxUtils';
 import { IAgencyCalculationParams } from '../types';
@@ -105,6 +106,8 @@ export async function calculateVacation(params: IAgencyCalculationParams, prepar
                 baseFerias += params.feriasOutrasParcelas;
             }
 
+            const specificCredits = await resolvePeriodicSpecificCredits(params, params.feriasRubricasInclusas);
+            baseFerias += specificCredits.reduce((sum, part) => sum + part.valor, 0);
             ferias1_3 = baseFerias / 3;
         }
     }

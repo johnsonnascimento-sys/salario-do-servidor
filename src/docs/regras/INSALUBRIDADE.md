@@ -27,3 +27,5 @@ A parcela fica fora do PSS. Em **Configurar Funpresp**, o participante pode marc
 No piloto de [abate-teto](TETO_REMUNERATORIO.md), o crédito da competência entra na base mensal, segundo o art. 2º, I e art. 4º, § 1º, da Resolução CNJ nº 14/2006. Excesso com incidências distintas permanece pendente. Fora do piloto, a parcela da competência exige conferência quando o total dos créditos correntes pode ultrapassar o teto. A apuração automática do teto não cobre os meses retroativos.
 
 Holerite, PDF e Excel apresentam cada lançamento e guardam sua memória por competência. Snapshots antigos com um único adicional são migrados para um cartão sem alterar seus dados.
+
+A personalização da base oferece a [seleção individual de GAACTA e das duas licenças compensatórias para simulação](GAACTA_E_LICENCA_COMPENSATORIA.md#uso-em-bases-personalizadas-de-créditos-eventuais).

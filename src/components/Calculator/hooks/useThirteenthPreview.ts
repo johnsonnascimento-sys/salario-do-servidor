@@ -5,7 +5,6 @@ import { AgencyCalculationEngine } from '../../../services/agency/engine/AgencyC
 import { mapStateToAgencyParams } from '../../../services/agency/adapters/stateToParams';
 import { buildThirteenthReference } from '../../../services/agency/engine/modules/thirteenthLedger';
 import { calculateBase } from '../../../services/agency/engine/modules/baseCalculations';
-import { calculateDeductions } from '../../../services/agency/engine/modules/deductionsCalculations';
 
 interface Preview {
     reference?: ThirteenthReference;
@@ -26,9 +25,10 @@ export const useThirteenthPreview = (state: CalculatorState, config: CourtConfig
             try {
                 const params = mapStateToAgencyParams(state, config.orgSlug || '', config);
                 if (params.atsCalculationError) throw new Error(params.atsCalculationError);
-                const deductions = await calculateDeductions(await calculateBase(params), params);
+                const engine = new AgencyCalculationEngine();
+                const deductions = await engine.calculateDeductions(await calculateBase(params), params);
                 reference = await buildThirteenthReference({ ...params, abonoPermanencia: params.recebeAbono ? deductions.pss : 0 });
-                const result = await new AgencyCalculationEngine().calculateTotal(params);
+                const result = await engine.calculateTotal(params);
                 if (!cancelled) setCompleted({ token, preview: { reference, memory: result.breakdown.thirteenthMemory, loading: false } });
             } catch (error) {
                 if (!cancelled) setCompleted({ token, preview: { reference, loading: false,

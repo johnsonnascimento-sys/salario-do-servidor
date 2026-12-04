@@ -1,3 +1,4 @@
+import { specificCreditAmountsFromState, specificCreditParts, specificCreditReferenceId } from '../../../utils/specificCredits';
 import { SlidersHorizontal } from 'lucide-react';
 import { useVacationPreview } from '../hooks/useVacationPreview';
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -91,6 +92,10 @@ export const VacationCard: React.FC<VacationCardProps> = ({ state: savedState, i
         return (state.rubricasExtras || []).filter(r => r.tipo === 'C');
     }, [state.rubricasExtras]);
 
+    const specificCredits = useMemo(() => specificCreditParts(specificCreditAmountsFromState(state)).map(part => ({
+        id: specificCreditReferenceId(part.key), descricao: part.label, valor: part.valor,
+    })), [state.gaactaAtivo, state.gaactaValor, state.licencaDias, state.licencaValor, state.licencaBage, state.licencaBageValor]);
+
     // Incidências das parcelas padrão e dinâmicas
     const incideVenc = state.feriasIncideVencimento !== false;
     const incideGAJ = state.feriasIncideGAJ !== false;
@@ -123,6 +128,8 @@ export const VacationCard: React.FC<VacationCardProps> = ({ state: savedState, i
                 });
         }
 
+        total += specificCredits.reduce((sum, part) => sum + (state.feriasRubricasInclusas?.[part.id] ? part.valor : 0), 0);
+
         if (state.feriasOutrasParcelas && state.feriasOutrasParcelas > 0) {
             total += state.feriasOutrasParcelas;
         }
@@ -152,6 +159,7 @@ export const VacationCard: React.FC<VacationCardProps> = ({ state: savedState, i
         state.vpni_decisao,
         state.ats,
         state.feriasRubricasInclusas,
+        specificCredits,
         state.rubricasExtras,
         state.feriasOutrasParcelas
     ]);
@@ -365,8 +373,7 @@ export const VacationCard: React.FC<VacationCardProps> = ({ state: savedState, i
                         </span>
                     </label>
 
-                    {/* Rubricas Manuais de Crédito dinâmicas */}
-                    {creditRubricas.map((rubrica, idx) => {
+                    {[...creditRubricas, ...specificCredits].map((rubrica, idx) => {
                         const isChecked = Boolean(state.feriasRubricasInclusas?.[rubrica.id]);
                         const label = rubrica.descricao.trim() || `Crédito Dinâmico #${idx + 1}`;
                         return (

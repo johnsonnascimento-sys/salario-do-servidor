@@ -7,6 +7,8 @@
  * - Calculo do Adicional Noturno ordinario (+25% sobre a hora normal)
  */
 
+import { resolveSpecificCreditAmounts } from '../specificCreditComposition';
+import { specificCreditParts } from '../../../../utils/specificCredits';
 import { CourtConfig } from '../../../../types';
 import type { CalculatedNightShiftEntry, NightShiftEntry, NightShiftResult } from '../../../../types/nightShift';
 import { IAgencyCalculationParams } from '../types';
@@ -112,6 +114,7 @@ export async function calculateNightShift(params: IAgencyCalculationParams): Pro
     const isJMU = orgSlug === 'jmu' || orgSlug === 'stm';
     const fallbackDivisor = payrollRules.overtimeMonthHours > 0 ? payrollRules.overtimeMonthHours : (isJMU ? 175 : 200);
 
+    const specificCredits = specificCreditParts(params.specificCreditAmounts ?? await resolveSpecificCreditAmounts(params, abonoMensal));
     const buildBase = (entry: NightShiftEntry) => {
         const item = (key: string, label: string, valor: number, padrao = true) => ({
             key,
@@ -127,6 +130,7 @@ export async function calculateNightShift(params: IAgencyCalculationParams): Pro
             item('aqTreino', 'AQ Treinamento', aqTreinoVal),
             item('grat', 'GAE / GAS', gratVal),
             item('abono', 'Abono de Permanência', abonoMensal),
+            ...specificCredits.map(part => item(part.key, part.label, part.valor, false)),
             ...(params.rubricasExtras || []).filter(r => r.tipo === 'C').map((r, index) =>
                 item(`rubrica:${r.id}`, r.descricao?.trim() || `Crédito Dinâmico #${index + 1}`, Number(r.valor) || 0, false))
         ];
