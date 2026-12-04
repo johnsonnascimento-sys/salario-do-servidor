@@ -142,3 +142,18 @@ test('perfil comissionado oculta campo técnico no card fechado e permite config
     assert.equal(commissionPatch[1].vacationTaxableRemuneration, 2500.5);
     act(() => tree.unmount());
 });
+
+test('desconto manual de férias antecipadas funciona diretamente na frente do card', () => {
+    const { tree, patches } = setup({ feriasAntecipadas: true, feriasDesc: 3333.33 });
+    assert.match(textOf(tree.root), /Desconto aplicado.*3\.333,33/);
+    act(() => checkbox(tree, 'Alterar valor do desconto manualmente').props.onChange({ target: { checked: true } }));
+    assert.ok(patches.some(([key, value]) => key === 'feriasDescManual' && value === true));
+    act(() => tree.unmount());
+
+    const manual = setup({ feriasAntecipadas: true, feriasDescManual: true, feriasDesc: 1500 });
+    const input = manual.tree.root.findByProps({ 'aria-label': 'Valor manual do desconto de férias antecipadas' });
+    assert.equal(input.props.value, '1.500,00');
+    act(() => input.props.onChange({ target: { value: '200000' } }));
+    assert.ok(manual.patches.some(([key, value]) => key === 'feriasDesc' && value === 2000));
+    act(() => manual.tree.unmount());
+});

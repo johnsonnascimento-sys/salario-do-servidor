@@ -218,6 +218,16 @@ export const VacationCard: React.FC<VacationCardProps> = ({ state: savedState, i
         }
     };
 
+    const handleClosedFeriasDescManualChange = (checked: boolean) => {
+        saveField('feriasDescManual', checked);
+
+        if (!checked) {
+            saveField('feriasDesc', Math.round((savedState.ferias1_3 ?? 0) * 100) / 100);
+        } else if ((inputs.feriasDesc || 0) <= 0) {
+            saveField('feriasDesc', Math.round((savedState.ferias1_3 ?? 0) * 100) / 100);
+        }
+    };
+
     return (
         <div className="space-y-4 text-neutral-700 dark:text-neutral-200">
             {!draft ? <>
@@ -251,6 +261,39 @@ export const VacationCard: React.FC<VacationCardProps> = ({ state: savedState, i
                         <p className="ml-6 text-body-xs text-neutral-500 dark:text-neutral-400">
                             Marque se recebeu em contracheque anterior (ex.: pago em dezembro e descontado em janeiro, sem novo IR).
                         </p>
+                        {inputs.feriasAntecipadas && (
+                            <div className="mt-3 ml-6 space-y-2">
+                                <label className={styles.checkboxLabel}>
+                                    <input
+                                        type="checkbox"
+                                        checked={Boolean(inputs.feriasDescManual)}
+                                        onChange={e => handleClosedFeriasDescManualChange(e.target.checked)}
+                                        className={styles.checkbox}
+                                    />
+                                    Alterar valor do desconto manualmente
+                                </label>
+                                <div className="flex items-center justify-between gap-3">
+                                    <span className="text-body text-neutral-600 dark:text-neutral-300">
+                                        Desconto aplicado
+                                    </span>
+                                    <span className={styles.valueDisplay}>
+                                        {formatCurrency(inputs.feriasDescManual ? inputs.feriasDesc : (savedState.ferias1_3 ?? 0))}
+                                    </span>
+                                </div>
+                                {inputs.feriasDescManual && (
+                                    <input
+                                        type="text"
+                                        id={`${fieldId}-closed-desconto`}
+                                        aria-label="Valor manual do desconto de férias antecipadas"
+                                        className={styles.input}
+                                        data-calculator="true"
+                                        value={inputs.feriasDesc ? inputs.feriasDesc.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : ''}
+                                        onChange={e => saveField('feriasDesc', parseCurrencyInput(e.target.value))}
+                                        placeholder="0,00"
+                                    />
+                                )}
+                            </div>
+                        )}
                     </div>
                 )}
                 {inputs.commissionProfile && (inputs.commissionProfile.vacationTaxableRemuneration ?? 0) > 0 && (
@@ -258,7 +301,6 @@ export const VacationCard: React.FC<VacationCardProps> = ({ state: savedState, i
                         Parcela tributável de férias informada para o IR: {formatCurrency(inputs.commissionProfile.vacationTaxableRemuneration || 0)}
                     </p>
                 )}
-                {inputs.feriasAntecipadas && <p className="text-body-xs text-neutral-500 dark:text-neutral-400">Recebimento anterior informado · desconto {inputs.feriasDescManual ? 'personalizado' : 'automático'}.</p>}
                 {overview}
                 <div className="flex justify-end border-t border-neutral-200 pt-4 dark:border-neutral-700">
                     <button ref={buttonRef} type="button" className={actionClass} onClick={openEditor}><SlidersHorizontal size={16} aria-hidden="true" />Personalizar cálculo</button>
