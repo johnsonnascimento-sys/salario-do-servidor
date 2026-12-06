@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CourtConfig } from '../../types';
-import { getCourtBySlug } from '../../services/courtService';
 import { configService } from '../../services/config';
 import { mapEffectiveConfigToCourtConfig } from '../../services/config/mapEffectiveConfig';
 import { supabase } from '../../lib/supabase';
@@ -81,15 +80,8 @@ export const useCalculatorConfig = (slug: string | undefined) => {
                 update({ courtConfig: mapEffectiveConfigToCourtConfig(effective) });
             } catch (error) {
                 if (cancelled) return;
-                try {
-                    // Legacy courts config remains a technical fallback only.
-                    const court = await getCourtBySlug(resolvedSlug);
-                    if (!court?.config) throw new Error('Configuração não encontrada.');
-                    update({ courtConfig: { ...(court.config as CourtConfig), orgSlug: resolvedSlug } });
-                } catch (_fallbackError) {
-                    const message = error instanceof Error ? error.message : 'Configuração não encontrada.';
-                    update({ configError: message });
-                }
+                const message = error instanceof Error ? error.message : 'Configuração não encontrada.';
+                update({ configError: message });
             } finally { update({ loadingConfig: false }); }
         })();
         return () => { cancelled = true; };

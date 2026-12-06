@@ -81,15 +81,13 @@ const output = (netSalary: number) => ({ netSalary, totalDeductions: 0, breakdow
     await act(async () => { tree.unmount(); });
 });
 
-test('config hook: hides old org, ignores old responses, fallback and error reset', async () => {
+test('config hook: hides old org, ignores old responses, errors and error reset', async () => {
     const agencyRequests: Record<string, ReturnType<typeof deferred>> = {};
     const configRequests: Record<string, ReturnType<typeof deferred>> = {};
-    const legacyRequests: Record<string, ReturnType<typeof deferred>> = {};
     (globalThis as any).__calculatorIO = {
         navigate: () => {},
         agency: (slug: string) => (agencyRequests[slug] = deferred()).promise,
-        config: (slug: string) => (configRequests[slug] = deferred()).promise,
-        legacy: (slug: string) => (legacyRequests[slug] = deferred()).promise
+        config: (slug: string) => (configRequests[slug] = deferred()).promise
     };
     let latest!: ReturnType<typeof useCalculatorConfig>;
     const renders: typeof latest[] = [];
@@ -107,12 +105,12 @@ test('config hook: hides old org, ignores old responses, fallback and error rese
     await act(async () => { configRequests.jmu.resolve(config); });
     assert.equal(latest.courtConfig, null);
     await act(async () => { configRequests.pju.reject(new Error('offline')); });
-    await act(async () => { legacyRequests.pju.resolve({ config }); agencyRequests.pju.resolve({ data: { ...agency, slug: 'pju' }, error: null }); });
-    assert.deepEqual(latest.courtConfig, { ...config, orgSlug: 'pju' });
-    assert.equal(latest.configError, null);
+    await act(async () => { agencyRequests.pju.resolve({ data: { ...agency, slug: 'pju' }, error: null }); });
+    assert.equal(latest.courtConfig, null);
+    assert.equal(latest.configError, 'offline');
+    assert.equal(latest.loadingConfig, false);
     await act(async () => { tree.update(React.createElement(Probe, { slug: 'missing' })); });
     await act(async () => { agencyRequests.missing?.resolve({ error: {}, data: null }); configRequests.missing.reject(new Error('offline')); });
-    await act(async () => { legacyRequests.missing.resolve(null); });
     assert.ok(latest.agencyError);
     assert.ok(latest.configError);
     assert.equal(latest.loadingAgency, false);

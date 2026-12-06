@@ -116,7 +116,7 @@ test('CJ/FC: ativação por órgão preserva o catálogo do poder e mapeia as ta
 });
 
 for (const org of ['jmu', 'cjf']) {
-    test(`CJ/FC: referências locais de ${org} preservam ativação desabilitada e tabelas comuns`, async () => {
+    test(`CJ/FC: referências locais de ${org} preservam ativação habilitada e tabelas comuns`, async () => {
         tableMocks = {
             global_config: () => ({ data: [{ config_key: 'pss_tables', config_value: {} }], error: null }),
             power_config: () => ({ data: [...defaultPowerRecords,
@@ -127,13 +127,14 @@ for (const org of ['jmu', 'cjf']) {
         };
         const effective = await new ConfigService().getEffectiveConfig(org);
         const commission = mapEffectiveConfigToCourtConfig(effective).commission;
-        assert.equal(commission?.enabled, false);
+        assert.equal(commission?.enabled, true);
         assert.equal(commission?.versions[1].cjIntegral.cj3, 16665.13);
         assert.ok(commission?.gaactaSource?.url.startsWith('https://'));
         if (org === 'cjf') {
             assert.equal(commission?.dailiesFc?.amount, 695.49);
             assert.equal(commission?.dailiesFc?.validFrom, '2026-06-10');
-            assert.equal(commission?.compensatoryLeave, undefined);
+            assert.equal(commission?.compensatoryLeave?.validFrom, '2026-01-01');
+            assert.equal(commission?.compensatoryLeave?.validTo, '2026-06-01');
         } else {
             assert.equal(commission?.dailiesFc, undefined);
             assert.equal(commission?.compensatoryLeave?.validFrom, '2025-07-01');

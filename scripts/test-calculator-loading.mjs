@@ -4,7 +4,6 @@ import { createServer } from 'vite';
 const mocks = {
     '../../lib/supabase': `export const supabase = { from: () => ({ select: () => ({ eq: (_, slug) => ({ single: () => globalThis.__calculatorIO.agency(slug) }) }) }) };`,
     '../../services/config': `export const configService = { getEffectiveConfig: slug => globalThis.__calculatorIO.config(slug) };`,
-    '../../services/courtService': `export const getCourtBySlug = slug => globalThis.__calculatorIO.legacy(slug);`,
     '../../services/config/mapEffectiveConfig': `export const mapEffectiveConfigToCourtConfig = value => value;`,
     'react-router-dom': `export const useNavigate = () => globalThis.__calculatorIO.navigate;`,
 };

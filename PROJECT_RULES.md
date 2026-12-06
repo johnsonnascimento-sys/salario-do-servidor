@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 03/12/2026 19:45
+Atualizado em: 06/12/2026 20:43
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -43,8 +43,8 @@ Regra de precedencia: `org > power > global`.
 
 ### 2.4 Fallback legado
 
-1. `courts.config` e legado e deve ser usado apenas como fallback tecnico.
-2. Nova regra deve ser cadastrada nas tabelas hierarquicas (`*_config`), nao em `courts`.
+1. O antigo serviço legado `courtService.ts` e a leitura de `courts.config` em runtime foram removidos.
+2. A configuração em runtime utiliza exclusivamente as tabelas hierárquicas (`*_config`).
 
 ## 3. Governanca por camada de configuracao
 
@@ -129,6 +129,7 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 4. Antes de codar regra nova, verificar se ela ja pode ser resolvida por configuracao.
 5. Manter cada regra detalhada no módulo responsável e apontar para ele por link quando necessário.
 6. No cadastro de um órgão, reutilizar as regras compartilhadas e configurar somente as diferenças locais. Para mudanças específicas, consultar a configuração e as normas do órgão ou ramo nas competências afetadas. Documentar peculiaridades de implementação no módulo correspondente, com seção própria se necessário.
+7. **Guardrail de manutenibilidade e higiene:** arquivos `.ts` e `.tsx` em `src/` acima de 450 linhas disparam alerta em `npm run audit`; SQLs históricos ficam arquivados em `supabase/archive/` (fonte ativa em `supabase/migrations/`) e referências normativas em `docs/referencias-normativas/`.
 
 ### 6.1 Consulta obrigatória ao catálogo de normas
 

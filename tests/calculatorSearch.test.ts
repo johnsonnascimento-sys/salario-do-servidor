@@ -44,6 +44,8 @@ test('índice cobre as etapas e o catálogo e respeita a disponibilidade por ór
         federalOccupationalPay: { versions: [{}] } as CourtConfig['federalOccupationalPay'],
         federalDangerPay: { versions: [{}] } as CourtConfig['federalDangerPay'],
         dangerPayEnabled: true,
+        federalHardshipPay: { versions: [{}] } as CourtConfig['federalHardshipPay'],
+        hardshipPayEnabled: true,
         nightShift: { enabled: true, rate: 0.25, reducedHourMinutes: 52.5, blockForCommissioned: true, applyToOvertime: true }
     });
     assert.equal(enabled.filter(entry => entry.destination.kind === 'step').length, CALCULATOR_SECTIONS.length);
@@ -51,6 +53,7 @@ test('índice cobre as etapas e o catálogo e respeita a disponibilidade por ór
     assert.equal(searchCalculator(enabled, 'gecc')[0]?.id, 'gecc');
     assert.equal(searchCalculator(enabled, 'raio x')[0]?.id, 'insalubridade');
     assert.equal(searchCalculator(enabled, 'atividade perigosa')[0]?.id, 'periculosidade');
+    assert.equal(searchCalculator(enabled, 'penosidade')[0]?.id, 'penosidade');
     assert.equal(searchCalculator(enabled, 'adicional noturno')[0]?.id, 'adicional_noturno');
     assert(!buildCalculatorSearchIndex({}).some(entry => entry.id === 'insalubridade'));
     assert.equal(searchCalculator(enabled, 'funpresp')[0]?.id, 'funpresp-settings');
@@ -62,6 +65,7 @@ test('índice cobre as etapas e o catálogo e respeita a disponibilidade por ór
     const disabled = buildCalculatorSearchIndex({});
     assert.deepEqual(searchCalculator(disabled, 'gecc'), []);
     assert.deepEqual(searchCalculator(disabled, 'periculosidade'), []);
+    assert.deepEqual(searchCalculator(disabled, 'penosidade'), []);
     assert.deepEqual(searchCalculator(disabled, 'adicional noturno'), []);
     assert.deepEqual(searchCalculator(disabled, 'funpresp'), []);
     assert.deepEqual(searchCalculator(disabled, 'indenização de transporte'), []);

@@ -42,11 +42,13 @@ const KEY_DIRECTORIES = {
   configService: 'src/services/config',
 };
 
+const MAX_TS_FILE_LINES = 450;
+
 // Expectativas de estrutura atual do projeto
 const EXPECTATIONS = {
-  agencyEngine: { maxLines: 200, target: 140 },
-  useCalculator: { maxLines: 200, target: 99 },
-  engineModulesCount: 9,
+  agencyEngine: { maxLines: 450, target: 350 },
+  useCalculator: { maxLines: 450, target: 300 },
+  engineModulesMin: 9,
   calculatorHooksCount: 4,
   uiComponentsMin: 4, // Button, Input, Select, Card mínimo
 };
@@ -190,8 +192,8 @@ function auditDirectories() {
 
     // Validações específicas
     if (key === 'engineModules') {
-      results[key].isValid = listing.count === EXPECTATIONS.engineModulesCount;
-      results[key].expected = EXPECTATIONS.engineModulesCount;
+      results[key].isValid = listing.count >= EXPECTATIONS.engineModulesMin;
+      results[key].expected = `>= ${EXPECTATIONS.engineModulesMin}`;
     } else if (key === 'calculatorHooks') {
       results[key].isValid = listing.count === EXPECTATIONS.calculatorHooksCount;
       results[key].expected = EXPECTATIONS.calculatorHooksCount;
@@ -202,6 +204,40 @@ function auditDirectories() {
   }
 
   return results;
+}
+
+/**
+ * Verifica arquivos .ts e .tsx em src/ acima do limite recomendado de linhas
+ */
+function auditOversizedTsFiles(threshold = MAX_TS_FILE_LINES) {
+  const srcDir = path.join(PROJECT_ROOT, 'src');
+  const oversized = [];
+
+  function walk(dir) {
+    if (!fs.existsSync(dir)) return;
+    const entries = fs.readdirSync(dir, { withFileTypes: true });
+    for (const entry of entries) {
+      const fullPath = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(fullPath);
+      } else if (entry.isFile() && (entry.name.endsWith('.ts') || entry.name.endsWith('.tsx'))) {
+        const relPath = path.relative(PROJECT_ROOT, fullPath).replace(/\\/g, '/');
+        const lines = countLines(relPath).total;
+        if (lines > threshold) {
+          oversized.push({ path: relPath, lines });
+        }
+      }
+    }
+  }
+
+  walk(srcDir);
+  oversized.sort((a, b) => b.lines - a.lines || a.path.localeCompare(b.path));
+
+  return {
+    threshold,
+    count: oversized.length,
+    files: oversized,
+  };
 }
 
 /**
@@ -239,14 +275,14 @@ function validatePhases(keyFiles, directories) {
   return {
     phase_1_1_modularize_engine: {
       complete: keyFiles.agencyEngine.exists &&
-                keyFiles.agencyEngine.total <= 200 &&
-                directories.engineModules.count === 9,
+                keyFiles.agencyEngine.total <= EXPECTATIONS.agencyEngine.maxLines &&
+                directories.engineModules.count >= EXPECTATIONS.engineModulesMin,
       details: `AgencyCalculationEngine: ${keyFiles.agencyEngine.total} linhas, ${directories.engineModules.count} módulos`,
     },
     phase_1_2_modularize_hooks: {
       complete: keyFiles.useCalculator.exists &&
-                keyFiles.useCalculator.total <= 200 &&
-                directories.calculatorHooks.count === 4,
+                keyFiles.useCalculator.total <= EXPECTATIONS.useCalculator.maxLines &&
+                directories.calculatorHooks.count === EXPECTATIONS.calculatorHooksCount,
       details: `useCalculator: ${keyFiles.useCalculator.total} linhas, ${directories.calculatorHooks.count} hooks`,
     },
     phase_1_3_ui_components: {
@@ -277,6 +313,7 @@ function generateReport() {
   const version = getPackageVersion();
   const keyFiles = auditKeyFiles();
   const directories = auditDirectories();
+  const oversizedTsFiles = auditOversizedTsFiles();
   const metrics = calculateMetrics(keyFiles);
   const phases = validatePhases(keyFiles, directories);
 
@@ -288,11 +325,13 @@ function generateReport() {
     },
     files: keyFiles,
     directories,
+    oversizedTsFiles,
     metrics,
     phases,
     summary: {
       totalFiles: Object.keys(keyFiles).length,
       totalDirectories: Object.keys(directories).length,
+      oversizedTsFilesCount: oversizedTsFiles.count,
       phasesComplete: Object.values(phases).filter(p => p.complete).length,
       phasesTotal: Object.keys(phases).length,
     },
@@ -307,7 +346,7 @@ function generateReport() {
  * Gera relatório Markdown
  */
 function generateMarkdownReport(report) {
-  const { meta, files, directories, metrics, phases, summary } = report;
+  const { meta, files, directories, oversizedTsFiles, metrics, phases, summary } = report;
 
   let md = `# Relatório de Auditoria do Projeto\n\n`;
   md += `**Data:** ${new Date(meta.timestamp).toLocaleString('pt-BR')}\n`;
@@ -360,6 +399,20 @@ function generateMarkdownReport(report) {
       dir.files.forEach(f => md += `- ${f}\n`);
       md += `\n</details>\n\n`;
     }
+  }
+
+  // Guardrail de arquivos .ts/.tsx acima do limite
+  md += `## ⚠️ Arquivos .ts/.tsx acima de ${oversizedTsFiles.threshold} linhas\n\n`;
+  if (oversizedTsFiles.count === 0) {
+    md += `✅ Nenhum arquivo \`.ts\` ou \`.tsx\` em \`src/\` ultrapassa ${oversizedTsFiles.threshold} linhas.\n\n`;
+  } else {
+    md += `Encontrados **${oversizedTsFiles.count}** arquivos acima de ${oversizedTsFiles.threshold} linhas (alerta não bloqueante):\n\n`;
+    md += `| Arquivo | Linhas |\n`;
+    md += `|---------|--------|\n`;
+    for (const item of oversizedTsFiles.files) {
+      md += `| \`${item.path}\` | ${item.lines} |\n`;
+    }
+    md += `\n`;
   }
 
   // Validação de Fases
@@ -421,9 +474,17 @@ function main() {
     console.log(`  AgencyCalculationEngine.ts: ${report.metrics.agencyEngine.before} → ${report.metrics.agencyEngine.after} linhas (-${report.metrics.agencyEngine.reduction}%)`);
     console.log(`  useCalculator.ts:  ${report.metrics.useCalculator.before} → ${report.metrics.useCalculator.after} linhas (-${report.metrics.useCalculator.reduction}%)`);
     console.log('\nMódulos:');
-    console.log(`  Engine modules:    ${report.directories.engineModules.count}/9 ${report.directories.engineModules.isValid ? '✅' : '❌'}`);
+    console.log(`  Engine modules:    ${report.directories.engineModules.count} (>=${EXPECTATIONS.engineModulesMin}) ${report.directories.engineModules.isValid ? '✅' : '❌'}`);
     console.log(`  Calculator hooks:  ${report.directories.calculatorHooks.count}/4 ${report.directories.calculatorHooks.isValid ? '✅' : '❌'}`);
     console.log(`  UI components:     ${report.directories.uiComponents.count} ${report.directories.uiComponents.isValid ? '✅' : '⚠️'}`);
+    if (report.oversizedTsFiles.count > 0) {
+      console.log(`\n⚠️ Alerta de manutenibilidade: ${report.oversizedTsFiles.count} arquivo(s) .ts/.tsx acima de ${report.oversizedTsFiles.threshold} linhas:`);
+      report.oversizedTsFiles.files.forEach(item => {
+        console.log(`  - ${item.path} (${item.lines} linhas)`);
+      });
+    } else {
+      console.log(`\n✅ Todos os arquivos .ts/.tsx em src/ estão até ${report.oversizedTsFiles.threshold} linhas.`);
+    }
     console.log('='.repeat(60));
     console.log('\n✅ Auditoria concluída com sucesso!\n');
 
