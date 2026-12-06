@@ -25,6 +25,8 @@ export interface OrgConfig {
   configuration: JsonObject;
 }
 
+export type OrgConfigSummary = Omit<OrgConfig, 'configuration'>;
+
 export type CreateGlobalConfigDTO = Omit<GlobalConfig, 'id'>;
 export type UpdateGlobalConfigDTO = Partial<CreateGlobalConfigDTO> & { id: string };
 export type UpsertGlobalConfigDTO = Omit<GlobalConfig, 'id'> & { id?: string };

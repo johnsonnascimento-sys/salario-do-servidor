@@ -1,0 +1,92 @@
+export interface GaactaCalculatorState {
+  // GAACTA (Resolução STM nº 397/2026)
+  gaactaAtivo: boolean;
+  gaactaValor: number;
+  gaactaBaseCalculo: number;
+  gaactaPercentual: number;
+  gaactaRecesso: boolean;
+  gaactaIncideVencimento: boolean;
+  gaactaIncideGAJ: boolean;
+  gaactaIncideFuncao: boolean;
+  gaactaIncideAQTitulo: boolean;
+  gaactaIncideAQTreino: boolean;
+  gaactaIncideATS: boolean;
+  gaactaIncideVPNI: boolean;
+  gaactaIncideAbono: boolean;
+  gaactaIncideGrat: boolean;
+  gaactaOutrasParcelas: number;
+  gaactaManualBase: boolean;
+  gaactaBaseManualValor: number;
+  gaactaRubricasInclusas?: Record<string, boolean>;
+}
+
+export interface AlimonyCalculatorState {
+  // Composição da Base e Cálculo da Pensão Alimentícia
+  pensaoAlimenticiaAtiva?: boolean;
+  pensaoTipo?: 'percentual' | 'fixo';
+  pensaoPercentual?: number;
+  pensaoValorFixo?: number;
+  pensaoBaseBruta?: number;
+  pensaoTotalDeducoes?: number;
+  pensaoBaseCalculo?: number;
+
+  // Parcelas de crédito incidentes na base da pensão
+  pensaoIncideVencimento?: boolean;
+  pensaoIncideGAJ?: boolean;
+  pensaoIncideFuncao?: boolean;
+  pensaoIncideAQTitulo?: boolean;
+  pensaoIncideAQTreino?: boolean;
+  pensaoIncideGrat?: boolean;
+  pensaoIncideGAACTA?: boolean;
+  pensaoGAACTAEscolhaExplicita?: boolean;
+  pensaoIncideVPNI?: boolean;
+  pensaoIncideATS?: boolean;
+  pensaoIncideAbono?: boolean;
+  pensaoIncide13?: boolean;
+  pensaoIncideFerias?: boolean;
+  pensaoIncideHoraExtra?: boolean;
+  pensaoIncideSubstituicao?: boolean;
+  pensaoRubricasCreditoInclusas?: Record<string, boolean>;
+  pensaoOutrasParcelas?: number;
+
+  // Deduções da base da pensão (cálculo sobre o líquido)
+  pensaoDeduzirIRRF?: boolean;
+  pensaoDeduzirPSS?: boolean;
+  pensaoDeduzirFunpresp?: boolean;
+  pensaoRubricasDescontoInclusas?: Record<string, boolean>;
+  pensaoOutrosDescontosDedutiveis?: number;
+}
+
+export interface DailiesCalculatorState {
+  // Diarias
+  diariasQtd: number;
+  diariasMeiaQtd: number;
+  diariasEmbarque: 'nenhum' | 'metade' | 'completo';
+  diariasTrechosTransporte?: string[];
+  diariasModoDesconto: 'periodo' | 'manual';
+  diariasDataInicio: string;
+  diariasDataFim: string;
+  diariasFeriados: string[];
+  diariasDiasDescontoAlimentacao: number;
+  diariasDiasDescontoTransporte: number;
+  diariasDiasDescontoAlimentacaoCalc: number;
+  diariasDiasDescontoTransporteCalc: number;
+  diariasMotivo: string;
+  diariasDescontarAlimentacao: boolean;
+  diariasDescontarTransporte: boolean;
+  diariasValorTotal: number;
+  diariasBruto: number;
+  diariasGlosa: number;
+  diariasCorteLdo: number;
+  diariasDescAlim: number;
+  diariasDescTransp: number;
+  diariasDescTranspRetorno: number;
+  diariasExtHospedagem: boolean;
+  diariasExtAlimentacao: boolean;
+  diariasExtTransporte: boolean;
+  diariasAssessoramentoMagistrado: boolean;
+  diariasAcompanhamentoIntegral: boolean;
+  diariasAutoridadeAssistida: 'ministro_cjf' | 'ministro_stm' | 'desembargador_trf' | 'juiz_federal' | 'juiz_militar';
+  diariasEquipeTrabalho: boolean;
+  diariasEquipeTrabalhoMaiorCargo: string;
+}

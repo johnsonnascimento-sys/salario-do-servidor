@@ -1,0 +1,216 @@
+import type { IrTableMetadata } from './irEa';
+import type { TransportIndemnityConfig } from './transportIndemnity';
+import type { AnalystC13SalaryConfig, CjfOccupationalConfig, FederalOccupationalConfig, OccupationalPeriod } from './occupationalPay';
+import type { FederalMaxBasicSalaryReference, GeccConfig } from './gecc';
+import type { NightShiftConfig } from './nightShift';
+import type { GaactaRulesConfig } from './gaacta';
+import type { AbateTetoActivation, AbateTetoRules, ConstitutionalCeilingReference } from './constitutionalCeiling';
+import type { CompensatoryLeaveRules } from './licenca';
+import type { CommissionConfig, RgpsConfig } from './commissionConfig';
+
+export interface SalaryTable {
+  [cargo: string]: {
+    [padrao: string]: number;
+  };
+}
+
+export interface FuncoesTable {
+  [key: string]: number;
+}
+
+export interface TaxTable {
+  teto_rgps: number;
+  faixas: { min: number; max: number; rate: number }[];
+}
+
+export interface IRBracket {
+  min: number;
+  max: number;
+  rate: number;
+  deduction: number;
+}
+
+export interface DailiesNormativeInfo {
+  generalRuleLabel?: string;
+  branchRuleLabel?: string;
+  localRuleLabel?: string;
+  notes?: string[];
+}
+
+export interface DailiesConfig {
+  branchId?: string;
+  orgSlug?: string;
+  rates: Record<string, number>;
+  embarkationAdditional: {
+    completo: number;
+    metade: number;
+  };
+  embarkationLabel?: string;
+  embarkationDescription?: string;
+  derivedFromMinister?: {
+    enabled: boolean;
+    ministerPerDiem: number;
+    ratesPercentages: Record<string, number>;
+    embarkationPercentageFull: number;
+    embarkationPercentageHalf?: number;
+    assistancePercentage?: number;
+    fullTimeAccompanimentPercentage?: number;
+  };
+  externalGloss: {
+    hospedagem: number;
+    alimentacao: number;
+    transporte: number;
+  };
+  ldoCap?: {
+    enabled: boolean;
+    perDiemLimit: number;
+  };
+  discountRules?: {
+    foodDivisor: number;
+    transportDivisor: number;
+    excludeWeekendsAndHolidays: boolean;
+    holidays: string[];
+    halfDailyOnBusinessReturnDay?: boolean;
+    halfDiscountOnBusinessReturnDay?: boolean;
+    holidayCalendarLabel?: string;
+    holidayCalendarReference?: string;
+    holidayCalendarVersion?: string;
+  };
+  normativeInfo?: DailiesNormativeInfo;
+}
+
+export interface PayrollRulesConfig {
+  atsPercentageLimit?: number;
+  specificGratificationPssDefaults?: Partial<Record<'gae' | 'gas', boolean>>;
+  gajRate: number;
+  specificGratificationRate: number;
+  vrRateOnCj1: number;
+  monthDayDivisor: number;
+  overtimeMonthHours: number;
+  transportWorkdays: number;
+  transportDiscountRate: number;
+  irrfTopRate: number;
+}
+
+export interface PrevidenciaComplementarConfig {
+  enabled: boolean;
+  scope: 'patrocinado' | string;
+  sponsoredRate: {
+    min: number;
+    max: number;
+    step: number;
+    defaultRpc: number;
+  };
+  facultativeRate: {
+    minIfPositive: number;
+    max?: number;
+    step?: number;
+    default: number;
+  };
+  linkedRate?: { min: number; max: number; step: number };
+  minimumUrpUnits?: number;
+  urpByCompetence?: Record<string, number>;
+  urpSourcesByCompetence?: Record<string, string>;
+  incidenceRules?: { fc: boolean; gas: boolean; gae: boolean; aqTreino: boolean };
+  baseRule: string;
+  includeThirteenth: boolean;
+  historicalRules?: PensionHistoricalRule[];
+  rubricCatalog?: PensionRubricRule[];
+  costingDisclosure?: {
+    loadingNormal?: number;
+    loadingFacultative?: number;
+    fcbeShareOfNormal?: number;
+    adminRemidoAssistido?: number;
+    effectiveFrom?: string;
+  };
+  references?: {
+    regulamentoVersion?: string;
+    planoCusteioRef?: string;
+  };
+}
+
+export interface PensionRubricRule {
+  id: string;
+  label: string;
+  classification: 'obrigatoria' | 'facultativa' | 'excluida' | 'pendente';
+  validFrom: string;
+  validTo?: string | null;
+  source: string;
+}
+
+/** Explicit, sourced historical rules; never inferred from the current configuration. */
+export interface PensionHistoricalRule {
+  id: string;
+  validFrom: string;
+  validTo?: string | null;
+  source: string;
+  tabelaPSS: string;
+  configuration: Omit<PrevidenciaComplementarConfig, 'historicalRules'>;
+}
+
+export interface CareerCatalogConfig {
+  noFunctionCode: string;
+  noFunctionLabel: string;
+  cargoLabels: Record<string, string>;
+}
+
+export interface AdjustmentScheduleEntry {
+  period: number;
+  percentage: number;
+  label?: string;
+  date?: string;
+  status?: 'promulgated' | 'vetoed' | 'projected';
+  status_source?: string;
+  vetoed?: boolean;
+  veto_reference?: string;
+}
+
+export interface CourtConfig {
+  commission?: CommissionConfig;
+  rgps?: RgpsConfig;
+  constitutionalCeilingReference?: ConstitutionalCeilingReference;
+  abateTetoRules?: AbateTetoRules;
+  abateTetoActivation?: AbateTetoActivation;
+  orgSlug?: string;
+  orgName?: string;
+  powerName?: string;
+  adjustment_schedule?: AdjustmentScheduleEntry[];
+  bases: {
+    salario: SalaryTable;
+    funcoes: FuncoesTable;
+  };
+  historico_pss: Record<string, TaxTable>;
+  historico_ir: Record<string, number>;
+  historico_ir_brackets: Record<string, IRBracket[]>;
+  historico_ir_metadata?: Record<string, IrTableMetadata>;
+  values: {
+    food_allowance?: number;
+    pre_school?: number;
+    deducao_dep?: number;
+    cj1_integral_base?: number;
+    adjustment_schedule?: AdjustmentScheduleEntry[];
+    reajustes?: Array<{ period: number; percentage: number; label?: string; date?: string }>;
+  };
+  menus?: {
+    food_allowance?: Array<{ label: string; value: number }>;
+    preschool_allowance?: Array<{ label: string; value: number }>;
+  };
+  dailies?: DailiesConfig;
+  transportIndemnity?: TransportIndemnityConfig;
+  gecc?: GeccConfig;
+  federalOccupationalPay?: FederalOccupationalConfig;
+  federalDangerPay?: FederalOccupationalConfig<'danger'>;
+  dangerPayEnabled?: boolean;
+  federalHardshipPay?: FederalOccupationalConfig<'hardship'>;
+  hardshipPayEnabled?: boolean;
+  nightShift?: NightShiftConfig;
+  cjfOccupationalPay?: CjfOccupationalConfig;
+  analystC13Salary?: AnalystC13SalaryConfig;
+  pjuOccupationalCeiling?: { versions: OccupationalPeriod[] };
+  federalMaxBasicSalaryReference?: FederalMaxBasicSalaryReference;
+  compensatoryLeaveRules?: CompensatoryLeaveRules;
+  gaactaRules?: GaactaRulesConfig;
+  payrollRules?: PayrollRulesConfig;
+  previdenciaComplementar?: PrevidenciaComplementarConfig;
+  careerCatalog?: CareerCatalogConfig;
+}

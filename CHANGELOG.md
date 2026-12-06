@@ -1,3 +1,10 @@
+## Onda 2: Fatiamento dos monolitos críticos e otimização do Painel Admin — 06/12/2026
+
+- Fatiamento de `src/types.ts` em submódulos coesos por domínio em `src/types/` (`config.ts`, `rubrics.ts`, `calculatorSubstates.ts`, `calculatorState.ts`, `calculatedPayrollState.ts`, `initialState.ts`), mantendo `src/types.ts` como barrel puro.
+- Fatiamento de `src/components/Calculator/hooks/useDynamicPresetInstances.ts` em helpers e hooks por responsabilidade (`dynamicPresetHelpers.ts`, `usePresetEntrySync.ts`, `usePresetReorder.ts`).
+- Fatiamento de `src/components/Calculator/DynamicPayrollForm.tsx` em subcomponentes e helpers coesos (`dynamicPayrollPersonalHelpers.ts`, `hooks/useRemovedCardUndo.ts`, `RemovedCardToast.tsx`, `DynamicPayrollRemunerationSection.tsx`, `DynamicPayrollBenefitsSection.tsx`, `DynamicPayrollRubricsStep.tsx`).
+- Fatiamento de `src/pages/AdminControlPanel.tsx` (`pages/Admin/useAdminControlPanel.ts`, `components/Admin/DonationSettingsCard.tsx`, `components/Admin/AdminControlConfigTable.tsx`, `components/Admin/AdminConfigEditorModal.tsx`) e otimização de `AdminService` (`listOrgConfigSummaries` e `getOrgConfigById`) para consultar apenas metadados leves na listagem inicial de `org_config` e carregar `configuration` sob demanda ao abrir/editar um órgão.
+
 ## Onda 1: Higiene do repositório, remoção de código morto e guardrails — 06/12/2026
 
 - Limpeza da raiz do repositório: removidos `site antigo/`, HTMLs temporários e capturas de tela soltas de teste.

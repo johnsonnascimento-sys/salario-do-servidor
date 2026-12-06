@@ -5,6 +5,7 @@ import { preserveFederalSalaryReferenceHistory, validateFederalSalaryReference }
 import {
   GlobalConfig,
   OrgConfig,
+  OrgConfigSummary,
   PowerConfig,
   UpsertGlobalConfigDTO,
   UpsertOrgConfigDTO,
@@ -213,6 +214,34 @@ export class AdminService {
     }
 
     return (data || []) as OrgConfig[];
+  }
+
+  static async listOrgConfigSummaries(): Promise<OrgConfigSummary[]> {
+    const { data, error } = await supabase
+      .from('org_config')
+      .select('id, org_slug, org_name, power_name')
+      .order('org_slug', { ascending: true });
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    return (data || []) as OrgConfigSummary[];
+  }
+
+  static async getOrgConfigById(id: string): Promise<OrgConfig | null> {
+    const { data, error } = await supabase
+      .from('org_config')
+      .select('*')
+      .eq('id', id)
+      .single();
+
+    if (error) {
+      if (error.code === 'PGRST116') return null;
+      throw new Error(error.message);
+    }
+
+    return data as OrgConfig;
   }
 
   static async upsertOrgConfig(payload: UpsertOrgConfigDTO): Promise<OrgConfig> {
