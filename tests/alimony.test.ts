@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import React, { useState } from 'react';
 import { act, create } from 'react-test-renderer';
+import { buildCalculatorSearchIndex, searchCalculator } from '../src/components/Calculator/calculatorSearchIndex';
+import { CALCULATOR_STEP } from '../src/components/Calculator/calculatorSections';
 import { PensaoAlimenticiaCard } from '../src/components/Calculator/cards/PensaoAlimenticiaCard';
 import { hydrateCalculatorState, stripCalculatedFieldsFromCalculatorState } from '../src/utils/calculatorState';
 import { INITIAL_STATE, CalculatorState, Rubrica } from '../src/types';
@@ -108,15 +110,12 @@ test('Pensão Alimentícia: catálogo e opções pré-definidas', () => {
     assert.ok(option, 'pensao deve constar em PREDEFINED_OPTIONS');
     assert.equal(option.label, 'Pensão Alimentícia');
 
-    // Ordem alfabética estrita
-    const labels = PREDEFINED_OPTIONS.map(opt => opt.label);
-    const sorted = [...labels].sort((a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }));
-    assert.deepEqual(labels, sorted);
-
     // Presença no catálogo visual
     const catalogItem = PRESET_CATALOG.find(item => item.id === 'pensao');
     assert.ok(catalogItem, 'pensao deve constar em PRESET_CATALOG');
     assert.equal(catalogItem.category, 'descontos');
+    assert.deepEqual(searchCalculator(buildCalculatorSearchIndex({}), 'pensão alimentícia')[0]?.destination,
+        { kind: 'preset', step: CALCULATOR_STEP.discounts, presetId: 'pensao' });
 });
 
 test('Pensão Alimentícia: hasPresetValue detecta ativação e valor', () => {

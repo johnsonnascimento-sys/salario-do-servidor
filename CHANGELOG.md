@@ -1,3 +1,7 @@
+## Correção das suítes de GAACTA e pensão alimentícia — 06/12/2026
+
+- Os testes verificam os destinos dos cards no catálogo e na busca. A cobertura da licença de Bagé inclui vigência, dias fracionados, composição própria e compatibilidade com campos antigos.
+
 ## Perfis remuneratórios no simulador e no painel administrativo — 06/12/2026
 
 - Exibição declarativa de vencimento, subsídio e gratificação por desempenho no simulador, holerite, memórias e exportações, com pontuação editável por faixa e preservada no snapshot.

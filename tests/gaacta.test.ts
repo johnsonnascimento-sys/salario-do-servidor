@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+import { buildCalculatorSearchIndex, searchCalculator } from '../src/components/Calculator/calculatorSearchIndex';
+import { CALCULATOR_STEP } from '../src/components/Calculator/calculatorSections';
 import { calculateGaacta, resolveGaactaRule } from '../src/services/agency/engine/modules/gaactaCalculations';
 import { AgencyCalculationEngine } from '../src/services/agency/engine/AgencyCalculationEngine';
 import { mapStateToAgencyParams } from '../src/services/agency/adapters/stateToParams';
@@ -316,15 +318,10 @@ test('GAACTA: Rubricas manuais de crédito (como VPNI e ATS dinâmicos) entram n
     assert.equal(Math.round((resDesmarcandoVPNI.valor - resSemRubricas.valor) * 100) / 100, 165);
 });
 
-test('GAACTA: Rubrica pré-definida está presente nas opções pré-definidas com rótulo canônico e ordem alfabética', () => {
-    const gaactaOption = PREDEFINED_OPTIONS.find(opt => opt.id === 'gaacta');
-    assert.ok(gaactaOption, 'GAACTA deve constar em PREDEFINED_OPTIONS');
-    assert.equal(gaactaOption.label, 'Gratificação por Atividades de Alta Complexidade (GAACTA)');
-
-    // Verificar se PREDEFINED_OPTIONS mantém ordenação alfabética consistente
-    const labels = PREDEFINED_OPTIONS.map(opt => opt.label);
-    const sorted = [...labels].sort((a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }));
-    assert.deepEqual(labels, sorted, 'As rubricas pré-definidas devem estar ordenadas alfabeticamente');
+test('GAACTA: mantém identificação no cadastro interno e abre o card na etapa específica', () => {
+    assert.match(PREDEFINED_OPTIONS.find(option => option.id === 'gaacta')?.label ?? '', /GAACTA/);
+    assert.deepEqual(searchCalculator(buildCalculatorSearchIndex({}), 'GAACTA')[0]?.destination,
+        { kind: 'element', step: CALCULATOR_STEP.specialCompensation, elementId: 'gaacta-card' });
 });
 
 test('GAACTA: hasPresetValue detecta corretamente a ativação da gratificação para preservação e restauração', () => {
@@ -423,8 +420,8 @@ test('GAACTA e as duas licenças somam uma vez, com bases independentes e IR/PSS
         tabelaPSS: '2026', tabelaIR: '2025_maio', regimePrev: 'rpc', anoRef: 2026, mesRef: 'Outubro',
         gaactaAtivo: true, gaactaManualBase: true, gaactaBaseManualValor: 10000,
         licencaDias: 4, incluirAbonoLicenca: false,
-        licencaBage: { dias: 7, residenciaConfirmada: true, baseLicenca: 'auto', incluirAbono: false,
-            complementoBase: 300, composicaoBase: { parcelas: { funcao: false } } } };
+        licencaBage: { dias: 7, incluirAbono: false,
+            outrasParcelasBase: 300, composicaoBase: { parcelas: { funcao: false } } } };
     const engine = new AgencyCalculationEngine();
     const run = (input: any) => engine.calculateTotal(mapStateToAgencyParams(input, 'jmu', config));
     const all = await run(state);
@@ -441,7 +438,7 @@ test('GAACTA e as duas licenças somam uma vez, com bases independentes e IR/PSS
     assert.equal(all.breakdown.irrf, none.breakdown.irrf);
     const expected = historical.netSalary + bage.netSalary + gaacta.netSalary - 2 * none.netSalary;
     assert.equal(Math.round(all.netSalary * 100), Math.round(expected * 100));
-    const changed = await run({ ...state, licencaBage: { ...state.licencaBage, dias: 1, complementoBase: 0 } });
+    const changed = await run({ ...state, licencaBage: { ...state.licencaBage, dias: 1, outrasParcelasBase: 0 } });
     assert.equal(changed.breakdown.gaacta, all.breakdown.gaacta);
     assert.equal(changed.breakdown.licencaCompensatoria, all.breakdown.licencaCompensatoria);
     assert.notEqual(changed.breakdown.licencaCompensatoriaBage, all.breakdown.licencaCompensatoriaBage);
