@@ -240,7 +240,7 @@ export const ResultsSummary: React.FC<ResultsSummaryProps> = ({ state, resultRow
                             Auditoria e Memória de Cálculo
                         </h4>
                         <div className="space-y-3">
-                            {state.pensionMemory && <PensionMemory memory={state.pensionMemory} />}
+                            {state.pensionMemory && <PensionMemory memory={state.pensionMemory} model={state.remunerationModel} />}
                             {state.irEaMemory && (
                                 <div className="space-y-3">
                                     <IrEaMemory memory={state.irEaMemory} />

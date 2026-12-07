@@ -1,3 +1,4 @@
+import { getRemunerationLabels } from '../../../utils/remunerationPresentation';
 import React, { useMemo } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
 import { CalculatorState, CourtConfig } from '../../../types';
@@ -52,6 +53,7 @@ export const GratificationCard: React.FC<GratificationCardProps> = ({ state: sav
 
     // Incidências: Vencimento Básico selecionado por padrão (Lei 11.416/06, arts. 16 e 17).
     // Demais créditos desmarcados por padrão.
+    const labels = getRemunerationLabels(state.remunerationModel);
     const incideVenc = state.gratIncideVencimento !== false;
     const incideGAJ = Boolean(state.gratIncideGAJ);
     const incideFuncao = Boolean(state.gratIncideFuncao);
@@ -171,14 +173,13 @@ export const GratificationCard: React.FC<GratificationCardProps> = ({ state: sav
                         />
                         <span className="flex-1 flex items-center justify-between gap-2">
                             <span className="text-body-xs text-neutral-700 dark:text-neutral-300 font-medium">
-                                Vencimento Básico (Padrão legal)
+                                {labels.base} (Padrão legal)
                             </span>
                             <span className="font-mono text-body-xs text-neutral-600 dark:text-neutral-400 font-semibold">{formatCurrency(state.vencimento)}</span>
                         </span>
                     </label>
 
-                    {/* GAJ (140%) (Padrão: Não selecionado) */}
-                    <label className={styles.checkboxLabel}>
+                    {labels.hasGratification && <label className={styles.checkboxLabel}>
                         <input
                             type="checkbox"
                             className={styles.checkbox}
@@ -186,10 +187,10 @@ export const GratificationCard: React.FC<GratificationCardProps> = ({ state: sav
                             onChange={e => update('gratIncideGAJ', e.target.checked)}
                         />
                         <span className="flex-1 flex items-center justify-between gap-2">
-                            <span className="text-body-xs text-neutral-700 dark:text-neutral-300">GAJ (140%)</span>
+                            <span className="text-body-xs text-neutral-700 dark:text-neutral-300">{labels.gratification === 'GAJ' ? 'GAJ (140%)' : labels.gratification}</span>
                             <span className="font-mono text-body-xs text-neutral-600 dark:text-neutral-400 font-semibold">{formatCurrency(state.gaj)}</span>
                         </span>
-                    </label>
+                    </label>}
 
                     {/* FC / CJ (Padrão: Não selecionado) */}
                     {funcaoValorBruta > 0 && (

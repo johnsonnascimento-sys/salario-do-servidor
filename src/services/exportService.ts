@@ -202,7 +202,7 @@ export const exportToPDF = (
         doc.autoTable({ head: [['Campo / Vínculo', 'Valor']], body: thirteenthRows,
             startY: 24, theme: 'grid', styles: { fontSize: 8 }, margin: { bottom: 20 } });
     }
-    const pensionRows = buildPensionAuditRows(state.pensionMemory);
+    const pensionRows = buildPensionAuditRows(state.pensionMemory, state.remunerationModel);
     if (pensionRows.length > 0) {
         doc.addPage();
         doc.setFontSize(12);
@@ -334,7 +334,7 @@ export const exportToExcel = (
         auditSheet['!cols'] = [{ wch: 65 }, { wch: 70 }];
         XLSX.utils.book_append_sheet(wb, auditSheet, 'Memória do 13º');
     }
-    const pensionRows = buildPensionAuditRows(state.pensionMemory);
+    const pensionRows = buildPensionAuditRows(state.pensionMemory, state.remunerationModel);
     if (pensionRows.length > 0) {
         const auditSheet = XLSX.utils.aoa_to_sheet([['Referência / Campo', 'Valor'], ...pensionRows]);
         auditSheet['!cols'] = [{ wch: 58 }, { wch: 70 }];

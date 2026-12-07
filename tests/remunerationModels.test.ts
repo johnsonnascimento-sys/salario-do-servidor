@@ -17,7 +17,7 @@ const CEILING_SOURCE = 'https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023
 const ABATE_SOURCE = 'https://atos.cnj.jus.br/atos/detalhar/178';
 const SUBCAP_SOURCE = 'https://www.al.sp.gov.br/repositorio/legislacao/constituicao/1989/constituicao-0-05.10.1989.html';
 
-const makeBaseEffective = (overrides: Partial<EffectiveConfig> = {}): EffectiveConfig => ({
+export const makeBaseEffective = (overrides: Partial<EffectiveConfig> = {}): EffectiveConfig => ({
   org_slug: 'jmu',
   org_name: 'Justiça Militar da União',
   power_name: 'PJU',
@@ -91,7 +91,7 @@ const makeBaseEffective = (overrides: Partial<EffectiveConfig> = {}): EffectiveC
   ...overrides,
 });
 
-const makeState = (patch: Partial<CalculatorState> = {}): CalculatorState => ({
+export const makeState = (patch: Partial<CalculatorState> = {}): CalculatorState => ({
   ...INITIAL_STATE,
   nome: 'SERVIDOR TESTE',
   mesRef: 'NOVEMBRO',

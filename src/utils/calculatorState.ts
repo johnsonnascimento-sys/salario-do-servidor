@@ -26,6 +26,7 @@ export const PERSISTED_CALCULATED_INPUT_KEYS = [
 export const CALCULATED_STATE_KEYS: Array<keyof CalculatedPayrollState> = [
     'vencimento',
     'gaj',
+    'remunerationModel',
     'funcaoValor',
     'commissionMemory',
     'rgpsMemory',
@@ -140,6 +141,18 @@ const createEntryId = (prefix: string) => {
     }
     return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 };
+
+/** Captures the resolved audit fields alongside the editable inputs. */
+export const buildCalculatorSnapshot = (state: CalculatorState, calculatedState: CalculatedPayrollState) => ({
+    ...stripCalculatedFieldsFromCalculatorState(state),
+    remunerationModel: calculatedState.remunerationModel,
+    pensionMemory: calculatedState.pensionMemory,
+    abateTetoMemory: calculatedState.abateTetoMemory,
+    commissionMemory: calculatedState.commissionMemory,
+    rgpsMemory: calculatedState.rgpsMemory,
+    rgpsThirteenthMemory: calculatedState.rgpsThirteenthMemory,
+    commissionIncomeTax: calculatedState.commissionIncomeTax,
+});
 
 const cloneCalculatorSnapshot = (snapshot: unknown): Partial<CalculatorState> => {
     if (!snapshot || typeof snapshot !== 'object') {

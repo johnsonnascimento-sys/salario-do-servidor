@@ -1,5 +1,7 @@
-import { CalculatorState, Rubrica } from '../types';
+import { CalculatorState } from '../types';
 import type { PayslipResultRow } from '../types/user';
+import { getRemunerationLabels } from './remunerationPresentation';
+import { allocateDetailRows, findCreditRow, normalizeLabel, roundDetail, rubricaLabel, toRow } from './payslipTaxAllocation';
 
 export interface PayslipDisplayRow {
   label: string;
@@ -47,80 +49,10 @@ const PSS_TOTAL_LABEL = 'CONTRIBUIÇÃO RPPS (PSS)';
 const PSS_EA_TOTAL_LABEL = 'CONTRIBUIÇÃO RPPS-EA';
 const PSS_13_TOTAL_LABEL = 'CONTRIBUIÇÃO RPPS-GN(13º) ATIVO EC';
 
-const BASIC_PAY_LABELS = {
-  salary: 'VENCIMENTO-ATIVO EC',
-  gaj: 'GRAT. ATIV. JUD. (GAJ)',
-  role: 'FUNÇÃO COMISSIONADA / CARGO EM COMISSÃO',
-};
-
 const roundCurrency = (value: number) => Math.round(value * 100) / 100;
 
-const toRow = (label: string, value: number): { label: string; value: number; type: 'D' } | null => {
-  const rounded = roundCurrency(Math.max(0, Number(value || 0)));
-  return rounded > 0 ? { label, value: rounded, type: 'D' } : null;
-};
-
-const rubricaLabel = (rubrica: Rubrica, fallbackIndex: number) => {
-  const descricao = (rubrica.descricao || '').trim();
-  return (descricao || `RUBRICA MANUAL ${fallbackIndex + 1}`).toUpperCase();
-};
-
-const normalizeLabel = (label: string) =>
-  label
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toUpperCase()
-    .replace(/[^A-Z0-9]+/g, '');
-
-const findCreditRow = (rows: RowLike[], predicate: (row: RowLike) => boolean) =>
-  rows.find((row) => row.type === 'C' && Number(row.value || 0) > 0 && predicate(row));
-
-const roundDetail = (value: number) => roundCurrency(Math.max(0, Number(value || 0)));
-
-const allocateDetailRows = (
-  total: number,
-  items: Array<{ label: string; base: number }>
-): Array<{ label: string; value: number; type: 'D' }> => {
-  const mergedItems = items.reduce<Array<{ label: string; base: number; key: string }>>((acc, item) => {
-    const base = roundDetail(item.base);
-    if (base <= 0) {
-      return acc;
-    }
-
-    const key = normalizeLabel(item.label);
-    const existing = acc.find((entry) => entry.key === key);
-    if (existing) {
-      existing.base = roundDetail(existing.base + base);
-      return acc;
-    }
-
-    acc.push({ label: item.label, base, key });
-    return acc;
-  }, []);
-
-  const positiveItems = mergedItems;
-
-  if (positiveItems.length === 0 || total <= 0) {
-    return [];
-  }
-
-  const totalBase = positiveItems.reduce((sum, item) => sum + item.base, 0);
-  if (totalBase <= 0) {
-    return [];
-  }
-
-  let allocated = 0;
-
-  return positiveItems
-    .map((item, index) => {
-      const isLast = index === positiveItems.length - 1;
-      const value = isLast
-        ? roundDetail(Math.max(0, total - allocated))
-        : roundDetail(total * (item.base / totalBase));
-      allocated += value;
-      return toRow(item.label, value);
-    })
-    .filter((row): row is NonNullable<typeof row> => Boolean(row));
+const BASIC_PAY_LABELS = {
+  role: 'FUNÇÃO COMISSIONADA / CARGO EM COMISSÃO',
 };
 
 const buildPssDetails = (
@@ -130,6 +62,7 @@ const buildPssDetails = (
     | 'periodo'
     | 'vencimento'
     | 'gaj'
+    | 'remunerationModel'
     | 'aqTituloValor'
     | 'gratEspecificaValor'
     | 'vpni_lei'
@@ -153,9 +86,11 @@ const buildPssDetails = (
     normalizeLabel(row.label).includes('ADICIONALDEQUALIFICACAO1XVRJANEIROAJUNHO')
   );
 
+  const labels = getRemunerationLabels(state.remunerationModel);
   const items = [
-    { label: BASIC_PAY_LABELS.salary, base: state.vencimento || 0 },
-    { label: BASIC_PAY_LABELS.gaj, base: state.gaj || 0 },
+    { label: labels.payslipBase, base: state.vencimento || 0 },
+    ...(labels.hasGratification && state.remunerationModel?.secondaryIncidesOnPss !== false
+      ? [{ label: labels.payslipGratification, base: state.gaj || 0 }] : []),
     { label: BASIC_PAY_LABELS.role, base: state.pssSobreFC === false ? 0 : (functionRow?.value || 0) },
     {
       label: state.periodo >= 1 ? 'AQ TÍTULOS (LEI 15.292)' : 'AQ TÍTULOS',
@@ -183,6 +118,7 @@ const buildIrrfDetails = (
     | 'periodo'
     | 'vencimento'
     | 'gaj'
+    | 'remunerationModel'
     | 'aqTituloValor'
     | 'aqTreinoValor'
     | 'gratEspecificaValor'
@@ -236,9 +172,10 @@ const buildIrrfDetails = (
     rows,
     (row) => normalizeLabel(row.label).includes('SUBSTITUICAODEFUNCAO') && !normalizeLabel(row.label).includes('IREA')
   );
+  const labels = getRemunerationLabels(state.remunerationModel);
   const items = [
-        { label: BASIC_PAY_LABELS.salary, base: state.vencimento || 0 },
-        { label: BASIC_PAY_LABELS.gaj, base: state.gaj || 0 },
+        { label: labels.payslipBase, base: state.vencimento || 0 },
+        ...(labels.hasGratification ? [{ label: labels.payslipGratification, base: state.gaj || 0 }] : []),
         { label: BASIC_PAY_LABELS.role, base: functionRow?.value || 0 },
         {
           label: state.periodo >= 1 ? 'AQ TÍTULOS (LEI 15.292)' : 'AQ TÍTULOS',
@@ -263,12 +200,13 @@ const buildIrrfDetails = (
   return allocateDetailRows(state.irMensal || 0, items);
 };
 
-export const getBasicPayTaxDetails = (rows: RowLike[], state: CalculatorState) => {
+export const getBasicPayTaxDetails = (rows: RowLike[], state: CalculatorState, configuredModel = state.remunerationModel) => {
+  const labels = getRemunerationLabels(configuredModel);
   const irDetails = buildIrrfDetails(rows, state);
   const pssDetails = buildPssDetails(rows, state);
   return [
-    { label: 'Salário Base', payslipLabel: BASIC_PAY_LABELS.salary },
-    { label: 'GAJ', payslipLabel: BASIC_PAY_LABELS.gaj },
+    { label: labels.summaryBase, payslipLabel: labels.payslipBase },
+    ...(labels.hasGratification ? [{ label: labels.gratification, payslipLabel: labels.payslipGratification }] : []),
     { label: 'FC/CJ', payslipLabel: BASIC_PAY_LABELS.role },
   ].map(({ label, payslipLabel }) => ({
     label,
@@ -305,7 +243,7 @@ const buildPssEaDetails = (
 };
 
 const buildThirteenthPssDetails = (
-  state?: Pick<CalculatorState, 'pss13' | 'segunda13Venc'>
+  state?: Pick<CalculatorState, 'pss13' | 'remunerationModel'>
 ): Array<{ label: string; value: number; type: 'D' }> => {
   const pss13 = roundDetail(state?.pss13 || 0);
   if (pss13 <= 0) return [];
@@ -314,7 +252,8 @@ const buildThirteenthPssDetails = (
   // e é cobrado na 2ª parcela (Regras 4.3.1 e 4.3.2). Não incide sobre FC/CJ nem na 1ª parcela.
   return [
     {
-      label: 'PSS DA GRATIFICAÇÃO NATALINA - 2ª PARCELA - VENCIMENTO/ATIVO EC',
+      label: 'PSS DA GRATIFICAÇÃO NATALINA - 2ª PARCELA - ' +
+        (state?.remunerationModel?.type === 'subsidy' ? state.remunerationModel.baseLabel : 'VENCIMENTO/ATIVO EC'),
       value: pss13,
       type: 'D',
     },
@@ -328,6 +267,7 @@ export const groupPayslipRowsForDisplay = <T extends RowLike>(
     | 'periodo'
     | 'vencimento'
     | 'gaj'
+    | 'remunerationModel'
     | 'aqTituloValor'
     | 'aqTreinoValor'
     | 'gratEspecificaValor'

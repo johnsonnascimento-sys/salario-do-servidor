@@ -1,21 +1,25 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { JsonObject } from '../../types/admin';
 
 interface JsonEditorProps {
   value: JsonObject;
   onChange: (value: JsonObject) => void;
+  onValidityChange?: (valid: boolean) => void;
+  label?: string;
   className?: string;
 }
 
-export default function JsonEditor({ value, onChange, className }: JsonEditorProps) {
-  const initialText = useMemo(() => JSON.stringify(value ?? {}, null, 2), [value]);
-  const [text, setText] = useState(initialText);
+export default function JsonEditor({ value, onChange, onValidityChange, label, className }: JsonEditorProps) {
+  const lastEmitted = useRef<JsonObject>();
+  const [text, setText] = useState(() => JSON.stringify(value ?? {}, null, 2));
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    setText(initialText);
+    if (value === lastEmitted.current) return;
+    setText(JSON.stringify(value ?? {}, null, 2));
     setError(null);
-  }, [initialText]);
+    onValidityChange?.(true);
+  }, [value, onValidityChange]);
 
   const handleChange = (next: string) => {
     setText(next);
@@ -23,12 +27,16 @@ export default function JsonEditor({ value, onChange, className }: JsonEditorPro
       const parsed = JSON.parse(next);
       if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
         setError('JSON deve ser um objeto valido.');
+        onValidityChange?.(false);
         return;
       }
       setError(null);
-      onChange(parsed as JsonObject);
+      onValidityChange?.(true);
+      lastEmitted.current = parsed as JsonObject;
+      onChange(lastEmitted.current);
     } catch (err) {
       setError((err as Error).message);
+      onValidityChange?.(false);
     }
   };
 
@@ -40,6 +48,8 @@ export default function JsonEditor({ value, onChange, className }: JsonEditorPro
         </div>
       )}
       <textarea
+        aria-label={label}
+        aria-invalid={Boolean(error)}
         rows={18}
         value={text}
         onChange={(e) => handleChange(e.target.value)}

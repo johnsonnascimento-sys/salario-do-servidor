@@ -4,6 +4,8 @@ import JsonEditor from '../components/Admin/JsonEditor';
 import { AdminService } from '../services/admin/AdminService';
 import { configService } from '../services/config';
 import { OrgConfig } from '../types/admin';
+import DeclarativePayrollConfigHelp, { newDeclarativePayrollConfig } from '../components/Admin/DeclarativePayrollConfigHelp';
+import { DECLARATIVE_PAYROLL_KEYS, validateDeclarativePayrollConfig } from '../services/admin/remunerationConfigValidation';
 
 export default function AdminOrg() {
   const [configs, setConfigs] = useState<OrgConfig[]>([]);
@@ -11,6 +13,8 @@ export default function AdminOrg() {
   const [editing, setEditing] = useState<OrgConfig | null>(null);
   const [editValue, setEditValue] = useState(editing?.configuration || {});
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [jsonValid, setJsonValid] = useState(true);
   const [search, setSearch] = useState('');
 
   const loadConfigs = async () => {
@@ -27,11 +31,12 @@ export default function AdminOrg() {
     loadConfigs();
   }, []);
 
-  useEffect(() => {
-    if (editing) {
-      setEditValue(editing.configuration || {});
-    }
-  }, [editing]);
+  const openEditor = (row: OrgConfig) => {
+    setEditing(row);
+    setEditValue(row.configuration ?? {});
+    setJsonValid(true);
+    setSaveError(null);
+  };
 
   const filtered = useMemo(() => {
     if (!search) return configs;
@@ -40,7 +45,16 @@ export default function AdminOrg() {
   }, [configs, search]);
 
   const handleSave = async () => {
-    if (!editing) return;
+    if (!editing || !jsonValid) return;
+    setSaveError(null);
+    try {
+      for (const key of DECLARATIVE_PAYROLL_KEYS) {
+        if (editValue[key] !== undefined) validateDeclarativePayrollConfig(key, editValue[key]);
+      }
+    } catch (err) {
+      setSaveError((err as Error).message);
+      return;
+    }
     const confirmed = window.confirm('Essa alteracao impacta os calculos imediatamente. Deseja continuar?');
     if (!confirmed) return;
 
@@ -58,7 +72,7 @@ export default function AdminOrg() {
       await loadConfigs();
       setEditing(null);
     } catch (err) {
-      alert((err as Error).message || 'Erro ao salvar.');
+      setSaveError((err as Error).message || 'Erro ao salvar.');
     } finally {
       setSaving(false);
     }
@@ -85,13 +99,13 @@ export default function AdminOrg() {
         {loading ? (
           <div className="p-8 text-center text-gray-500">Carregando dados...</div>
         ) : (
-          <ConfigTable kind="org" rows={filtered} onEdit={(row) => setEditing(row as OrgConfig)} />
+          <ConfigTable kind="org" rows={filtered} onEdit={row => openEditor(row as OrgConfig)} />
         )}
       </div>
 
       {editing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="bg-white dark:bg-neutral-900 rounded-xl shadow-lg w-full max-w-3xl p-6">
+          <div className="bg-white dark:bg-neutral-900 rounded-xl shadow-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6">
             <div className="flex items-start justify-between mb-4">
               <div>
                 <h2 className="text-h4 font-bold text-gray-900">Editar {editing.org_slug}</h2>
@@ -100,7 +114,10 @@ export default function AdminOrg() {
               <button onClick={() => setEditing(null)} className="text-gray-500 hover:text-gray-700">Fechar</button>
             </div>
 
-            <JsonEditor value={editValue} onChange={setEditValue} />
+            <DeclarativePayrollConfigHelp overrides={editValue}
+              onAdd={jsonValid ? key => setEditValue(current => ({ ...current, [key]: newDeclarativePayrollConfig(key) })) : undefined} />
+            <JsonEditor label="JSON da configuração do órgão" value={editValue} onChange={setEditValue} onValidityChange={setJsonValid} />
+            {saveError && <p role="alert" className="mt-3 text-error-600">{saveError}</p>}
 
             <div className="mt-6 flex justify-end gap-3">
               <button
@@ -111,7 +128,7 @@ export default function AdminOrg() {
               </button>
               <button
                 onClick={handleSave}
-                disabled={saving}
+                disabled={saving || !jsonValid}
                 className="px-4 py-2 rounded-md text-body text-white bg-secondary-500 hover:bg-secondary-700 disabled:opacity-60"
               >
                 {saving ? 'Salvando...' : 'Salvar'}

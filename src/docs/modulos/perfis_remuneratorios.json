@@ -1,0 +1,42 @@
+{
+  "id": "perfis_remuneratorios",
+  "presets": [],
+  "steps": [],
+  "card": {
+    "files": [
+      "src/components/Calculator/DynamicPayrollBaseSection.tsx"
+    ],
+    "entry": "src/components/Calculator/DynamicPayrollRemunerationSection.tsx"
+  },
+  "engine": {
+    "files": [
+      "src/services/agency/engine/remunerationModel.ts"
+    ],
+    "entry": "src/services/agency/engine/modules/baseCalculations.ts"
+  },
+  "configuration": {
+    "layers": [
+      "global",
+      "power",
+      "org"
+    ],
+    "files": [
+      "src/services/config/mapEffectiveConfig.ts",
+      "src/services/config/constitutionalCeiling.ts"
+    ]
+  },
+  "state": [
+    "src/services/agency/adapters/stateToParams.ts",
+    "src/utils/calculatorState.ts"
+  ],
+  "result": [
+    "src/utils/calculatorResultRows.ts",
+    "src/services/exportService.ts"
+  ],
+  "rule": "src/docs/regras/PERFIS_REMUNERATORIOS.md",
+  "tests": [
+    "tests/remunerationModels.test.ts",
+    "tests/remunerationPresentation.test.tsx",
+    "tests/remunerationAdmin.test.ts"
+  ]
+}

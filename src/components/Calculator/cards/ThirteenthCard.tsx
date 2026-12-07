@@ -1,3 +1,4 @@
+import { getRemunerationLabels } from '../../../utils/remunerationPresentation';
 import { specificCreditAmountsFromState, specificCreditParts, specificCreditReferenceId } from '../../../utils/specificCredits';
 import React, { useLayoutEffect, useRef, useState, useMemo } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
@@ -74,6 +75,7 @@ export const ThirteenthCard: React.FC<ThirteenthCardProps> = ({
     const specificCredits = specificCreditParts(specificCreditAmountsFromState(state)).map(part => ({
         id: specificCreditReferenceId(part.key), descricao: part.label, valor: part.valor,
     }));
+    const labels = getRemunerationLabels(state.remunerationModel);
     const incideVenc = state.decimoIncideVencimento !== false;
     const incideGAJ = state.decimoIncideGAJ !== false;
     const incideFuncao = state.decimoIncideFuncao !== false;
@@ -151,13 +153,12 @@ export const ThirteenthCard: React.FC<ThirteenthCardProps> = ({
                             onChange={e => update('decimoIncideVencimento', e.target.checked)}
                         />
                         <span className="flex-1 flex items-center justify-between gap-2">
-                            <span className="text-body-xs text-neutral-700 dark:text-neutral-300">{state.commissionProfile ? 'Remuneração de origem' : 'Vencimento Básico'}</span>
+                            <span className="text-body-xs text-neutral-700 dark:text-neutral-300">{state.commissionProfile ? 'Remuneração de origem' : labels.base}</span>
                             <span className="font-mono text-body-xs text-neutral-600 dark:text-neutral-400 font-semibold">{formatCurrency(state.commissionProfile ? origemNoDecimo : state.vencimento)}</span>
                         </span>
                     </label>
 
-                    {/* GAJ */}
-                    {!state.commissionProfile && <label className={styles.checkboxLabel}>
+                    {!state.commissionProfile && labels.hasGratification && <label className={styles.checkboxLabel}>
                         <input
                             type="checkbox"
                             className={styles.checkbox}
@@ -165,7 +166,7 @@ export const ThirteenthCard: React.FC<ThirteenthCardProps> = ({
                             onChange={e => update('decimoIncideGAJ', e.target.checked)}
                         />
                         <span className="flex-1 flex items-center justify-between gap-2">
-                            <span className="text-body-xs text-neutral-700 dark:text-neutral-300">GAJ</span>
+                            <span className="text-body-xs text-neutral-700 dark:text-neutral-300">{labels.gratification}</span>
                             <span className="font-mono text-body-xs text-neutral-600 dark:text-neutral-400 font-semibold">{formatCurrency(state.gaj)}</span>
                         </span>
                     </label>}

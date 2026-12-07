@@ -2,9 +2,8 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import { Scale } from 'lucide-react';
 import { AdjustmentScheduleEntry, CalculatorState, CourtConfig } from '../../types';
 import { CalculatorCardHeading } from './CalculatorCardHeading';
-import { resolveEffectiveConstitutionalCeiling } from '../../services/config/constitutionalCeiling';
+import { CompetenceCeiling } from './CompetenceCeiling';
 import { resolveOrgCapabilities } from '../../services/config/orgCapabilities';
-import { formatCurrency } from '../../utils/calculations';
 import {
     MONTH_TOKEN_TO_INDEX, compareReferencePoints, normalizeReferenceToken,
     parseReferencePointFromDate, parseReferencePointFromKey, pickBestMenuOptionByReference,
@@ -324,13 +323,6 @@ export const GlobalSettings: React.FC<GlobalSettingsProps> = ({
     const vetoSource = normativeSource ?? (isPju ? PJU_VETO_SOURCE : undefined);
     const selectedCompetence = `${String(clampedReference.month).padStart(2, '0')}/${clampedReference.year}`;
 
-    const ceiling = resolveEffectiveConstitutionalCeiling(
-        courtConfig.constitutionalCeilingReference,
-        courtConfig.constitutionalCeilingSubcap,
-        clampedReference.year,
-        clampedReference.month,
-    );
-
     return (
         <div className={styles.formSection}>
             <CalculatorCardHeading help={{ label: 'Enquadramento normativo da competência', content: (
@@ -391,15 +383,7 @@ export const GlobalSettings: React.FC<GlobalSettingsProps> = ({
                 Seleciona automaticamente as tabelas salariais, faixas de IR, PSS e auxílios da época.
             </p>
 
-            <p className="mt-2 text-body-sm text-neutral-600 dark:text-neutral-300" aria-live="polite">
-                {ceiling ? (
-                    <>
-                        Teto federal de referência <strong>{formatCurrency(ceiling.amount)}</strong>
-                        {' · '}
-                        <a className="underline" href={ceiling.source} target="_blank" rel="noreferrer">Fonte oficial</a>
-                    </>
-                ) : 'Referência indisponível para esta competência'}
-            </p>
+            <CompetenceCeiling config={courtConfig} year={clampedReference.year} month={clampedReference.month} />
 
             {(showProjectionControl || projectionApplied) && (
                 <div className="relative z-10 mt-3 rounded-xl border border-amber-500/30 bg-amber-500/5 dark:bg-amber-500/10 p-4 space-y-3">

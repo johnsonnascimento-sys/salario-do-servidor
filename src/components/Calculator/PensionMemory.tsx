@@ -1,3 +1,5 @@
+import type { RemunerationModelMemory } from '../../types/remunerationModel';
+import { remunerationComponentLabel } from '../../utils/remunerationPresentation';
 import React from 'react';
 import type { PensionMemory as PensionMemoryData, PensionCalculationMemory } from '../../types/pension';
 
@@ -9,7 +11,7 @@ const componentLabels: Record<string, string> = {
 };
 const participationLabels = { nao: 'Não participa', patrocinado: 'Patrocinada', vinculado: 'Vinculada, sem patrocínio' };
 
-const Calculation: React.FC<{ memory: PensionCalculationMemory }> = ({ memory }) => {
+const Calculation: React.FC<{ memory: PensionCalculationMemory; model?: RemunerationModelMemory }> = ({ memory, model }) => {
     const lines: Array<[string, string]> = [
         ['Base RPPS antes do teto', money(memory.baseRppsIntegral)], ['Teto RGPS da competência', money(memory.teto)],
         ['Base efetiva RPPS', money(memory.baseRpps)], ['Base própria Funpresp antes do teto', money(memory.baseComplementarIntegral)],
@@ -29,19 +31,21 @@ const Calculation: React.FC<{ memory: PensionCalculationMemory }> = ({ memory })
         </dl>
         {memory.participacao === 'patrocinado' && <details className="mt-3 text-body-xs rounded-lg border border-neutral-200 dark:border-neutral-700 p-2.5 bg-white dark:bg-neutral-800/60">
             <summary className="cursor-pointer font-medium text-neutral-700 dark:text-neutral-300 select-none">Rubricas da base própria da Funpresp</summary>
-            <dl className="mt-2 space-y-1">{Object.entries(memory.componentes).map(([key, value]) => <div key={key} className="flex flex-wrap justify-between items-baseline gap-2 py-0.5 border-b border-neutral-100 dark:border-neutral-700/30 last:border-0">
-                <dt className="text-neutral-600 dark:text-neutral-400">{componentLabels[key] ?? key}{value === 0 ? ' (sem valor incluído)' : ''}</dt><dd className="font-mono font-medium tabular-nums text-neutral-900 dark:text-neutral-100">{money(Number(value))}</dd>
-            </div>)}</dl>
+            <dl className="mt-2 space-y-1">{Object.entries(memory.componentes).flatMap(([key, value]) => {
+                const label = remunerationComponentLabel(key, model);
+                return label === undefined ? [] : [<div key={key} className="flex flex-wrap justify-between items-baseline gap-2 py-0.5 border-b border-neutral-100 dark:border-neutral-700/30 last:border-0">
+                <dt className="text-neutral-600 dark:text-neutral-400">{componentLabels[label] ?? label}{value === 0 ? ' (sem valor incluído)' : ''}</dt><dd className="font-mono font-medium tabular-nums text-neutral-900 dark:text-neutral-100">{money(Number(value))}</dd>
+            </div>]; })}</dl>
             <p className="mt-2 text-neutral-500 dark:text-neutral-400">Parcelas opcionais sem inclusão ficam fora desta base. Confira as escolhas no formulário; uma parcela com valor zero também pode não ter sido recebida.</p>
         </details>}
     </section>;
 };
 
-export const PensionMemory: React.FC<{ memory: PensionMemoryData }> = ({ memory }) => <details className="rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50/60 dark:bg-neutral-800/40 p-4 space-y-3">
+export const PensionMemory: React.FC<{ memory: PensionMemoryData; model?: RemunerationModelMemory }> = ({ memory, model }) => <details className="rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50/60 dark:bg-neutral-800/40 p-4 space-y-3">
     <summary className="cursor-pointer text-body-xs font-semibold text-neutral-800 dark:text-neutral-200 select-none">Memória previdenciária: bases, opções e descontos</summary>
     <p className="text-body-xs text-neutral-500 dark:text-neutral-400">Apuração mensal e do 13º separadas. Contrapartida patronal e pagamentos externos são informativos e não reduzem o líquido desta folha.</p>
-    <Calculation memory={memory.mensal} />
-    {memory.thirteenth && <Calculation memory={memory.thirteenth} />}
+    <Calculation memory={memory.mensal} model={model} />
+    {memory.thirteenth && <Calculation memory={memory.thirteenth} model={model} />}
     {memory.retroativos.length > 0 && <section className="mt-4 pt-3 border-t border-neutral-200 dark:border-neutral-700/60 text-body-xs">
         <h4 className="text-body-xs font-bold text-neutral-700 dark:text-neutral-300 uppercase tracking-wide">Retroativos por competência</h4>
         {memory.retroativos.map(entry => <div key={entry.id} className="mt-2 border-t border-neutral-200 dark:border-neutral-700 pt-2 space-y-0.5">

@@ -1,0 +1,40 @@
+{
+  "id": "ferias",
+  "presets": [
+    "ferias"
+  ],
+  "steps": [],
+  "card": {
+    "files": [
+      "src/components/Calculator/cards/VacationCompositionFields.tsx"
+    ],
+    "entry": "src/components/Calculator/cards/VacationCard.tsx"
+  },
+  "engine": {
+    "files": [
+      "src/services/agency/engine/modules/vacationCalculations.ts"
+    ],
+    "entry": "src/services/agency/engine/AgencyCalculationEngine.ts"
+  },
+  "configuration": {
+    "layers": [
+      "power",
+      "org"
+    ],
+    "files": [
+      "src/services/config/mapEffectiveConfig.ts"
+    ]
+  },
+  "state": [
+    "src/services/agency/adapters/stateToParams.ts",
+    "src/utils/calculatorState.ts"
+  ],
+  "result": [
+    "src/utils/calculatorResultRows.ts",
+    "src/services/exportService.ts"
+  ],
+  "rule": "src/docs/regras/FERIAS.md",
+  "tests": [
+    "scripts/test-vacation-isolation.mjs"
+  ]
+}

@@ -10,7 +10,7 @@ A série em `global_config.constitutional_ceiling_reference` registra o valor, a
 
 ## Exibição e aplicação
 
-O passo **Competência** mostra a referência federal que corresponde ao mês e ano da folha e vincula sua fonte. Para períodos sem cobertura ou com configuração indisponível, exibe um aviso informativo. O piloto de abate-teto segue o recorte e as condições abaixo. Registrar futuros subtetos na camada do ramo ou órgão correspondente, preservando a série global como referência comum.
+O passo **Competência** mostra a referência federal que corresponde ao mês e ano da folha e vincula sua fonte. Para períodos sem cobertura ou com configuração indisponível, exibe um aviso informativo. O piloto de abate-teto segue o recorte e as condições abaixo. Para órgãos com subteto configurado, o passo também mostra o valor efetivo e sua fonte na competência, ou sinaliza ausência de versão aplicável. O valor exibido é o resolvido pelo mesmo serviço do motor. O subteto pode ser cadastrado por poder ou como substituição no órgão, com versões e fontes próprias, preservando a série global como referência comum.
 
 ## Piloto mensal de abate-teto
 

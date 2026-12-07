@@ -246,9 +246,20 @@ test('CLI validate-catalog e push-catalog --dry-run executam com sucesso', () =>
       '--branch=mpu',
       '--slug=mpf',
     ],
-    { encoding: 'utf8' }
+    {
+      encoding: 'utf8',
+      // Empty values prevent the CLI from loading credentials from local .env files.
+      env: {
+        ...process.env,
+        SUPABASE_URL: '',
+        VITE_SUPABASE_URL: '',
+        SUPABASE_SERVICE_ROLE_KEY: '',
+        SUPABASE_ANON_KEY: '',
+        VITE_SUPABASE_ANON_KEY: '',
+      },
+    }
   );
-  assert.match(dryRunOutput, /dry-run\] Plano para 1 ficha\(s\)/);
+  assert.match(dryRunOutput, /offline dry-run\] Plano para 1 ficha\(s\)/);
   assert.match(dryRunOutput, /mpf/);
 
   const parsedArgs = parseCliArgs(['--dry-run', '--force-active', '--slug=JMU', '--branch=PJU']);

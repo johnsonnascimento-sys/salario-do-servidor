@@ -1,3 +1,4 @@
+import { getRemunerationLabels } from '../../../utils/remunerationPresentation';
 import { CalculatorCardHeading } from '../CalculatorCardHeading';
 import React, { useId, useLayoutEffect, useRef, useState } from 'react';
 import { AlertTriangle, Minus, Plus, SlidersHorizontal } from 'lucide-react';
@@ -176,6 +177,7 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
         vpni: (state.vpni_lei || 0) + (state.vpni_decisao || 0),
         ats: state.ats
     } : {};
+    const labels = getRemunerationLabels(state.remunerationModel);
     const modeLabel = title;
     const check = (label: string, checked: boolean, onChange: (checked: boolean) => void, value?: number, key = label) => (
         <label key={key} className={styles.checkboxLabel}>
@@ -196,7 +198,7 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
                 {isGaacta && <p><strong>GAACTA.</strong> Gratificação por Atuação de Alta Complexidade, Técnica e Administrativa para ocupantes de cargos em comissão nas condições da norma aplicável. {rule
                     ? <>Na competência selecionada, o percentual é de <strong>{formatGaactaPercentage(rule.percentage)} sobre a remuneração</strong>.</>
                     : 'Não há percentual de GAACTA cadastrado e vigente para este órgão na competência selecionada.'}</p>}
-                <p>Em <strong>Personalizar cálculo</strong>, você pode conferir as parcelas da base da simulação, como vencimento básico, GAJ, cargo em comissão e adicional de qualificação.{isGaacta && ' A GAACTA também permite informar uma base manual.'}</p>
+                <p>Em <strong>Personalizar cálculo</strong>, você pode conferir as parcelas da base da simulação, como {labels.base.toLowerCase()}{labels.hasGratification && ', ' + labels.gratification}, cargo em comissão e adicional de qualificação.{isGaacta && ' A GAACTA também permite informar uma base manual.'}</p>
                 {!isGaacta && <p><strong>Licença Compensatória.</strong> A indenização é proporcional aos dias informados. A simulação usa <strong>base selecionada ÷ divisor mensal{licenseDivisor ? ` (${licenseDivisor})` : ''} × dias a indenizar</strong>. A base é composta pelas parcelas marcadas em <strong>Personalizar cálculo</strong>, com abono de permanência estimado se essa opção estiver marcada.</p>}
                 {scCaps.normativeProfile === 'stm' ? <>
                     {localLicense && <p>A licença por lotação e residência em Bagé (Resolução STM nº 366/2025, arts. 6º a 8º e 12) tem efeitos financeiros desde janeiro de 2025. Férias, recesso e feriados contam; licenças e demais afastamentos remunerados não contam. Conversão sujeita a homologação e disponibilidade orçamentária. A base exclui férias e 13º.</p>}
@@ -293,7 +295,10 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
                         <input id={`${id}-base-manual`} type="number" min="0" step="0.01" className={styles.input}
                             value={manualBaseValue || ''} onChange={event => editManualBaseValue(nonNegative(event.target.value))} />
                     </div> : <div className="flex flex-col divide-y divide-neutral-200 dark:divide-neutral-700 [&>label]:py-3">
-                        {baseOptions.map(({ license, gaacta, label }) => {
+                        {baseOptions.map(({ license, gaacta, label: defaultLabel }) => {
+                            if (license === 'gaj' && !labels.hasGratification) return null;
+                            const label = license === 'gaj' && labels.gratification !== 'GAJ' ? labels.gratification
+                                : license === 'vencimento' && labels.base !== 'Vencimento Básico' ? labels.base : defaultLabel;
                             if (mode === 'licenca') return check(label, form.licencaComposicaoBase?.parcelas?.[license] !== false,
                                 checked => setLicensePart(license, checked), baseValues[license], license);
                             if (!gaacta) return null;

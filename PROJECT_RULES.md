@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 06/12/2026 22:05
+Atualizado em: 06/12/2026 22:22
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -85,6 +85,7 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 | [Adicional noturno](src/docs/regras/ADICIONAL_NOTURNO.md) | Adicional noturno ordinário, hora reduzida (52m30s), HE noturna e vedação a FC/CJ. |
 | [GAACTA e licença compensatória](src/docs/regras/GAACTA_E_LICENCA_COMPENSATORIA.md) | Elegibilidade, cálculo e seleção dessas verbas. |
 | [Indenização de transporte](src/docs/regras/INDENIZACAO_DE_TRANSPORTE.md) | Indenização por diligência externa. |
+| [Perfis remuneratórios](src/docs/regras/PERFIS_REMUNERATORIOS.md) | Rótulos de vencimento e gratificação, pontuação, snapshots, holerite e cadastro administrativo. |
 | [Teto remuneratório](src/docs/regras/TETO_REMUNERATORIO.md) | Referência federal, vigências, subtetos e apuração de abate-teto. |
 | [Insalubridade](src/docs/regras/INSALUBRIDADE.md) | Adicional e gratificação, bases por vínculo e incidências. |
 | [Periculosidade](src/docs/regras/PERICULOSIDADE.md) | Adicional na folha mensal, base, incompatibilidades e incidências. |

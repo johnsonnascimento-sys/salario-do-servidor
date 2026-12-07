@@ -1,4 +1,6 @@
 import React from 'react';
+import type { ResolvedRemunerationModel } from '../../types/remunerationModel';
+import { getRemunerationLabels } from '../../utils/remunerationPresentation';
 import { CalculatorState } from '../../types';
 import type { PayslipResultRow } from '../../types/user';
 import { formatCurrency } from '../../utils/calculations';
@@ -10,6 +12,7 @@ import { calculatorTargetClass } from './hooks/useCalculatorTargetFocus';
 interface DynamicPayrollBaseSectionProps {
     styles: Record<string, string>;
     state: CalculatorState;
+    remunerationModel?: ResolvedRemunerationModel;
     resultRows: PayslipResultRow[];
     cargoOptions: string[];
     padroes: string[];
@@ -31,6 +34,7 @@ interface DynamicPayrollBaseSectionProps {
 export const DynamicPayrollBaseSection: React.FC<DynamicPayrollBaseSectionProps> = ({
     styles,
     state,
+    remunerationModel,
     resultRows,
     cargoOptions,
     padroes,
@@ -50,6 +54,9 @@ export const DynamicPayrollBaseSection: React.FC<DynamicPayrollBaseSectionProps>
 }) => {
     const fieldId = React.useId();
     const profile = state.commissionProfile;
+    const labels = getRemunerationLabels(remunerationModel);
+    const points = remunerationModel?.performancePoints;
+    const minPoints = points?.minPoints ?? 0;
     type ProfileKind = 'career' | NonNullable<CalculatorState['commissionProfile']>['kind'];
     const savedSelections = React.useRef<Partial<Record<ProfileKind, Pick<CalculatorState, 'commissionProfile' | 'funcao'>>>>({});
     const selectProfile = (kind: string) => {
@@ -60,14 +67,16 @@ export const DynamicPayrollBaseSection: React.FC<DynamicPayrollBaseSectionProps>
         updateMany({ commissionProfile: kind === 'career' ? undefined : saved?.commissionProfile ?? { kind }, funcao });
     };
     const discountLines = calculationReady
-        ? getBasicPayTaxDetails(resultRows, state).flatMap(({ label, ir, pss }) => [
+        ? getBasicPayTaxDetails(resultRows, state, remunerationModel).flatMap(({ label, ir, pss }) => [
             { label: `Desconto IR (${label})`, value: ir, isDiscount: true },
             { label: `Desconto PSS (${label})`, value: pss, isDiscount: true },
         ])
         : [];
     return (
         <section id="dados-principais" tabIndex={-1} aria-labelledby={`${fieldId}-titulo`} className={`${styles.formSection} ${calculatorTargetClass}`}>
-            <CalculatorCardHeading help={{ label: 'Explicação sobre cargos, remuneração e PSS sobre FC/CJ', content: <>
+            <CalculatorCardHeading help={{ label: 'Explicação sobre cargos, remuneração e PSS sobre FC/CJ', content: remunerationModel && remunerationModel.type !== 'activity_gratification'
+                ? <p>A simulação usa a estrutura remuneratória e as tabelas do órgão para a competência selecionada.</p>
+                : <>
                 <p>A Lei nº 11.416/2006 define as carreiras de Analista Judiciário, Técnico Judiciário e Auxiliar Judiciário e sua estrutura de classes e padrões. Os níveis de FC/CJ estão no art. 5º, com valores nos Anexos III (CJ) e VIII (FC). A simulação usa as tabelas da competência selecionada.</p>
                 {!profile && <><p>Marque a opção abaixo de FC/CJ se a parcela integrar a base do PSS mensal no seu contracheque, ou se você quiser simular essa inclusão.</p>
                 <p>A contribuição à Funpresp-Jud tem uma configuração separada. Se você optou por incluir a FC/CJ na base do plano, confira essa opção em Previdência e abono → Funpresp-Jud → Opções adicionais da Funpresp.</p></>}
@@ -121,10 +130,39 @@ export const DynamicPayrollBaseSection: React.FC<DynamicPayrollBaseSectionProps>
                 </div>
             </div>
 
+            {!profile && remunerationModel?.type === 'performance_points' && points && <div className="mt-4">
+                <label htmlFor={`${fieldId}-pontos`} className={styles.label}>Pontuação de desempenho ({labels.gratification})</label>
+                <input
+                    id={`${fieldId}-pontos`}
+                    aria-describedby={`${fieldId}-pontos-ajuda`}
+                    className={styles.input}
+                    type="number"
+                    min={minPoints}
+                    max={points.maxPoints}
+                    step="any"
+                    placeholder={String(points.defaultPoints)}
+                    value={state.performancePoints ?? ''}
+                    onChange={event => {
+                        const value = event.target.valueAsNumber;
+                        update('performancePoints', Number.isFinite(value) ? Math.max(0, value) : undefined);
+                    }}
+                    onBlur={event => {
+                        const value = event.target.valueAsNumber;
+                        if (Number.isFinite(value)) {
+                            const bounded = Math.min(points.maxPoints, Math.max(minPoints, value));
+                            if (bounded !== value) update('performancePoints', bounded);
+                        }
+                    }}
+                />
+                <p id={`${fieldId}-pontos-ajuda`} className="mt-1 text-body-xs text-neutral-500">
+                    De {minPoints} a {points.maxPoints} pontos. Em branco, usa {points.defaultPoints}.
+                </p>
+            </div>}
+
             {!profile && <div className="mt-2">
                 <PresetGrossSummary compact lines={[
-                    { label: 'Salário Base', value: baseVencimento },
-                    { label: 'Gratificação de Atividade Judiciária (GAJ)', value: gaj },
+                    { label: labels.summaryBase, value: baseVencimento },
+                    ...(labels.hasGratification ? [{ label: labels.summaryGratification, value: gaj }] : []),
                     { label: 'Função (FC/CJ)', value: calculationReady ? state.funcaoValor || 0 : 0 },
                     { label: 'Auxílio Alimentação', value: state.auxAlimentacao || 0 },
                     ...discountLines

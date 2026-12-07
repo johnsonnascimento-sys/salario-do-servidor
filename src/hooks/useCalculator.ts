@@ -23,7 +23,7 @@ import {
     USER_AREA_LAST_RESULT_ROWS_KEY,
 } from '../constants/storage';
 import { CalculatorNavigationState } from '../types/calculatorRestore';
-import { PERSISTED_CALCULATED_INPUT_KEYS, stripCalculatedFieldsFromCalculatorState } from '../utils/calculatorState';
+import { buildCalculatorSnapshot, PERSISTED_CALCULATED_INPUT_KEYS } from '../utils/calculatorState';
 
 export const useCalculator = () => {
     const { slug } = useParams<{ slug: string }>();
@@ -147,16 +147,7 @@ export const useCalculator = () => {
 
     useEffect(() => {
         try {
-            const persistedState = {
-                ...stripCalculatedFieldsFromCalculatorState(state),
-                // Preserve the audit at save time; recalculation still uses the current engine.
-                pensionMemory: calculatedState.pensionMemory,
-                abateTetoMemory: calculatedState.abateTetoMemory,
-                commissionMemory: calculatedState.commissionMemory,
-                rgpsMemory: calculatedState.rgpsMemory,
-                rgpsThirteenthMemory: calculatedState.rgpsThirteenthMemory,
-                commissionIncomeTax: calculatedState.commissionIncomeTax,
-            };
+            const persistedState = buildCalculatorSnapshot(state, calculatedState);
             localStorage.setItem(USER_AREA_LAST_CALCULATOR_STATE_KEY, JSON.stringify(persistedState));
             localStorage.setItem(USER_AREA_LAST_RESULT_ROWS_KEY, JSON.stringify(resultRows));
             localStorage.setItem(CALCULATOR_DRAFT_STORAGE_KEY, JSON.stringify(persistedState));
@@ -177,16 +168,7 @@ export const useCalculator = () => {
         setSavingPayslip(true);
         try {
             const title = `Holerite ${state.mesRef}/${state.anoRef} - Simulação`;
-            const persistedState = {
-                ...stripCalculatedFieldsFromCalculatorState(state),
-                // Preserve the audit at save time; recalculation still uses the current engine.
-                pensionMemory: calculatedState.pensionMemory,
-                abateTetoMemory: calculatedState.abateTetoMemory,
-                commissionMemory: calculatedState.commissionMemory,
-                rgpsMemory: calculatedState.rgpsMemory,
-                rgpsThirteenthMemory: calculatedState.rgpsThirteenthMemory,
-                commissionIncomeTax: calculatedState.commissionIncomeTax,
-            };
+            const persistedState = buildCalculatorSnapshot(state, calculatedState);
 
             if (editPayslipId) {
                 const updated = await updatePayslip(editPayslipId, {

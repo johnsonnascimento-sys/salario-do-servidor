@@ -1,3 +1,10 @@
+## Perfis remuneratórios no simulador e no painel administrativo — 06/12/2026
+
+- Exibição declarativa de vencimento, subsídio e gratificação por desempenho no simulador, holerite, memórias e exportações, com pontuação editável por faixa e preservada no snapshot.
+- Exibição do subteto efetivo e da referência federal na competência, com fonte para cada limite. Os rótulos e cálculos padrão da JMU e do CJF foram preservados.
+- Cadastro e edição validados de perfis e subtetos no painel, com versionamento por poder e substituição local por órgão.
+- Testes dos três perfis, restauração de snapshots, exportações e validação administrativa.
+
 ## Onda 5: Perfis Declarativos de Carreira (`remuneration_model`), Ganchos Estaduais e Expansão Legislativo/Executivo — 06/12/2026
 
 - Parametrização declarativa de `remuneration_model` (`activity_gratification`, `subsidy`, `performance_points`) em `src/types/remunerationModel.ts`, `src/types/config.ts`, `src/services/config/types.ts`, `src/services/config/mapEffectiveConfig.ts` e `src/services/agency/engine/remunerationModel.ts`.

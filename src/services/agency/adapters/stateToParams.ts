@@ -67,6 +67,7 @@ export function mapStateToAgencyParams(
         commissionProfile: state.commissionProfile,
         cargo: state.cargo,
         padrao: state.padrao,
+        performancePoints: state.performancePoints,
         funcao: state.funcao,
 
         // AQ

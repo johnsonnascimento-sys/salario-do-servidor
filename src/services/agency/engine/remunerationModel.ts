@@ -148,6 +148,7 @@ export function toRemunerationModelMemory(
     type: calc.model.type,
     baseLabel: calc.model.baseLabel,
     gratificationLabel: calc.model.gratificationLabel,
+    ...(calc.model.type === 'performance_points' ? { secondaryIncidesOnPss: calc.model.secondaryIncidesOnPss } : {}),
     ...(calc.pointsApplied !== undefined ? { pointsApplied: calc.pointsApplied } : {}),
     ...(calc.pointValue !== undefined ? { pointValue: calc.pointValue } : {}),
   };

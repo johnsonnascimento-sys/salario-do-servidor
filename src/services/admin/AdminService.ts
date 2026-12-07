@@ -1,7 +1,8 @@
 import { supabase } from '../../lib/supabase';
 import { validatePensionConfigurationInput, validatePensionConfigurationChange, validateOrgPensionOverrideChange } from './pensionConfigValidation';
-import { validateConfigVersionDate } from './configVersionValidation';
+import { validateConfigStartDate, validateConfigVersionDate } from './configVersionValidation';
 import { preserveFederalSalaryReferenceHistory, validateFederalSalaryReference } from './federalSalaryReferenceValidation';
+import { DECLARATIVE_PAYROLL_KEYS, isDeclarativePayrollKey, validateDeclarativePayrollConfig } from './remunerationConfigValidation';
 import {
   GlobalConfig,
   OrgConfig,
@@ -145,11 +146,29 @@ export class AdminService {
 
   static async upsertPowerConfig(payload: UpsertPowerConfigDTO): Promise<PowerConfig> {
     const configValue = parseJsonIfString(payload.config_value, 'config_value');
+    validateDeclarativePayrollConfig(payload.config_key, configValue);
     if (payload.id) {
       const { data: previous, error: readError } = await supabase.from('power_config').select('config_key').eq('id', payload.id).single();
       if (readError || !previous) throw new Error('Não foi possível conferir a configuração anterior.');
       if (payload.config_key === 'previdencia_complementar' || previous.config_key === 'previdencia_complementar') {
         throw new Error('Use o versionamento para alterar uma configuração previdenciária publicada.');
+      }
+      if (isDeclarativePayrollKey(payload.config_key) || isDeclarativePayrollKey(previous.config_key)) {
+        throw new Error('Use o versionamento para alterar uma configuração remuneratória publicada.');
+      }
+    }
+    if (isDeclarativePayrollKey(payload.config_key)) {
+      const dateError = validateConfigStartDate(payload.valid_from);
+      if (dateError) throw new Error(dateError);
+      if (payload.valid_to !== null) throw new Error('A configuração remuneratória deve ser cadastrada como ativa.');
+      const { data: history, error: readError } = await supabase.from('power_config').select('valid_to')
+        .eq('power_name', payload.power_name).eq('config_key', payload.config_key)
+        .order('valid_to', { ascending: false, nullsFirst: true }).limit(1);
+      if (readError) throw new Error('Não foi possível conferir o histórico da configuração remuneratória.');
+      const previousEnd = history?.[0]?.valid_to;
+      if (previousEnd === null) throw new Error('Já existe uma configuração ativa. Use o versionamento.');
+      if (previousEnd && payload.valid_from <= previousEnd) {
+        throw new Error('A vigência precisa iniciar depois do encerramento da última versão.');
       }
     }
     if (payload.config_key === 'previdencia_complementar') {
@@ -176,9 +195,17 @@ export class AdminService {
 
   static async versionPowerConfig(payload: UpsertPowerConfigDTO & { previous_id: string }): Promise<void> {
     const configValue = parseJsonIfString(payload.config_value, 'config_value');
+    validateDeclarativePayrollConfig(payload.config_key, configValue);
     const { data: previous, error: readError } = await supabase.from('power_config').select('config_key,power_name,config_value,valid_from,valid_to')
       .eq('id', payload.previous_id).single();
     if (readError || !previous) throw new Error('Não foi possível conferir a versão anterior.');
+    if (isDeclarativePayrollKey(payload.config_key) || isDeclarativePayrollKey(previous.config_key)) {
+      const dateError = validateConfigVersionDate(previous, payload.valid_from);
+      if (dateError) throw new Error(dateError);
+      if (payload.valid_to !== null || payload.config_key !== previous.config_key || payload.power_name !== previous.power_name) {
+        throw new Error('Preserve poder e chave e mantenha ativa a nova versão remuneratória.');
+      }
+    }
     if (payload.config_key === 'previdencia_complementar' || previous.config_key === 'previdencia_complementar') {
       const dateError = validateConfigVersionDate(previous, payload.valid_from);
       if (dateError) throw new Error(dateError);
@@ -246,6 +273,9 @@ export class AdminService {
 
   static async upsertOrgConfig(payload: UpsertOrgConfigDTO): Promise<OrgConfig> {
     const configValue = parseJsonIfString(payload.configuration, 'configuration');
+    for (const key of DECLARATIVE_PAYROLL_KEYS) {
+      if (configValue[key] !== undefined) validateDeclarativePayrollConfig(key, configValue[key]);
+    }
     const { data: previous, error: readError } = await supabase.from('org_config').select('configuration')
       .eq('org_slug', payload.org_slug).maybeSingle();
     if (readError) throw new Error('Não foi possível conferir os overrides previdenciários anteriores.');

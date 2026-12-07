@@ -11,6 +11,7 @@ import type { CommissionPayMemory, ExternalCommissionProfile, RgpsCalculationMem
 import type { CommissionIncomeTaxMemory } from '../services/agency/engine/modules/commissionCalculations';
 import type { CalendarDaySelection, OvertimeEntry, Rubrica, RubricaTaxDetail, SecondThirteenthMode, SubstitutionEntry } from './rubrics';
 import type { AlimonyCalculatorState, DailiesCalculatorState, GaactaCalculatorState } from './calculatorSubstates';
+import type { RemunerationModelMemory } from './remunerationModel';
 
 export interface CalculatorState extends GaactaCalculatorState, AlimonyCalculatorState, DailiesCalculatorState {
   abateTetoVersion?: 1;
@@ -68,6 +69,8 @@ export interface CalculatorState extends GaactaCalculatorState, AlimonyCalculato
   padrao: string;
   funcao: string; // '0' for none, or key like 'fc1'
   funcaoValor?: number;
+  performancePoints?: number;
+  remunerationModel?: RemunerationModelMemory;
   vencimento: number;
   gaj: number;
   vpni_lei: number;

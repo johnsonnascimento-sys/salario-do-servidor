@@ -1,3 +1,4 @@
+import { getRemunerationLabels } from '../../../utils/remunerationPresentation';
 import React, { useMemo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
 import { CalculatorState, CourtConfig } from '../../../types';
@@ -108,11 +109,11 @@ export const PensaoAlimenticiaCard: React.FC<PensaoAlimenticiaCardProps> = ({
     const valorPSS = Number(state.pssMensal) || 0;
     const valorFunpresp = Number(state.valFunpresp) || 0;
 
-    // Modo de cálculo: percentual ou fixo
     const tipo = state.pensaoTipo || 'percentual';
     const percentual = state.pensaoPercentual ?? 30;
 
     // Incidências de Crédito (default true)
+    const labels = getRemunerationLabels(state.remunerationModel);
     const incideVenc = state.pensaoIncideVencimento !== false;
     const incideGAJ = state.pensaoIncideGAJ !== false;
     const incideFuncao = state.pensaoIncideFuncao !== false;
@@ -305,8 +306,8 @@ export const PensaoAlimenticiaCard: React.FC<PensaoAlimenticiaCardProps> = ({
                         <legend className={sectionHeading}>Créditos</legend>
                         <p className={hint}>Selecione as parcelas incluídas na base conforme a decisão ou o acordo.</p>
                         <div className={checkboxList}>
-                            {incidenceRow('pensaoIncideVencimento', 'Vencimento Básico', state.vencimento, incideVenc)}
-                            {incidenceRow('pensaoIncideGAJ', 'GAJ (Grat. Atividade Judiciária)', state.gaj, incideGAJ)}
+                            {incidenceRow('pensaoIncideVencimento', labels.base, state.vencimento, incideVenc)}
+                            {labels.hasGratification && incidenceRow('pensaoIncideGAJ', labels.gratification === 'GAJ' ? 'GAJ (Grat. Atividade Judiciária)' : labels.gratification, state.gaj, incideGAJ)}
                             {funcaoValorBruta > 0 && incidenceRow('pensaoIncideFuncao', 'Função / Cargo (FC/CJ)', funcaoValorBruta, incideFuncao)}
                             {state.aqTituloValor > 0 && incidenceRow('pensaoIncideAQTitulo', 'AQ Título', state.aqTituloValor, incideAQTitulo)}
                             {state.aqTreinoValor > 0 && incidenceRow('pensaoIncideAQTreino', 'AQ Treinamento', state.aqTreinoValor, incideAQTreino)}

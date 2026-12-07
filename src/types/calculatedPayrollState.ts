@@ -4,6 +4,7 @@ export type CalculatedPayrollState = Pick<
   CalculatorState,
   | 'vencimento'
   | 'gaj'
+  | 'remunerationModel'
   | 'funcaoValor'
   | 'commissionMemory'
   | 'rgpsMemory'

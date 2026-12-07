@@ -1,4 +1,5 @@
 import React from 'react';
+import { resolveRemunerationModel } from '../../services/agency/engine/remunerationModel';
 import type { PensionSelectionContexts } from '../../services/agency/engine/modules/pensionSelectionContext';
 import type { IAgencyCalculationParams } from '../../services/agency/engine/types';
 import { CalculatorState, CourtConfig, PrevidenciaComplementarConfig } from '../../types';
@@ -119,6 +120,7 @@ export const DynamicPayrollRemunerationSection: React.FC<DynamicPayrollRemunerat
                 <DynamicPayrollBaseSection
                     styles={styles}
                     state={state}
+                    remunerationModel={resolveRemunerationModel(courtConfig)}
                     resultRows={resultRows}
                     cargoOptions={cargoOptions}
                     padroes={padroes}

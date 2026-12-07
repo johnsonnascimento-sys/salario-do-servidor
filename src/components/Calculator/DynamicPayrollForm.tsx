@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { resolveRemunerationModel } from '../../services/agency/engine/remunerationModel';
+import { resolveSecondaryGratificationForParams } from '../../services/agency/engine/modules/baseCalculations';
 import { mapStateToAgencyParams } from '../../services/agency/adapters/stateToParams';
 import { getAtsCalculationContext } from '../../services/agency/engine/modules/atsCalculations';
 import { isDangerPayEnabled, isHardshipPayEnabled } from '../../services/agency/engine/modules/occupationalPayCalculations';
@@ -59,7 +61,7 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
     step,
     presetSearchDestination,
     onSearchFallback,
-    state,
+    state: calculatedState,
     resultRows,
     inputState,
     updateMany,
@@ -76,6 +78,9 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
     updateRubrica,
     styles
 }) => {
+    const model = resolveRemunerationModel(courtConfig);
+    const state = calculatedState.remunerationModel || !courtConfig.remunerationModel
+        ? calculatedState : { ...calculatedState, remunerationModel: model };
     const currentTables = getTablesForPeriod(state.periodo, courtConfig);
     const payrollRules = courtConfig.payrollRules;
     const careerCatalog = courtConfig.careerCatalog;
@@ -85,7 +90,10 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
     const salaryByCargo = currentTables.salario[state.cargo] || {};
     const padroes = Object.keys(salaryByCargo);
     const baseVencimento = state.commissionProfile ? 0 : salaryByCargo[state.padrao] || 0;
-    const gaj = baseVencimento * (payrollRules?.gajRate ?? 0);
+    const pensionParams = mapStateToAgencyParams(inputState ?? state, '', courtConfig);
+    const gaj = state.commissionProfile ? 0 : resolveSecondaryGratificationForParams(
+        pensionParams, baseVencimento, courtConfig,
+    ).amount;
     const isNovoAQ = state.periodo >= 1;
     const functionKeys = Object.keys(currentTables.funcoes || {});
     const pssOptions = Object.keys(courtConfig.historico_pss || {});
@@ -100,7 +108,6 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
         funprespAdditionalValidationError
     } = useFunprespForm({ state, update, previdenciaComplementar });
 
-    const pensionParams = mapStateToAgencyParams(inputState ?? state, '', courtConfig);
     const pensionSelection = usePensionSelection({
         params: pensionParams,
         context: pensionContexts?.monthly ?? null,

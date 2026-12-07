@@ -1,7 +1,9 @@
+import type { RemunerationModelMemory } from '../types/remunerationModel';
+import { remunerationComponentLabel } from './remunerationPresentation';
 import type { PensionMemory, PensionRubricAssessment, PensionUrpReference } from '../types/pension';
 
 /** Informational rows, deliberately separate from credit/debit payroll rows. */
-export const buildPensionAuditRows = (memory?: PensionMemory): Array<[string, string | number]> => {
+export const buildPensionAuditRows = (memory?: PensionMemory, model?: RemunerationModelMemory): Array<[string, string | number]> => {
     if (!memory) return [];
     const rows: Array<[string, string | number]> = [];
     const urp = (reference?: PensionUrpReference) => {
@@ -33,7 +35,10 @@ export const buildPensionAuditRows = (memory?: PensionMemory): Array<[string, st
             ['Dedução de IR na folha', item.dedutivelIRFolha], ['Parcela sujeita ao limite anual', item.deducaoSujeitaLimiteAnual]);
         urp(item.urpReference);
         for (const warning of item.avisos || []) rows.push(['Pendência / observação', warning]);
-        for (const [key, value] of Object.entries(item.componentes)) rows.push([`Componente ${key}`, value]);
+        for (const [key, value] of Object.entries(item.componentes)) {
+            const label = remunerationComponentLabel(key, model);
+            if (label !== undefined) rows.push(['Componente ' + label, value]);
+        }
         assessments(item.enquadramentos);
     }
     for (const item of memory.retroativos) {

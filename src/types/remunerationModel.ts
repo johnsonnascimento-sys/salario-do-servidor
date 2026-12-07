@@ -34,6 +34,7 @@ export interface RemunerationModelMemory {
   type: RemunerationModelType;
   baseLabel: string;
   gratificationLabel: string;
+  secondaryIncidesOnPss?: boolean;
   pointsApplied?: number;
   pointValue?: number;
 }
