@@ -26,6 +26,7 @@
     ]
   },
   "state": [
+    "src/components/Calculator/hooks/useVacationComposition.ts",
     "src/services/agency/adapters/stateToParams.ts",
     "src/utils/calculatorState.ts"
   ],

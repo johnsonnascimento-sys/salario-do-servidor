@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, KeyRound, RefreshCcw, Save, Shield, Trash2, UserPlus, Users } from 'lucide-react';
+import { ArrowLeft, RefreshCcw, Shield, Trash2, UserPlus } from 'lucide-react';
 import {
   UserAdminService,
   type AdminAllowlistPayload,
@@ -9,29 +9,8 @@ import {
   type AdminUserRow,
   type SignupAllowlistRow,
 } from '../services/admin/UserAdminService';
-
-const maskCpf = (value: string) => {
-  const digits = value.replace(/\D/g, '').slice(0, 11);
-  return digits
-    .replace(/(\d{3})(\d)/, '$1.$2')
-    .replace(/(\d{3})(\d)/, '$1.$2')
-    .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
-};
-
-const formatDateTime = (value: string | null) => {
-  if (!value) return '-';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '-';
-  return date.toLocaleString('pt-BR');
-};
-
-interface UserFormState {
-  fullName: string;
-  cpf: string;
-  email: string;
-  isBetaEnabled: boolean;
-  allowlistEnabled: boolean;
-}
+import { AdminUserAccounts } from '../components/Admin/AdminUserAccounts';
+import { formatDateTime, maskCpf, type UserFormState } from '../components/Admin/adminUserForm';
 
 const toUserFormState = (row: AdminUserRow): UserFormState => ({
   fullName: row.full_name || '',
@@ -292,95 +271,11 @@ export default function AdminUsers() {
         </div>
 
         {tab === 'users' && (
-          <section className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
-            <h2 className="text-body-xl font-bold text-gray-900 mb-4 inline-flex items-center gap-2">
-              <Users size={18} />
-              Contas cadastradas
-            </h2>
-            {loading ? (
-              <div className="text-body text-gray-500">Carregando...</div>
-            ) : (
-              <div className="space-y-4">
-                {sortedUsers.map((user) => {
-                  const form = userForms[user.user_id];
-                  if (!form) return null;
-
-                  return (
-                    <div key={user.user_id} className="border border-gray-200 rounded-lg p-4">
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                        <input
-                          value={form.fullName}
-                          onChange={(e) => updateUserForm(user.user_id, { fullName: e.target.value })}
-                          className="rounded-lg border border-gray-300 px-3 py-2"
-                          placeholder="Nome"
-                        />
-                        <input
-                          value={form.email}
-                          onChange={(e) => updateUserForm(user.user_id, { email: e.target.value })}
-                          className="rounded-lg border border-gray-300 px-3 py-2"
-                          placeholder="Email"
-                        />
-                        <input
-                          value={form.cpf}
-                          onChange={(e) => updateUserForm(user.user_id, { cpf: maskCpf(e.target.value) })}
-                          className="rounded-lg border border-gray-300 px-3 py-2"
-                          placeholder="CPF"
-                        />
-                      </div>
-
-                      <div className="mt-3 flex flex-wrap gap-4 text-body-sm text-gray-600">
-                        <label className="inline-flex items-center gap-2">
-                          <input
-                            type="checkbox"
-                            checked={form.isBetaEnabled}
-                            onChange={(e) => updateUserForm(user.user_id, { isBetaEnabled: e.target.checked })}
-                          />
-                          Beta habilitado
-                        </label>
-                        <label className="inline-flex items-center gap-2">
-                          <input
-                            type="checkbox"
-                            checked={form.allowlistEnabled}
-                            onChange={(e) => updateUserForm(user.user_id, { allowlistEnabled: e.target.checked })}
-                          />
-                          Allowlist de cadastro habilitada
-                        </label>
-                        <span>Criado em: {formatDateTime(user.created_at)}</span>
-                        <span>Último login: {formatDateTime(user.last_sign_in_at)}</span>
-                      </div>
-
-                      <div className="mt-4 flex flex-wrap gap-2">
-                        <button
-                          onClick={() => void handleSaveUser(user.user_id)}
-                          disabled={actionLoadingId === `save-${user.user_id}`}
-                          className="px-3 py-2 rounded-md bg-secondary-600 hover:bg-secondary-500 text-white inline-flex items-center gap-2 disabled:opacity-60"
-                        >
-                          <Save size={16} />
-                          Salvar
-                        </button>
-                        <button
-                          onClick={() => void handleResetPassword(form.email)}
-                          disabled={actionLoadingId === `reset-${form.email}`}
-                          className="px-3 py-2 rounded-md border border-gray-300 hover:bg-gray-50 text-gray-700 inline-flex items-center gap-2 disabled:opacity-60"
-                        >
-                          <KeyRound size={16} />
-                          Resetar senha
-                        </button>
-                        <button
-                          onClick={() => void handleDeleteUser(user.user_id, form.email)}
-                          disabled={actionLoadingId === `delete-${user.user_id}`}
-                          className="px-3 py-2 rounded-md border border-error-300 text-error-700 hover:bg-error-50 inline-flex items-center gap-2 disabled:opacity-60"
-                        >
-                          <Trash2 size={16} />
-                          Excluir conta
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </section>
+          <AdminUserAccounts
+            loading={loading} sortedUsers={sortedUsers} userForms={userForms} actionLoadingId={actionLoadingId}
+            updateUserForm={updateUserForm} handleSaveUser={handleSaveUser}
+            handleResetPassword={handleResetPassword} handleDeleteUser={handleDeleteUser}
+          />
         )}
 
         {tab === 'signup-allowlist' && (

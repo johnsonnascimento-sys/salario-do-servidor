@@ -1,0 +1,79 @@
+export const isEligibleInput = (element: EventTarget | null): element is HTMLInputElement => {
+    if (!(element instanceof HTMLInputElement)) {
+        return false;
+    }
+
+    if (element.disabled || element.readOnly) {
+        return false;
+    }
+
+    if (element.type === 'number') {
+        return true;
+    }
+
+    return element.dataset.calculator === 'true';
+};
+
+export const formatValueForInput = (value: number, input: HTMLInputElement): string => {
+    if (input.type === 'number') {
+        if (input.step === '1') {
+            return Math.round(value).toString();
+        }
+        if (Number.isInteger(value)) {
+            return value.toString();
+        }
+        const rounded = Math.round(value * 100) / 100;
+        return rounded.toFixed(2);
+    }
+
+    return value.toLocaleString('pt-BR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+};
+
+export const setNativeInputValue = (element: HTMLInputElement, value: string) => {
+    const prototype = window.HTMLInputElement.prototype;
+    const nativeSetter = Object.getOwnPropertyDescriptor(prototype, 'value')?.set;
+
+    const tracker = (element as any)._valueTracker;
+    if (tracker) {
+        tracker.setValue(value === '' ? '__force_update__' : '');
+    }
+
+    if (nativeSetter) {
+        nativeSetter.call(element, value);
+    } else {
+        element.value = value;
+    }
+
+    element.dispatchEvent(new Event('input', { bubbles: true, cancelable: true }));
+    element.dispatchEvent(new Event('change', { bubbles: true, cancelable: true }));
+};
+
+export const getAnchorPosition = (input: HTMLInputElement) => {
+    const rect = input.getBoundingClientRect();
+    const buttonTop = Math.max(12, rect.top - 6);
+    const buttonLeft = Math.max(12, Math.min(window.innerWidth - 120, rect.right - 108));
+
+    const panelWidth = Math.min(360, window.innerWidth - 24);
+    const spaceRight = window.innerWidth - rect.right;
+    const canPlaceRight = spaceRight >= panelWidth + 12;
+
+    let panelLeft = canPlaceRight ? rect.right + 8 : rect.left - panelWidth - 8;
+    if (panelLeft < 12) panelLeft = 12;
+    if (panelLeft + panelWidth > window.innerWidth - 12) panelLeft = window.innerWidth - panelWidth - 12;
+
+    let panelTop = rect.top;
+    const maxTop = window.innerHeight - 420;
+    if (panelTop > maxTop) panelTop = maxTop;
+    if (panelTop < 12) panelTop = 12;
+
+    return {
+        buttonTop,
+        buttonLeft,
+        panelTop,
+        panelLeft,
+        panelWidth
+    };
+};

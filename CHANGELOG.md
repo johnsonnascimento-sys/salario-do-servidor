@@ -1,3 +1,8 @@
+## Refatoração de arquivos legados — 06/12/2026
+
+- Extrai responsabilidades da calculadora de campo, das rubricas manuais, do card de férias, do motor de deduções, do estado de resultado, do holerite e da tela administrativa de usuários.
+- Preserva as interfaces existentes, a ordem das operações e os arredondamentos. Registra os auxiliares da calculadora e mantém todos os arquivos TypeScript de `src/` com até 450 linhas.
+
 ## Levantamento para o simulador do STJ — 06/12/2026
 
 - Registra as fontes oficiais, as regras locais a conferir e as dependências de cálculo e cadastro normativo para a futura ativação. A ficha do STJ permanece em preparação.

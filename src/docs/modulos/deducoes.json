@@ -1,0 +1,39 @@
+{
+  "id": "deducoes",
+  "presets": [],
+  "steps": [],
+  "card": {
+    "notApplicable": "Apuração compartilhada de retenções do motor, exibida pelos resumos e holerite existentes."
+  },
+  "engine": {
+    "files": [
+      "src/services/agency/engine/modules/deductionsSupport.ts"
+    ],
+    "entry": "src/services/agency/engine/modules/deductionsCalculations.ts"
+  },
+  "configuration": {
+    "layers": [
+      "global",
+      "power",
+      "org"
+    ],
+    "files": [
+      "src/services/config/mapEffectiveConfig.ts"
+    ]
+  },
+  "state": [
+    "src/services/agency/adapters/stateToParams.ts"
+  ],
+  "result": [
+    "src/hooks/calculator/useCalculatorResults.ts",
+    "src/utils/mapCalculationResult.ts",
+    "src/utils/payslipRows.ts",
+    "src/utils/payslipTaxDetails.ts"
+  ],
+  "rule": "src/docs/regras/PREVIDENCIA.md",
+  "tests": [
+    "scripts/test-pension.mjs",
+    "scripts/test-calculator-loading.mjs",
+    "scripts/test-calculator-state.mjs"
+  ]
+}

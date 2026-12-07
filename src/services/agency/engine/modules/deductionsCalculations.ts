@@ -13,119 +13,22 @@ import { calculateOccupationalPayEntries, occupationalRraKey } from './occupatio
 import type { OccupationalPayMemory } from '../../../../types/occupationalPay';
 import { calculateGecc } from './geccCalculations';
 import type { GeccMemory } from '../../../../types/gecc';
-import { CourtConfig, Rubrica, RubricaTaxDetail } from '../../../../types';
+import type { RubricaTaxDetail } from '../../../../types';
 import { calculatePss, calculateIrrf } from '../../../../core/calculations/taxUtils';
-import type { IrEaMemory, CalculatedOvertimeEntry, CalculatedSubstitutionEntry } from '../../../../types/irEa';
-import { allocateIrEaCents, calculateIrEa, classifyIrEaSources, type IrEaSource } from './irEaCalculations';
+import { allocateIrEaCents, calculateIrEa, classifyIrEaSources } from './irEaCalculations';
 import { IAgencyCalculationParams } from '../types';
 import { getPayrollRules } from './configRules';
 import { calculateMonthlyPensionContext } from './pensionContext';
 import { calculateOvertime } from './overtimeCalculations';
 import { calculateNightShift } from './nightShiftCalculations';
-import type { CalculatedNightShiftEntry } from '../../../../types/nightShift';
 import { calculateSubstitution } from './substitutionCalculations';
 import { calculateComplementaryPension, calculatePensionRetroactives, hasPensionCeiling, roundPension } from './pensionCalculations';
 import { assertPensionRubricsReady, PensionCalculationPendingError } from './pensionPending';
 import { validateMonthlyPensionRubrics } from './pensionCatalog';
-import type { PensionCalculationMemory, PensionRetroMemory } from '../../../../types/pension';
 import { calculateCommissionIncomeTax, calculateCommissionInss, emptyCommissionPensionMemory, resolveCommissionPay,
-    resolveCommissionWithholding, type CommissionIncomeTaxMemory, type CommissionInssMemory, type CommissionPayMemory } from './commissionCalculations';
-
-export interface DeductionsResult {
-    inss: number;
-    vacationInss: number;
-    commissionMemory?: CommissionPayMemory;
-    rgpsMemory?: CommissionInssMemory;
-    incomeTaxMemory?: CommissionIncomeTaxMemory;
-    pss: number;
-    pssEA: number;
-    funpresp: number;
-    funprespEA: number;
-    pensionMemory: PensionCalculationMemory;
-    pensionRetroMemory: PensionRetroMemory[];
-    irrf: number;
-    irEA: number;
-    irEaMemory?: IrEaMemory;
-    irEaEntryTax: Record<string, number>;
-    irEaCurrentYearKeys: string[];
-    overtimeCalculatedEntries: CalculatedOvertimeEntry[];
-    nightShiftCalculatedEntries: CalculatedNightShiftEntry[];
-    substitutionCalculatedEntries: CalculatedSubstitutionEntry[];
-    geccMemory: GeccMemory;
-    occupationalPayMemory?: OccupationalPayMemory;
-    occupationalPayMemories?: OccupationalPayMemory[];
-    aqIr: number;
-    aqPss: number;
-    gratIr: number;
-    gratPss: number;
-    vantagensIr: number;
-    vantagensPss: number;
-    abonoIr: number;
-    overtimeIr: number;
-    overtimeIrMensal: number;
-    overtimeIrEA: number;
-    overtimePss: number;
-    nightShiftIr: number;
-    nightShiftIrMensal: number;
-    nightShiftIrEA: number;
-    substitutionIr: number;
-    substitutionIrMensal: number;
-    substitutionIrEA: number;
-    substitutionPss: number;
-    total: number;
-    rubricasTax: Record<string, RubricaTaxDetail>;
-}
-
-const requireAgencyConfig = (params: IAgencyCalculationParams): CourtConfig => {
-    if (!params.agencyConfig) {
-        throw new Error('agencyConfig is required for JMU calculations.');
-    }
-    return params.agencyConfig;
-};
-
-const calculateRubricasBaseAdjustments = (rubricas: Rubrica[] = []) => {
-    return rubricas.reduce(
-        (acc, rubrica) => {
-            const valor = Number(rubrica.valor);
-            if (!Number.isFinite(valor) || valor <= 0) {
-                return acc;
-            }
-
-            const signedValor = rubrica.tipo === 'D' ? -valor : valor;
-            if (rubrica.pssCompetenciaSeparada) {
-                acc.pssEA += signedValor;
-            } else if (rubrica.incidePSS) {
-                acc.pssMensal += signedValor;
-            }
-            if (rubrica.isEA) {
-                acc.irEA += signedValor;
-            } else if (rubrica.incideIR) {
-                acc.irMensal += signedValor;
-            }
-            return acc;
-        },
-        { pssMensal: 0, pssEA: 0, irMensal: 0, irEA: 0 }
-    );
-};
-
-const getMarginalPssRate = (
-    base: number,
-    table: { faixas?: Array<{ min: number; max: number; rate: number }> }
-) => {
-    if (!table?.faixas || table.faixas.length === 0 || base <= 0) {
-        return 0;
-    }
-    const faixaAtual = [...table.faixas]
-        .sort((a, b) => a.min - b.min)
-        .find((faixa) => base >= faixa.min && base <= faixa.max);
-
-    if (faixaAtual) {
-        return faixaAtual.rate;
-    }
-
-    const ultimaFaixa = [...table.faixas].sort((a, b) => a.min - b.min).pop();
-    return ultimaFaixa?.rate ?? 0;
-};
+    resolveCommissionWithholding, type CommissionInssMemory } from './commissionCalculations';
+import { requireAgencyConfig, calculateRubricasBaseAdjustments, getMarginalPssRate, buildDeductionEaSources, type DeductionsResult } from './deductionsSupport';
+export type { DeductionsResult } from './deductionsSupport';
 
 /**
  * Calcula Deducoes (PSS, IRRF, Funpresp)
@@ -154,30 +57,7 @@ export async function calculateDeductions(
     const substitution = await calculateSubstitution(params);
     const gecc = calculateGecc(params);
     if (gecc.status === 'pending') throw new Error(`GECC: ${gecc.reason}`);
-    const eaSources: IrEaSource[] = [
-        ...occupationalPays.filter(pay => pay.tax === 'rra').map(pay => ({
-            key: occupationalRraKey(pay.entryId), value: pay.amount, competencias: pay.competenciasEA,
-        })),
-        ...gecc.entries.filter(entry => entry.isEA).map(entry => ({
-            key: `gecc:${entry.id}`, value: entry.amount, competencias: entry.competenciasEA
-        })),
-        ...overtime.entries.filter(entry => entry.isEA && !entry.excluirIR).map(entry => ({
-            key: `he:${entry.id}`, value: entry.heTotal,
-            competencias: params.overtimeEntries?.find(input => input.id === entry.id)?.competenciasEA ?? params.heCompetenciasEA
-        })),
-        ...nightShift.entries.filter(entry => entry.isEA && !entry.excluirIR && entry.valorBruto > 0).map(entry => ({
-            key: `noturno:${entry.id}`, value: entry.valorBruto,
-            competencias: params.nightShiftEntries?.find(input => input.id === entry.id)?.competenciasEA
-        })),
-        ...substitution.entries.filter(entry => entry.isEA && !entry.excluirIR).map(entry => ({
-            key: `subst:${entry.id}`, value: entry.total,
-            competencias: params.substitutionEntries?.find(input => input.id === entry.id)?.competenciasEA ?? params.substCompetenciasEA
-        })),
-        ...(params.rubricasExtras || []).filter(entry => entry.isEA).map(entry => ({
-            key: `rubrica:${entry.id}`, value: (entry.tipo === 'D' ? -1 : 1) * Number(entry.valor || 0),
-            competencias: entry.competenciasEA, deductionReference: entry.fundamentoDeducaoEA
-        }))
-    ];
+    const eaSources = buildDeductionEaSources(params, occupationalPays, gecc, overtime, nightShift, substitution);
     const classifiedEa = classifyIrEaSources(eaSources, params.irEaContext);
     if (classifiedEa.mesPagamento && classifiedEa.mesPagamento !== params.competencia) {
         throw new Error('IR-EA: alinhe o mês e ano do cabeçalho ao mês de pagamento informado.');

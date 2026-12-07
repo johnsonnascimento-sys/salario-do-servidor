@@ -1,0 +1,41 @@
+{
+  "id": "rubricas-manuais",
+  "presets": [],
+  "steps": [],
+  "card": {
+    "files": [
+      "src/components/Calculator/ManualRubricTaxOptions.tsx",
+      "src/components/Calculator/ManualRubricSummary.tsx"
+    ],
+    "entry": "src/components/Calculator/ManualRubricasSection.tsx"
+  },
+  "engine": {
+    "files": [
+      "src/services/agency/engine/modules/deductionsCalculations.ts"
+    ],
+    "entry": "src/services/agency/engine/AgencyCalculationEngine.ts"
+  },
+  "configuration": {
+    "layers": [
+      "global",
+      "power",
+      "org"
+    ],
+    "files": [
+      "src/services/config/mapEffectiveConfig.ts"
+    ]
+  },
+  "state": [
+    "src/services/agency/adapters/stateToParams.ts",
+    "src/utils/calculatorState.ts"
+  ],
+  "result": [
+    "src/utils/calculatorResultRows.ts",
+    "src/utils/payslipTaxDetails.ts"
+  ],
+  "rule": "src/docs/regras/RUBRICAS_MANUAIS.md",
+  "tests": [
+    "scripts/test-manual-rubricas-pension.mjs",
+    "scripts/test-ir-ea-ui.mjs"
+  ]
+}

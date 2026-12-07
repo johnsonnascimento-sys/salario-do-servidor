@@ -2,21 +2,19 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { Plus, CheckCircle2 } from 'lucide-react';
 import { Rubrica, RubricaTaxDetail, PrevidenciaComplementarConfig } from '../../types';
 import { PresetGrossSummary } from './PresetGrossSummary';
-import { PresetGrossLine } from './dynamicPayrollForm.helpers';
 import { formatCurrency } from '../../utils/calculations';
 import type { PensionMemory, PensionParticipation, PensionRetroEntry } from '../../types/pension';
 import { getPensionRubricDistribution } from '../../services/agency/engine/modules/pensionPending';
 import { SharedPensionSummary } from './SharedPensionSummary';
-import { PensionRubricFields } from './PensionRubricFields';
 import { resolvePensionRubricRule } from '../../services/agency/engine/modules/pensionCatalog';
-import { IrEaCompetencias, getDefaultEaCompetencia } from './IrEaCompetencias';
-import { funprespCheckboxClass, FunprespAdjustment, IR_OPTIONS, IR_SUMMARY, PSS_OPTIONS, TaxAdjustmentPanel, TaxChoices } from './TaxAdjustmentPanel';
 import { CalculatorCardHeading } from './CalculatorCardHeading';
 import { AtsValueFields } from './AtsValueFields';
 import type { getAtsCalculationContext } from '../../services/agency/engine/modules/atsCalculations';
 import { RubricCardHeading } from './RubricCardHeading';
 import { RubricEditorDialog } from './RubricEditorDialog';
 import { calculatorTargetClass } from './hooks/useCalculatorTargetFocus';
+import { ManualRubricTaxOptions } from './ManualRubricTaxOptions';
+import { getManualRubricLines, ManualRubricNotices } from './ManualRubricSummary';
 
 const VPNI_DESCRIPTIONS = ['VPNI — Lei nº 9.527/1997', 'VPNI — decisão judicial'];
 
@@ -96,7 +94,7 @@ export const ManualRubricasSection: React.FC<ManualRubricasSectionProps> = ({
     updateRubrica,
     toPositiveNumber,
     editor
-}) => {
+}: ManualRubricasSectionProps) => {
     const vpniId = useId();
     const [expandedTaxPanels, setExpandedTaxPanels] = useState<Record<string, boolean>>({});
     const goToHistoricalPension = () => {
@@ -137,46 +135,7 @@ export const ManualRubricasSection: React.FC<ManualRubricasSectionProps> = ({
     }, [pendingSignature]);
 
 
-    const getRubricaLines = (rubrica: Rubrica, index: number): PresetGrossLine[] => {
-        const valor = Number(rubrica.valor) || 0;
-        if (rubrica.tipo === 'D') {
-            return [{ label: 'Total do desconto', value: valor, isDiscount: true }];
-        }
-
-        const label = (rubrica.descricao || '').trim() || `Crédito #${index + 1}`;
-        const tax = calculationReady ? rubricasTax?.[rubrica.id] : undefined;
-        const sharedPension = Boolean(
-            rubrica.incideFunpresp &&
-            (rubrica.funprespCompetenciaSeparada || funprespParticipacao !== 'nao')
-        );
-        const sharedHistoricalPss = Boolean(rubrica.pssCompetenciaSeparada);
-        const sharedInss = pensionMode === 'rgps' && rubrica.incideINSS === true;
-        const lines: PresetGrossLine[] = [
-            { label: `${label} Bruto`, value: valor }
-        ];
-
-        if (tax) {
-            const isRra = rubrica.isEA && !irEaCurrentYearKeys?.includes(`rubrica:${rubrica.id}`);
-            const ir = isRra ? (irEaEntryTax?.[`rubrica:${rubrica.id}`] ?? 0) : tax.ir;
-            if (ir > 0) {
-                const irLabel = isRra ? `Desconto IR-EA (${label})` : `Desconto IR (${label})`;
-                lines.push({ label: irLabel, value: ir, isDiscount: true });
-                if (!isRra && tax.irMarginal !== undefined && Math.abs(tax.irMarginal - ir) > 0.001) {
-                    lines.push({ label: `Acréscimo efetivo no IR da folha (${label})`, value: tax.irMarginal, isDiscount: false });
-                }
-            }
-            if (tax.pss > 0 && !sharedHistoricalPss) {
-                lines.push({ label: `Desconto PSS (${label})`, value: tax.pss, isDiscount: true });
-            }
-            if (!sharedPension && !sharedHistoricalPss && !sharedInss && !(tax.funpresp > 0)) {
-                lines.push({ label: `${label} Líquido`, value: tax.liquido, cardAmount: 'net' });
-            }
-        } else if (calculationReady && !sharedInss) {
-            lines.push({ label: `${label} Líquido`, value: valor });
-        }
-
-        return lines;
-    };
+    const summaryOptions = { calculationReady, rubricasTax, pensionMode, funprespParticipacao, irEaCurrentYearKeys, irEaEntryTax };
 
     const filteredRubricas = rubricas.filter(rubrica => rubrica.tipo === mode);
 
@@ -185,10 +144,6 @@ export const ManualRubricasSection: React.FC<ManualRubricasSectionProps> = ({
             {entries.map((rubrica, index) => {
                 const groupedVpni = Boolean(addVpni && rubrica.vantagemPessoal === 'VPNI');
                 const fixedTitle = fixedTitles?.get(rubrica.id);
-                const historical = Boolean(
-                    rubrica.pssCompetenciaSeparada ||
-                    (rubrica.incideFunpresp && rubrica.funprespCompetenciaSeparada)
-                );
                 const classification = classifications[rubrica.id];
 
                 const taxOpen = expandedTaxPanels[rubrica.id] ?? (!fixedTitle &&
@@ -283,161 +238,23 @@ export const ManualRubricasSection: React.FC<ManualRubricasSectionProps> = ({
                         />
                     </div>
                 );
-                const irRegime = rubrica.isEA ? 'rra' : rubrica.incideIR ? 'mensal' : 'excluir';
-                const eaCompetencias = rubrica.isEA && (
-                    <IrEaCompetencias
-                        compact
-                        tipo="rubrica"
-                        value={rubrica.competenciasEA}
-                        onChange={competencias => updateRubrica(rubrica.id, 'competenciasEA', competencias)}
-                        styles={styles}
-                        competenciaReferencia={competenciaReferencia}
-                    />
-                );
-                const funprespInclusion = (
-                    <label className={styles.checkboxLabel}>
-                        <input
-                            type="checkbox"
-                            className={funprespCheckboxClass}
-                            checked={Boolean(rubrica.incideFunpresp)}
-                            disabled={
-                                !historical &&
-                                ((classification === 'obrigatoria' && Boolean(rubrica.incideFunpresp)) ||
-                                    (classification === 'excluida' && !rubrica.incideFunpresp))
-                            }
-                            onChange={e => updateRubrica(rubrica.id, 'incideFunpresp', e.target.checked)}
-                        />
-                        <span>{isCredito ? 'Incluir na base da Funpresp' : 'Deduzir da base da Funpresp'}</span>
-                    </label>
-                );
-                const funprespHistory = (
-                    <label className={styles.checkboxLabel}>
-                        <input
-                            type="checkbox"
-                            className="h-4 w-4 shrink-0 accent-secondary-800 dark:accent-secondary-400"
-                            checked={Boolean(rubrica.funprespCompetenciaSeparada)}
-                            onChange={e => updateRubrica(rubrica.id, 'funprespCompetenciaSeparada', e.target.checked)}
-                        />
-                        <span>Funpresp por competência original retroativa</span>
-                    </label>
-                );
-                const pensionFields = (
-                    <PensionRubricFields
-                        rubrica={rubrica}
-                        competencia={competencia}
-                        config={pensionConfig}
-                        styles={styles}
-                        updateRubrica={updateRubrica}
-                    />
-                );
-                const showFunpresp = Boolean(
-                    rubrica.incideFunpresp || rubrica.funprespCompetenciaSeparada || rubrica.pensionRubricId ||
-                    rubrica.pensionOptionDate || rubrica.pensionOptionReference || rubrica.pensionOptionAmountConfirmed ||
-                    (isCredito && rubrica.valor > 0 && (funprespParticipacao !== 'nao' || rubrica.pssCompetenciaSeparada))
-                );
-                const pssRegime = rubrica.pssCompetenciaSeparada ? 'original' : rubrica.incidePSS ? 'mensal' : 'excluir';
-                const pssSummary = pensionMode === 'rgps' ? (rubrica.incideINSS ? 'INSS mensal' : 'Sem INSS')
-                    : pensionMode === 'external' ? 'Previdência informada na folha'
-                    : pssRegime === 'original' ? 'PSS por competência original' : pssRegime === 'mensal' ? 'PSS mensal' : 'Sem PSS';
                 const taxOptions = (
-                    <TaxAdjustmentPanel open={Boolean(taxOpen)} summary={`${IR_SUMMARY[irRegime]} · ${pssSummary}`}
+                    <ManualRubricTaxOptions rubrica={rubrica} styles={styles} taxOpen={Boolean(taxOpen)}
+                        pensionMode={pensionMode} funprespParticipacao={funprespParticipacao}
+                        classification={classification} competencia={competencia} competenciaReferencia={competenciaReferencia}
+                        pensionConfig={pensionConfig} updateRubrica={updateRubrica} goToHistoricalPension={goToHistoricalPension}
                         onToggle={open => setExpandedTaxPanels(previous => previous[rubrica.id] === open
-                            ? previous : { ...previous, [rubrica.id]: open })}>
-                        <TaxChoices title={isCredito ? 'Imposto de Renda (IR)' : 'Dedução na base do Imposto de Renda (IR)'}
-                            name={`manual-tributacao-${rubrica.id}`} value={irRegime}
-                            options={IR_OPTIONS} onChange={value => {
-                                updateRubrica(rubrica.id, 'isEA', value === 'rra');
-                                updateRubrica(rubrica.id, 'incideIR', value === 'mensal');
-                                if (isCredito && value === 'rra' && !rubrica.competenciasEA?.length) {
-                                    updateRubrica(rubrica.id, 'competenciasEA', [getDefaultEaCompetencia(competenciaReferencia)]);
-                                }
-                            }} />
-                        {eaCompetencias}
-                        {!isCredito && rubrica.isEA && (
-                            <label className={styles.label}>
-                                Fundamento e referência documental da dedução em RRA
-                                <input type="text" required className={styles.input}
-                                    value={rubrica.fundamentoDeducaoEA ?? ''}
-                                    onChange={event => updateRubrica(rubrica.id, 'fundamentoDeducaoEA', event.target.value)} />
-                            </label>
-                        )}
-                        {pensionMode === 'rgps' && <label className={styles.checkboxLabel}>
-                            <input type="checkbox" className={styles.checkbox} checked={Boolean(rubrica.incideINSS)}
-                                onChange={event => updateRubrica(rubrica.id, 'incideINSS', event.target.checked)} />
-                            <span>{isCredito ? 'Incluir na base do INSS mensal' : 'Deduzir da base do INSS mensal'}</span>
-                        </label>}
-                        {pensionMode === 'external' && <p className="text-body-xs">A contribuição previdenciária desta folha é informada na etapa Previdência.</p>}
-                        {pensionMode === 'rpps' && <><TaxChoices title={isCredito ? 'Previdência (PSS)' : 'Dedução na base da Previdência (PSS)'}
-                            name={`manual-pss-${rubrica.id}`} value={pssRegime}
-                            options={PSS_OPTIONS} onChange={value => {
-                                updateRubrica(rubrica.id, 'incidePSS', value === 'mensal');
-                                if (Boolean(rubrica.pssCompetenciaSeparada) !== (value === 'original')) {
-                                    updateRubrica(rubrica.id, 'pssCompetenciaSeparada', value === 'original');
-                                }
-                            }} />
-                        {pssRegime === 'original' && (
-                            <a className="inline-flex min-h-11 items-center text-body-xs font-semibold underline"
-                                href="#pension-retro-form" onClick={goToHistoricalPension}>
-                                Distribuir PSS por competência original
-                            </a>
-                        )}
-                        <FunprespAdjustment expanded={showFunpresp}>
-                            {pensionFields}
-                            {funprespInclusion}
-                            {(rubrica.incideFunpresp || rubrica.funprespCompetenciaSeparada) && funprespHistory}
-                            {rubrica.incideFunpresp && rubrica.funprespCompetenciaSeparada && pssRegime !== 'original' && (
-                                <a className="inline-flex min-h-11 items-center text-body-xs font-semibold underline"
-                                    href="#pension-retro-form" onClick={goToHistoricalPension}>
-                                    Distribuir Funpresp por competência original
-                                </a>
-                            )}
-                        </FunprespAdjustment></>}
-                    </TaxAdjustmentPanel>
+                            ? previous : { ...previous, [rubrica.id]: open })} />
                 );
                 const calculationNotices = (
-                    <>
-                        {pensionMode === 'rgps' && rubrica.tipo === 'C' && rubrica.incideINSS && <p className="text-body-xs text-neutral-600 dark:text-neutral-300">
-                            A contribuição ao INSS é apurada em conjunto na folha. Confira o desconto total no resultado.
-                        </p>}
-                        {pensionMode === 'rpps' && (rubrica.pssCompetenciaSeparada || (rubrica.incideFunpresp && rubrica.funprespCompetenciaSeparada)) && (
-                            <div className="text-body-xs text-neutral-600 dark:text-neutral-300">
-                                <p>Apuração por competência: {formatCurrency(distributed[rubrica.id] ?? 0)} de {formatCurrency(Number(rubrica.valor) || 0)} distribuídos.</p>
-                                {!calculationReady && <p>A distribuição, por si só, não conclui a apuração previdenciária.</p>}
-                                {!fixedTitle && <a className="font-semibold underline" href="#pension-retro-form" onClick={goToHistoricalPension}>Apurar por competência</a>}
-                            </div>
-                        )}
-
-                        {pensionMode === 'rpps' && rubrica.incideFunpresp && !rubrica.funprespCompetenciaSeparada && funprespParticipacao !== 'nao' && (
-                            <p className="text-body-xs text-neutral-600 dark:text-neutral-300">
-                                {isCredito ? 'Esta rubrica integra a base compartilhada da Funpresp mensal.' : 'Esta rubrica reduz a base compartilhada da Funpresp mensal.'}
-                                {' '}Confira a contribuição no resumo previdenciário.
-                            </p>
-                        )}
-
-                        {pensionMode === 'rpps' && rubrica.tipo === 'C' && (rubrica.pssCompetenciaSeparada || (rubrica.incideFunpresp &&
-                            (rubrica.funprespCompetenciaSeparada || funprespParticipacao !== 'nao'))) && (
-                            <p className="text-body-xs text-neutral-600 dark:text-neutral-300">
-                                Líquido individual não apurado: consulte as contribuições previdenciárias no resumo compartilhado.
-                            </p>
-                        )}
-
-                        {rubrica.tipo === 'C' && (!fixedTitle || rubrica.valor > 0) && !calculationReady && (
-                            <p role="status" className="text-body-xs text-neutral-600 dark:text-neutral-300">
-                                Resumo de descontos e líquido indisponível enquanto o cálculo não for concluído.
-                            </p>
-                        )}
-
-                        {rubrica.tipo === 'C' && (!fixedTitle || rubrica.valor > 0) && calculationReady && (!rubricasTax?.[rubrica.id] || (rubricasTax[rubrica.id].funpresp > 0)) && (
-                            <p role="status" className="text-body-xs text-neutral-600 dark:text-neutral-300">
-                                Líquido individual indisponível para esta rubrica. Confira o cálculo atualizado da folha.
-                            </p>
-                        )}
-                    </>
+                    <ManualRubricNotices rubrica={rubrica} fixedTitle={fixedTitle} rubricasTax={rubricasTax}
+                        calculationReady={calculationReady} pensionMode={pensionMode} funprespParticipacao={funprespParticipacao}
+                        distributedValue={distributed[rubrica.id] ?? 0} goToHistoricalPension={goToHistoricalPension} />
                 );
 
                 if (fixedTitle) {
                     const lines = calculationReady && rubrica.valor > 0
-                        ? getRubricaLines(rubrica, index)
+                        ? getManualRubricLines(rubrica, index, summaryOptions)
                         : [{ label: `${rubrica.descricao?.trim() || fixedTitle} Bruto`, value: rubrica.valor }];
 
                     return (
@@ -509,7 +326,7 @@ export const ManualRubricasSection: React.FC<ManualRubricasSectionProps> = ({
                 const remove = { label: `Remover ${title}`, onClick: () => removeRubrica(rubrica.id) };
                 const cardId = `manual-rubrica-${rubrica.id}`;
                 const editorId = `manual-editor-${rubrica.id}`;
-                const lines = calculationReady ? getRubricaLines(rubrica, index) : [];
+                const lines = calculationReady ? getManualRubricLines(rubrica, index, summaryOptions) : [];
                 const editorContent = (
                     <div id={editor ? undefined : editorId} className="space-y-3.5">
                         {/* Indicadores de incidência do lançamento */}
