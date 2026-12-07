@@ -1,3 +1,7 @@
+## Levantamento para o simulador do STJ — 06/12/2026
+
+- Registra as fontes oficiais, as regras locais a conferir e as dependências de cálculo e cadastro normativo para a futura ativação. A ficha do STJ permanece em preparação.
+
 ## Correção das suítes de GAACTA e pensão alimentícia — 06/12/2026
 
 - Os testes verificam os destinos dos cards no catálogo e na busca. A cobertura da licença de Bagé inclui vigência, dias fracionados, composição própria e compatibilidade com campos antigos.
