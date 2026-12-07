@@ -1,0 +1,12 @@
+{
+  "org_slug": "tre-df",
+  "org_name": "Tribunal Regional Eleitoral do Distrito Federal",
+  "short_name": "TRE-DF",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça Eleitoral (DF) — em preparação",
+  "display_order": 407,
+  "configuration": {}
+}

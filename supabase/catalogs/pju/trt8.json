@@ -1,0 +1,12 @@
+{
+  "org_slug": "trt8",
+  "org_name": "Tribunal Regional do Trabalho da 8ª Região",
+  "short_name": "TRT-8",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça do Trabalho da 8ª Região — em preparação",
+  "display_order": 308,
+  "configuration": {}
+}

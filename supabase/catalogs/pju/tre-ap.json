@@ -1,0 +1,12 @@
+{
+  "org_slug": "tre-ap",
+  "org_name": "Tribunal Regional Eleitoral do Amapá",
+  "short_name": "TRE-AP",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça Eleitoral (AP) — em preparação",
+  "display_order": 403,
+  "configuration": {}
+}

@@ -1,0 +1,12 @@
+{
+  "org_slug": "tre-mt",
+  "org_name": "Tribunal Regional Eleitoral de Mato Grosso",
+  "short_name": "TRE-MT",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça Eleitoral (MT) — em preparação",
+  "display_order": 411,
+  "configuration": {}
+}

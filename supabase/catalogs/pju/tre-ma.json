@@ -1,0 +1,12 @@
+{
+  "org_slug": "tre-ma",
+  "org_name": "Tribunal Regional Eleitoral do Maranhão",
+  "short_name": "TRE-MA",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça Eleitoral (MA) — em preparação",
+  "display_order": 410,
+  "configuration": {}
+}

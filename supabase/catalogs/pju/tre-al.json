@@ -1,0 +1,12 @@
+{
+  "org_slug": "tre-al",
+  "org_name": "Tribunal Regional Eleitoral de Alagoas",
+  "short_name": "TRE-AL",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça Eleitoral (AL) — em preparação",
+  "display_order": 402,
+  "configuration": {}
+}

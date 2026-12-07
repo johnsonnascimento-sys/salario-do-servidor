@@ -1,0 +1,12 @@
+{
+  "org_slug": "trf4",
+  "org_name": "Tribunal Regional Federal da 4ª Região",
+  "short_name": "TRF-4",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça Federal de 1º e 2º graus da 4ª Região — em preparação",
+  "display_order": 204,
+  "configuration": {}
+}

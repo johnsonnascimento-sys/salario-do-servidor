@@ -1,0 +1,12 @@
+{
+  "org_slug": "trt3",
+  "org_name": "Tribunal Regional do Trabalho da 3ª Região",
+  "short_name": "TRT-3",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça do Trabalho da 3ª Região — em preparação",
+  "display_order": 303,
+  "configuration": {}
+}

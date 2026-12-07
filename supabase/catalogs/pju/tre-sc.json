@@ -1,0 +1,12 @@
+{
+  "org_slug": "tre-sc",
+  "org_name": "Tribunal Regional Eleitoral de Santa Catarina",
+  "short_name": "TRE-SC",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça Eleitoral (SC) — em preparação",
+  "display_order": 424,
+  "configuration": {}
+}

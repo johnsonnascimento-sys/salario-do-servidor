@@ -1,0 +1,12 @@
+{
+  "org_slug": "trf2",
+  "org_name": "Tribunal Regional Federal da 2ª Região",
+  "short_name": "TRF-2",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça Federal de 1º e 2º graus da 2ª Região — em preparação",
+  "display_order": 202,
+  "configuration": {}
+}

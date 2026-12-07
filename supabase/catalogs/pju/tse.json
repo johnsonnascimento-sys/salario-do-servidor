@@ -1,0 +1,12 @@
+{
+  "org_slug": "tse",
+  "org_name": "Tribunal Superior Eleitoral",
+  "short_name": "TSE",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça Eleitoral — Tribunal Superior em preparação",
+  "display_order": 150,
+  "configuration": {}
+}

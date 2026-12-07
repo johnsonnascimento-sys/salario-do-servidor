@@ -1,0 +1,12 @@
+{
+  "org_slug": "mpt",
+  "org_name": "Ministério Público do Trabalho",
+  "short_name": "MPT",
+  "power_name": "MPU",
+  "sphere": "federal",
+  "branch": "mpu",
+  "status": "coming_soon",
+  "description": "Ministério Público da União — ramo Trabalhista em preparação",
+  "display_order": 502,
+  "configuration": {}
+}

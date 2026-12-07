@@ -1,0 +1,12 @@
+{
+  "org_slug": "tre-mg",
+  "org_name": "Tribunal Regional Eleitoral de Minas Gerais",
+  "short_name": "TRE-MG",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça Eleitoral (MG) — em preparação",
+  "display_order": 413,
+  "configuration": {}
+}

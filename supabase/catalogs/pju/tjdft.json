@@ -1,0 +1,12 @@
+{
+  "org_slug": "tjdft",
+  "org_name": "Tribunal de Justiça do Distrito Federal e dos Territórios",
+  "short_name": "TJDFT",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Tribunal mantido pela União — em preparação",
+  "display_order": 160,
+  "configuration": {}
+}

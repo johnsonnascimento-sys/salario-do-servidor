@@ -1,0 +1,12 @@
+{
+  "org_slug": "tre-rj",
+  "org_name": "Tribunal Regional Eleitoral do Rio de Janeiro",
+  "short_name": "TRE-RJ",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça Eleitoral (RJ) — em preparação",
+  "display_order": 419,
+  "configuration": {}
+}

@@ -1,0 +1,12 @@
+{
+  "org_slug": "stj",
+  "org_name": "Superior Tribunal de Justiça",
+  "short_name": "STJ",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Tribunal Superior do Poder Judiciário da União — em preparação",
+  "display_order": 110,
+  "configuration": {}
+}

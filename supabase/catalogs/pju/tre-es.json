@@ -1,0 +1,12 @@
+{
+  "org_slug": "tre-es",
+  "org_name": "Tribunal Regional Eleitoral do Espírito Santo",
+  "short_name": "TRE-ES",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça Eleitoral (ES) — em preparação",
+  "display_order": 408,
+  "configuration": {}
+}

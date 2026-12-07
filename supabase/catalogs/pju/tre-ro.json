@@ -1,0 +1,12 @@
+{
+  "org_slug": "tre-ro",
+  "org_name": "Tribunal Regional Eleitoral de Rondônia",
+  "short_name": "TRE-RO",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça Eleitoral (RO) — em preparação",
+  "display_order": 422,
+  "configuration": {}
+}

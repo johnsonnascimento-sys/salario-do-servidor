@@ -1,0 +1,12 @@
+{
+  "org_slug": "tre-am",
+  "org_name": "Tribunal Regional Eleitoral do Amazonas",
+  "short_name": "TRE-AM",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça Eleitoral (AM) — em preparação",
+  "display_order": 404,
+  "configuration": {}
+}

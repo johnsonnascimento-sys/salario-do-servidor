@@ -1,0 +1,12 @@
+{
+  "org_slug": "tre-go",
+  "org_name": "Tribunal Regional Eleitoral de Goiás",
+  "short_name": "TRE-GO",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça Eleitoral (GO) — em preparação",
+  "display_order": 409,
+  "configuration": {}
+}

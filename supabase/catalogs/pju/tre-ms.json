@@ -1,0 +1,12 @@
+{
+  "org_slug": "tre-ms",
+  "org_name": "Tribunal Regional Eleitoral de Mato Grosso do Sul",
+  "short_name": "TRE-MS",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça Eleitoral (MS) — em preparação",
+  "display_order": 412,
+  "configuration": {}
+}

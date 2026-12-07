@@ -1,0 +1,12 @@
+{
+  "org_slug": "tre-pb",
+  "org_name": "Tribunal Regional Eleitoral da Paraíba",
+  "short_name": "TRE-PB",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça Eleitoral (PB) — em preparação",
+  "display_order": 415,
+  "configuration": {}
+}

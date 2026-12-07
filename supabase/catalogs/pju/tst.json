@@ -1,0 +1,12 @@
+{
+  "org_slug": "tst",
+  "org_name": "Tribunal Superior do Trabalho",
+  "short_name": "TST",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça do Trabalho — Tribunal Superior em preparação",
+  "display_order": 130,
+  "configuration": {}
+}

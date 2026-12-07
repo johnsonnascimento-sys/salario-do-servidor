@@ -1,0 +1,12 @@
+{
+  "org_slug": "trt14",
+  "org_name": "Tribunal Regional do Trabalho da 14ª Região",
+  "short_name": "TRT-14",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça do Trabalho da 14ª Região — em preparação",
+  "display_order": 314,
+  "configuration": {}
+}

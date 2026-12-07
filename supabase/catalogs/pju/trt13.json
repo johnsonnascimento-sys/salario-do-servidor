@@ -1,0 +1,12 @@
+{
+  "org_slug": "trt13",
+  "org_name": "Tribunal Regional do Trabalho da 13ª Região",
+  "short_name": "TRT-13",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça do Trabalho da 13ª Região — em preparação",
+  "display_order": 313,
+  "configuration": {}
+}

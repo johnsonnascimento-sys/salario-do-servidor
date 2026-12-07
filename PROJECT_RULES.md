@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 06/12/2026 21:15
+Atualizado em: 06/12/2026 21:50
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -20,6 +20,7 @@ Este documento é o ponto de entrada para as regras do projeto. As páginas do �
 1. A descoberta de orgaos na Home e no roteamento consome a view leve `public_org_catalog` (colunas `org_slug`, `org_name`, `short_name`, `power_name`, `sphere`, `branch`, `status`, `description`, `display_order`), sem trafegar o JSONB `configuration`.
 2. O campo `status` em `org_config` aceita `'active' | 'beta' | 'coming_soon'`; orgaos `'coming_soon'` exibem selo discreto "Em breve" no catalogo e bloqueiam o carregamento do simulador com `OrgComingSoonError`.
 3. Nenhuma trava hardcoded de slugs (`ALLOWED_ORGS`, `isJmu`, `isCjf`, `['jmu', 'stm']`, etc.) pode ser adicionada em rotas, UI, adaptadores ou modulos do motor: variacoes normativas ou de interface devem ser resolvidas exclusivamente via `org_capabilities` e `resolveOrgCapabilities()` em `src/services/config/orgCapabilities.ts`.
+4. O cadastro versionado em Git segue o modelo híbrido `supabase/catalogs/<branch>/<org_slug>.json` (documentado em `supabase/catalogs/README.md`), com validacao via `npm run catalog:validate`, envio protegido e idempotente via `npm run catalog:push` (sem sobrescrever `configuration`/`status` de órgãos `active` sem `--force-active`) e exportacao bidirecional a partir do Painel Admin via `npm run catalog:pull`.
 
 ### 2.1 Hierarquia de configuracao
 
@@ -129,7 +130,7 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 
 ## 6. Regras de manutencao e extensao
 
-1. Novo orgao: criar em `org_config` com `power_name` correto e overrides minimos.
+1. Novo orgao: criar em `org_config` com `power_name` correto e overrides minimos, mantendo a ficha curta correspondente em `supabase/catalogs/<branch>/<org_slug>.json` validada por `npm run catalog:validate` (ou sincronizada com `catalog:push` / `catalog:pull`).
 2. Novo poder/carreira: adicionar chaves necessarias em `power_config`.
 3. Nova regra global: adicionar em `global_config`.
 4. Antes de codar regra nova, verificar se ela ja pode ser resolvida por configuracao.

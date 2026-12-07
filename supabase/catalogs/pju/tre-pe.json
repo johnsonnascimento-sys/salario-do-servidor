@@ -1,0 +1,12 @@
+{
+  "org_slug": "tre-pe",
+  "org_name": "Tribunal Regional Eleitoral de Pernambuco",
+  "short_name": "TRE-PE",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça Eleitoral (PE) — em preparação",
+  "display_order": 417,
+  "configuration": {}
+}

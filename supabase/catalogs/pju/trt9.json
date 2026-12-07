@@ -1,0 +1,12 @@
+{
+  "org_slug": "trt9",
+  "org_name": "Tribunal Regional do Trabalho da 9ª Região",
+  "short_name": "TRT-9",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça do Trabalho da 9ª Região — em preparação",
+  "display_order": 309,
+  "configuration": {}
+}

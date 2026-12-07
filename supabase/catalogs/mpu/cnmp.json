@@ -1,0 +1,12 @@
+{
+  "org_slug": "cnmp",
+  "org_name": "Conselho Nacional do Ministério Público",
+  "short_name": "CNMP",
+  "power_name": "MPU",
+  "sphere": "federal",
+  "branch": "mpu",
+  "status": "coming_soon",
+  "description": "Controle administrativo e financeiro do Ministério Público — em preparação",
+  "display_order": 505,
+  "configuration": {}
+}

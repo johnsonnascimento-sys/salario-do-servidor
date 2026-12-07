@@ -1,0 +1,12 @@
+{
+  "org_slug": "tre-ac",
+  "org_name": "Tribunal Regional Eleitoral do Acre",
+  "short_name": "TRE-AC",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça Eleitoral (AC) — em preparação",
+  "display_order": 401,
+  "configuration": {}
+}

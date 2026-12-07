@@ -1,3 +1,11 @@
+## Onda 4: Pipeline Híbrido `supabase/catalogs/` e Lote Inicial PJU/MPU — 06/12/2026
+
+- Contrato padronizado de fichas curtas em `supabase/catalogs/<poder>/<slug>.json` e guia operacional do fluxo híbrido (Git ↔ Painel Admin) em `supabase/catalogs/README.md`, mantendo `org_config.configuration` restrito a overrides locais e `org_capabilities`.
+- Pipeline idempotente em `scripts/catalog/` (`catalogSchema.mjs`, `catalogIo.mjs`, `validate-catalog.mjs`, `push-catalog.mjs`, `pull-catalog.mjs`) e comandos npm `catalog:validate`, `catalog:push` (com `--dry-run`, `--slug`, `--branch` e proteção contra sobrescrita de órgãos `active` sem `--force-active`) e `catalog:pull`.
+- Lote inicial federal de 71 órgãos em `supabase/catalogs/pju/` (66 fichas: `jmu` e `cjf` `active` canônicas com `org_capabilities`, mais 64 `coming_soon` cobrindo STF, STJ, CNJ, TST, CSJT, TSE, TJDFT, TRF1–TRF6, TRT1–TRT24 e TRE-AC–TRE-TO) e `supabase/catalogs/mpu/` (5 fichas `coming_soon`: MPF, MPT, MPM, MPDFT e CNMP).
+- Migration idempotente `supabase/migrations/20261206140000_seed_pju_mpu_catalog_coming_soon.sql` para semear os 69 órgãos `coming_soon` em `public.org_config` preservando integralmente órgãos `active`/`beta` existentes.
+- Suíte `npm run test:catalog-pipeline` (`scripts/test-catalog-pipeline.mjs`) e integração de `catalog:validate` + `test:catalog-pipeline` no workflow `.github/workflows/calculator_modules.yml`.
+
 ## Onda 3: Destravamento Multi-Órgãos Data-Driven e Nova Home — 06/12/2026
 
 - Migration `supabase/migrations/20261206120000_org_catalog_and_capabilities.sql` adicionando metadados de catálogo (`sphere`, `branch`, `status`, `short_name`, `description`, `display_order`) em `org_config`, backfill idempotente de `org_capabilities` para JMU e CJF sem sobrescrever regras existentes, e a view pública leve `public_org_catalog` (sem `configuration`, com leitura para `anon`/`authenticated`).

@@ -1,0 +1,12 @@
+{
+  "org_slug": "cnj",
+  "org_name": "Conselho Nacional de Justiça",
+  "short_name": "CNJ",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Órgão de controle administrativo e financeiro do Judiciário — em preparação",
+  "display_order": 120,
+  "configuration": {}
+}

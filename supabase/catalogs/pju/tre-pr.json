@@ -1,0 +1,12 @@
+{
+  "org_slug": "tre-pr",
+  "org_name": "Tribunal Regional Eleitoral do Paraná",
+  "short_name": "TRE-PR",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça Eleitoral (PR) — em preparação",
+  "display_order": 416,
+  "configuration": {}
+}

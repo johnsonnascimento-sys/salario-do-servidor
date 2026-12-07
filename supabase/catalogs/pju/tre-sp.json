@@ -1,0 +1,12 @@
+{
+  "org_slug": "tre-sp",
+  "org_name": "Tribunal Regional Eleitoral de São Paulo",
+  "short_name": "TRE-SP",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça Eleitoral (SP) — em preparação",
+  "display_order": 425,
+  "configuration": {}
+}

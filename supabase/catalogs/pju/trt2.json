@@ -1,0 +1,12 @@
+{
+  "org_slug": "trt2",
+  "org_name": "Tribunal Regional do Trabalho da 2ª Região",
+  "short_name": "TRT-2",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça do Trabalho da 2ª Região — em preparação",
+  "display_order": 302,
+  "configuration": {}
+}

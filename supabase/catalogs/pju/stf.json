@@ -1,0 +1,12 @@
+{
+  "org_slug": "stf",
+  "org_name": "Supremo Tribunal Federal",
+  "short_name": "STF",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Suprema Corte do Poder Judiciário — em preparação para a esfera federal",
+  "display_order": 100,
+  "configuration": {}
+}

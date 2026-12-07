@@ -1,0 +1,12 @@
+{
+  "org_slug": "mpf",
+  "org_name": "Ministério Público Federal",
+  "short_name": "MPF",
+  "power_name": "MPU",
+  "sphere": "federal",
+  "branch": "mpu",
+  "status": "coming_soon",
+  "description": "Ministério Público da União — ramo Federal em preparação",
+  "display_order": 501,
+  "configuration": {}
+}

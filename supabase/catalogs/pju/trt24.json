@@ -1,0 +1,12 @@
+{
+  "org_slug": "trt24",
+  "org_name": "Tribunal Regional do Trabalho da 24ª Região",
+  "short_name": "TRT-24",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça do Trabalho da 24ª Região — em preparação",
+  "display_order": 324,
+  "configuration": {}
+}

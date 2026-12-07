@@ -1,0 +1,12 @@
+{
+  "org_slug": "trf3",
+  "org_name": "Tribunal Regional Federal da 3ª Região",
+  "short_name": "TRF-3",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça Federal de 1º e 2º graus da 3ª Região — em preparação",
+  "display_order": 203,
+  "configuration": {}
+}

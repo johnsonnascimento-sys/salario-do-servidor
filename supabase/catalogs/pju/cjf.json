@@ -1,0 +1,85 @@
+{
+  "org_slug": "cjf",
+  "org_name": "Justiça Federal (CJF e TRFs)",
+  "short_name": "CJF / TRFs",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "active",
+  "description": "Simulador completo para servidores do Conselho da Justiça Federal e TRFs",
+  "display_order": 20,
+  "configuration": {
+    "org_capabilities": {
+      "dailies": {
+        "embarkationMode": "segments",
+        "defaultAssistedAuthority": "desembargador_trf",
+        "assistedAuthorities": [
+          {
+            "id": "desembargador_trf",
+            "label": "Desembargador Federal / Membro de TRF"
+          },
+          {
+            "id": "juiz_federal",
+            "label": "Juiz Federal / Substituto"
+          },
+          {
+            "id": "ministro_cjf",
+            "label": "Ministro / Membro do CJF"
+          }
+        ]
+      },
+      "overtime": {
+        "defaultWeeklyHours": 40,
+        "defaultDivisor": 200,
+        "monthlyHourCap": 44,
+        "normBadgePrefix": "Res. CJF Nº 4/2008",
+        "formulaLabel": "Res. CJF 4/2008, art. 46: (Jornada ÷ 6) × 30",
+        "helpNormReference": "art. 46 da Resolução CJF nº 4/2008",
+        "nightOvertimeNormReference": "art. 51, caput, §§ 1º e 2º, da Resolução CJF nº 4/2008",
+        "gaactaIncompatibilityReference": "Res. STM nº 397/2026, art. 6º",
+        "customWeeklyHoursLabel": "Outra jornada personalizada..."
+      },
+      "nightShiftHelp": {
+        "normProfile": "cjf",
+        "commissionBlockTitle": "Vedado para titular de FC ou CJ (Art. 52 da Resolução CJF nº 4/2008)",
+        "commissionBlockMessage": "Na Justiça Federal, não é permitido o pagamento de adicional noturno a servidor que exerça cargo em comissão ou função comissionada. O cálculo continua liberado para fins de simulação."
+      },
+      "transportIndemnity": {
+        "allowCommissionedAdHoc": false,
+        "eligibilityHelpText": "Destinada ao Analista Judiciário, Área Judiciária, especialidade Oficial de Justiça Avaliador Federal. Exclua férias, licenças, afastamentos e dias usados no cálculo de diárias. É vedado o uso de veículo oficial ou suprimento de fundos para a finalidade.",
+        "adHocConfirmationReason": "Confirme a designação ad hoc e a atestação da diligência."
+      },
+      "specialCompensation": {
+        "gaactaAvailable": true,
+        "historicalLicenseTitle": "Licença compensatória — regime histórico",
+        "historicalLicenseToggleLabel": "Incluir licença compensatória histórica",
+        "historicalLicenseStart": "2026-01",
+        "historicalLicenseEnd": "2026-06",
+        "gaactaStart": "2026-06",
+        "normativeProfile": "cjf",
+        "historicalStartWarning": "O regime histórico de licença compensatória do CJF tem efeitos a partir de janeiro de 2026.",
+        "historicalEndWarning": "Esta competência é posterior ao período do regime histórico de licença compensatória do CJF. A GAACTA tem efeitos financeiros a partir de junho de 2026."
+      },
+      "occupationalPay": {
+        "usesCjfCommissionReference": true,
+        "insalubridadeNormBadge": "Resolução CJF nº 4/2008, art. 37",
+        "dangerPayNormativeProfile": "cjf"
+      },
+      "gecc": {
+        "normativeProfile": "cjf",
+        "normBadge": "Resolução CJF nº 835/2023"
+      },
+      "benefits": {
+        "normativeProfile": "cjf",
+        "showPjuJointOrdinances": true,
+        "proportionalFoodLabelTag": "PJU"
+      },
+      "personalAdvantages": {
+        "atsHelpVariant": "jmu-cjf"
+      },
+      "abateTeto": {
+        "allowSubstitutionEstimate": false
+      }
+    }
+  }
+}

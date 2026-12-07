@@ -1,0 +1,12 @@
+{
+  "org_slug": "tre-pi",
+  "org_name": "Tribunal Regional Eleitoral do Piauí",
+  "short_name": "TRE-PI",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça Eleitoral (PI) — em preparação",
+  "display_order": 418,
+  "configuration": {}
+}

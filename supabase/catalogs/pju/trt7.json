@@ -1,0 +1,12 @@
+{
+  "org_slug": "trt7",
+  "org_name": "Tribunal Regional do Trabalho da 7ª Região",
+  "short_name": "TRT-7",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça do Trabalho da 7ª Região — em preparação",
+  "display_order": 307,
+  "configuration": {}
+}

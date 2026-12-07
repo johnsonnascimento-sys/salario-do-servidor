@@ -1,0 +1,12 @@
+{
+  "org_slug": "mpm",
+  "org_name": "Ministério Público Militar",
+  "short_name": "MPM",
+  "power_name": "MPU",
+  "sphere": "federal",
+  "branch": "mpu",
+  "status": "coming_soon",
+  "description": "Ministério Público da União — ramo Militar em preparação",
+  "display_order": 503,
+  "configuration": {}
+}

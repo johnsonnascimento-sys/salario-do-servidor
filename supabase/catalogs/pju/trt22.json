@@ -1,0 +1,12 @@
+{
+  "org_slug": "trt22",
+  "org_name": "Tribunal Regional do Trabalho da 22ª Região",
+  "short_name": "TRT-22",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça do Trabalho da 22ª Região — em preparação",
+  "display_order": 322,
+  "configuration": {}
+}

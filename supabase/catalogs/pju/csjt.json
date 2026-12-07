@@ -1,0 +1,12 @@
+{
+  "org_slug": "csjt",
+  "org_name": "Conselho Superior da Justiça do Trabalho",
+  "short_name": "CSJT",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça do Trabalho — Conselho Superior em preparação",
+  "display_order": 140,
+  "configuration": {}
+}

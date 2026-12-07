@@ -1,0 +1,12 @@
+{
+  "org_slug": "trt5",
+  "org_name": "Tribunal Regional do Trabalho da 5ª Região",
+  "short_name": "TRT-5",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça do Trabalho da 5ª Região — em preparação",
+  "display_order": 305,
+  "configuration": {}
+}

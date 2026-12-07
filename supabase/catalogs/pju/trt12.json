@@ -1,0 +1,12 @@
+{
+  "org_slug": "trt12",
+  "org_name": "Tribunal Regional do Trabalho da 12ª Região",
+  "short_name": "TRT-12",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça do Trabalho da 12ª Região — em preparação",
+  "display_order": 312,
+  "configuration": {}
+}

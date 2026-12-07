@@ -1,0 +1,12 @@
+{
+  "org_slug": "tre-ba",
+  "org_name": "Tribunal Regional Eleitoral da Bahia",
+  "short_name": "TRE-BA",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça Eleitoral (BA) — em preparação",
+  "display_order": 405,
+  "configuration": {}
+}

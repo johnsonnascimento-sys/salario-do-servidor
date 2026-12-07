@@ -1,0 +1,84 @@
+{
+  "org_slug": "jmu",
+  "org_name": "Justiça Militar da União (STM e Auditorias)",
+  "short_name": "JMU",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "active",
+  "description": "Simulador completo para servidores da Justiça Militar da União (STM e Auditorias)",
+  "display_order": 10,
+  "configuration": {
+    "org_capabilities": {
+      "dailies": {
+        "embarkationMode": "selector",
+        "defaultAssistedAuthority": "ministro_stm",
+        "assistedAuthorities": [
+          {
+            "id": "ministro_stm",
+            "label": "Ministro do STM"
+          },
+          {
+            "id": "juiz_federal",
+            "label": "Juiz Federal da JMU / Substituto"
+          }
+        ]
+      },
+      "overtime": {
+        "defaultWeeklyHours": 35,
+        "defaultDivisor": 175,
+        "monthlyHourCap": 30,
+        "recessMonthlyHourCap": 50,
+        "normBadgePrefix": "Res. STM Nº 374/2025",
+        "formulaLabel": "Res. STM 374/2025, art. 7º: (Jornada ÷ 6) × 30",
+        "helpNormReference": "art. 7º da Resolução STM nº 374/2025",
+        "nightOvertimeNormReference": "art. 10 do Ato Normativo STM nº 683/2023, com redação dada pelo Ato Normativo nº 737/2024",
+        "gaactaIncompatibilityReference": "Res. STM nº 397/2026, art. 6º",
+        "customWeeklyHoursLabel": "Outra jornada personalizada (art. 7º, § 2º)..."
+      },
+      "nightShiftHelp": {
+        "normProfile": "stm",
+        "commissionBlockTitle": "Vedado para titular de FC ou CJ",
+        "commissionBlockMessage": "Não é permitido o pagamento de adicional noturno a servidor que exerça cargo em comissão ou função comissionada."
+      },
+      "transportIndemnity": {
+        "allowCommissionedAdHoc": true,
+        "eligibilityHelpText": "Destinada ao Oficial de Justiça Avaliador Federal ou servidor designado ad hoc. Exclua afastamentos e demais impedimentos, inclusive dias incompatíveis com diárias.",
+        "adHocConfirmationReason": "Confirme a designação ad hoc e a atestação da diligência na JMU."
+      },
+      "specialCompensation": {
+        "gaactaAvailable": true,
+        "localCompensatoryLeaveId": "lotacao_bage",
+        "historicalLicenseTitle": "Licença compensatória — cumulação de acervo (Resolução STM nº 376/2025)",
+        "historicalLicenseToggleLabel": "Incluir licença por cumulação de acervo",
+        "historicalLicenseStart": "2025-07",
+        "historicalLicenseEnd": "2026-06",
+        "gaactaStart": "2026-06",
+        "normativeProfile": "stm",
+        "historicalStartWarning": "A Licença Compensatória da Resolução STM nº 376/2025 tem efeitos a partir de julho de 2025.",
+        "historicalEndWarning": "Esta competência é posterior ao período da licença por cumulação de acervo (Resolução nº 376/2025). A GAACTA tem efeitos financeiros a partir de junho de 2026.",
+        "gaactaBeforeStartWarning": "A GAACTA tem efeitos financeiros na JMU a partir de junho de 2026."
+      },
+      "occupationalPay": {
+        "usesCjfCommissionReference": false,
+        "insalubridadeNormBadge": "Lei nº 8.270/1991, art. 12",
+        "dangerPayNormativeProfile": "generic"
+      },
+      "gecc": {
+        "normativeProfile": "stm",
+        "normBadge": "ATN STM nº 31/2011, alterado pelo ATN STM nº 37/2013"
+      },
+      "benefits": {
+        "normativeProfile": "stm",
+        "showPjuJointOrdinances": true,
+        "proportionalFoodLabelTag": "STM"
+      },
+      "personalAdvantages": {
+        "atsHelpVariant": "jmu-cjf"
+      },
+      "abateTeto": {
+        "allowSubstitutionEstimate": true
+      }
+    }
+  }
+}

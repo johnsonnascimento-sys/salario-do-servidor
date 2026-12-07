@@ -1,0 +1,12 @@
+{
+  "org_slug": "tre-rs",
+  "org_name": "Tribunal Regional Eleitoral do Rio Grande do Sul",
+  "short_name": "TRE-RS",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça Eleitoral (RS) — em preparação",
+  "display_order": 421,
+  "configuration": {}
+}

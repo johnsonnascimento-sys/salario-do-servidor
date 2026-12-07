@@ -1,0 +1,12 @@
+{
+  "org_slug": "mpdft",
+  "org_name": "Ministério Público do Distrito Federal e Territórios",
+  "short_name": "MPDFT",
+  "power_name": "MPU",
+  "sphere": "federal",
+  "branch": "mpu",
+  "status": "coming_soon",
+  "description": "Ministério Público da União — ramo do DF e Territórios em preparação",
+  "display_order": 504,
+  "configuration": {}
+}

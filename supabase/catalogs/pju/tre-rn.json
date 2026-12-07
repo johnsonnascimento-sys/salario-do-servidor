@@ -1,0 +1,12 @@
+{
+  "org_slug": "tre-rn",
+  "org_name": "Tribunal Regional Eleitoral do Rio Grande do Norte",
+  "short_name": "TRE-RN",
+  "power_name": "PJU",
+  "sphere": "federal",
+  "branch": "pju",
+  "status": "coming_soon",
+  "description": "Justiça Eleitoral (RN) — em preparação",
+  "display_order": 420,
+  "configuration": {}
+}

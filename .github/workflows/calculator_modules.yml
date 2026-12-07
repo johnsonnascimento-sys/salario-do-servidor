@@ -34,4 +34,6 @@ jobs:
       - run: npm ci
       - run: npm run validate:calculator-modules
       - run: npm run test:calculator-modules
+      - run: npm run catalog:validate
+      - run: npm run test:catalog-pipeline
       - run: npm run typecheck
