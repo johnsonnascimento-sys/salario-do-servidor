@@ -4,6 +4,7 @@
 - Remoção de `ALLOWED_ORGS` em `src/hooks/calculator/useCalculatorConfig.ts`: o roteamento `/simulador/:slug` tornou-se 100% data-driven via `org_config`, com tratamento explícito de `coming_soon` (`OrgComingSoonError` e `CalculatorStatusView.tsx`) e órgãos inexistentes.
 - Substituição de checagens hardcoded por slug (`isJmu`, `isCjf`, `['jmu', 'stm']`, `['cjf', 'trf']`, etc.) por capacidades declarativas centralizadas em `src/services/config/orgCapabilities.ts` (`resolveOrgCapabilities`) e tipadas em `src/types/orgCapabilities.ts`, mantendo paridade total nos cálculos e textos de JMU e CJF.
 - Nova Home escalável em `src/pages/Home.tsx` e `src/components/Home/` (`HomeHero.tsx`, `OrgCatalogSection.tsx`, `OrgCatalogCard.tsx`) alimentada por `listPublicOrgCatalog()`, com busca instantânea por sigla/nome, abas por Poder/Ramo, janelamento progressivo para centenas de órgãos e ordenação priorizando `active`/`beta` no topo e `coming_soon` com selo discreto "Em breve".
+- Migration `supabase/migrations/20261206123000_remove_legacy_pju_org_config.sql` removendo o registro legado genérico `org_slug = 'pju'` de `org_config` (preservando `power_config` para `PJU`, `jmu` e `cjf`).
 - Fatiamento adicional de `Calculator.tsx`, `OvertimeCard.tsx`, `PresetInstanceCard.tsx`, `presetGrossLines.ts` e `dailiesRules.ts` mantendo todos os arquivos da Onda 3 abaixo de 450 linhas, além da nova suíte `npm run test:org-catalog`.
 
 ## Onda 2: Fatiamento dos monolitos críticos e otimização do Painel Admin — 06/12/2026
