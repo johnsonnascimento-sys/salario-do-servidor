@@ -84,7 +84,7 @@ test('migration de catálogo é idempotente e expõe public_org_catalog sem conf
   assert.doesNotMatch(viewMatch[0], /\bconfiguration\b/i, 'View leve não pode expor configuration');
 });
 
-test('listPublicOrgCatalog consome public_org_catalog sem selecionar configuration e faz fallback leve seguro', async () => {
+test('listPublicOrgCatalog consome public_org_catalog sem selecionar configuration e usa o fallback estático apenas em caso de falha', async () => {
   recordedQueries.length = 0;
   tableHandlers = {
     public_org_catalog: () => ({
@@ -131,31 +131,17 @@ test('listPublicOrgCatalog consome public_org_catalog sem selecionar configurati
   const viewQuery = recordedQueries.find((q) => q.table === 'public_org_catalog');
   assert.ok(viewQuery);
   assert.doesNotMatch(viewQuery.selectedColumns, /\bconfiguration\b/);
-  assert.equal(catalog[0].org_slug, 'jmu');
-  assert.equal(catalog[1].org_slug, 'cjf');
-  assert.equal(catalog[2].org_slug, 'stj');
-  assert.equal(catalog.find((item) => item.org_slug === 'mpf')?.status, 'coming_soon');
+  assert.deepEqual(catalog.map((item) => item.org_slug), ['jmu', 'stj', 'mpf']);
+  assert.ok(!catalog.some((item) => item.org_slug === 'executivo-federal'));
+  assert.deepEqual(recordedQueries.map(({ table }) => table), ['public_org_catalog']);
 
-  // Fallback quando view ainda não existe no banco remoto
-  recordedQueries.length = 0;
-  tableHandlers = {
-    public_org_catalog: () => ({ data: null, error: { message: 'relation "public_org_catalog" does not exist' } }),
-    org_config: () => ({
-      data: [
-        { org_slug: 'jmu', org_name: 'JMU (Legado)', power_name: 'PJU' },
-        { org_slug: 'cjf', org_name: 'CJF (Legado)', power_name: 'PJU' },
-      ],
-      error: null,
-    }),
-  };
+  tableHandlers.public_org_catalog = () => ({ data: [], error: null });
+  assert.deepEqual(await listPublicOrgCatalog(), []);
 
+  tableHandlers.public_org_catalog = () => ({ data: null, error: { message: 'view unavailable' } });
   const fallbackCatalog = await listPublicOrgCatalog();
-  const orgQuery = recordedQueries.find((q) => q.table === 'org_config');
-  assert.ok(orgQuery);
-  assert.doesNotMatch(orgQuery.selectedColumns, /\bconfiguration\b/);
-  assert.equal(fallbackCatalog[0].org_slug, 'jmu');
-  assert.equal(fallbackCatalog[1].org_slug, 'cjf');
-  assert.ok(fallbackCatalog.some((item) => item.status === 'coming_soon'));
+  assert.ok(fallbackCatalog.some((item) => item.org_slug === 'executivo-federal'));
+  assert.ok(recordedQueries.every(({ table }) => table === 'public_org_catalog'));
 });
 
 test('ordenação, busca sem acento e abas por Poder/Ramo escalam para 300 órgãos', () => {
@@ -274,6 +260,15 @@ test('resolveOrgCapabilities prioriza capacidades declarativas sem depender de s
 
 test('ConfigService lança OrgComingSoonError para status coming_soon e useCalculatorConfig abre órgão novo fora de ALLOWED_ORGS', async () => {
   tableHandlers = {
+    public_org_catalog: ({ eqFilters }) => {
+      const slug = eqFilters.find((filter) => filter.column === 'org_slug')?.value;
+      if (slug === 'operational-error') return { data: null, error: { message: 'offline' } };
+      if (slug === 'stj') return { data: { org_slug: slug, org_name: 'Nome no catálogo', status: 'beta' }, error: null };
+      if (slug === 'senado' || slug === 'rfb') return {
+        data: { org_slug: slug, org_name: slug.toUpperCase(), status: 'coming_soon' }, error: null,
+      };
+      return { data: null, error: null };
+    },
     org_config: ({ eqFilters }) => {
       const slug = eqFilters.find((f) => f.column === 'org_slug')?.value;
       if (slug === 'stf') {
@@ -320,10 +315,6 @@ test('ConfigService lança OrgComingSoonError para status coming_soon e useCalcu
       ],
       error: null,
     }),
-    agencies: () => ({
-      data: null,
-      error: { code: 'PGRST116', message: 'Not found' },
-    }),
   };
 
   configService.clearCache();
@@ -332,6 +323,7 @@ test('ConfigService lança OrgComingSoonError para status coming_soon e useCalcu
     (error: any) => error instanceof OrgComingSoonError && error.code === 'ORG_COMING_SOON'
   );
 
+  recordedQueries.length = 0;
   let latest!: ReturnType<typeof useCalculatorConfig>;
   function Probe({ slug }: { slug: string }) {
     latest = useCalculatorConfig(slug);
@@ -356,16 +348,26 @@ test('ConfigService lança OrgComingSoonError para status coming_soon e useCalcu
   assert.equal(latest.courtConfig?.orgStatus, 'beta');
   assert.equal(resolveOrgCapabilities(latest.courtConfig).overtime.defaultDivisor, 175);
 
-  await act(async () => {
-    tree.update(React.createElement(Probe, { slug: 'stf' }));
-  });
-  await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 20));
-  });
+  assert.deepEqual(recordedQueries.map(({ table }) => table), [
+    'public_org_catalog', 'org_config', 'global_config', 'power_config',
+  ]);
 
-  assert.equal(latest.unavailableStatus, 'coming_soon');
-  assert.match(latest.configError ?? '', /em desenvolvimento/i);
-  await act(async () => {
-    tree.unmount();
-  });
+  for (const [slug, status, message] of [
+    ['senado', 'coming_soon', /em desenvolvimento/i],
+    ['rfb', 'coming_soon', /em desenvolvimento/i],
+    ['unknown-org', 'not_found', /não encontrado/i],
+    ['operational-error', 'error', /tente novamente/i],
+  ] as const) {
+    recordedQueries.length = 0;
+    await act(async () => { tree.update(React.createElement(Probe, { slug })); });
+    assert.equal(latest.unavailableStatus, status);
+    assert.match(latest.agencyError ?? latest.configError ?? '', message);
+    assert.equal(latest.loadingConfig, false);
+    assert.deepEqual(recordedQueries.map(({ table }) => table), ['public_org_catalog']);
+    assert.deepEqual(recordedQueries[0].eqFilters, [{ column: 'org_slug', value: slug }]);
+    assert.equal(recordedQueries[0].method, 'maybeSingle');
+    assert.doesNotMatch(recordedQueries[0].selectedColumns, /\bconfiguration\b/);
+  }
+
+  await act(async () => { tree.unmount(); });
 });

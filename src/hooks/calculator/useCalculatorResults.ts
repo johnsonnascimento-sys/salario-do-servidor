@@ -1,5 +1,6 @@
 import { mapCalculationResult } from '../../utils/mapCalculationResult';
 import { buildCalculatorResultRows } from '../../utils/calculatorResultRows';
+import { getPayrollTotals } from '../../utils/payrollPresentation';
 import type { AbateTetoMemory } from '../../types/constitutionalCeiling';
 /**
  * Hook de Resultados - Calculadora
@@ -97,7 +98,7 @@ export const useCalculatorResults = (
                 : completed.selectionRequired ? 'selection_required' : completed.error ? 'error' : 'ready';
     const calculationError = isCurrent ? completed.error : null;
     const calculationPending = isCurrent ? completed.pensionPending ?? null : null;
-    const calculatedState = useMemo(() => {
+    const engineState = useMemo(() => {
         if (calculationStatus === 'ready' && completed) return completed.state;
         const empty = getEmptyCalculatedPayrollState();
         if (isCurrent && completed.state.occupationalPayMemory?.status === 'pending') {
@@ -183,23 +184,33 @@ export const useCalculatorResults = (
         };
     }, [inputToken]);
 
-    const effectiveState = useMemo(
+    const resolvedState = useMemo(
         () => mergeEffectiveState({
             ...state,
             rubricasExtras: resolveAtsRubrics(state.rubricasExtras, { ...state, agencyConfig: courtConfig ?? undefined }).rubricas
-        }, calculatedState),
-        [state, calculatedState, courtConfig]
+        }, engineState),
+        [state, engineState, courtConfig]
     );
 
     const resultGroups = useMemo(() => {
         if (!courtConfig || calculationStatus !== 'ready') {
-            return { resultRows: [], dailiesResultRows: [] };
+            return { resultRows: [], dailiesResultRows: [], effectiveState: resolvedState, calculatedState: engineState };
         }
 
-        return buildCalculatorResultRows(effectiveState, courtConfig, agency?.slug);
-    }, [effectiveState, courtConfig, calculationStatus, agency?.slug]);
+        const result = buildCalculatorResultRows(resolvedState, courtConfig, agency?.slug);
+        const totals = getPayrollTotals(resolvedState, result.resultRows, result.dailiesResultRows);
+        const amounts = {
+            totalBruto: totals.totalGross,
+            totalDescontos: totals.payrollDebits,
+            liquido: totals.totalNet,
+        };
+        return {
+            ...result,
+            effectiveState: { ...resolvedState, ...amounts },
+            calculatedState: { ...engineState, ...amounts },
+        };
+    }, [resolvedState, engineState, courtConfig, calculationStatus, agency?.slug]);
 
-    const { resultRows, dailiesResultRows } = resultGroups;
-    return { effectiveState, calculatedState, resultRows, dailiesResultRows, calculationStatus, calculationError, calculationPending,
+    return { ...resultGroups, calculationStatus, calculationError, calculationPending,
         pensionContexts: isCurrent ? completed.pensionContexts ?? null : null };
 };

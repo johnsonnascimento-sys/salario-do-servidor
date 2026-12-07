@@ -119,6 +119,30 @@ try {
     const commissionPayroll = XLSX.utils.sheet_to_json(commissionWorkbook.Sheets.Holerite, { header: 1 });
     assert(commissionPayroll.some(row => row[1] === 'LÍQUIDO' && row[3] === 1776.07));
     console.log('Unified thirteenth PDF/XLSX audit memory, unique entries, links and totals verified.');
+    const liveState = { ...INITIAL_STATE, totalBruto: 12155.58, totalDescontos: 2744.53, liquido: 9411.05, diariasValorTotal: 225 };
+    const liveRows = [
+        { type: 'C', label: 'VENCIMENTO', value: 4195.86 },
+        { type: 'C', label: 'GAJ', value: 5874.21 },
+        { type: 'C', label: 'AUXÍLIO-ALIMENTAÇÃO', value: 1860.51 },
+        { type: 'D', label: 'PSS', value: 1219.29 },
+        { type: 'D', label: 'IR', value: 1525.24 },
+        ...rows.slice(2).map(row => ({ ...row, paymentGroup: 'dailies' })),
+    ];
+    const savedRows = JSON.parse(JSON.stringify(liveRows));
+    const liveStart = downloads.length;
+    exportToPDF(liveState, liveRows, null);
+    exportToExcel(liveState, savedRows, null);
+    const livePdf = Buffer.from(await downloads[liveStart].blob.arrayBuffer()).toString('latin1');
+    assert(livePdf.includes('TOTAL HOLERITE') && livePdf.includes('LÍQUIDO DO HOLERITE'));
+    assert(livePdf.includes('TOTAL DIÁRIAS') && livePdf.includes('DIÁRIAS LÍQUIDAS'));
+    assert(livePdf.includes('9.186,05') && livePdf.includes('225,00') && livePdf.includes('9.411,05'));
+    const liveWorkbook = XLSX.read(new Uint8Array(await downloads[liveStart + 1].blob.arrayBuffer()), { type: 'array' });
+    const liveCells = XLSX.utils.sheet_to_json(liveWorkbook.Sheets.Holerite, { header: 1 });
+    assert(liveCells.some(row => row[1] === 'TOTAL HOLERITE' && row[2] === 11930.58 && row[3] === 2744.53));
+    assert(liveCells.some(row => row[1] === 'LÍQUIDO DO HOLERITE' && row[3] === 9186.05));
+    assert(liveCells.some(row => row[1] === 'TOTAL DIÁRIAS' && row[2] === 250 && row[3] === 25));
+    assert(liveCells.some(row => row[1] === 'DIÁRIAS LÍQUIDAS' && row[3] === 225));
+    assert(liveCells.some(row => row[1] === 'LÍQUIDO' && row[3] === 9411.05));
     console.log(`Export generators passed: PDF ${pdfBytes.length} bytes; XLSX ${excelBytes.length} bytes; credits, debits and totals verified.`);
 } finally {
     delete globalThis.__exportFilesTest;

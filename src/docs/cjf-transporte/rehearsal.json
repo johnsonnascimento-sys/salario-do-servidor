@@ -1,0 +1,75 @@
+{
+  "result": "passed",
+  "database": "isolated in-memory PostgreSQL (PGlite)",
+  "capturedReferenceMd5": "b6cb103de39c1a74ac9d3df22cd9c4ab",
+  "migrationCases": 10,
+  "parityCases": 57,
+  "fullEngineParityCases": 3,
+  "examples": [
+    {
+      "payment": "2025-01",
+      "service": "2024-12",
+      "status": "unavailable",
+      "amount": 0
+    },
+    {
+      "payment": "2025-02",
+      "service": "2025-01",
+      "status": "proportional",
+      "amount": 1144.61
+    },
+    {
+      "payment": "2025-12",
+      "service": "2025-11",
+      "status": "proportional",
+      "amount": 1144.61
+    },
+    {
+      "payment": "2026-01",
+      "service": "2025-12",
+      "status": "proportional",
+      "amount": 1144.61
+    },
+    {
+      "payment": "2026-02",
+      "service": "2026-01",
+      "status": "proportional",
+      "amount": 1195.65
+    },
+    {
+      "payment": "2026-04",
+      "service": "2026-03",
+      "status": "proportional",
+      "amount": 1195.65
+    },
+    {
+      "payment": "2026-05",
+      "service": "2026-04",
+      "status": "proportional",
+      "amount": 1195.65
+    },
+    {
+      "payment": "2026-12",
+      "service": "2026-11",
+      "status": "proportional",
+      "amount": 1195.65
+    }
+  ],
+  "engineExamples": [
+    {
+      "payment": "2026-01",
+      "transport": 1144.61,
+      "netSalary": 11248.577606789999
+    },
+    {
+      "payment": "2026-02",
+      "transport": 1195.65,
+      "netSalary": 11299.61760679
+    },
+    {
+      "payment": "2026-12",
+      "transport": 1195.65,
+      "netSalary": 11299.61760679
+    }
+  ]
+}

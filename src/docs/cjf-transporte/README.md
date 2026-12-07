@@ -1,0 +1,53 @@
+# Proposta de transporte do CJF para revisão
+
+A migração `supabase/migrations/20261207021000_cjf_transport_indemnity_guarded.sql` acrescenta uma única chave, `configuration.transport_indemnity`, ao registro `org_slug = 'cjf'`. A aplicação em produção depende de aprovação específica. A migração histórica de 10/11/2026 continua como referência dos parâmetros compartilhados com os TRFs.
+
+## Pré-imagem e proteção
+
+A configuração de referência foi obtida por `SELECT` em transação PostgreSQL `REPEATABLE READ READ ONLY`, em 06/12/2026 às 23h03min44s, horário de Brasília. A pré-imagem está em `tests/fixtures/cjf-transport-reference.json`. A consulta encontrou exatamente um registro do CJF, vinculado ao PJU, com nove chaves e ausência de `transport_indemnity`.
+
+A migração bloqueia a linha com `FOR UPDATE`, limita a espera por lock a cinco segundos e compara integralmente o JSONB das outras chaves com a pré-imagem. Essa comparação cobre `org_capabilities`, diárias, GECC, regras de folha, comissões, adicional noturno e ativações. A igualdade JSONB aceita a representação numérica equivalente de valores como `680.00` e `680`. O MD5 registrado documenta a serialização capturada e serve à conferência operacional.
+
+Uma chave ausente é inserida. Uma chave igual à proposta encerra a operação sem `UPDATE`. Valor divergente, `null` explícito, mudança em outro campo da configuração, alteração do poder ou ausência do registro provocam aborto. As consultas de antes e depois estão em `verification.sql`, e o diff esperado está em `expected-configuration-diff.json`.
+
+## Normas e vigências
+
+A tabela `public.normative_acts`, consumida pela página `/admin/normas`, foi consultada na mesma sessão somente leitura usada para examinar a referência. A Resolução CJF nº 4/2008 está cadastrada na revisão 4, com vínculos de insalubridade e penosidade. A consulta encontrou ausência de vínculo de transporte e ausência das fichas das Portarias nº 43/2025 e nº 182/2026. A homologação pela interface autenticada do Admin continua pendente.
+
+Os arts. 54 a 58 da Resolução CJF nº 4/2008 confirmam os beneficiários, o divisor de 20 dias, as exclusões e o pagamento no mês seguinte ao serviço. A versão oficial consolidada conserva o histórico dos dispositivos e identifica a revogação do antigo valor nominal do art. 58. [Resolução consolidada no CJF](https://www.cjf.jus.br/publico/biblioteca/Res%20004-2008.pdf)
+
+A Portaria CJF nº 43/2025, arts. 1º e 3º, fixa R$ 2.289,21, com efeitos financeiros desde 01/01/2025 e publicação no DOU de 13/02/2025, Seção 1, página 146. Seu art. 3º, parágrafo único, condiciona a vigência à autorização da Corregedoria Nacional de Justiça. A comprovação dessa autorização continua pendente de revisão no acervo administrativo. [Publicação oficial da Portaria nº 43/2025](https://www.cjf.jus.br/publico/biblioteca/PPR_043-2025_publ_DOU.pdf)
+
+A Portaria CJF nº 182/2026, arts. 1º a 3º, fixa R$ 2.391,30, revoga a Portaria nº 43/2025 e estabelece efeitos financeiros desde 01/01/2026, com publicação no DOU de 08/04/2026, Seção 1, página 130. [Publicação oficial da Portaria nº 182/2026](https://www.cjf.jus.br/publico/biblioteca/PPR_182-2026_publ_DOU.pdf)
+
+As páginas 119 e 177 presentes nas referências do fallback foram corrigidas para 146 e 130. Os valores, divisores, incidências, modo de competência e intervalos de efeitos da proposta reproduzem os parâmetros já aplicados pelo fallback transitório. A revisão administrativa das fichas pode usar os vínculos abaixo.
+
+| Ficha ou vínculo a preparar | Dispositivos | Efeitos no cálculo | Situação para revisão |
+| --- | --- | --- | --- |
+| Resolução CJF nº 4/2008, transporte, CJF | Arts. 54 a 58 | Regra geral, serviço externo e pagamento no mês seguinte | Requer atualização do vínculo no catálogo |
+| Portaria CJF nº 43/2025, CJF | Arts. 1º a 3º e parágrafo único do art. 3º | Serviço de 01/01/2025 a 31/12/2025, com reflexo nas folhas seguintes | A conferir, inclusive autorização da Corregedoria |
+| Portaria CJF nº 182/2026, CJF | Arts. 1º a 3º | Serviço desde 01/01/2026, com reflexo nas folhas seguintes | A conferir, relacionando a revogação da Portaria nº 43/2025 |
+
+## Ensaio isolado
+
+O ensaio executou o SQL integral em PostgreSQL embarcado pelo PGlite, em memória, com uma tabela representativa de `org_config` e um trigger de auditoria de atualizações. As dependências do ensaio foram instaladas no diretório temporário `C:/Users/jtnas/.codex/tmp/cjf-transport-review`. O comando pode ser repetido a partir da worktree.
+
+```powershell
+node scripts/test-cjf-transport-migration.mjs --pglite 'C:/Users/jtnas/.codex/tmp/cjf-transport-review/node_modules/@electric-sql/pglite/dist/index.js'
+```
+
+O relatório `rehearsal.json` registra os resultados de dez cenários SQL, 57 comparações do módulo e três comparações integrais do motor oficial. Os cenários SQL verificam inserção, reaplicação sem novo `UPDATE`, rejeição de regra divergente ou `null`, deriva da configuração, deriva das capacidades, troca do poder, configuração nula e ausência do registro. Os registros sentinela da JMU e do TRF1 são comparados integralmente antes e depois de cada ensaio.
+
+Os cenários integrais reutilizam a fixture de novembro de 2026 como base sintética e comparam todos os campos retornados pelo motor entre o fallback e a configuração migrada. A referência da verba na virada do ano, com dez dias elegíveis, foi igual em ambas as origens.
+
+| Folha | Serviço | Transporte |
+| --- | --- | --- |
+| Janeiro de 2026 | Dezembro de 2025 | R$ 1.144,61 |
+| Fevereiro de 2026 | Janeiro de 2026 | R$ 1.195,65 |
+| Dezembro de 2026 | Novembro de 2026 | R$ 1.195,65 |
+
+O modo avulso também foi conferido com uma data em dezembro de 2025 e outra em janeiro de 2026, na folha de fevereiro de 2026, totalizando R$ 234,03. A folha de janeiro de 2025 permanece com serviço de dezembro de 2024 indisponível na configuração histórica atual.
+
+## Pendências de aprovação e acesso
+
+A execução em produção, o cadastro ou atualização das fichas do Admin, a confirmação da condição de vigência da Portaria nº 43/2025 e a homologação autenticada dependem da revisão prevista no plano. A pré-imagem desta proposta documenta o estado atual do CJF. A prova de preservação integral de configurações anteriores às cinco ondas ainda depende de snapshot histórico adequado.

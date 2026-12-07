@@ -2,8 +2,11 @@ import { createServer } from 'vite';
 
 // Isolate configuration I/O; real hooks, adapters and row building run unchanged.
 const mocks = {
-    '../../lib/supabase': `export const supabase = { from: () => ({ select: () => ({ eq: (_, slug) => ({ single: () => globalThis.__calculatorIO.agency(slug) }) }) }) };`,
-    '../../services/config': `export const configService = { getEffectiveConfig: slug => globalThis.__calculatorIO.config(slug) };`,
+    '../../services/config/orgCatalogService': `export const getPublicOrgCatalogItem = slug => globalThis.__calculatorIO.catalog(slug);`,
+    '../../services/config': `
+        export class OrgComingSoonError extends Error {}
+        export const configService = { getEffectiveConfig: slug => globalThis.__calculatorIO.config(slug) };
+    `,
     '../../services/config/mapEffectiveConfig': `export const mapEffectiveConfigToCourtConfig = value => value;`,
     'react-router-dom': `export const useNavigate = () => globalThis.__calculatorIO.navigate;`,
 };

@@ -297,7 +297,7 @@ const cjfTransport: TransportIndemnityConfig = {
       publicationDate: '2025-02-13',
       financialEffectsFrom: '2025-01-01',
       normativeLabel: 'Res. CJF nº 4/2008 • Portaria nº 43/2025',
-      reference: 'Portaria CJF nº 43, de 22/01/2025 (DOU 13/02/2025, Seção 1, p. 119)'
+      reference: 'Portaria CJF nº 43, de 22/01/2025 (DOU 13/02/2025, Seção 1, p. 146)'
     },
     {
       validFrom: '2026-01-01',
@@ -308,7 +308,7 @@ const cjfTransport: TransportIndemnityConfig = {
       publicationDate: '2026-04-08',
       financialEffectsFrom: '2026-01-01',
       normativeLabel: 'Res. CJF nº 4/2008 • Portaria nº 182/2026',
-      reference: 'Portaria CJF nº 182, de 06/04/2026 (DOU 08/04/2026, Seção 1, p. 177)'
+      reference: 'Portaria CJF nº 182, de 06/04/2026 (DOU 08/04/2026, Seção 1, p. 130)'
     }
   ],
   normativeLabel: 'Res. CJF nº 4/2008 • Portaria nº 182/2026',

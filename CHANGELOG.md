@@ -1,3 +1,10 @@
+## Correção do catálogo e dos totais do simulador — 07/12/2026
+
+- A Home usa os registros da view pública quando a consulta é bem-sucedida e recorre ao catálogo estático quando ela falha. A ficha versionada da JMU adota Justiça Militar da União.
+- As rotas consultam o catálogo antes de carregar a configuração efetiva. Órgãos em preparação exibem **Em breve** e o alias `stm` continua abrindo a JMU.
+- Os demonstrativos somam as rubricas lançadas em centavos. O IR mensal usa a retenção já apurada pelo motor, sem somar os efeitos marginais de horas extras e substituição como débitos independentes. O detalhamento inclui o IR-EA já apurado para adicional noturno. Os arquivos e os novos holerites guardam os totais do demonstrativo e identificam as diárias como pagamento separado.
+- A proposta local para o CJF insere somente a indenização de transporte, após verificar a configuração de referência. Reproduz a Resolução CJF nº 4/2008, arts. 54 a 58, e as Portarias CJF nº 43/2025, arts. 1º a 3º, e nº 182/2026, arts. 1º a 3º, conforme os parâmetros já usados no simulador. As vigências de cálculo abrangem o serviço desde janeiro de 2025, com a atualização do valor a partir de janeiro de 2026. [Conferência e ensaio da proposta](src/docs/cjf-transporte/README.md)
+
 ## Refatoração de arquivos legados — 06/12/2026
 
 - Extrai responsabilidades da calculadora de campo, das rubricas manuais, do card de férias, do motor de deduções, do estado de resultado, do holerite e da tela administrativa de usuários.

@@ -3,18 +3,16 @@ import { Search, X } from 'lucide-react';
 import type { OrgBranchTabId, PublicOrgCatalogItem } from '../../types';
 import {
   BRANCH_TABS,
-  FALLBACK_PUBLIC_ORG_CATALOG,
   STATE_BRANCH_TAB,
   filterOrgCatalogItems,
   listPublicOrgCatalog,
-  sortOrgCatalogItems,
 } from '../../services/config/orgCatalogService';
 import { OrgCatalogCard } from './OrgCatalogCard';
 
 const PAGE_SIZE = 24;
 
 export const OrgCatalogSection: React.FC = () => {
-  const [items, setItems] = useState<PublicOrgCatalogItem[]>(() => sortOrgCatalogItems(FALLBACK_PUBLIC_ORG_CATALOG));
+  const [items, setItems] = useState<PublicOrgCatalogItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState('');
   const [activeTab, setActiveTab] = useState<OrgBranchTabId>('all');
@@ -24,9 +22,7 @@ export const OrgCatalogSection: React.FC = () => {
     let active = true;
     listPublicOrgCatalog()
       .then((catalog) => {
-        if (active && catalog.length > 0) {
-          setItems(sortOrgCatalogItems(catalog));
-        }
+        if (active) setItems(catalog);
       })
       .finally(() => {
         if (active) setLoading(false);

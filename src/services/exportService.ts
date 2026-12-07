@@ -11,6 +11,8 @@ import * as XLSX from 'xlsx';
 import { CalculatorState, CourtConfig, type TransportIndemnityMemory } from '../types';
 import { formatCurrency } from '../utils/calculations';
 import { formatCalendarRanges } from '../utils/calendarDaySelection';
+import { getPayrollTotals } from '../utils/payrollPresentation';
+import type { PayslipResultRow } from '../types/user';
 
 const geccAuditRows = (state: CalculatorState): string[][] => {
     const memory = state.geccMemory;
@@ -63,9 +65,31 @@ interface ExportOptions {
     filename?: string;
 }
 
+const paymentTableRows = (
+    state: CalculatorState,
+    rows: PayslipResultRow[],
+): Array<[string, string, number | '', number | '']> => {
+    const paymentRows = (items: PayslipResultRow[]): Array<[string, string, number | '', number | '']> =>
+        items.map(({ label, type, value }) => [type, label, type === 'C' ? value : '', type === 'D' ? value : '']);
+
+    const totals = getPayrollTotals(state, rows);
+    if (!totals.hasDailies) {
+        return [...paymentRows(rows), ['', 'TOTAL', state.totalBruto, state.totalDescontos]];
+    }
+
+    return [
+        ...paymentRows(totals.payrollRows),
+        ['', 'TOTAL HOLERITE', totals.payrollCredits, totals.payrollDebits],
+        ['', 'LÍQUIDO DO HOLERITE', '', totals.payrollNet],
+        ...paymentRows(totals.dailiesRows),
+        ['', 'TOTAL DIÁRIAS', totals.dailiesCredits, totals.dailiesDebits],
+        ['', 'DIÁRIAS LÍQUIDAS', '', totals.dailiesNet],
+    ];
+};
+
 export const exportToPDF = (
     state: CalculatorState,
-    resultRows: any[],
+    resultRows: PayslipResultRow[],
     courtConfig: CourtConfig | null,
     options?: ExportOptions
 ) => {
@@ -92,13 +116,11 @@ export const exportToPDF = (
     doc.text(`Demonstrativo de Pagamento Simulado - Ref: ${state.mesRef}/${state.anoRef}`, 105, 35, { align: 'center' });
     doc.text(`Servidor: ${state.nome || 'SERVIDOR SIMULADO'}`, 14, 45);
 
-    const tableBody = resultRows.map((row) => [
-        row.type === 'C' ? 'C' : 'D',
-        row.label,
-        row.type === 'C' ? formatCurrency(row.value) : '',
-        row.type === 'D' ? formatCurrency(row.value) : ''
-    ]);
-    tableBody.push(['', 'TOTAL', formatCurrency(state.totalBruto), formatCurrency(state.totalDescontos)]);
+    const tableBody = paymentTableRows(state, resultRows).map(
+        ([type, label, credit, debit]) => [
+            type, label, credit === '' ? '' : formatCurrency(credit), debit === '' ? '' : formatCurrency(debit),
+        ],
+    );
 
     doc.autoTable({
         head: [['TIPO', 'RUBRICA', 'PROVENTOS', 'DESCONTOS']],
@@ -112,7 +134,7 @@ export const exportToPDF = (
             3: { halign: 'right', textColor: [180, 0, 0] }
         },
         didParseCell: function (data: any) {
-            if (data.section === 'body' && data.row.index === tableBody.length - 1) {
+            if (data.section === 'body' && tableBody[data.row.index][0] === '') {
                 data.cell.styles.fontStyle = 'bold';
                 data.cell.styles.fillColor = [240, 240, 240];
             }
@@ -245,7 +267,7 @@ export const exportToPDF = (
 
 export const exportToExcel = (
     state: CalculatorState,
-    resultRows: any[],
+    resultRows: PayslipResultRow[],
     courtConfig: CourtConfig | null,
     options?: ExportOptions
 ) => {
@@ -260,16 +282,7 @@ export const exportToExcel = (
         ['TIPO', 'RUBRICA', 'PROVENTOS', 'DESCONTOS']
     ];
 
-    resultRows.forEach((row) => {
-        wsData.push([
-            row.type,
-            row.label,
-            row.type === 'C' ? row.value : '',
-            row.type === 'D' ? row.value : ''
-        ]);
-    });
-
-    wsData.push(['', 'TOTAL', state.totalBruto, state.totalDescontos]);
+    wsData.push(...paymentTableRows(state, resultRows));
     wsData.push(['', 'LÍQUIDO', '', state.liquido]);
 
     if (state.observacoes) {

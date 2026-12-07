@@ -7,6 +7,8 @@ import { useCalculatorResults } from '../src/hooks/calculator/useCalculatorResul
 import { CalculatorState, CourtConfig, INITIAL_STATE } from '../src/types';
 import { AgencyCalculationEngine } from '../src/services/agency/engine/AgencyCalculationEngine';
 import { getPayrollPresentation } from '../src/utils/payrollPresentation';
+import { mapCalculationResult } from '../src/utils/mapCalculationResult';
+import { buildCalculatorResultRows } from '../src/utils/calculatorResultRows';
 import { ResultsOverview } from '../src/components/Calculator/ResultsOverview';
 
 // Synthetic but complete input for the real eligibility preflight, before the deferred engine stub.
@@ -81,45 +83,50 @@ const output = (netSalary: number) => ({ netSalary, totalDeductions: 0, breakdow
     await act(async () => { tree.unmount(); });
 });
 
-test('config hook: hides old org, ignores old responses, errors and error reset', async () => {
-    const agencyRequests: Record<string, ReturnType<typeof deferred>> = {};
+test('config hook: the catalog gates config, route changes hide the previous org and cancel stale work', async () => {
+    const catalogRequests: Record<string, ReturnType<typeof deferred>> = {};
     const configRequests: Record<string, ReturnType<typeof deferred>> = {};
+    const publicOrg = (slug: string) => ({ org_slug: slug, status: 'active' });
+    const effective = { org_slug: 'jmu', org_name: 'Justiça Militar da União', power_name: 'PJU' };
     (globalThis as any).__calculatorIO = {
         navigate: () => {},
-        agency: (slug: string) => (agencyRequests[slug] = deferred()).promise,
-        config: (slug: string) => (configRequests[slug] = deferred()).promise
+        catalog: (slug: string) => (catalogRequests[slug] = deferred()).promise,
+        config: (slug: string) => (configRequests[slug] = deferred()).promise,
     };
     let latest!: ReturnType<typeof useCalculatorConfig>;
     const renders: typeof latest[] = [];
     function Probe({ slug }: { slug: string }) { latest = useCalculatorConfig(slug); renders.push(latest); return null; }
     let tree!: ReturnType<typeof create>;
-    await act(async () => { tree = create(React.createElement(Probe, { slug: 'jmu' })); });
-    await act(async () => { agencyRequests.jmu.resolve({ data: agency, error: null }); });
-    assert.equal(latest.agency?.slug, 'jmu');
-    assert.equal(latest.courtConfig, null);
+    await act(async () => { tree = create(React.createElement(Probe, { slug: 'stm' })); });
+    assert.ok(catalogRequests.jmu);
+    assert.deepEqual(Object.keys(configRequests), []);
     assert.equal(latest.loadingConfig, true);
+    await act(async () => { catalogRequests.jmu.resolve(publicOrg('jmu')); });
+    assert.ok(configRequests.jmu);
+    await act(async () => { configRequests.jmu.resolve(effective); });
+    assert.deepEqual(latest.agency, { slug: 'jmu', name: 'Justiça Militar da União', type: 'PJU' });
+    assert.equal(latest.loadingConfig, false);
     const firstChangedRender = renders.length;
-    await act(async () => { tree.update(React.createElement(Probe, { slug: 'pju' })); });
+    await act(async () => { tree.update(React.createElement(Probe, { slug: 'cjf' })); });
     assert.equal(renders[firstChangedRender].agency, null);
     assert.equal(renders[firstChangedRender].courtConfig, null);
-    await act(async () => { configRequests.jmu.resolve(config); });
-    assert.equal(latest.courtConfig, null);
-    await act(async () => { configRequests.pju.reject(new Error('offline')); });
-    await act(async () => { agencyRequests.pju.resolve({ data: { ...agency, slug: 'pju' }, error: null }); });
-    assert.equal(latest.courtConfig, null);
+    await act(async () => { catalogRequests.cjf.resolve(publicOrg('cjf')); });
+    await act(async () => { tree.update(React.createElement(Probe, { slug: 'missing' })); });
+    await act(async () => { catalogRequests.missing.resolve(null); });
+    await act(async () => { configRequests.cjf.resolve({ ...effective, org_slug: 'cjf' }); });
+    assert.equal(latest.agency, null);
+    assert.equal(latest.unavailableStatus, 'not_found');
+    assert.match(latest.agencyError ?? '', /não encontrado/);
+    assert.equal(latest.loadingConfig, false);
+    assert.deepEqual(Object.keys(configRequests), ['jmu', 'cjf']);
+
+    await act(async () => { tree.update(React.createElement(Probe, { slug: 'cjf' })); });
+    assert.equal(latest.agencyError, null);
+    await act(async () => { catalogRequests.cjf.resolve(publicOrg('cjf')); });
+    await act(async () => { configRequests.cjf.reject(new Error('offline')); });
+    assert.equal(latest.unavailableStatus, 'error');
     assert.equal(latest.configError, 'offline');
     assert.equal(latest.loadingConfig, false);
-    await act(async () => { tree.update(React.createElement(Probe, { slug: 'missing' })); });
-    await act(async () => { agencyRequests.missing?.resolve({ error: {}, data: null }); configRequests.missing.reject(new Error('offline')); });
-    assert.ok(latest.agencyError);
-    assert.ok(latest.configError);
-    assert.equal(latest.loadingAgency, false);
-    assert.equal(latest.loadingConfig, false);
-    await act(async () => { tree.update(React.createElement(Probe, { slug: 'stm' })); });
-    assert.equal(latest.agencyError, null);
-    assert.equal(latest.configError, null);
-    await act(async () => { agencyRequests.jmu.resolve({ data: agency, error: null }); configRequests.jmu.resolve(config); });
-    assert.equal(latest.agency?.slug, 'jmu');
     await act(async () => { tree.unmount(); });
 });
 
@@ -149,9 +156,10 @@ import { mapEffectiveConfigToCourtConfig } from '../src/services/config/mapEffec
 import { mapStateToAgencyParams } from '../src/services/agency/adapters/stateToParams';
 import { hydrateCalculatorState, stripCalculatedFieldsFromCalculatorState } from '../src/utils/calculatorState';
 
-test('anonymized November payslip retains inputs and net amount through restoration and real hook', async () => {
+test('anonymized November snapshot preserves stored inputs and engine calculation when reopened', async () => {
     const fixture = JSON.parse(readFileSync(new URL('./fixtures/november-2026.json', import.meta.url), 'utf8'));
     const config = mapEffectiveConfigToCourtConfig(fixture.effectiveConfig);
+    const originalSnapshot = JSON.stringify(fixture);
     const restored = hydrateCalculatorState(fixture.calculatorState, fixture.resultRows);
     const engine = new AgencyCalculationEngine();
     const direct = await engine.calculateTotal(mapStateToAgencyParams(restored, 'jmu', config));
@@ -164,7 +172,8 @@ test('anonymized November payslip retains inputs and net amount through restorat
     let tree!: ReturnType<typeof create>;
     await act(async () => { tree = create(React.createElement(Probe)); });
     assert.equal(latest.calculationStatus, 'ready');
-    assert.ok(Math.abs(latest.calculatedState.liquido - fixture.expectedNetSalary) <= 0.01);
+    assert.equal(latest.calculatedState.liquido, 14170.86);
+    assert.equal(JSON.stringify(fixture), originalSnapshot);
     assert.ok(latest.resultRows.length > 0);
     assert.equal(roundTrip.manualAdiant13, restored.manualAdiant13);
     assert.deepEqual(roundTrip.rubricasExtras, restored.rubricasExtras);
@@ -190,7 +199,9 @@ test('payroll presentation uses origin for daily rows and hides previous totals 
     assert.equal(latest.calculationStatus, 'ready');
     assert.equal(latest.dailiesResultRows.length, 2);
     assert.ok(latest.dailiesResultRows.every(row => latest.resultRows.includes(row)));
-    assert.ok(latest.resultRows.every(row => Object.keys(row).sort().join(',') === 'label,type,value'));
+    assert.ok(latest.dailiesResultRows.every(row => row.paymentGroup === 'dailies'));
+    const restoredRows = JSON.parse(JSON.stringify(latest.resultRows));
+    assert.equal(getPayrollPresentation(latest.effectiveState, restoredRows).dailiesNet, 800);
     const presentation = getPayrollPresentation({ ...state, ...latest.calculatedState }, latest.resultRows, latest.dailiesResultRows);
     assert.equal(presentation.payrollCredits, 6300);
     assert.equal(presentation.payrollDebits, 0);
@@ -217,4 +228,90 @@ test('payroll presentation uses origin for daily rows and hides previous totals 
     assert.deepEqual(latest.resultRows, []);
     assert.deepEqual(latest.dailiesResultRows, []);
     await act(async () => { tree.unmount(); overview.unmount(); });
+});
+
+
+test('December 2026 Technician A1 and A2 use the same posted cents in the result and footer', async () => {
+    const fixture = JSON.parse(readFileSync(new URL('./fixtures/november-2026.json', import.meta.url), 'utf8'));
+    const cases = [
+        { padrao: 'A1', engineNet: 9004.20946358, posted: [4073.63, 5703.08, 1860.51, 1176.76, 1456.26], net: 9004.20 },
+        { padrao: 'A2', engineNet: 9186.05758046, posted: [4195.86, 5874.21, 1860.51, 1219.29, 1525.24], net: 9186.05 },
+    ];
+    const engine = new AgencyCalculationEngine();
+    for (const orgSlug of ['jmu', 'cjf']) {
+        const config = mapEffectiveConfigToCourtConfig({ ...fixture.effectiveConfig, org_slug: orgSlug });
+        const organization = { ...agency, slug: orgSlug };
+        for (const { padrao, engineNet, posted, net } of cases) {
+            const state: CalculatorState = {
+                ...INITIAL_STATE, cargo: 'tecnico', padrao, funcao: '0', mesRef: 'DEZEMBRO', anoRef: 2026, periodo: 2,
+                tabelaPSS: '2026', tabelaIR: '2025_maio', auxAlimentacao: 1860.51,
+            };
+            const official = await engine.calculateTotal(mapStateToAgencyParams(state, orgSlug, config));
+            assert.ok(Math.abs(official.netSalary - engineNet) < 1e-8);
+            let latest!: ReturnType<typeof useCalculatorResults>;
+            function Probe() {
+                latest = useCalculatorResults(state, engine, config, organization);
+                return null;
+            }
+            let tree!: ReturnType<typeof create>;
+            await act(async () => { tree = create(React.createElement(Probe)); });
+            assert.equal(latest.calculationStatus, 'ready');
+            assert.deepEqual(latest.resultRows.map(row => row.value), posted);
+            const presentation = getPayrollPresentation(latest.effectiveState, latest.resultRows);
+            assert.equal(presentation.payrollNet, net);
+            assert.equal(presentation.totalNet, net);
+            assert.equal(latest.calculatedState.liquido, net);
+            assert.equal(latest.effectiveState.liquido, net);
+            assert.equal(latest.effectiveState.pssMensal, official.breakdown.pss);
+            assert.equal(latest.effectiveState.irMensal, official.breakdown.irrf);
+            await act(async () => { tree.unmount(); });
+        }
+    }
+});
+
+
+test('the payslip posts RRA withheld on night work and counts overlapping monthly IR effects once', async () => {
+    const fixture = JSON.parse(readFileSync(new URL('./fixtures/november-2026.json', import.meta.url), 'utf8'));
+    const state: CalculatorState = {
+        ...INITIAL_STATE, cargo: 'tecnico', padrao: 'A2', funcao: '0', mesRef: 'DEZEMBRO', anoRef: 2026, periodo: 2,
+        tabelaPSS: '2026', tabelaIR: '2025_maio', auxAlimentacao: 1860.51,
+    };
+    const config = mapEffectiveConfigToCourtConfig(fixture.effectiveConfig);
+    config.nightShift = { enabled: true, rate: .25, reducedHourMinutes: 52.5, blockForCommissioned: false, applyToOvertime: true };
+    config.historico_ir_metadata = {
+        synthetic: {
+            validFrom: '2026-01-01', reference: 'Tabela sintética para regressão',
+            rra: { deductDependents: false, deductComplementaryPension: false, reductionApplicable: false },
+        },
+    };
+    config.historico_ir_brackets = { synthetic: [{ min: 0, max: Infinity, rate: .275, deduction: 908.73 }] };
+    const engine = new AgencyCalculationEngine();
+    const calculate = async (input: CalculatorState, activeConfig = config) => {
+        const result = await engine.calculateTotal(mapStateToAgencyParams(input, 'jmu', activeConfig));
+        const effective = { ...input, ...mapCalculationResult(result, result.breakdown.abateTeto) };
+        const { resultRows } = buildCalculatorResultRows(effective, activeConfig, 'jmu');
+        return { result, resultRows, presentation: getPayrollPresentation(effective, resultRows) };
+    };
+    const night = await calculate({
+        ...state,
+        nightShiftEntries: [
+            { id: 'night-ea', horasRelogio: 200, valorBrutoManual: 10000, isEA: true, excluirIR: false, competenciasEA: ['2025-12'] },
+        ],
+    });
+    assert.equal(night.result.breakdown.irEA, 1841.27);
+    assert.equal(night.resultRows.find(row => row.label === 'IMPOSTO DE RENDA-EA (ADICIONAL NOTURNO)')?.value, 1841.27);
+    assert.equal(night.presentation.payrollNet, 17344.78);
+
+    const lowerBaseConfig = {
+        ...config,
+        bases: { ...config.bases, salario: { ...config.bases.salario, tecnico: { ...config.bases.salario.tecnico, A2: 1000 } } },
+    };
+    const combined = await calculate({
+        ...state,
+        overtimeEntries: [{ id: 'he', qtd50: 0, qtd100: 0, valorBrutoManual: 10000, isEA: false, excluirIR: false }],
+        substitutionEntries: [{ id: 'subst', dias: {}, valorBrutoManual: 10000, isEA: false, excluirIR: false, pssIsEA: false }],
+    }, lowerBaseConfig);
+    assert.equal(combined.result.breakdown.heIrMensal + combined.result.breakdown.substituicaoIrMensal, 5500);
+    assert.equal(combined.presentation.payrollRows.find(row => row.label === 'IMPOSTO DE RENDA-EC (EXERCÍCIO CORRENTE)')?.value, 5246.60);
+    assert.equal(combined.presentation.payrollNet, 18996.95);
 });

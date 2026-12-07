@@ -15,6 +15,7 @@ export interface PayslipResultRow {
   value: number;
   type: 'C' | 'D';
   displayGroup?: 'thirteenth-credit' | 'thirteenth-advance';
+  paymentGroup?: 'dailies';
 }
 
 export interface UserPayslip {

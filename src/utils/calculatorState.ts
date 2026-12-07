@@ -152,6 +152,7 @@ export const buildCalculatorSnapshot = (state: CalculatorState, calculatedState:
     rgpsMemory: calculatedState.rgpsMemory,
     rgpsThirteenthMemory: calculatedState.rgpsThirteenthMemory,
     commissionIncomeTax: calculatedState.commissionIncomeTax,
+    diariasValorTotal: calculatedState.diariasValorTotal,
 });
 
 const cloneCalculatorSnapshot = (snapshot: unknown): Partial<CalculatorState> => {

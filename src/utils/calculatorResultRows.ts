@@ -1,11 +1,11 @@
 import type { CalculatorState, CourtConfig } from '../types';
+import type { PayslipResultRow } from '../types/user';
 import type { OccupationalPayMemory } from '../types/occupationalPay';
 import { mapStateToAgencyParams } from '../services/agency/adapters/stateToParams';
 import { buildBasicPayRows } from './remunerationPresentation';
 import { resolveDailiesEmbarkationAdditional } from './dailiesRules';
 import { thirteenthPaymentRows } from './thirteenthPresentation';
-
-const roundCurrency = (value: number) => Math.round(value * 100) / 100;
+import { toCurrencyCents } from './calculations';
 
 export function buildCalculatorResultRows(effectiveState: CalculatorState, courtConfig: CourtConfig, orgSlug?: string) {
     const rows = buildBasicPayRows(effectiveState);
@@ -77,7 +77,9 @@ export function buildCalculatorResultRows(effectiveState: CalculatorState, court
         ? effectiveState.occupationalPayMemories
         : effectiveState.occupationalPayMemory ? [effectiveState.occupationalPayMemory] : [])
         .filter((memory): memory is Extract<OccupationalPayMemory, { status: 'ready' }> => memory.status === 'ready');
-    const occupationalIrMensalTotal = occupationalPays.reduce((sum, pay) => sum + (pay.irMensal ?? 0), 0);
+    const occupationalIrMensalCents = occupationalPays.reduce(
+        (sum, pay) => sum + toCurrencyCents(pay.irMensal ?? 0), 0,
+    );
     occupationalPays.forEach((pay, index) => {
         const instanceSuffix = occupationalPays.length > 1 ? ` — INSTÂNCIA ${index + 1}` : '';
         const occupationalLabel = pay.label.toUpperCase();
@@ -115,16 +117,17 @@ export function buildCalculatorResultRows(effectiveState: CalculatorState, court
     if (effectiveState.valFunpresp > 0 && !effectiveState.valFunprespNormal && !effectiveState.valFunprespFacultativa) rows.push({ label: 'FUNPRESP-JUD', value: effectiveState.valFunpresp, type: 'D' });
     if (effectiveState.valFunprespEA > 0) rows.push({ label: 'FUNPRESP-JUD RETROATIVOS', value: effectiveState.valFunprespEA, type: 'D' });
     if (effectiveState.valFunpresp13 > 0) rows.push({ label: 'FUNPRESP-JUD GRATIFICAÇÃO NATALINA (13º)', value: effectiveState.valFunpresp13, type: 'D' });
-    const heIrMensal = Math.max(0, effectiveState.heIrMensal || 0);
     const heIrEA = Math.max(0, effectiveState.heIrEA || 0);
-    const substIrMensal = Math.max(0, effectiveState.substIrMensal || 0);
     const substIrEA = Math.max(0, effectiveState.substIrEA || 0);
+    const nightShiftIrEA = effectiveState.adicionalNoturnoIrEA ?? 0;
     const geccIrMensal = effectiveState.geccMemory?.irMensal ?? 0;
     const geccIrEA = effectiveState.geccMemory?.irEA ?? 0;
-    const irMensalOutrasRubricas = Math.max(0, roundCurrency((effectiveState.irMensal || 0) - heIrMensal - substIrMensal - geccIrMensal - occupationalIrMensalTotal));
+    // Os efeitos marginais de HE e substituição podem se sobrepor. Só as parcelas
+    // já alocadas pelo motor (GECC e adicionais ocupacionais) reduzem este saldo.
+    const irMensalOutrasRubricas = Math.max(0,
+        toCurrencyCents(effectiveState.irMensal) - toCurrencyCents(geccIrMensal) - occupationalIrMensalCents,
+    ) / 100;
     if (irMensalOutrasRubricas > 0) rows.push({ label: 'IMPOSTO DE RENDA-EC (DEMAIS RUBRICAS)', value: irMensalOutrasRubricas, type: 'D' });
-    if (heIrMensal > 0) rows.push({ label: 'IMPOSTO DE RENDA-EC (HORA EXTRA)', value: heIrMensal, type: 'D' });
-    if (substIrMensal > 0) rows.push({ label: 'IMPOSTO DE RENDA-EC (SUBSTITUIÇÃO)', value: substIrMensal, type: 'D' });
     occupationalPays.forEach((pay, index) => {
         const instanceSuffix = occupationalPays.length > 1 ? ` — INSTÂNCIA ${index + 1}` : '';
         const occupationalLabel = pay.label.toUpperCase();
@@ -134,6 +137,7 @@ export function buildCalculatorResultRows(effectiveState: CalculatorState, court
     if (geccIrMensal > 0) rows.push({ label: 'IMPOSTO DE RENDA-EC (GECC)', value: geccIrMensal, type: 'D' });
     if (heIrEA > 0) rows.push({ label: 'IMPOSTO DE RENDA-EA (HORA EXTRA)', value: heIrEA, type: 'D' });
     if (substIrEA > 0) rows.push({ label: 'IMPOSTO DE RENDA-EA (SUBSTITUIÇÃO)', value: substIrEA, type: 'D' });
+    if (nightShiftIrEA > 0) rows.push({ label: 'IMPOSTO DE RENDA-EA (ADICIONAL NOTURNO)', value: nightShiftIrEA, type: 'D' });
     if (geccIrEA > 0) rows.push({ label: 'IMPOSTO DE RENDA-EA (GECC)', value: geccIrEA, type: 'D' });
 
     effectiveState.rubricasExtras.filter(r => r.tipo === 'C' && r.isEA && !effectiveState.irEaCurrentYearKeys?.includes(`rubrica:${r.id}`)).forEach((rubrica, index) => {
@@ -161,7 +165,7 @@ export function buildCalculatorResultRows(effectiveState: CalculatorState, court
     if (effectiveState.planoSaude > 0) rows.push({ label: 'PLANO DE SAÚDE', value: effectiveState.planoSaude, type: 'D' });
     if (effectiveState.pensao > 0) rows.push({ label: 'PENSÃO ALIMENTÍCIA', value: effectiveState.pensao, type: 'D' });
 
-    // Preserve row identity for presentation without changing the persisted row format.
+    // Marca a origem das linhas de diárias sem confundi-las com rubricas manuais de mesmo nome.
     const dailiesStart = rows.length;
     const embarkationLabel = (courtConfig?.dailies?.embarkationLabel?.trim() || 'Adicional de embarque');
     const embarkationLabelUpper = embarkationLabel.toUpperCase();
@@ -187,7 +191,7 @@ export function buildCalculatorResultRows(effectiveState: CalculatorState, court
     if (effectiveState.diariasDescAlim > 0) rows.push({ label: 'RESTITUIÇÃO AUX. ALIM. (DIÁRIAS)', value: effectiveState.diariasDescAlim, type: 'D' });
     if (effectiveState.diariasDescTransp > 0) rows.push({ label: 'RESTITUIÇÃO AUX. TRANSP. (DIÁRIAS)', value: effectiveState.diariasDescTransp, type: 'D' });
 
-    const dailiesResultRows = rows.slice(dailiesStart);
+    const dailiesEnd = rows.length;
 
     effectiveState.rubricasExtras.forEach((r, index) => {
         if (r.valor <= 0) {
@@ -214,7 +218,13 @@ export function buildCalculatorResultRows(effectiveState: CalculatorState, court
         });
     });
 
-    const creditRows = rows.filter(row => row.type === 'C');
-    const debitRows = rows.filter(row => row.type === 'D');
+    const postedRows = rows.map((row, index): PayslipResultRow => ({
+        ...row,
+        value: toCurrencyCents(row.value) / 100,
+        ...(index >= dailiesStart && index < dailiesEnd ? { paymentGroup: 'dailies' } : {}),
+    })).filter(row => row.value > 0);
+    const dailiesResultRows = postedRows.filter(row => row.paymentGroup === 'dailies');
+    const creditRows = postedRows.filter(row => row.type === 'C');
+    const debitRows = postedRows.filter(row => row.type === 'D');
     return { resultRows: [...creditRows, ...debitRows], dailiesResultRows };
 }

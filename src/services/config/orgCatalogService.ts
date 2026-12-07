@@ -22,7 +22,7 @@ export const STATE_BRANCH_TAB: BranchTabDefinition = {
 export const FALLBACK_PUBLIC_ORG_CATALOG: PublicOrgCatalogItem[] = [
   {
     org_slug: 'jmu',
-    org_name: 'Justiça Militar da União (STM e Auditorias)',
+    org_name: 'Justiça Militar da União',
     short_name: 'JMU',
     power_name: 'PJU',
     sphere: 'federal',
@@ -273,57 +273,32 @@ export const filterOrgCatalogItems = (
   });
 };
 
-const mergeWithFallbackCatalog = (dbItems: PublicOrgCatalogItem[]): PublicOrgCatalogItem[] => {
-  const seen = new Set(dbItems.map((item) => item.org_slug));
-  const missingPreview = FALLBACK_PUBLIC_ORG_CATALOG.filter((item) => !seen.has(item.org_slug));
-  return sortOrgCatalogItems([...dbItems, ...missingPreview]);
-};
+const CATALOG_COLUMNS = 'org_slug, org_name, short_name, power_name, sphere, branch, status, description, display_order';
 
-/**
- * Carrega o catálogo público leve de órgãos sem trafegar `org_config.configuration`.
- * Tenta a view `public_org_catalog`; se ainda não estiver aplicada, consulta apenas
- * colunas de metadados em `org_config` e completa com o catálogo base em memória.
- */
 export async function listPublicOrgCatalog(): Promise<PublicOrgCatalogItem[]> {
   try {
-    const { data, error } = await supabase
-      .from('public_org_catalog')
-      .select('org_slug, org_name, short_name, power_name, sphere, branch, status, description, display_order');
-
-    if (!error && Array.isArray(data) && data.length > 0) {
-      const normalized = data
-        .filter((row) => Boolean(row && typeof row.org_slug === 'string'))
-        .map((row) => normalizeCatalogItem(row as Partial<PublicOrgCatalogItem> & { org_slug: string }));
-      return mergeWithFallbackCatalog(normalized);
+    const { data, error } = await supabase.from('public_org_catalog').select(CATALOG_COLUMNS);
+    if (!error && Array.isArray(data)) {
+      return sortOrgCatalogItems(data.map(normalizeCatalogItem));
     }
   } catch {
-    // Segue para fallback seguro em org_config leve ou estático.
-  }
-
-  try {
-    const { data, error } = await supabase
-      .from('org_config')
-      .select('org_slug, org_name, power_name');
-
-    if (!error && Array.isArray(data) && data.length > 0) {
-      const fallbackBySlug = new Map(FALLBACK_PUBLIC_ORG_CATALOG.map((item) => [item.org_slug, item]));
-      const normalized = data
-        .filter((row) => Boolean(row && typeof row.org_slug === 'string'))
-        .map((row) => {
-          const base = fallbackBySlug.get(String(row.org_slug).trim().toLowerCase());
-          return normalizeCatalogItem({
-            ...base,
-            org_slug: String(row.org_slug),
-            org_name: (row.org_name ? String(row.org_name) : undefined) || base?.org_name,
-            power_name: (row.power_name ? String(row.power_name) : undefined) || base?.power_name,
-            status: base?.status ?? 'active',
-          });
-        });
-      return mergeWithFallbackCatalog(normalized);
-    }
-  } catch {
-    // Retorna catálogo estático em modo offline.
+    // A consulta falhou. O catálogo estático mantém a Home disponível.
   }
 
   return sortOrgCatalogItems(FALLBACK_PUBLIC_ORG_CATALOG);
+}
+
+export async function getPublicOrgCatalogItem(slug: string): Promise<PublicOrgCatalogItem | null> {
+  try {
+    const { data, error } = await supabase
+      .from('public_org_catalog')
+      .select(CATALOG_COLUMNS)
+      .eq('org_slug', slug)
+      .maybeSingle();
+
+    if (error) throw error;
+    return data ? normalizeCatalogItem(data) : null;
+  } catch {
+    throw new Error('Não foi possível consultar o catálogo de órgãos. Tente novamente.');
+  }
 }

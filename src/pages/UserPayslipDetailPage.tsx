@@ -6,6 +6,7 @@ import { UpdatePayslipDTO, UserPayslip } from '../types/user';
 import { exportToExcel, exportToPDF } from '../services/exportService';
 import { CalculatorState } from '../types';
 import { formatCurrency } from '../utils/calculations';
+import { getPayrollTotals } from '../utils/payrollPresentation';
 import { groupPayslipRowsForDisplay, PayslipDisplayRow } from '../utils/payslipRows';
 
 const parseTags = (value: string) =>
@@ -50,10 +51,10 @@ export default function UserPayslipDetailPage() {
   }, [item]);
 
   const detailedRows = useMemo(() => {
-    const rows = groupPayslipRowsForDisplay(
-      Array.isArray(item?.result_rows) ? item.result_rows : [],
-      item?.calculator_state || undefined
-    );
+    const savedRows = Array.isArray(item?.result_rows) ? item.result_rows : [];
+    const payments = getPayrollTotals(item?.calculator_state ?? {}, savedRows);
+    const rows = groupPayslipRowsForDisplay(payments.payrollRows, item?.calculator_state);
+
     const credits = rows.filter((row) => row.type === 'C');
     const debits = rows.filter((row) => row.type === 'D');
     const totalCredits = credits.reduce((sum, row) => sum + Number(row.value || 0), 0);
@@ -62,8 +63,9 @@ export default function UserPayslipDetailPage() {
     return {
       credits,
       debits,
-      totalCredits,
-      totalDebits,
+      totalCredits: payments.hasDailies ? payments.payrollCredits : totalCredits,
+      totalDebits: payments.hasDailies ? payments.payrollDebits : totalDebits,
+      payments,
     };
   }, [item]);
 
@@ -204,15 +206,15 @@ export default function UserPayslipDetailPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div className="rounded-xl border border-neutral-200 dark:border-neutral-700 p-3">
-            <p className="text-label uppercase tracking-widest text-neutral-500">Total Bruto</p>
-            <p className="text-body-xl font-bold">{formatCurrency(item.total_bruto)}</p>
+            <p className="text-label uppercase tracking-widest text-neutral-500">{detailedRows.payments.hasDailies ? 'Total Bruto (Holerite)' : 'Total Bruto'}</p>
+            <p className="text-body-xl font-bold">{formatCurrency(detailedRows.payments.hasDailies ? detailedRows.totalCredits : item.total_bruto)}</p>
           </div>
           <div className="rounded-xl border border-neutral-200 dark:border-neutral-700 p-3">
             <p className="text-label uppercase tracking-widest text-neutral-500">Total Descontos</p>
             <p className="text-body-xl font-bold">{formatCurrency(item.total_descontos)}</p>
           </div>
           <div className="rounded-xl border border-neutral-200 dark:border-neutral-700 p-3">
-            <p className="text-label uppercase tracking-widest text-neutral-500">Líquido</p>
+            <p className="text-label uppercase tracking-widest text-neutral-500">{detailedRows.payments.hasDailies ? 'Total a receber' : 'Líquido'}</p>
             <p className="text-body-xl font-bold">{formatCurrency(item.liquido)}</p>
           </div>
         </div>
@@ -258,6 +260,20 @@ export default function UserPayslipDetailPage() {
             </div>
           </div>
         </div>
+
+        {detailedRows.payments.hasDailies && (
+          <section className="rounded-xl border border-neutral-200 dark:border-neutral-700 p-4 space-y-3">
+            <h2 className="text-body-lg font-bold">Diárias (pagamento separado)</h2>
+            <div className="rounded-xl border border-neutral-200 dark:border-neutral-700">
+              {detailedRows.payments.dailiesRows.map((row, index) =>
+                renderDetailRow(row, row.type === 'C' ? 'credit' : 'debit', `dailies-${index}`))}
+            </div>
+            <dl className="grid gap-2 sm:grid-cols-2">
+              <div><dt>Líquido do holerite</dt><dd className="font-bold">{formatCurrency(detailedRows.payments.payrollNet)}</dd></div>
+              <div><dt>Diárias líquidas</dt><dd className="font-bold">{formatCurrency(detailedRows.payments.dailiesNet)}</dd></div>
+            </dl>
+          </section>
+        )}
 
         <div className="rounded-xl border border-neutral-200 dark:border-neutral-700 p-4 space-y-2">
           <h2 className="text-body-lg font-bold text-neutral-900 dark:text-neutral-100">Notas Salvas</h2>
