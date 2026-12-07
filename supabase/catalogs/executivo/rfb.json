@@ -1,0 +1,12 @@
+{
+  "org_slug": "rfb",
+  "org_name": "Receita Federal do Brasil",
+  "short_name": "RFB",
+  "power_name": "EXECUTIVO",
+  "sphere": "federal",
+  "branch": "executivo",
+  "status": "coming_soon",
+  "description": "Administração tributária e aduaneira federal — em preparação",
+  "display_order": 716,
+  "configuration": {}
+}

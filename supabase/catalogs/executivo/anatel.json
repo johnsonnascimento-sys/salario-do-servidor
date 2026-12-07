@@ -1,0 +1,12 @@
+{
+  "org_slug": "anatel",
+  "org_name": "Agência Nacional de Telecomunicações",
+  "short_name": "ANATEL",
+  "power_name": "EXECUTIVO",
+  "sphere": "federal",
+  "branch": "executivo",
+  "status": "coming_soon",
+  "description": "Carreiras das agências reguladoras federais — telecomunicações em preparação",
+  "display_order": 726,
+  "configuration": {}
+}

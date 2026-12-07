@@ -6,6 +6,7 @@ import type { IAgencyCalculationParams } from '../types';
 import { resolveMonth, validCompetence } from '../../../config/monthlyRule';
 import { resolveOrgCapabilities } from '../../../config/orgCapabilities';
 import { normalizeAQPercent } from './baseCalculations';
+import { calculateSecondaryGratification } from '../remunerationModel';
 
 export const OCCUPATIONAL_RRA_KEY = 'occupationalPay';
 export const occupationalRraKey = (entryId?: string) => entryId && entryId !== 'occupational-legacy'
@@ -56,15 +57,20 @@ const round = (value: number) => Math.round((value + Number.EPSILON) * 100) / 10
 const pending = (reason: string): OccupationalPayMemory => ({ status: 'pending', reason });
 
 export function buildOccupationalComposicaoBase(
-    params: Pick<IAgencyCalculationParams, 'agencyConfig' | 'funcao' | 'aqTituloPerc' | 'aqTituloVR' | 'aqTreinoPerc' | 'aqTreinoVR' | 'gratEspecificaTipo' | 'abonoPermanencia' | 'rubricasExtras' | 'specificCreditAmounts'>,
+    params: Pick<IAgencyCalculationParams, 'agencyConfig' | 'funcao' | 'aqTituloPerc' | 'aqTituloVR' | 'aqTreinoPerc' | 'aqTreinoVR' | 'gratEspecificaTipo' | 'abonoPermanencia' | 'rubricasExtras' | 'specificCreditAmounts'> & Partial<Pick<IAgencyCalculationParams, 'cargo' | 'padrao' | 'performancePoints'>>,
     basicSalary: number,
     composicaoBase?: Record<string, boolean>,
 ): OccupationalCompositionItem[] {
     const config = params.agencyConfig as (CourtConfig & { funcoes?: Record<string, number>; aq_rules?: { valor_vr?: number }; payrollRules?: { gajRate?: number; specificGratificationRate?: number } }) | undefined;
-    const gajRate = config?.payrollRules?.gajRate ?? 1.4;
     const specificGratificationRate = config?.payrollRules?.specificGratificationRate ?? 0.35;
     const baseVencimento = Number.isFinite(basicSalary) ? Math.max(0, basicSalary) : 0;
-    const gaj = baseVencimento * gajRate;
+    const secondary = calculateSecondaryGratification(
+        { cargo: params.cargo ?? '', padrao: params.padrao ?? '', performancePoints: params.performancePoints },
+        baseVencimento,
+        config,
+        { fallbackGajRate: 1.4 },
+    );
+    const gaj = secondary.amount;
     const funcoes = config?.funcoes || {};
     const funcaoValor = params.funcao && params.funcao !== 'sem' && params.funcao !== 'none' ? (funcoes[params.funcao] || 0) : 0;
     const valorVR = config?.aq_rules?.valor_vr || 0;
@@ -84,8 +90,10 @@ export function buildOccupationalComposicaoBase(
     });
 
     return [
-        item('vencimento', 'Vencimento Básico', baseVencimento, true),
-        item('gaj', 'GAJ', gaj),
+        item('vencimento', secondary.model.baseLabel, baseVencimento, true),
+        ...(secondary.model.hasSecondaryGratification
+            ? [item('gaj', secondary.model.gratificationLabel || 'GAJ', gaj)]
+            : []),
         item('funcao', 'Função / Cargo em Comissão (FC/CJ)', funcaoValor),
         item('aqTitulo', 'AQ Títulos', aqTituloVal),
         item('aqTreino', 'AQ Treinamento', aqTreinoVal),

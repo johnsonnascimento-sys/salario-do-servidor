@@ -1,0 +1,12 @@
+{
+  "org_slug": "mpo",
+  "org_name": "Ministério do Planejamento e Orçamento",
+  "short_name": "MPO",
+  "power_name": "EXECUTIVO",
+  "sphere": "federal",
+  "branch": "executivo",
+  "status": "coming_soon",
+  "description": "Planejamento, orçamento federal e carreira de APO — em preparação",
+  "display_order": 711,
+  "configuration": {}
+}

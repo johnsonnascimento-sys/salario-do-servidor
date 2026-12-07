@@ -1,0 +1,12 @@
+{
+  "org_slug": "mte",
+  "org_name": "Ministério do Trabalho e Emprego",
+  "short_name": "MTE",
+  "power_name": "EXECUTIVO",
+  "sphere": "federal",
+  "branch": "executivo",
+  "status": "coming_soon",
+  "description": "Inspeção do trabalho e políticas de emprego — em preparação",
+  "display_order": 710,
+  "configuration": {}
+}

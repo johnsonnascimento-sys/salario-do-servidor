@@ -36,4 +36,5 @@ jobs:
       - run: npm run test:calculator-modules
       - run: npm run catalog:validate
       - run: npm run test:catalog-pipeline
+      - run: npm run test:remuneration-models
       - run: npm run typecheck

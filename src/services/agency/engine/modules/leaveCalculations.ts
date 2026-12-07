@@ -11,7 +11,7 @@ import { splitCompensatoryLeaveInputs } from '../../../../types/licenca';
 import type { LicencaBaseComponent } from '../../../../types/licenca';
 import { calculatePss } from '../../../../core/calculations/taxUtils';
 import { IAgencyCalculationParams } from '../types';
-import { getDataForPeriod, normalizeAQPercent } from './baseCalculations';
+import { getDataForPeriod, normalizeAQPercent, resolveSecondaryGratificationForParams } from './baseCalculations';
 import { getPayrollRules, isNoFunction } from './configRules';
 import { resolveCommissionPay } from './commissionCalculations';
 import { resolveCommissionAlternativePay } from './commissionContext';
@@ -99,7 +99,7 @@ async function calculateCompensatoryLeaveGross(params: IAgencyCalculationParams,
     const { salario, funcoes, valorVR } = await getDataForPeriod(params.periodo, config);
     const commission = resolveCommissionPay(params, { funcoes });
     const baseVencimento = commission.allowCareer ? (salario[params.cargo]?.[params.padrao] || 0) : 0;
-    const gaj = baseVencimento * payrollRules.gajRate;
+    const gaj = resolveSecondaryGratificationForParams(params, baseVencimento, config).amount;
     let originForLeave = commission.originRemuneration;
     if (params.commissionProfile?.kind === 'external' && originForLeave <= 0) {
         const documented = params.commissionProfile.compensatoryLeaveOriginRemuneration;

@@ -37,6 +37,7 @@ export interface IAgencyCalculationParams extends ICalculationParams {
     cargo: string;
     padrao: string;
     funcao: string;
+    performancePoints?: number;
     aqTituloPerc: number;
     aqTreinoPerc: number;
     aqTituloVR: number;

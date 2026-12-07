@@ -1,0 +1,12 @@
+{
+  "org_slug": "mre",
+  "org_name": "Ministério das Relações Exteriores",
+  "short_name": "MRE / Itamaraty",
+  "power_name": "EXECUTIVO",
+  "sphere": "federal",
+  "branch": "executivo",
+  "status": "coming_soon",
+  "description": "Serviço Exterior Brasileiro e carreiras diplomáticas — em preparação",
+  "display_order": 708,
+  "configuration": {}
+}

@@ -1,0 +1,12 @@
+{
+  "org_slug": "mma",
+  "org_name": "Ministério do Meio Ambiente e Mudança do Clima",
+  "short_name": "MMA",
+  "power_name": "EXECUTIVO",
+  "sphere": "federal",
+  "branch": "executivo",
+  "status": "coming_soon",
+  "description": "Política ambiental federal — em preparação",
+  "display_order": 712,
+  "configuration": {}
+}

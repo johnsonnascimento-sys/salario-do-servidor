@@ -1,0 +1,12 @@
+{
+  "org_slug": "camara",
+  "org_name": "Câmara dos Deputados",
+  "short_name": "Câmara",
+  "power_name": "LEGISLATIVO",
+  "sphere": "federal",
+  "branch": "legislativo",
+  "status": "coming_soon",
+  "description": "Poder Legislativo Federal — carreiras da Câmara dos Deputados em preparação",
+  "display_order": 601,
+  "configuration": {}
+}

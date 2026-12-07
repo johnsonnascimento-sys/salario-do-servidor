@@ -10,7 +10,7 @@ import { resolvePeriodicSpecificCredits } from '../specificCreditComposition';
 import { CourtConfig } from '../../../../types';
 import { calculateIrrf } from '../../../../core/calculations/taxUtils';
 import { IAgencyCalculationParams } from '../types';
-import { getDataForPeriod, normalizeAQPercent, resolveGratificationValue } from './baseCalculations';
+import { getDataForPeriod, normalizeAQPercent, resolveGratificationValue, resolveSecondaryGratificationForParams } from './baseCalculations';
 import { getPayrollRules } from './configRules';
 import { calculateCommissionIncomeTax, resolveCommissionPay, type CommissionIncomeTaxMemory } from './commissionCalculations';
 import { requireCommissionOriginIncluded } from './commissionContext';
@@ -44,7 +44,7 @@ export async function calculateVacation(params: IAgencyCalculationParams, prepar
             const { salario, funcoes, valorVR } = await getDataForPeriod(params.periodo, config);
             const commission = resolveCommissionPay(params, { funcoes });
             const baseVencimento = commission.allowCareer ? (salario[params.cargo]?.[params.padrao] || 0) : 0;
-            const gaj = baseVencimento * payrollRules.gajRate;
+            const gaj = resolveSecondaryGratificationForParams(params, baseVencimento, config).amount;
             const funcaoValor = commission.funcaoValor;
 
             let aqTituloVal = 0;

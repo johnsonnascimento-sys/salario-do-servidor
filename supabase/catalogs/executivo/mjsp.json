@@ -1,0 +1,12 @@
+{
+  "org_slug": "mjsp",
+  "org_name": "Ministério da Justiça e Segurança Pública",
+  "short_name": "MJSP",
+  "power_name": "EXECUTIVO",
+  "sphere": "federal",
+  "branch": "executivo",
+  "status": "coming_soon",
+  "description": "Justiça e segurança pública no Executivo Federal — em preparação",
+  "display_order": 705,
+  "configuration": {}
+}

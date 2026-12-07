@@ -11,7 +11,7 @@
 
 import { CourtConfig } from '../../../../types';
 import { IAgencyCalculationParams } from '../types';
-import { getDataForPeriod, normalizeAQPercent } from './baseCalculations';
+import { getDataForPeriod, normalizeAQPercent, resolveSecondaryGratificationForParams } from './baseCalculations';
 import { getPayrollRules } from './configRules';
 import { resolveCommissionPay } from './commissionCalculations';
 
@@ -100,7 +100,7 @@ export async function calculateGaacta(params: IAgencyCalculationParams): Promise
     // 1. Vencimento e GAJ
     const commission = resolveCommissionPay(params, { funcoes });
     const baseVencimento = commission.allowCareer ? (salario[params.cargo]?.[params.padrao] || 0) : 0;
-    const gaj = baseVencimento * payrollRules.gajRate;
+    const gaj = resolveSecondaryGratificationForParams(params, baseVencimento, config).amount;
 
     // 2. Parcela de Funcao / CJ
     const funcaoValor = commission.funcaoValor;

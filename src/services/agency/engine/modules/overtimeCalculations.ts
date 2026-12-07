@@ -15,7 +15,7 @@ import { calculateMonthlyPensionContext } from './pensionContext';
 import { hasPensionCeiling, roundPension } from './pensionCalculations';
 import { calculatePss } from '../../../../core/calculations/taxUtils';
 import { IAgencyCalculationParams } from '../types';
-import { getDataForPeriod, normalizeAQPercent } from './baseCalculations';
+import { getDataForPeriod, normalizeAQPercent, resolveSecondaryGratificationForParams } from './baseCalculations';
 import { getPayrollRules, isNoFunction } from './configRules';
 import { resolveCommissionPay } from './commissionCalculations';
 import { resolveCommissionAlternativePay } from './commissionContext';
@@ -92,7 +92,8 @@ export async function calculateOvertime(params: IAgencyCalculationParams): Promi
     const { salario, funcoes, valorVR } = await getDataForPeriod(params.periodo, config);
     const commission = resolveCommissionPay(params, { funcoes });
     const baseVencimento = commission.allowCareer ? (salario[params.cargo]?.[params.padrao] || 0) : 0;
-    const gaj = baseVencimento * payrollRules.gajRate;
+    const secondary = resolveSecondaryGratificationForParams(params, baseVencimento, config);
+    const gaj = secondary.amount;
 
     let aqTituloVal = 0;
     let aqTreinoVal = 0;
@@ -135,9 +136,11 @@ export async function calculateOvertime(params: IAgencyCalculationParams): Promi
             selecionado: entry?.composicaoBase?.[key] ?? padrao
         });
         const items = [
-            item('vencimento', commission.allowCareer ? 'Vencimento Básico' : 'Remuneração de origem paga pelo Judiciário',
+            item('vencimento', commission.allowCareer ? secondary.model.baseLabel : 'Remuneração de origem paga pelo Judiciário',
                 baseVencimento + commission.originRemuneration),
-            item('gaj', 'GAJ', gaj),
+            ...(secondary.model.hasSecondaryGratification
+                ? [item('gaj', secondary.model.gratificationLabel || 'GAJ', gaj)]
+                : []),
             item('funcao', 'Função / Cargo em Comissão (FC/CJ)', functionPay(funcKey)),
             item('aqTitulo', 'AQ Títulos', aqTituloVal),
             item('aqTreino', 'AQ Treinamento', aqTreinoVal),

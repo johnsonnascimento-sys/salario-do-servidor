@@ -1,0 +1,12 @@
+{
+  "org_slug": "ibge",
+  "org_name": "Instituto Brasileiro de Geografia e Estatística",
+  "short_name": "IBGE",
+  "power_name": "EXECUTIVO",
+  "sphere": "federal",
+  "branch": "executivo",
+  "status": "coming_soon",
+  "description": "Carreiras de pesquisa e informação geográfica/estatística — em preparação",
+  "display_order": 721,
+  "configuration": {}
+}

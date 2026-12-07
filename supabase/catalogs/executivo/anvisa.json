@@ -1,0 +1,12 @@
+{
+  "org_slug": "anvisa",
+  "org_name": "Agência Nacional de Vigilância Sanitária",
+  "short_name": "ANVISA",
+  "power_name": "EXECUTIVO",
+  "sphere": "federal",
+  "branch": "executivo",
+  "status": "coming_soon",
+  "description": "Carreiras das agências reguladoras federais — vigilância sanitária em preparação",
+  "display_order": 725,
+  "configuration": {}
+}

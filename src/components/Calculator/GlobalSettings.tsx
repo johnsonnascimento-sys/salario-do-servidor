@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import { Scale } from 'lucide-react';
 import { AdjustmentScheduleEntry, CalculatorState, CourtConfig } from '../../types';
 import { CalculatorCardHeading } from './CalculatorCardHeading';
-import { resolveConstitutionalCeiling } from '../../services/config/constitutionalCeiling';
+import { resolveEffectiveConstitutionalCeiling } from '../../services/config/constitutionalCeiling';
 import { resolveOrgCapabilities } from '../../services/config/orgCapabilities';
 import { formatCurrency } from '../../utils/calculations';
 import {
@@ -324,8 +324,9 @@ export const GlobalSettings: React.FC<GlobalSettingsProps> = ({
     const vetoSource = normativeSource ?? (isPju ? PJU_VETO_SOURCE : undefined);
     const selectedCompetence = `${String(clampedReference.month).padStart(2, '0')}/${clampedReference.year}`;
 
-    const ceiling = resolveConstitutionalCeiling(
+    const ceiling = resolveEffectiveConstitutionalCeiling(
         courtConfig.constitutionalCeilingReference,
+        courtConfig.constitutionalCeilingSubcap,
         clampedReference.year,
         clampedReference.month,
     );

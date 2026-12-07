@@ -1,0 +1,12 @@
+{
+  "org_slug": "mec",
+  "org_name": "Ministério da Educação",
+  "short_name": "MEC",
+  "power_name": "EXECUTIVO",
+  "sphere": "federal",
+  "branch": "executivo",
+  "status": "coming_soon",
+  "description": "Política educacional e carreiras vinculadas ao MEC — em preparação",
+  "display_order": 706,
+  "configuration": {}
+}

@@ -1,5 +1,5 @@
-import { AdjustmentScheduleConfig, EffectiveConfig, PrevidenciaComplementarPowerConfig } from './types';
-import { CourtConfig, TaxTable, AdjustmentScheduleEntry, PrevidenciaComplementarConfig } from '../../types';
+import { AdjustmentScheduleConfig, EffectiveConfig, PrevidenciaComplementarPowerConfig, RemunerationModelPowerConfig } from './types';
+import { CourtConfig, TaxTable, AdjustmentScheduleEntry, PrevidenciaComplementarConfig, RemunerationModelConfig } from '../../types';
 import type { IrTableMetadata } from '../../types/irEa';
 
 const mapComplementaryConfig = (config: Omit<PrevidenciaComplementarPowerConfig, 'historical_rules'>): PrevidenciaComplementarConfig => ({
@@ -104,6 +104,30 @@ const toAdjustmentSchedule = (schedule?: AdjustmentScheduleConfig) => {
         .sort((a, b) => a.period - b.period);
 };
 
+const mapRemunerationModel = (raw?: RemunerationModelPowerConfig): RemunerationModelConfig | undefined => {
+    if (!raw?.type) return undefined;
+    const rawAny = raw as unknown as Record<string, any>;
+    const rawPts = raw.performance_points ?? rawAny.performancePoints;
+    const performancePoints = rawPts ? {
+        defaultPoints: Number(rawPts.default_points ?? rawPts.defaultPoints ?? 0),
+        maxPoints: Number(rawPts.max_points ?? rawPts.maxPoints ?? 0),
+        minPoints: rawPts.min_points ?? rawPts.minPoints,
+        pointValue: rawPts.point_value ?? rawPts.pointValue,
+        pointValuesByCargo: rawPts.point_values_by_cargo ?? rawPts.pointValuesByCargo,
+        applyAdjustmentSchedule: rawPts.apply_adjustment_schedule ?? rawPts.applyAdjustmentSchedule,
+        incidesOnPss: rawPts.incides_on_pss ?? rawPts.incidesOnPss,
+        label: rawPts.label,
+        shortLabel: rawPts.short_label ?? rawPts.shortLabel,
+    } : undefined;
+    return {
+        type: raw.type,
+        baseLabel: raw.base_label ?? rawAny.baseLabel,
+        gratificationLabel: raw.gratification_label ?? rawAny.gratificationLabel,
+        activityGratificationRate: raw.activity_gratification_rate ?? rawAny.activityGratificationRate,
+        performancePoints,
+    };
+};
+
 export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): CourtConfig => {
     const salaryBases = effective.salary_bases;
     const salarySource = (salaryBases as any)?.salario ?? salaryBases ?? {};
@@ -178,7 +202,9 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
         orgDescription: effective.org_description,
         powerName: effective.power_name,
         capabilities: effective.org_capabilities,
+        remunerationModel: mapRemunerationModel(effective.remuneration_model),
         constitutionalCeilingReference: effective.constitutional_ceiling_reference,
+        constitutionalCeilingSubcap: effective.constitutional_ceiling_subcap,
         federalMaxBasicSalaryReference: effective.federal_max_basic_salary_reference,
         gecc: effective.gecc_rules,
         federalOccupationalPay: effective.occupational_pay,

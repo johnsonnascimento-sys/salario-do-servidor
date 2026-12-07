@@ -2,6 +2,12 @@ export const ALLOWED_SPHERES = ['federal', 'estadual', 'distrital', 'municipal']
 
 export const ALLOWED_STATUSES = ['active', 'beta', 'coming_soon'];
 
+export const ALLOWED_REMUNERATION_MODEL_TYPES = [
+  'activity_gratification',
+  'subsidy',
+  'performance_points',
+];
+
 export const ALLOWED_BRANCHES = [
   'pju',
   'mpu',
@@ -364,6 +370,11 @@ export function validateCatalogSheet(sheet, context = {}) {
         `[${label}] branch "${sheet.branch}" diverge da pasta "${context.expectedBranch}"`
       );
     }
+    if (sheet.branch === 'estadual' && sheet.sphere !== 'estadual') {
+      errors.push(
+        `[${label}] branch "estadual" exige sphere "estadual" (recebido: "${String(sheet.sphere)}")`
+      );
+    }
     const expectedPower = BRANCH_TO_EXPECTED_POWER[sheet.branch];
     if (expectedPower && isNonEmptyString(sheet.power_name) && sheet.power_name !== expectedPower) {
       errors.push(
@@ -409,6 +420,24 @@ export function validateCatalogSheet(sheet, context = {}) {
         `[${label}] configuration.org_capabilities`
       );
       errors.push(...capErrors);
+    }
+
+    if (sheet.configuration.remuneration_model !== undefined) {
+      const rm = sheet.configuration.remuneration_model;
+      if (!isPlainObject(rm)) {
+        errors.push(`[${label}] configuration.remuneration_model deve ser um objeto JSON`);
+      } else {
+        validateEnumField(
+          rm,
+          'type',
+          ALLOWED_REMUNERATION_MODEL_TYPES,
+          `[${label}] configuration.remuneration_model`,
+          errors
+        );
+        if (rm.type === undefined) {
+          errors.push(`[${label}] configuration.remuneration_model.type obrigatorio`);
+        }
+      }
     }
   }
 

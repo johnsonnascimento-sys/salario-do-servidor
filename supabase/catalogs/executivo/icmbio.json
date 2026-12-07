@@ -1,0 +1,12 @@
+{
+  "org_slug": "icmbio",
+  "org_name": "Instituto Chico Mendes de Conservação da Biodiversidade",
+  "short_name": "ICMBio",
+  "power_name": "EXECUTIVO",
+  "sphere": "federal",
+  "branch": "executivo",
+  "status": "coming_soon",
+  "description": "Gestão de unidades de conservação federais — em preparação",
+  "display_order": 724,
+  "configuration": {}
+}

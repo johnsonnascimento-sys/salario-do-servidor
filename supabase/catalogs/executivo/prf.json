@@ -1,0 +1,12 @@
+{
+  "org_slug": "prf",
+  "org_name": "Polícia Rodoviária Federal",
+  "short_name": "PRF",
+  "power_name": "EXECUTIVO",
+  "sphere": "federal",
+  "branch": "executivo",
+  "status": "coming_soon",
+  "description": "Carreira de Policial Rodoviário Federal — em preparação",
+  "display_order": 718,
+  "configuration": {}
+}

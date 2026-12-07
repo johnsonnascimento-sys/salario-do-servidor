@@ -1,0 +1,12 @@
+{
+  "org_slug": "mme",
+  "org_name": "Ministério de Minas e Energia",
+  "short_name": "MME",
+  "power_name": "EXECUTIVO",
+  "sphere": "federal",
+  "branch": "executivo",
+  "status": "coming_soon",
+  "description": "Política energética e mineral da União — em preparação",
+  "display_order": 715,
+  "configuration": {}
+}

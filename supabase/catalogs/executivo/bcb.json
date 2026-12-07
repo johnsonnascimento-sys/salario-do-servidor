@@ -1,0 +1,12 @@
+{
+  "org_slug": "bcb",
+  "org_name": "Banco Central do Brasil",
+  "short_name": "BCB",
+  "power_name": "EXECUTIVO",
+  "sphere": "federal",
+  "branch": "executivo",
+  "status": "coming_soon",
+  "description": "Carreiras de especialista e técnico do Banco Central — em preparação",
+  "display_order": 719,
+  "configuration": {}
+}

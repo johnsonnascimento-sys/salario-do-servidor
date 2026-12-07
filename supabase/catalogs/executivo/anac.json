@@ -1,0 +1,12 @@
+{
+  "org_slug": "anac",
+  "org_name": "Agência Nacional de Aviação Civil",
+  "short_name": "ANAC",
+  "power_name": "EXECUTIVO",
+  "sphere": "federal",
+  "branch": "executivo",
+  "status": "coming_soon",
+  "description": "Carreiras das agências reguladoras federais — aviação civil em preparação",
+  "display_order": 728,
+  "configuration": {}
+}

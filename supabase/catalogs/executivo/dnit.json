@@ -1,0 +1,12 @@
+{
+  "org_slug": "dnit",
+  "org_name": "Departamento Nacional de Infraestrutura de Transportes",
+  "short_name": "DNIT",
+  "power_name": "EXECUTIVO",
+  "sphere": "federal",
+  "branch": "executivo",
+  "status": "coming_soon",
+  "description": "Infraestrutura de transportes federais — em preparação",
+  "display_order": 730,
+  "configuration": {}
+}

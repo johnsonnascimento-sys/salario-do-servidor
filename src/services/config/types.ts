@@ -3,9 +3,10 @@ import type { FederalMaxBasicSalaryReference, GeccConfig } from '../../types/gec
 import type { IrTableMetadata } from '../../types/irEa';
 import type { TransportIndemnityConfig } from '../../types/transportIndemnity';
 import type { GaactaRulesConfig } from '../../types/gaacta';
-import type { AbateTetoActivation, AbateTetoRules, ConstitutionalCeilingReference } from '../../types/constitutionalCeiling';
+import type { AbateTetoActivation, AbateTetoRules, ConstitutionalCeilingReference, ConstitutionalCeilingSubcapConfig } from '../../types/constitutionalCeiling';
 import type { OrgCapabilities } from '../../types/orgCapabilities';
 import type { OrgCatalogStatus, OrgSphere } from '../../types/orgCatalog';
+import type { RemunerationModelType } from '../../types/remunerationModel';
 
 /**
  * Tipos para o Sistema de Configuração Hierárquica
@@ -98,11 +99,33 @@ export interface PSSTablesConfig {
     };
 }
 
+export interface PerformancePointsPowerRule {
+    default_points: number;
+    max_points: number;
+    min_points?: number;
+    point_value?: number;
+    point_values_by_cargo?: Record<string, number | Record<string, number>>;
+    apply_adjustment_schedule?: boolean;
+    incides_on_pss?: boolean;
+    label?: string;
+    short_label?: string;
+}
+
+export interface RemunerationModelPowerConfig {
+    type: RemunerationModelType;
+    base_label?: string;
+    gratification_label?: string;
+    activity_gratification_rate?: number;
+    performance_points?: PerformancePointsPowerRule;
+}
+
 /**
  * Configuração de Poder
  * Regras compartilhadas por um poder (PJU, Executivo, etc.)
  */
 export interface PowerConfig {
+    remuneration_model?: RemunerationModelPowerConfig;
+    constitutional_ceiling_subcap?: ConstitutionalCeilingSubcapConfig;
     periculosidade_activation?: { enabled: boolean };
     penosidade_activation?: { enabled: boolean };
     adicional_noturno?: {

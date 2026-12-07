@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 06/12/2026 21:50
+Atualizado em: 06/12/2026 22:05
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -21,6 +21,8 @@ Este documento é o ponto de entrada para as regras do projeto. As páginas do �
 2. O campo `status` em `org_config` aceita `'active' | 'beta' | 'coming_soon'`; orgaos `'coming_soon'` exibem selo discreto "Em breve" no catalogo e bloqueiam o carregamento do simulador com `OrgComingSoonError`.
 3. Nenhuma trava hardcoded de slugs (`ALLOWED_ORGS`, `isJmu`, `isCjf`, `['jmu', 'stm']`, etc.) pode ser adicionada em rotas, UI, adaptadores ou modulos do motor: variacoes normativas ou de interface devem ser resolvidas exclusivamente via `org_capabilities` e `resolveOrgCapabilities()` em `src/services/config/orgCapabilities.ts`.
 4. O cadastro versionado em Git segue o modelo híbrido `supabase/catalogs/<branch>/<org_slug>.json` (documentado em `supabase/catalogs/README.md`), com validacao via `npm run catalog:validate`, envio protegido e idempotente via `npm run catalog:push` (sem sobrescrever `configuration`/`status` de órgãos `active` sem `--force-active`) e exportacao bidirecional a partir do Painel Admin via `npm run catalog:pull`.
+5. Perfis de composicao remuneratória da carreira devem ser declarados via `power_config.remuneration_model` (ou override em `org_config.configuration.remuneration_model`) com um dos 3 perfis suportados (`activity_gratification` padrão retrocompatível, `subsidy` em parcela única e `performance_points` por pontos configuráveis), resolvidos uniformemente por `src/services/agency/engine/remunerationModel.ts`.
+6. Orgaos da esfera estadual (`sphere: 'estadual'`, `branch: 'estadual'`) utilizam o mesmo catálogo público (aba `Estadual`), o validador `catalog:validate` e o gancho declarativo `constitutional_ceiling_subcap` (resolvido via `resolveEffectiveConstitutionalCeiling` sem exceder o teto federal constitucional e sem alterar o teto federal de JMU/CJF/PJU).
 
 ### 2.1 Hierarquia de configuracao
 

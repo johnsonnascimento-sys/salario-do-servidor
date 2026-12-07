@@ -38,6 +38,7 @@
     "catalog:push": "node scripts/catalog/push-catalog.mjs",
     "catalog:pull": "node scripts/catalog/pull-catalog.mjs",
     "test:catalog-pipeline": "node --test scripts/test-catalog-pipeline.mjs",
+    "test:remuneration-models": "node scripts/test-remuneration-models.mjs",
     "test:abate-teto": "node scripts/test-abate-teto.mjs",
     "test:normative-catalog": "node scripts/test-normative-catalog.mjs",
     "test:audit": "node scripts/test-audit-findings-remaining.mjs",

@@ -1,0 +1,12 @@
+{
+  "org_slug": "pf",
+  "org_name": "Polícia Federal",
+  "short_name": "PF",
+  "power_name": "EXECUTIVO",
+  "sphere": "federal",
+  "branch": "executivo",
+  "status": "coming_soon",
+  "description": "Carreiras policiais e administrativas da Polícia Federal — em preparação",
+  "display_order": 717,
+  "configuration": {}
+}

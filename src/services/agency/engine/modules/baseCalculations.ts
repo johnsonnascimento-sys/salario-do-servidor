@@ -16,6 +16,11 @@ import { IAgencyCalculationParams } from '../types';
 import { CourtConfig } from '../../../../types';
 import { getPayrollRules, isNoFunction } from './configRules';
 import { resolveCommissionPay } from './commissionCalculations';
+import {
+    calculateSecondaryGratification,
+    toRemunerationModelMemory,
+    type SecondaryGratificationCalculation,
+} from '../remunerationModel';
 
 interface AdjustmentEntry {
     period: number;
@@ -119,6 +124,16 @@ export function getEffectiveBasicSalary(periodo: number, config: CourtConfig, ca
     return getPeriodData(periodo, config).salario[cargo]?.[padrao];
 }
 
+export function resolveSecondaryGratificationForParams(
+    params: IAgencyCalculationParams,
+    baseVencimento: number,
+    config: CourtConfig,
+): SecondaryGratificationCalculation {
+    return calculateSecondaryGratification(params, baseVencimento, config, {
+        applyCorrections: (value: number) => applyCorrections(value, params.periodo, config),
+    });
+}
+
 export function resolveGratificationValue(
     params: IAgencyCalculationParams,
     baseVencimento: number,
@@ -182,7 +197,7 @@ export async function calculateBase(params: IAgencyCalculationParams): Promise<n
     const { salario, funcoes, valorVR } = await getDataForPeriod(params.periodo, config);
 
     const baseVencimento = salario[params.cargo]?.[params.padrao] || 0;
-    const gaj = baseVencimento * payrollRules.gajRate;
+    const gaj = resolveSecondaryGratificationForParams(params, baseVencimento, config).amount;
     const funcaoValor = isNoFunction(params.funcao, config) ? 0 : (funcoes[params.funcao] || 0);
 
     // AQ - Adicional de Qualificacao
@@ -230,13 +245,15 @@ export async function calculateBaseComponents(params: IAgencyCalculationParams) 
         const pay = resolveCommissionPay(params);
         return { vencimento: 0, gaj: 0, funcaoValor: pay.funcaoValor,
             aqTitulo: 0, aqTreino: 0, gratEspecifica: 0, vpniLei: 0, vpniDecisao: 0, ats: 0,
-            originRemuneration: pay.originRemuneration, commissionMemory: pay.memory };
+            originRemuneration: pay.originRemuneration, commissionMemory: pay.memory,
+            remunerationModel: toRemunerationModelMemory(calculateSecondaryGratification(params, 0, config)) };
     }
     const payrollRules = getPayrollRules(config);
     const { salario, funcoes, valorVR } = await getDataForPeriod(params.periodo, config);
 
     const baseVencimento = salario[params.cargo]?.[params.padrao] || 0;
-    const gaj = baseVencimento * payrollRules.gajRate;
+    const secondary = resolveSecondaryGratificationForParams(params, baseVencimento, config);
+    const gaj = secondary.amount;
     const funcaoValor = isNoFunction(params.funcao, config) ? 0 : (funcoes[params.funcao] || 0);
 
     let aqTituloVal = 0;
@@ -268,6 +285,7 @@ export async function calculateBaseComponents(params: IAgencyCalculationParams) 
         gratEspecifica: gratVal,
         vpniLei: params.vpni_lei || 0,
         vpniDecisao: params.vpni_decisao || 0,
-        ats: params.ats || 0
+        ats: params.ats || 0,
+        remunerationModel: toRemunerationModelMemory(secondary),
     };
 }

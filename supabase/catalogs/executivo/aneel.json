@@ -1,0 +1,12 @@
+{
+  "org_slug": "aneel",
+  "org_name": "Agência Nacional de Energia Elétrica",
+  "short_name": "ANEEL",
+  "power_name": "EXECUTIVO",
+  "sphere": "federal",
+  "branch": "executivo",
+  "status": "coming_soon",
+  "description": "Carreiras das agências reguladoras federais — energia elétrica em preparação",
+  "display_order": 727,
+  "configuration": {}
+}

@@ -4,7 +4,8 @@ import type { AnalystC13SalaryConfig, CjfOccupationalConfig, FederalOccupational
 import type { FederalMaxBasicSalaryReference, GeccConfig } from './gecc';
 import type { NightShiftConfig } from './nightShift';
 import type { GaactaRulesConfig } from './gaacta';
-import type { AbateTetoActivation, AbateTetoRules, ConstitutionalCeilingReference } from './constitutionalCeiling';
+import type { AbateTetoActivation, AbateTetoRules, ConstitutionalCeilingReference, ConstitutionalCeilingSubcapConfig } from './constitutionalCeiling';
+import type { RemunerationModelConfig } from './remunerationModel';
 import type { CompensatoryLeaveRules } from './licenca';
 import type { CommissionConfig, RgpsConfig } from './commissionConfig';
 import type {
@@ -181,6 +182,8 @@ export interface CourtConfig {
   commission?: CommissionConfig;
   rgps?: RgpsConfig;
   constitutionalCeilingReference?: ConstitutionalCeilingReference;
+  constitutionalCeilingSubcap?: ConstitutionalCeilingSubcapConfig;
+  remunerationModel?: RemunerationModelConfig;
   abateTetoRules?: AbateTetoRules;
   abateTetoActivation?: AbateTetoActivation;
   orgSlug?: string;

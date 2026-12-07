@@ -1,0 +1,12 @@
+{
+  "org_slug": "cvm",
+  "org_name": "Comissão de Valores Mobiliários",
+  "short_name": "CVM",
+  "power_name": "EXECUTIVO",
+  "sphere": "federal",
+  "branch": "executivo",
+  "status": "coming_soon",
+  "description": "Regulação do mercado de capitais — em preparação",
+  "display_order": 729,
+  "configuration": {}
+}

@@ -9,6 +9,27 @@ export interface ConstitutionalCeilingReference {
     versions: ConstitutionalCeilingVersion[];
 }
 
+export interface ConstitutionalCeilingSubcapVersion {
+    valid_from: string;
+    valid_to: string | null;
+    amount?: number;
+    percentage_of_federal?: number;
+    label: string;
+    source: string;
+}
+
+export interface ConstitutionalCeilingSubcapConfig {
+    sphere?: 'federal' | 'estadual' | 'distrital' | 'municipal';
+    power_scope?: 'executivo' | 'legislativo' | 'judiciario' | 'ministerio_publico' | 'defensoria' | 'tribunal_contas' | 'unico';
+    versions: ConstitutionalCeilingSubcapVersion[];
+}
+
+export interface EffectiveConstitutionalCeiling extends ConstitutionalCeilingVersion {
+    isSubcap?: boolean;
+    subcapLabel?: string;
+    federalCeilingAmount?: number;
+}
+
 export type AbateTetoRubricKind = 'monthly' | 'excluded' | 'separate';
 
 interface AbateTetoPeriod {

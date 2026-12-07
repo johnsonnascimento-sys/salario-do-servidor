@@ -35,10 +35,10 @@ function makeValidSheet(overrides = {}) {
   };
 }
 
-test('Lote real PJU e MPU em supabase/catalogs/ passa integralmente na validacao', () => {
+test('Lote real PJU, MPU, Legislativo e Executivo em supabase/catalogs/ passa integralmente na validacao', () => {
   const result = validateCatalogDirectory(DEFAULT_CATALOGS_DIR);
   assert.equal(result.valid, true, `Erros inesperados: ${result.errors.join(' | ')}`);
-  assert.equal(result.total, 71);
+  assert.equal(result.total, 104);
 
   const bySlug = new Map(result.entries.map((entry) => [entry.sheet.org_slug, entry.sheet]));
 
@@ -49,13 +49,22 @@ test('Lote real PJU e MPU em supabase/catalogs/ passa integralmente na validacao
 
   const pjuCount = result.entries.filter((e) => e.sheet.branch === 'pju').length;
   const mpuCount = result.entries.filter((e) => e.sheet.branch === 'mpu').length;
+  const legCount = result.entries.filter((e) => e.sheet.branch === 'legislativo').length;
+  const execCount = result.entries.filter((e) => e.sheet.branch === 'executivo').length;
   const comingSoonCount = result.entries.filter((e) => e.sheet.status === 'coming_soon').length;
 
   assert.equal(pjuCount, 66);
   assert.equal(mpuCount, 5);
-  assert.equal(comingSoonCount, 69);
+  assert.equal(legCount, 3);
+  assert.equal(execCount, 30);
+  assert.equal(comingSoonCount, 102);
 
-  for (const required of ['stf', 'stj', 'cnj', 'tst', 'csjt', 'tse', 'tjdft', 'trf1', 'trf6', 'trt1', 'trt24', 'tre-ac', 'tre-to', 'mpf', 'mpt', 'mpm', 'mpdft', 'cnmp']) {
+  for (const required of [
+    'stf', 'stj', 'cnj', 'tst', 'csjt', 'tse', 'tjdft', 'trf1', 'trf6', 'trt1', 'trt24', 'tre-ac', 'tre-to',
+    'mpf', 'mpt', 'mpm', 'mpdft', 'cnmp',
+    'camara', 'senado', 'tcu',
+    'agu', 'cgu', 'fazenda', 'mgi', 'rfb', 'pf', 'bcb', 'inss', 'anvisa', 'dnit',
+  ]) {
     assert.ok(bySlug.has(required), `Slug obrigatorio ausente: ${required}`);
   }
 });
@@ -95,6 +104,30 @@ test('validateCatalogSheet rejeita campos ausentes, enums invalidos, chaves proi
   const capErrors = validateCatalogSheet(invalidCapabilities);
   assert.ok(capErrors.some((e) => e.includes('secao desconhecida')));
   assert.ok(capErrors.some((e) => e.includes('embarkationMode')));
+
+  const validEstadual = makeValidSheet({
+    org_slug: 'tjsp',
+    org_name: 'Tribunal de Justiça de São Paulo',
+    short_name: 'TJSP',
+    power_name: 'TJSP',
+    sphere: 'estadual',
+    branch: 'estadual',
+    configuration: { remuneration_model: { type: 'subsidy' } },
+  });
+  assert.deepEqual(validateCatalogSheet(validEstadual, { expectedBranch: 'estadual', expectedSlug: 'tjsp' }), []);
+
+  const invalidEstadualSphere = makeValidSheet({
+    org_slug: 'sefaz-rj',
+    power_name: 'EXECUTIVO_RJ',
+    sphere: 'federal',
+    branch: 'estadual',
+  });
+  assert.ok(validateCatalogSheet(invalidEstadualSphere).some((e) => e.includes('exige sphere "estadual"')));
+
+  const invalidRemunerationModel = makeValidSheet({
+    configuration: { remuneration_model: { type: 'unknown' } },
+  });
+  assert.ok(validateCatalogSheet(invalidRemunerationModel).some((e) => e.includes('remuneration_model.type')));
 });
 
 test('validateCatalogDirectory detecta org_slug duplicado entre pastas', () => {
@@ -203,7 +236,7 @@ test('CLI validate-catalog e push-catalog --dry-run executam com sucesso', () =>
     [path.join(PROJECT_ROOT, 'scripts/catalog/validate-catalog.mjs')],
     { encoding: 'utf8' }
   );
-  assert.match(validateOutput, /Catalogo valido: 71 ficha\(s\)/);
+  assert.match(validateOutput, /Catalogo valido: 104 ficha\(s\)/);
 
   const dryRunOutput = execFileSync(
     process.execPath,
@@ -244,4 +277,25 @@ test('Migration idempotente de seed protege registros active e contem os 69 orga
   assert.ok(sql.includes("('stf'"));
   assert.ok(sql.includes("('tre-to'"));
   assert.ok(sql.includes("('cnmp'"));
+});
+
+test('Migration idempotente Onda 5 protege registros active e semeia Legislativo e Executivo', () => {
+  const migrationPath = path.join(
+    PROJECT_ROOT,
+    'supabase',
+    'migrations',
+    '20261206220000_seed_legislativo_executivo_catalog_coming_soon.sql'
+  );
+  const sql = fs.readFileSync(migrationPath, 'utf8');
+
+  assert.match(sql, /ON CONFLICT \(org_slug\) DO UPDATE SET/);
+  assert.match(sql, /WHERE public\.org_config\.status = 'coming_soon';/);
+  assert.equal(sql.includes("('jmu'"), false);
+  assert.equal(sql.includes("('cjf'"), false);
+  assert.ok(sql.includes("('camara'"));
+  assert.ok(sql.includes("('senado'"));
+  assert.ok(sql.includes("('tcu'"));
+  assert.ok(sql.includes("('agu'"));
+  assert.ok(sql.includes("('rfb'"));
+  assert.ok(sql.includes("('dnit'"));
 });

@@ -17,6 +17,16 @@ supabase/catalogs/
   mpu/
     mpf.json
     ...
+  legislativo/
+    camara.json
+    senado.json
+    tcu.json
+  executivo/
+    agu.json
+    rfb.json
+    ...
+  estadual/          # gancho preparado para órgãos com sphere = "estadual"
+    ...
 ```
 
 O caminho `<branch>/<org_slug>.json` deve corresponder exatamente aos campos `branch` e `org_slug` da ficha.

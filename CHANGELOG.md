@@ -1,3 +1,11 @@
+## Onda 5: Perfis Declarativos de Carreira (`remuneration_model`), Ganchos Estaduais e Expansão Legislativo/Executivo — 06/12/2026
+
+- Parametrização declarativa de `remuneration_model` (`activity_gratification`, `subsidy`, `performance_points`) em `src/types/remunerationModel.ts`, `src/types/config.ts`, `src/services/config/types.ts`, `src/services/config/mapEffectiveConfig.ts` e `src/services/agency/engine/remunerationModel.ts`.
+- Integração uniforme nos módulos do motor (`AgencyCalculationEngine`, base, previdência, 13º, férias, horas extras, adicional noturno, GAACTA, licença compensatória, adicionais ocupacionais e abate-teto), adaptando rótulos, composição e incidência previdenciária sem hardcode de slug e com paridade absoluta (zero regressão) para JMU e CJF.
+- Ganchos declarativos para esfera estadual (`sphere: "estadual"`): suporte a subteto remuneratório (`constitutional_ceiling_subcap` e `resolveEffectiveConstitutionalCeiling` em `src/services/config/constitutionalCeiling.ts`), validação de fichas estaduais em `scripts/catalog/catalogSchema.mjs` e filtro na aba `Estadual`.
+- Expansão do catálogo declarativo em `supabase/catalogs/legislativo/` (3 órgãos: Câmara, Senado, TCU) e `supabase/catalogs/executivo/` (30 órgãos prioritários da Administração Direta, Autarquias e Agências Reguladoras), totalizando 104 fichas validadas, com migration idempotente `supabase/migrations/20261206220000_seed_legislativo_executivo_catalog_coming_soon.sql`.
+- Nova suíte `npm run test:remuneration-models` (`tests/remunerationModels.test.ts` + `scripts/test-remuneration-models.mjs`), atualização de `scripts/test-catalog-pipeline.mjs` e integração no CI (`.github/workflows/calculator_modules.yml`).
+
 ## Onda 4: Pipeline Híbrido `supabase/catalogs/` e Lote Inicial PJU/MPU — 06/12/2026
 
 - Contrato padronizado de fichas curtas em `supabase/catalogs/<poder>/<slug>.json` e guia operacional do fluxo híbrido (Git ↔ Painel Admin) em `supabase/catalogs/README.md`, mantendo `org_config.configuration` restrito a overrides locais e `org_capabilities`.

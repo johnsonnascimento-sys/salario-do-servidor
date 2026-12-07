@@ -1,0 +1,12 @@
+{
+  "org_slug": "fazenda",
+  "org_name": "Ministério da Fazenda",
+  "short_name": "Fazenda",
+  "power_name": "EXECUTIVO",
+  "sphere": "federal",
+  "branch": "executivo",
+  "status": "coming_soon",
+  "description": "Administração Fazendária e carreiras de finanças públicas — em preparação",
+  "display_order": 703,
+  "configuration": {}
+}

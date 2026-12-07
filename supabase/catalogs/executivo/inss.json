@@ -1,0 +1,12 @@
+{
+  "org_slug": "inss",
+  "org_name": "Instituto Nacional do Seguro Social",
+  "short_name": "INSS",
+  "power_name": "EXECUTIVO",
+  "sphere": "federal",
+  "branch": "executivo",
+  "status": "coming_soon",
+  "description": "Carreira do Seguro Social e perícia médica — em preparação",
+  "display_order": 720,
+  "configuration": {}
+}

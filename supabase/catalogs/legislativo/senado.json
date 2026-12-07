@@ -1,0 +1,12 @@
+{
+  "org_slug": "senado",
+  "org_name": "Senado Federal",
+  "short_name": "Senado",
+  "power_name": "LEGISLATIVO",
+  "sphere": "federal",
+  "branch": "legislativo",
+  "status": "coming_soon",
+  "description": "Poder Legislativo Federal — carreiras do Senado Federal em preparação",
+  "display_order": 602,
+  "configuration": {}
+}

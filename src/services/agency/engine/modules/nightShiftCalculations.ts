@@ -12,7 +12,7 @@ import { specificCreditParts } from '../../../../utils/specificCredits';
 import { CourtConfig } from '../../../../types';
 import type { CalculatedNightShiftEntry, NightShiftEntry, NightShiftResult } from '../../../../types/nightShift';
 import { IAgencyCalculationParams } from '../types';
-import { getDataForPeriod, normalizeAQPercent } from './baseCalculations';
+import { getDataForPeriod, normalizeAQPercent, resolveSecondaryGratificationForParams } from './baseCalculations';
 import { getPayrollRules, isNoFunction } from './configRules';
 import { resolveCommissionPay } from './commissionCalculations';
 import { calculateMonthlyPensionContext } from './pensionContext';
@@ -84,7 +84,8 @@ export async function calculateNightShift(params: IAgencyCalculationParams): Pro
     const { salario, funcoes, valorVR } = await getDataForPeriod(params.periodo, config);
     const commission = resolveCommissionPay(params, { funcoes });
     const baseVencimento = commission.allowCareer ? (salario[params.cargo]?.[params.padrao] || 0) : 0;
-    const gaj = baseVencimento * payrollRules.gajRate;
+    const secondary = resolveSecondaryGratificationForParams(params, baseVencimento, config);
+    const gaj = secondary.amount;
 
     let aqTituloVal = 0;
     let aqTreinoVal = 0;
@@ -122,9 +123,11 @@ export async function calculateNightShift(params: IAgencyCalculationParams): Pro
             selecionado: entry.composicaoBase?.[key] ?? padrao
         });
         const items = [
-            item('vencimento', commission.allowCareer ? 'Vencimento Básico' : 'Remuneração de origem paga pelo Judiciário',
+            item('vencimento', commission.allowCareer ? secondary.model.baseLabel : 'Remuneração de origem paga pelo Judiciário',
                 baseVencimento + commission.originRemuneration),
-            item('gaj', 'GAJ', gaj),
+            ...(secondary.model.hasSecondaryGratification
+                ? [item('gaj', secondary.model.gratificationLabel || 'GAJ', gaj)]
+                : []),
             item('aqTitulo', 'AQ Títulos', aqTituloVal),
             item('aqTreino', 'AQ Treinamento', aqTreinoVal),
             item('grat', 'GAE / GAS', gratVal),

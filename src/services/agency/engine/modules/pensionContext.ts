@@ -2,7 +2,7 @@ import type { IAgencyCalculationParams } from '../types';
 import type { PensionParticipation } from '../../../../types/pension';
 import type { OccupationalPayMemory } from '../../../../types/occupationalPay';
 import { calculateOccupationalPayEntries } from './occupationalPayCalculations';
-import { getDataForPeriod, normalizeAQPercent } from './baseCalculations';
+import { getDataForPeriod, normalizeAQPercent, resolveSecondaryGratificationForParams } from './baseCalculations';
 import { getPayrollRules, isNoFunction } from './configRules';
 import { buildComplementaryBase, getPensionEligibility, requirePensionTable, type PensionComponents } from './pensionCalculations';
 
@@ -44,7 +44,8 @@ export const calculateMonthlyPensionContext = async (
     const { salario, funcoes, valorVR } = await getDataForPeriod(params.periodo, config);
     const vencimento = salario[params.cargo]?.[params.padrao];
     if (!Number.isFinite(vencimento) || vencimento < 0) throw new Error('Previdência: base salarial indisponível ou inválida.');
-    const gaj = vencimento * rules.gajRate;
+    const secondary = resolveSecondaryGratificationForParams(params, vencimento, config);
+    const gaj = secondary.amount;
     const aqTitulo = params.periodo >= 1 ? valorVR * params.aqTituloVR : vencimento * normalizeAQPercent(params.aqTituloPerc);
     const aqTreino = params.periodo >= 1 ? valorVR * params.aqTreinoVR : vencimento * normalizeAQPercent(params.aqTreinoPerc);
     const fc = isNoFunction(params.funcao, config) ? 0 : funcoes[params.funcao];
@@ -76,7 +77,7 @@ export const calculateMonthlyPensionContext = async (
     });
     const complementary = buildComplementaryBase(params, salaryComponents);
     // Keep the original accumulation order, including floating-point intermediates.
-    let baseRppsIntegral = vencimento + gaj + aqTitulo + (params.vpni_lei || 0) + (params.vpni_decisao || 0) + (params.ats || 0);
+    let baseRppsIntegral = vencimento + (secondary.model.secondaryIncidesOnPss ? gaj : 0) + aqTitulo + (params.vpni_lei || 0) + (params.vpni_decisao || 0) + (params.ats || 0);
     if (params.incidirPSSGrat) baseRppsIntegral += gratificacao;
     if (params.pssSobreFC) baseRppsIntegral += fc;
     baseRppsIntegral = Math.max(0, baseRppsIntegral + rubricasRpps);

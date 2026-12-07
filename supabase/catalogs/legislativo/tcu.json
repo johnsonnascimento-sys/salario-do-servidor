@@ -1,0 +1,12 @@
+{
+  "org_slug": "tcu",
+  "org_name": "Tribunal de Contas da União",
+  "short_name": "TCU",
+  "power_name": "LEGISLATIVO",
+  "sphere": "federal",
+  "branch": "legislativo",
+  "status": "coming_soon",
+  "description": "Controle Externo da União — carreiras e auditoria em preparação",
+  "display_order": 603,
+  "configuration": {}
+}

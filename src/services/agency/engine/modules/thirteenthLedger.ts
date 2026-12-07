@@ -6,7 +6,7 @@ import type { Rubrica } from '../../../../types';
 import type { PensionRetroMemory, PensionRubricAssessment } from '../../../../types/pension';
 import type { ThirteenthEntry, ThirteenthPayrollInput, ThirteenthReference, ThirteenthReferenceItem } from '../../../../types/thirteenth';
 import { calculateIrrf, calculatePss } from '../../../../core/calculations/taxUtils';
-import { getDataForPeriod, normalizeAQPercent, resolveGratificationValue } from './baseCalculations';
+import { getDataForPeriod, normalizeAQPercent, resolveGratificationValue, resolveSecondaryGratificationForParams } from './baseCalculations';
 import { getPayrollRules } from './configRules';
 import { buildComplementaryBase, calculateComplementaryPension, hasPensionCeiling, requirePensionTable } from './pensionCalculations';
 import { assessPensionRubric } from './pensionCatalog';
@@ -36,7 +36,8 @@ const buildComponents = async (params: IAgencyCalculationParams, paymentSelected
     const { salario, funcoes, valorVR } = await getDataForPeriod(params.periodo, config);
     const commission = resolveCommissionPay(params, { funcoes });
     const vencimento = commission.allowCareer ? (salario[params.cargo]?.[params.padrao] || 0) : 0;
-    const gaj = vencimento * rules.gajRate;
+    const secondary = resolveSecondaryGratificationForParams(params, vencimento, config);
+    const gaj = secondary.amount;
     const funcao = commission.funcaoValor;
     const aqTitulo = params.periodo >= 1 ? valorVR * params.aqTituloVR : vencimento * normalizeAQPercent(params.aqTituloPerc);
     const aqTreino = params.periodo >= 1 ? valorVR * params.aqTreinoVR : vencimento * normalizeAQPercent(params.aqTreinoPerc);
@@ -45,13 +46,13 @@ const buildComponents = async (params: IAgencyCalculationParams, paymentSelected
     const add = (id: string, label: string, amount: number, selected: boolean, pss = true, ir = true) => {
         if (selected && amount > 0) output.push({ id, label, amount, pss, ir });
     };
-    add('vencimento', 'Vencimento básico', vencimento, params.decimoIncideVencimento !== false);
+    add('vencimento', secondary.model.baseLabel, vencimento, params.decimoIncideVencimento !== false);
     const external = params.commissionProfile?.kind === 'external' ? params.commissionProfile : undefined;
     if (params.decimoIncideVencimento !== false && commission.originRemuneration > 0 && (paymentSelected
         ? requireCommissionOriginIncluded(params, 'thirteenth') : external?.thirteenthPaysOriginRemuneration === true)) {
         add('origem', 'Remuneração de origem paga pelo Judiciário', commission.originRemuneration, true);
     }
-    add('gaj', 'GAJ', gaj, params.decimoIncideGAJ !== false);
+    add('gaj', secondary.model.gratificationLabel || 'GAJ', gaj, params.decimoIncideGAJ !== false, secondary.model.secondaryIncidesOnPss);
     add('funcao', 'FC/CJ', funcao, params.decimoIncideFuncao !== false, params.commissionProfile?.kind === 'exclusive_cj');
     add('aqTitulo', 'AQ títulos', aqTitulo, params.decimoIncideAQTitulo !== false);
     add('aqTreino', 'AQ treinamento', aqTreino, params.decimoIncideAQTreino !== false, false);

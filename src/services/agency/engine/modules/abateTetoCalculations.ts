@@ -1,9 +1,10 @@
 import type { AbateTetoCompositionItem, AbateTetoMemory, AbateTetoRuleVersion } from '../../../../types/constitutionalCeiling';
 import { resolveMonth } from '../../../config/monthlyRule';
-import { resolveConstitutionalCeiling } from '../../../config/constitutionalCeiling';
+import { resolveEffectiveConstitutionalCeiling } from '../../../config/constitutionalCeiling';
 import type { OccupationalPayMemory } from '../../../../types/occupationalPay';
 import type { IAgencyCalculationParams } from '../types';
 import { resolveOrgCapabilities } from '../../../config/orgCapabilities';
+import { resolveRemunerationModel } from '../remunerationModel';
 import { calculateBaseComponents } from './baseCalculations';
 import { calculateMonthlyPensionContext } from './pensionContext';
 import { resolveCalendarDays } from '../../../../utils/calendarDaySelection';
@@ -84,7 +85,12 @@ export async function calculateAbateTeto(
     if (!validPeriods(config?.abateTetoRules?.versions)) return pending('Vigências das regras do abate-teto inválidas.');
     const rule = onDate<AbateTetoRuleVersion>(config?.abateTetoRules?.versions, date);
     const [year, month] = competence.split('-').map(Number);
-    const reference = resolveConstitutionalCeiling(config?.constitutionalCeilingReference, year, month);
+    const reference = resolveEffectiveConstitutionalCeiling(
+        config?.constitutionalCeilingReference,
+        config?.constitutionalCeilingSubcap,
+        year,
+        month,
+    );
     if (!rule?.source || !reference || !rule.rubrics) return pending('Regra ou referência do abate-teto indisponível para a competência.');
     const base = await calculateBaseComponents(params);
     const pension = await calculateMonthlyPensionContext(params);
@@ -103,9 +109,10 @@ export async function calculateAbateTeto(
     const occupationalCeiling = occupationalCurrent.length
         ? resolveMonth(config?.pjuOccupationalCeiling?.versions, competence)
         : undefined;
+    const remunerationModel = resolveRemunerationModel(config);
     const candidates = [
-        { code: 'vencimento', label: 'Vencimento básico', amount: base.vencimento, contributes: true },
-        { code: 'gaj', label: 'GAJ', amount: base.gaj, contributes: true },
+        { code: 'vencimento', label: remunerationModel.baseLabel, amount: base.vencimento, contributes: true },
+        { code: 'gaj', label: remunerationModel.gratificationLabel || 'GAJ', amount: base.gaj, contributes: remunerationModel.secondaryIncidesOnPss },
         { code: 'aqTitulo', label: 'AQ de títulos', amount: base.aqTitulo, contributes: true },
         { code: 'aqTreino', label: 'AQ de treinamento', amount: base.aqTreino, contributes: false },
         { code: 'fc', label: 'FC/CJ', amount: base.funcaoValor, contributes: params.pssSobreFC },

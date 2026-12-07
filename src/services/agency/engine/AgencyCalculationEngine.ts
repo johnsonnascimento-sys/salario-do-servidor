@@ -38,7 +38,7 @@ import { calculateDeductions } from './modules/deductionsCalculations';
 import { calculateAbateTeto, appendExcludedCeilingComponents } from './modules/abateTetoCalculations';
 import { calculateTransportIndemnity } from './modules/transportIndemnityCalculations';
 import { applyCommissionProfile } from './modules/commissionContext';
-import { resolveConstitutionalCeiling } from '../../config/constitutionalCeiling';
+import { resolveEffectiveConstitutionalCeiling } from '../../config/constitutionalCeiling';
 import { calculateOccupationalPayEntries } from './modules/occupationalPayCalculations';
 import { calculateGecc } from './modules/geccCalculations';
 
@@ -192,7 +192,12 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
         const occupationalCurrentPays = occupationalPays.filter(pay => pay.months.some(month => month.competence === pay.competence));
         if (occupationalCurrentPays.length && abateTeto?.status !== 'ready' && params.agencyConfig?.pjuOccupationalCeiling) {
             const [year, month] = occupationalCurrentPays[0].competence.split('-').map(Number);
-            const ceiling = resolveConstitutionalCeiling(params.agencyConfig.constitutionalCeilingReference, year, month);
+            const ceiling = resolveEffectiveConstitutionalCeiling(
+                params.agencyConfig.constitutionalCeilingReference,
+                params.agencyConfig.constitutionalCeilingSubcap,
+                year,
+                month,
+            );
             const retro = occupationalPays.flatMap(pay => pay.months.filter(item => item.competence !== pay.competence))
                 .reduce((sum, item) => sum + item.amount, 0);
             // Fora do piloto, só há certeza de que não existe excesso se até o total
@@ -228,6 +233,7 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
                 // Componentes Base Individuais
                 vencimento: baseComponents.vencimento,
                 gaj: baseComponents.gaj,
+                remunerationModel: baseComponents.remunerationModel,
                 funcaoValor: baseComponents.funcaoValor,
                 originRemuneration: baseComponents.originRemuneration,
                 commissionMemory: deductions.commissionMemory,

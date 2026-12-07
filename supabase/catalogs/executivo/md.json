@@ -1,0 +1,12 @@
+{
+  "org_slug": "md",
+  "org_name": "Ministério da Defesa",
+  "short_name": "MD",
+  "power_name": "EXECUTIVO",
+  "sphere": "federal",
+  "branch": "executivo",
+  "status": "coming_soon",
+  "description": "Administração central de defesa e carreiras civis — em preparação",
+  "display_order": 709,
+  "configuration": {}
+}

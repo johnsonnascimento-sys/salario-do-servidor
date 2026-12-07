@@ -17,7 +17,7 @@ import { automaticSecondThirteenthAmount, resolveSecondThirteenthMode } from './
 import { CourtConfig } from '../../../../types';
 import { calculatePss, calculateIrrf } from '../../../../core/calculations/taxUtils';
 import { IAgencyCalculationParams } from '../types';
-import { getDataForPeriod, normalizeAQPercent, resolveGratificationValue } from './baseCalculations';
+import { getDataForPeriod, normalizeAQPercent, resolveGratificationValue, resolveSecondaryGratificationForParams } from './baseCalculations';
 import { getPayrollRules } from './configRules';
 import { buildComplementaryBase, calculateComplementaryPension } from './pensionCalculations';
 import type { PensionCalculationMemory, PensionRetroMemory } from '../../../../types/pension';
@@ -62,7 +62,8 @@ export async function calculateThirteenth(params: IAgencyCalculationParams, retr
     const { salario, funcoes, valorVR } = await getDataForPeriod(params.periodo, config);
     const commission = resolveCommissionPay(params, { funcoes });
     const baseVencimento = commission.allowCareer ? (salario[params.cargo]?.[params.padrao] || 0) : 0;
-    const gaj = baseVencimento * payrollRules.gajRate;
+    const secondary = resolveSecondaryGratificationForParams(params, baseVencimento, config);
+    const gaj = secondary.amount;
     const funcaoValorBruta = commission.funcaoValor;
     const funcaoValor = params.decimoIncideFuncao !== false ? funcaoValorBruta : 0;
 
@@ -241,6 +242,9 @@ export async function calculateThirteenth(params: IAgencyCalculationParams, retr
         // AQ treinamento e FC/CJ nao integram base de PSS do 13o.
         let baseParaPSS13 = base13Tributavel - (aqTreinoVal * fatorVenc);
         baseParaPSS13 -= baseFCTributavel13;
+        if (!secondary.model.secondaryIncidesOnPss && gaj > 0 && incideGAJ) {
+            baseParaPSS13 -= gaj * fatorVenc;
+        }
         if (usaTeto && !params.incidirPSSGrat) baseParaPSS13 -= gratVal * fatorVenc;
         baseParaPSS13 = Math.max(0, baseParaPSS13);
 
