@@ -22,7 +22,11 @@ const server = await createServer({
           return 'export const supabase = { from: (...args) => globalThis.__supabaseMock.from(...args) };';
         }
         if (id === '\0org-catalog-mock-router') {
-          return 'export const useNavigate = () => globalThis.__routerMock?.navigate ?? (() => {});';
+          return [
+            "import React from 'react';",
+            "export const useNavigate = () => globalThis.__routerMock?.navigate ?? (() => {});",
+            "export const Link = ({ children, to, ...props }) => React.createElement('a', { href: to, ...props }, children);",
+          ].join('\n');
         }
       },
     },

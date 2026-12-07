@@ -169,7 +169,25 @@ export const OrgCatalogSection: React.FC = () => {
             </div>
           </div>
 
-          {displayedItems.length > 0 ? (
+          {loading && displayedItems.length === 0 ? (
+            <div
+              aria-busy="true"
+              aria-label="Carregando catálogo de órgãos"
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
+            >
+              {Array.from({ length: 6 }).map((_, index) => (
+                <div
+                  key={`catalog-skeleton-${index}`}
+                  className="h-44 animate-pulse rounded-2xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
+                >
+                  <div className="h-5 w-20 rounded-full bg-neutral-200 dark:bg-neutral-800" />
+                  <div className="mt-4 h-5 w-3/4 rounded bg-neutral-200 dark:bg-neutral-800" />
+                  <div className="mt-2 h-4 w-full rounded bg-neutral-100 dark:bg-neutral-800/70" />
+                  <div className="mt-2 h-4 w-2/3 rounded bg-neutral-100 dark:bg-neutral-800/70" />
+                </div>
+              ))}
+            </div>
+          ) : displayedItems.length > 0 ? (
             <>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 {displayedItems.map((item) => (
@@ -191,7 +209,9 @@ export const OrgCatalogSection: React.FC = () => {
           ) : (
             <div className="rounded-2xl border border-dashed border-neutral-300 bg-white p-10 text-center dark:border-neutral-700 dark:bg-neutral-900">
               <p className="text-body font-semibold text-neutral-800 dark:text-neutral-100">
-                Nenhum órgão encontrado para &ldquo;{query.trim()}&rdquo; nesta aba.
+                {query.trim()
+                  ? <>Nenhum órgão encontrado para &ldquo;{query.trim()}&rdquo; nesta aba.</>
+                  : 'Nenhum órgão encontrado nesta aba.'}
               </p>
               <p className="mt-1 text-body-sm text-neutral-500 dark:text-neutral-400">
                 Tente buscar por outra sigla/nome ou amplie o filtro para todos os poderes e ramos.

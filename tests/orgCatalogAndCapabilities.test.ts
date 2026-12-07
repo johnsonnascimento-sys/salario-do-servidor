@@ -16,6 +16,7 @@ import {
   sortOrgCatalogItems,
 } from '../src/services/config/orgCatalogService';
 import { useCalculatorConfig } from '../src/hooks/calculator/useCalculatorConfig';
+import { OrgCatalogSection } from '../src/components/Home/OrgCatalogSection';
 import type { CourtConfig, PublicOrgCatalogItem } from '../src/types';
 
 type MockQueryArgs = {
@@ -368,6 +369,50 @@ test('ConfigService lança OrgComingSoonError para status coming_soon e useCalcu
     assert.equal(recordedQueries[0].method, 'maybeSingle');
     assert.doesNotMatch(recordedQueries[0].selectedColumns, /\bconfiguration\b/);
   }
+
+  await act(async () => { tree.unmount(); });
+});
+
+test('OrgCatalogSection exibe estado de carregamento sem mensagem de lista vazia e renderiza os cards ao concluir', async () => {
+  let resolveCatalog!: (result: { data: any; error: any }) => void;
+  tableHandlers = {
+    public_org_catalog: () => new Promise((resolve) => {
+      resolveCatalog = resolve;
+    }),
+  };
+
+  let tree!: ReturnType<typeof create>;
+  await act(async () => {
+    tree = create(React.createElement(OrgCatalogSection));
+  });
+
+  const loadingText = JSON.stringify(tree.toJSON());
+  assert.match(loadingText, /Atualizando catálogo de órgãos/);
+  assert.doesNotMatch(loadingText, /Nenhum órgão encontrado/);
+
+  await act(async () => {
+    resolveCatalog({
+      data: [
+        {
+          org_slug: 'jmu',
+          org_name: 'Justiça Militar da União',
+          short_name: 'JMU',
+          power_name: 'PJU',
+          sphere: 'federal',
+          branch: 'pju',
+          status: 'active',
+          description: 'Simulador JMU',
+          display_order: 10,
+        },
+      ],
+      error: null,
+    });
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  });
+
+  const loadedText = JSON.stringify(tree.toJSON());
+  assert.match(loadedText, /Justiça Militar da União/);
+  assert.doesNotMatch(loadedText, /Nenhum órgão encontrado/);
 
   await act(async () => { tree.unmount(); });
 });

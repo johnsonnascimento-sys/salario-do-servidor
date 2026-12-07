@@ -30,10 +30,16 @@ As páginas 119 e 177 presentes nas referências do fallback foram corrigidas pa
 
 ## Ensaio isolado
 
-O ensaio executou o SQL integral em PostgreSQL embarcado pelo PGlite, em memória, com uma tabela representativa de `org_config` e um trigger de auditoria de atualizações. As dependências do ensaio foram instaladas no diretório temporário `C:/Users/jtnas/.codex/tmp/cjf-transport-review`. O comando pode ser repetido a partir da worktree.
+O ensaio executa o SQL integral em PostgreSQL embarcado pelo PGlite, em memória, com uma tabela representativa de `org_config` e um trigger de auditoria de atualizações. Com `@electric-sql/pglite` registrado nas dependências de desenvolvimento, o comando pode ser executado diretamente na raiz do repositório:
 
 ```powershell
-node scripts/test-cjf-transport-migration.mjs --pglite 'C:/Users/jtnas/.codex/tmp/cjf-transport-review/node_modules/@electric-sql/pglite/dist/index.js'
+npm run test:cjf-transport-migration
+```
+
+Caso queira apontar para outra instalação local do PGlite, a opção `--pglite` continua disponível:
+
+```powershell
+node scripts/test-cjf-transport-migration.mjs --pglite '<caminho>/node_modules/@electric-sql/pglite/dist/index.js'
 ```
 
 O relatório `rehearsal.json` registra os resultados de dez cenários SQL, 57 comparações do módulo e três comparações integrais do motor oficial. Os cenários SQL verificam inserção, reaplicação sem novo `UPDATE`, rejeição de regra divergente ou `null`, deriva da configuração, deriva das capacidades, troca do poder, configuração nula e ausência do registro. Os registros sentinela da JMU e do TRF1 são comparados integralmente antes e depois de cada ensaio.

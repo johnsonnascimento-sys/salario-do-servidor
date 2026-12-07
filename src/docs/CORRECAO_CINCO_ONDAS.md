@@ -71,8 +71,15 @@ Os 11 comandos solicitados passaram, executados nesta ordem.
 10. `npm run test:exports`
 11. `npm run test:transport-indemnity`
 
-Também passaram `test:dailies`, `test:thirteenth`, `test:ir-ea`, `test:commission`, `test:gecc` e `git diff --check`.
+Também passaram `test:dailies`, `test:thirteenth`, `test:ir-ea`, `test:commission`, `test:gecc`, `test:cjf-transport-migration` e `git diff --check`.
 
 ## Pendências
 
-A publicação do código na `main` foi autorizada separadamente. A aplicação da migração no Supabase de produção depende de aprovação específica. Continuam pendentes a homologação autenticada do Admin, a atualização das fichas normativas, a comprovação da condição de vigência da Portaria CJF nº 43/2025 e a comparação com um snapshot anterior às ondas.
+A publicação do código na `main` foi autorizada separadamente. Busca pública confirmou o texto da Portaria CJF nº 43/2025 (Processo `0002482-64.2024.4.90.8000`, condicionante do parágrafo único do art. 3º e revogação posterior pela Portaria CJF nº 182/2026), sem localizar registro público da autorização da Corregedoria Nacional de Justiça.
+
+Permanecem pendentes apenas itens que dependem de aprovação ou acesso externo ao ambiente local:
+
+1. Aplicação da migração `supabase/migrations/20261207021000_cjf_transport_indemnity_guarded.sql` no Supabase de produção (depende de aprovação específica e acesso ao banco de produção).
+2. Homologação autenticada do Admin e atualização das fichas normativas em `/admin/normas` (Resolução CJF nº 4/2008 para transporte, Portarias CJF nº 43/2025 e nº 182/2026).
+3. Comprovação documental da autorização da Corregedoria Nacional de Justiça prevista no art. 3º, parágrafo único, da Portaria CJF nº 43/2025.
+4. Comparação com um snapshot histórico de produção anterior às cinco ondas.
