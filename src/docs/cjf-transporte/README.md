@@ -1,6 +1,6 @@
 # Proposta de transporte do CJF para revisão
 
-A migração `supabase/migrations/20261207021000_cjf_transport_indemnity_guarded.sql` acrescenta uma única chave, `configuration.transport_indemnity`, ao registro `org_slug = 'cjf'`. A aplicação em produção depende de aprovação específica. A migração histórica de 10/11/2026 continua como referência dos parâmetros compartilhados com os TRFs.
+A migração `supabase/migrations/20261207021000_cjf_transport_indemnity_guarded.sql` acrescenta uma única chave, `configuration.transport_indemnity`, ao registro `org_slug = 'cjf'`. Aplicada e verificada em produção em 07/12/2026 (`has_transport_indemnity = true`, `configuration_key_count = 10` e `original_serialized_configuration_preserved = true`). A migração histórica de 10/11/2026 continua como referência dos parâmetros compartilhados com os TRFs.
 
 ## Pré-imagem e proteção
 
@@ -54,6 +54,6 @@ Os cenários integrais reutilizam a fixture de novembro de 2026 como base sinté
 
 O modo avulso também foi conferido com uma data em dezembro de 2025 e outra em janeiro de 2026, na folha de fevereiro de 2026, totalizando R$ 234,03. A folha de janeiro de 2025 permanece com serviço de dezembro de 2024 indisponível na configuração histórica atual.
 
-## Pendências de aprovação e acesso
+## Pendências de revisão administrativa e histórico
 
-A execução em produção, o cadastro ou atualização das fichas do Admin, a confirmação da condição de vigência da Portaria nº 43/2025 e a homologação autenticada dependem da revisão prevista no plano. A pré-imagem desta proposta documenta o estado atual do CJF. A prova de preservação integral de configurações anteriores às cinco ondas ainda depende de snapshot histórico adequado.
+A migração foi aplicada e conferida em produção em 07/12/2026 com a pré-imagem integralmente preservada. Permanecem pendentes o cadastro ou atualização das fichas do Admin em `/admin/normas`, a confirmação documental da condição de vigência da Portaria nº 43/2025 e a homologação autenticada. A pré-imagem desta proposta documenta o estado do CJF antes da inclusão de `transport_indemnity`. A prova de preservação integral de configurações anteriores às cinco ondas ainda depende de snapshot histórico adequado.

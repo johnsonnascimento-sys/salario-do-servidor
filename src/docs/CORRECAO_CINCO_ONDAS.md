@@ -53,7 +53,7 @@ O nome da ficha da JMU foi conferido também em publicação institucional do ST
 
 O [relatório do CJF](cjf-transporte/README.md), o [diff JSONB](cjf-transporte/expected-configuration-diff.json) e os [SELECTs de verificação](cjf-transporte/verification.sql) documentam a configuração de referência, as fontes oficiais e as condições de aplicação. O ensaio executou 10 cenários PostgreSQL em memória, 57 verificações de paridade no módulo e 3 comparações integrais no motor.
 
-Em 07/12/2026, um `SELECT` no editor SQL do Supabase de produção encontrou um registro do CJF no PJU, com nove chaves, sem `transport_indemnity` e com a mesma impressão MD5 da pré-imagem revisada.
+Em 07/12/2026, um `SELECT` inicial no editor SQL do Supabase de produção encontrou um registro do CJF no PJU, com nove chaves, sem `transport_indemnity` e com a mesma impressão MD5 da pré-imagem revisada (`b6cb103de39c1a74ac9d3df22cd9c4ab`). Após a execução da migração `supabase/migrations/20261207021000_cjf_transport_indemnity_guarded.sql` em produção, a verificação pós-aplicação confirmou `has_transport_indemnity = true`, `configuration_key_count = 10` e `original_serialized_configuration_preserved = true`. A consulta a `public.normative_acts` retornou apenas a Resolução CJF nº 4/2008 (revisão 4), confirmando a ausência das fichas das Portarias nº 43/2025 e nº 182/2026 no catálogo normativo.
 
 ## Regressão
 
@@ -77,9 +77,8 @@ Também passaram `test:dailies`, `test:thirteenth`, `test:ir-ea`, `test:commissi
 
 A publicação do código na `main` foi autorizada separadamente. Busca pública confirmou o texto da Portaria CJF nº 43/2025 (Processo `0002482-64.2024.4.90.8000`, condicionante do parágrafo único do art. 3º e revogação posterior pela Portaria CJF nº 182/2026), sem localizar registro público da autorização da Corregedoria Nacional de Justiça.
 
-Permanecem pendentes apenas itens que dependem de aprovação ou acesso externo ao ambiente local:
+Permanecem pendentes apenas itens que dependem de homologação autenticada no Admin ou documentação externa:
 
-1. Aplicação da migração `supabase/migrations/20261207021000_cjf_transport_indemnity_guarded.sql` no Supabase de produção (depende de aprovação específica e acesso ao banco de produção).
-2. Homologação autenticada do Admin e atualização das fichas normativas em `/admin/normas` (Resolução CJF nº 4/2008 para transporte, Portarias CJF nº 43/2025 e nº 182/2026).
-3. Comprovação documental da autorização da Corregedoria Nacional de Justiça prevista no art. 3º, parágrafo único, da Portaria CJF nº 43/2025.
-4. Comparação com um snapshot histórico de produção anterior às cinco ondas.
+1. Homologação autenticada do Admin e atualização das fichas normativas em `/admin/normas` (Resolução CJF nº 4/2008 para transporte, Portarias CJF nº 43/2025 e nº 182/2026).
+2. Comprovação documental da autorização da Corregedoria Nacional de Justiça prevista no art. 3º, parágrafo único, da Portaria CJF nº 43/2025.
+3. Comparação com um snapshot histórico de produção anterior às cinco ondas.

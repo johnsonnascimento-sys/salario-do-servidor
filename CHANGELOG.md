@@ -1,5 +1,6 @@
 ## Ajustes pós-revisão das cinco ondas — 07/12/2026
 
+- Registra a aplicação e verificação em produção da migração `supabase/migrations/20261207021000_cjf_transport_indemnity_guarded.sql` (`has_transport_indemnity = true`, 10 chaves, pré-imagem preservada) e a consulta a `public.normative_acts` em `src/docs/CORRECAO_CINCO_ONDAS.md` e `src/docs/cjf-transporte/README.md`.
 - Corrige o estado inicial de carregamento de `OrgCatalogSection` para exibir placeholders em vez da mensagem de lista vazia antes da resposta de `public_org_catalog`, com cobertura em `tests/orgCatalogAndCapabilities.test.ts`.
 - Registra `@electric-sql/pglite` em `devDependencies` e o script `npm run test:cjf-transport-migration` para execução direta do ensaio local da migração protegida de transporte do CJF.
 - Atualiza `src/docs/cjf-transporte/README.md` e `src/docs/CORRECAO_CINCO_ONDAS.md` com o comando local e o detalhamento das pendências externas.
