@@ -171,7 +171,13 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
     return {
         orgSlug: effective.org_slug,
         orgName: effective.org_name,
+        orgShortName: effective.org_short_name ?? undefined,
+        orgSphere: effective.org_sphere,
+        orgBranch: effective.org_branch,
+        orgStatus: effective.org_status,
+        orgDescription: effective.org_description,
         powerName: effective.power_name,
+        capabilities: effective.org_capabilities,
         constitutionalCeilingReference: effective.constitutional_ceiling_reference,
         federalMaxBasicSalaryReference: effective.federal_max_basic_salary_reference,
         gecc: effective.gecc_rules,
@@ -253,9 +259,17 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
         dailies: effective.dailies_rules
             ? {
                 branchId: (effective.dailies_rules as any)?.branch_id ?? (
-                    effective.org_slug === 'jmu' || effective.org_slug === 'stm' ? 'jmu' : 'cjf'
+                    effective.org_capabilities?.dailies?.normProfile === 'stm'
+                        ? 'jmu'
+                        : effective.org_capabilities?.dailies?.normProfile === 'cjf'
+                            ? 'cjf'
+                            : effective.org_branch ?? effective.org_slug
                 ),
                 orgSlug: effective.org_slug,
+                embarkationMode: (effective.dailies_rules as any)?.embarkation_mode ?? effective.org_capabilities?.dailies?.embarkationMode,
+                assistedAuthorities: (effective.dailies_rules as any)?.assisted_authorities ?? effective.org_capabilities?.dailies?.assistedAuthorities,
+                defaultAssistedAuthority: (effective.dailies_rules as any)?.default_assisted_authority ?? effective.org_capabilities?.dailies?.defaultAssistedAuthority,
+                normProfile: (effective.dailies_rules as any)?.norm_profile ?? effective.org_capabilities?.dailies?.normProfile,
                 rates: activeDailiesTariff?.rates ?? effective.dailies_rules.rates ?? {},
                 embarkationAdditional: activeDailiesTariff?.embarkation_additional ?? {
                     completo: effective.dailies_rules.embarkation_additional?.completo ?? 0,

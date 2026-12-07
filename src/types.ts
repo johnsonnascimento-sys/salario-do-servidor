@@ -1,4 +1,6 @@
 export * from './types/config';
+export * from './types/orgCatalog';
+export * from './types/orgCapabilities';
 export * from './types/rubrics';
 export * from './types/calculatorSubstates';
 export * from './types/calculatorState';

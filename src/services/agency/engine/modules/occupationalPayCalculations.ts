@@ -4,6 +4,7 @@ import type { ExternalCommissionProfile } from '../../../../types/commissionProf
 import type { OccupationalCompositionItem, OccupationalModality, OccupationalPayEntry, OccupationalPayInput, OccupationalPayMemory, OccupationalPayMonth } from '../../../../types/occupationalPay';
 import type { IAgencyCalculationParams } from '../types';
 import { resolveMonth, validCompetence } from '../../../config/monthlyRule';
+import { resolveOrgCapabilities } from '../../../config/orgCapabilities';
 import { normalizeAQPercent } from './baseCalculations';
 
 export const OCCUPATIONAL_RRA_KEY = 'occupationalPay';
@@ -23,7 +24,7 @@ export const isHardshipPayEnabled = (config?: Pick<CourtConfig, 'hardshipPayEnab
     config?.hardshipPayEnabled === true && Boolean(config.federalHardshipPay?.versions?.length);
 
 export const usesCjfOccupationalRule = (config: CourtConfig | undefined, slug?: string) =>
-    config?.powerName === 'PJU' && /^(cjf|trf[1-6])$/i.test(config.orgSlug ?? slug ?? '');
+    resolveOrgCapabilities(config, slug).occupationalPay.usesCjfCommissionReference;
 
 export function occupationalConfirmationKey(input: OccupationalPayInput | OccupationalPayInput[], competence: string,
     config: CourtConfig | undefined, profile: ExternalCommissionProfile | undefined) {

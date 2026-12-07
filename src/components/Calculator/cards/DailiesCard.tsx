@@ -48,7 +48,8 @@ export const DailiesCard: React.FC<DailiesCardProps> = ({ state: savedState, inp
     const wasEditing = useRef(false);
     const state = useMemo(() => draft ? { ...inputs, ...draft } : inputs, [inputs, draft]);
     const info = getDailiesPresentation(state, courtConfig);
-    const { isJmu, isMagistrate, period, label: additionalLabel } = info;
+    const { embarkationMode, authorityOptions, isMagistrate, period, label: additionalLabel } = info;
+    const usesEmbarkationSelector = embarkationMode === 'selector';
     const isPeriod = state.diariasModoDesconto === 'periodo';
     const validPeriod = !isPeriod || Boolean(period);
     const preview = useDailiesPreview(state, courtConfig, Boolean(draft) && validPeriod);
@@ -129,8 +130,6 @@ export const DailiesCard: React.FC<DailiesCardProps> = ({ state: savedState, inp
         { id: 'analista', label: 'Analista Judiciário', cargo: 'Analista Judiciário', funcao: '' },
         ...(/auxiliar/i.test(state.cargo) ? [{ id: 'tecnico', label: 'Técnico Judiciário', cargo: 'Técnico Judiciário', funcao: '' }] : [])
     ];
-    const authorityOptions = isJmu ? [ ['ministro_stm', 'Ministro do STM'], ['juiz_federal', 'Juiz Federal da JMU / Substituto'] ]
-        : [ ['desembargador_trf', 'Desembargador Federal / Membro de TRF'], ['juiz_federal', 'Juiz Federal / Substituto'], ['ministro_cjf', 'Ministro / Membro do CJF'] ];
     const conditions = [
         !isMagistrate && state.diariasEquipeTrabalho && `Equipe: ${teamOptions.find(option => option.id === state.diariasEquipeTrabalhoMaiorCargo)?.label || 'maior diária da equipe'}`,
         !isMagistrate && state.diariasAssessoramentoMagistrado && `Assessoramento: ${info.assisted?.authorityLabel || 'autoridade selecionada'}${state.diariasAcompanhamentoIntegral ? ' · acompanhamento integral' : ''}`,
@@ -150,7 +149,7 @@ export const DailiesCard: React.FC<DailiesCardProps> = ({ state: savedState, inp
                 <p className={hintClass}>Informe quando o valor da diária não estiver previsto na configuração do órgão.</p>
             </div>}
             <div className="space-y-1 text-body-xs">
-                <p>{additionalLabel}: {isJmu ? ({ nenhum: 'nenhum', metade: 'ida ou volta', completo: 'ida e volta' }[state.diariasEmbarque]) : `${selectedLegs.length} de 4 trechos sem veículo oficial`}.</p>
+                <p>{additionalLabel}: {usesEmbarkationSelector ? ({ nenhum: 'nenhum', metade: 'ida ou volta', completo: 'ida e volta' }[state.diariasEmbarque]) : `${selectedLegs.length} de 4 trechos sem veículo oficial`}.</p>
                 {conditions.map((text, index) => <p key={index} className={hintClass}>{text}</p>)}
             </div>
             {calculationReady && validPeriod ? <>
@@ -165,7 +164,7 @@ export const DailiesCard: React.FC<DailiesCardProps> = ({ state: savedState, inp
             <h4 ref={headingRef} tabIndex={-1} id={`${id}-title`} className="text-h5 focus-visible:outline focus-visible:outline-2">Personalizar diárias de viagem</h4>
             <section className={sectionClass} aria-labelledby={`${id}-additional`}>
                 <h5 id={`${id}-additional`} className="font-semibold">{additionalLabel}</h5>
-                {isJmu ? <><label htmlFor={`${id}-embarkation`} className={styles.label}>Percurso coberto</label><select id={`${id}-embarkation`} className={styles.input} value={state.diariasEmbarque} onChange={e => update('diariasEmbarque', e.target.value)}>
+                {usesEmbarkationSelector ? <><label htmlFor={`${id}-embarkation`} className={styles.label}>Percurso coberto</label><select id={`${id}-embarkation`} className={styles.input} value={state.diariasEmbarque} onChange={e => update('diariasEmbarque', e.target.value)}>
                     <option value="nenhum">Nenhum</option><option value="metade">Ida ou volta — {formatCurrency(info.half)}</option><option value="completo">Ida e volta — {formatCurrency(info.full)}</option>
                 </select></> : <>
                     <p className={hintClass}>Marque os trechos realizados sem veículo oficial. Cada trecho corresponde a uma das quatro partes do percurso integral ({formatCurrency(info.full)}).</p>
@@ -187,7 +186,7 @@ export const DailiesCard: React.FC<DailiesCardProps> = ({ state: savedState, inp
                 })}
                 {state.diariasAssessoramentoMagistrado && <>
                     <label htmlFor={`${id}-authority`} className={styles.label}>Autoridade assistida</label>
-                    <select id={`${id}-authority`} className={styles.input} value={info.params.diariasAutoridadeAssistida} onChange={e => update('diariasAutoridadeAssistida', e.target.value)}>{authorityOptions.map(([value, text]) => <option key={value} value={value}>{text}</option>)}</select>
+                    <select id={`${id}-authority`} className={styles.input} value={info.params.diariasAutoridadeAssistida} onChange={e => update('diariasAutoridadeAssistida', e.target.value)}>{authorityOptions.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}</select>
                     {check('diariasAcompanhamentoIntegral', 'Acompanhamento em tempo integral e hospedagem no mesmo local')}
                     {info.assisted && <p className={hintClass}>Diária aplicada: {formatCurrency(info.assisted.serverRate)} ({(info.assisted.percentage * 100).toLocaleString('pt-BR')}% da diária da autoridade assistida).</p>}
                 </>}

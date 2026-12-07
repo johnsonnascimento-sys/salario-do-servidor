@@ -1,0 +1,218 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Search, X } from 'lucide-react';
+import type { OrgBranchTabId, PublicOrgCatalogItem } from '../../types';
+import {
+  BRANCH_TABS,
+  FALLBACK_PUBLIC_ORG_CATALOG,
+  STATE_BRANCH_TAB,
+  filterOrgCatalogItems,
+  listPublicOrgCatalog,
+  sortOrgCatalogItems,
+} from '../../services/config/orgCatalogService';
+import { OrgCatalogCard } from './OrgCatalogCard';
+
+const PAGE_SIZE = 24;
+
+export const OrgCatalogSection: React.FC = () => {
+  const [items, setItems] = useState<PublicOrgCatalogItem[]>(() => sortOrgCatalogItems(FALLBACK_PUBLIC_ORG_CATALOG));
+  const [loading, setLoading] = useState(true);
+  const [query, setQuery] = useState('');
+  const [activeTab, setActiveTab] = useState<OrgBranchTabId>('all');
+  const [visibleLimit, setVisibleLimit] = useState(PAGE_SIZE);
+
+  useEffect(() => {
+    let active = true;
+    listPublicOrgCatalog()
+      .then((catalog) => {
+        if (active && catalog.length > 0) {
+          setItems(sortOrgCatalogItems(catalog));
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const hasStateItems = useMemo(
+    () => items.some((item) => item.sphere === 'estadual' || item.branch === 'estadual'),
+    [items]
+  );
+
+  const tabs = useMemo(
+    () => (hasStateItems ? [...BRANCH_TABS, STATE_BRANCH_TAB] : BRANCH_TABS),
+    [hasStateItems]
+  );
+
+  const tabCounts = useMemo(() => {
+    const counts: Record<string, number> = { all: items.length };
+    for (const tab of tabs) {
+      if (tab.id === 'all') continue;
+      counts[tab.id] = filterOrgCatalogItems(items, { branch: tab.id }).length;
+    }
+    return counts;
+  }, [items, tabs]);
+
+  const filteredItems = useMemo(
+    () => filterOrgCatalogItems(items, { query, branch: activeTab }),
+    [items, query, activeTab]
+  );
+
+  const isSearching = query.trim().length > 0;
+  const displayedItems = isSearching ? filteredItems : filteredItems.slice(0, visibleLimit);
+  const remainingCount = Math.max(0, filteredItems.length - displayedItems.length);
+  const activeReadyCount = useMemo(
+    () => items.filter((item) => item.status === 'active' || item.status === 'beta').length,
+    [items]
+  );
+
+  const handleTabChange = (tabId: OrgBranchTabId) => {
+    setActiveTab(tabId);
+    setVisibleLimit(PAGE_SIZE);
+  };
+
+  return (
+    <section
+      id="simulators-section"
+      className="bg-white dark:bg-neutral-900 py-20 border-y border-neutral-100 dark:border-neutral-800 scroll-mt-20"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-2xl mx-auto mb-10">
+          <h2 className="text-h2 font-black text-neutral-900 dark:text-white mb-3">
+            Selecione seu Órgão
+          </h2>
+          <p className="text-body text-neutral-600 dark:text-neutral-300">
+            Busque pela sigla ou nome do órgão ou filtre por Poder e Ramo.{' '}
+            <span className="font-semibold text-neutral-800 dark:text-neutral-100">
+              {activeReadyCount} {activeReadyCount === 1 ? 'simulador ativo' : 'simuladores ativos'}
+            </span>{' '}
+            e expansão contínua para toda a esfera federal.
+          </p>
+        </div>
+
+        <div className="bg-neutral-50 dark:bg-neutral-900/60 rounded-3xl p-5 sm:p-8 border border-neutral-200 dark:border-neutral-800 shadow-sm space-y-6">
+          <div className="flex flex-col gap-4">
+            <div className="relative">
+              <Search
+                className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-neutral-400"
+                aria-hidden="true"
+              />
+              <label htmlFor="org-catalog-search" className="sr-only">
+                Buscar órgão por sigla ou nome
+              </label>
+              <input
+                id="org-catalog-search"
+                type="search"
+                value={query}
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  setVisibleLimit(PAGE_SIZE);
+                }}
+                placeholder="Buscar órgão por sigla ou nome (ex.: JMU, CJF, TRF, MPF, Senado)..."
+                className="w-full min-h-12 rounded-2xl border border-neutral-300 bg-white pl-12 pr-11 py-3 text-body text-neutral-900 placeholder:text-neutral-400 focus:border-secondary focus:outline-none focus:ring-2 focus:ring-secondary/20 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white dark:placeholder:text-neutral-500"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery('')}
+                  aria-label="Limpar busca de órgãos"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+
+            <div
+              role="tablist"
+              aria-label="Filtrar órgãos por Poder ou Ramo"
+              className="flex flex-wrap gap-2"
+            >
+              {tabs.map((tab) => {
+                const selected = activeTab === tab.id;
+                const count = tabCounts[tab.id] ?? 0;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={() => handleTabChange(tab.id)}
+                    className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2 text-body-sm font-semibold transition-colors ${
+                      selected
+                        ? 'border-secondary bg-secondary text-white shadow-sm'
+                        : 'border-neutral-200 bg-white text-neutral-700 hover:border-secondary/40 hover:text-secondary dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:border-secondary/50'
+                    }`}
+                  >
+                    <span>{tab.label}</span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-label font-bold ${
+                        selected
+                          ? 'bg-white/20 text-white'
+                          : 'bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300'
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 text-body-xs text-neutral-500 dark:text-neutral-400">
+              <p role="status" aria-live="polite">
+                {loading
+                  ? 'Atualizando catálogo de órgãos...'
+                  : `${filteredItems.length} ${filteredItems.length === 1 ? 'órgão encontrado' : 'órgãos encontrados'}`}
+              </p>
+              {isSearching && (
+                <span>Órgãos ativos e em beta aparecem sempre no topo.</span>
+              )}
+            </div>
+          </div>
+
+          {displayedItems.length > 0 ? (
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {displayedItems.map((item) => (
+                  <OrgCatalogCard key={item.org_slug} item={item} />
+                ))}
+              </div>
+              {remainingCount > 0 && (
+                <div className="flex justify-center pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleLimit((prev) => prev + PAGE_SIZE)}
+                    className="min-h-11 rounded-xl border border-neutral-300 bg-white px-6 py-2.5 text-body-sm font-semibold text-neutral-800 transition-colors hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:bg-neutral-800"
+                  >
+                    Mostrar mais órgãos ({remainingCount} restantes)
+                  </button>
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="rounded-2xl border border-dashed border-neutral-300 bg-white p-10 text-center dark:border-neutral-700 dark:bg-neutral-900">
+              <p className="text-body font-semibold text-neutral-800 dark:text-neutral-100">
+                Nenhum órgão encontrado para &ldquo;{query.trim()}&rdquo; nesta aba.
+              </p>
+              <p className="mt-1 text-body-sm text-neutral-500 dark:text-neutral-400">
+                Tente buscar por outra sigla/nome ou amplie o filtro para todos os poderes e ramos.
+              </p>
+              {activeTab !== 'all' && (
+                <button
+                  type="button"
+                  onClick={() => handleTabChange('all')}
+                  className="mt-4 min-h-11 rounded-xl bg-secondary px-5 py-2 text-body-sm font-semibold text-white hover:bg-secondary/90"
+                >
+                  Buscar em todos os Poderes/Ramos
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+};

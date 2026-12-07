@@ -4,6 +4,8 @@ import type { IrTableMetadata } from '../../types/irEa';
 import type { TransportIndemnityConfig } from '../../types/transportIndemnity';
 import type { GaactaRulesConfig } from '../../types/gaacta';
 import type { AbateTetoActivation, AbateTetoRules, ConstitutionalCeilingReference } from '../../types/constitutionalCeiling';
+import type { OrgCapabilities } from '../../types/orgCapabilities';
+import type { OrgCatalogStatus, OrgSphere } from '../../types/orgCatalog';
 
 /**
  * Tipos para o Sistema de Configuração Hierárquica
@@ -132,6 +134,7 @@ export interface PowerConfig {
     transport_indemnity?: TransportIndemnityConfig;
     compensatory_leave_rules?: import('../../types/licenca').CompensatoryLeaveRules;
     gaacta_rules?: GaactaRulesConfig;
+    org_capabilities?: OrgCapabilities;
 }
 
 export interface PrevidenciaComplementarPowerConfig {
@@ -343,6 +346,12 @@ export interface OrgConfig {
     org_slug: string;
     org_name: string;
     power_name: string;
+    sphere?: OrgSphere;
+    branch?: string;
+    status?: OrgCatalogStatus;
+    short_name?: string | null;
+    description?: string | null;
+    display_order?: number;
     configuration: Partial<PowerConfig>;
 }
 
@@ -354,6 +363,11 @@ export interface EffectiveConfig extends GlobalConfig, PowerConfig {
     org_slug: string;
     org_name: string;
     power_name: string;
+    org_sphere?: OrgSphere;
+    org_branch?: string;
+    org_status?: OrgCatalogStatus;
+    org_short_name?: string | null;
+    org_description?: string | null;
 }
 
 /**
@@ -387,5 +401,11 @@ export interface OrgConfigRecord {
     org_slug: string;
     org_name: string;
     power_name: string;
+    sphere?: OrgSphere;
+    branch?: string;
+    status?: OrgCatalogStatus;
+    short_name?: string | null;
+    description?: string | null;
+    display_order?: number;
     configuration: any;
 }

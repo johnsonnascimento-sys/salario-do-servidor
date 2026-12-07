@@ -2,14 +2,9 @@ import { formatCurrency } from '../../utils/calculations';
 import { unifiedThirteenthLines } from '../../utils/thirteenthPresentation';
 import { resolveSecondThirteenthMode } from '../../services/agency/engine/modules/thirteenthModes';
 import { CalculatorState, CourtConfig } from '../../types';
-import { mapStateToAgencyParams } from '../../services/agency/adapters/stateToParams';
 import { formatCalendarRanges } from '../../utils/calendarDaySelection';
-import {
-    resolveDailiesDailyRate,
-    resolveDailiesDiscountRules,
-    resolveDailiesEmbarkationAdditional,
-    summarizeDailiesPeriodMode
-} from '../../utils/dailiesRules';
+import { buildOvertimeGrossLines } from './presetGrossLinesOvertime';
+import { buildDailiesGrossLines } from './presetGrossLinesDailies';
 import {
     buildCardTaxSummary,
     PresetGrossLine,
@@ -168,79 +163,8 @@ export const buildPresetGrossLines = ({
                 { label: 'Total 13º salário Líquido 2ª Parcela', value: totalSegundaParcelaLiquido }
             ];
         }
-        case 'hora_extra': {
-            const entries = state.overtimeCalculatedEntries ?? [];
-            const entry = instance.overtimeEntryId ? entries.find(item => item.id === instance.overtimeEntryId) : entries[0];
-            if (!entry) return [];
-            const he50Bruto = entry.heVal50;
-            const he100Bruto = entry.heVal100;
-            const he50NoturnaBruto = entry.heVal50Noturna ?? 0;
-            const he100NoturnaBruto = entry.heVal100Noturna ?? 0;
-            const heTotalBruto = entry.heTotal;
-            const orgSlug = (courtConfig?.orgSlug || '').toLowerCase();
-            const isJMU = orgSlug === 'jmu' || orgSlug === 'stm';
-            const defaultDivisor = courtConfig?.payrollRules?.overtimeMonthHours || (isJMU ? 175 : 200);
-            const divisor = entry.divisor && entry.divisor > 0 ? entry.divisor : defaultDivisor;
-
-            const mensalBase = entries.filter(item => !item.isEA && !item.excluirIR).reduce((sum, item) => sum + item.heTotal, 0);
-            const heIr = entry.excluirIR ? 0 : entry.isEA
-                ? (state.irEaEntryTax?.[`he:${entry.id}`] ?? 0)
-                : roundCurrency(mensalBase > 0 ? (state.heIrMensal || 0) * heTotalBruto / mensalBase : 0);
-            const isCurrentYearEa = state.irEaCurrentYearKeys?.includes(`he:${entry.id}`);
-            const irLabel = entry.isEA
-                ? 'Desconto IR-EA (Hora extra)'
-                : isCurrentYearEa
-                    ? 'Desconto IR mensal (mesmo ano da folha — sem RRA)'
-                    : 'Desconto IR (Hora extra)';
-            if (Math.abs(roundCurrency(he50Bruto + he100Bruto + he50NoturnaBruto + he100NoturnaBruto) - heTotalBruto) > 0.001) {
-                return [
-                    { label: 'Valor bruto manual/importado', value: heTotalBruto, cardAmount: 'gross' },
-                    { label: irLabel, value: heIr, isDiscount: true },
-                    { label: 'Total hora extra Líquido', value: roundCurrency(Math.max(0, heTotalBruto - heIr)), cardAmount: 'net' },
-                ];
-            }
-
-            const unitLines: PresetGrossLine[] = [];
-            if (entry.valorHoraNormal !== undefined && entry.valorHoraNormal > 0) {
-                const vNormal = entry.valorHoraNormal;
-                const v50 = entry.valorHora50 || roundCurrency(vNormal * 1.5);
-                const v100 = entry.valorHora100 || roundCurrency(vNormal * 2.0);
-                unitLines.push(
-                    { label: `Valor da Hora Normal (divisor ${divisor})`, value: vNormal },
-                    { label: 'Valor unitário da Hora (+50%)', value: v50 },
-                    { label: 'Valor unitário da Hora (+100%)', value: v100 }
-                );
-                if (entry.valorHora50Noturna !== undefined && entry.valorHora100Noturna !== undefined) {
-                    unitLines.push(
-                        { label: 'Valor unitário HE 50% Noturna (+25% sobre HE)', value: entry.valorHora50Noturna },
-                        { label: 'Valor unitário HE 100% Noturna (+25% sobre HE)', value: entry.valorHora100Noturna }
-                    );
-                }
-            }
-
-            const desconto50 = roundCurrency(heTotalBruto > 0 ? heIr * he50Bruto / heTotalBruto : 0);
-            const nightLines: PresetGrossLine[] = [];
-            if (he50NoturnaBruto > 0) {
-                nightLines.push({ label: 'Hora extra 50% Noturna Bruto', value: he50NoturnaBruto });
-            }
-            if (he100NoturnaBruto > 0) {
-                nightLines.push({ label: 'Hora extra 100% Noturna Bruto', value: he100NoturnaBruto });
-            }
-            return [
-                ...unitLines,
-                { label: 'Hora extra 50% Bruto', value: he50Bruto },
-                { label: 'Hora extra 100% Bruto', value: he100Bruto },
-                ...nightLines,
-                { label: irLabel, value: heIr, isDiscount: true },
-                { label: 'Desconto PSS (Hora extra)', value: 0, isDiscount: true },
-                ...(nightLines.length === 0 ? [
-                    { label: 'Hora extra 50% Líquido', value: roundCurrency(Math.max(0, he50Bruto - desconto50)) },
-                    { label: 'Hora extra 100% Líquido', value: roundCurrency(Math.max(0, he100Bruto - (heIr - desconto50))) },
-                ] : []),
-                { label: 'Total hora extra Bruto', value: heTotalBruto, cardAmount: 'gross' },
-                { label: 'Total hora extra Líquido', value: roundCurrency(Math.max(0, heTotalBruto - heIr)), cardAmount: 'net' },
-            ];
-        }
+        case 'hora_extra':
+            return buildOvertimeGrossLines(instance, state, courtConfig);
         case 'adicional_noturno': {
             const entries = state.nightShiftCalculatedEntries ?? [];
             const entry = instance.nightShiftEntryId ? entries.find(item => item.id === instance.nightShiftEntryId) : entries[0];
@@ -431,99 +355,8 @@ export const buildPresetGrossLines = ({
             );
             return lines;
         }
-        case 'diarias': {
-            const transportWorkdays = Number(courtConfig?.payrollRules?.transportWorkdays || 22);
-            const discountRules = resolveDailiesDiscountRules(courtConfig?.dailies, transportWorkdays);
-            const manualHolidays = Array.isArray(state.diariasFeriados) ? state.diariasFeriados : null;
-            const effectiveHolidays = manualHolidays !== null
-                ? manualHolidays
-                : (discountRules.holidays || []);
-            const periodDiscountRules = {
-                ...discountRules,
-                excludeWeekendsAndHolidays: true,
-                holidays: effectiveHolidays
-            };
-            const periodSummary = state.diariasModoDesconto === 'periodo'
-                ? summarizeDailiesPeriodMode(state.diariasDataInicio, state.diariasDataFim, periodDiscountRules)
-                : null;
-            const isJmu = Boolean(
-                courtConfig?.orgSlug === 'jmu' ||
-                courtConfig?.orgSlug === 'stm' ||
-                courtConfig?.dailies?.branchId === 'jmu' ||
-                courtConfig?.dailies?.branchId === 'stm' ||
-                courtConfig?.dailies?.orgSlug === 'jmu' ||
-                courtConfig?.dailies?.orgSlug === 'stm' ||
-                courtConfig?.dailies?.normativeInfo?.localRuleLabel?.includes('STM') ||
-                courtConfig?.dailies?.normativeInfo?.localRuleLabel?.includes('JMU') ||
-                courtConfig?.dailies?.normativeInfo?.branchRuleLabel?.includes('STM') ||
-                courtConfig?.dailies?.normativeInfo?.branchRuleLabel?.includes('JMU')
-            );
-            const autoridadeAssistida = isJmu
-                ? (state.diariasAutoridadeAssistida === 'juiz_federal' || state.diariasAutoridadeAssistida === 'juiz_militar' ? 'juiz_federal' : 'ministro_stm')
-                : (state.diariasAutoridadeAssistida === 'ministro_cjf' || state.diariasAutoridadeAssistida === 'ministro_stm' ? 'ministro_cjf' : state.diariasAutoridadeAssistida === 'juiz_federal' || state.diariasAutoridadeAssistida === 'juiz_militar' ? 'juiz_federal' : 'desembargador_trf');
-
-            const dailyRate = roundCurrency(resolveDailiesDailyRate({
-                dailiesConfig: courtConfig?.dailies,
-                cargo: state.cargo,
-                funcao: state.funcao,
-                hasCommissionRole: Boolean(state.funcao && state.funcao.toLowerCase().startsWith('cj')),
-                assessoramentoMagistrado: Boolean(state.diariasAssessoramentoMagistrado),
-                acompanhamentoIntegral: Boolean(state.diariasAcompanhamentoIntegral),
-                autoridadeAssistida,
-                equipeTrabalho: Boolean(state.diariasEquipeTrabalho),
-                equipeTrabalhoMaiorCargo: state.diariasEquipeTrabalhoMaiorCargo
-            }));
-            const dailiesParams = mapStateToAgencyParams(state, courtConfig?.orgSlug || '', courtConfig);
-            const adicionalEmbarque = roundCurrency(resolveDailiesEmbarkationAdditional({
-                dailiesConfig: courtConfig?.dailies,
-                embarkationType: dailiesParams.diariasEmbarque,
-                trechosTransporte: dailiesParams.diariasTrechosTransporte
-            }));
-            const diariasSemEmbarque = roundCurrency(Math.max(0, (state.diariasBruto || 0) - adicionalEmbarque));
-            const meiaDiariaRetorno = periodSummary?.halfDailyApplied ? roundCurrency(dailyRate * 0.5) : 0;
-            const meioDescAuxAlimRetorno = periodSummary?.halfDiscountApplied && state.diariasDescontarAlimentacao
-                ? roundCurrency((state.auxAlimentacao / discountRules.foodDivisor) * 0.5)
-                : 0;
-            const meioDescAuxTranspRetorno = state.diariasDescTranspRetorno || 0;
-            const totalDescAuxAlim = roundCurrency(state.diariasDescAlim || 0);
-            const totalDescAuxTransp = roundCurrency(state.diariasDescTransp || 0);
-            const descAuxAlimDiariaInteira = roundCurrency(Math.max(0, totalDescAuxAlim - meioDescAuxAlimRetorno));
-            const descAuxTranspDiariaInteira = roundCurrency(Math.max(0, totalDescAuxTransp - meioDescAuxTranspRetorno));
-            const embarkationLabel = courtConfig?.dailies?.embarkationLabel?.trim() || 'Adicional de embarque';
-            const lines: PresetGrossLine[] = [
-                { label: `Diárias sem ${embarkationLabel.toLowerCase()}`, value: diariasSemEmbarque },
-                { label: embarkationLabel, value: adicionalEmbarque },
-                { label: 'Diárias brutas', value: roundCurrency(state.diariasBruto || 0) }
-            ];
-
-            if (meiaDiariaRetorno > 0) {
-                lines.push({ label: 'Meia diária no retorno', value: meiaDiariaRetorno });
-            }
-
-            const ldoEnabled = Boolean(courtConfig?.dailies?.ldoCap?.enabled);
-            const ldoLimit = roundCurrency(Number(courtConfig?.dailies?.ldoCap?.perDiemLimit || 0));
-            if (ldoEnabled && ldoLimit > 0) {
-                lines.push({ label: 'Limite LDO vigente (por diária)', value: ldoLimit });
-                lines.push({
-                    label: 'Valor enquadrado no limite LDO',
-                    value: roundCurrency(Math.max(0, (state.diariasBruto || 0) - (state.diariasCorteLdo || 0)))
-                });
-            }
-
-            lines.push(
-                { label: 'Corte teto LDO', value: roundCurrency(state.diariasCorteLdo || 0), isDiscount: true },
-                { label: 'Abatimento benef. externo', value: roundCurrency(state.diariasGlosa || 0), isDiscount: true },
-                { label: 'Desconto aux. alimentação (diária inteira)', value: descAuxAlimDiariaInteira, isDiscount: true },
-                { label: 'Desconto aux. alimentação (meia diária)', value: meioDescAuxAlimRetorno, isDiscount: true },
-                { label: 'Desconto aux. transporte (diária inteira)', value: descAuxTranspDiariaInteira, isDiscount: true },
-                { label: 'Desconto aux. transporte (meia diária)', value: meioDescAuxTranspRetorno, isDiscount: true },
-                { label: 'Desconto IR (Diárias)', value: 0, isDiscount: true },
-                { label: 'Desconto PSS (Diárias)', value: 0, isDiscount: true }
-            );
-            lines.push({ label: 'Total diárias líquidas', value: roundCurrency(state.diariasValorTotal || 0), cardAmount: 'net' });
-
-            return lines;
-        }
+        case 'diarias':
+            return buildDailiesGrossLines(state, courtConfig);
         case 'gaacta': {
             return [
                 { label: 'Base apurada da GAACTA', value: roundCurrency(state.gaactaBaseCalculo || 0) },

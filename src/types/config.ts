@@ -7,6 +7,14 @@ import type { GaactaRulesConfig } from './gaacta';
 import type { AbateTetoActivation, AbateTetoRules, ConstitutionalCeilingReference } from './constitutionalCeiling';
 import type { CompensatoryLeaveRules } from './licenca';
 import type { CommissionConfig, RgpsConfig } from './commissionConfig';
+import type {
+  AssistedAuthorityOption,
+  DailiesEmbarkationMode,
+  DiariasAutoridadeAssistida,
+  NormativeProfileId,
+  OrgCapabilities,
+} from './orgCapabilities';
+import type { OrgCatalogStatus, OrgSphere } from './orgCatalog';
 
 export interface SalaryTable {
   [cargo: string]: {
@@ -40,6 +48,10 @@ export interface DailiesNormativeInfo {
 export interface DailiesConfig {
   branchId?: string;
   orgSlug?: string;
+  embarkationMode?: DailiesEmbarkationMode;
+  assistedAuthorities?: AssistedAuthorityOption[];
+  defaultAssistedAuthority?: DiariasAutoridadeAssistida;
+  normProfile?: NormativeProfileId;
   rates: Record<string, number>;
   embarkationAdditional: {
     completo: number;
@@ -173,7 +185,13 @@ export interface CourtConfig {
   abateTetoActivation?: AbateTetoActivation;
   orgSlug?: string;
   orgName?: string;
+  orgShortName?: string;
+  orgSphere?: OrgSphere;
+  orgBranch?: string;
+  orgStatus?: OrgCatalogStatus;
+  orgDescription?: string | null;
   powerName?: string;
+  capabilities?: OrgCapabilities;
   adjustment_schedule?: AdjustmentScheduleEntry[];
   bases: {
     salario: SalaryTable;

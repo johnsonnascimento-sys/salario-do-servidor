@@ -4,6 +4,7 @@ import { IAgencyCalculationParams } from '../engine/types';
 import { resolveAtsRubrics } from '../engine/modules/atsCalculations';
 import { applyCommissionProfile } from '../engine/modules/commissionContext';
 import { usesCjfOccupationalRule } from '../engine/modules/occupationalPayCalculations';
+import { normalizeAssistedAuthority, resolveOrgCapabilities } from '../../config/orgCapabilities';
 import { getTablesForPeriod } from '../../../utils/calculations';
 
 /**
@@ -20,6 +21,7 @@ export function mapStateToAgencyParams(
 ): IAgencyCalculationParams {
     state = splitCompensatoryLeaveInputs(state);
     const ats = resolveAtsRubrics(state.rubricasExtras, { ...state, agencyConfig });
+    const dailiesCap = resolveOrgCapabilities(agencyConfig, orgSlug).dailies;
     const competencia = `${state.anoRef}-${String(['JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO', 'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'].indexOf(state.mesRef.toUpperCase()) + 1).padStart(2, '0')}`;
     const occupationalEntries = Array.isArray(state.occupationalPayEntries)
         ? state.occupationalPayEntries
@@ -172,9 +174,8 @@ export function mapStateToAgencyParams(
         // Diárias e Licença (Fase 9)
         diariasQtd: state.diariasQtd || 0,
         diariasEmbarque: mapDiariasEmbarque(state.diariasEmbarque),
-        // JMU uses the complete/half selector; a residual or empty segment list must not override it.
-        // For other branches, preserve absence (legacy selector) and an explicitly empty list (no transport).
-        diariasTrechosTransporte: ['jmu', 'stm'].includes(orgSlug)
+        // Órgãos com seletor completo/metade ignoram lista residual de trechos.
+        diariasTrechosTransporte: dailiesCap.embarkationMode === 'selector'
             ? undefined : state.diariasTrechosTransporte,
         diariasModoDesconto: state.diariasModoDesconto,
         diariasDataInicio: state.diariasDataInicio,
@@ -189,9 +190,7 @@ export function mapStateToAgencyParams(
         diariasDescontarTransporte: state.diariasDescontarTransporte,
         diariasAssessoramentoMagistrado: Boolean(state.diariasAssessoramentoMagistrado),
         diariasAcompanhamentoIntegral: Boolean(state.diariasAcompanhamentoIntegral),
-        diariasAutoridadeAssistida: (orgSlug === 'jmu' || orgSlug === 'stm')
-            ? (state.diariasAutoridadeAssistida === 'juiz_federal' || state.diariasAutoridadeAssistida === 'juiz_militar' ? 'juiz_federal' : 'ministro_stm')
-            : (state.diariasAutoridadeAssistida === 'ministro_cjf' || state.diariasAutoridadeAssistida === 'ministro_stm' ? 'ministro_cjf' : state.diariasAutoridadeAssistida === 'juiz_federal' || state.diariasAutoridadeAssistida === 'juiz_militar' ? 'juiz_federal' : 'desembargador_trf'),
+        diariasAutoridadeAssistida: normalizeAssistedAuthority(state.diariasAutoridadeAssistida, dailiesCap),
         diariasEquipeTrabalho: Boolean(state.diariasEquipeTrabalho),
         diariasEquipeTrabalhoMaiorCargo: state.diariasEquipeTrabalhoMaiorCargo,
         licencaDias: Math.max(0, state.licencaModalidade && state.licencaModalidade !== 'historica' ? Number(state.licencaDias) || 0 : Math.floor(Number(state.licencaDias) || 0)),

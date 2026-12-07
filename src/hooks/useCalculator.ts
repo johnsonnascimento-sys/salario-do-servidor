@@ -58,7 +58,8 @@ export const useCalculator = () => {
         agencyError,
         courtConfig,
         loadingConfig,
-        configError
+        configError,
+        unavailableStatus
     } = useCalculatorConfig(slug);
 
     const {
@@ -190,7 +191,7 @@ export const useCalculator = () => {
             if (editPayslipId) {
                 const updated = await updatePayslip(editPayslipId, {
                     title,
-                    agency_slug: slug || 'jmu',
+                    agency_slug: courtConfig?.orgSlug || slug || 'jmu',
                     agency_name: agency?.name || 'Órgão não identificado',
                     month_ref: state.mesRef,
                     year_ref: state.anoRef,
@@ -207,7 +208,7 @@ export const useCalculator = () => {
 
             const created = await createPayslip({
                 title,
-                agency_slug: slug || 'jmu',
+                agency_slug: courtConfig?.orgSlug || slug || 'jmu',
                 agency_name: agency?.name || 'Órgão não identificado',
                 month_ref: state.mesRef,
                 year_ref: state.anoRef,
@@ -260,6 +261,7 @@ export const useCalculator = () => {
         loadingAgency,
         agencyError,
         configError,
+        unavailableStatus,
         saveCurrentPayslip,
         savingPayslip,
         isUserAuthenticated: Boolean(user),

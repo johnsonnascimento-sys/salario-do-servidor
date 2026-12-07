@@ -20,6 +20,7 @@ import { getPayrollRules, isNoFunction } from './configRules';
 import { resolveCommissionPay } from './commissionCalculations';
 import { resolveCommissionAlternativePay } from './commissionContext';
 import { convertToNightHours, isNightShiftBlockedByCommission } from './nightShiftCalculations';
+import { resolveOrgCapabilities } from '../../../config/orgCapabilities';
 
 export interface OvertimeResult {
     heVal50: number;
@@ -161,9 +162,7 @@ export async function calculateOvertime(params: IAgencyCalculationParams): Promi
     };
 
     const overtimeEntries = params.overtimeEntries || [];
-    const orgSlug = (config.orgSlug || '').toLowerCase();
-    const isJMU = orgSlug === 'jmu' || orgSlug === 'stm';
-    const fallbackDivisor = payrollRules.overtimeMonthHours > 0 ? payrollRules.overtimeMonthHours : (isJMU ? 175 : 200);
+    const fallbackDivisor = resolveOrgCapabilities(config, params.orgSlug).overtime.defaultDivisor;
     const checkGaactaIncompatibility = (heTotal: number) => {
         if (params.commissionProfile && (specificCredits.gaacta ?? 0) > 0 && heTotal > 0 && !params.gaactaRecesso) {
             throw new Error('Serviço extraordinário pendente: reveja a acumulação com a GAACTA fora do recesso.');

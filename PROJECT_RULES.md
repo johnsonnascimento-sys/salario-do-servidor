@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 06/12/2026 20:43
+Atualizado em: 06/12/2026 21:15
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -14,6 +14,12 @@ Este documento é o ponto de entrada para as regras do projeto. As páginas do �
 6. Mudancas com impacto em calculo oficial exigem rastreabilidade (`CHANGELOG.md` + commit claro).
 
 ## 2. Arquitetura data-driven obrigatoria
+
+### 2.0 Catalogo publico leve e capacidades declarativas (`public_org_catalog` e `org_capabilities`)
+
+1. A descoberta de orgaos na Home e no roteamento consome a view leve `public_org_catalog` (colunas `org_slug`, `org_name`, `short_name`, `power_name`, `sphere`, `branch`, `status`, `description`, `display_order`), sem trafegar o JSONB `configuration`.
+2. O campo `status` em `org_config` aceita `'active' | 'beta' | 'coming_soon'`; orgaos `'coming_soon'` exibem selo discreto "Em breve" no catalogo e bloqueiam o carregamento do simulador com `OrgComingSoonError`.
+3. Nenhuma trava hardcoded de slugs (`ALLOWED_ORGS`, `isJmu`, `isCjf`, `['jmu', 'stm']`, etc.) pode ser adicionada em rotas, UI, adaptadores ou modulos do motor: variacoes normativas ou de interface devem ser resolvidas exclusivamente via `org_capabilities` e `resolveOrgCapabilities()` em `src/services/config/orgCapabilities.ts`.
 
 ### 2.1 Hierarquia de configuracao
 

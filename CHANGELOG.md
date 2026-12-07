@@ -1,3 +1,11 @@
+## Onda 3: Destravamento Multi-Órgãos Data-Driven e Nova Home — 06/12/2026
+
+- Migration `supabase/migrations/20261206120000_org_catalog_and_capabilities.sql` adicionando metadados de catálogo (`sphere`, `branch`, `status`, `short_name`, `description`, `display_order`) em `org_config`, backfill idempotente de `org_capabilities` para JMU e CJF sem sobrescrever regras existentes, e a view pública leve `public_org_catalog` (sem `configuration`, com leitura para `anon`/`authenticated`).
+- Remoção de `ALLOWED_ORGS` em `src/hooks/calculator/useCalculatorConfig.ts`: o roteamento `/simulador/:slug` tornou-se 100% data-driven via `org_config`, com tratamento explícito de `coming_soon` (`OrgComingSoonError` e `CalculatorStatusView.tsx`) e órgãos inexistentes.
+- Substituição de checagens hardcoded por slug (`isJmu`, `isCjf`, `['jmu', 'stm']`, `['cjf', 'trf']`, etc.) por capacidades declarativas centralizadas em `src/services/config/orgCapabilities.ts` (`resolveOrgCapabilities`) e tipadas em `src/types/orgCapabilities.ts`, mantendo paridade total nos cálculos e textos de JMU e CJF.
+- Nova Home escalável em `src/pages/Home.tsx` e `src/components/Home/` (`HomeHero.tsx`, `OrgCatalogSection.tsx`, `OrgCatalogCard.tsx`) alimentada por `listPublicOrgCatalog()`, com busca instantânea por sigla/nome, abas por Poder/Ramo, janelamento progressivo para centenas de órgãos e ordenação priorizando `active`/`beta` no topo e `coming_soon` com selo discreto "Em breve".
+- Fatiamento adicional de `Calculator.tsx`, `OvertimeCard.tsx`, `PresetInstanceCard.tsx`, `presetGrossLines.ts` e `dailiesRules.ts` mantendo todos os arquivos da Onda 3 abaixo de 450 linhas, além da nova suíte `npm run test:org-catalog`.
+
 ## Onda 2: Fatiamento dos monolitos críticos e otimização do Painel Admin — 06/12/2026
 
 - Fatiamento de `src/types.ts` em submódulos coesos por domínio em `src/types/` (`config.ts`, `rubrics.ts`, `calculatorSubstates.ts`, `calculatorState.ts`, `calculatedPayrollState.ts`, `initialState.ts`), mantendo `src/types.ts` como barrel puro.

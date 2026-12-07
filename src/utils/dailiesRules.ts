@@ -1,38 +1,29 @@
-import { DailiesConfig } from '../types';
+import { DailiesConfig, type DiariasAutoridadeAssistida } from '../types';
+import { resolveDailiesCapabilities } from '../services/config/orgCapabilities';
+import {
+    countDeductibleDaysInRange,
+    countCalendarDaysInRange,
+    enumerateDaysInRange,
+    summarizeDailiesPeriodMode,
+    summarizeDailiesRange,
+    type DailiesDiscountRules,
+    type DailiesPeriodModeSummary,
+    type DailiesRangeSummary,
+    type RangeDayInfo,
+} from './dailiesCalendar';
 
-export interface DailiesDiscountRules {
-    foodDivisor: number;
-    transportDivisor: number;
-    excludeWeekendsAndHolidays: boolean;
-    holidays: string[];
-    halfDailyOnBusinessReturnDay?: boolean;
-    halfDiscountOnBusinessReturnDay?: boolean;
-    holidayCalendarLabel?: string;
-    holidayCalendarReference?: string;
-    holidayCalendarVersion?: string;
-}
-
-export interface DailiesRangeSummary {
-    totalDays: number;
-    deductibleDays: number;
-    excludedDays: number;
-    weekendDays: number;
-    weekdayHolidayDays: number;
-    weekendHolidayDays: number;
-    weekendExcludedDates: string[];
-    holidayExcludedDates: string[];
-}
-
-export interface DailiesPeriodModeSummary extends DailiesRangeSummary {
-    payableDays: number;
-    discountDays: number;
-    returnDate: string;
-    returnDateIsWeekend: boolean;
-    returnDateIsHoliday: boolean;
-    returnDateIsBusinessDay: boolean;
-    halfDailyApplied: boolean;
-    halfDiscountApplied: boolean;
-}
+export {
+    countCalendarDaysInRange,
+    countDeductibleDaysInRange,
+    enumerateDaysInRange,
+    summarizeDailiesPeriodMode,
+    summarizeDailiesRange,
+    type DailiesDiscountRules,
+    type DailiesPeriodModeSummary,
+    type DailiesRangeSummary,
+    type DiariasAutoridadeAssistida,
+    type RangeDayInfo,
+};
 
 interface ResolveDiscountDaysInput {
     mode: 'periodo' | 'manual';
@@ -54,13 +45,6 @@ interface LdoCapInput {
     perDiemLimit: number;
 }
 
-export type DiariasAutoridadeAssistida =
-    | 'ministro_cjf'
-    | 'ministro_stm'
-    | 'desembargador_trf'
-    | 'juiz_federal'
-    | 'juiz_militar';
-
 export interface ResolveDailyRateInput {
     documentedRegularRate?: number;
     dailiesConfig: DailiesConfig | undefined;
@@ -79,30 +63,6 @@ interface ResolveEmbarkationInput {
     embarkationType: 'nenhum' | 'metade' | 'completo';
     trechosTransporte?: string[];
 }
-
-const normalizeIsoDate = (value: string): string | null => {
-    if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-        return null;
-    }
-
-    const [year, month, day] = value.split('-').map(Number);
-    if (!Number.isFinite(year) || !Number.isFinite(month) || !Number.isFinite(day)) {
-        return null;
-    }
-
-    const utcDate = new Date(Date.UTC(year, month - 1, day));
-    const normalized = `${utcDate.getUTCFullYear()}-${String(utcDate.getUTCMonth() + 1).padStart(2, '0')}-${String(utcDate.getUTCDate()).padStart(2, '0')}`;
-    return normalized === value ? value : null;
-};
-
-const toUtcDate = (isoDate: string) => {
-    const [year, month, day] = isoDate.split('-').map(Number);
-    return new Date(Date.UTC(year, month - 1, day));
-};
-
-const toIsoDate = (date: Date) => {
-    return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}-${String(date.getUTCDate()).padStart(2, '0')}`;
-};
 
 const round2 = (value: number) => Math.round(value * 100) / 100;
 
@@ -169,14 +129,6 @@ export const resolveRateKeyCandidates = (
     return Array.from(new Set(candidates));
 };
 
-const buildHolidaySet = (rules: DailiesDiscountRules) => {
-    return new Set(
-        (rules.holidays || [])
-            .map(normalizeIsoDate)
-            .filter((value): value is string => !!value)
-    );
-};
-
 export const resolveAssistedAuthorityDailyRate = (
     dailiesConfig: DailiesConfig | undefined,
     autoridade?: DiariasAutoridadeAssistida,
@@ -189,21 +141,10 @@ export const resolveAssistedAuthorityDailyRate = (
         ? Number(derived?.fullTimeAccompanimentPercentage ?? 0.90)
         : Number(derived?.assistancePercentage ?? 0.80);
 
-    const isJmu = Boolean(
-        orgSlug === 'jmu' ||
-        orgSlug === 'stm' ||
-        dailiesConfig?.branchId === 'jmu' ||
-        dailiesConfig?.branchId === 'stm' ||
-        dailiesConfig?.orgSlug === 'jmu' ||
-        dailiesConfig?.orgSlug === 'stm' ||
-        dailiesConfig?.normativeInfo?.localRuleLabel?.includes('STM') ||
-        dailiesConfig?.normativeInfo?.localRuleLabel?.includes('JMU') ||
-        dailiesConfig?.normativeInfo?.branchRuleLabel?.includes('STM') ||
-        dailiesConfig?.normativeInfo?.branchRuleLabel?.includes('JMU') ||
-        dailiesConfig?.normativeInfo?.notes?.some((n) => n.includes('STM') || n.includes('JMU')) ||
+    const dailiesCap = resolveDailiesCapabilities(dailiesConfig, orgSlug);
+    const usesStmProfile = dailiesCap.normProfile === 'stm' ||
         autoridade === 'ministro_stm' ||
-        autoridade === 'juiz_militar'
-    );
+        autoridade === 'juiz_militar';
 
     let authorityRate: number;
     let authorityLabel: string;
@@ -218,7 +159,7 @@ export const resolveAssistedAuthorityDailyRate = (
         const desembargadorPct = Number(derived?.ratesPercentages?.desembargador ?? 0.95);
         authorityRate = round2(ministerPerDiem * desembargadorPct);
         authorityLabel = 'Desembargador Federal / Membro do TRF';
-    } else if (autoridade === 'juiz_militar' || (autoridade === 'juiz_federal' && isJmu)) {
+    } else if (autoridade === 'juiz_militar' || (autoridade === 'juiz_federal' && usesStmProfile)) {
         const juizPct = derived?.ratesPercentages?.juiz_titular !== undefined
             ? Number(derived.ratesPercentages.juiz_titular)
             : derived?.ratesPercentages?.juiz !== undefined
@@ -234,16 +175,13 @@ export const resolveAssistedAuthorityDailyRate = (
                 : 0.9025;
         authorityRate = round2(ministerPerDiem * juizPct);
         authorityLabel = 'Juiz Federal / Juiz Federal Substituto';
+    } else if (usesStmProfile) {
+        authorityRate = ministerPerDiem;
+        authorityLabel = 'Ministro do STM';
     } else {
-        // Fallback quando não informada autoridade
-        if (isJmu) {
-            authorityRate = ministerPerDiem;
-            authorityLabel = 'Ministro do STM';
-        } else {
-            const desembargadorPct = Number(derived?.ratesPercentages?.desembargador ?? 0.95);
-            authorityRate = round2(ministerPerDiem * desembargadorPct);
-            authorityLabel = 'Desembargador Federal / Membro do TRF';
-        }
+        const desembargadorPct = Number(derived?.ratesPercentages?.desembargador ?? 0.95);
+        authorityRate = round2(ministerPerDiem * desembargadorPct);
+        authorityLabel = 'Desembargador Federal / Membro do TRF';
     }
 
     return {
@@ -290,8 +228,6 @@ export const resolveDailiesDailyRate = ({
         ['desembargador', 'juiz_titular', 'juiz_substituto', 'juiz', 'magistrado'].includes(c)
     );
 
-    // Regra especial 1: Assessoramento direto a magistrado (80%) ou tempo integral com mesma hospedagem (90%)
-    // (Ato STM 799/2024 art. 9º / Res. CNJ 73/2009 art. 6º, §§ 4º e 5º)
     if (!isMagistrate && assessoramentoMagistrado) {
         return resolveAssistedAuthorityDailyRate(
             dailiesConfig,
@@ -301,8 +237,6 @@ export const resolveDailiesDailyRate = ({
         ).serverRate;
     }
 
-    // Regra especial 2: Equipe de Trabalho (Ato STM 799/2024 art. 8º / Res. CNJ 73/2009 art. 6º, § 2º)
-    // O servidor recebe diária correspondente ao maior valor da diária atribuído entre os servidores membros da equipe
     if (!isMagistrate && equipeTrabalho && equipeTrabalhoMaiorCargo) {
         const teamCandidates = resolveRateKeyCandidates(equipeTrabalhoMaiorCargo, equipeTrabalhoMaiorCargo);
         const teamRate = calculateRateForCandidates(teamCandidates);
@@ -337,8 +271,6 @@ export const resolveDailiesEmbarkationAdditional = ({
         ? round2(ministerPerDiem * halfPercentage)
         : Math.max(0, fallbackMetade);
 
-    // Quando informado o array de trechos selecionados (Resolução CJF nº 340/2015, art. 19 / Anexo):
-    // Cada trecho assinalado sem veículo oficial garante 25% do percurso integral.
     if (Array.isArray(trechosTransporte)) {
         const count = Math.min(4, Math.max(0, trechosTransporte.length));
         if (count === 0) return 0;
@@ -376,204 +308,6 @@ export const resolveDailiesDiscountRules = (
         holidayCalendarReference: rules?.holidayCalendarReference,
         holidayCalendarVersion: rules?.holidayCalendarVersion
     };
-};
-
-export const countCalendarDaysInRange = (
-    startDate: string,
-    endDate: string
-): number | null => {
-    const normalizedStart = normalizeIsoDate(startDate);
-    const normalizedEnd = normalizeIsoDate(endDate);
-    if (!normalizedStart || !normalizedEnd) {
-        return null;
-    }
-
-    let start = toUtcDate(normalizedStart);
-    let end = toUtcDate(normalizedEnd);
-    if (start.getTime() > end.getTime()) {
-        [start, end] = [end, start];
-    }
-
-    let days = 0;
-    const cursor = new Date(start.getTime());
-    while (cursor.getTime() <= end.getTime()) {
-        days += 1;
-        cursor.setUTCDate(cursor.getUTCDate() + 1);
-    }
-
-    return days;
-};
-
-const resolveNormalizedRange = (startDate: string, endDate: string): { start: Date; end: Date } | null => {
-    const normalizedStart = normalizeIsoDate(startDate);
-    const normalizedEnd = normalizeIsoDate(endDate);
-    if (!normalizedStart || !normalizedEnd) {
-        return null;
-    }
-
-    let start = toUtcDate(normalizedStart);
-    let end = toUtcDate(normalizedEnd);
-    if (start.getTime() > end.getTime()) {
-        [start, end] = [end, start];
-    }
-
-    return { start, end };
-};
-
-export interface RangeDayInfo {
-    isoDate: string;
-    dayNumber: number;
-    dayOfWeek: number; // 0 = Dom, 6 = Sáb
-    weekdayLabel: string;
-    formattedDate: string;
-    isWeekend: boolean;
-}
-
-export const enumerateDaysInRange = (startDate: string, endDate: string): RangeDayInfo[] => {
-    const range = resolveNormalizedRange(startDate, endDate);
-    if (!range) return [];
-
-    const weekdayShort = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-    const result: RangeDayInfo[] = [];
-    const cursor = new Date(range.start.getTime());
-
-    while (cursor.getTime() <= range.end.getTime()) {
-        const isoDate = toIsoDate(cursor);
-        const dayOfWeek = cursor.getUTCDay();
-        const dayOfMonth = String(cursor.getUTCDate()).padStart(2, '0');
-        const month = String(cursor.getUTCMonth() + 1).padStart(2, '0');
-        result.push({
-            isoDate,
-            dayNumber: cursor.getUTCDate(),
-            dayOfWeek,
-            weekdayLabel: weekdayShort[dayOfWeek],
-            formattedDate: `${dayOfMonth}/${month}`,
-            isWeekend: dayOfWeek === 0 || dayOfWeek === 6
-        });
-        cursor.setUTCDate(cursor.getUTCDate() + 1);
-    }
-
-    return result;
-};
-
-export const summarizeDailiesRange = (
-    startDate: string,
-    endDate: string,
-    rules: DailiesDiscountRules
-): DailiesRangeSummary | null => {
-    const range = resolveNormalizedRange(startDate, endDate);
-    if (!range) {
-        return null;
-    }
-
-    const holidays = buildHolidaySet(rules);
-
-    let totalDays = 0;
-    let deductibleDays = 0;
-    let excludedDays = 0;
-    let weekendDays = 0;
-    let weekdayHolidayDays = 0;
-    let weekendHolidayDays = 0;
-    const weekendExcludedDates: string[] = [];
-    const holidayExcludedDates: string[] = [];
-
-    const cursor = new Date(range.start.getTime());
-    while (cursor.getTime() <= range.end.getTime()) {
-        totalDays += 1;
-
-        const iso = toIsoDate(cursor);
-        const dayOfWeek = cursor.getUTCDay();
-        const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
-        const isHoliday = holidays.has(iso);
-
-        if (isWeekend) {
-            weekendDays += 1;
-        }
-
-        if (isHoliday && isWeekend) {
-            weekendHolidayDays += 1;
-        } else if (isHoliday) {
-            weekdayHolidayDays += 1;
-        }
-
-        const shouldSkip = rules.excludeWeekendsAndHolidays && (isWeekend || isHoliday);
-        if (shouldSkip) {
-            excludedDays += 1;
-            if (isWeekend) {
-                weekendExcludedDates.push(iso);
-            }
-            if (isHoliday) {
-                holidayExcludedDates.push(iso);
-            }
-        } else {
-            deductibleDays += 1;
-        }
-
-        cursor.setUTCDate(cursor.getUTCDate() + 1);
-    }
-
-    return {
-        totalDays,
-        deductibleDays,
-        excludedDays,
-        weekendDays,
-        weekdayHolidayDays,
-        weekendHolidayDays,
-        weekendExcludedDates,
-        holidayExcludedDates
-    };
-};
-
-export const summarizeDailiesPeriodMode = (
-    startDate: string,
-    endDate: string,
-    rules: DailiesDiscountRules
-): DailiesPeriodModeSummary | null => {
-    const range = resolveNormalizedRange(startDate, endDate);
-    if (!range) {
-        return null;
-    }
-
-    const summary = summarizeDailiesRange(startDate, endDate, rules);
-    if (!summary) {
-        return null;
-    }
-
-    const returnDate = toIsoDate(range.end);
-    const returnDay = toUtcDate(returnDate).getUTCDay();
-    const returnDateIsWeekend = returnDay === 0 || returnDay === 6;
-    const returnDateIsHoliday = buildHolidaySet(rules).has(returnDate);
-    const returnDateIsBusinessDay = !returnDateIsWeekend && !returnDateIsHoliday;
-    const halfDailyApplied = Boolean(rules.halfDailyOnBusinessReturnDay && summary.totalDays > 0);
-    const halfDiscountApplied = Boolean(
-        rules.excludeWeekendsAndHolidays &&
-        rules.halfDiscountOnBusinessReturnDay &&
-        returnDateIsBusinessDay
-    );
-
-    const payableDays = Math.max(0, round2(summary.totalDays - (halfDailyApplied ? 0.5 : 0)));
-    const discountDays = Math.max(0, round2(summary.deductibleDays - (halfDiscountApplied ? 0.5 : 0)));
-
-    return {
-        ...summary,
-        payableDays,
-        discountDays,
-        returnDate,
-        returnDateIsWeekend,
-        returnDateIsHoliday,
-        returnDateIsBusinessDay,
-        halfDailyApplied,
-        halfDiscountApplied
-    };
-};
-
-export const countDeductibleDaysInRange = (
-    startDate: string,
-    endDate: string,
-    rules: DailiesDiscountRules
-): number | null => {
-    const summary = summarizeDailiesRange(startDate, endDate, rules);
-    return summary ? summary.deductibleDays : null;
 };
 
 export const resolveDailiesDiscountDays = ({

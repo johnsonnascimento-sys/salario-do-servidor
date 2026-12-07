@@ -3,18 +3,12 @@ import { Scale } from 'lucide-react';
 import { AdjustmentScheduleEntry, CalculatorState, CourtConfig } from '../../types';
 import { CalculatorCardHeading } from './CalculatorCardHeading';
 import { resolveConstitutionalCeiling } from '../../services/config/constitutionalCeiling';
+import { resolveOrgCapabilities } from '../../services/config/orgCapabilities';
 import { formatCurrency } from '../../utils/calculations';
 import {
-    MONTH_TOKEN_TO_INDEX,
-    compareReferencePoints,
-    normalizeReferenceToken,
-    parseReferencePointFromDate,
-    parseReferencePointFromKey,
-    pickBestMenuOptionByReference,
-    pickPeriodFromScheduleByReference,
-    pickMaxReferencePoint,
-    pickMinReferencePoint,
-    toReferenceMonthIndex
+    MONTH_TOKEN_TO_INDEX, compareReferencePoints, normalizeReferenceToken,
+    parseReferencePointFromDate, parseReferencePointFromKey, pickBestMenuOptionByReference,
+    pickPeriodFromScheduleByReference, pickMaxReferencePoint, pickMinReferencePoint, toReferenceMonthIndex
 } from './referenceDateUtils';
 
 interface GlobalSettingsProps {
@@ -275,7 +269,7 @@ export const GlobalSettings: React.FC<GlobalSettingsProps> = ({
             if (oldDays > 0 && newDays > 0 && Math.abs(previousValue - currentValue) > 0.009) {
                 nextFoodValue = Math.round((((previousValue * oldDays) + (currentValue * newDays)) / payrollDays) * 100) / 100;
                 isFoodProportional = true;
-                foodDetail = `AUXILIO-ALIMENTACAO PROPORCIONAL STM (${oldDays}/${payrollDays} ANTIGO + ${newDays}/${payrollDays} NOVO)`;
+                foodDetail = `AUXILIO-ALIMENTACAO PROPORCIONAL ${resolveOrgCapabilities(courtConfig).benefits.proportionalFoodLabelTag} (${oldDays}/${payrollDays} ANTIGO + ${newDays}/${payrollDays} NOVO)`;
             }
         }
 

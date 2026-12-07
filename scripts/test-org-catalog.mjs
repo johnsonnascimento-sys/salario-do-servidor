@@ -1,0 +1,36 @@
+import { createServer } from 'vite';
+
+const server = await createServer({
+  configFile: false,
+  ssr: { noExternal: ['react-router-dom'] },
+  server: { middlewareMode: true },
+  appType: 'custom',
+  plugins: [
+    {
+      name: 'org-catalog-mock-io',
+      enforce: 'pre',
+      resolveId(source) {
+        if (source.includes('lib/supabase')) {
+          return '\0org-catalog-mock-supabase';
+        }
+        if (source === 'react-router-dom') {
+          return '\0org-catalog-mock-router';
+        }
+      },
+      load(id) {
+        if (id === '\0org-catalog-mock-supabase') {
+          return 'export const supabase = { from: (...args) => globalThis.__supabaseMock.from(...args) };';
+        }
+        if (id === '\0org-catalog-mock-router') {
+          return 'export const useNavigate = () => globalThis.__routerMock?.navigate ?? (() => {});';
+        }
+      },
+    },
+  ],
+});
+
+try {
+  await server.ssrLoadModule('/tests/orgCatalogAndCapabilities.test.ts');
+} finally {
+  await server.close();
+}

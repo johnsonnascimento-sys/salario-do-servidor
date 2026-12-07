@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { mapStateToAgencyParams } from '../../services/agency/adapters/stateToParams';
 import { getAtsCalculationContext } from '../../services/agency/engine/modules/atsCalculations';
 import { isDangerPayEnabled, isHardshipPayEnabled } from '../../services/agency/engine/modules/occupationalPayCalculations';
+import { resolveOrgCapabilities } from '../../services/config/orgCapabilities';
 import type { PensionSelectionContexts } from '../../services/agency/engine/modules/pensionSelectionContext';
 import { usePensionSelection } from './hooks/usePensionSelection';
 import { CalculatorState, CourtConfig, NightShiftEntry, OvertimeEntry, Rubrica, SubstitutionEntry } from '../../types';
@@ -107,9 +108,10 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
         normalize: !pensionPending && !state.commissionProfile
     });
 
-    const isJmu = ['jmu', 'stm'].includes((courtConfig.orgSlug || '').toLowerCase());
+    const orgCaps = resolveOrgCapabilities(courtConfig);
+    const allowTransportIndemnityAdHoc = orgCaps.transportIndemnity.allowCommissionedAdHoc;
     const transportIndemnityEnabled = Boolean(courtConfig.transportIndemnity?.enabled) &&
-        (!state.commissionProfile || (isJmu && state.commissionProfile.transportIndemnityAdHoc === true));
+        (!state.commissionProfile || (allowTransportIndemnityAdHoc && state.commissionProfile.transportIndemnityAdHoc === true));
 
     const {
         enabledPresets,
@@ -326,7 +328,7 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
                     fixedTitles={fixedTitles}
                     addVpni={addVpni}
                     atsContext={getAtsCalculationContext(pensionParams)}
-                    atsHelpVariant={['jmu', 'cjf'].includes((courtConfig.orgSlug || '').toLowerCase()) ? 'jmu-cjf' : undefined}
+                    atsHelpVariant={orgCaps.personalAdvantages.atsHelpVariant}
                     updateRubrica={(id, field, value) => updateRubrica(
                         id, field, value, personalRubrics.find(rubrica => rubrica.id === id)
                     )}
@@ -364,7 +366,7 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
                 state={state}
                 inputState={inputState}
                 courtConfig={courtConfig}
-                isJmu={isJmu}
+                allowTransportIndemnityAdHoc={allowTransportIndemnityAdHoc}
                 isNovoAQ={isNovoAQ}
                 competenciaReferencia={competenciaReferencia}
                 functionKeys={functionKeys}

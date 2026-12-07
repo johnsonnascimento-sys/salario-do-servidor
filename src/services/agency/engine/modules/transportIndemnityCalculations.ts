@@ -1,6 +1,7 @@
 import type { CalendarDaySelection, TransportIndemnityConfig, TransportIndemnityMemory } from '../../../../types';
 import type { IAgencyCalculationParams } from '../types';
 import { resolveCalendarDays } from '../../../../utils/calendarDaySelection';
+import { resolveOrgCapabilities } from '../../../config/orgCapabilities';
 
 const isCalendarDate = (value: unknown): value is string => {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -176,11 +177,12 @@ export function calculateTransportIndemnity(params: IAgencyCalculationParams): T
   const payment = params.competencia ?? '';
   const memory = resolveTransportIndemnity(config, payment);
   if (!params.transporteIndenizacaoAtivo) return { ...memory, status: 'inactive', amount: 0 };
-  if (params.commissionProfile && !['jmu', 'stm'].includes(params.agencyConfig?.orgSlug ?? params.orgSlug)) {
+  const transportCap = resolveOrgCapabilities(params.agencyConfig, params.orgSlug).transportIndemnity;
+  if (params.commissionProfile && !transportCap.allowCommissionedAdHoc) {
     return { ...memory, status: 'inactive', amount: 0 };
   }
   if (params.commissionProfile && params.commissionProfile.transportIndemnityAdHoc !== true) {
-    return { ...memory, status: 'invalid', amount: 0, reason: 'Confirme a designação ad hoc e a atestação da diligência na JMU.' };
+    return { ...memory, status: 'invalid', amount: 0, reason: transportCap.adHocConfirmationReason };
   }
 
   const input = params.transporteIndenizacaoSelecao;

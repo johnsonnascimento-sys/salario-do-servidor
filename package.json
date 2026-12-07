@@ -33,6 +33,7 @@
     "test:hardship-pay": "node scripts/test-hardship-pay.mjs",
     "test:gecc": "node scripts/test-gecc.mjs && node scripts/test-gecc-config.mjs && node scripts/test-gecc-card.mjs",
     "test:config": "node scripts/test-config-service.mjs",
+    "test:org-catalog": "node scripts/test-org-catalog.mjs",
     "test:abate-teto": "node scripts/test-abate-teto.mjs",
     "test:normative-catalog": "node scripts/test-normative-catalog.mjs",
     "test:audit": "node scripts/test-audit-findings-remaining.mjs",

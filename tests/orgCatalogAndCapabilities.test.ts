@@ -1,0 +1,371 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import React from 'react';
+import { act, create } from 'react-test-renderer';
+import {
+  ConfigService,
+  OrgComingSoonError,
+  configService,
+} from '../src/services/config/ConfigService';
+import { resolveOrgCapabilities } from '../src/services/config/orgCapabilities';
+import {
+  BRANCH_TABS,
+  filterOrgCatalogItems,
+  listPublicOrgCatalog,
+  sortOrgCatalogItems,
+} from '../src/services/config/orgCatalogService';
+import { useCalculatorConfig } from '../src/hooks/calculator/useCalculatorConfig';
+import type { CourtConfig, PublicOrgCatalogItem } from '../src/types';
+
+type MockQueryArgs = {
+  table: string;
+  selectedColumns: string;
+  isFilter: { column?: string; value?: unknown };
+  eqFilters: Array<{ column: string; value: unknown }>;
+  method: 'all' | 'single' | 'maybeSingle';
+};
+
+let tableHandlers: Record<string, (args: MockQueryArgs) => Promise<{ data: any; error: any }> | { data: any; error: any }> = {};
+const recordedQueries: MockQueryArgs[] = [];
+
+(globalThis as any).__routerMock = { navigate: () => {} };
+(globalThis as any).__supabaseMock = {
+  from: (table: string) => {
+    let selectedColumns = '*';
+    let isFilter: { column?: string; value?: unknown } = {};
+    const eqFilters: Array<{ column: string; value: unknown }> = [];
+
+    const run = (method: MockQueryArgs['method']) => {
+      const args: MockQueryArgs = { table, selectedColumns, isFilter, eqFilters, method };
+      recordedQueries.push(args);
+      const handler = tableHandlers[table];
+      return handler ? handler(args) : { data: null, error: null };
+    };
+
+    const builder: any = {
+      select: (cols = '*') => {
+        selectedColumns = cols;
+        return builder;
+      },
+      is: (column: string, value: unknown) => {
+        isFilter = { column, value };
+        return builder;
+      },
+      eq: (column: string, value: unknown) => {
+        eqFilters.push({ column, value });
+        return builder;
+      },
+      single: async () => run('single'),
+      maybeSingle: async () => run('maybeSingle'),
+      then: (resolve: (value: any) => void, reject?: (err: any) => void) =>
+        Promise.resolve(run('all')).then(resolve, reject),
+    };
+    return builder;
+  },
+};
+
+test('migration de catálogo é idempotente e expõe public_org_catalog sem configuration', () => {
+  const sql = readFileSync(
+    new URL('../supabase/migrations/20261206120000_org_catalog_and_capabilities.sql', import.meta.url),
+    'utf8'
+  );
+  assert.match(sql, /ADD COLUMN IF NOT EXISTS sphere/i);
+  assert.match(sql, /ADD COLUMN IF NOT EXISTS branch/i);
+  assert.match(sql, /ADD COLUMN IF NOT EXISTS status/i);
+  assert.match(sql, /ADD COLUMN IF NOT EXISTS short_name/i);
+  assert.match(sql, /ADD COLUMN IF NOT EXISTS display_order/i);
+  assert.match(sql, /CREATE OR REPLACE VIEW public\.public_org_catalog/i);
+  assert.match(sql, /security_invoker\s*=\s*true/i);
+  assert.match(sql, /GRANT SELECT ON public\.public_org_catalog TO anon, authenticated/i);
+
+  const viewMatch = sql.match(/CREATE OR REPLACE VIEW public\.public_org_catalog[\s\S]*?FROM public\.org_config/i);
+  assert.ok(viewMatch, 'View public_org_catalog deve existir na migration');
+  assert.doesNotMatch(viewMatch[0], /\bconfiguration\b/i, 'View leve não pode expor configuration');
+});
+
+test('listPublicOrgCatalog consome public_org_catalog sem selecionar configuration e faz fallback leve seguro', async () => {
+  recordedQueries.length = 0;
+  tableHandlers = {
+    public_org_catalog: () => ({
+      data: [
+        {
+          org_slug: 'mpf',
+          org_name: 'Ministério Público Federal',
+          short_name: 'MPF',
+          power_name: 'MPU',
+          sphere: 'federal',
+          branch: 'mpu',
+          status: 'coming_soon',
+          description: 'Em desenvolvimento',
+          display_order: 210,
+        },
+        {
+          org_slug: 'stj',
+          org_name: 'Superior Tribunal de Justiça',
+          short_name: 'STJ',
+          power_name: 'PJU',
+          sphere: 'federal',
+          branch: 'pju',
+          status: 'beta',
+          description: 'Simulador beta',
+          display_order: 15,
+        },
+        {
+          org_slug: 'jmu',
+          org_name: 'Justiça Militar da União',
+          short_name: 'JMU',
+          power_name: 'PJU',
+          sphere: 'federal',
+          branch: 'pju',
+          status: 'active',
+          description: 'Simulador JMU',
+          display_order: 10,
+        },
+      ],
+      error: null,
+    }),
+  };
+
+  const catalog = await listPublicOrgCatalog();
+  const viewQuery = recordedQueries.find((q) => q.table === 'public_org_catalog');
+  assert.ok(viewQuery);
+  assert.doesNotMatch(viewQuery.selectedColumns, /\bconfiguration\b/);
+  assert.equal(catalog[0].org_slug, 'jmu');
+  assert.equal(catalog[1].org_slug, 'cjf');
+  assert.equal(catalog[2].org_slug, 'stj');
+  assert.equal(catalog.find((item) => item.org_slug === 'mpf')?.status, 'coming_soon');
+
+  // Fallback quando view ainda não existe no banco remoto
+  recordedQueries.length = 0;
+  tableHandlers = {
+    public_org_catalog: () => ({ data: null, error: { message: 'relation "public_org_catalog" does not exist' } }),
+    org_config: () => ({
+      data: [
+        { org_slug: 'jmu', org_name: 'JMU (Legado)', power_name: 'PJU' },
+        { org_slug: 'cjf', org_name: 'CJF (Legado)', power_name: 'PJU' },
+      ],
+      error: null,
+    }),
+  };
+
+  const fallbackCatalog = await listPublicOrgCatalog();
+  const orgQuery = recordedQueries.find((q) => q.table === 'org_config');
+  assert.ok(orgQuery);
+  assert.doesNotMatch(orgQuery.selectedColumns, /\bconfiguration\b/);
+  assert.equal(fallbackCatalog[0].org_slug, 'jmu');
+  assert.equal(fallbackCatalog[1].org_slug, 'cjf');
+  assert.ok(fallbackCatalog.some((item) => item.status === 'coming_soon'));
+});
+
+test('ordenação, busca sem acento e abas por Poder/Ramo escalam para 300 órgãos', () => {
+  const bulk: PublicOrgCatalogItem[] = [
+    {
+      org_slug: 'jmu',
+      org_name: 'Justiça Militar da União',
+      short_name: 'JMU',
+      power_name: 'PJU',
+      sphere: 'federal',
+      branch: 'pju',
+      status: 'active',
+      display_order: 10,
+    },
+    {
+      org_slug: 'cjf',
+      org_name: 'Conselho da Justiça Federal',
+      short_name: 'CJF',
+      power_name: 'PJU',
+      sphere: 'federal',
+      branch: 'pju',
+      status: 'active',
+      display_order: 20,
+    },
+    {
+      org_slug: 'stj',
+      org_name: 'Superior Tribunal de Justiça',
+      short_name: 'STJ',
+      power_name: 'PJU',
+      sphere: 'federal',
+      branch: 'pju',
+      status: 'beta',
+      display_order: 5,
+    },
+  ];
+
+  for (let i = 1; i <= 297; i++) {
+    const branch = i <= 70 ? 'pju' : i <= 80 ? 'mpu' : i <= 90 ? 'legislativo' : 'executivo';
+    bulk.push({
+      org_slug: `orgao-${i}`,
+      org_name: `Órgão Federal Número ${i} da União`,
+      short_name: `ORG${i}`,
+      power_name: branch.toUpperCase(),
+      sphere: 'federal',
+      branch,
+      status: 'coming_soon',
+      display_order: 100 + i,
+    });
+  }
+
+  const sorted = sortOrgCatalogItems(bulk);
+  assert.equal(sorted.length, 300);
+  // active antes de beta e beta antes de coming_soon
+  assert.deepEqual(sorted.slice(0, 3).map((i) => i.org_slug), ['jmu', 'cjf', 'stj']);
+
+  const execMatches = filterOrgCatalogItems(sorted, { branch: 'executivo', query: 'orgao federal numero 250' });
+  assert.equal(execMatches.length, 1);
+  assert.equal(execMatches[0].org_slug, 'orgao-250');
+
+  const tabIds = BRANCH_TABS.map((t) => t.id);
+  assert.deepEqual(tabIds, ['all', 'pju', 'mpu', 'legislativo', 'executivo']);
+});
+
+test('resolveOrgCapabilities prioriza capacidades declarativas sem depender de slug e preserva JMU/CJF', () => {
+  const customOrg = {
+    orgSlug: 'stj',
+    powerName: 'PJU',
+    capabilities: {
+      dailies: {
+        embarkationMode: 'segments',
+        defaultAssistedAuthority: 'ministro_cjf',
+      },
+      overtime: {
+        defaultWeeklyHours: 30,
+        defaultDivisor: 150,
+        monthlyHourCap: 40,
+      },
+      abateTeto: {
+        allowSubstitutionEstimate: true,
+      },
+      transportIndemnity: {
+        allowCommissionedAdHoc: true,
+      },
+      occupationalPay: {
+        usesCjfCommissionReference: true,
+      },
+    },
+  } as CourtConfig;
+
+  const resolvedCustom = resolveOrgCapabilities(customOrg);
+  assert.equal(resolvedCustom.dailies.embarkationMode, 'segments');
+  assert.equal(resolvedCustom.dailies.defaultAssistedAuthority, 'ministro_cjf');
+  assert.equal(resolvedCustom.overtime.defaultWeeklyHours, 30);
+  assert.equal(resolvedCustom.overtime.defaultDivisor, 150);
+  assert.equal(resolvedCustom.overtime.monthlyHourCap, 40);
+  assert.equal(resolvedCustom.abateTeto.allowSubstitutionEstimate, true);
+  assert.equal(resolvedCustom.transportIndemnity.allowCommissionedAdHoc, true);
+  assert.equal(resolvedCustom.occupationalPay.usesCjfCommissionReference, true);
+
+  // Retrocompatibilidade JMU e CJF
+  const jmuCaps = resolveOrgCapabilities({ orgSlug: 'jmu', powerName: 'PJU' } as CourtConfig);
+  assert.equal(jmuCaps.dailies.embarkationMode, 'selector');
+  assert.equal(jmuCaps.overtime.defaultDivisor, 175);
+  assert.equal(jmuCaps.overtime.monthlyHourCap, 30);
+  assert.equal(jmuCaps.overtime.recessMonthlyHourCap, 50);
+  assert.equal(jmuCaps.abateTeto.allowSubstitutionEstimate, true);
+  assert.equal(jmuCaps.occupationalPay.usesCjfCommissionReference, false);
+
+  const cjfCaps = resolveOrgCapabilities({ orgSlug: 'cjf', powerName: 'PJU' } as CourtConfig);
+  assert.equal(cjfCaps.dailies.embarkationMode, 'segments');
+  assert.equal(cjfCaps.overtime.defaultDivisor, 200);
+  assert.equal(cjfCaps.overtime.monthlyHourCap, 44);
+  assert.equal(cjfCaps.abateTeto.allowSubstitutionEstimate, false);
+  assert.equal(cjfCaps.occupationalPay.usesCjfCommissionReference, true);
+});
+
+test('ConfigService lança OrgComingSoonError para status coming_soon e useCalculatorConfig abre órgão novo fora de ALLOWED_ORGS', async () => {
+  tableHandlers = {
+    org_config: ({ eqFilters }) => {
+      const slug = eqFilters.find((f) => f.column === 'org_slug')?.value;
+      if (slug === 'stf') {
+        return {
+          data: {
+            org_slug: 'stf',
+            org_name: 'Supremo Tribunal Federal',
+            power_name: 'PJU',
+            status: 'coming_soon',
+            configuration: {},
+          },
+          error: null,
+        };
+      }
+      if (slug === 'stj') {
+        return {
+          data: {
+            org_slug: 'stj',
+            org_name: 'Superior Tribunal de Justiça',
+            power_name: 'PJU',
+            status: 'beta',
+            short_name: 'STJ',
+            configuration: {
+              org_capabilities: {
+                overtime: { defaultDivisor: 175, defaultWeeklyHours: 35 },
+              },
+            },
+          },
+          error: null,
+        };
+      }
+      return { data: null, error: null };
+    },
+    global_config: () => ({
+      data: [
+        { config_key: 'ir_deduction', config_value: { '2026_jan': { deduction: 908.73, brackets: [] } } },
+        { config_key: 'pss_tables', config_value: { '2026': { ceiling: 8475.55, rates: [] } } },
+      ],
+      error: null,
+    }),
+    power_config: () => ({
+      data: [
+        { power_name: 'PJU', config_key: 'salary_bases', config_value: { analista: { A1: 8000 } } },
+      ],
+      error: null,
+    }),
+    agencies: () => ({
+      data: null,
+      error: { code: 'PGRST116', message: 'Not found' },
+    }),
+  };
+
+  configService.clearCache();
+  await assert.rejects(
+    async () => new ConfigService().getEffectiveConfig('stf'),
+    (error: any) => error instanceof OrgComingSoonError && error.code === 'ORG_COMING_SOON'
+  );
+
+  let latest!: ReturnType<typeof useCalculatorConfig>;
+  function Probe({ slug }: { slug: string }) {
+    latest = useCalculatorConfig(slug);
+    return null;
+  }
+
+  let tree!: ReturnType<typeof create>;
+  await act(async () => {
+    tree = create(React.createElement(Probe, { slug: 'stj' }));
+  });
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  });
+
+  assert.equal(latest.loadingAgency, false);
+  assert.equal(latest.loadingConfig, false);
+  assert.equal(latest.agencyError, null);
+  assert.equal(latest.configError, null);
+  assert.equal(latest.agency?.slug, 'stj');
+  assert.equal(latest.agency?.name, 'Superior Tribunal de Justiça');
+  assert.equal(latest.courtConfig?.orgSlug, 'stj');
+  assert.equal(latest.courtConfig?.orgStatus, 'beta');
+  assert.equal(resolveOrgCapabilities(latest.courtConfig).overtime.defaultDivisor, 175);
+
+  await act(async () => {
+    tree.update(React.createElement(Probe, { slug: 'stf' }));
+  });
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  });
+
+  assert.equal(latest.unavailableStatus, 'coming_soon');
+  assert.match(latest.configError ?? '', /em desenvolvimento/i);
+  await act(async () => {
+    tree.unmount();
+  });
+});

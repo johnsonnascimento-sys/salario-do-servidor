@@ -1,5 +1,6 @@
 import type { IAgencyCalculationParams } from '../types';
 import { resolveCommissionPay } from './commissionCalculations';
+import { resolveOrgCapabilities } from '../../../config/orgCapabilities';
 
 export function applyCommissionProfile(params: IAgencyCalculationParams): IAgencyCalculationParams {
     if (!params.commissionProfile) return params;
@@ -23,7 +24,7 @@ export function applyCommissionProfile(params: IAgencyCalculationParams): IAgenc
         incluirAbonoLicenca: false,
         funprespParticipacao: 'nao',
         pensionRetroEntries: undefined,
-        transporteIndenizacaoAtivo: ['jmu', 'stm'].includes(params.agencyConfig?.orgSlug ?? params.orgSlug) && params.transporteIndenizacaoAtivo,
+        transporteIndenizacaoAtivo: resolveOrgCapabilities(params.agencyConfig, params.orgSlug).transportIndemnity.allowCommissionedAdHoc && params.transporteIndenizacaoAtivo,
     };
 }
 

@@ -1,0 +1,178 @@
+export type DiariasAutoridadeAssistida =
+  | 'ministro_cjf'
+  | 'ministro_stm'
+  | 'desembargador_trf'
+  | 'juiz_federal'
+  | 'juiz_militar';
+
+export type DailiesEmbarkationMode = 'selector' | 'segments';
+
+export type NormativeProfileId = 'stm' | 'cjf' | 'generic';
+
+export interface AssistedAuthorityOption {
+  id: DiariasAutoridadeAssistida;
+  label: string;
+  rateKey?: string;
+  defaultPercentage?: number;
+}
+
+export interface OvertimeWeeklyPreset {
+  hours: number;
+  divisor: number;
+  label: string;
+  shortLabel?: string;
+}
+
+export interface DailiesCapabilitiesConfig {
+  embarkationMode?: DailiesEmbarkationMode;
+  assistedAuthorities?: AssistedAuthorityOption[];
+  defaultAssistedAuthority?: DiariasAutoridadeAssistida;
+  normProfile?: NormativeProfileId;
+}
+
+export interface OvertimeCapabilitiesConfig {
+  defaultWeeklyHours?: number;
+  defaultDivisor?: number;
+  monthlyHourCap?: number;
+  recessMonthlyHourCap?: number;
+  weeklyHoursPresets?: OvertimeWeeklyPreset[];
+  normBadgePrefix?: string;
+  formulaLabel?: string;
+  capNoticeRegular?: string;
+  capNoticeRecess?: string;
+  helpNormReference?: string;
+  nightOvertimeNormReference?: string;
+  gaactaIncompatibilityReference?: string;
+  customWeeklyHoursLabel?: string;
+}
+
+export interface NightShiftHelpCapabilitiesConfig {
+  normProfile?: NormativeProfileId;
+  commissionBlockTitle?: string;
+  commissionBlockMessage?: string;
+}
+
+export interface TransportIndemnityCapabilitiesConfig {
+  allowCommissionedAdHoc?: boolean;
+  eligibilityHelpText?: string;
+  adHocConfirmationReason?: string;
+}
+
+export interface SpecialCompensationCapabilitiesConfig {
+  gaactaAvailable?: boolean;
+  localCompensatoryLeaveId?: string;
+  historicalLicenseTitle?: string;
+  historicalLicenseToggleLabel?: string;
+  historicalLicenseStart?: string;
+  historicalLicenseEnd?: string;
+  gaactaStart?: string;
+  normativeProfile?: NormativeProfileId;
+  historicalStartWarning?: string;
+  historicalEndWarning?: string;
+  gaactaBeforeStartWarning?: string;
+}
+
+export interface OccupationalPayCapabilitiesConfig {
+  usesCjfCommissionReference?: boolean;
+  insalubridadeNormBadge?: string;
+  dangerPayNormativeProfile?: 'cjf' | 'generic';
+}
+
+export interface GeccCapabilitiesConfig {
+  normativeProfile?: NormativeProfileId;
+  normBadge?: string;
+}
+
+export interface BenefitsCapabilitiesConfig {
+  normativeProfile?: 'stm' | 'cjf' | 'pju_generic' | 'generic';
+  showPjuJointOrdinances?: boolean;
+  proportionalFoodLabelTag?: string;
+}
+
+export interface PersonalAdvantagesCapabilitiesConfig {
+  atsHelpVariant?: 'jmu-cjf';
+}
+
+export interface AbateTetoCapabilitiesConfig {
+  allowSubstitutionEstimate?: boolean;
+}
+
+export interface OrgCapabilities {
+  dailies?: DailiesCapabilitiesConfig;
+  overtime?: OvertimeCapabilitiesConfig;
+  nightShiftHelp?: NightShiftHelpCapabilitiesConfig;
+  transportIndemnity?: TransportIndemnityCapabilitiesConfig;
+  specialCompensation?: SpecialCompensationCapabilitiesConfig;
+  occupationalPay?: OccupationalPayCapabilitiesConfig;
+  gecc?: GeccCapabilitiesConfig;
+  benefits?: BenefitsCapabilitiesConfig;
+  personalAdvantages?: PersonalAdvantagesCapabilitiesConfig;
+  abateTeto?: AbateTetoCapabilitiesConfig;
+}
+
+export interface ResolvedOrgCapabilities {
+  dailies: {
+    embarkationMode: DailiesEmbarkationMode;
+    assistedAuthorities: AssistedAuthorityOption[];
+    defaultAssistedAuthority: DiariasAutoridadeAssistida;
+    normProfile: NormativeProfileId;
+  };
+  overtime: {
+    defaultWeeklyHours: number;
+    defaultDivisor: number;
+    monthlyHourCap: number;
+    recessMonthlyHourCap?: number;
+    weeklyHoursPresets: OvertimeWeeklyPreset[];
+    normBadgePrefix: string;
+    formulaLabel: string;
+    capNoticeRegular: string;
+    capNoticeRecess?: string;
+    helpNormReference: string;
+    nightOvertimeNormReference: string;
+    gaactaIncompatibilityReference: string;
+    customWeeklyHoursLabel: string;
+  };
+  nightShiftHelp: {
+    normProfile: NormativeProfileId;
+    commissionBlockTitle: string;
+    commissionBlockMessage: string;
+  };
+  transportIndemnity: {
+    allowCommissionedAdHoc: boolean;
+    eligibilityHelpText: string;
+    adHocConfirmationReason: string;
+  };
+  specialCompensation: {
+    gaactaAvailable: boolean;
+    localCompensatoryLeaveId?: string;
+    historicalLicenseTitle: string;
+    historicalLicenseToggleLabel: string;
+    historicalLicenseStart?: string;
+    historicalLicenseEnd?: string;
+    gaactaStart?: string;
+    normativeProfile: NormativeProfileId;
+    historicalStartWarning?: string;
+    historicalEndWarning?: string;
+    gaactaBeforeStartWarning?: string;
+  };
+  occupationalPay: {
+    usesCjfCommissionReference: boolean;
+    insalubridadeNormBadge: string;
+    dangerPayNormativeProfile: 'cjf' | 'generic';
+  };
+  gecc: {
+    normativeProfile: NormativeProfileId;
+    normBadge: string;
+  };
+  benefits: {
+    normativeProfile: 'stm' | 'cjf' | 'pju_generic' | 'generic';
+    showPjuJointOrdinances: boolean;
+    proportionalFoodLabelTag: string;
+  };
+  personalAdvantages: {
+    atsHelpVariant?: 'jmu-cjf';
+  };
+  abateTeto: {
+    allowSubstitutionEstimate: boolean;
+  };
+}

@@ -68,7 +68,7 @@ export const DynamicPayrollBenefitsSection: React.FC<DynamicPayrollBenefitsSecti
             >
                 <CalculatorCardHeading help={{
                     label: `Sobre ${instance.title}`,
-                    content: <BenefitHelp kind={instance.helpKind} orgSlug={courtConfig.orgSlug} state={state} calculationReady={calculationReady} />
+                    content: <BenefitHelp kind={instance.helpKind} courtConfig={courtConfig} orgSlug={courtConfig.orgSlug} state={state} calculationReady={calculationReady} />
                 }}>
                     <h3 id={`${instance.key}-titulo`} className="text-h5 font-semibold text-neutral-900 dark:text-neutral-100">
                         {instance.title}
@@ -98,7 +98,7 @@ export const DynamicPayrollBenefitsSection: React.FC<DynamicPayrollBenefitsSecti
         >
             <CalculatorCardHeading help={{
                 label: 'Sobre Auxílio-alimentação',
-                content: <BenefitHelp kind="food" orgSlug={courtConfig.orgSlug} state={state} calculationReady={calculationReady} />
+                content: <BenefitHelp kind="food" courtConfig={courtConfig} orgSlug={courtConfig.orgSlug} state={state} calculationReady={calculationReady} />
             }}>
                 <h3 id="aux-alimentacao-titulo" className="text-h5 font-semibold text-neutral-900 dark:text-neutral-100">
                     Auxílio-alimentação

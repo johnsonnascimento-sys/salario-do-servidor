@@ -23,7 +23,7 @@ interface DynamicPayrollRubricsStepProps {
     state: CalculatorState;
     inputState?: CalculatorState;
     courtConfig: CourtConfig;
-    isJmu: boolean;
+    allowTransportIndemnityAdHoc: boolean;
     isNovoAQ: boolean;
     competenciaReferencia: string;
     functionKeys: string[];
@@ -69,7 +69,7 @@ export const DynamicPayrollRubricsStep: React.FC<DynamicPayrollRubricsStepProps>
     state,
     inputState,
     courtConfig,
-    isJmu,
+    allowTransportIndemnityAdHoc,
     isNovoAQ,
     competenciaReferencia,
     functionKeys,
@@ -111,7 +111,7 @@ export const DynamicPayrollRubricsStep: React.FC<DynamicPayrollRubricsStepProps>
         className="space-y-5"
         tabIndex={-1}
     >
-        {rubricMode === 'C' && state.commissionProfile && isJmu && courtConfig.transportIndemnity?.enabled && (
+        {rubricMode === 'C' && state.commissionProfile && allowTransportIndemnityAdHoc && courtConfig.transportIndemnity?.enabled && (
             <label className={`${styles.checkboxLabel} ${styles.formSection}`}>
                 <input
                     type="checkbox"

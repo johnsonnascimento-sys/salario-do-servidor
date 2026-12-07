@@ -18,6 +18,7 @@ import { resolveCommissionPay } from './commissionCalculations';
 import { calculateMonthlyPensionContext } from './pensionContext';
 import { hasPensionCeiling, roundPension } from './pensionCalculations';
 import { calculatePss } from '../../../../core/calculations/taxUtils';
+import { resolveOrgCapabilities } from '../../../config/orgCapabilities';
 
 const roundCurrency = (value: number) => Math.round(value * 100) / 100;
 const sumCurrency = (values: number[]) => values.reduce((cents, value) => cents + Math.round(value * 100), 0) / 100;
@@ -110,9 +111,7 @@ export async function calculateNightShift(params: IAgencyCalculationParams): Pro
     }
 
     const inelegivelPorFuncao = isNightShiftBlockedByCommission(params, config, commission.funcaoValor);
-    const orgSlug = (config.orgSlug || '').toLowerCase();
-    const isJMU = orgSlug === 'jmu' || orgSlug === 'stm';
-    const fallbackDivisor = payrollRules.overtimeMonthHours > 0 ? payrollRules.overtimeMonthHours : (isJMU ? 175 : 200);
+    const fallbackDivisor = resolveOrgCapabilities(config, params.orgSlug).overtime.defaultDivisor;
 
     const specificCredits = specificCreditParts(params.specificCreditAmounts ?? await resolveSpecificCreditAmounts(params, abonoMensal));
     const buildBase = (entry: NightShiftEntry) => {

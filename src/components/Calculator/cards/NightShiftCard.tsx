@@ -4,6 +4,7 @@ import { IrEaCompetencias, getDefaultEaCompetencia } from '../IrEaCompetencias';
 import { IR_OPTIONS, IR_SUMMARY, TaxAdjustmentPanel, TaxChoices } from '../TaxAdjustmentPanel';
 import { CourtConfig } from '../../../types';
 import type { CalculatedNightShiftEntry, NightShiftEntry } from '../../../types/nightShift';
+import { resolveOrgCapabilities } from '../../../services/config/orgCapabilities';
 
 interface NightShiftCardProps {
     entry: NightShiftEntry;
@@ -53,11 +54,21 @@ export const NightShiftCard: React.FC<NightShiftCardProps> = ({
     const nightConfig = courtConfig?.nightShift;
     const ratePercent = ((nightConfig?.rate ?? 0.25) * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
     const reducedMinutes = nightConfig?.reducedHourMinutes ?? 52.5;
-    const orgSlug = (courtConfig?.orgSlug || '').toLowerCase();
-    const isJMU = orgSlug === 'jmu' || orgSlug === 'stm';
-    const defaultJornada = isJMU ? 35 : 40;
-    const defaultDivisor = courtConfig?.payrollRules?.overtimeMonthHours || (isJMU ? 175 : 200);
+    const { overtime: overtimeCaps, nightShiftHelp } = resolveOrgCapabilities(courtConfig);
+    const defaultJornada = overtimeCaps.defaultWeeklyHours;
+    const defaultDivisor = overtimeCaps.defaultDivisor;
     const currentDivisor = entry.divisor && entry.divisor > 0 ? entry.divisor : defaultDivisor;
+    const nightShiftPresets = React.useMemo(() => {
+        const list = overtimeCaps.weeklyHoursPresets.map((preset) => ({
+            hours: preset.hours,
+            divisor: preset.divisor,
+            label: preset.shortLabel ?? preset.label,
+        }));
+        if (!list.some((item) => item.hours === 40)) {
+            list.splice(1, 0, { hours: 40, divisor: 200, label: '40h semanais (Divisor 200)' });
+        }
+        return list;
+    }, [overtimeCaps.weeklyHoursPresets]);
 
     const baseItems = calculated?.composicaoBase ?? [];
     const grossTotal = calculated?.valorBruto ?? 0;
@@ -114,10 +125,8 @@ export const NightShiftCard: React.FC<NightShiftCardProps> = ({
                         <div role="alert" className="flex items-start gap-2.5 rounded-xl border border-warning-300 bg-warning-50/90 p-3 text-body-xs text-warning-900 dark:border-warning-700/80 dark:bg-warning-950/40 dark:text-warning-200">
                             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning-600 dark:text-warning-400" aria-hidden="true" />
                             <div className="space-y-1">
-                                <p className="font-semibold">Vedado para titular de FC ou CJ (Art. 52 da Resolução CJF nº 4/2008)</p>
-                                <p>
-                                    Na Justiça Federal, não é permitido o pagamento de adicional noturno a servidor que exerça cargo em comissão ou função comissionada. O cálculo continua liberado para fins de simulação.
-                                </p>
+                                <p className="font-semibold">{nightShiftHelp.commissionBlockTitle}</p>
+                                <p>{nightShiftHelp.commissionBlockMessage}</p>
                             </div>
                         </div>
                     )}
@@ -236,19 +245,9 @@ export const NightShiftCard: React.FC<NightShiftCardProps> = ({
                                         value={selectedOption}
                                         onChange={e => handleJornadaChange(e.target.value)}
                                     >
-                                        {isJMU ? (
-                                            <>
-                                                <option value="35">35h semanais (Divisor 175) — Padrão da JMU</option>
-                                                <option value="40">40h semanais (Divisor 200)</option>
-                                            </>
-                                        ) : (
-                                            <>
-                                                <option value="40">40h semanais (Divisor 200) — Padrão da JF</option>
-                                                <option value="35">35h semanais (Divisor 175)</option>
-                                            </>
-                                        )}
-                                        <option value="30">30h semanais (Divisor 150)</option>
-                                        <option value="20">20h semanais (Divisor 100)</option>
+                                        {nightShiftPresets.map(preset => (
+                                            <option key={preset.hours} value={String(preset.hours)}>{preset.label}</option>
+                                        ))}
                                         <option value="custom">Outra jornada personalizada...</option>
                                     </select>
                                 </div>

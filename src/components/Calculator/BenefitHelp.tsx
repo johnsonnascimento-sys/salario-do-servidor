@@ -2,13 +2,15 @@ import React from 'react';
 import type { CalculatorState, CourtConfig } from '../../types';
 import { formatCurrency } from '../../utils/calculations';
 import { getBenefitNormativeReferences } from '../../utils/benefitNormativeReferences';
+import { resolveOrgCapabilities } from '../../services/config/orgCapabilities';
 import { toReferenceMonthIndex } from './referenceDateUtils';
 
 export type BenefitHelpKind = 'transport' | 'preschool' | 'food';
 
 interface BenefitHelpProps {
     kind: BenefitHelpKind;
-    orgSlug: CourtConfig['orgSlug'];
+    orgSlug?: CourtConfig['orgSlug'];
+    courtConfig?: CourtConfig;
     state: Pick<CalculatorState, 'mesRef' | 'anoRef' | 'auxAlimentacao' | 'auxAlimentacaoProporcional' | 'auxPreEscolarQtd' | 'auxPreEscolarValor'>;
     calculationReady: boolean;
 }
@@ -23,14 +25,15 @@ const Source = ({ href, children }: { href: string; children: React.ReactNode })
     <a className="underline" href={href} target="_blank" rel="noreferrer">{children}</a>
 );
 
-export function BenefitHelp({ kind, orgSlug, state, calculationReady }: BenefitHelpProps) {
+export function BenefitHelp({ kind, orgSlug, courtConfig, state, calculationReady }: BenefitHelpProps) {
     const month = toReferenceMonthIndex(state.mesRef);
     const competence = month && Number.isFinite(state.anoRef)
         ? `${state.anoRef}-${String(month).padStart(2, '0')}`
         : '';
-    const isJmu = orgSlug === 'jmu' || orgSlug === 'stm';
-    const isFederalJustice = orgSlug === 'cjf' || /^trf[1-6]$/.test(orgSlug ?? '');
-    const references = kind !== 'transport' && (isJmu || isFederalJustice)
+    const benefitsCap = resolveOrgCapabilities(courtConfig, orgSlug).benefits;
+    const usesStmNorm = benefitsCap.normativeProfile === 'stm';
+    const usesCjfNorm = benefitsCap.normativeProfile === 'cjf';
+    const references = kind !== 'transport' && benefitsCap.showPjuJointOrdinances
         ? getBenefitNormativeReferences(kind, competence)
         : [];
 
@@ -38,22 +41,22 @@ export function BenefitHelp({ kind, orgSlug, state, calculationReady }: BenefitH
         <div className="space-y-2" aria-live="polite">
             {kind === 'transport' && <>
                 <p>O auxílio-transporte cobre parte das despesas do trajeto entre a residência e o trabalho. Informe o gasto mensal com os deslocamentos. O valor do auxílio depende da despesa e da cota-parte aplicável.</p>
-                {isJmu && competence && <p>
+                {usesStmNorm && competence && <p>
                     Na JMU, {competence < STM_TRANSPORT_CHANGE_MONTH
                         ? <>a referência para esta competência é o <Source href={STM_PREVIOUS_TRANSPORT}>Ato Normativo STM nº 309/2018</Source>.</>
                         : <>o <Source href={STM_TRANSPORT}>Ato Normativo STM nº 824/2025</Source> regulamenta o benefício desde 07/03/2025.</>}
                     {competence === STM_TRANSPORT_CHANGE_MONTH && <> Até a mudança, aplicava-se o <Source href={STM_PREVIOUS_TRANSPORT}>Ato Normativo STM nº 309/2018</Source>.</>}
                 </p>}
-                {isFederalJustice && <p>No CJF e na Justiça Federal de 1º e 2º graus, a concessão segue a <Source href={CJF_RESOLUTION}>Resolução CJF nº 4/2008, arts. 2º a 16</Source>. A <Source href="https://www.cjf.jus.br/publico/biblioteca/Res%20605-2019%20publ.pdf">Resolução CJF nº 605/2019</Source> atualizou a regra sobre os meios de transporte.</p>}
-                {(isJmu || isFederalJustice) && <p>Para servidor efetivo, a cota-parte incide sobre o vencimento básico proporcional aos dias de referência do benefício. Se o gasto for igual ou inferior à cota-parte, o auxílio fica zerado. Nas diárias de viagem, o desconto proporcional usa o auxílio após a cota-parte.</p>}
+                {usesCjfNorm && <p>No CJF e na Justiça Federal de 1º e 2º graus, a concessão segue a <Source href={CJF_RESOLUTION}>Resolução CJF nº 4/2008, arts. 2º a 16</Source>. A <Source href="https://www.cjf.jus.br/publico/biblioteca/Res%20605-2019%20publ.pdf">Resolução CJF nº 605/2019</Source> atualizou a regra sobre os meios de transporte.</p>}
+                {(usesStmNorm || usesCjfNorm) && <p>Para servidor efetivo, a cota-parte incide sobre o vencimento básico proporcional aos dias de referência do benefício. Se o gasto for igual ou inferior à cota-parte, o auxílio fica zerado. Nas diárias de viagem, o desconto proporcional usa o auxílio após a cota-parte.</p>}
             </>}
             {kind === 'preschool' && <>
                 <p>O auxílio pré-escolar é pago por dependente elegível. Informe a quantidade de dependentes e confira a cota por dependente na competência da folha.</p>
-                {isJmu && <p>
+                {usesStmNorm && <p>
                     Na JMU, o programa é regulamentado pelo <Source href={STM_PRESCHOOL}>Ato Normativo STM nº 292/2008</Source>.
                     {competence >= '2024-02' && <> Veja também a alteração pelo <Source href="https://www2.stm.jus.br/sislegis/index.php/ctrl_publico_pdf/visualizar/33157-ATN-000709_12-01-2024_STM_0.pdf">Ato Normativo STM nº 709/2024</Source>.</>}
                 </p>}
-                {isFederalJustice && <p>
+                {usesCjfNorm && <p>
                     No CJF e na Justiça Federal de 1º e 2º graus, a concessão segue a <Source href={CJF_RESOLUTION}>Resolução CJF nº 4/2008, arts. 75 a 95</Source>.
                     {competence >= '2023-06' && <> Veja a atualização pela <Source href="https://www.cjf.jus.br/publico/biblioteca/Res%20832-2023.pdf">Resolução CJF nº 832/2023</Source></>}
                     {competence >= '2024-08' && <> e pela <Source href="https://www.cjf.jus.br/publico/biblioteca/Res_904-2024_publ_DOU.pdf">Resolução CJF nº 905/2024</Source></>}
@@ -63,9 +66,9 @@ export function BenefitHelp({ kind, orgSlug, state, calculationReady }: BenefitH
             </>}
             {kind === 'food' && <>
                 <p>O auxílio-alimentação ajuda a custear as refeições do servidor. A calculadora preenche o valor conforme a competência da folha.</p>
-                {isFederalJustice && <p>No CJF e na Justiça Federal de 1º e 2º graus, a concessão segue a <Source href={CJF_RESOLUTION}>Resolução CJF nº 4/2008, arts. 17 a 30</Source>.</p>}
+                {usesCjfNorm && <p>No CJF e na Justiça Federal de 1º e 2º graus, a concessão segue a <Source href={CJF_RESOLUTION}>Resolução CJF nº 4/2008, arts. 17 a 30</Source>.</p>}
             </>}
-            {kind !== 'transport' && (isJmu || isFederalJustice) && <>
+            {kind !== 'transport' && benefitsCap.showPjuJointOrdinances && <>
                 {references.length ? (
                     <ul className="list-disc space-y-1 pl-5">
                         {references.map(reference => (
