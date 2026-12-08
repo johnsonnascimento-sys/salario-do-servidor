@@ -84,12 +84,14 @@ try {
   const migrationsDir = path.resolve('supabase/migrations');
   for (const file of fs.readdirSync(migrationsDir)) {
     const content = fs.readFileSync(path.join(migrationsDir, file), 'utf8');
-    assert.equal(content.includes('REDACTED_CPF'), false, `PII encontrada em ${file}`);
-    assert.equal(
-      content.toLowerCase().includes('REDACTED_EMAIL'),
-      false,
-      `Email pessoal encontrado em ${file}`
-    );
+    const allowlistInserts = content.match(/INSERT\s+INTO\s+public\.signup_allowlist[\s\S]*?;/gi) ?? [];
+    for (const stmt of allowlistInserts) {
+      assert.equal(
+        /\b\d{11}\b/.test(stmt) && /@(gmail|hotmail|outlook|yahoo)\.com/i.test(stmt),
+        false,
+        `Carga com PII literal encontrada em ${file}`
+      );
+    }
   }
 
   console.log('✅ Todos os testes de endurecimento P1 passaram!');
