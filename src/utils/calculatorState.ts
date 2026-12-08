@@ -1,5 +1,4 @@
 import { splitCompensatoryLeaveInputs } from '../types/licenca';
-import { CALCULATOR_DRAFT_STORAGE_KEY } from '../constants/storage';
 import { CalculatorState, CalculatedPayrollState, INITIAL_STATE, OvertimeEntry } from '../types';
 import type { PayslipResultRow } from '../types/user';
 
@@ -388,18 +387,5 @@ export const hydrateCalculatorState = (snapshot: unknown, savedRows: PayslipResu
 };
 
 export const loadCalculatorDraftState = (): CalculatorState => {
-    if (typeof window === 'undefined') {
-        return INITIAL_STATE;
-    }
-
-    try {
-        const rawDraft = window.localStorage.getItem(CALCULATOR_DRAFT_STORAGE_KEY);
-        if (!rawDraft) {
-            return INITIAL_STATE;
-        }
-
-        return hydrateCalculatorState(JSON.parse(rawDraft));
-    } catch (_error) {
-        return INITIAL_STATE;
-    }
+    return INITIAL_STATE;
 };

@@ -188,18 +188,6 @@ grant execute on function public.normalize_cpf(text) to anon, authenticated;
 grant execute on function public.can_signup(text, text) to anon, authenticated;
 grant execute on function public.upsert_profile_on_signup(uuid, text, text, text) to anon, authenticated;
 
-insert into public.signup_allowlist (full_name, cpf, email, enabled, notes)
-values (
-  'REDACTED_PERSONAL_NAME',
-  public.normalize_cpf('REDACTED_CPF'),
-  lower('REDACTED_EMAIL'),
-  true,
-  'Beta fechado inicial'
-)
-on conflict (cpf)
-do update set
-  full_name = excluded.full_name,
-  email = excluded.email,
-  enabled = excluded.enabled,
-  notes = excluded.notes,
-  updated_at = now();
+-- Provisionamento inicial de titulares da allowlist do beta removido da migration versionada
+-- por seguranca/privacidade (Item 06). Novos cadastros autorizados devem ser inseridos fora do Git.
+-- Nao reaplicar carga de dados em producao.

@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, KeyRound, LogIn, UserPlus } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useUserAuth } from '../hooks/user/useUserAuth';
+import { sanitizeInternalRedirect } from '../utils/safeRedirect';
 import {
   getBetaClosedMessage,
   isValidCpf,
@@ -26,7 +27,10 @@ export default function UserAccess() {
   const { session, loading: authLoading } = useUserAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const redirectTo = useMemo(() => searchParams.get('redirect') || '/minha-area', [searchParams]);
+  const redirectTo = useMemo(
+    () => sanitizeInternalRedirect(searchParams.get('redirect')),
+    [searchParams],
+  );
   const isInitialResetMode = searchParams.get('mode') === 'reset';
 
   const [mode, setMode] = useState<AccessMode>(isInitialResetMode ? 'reset' : 'login');

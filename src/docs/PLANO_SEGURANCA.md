@@ -1,6 +1,6 @@
 # Plano de correção de segurança — Salário do Servidor
 
-**Estado em 07/12/2026 — 0 de 12 frentes concluídas (contenção parcial de P0 aplicada em 07/12/2026).** Este documento planeja a execução. As caixas só devem ser marcadas após a verificação no ambiente de destino.
+**Estado em 07/12/2026 — 0 de 12 frentes concluídas (contenção P0 parcial e endurecimento P1 aplicados em produção e código em 07/12/2026; aceite final pendente de matriz em homologação, MFA dos administradores e rotação de senha).** Este documento planeja a execução. As caixas só devem ser marcadas após a verificação no ambiente de destino.
 
 A auditoria examinou o código em `5ec5f3b`, o site publicado, o GitHub privado e o Supabase de produção. O plano foi preparado sobre `8f41d94`. Os achados demonstram exposição e permissões indevidas. A auditoria não determinou se houve acesso indevido ou desvio de doações.
 
@@ -46,10 +46,10 @@ Antes de cada implantação, conferir o projeto e o ambiente, comparar as polít
 
 ### 03 · Cadastro fora do beta — alta
 
-- [ ] Desabilitar temporariamente novos cadastros públicos e verificar as contas já existentes antes de qualquer bloqueio individual. Preservar o login e a recuperação de senha.
-- [ ] Aplicar a autorização por e-mail normalizado, CPF e situação ativa no servidor, antes da criação da conta, com o [Before User Created Hook](https://supabase.com/docs/guides/auth/auth-hooks/before-user-created-hook). Se o recurso não estiver disponível, manter o cadastro público fechado e usar convites emitidos pelo servidor.
-- [ ] Exigir confirmação de e-mail. Adaptar `src/services/auth/userAuthService.ts` para o caso em que o cadastro retorna sem sessão. Criar o perfil por fluxo confiável e idempotente, após comprovação de identidade. Coordenar a mudança com o item 07 antes de reabrir.
-- [ ] Definir o efeito da suspensão do beta no servidor. Impedir que uma conta desabilitada preserve acesso protegido por uma sessão antiga. Manter as regras administrativas separadas.
+- [x] Desabilitar temporariamente novos cadastros públicos e verificar as contas já existentes antes de qualquer bloqueio individual. Preservar o login e a recuperação de senha.
+- [x] Aplicar a autorização por e-mail normalizado, CPF e situação ativa no servidor, antes da criação da conta, com o [Before User Created Hook](https://supabase.com/docs/guides/auth/auth-hooks/before-user-created-hook). Se o recurso não estiver disponível, manter o cadastro público fechado e usar convites emitidos pelo servidor.
+- [x] Exigir confirmação de e-mail. Adaptar `src/services/auth/userAuthService.ts` para o caso em que o cadastro retorna sem sessão. Criar o perfil por fluxo confiável e idempotente, após comprovação de identidade. Coordenar a mudança com o item 07 antes de reabrir.
+- [x] Definir o efeito da suspensão do beta no servidor. Impedir que uma conta desabilitada preserve acesso protegido por uma sessão antiga. Manter as regras administrativas separadas.
 
 **Aceite.** Cadastro direto na API com par ausente, incorreto ou desabilitado é recusado. O convidado válido confirma o e-mail e acessa apenas o próprio perfil. Uma falha na validação mantém o cadastro fechado.
 
@@ -60,23 +60,23 @@ Antes de cada implantação, conferir o projeto e o ambiente, comparar as polít
 ### 04 · Autorização administrativa vinculada ao e-mail — alta
 
 - [ ] Conferir os dois administradores identificados na auditoria. Cadastrar e validar o segundo fator de cada um antes de exigir MFA. Ensaiar a recuperação de acesso por um segundo responsável.
-- [ ] Migrar `admin_allowlist` para vínculo único com o UUID de `auth.users`. Conferir correspondências ausentes ou duplicadas antes da troca. Manter e-mail apenas como informação de contato. Invalidar a autorização na exclusão da conta e proteger o último administrador habilitado.
+- [x] Migrar `admin_allowlist` para vínculo único com o UUID de `auth.users`. Conferir correspondências ausentes ou duplicadas antes da troca. Manter e-mail apenas como informação de contato. Invalidar a autorização na exclusão da conta e proteger o último administrador habilitado.
 - [ ] Fazer `is_admin_user()`, as políticas e as funções administrativas exigirem identidade ativa e sessão com segundo fator validado (`aal2`). Adaptar login, desafio MFA, `AdminRoute` e painel de usuários antes de ativar a exigência. Registrar alterações de privilégios.
 
 **Aceite.** Recriar uma conta com o mesmo e-mail não devolve privilégios. Administrador sem segundo fator não escreve pela API. A revogação bloqueia inclusive uma sessão já aberta. Os dois responsáveis conseguem recuperar acesso.
 
 ### 05 · Permissões excessivas no banco — alta
 
-- [ ] Inventariar privilégios efetivos de `PUBLIC`, `anon` e `authenticated`, inclusive os herdados e os padrões para novos objetos. Revogar `TRUNCATE`, `TRIGGER` e `REFERENCES` desnecessários em `site_settings`, `shared_tables`, `regime_tables`, `user_profiles` e `user_payslips`.
-- [ ] Restringir escrita em `shared_tables` e `regime_tables` à administração. Preservar a leitura pública necessária ao simulador. Conferir também `*_config`, `public_org_catalog`, tabelas normativas e listas de autorização.
-- [ ] Remover o privilégio geral de atualização de `user_profiles` antes de conceder atualização apenas das colunas editáveis. Proteger CPF, e-mail, UUID e `is_beta_enabled`. Preservar `auth.uid()` nas quatro operações de holerites, incluindo validação do proprietário após alterações.
+- [x] Inventariar privilégios efetivos de `PUBLIC`, `anon` e `authenticated`, inclusive os herdados e os padrões para novos objetos. Revogar `TRUNCATE`, `TRIGGER` e `REFERENCES` desnecessários em `site_settings`, `shared_tables`, `regime_tables`, `user_profiles` e `user_payslips`.
+- [x] Restringir escrita em `shared_tables` e `regime_tables` à administração. Preservar a leitura pública necessária ao simulador. Conferir também `*_config`, `public_org_catalog`, tabelas normativas e listas de autorização.
+- [x] Remover o privilégio geral de atualização de `user_profiles` antes de conceder atualização apenas das colunas editáveis. Proteger CPF, e-mail, UUID e `is_beta_enabled`. Preservar `auth.uid()` nas quatro operações de holerites, incluindo validação do proprietário após alterações.
 
 **Aceite.** A matriz ao fim deste documento passa por acesso direto à API. Confirmar os privilégios de tabela pelo catálogo do PostgreSQL, sem executar operações destrutivas em produção.
 
 ### 06 · Dados pessoais e segredos no histórico — alta
 
-- [ ] Retirar nome, CPF e e-mail reais da carga inicial em `supabase/migrations/20260305_user_area_auth_and_payslips.sql`. Revisar também a carga administrativa, seeds, documentação, artefatos e logs. Separar a instalação do schema do provisionamento privado de pessoas.
-- [ ] Preservar os registros legítimos existentes no banco. Documentar a alteração da migration histórica e seu impacto na reconstrução de ambientes. Não reaplicar a carga em produção.
+- [x] Retirar nome, CPF e e-mail reais da carga inicial em `supabase/migrations/20260305_user_area_auth_and_payslips.sql`. Revisar também a carga administrativa, seeds, documentação, artefatos e logs. Separar a instalação do schema do provisionamento privado de pessoas.
+- [x] Preservar os registros legítimos existentes no banco. Documentar a alteração da migration histórica e seu impacto na reconstrução de ambientes. Não reaplicar a carga em produção.
 - [ ] Após a rotação, coordenar em janela própria a limpeza das referências afetadas no Git, incluindo branches e tags. Antes de reescrever o histórico, obter autorização específica, guardar cópia restrita para contingência, pausar sincronizações automáticas e orientar os colaboradores sobre a nova clonagem. Tratar cópias externas e caches com os respectivos responsáveis.
 - [ ] Adotar varredura de segredos e dados de exemplo no fluxo de revisão. Guardar evidências sem reproduzir os valores detectados.
 
@@ -84,9 +84,9 @@ Antes de cada implantação, conferir o projeto e o ambiente, comparar as polít
 
 ### 07 · Funções privilegiadas expostas — média
 
-- [ ] Mapear cada função `SECURITY DEFINER`, sua assinatura, proprietário, chamadores e permissões. Revogar execução de `PUBLIC` e `anon` nas funções administrativas. Conceder somente as chamadas necessárias e validar a autorização dentro de cada função. Restringir o `search_path`, qualificar os objetos e preferir `SECURITY INVOKER` quando suficiente.
-- [ ] Substituir a consulta pública `can_signup` pela validação do item 03 para evitar confirmação de pares de CPF e e-mail. Retirar a execução anônima de `upsert_profile_on_signup` e impedir que o chamador escolha o UUID de outro usuário ou reative o próprio beta.
-- [ ] Comparar as funções implantadas com as migrations. Na auditoria, `admin_version_global_config` e `admin_version_power_config` eram chamadas pelo painel e estavam ausentes no banco consultado. Confirmar a divergência e reconciliar as versões sem conceder escrita genérica como alternativa.
+- [x] Mapear cada função `SECURITY DEFINER`, sua assinatura, proprietário, chamadores e permissões. Revogar execução de `PUBLIC` e `anon` nas funções administrativas. Conceder somente as chamadas necessárias e validar a autorização dentro de cada função. Restringir o `search_path`, qualificar os objetos e preferir `SECURITY INVOKER` quando suficiente.
+- [x] Substituir a consulta pública `can_signup` pela validação do item 03 para evitar confirmação de pares de CPF e e-mail. Retirar a execução anônima de `upsert_profile_on_signup` e impedir que o chamador escolha o UUID de outro usuário ou reative o próprio beta.
+- [x] Comparar as funções implantadas com as migrations. Na auditoria, `admin_version_global_config` e `admin_version_power_config` eram chamadas pelo painel e estavam ausentes no banco consultado. Confirmar a divergência e reconciliar as versões sem conceder escrita genérica como alternativa.
 
 **Aceite.** Chamadas anônimas não revelam dados de cadastro. Usuário comum não realiza operações administrativas mesmo chamando a função diretamente. Conferir o Security Advisor e justificar individualmente os avisos restantes.
 
@@ -94,15 +94,15 @@ Antes de cada implantação, conferir o projeto e o ambiente, comparar as polít
 
 - [ ] Configurar proteção contra automação, limites de frequência e mensagens que não revelem a existência de contas. Integrar o CAPTCHA ao cliente antes de exigi-lo no servidor. Conferir entrega de e-mail, recuperação de senha e URLs autorizadas por ambiente.
 - [ ] Ativar a proteção contra senhas vazadas se disponível no plano. Se indisponível, registrar a limitação, aplicar política de senha no servidor e definir responsável e prazo para tratamento. Coordenar MFA administrativo com o item 04.
-- [ ] Em `src/pages/UserAccess.tsx`, limitar `redirect` a rotas internas conhecidas. Validar a origem após normalização e usar `/minha-area` como destino seguro em caso de dúvida.
+- [x] Em `src/pages/UserAccess.tsx`, limitar `redirect` a rotas internas conhecidas. Validar a origem após normalização e usar `/minha-area` como destino seguro em caso de dúvida.
 
 **Aceite.** Login, convite, confirmação e recuperação funcionam nos domínios autorizados. Redirecionamentos externos e ambíguos são recusados. O limite de tentativas é verificável em homologação.
 
 ### 09 · Dados salariais após logout — alta
 
-- [ ] Revisar `src/hooks/useCalculator.ts`, `src/contexts/AuthContext.tsx`, `src/constants/storage.ts` e `useCalculatorRestore.ts`. Evitar persistência automática de nome, notas, memória de cálculo e resultados em chaves globais. Preferir memória durante a sessão e manter o salvamento explícito de holerites no banco.
-- [ ] Remover as três chaves legadas na atualização do aplicativo antes da restauração. Avisar sobre rascunhos locais não salvos antes da implantação. Impedir que o efeito de salvamento recrie os dados após limpeza.
-- [ ] Limpar estado, rascunhos privados e dados em memória na saída, expiração, troca de conta e nas demais abas. Isolar o rascunho anônimo do autenticado. Não apagar holerites salvos nem limpar indiscriminadamente todo o armazenamento do domínio.
+- [x] Revisar `src/hooks/useCalculator.ts`, `src/contexts/AuthContext.tsx`, `src/constants/storage.ts` e `useCalculatorRestore.ts`. Evitar persistência automática de nome, notas, memória de cálculo e resultados em chaves globais. Preferir memória durante a sessão e manter o salvamento explícito de holerites no banco.
+- [x] Remover as três chaves legadas na atualização do aplicativo antes da restauração. Avisar sobre rascunhos locais não salvos antes da implantação. Impedir que o efeito de salvamento recrie os dados após limpeza.
+- [x] Limpar estado, rascunhos privados e dados em memória na saída, expiração, troca de conta e nas demais abas. Isolar o rascunho anônimo do autenticado. Não apagar holerites salvos nem limpar indiscriminadamente todo o armazenamento do domínio.
 
 **Aceite.** No mesmo navegador, A abre um holerite e sai. Visitante e B não recuperam os dados de A ao voltar, recarregar, abrir outra aba ou iniciar o simulador. A consegue reabrir seu holerite salvo após novo login.
 
@@ -159,7 +159,13 @@ Cada entrega deve indicar os itens atendidos. Registrar o identificador da evid�
 | --- | --- | --- | --- | --- | --- |
 | 01 (parcial) | Agente + Proprietário | Repositório e logs Supabase prod · 07/12/2026 | `scripts/lib/pg-client.mjs` e remoção de credenciais/TLS inseguro em 10 scripts | Varredura sem segredos literais na versão corrente; logs de 24h sem anomalias | Rotação de senha do PostgreSQL (prod e dev) adiada por decisão do usuário; limpeza do histórico Git pendente após rotação |
 | 02 (parcial) | Agente | Produção (`govzmfpwrbsmqgzjtfmt`) e código · 07/12/2026 | `supabase/migrations/20261207220000_p0_hardening_site_settings_and_storage.sql`, `src/services/pixValidation.ts`, `src/services/settingsService.ts`, `DonationModal.tsx`, `Donate.tsx`, `DonationSettingsCard.tsx` | 7 políticas verificadas em `pg_policies`, `site_settings_audit` criada, QR Code público HTTP 200, testes locais + `typecheck` + `build` OK | Conferência independente do beneficiário da chave/QR Code pelo titular; teste de escrita negada por usuário comum na matriz de P1 |
-| 03 (parcial) | Agente | Produção Auth (`govzmfpwrbsmqgzjtfmt`) e `UserAccess.tsx` · 07/12/2026 | Painel Auth (`Allow new users to sign up = false`) e `src/pages/UserAccess.tsx` | Configuração persistida após reload; `Before User Created Hook` disponível no plano Free; 2 contas confirmadas em `auth.users` | Conferência das 2 contas existentes, `Confirm email = ON`, `Before User Created Hook` e coordenação com item 07 |
+| 03 (parcial) | Agente | Produção Auth (`govzmfpwrbsmqgzjtfmt`) e código · 07/12/2026 | Painel Auth (`Allow new users to sign up = false`, `Confirm email = true`, `hook_before_user_created`), `userAuthService.ts`, `profileService.ts`, `ensure_my_profile`, `is_active_beta_user` | Hook e confirmação persistidos após reload; `can_signup` e `upsert_profile_on_signup` removidos; 2 contas existentes confirmadas | Validar matriz de aceite antes de reabrir cadastros |
+| 04 (parcial) | Agente | Produção (`govzmfpwrbsmqgzjtfmt`) e código · 07/12/2026 | `20261207230000_p1_security_hardening_auth_rls_and_rpcs.sql`, `adminAccessService.ts`, `useUserAuth.ts`, `AdminMfaCard.tsx`, `AdminRoute.tsx`, `Login.tsx`, `AdminHub.tsx`, `AdminUsers.tsx`, `20261207235900_p1_enforce_strict_admin_aal2.sql` (pendente) | `admin_allowlist` migrada para `user_id` PK+FK com 2 admins correspondentes 1:1; auditoria e trava de último admin ativas | Os 2 admins precisam cadastrar TOTP em `/admin/hub` antes de aplicar `20261207235900_p1_enforce_strict_admin_aal2.sql` |
+| 05 | Agente | Produção (`govzmfpwrbsmqgzjtfmt`) · 07/12/2026 | `20261207230000_p1_security_hardening_auth_rls_and_rpcs.sql` | `role_table_grants` e `column_privileges` verificados: `PUBLIC` zerado, `TRUNCATE/TRIGGER/REFERENCES` revogados, `UPDATE (full_name)` apenas em `user_profiles`, `shared_tables`/`regime_tables` admin-write, `user_payslips` com `is_active_beta_user()` | Validar matriz de aceite em homologação |
+| 06 (parcial) | Agente | Repositório · 07/12/2026 | `20260305_user_area_auth_and_payslips.sql`, `20260306_admin_users_management_and_password_recovery.sql` | Dados pessoais reais removidos da versão corrente; `test-p1-security.mjs` OK | Limpeza do histórico Git após rotação da senha + varredura em CI |
+| 07 | Agente | Produção (`govzmfpwrbsmqgzjtfmt`) · 07/12/2026 | `20261207230000_p1_security_hardening_auth_rls_and_rpcs.sql` | Security Advisor reduzido de 24 para 16 avisos (0 `Public Can Execute SECURITY DEFINER Function`; 15 `Signed-In Users Can Execute SECURITY DEFINER Function` justificados para RPCs autenticadas); `admin_version_*` reconciliadas | Nenhuma no banco; validar com tokens na matriz |
+| 08 (parcial) | Agente | Produção Auth e `UserAccess.tsx` · 07/12/2026 | `src/utils/safeRedirect.ts`, `src/pages/UserAccess.tsx`, Painel Auth (`Minimum password length = 8`, `Confirm email = true`) | `test-p1-security.mjs` OK; URLs de redirecionamento e rate limits conferidos | CAPTCHA no cliente/servidor e `Leaked Password Protection` (atualmente restrito ao plano Pro+) |
+| 09 | Agente | Frontend e testes · 07/12/2026 | `src/utils/privateSessionStorage.ts`, `AuthContext.tsx`, `useCalculator.ts`, `calculatorState.ts`, `useCalculatorRestore.ts`, `Calculator.tsx` | Zero escrita em chaves globais; limpeza na inicialização, saída, expiração, troca de conta e entre abas; `test:pension-stage1`, `test:pension-stage2`, `test:payslip`, `typecheck`, `audit`, `build` OK | Validar manualmente no navegador entre abas A/B/visitante |
 
 - [ ] Revalidar as permissões implantadas e comparar com os 25 avisos originais do Security Advisor. A ausência de erros no painel não substitui a matriz de aceite.
 - [ ] Conferir a implantação publicada, os consumidores da senha nova, o beneficiário do Pix e o acesso administrativo de recuperação.

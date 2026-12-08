@@ -4,9 +4,21 @@ import { supabase } from '../lib/supabase';
 import { useNavigate, Link } from 'react-router-dom';
 import { Lock, Mail, Eye, EyeOff, AlertCircle, ArrowLeft, Shield } from 'lucide-react';
 import logo from '../assets/logo.png';
+import AdminMfaCard from '../components/Admin/AdminMfaCard';
 
 export default function Login() {
-    const { session, loading: authLoading, isAdmin } = useUserAuth();
+    const {
+        session,
+        loading: authLoading,
+        isAdmin,
+        isAdminCandidate,
+        needsMfaChallenge,
+        currentAal,
+        hasVerifiedTotp,
+        verifiedTotpFactors,
+        allMfaFactors,
+        refreshAdminAccess,
+    } = useUserAuth();
     const navigate = useNavigate();
 
     const [email, setEmail] = useState('');
@@ -19,11 +31,11 @@ export default function Login() {
         if (session && !authLoading) {
             if (isAdmin) {
                 navigate('/admin');
-            } else {
+            } else if (!isAdminCandidate || !needsMfaChallenge) {
                 setError('Sua conta não possui acesso administrativo.');
             }
         }
-    }, [session, authLoading, isAdmin, navigate]);
+    }, [session, authLoading, isAdmin, isAdminCandidate, needsMfaChallenge, navigate]);
 
     const handleEmailLogin = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -82,6 +94,17 @@ export default function Login() {
                     </div>
 
                     <div className="bg-white/5 dark:bg-neutral-900/40 backdrop-blur-xl rounded-3xl border border-white/10 p-8 shadow-2xl">
+                        {session && isAdminCandidate && needsMfaChallenge ? (
+                            <AdminMfaCard
+                                mode="challenge"
+                                currentAal={currentAal}
+                                hasVerifiedTotp={hasVerifiedTotp}
+                                verifiedFactors={verifiedTotpFactors}
+                                allFactors={allMfaFactors}
+                                onVerifiedOrUpdated={refreshAdminAccess}
+                            />
+                        ) : (
+                        <>
                         {error && (
                             <div className="mb-6 p-4 bg-error-500/10 border border-error-500/20 rounded-xl flex items-start gap-3">
                                 <AlertCircle className="w-5 h-5 text-error-400 flex-shrink-0 mt-0.5" />
@@ -149,6 +172,8 @@ export default function Login() {
                         <p className="mt-6 text-center text-neutral-500 text-body-xs">
                             Use suas credenciais de administrador para acessar.
                         </p>
+                        </>
+                        )}
                     </div>
 
                     <p className="mt-8 text-center text-neutral-600 dark:text-neutral-400 text-body-xs">

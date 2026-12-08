@@ -1,6 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Database, Layers, Building2, Users, BookOpen, Scale } from 'lucide-react';
+import AdminMfaCard from '../components/Admin/AdminMfaCard';
+import { useUserAuth } from '../hooks/user/useUserAuth';
 
 const cards = [
   {
@@ -42,13 +44,30 @@ const cards = [
 ];
 
 export default function AdminHub() {
+  const {
+    currentAal,
+    hasVerifiedTotp,
+    verifiedTotpFactors,
+    allMfaFactors,
+    refreshAdminAccess,
+  } = useUserAuth();
+
   return (
     <div className="min-h-screen bg-gray-100 p-8">
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-6xl mx-auto space-y-6">
         <div className="mb-8">
           <h1 className="text-h4 font-bold text-gray-900">Painel Administrativo</h1>
           <p className="text-body text-gray-500">Escolha a área que deseja administrar.</p>
         </div>
+
+        <AdminMfaCard
+          mode="manage"
+          currentAal={currentAal}
+          hasVerifiedTotp={hasVerifiedTotp}
+          verifiedFactors={verifiedTotpFactors}
+          allFactors={allMfaFactors}
+          onVerifiedOrUpdated={refreshAdminAccess}
+        />
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {cards.map((card) => {

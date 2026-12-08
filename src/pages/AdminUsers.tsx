@@ -374,10 +374,11 @@ export default function AdminUsers() {
 
             <div className="space-y-2">
               {adminAllowlist.map((row) => (
-                <div key={row.email} className="border border-gray-200 rounded-lg px-3 py-2 flex items-center justify-between gap-3">
+                <div key={row.user_id || row.email} className="border border-gray-200 rounded-lg px-3 py-2 flex items-center justify-between gap-3">
                   <div className="text-body-sm text-gray-700">
                     <div className="font-semibold">{row.email}</div>
                     <div>{row.enabled ? 'habilitado' : 'desabilitado'} | {row.notes || '-'}</div>
+                    {row.user_id && <div className="text-gray-500 font-mono text-body-xs">UUID: {row.user_id}</div>}
                     <div className="text-gray-500">atualizado em {formatDateTime(row.updated_at)}</div>
                   </div>
                   <button

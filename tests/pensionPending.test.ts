@@ -121,7 +121,8 @@ test('real calculator blocks save, export and download while keeping draft input
         assert.equal(io.exports, 2); assert.equal(io.downloads, 1); assert.equal(io.writes, 1);
         assert.equal(JSON.stringify(io.saved), originalSaved);
         assert.deepEqual(latest.resultRows, []);
-        assert.deepEqual(JSON.parse(storage.get(CALCULATOR_DRAFT_STORAGE_KEY)!).rubricasExtras, [rubric]);
+        assert.deepEqual(latest.state.rubricasExtras, [rubric]);
+        assert.equal(storage.has(CALCULATOR_DRAFT_STORAGE_KEY), false);
     } finally {
         if (tree) await act(async () => tree.unmount());
         Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: previousStorage });

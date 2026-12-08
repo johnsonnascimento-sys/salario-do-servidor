@@ -21,11 +21,7 @@ import { MobileResultsBar } from '../components/Calculator/MobileResultsBar';
 import { FieldCalculator } from '../components/Calculator/FieldCalculator';
 import DonationModal from '../components/DonationModal';
 import { INITIAL_STATE } from '../types';
-import {
-    CALCULATOR_DRAFT_STORAGE_KEY,
-    USER_AREA_LAST_CALCULATOR_STATE_KEY,
-    USER_AREA_LAST_RESULT_ROWS_KEY,
-} from '../constants/storage';
+import { clearLegacyCalculatorStorage } from '../utils/privateSessionStorage';
 import { hydrateCalculatorState } from '../utils/calculatorState';
 import { CalculatorNavigationState } from '../types/calculatorRestore';
 
@@ -212,13 +208,7 @@ export default function Calculator() {
         const confirmed = window.confirm('Limpar todos os dados preenchidos da calculadora?');
         if (!confirmed) return;
 
-        try {
-            localStorage.removeItem(CALCULATOR_DRAFT_STORAGE_KEY);
-            localStorage.removeItem(USER_AREA_LAST_CALCULATOR_STATE_KEY);
-            localStorage.removeItem(USER_AREA_LAST_RESULT_ROWS_KEY);
-        } catch (_error) {
-            // ignora falhas de localStorage
-        }
+        clearLegacyCalculatorStorage();
 
         setState(hydrateCalculatorState(INITIAL_STATE));
         setSaveFeedback('Os dados da calculadora foram limpos.');

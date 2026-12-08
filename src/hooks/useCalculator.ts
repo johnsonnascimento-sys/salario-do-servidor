@@ -8,7 +8,7 @@
  * - useCalculatorResults: Cálculos e resultados
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useCalculatorState } from './calculator/useCalculatorState';
 import { useCalculatorConfig } from './calculator/useCalculatorConfig';
@@ -17,13 +17,10 @@ import { useCalculatorResults } from './calculator/useCalculatorResults';
 import { useUserAuth } from './user/useUserAuth';
 import { createPayslip, updatePayslip } from '../services/user/payslipService';
 import { getMyProfile } from '../services/user/profileService';
-import {
-    CALCULATOR_DRAFT_STORAGE_KEY,
-    USER_AREA_LAST_CALCULATOR_STATE_KEY,
-    USER_AREA_LAST_RESULT_ROWS_KEY,
-} from '../constants/storage';
+import { INITIAL_STATE } from '../types';
 import { CalculatorNavigationState } from '../types/calculatorRestore';
-import { buildCalculatorSnapshot, PERSISTED_CALCULATED_INPUT_KEYS } from '../utils/calculatorState';
+import { buildCalculatorSnapshot, hydrateCalculatorState, PERSISTED_CALCULATED_INPUT_KEYS } from '../utils/calculatorState';
+import { clearLegacyCalculatorStorage } from '../utils/privateSessionStorage';
 
 export const useCalculator = () => {
     const { slug } = useParams<{ slug: string }>();
@@ -34,7 +31,11 @@ export const useCalculator = () => {
     const queryEditPayslipId = new URLSearchParams(location.search).get('editPayslipId') || undefined;
     const editPayslipId = stateEditPayslipId || queryEditPayslipId;
     const isRestoringSavedSnapshot = Boolean(editPayslipId || navigationState?.restoreSnapshot?.calculatorState);
-    const { user } = useUserAuth();
+    const { user, sessionEpoch = 0 } = useUserAuth();
+    const prevAuthSessionRef = useRef<{ userId: string | null; epoch: number }>({
+        userId: user?.id ?? null,
+        epoch: sessionEpoch,
+    });
     const [savingPayslip, setSavingPayslip] = useState(false);
     const [loggedUserName, setLoggedUserName] = useState('');
     const [exportError, setExportError] = useState<string | null>(null);
@@ -146,15 +147,20 @@ export const useCalculator = () => {
     }, [user, loggedUserName, state.nome, update, isRestoringSavedSnapshot]);
 
     useEffect(() => {
-        try {
-            const persistedState = buildCalculatorSnapshot(state, calculatedState);
-            localStorage.setItem(USER_AREA_LAST_CALCULATOR_STATE_KEY, JSON.stringify(persistedState));
-            localStorage.setItem(USER_AREA_LAST_RESULT_ROWS_KEY, JSON.stringify(resultRows));
-            localStorage.setItem(CALCULATOR_DRAFT_STORAGE_KEY, JSON.stringify(persistedState));
-        } catch (_error) {
-            // Ignora falhas de localStorage em modo privado/restrito.
+        const currentUserId = user?.id ?? null;
+        const prev = prevAuthSessionRef.current;
+        const epochChanged = prev.epoch !== sessionEpoch;
+        const userChanged = prev.userId !== currentUserId;
+        const loggedInFromAnon = prev.userId === null && currentUserId !== null;
+
+        if (epochChanged || (userChanged && (!loggedInFromAnon || !isRestoringSavedSnapshot))) {
+            clearLegacyCalculatorStorage();
+            setLoggedUserName('');
+            setState(hydrateCalculatorState(INITIAL_STATE));
         }
-    }, [state, resultRows, calculatedState]);
+
+        prevAuthSessionRef.current = { userId: currentUserId, epoch: sessionEpoch };
+    }, [user?.id, sessionEpoch, isRestoringSavedSnapshot, setState]);
 
     const saveCurrentPayslip = useCallback(async () => {
         if (!canSaveOrExport) {

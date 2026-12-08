@@ -165,9 +165,9 @@ test('completed linked history can be saved and exported; subsequent incomplete 
         assert.deepEqual(await latest.saveCurrentPayslip(), { success: false, reason: 'calculation' });
         assert.equal(io.writes, 1); assert.equal(io.exports, 1); assert.equal(io.downloads, 1);
         assert.equal(JSON.stringify(io.saved), saved);
-        const draft = JSON.parse(storage.get(CALCULATOR_DRAFT_STORAGE_KEY)!);
-        assert.equal(draft.rubricasExtras[0].valor, 1001);
-        assert.equal(draft.pensionRetroEntries[0].vinculos[0].valor, 1000);
+        assert.equal(storage.has(CALCULATOR_DRAFT_STORAGE_KEY), false);
+        assert.equal(latest.state.rubricasExtras[0].valor, 1001);
+        assert.equal(latest.state.pensionRetroEntries![0].vinculos[0].valor, 1000);
     } finally {
         if (tree) await act(async () => tree.unmount());
         Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: previousStorage });

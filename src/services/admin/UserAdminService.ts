@@ -25,6 +25,7 @@ export interface SignupAllowlistRow {
 }
 
 export interface AdminAllowlistRow {
+  user_id?: string;
   email: string;
   enabled: boolean;
   notes: string | null;

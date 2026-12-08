@@ -33,19 +33,6 @@ export const isValidCpf = (cpfRaw: string) => {
   return d1 === Number(cpf[9]) && d2 === Number(cpf[10]);
 };
 
-export const canSignup = async (email: string, cpf: string) => {
-  const { data, error } = await supabase.rpc('can_signup', {
-    p_email: email.trim().toLowerCase(),
-    p_cpf: normalizeCpf(cpf),
-  });
-
-  if (error) {
-    throw new Error(error.message);
-  }
-
-  return Boolean(data);
-};
-
 export const signInUser = async (email: string, password: string) => {
   const { data, error } = await supabase.auth.signInWithPassword({
     email: email.trim().toLowerCase(),
@@ -90,13 +77,9 @@ export const signUpUser = async (payload: SignUpPayload) => {
     throw new Error('CPF inválido. Verifique os números informados.');
   }
 
-  const allowed = await canSignup(payload.email, payload.cpf);
-  if (!allowed) {
-    throw new Error(BETA_CLOSED_MESSAGE);
-  }
-
   const email = payload.email.trim().toLowerCase();
   const cpf = normalizeCpf(payload.cpf);
+  const fullName = payload.fullName.trim();
 
   const { data, error } = await supabase.auth.signUp({
     email,
@@ -104,7 +87,7 @@ export const signUpUser = async (payload: SignUpPayload) => {
     options: {
       emailRedirectTo: `${AUTH_REDIRECT_URL}/acesso`,
       data: {
-        full_name: payload.fullName,
+        full_name: fullName,
         cpf,
       },
     },
@@ -114,12 +97,9 @@ export const signUpUser = async (payload: SignUpPayload) => {
     throw new Error(error.message);
   }
 
-  if (data.user?.id) {
-    const { error: profileError } = await supabase.rpc('upsert_profile_on_signup', {
-      p_user_id: data.user.id,
-      p_full_name: payload.fullName,
-      p_email: email,
-      p_cpf: cpf,
+  if (data.session) {
+    const { error: profileError } = await supabase.rpc('ensure_my_profile', {
+      p_full_name: fullName,
     });
 
     if (profileError) {

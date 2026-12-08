@@ -16,15 +16,8 @@ create trigger trg_admin_allowlist_updated_at
 before update on public.admin_allowlist
 for each row execute function public.set_updated_at();
 
-insert into public.admin_allowlist (email, enabled, notes)
-values
-  (lower('REDACTED_EMAIL'), true, 'Administrador principal'),
-  (lower('admin@salariodoservidor.com.br'), true, 'Conta administrativa')
-on conflict (email)
-do update set
-  enabled = excluded.enabled,
-  notes = excluded.notes,
-  updated_at = now();
+-- Provisionamento inicial da admin_allowlist removido da migration versionada
+-- por seguranca/privacidade (Item 06). O vinculo administrativo por UUID e mantido fora do Git.
 
 alter table public.admin_allowlist enable row level security;
 revoke all on public.admin_allowlist from anon, authenticated;

@@ -1,3 +1,18 @@
+## Endurecimento P1 de segurança (Auth, RLS, RPCs, MFA e privacidade local) — 07/12/2026
+
+- Aplica e verifica em produção (`supabase/migrations/20261207230000_p1_security_hardening_auth_rls_and_rpcs.sql`):
+  - Migra `public.admin_allowlist` para vínculo único com `auth.users(id)` (`user_id` PK + FK `ON DELETE CASCADE`), adiciona auditoria (`public.admin_allowlist_audit` + `trg_admin_allowlist_audit`) e trava de remoção/desabilitação do último administrador habilitado (`protect_last_enabled_admin` e `admin_delete_user`).
+  - Atualiza `public.is_admin_user()` para exigir conta ativa e `aal2` quando o administrador já possui fator MFA verificado, cria `public.is_admin_account_candidate()` e prepara `supabase/migrations/20261207235900_p1_enforce_strict_admin_aal2.sql` para ativação após o cadastro de MFA pelos dois administradores.
+  - Cria `public.hook_before_user_created(jsonb)` (habilitado em `Authentication -> Hooks`), `public.is_active_beta_user()` e `public.ensure_my_profile()`, removendo `can_signup` e `upsert_profile_on_signup` da exposição pública; reconcilia `admin_version_global_config` e `admin_version_power_config`; revoga `EXECUTE` de `PUBLIC` e `anon` em todas as funções privilegiadas (zerando os 11 avisos `Public Can Execute SECURITY DEFINER Function` no Security Advisor).
+  - Revoga privilégios excessivos (`PUBLIC`, `TRUNCATE`, `TRIGGER`, `REFERENCES`) nas tabelas de `public`, restringe `shared_tables` e `regime_tables` à escrita admin, limita `UPDATE` de `user_profiles` apenas à coluna `full_name` e aplica `is_active_beta_user()` nas políticas de `user_profiles` e `user_payslips`.
+- Ativa `Confirm email` e `Minimum password length = 8` no Supabase Auth (mantendo novos cadastros públicos fechados até o aceite da matriz).
+- Remove dados pessoais reais das migrations históricas (`supabase/migrations/20260305_user_area_auth_and_payslips.sql` e `supabase/migrations/20260306_admin_users_management_and_password_recovery.sql`) na versão corrente.
+- Endurece o frontend:
+  - Fluxo de MFA TOTP administrativo em `adminAccessService.ts`, `useUserAuth.ts`, `AdminMfaCard.tsx`, `AdminRoute.tsx`, `Login.tsx`, `AdminHub.tsx` e visualização de UUID em `AdminUsers.tsx`.
+  - Redirecionamento interno seguro em `src/utils/safeRedirect.ts` e `src/pages/UserAccess.tsx`, além de adaptação de `userAuthService.ts` e `profileService.ts` para confirmação de e-mail e `ensure_my_profile`.
+  - Elimina persistência automática de dados salariais nas chaves globais de `localStorage` (`useCalculator.ts`, `calculatorState.ts`, `useCalculatorRestore.ts`, `Calculator.tsx`), limpa chaves legadas na inicialização e coordena limpeza em memória/entre abas via `src/utils/privateSessionStorage.ts` e `src/contexts/AuthContext.tsx`.
+- Adiciona suíte `scripts/test-p1-security.mjs` e atualiza asserções em `tests/pensionPending.test.ts` e `tests/pensionStage2Integration.test.ts`.
+
 ## Contenção P0 de segurança (Pix, Storage, cadastros e scripts) — 07/12/2026
 
 - Aplica e verifica em produção (`supabase/migrations/20261207220000_p0_hardening_site_settings_and_storage.sql`) o bloqueio de escrita comum em `public.site_settings` e `storage.objects` (bucket `assets`), restringindo alterações a `public.is_admin_user()`, limitando leitura pública às chaves `pix_key` e `pix_qrcode_url`, removendo listagem geral do bucket, restringindo uploads a `qrcodes/*.{png,jpg,jpeg,webp}` até 2 MB e criando a trilha `public.site_settings_audit` com trigger.

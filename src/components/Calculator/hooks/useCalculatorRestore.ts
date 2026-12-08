@@ -2,8 +2,8 @@ import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 
 import { CalculatorState, INITIAL_STATE } from '../../../types';
 import type { PayslipResultRow } from '../../../types/user';
 import { getPayslipById } from '../../../services/user/payslipService';
-import { CALCULATOR_DRAFT_STORAGE_KEY } from '../../../constants/storage';
 import { hydrateCalculatorState } from '../../../utils/calculatorState';
+import { clearLegacyCalculatorStorage } from '../../../utils/privateSessionStorage';
 import type { CalculatorRestoreSnapshot, CalculatorRestoreSource } from '../../../types/calculatorRestore';
 
 interface UseCalculatorRestoreArgs {
@@ -60,12 +60,7 @@ export function useCalculatorRestore({
     setRestoreError('');
 
     if (startBlank) {
-      try {
-        localStorage.removeItem(CALCULATOR_DRAFT_STORAGE_KEY);
-      } catch (_error) {
-        // ignora falhas de localStorage
-      }
-
+      clearLegacyCalculatorStorage();
       setState(hydrateCalculatorState(INITIAL_STATE));
       setFormKey((prev) => prev + 1);
       setRestoreReady(true);
@@ -87,16 +82,9 @@ export function useCalculatorRestore({
     } else if (restoreSnapshot?.calculatorState) {
       applyHydratedState(restoreSnapshot.calculatorState);
     } else {
-      try {
-        const rawDraft = localStorage.getItem(CALCULATOR_DRAFT_STORAGE_KEY);
-        if (rawDraft) {
-          applyHydratedState(JSON.parse(rawDraft));
-        } else {
-          setRestoreReady(true);
-        }
-      } catch (_error) {
-        setRestoreReady(true);
-      }
+      clearLegacyCalculatorStorage();
+      setRestoreReady(true);
+      lastRestoreSourceRef.current = restoreSource;
     }
 
     return () => {
