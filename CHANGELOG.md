@@ -1,3 +1,9 @@
+## Ativação estrita de MFA administrativo (`aal2`) e validação ao vivo da CSP — 07/12/2026
+
+- Confirma `2/2` administradores habilitados com fator TOTP verificado em produção e aplica `supabase/migrations/20261207235900_p1_enforce_strict_admin_aal2.sql` em `govzmfpwrbsmqgzjtfmt`, tornando `aal2` obrigatório em `public.is_admin_user()` (Item 04).
+- Valida o deploy `466ee5e` em `https://www.salariodoservidor.com.br` com `Content-Security-Policy` efetiva ativa, `Report-Only` ausente e zero bloqueios ou falhas visuais/funcionais (Item 11 concluído).
+- Atualiza `src/docs/PLANO_SEGURANCA.md`.
+
 ## Promoção de CSP efetiva, varredura em CI e ajuste de perfil administrativo — 07/12/2026
 
 - Promove a política completa de `Content-Security-Policy` em `vercel.json` (`default-src`, `script-src`, `style-src`, `font-src`, `img-src`, `connect-src`, `worker-src`, `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `upgrade-insecure-requests`) após validação ao vivo em `https://www.salariodoservidor.com.br` (`/`, `/simulador/jmu`, `/apoiar`, `/acesso`, `/login`, `/version.json`), substituindo `Content-Security-Policy-Report-Only`.
