@@ -19,7 +19,8 @@ export default function DonationModal({
 }: DonationModalProps) {
     const [countdown, setCountdown] = useState(countdownSeconds);
     const [isReady, setIsReady] = useState(false);
-    const [pixKey, setPixKey] = useState('');
+    const [pixKey, setPixKey] = useState<string | null>(null);
+    const [pixLoading, setPixLoading] = useState(true);
     const [qrCodeUrl, setQrCodeUrl] = useState<string | null>(null);
     const [copied, setCopied] = useState(false);
     const [qrLoadError, setQrLoadError] = useState(false);
@@ -47,12 +48,22 @@ export default function DonationModal({
             setIsReady(false);
             setQrLoadError(false);
             setPixError('');
+            setPixLoading(true);
+            setPixKey(null);
+            setQrCodeUrl(null);
 
             Promise.all([getPixKey(), getPixQrCode()]).then(([key, qr]) => {
                 if (!active) return;
                 setPixKey(key);
                 setQrCodeUrl(qr);
-            }).catch(() => { if (active) setPixError('Os dados de apoio estão indisponíveis. Seu download será liberado normalmente.'); });
+                setPixLoading(false);
+            }).catch(() => {
+                if (!active) return;
+                setPixKey(null);
+                setQrCodeUrl(null);
+                setPixLoading(false);
+                setPixError('Os dados de apoio estão indisponíveis. Seu download será liberado normalmente.');
+            });
             return () => { active = false; };
         }
     }, [isOpen, countdownSeconds]);
@@ -74,6 +85,7 @@ export default function DonationModal({
     }, [isOpen, countdown, isReady]);
 
     const handleCopyPix = async () => {
+        if (!pixKey) return;
         try {
             await navigator.clipboard.writeText(pixKey);
             setCopied(true);
@@ -141,32 +153,46 @@ export default function DonationModal({
                     </p>
 
                     {/* QR Code Section */}
-                    <div className="bg-neutral-50 dark:bg-neutral-900 rounded-2xl p-6 flex flex-col items-center gap-4">
-                        {qrCodeUrl && !qrLoadError ? (
-                            <img
-                                src={qrCodeUrl}
-                                alt="QR Code Pix"
-                                className="w-32 h-32 bg-white dark:bg-neutral-900 p-2 rounded-xl"
-                                onError={() => setQrLoadError(true)}
-                            />
-                        ) : (
-                            <div className="w-32 h-32 bg-neutral-200 dark:bg-neutral-700 rounded-xl flex items-center justify-center">
-                                <QrCode className="w-8 h-8 text-neutral-400" />
-                            </div>
-                        )}
-
-                        <div className="flex items-center gap-2 bg-white dark:bg-neutral-800 py-2 px-4 rounded-lg border border-neutral-200 dark:border-neutral-700">
-                            <span className="font-mono text-body-xs text-neutral-600 dark:text-neutral-300 truncate max-w-44">
-                                {pixKey || 'Carregando...'}
+                    {pixLoading ? (
+                        <div className="bg-neutral-50 dark:bg-neutral-900 rounded-2xl p-6 flex flex-col items-center gap-3">
+                            <span className="text-body-xs text-neutral-500 dark:text-neutral-400">
+                                Carregando dados de apoio...
                             </span>
-                            <button
-                                onClick={handleCopyPix}
-                                className="text-secondary hover:text-secondary/80 transition-colors text-body-xs font-bold"
-                            >
-                                {copied ? '✓ Copiado!' : 'Copiar'}
-                            </button>
                         </div>
-                    </div>
+                    ) : pixKey ? (
+                        <div className="bg-neutral-50 dark:bg-neutral-900 rounded-2xl p-6 flex flex-col items-center gap-4">
+                            {qrCodeUrl && !qrLoadError ? (
+                                <img
+                                    src={qrCodeUrl}
+                                    alt="QR Code Pix"
+                                    className="w-32 h-32 bg-white dark:bg-neutral-900 p-2 rounded-xl"
+                                    onError={() => setQrLoadError(true)}
+                                />
+                            ) : (
+                                <div className="w-32 h-32 bg-neutral-200 dark:bg-neutral-700 rounded-xl flex items-center justify-center">
+                                    <QrCode className="w-8 h-8 text-neutral-400" />
+                                </div>
+                            )}
+
+                            <div className="flex items-center gap-2 bg-white dark:bg-neutral-800 py-2 px-4 rounded-lg border border-neutral-200 dark:border-neutral-700">
+                                <span className="font-mono text-body-xs text-neutral-600 dark:text-neutral-300 truncate max-w-44">
+                                    {pixKey}
+                                </span>
+                                <button
+                                    onClick={handleCopyPix}
+                                    className="text-secondary hover:text-secondary/80 transition-colors text-body-xs font-bold"
+                                >
+                                    {copied ? '✓ Copiado!' : 'Copiar'}
+                                </button>
+                            </div>
+                        </div>
+                    ) : (
+                        !pixError && (
+                            <p role="status" className="text-body-xs text-neutral-500 dark:text-neutral-400 text-center">
+                                Os dados de contribuição via Pix estão temporariamente indisponíveis. Seu download será liberado normalmente.
+                            </p>
+                        )
+                    )}
 
                     {/* Countdown / Download Button */}
                     <div className="flex flex-col items-center gap-3">

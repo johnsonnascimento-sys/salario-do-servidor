@@ -1,73 +1,50 @@
-// Script para criar tabela site_settings nos bancos Supabase
-// Execute com: node scripts/setup-site-settings.mjs
-
-import pg from 'pg';
-const { Client } = pg;
+// Script administrativo sincronizado com a migration P0 para configurar site_settings.
+// Requer variável de ambiente: DATABASE_URL (nunca hardcoded no Git).
+import { createPgClient } from './lib/pg-client.mjs';
 
 const SQL = `
-CREATE TABLE IF NOT EXISTS site_settings (
+CREATE TABLE IF NOT EXISTS public.site_settings (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   key TEXT UNIQUE NOT NULL,
   value TEXT,
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-INSERT INTO site_settings (key, value) 
-VALUES ('pix_key', 'seu-pix-aqui@email.com')
-ON CONFLICT (key) DO NOTHING;
+ALTER TABLE public.site_settings ENABLE ROW LEVEL SECURITY;
 
-ALTER TABLE site_settings ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow public read" ON public.site_settings;
+DROP POLICY IF EXISTS "Allow authenticated update" ON public.site_settings;
+DROP POLICY IF EXISTS "Allow authenticated insert" ON public.site_settings;
+DROP POLICY IF EXISTS site_settings_public_read_donation ON public.site_settings;
+DROP POLICY IF EXISTS site_settings_admin_all ON public.site_settings;
 
-DROP POLICY IF EXISTS "Allow public read" ON site_settings;
-CREATE POLICY "Allow public read" ON site_settings FOR SELECT USING (true);
+REVOKE ALL ON TABLE public.site_settings FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON TABLE public.site_settings TO anon, authenticated;
+GRANT INSERT, UPDATE, DELETE ON TABLE public.site_settings TO authenticated;
 
-DROP POLICY IF EXISTS "Allow authenticated update" ON site_settings;
-CREATE POLICY "Allow authenticated update" ON site_settings FOR UPDATE USING (auth.role() = 'authenticated');
+CREATE POLICY site_settings_public_read_donation ON public.site_settings
+  FOR SELECT TO anon, authenticated
+  USING (key IN ('pix_key', 'pix_qrcode_url'));
 
-DROP POLICY IF EXISTS "Allow authenticated insert" ON site_settings;
-CREATE POLICY "Allow authenticated insert" ON site_settings FOR INSERT WITH CHECK (auth.role() = 'authenticated');
+CREATE POLICY site_settings_admin_all ON public.site_settings
+  FOR ALL TO authenticated
+  USING (public.is_admin_user())
+  WITH CHECK (public.is_admin_user());
 `;
 
-const databases = [
-    {
-        name: 'Desenvolvimento',
-        connectionString: 'postgresql://postgres:REDACTED_DB_PASSWORD@db.fdzuykiwqzzmlzjtnbfi.supabase.co:5432/postgres'
-    },
-    {
-        name: 'Produção',
-        connectionString: 'postgresql://postgres:REDACTED_DB_PASSWORD@db.govzmfpwrbsmqgzjtfmt.supabase.co:5432/postgres'
-    }
-];
-
-async function setupDatabase(db) {
-    const client = new Client({
-        connectionString: db.connectionString,
-        ssl: { rejectUnauthorized: false }
-    });
-
-    try {
-        console.log(`\n🔄 Conectando ao banco ${db.name}...`);
-        await client.connect();
-        console.log(`✅ Conectado!`);
-
-        console.log(`📝 Executando SQL...`);
-        await client.query(SQL);
-        console.log(`✅ Tabela site_settings criada/atualizada com sucesso!`);
-    } catch (error) {
-        console.error(`❌ Erro no banco ${db.name}:`, error.message);
-    } finally {
-        await client.end();
-    }
-}
-
 async function main() {
-    console.log('🚀 Configurando tabela site_settings nos bancos Supabase...\n');
-
-    for (const db of databases) {
-        await setupDatabase(db);
-    }
-
-    console.log('\n✨ Configuração concluída!');
+  const { client, host } = createPgClient('DATABASE_URL');
+  try {
+    console.log(`Conectando ao banco (${host})...`);
+    await client.connect();
+    await client.query(SQL);
+    console.log('Tabela public.site_settings e políticas admin-only configuradas com sucesso.');
+  } finally {
+    await client.end();
+  }
 }
 
-main();
+main().catch((error) => {
+  console.error('Erro ao configurar site_settings:', error.message);
+  process.exit(1);
+});

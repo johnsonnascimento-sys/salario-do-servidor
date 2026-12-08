@@ -1,3 +1,11 @@
+## Contenção P0 de segurança (Pix, Storage, cadastros e scripts) — 07/12/2026
+
+- Aplica e verifica em produção (`supabase/migrations/20261207220000_p0_hardening_site_settings_and_storage.sql`) o bloqueio de escrita comum em `public.site_settings` e `storage.objects` (bucket `assets`), restringindo alterações a `public.is_admin_user()`, limitando leitura pública às chaves `pix_key` e `pix_qrcode_url`, removendo listagem geral do bucket, restringindo uploads a `qrcodes/*.{png,jpg,jpeg,webp}` até 2 MB e criando a trilha `public.site_settings_audit` com trigger.
+- Desabilita novos cadastros públicos no Supabase Auth de produção (`Allow new users to sign up = false`, mantendo login e recuperação de senha ativos) e trata a suspensão em `src/pages/UserAccess.tsx`.
+- Endurece `src/services/settingsService.ts`, `src/services/pixValidation.ts`, `src/lib/supabase.ts`, `src/components/DonationModal.tsx`, `src/pages/Donate.tsx` e `src/components/Admin/DonationSettingsCard.tsx` para validar chave Pix e URLs confiáveis de QR Code no Storage oficial, ocultar pagamento quando inválido e gerar uploads versionados sem `upsert`.
+- Remove credenciais literais e TLS `rejectUnauthorized: false` de 10 scripts em `scripts/`, centralizando o acesso PostgreSQL em `scripts/lib/pg-client.mjs` com variáveis de ambiente obrigatórias e validação TLS; adiciona testes em `scripts/test-p0-security.mjs`.
+- Mantém pendente, por decisão do usuário, a rotação da senha do PostgreSQL (Item 01) e as frentes seguintes de P0/P1/P2 em `src/docs/PLANO_SEGURANCA.md`.
+
 ## Ajustes pós-revisão das cinco ondas — 07/12/2026
 
 - Conclui a homologação autenticada do Painel Administrativo e o cadastro/atualização do catálogo normativo em `/admin/normas` para o CJF: **Resolução CJF nº 4/2008** (arts. 54 a 58, vínculo de Indenização de transporte como `Implementado` com evidência da migração `20261207021000_cjf_transport_indemnity_guarded.sql`, preservando os vínculos de Insalubridade e Penosidade), **Portaria CJF nº 43/2025** (arts. 1º a 3º e parágrafo único do art. 3º, efeitos de `01/01/2025` a `31/12/2025`, `A conferir` pendente de comprovação da autorização da Corregedoria Nacional de Justiça) e **Portaria CJF nº 182/2026** (arts. 1º a 3º, efeitos a partir de `01/01/2026`, `Implementado`, revogando a Portaria nº 43/2025).

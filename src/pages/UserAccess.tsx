@@ -137,7 +137,14 @@ export default function UserAccess() {
       setLoginPassword('');
     } catch (err) {
       const message = (err as Error).message;
-      if (message.toLowerCase().includes('beta fechado') || message.toLowerCase().includes('nao autorizado')) {
+      const lower = message.toLowerCase();
+      if (
+        lower.includes('signups not allowed') ||
+        lower.includes('signup_disabled') ||
+        lower.includes('email signups are disabled')
+      ) {
+        setError('Novos cadastros estão temporariamente suspensos para manutenção de segurança. Contas existentes continuam acessando normalmente.');
+      } else if (lower.includes('beta fechado') || lower.includes('nao autorizado')) {
         setError(getBetaClosedMessage());
       } else {
         setError(message);

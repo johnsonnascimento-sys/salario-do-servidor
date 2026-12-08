@@ -1,6 +1,6 @@
 # Plano de correção de segurança — Salário do Servidor
 
-**Estado em 07/12/2026 — 0 de 12 frentes concluídas.** Este documento planeja a execução. As caixas só devem ser marcadas após a verificação no ambiente de destino.
+**Estado em 07/12/2026 — 0 de 12 frentes concluídas (contenção parcial de P0 aplicada em 07/12/2026).** Este documento planeja a execução. As caixas só devem ser marcadas após a verificação no ambiente de destino.
 
 A auditoria examinou o código em `5ec5f3b`, o site publicado, o GitHub privado e o Supabase de produção. O plano foi preparado sobre `8f41d94`. Os achados demonstram exposição e permissões indevidas. A auditoria não determinou se houve acesso indevido ou desvio de doações.
 
@@ -26,7 +26,7 @@ Antes de cada implantação, conferir o projeto e o ambiente, comparar as polít
 
 - [ ] Inventariar consumidores de `DATABASE_URL`, incluindo ambientes locais, GitHub Actions, scripts, conexões diretas e pooler. Preservar os registros disponíveis de acesso ao GitHub, Auth, banco e Storage sem atrasar a rotação.
 - [ ] Rotacionar a senha de produção no Supabase, atualizar os consumidores autorizados e encerrar conexões antigas ou suspeitas. Conferir separadamente as credenciais do outro ambiente presentes nos scripts e rotacionar as que ainda forem válidas ou reutilizadas.
-- [ ] Retirar as conexões literais de `scripts/create-admin-user.mjs`, `scripts/set-qrcode-url.mjs`, `scripts/setup-site-settings.mjs` e `scripts/setup-storage.mjs`. Revisar os demais scripts e remover senhas administrativas fixas. Exigir segredos externos ao Git e falhar quando ausentes. Impedir que credenciais privilegiadas entrem em variáveis `VITE_*`, no bundle ou em logs.
+- [x] Retirar as conexões literais de `scripts/create-admin-user.mjs`, `scripts/set-qrcode-url.mjs`, `scripts/setup-site-settings.mjs` e `scripts/setup-storage.mjs`. Revisar os demais scripts e remover senhas administrativas fixas. Exigir segredos externos ao Git e falhar quando ausentes. Impedir que credenciais privilegiadas entrem em variáveis `VITE_*`, no bundle ou em logs.
 - [ ] Revisar acessos, alterações de funções, políticas, contas, configurações e arquivos desde a primeira exposição, conforme a retenção disponível. Registrar lacunas. Se houver indícios de uso indevido, abrir investigação e avaliar o impacto sobre os titulares.
 
 **Aceite.** Uma nova conexão com a senha antiga falha. A credencial nova funciona nos consumidores previstos, sem aparecer nos logs. A varredura da versão corrente não encontra segredos ativos. A limpeza do histórico segue o item 06.
@@ -36,9 +36,9 @@ Antes de cada implantação, conferir o projeto e o ambiente, comparar as polít
 ### 02 · Chave Pix e QR Code modificáveis por qualquer conta — crítica
 
 - [ ] Preservar metadados e conferir a chave, o conteúdo decodificado do QR Code e o beneficiário com uma referência independente do titular, sem realizar pagamento. Se houver divergência ou dúvida, suspender a exibição na página e no modal até a conferência.
-- [ ] Em uma transação, substituir as políticas permissivas de `site_settings` e de `storage.objects` para o bucket `assets`. Bloquear escrita comum, inclusive atualização, substituição, movimentação e exclusão. Usar a autorização administrativa vigente e reforçá-la no item 04. Remover também as permissões antigas que, combinadas por `OR`, manteriam o acesso.
-- [ ] Limitar a consulta pública às configurações destinadas à doação. Permitir carregar a imagem pública por URL sem permitir listagem geral do bucket. Restringir uploads ao diretório de QR Codes, validar formato e tamanho, e usar nomes versionados para evitar cache antigo.
-- [ ] Ajustar `src/services/settingsService.ts`, os scripts de configuração e a interface. Aceitar somente caminhos do armazenamento confiável. Ocultar a opção de pagamento se os dados forem inválidos. Registrar autor e horário das alterações em trilha restrita.
+- [x] Em uma transação, substituir as políticas permissivas de `site_settings` e de `storage.objects` para o bucket `assets`. Bloquear escrita comum, inclusive atualização, substituição, movimentação e exclusão. Usar a autorização administrativa vigente e reforçá-la no item 04. Remover também as permissões antigas que, combinadas por `OR`, manteriam o acesso.
+- [x] Limitar a consulta pública às configurações destinadas à doação. Permitir carregar a imagem pública por URL sem permitir listagem geral do bucket. Restringir uploads ao diretório de QR Codes, validar formato e tamanho, e usar nomes versionados para evitar cache antigo.
+- [x] Ajustar `src/services/settingsService.ts`, os scripts de configuração e a interface. Aceitar somente caminhos do armazenamento confiável. Ocultar a opção de pagamento se os dados forem inválidos. Registrar autor e horário das alterações em trilha restrita.
 
 **Aceite.** Um usuário comum não altera a chave, a URL nem o arquivo pela API. O administrador consegue publicar um QR Code válido. Página e modal mostram o mesmo beneficiário conferido, inclusive após recarregar.
 
@@ -157,7 +157,9 @@ Cada entrega deve indicar os itens atendidos. Registrar o identificador da evid�
 
 | Item | Responsável | Ambiente e data | Commit, migration ou configuração | Evidência e resultado | Pendência ou recuperação |
 | --- | --- | --- | --- | --- | --- |
-| A preencher | — | — | — | — | — |
+| 01 (parcial) | Agente + Proprietário | Repositório e logs Supabase prod · 07/12/2026 | `scripts/lib/pg-client.mjs` e remoção de credenciais/TLS inseguro em 10 scripts | Varredura sem segredos literais na versão corrente; logs de 24h sem anomalias | Rotação de senha do PostgreSQL (prod e dev) adiada por decisão do usuário; limpeza do histórico Git pendente após rotação |
+| 02 (parcial) | Agente | Produção (`govzmfpwrbsmqgzjtfmt`) e código · 07/12/2026 | `supabase/migrations/20261207220000_p0_hardening_site_settings_and_storage.sql`, `src/services/pixValidation.ts`, `src/services/settingsService.ts`, `DonationModal.tsx`, `Donate.tsx`, `DonationSettingsCard.tsx` | 7 políticas verificadas em `pg_policies`, `site_settings_audit` criada, QR Code público HTTP 200, testes locais + `typecheck` + `build` OK | Conferência independente do beneficiário da chave/QR Code pelo titular; teste de escrita negada por usuário comum na matriz de P1 |
+| 03 (parcial) | Agente | Produção Auth (`govzmfpwrbsmqgzjtfmt`) e `UserAccess.tsx` · 07/12/2026 | Painel Auth (`Allow new users to sign up = false`) e `src/pages/UserAccess.tsx` | Configuração persistida após reload; `Before User Created Hook` disponível no plano Free; 2 contas confirmadas em `auth.users` | Conferência das 2 contas existentes, `Confirm email = ON`, `Before User Created Hook` e coordenação com item 07 |
 
 - [ ] Revalidar as permissões implantadas e comparar com os 25 avisos originais do Security Advisor. A ausência de erros no painel não substitui a matriz de aceite.
 - [ ] Conferir a implantação publicada, os consumidores da senha nova, o beneficiário do Pix e o acesso administrativo de recuperação.

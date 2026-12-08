@@ -1,6 +1,4 @@
-import { Client } from 'pg';
-
-const DEV_DB_URL = 'postgresql://postgres:REDACTED_DB_PASSWORD@db.fdzuykiwqzzmlzjtnbfi.supabase.co:5432/postgres';
+import { createPgClient } from './lib/pg-client.mjs';
 
 // ============================================
 // Data from src/data.ts
@@ -60,9 +58,7 @@ async function populateDatabase() {
     console.log('🚀 POPULATING DATABASE\n');
     console.log('='.repeat(60));
 
-    const client = new Client({
-        connectionString: DEV_DB_URL,
-    });
+    const { client } = createPgClient('DATABASE_URL');
 
     try {
         await client.connect();

@@ -1,14 +1,10 @@
-import { Client } from 'pg';
-
-const DEV_DB_URL = 'postgresql://postgres:REDACTED_DB_PASSWORD@db.fdzuykiwqzzmlzjtnbfi.supabase.co:5432/postgres';
+import { createPgClient } from './lib/pg-client.mjs';
 
 async function fullAnalysis() {
     console.log('🔍 FULL DATABASE ANALYSIS\n');
     console.log('='.repeat(60));
 
-    const client = new Client({
-        connectionString: DEV_DB_URL,
-    });
+    const { client } = createPgClient('DATABASE_URL');
 
     try {
         await client.connect();
@@ -131,21 +127,8 @@ async function fullAnalysis() {
             console.log(`   ERROR: ${e.message}`);
         }
 
-        // 9. Ensure RLS is DISABLED for testing
-        console.log('\n🔓 9. ENSURING RLS IS DISABLED:');
-        for (const tableName of ['shared_tables', 'regime_tables', 'courts']) {
-            try {
-                await client.query(`ALTER TABLE ${tableName} DISABLE ROW LEVEL SECURITY`);
-                console.log(`   ✅ Disabled RLS on ${tableName}`);
-            } catch (e: any) {
-                console.log(`   ⚠️ ${tableName}: ${e.message}`);
-            }
-        }
-
         console.log('\n' + '='.repeat(60));
         console.log('✅ ANALYSIS COMPLETE\n');
-        console.log('🔴 IMPORTANT: If error 406 persists after disabling RLS,');
-        console.log('   the issue is NOT with RLS policies but with API Gateway/Headers.');
 
     } catch (err: any) {
         console.error('❌ Connection Error:', err.message);

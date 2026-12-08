@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, Heart, Image, Save, Upload } from 'lucide-react';
 import { getPixKey, getPixQrCode, updatePixKey, uploadPixQrCode } from '../../services/settingsService';
+import { validatePixKey, validatePixQrFile } from '../../services/pixValidation';
 
 export default function DonationSettingsCard() {
   const [pixKeyValue, setPixKeyValue] = useState('');
@@ -14,7 +15,7 @@ export default function DonationSettingsCard() {
     const loadDonationSettings = async () => {
       try {
         const [pixKey, qrUrl] = await Promise.all([getPixKey(), getPixQrCode()]);
-        setPixKeyValue(pixKey);
+        setPixKeyValue(pixKey ?? '');
         setQrCodeUrl(qrUrl);
       } catch (err) {
         console.error('Erro ao carregar configuracoes de doacao:', err);
@@ -27,6 +28,13 @@ export default function DonationSettingsCard() {
     const file = event.target.files?.[0];
     if (!file) return;
 
+    const validation = validatePixQrFile(file);
+    if (!validation.valid) {
+      alert(validation.reason);
+      event.target.value = '';
+      return;
+    }
+
     setQrCodeUploading(true);
     const url = await uploadPixQrCode(file);
     setQrCodeUploading(false);
@@ -34,11 +42,15 @@ export default function DonationSettingsCard() {
     if (url) {
       setQrCodeUrl(url);
     } else {
-      alert('Erro ao enviar QR Code.');
+      alert('Erro ao enviar QR Code. Verifique se você possui permissão administrativa.');
     }
   };
 
   const handleSavePixKey = async () => {
+    if (!validatePixKey(pixKeyValue)) {
+      alert('Chave Pix inválida. Informe uma chave ou código Pix válido.');
+      return;
+    }
     setPixKeySaving(true);
     const success = await updatePixKey(pixKeyValue);
     setPixKeySaving(false);
@@ -103,7 +115,7 @@ export default function DonationSettingsCard() {
             type="file"
             ref={fileInputRef}
             onChange={handleQrCodeUpload}
-            accept="image/png,image/jpeg,image/gif,image/webp"
+            accept="image/png,image/jpeg,image/webp"
             className="hidden"
           />
           <button

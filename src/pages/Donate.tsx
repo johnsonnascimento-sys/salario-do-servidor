@@ -4,26 +4,33 @@ import { Heart, QrCode, Copy, Check } from 'lucide-react';
 
 export default function Donate() {
     const [copied, setCopied] = useState(false);
-    const [pixKey, setPixKey] = useState<string>('');
+    const [pixKey, setPixKey] = useState<string | null>(null);
     const [qrCodeUrl, setQrCodeUrl] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
     const [qrLoadError, setQrLoadError] = useState(false);
 
     useEffect(() => {
         async function loadDonationData() {
-            const [key, qrUrl] = await Promise.all([
-                getPixKey(),
-                getPixQrCode()
-            ]);
-            setPixKey(key);
-            setQrCodeUrl(qrUrl);
-            setQrLoadError(false);
-            setLoading(false);
+            try {
+                const [key, qrUrl] = await Promise.all([
+                    getPixKey(),
+                    getPixQrCode()
+                ]);
+                setPixKey(key);
+                setQrCodeUrl(qrUrl);
+                setQrLoadError(false);
+            } catch {
+                setPixKey(null);
+                setQrCodeUrl(null);
+            } finally {
+                setLoading(false);
+            }
         }
         loadDonationData();
     }, []);
 
     const handleCopyPix = async () => {
+        if (!pixKey) return;
         try {
             await navigator.clipboard.writeText(pixKey);
             setCopied(true);
@@ -80,33 +87,41 @@ export default function Donate() {
                             <h3 className="text-white font-bold text-h4 mb-2">Faça um Pix e apoie</h3>
                             <p className="text-neutral-400 text-body mb-6 md:mb-0">Todo valor é revertido para a manutenção do site.</p>
                         </div>
-                        <div className="flex flex-col items-center gap-3">
-                            <div className="bg-white dark:bg-neutral-900 p-4 rounded-xl">
-                                {qrCodeUrl && !qrLoadError ? (
-                                    <img
-                                        src={qrCodeUrl}
-                                        alt="QR Code Pix"
-                                        className="w-24 h-24 object-contain"
-                                        onError={() => setQrLoadError(true)}
-                                    />
-                                ) : (
-                                    <QrCode className="w-10 h-10 text-neutral-900 dark:text-neutral-100" />
+                        {loading ? (
+                            <div className="text-neutral-300 text-body">Carregando dados de apoio...</div>
+                        ) : pixKey ? (
+                            <div className="flex flex-col items-center gap-3">
+                                <div className="bg-white dark:bg-neutral-900 p-4 rounded-xl">
+                                    {qrCodeUrl && !qrLoadError ? (
+                                        <img
+                                            src={qrCodeUrl}
+                                            alt="QR Code Pix"
+                                            className="w-24 h-24 object-contain"
+                                            onError={() => setQrLoadError(true)}
+                                        />
+                                    ) : (
+                                        <QrCode className="w-10 h-10 text-neutral-900 dark:text-neutral-100" />
+                                    )}
+                                </div>
+                                <div className="bg-neutral-800 py-2 px-4 rounded-lg flex items-center gap-2 text-neutral-200 font-mono text-body border border-neutral-700">
+                                    <span className="truncate max-w-52">{pixKey}</span>
+                                    <button
+                                        onClick={handleCopyPix}
+                                        className="hover:text-white transition-colors flex-shrink-0"
+                                        title="Copiar chave Pix"
+                                    >
+                                        {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                                    </button>
+                                </div>
+                                {copied && (
+                                    <span className="text-success-400 text-body-xs font-medium">Copiado!</span>
                                 )}
                             </div>
-                            <div className="bg-neutral-800 py-2 px-4 rounded-lg flex items-center gap-2 text-neutral-200 font-mono text-body border border-neutral-700">
-                                <span className="truncate max-w-52">{pixKey}</span>
-                                <button
-                                    onClick={handleCopyPix}
-                                    className="hover:text-white transition-colors flex-shrink-0"
-                                    title="Copiar chave Pix"
-                                >
-                                    {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                                </button>
-                            </div>
-                            {copied && (
-                                <span className="text-success-400 text-body-xs font-medium">Copiado!</span>
-                            )}
-                        </div>
+                        ) : (
+                            <p className="text-neutral-300 text-body-xs max-w-xs">
+                                As informações de pagamento via Pix estão temporariamente indisponíveis.
+                            </p>
+                        )}
                     </div>
                 </div>
             </div>

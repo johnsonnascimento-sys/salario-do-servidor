@@ -1,102 +1,81 @@
-// Script para fazer upload do QR Code oficial e atualizar configurações
-// Execute com: node scripts/upload-qrcode.mjs
-
+// Script administrativo para publicar QR Code oficial do Pix no bucket assets.
+// Requer variáveis de ambiente: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY e PIX_KEY.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import { requireSecretEnv } from './lib/pg-client.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Configurações
-const PIX_KEY = 'ff199161-21ca-4490-89be-78f9644ed6fd';
-const QRCODE_FILE = path.join(__dirname, '../novo design/QR Code Pix Oficial.jpeg');
-
-const databases = [
-    {
-        name: 'Desenvolvimento',
-        url: 'https://fdzuykiwqzzmlzjtnbfi.supabase.co',
-        key: 'REDACTED_JWT_TOKEN'
-    },
-    {
-        name: 'Produção',
-        url: 'https://govzmfpwrbsmqgzjtfmt.supabase.co',
-        key: 'REDACTED_JWT_TOKEN'
-    }
-];
-
-async function uploadAndConfigure(db) {
-    const supabase = createClient(db.url, db.key);
-
-    console.log(`\n🔄 Configurando ${db.name}...`);
-
-    try {
-        // Ler arquivo
-        const fileBuffer = fs.readFileSync(QRCODE_FILE);
-        const fileName = `pix-qrcode-oficial-${Date.now()}.jpeg`;
-        const filePath = `qrcodes/${fileName}`;
-
-        // Upload para o Storage
-        console.log(`📤 Fazendo upload do QR Code...`);
-        const { error: uploadError } = await supabase.storage
-            .from('assets')
-            .upload(filePath, fileBuffer, {
-                contentType: 'image/jpeg',
-                cacheControl: '3600',
-                upsert: true
-            });
-
-        if (uploadError) {
-            console.error(`❌ Erro no upload:`, uploadError.message);
-            return;
-        }
-
-        // Obter URL pública
-        const { data } = supabase.storage.from('assets').getPublicUrl(filePath);
-        const publicUrl = data.publicUrl;
-        console.log(`✅ Upload concluído: ${publicUrl}`);
-
-        // Atualizar configurações
-        console.log(`📝 Atualizando configurações...`);
-
-        // Atualizar chave Pix
-        await supabase.from('site_settings').upsert(
-            { key: 'pix_key', value: PIX_KEY, updated_at: new Date().toISOString() },
-            { onConflict: 'key' }
-        );
-
-        // Atualizar URL do QR Code
-        await supabase.from('site_settings').upsert(
-            { key: 'pix_qrcode_url', value: publicUrl, updated_at: new Date().toISOString() },
-            { onConflict: 'key' }
-        );
-
-        console.log(`✅ Configurações atualizadas!`);
-        console.log(`   - Chave Pix: ${PIX_KEY}`);
-        console.log(`   - QR Code URL: ${publicUrl}`);
-
-    } catch (error) {
-        console.error(`❌ Erro:`, error.message);
-    }
-}
+const MAX_BYTES = 2 * 1024 * 1024;
+const MIME_BY_EXT = {
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+};
 
 async function main() {
-    console.log('🚀 Upload do QR Code Oficial e Configuração do Pix\n');
-    console.log(`📁 Arquivo: ${QRCODE_FILE}`);
-    console.log(`🔑 Chave Pix: ${PIX_KEY}`);
+  const supabaseUrl = requireSecretEnv('SUPABASE_URL');
+  const serviceRoleKey = requireSecretEnv('SUPABASE_SERVICE_ROLE_KEY');
+  const pixKey = requireSecretEnv('PIX_KEY');
+  const qrCodeFile = process.env.PIX_QRCODE_FILE?.trim()
+    || path.join(__dirname, '../novo design/QR Code Pix Oficial.jpeg');
 
-    // Verificar se arquivo existe
-    if (!fs.existsSync(QRCODE_FILE)) {
-        console.error(`❌ Arquivo não encontrado: ${QRCODE_FILE}`);
-        return;
-    }
+  if (!fs.existsSync(qrCodeFile)) {
+    throw new Error(`Arquivo de QR Code não encontrado: ${qrCodeFile}`);
+  }
 
-    // Apenas desenvolvimento por enquanto (produção precisa da chave correta)
-    await uploadAndConfigure(databases[0]);
+  const ext = path.extname(qrCodeFile).toLowerCase();
+  const contentType = MIME_BY_EXT[ext];
+  if (!contentType) {
+    throw new Error(`Formato não permitido (${ext}). Use .png, .jpg, .jpeg ou .webp.`);
+  }
 
-    console.log('\n✨ Configuração concluída!');
-    console.log('🔄 Recarregue a página /apoiar para ver as mudanças.');
+  const stats = fs.statSync(qrCodeFile);
+  if (stats.size <= 0 || stats.size > MAX_BYTES) {
+    throw new Error(`Tamanho de arquivo inválido (${stats.size} bytes). Limite máximo: ${MAX_BYTES} bytes.`);
+  }
+
+  const supabase = createClient(supabaseUrl, serviceRoleKey);
+  const fileBuffer = fs.readFileSync(qrCodeFile);
+  const fileName = `pix-qrcode-oficial-${Date.now()}${ext}`;
+  const filePath = `qrcodes/${fileName}`;
+
+  const { error: uploadError } = await supabase.storage
+    .from('assets')
+    .upload(filePath, fileBuffer, {
+      contentType,
+      cacheControl: '3600',
+      upsert: false,
+    });
+
+  if (uploadError) {
+    throw new Error(`Erro no upload: ${uploadError.message}`);
+  }
+
+  const { data } = supabase.storage.from('assets').getPublicUrl(filePath);
+  const publicUrl = data.publicUrl;
+
+  const { error: settingsError } = await supabase.from('site_settings').upsert(
+    [
+      { key: 'pix_key', value: pixKey, updated_at: new Date().toISOString() },
+      { key: 'pix_qrcode_url', value: publicUrl, updated_at: new Date().toISOString() },
+    ],
+    { onConflict: 'key' }
+  );
+
+  if (settingsError) {
+    await supabase.storage.from('assets').remove([filePath]);
+    throw new Error(`Erro ao atualizar site_settings: ${settingsError.message}`);
+  }
+
+  console.log(`QR Code publicado com sucesso: ${publicUrl}`);
 }
 
-main();
+main().catch((error) => {
+  console.error('Erro ao publicar QR Code:', error.message);
+  process.exit(1);
+});

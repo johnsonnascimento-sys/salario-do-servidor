@@ -1,71 +1,79 @@
-// Script para criar bucket de storage no Supabase
-// Execute com: node scripts/setup-storage.mjs
-
-import pg from 'pg';
-const { Client } = pg;
-
-const databases = [
-    {
-        name: 'Desenvolvimento',
-        connectionString: 'postgresql://postgres:REDACTED_DB_PASSWORD@db.fdzuykiwqzzmlzjtnbfi.supabase.co:5432/postgres'
-    },
-    {
-        name: 'Produção',
-        connectionString: 'postgresql://postgres:REDACTED_DB_PASSWORD@db.govzmfpwrbsmqgzjtfmt.supabase.co:5432/postgres'
-    }
-];
+// Script administrativo sincronizado com a migration P0 para configurar o bucket assets.
+// Requer variável de ambiente: DATABASE_URL (nunca hardcoded no Git).
+import { createPgClient } from './lib/pg-client.mjs';
 
 const SQL = `
--- Criar bucket de assets se não existir
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-VALUES ('assets', 'assets', true, 5242880, ARRAY['image/png', 'image/jpeg', 'image/gif', 'image/webp'])
-ON CONFLICT (id) DO UPDATE SET public = true;
+VALUES ('assets', 'assets', true, 2097152, ARRAY['image/png', 'image/jpeg', 'image/webp'])
+ON CONFLICT (id) DO UPDATE SET
+  public = true,
+  file_size_limit = 2097152,
+  allowed_mime_types = ARRAY['image/png', 'image/jpeg', 'image/webp'];
 
--- Política para permitir leitura pública
 DROP POLICY IF EXISTS "Public read access" ON storage.objects;
-CREATE POLICY "Public read access" ON storage.objects
-  FOR SELECT USING (bucket_id = 'assets');
-
--- Política para permitir upload por usuários autenticados
 DROP POLICY IF EXISTS "Authenticated upload" ON storage.objects;
-CREATE POLICY "Authenticated upload" ON storage.objects
-  FOR INSERT WITH CHECK (bucket_id = 'assets' AND auth.role() = 'authenticated');
-
--- Política para permitir update por usuários autenticados
 DROP POLICY IF EXISTS "Authenticated update" ON storage.objects;
-CREATE POLICY "Authenticated update" ON storage.objects
-  FOR UPDATE USING (bucket_id = 'assets' AND auth.role() = 'authenticated');
+DROP POLICY IF EXISTS assets_qrcodes_admin_select ON storage.objects;
+DROP POLICY IF EXISTS assets_qrcodes_admin_insert ON storage.objects;
+DROP POLICY IF EXISTS assets_qrcodes_admin_update ON storage.objects;
+DROP POLICY IF EXISTS assets_qrcodes_admin_delete ON storage.objects;
+
+CREATE POLICY assets_qrcodes_admin_select ON storage.objects
+  FOR SELECT TO authenticated
+  USING (
+    bucket_id = 'assets'
+    AND public.is_admin_user()
+    AND name ~* '^qrcodes/[a-z0-9][a-z0-9._-]*\\.(png|jpe?g|webp)$'
+    AND name NOT LIKE '%..%'
+  );
+
+CREATE POLICY assets_qrcodes_admin_insert ON storage.objects
+  FOR INSERT TO authenticated
+  WITH CHECK (
+    bucket_id = 'assets'
+    AND public.is_admin_user()
+    AND name ~* '^qrcodes/[a-z0-9][a-z0-9._-]*\\.(png|jpe?g|webp)$'
+    AND name NOT LIKE '%..%'
+  );
+
+CREATE POLICY assets_qrcodes_admin_update ON storage.objects
+  FOR UPDATE TO authenticated
+  USING (
+    bucket_id = 'assets'
+    AND public.is_admin_user()
+    AND name ~* '^qrcodes/[a-z0-9][a-z0-9._-]*\\.(png|jpe?g|webp)$'
+    AND name NOT LIKE '%..%'
+  )
+  WITH CHECK (
+    bucket_id = 'assets'
+    AND public.is_admin_user()
+    AND name ~* '^qrcodes/[a-z0-9][a-z0-9._-]*\\.(png|jpe?g|webp)$'
+    AND name NOT LIKE '%..%'
+  );
+
+CREATE POLICY assets_qrcodes_admin_delete ON storage.objects
+  FOR DELETE TO authenticated
+  USING (
+    bucket_id = 'assets'
+    AND public.is_admin_user()
+    AND name ~* '^qrcodes/[a-z0-9][a-z0-9._-]*\\.(png|jpe?g|webp)$'
+    AND name NOT LIKE '%..%'
+  );
 `;
 
-async function setupStorage(db) {
-    const client = new Client({
-        connectionString: db.connectionString,
-        ssl: { rejectUnauthorized: false }
-    });
-
-    try {
-        console.log(`\n🔄 Conectando ao banco ${db.name}...`);
-        await client.connect();
-        console.log(`✅ Conectado!`);
-
-        console.log(`📝 Criando bucket de storage...`);
-        await client.query(SQL);
-        console.log(`✅ Bucket 'assets' configurado com sucesso!`);
-    } catch (error) {
-        console.error(`❌ Erro no banco ${db.name}:`, error.message);
-    } finally {
-        await client.end();
-    }
-}
-
 async function main() {
-    console.log('🚀 Configurando Storage nos bancos Supabase...\n');
-
-    for (const db of databases) {
-        await setupStorage(db);
-    }
-
-    console.log('\n✨ Configuração concluída!');
+  const { client, host } = createPgClient('DATABASE_URL');
+  try {
+    console.log(`Conectando ao banco (${host})...`);
+    await client.connect();
+    await client.query(SQL);
+    console.log("Bucket 'assets' e políticas admin-only configurados com sucesso.");
+  } finally {
+    await client.end();
+  }
 }
 
-main();
+main().catch((error) => {
+  console.error('Erro ao configurar Storage:', error.message);
+  process.exit(1);
+});
