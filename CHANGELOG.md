@@ -1,3 +1,9 @@
+## Encerramento do Item 06 (limpeza completa do histórico do Git) — 07/12/2026
+
+- Remove o arquivo obsoleto `src/utils/auth/admin.ts` (sem chamadores) e a referência literal em `scripts/test-p1-security.mjs` antes da reescrita do histórico.
+- Reescreve todos os commits das 13 branches (`main` e 12 branches anteriores) via `git-filter-repo` com backup prévio em bundle verificado, removendo `.env.local`, credenciais PostgreSQL, tokens JWT, senha fixa legada e dados pessoais reais das migrations históricas.
+- Publica o histórico limpo no remoto (`force push --all`), expira `reflog`/`gc` localmente e confirma `0` ocorrências em varredura completa (`--all`) + suíte P0/P1/P2/exports/typecheck/audit aprovada.
+
 ## Encerramento do Item 01 (rotação da senha do PostgreSQL e remoção do secret) — 07/12/2026
 
 - Registra a conclusão do **Item 01** em `src/docs/PLANO_SEGURANCA.md`: senha de produção rotacionada em `govzmfpwrbsmqgzjtfmt`, `DATABASE_URL` removido de *Actions secrets* no GitHub, ausência confirmada de `.env.local` local e de projeto dev `fdzuykiwqzzmlzjtnbfi`, além de verificação limpa em `pg_stat_activity`.
