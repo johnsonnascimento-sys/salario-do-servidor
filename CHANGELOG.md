@@ -10,6 +10,7 @@
   - Remove a exposição de `process.env.API_KEY` e `process.env.GEMINI_API_KEY` de `vite.config.ts` (bundle `dist/` auditado sem marcadores de segredo).
   - Suspende o cron automático em `.github/workflows/daily_seed.yml`, restringe `permissions: contents: read`, fixa actions por SHA completo em `daily_seed.yml` e `calculator_modules.yml`, usa `npm ci --ignore-scripts`, passa inputs exclusivamente por `env:` e protege segredos via `environment: seed`.
   - Endurece `scripts/daily_seed.mjs`, `scripts/lib/pg-client.mjs`, `scripts/migrate.ts`, `scripts/migrate_prod.ts`, `scripts/seed_prod.ts`, `scripts/inspect_db_value.js`, `scripts/verify_and_migrate.js` (TLS estrito + verificação de host `EXPECTED_DB_HOST` + validação estrita de entradas), desabilita o legado `scripts/run-migration.js` e adiciona a suíte `scripts/test-p2-security.mjs`.
+- Registra a confirmação independente da chave Pix pelo titular em `src/docs/PLANO_SEGURANCA.md` (Item 02 concluído nas caixas de verificação, restando apenas o teste da matriz de aceite em homologação).
 - Atualiza `src/docs/PLANO_SEGURANCA.md` com as entregas de P2, comparativo de auditoria e pendências operacionais em ambiente.
 
 ## Endurecimento P1 de segurança (Auth, RLS, RPCs, MFA e privacidade local) — 07/12/2026
