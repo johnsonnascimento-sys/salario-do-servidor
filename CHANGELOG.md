@@ -1,5 +1,6 @@
 ## Ativação estrita de MFA administrativo (`aal2`) e validação ao vivo da CSP — 07/12/2026
 
+- Registra que os dois administradores validaram o login com o segundo fator (TOTP) após a ativação de `aal2` estrito (Item 04 concluído em código, banco e acesso).
 - Confirma `2/2` administradores habilitados com fator TOTP verificado em produção e aplica `supabase/migrations/20261207235900_p1_enforce_strict_admin_aal2.sql` em `govzmfpwrbsmqgzjtfmt`, tornando `aal2` obrigatório em `public.is_admin_user()` (Item 04).
 - Valida o deploy `466ee5e` em `https://www.salariodoservidor.com.br` com `Content-Security-Policy` efetiva ativa, `Report-Only` ausente e zero bloqueios ou falhas visuais/funcionais (Item 11 concluído).
 - Atualiza `src/docs/PLANO_SEGURANCA.md`.
