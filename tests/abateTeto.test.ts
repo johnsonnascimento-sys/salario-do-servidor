@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import React from 'react';
 import { act, create } from 'react-test-renderer';
-import * as XLSX from 'xlsx';
+import { readXlsxWorkbook } from './helpers/readXlsxWorkbook';
 import { INITIAL_STATE, type CalculatorState, type CourtConfig } from '../src/types';
 import { mapStateToAgencyParams } from '../src/services/agency/adapters/stateToParams';
 import { AgencyCalculationEngine } from '../src/services/agency/engine/AgencyCalculationEngine';
@@ -230,10 +230,10 @@ test('holerite e exportações registram o abate uma vez, com memória e bloquei
         const pdfText = Buffer.from(await pdf.blob.arrayBuffer()).toString('latin1');
         assert.match(pdfText, /Memória do abate-teto/);
         assert.match(pdfText, /Base de RPPS após o abate/);
-        const workbook = XLSX.read(await excel.blob.arrayBuffer());
+        const workbook = readXlsxWorkbook(await excel.blob.arrayBuffer());
         const audit = workbook.Sheets['Memória do abate-teto'];
         assert.ok(audit);
-        assert.match(JSON.stringify(XLSX.utils.sheet_to_json(audit, { header: 1 })), /1\.633,81/);
+        assert.match(JSON.stringify(audit), /1\.633,81/);
 
         current = input({ funcao: 'fc1', pssSobreFC: false });
         await act(async () => { tree.update(React.createElement(Probe)); });

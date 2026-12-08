@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import * as XLSX from 'xlsx';
+import { readXlsxWorkbook } from './helpers/readXlsxWorkbook';
 import { exportToExcel, exportToPDF } from '../src/services/exportService';
 import { INITIAL_STATE } from '../src/types';
 import type { PensionMemory } from '../src/types/pension';
@@ -19,11 +19,11 @@ test('XLSX keeps payroll totals and a separate audit sheet with informational ex
  exportToExcel(state, rows, null);
  const [file] = (globalThis as any).__pensionFiles;
  assert.match(file.name, /\.xlsx$/);
- const workbook = XLSX.read(await file.blob.arrayBuffer(), { type: 'array' });
+ const workbook = readXlsxWorkbook(await file.blob.arrayBuffer());
  assert.deepEqual(workbook.SheetNames, ['Holerite', 'Memória previdenciária']);
- const payroll = XLSX.utils.sheet_to_json(workbook.Sheets.Holerite, { header: 1 }) as any[][];
+ const payroll = workbook.Sheets.Holerite;
  assert.deepEqual(payroll.find(row => row[1] === 'TOTAL'), ['', 'TOTAL', 9000, 340]);
- const audit = XLSX.utils.sheet_to_json(workbook.Sheets['Memória previdenciária'], { header: 1 }) as any[][];
+ const audit = workbook.Sheets['Memória previdenciária'];
  assert.equal(audit.find(row => row[0] === 'Pagamento externo (informativo)')?.[1], 150);
  assert.equal(audit.find(row => row[0] === 'Patrocínio (informativo)')?.[1], 340);
 });
@@ -54,8 +54,8 @@ test('linked historical allocation and provenance survive XLSX and PDF export wi
  (globalThis as any).__pensionFiles = [];
  exportToExcel(exportedState, rows, null);
  const [file] = (globalThis as any).__pensionFiles;
- const workbook = XLSX.read(await file.blob.arrayBuffer(), { type: 'array' });
- const audit = XLSX.utils.sheet_to_json(workbook.Sheets['Memória previdenciária'], { header: 1 }) as any[][];
+ const workbook = readXlsxWorkbook(await file.blob.arrayBuffer());
+ const audit = workbook.Sheets['Memória previdenciária'];
  assert.ok(audit.some(([label, value]) => label === 'Rubrica vinculada (ID)' && value === 'historica'));
  assert.ok(audit.some(([label, value]) => label === 'Valor distribuído na competência' && value === 1000));
  assert.ok(audit.some(([label, value]) => label === 'Regra histórica utilizada' && value === 'rule-original'));
@@ -82,8 +82,8 @@ test('URP provenance survives real PDF and XLSX exports; old memories remain rea
  assert.equal(buildPensionAuditRows(linked).filter(([label]) => label === 'Fonte da URP').length, 2);
  (globalThis as any).__pensionFiles = [];
  exportToExcel({ ...state, pensionMemory: linked }, rows, null);
- const workbook = XLSX.read(await (globalThis as any).__pensionFiles[0].blob.arrayBuffer(), { type: 'array' });
- const audit = XLSX.utils.sheet_to_json(workbook.Sheets['Memória previdenciária'], { header: 1 }) as any[][];
+ const workbook = readXlsxWorkbook(await (globalThis as any).__pensionFiles[0].blob.arrayBuffer());
+ const audit = workbook.Sheets['Memória previdenciária'];
  assert.ok(audit.some(([label, value]) => label === 'Remuneração mínima em URP' && value === 2058.30));
  assert.ok(audit.some(([label, value]) => label === 'Fonte da URP' && value === reference.fonte));
  (globalThis as any).__pensionFiles = [];

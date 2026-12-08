@@ -11,7 +11,7 @@ import { hydrateCalculatorState, stripCalculatedFieldsFromCalculatorState } from
 import { exportToPDF, exportToExcel } from '../src/services/exportService';
 import { PresetInstanceCard } from '../src/components/Calculator/PresetInstanceCard';
 import { TransportIndemnityCard } from '../src/components/Calculator/cards/TransportIndemnityCard';
-import * as XLSX from 'xlsx';
+import { readXlsxWorkbook } from './helpers/readXlsxWorkbook';
 
 const transport: TransportIndemnityConfig = {
   enabled: true, divisor: 20, transitionPolicy: 'latest_in_month',
@@ -626,8 +626,8 @@ test('transporte CJF: exportação preserva mês de serviço, pagamento e alerta
   assert(pdfText.includes('01/01/2026 a 20/01/2026'));
   assert(pdfText.includes('30/12/2025'));
   assert(pdfText.includes('01/2026') || pdfText.includes('Janeiro/2026') || pdfText.includes('2.391,30'));
-  const book = XLSX.read(await excelFile.blob.arrayBuffer());
-  const data = XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]], { header: 1 });
+  const book = readXlsxWorkbook(await excelFile.blob.arrayBuffer());
+  const data = book.Sheets[book.SheetNames[0]];
   assert(data.some(row => Array.isArray(row) && row.includes('01/01/2026 a 20/01/2026')));
   assert(data.some(row => Array.isArray(row) && row.includes('30/12/2025')));
   assert(data.some(row => Array.isArray(row) && row.includes(memory.amount)));
