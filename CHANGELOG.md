@@ -1,3 +1,8 @@
+## Validação da Matriz de Aceite (`24/24`), Auth (Item 08) e Security Advisor — 07/12/2026
+
+- Adiciona `supabase/tests/acceptance_matrix_rollback.sql` e executa a Matriz de Aceite completa no projeto de produção (`govzmfpwrbsmqgzjtfmt`) em transação única com rollback automático (`MATRIX_ALL_PASSED: 24/24 checks verified`, `residual_matrix_users = 0`), validando os 6 perfis (`anon`, usuário ativo A, usuário ativo B, conta suspensa, admin `aal1` e admin `aal2`) e o hook `hook_before_user_created`.
+- Revalida `Authentication -> Rate Limits`, `Attack Protection` e `Security Advisor` (`0` erros, `16` avisos vs `25` originais) e documenta formalmente em `src/docs/PLANO_SEGURANCA.md` as mitigações e o prazo da exceção de `Leaked Password Protection` (restrito ao plano Pro+).
+
 ## Ativação estrita de MFA administrativo (`aal2`) e validação ao vivo da CSP — 07/12/2026
 
 - Registra que os dois administradores validaram o login com o segundo fator (TOTP) após a ativação de `aal2` estrito (Item 04 concluído em código, banco e acesso).
