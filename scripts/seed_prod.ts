@@ -1,8 +1,8 @@
 
-import { createClient } from '@supabase/supabase-js';
 import pg from 'pg';
 import fs from 'fs';
 import path from 'path';
+import { getPgSslConfig, assertDatabaseTargetHost } from './lib/pg-client.mjs';
 
 // Use same values as Dev
 const BASES_2025 = {
@@ -109,8 +109,11 @@ if (!connectionString) {
     process.exit(1);
 }
 
+assertDatabaseTargetHost(new URL(connectionString).hostname);
+
 const client = new pg.Pool({
     connectionString: connectionString,
+    ssl: getPgSslConfig(),
 });
 
 async function seed() {

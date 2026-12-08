@@ -1,3 +1,17 @@
+## Endurecimento P2 de segurança (Dependências, HTTP headers, Vite e Automação) — 07/12/2026
+
+- **Item 10 (Dependências e exportações):**
+  - Remove o pacote vulnerável `xlsx` e introduz gerador OOXML síncrono próprio em `src/utils/xlsxWriter.ts` usando `fflate@^0.8.4`.
+  - Atualiza `jspdf` para `^4.2.1`, `jspdf-autotable` para `^5.0.9` (migrado para chamada funcional `autoTable(doc, ...)` em `src/services/exportService.ts`) e `react-router-dom` para `^7.18.7`, zerando vulnerabilidades em produção (`npm audit --omit=dev`: `9 → 0`; total incl. dev: `20 → 2` restritas a `vite`/`esbuild` de build local).
+  - Atualiza `scripts/test-export-files.mjs` para leitura via `fflate` e cobertura de escaping XML/acentos e ajusta resolução ESM (`module-sync`) nos 3 scripts SSR que importam `react-router-dom`.
+- **Item 11 (Cabeçalhos HTTP e CSP):**
+  - Configura em `vercel.json` os cabeçalhos `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `Content-Security-Policy` (`frame-ancestors 'none'; object-src 'none'; base-uri 'self'`) e `Content-Security-Policy-Report-Only`, preservando o rewrite SPA.
+- **Item 12 (Vite, scripts e GitHub Actions):**
+  - Remove a exposição de `process.env.API_KEY` e `process.env.GEMINI_API_KEY` de `vite.config.ts` (bundle `dist/` auditado sem marcadores de segredo).
+  - Suspende o cron automático em `.github/workflows/daily_seed.yml`, restringe `permissions: contents: read`, fixa actions por SHA completo em `daily_seed.yml` e `calculator_modules.yml`, usa `npm ci --ignore-scripts`, passa inputs exclusivamente por `env:` e protege segredos via `environment: seed`.
+  - Endurece `scripts/daily_seed.mjs`, `scripts/lib/pg-client.mjs`, `scripts/migrate.ts`, `scripts/migrate_prod.ts`, `scripts/seed_prod.ts`, `scripts/inspect_db_value.js`, `scripts/verify_and_migrate.js` (TLS estrito + verificação de host `EXPECTED_DB_HOST` + validação estrita de entradas), desabilita o legado `scripts/run-migration.js` e adiciona a suíte `scripts/test-p2-security.mjs`.
+- Atualiza `src/docs/PLANO_SEGURANCA.md` com as entregas de P2, comparativo de auditoria e pendências operacionais em ambiente.
+
 ## Endurecimento P1 de segurança (Auth, RLS, RPCs, MFA e privacidade local) — 07/12/2026
 
 - Aplica e verifica em produção (`supabase/migrations/20261207230000_p1_security_hardening_auth_rls_and_rpcs.sql`):

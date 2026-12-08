@@ -1,22 +1,19 @@
-import fs from 'fs';
-import path from 'path';
-import pg from 'pg';
-import { fileURLToPath } from 'url';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createPgClient } from './lib/pg-client.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const envPath = path.resolve(__dirname, '../.env.local');
-const envContent = fs.readFileSync(envPath, 'utf-8');
-const match = envContent.match(/DATABASE_URL="([^"]+)"/);
-
-if (!match) {
-    console.error('DATABASE_URL not found in .env.local');
-    process.exit(1);
+if (!process.env.DATABASE_URL && fs.existsSync(envPath)) {
+    const envContent = fs.readFileSync(envPath, 'utf-8');
+    const match = envContent.match(/^DATABASE_URL=["']?([^"'\r\n]+)["']?/m);
+    if (match) process.env.DATABASE_URL = match[1].trim();
 }
 
-const connectionString = match[1];
-const client = new pg.Client({ connectionString });
+const { client } = createPgClient('DATABASE_URL');
 
 async function run() {
     try {
@@ -35,9 +32,7 @@ async function run() {
             const row = res.rows[0];
             console.log('Type in DB:', row.type);
             console.log('Value type in JS:', typeof row.config_value);
-            // console.log('Value content:', JSON.stringify(row.config_value, null, 2));
 
-            // Check deep access
             if (row.config_value && row.config_value.analista) {
                 console.log('Includes A1:', Object.keys(row.config_value.analista).includes('A1'));
                 console.log('Value A1:', row.config_value.analista['A1']);
@@ -45,10 +40,9 @@ async function run() {
                 console.log('Cannot access analista property!');
             }
         }
-
-
     } catch (err) {
-        console.error('Error:', err);
+        console.error('Error:', err.message);
+        process.exitCode = 1;
     } finally {
         await client.end();
     }

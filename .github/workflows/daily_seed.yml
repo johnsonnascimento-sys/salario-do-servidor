@@ -1,58 +1,76 @@
 name: Daily Seed – Salário do Servidor
 
 on:
-  # Executa todo dia às 06:00 UTC = 03:00 Brasília (UTC-3)
-  schedule:
-    - cron: "0 6 * * *"
-
-  # Permite rodar manualmente pelo GitHub (aba Actions → Run workflow)
+  # Agendamento automático suspenso em 07/12/2026 (Item 12 do PLANO_SEGURANCA.md):
+  # sem necessidade em produção; execução permitida somente por despacho manual controlado.
   workflow_dispatch:
     inputs:
       n_records:
-        description: "Quantidade de registros a inserir"
+        description: "Quantidade de registros ocultos a inserir (1 a 20)"
         required: false
         default: "5"
       only_clean:
-        description: "Apenas limpar (sem inserir)? (true/false)"
+        description: "Apenas limpar registros daily_seed antigos?"
         required: false
-        default: "false"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
 
 jobs:
   seed:
-    name: Inserir e limpar dados de seed
+    name: Manutenção manual de seeds
     runs-on: ubuntu-latest
+    environment: seed
     timeout-minutes: 10
 
     steps:
       - name: Checkout do repositório
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Configurar Node.js 20
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "20"
           cache: "npm"
 
-      - name: Instalar dependências (pg)
-        run: npm install --ignore-scripts
-        # Instala apenas o necessário (pg já está no devDependencies)
+      - name: Instalar dependências de forma reprodutível
+        run: npm ci --ignore-scripts
 
-      - name: Executar seed diário
+      - name: Executar rotina validada
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          EXPECTED_DB_HOST: ${{ vars.EXPECTED_DB_HOST }}
+          N_RECORDS: ${{ inputs.n_records }}
+          ONLY_CLEAN: ${{ inputs.only_clean }}
         run: |
-          ARGS=""
-          if [ "${{ github.event.inputs.n_records }}" != "" ]; then
-            ARGS="--n ${{ github.event.inputs.n_records }}"
+          if [ "$ONLY_CLEAN" != "true" ] && [ "$ONLY_CLEAN" != "false" ]; then
+            echo "Entrada only_clean inválida." >&2
+            exit 1
           fi
-          if [ "${{ github.event.inputs.only_clean }}" = "true" ]; then
-            ARGS="--only-clean"
+          if [ "$ONLY_CLEAN" = "true" ]; then
+            node scripts/daily_seed.mjs --only-clean
+          else
+            case "$N_RECORDS" in
+              ''|*[!0-9]*)
+                echo "Entrada n_records inválida." >&2
+                exit 1
+                ;;
+            esac
+            if [ "$N_RECORDS" -lt 1 ] || [ "$N_RECORDS" -gt 20 ]; then
+              echo "Entrada n_records fora da faixa permitida (1..20)." >&2
+              exit 1
+            fi
+            node scripts/daily_seed.mjs --n "$N_RECORDS"
           fi
-          node scripts/daily_seed.mjs $ARGS
 
       - name: Resumo do job
         if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
-          echo "### Seed Diário – $(date '+%d/%m/%Y %H:%M UTC')" >> $GITHUB_STEP_SUMMARY
-          echo "- **Status:** ${{ job.status }}" >> $GITHUB_STEP_SUMMARY
-          echo "- **Trigger:** ${{ github.event_name }}" >> $GITHUB_STEP_SUMMARY
+          echo "### Rotina Seed – $(date '+%d/%m/%Y %H:%M UTC')" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Status:** $JOB_STATUS" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Trigger:** $EVENT_NAME" >> "$GITHUB_STEP_SUMMARY"

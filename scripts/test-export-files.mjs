@@ -1,8 +1,68 @@
 // Exercise the real PDF/XLSX generators. Only the browser download sink is
 // replaced, so this checks the produced bytes rather than a click or filename.
 import assert from 'node:assert/strict';
+import { unzipSync, strFromU8 } from 'fflate';
 import { createServer } from 'vite';
-import * as XLSX from 'xlsx';
+
+function decodeXmlEntities(text) {
+    return text
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&quot;/g, '"')
+        .replace(/&apos;/g, "'")
+        .replace(/&amp;/g, '&');
+}
+
+function colRefToIndex(colRef) {
+    let idx = 0;
+    for (const ch of colRef) {
+        idx = idx * 26 + (ch.charCodeAt(0) - 64);
+    }
+    return idx - 1;
+}
+
+function parseWorksheetRows(xml) {
+    const rows = [];
+    const rowRe = /<row r="(\d+)">([\s\S]*?)<\/row>/g;
+    let rowMatch;
+    while ((rowMatch = rowRe.exec(xml)) !== null) {
+        const row = [];
+        const cellRe = /<c r="([A-Z]+)\d+"([^>]*)>([\s\S]*?)<\/c>/g;
+        let cellMatch;
+        while ((cellMatch = cellRe.exec(rowMatch[2])) !== null) {
+            const colIdx = colRefToIndex(cellMatch[1]);
+            const attrs = cellMatch[2];
+            const inner = cellMatch[3];
+            if (/t="inlineStr"/.test(attrs)) {
+                const tMatch = inner.match(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/);
+                row[colIdx] = tMatch ? decodeXmlEntities(tMatch[1]) : '';
+            } else if (/t="n"/.test(attrs)) {
+                const vMatch = inner.match(/<v>([\s\S]*?)<\/v>/);
+                row[colIdx] = vMatch ? Number(vMatch[1]) : NaN;
+            }
+        }
+        rows.push(row);
+    }
+    return rows;
+}
+
+function readXlsxWorkbook(bytes) {
+    const entries = unzipSync(bytes);
+    const workbookXml = strFromU8(entries['xl/workbook.xml']);
+    const SheetNames = [];
+    const Sheets = {};
+    const sheetRe = /<sheet name="([^"]+)" sheetId="(\d+)"/g;
+    let match;
+    let index = 1;
+    while ((match = sheetRe.exec(workbookXml)) !== null) {
+        const name = decodeXmlEntities(match[1]);
+        const sheetXml = strFromU8(entries[`xl/worksheets/sheet${index}.xml`]);
+        SheetNames.push(name);
+        Sheets[name] = parseWorksheetRows(sheetXml);
+        index += 1;
+    }
+    return { SheetNames, Sheets };
+}
 
 const downloads = [];
 globalThis.__exportFilesTest = (blob, filename) => downloads.push({ blob, filename });
@@ -20,6 +80,7 @@ try {
     const { exportToPDF, exportToExcel } = await server.ssrLoadModule('/src/services/exportService.ts');
     const state = { ...INITIAL_STATE, nome: 'VALIDACAO DE EXPORTACAO', mesRef: 'NOVEMBRO', anoRef: 2026,
         totalBruto: 1350, totalDescontos: 125, liquido: 1225,
+        observacoes: 'AÇÃO & PREVIDÊNCIA <13º> "REFERÊNCIA"',
         occupationalPayMemory: { status: 'ready', code: 'insalubridade', modality: 'medium', amount: 300,
             label: 'ADICIONAL DE INSALUBRIDADE', link: 'external', tax: 'mensal', competence: '2026-11',
             inputBase: 12000, incomeTaxSource: 'Fonte IR teste', irMensal: 60,
@@ -61,20 +122,22 @@ try {
     assert(pdfContent.includes('INSTRUTORIA TESTE') && pdfContent.includes('Fonte GECC 31'), 'PDF preserves GECC memory');
     assert(pdfContent.includes('ADICIONAL DE INSALUBRIDADE') && pdfContent.includes('Fonte C13 teste'));
     assert(pdfContent.includes('%%EOF'), 'PDF must have a complete trailer.');
+    assert(pdfContent.includes('/Count '), 'PDF must include multi-page catalog.');
     const excelBytes = new Uint8Array(await excel.blob.arrayBuffer());
-    const workbook = XLSX.read(excelBytes, { type: 'array' });
-    const occupationalCells = XLSX.utils.sheet_to_json(workbook.Sheets['Memória Insalubridade'], { header: 1 });
+    const workbook = readXlsxWorkbook(excelBytes);
+    const occupationalCells = workbook.Sheets['Memória Insalubridade'];
     assert(occupationalCells.some(row => row[0] === 'Percentual aplicado' && row[1] === '10%'));
     assert(occupationalCells.some(row => row[0] === 'Fonte da tabela salarial' && row[1] === 'Fonte C13 teste'));
     assert(workbook.SheetNames.includes('Memória GECC'));
-    const geccCells = XLSX.utils.sheet_to_json(workbook.Sheets['Memória GECC'], { header: 1 });
+    const geccCells = workbook.Sheets['Memória GECC'];
     assert(geccCells.some(row => row[1]?.includes?.('INSTRUTORIA TESTE')));
     assert(geccCells.some(row => row[1] === 'Fonte referencia 3887'));
     assert(workbook.SheetNames.includes('Memória IR-EA'));
-    const memoryCells = XLSX.utils.sheet_to_json(workbook.Sheets['Memória IR-EA'], { header: 1 });
+    const memoryCells = workbook.Sheets['Memória IR-EA'];
     assert(memoryCells.some(row => row[0] === 'Número de meses (NM)' && row[1] === '2'));
     assert(memoryCells.some(row => row[1]?.includes?.('Documento EA 123')));
-    const cells = XLSX.utils.sheet_to_json(workbook.Sheets.Holerite, { header: 1 });
+    const cells = workbook.Sheets.Holerite;
+    assert(cells.some(row => row[0] === 'OBS:' && row[1] === 'AÇÃO & PREVIDÊNCIA <13º> "REFERÊNCIA"'));
     assert(cells.some(row => row[0] === 'ALERTA DE VIGÊNCIA:' && row[1] === 'ALERTA TESTE DE VIGENCIA'));
     assert(cells.some(row => row[1] === 'CREDITO TESTE' && row[2] === 1100));
     assert(cells.some(row => row[1] === 'DESCONTO TESTE' && row[3] === 100));
@@ -93,12 +156,12 @@ try {
     exportToExcel(unified, unifiedRows, null, { filename: 'unified-13' });
     const auditPdf = Buffer.from(await downloads[2].blob.arrayBuffer()).toString('latin1');
     assert(auditPdf.includes('demo-first / grupo:cargo'), 'PDF retains original payment links');
-    const auditWorkbook = XLSX.read(new Uint8Array(await downloads[3].blob.arrayBuffer()), { type: 'array' });
+    const auditWorkbook = readXlsxWorkbook(new Uint8Array(await downloads[3].blob.arrayBuffer()));
     assert(auditWorkbook.SheetNames.includes('Memória do 13º'));
     assert(!auditWorkbook.SheetNames.includes('Memória Insalubridade'));
-    const auditCells = XLSX.utils.sheet_to_json(auditWorkbook.Sheets['Memória do 13º'], { header: 1 });
+    const auditCells = auditWorkbook.Sheets['Memória do 13º'];
     assert(auditCells.some(row => row[0] === 'Identificador / vínculo' && row[1] === 'demo-first / grupo:cargo'));
-    const unifiedCells = XLSX.utils.sheet_to_json(auditWorkbook.Sheets.Holerite, { header: 1 });
+    const unifiedCells = auditWorkbook.Sheets.Holerite;
     for (const row of unifiedRows) assert.equal(unifiedCells.filter(cell => cell[1] === row.label).length, 1);
     assert(unifiedCells.some(row => row[1] === 'TOTAL' && row[2] === 2000 && row[3] === 1000));
     const commission = { ...INITIAL_STATE, totalBruto: 1776.07, totalDescontos: 0, liquido: 1776.07,
@@ -112,11 +175,11 @@ try {
     const commissionPdf = Buffer.from(await downloads[4].blob.arrayBuffer()).toString('latin1');
     assert(commissionPdf.includes('FUNCAO COMISSIONADA - FC3'));
     assert(commissionPdf.includes('Lei 11.416/2006'));
-    const commissionWorkbook = XLSX.read(new Uint8Array(await downloads[5].blob.arrayBuffer()), { type: 'array' });
-    const commissionAudit = XLSX.utils.sheet_to_json(commissionWorkbook.Sheets['Memória de CJ-FC'], { header: 1 });
+    const commissionWorkbook = readXlsxWorkbook(new Uint8Array(await downloads[5].blob.arrayBuffer()));
+    const commissionAudit = commissionWorkbook.Sheets['Memória de CJ-FC'];
     assert(commissionAudit.some(row => row[0] === 'Pagador da remuneração de origem' && row[1] === 'Órgão de origem'));
     assert(commissionAudit.some(row => row[1] === 'Tabela oficial de IRRF 2026'));
-    const commissionPayroll = XLSX.utils.sheet_to_json(commissionWorkbook.Sheets.Holerite, { header: 1 });
+    const commissionPayroll = commissionWorkbook.Sheets.Holerite;
     assert(commissionPayroll.some(row => row[1] === 'LÍQUIDO' && row[3] === 1776.07));
     console.log('Unified thirteenth PDF/XLSX audit memory, unique entries, links and totals verified.');
     const liveState = { ...INITIAL_STATE, totalBruto: 12155.58, totalDescontos: 2744.53, liquido: 9411.05, diariasValorTotal: 225 };
@@ -136,8 +199,8 @@ try {
     assert(livePdf.includes('TOTAL HOLERITE') && livePdf.includes('LÍQUIDO DO HOLERITE'));
     assert(livePdf.includes('TOTAL DIÁRIAS') && livePdf.includes('DIÁRIAS LÍQUIDAS'));
     assert(livePdf.includes('9.186,05') && livePdf.includes('225,00') && livePdf.includes('9.411,05'));
-    const liveWorkbook = XLSX.read(new Uint8Array(await downloads[liveStart + 1].blob.arrayBuffer()), { type: 'array' });
-    const liveCells = XLSX.utils.sheet_to_json(liveWorkbook.Sheets.Holerite, { header: 1 });
+    const liveWorkbook = readXlsxWorkbook(new Uint8Array(await downloads[liveStart + 1].blob.arrayBuffer()));
+    const liveCells = liveWorkbook.Sheets.Holerite;
     assert(liveCells.some(row => row[1] === 'TOTAL HOLERITE' && row[2] === 11930.58 && row[3] === 2744.53));
     assert(liveCells.some(row => row[1] === 'LÍQUIDO DO HOLERITE' && row[3] === 9186.05));
     assert(liveCells.some(row => row[1] === 'TOTAL DIÁRIAS' && row[2] === 250 && row[3] === 25));

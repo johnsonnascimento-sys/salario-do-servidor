@@ -7,8 +7,16 @@ const target = process.env.PENSION_TARGET_PROJECT;
 if (!target || new URL(process.env.VITE_SUPABASE_URL).hostname !== `${target}.supabase.co`) {
   throw new Error('Informe PENSION_TARGET_PROJECT e URL pública correspondente ao projeto revisado.');
 }
-const server = await createServer({ configFile: false, mode: 'production',
-  ssr: { noExternal: ['react-router-dom'] }, server: { middlewareMode: true, hmr: false }, appType: 'custom' });
+const server = await createServer({
+  configFile: false,
+  mode: 'production',
+  ssr: {
+    noExternal: ['react-router-dom', 'react-router'],
+    resolve: { conditions: ['module-sync', 'import', 'module', 'default'] },
+  },
+  server: { middlewareMode: true, hmr: false },
+  appType: 'custom',
+});
 try {
   const seed = JSON.parse(await readFile('supabase/seeds/pju_pension_catalog_2026.json', 'utf8'));
   const { ConfigService } = await server.ssrLoadModule('/src/services/config/ConfigService.ts');

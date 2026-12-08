@@ -1,43 +1,37 @@
-import fs from 'fs';
-import path from 'path';
-import pg from 'pg';
-import { fileURLToPath } from 'url';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createPgClient } from './lib/pg-client.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Read .env.local manually to get DATABASE_URL
 const envPath = path.resolve(__dirname, '../.env.local');
-const envContent = fs.readFileSync(envPath, 'utf-8');
-const match = envContent.match(/DATABASE_URL="([^"]+)"/);
-
-if (!match) {
-    console.error('DATABASE_URL not found in .env.local');
-    process.exit(1);
+if (!process.env.DATABASE_URL && fs.existsSync(envPath)) {
+    const envContent = fs.readFileSync(envPath, 'utf-8');
+    const match = envContent.match(/^DATABASE_URL=["']?([^"'\r\n]+)["']?/m);
+    if (match) process.env.DATABASE_URL = match[1].trim();
 }
 
-const connectionString = match[1];
-const client = new pg.Client({ connectionString });
+const { client, host } = createPgClient('DATABASE_URL');
 
 async function run() {
     try {
         await client.connect();
-        console.log('Connected to database.');
+        console.log(`Connected to database (${host}).`);
 
         const sqlPath = path.resolve(__dirname, '../MANUAL_MIGRATE.sql');
         const sql = fs.readFileSync(sqlPath, 'utf-8');
 
         console.log('Executing migration...');
-        const res = await client.query(sql);
+        await client.query(sql);
         console.log('Migration executed successfully.');
 
-        // Check counts
         const orgCount = await client.query('SELECT count(*) FROM org_config');
-        console.log('Organications in config:', orgCount.rows[0].count);
-
+        console.log('Organizations in config:', orgCount.rows[0].count);
     } catch (err) {
-        console.error('Migration failed:', err);
-        fs.writeFileSync(path.join(__dirname, 'migration_error.log'), JSON.stringify(err, null, 2));
+        console.error('Migration failed:', err.message);
+        process.exitCode = 1;
     } finally {
         await client.end();
     }

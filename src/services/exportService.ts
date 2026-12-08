@@ -6,8 +6,8 @@ import { occupationalPayAuditRows } from '../utils/occupationalPayPresentation';
 import { commissionAuditRows } from '../utils/commissionPresentation';
 import { saveAs } from 'file-saver';
 import { jsPDF } from 'jspdf';
-import 'jspdf-autotable';
-import * as XLSX from 'xlsx';
+import { autoTable } from 'jspdf-autotable';
+import { buildXlsxBytes, type XlsxCellValue, type XlsxSheetInput } from '../utils/xlsxWriter';
 import { CalculatorState, CourtConfig, type TransportIndemnityMemory } from '../types';
 import { formatCurrency } from '../utils/calculations';
 import { formatCalendarRanges } from '../utils/calendarDaySelection';
@@ -53,8 +53,7 @@ const transportMonthlyRows = (months: NonNullable<TransportIndemnityMemory['mont
 });
 
 interface jsPDFWithAutoTable extends jsPDF {
-    autoTable: (options: any) => void;
-    lastAutoTable: { finalY: number };
+    lastAutoTable?: { finalY: number };
 }
 
 const EXPORT_BRAND_NAME = import.meta.env.VITE_EXPORT_BRAND_NAME || 'SIMULADOR DE SALÁRIO';
@@ -122,7 +121,7 @@ export const exportToPDF = (
         ],
     );
 
-    doc.autoTable({
+    autoTable(doc, {
         head: [['TIPO', 'RUBRICA', 'PROVENTOS', 'DESCONTOS']],
         body: tableBody,
         startY: 50,
@@ -141,7 +140,7 @@ export const exportToPDF = (
         }
     });
 
-    const finalY = doc.lastAutoTable.finalY + 10;
+    const finalY = (doc.lastAutoTable?.finalY ?? 60) + 10;
     doc.setFontSize(12);
     doc.setFont('helvetica', 'bold');
     doc.text(`LÍQUIDO A RECEBER: ${formatCurrency(state.liquido)}`, 195, finalY, { align: 'right' });
@@ -182,7 +181,7 @@ export const exportToPDF = (
         doc.setFontSize(12);
         doc.setTextColor(0);
         doc.text('Indenização de Transporte — memória de cálculo', 14, 18);
-        doc.autoTable({
+        autoTable(doc, {
             head: [['Item / Parâmetro', 'Detalhamento']],
             body: transportRows,
             startY: 24,
@@ -195,7 +194,7 @@ export const exportToPDF = (
         doc.setFontSize(12);
         doc.setTextColor(0);
         doc.text('Indenização de Transporte — alerta de vigência', 14, 18);
-        doc.autoTable({ head: [['Alerta da simulação']], body: [[transitionWarning]],
+        autoTable(doc, { head: [['Alerta da simulação']], body: [[transitionWarning]],
             startY: 24, theme: 'grid', styles: { fontSize: 9 }, margin: { bottom: 20 } });
     }
     const occupationalMemories = Array.isArray(state.occupationalPayMemories)
@@ -207,21 +206,21 @@ export const exportToPDF = (
         doc.addPage();
         doc.setFontSize(14);
         doc.text(`Memória de ${memory.status === 'ready' ? memory.label.toLowerCase() : 'adicional ocupacional'}${occupationalMemories.length > 1 ? ` — Instância ${index + 1}` : ''}`, 14, 20);
-        doc.autoTable({ head: [['Campo', 'Valor']], body: occupationalRows, startY: 25,
+        autoTable(doc, { head: [['Campo', 'Valor']], body: occupationalRows, startY: 25,
             styles: { fontSize: 8 }, columnStyles: { 0: { cellWidth: 53 } } });
     });
     const geccRows = geccAuditRows(state);
     if (geccRows.length) {
         doc.addPage(); doc.setFontSize(12); doc.setTextColor(0);
         doc.text('Memória da gratificação por curso ou concurso', 14, 18);
-        doc.autoTable({ head: [['Campo', 'Valor']], body: geccRows,
+        autoTable(doc, { head: [['Campo', 'Valor']], body: geccRows,
             startY: 24, theme: 'grid', styles: { fontSize: 8 }, margin: { bottom: 20 } });
     }
     const thirteenthRows = thirteenthAuditRows(state);
     if (thirteenthRows.length > 0) {
         doc.addPage(); doc.setFontSize(12); doc.setTextColor(0);
         doc.text('Memória do 13º salário', 14, 18);
-        doc.autoTable({ head: [['Campo / Vínculo', 'Valor']], body: thirteenthRows,
+        autoTable(doc, { head: [['Campo / Vínculo', 'Valor']], body: thirteenthRows,
             startY: 24, theme: 'grid', styles: { fontSize: 8 }, margin: { bottom: 20 } });
     }
     const pensionRows = buildPensionAuditRows(state.pensionMemory, state.remunerationModel);
@@ -230,7 +229,7 @@ export const exportToPDF = (
         doc.setFontSize(12);
         doc.setTextColor(0);
         doc.text('Memória previdenciária (informativa)', 14, 18);
-        doc.autoTable({ head: [['Referência / Campo', 'Valor']], body: pensionRows,
+        autoTable(doc, { head: [['Referência / Campo', 'Valor']], body: pensionRows,
             startY: 24, theme: 'grid', styles: { fontSize: 8 }, margin: { bottom: 20 } });
     }
     const commissionRows = commissionAuditRows(state);
@@ -239,7 +238,7 @@ export const exportToPDF = (
         doc.setFontSize(12);
         doc.setTextColor(0);
         doc.text('Memória de CJ/FC', 14, 18);
-        doc.autoTable({ head: [['Campo', 'Valor']], body: commissionRows,
+        autoTable(doc, { head: [['Campo', 'Valor']], body: commissionRows,
             startY: 24, theme: 'grid', styles: { fontSize: 8 }, margin: { bottom: 20 } });
     }
     const irEaRows = buildIrEaAuditRows(state.irEaMemory);
@@ -248,7 +247,7 @@ export const exportToPDF = (
         doc.setFontSize(12);
         doc.setTextColor(0);
         doc.text('Memória do IR-EA', 14, 18);
-        doc.autoTable({ head: [['Campo', 'Valor']], body: irEaRows,
+        autoTable(doc, { head: [['Campo', 'Valor']], body: irEaRows,
             startY: 24, theme: 'grid', styles: { fontSize: 8 }, margin: { bottom: 20 } });
     }
     const ceilingRows = abateTetoAuditRows(state.abateTetoMemory);
@@ -257,7 +256,7 @@ export const exportToPDF = (
         doc.setFontSize(12);
         doc.setTextColor(0);
         doc.text('Memória do abate-teto', 14, 18);
-        doc.autoTable({ head: [['Campo', 'Valor']], body: ceilingRows,
+        autoTable(doc, { head: [['Campo', 'Valor']], body: ceilingRows,
             startY: 24, theme: 'grid', styles: { fontSize: 8 }, margin: { bottom: 20 } });
     }
     const pdfBlob = doc.output('blob');
@@ -273,8 +272,8 @@ export const exportToExcel = (
 ) => {
     const orgName = EXPORT_BRAND_NAME;
 
-    const wb = XLSX.utils.book_new();
-    const wsData: (string | number)[][] = [
+    const sheets: XlsxSheetInput[] = [];
+    const wsData: XlsxCellValue[][] = [
         [orgName],
         [`SIMULAÇÃO DE SALÁRIO - REF: ${state.mesRef}/${state.anoRef}`],
         [`NOME: ${state.nome}`],
@@ -316,64 +315,50 @@ export const exportToExcel = (
     if (transitionWarning) wsData.push(['ALERTA DE VIGÊNCIA:', transitionWarning]);
     wsData.push(['AVISO LEGAL:', 'Os dados desta simulação são meramente ilustrativos e não possuem valor legal. Confirme sempre com o órgão oficial.']);
 
-    const ws = XLSX.utils.aoa_to_sheet(wsData);
-    ws['!cols'] = [{ wch: 5 }, { wch: 40 }, { wch: 15 }, { wch: 15 }];
-    XLSX.utils.book_append_sheet(wb, ws, 'Holerite');
+    sheets.push({ name: 'Holerite', rows: wsData, colWidths: [5, 40, 15, 15] });
     const occupationalMemories = Array.isArray(state.occupationalPayMemories)
         ? state.occupationalPayMemories
         : state.occupationalPayMemory ? [state.occupationalPayMemory] : [];
     occupationalMemories.forEach((memory, index) => {
         const occupationalRows = occupationalPayAuditRows(memory);
         if (!occupationalRows.length) return;
-        const sheet = XLSX.utils.aoa_to_sheet([['Campo', 'Valor'], ...occupationalRows]);
-        sheet['!cols'] = [{ wch: 43 }, { wch: 100 }];
         const title = memory.status === 'ready' && memory.code === 'periculosidade'
             ? 'Periculosidade'
             : memory.status === 'ready' && memory.code === 'penosidade'
                 ? 'Penosidade'
                 : 'Insalubridade';
         const sheetName = occupationalMemories.length === 1 ? `Memória ${title}` : `${title} ${index + 1}`;
-        XLSX.utils.book_append_sheet(wb, sheet, sheetName);
+        sheets.push({ name: sheetName, rows: [['Campo', 'Valor'], ...occupationalRows], colWidths: [43, 100] });
     });
     const geccRows = geccAuditRows(state);
     if (geccRows.length) {
-        const sheet = XLSX.utils.aoa_to_sheet([['Campo', 'Valor'], ...geccRows]);
-        sheet['!cols'] = [{ wch: 45 }, { wch: 75 }];
-        XLSX.utils.book_append_sheet(wb, sheet, 'Memória GECC');
+        sheets.push({ name: 'Memória GECC', rows: [['Campo', 'Valor'], ...geccRows], colWidths: [45, 75] });
     }
     const thirteenthRows = thirteenthAuditRows(state);
     if (thirteenthRows.length > 0) {
-        const auditSheet = XLSX.utils.aoa_to_sheet([['Campo / Vínculo', 'Valor'], ...thirteenthRows]);
-        auditSheet['!cols'] = [{ wch: 65 }, { wch: 70 }];
-        XLSX.utils.book_append_sheet(wb, auditSheet, 'Memória do 13º');
+        sheets.push({ name: 'Memória do 13º', rows: [['Campo / Vínculo', 'Valor'], ...thirteenthRows], colWidths: [65, 70] });
     }
     const pensionRows = buildPensionAuditRows(state.pensionMemory, state.remunerationModel);
     if (pensionRows.length > 0) {
-        const auditSheet = XLSX.utils.aoa_to_sheet([['Referência / Campo', 'Valor'], ...pensionRows]);
-        auditSheet['!cols'] = [{ wch: 58 }, { wch: 70 }];
-        XLSX.utils.book_append_sheet(wb, auditSheet, 'Memória previdenciária');
+        sheets.push({ name: 'Memória previdenciária', rows: [['Referência / Campo', 'Valor'], ...pensionRows], colWidths: [58, 70] });
     }
 
     const commissionRows = commissionAuditRows(state);
     if (commissionRows.length > 0) {
-        const auditSheet = XLSX.utils.aoa_to_sheet([['Campo', 'Valor'], ...commissionRows]);
-        auditSheet['!cols'] = [{ wch: 58 }, { wch: 70 }];
-        XLSX.utils.book_append_sheet(wb, auditSheet, 'Memória de CJ-FC');
+        sheets.push({ name: 'Memória de CJ-FC', rows: [['Campo', 'Valor'], ...commissionRows], colWidths: [58, 70] });
     }
     const irEaRows = buildIrEaAuditRows(state.irEaMemory);
     if (irEaRows.length > 0) {
-        const irEaSheet = XLSX.utils.aoa_to_sheet([['Campo', 'Valor'], ...irEaRows]);
-        irEaSheet['!cols'] = [{ wch: 40 }, { wch: 70 }];
-        XLSX.utils.book_append_sheet(wb, irEaSheet, 'Memória IR-EA');
+        sheets.push({ name: 'Memória IR-EA', rows: [['Campo', 'Valor'], ...irEaRows], colWidths: [40, 70] });
     }
     const ceilingRows = abateTetoAuditRows(state.abateTetoMemory);
     if (ceilingRows.length) {
-        const sheet = XLSX.utils.aoa_to_sheet([['Campo', 'Valor'], ...ceilingRows]);
-        sheet['!cols'] = [{ wch: 50 }, { wch: 76 }];
-        XLSX.utils.book_append_sheet(wb, sheet, 'Memória do abate-teto');
+        sheets.push({ name: 'Memória do abate-teto', rows: [['Campo', 'Valor'], ...ceilingRows], colWidths: [50, 76] });
     }
-    const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
-    const excelBlob = new Blob([wbout], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const wbout = buildXlsxBytes(sheets);
+    const excelBlob = new Blob([wbout.buffer as ArrayBuffer], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    });
     const filename = options?.filename?.trim() || `Holerite_${state.mesRef}_${state.anoRef}`;
     saveAs(excelBlob, `${filename}.xlsx`);
 };
