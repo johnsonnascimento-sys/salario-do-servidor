@@ -75,7 +75,7 @@ export default function AdminPower() {
       setSaveError((err as Error).message);
       return;
     }
-    const confirmed = window.confirm('Essa alteracao impacta os calculos imediatamente. Deseja continuar?');
+    const confirmed = window.confirm('Essa alteração impacta os cálculos imediatamente. Deseja continuar?');
     if (!confirmed) return;
 
     setSaving(true);
@@ -106,7 +106,7 @@ export default function AdminPower() {
         <div className="mb-6 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <div>
             <h1 className="text-h4 font-bold text-gray-900">Admin - Regras por Poder</h1>
-            <p className="text-body text-gray-500">Filtre por poder e edite configuracoes.</p>
+            <p className="text-body text-gray-500">Filtre por poder e edite configurações.</p>
           </div>
           <div className="w-full md:w-72">
             <select

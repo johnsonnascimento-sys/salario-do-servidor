@@ -5,7 +5,7 @@ import { Database, Layers, Building2, Users, BookOpen, Scale } from 'lucide-reac
 const cards = [
   {
     title: 'Regras Globais',
-    description: 'IR, PSS, deducoes e tabelas universais.',
+    description: 'IR, PSS, deduções e tabelas universais.',
     to: '/admin/global',
     icon: Database,
   },
@@ -16,8 +16,8 @@ const cards = [
     icon: Layers,
   },
   {
-    title: 'Orgaos',
-    description: 'Overrides especificos por orgao.',
+    title: 'Órgãos',
+    description: 'Overrides específicos por órgão.',
     to: '/admin/org',
     icon: Building2,
   },
@@ -28,8 +28,8 @@ const cards = [
     icon: Scale,
   },
   {
-    title: 'Usuarios',
-    description: 'CRUD de usuarios, allowlist beta e reset de senha.',
+    title: 'Usuários',
+    description: 'CRUD de usuários, allowlist beta e reset de senha.',
     to: '/admin/users',
     icon: Users,
   },
@@ -47,7 +47,7 @@ export default function AdminHub() {
       <div className="max-w-6xl mx-auto">
         <div className="mb-8">
           <h1 className="text-h4 font-bold text-gray-900">Painel Administrativo</h1>
-          <p className="text-body text-gray-500">Escolha a area que deseja administrar.</p>
+          <p className="text-body text-gray-500">Escolha a área que deseja administrar.</p>
         </div>
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">

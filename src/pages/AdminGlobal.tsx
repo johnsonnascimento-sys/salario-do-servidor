@@ -42,7 +42,7 @@ export default function AdminGlobal() {
     if (!editing) return;
     const dateError = validateConfigVersionDate(editing, versionDate);
     if (dateError) { setSaveError(dateError); return; }
-    const confirmed = window.confirm('Essa alteracao impacta os calculos imediatamente. Deseja continuar?');
+    const confirmed = window.confirm('Essa alteração impacta os cálculos imediatamente. Deseja continuar?');
     if (!confirmed) return;
 
     setSaving(true);

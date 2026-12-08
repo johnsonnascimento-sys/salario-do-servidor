@@ -28,7 +28,7 @@ const getValidity = (row: ConfigRow) => {
     const to = row.valid_to || 'Atual';
     return `${from} -> ${to}`;
   }
-  return '�';
+  return '—';
 };
 
 const shortId = (id: string) => id.slice(0, 8);
@@ -43,7 +43,7 @@ export default function ConfigTable({ kind, rows, onEdit }: ConfigTableProps) {
               <th className="px-6 py-3 text-left text-body-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
               <th className="px-6 py-3 text-left text-body-xs font-medium text-gray-500 uppercase tracking-wider">Chave / Slug</th>
               <th className="px-6 py-3 text-left text-body-xs font-medium text-gray-500 uppercase tracking-wider">Validade</th>
-              <th className="px-6 py-3 text-right text-body-xs font-medium text-gray-500 uppercase tracking-wider">Acoes</th>
+              <th className="px-6 py-3 text-right text-body-xs font-medium text-gray-500 uppercase tracking-wider">Ações</th>
             </tr>
           </thead>
           <tbody className="bg-white dark:bg-neutral-900 divide-y divide-gray-200">

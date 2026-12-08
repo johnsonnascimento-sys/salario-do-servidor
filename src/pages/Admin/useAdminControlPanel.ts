@@ -236,7 +236,7 @@ export const useAdminControlPanel = () => {
   };
 
   const save = async () => {
-    const confirmed = window.confirm('Essa alteracao impacta os calculos imediatamente. Deseja continuar?');
+    const confirmed = window.confirm('Essa alteração impacta os cálculos imediatamente. Deseja continuar?');
     if (!confirmed) return;
 
     setSaving(true);

@@ -26,7 +26,7 @@ export default function JsonEditor({ value, onChange, onValidityChange, label, c
     try {
       const parsed = JSON.parse(next);
       if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-        setError('JSON deve ser um objeto valido.');
+        setError('JSON deve ser um objeto válido.');
         onValidityChange?.(false);
         return;
       }
@@ -44,7 +44,7 @@ export default function JsonEditor({ value, onChange, onValidityChange, label, c
     <div>
       {error && (
         <div className="mb-2 text-body-xs text-error-600 font-bold bg-error-50 px-2 py-1 rounded border border-error-200">
-          JSON invalido: {error}
+          JSON inválido: {error}
         </div>
       )}
       <textarea

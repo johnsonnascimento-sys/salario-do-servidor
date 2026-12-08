@@ -12,7 +12,7 @@ Uma chave ausente é inserida. Uma chave igual à proposta encerra a operação 
 
 ## Normas e vigências
 
-A tabela `public.normative_acts`, consumida pela página `/admin/normas`, foi consultada na mesma sessão somente leitura usada para examinar a referência. A Resolução CJF nº 4/2008 está cadastrada na revisão 4, com vínculos de insalubridade e penosidade. A consulta encontrou ausência de vínculo de transporte e ausência das fichas das Portarias nº 43/2025 e nº 182/2026. A homologação pela interface autenticada do Admin continua pendente.
+A tabela `public.normative_acts`, consumida pela página `/admin/normas`, foi atualizada em 07/12/2026 durante a homologação autenticada do Painel Administrativo, com conferência final no filtro `CJF / Justiça Federal`. Os três vínculos anteriores da Resolução CJF nº 4/2008 (Insalubridade e raios X e Penosidade) foram preservados integralmente.
 
 Os arts. 54 a 58 da Resolução CJF nº 4/2008 confirmam os beneficiários, o divisor de 20 dias, as exclusões e o pagamento no mês seguinte ao serviço. A versão oficial consolidada conserva o histórico dos dispositivos e identifica a revogação do antigo valor nominal do art. 58. [Resolução consolidada no CJF](https://www.cjf.jus.br/publico/biblioteca/Res%20004-2008.pdf)
 
@@ -20,13 +20,13 @@ A Portaria CJF nº 43/2025, arts. 1º e 3º, fixa R$ 2.289,21, com efeitos finan
 
 A Portaria CJF nº 182/2026, arts. 1º a 3º, fixa R$ 2.391,30, revoga a Portaria nº 43/2025 e estabelece efeitos financeiros desde 01/01/2026, com publicação no DOU de 08/04/2026, Seção 1, página 130. [Publicação oficial da Portaria nº 182/2026](https://www.cjf.jus.br/publico/biblioteca/PPR_182-2026_publ_DOU.pdf)
 
-As páginas 119 e 177 presentes nas referências do fallback foram corrigidas para 146 e 130. Os valores, divisores, incidências, modo de competência e intervalos de efeitos da proposta reproduzem os parâmetros já aplicados pelo fallback transitório. A revisão administrativa das fichas pode usar os vínculos abaixo.
+As páginas 119 e 177 presentes nas referências do fallback foram corrigidas para 146 e 130. Os valores, divisores, incidências, modo de competência e intervalos de efeitos da proposta reproduzem os parâmetros já aplicados pelo fallback transitório. O cadastro realizado em `/admin/normas` em 07/12/2026 consolidou as fichas e os vínculos abaixo:
 
-| Ficha ou vínculo a preparar | Dispositivos | Efeitos no cálculo | Situação para revisão |
+| Ficha ou vínculo cadastrado | Dispositivos | Efeitos no cálculo | Situação registrada em `/admin/normas` |
 | --- | --- | --- | --- |
-| Resolução CJF nº 4/2008, transporte, CJF | Arts. 54 a 58 | Regra geral, serviço externo e pagamento no mês seguinte | Requer atualização do vínculo no catálogo |
-| Portaria CJF nº 43/2025, CJF | Arts. 1º a 3º e parágrafo único do art. 3º | Serviço de 01/01/2025 a 31/12/2025, com reflexo nas folhas seguintes | A conferir, inclusive autorização da Corregedoria |
-| Portaria CJF nº 182/2026, CJF | Arts. 1º a 3º | Serviço desde 01/01/2026, com reflexo nas folhas seguintes | A conferir, relacionando a revogação da Portaria nº 43/2025 |
+| Resolução CJF nº 4/2008, transporte, CJF | Arts. 54 a 58 | Regra geral, serviço externo e pagamento no mês seguinte (início em 19/03/2008) | Implementado (evidência da migração em produção) |
+| Portaria CJF nº 43/2025, CJF | Arts. 1º a 3º e parágrafo único do art. 3º | Serviço de 01/01/2025 a 31/12/2025 (R$ 2.289,21), com reflexo nas folhas seguintes | A conferir (pendente comprovação da autorização da Corregedoria) |
+| Portaria CJF nº 182/2026, CJF | Arts. 1º a 3º | Serviço desde 01/01/2026 (R$ 2.391,30), com reflexo nas folhas seguintes | Implementado (revoga a Portaria nº 43/2025; evidência da migração) |
 
 ## Ensaio isolado
 
@@ -56,4 +56,4 @@ O modo avulso também foi conferido com uma data em dezembro de 2025 e outra em 
 
 ## Pendências de revisão administrativa e histórico
 
-A migração foi aplicada e conferida em produção em 07/12/2026 com a pré-imagem integralmente preservada. Permanecem pendentes o cadastro ou atualização das fichas do Admin em `/admin/normas`, a confirmação documental da condição de vigência da Portaria nº 43/2025 e a homologação autenticada. A pré-imagem desta proposta documenta o estado do CJF antes da inclusão de `transport_indemnity`. A prova de preservação integral de configurações anteriores às cinco ondas ainda depende de snapshot histórico adequado.
+A migração foi aplicada e conferida em produção em 07/12/2026 com a pré-imagem integralmente preservada, e a homologação autenticada do Admin e o cadastro/atualização das fichas do CJF em `/admin/normas` foram concluídos na mesma data. Permanecem pendentes apenas a confirmação documental externa da autorização da Corregedoria Nacional de Justiça prevista no parágrafo único do art. 3º da Portaria CJF nº 43/2025 e a eventual comparação com um snapshot histórico de produção anterior às cinco ondas. A pré-imagem desta proposta documenta o estado do CJF antes da inclusão de `transport_indemnity`.

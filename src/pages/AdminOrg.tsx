@@ -55,7 +55,7 @@ export default function AdminOrg() {
       setSaveError((err as Error).message);
       return;
     }
-    const confirmed = window.confirm('Essa alteracao impacta os calculos imediatamente. Deseja continuar?');
+    const confirmed = window.confirm('Essa alteração impacta os cálculos imediatamente. Deseja continuar?');
     if (!confirmed) return;
 
     setSaving(true);
@@ -83,13 +83,13 @@ export default function AdminOrg() {
       <div className="max-w-6xl mx-auto">
         <div className="mb-6 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <div>
-            <h1 className="text-h4 font-bold text-gray-900">Admin - Orgaos</h1>
-            <p className="text-body text-gray-500">Edite overrides especificos por orgao.</p>
+            <h1 className="text-h4 font-bold text-gray-900">Admin - Órgãos</h1>
+            <p className="text-body text-gray-500">Edite overrides específicos por órgão.</p>
           </div>
           <div className="w-full md:w-72">
             <input
               className="w-full rounded-md border border-gray-300 p-2 text-body"
-              placeholder="Buscar orgao..."
+              placeholder="Buscar órgão..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />

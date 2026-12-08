@@ -53,7 +53,13 @@ O nome da ficha da JMU foi conferido também em publicação institucional do ST
 
 O [relatório do CJF](cjf-transporte/README.md), o [diff JSONB](cjf-transporte/expected-configuration-diff.json) e os [SELECTs de verificação](cjf-transporte/verification.sql) documentam a configuração de referência, as fontes oficiais e as condições de aplicação. O ensaio executou 10 cenários PostgreSQL em memória, 57 verificações de paridade no módulo e 3 comparações integrais no motor.
 
-Em 07/12/2026, um `SELECT` inicial no editor SQL do Supabase de produção encontrou um registro do CJF no PJU, com nove chaves, sem `transport_indemnity` e com a mesma impressão MD5 da pré-imagem revisada (`b6cb103de39c1a74ac9d3df22cd9c4ab`). Após a execução da migração `supabase/migrations/20261207021000_cjf_transport_indemnity_guarded.sql` em produção, a verificação pós-aplicação confirmou `has_transport_indemnity = true`, `configuration_key_count = 10` e `original_serialized_configuration_preserved = true`. A consulta a `public.normative_acts` retornou apenas a Resolução CJF nº 4/2008 (revisão 4), confirmando a ausência das fichas das Portarias nº 43/2025 e nº 182/2026 no catálogo normativo.
+Em 07/12/2026, um `SELECT` inicial no editor SQL do Supabase de produção encontrou um registro do CJF no PJU, com nove chaves, sem `transport_indemnity` e com a mesma impressão MD5 da pré-imagem revisada (`b6cb103de39c1a74ac9d3df22cd9c4ab`). Após a execução da migração `supabase/migrations/20261207021000_cjf_transport_indemnity_guarded.sql` em produção, a verificação pós-aplicação confirmou `has_transport_indemnity = true`, `configuration_key_count = 10` e `original_serialized_configuration_preserved = true`.
+
+Na sequência, em homologação autenticada no Painel Administrativo (`/admin/normas`) em 07/12/2026, as fichas normativas do CJF foram atualizadas, cadastradas e conferidas no filtro `CJF / Justiça Federal`:
+
+- **Resolução CJF nº 4/2008** (preservados integralmente os vínculos anteriores de Insalubridade e Penosidade): adicionada a aplicação de **Indenização de transporte** (`Arts. 54 a 58`) para `CJF / Justiça Federal`, início dos efeitos em `19/03/2008`, situação `Implementado` e evidência da migração verificada em produção.
+- **Portaria CJF nº 43/2025**: cadastrada (`Arts. 1º a 3º e parágrafo único do art. 3º`, DOU `13/02/2025`, Seção 1, p. 146, efeitos de `01/01/2025` a `31/12/2025`, valor integral `R$ 2.289,21`), situação `A conferir` e observação mantendo pendente a comprovação documental da autorização da Corregedoria Nacional de Justiça.
+- **Portaria CJF nº 182/2026**: cadastrada (`Arts. 1º a 3º`, DOU `08/04/2026`, Seção 1, p. 130, efeitos a partir de `01/01/2026`, valor integral `R$ 2.391,30`), vinculando a revogação integral da Portaria CJF nº 43/2025 e marcada como `Implementado` com evidência da migração em produção.
 
 ## Regressão
 
@@ -77,8 +83,7 @@ Também passaram `test:dailies`, `test:thirteenth`, `test:ir-ea`, `test:commissi
 
 A publicação do código na `main` foi autorizada separadamente. Busca pública confirmou o texto da Portaria CJF nº 43/2025 (Processo `0002482-64.2024.4.90.8000`, condicionante do parágrafo único do art. 3º e revogação posterior pela Portaria CJF nº 182/2026), sem localizar registro público da autorização da Corregedoria Nacional de Justiça.
 
-Permanecem pendentes apenas itens que dependem de homologação autenticada no Admin ou documentação externa:
+Permanecem pendentes apenas itens que dependem de comprovação documental ou histórica externa:
 
-1. Homologação autenticada do Admin e atualização das fichas normativas em `/admin/normas` (Resolução CJF nº 4/2008 para transporte, Portarias CJF nº 43/2025 e nº 182/2026).
-2. Comprovação documental da autorização da Corregedoria Nacional de Justiça prevista no art. 3º, parágrafo único, da Portaria CJF nº 43/2025.
-3. Comparação com um snapshot histórico de produção anterior às cinco ondas.
+1. Comprovação documental da autorização da Corregedoria Nacional de Justiça prevista no art. 3º, parágrafo único, da Portaria CJF nº 43/2025.
+2. Comparação com um snapshot histórico de produção anterior às cinco ondas.

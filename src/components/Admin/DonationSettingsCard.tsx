@@ -54,10 +54,10 @@ export default function DonationSettingsCard() {
     <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
       <h2 className="text-body-xl font-bold text-gray-900 mb-2 flex items-center gap-2">
         <Heart className="h-5 w-5 text-error-500" />
-        Configuracoes de Doacao/Pix
+        Configurações de Doação/Pix
       </h2>
       <p className="text-body text-gray-500 mb-5">
-        Defina a chave Pix e a imagem do QR Code exibidos no modal e na pagina de apoio.
+        Defina a chave Pix e a imagem do QR Code exibidos no modal e na página de apoio.
       </p>
 
       <div className="max-w-lg space-y-4">
@@ -70,7 +70,7 @@ export default function DonationSettingsCard() {
               setPixKeyValue(e.target.value);
               setPixKeySaved(false);
             }}
-            placeholder="email@exemplo.com ou CPF/CNPJ/chave aleatoria"
+            placeholder="email@exemplo.com ou CPF/CNPJ/chave aleatória"
             className="block w-full rounded-md border-gray-300 shadow-sm focus:border-secondary-500 focus:ring-secondary-500 text-body p-3 border"
           />
         </div>
