@@ -1,3 +1,7 @@
+## Encerramento do Item 01 (rotação da senha do PostgreSQL e remoção do secret) — 07/12/2026
+
+- Registra a conclusão do **Item 01** em `src/docs/PLANO_SEGURANCA.md`: senha de produção rotacionada em `govzmfpwrbsmqgzjtfmt`, `DATABASE_URL` removido de *Actions secrets* no GitHub, ausência confirmada de `.env.local` local e de projeto dev `fdzuykiwqzzmlzjtnbfi`, além de verificação limpa em `pg_stat_activity`.
+
 ## Validação da Matriz de Aceite (`24/24`), Auth (Item 08) e Security Advisor — 07/12/2026
 
 - Adiciona `supabase/tests/acceptance_matrix_rollback.sql` e executa a Matriz de Aceite completa no projeto de produção (`govzmfpwrbsmqgzjtfmt`) em transação única com rollback automático (`MATRIX_ALL_PASSED: 24/24 checks verified`, `residual_matrix_users = 0`), validando os 6 perfis (`anon`, usuário ativo A, usuário ativo B, conta suspensa, admin `aal1` e admin `aal2`) e o hook `hook_before_user_created`.
