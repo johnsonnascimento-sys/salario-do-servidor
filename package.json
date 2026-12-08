@@ -55,7 +55,8 @@
     "test:ir-ea": "node scripts/test-ir-ea-progressive.mjs && node scripts/test-ir-ea-config.mjs && node scripts/test-ir-ea-ui.mjs",
     "sync": "node scripts/git-sync.mjs",
     "sync:watch": "node scripts/git-sync.mjs --watch",
-    "git:push": "node scripts/git-sync.mjs"
+    "git:push": "node scripts/git-sync.mjs",
+    "security:scan": "node scripts/scan-secrets.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.39.7",

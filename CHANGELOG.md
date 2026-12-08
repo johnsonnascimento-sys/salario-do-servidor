@@ -1,3 +1,10 @@
+## Promoção de CSP efetiva, varredura em CI e ajuste de perfil administrativo — 07/12/2026
+
+- Promove a política completa de `Content-Security-Policy` em `vercel.json` (`default-src`, `script-src`, `style-src`, `font-src`, `img-src`, `connect-src`, `worker-src`, `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `upgrade-insecure-requests`) após validação ao vivo em `https://www.salariodoservidor.com.br` (`/`, `/simulador/jmu`, `/apoiar`, `/acesso`, `/login`, `/version.json`), substituindo `Content-Security-Policy-Report-Only`.
+- Adiciona `scripts/scan-secrets.mjs` (`npm run security:scan`) e `.github/workflows/security_checks.yml` para varredura automática de segredos e padrões inseguros em PRs e pushes na `main` (Item 06).
+- Atualiza `src/services/user/profileService.ts` para não repetir chamadas `ensure_my_profile` na mesma sessão após recusa em contas exclusivamente administrativas sem perfil beta (eliminando ruído HTTP 400 observado em produção).
+- Atualiza `scripts/test-p2-security.mjs` e `src/docs/PLANO_SEGURANCA.md`.
+
 ## Endurecimento P2 de segurança (Dependências, HTTP headers, Vite e Automação) — 07/12/2026
 
 - **Item 10 (Dependências e exportações):**

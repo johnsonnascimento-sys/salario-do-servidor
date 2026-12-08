@@ -1,6 +1,9 @@
 ﻿import { supabase } from '../../lib/supabase';
 import { UserProfile } from '../../types/user';
 
+// Evita repetir POST ensure_my_profile com erro para contas sem perfil/allowlist beta nesta sessao.
+const ensureProfileSkippedUserIds = new Set<string>();
+
 export const getMyProfile = async (): Promise<UserProfile | null> => {
   const {
     data: { user },
@@ -24,11 +27,17 @@ export const getMyProfile = async (): Promise<UserProfile | null> => {
   }
 
   if (data) {
+    ensureProfileSkippedUserIds.delete(user.id);
     return data as UserProfile;
+  }
+
+  if (ensureProfileSkippedUserIds.has(user.id)) {
+    return null;
   }
 
   const { error: ensureError } = await supabase.rpc('ensure_my_profile');
   if (ensureError) {
+    ensureProfileSkippedUserIds.add(user.id);
     return null;
   }
 

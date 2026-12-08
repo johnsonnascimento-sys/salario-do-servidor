@@ -90,13 +90,14 @@ assert.equal(headerMap.get('X-Frame-Options'), 'DENY');
 assert.equal(headerMap.get('Referrer-Policy'), 'strict-origin-when-cross-origin');
 assert.ok(headerMap.get('Permissions-Policy')?.includes('camera=()'));
 const csp = headerMap.get('Content-Security-Policy') ?? '';
+assert(csp.includes("default-src 'self'"));
 assert(csp.includes("frame-ancestors 'none'"));
 assert(csp.includes("object-src 'none'"));
 assert(csp.includes("base-uri 'self'"));
-const cspRo = headerMap.get('Content-Security-Policy-Report-Only') ?? '';
-assert(cspRo.includes("script-src 'self'"));
-assert(cspRo.includes('https://*.supabase.co'));
-assert(cspRo.includes('wss://*.supabase.co'));
+assert(csp.includes("script-src 'self'"));
+assert(csp.includes('https://*.supabase.co'));
+assert(csp.includes('wss://*.supabase.co'));
+assert(!headerMap.has('Content-Security-Policy-Report-Only'), 'CSP efetiva deve substituir Report-Only.');
 
 // 4. Nenhum rejectUnauthorized: false nem JWT literal em scripts/ e sem xlsx em package.json
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
@@ -104,7 +105,7 @@ assert(!pkg.dependencies?.xlsx, 'xlsx deve ser removido das dependencies.');
 assert(pkg.dependencies?.fflate, 'fflate deve estar nas dependencies.');
 
 for (const file of listFiles(path.join(ROOT, 'scripts'))) {
-  if (file.endsWith('test-p2-security.mjs')) continue;
+  if (file.endsWith('test-p2-security.mjs') || file.endsWith('scan-secrets.mjs')) continue;
   const content = fs.readFileSync(file, 'utf8');
   assert(!/rejectUnauthorized\s*:\s*false/.test(content), `TLS inseguro encontrado em ${file}`);
   assert(!/eyJhbGci/.test(content), `JWT literal encontrado em ${file}`);
