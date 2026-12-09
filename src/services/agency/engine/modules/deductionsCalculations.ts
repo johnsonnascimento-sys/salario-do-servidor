@@ -8,7 +8,7 @@
  */
 
 import type { AbateTetoMemory } from '../../../../types/constitutionalCeiling';
-import { resolveMonth } from '../../../config/monthlyRule';
+import { hasConfirmedMonthlyIncomeTaxTable } from '../../../config/monthlyIncomeTaxTable';
 import { calculateOccupationalPayEntries, occupationalRraKey } from './occupationalPayCalculations';
 import type { OccupationalPayMemory } from '../../../../types/occupationalPay';
 import { calculateGecc } from './geccCalculations';
@@ -77,14 +77,8 @@ export async function calculateDeductions(
     }));
     const occupationalMonthlyPays = occupationalTaxes.filter(item => item.tax === 'mensal').map(item => item.pay);
     const occupationalMensalBase = occupationalMonthlyPays.reduce((sum, pay) => sum + pay.amount, 0);
-    if (occupationalMensalBase > 0) {
-        const metadata = config.historico_ir_metadata?.[params.tabelaIR];
-        const version = metadata && resolveMonth([{
-            valid_from: metadata.validFrom, valid_to: metadata.validTo ?? null, source: metadata.reference,
-        }], params.competencia ?? '');
-        if (!version || !Number.isFinite(config.historico_ir?.[params.tabelaIR])) {
-            throw new Error('Insalubridade e raios X: selecione uma tabela de IR mensal com vigência confirmada para a folha.');
-        }
+    if (occupationalMensalBase > 0 && !hasConfirmedMonthlyIncomeTaxTable(config, params.tabelaIR, params.competencia ?? '')) {
+        throw new Error('Insalubridade e raios X: não foi possível confirmar a vigência da tabela de IR mensal. Confira o mês e o ano na etapa Competência.');
     }
     // Classification affects IR only. Preserve all pension flags and values.
     overtime.entries.forEach(entry => { if (currentEaKeys.has(`he:${entry.id}`)) entry.isEA = false; });

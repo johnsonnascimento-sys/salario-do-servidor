@@ -1,3 +1,7 @@
+## Tabela mensal de IR ao reabrir holerites — 09/12/2026
+
+- Ao restaurar um holerite, substitui a tabela de IR guardada sem vigência confirmada no mês quando há uma única tabela vigente na configuração. A apuração de insalubridade usa a mesma validação de vigência que o formulário.
+
 ## Insalubridade na folha com férias — 09/12/2026
 
 - Remove a confirmação de férias do card de Insalubridade e do motor. A folha usa a composição definida no card de Férias, inclusive ajustes informados em **Outras parcelas**.

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { CalculatorState } from '../../../types';
+import { hasConfirmedMonthlyIncomeTaxTable, type MonthlyIncomeTaxTables } from '../../../services/config/monthlyIncomeTaxTable';
 import { pickBestKeyByReference, toReferenceMonthIndex } from '../referenceDateUtils';
 
 interface UsePayrollFormNormalizationParams {
@@ -11,6 +12,7 @@ interface UsePayrollFormNormalizationParams {
     noFunctionCode: string;
     pssOptions: string[];
     irOptions: string[];
+    irConfig?: MonthlyIncomeTaxTables;
     salaryTable: Record<string, Record<string, number>>;
     preserveRestoredGlobals?: boolean;
 }
@@ -28,6 +30,7 @@ export const usePayrollFormNormalization = ({
     noFunctionCode,
     pssOptions,
     irOptions,
+    irConfig,
     salaryTable,
     preserveRestoredGlobals = false
 }: UsePayrollFormNormalizationParams): UsePayrollFormNormalizationResult => {
@@ -127,14 +130,25 @@ export const usePayrollFormNormalization = ({
     }, [pssOptions, state.tabelaPSS, state.anoRef, state.mesRef, update, preserveSavedTables]);
 
     useEffect(() => {
-        if (preserveSavedTables && irOptions.includes(state.tabelaIR)) return;
         if (irOptions.length === 0) return;
-        const referenceMonth = toReferenceMonthIndex(state.mesRef) || 12;
+        const selectedMonth = toReferenceMonthIndex(state.mesRef);
+        const savedTableExists = preserveSavedTables && irOptions.includes(state.tabelaIR);
+        if (irConfig && selectedMonth) {
+            const competence = `${state.anoRef}-${String(selectedMonth).padStart(2, '0')}`;
+            if (savedTableExists && hasConfirmedMonthlyIncomeTaxTable(irConfig, state.tabelaIR, competence)) return;
+            const confirmed = irOptions.filter(key => hasConfirmedMonthlyIncomeTaxTable(irConfig, key, competence));
+            if (confirmed.length === 1) {
+                if (state.tabelaIR !== confirmed[0]) update('tabelaIR', confirmed[0]);
+                return;
+            }
+        }
+        if (savedTableExists) return;
+        const referenceMonth = selectedMonth || 12;
         const nextTabelaIR = pickBestKeyByReference(irOptions, state.anoRef, referenceMonth);
         if (nextTabelaIR && state.tabelaIR !== nextTabelaIR) {
             update('tabelaIR', nextTabelaIR);
         }
-    }, [irOptions, state.tabelaIR, state.anoRef, state.mesRef, update, preserveSavedTables]);
+    }, [irOptions, irConfig, state.tabelaIR, state.anoRef, state.mesRef, update, preserveSavedTables]);
 
     return { handleCargoChange };
 };

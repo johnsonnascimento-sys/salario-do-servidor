@@ -3,6 +3,7 @@ import test from 'node:test';
 import React from 'react';
 import { act, create } from 'react-test-renderer';
 import { useCalculatorResults } from '../src/hooks/calculator/useCalculatorResults';
+import { usePayrollFormNormalization } from '../src/components/Calculator/hooks/usePayrollFormNormalization';
 import { INITIAL_STATE, type CalculatorState, type CourtConfig } from '../src/types';
 import type { OccupationalPayInput } from '../src/types/occupationalPay';
 import { AgencyCalculationEngine } from '../src/services/agency/engine/AgencyCalculationEngine';
@@ -183,7 +184,7 @@ test('resultado oficial invalida a pendência e concilia crédito, IR e total', 
     form = { ...form, tabelaIR: 'fora_da_vigencia' };
     await act(async () => { tree.update(React.createElement(Probe)); });
     assert.equal(latest.calculationStatus, 'error');
-    assert.match(latest.calculationError ?? '', /tabela de IR mensal com vigência confirmada/);
+    assert.match(latest.calculationError ?? '', /confirmar a vigência da tabela de IR mensal/);
     assert.equal(latest.resultRows.length, 0);
     await act(async () => tree.unmount());
 });
@@ -222,4 +223,42 @@ test('insalubridade com férias só exige confirmação se houver parcela de 13�
     assert.deepEqual(combined.breakdown.thirteenthMemory, reference.breakdown.thirteenthMemory);
     const changedMonth = await engine.calculateTotal(params({ ...form, mesRef: 'DEZEMBRO', occupationalPayEntries: [confirmed] }));
     assert.equal(changedMonth.breakdown.occupationalPayMemory.status, 'pending');
+});
+
+test('holerite reaberto troca tabela de IR vencida pela única tabela confirmada para a competência', async () => {
+    const current = config.historico_ir_metadata!.teste;
+    const expired = { ...current, validFrom: '2025-05-01', validTo: '2025-12-31' };
+    const baseTaxConfig = { ...config, historico_ir: { '2025_maio': 100, '2026_jan': 100 },
+        historico_ir_metadata: { '2025_maio': expired, '2026_jan': current } };
+    const agency = { slug: 'jmu', name: 'JMU', type: 'judiciary' };
+    const scenarios = [
+        { saved: '2025_maio', extra: {}, expected: '2026_jan', status: 'ready' },
+        { saved: '2026_alternativa', extra: { '2026_alternativa': current }, expected: '2026_alternativa', status: 'ready' },
+        { saved: '2025_maio', extra: { '2026_alternativa': current }, expected: '2025_maio', status: 'error' },
+    ];
+    for (const { saved, extra, expected, status } of scenarios) {
+        const activeConfig = { ...baseTaxConfig,
+            historico_ir: { ...baseTaxConfig.historico_ir, ...Object.fromEntries(Object.keys(extra).map(key => [key, 100])) },
+            historico_ir_metadata: { ...baseTaxConfig.historico_ir_metadata, ...extra },
+        } as CourtConfig;
+        let selected: string | undefined;
+        let result: ReturnType<typeof useCalculatorResults> | undefined;
+        function Form() {
+            const [restored, setRestored] = React.useState({ ...state, mesRef: 'DEZEMBRO', tabelaIR: saved, ferias1_3: 1,
+                occupationalPayEntries: [{ ...input, id: 'occupational-1' }] });
+            selected = restored.tabelaIR;
+            usePayrollFormNormalization({ state: restored, update: (key, value) => setRestored(s => ({ ...s, [key]: value })),
+                cargoOptions: [], padroes: [], functionKeys: [], noFunctionCode: '0', pssOptions: [],
+                irOptions: Object.keys(activeConfig.historico_ir), irConfig: activeConfig,
+                salaryTable: activeConfig.bases.salario, preserveRestoredGlobals: true });
+            result = useCalculatorResults(restored, engine, activeConfig, agency);
+            return null;
+        }
+        let tree!: ReturnType<typeof create>;
+        await act(async () => { tree = create(React.createElement(Form)); });
+        assert.equal(selected, expected);
+        assert.equal(result?.calculationStatus, status, result?.calculationError ?? '');
+        if (status === 'ready') assert.equal(result?.effectiveState.occupationalPayMemory?.status, 'ready');
+        await act(async () => tree.unmount());
+    }
 });

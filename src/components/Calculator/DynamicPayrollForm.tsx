@@ -196,6 +196,7 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
         noFunctionCode,
         pssOptions,
         irOptions,
+        irConfig: courtConfig,
         salaryTable: currentTables.salario || {},
         preserveRestoredGlobals
     });
