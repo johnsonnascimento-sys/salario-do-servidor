@@ -1,3 +1,10 @@
+## Redesign das páginas institucionais, Acesso e Minha Área — 08/12/2026
+
+- Redesenha `src/pages/About.tsx` (`/quem-somos`), `src/pages/Donate.tsx` (`/apoiar`) e `src/pages/Privacy.tsx` (`/privacidade`) com cabeçalhos editoriais em `brand-ink`, seções alternadas em claro/escuro, alinhamento ao foco em simulador de holerites e contracheques, atualização de `document.title` e preservação integral do fluxo Pix/QR em `/apoiar`.
+- Redesenha `src/pages/UserAccess.tsx` (`/acesso`) em layout editorial split preservando login, cadastro beta fechado, CPF e recuperação de senha, e `src/pages/UserDashboard.tsx` (`/minha-area`) com resumo de holerites salvos, últimos registros e atalho para o catálogo de órgãos (`/beta-access#simulators`).
+- Redesenha `src/pages/UserPayslipsPage.tsx` (`/minha-area/holerites`) e `src/pages/UserPayslipDetailPage.tsx` (`/minha-area/holerites/:id`) com cabeçalhos em `brand-ink`, KPIs financeiros, barra proporcional Líquido vs. Descontos, detalhamento de créditos/débitos/diárias e feedback inline de salvamento.
+- Estende o cabeçalho escuro harmonizado em `src/components/MainLayout.tsx` para `/quem-somos`, `/apoiar`, `/privacidade` e `/minha-area*`.
+
 ## Redesign da página inicial (`/beta-access`) com foco em holerites e contracheques — 08/12/2026
 
 - Atualiza `src/components/Home/HomeHero.tsx`, `src/components/Home/home-hero.css` e `src/components/Home/PayslipSpecimen.tsx` com Hero editorial em `brand-ink`, copy explícita de simulador especializado em holerites e contracheques e demonstrativo realista interativo com 4 cenários ilustrativos (`Mensal`, `Férias`, `13º`, `Função + HE`), códigos de rubrica e barra Líquido vs. Descontos.
