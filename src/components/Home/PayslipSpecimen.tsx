@@ -133,7 +133,7 @@ export const PayslipSpecimen: React.FC = () => {
       />
 
       <div className="bg-neutral-900 text-white dark:bg-neutral-950">
-        <div className="px-5 pt-4 pb-3 pl-6 sm:px-6 sm:pl-7">
+        <div className="px-4 pt-4 pb-3 pl-5 sm:px-6 sm:pl-7">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex items-center gap-3">
               <img src={logo} alt="" className="h-8 w-8 shrink-0 object-contain" />
@@ -178,17 +178,17 @@ export const PayslipSpecimen: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-white/10 bg-neutral-950/60 px-5 py-2 pl-6 text-caption text-neutral-300 dark:border-neutral-800 dark:bg-neutral-900/70 sm:px-6 sm:pl-7">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-white/10 bg-neutral-950/60 px-4 py-2 pl-5 text-caption text-neutral-300 dark:border-neutral-800 dark:bg-neutral-900/70 sm:px-6 sm:pl-7">
           <span>
             <strong className="font-semibold text-white">Órgão:</strong> Exemplo PJU
           </span>
-          <span aria-hidden="true" className="text-neutral-500">
+          <span aria-hidden="true" className="hidden text-neutral-500 sm:inline">
             |
           </span>
           <span>
             <strong className="font-semibold text-white">Cargo:</strong> Analista · A5
           </span>
-          <span aria-hidden="true" className="text-neutral-500">
+          <span aria-hidden="true" className="hidden text-neutral-500 sm:inline">
             |
           </span>
           <span>
@@ -197,32 +197,32 @@ export const PayslipSpecimen: React.FC = () => {
         </div>
       </div>
 
-      <div className="p-5 pt-4 pl-6 sm:p-6 sm:pt-4 sm:pl-7">
+      <div className="px-4 py-4 pl-5 sm:p-6 sm:pt-4 sm:pl-7">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <thead>
               <tr className="border-b border-neutral-200 dark:border-neutral-700">
                 <th
                   scope="col"
-                  className="py-2 pr-2.5 text-overline text-neutral-500 dark:text-neutral-400"
+                  className="hidden py-2 pr-2.5 text-overline text-neutral-500 dark:text-neutral-400 sm:table-cell"
                 >
                   Cód.
                 </th>
                 <th
                   scope="col"
-                  className="py-2 pr-3 text-overline text-neutral-500 dark:text-neutral-400"
+                  className="py-2 pr-2 text-overline text-neutral-500 dark:text-neutral-400 sm:pr-3"
                 >
                   Rubrica
                 </th>
                 <th
                   scope="col"
-                  className="px-2 py-2 text-right text-overline text-neutral-500 dark:text-neutral-400"
+                  className="px-1.5 py-2 text-right text-overline text-neutral-500 dark:text-neutral-400 sm:px-2"
                 >
                   Créditos
                 </th>
                 <th
                   scope="col"
-                  className="py-2 pl-2 text-right text-overline text-neutral-500 dark:text-neutral-400"
+                  className="py-2 pl-1.5 text-right text-overline text-neutral-500 dark:text-neutral-400 sm:pl-2"
                 >
                   Débitos
                 </th>
@@ -231,32 +231,38 @@ export const PayslipSpecimen: React.FC = () => {
             <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
               {scenario.credits.map((row) => (
                 <tr key={row.code}>
-                  <td className="whitespace-nowrap py-2 pr-2.5 font-mono text-caption tabular-nums text-neutral-500 dark:text-neutral-400">
+                  <td className="hidden whitespace-nowrap py-2 pr-2.5 font-mono text-caption tabular-nums text-neutral-500 dark:text-neutral-400 sm:table-cell">
                     {row.code}
                   </td>
-                  <td className="py-2 pr-3 text-body text-neutral-700 dark:text-neutral-200">
+                  <td className="py-2 pr-2 text-body text-neutral-700 dark:text-neutral-200 sm:pr-3">
+                    <span className="mr-1.5 font-mono text-caption text-neutral-400 dark:text-neutral-500 sm:hidden">
+                      {row.code}
+                    </span>
                     {row.label}
                   </td>
-                  <td className="whitespace-nowrap px-2 py-2 text-right font-mono text-body font-medium tabular-nums text-neutral-900 dark:text-white">
+                  <td className="whitespace-nowrap px-1.5 py-2 text-right font-mono text-body font-medium tabular-nums text-neutral-900 dark:text-white sm:px-2">
                     {formatAmount(row.amount)}
                   </td>
-                  <td className="py-2 pl-2 text-right font-mono text-body tabular-nums text-neutral-400 dark:text-neutral-500">
+                  <td className="py-2 pl-1.5 text-right font-mono text-body tabular-nums text-neutral-400 dark:text-neutral-500 sm:pl-2">
                     —
                   </td>
                 </tr>
               ))}
               {scenario.debits.map((row) => (
                 <tr key={row.code}>
-                  <td className="whitespace-nowrap py-2 pr-2.5 font-mono text-caption tabular-nums text-neutral-500 dark:text-neutral-400">
+                  <td className="hidden whitespace-nowrap py-2 pr-2.5 font-mono text-caption tabular-nums text-neutral-500 dark:text-neutral-400 sm:table-cell">
                     {row.code}
                   </td>
-                  <td className="py-2 pr-3 text-body text-neutral-700 dark:text-neutral-200">
+                  <td className="py-2 pr-2 text-body text-neutral-700 dark:text-neutral-200 sm:pr-3">
+                    <span className="mr-1.5 font-mono text-caption text-neutral-400 dark:text-neutral-500 sm:hidden">
+                      {row.code}
+                    </span>
                     {row.label}
                   </td>
-                  <td className="px-2 py-2 text-right font-mono text-body tabular-nums text-neutral-400 dark:text-neutral-500">
+                  <td className="px-1.5 py-2 text-right font-mono text-body tabular-nums text-neutral-400 dark:text-neutral-500 sm:px-2">
                     —
                   </td>
-                  <td className="whitespace-nowrap py-2 pl-2 text-right font-mono text-body font-medium tabular-nums text-error-600 dark:text-error-400">
+                  <td className="whitespace-nowrap py-2 pl-1.5 text-right font-mono text-body font-medium tabular-nums text-error-600 dark:text-error-400 sm:pl-2">
                     {formatAmount(row.amount)}
                   </td>
                 </tr>
@@ -264,17 +270,17 @@ export const PayslipSpecimen: React.FC = () => {
             </tbody>
             <tfoot>
               <tr className="border-t border-neutral-200 dark:border-neutral-700">
+                <td className="hidden sm:table-cell" />
                 <th
                   scope="row"
-                  colSpan={2}
-                  className="py-2.5 pr-3 text-body font-semibold text-neutral-700 dark:text-neutral-200"
+                  className="py-2.5 pr-2 text-body font-semibold text-neutral-700 dark:text-neutral-200 sm:pr-3"
                 >
                   Totais
                 </th>
-                <td className="whitespace-nowrap px-2 py-2.5 text-right font-mono text-body font-bold tabular-nums text-neutral-900 dark:text-white">
+                <td className="whitespace-nowrap px-1.5 py-2.5 text-right font-mono text-body font-bold tabular-nums text-neutral-900 dark:text-white sm:px-2">
                   {formatAmount(totalCredits)}
                 </td>
-                <td className="whitespace-nowrap py-2.5 pl-2 text-right font-mono text-body font-bold tabular-nums text-error-600 dark:text-error-400">
+                <td className="whitespace-nowrap py-2.5 pl-1.5 text-right font-mono text-body font-bold tabular-nums text-error-600 dark:text-error-400 sm:pl-2">
                   {formatAmount(totalDebits)}
                 </td>
               </tr>
