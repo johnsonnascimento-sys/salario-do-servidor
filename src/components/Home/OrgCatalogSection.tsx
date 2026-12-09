@@ -84,14 +84,14 @@ export const OrgCatalogSection: React.FC<OrgCatalogSectionProps> = ({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-stretch gap-3 md:justify-end">
+          <div className="flex flex-wrap items-stretch gap-3 shrink-0 md:flex-nowrap md:justify-end">
             <div className="flex items-center gap-3 rounded-2xl border border-neutral-200 bg-neutral-50 px-4 py-3 dark:border-neutral-800 dark:bg-neutral-950">
-              <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-success-500" />
+              <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full bg-success-500" />
               <div className="flex items-baseline gap-2 md:flex-col md:items-start md:gap-0">
                 <span className="font-mono text-h2 font-extrabold leading-none tabular-nums text-brand-ink dark:text-white">
                   {loading ? '—' : allReadyItems.length}
                 </span>
-                <span className="text-caption text-neutral-500 dark:text-neutral-400">
+                <span className="whitespace-nowrap text-caption text-neutral-500 dark:text-neutral-400">
                   {allReadyItems.length === 1 ? 'simulador disponível' : 'simuladores disponíveis'}
                 </span>
               </div>
@@ -104,7 +104,7 @@ export const OrgCatalogSection: React.FC<OrgCatalogSectionProps> = ({
                   <span className="font-mono text-h2 font-bold leading-none tabular-nums text-neutral-700 dark:text-neutral-200">
                     {allUpcomingItems.length}
                   </span>
-                  <span className="text-caption text-neutral-500 dark:text-neutral-400">
+                  <span className="whitespace-nowrap text-caption text-neutral-500 dark:text-neutral-400">
                     em preparação
                   </span>
                 </div>
