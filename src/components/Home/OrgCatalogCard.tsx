@@ -46,7 +46,7 @@ export const OrgCatalogCard: React.FC<OrgCatalogCardProps> = ({ item }) => {
             <span className="text-h4 font-extrabold tracking-tight text-neutral-700 dark:text-neutral-200">
               {item.short_name}
             </span>
-            <span className="inline-flex items-center gap-1.5 text-body font-semibold text-neutral-500 dark:text-neutral-400">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 text-caption font-semibold text-neutral-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400">
               <Clock className="h-3.5 w-3.5" aria-hidden="true" />
               Em breve
             </span>
@@ -81,11 +81,11 @@ export const OrgCatalogCard: React.FC<OrgCatalogCardProps> = ({ item }) => {
   return (
     <Link
       to={`/simulador/${item.org_slug}`}
-      className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-neutral-200 bg-white p-6 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-blue hover:shadow-card-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue motion-reduce:transform-none dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-brand-sky"
+      className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-neutral-200 bg-white p-6 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-blue hover:shadow-card-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue motion-reduce:transform-none dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-brand-sky"
     >
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-blue via-brand-sky to-brand-green opacity-80 transition-opacity group-hover:opacity-100"
+        className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-blue via-brand-sky to-brand-green opacity-85 transition-opacity group-hover:opacity-100"
       />
 
       <div>
@@ -94,12 +94,12 @@ export const OrgCatalogCard: React.FC<OrgCatalogCardProps> = ({ item }) => {
             {item.short_name}
           </span>
           {isBeta ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-warning-50 px-3 py-1 text-body font-semibold text-warning-700 dark:bg-warning-900/40 dark:text-warning-300">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-warning-200 bg-warning-50 px-3 py-1 text-caption font-semibold text-warning-700 dark:border-warning-800/60 dark:bg-warning-900/40 dark:text-warning-300">
               <span className="h-2 w-2 rounded-full bg-warning-500" aria-hidden="true" />
               Beta
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-success-50 px-3 py-1 text-body font-semibold text-success-700 dark:bg-success-900/40 dark:text-success-300">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-success-200 bg-success-50 px-3 py-1 text-caption font-semibold text-success-700 dark:border-success-800/60 dark:bg-success-900/40 dark:text-success-300">
               <span className="h-2 w-2 rounded-full bg-success-500" aria-hidden="true" />
               Disponível
             </span>
@@ -117,11 +117,11 @@ export const OrgCatalogCard: React.FC<OrgCatalogCardProps> = ({ item }) => {
       </div>
 
       <div className="mt-6 flex items-center justify-between border-t border-neutral-200 pt-4 dark:border-neutral-800">
-        <span className="text-body text-neutral-500 dark:text-neutral-400">
+        <span className="text-caption text-neutral-500 dark:text-neutral-400">
           {branchLabel}
         </span>
-        <span className="inline-flex items-center gap-1.5 text-body font-bold text-brand-blue dark:text-brand-sky">
-          <span>Abrir simulador</span>
+        <span className="inline-flex items-center gap-1.5 text-body font-bold text-brand-blue transition-colors group-hover:text-brand-blue-dark dark:text-brand-sky dark:group-hover:text-white">
+          <span>Simular holerite</span>
           <ArrowRight
             className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transform-none"
             aria-hidden="true"

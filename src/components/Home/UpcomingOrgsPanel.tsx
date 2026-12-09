@@ -80,7 +80,7 @@ export const UpcomingOrgsPanel: React.FC<UpcomingOrgsPanelProps> = ({
             <h3 className="text-h3 font-bold tracking-tight text-brand-ink dark:text-white">
               Próximos órgãos (Em breve)
             </h3>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 py-0.5 font-mono text-body font-semibold tabular-nums text-neutral-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 py-0.5 font-mono text-caption font-semibold tabular-nums text-neutral-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300">
               <Clock className="h-3.5 w-3.5 text-neutral-400" aria-hidden="true" />
               {isSearching ? `${filteredItems.length} de ${allUpcomingItems.length}` : allUpcomingItems.length}
             </span>
@@ -133,7 +133,7 @@ export const UpcomingOrgsPanel: React.FC<UpcomingOrgsPanelProps> = ({
             >
               <span>{tab.label}</span>
               <span
-                className={`font-mono text-body tabular-nums ${
+                className={`font-mono text-caption tabular-nums ${
                   selected
                     ? 'text-neutral-300 dark:text-neutral-600'
                     : 'text-neutral-400 dark:text-neutral-500'
@@ -158,14 +158,14 @@ export const UpcomingOrgsPanel: React.FC<UpcomingOrgsPanelProps> = ({
               return (
                 <li
                   key={item.org_slug}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-white px-4 py-3 dark:border-neutral-800 dark:bg-neutral-900"
+                  className="flex items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-white px-4 py-3 transition-colors hover:border-neutral-300 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-neutral-700"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-brand-ink dark:text-white">
                         {item.short_name}
                       </span>
-                      <span className="truncate text-body text-neutral-500 dark:text-neutral-400">
+                      <span className="truncate text-caption text-neutral-500 dark:text-neutral-400">
                         · {branchLabel}
                       </span>
                     </div>
@@ -177,7 +177,7 @@ export const UpcomingOrgsPanel: React.FC<UpcomingOrgsPanelProps> = ({
                   <a
                     href={priorityHref}
                     aria-label={`Solicitar prioridade para ${item.short_name}`}
-                    className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border border-neutral-200 bg-neutral-50 px-3 py-1.5 text-body font-semibold text-neutral-700 transition-colors hover:border-brand-blue hover:text-brand-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-blue dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-200 dark:hover:border-brand-sky dark:hover:text-brand-sky"
+                    className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border border-neutral-200 bg-neutral-50 px-3 py-1.5 text-caption font-semibold text-neutral-700 transition-colors hover:border-brand-blue hover:text-brand-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-blue dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-200 dark:hover:border-brand-sky dark:hover:text-brand-sky"
                   >
                     <Mail className="h-3.5 w-3.5" aria-hidden="true" />
                     <span className="hidden sm:inline">Priorizar</span>

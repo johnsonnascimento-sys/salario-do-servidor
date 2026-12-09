@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Mail, Search, X } from 'lucide-react';
+import { Clock, Mail, Search, X } from 'lucide-react';
 import type { PublicOrgCatalogItem } from '../../types';
 import {
   filterOrgCatalogItems,
@@ -73,32 +73,41 @@ export const OrgCatalogSection: React.FC<OrgCatalogSectionProps> = ({
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-8 flex flex-col gap-6 border-b border-neutral-200 pb-8 dark:border-neutral-800 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl text-left">
-            <h2 className="text-h1 font-extrabold tracking-tight text-brand-ink dark:text-white">
-              Escolha o órgão
+            <p className="text-label uppercase tracking-wider text-brand-blue dark:text-brand-sky">
+              Catálogo de órgãos
+            </p>
+            <h2 className="mt-2 text-h1 font-extrabold tracking-tight text-brand-ink dark:text-white">
+              Escolha seu órgão para simular o holerite
             </h2>
-            <p className="mt-2 text-body-lg text-neutral-600 dark:text-neutral-300">
-              Inicie imediatamente nos simuladores disponíveis ou consulte os órgãos previstos no roadmap.
+            <p className="mt-2.5 text-body-lg leading-relaxed text-neutral-600 dark:text-neutral-300">
+              Inicie imediatamente nos simuladores disponíveis ou consulte os órgãos mapeados no roadmap.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-6 md:justify-end">
-            <div className="flex items-baseline gap-2.5 md:flex-col md:items-end md:gap-0.5">
-              <span className="font-mono text-display-lg font-extrabold leading-none tabular-nums text-brand-ink dark:text-white">
-                {loading ? '—' : allReadyItems.length}
-              </span>
-              <span className="text-body text-neutral-500 dark:text-neutral-400">
-                {allReadyItems.length === 1 ? 'simulador disponível' : 'simuladores disponíveis'}
-              </span>
+          <div className="flex flex-wrap items-stretch gap-3 md:justify-end">
+            <div className="flex items-center gap-3 rounded-2xl border border-neutral-200 bg-neutral-50 px-4 py-3 dark:border-neutral-800 dark:bg-neutral-950">
+              <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-success-500" />
+              <div className="flex items-baseline gap-2 md:flex-col md:items-start md:gap-0">
+                <span className="font-mono text-h2 font-extrabold leading-none tabular-nums text-brand-ink dark:text-white">
+                  {loading ? '—' : allReadyItems.length}
+                </span>
+                <span className="text-caption text-neutral-500 dark:text-neutral-400">
+                  {allReadyItems.length === 1 ? 'simulador disponível' : 'simuladores disponíveis'}
+                </span>
+              </div>
             </div>
 
             {!loading && allUpcomingItems.length > 0 && (
-              <div className="flex items-baseline gap-2.5 border-l border-neutral-200 pl-6 dark:border-neutral-800 md:flex-col md:items-end md:gap-0.5">
-                <span className="font-mono text-h2 font-bold leading-none tabular-nums text-neutral-500 dark:text-neutral-400">
-                  {allUpcomingItems.length}
-                </span>
-                <span className="text-body text-neutral-500 dark:text-neutral-400">
-                  em preparação
-                </span>
+              <div className="flex items-center gap-3 rounded-2xl border border-neutral-200 bg-neutral-50 px-4 py-3 dark:border-neutral-800 dark:bg-neutral-950">
+                <Clock className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden="true" />
+                <div className="flex items-baseline gap-2 md:flex-col md:items-start md:gap-0">
+                  <span className="font-mono text-h2 font-bold leading-none tabular-nums text-neutral-700 dark:text-neutral-200">
+                    {allUpcomingItems.length}
+                  </span>
+                  <span className="text-caption text-neutral-500 dark:text-neutral-400">
+                    em preparação
+                  </span>
+                </div>
               </div>
             )}
           </div>
@@ -122,7 +131,7 @@ export const OrgCatalogSection: React.FC<OrgCatalogSectionProps> = ({
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Buscar órgão por sigla ou nome (ex.: JMU, CJF, TRF, MPF, Senado)..."
-                className="min-h-12 w-full rounded-xl border border-neutral-300 bg-white py-3 pl-12 pr-11 text-body text-neutral-900 placeholder:text-neutral-400 focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/20 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:placeholder:text-neutral-500 dark:focus:border-brand-sky"
+                className="min-h-12 w-full rounded-xl border border-neutral-300 bg-white py-3 pl-12 pr-11 text-body text-neutral-900 shadow-xs transition-colors placeholder:text-neutral-400 focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/20 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:placeholder:text-neutral-500 dark:focus:border-brand-sky"
               />
               {query && (
                 <button
@@ -210,7 +219,7 @@ export const OrgCatalogSection: React.FC<OrgCatalogSectionProps> = ({
                     </h3>
                   </div>
                   <span className="text-body text-neutral-500 dark:text-neutral-400">
-                    Clique para abrir o simulador completo
+                    Clique para abrir a simulação completa do contracheque
                   </span>
                 </div>
 
