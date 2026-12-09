@@ -55,7 +55,7 @@ export const DynamicPayrollBenefitsSection: React.FC<DynamicPayrollBenefitsSecti
                         originBasicSalary: event.target.value === '' ? undefined : Number(event.target.value)
                     })}
                 />
-                <p className="text-body-xs">Informe o valor documentado quando houver gasto com transporte.</p>
+                <p className="mt-1.5 text-body-xs text-neutral-600 dark:text-neutral-400">Informe o valor documentado quando houver gasto com transporte.</p>
             </div>
         )}
         {FIXED_BENEFITS.map(instance => (
@@ -70,7 +70,7 @@ export const DynamicPayrollBenefitsSection: React.FC<DynamicPayrollBenefitsSecti
                     label: `Sobre ${instance.title}`,
                     content: <BenefitHelp kind={instance.helpKind} courtConfig={courtConfig} orgSlug={courtConfig.orgSlug} state={state} calculationReady={calculationReady} />
                 }}>
-                    <h3 id={`${instance.key}-titulo`} className="text-h5 font-semibold text-neutral-900 dark:text-neutral-100">
+                    <h3 id={`${instance.key}-titulo`} className="text-h5 font-bold tracking-tight text-brand-ink dark:text-white">
                         {instance.title}
                     </h3>
                 </CalculatorCardHeading>
@@ -100,7 +100,7 @@ export const DynamicPayrollBenefitsSection: React.FC<DynamicPayrollBenefitsSecti
                 label: 'Sobre Auxílio-alimentação',
                 content: <BenefitHelp kind="food" courtConfig={courtConfig} orgSlug={courtConfig.orgSlug} state={state} calculationReady={calculationReady} />
             }}>
-                <h3 id="aux-alimentacao-titulo" className="text-h5 font-semibold text-neutral-900 dark:text-neutral-100">
+                <h3 id="aux-alimentacao-titulo" className="text-h5 font-bold tracking-tight text-brand-ink dark:text-white">
                     Auxílio-alimentação
                 </h3>
             </CalculatorCardHeading>
@@ -116,11 +116,11 @@ export const DynamicPayrollBenefitsSection: React.FC<DynamicPayrollBenefitsSecti
                 </label>
             )}
             {(!state.commissionProfile || state.commissionProfile.receivesFoodAllowance) && (
-                <dl className="flex flex-wrap items-center justify-between gap-2 text-body-xs">
-                    <dt className="text-neutral-600 dark:text-neutral-300">
+                <dl className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-neutral-200/80 bg-neutral-50/90 px-4 py-3 text-body-xs dark:border-neutral-800 dark:bg-neutral-800/50">
+                    <dt className="font-medium text-neutral-600 dark:text-neutral-300">
                         {calculationReady && state.auxAlimentacaoProporcional ? 'Valor proporcional na simulação' : 'Valor na simulação'}
                     </dt>
-                    <dd className="font-mono font-semibold">
+                    <dd className="font-mono tabular-nums text-body font-bold text-brand-ink dark:text-white">
                         {calculationReady ? formatCurrency(state.commissionProfile ? state.commissionFoodAllowance || 0 : state.auxAlimentacao) : '—'}
                     </dd>
                 </dl>

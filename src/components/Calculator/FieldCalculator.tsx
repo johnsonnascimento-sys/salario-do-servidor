@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Calculator } from 'lucide-react';
+import { Calculator, X } from 'lucide-react';
 import { evaluateExpression, formatDisplayResult, parseInputValue } from './fieldCalculatorExpression';
 import { formatValueForInput, getAnchorPosition, isEligibleInput, setNativeInputValue } from './fieldCalculatorInput';
 
@@ -220,6 +220,10 @@ export const FieldCalculator: React.FC = () => {
         return null;
     }
 
+    const digitKeyClass = 'rounded-xl border border-neutral-200 bg-neutral-50 px-2 py-2 font-mono text-body font-bold text-brand-ink transition-colors hover:border-brand-blue/40 hover:bg-brand-blue/5 hover:text-brand-blue dark:border-neutral-700 dark:bg-neutral-800 dark:text-white dark:hover:border-brand-sky/40 dark:hover:bg-brand-sky/10 dark:hover:text-brand-sky';
+    const operatorKeyClass = 'rounded-xl border border-brand-blue/25 bg-brand-blue/10 px-2 py-2 font-mono text-body font-bold text-brand-blue transition-colors hover:bg-brand-blue hover:text-white dark:border-brand-sky/30 dark:bg-brand-sky/15 dark:text-brand-sky dark:hover:bg-brand-sky dark:hover:text-brand-ink';
+    const utilityKeyClass = 'rounded-xl border border-neutral-200 bg-neutral-100 px-2 py-2 text-body-xs font-bold text-neutral-700 transition-colors hover:bg-neutral-200 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700';
+
     return (
         <>
             <div
@@ -236,11 +240,11 @@ export const FieldCalculator: React.FC = () => {
                             setIsOpen(false);
                         }
                     }}
-                    className="rounded-full bg-secondary p-2.5 text-white shadow-lg hover:bg-secondary-700 transition-colors"
+                    className="rounded-full bg-brand-ink p-2.5 text-white shadow-lg ring-2 ring-brand-sky/30 transition-colors hover:bg-brand-blue dark:bg-brand-blue dark:hover:bg-brand-sky dark:hover:text-brand-ink"
                     aria-label={isOpen ? 'Ocultar calculadora' : 'Mostrar calculadora'}
                     title={isOpen ? 'Ocultar calculadora' : 'Mostrar calculadora'}
                 >
-                    <Calculator className="w-4 h-4" />
+                    <Calculator className="w-4 h-4" aria-hidden="true" />
                 </button>
             </div>
 
@@ -248,184 +252,124 @@ export const FieldCalculator: React.FC = () => {
                 <div
                     ref={setCalculatorPanelElement}
                     style={{ top: anchor.panelTop, left: anchor.panelLeft, width: anchor.panelWidth }}
-                    className="fixed z-50 rounded-2xl bg-white p-4 shadow-2xl border border-neutral-200 dark:bg-neutral-900 dark:border-neutral-700"
+                    className="fixed z-50 overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-floating dark:border-neutral-800 dark:bg-neutral-900"
                 >
-                    <div className="mb-3 flex items-center justify-between">
-                        <h4 className="text-body font-bold text-neutral-700 dark:text-neutral-100">
-                            Calculadora rápida
-                        </h4>
-                        <button
-                            type="button"
-                            onClick={() => setIsOpen(false)}
-                            className="rounded-md px-2 py-1 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
-                            aria-label="Fechar calculadora"
-                        >
-                            x
-                        </button>
+                    <div className="bg-brand-ink px-4 py-3 text-white dark:bg-neutral-950">
+                        <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                                <Calculator className="h-4 w-4 text-brand-sky" aria-hidden="true" />
+                                <h4 className="text-body-sm font-bold text-white">
+                                    Calculadora rápida
+                                </h4>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setIsOpen(false)}
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-neutral-300 transition-colors hover:bg-white/10 dark:bg-transparent hover:text-white"
+                                aria-label="Fechar calculadora"
+                            >
+                                <X className="h-4 w-4" aria-hidden="true" />
+                            </button>
+                        </div>
                     </div>
+                    <div className="h-0.5 w-full bg-gradient-to-r from-brand-blue via-brand-sky to-brand-green" />
 
-                    <input
-                        type="text"
-                        value={expression}
-                        onChange={e => {
-                            setExpression(e.target.value);
-                            setHasError(false);
-                        }}
-                        onKeyDown={e => {
-                            if (e.key === 'Enter') {
-                                e.preventDefault();
-                                runCalculation();
-                            }
-                        }}
-                        className="mb-3 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 font-mono text-body text-neutral-700 outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100"
-                        placeholder="Digite a conta (ex: 1500,50 + 200)"
-                    />
-
-                    {hasError && (
-                        <p className="mb-2 text-body-xs text-error-600">
-                            Expressão inválida. Use apenas números e operações (+ - * /)
-                        </p>
-                    )}
-
-                    <div className="grid grid-cols-4 gap-2">
-                        {/* Linha 1: Parênteses e Ações de Limpeza */}
-                        <button
-                            type="button"
-                            onClick={() => appendToken('(')}
-                            className="rounded-lg border border-neutral-200 bg-neutral-50 px-2 py-2 text-body font-bold text-neutral-700 hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700 transition-colors"
-                        >
-                            (
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => appendToken(')')}
-                            className="rounded-lg border border-neutral-200 bg-neutral-50 px-2 py-2 text-body font-bold text-neutral-700 hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700 transition-colors"
-                        >
-                            )
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setExpression('');
-                                setLastResult(null);
+                    <div className="p-4">
+                        <input
+                            type="text"
+                            value={expression}
+                            onChange={e => {
+                                setExpression(e.target.value);
                                 setHasError(false);
                             }}
-                            className="rounded-lg border border-neutral-200 bg-neutral-100 px-2 py-2 text-body-xs font-bold text-neutral-600 hover:bg-neutral-200 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700 transition-colors"
-                        >
-                            Limpar
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setExpression(prev => prev.slice(0, -1));
-                                setHasError(false);
+                            onKeyDown={e => {
+                                if (e.key === 'Enter') {
+                                    e.preventDefault();
+                                    runCalculation();
+                                }
                             }}
-                            className="rounded-lg border border-neutral-200 bg-neutral-100 px-2 py-2 text-body-xs font-bold text-neutral-600 hover:bg-neutral-200 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700 transition-colors"
-                        >
-                            Apagar
-                        </button>
+                            className="mb-3 w-full rounded-xl border border-neutral-300 bg-neutral-50 px-3.5 py-2.5 font-mono tabular-nums text-body font-semibold text-brand-ink outline-none transition-all focus:border-brand-blue focus:bg-white focus:ring-2 focus:ring-brand-blue/25 dark:border-neutral-700 dark:bg-neutral-800 dark:text-white dark:focus:border-brand-sky"
+                            placeholder="Digite a conta (ex: 1500,50 + 200)"
+                        />
 
-                        {/* Linha 2: 7, 8, 9, ÷ */}
-                        {['7', '8', '9'].map(digit => (
+                        {hasError && (
+                            <p className="mb-2 text-body-xs font-medium text-error-600 dark:text-error-400">
+                                Expressão inválida. Use apenas números e operações (+ - * /)
+                            </p>
+                        )}
+
+                        <div className="grid grid-cols-4 gap-2">
+                            {/* Linha 1: Parênteses e Ações de Limpeza */}
+                            <button type="button" onClick={() => appendToken('(')} className={digitKeyClass}>(</button>
+                            <button type="button" onClick={() => appendToken(')')} className={digitKeyClass}>)</button>
                             <button
-                                key={digit}
                                 type="button"
-                                onClick={() => appendToken(digit)}
-                                className="rounded-lg border border-neutral-200 bg-neutral-50 px-2 py-2 text-body font-bold text-neutral-700 hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700 transition-colors"
+                                onClick={() => {
+                                    setExpression('');
+                                    setLastResult(null);
+                                    setHasError(false);
+                                }}
+                                className={utilityKeyClass}
                             >
-                                {digit}
+                                Limpar
                             </button>
-                        ))}
-                        <button
-                            type="button"
-                            onClick={() => appendToken('/')}
-                            className="rounded-lg border border-neutral-300 bg-neutral-100 px-2 py-2 text-body font-bold text-neutral-800 hover:bg-neutral-200 dark:border-neutral-600 dark:bg-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-600 transition-colors"
-                            aria-label="Dividir"
-                        >
-                            ÷
-                        </button>
-
-                        {/* Linha 3: 4, 5, 6, × */}
-                        {['4', '5', '6'].map(digit => (
                             <button
-                                key={digit}
                                 type="button"
-                                onClick={() => appendToken(digit)}
-                                className="rounded-lg border border-neutral-200 bg-neutral-50 px-2 py-2 text-body font-bold text-neutral-700 hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700 transition-colors"
+                                onClick={() => {
+                                    setExpression(prev => prev.slice(0, -1));
+                                    setHasError(false);
+                                }}
+                                className={utilityKeyClass}
                             >
-                                {digit}
+                                Apagar
                             </button>
-                        ))}
-                        <button
-                            type="button"
-                            onClick={() => appendToken('*')}
-                            className="rounded-lg border border-neutral-300 bg-neutral-100 px-2 py-2 text-body font-bold text-neutral-800 hover:bg-neutral-200 dark:border-neutral-600 dark:bg-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-600 transition-colors"
-                            aria-label="Multiplicar"
-                        >
-                            ×
-                        </button>
 
-                        {/* Linha 4: 1, 2, 3, − */}
-                        {['1', '2', '3'].map(digit => (
+                            {/* Linha 2: 7, 8, 9, ÷ */}
+                            {['7', '8', '9'].map(digit => (
+                                <button key={digit} type="button" onClick={() => appendToken(digit)} className={digitKeyClass}>
+                                    {digit}
+                                </button>
+                            ))}
+                            <button type="button" onClick={() => appendToken('/')} className={operatorKeyClass} aria-label="Dividir">÷</button>
+
+                            {/* Linha 3: 4, 5, 6, × */}
+                            {['4', '5', '6'].map(digit => (
+                                <button key={digit} type="button" onClick={() => appendToken(digit)} className={digitKeyClass}>
+                                    {digit}
+                                </button>
+                            ))}
+                            <button type="button" onClick={() => appendToken('*')} className={operatorKeyClass} aria-label="Multiplicar">×</button>
+
+                            {/* Linha 4: 1, 2, 3, − */}
+                            {['1', '2', '3'].map(digit => (
+                                <button key={digit} type="button" onClick={() => appendToken(digit)} className={digitKeyClass}>
+                                    {digit}
+                                </button>
+                            ))}
+                            <button type="button" onClick={() => appendToken('-')} className={operatorKeyClass} aria-label="Subtrair">−</button>
+
+                            {/* Linha 5: 0, ,, =, + */}
+                            <button type="button" onClick={() => appendToken('0')} className={digitKeyClass}>0</button>
+                            <button type="button" onClick={() => appendToken(',')} className={digitKeyClass} aria-label="Vírgula decimal">,</button>
                             <button
-                                key={digit}
                                 type="button"
-                                onClick={() => appendToken(digit)}
-                                className="rounded-lg border border-neutral-200 bg-neutral-50 px-2 py-2 text-body font-bold text-neutral-700 hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700 transition-colors"
+                                onClick={runCalculation}
+                                className="rounded-xl border border-brand-ink bg-brand-ink px-2 py-2 font-mono text-body font-bold text-white transition-colors hover:bg-brand-blue dark:border-brand-blue dark:bg-brand-blue dark:hover:bg-brand-sky dark:hover:text-brand-ink"
+                                aria-label="Calcular resultado"
                             >
-                                {digit}
+                                =
                             </button>
-                        ))}
-                        <button
-                            type="button"
-                            onClick={() => appendToken('-')}
-                            className="rounded-lg border border-neutral-300 bg-neutral-100 px-2 py-2 text-body font-bold text-neutral-800 hover:bg-neutral-200 dark:border-neutral-600 dark:bg-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-600 transition-colors"
-                            aria-label="Subtrair"
-                        >
-                            −
-                        </button>
+                            <button type="button" onClick={() => appendToken('+')} className={operatorKeyClass} aria-label="Somar">+</button>
+                        </div>
 
-                        {/* Linha 5: 0, ,, =, + */}
                         <button
                             type="button"
-                            onClick={() => appendToken('0')}
-                            className="rounded-lg border border-neutral-200 bg-neutral-50 px-2 py-2 text-body font-bold text-neutral-700 hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700 transition-colors"
+                            onClick={applyResult}
+                            className="mt-3 w-full rounded-xl bg-gradient-to-r from-brand-blue via-brand-sky to-brand-teal px-4 py-2.5 text-body-xs font-bold uppercase tracking-wide text-white shadow-sm transition-opacity hover:opacity-95"
                         >
-                            0
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => appendToken(',')}
-                            className="rounded-lg border border-neutral-200 bg-neutral-50 px-2 py-2 text-body font-bold text-neutral-700 hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700 transition-colors"
-                            aria-label="Vírgula decimal"
-                        >
-                            ,
-                        </button>
-                        <button
-                            type="button"
-                            onClick={runCalculation}
-                            className="rounded-lg border border-secondary/40 bg-secondary/15 px-2 py-2 text-body font-bold text-secondary hover:bg-secondary/25 dark:bg-secondary/20 dark:text-secondary-300 transition-colors"
-                            aria-label="Calcular resultado"
-                        >
-                            =
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => appendToken('+')}
-                            className="rounded-lg border border-neutral-300 bg-neutral-100 px-2 py-2 text-body font-bold text-neutral-800 hover:bg-neutral-200 dark:border-neutral-600 dark:bg-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-600 transition-colors"
-                            aria-label="Somar"
-                        >
-                            +
+                            Colar resultado no campo
                         </button>
                     </div>
-
-                    <button
-                        type="button"
-                        onClick={applyResult}
-                        className="mt-3 w-full rounded-xl bg-secondary px-4 py-2.5 text-body-xs font-bold uppercase tracking-wide text-white hover:bg-secondary-700 shadow-sm transition-colors"
-                    >
-                        Colar resultado no campo
-                    </button>
                 </div>
             )}
         </>

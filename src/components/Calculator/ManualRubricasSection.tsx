@@ -189,7 +189,7 @@ export const ManualRubricasSection: React.FC<ManualRubricasSectionProps> = ({
                                         </>
                                     )}
                                 </datalist>
-                                <div className="flex items-center gap-1.5 flex-wrap mt-1 text-body-xs text-neutral-400 dark:text-neutral-500">
+                                <div className="flex items-center gap-1.5 flex-wrap mt-1.5 text-body-xs text-neutral-500 dark:text-neutral-400">
                                     <span>Sugestões rápidas:</span>
                                     {isCredito ? (
                                         <>
@@ -198,7 +198,7 @@ export const ManualRubricasSection: React.FC<ManualRubricasSectionProps> = ({
                                                     key={sugestao}
                                                     type="button"
                                                     onClick={() => updateRubrica(rubrica.id, 'descricao', sugestao)}
-                                                    className="px-1.5 py-0.5 rounded bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-600 dark:text-neutral-300 transition-colors cursor-pointer"
+                                                    className="px-2 py-0.5 rounded-lg border border-neutral-200 bg-neutral-50 text-neutral-700 hover:border-brand-blue/40 hover:bg-brand-blue/5 hover:text-brand-blue dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:border-brand-sky/40 dark:hover:text-brand-sky transition-colors cursor-pointer"
                                                 >
                                                     {sugestao}
                                                 </button>
@@ -211,7 +211,7 @@ export const ManualRubricasSection: React.FC<ManualRubricasSectionProps> = ({
                                                     key={sugestao}
                                                     type="button"
                                                     onClick={() => updateRubrica(rubrica.id, 'descricao', sugestao)}
-                                                    className="px-1.5 py-0.5 rounded bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-600 dark:text-neutral-300 transition-colors cursor-pointer"
+                                                    className="px-2 py-0.5 rounded-lg border border-neutral-200 bg-neutral-50 text-neutral-700 hover:border-error-400/50 hover:bg-error-50 hover:text-error-700 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:border-error-700 dark:hover:text-error-300 transition-colors cursor-pointer"
                                                 >
                                                     {sugestao}
                                                 </button>
@@ -269,10 +269,10 @@ export const ManualRubricasSection: React.FC<ManualRubricasSectionProps> = ({
                                         label: `Remover lançamento de VPNI ${index + 1}`,
                                         onClick: () => removeRubrica(rubrica.id)
                                     } : undefined}>
-                                        <h4 className="font-semibold">Lançamento de VPNI {index + 1}</h4>
+                                        <h4 className="font-bold text-brand-ink dark:text-white">Lançamento de VPNI {index + 1}</h4>
                                     </CalculatorCardHeading>
-                                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(7rem,10rem)] sm:items-end">
-                                        <div>
+                                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:items-end">
+                                        <div className="sm:col-span-2">
                                             <label htmlFor={`manual-description-${rubrica.id}`} className={styles.label}>Descrição no holerite</label>
                                             <input id={`manual-description-${rubrica.id}`} type="text" list={`${vpniId}-descricoes`}
                                                 className={styles.input} value={rubrica.descricao} placeholder="VPNI"
@@ -303,7 +303,7 @@ export const ManualRubricasSection: React.FC<ManualRubricasSectionProps> = ({
                                             </p>
                                         </>
                                     } : undefined}>
-                                        <h3 className="text-h5 font-semibold text-neutral-900 dark:text-neutral-100">
+                                        <h3 className="text-h5 font-bold tracking-tight text-brand-ink dark:text-white">
                                             {fixedTitle === 'ATS' ? 'Adicional por Tempo de Serviço (ATS)' : fixedTitle}
                                         </h3>
                                     </CalculatorCardHeading>
@@ -335,22 +335,22 @@ export const ManualRubricasSection: React.FC<ManualRubricasSectionProps> = ({
                                 <span
                                     className={`px-2.5 py-0.5 rounded-full text-body-xs font-bold ${
                                         isCredito
-                                            ? 'bg-secondary-500/10 text-secondary-700 dark:text-secondary-400 border border-secondary-500/20'
-                                            : 'bg-red-500/10 text-red-700 dark:text-red-400 border border-red-500/20'
+                                            ? 'bg-brand-blue/10 text-brand-blue dark:bg-brand-sky/15 dark:text-brand-sky border border-brand-blue/20 dark:border-brand-sky/25'
+                                            : 'bg-error-50 text-error-700 dark:bg-error-900/30 dark:text-error-300 border border-error-200 dark:border-error-800'
                                     }`}
                                 >
                                     {isCredito ? 'Crédito' : 'Desconto'} #{index + 1}
                                 </span>
 
                                 {isCredito && (
-                                    <span className="inline-flex items-center gap-1 text-body-xs text-neutral-500 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-800 px-2 py-0.5 rounded border border-neutral-200 dark:border-neutral-700">
-                                        <CheckCircle2 className="w-3 h-3 text-secondary-500" />
+                                    <span className="inline-flex items-center gap-1 text-body-xs text-neutral-600 dark:text-neutral-300 bg-neutral-100 dark:bg-neutral-800 px-2.5 py-0.5 rounded-full border border-neutral-200 dark:border-neutral-700">
+                                        <CheckCircle2 className="w-3.5 h-3.5 text-brand-blue dark:text-brand-sky" aria-hidden="true" />
                                         Disponível para compor bases de HE, GAACTA, Férias, 13º e GAE/GAS
                                     </span>
                                 )}
 
                                 {rubrica.isEA && (
-                                    <span className="text-body-xs font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 px-2 py-0.5 rounded">
+                                    <span className="text-body-xs font-bold text-warning-800 dark:text-warning-300 bg-warning-50 dark:bg-warning-900/30 border border-warning-200 dark:border-warning-800 px-2.5 py-0.5 rounded-full">
                                         Exercício Anterior (EA)
                                     </span>
                                 )}
@@ -376,7 +376,7 @@ export const ManualRubricasSection: React.FC<ManualRubricasSectionProps> = ({
                         key={rubrica.id}
                         id={cardId}
                         tabIndex={-1}
-                        className={`${editor ? styles.statementRow : `${styles.card} space-y-3.5`} transition-shadow data-[rubric-highlight]:ring-2 data-[rubric-highlight]:ring-secondary-600 data-[rubric-highlight]:ring-offset-2`}
+                        className={`${editor ? styles.statementRow : `${styles.card} space-y-3.5`} transition-shadow data-[rubric-highlight]:ring-2 data-[rubric-highlight]:ring-brand-blue dark:data-[rubric-highlight]:ring-brand-sky data-[rubric-highlight]:ring-offset-2`}
                     >
                         {editor ? <RubricCardHeading
                             title={title} remove={remove}
@@ -409,23 +409,23 @@ export const ManualRubricasSection: React.FC<ManualRubricasSectionProps> = ({
             {addVpni && (
                 <section id="vantagem-vpni" tabIndex={-1} aria-labelledby={`${vpniId}-titulo`} className={`${styles.formSection} ${calculatorTargetClass} space-y-4`}>
                     <CalculatorCardHeading help={VPNI_HELP}>
-                        <h3 id={`${vpniId}-titulo`} className="text-h5 font-semibold text-neutral-900 dark:text-neutral-100">Vantagem Pessoal Nominalmente Identificada (VPNI)</h3>
+                        <h3 id={`${vpniId}-titulo`} className="text-h5 font-bold tracking-tight text-brand-ink dark:text-white">Vantagem Pessoal Nominalmente Identificada (VPNI)</h3>
                     </CalculatorCardHeading>
                     <datalist id={`${vpniId}-descricoes`}>
                         {VPNI_DESCRIPTIONS.map(label => <option key={label} value={label} />)}
                     </datalist>
-                    <div className="divide-y divide-neutral-200 dark:divide-neutral-700">
+                    <div className="divide-y divide-neutral-200 dark:divide-neutral-800">
                         {renderRubricas(vpniEntries)}
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 pt-3 dark:border-neutral-700">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 pt-3.5 dark:border-neutral-800">
                         <button type="button" onClick={addVpni}
-                            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-neutral-300 px-3 text-body-xs font-semibold text-secondary-800 hover:bg-neutral-50 dark:border-neutral-700 dark:text-secondary-300 dark:hover:bg-neutral-800">
+                            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-brand-blue/30 bg-brand-blue/5 px-3.5 text-body-xs font-semibold text-brand-blue transition-colors hover:bg-brand-blue hover:text-white dark:border-brand-sky/30 dark:bg-brand-sky/10 dark:text-brand-sky dark:hover:bg-brand-sky dark:hover:text-brand-ink">
                             <Plus className="h-4 w-4" aria-hidden="true" />
                             Adicionar outra VPNI
                         </button>
-                        <div className="flex flex-wrap items-baseline gap-2 text-body-xs font-semibold">
+                        <div className="flex flex-wrap items-baseline gap-2 text-body-xs font-semibold text-neutral-700 dark:text-neutral-200">
                             <span>Total da VPNI</span>
-                            <output aria-label="Total da VPNI" className="font-mono">{formatCurrency(vpniTotal)}</output>
+                            <output aria-label="Total da VPNI" className="font-mono tabular-nums font-bold text-brand-ink dark:text-white">{formatCurrency(vpniTotal)}</output>
                         </div>
                     </div>
                 </section>

@@ -28,7 +28,10 @@ interface PresetControlsSectionProps {
 }
 
 const normalizeSearch = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const actionClass = 'inline-flex items-center justify-center gap-2 rounded-lg border border-secondary/40 px-3 py-2 text-body-sm font-semibold text-secondary-800 hover:bg-secondary-50 dark:text-secondary-300 dark:hover:bg-secondary-950';
+const PREFERRED_QUICK_IDS: PredefinedRubricId[] = ['hora_extra', 'substituicao', 'ferias', 'decimo', 'diarias', 'pensao'];
+const MAX_QUICK_SUGGESTIONS = 5;
+const actionClass = 'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-brand-blue/30 bg-brand-blue/5 px-3.5 py-2 text-body-xs font-semibold text-brand-blue transition-colors hover:bg-brand-blue hover:text-white dark:border-brand-sky/30 dark:bg-brand-sky/10 dark:text-brand-sky dark:hover:bg-brand-sky dark:hover:text-brand-ink';
+const secondaryActionClass = 'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-3.5 py-2 text-body-xs font-semibold text-neutral-700 transition-colors hover:border-brand-blue/40 hover:bg-neutral-50 hover:text-brand-blue dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:border-brand-sky/40 dark:hover:text-brand-sky';
 
 export const PresetControlsSection: React.FC<PresetControlsSectionProps> = ({
     mode, instanceCount, enabledPresets, transportIndemnityEnabled, geccEnabled, occupationalPayEnabled, dangerPayEnabled, hardshipPayEnabled, nightShiftEnabled, searchDestination, onSearchFallback,
@@ -36,6 +39,7 @@ export const PresetControlsSection: React.FC<PresetControlsSectionProps> = ({
 }) => {
     const id = useId();
     const [openMode, setOpenMode] = useState<Rubrica['tipo'] | null>(null);
+    const [focusTick, setFocusTick] = useState(0);
     const open = mode !== null && openMode === mode;
     const [search, setSearch] = useState('');
     const [category, setCategory] = useState('todos');
@@ -59,6 +63,13 @@ export const PresetControlsSection: React.FC<PresetControlsSectionProps> = ({
         (item.id !== 'penosidade' || hardshipPayEnabled) &&
         (item.id !== 'adicional_noturno' || nightShiftEnabled)
     ), [credit, transportIndemnityEnabled, geccEnabled, occupationalPayEnabled, dangerPayEnabled, hardshipPayEnabled, nightShiftEnabled]);
+    const quickSuggestions = useMemo(() => {
+        const preferred = PREFERRED_QUICK_IDS
+            .map(presetId => catalog.find(item => item.id === presetId))
+            .filter((item): item is (typeof catalog)[number] => Boolean(item));
+        const remaining = catalog.filter(item => !preferred.some(p => p.id === item.id));
+        return [...preferred, ...remaining].slice(0, MAX_QUICK_SUGGESTIONS);
+    }, [catalog]);
     const filtered = catalog.filter(item => exactSearch ? item.id === exactSearch.presetId :
         (category === 'todos' || item.category === category) &&
         normalizeSearch([item.label, item.description, ...item.tags].join(' ')).includes(term)
@@ -93,11 +104,12 @@ export const PresetControlsSection: React.FC<PresetControlsSectionProps> = ({
 
         if (target.id === 'heading' || !focusCard(document.getElementById(target.id))) onSearchFallback?.();
         else if (target.edit) onEditCard(target.id);
-    }, [open, focusCard, onSearchFallback, onEditCard]);
+    }, [open, focusTick, focusCard, onSearchFallback, onEditCard]);
 
-    const close = useCallback((id = 'trigger', edit = false) => {
-        focusTarget.current = { id, edit };
+    const close = useCallback((targetId = 'trigger', edit = false) => {
+        focusTarget.current = { id: targetId, edit };
         setOpenMode(null);
+        setFocusTick(tick => tick + 1);
     }, []);
 
     useLayoutEffect(() => {
@@ -137,8 +149,8 @@ export const PresetControlsSection: React.FC<PresetControlsSectionProps> = ({
 
     return (
         <div className="min-w-0">
-            {mode && <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-                <h3 className="text-h5 font-semibold text-neutral-900 dark:text-neutral-100">
+            {mode && <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <h3 className="text-h5 font-bold tracking-tight text-brand-ink dark:text-white">
                     {credit ? 'Créditos adicionados' : 'Descontos adicionados'} ({instanceCount})
                 </h3>
                 <button ref={triggerRef} type="button" aria-expanded={open} aria-controls={`${id}-catalog`}
@@ -152,13 +164,49 @@ export const PresetControlsSection: React.FC<PresetControlsSectionProps> = ({
                         setExactSearch(null);
                         setOpenMode(mode);
                     }}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-secondary-800 px-4 py-2 font-semibold text-white hover:bg-secondary-900">
+                    className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-body-sm font-semibold text-white shadow-sm transition-colors ${credit
+                        ? 'bg-brand-ink hover:bg-brand-blue dark:bg-brand-blue dark:hover:bg-brand-sky dark:hover:text-brand-ink'
+                        : 'bg-brand-ink hover:bg-error-700 dark:bg-error-700 dark:hover:bg-error-600'}`}>
                     <Plus className="h-4 w-4" aria-hidden="true" />{addLabel}
                 </button>
             </div>}
-            {mode && instanceCount === 0 && <p className="rounded-xl border border-dashed border-neutral-300 p-4 text-neutral-600 dark:border-neutral-700 dark:text-neutral-300">
-                Nenhum lançamento adicionado.
-            </p>}
+            {mode && instanceCount === 0 && (
+                <div className="rounded-2xl border border-dashed border-neutral-300 bg-neutral-50/80 p-5 dark:border-neutral-700 dark:bg-neutral-900/50">
+                    <p className="text-body font-bold text-brand-ink dark:text-white">Nenhum lançamento adicionado.</p>
+                    <p className="mt-1 text-body-xs text-neutral-600 dark:text-neutral-300">
+                        {credit
+                            ? 'Use um atalho rápido abaixo para incluir uma verba comum ou abra o catálogo completo.'
+                            : 'Use um atalho rápido abaixo ou abra o catálogo para incluir um desconto.'}
+                    </p>
+                    <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label={credit ? 'Atalhos rápidos de créditos' : 'Atalhos rápidos de descontos'}>
+                        {quickSuggestions.map(item => {
+                            const Icon = rubricIcon(item.id);
+                            return (
+                                <button
+                                    key={item.id}
+                                    type="button"
+                                    onClick={() => addPreset(item.id)}
+                                    className={`inline-flex min-h-11 items-center gap-2 rounded-xl border bg-white px-3.5 py-2 text-body-xs font-semibold shadow-xs transition-all dark:bg-neutral-900 ${credit
+                                        ? 'border-neutral-200 text-brand-ink hover:border-brand-blue/50 hover:bg-brand-blue/5 hover:text-brand-blue dark:border-neutral-700 dark:text-neutral-100 dark:hover:border-brand-sky/50 dark:hover:bg-brand-sky/10 dark:hover:text-brand-sky'
+                                        : 'border-neutral-200 text-brand-ink hover:border-error-400/60 hover:bg-error-50 hover:text-error-700 dark:border-neutral-700 dark:text-neutral-100 dark:hover:border-error-700 dark:hover:bg-error-900/20 dark:hover:text-error-300'}`}
+                                >
+                                    <Icon className="h-4 w-4 shrink-0 opacity-80" aria-hidden="true" />
+                                    <span>{item.label}</span>
+                                    <Plus className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
+                                </button>
+                            );
+                        })}
+                        <button
+                            type="button"
+                            onClick={addManual}
+                            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-dashed border-brand-blue/40 bg-brand-blue/5 px-3.5 py-2 text-body-xs font-semibold text-brand-blue transition-colors hover:bg-brand-blue hover:text-white dark:border-brand-sky/40 dark:bg-brand-sky/10 dark:text-brand-sky dark:hover:bg-brand-sky dark:hover:text-brand-ink"
+                        >
+                            <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
+                            <span>{addLabel} avulso</span>
+                        </button>
+                    </div>
+                </div>
+            )}
             {children}
             <dialog ref={dialogRef} id={`${id}-catalog`} aria-labelledby={`${id}-title`}
                 onCancel={event => { event.preventDefault(); close(); }}
@@ -168,83 +216,108 @@ export const PresetControlsSection: React.FC<PresetControlsSectionProps> = ({
                         close();
                     }
                 }}
-                className="m-0 h-[100dvh] max-h-none w-full max-w-none overflow-y-auto overscroll-contain bg-white px-4
-                    pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]
-                    text-neutral-900 backdrop:bg-neutral-950/55 dark:bg-neutral-900 dark:text-neutral-100
-                    min-[960px]:m-auto min-[960px]:h-auto min-[960px]:max-h-[85dvh] min-[960px]:w-[calc(100%_-_2rem)]
-                    min-[960px]:max-w-[38rem] min-[960px]:rounded-2xl min-[960px]:border min-[960px]:border-neutral-200 min-[960px]:p-6
-                    min-[960px]:shadow-xl dark:min-[960px]:border-neutral-700">
-                <div className="space-y-4">
-                    <div className="flex items-center justify-between gap-2">
-                        <h3 id={`${id}-title`} className="text-h5 font-semibold">{addLabel}</h3>
-                        <button type="button" onClick={() => close()} aria-label="Fechar catálogo"
-                            className="inline-flex min-w-11 items-center justify-center rounded-lg text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800">
-                            <X className="h-5 w-5" aria-hidden="true" />
-                        </button>
-                    </div>
-                    <label className="flex min-h-11 items-center gap-2 rounded-lg border border-secondary/50 px-3 focus-within:ring-2 focus-within:ring-secondary">
-                        <Search className="h-4 w-4 shrink-0 text-secondary" aria-hidden="true" />
-                        <input ref={searchRef} type="search" value={search} onChange={event => {
-                            setSearch(event.target.value);
-                            setExactSearch(null);
-                        }}
-                            aria-label={credit ? 'Buscar verba ou adicional' : 'Buscar desconto'}
-                            placeholder={credit ? 'Buscar verba ou adicional' : 'Buscar desconto'}
-                            className="w-full bg-transparent py-2" />
-                    </label>
-                    {credit && <div role="group" aria-label="Categorias" className="flex flex-wrap gap-2">
-                        {[{ id: 'todos', title: 'Todos' }, ...PRESET_CATEGORIES.filter(item => catalog.some(option => option.category === item.id))].map(item => (
-                            <button key={item.id} type="button" onClick={() => {
-                                setCategory(item.id);
-                                setExactSearch(null);
-                            }} aria-pressed={item.id === category}
-                                className={`rounded-full border px-3 text-body-sm font-semibold ${item.id === category
-                                    ? 'border-secondary-800 bg-secondary-800 text-white'
-                                    : 'border-neutral-200 hover:border-secondary dark:border-neutral-700'}`}>
-                                {item.title}
+                className="m-0 h-screen max-h-none w-full max-w-none overflow-hidden bg-white p-0
+                    text-neutral-900 backdrop:bg-brand-ink/60 dark:bg-neutral-900 dark:text-neutral-100
+                    lg:m-auto lg:h-auto lg:max-h-[85vh] lg:w-11/12 lg:max-w-2xl lg:rounded-2xl
+                    lg:border lg:border-neutral-200 lg:shadow-2xl lg:dark:border-neutral-800">
+                <div className="flex max-h-screen flex-col lg:max-h-[85vh]">
+                    <header
+                        className="shrink-0 bg-brand-ink text-white dark:bg-neutral-950"
+                        style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}
+                    >
+                        <div className="flex items-start justify-between gap-3 px-5 pb-4 lg:px-6">
+                            <div className="min-w-0">
+                                <p className={`text-overline ${credit ? 'text-brand-sky' : 'text-error-300'}`}>
+                                    Catálogo de rubricas
+                                </p>
+                                <h3 id={`${id}-title`} className="mt-0.5 text-h5 font-bold tracking-tight text-white">{addLabel}</h3>
+                            </div>
+                            <button type="button" onClick={() => close()} aria-label="Fechar catálogo"
+                                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-neutral-200 transition-colors hover:bg-white/10 dark:bg-transparent hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-sky">
+                                <X className="h-5 w-5" aria-hidden="true" />
                             </button>
-                        ))}
-                    </div>}
-                    <ul className="space-y-2" aria-label="Rubricas disponíveis">
-                        {filtered.map(item => {
-                            const instances = enabledPresets.filter(instance => instance.presetId === item.id);
-                            const [first] = instances;
-                            const repeatable = MULTI_INSTANCE_PRESETS.has(item.id);
-                            const Icon = rubricIcon(item.id);
-                            return (
-                                <li key={item.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-neutral-200 p-3 dark:border-neutral-700">
-                                    <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ${credit
-                                        ? 'bg-secondary-50 text-secondary-800 dark:bg-secondary-950 dark:text-secondary-300'
-                                        : 'bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300'}`}>
-                                        <Icon className="h-4 w-4" aria-hidden="true" />
-                                    </span>
-                                    <div className="min-w-24 flex-1">
-                                        <h4 className="break-words font-semibold">{item.label}</h4>
-                                        <p className="text-body-sm text-neutral-600 dark:text-neutral-300">{item.description}</p>
-                                        {first && <p className="text-body-xs font-semibold text-secondary-800 dark:text-secondary-300">
-                                            {repeatable ? `${instances.length} ${instances.length === 1 ? 'lançamento' : 'lançamentos'}` : 'Adicionado'}
-                                        </p>}
-                                    </div>
-                                    <div className="ml-auto flex flex-wrap justify-end gap-2">
-                                        {first && <button type="button" className={actionClass}
-                                            aria-label={`Ver lançamento de ${item.label}`}
-                                            onClick={() => close(`preset-card-${first.key}`)}>
-                                            {repeatable ? <ArrowDownRight aria-hidden="true" className="h-4 w-4" /> : 'Ver lançamento'}
-                                        </button>}
-                                        {(!first || repeatable) && <button ref={exactSearch ? addResultRef : undefined} type="button" className={actionClass}
-                                            aria-label={`${first ? 'Adicionar outro lançamento de' : 'Adicionar'} ${item.label}`}
-                                            onClick={() => addPreset(item.id)}>
-                                            {first ? 'Adicionar outro' : 'Adicionar'}
-                                        </button>}
-                                    </div>
-                                </li>
-                            );
-                        })}
-                    </ul>
-                    {filtered.length === 0 && <p role="status" className="text-neutral-600 dark:text-neutral-300">Nenhuma rubrica encontrada.</p>}
-                    <button type="button" onClick={addManual} className={actionClass}>
-                        <Plus className="h-4 w-4" aria-hidden="true" />{addLabel} avulso
-                    </button>
+                        </div>
+                        <div className="h-0.5 w-full bg-gradient-to-r from-brand-blue via-brand-sky to-brand-green" />
+                    </header>
+                    <div
+                        className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-5 lg:p-6"
+                        style={{ paddingBottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}
+                    >
+                        <label className="flex min-h-11 items-center gap-2.5 rounded-xl border border-neutral-300 bg-neutral-50 px-3.5 transition-all focus-within:border-brand-blue focus-within:bg-white focus-within:ring-2 focus-within:ring-brand-blue/25 dark:border-neutral-700 dark:bg-neutral-800/80 dark:focus-within:border-brand-sky dark:focus-within:bg-neutral-900">
+                            <Search className="h-4 w-4 shrink-0 text-brand-blue dark:text-brand-sky" aria-hidden="true" />
+                            <input ref={searchRef} type="search" value={search} onChange={event => {
+                                setSearch(event.target.value);
+                                setExactSearch(null);
+                            }}
+                                aria-label={credit ? 'Buscar verba ou adicional' : 'Buscar desconto'}
+                                placeholder={credit ? 'Buscar verba ou adicional' : 'Buscar desconto'}
+                                className="w-full bg-transparent py-2 text-body text-neutral-900 placeholder:text-neutral-400 outline-none dark:text-neutral-100 dark:placeholder:text-neutral-500" />
+                        </label>
+                        {credit && <div role="group" aria-label="Categorias" className="flex flex-wrap gap-2">
+                            {[{ id: 'todos', title: 'Todos' }, ...PRESET_CATEGORIES.filter(item => catalog.some(option => option.category === item.id))].map(item => (
+                                <button key={item.id} type="button" onClick={() => {
+                                    setCategory(item.id);
+                                    setExactSearch(null);
+                                }} aria-pressed={item.id === category}
+                                    className={`rounded-full border px-3.5 py-1.5 text-body-xs font-semibold transition-colors ${item.id === category
+                                        ? 'border-brand-ink bg-brand-ink text-white shadow-xs dark:border-brand-blue dark:bg-brand-blue'
+                                        : 'border-neutral-200 bg-white text-neutral-700 hover:border-brand-blue/40 hover:text-brand-blue dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:border-brand-sky/50 dark:hover:text-brand-sky'}`}>
+                                    {item.title}
+                                </button>
+                            ))}
+                        </div>}
+                        <ul className="space-y-2.5" aria-label="Rubricas disponíveis">
+                            {filtered.map(item => {
+                                const instances = enabledPresets.filter(instance => instance.presetId === item.id);
+                                const [first] = instances;
+                                const repeatable = MULTI_INSTANCE_PRESETS.has(item.id);
+                                const Icon = rubricIcon(item.id);
+                                return (
+                                    <li key={item.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-neutral-200 bg-white p-3.5 transition-all hover:border-brand-blue/35 hover:shadow-xs dark:border-neutral-800 dark:bg-neutral-800/50 dark:hover:border-brand-sky/35">
+                                        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ring-1 ring-inset ${credit
+                                            ? 'bg-brand-blue/10 text-brand-blue ring-brand-blue/20 dark:bg-brand-sky/15 dark:text-brand-sky dark:ring-brand-sky/25'
+                                            : 'bg-error-50 text-error-700 ring-error-200/80 dark:bg-error-900/30 dark:text-error-300 dark:ring-error-800/60'}`}>
+                                            <Icon className="h-4 w-4" aria-hidden="true" />
+                                        </span>
+                                        <div className="min-w-24 flex-1">
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <h4 className="break-words text-body font-bold text-brand-ink dark:text-white">{item.label}</h4>
+                                                {first && <p className={`inline-flex items-center rounded-full px-2 py-0.5 text-body-xs font-semibold ${credit
+                                                    ? 'bg-brand-blue/10 text-brand-blue dark:bg-brand-sky/15 dark:text-brand-sky'
+                                                    : 'bg-error-50 text-error-700 dark:bg-error-900/30 dark:text-error-300'}`}>
+                                                    {repeatable ? `${instances.length} ${instances.length === 1 ? 'lançamento' : 'lançamentos'}` : 'Adicionado'}
+                                                </p>}
+                                            </div>
+                                            <p className="mt-0.5 text-body-xs text-neutral-600 dark:text-neutral-300">{item.description}</p>
+                                        </div>
+                                        <div className="ml-auto flex flex-wrap justify-end gap-2">
+                                            {first && <button type="button" className={secondaryActionClass}
+                                                aria-label={`Ver lançamento de ${item.label}`}
+                                                onClick={() => close(`preset-card-${first.key}`)}>
+                                                {repeatable ? <ArrowDownRight aria-hidden="true" className="h-4 w-4" /> : 'Ver lançamento'}
+                                            </button>}
+                                            {(!first || repeatable) && <button ref={exactSearch ? addResultRef : undefined} type="button" className={actionClass}
+                                                aria-label={`${first ? 'Adicionar outro lançamento de' : 'Adicionar'} ${item.label}`}
+                                                onClick={() => addPreset(item.id)}>
+                                                {first ? 'Adicionar outro' : 'Adicionar'}
+                                            </button>}
+                                        </div>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                        {filtered.length === 0 && (
+                            <p role="status" className="rounded-xl border border-dashed border-neutral-200 p-4 text-center text-body-sm text-neutral-600 dark:border-neutral-700 dark:text-neutral-300">
+                                Nenhuma rubrica encontrada.
+                            </p>
+                        )}
+                        <div className="border-t border-neutral-200 pt-4 dark:border-neutral-800">
+                            <button type="button" onClick={addManual}
+                                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-brand-blue/40 bg-brand-blue/5 px-4 py-2.5 text-body-sm font-semibold text-brand-blue transition-colors hover:bg-brand-blue hover:text-white dark:border-brand-sky/40 dark:bg-brand-sky/10 dark:text-brand-sky dark:hover:bg-brand-sky dark:hover:text-brand-ink">
+                                <Plus className="h-4 w-4" aria-hidden="true" />{addLabel} avulso
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </dialog>
         </div>

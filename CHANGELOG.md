@@ -1,3 +1,13 @@
+## Redesign visual e melhorias de UX no Simulador — 09/12/2026
+
+- Redesenha a estrutura e navegação do simulador (`src/pages/Calculator.tsx`, `src/index.css`, `CalculatorHeader.tsx`, `CalculatorSearch.tsx`, `CalculatorNavigation.tsx`, `CalculatorStepHeader.tsx`, `calculatorSections.ts`, `calculatorStepBadges.ts`, `ActionFooter.tsx`, `MobileResultsBar.tsx`, `CalculatorStatusView.tsx`) na identidade editorial `brand-ink` / `brand-blue` / `brand-sky`:
+  - Cabeçalho escuro com filete em gradiente da marca e busca compacta expansível no mobile;
+  - Shell desktop amplo em 3 colunas com `LivePayslipSidebar` fixo (`>= 1280px`) exibindo resumo em tempo real (Líquido, Créditos, Descontos, barra proporcional e prévia de rubricas) e oculto na etapa `Resultado`;
+  - Navegação das 12 etapas (§4.0) organizada em 4 grupos conceituais com badges contextuais (competência, contadores de verbas ativas e alertas de pendência) e barra de progresso por etapa;
+  - Rodapé móvel (`MobileResultsBar`) alinhado à §4.6 com valor líquido fixo, CTA `Exportar` colapsável e zero transbordo horizontal.
+- Unifica os tokens de formulário, cabeçalhos, catálogo de verbas e calculadora de campo (`styles.ts`, `CalculatorCardHeading.tsx`, `RubricCardHeading.tsx`, `PresetControlsSection.tsx`, `RubricEditorDialog.tsx`, `PresetInstanceCard.tsx`, `ManualRubricasSection.tsx`, `GlobalSettings.tsx`, `CompetenceCeiling.tsx`, `ObservationsSection.tsx`, `DynamicPayroll*Section.tsx`, `FieldCalculator.tsx`), adicionando atalhos rápidos de inclusão no estado vazio (filtrados por `org_capabilities`) e modal editorial do catálogo de rubricas (§4.8).
+- Redesenha a etapa `Resultado` e as memórias de auditoria (`CalculatorResultStep.tsx`, `ResultsOverview.tsx`, `ResultsSummary.tsx`, `AbateTetoDetails.tsx`, `PensionMemory.tsx`, `IrEaMemory.tsx`) com cartão editorial `brand-ink`, barra proporcional Líquido vs. Descontos, atalhos opcionais de Salvar/PDF/Excel, tabela de detalhamento (créditos antes dos débitos §4.5 e sem prefixo `(-)` §4.2) e cartões de memória padronizados, sem impacto nas regras ou no motor de cálculo (`src/services/agency/**`).
+
 ## Redesign das páginas institucionais, Acesso e Minha Área — 08/12/2026
 
 - Redesenha `src/pages/About.tsx` (`/quem-somos`), `src/pages/Donate.tsx` (`/apoiar`) e `src/pages/Privacy.tsx` (`/privacidade`) com cabeçalhos editoriais em `brand-ink`, seções alternadas em claro/escuro, alinhamento ao foco em simulador de holerites e contracheques, atualização de `document.title` e preservação integral do fluxo Pix/QR em `/apoiar`.

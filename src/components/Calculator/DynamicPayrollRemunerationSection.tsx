@@ -141,7 +141,7 @@ export const DynamicPayrollRemunerationSection: React.FC<DynamicPayrollRemunerat
                 <CommissionProfileFields section="basic" state={state} update={update} styles={styles} />
 
                 {!state.commissionProfile && (
-                    <section id="gratificacao-especifica" tabIndex={-1} aria-labelledby="gratificacao-especifica-titulo" className={`${styles.formSection} ${calculatorTargetClass}`}>
+                    <section id="gratificacao-especifica" tabIndex={-1} aria-labelledby="gratificacao-especifica-titulo" className={`${styles.formSection} ${calculatorTargetClass} space-y-3`}>
                         <CalculatorCardHeading help={{
                             label: "Sobre GAE e GAS",
                             content: <>
@@ -151,16 +151,16 @@ export const DynamicPayrollRemunerationSection: React.FC<DynamicPayrollRemunerat
                                 <p className="mt-2">Norma: Lei nº 11.416/2006, arts. 16 e 17.</p>
                             </>
                         }}>
-                            <h4 id="gratificacao-especifica-titulo" className={`${styles.innerBoxTitle} !mb-0`}>Gratificação específica (GAE / GAS)</h4>
+                            <h4 id="gratificacao-especifica-titulo" className="text-h5 font-bold tracking-tight text-brand-ink dark:text-white">Gratificação específica (GAE / GAS)</h4>
                         </CalculatorCardHeading>
                         {renderPreset(GRATIFICATION_INSTANCE)}
-                        <div className="mt-2"><PresetGrossSummary compact lines={getPresetGrossLines(GRATIFICATION_INSTANCE)} /></div>
+                        <div className="pt-1"><PresetGrossSummary compact lines={getPresetGrossLines(GRATIFICATION_INSTANCE)} /></div>
                     </section>
                 )}
             </div>
 
             <div hidden={step !== CALCULATOR_STEP.qualification} className="space-y-5">
-                {state.commissionProfile ? <p className={styles.formSection}>O adicional de qualificação das carreiras do PJU não se aplica ao vínculo selecionado.</p> : (
+                {state.commissionProfile ? <p className={`${styles.formSection} text-body-sm text-neutral-600 dark:text-neutral-300`}>O adicional de qualificação das carreiras do PJU não se aplica ao vínculo selecionado.</p> : (
                     <DynamicPayrollAQSection styles={styles} renderPreset={renderPreset} getPresetGrossLines={getPresetGrossLines} />
                 )}
             </div>

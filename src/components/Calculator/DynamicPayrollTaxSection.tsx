@@ -87,7 +87,7 @@ export const DynamicPayrollTaxSection: React.FC<DynamicPayrollTaxSectionProps> =
     );
     return <div className="space-y-4">
         {activeSection === 'pension' && <>
-        <section id="regime-previdenciario" tabIndex={-1} aria-labelledby={`${fieldId}-regime-titulo`} className={`${styles.formSection} ${calculatorTargetClass}`}>
+        <section id="regime-previdenciario" tabIndex={-1} aria-labelledby={`${fieldId}-regime-titulo`} className={`${styles.formSection} ${calculatorTargetClass} space-y-3`}>
             <CalculatorCardHeading help={{ label: 'Explicação sobre regime previdenciário', content: <>
                 <p>O Regime Próprio de Previdência Social (RPPS) é a previdência do servidor público. O PSS é a contribuição para esse regime que aparece no contracheque. Selecione o limite que se aplica à sua contribuição na competência da folha.</p>
                 <ul className="list-disc space-y-1 pl-5">
@@ -104,7 +104,7 @@ export const DynamicPayrollTaxSection: React.FC<DynamicPayrollTaxSectionProps> =
                     <a className="underline" href="https://www.funprespjud.com.br/wp-content/uploads/2022/02/portaria_559_11-10-2013_dou_14102013.pdf" target="_blank" rel="noreferrer">Portaria Previc nº 559/2013, publicada em 14/10/2013</a>
                 </p>
             </>}}>
-                <h5 id={`${fieldId}-regime-titulo`} className="mb-1 text-h5 font-semibold">Regime previdenciário</h5>
+                <h5 id={`${fieldId}-regime-titulo`} className="text-h5 font-bold tracking-tight text-brand-ink dark:text-white">Regime previdenciário</h5>
             </CalculatorCardHeading>
             <PensionRegimeSelect className={styles.input} labelClassName={styles.label} compact
                 label="Base de cálculo da contribuição"
@@ -116,7 +116,7 @@ export const DynamicPayrollTaxSection: React.FC<DynamicPayrollTaxSectionProps> =
                 <p>Fundamento constitucional: art. 40, § 19, da Constituição Federal, conforme a regra de aposentadoria aplicável ao servidor. Para servidores que preencheram os requisitos até a entrada em vigor da EC nº 103/2019, aplica-se também o art. 3º, § 3º, da emenda, que preserva os critérios anteriores, inclusive o abono de permanência.</p>
                 <p><a className="underline" href="https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm#art40" target="_blank" rel="noreferrer">Constituição Federal, art. 40, § 19</a>{' · '}<a className="underline" href="https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc103.htm" target="_blank" rel="noreferrer">Emenda Constitucional nº 103/2019, art. 3º, § 3º</a></p>
             </>}}>
-                <h5 id={`${fieldId}-abono-titulo`} className="mb-1 text-h5 font-semibold">Abono de permanência</h5>
+                <h5 id={`${fieldId}-abono-titulo`} className="text-h5 font-bold tracking-tight text-brand-ink dark:text-white">Abono de permanência</h5>
             </CalculatorCardHeading>
             <label className={styles.checkboxLabel}>
                 <input type="checkbox" className={styles.checkbox} checked={state.recebeAbono}
@@ -151,7 +151,7 @@ export const DynamicPayrollTaxSection: React.FC<DynamicPayrollTaxSectionProps> =
                     <a className="underline" href="https://www.funprespjud.com.br/adesao/" target="_blank" rel="noreferrer">Informações de adesão e contribuição</a>
                 </p>
             </>}}>
-                <h5 id={`${fieldId}-funpresp-title`} className="mb-1 text-h5 font-semibold">Funpresp-Jud</h5>
+                <h5 id={`${fieldId}-funpresp-title`} className="text-h5 font-bold tracking-tight text-brand-ink dark:text-white">Funpresp-Jud</h5>
             </CalculatorCardHeading>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <PensionParticipationSelect className={styles.input} labelClassName={styles.label} compact
@@ -179,7 +179,7 @@ export const DynamicPayrollTaxSection: React.FC<DynamicPayrollTaxSectionProps> =
                 {' '}<a href={/^https?:\/\//i.test(urp.reference.fonte) ? urp.reference.fonte : undefined} target="_blank" rel="noopener noreferrer" className="underline">Fonte oficial</a>
                 {pensionContext && <> Máximo pela base elegível: {formatCurrency(pensionContext.base)}.</>}
             </p>}
-            {urp?.reference && pensionContext && urp.reference.minimo <= pensionContext.base && <button type="button" className="text-body-xs font-semibold underline" onClick={() => update('funprespBaseIntegral', urp.reference!.minimo)}>
+            {urp?.reference && pensionContext && urp.reference.minimo <= pensionContext.base && <button type="button" className="text-body-xs font-semibold text-brand-blue underline decoration-brand-blue/40 hover:decoration-brand-blue dark:text-brand-sky dark:decoration-brand-sky/40 dark:hover:decoration-brand-sky" onClick={() => update('funprespBaseIntegral', urp.reference!.minimo)}>
                 Usar menor base permitida
             </button>}
             {urp?.reference && <p className={PENSION_HELP_CLASS}>Use a menor base somente se ela corresponder à sua adesão ao plano.</p>}
@@ -196,12 +196,12 @@ export const DynamicPayrollTaxSection: React.FC<DynamicPayrollTaxSectionProps> =
                     <details className="mt-2"><summary className="cursor-pointer underline">Informações para suporte</summary><p className="mt-2 break-words">{linkedError}</p></details>
                 </div> : <p id={urp?.reference ? undefined : "funpresp-urp-reference"} role="alert" className="text-body-xs text-error-600 dark:text-error-400">{linkedFeedback?.message || linkedError || funprespValidationError}</p>)}
             {savedOptionsToReview}
-            {participates && <details className="space-y-3 border-t border-neutral-200 pt-2 dark:border-neutral-700"
+            {participates && <details className="space-y-3 border-t border-neutral-200 pt-3 dark:border-neutral-800"
                 open={optionsOpen} id={`${fieldId}-options`} onToggle={event => setOptionsOpen(event.currentTarget.open)}>
-                <summary className="cursor-pointer min-h-11 py-2 text-body font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
+                <summary className="cursor-pointer min-h-11 py-2 text-body font-bold text-brand-ink dark:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
                     Opções adicionais da Funpresp ({activeFunprespOptions} {activeFunprespOptions === 1 ? 'ativa' : 'ativas'})
                 </summary>
-                {state.funprespRevisarOpcoes && <div role="alert" className="rounded-lg border border-amber-400 p-3 text-body-xs">
+                {state.funprespRevisarOpcoes && <div role="alert" className="rounded-xl border border-warning-300 bg-warning-50 p-3.5 text-body-xs text-warning-900 dark:border-warning-700/60 dark:bg-warning-900/20 dark:text-warning-200">
                     <p>Esta simulação foi salva com a base antiga da Funpresp. Confira as opções de inclusão antes de recalcular.</p>
                     <button type="button" className="mt-2 font-semibold underline" onClick={() => update('funprespRevisarOpcoes', false)}>Confirmar opções da Funpresp</button>
                 </div>}
@@ -241,48 +241,48 @@ export const DynamicPayrollTaxSection: React.FC<DynamicPayrollTaxSectionProps> =
         )}
         <details aria-label="Contribuições previdenciárias" className={`${styles.formSection} group`}>
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 select-none">
-                <span className="text-label font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">Contribuições previdenciárias</span>
-                <ChevronDown className="h-4 w-4 shrink-0 text-neutral-400 transition-transform group-open:rotate-180" />
+                <span className="text-label font-bold uppercase tracking-wide text-brand-ink dark:text-neutral-200">Contribuições previdenciárias</span>
+                <ChevronDown className="h-4 w-4 shrink-0 text-neutral-500 transition-transform group-open:rotate-180 dark:text-neutral-400" aria-hidden="true" />
             </summary>
-            <div className="space-y-1.5 pt-2 text-body-xs">
+            <div className="space-y-1.5 pt-3 text-body-xs text-neutral-700 dark:text-neutral-200">
                 <dl className="space-y-1.5">
-                    <div className="flex flex-wrap justify-between gap-2"><dt>Regime previdenciário</dt><dd>{pensionRegimeGroup(state.regimePrev) === 'rpc' ? 'Limitado ao teto do INSS' : 'Sem limite do teto do INSS'}</dd></div>
-                    <div className="flex flex-wrap justify-between gap-2"><dt>FC/CJ na base do PSS mensal</dt><dd>{state.pssSobreFC ? 'Incluída' : 'Não incluída'}</dd></div>
-                    {showFunprespSection && <div className="flex flex-wrap justify-between gap-2"><dt>Participação na Funpresp</dt><dd>{state.funprespParticipacao === 'nao' ? 'Não participa' : state.funprespParticipacao === 'patrocinado' ? 'Patrocinada — com contrapartida' : 'Vinculada — sem contrapartida'}</dd></div>}
+                    <div className="flex flex-wrap justify-between gap-2"><dt>Regime previdenciário</dt><dd className="font-medium text-brand-ink dark:text-white">{pensionRegimeGroup(state.regimePrev) === 'rpc' ? 'Limitado ao teto do INSS' : 'Sem limite do teto do INSS'}</dd></div>
+                    <div className="flex flex-wrap justify-between gap-2"><dt>FC/CJ na base do PSS mensal</dt><dd className="font-medium text-brand-ink dark:text-white">{state.pssSobreFC ? 'Incluída' : 'Não incluída'}</dd></div>
+                    {showFunprespSection && <div className="flex flex-wrap justify-between gap-2"><dt>Participação na Funpresp</dt><dd className="font-medium text-brand-ink dark:text-white">{state.funprespParticipacao === 'nao' ? 'Não participa' : state.funprespParticipacao === 'patrocinado' ? 'Patrocinada — com contrapartida' : 'Vinculada — sem contrapartida'}</dd></div>}
                 </dl>
                 {calculationReady ? <>
-                    <dl className="space-y-1.5 border-t border-neutral-200 pt-2 dark:border-neutral-700">
-                        {state.pensionMemory?.mensal && <div className="flex flex-wrap justify-between gap-2"><dt>Base de contribuição RPPS mensal</dt><dd className="font-mono font-semibold">{formatCurrency(state.pensionMemory.mensal.baseRpps)}</dd></div>}
+                    <dl className="space-y-1.5 border-t border-neutral-200 pt-2.5 dark:border-neutral-800">
+                        {state.pensionMemory?.mensal && <div className="flex flex-wrap justify-between gap-2"><dt>Base de contribuição RPPS mensal</dt><dd className="font-mono tabular-nums font-bold text-brand-ink dark:text-white">{formatCurrency(state.pensionMemory.mensal.baseRpps)}</dd></div>}
                     </dl>
-                    {pensionDiscountRows.length > 0 ? <div className="space-y-2 border-t border-neutral-200 pt-2 dark:border-neutral-700">
+                    {pensionDiscountRows.length > 0 ? <div className="space-y-2 border-t border-neutral-200 pt-2.5 dark:border-neutral-800">
                         {pensionDiscountRows.map(row => <div key={row.label} className="space-y-1">
-                            <div className="flex flex-wrap justify-between gap-2"><dt>{row.label}</dt><dd className="font-mono font-semibold text-error-600 dark:text-error-400">{formatCurrency(row.value)}</dd></div>
+                            <div className="flex flex-wrap justify-between gap-2"><dt>{row.label}</dt><dd className="font-mono tabular-nums font-bold text-error-600 dark:text-error-400">{formatCurrency(row.value)}</dd></div>
                             {row.details?.map((detail, index) => <div key={`${row.label}-${detail.label}-${index}`} className="flex flex-wrap justify-between gap-2 pl-3 text-neutral-600 dark:text-neutral-300">
-                                <dt>{detail.label}</dt><dd className="font-mono">{formatCurrency(detail.value)}</dd>
+                                <dt>{detail.label}</dt><dd className="font-mono tabular-nums">{formatCurrency(detail.value)}</dd>
                             </div>)}
                         </div>)}
-                        <div className="flex flex-wrap justify-between gap-2 border-t border-neutral-200 pt-2 font-semibold dark:border-neutral-700"><dt>Total de descontos previdenciários</dt><dd className="font-mono text-error-600 dark:text-error-400">{formatCurrency(pensionDiscountTotal)}</dd></div>
-                    </div> : <p className="border-t border-neutral-200 pt-2 text-neutral-600 dark:border-neutral-700 dark:text-neutral-300">Não há descontos previdenciários nesta simulação.</p>}
-                    <p className="text-neutral-600 dark:text-neutral-300">Os valores e detalhamentos seguem as mesmas rubricas previdenciárias do detalhamento final do holerite, incluindo PSS e Funpresp quando aplicáveis.</p>
+                        <div className="flex flex-wrap justify-between gap-2 border-t border-neutral-200 pt-2.5 font-bold text-brand-ink dark:border-neutral-800 dark:text-white"><dt>Total de descontos previdenciários</dt><dd className="font-mono tabular-nums text-error-600 dark:text-error-400">{formatCurrency(pensionDiscountTotal)}</dd></div>
+                    </div> : <p className="border-t border-neutral-200 pt-2.5 text-neutral-600 dark:border-neutral-800 dark:text-neutral-300">Não há descontos previdenciários nesta simulação.</p>}
+                    <p className="text-neutral-600 dark:text-neutral-400">Os valores e detalhamentos seguem as mesmas rubricas previdenciárias do detalhamento final do holerite, incluindo PSS e Funpresp quando aplicáveis.</p>
                 </> : <p role="status" className="pt-2 text-neutral-600 dark:text-neutral-300">{calculationError ? 'Resolva as pendências da simulação para consultar os valores deste resumo.' : 'Aguardando o cálculo atual para exibir a contribuição.'}</p>}
             </div>
         </details>
         </>
         }
         {activeSection === 'incomeTax' && <>
-        <section id="dependentes-ir" tabIndex={-1} aria-labelledby={`${fieldId}-dependentes-titulo`} className={`${styles.formSection} ${calculatorTargetClass}`}>
-            <h5 id={`${fieldId}-dependentes-titulo`} className="mb-1 text-h5 font-semibold">Dependentes para IR</h5>
+        <section id="dependentes-ir" tabIndex={-1} aria-labelledby={`${fieldId}-dependentes-titulo`} className={`${styles.formSection} ${calculatorTargetClass} space-y-3`}>
+            <h5 id={`${fieldId}-dependentes-titulo`} className="text-h5 font-bold tracking-tight text-brand-ink dark:text-white">Dependentes para IR</h5>
             <div className="max-w-xs">
             <div>
                 <label htmlFor={`${fieldId}-dependentes`} className={styles.label}>Dependentes (IR)</label>
                 <div className="flex items-stretch gap-2">
-                    <button type="button" aria-label="Remover dependente" disabled={state.dependentes <= 0} onClick={() => update('dependentes', Math.max(0, state.dependentes - 1))} className="min-h-11 min-w-11 rounded-lg border border-neutral-300 text-xl font-semibold disabled:opacity-40 dark:border-neutral-600">−</button>
-                    <input id={`${fieldId}-dependentes`} type="number" min={0} step={1} className={`${styles.input} text-center`} value={state.dependentes} onChange={e => update('dependentes', Math.floor(toPositiveNumber(e.target.value)))} />
-                    <button type="button" aria-label="Adicionar dependente" onClick={() => update('dependentes', state.dependentes + 1)} className="min-h-11 min-w-11 rounded-lg border border-neutral-300 text-xl font-semibold dark:border-neutral-600">+</button>
+                    <button type="button" aria-label="Remover dependente" disabled={state.dependentes <= 0} onClick={() => update('dependentes', Math.max(0, state.dependentes - 1))} className="min-h-11 min-w-11 rounded-xl border border-neutral-300 bg-white text-h4 font-bold text-brand-ink transition-colors hover:border-brand-blue/50 hover:bg-brand-blue/5 hover:text-brand-blue disabled:opacity-40 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:border-brand-sky/50 dark:hover:text-brand-sky">−</button>
+                    <input id={`${fieldId}-dependentes`} type="number" min={0} step={1} className={`${styles.input} text-center font-mono tabular-nums font-semibold`} value={state.dependentes} onChange={e => update('dependentes', Math.floor(toPositiveNumber(e.target.value)))} />
+                    <button type="button" aria-label="Adicionar dependente" onClick={() => update('dependentes', state.dependentes + 1)} className="min-h-11 min-w-11 rounded-xl border border-neutral-300 bg-white text-h4 font-bold text-brand-ink transition-colors hover:border-brand-blue/50 hover:bg-brand-blue/5 hover:text-brand-blue dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:border-brand-sky/50 dark:hover:text-brand-sky">+</button>
                 </div>
             </div>
             </div>
-            <div className="mt-2">
+            <div className="pt-1">
                 <PresetGrossSummary compact lines={[
                     { label: 'Abatimento mensal dos dependentes (IR)', value: state.dependentes * (deducaoPorDependente ?? 0), isDiscount: false }
                 ]} />
@@ -290,21 +290,21 @@ export const DynamicPayrollTaxSection: React.FC<DynamicPayrollTaxSectionProps> =
         </section>
         <details aria-label="Descontos de Imposto de Renda" className={`${styles.formSection} group`}>
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 select-none">
-                <span className="text-label font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">Descontos de Imposto de Renda</span>
-                <ChevronDown className="h-4 w-4 shrink-0 text-neutral-400 transition-transform group-open:rotate-180" />
+                <span className="text-label font-bold uppercase tracking-wide text-brand-ink dark:text-neutral-200">Descontos de Imposto de Renda</span>
+                <ChevronDown className="h-4 w-4 shrink-0 text-neutral-500 transition-transform group-open:rotate-180 dark:text-neutral-400" aria-hidden="true" />
             </summary>
-            <div className="space-y-1.5 pt-2 text-body-xs">
+            <div className="space-y-1.5 pt-3 text-body-xs text-neutral-700 dark:text-neutral-200">
                 {calculationReady ? <>
-                    {irDiscountRows.length > 0 ? <div className="space-y-2 border-t border-neutral-200 pt-2 dark:border-neutral-700">
+                    {irDiscountRows.length > 0 ? <div className="space-y-2 border-t border-neutral-200 pt-2.5 dark:border-neutral-800">
                         {irDiscountRows.map(row => <div key={row.label} className="space-y-1">
-                            <div className="flex flex-wrap justify-between gap-2"><dt>{row.label}</dt><dd className="font-mono font-semibold text-error-600 dark:text-error-400">{formatCurrency(row.value)}</dd></div>
+                            <div className="flex flex-wrap justify-between gap-2"><dt>{row.label}</dt><dd className="font-mono tabular-nums font-bold text-error-600 dark:text-error-400">{formatCurrency(row.value)}</dd></div>
                             {row.details?.map((detail, index) => <div key={`${row.label}-${detail.label}-${index}`} className="flex flex-wrap justify-between gap-2 pl-3 text-neutral-600 dark:text-neutral-300">
-                                <dt>{detail.label}</dt><dd className="font-mono">{formatCurrency(detail.value)}</dd>
+                                <dt>{detail.label}</dt><dd className="font-mono tabular-nums">{formatCurrency(detail.value)}</dd>
                             </div>)}
                         </div>)}
-                        <div className="flex flex-wrap justify-between gap-2 border-t border-neutral-200 pt-2 font-semibold dark:border-neutral-700"><dt>Total de descontos de IR</dt><dd className="font-mono text-error-600 dark:text-error-400">{formatCurrency(irDiscountTotal)}</dd></div>
-                    </div> : <p className="border-t border-neutral-200 pt-2 text-neutral-600 dark:border-neutral-700 dark:text-neutral-300">Não há descontos de IR nesta simulação.</p>}
-                    <p className="text-neutral-600 dark:text-neutral-300">Os valores e detalhamentos seguem as mesmas rubricas do detalhamento final do holerite, incluindo exercício corrente, exercícios anteriores, férias e 13º quando aplicáveis.</p>
+                        <div className="flex flex-wrap justify-between gap-2 border-t border-neutral-200 pt-2.5 font-bold text-brand-ink dark:border-neutral-800 dark:text-white"><dt>Total de descontos de IR</dt><dd className="font-mono tabular-nums text-error-600 dark:text-error-400">{formatCurrency(irDiscountTotal)}</dd></div>
+                    </div> : <p className="border-t border-neutral-200 pt-2.5 text-neutral-600 dark:border-neutral-800 dark:text-neutral-300">Não há descontos de IR nesta simulação.</p>}
+                    <p className="text-neutral-600 dark:text-neutral-400">Os valores e detalhamentos seguem as mesmas rubricas do detalhamento final do holerite, incluindo exercício corrente, exercícios anteriores, férias e 13º quando aplicáveis.</p>
                 </> : <p role="status" className="pt-2 text-neutral-600 dark:text-neutral-300">{calculationError ? 'Resolva as pendências da simulação para consultar os valores deste resumo.' : 'Aguardando o cálculo atual para exibir as bases e os descontos.'}</p>}
             </div>
         </details>

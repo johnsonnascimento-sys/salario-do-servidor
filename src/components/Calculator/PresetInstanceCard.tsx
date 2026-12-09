@@ -181,7 +181,7 @@ export const PresetInstanceCard: React.FC<PresetInstanceCardProps> = ({
             onDragOver={handlePresetDragOver}
             onDrop={() => handlePresetDrop(instance.key)}
             onDragEnd={handlePresetDragEnd}
-            className={`${editor ? styles.statementRow : `${styles.card} space-y-4`} transition-shadow ${draggingPreset === instance.key ? 'border-secondary/60 shadow-lg' : ''} ${reorderMode ? 'cursor-grab active:cursor-grabbing' : ''}`}
+            className={`${editor ? styles.statementRow : `${styles.card} space-y-4`} transition-shadow ${draggingPreset === instance.key ? 'ring-2 ring-brand-blue/40 border-brand-blue/60 shadow-lg dark:ring-brand-sky/40 dark:border-brand-sky/60' : ''} ${reorderMode ? 'cursor-grab active:cursor-grabbing' : ''}`}
         >
             {editor && <RubricCardHeading
                 title={listTitle}
@@ -195,11 +195,11 @@ export const PresetInstanceCard: React.FC<PresetInstanceCardProps> = ({
                 panelId={panelId} onEdit={editor.onOpen}
             />}
             {!editor && <CalculatorCardHeading help={help} remove={remove}>
-                <h3 className="text-h5 font-semibold text-neutral-900 dark:text-neutral-100">{instanceTitle}</h3>
+                <h3 className="text-h5 font-bold tracking-tight text-brand-ink dark:text-white">{instanceTitle}</h3>
             </CalculatorCardHeading>}
-            {reorderMode && movePreset && <div className="flex justify-end gap-1">
-                <button type="button" disabled={!canMoveUp} onClick={() => movePreset(instance.key, -1)} aria-label={`Mover ${headerInfo.title}, posição ${position + 1}, para cima`} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-neutral-600 hover:bg-neutral-100 disabled:opacity-30 dark:text-neutral-300 dark:hover:bg-neutral-700"><ArrowUp className="h-5 w-5" /></button>
-                <button type="button" disabled={!canMoveDown} onClick={() => movePreset(instance.key, 1)} aria-label={`Mover ${headerInfo.title}, posição ${position + 1}, para baixo`} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-neutral-600 hover:bg-neutral-100 disabled:opacity-30 dark:text-neutral-300 dark:hover:bg-neutral-700"><ArrowDown className="h-5 w-5" /></button>
+            {reorderMode && movePreset && <div className="mt-2 flex justify-end gap-1.5">
+                <button type="button" disabled={!canMoveUp} onClick={() => movePreset(instance.key, -1)} aria-label={`Mover ${headerInfo.title}, posição ${position + 1}, para cima`} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-neutral-200 bg-white text-neutral-600 transition-colors hover:border-brand-blue/40 hover:bg-brand-blue/5 hover:text-brand-blue disabled:opacity-30 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:border-brand-sky/40 dark:hover:text-brand-sky"><ArrowUp className="h-5 w-5" /></button>
+                <button type="button" disabled={!canMoveDown} onClick={() => movePreset(instance.key, 1)} aria-label={`Mover ${headerInfo.title}, posição ${position + 1}, para baixo`} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-neutral-200 bg-white text-neutral-600 transition-colors hover:border-brand-blue/40 hover:bg-brand-blue/5 hover:text-brand-blue disabled:opacity-30 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:border-brand-sky/40 dark:hover:text-brand-sky"><ArrowDown className="h-5 w-5" /></button>
             </div>}
             {editor ? (
                 <RubricEditorDialog id={panelId} cardId={`preset-card-${instance.key}`} title={listTitle}

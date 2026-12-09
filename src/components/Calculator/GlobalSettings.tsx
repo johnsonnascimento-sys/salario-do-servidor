@@ -352,9 +352,9 @@ export const GlobalSettings: React.FC<GlobalSettingsProps> = ({
                     )}
                 </div>
             ) }}>
-                <label htmlFor="payroll-month" className="text-body-sm font-semibold">Competência do holerite</label>
+                <label htmlFor="payroll-month" className="text-h5 font-bold tracking-tight text-brand-ink dark:text-white">Competência do holerite</label>
             </CalculatorCardHeading>
-            <div className="flex max-w-md gap-2">
+            <div className="mt-3 flex max-w-md gap-2.5">
                 <select
                     id="payroll-month"
                     aria-label="Mês da folha"
@@ -370,7 +370,7 @@ export const GlobalSettings: React.FC<GlobalSettingsProps> = ({
                 <select
                     id="payroll-year"
                     aria-label="Ano da folha"
-                    className={`${styles.input} !w-24 shrink-0 font-mono font-semibold sm:!w-28`}
+                    className={`${styles.input} !w-24 shrink-0 font-mono tabular-nums font-semibold sm:!w-28`}
                     value={clampedReference.year}
                     onChange={e => update('anoRef', Number(e.target.value))}
                 >
@@ -379,21 +379,21 @@ export const GlobalSettings: React.FC<GlobalSettingsProps> = ({
                     ))}
                 </select>
             </div>
-            <p className="mt-1.5 text-body-xs text-neutral-500 dark:text-neutral-400">
+            <p className="mt-2 text-body-xs text-neutral-600 dark:text-neutral-400">
                 Seleciona automaticamente as tabelas salariais, faixas de IR, PSS e auxílios da época.
             </p>
 
             <CompetenceCeiling config={courtConfig} year={clampedReference.year} month={clampedReference.month} />
 
             {(showProjectionControl || projectionApplied) && (
-                <div className="relative z-10 mt-3 rounded-xl border border-amber-500/30 bg-amber-500/5 dark:bg-amber-500/10 p-4 space-y-3">
+                <div className="relative z-10 mt-4 rounded-xl border border-warning-300/70 bg-warning-50/80 dark:border-warning-700/50 dark:bg-warning-900/20 p-4 space-y-3">
                     <div className="flex items-start gap-3">
-                        <Scale className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                        <Scale className="w-5 h-5 text-warning-700 dark:text-warning-300 shrink-0 mt-0.5" aria-hidden="true" />
                         <div className="space-y-1">
-                            <h4 className="text-body-sm font-bold text-amber-800 dark:text-amber-300">
+                            <h4 className="text-body-sm font-bold text-warning-900 dark:text-warning-200">
                                 {isPju ? 'Veto nº 45/2025 (Lei nº 15.293/2025)' : 'Projeção de reajuste salarial'}
                             </h4>
-                            <p className="text-body-xs text-amber-700/90 dark:text-amber-300/80 leading-relaxed">
+                            <p className="text-body-xs text-warning-800 dark:text-warning-200/90 leading-relaxed">
                                 {showProjectionControl
                                     ? 'As parcelas vetadas entram na simulação somente no modo de projeção e a partir das datas previstas no projeto.'
                                     : 'Os valores desta competência incluem uma projeção de reajuste salarial.'}
@@ -401,21 +401,21 @@ export const GlobalSettings: React.FC<GlobalSettingsProps> = ({
                         </div>
                     </div>
 
-                    <div className="pt-2 border-t border-amber-500/20 flex items-center justify-between flex-wrap gap-3">
+                    <div className="pt-2.5 border-t border-warning-300/50 dark:border-warning-700/40 flex items-center justify-between flex-wrap gap-3">
                         {showProjectionControl && <label className="flex items-center gap-2 cursor-pointer select-none">
                             <input
                                 type="checkbox"
                                 checked={!!state.simularDerrubadaVeto}
                                 onChange={(e) => update('simularDerrubadaVeto', e.target.checked)}
-                                className="w-4 h-4 rounded border-amber-400 text-amber-600 focus:ring-amber-500/30"
+                                className="w-4 h-4 rounded border-warning-400 text-warning-600 accent-warning-600 focus:ring-warning-500/30"
                             />
-                            <span className="text-body-xs font-semibold text-amber-800 dark:text-amber-200">
-                                    Simular projeção com eventual derrubada do veto
+                            <span className="text-body-xs font-semibold text-warning-900 dark:text-warning-200">
+                                Simular projeção com eventual derrubada do veto
                             </span>
                         </label>}
 
                         {projectionApplied && (
-                            <span className="text-body-xs font-mono font-bold text-amber-700 dark:text-amber-300 bg-amber-500/20 px-2.5 py-0.5 rounded-full">
+                            <span className="text-body-xs font-mono font-bold text-warning-900 dark:text-warning-200 bg-warning-200/70 dark:bg-warning-800/50 px-2.5 py-0.5 rounded-full">
                                 Projeção ativa nesta competência
                             </span>
                         )}

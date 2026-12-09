@@ -42,34 +42,34 @@ export function RubricCardHeading({
 }: RubricCardHeadingProps) {
     const Icon = icon ?? rubricIcon(presetId);
     const label = (
-        <div className="flex min-w-0 items-center gap-2">
-            <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ${discount
-                ? 'bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300'
-                : 'bg-secondary-50 text-secondary-800 dark:bg-secondary-950 dark:text-secondary-300'}`}>
+        <div className="flex min-w-0 items-center gap-3">
+            <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ring-1 ring-inset ${discount
+                ? 'bg-error-50 text-error-700 ring-error-200/80 dark:bg-error-900/30 dark:text-error-300 dark:ring-error-800/60'
+                : 'bg-brand-blue/10 text-brand-blue ring-brand-blue/20 dark:bg-brand-sky/15 dark:text-brand-sky dark:ring-brand-sky/25'}`}>
                 <Icon className="h-4 w-4" aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
-                <h4 className="[overflow-wrap:anywhere] font-semibold text-neutral-900 dark:text-neutral-100">{title}</h4>
-                {notice && <p className="text-body-xs font-medium text-amber-800 dark:text-amber-300">{notice}</p>}
+                <h4 className="[overflow-wrap:anywhere] text-body font-bold text-brand-ink dark:text-white">{title}</h4>
+                {notice && <p className="text-body-xs font-medium text-warning-700 dark:text-warning-300">{notice}</p>}
             </div>
         </div>
     );
     const amounts = amount && (
-        <dl className={`grid gap-1 tabular-nums ${discount ? 'text-red-700 dark:text-red-300' : ''}`}>
+        <dl className={`grid gap-1 tabular-nums ${discount ? 'text-error-700 dark:text-error-400' : 'text-brand-ink dark:text-neutral-100'}`}>
             <div>
-                <dt className="text-body-xs">{amountLabels[amount.kind]}</dt>
-                <dd className="break-words font-semibold">{formatCurrency(amount.value)}</dd>
+                <dt className={`text-body-xs ${discount ? 'text-error-600/90 dark:text-error-300/90' : 'text-neutral-500 dark:text-neutral-400'}`}>{amountLabels[amount.kind]}</dt>
+                <dd className="break-words font-mono font-bold">{formatCurrency(amount.value)}</dd>
             </div>
             {amount.kind !== 'net' && net !== undefined && <div className="text-body-xs">
-                <dt className="text-body-xs">{amountLabels.net}</dt>
-                <dd className="font-bold">{formatCurrency(net)}</dd>
+                <dt className="text-body-xs text-neutral-500 dark:text-neutral-400">{amountLabels.net}</dt>
+                <dd className="font-mono font-bold text-success-700 dark:text-success-400">{formatCurrency(net)}</dd>
             </div>}
         </dl>
     );
     const edit = (
         <button type="button" data-rubric-edit aria-haspopup="dialog" aria-controls={panelId}
             aria-label={`Editar ${title}`} onClick={onEdit}
-            className="ml-auto inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-2 text-body-sm font-semibold text-secondary-800 hover:bg-secondary-50 dark:text-secondary-300 dark:hover:bg-secondary-950">
+            className="ml-auto inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-brand-blue/25 bg-brand-blue/5 px-3 text-body-xs font-semibold text-brand-blue transition-colors hover:bg-brand-blue hover:text-white dark:border-brand-sky/30 dark:bg-brand-sky/10 dark:text-brand-sky dark:hover:bg-brand-sky dark:hover:text-brand-ink">
             <Pencil className="hidden h-4 w-4 sm:block" aria-hidden="true" />
             Editar
         </button>

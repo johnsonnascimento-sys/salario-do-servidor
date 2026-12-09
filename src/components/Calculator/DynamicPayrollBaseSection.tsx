@@ -73,7 +73,7 @@ export const DynamicPayrollBaseSection: React.FC<DynamicPayrollBaseSectionProps>
         ])
         : [];
     return (
-        <section id="dados-principais" tabIndex={-1} aria-labelledby={`${fieldId}-titulo`} className={`${styles.formSection} ${calculatorTargetClass}`}>
+        <section id="dados-principais" tabIndex={-1} aria-labelledby={`${fieldId}-titulo`} className={`${styles.formSection} ${calculatorTargetClass} space-y-4`}>
             <CalculatorCardHeading help={{ label: 'Explicação sobre cargos, remuneração e PSS sobre FC/CJ', content: remunerationModel && remunerationModel.type !== 'activity_gratification'
                 ? <p>A simulação usa a estrutura remuneratória e as tabelas do órgão para a competência selecionada.</p>
                 : <>
@@ -83,9 +83,9 @@ export const DynamicPayrollBaseSection: React.FC<DynamicPayrollBaseSectionProps>
                 {profile && <p>Selecione seu vínculo e a forma de remuneração registrada. A simulação considera o que é pago pelo Judiciário nesta folha.</p>}
                 <p><a className="underline" href="https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/lei/l11416.htm" target="_blank" rel="noreferrer">Lei nº 11.416/2006, texto atualizado</a></p>
             </>}}>
-                <h4 id={`${fieldId}-titulo`} className={styles.innerBoxTitle}>Dados principais</h4>
+                <h4 id={`${fieldId}-titulo`} className="text-h5 font-bold tracking-tight text-brand-ink dark:text-white">Dados principais</h4>
             </CalculatorCardHeading>
-            {(commissionProfilesEnabled || profile) && <div className="mb-4">
+            {(commissionProfilesEnabled || profile) && <div>
                 <label htmlFor={`${fieldId}-perfil`} className={styles.label}>Vínculo funcional</label>
                 <select id={`${fieldId}-perfil`} className={styles.input} value={profile?.kind ?? 'career'} onChange={event => selectProfile(event.target.value)}>
                     <option value="career">Carreira do Poder Judiciário da União</option>
@@ -154,7 +154,7 @@ export const DynamicPayrollBaseSection: React.FC<DynamicPayrollBaseSectionProps>
                         }
                     }}
                 />
-                <p id={`${fieldId}-pontos-ajuda`} className="mt-1 text-body-xs text-neutral-500">
+                <p id={`${fieldId}-pontos-ajuda`} className="mt-1.5 text-body-xs text-neutral-600 dark:text-neutral-400">
                     De {minPoints} a {points.maxPoints} pontos. Em branco, usa {points.defaultPoints}.
                 </p>
             </div>}

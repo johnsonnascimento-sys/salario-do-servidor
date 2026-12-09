@@ -1,10 +1,10 @@
+import React from 'react';
+import { Calendar, ChevronDown, Receipt } from 'lucide-react';
 import { IrEaMemory } from './IrEaMemory';
 import { IrEaContextSection } from './IrEaContextSection';
 import { toReferenceMonthIndex } from './referenceDateUtils';
 import { PensionMemory } from './PensionMemory';
 import { occupationalPayAuditRows } from '../../utils/occupationalPayPresentation';
-import React from 'react';
-import { Receipt } from 'lucide-react';
 import { CalculatorState, CourtConfig } from '../../types';
 import { formatCurrency } from '../../utils/calculations';
 import { PayslipDisplayRow } from '../../utils/payslipRows';
@@ -12,255 +12,378 @@ import { getPayrollPresentation } from '../../utils/payrollPresentation';
 import type { PayslipResultRow } from '../../types/user';
 
 interface ResultsSummaryProps {
-    state: CalculatorState;
-    resultRows: PayslipResultRow[];
-    dailiesResultRows?: PayslipResultRow[];
-    update?: (key: keyof CalculatorState, value: any) => void;
-    calculationError?: string | null;
-    courtConfig?: CourtConfig;
-    styles?: any;
+  state: CalculatorState;
+  resultRows: PayslipResultRow[];
+  dailiesResultRows?: PayslipResultRow[];
+  update?: (key: keyof CalculatorState, value: any) => void;
+  calculationError?: string | null;
+  courtConfig?: CourtConfig;
+  styles?: any;
+}
+
+interface SummaryTotal {
+  label: string;
+  value: number;
+  tone?: 'default' | 'error' | 'success';
+  emphasized?: boolean;
 }
 
 interface SummarySectionProps {
-    title: string;
-    rows: PayslipDisplayRow[];
-    totals: Array<{ label: string; value: number; tone?: 'default' | 'error' | 'success' }>;
+  title: string;
+  rows: PayslipDisplayRow[];
+  totals: SummaryTotal[];
 }
 
-const toneClasses = {
-    default: 'text-neutral-800 dark:text-neutral-100',
-    error: 'text-error-600 dark:text-error-400',
-    success: 'text-success-700 dark:text-success-400',
+const totalToneClasses: Record<NonNullable<SummaryTotal['tone']>, string> = {
+  default: 'text-neutral-900 dark:text-white',
+  error: 'text-error-700 dark:text-error-400',
+  success: 'text-success-700 dark:text-success-400',
 };
 
-const labelToneClasses = (type: 'C' | 'D') => (
-    type === 'C'
-        ? 'text-success-600 dark:text-success-400'
-        : 'text-error-500 dark:text-error-400'
+const valueToneClass = (type: 'C' | 'D') =>
+  type === 'C' ? 'text-success-700 dark:text-success-400' : 'text-error-700 dark:text-error-400';
+
+const groupStripClass = (type: 'C' | 'D') =>
+  type === 'C'
+    ? 'bg-success-50/80 text-success-700 dark:bg-success-900/20 dark:text-success-400'
+    : 'bg-error-50/80 text-error-700 dark:bg-error-900/20 dark:text-error-400';
+
+const splitRowsByType = (rows: PayslipDisplayRow[]) => ({
+  credits: rows.filter((row) => row.type === 'C'),
+  debits: rows.filter((row) => row.type === 'D'),
+});
+
+const RowDetailsItems: React.FC<{ details: NonNullable<PayslipDisplayRow['details']> }> = ({ details }) => (
+  <>
+    {details.map((detail, index) => (
+      <div key={`${detail.label}-${index}`} className="flex flex-wrap items-start justify-between gap-2">
+        <span className="text-body-xs text-neutral-600 dark:text-neutral-300">{detail.label}</span>
+        <span className="whitespace-nowrap font-mono text-body-xs font-semibold tabular-nums text-neutral-800 dark:text-neutral-100">
+          {formatCurrency(detail.value)}
+        </span>
+      </div>
+    ))}
+  </>
 );
 
-const MobileSummarySection: React.FC<SummarySectionProps> = ({ title, rows, totals }) => (
-    <section className="overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-700">
-        <div className="border-b border-neutral-200 bg-neutral-50 px-4 py-3 dark:border-neutral-700 dark:bg-neutral-900">
-            <p className="text-body font-bold uppercase tracking-widest text-neutral-500 dark:text-neutral-400">
-                {title}
-            </p>
-        </div>
-        <div className="divide-y divide-neutral-100 dark:divide-neutral-700">
-            {rows.map((row, idx) => (
-                <div key={`${row.type}-${row.label}-${idx}`} className="px-4 py-3">
-                    {row.details && row.details.length > 0 ? (
-                        <details className="group">
-                            <summary className="list-none cursor-pointer">
-                                <div className="flex flex-wrap items-start justify-between gap-3">
-                                    <p className={`text-body font-bold leading-snug break-words ${labelToneClasses(row.type)}`}>
-                                        {row.label}
-                                    </p>
-                                    <p className="text-right font-mono text-body font-semibold text-neutral-700 dark:text-neutral-200 break-all">
-                                        {formatCurrency(row.value)}
-                                    </p>
-                                </div>
-                                <p className="mt-1 text-body text-neutral-500 group-open:hidden">
-                                    Ver detalhamento
-                                </p>
-                            </summary>
-                            <div className="mt-3 space-y-2 rounded-lg bg-neutral-50 p-3 dark:bg-neutral-900/50">
-                                {row.details.map((detail, detailIndex) => (
-                                    <div key={`${detail.label}-${detailIndex}`} className="flex flex-wrap items-start justify-between gap-3">
-                                        <p className="text-body text-neutral-600 dark:text-neutral-300">{detail.label}</p>
-                                        <p className="text-body font-semibold text-neutral-700 dark:text-neutral-200 whitespace-nowrap">
-                                            {formatCurrency(detail.value)}
-                                        </p>
-                                    </div>
-                                ))}
-                            </div>
-                        </details>
-                    ) : (
-                        <>
-                            <p className={`text-body font-bold leading-snug break-words ${labelToneClasses(row.type)}`}>
-                                {row.label}
-                            </p>
-                            <p className="mt-1 text-right font-mono text-body font-semibold text-neutral-700 dark:text-neutral-200 break-all">
-                                {formatCurrency(row.value)}
-                            </p>
-                        </>
-                    )}
+const MobileRowGroup: React.FC<{ rows: PayslipDisplayRow[]; groupLabel: string; type: 'C' | 'D' }> = ({
+  rows,
+  groupLabel,
+  type,
+}) => {
+  if (rows.length === 0) return null;
+  return (
+    <>
+      <div className={`px-4 py-2 ${groupStripClass(type)}`}>
+        <p className="text-overline">
+          {groupLabel} ({rows.length})
+        </p>
+      </div>
+      {rows.map((row, idx) => (
+        <div key={`${row.type}-${row.label}-${idx}`} className="px-4 py-3">
+          {row.details && row.details.length > 0 ? (
+            <details className="group">
+              <summary className="cursor-pointer list-none">
+                <div className="flex items-start justify-between gap-3">
+                  <p className="break-words text-body-xs font-semibold leading-snug text-neutral-800 dark:text-neutral-100">
+                    {row.label}
+                  </p>
+                  <p className={`whitespace-nowrap font-mono text-body-xs font-bold tabular-nums ${valueToneClass(row.type)}`}>
+                    {formatCurrency(row.value)}
+                  </p>
                 </div>
-            ))}
-            {totals.map((total, idx) => (
-                <div key={`${total.label}-${idx}`} className="px-4 py-4 bg-neutral-50/50 dark:bg-neutral-900/50">
-                    <p className={`text-body font-bold uppercase tracking-wide break-words ${toneClasses[total.tone || 'default']}`}>
-                        {total.label}
-                    </p>
-                    <p className={`mt-1 text-right font-mono font-bold break-all ${toneClasses[total.tone || 'default']}`}>
-                        {formatCurrency(total.value)}
-                    </p>
-                </div>
-            ))}
-        </div>
-    </section>
-);
-
-const DesktopSummarySection: React.FC<SummarySectionProps> = ({ title, rows, totals }) => (
-    <section className="overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-700">
-        <div className="border-b border-neutral-200 bg-neutral-50 px-6 py-3 dark:border-neutral-700 dark:bg-neutral-900">
-            <p className="text-body font-bold uppercase tracking-widest text-neutral-500 dark:text-neutral-400">
-                {title}
-            </p>
-        </div>
-        <div className="overflow-x-auto">
-            <table className="w-full table-auto text-body">
-                <thead className="bg-white dark:bg-neutral-800 border-b border-neutral-100 dark:border-neutral-700">
-                    <tr>
-                        <th scope="col" className="px-6 py-4 text-left font-bold text-neutral-500 uppercase text-body tracking-wider">Rubrica</th>
-                        <th scope="col" className="px-6 py-4 text-right font-bold text-neutral-500 uppercase text-body tracking-wider">Valor</th>
-                    </tr>
-                </thead>
-                <tbody className="divide-y divide-neutral-100 dark:divide-neutral-700">
-                    {rows.map((row, idx) => (
-                        <tr key={`${row.type}-${row.label}-${idx}`} className="hover:bg-neutral-50 dark:bg-transparent dark:hover:bg-neutral-700/30 transition">
-                            <td className={`px-6 py-4 font-medium break-words ${labelToneClasses(row.type)}`}>
-                                <div>{row.label}</div>
-                                {row.details && row.details.length > 0 && (
-                                    <details className="mt-2 rounded-lg bg-neutral-50 p-3 text-neutral-600 dark:bg-neutral-900/50 dark:text-neutral-300">
-                                        <summary className="min-h-11 cursor-pointer text-body font-semibold text-neutral-500 dark:text-neutral-400">
-                                            Ver detalhamento
-                                        </summary>
-                                        <div className="mt-3 space-y-2">
-                                            {row.details.map((detail, detailIndex) => (
-                                                <div key={`${detail.label}-${detailIndex}`} className="flex flex-wrap items-start justify-between gap-3">
-                                                    <span className="text-body">{detail.label}</span>
-                                                    <span className="text-body font-semibold whitespace-nowrap">
-                                                        {formatCurrency(detail.value)}
-                                                    </span>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </details>
-                                )}
-                            </td>
-                            <td className="px-6 py-4 text-right font-mono text-neutral-700 dark:text-neutral-200 whitespace-nowrap">
-                                {formatCurrency(row.value)}
-                            </td>
-                        </tr>
-                    ))}
-                    {totals.map((total, idx) => (
-                        <tr key={`${total.label}-${idx}`} className="bg-neutral-50/50 dark:bg-neutral-900/50">
-                            <td className={`px-6 py-5 font-bold uppercase tracking-wide ${toneClasses[total.tone || 'default']}`}>
-                                {total.label}
-                            </td>
-                            <td className={`px-6 py-5 text-right font-bold font-mono whitespace-nowrap ${toneClasses[total.tone || 'default']}`}>
-                                {formatCurrency(total.value)}
-                            </td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
-        </div>
-    </section>
-);
-
-export const ResultsSummary: React.FC<ResultsSummaryProps> = ({ state, resultRows, dailiesResultRows, update, calculationError, courtConfig, styles }) => {
-    const { payrollRows, dailiesRows, payrollCredits, payrollDebits, payrollNet,
-        dailiesCredits, dailiesDebits, dailiesNet } = getPayrollPresentation(state, resultRows, dailiesResultRows);
-
-    const payrollTotals = [
-        { label: 'Total Créditos (Holerite)', value: payrollCredits },
-        { label: 'Total Débitos (Holerite)', value: payrollDebits, tone: 'error' as const },
-        { label: 'Total Líquido (Holerite)', value: payrollNet },
-    ];
-
-    const dailiesTotals = [
-        { label: 'Total Diárias Bruto', value: dailiesCredits },
-        { label: 'Total Débitos (Diárias)', value: dailiesDebits, tone: 'error' as const },
-        { label: 'Diárias Líquidas', value: dailiesNet, tone: 'success' as const },
-    ];
-
-    return (
-        <div id="detalhamento" tabIndex={-1} className="scroll-mt-24 bg-white dark:bg-neutral-800 rounded-2xl border border-neutral-200 dark:border-neutral-700 shadow-sm overflow-hidden">
-            <div className="bg-neutral-800 p-6 flex flex-wrap justify-between items-center gap-3">
-                <h3 className="text-white font-bold text-body-xl flex items-center gap-3">
-                    <Receipt className="w-5 h-5" /> Detalhamento
-                </h3>
-                <span className="bg-white/10 dark:bg-neutral-900/40 text-white px-3 py-1 rounded-full text-body font-mono border border-white/20">
-                    Ref: {state.mesRef}/{state.anoRef}
+                <span className="mt-1.5 inline-flex items-center gap-1 text-body-xs font-semibold text-secondary-700 dark:text-secondary-400">
+                  Ver detalhamento
+                  <ChevronDown size={14} aria-hidden="true" className="transition-transform duration-200 group-open:rotate-180" />
                 </span>
+              </summary>
+              <div className="mt-2.5 space-y-2 rounded-lg border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-700 dark:bg-neutral-800">
+                <RowDetailsItems details={row.details} />
+              </div>
+            </details>
+          ) : (
+            <div className="flex items-start justify-between gap-3">
+              <p className="break-words text-body-xs font-medium leading-snug text-neutral-800 dark:text-neutral-100">
+                {row.label}
+              </p>
+              <p className={`whitespace-nowrap font-mono text-body-xs font-bold tabular-nums ${valueToneClass(row.type)}`}>
+                {formatCurrency(row.value)}
+              </p>
             </div>
-
-            <div className="p-4 sm:p-6 space-y-6">
-                <div className="sm:hidden">
-                    <MobileSummarySection
-                        title="Holerite (sem diárias)"
-                        rows={payrollRows}
-                        totals={payrollTotals}
-                    />
-                </div>
-                <div className="hidden sm:block">
-                    <DesktopSummarySection
-                        title="Holerite (sem diárias)"
-                        rows={payrollRows}
-                        totals={payrollTotals}
-                    />
-                </div>
-
-                {dailiesRows.length > 0 && (
-                    <>
-                        <div className="sm:hidden">
-                            <MobileSummarySection
-                                title="Diárias (pagamento separado)"
-                                rows={dailiesRows}
-                                totals={dailiesTotals}
-                            />
-                        </div>
-                        <div className="hidden sm:block">
-                            <DesktopSummarySection
-                                title="Diárias (pagamento separado)"
-                                rows={dailiesRows}
-                                totals={dailiesTotals}
-                            />
-                        </div>
-                    </>
-                )}
-
-                {(Array.isArray(state.occupationalPayMemories) ? state.occupationalPayMemories
-                    : state.occupationalPayMemory ? [state.occupationalPayMemory] : []).map((memory, memoryIndex, memories) =>
-                    memory.status === 'ready' && <details key={memory.entryId ?? memoryIndex} className="border-t border-neutral-200 py-4 dark:border-neutral-700">
-                        <summary className="cursor-pointer font-semibold">Memória de {memory.label.toLowerCase()}{memories.length > 1 ? ` · instância ${memoryIndex + 1}` : ''}</summary>
-                        <dl className="mt-2 space-y-2 text-body-sm">
-                            {occupationalPayAuditRows(memory).map(([label, value], index) =>
-                                <div key={index} className="grid gap-1 sm:grid-cols-2">
-                                    <dt className="font-medium">{label}</dt>
-                                    <dd className="break-words">{value}</dd>
-                                </div>)}
-                        </dl>
-                    </details>)}
-                {(state.pensionMemory || (state.irEaMemory && state.irEaMemory.status === 'ready')) && (
-                    <div className="pt-6 border-t border-neutral-200 dark:border-neutral-700 space-y-4">
-                        <h4 className="text-body font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-widest flex items-center gap-2">
-                            Auditoria e Memória de Cálculo
-                        </h4>
-                        <div className="space-y-3">
-                            {state.pensionMemory && <PensionMemory memory={state.pensionMemory} model={state.remunerationModel} />}
-                            {state.irEaMemory && (
-                                <div className="space-y-3">
-                                    <IrEaMemory memory={state.irEaMemory} />
-                                    {update && (
-                                        <IrEaContextSection
-                                            value={state.irEaContext}
-                                            onChange={context => update('irEaContext', context)}
-                                            styles={styles || {}}
-                                            error={calculationError}
-                                            mesFolha={toReferenceMonthIndex(state.mesRef) ? `${state.anoRef}-${String(toReferenceMonthIndex(state.mesRef)).padStart(2, '0')}` : undefined}
-                                            dependentes={Number(state.dependentes) || 0}
-                                            deducaoDependente={courtConfig?.values?.deducao_dep || 189.59}
-                                        />
-                                    )}
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                )}
-            </div>
+          )}
         </div>
-    );
+      ))}
+    </>
+  );
+};
+
+const MobileSummarySection: React.FC<SummarySectionProps> = ({ title, rows, totals }) => {
+  const { credits, debits } = splitRowsByType(rows);
+  return (
+    <section className="overflow-hidden rounded-xl border border-neutral-200 bg-white dark:border-neutral-700 dark:bg-neutral-900">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 bg-neutral-50 px-4 py-3 dark:border-neutral-700 dark:bg-neutral-800/80">
+        <p className="text-overline text-neutral-600 dark:text-neutral-300">{title}</p>
+        <span className="font-mono text-body-xs tabular-nums text-neutral-500 dark:text-neutral-400">
+          {credits.length} C · {debits.length} D
+        </span>
+      </div>
+      <div className="divide-y divide-neutral-100 dark:divide-neutral-800">
+        <MobileRowGroup rows={credits} groupLabel="Créditos" type="C" />
+        <MobileRowGroup rows={debits} groupLabel="Débitos" type="D" />
+        {totals.map((total, idx) => (
+          <div
+            key={`${total.label}-${idx}`}
+            className={`flex flex-wrap items-baseline justify-between gap-2 px-4 py-3.5 ${
+              total.emphasized ? 'bg-neutral-100 dark:bg-neutral-800' : 'bg-neutral-50/70 dark:bg-neutral-900/70'
+            }`}
+          >
+            <p className={`break-words text-body-xs font-bold uppercase tracking-wide ${totalToneClasses[total.tone || 'default']}`}>
+              {total.label}
+            </p>
+            <p className={`whitespace-nowrap font-mono text-body font-bold tabular-nums ${totalToneClasses[total.tone || 'default']}`}>
+              {formatCurrency(total.value)}
+            </p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+};
+
+const DesktopRowGroup: React.FC<{ rows: PayslipDisplayRow[]; groupLabel: string; type: 'C' | 'D' }> = ({
+  rows,
+  groupLabel,
+  type,
+}) => {
+  if (rows.length === 0) return null;
+  return (
+    <>
+      <tr className={groupStripClass(type)}>
+        <th scope="colgroup" colSpan={2} className="px-5 py-2 text-left text-overline">
+          {groupLabel} ({rows.length})
+        </th>
+      </tr>
+      {rows.map((row, idx) => (
+        <tr key={`${row.type}-${row.label}-${idx}`} className="bg-transparent transition-colors hover:bg-neutral-50/80 dark:bg-transparent dark:hover:bg-neutral-800/40">
+          <td className="break-words px-5 py-3 text-body-xs font-medium text-neutral-800 dark:text-neutral-100">
+            <div>{row.label}</div>
+            {row.details && row.details.length > 0 && (
+              <details className="group mt-2 rounded-lg border border-neutral-200 bg-neutral-50 p-3 text-neutral-600 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
+                <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 text-body-xs font-semibold text-neutral-600 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white select-none">
+                  Ver detalhamento
+                  <ChevronDown size={14} aria-hidden="true" className="transition-transform duration-200 group-open:rotate-180" />
+                </summary>
+                <div className="mt-2.5 space-y-2 border-t border-neutral-200 pt-2.5 dark:border-neutral-700">
+                  <RowDetailsItems details={row.details} />
+                </div>
+              </details>
+            )}
+          </td>
+          <td className={`whitespace-nowrap px-5 py-3 text-right align-top font-mono text-body-xs font-bold tabular-nums ${valueToneClass(row.type)}`}>
+            {formatCurrency(row.value)}
+          </td>
+        </tr>
+      ))}
+    </>
+  );
+};
+
+const DesktopSummarySection: React.FC<SummarySectionProps> = ({ title, rows, totals }) => {
+  const { credits, debits } = splitRowsByType(rows);
+  return (
+    <section className="overflow-hidden rounded-xl border border-neutral-200 bg-white dark:border-neutral-700 dark:bg-neutral-900">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 bg-neutral-50 px-5 py-3 dark:border-neutral-700 dark:bg-neutral-800/80">
+        <p className="text-overline text-neutral-600 dark:text-neutral-300">{title}</p>
+        <div className="flex items-center gap-2 text-body-xs font-semibold">
+          <span className="rounded-md bg-success-50 px-2 py-0.5 font-mono tabular-nums text-success-700 dark:bg-success-900/25 dark:text-success-400">
+            {credits.length} {credits.length === 1 ? 'crédito' : 'créditos'}
+          </span>
+          <span className="rounded-md bg-error-50 px-2 py-0.5 font-mono tabular-nums text-error-700 dark:bg-error-900/25 dark:text-error-400">
+            {debits.length} {debits.length === 1 ? 'débito' : 'débitos'}
+          </span>
+        </div>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full table-auto border-collapse text-left">
+          <thead className="border-b border-neutral-200 bg-white dark:border-neutral-700 dark:bg-neutral-900">
+            <tr>
+              <th scope="col" className="px-5 py-3 text-left text-overline text-neutral-500 dark:text-neutral-400">
+                Rubrica
+              </th>
+              <th scope="col" className="px-5 py-3 text-right text-overline text-neutral-500 dark:text-neutral-400">
+                Valor
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
+            <DesktopRowGroup rows={credits} groupLabel="Créditos" type="C" />
+            <DesktopRowGroup rows={debits} groupLabel="Débitos" type="D" />
+          </tbody>
+          <tfoot className="divide-y divide-neutral-200 border-t border-neutral-200 dark:divide-neutral-700 dark:border-neutral-700">
+            {totals.map((total, idx) => (
+              <tr
+                key={`${total.label}-${idx}`}
+                className={total.emphasized ? 'bg-neutral-100 dark:bg-neutral-800' : 'bg-neutral-50/70 dark:bg-neutral-900/70'}
+              >
+                <th
+                  scope="row"
+                  className={`px-5 py-3.5 text-left text-body-xs font-bold uppercase tracking-wide ${totalToneClasses[total.tone || 'default']}`}
+                >
+                  {total.label}
+                </th>
+                <td
+                  className={`whitespace-nowrap px-5 py-3.5 text-right font-mono text-body font-bold tabular-nums ${totalToneClasses[total.tone || 'default']}`}
+                >
+                  {formatCurrency(total.value)}
+                </td>
+              </tr>
+            ))}
+          </tfoot>
+        </table>
+      </div>
+    </section>
+  );
+};
+
+export const ResultsSummary: React.FC<ResultsSummaryProps> = ({
+  state,
+  resultRows,
+  dailiesResultRows,
+  update,
+  calculationError,
+  courtConfig,
+  styles,
+}) => {
+  const {
+    payrollRows,
+    dailiesRows,
+    payrollCredits,
+    payrollDebits,
+    payrollNet,
+    dailiesCredits,
+    dailiesDebits,
+    dailiesNet,
+  } = getPayrollPresentation(state, resultRows, dailiesResultRows);
+
+  const payrollTotals: SummaryTotal[] = [
+    { label: 'Total Créditos (Holerite)', value: payrollCredits, tone: 'success' },
+    { label: 'Total Débitos (Holerite)', value: payrollDebits, tone: 'error' },
+    { label: 'Total Líquido (Holerite)', value: payrollNet, emphasized: true },
+  ];
+
+  const dailiesTotals: SummaryTotal[] = [
+    { label: 'Total Diárias Bruto', value: dailiesCredits, tone: 'success' },
+    { label: 'Total Débitos (Diárias)', value: dailiesDebits, tone: 'error' },
+    { label: 'Diárias Líquidas', value: dailiesNet, tone: 'success', emphasized: true },
+  ];
+
+  const occupationalMemories = Array.isArray(state.occupationalPayMemories)
+    ? state.occupationalPayMemories
+    : state.occupationalPayMemory
+      ? [state.occupationalPayMemory]
+      : [];
+  const readyOccupationalMemories = occupationalMemories.filter((m) => m.status === 'ready');
+
+  return (
+    <div
+      id="detalhamento"
+      tabIndex={-1}
+      className="scroll-mt-24 overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-card dark:border-neutral-800 dark:bg-neutral-900"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-brand-ink px-5 py-4 text-white dark:bg-neutral-950 sm:px-6">
+        <h3 className="flex items-center gap-2.5 text-h5 font-bold text-white">
+          <Receipt size={18} aria-hidden="true" className="shrink-0 text-brand-sky" />
+          Detalhamento
+        </h3>
+        <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-neutral-900/70 px-3 py-1 font-mono text-body-xs font-medium tabular-nums text-neutral-100 dark:bg-neutral-800">
+          <Calendar size={13} aria-hidden="true" className="shrink-0 text-brand-teal" />
+          Ref: {state.mesRef}/{state.anoRef}
+        </span>
+      </div>
+
+      <div className="space-y-6 p-4 sm:p-6">
+        <div className="sm:hidden">
+          <MobileSummarySection title="Holerite (sem diárias)" rows={payrollRows} totals={payrollTotals} />
+        </div>
+        <div className="hidden sm:block">
+          <DesktopSummarySection title="Holerite (sem diárias)" rows={payrollRows} totals={payrollTotals} />
+        </div>
+
+        {dailiesRows.length > 0 && (
+          <>
+            <div className="sm:hidden">
+              <MobileSummarySection title="Diárias (pagamento separado)" rows={dailiesRows} totals={dailiesTotals} />
+            </div>
+            <div className="hidden sm:block">
+              <DesktopSummarySection title="Diárias (pagamento separado)" rows={dailiesRows} totals={dailiesTotals} />
+            </div>
+          </>
+        )}
+
+        {readyOccupationalMemories.length > 0 && (
+          <div className="space-y-3 border-t border-neutral-200 pt-5 dark:border-neutral-800">
+            {readyOccupationalMemories.map((memory, memoryIndex, memories) => (
+              <details
+                key={memory.entryId ?? memoryIndex}
+                className="group overflow-hidden rounded-xl border border-neutral-200 bg-neutral-50/70 dark:border-neutral-700 dark:bg-neutral-800/50"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 bg-transparent px-4 py-3 text-body-xs font-semibold text-neutral-800 transition-colors hover:bg-neutral-100/70 dark:bg-transparent dark:text-neutral-100 dark:hover:bg-neutral-800 select-none">
+                  <span>
+                    Memória de {memory.label.toLowerCase()}
+                    {memories.length > 1 ? ` · instância ${memoryIndex + 1}` : ''}
+                  </span>
+                  <ChevronDown
+                    size={16}
+                    aria-hidden="true"
+                    className="shrink-0 text-neutral-500 transition-transform duration-200 group-open:rotate-180 dark:text-neutral-400"
+                  />
+                </summary>
+                <dl className="divide-y divide-neutral-200/70 border-t border-neutral-200 px-4 py-2 text-body-xs dark:divide-neutral-700/60 dark:border-neutral-700">
+                  {occupationalPayAuditRows(memory).map(([label, value], index) => (
+                    <div key={index} className="flex flex-wrap items-baseline justify-between gap-2 py-2">
+                      <dt className="text-neutral-600 dark:text-neutral-400">{label}</dt>
+                      <dd className="break-words text-right font-mono font-medium tabular-nums text-neutral-900 dark:text-neutral-100">
+                        {value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </details>
+            ))}
+          </div>
+        )}
+
+        {(state.pensionMemory || (state.irEaMemory && state.irEaMemory.status === 'ready')) && (
+          <div className="space-y-4 border-t border-neutral-200 pt-6 dark:border-neutral-800">
+            <h4 className="text-overline text-neutral-500 dark:text-neutral-400">
+              Auditoria e Memória de Cálculo
+            </h4>
+            <div className="space-y-3">
+              {state.pensionMemory && <PensionMemory memory={state.pensionMemory} model={state.remunerationModel} />}
+              {state.irEaMemory && (
+                <div className="space-y-3">
+                  <IrEaMemory memory={state.irEaMemory} />
+                  {update && (
+                    <IrEaContextSection
+                      value={state.irEaContext}
+                      onChange={(context) => update('irEaContext', context)}
+                      styles={styles || {}}
+                      error={calculationError}
+                      mesFolha={
+                        toReferenceMonthIndex(state.mesRef)
+                          ? `${state.anoRef}-${String(toReferenceMonthIndex(state.mesRef)).padStart(2, '0')}`
+                          : undefined
+                      }
+                      dependentes={Number(state.dependentes) || 0}
+                      deducaoDependente={courtConfig?.values?.deducao_dep || 189.59}
+                    />
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
 };
