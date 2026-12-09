@@ -28,7 +28,11 @@ const MainLayout: React.FC = () => {
                     <div className="hidden h-20 lg:flex lg:items-center lg:justify-between">
                         <div className="flex min-w-0 items-center gap-8">
                             <Link to="/beta-access" className="flex min-w-0 shrink-0 items-center gap-3">
+<<<<<<< Updated upstream
                                 <img src={logo} alt="" width="544" height="720" className="h-10 w-auto shrink-0" />
+=======
+                                <img src={logo} alt="Salário do Servidor" className="w-10 h-10 object-contain shrink-0" />
+>>>>>>> Stashed changes
                                 <span className="min-w-0 text-h4 font-extrabold leading-[0.95] tracking-tight text-neutral-800 dark:text-white">
                                     Salário do <span className="gradient-text">Servidor</span>
                                 </span>
@@ -63,7 +67,11 @@ const MainLayout: React.FC = () => {
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                             <div className="min-w-0 flex-1">
                                 <Link to="/beta-access" className="flex min-w-0 items-center gap-2">
+<<<<<<< Updated upstream
                                     <img src={logo} alt="" width="544" height="720" className="h-9 w-auto shrink-0" />
+=======
+                                    <img src={logo} alt="Salário do Servidor" className="w-10 h-10 object-contain shrink-0" />
+>>>>>>> Stashed changes
                                     <span className="min-w-0 text-h3 font-extrabold leading-tight tracking-tight text-neutral-800 dark:text-white">
                                         Salário do <span className="gradient-text">Servidor</span>
                                     </span>
@@ -100,7 +108,11 @@ const MainLayout: React.FC = () => {
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
                         <div className="space-y-6">
                             <div className="flex items-center gap-3">
+<<<<<<< Updated upstream
                                 <img src={logo} alt="" width="544" height="720" className="h-10 w-auto shrink-0" />
+=======
+                                <img src={logo} alt="Salário do Servidor" className="w-10 h-10 object-contain" />
+>>>>>>> Stashed changes
                                 <span className="text-h4 font-bold tracking-tight text-white">
                                     Salário do <span className="gradient-text">Servidor</span>
                                 </span>

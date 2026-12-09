@@ -72,6 +72,7 @@ export const OrgCatalogSection: React.FC = () => {
   return (
     <section
       id="simulators-section"
+<<<<<<< Updated upstream
       aria-labelledby="org-catalog-title"
       tabIndex={-1}
       className="scroll-mt-32 border-y border-neutral-100 bg-white py-10 dark:border-neutral-800 dark:bg-neutral-900 sm:py-14 lg:scroll-mt-24"
@@ -89,6 +90,32 @@ export const OrgCatalogSection: React.FC = () => {
         </div>
 
         <div className="space-y-6 rounded-2xl border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-900/60 sm:p-6">
+=======
+      className="scroll-mt-20 border-b border-neutral-200 bg-white py-16 dark:border-neutral-800 dark:bg-neutral-900 sm:py-20"
+    >
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-10 flex flex-col gap-6 border-b border-neutral-200 pb-8 dark:border-neutral-800 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-2xl text-left">
+            <h2 className="text-h1 font-extrabold tracking-tight text-brand-ink dark:text-white">
+              Escolha o órgão
+            </h2>
+            <p className="mt-2 text-body-lg text-neutral-600 dark:text-neutral-300">
+              Busque pela sigla ou pelo nome, ou filtre por Poder e ramo.
+            </p>
+          </div>
+
+          <div className="flex items-baseline gap-3 md:flex-col md:items-end md:gap-0.5">
+            <span className="font-mono text-display-lg font-extrabold leading-none tabular-nums text-brand-ink dark:text-white">
+              {loading ? '—' : activeReadyCount}
+            </span>
+            <span className="text-body text-neutral-500 dark:text-neutral-400">
+              {activeReadyCount === 1 ? 'simulador disponível' : 'simuladores disponíveis'}
+            </span>
+          </div>
+        </div>
+
+        <div className="space-y-6">
+>>>>>>> Stashed changes
           <div className="flex flex-col gap-4">
             <div className="relative">
               <Search
@@ -106,8 +133,13 @@ export const OrgCatalogSection: React.FC = () => {
                   setQuery(event.target.value);
                   setVisibleLimit(PAGE_SIZE);
                 }}
+<<<<<<< Updated upstream
                 placeholder="Buscar órgão por sigla ou nome"
                 className="min-h-12 w-full rounded-xl border border-neutral-300 bg-white py-3 pl-12 pr-11 text-body text-neutral-900 placeholder:text-neutral-500 focus:border-secondary focus:outline-none focus:ring-2 focus:ring-secondary/20 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white dark:placeholder:text-neutral-400 [&::-webkit-search-cancel-button]:appearance-none"
+=======
+                placeholder="Buscar órgão por sigla ou nome (ex.: JMU, CJF, TRF, MPF, Senado)..."
+                className="min-h-12 w-full rounded-xl border border-neutral-300 bg-white py-3 pl-12 pr-11 text-body text-neutral-900 placeholder:text-neutral-400 focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/20 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:placeholder:text-neutral-500 dark:focus:border-brand-sky"
+>>>>>>> Stashed changes
               />
               {query && (
                 <button
@@ -136,18 +168,30 @@ export const OrgCatalogSection: React.FC = () => {
                     role="tab"
                     aria-selected={selected}
                     onClick={() => handleTabChange(tab.id)}
+<<<<<<< Updated upstream
                     className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2 text-body-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary ${
                       selected
                         ? 'border-primary-300 bg-primary-100 text-primary-950 dark:border-primary-800 dark:bg-primary-950 dark:text-primary-100'
                         : 'border-neutral-200 bg-white text-neutral-700 hover:border-secondary/40 hover:text-secondary dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:border-secondary/50'
+=======
+                    className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2 text-body font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-blue ${
+                      selected
+                        ? 'border-brand-ink bg-brand-ink text-white dark:border-white dark:bg-white dark:text-neutral-900'
+                        : 'border-neutral-200 bg-white text-neutral-700 hover:border-neutral-400 hover:text-brand-ink dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:border-neutral-500 dark:hover:text-white'
+>>>>>>> Stashed changes
                     }`}
                   >
                     <span>{tab.label}</span>
                     <span
-                      className={`rounded-full px-2 py-0.5 text-label font-bold ${
+                      className={`font-mono text-body tabular-nums ${
                         selected
+<<<<<<< Updated upstream
                           ? 'bg-primary-200 text-primary-950 dark:bg-primary-900 dark:text-primary-100'
                           : 'bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300'
+=======
+                          ? 'text-neutral-300 dark:text-neutral-600'
+                          : 'text-neutral-400 dark:text-neutral-500'
+>>>>>>> Stashed changes
                       }`}
                     >
                       {count}
@@ -157,7 +201,7 @@ export const OrgCatalogSection: React.FC = () => {
               })}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 text-body-xs text-neutral-500 dark:text-neutral-400">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-body text-neutral-500 dark:text-neutral-400">
               <p role="status" aria-live="polite">
                 {loading
                   ? 'Atualizando catálogo de órgãos...'
@@ -173,14 +217,18 @@ export const OrgCatalogSection: React.FC = () => {
             <div
               aria-busy="true"
               aria-label="Carregando catálogo de órgãos"
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
+              className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3"
             >
               {Array.from({ length: 6 }).map((_, index) => (
                 <div
                   key={`catalog-skeleton-${index}`}
+<<<<<<< Updated upstream
                   className="h-44 rounded-2xl border border-neutral-200 bg-white p-5 motion-safe:animate-pulse dark:border-neutral-800 dark:bg-neutral-900"
+=======
+                  className="h-44 animate-pulse rounded-2xl border border-neutral-200 bg-neutral-50 p-6 dark:border-neutral-800 dark:bg-neutral-950"
+>>>>>>> Stashed changes
                 >
-                  <div className="h-5 w-20 rounded-full bg-neutral-200 dark:bg-neutral-800" />
+                  <div className="h-6 w-20 rounded bg-neutral-200 dark:bg-neutral-800" />
                   <div className="mt-4 h-5 w-3/4 rounded bg-neutral-200 dark:bg-neutral-800" />
                   <div className="mt-2 h-4 w-full rounded bg-neutral-100 dark:bg-neutral-800/70" />
                   <div className="mt-2 h-4 w-2/3 rounded bg-neutral-100 dark:bg-neutral-800/70" />
@@ -189,17 +237,17 @@ export const OrgCatalogSection: React.FC = () => {
             </div>
           ) : displayedItems.length > 0 ? (
             <>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
                 {displayedItems.map((item) => (
                   <OrgCatalogCard key={item.org_slug} item={item} />
                 ))}
               </div>
               {remainingCount > 0 && (
-                <div className="flex justify-center pt-2">
+                <div className="flex justify-center pt-4">
                   <button
                     type="button"
                     onClick={() => setVisibleLimit((prev) => prev + PAGE_SIZE)}
-                    className="min-h-11 rounded-xl border border-neutral-300 bg-white px-6 py-2.5 text-body-sm font-semibold text-neutral-800 transition-colors hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:bg-neutral-800"
+                    className="min-h-11 rounded-full border border-neutral-300 bg-white px-6 py-2.5 text-body font-semibold text-neutral-800 transition-colors hover:border-brand-blue hover:text-brand-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-blue dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:border-brand-sky dark:hover:text-brand-sky"
                   >
                     Mostrar mais órgãos ({remainingCount} restantes)
                   </button>
@@ -207,20 +255,20 @@ export const OrgCatalogSection: React.FC = () => {
               )}
             </>
           ) : (
-            <div className="rounded-2xl border border-dashed border-neutral-300 bg-white p-10 text-center dark:border-neutral-700 dark:bg-neutral-900">
-              <p className="text-body font-semibold text-neutral-800 dark:text-neutral-100">
+            <div className="rounded-2xl border border-dashed border-neutral-300 bg-neutral-50 p-10 text-center dark:border-neutral-700 dark:bg-neutral-950">
+              <p className="text-body-lg font-semibold text-neutral-800 dark:text-neutral-100">
                 {query.trim()
                   ? <>Nenhum órgão encontrado para &ldquo;{query.trim()}&rdquo; nesta aba.</>
                   : 'Nenhum órgão encontrado nesta aba.'}
               </p>
-              <p className="mt-1 text-body-sm text-neutral-500 dark:text-neutral-400">
+              <p className="mt-1 text-body text-neutral-500 dark:text-neutral-400">
                 Tente buscar por outra sigla/nome ou amplie o filtro para todos os poderes e ramos.
               </p>
               {activeTab !== 'all' && (
                 <button
                   type="button"
                   onClick={() => handleTabChange('all')}
-                  className="mt-4 min-h-11 rounded-xl bg-secondary px-5 py-2 text-body-sm font-semibold text-white hover:bg-secondary/90"
+                  className="mt-4 min-h-11 rounded-full bg-brand-blue px-6 py-2.5 text-body font-semibold text-white transition-colors hover:bg-brand-blue-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-blue"
                 >
                   Buscar em todos os Poderes/Ramos
                 </button>

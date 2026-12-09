@@ -14,6 +14,16 @@ export default {
             // CORES DO DESIGN SYSTEM
             // ========================================
             colors: {
+                // Identidade da Marca (Novo Logo)
+                brand: {
+                    ink: '#0A1838',
+                    blue: '#1747F5',
+                    'blue-dark': '#0F33C2',
+                    sky: '#00A8F0',
+                    teal: '#00BFA8',
+                    green: '#00D86A',
+                },
+
                 // Cores Primárias (Teal - Brand)
                 primary: {
                     50: '#f0fdfa',

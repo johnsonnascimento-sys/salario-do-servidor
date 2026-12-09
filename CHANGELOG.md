@@ -1,3 +1,13 @@
+## Nova página inicial com a identidade do novo logo — 08/12/2026
+
+- Substitui `src/assets/logo.png` (512×512) e `public/favicon.png` (192×192) pelo novo logo em fita "S" com fundo transparente e recorte centralizado.
+- Adiciona a paleta `brand` (`ink`, `blue`, `blue-dark`, `sky`, `teal`, `green`) em `tailwind.config.js` e ajusta o dimensionamento do logo em `src/components/MainLayout.tsx`.
+- Recria a página inicial (`/beta-access` em `src/pages/Home.tsx`) sem impacto em regras ou motor de cálculo:
+  - `src/components/Home/HomeHero.tsx`: layout editorial com chamada direta, ações para o catálogo e explicação do cálculo, e linha de destaque com o gradiente da marca.
+  - `src/components/Home/PayslipSpecimen.tsx`: demonstrativo ilustrativo em tabela semântica (créditos antes dos débitos, números tabulares e barra lateral no gradiente da marca).
+  - `src/components/Home/OrgCatalogSection.tsx` e `src/components/Home/OrgCatalogCard.tsx`: cabeçalho em duas colunas com contagem de simuladores disponíveis, busca e abas neutras mantendo a lógica e atributos originais.
+  - `src/components/Home/HowItWorksSection.tsx`: etapas do cálculo (`01`–`03`) e camadas normativas em cápsulas (`Regras gerais`, `Carreira` e `Órgão`), substituindo a antiga seção "Recursos Exclusivos".
+
 ## Encerramento do Item 06 (limpeza completa do histórico do Git) — 07/12/2026
 
 - Remove o arquivo obsoleto `src/utils/auth/admin.ts` (sem chamadores) e a referência literal em `scripts/test-p1-security.mjs` antes da reescrita do histórico.

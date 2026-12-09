@@ -1,8 +1,12 @@
 import React, { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+<<<<<<< Updated upstream
 import { FileText, ListChecks, TrendingUp } from 'lucide-react';
+=======
+>>>>>>> Stashed changes
 import { HomeHero } from '../components/Home/HomeHero';
 import { OrgCatalogSection } from '../components/Home/OrgCatalogSection';
+import { HowItWorksSection } from '../components/Home/HowItWorksSection';
 
 const features = [
   {
@@ -44,14 +48,19 @@ export default function Home() {
   }, [hash, key]);
 
   return (
+<<<<<<< Updated upstream
     <div className="min-h-screen bg-neutral-50 font-display text-neutral-900 selection:bg-secondary/20 dark:bg-neutral-950 dark:text-white">
+=======
+    <div className="min-h-screen bg-white font-sans text-neutral-900 selection:bg-brand-blue/20 dark:bg-neutral-900 dark:text-white">
+>>>>>>> Stashed changes
       <HomeHero
-        onStartSimulation={() => scrollToSection('simulators-section')}
-        onExploreFeatures={() => scrollToSection('features')}
+        onChooseOrg={() => scrollToSection('simulators-section')}
+        onHowItWorks={() => scrollToSection('como-funciona')}
       />
 
       <OrgCatalogSection />
 
+<<<<<<< Updated upstream
       <section id="features" aria-labelledby="home-features" tabIndex={-1} className="scroll-mt-32 py-10 sm:py-14 lg:scroll-mt-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <h2 id="home-features" className="text-h2 font-extrabold tracking-tight">Recursos do simulador</h2>
@@ -70,6 +79,9 @@ export default function Home() {
           </ul>
         </div>
       </section>
+=======
+      <HowItWorksSection />
+>>>>>>> Stashed changes
     </div>
   );
 }
