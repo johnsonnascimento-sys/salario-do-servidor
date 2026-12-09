@@ -1,3 +1,9 @@
+## Redesign da página inicial (`/beta-access`) com foco em holerites e contracheques — 08/12/2026
+
+- Atualiza `src/components/Home/HomeHero.tsx`, `src/components/Home/home-hero.css` e `src/components/Home/PayslipSpecimen.tsx` com Hero editorial em `brand-ink`, copy explícita de simulador especializado em holerites e contracheques e demonstrativo realista interativo com 4 cenários ilustrativos (`Mensal`, `Férias`, `13º`, `Função + HE`), códigos de rubrica e barra Líquido vs. Descontos.
+- Cria `src/components/Home/PayslipCapabilitiesSection.tsx` (bento grid de conferência rubrica por rubrica, verbas sazonais/extraordinárias, regras por competência/órgão e exportação PDF/Excel + histórico) e refina `OrgCatalogSection.tsx`, `OrgCatalogCard.tsx`, `UpcomingOrgsPanel.tsx`, `HowItWorksSection.tsx`, `HomeFaqSection.tsx` e `HomeClosingCta.tsx`.
+- Harmoniza o cabeçalho em `/beta-access` e atualiza o rodapé em `src/components/MainLayout.tsx`, organiza as 6 seções em `src/pages/Home.tsx` e atualiza `<title>` e meta tags em `index.html`, sem impacto em regras ou motor de cálculo.
+
 ## Reforço visual e atalhos na Hero da página inicial — 08/12/2026
 
 - Centraliza o carregamento do catálogo em `src/pages/Home.tsx`, repassando `items` e `loading` para `HomeHero` e opcionalmente para `src/components/Home/OrgCatalogSection.tsx` (preservando o comportamento autônomo em testes sem props).
