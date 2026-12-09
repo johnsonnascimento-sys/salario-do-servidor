@@ -20,7 +20,7 @@ interface HeroPillar {
 const HERO_PILLARS: HeroPillar[] = [
   {
     title: 'Folha e encargos',
-    description: 'Vencimento, gratificações, AQ, vantagens pessoais, PSS, Funpresp e IRRF.',
+    description: 'Vencimento, gratificações, adicionais, vantagens pessoais, previdência e imposto de renda.',
     dotClass: 'bg-brand-blue',
   },
   {
