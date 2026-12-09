@@ -50,19 +50,25 @@ test('card CJ sem vínculo mostra referência C13 e dispensa vencimento digitado
     act(() => tree.unmount());
 });
 
-test('card confirma separadamente as referências ativas e limpa a confirmação ao trocar de modalidade', () => {
-    const { tree, state } = render({ ...INITIAL_STATE, anoRef: 2026, mesRef: 'NOVEMBRO', ferias1_3: 1,
-        occupationalPayEntries: undefined, occupationalPay: { modality: 'medium' }, thirteenthPayroll: { version: 1, firstSelected: true,
+test('card de insalubridade com férias só mostra confirmação quando há 13º ativo', () => {
+    const form: CalculatorState = { ...INITIAL_STATE, anoRef: 2026, mesRef: 'NOVEMBRO', ferias1_3: 1,
+        occupationalPayEntries: undefined, occupationalPay: { modality: 'medium' } };
+    const config = { orgSlug: 'jmu', powerName: 'PJU' } as CourtConfig;
+    const vacationOnly = render(form, config);
+    const confirmationFields = (tree: ReturnType<typeof create>) => tree.root.findAllByType('fieldset')
+        .filter(node => node.findByType('legend').children.some(child => typeof child === 'string' && child.startsWith('Referência')));
+    assert.equal(confirmationFields(vacationOnly.tree).length, 0);
+    act(() => vacationOnly.tree.unmount());
+
+    const { tree, state } = render({ ...form, thirteenthPayroll: { version: 1, firstSelected: true,
             secondSelected: true, firstMode: 'automatico', secondMode: 'automatico', advances: [], secondEntries: [] } },
-        { orgSlug: 'jmu', powerName: 'PJU' } as CourtConfig);
-    const confirmations = () => tree.root.findAllByType('fieldset')
-        .find(node => node.findByType('legend').children.includes('Referência de férias e 13º'))!.findAllByType('input');
-    assert.deepEqual(confirmations().map(node => node.props.checked), [false, false]);
-    act(() => confirmations()[0].props.onChange({ target: { checked: true } }));
-    assert.deepEqual(confirmations().map(node => node.props.checked), [true, false]);
-    act(() => confirmations()[1].props.onChange({ target: { checked: true } }));
+        config);
+    const confirmation = () => confirmationFields(tree)[0].findByType('input');
+    assert.equal(confirmationFields(tree)[0].findByType('legend').children.join(''), 'Referência do 13º salário');
+    assert.equal(confirmation().props.checked, false);
+    act(() => confirmation().props.onChange({ target: { checked: true } }));
     assert.ok(state().occupationalPay?.periodicReferenceExclusions?.thirteenth);
     act(() => tree.root.findByType('select').props.onChange({ target: { value: 'maximum' } }));
-    assert.deepEqual(confirmations().map(node => node.props.checked), [false, false]);
+    assert.equal(confirmation().props.checked, false);
     act(() => tree.unmount());
 });

@@ -2,7 +2,7 @@ import { specificCreditAmountsFromState, specificCreditParts } from '../../../ut
 import React from 'react';
 import type { CalculatorState, CourtConfig } from '../../../types';
 import type { OccupationalPayEntry, OccupationalPayInput, OccupationalTax } from '../../../types/occupationalPay';
-import { activeOccupationalPeriodicReferences, buildOccupationalComposicaoBase, OCCUPATIONAL_LABELS, occupationalConfirmationKey, occupationalPeriodicReferenceKey, occupationalPeriodicReferenceLabels, occupationalRraKey, usesCjfOccupationalRule } from '../../../services/agency/engine/modules/occupationalPayCalculations';
+import { buildOccupationalComposicaoBase, hasActiveOccupationalThirteenthReference, OCCUPATIONAL_LABELS, occupationalConfirmationKey, occupationalPeriodicReferenceKey, occupationalRraKey, usesCjfOccupationalRule } from '../../../services/agency/engine/modules/occupationalPayCalculations';
 import { OccupationalBaseCustomizer, OccupationalBaseCustomizerButton } from './OccupationalBaseCustomizer';
 import { toReferenceMonthIndex } from '../referenceDateUtils';
 import { IrEaCompetencias } from '../IrEaCompetencias';
@@ -49,7 +49,7 @@ export function OccupationalPayCard({ state, inputState = state, update, entryId
         ?? (state.occupationalPayMemory && 'entryId' in state.occupationalPayMemory && state.occupationalPayMemory.entryId === entryId
             ? state.occupationalPayMemory : Array.isArray(state.occupationalPayEntries) ? undefined : state.occupationalPayMemory);
     const competence = `${state.anoRef}-${String(toReferenceMonthIndex(state.mesRef)).padStart(2, '0')}`;
-    const references = activeOccupationalPeriodicReferences(inputState);
+    const hasThirteenth = hasActiveOccupationalThirteenthReference(inputState);
     const periodicConfirmation = occupationalPeriodicReferenceKey(competence, courtConfig.orgSlug, input.modality);
     const confirmationInputs = entries.map(entry => !profile && careerBasicSalary && careerBasicSalary > 0
         ? { ...entry, basicSalary: careerBasicSalary }
@@ -98,18 +98,16 @@ export function OccupationalPayCard({ state, inputState = state, update, entryId
                 <option value="xray">{OCCUPATIONAL_LABELS.xray}</option>
             </select>
         </div>
-        {input.modality && references.length > 0 && <fieldset className="space-y-2">
-            <legend className={styles.label}>Referência de férias e 13º</legend>
-            <p className="text-body-xs">Confira a composição da base no seu demonstrativo antes de confirmar. O simulador lança o adicional na folha e mantém a composição definida em cada card.</p>
-            {references.map(reference => <label key={reference} className={styles.checkboxLabel}>
+        {input.modality && hasThirteenth && <fieldset className="space-y-2">
+            <legend className={styles.label}>Referência do 13º salário</legend>
+            <p className="text-body-xs">Confira a composição do 13º no seu demonstrativo antes de confirmar.</p>
+            <label className={styles.checkboxLabel}>
                 <input type="checkbox" className={styles.checkbox}
-                    checked={input.periodicReferenceExclusions?.[reference] === periodicConfirmation}
-                    onChange={event => edit({ periodicReferenceExclusions: {
-                        ...input.periodicReferenceExclusions,
-                        [reference]: event.target.checked ? periodicConfirmation : undefined,
-                    } })} />
-                <span>Confirmo que este lançamento fica fora da referência de {occupationalPeriodicReferenceLabels[reference]}.</span>
-            </label>)}
+                    checked={input.periodicReferenceExclusions?.thirteenth === periodicConfirmation}
+                    onChange={event => edit({ periodicReferenceExclusions: event.target.checked
+                        ? { thirteenth: periodicConfirmation } : undefined })} />
+                <span>Confirmo que este lançamento fica fora da referência do 13º salário.</span>
+            </label>
         </fieldset>}
         {requisitioned && <label className={styles.checkboxLabel}>
             <input type="checkbox" className={styles.checkbox} checked={input.requisitionConfirmed === true}

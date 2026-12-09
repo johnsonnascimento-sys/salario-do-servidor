@@ -1,7 +1,7 @@
 import { specificCreditParts } from '../../../../utils/specificCredits';
 import type { CourtConfig } from '../../../../types';
 import type { ExternalCommissionProfile } from '../../../../types/commissionProfile';
-import type { OccupationalCompositionItem, OccupationalModality, OccupationalPayEntry, OccupationalPayInput, OccupationalPayMemory, OccupationalPayMonth, OccupationalPeriodicReference } from '../../../../types/occupationalPay';
+import type { OccupationalCompositionItem, OccupationalModality, OccupationalPayEntry, OccupationalPayInput, OccupationalPayMemory, OccupationalPayMonth } from '../../../../types/occupationalPay';
 import type { IAgencyCalculationParams } from '../types';
 import { resolveMonth, validCompetence } from '../../../config/monthlyRule';
 import { resolveOrgCapabilities } from '../../../config/orgCapabilities';
@@ -56,27 +56,17 @@ const positive = (value: unknown): value is number =>
 const round = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
 const pending = (reason: string): OccupationalPayMemory => ({ status: 'pending', reason });
 
-type PeriodicInputs = Pick<IAgencyCalculationParams, 'tipoCalculo' | 'manualFerias' | 'ferias1_3' | 'feriasAntecipadas'
-    | 'thirteenthPayroll' | 'adiant13Venc' | 'adiant13FC' | 'segunda13Venc' | 'segunda13FC' | 'segunda13ModoVenc' | 'segunda13ModoFC'>;
+type ThirteenthInputs = Pick<IAgencyCalculationParams, 'tipoCalculo' | 'thirteenthPayroll' | 'adiant13Venc'
+    | 'adiant13FC' | 'segunda13Venc' | 'segunda13FC' | 'segunda13ModoVenc' | 'segunda13ModoFC'>;
 
-export const occupationalPeriodicReferenceLabels: Record<OccupationalPeriodicReference, string> = {
-    vacation: 'férias', thirteenth: '13º salário',
-};
-
-const hasLegacyThirteenthEntries = (params: PeriodicInputs) =>
+const hasLegacyThirteenthEntries = (params: ThirteenthInputs) =>
     [params.adiant13Venc, params.adiant13FC, params.segunda13Venc, params.segunda13FC].some(value => value > 0)
     || [params.segunda13ModoVenc, params.segunda13ModoFC].some(mode => mode !== undefined && mode !== 'excluir');
 
-export function activeOccupationalPeriodicReferences(params: PeriodicInputs): OccupationalPeriodicReference[] {
-    const references: OccupationalPeriodicReference[] = [];
-    if (params.ferias1_3 > 0 || params.feriasAntecipadas || (params.tipoCalculo === 'jan' && !params.manualFerias)) {
-        references.push('vacation');
-    }
-    if ((params.tipoCalculo && params.tipoCalculo !== 'comum') || (params.thirteenthPayroll === undefined
-        ? hasLegacyThirteenthEntries(params) : params.thirteenthPayroll?.firstSelected || params.thirteenthPayroll?.secondSelected)) {
-        references.push('thirteenth');
-    }
-    return references;
+export function hasActiveOccupationalThirteenthReference(params: ThirteenthInputs): boolean {
+    if (params.tipoCalculo && params.tipoCalculo !== 'comum') return true;
+    if (params.thirteenthPayroll === undefined) return hasLegacyThirteenthEntries(params);
+    return Boolean(params.thirteenthPayroll?.firstSelected || params.thirteenthPayroll?.secondSelected);
 }
 
 export function occupationalPeriodicReferenceKey(competence: string, orgSlug: string | undefined, modality: OccupationalPayInput['modality']) {
@@ -227,13 +217,10 @@ export function calculateOccupationalPay(params: IAgencyCalculationParams): Occu
         (params.tipoCalculo && params.tipoCalculo !== 'comum') || hasLegacyThirteenthEntries(params))) {
         return pending('Conferir a incidência deste adicional na remuneração de referência das férias ou do 13º antes de concluir a folha.');
     }
-    if (!danger && !hardship) {
+    if (!danger && !hardship && hasActiveOccupationalThirteenthReference(params)) {
         const confirmation = occupationalPeriodicReferenceKey(competence, config?.orgSlug ?? params.orgSlug, modality);
-        const unconfirmed = activeOccupationalPeriodicReferences(params)
-            .filter(reference => input.periodicReferenceExclusions?.[reference] !== confirmation);
-        if (unconfirmed.length) {
-            const labels = unconfirmed.map(reference => occupationalPeriodicReferenceLabels[reference]).join(' e ');
-            return pending(`No card Insalubridade, confira a composição de ${labels} e confirme se este lançamento fica fora da referência.`);
+        if (input.periodicReferenceExclusions?.thirteenth !== confirmation) {
+            return pending('No card Insalubridade, confira a composição do 13º salário e confirme se este lançamento fica fora da referência.');
         }
     }
 

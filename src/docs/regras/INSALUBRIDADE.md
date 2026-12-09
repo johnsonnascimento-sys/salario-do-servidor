@@ -24,7 +24,9 @@ O IR é mensal por padrão. O ajuste permite exclusão documentada e RRA, pelo a
 
 A parcela fica fora do PSS. Em **Configurar Funpresp**, o participante pode marcar **Incluir na base da Funpresp** para somar o adicional mensal integral à base compartilhada, seguindo o mesmo layout simplificado da VPNI e da Periculosidade, ou confirmar que não houve opção de inclusão. Retroativo com contribuição ao RGPS fica pendente. Exclusivo CJ integra a parcela ao INSS mensal. No requisitado vinculado ao RGPS o servidor confirma que o desconto documentado da folha já considera a parcela, seguindo o fluxo do perfil existente.
 
-Quando houver férias ou recebimento de 13º na simulação, o card de Insalubridade (inclusive raios X) permite confirmar, por lançamento e por referência ativa, que a parcela fica fora da composição daquela base. A confirmação vale para o órgão, a competência e a modalidade informados. A inclusão automática do adicional nessas bases permanece sem cobertura. Um 13º configurado sem parcelas selecionadas fica fora dessa conferência.
+Férias podem ser calculadas na mesma folha sem confirmação no card de Insalubridade. Quando o demonstrativo incluir a parcela na base de férias, use **Outras parcelas** na [personalização de férias](FERIAS.md) para reproduzir a remuneração de referência.
+
+Quando houver recebimento de 13º, o card de Insalubridade (inclusive raios X) permite confirmar, por lançamento, que a parcela fica fora da composição. A confirmação vale para o órgão, a competência e a modalidade informados. A inclusão automática do adicional na referência do 13º permanece sem cobertura. Um 13º configurado sem parcelas selecionadas fica fora dessa conferência.
 
 No piloto de [abate-teto](TETO_REMUNERATORIO.md), o crédito da competência entra na base mensal, segundo o art. 2º, I e art. 4º, § 1º, da Resolução CNJ nº 14/2006. Excesso com incidências distintas permanece pendente. Fora do piloto, a parcela da competência exige conferência quando o total dos créditos correntes pode ultrapassar o teto. A apuração automática do teto não cobre os meses retroativos.
 

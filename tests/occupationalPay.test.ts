@@ -141,7 +141,7 @@ test('configuração efetiva respeita hierarquia, vigência e ausência de dados
 test('bloqueia duplicidade, incidências sem informação e excesso misto; preserva snapshots antigos', async () => {
     const rubric = { id: 'p1', descricao: 'Adicional de Periculosidade', valor: 50, tipo: 'C' as const,
         incideIR: true, incidePSS: false, isEA: false, pssCompetenciaSeparada: false };
-    for (const patch of [{ rubricasExtras: [rubric] }, { funprespParticipacao: 'patrocinado' as const }, { ferias1_3: 500 }]) {
+    for (const patch of [{ rubricasExtras: [rubric] }, { funprespParticipacao: 'patrocinado' as const }, { tipoCalculo: 'nov' as const }]) {
         const result = await engine.calculateTotal(params(patch));
         assert.equal(result.breakdown.occupationalPayMemory.status, 'pending');
         assert.equal(result.netSalary, 0);
@@ -188,7 +188,18 @@ test('resultado oficial invalida a pendência e concilia crédito, IR e total', 
     await act(async () => tree.unmount());
 });
 
-test('insalubridade coexiste com férias e 13º após confirmar cada referência ativa', async () => {
+test('insalubridade com férias calcula sem confirmação e respeita o ajuste da base', async () => {
+    const entry = { ...input, id: 'occupational-1' };
+    const form = { ferias1_3: 1, occupationalPayEntries: [entry] };
+    const base = await engine.calculateTotal(params(form));
+    const adjusted = await engine.calculateTotal(params({ ...form, feriasOutrasParcelas: 300 }));
+    assert.equal(base.breakdown.occupationalPayMemory.amount, 600);
+    assert.equal(adjusted.breakdown.occupationalPayMemory.amount, 600);
+    assert.equal(adjusted.breakdown.feriasConstitucional - base.breakdown.feriasConstitucional, 100);
+    assert.ok(base.netSalary > 0);
+});
+
+test('insalubridade com férias só exige confirmação se houver parcela de 13º ativa', async () => {
     const thirteenth: ThirteenthPayrollInput = { version: 1, firstSelected: false, secondSelected: false,
         firstMode: 'automatico', secondMode: 'automatico', advances: [], secondEntries: [] };
     const entry = { ...input, id: 'occupational-1' };
@@ -197,13 +208,12 @@ test('insalubridade coexiste com férias e 13º após confirmar cada referência
 
     const form = { ferias1_3: 1, thirteenthPayroll: { ...thirteenth, firstSelected: true, secondSelected: true } };
     const confirmation = occupationalPeriodicReferenceKey('2026-11', 'jmu', 'medium');
-    const partial = { ...entry, periodicReferenceExclusions: { vacation: confirmation } };
-    const pending = await engine.calculateTotal(params({ ...form, occupationalPayEntries: [partial] }));
+    const pending = await engine.calculateTotal(params({ ...form, occupationalPayEntries: [entry] }));
     assert.equal(pending.breakdown.occupationalPayMemory.status, 'pending');
     assert.match(pending.breakdown.occupationalPayMemory.reason, /13º salário/);
     assert.doesNotMatch(pending.breakdown.occupationalPayMemory.reason, /férias/);
 
-    const confirmed = { ...entry, periodicReferenceExclusions: { vacation: confirmation, thirteenth: confirmation } };
+    const confirmed = { ...entry, periodicReferenceExclusions: { thirteenth: confirmation } };
     const combined = await engine.calculateTotal(params({ ...form, occupationalPayEntries: [confirmed] }));
     const reference = await engine.calculateTotal(params({ ...form, occupationalPayEntries: [] }));
     assert.equal(combined.breakdown.occupationalPayMemory.amount, 600);

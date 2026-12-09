@@ -1,7 +1,6 @@
 export type OccupationalModality = 'minimum' | 'medium' | 'maximum' | 'xray' | 'danger' | 'hardship';
 export type OccupationalTax = 'mensal' | 'rra' | 'excluir';
 export type OccupationalLink = 'effective' | 'external' | 'exclusive_cj';
-export type OccupationalPeriodicReference = 'vacation' | 'thirteenth';
 
 export interface OccupationalPayInput {
     modality: OccupationalModality | '';
@@ -18,7 +17,7 @@ export interface OccupationalPayInput {
     dangerNoPssOption?: boolean;
     hardshipNoPssOption?: boolean;
     externalRgpsConfirmation?: string;
-    periodicReferenceExclusions?: Partial<Record<OccupationalPeriodicReference, string>>;
+    periodicReferenceExclusions?: { thirteenth?: string };
     composicaoBase?: Record<string, boolean>;
 }
 
