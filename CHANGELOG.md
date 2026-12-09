@@ -7,6 +7,7 @@
   - `src/components/Home/PayslipSpecimen.tsx`: demonstrativo ilustrativo em tabela semântica (créditos antes dos débitos, números tabulares e barra lateral no gradiente da marca).
   - `src/components/Home/OrgCatalogSection.tsx` e `src/components/Home/OrgCatalogCard.tsx`: cabeçalho em duas colunas com contagem de simuladores disponíveis, busca e abas neutras mantendo a lógica e atributos originais.
   - `src/components/Home/HowItWorksSection.tsx`: etapas do cálculo (`01`–`03`) e camadas normativas em cápsulas (`Regras gerais`, `Carreira` e `Órgão`), substituindo a antiga seção "Recursos Exclusivos".
+- Resolve o conflito de merge com `c4c63f3` (marcadores publicados em `24f714a`), mantendo a nova Home e preservando `ComingSoon.tsx` e `HomeBrandArtwork` vindos de `c4c63f3`.
 
 ## Encerramento do Item 06 (limpeza completa do histórico do Git) — 07/12/2026
 

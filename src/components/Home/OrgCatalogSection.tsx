@@ -72,25 +72,6 @@ export const OrgCatalogSection: React.FC = () => {
   return (
     <section
       id="simulators-section"
-<<<<<<< Updated upstream
-      aria-labelledby="org-catalog-title"
-      tabIndex={-1}
-      className="scroll-mt-32 border-y border-neutral-100 bg-white py-10 dark:border-neutral-800 dark:bg-neutral-900 sm:py-14 lg:scroll-mt-24"
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-          <h2 id="org-catalog-title" className="text-h2 font-extrabold tracking-tight text-neutral-900 dark:text-white">
-            Escolha seu órgão
-          </h2>
-          {!loading && activeReadyCount > 0 && (
-            <p className="text-body-sm font-semibold text-neutral-600 dark:text-neutral-300">
-              {activeReadyCount} {activeReadyCount === 1 ? 'simulador disponível' : 'simuladores disponíveis'}
-            </p>
-          )}
-        </div>
-
-        <div className="space-y-6 rounded-2xl border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-900/60 sm:p-6">
-=======
       className="scroll-mt-20 border-b border-neutral-200 bg-white py-16 dark:border-neutral-800 dark:bg-neutral-900 sm:py-20"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -115,7 +96,6 @@ export const OrgCatalogSection: React.FC = () => {
         </div>
 
         <div className="space-y-6">
->>>>>>> Stashed changes
           <div className="flex flex-col gap-4">
             <div className="relative">
               <Search
@@ -133,20 +113,15 @@ export const OrgCatalogSection: React.FC = () => {
                   setQuery(event.target.value);
                   setVisibleLimit(PAGE_SIZE);
                 }}
-<<<<<<< Updated upstream
-                placeholder="Buscar órgão por sigla ou nome"
-                className="min-h-12 w-full rounded-xl border border-neutral-300 bg-white py-3 pl-12 pr-11 text-body text-neutral-900 placeholder:text-neutral-500 focus:border-secondary focus:outline-none focus:ring-2 focus:ring-secondary/20 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white dark:placeholder:text-neutral-400 [&::-webkit-search-cancel-button]:appearance-none"
-=======
                 placeholder="Buscar órgão por sigla ou nome (ex.: JMU, CJF, TRF, MPF, Senado)..."
                 className="min-h-12 w-full rounded-xl border border-neutral-300 bg-white py-3 pl-12 pr-11 text-body text-neutral-900 placeholder:text-neutral-400 focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/20 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:placeholder:text-neutral-500 dark:focus:border-brand-sky"
->>>>>>> Stashed changes
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery('')}
                   aria-label="Limpar busca de órgãos"
-                  className="absolute right-1 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-lg text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -168,30 +143,18 @@ export const OrgCatalogSection: React.FC = () => {
                     role="tab"
                     aria-selected={selected}
                     onClick={() => handleTabChange(tab.id)}
-<<<<<<< Updated upstream
-                    className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2 text-body-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary ${
-                      selected
-                        ? 'border-primary-300 bg-primary-100 text-primary-950 dark:border-primary-800 dark:bg-primary-950 dark:text-primary-100'
-                        : 'border-neutral-200 bg-white text-neutral-700 hover:border-secondary/40 hover:text-secondary dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:border-secondary/50'
-=======
                     className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2 text-body font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-blue ${
                       selected
                         ? 'border-brand-ink bg-brand-ink text-white dark:border-white dark:bg-white dark:text-neutral-900'
                         : 'border-neutral-200 bg-white text-neutral-700 hover:border-neutral-400 hover:text-brand-ink dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:border-neutral-500 dark:hover:text-white'
->>>>>>> Stashed changes
                     }`}
                   >
                     <span>{tab.label}</span>
                     <span
                       className={`font-mono text-body tabular-nums ${
                         selected
-<<<<<<< Updated upstream
-                          ? 'bg-primary-200 text-primary-950 dark:bg-primary-900 dark:text-primary-100'
-                          : 'bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300'
-=======
                           ? 'text-neutral-300 dark:text-neutral-600'
                           : 'text-neutral-400 dark:text-neutral-500'
->>>>>>> Stashed changes
                       }`}
                     >
                       {count}
@@ -222,11 +185,7 @@ export const OrgCatalogSection: React.FC = () => {
               {Array.from({ length: 6 }).map((_, index) => (
                 <div
                   key={`catalog-skeleton-${index}`}
-<<<<<<< Updated upstream
-                  className="h-44 rounded-2xl border border-neutral-200 bg-white p-5 motion-safe:animate-pulse dark:border-neutral-800 dark:bg-neutral-900"
-=======
                   className="h-44 animate-pulse rounded-2xl border border-neutral-200 bg-neutral-50 p-6 dark:border-neutral-800 dark:bg-neutral-950"
->>>>>>> Stashed changes
                 >
                   <div className="h-6 w-20 rounded bg-neutral-200 dark:bg-neutral-800" />
                   <div className="mt-4 h-5 w-3/4 rounded bg-neutral-200 dark:bg-neutral-800" />

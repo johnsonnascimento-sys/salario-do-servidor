@@ -65,13 +65,6 @@ export const OrgCatalogCard: React.FC<OrgCatalogCardProps> = ({ item }) => {
             {item.short_name}
           </span>
           {isBeta ? (
-<<<<<<< Updated upstream
-            <span className="rounded-full bg-warning-100 px-2.5 py-1 text-label font-bold uppercase tracking-wider text-warning-800 dark:bg-warning-900/40 dark:text-warning-300">
-              Beta
-            </span>
-          ) : (
-            <span className="rounded-full bg-success-100 px-2.5 py-1 text-label font-bold uppercase tracking-wider text-success-700 dark:bg-success-900/40 dark:text-success-300">
-=======
             <span className="inline-flex items-center gap-1.5 text-body font-semibold text-warning-700 dark:text-warning-300">
               <span className="h-2 w-2 rounded-full bg-warning-500" aria-hidden="true" />
               Beta
@@ -79,7 +72,6 @@ export const OrgCatalogCard: React.FC<OrgCatalogCardProps> = ({ item }) => {
           ) : (
             <span className="inline-flex items-center gap-1.5 text-body font-semibold text-success-700 dark:text-success-400">
               <span className="h-2 w-2 rounded-full bg-success-500" aria-hidden="true" />
->>>>>>> Stashed changes
               Disponível
             </span>
           )}
