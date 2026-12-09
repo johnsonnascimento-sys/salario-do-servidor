@@ -9,7 +9,7 @@ import { HowItWorksSection } from '../components/Home/HowItWorksSection';
 import { HomeFaqSection } from '../components/Home/HomeFaqSection';
 import { HomeClosingCta } from '../components/Home/HomeClosingCta';
 
-const HOME_PAGE_TITLE = 'Salário do Servidor — Simulador de Holerites e Contracheques';
+const HOME_PAGE_TITLE = 'Salário do Servidor — Simulador de Holerites';
 
 export default function Home() {
   const location = useLocation();

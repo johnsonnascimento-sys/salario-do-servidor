@@ -139,7 +139,7 @@ export const PayslipSpecimen: React.FC = () => {
               <img src={logo} alt="" className="h-8 w-8 shrink-0 object-contain" />
               <div className="min-w-0">
                 <p className="text-body-lg font-bold text-white">
-                  Holerite / Contracheque Simulado
+                  Holerite simulado
                 </p>
                 <p className="text-caption text-neutral-300">
                   {scenario.caption}

@@ -295,7 +295,7 @@ const MainLayout: React.FC = () => {
                 </span>
               </div>
               <p className="max-w-xs text-body leading-relaxed text-neutral-300">
-                Simulador especializado em holerites e contracheques do serviço público brasileiro, detalhando créditos, descontos e valor líquido rubrica por rubrica.
+                Simulador de holerites do serviço público brasileiro, com créditos, descontos e valor líquido detalhados rubrica por rubrica.
               </p>
             </div>
 

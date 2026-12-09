@@ -192,7 +192,7 @@ export default function UserPayslipsPage() {
                 </span>
               </div>
               <p className="text-body sm:text-body-lg text-neutral-300">
-                Gerencie seus contracheques salvos, filtre por competência e exporte demonstrativos em PDF ou Excel a qualquer momento.
+                Gerencie seus holerites salvos, filtre por competência e exporte demonstrativos em PDF ou Excel a qualquer momento.
               </p>
             </div>
 
@@ -216,7 +216,7 @@ export default function UserPayslipsPage() {
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-label uppercase tracking-wider text-neutral-700 dark:text-neutral-200">
               <Filter size={15} aria-hidden="true" className="text-secondary-600 dark:text-secondary-400" />
-              <span>Filtrar contracheques</span>
+              <span>Filtrar holerites</span>
             </div>
             {hasActiveFilterInputs && (
               <button
@@ -327,7 +327,7 @@ export default function UserPayslipsPage() {
                           Nenhum holerite salvo.
                         </p>
                         <p className="text-body-xs text-neutral-500 dark:text-neutral-400">
-                          Ajuste os filtros ou inicie uma nova simulação para salvar seu primeiro contracheque.
+                          Ajuste os filtros ou inicie uma nova simulação para salvar seu primeiro holerite.
                         </p>
                       </div>
                     </td>

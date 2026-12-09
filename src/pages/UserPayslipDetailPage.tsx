@@ -401,7 +401,7 @@ export default function UserPayslipDetailPage() {
 
             <div className="md:col-span-2">
               <label htmlFor="detail-notes" className="block text-body-xs font-semibold text-neutral-600 dark:text-neutral-300 mb-1.5">Notas</label>
-              <textarea id="detail-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={4} placeholder="Registre observações sobre este contracheque..." className={INPUT_CLASS} />
+              <textarea id="detail-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={4} placeholder="Registre observações sobre este holerite..." className={INPUT_CLASS} />
             </div>
           </div>
 

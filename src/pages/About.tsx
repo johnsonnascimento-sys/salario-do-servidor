@@ -13,7 +13,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 
 const ABOUT_PAGE_TITLE =
-  'Quem Somos — Salário do Servidor | Simulador de Holerites e Contracheques';
+  'Quem Somos — Salário do Servidor | Simulador de Holerites';
 
 interface QuickPillar {
   title: string;
@@ -97,7 +97,7 @@ export default function About() {
           </h1>
 
           <p className="mt-4 max-w-3xl text-body-xl leading-relaxed text-neutral-300">
-            O Salário do Servidor é um projeto independente especializado em holerites e contracheques do serviço público brasileiro, criado para transformar regras complexas em simulações claras, auditáveis e acessíveis.
+            O Salário do Servidor é um projeto independente especializado em holerites do serviço público brasileiro, criado para transformar regras complexas em simulações claras, auditáveis e acessíveis.
           </p>
         </div>
         <div
@@ -241,7 +241,7 @@ export default function About() {
                   Comece agora
                 </p>
                 <h2 className="mt-2 text-h2 font-extrabold tracking-tight text-white md:text-h1">
-                  Pronto para simular seu contracheque?
+                  Pronto para simular seu holerite?
                 </h2>
                 <p className="mt-3 text-body-lg leading-relaxed text-neutral-300">
                   Acesse os simuladores disponíveis gratuitamente ou ajude a manter este projeto independente sempre atualizado.

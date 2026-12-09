@@ -16,17 +16,17 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'A simulação substitui o contracheque emitido pelo meu órgão?',
     answer:
-      'Não. O simulador é uma ferramenta de apoio ao planejamento financeiro e à conferência de rubricas do holerite, construída a partir das normas vigentes cadastradas. O documento oficial é sempre o contracheque emitido pelo setor de pagamento do seu órgão.',
+      'Não. O simulador ajuda a planejar suas finanças e a conferir rubricas com base nas normas vigentes. O documento oficial é emitido pelo setor de pagamento do seu órgão.',
   },
   {
     question: 'Preciso criar conta ou informar dados pessoais para simular?',
     answer:
-      'Não. Você pode abrir qualquer simulador disponível, montar seu contracheque detalhado e exportar o holerite em PDF ou Excel gratuitamente e sem cadastro.',
+      'Não. Você pode abrir qualquer simulador disponível, gerar um holerite detalhado e exportá-lo em PDF ou Excel gratuitamente e sem cadastro.',
   },
   {
     question: 'Como funciona a Minha Área e o histórico de holerites?',
     answer:
-      'A Minha Área permite salvar simulações completas por competência para comparar contracheques de meses diferentes e revisar o histórico depois. Nesta fase, a criação de novas contas opera em beta controlado para validar a experiência com os primeiros grupos de servidores.',
+      'A Minha Área permite salvar simulações completas por competência para comparar holerites de meses diferentes e consultar seu histórico. Nesta fase, a criação de novas contas opera em beta controlado para validar a experiência com os primeiros grupos de servidores.',
   },
   {
     question: 'Por que o meu órgão ainda aparece como "Em breve"?',
@@ -56,7 +56,7 @@ export const HomeFaqSection: React.FC = () => (
             Perguntas sobre o holerite e o simulador
           </h2>
           <p className="mt-3 text-body-lg leading-relaxed text-neutral-600 dark:text-neutral-300">
-            Respostas diretas sobre rubricas do contracheque, precisão das normas, privacidade, Minha Área e inclusão de novos órgãos.
+            Respostas diretas sobre rubricas do holerite, precisão das normas, privacidade, Minha Área e inclusão de novos órgãos.
           </p>
 
           <a

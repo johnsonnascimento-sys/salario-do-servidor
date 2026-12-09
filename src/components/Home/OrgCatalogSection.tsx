@@ -219,7 +219,7 @@ export const OrgCatalogSection: React.FC<OrgCatalogSectionProps> = ({
                     </h3>
                   </div>
                   <span className="text-body text-neutral-500 dark:text-neutral-400">
-                    Clique para abrir a simulação completa do contracheque
+                    Clique para abrir a simulação completa do holerite
                   </span>
                 </div>
 

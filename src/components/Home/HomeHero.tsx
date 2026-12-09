@@ -76,12 +76,12 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
                 className="h-2 w-2 shrink-0 rounded-full bg-gradient-to-r from-brand-sky to-brand-green"
               />
               <p className="text-caption font-semibold text-neutral-100">
-                Simulador especializado em holerites e contracheques
+                Simulador de holerites do serviço público
               </p>
             </div>
 
             <h1 className="mt-5 text-display-lg font-extrabold tracking-tight text-white md:text-display-xl">
-              Simule seu holerite e contracheque,{' '}
+              Simule seu holerite{' '}
               <span className="text-brand-sky">rubrica por rubrica.</span>
             </h1>
 

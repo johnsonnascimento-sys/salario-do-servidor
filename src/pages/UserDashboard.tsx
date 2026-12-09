@@ -138,7 +138,7 @@ export default function UserDashboard() {
                   Simular uma nova competência
                 </h2>
                 <p className="mt-2 text-body text-neutral-600 dark:text-neutral-300">
-                  Escolha o órgão no catálogo e gere um novo contracheque detalhado para salvar no seu histórico.
+                  Escolha o órgão no catálogo e gere um novo holerite detalhado para salvar no seu histórico.
                 </p>
               </div>
 

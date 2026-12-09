@@ -38,7 +38,7 @@ const MODE_HEADINGS: Record<AccessMode, string> = {
 const AREA_HIGHLIGHTS = [
   {
     title: 'Histórico por competência',
-    description: 'Organize seus contracheques simulados por mês, ano e órgão para consulta rápida.',
+    description: 'Organize seus holerites simulados por mês, ano e órgão para consulta rápida.',
     icon: History,
     badgeClass: 'border border-brand-sky/30 bg-brand-sky/15 text-brand-sky',
   },

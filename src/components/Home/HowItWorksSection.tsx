@@ -38,7 +38,7 @@ const STEPS: CalculationStep[] = [
     badge: 'Conferência e exportação',
     icon: FileCheck2,
     description:
-      'Confira o contracheque rubrica por rubrica, com créditos antes dos débitos, exportação em PDF e Excel e salvamento por competência na Minha Área.',
+      'Confira o holerite rubrica por rubrica, com créditos antes dos débitos, exportação em PDF e Excel e salvamento por competência na Minha Área.',
   },
 ];
 
@@ -50,7 +50,7 @@ export const HowItWorksSection: React.FC = () => (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <div className="max-w-2xl">
         <p className="text-label uppercase tracking-wider text-brand-blue dark:text-brand-sky">
-          Metodologia do contracheque
+          Etapas da simulação
         </p>
         <h2 className="mt-2 text-h1 font-extrabold tracking-tight text-brand-ink dark:text-white">
           Como seu holerite é calculado

@@ -26,7 +26,7 @@ export const HomeClosingCta: React.FC<HomeClosingCtaProps> = ({ onChooseOrg }) =
                 Simulação gratuita
               </p>
               <h2 className="mt-2 text-h1 font-extrabold tracking-tight text-white">
-                Pronto para simular e conferir seu contracheque?
+                Pronto para simular e conferir seu holerite?
               </h2>
               <p className="mt-3 text-body-lg leading-relaxed text-neutral-300">
                 Selecione seu órgão e gere o holerite detalhado rubrica por rubrica em poucos minutos — sem cadastro e sem custo.
