@@ -7,7 +7,7 @@ export const CONTACT_EMAIL = 'contato@salariodoservidor.com.br';
 
 export const BRANCH_LABELS: Record<string, string> = {
   pju: 'Judiciário (PJU)',
-  mpu: 'Ministério Público',
+  mpu: 'Ministério Público (MPU)',
   legislativo: 'Legislativo Federal',
   executivo: 'Executivo Federal',
   estadual: 'Esfera Estadual',

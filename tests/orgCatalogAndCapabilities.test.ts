@@ -162,11 +162,11 @@ test('catálogo da Home conta calculadoras, encontra órgãos integrantes e prio
   const items = await listPublicOrgCatalog();
   assert.deepEqual(items.filter((item) => item.status === 'active').map((item) => item.org_slug), ['jmu', 'cjf']);
   assert.deepEqual(items.filter((item) => item.status === 'coming_soon' && ['pju', 'mpu'].includes(item.branch)).map((item) => item.org_slug), [
-    'stf', 'stj', 'cnj', 'tst', 'tse', 'tjdft', 'mpu', 'mpdft',
+    'stf', 'stj', 'cnj', 'tst', 'tse', 'tjdft', 'mpu',
   ]);
   for (const [query, slug] of [
     ['TRF-6', 'cjf'], ['trt24', 'tst'], ['CSJT', 'tst'], ['TRE-AC', 'tse'],
-    ['tribunal regional eleitoral do acre', 'tse'], ['MPM', 'mpu'], ['CNMP', 'mpu'], ['MPDFT', 'mpdft'],
+    ['tribunal regional eleitoral do acre', 'tse'], ['MPM', 'mpu'], ['CNMP', 'mpu'], ['MPDFT', 'mpu'],
   ]) {
     assert.deepEqual(filterOrgCatalogItems(items, { query }).map((item) => item.org_slug), [slug]);
   }
@@ -179,13 +179,13 @@ test('catálogo da Home conta calculadoras, encontra órgãos integrantes e prio
 
   const tabs = tree.root.findAllByProps({ role: 'tab' });
   assert.deepEqual(tabs.slice(0, 3).map((tab) => tab.findAllByType('span').map((span) => span.children[0])), [
-    ['Todos', '41'], ['Judiciário (PJU)', '6'], ['Ministério Público', '2'],
+    ['Todos', '40'], ['Judiciário (PJU)', '6'], ['Ministério Público (MPU)', '1'],
   ]);
   const search = tree.root.findByProps({ id: 'org-catalog-search' });
   for (const [query, label] of [
     ['TRT-24', 'Justiça do Trabalho (TST, CSJT e TRTs)'],
-    ['CNMP', 'MPU (MPM, MPF, MPT e CNMP)'],
-    ['MPDFT', 'MPDFT — Ministério Público do Distrito Federal e Territórios'],
+    ['CNMP', 'MPU (MPM, MPF, MPT, MPDFT e CNMP)'],
+    ['MPDFT', 'MPU (MPM, MPF, MPT, MPDFT e CNMP)'],
   ]) {
     await act(async () => { search.props.onChange({ target: { value: query } }); });
     const priorityLinks = tree.root.findAllByType('a').filter((link) => link.props.href.startsWith('mailto:'));

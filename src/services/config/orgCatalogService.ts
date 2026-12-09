@@ -10,7 +10,7 @@ export interface BranchTabDefinition {
 export const BRANCH_TABS: BranchTabDefinition[] = [
   { id: 'all', label: 'Todos' },
   { id: 'pju', label: 'Judiciário (PJU)' },
-  { id: 'mpu', label: 'Ministério Público' },
+  { id: 'mpu', label: 'Ministério Público (MPU)' },
   { id: 'legislativo', label: 'Legislativo' },
   { id: 'executivo', label: 'Executivo Federal' },
 ];

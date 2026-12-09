@@ -29,8 +29,8 @@ export const catalogCalculatorGroups = [
   },
   {
     org_slug: 'mpu',
-    org_name: 'MPU (MPM, MPF, MPT e CNMP)',
+    org_name: 'MPU (MPM, MPF, MPT, MPDFT e CNMP)',
     short_name: 'MPU',
-    members: ['mpf', 'mpt', 'mpm', 'cnmp'],
+    members: ['mpf', 'mpt', 'mpm', 'mpdft', 'cnmp'],
   },
 ];
