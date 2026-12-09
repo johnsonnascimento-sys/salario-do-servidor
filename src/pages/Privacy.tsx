@@ -1,105 +1,303 @@
-import React from 'react';
-import { Shield, FileText, Lock, Eye } from 'lucide-react';
+import React, { useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  AlertTriangle,
+  ArrowRight,
+  Database,
+  FileText,
+  Info,
+  Lock,
+  Mail,
+  ShieldCheck,
+  UserCheck,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+
+const PRIVACY_PAGE_TITLE = 'Privacidade e Termos — Salário do Servidor';
+
+interface SummaryCard {
+  title: string;
+  description: string;
+  icon: LucideIcon;
+  badgeClass: string;
+}
+
+const SUMMARY_CARDS: SummaryCard[] = [
+  {
+    title: 'Sem cadastro para simular',
+    description:
+      'Você escolhe o órgão e realiza suas simulações diretamente no navegador, sem precisar informar CPF, nome ou e-mail.',
+    icon: ShieldCheck,
+    badgeClass: 'border border-brand-blue/20 bg-brand-blue/10 text-brand-blue dark:border-brand-sky/30 dark:bg-brand-sky/10 dark:text-brand-sky',
+  },
+  {
+    title: 'Salvamento opcional na Minha Área',
+    description:
+      'Caso opte por entrar na Minha Área para guardar histórico de holerites, seus registros ficam isolados por usuário autenticado.',
+    icon: UserCheck,
+    badgeClass: 'border border-brand-teal/20 bg-brand-teal/10 text-brand-teal',
+  },
+  {
+    title: 'Caráter informativo',
+    description:
+      'Os resultados funcionam como apoio de conferência e planejamento, não substituindo o contracheque oficial emitido pelo órgão.',
+    icon: Info,
+    badgeClass: 'border border-warning-200 bg-warning-50 text-warning-700 dark:border-warning-800 dark:bg-warning-900/30 dark:text-warning-300',
+  },
+];
+
+const ANCHOR_LINKS = [
+  { href: '#privacidade', label: 'Privacidade' },
+  { href: '#termos', label: 'Termos de Uso' },
+  { href: '#armazenamento', label: 'Armazenamento' },
+  { href: '#contato', label: 'Contato' },
+] as const;
 
 export default function Privacy() {
-    return (
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-            <div className="bg-white dark:bg-neutral-800 rounded-3xl p-8 md:p-12 border border-neutral-200 dark:border-neutral-700 shadow-xl relative overflow-hidden">
-                {/* Background Decoration */}
-                <div className="absolute top-0 right-0 w-64 h-64 bg-secondary/10 rounded-full -mr-20 -mt-20 blur-3xl"></div>
+  useEffect(() => {
+    const previousTitle = document.title;
+    document.title = PRIVACY_PAGE_TITLE;
+    return () => {
+      document.title = previousTitle;
+    };
+  }, []);
 
-                <div className="relative z-10">
-                    <div className="flex items-center gap-4 mb-8">
-                        <div className="w-16 h-16 brand-gradient rounded-2xl flex items-center justify-center text-white shadow-lg">
-                            <Shield className="w-8 h-8" />
-                        </div>
-                        <div>
-                            <h1 className="text-h2 md:text-h1 font-extrabold text-neutral-900 dark:text-white">
-                                Privacidade e <span className="gradient-text">Termos</span>
-                            </h1>
-                            <p className="text-neutral-500 dark:text-neutral-400 font-medium">Última atualização: Janeiro de 2026</p>
-                        </div>
-                    </div>
-
-                    <div className="prose perror-lg dark:perror-invert max-w-none text-neutral-600 dark:text-neutral-300 leading-relaxed space-y-8">
-
-                        {/* Política de Privacidade */}
-                        <section>
-                            <div className="flex items-center gap-3 mb-4">
-                                <Lock className="w-6 h-6 text-secondary" />
-                                <h2 className="text-h3 font-bold text-neutral-900 dark:text-white m-0">Política de Privacidade</h2>
-                            </div>
-                            <p>
-                                O <strong>Salário do Servidor</strong> valoriza a privacidade de seus usuários. Esta política descreve como coletamos, usamos e protegemos suas informações.
-                            </p>
-
-                            <h3 className="text-body-xl font-bold text-neutral-900 dark:text-white">Dados Coletados</h3>
-                            <ul className="list-disc pl-6 space-y-2">
-                                <li>Não coletamos dados pessoais identificáveis sem seu consentimento.</li>
-                                <li>Os cálculos realizados na calculadora são processados localmente no seu navegador.</li>
-                                <li>Não utilizamos cookies para rastrear sua navegação.</li>
-                            </ul>
-
-                            <h3 className="text-body-xl font-bold text-neutral-900 dark:text-white">Uso dos Dados</h3>
-                            <ul className="list-disc pl-6 space-y-2">
-                                <li>Análise de uso anônima para melhorar o serviço.</li>
-                                <li>Nenhum dado é vendido ou compartilhado com terceiros.</li>
-                            </ul>
-                        </section>
-
-                        {/* Termos de Uso */}
-                        <section>
-                            <div className="flex items-center gap-3 mb-4">
-                                <FileText className="w-6 h-6 text-secondary" />
-                                <h2 className="text-h3 font-bold text-neutral-900 dark:text-white m-0">Termos de Uso</h2>
-                            </div>
-
-                            <div className="bg-warning-50 dark:bg-warning-900/20 p-6 rounded-2xl border-l-4 border-warning-500 my-6">
-                                <p className="m-0 text-warning-800 dark:text-warning-200">
-                                    <strong>Aviso Importante:</strong> Os valores apresentados são meramente ilustrativos e têm caráter informativo. Sempre confira com seu órgão oficial para informações definitivas.
-                                </p>
-                            </div>
-
-                            <h3 className="text-body-xl font-bold text-neutral-900 dark:text-white">Uso Permitido</h3>
-                            <ul className="list-disc pl-6 space-y-2">
-                                <li>O site pode ser utilizado gratuitamente para fins pessoais.</li>
-                                <li>As simulações são baseadas na legislação vigente, mas podem não refletir situações específicas.</li>
-                                <li>O usuário é responsável por verificar as informações com fontes oficiais.</li>
-                            </ul>
-
-                            <h3 className="text-body-xl font-bold text-neutral-900 dark:text-white">Limitação de Responsabilidade</h3>
-                            <p>
-                                O Salário do Servidor não se responsabiliza por decisões tomadas com base nas simulações realizadas.
-                                Os cálculos são oferecidos como ferramenta de apoio e não substituem a consulta a fontes oficiais ou profissionais especializados.
-                            </p>
-                        </section>
-
-                        {/* Cookies */}
-                        <section>
-                            <div className="flex items-center gap-3 mb-4">
-                                <Eye className="w-6 h-6 text-secondary" />
-                                <h2 className="text-h3 font-bold text-neutral-900 dark:text-white m-0">Cookies e Armazenamento</h2>
-                            </div>
-                            <p>
-                                Atualmente, o Salário do Servidor <strong>não utiliza cookies</strong> para rastrear usuários.
-                                Todos os cálculos são realizados localmente no seu navegador e nenhum dado é armazenado em nossos servidores.
-                            </p>
-                            <p>
-                                Caso futuramente implementemos ferramentas de análise para melhorar a experiência do usuário,
-                                esta política será atualizada para refletir essas mudanças.
-                            </p>
-                        </section>
-
-                        {/* Contato */}
-                        <div className="bg-neutral-50 dark:bg-neutral-900/50 p-6 rounded-2xl border border-neutral-200 dark:border-neutral-700 mt-8">
-                            <h3 className="font-bold text-neutral-900 dark:text-white m-0 mb-2">Dúvidas?</h3>
-                            <p className="text-body m-0">
-                                Entre em contato pelo e-mail: <a href="mailto:contato@salariodoservidor.com.br" className="text-secondary hover:underline">contato@salariodoservidor.com.br</a>
-                            </p>
-                        </div>
-                    </div>
-                </div>
+  return (
+    <div className="min-h-screen bg-white font-sans text-neutral-900 dark:bg-neutral-900 dark:text-white">
+      <section className="bg-brand-ink text-white dark:bg-neutral-950">
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 backdrop-blur-sm dark:border-white/15 dark:bg-neutral-800/50">
+              <span
+                aria-hidden="true"
+                className="h-2 w-2 shrink-0 rounded-full bg-gradient-to-r from-brand-sky to-brand-green"
+              />
+              <span className="text-caption font-semibold text-neutral-100">
+                Privacidade, segurança e transparência
+              </span>
             </div>
+
+            <span className="inline-flex items-center rounded-full border border-brand-sky/30 bg-brand-sky/10 px-3.5 py-1.5 text-caption font-semibold text-brand-sky">
+              Última atualização: Dezembro de 2026
+            </span>
+          </div>
+
+          <h1 className="mt-5 text-h1 font-extrabold tracking-tight text-white md:text-display-lg">
+            Privacidade e Termos de Uso
+          </h1>
+
+          <p className="mt-4 max-w-3xl text-body-xl leading-relaxed text-neutral-300">
+            Explicamos de maneira clara como funcionam as simulações livres no navegador, o armazenamento opcional na Minha Área e os limites informativos das estimativas exibidas.
+          </p>
+
+          <nav aria-label="Navegação da página" className="mt-8 flex flex-wrap gap-2.5">
+            {ANCHOR_LINKS.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="inline-flex min-h-11 items-center rounded-full border border-white/20 bg-white/5 px-4 py-2 text-body font-semibold text-neutral-100 transition-colors hover:border-brand-sky hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sky dark:border-neutral-700 dark:bg-neutral-900 dark:hover:border-brand-sky"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
         </div>
-    );
+        <div
+          aria-hidden="true"
+          className="h-0.5 w-full bg-gradient-to-r from-brand-blue via-brand-sky to-brand-green"
+        />
+      </section>
+
+      <section className="bg-neutral-50 py-12 dark:bg-neutral-950 sm:py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+            {SUMMARY_CARDS.map((card) => {
+              const Icon = card.icon;
+              return (
+                <article
+                  key={card.title}
+                  className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-card dark:border-neutral-800 dark:bg-neutral-900"
+                >
+                  <div className={`inline-flex h-11 w-11 items-center justify-center rounded-xl ${card.badgeClass}`}>
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <h2 className="mt-4 text-h4 font-bold text-neutral-900 dark:text-white">
+                    {card.title}
+                  </h2>
+                  <p className="mt-2 text-body leading-relaxed text-neutral-600 dark:text-neutral-300">
+                    {card.description}
+                  </p>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="privacidade"
+        className="scroll-mt-24 bg-white py-14 dark:bg-neutral-900 sm:py-16"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-4xl space-y-6">
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-brand-blue/20 bg-brand-blue/10 text-brand-blue dark:border-brand-sky/30 dark:bg-brand-sky/10 dark:text-brand-sky">
+                <Lock className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h2 className="text-h2 font-extrabold tracking-tight text-brand-ink dark:text-white">
+                Política de Privacidade
+              </h2>
+            </div>
+
+            <p className="text-body-lg leading-relaxed text-neutral-600 dark:text-neutral-300">
+              O <strong>Salário do Servidor</strong> respeita a sua privacidade e adota coleta mínima de informações, distinguindo claramente o uso livre do simulador do salvamento opcional em conta autenticada.
+            </p>
+
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-6 dark:border-neutral-800 dark:bg-neutral-950">
+                <h3 className="text-h4 font-bold text-neutral-900 dark:text-white">
+                  Simulação livre no navegador
+                </h3>
+                <ul className="mt-3 list-disc space-y-2 pl-5 text-body leading-relaxed text-neutral-600 dark:text-neutral-300">
+                  <li>Não exigimos cadastro, login, nome ou CPF para simular sua remuneração.</li>
+                  <li>Os parâmetros preenchidos são processados localmente no navegador para gerar o demonstrativo.</li>
+                  <li>Não coletamos dados pessoais identificáveis durante simulações anônimas.</li>
+                </ul>
+              </div>
+
+              <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-6 dark:border-neutral-800 dark:bg-neutral-950">
+                <h3 className="text-h4 font-bold text-neutral-900 dark:text-white">
+                  Minha Área (opcional)
+                </h3>
+                <ul className="mt-3 list-disc space-y-2 pl-5 text-body leading-relaxed text-neutral-600 dark:text-neutral-300">
+                  <li>Quando você acessa a Minha Área e salva um holerite, os dados ficam vinculados apenas ao seu usuário autenticado.</li>
+                  <li>O acesso aos registros salvos é isolado por políticas de segurança por usuário.</li>
+                  <li>Nenhum dado pessoal ou simulação salva é vendido ou compartilhado com terceiros.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="termos"
+        className="scroll-mt-24 bg-neutral-50 py-14 dark:bg-neutral-950 sm:py-16"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-4xl space-y-6">
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-brand-teal/20 bg-brand-teal/10 text-brand-teal">
+                <FileText className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h2 className="text-h2 font-extrabold tracking-tight text-brand-ink dark:text-white">
+                Termos de Uso
+              </h2>
+            </div>
+
+            <div className="rounded-2xl border border-warning-200 border-l-4 border-l-warning-500 bg-warning-50 p-6 dark:border-warning-800 dark:border-l-warning-500 dark:bg-warning-900/20">
+              <div className="flex items-start gap-3">
+                <AlertTriangle
+                  className="mt-0.5 h-5 w-5 shrink-0 text-warning-600 dark:text-warning-400"
+                  aria-hidden="true"
+                />
+                <p className="text-body-lg leading-relaxed text-warning-900 dark:text-warning-100">
+                  <strong>Aviso importante:</strong> As simulações apresentadas têm caráter exclusivamente informativo e de apoio ao planejamento pessoal, e <strong>não substituem o contracheque oficial emitido pelo órgão</strong>.
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-4 rounded-2xl border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900">
+              <div>
+                <h3 className="text-h4 font-bold text-neutral-900 dark:text-white">
+                  Uso permitido e limitações
+                </h3>
+                <ul className="mt-3 list-disc space-y-2 pl-5 text-body leading-relaxed text-neutral-600 dark:text-neutral-300">
+                  <li>O acesso aos simuladores públicos é gratuito para fins pessoais e de conferência individual.</li>
+                  <li>Embora os cálculos sigam a legislação vigente e tabelas parametrizadas por competência, particularidades individuais de folha podem gerar diferenças em relação ao pagamento oficial.</li>
+                  <li>O usuário permanece responsável por conferir documentos oficiais junto à área de gestão de pessoas do seu órgão antes de tomar decisões financeiras ou administrativas.</li>
+                </ul>
+              </div>
+
+              <div className="border-t border-neutral-200 pt-4 dark:border-neutral-800">
+                <h3 className="text-h4 font-bold text-neutral-900 dark:text-white">
+                  Limitação de responsabilidade
+                </h3>
+                <p className="mt-2 text-body leading-relaxed text-neutral-600 dark:text-neutral-300">
+                  O Salário do Servidor não se responsabiliza por decisões financeiras, judiciais ou administrativas tomadas exclusivamente com base nas estimativas geradas pela ferramenta.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="armazenamento"
+        className="scroll-mt-24 bg-white py-14 dark:bg-neutral-900 sm:py-16"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-4xl space-y-6">
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-brand-blue/20 bg-brand-blue/10 text-brand-blue dark:border-brand-sky/30 dark:bg-brand-sky/10 dark:text-brand-sky">
+                <Database className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h2 className="text-h2 font-extrabold tracking-tight text-brand-ink dark:text-white">
+                Cookies e Armazenamento Local
+              </h2>
+            </div>
+
+            <div className="space-y-4 rounded-2xl border border-neutral-200 bg-neutral-50 p-6 text-body-lg leading-relaxed text-neutral-600 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-300">
+              <p>
+                Não utilizamos cookies de publicidade ou rastreamento comportamental entre sites.
+              </p>
+              <p>
+                O armazenamento local do navegador (<code>localStorage</code>) é empregado exclusivamente de forma funcional para preservar sua preferência de tema (claro ou escuro) e manter sua sessão autenticada caso você acesse a Minha Área.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="contato"
+        className="scroll-mt-24 bg-neutral-50 py-14 dark:bg-neutral-950 sm:py-16"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-card dark:border-neutral-800 dark:bg-neutral-900 sm:p-8">
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+              <div className="max-w-2xl">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-brand-blue/20 bg-brand-blue/10 text-brand-blue dark:border-brand-sky/30 dark:bg-brand-sky/10 dark:text-brand-sky">
+                    <Mail className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <h2 className="text-h3 font-bold text-brand-ink dark:text-white">
+                    Dúvidas ou solicitações?
+                  </h2>
+                </div>
+                <p className="mt-3 text-body-lg leading-relaxed text-neutral-600 dark:text-neutral-300">
+                  Para dúvidas sobre privacidade, correções de regras ou exclusão de conta na Minha Área, entre em contato pelo e-mail{' '}
+                  <a
+                    href="mailto:contato@salariodoservidor.com.br"
+                    className="font-semibold text-brand-blue underline-offset-4 hover:underline dark:text-brand-sky"
+                  >
+                    contato@salariodoservidor.com.br
+                  </a>
+                  .
+                </p>
+              </div>
+
+              <Link
+                to="/beta-access"
+                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-brand-blue px-6 py-3 text-body font-bold text-white transition-colors hover:bg-brand-blue-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
+              >
+                <span>Voltar para a página inicial</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
 }
