@@ -5,6 +5,10 @@ import { listPublicOrgCatalog } from '../services/config/orgCatalogService';
 import { HomeHero } from '../components/Home/HomeHero';
 import { OrgCatalogSection } from '../components/Home/OrgCatalogSection';
 import { HowItWorksSection } from '../components/Home/HowItWorksSection';
+import { HomeFaqSection } from '../components/Home/HomeFaqSection';
+import { HomeClosingCta } from '../components/Home/HomeClosingCta';
+
+const HOME_PAGE_TITLE = 'Salário do Servidor — Simulador de Remuneração Pública';
 
 export default function Home() {
   const location = useLocation();
@@ -17,6 +21,14 @@ export default function Home() {
       element.scrollIntoView({ behavior: 'smooth' });
     }
   };
+
+  useEffect(() => {
+    const previousTitle = document.title;
+    document.title = HOME_PAGE_TITLE;
+    return () => {
+      document.title = previousTitle;
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -53,6 +65,10 @@ export default function Home() {
       <OrgCatalogSection items={catalogItems} loading={catalogLoading} />
 
       <HowItWorksSection />
+
+      <HomeFaqSection />
+
+      <HomeClosingCta onChooseOrg={() => scrollToSection('simulators-section')} />
     </div>
   );
 }

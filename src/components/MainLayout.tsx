@@ -1,178 +1,378 @@
-import React, { useState, useEffect } from 'react';
-import { Outlet, Link, useMatch } from 'react-router-dom';
-import { Sun, Moon, Heart, Mail, MapPin } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Outlet, Link, useLocation, useMatch } from 'react-router-dom';
+import { Sun, Moon, Heart, Mail, MapPin, Menu, X, UserCheck } from 'lucide-react';
 import logo from '../assets/logo.png';
+import { useAuth } from '../contexts/AuthContext';
 import { VersionBadge } from './ui/VersionBadge';
 
-export interface SiteTheme { isDark: boolean; toggleTheme: () => void }
+export interface SiteTheme {
+  isDark: boolean;
+  toggleTheme: () => void;
+}
+
+const THEME_STORAGE_KEY = 'sds_theme';
+
+function getInitialTheme(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'dark') return true;
+    if (saved === 'light') return false;
+  } catch {
+    // Fallback para estado atual do DOM/sistema quando storage não está disponível.
+  }
+  if (document.documentElement.classList.contains('dark')) {
+    return true;
+  }
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+}
+
+const NAV_ITEMS = [
+  { label: 'Início', to: '/beta-access', matchPath: '/beta-access', matchHash: '' },
+  { label: 'Simuladores', to: '/beta-access#simulators', matchPath: '/beta-access', matchHash: '#simulators' },
+  { label: 'Quem Somos', to: '/quem-somos', matchPath: '/quem-somos', matchHash: '' },
+] as const;
 
 const MainLayout: React.FC = () => {
-    const [isDark, setIsDark] = useState(false);
-    const isCalculator = useMatch('/simulador/:slug');
+  const [isDark, setIsDark] = useState<boolean>(getInitialTheme);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const isCalculator = useMatch('/simulador/:slug');
+  const location = useLocation();
+  const { user } = useAuth();
 
-    useEffect(() => {
-        if (document.documentElement.classList.contains('dark')) {
-            setIsDark(true);
-        }
-    }, []);
+  const isAuthenticated = Boolean(user);
+  const userAreaPath = isAuthenticated ? '/minha-area' : '/acesso';
 
-    const toggleTheme = () => {
-        document.documentElement.classList.toggle('dark');
-        setIsDark(!isDark);
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', isDark);
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+    } catch {
+      // Ignora erro de escrita em ambientes restritos.
+    }
+  }, [isDark]);
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [location.pathname, location.hash]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileMenuOpen(false);
+      }
     };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileMenuOpen]);
 
-    return (
-        <div className="font-display bg-background-light dark:bg-background-dark text-neutral-900 dark:text-neutral-100 min-h-screen flex flex-col transition-colors duration-300">
-            {!isCalculator && <header className="sticky top-0 z-50 border-b border-neutral-200 bg-white/90 backdrop-blur-md dark:border-neutral-800 dark:bg-neutral-900/90">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="hidden h-20 lg:flex lg:items-center lg:justify-between">
-                        <div className="flex min-w-0 items-center gap-8">
-                            <Link to="/beta-access" className="flex min-w-0 shrink-0 items-center gap-3">
-                                <img src={logo} alt="Salário do Servidor" className="w-10 h-10 object-contain shrink-0" />
-                                <span className="min-w-0 text-h4 font-extrabold leading-[0.95] tracking-tight text-neutral-800 dark:text-white">
-                                    Salário do <span className="gradient-text">Servidor</span>
-                                </span>
-                            </Link>
+  const toggleTheme = () => {
+    setIsDark((prev) => !prev);
+  };
 
-                            <nav className="flex items-center gap-10">
-                                <Link to="/beta-access" className="text-body font-semibold text-neutral-600 dark:text-neutral-300 hover:text-secondary dark:hover:text-primary transition-colors">Início</Link>
-                                <Link to="/beta-access#simulators" className="text-body font-semibold text-neutral-600 dark:text-neutral-300 hover:text-secondary dark:hover:text-primary transition-colors">Simuladores</Link>
-                                <Link to="/quem-somos" className="text-body font-semibold text-neutral-600 dark:text-neutral-300 hover:text-secondary dark:hover:text-primary transition-colors">Quem Somos</Link>
-                            </nav>
-                        </div>
+  const isNavItemActive = (item: (typeof NAV_ITEMS)[number]) => {
+    if (item.matchHash) {
+      return location.pathname === item.matchPath && location.hash === item.matchHash;
+    }
+    if (item.matchPath === '/beta-access') {
+      return location.pathname === '/beta-access' && location.hash !== '#simulators';
+    }
+    return location.pathname === item.matchPath;
+  };
 
-                        <div className="flex items-center gap-4 shrink-0">
-                            <button
-                                onClick={toggleTheme}
-                                aria-label={isDark ? 'Ativar tema claro' : 'Ativar tema escuro'}
-                                className="p-2 rounded-full hover:bg-neutral-100 dark:bg-transparent dark:hover:bg-neutral-800 transition-colors"
-                            >
-                                {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
-                            </button>
-                            <Link to="/apoiar" className="btn btn-sm bg-gradient-to-r from-error-500 to-pink-500 text-white rounded-full font-bold hover:shadow-lg hover:shadow-error-500/30 transition-all">
-                                <Heart className="w-4 h-4" />
-                                Apoiar
-                            </Link>
-                            <Link to="/acesso" className="btn btn-sm px-4 border border-neutral-200 dark:border-neutral-700 rounded-full font-semibold text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-sm leading-tight text-center">
-                                Minha Área
-                            </Link>
-                        </div>
-                    </div>
+  return (
+    <div className="flex min-h-screen flex-col bg-neutral-50 font-sans text-neutral-900 transition-colors duration-300 dark:bg-neutral-950 dark:text-neutral-100">
+      {!isCalculator && (
+        <header className="sticky top-0 z-50 border-b border-neutral-200 bg-white/95 backdrop-blur-md dark:border-neutral-800 dark:bg-neutral-900/95">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="hidden h-20 lg:flex lg:items-center lg:justify-between">
+              <div className="flex min-w-0 items-center gap-8">
+                <Link
+                  to="/beta-access"
+                  className="flex min-w-0 shrink-0 items-center gap-3 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
+                >
+                  <img src={logo} alt="Salário do Servidor" className="h-10 w-10 shrink-0 object-contain" />
+                  <span className="min-w-0 text-h4 font-extrabold leading-tight tracking-tight text-brand-ink dark:text-white">
+                    Salário do <span className="gradient-text">Servidor</span>
+                  </span>
+                </Link>
 
-                    <div className="py-3 lg:hidden">
-                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                            <div className="min-w-0 flex-1">
-                                <Link to="/beta-access" className="flex min-w-0 items-center gap-2">
-                                    <img src={logo} alt="Salário do Servidor" className="w-10 h-10 object-contain shrink-0" />
-                                    <span className="min-w-0 text-h3 font-extrabold leading-tight tracking-tight text-neutral-800 dark:text-white">
-                                        Salário do <span className="gradient-text">Servidor</span>
-                                    </span>
-                                </Link>
-                            </div>
+                <nav aria-label="Navegação principal" className="flex items-center gap-2">
+                  {NAV_ITEMS.map((item) => {
+                    const active = isNavItemActive(item);
+                    return (
+                      <Link
+                        key={item.to}
+                        to={item.to}
+                        aria-current={active ? 'page' : undefined}
+                        className={`rounded-full px-4 py-2 text-body font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue ${
+                          active
+                            ? 'bg-neutral-100 text-brand-blue dark:bg-neutral-800 dark:text-brand-sky'
+                            : 'text-neutral-600 hover:bg-neutral-100 hover:text-brand-ink dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white'
+                        }`}
+                      >
+                        {item.label}
+                      </Link>
+                    );
+                  })}
+                </nav>
+              </div>
 
-                            <div className="flex items-center justify-end gap-2 shrink-0">
-                                <button
-                                    onClick={toggleTheme}
-                                    aria-label={isDark ? 'Ativar tema claro' : 'Ativar tema escuro'}
-                                    className="min-h-11 min-w-11 flex items-center justify-center p-2 rounded-full hover:bg-neutral-100 dark:bg-transparent dark:hover:bg-neutral-800 transition-colors"
-                                >
-                                    {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
-                                </button>
-                                <Link to="/apoiar" className="btn btn-sm bg-gradient-to-r from-error-500 to-pink-500 text-white rounded-full font-bold hover:shadow-lg hover:shadow-error-500/30 transition-all">
-                                    <Heart className="w-4 h-4" />
-                                    Apoiar
-                                </Link>
-                                <Link to="/acesso" className="btn btn-sm px-3 border border-neutral-200 dark:border-neutral-700 rounded-full font-semibold text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-body leading-tight text-center">
-                                    Minha Área
-                                </Link>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </header>}
+              <div className="flex shrink-0 items-center gap-3">
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  aria-label={isDark ? 'Ativar tema claro' : 'Ativar tema escuro'}
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-brand-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue dark:bg-transparent dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white"
+                >
+                  {isDark ? <Sun className="h-5 w-5" aria-hidden="true" /> : <Moon className="h-5 w-5" aria-hidden="true" />}
+                </button>
 
-            <main className="flex-grow">
-                <Outlet context={{ isDark, toggleTheme } satisfies SiteTheme} />
-            </main>
+                <Link
+                  to="/apoiar"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-error-200 bg-error-50 px-4 py-2 text-body font-semibold text-error-700 transition-colors hover:border-error-300 hover:bg-error-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue dark:border-error-800 dark:bg-error-900/40 dark:text-error-300 dark:hover:bg-error-900/60"
+                >
+                  <Heart className="h-4 w-4" aria-hidden="true" />
+                  <span>Apoiar</span>
+                </Link>
 
-            <footer className="bg-navy-dark text-neutral-400 pt-20 pb-10 transition-colors duration-300">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
-                        <div className="space-y-6">
-                            <div className="flex items-center gap-3">
-                                <img src={logo} alt="Salário do Servidor" className="w-10 h-10 object-contain" />
-                                <span className="text-h4 font-bold tracking-tight text-white">
-                                    Salário do <span className="gradient-text">Servidor</span>
-                                </span>
-                            </div>
-                            <p className="text-body leading-relaxed max-w-xs">
-                                A ferramenta mais completa e precisa para simulação de remunerações no serviço público brasileiro.
-                            </p>
-                            <div className="flex gap-4">
-                                <a className="w-10 h-10 rounded-full bg-neutral-800 flex items-center justify-center hover:bg-secondary hover:text-white transition-all" href="#">
-                                    <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"></path></svg>
-                                </a>
-                                <a className="w-10 h-10 rounded-full bg-neutral-800 flex items-center justify-center hover:bg-secondary hover:text-white transition-all" href="#">
-                                    <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.84 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"></path></svg>
-                                </a>
-                                <a className="w-10 h-10 rounded-full bg-neutral-800 flex items-center justify-center hover:bg-secondary hover:text-white transition-all" href="#">
-                                    <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.266.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069z"></path></svg>
-                                </a>
-                            </div>
-                        </div>
-                        <div>
-                            <h4 className="text-white font-bold mb-6 text-body-xl">Sobre o Site</h4>
-                            <ul className="space-y-4 text-body">
-                                <li><Link to="/quem-somos" className="hover:text-primary transition-colors">Quem Somos</Link></li>
-                                <li><Link to="/privacidade" className="hover:text-primary transition-colors">Privacidade e Termos</Link></li>
-                                <li><Link to="/apoiar" className="hover:text-primary transition-colors">Apoiar o Projeto</Link></li>
-                            </ul>
-                        </div>
-                        <div>
-                            <h4 className="text-white font-bold mb-6 text-body-xl">Links Úteis</h4>
-                            <ul className="space-y-4 text-body">
-                                <li><a className="hover:text-primary transition-colors" href="https://portaldatransparencia.gov.br" target="_blank" rel="noopener noreferrer">Portal da Transparência</a></li>
-                                <li><a className="hover:text-primary transition-colors" href="https://www.gov.br/receitafederal" target="_blank" rel="noopener noreferrer">Receita Federal</a></li>
-                                <li><a className="hover:text-primary transition-colors" href="https://www.in.gov.br" target="_blank" rel="noopener noreferrer">Diário Oficial</a></li>
-                                <li><a className="hover:text-primary transition-colors" href="https://www.planalto.gov.br/legislacao" target="_blank" rel="noopener noreferrer">Legislação Federal</a></li>
-                            </ul>
-                        </div>
-                        <div>
-                            <h4 className="text-white font-bold mb-6 text-body-xl">Contato</h4>
-                            <ul className="space-y-4 text-body">
-                                <li className="flex items-center gap-3">
-                                    <Mail className="w-5 h-5 shrink-0 text-primary" />
-                                    <span className="min-w-0 break-all">contato@salariodoservidor.com.br</span>
-                                </li>
-                                <li className="flex items-center gap-3">
-                                    <MapPin className="w-5 h-5 text-primary" />
-                                    São Paulo, SP
-                                </li>
-                                <li>
-                                    <Link to="/apoiar" className="flex items-center gap-3 hover:text-primary transition-colors group">
-                                        <Heart className="w-5 h-5 text-error-400 group-hover:scale-110 transition-transform" />
-                                        Apoie o Projeto
-                                    </Link>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                    <div className="flex justify-center mb-8 opacity-60 hover:opacity-100 transition-opacity">
-                        <VersionBadge />
-                    </div>
-                    <div className="pt-10 border-t border-neutral-800 text-center md:flex md:justify-between md:text-left items-center">
-                        <p className="text-body-xs text-neutral-500 mb-4 md:mb-0">
-                            © 2026 Salário do Servidor. Todos os direitos reservados.
-                            <span className="block md:inline mt-1 md:mt-0 md:ml-2 opacity-50">Dados meramente ilustrativos, sempre confira com seu órgão oficial.</span>
-                        </p>
-                        <div className="flex justify-center md:justify-end gap-6 text-body-xs font-semibold">
-                            <Link to="/privacidade" className="hover:text-white transition-colors">Privacidade e Termos</Link>
-                        </div>
-                    </div>
-                </div>
-            </footer>
+                <Link
+                  to={userAreaPath}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-neutral-200 bg-white px-4 py-2 text-body font-semibold text-brand-ink transition-colors hover:border-brand-blue hover:text-brand-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue dark:border-neutral-700 dark:bg-neutral-900 dark:text-white dark:hover:border-brand-sky dark:hover:text-brand-sky"
+                >
+                  {isAuthenticated && (
+                    <UserCheck className="h-4 w-4 text-success-600 dark:text-success-400" aria-hidden="true" />
+                  )}
+                  <span>Minha Área</span>
+                </Link>
+              </div>
+            </div>
+
+            <div className="flex min-h-16 items-center justify-between gap-2 py-2 lg:hidden">
+              <Link
+                to="/beta-access"
+                className="flex min-w-0 items-center gap-2.5 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
+              >
+                <img src={logo} alt="Salário do Servidor" className="h-9 w-9 shrink-0 object-contain" />
+                <span className="truncate text-h4 font-extrabold leading-tight tracking-tight text-brand-ink dark:text-white">
+                  Salário do <span className="gradient-text">Servidor</span>
+                </span>
+              </Link>
+
+              <div className="flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  aria-label={isDark ? 'Ativar tema claro' : 'Ativar tema escuro'}
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-brand-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue dark:bg-transparent dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white"
+                >
+                  {isDark ? <Sun className="h-5 w-5" aria-hidden="true" /> : <Moon className="h-5 w-5" aria-hidden="true" />}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen((prev) => !prev)}
+                  aria-expanded={mobileMenuOpen}
+                  aria-controls="mobile-site-nav"
+                  aria-label={mobileMenuOpen ? 'Fechar menu de navegação' : 'Abrir menu de navegação'}
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-neutral-200 bg-white text-brand-ink transition-colors hover:border-brand-blue hover:text-brand-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-blue dark:border-neutral-700 dark:bg-neutral-900 dark:text-white dark:hover:border-brand-sky"
+                >
+                  {mobileMenuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {mobileMenuOpen && (
+            <div
+              id="mobile-site-nav"
+              className="border-t border-neutral-200 bg-white px-4 pt-3 pb-5 dark:border-neutral-800 dark:bg-neutral-900 lg:hidden"
+            >
+              <nav aria-label="Navegação principal mobile" className="flex flex-col gap-1">
+                {NAV_ITEMS.map((item) => {
+                  const active = isNavItemActive(item);
+                  return (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      aria-current={active ? 'page' : undefined}
+                      className={`inline-flex min-h-11 items-center rounded-xl px-3 text-body-lg font-semibold transition-colors ${
+                        active
+                          ? 'bg-neutral-100 text-brand-blue dark:bg-neutral-800 dark:text-brand-sky'
+                          : 'text-neutral-700 hover:bg-neutral-100 hover:text-brand-ink dark:text-neutral-200 dark:hover:bg-neutral-800 dark:hover:text-white'
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </nav>
+
+              <div className="mt-4 grid grid-cols-2 gap-2.5 border-t border-neutral-200 pt-4 dark:border-neutral-800">
+                <Link
+                  to={userAreaPath}
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-neutral-200 bg-white px-4 py-2 text-body font-semibold text-brand-ink transition-colors hover:border-brand-blue hover:text-brand-blue dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:hover:border-brand-sky"
+                >
+                  {isAuthenticated && (
+                    <UserCheck className="h-4 w-4 text-success-600 dark:text-success-400" aria-hidden="true" />
+                  )}
+                  <span>Minha Área</span>
+                </Link>
+
+                <Link
+                  to="/apoiar"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-error-200 bg-error-50 px-4 py-2 text-body font-semibold text-error-700 transition-colors hover:bg-error-100 dark:border-error-800 dark:bg-error-900/40 dark:text-error-300 dark:hover:bg-error-900/60"
+                >
+                  <Heart className="h-4 w-4" aria-hidden="true" />
+                  <span>Apoiar</span>
+                </Link>
+              </div>
+            </div>
+          )}
+        </header>
+      )}
+
+      <main className="flex-grow">
+        <Outlet context={{ isDark, toggleTheme } satisfies SiteTheme} />
+      </main>
+
+      <footer className="bg-brand-ink text-neutral-300 transition-colors duration-300 dark:bg-neutral-950">
+        <div
+          aria-hidden="true"
+          className="h-0.5 w-full bg-gradient-to-r from-brand-blue via-brand-sky to-brand-green"
+        />
+        <div className="mx-auto max-w-7xl px-4 pt-16 pb-10 sm:px-6 lg:px-8">
+          <div className="mb-14 grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4 lg:gap-12">
+            <div className="space-y-4">
+              <div className="flex items-center gap-3">
+                <img src={logo} alt="Salário do Servidor" className="h-10 w-10 object-contain" />
+                <span className="text-h4 font-bold tracking-tight text-white">
+                  Salário do <span className="gradient-text">Servidor</span>
+                </span>
+              </div>
+              <p className="max-w-xs text-body leading-relaxed text-neutral-300">
+                Simulador independente para entender a composição da remuneração no serviço público brasileiro, rubrica por rubrica.
+              </p>
+            </div>
+
+            <div>
+              <h4 className="mb-5 text-body-lg font-bold text-white">Sobre o Site</h4>
+              <ul className="space-y-3 text-body">
+                <li>
+                  <Link to="/quem-somos" className="transition-colors hover:text-brand-sky">
+                    Quem Somos
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/privacidade" className="transition-colors hover:text-brand-sky">
+                    Privacidade e Termos
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/apoiar" className="transition-colors hover:text-brand-sky">
+                    Apoiar o Projeto
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="mb-5 text-body-lg font-bold text-white">Links Úteis</h4>
+              <ul className="space-y-3 text-body">
+                <li>
+                  <a
+                    className="transition-colors hover:text-brand-sky"
+                    href="https://portaldatransparencia.gov.br"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Portal da Transparência
+                  </a>
+                </li>
+                <li>
+                  <a
+                    className="transition-colors hover:text-brand-sky"
+                    href="https://www.gov.br/receitafederal"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Receita Federal
+                  </a>
+                </li>
+                <li>
+                  <a
+                    className="transition-colors hover:text-brand-sky"
+                    href="https://www.in.gov.br"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Diário Oficial
+                  </a>
+                </li>
+                <li>
+                  <a
+                    className="transition-colors hover:text-brand-sky"
+                    href="https://www.planalto.gov.br/legislacao"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Legislação Federal
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="mb-5 text-body-lg font-bold text-white">Contato</h4>
+              <ul className="space-y-3 text-body">
+                <li>
+                  <a
+                    href="mailto:contato@salariodoservidor.com.br"
+                    className="flex items-center gap-3 transition-colors hover:text-brand-sky"
+                  >
+                    <Mail className="h-5 w-5 shrink-0 text-brand-sky" aria-hidden="true" />
+                    <span className="min-w-0 break-words">contato@salariodoservidor.com.br</span>
+                  </a>
+                </li>
+                <li className="flex items-center gap-3">
+                  <MapPin className="h-5 w-5 shrink-0 text-brand-sky" aria-hidden="true" />
+                  <span>São Paulo, SP</span>
+                </li>
+                <li>
+                  <Link to="/apoiar" className="group flex items-center gap-3 transition-colors hover:text-brand-sky">
+                    <Heart
+                      className="h-5 w-5 shrink-0 text-error-400 transition-transform group-hover:scale-110"
+                      aria-hidden="true"
+                    />
+                    <span>Apoie o Projeto</span>
+                  </Link>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="mb-8 flex justify-center opacity-75 transition-opacity hover:opacity-100">
+            <VersionBadge />
+          </div>
+
+          <div className="items-center border-t border-white/10 pt-8 text-center md:flex md:justify-between md:text-left">
+            <p className="mb-4 text-body text-neutral-400 md:mb-0">
+              © 2026 Salário do Servidor. Todos os direitos reservados.
+              <span className="mt-1 block text-neutral-400 md:mt-0 md:ml-2 md:inline">
+                Simulação informativa — sempre confira com o contracheque emitido pelo seu órgão.
+              </span>
+            </p>
+            <div className="flex justify-center gap-6 text-body font-semibold md:justify-end">
+              <Link to="/privacidade" className="text-neutral-300 transition-colors hover:text-white">
+                Privacidade e Termos
+              </Link>
+            </div>
+          </div>
         </div>
-    );
+      </footer>
+    </div>
+  );
 };
 
 export default MainLayout;

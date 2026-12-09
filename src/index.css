@@ -15,12 +15,12 @@
 @layer utilities {
     /* Gradientes */
     .gradient-text {
-        background: linear-gradient(135deg, #2563eb 0%, #14b8a6 100%);
+        background: linear-gradient(135deg, #1747F5 0%, #00A8F0 55%, #00D86A 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
     }
     .brand-gradient {
-        background: linear-gradient(135deg, #2563eb 0%, #14b8a6 100%);
+        background: linear-gradient(135deg, #1747F5 0%, #00A8F0 55%, #00D86A 100%);
     }
     .success-gradient {
         background: linear-gradient(135deg, #10b981 0%, #14b8a6 100%);

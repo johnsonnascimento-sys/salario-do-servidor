@@ -416,3 +416,74 @@ test('OrgCatalogSection exibe estado de carregamento sem mensagem de lista vazia
 
   await act(async () => { tree.unmount(); });
 });
+
+test('OrgCatalogSection separa disponíveis e próximos órgãos, faz busca unificada e expõe CTA mailto de prioridade', async () => {
+  const sampleItems: PublicOrgCatalogItem[] = [
+    {
+      org_slug: 'jmu',
+      org_name: 'Justiça Militar da União',
+      short_name: 'JMU',
+      power_name: 'PJU',
+      sphere: 'federal',
+      branch: 'pju',
+      status: 'active',
+      description: 'Simulador JMU',
+      display_order: 10,
+    },
+    {
+      org_slug: 'mpf',
+      org_name: 'Ministério Público Federal',
+      short_name: 'MPF',
+      power_name: 'MPU',
+      sphere: 'federal',
+      branch: 'mpu',
+      status: 'coming_soon',
+      description: 'Carreira MPU',
+      display_order: 210,
+    },
+    {
+      org_slug: 'tjsp',
+      org_name: 'Tribunal de Justiça de São Paulo',
+      short_name: 'TJSP',
+      power_name: 'ESTADUAL',
+      sphere: 'estadual',
+      branch: 'estadual',
+      status: 'coming_soon',
+      description: 'Judiciário estadual',
+      display_order: 500,
+    },
+  ];
+
+  let tree!: ReturnType<typeof create>;
+  await act(async () => {
+    tree = create(React.createElement(OrgCatalogSection, { items: sampleItems, loading: false }));
+  });
+
+  const initialJson = JSON.stringify(tree.toJSON());
+  assert.match(initialJson, /Disponíveis agora/);
+  assert.match(initialJson, /Próximos órgãos \(Em breve\)/);
+  assert.match(initialJson, /Estadual/);
+  assert.match(initialJson, /mailto:contato@salariodoservidor\.com\.br/);
+
+  const searchInput = tree.root.findByProps({ id: 'org-catalog-search' });
+
+  // Busca por órgão em breve: não exibe estado vazio total e mostra aviso + item em preparação
+  await act(async () => {
+    searchInput.props.onChange({ target: { value: 'mpf' } });
+  });
+  const upcomingMatchJson = JSON.stringify(tree.toJSON());
+  assert.match(upcomingMatchJson, /Ministério Público Federal/);
+  assert.match(upcomingMatchJson, /Ainda não há simulador ativo/);
+  assert.doesNotMatch(upcomingMatchJson, /Nenhum órgão encontrado para/);
+
+  // Busca sem correspondências em nenhum bloco: exibe estado vazio + sugestão mailto
+  await act(async () => {
+    searchInput.props.onChange({ target: { value: 'orgao-inexistente-xyz' } });
+  });
+  const emptyJson = JSON.stringify(tree.toJSON());
+  assert.match(emptyJson, /Nenhum órgão encontrado para/);
+  assert.match(emptyJson, /Sugerir inclusão deste órgão/);
+  assert.match(emptyJson, /mailto:contato@salariodoservidor\.com\.br/);
+
+  await act(async () => { tree.unmount(); });
+});
