@@ -75,8 +75,13 @@ const MainLayout: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const isCalculator = useMatch('/simulador/:slug');
   const location = useLocation();
-  const isHome = location.pathname === '/beta-access';
-  const headerTheme = HEADER_THEMES[isHome ? 'home' : 'default'];
+  const hasDarkHero =
+    location.pathname === '/beta-access' ||
+    location.pathname === '/quem-somos' ||
+    location.pathname === '/apoiar' ||
+    location.pathname === '/privacidade' ||
+    location.pathname.startsWith('/minha-area');
+  const headerTheme = HEADER_THEMES[hasDarkHero ? 'home' : 'default'];
   const { user } = useAuth();
 
   const isAuthenticated = Boolean(user);
