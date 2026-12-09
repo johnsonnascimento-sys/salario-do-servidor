@@ -15,7 +15,8 @@ import { calculateThirteenthLedger } from './thirteenthLedger';
 import type { ThirteenthCalculationMemory } from '../../../../types/thirteenth';
 import { automaticSecondThirteenthAmount, resolveSecondThirteenthMode } from './thirteenthModes';
 import { CourtConfig } from '../../../../types';
-import { calculatePss, calculateIrrf } from '../../../../core/calculations/taxUtils';
+import { calculatePss } from '../../../../core/calculations/taxUtils';
+import { calculateCareerIncomeTax } from '../payrollIncomeTax';
 import { IAgencyCalculationParams } from '../types';
 import { getDataForPeriod, normalizeAQPercent, resolveGratificationValue, resolveSecondaryGratificationForParams } from './baseCalculations';
 import { getPayrollRules } from './configRules';
@@ -277,13 +278,9 @@ export async function calculateThirteenth(params: IAgencyCalculationParams, retr
         funpresp13 = pensionMemory.descontoFolha;
 
         const deducaoDep = config.values?.deducao_dep || 0;
-        const deductionVal = config.historico_ir?.[params.tabelaIR] || 0;
-        const baseIR13 = Math.max(
-            0,
-            base13Tributavel + abono13 - pss13 - funpresp13 - (params.dependents * deducaoDep) -
-            retroativos.filter(entry => entry.destinoIR === '13').reduce((sum, entry) => sum + entry.rpps + entry.complementar, 0)
-        );
-        ir13 = calculateIrrf(baseIR13, payrollRules.irrfTopRate, deductionVal);
+        const retro13 = retroativos.filter(entry => entry.destinoIR === '13').reduce((sum, entry) => sum + entry.rpps + entry.complementar, 0);
+        const legalDeductions13 = pss13 + funpresp13 + (params.dependents * deducaoDep) + retro13;
+        ir13 = calculateCareerIncomeTax(params, base13Tributavel + abono13, legalDeductions13).amount;
         }
     }
 

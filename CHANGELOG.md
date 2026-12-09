@@ -1,3 +1,4 @@
+<<<<<<< Updated upstream
 ## Tabela mensal de IR ao reabrir holerites — 09/12/2026
 
 - Ao restaurar um holerite, substitui a tabela de IR guardada sem vigência confirmada no mês quando há uma única tabela vigente na configuração. A apuração de insalubridade usa a mesma validação de vigência que o formulário.
@@ -9,6 +10,16 @@
 ## Insalubridade lançada com férias ou 13º — 09/12/2026
 
 - O card de Insalubridade permite confirmar separadamente quando o lançamento fica fora da referência de férias e de 13º. A folha prossegue após a confirmação das referências ativas. Um card de 13º sem parcelas selecionadas deixa de gerar pendência. A correção trata a composição da simulação e não altera as incidências previstas em norma.
+=======
+## Correção de IRRF progressivo/redutor 2026 (Lei nº 15.270/2025), tabela de IR expirada e arredondamento de substituição — 09/12/2026
+
+- **Motor de IRRF para servidores efetivos (`src/services/agency/engine/payrollIncomeTax.ts`):**
+  - Aplica a tabela progressiva vigente e a redução mensal instituída pela **Lei nº 15.270/2025** (art. 3º-A da Lei nº 9.250/1995, regulamentada pela **IN RFB nº 2.299/2025** / Anexo X da IN RFB nº 1.500/2014) para competências a partir de **01/2026** em Férias (`vacationCalculations.ts`), IRRF Mensal (`deductionsCalculations.ts`) e 13º Salário (`thirteenthCalculations.ts` e `thirteenthLedger.ts`), preservando a dedução legal de dependentes sem substituição automática pelo desconto simplificado.
+- **Normalização de `tabelaIR` expirada em snapshots restaurados (`usePayrollFormNormalization.ts`, `DynamicPayrollForm.tsx`):**
+  - Atualiza automaticamente a `tabelaIR` de holerites salvos para edição quando os metadados de vigência indicarem expiração na competência da folha (ex.: `2025_maio` em competência `2026`), preservando tabelas ainda vigentes em competências históricas.
+- **Arredondamento prévio na Substituição de Função (`substitutionCalculations.ts`):**
+  - Arredonda a função de destino e a base de abatimento para 2 casas decimais antes da diferença mensal, alinhando o cálculo pós-reajuste às tabelas oficiais publicadas em reais e centavos.
+>>>>>>> Stashed changes
 
 ## Redesign visual e melhorias de UX no Simulador — 09/12/2026
 

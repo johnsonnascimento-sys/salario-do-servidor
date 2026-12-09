@@ -190,3 +190,97 @@ test('Férias: férias antecipadas aplicam desconto correto', async () => {
     assert.equal(result.irFerias, 0);
 });
 
+const ir2026Brackets = [
+    { min: 0, max: 2428.8, rate: 0, deduction: 0 },
+    { min: 2428.81, max: 2826.65, rate: 0.075, deduction: 182.16 },
+    { min: 2826.66, max: 3751.05, rate: 0.15, deduction: 394.16 },
+    { min: 3751.06, max: 4664.68, rate: 0.225, deduction: 675.49 },
+    { min: 4664.69, max: Infinity, rate: 0.275, deduction: 908.73 },
+];
+
+const config2026: CourtConfig = {
+    ...mockConfig,
+    values: { deducao_dep: 189.59 },
+    historico_ir: { '2025_maio': 908.73, '2026_jan': 908.73 },
+    historico_ir_brackets: { '2025_maio': ir2026Brackets, '2026_jan': ir2026Brackets },
+    historico_ir_metadata: {
+        '2025_maio': {
+            validFrom: '2025-05-01',
+            validTo: '2025-12-31',
+            reference: 'Tabela RFB 2025',
+            rra: { reductionApplicable: false, deductDependents: false, deductComplementaryPension: false },
+        },
+        '2026_jan': {
+            validFrom: '2026-01-01',
+            reference: 'Tabela RFB 2026 / Lei nº 15.270/2025',
+            payroll: {
+                simplifiedDeduction: 607.2,
+                reductionApplicable: true,
+                reduction: {
+                    status: 'verified',
+                    mode: 'total',
+                    exemptIncome: 5000,
+                    partialIncome: 7350,
+                    maxReduction: 312.89,
+                    intercept: 978.62,
+                    slope: 0.133145,
+                    reference: 'Lei nº 15.270/2025, art. 3º-A',
+                },
+            },
+            rra: { reductionApplicable: true, deductDependents: false, deductComplementaryPension: false },
+        },
+    },
+};
+
+test('Férias: aplica tabela progressiva e redução da Lei 15.270/2025 com dedução legal de dependentes', async () => {
+    // Caso real JMU dez/2026: 1/3 = 6394.69, 2 dependentes = 379.18 -> base = 6015.51 -> 745.54 - 127.20 = 618.34
+    const realJmu = await calculateVacation(createBaseParams({
+        agencyConfig: config2026,
+        tabelaIR: '2026_jan',
+        manualFerias: true,
+        ferias1_3: 6394.69,
+        dependents: 2,
+    }));
+    assert.equal(realJmu.irFerias, 618.34);
+
+    // Redução integral (R$ 312,89) zera o imposto até R$ 4.392,80 sem desconto simplificado; em R$ 5.000,00 aplica redutor máximo
+    const zeroTaxWithMaxReduction = await calculateVacation(createBaseParams({
+        agencyConfig: config2026,
+        tabelaIR: '2026_jan',
+        manualFerias: true,
+        ferias1_3: 4392.80,
+        dependents: 0,
+    }));
+    assert.equal(zeroTaxWithMaxReduction.irFerias, 0);
+
+    const fiveThousand = await calculateVacation(createBaseParams({
+        agencyConfig: config2026,
+        tabelaIR: '2026_jan',
+        manualFerias: true,
+        ferias1_3: 5000,
+        dependents: 0,
+    }));
+    assert.equal(fiveThousand.irFerias, 153.38);
+
+    // Acima de R$ 7.350,00: redutor zerado -> (8000 - 379.18) * 0.275 - 908.73 = 1187.00
+    const aboveCap = await calculateVacation(createBaseParams({
+        agencyConfig: config2026,
+        tabelaIR: '2026_jan',
+        manualFerias: true,
+        ferias1_3: 8000,
+        dependents: 2,
+    }));
+    assert.equal(aboveCap.irFerias, 1187);
+
+    // Tabela 2025_maio sem redutor -> 745.54
+    const table2025 = await calculateVacation(createBaseParams({
+        agencyConfig: config2026,
+        tabelaIR: '2025_maio',
+        manualFerias: true,
+        ferias1_3: 6394.69,
+        dependents: 2,
+    }));
+    assert.equal(table2025.irFerias, 745.54);
+});
+
+

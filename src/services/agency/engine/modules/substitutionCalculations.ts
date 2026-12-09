@@ -97,14 +97,15 @@ export async function calculateSubstitution(params: IAgencyCalculationParams): P
     const hasGratification = params.gratEspecificaTipo === 'gae' || params.gratEspecificaTipo === 'gas';
     const noFunction = isNoFunction(params.funcao, config);
     const getBaseAbatimento = ({ funcoes, salario }: PeriodTables) => {
-        const gratification = hasGratification ? (salario[params.cargo]?.[params.padrao] || 0) * payrollRules.specificGratificationRate : 0;
-        return (noFunction ? 0 : (funcoes[params.funcao] || 0)) + gratification;
+        const gratification = hasGratification ? roundCurrency((salario[params.cargo]?.[params.padrao] || 0) * payrollRules.specificGratificationRate) : 0;
+        const functionValue = noFunction ? 0 : roundCurrency(funcoes[params.funcao] || 0);
+        return roundCurrency(functionValue + gratification);
     };
     const isCommissionProfile = Boolean(params.commissionProfile);
     const baseFolha = isCommissionProfile ? resolveCommissionAlternativePay(params, params.funcao)?.funcaoValor ?? 0 : getBaseAbatimento(folha);
     const substitutionEntries = params.substitutionEntries || [];
     const currentFunctionPay = (key: string) => isCommissionProfile
-        ? resolveCommissionAlternativePay(params, key)?.funcaoValor ?? 0 : folha.funcoes[key] || 0;
+        ? resolveCommissionAlternativePay(params, key)?.funcaoValor ?? 0 : roundCurrency(folha.funcoes[key] || 0);
     const funcoesSubstituicaoElegiveis = Object.keys(folha.funcoes).filter(key => currentFunctionPay(key) > baseFolha);
     const folhaSchedule = getConfiguredSchedule(config).find(item => item?.period === params.periodo);
     let historicalConfig: (CourtConfig & { adjustment_schedule: DatedAdjustment[] }) | undefined;
@@ -120,7 +121,7 @@ export async function calculateSubstitution(params: IAgencyCalculationParams): P
         const detalhamentoPorFuncao: SubstitutionFunctionDetail[] = [];
         const pushDetail = (funcKey: string, safeDays: number, tables: PeriodTables, extra?: Partial<SubstitutionFunctionDetail>) => {
             let baseAbatimento = tables === folha ? baseFolha : getBaseAbatimento(tables);
-            let valorDestino = tables.funcoes[funcKey] || 0;
+            let valorDestino = roundCurrency(tables.funcoes[funcKey] || 0);
             if (isCommissionProfile && safeDays > 0) {
                 const competence = extra?.competenciaExercicio ?? params.competencia;
                 try {
@@ -140,7 +141,7 @@ export async function calculateSubstitution(params: IAgencyCalculationParams): P
                 valorDestino = currentFunctionPay(funcKey);
             }
             const elegivel = Boolean(valorDestino) && valorDestino > baseAbatimento;
-            const diferencaMensal = elegivel ? valorDestino - baseAbatimento : 0;
+            const diferencaMensal = elegivel ? roundCurrency(valorDestino - baseAbatimento) : 0;
             const subtotal = safeDays > 0 && elegivel
                 ? (diferencaMensal / payrollRules.monthDayDivisor) * safeDays : 0;
             rawTotal += subtotal;

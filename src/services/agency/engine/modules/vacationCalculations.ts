@@ -8,7 +8,7 @@
 
 import { resolvePeriodicSpecificCredits } from '../specificCreditComposition';
 import { CourtConfig } from '../../../../types';
-import { calculateIrrf } from '../../../../core/calculations/taxUtils';
+import { calculateCareerIncomeTax } from '../payrollIncomeTax';
 import { IAgencyCalculationParams } from '../types';
 import { getDataForPeriod, normalizeAQPercent, resolveGratificationValue, resolveSecondaryGratificationForParams } from './baseCalculations';
 import { getPayrollRules } from './configRules';
@@ -143,7 +143,7 @@ export async function calculateVacation(params: IAgencyCalculationParams, prepar
                     dependents + originWithholding + (params.commissionVacationInss ?? 0), 'ferias');
                 irFerias = incomeTaxMemory.amount;
             } else {
-                irFerias = calculateIrrf(ferias1_3 - dependents, payrollRules.irrfTopRate, config.historico_ir?.[params.tabelaIR] || 0);
+                irFerias = calculateCareerIncomeTax(params, ferias1_3, dependents).amount;
             }
         }
     }

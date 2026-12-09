@@ -1,6 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { CalculatorState } from '../../../types';
+<<<<<<< Updated upstream
 import { hasConfirmedMonthlyIncomeTaxTable, type MonthlyIncomeTaxTables } from '../../../services/config/monthlyIncomeTaxTable';
+=======
+import type { IrTableMetadata } from '../../../types/irEa';
+import { isIrTableValidForCompetence } from '../../../services/agency/engine/payrollIncomeTax';
+>>>>>>> Stashed changes
 import { pickBestKeyByReference, toReferenceMonthIndex } from '../referenceDateUtils';
 
 interface UsePayrollFormNormalizationParams {
@@ -12,7 +17,11 @@ interface UsePayrollFormNormalizationParams {
     noFunctionCode: string;
     pssOptions: string[];
     irOptions: string[];
+<<<<<<< Updated upstream
     irConfig?: MonthlyIncomeTaxTables;
+=======
+    irMetadata?: Record<string, IrTableMetadata>;
+>>>>>>> Stashed changes
     salaryTable: Record<string, Record<string, number>>;
     preserveRestoredGlobals?: boolean;
 }
@@ -30,7 +39,11 @@ export const usePayrollFormNormalization = ({
     noFunctionCode,
     pssOptions,
     irOptions,
+<<<<<<< Updated upstream
     irConfig,
+=======
+    irMetadata,
+>>>>>>> Stashed changes
     salaryTable,
     preserveRestoredGlobals = false
 }: UsePayrollFormNormalizationParams): UsePayrollFormNormalizationResult => {
@@ -131,6 +144,7 @@ export const usePayrollFormNormalization = ({
 
     useEffect(() => {
         if (irOptions.length === 0) return;
+<<<<<<< Updated upstream
         const selectedMonth = toReferenceMonthIndex(state.mesRef);
         const savedTableExists = preserveSavedTables && irOptions.includes(state.tabelaIR);
         if (irConfig && selectedMonth) {
@@ -144,11 +158,26 @@ export const usePayrollFormNormalization = ({
         }
         if (savedTableExists) return;
         const referenceMonth = selectedMonth || 12;
+=======
+        const referenceMonth = toReferenceMonthIndex(state.mesRef) || 12;
+        const competenceDate = `${state.anoRef}-${String(referenceMonth).padStart(2, '0')}-01`;
+        const savedMeta = irMetadata?.[state.tabelaIR];
+        const savedTableExpired = Boolean(savedMeta && !isIrTableValidForCompetence(savedMeta, competenceDate));
+        if (preserveSavedTables && irOptions.includes(state.tabelaIR) && !savedTableExpired) return;
+>>>>>>> Stashed changes
         const nextTabelaIR = pickBestKeyByReference(irOptions, state.anoRef, referenceMonth);
+        if (savedTableExpired && nextTabelaIR) {
+            const nextMeta = irMetadata?.[nextTabelaIR];
+            if (nextMeta && !isIrTableValidForCompetence(nextMeta, competenceDate)) return;
+        }
         if (nextTabelaIR && state.tabelaIR !== nextTabelaIR) {
             update('tabelaIR', nextTabelaIR);
         }
+<<<<<<< Updated upstream
     }, [irOptions, irConfig, state.tabelaIR, state.anoRef, state.mesRef, update, preserveSavedTables]);
+=======
+    }, [irOptions, irMetadata, state.tabelaIR, state.anoRef, state.mesRef, update, preserveSavedTables]);
+>>>>>>> Stashed changes
 
     return { handleCargoChange };
 };

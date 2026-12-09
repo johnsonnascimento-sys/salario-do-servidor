@@ -306,3 +306,54 @@ test('13º Salário: abono de permanência fica selecionado por padrão e incide
     assert.equal(resSemAbono.abono13, 900);
     assert.equal(resSemAbono.gratNatalinaTotal, 10900);
 });
+
+test('13º Salário: servidor efetivo aplica tabela progressiva e redutor da Lei 15.270/2025', async () => {
+    const ir2026Brackets = [
+        { min: 0, max: 2428.8, rate: 0, deduction: 0 },
+        { min: 2428.81, max: 2826.65, rate: 0.075, deduction: 182.16 },
+        { min: 2826.66, max: 3751.05, rate: 0.15, deduction: 394.16 },
+        { min: 3751.06, max: 4664.68, rate: 0.225, deduction: 675.49 },
+        { min: 4664.69, max: Infinity, rate: 0.275, deduction: 908.73 },
+    ];
+    const config2026: CourtConfig = {
+        ...mockConfig,
+        bases: { salario: { tecnico: { A1: 4000 } }, funcoes: { '0': 0 } },
+        payrollRules: { ...mockConfig.payrollRules!, gajRate: 0.5 }, // 4000 + 2000 = 6000 bruto
+        historico_ir: { '2026_jan': 908.73 },
+        historico_ir_brackets: { '2026_jan': ir2026Brackets },
+        historico_ir_metadata: {
+            '2026_jan': {
+                validFrom: '2026-01-01',
+                reference: 'Tabela RFB 2026',
+                payroll: {
+                    simplifiedDeduction: 607.2,
+                    reductionApplicable: true,
+                    reduction: {
+                        status: 'verified',
+                        mode: 'total',
+                        exemptIncome: 5000,
+                        partialIncome: 7350,
+                        maxReduction: 312.89,
+                        intercept: 978.62,
+                        slope: 0.133145,
+                        reference: 'Lei nº 15.270/2025, art. 3º-A',
+                    },
+                },
+                rra: { reductionApplicable: true, deductDependents: false, deductComplementaryPension: false },
+            },
+        },
+    };
+    const result = await calculateThirteenth(createBaseParams({
+        agencyConfig: config2026,
+        cargo: 'tecnico',
+        padrao: 'A1',
+        funcao: '0',
+        tabelaIR: '2026_jan',
+        tipoCalculo: 'nov',
+        manualAdiant13: false,
+    }));
+    // Bruto 13º = 6000, PSS (10% sem teto no regime antigo) = 600, baseIR = 5400 -> antes redutor = 576.27; redutor = 978.62 - 0.133145*6000 = 179.75 -> 396.52
+    assert.equal(result.pss13, 600);
+    assert.equal(result.ir13, 396.52);
+});
+

@@ -14,7 +14,8 @@ import type { OccupationalPayMemory } from '../../../../types/occupationalPay';
 import { calculateGecc } from './geccCalculations';
 import type { GeccMemory } from '../../../../types/gecc';
 import type { RubricaTaxDetail } from '../../../../types';
-import { calculatePss, calculateIrrf } from '../../../../core/calculations/taxUtils';
+import { calculatePss } from '../../../../core/calculations/taxUtils';
+import { calculateCareerIncomeTax } from '../payrollIncomeTax';
 import { allocateIrEaCents, calculateIrEa, classifyIrEaSources } from './irEaCalculations';
 import { IAgencyCalculationParams } from '../types';
 import { getPayrollRules } from './configRules';
@@ -252,11 +253,15 @@ export async function calculateDeductions(
     const incomeTaxMemory = commission ? calculateCommissionIncomeTax(params, totalTrib, legalDeductions) : undefined;
     const baseIR = incomeTaxMemory?.base ?? Math.max(0, totalTrib - legalDeductions);
 
-    const deductionVal = config.historico_ir?.[params.tabelaIR] || 0;
-    const irMensal = incomeTaxMemory?.amount ?? calculateIrrf(baseIR, payrollRules.irrfTopRate, deductionVal);
+    const irMensal = incomeTaxMemory?.amount ?? calculateCareerIncomeTax(
+        params, totalTrib, legalDeductions, { preserveUnroundedWhenTopBracketWithoutReduction: true, baseOverride: baseIR }
+    ).amount;
     const taxWithoutIncome = (value: number, removedDeduction = 0) => commission
         ? calculateCommissionIncomeTax(params, Math.max(0, totalTrib - value), Math.max(0, legalDeductions - removedDeduction)).amount
-        : calculateIrrf(Math.max(0, baseIR - value), payrollRules.irrfTopRate, deductionVal);
+        : calculateCareerIncomeTax(
+            params, Math.max(0, totalTrib - value), Math.max(0, legalDeductions - removedDeduction),
+            { preserveUnroundedWhenTopBracketWithoutReduction: true, baseOverride: Math.max(0, baseIR - value + removedDeduction) }
+        ).amount;
 
     const pssRateBase = Math.max(0, usaTeto ? Math.min(basePSS, teto) : basePSS);
     const pssEffectiveRate = pssRateBase > 0 ? pssMensal / pssRateBase : 0;

@@ -462,3 +462,43 @@ test('Competência informa indisponibilidade do teto para série ausente, invál
         }
     }
 });
+
+test('normalização atualiza tabelaIR expirada pelos metadados mesmo ao restaurar holerite salvo', () => {
+    const irMetadata = {
+        '2025_maio': {
+            validFrom: '2025-05-01',
+            validTo: '2025-12-31',
+            reference: 'RFB 2025',
+            rra: { reductionApplicable: false, deductDependents: false, deductComplementaryPension: false },
+        },
+        '2026_jan': {
+            validFrom: '2026-01-01',
+            reference: 'RFB 2026',
+            rra: { reductionApplicable: true, deductDependents: false, deductComplementaryPension: false },
+        },
+    };
+    const runHarness = (anoRef: number, mesRef: string) => {
+        let current: CalculatorState;
+        function Harness() {
+            const [state, setState] = useState({ ...baseState(), anoRef, mesRef, tabelaPSS: '2026', tabelaIR: '2025_maio' });
+            current = state;
+            const update = useCallback((field: keyof CalculatorState, value: unknown) =>
+                setState((prev) => ({ ...prev, [field]: value })), []);
+            usePayrollFormNormalization({
+                state, update, cargoOptions: ['teste'], padroes: ['A1'],
+                functionKeys: ['fc1'], noFunctionCode: '0', pssOptions: ['2025', '2026'],
+                irOptions: ['2025_maio', '2026_jan'], irMetadata,
+                salaryTable: config.bases.salario, preserveRestoredGlobals: true,
+            });
+            return null;
+        }
+        let renderer!: ReturnType<typeof create>;
+        act(() => { renderer = create(React.createElement(Harness)); });
+        const result = current!.tabelaIR;
+        act(() => renderer.unmount());
+        return result;
+    };
+
+    assert.equal(runHarness(2026, 'DEZEMBRO'), '2026_jan');
+    assert.equal(runHarness(2025, 'DEZEMBRO'), '2025_maio');
+});

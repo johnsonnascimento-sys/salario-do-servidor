@@ -5,7 +5,8 @@ import type { ThirteenthResult } from './thirteenthCalculations';
 import type { Rubrica } from '../../../../types';
 import type { PensionRetroMemory, PensionRubricAssessment } from '../../../../types/pension';
 import type { ThirteenthEntry, ThirteenthPayrollInput, ThirteenthReference, ThirteenthReferenceItem } from '../../../../types/thirteenth';
-import { calculateIrrf, calculatePss } from '../../../../core/calculations/taxUtils';
+import { calculatePss } from '../../../../core/calculations/taxUtils';
+import { calculateCareerIncomeTax } from '../payrollIncomeTax';
 import { getDataForPeriod, normalizeAQPercent, resolveGratificationValue, resolveSecondaryGratificationForParams } from './baseCalculations';
 import { getPayrollRules } from './configRules';
 import { buildComplementaryBase, calculateComplementaryPension, hasPensionCeiling, requirePensionTable } from './pensionCalculations';
@@ -274,9 +275,9 @@ export const calculateThirteenthLedger = async (params: IAgencyCalculationParams
     result.pensionMemory = calculateComplementaryPension(params, pssBase, complementary.base, '13', complementary.componentes);
     result.pensionMemory.enquadramentos = assessments;
     result.funpresp13 = result.pensionMemory.descontoFolha;
-    const baseIR = Math.max(0, irIncome + result.abono13 - result.pss13 - result.funpresp13 -
-        params.dependents * (config.values?.deducao_dep || 0) - retroativos.filter(entry => entry.destinoIR === '13').reduce((total, entry) => total + entry.rpps + entry.complementar, 0));
-    result.ir13 = round(calculateIrrf(baseIR, rules.irrfTopRate, config.historico_ir?.[params.tabelaIR] || 0));
+    const retro13 = retroativos.filter(entry => entry.destinoIR === '13').reduce((total, entry) => total + entry.rpps + entry.complementar, 0);
+    const legalDeductions13 = result.pss13 + result.funpresp13 + params.dependents * (config.values?.deducao_dep || 0) + retro13;
+    result.ir13 = round(calculateCareerIncomeTax(params, irIncome + result.abono13, legalDeductions13).amount);
     result.gratNatalinaTotal = round(result.gratNatalinaTotal + result.abono13);
     return result;
 };

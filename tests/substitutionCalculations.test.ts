@@ -279,3 +279,39 @@ test('substituição por dias avulsos: alterna fontes, preserva datas esparsas e
     assert.equal(manual.total, 0);
     assert.equal(manual.entries[0].origemValor, 'manual');
 });
+
+test('substituição com reajuste de 8% (Período 2) arredonda destino e base antes da diferença mensal', async () => {
+    const pjuPeriod2Config: CourtConfig = {
+        ...config,
+        bases: {
+            salario: { tecnico: { C13: 5663.47 } },
+            funcoes: { fc4: 2313.27, cj1: 7143.98, '0': 0 },
+        },
+        adjustment_schedule: [
+            { period: 0, percentage: 0, date: '2025-02-01', label: 'Base', status: 'promulgated', vetoed: false },
+            { period: 2, percentage: 0.08, date: '2026-07-01', label: 'Jul/2026 (+8%)', status: 'promulgated', vetoed: false },
+        ],
+    };
+    const source = entry({
+        dias: { cj1: 17 },
+        periodosPorFuncao: {
+            cj1: { modo: 'datas', intervalos: [{ dataInicio: '2026-10-13', dataFim: '2026-10-29' }] },
+        },
+    });
+    const result = await calculateSubstitution(params({
+        cargo: 'tecnico',
+        padrao: 'C13',
+        funcao: 'fc4',
+        periodo: 2,
+        competencia: '2026-12',
+        agencyConfig: pjuPeriod2Config,
+        substitutionEntries: [source],
+    }));
+    const detail = result.entries[0].detalhamentoPorFuncao![0];
+    assert.deepEqual(result.entries[0].funcoesSubstituicaoElegiveis, ['cj1']);
+    assert.equal(detail.valorDestino, 7715.5);
+    assert.equal(detail.baseAbatimento, 2498.33);
+    assert.equal(detail.diferencaMensal, 5217.17);
+    assert.equal(result.total, 2956.4);
+});
+
