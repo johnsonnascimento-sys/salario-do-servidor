@@ -75,11 +75,11 @@ export const OrgCatalogCard: React.FC<OrgCatalogCardProps> = ({ item }) => {
             </span>
           </div>
           {isBeta ? (
-            <span className="rounded-full bg-warning-100 px-2.5 py-1 text-label font-bold uppercase tracking-wider text-warning-800 dark:bg-warning-950/50 dark:text-warning-300">
+            <span className="rounded-full bg-warning-100 px-2.5 py-1 text-label font-bold uppercase tracking-wider text-warning-800 dark:bg-warning-900/40 dark:text-warning-300">
               Beta
             </span>
           ) : (
-            <span className="rounded-full bg-success-100 px-2.5 py-1 text-label font-bold uppercase tracking-wider text-success-700 dark:bg-success-950/50 dark:text-success-300">
+            <span className="rounded-full bg-success-100 px-2.5 py-1 text-label font-bold uppercase tracking-wider text-success-700 dark:bg-success-900/40 dark:text-success-300">
               Disponível
             </span>
           )}

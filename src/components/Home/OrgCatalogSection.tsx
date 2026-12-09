@@ -72,23 +72,23 @@ export const OrgCatalogSection: React.FC = () => {
   return (
     <section
       id="simulators-section"
-      className="bg-white dark:bg-neutral-900 py-20 border-y border-neutral-100 dark:border-neutral-800 scroll-mt-20"
+      aria-labelledby="org-catalog-title"
+      tabIndex={-1}
+      className="scroll-mt-32 border-y border-neutral-100 bg-white py-10 dark:border-neutral-800 dark:bg-neutral-900 sm:py-14 lg:scroll-mt-24"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto mb-10">
-          <h2 className="text-h2 font-black text-neutral-900 dark:text-white mb-3">
-            Selecione seu Órgão
+        <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+          <h2 id="org-catalog-title" className="text-h2 font-extrabold tracking-tight text-neutral-900 dark:text-white">
+            Escolha seu órgão
           </h2>
-          <p className="text-body text-neutral-600 dark:text-neutral-300">
-            Busque pela sigla ou nome do órgão ou filtre por Poder e Ramo.{' '}
-            <span className="font-semibold text-neutral-800 dark:text-neutral-100">
-              {activeReadyCount} {activeReadyCount === 1 ? 'simulador ativo' : 'simuladores ativos'}
-            </span>{' '}
-            e expansão contínua para toda a esfera federal.
-          </p>
+          {!loading && activeReadyCount > 0 && (
+            <p className="text-body-sm font-semibold text-neutral-600 dark:text-neutral-300">
+              {activeReadyCount} {activeReadyCount === 1 ? 'simulador disponível' : 'simuladores disponíveis'}
+            </p>
+          )}
         </div>
 
-        <div className="bg-neutral-50 dark:bg-neutral-900/60 rounded-3xl p-5 sm:p-8 border border-neutral-200 dark:border-neutral-800 shadow-sm space-y-6">
+        <div className="space-y-6 rounded-2xl border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-900/60 sm:p-6">
           <div className="flex flex-col gap-4">
             <div className="relative">
               <Search
@@ -106,15 +106,15 @@ export const OrgCatalogSection: React.FC = () => {
                   setQuery(event.target.value);
                   setVisibleLimit(PAGE_SIZE);
                 }}
-                placeholder="Buscar órgão por sigla ou nome (ex.: JMU, CJF, TRF, MPF, Senado)..."
-                className="w-full min-h-12 rounded-2xl border border-neutral-300 bg-white pl-12 pr-11 py-3 text-body text-neutral-900 placeholder:text-neutral-400 focus:border-secondary focus:outline-none focus:ring-2 focus:ring-secondary/20 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white dark:placeholder:text-neutral-500"
+                placeholder="Buscar órgão por sigla ou nome"
+                className="min-h-12 w-full rounded-xl border border-neutral-300 bg-white py-3 pl-12 pr-11 text-body text-neutral-900 placeholder:text-neutral-500 focus:border-secondary focus:outline-none focus:ring-2 focus:ring-secondary/20 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white dark:placeholder:text-neutral-400 [&::-webkit-search-cancel-button]:appearance-none"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery('')}
                   aria-label="Limpar busca de órgãos"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
+                  className="absolute right-1 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-lg text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -136,9 +136,9 @@ export const OrgCatalogSection: React.FC = () => {
                     role="tab"
                     aria-selected={selected}
                     onClick={() => handleTabChange(tab.id)}
-                    className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2 text-body-sm font-semibold transition-colors ${
+                    className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2 text-body-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary ${
                       selected
-                        ? 'border-secondary bg-secondary text-white shadow-sm'
+                        ? 'border-primary-300 bg-primary-100 text-primary-950 dark:border-primary-800 dark:bg-primary-950 dark:text-primary-100'
                         : 'border-neutral-200 bg-white text-neutral-700 hover:border-secondary/40 hover:text-secondary dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:border-secondary/50'
                     }`}
                   >
@@ -146,7 +146,7 @@ export const OrgCatalogSection: React.FC = () => {
                     <span
                       className={`rounded-full px-2 py-0.5 text-label font-bold ${
                         selected
-                          ? 'bg-white/20 text-white'
+                          ? 'bg-primary-200 text-primary-950 dark:bg-primary-900 dark:text-primary-100'
                           : 'bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300'
                       }`}
                     >
@@ -178,7 +178,7 @@ export const OrgCatalogSection: React.FC = () => {
               {Array.from({ length: 6 }).map((_, index) => (
                 <div
                   key={`catalog-skeleton-${index}`}
-                  className="h-44 animate-pulse rounded-2xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
+                  className="h-44 rounded-2xl border border-neutral-200 bg-white p-5 motion-safe:animate-pulse dark:border-neutral-800 dark:bg-neutral-900"
                 >
                   <div className="h-5 w-20 rounded-full bg-neutral-200 dark:bg-neutral-800" />
                   <div className="mt-4 h-5 w-3/4 rounded bg-neutral-200 dark:bg-neutral-800" />

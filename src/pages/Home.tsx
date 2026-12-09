@@ -1,30 +1,50 @@
 import React, { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { FileText, ShieldCheck, TrendingUp } from 'lucide-react';
+import { FileText, ListChecks, TrendingUp } from 'lucide-react';
 import { HomeHero } from '../components/Home/HomeHero';
 import { OrgCatalogSection } from '../components/Home/OrgCatalogSection';
 
-export default function Home() {
-  const location = useLocation();
+const features = [
+  {
+    title: 'Projeção de carreira',
+    description: 'Explore como mudanças no seu enquadramento afetam a remuneração.',
+    icon: TrendingUp,
+  },
+  {
+    title: 'Detalhamento do cálculo',
+    description: 'Confira os créditos e descontos que compõem o valor líquido estimado.',
+    icon: ListChecks,
+  },
+  {
+    title: 'Exportação em PDF e Excel',
+    description: 'Baixe o holerite simulado para consultar ou comparar os resultados.',
+    icon: FileText,
+  },
+];
 
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+function scrollToSection(sectionId: string) {
+  const element = document.getElementById(sectionId);
+  if (!element) return;
+
+  element.focus({ preventScroll: true });
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  element.scrollIntoView({ behavior: reduceMotion ? 'instant' : 'smooth' });
+}
+
+export default function Home() {
+  const { hash, key } = useLocation();
 
   useEffect(() => {
-    if (location.hash) {
-      const id = location.hash.replace('#', '');
-      const targetId = id === 'simulators' ? 'simulators-section' : id;
-      const timer = window.setTimeout(() => scrollToSection(targetId), 100);
-      return () => window.clearTimeout(timer);
-    }
-  }, [location]);
+    if (!hash) return;
+
+    const id = hash.slice(1);
+    const targetId = id === 'simulators' ? 'simulators-section' : id;
+    const timer = window.setTimeout(() => scrollToSection(targetId), 100);
+    return () => window.clearTimeout(timer);
+  }, [hash, key]);
 
   return (
-    <div className="min-h-screen bg-neutral-50 dark:bg-neutral-900 font-sans text-neutral-900 dark:text-white selection:bg-secondary/20">
+    <div className="min-h-screen bg-neutral-50 font-display text-neutral-900 selection:bg-secondary/20 dark:bg-neutral-950 dark:text-white">
       <HomeHero
         onStartSimulation={() => scrollToSection('simulators-section')}
         onExploreFeatures={() => scrollToSection('features')}
@@ -32,38 +52,22 @@ export default function Home() {
 
       <OrgCatalogSection />
 
-      <section id="features" className="bg-neutral-50 dark:bg-neutral-900 py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-16">
-            <h2 className="text-h2 font-black text-neutral-900 dark:text-white mb-4">Recursos Exclusivos</h2>
-            <p className="text-neutral-600 dark:text-neutral-300">Algumas ferramentas avançadas disponíveis para assinantes.</p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="bg-white dark:bg-neutral-900 p-8 rounded-3xl border border-neutral-200 dark:border-neutral-800 shadow-sm">
-              <div className="w-14 h-14 bg-secondary-50 dark:bg-secondary-950/40 rounded-2xl flex items-center justify-center text-secondary mb-6">
-                <TrendingUp className="w-7 h-7" />
-              </div>
-              <h3 className="text-h4 font-bold text-neutral-900 dark:text-white mb-3">Projeção de Carreira</h3>
-              <p className="text-neutral-600 dark:text-neutral-300 leading-relaxed text-body">Visualize sua evolução salarial.</p>
-            </div>
-
-            <div className="bg-white dark:bg-neutral-900 p-8 rounded-3xl border border-neutral-200 dark:border-neutral-800 shadow-sm">
-              <div className="w-14 h-14 bg-success-50 dark:bg-success-950/40 rounded-2xl flex items-center justify-center text-success-600 mb-6">
-                <ShieldCheck className="w-7 h-7" />
-              </div>
-              <h3 className="text-h4 font-bold text-neutral-900 dark:text-white mb-3">Cálculo Exato</h3>
-              <p className="text-neutral-600 dark:text-neutral-300 leading-relaxed text-body">Algoritmos validados com tabelas oficiais.</p>
-            </div>
-
-            <div className="bg-white dark:bg-neutral-900 p-8 rounded-3xl border border-neutral-200 dark:border-neutral-800 shadow-sm">
-              <div className="w-14 h-14 bg-error-50 dark:bg-error-950/40 rounded-2xl flex items-center justify-center text-error-500 mb-6">
-                <FileText className="w-7 h-7" />
-              </div>
-              <h3 className="text-h4 font-bold text-neutral-900 dark:text-white mb-3">Exportação PDF e Excel</h3>
-              <p className="text-neutral-600 dark:text-neutral-300 leading-relaxed text-body">Gere holerites simulados em formatos profissionais.</p>
-            </div>
-          </div>
+      <section id="features" aria-labelledby="home-features" tabIndex={-1} className="scroll-mt-32 py-10 sm:py-14 lg:scroll-mt-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <h2 id="home-features" className="text-h2 font-extrabold tracking-tight">Recursos do simulador</h2>
+          <ul className="mt-6 grid gap-4 md:grid-cols-3" role="list">
+            {features.map(({ title, description, icon: Icon }) => (
+              <li key={title} className="flex items-start gap-4 rounded-2xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary-50 text-primary-800 dark:bg-primary-950 dark:text-primary-200">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <h3 className="text-body-lg font-extrabold">{title}</h3>
+                  <p className="mt-1 text-body text-neutral-600 dark:text-neutral-300">{description}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
     </div>
