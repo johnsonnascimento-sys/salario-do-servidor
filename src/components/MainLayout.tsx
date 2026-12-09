@@ -281,8 +281,8 @@ const MainLayout: React.FC = () => {
           className="h-0.5 w-full bg-gradient-to-r from-brand-blue via-brand-sky to-brand-green"
         />
         <div className="mx-auto max-w-7xl px-4 pt-16 pb-10 sm:px-6 lg:px-8">
-          <div className="mb-14 grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4 lg:gap-12">
-            <div className="space-y-4">
+          <div className="mb-14 grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12 lg:gap-10">
+            <div className="space-y-4 lg:col-span-3">
               <div className="flex items-center gap-3">
                 <img src={logo} alt="Salário do Servidor" className="h-10 w-10 object-contain" />
                 <span className="text-h4 font-bold tracking-tight text-white">
@@ -294,7 +294,7 @@ const MainLayout: React.FC = () => {
               </p>
             </div>
 
-            <div>
+            <div className="lg:col-span-2">
               <h4 className="mb-5 text-body-lg font-bold text-white">Sobre o Site</h4>
               <ul className="space-y-3 text-body">
                 <li>
@@ -315,7 +315,7 @@ const MainLayout: React.FC = () => {
               </ul>
             </div>
 
-            <div>
+            <div className="lg:col-span-3">
               <h4 className="mb-5 text-body-lg font-bold text-white">Links Úteis</h4>
               <ul className="space-y-3 text-body">
                 <li>
@@ -361,7 +361,7 @@ const MainLayout: React.FC = () => {
               </ul>
             </div>
 
-            <div>
+            <div className="lg:col-span-4">
               <h4 className="mb-5 text-body-lg font-bold text-white">Contato</h4>
               <ul className="space-y-3 text-body">
                 <li>
@@ -370,7 +370,7 @@ const MainLayout: React.FC = () => {
                     className="flex items-center gap-3 transition-colors hover:text-brand-sky"
                   >
                     <Mail className="h-5 w-5 shrink-0 text-brand-sky" aria-hidden="true" />
-                    <span className="min-w-0 break-words">contato@salariodoservidor.com.br</span>
+                    <span className="min-w-0 break-words sm:whitespace-nowrap">contato@salariodoservidor.com.br</span>
                   </a>
                 </li>
                 <li className="flex items-center gap-3">
