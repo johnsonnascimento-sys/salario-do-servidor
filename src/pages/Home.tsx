@@ -1,11 +1,15 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import type { PublicOrgCatalogItem } from '../types';
+import { listPublicOrgCatalog } from '../services/config/orgCatalogService';
 import { HomeHero } from '../components/Home/HomeHero';
 import { OrgCatalogSection } from '../components/Home/OrgCatalogSection';
 import { HowItWorksSection } from '../components/Home/HowItWorksSection';
 
 export default function Home() {
   const location = useLocation();
+  const [catalogItems, setCatalogItems] = useState<PublicOrgCatalogItem[]>([]);
+  const [catalogLoading, setCatalogLoading] = useState(true);
 
   const scrollToSection = (sectionId: string) => {
     const element = document.getElementById(sectionId);
@@ -13,6 +17,20 @@ export default function Home() {
       element.scrollIntoView({ behavior: 'smooth' });
     }
   };
+
+  useEffect(() => {
+    let active = true;
+    listPublicOrgCatalog()
+      .then((catalog) => {
+        if (active) setCatalogItems(catalog);
+      })
+      .finally(() => {
+        if (active) setCatalogLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (location.hash) {
@@ -28,9 +46,11 @@ export default function Home() {
       <HomeHero
         onChooseOrg={() => scrollToSection('simulators-section')}
         onHowItWorks={() => scrollToSection('como-funciona')}
+        catalogItems={catalogItems}
+        catalogLoading={catalogLoading}
       />
 
-      <OrgCatalogSection />
+      <OrgCatalogSection items={catalogItems} loading={catalogLoading} />
 
       <HowItWorksSection />
     </div>

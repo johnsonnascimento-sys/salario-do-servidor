@@ -1,3 +1,9 @@
+## Reforço visual e atalhos na Hero da página inicial — 08/12/2026
+
+- Centraliza o carregamento do catálogo em `src/pages/Home.tsx`, repassando `items` e `loading` para `HomeHero` e opcionalmente para `src/components/Home/OrgCatalogSection.tsx` (preservando o comportamento autônomo em testes sem props).
+- Enriquece `src/components/Home/HomeHero.tsx` com assinatura geométrica em cápsulas sem blur, filete da marca no eyebrow, bloco dinâmico de acesso rápido para órgãos disponíveis e faixa estrutural inferior em três colunas.
+- Atualiza `src/components/Home/PayslipSpecimen.tsx` com cabeçalho em `brand-ink`, alternância ilustrativa entre cenários (`Mensal` e `Com férias`) e barra proporcional visual de líquido versus descontos.
+
 ## Nova página inicial com a identidade do novo logo — 08/12/2026
 
 - Substitui `src/assets/logo.png` (512×512) e `public/favicon.png` (192×192) pelo novo logo em fita "S" com fundo transparente e recorte centralizado.

@@ -11,26 +11,39 @@ import { OrgCatalogCard } from './OrgCatalogCard';
 
 const PAGE_SIZE = 24;
 
-export const OrgCatalogSection: React.FC = () => {
-  const [items, setItems] = useState<PublicOrgCatalogItem[]>([]);
-  const [loading, setLoading] = useState(true);
+export interface OrgCatalogSectionProps {
+  items?: PublicOrgCatalogItem[];
+  loading?: boolean;
+}
+
+export const OrgCatalogSection: React.FC<OrgCatalogSectionProps> = ({
+  items: controlledItems,
+  loading: controlledLoading,
+}) => {
+  const hasControlledItems = controlledItems !== undefined;
+  const [internalItems, setInternalItems] = useState<PublicOrgCatalogItem[]>([]);
+  const [internalLoading, setInternalLoading] = useState(!hasControlledItems);
   const [query, setQuery] = useState('');
   const [activeTab, setActiveTab] = useState<OrgBranchTabId>('all');
   const [visibleLimit, setVisibleLimit] = useState(PAGE_SIZE);
 
   useEffect(() => {
+    if (hasControlledItems) return;
     let active = true;
     listPublicOrgCatalog()
       .then((catalog) => {
-        if (active) setItems(catalog);
+        if (active) setInternalItems(catalog);
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (active) setInternalLoading(false);
       });
     return () => {
       active = false;
     };
-  }, []);
+  }, [hasControlledItems]);
+
+  const items = hasControlledItems ? controlledItems : internalItems;
+  const loading = hasControlledItems ? (controlledLoading ?? false) : internalLoading;
 
   const hasStateItems = useMemo(
     () => items.some((item) => item.sphere === 'estadual' || item.branch === 'estadual'),
