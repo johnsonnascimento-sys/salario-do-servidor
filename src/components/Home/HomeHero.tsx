@@ -4,6 +4,7 @@ import { ArrowDown, ArrowRight, Calculator, CalendarRange, FileSpreadsheet } fro
 import type { LucideIcon } from 'lucide-react';
 import type { PublicOrgCatalogItem } from '../../types';
 import { PayslipSpecimen } from './PayslipSpecimen';
+import './home-hero.css';
 
 interface HomeHeroProps {
   onChooseOrg: () => void;
@@ -53,25 +54,6 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
 
   return (
     <section className="relative overflow-hidden bg-neutral-50 dark:bg-neutral-950">
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 640 540"
-        fill="none"
-        className="pointer-events-none absolute -right-12 -top-8 hidden h-full w-1/2 select-none lg:block"
-      >
-        <defs>
-          <linearGradient id="heroRibbonGradient" x1="80" y1="40" x2="580" y2="480" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#1747F5" />
-            <stop offset="50%" stopColor="#00A8F0" />
-            <stop offset="100%" stopColor="#00D86A" />
-          </linearGradient>
-        </defs>
-        <g opacity="0.09" transform="rotate(-32 370 250)">
-          <rect x="130" y="70" width="440" height="124" rx="62" fill="url(#heroRibbonGradient)" />
-          <rect x="190" y="242" width="440" height="124" rx="62" fill="url(#heroRibbonGradient)" />
-        </g>
-      </svg>
-
       <div className="relative z-10 mx-auto max-w-7xl px-4 pt-8 pb-10 sm:px-6 lg:px-8 lg:pt-12 lg:pb-12">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="text-left lg:col-span-6">
@@ -169,8 +151,17 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
             </div>
           </div>
 
-          <div className="lg:col-span-6">
-            <PayslipSpecimen />
+          <div className="relative lg:col-span-6">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-6 select-none sm:-inset-10 lg:-inset-12"
+            >
+              <div className="home-hero__stage-glow absolute inset-0" />
+              <div className="home-hero__stage-grid absolute inset-0" />
+            </div>
+            <div className="relative z-10">
+              <PayslipSpecimen />
+            </div>
           </div>
         </div>
 

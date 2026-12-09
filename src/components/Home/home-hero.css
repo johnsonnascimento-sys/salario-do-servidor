@@ -1,0 +1,29 @@
+.home-hero__stage-glow {
+  background:
+    radial-gradient(ellipse 65% 55% at 72% 18%, theme('colors.brand.sky' / 12%), transparent 68%),
+    radial-gradient(ellipse 60% 55% at 24% 86%, theme('colors.brand.teal' / 9%), transparent 68%),
+    radial-gradient(ellipse 55% 45% at 50% 45%, theme('colors.brand.blue' / 6%), transparent 70%);
+}
+
+.dark .home-hero__stage-glow {
+  background:
+    radial-gradient(ellipse 65% 55% at 72% 18%, theme('colors.brand.sky' / 16%), transparent 68%),
+    radial-gradient(ellipse 60% 55% at 24% 86%, theme('colors.brand.teal' / 12%), transparent 68%),
+    radial-gradient(ellipse 55% 45% at 50% 45%, theme('colors.brand.blue' / 10%), transparent 70%);
+}
+
+.home-hero__stage-grid {
+  background-image:
+    linear-gradient(theme('colors.neutral.900' / 6%) 1px, transparent 1px),
+    linear-gradient(90deg, theme('colors.neutral.900' / 6%) 1px, transparent 1px);
+  background-position: center;
+  background-size: 32px 32px;
+  -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, black 22%, transparent 78%);
+  mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, black 22%, transparent 78%);
+}
+
+.dark .home-hero__stage-grid {
+  background-image:
+    linear-gradient(theme('colors.secondary.200' / 8%) 1px, transparent 1px),
+    linear-gradient(90deg, theme('colors.secondary.200' / 8%) 1px, transparent 1px);
+}
