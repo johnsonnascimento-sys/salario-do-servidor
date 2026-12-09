@@ -4,11 +4,12 @@ import type { PublicOrgCatalogItem } from '../types';
 import { listPublicOrgCatalog } from '../services/config/orgCatalogService';
 import { HomeHero } from '../components/Home/HomeHero';
 import { OrgCatalogSection } from '../components/Home/OrgCatalogSection';
+import { PayslipCapabilitiesSection } from '../components/Home/PayslipCapabilitiesSection';
 import { HowItWorksSection } from '../components/Home/HowItWorksSection';
 import { HomeFaqSection } from '../components/Home/HomeFaqSection';
 import { HomeClosingCta } from '../components/Home/HomeClosingCta';
 
-const HOME_PAGE_TITLE = 'Salário do Servidor — Simulador de Remuneração Pública';
+const HOME_PAGE_TITLE = 'Salário do Servidor — Simulador de Holerites e Contracheques';
 
 export default function Home() {
   const location = useLocation();
@@ -63,6 +64,8 @@ export default function Home() {
       />
 
       <OrgCatalogSection items={catalogItems} loading={catalogLoading} />
+
+      <PayslipCapabilitiesSection />
 
       <HowItWorksSection />
 

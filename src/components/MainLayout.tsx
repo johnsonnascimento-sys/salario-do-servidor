@@ -33,11 +33,50 @@ const NAV_ITEMS = [
   { label: 'Quem Somos', to: '/quem-somos', matchPath: '/quem-somos', matchHash: '' },
 ] as const;
 
+const HEADER_THEMES = {
+  home: {
+    header: 'border-b border-white/10 bg-brand-ink/95 text-white backdrop-blur-md dark:border-neutral-800 dark:bg-neutral-950/95',
+    focusOutline: 'focus-visible:outline-brand-sky',
+    brandTitle: 'text-white',
+    brandSubtitle: 'text-neutral-300 dark:text-neutral-400',
+    navActive: 'bg-white/15 text-white dark:bg-neutral-800 dark:text-brand-sky',
+    navInactive: 'text-neutral-200 hover:bg-white/10 hover:text-white dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white',
+    mobileNavInactive: 'text-neutral-200 hover:bg-white/10 hover:text-white dark:text-neutral-200 dark:hover:bg-neutral-800 dark:hover:text-white',
+    themeBtn: 'text-neutral-200 hover:bg-white/10 hover:text-white dark:bg-transparent dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white',
+    supportBtn: 'border-error-400/30 bg-error-900/40 text-error-200 hover:border-error-400/50 hover:bg-error-900/60 dark:border-error-800 dark:bg-error-900/40 dark:text-error-300 dark:hover:bg-error-900/60',
+    userAreaDesktop: 'border-white/20 bg-white/10 text-white hover:border-brand-sky hover:bg-white/15 hover:text-white dark:border-neutral-700 dark:bg-neutral-900 dark:text-white dark:hover:border-brand-sky dark:hover:text-brand-sky',
+    userAreaMobile: 'border-white/20 bg-white/10 text-white hover:border-brand-sky hover:bg-white/15 hover:text-white dark:border-neutral-700 dark:bg-neutral-900 dark:text-white dark:hover:border-brand-sky',
+    userCheckIcon: 'h-4 w-4 text-brand-green dark:text-success-400',
+    mobileMenuBtn: 'border-white/20 bg-white/10 text-white hover:border-brand-sky hover:bg-white/15 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white dark:hover:border-brand-sky',
+    mobileDrawer: 'border-white/10 bg-brand-ink text-white dark:border-neutral-800 dark:bg-neutral-950',
+    mobileDivider: 'border-white/10 dark:border-neutral-800',
+  },
+  default: {
+    header: 'border-b border-neutral-200 bg-white/95 backdrop-blur-md dark:border-neutral-800 dark:bg-neutral-900/95',
+    focusOutline: 'focus-visible:outline-brand-blue',
+    brandTitle: 'text-brand-ink dark:text-white',
+    brandSubtitle: 'text-neutral-600 dark:text-neutral-400',
+    navActive: 'bg-neutral-100 text-brand-blue dark:bg-neutral-800 dark:text-brand-sky',
+    navInactive: 'text-neutral-600 hover:bg-neutral-100 hover:text-brand-ink dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white',
+    mobileNavInactive: 'text-neutral-700 hover:bg-neutral-100 hover:text-brand-ink dark:text-neutral-200 dark:hover:bg-neutral-800 dark:hover:text-white',
+    themeBtn: 'text-neutral-600 hover:bg-neutral-100 hover:text-brand-ink dark:bg-transparent dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white',
+    supportBtn: 'border-error-200 bg-error-50 text-error-700 hover:border-error-300 hover:bg-error-100 dark:border-error-800 dark:bg-error-900/40 dark:text-error-300 dark:hover:bg-error-900/60',
+    userAreaDesktop: 'border-neutral-200 bg-white text-brand-ink hover:border-brand-blue hover:text-brand-blue dark:border-neutral-700 dark:bg-neutral-900 dark:text-white dark:hover:border-brand-sky dark:hover:text-brand-sky',
+    userAreaMobile: 'border-neutral-200 bg-white text-brand-ink hover:border-brand-blue hover:text-brand-blue dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:hover:border-brand-sky',
+    userCheckIcon: 'h-4 w-4 text-success-600 dark:text-success-400',
+    mobileMenuBtn: 'border-neutral-200 bg-white text-brand-ink hover:border-brand-blue hover:text-brand-blue dark:border-neutral-700 dark:bg-neutral-900 dark:text-white dark:hover:border-brand-sky',
+    mobileDrawer: 'border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900',
+    mobileDivider: 'border-neutral-200 dark:border-neutral-800',
+  },
+} as const;
+
 const MainLayout: React.FC = () => {
   const [isDark, setIsDark] = useState<boolean>(getInitialTheme);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const isCalculator = useMatch('/simulador/:slug');
   const location = useLocation();
+  const isHome = location.pathname === '/beta-access';
+  const headerTheme = HEADER_THEMES[isHome ? 'home' : 'default'];
   const { user } = useAuth();
 
   const isAuthenticated = Boolean(user);
@@ -84,17 +123,22 @@ const MainLayout: React.FC = () => {
   return (
     <div className="flex min-h-screen flex-col bg-neutral-50 font-sans text-neutral-900 transition-colors duration-300 dark:bg-neutral-950 dark:text-neutral-100">
       {!isCalculator && (
-        <header className="sticky top-0 z-50 border-b border-neutral-200 bg-white/95 backdrop-blur-md dark:border-neutral-800 dark:bg-neutral-900/95">
+        <header className={`sticky top-0 z-50 transition-colors ${headerTheme.header}`}>
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="hidden h-20 lg:flex lg:items-center lg:justify-between">
               <div className="flex min-w-0 items-center gap-8">
                 <Link
                   to="/beta-access"
-                  className="flex min-w-0 shrink-0 items-center gap-3 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
+                  className={`flex min-w-0 shrink-0 items-center gap-3 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${headerTheme.focusOutline}`}
                 >
                   <img src={logo} alt="Salário do Servidor" className="h-10 w-10 shrink-0 object-contain" />
-                  <span className="min-w-0 text-h4 font-extrabold leading-tight tracking-tight text-brand-ink dark:text-white">
-                    Salário do <span className="gradient-text">Servidor</span>
+                  <span className="flex min-w-0 flex-col">
+                    <span className={`min-w-0 text-h4 font-extrabold leading-tight tracking-tight ${headerTheme.brandTitle}`}>
+                      Salário do <span className="gradient-text">Servidor</span>
+                    </span>
+                    <span className={`text-overline leading-tight ${headerTheme.brandSubtitle}`}>
+                      Simulador de Holerites
+                    </span>
                   </span>
                 </Link>
 
@@ -106,10 +150,8 @@ const MainLayout: React.FC = () => {
                         key={item.to}
                         to={item.to}
                         aria-current={active ? 'page' : undefined}
-                        className={`rounded-full px-4 py-2 text-body font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue ${
-                          active
-                            ? 'bg-neutral-100 text-brand-blue dark:bg-neutral-800 dark:text-brand-sky'
-                            : 'text-neutral-600 hover:bg-neutral-100 hover:text-brand-ink dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white'
+                        className={`rounded-full px-4 py-2 text-body font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${headerTheme.focusOutline} ${
+                          active ? headerTheme.navActive : headerTheme.navInactive
                         }`}
                       >
                         {item.label}
@@ -124,14 +166,14 @@ const MainLayout: React.FC = () => {
                   type="button"
                   onClick={toggleTheme}
                   aria-label={isDark ? 'Ativar tema claro' : 'Ativar tema escuro'}
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-brand-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue dark:bg-transparent dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white"
+                  className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${headerTheme.focusOutline} ${headerTheme.themeBtn}`}
                 >
                   {isDark ? <Sun className="h-5 w-5" aria-hidden="true" /> : <Moon className="h-5 w-5" aria-hidden="true" />}
                 </button>
 
                 <Link
                   to="/apoiar"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-error-200 bg-error-50 px-4 py-2 text-body font-semibold text-error-700 transition-colors hover:border-error-300 hover:bg-error-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue dark:border-error-800 dark:bg-error-900/40 dark:text-error-300 dark:hover:bg-error-900/60"
+                  className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2 text-body font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${headerTheme.focusOutline} ${headerTheme.supportBtn}`}
                 >
                   <Heart className="h-4 w-4" aria-hidden="true" />
                   <span>Apoiar</span>
@@ -139,11 +181,9 @@ const MainLayout: React.FC = () => {
 
                 <Link
                   to={userAreaPath}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-neutral-200 bg-white px-4 py-2 text-body font-semibold text-brand-ink transition-colors hover:border-brand-blue hover:text-brand-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue dark:border-neutral-700 dark:bg-neutral-900 dark:text-white dark:hover:border-brand-sky dark:hover:text-brand-sky"
+                  className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2 text-body font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${headerTheme.focusOutline} ${headerTheme.userAreaDesktop}`}
                 >
-                  {isAuthenticated && (
-                    <UserCheck className="h-4 w-4 text-success-600 dark:text-success-400" aria-hidden="true" />
-                  )}
+                  {isAuthenticated && <UserCheck className={headerTheme.userCheckIcon} aria-hidden="true" />}
                   <span>Minha Área</span>
                 </Link>
               </div>
@@ -152,11 +192,16 @@ const MainLayout: React.FC = () => {
             <div className="flex min-h-16 items-center justify-between gap-2 py-2 lg:hidden">
               <Link
                 to="/beta-access"
-                className="flex min-w-0 items-center gap-2.5 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
+                className={`flex min-w-0 items-center gap-2.5 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${headerTheme.focusOutline}`}
               >
                 <img src={logo} alt="Salário do Servidor" className="h-9 w-9 shrink-0 object-contain" />
-                <span className="truncate text-h4 font-extrabold leading-tight tracking-tight text-brand-ink dark:text-white">
-                  Salário do <span className="gradient-text">Servidor</span>
+                <span className="flex min-w-0 flex-col">
+                  <span className={`truncate text-h4 font-extrabold leading-tight tracking-tight ${headerTheme.brandTitle}`}>
+                    Salário do <span className="gradient-text">Servidor</span>
+                  </span>
+                  <span className={`truncate text-overline leading-tight ${headerTheme.brandSubtitle}`}>
+                    Simulador de Holerites
+                  </span>
                 </span>
               </Link>
 
@@ -165,7 +210,7 @@ const MainLayout: React.FC = () => {
                   type="button"
                   onClick={toggleTheme}
                   aria-label={isDark ? 'Ativar tema claro' : 'Ativar tema escuro'}
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-brand-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue dark:bg-transparent dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white"
+                  className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${headerTheme.focusOutline} ${headerTheme.themeBtn}`}
                 >
                   {isDark ? <Sun className="h-5 w-5" aria-hidden="true" /> : <Moon className="h-5 w-5" aria-hidden="true" />}
                 </button>
@@ -176,7 +221,7 @@ const MainLayout: React.FC = () => {
                   aria-expanded={mobileMenuOpen}
                   aria-controls="mobile-site-nav"
                   aria-label={mobileMenuOpen ? 'Fechar menu de navegação' : 'Abrir menu de navegação'}
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-neutral-200 bg-white text-brand-ink transition-colors hover:border-brand-blue hover:text-brand-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-blue dark:border-neutral-700 dark:bg-neutral-900 dark:text-white dark:hover:border-brand-sky"
+                  className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border transition-colors focus-visible:outline focus-visible:outline-2 ${headerTheme.focusOutline} ${headerTheme.mobileMenuBtn}`}
                 >
                   {mobileMenuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
                 </button>
@@ -185,10 +230,7 @@ const MainLayout: React.FC = () => {
           </div>
 
           {mobileMenuOpen && (
-            <div
-              id="mobile-site-nav"
-              className="border-t border-neutral-200 bg-white px-4 pt-3 pb-5 dark:border-neutral-800 dark:bg-neutral-900 lg:hidden"
-            >
+            <div id="mobile-site-nav" className={`border-t px-4 pt-3 pb-5 lg:hidden ${headerTheme.mobileDrawer}`}>
               <nav aria-label="Navegação principal mobile" className="flex flex-col gap-1">
                 {NAV_ITEMS.map((item) => {
                   const active = isNavItemActive(item);
@@ -198,9 +240,7 @@ const MainLayout: React.FC = () => {
                       to={item.to}
                       aria-current={active ? 'page' : undefined}
                       className={`inline-flex min-h-11 items-center rounded-xl px-3 text-body-lg font-semibold transition-colors ${
-                        active
-                          ? 'bg-neutral-100 text-brand-blue dark:bg-neutral-800 dark:text-brand-sky'
-                          : 'text-neutral-700 hover:bg-neutral-100 hover:text-brand-ink dark:text-neutral-200 dark:hover:bg-neutral-800 dark:hover:text-white'
+                        active ? headerTheme.navActive : headerTheme.mobileNavInactive
                       }`}
                     >
                       {item.label}
@@ -209,20 +249,18 @@ const MainLayout: React.FC = () => {
                 })}
               </nav>
 
-              <div className="mt-4 grid grid-cols-2 gap-2.5 border-t border-neutral-200 pt-4 dark:border-neutral-800">
+              <div className={`mt-4 grid grid-cols-2 gap-2.5 border-t pt-4 ${headerTheme.mobileDivider}`}>
                 <Link
                   to={userAreaPath}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-neutral-200 bg-white px-4 py-2 text-body font-semibold text-brand-ink transition-colors hover:border-brand-blue hover:text-brand-blue dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:hover:border-brand-sky"
+                  className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-4 py-2 text-body font-semibold transition-colors ${headerTheme.userAreaMobile}`}
                 >
-                  {isAuthenticated && (
-                    <UserCheck className="h-4 w-4 text-success-600 dark:text-success-400" aria-hidden="true" />
-                  )}
+                  {isAuthenticated && <UserCheck className={headerTheme.userCheckIcon} aria-hidden="true" />}
                   <span>Minha Área</span>
                 </Link>
 
                 <Link
                   to="/apoiar"
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-error-200 bg-error-50 px-4 py-2 text-body font-semibold text-error-700 transition-colors hover:bg-error-100 dark:border-error-800 dark:bg-error-900/40 dark:text-error-300 dark:hover:bg-error-900/60"
+                  className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-4 py-2 text-body font-semibold transition-colors ${headerTheme.supportBtn}`}
                 >
                   <Heart className="h-4 w-4" aria-hidden="true" />
                   <span>Apoiar</span>
@@ -252,7 +290,7 @@ const MainLayout: React.FC = () => {
                 </span>
               </div>
               <p className="max-w-xs text-body leading-relaxed text-neutral-300">
-                Simulador independente para entender a composição da remuneração no serviço público brasileiro, rubrica por rubrica.
+                Simulador especializado em holerites e contracheques do serviço público brasileiro, detalhando créditos, descontos e valor líquido rubrica por rubrica.
               </p>
             </div>
 
