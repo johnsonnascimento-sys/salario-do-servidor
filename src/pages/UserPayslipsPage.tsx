@@ -1,11 +1,33 @@
 ﻿import React, { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowDown, ArrowUp, ArrowUpDown, Copy, Edit3, Eye, FileDown, FileSpreadsheet, Search, Trash2 } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  Building2,
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Edit3,
+  Eye,
+  FileDown,
+  FileSpreadsheet,
+  FileText,
+  Filter,
+  Plus,
+  RotateCcw,
+  Search,
+  Trash2,
+} from 'lucide-react';
 import { useUserPayslips } from '../hooks/user/useUserPayslips';
 import { formatCurrency } from '../utils/calculations';
 import { exportToExcel, exportToPDF } from '../services/exportService';
-import { CalculatorState } from '../types';
-import { PayslipListFilters, PayslipSortField, UserPayslip } from '../types/user';
+import type { CalculatorState } from '../types';
+import type { PayslipListFilters, PayslipSortField, UserPayslip } from '../types/user';
+
+const ROW_ACTION_BTN_CLASS =
+  'p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white hover:bg-neutral-100 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary-500';
 
 export default function UserPayslipsPage() {
   const navigate = useNavigate();
@@ -32,13 +54,30 @@ export default function UserPayslipsPage() {
     return Array.from<number>(years).sort((a, b) => b - a);
   }, [result.data]);
 
-  const handleFilter = async () => {
+  const hasActiveFilterInputs = Boolean(query.trim() || year || month.trim());
+  const totalPages = Math.max(1, Math.ceil(result.count / result.pageSize));
+
+  const handleFilter = async (event?: React.FormEvent) => {
+    event?.preventDefault();
     await reloadList({
       page: 1,
       pageSize: result.pageSize,
       query,
       year: year ? Number(year) : undefined,
       month: month || undefined,
+    });
+  };
+
+  const handleClearFilters = async () => {
+    setQuery('');
+    setYear('');
+    setMonth('');
+    await reloadList({
+      page: 1,
+      pageSize: result.pageSize,
+      query: '',
+      year: undefined,
+      month: undefined,
     });
   };
 
@@ -62,14 +101,14 @@ export default function UserPayslipsPage() {
       <th
         scope="col"
         aria-sort={active ? (ascending ? 'ascending' : 'descending') : 'none'}
-        className={`px-4 py-3 text-body-xs uppercase tracking-widest text-neutral-500 ${right ? 'text-right' : 'text-left'}`}
+        className={`px-4 py-3.5 text-overline text-neutral-500 dark:text-neutral-400 ${right ? 'text-right' : 'text-left'}`}
       >
         <button
           type="button"
           onClick={() => handleSort(field)}
           disabled={loading}
           aria-label={`Ordenar por ${label}, ${active && ascending ? 'decrescente' : 'crescente'}`}
-          className={`inline-flex items-center gap-2 rounded uppercase tracking-widest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary-500 disabled:opacity-50 ${right ? 'justify-end' : ''} ${active ? 'text-secondary-600 dark:text-secondary-400' : ''}`}
+          className={`inline-flex items-center gap-1.5 rounded-lg px-1 py-0.5 uppercase tracking-widest transition-colors hover:text-neutral-900 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary-500 disabled:opacity-50 ${right ? 'justify-end' : ''} ${active ? 'text-secondary-600 dark:text-secondary-400' : ''}`}
         >
           {label}<Icon size={14} aria-hidden="true" className="shrink-0" />
         </button>
@@ -126,119 +165,276 @@ export default function UserPayslipsPage() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-10 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-h3 font-bold text-neutral-900 dark:text-neutral-100">Meus Holerites</h1>
-          <p className="text-neutral-500 dark:text-neutral-300 text-body">Gerencie snapshots da calculadora e exporte quando quiser.</p>
-        </div>
-        <Link
-          to="/simulador/jmu"
-          state={{ startBlank: true }}
-          className="rounded-xl bg-secondary-600 text-white px-4 py-2 font-semibold"
-        >
-          Nova simulação
-        </Link>
-      </div>
+    <div className="min-h-screen bg-neutral-50 dark:bg-neutral-950 pb-16">
+      <header className="relative bg-brand-ink text-white dark:bg-neutral-950">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-body-xs text-neutral-300 mb-4">
+            <Link
+              to="/minha-area"
+              className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky rounded"
+            >
+              Minha Área
+            </Link>
+            <ChevronRight size={14} aria-hidden="true" className="text-neutral-500" />
+            <span className="text-white font-semibold">Meus Holerites</span>
+          </nav>
 
-      <div className="rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 p-4 grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div className="md:col-span-2">
-          <label className="text-body-xs text-neutral-500">Buscar</label>
-          <div className="mt-1 relative">
-            <Search size={16} className="absolute left-3 top-3 text-neutral-400" />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} className="w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 pl-9 p-2" />
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div className="space-y-2.5 max-w-2xl">
+              <div className="flex flex-wrap items-center gap-3">
+                <h1 className="text-h2 sm:text-h1 font-extrabold tracking-tight text-white">
+                  Meus Holerites
+                </h1>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-sky/40 bg-brand-blue/20 px-3 py-1 text-body-xs font-semibold text-white">
+                  <FileText size={13} aria-hidden="true" className="text-brand-sky" />
+                  <span className="font-mono tabular-nums">{result.count}</span>
+                  <span>{result.count === 1 ? 'registro' : 'registros'}</span>
+                </span>
+              </div>
+              <p className="text-body sm:text-body-lg text-neutral-300">
+                Gerencie seus contracheques salvos, filtre por competência e exporte demonstrativos em PDF ou Excel a qualquer momento.
+              </p>
+            </div>
+
+            <Link
+              to="/beta-access#simulators"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-blue via-brand-sky to-brand-teal px-5 py-3 text-body font-bold text-white shadow-lg shadow-brand-blue/25 transition-all hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky shrink-0"
+            >
+              <Plus size={16} aria-hidden="true" />
+              Nova simulação
+            </Link>
           </div>
         </div>
-        <div>
-          <label className="text-body-xs text-neutral-500">Ano</label>
-          <select value={year} onChange={(e) => setYear(e.target.value)} className="mt-1 w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 p-2">
-            <option value="">Todos</option>
-            {yearOptions.map((y) => <option key={y} value={y}>{y}</option>)}
-          </select>
-        </div>
-        <div>
-          <label className="text-body-xs text-neutral-500">Mês</label>
-          <input value={month} onChange={(e) => setMonth(e.target.value.toUpperCase())} placeholder="MARÇO" className="mt-1 w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 p-2" />
-        </div>
-        <div className="md:col-span-4">
-          <button onClick={handleFilter} disabled={loading} className="rounded-xl border border-neutral-300 dark:border-neutral-700 px-4 py-2 text-body-xs font-semibold disabled:opacity-50">Aplicar filtros</button>
-        </div>
-      </div>
+        <div className="h-1 w-full bg-gradient-to-r from-brand-blue via-brand-sky to-brand-green" />
+      </header>
 
-      {error && <div className="text-error-600">{error}</div>}
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 space-y-6">
+        <form
+          onSubmit={handleFilter}
+          className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-5 shadow-card space-y-4"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-label uppercase tracking-wider text-neutral-700 dark:text-neutral-200">
+              <Filter size={15} aria-hidden="true" className="text-secondary-600 dark:text-secondary-400" />
+              <span>Filtrar contracheques</span>
+            </div>
+            {hasActiveFilterInputs && (
+              <button
+                type="button"
+                onClick={handleClearFilters}
+                disabled={loading}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-transparent hover:bg-neutral-100 dark:bg-transparent dark:hover:bg-neutral-800 px-2.5 py-1 text-body-xs font-semibold text-neutral-600 dark:text-neutral-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary-500 disabled:opacity-50"
+              >
+                <RotateCcw size={13} aria-hidden="true" />
+                Limpar
+              </button>
+            )}
+          </div>
 
-      <div className="rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 overflow-x-auto">
-        <table className="min-w-full">
-          <thead className="bg-neutral-50 dark:bg-neutral-800">
-            <tr>
-              {renderSortHeader('Título', 'title')}
-              {renderSortHeader('Referência', 'reference')}
-              {renderSortHeader('Órgão', 'agency_name')}
-              {renderSortHeader('Líquido', 'liquido', true)}
-              <th className="px-4 py-3 text-right text-body-xs uppercase tracking-widest text-neutral-500">Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              <tr><td colSpan={5} className="px-4 py-8 text-center text-neutral-500">Carregando...</td></tr>
-            ) : result.data.length === 0 ? (
-              <tr><td colSpan={5} className="px-4 py-8 text-center text-neutral-500">Nenhum holerite salvo.</td></tr>
-            ) : result.data.map((item) => (
-              <tr key={item.id} className="border-t border-neutral-100 dark:border-neutral-800">
-                <td className="px-4 py-3">
-                  <div className="font-semibold text-neutral-900 dark:text-neutral-100">{item.title}</div>
-                  {item.notes && <div className="text-body-xs text-neutral-500 truncate max-w-xs">{item.notes}</div>}
-                </td>
-                <td className="px-4 py-3 text-body text-neutral-700 dark:text-neutral-300">{item.month_ref}/{item.year_ref}</td>
-                <td className="px-4 py-3 text-body text-neutral-700 dark:text-neutral-300">{item.agency_name}</td>
-                <td className="px-4 py-3 text-right font-bold">{formatCurrency(item.liquido)}</td>
-                <td className="px-4 py-3">
-                  <div className="flex items-center justify-end gap-2">
-                    <button onClick={() => navigate(`/minha-area/holerites/${item.id}`)} className="p-2 rounded-lg border border-neutral-300 dark:border-neutral-700" title="Detalhes"><Eye size={14} /></button>
-                    <button onClick={() => handleExport(item, 'pdf')} className="p-2 rounded-lg border border-neutral-300 dark:border-neutral-700" title="Exportar PDF"><FileDown size={14} /></button>
-                    <button onClick={() => handleExport(item, 'excel')} className="p-2 rounded-lg border border-neutral-300 dark:border-neutral-700" title="Exportar Excel"><FileSpreadsheet size={14} /></button>
-                    <button onClick={() => handleDuplicate(item)} className="p-2 rounded-lg border border-neutral-300 dark:border-neutral-700" title="Duplicar"><Copy size={14} /></button>
-                    <button
-                      onClick={() => navigate(`/simulador/${item.agency_slug}?editPayslipId=${item.id}`, {
-                        state: { editPayslipId: item.id },
-                      })}
-                      className="p-2 rounded-lg border border-neutral-300 dark:border-neutral-700"
-                      title="Editar"
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+            <div className="md:col-span-6">
+              <label htmlFor="payslips-search" className="block text-body-xs font-semibold text-neutral-600 dark:text-neutral-300 mb-1.5">
+                Buscar
+              </label>
+              <div className="relative">
+                <Search size={16} aria-hidden="true" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400" />
+                <input
+                  id="payslips-search"
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Título, órgão ou observações..."
+                  className="w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white placeholder-neutral-400 pl-10 pr-3.5 py-2.5 text-body focus:outline-none focus:ring-2 focus:ring-secondary-500 focus:border-transparent"
+                />
+              </div>
+            </div>
+
+            <div className="md:col-span-2">
+              <label htmlFor="payslips-year" className="block text-body-xs font-semibold text-neutral-600 dark:text-neutral-300 mb-1.5">
+                Ano
+              </label>
+              <select
+                id="payslips-year"
+                value={year}
+                onChange={(e) => setYear(e.target.value)}
+                className="w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white px-3.5 py-2.5 text-body focus:outline-none focus:ring-2 focus:ring-secondary-500 focus:border-transparent"
+              >
+                <option value="">Todos</option>
+                {yearOptions.map((y) => <option key={y} value={y}>{y}</option>)}
+              </select>
+            </div>
+
+            <div className="md:col-span-2">
+              <label htmlFor="payslips-month" className="block text-body-xs font-semibold text-neutral-600 dark:text-neutral-300 mb-1.5">
+                Mês
+              </label>
+              <input
+                id="payslips-month"
+                type="text"
+                value={month}
+                onChange={(e) => setMonth(e.target.value.toUpperCase())}
+                placeholder="MARÇO"
+                className="w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white placeholder-neutral-400 px-3.5 py-2.5 text-body focus:outline-none focus:ring-2 focus:ring-secondary-500 focus:border-transparent"
+              />
+            </div>
+
+            <div className="md:col-span-2">
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-secondary-600 hover:bg-secondary-700 text-white px-4 py-2.5 text-body font-semibold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary-500 disabled:opacity-50"
+              >
+                Aplicar filtros
+              </button>
+            </div>
+          </div>
+        </form>
+
+        {error && (
+          <div
+            role="alert"
+            className="rounded-xl border border-error-300 dark:border-error-700 bg-error-50 dark:bg-error-900/20 px-4 py-3 text-body text-error-700 dark:text-error-300"
+          >
+            {error}
+          </div>
+        )}
+
+        <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-card overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="min-w-full border-collapse">
+              <thead className="bg-neutral-50 dark:bg-neutral-800 border-b border-neutral-200 dark:border-neutral-800">
+                <tr>
+                  {renderSortHeader('Título', 'title')}
+                  {renderSortHeader('Referência', 'reference')}
+                  {renderSortHeader('Órgão', 'agency_name')}
+                  {renderSortHeader('Líquido', 'liquido', true)}
+                  <th scope="col" className="px-4 py-3.5 text-right text-overline text-neutral-500 dark:text-neutral-400">Ações</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
+                {loading ? (
+                  <tr>
+                    <td colSpan={5} className="px-4 py-12 text-center text-body text-neutral-500 dark:text-neutral-400">
+                      Carregando holerites...
+                    </td>
+                  </tr>
+                ) : result.data.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="px-4 py-12 text-center">
+                      <div className="flex flex-col items-center gap-2 text-neutral-500 dark:text-neutral-400">
+                        <FileText size={28} aria-hidden="true" className="text-neutral-400 dark:text-neutral-500" />
+                        <p className="text-body font-semibold text-neutral-700 dark:text-neutral-200">
+                          Nenhum holerite salvo.
+                        </p>
+                        <p className="text-body-xs text-neutral-500 dark:text-neutral-400">
+                          Ajuste os filtros ou inicie uma nova simulação para salvar seu primeiro contracheque.
+                        </p>
+                      </div>
+                    </td>
+                  </tr>
+                ) : result.data.map((item) => {
+                  const rowActions = [
+                    { label: `Ver detalhes de ${item.title}`, title: 'Detalhes', Icon: Eye, onClick: () => navigate(`/minha-area/holerites/${item.id}`) },
+                    { label: `Exportar ${item.title} em PDF`, title: 'Exportar PDF', Icon: FileDown, onClick: () => handleExport(item, 'pdf') },
+                    { label: `Exportar ${item.title} em Excel`, title: 'Exportar Excel', Icon: FileSpreadsheet, onClick: () => handleExport(item, 'excel') },
+                    { label: `Duplicar ${item.title}`, title: 'Duplicar', Icon: Copy, onClick: () => handleDuplicate(item) },
+                    {
+                      label: `Editar ${item.title} na calculadora`,
+                      title: 'Editar',
+                      Icon: Edit3,
+                      onClick: () => navigate(`/simulador/${item.agency_slug}?editPayslipId=${item.id}`, { state: { editPayslipId: item.id } }),
+                    },
+                  ];
+
+                  return (
+                    <tr
+                      key={item.id}
+                      className="bg-white hover:bg-neutral-50 dark:bg-neutral-900 dark:hover:bg-neutral-800/60 transition-colors"
                     >
-                      <Edit3 size={14} />
-                    </button>
-                    <button onClick={() => handleDelete(item.id)} className="p-2 rounded-lg border border-error-300 text-error-600" title="Excluir"><Trash2 size={14} /></button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                      <td className="px-4 py-3.5 align-middle">
+                        <Link
+                          to={`/minha-area/holerites/${item.id}`}
+                          className="font-semibold text-body text-neutral-900 dark:text-white hover:text-secondary-600 dark:hover:text-secondary-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary-500 rounded"
+                        >
+                          {item.title}
+                        </Link>
+                        {item.notes && (
+                          <p className="text-body-xs text-neutral-500 dark:text-neutral-400 truncate max-w-xs mt-0.5">
+                            {item.notes}
+                          </p>
+                        )}
+                      </td>
+                      <td className="px-4 py-3.5 align-middle whitespace-nowrap">
+                        <span className="inline-flex items-center gap-1.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 px-2.5 py-1 text-body-xs font-semibold text-neutral-700 dark:text-neutral-200 font-mono tabular-nums">
+                          <Calendar size={12} aria-hidden="true" className="text-neutral-500 dark:text-neutral-400" />
+                          {item.month_ref}/{item.year_ref}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3.5 align-middle">
+                        <span className="inline-flex items-center gap-1.5 text-body text-neutral-700 dark:text-neutral-300">
+                          <Building2 size={14} aria-hidden="true" className="text-neutral-400 shrink-0" />
+                          {item.agency_name}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3.5 align-middle text-right whitespace-nowrap">
+                        <span className="font-mono tabular-nums text-body font-bold text-neutral-900 dark:text-white">
+                          {formatCurrency(item.liquido)}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3.5 align-middle">
+                        <div className="flex items-center justify-end gap-1.5">
+                          {rowActions.map(({ label, title: actionTitle, Icon, onClick }) => (
+                            <button key={actionTitle} type="button" onClick={onClick} aria-label={label} title={actionTitle} className={ROW_ACTION_BTN_CLASS}>
+                              <Icon size={14} aria-hidden="true" />
+                            </button>
+                          ))}
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(item.id)}
+                            aria-label={`Excluir ${item.title}`}
+                            title="Excluir"
+                            className="p-2 rounded-lg border border-error-200 dark:border-error-800 bg-white dark:bg-neutral-800 text-error-600 dark:text-error-400 hover:bg-error-50 dark:hover:bg-error-900/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error-500"
+                          >
+                            <Trash2 size={14} aria-hidden="true" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
 
-      <div className="flex items-center justify-between">
-        <p className="text-body-xs text-neutral-500">
-          Página {result.page} de {Math.max(1, Math.ceil(result.count / result.pageSize))} ({result.count} registro(s))
-        </p>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => handlePageChange(result.page - 1)}
-            disabled={loading || result.page <= 1}
-            className="rounded-lg border border-neutral-300 dark:border-neutral-700 px-3 py-1 text-body-xs disabled:opacity-50"
-          >
-            Anterior
-          </button>
-          <button
-            type="button"
-            onClick={() => handlePageChange(result.page + 1)}
-            disabled={loading || result.page >= Math.max(1, Math.ceil(result.count / result.pageSize))}
-            className="rounded-lg border border-neutral-300 dark:border-neutral-700 px-3 py-1 text-body-xs disabled:opacity-50"
-          >
-            Próxima
-          </button>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 px-4 py-3.5">
+            <p className="text-body-xs text-neutral-600 dark:text-neutral-300">
+              Página <span className="font-mono tabular-nums font-semibold">{result.page}</span> de{' '}
+              <span className="font-mono tabular-nums font-semibold">{totalPages}</span>{' '}
+              (<span className="font-mono tabular-nums">{result.count}</span> {result.count === 1 ? 'registro' : 'registros'})
+            </p>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => handlePageChange(result.page - 1)}
+                disabled={loading || result.page <= 1}
+                className="inline-flex items-center gap-1 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white hover:bg-neutral-100 dark:bg-neutral-800 dark:hover:bg-neutral-700 px-3 py-1.5 text-body-xs font-semibold text-neutral-700 dark:text-neutral-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary-500 disabled:opacity-50"
+              >
+                <ChevronLeft size={14} aria-hidden="true" />
+                Anterior
+              </button>
+              <button
+                type="button"
+                onClick={() => handlePageChange(result.page + 1)}
+                disabled={loading || result.page >= totalPages}
+                className="inline-flex items-center gap-1 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white hover:bg-neutral-100 dark:bg-neutral-800 dark:hover:bg-neutral-700 px-3 py-1.5 text-body-xs font-semibold text-neutral-700 dark:text-neutral-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary-500 disabled:opacity-50"
+              >
+                Próxima
+                <ChevronRight size={14} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }
