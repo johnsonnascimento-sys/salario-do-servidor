@@ -1,12 +1,18 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowDown, ArrowRight, Calculator, CalendarRange, FileSpreadsheet } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowRight,
+  Calculator,
+  CalendarRange,
+  FileSpreadsheet,
+} from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { PublicOrgCatalogItem } from '../../types';
 import { PayslipSpecimen } from './PayslipSpecimen';
 import './home-hero.css';
 
-interface HomeHeroProps {
+export interface HomeHeroProps {
   onChooseOrg: () => void;
   onHowItWorks: () => void;
   catalogItems: PublicOrgCatalogItem[];
@@ -22,22 +28,25 @@ interface HeroPillar {
 
 const HERO_PILLARS: HeroPillar[] = [
   {
-    title: 'Folha e encargos',
-    description: 'Vencimento, gratificações, adicionais, vantagens pessoais, previdência e imposto de renda.',
+    title: 'Conferência de rubricas do contracheque',
+    description:
+      'Vencimento, gratificações, adicionais, vantagens pessoais, previdência e imposto de renda item a item.',
     icon: Calculator,
-    badgeClass: 'bg-secondary-50 text-brand-blue dark:bg-secondary-950/60 dark:text-brand-sky',
+    badgeClass: 'border border-brand-sky/30 bg-brand-sky/15 text-brand-sky',
   },
   {
-    title: 'Verbas eventuais',
-    description: '13º salário, férias, diárias, horas extras, adicional noturno e substituição de função.',
+    title: '13º, férias, HE, noturno, diárias e substituições',
+    description:
+      'Simule verbas eventuais, serviço extraordinário, adicional noturno, diárias de viagem e substituição de função.',
     icon: CalendarRange,
-    badgeClass: 'bg-info-50 text-info-700 dark:bg-info-900/40 dark:text-brand-sky',
+    badgeClass: 'border border-brand-teal/30 bg-brand-teal/15 text-brand-teal',
   },
   {
-    title: 'Exportação e histórico',
-    description: 'Demonstrativo em PDF e Excel, além de holerites salvos por competência na Minha Área.',
+    title: 'Exportação PDF/Excel e histórico por competência',
+    description:
+      'Gere demonstrativos em PDF e planilha Excel e acompanhe seus holerites salvos por competência na Minha Área.',
     icon: FileSpreadsheet,
-    badgeClass: 'bg-success-50 text-success-700 dark:bg-success-900/40 dark:text-brand-green',
+    badgeClass: 'border border-brand-green/30 bg-brand-green/15 text-brand-green',
   },
 ];
 
@@ -53,58 +62,63 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
   const showCatalogJump = catalogItems.length > quickAccessOrgs.length;
 
   return (
-    <section className="relative overflow-hidden bg-neutral-50 dark:bg-neutral-950">
+    <section className="relative overflow-hidden bg-brand-ink text-white dark:bg-neutral-950">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 select-none">
+        <div className="home-hero__stage-glow absolute inset-0 opacity-70" />
+      </div>
+
       <div className="relative z-10 mx-auto max-w-7xl px-4 pt-8 pb-10 sm:px-6 lg:px-8 lg:pt-12 lg:pb-12">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="text-left lg:col-span-6">
-            <div className="flex items-center gap-3">
+            <div className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 backdrop-blur-sm dark:border-white/15 dark:bg-neutral-800/50">
               <span
                 aria-hidden="true"
-                className="h-1.5 w-7 shrink-0 rounded-full bg-gradient-to-r from-brand-blue via-brand-sky to-brand-green"
+                className="h-2 w-2 shrink-0 rounded-full bg-gradient-to-r from-brand-sky to-brand-green"
               />
-              <p className="text-body font-semibold text-brand-blue dark:text-brand-sky">
-                Simulador de remuneração do servidor público
+              <p className="text-caption font-semibold text-neutral-100">
+                Simulador especializado em holerites e contracheques
               </p>
             </div>
 
-            <h1 className="mt-4 text-display-lg font-extrabold tracking-tight text-brand-ink dark:text-white md:text-display-xl">
-              Do bruto ao líquido, rubrica por rubrica.
+            <h1 className="mt-5 text-display-lg font-extrabold tracking-tight text-white md:text-display-xl">
+              Simule seu holerite e contracheque,{' '}
+              <span className="text-brand-sky">rubrica por rubrica.</span>
             </h1>
 
-            <p className="mt-4 max-w-xl text-body-xl leading-relaxed text-neutral-600 dark:text-neutral-300">
-              Escolha o órgão, informe cargo, padrão e vantagens e veja cada crédito e cada desconto com as regras vigentes na competência escolhida.
+            <p className="mt-5 max-w-xl text-body-xl leading-relaxed text-neutral-300">
+              Feito exclusivamente para servidores públicos conferirem cada crédito, desconto e valor líquido pelas regras vigentes do órgão na competência escolhida.
             </p>
 
-            <div className="mt-6 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-5">
+            <div className="mt-7 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
               <button
                 type="button"
                 onClick={onChooseOrg}
-                className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full bg-brand-blue px-7 py-3.5 text-body-lg font-bold text-white transition-colors hover:bg-brand-blue-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
+                className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full bg-brand-blue px-7 py-3.5 text-body-lg font-bold text-white shadow-lg transition-colors hover:bg-brand-blue-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sky"
               >
-                <span>Escolher meu órgão</span>
+                <span>Simular meu holerite</span>
                 <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </button>
 
               <button
                 type="button"
                 onClick={onHowItWorks}
-                className="inline-flex min-h-11 items-center gap-2 rounded-full px-2 text-body-lg font-semibold text-neutral-700 transition-colors hover:text-brand-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue dark:text-neutral-200 dark:hover:text-brand-sky"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 py-3 text-body-lg font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sky dark:border-white/20 dark:bg-neutral-800/50 dark:hover:bg-neutral-800/80"
               >
                 <span>Como o cálculo é feito</span>
                 <ArrowDown className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="mt-7 border-t border-neutral-200 pt-5 dark:border-neutral-800">
+            <div className="mt-8 border-t border-white/10 pt-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-label uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+                <p className="text-overline tracking-wider text-neutral-300">
                   {catalogLoading
                     ? 'Simuladores disponíveis agora'
                     : `Simuladores disponíveis agora (${readyOrgs.length})`}
                 </p>
                 {!catalogLoading && upcomingCount > 0 && (
-                  <span className="text-body text-neutral-500 dark:text-neutral-400">
-                    +{upcomingCount} órgãos no roadmap
+                  <span className="text-caption text-neutral-300">
+                    +{upcomingCount} {upcomingCount === 1 ? 'órgão' : 'órgãos'} no roadmap
                   </span>
                 )}
               </div>
@@ -112,24 +126,29 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
               <div className="mt-3 flex flex-wrap items-center gap-2.5">
                 {catalogLoading && quickAccessOrgs.length === 0 ? (
                   <>
-                    <span className="h-10 w-24 animate-pulse rounded-full bg-neutral-200 dark:bg-neutral-800" />
-                    <span className="h-10 w-28 animate-pulse rounded-full bg-neutral-200 dark:bg-neutral-800" />
+                    <span className="h-10 w-24 animate-pulse rounded-full bg-white/10 dark:bg-neutral-800" />
+                    <span className="h-10 w-28 animate-pulse rounded-full bg-white/10 dark:bg-neutral-800" />
                   </>
                 ) : (
                   quickAccessOrgs.map((item) => (
                     <Link
                       key={item.org_slug}
                       to={`/simulador/${item.org_slug}`}
-                      className="inline-flex min-h-10 items-center gap-2 rounded-full border border-neutral-200 bg-white px-4 py-2 text-body font-bold text-brand-ink transition-colors hover:border-brand-blue hover:text-brand-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-blue dark:border-neutral-700 dark:bg-neutral-900 dark:text-white dark:hover:border-brand-sky dark:hover:text-brand-sky"
+                      className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-body font-bold text-white transition-colors hover:border-brand-sky hover:bg-white/10 hover:text-brand-sky focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-sky dark:border-white/15 dark:bg-neutral-800/50 dark:hover:border-brand-sky dark:hover:bg-neutral-800/80"
                     >
                       <span
                         aria-hidden="true"
                         className={`h-2 w-2 rounded-full ${
-                          item.status === 'beta' ? 'bg-warning-500' : 'bg-success-500'
+                          item.status === 'beta' ? 'bg-warning-400' : 'bg-brand-green'
                         }`}
                       />
                       <span>{item.short_name}</span>
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      {item.status === 'beta' && (
+                        <span className="rounded-full border border-warning-400/30 bg-warning-400/10 px-1.5 py-0.5 text-overline text-warning-300">
+                          Beta
+                        </span>
+                      )}
+                      <ArrowRight className="h-3.5 w-3.5 text-neutral-300" aria-hidden="true" />
                     </Link>
                   ))
                 )}
@@ -138,15 +157,15 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
                   <button
                     type="button"
                     onClick={onChooseOrg}
-                    className="inline-flex min-h-10 items-center rounded-full border border-neutral-300 bg-transparent px-4 py-2 text-body font-semibold text-neutral-600 transition-colors hover:border-brand-blue hover:text-brand-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-blue dark:border-neutral-700 dark:text-neutral-300 dark:hover:border-brand-sky dark:hover:text-brand-sky"
+                    className="inline-flex min-h-10 items-center rounded-full border border-white/15 bg-white/5 px-4 py-2 text-body font-semibold text-neutral-200 transition-colors hover:border-brand-sky hover:text-brand-sky focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-sky dark:border-white/15 dark:bg-neutral-800/50"
                   >
                     Ver catálogo e próximos órgãos
                   </button>
                 )}
               </div>
 
-              <p className="mt-4 text-body text-neutral-500 dark:text-neutral-400">
-                Gratuito e sem cadastro para simular. Salve seu histórico na Minha Área (acesso beta).
+              <p className="mt-4 text-caption text-neutral-300">
+                Gratuito e sem cadastro · Exportação em PDF e Excel · Histórico na Minha Área (beta)
               </p>
             </div>
           </div>
@@ -165,13 +184,13 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
           </div>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-4 border-t border-neutral-200 pt-8 dark:border-neutral-800 md:grid-cols-3 md:gap-6">
+        <div className="mt-10 grid grid-cols-1 gap-4 border-t border-white/10 pt-8 md:grid-cols-3 md:gap-6">
           {HERO_PILLARS.map((pillar) => {
             const Icon = pillar.icon;
             return (
               <div
                 key={pillar.title}
-                className="flex items-start gap-3.5 rounded-2xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900"
+                className="flex items-start gap-3.5 rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm dark:border-white/10 dark:bg-neutral-900/60"
               >
                 <span
                   aria-hidden="true"
@@ -180,10 +199,10 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
                   <Icon className="h-5 w-5" />
                 </span>
                 <div>
-                  <h2 className="text-body-lg font-bold text-brand-ink dark:text-white">
+                  <h2 className="text-body-lg font-bold text-white">
                     {pillar.title}
                   </h2>
-                  <p className="mt-1 text-body text-neutral-600 dark:text-neutral-300">
+                  <p className="mt-1 text-body text-neutral-300">
                     {pillar.description}
                   </p>
                 </div>
@@ -195,7 +214,7 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
 
       <div
         aria-hidden="true"
-        className="h-0.5 w-full bg-gradient-to-r from-brand-blue via-brand-sky to-brand-green"
+        className="h-1 w-full bg-gradient-to-r from-brand-blue via-brand-sky to-brand-green"
       />
     </section>
   );
