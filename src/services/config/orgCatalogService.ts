@@ -1,5 +1,6 @@
 import { supabase } from '../../lib/supabase';
 import type { OrgBranchTabId, OrgCatalogStatus, OrgSphere, PublicOrgCatalogItem } from '../../types';
+import { catalogCalculatorGroups } from './catalogCalculatorGroups';
 
 export interface BranchTabDefinition {
   id: OrgBranchTabId;
@@ -251,6 +252,38 @@ export const sortOrgCatalogItems = (items: PublicOrgCatalogItem[]): PublicOrgCat
     return a.org_name.localeCompare(b.org_name, 'pt-BR');
   });
 
+const orgSearchText = (item: PublicOrgCatalogItem): string =>
+  [item.short_name, item.org_name, item.org_slug, item.power_name, item.description, ...(item.search_aliases ?? [])]
+    .filter(Boolean)
+    .join(' ');
+
+function groupCatalogByCalculator(items: PublicOrgCatalogItem[]): PublicOrgCatalogItem[] {
+  const entries = new Map(items.map((item) => [item.org_slug, item]));
+
+  for (const { members, ...group } of catalogCalculatorGroups) {
+    const pendingMembers = members
+      .map((slug) => entries.get(slug))
+      .filter((item): item is PublicOrgCatalogItem => item?.status === 'coming_soon');
+    const representative = entries.get(group.org_slug) ?? pendingMembers[0];
+    if (!representative) continue;
+
+    for (const member of pendingMembers) entries.delete(member.org_slug);
+
+    // As siglas previstas também são pesquisáveis no catálogo estático de contingência.
+    const aliases = members
+      .filter((slug) => !entries.has(slug))
+      .flatMap((slug) => [slug, slug.replace(/([a-z])(?=\d)/, '$1-')]);
+
+    entries.set(group.org_slug, {
+      ...representative,
+      ...group,
+      search_aliases: [...aliases, orgSearchText(representative), ...pendingMembers.map(orgSearchText)],
+    });
+  }
+
+  return sortOrgCatalogItems([...entries.values()]);
+}
+
 export const filterOrgCatalogItems = (
   items: PublicOrgCatalogItem[],
   filters: { query?: string; branch?: OrgBranchTabId }
@@ -266,10 +299,7 @@ export const filterOrgCatalogItems = (
     }
 
     if (!query) return true;
-    const haystack = normalizeSearchText(
-      `${item.short_name} ${item.org_name} ${item.org_slug} ${item.power_name} ${item.description ?? ''}`
-    );
-    return haystack.includes(query);
+    return normalizeSearchText(orgSearchText(item)).includes(query);
   });
 };
 
@@ -279,13 +309,13 @@ export async function listPublicOrgCatalog(): Promise<PublicOrgCatalogItem[]> {
   try {
     const { data, error } = await supabase.from('public_org_catalog').select(CATALOG_COLUMNS);
     if (!error && Array.isArray(data)) {
-      return sortOrgCatalogItems(data.map(normalizeCatalogItem));
+      return groupCatalogByCalculator(data.map(normalizeCatalogItem));
     }
   } catch {
     // A consulta falhou. O catálogo estático mantém a Home disponível.
   }
 
-  return sortOrgCatalogItems(FALLBACK_PUBLIC_ORG_CATALOG);
+  return groupCatalogByCalculator(FALLBACK_PUBLIC_ORG_CATALOG);
 }
 
 export async function getPublicOrgCatalogItem(slug: string): Promise<PublicOrgCatalogItem | null> {

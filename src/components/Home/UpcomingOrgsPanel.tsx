@@ -86,7 +86,7 @@ export const UpcomingOrgsPanel: React.FC<UpcomingOrgsPanelProps> = ({
             </span>
           </div>
           <p className="mt-1 text-body text-neutral-600 dark:text-neutral-300">
-            Órgãos já mapeados no catálogo em preparação normativa. Solicite prioridade para acelerar a liberação do seu órgão.
+            Solicite prioridade para a calculadora que atenderá ao seu órgão.
           </p>
         </div>
 
@@ -169,7 +169,7 @@ export const UpcomingOrgsPanel: React.FC<UpcomingOrgsPanelProps> = ({
                         · {branchLabel}
                       </span>
                     </div>
-                    <p className="truncate text-body text-neutral-600 dark:text-neutral-300" title={item.org_name}>
+                    <p className="break-words text-body text-neutral-600 dark:text-neutral-300">
                       {item.org_name}
                     </p>
                   </div>

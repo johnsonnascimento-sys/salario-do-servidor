@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import React from 'react';
 import { act, create } from 'react-test-renderer';
 import {
@@ -12,6 +12,7 @@ import { resolveOrgCapabilities } from '../src/services/config/orgCapabilities';
 import {
   BRANCH_TABS,
   filterOrgCatalogItems,
+  getPublicOrgCatalogItem,
   listPublicOrgCatalog,
   sortOrgCatalogItems,
 } from '../src/services/config/orgCatalogService';
@@ -132,7 +133,7 @@ test('listPublicOrgCatalog consome public_org_catalog sem selecionar configurati
   const viewQuery = recordedQueries.find((q) => q.table === 'public_org_catalog');
   assert.ok(viewQuery);
   assert.doesNotMatch(viewQuery.selectedColumns, /\bconfiguration\b/);
-  assert.deepEqual(catalog.map((item) => item.org_slug), ['jmu', 'stj', 'mpf']);
+  assert.deepEqual(catalog.map((item) => item.org_slug), ['jmu', 'stj', 'mpu']);
   assert.ok(!catalog.some((item) => item.org_slug === 'executivo-federal'));
   assert.deepEqual(recordedQueries.map(({ table }) => table), ['public_org_catalog']);
 
@@ -142,7 +143,54 @@ test('listPublicOrgCatalog consome public_org_catalog sem selecionar configurati
   tableHandlers.public_org_catalog = () => ({ data: null, error: { message: 'view unavailable' } });
   const fallbackCatalog = await listPublicOrgCatalog();
   assert.ok(fallbackCatalog.some((item) => item.org_slug === 'executivo-federal'));
+  assert.deepEqual(filterOrgCatalogItems(fallbackCatalog, { query: 'TRF-6' }).map((item) => item.org_slug), ['cjf']);
   assert.ok(recordedQueries.every(({ table }) => table === 'public_org_catalog'));
+});
+
+test('catálogo da Home conta calculadoras, encontra órgãos integrantes e prioriza o grupo', async () => {
+  const rows = ['pju', 'mpu', 'legislativo', 'executivo'].flatMap((branch) => {
+    const directory = new URL(`../supabase/catalogs/${branch}/`, import.meta.url);
+    return readdirSync(directory).map((file) =>
+      JSON.parse(readFileSync(new URL(file, directory), 'utf8')) as PublicOrgCatalogItem
+    );
+  });
+  tableHandlers.public_org_catalog = ({ method, eqFilters }) => ({
+    data: method === 'all' ? rows : rows.find((row) => row.org_slug === eqFilters[0]?.value),
+    error: null,
+  });
+
+  const items = await listPublicOrgCatalog();
+  assert.deepEqual(items.filter((item) => item.status === 'active').map((item) => item.org_slug), ['jmu', 'cjf']);
+  assert.deepEqual(items.filter((item) => item.status === 'coming_soon' && ['pju', 'mpu'].includes(item.branch)).map((item) => item.org_slug), [
+    'stf', 'stj', 'cnj', 'tst', 'tse', 'tjdft', 'mpu', 'cnmp',
+  ]);
+  for (const [query, slug] of [
+    ['TRF-6', 'cjf'], ['trt24', 'tst'], ['CSJT', 'tst'], ['TRE-AC', 'tse'],
+    ['tribunal regional eleitoral do acre', 'tse'], ['MPM', 'mpu'], ['MPDFT', 'mpu'],
+  ]) {
+    assert.deepEqual(filterOrgCatalogItems(items, { query }).map((item) => item.org_slug), [slug]);
+  }
+  assert.equal((await getPublicOrgCatalogItem('trf6'))?.status, 'coming_soon');
+
+  let tree!: ReturnType<typeof create>;
+  await act(async () => {
+    tree = create(React.createElement(OrgCatalogSection, { items }));
+  });
+
+  const tabs = tree.root.findAllByProps({ role: 'tab' });
+  assert.deepEqual(tabs.slice(0, 3).map((tab) => tab.findAllByType('span').map((span) => span.children[0])), [
+    ['Todos', '41'], ['Judiciário (PJU)', '6'], ['Ministério Público (MPU)', '2'],
+  ]);
+  const search = tree.root.findByProps({ id: 'org-catalog-search' });
+  await act(async () => { search.props.onChange({ target: { value: 'TRT-24' } }); });
+  const priorityLinks = tree.root.findAllByType('a').filter((link) => link.props.href.startsWith('mailto:'));
+  assert.equal(priorityLinks.length, 1);
+  assert.match(decodeURIComponent(priorityLinks[0].props.href), /Justiça do Trabalho \(TST, CSJT e TRTs\)/);
+
+  await act(async () => { search.props.onChange({ target: { value: 'TRF-6' } }); });
+  assert.ok(tree.root.findByProps({ href: '/simulador/cjf' }));
+  assert.equal(tree.root.findAllByType('a').filter((link) => link.props.href.startsWith('mailto:')).length, 0);
+  await act(async () => { tree.unmount(); });
 });
 
 test('ordenação, busca sem acento e abas por Poder/Ramo escalam para 300 órgãos', () => {

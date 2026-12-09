@@ -14,4 +14,5 @@ export interface PublicOrgCatalogItem {
   status: OrgCatalogStatus;
   description?: string | null;
   display_order: number;
+  search_aliases?: string[];
 }
