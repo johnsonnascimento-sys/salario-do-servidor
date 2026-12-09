@@ -2,7 +2,7 @@ import { specificCreditAmountsFromState, specificCreditParts } from '../../../ut
 import React from 'react';
 import type { CalculatorState, CourtConfig } from '../../../types';
 import type { OccupationalPayEntry, OccupationalPayInput, OccupationalTax } from '../../../types/occupationalPay';
-import { buildOccupationalComposicaoBase, OCCUPATIONAL_LABELS, occupationalConfirmationKey, occupationalRraKey, usesCjfOccupationalRule } from '../../../services/agency/engine/modules/occupationalPayCalculations';
+import { activeOccupationalPeriodicReferences, buildOccupationalComposicaoBase, OCCUPATIONAL_LABELS, occupationalConfirmationKey, occupationalPeriodicReferenceKey, occupationalPeriodicReferenceLabels, occupationalRraKey, usesCjfOccupationalRule } from '../../../services/agency/engine/modules/occupationalPayCalculations';
 import { OccupationalBaseCustomizer, OccupationalBaseCustomizerButton } from './OccupationalBaseCustomizer';
 import { toReferenceMonthIndex } from '../referenceDateUtils';
 import { IrEaCompetencias } from '../IrEaCompetencias';
@@ -11,8 +11,9 @@ import { funprespCheckboxClass, FunprespAdjustment, IR_OPTIONS, IR_SUMMARY, PSS_
 
 const occupationalPssOptions = PSS_OPTIONS.map(option => ({ ...option, disabled: option.value !== 'excluir' }));
 
-export function OccupationalPayCard({ state, update, entryId = 'occupational-legacy', styles, courtConfig, competenciaReferencia, careerBasicSalary }: {
+export function OccupationalPayCard({ state, inputState = state, update, entryId = 'occupational-legacy', styles, courtConfig, competenciaReferencia, careerBasicSalary }: {
     state: CalculatorState;
+    inputState?: CalculatorState;
     update: (field: keyof CalculatorState, input: any) => void;
     entryId?: string;
     styles: any;
@@ -48,6 +49,8 @@ export function OccupationalPayCard({ state, update, entryId = 'occupational-leg
         ?? (state.occupationalPayMemory && 'entryId' in state.occupationalPayMemory && state.occupationalPayMemory.entryId === entryId
             ? state.occupationalPayMemory : Array.isArray(state.occupationalPayEntries) ? undefined : state.occupationalPayMemory);
     const competence = `${state.anoRef}-${String(toReferenceMonthIndex(state.mesRef)).padStart(2, '0')}`;
+    const references = activeOccupationalPeriodicReferences(inputState);
+    const periodicConfirmation = occupationalPeriodicReferenceKey(competence, courtConfig.orgSlug, input.modality);
     const confirmationInputs = entries.map(entry => !profile && careerBasicSalary && careerBasicSalary > 0
         ? { ...entry, basicSalary: careerBasicSalary }
         : requisitioned ? { ...entry, basicSalary: profile?.originBasicSalary } : entry);
@@ -82,7 +85,10 @@ export function OccupationalPayCard({ state, update, entryId = 'occupational-leg
         <div className={styles.field}>
             <label className={styles.label} htmlFor={id + '-modality'}>Grau ou modalidade reconhecida</label>
             <select className={styles.select ?? styles.input} id={id + '-modality'} value={input.modality}
-                onChange={event => edit({ modality: event.target.value as OccupationalPayInput['modality'], noFunprespOption: undefined })}>
+                onChange={event => edit({ modality: event.target.value as OccupationalPayInput['modality'],
+                    noFunprespOption: undefined,
+                    ...(input.periodicReferenceExclusions && { periodicReferenceExclusions: undefined }),
+                })}>
                 <option value="">Selecione</option>
                 <optgroup label="Insalubridade">
                     <option value="minimum">{OCCUPATIONAL_LABELS.minimum}</option>
@@ -92,6 +98,19 @@ export function OccupationalPayCard({ state, update, entryId = 'occupational-leg
                 <option value="xray">{OCCUPATIONAL_LABELS.xray}</option>
             </select>
         </div>
+        {input.modality && references.length > 0 && <fieldset className="space-y-2">
+            <legend className={styles.label}>Referência de férias e 13º</legend>
+            <p className="text-body-xs">Confira a composição da base no seu demonstrativo antes de confirmar. O simulador lança o adicional na folha e mantém a composição definida em cada card.</p>
+            {references.map(reference => <label key={reference} className={styles.checkboxLabel}>
+                <input type="checkbox" className={styles.checkbox}
+                    checked={input.periodicReferenceExclusions?.[reference] === periodicConfirmation}
+                    onChange={event => edit({ periodicReferenceExclusions: {
+                        ...input.periodicReferenceExclusions,
+                        [reference]: event.target.checked ? periodicConfirmation : undefined,
+                    } })} />
+                <span>Confirmo que este lançamento fica fora da referência de {occupationalPeriodicReferenceLabels[reference]}.</span>
+            </label>)}
+        </fieldset>}
         {requisitioned && <label className={styles.checkboxLabel}>
             <input type="checkbox" className={styles.checkbox} checked={input.requisitionConfirmed === true}
                 onChange={event => edit({ requisitionConfirmed: event.target.checked })} />

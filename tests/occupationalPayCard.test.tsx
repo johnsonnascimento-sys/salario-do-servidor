@@ -49,3 +49,20 @@ test('card CJ sem vínculo mostra referência C13 e dispensa vencimento digitado
     assert(JSON.stringify(tree.toJSON()).includes('Analista Judiciário C13'));
     act(() => tree.unmount());
 });
+
+test('card confirma separadamente as referências ativas e limpa a confirmação ao trocar de modalidade', () => {
+    const { tree, state } = render({ ...INITIAL_STATE, anoRef: 2026, mesRef: 'NOVEMBRO', ferias1_3: 1,
+        occupationalPayEntries: undefined, occupationalPay: { modality: 'medium' }, thirteenthPayroll: { version: 1, firstSelected: true,
+            secondSelected: true, firstMode: 'automatico', secondMode: 'automatico', advances: [], secondEntries: [] } },
+        { orgSlug: 'jmu', powerName: 'PJU' } as CourtConfig);
+    const confirmations = () => tree.root.findAllByType('fieldset')
+        .find(node => node.findByType('legend').children.includes('Referência de férias e 13º'))!.findAllByType('input');
+    assert.deepEqual(confirmations().map(node => node.props.checked), [false, false]);
+    act(() => confirmations()[0].props.onChange({ target: { checked: true } }));
+    assert.deepEqual(confirmations().map(node => node.props.checked), [true, false]);
+    act(() => confirmations()[1].props.onChange({ target: { checked: true } }));
+    assert.ok(state().occupationalPay?.periodicReferenceExclusions?.thirteenth);
+    act(() => tree.root.findByType('select').props.onChange({ target: { value: 'maximum' } }));
+    assert.deepEqual(confirmations().map(node => node.props.checked), [false, false]);
+    act(() => tree.unmount());
+});

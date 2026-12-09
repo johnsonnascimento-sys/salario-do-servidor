@@ -1,7 +1,7 @@
 import { specificCreditParts } from '../../../../utils/specificCredits';
 import type { CourtConfig } from '../../../../types';
 import type { ExternalCommissionProfile } from '../../../../types/commissionProfile';
-import type { OccupationalCompositionItem, OccupationalModality, OccupationalPayEntry, OccupationalPayInput, OccupationalPayMemory, OccupationalPayMonth } from '../../../../types/occupationalPay';
+import type { OccupationalCompositionItem, OccupationalModality, OccupationalPayEntry, OccupationalPayInput, OccupationalPayMemory, OccupationalPayMonth, OccupationalPeriodicReference } from '../../../../types/occupationalPay';
 import type { IAgencyCalculationParams } from '../types';
 import { resolveMonth, validCompetence } from '../../../config/monthlyRule';
 import { resolveOrgCapabilities } from '../../../config/orgCapabilities';
@@ -55,6 +55,33 @@ const positive = (value: unknown): value is number =>
     typeof value === 'number' && Number.isFinite(value) && value > 0;
 const round = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
 const pending = (reason: string): OccupationalPayMemory => ({ status: 'pending', reason });
+
+type PeriodicInputs = Pick<IAgencyCalculationParams, 'tipoCalculo' | 'manualFerias' | 'ferias1_3' | 'feriasAntecipadas'
+    | 'thirteenthPayroll' | 'adiant13Venc' | 'adiant13FC' | 'segunda13Venc' | 'segunda13FC' | 'segunda13ModoVenc' | 'segunda13ModoFC'>;
+
+export const occupationalPeriodicReferenceLabels: Record<OccupationalPeriodicReference, string> = {
+    vacation: 'férias', thirteenth: '13º salário',
+};
+
+const hasLegacyThirteenthEntries = (params: PeriodicInputs) =>
+    [params.adiant13Venc, params.adiant13FC, params.segunda13Venc, params.segunda13FC].some(value => value > 0)
+    || [params.segunda13ModoVenc, params.segunda13ModoFC].some(mode => mode !== undefined && mode !== 'excluir');
+
+export function activeOccupationalPeriodicReferences(params: PeriodicInputs): OccupationalPeriodicReference[] {
+    const references: OccupationalPeriodicReference[] = [];
+    if (params.ferias1_3 > 0 || params.feriasAntecipadas || (params.tipoCalculo === 'jan' && !params.manualFerias)) {
+        references.push('vacation');
+    }
+    if ((params.tipoCalculo && params.tipoCalculo !== 'comum') || (params.thirteenthPayroll === undefined
+        ? hasLegacyThirteenthEntries(params) : params.thirteenthPayroll?.firstSelected || params.thirteenthPayroll?.secondSelected)) {
+        references.push('thirteenth');
+    }
+    return references;
+}
+
+export function occupationalPeriodicReferenceKey(competence: string, orgSlug: string | undefined, modality: OccupationalPayInput['modality']) {
+    return JSON.stringify([competence, orgSlug, modality]);
+}
 
 export function buildOccupationalComposicaoBase(
     params: Pick<IAgencyCalculationParams, 'agencyConfig' | 'funcao' | 'aqTituloPerc' | 'aqTituloVR' | 'aqTreinoPerc' | 'aqTreinoVR' | 'gratEspecificaTipo' | 'abonoPermanencia' | 'rubricasExtras' | 'specificCreditAmounts'> & Partial<Pick<IAgencyCalculationParams, 'cargo' | 'padrao' | 'performancePoints'>>,
@@ -196,11 +223,18 @@ export function calculateOccupationalPay(params: IAgencyCalculationParams): Occu
     if (funpresp && (!paymentRule.funprespSource?.trim() || (input.noFunprespOption !== true && !includeInFunpresp))) {
         return pending('Confirme se a opção de incluir esta verba na Funpresp está ausente ou marque a inclusão mensal.');
     }
-    if (params.ferias1_3 > 0 || params.feriasAntecipadas || params.thirteenthPayroll !== undefined ||
-        (params.tipoCalculo && params.tipoCalculo !== 'comum') ||
-        [params.adiant13Venc, params.adiant13FC, params.segunda13Venc, params.segunda13FC].some(value => value > 0) ||
-        [params.segunda13ModoVenc, params.segunda13ModoFC].some(mode => mode !== undefined && mode !== 'excluir')) {
+    if ((danger || hardship) && (params.ferias1_3 > 0 || params.feriasAntecipadas || params.thirteenthPayroll !== undefined ||
+        (params.tipoCalculo && params.tipoCalculo !== 'comum') || hasLegacyThirteenthEntries(params))) {
         return pending('Conferir a incidência deste adicional na remuneração de referência das férias ou do 13º antes de concluir a folha.');
+    }
+    if (!danger && !hardship) {
+        const confirmation = occupationalPeriodicReferenceKey(competence, config?.orgSlug ?? params.orgSlug, modality);
+        const unconfirmed = activeOccupationalPeriodicReferences(params)
+            .filter(reference => input.periodicReferenceExclusions?.[reference] !== confirmation);
+        if (unconfirmed.length) {
+            const labels = unconfirmed.map(reference => occupationalPeriodicReferenceLabels[reference]).join(' e ');
+            return pending(`No card Insalubridade, confira a composição de ${labels} e confirme se este lançamento fica fora da referência.`);
+        }
     }
 
     const inputBase = link === 'exclusive_cj' ? undefined : input.basicSalary;

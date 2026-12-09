@@ -1,3 +1,7 @@
+## Insalubridade lançada com férias ou 13º — 09/12/2026
+
+- O card de Insalubridade permite confirmar separadamente quando o lançamento fica fora da referência de férias e de 13º. A folha prossegue após a confirmação das referências ativas. Um card de 13º sem parcelas selecionadas deixa de gerar pendência. A correção trata a composição da simulação e não altera as incidências previstas em norma.
+
 ## Redesign visual e melhorias de UX no Simulador — 09/12/2026
 
 - Redesenha a estrutura e navegação do simulador (`src/pages/Calculator.tsx`, `src/index.css`, `CalculatorHeader.tsx`, `CalculatorSearch.tsx`, `CalculatorNavigation.tsx`, `CalculatorStepHeader.tsx`, `calculatorSections.ts`, `calculatorStepBadges.ts`, `ActionFooter.tsx`, `MobileResultsBar.tsx`, `CalculatorStatusView.tsx`) na identidade editorial `brand-ink` / `brand-blue` / `brand-sky`:

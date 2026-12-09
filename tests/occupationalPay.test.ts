@@ -7,7 +7,8 @@ import { INITIAL_STATE, type CalculatorState, type CourtConfig } from '../src/ty
 import type { OccupationalPayInput } from '../src/types/occupationalPay';
 import { AgencyCalculationEngine } from '../src/services/agency/engine/AgencyCalculationEngine';
 import { mapStateToAgencyParams } from '../src/services/agency/adapters/stateToParams';
-import { calculateOccupationalPay, OCCUPATIONAL_RRA_KEY, occupationalConfirmationKey } from '../src/services/agency/engine/modules/occupationalPayCalculations';
+import { calculateOccupationalPay, OCCUPATIONAL_RRA_KEY, occupationalConfirmationKey, occupationalPeriodicReferenceKey } from '../src/services/agency/engine/modules/occupationalPayCalculations';
+import type { ThirteenthPayrollInput } from '../src/types/thirteenth';
 import { deepMergeMultiple } from '../src/services/config/mergeConfig';
 import { mapEffectiveConfigToCourtConfig } from '../src/services/config/mapEffectiveConfig';
 import type { EffectiveConfig } from '../src/services/config/types';
@@ -185,4 +186,30 @@ test('resultado oficial invalida a pendência e concilia crédito, IR e total', 
     assert.match(latest.calculationError ?? '', /tabela de IR mensal com vigência confirmada/);
     assert.equal(latest.resultRows.length, 0);
     await act(async () => tree.unmount());
+});
+
+test('insalubridade coexiste com férias e 13º após confirmar cada referência ativa', async () => {
+    const thirteenth: ThirteenthPayrollInput = { version: 1, firstSelected: false, secondSelected: false,
+        firstMode: 'automatico', secondMode: 'automatico', advances: [], secondEntries: [] };
+    const entry = { ...input, id: 'occupational-1' };
+    const inactive = await engine.calculateTotal(params({ thirteenthPayroll: thirteenth, adiant13Venc: 50, occupationalPayEntries: [entry] }));
+    assert.equal(inactive.breakdown.occupationalPayMemory.amount, 600);
+
+    const form = { ferias1_3: 1, thirteenthPayroll: { ...thirteenth, firstSelected: true, secondSelected: true } };
+    const confirmation = occupationalPeriodicReferenceKey('2026-11', 'jmu', 'medium');
+    const partial = { ...entry, periodicReferenceExclusions: { vacation: confirmation } };
+    const pending = await engine.calculateTotal(params({ ...form, occupationalPayEntries: [partial] }));
+    assert.equal(pending.breakdown.occupationalPayMemory.status, 'pending');
+    assert.match(pending.breakdown.occupationalPayMemory.reason, /13º salário/);
+    assert.doesNotMatch(pending.breakdown.occupationalPayMemory.reason, /férias/);
+
+    const confirmed = { ...entry, periodicReferenceExclusions: { vacation: confirmation, thirteenth: confirmation } };
+    const combined = await engine.calculateTotal(params({ ...form, occupationalPayEntries: [confirmed] }));
+    const reference = await engine.calculateTotal(params({ ...form, occupationalPayEntries: [] }));
+    assert.equal(combined.breakdown.occupationalPayMemory.amount, 600);
+    assert.ok(combined.netSalary > reference.netSalary);
+    assert.equal(combined.breakdown.feriasConstitucional, reference.breakdown.feriasConstitucional);
+    assert.deepEqual(combined.breakdown.thirteenthMemory, reference.breakdown.thirteenthMemory);
+    const changedMonth = await engine.calculateTotal(params({ ...form, mesRef: 'DEZEMBRO', occupationalPayEntries: [confirmed] }));
+    assert.equal(changedMonth.breakdown.occupationalPayMemory.status, 'pending');
 });
