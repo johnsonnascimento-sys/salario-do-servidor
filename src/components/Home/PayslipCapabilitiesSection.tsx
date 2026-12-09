@@ -5,7 +5,6 @@ import {
   CalendarRange,
   FileSpreadsheet,
   FileText,
-  Layers,
   ListChecks,
   Sparkles,
 } from 'lucide-react';
@@ -160,7 +159,7 @@ export const PayslipCapabilitiesSection: React.FC = () => (
             </p>
           </div>
 
-          <div className="mt-6 space-y-2.5 rounded-xl border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-950">
+          <div className="mt-6 rounded-xl border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-950">
             <div className="flex items-center justify-between gap-2 text-body">
               <span className="font-semibold text-neutral-700 dark:text-neutral-200">
                 Competência fechada (mês/ano)
@@ -168,10 +167,6 @@ export const PayslipCapabilitiesSection: React.FC = () => (
               <span className="rounded-full bg-brand-blue/10 px-2.5 py-0.5 text-caption font-semibold text-brand-blue dark:bg-brand-sky/15 dark:text-brand-sky">
                 Histórico preservado
               </span>
-            </div>
-            <div className="flex items-center gap-2 text-body text-neutral-600 dark:text-neutral-300">
-              <Layers className="h-4 w-4 shrink-0 text-brand-blue dark:text-brand-sky" aria-hidden="true" />
-              <span>Regras gerais → Carreira/Poder → Particularidades do órgão</span>
             </div>
           </div>
         </article>
