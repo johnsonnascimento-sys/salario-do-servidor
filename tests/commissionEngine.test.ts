@@ -239,3 +239,62 @@ test('GAACTA calcula para o perfil de CJ sem confirmação adicional e aceita sn
         assert.equal(result.valor, 2499.77);
     }
 });
+
+test('2025 RGPS table and historical payroll IR tables resolve without reduction', () => {
+    const historicalConfig: CourtConfig = {
+        ...config,
+        historico_ir: { ...config.historico_ir, '2025_jan': 896, '2025_maio': 908.73 },
+        historico_ir_brackets: {
+            ...config.historico_ir_brackets,
+            '2025_jan': [
+                { min: 0, max: 2259.20, rate: 0, deduction: 0 },
+                { min: 2259.21, max: 2826.65, rate: 0.075, deduction: 169.44 },
+                { min: 2826.66, max: 3751.05, rate: 0.15, deduction: 381.44 },
+                { min: 3751.06, max: 4664.68, rate: 0.225, deduction: 662.77 },
+                { min: 4664.69, max: Infinity, rate: 0.275, deduction: 896 },
+            ],
+            '2025_maio': config.historico_ir_brackets!.teste,
+        },
+        historico_ir_metadata: {
+            ...config.historico_ir_metadata,
+            '2025_jan': {
+                validFrom: '2025-01-01', validTo: '2025-04-30',
+                reference: 'https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2025',
+                rra: { deductDependents: false, deductComplementaryPension: false, reductionApplicable: false },
+                payroll: { simplifiedDeduction: 564.80, reductionApplicable: false },
+            },
+            '2025_maio': {
+                validFrom: '2025-05-01', validTo: '2025-12-31',
+                reference: 'https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2025',
+                rra: { deductDependents: false, deductComplementaryPension: false, reductionApplicable: false },
+                payroll: { simplifiedDeduction: 607.20, reductionApplicable: false },
+            },
+        },
+        rgps: {
+            versions: [
+                {
+                    validFrom: '2025-01-01', validTo: '2025-12-31', teto: 8157.41,
+                    faixas: [{ ate: 1518, aliq: 0.075 }, { ate: 2793.88, aliq: 0.09 }, { ate: 4190.83, aliq: 0.12 }, { ate: 8157.41, aliq: 0.14 }],
+                    source: 'Portaria Interministerial MPS/MF nº 6/2025',
+                },
+                ...config.rgps!.versions,
+            ],
+        },
+    };
+
+    const inss2025 = calculateCommissionInss(params({ agencyConfig: historicalConfig, competencia: '2025-07' }), 15000);
+    assert.equal(inss2025.teto, 8157.41);
+    assert.equal(inss2025.amount, 951.63);
+
+    const irJan2025 = calculateCommissionIncomeTax(params({ agencyConfig: historicalConfig, competencia: '2025-03', tabelaIR: '2025_jan' }), 5000, 0);
+    assert.equal(irJan2025.deduction, 564.80);
+    assert.equal(irJan2025.simplified, true);
+    assert.equal(irJan2025.reduction, 0);
+    assert.equal(irJan2025.amount, 335.15);
+
+    const irMai2025 = calculateCommissionIncomeTax(params({ agencyConfig: historicalConfig, competencia: '2025-07', tabelaIR: '2025_maio' }), 5000, 0);
+    assert.equal(irMai2025.deduction, 607.20);
+    assert.equal(irMai2025.simplified, true);
+    assert.equal(irMai2025.reduction, 0);
+    assert.equal(irMai2025.amount, 312.89);
+});

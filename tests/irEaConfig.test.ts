@@ -59,3 +59,36 @@ test('configuration migration versions JSON and never updates existing calculati
     assert.doesNotMatch(migration20261107, /UPDATE public\.global_config SET config_value/i);
     assert.doesNotMatch(migration20261107, /DELETE FROM/i);
 });
+
+test('2026-12-10 global_config migration preserves temporal versioning and maps historical payroll metadata', () => {
+    const migration20261210 = readFileSync('supabase/migrations/20261210003000_global_config_historical_payroll_and_rgps_2025.sql', 'utf8');
+    assert.match(migration20261210, /LOCK TABLE public\.global_config IN SHARE ROW EXCLUSIVE MODE/);
+    assert.match(migration20261210, /UPDATE public\.global_config SET valid_to = registration_date - 1 WHERE id = previous\.id/);
+    assert.match(migration20261210, /INSERT INTO public\.global_config/);
+    assert.doesNotMatch(migration20261210, /UPDATE public\.global_config SET config_value/i);
+    assert.doesNotMatch(migration20261210, /DELETE FROM/i);
+
+    const withHistoricalPayroll: IRDeductionConfig = {
+        ...reviewed20261107,
+        '2024_fev': { ...reviewed20261107['2024_fev'], payroll: { simplifiedDeduction: 564.80, reductionApplicable: false } },
+        '2025_jan': { ...reviewed20261107['2025_jan'], payroll: { simplifiedDeduction: 564.80, reductionApplicable: false } },
+        '2025_maio': { ...reviewed20261107['2025_maio'], payroll: { simplifiedDeduction: 607.20, reductionApplicable: false } },
+        '2026_jan': {
+            ...reviewed20261107['2026_jan'],
+            payroll: {
+                simplifiedDeduction: 607.20,
+                reductionApplicable: true,
+                reduction: {
+                    status: 'verified', mode: 'total', exemptIncome: 5000, partialIncome: 7350,
+                    maxReduction: 312.89, intercept: 978.62, slope: 0.133145,
+                    reference: 'https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026',
+                },
+            },
+        },
+    };
+    const config = adapt(withHistoricalPayroll);
+    assert.deepEqual(config.historico_ir_metadata!['2024_fev'].payroll, { simplifiedDeduction: 564.80, reductionApplicable: false });
+    assert.deepEqual(config.historico_ir_metadata!['2025_jan'].payroll, { simplifiedDeduction: 564.80, reductionApplicable: false });
+    assert.deepEqual(config.historico_ir_metadata!['2025_maio'].payroll, { simplifiedDeduction: 607.20, reductionApplicable: false });
+    assert.equal(config.historico_ir_metadata!['2026_jan'].payroll?.reductionApplicable, true);
+});

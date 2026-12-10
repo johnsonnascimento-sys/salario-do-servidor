@@ -1,3 +1,15 @@
+## Auditoria e atualização de normas globais, `global_config` histórico e catálogo normativo — 10/12/2026
+
+- **Versionamento temporal em `global_config` (`supabase/migrations/20261210003000_global_config_historical_payroll_and_rgps_2025.sql`):**
+  - `ir_deduction`: adiciona metadados mensais `payroll` (`simplifiedDeduction` e `reductionApplicable: false`) nas tabelas históricas `2024_fev` e `2025_jan` (R\$ 564,80) e `2025_maio` (R\$ 607,20), preservando integralmente faixas, deduções, regras de RRA e a tabela `2026_jan`.
+  - `rgps_tables`: adiciona a tabela progressiva do RGPS de **2025** (`2025-01-01` a `2025-12-31`, teto R\$ 8.157,41, **Portaria Interministerial MPS/MF nº 6/2025**, Anexo II), preservando a tabela de **2026** (`2026-01-01` a `2026-12-31`, teto R\$ 8.475,55, **Portaria Interministerial MPS/MF nº 13/2026**).
+  - `periculosidade_pay` e `penosidade_pay`: padroniza as URLs oficiais do Planalto (`l8270.htm` e `d9580.htm` sem parâmetros de rastreamento), sem alterar percentuais nem incidências.
+- **Catálogo de Normas Globais (`/admin/normas`, `supabase/migrations/20261210003500_normative_catalog_global_laws_audit.sql`):**
+  - Reclassifica para escopo `global` preservando UUIDs a **Lei nº 14.520/2023** (art. 1º, I a III — subsídio STF / teto constitucional, `2023-04` em diante) e a **Portaria SGP/MGI nº 3.887/2026** (arts. 2º e 4º — maior vencimento básico federal para GECC, `2026-04` em diante).
+  - Adiciona vínculos `global` nos atos transversais já cadastrados (**Lei nº 7.713/1988**, art. 12-A; **Decreto nº 9.580/2018**, arts. 36 e 677–681; **Lei nº 10.887/2004**, art. 4º; **Lei nº 12.618/2012**, arts. 1º–3º e 16; **Lei nº 8.212/1991**, arts. 20 e 28; **Lei nº 8.270/1991**, art. 12; **Lei nº 8.112/1990**, arts. 38, 40–41, 58–60, 61–78 e 76-A; **STF Tema 639**).
+  - Cadastra 10 atos globais estruturantes ausentes e suas relações normativas para competências de `2024-02` a `2026-12`: **CF/1988** (art. 37, XI e § 11), **EC nº 103/2019** (art. 11), **EC nº 135/2024** (altera art. 37, § 11, da CF/88), **Lei nº 9.250/1995** (art. 4º, III, i e § 2º; vinculada à **Lei nº 15.270/2025**), **Lei nº 11.482/2007** (art. 1º, X), **Lei nº 15.191/2025** (art. 1º), **IN RFB nº 1.500/2014** (arts. 36–40), **IN RFB nº 2.299/2025** (art. 1º / Anexo X), **Portaria Interministerial MPS/MF nº 6/2025** (Anexos II e III e art. 7º) e **Portaria Interministerial MPS/MF nº 13/2026** (Anexos II e III e art. 7º).
+- **Documentação e testes:** atualiza [TETO_REMUNERATORIO.md](src/docs/regras/TETO_REMUNERATORIO.md), [PERICULOSIDADE.md](src/docs/regras/PERICULOSIDADE.md), [PENOSIDADE.md](src/docs/regras/PENOSIDADE.md), [tests/irEaConfig.test.ts](tests/irEaConfig.test.ts) e [tests/commissionEngine.test.ts](tests/commissionEngine.test.ts).
+
 ## Escopo global no Catálogo de Normas e classificação da Lei nº 15.270/2025 — 09/12/2026
 
 - Adiciona a opção `global` (`Global (todos os órgãos)`) em `organs` e na RPC `admin_save_normative_act` (`supabase/migrations/20261209211500_normative_catalog_global_org.sql`), fazendo com que normas globais também apareçam nos filtros por órgão específico em `/admin/normas`.
