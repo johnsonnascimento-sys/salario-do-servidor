@@ -3,7 +3,7 @@
 **Data:** 10/12/2026  
 **Baseline de código:** commit `7e0f533` (`refactor(normas): consolidar trfs em cjf e separar escopo global e federal`)  
 **Revisão do plano:** revisão pós-auditoria Codex sobre o commit `0e4dbc2`  
-**Estado:** Em andamento — 0 de 5 etapas concluídas (`1/17` item). O Item 01 foi validado. Para fechar o Item 02, resta confirmar ou habilitar a checagem obrigatória na proteção de `main`.
+**Estado:** Em andamento — 1 de 5 etapas concluídas (`2/17` itens). A Etapa 1 foi concluída com a exceção operacional registrada no Item 02.
 
 Este documento organiza, por ordem de retorno e dependência, as ações recomendadas após a revisão técnica do repositório. Todas as execuções devem seguir [PROJECT_RULES.md](../../PROJECT_RULES.md) (em especial as seções 1, 2, 4, 5, 6, 6.1, 9, 10 e 15) e o catálogo operacional de especialistas em [CODEX_SPECIALISTS.md](./CODEX_SPECIALISTS.md).
 
@@ -28,8 +28,6 @@ Este documento organiza, por ordem de retorno e dependência, as ações recomen
 | Valores efetivos de `valid_to` em `global_config.ir_deduction` e confirmação de ausência de duplicidades `valid_to IS NULL` em `global_config`/`power_config` | Etapa 2 — Item 07; Etapa 3 — Item 09 | Banco de homologação / produção |
 | Confirmação de que `org_config` de `jmu` e `cjf` contém integralmente `transport_indemnity`, `gaacta_rules`, `dailies_rules` e `org_capabilities` antes da remoção de `transitionalOrgFallback.ts` | Etapa 4 — Item 11 | Banco de homologação / produção |
 | Planos de execução (`EXPLAIN (ANALYZE, BUFFERS)`) e tamanho real (`pg_column_size`) com massa sintética equivalente | Etapa 5 — Item 13 | Banco de homologação |
-| Ativação da checagem obrigatória `npm run test:all` nas regras de proteção da branch `main` | Etapa 1 — Item 02 | CI / configurações do GitHub |
-| Versão LTS ativa configurada para builds na Vercel (`24.x` vs `26.x`) para alinhar `"engines.node"` em `package.json` ao CI (`Node 24 LTS`) | Etapa 1 — Item 02 | Configurações do projeto na Vercel |
 
 ---
 
@@ -78,7 +76,7 @@ Revisão de `fa03976`. Os três comandos de aceite passaram em Node `v24.24.0` (
 - [x] Registrar em `package.json` os scripts existentes ainda ausentes (`test-overtime-federal.mjs`, `test-substitution.mjs`, `test-calculator-accordion.mjs`, `test-pension-selection-retro.mjs`, `test-preset-gross-summary.mjs`).
 - [x] Adicionar o script `npm run test:all` executando toda a suíte determinística sem dependência de banco remoto e emitindo um resumo auditável dos arquivos executados.
 - [x] Incluir `npm run test:all` no workflow de PR e push para `main` no GitHub Actions (**Node 24 LTS**).
-- [ ] Confirmar que o GitHub exige a checagem **Padrão dos módulos da calculadora** para integrar mudanças em `main` e habilitá-la se faltar.
+- [x] Adotar o fluxo de pull request para `main`, com merge condicionado à aprovação da checagem **Padrão dos módulos da calculadora**, conforme a exceção aprovada pelo mantenedor.
 - [x] Estender `scripts/validate-calculator-modules.mjs` para exigir que todo arquivo declarado em `tests` esteja vinculado a um script executável registrado em `package.json`.
 
 **Aceite:** `npm run validate:calculator-modules` e `npm run test:all` passam com código `0` em **Node 24 LTS** (local e GitHub Actions), **comprovando por inventário automatizado que todos os 63 arquivos `.test.ts`/`.test.tsx` presentes em `tests/` foram efetivamente executados** (incluindo `tests/nightShift.test.ts`), e workflows não referenciam mais Node 20.  
@@ -86,7 +84,9 @@ Revisão de `fa03976`. Os três comandos de aceite passaram em Node `v24.24.0` (
 
 #### Registro de progresso — Item 02
 
-Em andamento. Em Node `v24.24.0`, `npm run validate:calculator-modules` passou, os 6 testes do validador passaram e `npm run test:all` comprovou a execução de 63/63 arquivos. A suíte contabiliza arquivos depois que cada runner os carrega com sucesso e falha se faltar algum. O Node alvo e seus tipos são da série 24. Em `c86c549`, o GitHub Actions aprovou [Módulos da calculadora](https://github.com/johnsonnascimento-sys/salario-do-servidor/actions/runs/48632717477) e [Security Checks](https://github.com/johnsonnascimento-sys/salario-do-servidor/actions/runs/48632717450). A consulta autenticada à proteção de `main` retornou HTTP 403. Resta confirmar ou habilitar a checagem obrigatória na proteção da branch.
+Concluído. Em Node `v24.24.0`, `npm run validate:calculator-modules` passou, os 6 testes do validador passaram e `npm run test:all` comprovou a execução de 63/63 arquivos. A suíte contabiliza arquivos depois que cada runner os carrega com sucesso e falha se faltar algum. O Node alvo e seus tipos são da série 24. Em `c86c549`, o GitHub Actions aprovou [Módulos da calculadora](https://github.com/johnsonnascimento-sys/salario-do-servidor/actions/runs/48632717477) e [Security Checks](https://github.com/johnsonnascimento-sys/salario-do-servidor/actions/runs/48632717450).
+
+**Exceção operacional aprovada em 10/12/2026.** O repositório permanece privado e no plano atual do GitHub. Toda integração em `main` deve ocorrer por pull request, somente após a checagem **Padrão dos módulos da calculadora** passar no commit atual do PR. Se houver novo commit, aguardar a aprovação da checagem para esse commit. O GitHub Actions executa a checagem e o responsável pelo merge aplica esse procedimento, pois o plano atual não oferece bloqueio automático neste repositório privado.
 
 ---
 
