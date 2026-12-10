@@ -3,7 +3,7 @@
 **Data:** 10/12/2026  
 **Baseline de código:** commit `7e0f533` (`refactor(normas): consolidar trfs em cjf e separar escopo global e federal`)  
 **Revisão do plano:** revisão pós-auditoria Codex sobre o commit `0e4dbc2`  
-**Estado:** Em andamento — 1 de 5 etapas concluídas (`4/17` itens). A Etapa 1 foi concluída com a exceção operacional do Item 02. Os Itens 03 e 04 são as primeiras entregas da Etapa 2.
+**Estado:** Em andamento — 1 de 5 etapas concluídas (`5/17` itens). A Etapa 1 foi concluída com a exceção operacional do Item 02. Os Itens 03 e 04 são as primeiras entregas da Etapa 2.
 
 Este documento organiza, por ordem de retorno e dependência, as ações recomendadas após a revisão técnica do repositório. Todas as execuções devem seguir [PROJECT_RULES.md](../../PROJECT_RULES.md) (em especial as seções 1, 2, 4, 5, 6, 6.1, 9, 10 e 15) e o catálogo operacional de especialistas em [CODEX_SPECIALISTS.md](./CODEX_SPECIALISTS.md).
 
@@ -209,10 +209,14 @@ O ambiente de instalação limpa (Item 08) é pré-requisito para ensaiar e vali
 
 - **Dependência:** Item 08 (caso implemente como RPC e teste em PGlite).
 - **Localização:** `src/services/user/payslipService.ts` (linhas 83–86).
-- [ ] Corrigir a interpolação crua de `term` em `query.or(\`title.ilike.%${term}%,...\`)`, sanitizando/escapando caracteres da gramática PostgREST (`,`, `(`, `)`, `*`, `%`, `_`, `\`) **ou** migrando a busca filtrada para uma RPC parametrizada `public.search_my_payslips` com `SECURITY INVOKER` (ou `SECURITY DEFINER` validando `auth.uid()` e `public.is_active_beta_user()`), com `REVOKE ALL` de `PUBLIC`/`anon` e `GRANT EXECUTE` apenas para `authenticated`.
+- [x] Corrigir a interpolação crua de `term` em `query.or(\`title.ilike.%${term}%,...\`)`, sanitizando/escapando caracteres da gramática PostgREST (`,`, `(`, `)`, `*`, `%`, `_`, `\`) **ou** migrando a busca filtrada para uma RPC parametrizada `public.search_my_payslips` com `SECURITY INVOKER` (ou `SECURITY DEFINER` validando `auth.uid()` e `public.is_active_beta_user()`), com `REVOKE ALL` de `PUBLIC`/`anon` e `GRANT EXECUTE` apenas para `authenticated`.
 
 **Aceite:** Termos especiais (`R$ 1.200,00`, `férias, 13º`, `(teste)`, `%`, `_`) executam sem erro HTTP 400 nem manipulação de predicado; **se a busca virar RPC**, testes em ambiente limpo (Item 08) comprovam obrigatoriamente **(a) isolamento estrito entre usuários (`auth.uid()` diferente não retorna registros)**, **(b) bloqueio para usuário fora/desabilitado do beta (`is_active_beta_user() = false`)** e **(c) acesso negado para `anon`**.  
 **Cuidados / Recuperação:** Preferir manter `SECURITY INVOKER` quando viável para herdar diretamente as políticas RLS de `user_payslips` já auditadas em P1.
+
+#### Registro de progresso — Item 10
+
+Concluído pela opção de sanitização, sem RPC e sem alteração de banco. Em `55bd627` (PR #12, merge `376398f`), `buildPayslipSearchFilter` em `payslipService.ts` cita o termo no filtro `.or()` do PostgREST, escapa `%`, `_` e `\` e remove `*`. O teste em `scripts/test-payslip-sorting.cjs` cobre `R$ 1.200,00`, `férias, 13º`, `(teste)`, `%`, `_`, aspas, barra invertida e uma tentativa de injeção de predicado. O isolamento entre usuários segue pela RLS de `user_payslips`. Em Node `v24.24.0`, `test:all` executou 63/63 arquivos e os checks do PR passaram. Pendente: conferência manual da busca em homologação.
 
 ---
 
