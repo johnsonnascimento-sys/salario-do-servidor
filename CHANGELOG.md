@@ -1,3 +1,7 @@
+## Borda alidTo inclusiva nas tabelas de IR — 10/12/2026
+
+- A vigência das tabelas mensais de IR e das regras de IR-EA/RRA passa a tratar alidTo como último dia de vigência, igual ao global_config e ao monthlyRule.ts, por um helper único. Sem alteração de valores nem de tabelas; o efeito só aparece em datas iguais ao último dia de vigência.
+
 ## Item 10 do plano concluído — 10/12/2026
 
 - O plano de evolução técnica registra a conclusão do Item 10 (busca de holerites com termo escapado, PR #12). Sem impacto em cálculo ou ato normativo.

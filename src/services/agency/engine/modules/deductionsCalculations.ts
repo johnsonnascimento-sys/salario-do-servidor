@@ -1,3 +1,4 @@
+import { isDateWithinValidity } from '../../../config/validity';
 /**
  * Calculos de Deducoes - JMU
  * 
@@ -68,7 +69,7 @@ export async function calculateDeductions(
     if (classifiedEa.current.length) {
         const metadata = config.historico_ir_metadata?.[params.tabelaIR];
         const paymentDate = `${classifiedEa.mesPagamento}-01`;
-        if (!metadata?.reference?.trim() || metadata.validFrom > paymentDate || (metadata.validTo && paymentDate >= metadata.validTo) ||
+        if (!metadata?.reference?.trim() || !isDateWithinValidity(paymentDate, metadata.validFrom, metadata.validTo) ||
             !Number.isFinite(config.historico_ir?.[params.tabelaIR])) {
             throw new Error('IR-EA: selecione a tabela mensal vigente no mês do pagamento para os rendimentos do próprio ano.');
         }

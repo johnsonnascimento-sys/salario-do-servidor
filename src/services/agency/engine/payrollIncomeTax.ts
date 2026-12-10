@@ -1,3 +1,4 @@
+import { isDateWithinValidity } from '../../config/validity';
 import type { IrTableMetadata } from '../../../types/irEa';
 import { calculateIrrf, calculateIrrfProgressive } from '../../../core/calculations/taxUtils';
 import type { IAgencyCalculationParams } from './types';
@@ -50,7 +51,7 @@ export function isIrTableValidForCompetence(
     competenceDate: string,
 ): boolean {
     if (!metadata) return false;
-    return metadata.validFrom <= competenceDate && (!metadata.validTo || competenceDate < metadata.validTo);
+    return isDateWithinValidity(competenceDate, metadata.validFrom, metadata.validTo);
 }
 
 /**
