@@ -308,6 +308,25 @@ Quando houver restrição de quota de assinatura, execute o plano em **sessões 
 
 ---
 
+## Registro de progresso e retomada
+
+Antes de começar uma sessão, confira o commit atual, leia o item do plano, seu critério de aceite e o último registro correspondente. Retome pela próxima ação registrada. Refaça uma validação quando houver mudança relevante no código ou quando a evidência registrada for insuficiente.
+
+Ao encerrar, acrescente uma nota curta de progresso neste plano, junto ao item. Se a sessão for somente leitura, entregue a nota no chat para ser incluída no plano ou repassada ao próximo agente. Ao trocar entre Gemini e GPT, use a mesma versão do plano e repasse a última nota se ela ainda estiver apenas no chat.
+
+```text
+Sessão e item:
+Commit analisado e commit da correção, se houver:
+Estado (diagnosticado, em andamento, bloqueado ou concluído):
+O que foi feito e descoberto:
+Validação (comando, versão do Node quando aplicável e resultado):
+O que falta e próxima ação:
+```
+
+Marque as caixas somente após verificar as ações correspondentes. Atualize o total de itens concluídos no cabeçalho quando o critério de aceite de um item inteiro for atendido. Uma sessão de diagnóstico pode terminar com o item aberto e a próxima ação definida.
+
+---
+
 ## Política de execução e encerramento
 
 1. Seguir a ordem **Etapa 1 → Etapa 2 e Etapa 3 *(Item 08 antes de 09 e 10)* → Etapa 4 → Etapa 5 *(Coleta 1 do Item 13 após Etapa 4, antes de 14/15; Coleta 2 após 14/15/17; Item 16 em PR próprio após Etapa 1)***, sem pular a Etapa 1 (ou seguir a **Trilha enxuta de execução** acima quando operar sob limite de quota).
