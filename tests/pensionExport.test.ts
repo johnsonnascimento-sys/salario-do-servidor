@@ -14,33 +14,31 @@ const memory: PensionMemory = { mensal: { competencia: '2026-09', tipo: 'mensal'
 const state = { ...INITIAL_STATE, mesRef: 'SETEMBRO', anoRef: 2026, totalBruto: 9000, totalDescontos: 340, liquido: 8660, pensionMemory: memory };
 const rows = [{ label: 'VENCIMENTO', value: 9000, type: 'C' as const }, { label: 'FUNPRESP-JUD', value: 340, type: 'D' as const }];
 
-test('XLSX keeps payroll totals and a separate audit sheet with informational external and employer payments', async () => {
+test('XLSX keeps payroll totals and omits pension memory sheet by default', async () => {
  (globalThis as any).__pensionFiles = [];
  exportToExcel(state, rows, null);
  const [file] = (globalThis as any).__pensionFiles;
  assert.match(file.name, /\.xlsx$/);
  const workbook = readXlsxWorkbook(await file.blob.arrayBuffer());
- assert.deepEqual(workbook.SheetNames, ['Holerite', 'Memória previdenciária']);
+ assert.deepEqual(workbook.SheetNames, ['Holerite']);
  const payroll = workbook.Sheets.Holerite;
  assert.deepEqual(payroll.find(row => row[1] === 'TOTAL'), ['', 'TOTAL', 9000, 340]);
- const audit = workbook.Sheets['Memória previdenciária'];
- assert.equal(audit.find(row => row[0] === 'Pagamento externo (informativo)')?.[1], 150);
- assert.equal(audit.find(row => row[0] === 'Patrocínio (informativo)')?.[1], 340);
 });
 
-test('PDF contains a separate audit page and only the employee contribution as payroll discount', async () => {
+test('PDF omits pension memory page by default and keeps only the employee contribution as payroll discount', async () => {
  (globalThis as any).__pensionFiles = [];
  exportToPDF(state, rows, null);
  const [file] = (globalThis as any).__pensionFiles;
  assert.match(file.name, /\.pdf$/);
  const pdf = new TextDecoder('latin1').decode(await file.blob.arrayBuffer());
  assert.match(pdf, /^%PDF-/);
- assert.ok((pdf.match(/\/Type \/Page\b/g) || []).length >= 2);
+ assert.equal((pdf.match(/\/Type \/Page\b/g) || []).length, 1);
+ assert.doesNotMatch(pdf, /Mem.*previdenci.*informativa/i);
  assert.match(pdf, /FUNPRESP-JUD/);
  assert.match(pdf, /8660|8\.660/);
 });
 
-test('linked historical allocation and provenance survive XLSX and PDF export without opaque objects', async () => {
+test('linked historical allocation and provenance survive opt-in XLSX and PDF export without opaque objects while omitted by default', async () => {
  const linked: PensionMemory = { ...memory, retroativos: [{ id: 'retro-linked', competencia: '2025-07', tipo: 'mensal',
   modo: 'completo', destinoIR: 'ea', rpps: 0, complementar: 30, regraHistoricaId: 'rule-original',
   fonteHistorica: 'https://example.test/historical-rule', teto: 5000, baseRppsDevida: 4500, baseComplementarDevida: 5500,
@@ -53,6 +51,15 @@ test('linked historical allocation and provenance survive XLSX and PDF export wi
  assert.equal(buildPensionAuditRows(linked).some(([, value]) => String(value).includes('[object Object]')), false);
  (globalThis as any).__pensionFiles = [];
  exportToExcel(exportedState, rows, null);
+ const defaultWorkbook = readXlsxWorkbook(await (globalThis as any).__pensionFiles[0].blob.arrayBuffer());
+ assert.deepEqual(defaultWorkbook.SheetNames, ['Holerite']);
+ (globalThis as any).__pensionFiles = [];
+ exportToPDF(exportedState, rows, null);
+ const defaultPdf = new TextDecoder('latin1').decode(await (globalThis as any).__pensionFiles[0].blob.arrayBuffer());
+ assert.equal((defaultPdf.match(/\/Type \/Page\b/g) || []).length, 1);
+
+ (globalThis as any).__pensionFiles = [];
+ exportToExcel(exportedState, rows, null, { includePensionMemory: true });
  const [file] = (globalThis as any).__pensionFiles;
  const workbook = readXlsxWorkbook(await file.blob.arrayBuffer());
  const audit = workbook.Sheets['Memória previdenciária'];
@@ -63,7 +70,7 @@ test('linked historical allocation and provenance survive XLSX and PDF export wi
  assert.ok(audit.some(([label, value]) => label === 'Fonte do enquadramento' && value === 'https://example.test/original-classification'));
  assert.ok(audit.some(([label, value]) => label === 'Protocolo da opção expressa' && value === 'PROTOCOL-ORIGINAL'));
  (globalThis as any).__pensionFiles = [];
- exportToPDF(exportedState, rows, null);
+ exportToPDF(exportedState, rows, null, { includePensionMemory: true });
  const pdf = new TextDecoder('latin1').decode(await (globalThis as any).__pensionFiles[0].blob.arrayBuffer());
  assert.match(pdf, /historica/);
  assert.match(pdf, /rule-original/);
@@ -73,7 +80,7 @@ test('linked historical allocation and provenance survive XLSX and PDF export wi
 });
 
 
-test('URP provenance survives real PDF and XLSX exports; old memories remain readable', async () => {
+test('URP provenance survives opt-in PDF and XLSX exports while omitted by default; old memories remain readable', async () => {
  const reference = { competencia: '2026-10', valor: 205.83, fonte: 'https://www.funprespjud.com.br/urp/index.php', unidadesMinimas: 10, minimo: 2058.30 };
  const linked: PensionMemory = { mensal: { ...memory.mensal, participacao: 'vinculado', urpReference: reference },
   retroativos: [{ id: 'retro', competencia: '2026-10', tipo: 'mensal', modo: 'completo', destinoIR: 'ea',
@@ -82,12 +89,21 @@ test('URP provenance survives real PDF and XLSX exports; old memories remain rea
  assert.equal(buildPensionAuditRows(linked).filter(([label]) => label === 'Fonte da URP').length, 2);
  (globalThis as any).__pensionFiles = [];
  exportToExcel({ ...state, pensionMemory: linked }, rows, null);
+ const defaultWorkbook = readXlsxWorkbook(await (globalThis as any).__pensionFiles[0].blob.arrayBuffer());
+ assert.deepEqual(defaultWorkbook.SheetNames, ['Holerite']);
+ (globalThis as any).__pensionFiles = [];
+ exportToPDF({ ...state, pensionMemory: linked }, rows, null);
+ const defaultPdf = new TextDecoder('latin1').decode(await (globalThis as any).__pensionFiles[0].blob.arrayBuffer());
+ assert.equal((defaultPdf.match(/\/Type \/Page\b/g) || []).length, 1);
+
+ (globalThis as any).__pensionFiles = [];
+ exportToExcel({ ...state, pensionMemory: linked }, rows, null, { includePensionMemory: true });
  const workbook = readXlsxWorkbook(await (globalThis as any).__pensionFiles[0].blob.arrayBuffer());
  const audit = workbook.Sheets['Memória previdenciária'];
  assert.ok(audit.some(([label, value]) => label === 'Remuneração mínima em URP' && value === 2058.30));
  assert.ok(audit.some(([label, value]) => label === 'Fonte da URP' && value === reference.fonte));
  (globalThis as any).__pensionFiles = [];
- exportToPDF({ ...state, pensionMemory: linked }, rows, null);
+ exportToPDF({ ...state, pensionMemory: linked }, rows, null, { includePensionMemory: true });
  const pdf = new TextDecoder('latin1').decode(await (globalThis as any).__pensionFiles[0].blob.arrayBuffer());
  assert.match(pdf, /urp\/index.php/);
  assert.match(pdf, /2026-10/);

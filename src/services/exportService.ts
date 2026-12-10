@@ -62,6 +62,7 @@ const EXPORT_SITE_URL = import.meta.env.VITE_EXPORT_SITE_URL || 'www.salariodose
 
 interface ExportOptions {
     filename?: string;
+    includePensionMemory?: boolean;
 }
 
 const paymentTableRows = (
@@ -223,14 +224,16 @@ export const exportToPDF = (
         autoTable(doc, { head: [['Campo / Vínculo', 'Valor']], body: thirteenthRows,
             startY: 24, theme: 'grid', styles: { fontSize: 8 }, margin: { bottom: 20 } });
     }
-    const pensionRows = buildPensionAuditRows(state.pensionMemory, state.remunerationModel);
-    if (pensionRows.length > 0) {
-        doc.addPage();
-        doc.setFontSize(12);
-        doc.setTextColor(0);
-        doc.text('Memória previdenciária (informativa)', 14, 18);
-        autoTable(doc, { head: [['Referência / Campo', 'Valor']], body: pensionRows,
-            startY: 24, theme: 'grid', styles: { fontSize: 8 }, margin: { bottom: 20 } });
+    if (options?.includePensionMemory) {
+        const pensionRows = buildPensionAuditRows(state.pensionMemory, state.remunerationModel);
+        if (pensionRows.length > 0) {
+            doc.addPage();
+            doc.setFontSize(12);
+            doc.setTextColor(0);
+            doc.text('Memória previdenciária (informativa)', 14, 18);
+            autoTable(doc, { head: [['Referência / Campo', 'Valor']], body: pensionRows,
+                startY: 24, theme: 'grid', styles: { fontSize: 8 }, margin: { bottom: 20 } });
+        }
     }
     const commissionRows = commissionAuditRows(state);
     if (commissionRows.length > 0) {
@@ -338,9 +341,11 @@ export const exportToExcel = (
     if (thirteenthRows.length > 0) {
         sheets.push({ name: 'Memória do 13º', rows: [['Campo / Vínculo', 'Valor'], ...thirteenthRows], colWidths: [65, 70] });
     }
-    const pensionRows = buildPensionAuditRows(state.pensionMemory, state.remunerationModel);
-    if (pensionRows.length > 0) {
-        sheets.push({ name: 'Memória previdenciária', rows: [['Referência / Campo', 'Valor'], ...pensionRows], colWidths: [58, 70] });
+    if (options?.includePensionMemory) {
+        const pensionRows = buildPensionAuditRows(state.pensionMemory, state.remunerationModel);
+        if (pensionRows.length > 0) {
+            sheets.push({ name: 'Memória previdenciária', rows: [['Referência / Campo', 'Valor'], ...pensionRows], colWidths: [58, 70] });
+        }
     }
 
     const commissionRows = commissionAuditRows(state);

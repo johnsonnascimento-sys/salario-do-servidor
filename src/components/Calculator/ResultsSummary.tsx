@@ -1,9 +1,7 @@
 import React from 'react';
 import { Calendar, ChevronDown, Receipt } from 'lucide-react';
-import { IrEaMemory } from './IrEaMemory';
 import { IrEaContextSection } from './IrEaContextSection';
 import { toReferenceMonthIndex } from './referenceDateUtils';
-import { PensionMemory } from './PensionMemory';
 import { occupationalPayAuditRows } from '../../utils/occupationalPayPresentation';
 import { CalculatorState, CourtConfig } from '../../types';
 import { formatCurrency } from '../../utils/calculations';
@@ -353,34 +351,21 @@ export const ResultsSummary: React.FC<ResultsSummaryProps> = ({
           </div>
         )}
 
-        {(state.pensionMemory || (state.irEaMemory && state.irEaMemory.status === 'ready')) && (
-          <div className="space-y-4 border-t border-neutral-200 pt-6 dark:border-neutral-800">
-            <h4 className="text-overline text-neutral-500 dark:text-neutral-400">
-              Auditoria e Memória de Cálculo
-            </h4>
-            <div className="space-y-3">
-              {state.pensionMemory && <PensionMemory memory={state.pensionMemory} model={state.remunerationModel} />}
-              {state.irEaMemory && (
-                <div className="space-y-3">
-                  <IrEaMemory memory={state.irEaMemory} />
-                  {update && (
-                    <IrEaContextSection
-                      value={state.irEaContext}
-                      onChange={(context) => update('irEaContext', context)}
-                      styles={styles || {}}
-                      error={calculationError}
-                      mesFolha={
-                        toReferenceMonthIndex(state.mesRef)
-                          ? `${state.anoRef}-${String(toReferenceMonthIndex(state.mesRef)).padStart(2, '0')}`
-                          : undefined
-                      }
-                      dependentes={Number(state.dependentes) || 0}
-                      deducaoDependente={courtConfig?.values?.deducao_dep || 189.59}
-                    />
-                  )}
-                </div>
-              )}
-            </div>
+        {state.irEaMemory && update && (
+          <div className="border-t border-neutral-200 pt-6 dark:border-neutral-800">
+            <IrEaContextSection
+              value={state.irEaContext}
+              onChange={(context) => update('irEaContext', context)}
+              styles={styles || {}}
+              error={calculationError}
+              mesFolha={
+                toReferenceMonthIndex(state.mesRef)
+                  ? `${state.anoRef}-${String(toReferenceMonthIndex(state.mesRef)).padStart(2, '0')}`
+                  : undefined
+              }
+              dependentes={Number(state.dependentes) || 0}
+              deducaoDependente={courtConfig?.values?.deducao_dep || 189.59}
+            />
           </div>
         )}
       </div>

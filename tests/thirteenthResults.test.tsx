@@ -89,3 +89,65 @@ test('real result component renders collapsed detail for credit and debit on des
     assert.ok(tree.root.findAllByType('summary').every(node => text(node).includes('Ver detalhamento')));
     act(() => tree.unmount());
 });
+
+test('ResultsSummary hides Auditoria e Memória de Cálculo and Pension/IR-EA memories while preserving Ajustes Avançados do IR-EA', () => {
+    const stateWithMemories: CalculatorState = {
+        ...state,
+        pensionMemory: {
+            mensal: {
+                competencia: '2026-09',
+                tipo: 'mensal',
+                participacao: 'patrocinado',
+                teto: 5000,
+                baseRppsIntegral: 9000,
+                baseRpps: 5000,
+                baseComplementarIntegral: 9000,
+                baseComplementar: 4000,
+                aliquotaNormal: 0.085,
+                aliquotaFacultativa: 0,
+                normal: 340,
+                facultativa: 0,
+                facultativaExterna: 0,
+                aporteFolha: 0,
+                aporteExterno: 0,
+                patrocinador: 340,
+                descontoFolha: 340,
+                dedutivelIRFolha: 340,
+                deducaoSujeitaLimiteAnual: 0,
+                componentes: { vencimento: 6000, gaj: 3000 },
+            },
+            retroativos: [],
+        },
+        irEaMemory: {
+            status: 'ready',
+            mesPagamento: '2026-09',
+            competencias: ['2024-01'],
+            meses: 1,
+            tabela: 'Tabela documentada',
+            baseBruta: 2000,
+            deducoes: 0,
+            baseCalculo: 2000,
+            impostoAntesReducao: 0,
+            reducao: 0,
+            imposto: 0,
+            ajustesBaseDocumentados: [],
+            avisos: [],
+        },
+    };
+    let tree!: ReturnType<typeof create>;
+    act(() => {
+        tree = create(
+            <ResultsSummary
+                state={stateWithMemories}
+                resultRows={thirteenthPaymentRows(stateWithMemories)}
+                update={() => {}}
+            />
+        );
+    });
+    const rendered = JSON.stringify(tree.toJSON());
+    assert.equal(rendered.includes('Auditoria e Memória de Cálculo'), false);
+    assert.equal(rendered.includes('Memória previdenciária'), false);
+    assert.equal(rendered.includes('Memória do IR-EA'), false);
+    assert.equal(rendered.includes('Ajustes Avançados do IR-EA'), true);
+    act(() => tree.unmount());
+});
