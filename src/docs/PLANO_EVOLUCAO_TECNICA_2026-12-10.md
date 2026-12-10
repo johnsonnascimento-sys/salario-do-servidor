@@ -13,7 +13,7 @@ Este documento organiza, por ordem de retorno e dependência, as ações recomen
 
 | Etapa | Foco | Estimativa provisória | Dependências | Condição de saída |
 | --- | --- | --- | --- | --- |
-| **Etapa 1** | Rede de segurança (Testes e CI) | 1–2 dias | Nenhuma | Os 10 casos quebrados classificados e resolvidos; `npm run test:all` comprovando execução dos 63 arquivos de `tests/` localmente e no CI (Node 20); 0 testes órfãos |
+| **Etapa 1** | Rede de segurança (Testes e CI) | 1–2 dias | Nenhuma | Os 10 casos quebrados classificados e resolvidos; workflows migrados de Node 20 (EOL) para **Node 24 LTS**; `npm run test:all` comprovando execução dos 63 arquivos de `tests/` localmente e no CI (**Node 24 LTS**); 0 testes órfãos |
 | **Etapa 2** | Correção de cálculos, benefícios, arredondamento e vigências | 2–3 dias *(recalibrar após ensaio de arredondamento)* | Etapa 1 | IR mensal conciliado em centavos; `out_of_scope` do abate-teto validado; contrato de zero/padrão/legado definido para benefícios; arredondamento conciliado (motor → UI → holerite salvo → exportações); borda `validTo` unificada |
 | **Etapa 3** | Ambiente limpo de banco, integridade de vigências e segurança de consultas | 1,5–2,5 dias *(recalibrar após 1º ensaio das migrations)* | Etapa 1 | Instalação limpa de `supabase/migrations/` em ambiente com `auth.*`, `storage.*`, roles, `pgcrypto` e `public.courts` tratados; unicidade e guardas transacionais nas RPCs de versionamento comprovadas em 2 sessões independentes (Supabase local/Postgres compatível); busca de holerites protegida (com teste de isolamento e beta se virar RPC) |
 | **Etapa 4** | Remoção de fontes concorrentes, código morto e alinhamento documental | 1–2 dias | Etapas 1 e 3 + conferência do banco vivo | Zero fallbacks normativos hardcoded ou arquivos órfãos em `src/` e `PROJECT_RULES.md` sincronizado |
@@ -29,16 +29,17 @@ Este documento organiza, por ordem de retorno e dependência, as ações recomen
 | Confirmação de que `org_config` de `jmu` e `cjf` contém integralmente `transport_indemnity`, `gaacta_rules`, `dailies_rules` e `org_capabilities` antes da remoção de `transitionalOrgFallback.ts` | Etapa 4 — Item 11 | Banco de homologação / produção |
 | Planos de execução (`EXPLAIN (ANALYZE, BUFFERS)`) e tamanho real (`pg_column_size`) com massa sintética equivalente | Etapa 5 — Item 13 | Banco de homologação |
 | Ativação da checagem obrigatória `npm run test:all` nas regras de proteção da branch `main` | Etapa 1 — Item 02 | CI / configurações do GitHub |
+| Versão LTS ativa configurada para builds na Vercel (`24.x` vs `26.x`) para alinhar `"engines.node"` em `package.json` ao CI (`Node 24 LTS`) | Etapa 1 — Item 02 | Configurações do projeto na Vercel |
 
 ---
 
 ## Etapa 1 — Rede de segurança: testes unificados e CI
 
-Restaura a confiança da suíte automatizada em Node 20 (mesma versão principal do CI) antes de alterar regras de cálculo, banco ou arquitetura.
+Restaura a confiança da suíte automatizada e atualiza o alvo oficial de execução do CI para **Node 24 LTS** (substituindo o Node 20, que atingiu EOL em 30/04/2026 e foi descontinuado na Vercel em 01/10/2026) antes de alterar regras de cálculo, banco ou arquitetura.
 
 ### 01 · Diagnosticar, classificar e reparar os 10 casos com falha nos 3 comandos em `main` — Crítica
 
-- **Diagnóstico inicial:** Os 3 comandos abaixo falharam localmente em **Node 20** (versão principal do CI) e também na verificação em Node 26 (`v26.13.0`), totalizando **10 casos com falha**:
+- **Diagnóstico inicial:** Os 3 comandos abaixo falharam localmente tanto em **Node 20** (versão ainda declarada nos workflows atuais desatualizados) quanto em **Node 26** (`v26.13.0`), totalizando **10 casos com falha**:
   1. `npm run test:occupational-pay` (**7 casos**):
      - **5 casos** em `tests/occupationalPay.test.ts`: *vencimento C13 por competência limita a origem e é a base do CJ exclusivo*; *IR mensal inicial e exclusão documentada preservam bruto e PSS*; *RRA usa os meses documentados, preserva bruto e não duplica competência de HE*; *bloqueia duplicidade, incidências sem informação e excesso misto; preserva snapshots antigos*; *resultado oficial invalida a pendência e concilia crédito, IR e total*.
      - **2 casos** em `tests/occupationalPayCard.test.tsx`: *card começa com IR mensal e usa as três opções da tributação sem alterar a base* (linha 31/58); *card CJ sem vínculo mostra referência C13 e dispensa vencimento digitado* (linha 49/82).
@@ -48,19 +49,21 @@ Restaura a confiança da suíte automatizada em Node 20 (mesma versão principal
   - [ ] Antes de editar código ou teste, registrar para **cada um dos 10 casos** sua classificação explícita: **(a) regressão no código de produção**, **(b) dados/fixtures de teste desatualizados** ou **(c) asserção que precisa acompanhar uma mudança funcional/UI já aprovada**.
   - [ ] Corrigir o código de produção nos casos classificados como **(a)** e atualizar fixtures/asserções somente nos casos comprovadamente classificados como **(b)** ou **(c)**, mantendo a cobertura original.
 
-**Aceite:** Documento/PR registra a classificação de todos os 10 casos; `npm run test:occupational-pay`, `node scripts/test-overtime-federal.mjs` e `node scripts/test-calculator-accordion.mjs` executam com código `0` em Node 20 sem desabilitar ou enfraquecer asserções sem justificativa.  
+**Aceite:** Documento/PR registra a classificação de todos os 10 casos; `npm run test:occupational-pay`, `node scripts/test-overtime-federal.mjs` e `node scripts/test-calculator-accordion.mjs` executam com código `0` em **Node 24 LTS** sem desabilitar ou enfraquecer asserções sem justificativa.  
 **Cuidados / Recuperação:** Em caso de dúvida sobre texto normativo (ex.: aviso do Art. 52 da Res. CJF nº 4/2008) ou comportamento de card, conferir primeiro a página canônica em `src/docs/regras/` e `PROJECT_RULES.md`.
 
-### 02 · Integrar teste órfão de adicional noturno e criar `test:all` auditável no CI — Crítica
+### 02 · Migrar CI para Node 24 LTS, integrar teste órfão de adicional noturno e criar `test:all` auditável — Crítica
 
-- **Localização:** `tests/nightShift.test.ts` (declarado em `src/docs/modulos/adicional_noturno.json`), `package.json`, `.github/workflows/calculator_modules.yml` e `scripts/validate-calculator-modules.mjs` (linha 166).
+- **Localização:** `tests/nightShift.test.ts` (declarado em `src/docs/modulos/adicional_noturno.json`), `package.json`, `.github/workflows/calculator_modules.yml`, `.github/workflows/security_checks.yml` e `scripts/validate-calculator-modules.mjs` (linha 166).
+- [ ] Atualizar `.github/workflows/calculator_modules.yml` e `.github/workflows/security_checks.yml` de `node-version: '20'` (EOL em 30/04/2026) para **Node 24 LTS** (`node-version: '24'`), atualizando também `actions/checkout` e `actions/setup-node` para versões compatíveis com o runtime Node 24.
+- [ ] Declarar `"engines": { "node": "24.x" }` (ou versão LTS confirmada na Vercel) e atualizar `@types/node` em `package.json`.
 - [ ] Criar runner em `scripts/` para `tests/nightShift.test.ts` e registrá-lo em `package.json` (ex.: `test:night-shift`).
 - [ ] Registrar em `package.json` os scripts existentes ainda ausentes (`test-overtime-federal.mjs`, `test-substitution.mjs`, `test-calculator-accordion.mjs`, `test-pension-selection-retro.mjs`, `test-preset-gross-summary.mjs`).
 - [ ] Adicionar o script `npm run test:all` executando toda a suíte determinística sem dependência de banco remoto e emitindo um resumo auditável dos arquivos executados.
-- [ ] Incluir `npm run test:all` como etapa obrigatória no workflow de PR e push para `main` no GitHub Actions (Node 20), e habilitar a checagem obrigatória na proteção da branch `main`.
+- [ ] Incluir `npm run test:all` como etapa obrigatória no workflow de PR e push para `main` no GitHub Actions (**Node 24 LTS**), e habilitar a checagem obrigatória na proteção da branch `main`.
 - [ ] Estender `scripts/validate-calculator-modules.mjs` para exigir que todo arquivo declarado em `tests` esteja vinculado a um script executável registrado em `package.json`.
 
-**Aceite:** `npm run validate:calculator-modules` e `npm run test:all` passam com código `0` em Node 20, **comprovando por inventário automatizado que todos os 63 arquivos `.test.ts`/`.test.tsx` presentes em `tests/` foram efetivamente executados** (incluindo `tests/nightShift.test.ts`).  
+**Aceite:** `npm run validate:calculator-modules` e `npm run test:all` passam com código `0` em **Node 24 LTS** (local e GitHub Actions), **comprovando por inventário automatizado que todos os 63 arquivos `.test.ts`/`.test.tsx` presentes em `tests/` foram efetivamente executados** (incluindo `tests/nightShift.test.ts`), e workflows não referenciam mais Node 20.  
 **Cuidados / Recuperação:** Manter fora de `test:all` os validadores dependentes de credenciais/ambiente remoto (`validate:deploy`, `validate:ir-ea-live`, `validate:pension-homologation`), mantendo-os explícitos em scripts dedicados.
 
 ---
@@ -281,7 +284,7 @@ Quando houver restrição de quota de assinatura, execute o plano em **sessões 
 | --- | --- | --- | --- |
 | **Sessão 1A** *(calibração)* | Modelo leve/médio (1 agente, limite de 1 h) | **Apenas as 5 falhas de cálculo/resultado de `tests/occupationalPay.test.ts`** (parte do Item 01) | Investiga a causa raiz e valida uma correção pequena se a causa ficar clara; calibra o consumo real de quota |
 | **Sessão 1B** | Modelo leve/médio (1 agente) | **As 5 falhas de UI restantes do Item 01** (2 em `occupationalPayCard.test.tsx`, 1 em `test-overtime-federal.mjs`, 2 em `calculatorAccordion.test.tsx`) | Fecha o reparo dos testes quebrados sem misturar com CI |
-| **Sessão 1C** | Modelo leve/médio (1 agente) | **Item 02** (`tests/nightShift.test.ts`, `npm run test:all` auditável dos 63 arquivos em Node 20, workflow CI e `validate-calculator-modules.mjs`) | Consolida a rede de segurança no CI |
+| **Sessão 1C** | Modelo leve/médio (1 agente) | **Item 02** (workflows para **Node 24 LTS**, `engines`/`@types/node`, `tests/nightShift.test.ts`, `npm run test:all` auditável dos 63 arquivos e `validate-calculator-modules.mjs`) | Consolida a rede de segurança no CI em runtime suportado |
 | **Sessão 2** | Modelo leve/médio (1 agente) | **Item 10** (sanitização de `.or()` em `payslipService.ts:85`, sem RPC) + **Item 16** (`update` via `applyCalculatorPatch` em `useCalculatorState.ts:53`) | Vitórias rápidas de poucas linhas que eliminam erro de filtro e divergência de estado |
 | **Sessão 3A** | Modelo forte (1 agente) | **Item 03** (`nightShift` no abate-teto `out_of_scope` + IR mensal por rubrica com cruzamento de faixa/redutor 2026) | Problema isolado de cálculo e conciliação com aceite próprio |
 | **Sessão 3B** | Modelo forte (1 agente) | **Item 04** (GAE/GAS customizada coerente entre bruto, PSS/Funpresp, IRRF, HE e adicional noturno) | Entrega própria com ponto de parada antes das tabelas de IR |
@@ -309,4 +312,4 @@ Quando houver restrição de quota de assinatura, execute o plano em **sessões 
 
 1. Seguir a ordem **Etapa 1 → Etapa 2 e Etapa 3 *(Item 08 antes de 09 e 10)* → Etapa 4 → Etapa 5 *(Coleta 1 do Item 13 após Etapa 4, antes de 14/15; Coleta 2 após 14/15/17; Item 16 em PR próprio após Etapa 1)***, sem pular a Etapa 1 (ou seguir a **Trilha enxuta de execução** acima quando operar sob limite de quota).
 2. Toda alteração em cálculo, incidência ou vigência exige consulta prévia a `/admin/normas` (§6.1), revisão pelo especialista de cálculo/regras (`CODEX_SPECIALISTS.md`) e registro no `CHANGELOG.md` (§1.6).
-3. Ao final de cada entrega, executar `npm run typecheck`, `npm run validate:calculator-modules`, `npm run catalog:validate`, `npm run security:scan`, `npm run audit` e `npm run test:all` (em Node 20), além de manter a sincronização automática com `origin/main` (§15).
+3. Ao final de cada entrega, executar `npm run typecheck`, `npm run validate:calculator-modules`, `npm run catalog:validate`, `npm run security:scan`, `npm run audit` e `npm run test:all` (em **Node 24 LTS**), além de manter a sincronização automática com `origin/main` (§15).
