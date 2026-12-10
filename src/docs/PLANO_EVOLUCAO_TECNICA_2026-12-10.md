@@ -3,7 +3,7 @@
 **Data:** 10/12/2026  
 **Baseline de código:** commit `7e0f533` (`refactor(normas): consolidar trfs em cjf e separar escopo global e federal`)  
 **Revisão do plano:** revisão pós-auditoria Codex sobre o commit `0e4dbc2`  
-**Estado:** Em andamento — 0 de 5 etapas concluídas (`1/17` item). O Item 01 foi validado localmente. O Item 02 depende de evidência do GitHub Actions e da proteção de `main`.
+**Estado:** Em andamento — 0 de 5 etapas concluídas (`1/17` item). O Item 01 foi validado. Para fechar o Item 02, resta confirmar ou habilitar a checagem obrigatória na proteção de `main`.
 
 Este documento organiza, por ordem de retorno e dependência, as ações recomendadas após a revisão técnica do repositório. Todas as execuções devem seguir [PROJECT_RULES.md](../../PROJECT_RULES.md) (em especial as seções 1, 2, 4, 5, 6, 6.1, 9, 10 e 15) e o catálogo operacional de especialistas em [CODEX_SPECIALISTS.md](./CODEX_SPECIALISTS.md).
 
@@ -86,7 +86,7 @@ Revisão de `fa03976`. Os três comandos de aceite passaram em Node `v24.24.0` (
 
 #### Registro de progresso — Item 02
 
-Em andamento. Em Node `v24.24.0`, `npm run validate:calculator-modules` passou, os 6 testes do validador passaram e `npm run test:all` comprovou a execução de 63/63 arquivos. A suíte contabiliza arquivos depois que cada runner os carrega com sucesso e falha se faltar algum. O Node alvo e seus tipos são da série 24. A consulta autenticada à proteção de `main` retornou HTTP 403. O fechamento depende do resultado do workflow desta revisão e da confirmação da checagem obrigatória na proteção da branch.
+Em andamento. Em Node `v24.24.0`, `npm run validate:calculator-modules` passou, os 6 testes do validador passaram e `npm run test:all` comprovou a execução de 63/63 arquivos. A suíte contabiliza arquivos depois que cada runner os carrega com sucesso e falha se faltar algum. O Node alvo e seus tipos são da série 24. Em `c86c549`, o GitHub Actions aprovou [Módulos da calculadora](https://github.com/johnsonnascimento-sys/salario-do-servidor/actions/runs/48632717477) e [Security Checks](https://github.com/johnsonnascimento-sys/salario-do-servidor/actions/runs/48632717450). A consulta autenticada à proteção de `main` retornou HTTP 403. Resta confirmar ou habilitar a checagem obrigatória na proteção da branch.
 
 ---
 
