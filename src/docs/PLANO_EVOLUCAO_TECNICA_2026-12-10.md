@@ -1,209 +1,269 @@
 # Plano de evolução técnica por etapas — Salário do Servidor
 
 **Data:** 10/12/2026  
-**Baseline:** commit `7e0f533` (`refactor(normas): consolidar trfs em cjf e separar escopo global e federal`)  
-**Estado:** Planejado — 0 de 5 etapas concluídas (`0/15` itens). As caixas (`- [ ]`) só devem ser marcadas após execução e verificação efetiva do critério de aceite correspondente.
+**Baseline de código:** commit `7e0f533` (`refactor(normas): consolidar trfs em cjf e separar escopo global e federal`)  
+**Revisão do plano:** revisão pós-auditoria Codex sobre o commit `0e4dbc2`  
+**Estado:** Planejado — 0 de 5 etapas concluídas (`0/17` itens). As caixas (`- [ ]`) só devem ser marcadas após execução e verificação efetiva do critério de aceite correspondente.
 
 Este documento organiza, por ordem de retorno e dependência, as ações recomendadas após a revisão técnica do repositório. Todas as execuções devem seguir [PROJECT_RULES.md](../../PROJECT_RULES.md) (em especial as seções 1, 2, 4, 5, 6, 6.1, 9, 10 e 15) e o catálogo operacional de especialistas em [CODEX_SPECIALISTS.md](./CODEX_SPECIALISTS.md).
 
+> **Nota sobre prazos:** Os esforços abaixo são **estimativas provisórias** até a realização do primeiro ensaio das migrations em ambiente limpo (Etapa 3) e dos casos de arredondamento ponta a ponta (Etapa 2).
+
 ## Ordem de execução
 
-| Etapa | Foco | Esforço estimado | Dependências | Condição de saída |
+| Etapa | Foco | Estimativa provisória | Dependências | Condição de saída |
 | --- | --- | --- | --- | --- |
-| **Etapa 1** | Rede de segurança (Testes e CI) | 1–2 dias | Nenhuma | `npm run test:all` verde localmente e no CI, 0 testes falhando e 0 testes órfãos |
-| **Etapa 2** | Correção de cálculos e fronteiras normativas | 2 dias | Etapa 1 | Consistência entre motor, abate-teto, deduções, benefícios e holerite comprovada por testes |
-| **Etapa 3** | Integridade de vigências no banco e segurança de consultas | 1–2 dias | Etapa 1 | Filtro PostgREST seguro, índice único parcial `WHERE valid_to IS NULL`, guardas SQL nas RPCs de versionamento e DDL base reproduzível |
-| **Etapa 4** | Remoção de fontes concorrentes, código morto e alinhamento documental | 1–2 dias | Etapas 1 e 3 | Zero fallbacks normativos hardcoded ou arquivos órfãos em `src/` e `PROJECT_RULES.md` alinhado ao código |
-| **Etapa 5** | Escalabilidade (banco/rede/UI) e simplificação do estado/motor | 3–5 dias | Etapas 1 a 4 | Listagens leves/paginadas, cálculo sem duplicação interna no motor, dependências automáticas em `useCalculatorResults` e `tsconfig` estrito em `src/services/**` |
+| **Etapa 1** | Rede de segurança (Testes e CI) | 1–2 dias | Nenhuma | Os 10 casos quebrados classificados e resolvidos; `npm run test:all` comprovando execução dos 63 arquivos de `tests/` localmente e no CI (Node 20); 0 testes órfãos |
+| **Etapa 2** | Correção de cálculos, benefícios, arredondamento e vigências | 2–3 dias *(recalibrar após ensaio de arredondamento)* | Etapa 1 | IR mensal conciliado em centavos; `out_of_scope` do abate-teto validado; contrato de zero/padrão/legado definido para benefícios; arredondamento conciliado (motor → UI → holerite salvo → exportações); borda `validTo` unificada |
+| **Etapa 3** | Ambiente limpo de banco, integridade de vigências e segurança de consultas | 1,5–2,5 dias *(recalibrar após 1º ensaio das migrations)* | Etapa 1 | Instalação limpa de `supabase/migrations/` em PGlite/Postgres; unicidade e guardas transacionais nas RPCs de versionamento (incluindo concorrência e rollback); busca de holerites protegida (com teste de isolamento e beta se virar RPC) |
+| **Etapa 4** | Remoção de fontes concorrentes, código morto e alinhamento documental | 1–2 dias | Etapas 1 e 3 + conferência do banco vivo | Zero fallbacks normativos hardcoded ou arquivos órfãos em `src/` e `PROJECT_RULES.md` sincronizado |
+| **Etapa 5** | Desempenho (medição antes/depois), escalabilidade e estado | 3–5 dias | Etapa 1 (para item 16); Etapas 1 a 4 (para itens 13–15 e 17) | Linha de base medida antes e repetida depois nas mesmas condições; listagens leves/paginadas; motor sem recálculos duplicados; `update`/`updateMany` unificados; `useCalculatorResults` sem deps manuais; `tsconfig.strict.json` em `src/services/**` |
+
+## Decisões dependentes de consulta externa
+
+| Decisão em aberto | Onde impacta | Fonte obrigatória antes de executar |
+| --- | --- | --- |
+| Enquadramento normativo definitivo do adicional noturno no teto constitucional (confirmação de `out_of_scope` vs futura entrada em `abate_teto_rules`) | Etapa 2 — Item 03 | Catálogo **Normas e vigências** (`/admin/normas`) |
+| Critério definitivo de arredondamento para `pssMensal` sem teto e `irMensal` na faixa máxima sem redutor frente a snapshots homologados | Etapa 2 — Item 06 | `/admin/normas` + revisão de casos homologados |
+| Valores efetivos de `valid_to` em `global_config.ir_deduction` e confirmação de ausência de duplicidades `valid_to IS NULL` em `global_config`/`power_config` | Etapa 2 — Item 07; Etapa 3 — Item 09 | Banco de homologação / produção |
+| Confirmação de que `org_config` de `jmu` e `cjf` contém integralmente `transport_indemnity`, `gaacta_rules`, `dailies_rules` e `org_capabilities` antes da remoção de `transitionalOrgFallback.ts` | Etapa 4 — Item 11 | Banco de homologação / produção |
+| Planos de execução (`EXPLAIN (ANALYZE, BUFFERS)`) e tamanho real (`pg_column_size`) com massa sintética equivalente | Etapa 5 — Item 13 | Banco de homologação |
+| Ativação da checagem obrigatória `npm run test:all` nas regras de proteção da branch `main` | Etapa 1 — Item 02 | CI / configurações do GitHub |
 
 ---
 
 ## Etapa 1 — Rede de segurança: testes unificados e CI
 
-Restaura a confiança da suíte automatizada antes de alterar regras de cálculo, banco ou arquitetura.
+Restaura a confiança da suíte automatizada em Node 20 (mesma versão principal do CI) antes de alterar regras de cálculo, banco ou arquitetura.
 
-### 01 · Reparar os 3 testes quebrados em `main` — Crítica
+### 01 · Diagnosticar, classificar e reparar os 10 casos com falha nos 3 comandos em `main` — Crítica
 
-- **Localização:** `tests/occupationalPayCard.test.tsx` (`npm run test:occupational-pay`, linhas 58 e 82), `scripts/test-overtime-federal.mjs` e `scripts/test-calculator-accordion.mjs` (`tests/calculatorAccordion.test.tsx:150`).
-- [ ] Diagnosticar a causa raiz de cada falha (`test:occupational-pay`, `test-overtime-federal.mjs` e `test-calculator-accordion.mjs`) confrontando o comportamento atual com a regra canônica aplicável em `src/docs/regras/` e `PROJECT_RULES.md`.
-- [ ] Corrigir o código de produção (quando houver regressão real) ou atualizar a asserção do teste (quando o texto/estrutura homologada tiver evoluído), preservando a cobertura funcional.
+- **Diagnóstico inicial:** Os 3 comandos abaixo falharam localmente em **Node 20** (versão principal do CI) e também na verificação em Node 26 (`v26.13.0`), totalizando **10 casos com falha**:
+  1. `npm run test:occupational-pay` (**7 casos**):
+     - **5 casos** em `tests/occupationalPay.test.ts`: *vencimento C13 por competência limita a origem e é a base do CJ exclusivo*; *IR mensal inicial e exclusão documentada preservam bruto e PSS*; *RRA usa os meses documentados, preserva bruto e não duplica competência de HE*; *bloqueia duplicidade, incidências sem informação e excesso misto; preserva snapshots antigos*; *resultado oficial invalida a pendência e concilia crédito, IR e total*.
+     - **2 casos** em `tests/occupationalPayCard.test.tsx`: *card começa com IR mensal e usa as três opções da tributação sem alterar a base* (linha 31/58); *card CJ sem vínculo mostra referência C13 e dispensa vencimento digitado* (linha 49/82).
+  2. `node scripts/test-overtime-federal.mjs` (**1 caso**): *HE: exibe opção noturna, alerta informativo do Art. 52 e campos noturnos durante substituição no CJF, mas oculta na JMU* (texto esperado do aviso diverge do renderizado).
+  3. `node scripts/test-calculator-accordion.mjs` (**2 casos**): *duas substituições mantêm identificadores únicos para todas as funções* (`tests/calculatorAccordion.test.tsx:57`) e *recebimento automático de férias pode ser alternado pelo teclado* (`tests/calculatorAccordion.test.tsx:70`, `role="checkbox"` não encontrado).
+- **Ações:**
+  - [ ] Antes de editar código ou teste, registrar para **cada um dos 10 casos** sua classificação explícita: **(a) regressão no código de produção**, **(b) dados/fixtures de teste desatualizados** ou **(c) asserção que precisa acompanhar uma mudança funcional/UI já aprovada**.
+  - [ ] Corrigir o código de produção nos casos classificados como **(a)** e atualizar fixtures/asserções somente nos casos comprovadamente classificados como **(b)** ou **(c)**, mantendo a cobertura original.
 
-**Aceite:** `npm run test:occupational-pay`, `node scripts/test-overtime-federal.mjs` e `node scripts/test-calculator-accordion.mjs` retornam código de saída `0`.  
-**Cuidados / Recuperação:** Não relaxar asserções para forçar passagem verde em caso de divergência normativa; se houver dúvida de regra, consultar `/admin/normas` e a página canônica do módulo antes de ajustar.
+**Aceite:** Documento/PR registra a classificação de todos os 10 casos; `npm run test:occupational-pay`, `node scripts/test-overtime-federal.mjs` e `node scripts/test-calculator-accordion.mjs` executam com código `0` em Node 20 sem desabilitar ou enfraquecer asserções sem justificativa.  
+**Cuidados / Recuperação:** Em caso de dúvida sobre texto normativo (ex.: aviso do Art. 52 da Res. CJF nº 4/2008) ou comportamento de card, conferir primeiro a página canônica em `src/docs/regras/` e `PROJECT_RULES.md`.
 
-### 02 · Integrar teste órfão de adicional noturno e criar `test:all` no CI — Crítica
+### 02 · Integrar teste órfão de adicional noturno e criar `test:all` auditável no CI — Crítica
 
 - **Localização:** `tests/nightShift.test.ts` (declarado em `src/docs/modulos/adicional_noturno.json`), `package.json`, `.github/workflows/calculator_modules.yml` e `scripts/validate-calculator-modules.mjs` (linha 166).
 - [ ] Criar runner em `scripts/` para `tests/nightShift.test.ts` e registrá-lo em `package.json` (ex.: `test:night-shift`).
 - [ ] Registrar em `package.json` os scripts existentes ainda ausentes (`test-overtime-federal.mjs`, `test-substitution.mjs`, `test-calculator-accordion.mjs`, `test-pension-selection-retro.mjs`, `test-preset-gross-summary.mjs`).
-- [ ] Adicionar script agregador `npm run test:all` executando toda a suíte determinística que não depende de banco remoto ou credenciais externas.
-- [ ] Incluir `npm run test:all` em workflow obrigatório de Pull Request e push para `main` no GitHub Actions (`.github/workflows/`).
-- [ ] Estender `scripts/validate-calculator-modules.mjs` para exigir que todo arquivo declarado em `tests` esteja vinculado a um script executável em `package.json` (evitando novos testes órfãos).
+- [ ] Adicionar o script `npm run test:all` executando toda a suíte determinística sem dependência de banco remoto e emitindo um resumo auditável dos arquivos executados.
+- [ ] Incluir `npm run test:all` como etapa obrigatória no workflow de PR e push para `main` no GitHub Actions (Node 20), e habilitar a checagem obrigatória na proteção da branch `main`.
+- [ ] Estender `scripts/validate-calculator-modules.mjs` para exigir que todo arquivo declarado em `tests` esteja vinculado a um script executável registrado em `package.json`.
 
-**Aceite:** `npm run validate:calculator-modules` e `npm run test:all` passam com código `0`, executando os 63 arquivos em `tests/` (incluindo `tests/nightShift.test.ts`).  
-**Cuidados / Recuperação:** Manter fora de `test:all` os validadores dependentes de ambiente remoto (`validate:deploy`, `validate:ir-ea-live`, `validate:pension-homologation`), mantendo-os explícitos em scripts próprios.
+**Aceite:** `npm run validate:calculator-modules` e `npm run test:all` passam com código `0` em Node 20, **comprovando por inventário automatizado que todos os 63 arquivos `.test.ts`/`.test.tsx` presentes em `tests/` foram efetivamente executados** (incluindo `tests/nightShift.test.ts`).  
+**Cuidados / Recuperação:** Manter fora de `test:all` os validadores dependentes de credenciais/ambiente remoto (`validate:deploy`, `validate:ir-ea-live`, `validate:pension-homologation`), mantendo-os explícitos em scripts dedicados.
 
 ---
 
-## Etapa 2 — Correção de cálculos, vigências e consistência motor × exibição
+## Etapa 2 — Correção de cálculos, benefícios, arredondamento e vigências
 
-Com a suíte automatizada cobrindo regressões, corrigir os desvios identificados no motor de cálculo.
+Com a suíte automatizada cobrindo regressões, corrigir os desvios identificados no motor de cálculo e na fronteira com a apresentação/exportação.
 
-### 03 · Integrar Adicional Noturno no abate-teto e no saldo de IR mensal — Alta
+### 03 · Integrar Adicional Noturno no abate-teto (`out_of_scope`) e conciliar IR mensal com parcelas concorrentes — Alta
 
-- **Localização:** `src/services/agency/engine/AgencyCalculationEngine.ts` (linha 146), `src/services/agency/engine/modules/abateTetoCalculations.ts` (linhas 34–84) e `src/services/agency/engine/modules/deductionsCalculations.ts` (linha 310).
+- **Localização:** `src/services/agency/engine/AgencyCalculationEngine.ts` (linha 146), `src/services/agency/engine/modules/abateTetoCalculations.ts` (linhas 34–84) e `src/services/agency/engine/modules/deductionsCalculations.ts` (linhas 289–347, especialmente linha 310).
 - [ ] Consultar **Normas e vigências** (`/admin/normas`) e [TETO_REMUNERATORIO.md](../docs/regras/TETO_REMUNERATORIO.md) / [ADICIONAL_NOTURNO.md](../docs/regras/ADICIONAL_NOTURNO.md) antes da edição (§6.1 de `PROJECT_RULES.md`).
-- [ ] Passar `nightShift.total` de `AgencyCalculationEngine.calculateTotal` para `calculateAbateTeto`, sinalizando `out_of_scope` quando `nightShift.total > 0` até eventual homologação na matriz de teto (mesmo tratamento conservador aplicado a `overtimeAmount > 0`).
-- [ ] Incluir `nightShiftIrMensal` na dedução de `monthlyTaxBalance` em `deductionsCalculations.ts:310` (`irMensal - overtimeIrMensal - nightShiftIrMensal - substitutionIrMensal`).
+- [ ] Passar `nightShift.total` de `AgencyCalculationEngine.calculateTotal` para `calculateAbateTeto`, retornando `status: 'out_of_scope'` sempre que `nightShift.total > 0` até eventual homologação normativa na matriz de teto.
+- [ ] Validar e corrigir a distribuição de IR mensal quando **adicional noturno, horas extras, substituição, GECC e adicionais ocupacionais aparecem simultaneamente**, avaliando cenários de **sobreposição de efeitos marginais** (cruzamento de faixa da tabela progressiva e incidência do redutor de IR 2026 em `payrollIncomeTax.ts`) e ajustando `monthlyTaxBalance` em `deductionsCalculations.ts:310` e os respectivos rateios.
 - [ ] Registrar impacto e atos normativos aplicáveis no `CHANGELOG.md`.
 
-**Aceite:** Testes em `tests/abateTeto.test.ts` (folha com `nightShiftEntries` e piloto ativo) e `tests/nightShift.test.ts` (combinação de adicional noturno + GECC/adicional ocupacional no IR mensal) passam com código `0`.  
+**Aceite (abate-teto — próprio):** Em `tests/abateTeto.test.ts`, uma simulação com piloto ativo e `nightShift.total > 0` retorna `status: 'out_of_scope'`, preserva os dados informados e impede desconto/salvamento/exportação definitiva; quando `nightShiftEntries` possui total zerado (`0`), o piloto continua calculando normalmente.  
+**Aceite (IR mensal — próprio):** Teste combinado com adicional noturno + horas extras + substituição + GECC + adicional ocupacional (incluindo cruzamento de faixa e aplicação do redutor de IR 2026) comprova **conciliação exata em centavos** entre o `irMensal` total apurado e a soma de todas as linhas de desconto de IR emitidas por `buildCalculatorResultRows` (`IMPOSTO DE RENDA-EC (DEMAIS RUBRICAS)` + linhas alocadas de GECC e adicionais ocupacionais), sem valores negativos nem dupla contagem.  
 **Cuidados / Recuperação:** Não incluir adicional noturno automaticamente na base mensal do teto sem enquadramento e fonte homologados em `abate_teto_rules`.
 
 ### 04 · Eliminar divergência de GAE/GAS customizada entre bruto, PSS/Funpresp e IRRF — Alta
 
 - **Localização:** `src/services/agency/engine/modules/baseCalculations.ts` (`resolveGratificationValue`, linhas 137–185), `pensionContext.ts` (linhas 52–53), `deductionsCalculations.ts` (linhas 51–54 e 223), `overtimeCalculations.ts` (linhas 108–111) e `nightShiftCalculations.ts` (linhas 100–103).
 - [ ] Reaproveitar `baseComponents` calculado por `calculateBaseComponents(params)` (que usa `resolveGratificationValue`) em `pensionContext.ts`, `deductionsCalculations.ts`, `overtimeCalculations.ts` e `nightShiftCalculations.ts`, eliminando o recálculo simplificado `vencimento * rules.specificGratificationRate`.
-- [ ] Conferir se a incidência de `incidirPSSGrat` e `buildComplementaryBase` mantém comportamento idêntico para casos padrão e passa a refletir corretamente a composição personalizada nos casos customizados.
+- [ ] Conferir se `incidirPSSGrat` e `buildComplementaryBase` preservam comportamento idêntico para casos padrão e passam a refletir corretamente a composição personalizada nos casos customizados.
 
-**Aceite:** Teste dedicado em `tests/gratificationIsolation.test.ts` confirmando que alterar a composição da GAE/GAS reflete de forma consistente no bruto, no IRRF, no PSS (quando `incidirPSSGrat = true`), na hora extra e no adicional noturno.  
-**Cuidados / Recuperação:** Validar antes com testes de regressão da Funpresp (`npm run test:pension`) para garantir que a base complementar não mude indevidamente em cenários padrão.
+**Aceite:** Teste dedicado em `tests/gratificationIsolation.test.ts` confirma que personalizar a base da GAE/GAS reflete de forma consistente no bruto, no IRRF, no PSS (quando `incidirPSSGrat = true`), na hora extra e no adicional noturno, mantendo `npm run test:pension` verde.  
+**Cuidados / Recuperação:** Executar toda a suíte `test:pension*` após a mudança para garantir ausência de regressão na base complementar.
 
-### 05 · Corrigir tratamento de zero em benefícios e alinhar arredondamento motor × holerite — Alta
+### 05 · Definir contrato de zero, valor padrão e legado em benefícios antes de ajustar `benefitsCalculations.ts` — Alta
 
-- **Localização:** `src/services/agency/engine/modules/benefitsCalculations.ts` (linhas 37–48), `baseCalculations.ts` (linhas 94–102), `remunerationModel.ts` (linha 139), `deductionsCalculations.ts` (linhas 140–145), `payrollIncomeTax.ts` (linhas 78–85), `src/utils/calculatorResultRows.ts` (linhas 221–225) e `src/hooks/calculator/useCalculatorResults.ts` (linhas 200–211).
-- [ ] Em `benefitsCalculations.ts`, substituir a verificação truthy/positiva `params.auxAlimentacao > 0` e `params.cotaPreEscolar > 0` por verificação de ausência (`!== undefined && !== null`), preservando `0` explícito sem reinjetar valores padrão da configuração.
-- [ ] Documentar e alinhar a política de arredondamento em centavos entre `AgencyCalculationEngine.calculateTotal` e `buildCalculatorResultRows` / `getPayrollTotals` (inclusive `pssMensal` sem teto e `irMensal` na faixa máxima sem redutor), evitando divergência entre o `netSalary` retornado pelo motor e o líquido exibido/salvo na UI.
+- **Diagnóstico inicial:** `INITIAL_STATE` (`src/types/initialState.ts:98,102`) inicializa `auxAlimentacao: 0` e `cotaPreEscolar: 0`, e `stateToParams.ts` repassa esses zeros ao motor. Hoje `benefitsCalculations.ts:37-48` usa `> 0` como proxy de "ausente", o que impede zerar intencionalmente em chamadas diretas ao motor, mas uma troca ingênua para `??` quebraria simulações iniciais ou snapshots antigos em que `0` significava "usar padrão" ou "não preenchido".
+- **Ações:**
+  - [ ] Definir formalmente o contrato de estado/parâmetros distinguindo os 3 casos: **(1) valor padrão automático** da configuração (ex.: `undefined` ou modo explícito `'auto'`/`'manual'`), **(2) zero intencional** informado pelo usuário/chamador e **(3) zero vindo de um holerite/snapshot antigo** (tratamento em `hydrateCalculatorState` usando `savedRows` quando aplicável, preservando exatamente o valor histórico).
+  - [ ] Implementar o contrato de forma coerente em `src/types/calculatorState.ts`, `src/types/initialState.ts`, `src/utils/calculatorState.ts`, `src/components/Calculator/GlobalSettings.tsx`, `src/services/agency/adapters/stateToParams.ts`, `src/services/agency/engine/modules/benefitsCalculations.ts` e `src/utils/calculatorResultRows.ts`.
 
-**Aceite:** Teste chamando `AgencyCalculationEngine.calculateTotal` com `auxAlimentacao: 0` e `cotaPreEscolar: 0` confere igualdade exata com a soma de `buildCalculatorResultRows` + `getPayrollTotals`; suíte `npm run test:all` passa sem quebras de centavo em snapshots homologados.  
-**Cuidados / Recuperação:** Qualquer ajuste de arredondamento no motor exige revalidação integral contra os casos homologados em `tests/pensionHomologation.tsx` e `tests/abateTeto.test.ts` antes de consolidar.
+**Aceite:** Testes em `tests/calculatorState.test.ts` e novo ensaio de `benefitsCalculations` cobrindo os 3 cenários (nova simulação com valor padrão, zero intencional respeitado pelo motor e pela UI, e reabertura de snapshot antigo preservando o valor historicamente salvo) passam com código `0`.  
+**Cuidados / Recuperação:** Não alterar o significado de `0` em `benefitsCalculations.ts` sem antes garantir a migração/hidratação segura de `INITIAL_STATE` e snapshots existentes.
 
-### 06 · Unificar semântica da borda `validTo` nas tabelas de IR — Média-Alta
+### 06 · Unificar e conciliar política de arredondamento (motor × resultado × holerite salvo × exportações) — Alta
+
+- **Localização:** `baseCalculations.ts` (linhas 94–102), `remunerationModel.ts` (linha 139), `deductionsCalculations.ts` (linhas 140–145), `payrollIncomeTax.ts` (linhas 78–85), `AgencyCalculationEngine.ts` (linhas 187–225), `src/utils/calculatorResultRows.ts` (linhas 221–225), `src/utils/payrollPresentation.ts`, `src/hooks/calculator/useCalculatorResults.ts` (linhas 200–211), `src/utils/calculatorState.ts` e `src/services/exportService.ts`.
+- [ ] Mapear e definir uma política única em centavos para `vencimento`, `gaj`, `aq`, `pssMensal` (com e sem teto) e `irMensal` (inclusive faixa máxima sem redutor, avaliando `preserveUnroundedWhenTopBracketWithoutReduction`).
+- [ ] Validar eventuais diferenças de R$ 0,01 nos casos homologados (`tests/pensionHomologation.tsx`, `tests/abateTeto.test.ts`) e consultar `/admin/normas` caso algum órgão adote regra específica de truncamento/arredondamento.
+- [ ] Garantir que `AgencyCalculationEngine.calculateTotal` e `buildCalculatorResultRows` + `getPayrollTotals` produzam exatamente os mesmos totais sem necessidade de correção silenciosa na camada de hook.
+
+**Aceite:** Teste de integração ponta a ponta (motor → `buildCalculatorResultRows` → `getPayrollTotals` → `buildCalculatorSnapshot` + `hydrateCalculatorState` → `exportToPDF` e `exportToExcel`) comprova igualdade exata em centavos para `totalBruto`, `totalDescontos` e `liquido`, com `npm run test:exports` e `npm run test:all` verdes.  
+**Cuidados / Recuperação:** Após o primeiro ensaio dos casos de arredondamento, recalibrar a estimativa de esforço da Etapa 2 caso algum caso homologado exija revisão normativa.
+
+### 07 · Unificar semântica da borda `validTo` nas tabelas de IR — Média-Alta
 
 - **Localização:** `src/services/config/monthlyRule.ts` (linhas 17–19), `src/services/agency/engine/modules/irEaCalculations.ts` (linhas 76–77), `src/services/agency/engine/payrollIncomeTax.ts` (linha 29), `src/services/agency/engine/modules/deductionsCalculations.ts` (linha 69) e `supabase/migrations/20261106_version_ir_ea_tables.sql` (linha 33).
-- [ ] Padronizar a interpretação de `validTo` para **inclusivo** (`<=`, conforme já armazenado no banco — ex.: `"2025-04-30"` — e implementado em `monthlyRule.ts`) em `irEaCalculations.ts`, `payrollIncomeTax.ts` e `deductionsCalculations.ts` (preferencialmente reutilizando um único helper de vigência).
-- [ ] Verificar todas as entradas de `ir_deduction` em `supabase/migrations/` e no painel `/admin/global` para confirmar que nenhuma versão usa data inicial do mês seguinte como `valid_to` exclusivo.
+- [ ] Conferir em `supabase/migrations/` e no banco de homologação/produção todas as datas `valid_from` / `valid_to` de `global_config.ir_deduction`.
+- [ ] Padronizar a comparação de `validTo` para **inclusivo** (`<=`, alinhado a `"2025-04-30"` no banco e a `monthlyRule.ts`) em `irEaCalculations.ts`, `payrollIncomeTax.ts` e `deductionsCalculations.ts`, reutilizando um único helper de vigência.
 
-**Aceite:** Testes em `tests/irEaProgressive.test.ts` e `tests/irEaConfig.test.ts` cobrindo data exata de início (`valid_from`) e fim (`valid_to`) passando com código `0`.  
-**Cuidados / Recuperação:** Conferir o conteúdo vivo de `global_config.ir_deduction` antes de aplicar em produção para evitar sobreposição de datas entre duas tabelas consecutivas.
+**Aceite:** Testes em `tests/irEaProgressive.test.ts` e `tests/irEaConfig.test.ts` cobrindo o primeiro e o último dia exato da vigência (`valid_from` e `valid_to`) passam com código `0`.  
+**Cuidados / Recuperação:** Verificar previamente o banco vivo para evitar sobreposição entre versões consecutivas antes da implantação.
 
 ---
 
-## Etapa 3 — Integridade de vigências no banco, schema e segurança de consultas
+## Etapa 3 — Ambiente limpo de banco, integridade de vigências e segurança de consultas
 
-As migrations devem ser idempotentes, ensaiadas em ambiente isolado/PGlite e acompanhadas de plano de rollback.
+O ambiente de instalação limpa (Item 08) é pré-requisito para ensaiar e validar as RPCs e índices dos Itens 09 e 10.
 
-### 07 · Sanitizar filtro `.or()` na busca de holerites — Alta
-
-- **Localização:** `src/services/user/payslipService.ts` (linhas 83–86).
-- [ ] Eliminar a interpolação crua de `term` em `query.or(\`title.ilike.%${term}%,...\`)`, escapando caracteres reservados da gramática PostgREST (`,`, `(`, `)`, `*`, `%`, `_`, `\`) com encapsulamento seguro ou migrando a busca filtrada para uma função SQL parametrizada (`search_my_payslips`) respeitando `auth.uid()` e `is_active_beta_user()`.
-
-**Aceite:** Busca em `/minha-area/holerites` e teste unitário em `tests/calculatorState.test.ts` (ou novo teste de `payslipService`) com termos contendo `,`, `(`, `)`, `*`, `%` e `R$ 1.200,00` executam sem erro HTTP 400 nem alteração de predicado lógico.  
-**Cuidados / Recuperação:** Caso opte por RPC, aplicar `REVOKE ALL ... FROM PUBLIC, anon, authenticated` + `GRANT EXECUTE ... TO authenticated` no padrão das migrations P1.
-
-### 08 · Blindar unicidade de versões ativas e RPCs de versionamento no Postgres — Alta
-
-- **Localização:** `supabase/migrations/20261207230000_p1_security_hardening_auth_rls_and_rpcs.sql` (linhas 536–629), `src/services/admin/AdminService.ts` (linhas 108–131 e 196–231) e `src/services/config/ConfigService.ts` (linhas 91–150).
-- [ ] Criar migration em `supabase/migrations/` adicionando índices parciais únicos:
-  - `uq_global_config_active_key` em `public.global_config (config_key) WHERE valid_to IS NULL`
-  - `uq_power_config_active_key` em `public.power_config (power_name, config_key) WHERE valid_to IS NULL`
-- [ ] Atualizar `public.admin_version_global_config` e `public.admin_version_power_config` para travar a linha anterior com `FOR UPDATE`, exigir `v_previous.valid_to IS NULL` e validar `p_valid_from > v_previous.valid_from`.
-- [ ] Estender `AdminService.versionGlobalConfig` para validar datas e preservação de chaves históricas também para `ir_deduction`, `pss_tables` e `rgps_tables`.
-
-**Aceite:** Ensaio automatizado em `@electric-sql/pglite` (ou banco de homologação) comprovando que tentar versionar registro já encerrado ou inserir segunda versão com `valid_to IS NULL` falha com erro controlado.  
-**Cuidados / Recuperação:** Antes de criar o índice único em produção, executar consulta de verificação garantindo que não existem duplicidades ativas atuais em `global_config` ou `power_config`.
-
-### 09 · Reconstituir DDL base de `*_config` em `supabase/migrations/` — Média-Alta
+### 08 · Preparar ambiente de instalação limpa (DDL base de `*_config` em `supabase/migrations/`) — Alta
 
 - **Localização:** `supabase/archive/MANUAL_MIGRATE.sql` (linhas 21–52) e `supabase/migrations/`.
-- [ ] Extrair apenas o DDL idempotente (`CREATE TABLE IF NOT EXISTS` e constraints de `global_config`, `power_config`, `org_config`, além de `site_settings`/`admin_allowlist`/`signup_allowlist` se dependentes) para uma migration base ordenada em `supabase/migrations/`, sem recriar as políticas inseguras de desenvolvimento (`USING (true)` para `INSERT`/`UPDATE`) que existiam em `MANUAL_MIGRATE.sql`.
+- [ ] Extrair o DDL idempotente (`CREATE TABLE IF NOT EXISTS` e constraints únicas originais) de `global_config`, `power_config`, `org_config` (e demais tabelas referenciadas pelas migrations ativas caso não tenham `CREATE TABLE` prévio em `supabase/migrations/`) para uma migration base ordenada, **sem** recriar as políticas permissivas de desenvolvimento (`USING (true)` para escrita) presentes em `MANUAL_MIGRATE.sql`.
+- [ ] Criar script de ensaio de banco limpo usando `@electric-sql/pglite` (já instalado em `devDependencies`) aplicando todas as migrations de `supabase/migrations/` em ordem cronológica.
 
-**Aceite:** Aplicação sequencial de todas as migrations de `supabase/migrations/` em uma instância limpa de `@electric-sql/pglite` (ou Postgres local) conclui sem erro de tabela inexistente.  
-**Cuidados / Recuperação:** Garantir que `CREATE TABLE IF NOT EXISTS` e criação condicional de constraints sejam 100% no-op no banco de produção já existente.
+**Aceite:** A execução sequencial de todas as migrations de `supabase/migrations/` em uma instância limpa de `@electric-sql/pglite` (e em banco vazio de homologação) conclui sem erro de relação/coluna inexistente e comporta-se como no-op seguro sobre banco já provisionado.  
+**Cuidados / Recuperação:** Não incluir dados de produção nem reabrir permissões `anon`/`authenticated` de escrita; ensaiar o tempo de execução deste passo para recalibrar o prazo da Etapa 3.
+
+### 09 · Blindar unicidade de versões ativas e RPCs de versionamento no Postgres — Alta
+
+- **Dependência:** Item 08 (ambiente limpo pronto para ensaio).
+- **Localização:** `supabase/migrations/20261207230000_p1_security_hardening_auth_rls_and_rpcs.sql` (linhas 536–629), `src/services/admin/AdminService.ts` (linhas 108–131 e 196–231) e `src/services/config/ConfigService.ts` (linhas 91–150).
+- [ ] Verificar no banco vivo de homologação/produção que não há registros duplicados com `valid_to IS NULL` em `global_config` ou `power_config`.
+- [ ] Criar migration em `supabase/migrations/` adicionando índices únicos parciais:
+  - `uq_global_config_active_key` em `public.global_config (config_key) WHERE valid_to IS NULL`
+  - `uq_power_config_active_key` em `public.power_config (power_name, config_key) WHERE valid_to IS NULL`
+- [ ] Endurecer `public.admin_version_global_config` e `public.admin_version_power_config` em SQL com:
+  - bloqueio da linha anterior via `SELECT ... FOR UPDATE`;
+  - exigência de `v_previous.valid_to IS NULL` (impedir re-versionamento de registro encerrado);
+  - **preservação obrigatória de `config_key` e `power_name`** entre `v_previous` e a nova versão na própria RPC;
+  - rejeição explícita de **intervalos invertidos** (`p_valid_from <= v_previous.valid_from` ou `p_valid_to IS NOT NULL AND p_valid_to < p_valid_from`);
+  - atomicidade transacional sob **chamadas concorrentes** e **preservação integral da versão anterior em caso de erro** (rollback completo da RPC).
+- [ ] Estender `AdminService.versionGlobalConfig` para validar datas e preservação de chaves históricas também em `ir_deduction`, `pss_tables` e `rgps_tables`.
+
+**Aceite:** Suíte automatizada em `@electric-sql/pglite` (sobre o ambiente limpo do Item 08) comprova: (1) versionamento válido sucede; (2) troca de `config_key` ou `power_name` falha; (3) intervalos invertidos ou `valid_to < valid_from` falham; (4) versionar registro já encerrado falha; (5) chamadas concorrentes sobre a mesma versão permitem no máximo uma sucessão e mantêm exatamente 1 linha `valid_to IS NULL`; (6) qualquer erro preserva a versão anterior intacta (`valid_to IS NULL` e `config_value` inalterado).  
+**Cuidados / Recuperação:** Aplicar primeiro em homologação e manter script de rollback da migration documentado.
+
+### 10 · Proteger busca de holerites (filtro `.or()` sanitizado ou RPC `search_my_payslips`) — Alta
+
+- **Dependência:** Item 08 (caso implemente como RPC e teste em PGlite).
+- **Localização:** `src/services/user/payslipService.ts` (linhas 83–86).
+- [ ] Corrigir a interpolação crua de `term` em `query.or(\`title.ilike.%${term}%,...\`)`, sanitizando/escapando caracteres da gramática PostgREST (`,`, `(`, `)`, `*`, `%`, `_`, `\`) **ou** migrando a busca filtrada para uma RPC parametrizada `public.search_my_payslips` com `SECURITY INVOKER` (ou `SECURITY DEFINER` validando `auth.uid()` e `public.is_active_beta_user()`), com `REVOKE ALL` de `PUBLIC`/`anon` e `GRANT EXECUTE` apenas para `authenticated`.
+
+**Aceite:** Termos especiais (`R$ 1.200,00`, `férias, 13º`, `(teste)`, `%`, `_`) executam sem erro HTTP 400 nem manipulação de predicado; **se a busca virar RPC**, testes em ambiente limpo (Item 08) comprovam obrigatoriamente **(a) isolamento estrito entre usuários (`auth.uid()` diferente não retorna registros)**, **(b) bloqueio para usuário fora/desabilitado do beta (`is_active_beta_user() = false`)** e **(c) acesso negado para `anon`**.  
+**Cuidados / Recuperação:** Preferir manter `SECURITY INVOKER` quando viável para herdar diretamente as políticas RLS de `user_payslips` já auditadas em P1.
 
 ---
 
 ## Etapa 4 — Remoção de fontes concorrentes, código morto e alinhamento documental
 
-Reduz o custo de entendimento para pessoas e IAs e elimina desvios silenciosos frente às regras do projeto.
+Reduz o ruído para pessoas e IAs e elimina regras paralelas que competem com a configuração no banco.
 
-### 10 · Remover fallbacks normativos hardcoded e regra de negócio na UI — Média-Alta
+### 11 · Remover fallbacks normativos hardcoded e regra de negócio na UI — Média-Alta
 
+- **Dependência:** Etapas 1 e 3 + conferência prévia no banco vivo (ver tabela de consultas externas).
 - **Localização:** `src/services/config/transitionalOrgFallback.ts`, `src/services/config/ConfigService.ts` (linhas 173–223), `src/services/config/mapEffectiveConfig.ts` (linhas 89–100 e 177–180), `src/components/Calculator/GlobalSettings.tsx` (linhas 243–273), `src/services/config/orgCapabilities.ts` (linhas 41–42) e `src/hooks/calculator/useCalculatorConfig.ts` (linha 36).
-- [ ] Verificar no banco de produção/homologação se `org_config` de `jmu` e `cjf` já contém integralmente `transport_indemnity`, `gaacta_rules`, `dailies_rules` e `org_capabilities`, e `global_config.ir_deduction` já contém `2025_jan` (aplicado na migration `20261106`).
-- [ ] Remover `src/services/config/transitionalOrgFallback.ts` e o bloco de injeção em `ConfigService.ts:173-223`, mantendo apenas o tratamento explícito de `ConfigNotFoundError` / `ConfigLoadError`.
-- [ ] Remover de `mapEffectiveConfig.ts:89-100` o default por data `Veto nº 45/2025` (`entry.date >= '2027-01-01'`) e o patch transitório de `2025_jan` (linhas 177–180), exigindo marcação explícita no JSONB do poder/órgão.
-- [ ] Extrair o cálculo proporcional de auxílio-alimentação na transição de mês (`GlobalSettings.tsx:243-273`) para `benefitsCalculations.ts` (ou função pura compartilhada do motor), mantendo a UI restrita à apresentação/seleção.
-- [ ] Revisar os fallbacks por slug (`isJmuLegacySlug`, `isCjfLegacySlug`) em `orgCapabilities.ts` e o alias `stm` → `jmu` em `useCalculatorConfig.ts` conforme §2.0.3 de `PROJECT_RULES.md`.
+- [ ] Confirmar no banco de produção/homologação que `org_config` de `jmu` e `cjf` já possui `transport_indemnity`, `gaacta_rules`, `dailies_rules` e `org_capabilities` completos, e `global_config.ir_deduction` já possui `2025_jan`.
+- [ ] Remover `src/services/config/transitionalOrgFallback.ts` e o bloco de injeção em `ConfigService.ts:173-223`, preservando `ConfigNotFoundError` / `ConfigLoadError`.
+- [ ] Remover de `mapEffectiveConfig.ts:89-100` o default por data `Veto nº 45/2025` (`entry.date >= '2027-01-01'`) e o patch transitório de `2025_jan` (linhas 177–180), exigindo marcação explícita no JSONB.
+- [ ] Extrair o cálculo proporcional de auxílio-alimentação na transição de mês (`GlobalSettings.tsx:243-273`) para `benefitsCalculations.ts` (ou helper compartilhado do motor).
+- [ ] Revisar e eliminar ramificações por slug (`isJmuLegacySlug`, `isCjfLegacySlug`) em `orgCapabilities.ts` e o alias `stm` → `jmu` em `useCalculatorConfig.ts` quando garantido pelo catálogo/roteamento (§2.0.3 de `PROJECT_RULES.md`).
 
-**Aceite:** `npm run typecheck`, `npm run test:all` e `npm run catalog:validate` passam; simulação de cronograma para `2027-01-01` em poder não-PJU não exibe `Veto nº 45/2025`.  
-**Cuidados / Recuperação:** Executar a remoção de `transitionalOrgFallback.ts` somente após confirmar que todos os ambientes ativos têm as migrations equivalentes aplicadas.
+**Aceite:** `npm run typecheck`, `npm run test:all` e `npm run catalog:validate` passam; simulação de cronograma em `2027-01-01` para poder não-PJU não exibe `Veto nº 45/2025`.  
+**Cuidados / Recuperação:** Não apagar `transitionalOrgFallback.ts` antes de confirmar os registros no banco de produção e homologação.
 
-### 11 · Limpar arquivos órfãos e alinhar `PROJECT_RULES.md` ao código — Média
+### 12 · Limpar arquivos órfãos e alinhar `PROJECT_RULES.md` ao código — Média
 
 - **Localização:** `src/pages/Calculator_NEW.tsx`, `src/components/Calculator/{IncomeSection,DeductionsSection,ExtraRubrics}.tsx`, `src/pages/Admin/Agencies/AgencyList.tsx`, `src/components/{ProtectedRoute,AdPlaceholder,Card,Accordion,Inputs}.tsx`, `src/database/migrations/001_create_agency_schema.sql`, `src/types/initialState.ts` (linha 21) e `PROJECT_RULES.md` (§4.0, §4.8, §5.1 e §8).
-- [ ] Confirmar por busca estática e grafo de build ausência de referências e remover os 11 arquivos órfãos listados (ou mover o SQL histórico `001_create_agency_schema.sql` para `supabase/archive/`).
-- [ ] Alterar `INITIAL_STATE.lotacao` em `src/types/initialState.ts:21` de `'Xa AUD Xa CJM'` para `''` (ou valor genérico neutro).
-- [ ] Atualizar `PROJECT_RULES.md` (atualizando também o campo `Atualizado em:` conforme §8):
-  - §4.0: listar as **12 etapas** atuais de `calculatorSections.ts` (incluindo `Gratificações e licenças específicas`);
-  - §4.8: alinhar os nomes das categorias aos definidos em `PRESET_CATEGORIES` (`Trabalho`, `Férias e 13º`, `Indenizações e viagens`, `Descontos`);
-  - §5.1: incluir `/admin/hub`, `/admin/manual`, `/admin/normas` e `/admin/users`.
+- [ ] Confirmar ausência de importações ativas e remover os 11 arquivos órfãos listados (movendo `001_create_agency_schema.sql` para `supabase/archive/` se desejado preservar histórico).
+- [ ] Alterar `INITIAL_STATE.lotacao` em `src/types/initialState.ts:21` de `'Xa AUD Xa CJM'` para `''`.
+- [ ] Atualizar `PROJECT_RULES.md` (atualizando `Atualizado em:` conforme §8): §4.0 para **12 etapas**, §4.8 para os nomes atuais de `PRESET_CATEGORIES` e §5.1 incluindo `/admin/hub`, `/admin/manual`, `/admin/normas` e `/admin/users`.
 
 **Aceite:** `npm run typecheck`, `npm run build`, `npm run audit`, `npm run validate:calculator-modules` e `npm run test:all` passam com código `0`.  
-**Cuidados / Recuperação:** Caso algum script ou teste externo importe qualquer componente legado removido, o `build`/`test:all` detectará imediatamente antes do merge.
+**Cuidados / Recuperação:** Confirmar com `git grep` em `tests/` e `scripts/` antes de excluir qualquer componente legado.
 
 ---
 
-## Etapa 5 — Escalabilidade (banco/rede/UI) e simplificação do estado/motor
+## Etapa 5 — Desempenho, escalabilidade e simplificação do estado/motor
 
-Prepara o sistema para a ativação progressiva dos 102 órgãos `coming_soon`, crescimento do número de holerites por usuário e evolução contínua de regras.
+### 13 · Estabelecer linha de base de desempenho (antes das otimizações) e repetir medição ao final — Média
 
-### 12 · Reduzir payload de listagens e paralelizar carregamento de configuração — Média
+- **Dependência:** Etapa 1 (para coleta inicial); deve ser executada **antes** dos Itens 14 e 15 e **repetida exatamente nas mesmas condições** após a conclusão dos Itens 14, 15 e 17.
+- **Protocolo fixo (dispositivo, massa de dados e métricas):**
+  - **Dispositivo / Ambiente:** navegador Chrome com perfil fixo de dispositivo móvel intermediário (DevTools CPU `4× slowdown` + rede `Fast 3G`), além de desktop sem throttling para baseline de CPU; Supabase de homologação para plano de execução SQL.
+  - **Massa de dados sintética:**
+    1. *Simulação complexa:* 10 rubricas manuais + 2 entradas de horas extras + 1 adicional noturno + 1 substituição de função + abate-teto + retroativos previdenciários;
+    2. *Holerites:* 100 registros em `user_payslips` para o usuário de ensaio;
+    3. *Órgãos:* 104 linhas em `org_config` simulando JSONBs completos (amostra de 30–50 KB por órgão ativo);
+    4. *Normas:* 1.000 atos sintéticos com relações em `normative_acts`.
+  - **Métricas coletadas (antes e depois):**
+    - `calculateTotal`: mediana (p50) e p95 em ms (`performance.now()`, 30 execuções);
+    - UI (`DynamicPayrollForm` / `Calculator`): duração de commit de digitação e número de re-renders (React DevTools Profiler);
+    - Rede: tamanho em KB do payload JSON retornado em `/minha-area/holerites` (`listPayslips`) e `/admin/org` (`listOrgConfigs`);
+    - Catálogo normativo: tempo em ms de `filterCatalog` sobre 1.000 atos;
+    - Postgres: `pg_column_size(configuration)` / `pg_column_size(calculator_state)` e `EXPLAIN (ANALYZE, BUFFERS)` da query de `user_payslips` com RLS `is_active_beta_user()`.
+- [ ] Executar e registrar a **medição inicial (antes)** antes de aplicar otimizações dos Itens 14 e 15.
+- [ ] Repetir a **medição final (depois)** sob exatamente o mesmo protocolo, dispositivo e massa após os Itens 14, 15 e 17.
 
+**Aceite:** Documento/relatório comparativo **Antes × Depois** anexado com todos os valores medidos, comprovando redução objetiva de payload de rede, eliminação de chamadas redundantes no motor, `filterCatalog` < 50 ms para 1.000 atos e uso de índice no `EXPLAIN (ANALYZE, BUFFERS)` de `user_payslips`.  
+**Cuidados / Recuperação:** Nunca usar dados reais com PII em testes de carga ou benchmarks; rodar sempre sobre massa sintética em homologação.
+
+### 14 · Reduzir payload de listagens e paralelizar carregamento de configuração — Média
+
+- **Dependência:** Item 13 (medição inicial concluída).
 - **Localização:** `src/services/user/payslipService.ts` (linhas 51–97), `src/pages/UserPayslipsPage.tsx` (linhas 48–55 e 119–165), `src/services/config/ConfigService.ts` (linhas 73–74), `src/services/admin/AdminService.ts` (linhas 56–67, 133–145 e 233–244), `src/services/admin/UserAdminService.ts` (linhas 54–60 e 99–105) e `src/services/admin/normativeCatalog.ts` (linhas 3–9 e 122–175).
-- [ ] Em `payslipService.listPayslips`, projetar apenas as colunas de resumo (`id, title, agency_slug, agency_name, month_ref, year_ref, notes, tags, liquido, total_bruto, total_descontos, updated_at`) e buscar o snapshot completo via `getPayslipById(id)` sob demanda em `UserPayslipsPage.tsx` ao acionar Exportar ou Duplicar; corrigir `yearOptions` para não depender apenas da página atual.
+- [ ] Em `payslipService.listPayslips`, projetar somente colunas de resumo (omitindo `calculator_state` e `result_rows`), carregando o registro completo via `getPayslipById(id)` sob demanda ao exportar ou duplicar em `UserPayslipsPage.tsx`, e corrigir `yearOptions` para refletir todos os anos disponíveis ao usuário.
 - [ ] Paralelizar `fetchGlobalConfig()` e `fetchPowerConfig(orgConfig.power_name)` com `Promise.all` em `ConfigService.getEffectiveConfig`.
-- [ ] Paginar/projetar `AdminService.listOrgConfigs()` (reutilizando `listOrgConfigSummaries()` na listagem e carregando `configuration` apenas no editor) e paginar `UserAdminService.listUsers()` / `listSignupAllowlist()` conforme o crescimento de contas.
-- [ ] Indexar atos por `id` (`actsById = new Map(...)`) em `normativeCatalog.filterCatalog` (eliminando `acts.find(...)` dentro de loops aninhados) e generalizar `organs` / `FEDERAL_ORG_SCOPES` para suportar novos órgãos/esferas sem lista fixa.
+- [ ] Paginar/projetar `AdminService.listOrgConfigs()` (usando `listOrgConfigSummaries()` na listagem e carregando `configuration` ao editar) e paginar `UserAdminService.listUsers()` / `listSignupAllowlist()`.
+- [ ] Indexar atos por `id` (`actsById = new Map(...)`) em `normativeCatalog.filterCatalog` (removendo `acts.find(...)` em loops aninhados) e generalizar `organs` / `FEDERAL_ORG_SCOPES`.
 
-**Aceite:** Redução mensurável do payload JSON em `/minha-area/holerites` e `/admin/org` (sem tráfego de `calculator_state`, `result_rows` ou `org_config.configuration` na listagem); benchmark local de `filterCatalog` com 1.000 atos abaixo de 50 ms.  
-**Cuidados / Recuperação:** Garantir que a exportação direta da tabela em `UserPayslipsPage` trate estado de carregamento e erro caso `getPayslipById` falhe.
+**Aceite:** `npm run test:payslip`, `npm run test:config`, `npm run test:normative-catalog` e `npm run test:all` verdes; payload das listagens reduzido conforme medição do Item 13.  
+**Cuidados / Recuperação:** Tratar estado de carregamento e erro caso `getPayslipById` falhe durante Exportar/Duplicar na listagem.
 
-### 13 · Eliminar recálculos redundantes no motor e no render da calculadora — Média
+### 15 · Eliminar recálculos redundantes no motor e no render da calculadora — Média
 
+- **Dependência:** Etapa 2 + Item 13 (medição inicial concluída).
 - **Localização:** `src/services/agency/engine/AgencyCalculationEngine.ts` (linhas 111–187), `src/services/agency/engine/modules/{abateTetoCalculations,deductionsCalculations,pensionContext,overtimeCalculations,nightShiftCalculations}.ts`, `src/utils/calculations.ts` (`getTablesForPeriod`), `src/components/Calculator/DynamicPayrollForm.tsx` (linhas 84–96) e `src/pages/Calculator.tsx` (linhas 300–367).
-- [ ] Dentro de `AgencyCalculationEngine.calculateTotal`, calcular `baseComponents`, `overtime`, `nightShift`, `substitution` e `gecc` uma única vez por execução e injetar os resultados resolvidos como contexto interno para `calculateAbateTeto` e `calculateDeductions`.
+- [ ] Em `AgencyCalculationEngine.calculateTotal`, calcular `baseComponents`, `overtime`, `nightShift`, `substitution` e `gecc` uma única vez por execução e injetar os resultados resolvidos como contexto interno opcional para `calculateAbateTeto` e `calculateDeductions`.
 - [ ] Unificar `getTablesForPeriod` (`src/utils/calculations.ts`) com o cache `WeakMap` de `getPeriodData` (`baseCalculations.ts`).
 - [ ] Memoizar `currentTables` e `pensionParams` em `DynamicPayrollForm.tsx` e passar o `orgSlug` efetivo (em vez de `''`) para `mapStateToAgencyParams` na linha 93.
-- [ ] Avaliar desmontagem/renderização condicional das etapas ocultas em `Calculator.tsx` (garantindo preservação de estado e de links/foco da busca interna `CalculatorSearch`).
+- [ ] Avaliar desmontagem/renderização condicional das etapas ocultas em `Calculator.tsx`, preservando estado e navegação/foco de `CalculatorSearch`.
 
-**Aceite:** Teste unitário no motor verificando que `calculateTotal` executa no máximo 1 vez cada sub-cálculo por rodada e mantém resultados idênticos aos atuais; navegação entre etapas da UI preserva foco e busca.  
-**Cuidados / Recuperação:** Manter retrocompatibilidade das assinaturas públicas de `calculateDeductions` e `calculateAbateTeto` (parâmetros opcionais de contexto) para não quebrar testes unitários que chamam módulos diretamente.
+**Aceite:** Teste unitário no motor comprova que `calculateTotal` executa no máximo 1 vez cada submódulo por rodada mantendo saídas idênticas; medições comparativas do Item 13 confirmam redução de tempo de cálculo/render; `npm run test:all` passa.  
+**Cuidados / Recuperação:** Manter parâmetros opcionais nas assinaturas públicas de `calculateDeductions` e `calculateAbateTeto` para preservar compatibilidade com testes unitários isolados.
 
-### 14 · Desacoplar gatilho de recálculo, unificar `applyCalculatorPatch` e adotar TypeScript estrito — Média
+### 16 · Unificar invariantes entre `update` e `updateMany` via `applyCalculatorPatch` — Média-Alta *(entrega própria)*
 
-- **Localização:** `src/hooks/calculator/useCalculatorState.ts` (linhas 53–59), `src/hooks/calculator/useCalculatorResults.ts` (linhas 34–84), `src/types/calculatorState.ts` e `tsconfig.json`.
-- [ ] Em `useCalculatorState.ts`, fazer `update` reutilizar `applyCalculatorPatch(prev, { [field]: value })` para garantir comportamento idêntico ao de `updateMany` ao alterar regime/participação previdenciária.
-- [ ] Separar explicitamente campos de entrada vs outputs derivados (ou derivar o `inputToken` de `useCalculatorResults` automaticamente a partir do recorte de entrada usado por `stateToParams`, excluindo campos puramente de impressão como `nome`, `lotacao`, `observacoes`, `dadosBancarios`), eliminando a lista manual de ~130 dependências.
-- [ ] Criar `tsconfig.strict.json` (`strict: true`, `noImplicitAny: true`, `strictNullChecks: true`) cobrindo inicialmente `src/services/agency/**` e `src/services/config/**` e adicioná-lo ao passo de `typecheck` no CI, expandindo depois para `src/hooks/**` e `src/utils/**`.
+- **Dependência:** Etapa 1 (pode ser entregue em PR independente antes dos refactors dos Itens 14, 15 e 17).
+- **Localização:** `src/hooks/calculator/useCalculatorState.ts` (linhas 53–59) e `src/utils/calculatorState.ts` (`applyCalculatorPatch`, linhas 6–15).
+- [ ] Em `useCalculatorState.ts`, alterar `update` para delegar a `applyCalculatorPatch(prev, { [field]: value })` antes de `invalidateOptionAmountsOnBaseChange`, eliminando a divergência atual em que apenas `updateMany` congela os fallbacks de `pensionRetroEntries` ao mudar `regimePrev` ou `funprespParticipacao`.
 
-**Aceite:** `npx tsc -p tsconfig.strict.json --noEmit` passa com código `0`; teste automatizado garante que `update` e `updateMany` aplicam as mesmas invariantes em `pensionRetroEntries` e que qualquer campo consumido por `mapStateToAgencyParams` dispara recálculo.  
-**Cuidados / Recuperação:** Introduzir o modo estrito por diretórios (`tsconfig.strict.json`) evita bloquear entregas enquanto a UI legada é tipada gradualmente.
+**Aceite:** Teste unitário em `tests/calculatorState.test.ts` (e/ou `tests/pensionRetroLinks.test.ts`) confirma que alterar `regimePrev` ou `funprespParticipacao` via `update` produz exatamente o mesmo estado resultante de `updateMany` com `pensionRetroEntries` legados.  
+**Cuidados / Recuperação:** Verificar chamadas existentes de `update('pensionRetroEntries', ...)` em `Calculator.tsx` para garantir que a passagem por `applyCalculatorPatch` preserva edições explícitas desse array.
 
-### 15 · Medições operacionais antes da abertura do beta e ativação em massa de órgãos — Média
+### 17 · Desacoplar gatilho de recálculo (`useCalculatorResults`) e adotar TypeScript estrito incremental — Média
 
-- **Localização:** ambiente Supabase (homologação/produção) e profiler do navegador.
-- [ ] Medir o tamanho real em bytes (`pg_column_size`) de `org_config.configuration`, `user_payslips.calculator_state` e `user_payslips.result_rows` no Supabase para dimensionar paginação e limites de payload.
-- [ ] Executar `EXPLAIN (ANALYZE, BUFFERS)` nas queries de `user_payslips` (incluindo avaliação da RLS `is_active_beta_user()`) e `public_org_catalog` com massa sintética representativa.
-- [ ] Medir com `performance.now()` / React DevTools Profiler o tempo de resposta da calculadora em dispositivo móvel de entrada usando uma simulação completa (10+ rubricas, horas extras, adicional noturno, abate-teto e retroativos).
+- **Dependência:** Item 12 (remoção de `Calculator_NEW.tsx`) e Item 16 (`update`/`updateMany` unificados).
+- **Localização:** `src/hooks/calculator/useCalculatorResults.ts` (linhas 34–84), `src/types/calculatorState.ts` e `tsconfig.json`.
+- [ ] Separar explicitamente campos de entrada vs derivados (ou gerar o `inputToken` de `useCalculatorResults` automaticamente a partir do recorte de entrada consumido por `mapStateToAgencyParams`, excluindo campos puramente de impressão como `nome`, `lotacao`, `observacoes` e `dadosBancarios`), removendo a lista manual de ~130 dependências.
+- [ ] Criar `tsconfig.strict.json` (`strict: true`, `noImplicitAny: true`, `strictNullChecks: true`) cobrindo inicialmente `src/services/agency/**` e `src/services/config/**` no passo de `typecheck` do CI, expandindo progressivamente para `src/hooks/**` e `src/utils/**`.
 
-**Aceite:** Relatório de medições registrado com tempos de query, plano de índices confirmando uso de índice em `user_payslips` e tempo de recálculo em UI dentro de orçamento aceitável de interatividade antes da abertura do beta público.  
-**Cuidados / Recuperação:** Nunca rodar testes de carga ou dados reais com PII em ambiente público; utilizar massa sintética em homologação para ensaios destrutivos.
+**Aceite:** `npx tsc -p tsconfig.strict.json --noEmit` passa com código `0`; teste automatizado confirma que qualquer campo consumido por `mapStateToAgencyParams` dispara recálculo e que campos puramente de impressão não invalidam `inputToken`; `npm run test:all` verde.  
+**Cuidados / Recuperação:** Aplicar `tsconfig.strict.json` por diretórios evita travar entregas na camada de UI legada enquanto o motor/config já ganham segurança de tipos.
 
 ---
 
 ## Política de execução e encerramento
 
-1. Executar na ordem **Etapa 1 → (Etapa 2 e Etapa 3) → Etapa 4 → Etapa 5**, sem pular a Etapa 1.
-2. Toda alteração de regra de cálculo ou vigência nas Etapas 2 e 3 exige consulta prévia a `/admin/normas` (§6.1), revisão pelo especialista de cálculo/regras (`CODEX_SPECIALISTS.md`) e registro no `CHANGELOG.md` (§1.6).
-3. Ao final de cada entrega, garantir `npm run typecheck`, `npm run validate:calculator-modules`, `npm run catalog:validate`, `npm run security:scan`, `npm run audit` e `npm run test:all` verdes, além da sincronização automática com `origin/main` (§15).
+1. Seguir a ordem **Etapa 1 → Etapa 2 e Etapa 3 *(Item 08 antes de 09 e 10)* → Etapa 4 → Etapa 5 *(Item 13 antes e depois de 14/15; Item 16 em PR próprio após Etapa 1)***, sem pular a Etapa 1.
+2. Toda alteração em cálculo, incidência ou vigência exige consulta prévia a `/admin/normas` (§6.1), revisão pelo especialista de cálculo/regras (`CODEX_SPECIALISTS.md`) e registro no `CHANGELOG.md` (§1.6).
+3. Ao final de cada entrega, executar `npm run typecheck`, `npm run validate:calculator-modules`, `npm run catalog:validate`, `npm run security:scan`, `npm run audit` e `npm run test:all` (em Node 20), além de manter a sincronização automática com `origin/main` (§15).
