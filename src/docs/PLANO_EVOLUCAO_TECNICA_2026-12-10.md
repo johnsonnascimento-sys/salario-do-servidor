@@ -3,7 +3,7 @@
 **Data:** 10/12/2026  
 **Baseline de código:** commit `7e0f533` (`refactor(normas): consolidar trfs em cjf e separar escopo global e federal`)  
 **Revisão do plano:** revisão pós-auditoria Codex sobre o commit `0e4dbc2`  
-**Estado:** Em andamento — 1 de 5 etapas concluídas (`5/17` itens). A Etapa 1 foi concluída com a exceção operacional do Item 02. Os Itens 03 e 04 são as primeiras entregas da Etapa 2.
+**Estado:** Em andamento — 1 de 5 etapas concluídas (`6/17` itens). A Etapa 1 foi concluída com a exceção operacional do Item 02. Os Itens 03 e 04 são as primeiras entregas da Etapa 2.
 
 Este documento organiza, por ordem de retorno e dependência, as ações recomendadas após a revisão técnica do repositório. Todas as execuções devem seguir [PROJECT_RULES.md](../../PROJECT_RULES.md) (em especial as seções 1, 2, 4, 5, 6, 6.1, 9, 10 e 15) e o catálogo operacional de especialistas em [CODEX_SPECIALISTS.md](./CODEX_SPECIALISTS.md).
 
@@ -161,6 +161,10 @@ Validação em Node `v24.24.0`: 15 testes de gratificação, `test:pension`, `te
 
 **Aceite:** Testes em `tests/irEaProgressive.test.ts` e `tests/irEaConfig.test.ts` cobrindo o primeiro e o último dia exato da vigência (`valid_from` e `valid_to`) passam com código `0`.  
 **Cuidados / Recuperação:** Verificar previamente o banco vivo para evitar sobreposição entre versões consecutivas antes da implantação.
+
+#### Registro de progresso — Item 07
+
+Concluído. A consulta somente leitura ao banco de produção (`salario_do_servidor`, 10/12/2026) mostrou as cinco versões de `global_config.ir_deduction` contíguas, sem sobreposição, lacuna ou duplicidade de `valid_to IS NULL` em `global_config` e `power_config`; o fim de cada versão é o dia anterior ao início da seguinte. O novo helper `isDateWithinValidity` (`src/services/config/validity.ts`) trata `validTo` como último dia de vigência e substitui as comparações exclusivas de `irEaCalculations.ts`, `payrollIncomeTax.ts` e `deductionsCalculations.ts`. `tests/irEaConfig.test.ts` cobre o primeiro e o último dia das tabelas `2025_jan` e `2025_maio`, a janela aberta e a de um único dia. Em Node `v24.24.0`: `test:ir-ea` e typecheck passaram. `PensionRetroForm.tsx` e as regras de pensão mantêm a semântica própria (`a antes de`) e ficaram fora do recorte.
 
 ---
 

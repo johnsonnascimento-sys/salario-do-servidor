@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { mapEffectiveConfigToCourtConfig } from '../src/services/config/mapEffectiveConfig';
 import type { EffectiveConfig, IRDeductionConfig } from '../src/services/config/types';
+import { isDateWithinValidity } from '../src/services/config/validity';
+import { isIrTableValidForCompetence } from '../src/services/agency/engine/payrollIncomeTax';
 
 const migration20261106 = readFileSync('supabase/migrations/20261106_version_ir_ea_tables.sql', 'utf8');
 const reviewed20261106 = JSON.parse(migration20261106.match(/\$json\$([\s\S]*?)\$json\$::jsonb/)![1]) as IRDeductionConfig;
@@ -91,4 +93,24 @@ test('2026-12-10 global_config migration preserves temporal versioning and maps 
     assert.deepEqual(config.historico_ir_metadata!['2025_jan'].payroll, { simplifiedDeduction: 564.80, reductionApplicable: false });
     assert.deepEqual(config.historico_ir_metadata!['2025_maio'].payroll, { simplifiedDeduction: 607.20, reductionApplicable: false });
     assert.equal(config.historico_ir_metadata!['2026_jan'].payroll?.reductionApplicable, true);
+});
+
+test('validTo is inclusive: first and last day of each IR table validity apply, neighbours do not', () => {
+    const metadata = adapt(reviewed20261107).historico_ir_metadata!;
+    const jan = metadata['2025_jan'];
+    const maio = metadata['2025_maio'];
+    assert.equal(isIrTableValidForCompetence(jan, '2025-01-01'), true);
+    assert.equal(isIrTableValidForCompetence(jan, '2025-04-30'), true);
+    assert.equal(isIrTableValidForCompetence(jan, '2025-05-01'), false);
+    assert.equal(isIrTableValidForCompetence(maio, '2025-04-30'), false);
+    assert.equal(isIrTableValidForCompetence(maio, '2025-05-01'), true);
+    assert.equal(isIrTableValidForCompetence(maio, '2025-12-31'), true);
+    assert.equal(isIrTableValidForCompetence(maio, '2026-01-01'), false);
+});
+
+test('isDateWithinValidity handles open-ended and single-day windows', () => {
+    assert.equal(isDateWithinValidity('2026-12-10', '2026-12-10', null), true);
+    assert.equal(isDateWithinValidity('2026-12-09', '2026-12-10', null), false);
+    assert.equal(isDateWithinValidity('2026-11-06', '2026-11-06', '2026-11-06'), true);
+    assert.equal(isDateWithinValidity('2026-11-07', '2026-11-06', '2026-11-06'), false);
 });

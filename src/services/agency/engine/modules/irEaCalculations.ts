@@ -1,3 +1,4 @@
+import { isDateWithinValidity } from '../../../config/validity';
 import type { CourtConfig } from '../../../../types';
 import type { IrEaContext, IrEaMemory } from '../../../../types/irEa';
 import { calculateIrrfProgressive } from '../../../../core/calculations/taxUtils';
@@ -74,7 +75,7 @@ export function calculateIrEa(
     const meses = override ?? competencias.length;
     const paymentDate = `${mesPagamento}-01`;
     const candidates = Object.entries(config.historico_ir_metadata || {}).filter(([, metadata]) =>
-        metadata.validFrom <= paymentDate && (!metadata.validTo || paymentDate < metadata.validTo));
+        isDateWithinValidity(paymentDate, metadata.validFrom, metadata.validTo));
     if (candidates.length !== 1) fail('não há tabela de IR com vigência inequívoca e fonte para o mês de pagamento.');
     const [tabela, metadata] = candidates[0];
     if (!metadata.reference?.trim() || !metadata.rra || typeof metadata.rra.deductDependents !== 'boolean' || typeof metadata.rra.deductComplementaryPension !== 'boolean' || typeof metadata.rra.reductionApplicable !== 'boolean') {
