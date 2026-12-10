@@ -199,3 +199,29 @@ test('Table headers expose accessible sorting and reset the page on every click'
   error = 'Falha de consulta';
   assert.match(renderToStaticMarkup(Page()), /Falha de consulta/);
 });
+
+test('Free-text search is quoted and escaped so special terms cannot alter the or() predicate', async () => {
+  let url;
+  const supabase = createClient('https://payslips.example.test', 'test-key', {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: async (input) => {
+      url = new URL(input);
+      return new Response('[]', { status: 200, headers: { 'Content-Type': 'application/json', 'Content-Range': '0-0/0' } });
+    } },
+  });
+  const { listPayslips, buildPayslipSearchFilter } = loadSource('src/services/user/payslipService.ts', {
+    '../../lib/supabase': { supabase },
+  });
+  assert.equal(
+    buildPayslipSearchFilter('férias, 13º'),
+    'title.ilike."%férias, 13º%",agency_name.ilike."%férias, 13º%",notes.ilike."%férias, 13º%"',
+  );
+  assert.equal(buildPayslipSearchFilter('100%_a\\b"c*').split(',')[0], 'title.ilike."%100\\\\%\\\\_a\\\\\\\\b\\"c%"');
+  for (const term of ['R$ 1.200,00', 'férias, 13º', '(teste)', '%', '_', 'a),title.eq.x', '"', '\\']) {
+    await listPayslips({ query: term });
+    const filter = url.searchParams.get('or');
+    assert.equal(filter, `(${buildPayslipSearchFilter(term.trim())})`);
+    // exactly three quoted conditions, nothing injected outside quotes
+    assert.match(filter, /^\(title\.ilike\.".*",agency_name\.ilike\.".*",notes\.ilike\.".*"\)$/);
+  }
+});

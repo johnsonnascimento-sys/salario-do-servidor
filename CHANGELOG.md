@@ -1,3 +1,7 @@
+## Busca de holerites sem injeção de filtro — 10/12/2026
+
+- A busca textual em /minha-area/holerites passa a citar o termo no filtro .or() do PostgREST e a escapar os curingas %, _ e \, de modo que vírgulas, parênteses e aspas digitados pelo usuário não alteram o predicado nem causam erro HTTP 400. Sem impacto em cálculo ou ato normativo; o isolamento por usuário continua garantido pela RLS de user_payslips.
+
 ## GAE/GAS personalizada na folha mensal — 10/12/2026
 
 - O motor usa a GAE/GAS apurada no bruto para compor IR mensal, PSS, Funpresp, horas extras e adicional noturno nas competências já cobertas por cada módulo. A base padrão dos arts. 16, § 1º, e 17, § 1º, da Lei nº 11.416/2006, as opções de incidência e a referência de elegibilidade da substituição foram preservadas. A composição das horas continua seguindo o art. 7º da Resolução STM nº 374/2025, os arts. 46 e 51 da Resolução CJF nº 4/2008 e, para o adicional noturno da JMU, o art. 10 do ATN STM nº 683/2023 na redação do ATN nº 737/2024.

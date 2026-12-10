@@ -13,6 +13,17 @@ const sanitizeTags = (tags: string[] | undefined) =>
     .filter(Boolean)
     .slice(0, 20);
 
+/**
+ * Builds the PostgREST `.or()` filter for free-text search without letting the term
+ * alter the predicate: the pattern is double-quoted (commas/parentheses become literal),
+ * LIKE wildcards (`%`, `_`, `\`) are escaped, and `*` (PostgREST wildcard alias) is dropped.
+ */
+export const buildPayslipSearchFilter = (rawTerm: string): string => {
+  const likeEscaped = rawTerm.replace(/\*/g, '').replace(/[\\%_]/g, (char) => `\\${char}`);
+  const quoted = `"%${likeEscaped.replace(/[\\"]/g, (char) => `\\${char}`)}%"`;
+  return ['title', 'agency_name', 'notes'].map((column) => `${column}.ilike.${quoted}`).join(',');
+};
+
 export const createPayslip = async (payload: CreatePayslipDTO): Promise<UserPayslip> => {
   const {
     data: { user },
@@ -82,7 +93,7 @@ export const listPayslips = async (filters: PayslipListFilters = {}): Promise<Pa
 
   if (filters.query?.trim()) {
     const term = filters.query.trim();
-    query = query.or(`title.ilike.%${term}%,agency_name.ilike.%${term}%,notes.ilike.%${term}%`);
+    query = query.or(buildPayslipSearchFilter(term));
   }
 
   const { data, error, count } = await query.range(from, to);
