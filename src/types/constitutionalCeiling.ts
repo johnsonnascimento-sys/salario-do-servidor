@@ -64,6 +64,7 @@ export interface AbateTetoMemory {
     status: 'ready' | 'pending' | 'out_of_scope';
     competence: string;
     reason?: string;
+    blocksDefinitiveResult?: boolean;
     limit?: number;
     amount: number;
     unallocatedExcess?: number;

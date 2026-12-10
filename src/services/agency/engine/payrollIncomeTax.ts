@@ -18,6 +18,30 @@ export interface CareerIncomeTaxResult {
 
 const roundCurrency = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
 
+/** Attribute the shared monthly tax to the two families shown as separate deductions on the payslip. */
+export function allocateItemizedMonthlyIncomeTax(
+    totalTax: number,
+    taxWithoutIncome: (income: number, deduction?: number) => number,
+    geccIncome: number,
+    occupationalIncome: number,
+    occupationalDeduction: number,
+) {
+    const cents = (value: number) => Math.round((value + Number.EPSILON) * 100);
+    const total = cents(totalTax);
+    if (total === 0 || (geccIncome === 0 && occupationalIncome === 0)) return { gecc: 0, occupational: 0 };
+    const baseline = cents(taxWithoutIncome(geccIncome + occupationalIncome, occupationalDeduction));
+    const itemized = Math.max(0, total - baseline);
+    if (geccIncome === 0) return { gecc: 0, occupational: itemized / 100 };
+    if (occupationalIncome === 0 || itemized === 0) return { gecc: itemized / 100, occupational: 0 };
+
+    // Average the GECC increment in the two possible inclusion orders, then assign
+    // the remaining cents to occupational pay. An exact half cent goes to GECC.
+    const withoutGecc = cents(taxWithoutIncome(geccIncome));
+    const withoutOccupational = cents(taxWithoutIncome(occupationalIncome, occupationalDeduction));
+    const gecc = Math.max(0, Math.min(itemized, Math.round((total - withoutGecc + withoutOccupational - baseline) / 2)));
+    return { gecc: gecc / 100, occupational: (itemized - gecc) / 100 };
+}
+
 /**
  * Checks whether an IR table metadata entry is active on a competence date (`YYYY-MM-DD`).
  */

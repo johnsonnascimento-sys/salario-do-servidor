@@ -36,6 +36,7 @@ export async function calculateAbateTeto(
     substitution: SubstitutionResult,
     overtimeAmount: number,
     occupationalPays: Array<Extract<OccupationalPayMemory, { status: 'ready' }>> = [],
+    nightShiftAmount = 0,
 ): Promise<AbateTetoMemory | undefined> {
     if (params.abateTetoVersion !== 1 || params.agencyConfig?.abateTetoActivation === undefined) return undefined;
     const competence = params.competencia || '';
@@ -54,6 +55,10 @@ export async function calculateAbateTeto(
     if (matches.length > 1) return pending('Ativações sobrepostas para o abate-teto.');
     const activation = matches[0];
     if (activation?.enabled !== true) return outside('órgão ou competência fora da ativação do piloto.');
+    if (nightShiftAmount > 0) {
+        return { ...outside('O adicional noturno ainda não tem enquadramento homologado no piloto de abate-teto.'),
+            blocksDefinitiveResult: true };
+    }
     if (params.commissionProfile) return outside('vínculo externo ou cargo exclusivo fora do piloto.');
     if (params.funprespParticipacao !== 'nao' || params.funprespFacul > 0 || (params.funprespFaculValor || 0) > 0) {
         return outside('participação em previdência complementar fora do piloto.');

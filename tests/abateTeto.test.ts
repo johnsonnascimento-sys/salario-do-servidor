@@ -119,6 +119,41 @@ test('preserva histórico, respeita ativação e distingue cenários fora do pil
     assert.equal(memory(missingLimit).status, 'pending');
 });
 
+test('adicional noturno positivo deixa a folha fora do piloto sem resultado definitivo', async () => {
+    const config = court('jmu', 20000);
+    config.nightShift = { enabled: true, rate: .25, reducedHourMinutes: 52.5,
+        blockForCommissioned: false, applyToOvertime: true };
+    const entry = { id: 'noturno', horasRelogio: 20, horasJaConvertidas: true, divisor: 200, isEA: false, excluirIR: false };
+    let current = input({ nightShiftEntries: [entry] });
+    assert.equal(memory(await calculate(config, current)).status, 'out_of_scope');
+    assert.equal(memory(await calculate(config, current)).amount, 0);
+    assert.ok((await calculate(config, { ...current, abateTetoVersion: undefined })).breakdown.adicionalNoturnoTotal > 0);
+
+    let latest!: ReturnType<typeof useCalculatorResults>;
+    const agency = { slug: 'jmu', name: 'JMU', type: 'judiciary' };
+    function Probe() {
+        latest = useCalculatorResults(current, engine, config, agency);
+        return null;
+    }
+    let tree!: ReturnType<typeof create>;
+    await act(async () => { tree = create(React.createElement(Probe)); });
+    try {
+        assert.equal(latest.calculationStatus, 'ceiling_pending');
+        assert.equal(latest.effectiveState.abateTetoMemory?.status, 'out_of_scope');
+        assert.match(latest.calculationError ?? '', /adicional noturno/i);
+        assert.deepEqual(latest.effectiveState.nightShiftEntries, [entry]);
+        assert.deepEqual(latest.resultRows, []);
+
+        current = input({ nightShiftEntries: [{ ...entry, horasRelogio: 0 }] });
+        await act(async () => { tree.update(React.createElement(Probe)); });
+        assert.equal(latest.calculationStatus, 'ready');
+        assert.equal(latest.effectiveState.abateTetoMemory?.status, 'ready');
+        assert.equal(latest.effectiveState.abateTetoMemory?.amount, 1633.81);
+    } finally {
+        act(() => tree.unmount());
+    }
+});
+
 test('mantém fora do piloto as folhas sem classificação mensal homologada', async () => {
     const config = court('jmu', 20000);
     const monthly = mapStateToAgencyParams(input(), 'jmu', config);

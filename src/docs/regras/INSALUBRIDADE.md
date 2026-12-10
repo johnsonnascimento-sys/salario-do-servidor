@@ -20,6 +20,8 @@ A cobertura inicial começa em 02/2025. A série salarial muda em 07/2026, confo
 
 ## Incidências e memória
 
+A atribuição do IR mensal no holerite segue o [critério compartilhado com a GECC](GECC.md#tributação-na-jmu-e-no-cjf).
+
 O IR é mensal por padrão. O ajuste permite exclusão documentada e RRA, pelo art. 12-A da Lei nº 7.713/1988. Ao selecionar RRA, a interface apresenta a lista de competências de origem; use **Adicionar competência** para incluir cada mês integral reconhecido na origem. O motor resolve percentual e base por mês e soma os subtotais arredondados. A escolha do regime preserva o bruto. Para valores de um mesmo crédito que combinem exercícios anteriores e o próprio ano ou remunerações de origem distintas, a entrada atual exige apuração separada.
 
 A parcela fica fora do PSS. Em **Configurar Funpresp**, o participante pode marcar **Incluir na base da Funpresp** para somar o adicional mensal integral à base compartilhada, seguindo o mesmo layout simplificado da VPNI e da Periculosidade, ou confirmar que não houve opção de inclusão. Retroativo com contribuição ao RGPS fica pendente. Exclusivo CJ integra a parcela ao INSS mensal. No requisitado vinculado ao RGPS o servidor confirma que o desconto documentado da folha já considera a parcela, seguindo o fluxo do perfil existente.

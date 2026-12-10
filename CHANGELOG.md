@@ -1,3 +1,8 @@
+## Adicional noturno no piloto do teto e conciliação do IR mensal — 10/12/2026
+
+- Nas competências com piloto ativo (cobertura inicial de JMU e CJF a partir de 11/2026), adicional noturno ordinário positivo deixa a folha fora do recorte homologado. Os dados ficam disponíveis para edição e o simulador bloqueia o abate e o resultado definitivo. Referências consultadas: Resolução CNJ nº 14/2006, arts. 1º a 4º; Resolução CJF nº 4/2008, arts. 51 e 52; ATN STM nº 683/2023, art. 10, na redação do ATN nº 737/2024.
+- O IR mensal continua apurado sobre o conjunto dos rendimentos sujeitos à incidência. O holerite distribui o acréscimo de GECC e adicionais ocupacionais em centavos sem descontar efeitos marginais sobrepostos de horas extras e substituição. A atribuição reutiliza a tabela e as deduções da folha, inclusive a redução desde 01/2026 do art. 3º-A da Lei nº 9.250/1995, incluído pela Lei nº 15.270/2025 e regulamentado pela IN RFB nº 2.299/2025.
+
 ## Consolidação de TRFs em `cjf` e separação `global` vs. `federal` no Catálogo de Normas — 10/12/2026
 
 - **Limpeza e escopo no Catálogo de Normas (`/admin/normas`, `supabase/migrations/20261210004500_normative_catalog_cleanup_trfs_and_federal_scope.sql`):**

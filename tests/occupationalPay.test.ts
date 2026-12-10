@@ -14,6 +14,8 @@ import { deepMergeMultiple } from '../src/services/config/mergeConfig';
 import { mapEffectiveConfigToCourtConfig } from '../src/services/config/mapEffectiveConfig';
 import type { EffectiveConfig } from '../src/services/config/types';
 import { hydrateCalculatorState, stripCalculatedFieldsFromCalculatorState } from '../src/utils/calculatorState';
+import { mapCalculationResult } from '../src/utils/mapCalculationResult';
+import { buildCalculatorResultRows } from '../src/utils/calculatorResultRows';
 
 const period = { valid_from: '2025-02-01', valid_to: null, source: 'Fonte sintética' };
 const federal = { versions: [{ ...period, rates: { minimum: 5, medium: 10, maximum: 20, xray: 10 },
@@ -56,6 +58,78 @@ const ready = (p = params()) => {
     assert(memory?.status === 'ready', memory?.status === 'pending' ? memory.reason : 'no credit');
     return memory;
 };
+
+test('IR de 2026 concilia noturno, HE, substituição, GECC e ocupacionais por rubrica', async () => {
+    const validity = { valid_from: '2026-01-01', valid_to: null, source: 'Teste sintético' };
+    const court: CourtConfig = {
+        ...config,
+        bases: { salario: { tecnico: { A1: 4000 } }, funcoes: {} },
+        payrollRules: { ...config.payrollRules!, gajRate: 0, irrfTopRate: .275 },
+        historico_pss: { teste: { teto_rgps: 9000, faixas: [{ min: 0, max: 100000, rate: .15 }] } },
+        historico_ir_brackets: { teste: [
+            { min: 0, max: 2428.80, rate: 0, deduction: 0 },
+            { min: 2428.81, max: 2826.65, rate: .075, deduction: 182.16 },
+            { min: 2826.66, max: 3751.05, rate: .15, deduction: 394.16 },
+            { min: 3751.06, max: 4664.68, rate: .225, deduction: 675.49 },
+            { min: 4664.69, max: Infinity, rate: .275, deduction: 908.73 },
+        ] },
+        historico_ir_metadata: { teste: { ...config.historico_ir_metadata!.teste, payroll: {
+            simplifiedDeduction: 607.20, reductionApplicable: true, reduction: {
+                status: 'verified', exemptIncome: 5000, partialIncome: 7350, maxReduction: 312.89,
+                intercept: 978.62, slope: .133145, reference: 'Lei nº 15.270/2025',
+            },
+        } } },
+        nightShift: { enabled: true, rate: .25, reducedHourMinutes: 52.5,
+            blockForCommissioned: false, applyToOvertime: true },
+        federalMaxBasicSalaryReference: { versions: [{ ...validity, amount: 10000 }] },
+        gecc: { enabled: true, versions: [{ ...validity, minutesPerHour: 60,
+            planningMaxPercent: 30, annualHoursLimit: 120, exceptionalHoursLimit: 120,
+            educationLevels: [{ id: 'medio', label: 'Médio' }],
+            activities: [{ id: 'curso', label: 'Curso', kind: 'course', allowPlanning: true, rates: { medio: 2 } }],
+            incidences: { ir: true, pss: false, funpresp: false, ceiling: false },
+        }] },
+    };
+    const flags = { isEA: false, excluirIR: false };
+    const form: CalculatorState = { ...state,
+        nightShiftEntries: [{ id: 'noturno', horasRelogio: 20, horasJaConvertidas: true, divisor: 200, ...flags }],
+        overtimeEntries: [{ id: 'he', qtd50: 0, qtd100: 0, valorBrutoManual: 550, ...flags }],
+        substitutionEntries: [{ id: 'subst', dias: {}, valorBrutoManual: 500, pssIsEA: false, ...flags }],
+        geccEntries: [{ id: 'gecc', activityId: 'curso', educationLevelId: 'medio', competence: '2026-11', hours: 1, planningPercent: 0 }],
+        occupationalPayEntries: [{ id: 'ocup', modality: 'medium', basicSalary: 4000 }],
+    };
+    const result = await engine.calculateTotal(mapStateToAgencyParams(form, 'jmu', court));
+    const { breakdown } = result;
+    // Base tributável de 4.550 (22,5%) sem GECC/ocupacional e 5.150 (27,5%) com as duas.
+    // IR com redutor: 55,34 (sem ambas), 131,23 (só GECC), 212,85 (só ocupacional), 294,48 (ambas).
+    assert.equal(breakdown.pss, 600);
+    assert.deepEqual([breakdown.adicionalNoturnoTotal, breakdown.heTotal, breakdown.substituicao,
+        breakdown.geccValor, breakdown.occupationalPayMemories[0].amount], [100, 550, 500, 200, 400]);
+    assert.equal(breakdown.geccMemory.irMensal, 78.76);
+    assert.equal(breakdown.occupationalPayMemories[0].irMensal, 160.38);
+    const effectiveState = { ...form, ...mapCalculationResult(result, undefined) };
+    const taxRows = buildCalculatorResultRows(effectiveState, court).resultRows
+        .filter(row => row.type === 'D' && row.label.startsWith('IMPOSTO DE RENDA'));
+    assert.equal(taxRows.find(row => row.label === 'IMPOSTO DE RENDA-EC (DEMAIS RUBRICAS)')?.value, 55.34);
+    assert.deepEqual(taxRows.map(row => Math.round(row.value * 100)).sort((a, b) => a - b), [5534, 7876, 16038]);
+    assert.equal(effectiveState.irMensal, 294.48);
+    assert.equal(taxRows.reduce((sum, row) => sum + Math.round(row.value * 100), 0), 29448);
+});
+
+test('IR mensal conserva o INSS da verba ocupacional com exclusão documentada', async () => {
+    const result = await engine.calculateTotal(params({
+        commissionProfile: { kind: 'exclusive_cj' }, funcao: 'cj1', occupationalPayEntries: [
+            { id: 'tributavel', modality: 'xray' },
+            { id: 'excluida', modality: 'minimum', tax: 'excluir', exclusionReference: 'Ato sintético' },
+        ],
+    }, { ...cjf, historico_ir_metadata: { teste: { ...cjf.historico_ir_metadata!.teste,
+        payroll: { simplifiedDeduction: 0, reductionApplicable: false } } } }));
+    const { breakdown } = result;
+    assert.equal(breakdown.rgpsMemory.amount, 650.53);
+    assert.equal(breakdown.irrf, 1070.60);
+    // Sem a verba tributável, o INSS ainda incide sobre CJ + parcela excluída: 550,18.
+    assert.deepEqual(breakdown.occupationalPayMemories.map((pay: { amount: number; irMensal: number }) =>
+        [pay.amount, pay.irMensal]), [[1003.55, 180.64], [501.78, 0]]);
+});
 
 test('percentuais e vencimento básico informados alimentam o motor mesmo com FC/CJ', () => {
     for (const [modality, percentage] of [['minimum', 5], ['medium', 10], ['maximum', 20], ['xray', 10]] as const) {

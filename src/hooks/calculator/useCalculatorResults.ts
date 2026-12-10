@@ -152,7 +152,7 @@ export const useCalculatorResults = (
                     return;
                 }
                 const abateTetoMemory = bd.abateTeto as AbateTetoMemory | undefined;
-                if (abateTetoMemory?.status === 'pending') {
+                if (abateTetoMemory?.status === 'pending' || abateTetoMemory?.blocksDefinitiveResult) {
                     setCompleted({ token: inputToken, pensionContexts, ceilingPending: true,
                         state: { ...getEmptyCalculatedPayrollState(), abateTetoMemory }, error: abateTetoMemory.reason || 'Revise a base do abate-teto.' });
                     return;

@@ -3,7 +3,7 @@
 **Data:** 10/12/2026  
 **Baseline de código:** commit `7e0f533` (`refactor(normas): consolidar trfs em cjf e separar escopo global e federal`)  
 **Revisão do plano:** revisão pós-auditoria Codex sobre o commit `0e4dbc2`  
-**Estado:** Em andamento — 1 de 5 etapas concluídas (`2/17` itens). A Etapa 1 foi concluída com a exceção operacional registrada no Item 02.
+**Estado:** Em andamento — 1 de 5 etapas concluídas (`3/17` itens). A Etapa 1 foi concluída com a exceção operacional do Item 02. O Item 03 é a primeira entrega da Etapa 2.
 
 Este documento organiza, por ordem de retorno e dependência, as ações recomendadas após a revisão técnica do repositório. Todas as execuções devem seguir [PROJECT_RULES.md](../../PROJECT_RULES.md) (em especial as seções 1, 2, 4, 5, 6, 6.1, 9, 10 e 15) e o catálogo operacional de especialistas em [CODEX_SPECIALISTS.md](./CODEX_SPECIALISTS.md).
 
@@ -23,7 +23,7 @@ Este documento organiza, por ordem de retorno e dependência, as ações recomen
 
 | Decisão em aberto | Onde impacta | Fonte obrigatória antes de executar |
 | --- | --- | --- |
-| Enquadramento normativo definitivo do adicional noturno no teto constitucional (confirmação de `out_of_scope` vs futura entrada em `abate_teto_rules`) | Etapa 2 — Item 03 | Catálogo **Normas e vigências** (`/admin/normas`) |
+| Enquadramento definitivo do adicional noturno para futura inclusão na matriz do teto. Até a homologação, aplica-se o tratamento fora do recorte do Item 03. | Ampliação futura do piloto | Catálogo **Normas e vigências** (`/admin/normas`) e documentação do órgão pagador |
 | Critério definitivo de arredondamento para `pssMensal` sem teto e `irMensal` na faixa máxima sem redutor frente a snapshots homologados | Etapa 2 — Item 06 | `/admin/normas` + revisão de casos homologados |
 | Valores efetivos de `valid_to` em `global_config.ir_deduction` e confirmação de ausência de duplicidades `valid_to IS NULL` em `global_config`/`power_config` | Etapa 2 — Item 07; Etapa 3 — Item 09 | Banco de homologação / produção |
 | Confirmação de que `org_config` de `jmu` e `cjf` contém integralmente `transport_indemnity`, `gaacta_rules`, `dailies_rules` e `org_capabilities` antes da remoção de `transitionalOrgFallback.ts` | Etapa 4 — Item 11 | Banco de homologação / produção |
@@ -97,14 +97,22 @@ Com a suíte automatizada cobrindo regressões, corrigir os desvios identificado
 ### 03 · Integrar Adicional Noturno no abate-teto (`out_of_scope`) e conciliar IR mensal com parcelas concorrentes — Alta
 
 - **Localização:** `src/services/agency/engine/AgencyCalculationEngine.ts` (linha 146), `src/services/agency/engine/modules/abateTetoCalculations.ts` (linhas 34–84) e `src/services/agency/engine/modules/deductionsCalculations.ts` (linhas 289–347, especialmente linha 310).
-- [ ] Consultar **Normas e vigências** (`/admin/normas`) e [TETO_REMUNERATORIO.md](../docs/regras/TETO_REMUNERATORIO.md) / [ADICIONAL_NOTURNO.md](../docs/regras/ADICIONAL_NOTURNO.md) antes da edição (§6.1 de `PROJECT_RULES.md`).
-- [ ] Passar `nightShift.total` de `AgencyCalculationEngine.calculateTotal` para `calculateAbateTeto`, retornando `status: 'out_of_scope'` sempre que `nightShift.total > 0` até eventual homologação normativa na matriz de teto.
-- [ ] Validar e corrigir a distribuição de IR mensal quando **adicional noturno, horas extras, substituição, GECC e adicionais ocupacionais aparecem simultaneamente**, avaliando cenários de **sobreposição de efeitos marginais** (cruzamento de faixa da tabela progressiva e incidência do redutor de IR 2026 em `payrollIncomeTax.ts`) e ajustando `monthlyTaxBalance` em `deductionsCalculations.ts:310` e os respectivos rateios.
-- [ ] Registrar impacto e atos normativos aplicáveis no `CHANGELOG.md`.
+- [x] Consultar **Normas e vigências** (`/admin/normas`) e [TETO_REMUNERATORIO.md](./regras/TETO_REMUNERATORIO.md) / [ADICIONAL_NOTURNO.md](./regras/ADICIONAL_NOTURNO.md) antes da edição (§6.1 de `PROJECT_RULES.md`).
+- [x] Passar `nightShift.total` de `AgencyCalculationEngine.calculateTotal` para `calculateAbateTeto`, retornando `status: 'out_of_scope'` no piloto ativo quando `nightShift.total > 0`.
+- [x] Corrigir a distribuição do IR mensal quando **adicional noturno, horas extras, substituição, GECC e adicionais ocupacionais aparecem simultaneamente**. A atribuição separada de GECC e ocupacionais usa a diferença entre o imposto total e o imposto das demais rubricas. O motor distribui a diferença em centavos com a média das duas ordens de inclusão.
+- [x] Registrar impacto e atos normativos aplicáveis no `CHANGELOG.md`.
 
 **Aceite (abate-teto — próprio):** Em `tests/abateTeto.test.ts`, uma simulação com piloto ativo e `nightShift.total > 0` retorna `status: 'out_of_scope'`, preserva os dados informados e impede desconto/salvamento/exportação definitiva; quando `nightShiftEntries` possui total zerado (`0`), o piloto continua calculando normalmente.  
 **Aceite (IR mensal — próprio):** Teste combinado com adicional noturno + horas extras + substituição + GECC + adicional ocupacional (incluindo cruzamento de faixa e aplicação do redutor de IR 2026) comprova, **além da conciliação exata em centavos entre `irMensal` total e a soma das linhas emitidas por `buildCalculatorResultRows`**, os **valores esperados individuais** de `geccMemory.irMensal`, `occupationalPayMemories[i].irMensal` e `IMPOSTO DE RENDA-EC (DEMAIS RUBRICAS)` (impedindo que um erro de atribuição entre rubricas seja mascarado pelo cálculo por diferença dessa última linha), sem valores negativos nem dupla contagem.  
 **Cuidados / Recuperação:** Não incluir adicional noturno automaticamente na base mensal do teto sem enquadramento e fonte homologados em `abate_teto_rules`.
+
+#### Registro de progresso — Item 03
+
+Diagnóstico em `e9af4f6`. O catálogo consultado em 10/12/2026 registra os arts. 1º a 4º da Resolução CNJ nº 14/2006 no piloto de JMU e CJF desde 11/2026, sem vínculo de enquadramento homologado do adicional noturno nesse recorte. A Lei nº 15.270/2025 e a IN RFB nº 2.299/2025 estão vinculadas ao redutor desde 01/2026.
+
+O teste de abate-teto confirma o bloqueio do resultado definitivo com adicional positivo e o retorno à apuração normal com o valor zerado. No caso combinado de novembro de 2026, com mudança da alíquota marginal de 22,5% para 27,5% e aplicação do redutor, o IR total de R$ 294,48 fecha em GECC de R$ 78,76, adicional ocupacional de R$ 160,38 e demais rubricas de R$ 55,34. Outro caso verifica que o INSS dedutível da parcela com exclusão documentada permanece na base da comparação do IR.
+
+Validação em Node `v24.24.0`: testes focais de abate-teto, ocupacionais e GECC, typecheck, validador de módulos, catálogo, varredura de segredos e auditoria aprovados. A suíte `test:all` executou 63/63 arquivos. A revisão do especialista de cálculo confirmou a separação entre a apuração do total e sua atribuição no holerite.
 
 ### 04 · Eliminar divergência de GAE/GAS customizada entre bruto, PSS/Funpresp e IRRF — Alta
 
