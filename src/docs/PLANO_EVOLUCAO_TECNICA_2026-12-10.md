@@ -275,13 +275,17 @@ Reduz o ruído para pessoas e IAs e elimina regras paralelas que competem com a 
 
 ## Trilha enxuta de execução (economia de quota)
 
-Quando houver restrição de quota de assinatura, priorize **4 sessões curtas e isoladas** (~25%–30% da quota do plano completo), cobrindo ~80% do risco real sem abrir enxames paralelos.
+Quando houver restrição de quota de assinatura, execute o plano em **sessões curtas, isoladas e com ponto de parada limpo** (um problema confirmado por sessão, sem enxames paralelos). O consumo real varia conforme o plano e os ciclos de validação; **use a Sessão 1A para calibrar quanto trabalho cabe na sua assinatura** antes de encadear as seguintes.
 
-| Sessão | Perfil recomendado | Escopo mínimo | Motivo de prioridade |
+| Sessão | Perfil recomendado | Escopo mínimo | Motivo de prioridade e ponto de parada |
 | --- | --- | --- | --- |
-| **Sessão 1** | Modelo leve/médio (1 agente) | **Etapa 1 completa (Itens 01 e 02)** | Restaura `npm run test:all` em Node 20, resolve os 10 casos quebrados e liga `tests/nightShift.test.ts` no CI |
+| **Sessão 1A** *(calibração)* | Modelo leve/médio (1 agente, limite de 1 h) | **Apenas as 5 falhas de cálculo/resultado de `tests/occupationalPay.test.ts`** (parte do Item 01) | Investiga a causa raiz e valida uma correção pequena se a causa ficar clara; calibra o consumo real de quota |
+| **Sessão 1B** | Modelo leve/médio (1 agente) | **As 5 falhas de UI restantes do Item 01** (2 em `occupationalPayCard.test.tsx`, 1 em `test-overtime-federal.mjs`, 2 em `calculatorAccordion.test.tsx`) | Fecha o reparo dos testes quebrados sem misturar com CI |
+| **Sessão 1C** | Modelo leve/médio (1 agente) | **Item 02** (`tests/nightShift.test.ts`, `npm run test:all` auditável dos 63 arquivos em Node 20, workflow CI e `validate-calculator-modules.mjs`) | Consolida a rede de segurança no CI |
 | **Sessão 2** | Modelo leve/médio (1 agente) | **Item 10** (sanitização de `.or()` em `payslipService.ts:85`, sem RPC) + **Item 16** (`update` via `applyCalculatorPatch` em `useCalculatorState.ts:53`) | Vitórias rápidas de poucas linhas que eliminam erro de filtro e divergência de estado |
-| **Sessão 3** | Modelo forte (1 agente) | **Itens 03, 04 e 07** (`nightShift` no abate-teto + IR mensal por rubrica, GAE/GAS customizada e borda `validTo` inclusiva) | Concentra a quota nos bugs de cálculo com impacto financeiro/normativo direto |
+| **Sessão 3A** | Modelo forte (1 agente) | **Item 03** (`nightShift` no abate-teto `out_of_scope` + IR mensal por rubrica com cruzamento de faixa/redutor 2026) | Problema isolado de cálculo e conciliação com aceite próprio |
+| **Sessão 3B** | Modelo forte (1 agente) | **Item 04** (GAE/GAS customizada coerente entre bruto, PSS/Funpresp, IRRF, HE e adicional noturno) | Entrega própria com ponto de parada antes das tabelas de IR |
+| **Sessão 3C** | Modelo forte (1 agente) | **Item 07** (padronização da borda inclusiva `validTo` nas tabelas de IR) | Entrega focada em vigência temporal com validação direta |
 | **Sessão 4** | Modelo forte (1 agente) | **Parte essencial do Item 09** (1 migration pequena com os 2 índices parciais `WHERE valid_to IS NULL` e guardas nas RPCs `admin_version_*_config`, ensaiada em homologação) | Impede que erro operacional de versionamento derrube os simuladores |
 
 ### Itens adiáveis sem prejuízo imediato (com 2 órgãos ativos e beta fechado)
@@ -296,8 +300,8 @@ Quando houver restrição de quota de assinatura, priorize **4 sessões curtas e
 
 1. Abrir **uma conversa nova por sessão** (ou usar `/compact` se crescer) para evitar reenvio contínuo de histórico extenso.
 2. Trabalhar com **1 agente focado** em poucos arquivos em vez de orquestração com múltiplos subagentes paralelos.
-3. Usar **modelo leve (esforço baixo/médio)** nas Sessões 1 e 2 e reservar **modelo forte** apenas para as Sessões 3 (cálculo) e 4 (SQL).
-4. Reservar **revisão cruzada entre modelos (Gemini ↔ GPT)** exclusivamente para os diffs das Sessões 3 e 4.
+3. Usar **modelo leve (esforço baixo/médio)** nas **Sessões 1A–2** e reservar **modelo forte** apenas para as **Sessões 3A–4** (cálculo e SQL).
+4. Reservar **revisão cruzada entre modelos (Gemini ↔ GPT)** exclusivamente para os diffs das **Sessões 3A–4**.
 
 ---
 
