@@ -40,6 +40,22 @@ export function validateModules(rootDir = root) {
     const errors = [];
     const read = path => readFileSync(join(rootDir, path), 'utf8');
     const source = path => ts.createSourceFile(path, read(path), ts.ScriptTarget.Latest, true);
+    const testScripts = JSON.parse(read('package.json')).scripts ?? {};
+    const registeredTests = new Set();
+    for (const [name, command] of Object.entries(testScripts)) {
+        if (!name.startsWith('test:') || typeof command !== 'string') continue;
+        for (const segment of command.split('&&')) {
+            const path = segment.trim().match(/^node\s+(?:--test\s+)?((?:tests|scripts)\/[\w./-]+)(?:\s|$)/)?.[1];
+            if (!repoPath(path) || !existsSync(join(rootDir, path))) continue;
+            registeredTests.add(path);
+            if (!/^scripts\/test-.+\.[cm]?js$/.test(path)) continue;
+            for (const call of nodes(source(path), node => ts.isCallExpression(node) &&
+                ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === 'ssrLoadModule')) {
+                const target = stringValue(call.arguments[0]);
+                if (target?.startsWith('/tests/')) registeredTests.add(target.slice(1));
+            }
+        }
+    }
     const baseline = JSON.parse(read(registry + '/legado.json'));
     const indexedRules = read('PROJECT_RULES.md');
     const helper = source(ui + '/dynamicPayrollForm.helpers.ts');
@@ -163,7 +179,9 @@ export function validateModules(rootDir = root) {
         for (const layer of ['state', 'result']) {
             checkList(spec[layer], layer, /^src\/.+\.tsx?$/);
         }
-        checkList(spec.tests, 'tests', /^(?:tests\/.+\.test\.tsx?|scripts\/test-.+\.[cm]?js)$/);
+        for (const path of checkList(spec.tests, 'tests', /^(?:tests\/.+\.test\.tsx?|scripts\/test-.+\.[cm]?js)$/)) {
+            if (!registeredTests.has(path)) fail(path + ' deve ter um script de teste registrado em package.json.');
+        }
 
         if (checkPath(spec.rule, 'rule', /^src\/docs\/regras\/[^/]+\.md$/)) {
             if (!indexedRules.includes('](' + spec.rule + ')')) {

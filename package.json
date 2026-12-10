@@ -82,7 +82,7 @@
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.2",
     "@types/file-saver": "^2.0.7",
-    "@types/node": "^20.11.24",
+    "@types/node": "^24.19.5",
     "@types/pg": "^8.16.0",
     "@vitejs/plugin-react": "^4.2.1",
     "autoprefixer": "^10.4.18",

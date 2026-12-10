@@ -38,6 +38,8 @@ function fixture(t) {
     for (const path of [...spec.card.files, ...spec.engine.files, ...spec.configuration.files,
         ...spec.state, ...spec.result, spec.rule, ...spec.tests]) put(path);
     put('PROJECT_RULES.md', '| [Novo](' + spec.rule + ') | Verba nova |');
+    put('package.json', JSON.stringify({ scripts: { 'test:novo': 'node scripts/test-novo.mjs' } }));
+    put('scripts/test-novo.mjs', "await server.ssrLoadModule('/tests/novo.test.ts');");
     const save = () => put('src/docs/modulos/novo.json', JSON.stringify(spec));
     return { spec, put, save, validate: () => validateModules(root) };
 }
@@ -86,4 +88,11 @@ test('rejeita caminho de teste inexistente', t => {
     spec.tests = ['tests/inexistente.test.ts'];
     save();
     assert.match(validate().join('\n'), /tests deve apontar para um arquivo existente/);
+});
+
+test('rejeita teste com runner não registrado no package.json', t => {
+    const { put, save, validate } = fixture(t);
+    put('package.json', '{}');
+    save();
+    assert.match(validate().join('\n'), /novo\.test\.ts deve ter um script/);
 });

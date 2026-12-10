@@ -3,7 +3,7 @@
 **Data:** 10/12/2026  
 **Baseline de código:** commit `7e0f533` (`refactor(normas): consolidar trfs em cjf e separar escopo global e federal`)  
 **Revisão do plano:** revisão pós-auditoria Codex sobre o commit `0e4dbc2`  
-**Estado:** Em andamento — 1 de 5 etapas concluídas (`2/17` itens). As caixas (`- [ ]`) só devem ser marcadas após execução e verificação efetiva do critério de aceite correspondente.
+**Estado:** Em andamento — 0 de 5 etapas concluídas (`1/17` item). O Item 01 foi validado localmente. O Item 02 depende de evidência do GitHub Actions e da proteção de `main`.
 
 Este documento organiza, por ordem de retorno e dependência, as ações recomendadas após a revisão técnica do repositório. Todas as execuções devem seguir [PROJECT_RULES.md](../../PROJECT_RULES.md) (em especial as seções 1, 2, 4, 5, 6, 6.1, 9, 10 e 15) e o catálogo operacional de especialistas em [CODEX_SPECIALISTS.md](./CODEX_SPECIALISTS.md).
 
@@ -52,6 +52,23 @@ Restaura a confiança da suíte automatizada e atualiza o alvo oficial de execu�
 **Aceite:** Documento/PR registra a classificação de todos os 10 casos; `npm run test:occupational-pay`, `node scripts/test-overtime-federal.mjs` e `node scripts/test-calculator-accordion.mjs` executam com código `0` em **Node 24 LTS** sem desabilitar ou enfraquecer asserções sem justificativa.  
 **Cuidados / Recuperação:** Em caso de dúvida sobre texto normativo (ex.: aviso do Art. 52 da Res. CJF nº 4/2008) ou comportamento de card, conferir primeiro a página canônica em `src/docs/regras/` e `PROJECT_RULES.md`.
 
+#### Registro de progresso — Item 01
+
+Revisão de `fa03976`. Os três comandos de aceite passaram em Node `v24.24.0` (13, 23 e 6 testes, respectivamente). A classificação abaixo registra os efeitos dos fixtures e das mudanças de interface em cada caso.
+
+| Caso | Classe | Evidência e cobertura |
+| --- | --- | --- |
+| Base C13 e limite de origem | b | Fixture legado agora ativa o fallback e gera a chave de confirmação RGPS a partir das entradas normalizadas. Preserva valores e invalidação da confirmação. |
+| IR mensal e exclusão documentada | b | A lista vazia do estado inicial ocultava a entrada legada. O teste cobre diferenças de IR e líquido, base e PSS. |
+| RRA com horas extras | b | O fixture ativa a entrada legada. O teste conserva os valores, o número de meses únicos e o retorno à tributação mensal no mesmo ano. |
+| Duplicidade, incidências, excesso e snapshots | b | O mesmo fixture compartilhado ativa a entrada legada. As expectativas de pendência e de preservação de snapshots foram mantidas. |
+| Pendência e conciliação do resultado oficial | b | O fixture do hook ativa explicitamente o lançamento legado e conserva a transição de pendente para pronto, a conferência em centavos e a rejeição da tabela vencida. |
+| Três opções de IR no card | c | O vencimento passou a vir dos Dados Básicos (`811b0e9`). O teste exige o controle de competência de RRA, sua data máxima e a preservação da base legada ao trocar de tributação. |
+| Referência C13 no card de CJ | c | A referência foi movida para o resumo (`5af9c55`). O teste monta o card completo e confere o rótulo e o valor configurado por competência. |
+| Aviso de HE noturna | c | A redação visível mudou. A asserção confere o aviso e o teste mantém as verificações de campos e de comportamento entre CJF e JMU. |
+| IDs de duas substituições | b | Os fixtures declaram as funções selecionadas para montar os campos. O teste confere unicidade e a associação dos rótulos. |
+| Recebimento antecipado de férias | c | O controle passou a ser um checkbox nativo. O teste confere o estado inicial e a atualização pela mudança de valor. |
+
 ### 02 · Migrar CI para Node 24 LTS, integrar teste órfão de adicional noturno e criar `test:all` auditável — Crítica
 
 - **Localização:** `tests/nightShift.test.ts` (declarado em `src/docs/modulos/adicional_noturno.json`), `package.json`, `.github/workflows/calculator_modules.yml`, `.github/workflows/security_checks.yml` e `scripts/validate-calculator-modules.mjs` (linha 166).
@@ -60,11 +77,16 @@ Restaura a confiança da suíte automatizada e atualiza o alvo oficial de execu�
 - [x] Criar runner em `scripts/` para `tests/nightShift.test.ts` e registrá-lo em `package.json` (ex.: `test:night-shift`).
 - [x] Registrar em `package.json` os scripts existentes ainda ausentes (`test-overtime-federal.mjs`, `test-substitution.mjs`, `test-calculator-accordion.mjs`, `test-pension-selection-retro.mjs`, `test-preset-gross-summary.mjs`).
 - [x] Adicionar o script `npm run test:all` executando toda a suíte determinística sem dependência de banco remoto e emitindo um resumo auditável dos arquivos executados.
-- [x] Incluir `npm run test:all` como etapa obrigatória no workflow de PR e push para `main` no GitHub Actions (**Node 24 LTS**), e habilitar a checagem obrigatória na proteção da branch `main`.
-- [ ] Estender `scripts/validate-calculator-modules.mjs` para exigir que todo arquivo declarado em `tests` esteja vinculado a um script executável registrado em `package.json`.
+- [x] Incluir `npm run test:all` no workflow de PR e push para `main` no GitHub Actions (**Node 24 LTS**).
+- [ ] Confirmar que o GitHub exige a checagem **Padrão dos módulos da calculadora** para integrar mudanças em `main` e habilitá-la se faltar.
+- [x] Estender `scripts/validate-calculator-modules.mjs` para exigir que todo arquivo declarado em `tests` esteja vinculado a um script executável registrado em `package.json`.
 
 **Aceite:** `npm run validate:calculator-modules` e `npm run test:all` passam com código `0` em **Node 24 LTS** (local e GitHub Actions), **comprovando por inventário automatizado que todos os 63 arquivos `.test.ts`/`.test.tsx` presentes em `tests/` foram efetivamente executados** (incluindo `tests/nightShift.test.ts`), e workflows não referenciam mais Node 20.  
 **Cuidados / Recuperação:** Manter fora de `test:all` os validadores dependentes de credenciais/ambiente remoto (`validate:deploy`, `validate:ir-ea-live`, `validate:pension-homologation`), mantendo-os explícitos em scripts dedicados.
+
+#### Registro de progresso — Item 02
+
+Em andamento. Em Node `v24.24.0`, `npm run validate:calculator-modules` passou, os 6 testes do validador passaram e `npm run test:all` comprovou a execução de 63/63 arquivos. A suíte contabiliza arquivos depois que cada runner os carrega com sucesso e falha se faltar algum. O Node alvo e seus tipos são da série 24. A consulta autenticada à proteção de `main` retornou HTTP 403. O fechamento depende do resultado do workflow desta revisão e da confirmação da checagem obrigatória na proteção da branch.
 
 ---
 
