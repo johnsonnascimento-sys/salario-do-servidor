@@ -46,6 +46,8 @@ O Tema 639 do STF fundamenta a ordem do abate e das retenções. A estimativa us
 
 Rubricas manuais avulsas, retroativos, parcelas com apuração própria, participação ativa na Funpresp, vínculos externos, GAACTA e licença compensatória ficam fora do recorte inicial. ATS e VPNI somente entram quando identificados como os cards fixos de vantagens pessoais e sem competência histórica. A interface informa os casos fora do recorte. Pendências preservam as entradas e impedem conclusão, salvamento e exportação de resultado definitivo.
 
+Com o piloto ativo, o adicional noturno ordinário de valor positivo deixa a folha fora do recorte homologado. O motor preserva o lançamento, não aplica abate e bloqueia o resultado definitivo, o salvamento e a exportação até a revisão do enquadramento na matriz. Uma entrada com valor zerado permite a apuração normal. Essa restrição descreve a cobertura do simulador.
+
 O holerite mostra o desconto **Abate-teto constitucional** uma única vez. Memória, PDF e Excel registram competência, fonte, teto, componentes, excesso e bases antes e depois da redução. Holerites anteriores preservam o fluxo de cálculo identificado pelo marcador de versão.
 
 Na etapa **Descontos**, o card **Abate-teto constitucional** oferece a opção **Personalizar cálculo** (no mesmo padrão de Horas Extras), permitindo incluir ou excluir parcelas da base mensal na simulação (`abateTetoComposicao`). Parcelas da base mensal iniciam marcadas e parcelas excluídas iniciam desmarcadas; caso a seleção personalizada resulte em excesso com incidências distintas de IRRF e RPPS, a apuração permanece pendente.

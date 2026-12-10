@@ -15,7 +15,7 @@ import { calculateGecc } from './geccCalculations';
 import type { GeccMemory } from '../../../../types/gecc';
 import type { RubricaTaxDetail } from '../../../../types';
 import { calculatePss } from '../../../../core/calculations/taxUtils';
-import { calculateCareerIncomeTax } from '../payrollIncomeTax';
+import { allocateItemizedMonthlyIncomeTax, calculateCareerIncomeTax } from '../payrollIncomeTax';
 import { allocateIrEaCents, calculateIrEa, classifyIrEaSources } from './irEaCalculations';
 import { IAgencyCalculationParams } from '../types';
 import { getPayrollRules } from './configRules';
@@ -134,6 +134,7 @@ export async function calculateDeductions(
     let inss = 0;
     let vacationInss = 0;
     let occupationalInss = 0;
+    let monthlyOccupationalInss = 0;
     let rgpsMemory: CommissionInssMemory | undefined;
 
     if (!commission && pssTable) {
@@ -188,7 +189,13 @@ export async function calculateDeductions(
             occupationalInss = roundPension(rgpsMemory.amount - calculateCommissionInss(params, monthlyBase + vacationBase).amount);
         }
         inss = rgpsMemory.amount;
-        vacationInss = roundPension(inss - calculateCommissionInss(params, Math.max(0, monthlyBase + occupationalInssBase - vacationPrincipal)).amount);
+        const remainingBase = monthlyBase + occupationalInssBase - vacationPrincipal;
+        const monthlyInss = calculateCommissionInss(params, Math.max(0, remainingBase)).amount;
+        vacationInss = roundPension(inss - monthlyInss);
+        if (occupationalMensalBase > 0) {
+            monthlyOccupationalInss = roundPension(monthlyInss -
+                calculateCommissionInss(params, Math.max(0, remainingBase - occupationalMensalBase)).amount);
+        }
     } else if (commission) {
         const documented = resolveCommissionWithholding(params);
         if (commission.regime === 'rgps') inss = documented;
@@ -306,9 +313,9 @@ export async function calculateDeductions(
         substitutionIr += substitutionIrMensal;
     }
 
-    const geccMarginalIr = Math.max(0, irMensal - taxWithoutIncome(geccMensalBase));
-    const monthlyTaxBalance = Math.max(0, roundPension(irMensal - overtimeIrMensal - substitutionIrMensal));
-    const geccIrMensal = roundPension(Math.min(geccMarginalIr, monthlyTaxBalance));
+    const { gecc: geccIrMensal, occupational: occupationalIrMensal } = allocateItemizedMonthlyIncomeTax(
+        irMensal, taxWithoutIncome, geccMensalBase, occupationalMensalBase, monthlyOccupationalInss,
+    );
     const geccMensalTax = allocateIrEaCents(geccIrMensal, geccMensalEntries.map(entry => ({ key: `gecc:${entry.id}`, value: entry.amount })));
     const geccMemory: GeccMemory = {
         ...gecc,
@@ -324,10 +331,6 @@ export async function calculateDeductions(
         })
     };
 
-    const occupationalIrMensal = occupationalMensalBase > 0
-        ? roundPension(Math.min(Math.max(0, irMensal - taxWithoutIncome(occupationalMensalBase, occupationalInss)),
-            Math.max(0, monthlyTaxBalance - geccIrMensal)))
-        : 0;
     const occupationalMonthlyIrAllocation = allocateIrEaCents(occupationalIrMensal, occupationalMonthlyPays.map(pay => ({
         key: occupationalRraKey(pay.entryId), value: pay.amount,
     })));

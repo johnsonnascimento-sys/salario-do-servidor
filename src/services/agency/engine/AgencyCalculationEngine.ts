@@ -143,8 +143,8 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
         const leaves = await calculateCompensatoryLeaves(params);
         const compensatoryLeave = leaves.total;
         const rubricasTotals = calculateRubricasTotals(params.rubricasExtras || []);
-        let abateTeto = await calculateAbateTeto(params, substitution, overtime.heTotal, occupationalPays);
-        if (abateTeto?.status === 'pending') {
+        let abateTeto = await calculateAbateTeto(params, substitution, overtime.heTotal, occupationalPays, nightShift.total);
+        if (abateTeto?.status === 'pending' || abateTeto?.blocksDefinitiveResult) {
             return { netSalary: 0, totalDeductions: 0, totalBenefits: 0, breakdown: { abateTeto } };
         }
 
