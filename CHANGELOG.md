@@ -1,3 +1,8 @@
+## Escopo global no Catálogo de Normas e classificação da Lei nº 15.270/2025 — 09/12/2026
+
+- Adiciona a opção `global` (`Global (todos os órgãos)`) em `organs` e na RPC `admin_save_normative_act` (`supabase/migrations/20261209211500_normative_catalog_global_org.sql`), fazendo com que normas globais também apareçam nos filtros por órgão específico em `/admin/normas`.
+- Classifica o vínculo da **Lei nº 15.270/2025** em `normative_acts` como `global`.
+
 ## Correção de IRRF progressivo/redutor 2026 (Lei nº 15.270/2025), tabela de IR expirada e arredondamento de substituição — 09/12/2026
 
 - **Motor de IRRF para servidores efetivos (`src/services/agency/engine/payrollIncomeTax.ts`):**

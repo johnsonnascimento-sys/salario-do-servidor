@@ -29,12 +29,19 @@ try {
   const successor = { id: 'successor', revision: 1, document: {
     ...emptyAct(), issuer: 'STM', number: '999', year: '2026', validFrom: '2026-01-01', relations: [revision],
   }};
+  const globalAct = { id: 'global-law', revision: 1, document: {
+    ...emptyAct(), issuer: 'União', kind: 'Lei', number: '15.270', year: '2025', validFrom: '2026-01-01',
+    applications: [{ ...divisor, id: 'global-ir', org: 'global', subject: 'Imposto de Renda', from: '2026-01-01' }],
+  }};
   const filters = { query: 'servico extraordinario', org: 'jmu', status: '', date: '', archived: false };
   const ids = (records, overrides) => filterCatalog(records, { ...filters, ...overrides })
     .map(({ act, pending }) => [act.id, pending]);
 
   assert.deepEqual(ids([prior], { query: '374/2025' }), [['prior', false]]);
   assert.deepEqual(ids([prior, successor], { org: 'cjf' }), []);
+  assert.deepEqual(ids([prior, globalAct], { query: '', org: 'global' }), [['global-law', false]]);
+  assert.deepEqual(ids([prior, globalAct], { query: '', org: 'cjf' }), [['global-law', false]]);
+  assert.deepEqual(ids([prior, globalAct], { query: '', org: 'jmu' }), [['prior', false], ['global-law', false]]);
   assert.deepEqual(ids([prior, successor], { date: '2025-12-31' }), [['prior', false]]);
   assert.deepEqual(ids([prior, successor], { date: '2026-01-01' }), [['prior', false], ['successor', false]]);
   assert.equal(applicationOnDate(divisor, '2026-01-01', [revision]), 'active');

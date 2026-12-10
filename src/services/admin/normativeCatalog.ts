@@ -1,6 +1,7 @@
 import { supabase } from '../../lib/supabase';
 
 export const organs = {
+  global: 'Global (todos os órgãos)',
   jmu: 'JMU',
   pju: 'PJU',
   cjf: 'CJF / Justiça Federal',
@@ -114,20 +115,23 @@ export function filterCatalog(acts: Act[], filters: CatalogFilters) {
     }
   }
 
+  const matchesOrg = (applicationOrg: string) =>
+    !filters.org || applicationOrg === filters.org || (filters.org !== 'global' && applicationOrg === 'global');
+
   for (const act of acts) {
     const { document } = act;
     if (document.archived && !filters.archived) continue;
     const generalMatch = normalized(`${actTitle(document)} ${document.summary}`).includes(query);
     const related = relationsByTarget.get(act.id) ?? [];
     const applications = document.applications.filter(application =>
-      (!filters.org || application.org === filters.org) &&
+      matchesOrg(application.org) &&
       (!filters.status || application.status === filters.status) &&
       (generalMatch || normalized(`${application.subject} ${application.rule}`).includes(query)));
     const outgoing = document.relations.filter(relation => {
       const predecessor = acts.find(candidate => candidate.id === relation.targetId);
       return predecessor?.document.applications.some(application =>
         (!relation.applicationId || affectsApplication(relation, application)) &&
-        (!filters.org || application.org === filters.org) &&
+        matchesOrg(application.org) &&
         (!filters.status || application.status === filters.status) &&
         (generalMatch || normalized(`${application.subject} ${application.rule}`).includes(query)));
     });
