@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 06/12/2026 22:22
+Atualizado em: 10/12/2026 16:55
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -199,10 +199,10 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
    - Sincronização prévia com o remoto (`git pull --rebase origin main`).
    - Adição das alterações preparadas (`git add -A`).
    - Criação de commit semântico com mensagem clara e objetiva no padrão Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, etc.).
-   - Envio imediato ao repositório remoto (`git push origin main`).
+   - Envio do branch de trabalho ao repositório remoto e abertura de pull request para `main`. Fazer o merge apenas após a checagem **Padrão dos módulos da calculadora** passar para o commit atual do PR, conforme a exceção operacional do [plano de evolução técnica](src/docs/PLANO_EVOLUCAO_TECNICA_2026-12-10.md#registro-de-progresso--item-02).
 2. O agente não deve encerrar seu turno com alterações pendentes não commitadas ou não enviadas, exceto em caso explícito de bloqueio técnico ou erro de autenticação remota que requeira ação do usuário.
 3. Manter a árvore de trabalho limpa e o branch local alinhado ao branch remoto após cada entrega.
-4. Ferramentas locais de automação disponíveis para desenvolvedores e agentes:
+4. Ferramentas locais de automação disponíveis para desenvolvedores e agentes. Os modos que fazem push direto para `origin/main` devem ficar desativados para este fluxo:
    - Script npm: `npm run sync` (sincroniza, commita e envia) e `npm run sync:watch` (monitoramento contínuo em background).
    - Script PowerShell: `.\git-sync.ps1` (ou `.\git-sync.ps1 "mensagem"` / `.\git-sync.ps1 -Watch`).
    - Git aliases: `git sync` e `git autopush`.
