@@ -77,7 +77,7 @@ export const OrgCatalogSection: React.FC<OrgCatalogSectionProps> = ({
               Catálogo de órgãos
             </p>
             <h2 className="mt-2 text-h1 font-extrabold tracking-tight text-brand-ink dark:text-white">
-              Escolha seu órgão para simular o holerite
+              Escolha seu órgão para simular seu salário
             </h2>
             <p className="mt-2.5 text-body-lg leading-relaxed text-neutral-600 dark:text-neutral-300">
               Inicie imediatamente nos simuladores disponíveis ou consulte os órgãos mapeados no roadmap.
@@ -219,7 +219,7 @@ export const OrgCatalogSection: React.FC<OrgCatalogSectionProps> = ({
                     </h3>
                   </div>
                   <span className="text-body text-neutral-500 dark:text-neutral-400">
-                    Clique para abrir a simulação completa do holerite
+                    Clique para abrir a simulação completa do salário
                   </span>
                 </div>
 

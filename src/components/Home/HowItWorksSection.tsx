@@ -26,7 +26,7 @@ const STEPS: CalculationStep[] = [
   },
   {
     number: '02',
-    title: 'Dados e rubricas',
+    title: 'Dados e adicionais',
     badge: 'Carreira, verbas e eventos',
     icon: SlidersHorizontal,
     description:
@@ -34,11 +34,11 @@ const STEPS: CalculationStep[] = [
   },
   {
     number: '03',
-    title: 'Holerite detalhado',
+    title: 'Salário detalhado',
     badge: 'Conferência e exportação',
     icon: FileCheck2,
     description:
-      'Confira o holerite rubrica por rubrica, com créditos antes dos débitos, exportação em PDF e Excel e salvamento por competência na Minha Área.',
+      'Confira seu salário item por item, com créditos antes dos débitos, exportação em PDF e Excel e salvamento por mês/ano (competência) na Minha Área.',
   },
 ];
 
@@ -53,7 +53,7 @@ export const HowItWorksSection: React.FC = () => (
           Etapas da simulação
         </p>
         <h2 className="mt-2 text-h1 font-extrabold tracking-tight text-brand-ink dark:text-white">
-          Como seu holerite é calculado
+          Como seu salário é calculado
         </h2>
         <p className="mt-3 text-body-lg leading-relaxed text-neutral-600 dark:text-neutral-300">
           Do período escolhido ao demonstrativo final, o motor aplica regras versionadas em três etapas simples.

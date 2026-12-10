@@ -124,7 +124,7 @@ export const PayslipSpecimen: React.FC = () => {
 
   return (
     <aside
-      aria-label="Exemplo ilustrativo de holerite simulado"
+      aria-label="Exemplo ilustrativo de salário simulado"
       className="relative overflow-hidden rounded-2xl border border-white/15 bg-white text-neutral-900 shadow-floating dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
     >
       <div
@@ -139,7 +139,7 @@ export const PayslipSpecimen: React.FC = () => {
               <img src={logo} alt="" className="h-8 w-8 shrink-0 object-contain" />
               <div className="min-w-0">
                 <p className="text-body-lg font-bold text-white">
-                  Holerite simulado
+                  Salário simulado
                 </p>
                 <p className="text-caption text-neutral-300">
                   {scenario.caption}
@@ -154,7 +154,7 @@ export const PayslipSpecimen: React.FC = () => {
 
           <div
             role="group"
-            aria-label="Cenário ilustrativo do holerite"
+            aria-label="Cenário ilustrativo da simulação salarial"
             className="mt-3.5 grid grid-cols-2 gap-1 rounded-xl border border-white/10 bg-white/5 p-1 dark:border-white/10 dark:bg-neutral-900/70 sm:grid-cols-4"
           >
             {SCENARIO_ORDER.map((id) => {
@@ -212,7 +212,7 @@ export const PayslipSpecimen: React.FC = () => {
                   scope="col"
                   className="py-2 pr-2 text-overline text-neutral-500 dark:text-neutral-400 sm:pr-3"
                 >
-                  Rubrica
+                  Item
                 </th>
                 <th
                   scope="col"
@@ -337,7 +337,7 @@ export const PayslipSpecimen: React.FC = () => {
         </div>
 
         <p className="mt-3 text-caption text-neutral-600 dark:text-neutral-400">
-          Valores meramente ilustrativos. No simulador real, cada rubrica aplica as tabelas e normas vigentes do órgão e da competência escolhidos.
+          Valores meramente ilustrativos. No simulador real, cada item aplica as tabelas e normas vigentes do órgão e do período (competência) escolhidos.
         </p>
       </div>
     </aside>

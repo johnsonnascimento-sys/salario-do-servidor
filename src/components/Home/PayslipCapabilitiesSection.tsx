@@ -43,13 +43,13 @@ const EXPORT_OUTPUTS = [
   {
     icon: FileSpreadsheet,
     title: 'Planilha Excel',
-    detail: 'Rubricas e incidências estruturadas para conferência e memória de cálculo.',
+    detail: 'Parcelas, descontos e incidências estruturadas para conferência e memória de cálculo.',
     accentClass: 'bg-success-50 text-success-700 dark:bg-success-900/40 dark:text-success-300',
   },
   {
     icon: BookmarkCheck,
-    title: 'Holerites salvos na Minha Área',
-    detail: 'Histórico mensal organizado por competência para comparar evoluções.',
+    title: 'Simulações salvas na Minha Área',
+    detail: 'Histórico salarial organizado mês a mês (por competência) para comparar evoluções.',
     accentClass: 'bg-primary-50 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300',
   },
 ];
@@ -65,7 +65,7 @@ export const PayslipCapabilitiesSection: React.FC = () => (
           Folha do serviço público
         </p>
         <h2 className="mt-2 text-h1 font-extrabold tracking-tight text-brand-ink dark:text-white">
-          Tudo o que compõe o seu holerite, em um só lugar
+          Tudo o que compõe o seu salário, em um só lugar
         </h2>
         <p className="mt-3 text-body-lg leading-relaxed text-neutral-600 dark:text-neutral-300">
           Calculadoras genéricas aplicam descontos padrão sobre um valor bruto único. Aqui o cálculo segue a estrutura real da folha pública — da composição remuneratória às incidências específicas de cada poder e órgão.
@@ -85,10 +85,10 @@ export const PayslipCapabilitiesSection: React.FC = () => (
             </div>
 
             <h3 className="mt-4 text-h3 font-bold tracking-tight text-brand-ink dark:text-white">
-              Conferência rubrica por rubrica
+              Conferência item por item
             </h3>
             <p className="mt-2 text-body leading-relaxed text-neutral-600 dark:text-neutral-300">
-              Visualize cada provento, indenização e retenção separadamente — com créditos apresentados antes dos débitos para facilitar a leitura linha a linha em frente ao contracheque oficial.
+              Visualize cada parcela, auxílio e desconto separadamente — com créditos apresentados antes dos débitos para facilitar a conferência frente ao contracheque oficial.
             </p>
           </div>
 
@@ -186,7 +186,7 @@ export const PayslipCapabilitiesSection: React.FC = () => (
               Saída pronta em PDF, Excel e histórico
             </h3>
             <p className="mt-2 text-body leading-relaxed text-neutral-600 dark:text-neutral-300">
-              Leve o resultado da simulação para seu controle pessoal, compare cenários de mudança de padrão ou função e mantenha seus holerites organizados mês a mês.
+              Leve o resultado da simulação para seu controle pessoal, compare cenários de mudança de padrão ou função e mantenha seu histórico salarial organizado mês a mês.
             </p>
           </div>
 

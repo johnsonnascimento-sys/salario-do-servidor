@@ -28,9 +28,9 @@ interface HeroPillar {
 
 const HERO_PILLARS: HeroPillar[] = [
   {
-    title: 'Conferência de rubricas do contracheque',
+    title: 'Detalhamento do salário item por item',
     description:
-      'Vencimento, gratificações, adicionais, vantagens pessoais, previdência e imposto de renda item a item.',
+      'Vencimento, gratificações, adicionais, vantagens pessoais, previdência e imposto de renda calculados separadamente.',
     icon: Calculator,
     badgeClass: 'border border-brand-sky/30 bg-brand-sky/15 text-brand-sky',
   },
@@ -42,9 +42,9 @@ const HERO_PILLARS: HeroPillar[] = [
     badgeClass: 'border border-brand-teal/30 bg-brand-teal/15 text-brand-teal',
   },
   {
-    title: 'Exportação PDF/Excel e histórico por competência',
+    title: 'Exportação PDF/Excel e histórico mensal',
     description:
-      'Gere demonstrativos em PDF e planilha Excel e acompanhe seus holerites salvos por competência na Minha Área.',
+      'Gere demonstrativos em PDF e planilha Excel e acompanhe suas simulações salvas mês a mês na Minha Área.',
     icon: FileSpreadsheet,
     badgeClass: 'border border-brand-green/30 bg-brand-green/15 text-brand-green',
   },
@@ -76,17 +76,17 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
                 className="h-2 w-2 shrink-0 rounded-full bg-gradient-to-r from-brand-sky to-brand-green"
               />
               <p className="text-caption font-semibold text-neutral-100">
-                Simulador de holerites do serviço público
+                Simulador de salários do serviço público
               </p>
             </div>
 
             <h1 className="mt-5 text-display-lg font-extrabold tracking-tight text-white md:text-display-xl">
-              Simule seu holerite{' '}
-              <span className="text-brand-sky">rubrica por rubrica.</span>
+              Simule seu salário{' '}
+              <span className="text-brand-sky">item por item.</span>
             </h1>
 
             <p className="mt-5 max-w-xl text-body-xl leading-relaxed text-neutral-300">
-              Feito exclusivamente para servidores públicos conferirem cada crédito, desconto e valor líquido pelas regras vigentes do órgão na competência escolhida.
+              Feito para servidores públicos simularem cada adicional, desconto e o valor líquido pelas regras vigentes do órgão no mês e ano escolhidos.
             </p>
 
             <div className="mt-7 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
@@ -95,7 +95,7 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
                 onClick={onChooseOrg}
                 className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full bg-brand-blue px-7 py-3.5 text-body-lg font-bold text-white shadow-lg transition-colors hover:bg-brand-blue-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sky"
               >
-                <span>Simular meu holerite</span>
+                <span>Simular meu salário</span>
                 <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </button>
 

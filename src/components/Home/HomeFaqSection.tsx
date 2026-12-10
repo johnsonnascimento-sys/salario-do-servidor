@@ -9,24 +9,24 @@ interface FaqItem {
 
 const FAQ_ITEMS: FaqItem[] = [
   {
-    question: 'Quais rubricas e eventos posso simular no holerite?',
+    question: 'Quais adicionais, descontos e eventos posso simular no salário?',
     answer:
-      'Você pode compor o holerite com vencimento ou subsídio, gratificações, adicional de qualificação, VPNI/ATS, auxílios, previdência (PSS e Funpresp), IRRF e abate-teto, além de eventos sazonais e verbas extraordinárias como 13º salário, terço de férias, horas extras, adicional noturno, diárias e substituição de função.',
+      'Você pode compor o salário com vencimento ou subsídio, gratificações, adicional de qualificação, VPNI/ATS, auxílios, previdência (PSS e Funpresp), IRRF e abate-teto, além de eventos sazonais e verbas extraordinárias como 13º salário, terço de férias, horas extras, adicional noturno, diárias e substituição de função.',
   },
   {
     question: 'A simulação substitui o contracheque emitido pelo meu órgão?',
     answer:
-      'Não. O simulador ajuda a planejar suas finanças e a conferir rubricas com base nas normas vigentes. O documento oficial é emitido pelo setor de pagamento do seu órgão.',
+      'Não. O simulador ajuda a planejar suas finanças e a conferir cada item do seu salário com base nas normas vigentes. O documento oficial é emitido pelo setor de pagamento do seu órgão.',
   },
   {
     question: 'Preciso criar conta ou informar dados pessoais para simular?',
     answer:
-      'Não. Você pode abrir qualquer simulador disponível, gerar um holerite detalhado e exportá-lo em PDF ou Excel gratuitamente e sem cadastro.',
+      'Não. Você pode abrir qualquer simulador disponível, ver seu salário detalhado e exportar o resultado em PDF ou Excel gratuitamente e sem cadastro.',
   },
   {
-    question: 'Como funciona a Minha Área e o histórico de holerites?',
+    question: 'Como funciona a Minha Área e o histórico de salários?',
     answer:
-      'A Minha Área permite salvar simulações completas por competência para comparar holerites de meses diferentes e consultar seu histórico. Nesta fase, a criação de novas contas opera em beta controlado para validar a experiência com os primeiros grupos de servidores.',
+      'A Minha Área permite salvar simulações completas por competência (mês/ano) para comparar salários de meses diferentes e consultar seu histórico. Nesta fase, a criação de novas contas opera em beta controlado para validar a experiência com os primeiros grupos de servidores.',
   },
   {
     question: 'Por que o meu órgão ainda aparece como "Em breve"?',
@@ -36,7 +36,7 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'O uso é gratuito? Como o projeto se mantém?',
     answer:
-      'Sim, o uso do simulador de holerite é gratuito. O projeto é independente e mantido com apoio voluntário de servidores que utilizam a plataforma — quem quiser contribuir pode acessar a página Apoiar.',
+      'Sim, o uso do simulador de salários é gratuito. O projeto é independente e mantido com apoio voluntário de servidores que utilizam a plataforma — quem quiser contribuir pode acessar a página Apoiar.',
   },
 ];
 
@@ -53,10 +53,10 @@ export const HomeFaqSection: React.FC = () => (
             <span>Dúvidas frequentes</span>
           </div>
           <h2 className="mt-2 text-h1 font-extrabold tracking-tight text-brand-ink dark:text-white">
-            Perguntas sobre o holerite e o simulador
+            Perguntas sobre o salário e o simulador
           </h2>
           <p className="mt-3 text-body-lg leading-relaxed text-neutral-600 dark:text-neutral-300">
-            Respostas diretas sobre rubricas do holerite, precisão das normas, privacidade, Minha Área e inclusão de novos órgãos.
+            Respostas diretas sobre a composição do salário, precisão das normas, privacidade, Minha Área e inclusão de novos órgãos.
           </p>
 
           <a

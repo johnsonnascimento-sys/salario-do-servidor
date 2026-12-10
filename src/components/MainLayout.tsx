@@ -142,7 +142,7 @@ const MainLayout: React.FC = () => {
                       Salário do <span className="gradient-text">Servidor</span>
                     </span>
                     <span className={`text-overline leading-tight ${headerTheme.brandSubtitle}`}>
-                      Simulador de Holerites
+                      Simulador de Salários
                     </span>
                   </span>
                 </Link>
@@ -205,7 +205,7 @@ const MainLayout: React.FC = () => {
                     Salário do <span className="gradient-text">Servidor</span>
                   </span>
                   <span className={`truncate text-overline leading-tight ${headerTheme.brandSubtitle}`}>
-                    Simulador de Holerites
+                    Simulador de Salários
                   </span>
                 </span>
               </Link>
@@ -295,7 +295,7 @@ const MainLayout: React.FC = () => {
                 </span>
               </div>
               <p className="max-w-xs text-body leading-relaxed text-neutral-300">
-                Simulador de holerites do serviço público brasileiro, com créditos, descontos e valor líquido detalhados rubrica por rubrica.
+                Simulador de salários do serviço público brasileiro, com adicionais, descontos e valor líquido detalhados item por item.
               </p>
             </div>
 
