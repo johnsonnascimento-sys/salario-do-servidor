@@ -2,8 +2,9 @@ import type { IAgencyCalculationParams } from '../types';
 import type { PensionParticipation } from '../../../../types/pension';
 import type { OccupationalPayMemory } from '../../../../types/occupationalPay';
 import { calculateOccupationalPayEntries } from './occupationalPayCalculations';
-import { getDataForPeriod, normalizeAQPercent, resolveSecondaryGratificationForParams } from './baseCalculations';
-import { getPayrollRules, isNoFunction } from './configRules';
+import { getDataForPeriod, normalizeAQPercent, resolveSecondaryGratificationForParams,
+    specificGratificationFromBase, type BaseComponents } from './baseCalculations';
+import { isNoFunction } from './configRules';
 import { buildComplementaryBase, getPensionEligibility, requirePensionTable, type PensionComponents } from './pensionCalculations';
 
 export { getPensionEligibility } from './pensionCalculations';
@@ -36,11 +37,10 @@ export interface MonthlyPensionContext extends PensionContext {
 
 /** Shared composition for deductions and eligibility; never validates the current participation or its elected salary/rate. */
 export const calculateMonthlyPensionContext = async (
-    params: IAgencyCalculationParams, occupationalMemories?: OccupationalPayMemory[],
+    params: IAgencyCalculationParams, occupationalMemories?: OccupationalPayMemory[], base?: BaseComponents,
 ): Promise<MonthlyPensionContext> => {
     const config = params.agencyConfig;
     if (!config) throw new Error('agencyConfig is required for JMU calculations.');
-    const rules = getPayrollRules(config);
     const { salario, funcoes, valorVR } = await getDataForPeriod(params.periodo, config);
     const vencimento = salario[params.cargo]?.[params.padrao];
     if (!Number.isFinite(vencimento) || vencimento < 0) throw new Error('Previdência: base salarial indisponível ou inválida.');
@@ -49,8 +49,7 @@ export const calculateMonthlyPensionContext = async (
     const aqTitulo = params.periodo >= 1 ? valorVR * params.aqTituloVR : vencimento * normalizeAQPercent(params.aqTituloPerc);
     const aqTreino = params.periodo >= 1 ? valorVR * params.aqTreinoVR : vencimento * normalizeAQPercent(params.aqTreinoPerc);
     const fc = isNoFunction(params.funcao, config) ? 0 : funcoes[params.funcao];
-    const gratificacao = params.gratEspecificaTipo === 'gae' || params.gratEspecificaTipo === 'gas'
-        ? vencimento * rules.specificGratificationRate : 0;
+    const gratificacao = await specificGratificationFromBase(params, base);
     const vantagens = (params.vpni_lei || 0) + (params.vpni_decisao || 0) + (params.ats || 0);
     let rubricas = 0;
     let rubricasRpps = 0;

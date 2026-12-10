@@ -10,7 +10,7 @@ import type { AdjustmentScheduleEntry, CalendarDayRange, CourtConfig, Substituti
 import type { CalculatedSubstitutionEntry, SubstitutionFunctionDetail } from '../../../../types/irEa';
 import { countCalendarRangeDaysInMonth, isCalendarDate, resolveCalendarDays, shiftCalendarDate } from '../../../../utils/calendarDaySelection';
 import { IAgencyCalculationParams } from '../types';
-import { getDataForPeriod } from './baseCalculations';
+import { getDataForPeriod, substitutionReferenceGratification } from './baseCalculations';
 import { getPayrollRules, isNoFunction } from './configRules';
 import { resolveCommissionAlternativePay } from './commissionContext';
 
@@ -97,7 +97,8 @@ export async function calculateSubstitution(params: IAgencyCalculationParams): P
     const hasGratification = params.gratEspecificaTipo === 'gae' || params.gratEspecificaTipo === 'gas';
     const noFunction = isNoFunction(params.funcao, config);
     const getBaseAbatimento = ({ funcoes, salario }: PeriodTables) => {
-        const gratification = hasGratification ? roundCurrency((salario[params.cargo]?.[params.padrao] || 0) * payrollRules.specificGratificationRate) : 0;
+        const gratification = substitutionReferenceGratification(params, salario[params.cargo]?.[params.padrao] || 0,
+            payrollRules.specificGratificationRate);
         const functionValue = noFunction ? 0 : roundCurrency(funcoes[params.funcao] || 0);
         return roundCurrency(functionValue + gratification);
     };

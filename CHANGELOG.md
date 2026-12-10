@@ -1,3 +1,7 @@
+## GAE/GAS personalizada na folha mensal — 10/12/2026
+
+- O motor usa a GAE/GAS apurada no bruto para compor IR mensal, PSS, Funpresp, horas extras e adicional noturno nas competências já cobertas por cada módulo. A base padrão dos arts. 16, § 1º, e 17, § 1º, da Lei nº 11.416/2006, as opções de incidência e a referência de elegibilidade da substituição foram preservadas. A composição das horas continua seguindo o art. 7º da Resolução STM nº 374/2025, os arts. 46 e 51 da Resolução CJF nº 4/2008 e, para o adicional noturno da JMU, o art. 10 do ATN STM nº 683/2023 na redação do ATN nº 737/2024.
+
 ## Adicional noturno no piloto do teto e conciliação do IR mensal — 10/12/2026
 
 - Nas competências com piloto ativo (cobertura inicial de JMU e CJF a partir de 11/2026), adicional noturno ordinário positivo deixa a folha fora do recorte homologado. Os dados ficam disponíveis para edição e o simulador bloqueia o abate e o resultado definitivo. Referências consultadas: Resolução CNJ nº 14/2006, arts. 1º a 4º; Resolução CJF nº 4/2008, arts. 51 e 52; ATN STM nº 683/2023, art. 10, na redação do ATN nº 737/2024.

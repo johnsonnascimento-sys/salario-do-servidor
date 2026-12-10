@@ -12,8 +12,9 @@ import { specificCreditParts } from '../../../../utils/specificCredits';
 import { CourtConfig } from '../../../../types';
 import type { CalculatedNightShiftEntry, NightShiftEntry, NightShiftResult } from '../../../../types/nightShift';
 import { IAgencyCalculationParams } from '../types';
-import { getDataForPeriod, normalizeAQPercent, resolveSecondaryGratificationForParams } from './baseCalculations';
-import { getPayrollRules, isNoFunction } from './configRules';
+import { getDataForPeriod, normalizeAQPercent, resolveSecondaryGratificationForParams,
+    specificGratificationFromBase, type BaseComponents } from './baseCalculations';
+import { isNoFunction } from './configRules';
 import { resolveCommissionPay } from './commissionCalculations';
 import { calculateMonthlyPensionContext } from './pensionContext';
 import { hasPensionCeiling, roundPension } from './pensionCalculations';
@@ -63,7 +64,7 @@ export function isNightShiftBlockedByCommission(
 /**
  * Calcula Adicional Noturno ordinario (servicos prestados entre 22h e 5h).
  */
-export async function calculateNightShift(params: IAgencyCalculationParams): Promise<NightShiftResult> {
+export async function calculateNightShift(params: IAgencyCalculationParams, base?: BaseComponents): Promise<NightShiftResult> {
     const config = params.agencyConfig;
     if (!config || !config.nightShift?.enabled) {
         return { total: 0, entries: [] };
@@ -80,7 +81,6 @@ export async function calculateNightShift(params: IAgencyCalculationParams): Pro
         ? nightConfig.reducedHourMinutes
         : 52.5;
 
-    const payrollRules = getPayrollRules(config);
     const { salario, funcoes, valorVR } = await getDataForPeriod(params.periodo, config);
     const commission = resolveCommissionPay(params, { funcoes });
     const baseVencimento = commission.allowCareer ? (salario[params.cargo]?.[params.padrao] || 0) : 0;
@@ -97,15 +97,12 @@ export async function calculateNightShift(params: IAgencyCalculationParams): Pro
         aqTreinoVal = baseVencimento * normalizeAQPercent(params.aqTreinoPerc);
     }
 
-    let gratVal = 0;
-    if (params.gratEspecificaTipo === 'gae' || params.gratEspecificaTipo === 'gas') {
-        gratVal = baseVencimento * payrollRules.specificGratificationRate;
-    }
+    const gratVal = await specificGratificationFromBase(params, base);
 
     let abonoMensal = 0;
     const pssTable = config.historico_pss?.[params.tabelaPSS];
     if (params.recebeAbono && pssTable) {
-        const context = await calculateMonthlyPensionContext(params);
+        const context = await calculateMonthlyPensionContext(params, undefined, base);
         abonoMensal = hasPensionCeiling(params.regimePrev)
             ? roundPension(calculatePss(Math.min(context.baseRppsIntegral, pssTable.teto_rgps), pssTable))
             : calculatePss(context.baseRppsIntegral, pssTable);
