@@ -143,8 +143,8 @@ export default function UserPayslipDetailPage() {
       totalDescontos: item.total_descontos,
     } as CalculatorState;
 
-    if (type === 'pdf') exportToPDF(exportState, item.result_rows, null, { filename });
-    else exportToExcel(exportState, item.result_rows, null, { filename });
+    if (type === 'pdf') exportToPDF(exportState, item.result_rows, null, { filename, orgName: item.agency_name });
+    else exportToExcel(exportState, item.result_rows, null, { filename, orgName: item.agency_name });
   };
 
   const onSave = async (event?: React.FormEvent) => {

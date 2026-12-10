@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readXlsxWorkbook } from './helpers/readXlsxWorkbook';
 import { exportToExcel, exportToPDF } from '../src/services/exportService';
-import { INITIAL_STATE } from '../src/types';
+import { INITIAL_STATE, type CourtConfig } from '../src/types';
 import type { PensionMemory } from '../src/types/pension';
+import { buildPayslipHeaderFields } from '../src/utils/exportHeader';
 import { buildPensionAuditRows } from '../src/utils/pensionExport';
 
 const memory: PensionMemory = { mensal: { competencia: '2026-09', tipo: 'mensal', participacao: 'patrocinado',
@@ -107,4 +108,88 @@ test('URP provenance survives opt-in PDF and XLSX exports while omitted by defau
  const pdf = new TextDecoder('latin1').decode(await (globalThis as any).__pensionFiles[0].blob.arrayBuffer());
  assert.match(pdf, /urp\/index.php/);
  assert.match(pdf, /2026-10/);
+});
+
+test('export header builds functional metadata for career, saved payslips, and commission profiles without SERVIDOR SIMULADO', async () => {
+ const careerConfig = {
+  orgName: 'Justiça Militar da União',
+  careerCatalog: {
+   noFunctionCode: '0',
+   noFunctionLabel: 'Sem função',
+   cargoLabels: { analista: 'Analista Judiciário' },
+  },
+ } as unknown as CourtConfig;
+
+ const careerFields = buildPayslipHeaderFields(
+  { ...INITIAL_STATE, nome: '', cargo: 'analista', padrao: 'C13', funcao: '0', regimePrev: 'rpc', dependentes: 0 },
+  careerConfig,
+ );
+ assert.deepEqual(careerFields, [
+  ['Órgão', 'Justiça Militar da União'],
+  ['Cargo / Padrão', 'Analista Judiciário — C13'],
+  ['Função / CJ', 'Sem função'],
+  ['Regime previdenciário', 'RPPS limitado ao teto do RGPS'],
+  ['Dependentes (IR)', '0'],
+ ]);
+
+ const namedSavedState = {
+  ...state,
+  nome: 'Maria Silva',
+  cargo: 'tecnico',
+  padrao: 'B8',
+  funcao: 'fc5',
+  regimePrev: 'antigo' as const,
+  dependentes: 2,
+ };
+ (globalThis as any).__pensionFiles = [];
+ exportToExcel(namedSavedState, rows, null, { orgName: 'Conselho da Justiça Federal' });
+ const savedWorkbook = readXlsxWorkbook(await (globalThis as any).__pensionFiles[0].blob.arrayBuffer());
+ const holerite = savedWorkbook.Sheets.Holerite;
+ assert.ok(holerite.some(([k, v]) => k === 'Órgão' && v === 'Conselho da Justiça Federal'));
+ assert.ok(holerite.some(([k, v]) => k === 'Servidor' && v === 'Maria Silva'));
+ assert.ok(holerite.some(([k, v]) => k === 'Cargo / Padrão' && v === 'Técnico Judiciário — B8'));
+ assert.ok(holerite.some(([k, v]) => k === 'Função / CJ' && v === 'FC5'));
+ assert.ok(holerite.some(([k, v]) => k === 'Regime previdenciário' && v === 'RPPS sem teto do RGPS'));
+ assert.ok(holerite.some(([k, v]) => k === 'Dependentes (IR)' && v === '2'));
+
+ (globalThis as any).__pensionFiles = [];
+ exportToPDF({ ...state, nome: '', cargo: 'analista', padrao: 'A1', funcao: '0', dependentes: 0 }, rows, careerConfig);
+ const careerPdf = new TextDecoder('latin1').decode(await (globalThis as any).__pensionFiles[0].blob.arrayBuffer());
+ assert.equal((careerPdf.match(/\/Type \/Page\b/g) || []).length, 1);
+ assert.equal(careerPdf.includes('SERVIDOR SIMULADO'), false);
+ assert.match(careerPdf, /Justi.*Militar da Uni/);
+ assert.match(careerPdf, /Analista Judici.*A1/);
+ assert.match(careerPdf, /Sem fun/);
+ assert.match(careerPdf, /Dependentes \\\(IR\\\): 0/);
+
+ const exclusiveFields = buildPayslipHeaderFields(
+  { ...INITIAL_STATE, nome: 'Carlos', funcao: 'cj3', commissionProfile: { kind: 'exclusive_cj' }, dependentes: 1 },
+  careerConfig,
+ );
+ assert.deepEqual(exclusiveFields, [
+  ['Órgão', 'Justiça Militar da União'],
+  ['Servidor', 'Carlos'],
+  ['Vínculo', 'Cargo em comissão sem vínculo efetivo'],
+  ['Função / CJ', 'CJ3'],
+  ['Regime previdenciário', 'RGPS (INSS)'],
+  ['Dependentes (IR)', '1'],
+ ]);
+
+ const externalRppsFields = buildPayslipHeaderFields(
+  {
+   ...INITIAL_STATE,
+   nome: '',
+   funcao: 'cj2',
+   commissionProfile: { kind: 'external', pensionRegime: 'rpps' },
+   dependentes: 0,
+  },
+  careerConfig,
+ );
+ assert.deepEqual(externalRppsFields, [
+  ['Órgão', 'Justiça Militar da União'],
+  ['Vínculo', 'Cargo efetivo ou emprego público fora do PJU'],
+  ['Função / CJ', 'CJ2'],
+  ['Regime previdenciário', 'RPPS'],
+  ['Dependentes (IR)', '0'],
+ ]);
 });

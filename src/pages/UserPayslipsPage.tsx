@@ -127,9 +127,9 @@ export default function UserPayslipsPage() {
     } as CalculatorState;
 
     if (type === 'pdf') {
-      exportToPDF(exportState, item.result_rows, null, { filename });
+      exportToPDF(exportState, item.result_rows, null, { filename, orgName: item.agency_name });
     } else {
-      exportToExcel(exportState, item.result_rows, null, { filename });
+      exportToExcel(exportState, item.result_rows, null, { filename, orgName: item.agency_name });
     }
   };
 

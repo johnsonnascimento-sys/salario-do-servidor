@@ -137,6 +137,9 @@ try {
     assert(memoryCells.some(row => row[0] === 'Número de meses (NM)' && row[1] === '2'));
     assert(memoryCells.some(row => row[1]?.includes?.('Documento EA 123')));
     const cells = workbook.Sheets.Holerite;
+    assert(cells.some(row => row[0] === 'Servidor' && row[1] === 'VALIDACAO DE EXPORTACAO'));
+    assert(cells.some(row => row[0] === 'Função / CJ' && row[1] === 'Sem função'));
+    assert(cells.some(row => row[0] === 'Dependentes (IR)' && row[1] === '0'));
     assert(cells.some(row => row[0] === 'OBS:' && row[1] === 'AÇÃO & PREVIDÊNCIA <13º> "REFERÊNCIA"'));
     assert(cells.some(row => row[0] === 'ALERTA DE VIGÊNCIA:' && row[1] === 'ALERTA TESTE DE VIGENCIA'));
     assert(cells.some(row => row[1] === 'CREDITO TESTE' && row[2] === 1100));

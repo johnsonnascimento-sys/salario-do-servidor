@@ -11,6 +11,7 @@ import { buildXlsxBytes, type XlsxCellValue, type XlsxSheetInput } from '../util
 import { CalculatorState, CourtConfig, type TransportIndemnityMemory } from '../types';
 import { formatCurrency } from '../utils/calculations';
 import { formatCalendarRanges } from '../utils/calendarDaySelection';
+import { buildPayslipHeaderFields, pairHeaderFieldsForPdf } from '../utils/exportHeader';
 import { getPayrollTotals } from '../utils/payrollPresentation';
 import type { PayslipResultRow } from '../types/user';
 
@@ -63,6 +64,7 @@ const EXPORT_SITE_URL = import.meta.env.VITE_EXPORT_SITE_URL || 'www.salariodose
 interface ExportOptions {
     filename?: string;
     includePensionMemory?: boolean;
+    orgName?: string;
 }
 
 const paymentTableRows = (
@@ -113,8 +115,23 @@ export const exportToPDF = (
 
     doc.setFontSize(10);
     doc.setFont('helvetica', 'normal');
-    doc.text(`Demonstrativo de Pagamento Simulado - Ref: ${state.mesRef}/${state.anoRef}`, 105, 35, { align: 'center' });
-    doc.text(`Servidor: ${state.nome || 'SERVIDOR SIMULADO'}`, 14, 45);
+    doc.text(`Demonstrativo de Pagamento Simulado - Ref: ${state.mesRef}/${state.anoRef}`, 105, 34, { align: 'center' });
+
+    const headerFields = buildPayslipHeaderFields(state, courtConfig, options);
+    const headerRows = pairHeaderFieldsForPdf(headerFields);
+    if (headerRows.length > 0) {
+        autoTable(doc, {
+            body: headerRows,
+            startY: 40,
+            theme: 'grid',
+            styles: { fontSize: 8, cellPadding: 2, textColor: [30, 30, 30], lineColor: [210, 210, 210] },
+            columnStyles: {
+                0: { cellWidth: 91 },
+                1: { cellWidth: 91 },
+            },
+            margin: { left: 14, right: 14 },
+        });
+    }
 
     const tableBody = paymentTableRows(state, resultRows).map(
         ([type, label, credit, debit]) => [
@@ -125,7 +142,7 @@ export const exportToPDF = (
     autoTable(doc, {
         head: [['TIPO', 'RUBRICA', 'PROVENTOS', 'DESCONTOS']],
         body: tableBody,
-        startY: 50,
+        startY: (doc.lastAutoTable?.finalY ?? 40) + 4,
         theme: 'grid',
         headStyles: { fillColor: [220, 220, 220], textColor: [0, 0, 0], fontStyle: 'bold' },
         columnStyles: {
@@ -275,11 +292,13 @@ export const exportToExcel = (
 ) => {
     const orgName = EXPORT_BRAND_NAME;
 
+    const headerFields = buildPayslipHeaderFields(state, courtConfig, options);
     const sheets: XlsxSheetInput[] = [];
     const wsData: XlsxCellValue[][] = [
         [orgName],
         [`SIMULAÇÃO DE SALÁRIO - REF: ${state.mesRef}/${state.anoRef}`],
-        [`NOME: ${state.nome}`],
+        ['Campo', 'Valor'],
+        ...headerFields,
         [''],
         ['TIPO', 'RUBRICA', 'PROVENTOS', 'DESCONTOS']
     ];
@@ -318,7 +337,7 @@ export const exportToExcel = (
     if (transitionWarning) wsData.push(['ALERTA DE VIGÊNCIA:', transitionWarning]);
     wsData.push(['AVISO LEGAL:', 'Os dados desta simulação são meramente ilustrativos e não possuem valor legal. Confirme sempre com o órgão oficial.']);
 
-    sheets.push({ name: 'Holerite', rows: wsData, colWidths: [5, 40, 15, 15] });
+    sheets.push({ name: 'Holerite', rows: wsData, colWidths: [24, 40, 15, 15] });
     const occupationalMemories = Array.isArray(state.occupationalPayMemories)
         ? state.occupationalPayMemories
         : state.occupationalPayMemory ? [state.occupationalPayMemory] : [];
