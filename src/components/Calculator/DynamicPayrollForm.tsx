@@ -196,11 +196,7 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
         noFunctionCode,
         pssOptions,
         irOptions,
-<<<<<<< Updated upstream
         irConfig: courtConfig,
-=======
-        irMetadata: courtConfig?.historico_ir_metadata,
->>>>>>> Stashed changes
         salaryTable: currentTables.salario || {},
         preserveRestoredGlobals
     });
