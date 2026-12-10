@@ -1,3 +1,8 @@
+## Ensaio de instalação limpa do banco — 10/12/2026
+
+- Novo harness 
+pm run test:clean-install (PGlite, sem acesso remoto) que aplica um bootstrap de teste de uth/storage/roles, o baseline do schema public em supabase/baseline/ e as migrations posteriores, verificando RLS em todas as tabelas, ausência de escrita para non e contadores de deriva frente à produção. Nenhuma migration, política ou dado de produção foi alterado.
+
 ## Borda alidTo inclusiva nas tabelas de IR — 10/12/2026
 
 - A vigência das tabelas mensais de IR e das regras de IR-EA/RRA passa a tratar alidTo como último dia de vigência, igual ao global_config e ao monthlyRule.ts, por um helper único. Sem alteração de valores nem de tabelas; o efeito só aparece em datas iguais ao último dia de vigência.

@@ -62,6 +62,7 @@
     "test:pension-selection-retro": "node scripts/test-pension-selection-retro.mjs",
     "test:preset-gross-summary": "node scripts/test-preset-gross-summary.mjs",
     "test:all": "node scripts/test-all.mjs",
+    "test:clean-install": "node scripts/test-clean-migrations.mjs",
     "test:ir-ea": "node scripts/test-ir-ea-progressive.mjs && node scripts/test-ir-ea-config.mjs && node scripts/test-ir-ea-ui.mjs",
     "sync": "node scripts/git-sync.mjs",
     "sync:watch": "node scripts/git-sync.mjs --watch",

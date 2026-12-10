@@ -188,6 +188,10 @@ O ambiente de instalação limpa (Item 08) é pré-requisito para ensaiar e vali
 **Aceite:** A execução sequencial de todas as migrations de `supabase/migrations/` conclui sem erro de relação, função, extensão ou role inexistente tanto na instância limpa de `@electric-sql/pglite` (com bootstrap de teste `auth` + `storage` + roles) quanto no Supabase local/Postgres compatível (e em banco vazio de homologação), comportando-se como no-op seguro sobre banco já provisionado.  
 **Cuidados / Recuperação:** Nunca versionar stubs de `auth.*` ou `storage.*` dentro de `supabase/migrations/` (mantê-los restritos ao harness de teste) nem incluir dados de produção ou reabrir permissões `anon`/`authenticated` de escrita; registrar o tempo deste ensaio para recalibrar o prazo da Etapa 3.
 
+#### Registro de progresso — Item 08
+
+Em andamento (parcial). A reexecução das 51 migrations em banco vazio é inviável: `20261029` e `20261106` exigem linhas de `power_config` inseridas manualmente em produção (`adjustment_schedule`, `payroll_rules`, `dailies_rules`) e comparam a configuração do PJU byte a byte. Decisão do mantenedor em 10/12/2026: baseline do schema atual. Entregue: `supabase/baseline/20261210_public_schema.sql` (gerado em leitura do catálogo de produção), bootstrap de teste em `tests/fixtures/supabase-bootstrap.sql` (`auth`, `storage`, roles, fora de `supabase/migrations/`) e `npm run test:clean-install` (PGlite), incluído no workflow. O ensaio aplica o baseline e as migrations posteriores a `20261210004500` e confere 18 tabelas, 21 funções, 43 índices, 29 políticas, 7 gatilhos, RLS em todas as tabelas e ausência de escrita para `anon`. Pendente: ensaio no Supabase local (`supabase start`) em duas sessões, tratamento do aceite original ("todas as migrations") e registro do tempo do ensaio. O Item 08 permanece aberto.
+
 ### 09 · Blindar unicidade de versões ativas e RPCs de versionamento no Postgres — Alta
 
 - **Dependência:** Item 08 (ambiente limpo e multi-sessão pronto para ensaio).
