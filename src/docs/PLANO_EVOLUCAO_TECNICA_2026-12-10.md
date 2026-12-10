@@ -273,8 +273,36 @@ Reduz o ruído para pessoas e IAs e elimina regras paralelas que competem com a 
 
 ---
 
+## Trilha enxuta de execução (economia de quota)
+
+Quando houver restrição de quota de assinatura, priorize **4 sessões curtas e isoladas** (~25%–30% da quota do plano completo), cobrindo ~80% do risco real sem abrir enxames paralelos.
+
+| Sessão | Perfil recomendado | Escopo mínimo | Motivo de prioridade |
+| --- | --- | --- | --- |
+| **Sessão 1** | Modelo leve/médio (1 agente) | **Etapa 1 completa (Itens 01 e 02)** | Restaura `npm run test:all` em Node 20, resolve os 10 casos quebrados e liga `tests/nightShift.test.ts` no CI |
+| **Sessão 2** | Modelo leve/médio (1 agente) | **Item 10** (sanitização de `.or()` em `payslipService.ts:85`, sem RPC) + **Item 16** (`update` via `applyCalculatorPatch` em `useCalculatorState.ts:53`) | Vitórias rápidas de poucas linhas que eliminam erro de filtro e divergência de estado |
+| **Sessão 3** | Modelo forte (1 agente) | **Itens 03, 04 e 07** (`nightShift` no abate-teto + IR mensal por rubrica, GAE/GAS customizada e borda `validTo` inclusiva) | Concentra a quota nos bugs de cálculo com impacto financeiro/normativo direto |
+| **Sessão 4** | Modelo forte (1 agente) | **Parte essencial do Item 09** (1 migration pequena com os 2 índices parciais `WHERE valid_to IS NULL` e guardas nas RPCs `admin_version_*_config`, ensaiada em homologação) | Impede que erro operacional de versionamento derrube os simuladores |
+
+### Itens adiáveis sem prejuízo imediato (com 2 órgãos ativos e beta fechado)
+
+- **Etapa 5 (Itens 13, 14, 15 e 17 — desempenho, paginação e `tsconfig.strict.json`):** adiar até a ativação em massa dos órgãos `coming_soon` ou abertura do beta público.
+- **Item 06 (política global de arredondamento):** adiar até haver margem de quota para revalidar casos homologados em eventual divergência de centavos.
+- **Item 05 (contrato de zero em benefícios):** executar apenas quando houver demanda imediata de zerar benefícios diretamente na calculadora.
+- **Item 08 (harness completo de instalação limpa):** adiar se o foco imediato for aplicar a migration do Item 09 diretamente em homologação/produção já provisionada.
+- **Item 12 (remoção dos 11 arquivos órfãos e ajuste de 3 seções em `PROJECT_RULES.md`):** pode ser feito manualmente em 10–15 minutos sem consumo de quota.
+
+### Práticas operacionais para economizar quota
+
+1. Abrir **uma conversa nova por sessão** (ou usar `/compact` se crescer) para evitar reenvio contínuo de histórico extenso.
+2. Trabalhar com **1 agente focado** em poucos arquivos em vez de orquestração com múltiplos subagentes paralelos.
+3. Usar **modelo leve (esforço baixo/médio)** nas Sessões 1 e 2 e reservar **modelo forte** apenas para as Sessões 3 (cálculo) e 4 (SQL).
+4. Reservar **revisão cruzada entre modelos (Gemini ↔ GPT)** exclusivamente para os diffs das Sessões 3 e 4.
+
+---
+
 ## Política de execução e encerramento
 
-1. Seguir a ordem **Etapa 1 → Etapa 2 e Etapa 3 *(Item 08 antes de 09 e 10)* → Etapa 4 → Etapa 5 *(Coleta 1 do Item 13 após Etapa 4, antes de 14/15; Coleta 2 após 14/15/17; Item 16 em PR próprio após Etapa 1)***, sem pular a Etapa 1.
+1. Seguir a ordem **Etapa 1 → Etapa 2 e Etapa 3 *(Item 08 antes de 09 e 10)* → Etapa 4 → Etapa 5 *(Coleta 1 do Item 13 após Etapa 4, antes de 14/15; Coleta 2 após 14/15/17; Item 16 em PR próprio após Etapa 1)***, sem pular a Etapa 1 (ou seguir a **Trilha enxuta de execução** acima quando operar sob limite de quota).
 2. Toda alteração em cálculo, incidência ou vigência exige consulta prévia a `/admin/normas` (§6.1), revisão pelo especialista de cálculo/regras (`CODEX_SPECIALISTS.md`) e registro no `CHANGELOG.md` (§1.6).
 3. Ao final de cada entrega, executar `npm run typecheck`, `npm run validate:calculator-modules`, `npm run catalog:validate`, `npm run security:scan`, `npm run audit` e `npm run test:all` (em Node 20), além de manter a sincronização automática com `origin/main` (§15).
