@@ -15,9 +15,9 @@ Este documento organiza, por ordem de retorno e dependência, as ações recomen
 | --- | --- | --- | --- | --- |
 | **Etapa 1** | Rede de segurança (Testes e CI) | 1–2 dias | Nenhuma | Os 10 casos quebrados classificados e resolvidos; `npm run test:all` comprovando execução dos 63 arquivos de `tests/` localmente e no CI (Node 20); 0 testes órfãos |
 | **Etapa 2** | Correção de cálculos, benefícios, arredondamento e vigências | 2–3 dias *(recalibrar após ensaio de arredondamento)* | Etapa 1 | IR mensal conciliado em centavos; `out_of_scope` do abate-teto validado; contrato de zero/padrão/legado definido para benefícios; arredondamento conciliado (motor → UI → holerite salvo → exportações); borda `validTo` unificada |
-| **Etapa 3** | Ambiente limpo de banco, integridade de vigências e segurança de consultas | 1,5–2,5 dias *(recalibrar após 1º ensaio das migrations)* | Etapa 1 | Instalação limpa de `supabase/migrations/` em PGlite/Postgres; unicidade e guardas transacionais nas RPCs de versionamento (incluindo concorrência e rollback); busca de holerites protegida (com teste de isolamento e beta se virar RPC) |
+| **Etapa 3** | Ambiente limpo de banco, integridade de vigências e segurança de consultas | 1,5–2,5 dias *(recalibrar após 1º ensaio das migrations)* | Etapa 1 | Instalação limpa de `supabase/migrations/` em ambiente com schema `auth` provisionado; unicidade e guardas transacionais nas RPCs de versionamento comprovadas em 2 sessões independentes (Supabase local/Postgres compatível); busca de holerites protegida (com teste de isolamento e beta se virar RPC) |
 | **Etapa 4** | Remoção de fontes concorrentes, código morto e alinhamento documental | 1–2 dias | Etapas 1 e 3 + conferência do banco vivo | Zero fallbacks normativos hardcoded ou arquivos órfãos em `src/` e `PROJECT_RULES.md` sincronizado |
-| **Etapa 5** | Desempenho (medição antes/depois), escalabilidade e estado | 3–5 dias | Etapa 1 (para item 16); Etapas 1 a 4 (para itens 13–15 e 17) | Linha de base medida antes e repetida depois nas mesmas condições; listagens leves/paginadas; motor sem recálculos duplicados; `update`/`updateMany` unificados; `useCalculatorResults` sem deps manuais; `tsconfig.strict.json` em `src/services/**` |
+| **Etapa 5** | Desempenho (medição antes/depois), escalabilidade e estado | 3–5 dias | Etapa 1 (para item 16); Etapas 1 a 4 (para itens 13–15 e 17) | Coleta 1 (baseline) medida após a Etapa 4 e Coleta 2 repetida após os itens 14, 15 e 17 nas mesmas condições; listagens leves/paginadas; motor sem recálculos duplicados; `update`/`updateMany` unificados; `useCalculatorResults` sem deps manuais; `tsconfig.strict.json` em `src/services/**` |
 
 ## Decisões dependentes de consulta externa
 
@@ -78,7 +78,7 @@ Com a suíte automatizada cobrindo regressões, corrigir os desvios identificado
 - [ ] Registrar impacto e atos normativos aplicáveis no `CHANGELOG.md`.
 
 **Aceite (abate-teto — próprio):** Em `tests/abateTeto.test.ts`, uma simulação com piloto ativo e `nightShift.total > 0` retorna `status: 'out_of_scope'`, preserva os dados informados e impede desconto/salvamento/exportação definitiva; quando `nightShiftEntries` possui total zerado (`0`), o piloto continua calculando normalmente.  
-**Aceite (IR mensal — próprio):** Teste combinado com adicional noturno + horas extras + substituição + GECC + adicional ocupacional (incluindo cruzamento de faixa e aplicação do redutor de IR 2026) comprova **conciliação exata em centavos** entre o `irMensal` total apurado e a soma de todas as linhas de desconto de IR emitidas por `buildCalculatorResultRows` (`IMPOSTO DE RENDA-EC (DEMAIS RUBRICAS)` + linhas alocadas de GECC e adicionais ocupacionais), sem valores negativos nem dupla contagem.  
+**Aceite (IR mensal — próprio):** Teste combinado com adicional noturno + horas extras + substituição + GECC + adicional ocupacional (incluindo cruzamento de faixa e aplicação do redutor de IR 2026) comprova, **além da conciliação exata em centavos entre `irMensal` total e a soma das linhas emitidas por `buildCalculatorResultRows`**, os **valores esperados individuais** de `geccMemory.irMensal`, `occupationalPayMemories[i].irMensal` e `IMPOSTO DE RENDA-EC (DEMAIS RUBRICAS)` (impedindo que um erro de atribuição entre rubricas seja mascarado pelo cálculo por diferença dessa última linha), sem valores negativos nem dupla contagem.  
 **Cuidados / Recuperação:** Não incluir adicional noturno automaticamente na base mensal do teto sem enquadramento e fonte homologados em `abate_teto_rules`.
 
 ### 04 · Eliminar divergência de GAE/GAS customizada entre bruto, PSS/Funpresp e IRRF — Alta
@@ -125,18 +125,20 @@ Com a suíte automatizada cobrindo regressões, corrigir os desvios identificado
 
 O ambiente de instalação limpa (Item 08) é pré-requisito para ensaiar e validar as RPCs e índices dos Itens 09 e 10.
 
-### 08 · Preparar ambiente de instalação limpa (DDL base de `*_config` em `supabase/migrations/`) — Alta
+### 08 · Preparar ambiente de instalação limpa (DDL base de `*_config` e objetos `auth.*`) — Alta
 
 - **Localização:** `supabase/archive/MANUAL_MIGRATE.sql` (linhas 21–52) e `supabase/migrations/`.
 - [ ] Extrair o DDL idempotente (`CREATE TABLE IF NOT EXISTS` e constraints únicas originais) de `global_config`, `power_config`, `org_config` (e demais tabelas referenciadas pelas migrations ativas caso não tenham `CREATE TABLE` prévio em `supabase/migrations/`) para uma migration base ordenada, **sem** recriar as políticas permissivas de desenvolvimento (`USING (true)` para escrita) presentes em `MANUAL_MIGRATE.sql`.
-- [ ] Criar script de ensaio de banco limpo usando `@electric-sql/pglite` (já instalado em `devDependencies`) aplicando todas as migrations de `supabase/migrations/` em ordem cronológica.
+- [ ] Definir e versionar o **provisionamento dos objetos do Supabase** exigidos pelas migrations (`auth.users`, `auth.mfa_factors`, `auth.uid()`, `auth.jwt()` e role `supabase_auth_admin`):
+  - **Ensaios rápidos de lógica/constraints em `@electric-sql/pglite`:** executar um bootstrap de teste isolado (somente fora de `supabase/migrations/`) criando o schema mínimo `auth` e stubs das funções `auth.uid()`/`auth.jwt()` antes de aplicar `supabase/migrations/` em ordem cronológica;
+  - **Ambiente completo com múltiplos clientes e RLS real:** validar a pilha completa em **Supabase local (`supabase start`) ou PostgreSQL compatível** com schema `auth` nativo/provisionado.
 
-**Aceite:** A execução sequencial de todas as migrations de `supabase/migrations/` em uma instância limpa de `@electric-sql/pglite` (e em banco vazio de homologação) conclui sem erro de relação/coluna inexistente e comporta-se como no-op seguro sobre banco já provisionado.  
-**Cuidados / Recuperação:** Não incluir dados de produção nem reabrir permissões `anon`/`authenticated` de escrita; ensaiar o tempo de execução deste passo para recalibrar o prazo da Etapa 3.
+**Aceite:** A execução sequencial de todas as migrations de `supabase/migrations/` conclui sem erro de relação, função ou role inexistente tanto na instância limpa de `@electric-sql/pglite` (com bootstrap de teste `auth`) quanto no Supabase local/Postgres compatível (e em banco vazio de homologação), comportando-se como no-op seguro sobre banco já provisionado.  
+**Cuidados / Recuperação:** Nunca versionar stubs de `auth.*` dentro de `supabase/migrations/` (mantê-los restritos ao harness de teste) nem incluir dados de produção ou reabrir permissões `anon`/`authenticated` de escrita; registrar o tempo deste ensaio para recalibrar o prazo da Etapa 3.
 
 ### 09 · Blindar unicidade de versões ativas e RPCs de versionamento no Postgres — Alta
 
-- **Dependência:** Item 08 (ambiente limpo pronto para ensaio).
+- **Dependência:** Item 08 (ambiente limpo e multi-sessão pronto para ensaio).
 - **Localização:** `supabase/migrations/20261207230000_p1_security_hardening_auth_rls_and_rpcs.sql` (linhas 536–629), `src/services/admin/AdminService.ts` (linhas 108–131 e 196–231) e `src/services/config/ConfigService.ts` (linhas 91–150).
 - [ ] Verificar no banco vivo de homologação/produção que não há registros duplicados com `valid_to IS NULL` em `global_config` ou `power_config`.
 - [ ] Criar migration em `supabase/migrations/` adicionando índices únicos parciais:
@@ -150,7 +152,9 @@ O ambiente de instalação limpa (Item 08) é pré-requisito para ensaiar e vali
   - atomicidade transacional sob **chamadas concorrentes** e **preservação integral da versão anterior em caso de erro** (rollback completo da RPC).
 - [ ] Estender `AdminService.versionGlobalConfig` para validar datas e preservação de chaves históricas também em `ir_deduction`, `pss_tables` e `rgps_tables`.
 
-**Aceite:** Suíte automatizada em `@electric-sql/pglite` (sobre o ambiente limpo do Item 08) comprova: (1) versionamento válido sucede; (2) troca de `config_key` ou `power_name` falha; (3) intervalos invertidos ou `valid_to < valid_from` falham; (4) versionar registro já encerrado falha; (5) chamadas concorrentes sobre a mesma versão permitem no máximo uma sucessão e mantêm exatamente 1 linha `valid_to IS NULL`; (6) qualquer erro preserva a versão anterior intacta (`valid_to IS NULL` e `config_value` inalterado).  
+**Aceite:** Suíte automatizada de banco comprova:
+- Em `@electric-sql/pglite` (lógica/constraints sobre o Item 08): (1) versionamento válido sucede; (2) troca de `config_key` ou `power_name` falha; (3) intervalos invertidos ou `valid_to < valid_from` falham; (4) versionar registro já encerrado falha; (5) qualquer erro preserva a versão anterior intacta (`valid_to IS NULL` e `config_value` inalterado);
+- Em **duas sessões/transações independentes no Supabase local ou PostgreSQL compatível** (já que o PGlite opera em processo/conexão única): (6) chamadas concorrentes sobre a mesma versão sofrem bloqueio efetivo (`FOR UPDATE`), permitem no máximo uma sucessão e mantêm exatamente 1 linha `valid_to IS NULL`.  
 **Cuidados / Recuperação:** Aplicar primeiro em homologação e manter script de rollback da migration documentado.
 
 ### 10 · Proteger busca de holerites (filtro `.or()` sanitizado ou RPC `search_my_payslips`) — Alta
@@ -197,24 +201,26 @@ Reduz o ruído para pessoas e IAs e elimina regras paralelas que competem com a 
 
 ### 13 · Estabelecer linha de base de desempenho (antes das otimizações) e repetir medição ao final — Média
 
-- **Dependência:** Etapa 1 (para coleta inicial); deve ser executada **antes** dos Itens 14 e 15 e **repetida exatamente nas mesmas condições** após a conclusão dos Itens 14, 15 e 17.
+- **Dependência e cronograma de coletas:** **Etapas 1 a 4 concluídas** (para isolar o efeito das otimizações de desempenho das alterações funcionais anteriores):
+  - **Data/marco 1 — Coleta 1 (baseline pré-otimização):** executada imediatamente após a conclusão da **Etapa 4** e **antes** dos Itens 14 e 15 *(opcionalmente pode haver coleta diagnóstica preliminar após a Etapa 1, mas a referência comparativa oficial da Etapa 5 é a Coleta 1 pós-Etapa 4)*.
+  - **Data/marco 2 — Coleta 2 (pós-otimização):** repetida imediatamente após a conclusão dos **Itens 14, 15 e 17**, sob exatamente o mesmo protocolo.
 - **Protocolo fixo (dispositivo, massa de dados e métricas):**
   - **Dispositivo / Ambiente:** navegador Chrome com perfil fixo de dispositivo móvel intermediário (DevTools CPU `4× slowdown` + rede `Fast 3G`), além de desktop sem throttling para baseline de CPU; Supabase de homologação para plano de execução SQL.
   - **Massa de dados sintética:**
     1. *Simulação complexa:* 10 rubricas manuais + 2 entradas de horas extras + 1 adicional noturno + 1 substituição de função + abate-teto + retroativos previdenciários;
     2. *Holerites:* 100 registros em `user_payslips` para o usuário de ensaio;
     3. *Órgãos:* 104 linhas em `org_config` simulando JSONBs completos (amostra de 30–50 KB por órgão ativo);
-    4. *Normas:* 1.000 atos sintéticos com relações em `normative_acts`.
-  - **Métricas coletadas (antes e depois):**
+    4. *Normas:* **1.000 atos sintéticos** em `normative_acts`, com **3 `applications` e 2 `relations` (`amends`/`repeals`) por ato** (total de 3.000 aplicações e 2.000 relações).
+  - **Métricas coletadas (Coleta 1 e Coleta 2):**
     - `calculateTotal`: mediana (p50) e p95 em ms (`performance.now()`, 30 execuções);
     - UI (`DynamicPayrollForm` / `Calculator`): duração de commit de digitação e número de re-renders (React DevTools Profiler);
     - Rede: tamanho em KB do payload JSON retornado em `/minha-area/holerites` (`listPayslips`) e `/admin/org` (`listOrgConfigs`);
-    - Catálogo normativo: tempo em ms de `filterCatalog` sobre 1.000 atos;
+    - Catálogo normativo: tempo em ms de `filterCatalog` sobre os 1.000 atos (3.000 aplicações / 2.000 relações);
     - Postgres: `pg_column_size(configuration)` / `pg_column_size(calculator_state)` e `EXPLAIN (ANALYZE, BUFFERS)` da query de `user_payslips` com RLS `is_active_beta_user()`.
-- [ ] Executar e registrar a **medição inicial (antes)** antes de aplicar otimizações dos Itens 14 e 15.
-- [ ] Repetir a **medição final (depois)** sob exatamente o mesmo protocolo, dispositivo e massa após os Itens 14, 15 e 17.
+- [ ] Executar e registrar a **Coleta 1 (antes)** após a Etapa 4, antes de iniciar os Itens 14 e 15.
+- [ ] Repetir a **Coleta 2 (depois)** após os Itens 14, 15 e 17 sob exatamente o mesmo protocolo, dispositivo e massa.
 
-**Aceite:** Documento/relatório comparativo **Antes × Depois** anexado com todos os valores medidos, comprovando redução objetiva de payload de rede, eliminação de chamadas redundantes no motor, `filterCatalog` < 50 ms para 1.000 atos e uso de índice no `EXPLAIN (ANALYZE, BUFFERS)` de `user_payslips`.  
+**Aceite:** Documento/relatório comparativo **Coleta 1 × Coleta 2** (com datas/commits de cada coleta registrados) anexado com todos os valores medidos, comprovando redução objetiva de payload de rede, eliminação de chamadas redundantes no motor, `filterCatalog` < 50 ms para os 1.000 atos (com 3 aplicações e 2 relações por ato) e uso de índice no `EXPLAIN (ANALYZE, BUFFERS)` de `user_payslips`.  
 **Cuidados / Recuperação:** Nunca usar dados reais com PII em testes de carga ou benchmarks; rodar sempre sobre massa sintética em homologação.
 
 ### 14 · Reduzir payload de listagens e paralelizar carregamento de configuração — Média
@@ -226,7 +232,7 @@ Reduz o ruído para pessoas e IAs e elimina regras paralelas que competem com a 
 - [ ] Paginar/projetar `AdminService.listOrgConfigs()` (usando `listOrgConfigSummaries()` na listagem e carregando `configuration` ao editar) e paginar `UserAdminService.listUsers()` / `listSignupAllowlist()`.
 - [ ] Indexar atos por `id` (`actsById = new Map(...)`) em `normativeCatalog.filterCatalog` (removendo `acts.find(...)` em loops aninhados) e generalizar `organs` / `FEDERAL_ORG_SCOPES`.
 
-**Aceite:** `npm run test:payslip`, `npm run test:config`, `npm run test:normative-catalog` e `npm run test:all` verdes; payload das listagens reduzido conforme medição do Item 13.  
+**Aceite:** `npm run test:payslip`, `npm run test:config`, `npm run test:normative-catalog` e `npm run test:all` verdes; payload das listagens reduzido e `filterCatalog` < 50 ms comprovados na Coleta 2 do Item 13.  
 **Cuidados / Recuperação:** Tratar estado de carregamento e erro caso `getPayslipById` falhe durante Exportar/Duplicar na listagem.
 
 ### 15 · Eliminar recálculos redundantes no motor e no render da calculadora — Média
@@ -264,6 +270,6 @@ Reduz o ruído para pessoas e IAs e elimina regras paralelas que competem com a 
 
 ## Política de execução e encerramento
 
-1. Seguir a ordem **Etapa 1 → Etapa 2 e Etapa 3 *(Item 08 antes de 09 e 10)* → Etapa 4 → Etapa 5 *(Item 13 antes e depois de 14/15; Item 16 em PR próprio após Etapa 1)***, sem pular a Etapa 1.
+1. Seguir a ordem **Etapa 1 → Etapa 2 e Etapa 3 *(Item 08 antes de 09 e 10)* → Etapa 4 → Etapa 5 *(Coleta 1 do Item 13 após Etapa 4, antes de 14/15; Coleta 2 após 14/15/17; Item 16 em PR próprio após Etapa 1)***, sem pular a Etapa 1.
 2. Toda alteração em cálculo, incidência ou vigência exige consulta prévia a `/admin/normas` (§6.1), revisão pelo especialista de cálculo/regras (`CODEX_SPECIALISTS.md`) e registro no `CHANGELOG.md` (§1.6).
 3. Ao final de cada entrega, executar `npm run typecheck`, `npm run validate:calculator-modules`, `npm run catalog:validate`, `npm run security:scan`, `npm run audit` e `npm run test:all` (em Node 20), além de manter a sincronização automática com `origin/main` (§15).
