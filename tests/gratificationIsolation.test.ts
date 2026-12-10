@@ -6,6 +6,11 @@ import type { CourtConfig } from '../src/types';
 import { INITIAL_STATE } from '../src/types';
 import { getGratificationSelectionPatch } from '../src/utils/gratificationSelection';
 import { applyCalculatorPatch } from '../src/utils/calculatorState';
+import { AgencyCalculationEngine } from '../src/services/agency/engine/AgencyCalculationEngine';
+import { mapStateToAgencyParams } from '../src/services/agency/adapters/stateToParams';
+import { calculateMonthlyPensionContext } from '../src/services/agency/engine/modules/pensionContext';
+import { calculateOvertime } from '../src/services/agency/engine/modules/overtimeCalculations';
+import { calculateSubstitution } from '../src/services/agency/engine/modules/substitutionCalculations';
 
 const mockConfig: CourtConfig = {
     bases: {
@@ -202,5 +207,81 @@ test('GAE/GAS: quando tipo for "0" (nenhuma), gratificação é zerada', async (
     });
     const components = await calculateBaseComponents(params);
     assert.equal(components.gratEspecifica, 0);
+});
+
+const integrationConfig: CourtConfig = {
+    ...mockConfig,
+    orgSlug: 'jmu',
+    nightShift: { enabled: true, rate: .25, reducedHourMinutes: 52.5,
+        blockForCommissioned: false, applyToOvertime: true },
+    previdenciaComplementar: {
+        enabled: true, scope: 'patrocinado', baseRule: 'excedente_teto_rgps', includeThirteenth: true,
+        sponsoredRate: { min: .065, max: .085, step: .005, defaultRpc: .085 },
+        facultativeRate: { minIfPositive: .025, default: 0 },
+        linkedRate: { min: .065, max: .22, step: .005 }, minimumUrpUnits: 10,
+        incidenceRules: { fc: true, gas: true, gae: true, aqTreino: true },
+    },
+};
+const integrationParams = (type: 'gae' | 'gas') => mapStateToAgencyParams({
+    ...INITIAL_STATE, anoRef: 2026, mesRef: 'NOVEMBRO',
+    cargo: 'analista', padrao: 'A1', funcao: '0', regimePrev: 'antigo',
+    tabelaPSS: 'teste', tabelaIR: 'teste', gratEspecificaTipo: type, incidirPSSGrat: true,
+    overtimeEntries: [{ id: 'he', qtd50: 10, qtd100: 0, divisor: 200, isEA: false, excluirIR: false }],
+    nightShiftEntries: [{ id: 'noturno', horasRelogio: 20, horasJaConvertidas: true, divisor: 200, isEA: false, excluirIR: false }],
+}, 'jmu', integrationConfig);
+
+for (const type of ['gae', 'gas'] as const) {
+    test(type.toUpperCase() + ': mesma composição no bruto, RPPS, IR mensal, HE e adicional noturno', async () => {
+        const engine = new AgencyCalculationEngine();
+        const defaults = integrationParams(type);
+        for (const [patch, expected] of [
+            [{}, { gratification: 2100, base: 11100, gross: 12210, pss: 1110, ir: 1110, overtime: 832.50, night: 277.50 }],
+            [{ gratIncideGAJ: true }, { gratification: 3150, base: 12150, gross: 13365, pss: 1215, ir: 1215, overtime: 911.25, night: 303.75 }],
+            [{ gratIncideVencimento: false }, { gratification: 0, base: 9000, gross: 9900, pss: 900, ir: 900, overtime: 675, night: 225 }],
+        ] as const) {
+            const result = await engine.calculateTotal({ ...defaults, ...patch });
+            const b = result.breakdown;
+            assert.deepEqual({
+                gratification: b.gratEspecifica, base: b.baseRpps,
+                gross: result.netSalary + result.totalDeductions, pss: b.pss, ir: b.irrf,
+                overtime: b.heTotal, night: b.adicionalNoturnoTotal,
+            }, expected);
+        }
+    });
+
+    test(type.toUpperCase() + ': opção Funpresp usa a composição sem depender da incidência no RPPS', async () => {
+        const params: IAgencyCalculationParams = { ...integrationParams(type), gratIncideGAJ: true,
+            incidirPSSGrat: false, regimePrev: 'rpc', funprespParticipacao: 'patrocinado', funprespAliq: .085,
+            funprespIncluirGAE: type === 'gae', funprespIncluirGAS: type === 'gas' };
+        const context = await calculateMonthlyPensionContext(params);
+        assert.equal(context.baseRppsIntegral, 9000);
+        assert.equal(context.base, 12150);
+        assert.equal(context.componentes.gratificacao, 3150);
+        const result = await new AgencyCalculationEngine().calculateTotal(params);
+        assert.equal(result.breakdown.pss, 500);
+        assert.equal(result.breakdown.funpresp, 607.75);
+
+        const withoutComplementaryOption = await calculateMonthlyPensionContext({
+            ...params, incidirPSSGrat: true, funprespIncluirGAE: false, funprespIncluirGAS: false,
+        });
+        assert.equal(withoutComplementaryOption.baseRppsIntegral, 12150);
+        assert.equal(withoutComplementaryOption.base, 9000);
+    });
+}
+
+test('HE por substituição mantém o limite da substituição e usa a GAS customizada no valor da hora', async () => {
+    const params: IAgencyCalculationParams = { ...integrationParams('gas'),
+        agencyConfig: { ...integrationConfig, bases: { ...integrationConfig.bases, funcoes: { fc2: 2500 } } },
+        gratIncideGAJ: true,
+        substitutionEntries: [{ id: 'subst', dias: { fc2: 3 }, isEA: false, excluirIR: false, pssIsEA: false }],
+        overtimeEntries: [{ id: 'he', qtd50: 0, qtd100: 0, divisor: 200, isEA: false, excluirIR: false,
+            usarSubstituicaoFuncao: true, horasPorFuncao: { fc2: { qtd50: 8, qtd100: 0 } } }],
+    };
+    const substitution = await calculateSubstitution(params);
+    const overtime = await calculateOvertime(params);
+    assert.equal(substitution.total, 40);
+    assert.equal(substitution.entries[0].detalhamentoPorFuncao?.[0].elegivel, true);
+    assert.equal(overtime.entries[0].detalhamentoPorFuncao?.[0].elegivel, true);
+    assert.equal(overtime.heTotal, 879);
 });
 

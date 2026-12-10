@@ -20,6 +20,7 @@ import { allocateIrEaCents, calculateIrEa, classifyIrEaSources } from './irEaCal
 import { IAgencyCalculationParams } from '../types';
 import { getPayrollRules } from './configRules';
 import { calculateMonthlyPensionContext } from './pensionContext';
+import type { BaseComponents } from './baseCalculations';
 import { calculateOvertime } from './overtimeCalculations';
 import { calculateNightShift } from './nightShiftCalculations';
 import { calculateSubstitution } from './substitutionCalculations';
@@ -37,6 +38,7 @@ export type { DeductionsResult } from './deductionsSupport';
 export async function calculateDeductions(
     grossValue: number, params: IAgencyCalculationParams, abateTeto?: AbateTetoMemory,
     inputOccupationalMemories = calculateOccupationalPayEntries(params),
+    base?: BaseComponents,
 ): Promise<DeductionsResult> {
     const occupationalPending = inputOccupationalMemories.find(memory => memory.status === 'pending');
     if (occupationalPending?.status === 'pending') throw new Error(occupationalPending.reason);
@@ -47,14 +49,14 @@ export async function calculateDeductions(
     const payrollRules = getPayrollRules(config);
     const rubricasAdjustments = calculateRubricasBaseAdjustments(params.rubricasExtras);
 
-    const pensionContext = commission ? undefined : await calculateMonthlyPensionContext(params, inputOccupationalMemories);
+    const pensionContext = commission ? undefined : await calculateMonthlyPensionContext(params, inputOccupationalMemories, base);
     const { vencimento: baseVencimento, gaj, aqTitulo: aqTituloVal, aqTreino: aqTreinoVal,
         fc: funcaoValor, gratificacao: gratVal } = pensionContext?.salaryComponents || {
             vencimento: 0, gaj: 0, aqTitulo: 0, aqTreino: 0, fc: commission!.funcaoValor, gratificacao: 0,
         };
 
-    const overtime = await calculateOvertime(params);
-    const nightShift = await calculateNightShift(params);
+    const overtime = await calculateOvertime(params, base);
+    const nightShift = await calculateNightShift(params, base);
     const substitution = await calculateSubstitution(params);
     const gecc = calculateGecc(params);
     if (gecc.status === 'pending') throw new Error(`GECC: ${gecc.reason}`);

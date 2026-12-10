@@ -15,7 +15,8 @@ import { calculateMonthlyPensionContext } from './pensionContext';
 import { hasPensionCeiling, roundPension } from './pensionCalculations';
 import { calculatePss } from '../../../../core/calculations/taxUtils';
 import { IAgencyCalculationParams } from '../types';
-import { getDataForPeriod, normalizeAQPercent, resolveSecondaryGratificationForParams } from './baseCalculations';
+import { getDataForPeriod, normalizeAQPercent, resolveSecondaryGratificationForParams,
+    specificGratificationFromBase, substitutionReferenceGratification, type BaseComponents } from './baseCalculations';
 import { getPayrollRules, isNoFunction } from './configRules';
 import { resolveCommissionPay } from './commissionCalculations';
 import { resolveCommissionAlternativePay } from './commissionContext';
@@ -86,7 +87,7 @@ const distributeDetailCents = (
 /**
  * Calcula Hora Extra (50% e 100%)
  */
-export async function calculateOvertime(params: IAgencyCalculationParams): Promise<OvertimeResult> {
+export async function calculateOvertime(params: IAgencyCalculationParams, base?: BaseComponents): Promise<OvertimeResult> {
     const config = requireAgencyConfig(params);
     const payrollRules = getPayrollRules(config);
     const { salario, funcoes, valorVR } = await getDataForPeriod(params.periodo, config);
@@ -105,17 +106,15 @@ export async function calculateOvertime(params: IAgencyCalculationParams): Promi
         aqTreinoVal = baseVencimento * normalizeAQPercent(params.aqTreinoPerc);
     }
 
-    let gratVal = 0;
-    if (params.gratEspecificaTipo === 'gae' || params.gratEspecificaTipo === 'gas') {
-        gratVal = baseVencimento * payrollRules.specificGratificationRate;
-    }
+    const gratVal = await specificGratificationFromBase(params, base);
 
     // Mantém o mesmo limite do card de Substituição: o valor do destino
     // precisa superar a função atual acrescida da gratificação específica.
     const functionPay = (key: string) => commission.allowCareer
         ? (isNoFunction(key, config) ? 0 : (funcoes[key] || 0))
         : (resolveCommissionAlternativePay(params, key)?.funcaoValor ?? 0);
-    const baseAbatimentoSubstituicao = commission.funcaoValor + gratVal;
+    const baseAbatimentoSubstituicao = commission.funcaoValor +
+        substitutionReferenceGratification(params, baseVencimento, payrollRules.specificGratificationRate);
     const funcoesSubstituicaoElegiveis = Object.keys(funcoes).filter(key =>
         !isNoFunction(key, config) && functionPay(key) > baseAbatimentoSubstituicao
     );
@@ -124,7 +123,7 @@ export async function calculateOvertime(params: IAgencyCalculationParams): Promi
     let abonoMensal = 0;
     const pssTable = config.historico_pss?.[params.tabelaPSS];
     if (params.recebeAbono && pssTable) {
-        const context = await calculateMonthlyPensionContext(params);
+        const context = await calculateMonthlyPensionContext(params, undefined, base);
         abonoMensal = hasPensionCeiling(params.regimePrev)
             ? roundPension(calculatePss(Math.min(context.baseRppsIntegral, pssTable.teto_rgps), pssTable))
             : calculatePss(context.baseRppsIntegral, pssTable);

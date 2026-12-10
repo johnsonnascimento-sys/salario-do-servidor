@@ -3,7 +3,7 @@
 **Data:** 10/12/2026  
 **Baseline de código:** commit `7e0f533` (`refactor(normas): consolidar trfs em cjf e separar escopo global e federal`)  
 **Revisão do plano:** revisão pós-auditoria Codex sobre o commit `0e4dbc2`  
-**Estado:** Em andamento — 1 de 5 etapas concluídas (`3/17` itens). A Etapa 1 foi concluída com a exceção operacional do Item 02. O Item 03 é a primeira entrega da Etapa 2.
+**Estado:** Em andamento — 1 de 5 etapas concluídas (`4/17` itens). A Etapa 1 foi concluída com a exceção operacional do Item 02. Os Itens 03 e 04 são as primeiras entregas da Etapa 2.
 
 Este documento organiza, por ordem de retorno e dependência, as ações recomendadas após a revisão técnica do repositório. Todas as execuções devem seguir [PROJECT_RULES.md](../../PROJECT_RULES.md) (em especial as seções 1, 2, 4, 5, 6, 6.1, 9, 10 e 15) e o catálogo operacional de especialistas em [CODEX_SPECIALISTS.md](./CODEX_SPECIALISTS.md).
 
@@ -117,11 +117,21 @@ Validação em Node `v24.24.0`: testes focais de abate-teto, ocupacionais e GECC
 ### 04 · Eliminar divergência de GAE/GAS customizada entre bruto, PSS/Funpresp e IRRF — Alta
 
 - **Localização:** `src/services/agency/engine/modules/baseCalculations.ts` (`resolveGratificationValue`, linhas 137–185), `pensionContext.ts` (linhas 52–53), `deductionsCalculations.ts` (linhas 51–54 e 223), `overtimeCalculations.ts` (linhas 108–111) e `nightShiftCalculations.ts` (linhas 100–103).
-- [ ] Reaproveitar `baseComponents` calculado por `calculateBaseComponents(params)` (que usa `resolveGratificationValue`) em `pensionContext.ts`, `deductionsCalculations.ts`, `overtimeCalculations.ts` e `nightShiftCalculations.ts`, eliminando o recálculo simplificado `vencimento * rules.specificGratificationRate`.
-- [ ] Conferir se `incidirPSSGrat` e `buildComplementaryBase` preservam comportamento idêntico para casos padrão e passam a refletir corretamente a composição personalizada nos casos customizados.
+- [x] Reaproveitar `baseComponents` calculado por `calculateBaseComponents(params)` para a GAE/GAS da folha em `pensionContext.ts`, `deductionsCalculations.ts`, `overtimeCalculations.ts` e `nightShiftCalculations.ts`.
+- [x] Confirmar que `incidirPSSGrat` e `buildComplementaryBase` respeitam as opções independentes de PSS e Funpresp na composição padrão e na personalizada.
 
 **Aceite:** Teste dedicado em `tests/gratificationIsolation.test.ts` confirma que personalizar a base da GAE/GAS reflete de forma consistente no bruto, no IRRF, no PSS (quando `incidirPSSGrat = true`), na hora extra e no adicional noturno, mantendo `npm run test:pension` verde.  
 **Cuidados / Recuperação:** Executar toda a suíte `test:pension*` após a mudança para garantir ausência de regressão na base complementar.
+
+#### Registro de progresso — Item 04
+
+Diagnóstico em `5608ac8`. O bruto já seguia `resolveGratificationValue`, enquanto a folha mensal, a previdência e os cálculos das horas ainda refaziam a gratificação sobre o vencimento básico. A correção compartilha a GAE/GAS resolvida pelo motor. A comparação de elegibilidade entre funções mantém a referência padrão em HE e substituição. As opções de PSS e Funpresp permanecem independentes.
+
+O catálogo **Normas e vigências** foi consultado. A ficha específica da Lei nº 11.416/2006 não foi localizada. Os arts. 16, § 1º, e 17, § 1º, foram conferidos na [fonte oficial](https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/lei/l11416.htm). A correção reutiliza a composição já disponível no simulador e preserva percentuais, incidências e vigências configuradas.
+
+Os testes do motor na competência sintética de 11/2026 conferem, para GAE e GAS, os cenários padrão, personalizado e zerado. No cenário personalizado, a gratificação é de R$ 3.150,00, o PSS e o IR mensal são de R$ 1.215,00 cada, a hora extra de R$ 911,25 e o adicional noturno de R$ 303,75. O ensaio complementar confirma a contribuição de R$ 607,75 com inclusão da gratificação na Funpresp e exclusão no RPPS. A revisão especializada foi favorável.
+
+Validação em Node `v24.24.0`: 15 testes de gratificação, `test:pension`, `test:pension-form`, `test:pension-stage1` a `test:pension-stage3` e `test:pension-selection-retro` passaram. Os nove casos de PostgreSQL foram executados com PGlite. A suíte `test:all` executou 63/63 arquivos. Typecheck, validador de módulos, catálogo, varredura de segredos e auditoria passaram. A homologação opcional `test:pension-homologation` exige um snapshot histórico de configuração anterior à migração de 05/11/2026, indisponível nesta validação.
 
 ### 05 · Definir contrato de zero, valor padrão e legado em benefícios antes de ajustar `benefitsCalculations.ts` — Alta
 

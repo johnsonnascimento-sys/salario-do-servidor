@@ -184,6 +184,22 @@ export function resolveGratificationValue(
     return Math.round(baseGrat * rate * 100) / 100;
 }
 
+/** The function substitution comparison uses the standard gratification on basic salary. */
+export function substitutionReferenceGratification(
+    params: IAgencyCalculationParams, basicSalary: number, rate: number,
+): number {
+    if (params.commissionProfile || (params.gratEspecificaTipo !== 'gae' && params.gratEspecificaTipo !== 'gas')) return 0;
+    return Math.round(basicSalary * rate * 100) / 100;
+}
+
+export type BaseComponents = Awaited<ReturnType<typeof calculateBaseComponents>>;
+
+/** Resolve the named GAE/GAS without treating other legacy amounts as this gratuity. */
+export async function specificGratificationFromBase(params: IAgencyCalculationParams, base?: BaseComponents): Promise<number> {
+    if (params.gratEspecificaTipo !== 'gae' && params.gratEspecificaTipo !== 'gas') return 0;
+    return (base ?? await calculateBaseComponents(params)).gratEspecifica;
+}
+
 /**
  * Calcula a remuneracao base total
  */

@@ -98,7 +98,7 @@ export async function calculateAbateTeto(
     );
     if (!rule?.source || !reference || !rule.rubrics) return pending('Regra ou referência do abate-teto indisponível para a competência.');
     const base = await calculateBaseComponents(params);
-    const pension = await calculateMonthlyPensionContext(params);
+    const pension = await calculateMonthlyPensionContext(params, undefined, base);
     const fixedRubric = (kind: 'VPNI' | 'ATS') => rubrics.filter(rubric => rubric.vantagemPessoal === kind && rubric.valor > 0);
     const vpni = fixedRubric('VPNI');
     const ats = fixedRubric('ATS');

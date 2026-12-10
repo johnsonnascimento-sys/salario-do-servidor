@@ -130,8 +130,8 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
         const benefits = await calculateBenefits(params);
 
         // 3. Calcular Rendimentos Variáveis (alguns agora async)
-        const overtime = await calculateOvertime(params);
-        const nightShift = await calculateNightShift(params);
+        const overtime = await calculateOvertime(params, baseComponents);
+        const nightShift = await calculateNightShift(params, baseComponents);
         const substitution = await calculateSubstitution(params);
         const dailies = await calculateDailies(params);
         const transportIndemnity = calculateTransportIndemnity(params);
@@ -154,7 +154,7 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
             ...params,
             rgpsVacationBase: vacationPreview && !params.feriasAntecipadas ? vacationPreview.value : undefined,
             commissionVacationPayInMonthly: vacationPreview?.taxableRemunerationInMonthly,
-        }, abateTeto, occupationalPayMemories);
+        }, abateTeto, occupationalPayMemories, baseComponents);
         const abonoPerm = params.recebeAbono ? deductions.pss : 0;
         const gaactaResult = await calculateGaacta({
             ...params,
