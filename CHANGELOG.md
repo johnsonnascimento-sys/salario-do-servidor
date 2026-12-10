@@ -1,3 +1,9 @@
+## Consolidação de TRFs em `cjf` e separação `global` vs. `federal` no Catálogo de Normas — 10/12/2026
+
+- **Limpeza e escopo no Catálogo de Normas (`/admin/normas`, `supabase/migrations/20261210004500_normative_catalog_cleanup_trfs_and_federal_scope.sql`):**
+  - Remove `trf1`–`trf6` das opções do catálogo ([normativeCatalog.ts](src/services/admin/normativeCatalog.ts)) e da RPC `admin_save_normative_act`, consolidando os vínculos repetidos das **Resoluções CJF nº 971/2025** (Arts. 1º a 4º, `2026-01` a `2026-06-07`) e **nº 987/2026** (Arts. 1º a 4º e 7º, I e II, `2026-06` e `2027-01`) diretamente em `cjf` (`CJF / Justiça Federal`).
+  - Separa os escopos transversais do catálogo entre **`global` (nacional — todos os entes)** (IRRF/RRA, CF/88, EC nº 135/2024, STF Tema 639, Lei nº 14.520/2023, Lei nº 8.212/1991 e parte RGPS das Portarias Interministeriais MPS/MF nº 6/2025 e nº 13/2026) e **`federal` (União — servidores civis)** (EC nº 103/2019 art. 11, Lei nº 10.887/2004, Lei nº 12.618/2012, Lei nº 8.112/1990, Lei nº 8.270/1991, Portaria SGP/MGI nº 3.887/2026 e parte RPPS das Portarias MPS/MF nº 6/2025 e nº 13/2026), ajustando `filterCatalog` e `scripts/test-normative-catalog.mjs`.
+
 ## Auditoria e atualização de normas globais, `global_config` histórico e catálogo normativo — 10/12/2026
 
 - **Versionamento temporal em `global_config` (`supabase/migrations/20261210003000_global_config_historical_payroll_and_rgps_2025.sql`):**

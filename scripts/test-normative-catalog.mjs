@@ -15,7 +15,7 @@ const server = await createServer({
 });
 
 try {
-  const { applicationOnDate, emptyAct, filterCatalog, saveNormativeAct } =
+  const { applicationOnDate, emptyAct, filterCatalog, organs, saveNormativeAct } =
     await server.ssrLoadModule('/src/services/admin/normativeCatalog.ts');
   const divisor = {
     id: 'divisor', org: 'jmu', subject: 'Serviço extraordinário', rule: 'Divisor', provision: 'Art. 7º',
@@ -33,15 +33,25 @@ try {
     ...emptyAct(), issuer: 'União', kind: 'Lei', number: '15.270', year: '2025', validFrom: '2026-01-01',
     applications: [{ ...divisor, id: 'global-ir', org: 'global', subject: 'Imposto de Renda', from: '2026-01-01' }],
   }};
+  const federalAct = { id: 'federal-law', revision: 1, document: {
+    ...emptyAct(), issuer: 'União', kind: 'Lei', number: '8.112', year: '1990', validFrom: '1990-12-12',
+    applications: [{ ...divisor, id: 'federal-rju', org: 'federal', subject: 'Regime Jurídico Único (RJU)', from: '2025-01-01' }],
+  }};
   const filters = { query: 'servico extraordinario', org: 'jmu', status: '', date: '', archived: false };
   const ids = (records, overrides) => filterCatalog(records, { ...filters, ...overrides })
     .map(({ act, pending }) => [act.id, pending]);
 
+  assert.deepEqual(Object.keys(organs), ['global', 'federal', 'pju', 'jmu', 'cjf']);
+  for (const removed of ['trf1', 'trf2', 'trf3', 'trf4', 'trf5', 'trf6']) {
+    assert.equal(removed in organs, false);
+  }
   assert.deepEqual(ids([prior], { query: '374/2025' }), [['prior', false]]);
   assert.deepEqual(ids([prior, successor], { org: 'cjf' }), []);
-  assert.deepEqual(ids([prior, globalAct], { query: '', org: 'global' }), [['global-law', false]]);
-  assert.deepEqual(ids([prior, globalAct], { query: '', org: 'cjf' }), [['global-law', false]]);
-  assert.deepEqual(ids([prior, globalAct], { query: '', org: 'jmu' }), [['prior', false], ['global-law', false]]);
+  assert.deepEqual(ids([prior, globalAct, federalAct], { query: '', org: 'global' }), [['global-law', false]]);
+  assert.deepEqual(ids([prior, globalAct, federalAct], { query: '', org: 'federal' }), [['global-law', false], ['federal-law', false]]);
+  assert.deepEqual(ids([prior, globalAct, federalAct], { query: '', org: 'cjf' }), [['global-law', false], ['federal-law', false]]);
+  assert.deepEqual(ids([prior, globalAct, federalAct], { query: '', org: 'jmu' }), [['prior', false], ['global-law', false], ['federal-law', false]]);
+  assert.deepEqual(ids([prior, globalAct, federalAct], { query: '', org: 'pmesp' }), [['global-law', false]]);
   assert.deepEqual(ids([prior, successor], { date: '2025-12-31' }), [['prior', false]]);
   assert.deepEqual(ids([prior, successor], { date: '2026-01-01' }), [['prior', false], ['successor', false]]);
   assert.equal(applicationOnDate(divisor, '2026-01-01', [revision]), 'active');

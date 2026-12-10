@@ -1,16 +1,11 @@
 import { supabase } from '../../lib/supabase';
 
 export const organs = {
-  global: 'Global (todos os órgãos)',
-  jmu: 'JMU',
+  global: 'Global (nacional — todos os entes)',
+  federal: 'Federal (União — servidores civis)',
   pju: 'PJU',
+  jmu: 'JMU',
   cjf: 'CJF / Justiça Federal',
-  trf1: 'TRF1',
-  trf2: 'TRF2',
-  trf3: 'TRF3',
-  trf4: 'TRF4',
-  trf5: 'TRF5',
-  trf6: 'TRF6',
 } as const;
 
 export const implementationLabels = {
@@ -115,8 +110,14 @@ export function filterCatalog(acts: Act[], filters: CatalogFilters) {
     }
   }
 
-  const matchesOrg = (applicationOrg: string) =>
-    !filters.org || applicationOrg === filters.org || (filters.org !== 'global' && applicationOrg === 'global');
+  const FEDERAL_ORG_SCOPES = new Set(['federal', 'pju', 'jmu', 'cjf']);
+  const matchesOrg = (applicationOrg: string) => {
+    if (!filters.org) return true;
+    if (applicationOrg === filters.org) return true;
+    if (filters.org === 'global') return false;
+    if (applicationOrg === 'global') return true;
+    return applicationOrg === 'federal' && FEDERAL_ORG_SCOPES.has(filters.org);
+  };
 
   for (const act of acts) {
     const { document } = act;
