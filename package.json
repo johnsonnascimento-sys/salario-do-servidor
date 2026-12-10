@@ -3,6 +3,9 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "vite",
     "prebuild": "npm run validate:calculator-modules && node scripts/generate-version.js",
@@ -52,6 +55,13 @@
     "test:field-calculator": "node scripts/test-field-calculator.mjs",
     "test:transport-indemnity": "node scripts/test-transport-indemnity.mjs",
     "test:cjf-transport-migration": "node scripts/test-cjf-transport-migration.mjs",
+    "test:night-shift": "node scripts/test-night-shift.mjs",
+    "test:overtime-federal": "node scripts/test-overtime-federal.mjs",
+    "test:substitution": "node scripts/test-substitution.mjs",
+    "test:calculator-accordion": "node scripts/test-calculator-accordion.mjs",
+    "test:pension-selection-retro": "node scripts/test-pension-selection-retro.mjs",
+    "test:preset-gross-summary": "node scripts/test-preset-gross-summary.mjs",
+    "test:all": "node scripts/test-all.mjs",
     "test:ir-ea": "node scripts/test-ir-ea-progressive.mjs && node scripts/test-ir-ea-config.mjs && node scripts/test-ir-ea-ui.mjs",
     "sync": "node scripts/git-sync.mjs",
     "sync:watch": "node scripts/git-sync.mjs --watch",

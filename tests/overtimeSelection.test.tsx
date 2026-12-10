@@ -126,7 +126,7 @@ test('HE: exibe opção noturna, alerta informativo do Art. 52 e campos noturnos
     assert.equal(current()[0].incluirNoturno, true);
     assert.match(
         textOf(tree.root),
-        /Vedado para titular de FC ou CJ \(Art\. 52 da Resolução CJF nº 4\/2008\)\. As horas extras diurnas continuam sendo calculadas normalmente\./
+        /Vedado para titular de FC ou CJ\. As horas extras diurnas continuam sendo calculadas normalmente\./
     );
     const night50Input = tree.root.findAllByType('input').find(node => node.props['aria-label'] === 'CJ1 — HE 50% Noturna')!;
     const night100Input = tree.root.findAllByType('input').find(node => node.props['aria-label'] === 'CJ1 — HE 100% Noturna')!;

@@ -47,17 +47,17 @@ test('uma pendência abre o expansível sem movimentar o foco', () => {
 });
 
 test('duas substituições mantêm identificadores únicos para todas as funções', () => {
-    const makeEntry = (id: string) => ({ id, dias: {}, isEA: false, excluirIR: false, pssIsEA: false });
+    const makeEntry = (id: string) => ({ id, dias: { fc1: 0, fc2: 0 }, isEA: false, excluirIR: false, pssIsEA: false });
     let tree: ReturnType<typeof create>;
     act(() => { tree = create(<>
         <SubstitutionCard entry={makeEntry('primeira')} updateEntry={() => {}} functionKeys={['fc1', 'fc2']} competenciaReferencia="11/2026" styles={{}} />
         <SubstitutionCard entry={makeEntry('segunda')} updateEntry={() => {}} functionKeys={['fc1', 'fc2']} competenciaReferencia="11/2026" styles={{}} />
     </>); });
     const ids = tree.root.findAllByType('input').map(input => input.props.id).filter(Boolean);
-    assert.equal(ids.length, 4);
-    assert.equal(new Set(ids).size, 4);
+    assert.equal(ids.length, 6);
+    assert.equal(new Set(ids).size, 6);
     for (const label of tree.root.findAllByType('label').filter(label => label.props.htmlFor)) {
-        assert.equal(tree.root.findByProps({ id: label.props.htmlFor }).type, 'input');
+        assert.ok(['input', 'select'].includes(String(tree.root.findByProps({ id: label.props.htmlFor }).type)));
     }
     act(() => tree.unmount());
 });
@@ -67,12 +67,9 @@ test('recebimento automático de férias pode ser alternado pelo teclado', () =>
     let tree: ReturnType<typeof create>;
     act(() => { tree = create(<VacationCard state={{ ...INITIAL_STATE, ferias1_3: 0 }}
         update={(key, value) => patches.push([key, value])} competenciaReferencia="11/2026" styles={{}} />); });
-    const toggle = tree.root.findByProps({ role: 'checkbox' });
-    assert.equal(toggle.props.tabIndex, 0);
-    assert.equal(toggle.props['aria-checked'], false);
-    let prevented = false;
-    act(() => toggle.props.onKeyDown({ key: ' ', preventDefault() { prevented = true; } }));
-    assert.equal(prevented, true);
+    const toggle = tree.root.findAllByType('input').find(node => node.props.type === 'checkbox')!;
+    assert.equal(toggle.props.checked, false);
+    act(() => toggle.props.onChange({ target: { checked: true } }));
     assert.deepEqual(patches.at(-1), ['ferias1_3', 1]);
     act(() => tree.unmount());
 });

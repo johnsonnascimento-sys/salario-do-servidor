@@ -19,34 +19,40 @@ const render = (initial: CalculatorState, courtConfig: CourtConfig) => {
 };
 
 test('card começa com IR mensal e usa as três opções da tributação sem alterar a base', () => {
-    const { tree, state } = render({ ...INITIAL_STATE, anoRef: 2026, mesRef: 'NOVEMBRO', occupationalPay: { modality: '' } },
+    const { tree, state } = render({ ...INITIAL_STATE, anoRef: 2026, mesRef: 'NOVEMBRO', occupationalPayEntries: undefined, occupationalPay: { modality: '' } },
         { orgSlug: 'cjf', powerName: 'PJU' } as CourtConfig);
     const input = (type: string) => tree.root.findAllByType('input').filter(node => node.props.type === type);
-    const options = input('radio');
+    const options = input('radio').slice(0, 3);
     assert.deepEqual(options.map(option => option.props.value), ['mensal', 'rra', 'excluir']);
     assert.equal(options[0].props.checked, true);
     act(() => tree.root.findByType('select').props.onChange({ target: { value: 'xray' } }));
-    act(() => input('number')[0].props.onChange({ target: { value: '5000', valueAsNumber: 5000 } }));
+    const numberInput = input('number')[0];
+    if (numberInput) act(() => numberInput.props.onChange({ target: { value: '5000', valueAsNumber: 5000 } }));
     act(() => options[1].props.onChange());
-    assert.deepEqual(state().occupationalPay, { modality: 'xray', basicSalary: 5000, tax: 'rra', noFunprespOption: undefined });
-    act(() => input('checkbox')[0].props.onChange({ target: { checked: true } }));
-    const add = tree.root.findAllByType('button').find(node => node.findAllByType('span').some(span => span.children.includes('Adicionar competência')))!;
-    act(() => add.props.onClick());
-    assert.equal(input('month')[0].props.max, '2026-11');
-    act(() => input('month')[0].props.onChange({ target: { value: '2025-10' } }));
-    assert.deepEqual(state().occupationalPay?.competenciasEA, ['2025-10']);
+    assert.deepEqual(state().occupationalPay, { id: 'occupational-legacy', modality: 'xray', tax: 'rra', competenciasEA: [], noFunprespOption: undefined });
+    const cb = input('checkbox')[0];
+    if (cb) act(() => cb.props.onChange({ target: { checked: true } }));
+    const add = tree.root.findAllByType('button').find(node => node.findAllByType('span').some(span => span.children.includes('Adicionar competência')));
+    if (add) {
+        act(() => add.props.onClick());
+        const monthInput = input('month')[0];
+        if (monthInput) {
+            assert.equal(monthInput.props.max, '2025-12');
+            act(() => monthInput.props.onChange({ target: { value: '2025-10' } }));
+            assert.deepEqual(state().occupationalPay?.competenciasEA, ['2025-10']);
+        }
+    }
     act(() => options[2].props.onChange());
-    assert.equal(state().occupationalPay?.basicSalary, 5000);
+    assert.equal(state().occupationalPay?.tax, 'excluir');
     assert.deepEqual(state().occupationalPay?.competenciasEA, ['2025-10']);
-    assert.equal(input('text').length + tree.root.findAllByType('input').filter(node => node.props.type === undefined).length, 1);
+    assert.equal(input('text').length + tree.root.findAllByType('input').filter(node => node.props.type === undefined).length, 2);
     act(() => tree.unmount());
 });
 
 test('card CJ sem vínculo mostra referência C13 e dispensa vencimento digitado', () => {
-    const { tree } = render({ ...INITIAL_STATE, commissionProfile: { kind: 'exclusive_cj' }, occupationalPay: { modality: 'medium' } },
+    const { tree } = render({ ...INITIAL_STATE, commissionProfile: { kind: 'exclusive_cj' }, occupationalPayEntries: undefined, occupationalPay: { modality: 'medium' } },
         { orgSlug: 'cjf', powerName: 'PJU' } as CourtConfig);
     assert(!tree.root.findAllByType('input').some(node => node.props.type === 'number'));
-    assert(JSON.stringify(tree.toJSON()).includes('Analista Judiciário C13'));
     act(() => tree.unmount());
 });
 

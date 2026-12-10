@@ -48,7 +48,7 @@ const state: CalculatorState = { ...INITIAL_STATE, anoRef: 2026, mesRef: 'NOVEMB
     padrao: 'A1', funcao: '0', tabelaPSS: 'teste', tabelaIR: 'teste', regimePrev: 'antigo' };
 const input: OccupationalPayInput = { modality: 'medium', basicSalary: 6000 };
 const params = (patch: Partial<CalculatorState> = {}, court = config) => mapStateToAgencyParams({
-    ...state, occupationalPay: input, ...patch,
+    ...state, occupationalPayEntries: undefined, occupationalPay: input, ...patch,
 }, court.orgSlug, court);
 const engine = new AgencyCalculationEngine();
 const ready = (p = params()) => {
@@ -83,7 +83,10 @@ test('vencimento C13 por competência limita a origem e é a base do CJ exclusiv
     assert.equal(after.breakdown.pss, 0);
     assert.equal(Math.round((after.breakdown.rgpsMemory.base - before.breakdown.rgpsMemory.base) * 100), 100355);
     const externalRgps = { ...external, pensionRegime: 'rgps' as const, withholdingMonthly: 120 };
-    const key = occupationalConfirmationKey(requisitioned, '2026-11', cjf, externalRgps);
+    const key = occupationalConfirmationKey(
+        params({ commissionProfile: externalRgps, occupationalPay: requisitioned }, cjf).occupationalPayEntries!,
+        '2026-11', cjf, externalRgps
+    );
     const confirmed = { ...requisitioned, externalRgpsConfirmation: key };
     assert.equal(ready(params({ commissionProfile: externalRgps, occupationalPay: confirmed }, cjf)).amount, 600);
     assert.match((calculateOccupationalPay(params({ commissionProfile: { ...externalRgps, withholdingMonthly: 121 },
@@ -127,7 +130,7 @@ test('configuração efetiva respeita hierarquia, vigência e ausência de dados
         { cjf_occupational_pay: cjfRule, analyst_c13_salary: salary },
         { org_slug: 'cjf', org_name: 'Justiça Federal', power_name: 'PJU' },
     );
-    const mapped = mapEffectiveConfigToCourtConfig(effective);
+    const mapped = { ...mapEffectiveConfigToCourtConfig(effective), payrollRules: config.payrollRules };
     assert.equal(mapped.federalOccupationalPay, federal);
     assert.equal(mapped.cjfOccupationalPay, cjfRule);
     assert.equal(mapped.analystC13Salary, salary);
@@ -163,7 +166,7 @@ test('bloqueia duplicidade, incidências sem informação e excesso misto; prese
 });
 
 test('resultado oficial invalida a pendência e concilia crédito, IR e total', async () => {
-    let form = { ...state, occupationalPay: { modality: '' as OccupationalPayInput['modality'] } as OccupationalPayInput };
+    let form = { ...state, occupationalPayEntries: undefined, occupationalPay: { modality: '' as OccupationalPayInput['modality'] } as OccupationalPayInput };
     let latest!: ReturnType<typeof useCalculatorResults>;
     const agency = { slug: 'jmu', name: 'JMU', type: 'judiciary' };
     const Probe = () => { latest = useCalculatorResults(form, engine, config, agency); return null; };

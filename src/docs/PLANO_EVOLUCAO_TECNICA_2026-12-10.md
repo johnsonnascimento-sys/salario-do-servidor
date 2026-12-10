@@ -3,7 +3,7 @@
 **Data:** 10/12/2026  
 **Baseline de código:** commit `7e0f533` (`refactor(normas): consolidar trfs em cjf e separar escopo global e federal`)  
 **Revisão do plano:** revisão pós-auditoria Codex sobre o commit `0e4dbc2`  
-**Estado:** Planejado — 0 de 5 etapas concluídas (`0/17` itens). As caixas (`- [ ]`) só devem ser marcadas após execução e verificação efetiva do critério de aceite correspondente.
+**Estado:** Em andamento — 1 de 5 etapas concluídas (`2/17` itens). As caixas (`- [ ]`) só devem ser marcadas após execução e verificação efetiva do critério de aceite correspondente.
 
 Este documento organiza, por ordem de retorno e dependência, as ações recomendadas após a revisão técnica do repositório. Todas as execuções devem seguir [PROJECT_RULES.md](../../PROJECT_RULES.md) (em especial as seções 1, 2, 4, 5, 6, 6.1, 9, 10 e 15) e o catálogo operacional de especialistas em [CODEX_SPECIALISTS.md](./CODEX_SPECIALISTS.md).
 
@@ -46,8 +46,8 @@ Restaura a confiança da suíte automatizada e atualiza o alvo oficial de execu�
   2. `node scripts/test-overtime-federal.mjs` (**1 caso**): *HE: exibe opção noturna, alerta informativo do Art. 52 e campos noturnos durante substituição no CJF, mas oculta na JMU* (texto esperado do aviso diverge do renderizado).
   3. `node scripts/test-calculator-accordion.mjs` (**2 casos**): *duas substituições mantêm identificadores únicos para todas as funções* (`tests/calculatorAccordion.test.tsx:57`) e *recebimento automático de férias pode ser alternado pelo teclado* (`tests/calculatorAccordion.test.tsx:70`, `role="checkbox"` não encontrado).
 - **Ações:**
-  - [ ] Antes de editar código ou teste, registrar para **cada um dos 10 casos** sua classificação explícita: **(a) regressão no código de produção**, **(b) dados/fixtures de teste desatualizados** ou **(c) asserção que precisa acompanhar uma mudança funcional/UI já aprovada**.
-  - [ ] Corrigir o código de produção nos casos classificados como **(a)** e atualizar fixtures/asserções somente nos casos comprovadamente classificados como **(b)** ou **(c)**, mantendo a cobertura original.
+  - [x] Antes de editar código ou teste, registrar para **cada um dos 10 casos** sua classificação explícita: **(a) regressão no código de produção**, **(b) dados/fixtures de teste desatualizados** ou **(c) asserção que precisa acompanhar uma mudança funcional/UI já aprovada**.
+  - [x] Corrigir o código de produção nos casos classificados como **(a)** e atualizar fixtures/asserções somente nos casos comprovadamente classificados como **(b)** ou **(c)**, mantendo a cobertura original.
 
 **Aceite:** Documento/PR registra a classificação de todos os 10 casos; `npm run test:occupational-pay`, `node scripts/test-overtime-federal.mjs` e `node scripts/test-calculator-accordion.mjs` executam com código `0` em **Node 24 LTS** sem desabilitar ou enfraquecer asserções sem justificativa.  
 **Cuidados / Recuperação:** Em caso de dúvida sobre texto normativo (ex.: aviso do Art. 52 da Res. CJF nº 4/2008) ou comportamento de card, conferir primeiro a página canônica em `src/docs/regras/` e `PROJECT_RULES.md`.
@@ -55,12 +55,12 @@ Restaura a confiança da suíte automatizada e atualiza o alvo oficial de execu�
 ### 02 · Migrar CI para Node 24 LTS, integrar teste órfão de adicional noturno e criar `test:all` auditável — Crítica
 
 - **Localização:** `tests/nightShift.test.ts` (declarado em `src/docs/modulos/adicional_noturno.json`), `package.json`, `.github/workflows/calculator_modules.yml`, `.github/workflows/security_checks.yml` e `scripts/validate-calculator-modules.mjs` (linha 166).
-- [ ] Atualizar `.github/workflows/calculator_modules.yml` e `.github/workflows/security_checks.yml` de `node-version: '20'` (EOL em 30/04/2026) para **Node 24 LTS** (`node-version: '24'`), atualizando também `actions/checkout` e `actions/setup-node` para versões compatíveis com o runtime Node 24.
-- [ ] Declarar `"engines": { "node": "24.x" }` (ou versão LTS confirmada na Vercel) e atualizar `@types/node` em `package.json`.
-- [ ] Criar runner em `scripts/` para `tests/nightShift.test.ts` e registrá-lo em `package.json` (ex.: `test:night-shift`).
-- [ ] Registrar em `package.json` os scripts existentes ainda ausentes (`test-overtime-federal.mjs`, `test-substitution.mjs`, `test-calculator-accordion.mjs`, `test-pension-selection-retro.mjs`, `test-preset-gross-summary.mjs`).
-- [ ] Adicionar o script `npm run test:all` executando toda a suíte determinística sem dependência de banco remoto e emitindo um resumo auditável dos arquivos executados.
-- [ ] Incluir `npm run test:all` como etapa obrigatória no workflow de PR e push para `main` no GitHub Actions (**Node 24 LTS**), e habilitar a checagem obrigatória na proteção da branch `main`.
+- [x] Atualizar `.github/workflows/calculator_modules.yml` e `.github/workflows/security_checks.yml` de `node-version: '20'` (EOL em 30/04/2026) para **Node 24 LTS** (`node-version: '24'`), atualizando também `actions/checkout` e `actions/setup-node` para versões compatíveis com o runtime Node 24.
+- [x] Declarar `"engines": { "node": "24.x" }` (ou versão LTS confirmada na Vercel) e atualizar `@types/node` em `package.json`.
+- [x] Criar runner em `scripts/` para `tests/nightShift.test.ts` e registrá-lo em `package.json` (ex.: `test:night-shift`).
+- [x] Registrar em `package.json` os scripts existentes ainda ausentes (`test-overtime-federal.mjs`, `test-substitution.mjs`, `test-calculator-accordion.mjs`, `test-pension-selection-retro.mjs`, `test-preset-gross-summary.mjs`).
+- [x] Adicionar o script `npm run test:all` executando toda a suíte determinística sem dependência de banco remoto e emitindo um resumo auditável dos arquivos executados.
+- [x] Incluir `npm run test:all` como etapa obrigatória no workflow de PR e push para `main` no GitHub Actions (**Node 24 LTS**), e habilitar a checagem obrigatória na proteção da branch `main`.
 - [ ] Estender `scripts/validate-calculator-modules.mjs` para exigir que todo arquivo declarado em `tests` esteja vinculado a um script executável registrado em `package.json`.
 
 **Aceite:** `npm run validate:calculator-modules` e `npm run test:all` passam com código `0` em **Node 24 LTS** (local e GitHub Actions), **comprovando por inventário automatizado que todos os 63 arquivos `.test.ts`/`.test.tsx` presentes em `tests/` foram efetivamente executados** (incluindo `tests/nightShift.test.ts`), e workflows não referenciam mais Node 20.  
