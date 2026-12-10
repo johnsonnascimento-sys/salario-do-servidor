@@ -1,3 +1,7 @@
+## Item 10 do plano concluído — 10/12/2026
+
+- O plano de evolução técnica registra a conclusão do Item 10 (busca de holerites com termo escapado, PR #12). Sem impacto em cálculo ou ato normativo.
+
 ## Busca de holerites sem injeção de filtro — 10/12/2026
 
 - A busca textual em /minha-area/holerites passa a citar o termo no filtro .or() do PostgREST e a escapar os curingas %, _ e \, de modo que vírgulas, parênteses e aspas digitados pelo usuário não alteram o predicado nem causam erro HTTP 400. Sem impacto em cálculo ou ato normativo; o isolamento por usuário continua garantido pela RLS de user_payslips.
