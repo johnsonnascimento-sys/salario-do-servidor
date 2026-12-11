@@ -160,13 +160,15 @@ export const DynamicPayrollBenefitsSection: React.FC<DynamicPayrollBenefitsSecti
                             auxAlimentacaoProporcional: false, auxAlimentacaoDetalhe: '' })}
                         styles={styles}
                     />
-                    <dl className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-neutral-200/80 bg-neutral-50/90 px-4 py-3 text-body-xs dark:border-neutral-800 dark:bg-neutral-800/50">
-                        <dt className="font-medium text-neutral-600 dark:text-neutral-300">
-                            {calculationReady && state.auxAlimentacaoRotulo ? 'Valor proporcional na simulação' : 'Valor na simulação'}
-                        </dt>
-                        <dd className="font-mono tabular-nums text-body font-bold text-brand-ink dark:text-white">
-                            {calculationReady ? formatCurrency(state.auxAlimentacaoValor ?? 0) : '—'}
-                        </dd>
+                    <dl className="space-y-2 text-body-xs">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <dt className="text-neutral-600 dark:text-neutral-300">
+                                {calculationReady && state.auxAlimentacaoRotulo ? 'Valor proporcional na simulação' : 'Valor na simulação'}
+                            </dt>
+                            <dd className="font-mono font-semibold text-brand-ink dark:text-white">
+                                {calculationReady ? formatCurrency(state.auxAlimentacaoValor ?? 0) : '—'}
+                            </dd>
+                        </div>
                     </dl>
                 </>
             )}
