@@ -23,6 +23,7 @@ export interface ICalculationParams {
  */
 export interface ICalculationResult {
     netSalary: number;
+    totalGross?: number;
     totalDeductions: number;
     totalBenefits: number;
     breakdown: Record<string, any>;

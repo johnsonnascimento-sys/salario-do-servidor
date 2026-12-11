@@ -1,3 +1,8 @@
+## Fechamento da folha em centavos — 11/12/2026
+
+- O motor arredonda cada rubrica publicada ao centavo mais próximo e soma esses valores para obter bruto, descontos e líquido. O hook repassa os totais do motor. Diárias entram no consolidado pelo líquido da apuração própria.
+- A composição das bases e os parâmetros das tabelas do RPPS e do IR foram preservados. A regressão da JMU de novembro de 2026 reproduz o PSS de R$ 2.145,61 e o IRRF de R$ 3.630,14 sem truncamento. A validação cobre persistência local e exportações em PDF e XLSX.
+
 ## Zero explícito no auxílio-alimentação e no auxílio pré-escolar — 10/12/2026
 
 - Campos vazios usam o valor da competência. Digitar zero zera o benefício na simulação e o modo escolhido fica registrado no holerite.

@@ -3,7 +3,7 @@
 **Data:** 10/12/2026  
 **Baseline de código:** commit `7e0f533` (`refactor(normas): consolidar trfs em cjf e separar escopo global e federal`)  
 **Revisão do plano:** revisão pós-auditoria Codex sobre o commit `0e4dbc2`  
-**Estado:** Em andamento — 1 de 5 etapas concluídas (`7/17` itens). A Etapa 1 foi concluída com a exceção operacional do Item 02. Na Etapa 2, os Itens 03, 04, 05 e 07 estão concluídos.
+**Estado:** Em andamento — 2 de 5 etapas concluídas (`8/17` itens). A Etapa 1 foi concluída com a exceção operacional do Item 02. A Etapa 2 foi concluída.
 
 Este documento organiza, por ordem de retorno e dependência, as ações recomendadas após a revisão técnica do repositório. Todas as execuções devem seguir [PROJECT_RULES.md](../../PROJECT_RULES.md) (em especial as seções 1, 2, 4, 5, 6, 6.1, 9, 10 e 15) e o catálogo operacional de especialistas em [CODEX_SPECIALISTS.md](./CODEX_SPECIALISTS.md).
 
@@ -24,7 +24,6 @@ Este documento organiza, por ordem de retorno e dependência, as ações recomen
 | Decisão em aberto | Onde impacta | Fonte obrigatória antes de executar |
 | --- | --- | --- |
 | Enquadramento definitivo do adicional noturno para futura inclusão na matriz do teto. Até a homologação, aplica-se o tratamento fora do recorte do Item 03. | Ampliação futura do piloto | Catálogo **Normas e vigências** (`/admin/normas`) e documentação do órgão pagador |
-| Critério definitivo de arredondamento para `pssMensal` sem teto e `irMensal` na faixa máxima sem redutor frente a snapshots homologados | Etapa 2 — Item 06 | `/admin/normas` + revisão de casos homologados |
 | Valores efetivos de `valid_to` em `global_config.ir_deduction` e confirmação de ausência de duplicidades `valid_to IS NULL` em `global_config`/`power_config` | Etapa 2 — Item 07; Etapa 3 — Item 09 | Banco de homologação / produção |
 | Confirmação de que `org_config` de `jmu` e `cjf` contém integralmente `transport_indemnity`, `gaacta_rules`, `dailies_rules` e `org_capabilities` antes da remoção de `transitionalOrgFallback.ts` | Etapa 4 — Item 11 | Banco de homologação / produção |
 | Planos de execução (`EXPLAIN (ANALYZE, BUFFERS)`) e tamanho real (`pg_column_size`) com massa sintética equivalente | Etapa 5 — Item 13 | Banco de homologação |
@@ -156,12 +155,20 @@ A revisão especializada foi favorável. A validação cobriu os três modos de 
 ### 06 · Unificar e conciliar política de arredondamento (motor × resultado × holerite salvo × exportações) — Alta
 
 - **Localização:** `baseCalculations.ts` (linhas 94–102), `remunerationModel.ts` (linha 139), `deductionsCalculations.ts` (linhas 140–145), `payrollIncomeTax.ts` (linhas 78–85), `AgencyCalculationEngine.ts` (linhas 187–225), `src/utils/calculatorResultRows.ts` (linhas 221–225), `src/utils/payrollPresentation.ts`, `src/hooks/calculator/useCalculatorResults.ts` (linhas 200–211), `src/utils/calculatorState.ts` e `src/services/exportService.ts`.
-- [ ] Mapear e definir uma política única em centavos para `vencimento`, `gaj`, `aq`, `pssMensal` (com e sem teto) e `irMensal` (inclusive faixa máxima sem redutor, avaliando `preserveUnroundedWhenTopBracketWithoutReduction`).
-- [ ] Validar eventuais diferenças de R$ 0,01 nos casos homologados (`tests/pensionHomologation.tsx`, `tests/abateTeto.test.ts`) e consultar `/admin/normas` caso algum órgão adote regra específica de truncamento/arredondamento.
-- [ ] Garantir que `AgencyCalculationEngine.calculateTotal` e `buildCalculatorResultRows` + `getPayrollTotals` produzam exatamente os mesmos totais sem necessidade de correção silenciosa na camada de hook.
+- [x] Definir a política de centavos para vencimento, GAJ, AQ, PSS mensal com e sem teto e IR mensal, inclusive na faixa máxima sem redutor.
+- [x] Conferir as diferenças de centavos no catálogo `/admin/normas`, no holerite da JMU e nos cenários automatizados de previdência e abate-teto.
+- [x] Conciliar os totais do motor e das rubricas sem recomposição no hook.
 
 **Aceite:** Teste de integração ponta a ponta (motor → `buildCalculatorResultRows` → `getPayrollTotals` → `buildCalculatorSnapshot` + `hydrateCalculatorState` → `exportToPDF` e `exportToExcel`) comprova igualdade exata em centavos para `totalBruto`, `totalDescontos` e `liquido`, com `npm run test:exports` e `npm run test:all` verdes.  
 **Cuidados / Recuperação:** Após o primeiro ensaio dos casos de arredondamento, recalibrar a estimativa de esforço da Etapa 2 caso algum caso homologado exija revisão normativa.
+
+#### Registro de progresso — Item 06
+
+A regressão anonimizada da folha mensal da JMU de novembro/2026 reconstrói a base de RPPS de R$ 16.222,82 com vencimento, GAJ, AQ de pós-graduação e VPNI, sem função comissionada nem AQ de treinamento. Com os limites inferiores da tabela de 2026 cadastrados no repositório, a contribuição integral é R$ 2.145,6093 e arredonda para os R$ 2.145,61 observados. A apuração de IR mensal reproduz R$ 3.630,14. O recorte exclui 13º e descontos pessoais.
+
+Cada rubrica publicada arredonda para o centavo mais próximo, com meio centavo arredondado para cima nos valores positivos. O motor soma os centavos publicados, subtrai os descontos para obter o líquido e retorna os três totais ao hook. Diárias continuam separadas e entram no total consolidado pelo líquido apurado no módulo. As bases tributárias intermediárias preservam a precisão e a ordem anteriores. A opção `preserveUnroundedWhenTopBracketWithoutReduction` continua aplicável na apuração e o IR mensal passa a ser publicado em centavos. O catálogo não apresentou regra específica de truncamento na busca e a regressão da JMU reproduz os valores com arredondamento.
+
+Os testes comparam motor, rubricas, snapshot reaberto, PDF e XLSX para PSS integral, PSS limitado, lançamentos fracionários, férias, 13º e diárias separadas. Os casos de dezembro da JMU e do CJF verificam a igualdade com o resultado da tela. A homologação com snapshot externo e PGlite exige insumos próprios e não faz parte da suíte determinística.
 
 ### 07 · Unificar semântica da borda `validTo` nas tabelas de IR — Média-Alta
 
@@ -352,7 +359,6 @@ Quando houver restrição de quota de assinatura, execute o plano em **sessões 
 ### Itens adiáveis sem prejuízo imediato (com 2 órgãos ativos e beta fechado)
 
 - **Etapa 5 (Itens 13, 14, 15 e 17 — desempenho, paginação e `tsconfig.strict.json`):** adiar até a ativação em massa dos órgãos `coming_soon` ou abertura do beta público.
-- **Item 06 (política global de arredondamento):** adiar até haver margem de quota para revalidar casos homologados em eventual divergência de centavos.
 - **Item 08 (harness completo de instalação limpa):** adiar se o foco imediato for aplicar a migration do Item 09 diretamente em homologação/produção já provisionada.
 - **Item 12 (remoção dos 11 arquivos órfãos e ajuste de 3 seções em `PROJECT_RULES.md`):** pode ser feito manualmente em 10–15 minutos sem consumo de quota.
 

@@ -213,7 +213,10 @@ test('JMU: a estimativa padrão corta R$ 95,74 da substituição e preserva a ba
     assert.equal(round(estimate.irAfter!), limit);
     assert.equal(round(estimate.rppsAfter!), 9776.71);
     assert.equal(estimate.rppsBefore, estimate.rppsAfter);
-    assert.equal(round(result.breakdown.substituicaoIrMensal), round(result.breakdown.irrf - baseline.breakdown.irrf));
+    // A estimativa usa o imposto intermediário. A diferença entre dois
+    // impostos publicados pode variar um centavo por arredondar cada folha.
+    assert.equal(round(result.breakdown.substituicaoIrMensal), 7317.90);
+    assert.equal(round(result.breakdown.irrf - baseline.breakdown.irrf), 7317.89);
     assert.equal(round(result.netSalary + result.totalDeductions), 46461.93);
     assert.equal(hydrateCalculatorState(state).abateTetoSubstitutionEstimate, undefined);
     const enabled = hydrateCalculatorState({ ...state, abateTetoSubstitutionEstimate: true });

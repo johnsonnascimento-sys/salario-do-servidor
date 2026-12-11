@@ -104,7 +104,7 @@ export const mapCalculationResult = (
         gaactaValor: bd.gaacta || 0,
         gaactaBaseCalculo: bd.gaactaBase || 0,
         rubricasTax: bd.rubricasTax || {},
-        totalBruto: result.netSalary + result.totalDeductions,
+        totalBruto: result.totalGross ?? result.netSalary + result.totalDeductions,
         totalDescontos: result.totalDeductions,
         liquido: result.netSalary,
     };
