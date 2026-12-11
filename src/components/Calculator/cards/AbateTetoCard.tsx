@@ -37,6 +37,12 @@ export const AbateTetoCard: React.FC<AbateTetoCardProps> = ({
         content: (
             <div className="space-y-2">
                 <p>
+                    <strong>Fonte do teto federal:</strong>{' '}
+                    <a className="underline" href="https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14520.htm" target="_blank" rel="noreferrer">
+                        LEI Nº 14.520, DE 9 DE JANEIRO DE 2023
+                    </a>.
+                </p>
+                <p>
                     <strong>Fundamento constitucional:</strong> O{' '}
                     <a className="underline" href="https://www4.planalto.gov.br/legislacao/legis-federal/constituicao" target="_blank" rel="noreferrer">
                         art. 37, XI, da Constituição Federal

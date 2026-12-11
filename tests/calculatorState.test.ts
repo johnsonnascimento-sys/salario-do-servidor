@@ -420,16 +420,11 @@ for (const slug of ['jmu', 'cjf']) {
         let renderer!: ReturnType<typeof create>;
         act(() => { renderer = create(React.createElement(Harness)); });
         try {
-            const assertCeiling = (amount: RegExp) => {
-                const line = ceilingLine(renderer.root);
-                assert.match(line.findByType('strong').props.children, amount);
-                assert.equal(line.findByType('a').props.href, constitutionalCeilingReference.versions[0].source);
-            };
-            assertCeiling(/44\.008,52/);
+            assert.equal(ceilingLine(renderer.root), undefined);
             act(() => renderer.root.findByProps({ id: 'payroll-month' }).props.onChange({ target: { value: 'FEVEREIRO' } }));
-            assertCeiling(/46\.366,19/);
+            assert.equal(ceilingLine(renderer.root), undefined);
             act(() => renderer.root.findByProps({ id: 'payroll-year' }).props.onChange({ target: { value: '2026' } }));
-            assertCeiling(/46\.366,19/);
+            assert.equal(ceilingLine(renderer.root), undefined);
         } finally {
             act(() => renderer.unmount());
         }
@@ -456,8 +451,7 @@ test('Competência informa indisponibilidade do teto para série ausente, invál
             }));
         });
         try {
-            assert.equal(ceilingLine(renderer.root).props.children, 'Referência indisponível para esta competência');
-            assert.equal(ceilingLine(renderer.root).findAllByType('a').length, 0);
+            assert.equal(ceilingLine(renderer.root), undefined);
         } finally {
             act(() => renderer.unmount());
         }

@@ -130,7 +130,7 @@ for (const { model, base, secondary, uiBase } of profiles) {
     });
 }
 
-test('Competência distingue a referência federal do subteto e a vigência ausente', () => {
+test('Competência mostra somente o subteto e sua vigência', () => {
     const config = mapEffectiveConfigToCourtConfig(makeBaseEffective({
         constitutional_ceiling_subcap: { versions: [
             { valid_from: '2026-11-01', valid_to: null, percentage_of_federal: 0.8, label: 'Teto de teste', source: 'https://example.com/subteto' },
@@ -139,14 +139,14 @@ test('Competência distingue a referência federal do subteto e a vigência ause
     const tree = create(<CompetenceCeiling config={config} month={11} year={2026} />);
     try {
         const output = () => JSON.stringify(tree.toJSON());
-        assert.match(output(), /46\.366,19/);
+        assert.doesNotMatch(output(), /46\.366,19/);
         assert.match(output(), /37\.092,95/);
         assert.match(output(), /Teto de teste/);
         assert.ok(tree.root.findAllByType('a').some(link => link.props.href === 'https://example.com/subteto'));
         act(() => tree.update(<CompetenceCeiling config={config} month={10} year={2026} />));
         assert.match(output(), /Subteto sem referência aplicável/);
         act(() => tree.update(<CompetenceCeiling config={{ ...config, constitutionalCeilingSubcap: undefined }} month={11} year={2026} />));
-        assert.match(output(), /46\.366,19/);
+        assert.equal(tree.toJSON(), null);
         assert.doesNotMatch(output(), /Subteto/);
     } finally {
         tree.unmount();
