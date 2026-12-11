@@ -21,6 +21,9 @@ export const mapCalculationResult = (
         inss13: bd.inss13 || 0,
         commissionVacationWithholding: bd.commissionVacationWithholding || 0,
         commissionFoodAllowance: bd.auxAlimentacao || 0,
+        auxAlimentacaoValor: bd.auxAlimentacao ?? 0,
+        auxAlimentacaoRotulo: bd.auxAlimentacaoRotulo,
+        cotaPreEscolarAplicada: bd.cotaPreEscolar,
         aqTituloValor: bd.aqTitulo || 0,
         aqTreinoValor: bd.aqTreino || 0,
         gratEspecificaValor: bd.gratEspecifica || 0,
@@ -101,7 +104,7 @@ export const mapCalculationResult = (
         gaactaValor: bd.gaacta || 0,
         gaactaBaseCalculo: bd.gaactaBase || 0,
         rubricasTax: bd.rubricasTax || {},
-        totalBruto: result.netSalary + result.totalDeductions,
+        totalBruto: result.totalGross ?? result.netSalary + result.totalDeductions,
         totalDescontos: result.totalDeductions,
         liquido: result.netSalary,
     };

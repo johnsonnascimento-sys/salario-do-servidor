@@ -3,7 +3,7 @@
 **Data:** 10/12/2026  
 **Baseline de código:** commit `7e0f533` (`refactor(normas): consolidar trfs em cjf e separar escopo global e federal`)  
 **Revisão do plano:** revisão pós-auditoria Codex sobre o commit `0e4dbc2`  
-**Estado:** Em andamento — 1 de 5 etapas concluídas (`6/17` itens). A Etapa 1 foi concluída com a exceção operacional do Item 02. Os Itens 03 e 04 são as primeiras entregas da Etapa 2.
+**Estado:** Em andamento — 2 de 5 etapas concluídas (`8/17` itens). A Etapa 1 foi concluída com a exceção operacional do Item 02. A Etapa 2 foi concluída.
 
 Este documento organiza, por ordem de retorno e dependência, as ações recomendadas após a revisão técnica do repositório. Todas as execuções devem seguir [PROJECT_RULES.md](../../PROJECT_RULES.md) (em especial as seções 1, 2, 4, 5, 6, 6.1, 9, 10 e 15) e o catálogo operacional de especialistas em [CODEX_SPECIALISTS.md](./CODEX_SPECIALISTS.md).
 
@@ -24,7 +24,6 @@ Este documento organiza, por ordem de retorno e dependência, as ações recomen
 | Decisão em aberto | Onde impacta | Fonte obrigatória antes de executar |
 | --- | --- | --- |
 | Enquadramento definitivo do adicional noturno para futura inclusão na matriz do teto. Até a homologação, aplica-se o tratamento fora do recorte do Item 03. | Ampliação futura do piloto | Catálogo **Normas e vigências** (`/admin/normas`) e documentação do órgão pagador |
-| Critério definitivo de arredondamento para `pssMensal` sem teto e `irMensal` na faixa máxima sem redutor frente a snapshots homologados | Etapa 2 — Item 06 | `/admin/normas` + revisão de casos homologados |
 | Valores efetivos de `valid_to` em `global_config.ir_deduction` e confirmação de ausência de duplicidades `valid_to IS NULL` em `global_config`/`power_config` | Etapa 2 — Item 07; Etapa 3 — Item 09 | Banco de homologação / produção |
 | Confirmação de que `org_config` de `jmu` e `cjf` contém integralmente `transport_indemnity`, `gaacta_rules`, `dailies_rules` e `org_capabilities` antes da remoção de `transitionalOrgFallback.ts` | Etapa 4 — Item 11 | Banco de homologação / produção |
 | Planos de execução (`EXPLAIN (ANALYZE, BUFFERS)`) e tamanho real (`pg_column_size`) com massa sintética equivalente | Etapa 5 — Item 13 | Banco de homologação |
@@ -137,21 +136,39 @@ Validação em Node `v24.24.0`: 15 testes de gratificação, `test:pension`, `te
 
 - **Diagnóstico inicial:** `INITIAL_STATE` (`src/types/initialState.ts:98,102`) inicializa `auxAlimentacao: 0` e `cotaPreEscolar: 0`, e `stateToParams.ts` repassa esses zeros ao motor. Hoje `benefitsCalculations.ts:37-48` usa `> 0` como proxy de "ausente", o que impede zerar intencionalmente em chamadas diretas ao motor, mas uma troca ingênua para `??` quebraria simulações iniciais ou snapshots antigos em que `0` significava "usar padrão" ou "não preenchido".
 - **Ações:**
-  - [ ] Definir formalmente o contrato de estado/parâmetros distinguindo os 3 casos: **(1) valor padrão automático** da configuração (ex.: `undefined` ou modo explícito `'auto'`/`'manual'`), **(2) zero intencional** informado pelo usuário/chamador e **(3) zero vindo de um holerite/snapshot antigo** (tratamento em `hydrateCalculatorState` usando `savedRows` quando aplicável, preservando exatamente o valor histórico).
-  - [ ] Implementar o contrato de forma coerente em `src/types/calculatorState.ts`, `src/types/initialState.ts`, `src/utils/calculatorState.ts`, `src/components/Calculator/GlobalSettings.tsx`, `src/services/agency/adapters/stateToParams.ts`, `src/services/agency/engine/modules/benefitsCalculations.ts` e `src/utils/calculatorResultRows.ts`.
+  - [x] Definir formalmente o contrato de estado/parâmetros distinguindo os 3 casos: **(1) valor padrão automático** da configuração (modo `'auto'`), **(2) zero intencional** informado pelo usuário/chamador (modo `'manual'`) e **(3) valor de holerite/snapshot antigo** (recuperação em `hydrateCalculatorState` com as linhas salvas quando disponíveis).
+  - [x] Implementar o contrato de forma coerente no formulário, no estado e snapshot, no adaptador do motor e nas linhas do holerite.
 
 **Aceite:** Testes em `tests/calculatorState.test.ts` e novo ensaio de `benefitsCalculations` cobrindo os 3 cenários (nova simulação com valor padrão, zero intencional respeitado pelo motor e pela UI, e reabertura de snapshot antigo preservando o valor historicamente salvo) passam com código `0`.  
 **Cuidados / Recuperação:** Não alterar o significado de `0` em `benefitsCalculations.ts` sem antes garantir a migração/hidratação segura de `INITIAL_STATE` e snapshots existentes.
 
+#### Registro de progresso — Item 05
+
+Implementação sobre `61d83c6`, incorporando os registros já publicados dos Itens 07 e 10. Campos vazios usam o padrão da competência. Digitar zero grava o modo manual e aplica R$ 0,00. Chamadas sem modo e snapshots antigos sem linhas preservam a interpretação anterior: valor positivo manual e zero automático.
+
+Na reabertura de holerites antigos, as linhas salvas recuperam os créditos e o rótulo do auxílio proporcional, distinguindo rubricas manuais homônimas. Se a cota exibida multiplicada pelo número de dependentes não reproduzir o total pré-escolar em centavos, o total salvo é mantido até a edição da cota ou da quantidade. Uma reabertura sem dependentes nem rubrica pré-escolar preserva a configuração da cota para uso posterior.
+
+O helper `benefitReference.ts` aplica no motor a seleção por competência e a proporcionalidade antes executadas no formulário. A folha e as diárias usam o mesmo auxílio-alimentação resolvido. As tabelas, a fórmula de proporcionalidade e o controle de elegibilidade do perfil comissionado seguem a configuração existente.
+
+A revisão especializada foi favorável. A validação cobriu os três modos de entrada, a transição proporcional, o perfil comissionado, o desconto nas diárias, a reabertura e a edição na interface. Em Node 26, `test:all` executou 64/64 arquivos. Em Node 24, passaram os 42 testes de holerite, os 18 de diárias, a verificação de PDF/XLSX, o typecheck e os validadores de módulos e catálogo. A varredura de segredos e a auditoria estrutural também passaram.
+
 ### 06 · Unificar e conciliar política de arredondamento (motor × resultado × holerite salvo × exportações) — Alta
 
 - **Localização:** `baseCalculations.ts` (linhas 94–102), `remunerationModel.ts` (linha 139), `deductionsCalculations.ts` (linhas 140–145), `payrollIncomeTax.ts` (linhas 78–85), `AgencyCalculationEngine.ts` (linhas 187–225), `src/utils/calculatorResultRows.ts` (linhas 221–225), `src/utils/payrollPresentation.ts`, `src/hooks/calculator/useCalculatorResults.ts` (linhas 200–211), `src/utils/calculatorState.ts` e `src/services/exportService.ts`.
-- [ ] Mapear e definir uma política única em centavos para `vencimento`, `gaj`, `aq`, `pssMensal` (com e sem teto) e `irMensal` (inclusive faixa máxima sem redutor, avaliando `preserveUnroundedWhenTopBracketWithoutReduction`).
-- [ ] Validar eventuais diferenças de R$ 0,01 nos casos homologados (`tests/pensionHomologation.tsx`, `tests/abateTeto.test.ts`) e consultar `/admin/normas` caso algum órgão adote regra específica de truncamento/arredondamento.
-- [ ] Garantir que `AgencyCalculationEngine.calculateTotal` e `buildCalculatorResultRows` + `getPayrollTotals` produzam exatamente os mesmos totais sem necessidade de correção silenciosa na camada de hook.
+- [x] Definir a política de centavos para vencimento, GAJ, AQ, PSS mensal com e sem teto e IR mensal, inclusive na faixa máxima sem redutor.
+- [x] Conferir as diferenças de centavos no catálogo `/admin/normas`, no holerite da JMU e nos cenários automatizados de previdência e abate-teto.
+- [x] Conciliar os totais do motor e das rubricas sem recomposição no hook.
 
 **Aceite:** Teste de integração ponta a ponta (motor → `buildCalculatorResultRows` → `getPayrollTotals` → `buildCalculatorSnapshot` + `hydrateCalculatorState` → `exportToPDF` e `exportToExcel`) comprova igualdade exata em centavos para `totalBruto`, `totalDescontos` e `liquido`, com `npm run test:exports` e `npm run test:all` verdes.  
 **Cuidados / Recuperação:** Após o primeiro ensaio dos casos de arredondamento, recalibrar a estimativa de esforço da Etapa 2 caso algum caso homologado exija revisão normativa.
+
+#### Registro de progresso — Item 06
+
+A regressão anonimizada da folha mensal da JMU de novembro/2026 reconstrói a base de RPPS de R$ 16.222,82 com vencimento, GAJ, AQ de pós-graduação e VPNI, sem função comissionada nem AQ de treinamento. Com os limites inferiores da tabela de 2026 cadastrados no repositório, a contribuição integral é R$ 2.145,6093 e arredonda para os R$ 2.145,61 observados. A apuração de IR mensal reproduz R$ 3.630,14. O recorte exclui 13º e descontos pessoais.
+
+Cada rubrica publicada arredonda para o centavo mais próximo, com meio centavo arredondado para cima nos valores positivos. O motor soma os centavos publicados, subtrai os descontos para obter o líquido e retorna os três totais ao hook. Diárias continuam separadas e entram no total consolidado pelo líquido apurado no módulo. As bases tributárias intermediárias preservam a precisão e a ordem anteriores. A opção `preserveUnroundedWhenTopBracketWithoutReduction` continua aplicável na apuração e o IR mensal passa a ser publicado em centavos. O catálogo não apresentou regra específica de truncamento na busca e a regressão da JMU reproduz os valores com arredondamento.
+
+Os testes comparam motor, rubricas, snapshot reaberto, PDF e XLSX para PSS integral, PSS limitado, lançamentos fracionários, férias, 13º e diárias separadas. Os casos de dezembro da JMU e do CJF verificam a igualdade com o resultado da tela. A homologação com snapshot externo e PGlite exige insumos próprios e não faz parte da suíte determinística.
 
 ### 07 · Unificar semântica da borda `validTo` nas tabelas de IR — Média-Alta
 
@@ -190,7 +207,21 @@ O ambiente de instalação limpa (Item 08) é pré-requisito para ensaiar e vali
 
 #### Registro de progresso — Item 08
 
-Em andamento (parcial). A reexecução das 51 migrations em banco vazio é inviável: `20261029` e `20261106` exigem linhas de `power_config` inseridas manualmente em produção (`adjustment_schedule`, `payroll_rules`, `dailies_rules`) e comparam a configuração do PJU byte a byte. Decisão do mantenedor em 10/12/2026: baseline do schema atual. Entregue: `supabase/baseline/20261210_public_schema.sql` (gerado em leitura do catálogo de produção), bootstrap de teste em `tests/fixtures/supabase-bootstrap.sql` (`auth`, `storage`, roles, fora de `supabase/migrations/`) e `npm run test:clean-install` (PGlite), incluído no workflow. O ensaio aplica o baseline e as migrations posteriores a `20261210004500` e confere 18 tabelas, 21 funções, 43 índices, 29 políticas, 7 gatilhos, RLS em todas as tabelas e ausência de escrita para `anon`. Pendente: ensaio no Supabase local (`supabase start`) em duas sessões, tratamento do aceite original ("todas as migrations") e registro do tempo do ensaio. O Item 08 permanece aberto.
+**11/12/2026 · Em andamento.** Cadeia histórica de `47fa618` (51 arquivos em ordem lexicográfica, parada no primeiro erro) e baseline do PR #15 (`783b0b4`). Ensaios isolados em memória com Node `v24.24.0` e PGlite `0.6.2` (PostgreSQL reportado `19.0`). Cada cenário da cadeia começou em um banco novo. As durações incluem a inicialização do banco.
+
+| Cenário | Aplicadas | Duração | Primeiro erro |
+| --- | ---: | ---: | --- |
+| PGlite vazio | 0/51 | 1,22 s | `20260117_site_settings.sql`, schema `auth` ausente (`3F000`). |
+| Bootstrap de teste com `auth`, `storage`, roles e `pgcrypto`, SQL bruto | 1/51 | 0,93 s | `20260305_user_area_auth_and_payslips.sql`, BOM UTF-8 inicial (`42601`). |
+| Bootstrap e remoção do BOM em memória | 4/51 | 1,47 s | `20260306_security_hardening_admin_and_config_policies.sql`, `public.courts` ausente (`42P01`). |
+| Cenário anterior com `courts (slug text PRIMARY KEY)` | 4/51 | 0,92 s | Mesma migration, `public.global_config` ausente (`42P01`). |
+| Cenário anterior com DDL de `*_config` extraído de `MANUAL_MIGRATE.sql`, sem carga de dados ou políticas de desenvolvimento | 8/51 | 0,92 s | `20261029_review_pju_adjustment_status.sql`, nenhuma versão ativa de `PJU/adjustment_schedule` (`P0001`). |
+
+O inventário também encontrou cinco prefixos repetidos (`20260306`, `20261106`, `20261110`, `20261114` e `20261124`). A execução direta no PGlite percorreu nomes de arquivos, sem validar o registro de versões pela CLI do Supabase.
+
+**Baseline estrutural.** Conforme a decisão registrada em 10/12/2026, o PR #15 usa `supabase/baseline/20261210_public_schema.sql`, extraído em leitura do catálogo de produção, e o bootstrap de teste `tests/fixtures/supabase-bootstrap.sql`. `npm run test:clean-install` passou em 11,54 s, com 18 tabelas, 21 funções, 43 índices, 29 políticas, 7 gatilhos, RLS habilitada nas tabelas públicas e a checagem de concessões de escrita a `anon` aprovada. Havia **zero migrations posteriores** ao corte `20261210004500`. O tempo mede o ensaio do baseline, incluindo a execução do comando, e os tempos da tabela medem tentativas interrompidas.
+
+O aceite permanece aberto. Falta definir o provisionamento dos dados iniciais exigidos pela cadeia histórica ou formalizar o baseline como caminho de instalação. Depois, validar o registro de versões, a instalação e a reaplicação em ambiente Supabase/PostgreSQL descartável e em homologação, com duas sessões e RLS efetiva. O ensaio desta sessão usou apenas PGlite local, sem dados de produção.
 
 ### 09 · Blindar unicidade de versões ativas e RPCs de versionamento no Postgres — Alta
 
@@ -239,7 +270,7 @@ Reduz o ruído para pessoas e IAs e elimina regras paralelas que competem com a 
 - [ ] Confirmar no banco de produção/homologação que `org_config` de `jmu` e `cjf` já possui `transport_indemnity`, `gaacta_rules`, `dailies_rules` e `org_capabilities` completos, e `global_config.ir_deduction` já possui `2025_jan`.
 - [ ] Remover `src/services/config/transitionalOrgFallback.ts` e o bloco de injeção em `ConfigService.ts:173-223`, preservando `ConfigNotFoundError` / `ConfigLoadError`.
 - [ ] Remover de `mapEffectiveConfig.ts:89-100` o default por data `Veto nº 45/2025` (`entry.date >= '2027-01-01'`) e o patch transitório de `2025_jan` (linhas 177–180), exigindo marcação explícita no JSONB.
-- [ ] Extrair o cálculo proporcional de auxílio-alimentação na transição de mês (`GlobalSettings.tsx:243-273`) para `benefitsCalculations.ts` (ou helper compartilhado do motor).
+- [x] Extrair o cálculo proporcional de auxílio-alimentação na transição de mês. Entregue no Item 05 em `src/services/config/benefitReference.ts`, usado pelo motor.
 - [ ] Revisar e eliminar ramificações por slug (`isJmuLegacySlug`, `isCjfLegacySlug`) em `orgCapabilities.ts` e o alias `stm` → `jmu` em `useCalculatorConfig.ts` quando garantido pelo catálogo/roteamento (§2.0.3 de `PROJECT_RULES.md`).
 
 **Aceite:** `npm run typecheck`, `npm run test:all` e `npm run catalog:validate` passam; simulação de cronograma em `2027-01-01` para poder não-PJU não exibe `Veto nº 45/2025`.  
@@ -346,8 +377,6 @@ Quando houver restrição de quota de assinatura, execute o plano em **sessões 
 ### Itens adiáveis sem prejuízo imediato (com 2 órgãos ativos e beta fechado)
 
 - **Etapa 5 (Itens 13, 14, 15 e 17 — desempenho, paginação e `tsconfig.strict.json`):** adiar até a ativação em massa dos órgãos `coming_soon` ou abertura do beta público.
-- **Item 06 (política global de arredondamento):** adiar até haver margem de quota para revalidar casos homologados em eventual divergência de centavos.
-- **Item 05 (contrato de zero em benefícios):** executar apenas quando houver demanda imediata de zerar benefícios diretamente na calculadora.
 - **Item 08 (harness completo de instalação limpa):** adiar se o foco imediato for aplicar a migration do Item 09 diretamente em homologação/produção já provisionada.
 - **Item 12 (remoção dos 11 arquivos órfãos e ajuste de 3 seções em `PROJECT_RULES.md`):** pode ser feito manualmente em 10–15 minutos sem consumo de quota.
 

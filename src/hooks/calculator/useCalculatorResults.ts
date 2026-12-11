@@ -1,6 +1,5 @@
 import { mapCalculationResult } from '../../utils/mapCalculationResult';
 import { buildCalculatorResultRows } from '../../utils/calculatorResultRows';
-import { getPayrollTotals } from '../../utils/payrollPresentation';
 import type { AbateTetoMemory } from '../../types/constitutionalCeiling';
 /**
  * Hook de Resultados - Calculadora
@@ -47,7 +46,8 @@ export const useCalculatorResults = (
         state.funprespFaculForma, state.pensionRetroEntries,
         state.tabelaPSS, state.tabelaIR,
         state.pssSobreFC, state.incidirPSSGrat,
-        state.auxAlimentacao, state.auxPreEscolarQtd, state.cotaPreEscolar, state.auxTransporteGasto,
+        state.auxAlimentacao, state.auxAlimentacaoModo, state.auxAlimentacaoProporcional, state.auxAlimentacaoDetalhe,
+        state.auxPreEscolarQtd, state.cotaPreEscolar, state.cotaPreEscolarModo, state.auxPreEscolarTotalSalvo, state.auxTransporteGasto,
         state.emprestimos, state.planoSaude, state.pensao,
         state.rubricasExtras, state.irEaContext,
         state.tipoCalculo, state.manualFerias, state.ferias1_3, state.feriasAntecipadas,
@@ -198,16 +198,10 @@ export const useCalculatorResults = (
         }
 
         const result = buildCalculatorResultRows(resolvedState, courtConfig, agency?.slug);
-        const totals = getPayrollTotals(resolvedState, result.resultRows, result.dailiesResultRows);
-        const amounts = {
-            totalBruto: totals.totalGross,
-            totalDescontos: totals.payrollDebits,
-            liquido: totals.totalNet,
-        };
         return {
             ...result,
-            effectiveState: { ...resolvedState, ...amounts },
-            calculatedState: { ...engineState, ...amounts },
+            effectiveState: resolvedState,
+            calculatedState: engineState,
         };
     }, [resolvedState, engineState, courtConfig, calculationStatus, agency?.slug]);
 

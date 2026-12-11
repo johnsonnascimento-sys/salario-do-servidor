@@ -1,7 +1,17 @@
-## Ensaio de instalação limpa do banco — 10/12/2026
+## Ensaio de instalação limpa do banco — 11/12/2026
 
-- Novo harness 
-pm run test:clean-install (PGlite, sem acesso remoto) que aplica um bootstrap de teste de uth/storage/roles, o baseline do schema public em supabase/baseline/ e as migrations posteriores, verificando RLS em todas as tabelas, ausência de escrita para non e contadores de deriva frente à produção. Nenhuma migration, política ou dado de produção foi alterado.
+- O comando `npm run test:clean-install` aplica em PGlite o bootstrap de teste e o baseline estrutural, verifica o catálogo e carrega as migrations posteriores ao corte. O item 08 do plano registra os resultados do baseline e da tentativa de reexecutar a cadeia histórica em banco vazio.
+
+## Fechamento da folha em centavos — 11/12/2026
+
+- O motor arredonda cada rubrica publicada ao centavo mais próximo e soma esses valores para obter bruto, descontos e líquido. O hook repassa os totais do motor. Diárias entram no consolidado pelo líquido da apuração própria.
+- A composição das bases e os parâmetros das tabelas do RPPS e do IR foram preservados. A regressão da JMU de novembro de 2026 reproduz o PSS de R$ 2.145,61 e o IRRF de R$ 3.630,14 sem truncamento. A validação cobre persistência local e exportações em PDF e XLSX.
+
+## Zero explícito no auxílio-alimentação e no auxílio pré-escolar — 10/12/2026
+
+- Campos vazios usam o valor da competência. Digitar zero zera o benefício na simulação e o modo escolhido fica registrado no holerite.
+- A reabertura de holerites antigos preserva os créditos salvos, inclusive a linha proporcional e o total pré-escolar em centavos.
+- O motor usa a mesma referência de alimentação para a folha e para o desconto nas diárias.
 
 ## Borda alidTo inclusiva nas tabelas de IR — 10/12/2026
 

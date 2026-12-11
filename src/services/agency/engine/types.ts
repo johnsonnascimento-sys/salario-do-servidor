@@ -4,6 +4,7 @@ import type { LicencaComposicaoBase } from '../../../types/licenca';
 import type { ExternalCommissionProfile } from '../../../types/commissionProfile';
 import type { OccupationalPayEntry, OccupationalPayInput } from '../../../types/occupationalPay';
 import type { GeccEntry } from '../../../types/gecc';
+import type { BenefitValueMode } from '../../config/benefitReference';
 import type { NightShiftEntry } from '../../../types/nightShift';
 /**
  * Interface de Parametros de Calculo da Agencia
@@ -78,8 +79,12 @@ export interface IAgencyCalculationParams extends ICalculationParams {
     funprespFaculForma?: 'folha' | 'externo';
     pensionRetroEntries?: PensionRetroEntry[];
     auxAlimentacao: number;
+    auxAlimentacaoModo?: BenefitValueMode;
+    auxAlimentacaoRotuloSalvo?: string;
     auxPreEscolarQtd: number;
     cotaPreEscolar?: number;
+    cotaPreEscolarModo?: BenefitValueMode;
+    auxPreEscolarTotalSalvo?: number;
     auxTransporteGasto: number;
 
     // Ferias e 13o

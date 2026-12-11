@@ -163,7 +163,8 @@ test('anonymized November snapshot preserves stored inputs and engine calculatio
     const restored = hydrateCalculatorState(fixture.calculatorState, fixture.resultRows);
     const engine = new AgencyCalculationEngine();
     const direct = await engine.calculateTotal(mapStateToAgencyParams(restored, 'jmu', config));
-    assert.ok(Math.abs(direct.netSalary - fixture.expectedNetSalary) <= 0.01, `net ${direct.netSalary} expected ${fixture.expectedNetSalary}`);
+    // Recalculation uses the published rubrics. The historical fixture stays intact.
+    assert.equal(direct.netSalary, 14170.86);
     const roundTrip = hydrateCalculatorState(JSON.parse(JSON.stringify(stripCalculatedFieldsFromCalculatorState(restored))));
     const recalculated = await engine.calculateTotal(mapStateToAgencyParams(roundTrip, 'jmu', config));
     assert.deepEqual(recalculated, direct);
@@ -234,20 +235,20 @@ test('payroll presentation uses origin for daily rows and hides previous totals 
 test('December 2026 Technician A1 and A2 use the same posted cents in the result and footer', async () => {
     const fixture = JSON.parse(readFileSync(new URL('./fixtures/november-2026.json', import.meta.url), 'utf8'));
     const cases = [
-        { padrao: 'A1', engineNet: 9004.20946358, posted: [4073.63, 5703.08, 1860.51, 1176.76, 1456.26], net: 9004.20 },
-        { padrao: 'A2', engineNet: 9186.05758046, posted: [4195.86, 5874.21, 1860.51, 1219.29, 1525.24], net: 9186.05 },
+        { padrao: 'A1', posted: [4073.63, 5703.08, 1860.51, 1176.76, 1456.26], net: 9004.20 },
+        { padrao: 'A2', posted: [4195.86, 5874.21, 1860.51, 1219.29, 1525.24], net: 9186.05 },
     ];
     const engine = new AgencyCalculationEngine();
     for (const orgSlug of ['jmu', 'cjf']) {
         const config = mapEffectiveConfigToCourtConfig({ ...fixture.effectiveConfig, org_slug: orgSlug });
         const organization = { ...agency, slug: orgSlug };
-        for (const { padrao, engineNet, posted, net } of cases) {
+        for (const { padrao, posted, net } of cases) {
             const state: CalculatorState = {
                 ...INITIAL_STATE, cargo: 'tecnico', padrao, funcao: '0', mesRef: 'DEZEMBRO', anoRef: 2026, periodo: 2,
                 tabelaPSS: '2026', tabelaIR: '2025_maio', auxAlimentacao: 1860.51,
             };
             const official = await engine.calculateTotal(mapStateToAgencyParams(state, orgSlug, config));
-            assert.ok(Math.abs(official.netSalary - engineNet) < 1e-8);
+            assert.equal(official.netSalary, net);
             let latest!: ReturnType<typeof useCalculatorResults>;
             function Probe() {
                 latest = useCalculatorResults(state, engine, config, organization);

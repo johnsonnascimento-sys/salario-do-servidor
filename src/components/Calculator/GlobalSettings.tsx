@@ -3,10 +3,9 @@ import { Scale } from 'lucide-react';
 import { AdjustmentScheduleEntry, CalculatorState, CourtConfig } from '../../types';
 import { CalculatorCardHeading } from './CalculatorCardHeading';
 import { CompetenceCeiling } from './CompetenceCeiling';
-import { resolveOrgCapabilities } from '../../services/config/orgCapabilities';
 import {
-    MONTH_TOKEN_TO_INDEX, compareReferencePoints, normalizeReferenceToken,
-    parseReferencePointFromDate, parseReferencePointFromKey, pickBestMenuOptionByReference,
+    compareReferencePoints,
+    parseReferencePointFromDate, parseReferencePointFromKey,
     pickPeriodFromScheduleByReference, pickMaxReferencePoint, pickMinReferencePoint, toReferenceMonthIndex
 } from './referenceDateUtils';
 
@@ -33,21 +32,6 @@ const formatScheduleDate = (date: string) => date.split('-').reverse().join('/')
 // The date identifies the legacy PJU entry for citation. The schedule still selects the table.
 const isLaw15293Entry = (entry: AdjustmentScheduleEntry) =>
     entry.status_source === PJU_2026_ADJUSTMENT_LAW || (!entry.status_source && entry.date === '2026-07-01');
-
-const parseTransitionLabel = (label: string) => {
-    const normalized = normalizeReferenceToken(label);
-    const match = normalized.match(/(19|20)\d{2}_([a-z]+)(\d{2})?/);
-    if (!match) return null;
-
-    const year = Number(match[0].slice(0, 4));
-    const monthToken = match[2];
-    const dayToken = match[3] || '01';
-    const month = MONTH_TOKEN_TO_INDEX[monthToken] ?? 0;
-    const day = Number(dayToken);
-
-    if (!month || !Number.isFinite(day)) return null;
-    return { year, month, day };
-};
 
 const clampReference = (
     target: { year: number; month: number },
@@ -214,7 +198,7 @@ export const GlobalSettings: React.FC<GlobalSettingsProps> = ({
     }, [clampedReference.year, clampedReference.month, state.anoRef, state.mesRef, update]);
 
     useEffect(() => {
-        const referenceKey = `${clampedReference.year}-${clampedReference.month}-${state.simularDerrubadaVeto ? '1' : '0'}-${schedules.length}-${foodAllowanceOptions.length}-${preschoolAllowanceOptions.length}`;
+        const referenceKey = `${clampedReference.year}-${clampedReference.month}-${state.simularDerrubadaVeto ? '1' : '0'}-${schedules.length}`;
         if (lastReferenceKeyRef.current === referenceKey) {
             return;
         }
@@ -234,74 +218,12 @@ export const GlobalSettings: React.FC<GlobalSettingsProps> = ({
         if (nextPeriod !== null && nextPeriod !== state.periodo) {
             update('periodo', nextPeriod);
         }
-
-        const nextFoodAllowance = pickBestMenuOptionByReference(foodAllowanceOptions, clampedReference.year, clampedReference.month);
-        let nextFoodValue = nextFoodAllowance?.value ?? 0;
-        let isFoodProportional = false;
-        let foodDetail = '';
-
-        const transitionEntries = foodAllowanceOptions
-            .map((option) => ({
-                value: option.value,
-                parsed: parseTransitionLabel(option.label)
-            }))
-            .filter((entry): entry is { value: number; parsed: { year: number; month: number; day: number } } => !!entry.parsed)
-            .sort((a, b) => {
-                if (a.parsed.year !== b.parsed.year) return a.parsed.year - b.parsed.year;
-                if (a.parsed.month !== b.parsed.month) return a.parsed.month - b.parsed.month;
-                return a.parsed.day - b.parsed.day;
-            });
-
-        const monthlyTransitionIndex = transitionEntries.findIndex((entry) =>
-            entry.parsed.year === clampedReference.year &&
-            entry.parsed.month === clampedReference.month &&
-            entry.parsed.day > 1
-        );
-
-        if (monthlyTransitionIndex > 0) {
-            const payrollDays = Math.max(1, Number(courtConfig.payrollRules?.transportWorkdays || 22));
-            const previousValue = transitionEntries[monthlyTransitionIndex - 1].value;
-            const currentValue = transitionEntries[monthlyTransitionIndex].value;
-            const oldDays = transitionEntries[monthlyTransitionIndex].parsed.day + 1;
-            const newDays = payrollDays - oldDays;
-
-            if (oldDays > 0 && newDays > 0 && Math.abs(previousValue - currentValue) > 0.009) {
-                nextFoodValue = Math.round((((previousValue * oldDays) + (currentValue * newDays)) / payrollDays) * 100) / 100;
-                isFoodProportional = true;
-                foodDetail = `AUXILIO-ALIMENTACAO PROPORCIONAL ${resolveOrgCapabilities(courtConfig).benefits.proportionalFoodLabelTag} (${oldDays}/${payrollDays} ANTIGO + ${newDays}/${payrollDays} NOVO)`;
-            }
-        }
-
-        if (Math.abs((state.auxAlimentacao || 0) - nextFoodValue) > 0.009) {
-            update('auxAlimentacao', nextFoodValue);
-        }
-        if (state.auxAlimentacaoProporcional !== isFoodProportional) {
-            update('auxAlimentacaoProporcional', isFoodProportional);
-        }
-        if ((state.auxAlimentacaoDetalhe || '') !== foodDetail) {
-            update('auxAlimentacaoDetalhe', foodDetail);
-        }
-
-        const nextPreschoolAllowance = pickBestMenuOptionByReference(
-            preschoolAllowanceOptions,
-            clampedReference.year,
-            clampedReference.month
-        );
-        if (nextPreschoolAllowance && Math.abs((state.cotaPreEscolar || 0) - nextPreschoolAllowance.value) > 0.009) {
-            update('cotaPreEscolar', nextPreschoolAllowance.value);
-        }
     }, [
         clampedReference.year,
         clampedReference.month,
         state.simularDerrubadaVeto,
         schedules,
-        foodAllowanceOptions,
-        preschoolAllowanceOptions,
         state.periodo,
-        state.auxAlimentacao,
-        state.auxAlimentacaoProporcional,
-        state.auxAlimentacaoDetalhe,
-        state.cotaPreEscolar,
         update
     ]);
 

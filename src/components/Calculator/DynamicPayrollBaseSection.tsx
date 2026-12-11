@@ -164,7 +164,7 @@ export const DynamicPayrollBaseSection: React.FC<DynamicPayrollBaseSectionProps>
                     { label: labels.summaryBase, value: baseVencimento },
                     ...(labels.hasGratification ? [{ label: labels.summaryGratification, value: gaj }] : []),
                     { label: 'Função (FC/CJ)', value: calculationReady ? state.funcaoValor || 0 : 0 },
-                    { label: 'Auxílio Alimentação', value: state.auxAlimentacao || 0 },
+                    { label: 'Auxílio Alimentação', value: state.auxAlimentacaoValor ?? state.auxAlimentacao },
                     ...discountLines
                 ]} />
             </div>}

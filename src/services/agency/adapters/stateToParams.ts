@@ -5,7 +5,7 @@ import { resolveAtsRubrics } from '../engine/modules/atsCalculations';
 import { applyCommissionProfile } from '../engine/modules/commissionContext';
 import { usesCjfOccupationalRule } from '../engine/modules/occupationalPayCalculations';
 import { normalizeAssistedAuthority, resolveOrgCapabilities } from '../../config/orgCapabilities';
-import { getTablesForPeriod } from '../../../utils/calculations';
+import { getTablesForPeriod, toCurrencyCents } from '../../../utils/calculations';
 
 /**
  * Adaptador: Converte estado React para parâmetros do motor de cálculo da agência.
@@ -47,7 +47,7 @@ export function mapStateToAgencyParams(
             mesPagamento: competencia,
             deduzirDependentes: state.irEaContext?.deduzirDependentes ?? (state.dependentes > 0 ? true : false)
         },
-        discounts: state.emprestimos + state.planoSaude + state.pensao,
+        discounts: (toCurrencyCents(state.emprestimos) + toCurrencyCents(state.planoSaude) + toCurrencyCents(state.pensao)) / 100,
         otherDeductions: 0,
         rubricasExtras: ats.rubricas,
         geccEntries: state.geccEntries,
@@ -117,9 +117,13 @@ export function mapStateToAgencyParams(
 
         // Benefícios
         auxAlimentacao: state.auxAlimentacao,
+        auxAlimentacaoModo: state.auxAlimentacaoModo,
+        auxAlimentacaoRotuloSalvo: state.auxAlimentacaoProporcional ? state.auxAlimentacaoDetalhe : undefined,
         auxPreEscolarQtd: state.auxPreEscolarQtd,
         auxTransporteGasto: state.auxTransporteGasto,
         cotaPreEscolar: state.cotaPreEscolar,
+        cotaPreEscolarModo: state.cotaPreEscolarModo,
+        auxPreEscolarTotalSalvo: state.auxPreEscolarTotalSalvo,
 
         // Férias e 13º (Fase 7)
         tipoCalculo: state.tipoCalculo,
