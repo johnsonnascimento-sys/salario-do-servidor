@@ -50,6 +50,7 @@ const legacySnapshot = (state: CalculatorState) => {
     return snapshot;
 };
 const resultRows = (breakdown: Record<string, number>): PayslipResultRow[] => [
+    { label: 'AUXILIO-ALIMENTACAO', value: breakdown.auxAlimentacao, type: 'C' },
     { label: 'ADICIONAL 1/3 FÉRIAS', value: breakdown.feriasConstitucional, type: 'C' },
     { label: 'ADICIONAL 1/3 DE FÉRIAS (ANTECIPADO)', value: breakdown.feriasDesconto, type: 'D' },
     { label: 'GRATIFICACAO NATALINA-ADIANT. 1a PARCELA ATIVO EC', value: breakdown.adiant13Venc, type: 'C' },

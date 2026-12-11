@@ -96,10 +96,12 @@ export const INITIAL_STATE: CalculatorState = {
   rubricasTax: {},
 
   auxAlimentacao: 0,
+  auxAlimentacaoModo: undefined,
   auxAlimentacaoProporcional: false,
   auxAlimentacaoDetalhe: '',
   auxPreEscolarQtd: 0,
   cotaPreEscolar: 0,
+  cotaPreEscolarModo: undefined,
   auxPreEscolarValor: 0,
   auxTransporteGasto: 0,
   auxTransporteValor: 0,

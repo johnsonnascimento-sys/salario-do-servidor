@@ -12,10 +12,13 @@ import { IAgencyCalculationParams } from '../types';
 import { getDataForPeriod } from './baseCalculations';
 import { getPayrollRules } from './configRules';
 import { resolveCommissionPay } from './commissionCalculations';
+import { resolveBenefitReference, resolveBenefitValueMode } from '../../../config/benefitReference';
 
 export interface BenefitsResult {
     auxAlimentacao: number;
+    auxAlimentacaoRotulo?: string;
     auxPreEscolar: number;
+    cotaPreEscolar: number;
     auxTransporte: number;
     auxTransporteDebito: number;
 }
@@ -27,6 +30,13 @@ const requireAgencyConfig = (params: IAgencyCalculationParams): CourtConfig => {
     return params.agencyConfig;
 };
 
+function validateBenefitAmount(value: number | undefined, label: string): number {
+    if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+        throw new Error(`${label}: informe um valor igual ou maior que zero.`);
+    }
+    return value;
+}
+
 /**
  * Calcula beneficios (auxilios)
  */
@@ -34,20 +44,20 @@ export async function calculateBenefits(params: IAgencyCalculationParams): Promi
     const config = requireAgencyConfig(params);
     const payrollRules = getPayrollRules(config);
 
-    const foodAllowance = params.auxAlimentacao > 0
-        ? params.auxAlimentacao
-        : (config.values?.food_allowance ?? 0);
-    if (params.commissionProfile?.receivesFoodAllowance && !(foodAllowance > 0)) {
+    const reference = resolveBenefitReference(config, params.competencia);
+    const foodMode = resolveBenefitValueMode(params.auxAlimentacaoModo, params.auxAlimentacao);
+    const receivesFood = !params.commissionProfile || params.commissionProfile.receivesFoodAllowance;
+    const foodAllowance = !receivesFood ? 0 : foodMode === 'manual'
+        ? validateBenefitAmount(params.auxAlimentacao, 'Auxílio-alimentação') : reference.food;
+    if (params.commissionProfile?.receivesFoodAllowance && foodMode === 'auto' && !(foodAllowance > 0)) {
         throw new Error('Auxílio-alimentação pendente: informe o valor devido na folha do Judiciário.');
     }
-    const auxAlimentacao = !params.commissionProfile || params.commissionProfile.receivesFoodAllowance ? foodAllowance : 0;
-
-    const configCotaPreEscolar = config.values?.pre_school ?? 0;
-    const cotaPreEscolar = params.cotaPreEscolar && params.cotaPreEscolar > 0
-        ? params.cotaPreEscolar
-        : configCotaPreEscolar;
-
-    const preEscolarVal = (params.auxPreEscolarQtd || 0) * cotaPreEscolar;
+    const preschoolMode = resolveBenefitValueMode(params.cotaPreEscolarModo, params.cotaPreEscolar);
+    const cotaPreEscolar = preschoolMode === 'manual'
+        ? validateBenefitAmount(params.cotaPreEscolar, 'Auxílio pré-escolar') : reference.preschool;
+    const preEscolarVal = preschoolMode === 'manual' && params.auxPreEscolarTotalSalvo !== undefined
+        ? validateBenefitAmount(params.auxPreEscolarTotalSalvo, 'Auxílio pré-escolar')
+        : (params.auxPreEscolarQtd || 0) * cotaPreEscolar;
 
     // Aux Transporte Logic
     let auxTranspCred = 0;
@@ -81,8 +91,10 @@ export async function calculateBenefits(params: IAgencyCalculationParams): Promi
     }
 
     return {
-        auxAlimentacao,
+        auxAlimentacao: foodAllowance,
+        auxAlimentacaoRotulo: foodMode === 'auto' ? reference.foodLabel : params.auxAlimentacaoRotuloSalvo,
         auxPreEscolar: preEscolarVal,
+        cotaPreEscolar,
         auxTransporte: auxTranspCred,
         auxTransporteDebito: auxTranspDeb
     };

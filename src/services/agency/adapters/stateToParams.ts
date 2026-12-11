@@ -117,9 +117,13 @@ export function mapStateToAgencyParams(
 
         // Benefícios
         auxAlimentacao: state.auxAlimentacao,
+        auxAlimentacaoModo: state.auxAlimentacaoModo,
+        auxAlimentacaoRotuloSalvo: state.auxAlimentacaoProporcional ? state.auxAlimentacaoDetalhe : undefined,
         auxPreEscolarQtd: state.auxPreEscolarQtd,
         auxTransporteGasto: state.auxTransporteGasto,
         cotaPreEscolar: state.cotaPreEscolar,
+        cotaPreEscolarModo: state.cotaPreEscolarModo,
+        auxPreEscolarTotalSalvo: state.auxPreEscolarTotalSalvo,
 
         // Férias e 13º (Fase 7)
         tipoCalculo: state.tipoCalculo,

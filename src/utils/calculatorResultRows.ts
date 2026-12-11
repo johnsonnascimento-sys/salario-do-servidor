@@ -60,12 +60,12 @@ export function buildCalculatorResultRows(effectiveState: CalculatorState, court
         if (effectiveState.ats > 0) rows.push({ label: 'ADICIONAL TEMPO DE SERVIÇO', value: effectiveState.ats, type: 'C' });
     }
 
-    const foodAllowance = effectiveState.commissionProfile ? effectiveState.commissionFoodAllowance ?? 0 : effectiveState.auxAlimentacao;
+    const foodAllowance = effectiveState.auxAlimentacaoValor ??
+        (effectiveState.commissionProfile ? effectiveState.commissionFoodAllowance ?? 0 : effectiveState.auxAlimentacao);
     if (foodAllowance > 0) {
         rows.push({
-            label: effectiveState.auxAlimentacaoProporcional && effectiveState.auxAlimentacaoDetalhe
-                ? effectiveState.auxAlimentacaoDetalhe
-                : 'AUXILIO-ALIMENTACAO',
+            label: (effectiveState.auxAlimentacaoValor !== undefined ? effectiveState.auxAlimentacaoRotulo
+                : effectiveState.auxAlimentacaoProporcional ? effectiveState.auxAlimentacaoDetalhe : undefined) || 'AUXILIO-ALIMENTACAO',
             value: foodAllowance,
             type: 'C'
         });

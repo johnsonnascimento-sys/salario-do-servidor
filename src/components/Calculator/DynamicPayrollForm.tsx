@@ -350,6 +350,7 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
                 courtConfig={courtConfig}
                 calculationReady={calculationReady}
                 update={update}
+                updateMany={updateMany}
                 renderPreset={renderPreset}
                 getPresetGrossLines={getPresetGrossLines}
                 styles={styles}

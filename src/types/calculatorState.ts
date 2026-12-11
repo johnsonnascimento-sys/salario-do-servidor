@@ -12,6 +12,7 @@ import type { CommissionIncomeTaxMemory } from '../services/agency/engine/module
 import type { CalendarDaySelection, OvertimeEntry, Rubrica, RubricaTaxDetail, SecondThirteenthMode, SubstitutionEntry } from './rubrics';
 import type { AlimonyCalculatorState, DailiesCalculatorState, GaactaCalculatorState } from './calculatorSubstates';
 import type { RemunerationModelMemory } from './remunerationModel';
+import type { BenefitValueMode } from '../services/config/benefitReference';
 
 export interface CalculatorState extends GaactaCalculatorState, AlimonyCalculatorState, DailiesCalculatorState {
   abateTetoVersion?: 1;
@@ -136,10 +137,16 @@ export interface CalculatorState extends GaactaCalculatorState, AlimonyCalculato
   rubricasTax?: Record<string, RubricaTaxDetail>;
 
   auxAlimentacao: number;
+  auxAlimentacaoModo?: BenefitValueMode;
+  auxAlimentacaoValor?: number;
+  auxAlimentacaoRotulo?: string;
   auxAlimentacaoProporcional: boolean;
   auxAlimentacaoDetalhe: string;
   auxPreEscolarQtd: number;
   cotaPreEscolar: number;
+  cotaPreEscolarModo?: BenefitValueMode;
+  auxPreEscolarTotalSalvo?: number;
+  cotaPreEscolarAplicada?: number;
   auxPreEscolarValor: number;
   auxTransporteGasto: number;
   auxTransporteValor: number; // Credit
