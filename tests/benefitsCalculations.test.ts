@@ -131,11 +131,13 @@ test('legado distingue rubricas manuais homônimas e snapshots sem linhas de res
     assert.equal((await compute(hydrateCalculatorState({ ...saved, ...explicitZero }, rows))).breakdown.auxAlimentacao, 0);
 });
 
-test('campos de benefícios enviam zero ao motor e restauram o padrão ao limpar', async () => {
+test('cartões exibem os benefícios da competência sem campos de valor', async () => {
     const agency = { slug: 'jmu', name: 'Teste', type: 'judiciary' };
     let latest: ReturnType<typeof useCalculatorResults>;
+    let changeMonth: () => void;
     function Harness() {
         const [inputs, setInputs] = useState(initialState);
+        changeMonth = () => setInputs(previous => ({ ...previous, mesRef: 'NOVEMBRO' }));
         latest = useCalculatorResults(inputs, engine, config, agency);
         return React.createElement(DynamicPayrollBenefitsSection, {
             hidden: false, state: latest.effectiveState, currentInputs: inputs, courtConfig: config,
@@ -148,20 +150,13 @@ test('campos de benefícios enviam zero ao motor e restauram o padrão ao limpar
     await act(async () => { tree = create(React.createElement(Harness)); });
     try {
         assert.equal(latest!.calculationStatus, 'ready');
-        const automatic = latest!;
-        assert.deepEqual(benefitRows(automatic.resultRows).map(row => row.value), [1000, 600]);
-        const edit = async (id: string, value: string, valueAsNumber: number) => {
-            const field = tree.root.findAllByType('input').find(node => node.props.id === id)!;
-            await act(async () => { field.props.onChange({ currentTarget: { value, valueAsNumber } }); });
-        };
-        for (const id of ['aux-alimentacao-manual', 'cota-pre-escolar-manual']) await edit(id, '0', 0);
+        assert.deepEqual(benefitRows(latest!.resultRows).map(row => row.value), [1000, 600]);
+        assert.deepEqual(tree.root.findAllByType('input').map(node => node.props.id).filter(
+            id => id === 'aux-alimentacao-manual' || id === 'cota-pre-escolar-manual'
+        ), []);
+        await act(async () => { changeMonth!(); });
         assert.equal(latest!.calculationStatus, 'ready');
-        assert.deepEqual(benefitRows(latest!.resultRows), []);
-        assert.equal(automatic.effectiveState.totalBruto - latest!.effectiveState.totalBruto, 1600);
-        assert.equal(latest!.effectiveState.pssMensal, automatic.effectiveState.pssMensal);
-        assert.equal(latest!.effectiveState.irMensal, automatic.effectiveState.irMensal);
-        for (const id of ['aux-alimentacao-manual', 'cota-pre-escolar-manual']) await edit(id, '', NaN);
-        assert.deepEqual(benefitRows(latest!.resultRows), benefitRows(automatic.resultRows));
+        assert.deepEqual(benefitRows(latest!.resultRows).map(row => row.value), [1220, 800]);
     } finally {
         act(() => tree!.unmount());
     }
