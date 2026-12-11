@@ -1,3 +1,7 @@
+## Homologação da configuração de JMU e CJF — 11/12/2026
+
+- O Item 11 registra a carga de configuração em homologação, a equivalência com os fallbacks atuais e as verificações pendentes para produção. A revisão explicita as capacidades de diárias e horas extras, a GAACTA usada na simulação desde 06/2026 e as parcelas do art. 1º da Lei nº 15.293/2025, incluindo os dois dispositivos do Veto nº 45/2025.
+
 ## Compatibilidade do cronograma de reajustes — 11/12/2026
 
 - O cronograma usa as marcações de veto gravadas na configuração. A compatibilidade provisória com o Veto nº 45/2025 da Lei nº 15.293/2025 fica restrita às parcelas legadas do PJU de julho de 2027 e julho de 2028. O simulador mantém a opção de projeção dessas parcelas.
