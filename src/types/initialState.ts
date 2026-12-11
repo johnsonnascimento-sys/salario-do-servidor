@@ -18,7 +18,7 @@ export const INITIAL_STATE: CalculatorState = {
   adicionalNoturnoIrEA: 0,
   substitutionEntries: [],
   dadosBancarios: { banco: '', agencia: '', conta: '' },
-  lotacao: 'Xa AUD Xa CJM',
+  lotacao: '',
   observacoes: '',
 
   nome: "",
