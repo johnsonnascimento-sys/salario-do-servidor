@@ -51,4 +51,6 @@ for (const [file, sql] of pending) {
   }
 }
 console.log(`Clean install: baseline (${tables} tables) + ${pending.length} newer migration(s) applied.`);
+await database.exec(read('supabase/tests/config_versioning.sql'));
+console.log('Config versioning: indexes, RPC guards and rollback verified.');
 await database.close();
