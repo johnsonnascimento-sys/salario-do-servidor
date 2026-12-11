@@ -101,7 +101,13 @@ try {
         payrollRules: { gajRate: 1.4, vrRateOnCj1: 1, irrfTopRate: 0.275 },
         historico_pss: { 2026: { teto_rgps: 8475.55,
             faixas: pssRanges.map(([min, max, rate]) => ({ min, max, rate })) } },
-        historico_ir: { 2026: 908.73 }, historico_ir_brackets: {},
+        historico_ir: { 2026: 908.73 }, historico_ir_brackets: { 2026: [
+            { min: 0, max: 2428.80, rate: 0, deduction: 0 },
+            { min: 2428.81, max: 2826.65, rate: 0.075, deduction: 182.16 },
+            { min: 2826.66, max: 3751.05, rate: 0.15, deduction: 394.16 },
+            { min: 3751.06, max: 4664.68, rate: 0.225, deduction: 675.49 },
+            { min: 4664.69, max: Infinity, rate: 0.275, deduction: 908.73 },
+        ] },
         values: { deducao_dep: 189.59, cj1_integral_base: 771.55 },
     };
     const params = { ...mapStateToAgencyParams(monthly, 'jmu', monthlyConfig), auxAlimentacao: 1860.51 };
@@ -109,16 +115,16 @@ try {
     const cents = value => Math.round(value * 100);
     assert.equal(cents(pension.baseRppsIntegral), 1622282);
     const calculated = await new AgencyCalculationEngine().calculateTotal(params);
-    assert.equal(cents(calculated.breakdown.pss), 214561);
-    assert.equal(cents(calculated.breakdown.irrf), 363014);
+    assert.equal(calculated.breakdown.pss, 2145.61);
+    assert.equal(calculated.breakdown.irrf, 3630.14);
     const mapped = mapCalculationResult(calculated);
     const presented = { ...monthly, ...mapped };
     const { resultRows: monthlyRows } = buildCalculatorResultRows(presented, monthlyConfig, 'jmu');
     const { totalGross, payrollDebits, totalNet } = getPayrollTotals(presented, monthlyRows);
     assert.deepEqual([totalGross, payrollDebits, totalNet], [20890.28, 5775.75, 15114.53]);
-    assert.equal(cents(calculated.netSalary), cents(totalNet));
-    assert.equal(cents(calculated.totalDeductions), cents(payrollDebits));
-    assert.equal(cents(calculated.netSalary + calculated.totalDeductions), cents(totalGross));
+    assert.equal(calculated.netSalary, totalNet);
+    assert.equal(calculated.totalDeductions, payrollDebits);
+    assert.equal(calculated.totalGross, totalGross);
     const monthlyTotals = { totalBruto: totalGross, totalDescontos: payrollDebits, liquido: totalNet };
     const savedMonthly = JSON.parse(JSON.stringify({
         calculator_state: buildCalculatorSnapshot(monthly, { ...mapped, ...monthlyTotals }),
@@ -145,6 +151,55 @@ try {
     assert(regressionRows.some(row => row[3] === 2145.61));
     assert(regressionRows.some(row => row[3] === 3630.14));
     downloads.splice(regressionStart);
+
+    const reconciliationCases = [
+        ['RPPS limitado e frações por rubrica', { regimePrev: 'rpc', emprestimos: 12.005, planoSaude: 15.005,
+            rubricasExtras: [{ id: 'c1', descricao: 'Crédito A', tipo: 'C', valor: 10.005 },
+                { id: 'c2', descricao: 'Crédito B', tipo: 'C', valor: 11.005 },
+                { id: 'd1', descricao: 'Desconto A', tipo: 'D', valor: 1.005 },
+                { id: 'd2', descricao: 'Desconto B', tipo: 'D', valor: 2.005 }] }],
+        ['férias e 13º', { manualFerias: true, ferias1_3: 1890.57, manualAdiant13: true,
+            adiant13Venc: 1010.13, adiant13FC: 202.71 }],
+        ['diárias separadas', { diariasQtd: 1, diariasMeiaQtd: 1, diariasDescontarAlimentacao: false,
+            diariasDescontarTransporte: false }],
+    ];
+    for (const [label, patch] of reconciliationCases) {
+        const input = { ...monthly, ...patch };
+        const config = { ...monthlyConfig, dailies: { rates: { teste: 660.13 } } };
+        const result = await new AgencyCalculationEngine().calculateTotal({
+            ...mapStateToAgencyParams(input, 'jmu', config), auxAlimentacao: 1860.51,
+        });
+        const amounts = mapCalculationResult(result);
+        const effective = { ...input, ...amounts };
+        const { resultRows: paymentRows } = buildCalculatorResultRows(effective, config, 'jmu');
+        const saved = JSON.parse(JSON.stringify({
+            snapshot: buildCalculatorSnapshot(input, amounts), rows: paymentRows,
+            totalBruto: amounts.totalBruto, totalDescontos: amounts.totalDescontos, liquido: amounts.liquido,
+        }));
+        const hydrated = hydrateCalculatorState(saved.snapshot, saved.rows);
+        const totals = getPayrollTotals(hydrated, saved.rows);
+        assert.deepEqual([saved.totalBruto, saved.totalDescontos, saved.liquido],
+            [totals.totalGross, totals.payrollDebits, totals.totalNet], label);
+        if (patch.regimePrev) assert.equal(result.breakdown.pss, 988.09);
+        if (patch.manualFerias) {
+            assert(result.breakdown.feriasConstitucional > 0, label);
+            assert(result.breakdown.gratificacaoNatalina > 0, label);
+        }
+        if (patch.diariasQtd) assert(totals.hasDailies && totals.dailiesNet > 0, label);
+        const exportInput = { ...hydrated, totalBruto: saved.totalBruto, totalDescontos: saved.totalDescontos, liquido: saved.liquido };
+        exportToPDF(exportInput, saved.rows, config);
+        exportToExcel(exportInput, saved.rows, config);
+        const pdfText = Buffer.from(await downloads[0].blob.arrayBuffer()).toString('latin1');
+        const workbook = readXlsxWorkbook(new Uint8Array(await downloads[1].blob.arrayBuffer()));
+        const brl = value => value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        for (const amount of [totals.payrollCredits, totals.payrollDebits, totals.totalNet]) {
+            assert(pdfText.includes(brl(amount)), `${label}: PDF sem ${amount}`);
+        }
+        assert(workbook.Sheets.Holerite.some(row => row[1] === (totals.hasDailies ? 'TOTAL HOLERITE' : 'TOTAL') &&
+            row[2] === totals.payrollCredits && row[3] === totals.payrollDebits), label);
+        assert(workbook.Sheets.Holerite.some(row => row[1] === 'LÍQUIDO' && row[3] === totals.totalNet), label);
+        downloads.splice(0);
+    }
     const state = { ...INITIAL_STATE, nome: 'VALIDACAO DE EXPORTACAO', mesRef: 'NOVEMBRO', anoRef: 2026,
         totalBruto: 1350, totalDescontos: 125, liquido: 1225,
         observacoes: 'AÇÃO & PREVIDÊNCIA <13º> "REFERÊNCIA"',

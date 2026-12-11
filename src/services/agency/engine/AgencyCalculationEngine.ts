@@ -41,6 +41,11 @@ import { applyCommissionProfile } from './modules/commissionContext';
 import { resolveEffectiveConstitutionalCeiling } from '../../config/constitutionalCeiling';
 import { calculateOccupationalPayEntries } from './modules/occupationalPayCalculations';
 import { calculateGecc } from './modules/geccCalculations';
+import { toCurrencyCents } from '../../../utils/calculations';
+
+const sumPostedCents = (values: Array<number | undefined>) =>
+    values.reduce<number>((sum, value) => sum + (value && value > 0 ? toCurrencyCents(value) : 0), 0);
+const postedAmount = (value: number) => toCurrencyCents(value) / 100;
 
 const calculateRubricasTotals = (rubricas: Array<{ tipo?: string; valor?: number }> = []) => {
     return rubricas.reduce(
@@ -211,15 +216,41 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
             }
         }
 
-        const totalDeductions = deductions.total + (abateTeto?.amount || 0) + benefits.auxTransporteDebito +
-            (params.discounts || 0) + (params.otherDeductions || 0) +
-            vacation.irFerias + vacation.descontoAntecipacao + (vacation.originWithholding ?? 0) + thirteenth.pss13 + (thirteenth.inss13 ?? 0) + thirteenth.funpresp13 +
-            thirteenth.ir13 + thirteenth.primeiraParcelaDesconto + rubricasTotals.debitos;
+        // Tax bases retain their existing precision. Each posted payroll line
+        // contributes its rounded cents, including separately paid installments.
+        const ledger = thirteenth.thirteenthMemory;
+        const advances = ledger?.advances.map(entry => entry.amount) ?? [];
+        const installments = ledger
+            ? [...advances, ...ledger.secondEntries.map(entry => entry.amount)]
+            : [thirteenth.adiant13Venc, thirteenth.adiant13FC, thirteenth.segunda13Venc, thirteenth.segunda13FC];
+        const credits = sumPostedCents([
+            baseComponents.vencimento, baseComponents.gaj, baseComponents.funcaoValor, baseComponents.originRemuneration,
+            baseComponents.aqTitulo, baseComponents.aqTreino, baseComponents.gratEspecifica,
+            baseComponents.vpniLei, baseComponents.vpniDecisao, baseComponents.ats,
+            abonoPerm, benefits.auxAlimentacao, benefits.auxPreEscolar, benefits.auxTransporte,
+            vacation.value, ...installments, thirteenth.abono13, dailies.valor,
+            ...deductions.overtimeCalculatedEntries.map(entry => entry.heTotal),
+            ...deductions.nightShiftCalculatedEntries.map(entry => entry.valorBruto),
+            ...deductions.substitutionCalculatedEntries.map(entry => entry.total),
+            leaves.historical, leaves.bage, gaactaResult.valor, transportIndemnity.amount,
+            deductions.geccMemory?.mensalAmount ?? gecc.amount, deductions.geccMemory?.eaAmount,
+            ...occupationalPays.map(pay => pay.amount),
+            ...(params.rubricasExtras ?? []).filter(row => row.tipo === 'C').map(row => row.valor),
+        ]);
+        const debits = sumPostedCents([
+            deductions.pss, deductions.inss, deductions.pssEA, deductions.funpresp, deductions.funprespEA,
+            deductions.irrf, deductions.irEA, abateTeto?.amount, benefits.auxTransporteDebito,
+            params.discounts, params.otherDeductions, vacation.irFerias, vacation.descontoAntecipacao, vacation.originWithholding,
+            thirteenth.pss13, thirteenth.inss13, thirteenth.funpresp13, thirteenth.ir13,
+            ...(ledger ? (ledger.secondSelected ? advances : []) : [thirteenth.primeiraParcelaDesconto]),
+            ...(params.rubricasExtras ?? []).filter(row => row.tipo === 'D').map(row => row.valor),
+        ]);
 
         // 6. Retornar Resultado Completo
         return {
-            netSalary: totalGross - totalDeductions,
-            totalDeductions: totalDeductions,
+            netSalary: (credits - debits) / 100,
+            totalGross: credits / 100,
+            totalDeductions: debits / 100,
             totalBenefits: benefits.auxAlimentacao + benefits.auxPreEscolar +
                 benefits.auxTransporte + dailies.valor + compensatoryLeave + gaactaResult.valor + transportIndemnity.amount,
             pensionMemory: params.commissionProfile ? undefined : { mensal: deductions.pensionMemory, thirteenth: thirteenth.pensionMemory,
@@ -231,8 +262,8 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
                 geccMemory: deductions.geccMemory,
                 abateTeto,
                 // Componentes Base Individuais
-                vencimento: baseComponents.vencimento,
-                gaj: baseComponents.gaj,
+                vencimento: postedAmount(baseComponents.vencimento),
+                gaj: postedAmount(baseComponents.gaj),
                 remunerationModel: baseComponents.remunerationModel,
                 funcaoValor: baseComponents.funcaoValor,
                 originRemuneration: baseComponents.originRemuneration,
@@ -240,8 +271,8 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
                 rgpsMemory: deductions.rgpsMemory,
                 rgpsThirteenthMemory: thirteenth.rgpsMemory,
                 commissionIncomeTax: [deductions.incomeTaxMemory, vacation.incomeTaxMemory, thirteenth.incomeTaxMemory].filter(Boolean),
-                aqTitulo: baseComponents.aqTitulo,
-                aqTreino: baseComponents.aqTreino,
+                aqTitulo: postedAmount(baseComponents.aqTitulo),
+                aqTreino: postedAmount(baseComponents.aqTreino),
                 gratEspecifica: baseComponents.gratEspecifica,
                 vpniLei: baseComponents.vpniLei,
                 vpniDecisao: baseComponents.vpniDecisao,
@@ -252,10 +283,10 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
                 abono: abonoPerm,
 
                 // DeduÃ§Ãµes
-                pss: deductions.pss,
+                pss: postedAmount(deductions.pss),
                 inss: deductions.inss,
                 pssEA: deductions.pssEA,
-                irrf: deductions.irrf,
+                irrf: postedAmount(deductions.irrf),
                 irEA: deductions.irEA,
                 irEaMemory: deductions.irEaMemory,
                 irEaEntryTax: deductions.irEaEntryTax,
