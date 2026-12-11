@@ -205,6 +205,24 @@ O ambiente de instalação limpa (Item 08) é pré-requisito para ensaiar e vali
 **Aceite:** A execução sequencial de todas as migrations de `supabase/migrations/` conclui sem erro de relação, função, extensão ou role inexistente tanto na instância limpa de `@electric-sql/pglite` (com bootstrap de teste `auth` + `storage` + roles) quanto no Supabase local/Postgres compatível (e em banco vazio de homologação), comportando-se como no-op seguro sobre banco já provisionado.  
 **Cuidados / Recuperação:** Nunca versionar stubs de `auth.*` ou `storage.*` dentro de `supabase/migrations/` (mantê-los restritos ao harness de teste) nem incluir dados de produção ou reabrir permissões `anon`/`authenticated` de escrita; registrar o tempo deste ensaio para recalibrar o prazo da Etapa 3.
 
+#### Registro de progresso — Item 08
+
+**11/12/2026 · Em andamento.** Cadeia histórica de `47fa618` (51 arquivos em ordem lexicográfica, parada no primeiro erro) e baseline do PR #15 (`783b0b4`). Ensaios isolados em memória com Node `v24.24.0` e PGlite `0.6.2` (PostgreSQL reportado `19.0`). Cada cenário da cadeia começou em um banco novo. As durações incluem a inicialização do banco.
+
+| Cenário | Aplicadas | Duração | Primeiro erro |
+| --- | ---: | ---: | --- |
+| PGlite vazio | 0/51 | 1,22 s | `20260117_site_settings.sql`, schema `auth` ausente (`3F000`). |
+| Bootstrap de teste com `auth`, `storage`, roles e `pgcrypto`, SQL bruto | 1/51 | 0,93 s | `20260305_user_area_auth_and_payslips.sql`, BOM UTF-8 inicial (`42601`). |
+| Bootstrap e remoção do BOM em memória | 4/51 | 1,47 s | `20260306_security_hardening_admin_and_config_policies.sql`, `public.courts` ausente (`42P01`). |
+| Cenário anterior com `courts (slug text PRIMARY KEY)` | 4/51 | 0,92 s | Mesma migration, `public.global_config` ausente (`42P01`). |
+| Cenário anterior com DDL de `*_config` extraído de `MANUAL_MIGRATE.sql`, sem carga de dados ou políticas de desenvolvimento | 8/51 | 0,92 s | `20261029_review_pju_adjustment_status.sql`, nenhuma versão ativa de `PJU/adjustment_schedule` (`P0001`). |
+
+O inventário também encontrou cinco prefixos repetidos (`20260306`, `20261106`, `20261110`, `20261114` e `20261124`). A execução direta no PGlite percorreu nomes de arquivos, sem validar o registro de versões pela CLI do Supabase.
+
+**Baseline estrutural.** Conforme a decisão registrada em 10/12/2026, o PR #15 usa `supabase/baseline/20261210_public_schema.sql`, extraído em leitura do catálogo de produção, e o bootstrap de teste `tests/fixtures/supabase-bootstrap.sql`. `npm run test:clean-install` passou em 11,54 s, com 18 tabelas, 21 funções, 43 índices, 29 políticas, 7 gatilhos, RLS habilitada nas tabelas públicas e a checagem de concessões de escrita a `anon` aprovada. Havia **zero migrations posteriores** ao corte `20261210004500`. O tempo mede o ensaio do baseline, incluindo a execução do comando, e os tempos da tabela medem tentativas interrompidas.
+
+O aceite permanece aberto. Falta definir o provisionamento dos dados iniciais exigidos pela cadeia histórica ou formalizar o baseline como caminho de instalação. Depois, validar o registro de versões, a instalação e a reaplicação em ambiente Supabase/PostgreSQL descartável e em homologação, com duas sessões e RLS efetiva. O ensaio desta sessão usou apenas PGlite local, sem dados de produção.
+
 ### 09 · Blindar unicidade de versões ativas e RPCs de versionamento no Postgres — Alta
 
 - **Dependência:** Item 08 (ambiente limpo e multi-sessão pronto para ensaio).

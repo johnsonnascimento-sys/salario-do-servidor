@@ -1,3 +1,7 @@
+## Ensaio de instalação limpa do banco — 11/12/2026
+
+- O comando `npm run test:clean-install` aplica em PGlite o bootstrap de teste e o baseline estrutural, verifica o catálogo e carrega as migrations posteriores ao corte. O item 08 do plano registra os resultados do baseline e da tentativa de reexecutar a cadeia histórica em banco vazio.
+
 ## Fechamento da folha em centavos — 11/12/2026
 
 - O motor arredonda cada rubrica publicada ao centavo mais próximo e soma esses valores para obter bruto, descontos e líquido. O hook repassa os totais do motor. Diárias entram no consolidado pelo líquido da apuração própria.
