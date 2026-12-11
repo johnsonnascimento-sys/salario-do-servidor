@@ -13,6 +13,8 @@ CREATE SCHEMA IF NOT EXISTS auth;
 CREATE SCHEMA IF NOT EXISTS storage;
 CREATE SCHEMA IF NOT EXISTS extensions;
 GRANT USAGE ON SCHEMA auth, storage, public TO anon, authenticated, service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated, service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT EXECUTE ON FUNCTIONS TO anon, authenticated, service_role;
 
 CREATE TABLE IF NOT EXISTS auth.users (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -21,7 +23,9 @@ CREATE TABLE IF NOT EXISTS auth.users (
   raw_app_meta_data jsonb DEFAULT '{}'::jsonb,
   encrypted_password text,
   created_at timestamptz DEFAULT now(),
-  updated_at timestamptz DEFAULT now()
+  updated_at timestamptz DEFAULT now(),
+  deleted_at timestamptz,
+  banned_until timestamptz
 );
 CREATE TABLE IF NOT EXISTS auth.mfa_factors (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

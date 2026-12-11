@@ -1,0 +1,34 @@
+BEGIN;
+
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND NOT rowsecurity)
+    OR has_table_privilege('anon', 'public.global_config', 'INSERT,UPDATE,DELETE,TRUNCATE')
+    OR has_function_privilege('anon', 'public.admin_list_users()', 'EXECUTE')
+    OR NOT has_function_privilege('supabase_auth_admin', 'public.hook_before_user_created(jsonb)', 'EXECUTE')
+    OR (SELECT count(*) FROM pg_policies WHERE schemaname = 'storage' AND tablename = 'objects'
+        AND policyname IN ('assets_qrcodes_admin_select', 'assets_qrcodes_admin_insert',
+                           'assets_qrcodes_admin_update', 'assets_qrcodes_admin_delete')) <> 4
+    OR NOT EXISTS (SELECT 1 FROM storage.buckets WHERE id = 'assets' AND public AND file_size_limit = 2097152)
+  THEN
+    RAISE EXCEPTION 'Falha nas verificações do baseline';
+  END IF;
+END;
+$$;
+
+INSERT INTO public.global_config (config_key, config_value, valid_from)
+VALUES ('baseline_install_test', '{}', '2000-01-01');
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims', '{"role":"authenticated","aal":"aal1"}', true);
+DO $$
+BEGIN
+  IF public.is_admin_user() OR NOT EXISTS (SELECT 1 FROM public.global_config WHERE config_key = 'baseline_install_test') THEN
+    RAISE EXCEPTION 'A leitura pública ou a guarda administrativa falhou';
+  END IF;
+  UPDATE public.global_config SET config_value = '{"changed":true}' WHERE config_key = 'baseline_install_test';
+  IF FOUND THEN
+    RAISE EXCEPTION 'Escrita indevida em global_config';
+  END IF;
+END;
+$$;
+ROLLBACK;

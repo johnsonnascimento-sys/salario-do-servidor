@@ -1,12 +1,12 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { installationMigrations } from './prepare-supabase-install.mjs';
 
 // Clean-install rehearsal: test bootstrap (auth/storage/roles) + public schema baseline
 // + every migration newer than the baseline. In-memory PostgreSQL only: no remote client.
 // Older migrations are history of the live database: they depend on data seeded by hand
 // and are intentionally NOT replayed (see supabase/baseline/README.md).
-const BASELINE_CUTOFF = '20261210004500';
 const moduleIndex = process.argv.indexOf('--pglite');
 const moduleName = moduleIndex < 0 ? '@electric-sql/pglite' : pathToFileURL(resolve(process.argv[moduleIndex + 1])).href;
 const { PGlite } = await import(moduleName);
@@ -15,8 +15,13 @@ const { uuid_ossp } = await import('@electric-sql/pglite/contrib/uuid_ossp');
 
 const read = path => readFileSync(path, 'utf8').replace(/^\uFEFF/, '');
 const database = new PGlite({ extensions: { pgcrypto, uuid_ossp } });
-for (const file of ['tests/fixtures/supabase-bootstrap.sql', 'supabase/baseline/20261210_public_schema.sql']) {
-  try { await database.exec(read(file)); } catch (error) { console.error(`Clean install failed at ${file}: ${error.message}`); process.exit(1); }
+await database.exec(read('tests/fixtures/supabase-bootstrap.sql'));
+const [[baselineName, baselineSql], ...pending] = installationMigrations();
+try {
+  await database.exec(`BEGIN;\n${baselineSql}\nCOMMIT;`);
+} catch (error) {
+  console.error(`Clean install failed at ${baselineName}: ${error.message}`);
+  process.exit(1);
 }
 
 const count = async sql => (await database.query(sql)).rows[0].n;
@@ -36,14 +41,14 @@ const withoutRls = await database.query("SELECT relname FROM pg_class c JOIN pg_
 if (withoutRls.rows.length) throw new Error(`Tables without RLS: ${withoutRls.rows.map(row => row.relname).join(', ')}`);
 const anonWrites = await database.query("SELECT table_name, privilege_type FROM information_schema.role_table_grants WHERE table_schema = 'public' AND grantee = 'anon' AND privilege_type IN ('INSERT', 'UPDATE', 'DELETE', 'TRUNCATE')");
 if (anonWrites.rows.length) throw new Error(`anon has write privileges: ${JSON.stringify(anonWrites.rows)}`);
-const pending = readdirSync('supabase/migrations')
-  .filter(name => name.endsWith('.sql') && name.slice(0, name.indexOf('_')) > BASELINE_CUTOFF).sort();
-for (const file of pending) {
+await database.exec(read('supabase/tests/baseline_install.sql'));
+for (const [file, sql] of pending) {
   try {
-    await database.exec(read(`supabase/migrations/${file}`));
+    await database.exec(sql);
   } catch (error) {
     console.error(`Clean install failed at ${file}: ${error.message}`);
     process.exit(1);
   }
 }
 console.log(`Clean install: baseline (${tables} tables) + ${pending.length} newer migration(s) applied.`);
+await database.close();
