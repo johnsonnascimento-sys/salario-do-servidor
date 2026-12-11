@@ -1,13 +1,14 @@
 import React from 'react';
 import { CalculatorState, CourtConfig } from '../../types';
 import { formatCurrency } from '../../utils/calculations';
+import { toReferenceMonthIndex } from '../../utils/referenceDateUtils';
 import { BenefitHelp, type BenefitHelpKind } from './BenefitHelp';
 import { CalculatorCardHeading } from './CalculatorCardHeading';
 import { PreschoolCard } from './cards/PreschoolCard';
 import { PresetGrossSummary } from './PresetGrossSummary';
 import { PresetGrossLine, PresetInstance } from './dynamicPayrollForm.helpers';
 import { calculatorTargetClass } from './hooks/useCalculatorTargetFocus';
-import { resolveBenefitValueMode } from '../../services/config/benefitReference';
+import { resolveBenefitReference, resolveBenefitValueMode } from '../../services/config/benefitReference';
 
 const FIXED_BENEFITS: Array<PresetInstance & { title: string; helpKind: BenefitHelpKind }> = [
     { key: 'aux-transporte-fixed', presetId: 'aux_transporte', title: 'Auxílio-transporte', helpKind: 'transport' },
@@ -27,15 +28,16 @@ interface DynamicPayrollBenefitsSectionProps {
     styles: any;
 }
 
-function BenefitAmountInput({ id, label, value, onChange, styles }: {
+function BenefitAmountInput({ id, label, value, onChange, styles, needsAmount = false }: {
     id: string; label: string; value?: number; onChange: (value: number | undefined) => void;
     styles: { label: string; input: string };
+    needsAmount?: boolean;
 }) {
-    return (
+    const field = (
         <div className="w-full max-w-xs">
             <label htmlFor={id} className={styles.label}>{label}</label>
             <input id={id} type="number" min="0" step="0.01" inputMode="decimal"
-                className={styles.input} value={value ?? ''} placeholder="Padrão da competência"
+                className={styles.input} value={value ?? ''}
                 aria-describedby={`${id}-ajuda`} onChange={event => {
                     if (event.currentTarget.value === '') onChange(undefined);
                     else if (Number.isFinite(event.currentTarget.valueAsNumber) && event.currentTarget.valueAsNumber >= 0) {
@@ -44,10 +46,28 @@ function BenefitAmountInput({ id, label, value, onChange, styles }: {
                 }}
             />
             <p id={`${id}-ajuda`} className="mt-1 text-body-xs text-neutral-600 dark:text-neutral-400">
-                Deixe em branco para usar o padrão da competência. Digite 0 para zerar.
+                {needsAmount
+                    ? 'Informe o valor devido nesta folha.'
+                    : 'Apague o valor para voltar à seleção automática. Digite 0 para zerar.'}
             </p>
         </div>
     );
+    if (needsAmount) return field;
+
+    return (
+        <details>
+            <summary className="w-fit cursor-pointer text-body-xs font-semibold text-neutral-600 underline dark:text-neutral-300">
+                Alterar valor
+            </summary>
+            <div className="mt-2">{field}</div>
+        </details>
+    );
+}
+
+function hasFoodAllowanceReference(config: CourtConfig, { anoRef, mesRef }: CalculatorState) {
+    const month = toReferenceMonthIndex(mesRef);
+    const competence = month ? `${anoRef}-${String(month).padStart(2, '0')}` : undefined;
+    return resolveBenefitReference(config, competence).food > 0;
 }
 
 export const DynamicPayrollBenefitsSection: React.FC<DynamicPayrollBenefitsSectionProps> = ({
@@ -102,18 +122,18 @@ export const DynamicPayrollBenefitsSection: React.FC<DynamicPayrollBenefitsSecti
                 </CalculatorCardHeading>
                 {instance.presetId === 'pre_escolar' ? (
                     <>
-                        <BenefitAmountInput id="cota-pre-escolar-manual" label="Cota pré-escolar por dependente (R$)"
-                            value={resolveBenefitValueMode(currentInputs.cotaPreEscolarModo, currentInputs.cotaPreEscolar) === 'manual'
-                                ? currentInputs.cotaPreEscolar : undefined}
-                            onChange={value => updateMany({ cotaPreEscolar: value ?? 0,
-                                cotaPreEscolarModo: value === undefined ? 'auto' : 'manual', auxPreEscolarTotalSalvo: undefined })}
-                            styles={styles}
-                        />
                         <PreschoolCard
                             dependents={currentInputs.auxPreEscolarQtd}
                             onDependentsChange={quantity => updateMany({ auxPreEscolarQtd: quantity, auxPreEscolarTotalSalvo: undefined })}
                             quota={calculationReady ? state.cotaPreEscolarAplicada : undefined}
                             total={calculationReady ? state.auxPreEscolarValor : undefined}
+                            styles={styles}
+                        />
+                        <BenefitAmountInput id="cota-pre-escolar-manual" label="Cota pré-escolar por dependente (R$)"
+                            value={resolveBenefitValueMode(currentInputs.cotaPreEscolarModo, currentInputs.cotaPreEscolar) === 'manual'
+                                ? currentInputs.cotaPreEscolar : undefined}
+                            onChange={value => updateMany({ cotaPreEscolar: value ?? 0,
+                                cotaPreEscolarModo: value === undefined ? 'auto' : 'manual', auxPreEscolarTotalSalvo: undefined })}
                             styles={styles}
                         />
                     </>
@@ -152,14 +172,6 @@ export const DynamicPayrollBenefitsSection: React.FC<DynamicPayrollBenefitsSecti
             )}
             {(!state.commissionProfile || state.commissionProfile.receivesFoodAllowance) && (
                 <>
-                    <BenefitAmountInput id="aux-alimentacao-manual" label="Auxílio-alimentação (R$)"
-                        value={resolveBenefitValueMode(currentInputs.auxAlimentacaoModo, currentInputs.auxAlimentacao) === 'manual'
-                            ? currentInputs.auxAlimentacao : undefined}
-                        onChange={value => updateMany({ auxAlimentacao: value ?? 0,
-                            auxAlimentacaoModo: value === undefined ? 'auto' : 'manual',
-                            auxAlimentacaoProporcional: false, auxAlimentacaoDetalhe: '' })}
-                        styles={styles}
-                    />
                     <dl className="space-y-2 text-body-xs">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <dt className="text-neutral-600 dark:text-neutral-300">
@@ -170,6 +182,16 @@ export const DynamicPayrollBenefitsSection: React.FC<DynamicPayrollBenefitsSecti
                             </dd>
                         </div>
                     </dl>
+                    <BenefitAmountInput id="aux-alimentacao-manual" label="Auxílio-alimentação (R$)"
+                        value={resolveBenefitValueMode(currentInputs.auxAlimentacaoModo, currentInputs.auxAlimentacao) === 'manual'
+                            ? currentInputs.auxAlimentacao : undefined}
+                        onChange={value => updateMany({ auxAlimentacao: value ?? 0,
+                            auxAlimentacaoModo: value === undefined ? 'auto' : 'manual',
+                            auxAlimentacaoProporcional: false, auxAlimentacaoDetalhe: '' })}
+                        styles={styles}
+                        needsAmount={Boolean(state.commissionProfile?.receivesFoodAllowance)
+                            && !hasFoodAllowanceReference(courtConfig, currentInputs)}
+                    />
                 </>
             )}
         </section>
