@@ -26,7 +26,6 @@ const monthLabelByNumber = (monthNumber: number) => getMonthLabel(Math.max(0, Ma
 
 const PJU_CAREER_LAW = 'https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/lei/l11416.htm';
 const PJU_2026_ADJUSTMENT_LAW = 'https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15293.htm';
-const PJU_VETO_SOURCE = 'https://www.congressonacional.leg.br/materias/vetos/-/veto/detalhe/17869';
 const isOfficialLink = (source?: string): source is string => Boolean(source && /^https:\/\//i.test(source));
 const formatScheduleDate = (date: string) => date.split('-').reverse().join('/');
 // The date identifies the legacy PJU entry for citation. The schedule still selects the table.
@@ -242,7 +241,8 @@ export const GlobalSettings: React.FC<GlobalSettingsProps> = ({
     const beforePjuAdjustment = pjuAdjustmentReference && compareReferencePoints(clampedReference, pjuAdjustmentReference) < 0;
     const scheduleSource = currentScheduleEntry?.status_source;
     const normativeSource = isOfficialLink(scheduleSource) ? scheduleSource : undefined;
-    const vetoSource = normativeSource ?? (isPju ? PJU_VETO_SOURCE : undefined);
+    const vetoEntry = projectionApplied ? currentScheduleEntry : vetoedSchedules[0];
+    const vetoHeading = (vetoEntry?.vetoed ? vetoEntry.veto_reference : undefined) ?? 'Projeção de reajuste salarial';
     const selectedCompetence = `${String(clampedReference.month).padStart(2, '0')}/${clampedReference.year}`;
 
     return (
@@ -254,7 +254,7 @@ export const GlobalSettings: React.FC<GlobalSettingsProps> = ({
                         <p>
                             A tabela salarial inclui uma <strong>projeção de reajuste</strong>{currentScheduleDate && ` com efeitos simulados a partir de ${formatScheduleDate(currentScheduleDate)}`}.
                             {currentScheduleEntry?.vetoed && ' A parcela integra um cenário de eventual derrubada do veto.'}
-                            {currentScheduleEntry?.vetoed && vetoSource && <> <a className="underline" href={vetoSource} target="_blank" rel="noreferrer">{isPju ? 'Veto nº 45/2025' : 'Fonte do veto'}</a>.</>}
+                            {currentScheduleEntry?.vetoed && normativeSource && <> <a className="underline" href={normativeSource} target="_blank" rel="noreferrer">{currentScheduleEntry.veto_reference ?? 'Fonte do veto'}</a>.</>}
                         </p>
                     ) : pjuAdjustment && currentScheduleEntry === pjuAdjustment ? (
                         <p>
@@ -313,7 +313,7 @@ export const GlobalSettings: React.FC<GlobalSettingsProps> = ({
                         <Scale className="w-5 h-5 text-warning-700 dark:text-warning-300 shrink-0 mt-0.5" aria-hidden="true" />
                         <div className="space-y-1">
                             <h4 className="text-body-sm font-bold text-warning-900 dark:text-warning-200">
-                                {isPju ? 'Veto nº 45/2025 (Lei nº 15.293/2025)' : 'Projeção de reajuste salarial'}
+                                {vetoHeading}
                             </h4>
                             <p className="text-body-xs text-warning-800 dark:text-warning-200/90 leading-relaxed">
                                 {showProjectionControl
