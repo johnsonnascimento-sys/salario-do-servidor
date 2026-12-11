@@ -163,6 +163,12 @@ A revisão especializada foi favorável. A validação cobriu os três modos de 
 **Aceite:** Teste de integração ponta a ponta (motor → `buildCalculatorResultRows` → `getPayrollTotals` → `buildCalculatorSnapshot` + `hydrateCalculatorState` → `exportToPDF` e `exportToExcel`) comprova igualdade exata em centavos para `totalBruto`, `totalDescontos` e `liquido`, com `npm run test:exports` e `npm run test:all` verdes.  
 **Cuidados / Recuperação:** Após o primeiro ensaio dos casos de arredondamento, recalibrar a estimativa de esforço da Etapa 2 caso algum caso homologado exija revisão normativa.
 
+#### Registro de progresso — Item 06
+
+A regressão anonimizada da folha mensal da JMU de novembro/2026 reconstrói a base de RPPS de R$ 16.222,82 com vencimento, GAJ, AQ de pós-graduação e VPNI, sem função comissionada nem AQ de treinamento. Com os limites inferiores da tabela de 2026 cadastrados no repositório, a contribuição integral é R$ 2.145,6093 e arredonda para os R$ 2.145,61 observados. A apuração de IR mensal reproduz R$ 3.630,14. O recorte exclui 13º e descontos pessoais.
+
+O teste de exportações compara os valores em centavos no motor, nas rubricas, no snapshot reaberto, no PDF e no XLSX. O caso não sustenta a adoção de truncamento. Continua pendente definir a política geral e eliminar a recomposição de totais no hook para os demais cenários.
+
 ### 07 · Unificar semântica da borda `validTo` nas tabelas de IR — Média-Alta
 
 - **Localização:** `src/services/config/monthlyRule.ts` (linhas 17–19), `src/services/agency/engine/modules/irEaCalculations.ts` (linhas 76–77), `src/services/agency/engine/payrollIncomeTax.ts` (linha 29), `src/services/agency/engine/modules/deductionsCalculations.ts` (linha 69) e `supabase/migrations/20261106_version_ir_ea_tables.sql` (linha 33).

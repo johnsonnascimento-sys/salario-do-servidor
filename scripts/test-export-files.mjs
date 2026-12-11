@@ -78,6 +78,73 @@ const server = await createServer({ configFile: false,
 try {
     const { INITIAL_STATE } = await server.ssrLoadModule('/src/types.ts');
     const { exportToPDF, exportToExcel } = await server.ssrLoadModule('/src/services/exportService.ts');
+    const { AgencyCalculationEngine } = await server.ssrLoadModule('/src/services/agency/engine/AgencyCalculationEngine.ts');
+    const { mapStateToAgencyParams } = await server.ssrLoadModule('/src/services/agency/adapters/stateToParams.ts');
+    const { calculateMonthlyPensionContext } = await server.ssrLoadModule('/src/services/agency/engine/modules/pensionContext.ts');
+    const { mapCalculationResult } = await server.ssrLoadModule('/src/utils/mapCalculationResult.ts');
+    const { buildCalculatorResultRows } = await server.ssrLoadModule('/src/utils/calculatorResultRows.ts');
+    const { buildCalculatorSnapshot, hydrateCalculatorState } = await server.ssrLoadModule('/src/utils/calculatorState.ts');
+    const { getPayrollTotals } = await server.ssrLoadModule('/src/utils/payrollPresentation.ts');
+
+    // JMU, novembro de 2026: recorte das rubricas mensais, sem 13º ou descontos pessoais.
+    const monthly = { ...INITIAL_STATE, nome: '', mesRef: 'NOVEMBRO', anoRef: 2026,
+        cargo: 'teste', padrao: 'A1', funcao: 'fc1', periodo: 1, tabelaPSS: '2026', tabelaIR: '2026',
+        regimePrev: 'antigo', dependentes: 2, pssSobreFC: false,
+        aqTituloVR: 1, aqTreinoVR: 0.4, vpni_lei: 771.55 };
+    const pssRanges = [
+        [0, 1621, 0.075], [1621.01, 2902.84, 0.09], [2902.85, 4354.27, 0.12],
+        [4354.28, 8475.55, 0.14], [8475.56, 14514.30, 0.145], [14514.31, 29028.58, 0.165],
+    ];
+    const monthlyConfig = { orgSlug: 'jmu', powerName: 'PJU',
+        bases: { salario: { teste: { A1: 6116.55 } }, funcoes: { fc1: 2498.33, cj1: 771.55 } },
+        careerCatalog: { noFunctionCode: '0', noFunctionLabel: 'Sem função', cargoLabels: {} },
+        payrollRules: { gajRate: 1.4, vrRateOnCj1: 1, irrfTopRate: 0.275 },
+        historico_pss: { 2026: { teto_rgps: 8475.55,
+            faixas: pssRanges.map(([min, max, rate]) => ({ min, max, rate })) } },
+        historico_ir: { 2026: 908.73 }, historico_ir_brackets: {},
+        values: { deducao_dep: 189.59, cj1_integral_base: 771.55 },
+    };
+    const params = { ...mapStateToAgencyParams(monthly, 'jmu', monthlyConfig), auxAlimentacao: 1860.51 };
+    const pension = await calculateMonthlyPensionContext(params);
+    const cents = value => Math.round(value * 100);
+    assert.equal(cents(pension.baseRppsIntegral), 1622282);
+    const calculated = await new AgencyCalculationEngine().calculateTotal(params);
+    assert.equal(cents(calculated.breakdown.pss), 214561);
+    assert.equal(cents(calculated.breakdown.irrf), 363014);
+    const mapped = mapCalculationResult(calculated);
+    const presented = { ...monthly, ...mapped };
+    const { resultRows: monthlyRows } = buildCalculatorResultRows(presented, monthlyConfig, 'jmu');
+    const { totalGross, payrollDebits, totalNet } = getPayrollTotals(presented, monthlyRows);
+    assert.deepEqual([totalGross, payrollDebits, totalNet], [20890.28, 5775.75, 15114.53]);
+    assert.equal(cents(calculated.netSalary), cents(totalNet));
+    assert.equal(cents(calculated.totalDeductions), cents(payrollDebits));
+    assert.equal(cents(calculated.netSalary + calculated.totalDeductions), cents(totalGross));
+    const monthlyTotals = { totalBruto: totalGross, totalDescontos: payrollDebits, liquido: totalNet };
+    const savedMonthly = JSON.parse(JSON.stringify({
+        calculator_state: buildCalculatorSnapshot(monthly, { ...mapped, ...monthlyTotals }),
+        result_rows: monthlyRows,
+        total_bruto: totalGross, total_descontos: payrollDebits, liquido: totalNet,
+    }));
+    const reopened = hydrateCalculatorState(savedMonthly.calculator_state, savedMonthly.result_rows);
+    const reopenedTotals = getPayrollTotals(reopened, savedMonthly.result_rows);
+    assert.deepEqual([reopenedTotals.totalGross, reopenedTotals.payrollDebits, reopenedTotals.totalNet],
+        [totalGross, payrollDebits, totalNet]);
+    const regressionStart = downloads.length;
+    const exportState = { ...reopened, totalBruto: savedMonthly.total_bruto,
+        totalDescontos: savedMonthly.total_descontos, liquido: savedMonthly.liquido };
+    exportToPDF(exportState, savedMonthly.result_rows, monthlyConfig);
+    exportToExcel(exportState, savedMonthly.result_rows, monthlyConfig);
+    const regressionPdf = Buffer.from(await downloads[regressionStart].blob.arrayBuffer()).toString('latin1');
+    for (const amount of ['2.145,61', '3.630,14', '20.890,28', '5.775,75', '15.114,53']) {
+        assert(regressionPdf.includes(amount), `JMU PDF missing ${amount}`);
+    }
+    const regressionXlsx = readXlsxWorkbook(new Uint8Array(await downloads[regressionStart + 1].blob.arrayBuffer()));
+    const regressionRows = regressionXlsx.Sheets.Holerite;
+    assert(regressionRows.some(row => row[1] === 'TOTAL' && row[2] === totalGross && row[3] === payrollDebits));
+    assert(regressionRows.some(row => row[1] === 'LÍQUIDO' && row[3] === totalNet));
+    assert(regressionRows.some(row => row[3] === 2145.61));
+    assert(regressionRows.some(row => row[3] === 3630.14));
+    downloads.splice(regressionStart);
     const state = { ...INITIAL_STATE, nome: 'VALIDACAO DE EXPORTACAO', mesRef: 'NOVEMBRO', anoRef: 2026,
         totalBruto: 1350, totalDescontos: 125, liquido: 1225,
         observacoes: 'AÇÃO & PREVIDÊNCIA <13º> "REFERÊNCIA"',
