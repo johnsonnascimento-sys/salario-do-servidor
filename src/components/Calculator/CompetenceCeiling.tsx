@@ -14,7 +14,7 @@ export function CompetenceCeiling({ config, year, month }: { config: CeilingConf
     const linkClass = 'font-semibold text-brand-blue underline decoration-brand-blue/40 hover:decoration-brand-blue dark:text-brand-sky dark:decoration-brand-sky/40 dark:hover:decoration-brand-sky';
 
     return (
-        <div className="mt-3.5 space-y-1.5 rounded-xl border border-neutral-200/80 bg-neutral-50/90 px-3.5 py-2.5 dark:border-neutral-800 dark:bg-neutral-800/50">
+        <div className="mt-2 space-y-1.5">
             <p className={lineClass} aria-live="polite">{federal ? <>
                 Teto federal de referência <strong className="font-mono tabular-nums text-brand-ink dark:text-white">{formatCurrency(federal.amount)}</strong>
                 {' · '}
