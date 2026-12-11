@@ -3,7 +3,7 @@
 **Data:** 10/12/2026  
 **Baseline de código:** commit `7e0f533` (`refactor(normas): consolidar trfs em cjf e separar escopo global e federal`)  
 **Revisão do plano:** revisão pós-auditoria Codex sobre o commit `0e4dbc2`  
-**Estado:** Em andamento — 3 de 5 etapas concluídas (`10/17` itens). As Etapas 1 a 3 foram concluídas, com a exceção operacional do Item 02.
+**Estado:** Em andamento — 3 de 5 etapas concluídas (`11/17` itens). As Etapas 1 a 3 foram concluídas, com a exceção operacional do Item 02.
 
 Este documento organiza, por ordem de retorno e dependência, as ações recomendadas após a revisão técnica do repositório. Todas as execuções devem seguir [PROJECT_RULES.md](../../PROJECT_RULES.md) (em especial as seções 1, 2, 4, 5, 6, 6.1, 9, 10 e 15) e o catálogo operacional de especialistas em [CODEX_SPECIALISTS.md](./CODEX_SPECIALISTS.md).
 
@@ -328,12 +328,22 @@ Para concluir o item, falta preencher a configuração funcional de homologaçã
 ### 12 · Limpar arquivos órfãos e alinhar `PROJECT_RULES.md` ao código — Média
 
 - **Localização:** `src/pages/Calculator_NEW.tsx`, `src/components/Calculator/{IncomeSection,DeductionsSection,ExtraRubrics}.tsx`, `src/pages/Admin/Agencies/AgencyList.tsx`, `src/components/{ProtectedRoute,AdPlaceholder,Card,Accordion,Inputs}.tsx`, `src/database/migrations/001_create_agency_schema.sql`, `src/types/initialState.ts` (linha 21) e `PROJECT_RULES.md` (§4.0, §4.8, §5.1 e §8).
-- [ ] Confirmar ausência de importações ativas e remover os 11 arquivos órfãos listados (movendo `001_create_agency_schema.sql` para `supabase/archive/` se desejado preservar histórico).
-- [ ] Alterar `INITIAL_STATE.lotacao` em `src/types/initialState.ts:21` de `'Xa AUD Xa CJM'` para `''`.
-- [ ] Atualizar `PROJECT_RULES.md` (atualizando `Atualizado em:` conforme §8): §4.0 para **12 etapas**, §4.8 para os nomes atuais de `PRESET_CATEGORIES` e §5.1 incluindo `/admin/hub`, `/admin/manual`, `/admin/normas` e `/admin/users`.
+- [x] Verificar os 11 candidatos e remover os dez arquivos sem consumidores ativos. Preservar o SQL referenciado pelo script de aplicação da migration.
+- [x] Alterar `INITIAL_STATE.lotacao` em `src/types/initialState.ts:21` de `'Xa AUD Xa CJM'` para `''`.
+- [x] Atualizar `PROJECT_RULES.md` (atualizando `Atualizado em:` conforme §8): §4.0 para **12 etapas**, §4.8 para os nomes atuais de `PRESET_CATEGORIES` e §5.1 incluindo `/admin/hub`, `/admin/manual`, `/admin/normas` e `/admin/users`.
 
 **Aceite:** `npm run typecheck`, `npm run build`, `npm run audit`, `npm run validate:calculator-modules` e `npm run test:all` passam com código `0`.  
 **Cuidados / Recuperação:** Confirmar com `git grep` em `tests/` e `scripts/` antes de excluir qualquer componente legado.
+
+#### Registro de progresso — Item 12
+
+Base analisada em 11/12/2026: `8297a3a` (PR #26). O `git grep` nos arquivos rastreados, incluindo `tests/` e `scripts/`, cobriu nomes de arquivo, imports sem extensão e identificadores. `Calculator_NEW.tsx` era o único consumidor de `IncomeSection`, `DeductionsSection` e `ExtraRubrics`. O teste de accordion importa `src/components/ui/Accordion.tsx`. Foram removidos dez arquivos TSX. O SQL `001_create_agency_schema.sql` permanece no caminho original porque [o script de aplicação](../../scripts/apply_001_migration.js#L15) o abre diretamente. Arquivá-lo exigiria tratar esse script junto com a mudança de caminho.
+
+A lotação de uma nova simulação começa vazia. A ordem das 12 etapas, os rótulos das categorias e as rotas do painel foram conferidos em [calculatorSections.ts](../components/Calculator/calculatorSections.ts), [dynamicPayrollForm.helpers.ts](../components/Calculator/dynamicPayrollForm.helpers.ts) e [App.tsx](../App.tsx).
+
+Em Node `v24.24.0`, `npm run typecheck`, `npm run audit`, `npm run validate:calculator-modules`, `npm run catalog:validate` (104 fichas) e `npm run security:scan` (zero ocorrências) saíram com código 0. `npm run build` saiu com código 0 usando a configuração pública sintética de `test:all`. Sem as variáveis públicas do Supabase, a configuração de produção do Vite recusa o build. O Vite emitiu avisos sobre a importação de `exportService.ts` e o tamanho dos pacotes gerados.
+
+`npm run test:all` saiu com código 0 e confirmou a execução de 65/65 arquivos em `tests/`. O merge segue a checagem **Padrão dos módulos da calculadora** para o commit atual do PR. As pendências de configuração e roteamento continuam no registro do Item 11.
 
 ---
 
@@ -427,7 +437,6 @@ Quando houver restrição de quota de assinatura, execute o plano em **sessões 
 
 - **Etapa 5 (Itens 13, 14, 15 e 17 — desempenho, paginação e `tsconfig.strict.json`):** adiar até a ativação em massa dos órgãos `coming_soon` ou abertura do beta público.
 - **Item 08 (harness completo de instalação limpa):** adiar se o foco imediato for aplicar a migration do Item 09 diretamente em homologação/produção já provisionada.
-- **Item 12 (remoção dos 11 arquivos órfãos e ajuste de 3 seções em `PROJECT_RULES.md`):** pode ser feito manualmente em 10–15 minutos sem consumo de quota.
 
 ### Práticas operacionais para economizar quota
 

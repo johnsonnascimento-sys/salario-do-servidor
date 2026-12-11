@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 10/12/2026 16:55
+Atualizado em: 11/12/2026 17:00
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -94,7 +94,7 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 
 ### 4.0 Navegação por páginas
 
-1. A calculadora apresenta, nesta ordem, Competência (mês, ano e enquadramento normativo), Dados básicos, Adicional de Qualificação (AQ), Vantagens pessoais, Benefícios, Previdência e abono, Imposto de Renda, Créditos Eventuais, Descontos, Observações/Notas e Resultado.
+1. A calculadora apresenta 12 etapas, nesta ordem: Competência (mês, ano e enquadramento normativo), Dados básicos, Adicional de Qualificação (AQ), Vantagens pessoais, Benefícios, Gratificações e licenças específicas, Previdência e abono, Imposto de Renda, Créditos Eventuais, Descontos, Observações/Notas e Resultado.
 2. As páginas organizam a coleta dos dados; não duplicam nem alteram os valores e regras do motor oficial.
 
 ### 4.2 Descontos e entradas
@@ -118,14 +118,14 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 
 ### 4.8 Catálogo visual de verbas, adicionais e benefícios (cards pré-definidos)
 
-1. O seletor de verbas e adicionais apresenta as opções divididas visualmente por categorias conceituais (Trabalho Extraordinário & Funções, Direitos Periódicos, Indenizações & Viagens, Descontos), com campo de busca instantânea e botões de ação rápida em substituição a dropdowns fechados que ocultam as opções do usuário.
+1. O seletor de verbas e adicionais apresenta as opções nas categorias Trabalho, Férias e 13º, Indenizações e viagens e Descontos, com campo de busca instantânea e botões de ação rápida em substituição a dropdowns fechados que ocultam as opções do usuário.
 2. Cada chip informa claramente o estado da verba: se não adicionada, inclusão em 1 clique; se já adicionada, rolagem suave (*scroll into view*) com destaque visual temporário até o card na tela.
 3. Cards que permitem repetição (como Hora Extra e Substituição de Função) informam a quantidade ativa no chip e oferecem botão rápido para inclusão de nova instância, mantendo configurações e cálculos estritamente isolados.
 4. No detalhamento final, rubricas repetidas devem ser apresentadas sem consolidar incidências distintas de forma ambígua.
 
 ## 5. Admin e seguranca operacional
 
-1. Rotas admin: `/admin`, `/admin/global`, `/admin/power`, `/admin/org`.
+1. Rotas admin: `/admin` (redireciona para `/admin/hub`), `/admin/hub`, `/admin/global`, `/admin/power`, `/admin/org`, `/admin/manual`, `/admin/normas` e `/admin/users`.
 2. Escrita em configuracao deve passar por fluxo admin e confirmacao de impacto.
 3. Politica esperada de acesso:
    - leitura de `*_config` para simulacao
