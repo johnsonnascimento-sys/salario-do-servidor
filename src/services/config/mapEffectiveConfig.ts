@@ -80,24 +80,29 @@ const pickCaseInsensitive = (obj: Record<string, any> | undefined, key: string) 
     return found ? obj[found] : undefined;
 };
 
-const toAdjustmentSchedule = (schedule?: AdjustmentScheduleConfig) => {
+const toAdjustmentSchedule = (powerName: string, schedule?: AdjustmentScheduleConfig) => {
     if (!schedule) return undefined;
     return Object.entries(schedule)
         .reduce<AdjustmentScheduleEntry[]>((acc, [key, entry]) => {
             const numeric = toNumberKey(key);
             if (numeric === null) return acc;
-            const isVetoed = entry.vetoed !== undefined
-                ? entry.vetoed
-                : (entry.status === 'vetoed' || (entry.date ? entry.date >= '2027-01-01' && entry.percentage > 0 : false));
+            // Compatibilidade até o cronograma PJU de 29/10/2026 estar publicado nos dois ambientes.
+            const isLegacyPjuVeto = powerName === 'PJU'
+                && entry.vetoed === undefined && entry.status === undefined
+                && entry.percentage === 0.08
+                && ((key === '3' && entry.date === '2027-07-01') || (key === '4' && entry.date === '2028-07-01'));
+            const isVetoed = entry.vetoed ?? (entry.status === 'vetoed' || isLegacyPjuVeto);
             acc.push({
                 period: numeric,
                 percentage: entry.percentage,
                 label: entry.label,
                 date: entry.date,
                 status: entry.status ?? (isVetoed ? 'vetoed' : 'promulgated'),
-                status_source: entry.status_source,
+                status_source: entry.status_source ?? (isLegacyPjuVeto
+                    ? 'https://www.congressonacional.leg.br/materias/vetos/-/veto/detalhe/17869'
+                    : undefined),
                 vetoed: isVetoed,
-                veto_reference: entry.veto_reference ?? (isVetoed ? 'Veto nº 45/2025' : undefined)
+                veto_reference: entry.veto_reference ?? (isLegacyPjuVeto ? 'Veto nº 45/2025' : undefined)
             });
             return acc;
         }, [])
@@ -263,7 +268,7 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
         transportIndemnity: effective.transport_indemnity,
         compensatoryLeaveRules: effective.compensatory_leave_rules,
         gaactaRules: effective.gaacta_rules,
-        adjustment_schedule: toAdjustmentSchedule(effective.adjustment_schedule),
+        adjustment_schedule: toAdjustmentSchedule(effective.power_name, effective.adjustment_schedule),
         bases: {
             salario: salaryBasesNormalized,
             funcoes: funcoesBases,

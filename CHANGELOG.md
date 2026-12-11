@@ -1,3 +1,8 @@
+## Compatibilidade do cronograma de reajustes — 11/12/2026
+
+- O cronograma usa as marcações de veto gravadas na configuração. A compatibilidade provisória com o Veto nº 45/2025 da Lei nº 15.293/2025 fica restrita às parcelas legadas do PJU de julho de 2027 e julho de 2028. O simulador mantém a opção de projeção dessas parcelas.
+- Um reajuste sem marcação de veto em janeiro de 2027 de outro poder usa a tabela da competência, sem aviso de veto. A interface usa a referência e a fonte da parcela quando esses dados estão disponíveis.
+
 ## Integridade do versionamento de configurações — 11/12/2026
 
 - Índices únicos parciais garantem uma versão ativa por chave global e por combinação de poder e chave. As RPCs bloqueiam a versão anterior, preservam a identidade da configuração e recusam origens encerradas ou vigências inválidas.

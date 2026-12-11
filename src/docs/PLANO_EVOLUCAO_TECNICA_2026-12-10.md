@@ -308,6 +308,23 @@ Reduz o ruído para pessoas e IAs e elimina regras paralelas que competem com a 
 **Aceite:** `npm run typecheck`, `npm run test:all` e `npm run catalog:validate` passam; simulação de cronograma em `2027-01-01` para poder não-PJU não exibe `Veto nº 45/2025`.  
 **Cuidados / Recuperação:** Não apagar `transitionalOrgFallback.ts` antes de confirmar os registros no banco de produção e homologação.
 
+#### Registro de progresso — Item 11
+
+11/12/2026 · Entrega parcial. A consulta somente leitura no editor SQL, com a `main` em `d955cbd`, verificou `org_config.configuration`, `public_org_catalog` e as linhas ativas (`valid_to IS NULL`) de `global_config` e `power_config`.
+
+| Ambiente | JMU e CJF | IR histórico | Cronograma |
+| --- | --- | --- | --- |
+| Produção (`salario_do_servidor`) | Os dois órgãos estão ativos no catálogo e têm duas versões de `transport_indemnity` cada. `gaacta_rules` está ausente nos dois órgãos e no PJU ativo. Em diárias, a JMU declara descontos e informações normativas localmente e herda a base do PJU. O CJF tem tarifas e regras próprias. Os dois declaram os dez grupos de `org_capabilities`, mas ainda omitem chaves usadas pelos fallbacks, como `dailies.normProfile` e `overtime.weeklyHoursPresets`. | Uma versão ativa de `ir_deduction` contém `2025_jan`, de 01/01 a 30/04/2025, com cinco faixas e blocos de folha e RRA. | Somente o cronograma do PJU, com cinco parcelas. Nenhuma declara `status`, `vetoed`, `status_source` ou `veto_reference`. As parcelas 3 e 4 correspondem a julho de 2027 e julho de 2028, com 8% cada. |
+| Homologação (`salario-homolog-item08`) | JMU e CJF ausentes de `org_config` e do catálogo. As quatro chaves não puderam ser confirmadas. | Zero registros ativos de `ir_deduction`. | Nenhum cronograma cadastrado nas três camadas consultadas. |
+
+O mapeador aplica o fallback do Veto nº 45/2025 apenas às duas parcelas legadas identificadas no cronograma PJU pela chave, data e percentual, quando faltam `status` e `vetoed`. A interface exibe a referência e o link da parcela mapeada. Uma projeção sem veto próprio usa título genérico. A identificação legada da parcela promulgada do PJU em julho de 2026 ainda usa a data na interface enquanto faltar a fonte explícita no banco.
+
+Em Node `v26.13.0`, `npm run typecheck`, `npm run test:all` (65/65 arquivos), `npm run catalog:validate` (104 fichas) e `npm run validate:calculator-modules` passaram. O [teste de regressão](../../tests/adjustmentSchedule.test.tsx) confirma que o Executivo simulado em 01/01/2027, sem marcação explícita, usa a parcela da competência e não exibe o Veto nº 45/2025. O teste também confere a fonte do veto cadastrado e a preservação das duas parcelas legadas do PJU.
+
+Foram preservados `transitionalOrgFallback.ts`, a injeção de `ConfigService`, `ConfigNotFoundError`, `ConfigLoadError`, o patch de `2025_jan` e os desvios legados de capacidades. `stm` está ausente do catálogo nos dois ambientes. Como o roteamento só dispõe de `/simulador/:slug`, o alias continua necessário para links antigos.
+
+Para concluir o item, falta preencher a configuração funcional de homologação, conferir as regras efetivas de JMU e CJF, confirmar o cronograma explícito versionado nos dois bancos e garantir o encaminhamento dos links antigos de `stm`. A [migration de revisão do cronograma](../../supabase/migrations/20261029_review_pju_adjustment_status.sql) registra as marcações esperadas. As consultas deste item não alteraram os dados dos ambientes.
+
 ### 12 · Limpar arquivos órfãos e alinhar `PROJECT_RULES.md` ao código — Média
 
 - **Localização:** `src/pages/Calculator_NEW.tsx`, `src/components/Calculator/{IncomeSection,DeductionsSection,ExtraRubrics}.tsx`, `src/pages/Admin/Agencies/AgencyList.tsx`, `src/components/{ProtectedRoute,AdPlaceholder,Card,Accordion,Inputs}.tsx`, `src/database/migrations/001_create_agency_schema.sql`, `src/types/initialState.ts` (linha 21) e `PROJECT_RULES.md` (§4.0, §4.8, §5.1 e §8).
