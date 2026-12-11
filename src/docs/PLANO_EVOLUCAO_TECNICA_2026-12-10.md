@@ -3,7 +3,7 @@
 **Data:** 10/12/2026  
 **Baseline de código:** commit `7e0f533` (`refactor(normas): consolidar trfs em cjf e separar escopo global e federal`)  
 **Revisão do plano:** revisão pós-auditoria Codex sobre o commit `0e4dbc2`  
-**Estado:** Em andamento — 1 de 5 etapas concluídas (`6/17` itens). A Etapa 1 foi concluída com a exceção operacional do Item 02. Os Itens 03 e 04 são as primeiras entregas da Etapa 2.
+**Estado:** Em andamento — 1 de 5 etapas concluídas (`7/17` itens). A Etapa 1 foi concluída com a exceção operacional do Item 02. Na Etapa 2, os Itens 03, 04, 05 e 07 estão concluídos.
 
 Este documento organiza, por ordem de retorno e dependência, as ações recomendadas após a revisão técnica do repositório. Todas as execuções devem seguir [PROJECT_RULES.md](../../PROJECT_RULES.md) (em especial as seções 1, 2, 4, 5, 6, 6.1, 9, 10 e 15) e o catálogo operacional de especialistas em [CODEX_SPECIALISTS.md](./CODEX_SPECIALISTS.md).
 
@@ -137,11 +137,21 @@ Validação em Node `v24.24.0`: 15 testes de gratificação, `test:pension`, `te
 
 - **Diagnóstico inicial:** `INITIAL_STATE` (`src/types/initialState.ts:98,102`) inicializa `auxAlimentacao: 0` e `cotaPreEscolar: 0`, e `stateToParams.ts` repassa esses zeros ao motor. Hoje `benefitsCalculations.ts:37-48` usa `> 0` como proxy de "ausente", o que impede zerar intencionalmente em chamadas diretas ao motor, mas uma troca ingênua para `??` quebraria simulações iniciais ou snapshots antigos em que `0` significava "usar padrão" ou "não preenchido".
 - **Ações:**
-  - [ ] Definir formalmente o contrato de estado/parâmetros distinguindo os 3 casos: **(1) valor padrão automático** da configuração (ex.: `undefined` ou modo explícito `'auto'`/`'manual'`), **(2) zero intencional** informado pelo usuário/chamador e **(3) zero vindo de um holerite/snapshot antigo** (tratamento em `hydrateCalculatorState` usando `savedRows` quando aplicável, preservando exatamente o valor histórico).
-  - [ ] Implementar o contrato de forma coerente em `src/types/calculatorState.ts`, `src/types/initialState.ts`, `src/utils/calculatorState.ts`, `src/components/Calculator/GlobalSettings.tsx`, `src/services/agency/adapters/stateToParams.ts`, `src/services/agency/engine/modules/benefitsCalculations.ts` e `src/utils/calculatorResultRows.ts`.
+  - [x] Definir formalmente o contrato de estado/parâmetros distinguindo os 3 casos: **(1) valor padrão automático** da configuração (modo `'auto'`), **(2) zero intencional** informado pelo usuário/chamador (modo `'manual'`) e **(3) valor de holerite/snapshot antigo** (recuperação em `hydrateCalculatorState` com as linhas salvas quando disponíveis).
+  - [x] Implementar o contrato de forma coerente no formulário, no estado e snapshot, no adaptador do motor e nas linhas do holerite.
 
 **Aceite:** Testes em `tests/calculatorState.test.ts` e novo ensaio de `benefitsCalculations` cobrindo os 3 cenários (nova simulação com valor padrão, zero intencional respeitado pelo motor e pela UI, e reabertura de snapshot antigo preservando o valor historicamente salvo) passam com código `0`.  
 **Cuidados / Recuperação:** Não alterar o significado de `0` em `benefitsCalculations.ts` sem antes garantir a migração/hidratação segura de `INITIAL_STATE` e snapshots existentes.
+
+#### Registro de progresso — Item 05
+
+Implementação sobre `61d83c6`, incorporando os registros já publicados dos Itens 07 e 10. Campos vazios usam o padrão da competência. Digitar zero grava o modo manual e aplica R$ 0,00. Chamadas sem modo e snapshots antigos sem linhas preservam a interpretação anterior: valor positivo manual e zero automático.
+
+Na reabertura de holerites antigos, as linhas salvas recuperam os créditos e o rótulo do auxílio proporcional, distinguindo rubricas manuais homônimas. Se a cota exibida multiplicada pelo número de dependentes não reproduzir o total pré-escolar em centavos, o total salvo é mantido até a edição da cota ou da quantidade. Uma reabertura sem dependentes nem rubrica pré-escolar preserva a configuração da cota para uso posterior.
+
+O helper `benefitReference.ts` aplica no motor a seleção por competência e a proporcionalidade antes executadas no formulário. A folha e as diárias usam o mesmo auxílio-alimentação resolvido. As tabelas, a fórmula de proporcionalidade e o controle de elegibilidade do perfil comissionado seguem a configuração existente.
+
+A revisão especializada foi favorável. A validação cobriu os três modos de entrada, a transição proporcional, o perfil comissionado, o desconto nas diárias, a reabertura e a edição na interface. Em Node 26, `test:all` executou 64/64 arquivos. Em Node 24, passaram os 42 testes de holerite, os 18 de diárias, a verificação de PDF/XLSX, o typecheck e os validadores de módulos e catálogo. A varredura de segredos e a auditoria estrutural também passaram.
 
 ### 06 · Unificar e conciliar política de arredondamento (motor × resultado × holerite salvo × exportações) — Alta
 
@@ -235,7 +245,7 @@ Reduz o ruído para pessoas e IAs e elimina regras paralelas que competem com a 
 - [ ] Confirmar no banco de produção/homologação que `org_config` de `jmu` e `cjf` já possui `transport_indemnity`, `gaacta_rules`, `dailies_rules` e `org_capabilities` completos, e `global_config.ir_deduction` já possui `2025_jan`.
 - [ ] Remover `src/services/config/transitionalOrgFallback.ts` e o bloco de injeção em `ConfigService.ts:173-223`, preservando `ConfigNotFoundError` / `ConfigLoadError`.
 - [ ] Remover de `mapEffectiveConfig.ts:89-100` o default por data `Veto nº 45/2025` (`entry.date >= '2027-01-01'`) e o patch transitório de `2025_jan` (linhas 177–180), exigindo marcação explícita no JSONB.
-- [ ] Extrair o cálculo proporcional de auxílio-alimentação na transição de mês (`GlobalSettings.tsx:243-273`) para `benefitsCalculations.ts` (ou helper compartilhado do motor).
+- [x] Extrair o cálculo proporcional de auxílio-alimentação na transição de mês. Entregue no Item 05 em `src/services/config/benefitReference.ts`, usado pelo motor.
 - [ ] Revisar e eliminar ramificações por slug (`isJmuLegacySlug`, `isCjfLegacySlug`) em `orgCapabilities.ts` e o alias `stm` → `jmu` em `useCalculatorConfig.ts` quando garantido pelo catálogo/roteamento (§2.0.3 de `PROJECT_RULES.md`).
 
 **Aceite:** `npm run typecheck`, `npm run test:all` e `npm run catalog:validate` passam; simulação de cronograma em `2027-01-01` para poder não-PJU não exibe `Veto nº 45/2025`.  
@@ -343,7 +353,6 @@ Quando houver restrição de quota de assinatura, execute o plano em **sessões 
 
 - **Etapa 5 (Itens 13, 14, 15 e 17 — desempenho, paginação e `tsconfig.strict.json`):** adiar até a ativação em massa dos órgãos `coming_soon` ou abertura do beta público.
 - **Item 06 (política global de arredondamento):** adiar até haver margem de quota para revalidar casos homologados em eventual divergência de centavos.
-- **Item 05 (contrato de zero em benefícios):** executar apenas quando houver demanda imediata de zerar benefícios diretamente na calculadora.
 - **Item 08 (harness completo de instalação limpa):** adiar se o foco imediato for aplicar a migration do Item 09 diretamente em homologação/produção já provisionada.
 - **Item 12 (remoção dos 11 arquivos órfãos e ajuste de 3 seções em `PROJECT_RULES.md`):** pode ser feito manualmente em 10–15 minutos sem consumo de quota.
 

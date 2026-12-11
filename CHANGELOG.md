@@ -1,3 +1,9 @@
+## Zero explícito no auxílio-alimentação e no auxílio pré-escolar — 10/12/2026
+
+- Campos vazios usam o valor da competência. Digitar zero zera o benefício na simulação e o modo escolhido fica registrado no holerite.
+- A reabertura de holerites antigos preserva os créditos salvos, inclusive a linha proporcional e o total pré-escolar em centavos.
+- O motor usa a mesma referência de alimentação para a folha e para o desconto nas diárias.
+
 ## Borda alidTo inclusiva nas tabelas de IR — 10/12/2026
 
 - A vigência das tabelas mensais de IR e das regras de IR-EA/RRA passa a tratar alidTo como último dia de vigência, igual ao global_config e ao monthlyRule.ts, por um helper único. Sem alteração de valores nem de tabelas; o efeito só aparece em datas iguais ao último dia de vigência.

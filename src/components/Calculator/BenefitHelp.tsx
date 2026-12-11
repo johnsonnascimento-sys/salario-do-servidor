@@ -11,7 +11,7 @@ interface BenefitHelpProps {
     kind: BenefitHelpKind;
     orgSlug?: CourtConfig['orgSlug'];
     courtConfig?: CourtConfig;
-    state: Pick<CalculatorState, 'mesRef' | 'anoRef' | 'auxAlimentacao' | 'auxAlimentacaoProporcional' | 'auxPreEscolarQtd' | 'auxPreEscolarValor'>;
+    state: Pick<CalculatorState, 'mesRef' | 'anoRef' | 'auxAlimentacao' | 'auxAlimentacaoValor' | 'auxAlimentacaoRotulo' | 'auxPreEscolarQtd' | 'auxPreEscolarValor'>;
     calculationReady: boolean;
 }
 
@@ -85,9 +85,9 @@ export function BenefitHelp({ kind, orgSlug, courtConfig, state, calculationRead
                     {' '}A implantação de cada reajuste depende da disponibilidade orçamentária do órgão.
                 </p>}
             </>}
-            {calculationReady && kind === 'food' && state.auxAlimentacao > 0 && <p>
-                <strong>{state.auxAlimentacaoProporcional ? 'Valor proporcional na simulação' : 'Valor usado na simulação'}:</strong>{' '}
-                {formatCurrency(state.auxAlimentacao)}.
+            {calculationReady && kind === 'food' && <p>
+                <strong>{state.auxAlimentacaoRotulo ? 'Valor proporcional na simulação' : 'Valor usado na simulação'}:</strong>{' '}
+                {formatCurrency(state.auxAlimentacaoValor ?? state.auxAlimentacao)}.
             </p>}
             {calculationReady && kind === 'preschool' && state.auxPreEscolarQtd > 0 && <p>
                 <strong>Total na simulação:</strong> {formatCurrency(state.auxPreEscolarValor)}.

@@ -52,7 +52,7 @@ export const buildDailiesGrossLines = (
   const diariasSemEmbarque = roundCurrency(Math.max(0, (state.diariasBruto || 0) - adicionalEmbarque));
   const meiaDiariaRetorno = periodSummary?.halfDailyApplied ? roundCurrency(dailyRate * 0.5) : 0;
   const meioDescAuxAlimRetorno = periodSummary?.halfDiscountApplied && state.diariasDescontarAlimentacao
-    ? roundCurrency((state.auxAlimentacao / discountRules.foodDivisor) * 0.5)
+    ? roundCurrency(((state.auxAlimentacaoValor ?? state.auxAlimentacao) / discountRules.foodDivisor) * 0.5)
     : 0;
   const meioDescAuxTranspRetorno = state.diariasDescTranspRetorno || 0;
   const totalDescAuxAlim = roundCurrency(state.diariasDescAlim || 0);
