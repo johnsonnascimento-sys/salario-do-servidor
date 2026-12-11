@@ -1,3 +1,8 @@
+## Integridade do versionamento de configurações — 11/12/2026
+
+- Índices únicos parciais garantem uma versão ativa por chave global e por combinação de poder e chave. As RPCs bloqueiam a versão anterior, preservam a identidade da configuração e recusam origens encerradas ou vigências inválidas.
+- O serviço administrativo valida vigências e a preservação das chaves históricas de IR, PSS e RGPS. As duas RPCs foram ensaiadas em transações concorrentes em homologação.
+
 ## Ensaio de instalação limpa do banco — 11/12/2026
 
 - O comando `npm run test:clean-install` aplica em PGlite o bootstrap de teste e o baseline estrutural, verifica o catálogo e carrega as migrations posteriores ao corte. O item 08 do plano registra os resultados do baseline e da tentativa de reexecutar a cadeia histórica em banco vazio.

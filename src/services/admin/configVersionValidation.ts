@@ -2,13 +2,16 @@ export const configurationToday = () => new Intl.DateTimeFormat('en-CA', {
   timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit',
 }).format(new Date());
 
+export const isConfigDate = (value: unknown): value is string =>
+  typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+  Number.isFinite(Date.parse(`${value}T12:00:00Z`)) &&
+  new Date(`${value}T12:00:00Z`).toISOString().slice(0, 10) === value;
+
 export const validateConfigStartDate = (
   nextDate: string,
   today = configurationToday(),
 ): string | null => {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(nextDate) ||
-      !Number.isFinite(Date.parse(`${nextDate}T12:00:00Z`)) ||
-      new Date(`${nextDate}T12:00:00Z`).toISOString().slice(0, 10) !== nextDate) {
+  if (!isConfigDate(nextDate)) {
     return 'Informe uma data válida para o início da nova versão.';
   }
   if (nextDate > today) return 'O agendamento de versões futuras não está disponível.';

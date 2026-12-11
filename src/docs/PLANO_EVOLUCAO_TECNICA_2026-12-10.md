@@ -3,7 +3,7 @@
 **Data:** 10/12/2026  
 **Baseline de código:** commit `7e0f533` (`refactor(normas): consolidar trfs em cjf e separar escopo global e federal`)  
 **Revisão do plano:** revisão pós-auditoria Codex sobre o commit `0e4dbc2`  
-**Estado:** Em andamento — 2 de 5 etapas concluídas (`9/17` itens). A Etapa 1 foi concluída com a exceção operacional do Item 02. A Etapa 2 foi concluída.
+**Estado:** Em andamento — 3 de 5 etapas concluídas (`10/17` itens). As Etapas 1 a 3 foram concluídas, com a exceção operacional do Item 02.
 
 Este documento organiza, por ordem de retorno e dependência, as ações recomendadas após a revisão técnica do repositório. Todas as execuções devem seguir [PROJECT_RULES.md](../../PROJECT_RULES.md) (em especial as seções 1, 2, 4, 5, 6, 6.1, 9, 10 e 15) e o catálogo operacional de especialistas em [CODEX_SPECIALISTS.md](./CODEX_SPECIALISTS.md).
 
@@ -240,22 +240,41 @@ O ensaio inicial usou apenas PGlite local, sem dados de produção.
 
 - **Dependência:** Item 08 (ambiente limpo e multi-sessão pronto para ensaio).
 - **Localização:** `supabase/migrations/20261207230000_p1_security_hardening_auth_rls_and_rpcs.sql` (linhas 536–629), `src/services/admin/AdminService.ts` (linhas 108–131 e 196–231) e `src/services/config/ConfigService.ts` (linhas 91–150).
-- [ ] Verificar no banco vivo de homologação/produção que não há registros duplicados com `valid_to IS NULL` em `global_config` ou `power_config`.
-- [ ] Criar migration em `supabase/migrations/` adicionando índices únicos parciais:
+- [x] Verificar no banco vivo de homologação/produção que não há registros duplicados com `valid_to IS NULL` em `global_config` ou `power_config`.
+- [x] Criar migration em `supabase/migrations/` adicionando índices únicos parciais:
   - `uq_global_config_active_key` em `public.global_config (config_key) WHERE valid_to IS NULL`
   - `uq_power_config_active_key` em `public.power_config (power_name, config_key) WHERE valid_to IS NULL`
-- [ ] Endurecer `public.admin_version_global_config` e `public.admin_version_power_config` em SQL com:
+- [x] Endurecer `public.admin_version_global_config` e `public.admin_version_power_config` em SQL com:
   - bloqueio da linha anterior via `SELECT ... FOR UPDATE`;
   - exigência de `v_previous.valid_to IS NULL` (impedir re-versionamento de registro encerrado);
   - **preservação obrigatória de `config_key` e `power_name`** entre `v_previous` e a nova versão na própria RPC;
   - rejeição explícita de **intervalos invertidos** (`p_valid_from <= v_previous.valid_from` ou `p_valid_to IS NOT NULL AND p_valid_to < p_valid_from`);
   - atomicidade transacional sob **chamadas concorrentes** e **preservação integral da versão anterior em caso de erro** (rollback completo da RPC).
-- [ ] Estender `AdminService.versionGlobalConfig` para validar datas e preservação de chaves históricas também em `ir_deduction`, `pss_tables` e `rgps_tables`.
+- [x] Estender `AdminService.versionGlobalConfig` para validar datas e preservação de chaves históricas também em `ir_deduction`, `pss_tables` e `rgps_tables`.
 
 **Aceite:** Suíte automatizada de banco comprova:
 - Em `@electric-sql/pglite` (lógica/constraints sobre o Item 08): (1) versionamento válido sucede; (2) troca de `config_key` ou `power_name` falha; (3) intervalos invertidos ou `valid_to < valid_from` falham; (4) versionar registro já encerrado falha; (5) qualquer erro preserva a versão anterior intacta (`valid_to IS NULL` e `config_value` inalterado);
 - Em **duas sessões/transações independentes no Supabase local ou PostgreSQL compatível** (já que o PGlite opera em processo/conexão única): (6) chamadas concorrentes sobre a mesma versão sofrem bloqueio efetivo (`FOR UPDATE`), permitem no máximo uma sucessão e mantêm exatamente 1 linha `valid_to IS NULL`.  
 **Cuidados / Recuperação:** Aplicar primeiro em homologação e manter script de rollback da migration documentado.
+
+#### Registro de progresso — Item 09
+
+**11/12/2026 · Concluído.** Base analisada `5418366`. O levantamento de `valid_to IS NULL` encontrou zero duplicidades nos dois ambientes. Produção tinha 9 versões globais e 15 por poder. A homologação `salario-homolog-item08` (PostgreSQL 17.12) tinha zero linhas ativas em ambas as tabelas.
+
+A [migration 20261211160000](../../supabase/migrations/20261211160000_require_unique_active_config_versions.sql) foi aplicada pelo editor SQL em homologação, em uma transação que registrou a versão no histórico. O conteúdo registrado confere com o arquivo quando comparado com quebras de linha CRLF (MD5 `763f74af478d85d919bca55b7534f33d`). O catálogo confirmou os índices únicos parciais e as duas funções `SECURITY DEFINER`. No painel, as chaves históricas de IR e PSS são identificadas pelas propriedades do objeto e as versões de RGPS pela data inicial. A versão anterior continua armazenada como registro separado.
+
+Em cada corrida, A chamou a RPC e manteve a transação aberta por 12 segundos antes do commit. B chamou a mesma RPC sobre o mesmo ID anterior, em outro backend e com outra data inicial. `pg_blocking_pids` confirmou que A bloqueava B, cujo evento era `Lock/transactionid`. B saiu com SQLSTATE `55000` após o commit de A.
+
+| RPC | PID A | PID B | Espera medida em B | Estado após a disputa |
+| --- | ---: | ---: | ---: | --- |
+| Global | 75242 | 75244 | 11.014 ms | Duas linhas, com uma única ativa criada por A. |
+| Poder | 75254 | 75255 | 11.176 ms | Duas linhas, com uma única ativa criada por A. |
+
+Nos dois casos, o JSON original foi preservado e a origem foi encerrada em `2000-01-31`, véspera do início da sucessora. A limpeza confirmou zero registros sintéticos restantes, inclusive a conta e a auditoria do ensaio. A proteção do último administrador ficou habilitada.
+
+`npm run test:clean-install` verificou em PGlite os índices, as guardas, a sucessão válida e o rollback de uma inserção que falha após o fechamento da origem. `node scripts/test-pension-admin-service.mjs` verificou as três chaves globais. Em Node `v26.13.0`, `npm run typecheck` passou e `npm run test:all` aprovou 64 de 64 arquivos. A produção foi consultada em leitura. A aplicação da migration em produção fica para a janela de implantação correspondente.
+
+Para reverter a estrutura, execute o [rollback da migration](../../supabase/archive/rollback_20261211160000_require_unique_active_config_versions.sql). O ensaio em PGlite confirmou a remoção dos índices e a restauração das duas RPCs da migration P1 com as concessões originais. As versões de configuração gravadas continuam no banco. Após um rollback operacional, concilie a versão `20261211160000` no histórico de migrations antes de reaplicá-la.
 
 ### 10 · Proteger busca de holerites (filtro `.or()` sanitizado ou RPC `search_my_payslips`) — Alta
 

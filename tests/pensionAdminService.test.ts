@@ -51,6 +51,40 @@ const noWrites = (mock: ReturnType<typeof backend>) => {
     assert.deepEqual(mock.writes, [], 'guard must run before any upsert');
     assert.deepEqual(mock.rpcs, [], 'guard must run before any versioning RPC');
 };
+
+test('global payroll versioning preserves historical entries and validates dates before RPC', async () => {
+    const historicalDate = '2000-01-01';
+    for (const key of ['ir_deduction', 'pss_tables', 'rgps_tables']) {
+        const initial = key === 'rgps_tables'
+            ? { versions: [{ valid_from: historicalDate }] }
+            : { historical: {} };
+        const row = { config_key: key, config_value: initial, valid_from: historicalDate, valid_to: null };
+        const submission = {
+            previous_id: 'published', config_key: key, config_value: initial,
+            valid_from: '2000-02-01', valid_to: null,
+        };
+        const withoutHistory = key === 'rgps_tables' ? { versions: [] } : {};
+        const invertedTable = key === 'rgps_tables'
+            ? { versions: [{ valid_from: historicalDate, valid_to: '1999-12-31' }] }
+            : { historical: { valid_from: historicalDate, valid_to: '1999-12-31' } };
+        for (const change of [
+            { config_value: withoutHistory },
+            { config_value: invertedTable },
+            { valid_from: historicalDate },
+            { valid_to: '2000-01-31' },
+        ]) {
+            const mock = backend([{ data: row }]);
+            await blocked(() => AdminService.versionGlobalConfig({ ...submission, ...change }), mock, /vigência|históric|iniciar/);
+        }
+        const wrongKey = backend([{ data: { ...row, config_key: 'other' } }]);
+        await blocked(() => AdminService.versionGlobalConfig(submission), wrongKey, /mesma chave/);
+        const mock = backend([{ data: row }]);
+        await AdminService.versionGlobalConfig(submission);
+        assert.equal(mock.rpcs.length, 1);
+        assert.equal(mock.rpcs[0].name, 'admin_version_global_config');
+        assert.deepEqual(mock.rpcs[0].args.p_config_value, initial);
+    }
+});
 async function blocked(fn: () => Promise<unknown>, mock: ReturnType<typeof backend>, message?: RegExp) {
     await assert.rejects(fn, message);
     noWrites(mock);
