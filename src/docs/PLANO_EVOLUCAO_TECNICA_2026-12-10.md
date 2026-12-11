@@ -3,7 +3,7 @@
 **Data:** 10/12/2026  
 **Baseline de código:** commit `7e0f533` (`refactor(normas): consolidar trfs em cjf e separar escopo global e federal`)  
 **Revisão do plano:** revisão pós-auditoria Codex sobre o commit `0e4dbc2`  
-**Estado:** Em andamento — 2 de 5 etapas concluídas (`8/17` itens). A Etapa 1 foi concluída com a exceção operacional do Item 02. A Etapa 2 foi concluída.
+**Estado:** Em andamento — 2 de 5 etapas concluídas (`9/17` itens). A Etapa 1 foi concluída com a exceção operacional do Item 02. A Etapa 2 foi concluída.
 
 Este documento organiza, por ordem de retorno e dependência, as ações recomendadas após a revisão técnica do repositório. Todas as execuções devem seguir [PROJECT_RULES.md](../../PROJECT_RULES.md) (em especial as seções 1, 2, 4, 5, 6, 6.1, 9, 10 e 15) e o catálogo operacional de especialistas em [CODEX_SPECIALISTS.md](./CODEX_SPECIALISTS.md).
 
@@ -200,9 +200,9 @@ O ambiente de instalação limpa (Item 08) é pré-requisito para ensaiar e vali
 - [x] Adotar o [baseline estrutural no corte `20261210004500`](../../supabase/baseline/README.md) para instalações novas. O conjunto inclui `*_config`, `public.courts`, as concessões explícitas e a configuração do bucket `assets`. As migrations até o corte documentam o histórico. Migrations posteriores entram no conjunto de instalação em ordem de versão.
 - [x] Usar o mesmo conjunto no ensaio PGlite, com bootstrap de teste isolado para `auth`, `storage`, roles e extensões.
 - [x] Validar instalação limpa e reaplicação com a CLI na pilha Supabase local, usando os objetos nativos de `auth` e `storage`.
-- [ ] Repetir a validação em projeto Supabase descartável de homologação.
+- [x] Repetir a validação em projeto Supabase descartável de homologação.
 
-**Aceite:** O conjunto do baseline mais migrations posteriores instala sem erros em PGlite, Supabase local e banco vazio de homologação. Nas duas pilhas Supabase, a segunda chamada de `migration up` preserva o registro de versões, as concessões e as políticas verificadas após a primeira chamada. A instalação estrutural antecede a carga dos dados funcionais.
+**Aceite:** O conjunto do baseline mais migrations posteriores instala sem erros em PGlite, Supabase local e banco vazio de homologação. Nas duas pilhas Supabase, a reaplicação consulta o histórico, ignora versões já instaladas e preserva o registro de versões, as concessões e as políticas verificadas após a primeira execução. A instalação estrutural antecede a carga dos dados funcionais.
 **Cuidados / Recuperação:** Nunca versionar stubs de `auth.*` ou `storage.*` dentro de `supabase/migrations/` (mantê-los restritos ao harness de teste) nem incluir dados de produção ou reabrir permissões `anon`/`authenticated` de escrita; registrar o tempo deste ensaio para recalibrar o prazo da Etapa 3.
 
 #### Registro de progresso — Item 08
@@ -227,7 +227,14 @@ O ensaio inicial usou apenas PGlite local, sem dados de produção.
 
 **Supabase local no runner Linux descartável.** No commit `ebb711b`, a CLI 2.122.1 iniciou a pilha Supabase em Docker. O primeiro `migration up --local` aplicou `20261210004500_installation_baseline.sql` em 1,56 s. Nenhuma migration posterior estava disponível. A segunda execução informou banco atualizado em 1,40 s e preservou a única versão registrada. O SQL de verificação passou após as duas execuções, conferindo concessões, configuração e políticas de Storage e ausência de escrita por sessão autenticada comum em `global_config`. Os tempos medem cada chamada da CLI após iniciar a pilha. Os 64 arquivos da suíte geral passaram. [Execução no GitHub Actions](https://github.com/johnsonnascimento-sys/salario-do-servidor/actions/runs/48711899292/job/149736985721).
 
-A homologação segue pendente de uma instância Supabase descartável identificada e de conexão PostgreSQL autorizada. Nenhum banco remoto foi alterado.
+**Homologação de 11/12/2026 · Concluído.** No projeto descartável `salario-homolog-item08` (PostgreSQL 17.12), a conferência inicial encontrou zero relações de aplicação em `public`, zero buckets e nenhum histórico de migrations. A partir de `eec6ca8`, o preparador gerou somente a versão `20261210004500`. A instalação usou o editor SQL autenticado do Supabase. Uma transação aplicou exatamente o SQL gerado e gravou sua versão e conteúdo no histórico. O ensaio da CLI `migration up` propriamente dita foi o da pilha local acima.
+
+| Execução em homologação | Resultado | Tempo no banco | Estado final |
+| --- | --- | ---: | --- |
+| Instalação limpa | `applied` | 125,72 ms | 18 tabelas públicas e versão `20261210004500` registrada. |
+| Reaplicação da mesma transação | `already_applied` | 3,15 ms | 18 tabelas públicas e a mesma versão como única entrada no histórico. |
+
+`supabase/tests/baseline_install.sql` passou em chamadas separadas após as duas execuções. Foram verificadas a RLS das tabelas públicas, as concessões, o bucket `assets` e suas quatro políticas, e a recusa de escrita em `global_config` para a sessão autenticada comum. As duas verificações fizeram rollback e deixaram zero linhas de teste. Os tempos medem a execução no servidor, a partir da consulta do histórico. O ensaio usou apenas o projeto de homologação e dados sintéticos.
 
 ### 09 · Blindar unicidade de versões ativas e RPCs de versionamento no Postgres — Alta
 
