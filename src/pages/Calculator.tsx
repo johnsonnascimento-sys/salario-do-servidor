@@ -85,9 +85,6 @@ export default function Calculator() {
     useLayoutEffect(() => {
         const previousScrollRestoration = window.history.scrollRestoration;
         window.history.scrollRestoration = 'manual';
-        if (window.location.hash) {
-            window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}`);
-        }
         window.scrollTo(0, 0);
         return () => { window.history.scrollRestoration = previousScrollRestoration; };
     }, []);
@@ -128,17 +125,20 @@ export default function Calculator() {
     }, [searchDestination, step, focusSearchTarget, focusSearchFallback]);
 
     useEffect(() => {
-        const handleHashChange = () => {
-            const hash = window.location.hash;
-            setSearchDestination(null);
-            if (hash in CALCULATOR_HASH_STEP_MAP) setStep(CALCULATOR_HASH_STEP_MAP[hash]);
-            if (hash && document.getElementById(hash.slice(1))) {
-                window.requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView());
-            }
-        };
-        window.addEventListener('hashchange', handleHashChange);
-        return () => window.removeEventListener('hashchange', handleHashChange);
-    }, []);
+        const { hash } = location;
+        if (!hash) return;
+        setSearchDestination(null);
+        if (Object.hasOwn(CALCULATOR_HASH_STEP_MAP, hash)) {
+            setStep(CALCULATOR_HASH_STEP_MAP[hash]);
+        }
+    }, [location.hash]);
+
+    useEffect(() => {
+        const { hash } = location;
+        if (!hash || loadingConfig || loadingAgency || !restoreReady) return;
+        const frame = window.requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView());
+        return () => window.cancelAnimationFrame(frame);
+    }, [location.hash, loadingConfig, loadingAgency, restoreReady, step]);
 
     useEffect(() => {
         if (typeof ResizeObserver === 'undefined') return;

@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import MainLayout from './components/MainLayout';
 import ComingSoon from './pages/ComingSoon';
@@ -22,6 +22,11 @@ import UserAccess from './pages/UserAccess';
 import UserDashboard from './pages/UserDashboard';
 import UserPayslipsPage from './pages/UserPayslipsPage';
 import UserPayslipDetailPage from './pages/UserPayslipDetailPage';
+
+function LegacyStmRedirect() {
+  const { search, hash, state } = useLocation();
+  return <Navigate to={{ pathname: '/simulador/jmu', search, hash }} state={state} replace />;
+}
 
 function App() {
   if (typeof window !== 'undefined'
@@ -89,6 +94,7 @@ function App() {
           {/* Rotas que USAM o MainLayout */}
           <Route element={<MainLayout />}>
             <Route path="/beta-access" element={<Home />} />
+            <Route path="/simulador/stm" element={<LegacyStmRedirect />} />
             <Route path="/simulador/:slug" element={<Calculator />} />
             <Route path="/apoiar" element={<Donate />} />
             <Route path="/quem-somos" element={<About />} />

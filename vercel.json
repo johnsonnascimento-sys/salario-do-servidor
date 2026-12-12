@@ -1,4 +1,11 @@
 {
+  "redirects": [
+    {
+      "source": "/simulador/stm",
+      "destination": "/simulador/jmu",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/(.*)",
