@@ -86,7 +86,7 @@ test('fechamento com CJ permite gravar a GAACTA indenizatória do 13º no snapsh
     act(() => button(tree, 'Aplicar ajustes').props.onClick());
     const payroll = patches.find(([key]) => key === 'thirteenthPayroll')?.[1] as ThirteenthPayrollInput;
     assert.equal(payroll.gaactaIndemnity, 4291.79);
-    assert.deepEqual(payroll.secondEntries, []);
+    assert.deepEqual(payroll.secondEntries.map(entry => entry.target), ['grupo:cargo', 'grupo:funcao']);
     act(() => tree.unmount());
 });
 
