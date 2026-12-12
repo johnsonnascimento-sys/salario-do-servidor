@@ -1,14 +1,16 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import AdminPagination from '../components/Admin/AdminPagination';
+import type { AdminPage } from '../services/admin/adminPagination';
 import ConfigTable from '../components/Admin/ConfigTable';
 import JsonEditor from '../components/Admin/JsonEditor';
 import { AdminService } from '../services/admin/AdminService';
 import { configService } from '../services/config';
-import { OrgConfig } from '../types/admin';
+import { OrgConfig, OrgConfigSummary } from '../types/admin';
 import DeclarativePayrollConfigHelp, { newDeclarativePayrollConfig } from '../components/Admin/DeclarativePayrollConfigHelp';
 import { DECLARATIVE_PAYROLL_KEYS, validateDeclarativePayrollConfig } from '../services/admin/remunerationConfigValidation';
 
 export default function AdminOrg() {
-  const [configs, setConfigs] = useState<OrgConfig[]>([]);
+  const [configs, setConfigs] = useState<AdminPage<OrgConfigSummary>>({ data: [], page: 1, hasNext: false });
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<OrgConfig | null>(null);
   const [editValue, setEditValue] = useState(editing?.configuration || {});
@@ -16,33 +18,46 @@ export default function AdminOrg() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [jsonValid, setJsonValid] = useState(true);
   const [search, setSearch] = useState('');
-
-  const loadConfigs = async () => {
-    setLoading(true);
-    try {
-      const data = await AdminService.listOrgConfigs();
-      setConfigs(data);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const [page, setPage] = useState(1);
+  const [revision, setRevision] = useState(0);
+  const [loadingEditor, setLoadingEditor] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [editorError, setEditorError] = useState<string | null>(null);
 
   useEffect(() => {
-    loadConfigs();
-  }, []);
+    let cancelled = false;
+    setLoading(true);
+    setLoadError(null);
+    AdminService.listOrgConfigs(page, search).then(result => {
+      if (!cancelled) {
+        setConfigs(result);
+        if (result.page !== page) setPage(result.page);
+      }
+    }).catch((err: Error) => {
+      if (!cancelled) setLoadError(err.message);
+    }).finally(() => {
+      if (!cancelled) setLoading(false);
+    });
+    return () => { cancelled = true; };
+  }, [page, search, revision]);
 
-  const openEditor = (row: OrgConfig) => {
-    setEditing(row);
-    setEditValue(row.configuration ?? {});
-    setJsonValid(true);
-    setSaveError(null);
+  const openEditor = async (id: string) => {
+    if (loadingEditor) return;
+    setLoadingEditor(true);
+    setEditorError(null);
+    try {
+      const row = await AdminService.getOrgConfigById(id);
+      if (!row) throw new Error('Órgão não encontrado.');
+      setEditing(row);
+      setEditValue(row.configuration ?? {});
+      setJsonValid(true);
+      setSaveError(null);
+    } catch (err) {
+      setEditorError((err as Error).message);
+    } finally {
+      setLoadingEditor(false);
+    }
   };
-
-  const filtered = useMemo(() => {
-    if (!search) return configs;
-    const term = search.toLowerCase();
-    return configs.filter((item) => item.org_slug.toLowerCase().includes(term) || item.org_name.toLowerCase().includes(term));
-  }, [configs, search]);
 
   const handleSave = async () => {
     if (!editing || !jsonValid) return;
@@ -69,7 +84,8 @@ export default function AdminOrg() {
       };
       await AdminService.upsertOrgConfig(payload);
       configService.clearCache();
-      await loadConfigs();
+      setPage(configs.page);
+      setRevision(value => value + 1);
       setEditing(null);
     } catch (err) {
       setSaveError((err as Error).message || 'Erro ao salvar.');
@@ -91,15 +107,23 @@ export default function AdminOrg() {
               className="w-full rounded-md border border-gray-300 p-2 text-body"
               placeholder="Buscar órgão..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => { setSearch(e.target.value); setPage(1); }}
             />
           </div>
         </div>
 
-        {loading ? (
+        {editorError && <p role="alert" className="text-error-600">{editorError}</p>}
+        {loadError ? (
+          <div role="alert"><p>{loadError}</p>
+            <button type="button" onClick={() => setRevision(value => value + 1)}>Tentar novamente</button>
+          </div>
+        ) : loading || loadingEditor ? (
           <div className="p-8 text-center text-gray-500">Carregando dados...</div>
         ) : (
-          <ConfigTable kind="org" rows={filtered} onEdit={row => openEditor(row as OrgConfig)} />
+          <>
+            <ConfigTable kind="org" rows={configs.data} onEdit={row => void openEditor(row.id)} />
+            <AdminPagination page={configs.page} hasNext={configs.hasNext} onChange={setPage} />
+          </>
         )}
       </div>
 

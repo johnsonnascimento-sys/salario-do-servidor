@@ -80,8 +80,12 @@ export interface PayslipListFilters {
   sortDirection?: PayslipSortDirection;
 }
 
+export type PayslipSummary = Pick<UserPayslip,
+  'id' | 'title' | 'agency_slug' | 'agency_name' | 'month_ref' | 'year_ref' | 'notes' | 'liquido'
+>;
+
 export interface PayslipListResult {
-  data: UserPayslip[];
+  data: PayslipSummary[];
   count: number;
   page: number;
   pageSize: number;

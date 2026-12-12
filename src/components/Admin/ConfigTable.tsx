@@ -1,7 +1,7 @@
 import React from 'react';
-import { GlobalConfig, OrgConfig, PowerConfig } from '../../types/admin';
+import { GlobalConfig, OrgConfigSummary, PowerConfig } from '../../types/admin';
 
-type ConfigRow = GlobalConfig | PowerConfig | OrgConfig;
+type ConfigRow = GlobalConfig | PowerConfig | OrgConfigSummary;
 
 type ConfigKind = 'global' | 'power' | 'org';
 
@@ -19,7 +19,7 @@ const getKeyLabel = (kind: ConfigKind, row: ConfigRow) => {
     const powerRow = row as PowerConfig;
     return `${powerRow.power_name} / ${powerRow.config_key}`;
   }
-  return (row as OrgConfig).org_slug;
+  return (row as OrgConfigSummary).org_slug;
 };
 
 const getValidity = (row: ConfigRow) => {

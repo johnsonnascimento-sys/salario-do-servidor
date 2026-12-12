@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, RefreshCcw, Shield, Trash2, UserPlus } from 'lucide-react';
 import {
@@ -9,6 +9,8 @@ import {
   type AdminUserRow,
   type SignupAllowlistRow,
 } from '../services/admin/UserAdminService';
+import AdminPagination from '../components/Admin/AdminPagination';
+import type { AdminPage } from '../services/admin/adminPagination';
 import { AdminUserAccounts } from '../components/Admin/AdminUserAccounts';
 import { formatDateTime, maskCpf, type UserFormState } from '../components/Admin/adminUserForm';
 
@@ -29,9 +31,9 @@ export default function AdminUsers() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  const [users, setUsers] = useState<AdminUserRow[]>([]);
+  const [users, setUsers] = useState<AdminPage<AdminUserRow>>({ data: [], page: 1, hasNext: false });
   const [userForms, setUserForms] = useState<Record<string, UserFormState>>({});
-  const [signupAllowlist, setSignupAllowlist] = useState<SignupAllowlistRow[]>([]);
+  const [signupAllowlist, setSignupAllowlist] = useState<AdminPage<SignupAllowlistRow>>({ data: [], page: 1, hasNext: false });
   const [adminAllowlist, setAdminAllowlist] = useState<AdminAllowlistRow[]>([]);
 
   const [signupAllowlistForm, setSignupAllowlistForm] = useState<AdminAllowlistPayload>({
@@ -47,25 +49,16 @@ export default function AdminUsers() {
     notes: '',
   });
 
-  const loadAll = async () => {
+  const applyUsersPage = (result: AdminPage<AdminUserRow>) => {
+    setUsers(result);
+    setUserForms(Object.fromEntries(result.data.map(row => [row.user_id, toUserFormState(row)])));
+  };
+
+  const load = async (request: () => Promise<void>) => {
     setLoading(true);
     setError(null);
     try {
-      const [usersData, signupAllowlistData, adminAllowlistData] = await Promise.all([
-        UserAdminService.listUsers(),
-        UserAdminService.listSignupAllowlist(),
-        UserAdminService.listAdminAllowlist(),
-      ]);
-
-      setUsers(usersData);
-      setSignupAllowlist(signupAllowlistData);
-      setAdminAllowlist(adminAllowlistData);
-
-      const nextUserForms = usersData.reduce<Record<string, UserFormState>>((acc, row) => {
-        acc[row.user_id] = toUserFormState(row);
-        return acc;
-      }, {});
-      setUserForms(nextUserForms);
+      await request();
     } catch (err) {
       setError((err as Error).message || 'Erro ao carregar dados.');
     } finally {
@@ -73,14 +66,20 @@ export default function AdminUsers() {
     }
   };
 
+  const loadAll = () => load(async () => {
+    const [usersData, signupAllowlistData, adminAllowlistData] = await Promise.all([
+      UserAdminService.listUsers(users.page),
+      UserAdminService.listSignupAllowlist(signupAllowlist.page),
+      UserAdminService.listAdminAllowlist(),
+    ]);
+    applyUsersPage(usersData);
+    setSignupAllowlist(signupAllowlistData);
+    setAdminAllowlist(adminAllowlistData);
+  });
+
   useEffect(() => {
     void loadAll();
   }, []);
-
-  const sortedUsers = useMemo(
-    () => [...users].sort((a, b) => (a.created_at || '').localeCompare(b.created_at || '') * -1),
-    [users],
-  );
 
   const updateUserForm = (userId: string, patch: Partial<UserFormState>) => {
     setUserForms((current) => ({
@@ -231,6 +230,7 @@ export default function AdminUsers() {
           </div>
           <button
             onClick={() => void loadAll()}
+            disabled={loading || actionLoadingId !== null}
             className="px-4 py-2 rounded-md text-body text-white bg-secondary-500 hover:bg-secondary-700 inline-flex items-center gap-2"
           >
             <RefreshCcw size={16} />
@@ -271,11 +271,15 @@ export default function AdminUsers() {
         </div>
 
         {tab === 'users' && (
-          <AdminUserAccounts
-            loading={loading} sortedUsers={sortedUsers} userForms={userForms} actionLoadingId={actionLoadingId}
-            updateUserForm={updateUserForm} handleSaveUser={handleSaveUser}
-            handleResetPassword={handleResetPassword} handleDeleteUser={handleDeleteUser}
-          />
+          <>
+            <AdminUserAccounts
+              loading={loading} sortedUsers={users.data} userForms={userForms} actionLoadingId={actionLoadingId}
+              updateUserForm={updateUserForm} handleSaveUser={handleSaveUser}
+              handleResetPassword={handleResetPassword} handleDeleteUser={handleDeleteUser}
+            />
+            <AdminPagination page={users.page} hasNext={users.hasNext} disabled={loading || actionLoadingId !== null}
+              onChange={page => void load(async () => applyUsersPage(await UserAdminService.listUsers(page)))} />
+          </>
         )}
 
         {tab === 'signup-allowlist' && (
@@ -323,7 +327,7 @@ export default function AdminUsers() {
             </form>
 
             <div className="space-y-2">
-              {signupAllowlist.map((row) => (
+              {signupAllowlist.data.map((row) => (
                 <div key={`${row.cpf}-${row.email}`} className="border border-gray-200 rounded-lg px-3 py-2 text-body-sm text-gray-700">
                   <div className="font-semibold">{row.full_name}</div>
                   <div>{row.email} | {maskCpf(row.cpf)} | {row.enabled ? 'habilitado' : 'desabilitado'}</div>
@@ -331,6 +335,9 @@ export default function AdminUsers() {
                 </div>
               ))}
             </div>
+            <AdminPagination page={signupAllowlist.page} hasNext={signupAllowlist.hasNext}
+              disabled={loading || actionLoadingId !== null}
+              onChange={page => void load(async () => setSignupAllowlist(await UserAdminService.listSignupAllowlist(page)))} />
           </section>
         )}
 

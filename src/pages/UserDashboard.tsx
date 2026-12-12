@@ -12,7 +12,7 @@ import { useUserAuth } from '../hooks/user/useUserAuth';
 import { getMyProfile } from '../services/user/profileService';
 import { listPayslips } from '../services/user/payslipService';
 import { formatCurrency } from '../utils/calculations';
-import { UserPayslip, UserProfile } from '../types/user';
+import { PayslipSummary, UserProfile } from '../types/user';
 
 const USER_DASHBOARD_TITLE = 'Minha Área | Salário do Servidor';
 
@@ -20,7 +20,7 @@ export default function UserDashboard() {
   const { user, signOut } = useUserAuth();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [count, setCount] = useState(0);
-  const [recent, setRecent] = useState<UserPayslip[]>([]);
+  const [recent, setRecent] = useState<PayslipSummary[]>([]);
   const [loadingRecent, setLoadingRecent] = useState(true);
 
   useEffect(() => {

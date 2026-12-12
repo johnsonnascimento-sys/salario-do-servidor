@@ -67,7 +67,7 @@ export const listPayslips = async (filters: PayslipListFilters = {}): Promise<Pa
 
   let query = supabase
     .from('user_payslips')
-    .select('*', { count: 'exact' });
+    .select('id,title,agency_slug,agency_name,month_ref,year_ref,notes,liquido', { count: 'exact' });
 
   const sortBy = filters.sortBy || 'updated_at';
   const ascending = filters.sortDirection ? filters.sortDirection === 'asc' : sortBy !== 'updated_at';
@@ -97,14 +97,35 @@ export const listPayslips = async (filters: PayslipListFilters = {}): Promise<Pa
   }
 
   const { data, error, count } = await query.range(from, to);
+  // PostgREST returns 416 when a concurrent deletion removes the requested page.
+  if (error?.code === 'PGRST103' && page > 1) {
+    const first = await listPayslips({ ...filters, page: 1 });
+    return { data: [], count: first.count, page, pageSize };
+  }
   if (error) throw new Error(error.message);
 
   return {
-    data: (data || []) as UserPayslip[],
+    data: data ?? [],
     count: count || 0,
     page,
     pageSize,
   };
+};
+
+export const listPayslipYears = async (): Promise<number[]> => {
+  const years: number[] = [];
+  let before: number | undefined;
+  // Jump directly to the next distinct year, with the same owner RLS as the list.
+  for (;;) {
+    let query = supabase.from('user_payslips').select('year_ref')
+      .order('year_ref', { ascending: false }).limit(1);
+    if (before !== undefined) query = query.lt('year_ref', before);
+    const { data, error } = await query.maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!data) return years;
+    before = data.year_ref;
+    years.push(data.year_ref);
+  }
 };
 
 export const getPayslipById = async (id: string): Promise<UserPayslip | null> => {

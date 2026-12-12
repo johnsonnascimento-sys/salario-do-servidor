@@ -3,7 +3,7 @@
 **Data:** 10/12/2026  
 **Baseline de código:** commit `7e0f533` (`refactor(normas): consolidar trfs em cjf e separar escopo global e federal`)  
 **Revisão do plano:** revisão pós-auditoria Codex sobre o commit `0e4dbc2`  
-**Estado:** Em andamento — 3 de 5 etapas concluídas (`11/17` itens). As Etapas 1 a 3 foram concluídas, com a exceção operacional do Item 02.
+**Estado:** Em andamento — 4 de 5 etapas concluídas (`12/17` itens). A implementação do Item 14 está concluída e o aceite comparativo aguarda a Coleta 2. A exceção operacional do Item 02 segue aplicável.
 
 Este documento organiza, por ordem de retorno e dependência, as ações recomendadas após a revisão técnica do repositório. Todas as execuções devem seguir [PROJECT_RULES.md](../../PROJECT_RULES.md) (em especial as seções 1, 2, 4, 5, 6, 6.1, 9, 10 e 15) e o catálogo operacional de especialistas em [CODEX_SPECIALISTS.md](./CODEX_SPECIALISTS.md).
 
@@ -433,13 +433,32 @@ Em Node `v24.24.0`, `npm run typecheck`, `npm run audit`, `npm run validate:calc
 
 - **Dependência:** Item 13 (medição inicial concluída).
 - **Localização:** `src/services/user/payslipService.ts` (linhas 51–97), `src/pages/UserPayslipsPage.tsx` (linhas 48–55 e 119–165), `src/services/config/ConfigService.ts` (linhas 73–74), `src/services/admin/AdminService.ts` (linhas 56–67, 133–145 e 233–244), `src/services/admin/UserAdminService.ts` (linhas 54–60 e 99–105) e `src/services/admin/normativeCatalog.ts` (linhas 3–9 e 122–175).
-- [ ] Em `payslipService.listPayslips`, projetar somente colunas de resumo (omitindo `calculator_state` e `result_rows`), carregando o registro completo via `getPayslipById(id)` sob demanda ao exportar ou duplicar em `UserPayslipsPage.tsx`, e corrigir `yearOptions` para refletir todos os anos disponíveis ao usuário.
-- [ ] Paralelizar `fetchGlobalConfig()` e `fetchPowerConfig(orgConfig.power_name)` com `Promise.all` em `ConfigService.getEffectiveConfig`.
-- [ ] Paginar/projetar `AdminService.listOrgConfigs()` (usando `listOrgConfigSummaries()` na listagem e carregando `configuration` ao editar) e paginar `UserAdminService.listUsers()` / `listSignupAllowlist()`.
-- [ ] Indexar atos por `id` (`actsById = new Map(...)`) em `normativeCatalog.filterCatalog` (removendo `acts.find(...)` em loops aninhados) e generalizar `organs` / `FEDERAL_ORG_SCOPES`.
+- [x] Em `payslipService.listPayslips`, projetar somente colunas de resumo (omitindo `calculator_state` e `result_rows`), carregando o registro completo via `getPayslipById(id)` sob demanda ao exportar ou duplicar em `UserPayslipsPage.tsx`, e corrigir `yearOptions` para refletir todos os anos disponíveis ao usuário.
+- [x] Paralelizar `fetchGlobalConfig()` e `fetchPowerConfig(orgConfig.power_name)` com `Promise.all` em `ConfigService.getEffectiveConfig`.
+- [x] Paginar/projetar `AdminService.listOrgConfigs()` (usando a projeção de `listOrgConfigSummaries()` e carregando `configuration` ao editar) e paginar `UserAdminService.listUsers()` / `listSignupAllowlist()`.
+- [x] Indexar atos por `id` (`actsById = new Map(...)`) em `normativeCatalog.filterCatalog` (removendo `acts.find(...)` em loops aninhados) e generalizar `organs` / `FEDERAL_ORG_SCOPES`.
 
 **Aceite:** `npm run test:payslip`, `npm run test:config`, `npm run test:normative-catalog` e `npm run test:all` verdes; payload das listagens reduzido e `filterCatalog` < 50 ms comprovados na Coleta 2 do Item 13.  
 **Cuidados / Recuperação:** Tratar estado de carregamento e erro caso `getPayslipById` falhe durante Exportar/Duplicar na listagem.
+
+#### Registro de progresso — Item 14
+
+**12/12/2026 · Implementação concluída.** Base sincronizada `cc7c6bb` (PR #35), implementação `57aa612`. As listagens de holerites e da área do usuário leem oito campos. Detalhes, edição, exportação e duplicação obtêm o snapshot sob demanda. A consulta de anos percorre os valores distintos em ordem decrescente dentro da RLS e independe da página e dos filtros. A configuração efetiva lê global e poder em paralelo após conhecer o órgão.
+
+A listagem de órgãos consulta quatro campos em páginas de 25, com busca por slug e nome antes do recorte. O editor consulta a configuração pelo ID. Contas e allowlist de cadastro consultam páginas de 25 com desempate estável nas RPCs autenticadas existentes. O recorte é aplicado pelo PostgREST à resposta tabular. O SQL interno das RPCs ainda pode materializar o conjunto completo. O catálogo normativo indexa atos e relações e usa o catálogo público para identificar a esfera dos órgãos do filtro. O cadastro continua usando os escopos editoriais aceitos pela RPC, incluindo o agrupamento CJF. As políticas e RPCs existentes dispensaram migration.
+
+**Validação sintética.** `test:payslip` (45), `test:config` (15), `test:normative-catalog`, `node scripts/test-listings.mjs` (5) e `test:all` (66 arquivos), além de `typecheck`, `build`, `audit`, `security:scan`, `validate:calculator-modules` e `catalog:validate` (104 fichas). A suíte integral foi exercitada em Node 24 LTS e Node 26. O build usou variáveis públicas sintéticas e exibiu os avisos existentes de tamanho de pacotes e importação de `exportService.ts`. Os testes de listagem exercitaram o cliente Supabase com respostas HTTP sintéticas, incluindo snapshot legado, filtros, paginação, exclusão e recusa de acesso.
+
+**Ensaio diagnóstico comparado à Coleta 1.** Mesmo Ryzen 7 5700X, Windows 11 Home 26300, Node `26.13.0` e Chrome headless `158.0.8127.109`. Mesma massa, filtros e perfis do [protocolo](ITEM13_COLETA1.md). Foram feitos 10 aquecimentos e 30 chamadas cronometradas por perfil, com p95 na 29ª amostra ordenada. O catálogo retornou 1.000 atos nos dois perfis. Os tamanhos somam os corpos HTTP UTF-8 sem compressão do servidor local de ensaio.
+
+| Medida | Coleta 1 | Diagnóstico | Redução absoluta | Redução percentual |
+| --- | ---: | ---: | ---: | ---: |
+| 100 holerites, 10 páginas | 289,402 KB | 21,302 KB | 268,100 KB | 92,64% |
+| 104 órgãos, de 1 para 5 páginas | 4.132,953 KB | 13,517 KB | 4.119,436 KB | 99,67% |
+| `filterCatalog` desktop p95 | 5,00 ms | 1,80 ms | 3,20 ms | 64,00% |
+| `filterCatalog` móvel p95 | 20,30 ms | 8,50 ms | 11,80 ms | 58,13% |
+
+As primeiras páginas enviaram 2,132 KB de holerites (antes 28,942 KB) e 3,257 KB de órgãos (antes 4.132,953 KB para a lista inteira). O p50 do filtro foi 1,40 ms no desktop e 7,85 ms no móvel, com máximos de 2,10 e 8,60 ms. A resolução do cronômetro foi de 0,1 ms. Os volumes abrangem as listagens principais, com leitura de anos e ações de detalhe fora da medição. A serialização do PostgREST hospedado e o plano SQL da nova projeção ficam para a Coleta 2 oficial após os Itens 15 e 17.
 
 ### 15 · Eliminar recálculos redundantes no motor e no render da calculadora — Média
 

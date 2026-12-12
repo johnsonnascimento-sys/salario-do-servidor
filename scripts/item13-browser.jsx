@@ -137,8 +137,16 @@ async function measureCpu() {
 async function measureNetwork() {
   const results = [];
   for (let page = 1; page <= 10; page++) results.push(await listPayslips({ page, pageSize: 10 }));
-  const orgs = await AdminService.listOrgConfigs();
-  if (results.some(r => r.data.length !== 10 || r.count !== 100) || orgs.length !== 104) {
+  const orgs = [];
+  for (let page = 1; ; page++) {
+    const result = await AdminService.listOrgConfigs(page);
+    orgs.push(...result.data);
+    if (!result.hasNext) break;
+  }
+  if (results.some(r => r.data.length !== 10 || r.count !== 100 ||
+      r.data.some(row => 'calculator_state' in row || 'result_rows' in row)) ||
+      orgs.length !== 104 || new Set(orgs.map(row => row.id)).size !== 104 ||
+      orgs.some(row => 'configuration' in row)) {
     throw new Error('Contagem inesperada na resposta');
   }
 }

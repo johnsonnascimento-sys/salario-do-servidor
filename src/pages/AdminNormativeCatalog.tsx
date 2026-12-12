@@ -1,8 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import NormativeActForm, { action, CatalogInput, CatalogSelect, OrgOptions } from '../components/Admin/NormativeActForm';
+import NormativeActForm, { action, CatalogInput, CatalogSelect } from '../components/Admin/NormativeActForm';
+import { listPublicOrgCatalog } from '../services/config/orgCatalogService';
+import type { PublicOrgCatalogItem } from '../types';
 import {
-  actTitle, applicationOnDate, filterCatalog, implementationLabels, listActRevisions, listNormativeActs, organs, saveNormativeAct,
+  actTitle, applicationOnDate, catalogOrgScopes, filterCatalog, implementationLabels, listActRevisions, listNormativeActs, organs, saveNormativeAct,
   type Act, type ActDocument, type ActRelation, type ActRevision, type CatalogFilters,
 } from '../services/admin/normativeCatalog';
 
@@ -10,7 +12,7 @@ const formatDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value ?? '')
   ? value.split('-').reverse().join('/') : 'Não confirmada';
 const errorMessage = (value: unknown) => value && typeof value === 'object' && 'message' in value
   ? String(value.message) : 'Não foi possível concluir a operação.';
-const orgName = (value: string) => organs[value as keyof typeof organs] ?? value;
+const orgName = (value: string) => Object.hasOwn(organs, value) ? organs[value] : value;
 const box = 'rounded-lg border border-gray-200 bg-white p-4 dark:border-neutral-700 dark:bg-neutral-900';
 
 const effectLabels = { active: 'Aplicável na data', pending: 'Início a confirmar', ended: 'Efeitos encerrados na data', future: 'Efeitos ainda não iniciados' };
@@ -86,6 +88,7 @@ const RevisionHistory: React.FC<{ act: Act; acts: Act[] }> = ({ act, acts }) => 
 
 export default function AdminNormativeCatalog() {
   const [acts, setActs] = useState<Act[] | null>(null);
+  const [orgCatalog, setOrgCatalog] = useState<PublicOrgCatalogItem[]>([]);
   const [filters, setFilters] = useState<CatalogFilters>({ query: '', org: '', status: '', date: '', archived: false });
   const [selected, setSelected] = useState<string | null>(null);
   const [editing, setEditing] = useState<Act | null | undefined>(undefined);
@@ -95,6 +98,14 @@ export default function AdminNormativeCatalog() {
   const [notice, setNotice] = useState('');
   const [reload, setReload] = useState(0);
   const [conflict, setConflict] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    void listPublicOrgCatalog().then(rows => {
+      if (!cancelled) setOrgCatalog(rows);
+    });
+    return () => { cancelled = true; };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -132,7 +143,9 @@ export default function AdminNormativeCatalog() {
     }
   };
   const active = acts?.find(act => act.id === selected);
-  const results = acts ? filterCatalog(acts, filters) : [];
+  const scopes = useMemo(() => catalogOrgScopes(orgCatalog, acts ?? []), [orgCatalog, acts]);
+  const results = useMemo(() => acts ? filterCatalog(acts, filters, scopes.federal) : [],
+    [acts, filters, scopes]);
   const renderList = (pending: boolean) => results.filter(item => item.pending === pending).map(({ act }) =>
     <li key={act.id}>
       <button type="button" className={`${action} w-full text-left`} aria-pressed={selected === act.id} onClick={() => setSelected(act.id)}>
@@ -163,7 +176,8 @@ export default function AdminNormativeCatalog() {
       {acts && editing === undefined && <>
         <section aria-label="Filtros do catálogo" className={`${box} grid gap-3 sm:grid-cols-2 lg:grid-cols-4`}>
           <CatalogSelect label="Órgão ou ramo" value={filters.org} onChange={value => filter('org', value)}>
-            <option value="">Todos</option><OrgOptions />
+            <option value="">Todos</option>
+            {Array.from(scopes.labels, ([id, label]) => <option key={id} value={id}>{label}</option>)}
           </CatalogSelect>
           <CatalogInput label="Número, ementa ou assunto" value={filters.query} onChange={value => filter('query', value)} />
           <CatalogSelect label="Situação no simulador" value={filters.status} onChange={value => filter('status', value)}>

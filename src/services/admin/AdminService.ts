@@ -1,4 +1,5 @@
 import { supabase } from '../../lib/supabase';
+import { readAdminPage, type AdminPage } from './adminPagination';
 import { validatePensionConfigurationInput, validatePensionConfigurationChange, validateOrgPensionOverrideChange } from './pensionConfigValidation';
 import { isConfigDate, validateConfigStartDate, validateConfigVersionDate } from './configVersionValidation';
 import { isPayrollHistoryKey, preservePayrollTableKeys } from './globalConfigHistoryValidation';
@@ -239,30 +240,31 @@ export class AdminService {
     }
   }
 
-  static async listOrgConfigs(): Promise<OrgConfig[]> {
-    const { data, error } = await supabase
-      .from('org_config')
-      .select('*')
+  private static orgSummaryQuery(count?: 'exact') {
+    return supabase.from('org_config')
+      .select('id,org_slug,org_name,power_name', { count })
       .order('org_slug', { ascending: true });
+  }
 
-    if (error) {
-      throw new Error(error.message);
-    }
-
-    return (data || []) as OrgConfig[];
+  static listOrgConfigs(page = 1, search = ''): Promise<AdminPage<OrgConfigSummary>> {
+    // Quote the literal regex for PostgREST's OR grammar and escape regex metacharacters.
+    const term = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[\\"]/g, '\\$&');
+    return readAdminPage(page, (from, to) => {
+      let query = this.orgSummaryQuery('exact');
+      if (term) query = query.or(`org_slug.imatch."${term}",org_name.imatch."${term}"`);
+      return query.range(from, to);
+    });
   }
 
   static async listOrgConfigSummaries(): Promise<OrgConfigSummary[]> {
-    const { data, error } = await supabase
-      .from('org_config')
-      .select('id, org_slug, org_name, power_name')
-      .order('org_slug', { ascending: true });
-
-    if (error) {
-      throw new Error(error.message);
+    const summaries: OrgConfigSummary[] = [];
+    const pageSize = 200;
+    for (let offset = 0; ; offset += pageSize) {
+      const { data, error } = await this.orgSummaryQuery().range(offset, offset + pageSize - 1);
+      if (error) throw new Error(error.message);
+      summaries.push(...(data ?? []));
+      if ((data?.length ?? 0) < pageSize) return summaries;
     }
-
-    return (data || []) as OrgConfigSummary[];
   }
 
   static async getOrgConfigById(id: string): Promise<OrgConfig | null> {
