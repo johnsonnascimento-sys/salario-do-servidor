@@ -686,6 +686,7 @@ test('resolveAssistedAuthorityDailyRate calcula escalonamento correto e segregad
     const configStm: DailiesConfig = {
         rates: {},
         embarkationAdditional: { completo: 0, metade: 0 },
+        normProfile: 'stm',
         normativeInfo: { branchRuleLabel: 'Ato Normativo STM Nº 799/2024' },
         derivedFromMinister: {
             enabled: true,
@@ -716,6 +717,7 @@ test('resolveAssistedAuthorityDailyRate calcula escalonamento correto e segregad
     // Achado 2 da Auditoria: JMU com estrutura real do banco (localRuleLabel, branchId e chave 'juiz')
     const configJmuReal: DailiesConfig = {
         branchId: 'jmu',
+        normProfile: 'stm',
         rates: {},
         embarkationAdditional: { completo: 0, metade: 0 },
         normativeInfo: {
@@ -863,23 +865,23 @@ test('resolveAssistedAuthorityDailyRate calcula acompanhamento em tempo integral
     };
 
     // JMU - Ministro do STM: 80% (R$ 1.173,56) vs 90% (R$ 1.320,26)
-    const minRegular = resolveAssistedAuthorityDailyRate(configJmu, 'ministro_stm', 'jmu', false);
+    const minRegular = resolveAssistedAuthorityDailyRate(configJmu, 'ministro_stm', false);
     assert.equal(minRegular.authorityRate, 1466.95);
     assert.equal(minRegular.serverRate, 1173.56);
     assert.equal(minRegular.percentage, 0.80);
 
-    const minIntegral = resolveAssistedAuthorityDailyRate(configJmu, 'ministro_stm', 'jmu', true);
+    const minIntegral = resolveAssistedAuthorityDailyRate(configJmu, 'ministro_stm', true);
     assert.equal(minIntegral.authorityRate, 1466.95);
     assert.equal(minIntegral.serverRate, 1320.26, '90% de 1.466,95 deve ser R$ 1.320,26');
     assert.equal(minIntegral.percentage, 0.90);
 
     // JMU - Juiz Federal da JMU (base 95% do STM = R$ 1.393,60): 80% (R$ 1.114,88) vs 90% (R$ 1.254,24)
-    const juizRegular = resolveAssistedAuthorityDailyRate(configJmu, 'juiz_federal', 'jmu', false);
+    const juizRegular = resolveAssistedAuthorityDailyRate(configJmu, 'juiz_federal', false);
     assert.equal(juizRegular.authorityRate, 1393.60);
     assert.equal(juizRegular.serverRate, 1114.88);
     assert.equal(juizRegular.percentage, 0.80);
 
-    const juizIntegral = resolveAssistedAuthorityDailyRate(configJmu, 'juiz_federal', 'jmu', true);
+    const juizIntegral = resolveAssistedAuthorityDailyRate(configJmu, 'juiz_federal', true);
     assert.equal(juizIntegral.authorityRate, 1393.60);
     assert.equal(juizIntegral.serverRate, 1254.24, '90% de 1.393,60 deve ser R$ 1.254,24');
     assert.equal(juizIntegral.percentage, 0.90);
@@ -895,11 +897,11 @@ test('resolveAssistedAuthorityDailyRate calcula acompanhamento em tempo integral
             }
         }
     };
-    const trfIntegral = resolveAssistedAuthorityDailyRate(configCjf, 'desembargador_trf', 'cjf', true);
+    const trfIntegral = resolveAssistedAuthorityDailyRate(configCjf, 'desembargador_trf', true);
     assert.equal(trfIntegral.serverRate, 1254.24);
 
     // JF / CJF - Juiz Federal (90,25% STF = R$ 1.323,92): 90% (R$ 1.191,53)
-    const jfIntegral = resolveAssistedAuthorityDailyRate(configCjf, 'juiz_federal', 'cjf', true);
+    const jfIntegral = resolveAssistedAuthorityDailyRate(configCjf, 'juiz_federal', true);
     assert.equal(jfIntegral.authorityRate, 1323.92);
     assert.equal(jfIntegral.serverRate, 1191.53, '90% de 1.323,92 deve ser R$ 1.191,53');
 });
@@ -1090,21 +1092,21 @@ test('resolveDailiesDailyRate e calculateDailies para Justiça Federal (CJF / TR
     assert.equal(rateAnalistaEquipeJf, 806.82);
 
     // 4. Assessoramento na JF a Ministro / Membro do CJF (100% STF = R$ 1.466,95): 80% vs 90%
-    const minCjfRegular = resolveAssistedAuthorityDailyRate(configJf, 'ministro_cjf', 'cjf', false);
+    const minCjfRegular = resolveAssistedAuthorityDailyRate(configJf, 'ministro_cjf', false);
     assert.equal(minCjfRegular.serverRate, 1173.56);
-    const minCjfIntegral = resolveAssistedAuthorityDailyRate(configJf, 'ministro_cjf', 'cjf', true);
+    const minCjfIntegral = resolveAssistedAuthorityDailyRate(configJf, 'ministro_cjf', true);
     assert.equal(minCjfIntegral.serverRate, 1320.26);
 
     // 5. Assessoramento na JF a Desembargador Federal (95% STF = R$ 1.393,60): 80% vs 90%
-    const trfRegular = resolveAssistedAuthorityDailyRate(configJf, 'desembargador_trf', 'cjf', false);
+    const trfRegular = resolveAssistedAuthorityDailyRate(configJf, 'desembargador_trf', false);
     assert.equal(trfRegular.serverRate, 1114.88);
-    const trfIntegral = resolveAssistedAuthorityDailyRate(configJf, 'desembargador_trf', 'cjf', true);
+    const trfIntegral = resolveAssistedAuthorityDailyRate(configJf, 'desembargador_trf', true);
     assert.equal(trfIntegral.serverRate, 1254.24);
 
     // 6. Assessoramento na JF a Juiz Federal (90,25% STF = R$ 1.323,92): 80% vs 90%
-    const jfRegular = resolveAssistedAuthorityDailyRate(configJf, 'juiz_federal', 'cjf', false);
+    const jfRegular = resolveAssistedAuthorityDailyRate(configJf, 'juiz_federal', false);
     assert.equal(jfRegular.serverRate, 1059.14);
-    const jfIntegral = resolveAssistedAuthorityDailyRate(configJf, 'juiz_federal', 'cjf', true);
+    const jfIntegral = resolveAssistedAuthorityDailyRate(configJf, 'juiz_federal', true);
     assert.equal(jfIntegral.serverRate, 1191.53);
 
     // 7. Simulação completa no motor para Técnico da JF em Equipe com Analista e 2 trechos de transporte (50%)

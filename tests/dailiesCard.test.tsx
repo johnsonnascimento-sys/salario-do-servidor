@@ -19,7 +19,7 @@ const config: CourtConfig = { orgSlug: 'jmu', bases: { salario: { analista: { A1
     values: {}, historico_pss: { teste: { teto_rgps: 5000, faixas: [{ min: 0, max: 100000, rate: 0.1 }] } },
     historico_ir: { teste: 0 },
     payrollRules: { gajRate: .5, specificGratificationRate: 0, vrRateOnCj1: 0, monthDayDivisor: 30, overtimeMonthHours: 200, transportWorkdays: 20, transportDiscountRate: .06, irrfTopRate: .1 },
-    dailies: { rates: { analista: 100, tecnico: 80, cj: 120, juiz: 180 }, embarkationAdditional: { completo: 80, metade: 40 },
+    dailies: { normProfile: 'stm', rates: { analista: 100, tecnico: 80, cj: 120, juiz: 180 }, embarkationAdditional: { completo: 80, metade: 40 },
         embarkationLabel: 'Adicional de teste', externalGloss: { hospedagem: .2, alimentacao: .1, transporte: .1 },
         discountRules: { foodDivisor: 20, transportDivisor: 20, excludeWeekendsAndHolidays: true, holidays: [], halfDailyOnBusinessReturnDay: true, halfDiscountOnBusinessReturnDay: true },
         normativeInfo: { localRuleLabel: 'Norma local de teste', generalRuleLabel: 'Norma geral de teste', notes: ['Observação de teste'] } },
@@ -160,7 +160,7 @@ test('wrapper recolhe detalhe, transfere normas ao ?, e oculta resultados durant
 
 test('JMU ignora trechos vazios/residuais; JF concilia motor, resumo e resultado/exportação em 0..4 trechos', async () => {
     for (const org of ['jmu', 'stm', 'cjf', 'trf1']) {
-        const court = { ...config, orgSlug: org };
+        const court = { ...config, orgSlug: org, dailies: { ...config.dailies!, normProfile: ['jmu', 'stm'].includes(org) ? 'stm' : 'cjf' } as const };
         for (let count = 0; count <= 4; count++) {
             const raw = input({ diariasTrechosTransporte: ['afastamento_origem', 'afastamento_destino', 'retorno_origem', 'retorno_destino'].slice(0, count),
                 diariasEmbarque: count === 4 ? 'completo' : count ? 'metade' : 'completo' });
@@ -193,7 +193,7 @@ test('resumo das diárias e restituição usam o desconto líquido calculado par
         diariasModoDesconto: 'periodo', diariasDataInicio: '2026-11-09', diariasDataFim: '2026-11-10'
     });
     for (const org of ['jmu', 'cjf']) {
-        const court = { ...config, orgSlug: org };
+        const court = { ...config, orgSlug: org, dailies: { ...config.dailies!, normProfile: ['jmu', 'stm'].includes(org) ? 'stm' : 'cjf' } as const };
         const engine = new AgencyCalculationEngine();
         const agency = { slug: org, name: org, type: 'judiciary' };
         let latest!: ReturnType<typeof useCalculatorResults>;
@@ -210,7 +210,7 @@ test('resumo das diárias e restituição usam o desconto líquido calculado par
 });
 
 test('ausência legada de trechos na JF preserva seletor; [] explícito significa nenhum', async () => {
-    const court = { ...config, orgSlug: 'cjf' };
+    const court = { ...config, orgSlug: 'cjf', dailies: { ...config.dailies!, normProfile: 'cjf' } as const };
     for (const [selection, expected] of [['completo', 80], ['metade', 40], ['nenhum', 0]] as const) {
         const legacy = JSON.parse(JSON.stringify(input({ diariasEmbarque: selection, diariasTrechosTransporte: undefined })));
         const raw = hydrateCalculatorState(legacy);
@@ -229,7 +229,7 @@ test('ausência legada de trechos na JF preserva seletor; [] explícito signific
 });
 
 test('editor JF mantém trechos independentes e autoridades do ramo', async () => {
-    const { tree, patches } = setup(input(), { ...config, orgSlug: 'cjf' });
+    const { tree, patches } = setup(input(), { ...config, orgSlug: 'cjf', dailies: { ...config.dailies!, normProfile: 'cjf' } as const });
     act(() => button(tree, 'Personalizar cálculo').props.onClick());
     act(() => check(tree, 'Ida: residência ou trabalho → embarque').props.onChange({ target: { checked: true } }));
     await flush();

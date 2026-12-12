@@ -11,7 +11,6 @@
 
 import { supabase } from '../../lib/supabase';
 import { deepMergeMultiple } from './mergeConfig';
-import { getTransitionalOrgFallback } from './transitionalOrgFallback';
 import type {
   GlobalConfig,
   PowerConfig,
@@ -169,60 +168,8 @@ export class ConfigService {
       throw new ConfigLoadError(`Falha operacional ao carregar configuração do órgão ${orgSlug}`, error);
     }
 
-    if (data) {
-      const transitional = getTransitionalOrgFallback(orgSlug);
-      let nextConfig = data.configuration || {};
-      let modified = false;
-
-      if (transitional?.configuration?.transport_indemnity && !nextConfig.transport_indemnity) {
-        nextConfig = {
-          ...nextConfig,
-          transport_indemnity: transitional.configuration.transport_indemnity,
-        };
-        modified = true;
-      }
-
-      if (!nextConfig.gaacta_rules) {
-        const defaultGaacta = transitional?.configuration?.gaacta_rules || ((orgSlug === 'jmu' || orgSlug === 'stm') ? {
-          enabled: true,
-          versions: [
-            {
-              validFrom: '2026-06',
-              validTo: null,
-              percentage: 0.15,
-              reference: 'Resolução STM nº 397/2026; efeitos financeiros a partir de 01/06/2026',
-            },
-          ],
-        } : undefined);
-
-        if (defaultGaacta) {
-          nextConfig = {
-            ...nextConfig,
-            gaacta_rules: defaultGaacta,
-          };
-          modified = true;
-        }
-      }
-
-      if (modified) {
-        return {
-          ...data,
-          configuration: nextConfig,
-        } as OrgConfigRecord;
-      }
-      return data as OrgConfigRecord;
-    }
-
-    const transitional = getTransitionalOrgFallback(orgSlug);
-    if (transitional) {
-      console.warn(
-        `[ConfigService] Órgão "${orgSlug}" não encontrado na tabela org_config do banco de dados. ` +
-        `Utilizando fallback técnico transitório.`
-      );
-      return transitional;
-    }
-
-    throw new ConfigNotFoundError(orgSlug);
+    if (!data) throw new ConfigNotFoundError(orgSlug);
+    return data as OrgConfigRecord;
   }
 
   /**

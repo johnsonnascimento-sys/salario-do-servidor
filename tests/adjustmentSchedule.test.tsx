@@ -69,7 +69,7 @@ test('projeção independente no PJU não herda a referência de outra parcela v
     act(() => renderer.unmount());
 });
 
-test('PJU preserva as parcelas legadas e respeita marcações explícitas', () => {
+test('PJU usa marcações explícitas sem presumir veto pela data', () => {
     const july2027 = { date: '2027-07-01', percentage: 0.08 };
     const july2028 = { date: '2028-07-01', percentage: 0.08 };
     const legacy = mapConfig('PJU', {
@@ -78,9 +78,9 @@ test('PJU preserva as parcelas legadas e respeita marcações explícitas', () =
         '4': july2028,
         '5': { date: '2029-01-01', percentage: 0.08 },
     }).adjustment_schedule!;
-    assert.deepEqual(legacy.map((entry) => entry.vetoed), [false, true, true, false]);
-    assert.equal(legacy[1].veto_reference, 'Veto nº 45/2025');
-    assert.equal(pickPeriodFromScheduleByReference(legacy, 2028, 7), 2);
+    assert.deepEqual(legacy.map((entry) => entry.vetoed), [false, false, false, false]);
+    assert.equal(legacy[1].veto_reference, undefined);
+    assert.equal(pickPeriodFromScheduleByReference(legacy, 2028, 7), 4);
     assert.equal(pickPeriodFromScheduleByReference(legacy, 2028, 7, true), 4);
 
     const explicit: Partial<AdjustmentScheduleConfig[string]>[] = [

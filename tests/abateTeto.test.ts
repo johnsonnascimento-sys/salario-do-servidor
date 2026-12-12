@@ -29,6 +29,7 @@ const input = (patch: Partial<CalculatorState> = {}): CalculatorState => ({
 });
 const court = (slug: string, salary: number): CourtConfig => ({
     orgSlug: slug, powerName: 'PJU',
+    capabilities: { abateTeto: { allowSubstitutionEstimate: slug === 'jmu' } },
     bases: { salario: { teste: { A1: salary } }, funcoes: { fc1: 2000 } },
     careerCatalog: { noFunctionCode: '0', noFunctionLabel: 'Sem função', cargoLabels: {} },
     payrollRules: { gajRate: 1.4, specificGratificationRate: 0.35, vrRateOnCj1: 0.065,

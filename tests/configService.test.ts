@@ -269,23 +269,12 @@ test('ConfigService: órgão desconhecido ausente do banco lança ConfigNotFound
     );
 });
 
-test('ConfigService: CJF ausente do banco aciona fallback técnico transitório sem quebrar aplicação', async () => {
-    tableMocks = {
-        global_config: () => ({ data: defaultGlobalRecords, error: null }),
-        power_config: () => ({ data: defaultPowerRecords, error: null }),
-        org_config: () => ({ data: null, error: null }) // CJF ainda não cadastrado no banco remoto
-    };
-
+test('ConfigService: órgão legado ausente exige cadastro', async () => {
+    tableMocks = { org_config: () => ({ data: null, error: null }) };
     const service = new ConfigService();
-    const effective = await service.getEffectiveConfig('cjf');
-
-    assert.equal(effective.org_slug, 'cjf');
-    assert.equal(effective.power_name, 'PJU');
-    assert.equal(effective.dailies_rules?.embarkation_label, 'Adicional de transporte');
-    assert.equal(effective.dailies_rules?.derived_from_minister?.minister_per_diem, 1466.95);
-    assert.equal(effective.dailies_rules?.derived_from_minister?.rates_percentages?.desembargador, 0.95);
-    assert.equal(effective.dailies_rules?.derived_from_minister?.rates_percentages?.juiz, 0.9025);
-    assert.equal(effective.dailies_rules?.derived_from_minister?.assistance_percentage, 0.80);
+    for (const slug of ['jmu', 'cjf', 'trf1', 'stm']) {
+        await assert.rejects(service.getEffectiveConfig(slug), ConfigNotFoundError);
+    }
 });
 
 test('ConfigService: CJF presente no banco tem precedência canônica sobre qualquer fallback', async () => {
@@ -324,17 +313,17 @@ test('ConfigService: CJF presente no banco tem precedência canônica sobre qual
     assert.equal(effective.dailies_rules?.derived_from_minister?.minister_per_diem, 1500.00);
 });
 
-test('ConfigService: provê gaacta_rules para JMU e CJF preservando vigência e percentual', async () => {
+test('ConfigService: lê a GAACTA declarada e preserva sua ausência', async () => {
     tableMocks = {
         global_config: () => ({ data: defaultGlobalRecords, error: null }),
         power_config: () => ({ data: defaultPowerRecords, error: null }),
-        org_config: (slug: string) => ({
-            data: slug === 'jmu' ? {
+        org_config: ({ eqFilters }) => ({
+            data: eqFilters[0].value === 'jmu' ? {
                 org_slug: 'jmu',
                 org_name: 'Superior Tribunal Militar',
                 power_name: 'PJU',
-                configuration: {} // ainda sem migration de gaacta_rules no banco
-            } : null,
+                configuration: { gaacta_rules: { enabled: true, versions: [{ validFrom: '2026-06', percentage: 0.15, reference: 'Fixture' }] } }
+            } : { org_slug: 'cjf', org_name: 'CJF', power_name: 'PJU', configuration: {} },
             error: null
         })
     };
@@ -347,9 +336,7 @@ test('ConfigService: provê gaacta_rules para JMU e CJF preservando vigência e 
     assert.equal(jmuEffective.gaacta_rules?.versions?.[0]?.percentage, 0.15);
     assert.equal(jmuEffective.gaacta_rules?.versions?.[0]?.validFrom, '2026-06');
 
-    assert.ok(cjfEffective.gaacta_rules?.enabled, 'CJF deve ter gaacta_rules habilitado');
-    assert.equal(cjfEffective.gaacta_rules?.versions?.[0]?.percentage, 0.15);
-    assert.equal(cjfEffective.gaacta_rules?.versions?.[0]?.validFrom, '2026-06');
+    assert.equal(cjfEffective.gaacta_rules, undefined);
 });
 
 test('teto federal: JMU e CJF herdam a mesma série global da migration', async () => {

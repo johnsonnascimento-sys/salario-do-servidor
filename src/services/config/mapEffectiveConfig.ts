@@ -80,29 +80,22 @@ const pickCaseInsensitive = (obj: Record<string, any> | undefined, key: string) 
     return found ? obj[found] : undefined;
 };
 
-const toAdjustmentSchedule = (powerName: string, schedule?: AdjustmentScheduleConfig) => {
+const toAdjustmentSchedule = (schedule?: AdjustmentScheduleConfig) => {
     if (!schedule) return undefined;
     return Object.entries(schedule)
         .reduce<AdjustmentScheduleEntry[]>((acc, [key, entry]) => {
             const numeric = toNumberKey(key);
             if (numeric === null) return acc;
-            // Compatibilidade até o cronograma PJU de 29/10/2026 estar publicado nos dois ambientes.
-            const isLegacyPjuVeto = powerName === 'PJU'
-                && entry.vetoed === undefined && entry.status === undefined
-                && entry.percentage === 0.08
-                && ((key === '3' && entry.date === '2027-07-01') || (key === '4' && entry.date === '2028-07-01'));
-            const isVetoed = entry.vetoed ?? (entry.status === 'vetoed' || isLegacyPjuVeto);
+            const isVetoed = entry.vetoed ?? entry.status === 'vetoed';
             acc.push({
                 period: numeric,
                 percentage: entry.percentage,
                 label: entry.label,
                 date: entry.date,
                 status: entry.status ?? (isVetoed ? 'vetoed' : 'promulgated'),
-                status_source: entry.status_source ?? (isLegacyPjuVeto
-                    ? 'https://www.congressonacional.leg.br/materias/vetos/-/veto/detalhe/17869'
-                    : undefined),
+                status_source: entry.status_source,
                 vetoed: isVetoed,
-                veto_reference: entry.veto_reference ?? (isLegacyPjuVeto ? 'Veto nº 45/2025' : undefined)
+                veto_reference: entry.veto_reference
             });
             return acc;
         }, [])
@@ -175,13 +168,6 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
                 deduction: bracket.deduction,
             }));
         });
-    }
-
-    // Compat: explicita jan-abr/2025 quando a base ainda só trouxe 2025_maio.
-    // Isso mantém a seleção histórica correta no front até a migração do banco ser aplicada.
-    if (!historico_ir['2025_jan'] && historico_ir['2025_maio'] && historico_ir['2024_fev']) {
-        historico_ir['2025_jan'] = historico_ir['2024_fev'];
-        historico_ir_brackets['2025_jan'] = [...(historico_ir_brackets['2024_fev'] || [])];
     }
 
     const salaryBasesNormalized: Record<string, Record<string, number>> = {};
@@ -268,7 +254,7 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
         transportIndemnity: effective.transport_indemnity,
         compensatoryLeaveRules: effective.compensatory_leave_rules,
         gaactaRules: effective.gaacta_rules,
-        adjustment_schedule: toAdjustmentSchedule(effective.power_name, effective.adjustment_schedule),
+        adjustment_schedule: toAdjustmentSchedule(effective.adjustment_schedule),
         bases: {
             salario: salaryBasesNormalized,
             funcoes: funcoesBases,

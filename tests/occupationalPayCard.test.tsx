@@ -52,7 +52,7 @@ test('card CJ sem vínculo mostra referência C13 e dispensa vencimento digitado
     const state: CalculatorState = { ...INITIAL_STATE, anoRef: 2026, mesRef: 'NOVEMBRO',
         commissionProfile: { kind: 'exclusive_cj' }, occupationalPayEntries: undefined,
         occupationalPay: { modality: 'medium' } };
-    const courtConfig = { orgSlug: 'cjf', powerName: 'PJU', analystC13Salary: {
+    const courtConfig = { orgSlug: 'cjf', powerName: 'PJU', capabilities: { occupationalPay: { usesCjfCommissionReference: true } }, analystC13Salary: {
         versions: [{ valid_from: '2026-01-01', valid_to: null, amount: 10000, source: 'Teste' }],
     } } as CourtConfig;
     let tree!: ReturnType<typeof create>;

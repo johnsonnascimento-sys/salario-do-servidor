@@ -40,6 +40,15 @@ test('EA metadata does not invent source, validity, or automatic deductions', ()
     assert.deepEqual(legacy.historico_ir_metadata, {});
 });
 
+test('the adapter does not recreate a missing January 2025 IR table', () => {
+    const tables = { ...reviewed20261107 };
+    delete tables['2025_jan'];
+    const config = adapt(tables);
+    assert.equal(config.historico_ir['2025_jan'], undefined);
+    assert.equal(config.historico_ir_brackets?.['2025_jan'], undefined);
+    assert.equal(config.historico_ir_metadata?.['2025_jan'], undefined);
+});
+
 test('2026 redutor parameters are sourced and verification covers NM >= 1', () => {
     const reduction06 = adapt(reviewed20261106).historico_ir_metadata!['2026_jan'].rra.reduction!;
     assert.equal(reduction06.status, 'verified');

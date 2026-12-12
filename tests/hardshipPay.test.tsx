@@ -24,6 +24,7 @@ const federal = {
 };
 const config: CourtConfig = {
     orgSlug: 'cjf', powerName: 'PJU', hardshipPayEnabled: true,
+    capabilities: { occupationalPay: { usesCjfCommissionReference: true } },
     federalHardshipPay: { versions: [{ ...federal, rates: { hardship: 20 } }] },
     federalOccupationalPay: { versions: [{ ...federal, rates: { minimum: 5, medium: 10, maximum: 20, xray: 10 } }] },
     federalDangerPay: { versions: [{ ...federal, rates: { danger: 10 } }] },

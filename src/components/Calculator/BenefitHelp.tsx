@@ -9,7 +9,6 @@ export type BenefitHelpKind = 'transport' | 'preschool' | 'food';
 
 interface BenefitHelpProps {
     kind: BenefitHelpKind;
-    orgSlug?: CourtConfig['orgSlug'];
     courtConfig?: CourtConfig;
     state: Pick<CalculatorState, 'mesRef' | 'anoRef' | 'auxAlimentacao' | 'auxAlimentacaoValor' | 'auxAlimentacaoRotulo' | 'auxPreEscolarQtd' | 'auxPreEscolarValor'>;
     calculationReady: boolean;
@@ -25,12 +24,12 @@ const Source = ({ href, children }: { href: string; children: React.ReactNode })
     <a className="underline" href={href} target="_blank" rel="noreferrer">{children}</a>
 );
 
-export function BenefitHelp({ kind, orgSlug, courtConfig, state, calculationReady }: BenefitHelpProps) {
+export function BenefitHelp({ kind, courtConfig, state, calculationReady }: BenefitHelpProps) {
     const month = toReferenceMonthIndex(state.mesRef);
     const competence = month && Number.isFinite(state.anoRef)
         ? `${state.anoRef}-${String(month).padStart(2, '0')}`
         : '';
-    const benefitsCap = resolveOrgCapabilities(courtConfig, orgSlug).benefits;
+    const benefitsCap = resolveOrgCapabilities(courtConfig).benefits;
     const usesStmNorm = benefitsCap.normativeProfile === 'stm';
     const usesCjfNorm = benefitsCap.normativeProfile === 'cjf';
     const references = kind !== 'transport' && benefitsCap.showPjuJointOrdinances

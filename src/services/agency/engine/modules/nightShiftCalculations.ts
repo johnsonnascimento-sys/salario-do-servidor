@@ -109,7 +109,7 @@ export async function calculateNightShift(params: IAgencyCalculationParams, base
     }
 
     const inelegivelPorFuncao = isNightShiftBlockedByCommission(params, config, commission.funcaoValor);
-    const fallbackDivisor = resolveOrgCapabilities(config, params.orgSlug).overtime.defaultDivisor;
+    const fallbackDivisor = resolveOrgCapabilities(config).overtime.defaultDivisor;
 
     const specificCredits = specificCreditParts(params.specificCreditAmounts ?? await resolveSpecificCreditAmounts(params, abonoMensal));
     const buildBase = (entry: NightShiftEntry) => {

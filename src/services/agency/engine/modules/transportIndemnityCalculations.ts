@@ -177,7 +177,7 @@ export function calculateTransportIndemnity(params: IAgencyCalculationParams): T
   const payment = params.competencia ?? '';
   const memory = resolveTransportIndemnity(config, payment);
   if (!params.transporteIndenizacaoAtivo) return { ...memory, status: 'inactive', amount: 0 };
-  const transportCap = resolveOrgCapabilities(params.agencyConfig, params.orgSlug).transportIndemnity;
+  const transportCap = resolveOrgCapabilities(params.agencyConfig).transportIndemnity;
   if (params.commissionProfile && !transportCap.allowCommissionedAdHoc) {
     return { ...memory, status: 'inactive', amount: 0 };
   }

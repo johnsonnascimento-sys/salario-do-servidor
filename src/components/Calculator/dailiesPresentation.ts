@@ -23,7 +23,7 @@ export const formatTravelDates = (dates: string[]) => (dates.length ? dates.map(
 /** Presentation data uses the same normalized inputs and resolvers as the engine. */
 export const getDailiesPresentation = (state: CalculatorState, config?: CourtConfig | null) => {
   const params = mapStateToAgencyParams(state, config?.orgSlug || '', config ?? undefined);
-  const dailiesCap = resolveOrgCapabilities(config, params.orgSlug).dailies;
+  const dailiesCap = resolveOrgCapabilities(config).dailies;
   const isMagistrate = /juiz|desembargador|magistrado/i.test(state.cargo || '');
   const rules = resolveDailiesDiscountRules(config?.dailies, config?.payrollRules?.transportWorkdays || 22);
   const period = state.diariasModoDesconto === 'periodo'
@@ -55,7 +55,6 @@ export const getDailiesPresentation = (state: CalculatorState, config?: CourtCon
     ? resolveAssistedAuthorityDailyRate(
         config?.dailies,
         params.diariasAutoridadeAssistida!,
-        config?.orgSlug,
         Boolean(state.diariasAcompanhamentoIntegral)
       )
     : null;
