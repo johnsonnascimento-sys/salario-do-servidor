@@ -9,7 +9,7 @@ import { configService } from '../src/services/config/ConfigService';
 import { mapEffectiveConfigToCourtConfig } from '../src/services/config/mapEffectiveConfig';
 import type { CourtConfig } from '../src/types';
 
-// Mock Supabase para testar fallbacks do ConfigService
+// Mock Supabase para testar a configuração declarada do PJU.
 const mockDb = {
     global_config: [
         {
@@ -37,7 +37,7 @@ const mockDb = {
             }
         }
     ],
-    org_config: [] as any[]
+    org_config: [{ org_slug: 'cjf', org_name: 'Justiça Federal', power_name: 'PJU', configuration: {} }]
 };
 
 (globalThis as any).__supabaseMock = {
