@@ -11,9 +11,10 @@ interface Props {
     loading: boolean;
     error?: string;
     styles: any;
+    canRecordGaacta?: boolean;
 }
 
-export const ThirteenthPaymentsEditor: React.FC<Props> = ({ value, onChange, reference, memory, loading, error, styles }) => {
+export const ThirteenthPaymentsEditor: React.FC<Props> = ({ value, onChange, reference, memory, loading, error, styles, canRecordGaacta }) => {
     const id = useId();
     const patch = (fields: Partial<ThirteenthPayrollInput>) => onChange({ ...value, ...fields });
     const options = [...(reference?.groups ?? []), ...(reference?.components ?? [])];
@@ -76,6 +77,13 @@ export const ThirteenthPaymentsEditor: React.FC<Props> = ({ value, onChange, ref
                 <p className="flex flex-wrap justify-between gap-2"><span>Remuneração de referência</span><strong className="font-mono">{reference ? formatCurrency(reference.referenceTotal) : '—'}</strong></p>
                 <p className="flex flex-wrap justify-between gap-2"><span>Adiantamento a abater</span><strong className="font-mono">{!loading && memory ? formatCurrency(memory.firstTotal) : '—'}</strong></p>
                 <p className="flex flex-wrap justify-between gap-2 border-t border-neutral-200 pt-2 font-semibold dark:border-neutral-700"><span>Saldo bruto calculado da 2ª parcela</span><span className="font-mono">{!loading && memory ? formatCurrency(memory.secondTotal) : '—'}</span></p>
+            </div>}
+            {canRecordGaacta && <div className="space-y-1">
+                <label htmlFor={`${id}-gaacta`} className={styles.label}>GAACTA indenizatória do 13º (R$)</label>
+                <input id={`${id}-gaacta`} inputMode="decimal" type="text" className={styles.input}
+                    value={(value.gaactaIndemnity ?? 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                    onChange={event => patch({ gaactaIndemnity: Number(event.target.value.replace(/\D/g, '')) / 100 })} />
+                <p className="text-body-xs text-neutral-500 dark:text-neutral-400">Informe o valor da rubrica indenizatória do 13º no contracheque. O valor entra no fechamento da segunda parcela como crédito separado.</p>
             </div>}
             <p className="text-body-xs text-neutral-500 dark:text-neutral-400">Os valores desta seção são brutos. IR, previdência e eventual abono do próprio 13º aparecem no detalhamento após aplicar os ajustes.</p>
         </section>

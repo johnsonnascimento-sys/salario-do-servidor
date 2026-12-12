@@ -68,6 +68,28 @@ test('snapshot parcial permanece misto e inalterado até conversão explícita',
     act(() => tree.unmount());
 });
 
+test('fechamento com CJ permite gravar a GAACTA indenizatória do 13º no snapshot', async () => {
+    const raw = { ...input, funcao: 'cj3', mesRef: 'NOVEMBRO', anoRef: 2026 };
+    const gaactaConfig: CourtConfig = { ...config, gaactaRules: { enabled: true, versions: [
+        { validFrom: '2026-06', percentage: 0.15, reference: 'Synthetic fixture' },
+    ] } };
+    const patches: Array<[keyof CalculatorState, unknown]> = [];
+    let tree!: ReturnType<typeof create>;
+    act(() => { tree = create(<ThirteenthCard state={raw} update={(...patch) => patches.push(patch)}
+        styles={styles} courtConfig={gaactaConfig} competenciaReferencia="11/2026" />); });
+    act(() => button(tree, 'Personalizar cálculo').props.onClick());
+    await flush();
+    const field = tree.root.findAllByType('label').find(node => textOf(node) === 'GAACTA indenizatória do 13º (R$)')!;
+    const gaactaInput = tree.root.findAllByType('input').find(node => node.props.id === field.props.htmlFor)!;
+    act(() => gaactaInput.props.onChange({ target: { value: '4.291,79' } }));
+    assert.deepEqual(patches, []);
+    act(() => button(tree, 'Aplicar ajustes').props.onClick());
+    const payroll = patches.find(([key]) => key === 'thirteenthPayroll')?.[1] as ThirteenthPayrollInput;
+    assert.equal(payroll.gaactaIndemnity, 4291.79);
+    assert.deepEqual(payroll.secondEntries, []);
+    act(() => tree.unmount());
+});
+
 test('edição mantém rascunho isolado e aplica composição/listas sem regravar campos antigos', async () => {
     const patches: any[] = [];
     const raw = { ...input, manualAdiant13: true, adiant13Venc: 3000, adiant13FC: 400 };

@@ -14,6 +14,7 @@ export interface ThirteenthPayrollInput {
     secondMode: 'automatico' | 'manual';
     advances: ThirteenthEntry[];
     secondEntries: ThirteenthEntry[];
+    gaactaIndemnity?: number;
 }
 
 export interface ThirteenthReferenceItem {

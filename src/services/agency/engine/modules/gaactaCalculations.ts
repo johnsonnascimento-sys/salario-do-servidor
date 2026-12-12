@@ -43,9 +43,10 @@ const requireAgencyConfig = (params: IAgencyCalculationParams): CourtConfig => {
     return params.agencyConfig;
 };
 
+export const isGaactaCommission = (funcao?: string) => /^cj[-\s]?0?[1-4]$/i.test(funcao?.trim() ?? '');
+
 export async function calculateGaacta(params: IAgencyCalculationParams): Promise<IGaactaResult> {
-    const funcaoStr = (params.funcao || '').toLowerCase();
-    const isElegivel = funcaoStr.startsWith('cj');
+    const isElegivel = isGaactaCommission(params.funcao);
 
     // Se nao for elegivel (nao for CJ), nao faz jus a GAACTA conf. arts. 2º e 3º
     if (!isElegivel) {

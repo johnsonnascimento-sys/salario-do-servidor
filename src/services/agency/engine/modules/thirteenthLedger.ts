@@ -13,6 +13,7 @@ import { buildComplementaryBase, calculateComplementaryPension, hasPensionCeilin
 import { assessPensionRubric } from './pensionCatalog';
 import { calculateCommissionIncomeTax, calculateCommissionInss, resolveCommissionPay, resolveCommissionWithholding } from './commissionCalculations';
 import { requireCommissionOriginIncluded } from './commissionContext';
+import { isGaactaCommission, resolveGaactaRule } from './gaactaCalculations';
 
 export class ThirteenthPendingError extends Error {
     constructor(message: string) { super(`13º salário pendente: ${message}`); this.name = 'ThirteenthPendingError'; }
@@ -23,6 +24,9 @@ const cents = (value: number) => Math.round(value * 100);
 const sum = (entries: ThirteenthEntry[]) => round(entries.reduce((total, entry) => total + entry.amount, 0));
 const isFunction = (target: string) => target === 'funcao' || target === 'grupo:funcao';
 const groupId = (target: string) => isFunction(target) ? 'grupo:funcao' : 'grupo:cargo';
+const documentedGaacta = (params: IAgencyCalculationParams) =>
+    isGaactaCommission(params.funcao) && resolveGaactaRule(params.agencyConfig, params.competencia || '')
+        ? params.thirteenthPayroll?.gaactaIndemnity ?? 0 : 0;
 
 interface Component extends ThirteenthReferenceItem {
     ir: boolean | null;
@@ -73,6 +77,7 @@ const buildComponents = async (params: IAgencyCalculationParams, paymentSelected
         }
     }
     for (const part of await resolvePeriodicSpecificCredits(params, params.decimoRubricasInclusas)) {
+        if (part.key === 'gaacta' && documentedGaacta(params) > 0) continue;
         add(specificCreditReferenceId(part.key), part.label, part.valor, true);
     }
     if ((params.decimoOutrasParcelas || 0) > 0) output.push({ id: 'outras', label: 'Outras parcelas / ajustes',
@@ -154,14 +159,22 @@ export const calculateThirteenthLedger = async (params: IAgencyCalculationParams
         : validateEntries(input.secondEntries, reference, 'Segunda parcela');
     const secondCargo = bucketSum(secondEntries, false);
     const secondFunction = bucketSum(secondEntries, true);
+    const gaacta = secondSelected ? documentedGaacta(params) : 0;
+    if (!Number.isFinite(gaacta) || gaacta < 0 || !Number.isSafeInteger(cents(gaacta)) ||
+        Math.abs(gaacta * 100 - cents(gaacta)) > 1e-6) {
+        return pending('informe a GAACTA indenizatória do 13º com até duas casas decimais.');
+    }
+    const closingEntries = gaacta > 0
+        ? [...secondEntries, { id: 'gaacta-indemnity', target: 'gaacta-indemnity', description: 'GAACTA indenizatória do 13º', amount: gaacta }]
+        : secondEntries;
     const result: ThirteenthResult = {
-        gratNatalinaTotal: round(sum(advances) + sum(secondEntries)),
+        gratNatalinaTotal: round(sum(advances) + sum(closingEntries)),
         pss13: 0, funpresp13: 0, ir13: 0,
         primeiraParcelaDesconto: secondSelected ? sum(advances) : 0,
         adiant13Venc: firstCargo, adiant13FC: firstFunction,
-        segunda13Venc: secondCargo, segunda13FC: secondFunction, abono13: 0,
+        segunda13Venc: round(secondCargo + gaacta), segunda13FC: secondFunction, abono13: 0,
         thirteenthMemory: { ...reference, version: 1, firstSelected, secondSelected, firstMode: input.firstMode,
-            secondMode: input.secondMode, advances, secondEntries, firstTotal: sum(advances), secondTotal: sum(secondEntries) },
+            secondMode: input.secondMode, advances, secondEntries: closingEntries, firstTotal: sum(advances), secondTotal: sum(closingEntries) },
     };
     if (!secondSelected) return result;
 

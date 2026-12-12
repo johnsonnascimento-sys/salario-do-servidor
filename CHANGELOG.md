@@ -1,3 +1,7 @@
+## GAACTA indenizatória no fechamento do 13º — 12/12/2026
+
+- O 13º aceita a GAACTA indenizatória discriminada no contracheque como crédito separado da segunda parcela. A simulação valida CJ e regra vigente, preserva as bases de IR e previdência e evita repetir a GAACTA mensal no fechamento.
+
 ## Encaminhamento dos links antigos do STM — 12/12/2026
 
 - Após o ensaio com HTTP 307 no preview, a configuração da Vercel passa a encaminhar `/simulador/stm` para `/simulador/jmu` com HTTP 308. A navegação interna preserva parâmetros, fragmento e estado, com substituição no histórico. O simulador abre a etapa indicada pelo fragmento.
