@@ -7,6 +7,7 @@ import { formatCurrency, getTablesForPeriod } from '../../../utils/calculations'
 import { createThirteenthPayroll, thirteenthSelection, ParcelSelection } from '../../../utils/thirteenthPayroll';
 import { useThirteenthPreview } from '../hooks/useThirteenthPreview';
 import { ThirteenthPaymentsEditor } from './ThirteenthPaymentsEditor';
+import { isGaactaCommission, resolveGaactaRule } from '../../../services/agency/engine/modules/gaactaCalculations';
 
 interface ThirteenthCardProps {
     state: CalculatorState;
@@ -41,7 +42,7 @@ const ParcelToggle: React.FC<{ value: ParcelSelection; disabled: boolean; label:
 };
 
 export const ThirteenthCard: React.FC<ThirteenthCardProps> = ({
-    state: savedState, inputState, update: saveField, styles, courtConfig, onEditingChange, overview
+    state: savedState, inputState, update: saveField, styles, courtConfig, onEditingChange, overview, competenciaReferencia
 }) => {
     const fieldId = React.useId();
     const [draft, setDraft] = useState<ThirteenthDraft | null>(null);
@@ -72,9 +73,13 @@ export const ThirteenthCard: React.FC<ThirteenthCardProps> = ({
     const temAbonoAtivo = !state.commissionProfile && Boolean(state.recebeAbono);
     const valorAbono = temAbonoAtivo ? (Number(state.abonoPermanencia) || Number(state.pssMensal) || 0) : 0;
     const creditRubricas = (state.rubricasExtras || []).filter(r => r.tipo === 'C');
-    const specificCredits = specificCreditParts(specificCreditAmountsFromState(state)).map(part => ({
-        id: specificCreditReferenceId(part.key), descricao: part.label, valor: part.valor,
-    }));
+    const [referenceMonth, referenceYear] = competenciaReferencia.split('/');
+    const canRecordGaacta = isGaactaCommission(state.funcao) &&
+        Boolean(resolveGaactaRule(courtConfig, `${referenceYear}-${referenceMonth}`));
+    const hasAnnualGaacta = canRecordGaacta && (state.thirteenthPayroll?.gaactaIndemnity ?? 0) > 0;
+    const specificCredits = specificCreditParts(specificCreditAmountsFromState(state))
+        .filter(part => part.key !== 'gaacta' || !hasAnnualGaacta)
+        .map(part => ({ id: specificCreditReferenceId(part.key), descricao: part.label, valor: part.valor }));
     const labels = getRemunerationLabels(state.remunerationModel);
     const incideVenc = state.decimoIncideVencimento !== false;
     const incideGAJ = state.decimoIncideGAJ !== false;
@@ -346,7 +351,7 @@ export const ThirteenthCard: React.FC<ThirteenthCardProps> = ({
                     <span className={styles.internalTotalValue}>{formatCurrency(totalBaseApurada)}</span>
                 </div>
             </section>
-            {draft.thirteenthPayroll && <ThirteenthPaymentsEditor value={draft.thirteenthPayroll} onChange={next => update('thirteenthPayroll', next)} reference={preview.reference} memory={preview.memory} loading={preview.loading} error={preview.error} styles={styles} />}
+            {draft.thirteenthPayroll && <ThirteenthPaymentsEditor value={draft.thirteenthPayroll} onChange={next => update('thirteenthPayroll', next)} reference={preview.reference} memory={preview.memory} loading={preview.loading} error={preview.error} styles={styles} canRecordGaacta={canRecordGaacta} />}
             <div className="flex flex-wrap justify-end gap-2 border-t border-neutral-200 pt-4 dark:border-neutral-700">
                 <button type="button" className={actionClass} onClick={() => closeEditor(false)}>Cancelar</button>
                 <button type="button" className={`${actionClass} bg-neutral-800 text-white dark:bg-neutral-200 dark:text-neutral-900`} onClick={() => closeEditor(true)}>Aplicar ajustes</button>
