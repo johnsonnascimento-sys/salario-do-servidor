@@ -24,10 +24,10 @@ const input = (patch: Partial<ThirteenthPayrollInput> = {}): ThirteenthPayrollIn
     advances: [], secondEntries: [], ...patch,
 });
 const row = (target: string, amount: number): ThirteenthEntry => ({ id: `entry-${target}`, target, amount, description: `Test ${target}` });
-const parameters = () => mapStateToAgencyParams({ ...INITIAL_STATE, cargo: 'teste', padrao: 'A1', funcao: 'fc1',
+const parameters = (orgSlug = 'jmu') => mapStateToAgencyParams({ ...INITIAL_STATE, cargo: 'teste', padrao: 'A1', funcao: 'fc1',
     periodo: 0, tabelaPSS: 'teste', tabelaIR: 'teste', tipoCalculo: 'comum', regimePrev: 'antigo',
     funprespParticipacao: 'nao', funprespAliq: 0, funprespFacul: 0, dependentes: 0,
-    adiant13Venc: 1, adiant13FC: 1, segunda13Venc: 1, segunda13FC: 1 }, 'jmu', configuration());
+    adiant13Venc: 1, adiant13FC: 1, segunda13Venc: 1, segunda13FC: 1 }, orgSlug, configuration());
 
 test('unified automatic selection closes the same reference and taxes as legacy groups', async () => {
     const params = parameters();
@@ -53,35 +53,37 @@ test('multiple informed advances are debited once and do not duplicate the remun
     assert.equal(result.gratNatalinaTotal, 10000);
 });
 
-test('documented GAACTA is paid once in the closing, outside the regular reference and taxes', async () => {
-    const params = parameters();
-    params.funcao = 'cj3';
-    params.competencia = '2026-11';
-    params.agencyConfig!.gaactaRules = { enabled: true, versions: [
-        { validFrom: '2026-06', percentage: 0.15, reference: 'Synthetic fixture' },
-    ] };
-    params.agencyConfig!.bases.funcoes.cj3 = 1000;
-    const gaactaIndemnity = 4291.79;
-    const payroll = input({ firstMode: 'informado', advances: [row('grupo:cargo', 3500), row('grupo:funcao', 400)] });
-    const base = await calculateThirteenth({ ...params, thirteenthPayroll: payroll });
-    const result = await calculateThirteenth({ ...params,
-        specificCreditAmounts: { gaacta: 6627.45 }, decimoRubricasInclusas: { 'specific-credit:gaacta': true },
-        thirteenthPayroll: { ...payroll, gaactaIndemnity } });
-    assert.equal(result.thirteenthMemory?.referenceTotal, base.thirteenthMemory?.referenceTotal);
-    assert.equal(result.primeiraParcelaDesconto, base.primeiraParcelaDesconto);
-    assert.equal(result.gratNatalinaTotal, base.gratNatalinaTotal + gaactaIndemnity);
-    assert.equal(result.pss13, base.pss13);
-    assert.equal(result.funpresp13, base.funpresp13);
-    assert.equal(result.ir13, base.ir13);
-    assert.equal(result.thirteenthMemory?.secondEntries.filter(entry => entry.target === 'gaacta-indemnity').length, 1);
+for (const org of ['jmu', 'cjf']) {
+    test(`${org}: documented GAACTA is paid once in the closing, outside the regular reference and taxes`, async () => {
+        const params = parameters(org);
+        params.funcao = 'cj3';
+        params.competencia = '2026-11';
+        params.agencyConfig!.gaactaRules = { enabled: true, versions: [
+            { validFrom: '2026-06', percentage: 0.15, reference: 'Synthetic fixture' },
+        ] };
+        params.agencyConfig!.bases.funcoes.cj3 = 1000;
+        const gaactaIndemnity = 4291.79;
+        const payroll = input({ firstMode: 'informado', advances: [row('grupo:cargo', 3500), row('grupo:funcao', 400)] });
+        const base = await calculateThirteenth({ ...params, thirteenthPayroll: payroll });
+        const result = await calculateThirteenth({ ...params,
+            specificCreditAmounts: { gaacta: 6627.45 }, decimoRubricasInclusas: { 'specific-credit:gaacta': true },
+            thirteenthPayroll: { ...payroll, gaactaIndemnity } });
+        assert.equal(result.thirteenthMemory?.referenceTotal, base.thirteenthMemory?.referenceTotal);
+        assert.equal(result.primeiraParcelaDesconto, base.primeiraParcelaDesconto);
+        assert.equal(result.gratNatalinaTotal, base.gratNatalinaTotal + gaactaIndemnity);
+        assert.equal(result.pss13, base.pss13);
+        assert.equal(result.funpresp13, base.funpresp13);
+        assert.equal(result.ir13, base.ir13);
+        assert.equal(result.thirteenthMemory?.secondEntries.filter(entry => entry.target === 'gaacta-indemnity').length, 1);
 
-    const withoutClosing = await calculateThirteenth({ ...params,
-        thirteenthPayroll: { ...payroll, secondSelected: false, gaactaIndemnity } });
-    assert.equal(withoutClosing.thirteenthMemory?.secondEntries.length, 0);
-    const withFc = await calculateThirteenth({ ...params, funcao: 'fc1',
-        thirteenthPayroll: { ...payroll, gaactaIndemnity } });
-    assert.ok(!withFc.thirteenthMemory?.secondEntries.some(entry => entry.target === 'gaacta-indemnity'));
-});
+        const withoutClosing = await calculateThirteenth({ ...params,
+            thirteenthPayroll: { ...payroll, secondSelected: false, gaactaIndemnity } });
+        assert.equal(withoutClosing.thirteenthMemory?.secondEntries.length, 0);
+        const withFc = await calculateThirteenth({ ...params, funcao: 'fc1',
+            thirteenthPayroll: { ...payroll, gaactaIndemnity } });
+        assert.ok(!withFc.thirteenthMemory?.secondEntries.some(entry => entry.target === 'gaacta-indemnity'));
+    });
+}
 
 test('aggregated JMU-like advances need no fictional split between salary components', async () => {
     const result = await calculateThirteenth({ ...parameters(), thirteenthPayroll: input({ firstMode: 'informado',
