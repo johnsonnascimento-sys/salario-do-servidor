@@ -41,6 +41,7 @@ const config: CourtConfig = {
 };
 const cjf: CourtConfig = {
     ...config, orgSlug: 'cjf', cjfOccupationalPay: cjfRule, analystC13Salary: salary,
+    capabilities: { occupationalPay: { usesCjfCommissionReference: true } },
     commission: { enabled: true, versions: [{ validFrom: '2026-01-01', validTo: '2027-01-01', source: 'Tabela CJ sintética',
         cjIntegral: { cj1: 5000 }, fc: { fc1: 1000 }, cjOptionRate: .65 }] },
     rgps: { versions: [{ validFrom: '2026-01-01', validTo: '2027-01-01', teto: 8000,
@@ -202,7 +203,7 @@ test('configuração efetiva respeita hierarquia, vigência e ausência de dados
     const effective = deepMergeMultiple<EffectiveConfig>(
         { occupational_pay: federal },
         { cjf_occupational_pay: cjfRule, analyst_c13_salary: salary },
-        { org_slug: 'cjf', org_name: 'Justiça Federal', power_name: 'PJU' },
+        { org_slug: 'cjf', org_name: 'Justiça Federal', power_name: 'PJU', org_capabilities: { occupationalPay: { usesCjfCommissionReference: true } } },
     );
     const mapped = { ...mapEffectiveConfigToCourtConfig(effective), payrollRules: config.payrollRules };
     assert.equal(mapped.federalOccupationalPay, federal);

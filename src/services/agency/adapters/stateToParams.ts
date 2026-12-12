@@ -21,7 +21,7 @@ export function mapStateToAgencyParams(
 ): IAgencyCalculationParams {
     state = splitCompensatoryLeaveInputs(state);
     const ats = resolveAtsRubrics(state.rubricasExtras, { ...state, agencyConfig });
-    const dailiesCap = resolveOrgCapabilities(agencyConfig, orgSlug).dailies;
+    const dailiesCap = resolveOrgCapabilities(agencyConfig).dailies;
     const competencia = `${state.anoRef}-${String(['JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO', 'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'].indexOf(state.mesRef.toUpperCase()) + 1).padStart(2, '0')}`;
     const occupationalEntries = Array.isArray(state.occupationalPayEntries)
         ? state.occupationalPayEntries
@@ -32,7 +32,7 @@ export function mapStateToAgencyParams(
             : undefined;
         if (!state.commissionProfile && careerSalary !== undefined && careerSalary > 0) return { ...entry, basicSalary: careerSalary };
         if (entry.modality === 'danger') return { ...entry, basicSalary: undefined };
-        if (state.commissionProfile?.kind === 'external' && usesCjfOccupationalRule(agencyConfig, orgSlug)) {
+        if (state.commissionProfile?.kind === 'external' && usesCjfOccupationalRule(agencyConfig)) {
             return { ...entry, basicSalary: state.commissionProfile.originBasicSalary };
         }
         return entry;

@@ -296,21 +296,11 @@ test('resolveOrgCapabilities prioriza capacidades declarativas sem depender de s
   assert.equal(resolvedCustom.transportIndemnity.allowCommissionedAdHoc, true);
   assert.equal(resolvedCustom.occupationalPay.usesCjfCommissionReference, true);
 
-  // Retrocompatibilidade JMU e CJF
-  const jmuCaps = resolveOrgCapabilities({ orgSlug: 'jmu', powerName: 'PJU' } as CourtConfig);
-  assert.equal(jmuCaps.dailies.embarkationMode, 'selector');
-  assert.equal(jmuCaps.overtime.defaultDivisor, 175);
-  assert.equal(jmuCaps.overtime.monthlyHourCap, 30);
-  assert.equal(jmuCaps.overtime.recessMonthlyHourCap, 50);
-  assert.equal(jmuCaps.abateTeto.allowSubstitutionEstimate, true);
-  assert.equal(jmuCaps.occupationalPay.usesCjfCommissionReference, false);
-
-  const cjfCaps = resolveOrgCapabilities({ orgSlug: 'cjf', powerName: 'PJU' } as CourtConfig);
-  assert.equal(cjfCaps.dailies.embarkationMode, 'segments');
-  assert.equal(cjfCaps.overtime.defaultDivisor, 200);
-  assert.equal(cjfCaps.overtime.monthlyHourCap, 44);
-  assert.equal(cjfCaps.abateTeto.allowSubstitutionEstimate, false);
-  assert.equal(cjfCaps.occupationalPay.usesCjfCommissionReference, true);
+  const generic = resolveOrgCapabilities({ powerName: 'PJU' } as CourtConfig);
+  for (const slug of ['jmu', 'stm', 'cjf', 'trf1']) {
+    assert.deepEqual(resolveOrgCapabilities({ orgSlug: slug, powerName: 'PJU' } as CourtConfig), generic);
+  }
+  assert.deepEqual(resolveOrgCapabilities({ ...customOrg, orgSlug: 'cjf' }), resolvedCustom);
 });
 
 test('ConfigService lança OrgComingSoonError para status coming_soon e useCalculatorConfig abre órgão novo fora de ALLOWED_ORGS', async () => {

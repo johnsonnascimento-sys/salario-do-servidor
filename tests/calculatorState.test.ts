@@ -231,7 +231,7 @@ test('GlobalSettings aplica parcela sancionada em 2027 e alterna com simularDerr
     let updateFn: (field: any, val: any) => void;
     const scheduleWithVeto = [
         { period: 1, date: '2026-01-01', percentage: 0 },
-        { period: 2, date: '2026-07-01', percentage: 0.08 },
+        { period: 2, date: '2026-07-01', percentage: 0.08, status_source: 'https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15293.htm' },
         { period: 3, date: '2027-07-01', percentage: 0.08, vetoed: true },
     ];
     const testConfig: CourtConfig = {

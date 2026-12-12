@@ -164,7 +164,7 @@ export async function calculateOvertime(params: IAgencyCalculationParams, base?:
     };
 
     const overtimeEntries = params.overtimeEntries || [];
-    const fallbackDivisor = resolveOrgCapabilities(config, params.orgSlug).overtime.defaultDivisor;
+    const fallbackDivisor = resolveOrgCapabilities(config).overtime.defaultDivisor;
     const checkGaactaIncompatibility = (heTotal: number) => {
         if (params.commissionProfile && (specificCredits.gaacta ?? 0) > 0 && heTotal > 0 && !params.gaactaRecesso) {
             throw new Error('Serviço extraordinário pendente: reveja a acumulação com a GAACTA fora do recesso.');

@@ -97,7 +97,7 @@ test('config hook: the catalog gates config, route changes hide the previous org
     const renders: typeof latest[] = [];
     function Probe({ slug }: { slug: string }) { latest = useCalculatorConfig(slug); renders.push(latest); return null; }
     let tree!: ReturnType<typeof create>;
-    await act(async () => { tree = create(React.createElement(Probe, { slug: 'stm' })); });
+    await act(async () => { tree = create(React.createElement(Probe, { slug: 'jmu' })); });
     assert.ok(catalogRequests.jmu);
     assert.deepEqual(Object.keys(configRequests), []);
     assert.equal(latest.loadingConfig, true);

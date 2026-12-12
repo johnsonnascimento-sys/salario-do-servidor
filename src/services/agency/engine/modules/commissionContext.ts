@@ -24,7 +24,7 @@ export function applyCommissionProfile(params: IAgencyCalculationParams): IAgenc
         incluirAbonoLicenca: false,
         funprespParticipacao: 'nao',
         pensionRetroEntries: undefined,
-        transporteIndenizacaoAtivo: resolveOrgCapabilities(params.agencyConfig, params.orgSlug).transportIndemnity.allowCommissionedAdHoc && params.transporteIndenizacaoAtivo,
+        transporteIndenizacaoAtivo: resolveOrgCapabilities(params.agencyConfig).transportIndemnity.allowCommissionedAdHoc && params.transporteIndenizacaoAtivo,
     };
 }
 

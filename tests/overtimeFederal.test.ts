@@ -424,7 +424,7 @@ test('Hora Extra JF: Base de cálculo inclui retribuição de CJ/FC conforme Art
 // =========================================================================
 // Teste 3: ConfigService entrega overtime_month_hours = 200 para CJF e TRFs
 // =========================================================================
-test('ConfigService: Retorna overtime_month_hours = 200 para CJF e TRFs na configuração efetiva', async () => {
+test('ConfigService: lê o divisor do CJF e exige cadastro para TRF ausente', async () => {
     configService.clearCache();
     const effectiveCJF = await configService.getEffectiveConfig('cjf');
     assert.ok(effectiveCJF.payroll_rules, 'payroll_rules deve existir na configuração do CJF');
@@ -434,10 +434,9 @@ test('ConfigService: Retorna overtime_month_hours = 200 para CJF e TRFs na confi
     assert.ok(courtConfig.payrollRules, 'courtConfig deve conter payrollRules');
     assert.equal(courtConfig.payrollRules.overtimeMonthHours, 200);
 
-    // TRF1 também deve herdar 200
+    // Um TRF ausente não herda configuração fictícia.
     configService.clearCache();
-    const effectiveTRF1 = await configService.getEffectiveConfig('trf1');
-    assert.equal(effectiveTRF1.payroll_rules.overtime_month_hours, 200);
+    await assert.rejects(configService.getEffectiveConfig('trf1'), { name: 'ConfigNotFoundError' });
 });
 
 // =========================================================================

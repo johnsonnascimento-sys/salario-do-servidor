@@ -28,9 +28,8 @@ const PJU_CAREER_LAW = 'https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006
 const PJU_2026_ADJUSTMENT_LAW = 'https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15293.htm';
 const isOfficialLink = (source?: string): source is string => Boolean(source && /^https:\/\//i.test(source));
 const formatScheduleDate = (date: string) => date.split('-').reverse().join('/');
-// The date identifies the legacy PJU entry for citation. The schedule still selects the table.
 const isLaw15293Entry = (entry: AdjustmentScheduleEntry) =>
-    entry.status_source === PJU_2026_ADJUSTMENT_LAW || (!entry.status_source && entry.date === '2026-07-01');
+    entry.status_source === PJU_2026_ADJUSTMENT_LAW;
 
 const clampReference = (
     target: { year: number; month: number },

@@ -32,8 +32,7 @@ const emptyConfig = (slug: string | undefined): LoadedConfig => ({
 
 export const useCalculatorConfig = (slug: string | undefined) => {
   const navigate = useNavigate();
-  const normalizedSlug = slug?.trim().toLowerCase();
-  const resolvedSlug = normalizedSlug === 'stm' ? 'jmu' : normalizedSlug;
+  const resolvedSlug = slug?.trim().toLowerCase();
   const [loaded, setLoaded] = useState<LoadedConfig>(() => emptyConfig(resolvedSlug));
 
   useEffect(() => {

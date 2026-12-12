@@ -299,11 +299,11 @@ Reduz o ruído para pessoas e IAs e elimina regras paralelas que competem com a 
 
 - **Dependência:** Etapas 1 e 3 + conferência prévia no banco vivo (ver tabela de consultas externas).
 - **Localização:** `src/services/config/transitionalOrgFallback.ts`, `src/services/config/ConfigService.ts` (linhas 173–223), `src/services/config/mapEffectiveConfig.ts` (linhas 89–100 e 177–180), `src/components/Calculator/GlobalSettings.tsx` (linhas 243–273), `src/services/config/orgCapabilities.ts` (linhas 41–42) e `src/hooks/calculator/useCalculatorConfig.ts` (linha 36).
-- [ ] Confirmar no banco de produção/homologação que `org_config` de `jmu` e `cjf` já possui `transport_indemnity`, `gaacta_rules`, `dailies_rules` e `org_capabilities` completos, e `global_config.ir_deduction` já possui `2025_jan`.
-- [ ] Remover `src/services/config/transitionalOrgFallback.ts` e o bloco de injeção em `ConfigService.ts:173-223`, preservando `ConfigNotFoundError` / `ConfigLoadError`.
-- [ ] Remover de `mapEffectiveConfig.ts:89-100` o default por data `Veto nº 45/2025` (`entry.date >= '2027-01-01'`) e o patch transitório de `2025_jan` (linhas 177–180), exigindo marcação explícita no JSONB.
+- [x] Confirmar no banco de produção/homologação que `org_config` de `jmu` e `cjf` já possui `transport_indemnity`, `gaacta_rules`, `dailies_rules` e `org_capabilities` completos, e `global_config.ir_deduction` já possui `2025_jan`.
+- [x] Remover `src/services/config/transitionalOrgFallback.ts` e a injeção em `ConfigService.ts`, preservando `ConfigNotFoundError` / `ConfigLoadError`.
+- [x] Remover do mapeador a inferência de veto por data e a cópia de `2025_jan`. A interface usa a fonte publicada no cronograma.
 - [x] Extrair o cálculo proporcional de auxílio-alimentação na transição de mês. Entregue no Item 05 em `src/services/config/benefitReference.ts`, usado pelo motor.
-- [ ] Revisar e eliminar ramificações por slug (`isJmuLegacySlug`, `isCjfLegacySlug`) em `orgCapabilities.ts` e o alias `stm` → `jmu` em `useCalculatorConfig.ts` quando garantido pelo catálogo/roteamento (§2.0.3 de `PROJECT_RULES.md`).
+- [x] Eliminar as ramificações por slug de `orgCapabilities.ts` e o alias de configuração em `useCalculatorConfig.ts`. O redirecionamento permanente e a rota React para `/simulador/stm` conservam a compatibilidade pública.
 
 **Aceite:** `npm run typecheck`, `npm run test:all` e `npm run catalog:validate` passam; simulação de cronograma em `2027-01-01` para poder não-PJU não exibe `Veto nº 45/2025`.  
 **Cuidados / Recuperação:** Não apagar `transitionalOrgFallback.ts` antes de confirmar os registros no banco de produção e homologação.
@@ -372,6 +372,14 @@ Após o ensaio, o mesmo PR promove a regra da Vercel para HTTP 308. O alias e os
 ##### 12/12/2026 · GAACTA no 13º do CJF / Justiça Federal
 
 Por orientação do responsável, o simulador CJF / Justiça Federal adota o [mesmo padrão da JMU](regras/DECIMO_TERCEIRO.md#43-gratificacao-natalina-13o) para lançar o crédito indenizatório documentado no fechamento. O padrão usa o motor compartilhado entregue no PR #32. O demonstrativo público agregado do TRF4 não ofereceu evidência para validar avos ou incidências do pagamento oficial. A simulação usa o valor informado, e a apuração automática fica pendente dessa evidência.
+
+##### 12/12/2026 · Encerramento do Item 11
+
+Produção e homologação têm as quatro chaves de JMU e CJF, a tabela `2025_jan` e o cronograma explícito do PJU. JMU e CJF eram os únicos simuladores ativos ou beta. Os TRFs individuais constavam como **Em breve** em produção e `stm` estava ausente do catálogo. Antes da retirada, a publicação administrativa da GAACTA mensal reproduziu integralmente os dois blocos homologados.
+
+A comparação com as configurações públicas ativas encontrou igualdade integral nas capacidades resolvidas da JMU e do CJF antes e depois da remoção das ramificações por slug. O motor também devolveu resultados integrais idênticos em 40 folhas sintéticas de CJ-1 a CJ-4 em janeiro, maio, junho, julho e novembro de 2026. Em Chrome local, quatro variantes da rota legada preservaram parâmetros, fragmento e a restauração de um holerite sintético. A lista e o detalhe reabriram o holerite, e o botão Voltar retornou à origem.
+
+O serviço agora exige registro do órgão e distingue ausência de cadastro de erro operacional. O catálogo e as rotas continuam a informar órgãos em preparação e a encaminhar os links legados. Para recuperar a compatibilidade anterior em caso de regressão, reverter o PR de encerramento preserva os dados já publicados nos dois bancos.
 
 ### 12 · Limpar arquivos órfãos e alinhar `PROJECT_RULES.md` ao código — Média
 

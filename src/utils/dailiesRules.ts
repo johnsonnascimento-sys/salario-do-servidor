@@ -132,7 +132,6 @@ export const resolveRateKeyCandidates = (
 export const resolveAssistedAuthorityDailyRate = (
     dailiesConfig: DailiesConfig | undefined,
     autoridade?: DiariasAutoridadeAssistida,
-    orgSlug?: string,
     acompanhamentoIntegral?: boolean
 ): { authorityRate: number; serverRate: number; authorityLabel: string; percentage: number } => {
     const derived = dailiesConfig?.derivedFromMinister;
@@ -141,7 +140,7 @@ export const resolveAssistedAuthorityDailyRate = (
         ? Number(derived?.fullTimeAccompanimentPercentage ?? 0.90)
         : Number(derived?.assistancePercentage ?? 0.80);
 
-    const dailiesCap = resolveDailiesCapabilities(dailiesConfig, orgSlug);
+    const dailiesCap = resolveDailiesCapabilities(dailiesConfig);
     const usesStmProfile = dailiesCap.normProfile === 'stm' ||
         autoridade === 'ministro_stm' ||
         autoridade === 'juiz_militar';
@@ -232,7 +231,6 @@ export const resolveDailiesDailyRate = ({
         return resolveAssistedAuthorityDailyRate(
             dailiesConfig,
             autoridadeAssistida,
-            dailiesConfig?.orgSlug,
             acompanhamentoIntegral
         ).serverRate;
     }

@@ -169,7 +169,7 @@ export async function calculateAbateTeto(
         const positiveEntries = substitution.entries.filter(entry => entry.total > 0);
         const entry = positiveEntries[0];
         const substitutionCents = cents(substitution.total);
-        const canEstimateSubstitution = resolveOrgCapabilities(params.agencyConfig, params.orgSlug).abateTeto.allowSubstitutionEstimate && !isCustomized && !hasSelectedExcluded && !params.pssSobreFC &&
+        const canEstimateSubstitution = resolveOrgCapabilities(params.agencyConfig).abateTeto.allowSubstitutionEstimate && !isCustomized && !hasSelectedExcluded && !params.pssSobreFC &&
             positiveEntries.length === 1 && !entry.excluirIR && !entry.isEA && !entry.pssIsEA &&
             selectedCandidates.every(component => component.contributes || component.code === 'substituicao') &&
             excess <= substitutionCents && cents(pension.baseRppsIntegral) === monthlyCents - substitutionCents;

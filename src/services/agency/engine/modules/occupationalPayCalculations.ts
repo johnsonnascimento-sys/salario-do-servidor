@@ -24,8 +24,8 @@ export const isDangerPayEnabled = (config?: Pick<CourtConfig, 'dangerPayEnabled'
 export const isHardshipPayEnabled = (config?: Pick<CourtConfig, 'hardshipPayEnabled' | 'federalHardshipPay'>) =>
     config?.hardshipPayEnabled === true && Boolean(config.federalHardshipPay?.versions?.length);
 
-export const usesCjfOccupationalRule = (config: CourtConfig | undefined, slug?: string) =>
-    resolveOrgCapabilities(config, slug).occupationalPay.usesCjfCommissionReference;
+export const usesCjfOccupationalRule = (config: CourtConfig | undefined) =>
+    resolveOrgCapabilities(config).occupationalPay.usesCjfCommissionReference;
 
 export function occupationalConfirmationKey(input: OccupationalPayInput | OccupationalPayInput[], competence: string,
     config: CourtConfig | undefined, profile: ExternalCommissionProfile | undefined) {
@@ -132,7 +132,7 @@ export function calculateOccupationalPay(params: IAgencyCalculationParams): Occu
     if (!validCompetence(competence) || !Object.prototype.hasOwnProperty.call(OCCUPATIONAL_LABELS, modality)) {
         return pending('Informe a competência e o grau ou a modalidade reconhecidos no ato de concessão.');
     }
-    const cjf = usesCjfOccupationalRule(config, params.orgSlug);
+    const cjf = usesCjfOccupationalRule(config);
     const link = params.commissionProfile?.kind ?? 'effective';
     const danger = modality === 'danger';
     const hardship = modality === 'hardship';
