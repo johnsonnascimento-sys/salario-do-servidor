@@ -369,6 +369,10 @@ No Chrome local, quatro variantes de caixa e barra final preservaram os parâmet
 
 Após o ensaio, o mesmo PR promove a regra da Vercel para HTTP 308. O alias e os fallbacks permanecem ativos.
 
+##### 12/12/2026 · GAACTA no 13º do CJF / Justiça Federal
+
+Por orientação do responsável, o simulador CJF / Justiça Federal adota o [mesmo padrão da JMU](regras/DECIMO_TERCEIRO.md#43-gratificacao-natalina-13o) para lançar o crédito indenizatório documentado no fechamento. O padrão usa o motor compartilhado entregue no PR #32. O demonstrativo público agregado do TRF4 não ofereceu evidência para validar avos ou incidências do pagamento oficial. A simulação usa o valor informado, e a apuração automática fica pendente dessa evidência.
+
 ### 12 · Limpar arquivos órfãos e alinhar `PROJECT_RULES.md` ao código — Média
 
 - **Localização:** `src/pages/Calculator_NEW.tsx`, `src/components/Calculator/{IncomeSection,DeductionsSection,ExtraRubrics}.tsx`, `src/pages/Admin/Agencies/AgencyList.tsx`, `src/components/{ProtectedRoute,AdPlaceholder,Card,Accordion,Inputs}.tsx`, `src/database/migrations/001_create_agency_schema.sql`, `src/types/initialState.ts` (linha 21) e `PROJECT_RULES.md` (§4.0, §4.8, §5.1 e §8).
