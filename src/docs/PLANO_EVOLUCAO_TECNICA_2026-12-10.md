@@ -423,7 +423,7 @@ Em Node `v24.24.0`, `npm run typecheck`, `npm run audit`, `npm run validate:calc
     - Rede: tamanho em KB do payload JSON retornado em `/minha-area/holerites` (`listPayslips`) e `/admin/org` (`listOrgConfigs`);
     - Catálogo normativo: tempo em ms de `filterCatalog` sobre os 1.000 atos (3.000 aplicações / 2.000 relações);
     - Postgres: `pg_column_size(configuration)` / `pg_column_size(calculator_state)` e `EXPLAIN (ANALYZE, BUFFERS)` da query de `user_payslips` com RLS `is_active_beta_user()`.
-- [ ] Executar e registrar a **Coleta 1 (antes)** após a Etapa 4, antes de iniciar os Itens 14 e 15.
+- [x] Registrar a [Coleta 1 de 12/12/2026](ITEM13_COLETA1.md) em `57c5dac` antes dos Itens 14 e 15. O relatório detalha o retorno antecipado do motor, a instrumentação React e o transporte HTTP sintético.
 - [ ] Repetir a **Coleta 2 (depois)** após os Itens 14, 15 e 17 sob exatamente o mesmo protocolo, dispositivo e massa.
 
 **Aceite:** Documento/relatório comparativo **Coleta 1 × Coleta 2** (com datas/commits de cada coleta registrados) anexado com todos os valores medidos, comprovando redução objetiva de payload de rede, eliminação de chamadas redundantes no motor, `filterCatalog` < 50 ms para os 1.000 atos (com 3 aplicações e 2 relações por ato) e uso de índice no `EXPLAIN (ANALYZE, BUFFERS)` de `user_payslips`.  
