@@ -359,6 +359,14 @@ Validações em Node `v24.24.0`: `typecheck`, `test:all` (65/65), `catalog:valid
 
 **Pendências.** Confirmar e publicar a configuração efetiva em produção, incluindo o cronograma explícito. Conferir os critérios de elegibilidade do art. 2º da Resolução STM nº 397/2026 no simulador e o tratamento da gratificação natalina da Justiça Federal conforme a Resolução CJF nº 1.006/2026. Publicar e verificar o encaminhamento de `stm`. Depois, revisar a dependência dos demais slugs atendidos pelo fallback, executar os testes de paridade com a retirada dos fallbacks e preservar os erros de configuração.
 
+##### 12/12/2026 · Encaminhamento de `stm` em homologação
+
+O [PR #31](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/31) configura HTTP 307 para o caminho legado na Vercel. A rota do React Router substitui a entrada legada no histórico e transporta a query, o fragmento e o estado de navegação. O simulador mantém o fragmento e abre a etapa indicada.
+
+No preview autenticado da revisão `b90c6d5`, o Chrome chegou à URL canônica com os parâmetros `?x=a%2Bb&x=` e abriu Observações/Notas por `#observacoes`. A variante `/simulador/STM/` preservou `?origem=beta#resultado` e abriu Resultado. O acesso sem sessão retornou HTTP 302 para a autenticação da Vercel.
+
+No Chrome local, quatro variantes de caixa e barra final preservaram os parâmetros repetidos e vazios, o identificador do holerite e o fragmento. Um snapshot sintético com `agency_slug: stm` restaurou as observações salvas. A edição pela lista e a reabertura pelo detalhe preservaram o estado de navegação e o botão Voltar retornou à tela de origem. O catálogo beta abriu a JMU pela rota canônica. O alias e os fallbacks permanecem ativos. A promoção para HTTP 308 e a verificação em produção ficam pendentes.
+
 ### 12 · Limpar arquivos órfãos e alinhar `PROJECT_RULES.md` ao código — Média
 
 - **Localização:** `src/pages/Calculator_NEW.tsx`, `src/components/Calculator/{IncomeSection,DeductionsSection,ExtraRubrics}.tsx`, `src/pages/Admin/Agencies/AgencyList.tsx`, `src/components/{ProtectedRoute,AdPlaceholder,Card,Accordion,Inputs}.tsx`, `src/database/migrations/001_create_agency_schema.sql`, `src/types/initialState.ts` (linha 21) e `PROJECT_RULES.md` (§4.0, §4.8, §5.1 e §8).

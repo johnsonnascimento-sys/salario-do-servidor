@@ -1,3 +1,8 @@
+## Encaminhamento dos links antigos do STM — 12/12/2026
+
+- O preview encaminha `/simulador/stm` para `/simulador/jmu` com HTTP 307 configurado na Vercel. A navegação interna preserva parâmetros, fragmento e estado, com substituição no histórico. O simulador abre a etapa indicada pelo fragmento.
+- O ensaio no Chrome confirmou a reabertura de um holerite sintético com o slug legado pela lista e pelo detalhe. O alias de configuração e os fallbacks seguem ativos.
+
 ## Homologação da configuração de JMU e CJF — 11/12/2026
 
 - O Item 11 registra a carga de configuração em homologação, a equivalência com os fallbacks atuais e as verificações pendentes para produção. A revisão explicita as capacidades de diárias e horas extras, a GAACTA usada na simulação desde 06/2026 e as parcelas do art. 1º da Lei nº 15.293/2025, incluindo os dois dispositivos do Veto nº 45/2025.
