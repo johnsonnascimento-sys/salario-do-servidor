@@ -3,7 +3,7 @@
     {
       "source": "/simulador/stm",
       "destination": "/simulador/jmu",
-      "permanent": false
+      "permanent": true
     }
   ],
   "rewrites": [

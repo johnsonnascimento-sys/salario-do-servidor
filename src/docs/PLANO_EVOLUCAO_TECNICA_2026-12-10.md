@@ -365,7 +365,9 @@ O [PR #31](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/31)
 
 No preview autenticado da revisão `b90c6d5`, o Chrome chegou à URL canônica com os parâmetros `?x=a%2Bb&x=` e abriu Observações/Notas por `#observacoes`. A variante `/simulador/STM/` preservou `?origem=beta#resultado` e abriu Resultado. O acesso sem sessão retornou HTTP 302 para a autenticação da Vercel.
 
-No Chrome local, quatro variantes de caixa e barra final preservaram os parâmetros repetidos e vazios, o identificador do holerite e o fragmento. Um snapshot sintético com `agency_slug: stm` restaurou as observações salvas. A edição pela lista e a reabertura pelo detalhe preservaram o estado de navegação e o botão Voltar retornou à tela de origem. O catálogo beta abriu a JMU pela rota canônica. O alias e os fallbacks permanecem ativos. A promoção para HTTP 308 e a verificação em produção ficam pendentes.
+No Chrome local, quatro variantes de caixa e barra final preservaram os parâmetros repetidos e vazios, o identificador do holerite e o fragmento. Um snapshot sintético com `agency_slug: stm` restaurou as observações salvas. A edição pela lista e a reabertura pelo detalhe preservaram o estado de navegação e o botão Voltar retornou à tela de origem. O catálogo beta abriu a JMU pela rota canônica.
+
+Após o ensaio, o mesmo PR promove a regra da Vercel para HTTP 308. O alias e os fallbacks permanecem ativos.
 
 ### 12 · Limpar arquivos órfãos e alinhar `PROJECT_RULES.md` ao código — Média
 

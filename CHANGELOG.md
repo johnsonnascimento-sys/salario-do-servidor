@@ -1,6 +1,6 @@
 ## Encaminhamento dos links antigos do STM — 12/12/2026
 
-- O preview encaminha `/simulador/stm` para `/simulador/jmu` com HTTP 307 configurado na Vercel. A navegação interna preserva parâmetros, fragmento e estado, com substituição no histórico. O simulador abre a etapa indicada pelo fragmento.
+- Após o ensaio com HTTP 307 no preview, a configuração da Vercel passa a encaminhar `/simulador/stm` para `/simulador/jmu` com HTTP 308. A navegação interna preserva parâmetros, fragmento e estado, com substituição no histórico. O simulador abre a etapa indicada pelo fragmento.
 - O ensaio no Chrome confirmou a reabertura de um holerite sintético com o slug legado pela lista e pelo detalhe. O alias de configuração e os fallbacks seguem ativos.
 
 ## Homologação da configuração de JMU e CJF — 11/12/2026
