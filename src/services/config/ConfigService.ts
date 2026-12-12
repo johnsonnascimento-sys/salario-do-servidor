@@ -69,8 +69,10 @@ export class ConfigService {
       throw new OrgComingSoonError(orgConfig.org_slug, orgConfig.org_name);
     }
 
-    const globalConfig = await this.fetchGlobalConfig();
-    const powerConfig = await this.fetchPowerConfig(orgConfig.power_name);
+    const [globalConfig, powerConfig] = await Promise.all([
+      this.fetchGlobalConfig(),
+      this.fetchPowerConfig(orgConfig.power_name),
+    ]);
 
     const effectiveConfig = this.mergeConfigs(
       globalConfig,

@@ -1,12 +1,38 @@
 import { supabase } from '../../lib/supabase';
+import type { PublicOrgCatalogItem } from '../../types';
 
-export const organs = {
-  global: 'Global (nacional — todos os entes)',
-  federal: 'Federal (União — servidores civis)',
-  pju: 'PJU',
-  jmu: 'JMU',
-  cjf: 'CJF / Justiça Federal',
+// Editorial scopes accepted by admin_save_normative_act, including historical groupings.
+const editorialScopes = {
+  global: { label: 'Global (nacional — todos os entes)', federal: false },
+  federal: { label: 'Federal (União — servidores civis)', federal: true },
+  pju: { label: 'PJU', federal: true },
+  jmu: { label: 'JMU', federal: true },
+  cjf: { label: 'CJF / Justiça Federal', federal: true },
 } as const;
+
+export const organs = Object.fromEntries(Object.entries(editorialScopes)
+  .map(([id, scope]) => [id, scope.label]));
+
+const federalScopes = new Set(Object.entries(editorialScopes)
+  .filter(([, scope]) => scope.federal).map(([id]) => id));
+
+export function catalogOrgScopes(
+  orgCatalog: Pick<PublicOrgCatalogItem, 'org_slug' | 'org_name' | 'sphere'>[],
+  acts: Act[],
+) {
+  const labels = new Map<string, string>(Object.entries(organs));
+  const federal = new Set(federalScopes);
+  for (const org of orgCatalog) {
+    if (!labels.has(org.org_slug)) labels.set(org.org_slug, org.org_name);
+    if (org.sphere === 'federal') federal.add(org.org_slug);
+  }
+  for (const { document } of acts) {
+    for (const application of document.applications) {
+      if (!labels.has(application.org)) labels.set(application.org, application.org);
+    }
+  }
+  return { labels, federal };
+}
 
 export const implementationLabels = {
   review: 'A conferir',
@@ -99,24 +125,27 @@ export interface CatalogFilters {
   archived: boolean;
 }
 
-export function filterCatalog(acts: Act[], filters: CatalogFilters) {
+export function filterCatalog(acts: Act[], filters: CatalogFilters, federal: ReadonlySet<string> = federalScopes) {
   const query = normalized(filters.query);
   const results: { act: Act; pending: boolean }[] = [];
   const relationsByTarget = new Map<string, ActRelation[]>();
-  for (const { document } of acts) {
+  const actsById = new Map<string, Act>();
+  for (const act of acts) {
+    const { document } = act;
+    actsById.set(act.id, act);
     for (const relation of document.relations) {
-      const previous = relationsByTarget.get(relation.targetId) ?? [];
-      relationsByTarget.set(relation.targetId, [...previous, relation]);
+      const previous = relationsByTarget.get(relation.targetId);
+      if (previous) previous.push(relation);
+      else relationsByTarget.set(relation.targetId, [relation]);
     }
   }
 
-  const FEDERAL_ORG_SCOPES = new Set(['federal', 'pju', 'jmu', 'cjf']);
   const matchesOrg = (applicationOrg: string) => {
     if (!filters.org) return true;
     if (applicationOrg === filters.org) return true;
     if (filters.org === 'global') return false;
     if (applicationOrg === 'global') return true;
-    return applicationOrg === 'federal' && FEDERAL_ORG_SCOPES.has(filters.org);
+    return applicationOrg === 'federal' && federal.has(filters.org);
   };
 
   for (const act of acts) {
@@ -129,7 +158,7 @@ export function filterCatalog(acts: Act[], filters: CatalogFilters) {
       (!filters.status || application.status === filters.status) &&
       (generalMatch || normalized(`${application.subject} ${application.rule}`).includes(query)));
     const outgoing = document.relations.filter(relation => {
-      const predecessor = acts.find(candidate => candidate.id === relation.targetId);
+      const predecessor = actsById.get(relation.targetId);
       return predecessor?.document.applications.some(application =>
         (!relation.applicationId || affectsApplication(relation, application)) &&
         matchesOrg(application.org) &&

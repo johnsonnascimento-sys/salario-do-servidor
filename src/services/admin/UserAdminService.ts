@@ -1,4 +1,5 @@
 import { supabase } from '../../lib/supabase';
+import { readAdminPage, type AdminPage } from './adminPagination';
 import { getAuthRedirectUrl } from '../../constants/auth';
 
 const AUTH_REDIRECT_URL = getAuthRedirectUrl();
@@ -51,12 +52,10 @@ export interface AdminAllowlistPayload {
 }
 
 export class UserAdminService {
-  static async listUsers(): Promise<AdminUserRow[]> {
-    const { data, error } = await supabase.rpc('admin_list_users');
-    if (error) {
-      throw new Error(error.message);
-    }
-    return (data || []) as AdminUserRow[];
+  static listUsers(page = 1): Promise<AdminPage<AdminUserRow>> {
+    return readAdminPage(page, (from, to) => supabase.rpc('admin_list_users', undefined, { count: 'exact' })
+      .order('created_at', { ascending: false, nullsFirst: false })
+      .order('user_id').range(from, to));
   }
 
   static async updateUser(payload: AdminUpdateUserPayload): Promise<void> {
@@ -96,12 +95,9 @@ export class UserAdminService {
     }
   }
 
-  static async listSignupAllowlist(): Promise<SignupAllowlistRow[]> {
-    const { data, error } = await supabase.rpc('admin_list_signup_allowlist');
-    if (error) {
-      throw new Error(error.message);
-    }
-    return (data || []) as SignupAllowlistRow[];
+  static listSignupAllowlist(page = 1): Promise<AdminPage<SignupAllowlistRow>> {
+    return readAdminPage(page, (from, to) => supabase.rpc('admin_list_signup_allowlist', undefined, { count: 'exact' })
+      .order('created_at', { ascending: false }).order('cpf').range(from, to));
   }
 
   static async listAdminAllowlist(): Promise<AdminAllowlistRow[]> {

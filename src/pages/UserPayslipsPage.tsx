@@ -1,4 +1,4 @@
-﻿import React, { useMemo, useState } from 'react';
+﻿import React, { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowDown,
@@ -35,7 +35,7 @@ export default function UserPayslipsPage() {
   const [year, setYear] = useState('');
   const [month, setMonth] = useState('');
 
-  const { filters, result, loading, error, reload, create, remove } = useUserPayslips({ page: 1, pageSize: 10 });
+  const { filters, result, yearOptions, loading, error, reload, create, remove, getById } = useUserPayslips({ page: 1, pageSize: 10 });
 
   const reloadList = async (nextFilters: PayslipListFilters) => {
     try {
@@ -45,14 +45,25 @@ export default function UserPayslipsPage() {
     }
   };
 
-  const yearOptions = useMemo(() => {
-    const years = new Set<number>(
-      result.data
-        .map((item) => Number(item.year_ref))
-        .filter((value): value is number => Number.isFinite(value))
-    );
-    return Array.from<number>(years).sort((a, b) => b - a);
-  }, [result.data]);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [snapshotLoading, setSnapshotLoading] = useState(false);
+  const snapshotPending = useRef(false);
+  const withSnapshot = async (id: string, action: (snapshot: UserPayslip) => void | Promise<void>) => {
+    if (snapshotPending.current) return;
+    snapshotPending.current = true;
+    setSnapshotLoading(true);
+    setActionError(null);
+    try {
+      const snapshot = await getById(id);
+      if (!snapshot) throw new Error('Holerite não encontrado.');
+      await action(snapshot);
+    } catch (err) {
+      setActionError((err as Error).message);
+    } finally {
+      snapshotPending.current = false;
+      setSnapshotLoading(false);
+    }
+  };
 
   const hasActiveFilterInputs = Boolean(query.trim() || year || month.trim());
   const totalPages = Math.max(1, Math.ceil(result.count / result.pageSize));
@@ -116,7 +127,7 @@ export default function UserPayslipsPage() {
     );
   };
 
-  const handleExport = (item: UserPayslip, type: 'pdf' | 'excel') => {
+  const handleExport = (id: string, type: 'pdf' | 'excel') => withSnapshot(id, item => {
     const safeTitle = item.title.replace(/[^a-zA-Z0-9-_ ]/g, '').trim().replace(/\s+/g, '_');
     const filename = `${safeTitle || 'Holerite'}_${item.month_ref}_${item.year_ref}`;
     const exportState = {
@@ -131,7 +142,7 @@ export default function UserPayslipsPage() {
     } else {
       exportToExcel(exportState, item.result_rows, null, { filename, orgName: item.agency_name });
     }
-  };
+  });
 
   const handleDelete = async (id: string) => {
     const ok = window.confirm('Deseja excluir este holerite? Essa ação não pode ser desfeita.');
@@ -143,26 +154,22 @@ export default function UserPayslipsPage() {
     }
   };
 
-  const handleDuplicate = async (item: UserPayslip) => {
-    try {
-      await create({
-        title: `${item.title} - Cópia`,
-        agency_slug: item.agency_slug,
-        agency_name: item.agency_name,
-        month_ref: item.month_ref,
-        year_ref: item.year_ref,
-        tags: item.tags,
-        notes: item.notes,
-        calculator_state: item.calculator_state,
-        result_rows: item.result_rows,
-        liquido: item.liquido,
-        total_bruto: item.total_bruto,
-        total_descontos: item.total_descontos,
-      });
-    } catch {
-      // The hook exposes mutation and reload errors.
-    }
-  };
+  const handleDuplicate = (id: string) => withSnapshot(id, async item => {
+    await create({
+      title: `${item.title} - Cópia`,
+      agency_slug: item.agency_slug,
+      agency_name: item.agency_name,
+      month_ref: item.month_ref,
+      year_ref: item.year_ref,
+      tags: item.tags,
+      notes: item.notes,
+      calculator_state: item.calculator_state,
+      result_rows: item.result_rows,
+      liquido: item.liquido,
+      total_bruto: item.total_bruto,
+      total_descontos: item.total_descontos,
+    });
+  });
 
   return (
     <div className="min-h-screen bg-neutral-50 dark:bg-neutral-950 pb-16">
@@ -290,12 +297,13 @@ export default function UserPayslipsPage() {
           </div>
         </form>
 
-        {error && (
+        {snapshotLoading && <p role="status">Carregando holerite salvo...</p>}
+        {(actionError || error) && (
           <div
             role="alert"
             className="rounded-xl border border-error-300 dark:border-error-700 bg-error-50 dark:bg-error-900/20 px-4 py-3 text-body text-error-700 dark:text-error-300"
           >
-            {error}
+            {actionError || error}
           </div>
         )}
 
@@ -335,9 +343,9 @@ export default function UserPayslipsPage() {
                 ) : result.data.map((item) => {
                   const rowActions = [
                     { label: `Ver detalhes de ${item.title}`, title: 'Detalhes', Icon: Eye, onClick: () => navigate(`/minha-area/holerites/${item.id}`) },
-                    { label: `Exportar ${item.title} em PDF`, title: 'Exportar PDF', Icon: FileDown, onClick: () => handleExport(item, 'pdf') },
-                    { label: `Exportar ${item.title} em Excel`, title: 'Exportar Excel', Icon: FileSpreadsheet, onClick: () => handleExport(item, 'excel') },
-                    { label: `Duplicar ${item.title}`, title: 'Duplicar', Icon: Copy, onClick: () => handleDuplicate(item) },
+                    { label: `Exportar ${item.title} em PDF`, title: 'Exportar PDF', Icon: FileDown, onClick: () => handleExport(item.id, 'pdf') },
+                    { label: `Exportar ${item.title} em Excel`, title: 'Exportar Excel', Icon: FileSpreadsheet, onClick: () => handleExport(item.id, 'excel') },
+                    { label: `Duplicar ${item.title}`, title: 'Duplicar', Icon: Copy, onClick: () => handleDuplicate(item.id) },
                     {
                       label: `Editar ${item.title} na calculadora`,
                       title: 'Editar',
@@ -384,12 +392,13 @@ export default function UserPayslipsPage() {
                       <td className="px-4 py-3.5 align-middle">
                         <div className="flex items-center justify-end gap-1.5">
                           {rowActions.map(({ label, title: actionTitle, Icon, onClick }) => (
-                            <button key={actionTitle} type="button" onClick={onClick} aria-label={label} title={actionTitle} className={ROW_ACTION_BTN_CLASS}>
+                            <button key={actionTitle} type="button" onClick={onClick} disabled={snapshotLoading} aria-label={label} title={actionTitle} className={ROW_ACTION_BTN_CLASS}>
                               <Icon size={14} aria-hidden="true" />
                             </button>
                           ))}
                           <button
                             type="button"
+                            disabled={snapshotLoading}
                             onClick={() => handleDelete(item.id)}
                             aria-label={`Excluir ${item.title}`}
                             title="Excluir"

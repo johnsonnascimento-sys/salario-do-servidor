@@ -15,7 +15,7 @@ const server = await createServer({
 });
 
 try {
-  const { applicationOnDate, emptyAct, filterCatalog, organs, saveNormativeAct } =
+  const { applicationOnDate, catalogOrgScopes, emptyAct, filterCatalog, organs, saveNormativeAct } =
     await server.ssrLoadModule('/src/services/admin/normativeCatalog.ts');
   const divisor = {
     id: 'divisor', org: 'jmu', subject: 'Serviço extraordinário', rule: 'Divisor', provision: 'Art. 7º',
@@ -52,6 +52,17 @@ try {
   assert.deepEqual(ids([prior, globalAct, federalAct], { query: '', org: 'cjf' }), [['global-law', false], ['federal-law', false]]);
   assert.deepEqual(ids([prior, globalAct, federalAct], { query: '', org: 'jmu' }), [['prior', false], ['global-law', false], ['federal-law', false]]);
   assert.deepEqual(ids([prior, globalAct, federalAct], { query: '', org: 'pmesp' }), [['global-law', false]]);
+  const scopes = catalogOrgScopes([
+    { org_slug: 'federal-sintetico', org_name: 'Órgão federal sintético', sphere: 'federal' },
+    { org_slug: 'estadual-sintetico', org_name: 'Órgão estadual sintético', sphere: 'estadual' },
+  ], [prior, globalAct, federalAct]);
+  assert.equal(scopes.labels.get('federal-sintetico'), 'Órgão federal sintético');
+  const filterScope = org => filterCatalog([prior, globalAct, federalAct],
+    { ...filters, org, query: '' }, scopes.federal).map(({ act }) => act.id);
+  assert.deepEqual(filterScope('federal-sintetico'), ['global-law', 'federal-law']);
+  assert.deepEqual(filterScope('estadual-sintetico'), ['global-law']);
+  assert.deepEqual(filterScope('pju'), ['global-law', 'federal-law']);
+  assert.deepEqual(ids([successor], { date: '2026-01-01' }), []);
   assert.deepEqual(ids([prior, successor], { date: '2025-12-31' }), [['prior', false]]);
   assert.deepEqual(ids([prior, successor], { date: '2026-01-01' }), [['prior', false], ['successor', false]]);
   assert.equal(applicationOnDate(divisor, '2026-01-01', [revision]), 'active');

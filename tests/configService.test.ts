@@ -7,7 +7,7 @@ import { resolveConstitutionalCeiling } from '../src/services/config/constitutio
 
 // Mock helper to control Supabase responses per table
 type QueryResult = { data: any; error: any };
-let tableMocks: Record<string, (args: any) => QueryResult> = {};
+let tableMocks: Record<string, (args: any) => QueryResult | Promise<QueryResult>> = {};
 
 (globalThis as any).__supabaseMock = {
     from: (table: string) => {
@@ -57,6 +57,25 @@ const defaultPowerRecords = [
     { power_name: 'PJU', config_key: 'salary_bases', config_value: { analista: { A1: 6000 } } },
     { power_name: 'PJU', config_key: 'dailies_rules', config_value: { derived_from_minister: { enabled: true, minister_per_diem: 1466.95 } } }
 ];
+
+test('configuração global e de poder iniciam em paralelo após a leitura do órgão', async () => {
+    let finishGlobal!: (result: QueryResult) => void;
+    const globalResult = new Promise<QueryResult>(resolve => { finishGlobal = resolve; });
+    const started: string[] = [];
+    tableMocks = {
+        org_config: () => {
+            started.push('org');
+            return { data: { org_slug: 'ensaio', org_name: 'Ensaio', power_name: 'PJU', configuration: {} }, error: null };
+        },
+        global_config: () => { started.push('global'); return globalResult; },
+        power_config: () => { started.push('power'); return { data: defaultPowerRecords, error: null }; },
+    };
+    const result = new ConfigService().getEffectiveConfig('ensaio');
+    await new Promise(resolve => setImmediate(resolve));
+    finishGlobal({ data: defaultGlobalRecords, error: null });
+    assert.deepEqual(started, ['org', 'global', 'power']);
+    await result;
+});
 
 const commissionMigration = readFileSync(
     new URL('../supabase/migrations/20261124_commission_profiles.sql', import.meta.url), 'utf8');

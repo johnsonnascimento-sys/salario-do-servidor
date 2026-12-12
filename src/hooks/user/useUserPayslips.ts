@@ -4,6 +4,7 @@ import {
   deletePayslip,
   getPayslipById,
   listPayslips,
+  listPayslipYears,
   updatePayslip,
 } from '../../services/user/payslipService';
 import {
@@ -27,6 +28,21 @@ export const useUserPayslips = (initialFilters: PayslipListFilters = {}) => {
   const [loading, setLoading] = useState(false);
   const [mutating, setMutating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const [yearOptions, setYearOptions] = useState<number[]>([]);
+  const [yearsRevision, setYearsRevision] = useState(0);
+  const [yearsError, setYearsError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    setYearsError(null);
+    listPayslipYears().then(years => {
+      if (!cancelled) setYearOptions(years);
+    }).catch((err: Error) => {
+      if (!cancelled) setYearsError(err.message);
+    });
+    return () => { cancelled = true; };
+  }, [yearsRevision]);
 
   const reload = useCallback(async (nextFilters?: PayslipListFilters) => {
     const merged = { ...filtersRef.current, ...(nextFilters || {}) };
@@ -64,6 +80,7 @@ export const useUserPayslips = (initialFilters: PayslipListFilters = {}) => {
     setError(null);
     try {
       const created = await createPayslip(payload);
+      setYearsRevision(value => value + 1);
       await reload();
       return created;
     } catch (err) {
@@ -85,6 +102,7 @@ export const useUserPayslips = (initialFilters: PayslipListFilters = {}) => {
     setError(null);
     try {
       await deletePayslip(id);
+      setYearsRevision(value => value + 1);
       await reload();
     } catch (err) {
       setError((err as Error).message);
@@ -101,8 +119,9 @@ export const useUserPayslips = (initialFilters: PayslipListFilters = {}) => {
   return {
     filters,
     result,
+    yearOptions,
     loading: loading || mutating,
-    error,
+    error: error || yearsError,
     reload,
     create,
     update,
