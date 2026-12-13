@@ -272,9 +272,13 @@ Em cada corrida, A chamou a RPC e manteve a transação aberta por 12 segundos a
 
 Nos dois casos, o JSON original foi preservado e a origem foi encerrada em `2000-01-31`, véspera do início da sucessora. A limpeza confirmou zero registros sintéticos restantes, inclusive a conta e a auditoria do ensaio. A proteção do último administrador ficou habilitada.
 
-`npm run test:clean-install` verificou em PGlite os índices, as guardas, a sucessão válida e o rollback de uma inserção que falha após o fechamento da origem. `node scripts/test-pension-admin-service.mjs` verificou as três chaves globais. Em Node `v26.13.0`, `npm run typecheck` passou e `npm run test:all` aprovou 64 de 64 arquivos. A produção foi consultada em leitura. A aplicação da migration em produção fica para a janela de implantação correspondente.
+`npm run test:clean-install` verificou em PGlite os índices, as guardas, a sucessão válida e o rollback de uma inserção que falha após o fechamento da origem. `node scripts/test-pension-admin-service.mjs` verificou as três chaves globais. Em Node `v26.13.0`, `npm run typecheck` passou e `npm run test:all` aprovou 64 de 64 arquivos. A produção foi consultada em leitura. Naquele ensaio, a aplicação em produção ficou para a janela de implantação registrada abaixo.
 
 Para reverter a estrutura, execute o [rollback da migration](../../supabase/archive/rollback_20261211160000_require_unique_active_config_versions.sql). O ensaio em PGlite confirmou a remoção dos índices e a restauração das duas RPCs da migration P1 com as concessões originais. As versões de configuração gravadas continuam no banco. Após um rollback operacional, concilie a versão `20261211160000` no histórico de migrations antes de reaplicá-la.
+
+**13/12/2026 · Aplicado em produção.** No projeto `salario_do_servidor`, a pré-checagem encontrou zero chaves ativas duplicadas em `global_config` e `power_config`. Foi executado apenas o SQL versionado em `20261211160000`, com o mesmo MD5 do ensaio de homologação. A transação registrou a versão no histórico e usou limites de 3 s para espera por bloqueios e 20 s por instrução.
+
+A conferência posterior em leitura confirmou uma entrada da versão no histórico, MD5 `763f74af478d85d919bca55b7534f33d`, os dois índices únicos parciais e as duas funções `SECURITY DEFINER` com `FOR UPDATE` e guarda `55000`. As contagens totais permaneceram em 16 linhas de configuração global e 21 por poder. Os testes de concorrência continuam registrados no ensaio de homologação.
 
 ### 10 · Proteger busca de holerites (filtro `.or()` sanitizado ou RPC `search_my_payslips`) — Alta
 
@@ -287,7 +291,22 @@ Para reverter a estrutura, execute o [rollback da migration](../../supabase/arch
 
 #### Registro de progresso — Item 10
 
-Concluído pela opção de sanitização, sem RPC e sem alteração de banco. Em `55bd627` (PR #12, merge `376398f`), `buildPayslipSearchFilter` em `payslipService.ts` cita o termo no filtro `.or()` do PostgREST, escapa `%`, `_` e `\` e remove `*`. O teste em `scripts/test-payslip-sorting.cjs` cobre `R$ 1.200,00`, `férias, 13º`, `(teste)`, `%`, `_`, aspas, barra invertida e uma tentativa de injeção de predicado. O isolamento entre usuários segue pela RLS de `user_payslips`. Em Node `v24.24.0`, `test:all` executou 63/63 arquivos e os checks do PR passaram. Pendente: conferência manual da busca em homologação.
+Concluído pela opção de sanitização, sem RPC e sem alteração de banco. Em `55bd627` (PR #12, merge `376398f`), `buildPayslipSearchFilter` em `payslipService.ts` cita o termo no filtro `.or()` do PostgREST, escapa `%`, `_` e `\` e remove `*`. O teste em `scripts/test-payslip-sorting.cjs` cobre `R$ 1.200,00`, `férias, 13º`, `(teste)`, `%`, `_`, aspas, barra invertida e uma tentativa de injeção de predicado. O isolamento entre usuários segue pela RLS de `user_payslips`. Em Node `v24.24.0`, `test:all` executou 63/63 arquivos e os checks do PR passaram. A validação em homologação está registrada abaixo.
+
+#### Homologação do Item 10 — 13/12/2026
+
+**Validação concluída** no projeto `salario-homolog-item08`. O serviço `listPayslips` da revisão `8cd7a5d` foi executado contra o PostgREST hospedado com sessões autenticadas e holerites exclusivamente sintéticos. Todas as 11 consultas retornaram HTTP 200.
+
+| Cenário | Resultado |
+| --- | --- |
+| Título com `R$ 1.200,00` ou `férias, 13º` | Um resultado próprio por termo. |
+| Observações com `(teste)`, `%`, `_`, aspas ou barra invertida | Um resultado próprio por termo, sem incluir o holerite de controle. |
+| Nome do órgão com vírgula | Um resultado próprio. |
+| Termo ausente | Zero resultados. |
+| Segundo titular com título idêntico | Somente o holerite do segundo titular. |
+| Conta com beta desativado e holerite correspondente | Zero resultados. |
+
+O ensaio verificou a busca pela API com o cliente e o serviço do aplicativo. As três contas temporárias foram excluídas, e a conferência por ID encontrou zero perfis e zero holerites remanescentes.
 
 ---
 
