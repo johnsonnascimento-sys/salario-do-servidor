@@ -173,8 +173,8 @@ Os testes comparam motor, rubricas, snapshot reaberto, PDF e XLSX para PSS integ
 ### 07 · Unificar semântica da borda `validTo` nas tabelas de IR — Média-Alta
 
 - **Localização:** `src/services/config/monthlyRule.ts` (linhas 17–19), `src/services/agency/engine/modules/irEaCalculations.ts` (linhas 76–77), `src/services/agency/engine/payrollIncomeTax.ts` (linha 29), `src/services/agency/engine/modules/deductionsCalculations.ts` (linha 69) e `supabase/migrations/20261106_version_ir_ea_tables.sql` (linha 33).
-- [ ] Conferir em `supabase/migrations/` e no banco de homologação/produção todas as datas `valid_from` / `valid_to` de `global_config.ir_deduction`.
-- [ ] Padronizar a comparação de `validTo` para **inclusivo** (`<=`, alinhado a `"2025-04-30"` no banco e a `monthlyRule.ts`) em `irEaCalculations.ts`, `payrollIncomeTax.ts` e `deductionsCalculations.ts`, reutilizando um único helper de vigência.
+- [x] Conferir em `supabase/migrations/` e no banco de homologação/produção todas as datas `valid_from` / `valid_to` de `global_config.ir_deduction`.
+- [x] Padronizar a comparação de `validTo` para **inclusivo** (`<=`, alinhado a `"2025-04-30"` no banco e a `monthlyRule.ts`) em `irEaCalculations.ts`, `payrollIncomeTax.ts` e `deductionsCalculations.ts`, reutilizando um único helper de vigência.
 
 **Aceite:** Testes em `tests/irEaProgressive.test.ts` e `tests/irEaConfig.test.ts` cobrindo o primeiro e o último dia exato da vigência (`valid_from` e `valid_to`) passam com código `0`.  
 **Cuidados / Recuperação:** Verificar previamente o banco vivo para evitar sobreposição entre versões consecutivas antes da implantação.
