@@ -7,6 +7,10 @@
 - JMU e CJF passam a usar os blocos de configuração confirmados nos dois bancos. O mapeador lê a tabela histórica de IR e o estado de cada parcela de reajuste do cadastro, e o resolvedor de capacidades dispensa ramificações por slug.
 - O redirecionamento de `/simulador/stm` preserva parâmetros, fragmentos e a reabertura de holerites antigos. O serviço mantém erros distintos para cadastro ausente e falha operacional.
 
+## Desempenho da calculadora — 13/12/2026
+
+- O motor reaproveita os cálculos da mesma folha no abate-teto e nas deduções. O formulário e o motor compartilham as tabelas de remuneração por órgão e período.
+
 ## GAACTA indenizatória no fechamento do 13º — 12/12/2026
 
 - O 13º aceita a GAACTA indenizatória discriminada no contracheque como crédito separado da segunda parcela. A simulação valida CJ e regra vigente, preserva as bases de IR e previdência e evita repetir a GAACTA mensal no fechamento.

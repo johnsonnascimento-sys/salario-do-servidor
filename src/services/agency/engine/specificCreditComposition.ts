@@ -1,3 +1,4 @@
+import type { BaseComponents } from './modules/baseCalculations';
 import type { IAgencyCalculationParams } from './types';
 import { resolveCommissionWithholding } from './modules/commissionCalculations';
 import { calculateGaacta } from './modules/gaactaCalculations';
@@ -23,7 +24,10 @@ export async function resolvePeriodicSpecificCredits(params: IAgencyCalculationP
     return selectedSpecificCreditParts(amounts, selection);
 }
 
-export async function prepareSpecificCreditAmounts(params: IAgencyCalculationParams): Promise<IAgencyCalculationParams> {
+export async function prepareSpecificCreditAmounts(
+    params: IAgencyCalculationParams,
+    resolveBase?: () => Promise<BaseComponents>,
+): Promise<IAgencyCalculationParams> {
     const entries = params.occupationalPayEntries ?? (params.occupationalPay ? [params.occupationalPay] : []);
     const editableBases = [...entries, ...(params.overtimeEntries ?? []), ...(params.nightShiftEntries ?? [])];
     if (!editableBases.some(entry => hasSpecificCreditSelection(entry.composicaoBase))) return params;
@@ -35,7 +39,7 @@ export async function prepareSpecificCreditAmounts(params: IAgencyCalculationPar
     if (params.gaactaAtivo && params.recebeAbono && profile?.kind === 'external' && profile.pensionRegime === 'rpps') {
         abono = resolveCommissionWithholding(params);
     } else if (params.gaactaAtivo && params.recebeAbono && table && !profile) {
-        const { baseRppsIntegral } = await calculateMonthlyPensionContext(params, []);
+        const { baseRppsIntegral } = await calculateMonthlyPensionContext(params, [], await resolveBase?.());
         abono = hasPensionCeiling(params.regimePrev)
             ? roundPension(calculatePss(Math.min(baseRppsIntegral, table.teto_rgps), table))
             : calculatePss(baseRppsIntegral, table);

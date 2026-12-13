@@ -81,7 +81,7 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
     const model = resolveRemunerationModel(courtConfig);
     const state = calculatedState.remunerationModel || !courtConfig.remunerationModel
         ? calculatedState : { ...calculatedState, remunerationModel: model };
-    const currentTables = getTablesForPeriod(state.periodo, courtConfig);
+    const currentTables = useMemo(() => getTablesForPeriod(state.periodo, courtConfig), [state.periodo, courtConfig]);
     const payrollRules = courtConfig.payrollRules;
     const careerCatalog = courtConfig.careerCatalog;
     const noFunctionCode = careerCatalog?.noFunctionCode ?? '';
@@ -90,7 +90,11 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
     const salaryByCargo = currentTables.salario[state.cargo] || {};
     const padroes = Object.keys(salaryByCargo);
     const baseVencimento = state.commissionProfile ? 0 : salaryByCargo[state.padrao] || 0;
-    const pensionParams = mapStateToAgencyParams(inputState ?? state, '', courtConfig);
+    const pensionInput = inputState ?? calculatedState;
+    const pensionParams = useMemo(
+        () => mapStateToAgencyParams(pensionInput, courtConfig.orgSlug, courtConfig),
+        [pensionInput, courtConfig],
+    );
     const gaj = state.commissionProfile ? 0 : resolveSecondaryGratificationForParams(
         pensionParams, baseVencimento, courtConfig,
     ).amount;

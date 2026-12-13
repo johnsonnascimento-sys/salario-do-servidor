@@ -22,7 +22,7 @@ import { IAgencyCalculator, ICalculationResult, ICalculationParams } from '../ty
 import { IAgencyCalculationParams } from './types';
 
 // Importar mÃ³dulos de cÃ¡lculo
-import { calculateBase, calculateBaseComponents } from './modules/baseCalculations';
+import { calculateBase, calculateBaseComponents, sumBaseComponents, type BaseComponents } from './modules/baseCalculations';
 import { resolveAtsRubrics } from './modules/atsCalculations';
 import { calculateBenefits } from './modules/benefitsCalculations';
 import { calculateVacation } from './modules/vacationCalculations';
@@ -114,7 +114,10 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
      * REFATORADO: Agora Ã© async para suportar ConfigService
      */
     async calculateTotal(params: IAgencyCalculationParams): Promise<ICalculationResult> {
-        params = await prepareSpecificCreditAmounts(this.withResolvedAts(params));
+        const inputs = this.withResolvedAts(params);
+        let basePromise: Promise<BaseComponents> | undefined;
+        const resolveBase = () => basePromise ??= calculateBaseComponents(inputs);
+        params = await prepareSpecificCreditAmounts(inputs, resolveBase);
         const occupationalPayMemories = calculateOccupationalPayEntries(params);
         const occupationalPending = occupationalPayMemories.find(memory => memory.status === 'pending');
         if (occupationalPending?.status === 'pending') {
@@ -128,8 +131,8 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
             return { netSalary: 0, totalDeductions: 0, totalBenefits: 0, breakdown: { geccMemory: gecc, geccValor: 0 } };
         }
         // 1. Calcular Base Salarial (agora async)
-        const base = await calculateBase(params);
-        const baseComponents = await calculateBaseComponents(params);
+        const baseComponents = await resolveBase();
+        const base = sumBaseComponents(baseComponents);
 
         // 2. Calcular BenefÃ­cios
         const benefits = await calculateBenefits(params);
@@ -148,7 +151,7 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
         const leaves = await calculateCompensatoryLeaves(params);
         const compensatoryLeave = leaves.total;
         const rubricasTotals = calculateRubricasTotals(params.rubricasExtras || []);
-        let abateTeto = await calculateAbateTeto(params, substitution, overtime.heTotal, occupationalPays, nightShift.total);
+        let abateTeto = await calculateAbateTeto(params, substitution, overtime.heTotal, occupationalPays, nightShift.total, baseComponents);
         if (abateTeto?.status === 'pending' || abateTeto?.blocksDefinitiveResult) {
             return { netSalary: 0, totalDeductions: 0, totalBenefits: 0, breakdown: { abateTeto } };
         }
@@ -159,7 +162,7 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
             ...params,
             rgpsVacationBase: vacationPreview && !params.feriasAntecipadas ? vacationPreview.value : undefined,
             commissionVacationPayInMonthly: vacationPreview?.taxableRemunerationInMonthly,
-        }, abateTeto, occupationalPayMemories, baseComponents);
+        }, abateTeto, occupationalPayMemories, baseComponents, { overtime, nightShift, substitution, gecc });
         const abonoPerm = params.recebeAbono ? deductions.pss : 0;
         const gaactaResult = await calculateGaacta({
             ...params,

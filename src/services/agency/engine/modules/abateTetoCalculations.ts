@@ -5,7 +5,7 @@ import type { OccupationalPayMemory } from '../../../../types/occupationalPay';
 import type { IAgencyCalculationParams } from '../types';
 import { resolveOrgCapabilities } from '../../../config/orgCapabilities';
 import { resolveRemunerationModel } from '../remunerationModel';
-import { calculateBaseComponents } from './baseCalculations';
+import { calculateBaseComponents, type BaseComponents } from './baseCalculations';
 import { calculateMonthlyPensionContext } from './pensionContext';
 import { resolveCalendarDays } from '../../../../utils/calendarDaySelection';
 import type { SubstitutionResult } from './substitutionCalculations';
@@ -37,6 +37,7 @@ export async function calculateAbateTeto(
     overtimeAmount: number,
     occupationalPays: Array<Extract<OccupationalPayMemory, { status: 'ready' }>> = [],
     nightShiftAmount = 0,
+    baseComponents?: BaseComponents,
 ): Promise<AbateTetoMemory | undefined> {
     if (params.abateTetoVersion !== 1 || params.agencyConfig?.abateTetoActivation === undefined) return undefined;
     const competence = params.competencia || '';
@@ -97,7 +98,7 @@ export async function calculateAbateTeto(
         month,
     );
     if (!rule?.source || !reference || !rule.rubrics) return pending('Regra ou referência do abate-teto indisponível para a competência.');
-    const base = await calculateBaseComponents(params);
+    const base = baseComponents ?? await calculateBaseComponents(params);
     const pension = await calculateMonthlyPensionContext(params, undefined, base);
     const fixedRubric = (kind: 'VPNI' | 'ATS') => rubrics.filter(rubric => rubric.vantagemPessoal === kind && rubric.valor > 0);
     const vpni = fixedRubric('VPNI');

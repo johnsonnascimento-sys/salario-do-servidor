@@ -8,6 +8,7 @@ import type { PensionCalculationMemory, PensionRetroMemory } from '../../../../t
 import type { CommissionPayMemory, CommissionInssMemory, CommissionIncomeTaxMemory } from './commissionCalculations';
 import { occupationalRraKey } from './occupationalPayCalculations';
 import type { IrEaSource } from './irEaCalculations';
+import type { calculateGecc } from './geccCalculations';
 import type { calculateOvertime } from './overtimeCalculations';
 import type { calculateNightShift } from './nightShiftCalculations';
 import type { calculateSubstitution } from './substitutionCalculations';
@@ -141,3 +142,11 @@ export const buildDeductionEaSources = (
         }))
     ];
 };
+
+// Results available when deductions are called as part of the whole payroll.
+export interface ResolvedDeductionCredits {
+    overtime: Awaited<ReturnType<typeof calculateOvertime>>;
+    nightShift: Awaited<ReturnType<typeof calculateNightShift>>;
+    substitution: Awaited<ReturnType<typeof calculateSubstitution>>;
+    gecc: ReturnType<typeof calculateGecc>;
+}
