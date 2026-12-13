@@ -50,13 +50,13 @@ export const useCalculatorState = () => {
         shouldBypassDraftRestore ? INITIAL_STATE : loadCalculatorDraftState()
     ));
 
-    const update = useCallback((field: keyof CalculatorState, value: any) => {
-        setState(prev => invalidateOptionAmountsOnBaseChange(prev, { ...prev, [field]: value }));
-    }, []);
-
     const updateMany = useCallback((patch: Partial<CalculatorState>) => {
         setState(prev => invalidateOptionAmountsOnBaseChange(prev, applyCalculatorPatch(prev, patch)));
     }, []);
+
+    const update = useCallback((field: keyof CalculatorState, value: any) => {
+        updateMany({ [field]: value });
+    }, [updateMany]);
 
     const updateSubstDays = useCallback((key: string, days: number) => {
         setState(prev => ({

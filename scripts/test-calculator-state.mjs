@@ -3,6 +3,10 @@ import { createServer } from 'vite';
 // Use Vite's existing TS bundler and Node's test runner; no database is accessed.
 const server = await createServer({
     configFile: false,
+    ssr: {
+        noExternal: ['react-router-dom', 'react-router'],
+        resolve: { conditions: ['module-sync', 'import', 'module', 'default'] },
+    },
     server: { middlewareMode: true },
     appType: 'custom',
 });

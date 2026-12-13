@@ -20,6 +20,42 @@ import { readFileSync } from 'node:fs';
 import type { ConstitutionalCeilingReference } from '../src/types/constitutionalCeiling';
 import { pickPeriodFromScheduleByReference } from '../src/components/Calculator/referenceDateUtils';
 
+import { MemoryRouter } from 'react-router-dom';
+import { useCalculatorState } from '../src/hooks/calculator/useCalculatorState';
+
+for (const [field, value] of [['regimePrev', 'antigo'], ['funprespParticipacao', 'vinculado']] as const) {
+    test('update e updateMany preservam o histórico ao mudar ' + field, (t) => {
+        let hook!: ReturnType<typeof useCalculatorState>;
+        function Probe() {
+            hook = useCalculatorState();
+            return null;
+        }
+        const root = create(React.createElement(MemoryRouter, {}, React.createElement(Probe)));
+        t.after(() => root.unmount());
+
+        const legacy = { id: 'legacy', competencia: '2026-04' };
+        const linked = { id: 'linked', competencia: '2026-05', vinculos: [] };
+        const initial: CalculatorState = {
+            ...INITIAL_STATE, regimePrev: 'rpc', funprespParticipacao: 'patrocinado',
+            pensionRetroEntries: [legacy, linked],
+        };
+        act(() => hook.setState(initial));
+        act(() => hook.update(field, value));
+        const single = hook.state;
+        act(() => hook.setState(initial));
+        act(() => hook.updateMany({ [field]: value }));
+        assert.deepEqual(single, hook.state);
+        assert.equal(single[field], value);
+        assert.deepEqual(single.pensionRetroEntries, [
+            { ...legacy, regimePrev: 'rpc', participacao: 'patrocinado' },
+            linked,
+        ]);
+
+        act(() => hook.update('pensionRetroEntries', [linked]));
+        assert.deepEqual(hook.state.pensionRetroEntries, [linked]);
+    });
+}
+
 // Synthetic configuration: these numbers are test data, not official rates.
 const config: CourtConfig = {
     bases: { salario: { teste: { A1: 6000 } }, funcoes: { fc1: 1000, cj1: 2000 } },

@@ -3,7 +3,7 @@
 **Data:** 10/12/2026  
 **Baseline de código:** commit `7e0f533` (`refactor(normas): consolidar trfs em cjf e separar escopo global e federal`)  
 **Revisão do plano:** revisão pós-auditoria Codex sobre o commit `0e4dbc2`  
-**Estado:** Em andamento — 4 de 5 etapas concluídas (`12/17` itens). A implementação do Item 14 está concluída e o aceite comparativo aguarda a Coleta 2. A exceção operacional do Item 02 segue aplicável.
+**Estado:** Em andamento — 4 de 5 etapas concluídas (`13/17` itens). A implementação do Item 14 está concluída e o aceite comparativo aguarda a Coleta 2. A exceção operacional do Item 02 segue aplicável.
 
 Este documento organiza, por ordem de retorno e dependência, as ações recomendadas após a revisão técnica do repositório. Todas as execuções devem seguir [PROJECT_RULES.md](../../PROJECT_RULES.md) (em especial as seções 1, 2, 4, 5, 6, 6.1, 9, 10 e 15) e o catálogo operacional de especialistas em [CODEX_SPECIALISTS.md](./CODEX_SPECIALISTS.md).
 
@@ -476,10 +476,16 @@ As primeiras páginas enviaram 2,132 KB de holerites (antes 28,942 KB) e 3,257 K
 
 - **Dependência:** Etapa 1 (pode ser entregue em PR independente antes dos refactors dos Itens 14, 15 e 17).
 - **Localização:** `src/hooks/calculator/useCalculatorState.ts` (linhas 53–59) e `src/utils/calculatorState.ts` (`applyCalculatorPatch`, linhas 6–15).
-- [ ] Em `useCalculatorState.ts`, alterar `update` para delegar a `applyCalculatorPatch(prev, { [field]: value })` antes de `invalidateOptionAmountsOnBaseChange`, eliminando a divergência atual em que apenas `updateMany` congela os fallbacks de `pensionRetroEntries` ao mudar `regimePrev` ou `funprespParticipacao`.
+- [x] Em `useCalculatorState.ts`, alterar `update` para delegar a `applyCalculatorPatch(prev, { [field]: value })` antes de `invalidateOptionAmountsOnBaseChange`, eliminando a divergência atual em que apenas `updateMany` congela os fallbacks de `pensionRetroEntries` ao mudar `regimePrev` ou `funprespParticipacao`.
 
 **Aceite:** Teste unitário em `tests/calculatorState.test.ts` (e/ou `tests/pensionRetroLinks.test.ts`) confirma que alterar `regimePrev` ou `funprespParticipacao` via `update` produz exatamente o mesmo estado resultante de `updateMany` com `pensionRetroEntries` legados.  
 **Cuidados / Recuperação:** Verificar chamadas existentes de `update('pensionRetroEntries', ...)` em `Calculator.tsx` para garantir que a passagem por `applyCalculatorPatch` preserva edições explícitas desse array.
+
+#### Registro de progresso — Item 16
+
+**13/12/2026 · Concluído sobre a base 1809a5a.** A edição individual delega a atualização em lote, que aplica `applyCalculatorPatch` antes de invalidar confirmações. Os dois testes do hook falharam antes da correção e passaram depois. Comparam o estado completo ao trocar regime ou participação, verificam a seleção anterior no retroativo legado e preservam o lançamento vinculado na remoção explícita do outro registro.
+
+Revisão especializada favorável. Em Node 24.12.0 passaram `test:payslip` (47 testes), `test:all` (66/66 arquivos), `typecheck`, `validate:calculator-modules`, `catalog:validate` (104 fichas), `security:scan` e `audit`.
 
 ### 17 · Desacoplar gatilho de recálculo (`useCalculatorResults`) e adotar TypeScript estrito incremental — Média
 
