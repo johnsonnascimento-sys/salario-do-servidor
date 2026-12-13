@@ -3,7 +3,7 @@
 **Data:** 10/12/2026  
 **Baseline de código:** commit `7e0f533` (`refactor(normas): consolidar trfs em cjf e separar escopo global e federal`)  
 **Revisão do plano:** revisão pós-auditoria Codex sobre o commit `0e4dbc2`  
-**Estado:** Em andamento — 4 de 5 etapas concluídas (`14/17` itens). A implementação do Item 14 está concluída e o aceite comparativo aguarda a Coleta 2. A exceção operacional do Item 02 segue aplicável.
+**Estado:** Em andamento — 4 de 5 etapas concluídas (`16/17` itens). A Coleta 2 encerrou os Itens 13 e 14. O Item 15 está integrado e seu aceite permanece aberto após a medição de desempenho. A exceção operacional do Item 02 segue aplicável.
 
 Este documento organiza, por ordem de retorno e dependência, as ações recomendadas após a revisão técnica do repositório. Todas as execuções devem seguir [PROJECT_RULES.md](../../PROJECT_RULES.md) (em especial as seções 1, 2, 4, 5, 6, 6.1, 9, 10 e 15) e o catálogo operacional de especialistas em [CODEX_SPECIALISTS.md](./CODEX_SPECIALISTS.md).
 
@@ -424,7 +424,7 @@ Em Node `v24.24.0`, `npm run typecheck`, `npm run audit`, `npm run validate:calc
     - Catálogo normativo: tempo em ms de `filterCatalog` sobre os 1.000 atos (3.000 aplicações / 2.000 relações);
     - Postgres: `pg_column_size(configuration)` / `pg_column_size(calculator_state)` e `EXPLAIN (ANALYZE, BUFFERS)` da query de `user_payslips` com RLS `is_active_beta_user()`.
 - [x] Registrar a [Coleta 1 de 12/12/2026](ITEM13_COLETA1.md) em `57c5dac` antes dos Itens 14 e 15. O relatório detalha o retorno antecipado do motor, a instrumentação React e o transporte HTTP sintético.
-- [ ] Repetir a **Coleta 2 (depois)** após os Itens 14, 15 e 17 sob exatamente o mesmo protocolo, dispositivo e massa.
+- [x] Registrar a [Coleta 2 de 13/12/2026](ITEM13_COLETA2.md), com protocolo e massa preservados e repetição da revisão anterior na mesma máquina usada para medir a revisão integrada.
 
 **Aceite:** Documento/relatório comparativo **Coleta 1 × Coleta 2** (com datas/commits de cada coleta registrados) anexado com todos os valores medidos, comprovando redução objetiva de payload de rede, eliminação de chamadas redundantes no motor, `filterCatalog` < 50 ms para os 1.000 atos (com 3 aplicações e 2 relações por ato) e uso de índice no `EXPLAIN (ANALYZE, BUFFERS)` de `user_payslips`.  
 **Cuidados / Recuperação:** Nunca usar dados reais com PII em testes de carga ou benchmarks; rodar sempre sobre massa sintética em homologação.
@@ -460,6 +460,8 @@ A listagem de órgãos consulta quatro campos em páginas de 25, com busca por s
 
 As primeiras páginas enviaram 2,132 KB de holerites (antes 28,942 KB) e 3,257 KB de órgãos (antes 4.132,953 KB para a lista inteira). O p50 do filtro foi 1,40 ms no desktop e 7,85 ms no móvel, com máximos de 2,10 e 8,60 ms. A resolução do cronômetro foi de 0,1 ms. Os volumes abrangem as listagens principais, com leitura de anos e ações de detalhe fora da medição. A serialização do PostgREST hospedado e o plano SQL da nova projeção ficam para a Coleta 2 oficial após os Itens 15 e 17.
 
+**Aceite em 13/12/2026.** A [Coleta 2](ITEM13_COLETA2.md) confirmou redução de 92,64% no corpo das respostas de holerites e 99,67% no de órgãos. O filtro do catálogo teve p95 de 2,10 ms no desktop e 6,00 ms no móvel.
+
 ### 15 · Eliminar recálculos redundantes no motor e no render da calculadora — Média
 
 - **Dependência:** Etapa 2 + Item 13 (medição inicial concluída).
@@ -477,6 +479,8 @@ As primeiras páginas enviaram 2,132 KB de holerites (antes 28,942 KB) e 3,257 K
 **13/12/2026 · Implementação concluída sobre a base `1809a5a`.** O motor compartilha os componentes da folha com o abate-teto e as deduções. A interface usa as mesmas tabelas por configuração e período, memoriza os parâmetros previdenciários com o órgão efetivo e monta Observações/Notas na etapa correspondente. As demais etapas permaneceram montadas após a revisão dos estados locais e da navegação por busca.
 
 O teste instrumentado conta uma chamada de cada um dos cinco módulos na folha com abate-teto e confirma o bruto de R$ 48.000,00 e o líquido de R$ 33.483,66. O teste das tabelas confirma o reajuste e o isolamento por período e configuração. A revisão especializada foi favorável. O aceite comparativo de tempo do motor e de renderização depende da Coleta 2 após o Item 17.
+
+**Coleta 2 e aceite.** A medição pareada confirmou redução no tempo do controle completo e na duração mediana dos commits do formulário. O componente hospedeiro passou de 12 para 18 renderizações e o p95 móvel do cenário que termina antes das deduções subiu de 0,60 para 1,10 ms. O aceite de desempenho permanece em aberto. [Dados e comparação](ITEM13_COLETA2.md).
 
 ### 16 · Unificar invariantes entre `update` e `updateMany` via `applyCalculatorPatch` — Média-Alta *(entrega própria)*
 
