@@ -56,7 +56,7 @@ const mockConfig: CourtConfig = {
         '2024_fev': irBrackets2024_2025,
         '2025_jan': irBrackets2024_2025
     },
-    historico_ir_metadata: { '2025_jan': { validFrom: '2025-01-01', validTo: '2025-05-01', reference: 'RFB janeiro a abril de 2025', rra: { deductDependents: false, deductComplementaryPension: false, reductionApplicable: false } } },
+    historico_ir_metadata: { '2025_jan': { validFrom: '2025-01-01', validTo: '2025-04-30', reference: 'RFB janeiro a abril de 2025', rra: { deductDependents: false, deductComplementaryPension: false, reductionApplicable: false } } },
     historico_pss: {
         '2025': {
             teto_rgps: 8157.41,
