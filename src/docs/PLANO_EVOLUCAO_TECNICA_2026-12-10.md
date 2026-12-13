@@ -3,7 +3,7 @@
 **Data:** 10/12/2026  
 **Baseline de código:** commit `7e0f533` (`refactor(normas): consolidar trfs em cjf e separar escopo global e federal`)  
 **Revisão do plano:** revisão pós-auditoria Codex sobre o commit `0e4dbc2`  
-**Estado:** Em andamento — 4 de 5 etapas concluídas (`16/17` itens). A Coleta 2 encerrou os Itens 13 e 14. O Item 15 está integrado e seu aceite permanece aberto após a medição de desempenho. A exceção operacional do Item 02 segue aplicável.
+**Estado:** 5 de 5 etapas e 17 de 17 itens concluídos. O aceite do Item 15 está registrado na [repetição da Coleta 2](ITEM15_ACEITE.md). A exceção operacional do Item 02 segue aplicável.
 
 Este documento organiza, por ordem de retorno e dependência, as ações recomendadas após a revisão técnica do repositório. Todas as execuções devem seguir [PROJECT_RULES.md](../../PROJECT_RULES.md) (em especial as seções 1, 2, 4, 5, 6, 6.1, 9, 10 e 15) e o catálogo operacional de especialistas em [CODEX_SPECIALISTS.md](./CODEX_SPECIALISTS.md).
 
@@ -480,7 +480,9 @@ As primeiras páginas enviaram 2,132 KB de holerites (antes 28,942 KB) e 3,257 K
 
 O teste instrumentado conta uma chamada de cada um dos cinco módulos na folha com abate-teto e confirma o bruto de R$ 48.000,00 e o líquido de R$ 33.483,66. O teste das tabelas confirma o reajuste e o isolamento por período e configuração. A revisão especializada foi favorável. O aceite comparativo de tempo do motor e de renderização depende da Coleta 2 após o Item 17.
 
-**Coleta 2 e aceite.** A medição pareada confirmou redução no tempo do controle completo e na duração mediana dos commits do formulário. O componente hospedeiro passou de 12 para 18 renderizações e o p95 móvel do cenário que termina antes das deduções subiu de 0,60 para 1,10 ms. O aceite de desempenho permanece em aberto. [Dados e comparação](ITEM13_COLETA2.md).
+**Coleta 2 e aceite.** A medição pareada confirmou redução no tempo do controle completo e na duração mediana dos commits do formulário. O componente hospedeiro passou de 12 para 18 renderizações e o p95 móvel do cenário que termina antes das deduções subiu de 0,60 para 1,10 ms. Esses resultados motivaram a correção no hook e no motor. [Dados e comparação](ITEM13_COLETA2.md).
+
+**Aceite final em 13/12/2026.** Nas três repetições com a correção, o hospedeiro voltou a 12 renderizações, o p95 móvel do caminho bloqueado teve mediana de 0,60 ms e o p95 móvel do controle completo ficou em 1,20 ms, abaixo dos 1,50 ms da referência pareada anterior às otimizações. [Relatório e amostras](ITEM15_ACEITE.md).
 
 ### 16 · Unificar invariantes entre `update` e `updateMany` via `applyCalculatorPatch` — Média-Alta *(entrega própria)*
 
