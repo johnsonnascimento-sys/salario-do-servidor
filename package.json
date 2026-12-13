@@ -10,7 +10,7 @@
     "dev": "vite",
     "prebuild": "npm run validate:calculator-modules && node scripts/generate-version.js",
     "build": "vite build",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.strict.json --noEmit",
     "validate:calculator-modules": "node scripts/validate-calculator-modules.mjs",
     "test:calculator-modules": "node --test scripts/test-calculator-modules.mjs",
     "test:ats": "node scripts/test-ats.mjs",

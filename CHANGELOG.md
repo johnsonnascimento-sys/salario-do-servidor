@@ -2,6 +2,11 @@
 
 - A edição individual do regime ou da participação na Funpresp preserva a seleção anterior dos retroativos legados, como já ocorria na edição em lote.
 
+## Recálculo da folha — 13/12/2026
+
+- A calculadora recalcula quando os parâmetros enviados ao motor mudam. Campos exclusivos de impressão preservam o cálculo atual.
+- O piloto de abate-teto informa quando as datas de uma substituição precisam ser corrigidas, inclusive com bruto manual.
+
 ## Retirada dos fallbacks normativos — 12/12/2026
 
 - JMU e CJF passam a usar os blocos de configuração confirmados nos dois bancos. O mapeador lê a tabela histórica de IR e o estado de cada parcela de reajuste do cadastro, e o resolvedor de capacidades dispensa ramificações por slug.

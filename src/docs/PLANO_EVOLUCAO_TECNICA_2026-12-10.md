@@ -3,7 +3,7 @@
 **Data:** 10/12/2026  
 **Baseline de código:** commit `7e0f533` (`refactor(normas): consolidar trfs em cjf e separar escopo global e federal`)  
 **Revisão do plano:** revisão pós-auditoria Codex sobre o commit `0e4dbc2`  
-**Estado:** Em andamento — 4 de 5 etapas concluídas (`13/17` itens). A implementação do Item 14 está concluída e o aceite comparativo aguarda a Coleta 2. A exceção operacional do Item 02 segue aplicável.
+**Estado:** Em andamento — 4 de 5 etapas concluídas (`14/17` itens). A implementação do Item 14 está concluída e o aceite comparativo aguarda a Coleta 2. A exceção operacional do Item 02 segue aplicável.
 
 Este documento organiza, por ordem de retorno e dependência, as ações recomendadas após a revisão técnica do repositório. Todas as execuções devem seguir [PROJECT_RULES.md](../../PROJECT_RULES.md) (em especial as seções 1, 2, 4, 5, 6, 6.1, 9, 10 e 15) e o catálogo operacional de especialistas em [CODEX_SPECIALISTS.md](./CODEX_SPECIALISTS.md).
 

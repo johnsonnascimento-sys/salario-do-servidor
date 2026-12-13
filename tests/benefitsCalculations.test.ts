@@ -161,3 +161,48 @@ test('cartões exibem os benefícios da competência sem campos de valor', async
         act(() => tree!.unmount());
     }
 });
+
+test('recálculo acompanha o adaptador e preserva o resultado ao editar dados de impressão', async () => {
+    const agency = { slug: 'jmu', name: 'Teste', type: 'judiciary' };
+    const countingEngine = new AgencyCalculationEngine();
+    const calculate = countingEngine.calculateTotal.bind(countingEngine);
+    const calls: Parameters<typeof calculate>[0][] = [];
+    countingEngine.calculateTotal = async params => {
+        calls.push(params);
+        return calculate(params);
+    };
+    let latest!: ReturnType<typeof useCalculatorResults>;
+    function Harness({ input }: { input: CalculatorState }) {
+        latest = useCalculatorResults(input, countingEngine, config, agency);
+        return null;
+    }
+    let tree!: ReturnType<typeof create>;
+    await act(async () => { tree = create(React.createElement(Harness, { input: initialState })); });
+    try {
+        assert.equal(latest.calculationStatus, 'ready');
+        assert.equal(calls.length, 1);
+        const print = {
+            ...initialState, nome: 'Novo nome', lotacao: 'Nova lotação', observacoes: 'Nova nota',
+            dadosBancarios: { ...initialState.dadosBancarios, banco: '000' },
+            rubricasExtras: initialState.rubricasExtras.map(row => ({ ...row })),
+        };
+        await act(async () => { tree.update(React.createElement(Harness, { input: print })); });
+        assert.equal(latest.calculationStatus, 'ready');
+        assert.equal(latest.effectiveState.observacoes, 'Nova nota');
+        assert.equal(calls.length, 1);
+
+        const changed = { ...print, abonoPermanencia: 123 };
+        await act(async () => { tree.update(React.createElement(Harness, { input: changed })); });
+        assert.equal(latest.calculationStatus, 'ready');
+        assert.equal(calls.length, 2);
+        assert.equal(calls[1].abonoPermanencia, 123);
+
+        const nextMonth = { ...changed, mesRef: 'NOVEMBRO' };
+        await act(async () => { tree.update(React.createElement(Harness, { input: nextMonth })); });
+        assert.equal(latest.calculationStatus, 'ready');
+        assert.equal(calls.length, 3);
+        assert.deepEqual(benefitRows(latest.resultRows).map(row => row.value), [1220, 800]);
+    } finally {
+        act(() => tree.unmount());
+    }
+});

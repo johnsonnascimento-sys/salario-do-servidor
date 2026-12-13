@@ -26,8 +26,8 @@ const requireAgencyConfig = (params: IAgencyCalculationParams): CourtConfig => {
 /**
  * Calcula Licenca Compensatoria
  */
-export function resolveCompensatoryLeaveRule(config: CourtConfig, id: string | undefined, competence: string) {
-    if (!id || id === 'historica') return undefined;
+export function resolveCompensatoryLeaveRule(config: CourtConfig, id: string | undefined, competence: string | undefined) {
+    if (!id || id === 'historica' || competence === undefined) return undefined;
     return config.compensatoryLeaveRules?.versions.filter(rule => rule.id === id &&
         rule.validFrom <= competence && (!rule.validTo || competence <= rule.validTo))
         .sort((a, b) => b.validFrom.localeCompare(a.validFrom))[0];
