@@ -347,9 +347,9 @@ export default function Calculator() {
                                 updateRubrica={updateRubrica} styles={styles}
                             />
 
-                            <div hidden={step !== CALCULATOR_STEP.notes}>
+                            {step === CALCULATOR_STEP.notes && (
                                 <ObservationsSection state={effectiveState} update={update} styles={styles} />
-                            </div>
+                            )}
 
                             <CalculatorResultStep
                                 hidden={!isResultStep} calculationPending={calculationPending}

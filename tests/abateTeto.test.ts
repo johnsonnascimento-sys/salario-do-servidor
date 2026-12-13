@@ -13,6 +13,8 @@ import { hydrateCalculatorState } from '../src/utils/calculatorState';
 import { exportToExcel, exportToPDF } from '../src/services/exportService';
 import { AbateTetoDetails } from '../src/components/Calculator/AbateTetoDetails';
 import { AbateTetoCard } from '../src/components/Calculator/cards/AbateTetoCard';
+import { getDataForPeriod } from '../src/services/agency/engine/modules/baseCalculations';
+import { getTablesForPeriod } from '../src/utils/calculations';
 import type { AbateTetoMemory } from '../src/types/constitutionalCeiling';
 
 const engine = new AgencyCalculationEngine();
@@ -54,6 +56,35 @@ const court = (slug: string, salary: number): CourtConfig => ({
 const calculate = (config: CourtConfig, state = input()) =>
     engine.calculateTotal(mapStateToAgencyParams(state, config.orgSlug!, config));
 const memory = (result: Awaited<ReturnType<typeof calculate>>) => result.breakdown.abateTeto as AbateTetoMemory;
+
+test('formulário e motor compartilham as tabelas por configuração e período', async () => {
+    const config = court('jmu', 20000);
+    config.adjustment_schedule = [{ period: 1, percentage: 10 }] as typeof config.adjustment_schedule;
+    const initial = getTablesForPeriod(0, config);
+    const adjusted = getTablesForPeriod(1, config);
+    assert.strictEqual(adjusted, await getDataForPeriod(1, config));
+    assert.equal(initial.salario.teste.A1, 20000);
+    assert.equal(adjusted.salario.teste.A1, 22000);
+    assert.equal(getTablesForPeriod(1, court('cjf', 18000)).salario.teste.A1, 18000);
+});
+
+test('calculateTotal reusa os componentes da mesma folha no teto e nas deduções', async () => {
+    const calls: string[] = [];
+    const instrumented = globalThis as typeof globalThis & { __payrollModuleCalls?: string[] };
+    instrumented.__payrollModuleCalls = calls;
+    try {
+        const result = await calculate(court('jmu', 20000));
+        assert.equal(memory(result).status, 'ready');
+        assert.equal(result.totalGross, 48000);
+        assert.equal(result.netSalary, 33483.66);
+        assert.deepEqual(calls, [
+            'calculateGecc', 'calculateBaseComponents', 'calculateOvertime',
+            'calculateNightShift', 'calculateSubstitution',
+        ]);
+    } finally {
+        delete instrumented.__payrollModuleCalls;
+    }
+});
 
 for (const slug of ['jmu', 'cjf']) {
     test(slug + ': teto em centavos e ordem das retenções', async () => {

@@ -77,7 +77,7 @@ const requireAgencyConfig = (params: IAgencyCalculationParams): CourtConfig => {
  * Obtem dados ajustados para o periodo (bases salariais e VR)
  * usando a configuracao do orgao ja carregada.
  */
-function getPeriodData(periodo: number, agencyConfig: CourtConfig) {
+export function getPeriodData(periodo: number, agencyConfig: CourtConfig) {
     const cachedByConfig = periodDataCache.get(agencyConfig);
     if (cachedByConfig?.has(periodo)) {
         return cachedByConfig.get(periodo)!;
@@ -204,52 +204,13 @@ export async function specificGratificationFromBase(params: IAgencyCalculationPa
  * Calcula a remuneracao base total
  */
 export async function calculateBase(params: IAgencyCalculationParams): Promise<number> {
-    const config = requireAgencyConfig(params);
-    if (params.commissionProfile) {
-        const pay = resolveCommissionPay(params);
-        return pay.funcaoValor + pay.originRemuneration;
-    }
-    const payrollRules = getPayrollRules(config);
-    const { salario, funcoes, valorVR } = await getDataForPeriod(params.periodo, config);
+    return sumBaseComponents(await calculateBaseComponents(params));
+}
 
-    const baseVencimento = salario[params.cargo]?.[params.padrao] || 0;
-    const gaj = resolveSecondaryGratificationForParams(params, baseVencimento, config).amount;
-    const funcaoValor = isNoFunction(params.funcao, config) ? 0 : (funcoes[params.funcao] || 0);
-
-    // AQ - Adicional de Qualificacao
-    let aqTituloVal = 0;
-    let aqTreinoVal = 0;
-
-    if (params.periodo >= 1) {
-        if (params.aqTituloVR > 10 || params.aqTreinoVR > 10) {
-            console.error('Multiplicadores AQ incorretos.', {
-                aqTituloVR: params.aqTituloVR,
-                aqTreinoVR: params.aqTreinoVR,
-                valorVR,
-                periodo: params.periodo
-            });
-        }
-
-        aqTituloVal = valorVR * params.aqTituloVR;
-        aqTreinoVal = valorVR * params.aqTreinoVR;
-    } else {
-        aqTituloVal = baseVencimento * normalizeAQPercent(params.aqTituloPerc);
-        aqTreinoVal = baseVencimento * normalizeAQPercent(params.aqTreinoPerc);
-    }
-
-    const gratVal = resolveGratificationValue(
-        params,
-        baseVencimento,
-        gaj,
-        funcaoValor,
-        aqTituloVal,
-        aqTreinoVal,
-        payrollRules.specificGratificationRate
-    );
-
-    const extras = (params.vpni_lei || 0) + (params.vpni_decisao || 0) + (params.ats || 0);
-
-    return baseVencimento + gaj + funcaoValor + aqTituloVal + aqTreinoVal + gratVal + extras;
+export function sumBaseComponents(base: BaseComponents): number {
+    const extras = base.vpniLei + base.vpniDecisao + base.ats;
+    return base.vencimento + base.gaj + base.funcaoValor + (base.originRemuneration ?? 0) +
+        base.aqTitulo + base.aqTreino + base.gratEspecifica + extras;
 }
 
 /**

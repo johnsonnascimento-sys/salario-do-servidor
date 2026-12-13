@@ -30,7 +30,7 @@ import { assertPensionRubricsReady, PensionCalculationPendingError } from './pen
 import { validateMonthlyPensionRubrics } from './pensionCatalog';
 import { calculateCommissionIncomeTax, calculateCommissionInss, emptyCommissionPensionMemory, resolveCommissionPay,
     resolveCommissionWithholding, type CommissionInssMemory } from './commissionCalculations';
-import { requireAgencyConfig, calculateRubricasBaseAdjustments, getMarginalPssRate, buildDeductionEaSources, type DeductionsResult } from './deductionsSupport';
+import { requireAgencyConfig, calculateRubricasBaseAdjustments, getMarginalPssRate, buildDeductionEaSources, type DeductionsResult, type ResolvedDeductionCredits } from './deductionsSupport';
 export type { DeductionsResult } from './deductionsSupport';
 
 /**
@@ -39,7 +39,7 @@ export type { DeductionsResult } from './deductionsSupport';
 export async function calculateDeductions(
     grossValue: number, params: IAgencyCalculationParams, abateTeto?: AbateTetoMemory,
     inputOccupationalMemories = calculateOccupationalPayEntries(params),
-    base?: BaseComponents,
+    base?: BaseComponents, resolved?: ResolvedDeductionCredits,
 ): Promise<DeductionsResult> {
     const occupationalPending = inputOccupationalMemories.find(memory => memory.status === 'pending');
     if (occupationalPending?.status === 'pending') throw new Error(occupationalPending.reason);
@@ -56,10 +56,10 @@ export async function calculateDeductions(
             vencimento: 0, gaj: 0, aqTitulo: 0, aqTreino: 0, fc: commission!.funcaoValor, gratificacao: 0,
         };
 
-    const overtime = await calculateOvertime(params, base);
-    const nightShift = await calculateNightShift(params, base);
-    const substitution = await calculateSubstitution(params);
-    const gecc = calculateGecc(params);
+    const overtime = resolved?.overtime ?? await calculateOvertime(params, base);
+    const nightShift = resolved?.nightShift ?? await calculateNightShift(params, base);
+    const substitution = resolved?.substitution ?? await calculateSubstitution(params);
+    const gecc = resolved?.gecc ?? calculateGecc(params);
     if (gecc.status === 'pending') throw new Error(`GECC: ${gecc.reason}`);
     const eaSources = buildDeductionEaSources(params, occupationalPays, gecc, overtime, nightShift, substitution);
     const classifiedEa = classifyIrEaSources(eaSources, params.irEaContext);

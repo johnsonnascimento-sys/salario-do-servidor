@@ -464,13 +464,19 @@ As primeiras páginas enviaram 2,132 KB de holerites (antes 28,942 KB) e 3,257 K
 
 - **Dependência:** Etapa 2 + Item 13 (medição inicial concluída).
 - **Localização:** `src/services/agency/engine/AgencyCalculationEngine.ts` (linhas 111–187), `src/services/agency/engine/modules/{abateTetoCalculations,deductionsCalculations,pensionContext,overtimeCalculations,nightShiftCalculations}.ts`, `src/utils/calculations.ts` (`getTablesForPeriod`), `src/components/Calculator/DynamicPayrollForm.tsx` (linhas 84–96) e `src/pages/Calculator.tsx` (linhas 300–367).
-- [ ] Em `AgencyCalculationEngine.calculateTotal`, calcular `baseComponents`, `overtime`, `nightShift`, `substitution` e `gecc` uma única vez por execução e injetar os resultados resolvidos como contexto interno opcional para `calculateAbateTeto` e `calculateDeductions`.
-- [ ] Unificar `getTablesForPeriod` (`src/utils/calculations.ts`) com o cache `WeakMap` de `getPeriodData` (`baseCalculations.ts`).
-- [ ] Memoizar `currentTables` e `pensionParams` em `DynamicPayrollForm.tsx` e passar o `orgSlug` efetivo (em vez de `''`) para `mapStateToAgencyParams` na linha 93.
-- [ ] Avaliar desmontagem/renderização condicional das etapas ocultas em `Calculator.tsx`, preservando estado e navegação/foco de `CalculatorSearch`.
+- [x] Em `AgencyCalculationEngine.calculateTotal`, calcular `baseComponents`, `overtime`, `nightShift`, `substitution` e `gecc` uma única vez por execução e injetar os resultados resolvidos como contexto interno opcional para `calculateAbateTeto` e `calculateDeductions`.
+- [x] Unificar `getTablesForPeriod` (`src/utils/calculations.ts`) com o cache `WeakMap` de `getPeriodData` (`baseCalculations.ts`).
+- [x] Memoizar `currentTables` e `pensionParams` em `DynamicPayrollForm.tsx` e passar o `orgSlug` efetivo (em vez de `''`) para `mapStateToAgencyParams` na linha 93.
+- [x] Avaliar desmontagem/renderização condicional das etapas ocultas em `Calculator.tsx`, preservando estado e navegação/foco de `CalculatorSearch`.
 
 **Aceite:** Teste unitário no motor comprova que `calculateTotal` executa no máximo 1 vez cada submódulo por rodada mantendo saídas idênticas; medições comparativas do Item 13 confirmam redução de tempo de cálculo/render; `npm run test:all` passa.  
 **Cuidados / Recuperação:** Manter parâmetros opcionais nas assinaturas públicas de `calculateDeductions` e `calculateAbateTeto` para preservar compatibilidade com testes unitários isolados.
+
+#### Registro de progresso — Item 15
+
+**13/12/2026 · Implementação concluída sobre a base `1809a5a`.** O motor compartilha os componentes da folha com o abate-teto e as deduções. A interface usa as mesmas tabelas por configuração e período, memoriza os parâmetros previdenciários com o órgão efetivo e monta Observações/Notas na etapa correspondente. As demais etapas permaneceram montadas após a revisão dos estados locais e da navegação por busca.
+
+O teste instrumentado conta uma chamada de cada um dos cinco módulos na folha com abate-teto e confirma o bruto de R$ 48.000,00 e o líquido de R$ 33.483,66. O teste das tabelas confirma o reajuste e o isolamento por período e configuração. A revisão especializada foi favorável. O aceite comparativo de tempo do motor e de renderização depende da Coleta 2 após o Item 17.
 
 ### 16 · Unificar invariantes entre `update` e `updateMany` via `applyCalculatorPatch` — Média-Alta *(entrega própria)*
 
