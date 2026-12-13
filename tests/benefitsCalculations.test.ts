@@ -206,3 +206,34 @@ test('recálculo acompanha o adaptador e preserva o resultado ao editar dados de
         act(() => tree.unmount());
     }
 });
+
+test('ignora cálculo anterior que termina após a edição de uma nova competência', async () => {
+    const agency = { slug: 'jmu', name: 'Teste', type: 'judiciary' };
+    const engineWithDeferredResults = new AgencyCalculationEngine();
+    const calculate = engineWithDeferredResults.calculateTotal.bind(engineWithDeferredResults);
+    const finish: (() => Promise<void>)[] = [];
+    engineWithDeferredResults.calculateTotal = params => new Promise((resolve, reject) => {
+        finish.push(async () => { await calculate(params).then(resolve, reject); });
+    });
+    let latest!: ReturnType<typeof useCalculatorResults>;
+    function Harness({ input }: { input: CalculatorState }) {
+        latest = useCalculatorResults(input, engineWithDeferredResults, config, agency);
+        return null;
+    }
+    let tree!: ReturnType<typeof create>;
+    await act(async () => { tree = create(React.createElement(Harness, { input: initialState })); });
+    try {
+        assert.equal(finish.length, 1);
+        const next = { ...initialState, mesRef: 'NOVEMBRO' };
+        await act(async () => { tree.update(React.createElement(Harness, { input: next })); });
+        assert.equal(finish.length, 2);
+        await act(async () => { await finish[1](); });
+        assert.equal(latest.calculationStatus, 'ready');
+        assert.deepEqual(benefitRows(latest.resultRows).map(row => row.value), [1220, 800]);
+        await act(async () => { await finish[0](); });
+        assert.equal(latest.calculationStatus, 'ready');
+        assert.deepEqual(benefitRows(latest.resultRows).map(row => row.value), [1220, 800]);
+    } finally {
+        act(() => tree.unmount());
+    }
+});
