@@ -1,3 +1,8 @@
+## Desempenho da calculadora — revisão de 13/12/2026
+
+- A edição da folha evita uma renderização extra por mudança de entrada e preserva o cálculo válido mais recente.
+- A composição de créditos eventuais evita consultar GAACTA e licenças quando as três verbas estão inativas.
+
 ## Retroativos previdenciários — 13/12/2026
 
 - A edição individual do regime ou da participação na Funpresp preserva a seleção anterior dos retroativos legados, como já ocorria na edição em lote.

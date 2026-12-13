@@ -56,3 +56,5 @@ O plano manteve `Index Scan using idx_user_payslips_user_updated`, com condiçã
 
 A Coleta 2 comprova os critérios dos Itens 13 e 14. O Item 15 tem ganhos no cálculo completo e nos tempos de commit da comparação pareada. Sua avaliação de desempenho permanece em aberto por causa das renderizações adicionais e da piora de p95 móvel no cenário com bloqueio.
 
+
+**Atualização de 13/12/2026.** A correção e a repetição em três rodadas foram registradas no [aceite do Item 15](ITEM15_ACEITE.md).

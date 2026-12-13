@@ -9,6 +9,11 @@ import { calculatePss } from '../../../core/calculations/taxUtils';
 import { hasSpecificCreditSelection, selectedSpecificCreditParts, specificCreditParts, specificCreditReferenceId } from '../../../utils/specificCredits';
 
 export async function resolveSpecificCreditAmounts(params: IAgencyCalculationParams, abono: number) {
+    // Absent credits contribute zero to each composition. Keep the legacy Bagé
+    // input in the check because it can still hold its days in licencaDias.
+    if (!params.gaactaAtivo && !(params.licencaDias > 0) && !((params.licencaBage?.dias ?? 0) > 0)) {
+        return { gaacta: 0, licencaAcervo: 0, licencaBage: 0 };
+    }
     const leaves = await calculateCompensatoryLeaves(params);
     return {
         gaacta: (await calculateGaacta({ ...params, abonoPermanencia: abono })).valor,

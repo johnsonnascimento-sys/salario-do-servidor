@@ -10,7 +10,7 @@ import type { AbateTetoMemory } from '../../types/constitutionalCeiling';
  * - Geracao de rows para exibicao (resultRows)
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { CalculatorState, CalculatedPayrollState, CourtConfig } from '../../types';
 import { AgencyCalculationEngine } from '../../services/agency/engine/AgencyCalculationEngine';
 import { mapStateToAgencyParams } from '../../services/agency/adapters/stateToParams';
@@ -56,16 +56,19 @@ export const useCalculatorResults = (
             return { agencyService, courtConfig, orgSlug, params: null, error: calculationErrorMessage(error) };
         }
     }, [state, agencyService, courtConfig, orgSlug]);
-    const [previousToken, setPreviousToken] = useState(candidate);
+    const currentTokenRef = useRef(candidate);
+    const previousToken = currentTokenRef.current;
     const matchesPrevious = previousToken === candidate || Boolean(
         previousToken && candidate && previousToken.agencyService === candidate.agencyService &&
         previousToken.courtConfig === candidate.courtConfig && previousToken.orgSlug === candidate.orgSlug &&
         previousToken.error === candidate.error && equalPayrollInputs(previousToken.params, candidate.params)
     );
     const inputToken = matchesPrevious ? previousToken : candidate;
-    if (!matchesPrevious) setPreviousToken(candidate);
-    const currentTokenRef = useRef(inputToken);
-    currentTokenRef.current = inputToken;
+    // Publish the token after a committed render so an abandoned render cannot
+    // invalidate an in-flight calculation or schedule another render.
+    useLayoutEffect(() => {
+        currentTokenRef.current = inputToken;
+    }, [inputToken]);
     const [completed, setCompleted] = useState<{
         token: typeof inputToken; state: CalculatedPayrollState; error: string | null;
         pensionContexts?: PensionSelectionContexts | null; selectionRequired?: boolean;
