@@ -24,64 +24,46 @@ const mergeEffectiveState = (state: CalculatorState, calculatedState: Calculated
     { ...state, ...calculatedState } as CalculatorState
 );
 
+// The adapter returns plain data. Compare it by value because it can produce fresh
+// objects even when only print fields changed. Config identity is checked separately.
+function equalPayrollInputs(previous: unknown, next: unknown): boolean {
+    if (Object.is(previous, next)) return true;
+    if (!previous || !next || typeof previous !== 'object' || typeof next !== 'object') return false;
+    if (Array.isArray(previous) !== Array.isArray(next)) return false;
+    if (Array.isArray(previous) && Array.isArray(next) && previous.length !== next.length) return false;
+    const before = previous as Record<string, unknown>;
+    const after = next as Record<string, unknown>;
+    const keys = Object.keys(before);
+    return keys.length === Object.keys(after).length &&
+        keys.every(key => Object.hasOwn(after, key) && equalPayrollInputs(before[key], after[key]));
+}
+
+const calculationErrorMessage = (error: unknown) => error instanceof Error ? error.message :
+    'Não foi possível calcular o holerite. Revise as entradas ou tente novamente.';
+
 export const useCalculatorResults = (
     state: CalculatorState,
     agencyService: AgencyCalculationEngine | null,
     courtConfig: CourtConfig | null,
     agency: { name: string; type: string; slug: string } | null
 ) => {
-    const inputToken = useMemo(() => ({ state, agencyService, courtConfig, agency }), [
-        agencyService,
-        state.mesRef, state.anoRef, state.abateTetoVersion, state.abateTetoComposicao, state.abateTetoSubstitutionEstimate,
-        state.periodo, state.cargo, state.padrao, state.performancePoints, state.funcao, state.commissionProfile,
-        state.aqTituloPerc, state.aqTreinoPerc, state.aqTituloVR, state.aqTreinoVR,
-        state.recebeAbono, state.gratEspecificaTipo, state.gratEspecificaValor,
-        state.gratIncideVencimento, state.gratIncideGAJ, state.gratIncideFuncao,
-        state.gratIncideAQTitulo, state.gratIncideAQTreino, state.gratIncideATS,
-        state.gratIncideVPNI, state.gratIncideAbono, state.gratOutrasParcelas, state.gratRubricasInclusas,
-        state.vpni_lei, state.vpni_decisao, state.ats,
-        state.dependentes, state.regimePrev, state.funprespParticipacao, state.funprespAliq, state.funprespFacul,
-        state.funprespRevisarOpcoes, state.funprespVinculadaInicio, state.funprespBaseIntegral, state.funprespIncluirFC, state.funprespIncluirGAS,
-        state.funprespIncluirGAE, state.funprespIncluirAQTreino, state.funprespFaculValor,
-        state.funprespFaculForma, state.pensionRetroEntries,
-        state.tabelaPSS, state.tabelaIR,
-        state.pssSobreFC, state.incidirPSSGrat,
-        state.auxAlimentacao, state.auxAlimentacaoModo, state.auxAlimentacaoProporcional, state.auxAlimentacaoDetalhe,
-        state.auxPreEscolarQtd, state.cotaPreEscolar, state.cotaPreEscolarModo, state.auxPreEscolarTotalSalvo, state.auxTransporteGasto,
-        state.emprestimos, state.planoSaude, state.pensao,
-        state.rubricasExtras, state.irEaContext,
-        state.tipoCalculo, state.manualFerias, state.ferias1_3, state.feriasAntecipadas,
-        state.feriasDesc, state.feriasDescManual,
-        state.feriasIncideVencimento, state.feriasIncideGAJ, state.feriasIncideFuncao,
-        state.feriasIncideAQTitulo, state.feriasIncideAQTreino, state.feriasIncideATS,
-        state.feriasIncideVPNI, state.feriasIncideAbono, state.feriasIncideGrat,
-        state.feriasOutrasParcelas, state.feriasRubricasInclusas,
-        state.thirteenthPayroll,
-        state.segunda13ModoVenc, state.segunda13ModoFC,
-        state.manualAdiant13, state.adiant13Venc, state.adiant13FC, state.segunda13Venc, state.segunda13FC,
-        state.decimoIncideVencimento, state.decimoIncideGAJ, state.decimoIncideFuncao,
-        state.decimoIncideAQTitulo, state.decimoIncideAQTreino, state.decimoIncideATS,
-        state.decimoIncideVPNI, state.decimoIncideAbono, state.decimoIncideGrat,
-        state.decimoOutrasParcelas, state.decimoRubricasInclusas,
-        state.heQtd50, state.heQtd100, state.heIsEA, state.heExcluirIR, state.overtimeEntries, state.nightShiftEntries, state.substDias, state.substIsEA, state.substPssIsEA, state.substitutionEntries,
-        state.diariasQtd, state.diariasEmbarque, state.diariasTrechosTransporte,
-        state.diariasModoDesconto, state.diariasDataInicio, state.diariasDataFim,
-        state.diariasFeriados,
-        state.diariasDiasDescontoAlimentacao, state.diariasDiasDescontoTransporte,
-        state.diariasExtHospedagem, state.diariasExtAlimentacao, state.diariasExtTransporte,
-        state.diariasDescontarAlimentacao, state.diariasDescontarTransporte,
-        state.diariasAssessoramentoMagistrado, state.diariasAcompanhamentoIntegral, state.diariasAutoridadeAssistida,
-        state.diariasEquipeTrabalho, state.diariasEquipeTrabalhoMaiorCargo,
-        state.licencaBage, state.licencaModalidade, state.licencaResidenciaConfirmada, state.licencaComplementoBase, state.licencaDiasElegiveis, state.licencaDias, state.baseLicenca, state.incluirAbonoLicenca, state.licencaComposicaoBase,
-        state.transporteIndenizacaoAtivo, state.transporteIndenizacaoDias, state.transporteIndenizacaoSelecao, state.geccEntries, state.occupationalPay, state.occupationalPayEntries,
-        state.gaactaAtivo, state.gaactaValor, state.gaactaPercentual, state.gaactaRecesso,
-        state.gaactaIncideVencimento, state.gaactaIncideGAJ, state.gaactaIncideFuncao,
-        state.gaactaIncideAQTitulo, state.gaactaIncideAQTreino, state.gaactaIncideATS,
-        state.gaactaIncideVPNI, state.gaactaIncideAbono, state.gaactaIncideGrat,
-        state.gaactaOutrasParcelas, state.gaactaManualBase, state.gaactaBaseManualValor, state.gaactaRubricasInclusas,
-        courtConfig,
-        agency?.slug
-    ]);
+    const orgSlug = agency?.slug;
+    const candidate = useMemo(() => {
+        if (!agencyService || !courtConfig || !orgSlug) return null;
+        try {
+            return { agencyService, courtConfig, orgSlug, params: mapStateToAgencyParams(state, orgSlug, courtConfig), error: null };
+        } catch (error) {
+            return { agencyService, courtConfig, orgSlug, params: null, error: calculationErrorMessage(error) };
+        }
+    }, [state, agencyService, courtConfig, orgSlug]);
+    const [previousToken, setPreviousToken] = useState(candidate);
+    const matchesPrevious = previousToken === candidate || Boolean(
+        previousToken && candidate && previousToken.agencyService === candidate.agencyService &&
+        previousToken.courtConfig === candidate.courtConfig && previousToken.orgSlug === candidate.orgSlug &&
+        previousToken.error === candidate.error && equalPayrollInputs(previousToken.params, candidate.params)
+    );
+    const inputToken = matchesPrevious ? previousToken : candidate;
+    if (!matchesPrevious) setPreviousToken(candidate);
     const currentTokenRef = useRef(inputToken);
     currentTokenRef.current = inputToken;
     const [completed, setCompleted] = useState<{
@@ -115,13 +97,13 @@ export const useCalculatorResults = (
     }, [calculationStatus, completed, isCurrent, state]);
 
     useEffect(() => {
-        if (!agencyService || !courtConfig || !agency?.slug) return;
+        if (!inputToken) return;
+        const { params, agencyService, error: inputError } = inputToken;
         let cancelled = false;
         (async () => {
             let pensionContexts: PensionSelectionContexts | null = null;
             try {
-                const orgSlug = agency.slug;
-                const params = mapStateToAgencyParams(state, orgSlug, courtConfig);
+                if (!params) throw new Error(inputError ?? undefined);
                 if (params.atsCalculationError) throw new Error(params.atsCalculationError);
                 // Historical participation cannot be inferred from today's selection.
                 if (!params.commissionProfile) {
@@ -162,11 +144,11 @@ export const useCalculatorResults = (
                 if (cancelled || currentTokenRef.current !== inputToken) {
                     return;
                 }
-                if (error instanceof PensionCalculationPendingError) {
+                if (params && error instanceof PensionCalculationPendingError) {
                     // Editing today's selection must remain possible while a manual rubric is under review.
                     // This context guides explicit choices only; it does not certify a final calculation.
                     try {
-                        const monthly = await calculateMonthlyPensionContext(mapStateToAgencyParams(state, agency.slug, courtConfig));
+                        const monthly = await calculateMonthlyPensionContext(params);
                         pensionContexts = { monthly, retro: {}, requiresChoice: false };
                     } catch { pensionContexts = null; }
                     if (cancelled || currentTokenRef.current !== inputToken) return;
@@ -175,7 +157,7 @@ export const useCalculatorResults = (
                     return;
                 }
                 setCompleted({ token: inputToken, pensionContexts, state: getEmptyCalculatedPayrollState(),
-                    error: error instanceof Error ? error.message : 'Não foi possível calcular o holerite. Revise as entradas ou tente novamente.' });
+                    error: calculationErrorMessage(error) });
             }
         })();
 

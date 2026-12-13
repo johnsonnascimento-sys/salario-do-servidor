@@ -3,7 +3,7 @@
 **Data:** 10/12/2026  
 **Baseline de código:** commit `7e0f533` (`refactor(normas): consolidar trfs em cjf e separar escopo global e federal`)  
 **Revisão do plano:** revisão pós-auditoria Codex sobre o commit `0e4dbc2`  
-**Estado:** Em andamento — 4 de 5 etapas concluídas (`13/17` itens). A implementação do Item 14 está concluída e o aceite comparativo aguarda a Coleta 2. A exceção operacional do Item 02 segue aplicável.
+**Estado:** Em andamento — 4 de 5 etapas concluídas (`14/17` itens). A implementação do Item 14 está concluída e o aceite comparativo aguarda a Coleta 2. A exceção operacional do Item 02 segue aplicável.
 
 Este documento organiza, por ordem de retorno e dependência, as ações recomendadas após a revisão técnica do repositório. Todas as execuções devem seguir [PROJECT_RULES.md](../../PROJECT_RULES.md) (em especial as seções 1, 2, 4, 5, 6, 6.1, 9, 10 e 15) e o catálogo operacional de especialistas em [CODEX_SPECIALISTS.md](./CODEX_SPECIALISTS.md).
 
@@ -497,11 +497,17 @@ Revisão especializada favorável. Em Node 24.12.0 passaram `test:payslip` (47 t
 
 - **Dependência:** Item 12 (remoção de `Calculator_NEW.tsx`) e Item 16 (`update`/`updateMany` unificados).
 - **Localização:** `src/hooks/calculator/useCalculatorResults.ts` (linhas 34–84), `src/types/calculatorState.ts` e `tsconfig.json`.
-- [ ] Separar explicitamente campos de entrada vs derivados (ou gerar o `inputToken` de `useCalculatorResults` automaticamente a partir do recorte de entrada consumido por `mapStateToAgencyParams`, excluindo campos puramente de impressão como `nome`, `lotacao`, `observacoes` e `dadosBancarios`), removendo a lista manual de ~130 dependências.
-- [ ] Criar `tsconfig.strict.json` (`strict: true`, `noImplicitAny: true`, `strictNullChecks: true`) cobrindo inicialmente `src/services/agency/**` e `src/services/config/**` no passo de `typecheck` do CI, expandindo progressivamente para `src/hooks/**` e `src/utils/**`.
+- [x] Separar explicitamente campos de entrada vs derivados (ou gerar o `inputToken` de `useCalculatorResults` automaticamente a partir do recorte de entrada consumido por `mapStateToAgencyParams`, excluindo campos puramente de impressão como `nome`, `lotacao`, `observacoes` e `dadosBancarios`), removendo a lista manual de ~130 dependências.
+- [x] Criar `tsconfig.strict.json` (`strict: true`, `noImplicitAny: true`, `strictNullChecks: true`) cobrindo inicialmente `src/services/agency/**` e `src/services/config/**` no passo de `typecheck` do CI, expandindo progressivamente para `src/hooks/**` e `src/utils/**`.
 
 **Aceite:** `npx tsc -p tsconfig.strict.json --noEmit` passa com código `0`; teste automatizado confirma que qualquer campo consumido por `mapStateToAgencyParams` dispara recálculo e que campos puramente de impressão não invalidam `inputToken`; `npm run test:all` verde.  
 **Cuidados / Recuperação:** Aplicar `tsconfig.strict.json` por diretórios evita travar entregas na camada de UI legada enquanto o motor/config já ganham segurança de tipos.
+
+#### Registro de progresso — Item 17
+
+**13/12/2026 · Implementado no branch baseado no Item 16.** O gatilho compara os parâmetros do adaptador. Os testes cobrem mudança de competência, alteração do abono antes omitido, dedução de dependentes no IR-EA e edição de campos de impressão. No IR-EA, o mês efetivo é o do cabeçalho da folha.
+
+O comando `typecheck` inclui agora TypeScript estrito nos serviços de agência e configuração. Uma seleção ativa de datas de substituição inválida gera pendência no abate-teto, inclusive quando há bruto manual.
 
 ---
 

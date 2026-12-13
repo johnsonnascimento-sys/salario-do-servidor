@@ -69,9 +69,16 @@ export async function calculateAbateTeto(
         ((rubric.vantagemPessoal !== 'VPNI' && rubric.vantagemPessoal !== 'ATS') || rubric.tipo !== 'C'))) {
         return outside('rubrica manual avulsa fora do piloto.');
     }
-    const historicalSubstitution = (params.substitutionEntries || []).some(entry =>
-        Object.values(entry.periodosPorFuncao || {}).some(selection =>
-            resolveCalendarDays(selection, competence).meses.some(month => month.competencia !== competence)));
+    let historicalSubstitution = false;
+    for (const entry of params.substitutionEntries ?? []) {
+        for (const funcao of Object.keys(entry.dias ?? {})) {
+            const selection = entry.periodosPorFuncao?.[funcao];
+            if (selection?.modo !== 'datas' && selection?.modo !== 'avulsos') continue;
+            const resolved = resolveCalendarDays(selection, competence);
+            if (resolved.error !== undefined) return pending('Substituição (' + funcao.toUpperCase() + '): ' + resolved.error);
+            if (resolved.meses.some(month => month.competencia !== competence)) historicalSubstitution = true;
+        }
+    }
     if (historicalSubstitution || (params.pensionRetroEntries || []).length || rubrics.some(rubric => rubric.valor > 0 &&
         (rubric.isEA || rubric.pssCompetenciaSeparada || rubric.funprespCompetenciaSeparada)) ||
         (substitution.total > 0 && (params.substIsEA || params.substPssIsEA ||

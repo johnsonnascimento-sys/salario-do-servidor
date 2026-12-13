@@ -258,6 +258,12 @@ test('JMU: a estimativa padrão corta R$ 95,74 da substituição e preserva a ba
         periodosPorFuncao: { fc1: { modo: 'avulsos', diasAvulsos: ['2026-10-31'] } } }] });
     assert.equal(memory(await calculate(config, historical)).status, 'out_of_scope');
 
+    const invalidDates = input({ substitutionEntries: [{ ...entry, dias: { fc1: 0 },
+        periodosPorFuncao: { fc1: { modo: 'avulsos', diasAvulsos: [] } } }] });
+    const invalidDateMemory = memory(await calculate(config, invalidDates));
+    assert.equal(invalidDateMemory.status, 'pending');
+    assert.match(invalidDateMemory.reason ?? '', /Marque pelo menos um dia/);
+
     const invalidCases: Partial<CalculatorState>[] = [
         { substitutionEntries: [{ ...entry, excluirIR: true }] },
         { substitutionEntries: [entry, { ...entry, id: 'outro', valorBrutoManual: 100 }] },

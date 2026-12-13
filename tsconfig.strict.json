@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "strict": true,
+    "noImplicitAny": true,
+    "strictNullChecks": true
+  },
+  "include": [
+    "src/services/agency/**/*",
+    "src/services/config/**/*",
+    "src/vite-env.d.ts"
+  ]
+}

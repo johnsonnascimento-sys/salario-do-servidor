@@ -7,7 +7,7 @@ import { assertPensionRubricsReady, PensionCalculationPendingError, prepareLinke
 
 export const roundPension = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
 export const hasPensionCeiling = (regime: string) => regime === 'migrado' || regime === 'rpc';
-const fail = (message: string): never => { throw new Error(`Previdência: ${message}`); };
+function fail(message: string): never { throw new Error(`Previdência: ${message}`); }
 const nonnegative = (value: unknown, label: string): number => {
     if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) fail(`${label} deve ser um número não negativo.`);
     return value as number;

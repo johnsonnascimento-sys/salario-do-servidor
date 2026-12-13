@@ -10,7 +10,7 @@
 /**
  * Verifica se um valor é um objeto plano (não array, não null)
  */
-function isPlainObject(value: any): boolean {
+function isPlainObject(value: unknown): boolean {
     return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
@@ -30,12 +30,13 @@ export function deepMerge<T extends Record<string, any>>(
     for (const key in override) {
         if (override.hasOwnProperty(key)) {
             const overrideValue = override[key];
+            if (overrideValue === undefined) continue;
             const baseValue = result[key];
 
             if (isPlainObject(overrideValue) && isPlainObject(baseValue)) {
                 // Se ambos são objetos, fazer merge recursivo
                 result[key] = deepMerge(baseValue, overrideValue);
-            } else if (overrideValue !== undefined) {
+            } else {
                 // Caso contrário, sobrescrever
                 result[key] = overrideValue;
             }

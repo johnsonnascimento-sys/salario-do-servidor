@@ -27,7 +27,7 @@ export interface CommissionIncomeTaxMemory {
     tipo: 'mensal' | '13' | 'ferias';
 }
 
-const fail = (message: string): never => { throw new Error(`CJ/FC: ${message}`); };
+function fail(message: string): never { throw new Error(`CJ/FC: ${message}`); }
 const round = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
 
 const nonnegative = (value: unknown, label: string): number => {

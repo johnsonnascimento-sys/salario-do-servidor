@@ -46,8 +46,9 @@ export const resolvePensionSelectionContexts = async (params: IAgencyCalculation
     const retro: PensionSelectionContexts['retro'] = {};
     let requiresChoice = !monthly.allowed.includes(params.funprespParticipacao);
     for (const entry of params.pensionRetroEntries ?? []) {
-        retro[entry.id] = resolveHistoricalPensionContext(params, entry);
-        if (entry.vinculos === undefined && retro[entry.id].context && !retro[entry.id].context.allowed.includes(entry.participacao ?? params.funprespParticipacao)) requiresChoice = true;
+        const resolved = resolveHistoricalPensionContext(params, entry);
+        retro[entry.id] = resolved;
+        if (entry.vinculos === undefined && resolved.context && !resolved.context.allowed.includes(entry.participacao ?? params.funprespParticipacao)) requiresChoice = true;
     }
     return { monthly, retro, requiresChoice };
 };

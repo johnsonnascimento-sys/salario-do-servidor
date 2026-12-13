@@ -294,7 +294,7 @@ export function calculateOccupationalPayEntries(params: IAgencyCalculationParams
             const duplicates = entries.filter(other => other.modality === 'danger').length > 1;
             const overlappingUnhealthy = entries.some(other =>
                 (other.modality === 'minimum' || other.modality === 'medium' || other.modality === 'maximum') &&
-                (!other.competenciasEA?.length || other.competenciasEA.includes(params.competencia)));
+                (!other.competenciasEA?.length || other.competenciasEA.includes(params.competencia ?? '')));
             if (duplicates || overlappingUnhealthy) {
                 return [{ ...pending(duplicates
                     ? 'Mantenha apenas um lançamento de periculosidade na competência da folha.'
