@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { CourtConfig } from '../../types';
+import type { CourtConfig, PowerHubDefinition } from '../../types';
 import { configService, OrgComingSoonError } from '../../services/config';
+import { getPowerHubBySlug } from '../../services/config/catalogCalculatorGroups';
 import { mapEffectiveConfigToCourtConfig } from '../../services/config/mapEffectiveConfig';
 import { getPublicOrgCatalogItem } from '../../services/config/orgCatalogService';
 import { AgencyCalculationEngine } from '../../services/agency/engine/AgencyCalculationEngine';
@@ -14,6 +15,7 @@ type LoadedConfig = {
   agencyService: AgencyCalculationEngine | null;
   courtConfig: CourtConfig | null;
   loading: boolean;
+  activeHub: PowerHubDefinition | null;
   agencyError: string | null;
   configError: string | null;
   unavailableStatus: CalculatorUnavailableStatus;
@@ -25,6 +27,7 @@ const emptyConfig = (slug: string | undefined): LoadedConfig => ({
   agencyService: null,
   courtConfig: null,
   loading: Boolean(slug),
+  activeHub: null,
   agencyError: null,
   configError: null,
   unavailableStatus: null,
@@ -42,6 +45,12 @@ export const useCalculatorConfig = (slug: string | undefined) => {
 
     if (!resolvedSlug) {
       navigate('/');
+      return;
+    }
+
+    const hub = getPowerHubBySlug(resolvedSlug);
+    if (hub) {
+      setLoaded({ ...initial, activeHub: hub, loading: false });
       return;
     }
 
@@ -93,6 +102,7 @@ export const useCalculatorConfig = (slug: string | undefined) => {
     agency: current.agency,
     agencyService: current.agencyService,
     loadingAgency: current.loading,
+    activeHub: current.activeHub,
     courtConfig: current.courtConfig,
     loadingConfig: current.loading,
     agencyError: current.agencyError,

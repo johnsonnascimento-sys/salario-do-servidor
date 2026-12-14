@@ -29,6 +29,8 @@ interface UseDynamicPresetInstancesParams {
     functionKeys: string[];
     transportIndemnityEnabled: boolean;
     birthAllowanceEnabled?: boolean;
+    dailiesEnabled?: boolean;
+    geccEnabled?: boolean;
     dangerPayEnabled?: boolean;
     hardshipPayEnabled?: boolean;
     nightShiftEnabled?: boolean;
@@ -42,6 +44,8 @@ export const useDynamicPresetInstances = ({
     functionKeys,
     transportIndemnityEnabled,
     birthAllowanceEnabled = false,
+    dailiesEnabled = true,
+    geccEnabled = true,
     dangerPayEnabled = false,
     hardshipPayEnabled = false,
     nightShiftEnabled = false
@@ -59,6 +63,8 @@ export const useDynamicPresetInstances = ({
     const availablePresets = PREDEFINED_OPTIONS.filter(
         option => (option.id !== 'indenizacao_transporte' || transportIndemnityEnabled) &&
             (option.id !== 'auxilio_natalidade' || birthAllowanceEnabled) &&
+            (option.id !== 'diarias' || dailiesEnabled) &&
+            (option.id !== 'gecc' || geccEnabled) &&
             (option.id !== 'periculosidade' || dangerPayEnabled) &&
             (option.id !== 'penosidade' || hardshipPayEnabled) &&
             (option.id !== 'adicional_noturno' || nightShiftEnabled) &&
@@ -70,7 +76,22 @@ export const useDynamicPresetInstances = ({
         if (!availablePresets.some(option => option.id === selectedPreset)) {
             setSelectedPreset(availablePresets[0]?.id || '');
         }
-    }, [enabledPresets, transportIndemnityEnabled, birthAllowanceEnabled, dangerPayEnabled, hardshipPayEnabled, nightShiftEnabled, selectedPreset]);
+    }, [enabledPresets, transportIndemnityEnabled, birthAllowanceEnabled, dailiesEnabled, geccEnabled, dangerPayEnabled, hardshipPayEnabled, nightShiftEnabled, selectedPreset]);
+
+    useEffect(() => {
+        setEnabledPresets(prev => {
+            const filtered = prev.filter(item =>
+                (item.presetId !== 'diarias' || dailiesEnabled) &&
+                (item.presetId !== 'gecc' || geccEnabled) &&
+                (item.presetId !== 'indenizacao_transporte' || transportIndemnityEnabled) &&
+                (item.presetId !== 'auxilio_natalidade' || birthAllowanceEnabled) &&
+                (item.presetId !== 'periculosidade' || dangerPayEnabled) &&
+                (item.presetId !== 'penosidade' || hardshipPayEnabled) &&
+                (item.presetId !== 'adicional_noturno' || nightShiftEnabled)
+            );
+            return filtered.length === prev.length ? prev : filtered;
+        });
+    }, [dailiesEnabled, geccEnabled, transportIndemnityEnabled, birthAllowanceEnabled, dangerPayEnabled, hardshipPayEnabled, nightShiftEnabled]);
 
     usePresetEntrySync({ state, enabledPresets, setEnabledPresets, update });
 
@@ -91,6 +112,8 @@ export const useDynamicPresetInstances = ({
         if (!preset || !isCatalogPreset(preset)) return;
         if (preset === 'indenizacao_transporte' && !transportIndemnityEnabled) return;
         if (preset === 'auxilio_natalidade' && !birthAllowanceEnabled) return;
+        if (preset === 'diarias' && !dailiesEnabled) return;
+        if (preset === 'gecc' && !geccEnabled) return;
         if (preset === 'periculosidade' && !dangerPayEnabled) return;
         if (preset === 'penosidade' && !hardshipPayEnabled) return;
         if (preset === 'adicional_noturno' && !nightShiftEnabled) return;

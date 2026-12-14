@@ -4,7 +4,7 @@ import { resolveSecondaryGratificationForParams } from '../../services/agency/en
 import { mapStateToAgencyParams } from '../../services/agency/adapters/stateToParams';
 import { getAtsCalculationContext } from '../../services/agency/engine/modules/atsCalculations';
 import { isDangerPayEnabled, isHardshipPayEnabled } from '../../services/agency/engine/modules/occupationalPayCalculations';
-import { resolveOrgCapabilities } from '../../services/config/orgCapabilities';
+import { isDailiesEnabled, resolveOrgCapabilities } from '../../services/config/orgCapabilities';
 import type { PensionSelectionContexts } from '../../services/agency/engine/modules/pensionSelectionContext';
 import { usePensionSelection } from './hooks/usePensionSelection';
 import { CalculatorState, CourtConfig, NightShiftEntry, OvertimeEntry, Rubrica, SubstitutionEntry } from '../../types';
@@ -125,6 +125,8 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
         (!state.commissionProfile || (allowTransportIndemnityAdHoc && state.commissionProfile.transportIndemnityAdHoc === true));
 
     const birthAllowanceEnabled = Boolean(courtConfig.birthAllowance?.enabled);
+    const dailiesEnabled = isDailiesEnabled(courtConfig);
+    const geccEnabled = Boolean(courtConfig.gecc?.enabled);
 
     const {
         enabledPresets,
@@ -147,6 +149,8 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
         functionKeys,
         transportIndemnityEnabled,
         birthAllowanceEnabled,
+        dailiesEnabled,
+        geccEnabled,
         dangerPayEnabled: !state.commissionProfile && isDangerPayEnabled(courtConfig),
         hardshipPayEnabled: isHardshipPayEnabled(courtConfig),
         nightShiftEnabled: Boolean(courtConfig.nightShift?.enabled)
@@ -390,6 +394,7 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
                 calculationReady={calculationReady}
                 transportIndemnityEnabled={transportIndemnityEnabled}
                 birthAllowanceEnabled={birthAllowanceEnabled}
+                dailiesEnabled={dailiesEnabled}
                 enabledPresets={enabledPresets}
                 visiblePresets={visiblePresets}
                 otherRubrics={otherRubrics}

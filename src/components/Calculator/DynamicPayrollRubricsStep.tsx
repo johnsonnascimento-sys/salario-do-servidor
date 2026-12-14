@@ -31,6 +31,7 @@ interface DynamicPayrollRubricsStepProps {
     calculationReady: boolean;
     transportIndemnityEnabled: boolean;
     birthAllowanceEnabled?: boolean;
+    dailiesEnabled?: boolean;
     enabledPresets: PresetInstance[];
     visiblePresets: PresetInstance[];
     otherRubrics: Rubrica[];
@@ -78,6 +79,7 @@ export const DynamicPayrollRubricsStep: React.FC<DynamicPayrollRubricsStepProps>
     calculationReady,
     transportIndemnityEnabled,
     birthAllowanceEnabled = false,
+    dailiesEnabled = true,
     enabledPresets,
     visiblePresets,
     otherRubrics,
@@ -133,6 +135,7 @@ export const DynamicPayrollRubricsStep: React.FC<DynamicPayrollRubricsStepProps>
             includePreset={onIncludePreset}
             transportIndemnityEnabled={transportIndemnityEnabled}
             birthAllowanceEnabled={birthAllowanceEnabled}
+            dailiesEnabled={dailiesEnabled}
             occupationalPayEnabled={Boolean(courtConfig.federalOccupationalPay?.versions?.length)}
             dangerPayEnabled={!state.commissionProfile && isDangerPayEnabled(courtConfig)}
             hardshipPayEnabled={isHardshipPayEnabled(courtConfig)}

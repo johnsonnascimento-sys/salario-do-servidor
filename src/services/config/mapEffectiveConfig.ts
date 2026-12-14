@@ -275,8 +275,9 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
             food_allowance: toMenuOptions(effective.benefits?.auxilio_alimentacao),
             preschool_allowance: toMenuOptions(effective.benefits?.auxilio_preescolar),
         },
-        dailies: effective.dailies_rules
+        dailies: effective.dailies_rules && effective.dailies_rules.enabled !== false && effective.org_capabilities?.dailies?.enabled !== false
             ? {
+                enabled: effective.dailies_rules.enabled ?? true,
                 branchId: (effective.dailies_rules as any)?.branch_id ?? (
                     effective.org_capabilities?.dailies?.normProfile === 'stm'
                         ? 'jmu'

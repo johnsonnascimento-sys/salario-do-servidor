@@ -290,6 +290,7 @@ export interface DailiesNormativeInfoConfig {
 }
 
 export interface DailiesRulesConfig {
+    enabled?: boolean;
     tariff_versions?: Array<{
         valid_from: string;
         valid_to: string | null;

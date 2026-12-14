@@ -44,6 +44,25 @@ const round2 = (value: number) => Math.round(value * 100) / 100;
  */
 export async function calculateDailies(params: IAgencyCalculationParams): Promise<DailiesResult> {
     const dailiesConfig = params.agencyConfig?.dailies;
+    if (
+        !dailiesConfig ||
+        dailiesConfig.enabled === false ||
+        params.agencyConfig?.capabilities?.dailies?.enabled === false
+    ) {
+        return {
+            valorUnitario: 0,
+            valor: 0,
+            bruto: 0,
+            glosa: 0,
+            corteLdo: 0,
+            deducoes: 0,
+            descAlim: 0,
+            descTransp: 0,
+            descTranspRetorno: 0,
+            diasDescontoAlim: 0,
+            diasDescontoTransp: 0,
+        };
+    }
     const payrollRules = getPayrollRules(params.agencyConfig);
     const manualDailiesQty = Math.max(0, Number(params.diariasQtd) || 0);
     const discountRules = resolveDailiesDiscountRules(

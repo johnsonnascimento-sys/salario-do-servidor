@@ -1,6 +1,7 @@
 import { supabase } from '../../lib/supabase';
 import type { OrgBranchTabId, OrgCatalogStatus, OrgSphere, PublicOrgCatalogItem } from '../../types';
-import { catalogCalculatorGroups } from './catalogCalculatorGroups';
+import { calculatorPowerHubs, catalogCalculatorGroups } from './catalogCalculatorGroups';
+export { resolveHubSearchShortcut } from './catalogCalculatorGroups';
 
 export interface BranchTabDefinition {
   id: OrgBranchTabId;
@@ -21,6 +22,17 @@ export const STATE_BRANCH_TAB: BranchTabDefinition = {
 };
 
 export const FALLBACK_PUBLIC_ORG_CATALOG: PublicOrgCatalogItem[] = [
+  {
+    org_slug: 'pju-geral',
+    org_name: 'Poder Judiciário da União — Regra geral',
+    short_name: 'PJU (Regra geral)',
+    power_name: 'PJU',
+    sphere: 'federal',
+    branch: 'pju',
+    status: 'active',
+    description: 'Carreira comum do PJU (Lei nº 11.416/2006 e Lei nº 15.293/2025) e regras federais gerais da Lei nº 8.112/1990.',
+    display_order: 5,
+  },
   {
     org_slug: 'jmu',
     org_name: 'Justiça Militar da União',
@@ -257,7 +269,7 @@ const orgSearchText = (item: PublicOrgCatalogItem): string =>
     .filter(Boolean)
     .join(' ');
 
-function groupCatalogByCalculator(items: PublicOrgCatalogItem[]): PublicOrgCatalogItem[] {
+function groupBranchCalculators(items: PublicOrgCatalogItem[]): PublicOrgCatalogItem[] {
   const entries = new Map(items.map((item) => [item.org_slug, item]));
 
   for (const { members, ...group } of catalogCalculatorGroups) {
@@ -277,7 +289,45 @@ function groupCatalogByCalculator(items: PublicOrgCatalogItem[]): PublicOrgCatal
     entries.set(group.org_slug, {
       ...representative,
       ...group,
-      search_aliases: [...aliases, orgSearchText(representative), ...pendingMembers.map(orgSearchText)],
+      search_aliases: [
+        ...aliases,
+        representative.short_name,
+        representative.org_name,
+        representative.org_slug,
+        ...pendingMembers.map((member) => `${member.short_name} ${member.org_name} ${member.org_slug}`),
+      ],
+    });
+  }
+
+  return sortOrgCatalogItems([...entries.values()]);
+}
+
+function groupCatalogByCalculator(items: PublicOrgCatalogItem[]): PublicOrgCatalogItem[] {
+  const entries = new Map(groupBranchCalculators(items).map((item) => [item.org_slug, item]));
+
+  for (const hub of calculatorPowerHubs) {
+    const branchItems = [...entries.values()].filter((item) => item.branch === hub.branch);
+    const activeMembers = branchItems.filter((item) => item.status === 'active' || item.status === 'beta');
+    if (activeMembers.length === 0) continue;
+
+    for (const member of branchItems) {
+      entries.delete(member.org_slug);
+    }
+
+    entries.set(hub.hub_slug, {
+      org_slug: hub.hub_slug,
+      org_name: hub.org_name,
+      short_name: hub.short_name,
+      power_name: hub.power_name,
+      sphere: activeMembers[0].sphere,
+      branch: hub.branch,
+      status: activeMembers.some((item) => item.status === 'active') ? 'active' : 'beta',
+      description: hub.description,
+      display_order: hub.display_order,
+      is_hub: true,
+      general_slug: hub.general_slug,
+      hub_members: branchItems,
+      search_aliases: branchItems.flatMap((member) => [orgSearchText(member), ...(member.search_aliases ?? [])]),
     });
   }
 
@@ -304,6 +354,19 @@ export const filterOrgCatalogItems = (
 };
 
 const CATALOG_COLUMNS = 'org_slug, org_name, short_name, power_name, sphere, branch, status, description, display_order';
+
+export async function listRawPublicOrgCatalog(): Promise<PublicOrgCatalogItem[]> {
+  try {
+    const { data, error } = await supabase.from('public_org_catalog').select(CATALOG_COLUMNS);
+    if (!error && Array.isArray(data)) {
+      return groupBranchCalculators(data.map(normalizeCatalogItem));
+    }
+  } catch {
+    // A consulta falhou. O catálogo estático mantém a Home disponível.
+  }
+
+  return groupBranchCalculators(FALLBACK_PUBLIC_ORG_CATALOG);
+}
 
 export async function listPublicOrgCatalog(): Promise<PublicOrgCatalogItem[]> {
   try {

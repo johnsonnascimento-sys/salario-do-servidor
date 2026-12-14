@@ -115,6 +115,7 @@ function validateDailiesCapabilities(dailies, label, errors) {
     return;
   }
   validateEnumField(dailies, 'embarkationMode', ALLOWED_EMBARKATION_MODES, `${label}.dailies`, errors);
+  validateBooleanField(dailies, 'enabled', `${label}.dailies`, errors);
   validateEnumField(dailies, 'normProfile', ALLOWED_NORM_PROFILES, `${label}.dailies`, errors);
   validateEnumField(
     dailies,
@@ -225,6 +226,12 @@ export function validateOrgCapabilities(capabilities, label = 'configuration.org
       validateBooleanField(
         capabilities.specialCompensation,
         'gaactaAvailable',
+        `${label}.specialCompensation`,
+        errors
+      );
+      validateBooleanField(
+        capabilities.specialCompensation,
+        'historicalLicenseAvailable',
         `${label}.specialCompensation`,
         errors
       );

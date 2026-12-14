@@ -63,9 +63,24 @@ export function GaactaCompensatoryLeaveCard(props: Props) {
     const showBage = Boolean(bage) ||
         scCaps.localCompensatoryLeaveId === 'lotacao_bage' ||
         courtConfig.compensatoryLeaveRules?.versions.some(rule => rule.id === 'lotacao_bage');
+    const showGaacta = scCaps.gaactaAvailable || Boolean(courtConfig.gaactaRules?.enabled) || Boolean(state.gaactaAtivo);
+    const showHistoricalLicense = scCaps.historicalLicenseAvailable || (state.licencaDias > 0);
+    if (!showGaacta && !showHistoricalLicense && !showBage) {
+        return (
+            <section className={props.styles.formSection} aria-label="Gratificações e licenças específicas">
+                <h4 className={props.styles.innerBoxTitle}>Gratificações e licenças específicas de tribunal</h4>
+                <p className="text-body-sm text-neutral-600 dark:text-neutral-300">
+                    A GAACTA e as licenças compensatórias (como cumulação de acervo ou lotação específica) dependem de regulamento próprio de cada tribunal e não estão ativas na Regra geral do PJU.
+                </p>
+                <p className="mt-2 text-body-xs text-neutral-500 dark:text-neutral-400">
+                    Para simular regras locais, troque para um tribunal validado (como JMU ou CJF/TRFs) no seletor do topo, ou lance uma verba manual em Créditos Eventuais → Adicionar crédito avulso.
+                </p>
+            </section>
+        );
+    }
     return <div className="space-y-4">
-        <IndependentBenefitCard {...props} variant="gaacta" />
-        <IndependentBenefitCard {...props} variant="historica" state={{ ...state, licencaModalidade: 'historica' }} />
+        {showGaacta && <IndependentBenefitCard {...props} variant="gaacta" />}
+        {showHistoricalLicense && <IndependentBenefitCard {...props} variant="historica" state={{ ...state, licencaModalidade: 'historica' }} />}
         {showBage && <IndependentBenefitCard {...props} variant="bage" state={bageState} updateMany={updateBage} />}
     </div>;
 }

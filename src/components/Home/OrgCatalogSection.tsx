@@ -130,7 +130,7 @@ export const OrgCatalogSection: React.FC<OrgCatalogSectionProps> = ({
                 enterKeyHint="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Buscar órgão por sigla ou nome (ex.: JMU, CJF, TRF, MPF, Senado)..."
+                placeholder="Buscar órgão ou tribunal por sigla ou nome (ex.: PJU, JMU, CJF, TRF, TRT, MPF, Senado)..."
                 className="min-h-12 w-full rounded-xl border border-neutral-300 bg-white py-3 pl-12 pr-11 text-body text-neutral-900 shadow-xs transition-colors placeholder:text-neutral-400 focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/20 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:placeholder:text-neutral-500 dark:focus:border-brand-sky"
               />
               {query && (
@@ -226,7 +226,7 @@ export const OrgCatalogSection: React.FC<OrgCatalogSectionProps> = ({
                 {matchedReadyItems.length > 0 ? (
                   <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
                     {matchedReadyItems.map((item) => (
-                      <OrgCatalogCard key={item.org_slug} item={item} />
+                      <OrgCatalogCard key={item.org_slug} item={item} searchQuery={query} />
                     ))}
                   </div>
                 ) : (

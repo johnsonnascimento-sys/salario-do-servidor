@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef } from 'react';
-import { Scale } from 'lucide-react';
+import { ArrowLeftRight, Info, Scale } from 'lucide-react';
 import { AdjustmentScheduleEntry, CalculatorState, CourtConfig } from '../../types';
 import { CalculatorCardHeading } from './CalculatorCardHeading';
 import { CompetenceCeiling } from './CompetenceCeiling';
@@ -15,6 +15,8 @@ interface GlobalSettingsProps {
     courtConfig: CourtConfig;
     styles: any;
     preserveRestoredGlobals?: boolean;
+    onOpenOrgSwitcher?: () => void;
+    isGeneralHubProfile?: boolean;
 }
 
 const getMonthLabel = (monthIndex: number) =>
@@ -55,6 +57,8 @@ export const GlobalSettings: React.FC<GlobalSettingsProps> = ({
     courtConfig,
     styles,
     preserveRestoredGlobals = false,
+    onOpenOrgSwitcher,
+    isGeneralHubProfile = false,
 }) => {
 
     const schedules = useMemo(
@@ -246,6 +250,39 @@ export const GlobalSettings: React.FC<GlobalSettingsProps> = ({
 
     return (
         <div className={styles.formSection}>
+            {onOpenOrgSwitcher && (
+                <div className="mb-5 rounded-xl border border-neutral-200 bg-neutral-50 p-3.5 dark:border-neutral-800 dark:bg-neutral-900/70">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="min-w-0">
+                            <p className="text-overline text-neutral-500 dark:text-neutral-400">Tribunal / perfil ativo</p>
+                            <div className="mt-0.5 flex flex-wrap items-center gap-2">
+                                <span className="text-body font-bold text-brand-ink dark:text-white">
+                                    {courtConfig.orgName || courtConfig.orgShortName || courtConfig.orgSlug}
+                                </span>
+                                <span className="rounded-full border border-brand-blue/25 bg-brand-blue/10 px-2.5 py-0.5 text-caption font-semibold text-brand-blue dark:border-brand-sky/30 dark:bg-brand-sky/15 dark:text-brand-sky">
+                                    {isGeneralHubProfile ? 'Regra geral' : 'Regras validadas'}
+                                </span>
+                            </div>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={onOpenOrgSwitcher}
+                            className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-neutral-300 bg-white px-3.5 py-1.5 text-body-xs font-semibold text-neutral-800 transition-colors hover:border-brand-blue hover:text-brand-blue dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100 dark:hover:border-brand-sky dark:hover:text-brand-sky"
+                        >
+                            <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Alterar</span>
+                        </button>
+                    </div>
+                    {isGeneralHubProfile && (
+                        <p className="mt-2.5 flex items-start gap-2 border-t border-neutral-200 pt-2.5 text-body-xs text-neutral-600 dark:border-neutral-800 dark:text-neutral-300">
+                            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-blue dark:text-brand-sky" aria-hidden="true" />
+                            <span>
+                                Aplica as regras comuns do PJU (Lei nº 11.416/2006) e da Lei nº 8.112/1990. Verbas de regulamento local (diárias, penosidade, adicional noturno, GECC, GAACTA e licenças locais) ficam desabilitadas; use Créditos Eventuais → Adicionar crédito avulso para lançamentos manuais.
+                            </span>
+                        </p>
+                    )}
+                </div>
+            )}
             <CalculatorCardHeading help={{ label: 'Enquadramento normativo da competência', content: (
                 <div className="space-y-2" aria-live="polite">
                     <p><strong>Enquadramento normativo de {selectedCompetence}</strong></p>

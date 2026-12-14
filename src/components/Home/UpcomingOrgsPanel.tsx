@@ -31,9 +31,17 @@ export const UpcomingOrgsPanel: React.FC<UpcomingOrgsPanelProps> = ({
     [allUpcomingItems]
   );
 
-  const tabs = useMemo(
+  const baseTabs = useMemo(
     () => (hasStateItems ? [...BRANCH_TABS, STATE_BRANCH_TAB] : BRANCH_TABS),
     [hasStateItems]
+  );
+
+  const tabs = useMemo(
+    () =>
+      baseTabs.filter(
+        (tab) => tab.id === 'all' || filterOrgCatalogItems(allUpcomingItems, { branch: tab.id }).length > 0
+      ),
+    [baseTabs, allUpcomingItems]
   );
 
   const queryMatchedItems = useMemo(

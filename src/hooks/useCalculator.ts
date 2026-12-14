@@ -54,6 +54,7 @@ export const useCalculator = () => {
 
     const {
         agency,
+        activeHub,
         agencyService,
         loadingAgency,
         agencyError,
@@ -246,6 +247,7 @@ export const useCalculator = () => {
         pendingExportType,
         setState,
         agencyName: agency?.name || 'Carregando...',
+        activeHub,
         loadingAgency,
         agencyError,
         configError,

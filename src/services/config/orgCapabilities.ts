@@ -28,6 +28,7 @@ const GENERIC_OVERTIME_PRESETS: OvertimeWeeklyPreset[] = [
 export const resolveDailiesCapabilities = (
   dailiesConfig?: DailiesConfig
 ): ResolvedOrgCapabilities['dailies'] => {
+  const enabled = dailiesConfig?.enabled !== false;
   const normProfile = dailiesConfig?.normProfile ?? 'generic';
   const embarkationMode = dailiesConfig?.embarkationMode ?? (normProfile === 'cjf' ? 'segments' : 'selector');
   const assistedAuthorities = dailiesConfig?.assistedAuthorities?.length
@@ -40,12 +41,16 @@ export const resolveDailiesCapabilities = (
   );
 
   return {
+    enabled,
     embarkationMode,
     assistedAuthorities,
     defaultAssistedAuthority,
     normProfile,
   };
 };
+
+export const isDailiesEnabled = (config?: CourtConfig | null): boolean =>
+  Boolean(config?.dailies && config.dailies.enabled !== false && config.capabilities?.dailies?.enabled !== false);
 
 export const normalizeAssistedAuthority = (
   raw: string | undefined,
@@ -87,6 +92,7 @@ export const resolveOrgCapabilities = (
         embarkationAdditional: config?.dailies?.embarkationAdditional ?? { completo: 0, metade: 0 },
         externalGloss: config?.dailies?.externalGloss ?? { hospedagem: 0, alimentacao: 0, transporte: 0 },
         ...config?.dailies,
+        enabled: caps?.dailies?.enabled ?? config?.dailies?.enabled,
         embarkationMode: caps?.dailies?.embarkationMode ?? config?.dailies?.embarkationMode,
         assistedAuthorities: caps?.dailies?.assistedAuthorities ?? config?.dailies?.assistedAuthorities,
         defaultAssistedAuthority: caps?.dailies?.defaultAssistedAuthority ?? config?.dailies?.defaultAssistedAuthority,
@@ -169,6 +175,7 @@ export const resolveOrgCapabilities = (
     },
     specialCompensation: {
       gaactaAvailable,
+      historicalLicenseAvailable: caps?.specialCompensation?.historicalLicenseAvailable ?? true,
       localCompensatoryLeaveId,
       historicalLicenseTitle: caps?.specialCompensation?.historicalLicenseTitle
         ?? (scNormProfile === 'stm'

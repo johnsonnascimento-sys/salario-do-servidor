@@ -29,6 +29,9 @@ import { useCalculatorRestore } from '../components/Calculator/hooks/useCalculat
 import { ActionFooter } from '../components/Calculator/ActionFooter';
 import { MobileResultsBar } from '../components/Calculator/MobileResultsBar';
 import { FieldCalculator } from '../components/Calculator/FieldCalculator';
+import { HubOrgSelectorView } from '../components/Calculator/HubOrgSelectorView';
+import { HubOrgSwitcherModal } from '../components/Calculator/HubOrgSwitcherModal';
+import { useCalculatorHub } from '../components/Calculator/hooks/useCalculatorHub';
 import DonationModal from '../components/DonationModal';
 import { INITIAL_STATE } from '../types';
 import { clearLegacyCalculatorStorage } from '../utils/privateSessionStorage';
@@ -43,7 +46,7 @@ export default function Calculator() {
         courtConfig, loadingConfig, resultRows, dailiesResultRows, exportError,
         donationModalOpen, setDonationModalOpen, handleDonationComplete,
         initiateExportPDF, initiateExportExcel, navigate, pendingExportType,
-        addRubrica, removeRubrica, updateRubrica, setState, agencyName,
+        addRubrica, removeRubrica, updateRubrica, setState, agencyName, activeHub,
         configError, unavailableStatus, saveCurrentPayslip, savingPayslip,
     } = useCalculator();
 
@@ -196,16 +199,21 @@ export default function Calculator() {
         isCeilingEstimate, hasDailiesRows: dailiesResultRows.length > 0,
     });
 
+    const {
+        hub, hubMembers, loadingHubMembers, switcherOpen, openSwitcher, closeSwitcher,
+        selectHubOrg, switchFeedback, dismissSwitchFeedback, isGeneralHubProfile,
+    } = useCalculatorHub({ routeHub: activeHub, courtConfig, state, setState, navigate, locationSearch: location.search });
     const loading = loadingConfig || loadingAgency;
     const unavailable = Boolean(agencyError || configError || !courtConfig);
-    const resolvedAgencyName = loadingAgency || agencyError ? undefined : agencyName;
+    const resolvedAgencyName = activeHub ? activeHub.org_name : loadingAgency || agencyError ? undefined : agencyName;
     const header = (
         <CalculatorHeader
-            agencyName={resolvedAgencyName}
-            courtConfig={courtConfig}
-            onSelectSearchResult={selectSearchResult}
+            agencyName={resolvedAgencyName} courtConfig={courtConfig ?? undefined} onSelectSearchResult={selectSearchResult}
+            onOpenOrgSwitcher={hub && !activeHub ? openSwitcher : undefined}
+            orgSwitcherLabel={hub && !activeHub ? 'Trocar tribunal' : undefined}
         />
     );
+    if (activeHub) return <HubOrgSelectorView header={header} hub={activeHub} members={hubMembers} loading={loadingHubMembers} onSelectOrg={selectHubOrg} />;
 
     if (loading || unavailable || !courtConfig || restoreError || !restoreReady) {
         const message = loading
@@ -285,11 +293,18 @@ export default function Calculator() {
                             }
                         />
 
-                        {(saveFeedback || exportError) && (
+                        {(saveFeedback || exportError || switchFeedback) && (
                             <div role="status" aria-live="polite" className="mb-6 flex items-start justify-between gap-4 rounded-xl border border-brand-blue/25 bg-brand-blue/5 p-4 text-body text-brand-ink dark:border-brand-sky/30 dark:bg-brand-sky/10 dark:text-neutral-100">
-                                <p>{exportError || saveFeedback}</p>
+                                <div className="space-y-1">
+                                    <p>{exportError || saveFeedback || switchFeedback?.title}</p>
+                                    {!exportError && !saveFeedback && switchFeedback?.adjustments.length ? (
+                                        <ul className="list-disc pl-5 text-body-xs text-neutral-700 dark:text-neutral-300">
+                                            {switchFeedback.adjustments.map((item) => <li key={item}>{item}</li>)}
+                                        </ul>
+                                    ) : null}
+                                </div>
                                 {!exportError && (
-                                    <button type="button" aria-label="Fechar mensagem" className="min-h-11 shrink-0 px-2 font-semibold text-brand-blue dark:text-brand-sky" onClick={() => setSaveFeedback('')}>
+                                    <button type="button" aria-label="Fechar mensagem" className="min-h-11 shrink-0 px-2 font-semibold text-brand-blue dark:text-brand-sky" onClick={() => { setSaveFeedback(''); dismissSwitchFeedback(); }}>
                                         Fechar
                                     </button>
                                 )}
@@ -301,6 +316,7 @@ export default function Calculator() {
                                 <GlobalSettings
                                     key={`global-settings-${formKey}`} state={effectiveState} update={update}
                                     courtConfig={courtConfig} styles={styles} preserveRestoredGlobals={preserveRestoredGlobals}
+                                    onOpenOrgSwitcher={hub ? openSwitcher : undefined} isGeneralHubProfile={isGeneralHubProfile}
                                 />
                             </section>
 
@@ -416,6 +432,7 @@ export default function Calculator() {
                     onDownloadReady={handleDonationComplete} exportType={pendingExportType} countdownSeconds={10}
                 />
                 <FieldCalculator />
+                {hub && <HubOrgSwitcherModal open={switcherOpen} onClose={closeSwitcher} hub={hub} members={hubMembers} currentOrgSlug={courtConfig.orgSlug} onSelectOrg={selectHubOrg} />}
             </div>
         </>
     );

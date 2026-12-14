@@ -1,0 +1,140 @@
+import type { CalculatorState, CourtConfig } from '../types';
+import { isDangerPayEnabled, isHardshipPayEnabled } from '../services/agency/engine/modules/occupationalPayCalculations';
+import { isDailiesEnabled, normalizeAssistedAuthority, resolveOrgCapabilities } from '../services/config/orgCapabilities';
+
+export interface OrgSwitchSanitizeResult {
+  nextState: CalculatorState;
+  adjustments: string[];
+}
+
+export function sanitizeStateForOrgSwitch(
+  state: CalculatorState,
+  nextConfig: CourtConfig
+): OrgSwitchSanitizeResult {
+  const nextCaps = resolveOrgCapabilities(nextConfig);
+  const adjustments: string[] = [];
+  let nextState: CalculatorState = { ...state };
+
+  const hasDailiesData =
+    state.diariasQtd > 0 ||
+    state.diariasMeiaQtd > 0 ||
+    Boolean(state.diariasDataInicio) ||
+    Boolean(state.diariasDataFim) ||
+    state.diariasModoDesconto === 'periodo' ||
+    state.diariasEmbarque !== 'nenhum' ||
+    (state.diariasTrechosTransporte?.length ?? 0) > 0;
+
+  if (!isDailiesEnabled(nextConfig)) {
+    if (hasDailiesData) {
+      adjustments.push('Diárias de viagem removidas (dependem de regulamento local do tribunal).');
+    }
+    nextState = {
+      ...nextState,
+      diariasQtd: 0,
+      diariasMeiaQtd: 0,
+      diariasEmbarque: 'nenhum',
+      diariasTrechosTransporte: [],
+      diariasModoDesconto: 'manual',
+      diariasDataInicio: '',
+      diariasDataFim: '',
+      diariasFeriados: [],
+      diariasDiasDescontoAlimentacao: 0,
+      diariasDiasDescontoTransporte: 0,
+      diariasDiasDescontoAlimentacaoCalc: 0,
+      diariasDiasDescontoTransporteCalc: 0,
+      diariasValorTotal: 0,
+      diariasBruto: 0,
+      diariasGlosa: 0,
+      diariasCorteLdo: 0,
+      diariasDescAlim: 0,
+      diariasDescTransp: 0,
+      diariasDescTranspRetorno: 0,
+    };
+  } else {
+    const normalizedAuthority = normalizeAssistedAuthority(state.diariasAutoridadeAssistida, nextCaps.dailies);
+    if (normalizedAuthority !== state.diariasAutoridadeAssistida) {
+      nextState.diariasAutoridadeAssistida = normalizedAuthority;
+      if (state.diariasAssessoramentoMagistrado || state.diariasAcompanhamentoIntegral) {
+        adjustments.push('Autoridade assistida nas diárias ajustada ao regulamento do novo tribunal.');
+      }
+    }
+    if (nextCaps.dailies.embarkationMode === 'selector' && (state.diariasTrechosTransporte?.length ?? 0) > 0) {
+      nextState.diariasTrechosTransporte = [];
+      adjustments.push('Trechos de embarque ajustados para o seletor de adicional do novo tribunal.');
+    }
+  }
+
+  const occupationalEntries = state.occupationalPayEntries ?? [];
+  const allowDanger = !state.commissionProfile && isDangerPayEnabled(nextConfig);
+  const allowHardship = isHardshipPayEnabled(nextConfig);
+  const filteredOccupational = occupationalEntries.filter((entry) => {
+    if (entry.modality === 'hardship' && !allowHardship) return false;
+    if (entry.modality === 'danger' && !allowDanger) return false;
+    return true;
+  });
+  if (filteredOccupational.length !== occupationalEntries.length) {
+    if (occupationalEntries.some((entry) => entry.modality === 'hardship') && !allowHardship) {
+      adjustments.push('Adicional de atividade penosa removido (não habilitado neste perfil).');
+    }
+    if (occupationalEntries.some((entry) => entry.modality === 'danger') && !allowDanger) {
+      adjustments.push('Adicional de periculosidade removido (não habilitado neste perfil).');
+    }
+    nextState.occupationalPayEntries = filteredOccupational;
+    nextState.occupationalPay = undefined;
+  }
+
+  if (!nextConfig.nightShift?.enabled && (state.nightShiftEntries?.length ?? 0) > 0) {
+    nextState.nightShiftEntries = [];
+    adjustments.push('Lançamentos de adicional noturno removidos (dependem de norma local).');
+  }
+
+  if (!nextConfig.gecc?.enabled && (state.geccEntries?.length ?? 0) > 0) {
+    nextState.geccEntries = [];
+    adjustments.push('Lançamentos de GECC removidos (dependem de regulamento local).');
+  }
+
+  if (!nextConfig.transportIndemnity?.enabled) {
+    if (state.transporteIndenizacaoAtivo || state.transporteIndenizacaoDias > 0) {
+      adjustments.push('Indenização de transporte removida (não habilitada neste perfil).');
+    }
+    nextState.transporteIndenizacaoAtivo = false;
+    nextState.transporteIndenizacaoDias = 0;
+  } else if (!nextCaps.transportIndemnity.allowCommissionedAdHoc && state.commissionProfile?.transportIndemnityAdHoc) {
+    nextState.commissionProfile = { ...state.commissionProfile, transportIndemnityAdHoc: false };
+    adjustments.push('Designação ad hoc na indenização de transporte desmarcada para este tribunal.');
+  }
+
+  if (!nextConfig.birthAllowance?.enabled && state.auxilioNatalidadeAtivo) {
+    nextState.auxilioNatalidadeAtivo = false;
+    adjustments.push('Auxílio-natalidade desmarcado (não habilitado neste perfil).');
+  }
+
+  const allowGaacta = nextCaps.specialCompensation.gaactaAvailable || Boolean(nextConfig.gaactaRules?.enabled);
+  if (!allowGaacta && state.gaactaAtivo) {
+    nextState.gaactaAtivo = false;
+    nextState.gaactaValor = 0;
+    adjustments.push('GAACTA desativada (regra específica de tribunal).');
+  }
+
+  if (!nextCaps.specialCompensation.historicalLicenseAvailable && state.licencaDias > 0) {
+    nextState.licencaDias = 0;
+    nextState.licencaValor = 0;
+    adjustments.push('Licença compensatória histórica removida (regra específica de tribunal).');
+  }
+
+  const allowBage =
+    nextCaps.specialCompensation.localCompensatoryLeaveId === 'lotacao_bage' ||
+    Boolean(nextConfig.compensatoryLeaveRules?.versions.some((rule) => rule.id === 'lotacao_bage'));
+  if (!allowBage && state.licencaBage && (state.licencaBage.dias > 0 || state.licencaBageValor)) {
+    nextState.licencaBage = undefined;
+    nextState.licencaBageValor = 0;
+    adjustments.push('Licença compensatória de Bagé removida (exclusiva da JMU).');
+  }
+
+  if (!nextCaps.abateTeto.allowSubstitutionEstimate && state.abateTetoSubstitutionEstimate) {
+    nextState.abateTetoSubstitutionEstimate = false;
+    adjustments.push('Estimativa de abate-teto por substituição desmarcada para este tribunal.');
+  }
+
+  return { nextState, adjustments };
+}

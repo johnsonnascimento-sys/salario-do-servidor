@@ -17,10 +17,12 @@ const SITE_LINKS = [
 
 const headerAction = 'grid h-11 w-11 shrink-0 place-items-center rounded-xl text-neutral-200 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-sky';
 
-export function CalculatorHeader({ agencyName, courtConfig, onSelectSearchResult }: {
+export function CalculatorHeader({ agencyName, courtConfig, onSelectSearchResult, onOpenOrgSwitcher, orgSwitcherLabel }: {
     agencyName?: string;
     courtConfig?: CourtConfig;
     onSelectSearchResult?: (destination: CalculatorSearchDestination) => void;
+    onOpenOrgSwitcher?: () => void;
+    orgSwitcherLabel?: string;
 }) {
     const theme = useOutletContext<SiteTheme | undefined>();
     const menuRef = useRef<HTMLDetailsElement>(null);
@@ -127,22 +129,42 @@ export function CalculatorHeader({ agencyName, courtConfig, onSelectSearchResult
                     </div>
                 </div>
 
-                <Link
-                    to="/beta-access#simulators"
-                    aria-label={agencyName ? `Trocar órgão: ${agencyName}` : 'Selecionar órgão'}
-                    className="calculator-header-agency group flex min-h-11 min-w-0 items-center gap-2 border-t border-white/10 pt-1.5 text-body-sm font-semibold text-neutral-100 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-sky"
-                >
-                    <Landmark className="h-4 w-4 shrink-0 text-brand-sky" aria-hidden="true" />
-                    {agencyName && (
-                        <span className="min-w-0 truncate text-neutral-100 group-hover:text-white">
-                            {agencyName}
+                {onOpenOrgSwitcher ? (
+                    <button
+                        type="button"
+                        onClick={onOpenOrgSwitcher}
+                        aria-label={agencyName ? `${orgSwitcherLabel ?? 'Trocar tribunal'}: ${agencyName}` : (orgSwitcherLabel ?? 'Selecionar tribunal')}
+                        className="calculator-header-agency group flex min-h-11 min-w-0 items-center gap-2 border-t border-white/10 pt-1.5 text-left text-body-sm font-semibold text-neutral-100 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-sky"
+                    >
+                        <Landmark className="h-4 w-4 shrink-0 text-brand-sky" aria-hidden="true" />
+                        {agencyName && (
+                            <span className="min-w-0 truncate text-neutral-100 group-hover:text-white">
+                                {agencyName}
+                            </span>
+                        )}
+                        <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-body-xs font-semibold text-white transition-colors group-hover:border-brand-sky/60 group-hover:bg-white/15 dark:bg-neutral-900">
+                            <ArrowLeftRight className="h-3.5 w-3.5 text-brand-sky" aria-hidden="true" />
+                            <span>{orgSwitcherLabel ?? (agencyName ? 'Trocar tribunal' : 'Selecionar tribunal')}</span>
                         </span>
-                    )}
-                    <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-body-xs font-semibold text-white transition-colors group-hover:border-brand-sky/60 group-hover:bg-white/15 dark:bg-neutral-900">
-                        <ArrowLeftRight className="h-3.5 w-3.5 text-brand-sky" aria-hidden="true" />
-                        <span>{agencyName ? 'Trocar órgão' : 'Selecionar órgão'}</span>
-                    </span>
-                </Link>
+                    </button>
+                ) : (
+                    <Link
+                        to="/beta-access#simulators"
+                        aria-label={agencyName ? `Trocar órgão: ${agencyName}` : 'Selecionar órgão'}
+                        className="calculator-header-agency group flex min-h-11 min-w-0 items-center gap-2 border-t border-white/10 pt-1.5 text-body-sm font-semibold text-neutral-100 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-sky"
+                    >
+                        <Landmark className="h-4 w-4 shrink-0 text-brand-sky" aria-hidden="true" />
+                        {agencyName && (
+                            <span className="min-w-0 truncate text-neutral-100 group-hover:text-white">
+                                {agencyName}
+                            </span>
+                        )}
+                        <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-body-xs font-semibold text-white transition-colors group-hover:border-brand-sky/60 group-hover:bg-white/15 dark:bg-neutral-900">
+                            <ArrowLeftRight className="h-3.5 w-3.5 text-brand-sky" aria-hidden="true" />
+                            <span>{agencyName ? 'Trocar órgão' : 'Selecionar órgão'}</span>
+                        </span>
+                    </Link>
+                )}
 
                 {courtConfig && onSelectSearchResult && (
                     <div className={`calculator-search-slot mt-1 min-w-0 pb-1 ${mobileSearchOpen ? 'is-open' : ''}`}>

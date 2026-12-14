@@ -1,3 +1,9 @@
+## Hub Unificado do Poder Judiciário da União (PJU) — 14/12/2026
+
+- Unificado o ponto de entrada do Poder Judiciário da União na Home sob o card **Poder Judiciário da União (PJU)** (`/simulador/pju`), evoluindo `catalogCalculatorGroups.ts` com o modelo declarativo de **Hubs de Poder** (reutilizável para outros poderes). A busca da Home aceita todas as siglas do PJU (`JMU`, `STM`, `CJF`, `TRF-1..6`, `STF`, `STJ`, `TST`, `TRT`, `TSE`, `TRE`, `TJDFT`, `CNJ`) e exibe atalhos diretos para o tribunal correspondente ou para a Regra geral.
+- Criada a tela de seleção obrigatória de tribunal em `/simulador/pju` (`HubOrgSelectorView`) e o seletor rápido na calculadora (`HubOrgSwitcherModal` no cabeçalho e resumo na etapa Competência), preservando dados comuns e higienizando apenas campos incompatíveis na troca entre tribunais (`sanitizeStateForOrgSwitch`).
+- Cadastrado o perfil **`pju-geral`** (`supabase/catalogs/pju/pju-geral.json` e migration `20261214190000_register_pju_geral_org_config.sql`) com as regras comuns do PJU (Lei nº 11.416/2006 e Lei nº 15.293/2025) e da Lei nº 8.112/1990 (horas extras 40h/200 art. 73 e auxílio-natalidade art. 196), mantendo desabilitadas verbas dependentes de regulamento local (diárias locais, penosidade, adicional noturno, GECC, indenização de transporte, GAACTA e licenças locais).
+
 ## Auxílio-Natalidade na Justiça Federal (CJF e TRFs) — 14/12/2026
 
 - Habilitado o módulo `birth_allowance_rules` e a capacidade `org_capabilities.birthAllowance` (`normativeProfile: "cjf"`) no catálogo e na configuração da Justiça Federal (`cjf`), com fundamento no art. 5º, caput e § 1º, da **Resolução CJF nº 2/2008** (redação dada pela **Resolução CJF nº 542/2019**), compartilhando a referência global do menor vencimento básico federal desde `2023-05`.

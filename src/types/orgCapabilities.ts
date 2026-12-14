@@ -24,6 +24,7 @@ export interface OvertimeWeeklyPreset {
 }
 
 export interface DailiesCapabilitiesConfig {
+  enabled?: boolean;
   embarkationMode?: DailiesEmbarkationMode;
   assistedAuthorities?: AssistedAuthorityOption[];
   defaultAssistedAuthority?: DiariasAutoridadeAssistida;
@@ -60,6 +61,7 @@ export interface TransportIndemnityCapabilitiesConfig {
 
 export interface SpecialCompensationCapabilitiesConfig {
   gaactaAvailable?: boolean;
+  historicalLicenseAvailable?: boolean;
   localCompensatoryLeaveId?: string;
   historicalLicenseTitle?: string;
   historicalLicenseToggleLabel?: string;
@@ -118,6 +120,7 @@ export interface OrgCapabilities {
 
 export interface ResolvedOrgCapabilities {
   dailies: {
+    enabled: boolean;
     embarkationMode: DailiesEmbarkationMode;
     assistedAuthorities: AssistedAuthorityOption[];
     defaultAssistedAuthority: DiariasAutoridadeAssistida;
@@ -150,6 +153,7 @@ export interface ResolvedOrgCapabilities {
   };
   specialCompensation: {
     gaactaAvailable: boolean;
+    historicalLicenseAvailable: boolean;
     localCompensatoryLeaveId?: string;
     historicalLicenseTitle: string;
     historicalLicenseToggleLabel: string;

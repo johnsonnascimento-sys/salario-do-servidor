@@ -48,6 +48,7 @@ export interface DailiesNormativeInfo {
 }
 
 export interface DailiesConfig {
+  enabled?: boolean;
   branchId?: string;
   orgSlug?: string;
   embarkationMode?: DailiesEmbarkationMode;
