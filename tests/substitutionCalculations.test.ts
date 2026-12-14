@@ -315,3 +315,46 @@ test('substituição com reajuste de 8% (Período 2) arredonda destino e base an
     assert.equal(result.total, 2956.4);
 });
 
+test('substituição: descontarGratEspecifica controla abatimento da GAE/GAS, elegibilidade e histórico por card', async () => {
+    for (const gratEspecificaTipo of ['gae', 'gas'] as const) {
+        const deductedDefault = entry({ id: 'padrao', dias: { fc2: 30, cj1: 15 } });
+        const deductedTrue = entry({ id: 'com-desconto', dias: { fc2: 30, cj1: 15 }, descontarGratEspecifica: true });
+        const notDeducted = entry({ id: 'sem-desconto', dias: { fc2: 30, cj1: 15 }, descontarGratEspecifica: false });
+        const result = await calculateSubstitution(params({
+            gratEspecificaTipo,
+            substitutionEntries: [deductedDefault, deductedTrue, notDeducted]
+        }));
+        const [rDefault, rTrue, rFalse] = result.entries;
+
+        assert.equal(rDefault.gratificacaoAbatida, true);
+        assert.equal(rTrue.gratificacaoAbatida, true);
+        assert.equal(rFalse.gratificacaoAbatida, false);
+
+        assert.deepEqual(rDefault.funcoesSubstituicaoElegiveis, ['cj1', 'cj2']);
+        assert.deepEqual(rTrue.funcoesSubstituicaoElegiveis, ['cj1', 'cj2']);
+        assert.deepEqual(rFalse.funcoesSubstituicaoElegiveis, ['fc2', 'cj1', 'cj2']);
+
+        // Sem abatimento da GAE/GAS (2100): fc2 (2000 - 1000) * 30/30 = 1000; cj1 (4000 - 1000) * 15/30 = 1500
+        assert.equal(rDefault.total, 450);
+        assert.equal(rTrue.total, 450);
+        assert.equal(rFalse.total, 2500);
+        assert.equal(rFalse.detalhamentoPorFuncao!.find(item => item.funcao === 'fc2')!.baseAbatimento, 1000);
+        assert.equal(rFalse.detalhamentoPorFuncao!.find(item => item.funcao === 'fc2')!.elegivel, true);
+    }
+
+    // Retroativo sem salário na tabela histórica não bloqueia quando descontarGratEspecifica === false
+    const missingSalaryConfig: CourtConfig = {
+        ...historicalConfig,
+        bases: { salario: {}, funcoes: historicalConfig.bases.funcoes }
+    };
+    const retro = await calculateSubstitution(params({
+        competencia: '2026-11',
+        periodo: 2,
+        agencyConfig: missingSalaryConfig,
+        gratEspecificaTipo: 'gas',
+        substitutionEntries: [datedEntry('2026-08-10', '2026-08-14', { descontarGratEspecifica: false })]
+    }));
+    assert.equal(retro.total, 500);
+    assert.equal(retro.entries[0].gratificacaoAbatida, false);
+});
+

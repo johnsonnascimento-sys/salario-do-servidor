@@ -1,3 +1,8 @@
+## Alertas de GAE/GAS e desconto proporcional na substituição — 14/12/2026
+
+- O card de Gratificação Específica exibe alerta sobre a vedação de acumulação com FC/CJ prevista na Lei nº 11.416/2006 (art. 16, § 2º para GAE; art. 17, § 2º, redação dada pela Lei nº 15.285/2025, para GAS com ressalva a unidades de segurança), com destaque adicional quando houver FC/CJ ativa em Dados Básicos.
+- O card de Substituição de Função detecta GAE/GAS marcada, exibe alerta normativo e habilita por card a opção de desconto proporcional da gratificação na diferença da substituição (`descontarGratEspecifica`, marcada por padrão e desmarcável nos casos de exceção legal).
+
 ## Desempenho da calculadora — revisão de 13/12/2026
 
 - A edição da folha evita uma renderização extra por mudança de entrada e preserva o cálculo válido mais recente.

@@ -269,3 +269,56 @@ test('substituição: ajuda normativa, resumo compacto recolhido e resultados an
     assert.doesNotMatch(text(tree!.root), /123,45|113,45/);
     act(() => tree!.unmount());
 });
+
+test('substituição: exibe alerta e opção de desconto proporcional apenas com GAE/GAS ativa e reflete na memória', () => {
+    const noop = () => {};
+    let tree: ReturnType<typeof create>;
+    act(() => {
+        tree = create(<SubstitutionCard entry={empty()} updateEntry={noop} functionKeys={['cj1']} eligibleFunctionKeys={['cj1']}
+            styles={styles} competenciaReferencia="2026-11" gratEspecificaTipo="0" />);
+    });
+    assert.equal(tree!.root.findAllByType('input').some(node => node.props.type === 'checkbox'), false);
+
+    let current = empty();
+    const Wrapper = ({ grat }: { grat: 'gae' | 'gas' }) => {
+        const [entryState, setEntryState] = useState(current);
+        current = entryState;
+        return <SubstitutionCard entry={entryState}
+            updateEntry={(_id, patch) => setEntryState(prev => ({ ...prev, ...patch }))}
+            functionKeys={['cj1']} eligibleFunctionKeys={['cj1']} styles={styles}
+            competenciaReferencia="2026-11" gratEspecificaTipo={grat} />;
+    };
+    act(() => tree!.update(<Wrapper grat="gae" />));
+    const gaeCheckbox = () => tree!.root.findAllByType('input').find(node => node.props.type === 'checkbox')!;
+    assert.equal(gaeCheckbox().props.checked, true);
+    assert.match(text(tree!.root), /art\. 16, § 2º/);
+
+    act(() => tree!.update(<Wrapper grat="gas" />));
+    assert.match(text(tree!.root), /Lei nº 15\.285\/2025/);
+    assert.equal(gaeCheckbox().props.checked, true);
+
+    act(() => gaeCheckbox().props.onChange({ target: { checked: false } }));
+    assert.equal(current.descontarGratEspecifica, false);
+    assert.equal(gaeCheckbox().props.checked, false);
+
+    const snapshot = JSON.parse(JSON.stringify(stripCalculatedFieldsFromCalculatorState({ ...INITIAL_STATE, substitutionEntries: [current] })));
+    const restored = hydrateCalculatorState(snapshot);
+    assert.equal(restored.substitutionEntries[0].descontarGratEspecifica, false);
+
+    const linesNoDeduct = buildPresetGrossLines({
+        instance,
+        state: {
+            ...state,
+            gratEspecificaTipo: 'gas',
+            substitutionCalculatedEntries: [{ ...memory, gratificacaoAbatida: false }]
+        },
+        courtConfig: config,
+        currentTables: { funcoes: { cj1: 2500 } },
+        isNovoAQ: false,
+        noFunctionCode: '0',
+        currentFunctionValue: 1000,
+        gratificacaoEspecificaCalculada: 0
+    });
+    assert.ok(linesNoDeduct.some(line => line.label === 'CJ1 — Base de abatimento (função atual — sem desconto de GAS)'));
+    act(() => tree!.unmount());
+});

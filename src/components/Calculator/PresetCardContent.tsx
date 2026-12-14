@@ -186,6 +186,7 @@ export const PresetCardContent: React.FC<PresetCardContentProps> = ({
                 eligibleFunctionKeys={state.substitutionCalculatedEntries?.find(item => item.id === substitutionEntry.id)?.funcoesSubstituicaoElegiveis}
                 functionDetails={state.substitutionCalculatedEntries?.find(item => item.id === substitutionEntry.id)?.detalhamentoPorFuncao}
                 functionKeys={functionKeys}
+                gratEspecificaTipo={state.gratEspecificaTipo}
                 competenciaReferencia={competenciaReferencia}
                 styles={styles}
             />

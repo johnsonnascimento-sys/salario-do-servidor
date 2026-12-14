@@ -1,6 +1,6 @@
 import { IrEaCompetencias, getDefaultEaCompetencia } from '../IrEaCompetencias';
 import React from 'react';
-import { Minus, Plus } from 'lucide-react';
+import { AlertTriangle, Minus, Plus } from 'lucide-react';
 import { IR_OPTIONS, IR_SUMMARY, TaxAdjustmentPanel, TaxChoices } from '../TaxAdjustmentPanel';
 import type { SubstitutionEntry, SubstitutionPeriod } from '../../../types';
 import type { SubstitutionFunctionDetail } from '../../../types/irEa';
@@ -15,6 +15,7 @@ interface SubstitutionCardProps {
     functionKeys: string[];
     eligibleFunctionKeys?: string[];
     functionDetails?: SubstitutionFunctionDetail[];
+    gratEspecificaTipo?: string;
     calculationReady?: boolean;
     calculationPending?: boolean;
     competenciaReferencia: string;
@@ -23,7 +24,7 @@ interface SubstitutionCardProps {
 
 export const SubstitutionCard: React.FC<SubstitutionCardProps> = ({
     entry, updateEntry, functionKeys, eligibleFunctionKeys = [], functionDetails = [],
-    calculationReady = true, calculationPending = false, competenciaReferencia, styles
+    gratEspecificaTipo, calculationReady = true, calculationPending = false, competenciaReferencia, styles
 }) => {
     const fieldId = React.useId();
     const irRegime = entry.excluirIR ? 'excluir' : entry.isEA ? 'rra' : 'mensal';
@@ -37,6 +38,9 @@ export const SubstitutionCard: React.FC<SubstitutionCardProps> = ({
     const availableFunctions = functionKeys.filter(key => !selectedFunctions.includes(key));
     const canAdd = calculationReady && availableFunctions.some(key => eligibleFunctionKeys.includes(key));
     const hasManualGross = entry.valorBrutoManual !== undefined;
+    const hasGratification = gratEspecificaTipo === 'gae' || gratEspecificaTipo === 'gas';
+    const gratLabel = hasGratification ? gratEspecificaTipo!.toUpperCase() : '';
+    const deductGratification = entry.descontarGratEspecifica !== false;
     const paymentMonth = getCalendarMonthBounds(competenciaReferencia);
     const selections = selectedFunctions.map(key => {
         const period = entry.periodosPorFuncao?.[key];
@@ -79,6 +83,41 @@ export const SubstitutionCard: React.FC<SubstitutionCardProps> = ({
 
     return (
         <div className="space-y-4">
+            {hasGratification && (
+                <div role="note" className="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-3 text-body-xs text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/30 dark:text-amber-200 space-y-2.5">
+                    <div className="flex items-start gap-2 leading-relaxed">
+                        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                        <p>
+                            {gratEspecificaTipo === 'gae' ? (
+                                <>
+                                    <strong>{gratLabel} marcada na simulação:</strong> a Lei nº 11.416/2006 (art. 16, § 2º) veda a percepção da GAE pelo servidor designado para função comissionada (FC) ou nomeado para cargo em comissão (CJ).
+                                </>
+                            ) : (
+                                <>
+                                    <strong>{gratLabel} marcada na simulação:</strong> a Lei nº 11.416/2006 (art. 17, § 2º — Lei nº 15.285/2025) veda a percepção da GAS durante o exercício de FC ou CJ, salvo atribuições de segurança institucional com lotação nas unidades de segurança do Poder Judiciário.
+                                </>
+                            )}
+                        </p>
+                    </div>
+                    <label htmlFor={`${fieldId}-deduct-grat`} className={`${styles.checkboxLabel} pt-1 border-t border-amber-200/80 dark:border-amber-800/60`}>
+                        <input
+                            id={`${fieldId}-deduct-grat`}
+                            type="checkbox"
+                            className={styles.checkbox}
+                            checked={deductGratification}
+                            onChange={event => updateEntry(entry.id, { descontarGratEspecifica: event.target.checked })}
+                        />
+                        <span className="flex-1 space-y-0.5">
+                            <span className="block font-medium text-amber-950 dark:text-amber-100">
+                                Descontar proporcionalmente a {gratLabel} nos dias substituídos de FC/CJ
+                            </span>
+                            <span className="block text-amber-800/90 dark:text-amber-200/80 font-normal">
+                                Quando marcado, a {gratLabel} é abatida da diferença da função substituída proporcionalmente aos dias. Desmarque se houver exceção legal aplicável{gratEspecificaTipo === 'gas' ? ' (ex.: segurança institucional)' : ''}.
+                            </span>
+                        </span>
+                    </label>
+                </div>
+            )}
             <div>
                 <div className="py-3 space-y-2 border-y border-neutral-200 dark:border-neutral-700">
                     <label htmlFor={`${fieldId}-function-select`} className={styles.label}>Selecione a função substituída</label>

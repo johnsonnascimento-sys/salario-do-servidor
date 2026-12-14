@@ -117,6 +117,7 @@ export interface CalculatedSubstitutionEntry {
     isEA: boolean;
     excluirIR: boolean;
     pssIsEA: boolean;
+    gratificacaoAbatida?: boolean;
     funcoesSubstituicaoElegiveis?: string[];
     detalhamentoPorFuncao?: SubstitutionFunctionDetail[];
     totalPorDias?: number;
