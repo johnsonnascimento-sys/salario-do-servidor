@@ -1,5 +1,6 @@
 import type { AnalystC13SalaryConfig, CjfOccupationalConfig, FederalOccupationalConfig, OccupationalPeriod } from '../../types/occupationalPay';
 import type { FederalMaxBasicSalaryReference, GeccConfig } from '../../types/gecc';
+import type { BirthAllowanceConfig, FederalMinBasicSalaryReference } from '../../types/birthAllowance';
 import type { IrTableMetadata } from '../../types/irEa';
 import type { TransportIndemnityConfig } from '../../types/transportIndemnity';
 import type { GaactaRulesConfig } from '../../types/gaacta';
@@ -29,6 +30,7 @@ export interface GlobalConfig {
     rgps_tables?: RgpsTablesConfig;
     constitutional_ceiling_reference?: ConstitutionalCeilingReference;
     federal_max_basic_salary_reference?: FederalMaxBasicSalaryReference;
+    federal_min_basic_salary_reference?: FederalMinBasicSalaryReference;
 }
 
 export interface RgpsTablesConfig {
@@ -140,6 +142,7 @@ export interface PowerConfig {
     analyst_c13_salary?: AnalystC13SalaryConfig;
     pju_occupational_ceiling?: { versions: OccupationalPeriod[] };
     gecc_rules?: GeccConfig;
+    birth_allowance_rules?: BirthAllowanceConfig;
     abate_teto_rules?: AbateTetoRules;
     abate_teto_activation?: AbateTetoActivation;
     commission_rules?: CommissionRulesConfig;

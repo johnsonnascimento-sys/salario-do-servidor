@@ -116,6 +116,8 @@ export const CALCULATED_STATE_KEYS: Array<keyof CalculatedPayrollState> = [
     'licencaBageValor',
     'transporteIndenizacaoValor',
     'transporteIndenizacaoMemory',
+    'auxilioNatalidade',
+    'birthAllowanceMemory',
     'geccValor', 'geccMemory', 'occupationalPayMemory', 'occupationalPayMemories',
     'gaactaValor',
     'gaactaBaseCalculo',
@@ -368,6 +370,9 @@ export const hydrateCalculatorState = (snapshot: unknown, savedRows: PayslipResu
         // Keep invalid days visible for validation; never silently truncate a decimal into a payable day.
         transporteIndenizacaoDias: Number.isFinite(Number(merged.transporteIndenizacaoDias))
             ? Number(merged.transporteIndenizacaoDias) : 0,
+        auxilioNatalidadeAtivo: merged.auxilioNatalidadeAtivo === true,
+        auxilioNatalidadeQtd: Number.isInteger(Number(merged.auxilioNatalidadeQtd)) && Number(merged.auxilioNatalidadeQtd) >= 1
+            ? Number(merged.auxilioNatalidadeQtd) : 1,
         gaactaAtivo: Boolean(merged.gaactaAtivo),
         gaactaRecesso: Boolean(merged.gaactaRecesso),
         gaactaPercentual: Math.max(0, Number(merged.gaactaPercentual) || 0),

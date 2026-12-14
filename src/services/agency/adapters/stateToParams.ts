@@ -202,6 +202,8 @@ export function mapStateToAgencyParams(
         transporteIndenizacaoAtivo: state.transporteIndenizacaoAtivo === true,
         transporteIndenizacaoDias: state.transporteIndenizacaoDias ?? 0,
         transporteIndenizacaoSelecao: state.transporteIndenizacaoSelecao,
+        auxilioNatalidadeAtivo: state.auxilioNatalidadeAtivo === true,
+        auxilioNatalidadeQtd: state.auxilioNatalidadeQtd ?? 1,
         baseLicenca: state.baseLicenca,
         incluirAbonoLicenca: state.incluirAbonoLicenca,
         licencaComposicaoBase: state.licencaComposicaoBase,

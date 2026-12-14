@@ -44,6 +44,9 @@ const sanitizePayload = <T extends Record<string, unknown>>(payload: T) => {
   return Object.fromEntries(Object.entries(payload).filter(([, value]) => value !== undefined)) as Partial<T>;
 };
 
+const isFederalSalaryReferenceKey = (configKey: string) =>
+  configKey === 'federal_max_basic_salary_reference' || configKey === 'federal_min_basic_salary_reference';
+
 export class AdminService {
   static async getAdminAccessStatus(): Promise<boolean> {
     const { data, error } = await supabase.rpc('is_admin_user');
@@ -85,7 +88,7 @@ export class AdminService {
 
   static async upsertGlobalConfig(payload: UpsertGlobalConfigDTO): Promise<GlobalConfig> {
     const configValue = parseJsonIfString(payload.config_value, 'config_value');
-    if (payload.config_key === 'federal_max_basic_salary_reference') {
+    if (isFederalSalaryReferenceKey(payload.config_key)) {
       validateFederalSalaryReference(configValue);
       const { data, error } = await supabase.from('global_config').select('id')
         .eq('config_key', payload.config_key).limit(1);
@@ -109,7 +112,7 @@ export class AdminService {
 
   static async versionGlobalConfig(payload: UpsertGlobalConfigDTO & { previous_id: string }): Promise<void> {
     const configValue = parseJsonIfString(payload.config_value, 'config_value');
-    const isFederalReference = payload.config_key === 'federal_max_basic_salary_reference';
+    const isFederalReference = isFederalSalaryReferenceKey(payload.config_key);
     if (isFederalReference || isPayrollHistoryKey(payload.config_key)) {
       const { data: previous, error } = await supabase.from('global_config')
         .select('config_key,config_value,valid_from,valid_to').eq('id', payload.previous_id).single();

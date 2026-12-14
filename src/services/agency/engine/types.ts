@@ -170,6 +170,8 @@ export interface IAgencyCalculationParams extends ICalculationParams {
     transporteIndenizacaoAtivo?: boolean;
     transporteIndenizacaoDias?: number;
     transporteIndenizacaoSelecao?: CalendarDaySelection;
+    auxilioNatalidadeAtivo?: boolean;
+    auxilioNatalidadeQtd?: number;
     baseLicenca: 'auto' | string;
     incluirAbonoLicenca: boolean;
     licencaComposicaoBase?: LicencaComposicaoBase;

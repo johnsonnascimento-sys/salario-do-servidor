@@ -53,11 +53,11 @@ const fixedEntries = [
     element(CALCULATOR_STEP.discounts, 'abate-teto-card', 'Abate-teto constitucional', ['abate teto', 'teto remuneratório', 'personalizar abate-teto'])
 ];
 
-export const buildCalculatorSearchIndex = (config: Pick<CourtConfig, 'previdenciaComplementar' | 'transportIndemnity' | 'gecc' | 'federalOccupationalPay' | 'dangerPayEnabled' | 'federalDangerPay' | 'hardshipPayEnabled' | 'federalHardshipPay' | 'nightShift'>): SearchEntry[] => {
+export const buildCalculatorSearchIndex = (config: Pick<CourtConfig, 'previdenciaComplementar' | 'transportIndemnity' | 'birthAllowance' | 'gecc' | 'federalOccupationalPay' | 'dangerPayEnabled' | 'federalDangerPay' | 'hardshipPayEnabled' | 'federalHardshipPay' | 'nightShift'>): SearchEntry[] => {
     const sections = CALCULATOR_SECTIONS.map(({ label }, step): SearchEntry => ({
         id: `step-${step}`, label, aliases: sectionAliases[step] ?? [], destination: { kind: 'step', step }
     }));
-    const presets = PRESET_CATALOG.filter(item => (item.id !== 'indenizacao_transporte' || config.transportIndemnity?.enabled) && (item.id !== 'gecc' || config.gecc?.enabled) &&
+    const presets = PRESET_CATALOG.filter(item => (item.id !== 'indenizacao_transporte' || config.transportIndemnity?.enabled) && (item.id !== 'auxilio_natalidade' || config.birthAllowance?.enabled) && (item.id !== 'gecc' || config.gecc?.enabled) &&
         (item.id !== 'insalubridade' || config.federalOccupationalPay?.versions?.length) &&
         (item.id !== 'periculosidade' || isDangerPayEnabled(config)) &&
         (item.id !== 'penosidade' || isHardshipPayEnabled(config)) &&

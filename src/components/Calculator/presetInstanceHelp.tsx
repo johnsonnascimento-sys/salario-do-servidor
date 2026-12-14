@@ -62,6 +62,11 @@ export const getPresetHeaderInfo = (
         title: 'Gratificação por Encargo de Curso ou Concurso',
         normBadge: caps.gecc.normBadge,
       };
+    case 'auxilio_natalidade':
+      return {
+        title: 'Auxílio-Natalidade',
+        normBadge: caps.birthAllowance.normBadge,
+      };
     case 'indenizacao_transporte':
       return {
         title: 'Indenização de Transporte',
@@ -144,6 +149,17 @@ export const buildPresetHelpContent = (
           </>
         ) : presetId === 'gecc' ? (
           <p className="mt-2">A GECC remunera atividades eventuais de curso ou concurso conforme o regulamento vigente para o órgão, integrando a base do IR sem incidência previdenciária.</p>
+        ) : presetId === 'auxilio_natalidade' ? (
+          caps.birthAllowance.normativeProfile === 'stm' ? (
+            <>
+              <span className="mt-2 block">O auxílio-natalidade é devido à servidora ativa titular de cargo efetivo ou à servidora aposentada em cargo efetivo por motivo de nascimento de filho(a), inclusive natimorto, ou adoção, em quantia equivalente ao menor vencimento do serviço público (art. 17 do Ato Normativo STM nº 613/2023).</span>
+              <span className="mt-2 block">No caso de parto ou adoção múltipla, o valor é acrescido de 50% por nascituro excedente (100% pelo 1º e +50% para cada adicional). O valor oficial é o vigente na data de nascimento (§ 1º).</span>
+              <span className="mt-2 block">Caso a parturiente ou adotante não seja servidora pública federal, distrital, estadual ou municipal, o auxílio será pago ao genitor ou adotante titular de cargo efetivo ou aposentado em cargo efetivo (§ 3º). No caso de adoção monoparental, é devido ao adotante (§ 4º).</span>
+              <span className="mt-2 block">Documentos imprescindíveis (art. 18): certidão de nascimento, termo de guarda ou sentença de adoção, declaração de que a parturiente não é servidora pública (quando aplicável) e atestado médico no caso de natimorto.</span>
+            </>
+          ) : (
+            <p className="mt-2">O auxílio-natalidade corresponde ao menor vencimento do serviço público, com acréscimo de 50% por nascituro em parto múltiplo, isento de IR e PSS (art. 196 da Lei nº 8.112/1990).</p>
+          )
         ) : presetId === 'ferias' ? (
           <>
             <span className="mt-2 block">O adicional de 1/3 de férias corresponde a um terço da remuneração de referência do servidor no período de usufruto (art. 7º, XVII, da CF/88 c/c art. 76 da Lei nº 8.112/1990).</span>

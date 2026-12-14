@@ -124,6 +124,8 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
     const transportIndemnityEnabled = Boolean(courtConfig.transportIndemnity?.enabled) &&
         (!state.commissionProfile || (allowTransportIndemnityAdHoc && state.commissionProfile.transportIndemnityAdHoc === true));
 
+    const birthAllowanceEnabled = Boolean(courtConfig.birthAllowance?.enabled);
+
     const {
         enabledPresets,
         movePreset,
@@ -144,6 +146,7 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
         updateSubstDays,
         functionKeys,
         transportIndemnityEnabled,
+        birthAllowanceEnabled,
         dangerPayEnabled: !state.commissionProfile && isDangerPayEnabled(courtConfig),
         hardshipPayEnabled: isHardshipPayEnabled(courtConfig),
         nightShiftEnabled: Boolean(courtConfig.nightShift?.enabled)
@@ -386,6 +389,7 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
                 baseVencimento={baseVencimento}
                 calculationReady={calculationReady}
                 transportIndemnityEnabled={transportIndemnityEnabled}
+                birthAllowanceEnabled={birthAllowanceEnabled}
                 enabledPresets={enabledPresets}
                 visiblePresets={visiblePresets}
                 otherRubrics={otherRubrics}

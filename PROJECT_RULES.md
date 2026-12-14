@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 11/12/2026 17:00
+Atualizado em: 14/12/2026 17:45
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -91,6 +91,7 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 | [Periculosidade](src/docs/regras/PERICULOSIDADE.md) | Adicional na folha mensal, base, incompatibilidades e incidências. |
 | [Penosidade](src/docs/regras/PENOSIDADE.md) | Adicional de atividade penosa no CJF, base por vínculo e não incidência de PSS. |
 | [Gratificação por encargo de curso ou concurso](src/docs/regras/GECC.md) | Cálculo, configuração e incidências da GECC. |
+| [Auxílio-Natalidade](src/docs/regras/AUXILIO_NATALIDADE.md) | Cálculo, menor vencimento básico federal, nascituros múltiplos e incidências do auxílio-natalidade. |
 
 ### 4.0 Navegação por páginas
 

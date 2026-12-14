@@ -98,6 +98,8 @@ export const mapCalculationResult = (
         licencaBageValor: bd.licencaCompensatoriaBage || 0,
         transporteIndenizacaoValor: bd.transporteIndenizacaoValor || 0,
         transporteIndenizacaoMemory: bd.transporteIndenizacaoMemory,
+        auxilioNatalidade: bd.auxilioNatalidade || 0,
+        birthAllowanceMemory: bd.birthAllowanceMemory,
         occupationalPayMemory: bd.occupationalPayMemory,
         occupationalPayMemories: bd.occupationalPayMemories,
         geccValor: bd.geccValor || 0, geccMemory: bd.geccMemory,

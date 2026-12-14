@@ -83,6 +83,11 @@ export interface GeccCapabilitiesConfig {
   normBadge?: string;
 }
 
+export interface BirthAllowanceCapabilitiesConfig {
+  normativeProfile?: NormativeProfileId;
+  normBadge?: string;
+}
+
 export interface BenefitsCapabilitiesConfig {
   normativeProfile?: 'stm' | 'cjf' | 'pju_generic' | 'generic';
   showPjuJointOrdinances?: boolean;
@@ -105,6 +110,7 @@ export interface OrgCapabilities {
   specialCompensation?: SpecialCompensationCapabilitiesConfig;
   occupationalPay?: OccupationalPayCapabilitiesConfig;
   gecc?: GeccCapabilitiesConfig;
+  birthAllowance?: BirthAllowanceCapabilitiesConfig;
   benefits?: BenefitsCapabilitiesConfig;
   personalAdvantages?: PersonalAdvantagesCapabilitiesConfig;
   abateTeto?: AbateTetoCapabilitiesConfig;
@@ -161,6 +167,10 @@ export interface ResolvedOrgCapabilities {
     dangerPayNormativeProfile: 'cjf' | 'generic';
   };
   gecc: {
+    normativeProfile: NormativeProfileId;
+    normBadge: string;
+  };
+  birthAllowance: {
     normativeProfile: NormativeProfileId;
     normBadge: string;
   };

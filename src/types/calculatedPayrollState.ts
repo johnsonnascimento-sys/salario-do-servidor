@@ -92,6 +92,8 @@ export type CalculatedPayrollState = Pick<
   | 'licencaBageValor'
   | 'transporteIndenizacaoValor'
   | 'transporteIndenizacaoMemory'
+  | 'auxilioNatalidade'
+  | 'birthAllowanceMemory'
   | 'geccValor'
   | 'geccMemory'
   | 'occupationalPayMemory'

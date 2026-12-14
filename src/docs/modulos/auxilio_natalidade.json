@@ -1,0 +1,36 @@
+{
+  "id": "auxilio_natalidade",
+  "presets": ["auxilio_natalidade"],
+  "steps": [],
+  "card": {
+    "files": ["src/components/Calculator/cards/BirthAllowanceCard.tsx"],
+    "entry": "src/components/Calculator/PresetCardContent.tsx"
+  },
+  "engine": {
+    "files": ["src/services/agency/engine/modules/birthAllowanceCalculations.ts"],
+    "entry": "src/services/agency/engine/AgencyCalculationEngine.ts"
+  },
+  "configuration": {
+    "layers": ["global", "org"],
+    "files": [
+      "src/services/config/mapEffectiveConfig.ts",
+      "supabase/migrations/20261214174000_birth_allowance_jmu.sql"
+    ]
+  },
+  "state": [
+    "src/types/birthAllowance.ts",
+    "src/components/Calculator/hooks/useDynamicPresetInstances.ts",
+    "src/services/agency/adapters/stateToParams.ts",
+    "src/utils/calculatorState.ts"
+  ],
+  "result": [
+    "src/components/Calculator/presetGrossLines.ts",
+    "src/hooks/calculator/useCalculatorResults.ts",
+    "src/services/exportService.ts"
+  ],
+  "rule": "src/docs/regras/AUXILIO_NATALIDADE.md",
+  "tests": [
+    "tests/birthAllowance.test.ts",
+    "tests/birthAllowanceCard.test.tsx"
+  ]
+}

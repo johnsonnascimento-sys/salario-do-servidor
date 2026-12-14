@@ -29,6 +29,7 @@ const SINGLE_INSTANCE_CREDIT_PRESETS: readonly PredefinedRubricId[] = [
     'decimo',
     'diarias',
     'indenizacao_transporte',
+    'auxilio_natalidade',
 ];
 
 const formatCompetenceTag = (mesRef: string, anoRef: number): string | null => {

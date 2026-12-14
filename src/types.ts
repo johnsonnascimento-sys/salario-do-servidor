@@ -22,4 +22,10 @@ export type {
   NightShiftResult
 } from './types/nightShift';
 export type { GaactaRulesConfig } from './types/gaacta';
+export type {
+  FederalMinBasicSalaryReference,
+  BirthAllowanceRuleVersion,
+  BirthAllowanceConfig,
+  BirthAllowanceMemory
+} from './types/birthAllowance';
 export type { TransportIndemnityConfig, TransportIndemnityMemory } from './types/transportIndemnity';

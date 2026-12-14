@@ -14,6 +14,7 @@ interface PresetControlsSectionProps {
     instanceCount: number;
     enabledPresets: PresetInstance[];
     transportIndemnityEnabled: boolean;
+    birthAllowanceEnabled?: boolean;
     geccEnabled?: boolean;
     occupationalPayEnabled?: boolean;
     dangerPayEnabled?: boolean;
@@ -34,7 +35,7 @@ const actionClass = 'inline-flex min-h-11 items-center justify-center gap-1.5 ro
 const secondaryActionClass = 'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-3.5 py-2 text-body-xs font-semibold text-neutral-700 transition-colors hover:border-brand-blue/40 hover:bg-neutral-50 hover:text-brand-blue dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:border-brand-sky/40 dark:hover:text-brand-sky';
 
 export const PresetControlsSection: React.FC<PresetControlsSectionProps> = ({
-    mode, instanceCount, enabledPresets, transportIndemnityEnabled, geccEnabled, occupationalPayEnabled, dangerPayEnabled, hardshipPayEnabled, nightShiftEnabled, searchDestination, onSearchFallback,
+    mode, instanceCount, enabledPresets, transportIndemnityEnabled, birthAllowanceEnabled = false, geccEnabled, occupationalPayEnabled, dangerPayEnabled, hardshipPayEnabled, nightShiftEnabled, searchDestination, onSearchFallback,
     includePreset, addRubrica, onEditCard, children
 }) => {
     const id = useId();
@@ -57,12 +58,13 @@ export const PresetControlsSection: React.FC<PresetControlsSectionProps> = ({
     const catalog = useMemo(() => PRESET_CATALOG.filter(item =>
         (item.category === 'descontos') === !credit &&
         (item.id !== 'indenizacao_transporte' || transportIndemnityEnabled) &&
+        (item.id !== 'auxilio_natalidade' || birthAllowanceEnabled) &&
         (item.id !== 'gecc' || geccEnabled) &&
         (item.id !== 'insalubridade' || occupationalPayEnabled) &&
         (item.id !== 'periculosidade' || dangerPayEnabled) &&
         (item.id !== 'penosidade' || hardshipPayEnabled) &&
         (item.id !== 'adicional_noturno' || nightShiftEnabled)
-    ), [credit, transportIndemnityEnabled, geccEnabled, occupationalPayEnabled, dangerPayEnabled, hardshipPayEnabled, nightShiftEnabled]);
+    ), [credit, transportIndemnityEnabled, birthAllowanceEnabled, geccEnabled, occupationalPayEnabled, dangerPayEnabled, hardshipPayEnabled, nightShiftEnabled]);
     const quickSuggestions = useMemo(() => {
         const preferred = PREFERRED_QUICK_IDS
             .map(presetId => catalog.find(item => item.id === presetId))

@@ -130,6 +130,12 @@ export const resolveOrgCapabilities = (
         ? 'ATN STM nº 31/2011, alterado pelo ATN STM nº 37/2013'
         : 'Decreto nº 11.069/2022 / Regulamento do órgão');
 
+  const birthAllowanceNormProfile = caps?.birthAllowance?.normativeProfile ?? 'generic';
+  const birthAllowanceNormBadge = caps?.birthAllowance?.normBadge
+    ?? (birthAllowanceNormProfile === 'stm'
+      ? 'Ato Normativo STM nº 613/2023, art. 17'
+      : 'Lei nº 8.112/1990, art. 196');
+
   return {
     dailies,
     overtime: {
@@ -200,6 +206,10 @@ export const resolveOrgCapabilities = (
     gecc: {
       normativeProfile: geccNormProfile,
       normBadge: geccNormBadge,
+    },
+    birthAllowance: {
+      normativeProfile: birthAllowanceNormProfile,
+      normBadge: birthAllowanceNormBadge,
     },
     benefits: {
       normativeProfile: caps?.benefits?.normativeProfile ?? (powerName === 'PJU' ? 'pju_generic' : 'generic'),

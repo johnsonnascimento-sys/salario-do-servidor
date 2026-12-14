@@ -68,6 +68,10 @@
         "normativeProfile": "stm",
         "normBadge": "ATN STM nº 31/2011, alterado pelo ATN STM nº 37/2013"
       },
+      "birthAllowance": {
+        "normativeProfile": "stm",
+        "normBadge": "Ato Normativo STM nº 613/2023, art. 17"
+      },
       "benefits": {
         "normativeProfile": "stm",
         "showPjuJointOrdinances": true,

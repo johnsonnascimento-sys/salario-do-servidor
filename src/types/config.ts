@@ -2,6 +2,7 @@ import type { IrTableMetadata } from './irEa';
 import type { TransportIndemnityConfig } from './transportIndemnity';
 import type { AnalystC13SalaryConfig, CjfOccupationalConfig, FederalOccupationalConfig, OccupationalPeriod } from './occupationalPay';
 import type { FederalMaxBasicSalaryReference, GeccConfig } from './gecc';
+import type { BirthAllowanceConfig, FederalMinBasicSalaryReference } from './birthAllowance';
 import type { NightShiftConfig } from './nightShift';
 import type { GaactaRulesConfig } from './gaacta';
 import type { AbateTetoActivation, AbateTetoRules, ConstitutionalCeilingReference, ConstitutionalCeilingSubcapConfig } from './constitutionalCeiling';
@@ -219,6 +220,7 @@ export interface CourtConfig {
   dailies?: DailiesConfig;
   transportIndemnity?: TransportIndemnityConfig;
   gecc?: GeccConfig;
+  birthAllowance?: BirthAllowanceConfig;
   federalOccupationalPay?: FederalOccupationalConfig;
   federalDangerPay?: FederalOccupationalConfig<'danger'>;
   dangerPayEnabled?: boolean;
@@ -229,6 +231,7 @@ export interface CourtConfig {
   analystC13Salary?: AnalystC13SalaryConfig;
   pjuOccupationalCeiling?: { versions: OccupationalPeriod[] };
   federalMaxBasicSalaryReference?: FederalMaxBasicSalaryReference;
+  federalMinBasicSalaryReference?: FederalMinBasicSalaryReference;
   compensatoryLeaveRules?: CompensatoryLeaveRules;
   gaactaRules?: GaactaRulesConfig;
   payrollRules?: PayrollRulesConfig;

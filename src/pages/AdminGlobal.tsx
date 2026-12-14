@@ -93,9 +93,13 @@ export default function AdminGlobal() {
             </div>
 
             <ConfigVersionDateField previous={editing} value={versionDate} onChange={setVersionDate} />
-            {editing.config_key === 'federal_max_basic_salary_reference' && (
+            {(editing.config_key === 'federal_max_basic_salary_reference' ||
+              editing.config_key === 'federal_min_basic_salary_reference') && (
               <p className="mb-3 text-body-xs text-gray-600">
-                Maior vencimento básico federal: mantenha as versões anteriores em versions, encerre a vigência anterior
+                {editing.config_key === 'federal_min_basic_salary_reference'
+                  ? 'Menor vencimento básico federal (Auxílio-Natalidade): '
+                  : 'Maior vencimento básico federal (GECC): '}
+                mantenha as versões anteriores em versions, encerre a vigência anterior
                 em valid_to e acrescente o novo valor com valid_from, amount e source. A data de efeitos do valor é
                 independente da data desta versão administrativa; não use a data de assinatura como publicação.
               </p>

@@ -92,6 +92,7 @@ export function buildCalculatorResultRows(effectiveState: CalculatorState, court
     if (geccMonthly > 0) rows.push({ label: 'GRATIFICAÇÃO POR ENCARGO DE CURSO OU CONCURSO', value: geccMonthly, type: 'C' });
     if (geccRra > 0) rows.push({ label: 'GRATIFICAÇÃO POR ENCARGO DE CURSO OU CONCURSO (RRA)', value: geccRra, type: 'C' });
     if (effectiveState.transporteIndenizacaoValor > 0) rows.push({ label: 'INDENIZAÇÃO DE TRANSPORTE', value: effectiveState.transporteIndenizacaoValor, type: 'C' });
+    if (effectiveState.auxilioNatalidade > 0) rows.push({ label: 'AUXÍLIO-NATALIDADE', value: effectiveState.auxilioNatalidade, type: 'C' });
     if (effectiveState.licencaValor > 0) rows.push({ label: 'INDENIZAÇÃO LICENÇA COMPENSATÓRIA — CUMULAÇÃO DE ACERVO', value: effectiveState.licencaValor, type: 'C' });
     if ((effectiveState.licencaBageValor ?? 0) > 0) rows.push({ label: 'INDENIZAÇÃO LICENÇA COMPENSATÓRIA — BAGÉ (RES. 366/2025)', value: effectiveState.licencaBageValor!, type: 'C' });
     if (effectiveState.gaactaValor > 0) rows.push({ label: 'INDENIZAÇÃO- GRAT AT ALTA COMPLEX TEC ADM (GAACTA) - EC', value: effectiveState.gaactaValor, type: 'C' });

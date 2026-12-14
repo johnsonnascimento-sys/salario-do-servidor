@@ -11,6 +11,7 @@ import { OccupationalPayCard } from './cards/OccupationalPayCard';
 import { DangerPayCard } from './cards/DangerPayCard';
 import { HardshipPayCard } from './cards/HardshipPayCard';
 import { GeccCard } from './cards/GeccCard';
+import { BirthAllowanceCard } from './cards/BirthAllowanceCard';
 import { DailiesCard } from './cards/DailiesCard';
 import { PensaoAlimenticiaCard } from './cards/PensaoAlimenticiaCard';
 import { SimplePresetFields } from './SimplePresetFields';
@@ -106,6 +107,10 @@ export const PresetCardContent: React.FC<PresetCardContentProps> = ({
 
     if (presetId === 'indenizacao_transporte') {
         return <TransportIndemnityCard state={state} update={update} styles={styles} competenciaReferencia={competenciaReferencia} courtConfig={courtConfig} />;
+    }
+
+    if (presetId === 'auxilio_natalidade') {
+        return <BirthAllowanceCard state={state} update={update} styles={styles} courtConfig={courtConfig} competenciaReferencia={competenciaReferencia} />;
     }
 
     if (presetId === 'ferias') {

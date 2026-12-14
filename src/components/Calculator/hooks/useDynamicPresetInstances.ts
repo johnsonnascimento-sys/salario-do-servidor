@@ -28,6 +28,7 @@ interface UseDynamicPresetInstancesParams {
     updateSubstDays: (key: string, days: number) => void;
     functionKeys: string[];
     transportIndemnityEnabled: boolean;
+    birthAllowanceEnabled?: boolean;
     dangerPayEnabled?: boolean;
     hardshipPayEnabled?: boolean;
     nightShiftEnabled?: boolean;
@@ -40,6 +41,7 @@ export const useDynamicPresetInstances = ({
     updateSubstDays,
     functionKeys,
     transportIndemnityEnabled,
+    birthAllowanceEnabled = false,
     dangerPayEnabled = false,
     hardshipPayEnabled = false,
     nightShiftEnabled = false
@@ -56,6 +58,7 @@ export const useDynamicPresetInstances = ({
     );
     const availablePresets = PREDEFINED_OPTIONS.filter(
         option => (option.id !== 'indenizacao_transporte' || transportIndemnityEnabled) &&
+            (option.id !== 'auxilio_natalidade' || birthAllowanceEnabled) &&
             (option.id !== 'periculosidade' || dangerPayEnabled) &&
             (option.id !== 'penosidade' || hardshipPayEnabled) &&
             (option.id !== 'adicional_noturno' || nightShiftEnabled) &&
@@ -67,7 +70,7 @@ export const useDynamicPresetInstances = ({
         if (!availablePresets.some(option => option.id === selectedPreset)) {
             setSelectedPreset(availablePresets[0]?.id || '');
         }
-    }, [enabledPresets, transportIndemnityEnabled, dangerPayEnabled, hardshipPayEnabled, nightShiftEnabled, selectedPreset]);
+    }, [enabledPresets, transportIndemnityEnabled, birthAllowanceEnabled, dangerPayEnabled, hardshipPayEnabled, nightShiftEnabled, selectedPreset]);
 
     usePresetEntrySync({ state, enabledPresets, setEnabledPresets, update });
 
@@ -87,6 +90,7 @@ export const useDynamicPresetInstances = ({
         const preset = targetPreset || selectedPreset;
         if (!preset || !isCatalogPreset(preset)) return;
         if (preset === 'indenizacao_transporte' && !transportIndemnityEnabled) return;
+        if (preset === 'auxilio_natalidade' && !birthAllowanceEnabled) return;
         if (preset === 'periculosidade' && !dangerPayEnabled) return;
         if (preset === 'penosidade' && !hardshipPayEnabled) return;
         if (preset === 'adicional_noturno' && !nightShiftEnabled) return;
@@ -155,6 +159,10 @@ export const useDynamicPresetInstances = ({
         }
         if (preset === 'indenizacao_transporte') {
             update('transporteIndenizacaoAtivo', true);
+        }
+        if (preset === 'auxilio_natalidade') {
+            update('auxilioNatalidadeAtivo', true);
+            update('auxilioNatalidadeQtd', Math.max(1, Math.floor(Number(state.auxilioNatalidadeQtd) || 1)));
         }
         if (preset === 'pensao') {
             update('pensaoAlimenticiaAtiva', true);

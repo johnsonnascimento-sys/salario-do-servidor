@@ -61,6 +61,7 @@ export const ALLOWED_ORG_CAPABILITY_SECTIONS = [
   'specialCompensation',
   'occupationalPay',
   'gecc',
+  'birthAllowance',
   'benefits',
   'personalAdvantages',
   'abateTeto',
@@ -264,6 +265,19 @@ export function validateOrgCapabilities(capabilities, label = 'configuration.org
         'normativeProfile',
         ALLOWED_NORM_PROFILES,
         `${label}.gecc`,
+        errors
+      );
+    }
+  }
+  if (capabilities.birthAllowance !== undefined) {
+    if (!isPlainObject(capabilities.birthAllowance)) {
+      errors.push(`${label}.birthAllowance deve ser um objeto JSON`);
+    } else {
+      validateEnumField(
+        capabilities.birthAllowance,
+        'normativeProfile',
+        ALLOWED_NORM_PROFILES,
+        `${label}.birthAllowance`,
         errors
       );
     }

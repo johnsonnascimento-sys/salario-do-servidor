@@ -4,6 +4,7 @@ import type { PensionMemory, PensionParticipation, PensionRetroEntry } from './p
 import type { TransportIndemnityMemory } from './transportIndemnity';
 import type { OccupationalPayEntry, OccupationalPayInput, OccupationalPayMemory } from './occupationalPay';
 import type { GeccEntry, GeccMemory } from './gecc';
+import type { BirthAllowanceMemory } from './birthAllowance';
 import type { CalculatedNightShiftEntry, NightShiftEntry } from './nightShift';
 import type { AbateTetoMemory } from './constitutionalCeiling';
 import type { LicencaBageState, LicencaComposicaoBase } from './licenca';
@@ -127,6 +128,10 @@ export interface CalculatorState extends GaactaCalculatorState, AlimonyCalculato
   transporteIndenizacaoSelecao?: CalendarDaySelection;
   transporteIndenizacaoValor: number;
   transporteIndenizacaoMemory?: TransportIndemnityMemory;
+  auxilioNatalidadeAtivo: boolean;
+  auxilioNatalidadeQtd: number;
+  auxilioNatalidade: number;
+  birthAllowanceMemory?: BirthAllowanceMemory;
   geccEntries?: GeccEntry[];
   occupationalPay?: OccupationalPayInput;
   occupationalPayEntries?: OccupationalPayEntry[];

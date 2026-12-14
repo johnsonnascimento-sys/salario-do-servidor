@@ -21,6 +21,7 @@ export type PredefinedRubricId =
     | 'aux_transporte'
     | 'diarias'
     | 'indenizacao_transporte'
+    | 'auxilio_natalidade'
     | 'pensao';
 
 export interface PresetGrossLine {
@@ -53,6 +54,7 @@ export const PREDEFINED_OPTIONS: Array<{ id: PredefinedRubricId; label: string }
     { id: 'gaacta', label: 'Gratificação por Atividades de Alta Complexidade (GAACTA)' },
     { id: 'hora_extra', label: 'Horas Extras' },
     { id: 'adicional_noturno', label: 'Adicional Noturno' },
+    { id: 'auxilio_natalidade', label: 'Auxílio-Natalidade' },
     { id: 'indenizacao_transporte', label: 'Indenização de Transporte' },
     { id: 'licenca', label: 'Licenca Compensatoria' },
     { id: 'pensao', label: 'Pensão Alimentícia' },
@@ -139,6 +141,13 @@ export const PRESET_CATALOG: PresetCatalogItem[] = [
         description: 'Diligências externas',
         category: 'indenizacoes',
         tags: ['indenizacao', 'transporte', 'oficial de justica', 'mandados', 'diligencias', 'jmu', 'cjf']
+    },
+    {
+        id: 'auxilio_natalidade',
+        label: 'Auxílio-Natalidade',
+        description: 'Nascimento, adoção ou natimorto',
+        category: 'indenizacoes',
+        tags: ['auxilio natalidade', 'natalidade', 'nascimento', 'adocao', 'natimorto', 'gemeos', 'nascituro', 'menor vencimento']
     },
     {
         id: 'pensao',
@@ -333,6 +342,8 @@ export const hasPresetValue = (presetId: PredefinedRubricId, state: CalculatorSt
             return state.licencaDias > 0;
         case 'indenizacao_transporte':
             return Boolean(state.transporteIndenizacaoAtivo);
+        case 'auxilio_natalidade':
+            return Boolean(state.auxilioNatalidadeAtivo);
         case 'diarias':
             // No modo por datas, a quantidade é derivada pelo motor e pode
             // permanecer zerada na entrada salva. Mesmo uma data incompleta

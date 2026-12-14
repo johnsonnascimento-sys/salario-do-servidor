@@ -39,6 +39,22 @@ const geccAuditRows = (state: CalculatorState): string[][] => {
     ]).concat(memory.warnings.map(warning => ['Aviso', warning]));
 };
 
+const birthAllowanceAuditRows = (state: CalculatorState): string[][] => {
+    const memory = state.birthAllowanceMemory;
+    if (!memory || memory.status !== 'ready' || memory.amount <= 0) return [];
+    return [
+        ['Competência de referência da simulação', memory.competence.split('-').reverse().join('/')],
+        ['Número de nascituros / adotandos', String(memory.childrenCount)],
+        ['Menor vencimento básico federal', formatCurrency(memory.referenceAmount)],
+        ...(memory.childrenCount > 1 ? [['Acréscimo parto/adoção múltipla', `${memory.additionalChildPercent}% × ${memory.childrenCount - 1} (${Math.round(memory.multiplier * 100)}%)`]] : []),
+        ['Valor apurado a receber', formatCurrency(memory.amount)],
+        ['Incidências', 'Isento de IR, sem PSS, sem Funpresp e fora do teto remuneratório'],
+        ['Fonte da regra', memory.ruleSource],
+        ['Fonte do vencimento de referência', memory.referenceSource],
+        ...memory.warnings.map(warning => ['Aviso', warning]),
+    ];
+};
+
 const transportMonthlyRows = (months: NonNullable<TransportIndemnityMemory['months']>) => months.flatMap(month => {
     const label = (month.serviceCompetence ?? month.competence).split('-').reverse().join('/');
     return [
@@ -234,6 +250,13 @@ export const exportToPDF = (
         autoTable(doc, { head: [['Campo', 'Valor']], body: geccRows,
             startY: 24, theme: 'grid', styles: { fontSize: 8 }, margin: { bottom: 20 } });
     }
+    const birthAllowanceRows = birthAllowanceAuditRows(state);
+    if (birthAllowanceRows.length) {
+        doc.addPage(); doc.setFontSize(12); doc.setTextColor(0);
+        doc.text('Memória do Auxílio-Natalidade', 14, 18);
+        autoTable(doc, { head: [['Campo', 'Valor']], body: birthAllowanceRows,
+            startY: 24, theme: 'grid', styles: { fontSize: 8 }, margin: { bottom: 20 } });
+    }
     const thirteenthRows = thirteenthAuditRows(state);
     if (thirteenthRows.length > 0) {
         doc.addPage(); doc.setFontSize(12); doc.setTextColor(0);
@@ -355,6 +378,10 @@ export const exportToExcel = (
     const geccRows = geccAuditRows(state);
     if (geccRows.length) {
         sheets.push({ name: 'Memória GECC', rows: [['Campo', 'Valor'], ...geccRows], colWidths: [45, 75] });
+    }
+    const birthAllowanceRows = birthAllowanceAuditRows(state);
+    if (birthAllowanceRows.length) {
+        sheets.push({ name: 'Memória Auxílio-Natalidade', rows: [['Campo', 'Valor'], ...birthAllowanceRows], colWidths: [45, 75] });
     }
     const thirteenthRows = thirteenthAuditRows(state);
     if (thirteenthRows.length > 0) {

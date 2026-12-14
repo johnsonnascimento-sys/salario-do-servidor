@@ -360,6 +360,24 @@ export const buildPresetGrossLines = ({
             );
             return lines;
         }
+        case 'auxilio_natalidade': {
+            const memory = state.birthAllowanceMemory;
+            if (!memory || memory.status !== 'ready') return [{ label: 'Apuração pendente', value: 0, displayValue: '—' }];
+            const lines: PresetGrossLine[] = [
+                { label: 'Menor vencimento básico federal', value: memory.referenceAmount },
+            ];
+            if (memory.childrenCount > 1) {
+                lines.push({
+                    label: `Acréscimo parto/adoção múltipla (${memory.additionalChildPercent}% × ${memory.childrenCount - 1})`,
+                    value: roundCurrency(memory.amount - memory.referenceAmount),
+                });
+            }
+            lines.push(
+                { label: 'Incidências', value: 0, displayValue: 'Isento (IR, PSS, Funpresp e Teto)' },
+                { label: 'Valor a receber', value: memory.amount, cardAmount: 'net' }
+            );
+            return lines;
+        }
         case 'diarias':
             return buildDailiesGrossLines(state, courtConfig);
         case 'gaacta': {

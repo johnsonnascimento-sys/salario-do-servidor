@@ -1,3 +1,8 @@
+## Auxílio-Natalidade na JMU e referência global do menor vencimento — 14/12/2026
+
+- Adicionado o registro global versionado `federal_min_basic_salary_reference` em `global_config` (com validação e preservação de histórico em `AdminService` e `AdminGlobal`), contemplando as competências a partir de `2023-05` com o valor oficial de R$ 718,58 (**Portaria SGPRT/MGI nº 2.100/2023**, art. 2º, de 01/05/2023 a 31/03/2026; e **Portaria SGP/MGI nº 3.887/2026**, arts. 2º e 4º, a partir de 01/04/2026).
+- Habilitado o módulo data-driven `birth_allowance_rules` na JMU (**Ato Normativo STM nº 613/2023**, art. 17 e §§ 1º a 4º), com card em Créditos Eventuais no padrão do contador de Dependentes para IR (mínimo 1 nascituro e acréscimo de 50% por nascituro excedente em parto/adoção múltipla), isenção de IR/PSS/Funpresp, exclusão do teto remuneratório e memória nas exportações PDF/Excel.
+
 ## Alertas de GAE/GAS e desconto proporcional na substituição — 14/12/2026
 
 - O card de Gratificação Específica exibe alerta na frente do card quando houver FC/CJ ativa em Dados Básicos e mantém no ícone de ajuda a regra de vedação de acumulação prevista na Lei nº 11.416/2006 (art. 16, § 2º para GAE; art. 17, § 2º, redação dada pela Lei nº 15.285/2025, para GAS com ressalva a unidades de segurança).

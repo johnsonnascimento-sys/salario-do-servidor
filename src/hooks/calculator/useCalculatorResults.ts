@@ -91,6 +91,7 @@ export const useCalculatorResults = (
             empty.occupationalPayMemories = completed.state.occupationalPayMemories;
         }
         if (completed?.state.geccMemory?.status === 'pending') empty.geccMemory = completed.state.geccMemory;
+        if (completed?.state.birthAllowanceMemory?.status === 'pending') empty.birthAllowanceMemory = completed.state.birthAllowanceMemory;
         if (calculationStatus === 'ceiling_pending' && completed) {
             empty.abateTetoMemory = completed.state.abateTetoMemory;
         }
@@ -134,6 +135,11 @@ export const useCalculatorResults = (
                 if (bd.geccMemory?.status === 'pending') {
                     setCompleted({ token: inputToken, pensionContexts, error: bd.geccMemory.reason || 'Revise as atividades de curso ou concurso.',
                         state: { ...getEmptyCalculatedPayrollState(), geccMemory: bd.geccMemory } });
+                    return;
+                }
+                if (bd.birthAllowanceMemory?.status === 'pending') {
+                    setCompleted({ token: inputToken, pensionContexts, error: bd.birthAllowanceMemory.reason || 'Revise os parâmetros do Auxílio-Natalidade.',
+                        state: { ...getEmptyCalculatedPayrollState(), birthAllowanceMemory: bd.birthAllowanceMemory } });
                     return;
                 }
                 const abateTetoMemory = bd.abateTeto as AbateTetoMemory | undefined;

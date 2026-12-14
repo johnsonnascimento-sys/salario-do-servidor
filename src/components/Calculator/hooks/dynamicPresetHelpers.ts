@@ -258,6 +258,10 @@ export const clearPresetFields = (
             update('transporteIndenizacaoDias', 0);
             update('transporteIndenizacaoSelecao', undefined);
             break;
+        case 'auxilio_natalidade':
+            update('auxilioNatalidadeAtivo', false);
+            update('auxilioNatalidadeQtd', 1);
+            break;
         case 'diarias':
             update('diariasQtd', 0);
             update('diariasEmbarque', 'nenhum');
