@@ -3,6 +3,7 @@ import test from 'node:test';
 import React from 'react';
 import { act, create, type ReactTestInstance } from 'react-test-renderer';
 import { GratificationCard } from '../src/components/Calculator/cards/GratificationCard';
+import { buildPresetHelpContent, getPresetHeaderInfo } from '../src/components/Calculator/presetInstanceHelp';
 import { styles } from '../src/components/Calculator/styles';
 import { INITIAL_STATE, type CalculatorState, type CourtConfig } from '../src/types';
 
@@ -29,7 +30,7 @@ const mockConfig: CourtConfig = {
     }
 };
 
-test('GratificationCard: exibe alertas legais de GAE e GAS e destaca quando há FC/CJ ativa', () => {
+test('GratificationCard: oculta alerta na frente do card sem FC/CJ e destaca quando há FC/CJ ativa', () => {
     const noop = () => {};
     let tree: ReturnType<typeof create>;
     const renderCard = (patch: Partial<CalculatorState>) => (
@@ -45,10 +46,10 @@ test('GratificationCard: exibe alertas legais de GAE e GAS e destaca quando há 
     assert.equal(tree!.root.findAllByProps({ role: 'note' }).length, 0);
     assert.equal(tree!.root.findAllByProps({ role: 'alert' }).length, 0);
 
-    // GAE sem FC/CJ -> role="note" informativo
+    // GAE sem FC/CJ -> não exibe alerta na frente do card
     act(() => tree!.update(renderCard({ gratEspecificaTipo: 'gae', funcao: '0' })));
-    const gaeNote = tree!.root.findByProps({ role: 'note' });
-    assert.match(text(gaeNote), /art\. 16, § 2º/);
+    assert.equal(tree!.root.findAllByProps({ role: 'note' }).length, 0);
+    assert.equal(tree!.root.findAllByProps({ role: 'alert' }).length, 0);
 
     // GAE com FC/CJ -> role="alert" com destaque da função selecionada
     act(() => tree!.update(renderCard({ gratEspecificaTipo: 'gae', funcao: 'fc4' })));
@@ -56,11 +57,10 @@ test('GratificationCard: exibe alertas legais de GAE e GAS e destaca quando há 
     assert.match(text(gaeAlert), /FC4/);
     assert.match(text(gaeAlert), /art\. 16, § 2º/);
 
-    // GAS sem FC/CJ -> role="note" citando Lei 15.285/2025
+    // GAS sem FC/CJ -> não exibe alerta na frente do card
     act(() => tree!.update(renderCard({ gratEspecificaTipo: 'gas', funcao: '0' })));
-    const gasNote = tree!.root.findByProps({ role: 'note' });
-    assert.match(text(gasNote), /Lei nº 15\.285\/2025/);
-    assert.match(text(gasNote), /unidades de segurança/);
+    assert.equal(tree!.root.findAllByProps({ role: 'note' }).length, 0);
+    assert.equal(tree!.root.findAllByProps({ role: 'alert' }).length, 0);
 
     // GAS com CJ ativa -> role="alert"
     act(() => tree!.update(renderCard({ gratEspecificaTipo: 'gas', funcao: 'cj1' })));
@@ -68,5 +68,18 @@ test('GratificationCard: exibe alertas legais de GAE e GAS e destaca quando há 
     assert.match(text(gasAlert), /CJ1/);
     assert.match(text(gasAlert), /exceção legal/);
 
+    act(() => tree!.unmount());
+});
+
+test('GratificationCard: texto da vedação legal de GAE e GAS fica no ícone de ajuda', () => {
+    const headerInfo = getPresetHeaderInfo('gratificacao', mockConfig, 'Gratificação Específica');
+    const help = buildPresetHelpContent('gratificacao', headerInfo, mockConfig, INITIAL_STATE);
+    assert.ok(help);
+    let tree: ReturnType<typeof create>;
+    act(() => { tree = create(<>{help.content}</>); });
+    const contentText = text(tree!.root);
+    assert.match(contentText, /Lei nº 11\.416\/2006, art\. 16, § 2º/);
+    assert.match(contentText, /Lei nº 11\.416\/2006, art\. 17, § 2º — Lei nº 15\.285\/2025/);
+    assert.match(contentText, /unidades de segurança do Poder Judiciário/);
     act(() => tree!.unmount());
 });
