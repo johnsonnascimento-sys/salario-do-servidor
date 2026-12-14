@@ -132,9 +132,11 @@ export const resolveOrgCapabilities = (
 
   const birthAllowanceNormProfile = caps?.birthAllowance?.normativeProfile ?? 'generic';
   const birthAllowanceNormBadge = caps?.birthAllowance?.normBadge
-    ?? (birthAllowanceNormProfile === 'stm'
-      ? 'Ato Normativo STM nº 613/2023, art. 17'
-      : 'Lei nº 8.112/1990, art. 196');
+    ?? (birthAllowanceNormProfile === 'cjf'
+      ? 'Resolução CJF nº 2/2008, art. 5º (Res. CJF nº 542/2019)'
+      : birthAllowanceNormProfile === 'stm'
+        ? 'Ato Normativo STM nº 613/2023, art. 17'
+        : 'Lei nº 8.112/1990, art. 196');
 
   return {
     dailies,

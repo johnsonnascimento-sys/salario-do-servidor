@@ -156,6 +156,28 @@ test('BirthAllowanceCard: contador no padrão Dependentes para IR inicia em 1, b
   assert.ok(helpText.includes('Portaria SGP/MGI nº 3.887/2026'));
   act(() => helpTree.unmount());
 
+  const cjfConfig: CourtConfig = {
+    ...config,
+    orgSlug: 'cjf',
+    capabilities: { birthAllowance: { normativeProfile: 'cjf' } },
+  };
+  const cjfHeader = getPresetHeaderInfo('auxilio_natalidade', cjfConfig, 'Auxílio-Natalidade');
+  assert.equal(cjfHeader.normBadge, 'Resolução CJF nº 2/2008, art. 5º (Res. CJF nº 542/2019)');
+  const cjfHelp = buildPresetHelpContent('auxilio_natalidade', cjfHeader, cjfConfig, INITIAL_STATE);
+  assert.ok(cjfHelp);
+  let cjfHelpTree!: ReturnType<typeof create>;
+  act(() => {
+    cjfHelpTree = create(<div>{cjfHelp.content}</div>);
+  });
+  const cjfHelpText = cjfHelpTree.root
+    .findAll((node) => typeof node.type === 'string')
+    .flatMap((node) => node.children.filter((child): child is string => typeof child === 'string'))
+    .join(' ');
+  assert.ok(cjfHelpText.includes('Resolução CJF nº 2'));
+  assert.ok(cjfHelpText.includes('Resolução CJF nº 542'));
+  assert.ok(cjfHelpText.includes('Portaria SGP/MGI nº 3.887/2026'));
+  act(() => cjfHelpTree.unmount());
+
   act(() => tree.unmount());
 });
 

@@ -97,7 +97,7 @@ export function calculateBirthAllowance(params: IAgencyCalculationParams): Birth
   ];
   if (params.commissionProfile) {
     warnings.push(
-      'Cargo em comissão sem vínculo efetivo: nos termos do art. 17 do Ato Normativo STM nº 613/2023 (e art. 185 da Lei nº 8.112/1990), o auxílio-natalidade é devido apenas a servidor(a) titular de cargo efetivo (ativo ou aposentado). Cálculo mantido apenas para simulação.'
+      `Cargo em comissão sem vínculo efetivo: nos termos do regulamento aplicável (${rule.source}) e do art. 185 da Lei nº 8.112/1990, o auxílio-natalidade é devido apenas a servidor(a) titular de cargo efetivo (ativo ou aposentado). Cálculo mantido apenas para simulação.`
     );
   }
 

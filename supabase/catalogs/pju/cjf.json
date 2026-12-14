@@ -69,6 +69,10 @@
         "normativeProfile": "cjf",
         "normBadge": "Resolução CJF nº 835/2023"
       },
+      "birthAllowance": {
+        "normativeProfile": "cjf",
+        "normBadge": "Resolução CJF nº 2/2008, art. 5º (Res. CJF nº 542/2019)"
+      },
       "benefits": {
         "normativeProfile": "cjf",
         "showPjuJointOrdinances": true,

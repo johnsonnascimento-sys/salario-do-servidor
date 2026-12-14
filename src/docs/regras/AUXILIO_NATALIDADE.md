@@ -4,7 +4,10 @@ As regras comuns estão em [PROJECT_RULES.md](../../../PROJECT_RULES.md).
 
 ## Fundamento normativo e escopo
 
-O módulo implementa o **Auxílio-Natalidade** de forma 100% data-driven, a princípio habilitado para a **JMU** com base no **Ato Normativo STM nº 613, de 3 de fevereiro de 2023** (publicado no BJM nº 05, de 10/02/2023, art. 17 e §§ 1º a 4º), e no **art. 196 da Lei nº 8.112/1990**.
+O módulo implementa o **Auxílio-Natalidade** de forma 100% data-driven, habilitado para a **JMU** e para a **Justiça Federal (CJF e TRFs)**:
+
+- **JMU:** **Ato Normativo STM nº 613, de 3 de fevereiro de 2023** (publicado no BJM nº 05, de 10/02/2023, art. 17 e §§ 1º a 4º), e **art. 196 da Lei nº 8.112/1990**.
+- **CJF e Justiça Federal de 1º e 2º graus:** **Resolução CJF nº 2, de 20 de fevereiro de 2008**, art. 5º e § 1º (com redação dada pela **Resolução CJF nº 542, de 2 de maio de 2019**).
 
 A base monetária é mantida na regra global `global_config.federal_min_basic_salary_reference` (**menor vencimento básico da Administração Pública Federal**), com histórico versionado e validação administrativa equivalente à de `federal_max_basic_salary_reference` (GECC):
 

@@ -1,3 +1,7 @@
+## Auxílio-Natalidade na Justiça Federal (CJF e TRFs) — 14/12/2026
+
+- Habilitado o módulo `birth_allowance_rules` e a capacidade `org_capabilities.birthAllowance` (`normativeProfile: "cjf"`) no catálogo e na configuração da Justiça Federal (`cjf`), com fundamento no art. 5º, caput e § 1º, da **Resolução CJF nº 2/2008** (redação dada pela **Resolução CJF nº 542/2019**), compartilhando a referência global do menor vencimento básico federal desde `2023-05`.
+
 ## Auxílio-Natalidade na JMU e referência global do menor vencimento — 14/12/2026
 
 - Adicionado o registro global versionado `federal_min_basic_salary_reference` em `global_config` (com validação e preservação de histórico em `AdminService` e `AdminGlobal`), contemplando as competências a partir de `2023-05` com o valor oficial de R$ 718,58 (**Portaria SGPRT/MGI nº 2.100/2023**, art. 2º, de 01/05/2023 a 31/03/2026; e **Portaria SGP/MGI nº 3.887/2026**, arts. 2º e 4º, a partir de 01/04/2026).

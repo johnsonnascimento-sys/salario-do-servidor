@@ -185,7 +185,17 @@ export const buildPresetHelpContent = (
         ) : presetId === 'gecc' ? (
           <p className="mt-2">A GECC remunera atividades eventuais de curso ou concurso conforme o regulamento vigente para o órgão, integrando a base do IR sem incidência previdenciária.</p>
         ) : presetId === 'auxilio_natalidade' ? (
-          caps.birthAllowance.normativeProfile === 'stm' ? (
+          caps.birthAllowance.normativeProfile === 'cjf' ? (
+            <>
+              <span className="mt-2 block">O auxílio-natalidade é devido ao(à) servidor(a) ativo(a) ou inativo(a) por motivo de nascimento ou de adoção de filho, em quantia equivalente ao menor vencimento do serviço público, inclusive no caso de natimorto (art. 5º da Resolução CJF nº 2, de 20 de fevereiro de 2008, com redação dada pela Resolução CJF nº 542, de 2 de maio de 2019).</span>
+              <span className="mt-2 block">No caso de parto múltiplo ou de adoção de mais de uma criança, o valor é acrescido de 50% por filho excedente (100% pelo 1º e +50% para cada adicional — art. 5º, § 1º). O valor oficial segue a vigência na data do evento; esta simulação utiliza a competência selecionada na folha.</span>
+              <span className="mt-2 block">Verba isenta de Imposto de Renda, sem contribuição previdenciária (PSS/Funpresp) e excluída do teto remuneratório constitucional.</span>
+              {renderBirthAllowanceReferences(courtConfig)}
+              {state.commissionProfile && (
+                <span className="mt-2 block">Cargo em comissão sem vínculo efetivo: o art. 185 da Lei nº 8.112/1990 e a regulamentação aplicável restringem o direito a titular de cargo efetivo; cálculo mantido apenas para simulação.</span>
+              )}
+            </>
+          ) : caps.birthAllowance.normativeProfile === 'stm' ? (
             <>
               <span className="mt-2 block">O auxílio-natalidade é devido à servidora ativa titular de cargo efetivo ou à servidora aposentada em cargo efetivo por motivo de nascimento de filho(a), inclusive natimorto, ou adoção, em quantia equivalente ao menor vencimento do serviço público (art. 17 do Ato Normativo STM nº 613/2023).</span>
               <span className="mt-2 block">No caso de parto ou adoção múltipla, o valor é acrescido de 50% por nascituro excedente (100% pelo 1º e +50% para cada adicional). O valor oficial é o vigente na data de nascimento ou adoção (§ 1º); esta simulação utiliza a competência selecionada na folha.</span>

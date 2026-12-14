@@ -18,8 +18,10 @@ import {
 import type { AbateTetoMemory } from '../src/types/constitutionalCeiling';
 
 const migration = readFileSync(new URL('../supabase/migrations/20261214174000_birth_allowance_jmu.sql', import.meta.url), 'utf8');
+const cjfMigration = readFileSync(new URL('../supabase/migrations/20261214180000_birth_allowance_cjf.sql', import.meta.url), 'utf8');
 const migrationReference = JSON.parse(migration.split('$reference$')[1]) as FederalMinBasicSalaryReference;
 const migrationRule = JSON.parse(migration.split('$rule$')[1]) as BirthAllowanceConfig;
+const cjfMigrationRule = JSON.parse(cjfMigration.split('$rule$')[1]) as BirthAllowanceConfig;
 
 const buildConfig = (overrides: Partial<CourtConfig> = {}): CourtConfig => ({
   orgSlug: 'jmu',
@@ -229,4 +231,24 @@ test('Auxílio-Natalidade: cargo em comissão sem vínculo efetivo permite simul
   assert.equal(result.amount, 718.58);
   assert.ok(result.warnings.some((warning) => /cargo efetivo/i.test(warning)));
   assert.ok(result.warnings.some((warning) => /data de nascimento ou adoção/i.test(warning)));
+});
+
+test('Auxílio-Natalidade CJF: regra da Resolução CJF nº 2/2008 (Res. 542/2019) calcula 1, 2 e 3 filhos', () => {
+  const cjfConfig = buildConfig({
+    orgSlug: 'cjf',
+    birthAllowance: cjfMigrationRule,
+    capabilities: { birthAllowance: { normativeProfile: 'cjf' } },
+  });
+  const cjfParams = (patch: Partial<CalculatorState> = {}) =>
+    mapStateToAgencyParams(buildState(patch), 'cjf', cjfConfig);
+
+  assert.equal(calculateBirthAllowance(cjfParams({ auxilioNatalidadeQtd: 1 })).amount, 718.58);
+  assert.equal(calculateBirthAllowance(cjfParams({ auxilioNatalidadeQtd: 2 })).amount, 1077.87);
+  assert.equal(calculateBirthAllowance(cjfParams({ auxilioNatalidadeQtd: 3 })).amount, 1437.16);
+
+  const commissioned = calculateBirthAllowance(
+    cjfParams({ commissionProfile: { kind: 'exclusive_cj' }, funcao: 'cj2', auxilioNatalidadeQtd: 1 })
+  );
+  assert.equal(commissioned.status, 'ready');
+  assert.ok(commissioned.warnings.some((w) => /Resolução CJF nº 2/i.test(w) && !/STM/i.test(w)));
 });

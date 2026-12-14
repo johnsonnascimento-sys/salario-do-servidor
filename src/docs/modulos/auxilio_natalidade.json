@@ -14,7 +14,8 @@
     "layers": ["global", "org"],
     "files": [
       "src/services/config/mapEffectiveConfig.ts",
-      "supabase/migrations/20261214174000_birth_allowance_jmu.sql"
+      "supabase/migrations/20261214174000_birth_allowance_jmu.sql",
+      "supabase/migrations/20261214180000_birth_allowance_cjf.sql"
     ]
   },
   "state": [
