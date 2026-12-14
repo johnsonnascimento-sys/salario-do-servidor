@@ -1,4 +1,5 @@
 import React from 'react';
+import { AlertTriangle } from 'lucide-react';
 import { OvertimeEntry } from '../../types';
 import type { OvertimeFunctionDetail } from '../../types/irEa';
 
@@ -20,6 +21,7 @@ interface OvertimeSubstitutionSectionProps {
   removeFunction: (func: string) => void;
   updateEntry: (id: string, patch: Partial<OvertimeEntry>) => void;
   nightOvertimeSection: React.ReactNode;
+  gratEspecificaTipo?: string;
   styles: any;
 }
 
@@ -41,12 +43,51 @@ export const OvertimeSubstitutionSection: React.FC<OvertimeSubstitutionSectionPr
   removeFunction,
   updateEntry,
   nightOvertimeSection,
+  gratEspecificaTipo,
   styles,
 }) => {
   const nightOvertimeEnabled = Boolean(nightOvertimeSection);
+  const hasGratification = gratEspecificaTipo === 'gae' || gratEspecificaTipo === 'gas';
+  const gratLabel = hasGratification ? gratEspecificaTipo!.toUpperCase() : '';
+  const deductGratification = entry.descontarGratEspecifica !== false;
 
   return (
     <div className="mt-4 space-y-4">
+      {hasGratification && (
+        <div role="note" className="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-3 text-body-xs text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/30 dark:text-amber-200 space-y-2.5">
+          <div className="flex items-start gap-2 leading-relaxed">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+            <p>
+              {gratEspecificaTipo === 'gae' ? (
+                <>
+                  <strong>{gratLabel} marcada na simulação:</strong> a Lei nº 11.416/2006 (art. 16, § 2º) veda a percepção da GAE pelo servidor designado para função comissionada (FC) ou nomeado para cargo em comissão (CJ).
+                </>
+              ) : (
+                <>
+                  <strong>{gratLabel} marcada na simulação:</strong> a Lei nº 11.416/2006 (art. 17, § 2º — Lei nº 15.285/2025) veda a percepção da GAS durante o exercício de FC ou CJ, salvo atribuições de segurança institucional com lotação nas unidades de segurança do Poder Judiciário.
+                </>
+              )}
+            </p>
+          </div>
+          <label htmlFor={`${fieldId}-deduct-grat`} className={`${styles.checkboxLabel} pt-1 border-t border-amber-200/80 dark:border-amber-800/60`}>
+            <input
+              id={`${fieldId}-deduct-grat`}
+              type="checkbox"
+              className={styles.checkbox}
+              checked={deductGratification}
+              onChange={(event) => updateEntry(entry.id, { descontarGratEspecifica: event.target.checked })}
+            />
+            <span className="flex-1 space-y-0.5">
+              <span className="block font-medium text-amber-950 dark:text-amber-100">
+                Descontar proporcionalmente a {gratLabel} na substituição de FC/CJ
+              </span>
+              <span className="block text-amber-800/90 dark:text-amber-200/80 font-normal">
+                Quando marcado, a {gratLabel} compõe o limite de abatimento para definir as funções substituíveis elegíveis. Desmarque se houver exceção legal aplicável{gratEspecificaTipo === 'gas' ? ' (ex.: segurança institucional)' : ''}.
+              </span>
+            </span>
+          </label>
+        </div>
+      )}
       <div>
         <p className="p-3 text-body-xs text-neutral-500 dark:text-neutral-400">
           Apenas funções que geram diferença de substituição estão habilitadas. Funções menores ou iguais não geram valor neste modo. Para calcular horas extras pela sua função atual, desmarque a opção de substituição.

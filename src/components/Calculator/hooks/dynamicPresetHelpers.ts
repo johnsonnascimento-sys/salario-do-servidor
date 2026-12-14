@@ -135,6 +135,7 @@ export const areOvertimeEntriesEqual = (
             current.isEA === entry.isEA &&
             current.excluirIR === entry.excluirIR &&
             current.usarSubstituicaoFuncao === entry.usarSubstituicaoFuncao &&
+            (current.descontarGratEspecifica !== false) === (entry.descontarGratEspecifica !== false) &&
             current.competenciaRef === entry.competenciaRef &&
             horasPorFuncaoEqual
         );

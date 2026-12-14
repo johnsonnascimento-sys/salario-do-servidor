@@ -141,6 +141,7 @@ export const PresetCardContent: React.FC<PresetCardContentProps> = ({
                 competenciaReferencia={competenciaReferencia}
                 styles={styles}
                 courtConfig={courtConfig}
+                gratEspecificaTipo={state.gratEspecificaTipo}
                 gaactaAtivo={Boolean(state.gaactaAtivo)}
                 gaactaRecesso={Boolean(state.gaactaRecesso)}
             />

@@ -791,3 +791,75 @@ test('OvertimeCard: IR mensal, EA e exclusão são exclusivos e isolados por ins
     assert.ok(patches.every(id => id === 'he-a'));
     tree.unmount();
 });
+
+test('HE em substituição: descontarGratEspecifica controla elegibilidade de GAE/GAS por card', async () => {
+    const config = makeMockConfig(200);
+    const result = await calculateOvertime({
+        periodo: 0, cargo: 'analista', padrao: 'C13', funcao: 'fc1',
+        tabelaPSS: '2026', tabelaIR: '2025_maio', regimePrev: 'rpc',
+        recebeAbono: false, gratEspecificaTipo: 'gas',
+        aqTituloVR: 0, aqTreinoVR: 0, aqTituloPerc: 0, aqTreinoPerc: 0,
+        agencyConfig: config,
+        overtimeEntries: [
+            {
+                id: 'he-padrao', qtd50: 0, qtd100: 0, isEA: false, excluirIR: false,
+                usarSubstituicaoFuncao: true, horasPorFuncao: { fc5: { qtd50: 10, qtd100: 0 } }
+            },
+            {
+                id: 'he-sem-desconto', qtd50: 0, qtd100: 0, isEA: false, excluirIR: false,
+                usarSubstituicaoFuncao: true, descontarGratEspecifica: false,
+                horasPorFuncao: { fc5: { qtd50: 10, qtd100: 0 } }
+            }
+        ]
+    } as any);
+
+    const [padrao, semDesconto] = result.entries;
+    assert.deepEqual(padrao.funcoesSubstituicaoElegiveis, ['cj2']);
+    assert.equal(padrao.detalhamentoPorFuncao?.[0].elegivel, false);
+    assert.equal(padrao.heTotal, 0);
+
+    assert.deepEqual(semDesconto.funcoesSubstituicaoElegiveis, ['fc5', 'cj2']);
+    assert.equal(semDesconto.detalhamentoPorFuncao?.[0].elegivel, true);
+    assert.ok(semDesconto.heTotal > 0);
+});
+
+test('OvertimeCard: exibe alerta e checkbox de desconto de GAE/GAS apenas no modo de substituição', () => {
+    let entry: any = { id: 'he-subst', qtd50: 0, qtd100: 0, isEA: false, excluirIR: false, usarSubstituicaoFuncao: false };
+    let gratTipo = '0';
+    const updateEntry = (_id: string, patch: any) => { entry = { ...entry, ...patch }; };
+    const render = () => React.createElement(OvertimeCard, {
+        entry, updateEntry, functionKeys: ['fc5', 'cj2'], eligibleFunctionKeys: ['cj2'],
+        competenciaReferencia: '11/2026', styles: {}, gratEspecificaTipo: gratTipo,
+        courtConfig: { orgSlug: 'cjf' } as CourtConfig,
+    });
+    const tree = create(render());
+    const findGratCheckbox = () => tree.root.findAllByType('input').find(
+        node => node.props.type === 'checkbox' && node.props.id?.endsWith('-deduct-grat')
+    );
+
+    assert.equal(findGratCheckbox(), undefined);
+
+    // GAE ativa sem substituição marcada -> não exibe
+    gratTipo = 'gae';
+    act(() => tree.update(render()));
+    assert.equal(findGratCheckbox(), undefined);
+
+    // Marca substituição -> exibe alerta da GAE e checkbox marcado por padrão
+    entry = { ...entry, usarSubstituicaoFuncao: true };
+    act(() => tree.update(render()));
+    assert.match(JSON.stringify(tree.toJSON()), /art\. 16, § 2º/);
+    assert.equal(findGratCheckbox()?.props.checked, true);
+
+    // Troca para GAS e desmarca checkbox
+    gratTipo = 'gas';
+    act(() => tree.update(render()));
+    assert.match(JSON.stringify(tree.toJSON()), /Lei nº 15\.285\/2025/);
+    act(() => {
+        findGratCheckbox()!.props.onChange({ target: { checked: false } });
+    });
+    act(() => tree.update(render()));
+    assert.equal(entry.descontarGratEspecifica, false);
+    assert.equal(findGratCheckbox()?.props.checked, false);
+
+    tree.unmount();
+});
