@@ -108,16 +108,20 @@ export async function calculateOvertime(params: IAgencyCalculationParams, base?:
 
     const gratVal = await specificGratificationFromBase(params, base);
 
-    // Mantém o mesmo limite do card de Substituição: o valor do destino
-    // precisa superar a função atual acrescida da gratificação específica.
+    // Mantém o mesmo limite do card de Substituição: quando descontarGratEspecifica !== false,
+    // o valor do destino precisa superar a função atual acrescida da gratificação específica.
     const functionPay = (key: string) => commission.allowCareer
         ? (isNoFunction(key, config) ? 0 : (funcoes[key] || 0))
         : (resolveCommissionAlternativePay(params, key)?.funcaoValor ?? 0);
-    const baseAbatimentoSubstituicao = commission.funcaoValor +
-        substitutionReferenceGratification(params, baseVencimento, payrollRules.specificGratificationRate);
-    const funcoesSubstituicaoElegiveis = Object.keys(funcoes).filter(key =>
-        !isNoFunction(key, config) && functionPay(key) > baseAbatimentoSubstituicao
-    );
+    const eligibleFunctionsFor = (deductGratification: boolean) => {
+        const baseAbatimentoSubstituicao = commission.funcaoValor +
+            (deductGratification
+                ? substitutionReferenceGratification(params, baseVencimento, payrollRules.specificGratificationRate)
+                : 0);
+        return Object.keys(funcoes).filter(key =>
+            !isNoFunction(key, config) && functionPay(key) > baseAbatimentoSubstituicao
+        );
+    };
 
     // Calculado pelas entradas atuais, sem consumir resultados de uma renderização anterior.
     let abonoMensal = 0;
@@ -182,6 +186,8 @@ export async function calculateOvertime(params: IAgencyCalculationParams, base?:
             const detalhamentoPorFuncao: OvertimeFunctionDetail[] | undefined = entry.usarSubstituicaoFuncao ? [] : undefined;
 
             const entryDivisor = entry.divisor && entry.divisor > 0 ? Number(entry.divisor) : fallbackDivisor;
+            const deductGratification = entry.descontarGratEspecifica !== false;
+            const funcoesSubstituicaoElegiveis = eligibleFunctionsFor(deductGratification);
 
             const nightOvertimeEnabled = Boolean(config.nightShift?.enabled && config.nightShift?.applyToOvertime);
             const nightRate = nightOvertimeEnabled && Number.isFinite(config.nightShift?.rate) ? Math.max(0, config.nightShift!.rate) : 0;

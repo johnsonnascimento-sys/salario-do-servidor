@@ -41,6 +41,7 @@ export interface OvertimeEntry {
   isEA: boolean;
   excluirIR: boolean;
   usarSubstituicaoFuncao?: boolean;
+  descontarGratEspecifica?: boolean;
   competenciaRef?: string;
   valorBrutoManual?: number; // Para retrocompatibilidade/dados importados
   horasPorFuncao?: Record<string, { qtd50: number; qtd100: number; qtd50Noturna?: number; qtd100Noturna?: number }>;

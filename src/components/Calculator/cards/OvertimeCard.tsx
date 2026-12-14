@@ -22,6 +22,7 @@ interface OvertimeCardProps {
   competenciaReferencia: string;
   styles: any;
   courtConfig?: CourtConfig;
+  gratEspecificaTipo?: string;
   gaactaAtivo?: boolean;
   gaactaRecesso?: boolean;
   noturnoBloqueadoPorFuncao?: boolean;
@@ -41,6 +42,7 @@ export const OvertimeCard: React.FC<OvertimeCardProps> = ({
   competenciaReferencia,
   styles,
   courtConfig,
+  gratEspecificaTipo,
   gaactaAtivo,
   gaactaRecesso,
   noturnoBloqueadoPorFuncao = false,
@@ -328,6 +330,7 @@ export const OvertimeCard: React.FC<OvertimeCardProps> = ({
               removeFunction={removeFunction}
               updateEntry={updateEntry}
               nightOvertimeSection={nightOvertimeSection}
+              gratEspecificaTipo={gratEspecificaTipo}
               styles={styles}
             />
           )}
