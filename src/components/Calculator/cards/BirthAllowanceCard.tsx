@@ -1,7 +1,9 @@
 import React from 'react';
 import type { CalculatorState, CourtConfig } from '../../../types';
-import { resolveOrgCapabilities } from '../../../services/config/orgCapabilities';
-import { resolveBirthAllowanceRule, resolveFederalMinBasicSalary } from '../../../services/agency/engine/modules/birthAllowanceCalculations';
+import {
+  resolveBirthAllowanceRule,
+  resolveFederalMinBasicSalary,
+} from '../../../services/agency/engine/modules/birthAllowanceCalculations';
 import { formatCurrency } from '../../../utils/calculations';
 
 interface Props {
@@ -11,6 +13,11 @@ interface Props {
   courtConfig: CourtConfig;
   competenciaReferencia: string;
 }
+
+const stepButtonClass =
+  'h-11 w-11 shrink-0 rounded-lg border border-neutral-300 font-semibold focus-visible:outline focus-visible:outline-2 disabled:opacity-50 dark:border-neutral-700';
+
+const round = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
 
 export const BirthAllowanceCard: React.FC<Props> = ({
   state,
@@ -26,10 +33,22 @@ export const BirthAllowanceCard: React.FC<Props> = ({
   const memory = state.birthAllowanceMemory;
   const rule = resolveBirthAllowanceRule(courtConfig.birthAllowance, competence);
   const reference = resolveFederalMinBasicSalary(courtConfig.federalMinBasicSalaryReference, competence);
-  const badge = resolveOrgCapabilities(courtConfig).birthAllowance.normBadge;
+
+  const referenceAmount = memory?.status === 'ready' ? memory.referenceAmount : reference?.amount;
+  const additionalPercent = memory?.status === 'ready' ? memory.additionalChildPercent : rule?.additionalChildPercent;
+  const totalAmount =
+    memory?.status === 'ready' && memory.childrenCount === count
+      ? memory.amount
+      : referenceAmount !== undefined && additionalPercent !== undefined
+        ? round(referenceAmount * (1 + (additionalPercent / 100) * (count - 1)))
+        : undefined;
+  const extraAmount =
+    count > 1 && referenceAmount !== undefined && totalAmount !== undefined
+      ? round(totalAmount - referenceAmount)
+      : undefined;
 
   const setCount = (next: number) => {
-    const normalized = Number.isFinite(next) ? Math.max(1, Math.floor(next)) : 1;
+    const normalized = Number.isFinite(next) ? Math.max(1, Math.trunc(next)) : 1;
     update('auxilioNatalidadeQtd', normalized);
   };
 
@@ -38,33 +57,23 @@ export const BirthAllowanceCard: React.FC<Props> = ({
       update('auxilioNatalidadeQtd', 1);
       return;
     }
-    const parsed = Math.floor(Number(raw));
+    const parsed = Math.trunc(Number(raw));
     setCount(parsed >= 1 ? parsed : 1);
   };
 
   return (
     <div className="space-y-4">
-      <div className="space-y-1">
-        <p className="text-body-xs font-semibold text-brand-blue dark:text-brand-sky">{badge}</p>
-        <p className="text-body-sm text-neutral-600 dark:text-neutral-300">
-          Equivalente ao menor vencimento básico do serviço público federal
-          {reference ? ` (${formatCurrency(reference.amount)})` : ''}, acrescido de{' '}
-          {rule?.additionalChildPercent ?? 50}% por nascituro excedente no caso de parto ou adoção múltipla.
-          Isento de IR, sem PSS, sem Funpresp e fora do teto remuneratório.
-        </p>
-      </div>
-
-      <div className="max-w-xs">
+      <div className="w-full max-w-xs">
         <label htmlFor={`${fieldId}-nascituros`} className={styles.label}>
           Número de nascituros / adotandos
         </label>
-        <div className="flex items-stretch gap-2">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             aria-label="Reduzir número de nascituros"
+            className={stepButtonClass}
             disabled={count <= 1}
             onClick={() => setCount(count - 1)}
-            className="min-h-11 min-w-11 rounded-xl border border-neutral-300 bg-white text-h4 font-bold text-brand-ink transition-colors hover:border-brand-blue/50 hover:bg-brand-blue/5 hover:text-brand-blue disabled:opacity-40 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:border-brand-sky/50 dark:hover:text-brand-sky"
           >
             −
           </button>
@@ -73,39 +82,51 @@ export const BirthAllowanceCard: React.FC<Props> = ({
             type="number"
             min={1}
             step={1}
-            className={`${styles.input} text-center font-mono tabular-nums font-semibold`}
+            inputMode="numeric"
+            className={`${styles.input} text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none`}
             value={count}
             onChange={(event) => handleInputChange(event.target.value)}
           />
           <button
             type="button"
             aria-label="Adicionar nascituro"
+            className={stepButtonClass}
             onClick={() => setCount(count + 1)}
-            className="min-h-11 min-w-11 rounded-xl border border-neutral-300 bg-white text-h4 font-bold text-brand-ink transition-colors hover:border-brand-blue/50 hover:bg-brand-blue/5 hover:text-brand-blue dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:border-brand-sky/50 dark:hover:text-brand-sky"
           >
             +
           </button>
         </div>
       </div>
 
+      <dl className="space-y-2 text-body-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <dt className="text-neutral-600 dark:text-neutral-300">Menor vencimento básico federal</dt>
+          <dd className="font-mono font-semibold">
+            {referenceAmount === undefined ? '—' : formatCurrency(referenceAmount)}
+          </dd>
+        </div>
+        {count > 1 && (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <dt className="text-neutral-600 dark:text-neutral-300">
+              Acréscimo parto/adoção múltipla ({additionalPercent ?? 50}% × {count - 1})
+            </dt>
+            <dd className="font-mono font-semibold">
+              {extraAmount === undefined ? '—' : formatCurrency(extraAmount)}
+            </dd>
+          </div>
+        )}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <dt className="text-neutral-600 dark:text-neutral-300">Valor na simulação</dt>
+          <dd className="font-mono font-semibold">
+            {totalAmount === undefined ? '—' : formatCurrency(totalAmount)}
+          </dd>
+        </div>
+      </dl>
+
       {memory?.status === 'pending' && memory.reason && (
         <p role="alert" className="rounded-lg border border-warning-300 bg-warning-50 p-3 text-body-xs text-warning-900 dark:border-warning-700/60 dark:bg-warning-950/30 dark:text-warning-200">
           {memory.reason}
         </p>
-      )}
-
-      {memory?.status === 'ready' && memory.warnings.length > 0 && (
-        <div className="space-y-1.5">
-          {memory.warnings.map((warning) => (
-            <p
-              key={warning}
-              role="status"
-              className="rounded-lg border border-neutral-200 bg-neutral-50 p-2.5 text-body-xs text-neutral-700 dark:border-neutral-700 dark:bg-neutral-800/60 dark:text-neutral-300"
-            >
-              {warning}
-            </p>
-          ))}
-        </div>
       )}
     </div>
   );

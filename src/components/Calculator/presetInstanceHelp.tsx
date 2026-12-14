@@ -153,12 +153,22 @@ export const buildPresetHelpContent = (
           caps.birthAllowance.normativeProfile === 'stm' ? (
             <>
               <span className="mt-2 block">O auxílio-natalidade é devido à servidora ativa titular de cargo efetivo ou à servidora aposentada em cargo efetivo por motivo de nascimento de filho(a), inclusive natimorto, ou adoção, em quantia equivalente ao menor vencimento do serviço público (art. 17 do Ato Normativo STM nº 613/2023).</span>
-              <span className="mt-2 block">No caso de parto ou adoção múltipla, o valor é acrescido de 50% por nascituro excedente (100% pelo 1º e +50% para cada adicional). O valor oficial é o vigente na data de nascimento (§ 1º).</span>
+              <span className="mt-2 block">No caso de parto ou adoção múltipla, o valor é acrescido de 50% por nascituro excedente (100% pelo 1º e +50% para cada adicional). O valor oficial é o vigente na data de nascimento ou adoção (§ 1º); esta simulação utiliza a competência selecionada na folha.</span>
               <span className="mt-2 block">Caso a parturiente ou adotante não seja servidora pública federal, distrital, estadual ou municipal, o auxílio será pago ao genitor ou adotante titular de cargo efetivo ou aposentado em cargo efetivo (§ 3º). No caso de adoção monoparental, é devido ao adotante (§ 4º).</span>
               <span className="mt-2 block">Documentos imprescindíveis (art. 18): certidão de nascimento, termo de guarda ou sentença de adoção, declaração de que a parturiente não é servidora pública (quando aplicável) e atestado médico no caso de natimorto.</span>
+              <span className="mt-2 block">Verba isenta de Imposto de Renda, sem contribuição previdenciária (PSS/Funpresp) e excluída do teto remuneratório constitucional.</span>
+              {state.commissionProfile && (
+                <span className="mt-2 block">Cargo em comissão sem vínculo efetivo: o art. 17 do Ato Normativo STM nº 613/2023 (e art. 185 da Lei nº 8.112/1990) restringe o direito a titular de cargo efetivo; cálculo mantido apenas para simulação.</span>
+              )}
             </>
           ) : (
-            <p className="mt-2">O auxílio-natalidade corresponde ao menor vencimento do serviço público, com acréscimo de 50% por nascituro em parto múltiplo, isento de IR e PSS (art. 196 da Lei nº 8.112/1990).</p>
+            <>
+              <p className="mt-2">O auxílio-natalidade corresponde ao menor vencimento do serviço público, com acréscimo de 50% por nascituro excedente em parto ou adoção múltipla, isento de IR, sem PSS/Funpresp e fora do teto (art. 196 da Lei nº 8.112/1990).</p>
+              <p className="mt-2">O valor oficial segue a data de nascimento ou adoção; esta simulação utiliza a competência selecionada na folha.</p>
+              {state.commissionProfile && (
+                <p className="mt-2">Cargo em comissão sem vínculo efetivo: o benefício legalmente é devido a titular de cargo efetivo; cálculo mantido apenas para simulação.</p>
+              )}
+            </>
           )
         ) : presetId === 'ferias' ? (
           <>

@@ -166,7 +166,7 @@ export const PresetInstanceCard: React.FC<PresetInstanceCardProps> = ({
                 careerBasicSalary={careerBasicSalary}
             />
 
-            {!thirteenthEditing && !vacationEditing && !dailiesEditing && <PresetGrossSummary compact={Boolean(editor) || occupational || ['hora_extra', 'indenizacao_transporte', 'auxilio_natalidade', 'decimo', 'substituicao', 'ferias', 'diarias'].includes(instance.presetId)} lines={summaryLines}>
+            {!thirteenthEditing && !vacationEditing && !dailiesEditing && instance.presetId !== 'auxilio_natalidade' && <PresetGrossSummary compact={Boolean(editor) || occupational || ['hora_extra', 'indenizacao_transporte', 'decimo', 'substituicao', 'ferias', 'diarias'].includes(instance.presetId)} lines={summaryLines}>
                 {calculationReady && dailiesPeriodReady && instance.presetId === 'diarias' && <DailiesCalculationNotes state={state} config={courtConfig} />}
                 {calculationReady && instance.presetId === 'decimo' && state.pensionMemory?.thirteenth && <SharedPensionSummary memory={state.pensionMemory} rubricas={state.rubricasExtras} scope="thirteenth" embedded />}
             </PresetGrossSummary>}

@@ -87,13 +87,24 @@ test('BirthAllowanceCard: contador no padrão Dependentes para IR inicia em 1, b
   const decButton = () => tree.root.findByProps({ 'aria-label': 'Reduzir número de nascituros' });
   const incButton = () => tree.root.findByProps({ 'aria-label': 'Adicionar nascituro' });
   const numberInput = () => tree.root.findByType('input');
+  const renderedText = () =>
+    tree.root
+      .findAll((node) => typeof node.type === 'string')
+      .flatMap((node) => node.children.filter((child): child is string => typeof child === 'string'))
+      .join(' ');
 
   assert.equal(numberInput().props.value, 1);
   assert.equal(decButton().props.disabled, true);
+  assert.equal(tree.root.findAllByType('p').length, 0);
+  assert.ok(renderedText().includes('Menor vencimento básico federal'));
+  assert.ok(renderedText().includes('Valor na simulação'));
+  assert.ok(renderedText().includes('718,58'));
 
   act(() => incButton().props.onClick());
   assert.equal(latestState.auxilioNatalidadeQtd, 2);
   assert.equal(decButton().props.disabled, false);
+  assert.ok(renderedText().includes('Acréscimo parto/adoção múltipla'));
+  assert.ok(renderedText().includes('1.077,87'));
 
   act(() => decButton().props.onClick());
   assert.equal(latestState.auxilioNatalidadeQtd, 1);
@@ -104,6 +115,7 @@ test('BirthAllowanceCard: contador no padrão Dependentes para IR inicia em 1, b
 
   act(() => numberInput().props.onChange({ target: { value: '3' } }));
   assert.equal(latestState.auxilioNatalidadeQtd, 3);
+  assert.ok(renderedText().includes('1.437,16'));
 
   const restored = hydrateCalculatorState(stripCalculatedFieldsFromCalculatorState(latestState));
   assert.equal(restored.auxilioNatalidadeAtivo, true);
