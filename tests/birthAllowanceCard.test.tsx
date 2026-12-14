@@ -3,6 +3,7 @@ import test from 'node:test';
 import React, { useState } from 'react';
 import { act, create } from 'react-test-renderer';
 import { BirthAllowanceCard } from '../src/components/Calculator/cards/BirthAllowanceCard';
+import { buildPresetHelpContent, getPresetHeaderInfo } from '../src/components/Calculator/presetInstanceHelp';
 import { buildCalculatorSearchIndex } from '../src/components/Calculator/calculatorSearchIndex';
 import { computeCalculatorStepBadges } from '../src/components/Calculator/calculatorStepBadges';
 import { useCalculatorResults } from '../src/hooks/calculator/useCalculatorResults';
@@ -35,6 +36,12 @@ const config: CourtConfig = {
     versions: [
       {
         valid_from: '2023-05-01',
+        valid_to: '2026-03-31',
+        amount: 718.58,
+        source: 'https://www.in.gov.br/en/web/dou/-/portaria-sgprt/mgi-n-2.100-de-10-de-maio-de-2023-482422548',
+      },
+      {
+        valid_from: '2026-04-01',
         valid_to: null,
         amount: 718.58,
         source: 'https://in.gov.br/web/dou/-/portaria-sgp/mgi-n-3.887-de-6-de-maio-de-2026-704094312',
@@ -129,6 +136,25 @@ test('BirthAllowanceCard: contador no padrão Dependentes para IR inicia em 1, b
     isCeilingPending: false,
   });
   assert.equal(badges[8]?.label, '1');
+
+  const headerInfo = getPresetHeaderInfo('auxilio_natalidade', config, 'Auxílio-Natalidade');
+  const help = buildPresetHelpContent('auxilio_natalidade', headerInfo, config, INITIAL_STATE);
+  assert.ok(help);
+  let helpTree!: ReturnType<typeof create>;
+  act(() => {
+    helpTree = create(<div>{help.content}</div>);
+  });
+  const helpText = helpTree.root
+    .findAll((node) => typeof node.type === 'string')
+    .flatMap((node) => node.children.filter((child): child is string => typeof child === 'string'))
+    .join(' ');
+  assert.ok(helpText.includes('718,58'));
+  assert.ok(helpText.includes('01/05/2023'));
+  assert.ok(helpText.includes('31/03/2026'));
+  assert.ok(helpText.includes('01/04/2026'));
+  assert.ok(helpText.includes('Portaria SGPRT/MGI nº 2.100/2023'));
+  assert.ok(helpText.includes('Portaria SGP/MGI nº 3.887/2026'));
+  act(() => helpTree.unmount());
 
   act(() => tree.unmount());
 });

@@ -4,6 +4,41 @@ import { PredefinedRubricId, PresetInstance } from './dynamicPayrollForm.helpers
 import { CalculatorState, CourtConfig } from '../../types';
 import { usesCjfOccupationalRule } from '../../services/agency/engine/modules/occupationalPayCalculations';
 import { resolveOrgCapabilities } from '../../services/config/orgCapabilities';
+import { formatCurrency } from '../../utils/calculations';
+
+const formatBrDate = (iso: string) => iso.split('-').reverse().join('/');
+
+const labelFederalMinSalarySource = (source: string) => {
+  if (source.includes('2.100')) return 'Portaria SGPRT/MGI nº 2.100/2023';
+  if (source.includes('3.887')) return 'Portaria SGP/MGI nº 3.887/2026';
+  return 'Fonte oficial';
+};
+
+const renderBirthAllowanceReferences = (courtConfig: CourtConfig) => {
+  const versions = courtConfig.federalMinBasicSalaryReference?.versions ?? [];
+  if (!versions.length) return null;
+  return (
+    <span className="mt-2 block">
+      Referência do menor vencimento básico federal:{' '}
+      {versions.map((version, index) => {
+        const period = version.valid_to
+          ? `de ${formatBrDate(version.valid_from)} a ${formatBrDate(version.valid_to)}`
+          : `a partir de ${formatBrDate(version.valid_from)}`;
+        return (
+          <React.Fragment key={`${version.valid_from}-${index}`}>
+            {index > 0 ? '; ' : ''}
+            {formatCurrency(version.amount)} ({period} —{' '}
+            <a className="underline" href={version.source} target="_blank" rel="noreferrer">
+              {labelFederalMinSalarySource(version.source)}
+            </a>
+            )
+          </React.Fragment>
+        );
+      })}
+      .
+    </span>
+  );
+};
 
 export const getPresetHeaderInfo = (
   presetId: PredefinedRubricId,
@@ -157,6 +192,7 @@ export const buildPresetHelpContent = (
               <span className="mt-2 block">Caso a parturiente ou adotante não seja servidora pública federal, distrital, estadual ou municipal, o auxílio será pago ao genitor ou adotante titular de cargo efetivo ou aposentado em cargo efetivo (§ 3º). No caso de adoção monoparental, é devido ao adotante (§ 4º).</span>
               <span className="mt-2 block">Documentos imprescindíveis (art. 18): certidão de nascimento, termo de guarda ou sentença de adoção, declaração de que a parturiente não é servidora pública (quando aplicável) e atestado médico no caso de natimorto.</span>
               <span className="mt-2 block">Verba isenta de Imposto de Renda, sem contribuição previdenciária (PSS/Funpresp) e excluída do teto remuneratório constitucional.</span>
+              {renderBirthAllowanceReferences(courtConfig)}
               {state.commissionProfile && (
                 <span className="mt-2 block">Cargo em comissão sem vínculo efetivo: o art. 17 do Ato Normativo STM nº 613/2023 (e art. 185 da Lei nº 8.112/1990) restringe o direito a titular de cargo efetivo; cálculo mantido apenas para simulação.</span>
               )}
@@ -165,6 +201,7 @@ export const buildPresetHelpContent = (
             <>
               <p className="mt-2">O auxílio-natalidade corresponde ao menor vencimento do serviço público, com acréscimo de 50% por nascituro excedente em parto ou adoção múltipla, isento de IR, sem PSS/Funpresp e fora do teto (art. 196 da Lei nº 8.112/1990).</p>
               <p className="mt-2">O valor oficial segue a data de nascimento ou adoção; esta simulação utiliza a competência selecionada na folha.</p>
+              {renderBirthAllowanceReferences(courtConfig)}
               {state.commissionProfile && (
                 <p className="mt-2">Cargo em comissão sem vínculo efetivo: o benefício legalmente é devido a titular de cargo efetivo; cálculo mantido apenas para simulação.</p>
               )}
