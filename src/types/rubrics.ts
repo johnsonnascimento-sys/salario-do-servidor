@@ -72,6 +72,7 @@ export type SubstitutionPeriod = CalendarDaySelection;
 export interface SubstitutionEntry {
   competenciasEA?: string[];
   valorBrutoManual?: number;
+  descontarGratEspecifica?: boolean;
   id: string;
   dias: Record<string, number>;
   periodosPorFuncao?: Record<string, SubstitutionPeriod>;

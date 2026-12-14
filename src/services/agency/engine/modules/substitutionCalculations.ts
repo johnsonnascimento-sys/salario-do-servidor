@@ -96,32 +96,44 @@ export async function calculateSubstitution(params: IAgencyCalculationParams): P
     const folha = await getDataForPeriod(params.periodo, config);
     const hasGratification = params.gratEspecificaTipo === 'gae' || params.gratEspecificaTipo === 'gas';
     const noFunction = isNoFunction(params.funcao, config);
-    const getBaseAbatimento = ({ funcoes, salario }: PeriodTables) => {
-        const gratification = substitutionReferenceGratification(params, salario[params.cargo]?.[params.padrao] || 0,
-            payrollRules.specificGratificationRate);
+    const getBaseAbatimento = ({ funcoes, salario }: PeriodTables, deductGratification: boolean) => {
+        const gratification = deductGratification
+            ? substitutionReferenceGratification(params, salario[params.cargo]?.[params.padrao] || 0,
+                payrollRules.specificGratificationRate)
+            : 0;
         const functionValue = noFunction ? 0 : roundCurrency(funcoes[params.funcao] || 0);
         return roundCurrency(functionValue + gratification);
     };
     const isCommissionProfile = Boolean(params.commissionProfile);
-    const baseFolha = isCommissionProfile ? resolveCommissionAlternativePay(params, params.funcao)?.funcaoValor ?? 0 : getBaseAbatimento(folha);
+    const baseFolhaFor = (deductGratification: boolean) => isCommissionProfile
+        ? resolveCommissionAlternativePay(params, params.funcao)?.funcaoValor ?? 0
+        : getBaseAbatimento(folha, deductGratification);
     const substitutionEntries = params.substitutionEntries || [];
     const currentFunctionPay = (key: string) => isCommissionProfile
         ? resolveCommissionAlternativePay(params, key)?.funcaoValor ?? 0 : roundCurrency(folha.funcoes[key] || 0);
-    const funcoesSubstituicaoElegiveis = Object.keys(folha.funcoes).filter(key => currentFunctionPay(key) > baseFolha);
+    const eligibleFunctionsFor = (deductGratification: boolean) => {
+        const base = baseFolhaFor(deductGratification);
+        return Object.keys(folha.funcoes).filter(key => currentFunctionPay(key) > base);
+    };
     const folhaSchedule = getConfiguredSchedule(config).find(item => item?.period === params.periodo);
     let historicalConfig: (CourtConfig & { adjustment_schedule: DatedAdjustment[] }) | undefined;
-    const hasHistoricalValues = (tables: PeriodTables, funcKey: string) => {
+    const hasHistoricalValues = (tables: PeriodTables, funcKey: string, deductGratification: boolean) => {
         const validValue = (value: number | undefined) => value !== undefined && Number.isFinite(value) && value >= 0;
         const salary = tables.salario[params.cargo]?.[params.padrao];
         return validValue(tables.funcoes[funcKey]) && (noFunction || validValue(tables.funcoes[params.funcao])) &&
-            (!hasGratification || (validValue(salary) && salary > 0 && validValue(payrollRules.specificGratificationRate))) &&
+            (!hasGratification || !deductGratification || (validValue(salary) && salary > 0 && validValue(payrollRules.specificGratificationRate))) &&
             Number.isFinite(payrollRules.monthDayDivisor) && payrollRules.monthDayDivisor > 0;
     };
-    const calculateDaysMemory = async (dias: Record<string, number>, entry?: SubstitutionEntry) => {
+    const calculateDaysMemory = async (
+        dias: Record<string, number>,
+        entry?: SubstitutionEntry,
+        deductGratification = entry?.descontarGratEspecifica !== false,
+    ) => {
+        const entryBaseFolha = baseFolhaFor(deductGratification);
         let rawTotal = 0;
         const detalhamentoPorFuncao: SubstitutionFunctionDetail[] = [];
         const pushDetail = (funcKey: string, safeDays: number, tables: PeriodTables, extra?: Partial<SubstitutionFunctionDetail>) => {
-            let baseAbatimento = tables === folha ? baseFolha : getBaseAbatimento(tables);
+            let baseAbatimento = tables === folha ? entryBaseFolha : getBaseAbatimento(tables, deductGratification);
             let valorDestino = roundCurrency(tables.funcoes[funcKey] || 0);
             if (isCommissionProfile && safeDays > 0) {
                 const competence = extra?.competenciaExercicio ?? params.competencia;
@@ -184,7 +196,7 @@ export async function calculateSubstitution(params: IAgencyCalculationParams): P
                 const groups = splitByHistoricalTable(month.intervalos, historicalConfig.adjustment_schedule);
                 for (const [active, ranges] of groups) {
                     const tables = active && await getDataForPeriod(active.period, historicalConfig);
-                    if (!active || !tables || !hasHistoricalValues(tables, funcKey)) {
+                    if (!active || !tables || !hasHistoricalValues(tables, funcKey, deductGratification)) {
                         if (entry?.valorBrutoManual !== undefined) continue;
                         const problem = tables ? 'Faltam valores ou parâmetros para calcular na tabela do mês de exercício'
                             : 'Tabela remuneratória indisponível no mês de exercício';
@@ -203,7 +215,8 @@ export async function calculateSubstitution(params: IAgencyCalculationParams): P
 
     if (substitutionEntries.length > 0) {
         const entries = await Promise.all(substitutionEntries.map(async (entry, index): Promise<CalculatedSubstitutionEntry> => {
-            const memory = await calculateDaysMemory(entry.dias || {}, entry);
+            const deductGratification = entry.descontarGratEspecifica !== false;
+            const memory = await calculateDaysMemory(entry.dias || {}, entry, deductGratification);
             let entryTotal = memory.totalPorDias;
 
             if (entry.valorBrutoManual !== undefined) {
@@ -219,7 +232,8 @@ export async function calculateSubstitution(params: IAgencyCalculationParams): P
                 isEA: Boolean(entry.isEA),
                 excluirIR: Boolean(entry.excluirIR),
                 pssIsEA: Boolean(entry.pssIsEA),
-                funcoesSubstituicaoElegiveis,
+                gratificacaoAbatida: hasGratification && deductGratification && !isCommissionProfile,
+                funcoesSubstituicaoElegiveis: eligibleFunctionsFor(deductGratification),
                 ...memory,
                 origemValor: entry.valorBrutoManual !== undefined ? 'manual' : 'dias'
             };
@@ -229,7 +243,7 @@ export async function calculateSubstitution(params: IAgencyCalculationParams): P
         return { total, entries };
     }
 
-    const memory = await calculateDaysMemory(params.substDias || {});
+    const memory = await calculateDaysMemory(params.substDias || {}, undefined, true);
     const total = memory.totalPorDias;
     return {
         total,
@@ -240,7 +254,8 @@ export async function calculateSubstitution(params: IAgencyCalculationParams): P
                 isEA: Boolean(params.substIsEA),
                 excluirIR: Boolean(params.substExcluirIR),
                 pssIsEA: Boolean(params.substPssIsEA),
-                funcoesSubstituicaoElegiveis,
+                gratificacaoAbatida: hasGratification && !isCommissionProfile,
+                funcoesSubstituicaoElegiveis: eligibleFunctionsFor(true),
                 ...memory,
                 origemValor: 'dias'
             }

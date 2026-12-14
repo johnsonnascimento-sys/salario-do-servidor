@@ -245,7 +245,12 @@ export const buildPresetGrossLines = ({
                     }] : []),
                     { label: `${title} — Dias de substituição`, value: 0, displayValue: detail.dias.toLocaleString('pt-BR') },
                     { label: `${title} — Valor da função substituída`, value: detail.valorDestino },
-                    { label: `${title} — Base de abatimento (função atual e gratificação específica)`, value: detail.baseAbatimento },
+                    {
+                        label: entry.gratificacaoAbatida === false && (state.gratEspecificaTipo === 'gae' || state.gratEspecificaTipo === 'gas')
+                            ? `${title} — Base de abatimento (função atual — sem desconto de ${state.gratEspecificaTipo.toUpperCase()})`
+                            : `${title} — Base de abatimento (função atual e gratificação específica)`,
+                        value: detail.baseAbatimento
+                    },
                     { label: `${title} — Diferença mensal`, value: detail.diferencaMensal },
                     { label: `${title} — Divisor aplicado`, value: 0, displayValue: detail.divisor.toLocaleString('pt-BR') },
                     { label: `${title} — Subtotal por dias${entry.origemValor === 'manual' ? ' (referência)' : ''}`, value: detail.subtotal },

@@ -1,6 +1,6 @@
 import { getRemunerationLabels } from '../../../utils/remunerationPresentation';
 import React, { useMemo } from 'react';
-import { SlidersHorizontal } from 'lucide-react';
+import { AlertTriangle, SlidersHorizontal } from 'lucide-react';
 import { CalculatorState, CourtConfig } from '../../../types';
 import { formatCurrency } from '../../../utils/calculations';
 import { getGratificationSelectionPatch } from '../../../utils/gratificationSelection';
@@ -113,6 +113,7 @@ export const GratificationCard: React.FC<GratificationCardProps> = ({ state: sav
     ]);
 
     const isGratAtiva = state.gratEspecificaTipo === 'gae' || state.gratEspecificaTipo === 'gas';
+    const hasActiveFunction = funcaoValorBruta > 0 || (Boolean(state.funcao) && state.funcao !== noFunctionCode && state.funcao !== '0');
     const pssDefault = courtConfig?.payrollRules?.specificGratificationPssDefaults?.[state.gratEspecificaTipo as 'gae' | 'gas'];
     const personalizada = !incideVenc || incideGAJ || incideFuncao || incideAQTitulo || incideAQTreino || incideVPNI || incideATS || incideAbono || Boolean(state.gratOutrasParcelas) || Object.values(state.gratRubricasInclusas || {}).some(Boolean) || (typeof pssDefault === 'boolean' && state.incidirPSSGrat !== pssDefault);
     const valorGratificacaoCalculada = useMemo(() => {
@@ -144,6 +145,38 @@ export const GratificationCard: React.FC<GratificationCardProps> = ({ state: sav
                     })}
                 </div>
             </fieldset>
+            {isGratAtiva && (
+                <div
+                    role={hasActiveFunction ? 'alert' : 'note'}
+                    className={`rounded-xl border px-3.5 py-3 text-body-xs leading-relaxed ${
+                        hasActiveFunction
+                            ? 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/30 dark:text-amber-200'
+                            : 'border-neutral-200 bg-neutral-50 text-neutral-700 dark:border-neutral-700 dark:bg-neutral-800/60 dark:text-neutral-200'
+                    }`}
+                >
+                    <div className="flex items-start gap-2">
+                        {hasActiveFunction && <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />}
+                        <div className="space-y-1">
+                            {hasActiveFunction && (
+                                <p className="font-semibold">
+                                    Atenção: há função ou cargo em comissão selecionado em Dados Básicos ({state.funcao.toUpperCase()}).
+                                </p>
+                            )}
+                            {state.gratEspecificaTipo === 'gae' ? (
+                                <p>
+                                    <strong>Vedação legal (Lei nº 11.416/2006, art. 16, § 2º):</strong> é vedada a percepção da GAE pelo servidor designado para o exercício de função comissionada (FC) ou nomeado para cargo em comissão (CJ).
+                                    {hasActiveFunction && ' Confira o enquadramento antes de concluir a simulação.'}
+                                </p>
+                            ) : (
+                                <p>
+                                    <strong>Vedação legal (Lei nº 11.416/2006, art. 17, § 2º — Lei nº 15.285/2025):</strong> é vedada a percepção da GAS pelo servidor designado para o exercício de função comissionada (FC) ou nomeado para cargo em comissão (CJ), salvo aqueles que estejam exercendo atribuições de segurança institucional e com lotação nas unidades de segurança do Poder Judiciário.
+                                    {hasActiveFunction && ' Verifique se o caso se enquadra na exceção legal.'}
+                                </p>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
             {isGratAtiva && <div className="flex flex-wrap items-center justify-end gap-3 border-t border-neutral-200 pt-4 dark:border-neutral-700">
                 <button type="button" className="inline-flex items-center gap-2 rounded-lg border border-neutral-300 px-4 py-2 text-body font-semibold dark:border-neutral-600" onClick={() => setDraft(savedState)}><SlidersHorizontal size={16} aria-hidden="true" />Personalizar cálculo</button>
             </div>}

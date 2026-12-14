@@ -163,6 +163,7 @@ export const areSubstitutionEntriesEqual = (
             current.isEA === entry.isEA &&
             current.excluirIR === entry.excluirIR &&
             current.pssIsEA === entry.pssIsEA &&
+            (current.descontarGratEspecifica !== false) === (entry.descontarGratEspecifica !== false) &&
             diasEqual
         );
     });
