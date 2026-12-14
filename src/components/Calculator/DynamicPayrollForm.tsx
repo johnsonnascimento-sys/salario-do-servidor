@@ -4,7 +4,7 @@ import { resolveSecondaryGratificationForParams } from '../../services/agency/en
 import { mapStateToAgencyParams } from '../../services/agency/adapters/stateToParams';
 import { getAtsCalculationContext } from '../../services/agency/engine/modules/atsCalculations';
 import { isDangerPayEnabled, isHardshipPayEnabled } from '../../services/agency/engine/modules/occupationalPayCalculations';
-import { isDailiesEnabled, resolveOrgCapabilities } from '../../services/config/orgCapabilities';
+import { isDailiesEnabled, isVrAqPeriod, resolveOrgCapabilities } from '../../services/config/orgCapabilities';
 import type { PensionSelectionContexts } from '../../services/agency/engine/modules/pensionSelectionContext';
 import { usePensionSelection } from './hooks/usePensionSelection';
 import { CalculatorState, CourtConfig, NightShiftEntry, OvertimeEntry, Rubrica, SubstitutionEntry } from '../../types';
@@ -98,7 +98,7 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
     const gaj = state.commissionProfile ? 0 : resolveSecondaryGratificationForParams(
         pensionParams, baseVencimento, courtConfig,
     ).amount;
-    const isNovoAQ = state.periodo >= 1;
+    const isNovoAQ = isVrAqPeriod(state.periodo, courtConfig);
     const functionKeys = Object.keys(currentTables.funcoes || {});
     const pssOptions = Object.keys(courtConfig.historico_pss || {});
     const irOptions = Object.keys(courtConfig.historico_ir || {});

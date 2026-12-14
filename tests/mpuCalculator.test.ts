@@ -1,0 +1,312 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { mapEffectiveConfigToCourtConfig } from '../src/services/config/mapEffectiveConfig';
+import type { EffectiveConfig } from '../src/services/config/types';
+import { isVrAqPeriod, resolveOrgCapabilities } from '../src/services/config/orgCapabilities';
+import { AgencyCalculationEngine } from '../src/services/agency/engine/AgencyCalculationEngine';
+import { mapStateToAgencyParams } from '../src/services/agency/adapters/stateToParams';
+import { buildCalculatorResultRows } from '../src/utils/calculatorResultRows';
+import { buildIrrfDetails, buildPssDetails, getBasicPayTaxDetails } from '../src/utils/payslipTaxDetails';
+import { hydrateCalculatorState } from '../src/utils/calculatorState';
+import { INITIAL_STATE, type CourtConfig } from '../src/types';
+import { getGratificationSelectionPatch } from '../src/utils/gratificationSelection';
+import { FALLBACK_PUBLIC_ORG_CATALOG, listPublicOrgCatalog } from '../src/services/config/orgCatalogService';
+import { pickPeriodFromScheduleByReference } from '../src/components/Calculator/referenceDateUtils';
+import { validateCatalogSheet } from '../scripts/catalog/catalogSchema.mjs';
+
+const mpuSheet = JSON.parse(
+  fs.readFileSync(path.resolve(process.cwd(), 'supabase/catalogs/mpu/mpu.json'), 'utf8')
+);
+
+const GLOBAL_FIXTURE = {
+  dependent_deduction: 189.59,
+  pss_tables: {
+    '2025': {
+      ceiling: 8157.41,
+      rates: [
+        { min: 0, max: 1518.0, rate: 0.075 },
+        { min: 1518.01, max: 2793.88, rate: 0.09 },
+        { min: 2793.89, max: 4190.83, rate: 0.12 },
+        { min: 4190.84, max: 8157.41, rate: 0.14 },
+        { min: 8157.42, max: 13969.49, rate: 0.145 },
+        { min: 13969.5, max: 27938.96, rate: 0.165 },
+        { min: 27938.97, max: 54480.97, rate: 0.19 },
+        { min: 54480.98, max: 999999999, rate: 0.22 },
+      ],
+    },
+    '2026': {
+      ceiling: 8475.55,
+      rates: [
+        { min: 0, max: 1621.0, rate: 0.075 },
+        { min: 1621.01, max: 2902.84, rate: 0.09 },
+        { min: 2902.85, max: 4354.27, rate: 0.12 },
+        { min: 4354.28, max: 8475.55, rate: 0.14 },
+        { min: 8475.56, max: 14514.3, rate: 0.145 },
+        { min: 14514.31, max: 29028.58, rate: 0.165 },
+        { min: 29028.59, max: 56605.73, rate: 0.19 },
+        { min: 56605.74, max: 999999999, rate: 0.22 },
+      ],
+    },
+  },
+  ir_deduction: {
+    '2025_maio': {
+      deduction: 908.73,
+      brackets: [
+        { min: 0, max: 2259.2, rate: 0, deduction: 0 },
+        { min: 2259.21, max: 2826.65, rate: 0.075, deduction: 169.44 },
+        { min: 2826.66, max: 3751.05, rate: 0.15, deduction: 381.44 },
+        { min: 3751.06, max: 4664.68, rate: 0.225, deduction: 662.77 },
+        { min: 4664.69, max: null, rate: 0.275, deduction: 908.73 },
+      ],
+    },
+  },
+};
+
+const buildMpuCourtConfig = (): CourtConfig => {
+  const effective: EffectiveConfig = {
+    org_slug: 'mpu',
+    org_name: mpuSheet.org_name,
+    org_short_name: mpuSheet.short_name,
+    power_name: 'MPU',
+    org_sphere: 'federal',
+    org_branch: 'mpu',
+    org_status: 'beta',
+    org_description: mpuSheet.description,
+    ...GLOBAL_FIXTURE,
+    remuneration_model: {
+      type: 'activity_gratification',
+      base_label: 'Vencimento Básico',
+      gratification_label: 'GAMPU',
+      activity_gratification_rate: 1.4,
+    },
+    salary_bases: {
+      analista: {
+        C13: 9292.14, C12: 9021.5, C11: 8758.73, C10: 8503.62, C9: 8255.95,
+        B8: 7810.73, B7: 7583.23, B6: 7362.37, B5: 7147.92, B4: 6939.75,
+        A3: 6565.5, A2: 6374.26, A1: 6188.61,
+      },
+      tecnico: {
+        C13: 5663.47, C12: 5498.51, C11: 5338.36, C10: 5182.88, C9: 5031.9,
+        B8: 4760.56, B7: 4621.9, B6: 4487.29, B5: 4356.59, B4: 4229.69,
+        A3: 4001.6, A2: 3885.06, A1: 3771.88,
+      },
+      funcoes: {
+        fc1: 1215.34, fc2: 1413.14, fc3: 2015.66,
+        cc1: 2683.4, cc2: 3846.25, cc3: 4249.91, cc4: 7143.98, cc5: 8822.98, cc6: 10029.93, cc7: 11322.6,
+      },
+    },
+    adjustment_schedule: {
+      '0': { date: '2025-02-01', percentage: 0, status: 'promulgated', vetoed: false },
+      '1': { date: '2026-07-01', percentage: 0.08, status: 'promulgated', vetoed: false, status_source: 'https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15373.htm' },
+      '2': { date: '2027-07-01', percentage: 0.08, status: 'vetoed', vetoed: true, veto_reference: 'Veto nº 17/2026' },
+      '3': { date: '2028-07-01', percentage: 0.08, status: 'vetoed', vetoed: true, veto_reference: 'Veto nº 17/2026' },
+    },
+    payroll_rules: {
+      gaj_rate: 1.4,
+      specific_gratification_rate: 0.35,
+      vr_rate_on_cj1: 0,
+      month_day_divisor: 30,
+      overtime_month_hours: 200,
+      transport_workdays: 22,
+      transport_discount_rate: 0.06,
+      irrf_top_rate: 0.275,
+      ats_percentage_limit: 35,
+      specific_gratification_pss_defaults: { gas: false, pericia: false, projeto: false },
+    },
+    aq_rules: {
+      mode: 'percentage',
+      old_system: { nenhum: 0, graduacao: 0.05, especializacao: 0.075, mestrado: 0.1, doutorado: 0.125, treinamento_120h: 0.025, treinamento_240h: 0.05 },
+      new_system: {},
+    },
+    benefits: {
+      auxilio_alimentacao: { '2024_fev01': 1393.1, '2025_fev01': 1460.4, '2025_abr01': 1784.42, '2026_fev06': 1860.51 },
+      auxilio_preescolar: { '2024_fev01': 1178.82, '2025_fev01': 1235.77, '2026_fev06': 1288.47 },
+    },
+    career_catalog: {
+      no_function_code: '0',
+      no_function_label: 'Sem função',
+      cargo_labels: { analista: 'Analista do MPU', tecnico: 'Técnico do MPU' },
+    },
+    org_capabilities: mpuSheet.configuration.org_capabilities,
+  };
+  return mapEffectiveConfigToCourtConfig(effective);
+};
+
+const mpuConfig = buildMpuCourtConfig();
+const engine = new AgencyCalculationEngine();
+
+// 1. Catalog schema & public catalog grouping
+assert.deepEqual(validateCatalogSheet(mpuSheet, { expectedBranch: 'mpu', expectedSlug: 'mpu' }), []);
+const fallbackMpu = FALLBACK_PUBLIC_ORG_CATALOG.find(item => item.org_slug === 'mpu');
+assert.equal(fallbackMpu?.status, 'beta');
+(globalThis as any).__supabaseMock = {
+  from: () => ({
+    select: async () => ({
+      data: FALLBACK_PUBLIC_ORG_CATALOG,
+      error: null,
+    }),
+  }),
+};
+const groupedCatalog = await listPublicOrgCatalog();
+const mpuCard = groupedCatalog.find(item => item.org_slug === 'mpu');
+assert.ok(mpuCard, 'MPU card must appear in grouped public catalog');
+assert.equal(mpuCard.status, 'beta');
+assert.equal(mpuCard.org_name, 'MPU (MPM, MPF, MPT, MPDFT e CNMP)');
+for (const alias of ['mpf', 'mpt', 'mpm', 'mpdft', 'cnmp']) {
+  assert.ok(
+    mpuCard.search_aliases?.some(entry => entry.toLowerCase().includes(alias)),
+    `MPU card search_aliases must include ${alias}`
+  );
+}
+
+// 2. Declarative capabilities for MPU
+const mpuCaps = resolveOrgCapabilities(mpuConfig);
+assert.equal(mpuCaps.aq.mode, 'percentage');
+assert.equal(mpuCaps.aq.normativeProfile, 'mpu');
+assert.deepEqual(mpuCaps.aq.trainingOptions.map(o => o.value), [0, 0.025, 0.05]);
+assert.deepEqual(mpuCaps.specificGratification.options, ['gas', 'pericia', 'projeto']);
+assert.equal(mpuCaps.career.functionShortLabel, 'FC/CC');
+assert.equal(isVrAqPeriod(0, mpuConfig), false);
+assert.equal(isVrAqPeriod(1, mpuConfig), false);
+assert.equal(isVrAqPeriod(3, mpuConfig), false);
+
+// 3. VB + GAMPU (140%) in 04/2025 (periodo 0) and 07/2026 (periodo 1, +8% Lei 15.373/2026)
+const runMpu = async (overrides: Partial<typeof INITIAL_STATE>) => {
+  const state = hydrateCalculatorState({
+    ...INITIAL_STATE,
+    cargo: 'analista',
+    padrao: 'C13',
+    funcao: '0',
+    tabelaPSS: '2026',
+    tabelaIR: '2025_maio',
+    mesRef: 'JULHO',
+    anoRef: 2026,
+    periodo: 1,
+    auxAlimentacao: 1860.51,
+    cotaPreEscolar: 1288.47,
+    ...overrides,
+  });
+  const params = mapStateToAgencyParams(state, 'mpu', mpuConfig);
+  const result = await engine.calculateTotal(params);
+  const fullState = hydrateCalculatorState({
+    ...state,
+    vencimento: result.breakdown.vencimento || 0,
+    gaj: result.breakdown.gaj || 0,
+    funcaoValor: result.breakdown.funcaoValor || 0,
+    aqTituloValor: result.breakdown.aqTitulo || 0,
+    aqTreinoValor: result.breakdown.aqTreino || 0,
+    gratEspecificaValor: result.breakdown.gratEspecifica || 0,
+    pssMensal: result.pss,
+    irMensal: result.ir,
+    remunerationModel: result.breakdown.remunerationModel,
+  });
+  return { result, state: fullState };
+};
+
+const analista2025 = await runMpu({ cargo: 'analista', padrao: 'C13', mesRef: 'ABRIL', anoRef: 2025, periodo: 0, tabelaPSS: '2025', auxAlimentacao: 1784.42 });
+assert.equal(Math.round((analista2025.result.breakdown.vencimento ?? 0) * 100) / 100, 9292.14);
+assert.equal(Math.round((analista2025.result.breakdown.gaj ?? 0) * 100) / 100, 13009.0);
+assert.equal(analista2025.result.breakdown.remunerationModel?.gratificationLabel, 'GAMPU');
+
+const analista2026 = await runMpu({ cargo: 'analista', padrao: 'C13', mesRef: 'JULHO', anoRef: 2026, periodo: 1 });
+assert.equal(Math.round((analista2026.result.breakdown.vencimento ?? 0) * 100) / 100, 10035.51);
+assert.equal(Math.round((analista2026.result.breakdown.gaj ?? 0) * 100) / 100, 14049.72);
+
+const tecnico2025 = await runMpu({ cargo: 'tecnico', padrao: 'A1', mesRef: 'ABRIL', anoRef: 2025, periodo: 0, tabelaPSS: '2025' });
+assert.equal(Math.round((tecnico2025.result.breakdown.vencimento ?? 0) * 100) / 100, 3771.88);
+assert.equal(Math.round((tecnico2025.result.breakdown.gaj ?? 0) * 100) / 100, 5280.63);
+
+const tecnico2026 = await runMpu({ cargo: 'tecnico', padrao: 'A1', mesRef: 'JULHO', anoRef: 2026, periodo: 1 });
+assert.equal(Math.round((tecnico2026.result.breakdown.vencimento ?? 0) * 100) / 100, 4073.63);
+assert.equal(Math.round((tecnico2026.result.breakdown.gaj ?? 0) * 100) / 100, 5703.08);
+
+// 4. AQ stays percentage-based in 2026+ and never prints LEI 15.292
+const aqJul2026 = await runMpu({
+  cargo: 'analista',
+  padrao: 'C13',
+  mesRef: 'JULHO',
+  anoRef: 2026,
+  periodo: 1,
+  aqTituloPerc: 0.125,
+  aqTreinoPerc: 0.05,
+  aqTituloVR: 5,
+  aqTreinoVR: 0.6,
+});
+assert.equal(Math.round((aqJul2026.result.breakdown.aqTitulo ?? 0) * 100) / 100, 1254.44);
+assert.equal(Math.round((aqJul2026.result.breakdown.aqTreino ?? 0) * 100) / 100, 501.78);
+const aqRows = buildCalculatorResultRows(aqJul2026.state, mpuConfig, 'mpu').resultRows;
+assert.ok(aqRows.some(r => r.label === 'ADICIONAL QUALIFICAÇÃO (TÍTULO)' && r.value === 1254.44));
+assert.ok(aqRows.some(r => r.label === 'ADICIONAL QUALIFICAÇÃO (TREINAMENTO)' && r.value === 501.78));
+assert.equal(aqRows.some(r => r.label.includes('15.292')), false);
+const pssDetails = buildPssDetails(aqRows, aqJul2026.state);
+const irDetails = buildIrrfDetails(aqRows, aqJul2026.state);
+assert.equal([...pssDetails, ...irDetails].some(r => r.label.includes('15.292')), false);
+
+// 5. Veto 17/2026 schedule behavior
+const schedule = mpuConfig.adjustment_schedule!;
+assert.equal(pickPeriodFromScheduleByReference(schedule, 2027, 7, false), 1);
+assert.equal(pickPeriodFromScheduleByReference(schedule, 2027, 7, true), 2);
+assert.equal(pickPeriodFromScheduleByReference(schedule, 2028, 7, false), 1);
+assert.equal(pickPeriodFromScheduleByReference(schedule, 2028, 7, true), 3);
+
+// 6. FC / CC labels & values
+const cc7Jul2026 = await runMpu({ cargo: 'analista', padrao: 'C13', funcao: 'cc7', mesRef: 'JULHO', anoRef: 2026, periodo: 1 });
+assert.equal(Math.round((cc7Jul2026.result.breakdown.funcaoValor ?? 0) * 100) / 100, 12228.41);
+const cc7Rows = buildCalculatorResultRows(cc7Jul2026.state, mpuConfig, 'mpu').resultRows;
+assert.ok(cc7Rows.some(r => r.label === 'CARGO EM COMISSÃO - CC7'));
+const basicTaxDetails = getBasicPayTaxDetails(cc7Rows, cc7Jul2026.state, mpuConfig.remunerationModel, mpuCaps.career.functionShortLabel);
+assert.ok(basicTaxDetails.some(item => item.label === 'FC/CC'));
+
+// 7. Specific gratifications: GAS, Pericia, Projeto (35%, PSS false default)
+for (const grat of ['gas', 'pericia', 'projeto'] as const) {
+  const patch = getGratificationSelectionPatch(grat, mpuConfig);
+  assert.equal(patch.gratEspecificaTipo, grat);
+  assert.equal(patch.incidirPSSGrat, false);
+  const sim = await runMpu({
+    cargo: 'analista',
+    padrao: 'C13',
+    mesRef: 'JULHO',
+    anoRef: 2026,
+    periodo: 1,
+    gratEspecificaTipo: grat,
+    incidirPSSGrat: false,
+  });
+  assert.equal(Math.round((sim.result.breakdown.gratEspecifica ?? 0) * 100) / 100, 3512.43);
+  const rows = buildCalculatorResultRows(sim.state, mpuConfig, 'mpu').resultRows;
+  if (grat === 'pericia') assert.ok(rows.some(r => r.label === 'GRATIFICAÇÃO DE PERÍCIA'));
+  if (grat === 'projeto') assert.ok(rows.some(r => r.label === 'GRATIFICAÇÃO DE PROJETO'));
+  if (grat === 'gas') assert.ok(rows.some(r => r.label === 'GRATIFICAÇÃO DE ATIVIDADE DE SEGURANÇA (GAS)'));
+}
+
+// 8. PJU non-regression: VR AQ still applies when periodo >= 1
+const pjuConfig: CourtConfig = {
+  ...mpuConfig,
+  orgSlug: 'pju-geral',
+  powerName: 'PJU',
+  aqRules: { mode: 'pju_vr_transition', oldSystem: {}, newSystem: {} },
+  values: { ...mpuConfig.values, cj1_integral_base: 10990.74 },
+  payrollRules: { ...mpuConfig.payrollRules!, vrRateOnCj1: 0.065 },
+  capabilities: {
+    ...mpuConfig.capabilities,
+    aq: { mode: 'pju_vr_transition', normativeProfile: 'pju' },
+    specificGratification: { options: ['gae', 'gas'], normativeProfile: 'pju' },
+  },
+};
+assert.equal(isVrAqPeriod(1, pjuConfig), true);
+const pjuBase = await engine.calculateTotal(mapStateToAgencyParams(hydrateCalculatorState({
+  ...INITIAL_STATE,
+  cargo: 'analista',
+  padrao: 'C13',
+  funcao: '0',
+  periodo: 1,
+  mesRef: 'JULHO',
+  anoRef: 2026,
+  tabelaPSS: '2026',
+  tabelaIR: '2025_maio',
+  aqTituloVR: 5,
+  aqTreinoVR: 0.6,
+}), 'pju-geral', pjuConfig));
+assert.ok((pjuBase.breakdown.aqTitulo ?? 0) > 3000, 'PJU periodo >= 1 must keep VR-based AQ');
+
+console.log('MPU calculator tests passed.');

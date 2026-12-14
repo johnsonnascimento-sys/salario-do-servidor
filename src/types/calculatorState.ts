@@ -15,6 +15,9 @@ import type { AlimonyCalculatorState, DailiesCalculatorState, GaactaCalculatorSt
 import type { RemunerationModelMemory } from './remunerationModel';
 import type { BenefitValueMode } from '../services/config/benefitReference';
 
+export type SpecificGratificationType = '0' | 'gae' | 'gas' | 'pericia' | 'projeto';
+export type ActiveSpecificGratificationType = Exclude<SpecificGratificationType, '0'>;
+
 export interface CalculatorState extends GaactaCalculatorState, AlimonyCalculatorState, DailiesCalculatorState {
   abateTetoVersion?: 1;
   abateTetoComposicao?: Record<string, boolean>;
@@ -81,7 +84,7 @@ export interface CalculatorState extends GaactaCalculatorState, AlimonyCalculato
   recebeAbono: boolean;
   abonoPermanencia: number;
   abonoPerm13?: number;
-  gratEspecificaTipo: '0' | 'gae' | 'gas';
+  gratEspecificaTipo: SpecificGratificationType;
   gratEspecificaValor: number;
   incidirPSSGrat: boolean;
 

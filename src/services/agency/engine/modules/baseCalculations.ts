@@ -16,6 +16,8 @@ import { IAgencyCalculationParams } from '../types';
 import { CourtConfig } from '../../../../types';
 import { getPayrollRules, isNoFunction } from './configRules';
 import { resolveCommissionPay } from './commissionCalculations';
+import { isVrAqPeriod } from '../../../config/orgCapabilities';
+import { isActiveSpecificGratification } from '../../../../utils/gratificationSelection';
 import {
     calculateSecondaryGratification,
     toRemunerationModelMemory,
@@ -144,7 +146,7 @@ export function resolveGratificationValue(
     rate: number
 ): number {
     if (params.commissionProfile) return 0;
-    if (params.gratEspecificaTipo !== 'gae' && params.gratEspecificaTipo !== 'gas') {
+    if (!isActiveSpecificGratification(params.gratEspecificaTipo)) {
         return params.gratEspecificaValor || 0;
     }
 
@@ -188,7 +190,7 @@ export function resolveGratificationValue(
 export function substitutionReferenceGratification(
     params: IAgencyCalculationParams, basicSalary: number, rate: number,
 ): number {
-    if (params.commissionProfile || (params.gratEspecificaTipo !== 'gae' && params.gratEspecificaTipo !== 'gas')) return 0;
+    if (params.commissionProfile || !isActiveSpecificGratification(params.gratEspecificaTipo)) return 0;
     return Math.round(basicSalary * rate * 100) / 100;
 }
 
@@ -196,7 +198,7 @@ export type BaseComponents = Awaited<ReturnType<typeof calculateBaseComponents>>
 
 /** Resolve the named GAE/GAS without treating other legacy amounts as this gratuity. */
 export async function specificGratificationFromBase(params: IAgencyCalculationParams, base?: BaseComponents): Promise<number> {
-    if (params.gratEspecificaTipo !== 'gae' && params.gratEspecificaTipo !== 'gas') return 0;
+    if (!isActiveSpecificGratification(params.gratEspecificaTipo)) return 0;
     return (base ?? await calculateBaseComponents(params)).gratEspecifica;
 }
 
@@ -235,7 +237,7 @@ export async function calculateBaseComponents(params: IAgencyCalculationParams) 
 
     let aqTituloVal = 0;
     let aqTreinoVal = 0;
-    if (params.periodo >= 1) {
+    if (isVrAqPeriod(params.periodo, config)) {
         aqTituloVal = valorVR * params.aqTituloVR;
         aqTreinoVal = valorVR * params.aqTreinoVR;
     } else {

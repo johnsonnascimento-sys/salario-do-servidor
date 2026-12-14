@@ -1,5 +1,6 @@
 import React from 'react';
-import { CalculatorState } from '../../types';
+import { CalculatorState, CourtConfig } from '../../types';
+import { resolveOrgCapabilities } from '../../services/config/orgCapabilities';
 import { PredefinedRubricId, toPositiveNumber } from './dynamicPayrollForm.helpers';
 
 interface SimplePresetFieldsProps {
@@ -8,6 +9,7 @@ interface SimplePresetFieldsProps {
     update: (field: keyof CalculatorState, value: any) => void;
     styles: any;
     isNovoAQ: boolean;
+    courtConfig?: CourtConfig;
 }
 
 export const SimplePresetFields: React.FC<SimplePresetFieldsProps> = ({
@@ -15,16 +17,18 @@ export const SimplePresetFields: React.FC<SimplePresetFieldsProps> = ({
     state,
     update,
     styles,
-    isNovoAQ
+    isNovoAQ,
+    courtConfig
 }) => {
     const fieldId = React.useId();
     if (presetId === 'aq') {
+        const aqCap = resolveOrgCapabilities(courtConfig).aq;
         const groups = isNovoAQ ? [
             { label: 'Títulos (VR)', field: 'aqTituloVR' as const, options: [[0, 'Nenhum'], [1, 'Especialização (1,0x VR)'], [2, '2 especializações (2,0x VR)'], [3.5, 'Mestrado (3,5x VR)'], [5, 'Doutorado (5,0x VR)']] as const },
             { label: 'Treinamento (VR)', field: 'aqTreinoVR' as const, options: [[0, 'Nenhum'], [0.2, '120h (0,2x VR)'], [0.4, '240h (0,4x VR)'], [0.6, '360h (0,6x VR)']] as const }
         ] : [
-            { label: 'Títulos (%)', field: 'aqTituloPerc' as const, options: [[0, 'Nenhum'], [0.05, 'Graduação (5%)'], [0.075, 'Especialização (7,5%)'], [0.1, 'Mestrado (10%)'], [0.125, 'Doutorado (12,5%)']] as const },
-            { label: 'Treinamento (%)', field: 'aqTreinoPerc' as const, options: [[0, 'Nenhum'], [0.01, '120h (1%)'], [0.02, '240h (2%)'], [0.03, '360h (3%)']] as const }
+            { label: 'Títulos (%)', field: 'aqTituloPerc' as const, options: aqCap.titleOptions.map(opt => [opt.value, opt.label] as const) },
+            { label: 'Treinamento (%)', field: 'aqTreinoPerc' as const, options: aqCap.trainingOptions.map(opt => [opt.value, opt.label] as const) }
         ];
         return (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

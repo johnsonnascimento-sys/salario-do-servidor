@@ -1,0 +1,114 @@
+{
+  "org_slug": "mpu",
+  "org_name": "MPU (MPM, MPF, MPT, MPDFT e CNMP)",
+  "short_name": "MPU",
+  "power_name": "MPU",
+  "sphere": "federal",
+  "branch": "mpu",
+  "status": "beta",
+  "description": "Carreira unificada do Ministério Público da União e CNMP (Lei nº 13.316/2016, Lei nº 15.373/2026 e Portaria PGR/MPU nº 52/2024).",
+  "display_order": 200,
+  "configuration": {
+    "dailies_rules": {
+      "enabled": false
+    },
+    "payroll_rules": {
+      "overtime_month_hours": 200
+    },
+    "birth_allowance_rules": {
+      "enabled": true,
+      "versions": [
+        {
+          "valid_from": "2023-05-01",
+          "valid_to": null,
+          "additionalChildPercent": 50,
+          "source": "Lei nº 8.112/1990, art. 196",
+          "incidences": {
+            "ir": false,
+            "pss": false,
+            "funpresp": false,
+            "ceiling": false
+          }
+        }
+      ]
+    },
+    "org_capabilities": {
+      "aq": {
+        "mode": "percentage",
+        "normativeProfile": "mpu",
+        "titleOptions": [
+          { "value": 0, "label": "Nenhum" },
+          { "value": 0.05, "label": "Graduação (5%)" },
+          { "value": 0.075, "label": "Especialização (7,5%)" },
+          { "value": 0.1, "label": "Mestrado (10%)" },
+          { "value": 0.125, "label": "Doutorado (12,5%)" }
+        ],
+        "trainingOptions": [
+          { "value": 0, "label": "Nenhum" },
+          { "value": 0.025, "label": "120h (2,5%)" },
+          { "value": 0.05, "label": "240h (5%)" }
+        ]
+      },
+      "specificGratification": {
+        "options": ["gas", "pericia", "projeto"],
+        "normativeProfile": "mpu"
+      },
+      "career": {
+        "normativeProfile": "mpu",
+        "functionFieldLabel": "Função / Cargo (FC/CC)",
+        "functionShortLabel": "FC/CC",
+        "careerLawLabel": "Lei nº 13.316/2016",
+        "careerLawUrl": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/lei/l13316.htm",
+        "adjustmentLawLabel": "Lei nº 15.373/2026",
+        "adjustmentLawUrl": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15373.htm"
+      },
+      "dailies": {
+        "enabled": false,
+        "normProfile": "generic"
+      },
+      "overtime": {
+        "defaultWeeklyHours": 40,
+        "defaultDivisor": 200,
+        "monthlyHourCap": 44,
+        "normBadgePrefix": "Lei nº 8.112/1990, art. 73",
+        "formulaLabel": "Fórmula padrão: (Jornada ÷ 6) × 30",
+        "capNoticeRegular": "no limite mensal regulamentar (art. 74 da Lei nº 8.112/1990)",
+        "helpNormReference": "art. 73 da Lei nº 8.112/1990",
+        "nightOvertimeNormReference": "art. 75 da Lei nº 8.112/1990",
+        "customWeeklyHoursLabel": "Outra jornada personalizada..."
+      },
+      "nightShiftHelp": {
+        "normProfile": "generic"
+      },
+      "transportIndemnity": {
+        "allowCommissionedAdHoc": false
+      },
+      "specialCompensation": {
+        "gaactaAvailable": false,
+        "historicalLicenseAvailable": false,
+        "normativeProfile": "generic"
+      },
+      "occupationalPay": {
+        "usesCjfCommissionReference": false,
+        "insalubridadeNormBadge": "Lei nº 8.270/1991, art. 12",
+        "dangerPayNormativeProfile": "generic"
+      },
+      "gecc": {
+        "normativeProfile": "generic",
+        "normBadge": "Decreto nº 11.069/2022 / Regulamento do órgão"
+      },
+      "birthAllowance": {
+        "normativeProfile": "generic",
+        "normBadge": "Lei nº 8.112/1990, art. 196"
+      },
+      "benefits": {
+        "normativeProfile": "mpu",
+        "showPjuJointOrdinances": false,
+        "proportionalFoodLabelTag": "MPU"
+      },
+      "abateTeto": {
+        "allowSubstitutionEstimate": false
+      }
+    }
+  }
+}

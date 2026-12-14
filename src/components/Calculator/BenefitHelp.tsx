@@ -1,7 +1,7 @@
 import React from 'react';
 import type { CalculatorState, CourtConfig } from '../../types';
 import { formatCurrency } from '../../utils/calculations';
-import { getBenefitNormativeReferences } from '../../utils/benefitNormativeReferences';
+import { getBenefitNormativeReferences, getMpuBenefitNormativeReferences } from '../../utils/benefitNormativeReferences';
 import { resolveOrgCapabilities } from '../../services/config/orgCapabilities';
 import { toReferenceMonthIndex } from './referenceDateUtils';
 
@@ -32,9 +32,12 @@ export function BenefitHelp({ kind, courtConfig, state, calculationReady }: Bene
     const benefitsCap = resolveOrgCapabilities(courtConfig).benefits;
     const usesStmNorm = benefitsCap.normativeProfile === 'stm';
     const usesCjfNorm = benefitsCap.normativeProfile === 'cjf';
+    const usesMpuNorm = benefitsCap.normativeProfile === 'mpu';
     const references = kind !== 'transport' && benefitsCap.showPjuJointOrdinances
         ? getBenefitNormativeReferences(kind, competence)
-        : [];
+        : kind !== 'transport' && usesMpuNorm
+            ? getMpuBenefitNormativeReferences(kind, competence)
+            : [];
 
     return (
         <div className="space-y-2" aria-live="polite">
@@ -67,7 +70,7 @@ export function BenefitHelp({ kind, courtConfig, state, calculationReady }: Bene
                 <p>O auxílio-alimentação ajuda a custear as refeições do servidor. A calculadora preenche o valor conforme a competência da folha.</p>
                 {usesCjfNorm && <p>No CJF e na Justiça Federal de 1º e 2º graus, a concessão segue a <Source href={CJF_RESOLUTION}>Resolução CJF nº 4/2008, arts. 17 a 30</Source>.</p>}
             </>}
-            {kind !== 'transport' && benefitsCap.showPjuJointOrdinances && <>
+            {kind !== 'transport' && (benefitsCap.showPjuJointOrdinances || usesMpuNorm) && <>
                 {references.length ? (
                     <ul className="list-disc space-y-1 pl-5">
                         {references.map(reference => (
@@ -78,8 +81,8 @@ export function BenefitHelp({ kind, courtConfig, state, calculationReady }: Bene
                             </li>
                         ))}
                     </ul>
-                ) : <p>Não há referência das portarias conjuntas cadastrada para esta competência.</p>}
-                {references.length > 0 && <p>
+                ) : <p>Não há referência de portarias cadastrada para esta competência.</p>}
+                {references.length > 0 && benefitsCap.showPjuJointOrdinances && <p>
                     A <Source href="https://atos.cnj.jus.br/atos/detalhar/atos-normativos?documento=903">Portaria Conjunta nº 5/2011</Source> estabeleceu a política de valores do PJU.
                     {' '}A implantação de cada reajuste depende da disponibilidade orçamentária do órgão.
                 </p>}

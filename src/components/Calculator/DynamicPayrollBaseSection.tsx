@@ -1,7 +1,8 @@
 import React from 'react';
 import type { ResolvedRemunerationModel } from '../../types/remunerationModel';
 import { getRemunerationLabels } from '../../utils/remunerationPresentation';
-import { CalculatorState } from '../../types';
+import { CalculatorState, CourtConfig } from '../../types';
+import { resolveOrgCapabilities } from '../../services/config/orgCapabilities';
 import type { PayslipResultRow } from '../../types/user';
 import { formatCurrency } from '../../utils/calculations';
 import { getBasicPayTaxDetails } from '../../utils/payslipRows';
@@ -12,6 +13,7 @@ import { calculatorTargetClass } from './hooks/useCalculatorTargetFocus';
 interface DynamicPayrollBaseSectionProps {
     styles: Record<string, string>;
     state: CalculatorState;
+    courtConfig?: CourtConfig;
     remunerationModel?: ResolvedRemunerationModel;
     resultRows: PayslipResultRow[];
     cargoOptions: string[];
@@ -34,6 +36,7 @@ interface DynamicPayrollBaseSectionProps {
 export const DynamicPayrollBaseSection: React.FC<DynamicPayrollBaseSectionProps> = ({
     styles,
     state,
+    courtConfig,
     remunerationModel,
     resultRows,
     cargoOptions,
@@ -66,17 +69,24 @@ export const DynamicPayrollBaseSection: React.FC<DynamicPayrollBaseSectionProps>
         const funcao = saved?.funcao ?? (kind === 'exclusive_cj' && !/^cj/i.test(state.funcao) ? noFunctionCode : state.funcao);
         updateMany({ commissionProfile: kind === 'career' ? undefined : saved?.commissionProfile ?? { kind }, funcao });
     };
+    const careerCap = resolveOrgCapabilities(courtConfig).career;
+    const isMpuCareer = careerCap.normativeProfile === 'mpu';
     const discountLines = calculationReady
-        ? getBasicPayTaxDetails(resultRows, state, remunerationModel).flatMap(({ label, ir, pss }) => [
+        ? getBasicPayTaxDetails(resultRows, state, remunerationModel, careerCap.functionShortLabel).flatMap(({ label, ir, pss }) => [
             { label: `Desconto IR (${label})`, value: ir, isDiscount: true },
             { label: `Desconto PSS (${label})`, value: pss, isDiscount: true },
         ])
         : [];
     return (
         <section id="dados-principais" tabIndex={-1} aria-labelledby={`${fieldId}-titulo`} className={`${styles.formSection} ${calculatorTargetClass} space-y-4`}>
-            <CalculatorCardHeading help={{ label: 'Explicação sobre cargos, remuneração e PSS sobre FC/CJ', content: remunerationModel && remunerationModel.type !== 'activity_gratification'
+            <CalculatorCardHeading help={{ label: `Explicação sobre cargos, remuneração e PSS sobre ${careerCap.functionShortLabel}`, content: remunerationModel && remunerationModel.type !== 'activity_gratification'
                 ? <p>A simulação usa a estrutura remuneratória e as tabelas do órgão para a competência selecionada.</p>
-                : <>
+                : isMpuCareer ? <>
+                <p>A Lei nº 13.316/2016 define as carreiras de Analista do MPU e Técnico do MPU, estruturadas em Classe A (padrões 1 a 3), Classe B (padrões 4 a 8) e Classe C (padrões 9 a 13), além da GAMPU (140% do vencimento básico). Os cargos em comissão (CC-1 a CC-7, na opção de 65% para servidor efetivo) e as funções de confiança (FC-1 a FC-3) constam dos Anexos IV e V.</p>
+                <p>Marque a opção abaixo de {careerCap.functionShortLabel} se a parcela integrar a base do PSS mensal no seu contracheque, ou se você quiser simular essa inclusão.</p>
+                <p>A contribuição à Funpresp-Jud tem uma configuração separada em Previdência e abono → Funpresp-Jud → Opções adicionais da Funpresp.</p>
+                <p><a className="underline" href={careerCap.careerLawUrl} target="_blank" rel="noreferrer">{careerCap.careerLawLabel}, texto atualizado</a></p>
+            </> : <>
                 <p>A Lei nº 11.416/2006 define as carreiras de Analista Judiciário, Técnico Judiciário e Auxiliar Judiciário e sua estrutura de classes e padrões. Os níveis de FC/CJ estão no art. 5º, com valores nos Anexos III (CJ) e VIII (FC). A simulação usa as tabelas da competência selecionada.</p>
                 {!profile && <><p>Marque a opção abaixo de FC/CJ se a parcela integrar a base do PSS mensal no seu contracheque, ou se você quiser simular essa inclusão.</p>
                 <p>A contribuição à Funpresp-Jud tem uma configuração separada. Se você optou por incluir a FC/CJ na base do plano, confira essa opção em Previdência e abono → Funpresp-Jud → Opções adicionais da Funpresp.</p></>}
@@ -113,7 +123,7 @@ export const DynamicPayrollBaseSection: React.FC<DynamicPayrollBaseSectionProps>
                     </select>
                 </div>}
                 <div>
-                    <label htmlFor={`${fieldId}-funcao`} className={styles.label}>Função (FC/CJ)</label>
+                    <label htmlFor={`${fieldId}-funcao`} className={styles.label}>{careerCap.functionFieldLabel}</label>
                     <select id={`${fieldId}-funcao`} className={styles.input} value={state.funcao} onChange={e => update('funcao', e.target.value)}>
                         <option value={noFunctionCode}>{profile ? 'Selecione a função ou o cargo' : noFunctionLabel}</option>
                         {functionKeys.filter(funcao => !profile || profile.kind !== 'exclusive_cj' || /^cj/i.test(funcao)).map(funcao => (
@@ -163,7 +173,7 @@ export const DynamicPayrollBaseSection: React.FC<DynamicPayrollBaseSectionProps>
                 <PresetGrossSummary compact lines={[
                     { label: labels.summaryBase, value: baseVencimento },
                     ...(labels.hasGratification ? [{ label: labels.summaryGratification, value: gaj }] : []),
-                    { label: 'Função (FC/CJ)', value: calculationReady ? state.funcaoValor || 0 : 0 },
+                    { label: careerCap.functionFieldLabel, value: calculationReady ? state.funcaoValor || 0 : 0 },
                     { label: 'Auxílio Alimentação', value: state.auxAlimentacaoValor ?? state.auxAlimentacao },
                     ...discountLines
                 ]} />

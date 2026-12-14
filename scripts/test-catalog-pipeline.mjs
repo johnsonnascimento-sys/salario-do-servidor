@@ -38,15 +38,17 @@ function makeValidSheet(overrides = {}) {
 test('Lote real PJU, MPU, Legislativo e Executivo em supabase/catalogs/ passa integralmente na validacao', () => {
   const result = validateCatalogDirectory(DEFAULT_CATALOGS_DIR);
   assert.equal(result.valid, true, `Erros inesperados: ${result.errors.join(' | ')}`);
-  assert.equal(result.total, 105);
+  assert.equal(result.total, 106);
 
   const bySlug = new Map(result.entries.map((entry) => [entry.sheet.org_slug, entry.sheet]));
 
   assert.equal(bySlug.get('pju-geral')?.status, 'active');
   assert.equal(bySlug.get('jmu')?.status, 'active');
   assert.equal(bySlug.get('cjf')?.status, 'active');
+  assert.equal(bySlug.get('mpu')?.status, 'beta');
   assert.ok(bySlug.get('jmu')?.configuration?.org_capabilities?.dailies);
   assert.ok(bySlug.get('cjf')?.configuration?.org_capabilities?.dailies);
+  assert.ok(bySlug.get('mpu')?.configuration?.org_capabilities?.aq);
 
   const pjuCount = result.entries.filter((e) => e.sheet.branch === 'pju').length;
   const mpuCount = result.entries.filter((e) => e.sheet.branch === 'mpu').length;
@@ -55,7 +57,7 @@ test('Lote real PJU, MPU, Legislativo e Executivo em supabase/catalogs/ passa in
   const comingSoonCount = result.entries.filter((e) => e.sheet.status === 'coming_soon').length;
 
   assert.equal(pjuCount, 67);
-  assert.equal(mpuCount, 5);
+  assert.equal(mpuCount, 6);
   assert.equal(legCount, 3);
   assert.equal(execCount, 30);
   assert.equal(comingSoonCount, 102);
@@ -237,7 +239,7 @@ test('CLI validate-catalog e push-catalog --dry-run executam com sucesso', () =>
     [path.join(PROJECT_ROOT, 'scripts/catalog/validate-catalog.mjs')],
     { encoding: 'utf8' }
   );
-  assert.match(validateOutput, /Catalogo valido: 105 ficha\(s\)/);
+  assert.match(validateOutput, /Catalogo valido: 106 ficha\(s\)/);
 
   const dryRunOutput = execFileSync(
     process.execPath,

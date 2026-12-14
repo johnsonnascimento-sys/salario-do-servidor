@@ -96,7 +96,7 @@ export interface DailiesConfig {
 
 export interface PayrollRulesConfig {
   atsPercentageLimit?: number;
-  specificGratificationPssDefaults?: Partial<Record<'gae' | 'gas', boolean>>;
+  specificGratificationPssDefaults?: Partial<Record<'gae' | 'gas' | 'pericia' | 'projeto', boolean>>;
   gajRate: number;
   specificGratificationRate: number;
   vrRateOnCj1: number;
@@ -236,6 +236,11 @@ export interface CourtConfig {
   compensatoryLeaveRules?: CompensatoryLeaveRules;
   gaactaRules?: GaactaRulesConfig;
   payrollRules?: PayrollRulesConfig;
+  aqRules?: {
+    mode?: 'pju_vr_transition' | 'percentage';
+    oldSystem?: Record<string, number>;
+    newSystem?: Record<string, number>;
+  };
   previdenciaComplementar?: PrevidenciaComplementarConfig;
   careerCatalog?: CareerCatalogConfig;
 }

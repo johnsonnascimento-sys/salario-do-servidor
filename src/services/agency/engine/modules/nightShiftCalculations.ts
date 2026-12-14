@@ -19,7 +19,7 @@ import { resolveCommissionPay } from './commissionCalculations';
 import { calculateMonthlyPensionContext } from './pensionContext';
 import { hasPensionCeiling, roundPension } from './pensionCalculations';
 import { calculatePss } from '../../../../core/calculations/taxUtils';
-import { resolveOrgCapabilities } from '../../../config/orgCapabilities';
+import { resolveOrgCapabilities, isVrAqPeriod } from '../../../config/orgCapabilities';
 
 const roundCurrency = (value: number) => Math.round(value * 100) / 100;
 const sumCurrency = (values: number[]) => values.reduce((cents, value) => cents + Math.round(value * 100), 0) / 100;
@@ -89,7 +89,7 @@ export async function calculateNightShift(params: IAgencyCalculationParams, base
 
     let aqTituloVal = 0;
     let aqTreinoVal = 0;
-    if (params.periodo >= 1) {
+    if (isVrAqPeriod(params.periodo, config)) {
         aqTituloVal = valorVR * params.aqTituloVR;
         aqTreinoVal = valorVR * params.aqTreinoVR;
     } else {

@@ -2,6 +2,8 @@ import type { CalculatorState, CourtConfig } from '../types';
 import type { PayslipResultRow } from '../types/user';
 import type { OccupationalPayMemory } from '../types/occupationalPay';
 import { mapStateToAgencyParams } from '../services/agency/adapters/stateToParams';
+import { isVrAqPeriod } from '../services/config/orgCapabilities';
+import { getSpecificGratificationPayslipLabel } from './gratificationSelection';
 import { buildBasicPayRows } from './remunerationPresentation';
 import { resolveDailiesEmbarkationAdditional } from './dailiesRules';
 import { thirteenthPaymentRows } from './thirteenthPresentation';
@@ -9,12 +11,10 @@ import { toCurrencyCents } from './calculations';
 
 export function buildCalculatorResultRows(effectiveState: CalculatorState, courtConfig: CourtConfig, orgSlug?: string) {
     const rows = buildBasicPayRows(effectiveState);
-    const isNovoAQ = effectiveState.periodo >= 1;
+    const isNovoAQ = isVrAqPeriod(effectiveState.periodo, courtConfig);
 
     if (effectiveState.gratEspecificaValor > 0) {
-        const label = effectiveState.gratEspecificaTipo === 'gae'
-            ? 'GRATIFICAÇÃO DE ATIVIDADE EXTERNA (GAE)'
-            : 'GRATIFICAÇÃO DE ATIVIDADE DE SEGURANÇA (GAS)';
+        const label = getSpecificGratificationPayslipLabel(effectiveState.gratEspecificaTipo);
         rows.push({ label, value: effectiveState.gratEspecificaValor, type: 'C' });
     }
 
@@ -32,9 +32,10 @@ export function buildCalculatorResultRows(effectiveState: CalculatorState, court
     }
     if ((effectiveState.funcaoValor ?? 0) > 0) {
         const option = effectiveState.commissionMemory?.option;
+        const funcaoLower = effectiveState.funcao.toLowerCase();
         const label = option === 'full' ? 'CARGO EM COMISSÃO INTEGRAL'
             : option === 'effective_plus_65' ? 'CARGO EM COMISSÃO (OPÇÃO PELA REMUNERAÇÃO DE ORIGEM)'
-                : effectiveState.funcao.startsWith('cj') ? 'CARGO EM COMISSÃO' : 'FUNÇÃO COMISSIONADA';
+                : (funcaoLower.startsWith('cj') || funcaoLower.startsWith('cc')) ? 'CARGO EM COMISSÃO' : 'FUNÇÃO COMISSIONADA';
         rows.push({ label: `${label} - ${effectiveState.funcao.toUpperCase()}`, value: effectiveState.funcaoValor!, type: 'C' });
     }
 

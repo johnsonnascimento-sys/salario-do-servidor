@@ -6,6 +6,16 @@ import type {
   OvertimeWeeklyPreset,
   ResolvedOrgCapabilities,
 } from '../../types';
+import {
+  DEFAULT_AQ_TITLE_OPTIONS,
+  DEFAULT_MPU_AQ_TRAINING_OPTIONS,
+  DEFAULT_PJU_AQ_TRAINING_OPTIONS,
+  DEFAULT_SPECIFIC_GRATIFICATION_OPTIONS,
+  MPU_2026_ADJUSTMENT_LAW_URL,
+  MPU_CAREER_LAW_URL,
+  PJU_2026_ADJUSTMENT_LAW_URL,
+  PJU_CAREER_LAW_URL,
+} from './orgCapabilityDefaults';
 
 const JMU_AUTHORITIES: AssistedAuthorityOption[] = [
   { id: 'ministro_stm', label: 'Ministro do STM' },
@@ -51,6 +61,12 @@ export const resolveDailiesCapabilities = (
 
 export const isDailiesEnabled = (config?: CourtConfig | null): boolean =>
   Boolean(config?.dailies && config.dailies.enabled !== false && config.capabilities?.dailies?.enabled !== false);
+
+export const isVrAqPeriod = (periodo: number, config?: CourtConfig | null): boolean => {
+  const mode = config?.capabilities?.aq?.mode ?? config?.aqRules?.mode ?? 'pju_vr_transition';
+  if (mode === 'percentage') return false;
+  return periodo >= 1;
+};
 
 export const normalizeAssistedAuthority = (
   raw: string | undefined,
@@ -144,6 +160,23 @@ export const resolveOrgCapabilities = (
         ? 'Ato Normativo STM nº 613/2023, art. 17'
         : 'Lei nº 8.112/1990, art. 196');
 
+  const aqNormProfile = caps?.aq?.normativeProfile ?? (powerName === 'MPU' ? 'mpu' : 'pju');
+  const aqMode = caps?.aq?.mode ?? config?.aqRules?.mode ?? (aqNormProfile === 'mpu' ? 'percentage' : 'pju_vr_transition');
+  const aqTitleOptions = caps?.aq?.titleOptions?.length ? caps.aq.titleOptions : DEFAULT_AQ_TITLE_OPTIONS;
+  const aqTrainingOptions = caps?.aq?.trainingOptions?.length
+    ? caps.aq.trainingOptions
+    : aqNormProfile === 'mpu'
+      ? DEFAULT_MPU_AQ_TRAINING_OPTIONS
+      : DEFAULT_PJU_AQ_TRAINING_OPTIONS;
+
+  const specificGratProfile = caps?.specificGratification?.normativeProfile ?? (powerName === 'MPU' ? 'mpu' : 'pju');
+  const specificGratOptions = caps?.specificGratification?.options?.length
+    ? caps.specificGratification.options
+    : DEFAULT_SPECIFIC_GRATIFICATION_OPTIONS;
+
+  const careerProfile = caps?.career?.normativeProfile ?? (powerName === 'MPU' ? 'mpu' : 'pju');
+  const isMpuCareer = careerProfile === 'mpu';
+
   return {
     dailies,
     overtime: {
@@ -231,6 +264,25 @@ export const resolveOrgCapabilities = (
     },
     abateTeto: {
       allowSubstitutionEstimate: caps?.abateTeto?.allowSubstitutionEstimate ?? false,
+    },
+    aq: {
+      mode: aqMode,
+      normativeProfile: aqNormProfile,
+      titleOptions: aqTitleOptions,
+      trainingOptions: aqTrainingOptions,
+    },
+    specificGratification: {
+      options: specificGratOptions,
+      normativeProfile: specificGratProfile,
+    },
+    career: {
+      normativeProfile: careerProfile,
+      functionFieldLabel: caps?.career?.functionFieldLabel ?? (isMpuCareer ? 'Função / Cargo (FC/CC)' : 'Função (FC/CJ)'),
+      functionShortLabel: caps?.career?.functionShortLabel ?? (isMpuCareer ? 'FC/CC' : 'FC/CJ'),
+      careerLawLabel: caps?.career?.careerLawLabel ?? (isMpuCareer ? 'Lei nº 13.316/2016' : 'Lei nº 11.416/2006'),
+      careerLawUrl: caps?.career?.careerLawUrl ?? (isMpuCareer ? MPU_CAREER_LAW_URL : PJU_CAREER_LAW_URL),
+      adjustmentLawLabel: caps?.career?.adjustmentLawLabel ?? (isMpuCareer ? 'Lei nº 15.373/2026' : 'Lei nº 15.293/2025'),
+      adjustmentLawUrl: caps?.career?.adjustmentLawUrl ?? (isMpuCareer ? MPU_2026_ADJUSTMENT_LAW_URL : PJU_2026_ADJUSTMENT_LAW_URL),
     },
   };
 };

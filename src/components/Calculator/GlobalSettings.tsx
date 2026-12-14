@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { ArrowLeftRight, Info, Scale } from 'lucide-react';
 import { AdjustmentScheduleEntry, CalculatorState, CourtConfig } from '../../types';
+import { resolveOrgCapabilities } from '../../services/config/orgCapabilities';
 import { CalculatorCardHeading } from './CalculatorCardHeading';
 import { CompetenceCeiling } from './CompetenceCeiling';
 import {
@@ -26,12 +27,10 @@ const getMonthLabel = (monthIndex: number) =>
 
 const monthLabelByNumber = (monthNumber: number) => getMonthLabel(Math.max(0, Math.min(11, monthNumber - 1)));
 
-const PJU_CAREER_LAW = 'https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/lei/l11416.htm';
-const PJU_2026_ADJUSTMENT_LAW = 'https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15293.htm';
 const isOfficialLink = (source?: string): source is string => Boolean(source && /^https:\/\//i.test(source));
 const formatScheduleDate = (date: string) => date.split('-').reverse().join('/');
-const isLaw15293Entry = (entry: AdjustmentScheduleEntry) =>
-    entry.status_source === PJU_2026_ADJUSTMENT_LAW;
+const isAdjustmentLawEntry = (entry: AdjustmentScheduleEntry, adjustmentLawUrl: string) =>
+    entry.status_source === adjustmentLawUrl;
 
 const clampReference = (
     target: { year: number; month: number },
@@ -238,10 +237,14 @@ export const GlobalSettings: React.FC<GlobalSettingsProps> = ({
     }));
     const showProjectionControl = firstVetoReference !== null && clampedReference.year >= firstVetoReference.year;
     const projectionApplied = Boolean(currentScheduleEntry?.vetoed || currentScheduleEntry?.status === 'projected');
-    const isPju = courtConfig.powerName === 'PJU';
-    const pjuAdjustment = isPju ? schedules.find(isLaw15293Entry) : undefined;
-    const pjuAdjustmentReference = parseReferencePointFromDate(pjuAdjustment?.date || '');
-    const beforePjuAdjustment = pjuAdjustmentReference && compareReferencePoints(clampedReference, pjuAdjustmentReference) < 0;
+    const orgCaps = resolveOrgCapabilities(courtConfig);
+    const careerCap = orgCaps.career;
+    const hasStatutoryCareer = careerCap.normativeProfile === 'pju' || careerCap.normativeProfile === 'mpu';
+    const lawAdjustmentEntry = hasStatutoryCareer
+        ? schedules.find(entry => isAdjustmentLawEntry(entry, careerCap.adjustmentLawUrl))
+        : undefined;
+    const lawAdjustmentReference = parseReferencePointFromDate(lawAdjustmentEntry?.date || '');
+    const beforeLawAdjustment = lawAdjustmentReference && compareReferencePoints(clampedReference, lawAdjustmentReference) < 0;
     const scheduleSource = currentScheduleEntry?.status_source;
     const normativeSource = isOfficialLink(scheduleSource) ? scheduleSource : undefined;
     const vetoEntry = projectionApplied ? currentScheduleEntry : vetoedSchedules[0];
@@ -292,20 +295,20 @@ export const GlobalSettings: React.FC<GlobalSettingsProps> = ({
                             {currentScheduleEntry?.vetoed && ' A parcela integra um cenário de eventual derrubada do veto.'}
                             {currentScheduleEntry?.vetoed && normativeSource && <> <a className="underline" href={normativeSource} target="_blank" rel="noreferrer">{currentScheduleEntry.veto_reference ?? 'Fonte do veto'}</a>.</>}
                         </p>
-                    ) : pjuAdjustment && currentScheduleEntry === pjuAdjustment ? (
+                    ) : lawAdjustmentEntry && currentScheduleEntry === lawAdjustmentEntry ? (
                         <p>
                             A simulação usa os valores de vencimento básico, cargos em comissão e funções comissionadas reajustados pela{' '}
-                            <a className="underline" href={PJU_2026_ADJUSTMENT_LAW} target="_blank" rel="noreferrer">Lei nº 15.293/2025</a>,
-                            que alterou a <a className="underline" href={PJU_CAREER_LAW} target="_blank" rel="noreferrer">Lei nº 11.416/2006</a>{' '}
+                            <a className="underline" href={careerCap.adjustmentLawUrl} target="_blank" rel="noreferrer">{careerCap.adjustmentLawLabel}</a>,
+                            que alterou a <a className="underline" href={careerCap.careerLawUrl} target="_blank" rel="noreferrer">{careerCap.careerLawLabel}</a>{' '}
                             {currentScheduleDate && `com efeitos remuneratórios a partir de ${formatScheduleDate(currentScheduleDate)}`}.
                         </p>
                     ) : (
                         <p>
                             A simulação usa a tabela salarial do órgão para esta competência
                             {currentScheduleDate && `, com referência em ${formatScheduleDate(currentScheduleDate)}`}.
-                            {isPju && <> As carreiras são regidas pela <a className="underline" href={PJU_CAREER_LAW} target="_blank" rel="noreferrer">Lei nº 11.416/2006</a>.</>}
+                            {hasStatutoryCareer && <> As carreiras são regidas pela <a className="underline" href={careerCap.careerLawUrl} target="_blank" rel="noreferrer">{careerCap.careerLawLabel}</a>.</>}
                             {normativeSource && <> <a className="underline" href={normativeSource} target="_blank" rel="noreferrer">Fonte da tabela aplicada</a>.</>}
-                            {beforePjuAdjustment && pjuAdjustment?.date && <> O reajuste da <a className="underline" href={PJU_2026_ADJUSTMENT_LAW} target="_blank" rel="noreferrer">Lei nº 15.293/2025</a> começa em {formatScheduleDate(pjuAdjustment.date)}.</>}
+                            {beforeLawAdjustment && lawAdjustmentEntry?.date && <> O reajuste da <a className="underline" href={careerCap.adjustmentLawUrl} target="_blank" rel="noreferrer">{careerCap.adjustmentLawLabel}</a> começa em {formatScheduleDate(lawAdjustmentEntry.date)}.</>}
                         </p>
                     )}
                 </div>

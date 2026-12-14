@@ -9,6 +9,38 @@ export type DailiesEmbarkationMode = 'selector' | 'segments';
 
 export type NormativeProfileId = 'stm' | 'cjf' | 'generic';
 
+export type AqMode = 'pju_vr_transition' | 'percentage';
+export type AqNormativeProfileId = 'pju' | 'mpu' | 'generic';
+export type SpecificGratificationOptionId = 'gae' | 'gas' | 'pericia' | 'projeto';
+export type CareerNormativeProfileId = 'pju' | 'mpu' | 'generic';
+
+export interface AqSelectOption {
+  value: number;
+  label: string;
+}
+
+export interface AqCapabilitiesConfig {
+  mode?: AqMode;
+  normativeProfile?: AqNormativeProfileId;
+  titleOptions?: AqSelectOption[];
+  trainingOptions?: AqSelectOption[];
+}
+
+export interface SpecificGratificationCapabilitiesConfig {
+  options?: SpecificGratificationOptionId[];
+  normativeProfile?: CareerNormativeProfileId;
+}
+
+export interface CareerCapabilitiesConfig {
+  normativeProfile?: CareerNormativeProfileId;
+  functionFieldLabel?: string;
+  functionShortLabel?: string;
+  careerLawLabel?: string;
+  careerLawUrl?: string;
+  adjustmentLawLabel?: string;
+  adjustmentLawUrl?: string;
+}
+
 export interface AssistedAuthorityOption {
   id: DiariasAutoridadeAssistida;
   label: string;
@@ -91,7 +123,7 @@ export interface BirthAllowanceCapabilitiesConfig {
 }
 
 export interface BenefitsCapabilitiesConfig {
-  normativeProfile?: 'stm' | 'cjf' | 'pju_generic' | 'generic';
+  normativeProfile?: 'stm' | 'cjf' | 'pju_generic' | 'mpu' | 'generic';
   showPjuJointOrdinances?: boolean;
   proportionalFoodLabelTag?: string;
 }
@@ -116,6 +148,9 @@ export interface OrgCapabilities {
   benefits?: BenefitsCapabilitiesConfig;
   personalAdvantages?: PersonalAdvantagesCapabilitiesConfig;
   abateTeto?: AbateTetoCapabilitiesConfig;
+  aq?: AqCapabilitiesConfig;
+  specificGratification?: SpecificGratificationCapabilitiesConfig;
+  career?: CareerCapabilitiesConfig;
 }
 
 export interface ResolvedOrgCapabilities {
@@ -179,7 +214,7 @@ export interface ResolvedOrgCapabilities {
     normBadge: string;
   };
   benefits: {
-    normativeProfile: 'stm' | 'cjf' | 'pju_generic' | 'generic';
+    normativeProfile: 'stm' | 'cjf' | 'pju_generic' | 'mpu' | 'generic';
     showPjuJointOrdinances: boolean;
     proportionalFoodLabelTag: string;
   };
@@ -188,5 +223,24 @@ export interface ResolvedOrgCapabilities {
   };
   abateTeto: {
     allowSubstitutionEstimate: boolean;
+  };
+  aq: {
+    mode: AqMode;
+    normativeProfile: AqNormativeProfileId;
+    titleOptions: AqSelectOption[];
+    trainingOptions: AqSelectOption[];
+  };
+  specificGratification: {
+    options: SpecificGratificationOptionId[];
+    normativeProfile: CareerNormativeProfileId;
+  };
+  career: {
+    normativeProfile: CareerNormativeProfileId;
+    functionFieldLabel: string;
+    functionShortLabel: string;
+    careerLawLabel: string;
+    careerLawUrl: string;
+    adjustmentLawLabel: string;
+    adjustmentLawUrl: string;
   };
 }

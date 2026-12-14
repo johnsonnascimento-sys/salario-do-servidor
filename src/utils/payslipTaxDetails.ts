@@ -38,6 +38,9 @@ export const buildPssDetails = (
     normalizeLabel(row.label).includes('ADICIONALDEQUALIFICACAO1XVRJANEIROAJUNHO')
   );
 
+  const aqTitleUsesLaw15292 = aqTitleRow
+    ? aqTitleRow.label.includes('15.292')
+    : state.periodo >= 1;
   const labels = getRemunerationLabels(state.remunerationModel);
   const items = [
     { label: labels.payslipBase, base: state.vencimento || 0 },
@@ -45,7 +48,7 @@ export const buildPssDetails = (
       ? [{ label: labels.payslipGratification, base: state.gaj || 0 }] : []),
     { label: BASIC_PAY_LABELS.role, base: state.pssSobreFC === false ? 0 : (functionRow?.value || 0) },
     {
-      label: state.periodo >= 1 ? 'AQ TÍTULOS (LEI 15.292)' : 'AQ TÍTULOS',
+      label: aqTitleUsesLaw15292 ? 'AQ TÍTULOS (LEI 15.292)' : 'AQ TÍTULOS',
       base: aqTitleRow?.value || 0,
     },
     { label: 'GRATIFICAÇÃO ESPECÍFICA', base: state.incidirPSSGrat ? (state.gratEspecificaValor || 0) : 0 },
@@ -124,16 +127,18 @@ export const buildIrrfDetails = (
     rows,
     (row) => normalizeLabel(row.label).includes('SUBSTITUICAODEFUNCAO') && !normalizeLabel(row.label).includes('IREA')
   );
+  const aqTitleUsesLaw15292 = aqTitleRow ? aqTitleRow.label.includes('15.292') : state.periodo >= 1;
+  const aqTreinoUsesLaw15292 = aqTreinoRow ? aqTreinoRow.label.includes('15.292') : state.periodo >= 1;
   const labels = getRemunerationLabels(state.remunerationModel);
   const items = [
         { label: labels.payslipBase, base: state.vencimento || 0 },
         ...(labels.hasGratification ? [{ label: labels.payslipGratification, base: state.gaj || 0 }] : []),
         { label: BASIC_PAY_LABELS.role, base: functionRow?.value || 0 },
         {
-          label: state.periodo >= 1 ? 'AQ TÍTULOS (LEI 15.292)' : 'AQ TÍTULOS',
+          label: aqTitleUsesLaw15292 ? 'AQ TÍTULOS (LEI 15.292)' : 'AQ TÍTULOS',
           base: aqTitleRow?.value || 0,
         },
-        { label: state.periodo >= 1 ? 'AQ TREINAMENTO (LEI 15.292)' : 'AQ TREINAMENTO', base: aqTreinoRow?.value || 0 },
+        { label: aqTreinoUsesLaw15292 ? 'AQ TREINAMENTO (LEI 15.292)' : 'AQ TREINAMENTO', base: aqTreinoRow?.value || 0 },
         { label: 'GRATIFICAÇÃO ESPECÍFICA', base: state.gratEspecificaValor || 0 },
         { label: 'VPNI - LEI 9.527/97', base: state.vpni_lei || 0 },
         { label: 'VPNI - DECISÃO JUDICIAL', base: state.vpni_decisao || 0 },
@@ -152,14 +157,19 @@ export const buildIrrfDetails = (
   return allocateDetailRows(state.irMensal || 0, items);
 };
 
-export const getBasicPayTaxDetails = (rows: PayslipResultRow[], state: CalculatorState, configuredModel = state.remunerationModel) => {
+export const getBasicPayTaxDetails = (
+  rows: PayslipResultRow[],
+  state: CalculatorState,
+  configuredModel = state.remunerationModel,
+  functionShortLabel = 'FC/CJ',
+) => {
   const labels = getRemunerationLabels(configuredModel);
   const irDetails = buildIrrfDetails(rows, state);
   const pssDetails = buildPssDetails(rows, state);
   return [
     { label: labels.summaryBase, payslipLabel: labels.payslipBase },
     ...(labels.hasGratification ? [{ label: labels.gratification, payslipLabel: labels.payslipGratification }] : []),
-    { label: 'FC/CJ', payslipLabel: BASIC_PAY_LABELS.role },
+    { label: functionShortLabel, payslipLabel: BASIC_PAY_LABELS.role },
   ].map(({ label, payslipLabel }) => ({
     label,
     ir: irDetails.find(row => row.label === payslipLabel)?.value ?? 0,

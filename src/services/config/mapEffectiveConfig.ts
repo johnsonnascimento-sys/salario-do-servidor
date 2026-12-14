@@ -360,6 +360,13 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
                 irrfTopRate: effective.payroll_rules.irrf_top_rate,
             }
             : undefined,
+        aqRules: effective.aq_rules
+            ? {
+                mode: effective.aq_rules.mode,
+                oldSystem: effective.aq_rules.old_system,
+                newSystem: effective.aq_rules.new_system,
+            }
+            : undefined,
         previdenciaComplementar: effective.previdencia_complementar ? {
             ...mapComplementaryConfig(effective.previdencia_complementar),
             historicalRules: effective.previdencia_complementar.historical_rules?.map(rule => ({

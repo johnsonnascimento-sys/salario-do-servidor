@@ -1,5 +1,6 @@
 import React from 'react';
 import { resolveRemunerationModel } from '../../services/agency/engine/remunerationModel';
+import { resolveOrgCapabilities } from '../../services/config/orgCapabilities';
 import type { PensionSelectionContexts } from '../../services/agency/engine/modules/pensionSelectionContext';
 import type { IAgencyCalculationParams } from '../../services/agency/engine/types';
 import { CalculatorState, CourtConfig, PrevidenciaComplementarConfig } from '../../types';
@@ -89,6 +90,11 @@ export const DynamicPayrollRemunerationSection: React.FC<DynamicPayrollRemunerat
     getPresetGrossLines,
     styles
 }) => {
+    const orgCaps = resolveOrgCapabilities(courtConfig);
+    const isMpu = orgCaps.specificGratification.normativeProfile === 'mpu';
+    const gratHeading = isMpu
+        ? 'Gratificação específica (GAS / Perícia / Projeto)'
+        : 'Gratificação específica (GAE / GAS)';
     const sharedTaxProps = {
         resultRows,
         styles,
@@ -120,6 +126,7 @@ export const DynamicPayrollRemunerationSection: React.FC<DynamicPayrollRemunerat
                 <DynamicPayrollBaseSection
                     styles={styles}
                     state={state}
+                    courtConfig={courtConfig}
                     remunerationModel={resolveRemunerationModel(courtConfig)}
                     resultRows={resultRows}
                     cargoOptions={cargoOptions}
@@ -143,15 +150,21 @@ export const DynamicPayrollRemunerationSection: React.FC<DynamicPayrollRemunerat
                 {!state.commissionProfile && (
                     <section id="gratificacao-especifica" tabIndex={-1} aria-labelledby="gratificacao-especifica-titulo" className={`${styles.formSection} ${calculatorTargetClass} space-y-3`}>
                         <CalculatorCardHeading help={{
-                            label: "Sobre GAE e GAS",
-                            content: <>
+                            label: isMpu ? 'Sobre GAS, Perícia e Projeto' : 'Sobre GAE e GAS',
+                            content: isMpu ? <>
+                                <p className="font-semibold">Quando escolher cada opção (35% sobre o vencimento básico)?</p>
+                                <p className="mt-2"><strong>GAS:</strong> atividade de segurança vinculada às atribuições e lotação na Polícia Institucional do MPU (art. 17 da Lei nº 13.316/2016 e Lei nº 15.373/2026).</p>
+                                <p className="mt-2"><strong>Gratificação de Perícia:</strong> devida ao Analista durante a realização de perícia em procedimento extrajudicial ou processo judicial (art. 16).</p>
+                                <p className="mt-2"><strong>Gratificação de Projeto:</strong> devida ao servidor designado para projeto de especial interesse da administração (art. 16). Perícia e Projeto não se acumulam entre si nem com horas extras.</p>
+                                <p className="mt-2">Norma: Lei nº 13.316/2016, arts. 16 e 17.</p>
+                            </> : <>
                                 <p className="font-semibold">Quando escolher cada opção?</p>
                                 <p className="mt-2"><strong>GAE:</strong> para atividade externa vinculada às atribuições do cargo.</p>
                                 <p className="mt-2"><strong>GAS:</strong> para atividade de segurança vinculada às atribuições do cargo.</p>
                                 <p className="mt-2">Norma: Lei nº 11.416/2006, arts. 16 e 17.</p>
                             </>
                         }}>
-                            <h4 id="gratificacao-especifica-titulo" className="text-h5 font-bold tracking-tight text-brand-ink dark:text-white">Gratificação específica (GAE / GAS)</h4>
+                            <h4 id="gratificacao-especifica-titulo" className="text-h5 font-bold tracking-tight text-brand-ink dark:text-white">{gratHeading}</h4>
                         </CalculatorCardHeading>
                         {renderPreset(GRATIFICATION_INSTANCE)}
                         <div className="pt-1"><PresetGrossSummary compact lines={getPresetGrossLines(GRATIFICATION_INSTANCE)} /></div>
@@ -160,8 +173,8 @@ export const DynamicPayrollRemunerationSection: React.FC<DynamicPayrollRemunerat
             </div>
 
             <div hidden={step !== CALCULATOR_STEP.qualification} className="space-y-5">
-                {state.commissionProfile ? <p className={`${styles.formSection} text-body-sm text-neutral-600 dark:text-neutral-300`}>O adicional de qualificação das carreiras do PJU não se aplica ao vínculo selecionado.</p> : (
-                    <DynamicPayrollAQSection styles={styles} renderPreset={renderPreset} getPresetGrossLines={getPresetGrossLines} />
+                {state.commissionProfile ? <p className={`${styles.formSection} text-body-sm text-neutral-600 dark:text-neutral-300`}>O adicional de qualificação da carreira não se aplica ao vínculo selecionado.</p> : (
+                    <DynamicPayrollAQSection styles={styles} courtConfig={courtConfig} renderPreset={renderPreset} getPresetGrossLines={getPresetGrossLines} />
                 )}
             </div>
 

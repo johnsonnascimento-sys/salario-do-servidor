@@ -12,6 +12,7 @@ import { calculateCareerIncomeTax } from '../payrollIncomeTax';
 import { IAgencyCalculationParams } from '../types';
 import { getDataForPeriod, normalizeAQPercent, resolveGratificationValue, resolveSecondaryGratificationForParams } from './baseCalculations';
 import { getPayrollRules } from './configRules';
+import { isVrAqPeriod } from '../../../config/orgCapabilities';
 import { calculateCommissionIncomeTax, resolveCommissionPay, type CommissionIncomeTaxMemory } from './commissionCalculations';
 import { requireCommissionOriginIncluded } from './commissionContext';
 
@@ -49,7 +50,7 @@ export async function calculateVacation(params: IAgencyCalculationParams, prepar
 
             let aqTituloVal = 0;
             let aqTreinoVal = 0;
-            if (params.periodo >= 1) {
+            if (isVrAqPeriod(params.periodo, config)) {
                 aqTituloVal = valorVR * params.aqTituloVR;
                 aqTreinoVal = valorVR * params.aqTreinoVR;
             } else {

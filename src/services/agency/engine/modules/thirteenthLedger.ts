@@ -9,6 +9,7 @@ import { calculatePss } from '../../../../core/calculations/taxUtils';
 import { calculateCareerIncomeTax } from '../payrollIncomeTax';
 import { getDataForPeriod, normalizeAQPercent, resolveGratificationValue, resolveSecondaryGratificationForParams } from './baseCalculations';
 import { getPayrollRules } from './configRules';
+import { isVrAqPeriod } from '../../../config/orgCapabilities';
 import { buildComplementaryBase, calculateComplementaryPension, hasPensionCeiling, requirePensionTable } from './pensionCalculations';
 import { assessPensionRubric } from './pensionCatalog';
 import { calculateCommissionIncomeTax, calculateCommissionInss, resolveCommissionPay, resolveCommissionWithholding } from './commissionCalculations';
@@ -44,8 +45,9 @@ const buildComponents = async (params: IAgencyCalculationParams, paymentSelected
     const secondary = resolveSecondaryGratificationForParams(params, vencimento, config);
     const gaj = secondary.amount;
     const funcao = commission.funcaoValor;
-    const aqTitulo = params.periodo >= 1 ? valorVR * params.aqTituloVR : vencimento * normalizeAQPercent(params.aqTituloPerc);
-    const aqTreino = params.periodo >= 1 ? valorVR * params.aqTreinoVR : vencimento * normalizeAQPercent(params.aqTreinoPerc);
+    const useVrAq = isVrAqPeriod(params.periodo, config);
+    const aqTitulo = useVrAq ? valorVR * params.aqTituloVR : vencimento * normalizeAQPercent(params.aqTituloPerc);
+    const aqTreino = useVrAq ? valorVR * params.aqTreinoVR : vencimento * normalizeAQPercent(params.aqTreinoPerc);
     const gratificacao = resolveGratificationValue(params, vencimento, gaj, funcao, aqTitulo, aqTreino, rules.specificGratificationRate);
     const output: Component[] = [];
     const add = (id: string, label: string, amount: number, selected: boolean, pss = true, ir = true) => {

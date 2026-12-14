@@ -21,7 +21,7 @@ import { getPayrollRules, isNoFunction } from './configRules';
 import { resolveCommissionPay } from './commissionCalculations';
 import { resolveCommissionAlternativePay } from './commissionContext';
 import { convertToNightHours, isNightShiftBlockedByCommission } from './nightShiftCalculations';
-import { resolveOrgCapabilities } from '../../../config/orgCapabilities';
+import { resolveOrgCapabilities, isVrAqPeriod } from '../../../config/orgCapabilities';
 
 export interface OvertimeResult {
     heVal50: number;
@@ -98,7 +98,7 @@ export async function calculateOvertime(params: IAgencyCalculationParams, base?:
 
     let aqTituloVal = 0;
     let aqTreinoVal = 0;
-    if (params.periodo >= 1) {
+    if (isVrAqPeriod(params.periodo, config)) {
         aqTituloVal = valorVR * params.aqTituloVR;
         aqTreinoVal = valorVR * params.aqTreinoVR;
     } else {

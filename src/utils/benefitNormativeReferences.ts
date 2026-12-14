@@ -49,8 +49,38 @@ const JOINT_ORDERS: JointOrder[] = [
     },
 ];
 
-export const getBenefitNormativeReferences = (benefit: TabledBenefit, competence: string) => {
-    const applicable = JOINT_ORDERS.flatMap(order => {
+const MPU_ORDINANCES: JointOrder[] = [
+    {
+        label: 'Portarias PGR/MPU (valores 2024)',
+        href: 'https://www.mpf.mp.br/pgr/transparencia',
+        effectiveFrom: '2024-02-01',
+        food: 1393.10,
+        preschool: 1178.82,
+    },
+    {
+        label: 'Portarias PGR/MPU (valores fev/2025)',
+        href: 'https://www.mpf.mp.br/pgr/transparencia',
+        effectiveFrom: '2025-02-01',
+        food: 1460.40,
+        preschool: 1235.77,
+    },
+    {
+        label: 'Portaria PGR/MPU nº 17/2025',
+        href: 'https://www.mpf.mp.br/pgr/transparencia',
+        effectiveFrom: '2025-04-01',
+        food: 1784.42,
+    },
+    {
+        label: 'Portarias PGR/MPU nº 30, 31 e 32/2026',
+        href: 'https://www.mpf.mp.br/pgr/transparencia',
+        effectiveFrom: '2026-02-06',
+        food: 1860.51,
+        preschool: 1288.47,
+    },
+];
+
+const selectBenefitReferences = (orders: JointOrder[], benefit: TabledBenefit, competence: string) => {
+    const applicable = orders.flatMap(order => {
         const amount = order[benefit];
         return amount !== undefined && order.effectiveFrom.slice(0, 7) <= competence ? [{ ...order, amount }] : [];
     });
@@ -60,3 +90,9 @@ export const getBenefitNormativeReferences = (benefit: TabledBenefit, competence
     const changedMidMonth = latest.effectiveFrom.startsWith(`${competence}-`) && !latest.effectiveFrom.endsWith('-01');
     return changedMidMonth ? applicable.slice(-2) : [latest];
 };
+
+export const getBenefitNormativeReferences = (benefit: TabledBenefit, competence: string) =>
+    selectBenefitReferences(JOINT_ORDERS, benefit, competence);
+
+export const getMpuBenefitNormativeReferences = (benefit: TabledBenefit, competence: string) =>
+    selectBenefitReferences(MPU_ORDINANCES, benefit, competence);
