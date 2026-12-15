@@ -1,6 +1,6 @@
 import React from 'react';
 import { CalculatorState, CourtConfig } from '../../types';
-import { resolveOrgCapabilities } from '../../services/config/orgCapabilities';
+import { isAqTitleAllowedForCareer, resolveOrgCapabilities } from '../../services/config/orgCapabilities';
 import { PredefinedRubricId, toPositiveNumber } from './dynamicPayrollForm.helpers';
 
 interface SimplePresetFieldsProps {
@@ -23,11 +23,12 @@ export const SimplePresetFields: React.FC<SimplePresetFieldsProps> = ({
     const fieldId = React.useId();
     if (presetId === 'aq') {
         const aqCap = resolveOrgCapabilities(courtConfig).aq;
+        const allowedTitle = (value: number) => isAqTitleAllowedForCareer(aqCap.normativeProfile, state.cargo, value);
         const groups = isNovoAQ ? [
             { label: 'Títulos (VR)', field: 'aqTituloVR' as const, options: [[0, 'Nenhum'], [1, 'Especialização (1,0x VR)'], [2, '2 especializações (2,0x VR)'], [3.5, 'Mestrado (3,5x VR)'], [5, 'Doutorado (5,0x VR)']] as const },
             { label: 'Treinamento (VR)', field: 'aqTreinoVR' as const, options: [[0, 'Nenhum'], [0.2, '120h (0,2x VR)'], [0.4, '240h (0,4x VR)'], [0.6, '360h (0,6x VR)']] as const }
         ] : [
-            { label: 'Títulos (%)', field: 'aqTituloPerc' as const, options: aqCap.titleOptions.map(opt => [opt.value, opt.label] as const) },
+            { label: 'Títulos (%)', field: 'aqTituloPerc' as const, options: aqCap.titleOptions.filter(opt => allowedTitle(opt.value)).map(opt => [opt.value, opt.label] as const) },
             { label: 'Treinamento (%)', field: 'aqTreinoPerc' as const, options: aqCap.trainingOptions.map(opt => [opt.value, opt.label] as const) }
         ];
         return (
@@ -35,7 +36,7 @@ export const SimplePresetFields: React.FC<SimplePresetFieldsProps> = ({
                 {groups.map(group => (
                     <div key={group.field}>
                         <label htmlFor={`${fieldId}-${group.field}`} className={styles.label}>{group.label}</label>
-                        <select id={`${fieldId}-${group.field}`} className={styles.input} value={state[group.field]} onChange={e => update(group.field, Number(e.target.value))}>
+                        <select id={`${fieldId}-${group.field}`} className={styles.input} value={group.field === 'aqTituloPerc' && !allowedTitle(state.aqTituloPerc) ? 0 : state[group.field]} onChange={e => update(group.field, Number(e.target.value))}>
                             {group.options.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                         </select>
                     </div>

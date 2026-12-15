@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { CalculatorState } from '../../../types';
+import { CalculatorState, type ResolvedOrgCapabilities } from '../../../types';
+import { isAqTitleAllowedForCareer } from '../../../services/config/orgCapabilities';
 import { hasConfirmedMonthlyIncomeTaxTable, type MonthlyIncomeTaxTables } from '../../../services/config/monthlyIncomeTaxTable';
 import type { IrTableMetadata } from '../../../types/irEa';
 import { isIrTableValidForCompetence } from '../../../services/agency/engine/payrollIncomeTax';
@@ -18,6 +19,7 @@ interface UsePayrollFormNormalizationParams {
     irMetadata?: Record<string, IrTableMetadata>;
     salaryTable: Record<string, Record<string, number>>;
     preserveRestoredGlobals?: boolean;
+    aqNormativeProfile?: ResolvedOrgCapabilities['aq']['normativeProfile'];
 }
 
 interface UsePayrollFormNormalizationResult {
@@ -36,7 +38,8 @@ export const usePayrollFormNormalization = ({
     irConfig,
     irMetadata,
     salaryTable,
-    preserveRestoredGlobals = false
+    preserveRestoredGlobals = false,
+    aqNormativeProfile
 }: UsePayrollFormNormalizationParams): UsePayrollFormNormalizationResult => {
     const restoredReference = useRef(`${state.anoRef}:${state.mesRef}`);
     const preserveSavedTables = preserveRestoredGlobals &&
@@ -47,7 +50,16 @@ export const usePayrollFormNormalization = ({
 
         update('cargo', nextCargo);
         update('padrao', fallbackPadrao);
+        if (!isAqTitleAllowedForCareer(aqNormativeProfile, nextCargo, state.aqTituloPerc)) {
+            update('aqTituloPerc', 0);
+        }
     };
+
+    useEffect(() => {
+        if (!isAqTitleAllowedForCareer(aqNormativeProfile, state.cargo, state.aqTituloPerc)) {
+            update('aqTituloPerc', 0);
+        }
+    }, [aqNormativeProfile, state.cargo, state.aqTituloPerc, update]);
 
     useEffect(() => {
         if (cargoOptions.length === 0) return;
