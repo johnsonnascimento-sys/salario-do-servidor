@@ -44,8 +44,7 @@ BEGIN
   ) INTO applications
   FROM jsonb_array_elements(current_act.document->'applications') WITH ORDINALITY AS app(item, ordinal);
 
-  INSERT INTO public.normative_act_revisions (act_id, revision, previous_document)
-  VALUES (current_act.id, current_act.revision, current_act.document);
+  -- Migrações de catálogo incrementam a revisão sem simular autoria administrativa.
   UPDATE public.normative_acts
   SET document = jsonb_set(jsonb_set(current_act.document, '{notes}',
         to_jsonb(replace(coalesce(current_act.document->>'notes', ''),
