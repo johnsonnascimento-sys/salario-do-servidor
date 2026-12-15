@@ -1,3 +1,4 @@
+import { isGasGratification } from '../../../../utils/gratificationSelection';
 import { resolvePensionUrp, validateLinkedPensionSalary } from './pensionUrp';
 import type { CourtConfig } from '../../../../types';
 import type { PensionCalculationMemory, PensionParticipation, PensionRetroMemory } from '../../../../types/pension';
@@ -87,7 +88,7 @@ export const buildComplementaryBase = (
     };
     selected.fc = include(params.funprespIncluirFC, rules?.fc, components.fc, 'FC/CJ');
     selected.aqTreino = include(params.funprespIncluirAQTreino, rules?.aqTreino, components.aqTreino, 'AQ treinamento');
-    selected.gratificacao = params.gratEspecificaTipo === 'gas'
+    selected.gratificacao = isGasGratification(params.gratEspecificaTipo)
         ? include(params.funprespIncluirGAS, rules?.gas, components.gratificacao, 'GAS')
         : params.gratEspecificaTipo === 'gae'
             ? include(params.funprespIncluirGAE, rules?.gae, components.gratificacao, 'GAE') : 0;

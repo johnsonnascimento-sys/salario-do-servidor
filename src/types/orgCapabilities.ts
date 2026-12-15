@@ -11,7 +11,7 @@ export type NormativeProfileId = 'stm' | 'cjf' | 'generic';
 
 export type AqMode = 'pju_vr_transition' | 'percentage';
 export type AqNormativeProfileId = 'pju' | 'mpu' | 'generic';
-export type SpecificGratificationOptionId = 'gae' | 'gas' | 'pericia' | 'projeto';
+export type SpecificGratificationOptionId = 'gae' | 'gas' | 'gas_pesquisa' | 'pericia' | 'projeto';
 export type CareerNormativeProfileId = 'pju' | 'mpu' | 'generic';
 
 export interface AqSelectOption {

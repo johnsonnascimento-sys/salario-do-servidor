@@ -4,6 +4,7 @@ import type { ActiveSpecificGratificationType, SpecificGratificationType } from 
 const ACTIVE_SPECIFIC_GRATIFICATIONS = new Set<ActiveSpecificGratificationType>([
     'gae',
     'gas',
+    'gas_pesquisa',
     'pericia',
     'projeto',
 ]);
@@ -13,12 +14,33 @@ export const isActiveSpecificGratification = (
 ): tipo is ActiveSpecificGratificationType =>
     Boolean(tipo && ACTIVE_SPECIFIC_GRATIFICATIONS.has(tipo as ActiveSpecificGratificationType));
 
+// The research rate is opt-in configuration for the shared MPU profile.
+export const getGasPesquisaRate = (config?: CourtConfig | null): number => {
+    const profile = config?.capabilities?.specificGratification?.normativeProfile
+        ?? (config?.powerName === 'MPU' ? 'mpu' : 'pju');
+    const rate = config?.specificGratificationRates?.gas_pesquisa;
+    return profile === 'mpu' && typeof rate === 'number' && Number.isFinite(rate) && rate > 0 && rate <= 1
+        ? rate
+        : 0;
+};
+
+export const getSpecificGratificationRate = (tipo?: string | null, config?: CourtConfig): number =>
+    tipo === 'gas_pesquisa' ? getGasPesquisaRate(config) : config?.payrollRules?.specificGratificationRate ?? 0.35;
+
+export const formatSpecificGratificationRate = (tipo: string, config?: CourtConfig): string =>
+    getSpecificGratificationRate(tipo, config).toLocaleString('pt-BR', { style: 'percent', maximumFractionDigits: 2 });
+
+export const isGasGratification = (tipo?: string | null): boolean =>
+    tipo === 'gas' || tipo === 'gas_pesquisa';
+
 export const getSpecificGratificationShortLabel = (tipo?: string | null): string => {
     switch (tipo) {
         case 'gae':
             return 'GAE';
         case 'gas':
             return 'GAS';
+        case 'gas_pesquisa':
+            return 'GAS — Pesquisa e análise';
         case 'pericia':
             return 'Gratificação de Perícia';
         case 'projeto':
@@ -34,6 +56,8 @@ export const getSpecificGratificationOptionLabel = (tipo: ActiveSpecificGratific
             return 'GAE — Atividade externa';
         case 'gas':
             return 'GAS — Atividade de segurança';
+        case 'gas_pesquisa':
+            return 'GAS — Pesquisa e análise';
         case 'pericia':
             return 'Gratificação de Perícia (Analista)';
         case 'projeto':
@@ -47,6 +71,8 @@ export const getSpecificGratificationPayslipLabel = (tipo?: string | null): stri
             return 'GRATIFICAÇÃO DE ATIVIDADE EXTERNA (GAE)';
         case 'gas':
             return 'GRATIFICAÇÃO DE ATIVIDADE DE SEGURANÇA (GAS)';
+        case 'gas_pesquisa':
+            return 'GAS — PESQUISA E ANÁLISE DE INFORMAÇÕES';
         case 'pericia':
             return 'GRATIFICAÇÃO DE PERÍCIA';
         case 'projeto':
@@ -62,9 +88,10 @@ export const getGratificationSelectionPatch = (
     config?: CourtConfig,
 ): Partial<CalculatorState> => {
     if (tipo !== '0' && !isActiveSpecificGratification(tipo)) return {};
+    if (tipo === 'gas_pesquisa' && !getGasPesquisaRate(config)) return {};
     const patch: Partial<CalculatorState> = { gratEspecificaTipo: tipo as SpecificGratificationType };
     if (isActiveSpecificGratification(tipo)) {
-        const configured = config?.payrollRules?.specificGratificationPssDefaults?.[tipo];
+        const configured = config?.payrollRules?.specificGratificationPssDefaults?.[tipo === 'gas_pesquisa' ? 'gas' : tipo];
         if (typeof configured === 'boolean') patch.incidirPSSGrat = configured;
     }
     return patch;

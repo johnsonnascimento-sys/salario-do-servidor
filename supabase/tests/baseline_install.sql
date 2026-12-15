@@ -28,6 +28,22 @@ BEGIN
 END;
 $$;
 
+DO $gas_pesquisa_assert$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM public.power_config
+    WHERE power_name = 'MPU' AND config_key = 'specific_gratification_rates' AND valid_to IS NULL
+      AND config_value->'gas_pesquisa' = '0.25'::jsonb
+  ) OR EXISTS (
+    SELECT 1 FROM public.power_config
+    WHERE power_name <> 'MPU' AND config_key = 'specific_gratification_rates' AND valid_to IS NULL
+      AND config_value ? 'gas_pesquisa'
+  ) THEN
+    RAISE EXCEPTION 'GAS de pesquisa deve estar configurada exclusivamente para o MPU/CNMP';
+  END IF;
+END;
+$gas_pesquisa_assert$;
+
 INSERT INTO public.global_config (config_key, config_value, valid_from)
 VALUES ('baseline_install_test', '{}', '2000-01-01');
 SET LOCAL ROLE authenticated;

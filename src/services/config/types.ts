@@ -150,6 +150,7 @@ export interface PowerConfig {
     salary_bases?: SalaryBasesConfig;
     adjustment_schedule?: AdjustmentScheduleConfig;
     gratification_percentages?: GratificationPercentagesConfig;
+    specific_gratification_rates?: { gas_pesquisa?: number };
     aq_rules?: AQRulesConfig;
     benefits?: BenefitsConfig;
     dailies_rules?: DailiesRulesConfig;

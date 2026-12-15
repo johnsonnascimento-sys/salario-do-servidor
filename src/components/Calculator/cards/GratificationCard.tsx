@@ -7,7 +7,9 @@ import { resolveOrgCapabilities } from '../../../services/config/orgCapabilities
 import { formatCurrency } from '../../../utils/calculations';
 import {
     getGratificationSelectionPatch,
+    formatSpecificGratificationRate,
     getSpecificGratificationOptionLabel,
+    getSpecificGratificationRate,
     getSpecificGratificationShortLabel,
     isActiveSpecificGratification,
 } from '../../../utils/gratificationSelection';
@@ -56,7 +58,7 @@ export const GratificationCard: React.FC<GratificationCardProps> = ({ state: sav
         return (state.rubricasExtras || []).filter(r => r.tipo === 'C');
     }, [state.rubricasExtras]);
 
-    const specificGratRate = courtConfig?.payrollRules?.specificGratificationRate ?? 0.35;
+    const specificGratRate = getSpecificGratificationRate(state.gratEspecificaTipo, courtConfig);
 
     // Incidências: Vencimento Básico selecionado por padrão (Lei 11.416/06, arts. 16 e 17).
     // Demais créditos desmarcados por padrão.
@@ -123,19 +125,23 @@ export const GratificationCard: React.FC<GratificationCardProps> = ({ state: sav
     const isMpuNorm = orgCaps.specificGratification.normativeProfile === 'mpu';
     const radioOptions = [
         { value: '0', label: 'Nenhuma' },
-        ...orgCaps.specificGratification.options.map(opt => ({ value: opt, label: getSpecificGratificationOptionLabel(opt) })),
+        ...orgCaps.specificGratification.options.map(opt => ({
+            value: opt,
+            label: isMpuNorm && (opt === 'gas' || opt === 'gas_pesquisa')
+                ? `${getSpecificGratificationOptionLabel(opt)} (${formatSpecificGratificationRate(opt, courtConfig)})`
+                : getSpecificGratificationOptionLabel(opt),
+        })),
     ];
     const isGratAtiva = isActiveSpecificGratification(state.gratEspecificaTipo);
     const hasActiveFunction = funcaoValorBruta > 0 || (Boolean(state.funcao) && state.funcao !== noFunctionCode && state.funcao !== '0');
     const pssDefault = isGratAtiva
-        ? courtConfig?.payrollRules?.specificGratificationPssDefaults?.[state.gratEspecificaTipo as ActiveSpecificGratificationType]
+        ? courtConfig?.payrollRules?.specificGratificationPssDefaults?.[(state.gratEspecificaTipo === 'gas_pesquisa' ? 'gas' : state.gratEspecificaTipo) as ActiveSpecificGratificationType]
         : undefined;
     const personalizada = !incideVenc || incideGAJ || incideFuncao || incideAQTitulo || incideAQTreino || incideVPNI || incideATS || incideAbono || Boolean(state.gratOutrasParcelas) || Object.values(state.gratRubricasInclusas || {}).some(Boolean) || (typeof pssDefault === 'boolean' && state.incidirPSSGrat !== pssDefault);
     const valorGratificacaoCalculada = useMemo(() => {
         if (!isGratAtiva) return 0;
         return roundCurrency(totalBaseApurada * specificGratRate);
     }, [isGratAtiva, totalBaseApurada, specificGratRate]);
-
     return (
         <div ref={cardContentRef} className="space-y-4 scroll-mt-4">
             {!draft && <p className="text-body text-neutral-600 dark:text-neutral-300">Qual gratificação se aplica ao seu cargo?</p>}

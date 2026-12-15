@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { getSpecificGratificationRate } from '../../utils/gratificationSelection';
 import { resolveRemunerationModel } from '../../services/agency/engine/remunerationModel';
 import { resolveSecondaryGratificationForParams } from '../../services/agency/engine/modules/baseCalculations';
 import { mapStateToAgencyParams } from '../../services/agency/adapters/stateToParams';
@@ -82,7 +83,6 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
     const state = calculatedState.remunerationModel || !courtConfig.remunerationModel
         ? calculatedState : { ...calculatedState, remunerationModel: model };
     const currentTables = useMemo(() => getTablesForPeriod(state.periodo, courtConfig), [state.periodo, courtConfig]);
-    const payrollRules = courtConfig.payrollRules;
     const careerCatalog = courtConfig.careerCatalog;
     const noFunctionCode = careerCatalog?.noFunctionCode ?? '';
     const noFunctionLabel = careerCatalog?.noFunctionLabel ?? 'Sem função';
@@ -190,7 +190,7 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
             ? (currentTables.funcoes[state.funcao] || 0)
             : 0;
 
-    const specificGratificationRate = payrollRules?.specificGratificationRate ?? 0.35;
+    const specificGratificationRate = getSpecificGratificationRate(state.gratEspecificaTipo, courtConfig);
     const gratificacaoEspecificaCalculada = useMemo(() => calculateSpecificGratificationPreview({
         state,
         baseVencimento,

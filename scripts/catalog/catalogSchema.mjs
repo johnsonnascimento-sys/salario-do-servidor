@@ -77,7 +77,7 @@ const ALLOWED_DANGER_PAY_NORM_PROFILES = ['cjf', 'generic'];
 const ALLOWED_ATS_HELP_VARIANTS = ['jmu-cjf'];
 const ALLOWED_AQ_MODES = ['pju_vr_transition', 'percentage'];
 const ALLOWED_CAREER_NORM_PROFILES = ['pju', 'mpu', 'generic'];
-const ALLOWED_SPECIFIC_GRAT_OPTIONS = ['gae', 'gas', 'pericia', 'projeto'];
+const ALLOWED_SPECIFIC_GRAT_OPTIONS = ['gae', 'gas', 'gas_pesquisa', 'pericia', 'projeto'];
 const ALLOWED_ASSISTED_AUTHORITY_IDS = [
   'ministro_cjf',
   'ministro_stm',

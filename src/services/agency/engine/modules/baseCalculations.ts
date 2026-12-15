@@ -17,7 +17,7 @@ import { CourtConfig } from '../../../../types';
 import { getPayrollRules, isNoFunction } from './configRules';
 import { resolveCommissionPay } from './commissionCalculations';
 import { isAqTitleAllowedForCareer, isVrAqPeriod, resolveOrgCapabilities } from '../../../config/orgCapabilities';
-import { isActiveSpecificGratification } from '../../../../utils/gratificationSelection';
+import { getSpecificGratificationRate, isActiveSpecificGratification } from '../../../../utils/gratificationSelection';
 import {
     calculateSecondaryGratification,
     toRemunerationModelMemory,
@@ -227,7 +227,6 @@ export async function calculateBaseComponents(params: IAgencyCalculationParams) 
             originRemuneration: pay.originRemuneration, commissionMemory: pay.memory,
             remunerationModel: toRemunerationModelMemory(calculateSecondaryGratification(params, 0, config)) };
     }
-    const payrollRules = getPayrollRules(config);
     const { salario, funcoes, valorVR } = await getDataForPeriod(params.periodo, config);
 
     const baseVencimento = salario[params.cargo]?.[params.padrao] || 0;
@@ -255,7 +254,7 @@ export async function calculateBaseComponents(params: IAgencyCalculationParams) 
         funcaoValor,
         aqTituloVal,
         aqTreinoVal,
-        payrollRules.specificGratificationRate
+        getSpecificGratificationRate(params.gratEspecificaTipo, config)
     );
 
     return {
