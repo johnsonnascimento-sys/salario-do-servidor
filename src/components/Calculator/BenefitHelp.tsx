@@ -18,6 +18,8 @@ const CJF_RESOLUTION = 'https://www.cjf.jus.br/publico/biblioteca/Res%20004-2008
 const STM_TRANSPORT = 'https://www2.stm.jus.br/sislegis/index.php/ctrl_publico_extranet/link_detalhar/34963';
 const STM_PREVIOUS_TRANSPORT = 'https://www2.stm.jus.br/sislegis/index.php/ctrl_publico_pdf/visualizar/25857-ATN-000309_26-12-2018_STM_1.pdf';
 const STM_PRESCHOOL = 'https://www2.stm.jus.br/sislegis/index.php/ctrl_publico_pdf/visualizar/9295-ATN-000292_06-08-2008_STM_0.pdf';
+const MPU_TRANSPORT = 'https://biblioteca.mpf.mp.br/server/api/core/bitstreams/96121978-2b52-44fb-8e61-8a562436db58/content';
+const CNMP_TRANSPORT = 'https://www.cnmp.mp.br/portal/images/Portarias_Presidencia_nova_versao/2013/2013.Portaria-CNMP-PRESI-197.pdf';
 const STM_TRANSPORT_CHANGE_MONTH = '2025-03';
 
 const Source = ({ href, children }: { href: string; children: React.ReactNode }) => (
@@ -50,6 +52,12 @@ export function BenefitHelp({ kind, courtConfig, state, calculationReady }: Bene
                     {competence === STM_TRANSPORT_CHANGE_MONTH && <> Até a mudança, aplicava-se o <Source href={STM_PREVIOUS_TRANSPORT}>Ato Normativo STM nº 309/2018</Source>.</>}
                 </p>}
                 {usesCjfNorm && <p>No CJF e na Justiça Federal de 1º e 2º graus, a concessão segue a <Source href={CJF_RESOLUTION}>Resolução CJF nº 4/2008, arts. 2º a 16</Source>. A <Source href="https://www.cjf.jus.br/publico/biblioteca/Res%20605-2019%20publ.pdf">Resolução CJF nº 605/2019</Source> atualizou a regra sobre os meios de transporte.</p>}
+                {usesMpuNorm && <>
+                    <p><strong>Como calcular:</strong> informe o gasto mensal elegível de ida e volta. O auxílio é a despesa menos a cota-parte; se a diferença for zero ou negativa, não há pagamento.</p>
+                    <p>Para servidor efetivo, a cota-parte é <strong>6% do vencimento básico proporcional a 22 dias</strong> (vencimento mensal ÷ 30 × 22 × 6%), sem incluir a GAMPU.</p>
+                    <p><strong>Exemplo (Técnico A1, julho de 2026):</strong> com vencimento de R$ 4.073,63 e gasto de R$ 300,00, a cota-parte é R$ 179,24 e o auxílio, <strong>R$ 120,76</strong>. Não use a média de um relatório como gasto individual.</p>
+                    <p>No MPU, em trabalho híbrido ou plantão, informe os gastos dos dias de trabalho presencial. Consulte a <Source href={MPU_TRANSPORT}>Portaria PGR/MPU nº 350/2010, arts. 2º e 4º-A</Source>. Para o CNMP, consulte a <Source href={CNMP_TRANSPORT}>Portaria CNMP-PRESI nº 197/2013, art. 2º</Source>.</p>
+                </>}
                 {(usesStmNorm || usesCjfNorm) && <p>Para servidor efetivo, a cota-parte incide sobre o vencimento básico proporcional aos dias de referência do benefício. Se o gasto for igual ou inferior à cota-parte, o auxílio fica zerado. Nas diárias de viagem, o desconto proporcional usa o auxílio após a cota-parte.</p>}
             </>}
             {kind === 'preschool' && <>
