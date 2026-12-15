@@ -16,7 +16,7 @@ import { IAgencyCalculationParams } from '../types';
 import { CourtConfig } from '../../../../types';
 import { getPayrollRules, isNoFunction } from './configRules';
 import { resolveCommissionPay } from './commissionCalculations';
-import { isVrAqPeriod } from '../../../config/orgCapabilities';
+import { isAqTitleAllowedForCareer, isVrAqPeriod, resolveOrgCapabilities } from '../../../config/orgCapabilities';
 import { isActiveSpecificGratification } from '../../../../utils/gratificationSelection';
 import {
     calculateSecondaryGratification,
@@ -241,7 +241,10 @@ export async function calculateBaseComponents(params: IAgencyCalculationParams) 
         aqTituloVal = valorVR * params.aqTituloVR;
         aqTreinoVal = valorVR * params.aqTreinoVR;
     } else {
-        aqTituloVal = baseVencimento * normalizeAQPercent(params.aqTituloPerc);
+        const aqProfile = resolveOrgCapabilities(config).aq.normativeProfile;
+        if (isAqTitleAllowedForCareer(aqProfile, params.cargo, params.aqTituloPerc)) {
+            aqTituloVal = baseVencimento * normalizeAQPercent(params.aqTituloPerc);
+        }
         aqTreinoVal = baseVencimento * normalizeAQPercent(params.aqTreinoPerc);
     }
 

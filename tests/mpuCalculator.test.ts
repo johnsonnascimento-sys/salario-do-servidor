@@ -251,6 +251,16 @@ assert.equal(pickPeriodFromScheduleByReference(schedule, 2028, 7, false), 1);
 assert.equal(pickPeriodFromScheduleByReference(schedule, 2028, 7, true), 3);
 
 // 6. FC / CC labels & values
+// Art. 6º da Portaria PGR/MPU nº 52/2024: bloquear graduação para Analista,
+// inclusive para um valor herdado em uma simulação salva.
+for (const aqTituloPerc of [0.05, 5]) {
+  const analistaGraduacao = await runMpu({ cargo: 'analista', padrao: 'A1', aqTituloPerc, aqTreinoPerc: 0.025 });
+  assert.equal(analistaGraduacao.result.breakdown.aqTitulo, 0);
+  assert.equal(Math.round((analistaGraduacao.result.breakdown.aqTreino ?? 0) * 100), 16709);
+  const tecnicoGraduacao = await runMpu({ cargo: 'tecnico', padrao: 'A1', aqTituloPerc });
+  assert.equal(Math.round((tecnicoGraduacao.result.breakdown.aqTitulo ?? 0) * 100), 20368);
+}
+
 const cc7Jul2026 = await runMpu({ cargo: 'analista', padrao: 'C13', funcao: 'cc7', mesRef: 'JULHO', anoRef: 2026, periodo: 1 });
 assert.equal(Math.round((cc7Jul2026.result.breakdown.funcaoValor ?? 0) * 100) / 100, 12228.41);
 const cc7Rows = buildCalculatorResultRows(cc7Jul2026.state, mpuConfig, 'mpu').resultRows;
