@@ -28,7 +28,7 @@ BEGIN
 END;
 $$;
 
-DO $
+DO $gas_pesquisa_assert$
 BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM public.power_config
@@ -42,7 +42,7 @@ BEGIN
     RAISE EXCEPTION 'GAS de pesquisa deve estar configurada exclusivamente para o MPU/CNMP';
   END IF;
 END;
-$;
+$gas_pesquisa_assert$;
 
 INSERT INTO public.global_config (config_key, config_value, valid_from)
 VALUES ('baseline_install_test', '{}', '2000-01-01');
