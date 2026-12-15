@@ -13,7 +13,7 @@ import { IAgencyCalculationParams } from '../types';
 import { getDataForPeriod, substitutionReferenceGratification } from './baseCalculations';
 import { getPayrollRules, isNoFunction } from './configRules';
 import { resolveCommissionAlternativePay } from './commissionContext';
-import { isActiveSpecificGratification } from '../../../../utils/gratificationSelection';
+import { getSpecificGratificationRate, isActiveSpecificGratification } from '../../../../utils/gratificationSelection';
 
 export interface SubstitutionResult {
     total: number;
@@ -95,12 +95,13 @@ export async function calculateSubstitution(params: IAgencyCalculationParams): P
     const config = requireAgencyConfig(params);
     const payrollRules = getPayrollRules(config);
     const folha = await getDataForPeriod(params.periodo, config);
+    const specificGratificationRate = getSpecificGratificationRate(params.gratEspecificaTipo, config);
     const hasGratification = isActiveSpecificGratification(params.gratEspecificaTipo);
     const noFunction = isNoFunction(params.funcao, config);
     const getBaseAbatimento = ({ funcoes, salario }: PeriodTables, deductGratification: boolean) => {
         const gratification = deductGratification
             ? substitutionReferenceGratification(params, salario[params.cargo]?.[params.padrao] || 0,
-                payrollRules.specificGratificationRate)
+                specificGratificationRate)
             : 0;
         const functionValue = noFunction ? 0 : roundCurrency(funcoes[params.funcao] || 0);
         return roundCurrency(functionValue + gratification);
@@ -122,7 +123,7 @@ export async function calculateSubstitution(params: IAgencyCalculationParams): P
         const validValue = (value: number | undefined) => value !== undefined && Number.isFinite(value) && value >= 0;
         const salary = tables.salario[params.cargo]?.[params.padrao];
         return validValue(tables.funcoes[funcKey]) && (noFunction || validValue(tables.funcoes[params.funcao])) &&
-            (!hasGratification || !deductGratification || (validValue(salary) && salary > 0 && validValue(payrollRules.specificGratificationRate))) &&
+            (!hasGratification || !deductGratification || (validValue(salary) && salary > 0 && validValue(specificGratificationRate))) &&
             Number.isFinite(payrollRules.monthDayDivisor) && payrollRules.monthDayDivisor > 0;
     };
     const calculateDaysMemory = async (

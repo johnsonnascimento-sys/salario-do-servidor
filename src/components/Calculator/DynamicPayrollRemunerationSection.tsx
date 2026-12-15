@@ -1,3 +1,4 @@
+import { formatSpecificGratificationRate } from '../../utils/gratificationSelection';
 import React from 'react';
 import { resolveRemunerationModel } from '../../services/agency/engine/remunerationModel';
 import { resolveOrgCapabilities } from '../../services/config/orgCapabilities';
@@ -152,8 +153,11 @@ export const DynamicPayrollRemunerationSection: React.FC<DynamicPayrollRemunerat
                         <CalculatorCardHeading help={{
                             label: isMpu ? 'Sobre GAS, Perícia e Projeto' : 'Sobre GAE e GAS',
                             content: isMpu ? <>
-                                <p className="font-semibold">Quando escolher cada opção (35% sobre o vencimento básico)?</p>
-                                <p className="mt-2"><strong>GAS:</strong> atividade de segurança vinculada às atribuições e lotação na Polícia Institucional do MPU (art. 17 da Lei nº 13.316/2016 e Lei nº 15.373/2026).</p>
+                                <p className="font-semibold">Quando escolher cada opção?</p>
+                                <p className="mt-2"><strong>GAS – Segurança institucional:</strong> {formatSpecificGratificationRate('gas', courtConfig)} do vencimento básico para quem preenche os requisitos do art. 17, caput e § 1º, da Lei nº 13.316/2016.</p>
+                                {orgCaps.specificGratification.options.includes('gas_pesquisa') && (
+                                    <p className="mt-2"><strong>GAS – Pesquisa e análise:</strong> {formatSpecificGratificationRate('gas_pesquisa', courtConfig)} do vencimento básico para quem tem designação formal (art. 17, § 2º). Não é um percentual por trabalho desarmado. No CNMP, confira o enquadramento no ato de concessão.</p>
+                                )}
                                 <p className="mt-2"><strong>Gratificação de Perícia:</strong> devida ao Analista durante a realização de perícia em procedimento extrajudicial ou processo judicial (art. 16).</p>
                                 <p className="mt-2"><strong>Gratificação de Projeto:</strong> devida ao servidor designado para projeto de especial interesse da administração (art. 16). Perícia e Projeto não se acumulam entre si nem com horas extras.</p>
                                 <p className="mt-2">Norma: Lei nº 13.316/2016, arts. 16 e 17.</p>

@@ -15,7 +15,7 @@ import type { AlimonyCalculatorState, DailiesCalculatorState, GaactaCalculatorSt
 import type { RemunerationModelMemory } from './remunerationModel';
 import type { BenefitValueMode } from '../services/config/benefitReference';
 
-export type SpecificGratificationType = '0' | 'gae' | 'gas' | 'pericia' | 'projeto';
+export type SpecificGratificationType = '0' | 'gae' | 'gas' | 'gas_pesquisa' | 'pericia' | 'projeto';
 export type ActiveSpecificGratificationType = Exclude<SpecificGratificationType, '0'>;
 
 export interface CalculatorState extends GaactaCalculatorState, AlimonyCalculatorState, DailiesCalculatorState {

@@ -7,7 +7,7 @@ import { resolveMonth, validCompetence } from '../../../config/monthlyRule';
 import { resolveOrgCapabilities } from '../../../config/orgCapabilities';
 import { normalizeAQPercent } from './baseCalculations';
 import { calculateSecondaryGratification } from '../remunerationModel';
-import { isActiveSpecificGratification } from '../../../../utils/gratificationSelection';
+import { getSpecificGratificationRate, isActiveSpecificGratification } from '../../../../utils/gratificationSelection';
 
 export const OCCUPATIONAL_RRA_KEY = 'occupationalPay';
 export const occupationalRraKey = (entryId?: string) => entryId && entryId !== 'occupational-legacy'
@@ -80,7 +80,7 @@ export function buildOccupationalComposicaoBase(
     composicaoBase?: Record<string, boolean>,
 ): OccupationalCompositionItem[] {
     const config = params.agencyConfig as (CourtConfig & { funcoes?: Record<string, number>; aq_rules?: { valor_vr?: number }; payrollRules?: { gajRate?: number; specificGratificationRate?: number } }) | undefined;
-    const specificGratificationRate = config?.payrollRules?.specificGratificationRate ?? 0.35;
+    const specificGratificationRate = getSpecificGratificationRate(params.gratEspecificaTipo, config);
     const baseVencimento = Number.isFinite(basicSalary) ? Math.max(0, basicSalary) : 0;
     const secondary = calculateSecondaryGratification(
         { cargo: params.cargo ?? '', padrao: params.padrao ?? '', performancePoints: params.performancePoints },

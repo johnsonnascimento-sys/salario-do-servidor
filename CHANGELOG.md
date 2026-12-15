@@ -12,6 +12,12 @@
   - Card de gratificação específica exibe **GAS** (art. 17), **Gratificação de Perícia** (art. 16) e **Gratificação de Projeto** (art. 16) a `35%` com PSS padrão `false`, mantendo GAE oculta no MPU e exibindo avisos não bloqueantes de cumulação com horas extras.
   - Benefícios do MPU configurados conforme as **Portarias PGR/MPU nº 17/2025** (`R$ 1.784,42`) e **nº 30, 31 e 32/2026** (`R$ 1.860,51` alimentação e `R$ 1.288,47` pré-escolar desde `06/02/2026`), além de Funpresp-Jud (Plano JusMP-Prev) e fichas no catálogo normativo (`/admin/normas`).
 
+
+## GAS de pesquisa e análise no simulador MPU/CNMP — 15/12/2026
+
+- Incluída no mesmo card a GAS de 25% do vencimento básico para pesquisa e análise formalmente designada (Lei nº 13.316/2016, art. 17, § 2º; Portaria PGR/MPU nº 61/2016, art. 11), nas competências suportadas desde 02/2025. A GAS de segurança institucional permanece em 35% e a GAE do PJU não muda.
+- Alíquota versionada em `power_config.specific_gratification_rates`; migração não altera a configuração do órgão nem reclassifica o beta. Ajuda, holerite e cálculo usam a modalidade selecionada.
+
 ## Hub Unificado do Poder Judiciário da União (PJU) — 14/12/2026
 
 - Unificado o ponto de entrada do Poder Judiciário da União na Home sob o card **Poder Judiciário da União (PJU)** (`/simulador/pju`), evoluindo `catalogCalculatorGroups.ts` com o modelo declarativo de **Hubs de Poder** (reutilizável para outros poderes). A busca da Home aceita todas as siglas do PJU (`JMU`, `STM`, `CJF`, `TRF-1..6`, `STF`, `STJ`, `TST`, `TRT`, `TSE`, `TRE`, `TJDFT`, `CNJ`) e exibe atalhos diretos para o tribunal correspondente ou para a Regra geral.

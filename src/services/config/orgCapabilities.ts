@@ -1,3 +1,4 @@
+import { getGasPesquisaRate } from '../../utils/gratificationSelection';
 import type {
   AssistedAuthorityOption,
   CourtConfig,
@@ -180,9 +181,13 @@ export const resolveOrgCapabilities = (
       : DEFAULT_PJU_AQ_TRAINING_OPTIONS;
 
   const specificGratProfile = caps?.specificGratification?.normativeProfile ?? (powerName === 'MPU' ? 'mpu' : 'pju');
-  const specificGratOptions = caps?.specificGratification?.options?.length
+  const baseSpecificGratOptions = caps?.specificGratification?.options?.length
     ? caps.specificGratification.options
     : DEFAULT_SPECIFIC_GRATIFICATION_OPTIONS;
+  const hasGasPesquisa = getGasPesquisaRate(config) > 0;
+  const specificGratOptions = baseSpecificGratOptions
+    .filter(option => option !== 'gas_pesquisa')
+    .flatMap(option => option === 'gas' && hasGasPesquisa ? [option, 'gas_pesquisa' as const] : [option]);
 
   const careerProfile = caps?.career?.normativeProfile ?? (powerName === 'MPU' ? 'mpu' : 'pju');
   const isMpuCareer = careerProfile === 'mpu';

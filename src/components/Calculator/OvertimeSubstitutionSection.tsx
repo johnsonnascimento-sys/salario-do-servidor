@@ -63,6 +63,10 @@ export const OvertimeSubstitutionSection: React.FC<OvertimeSubstitutionSectionPr
                 <>
                   <strong>{gratLabel} marcada na simulação:</strong> a Lei nº 11.416/2006 (art. 16, § 2º) veda a percepção da GAE pelo servidor designado para função comissionada (FC) ou nomeado para cargo em comissão (CJ).
                 </>
+              ) : gratEspecificaTipo === 'gas_pesquisa' ? (
+                <>
+                  <strong>{gratLabel} marcada na simulação:</strong> confira a designação e o enquadramento no art. 17, § 2º, da Lei nº 13.316/2016.
+                </>
               ) : (
                 <>
                   <strong>{gratLabel} marcada na simulação:</strong> a Lei nº 11.416/2006 (art. 17, § 2º — Lei nº 15.285/2025) veda a percepção da GAS durante o exercício de FC ou CJ, salvo atribuições de segurança institucional com lotação nas unidades de segurança do Poder Judiciário.

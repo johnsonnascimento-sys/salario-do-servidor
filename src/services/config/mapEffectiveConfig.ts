@@ -193,6 +193,7 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
         orgDescription: effective.org_description,
         powerName: effective.power_name,
         capabilities: effective.org_capabilities,
+        specificGratificationRates: effective.specific_gratification_rates,
         remunerationModel: mapRemunerationModel(effective.remuneration_model),
         constitutionalCeilingReference: effective.constitutional_ceiling_reference,
         constitutionalCeilingSubcap: effective.constitutional_ceiling_subcap,

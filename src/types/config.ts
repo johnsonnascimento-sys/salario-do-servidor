@@ -181,6 +181,7 @@ export interface AdjustmentScheduleEntry {
 }
 
 export interface CourtConfig {
+  specificGratificationRates?: { gas_pesquisa?: number };
   commission?: CommissionConfig;
   rgps?: RgpsConfig;
   constitutionalCeilingReference?: ConstitutionalCeilingReference;

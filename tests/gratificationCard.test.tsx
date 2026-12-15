@@ -83,3 +83,24 @@ test('GratificationCard: texto da vedação legal de GAE e GAS fica no ícone de
     assert.match(contentText, /unidades de segurança do Poder Judiciário/);
     act(() => tree!.unmount());
 });
+
+test('GratificationCard MPU/CNMP: oferece as duas modalidades de GAS no mesmo card', () => {
+    const config: CourtConfig = {
+        ...mockConfig,
+        powerName: 'MPU',
+        capabilities: { specificGratification: { options: ['gas', 'pericia', 'projeto'], normativeProfile: 'mpu' } },
+        specificGratificationRates: { gas_pesquisa: 0.25 },
+    };
+    let tree: ReturnType<typeof create>;
+    act(() => { tree = create(<GratificationCard state={INITIAL_STATE} update={() => {}} styles={styles} courtConfig={config} />); });
+    const content = text(tree!.root);
+    assert.match(content, /GAS — Atividade de segurança \(35%\)/);
+    assert.match(content, /GAS — Pesquisa e análise \(25%\)/);
+    const header = getPresetHeaderInfo('gratificacao', config, 'Gratificação Específica');
+    const help = buildPresetHelpContent('gratificacao', header, config, INITIAL_STATE);
+    assert.ok(help);
+    act(() => tree!.update(<>{help.content}</>));
+    assert.match(text(tree!.root), /designação formal/);
+    assert.match(text(tree!.root), /O porte de arma não define a alíquota/);
+    act(() => tree!.unmount());
+});

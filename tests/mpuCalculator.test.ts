@@ -102,6 +102,7 @@ const buildMpuCourtConfig = (): CourtConfig => {
       '2': { date: '2027-07-01', percentage: 0.08, status: 'vetoed', vetoed: true, veto_reference: 'Veto nº 17/2026' },
       '3': { date: '2028-07-01', percentage: 0.08, status: 'vetoed', vetoed: true, veto_reference: 'Veto nº 17/2026' },
     },
+    specific_gratification_rates: { gas_pesquisa: 0.25 },
     payroll_rules: {
       gaj_rate: 1.4,
       specific_gratification_rate: 0.35,
@@ -165,7 +166,8 @@ const mpuCaps = resolveOrgCapabilities(mpuConfig);
 assert.equal(mpuCaps.aq.mode, 'percentage');
 assert.equal(mpuCaps.aq.normativeProfile, 'mpu');
 assert.deepEqual(mpuCaps.aq.trainingOptions.map(o => o.value), [0, 0.025, 0.05]);
-assert.deepEqual(mpuCaps.specificGratification.options, ['gas', 'pericia', 'projeto']);
+assert.deepEqual(mpuCaps.specificGratification.options, ['gas', 'gas_pesquisa', 'pericia', 'projeto']);
+assert.deepEqual(resolveOrgCapabilities({ ...mpuConfig, specificGratificationRates: undefined }).specificGratification.options, ['gas', 'pericia', 'projeto']);
 assert.equal(mpuCaps.career.functionShortLabel, 'FC/CC');
 assert.equal(isVrAqPeriod(0, mpuConfig), false);
 assert.equal(isVrAqPeriod(1, mpuConfig), false);
@@ -289,6 +291,15 @@ for (const grat of ['gas', 'pericia', 'projeto'] as const) {
   if (grat === 'gas') assert.ok(rows.some(r => r.label === 'GRATIFICAÇÃO DE ATIVIDADE DE SEGURANÇA (GAS)'));
 }
 
+const gasPesquisaPatch = getGratificationSelectionPatch('gas_pesquisa', mpuConfig);
+assert.deepEqual(gasPesquisaPatch, { gratEspecificaTipo: 'gas_pesquisa', incidirPSSGrat: false });
+const gasPesquisa2026 = await runMpu({ ...gasPesquisaPatch, cargo: 'tecnico', padrao: 'A1', mesRef: 'JULHO', anoRef: 2026, periodo: 1 });
+assert.equal(gasPesquisa2026.result.breakdown.gratEspecifica, 1018.41);
+const gasPesquisaRows = buildCalculatorResultRows(gasPesquisa2026.state, mpuConfig, 'mpu').resultRows;
+assert.ok(gasPesquisaRows.some(row => row.label === 'GAS — PESQUISA E ANÁLISE DE INFORMAÇÕES'));
+const gasPesquisa2025 = await runMpu({ ...gasPesquisaPatch, cargo: 'tecnico', padrao: 'A1', mesRef: 'ABRIL', anoRef: 2025, periodo: 0, tabelaPSS: '2025' });
+assert.equal(gasPesquisa2025.result.breakdown.gratEspecifica, 942.97);
+
 // 8. PJU non-regression: VR AQ still applies when periodo >= 1
 const pjuConfig: CourtConfig = {
   ...mpuConfig,
@@ -304,6 +315,8 @@ const pjuConfig: CourtConfig = {
   },
 };
 assert.equal(isVrAqPeriod(1, pjuConfig), true);
+assert.deepEqual(resolveOrgCapabilities(pjuConfig).specificGratification.options, ['gae', 'gas']);
+assert.deepEqual(getGratificationSelectionPatch('gas_pesquisa', pjuConfig), {});
 const pjuBase = await engine.calculateTotal(mapStateToAgencyParams(hydrateCalculatorState({
   ...INITIAL_STATE,
   cargo: 'analista',
