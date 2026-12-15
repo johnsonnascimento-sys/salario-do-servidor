@@ -59,7 +59,7 @@ try {
             const code = `import { createServer } from 'vite';
     const server = await createServer({
         configFile: false,
-        ssr: { noExternal: ['file-saver', 'react-router-dom'] },
+        ssr: { noExternal: ['file-saver'] },
         server: { middlewareMode: true, hmr: false },
         appType: 'custom',
     });
