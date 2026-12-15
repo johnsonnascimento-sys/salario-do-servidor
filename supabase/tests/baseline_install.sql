@@ -16,6 +16,18 @@ BEGIN
 END;
 $$;
 
+DO $$
+BEGIN
+  IF (SELECT count(*) FROM public.org_config
+      WHERE org_slug IN ('jmu', 'cjf')
+        AND configuration #> '{birth_allowance_rules,enabled}' = 'true'::jsonb
+        AND jsonb_typeof(configuration #> '{org_capabilities,birthAllowance}') = 'object') <> 2
+  THEN
+    RAISE EXCEPTION 'Auxílio-natalidade deve estar configurado para JMU e CJF após a instalação';
+  END IF;
+END;
+$$;
+
 INSERT INTO public.global_config (config_key, config_value, valid_from)
 VALUES ('baseline_install_test', '{}', '2000-01-01');
 SET LOCAL ROLE authenticated;

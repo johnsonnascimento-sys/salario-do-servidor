@@ -37,7 +37,14 @@ test('Competência antecede Dados básicos e a busca separa período de cargo', 
 });
 
 test('índice cobre as etapas e o catálogo e respeita a disponibilidade por órgão', () => {
+    const dailies: NonNullable<CourtConfig['dailies']> = {
+        enabled: true,
+        rates: {},
+        embarkationAdditional: { completo: 0, metade: 0 },
+        externalGloss: { hospedagem: 0, alimentacao: 0, transporte: 0 }
+    };
     const enabled = buildCalculatorSearchIndex({
+        dailies,
         previdenciaComplementar: { enabled: true } as CourtConfig['previdenciaComplementar'],
         transportIndemnity: { enabled: true } as CourtConfig['transportIndemnity'],
         birthAllowance: { enabled: true, versions: [] },
@@ -64,7 +71,11 @@ test('índice cobre as etapas e o catálogo e respeita a disponibilidade por ór
         kind: 'preset', step: CALCULATOR_STEP.discounts, presetId: 'pensao'
     });
 
+    assert.equal(searchCalculator(enabled, 'diárias')[0]?.id, 'diarias');
     const disabled = buildCalculatorSearchIndex({});
+    assert.deepEqual(searchCalculator(disabled, 'diárias'), []);
+    const blocked = buildCalculatorSearchIndex({ dailies, capabilities: { dailies: { enabled: false } } });
+    assert.deepEqual(searchCalculator(blocked, 'diárias'), []);
     assert.deepEqual(searchCalculator(disabled, 'gecc'), []);
     assert.deepEqual(searchCalculator(disabled, 'periculosidade'), []);
     assert.deepEqual(searchCalculator(disabled, 'penosidade'), []);
