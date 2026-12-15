@@ -59,7 +59,8 @@ try {
             const code = `import { createServer } from 'vite';
     const server = await createServer({
         configFile: false,
-        ssr: { noExternal: ['file-saver', 'react-router-dom'] },
+        ssr: { noExternal: ['file-saver'] },
+        resolve: { alias: ${JSON.stringify(file === 'pjuHubAndOrgSwitch.test.ts' ? [{ find: 'react-router-dom', replacement: path.join(testsDir, 'fixtures', 'react-router-dom-ssr.mjs') }] : [])} },
         server: { middlewareMode: true, hmr: false },
         appType: 'custom',
     });

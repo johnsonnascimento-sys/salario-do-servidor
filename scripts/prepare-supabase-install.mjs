@@ -45,6 +45,12 @@ GRANT EXECUTE ON FUNCTION public.hook_before_user_created(jsonb) TO supabase_aut
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 VALUES ('assets', 'assets', true, 2097152, ARRAY['image/png', 'image/jpeg', 'image/webp']);
 ${storage[0]}
+-- Minimal catalog prerequisites for the JMU/CJF incrementals on a fresh install.
+-- Full payroll configuration is provisioned separately.
+INSERT INTO public.org_config (org_slug, org_name, short_name, power_name, display_order, configuration)
+VALUES
+  ('jmu', 'Justiça Militar da União', 'JMU', 'PJU', 10, '{"org_capabilities":{}}'::jsonb),
+  ('cjf', 'Justiça Federal (CJF e TRFs)', 'CJF / TRFs', 'PJU', 20, '{"org_capabilities":{}}'::jsonb);
 SET check_function_bodies = on;
 `;
   const migrations = new Map([[`${cutoff}_installation_baseline.sql`, sql]]);
