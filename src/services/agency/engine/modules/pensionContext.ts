@@ -6,6 +6,7 @@ import { getDataForPeriod, normalizeAQPercent, resolveSecondaryGratificationForP
     specificGratificationFromBase, type BaseComponents } from './baseCalculations';
 import { isNoFunction } from './configRules';
 import { buildComplementaryBase, getPensionEligibility, requirePensionTable, type PensionComponents } from './pensionCalculations';
+import { isVrAqPeriod } from '../../../config/orgCapabilities';
 
 export { getPensionEligibility } from './pensionCalculations';
 
@@ -46,8 +47,9 @@ export const calculateMonthlyPensionContext = async (
     if (!Number.isFinite(vencimento) || vencimento < 0) throw new Error('Previdência: base salarial indisponível ou inválida.');
     const secondary = resolveSecondaryGratificationForParams(params, vencimento, config);
     const gaj = secondary.amount;
-    const aqTitulo = params.periodo >= 1 ? valorVR * params.aqTituloVR : vencimento * normalizeAQPercent(params.aqTituloPerc);
-    const aqTreino = params.periodo >= 1 ? valorVR * params.aqTreinoVR : vencimento * normalizeAQPercent(params.aqTreinoPerc);
+    const useVrAq = isVrAqPeriod(params.periodo, config);
+    const aqTitulo = useVrAq ? valorVR * params.aqTituloVR : vencimento * normalizeAQPercent(params.aqTituloPerc);
+    const aqTreino = useVrAq ? valorVR * params.aqTreinoVR : vencimento * normalizeAQPercent(params.aqTreinoPerc);
     const fc = isNoFunction(params.funcao, config) ? 0 : funcoes[params.funcao];
     const gratificacao = await specificGratificationFromBase(params, base);
     const vantagens = (params.vpni_lei || 0) + (params.vpni_decisao || 0) + (params.ats || 0);

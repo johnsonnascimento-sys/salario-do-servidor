@@ -14,6 +14,7 @@ import type { NightShiftEntry } from '../../../types/nightShift';
 
 import { ICalculationParams } from '../types';
 import { CalendarDaySelection, CourtConfig, OvertimeEntry, Rubrica, SubstitutionEntry, SecondThirteenthMode } from '../../../types';
+import type { SpecificGratificationType } from '../../../types/calculatorState';
 import type { PensionParticipation, PensionRetroEntry } from '../../../types/pension';
 
 export interface IAgencyCalculationParams extends ICalculationParams {
@@ -44,7 +45,7 @@ export interface IAgencyCalculationParams extends ICalculationParams {
     aqTituloVR: number;
     aqTreinoVR: number;
     recebeAbono: boolean;
-    gratEspecificaTipo: '0' | 'gae' | 'gas';
+    gratEspecificaTipo: SpecificGratificationType;
     gratEspecificaValor: number;
     gratIncideVencimento?: boolean;
     gratIncideGAJ?: boolean;

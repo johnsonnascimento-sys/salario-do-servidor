@@ -15,6 +15,8 @@ import { getDataForPeriod, normalizeAQPercent, resolveSecondaryGratificationForP
 import { getPayrollRules, isNoFunction } from './configRules';
 import { resolveCommissionPay } from './commissionCalculations';
 import { resolveCommissionAlternativePay } from './commissionContext';
+import { isVrAqPeriod } from '../../../config/orgCapabilities';
+import { isActiveSpecificGratification } from '../../../../utils/gratificationSelection';
 
 const requireAgencyConfig = (params: IAgencyCalculationParams): CourtConfig => {
     if (!params.agencyConfig) {
@@ -111,7 +113,7 @@ async function calculateCompensatoryLeaveGross(params: IAgencyCalculationParams,
 
     let aqTituloVal = 0;
     let aqTreinoVal = 0;
-    if (params.periodo >= 1) {
+    if (isVrAqPeriod(params.periodo, config)) {
         aqTituloVal = valorVR * params.aqTituloVR;
         aqTreinoVal = valorVR * params.aqTreinoVR;
     } else {
@@ -120,7 +122,7 @@ async function calculateCompensatoryLeaveGross(params: IAgencyCalculationParams,
     }
 
     let gratVal = 0;
-    if (params.gratEspecificaTipo === 'gae' || params.gratEspecificaTipo === 'gas') {
+    if (isActiveSpecificGratification(params.gratEspecificaTipo)) {
         gratVal = baseVencimento * payrollRules.specificGratificationRate;
     }
 

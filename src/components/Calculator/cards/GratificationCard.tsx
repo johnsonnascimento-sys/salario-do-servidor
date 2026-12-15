@@ -2,8 +2,15 @@ import { getRemunerationLabels } from '../../../utils/remunerationPresentation';
 import React, { useMemo } from 'react';
 import { AlertTriangle, SlidersHorizontal } from 'lucide-react';
 import { CalculatorState, CourtConfig } from '../../../types';
+import type { ActiveSpecificGratificationType } from '../../../types/calculatorState';
+import { resolveOrgCapabilities } from '../../../services/config/orgCapabilities';
 import { formatCurrency } from '../../../utils/calculations';
-import { getGratificationSelectionPatch } from '../../../utils/gratificationSelection';
+import {
+    getGratificationSelectionPatch,
+    getSpecificGratificationOptionLabel,
+    getSpecificGratificationShortLabel,
+    isActiveSpecificGratification,
+} from '../../../utils/gratificationSelection';
 
 interface GratificationCardProps {
     state: CalculatorState;
@@ -112,9 +119,17 @@ export const GratificationCard: React.FC<GratificationCardProps> = ({ state: sav
         state.gratOutrasParcelas
     ]);
 
-    const isGratAtiva = state.gratEspecificaTipo === 'gae' || state.gratEspecificaTipo === 'gas';
+    const orgCaps = resolveOrgCapabilities(courtConfig);
+    const isMpuNorm = orgCaps.specificGratification.normativeProfile === 'mpu';
+    const radioOptions = [
+        { value: '0', label: 'Nenhuma' },
+        ...orgCaps.specificGratification.options.map(opt => ({ value: opt, label: getSpecificGratificationOptionLabel(opt) })),
+    ];
+    const isGratAtiva = isActiveSpecificGratification(state.gratEspecificaTipo);
     const hasActiveFunction = funcaoValorBruta > 0 || (Boolean(state.funcao) && state.funcao !== noFunctionCode && state.funcao !== '0');
-    const pssDefault = courtConfig?.payrollRules?.specificGratificationPssDefaults?.[state.gratEspecificaTipo as 'gae' | 'gas'];
+    const pssDefault = isGratAtiva
+        ? courtConfig?.payrollRules?.specificGratificationPssDefaults?.[state.gratEspecificaTipo as ActiveSpecificGratificationType]
+        : undefined;
     const personalizada = !incideVenc || incideGAJ || incideFuncao || incideAQTitulo || incideAQTreino || incideVPNI || incideATS || incideAbono || Boolean(state.gratOutrasParcelas) || Object.values(state.gratRubricasInclusas || {}).some(Boolean) || (typeof pssDefault === 'boolean' && state.incidirPSSGrat !== pssDefault);
     const valorGratificacaoCalculada = useMemo(() => {
         if (!isGratAtiva) return 0;
@@ -128,11 +143,7 @@ export const GratificationCard: React.FC<GratificationCardProps> = ({ state: sav
             <fieldset>
                 <legend className="sr-only">Tipo de gratificação</legend>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                    {[
-                        { value: '0', label: 'Nenhuma' },
-                        { value: 'gae', label: 'GAE — Atividade externa' },
-                        { value: 'gas', label: 'GAS — Atividade de segurança' }
-                    ].map(option => {
+                    {radioOptions.map(option => {
                         const selected = option.value === '0' ? !isGratAtiva : state.gratEspecificaTipo === option.value;
                         return <label key={option.value} className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-4 py-3 text-body font-medium ${selected ? 'border-neutral-600 bg-neutral-100 text-neutral-900 dark:border-neutral-400 dark:bg-neutral-700 dark:text-neutral-100' : 'border-neutral-200 text-neutral-700 dark:border-neutral-700 dark:text-neutral-200'}`}>
                             <input type="radio" name={`${fieldId}-gratificacao`} value={option.value} checked={selected} className="accent-neutral-700 dark:accent-neutral-300"
@@ -145,7 +156,13 @@ export const GratificationCard: React.FC<GratificationCardProps> = ({ state: sav
                     })}
                 </div>
             </fieldset>
-            {isGratAtiva && hasActiveFunction && (
+            {isGratAtiva && isMpuNorm && (state.gratEspecificaTipo === 'pericia' || state.gratEspecificaTipo === 'projeto') && (
+                <div role="note" className="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-3 text-body-xs leading-relaxed text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/30 dark:text-amber-200 flex items-start gap-2">
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                    <p><strong>Vedação legal (Lei nº 13.316/2016, art. 16, § 3º):</strong> as gratificações de Perícia e de Projeto não podem ser percebidas cumulativamente entre si nem com o pagamento de horas extras{state.gratEspecificaTipo === 'pericia' ? '; a de Perícia é exclusiva de Analista do MPU' : ''}.</p>
+                </div>
+            )}
+            {isGratAtiva && hasActiveFunction && (state.gratEspecificaTipo === 'gae' || state.gratEspecificaTipo === 'gas') && (
                 <div
                     role="alert"
                     className="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-3 text-body-xs leading-relaxed text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/30 dark:text-amber-200"
@@ -159,6 +176,10 @@ export const GratificationCard: React.FC<GratificationCardProps> = ({ state: sav
                             {state.gratEspecificaTipo === 'gae' ? (
                                 <p>
                                     <strong>Vedação legal (Lei nº 11.416/2006, art. 16, § 2º):</strong> é vedada a percepção da GAE pelo servidor designado para o exercício de função comissionada (FC) ou nomeado para cargo em comissão (CJ). Confira o enquadramento antes de concluir a simulação.
+                                </p>
+                            ) : isMpuNorm ? (
+                                <p>
+                                    <strong>Requisito legal (Lei nº 13.316/2016, art. 17 e Lei nº 15.373/2026):</strong> a GAS no MPU é devida ao servidor no exercício de atribuições de segurança e lotado em unidade da Polícia Institucional do MPU. Confira o enquadramento.
                                 </p>
                             ) : (
                                 <p>
@@ -174,13 +195,13 @@ export const GratificationCard: React.FC<GratificationCardProps> = ({ state: sav
             </div>}
             </>}
             {draft && <section className="space-y-4" aria-label="Personalizar cálculo">
-                <h3 className="text-lg font-semibold text-neutral-900 dark:text-neutral-100">Personalizar {state.gratEspecificaTipo.toUpperCase()}</h3>
+                <h3 className="text-lg font-semibold text-neutral-900 dark:text-neutral-100">Personalizar {getSpecificGratificationShortLabel(state.gratEspecificaTipo) || state.gratEspecificaTipo.toUpperCase()}</h3>
             {/* Composição da Base da Remuneração (similar ao 13º e GAACTA) */}
             <div>
                 <div className="mt-3 space-y-3">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                     <span className={styles.label}>
-                        Composição da Base de Cálculo (GAE / GAS)
+                        Composição da Base de Cálculo ({isMpuNorm ? 'GAS / Perícia / Projeto' : 'GAE / GAS'})
                     </span>
                     <span className="text-body-xs text-neutral-500 dark:text-neutral-400">
                         Selecione as parcelas que compõem a base
@@ -227,7 +248,7 @@ export const GratificationCard: React.FC<GratificationCardProps> = ({ state: sav
                                 onChange={e => update('gratIncideFuncao', e.target.checked)}
                             />
                             <span className="flex-1 flex items-center justify-between gap-2">
-                                <span className="text-body-xs text-neutral-700 dark:text-neutral-300">FC / CJ</span>
+                                <span className="text-body-xs text-neutral-700 dark:text-neutral-300">{orgCaps.career.functionShortLabel}</span>
                                 <span className="font-mono text-body-xs text-neutral-600 dark:text-neutral-400 font-semibold">{formatCurrency(funcaoValorBruta)}</span>
                             </span>
                         </label>
@@ -384,7 +405,9 @@ export const GratificationCard: React.FC<GratificationCardProps> = ({ state: sav
                         </span>
                     </label>
                     <p className="text-body-xs text-neutral-600 dark:text-neutral-300">Confira se essa inclusão se aplica ao seu caso.</p>
-                    <p className="text-body-xs text-neutral-600 dark:text-neutral-300">A GAE compõe a base do PSS. A GAS fica fora dessa base por padrão, ressalvados a opção de inclusão e o enquadramento previdenciário aplicável. Consulte <a className="underline" href="https://scon.stj.jus.br/SCON/GetInteiroTeorDoAcordao?dt_publicacao=24%2F09%2F2020&num_registro=201903436453" target="_blank" rel="noopener noreferrer">STJ</a> e <a className="underline" href="https://www.cjf.jus.br/cjf/noticias/2020/11-novembro/gratificacao-de-atividade-de-seguranca-nao-incorpora-aos-proventos-de-aposentadoria-do-servidor-publico" target="_blank" rel="noopener noreferrer">TNU, Tema 257</a>.</p>
+                    <p className="text-body-xs text-neutral-600 dark:text-neutral-300">{isMpuNorm
+                        ? 'No MPU, GAS, Gratificação de Perícia e Gratificação de Projeto ficam fora da base do PSS por padrão, ressalvada a opção de inclusão do art. 4º, § 2º, da Lei nº 10.887/2004.'
+                        : <>A GAE compõe a base do PSS. A GAS fica fora dessa base por padrão, ressalvados a opção de inclusão e o enquadramento previdenciário aplicável. Consulte <a className="underline" href="https://scon.stj.jus.br/SCON/GetInteiroTeorDoAcordao?dt_publicacao=24%2F09%2F2020&num_registro=201903436453" target="_blank" rel="noopener noreferrer">STJ</a> e <a className="underline" href="https://www.cjf.jus.br/cjf/noticias/2020/11-novembro/gratificacao-de-atividade-de-seguranca-nao-incorpora-aos-proventos-de-aposentadoria-do-servidor-publico" target="_blank" rel="noopener noreferrer">TNU, Tema 257</a>.</>}</p>
                     {typeof pssDefault !== 'boolean' && (
                         <p role="status" className="text-body-xs text-amber-700 dark:text-amber-300">
                             Padrão de PSS ainda não cadastrado para esta gratificação. Confira a seleção previdenciária antes de concluir a simulação.

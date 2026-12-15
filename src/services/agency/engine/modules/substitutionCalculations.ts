@@ -13,6 +13,7 @@ import { IAgencyCalculationParams } from '../types';
 import { getDataForPeriod, substitutionReferenceGratification } from './baseCalculations';
 import { getPayrollRules, isNoFunction } from './configRules';
 import { resolveCommissionAlternativePay } from './commissionContext';
+import { isActiveSpecificGratification } from '../../../../utils/gratificationSelection';
 
 export interface SubstitutionResult {
     total: number;
@@ -94,7 +95,7 @@ export async function calculateSubstitution(params: IAgencyCalculationParams): P
     const config = requireAgencyConfig(params);
     const payrollRules = getPayrollRules(config);
     const folha = await getDataForPeriod(params.periodo, config);
-    const hasGratification = params.gratEspecificaTipo === 'gae' || params.gratEspecificaTipo === 'gas';
+    const hasGratification = isActiveSpecificGratification(params.gratEspecificaTipo);
     const noFunction = isNoFunction(params.funcao, config);
     const getBaseAbatimento = ({ funcoes, salario }: PeriodTables, deductGratification: boolean) => {
         const gratification = deductGratification

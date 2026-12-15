@@ -251,14 +251,17 @@ export interface AdjustmentScheduleConfig {
  */
 export interface GratificationPercentagesConfig {
     gaj: number;
-    gae: number;
+    gae?: number;
     gas: number;
+    pericia?: number;
+    projeto?: number;
 }
 
 /**
  * Regras de AQ (Adicional de Qualificação)
  */
 export interface AQRulesConfig {
+    mode?: 'pju_vr_transition' | 'percentage';
     old_system: {
         [qualification: string]: number;
     };
@@ -345,7 +348,7 @@ export interface DailiesRulesConfig {
  */
 export interface PayrollRulesConfig {
     ats_percentage_limit?: number;
-    specific_gratification_pss_defaults?: Partial<Record<'gae' | 'gas', boolean>>;
+    specific_gratification_pss_defaults?: Partial<Record<'gae' | 'gas' | 'pericia' | 'projeto', boolean>>;
     gaj_rate: number;
     specific_gratification_rate: number;
     vr_rate_on_cj1: number;

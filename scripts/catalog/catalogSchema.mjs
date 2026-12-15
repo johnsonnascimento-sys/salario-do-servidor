@@ -65,13 +65,19 @@ export const ALLOWED_ORG_CAPABILITY_SECTIONS = [
   'benefits',
   'personalAdvantages',
   'abateTeto',
+  'aq',
+  'specificGratification',
+  'career',
 ];
 
 const ALLOWED_EMBARKATION_MODES = ['selector', 'segments'];
 const ALLOWED_NORM_PROFILES = ['stm', 'cjf', 'generic'];
-const ALLOWED_BENEFITS_NORM_PROFILES = ['stm', 'cjf', 'pju_generic', 'generic'];
+const ALLOWED_BENEFITS_NORM_PROFILES = ['stm', 'cjf', 'pju_generic', 'mpu', 'generic'];
 const ALLOWED_DANGER_PAY_NORM_PROFILES = ['cjf', 'generic'];
 const ALLOWED_ATS_HELP_VARIANTS = ['jmu-cjf'];
+const ALLOWED_AQ_MODES = ['pju_vr_transition', 'percentage'];
+const ALLOWED_CAREER_NORM_PROFILES = ['pju', 'mpu', 'generic'];
+const ALLOWED_SPECIFIC_GRAT_OPTIONS = ['gae', 'gas', 'pericia', 'projeto'];
 const ALLOWED_ASSISTED_AUTHORITY_IDS = [
   'ministro_cjf',
   'ministro_stm',
@@ -329,6 +335,78 @@ export function validateOrgCapabilities(capabilities, label = 'configuration.org
         capabilities.abateTeto,
         'allowSubstitutionEstimate',
         `${label}.abateTeto`,
+        errors
+      );
+    }
+  }
+  if (capabilities.aq !== undefined) {
+    if (!isPlainObject(capabilities.aq)) {
+      errors.push(`${label}.aq deve ser um objeto JSON`);
+    } else {
+      validateEnumField(capabilities.aq, 'mode', ALLOWED_AQ_MODES, `${label}.aq`, errors);
+      validateEnumField(
+        capabilities.aq,
+        'normativeProfile',
+        ALLOWED_CAREER_NORM_PROFILES,
+        `${label}.aq`,
+        errors
+      );
+      for (const listField of ['titleOptions', 'trainingOptions']) {
+        const list = capabilities.aq[listField];
+        if (list !== undefined) {
+          if (!Array.isArray(list) || list.length === 0) {
+            errors.push(`${label}.aq.${listField} deve ser um array nao vazio`);
+          } else {
+            list.forEach((opt, idx) => {
+              if (!isPlainObject(opt)) {
+                errors.push(`${label}.aq.${listField}[${idx}] deve ser um objeto`);
+                return;
+              }
+              if (typeof opt.value !== 'number' || !Number.isFinite(opt.value) || opt.value < 0) {
+                errors.push(`${label}.aq.${listField}[${idx}].value deve ser numero >= 0`);
+              }
+              if (!isNonEmptyString(opt.label)) {
+                errors.push(`${label}.aq.${listField}[${idx}].label obrigatorio`);
+              }
+            });
+          }
+        }
+      }
+    }
+  }
+  if (capabilities.specificGratification !== undefined) {
+    if (!isPlainObject(capabilities.specificGratification)) {
+      errors.push(`${label}.specificGratification deve ser um objeto JSON`);
+    } else {
+      validateEnumField(
+        capabilities.specificGratification,
+        'normativeProfile',
+        ALLOWED_CAREER_NORM_PROFILES,
+        `${label}.specificGratification`,
+        errors
+      );
+      if (capabilities.specificGratification.options !== undefined) {
+        if (!Array.isArray(capabilities.specificGratification.options) || capabilities.specificGratification.options.length === 0) {
+          errors.push(`${label}.specificGratification.options deve ser um array nao vazio`);
+        } else {
+          capabilities.specificGratification.options.forEach((opt, idx) => {
+            if (typeof opt !== 'string' || !ALLOWED_SPECIFIC_GRAT_OPTIONS.includes(opt)) {
+              errors.push(`${label}.specificGratification.options[${idx}] invalido: "${String(opt)}"`);
+            }
+          });
+        }
+      }
+    }
+  }
+  if (capabilities.career !== undefined) {
+    if (!isPlainObject(capabilities.career)) {
+      errors.push(`${label}.career deve ser um objeto JSON`);
+    } else {
+      validateEnumField(
+        capabilities.career,
+        'normativeProfile',
+        ALLOWED_CAREER_NORM_PROFILES,
+        `${label}.career`,
         errors
       );
     }

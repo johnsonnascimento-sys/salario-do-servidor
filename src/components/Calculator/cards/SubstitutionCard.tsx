@@ -5,6 +5,7 @@ import { IR_OPTIONS, IR_SUMMARY, TaxAdjustmentPanel, TaxChoices } from '../TaxAd
 import type { SubstitutionEntry, SubstitutionPeriod } from '../../../types';
 import type { SubstitutionFunctionDetail } from '../../../types/irEa';
 import { getCalendarMonthBounds, resolveCalendarDays } from '../../../utils/calendarDaySelection';
+import { getSpecificGratificationShortLabel, isActiveSpecificGratification } from '../../../utils/gratificationSelection';
 import { CalendarDayEditor, CalendarDayModes } from './CalendarDayEditor';
 
 const DAY_STEP_BUTTON = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-neutral-300 text-neutral-600 disabled:opacity-40 dark:border-neutral-600 dark:text-neutral-300';
@@ -38,8 +39,8 @@ export const SubstitutionCard: React.FC<SubstitutionCardProps> = ({
     const availableFunctions = functionKeys.filter(key => !selectedFunctions.includes(key));
     const canAdd = calculationReady && availableFunctions.some(key => eligibleFunctionKeys.includes(key));
     const hasManualGross = entry.valorBrutoManual !== undefined;
-    const hasGratification = gratEspecificaTipo === 'gae' || gratEspecificaTipo === 'gas';
-    const gratLabel = hasGratification ? gratEspecificaTipo!.toUpperCase() : '';
+    const hasGratification = isActiveSpecificGratification(gratEspecificaTipo);
+    const gratLabel = getSpecificGratificationShortLabel(gratEspecificaTipo);
     const deductGratification = entry.descontarGratEspecifica !== false;
     const paymentMonth = getCalendarMonthBounds(competenciaReferencia);
     const selections = selectedFunctions.map(key => {
@@ -92,9 +93,13 @@ export const SubstitutionCard: React.FC<SubstitutionCardProps> = ({
                                 <>
                                     <strong>{gratLabel} marcada na simulação:</strong> a Lei nº 11.416/2006 (art. 16, § 2º) veda a percepção da GAE pelo servidor designado para função comissionada (FC) ou nomeado para cargo em comissão (CJ).
                                 </>
+                            ) : gratEspecificaTipo === 'gas' ? (
+                                <>
+                                    <strong>{gratLabel} marcada na simulação:</strong> a Lei nº 11.416/2006 (art. 17, § 2º — Lei nº 15.285/2025) e o art. 17 da Lei nº 13.316/2016 disciplinam a percepção da GAS no exercício de função ou cargo em comissão. Confira o enquadramento aplicável ao órgão.
+                                </>
                             ) : (
                                 <>
-                                    <strong>{gratLabel} marcada na simulação:</strong> a Lei nº 11.416/2006 (art. 17, § 2º — Lei nº 15.285/2025) veda a percepção da GAS durante o exercício de FC ou CJ, salvo atribuições de segurança institucional com lotação nas unidades de segurança do Poder Judiciário.
+                                    <strong>{gratLabel} marcada na simulação:</strong> confira se há compatibilidade legal com o exercício da função ou cargo substituído na Lei nº 13.316/2016.
                                 </>
                             )}
                         </p>

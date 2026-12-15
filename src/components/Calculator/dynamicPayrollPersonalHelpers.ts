@@ -1,4 +1,5 @@
 import { CalculatorState, Rubrica } from '../../types';
+import { isActiveSpecificGratification } from '../../utils/gratificationSelection';
 
 export const PERSONAL_ADVANTAGES = ['VPNI', 'ATS'] as const;
 export type PersonalAdvantageName = typeof PERSONAL_ADVANTAGES[number];
@@ -48,7 +49,7 @@ export const calculateSpecificGratificationPreview = ({
     funcaoAtualValor: number;
     specificGratificationRate: number;
 }): number => {
-    if (state.gratEspecificaTipo !== 'gae' && state.gratEspecificaTipo !== 'gas') {
+    if (!isActiveSpecificGratification(state.gratEspecificaTipo)) {
         return 0;
     }
     let baseGrat = 0;

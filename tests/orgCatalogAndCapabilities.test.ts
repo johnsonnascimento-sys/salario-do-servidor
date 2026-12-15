@@ -168,14 +168,16 @@ test('catálogo da Home unifica o PJU em Hub, preserva lista bruta e expõe atal
   const pjuHub = items.find((item) => item.org_slug === 'pju');
   assert.ok(pjuHub?.is_hub);
   assert.deepEqual(items.filter((item) => item.status === 'active').map((item) => item.org_slug), ['pju']);
-  assert.deepEqual(items.filter((item) => item.status === 'coming_soon' && ['pju', 'mpu'].includes(item.branch)).map((item) => item.org_slug), [
+  assert.deepEqual(items.filter((item) => item.status === 'beta' && item.branch === 'mpu').map((item) => item.org_slug), [
     'mpu',
   ]);
+  assert.deepEqual(items.filter((item) => item.status === 'coming_soon' && ['pju', 'mpu'].includes(item.branch)).map((item) => item.org_slug), []);
 
   const rawItems = await listRawPublicOrgCatalog();
   assert.deepEqual(rawItems.filter((item) => item.status === 'active').map((item) => item.org_slug), ['pju-geral', 'jmu', 'cjf']);
+  assert.deepEqual(rawItems.filter((item) => item.status === 'beta').map((item) => item.org_slug), ['mpu']);
   assert.deepEqual(rawItems.filter((item) => item.status === 'coming_soon' && ['pju', 'mpu'].includes(item.branch)).map((item) => item.org_slug), [
-    'stf', 'stj', 'cnj', 'tst', 'tse', 'tjdft', 'mpu',
+    'stf', 'stj', 'cnj', 'tst', 'tse', 'tjdft',
   ]);
 
   for (const [query, slug] of [
@@ -208,7 +210,7 @@ test('catálogo da Home unifica o PJU em Hub, preserva lista bruta e expõe atal
 
   const tabs = tree.root.findAllByProps({ role: 'tab' });
   assert.deepEqual(tabs.slice(0, 3).map((tab) => tab.findAllByType('span').map((span) => span.children[0])), [
-    ['Todos', '34'], ['Ministério Público (MPU)', '1'], ['Legislativo', '3'],
+    ['Todos', '33'], ['Legislativo', '3'], ['Executivo Federal', '30'],
   ]);
   const search = tree.root.findByProps({ id: 'org-catalog-search' });
   for (const [query, label] of [
@@ -216,9 +218,9 @@ test('catálogo da Home unifica o PJU em Hub, preserva lista bruta e expõe atal
     ['MPDFT', 'MPU (MPM, MPF, MPT, MPDFT e CNMP)'],
   ]) {
     await act(async () => { search.props.onChange({ target: { value: query } }); });
-    const priorityLinks = tree.root.findAllByType('a').filter((link) => link.props.href.startsWith('mailto:'));
-    assert.equal(priorityLinks.length, 1);
-    assert.ok(decodeURIComponent(priorityLinks[0].props.href).includes(label));
+    const simulatorLinks = tree.root.findAllByType('a').filter((link) => link.props.href === '/simulador/mpu');
+    assert.equal(simulatorLinks.length, 1);
+    assert.ok(tree.root.findAll((node) => node.children?.includes(label)).length > 0);
   }
 
   await act(async () => { search.props.onChange({ target: { value: 'TRT-24' } }); });

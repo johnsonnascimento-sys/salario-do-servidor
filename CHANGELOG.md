@@ -1,3 +1,17 @@
+## Calculadora do MPU (Beta) — 14/12/2026
+
+- Criada a calculadora unificada do **Ministério Público da União e CNMP (`mpu`, status `beta`)** sobre a arquitetura data-driven do motor de agência (`supabase/catalogs/mpu/mpu.json` e migration `20261214200000_register_mpu_beta_power_and_org_config.sql`), consolidando os ramos MPF, MPT, MPM, MPDFT e CNMP no catálogo público (`orgCatalogService.ts`).
+- **Estrutura de carreira, remuneração e reajustes (competências `02/2025` a `12/2028`):**
+  - **Lei nº 13.316/2016** (arts. 10, 13, 14–20 e Anexos I, IV e V): Analista e Técnico do MPU (`A1–A3`, `B4–B8`, `C9–C13`), **GAMPU** (`140%` via `remuneration_model`), `FC-1` a `FC-3` (integrais) e `CC-1` a `CC-7` (opção `65%`).
+  - **Lei nº 14.524/2023** (art. 1º, III): tabela-base inicial vigente desde `01/02/2025`.
+  - **Lei nº 15.373/2026** (arts. 1º, I, e 2º — PL nº 3.879/2024): parcela sancionada de `+8%` sobre vencimentos, FC e CC a partir de `01/07/2026` e formalização da Polícia Institucional do MPU.
+  - **Veto nº 17/2026** (PL nº 3.879/2024, art. 1º, II e III): parcelas de `+8%` em `01/07/2027` e `+8%` em `01/07/2028` cadastradas como `vetoed`, aplicadas somente no modo de projeção.
+- **AQ percentual permanente e gratificações específicas declarativas (`org_capabilities`):**
+  - Adicionadas capacidades declarativas `aq`, `specificGratification` e `career` (`src/services/config/orgCapabilities.ts`, `isVrAqPeriod()` e `scripts/catalog/catalogSchema.mjs`), sem travas hardcoded por slug.
+  - No MPU (**Lei nº 13.316/2016**, arts. 14–15, e **Portaria PGR/MPU nº 52/2024**, art. 2º), o AQ permanece percentual sobre o vencimento básico em todas as competências (títulos `5%` a `12,5%`; treinamento `2,5%` por 120h até `5%`/240h), sem conversão para VR nem menção à Lei nº 15.292/2025 no holerite ou detalhamento tributário.
+  - Card de gratificação específica exibe **GAS** (art. 17), **Gratificação de Perícia** (art. 16) e **Gratificação de Projeto** (art. 16) a `35%` com PSS padrão `false`, mantendo GAE oculta no MPU e exibindo avisos não bloqueantes de cumulação com horas extras.
+  - Benefícios do MPU configurados conforme as **Portarias PGR/MPU nº 17/2025** (`R$ 1.784,42`) e **nº 30, 31 e 32/2026** (`R$ 1.860,51` alimentação e `R$ 1.288,47` pré-escolar desde `06/02/2026`), além de Funpresp-Jud (Plano JusMP-Prev) e fichas no catálogo normativo (`/admin/normas`).
+
 ## Hub Unificado do Poder Judiciário da União (PJU) — 14/12/2026
 
 - Unificado o ponto de entrada do Poder Judiciário da União na Home sob o card **Poder Judiciário da União (PJU)** (`/simulador/pju`), evoluindo `catalogCalculatorGroups.ts` com o modelo declarativo de **Hubs de Poder** (reutilizável para outros poderes). A busca da Home aceita todas as siglas do PJU (`JMU`, `STM`, `CJF`, `TRF-1..6`, `STF`, `STJ`, `TST`, `TRT`, `TSE`, `TRE`, `TJDFT`, `CNJ`) e exibe atalhos diretos para o tribunal correspondente ou para a Regra geral.

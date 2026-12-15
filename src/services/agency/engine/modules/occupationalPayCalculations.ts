@@ -7,6 +7,7 @@ import { resolveMonth, validCompetence } from '../../../config/monthlyRule';
 import { resolveOrgCapabilities } from '../../../config/orgCapabilities';
 import { normalizeAQPercent } from './baseCalculations';
 import { calculateSecondaryGratification } from '../remunerationModel';
+import { isActiveSpecificGratification } from '../../../../utils/gratificationSelection';
 
 export const OCCUPATIONAL_RRA_KEY = 'occupationalPay';
 export const occupationalRraKey = (entryId?: string) => entryId && entryId !== 'occupational-legacy'
@@ -94,7 +95,7 @@ export function buildOccupationalComposicaoBase(
     const aqVR = valorVR > 0 && ((params.aqTituloVR ?? 0) > 0 || (params.aqTreinoVR ?? 0) > 0);
     const aqTituloVal = aqVR ? valorVR * (params.aqTituloVR ?? 0) : baseVencimento * normalizeAQPercent(params.aqTituloPerc ?? 0);
     const aqTreinoVal = aqVR ? valorVR * (params.aqTreinoVR ?? 0) : baseVencimento * normalizeAQPercent(params.aqTreinoPerc ?? 0);
-    const gratVal = (params.gratEspecificaTipo === 'gae' || params.gratEspecificaTipo === 'gas')
+    const gratVal = isActiveSpecificGratification(params.gratEspecificaTipo)
         ? baseVencimento * specificGratificationRate
         : 0;
     const abonoVal = params.abonoPermanencia ?? 0;

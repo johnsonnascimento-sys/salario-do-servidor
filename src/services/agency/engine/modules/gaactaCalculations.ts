@@ -14,6 +14,8 @@ import { IAgencyCalculationParams } from '../types';
 import { getDataForPeriod, normalizeAQPercent, resolveSecondaryGratificationForParams } from './baseCalculations';
 import { getPayrollRules } from './configRules';
 import { resolveCommissionPay } from './commissionCalculations';
+import { isVrAqPeriod } from '../../../config/orgCapabilities';
+import { isActiveSpecificGratification } from '../../../../utils/gratificationSelection';
 
 export interface IGaactaResult {
     baseCalculo: number;
@@ -109,7 +111,7 @@ export async function calculateGaacta(params: IAgencyCalculationParams): Promise
     // 3. Adicional de Qualificacao (AQ)
     let aqTituloVal = 0;
     let aqTreinoVal = 0;
-    if (params.periodo >= 1) {
+    if (isVrAqPeriod(params.periodo, config)) {
         aqTituloVal = valorVR * (params.aqTituloVR || 0);
         aqTreinoVal = valorVR * (params.aqTreinoVR || 0);
     } else {
@@ -117,9 +119,9 @@ export async function calculateGaacta(params: IAgencyCalculationParams): Promise
         aqTreinoVal = baseVencimento * normalizeAQPercent(params.aqTreinoPerc);
     }
 
-    // 4. Gratificacao especifica (GAE/GAS)
+    // 4. Gratificacao especifica (GAE/GAS/Pericia/Projeto)
     let gratVal = 0;
-    if (params.gratEspecificaTipo === 'gae' || params.gratEspecificaTipo === 'gas') {
+    if (isActiveSpecificGratification(params.gratEspecificaTipo)) {
         gratVal = baseVencimento * payrollRules.specificGratificationRate;
     }
 
@@ -154,7 +156,7 @@ export async function calculateGaacta(params: IAgencyCalculationParams): Promise
             }
         }
     }
-    if (params.gaactaIncideGrat === true && (params.gratEspecificaTipo === 'gae' || params.gratEspecificaTipo === 'gas')) {
+    if (params.gaactaIncideGrat === true && isActiveSpecificGratification(params.gratEspecificaTipo)) {
         base += gratVal;
     }
     // Abono de Permanencia so incide se o servidor efetivamente receber abono (modulo ativo)

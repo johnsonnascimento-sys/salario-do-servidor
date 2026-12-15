@@ -38,6 +38,7 @@
     "test:birth-allowance": "node scripts/test-birth-allowance.mjs && node scripts/test-birth-allowance-card.mjs",
     "test:config": "node scripts/test-config-service.mjs",
     "test:org-catalog": "node scripts/test-org-catalog.mjs",
+    "test:mpu": "node scripts/test-mpu-calculator.mjs",
     "catalog:validate": "node scripts/catalog/validate-catalog.mjs",
     "catalog:push": "node scripts/catalog/push-catalog.mjs",
     "catalog:pull": "node scripts/catalog/pull-catalog.mjs",

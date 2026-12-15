@@ -2,6 +2,7 @@ import React from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { OvertimeEntry } from '../../types';
 import type { OvertimeFunctionDetail } from '../../types/irEa';
+import { getSpecificGratificationShortLabel, isActiveSpecificGratification } from '../../utils/gratificationSelection';
 
 interface OvertimeSubstitutionSectionProps {
   fieldId: string;
@@ -47,8 +48,8 @@ export const OvertimeSubstitutionSection: React.FC<OvertimeSubstitutionSectionPr
   styles,
 }) => {
   const nightOvertimeEnabled = Boolean(nightOvertimeSection);
-  const hasGratification = gratEspecificaTipo === 'gae' || gratEspecificaTipo === 'gas';
-  const gratLabel = hasGratification ? gratEspecificaTipo!.toUpperCase() : '';
+  const hasGratification = isActiveSpecificGratification(gratEspecificaTipo);
+  const gratLabel = getSpecificGratificationShortLabel(gratEspecificaTipo);
   const deductGratification = entry.descontarGratEspecifica !== false;
 
   return (

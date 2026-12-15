@@ -79,6 +79,7 @@ export const PresetCardContent: React.FC<PresetCardContentProps> = ({
                 update={update}
                 styles={styles}
                 isNovoAQ={isNovoAQ}
+                courtConfig={courtConfig}
             />
         );
     }

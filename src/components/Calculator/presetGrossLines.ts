@@ -1,6 +1,7 @@
 import { formatCurrency } from '../../utils/calculations';
 import { unifiedThirteenthLines } from '../../utils/thirteenthPresentation';
 import { resolveSecondThirteenthMode } from '../../services/agency/engine/modules/thirteenthModes';
+import { getSpecificGratificationShortLabel, isActiveSpecificGratification } from '../../utils/gratificationSelection';
 import { CalculatorState, CourtConfig } from '../../types';
 import { formatCalendarRanges } from '../../utils/calendarDaySelection';
 import { buildOvertimeGrossLines } from './presetGrossLinesOvertime';
@@ -246,8 +247,8 @@ export const buildPresetGrossLines = ({
                     { label: `${title} — Dias de substituição`, value: 0, displayValue: detail.dias.toLocaleString('pt-BR') },
                     { label: `${title} — Valor da função substituída`, value: detail.valorDestino },
                     {
-                        label: entry.gratificacaoAbatida === false && (state.gratEspecificaTipo === 'gae' || state.gratEspecificaTipo === 'gas')
-                            ? `${title} — Base de abatimento (função atual — sem desconto de ${state.gratEspecificaTipo.toUpperCase()})`
+                        label: entry.gratificacaoAbatida === false && isActiveSpecificGratification(state.gratEspecificaTipo)
+                            ? `${title} — Base de abatimento (função atual — sem desconto de ${getSpecificGratificationShortLabel(state.gratEspecificaTipo)})`
                             : `${title} — Base de abatimento (função atual e gratificação específica)`,
                         value: detail.baseAbatimento
                     },

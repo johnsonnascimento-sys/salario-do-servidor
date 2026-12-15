@@ -235,6 +235,12 @@ export const OvertimeCard: React.FC<OvertimeCardProps> = ({
                 </button>
               </div>
             )}
+            {(gratEspecificaTipo === 'pericia' || gratEspecificaTipo === 'projeto') && (
+              <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-700/60 text-body-xs text-amber-900 dark:text-amber-200 flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                <p><strong>Vedação legal (Lei nº 13.316/2016, art. 16, § 3º):</strong> a {gratEspecificaTipo === 'pericia' ? 'Gratificação de Perícia' : 'Gratificação de Projeto'} não pode ser percebida cumulativamente com horas extras.</p>
+              </div>
+            )}
             {isExcedido && (
               <div className="p-3 rounded-xl bg-warning-50 dark:bg-warning-950/30 border border-warning-200 dark:border-warning-800/60 text-body-xs text-warning-800 dark:text-warning-300 flex items-start gap-2.5">
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-warning-600 dark:text-warning-400" />
