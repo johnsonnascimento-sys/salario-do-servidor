@@ -56,7 +56,7 @@ export default function ComingSoon() {
                 Plataforma em desenvolvimento
               </p>
               <h1 id="landing-title" className="text-display-lg font-extrabold tracking-[-0.055em] sm:text-display-xl xl:text-display-2xl">
-                Seu salário,
+                Seu salário{' '}
                 <span className="block text-primary-300">com clareza.</span>
               </h1>
               <p className="mt-5 max-w-lg text-body-lg text-neutral-300 sm:mt-6 sm:text-body-xl">
