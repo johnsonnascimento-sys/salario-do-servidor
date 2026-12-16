@@ -7,7 +7,7 @@ export type TabledBenefit = 'food' | 'preschool';
 
 interface JointOrder extends BenefitRuleSource {
     effectiveFrom: string;
-    food: number;
+    food?: number;
     preschool?: number;
 }
 
@@ -71,10 +71,15 @@ const MPU_ORDINANCES: JointOrder[] = [
         food: 1784.42,
     },
     {
-        label: 'Portarias PGR/MPU nº 30, 31, 32 e 33/2026',
+        label: 'Portarias PGR/MPU nº 30 e nº 32/2026',
         href: 'https://www.mpf.mp.br/pgr/transparencia',
         effectiveFrom: '2026-02-06',
         food: 1860.51,
+    },
+    {
+        label: 'Portaria PGR/MPU nº 33/2026 (substituiu a nº 31/2026)',
+        href: 'https://biblioteca.mpf.mp.br/repositorio/bitstreams/11568c67-3ca5-4c59-935a-0d9ed81c2499/download',
+        effectiveFrom: '2026-02-06',
         preschool: 1288.47,
     },
 ];

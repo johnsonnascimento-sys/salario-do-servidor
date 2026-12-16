@@ -59,6 +59,31 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'Precisão de centavos e CNE da Onda 1 devem estar configurados para o MPU';
   END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM public.org_config
+    WHERE org_slug = 'mpu' AND power_name = 'MPU'
+      AND configuration #>> '{org_capabilities,overtime,normBadgePrefix}' LIKE '%78/2019%'
+      AND coalesce(configuration #>> '{org_capabilities,overtime,normBadgePrefix}', '') NOT LIKE '%707/2006%'
+  ) OR (
+    SELECT count(*) FROM public.normative_acts
+    WHERE lower(btrim(document->>'issuer')) = 'pgr/mpu'
+      AND lower(btrim(document->>'kind')) = 'portaria'
+      AND (
+        (document->>'number' = '78' AND document->>'year' = '2019')
+        OR (document->>'number' = '350' AND document->>'year' = '2010')
+        OR (document->>'number' = '629' AND document->>'year' = '2011')
+      )
+  ) <> 3 OR NOT EXISTS (
+    SELECT 1 FROM public.normative_acts
+    WHERE lower(btrim(document->>'issuer')) = 'pgr/mpu'
+      AND lower(btrim(document->>'kind')) = 'portaria'
+      AND document->>'number' = '707'
+      AND document->>'year' = '2006'
+      AND coalesce(document->>'validTo', '') <> ''
+  ) THEN
+    RAISE EXCEPTION 'Revisões normativas da Onda 1 do MPU (78/2019, 350/2010, 629/2011 e revogação da 707/2006) devem estar refletidas no banco';
+  END IF;
 END;
 $mpu_wave1_assert$;
 

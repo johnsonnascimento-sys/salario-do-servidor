@@ -148,6 +148,10 @@ const engine = new AgencyCalculationEngine();
 
 // 1. Catalog schema & public catalog grouping
 assert.deepEqual(validateCatalogSheet(mpuSheet, { expectedBranch: 'mpu', expectedSlug: 'mpu' }), []);
+assert.match(mpuSheet.configuration.org_capabilities.overtime.normBadgePrefix, /Portaria PGR\/MPU nº 78\/2019/);
+assert.match(mpuSheet.configuration.org_capabilities.overtime.helpNormReference, /Portaria PGR\/MPU nº 78\/2019/);
+assert.doesNotMatch(mpuSheet.configuration.org_capabilities.overtime.normBadgePrefix, /707\/2006/);
+assert.doesNotMatch(mpuSheet.configuration.org_capabilities.overtime.helpNormReference, /707\/2006/);
 const fallbackMpu = FALLBACK_PUBLIC_ORG_CATALOG.find(item => item.org_slug === 'mpu');
 assert.equal(fallbackMpu?.status, 'beta');
 (globalThis as any).__supabaseMock = {

@@ -237,6 +237,7 @@ export const buildPresetHelpContent = (
               {caps.specificGratification.options.includes('gas_pesquisa') && (
                 <span className="mt-2 block"><strong>GAS – Pesquisa e análise:</strong> {formatSpecificGratificationRate('gas_pesquisa', courtConfig)} do vencimento básico para quem tem designação formal para atuar em unidade de pesquisa e análise de informações (art. 17, § 2º). No CNMP, confira o enquadramento no ato de concessão.</span>
               )}
+              <span className="mt-2 block"><strong>Requisitos e limites:</strong> a GAS de segurança exige 40h anuais de capacitação (sem cômputo para o AQ; Portarias PGR/MPU nº 61/2016 e nº 64/2026); a Gratificação de Projeto observa o teto de 365 dias corridos por servidor, inclusive na modalidade mensal de TI (Portarias PGR/MPU nº 346/2025, art. 12, § 1º, e nº 47/2026, art. 12-A, § 4º).</span>
               <span className="mt-2 block"><strong>Vedação legal (art. 16, § 3º):</strong> Perícia e Projeto não são cumuláveis entre si nem com horas extras.</span>
               <span className="mt-2 block">Use Personalizar cálculo para conferir a composição da base e os ajustes aplicados.</span>
             </>
