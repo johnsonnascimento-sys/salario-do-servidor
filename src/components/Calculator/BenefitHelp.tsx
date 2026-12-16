@@ -56,7 +56,7 @@ export function BenefitHelp({ kind, courtConfig, state, calculationReady }: Bene
                     <p><strong>Como calcular:</strong> informe o gasto mensal elegível de ida e volta. O auxílio é a despesa menos a cota-parte; se a diferença for zero ou negativa, não há pagamento.</p>
                     <p>Para servidor efetivo, a cota-parte é <strong>6% do vencimento básico proporcional a 22 dias</strong> (vencimento mensal ÷ 30 × 22 × 6%), sem incluir a GAMPU.</p>
                     <p><strong>Exemplo (Técnico A1, julho de 2026):</strong> com vencimento de R$ 4.073,63 e gasto de R$ 300,00, a cota-parte é R$ 179,24 e o auxílio, <strong>R$ 120,76</strong>. Não use a média de um relatório como gasto individual.</p>
-                    <p>No MPU, em trabalho híbrido ou plantão, informe os gastos dos dias de trabalho presencial. Consulte a <Source href={MPU_TRANSPORT}>Portaria PGR/MPU nº 350/2010, arts. 2º e 4º-A</Source>. Para o CNMP, consulte a <Source href={CNMP_TRANSPORT}>Portaria CNMP-PRESI nº 197/2013, art. 2º</Source>.</p>
+                    <p>No MPU, em trabalho híbrido ou plantão, informe os gastos dos dias de trabalho presencial. A regulamentação original da <Source href={MPU_TRANSPORT}>Portaria PGR/MPU nº 350/2010, arts. 2º e 4º-A</Source> foi sucedida pela Portaria PGR/MPU nº 93/2022 (texto integral pendente de conferência na SGP do ramo; mantém-se o cálculo de 6% sobre o vencimento básico proporcional a 22 dias). Para o CNMP, consulte a <Source href={CNMP_TRANSPORT}>Portaria CNMP-PRESI nº 197/2013, art. 2º</Source>.</p>
                 </>}
                 {(usesStmNorm || usesCjfNorm) && <p>Para servidor efetivo, a cota-parte incide sobre o vencimento básico proporcional aos dias de referência do benefício. Se o gasto for igual ou inferior à cota-parte, o auxílio fica zerado. Nas diárias de viagem, o desconto proporcional usa o auxílio após a cota-parte.</p>}
             </>}
@@ -90,6 +90,9 @@ export function BenefitHelp({ kind, courtConfig, state, calculationReady }: Bene
                         ))}
                     </ul>
                 ) : <p>Não há referência de portarias cadastrada para esta competência.</p>}
+                {references.length > 0 && usesMpuNorm && competence >= '2026-02' && <p>
+                    Em 2026, as Portarias PGR/MPU nº 32/2026 e nº 33/2026 substituíram as Portarias nº 30 e nº 31/2026 especificamente para os servidores (vigência formal em 01/05/2026, com reconhecimento administrativo das diferenças de 06/02 a 30/04/2026; texto integral da Portaria nº 33/2026 pendente de conferência).
+                </p>}
                 {references.length > 0 && benefitsCap.showPjuJointOrdinances && <p>
                     A <Source href="https://atos.cnj.jus.br/atos/detalhar/atos-normativos?documento=903">Portaria Conjunta nº 5/2011</Source> estabeleceu a política de valores do PJU.
                     {' '}A implantação de cada reajuste depende da disponibilidade orçamentária do órgão.

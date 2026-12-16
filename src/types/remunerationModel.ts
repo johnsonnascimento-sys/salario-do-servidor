@@ -17,6 +17,7 @@ export interface RemunerationModelConfig {
   baseLabel?: string;
   gratificationLabel?: string;
   activityGratificationRate?: number;
+  roundBaseBeforeGratification?: boolean;
   performancePoints?: PerformancePointsRule;
 }
 
@@ -27,6 +28,7 @@ export interface ResolvedRemunerationModel {
   hasSecondaryGratification: boolean;
   secondaryIncidesOnPss: boolean;
   activityGratificationRate?: number;
+  roundBaseBeforeGratification?: boolean;
   performancePoints?: PerformancePointsRule;
 }
 

@@ -118,6 +118,7 @@ export interface RemunerationModelPowerConfig {
     base_label?: string;
     gratification_label?: string;
     activity_gratification_rate?: number;
+    round_base_before_gratification?: boolean;
     performance_points?: PerformancePointsPowerRule;
 }
 
@@ -229,6 +230,9 @@ export interface SalaryBasesConfig {
     };
     funcoes: {
         [fc: string]: number;
+    };
+    funcoes_by_period?: {
+        [period: string]: Record<string, number>;
     };
 }
 

@@ -202,6 +202,7 @@ export interface CourtConfig {
   bases: {
     salario: SalaryTable;
     funcoes: FuncoesTable;
+    funcoesByPeriod?: Record<number, FuncoesTable>;
   };
   historico_pss: Record<string, TaxTable>;
   historico_ir: Record<string, number>;

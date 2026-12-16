@@ -85,7 +85,9 @@ export const getPresetHeaderInfo = (
     case 'substituicao':
       return {
         title: 'Substituição de Função',
-        normBadge: 'Lei 8.112/90, art. 38',
+        normBadge: caps.career.normativeProfile === 'mpu'
+          ? 'Portaria PGR/MPU nº 32/2019, arts. 12 e 13'
+          : 'Lei 8.112/90, art. 38',
       };
     case 'periculosidade':
       return { title: fallbackLabel, normBadge: 'Lei nº 8.270/1991, art. 12, II' };
@@ -260,7 +262,12 @@ export const buildPresetHelpContent = (
             <p className="mt-2">Use Personalizar cálculo para ajustar a jornada, o divisor mensal e a composição da base remuneratória. A parcela integra a base do Imposto de Renda e não sofre incidência de PSS.</p>
           </>
         ) : presetId === 'substituicao' ? (
-          <span className="mt-2 block">Para cada função, informe a quantidade, adicione períodos ou marque dias avulsos no calendário. Períodos podem atravessar meses e incluem o primeiro e o último dia. Consulte Ver detalhamento do cálculo para conferir os dias e a tabela aplicada a cada mês.</span>
+          <>
+            <span className="mt-2 block">Para cada função, informe a quantidade, adicione períodos ou marque dias avulsos no calendário. Períodos podem atravessar meses e incluem o primeiro e o último dia. Consulte Ver detalhamento do cálculo para conferir os dias e a tabela aplicada a cada mês.</span>
+            {caps.career.normativeProfile === 'mpu' && (
+              <span className="mt-2 block">No MPU (Portaria PGR/MPU nº 32/2019, arts. 12 e 13), durante os primeiros 30 dias ininterruptos o substituto acumula as atribuições e recebe a retribuição mais vantajosa proporcional aos dias; após 30 dias, passa ao exercício exclusivo da função substituída.</span>
+            )}
+          </>
         ) : presetId === 'adicional_noturno' ? (
           caps.nightShiftHelp.normProfile === 'cjf' ? (
             <>

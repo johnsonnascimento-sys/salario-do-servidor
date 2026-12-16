@@ -1,3 +1,15 @@
+## Onda 1 MPU — Precisão, CNE, Elegibilidade e Catálogo Normativo — 16/12/2026
+
+- **Precisão de centavos e inclusão de CNE (competências `07/2026`+ e projeções `2027`/`2028`):**
+  - Adicionado `round_base_before_gratification` em `remuneration_model` (habilitado apenas no `power_config` do MPU; padrão `false` para preservar o PJU) e `funcoes_by_period` em `salary_bases` (`mapEffectiveConfigToCourtConfig`, `remunerationModel.ts` e `baseCalculations.ts`).
+  - Na tabela vigente desde `01/07/2026` (**Lei nº 15.373/2026**, Anexos I a IV), todos os 26 padrões (VB, GAMPU 140% e remuneração base) e todas as funções/cargos (`FC-1..FC-3`, `CC-1..CC-7` e o novo **`CNE`** em `R$ 12.839,84` na opção 65%, rotulado como `CARGO DE NATUREZA ESPECIAL - CNE`) fecham ao centavo com a tabela oficial.
+- **Elegibilidade e guardas de cálculo:**
+  - Bloqueada a **Gratificação de Perícia** (35%) para o cargo de Técnico do MPU na UI (`GratificationCard`), na normalização de troca de cargo (`usePayrollFormNormalization`) e no motor (`isSpecificGratificationAllowedForCareer` em `baseCalculations.ts`), conforme **Portaria PGR/MPU nº 90/2019** e art. 16 da Lei nº 13.316/2016.
+  - Aplicada a guarda `isAqTitleAllowedForCareer` (AQ de graduação 5% restrito a Técnico, **Lei nº 14.591/2023** e **Portaria PGR/MPU nº 52/2024**, art. 6º) também em `overtimeCalculations.ts` e `nightShiftCalculations.ts`.
+- **Ajudas normativas e `/admin/normas`:**
+  - Atualizadas as ajudas de AQ (nota de VPNI da Lei nº 14.591/2023 / ADI 7710), Benefícios (**Portarias PGR/MPU nº 30, 31, 32 e 33/2026** e **Portaria PGR/MPU nº 93/2022**), Substituição (**Portaria PGR/MPU nº 32/2019**, arts. 12 e 13), Horas Extras (**Portaria PGR/MPU nº 707/2006**, limites de 2h/dia, 44h/mês e 220h/ano) e Gratificação de Perícia/Projeto (**Portarias PGR/MPU nº 90/2019, nº 346/2025 e nº 47/2026**).
+  - Cadastradas as fichas correspondentes no catálogo `/admin/normas` via `supabase/migrations/20261216190000_mpu_wave1_precision_cne_normas.sql`.
+
 ## Calculadora do MPU (Beta) — 14/12/2026
 
 - Criada a calculadora unificada do **Ministério Público da União e CNMP (`mpu`, status `beta`)** sobre a arquitetura data-driven do motor de agência (`supabase/catalogs/mpu/mpu.json` e migration `20261214200000_register_mpu_beta_power_and_org_config.sql`), consolidando os ramos MPF, MPT, MPM, MPDFT e CNMP no catálogo público (`orgCatalogService.ts`).

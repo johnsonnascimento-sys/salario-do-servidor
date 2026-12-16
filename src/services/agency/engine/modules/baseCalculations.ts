@@ -16,10 +16,16 @@ import { IAgencyCalculationParams } from '../types';
 import { CourtConfig } from '../../../../types';
 import { getPayrollRules, isNoFunction } from './configRules';
 import { resolveCommissionPay } from './commissionCalculations';
-import { isAqTitleAllowedForCareer, isVrAqPeriod, resolveOrgCapabilities } from '../../../config/orgCapabilities';
+import {
+    isAqTitleAllowedForCareer,
+    isSpecificGratificationAllowedForCareer,
+    isVrAqPeriod,
+    resolveOrgCapabilities,
+} from '../../../config/orgCapabilities';
 import { getSpecificGratificationRate, isActiveSpecificGratification } from '../../../../utils/gratificationSelection';
 import {
     calculateSecondaryGratification,
+    resolveRemunerationModel,
     toRemunerationModelMemory,
     type SecondaryGratificationCalculation,
 } from '../remunerationModel';
@@ -41,7 +47,9 @@ const normalizePercentage = (value?: number) => (Number(value) > 1 ? Number(valu
 
 export const normalizeAQPercent = (value?: number) => (Number(value) > 1 ? Number(value) / 100 : Number(value) || 0);
 
-const findCorrectionTable = (periodo: number, config: CourtConfig): AdjustmentEntry[] | null => {
+const roundCurrency = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
+
+const findCorrectionTable = (periodo: number, config: CourtConfig, afterPeriod = -Infinity): AdjustmentEntry[] | null => {
     const schedule =
         (config as any).adjustment_schedule ||
         (config.values as any)?.adjustment_schedule ||
@@ -53,12 +61,12 @@ const findCorrectionTable = (periodo: number, config: CourtConfig): AdjustmentEn
 
     return schedule
         .filter((entry: AdjustmentEntry) => Number.isFinite(entry?.period) && Number.isFinite(entry?.percentage))
-        .filter((entry: AdjustmentEntry) => entry.period <= periodo)
+        .filter((entry: AdjustmentEntry) => entry.period > afterPeriod && entry.period <= periodo)
         .sort((a: AdjustmentEntry, b: AdjustmentEntry) => a.period - b.period);
 };
 
-const applyCorrections = (base: number, periodo: number, config: CourtConfig): number => {
-    const schedule = findCorrectionTable(periodo, config);
+const applyCorrections = (base: number, periodo: number, config: CourtConfig, afterPeriod = -Infinity): number => {
+    const schedule = findCorrectionTable(periodo, config, afterPeriod);
     if (!schedule || schedule.length === 0) {
         return base;
     }
@@ -87,20 +95,33 @@ export function getPeriodData(periodo: number, agencyConfig: CourtConfig) {
 
     const config = agencyConfig;
     const payrollRules = getPayrollRules(config);
+    const roundBase = resolveRemunerationModel(config).roundBaseBeforeGratification === true;
 
     const salario: any = {};
     const salaryBases = config.bases?.salario || {};
     for (const [cargo, padroes] of Object.entries(salaryBases)) {
         salario[cargo] = {};
         for (const [padrao, valor] of Object.entries(padroes || {})) {
-            salario[cargo][padrao] = applyCorrections(Number(valor), periodo, config);
+            const adjusted = applyCorrections(Number(valor), periodo, config);
+            salario[cargo][padrao] = roundBase ? roundCurrency(adjusted) : adjusted;
         }
     }
 
-    const func = JSON.parse(JSON.stringify(config.bases?.funcoes || {}));
-    const funcoes: any = {};
-    for (let key in func) {
-        funcoes[key] = applyCorrections(func[key], periodo, config);
+    const funcoesByPeriod = config.bases?.funcoesByPeriod;
+    const matchedNominalPeriod = funcoesByPeriod
+        ? Object.keys(funcoesByPeriod)
+            .map(Number)
+            .filter(p => Number.isFinite(p) && p <= periodo && funcoesByPeriod[p])
+            .sort((a, b) => b - a)[0]
+        : undefined;
+    const baseFuncoes = matchedNominalPeriod !== undefined
+        ? funcoesByPeriod![matchedNominalPeriod]
+        : (config.bases?.funcoes || {});
+    const afterPeriod = matchedNominalPeriod !== undefined ? matchedNominalPeriod : -Infinity;
+    const funcoes: Record<string, number> = {};
+    for (const [key, valor] of Object.entries(baseFuncoes || {})) {
+        const adjusted = applyCorrections(Number(valor), periodo, config, afterPeriod);
+        funcoes[key] = roundBase ? roundCurrency(adjusted) : adjusted;
     }
 
     const cj1Base = config.values?.cj1_integral_base || 0;
@@ -149,6 +170,13 @@ export function resolveGratificationValue(
     if (!isActiveSpecificGratification(params.gratEspecificaTipo)) {
         return params.gratEspecificaValor || 0;
     }
+    if (!isSpecificGratificationAllowedForCareer(
+        resolveOrgCapabilities(params.agencyConfig).specificGratification.normativeProfile,
+        params.cargo,
+        params.gratEspecificaTipo,
+    )) {
+        return 0;
+    }
 
     const incideVenc = params.gratIncideVencimento !== false;
     const incideGAJ = params.gratIncideGAJ === true;
@@ -191,6 +219,13 @@ export function substitutionReferenceGratification(
     params: IAgencyCalculationParams, basicSalary: number, rate: number,
 ): number {
     if (params.commissionProfile || !isActiveSpecificGratification(params.gratEspecificaTipo)) return 0;
+    if (!isSpecificGratificationAllowedForCareer(
+        resolveOrgCapabilities(params.agencyConfig).specificGratification.normativeProfile,
+        params.cargo,
+        params.gratEspecificaTipo,
+    )) {
+        return 0;
+    }
     return Math.round(basicSalary * rate * 100) / 100;
 }
 

@@ -158,8 +158,8 @@ export const DynamicPayrollRemunerationSection: React.FC<DynamicPayrollRemunerat
                                 {orgCaps.specificGratification.options.includes('gas_pesquisa') && (
                                     <p className="mt-2"><strong>GAS – Pesquisa e análise:</strong> {formatSpecificGratificationRate('gas_pesquisa', courtConfig)} do vencimento básico para quem tem designação formal (art. 17, § 2º). No CNMP, confira o enquadramento no ato de concessão.</p>
                                 )}
-                                <p className="mt-2"><strong>Gratificação de Perícia:</strong> devida ao Analista durante a realização de perícia em procedimento extrajudicial ou processo judicial (art. 16).</p>
-                                <p className="mt-2"><strong>Gratificação de Projeto:</strong> devida ao servidor designado para projeto de especial interesse da administração (art. 16). Perícia e Projeto não se acumulam entre si nem com horas extras.</p>
+                                <p className="mt-2"><strong>Gratificação de Perícia:</strong> devida exclusivamente ao Analista do MPU durante a elaboração de produto pericial (art. 16; Portaria PGR/MPU nº 90/2019).</p>
+                                <p className="mt-2"><strong>Gratificação de Projeto:</strong> devida ao servidor designado para projeto de especial interesse da administração (art. 16; Portarias PGR/MPU nº 346/2025 e nº 47/2026). Perícia e Projeto não são pagas em férias ou licenças e não se acumulam entre si nem com horas extras.</p>
                                 <p className="mt-2">Norma: Lei nº 13.316/2016, arts. 16 e 17.</p>
                             </> : <>
                                 <p className="font-semibold">Quando escolher cada opção?</p>

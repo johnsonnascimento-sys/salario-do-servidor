@@ -44,6 +44,24 @@ BEGIN
 END;
 $gas_pesquisa_assert$;
 
+DO $mpu_wave1_assert$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM public.power_config
+    WHERE power_name = 'MPU' AND config_key = 'remuneration_model' AND valid_to IS NULL
+      AND config_value->'round_base_before_gratification' = 'true'::jsonb
+  ) OR NOT EXISTS (
+    SELECT 1 FROM public.power_config
+    WHERE power_name = 'MPU' AND config_key = 'salary_bases' AND valid_to IS NULL
+      AND (config_value #>> '{funcoes,cne}')::numeric = 11888.74
+      AND (config_value #>> '{funcoes_by_period,1,cne}')::numeric = 12839.84
+      AND (config_value #>> '{funcoes_by_period,1,cc7}')::numeric = 12228.40
+  ) THEN
+    RAISE EXCEPTION 'Precisão de centavos e CNE da Onda 1 devem estar configurados para o MPU';
+  END IF;
+END;
+$mpu_wave1_assert$;
+
 INSERT INTO public.global_config (config_key, config_value, valid_from)
 VALUES ('baseline_install_test', '{}', '2000-01-01');
 SET LOCAL ROLE authenticated;

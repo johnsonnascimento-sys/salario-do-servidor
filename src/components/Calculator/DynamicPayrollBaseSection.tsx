@@ -82,7 +82,7 @@ export const DynamicPayrollBaseSection: React.FC<DynamicPayrollBaseSectionProps>
             <CalculatorCardHeading help={{ label: `Explicação sobre cargos, remuneração e PSS sobre ${careerCap.functionShortLabel}`, content: remunerationModel && remunerationModel.type !== 'activity_gratification'
                 ? <p>A simulação usa a estrutura remuneratória e as tabelas do órgão para a competência selecionada.</p>
                 : isMpuCareer ? <>
-                <p>A Lei nº 13.316/2016 define as carreiras de Analista do MPU e Técnico do MPU, estruturadas em Classe A (padrões 1 a 3), Classe B (padrões 4 a 8) e Classe C (padrões 9 a 13), além da GAMPU (140% do vencimento básico). Os cargos em comissão (CC-1 a CC-7, na opção de 65% para servidor efetivo) e as funções de confiança (FC-1 a FC-3) constam dos Anexos IV e V.</p>
+                <p>A Lei nº 13.316/2016 define as carreiras de Analista do MPU e Técnico do MPU, estruturadas em Classe A (padrões 1 a 3), Classe B (padrões 4 a 8) e Classe C (padrões 9 a 13), além da GAMPU (140% do vencimento básico). Os cargos em comissão (CC-1 a CC-7 e CNE, na opção de 65% para servidor efetivo) e as funções de confiança (FC-1 a FC-3) constam dos Anexos IV, V e VI.</p>
                 <p>Marque a opção abaixo de {careerCap.functionShortLabel} se a parcela integrar a base do PSS mensal no seu contracheque, ou se você quiser simular essa inclusão.</p>
                 <p>A contribuição à Funpresp-Jud tem uma configuração separada em Previdência e abono → Funpresp-Jud → Opções adicionais da Funpresp.</p>
                 <p><a className="underline" href={careerCap.careerLawUrl} target="_blank" rel="noreferrer">{careerCap.careerLawLabel}, texto atualizado</a></p>

@@ -71,7 +71,7 @@ const MPU_ORDINANCES: JointOrder[] = [
         food: 1784.42,
     },
     {
-        label: 'Portarias PGR/MPU nº 30, 31 e 32/2026',
+        label: 'Portarias PGR/MPU nº 30, 31, 32 e 33/2026',
         href: 'https://www.mpf.mp.br/pgr/transparencia',
         effectiveFrom: '2026-02-06',
         food: 1860.51,
