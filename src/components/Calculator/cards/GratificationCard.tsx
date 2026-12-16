@@ -3,7 +3,7 @@ import React, { useMemo } from 'react';
 import { AlertTriangle, SlidersHorizontal } from 'lucide-react';
 import { CalculatorState, CourtConfig } from '../../../types';
 import type { ActiveSpecificGratificationType } from '../../../types/calculatorState';
-import { resolveOrgCapabilities } from '../../../services/config/orgCapabilities';
+import { isSpecificGratificationAllowedForCareer, resolveOrgCapabilities } from '../../../services/config/orgCapabilities';
 import { formatCurrency } from '../../../utils/calculations';
 import {
     getGratificationSelectionPatch,
@@ -125,12 +125,14 @@ export const GratificationCard: React.FC<GratificationCardProps> = ({ state: sav
     const isMpuNorm = orgCaps.specificGratification.normativeProfile === 'mpu';
     const radioOptions = [
         { value: '0', label: 'Nenhuma' },
-        ...orgCaps.specificGratification.options.map(opt => ({
-            value: opt,
-            label: isMpuNorm && (opt === 'gas' || opt === 'gas_pesquisa')
-                ? `${getSpecificGratificationOptionLabel(opt)} (${formatSpecificGratificationRate(opt, courtConfig)})`
-                : getSpecificGratificationOptionLabel(opt),
-        })),
+        ...orgCaps.specificGratification.options
+            .filter(opt => isSpecificGratificationAllowedForCareer(orgCaps.specificGratification.normativeProfile, state.cargo, opt))
+            .map(opt => ({
+                value: opt,
+                label: isMpuNorm && (opt === 'gas' || opt === 'gas_pesquisa')
+                    ? `${getSpecificGratificationOptionLabel(opt)} (${formatSpecificGratificationRate(opt, courtConfig)})`
+                    : getSpecificGratificationOptionLabel(opt),
+            })),
     ];
     const isGratAtiva = isActiveSpecificGratification(state.gratEspecificaTipo);
     const hasActiveFunction = funcaoValorBruta > 0 || (Boolean(state.funcao) && state.funcao !== noFunctionCode && state.funcao !== '0');

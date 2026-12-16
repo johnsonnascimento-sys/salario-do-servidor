@@ -44,6 +44,49 @@ BEGIN
 END;
 $gas_pesquisa_assert$;
 
+DO $mpu_wave1_assert$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM public.power_config
+    WHERE power_name = 'MPU' AND config_key = 'remuneration_model' AND valid_to IS NULL
+      AND config_value->'round_base_before_gratification' = 'true'::jsonb
+  ) OR NOT EXISTS (
+    SELECT 1 FROM public.power_config
+    WHERE power_name = 'MPU' AND config_key = 'salary_bases' AND valid_to IS NULL
+      AND (config_value #>> '{funcoes,cne}')::numeric = 11888.74
+      AND (config_value #>> '{funcoes_by_period,1,cne}')::numeric = 12839.84
+      AND (config_value #>> '{funcoes_by_period,1,cc7}')::numeric = 12228.40
+  ) THEN
+    RAISE EXCEPTION 'Precisão de centavos e CNE da Onda 1 devem estar configurados para o MPU';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM public.org_config
+    WHERE org_slug = 'mpu' AND power_name = 'MPU'
+      AND configuration #>> '{org_capabilities,overtime,normBadgePrefix}' LIKE '%78/2019%'
+      AND coalesce(configuration #>> '{org_capabilities,overtime,normBadgePrefix}', '') NOT LIKE '%707/2006%'
+  ) OR (
+    SELECT count(*) FROM public.normative_acts
+    WHERE lower(btrim(document->>'issuer')) = 'pgr/mpu'
+      AND lower(btrim(document->>'kind')) = 'portaria'
+      AND (
+        (document->>'number' = '78' AND document->>'year' = '2019')
+        OR (document->>'number' = '350' AND document->>'year' = '2010')
+        OR (document->>'number' = '629' AND document->>'year' = '2011')
+      )
+  ) <> 3 OR NOT EXISTS (
+    SELECT 1 FROM public.normative_acts
+    WHERE lower(btrim(document->>'issuer')) = 'pgr/mpu'
+      AND lower(btrim(document->>'kind')) = 'portaria'
+      AND document->>'number' = '707'
+      AND document->>'year' = '2006'
+      AND coalesce(document->>'validTo', '') <> ''
+  ) THEN
+    RAISE EXCEPTION 'Revisões normativas da Onda 1 do MPU (78/2019, 350/2010, 629/2011 e revogação da 707/2006) devem estar refletidas no banco';
+  END IF;
+END;
+$mpu_wave1_assert$;
+
 INSERT INTO public.global_config (config_key, config_value, valid_from)
 VALUES ('baseline_install_test', '{}', '2000-01-01');
 SET LOCAL ROLE authenticated;

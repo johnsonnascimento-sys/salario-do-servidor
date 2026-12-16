@@ -154,12 +154,12 @@ export const DynamicPayrollRemunerationSection: React.FC<DynamicPayrollRemunerat
                             label: isMpu ? 'Sobre GAS, Perícia e Projeto' : 'Sobre GAE e GAS',
                             content: isMpu ? <>
                                 <p className="font-semibold">Quando escolher cada opção?</p>
-                                <p className="mt-2"><strong>GAS – Segurança institucional:</strong> {formatSpecificGratificationRate('gas', courtConfig)} do vencimento básico para quem preenche os requisitos do art. 17, caput e § 1º, da Lei nº 13.316/2016.</p>
+                                <p className="mt-2"><strong>GAS – Segurança institucional:</strong> {formatSpecificGratificationRate('gas', courtConfig)} do vencimento básico para quem preenche os requisitos do art. 17, caput e § 1º, da Lei nº 13.316/2016 (40h anuais de capacitação sem cômputo para o AQ, possível acumulação com FC/CC quando preenchidos os requisitos, manutenção em férias/afastamentos previstos e opção pela inclusão no PSS — Portaria PGR/MPU nº 61/2016, arts. 10 a 13 e 25, e nº 64/2026).</p>
                                 {orgCaps.specificGratification.options.includes('gas_pesquisa') && (
                                     <p className="mt-2"><strong>GAS – Pesquisa e análise:</strong> {formatSpecificGratificationRate('gas_pesquisa', courtConfig)} do vencimento básico para quem tem designação formal (art. 17, § 2º). No CNMP, confira o enquadramento no ato de concessão.</p>
                                 )}
-                                <p className="mt-2"><strong>Gratificação de Perícia:</strong> devida ao Analista durante a realização de perícia em procedimento extrajudicial ou processo judicial (art. 16).</p>
-                                <p className="mt-2"><strong>Gratificação de Projeto:</strong> devida ao servidor designado para projeto de especial interesse da administração (art. 16). Perícia e Projeto não se acumulam entre si nem com horas extras.</p>
+                                <p className="mt-2"><strong>Gratificação de Perícia:</strong> devida exclusivamente ao Analista do MPU durante a elaboração de produto pericial (art. 16; Portaria PGR/MPU nº 90/2019).</p>
+                                <p className="mt-2"><strong>Gratificação de Projeto:</strong> devida ao servidor designado para projeto de especial interesse da administração, com teto de 365 dias corridos por servidor inclusive na modalidade mensal de TI (art. 16; Portarias PGR/MPU nº 346/2025, art. 12, § 1º, e nº 47/2026, art. 12-A, § 4º). Perícia e Projeto não são pagas em férias ou licenças e não se acumulam entre si nem com horas extras.</p>
                                 <p className="mt-2">Norma: Lei nº 13.316/2016, arts. 16 e 17.</p>
                             </> : <>
                                 <p className="font-semibold">Quando escolher cada opção?</p>

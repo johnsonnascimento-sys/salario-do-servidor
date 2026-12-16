@@ -122,6 +122,7 @@ const mapRemunerationModel = (raw?: RemunerationModelPowerConfig): RemunerationM
         baseLabel: raw.base_label ?? rawAny.baseLabel,
         gratificationLabel: raw.gratification_label ?? rawAny.gratificationLabel,
         activityGratificationRate: raw.activity_gratification_rate ?? rawAny.activityGratificationRate,
+        roundBaseBeforeGratification: Boolean(raw.round_base_before_gratification ?? rawAny.roundBaseBeforeGratification),
         performancePoints,
     };
 };
@@ -172,7 +173,8 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
 
     const salaryBasesNormalized: Record<string, Record<string, number>> = {};
     Object.entries(salarySource || {}).forEach(([cargo, padroes]) => {
-        if (cargo.toLowerCase() === 'funcoes') return;
+        const lower = cargo.toLowerCase();
+        if (lower === 'funcoes' || lower === 'funcoes_by_period') return;
         if (!padroes || typeof padroes !== 'object') return;
         salaryBasesNormalized[cargo] = padroes as Record<string, number>;
     });
@@ -180,6 +182,18 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
         pickCaseInsensitive(salaryBases as any, 'funcoes') ??
         pickCaseInsensitive(salarySource, 'funcoes') ??
         {};
+    const rawFuncoesByPeriod =
+        pickCaseInsensitive(salaryBases as any, 'funcoes_by_period') ??
+        pickCaseInsensitive(salarySource, 'funcoes_by_period');
+    const funcoesByPeriod = rawFuncoesByPeriod && typeof rawFuncoesByPeriod === 'object'
+        ? Object.entries(rawFuncoesByPeriod as Record<string, Record<string, number>>).reduce<Record<number, Record<string, number>>>((acc, [key, table]) => {
+            const numeric = toNumberKey(key);
+            if (numeric !== null && table && typeof table === 'object') {
+                acc[numeric] = table;
+            }
+            return acc;
+        }, {})
+        : undefined;
 
     const activeDailiesTariff = effective.dailies_rules?.tariff_versions?.find(tariff => tariff.valid_to === null);
 
@@ -261,6 +275,7 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
         bases: {
             salario: salaryBasesNormalized,
             funcoes: funcoesBases,
+            ...(funcoesByPeriod && Object.keys(funcoesByPeriod).length > 0 ? { funcoesByPeriod } : {}),
         },
         historico_pss,
         historico_ir,

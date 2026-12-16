@@ -60,7 +60,7 @@
         "careerLawLabel": "Lei nº 13.316/2016",
         "careerLawUrl": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/lei/l13316.htm",
         "adjustmentLawLabel": "Lei nº 15.373/2026",
-        "adjustmentLawUrl": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15373.htm"
+        "adjustmentLawUrl": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/L15373.htm"
       },
       "dailies": {
         "enabled": false,
@@ -70,10 +70,10 @@
         "defaultWeeklyHours": 40,
         "defaultDivisor": 200,
         "monthlyHourCap": 44,
-        "normBadgePrefix": "Lei nº 8.112/1990, art. 73",
+        "normBadgePrefix": "Portaria PGR/MPU nº 78/2019 · Lei nº 8.112/1990",
         "formulaLabel": "Fórmula padrão: (Jornada ÷ 6) × 30",
-        "capNoticeRegular": "no limite mensal regulamentar (art. 74 da Lei nº 8.112/1990)",
-        "helpNormReference": "art. 73 da Lei nº 8.112/1990",
+        "capNoticeRegular": "nos limites regulamentares de 2h/dia, 44h/mês e 220h/ano (Portaria PGR/MPU nº 78/2019)",
+        "helpNormReference": "Portaria PGR/MPU nº 78/2019 (jornada geral 40h/divisor 200; médicos 20h/100; demais cargos da saúde 30h/150)",
         "nightOvertimeNormReference": "art. 75 da Lei nº 8.112/1990",
         "customWeeklyHoursLabel": "Outra jornada personalizada..."
       },

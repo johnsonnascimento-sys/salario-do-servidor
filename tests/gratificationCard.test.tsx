@@ -104,3 +104,17 @@ test('GratificationCard MPU/CNMP: oferece as duas modalidades de GAS no mesmo ca
     assert.doesNotMatch(text(tree!.root), /porte de arma|trabalho desarmado/i);
     act(() => tree!.unmount());
 });
+
+test('GratificationCard MPU: oculta Perícia para Técnico e exibe para Analista', () => {
+    const config: CourtConfig = {
+        ...mockConfig,
+        powerName: 'MPU',
+        capabilities: { specificGratification: { options: ['gas', 'pericia', 'projeto'], normativeProfile: 'mpu' } },
+    };
+    let tree: ReturnType<typeof create>;
+    act(() => { tree = create(<GratificationCard state={{ ...INITIAL_STATE, cargo: 'tecnico' }} update={() => {}} styles={styles} courtConfig={config} />); });
+    assert.doesNotMatch(text(tree!.root), /Gratificação de Perícia/);
+    act(() => { tree!.update(<GratificationCard state={{ ...INITIAL_STATE, cargo: 'analista' }} update={() => {}} styles={styles} courtConfig={config} />); });
+    assert.match(text(tree!.root), /Gratificação de Perícia/);
+    act(() => tree!.unmount());
+});

@@ -79,6 +79,13 @@ export const isAqTitleAllowedForCareer = (
   return profile !== 'mpu' || (percent !== 0.05 && percent !== 5) || cargo === 'tecnico';
 };
 
+// Portaria PGR/MPU nº 90/2019: Gratificação de Perícia é privativa de Analista do MPU.
+export const isSpecificGratificationAllowedForCareer = (
+  profile: ResolvedOrgCapabilities['specificGratification']['normativeProfile'] | undefined,
+  cargo: string,
+  tipo?: string | null,
+): boolean => profile !== 'mpu' || tipo !== 'pericia' || cargo === 'analista';
+
 export const normalizeAssistedAuthority = (
   raw: string | undefined,
   dailiesCap: ResolvedOrgCapabilities['dailies']

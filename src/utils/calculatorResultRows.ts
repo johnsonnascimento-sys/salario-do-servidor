@@ -35,7 +35,8 @@ export function buildCalculatorResultRows(effectiveState: CalculatorState, court
         const funcaoLower = effectiveState.funcao.toLowerCase();
         const label = option === 'full' ? 'CARGO EM COMISSÃO INTEGRAL'
             : option === 'effective_plus_65' ? 'CARGO EM COMISSÃO (OPÇÃO PELA REMUNERAÇÃO DE ORIGEM)'
-                : (funcaoLower.startsWith('cj') || funcaoLower.startsWith('cc')) ? 'CARGO EM COMISSÃO' : 'FUNÇÃO COMISSIONADA';
+                : funcaoLower === 'cne' ? 'CARGO DE NATUREZA ESPECIAL'
+                    : (funcaoLower.startsWith('cj') || funcaoLower.startsWith('cc')) ? 'CARGO EM COMISSÃO' : 'FUNÇÃO COMISSIONADA';
         rows.push({ label: `${label} - ${effectiveState.funcao.toUpperCase()}`, value: effectiveState.funcaoValor!, type: 'C' });
     }
 

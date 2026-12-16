@@ -1,0 +1,210 @@
+# Plano Consolidado de Evolução da Calculadora do MPU (5 Ondas)
+
+> **Data:** 16 de dezembro de 2026  
+> **Branch ativa:** `feat/mpu-onda1-precisao-elegibilidade-normas` (PR [#55](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/55))  
+> **Banco Supabase (produção):** projeto `govzmfpwrbsmqgzjtfmt`  
+> **Fontes consolidadas:** dossiê original (`Normas_Servidores_MPU_2026.md`, incl. Anexo editorial de 16/12/2026), documento de referência [Google Docs](https://docs.google.com/document/d/1Bi_BTkYonThWGCY0BLfcrO0tkNnsbIUgtq_jyBZocU8/edit) e auditoria do PR #55.
+
+---
+
+## Visão Geral das 5 Ondas
+
+```mermaid
+flowchart LR
+  W1["Onda 1<br/>Precisão, CNE e Revisão Normativa<br/>(PR #55 aberto + ajuste corretivo)"] --> W2["Onda 2<br/>Adicionais Ocupacionais e Noturno<br/>(Insalubridade, Periculosidade, Raio-X)"]
+  W2 --> W3["Onda 3<br/>Perfis de Comissão (CC Sem Vínculo)<br/>e Teto 75% de Opção"]
+  W3 --> W4["Onda 4<br/>Plan-Assiste (abril/2026)<br/>e Auxílio-Moradia Híbrido"]
+  W4 --> W5["Onda 5<br/>GECC (Portaria 652/2012)<br/>e Diárias / Veículo Próprio"]
+```
+
+---
+
+## Regras Transversais Obrigatórias (`PROJECT_RULES.md`)
+
+1. **Arquitetura orientada a dados (`org > power > global`):** toda regra numérica, alíquota, tabela, texto de ajuda, parâmetro de elegibilidade e vigência deve residir no catálogo/banco (`organ_catalog`, `org_remuneration_config`, seeds e migrations), nunca hardcoded para o órgão MPU no motor genérico.
+2. **Qualidade e limite de arquivo:** arquivos em `src/` devem permanecer abaixo de **450 linhas**, sem duplicação de lógica e com preservação dos comentários/docstrings existentes.
+3. **Validação normativa (Seção 6.1):** toda norma citada em `mpu.json`, `helps`, UI ou docs deve conter link oficial verificado ou justificativa de fonte primária.
+4. **Migration incremental após aplicação:** a migration `20261216190000_mpu_wave1_precision_cne_normas.sql` já foi aplicada no Supabase (`govzmfpwrbsmqgzjtfmt`). Não editar migrations já aplicadas; ajustes corretivos da Onda 1 entram em nova migration incremental (`20261216193000_mpu_wave1_normative_revisions.sql`).
+5. **Ambiente Windows / PowerShell:** executar scripts com `npm.cmd run ...` e encadear comandos com `;` verificando `$LASTEXITCODE`.
+
+---
+
+## Onda 1 — Precisão, CNE e Revisão Normativa (PR #55)
+
+### A. Já implementado e validado no PR #55 (`6bd5ba9`)
+- Arredondamento em centavos antes da incidência de gratificações (`round_base_before_gratification`).
+- Suporte a `funcoes_by_period` incluindo **CNE** (Cargo de Natureza Especial) com respectivas vigências e bases.
+- Restrição de **Gratificação de Perícia** exclusivamente para o cargo de Analista.
+- Guarda de AQ (Adicional de Qualificação) no cálculo de hora extra e adicional noturno.
+- Textos de ajuda atualizados, `mpu.json`, `GAE_GAS.md`, `CHANGELOG.md`, `tests/mpuCalculator.test.ts`, `tests/gratificationCard.test.tsx`, `tests/benefitHelp.test.tsx`, `supabase/tests/baseline_install.sql` e migration `supabase/migrations/20261216190000_mpu_wave1_precision_cne_normas.sql` (aplicada no projeto `govzmfpwrbsmqgzjtfmt`).
+
+### B. Ajustes corretivos pendentes no PR #55 (antes do merge)
+> Originados da revisão normativa de 16/12/2026 (`Normas_Servidores_MPU_2026.md`, Anexo editorial).
+
+1. **Substituir referência revogada de Jornada/Recesso (`Portaria PGR/MPU nº 707/2006`):**
+   - A `Portaria PGR/MPU nº 707/2006` foi **revogada** pela **Portaria PGR/MPU nº 78/2019**.
+   - Atualizar referências em `mpu.json`, ajudas e docs para `Portaria PGR/MPU nº 78/2019`:
+     - Regra geral: 40h/semana (divisor 200), 7h/dia + até 5h de sobreaviso.
+     - Médicos: 20h/semana (divisor 100); demais carreiras da saúde: 30h/semana (divisor 150).
+     - Banco de horas ordinário: 40h; banco de recesso: proporção 2:1 até 30 de novembro do ano seguinte.
+     - Registrar nota prospectiva da **Portaria PGR/MPU nº 121/2026** (ausências para consultas/exames a partir de `01/01/2027`).
+2. **Corrigir fundamento e cálculo de Auxílio-Transporte:**
+   - A `Portaria PGR/MPU nº 93/2022` apenas revogou atos antigos (de 1992/1998).
+   - O ato específico vigente é a **Portaria PGR/MPU nº 350/2010**, alterada pela **Portaria PGR/MPU nº 151/2024**:
+     - Desconto de **6%** sobre vencimento básico proporcional a **22 dias** (ou sobre a remuneração do CC para ocupantes sem vínculo efetivo).
+     - Pagamento proporcional aos dias presenciais em regime híbrido ou de escala.
+3. **Atualizar fundamento completo do Auxílio Pré-Escolar:**
+   - Consolidar referência às **Portaria PGR/MPU nº 33/2026** (`R$ 1.288,47` desde `01/05/2026`) e **Portaria PGR/MPU nº 629/2011 consolidada**:
+     - Devido até o mês do 6º aniversário (ou até `31/12` caso complete 6 anos após `31/03`).
+     - Registrar revogação das antigas cotas de custeio por faixa do art. 3º.
+4. **Completar notas normativas de GAS, AQ, Projeto e Vetos/Leis:**
+   - Cursos anuais obrigatórios da GAS (40h) **não** pontuam para AQ (`Portaria PGR/MPU nº 52/2024`, arts. 14 e 17; `Portaria PGR/MPU nº 64/2026`).
+   - Gratificação de Projeto possui teto de **365 dias corridos** por servidor (`Portaria PGR/MPU nº 346/2025`, art. 12, § 1º; `Portaria PGR/MPU nº 47/2026`, art. 12-A, § 4º, mensal TI).
+   - Referenciar `Lei nº 13.316/2016`, `Lei nº 15.373/2026` e tramitação do **Veto nº 17/2026**.
+5. **Migration incremental corretiva:**
+   - `supabase/migrations/20261216193000_mpu_wave1_normative_revisions.sql`
+
+---
+
+## Onda 2 — Adicionais Ocupacionais e Adicional Noturno
+
+- **Escopo funcional e normativo:**
+  - Modelagem data-driven de adicionais de **Insalubridade** (graus mínimo, médio e máximo), **Periculosidade** e **Irradiação Ionizante / Raio-X**, com regras de **inacumulabilidade** entre os adicionais ocupacionais conforme configuração do órgão.
+  - Revisão e consolidação das faixas horárias e fator de redução/acréscimo do **Adicional Noturno** integrando os divisores corretos por carreira/jornada (`200`, `150`, `100`) definidos na `Portaria PGR/MPU nº 78/2019`.
+  - Garantia de incidência/não incidência correta de AQ e rubricas sobre hora extra e adicional noturno, além de reflexos em IRPF/PSS quando aplicáveis.
+- **Migration prevista:**
+  - `supabase/migrations/20261216200000_mpu_wave2_occupational_and_night_shift.sql`
+
+---
+
+## Onda 3 — Perfis de Comissão (CC Sem Vínculo) e Teto 75% de Opção
+
+- **Escopo funcional e normativo:**
+  - Suporte explícito ao perfil **Servidor/Ocupante de Cargo em Comissão (CC) ou CNE sem vínculo efetivo** com a Administração Pública:
+    - Remuneração integral pelo valor do CC/CNE sem VB/GAJ/AQ de carreira efetiva.
+    - Regime previdenciário aplicável (RGPS / teto INSS no lugar de RPPS/Funpresp) parametrizado via catálogo/configuração de vínculo.
+    - Base específica de Auxílio-Transporte (6% sobre a remuneração do CC proporcional a 22 dias, `Portaria nº 350/2010` + `151/2024`).
+  - Implementação/verificação do **teto da opção pela remuneração do cargo efetivo + percentual do CC/FC** com trava máxima em **75%** da remuneração integral do CC quando prevista no regime remuneratório do órgão (`Lei nº 13.316/2016` / `Lei nº 15.373/2026`).
+- **Migration prevista:**
+  - `supabase/migrations/20261216210000_mpu_wave3_commission_profiles.sql`
+
+---
+
+## Onda 4 — Plan-Assiste (abril/2026) e Auxílio-Moradia Híbrido
+
+### A. Plan-Assiste — Tabela Oficial por Faixa Etária (vigência 01/04/2026)
+> Fonte: Boletim de Serviço do MPU de 08/04/2026 — Normas Complementares nº 47 e nº 49.
+
+| Faixa etária | Titulares e dependentes (R$) | Beneficiários especiais (R$) |
+| :--- | :---: | :---: |
+| `00–18` | `222,11` | `756,04` |
+| `19–23` | `345,09` | `776,88` |
+| `24–28` | `477,28` | `890,58` |
+| `29–33` | `480,94` | `947,42` |
+| `34–38` | `504,81` | `1.155,84` |
+| `39–43` | `556,21` | `1.231,64` |
+| `44–48` | `605,75` | `1.477,97` |
+| `49–53` | `776,63` | `1.838,00` |
+| `54–58` | `837,06` | `2.501,18` |
+| `59 ou +` | `1.070,18` | `2.662,25` |
+
+- **Parâmetros complementares obrigatórios do Plan-Assiste:**
+  - **Fundo Garantidor de Cobertura:** `R$ 9,00` mensais por titular.
+  - **Limite individual bimestral de coparticipação (desde maio/2026):** `R$ 6.183,00` (regra geral) e `R$ 30.923,00` (beneficiários especificados).
+  - **Teto mensal de desconto em folha:** `7,5%` da remuneração do Analista C-13 (`R$ 1.806,39` desde `jul/2026`).
+  - Seletor/calculadora de dependentes por faixa etária (titular + dependentes + beneficiários especiais) com aplicação automática do teto mensal em folha.
+
+### B. Auxílio-Moradia Híbrido (`Portaria PGR/MPU nº 7/2025`, Anexo I)
+- Suporte às faixas e critérios híbridos previstos no Anexo I da `Portaria PGR/MPU nº 7/2025` (comprovação de despesa, teto por cargo/localidade/modalidade e regras de não acumulação).
+
+- **Migration prevista:**
+  - `supabase/migrations/20261216220000_mpu_wave4_health_and_housing_allowance.sql`
+
+---
+
+## Onda 5 — GECC (Portaria PGR/MPU nº 652/2012) e Diárias / Veículo Próprio
+
+### A. Gratificação por Encargo de Curso ou Concurso (GECC)
+> Fonte: `Portaria PGR/MPU nº 652/2012 consolidada`, art. 20, § 4º — percentuais aplicados sobre o **maior vencimento básico da APF** (`R$ 32.504,91`), além da `Portaria PGR/MPU nº 170/2024` (Anexo IV: limite de até 40 questões objetivas e 2 discursivas).
+
+| Escolaridade / Titulação | Presencial (% por hora) | A distância (% por hora) |
+| :--- | :---: | :---: |
+| Ensino médio ou técnico | `0,68%` | `0,34%` |
+| Graduação | `0,78%` | `0,39%` |
+| Especialização | `1,00%` | `0,50%` |
+| Mestrado | `1,18%` | `0,59%` |
+| Doutorado | `1,34%` | `0,67%` |
+| Pós-doutorado | `1,54%` | `0,77%` |
+
+- **Limites operacionais da GECC:**
+  - **Limite ordinário:** `120 horas/exercício`.
+  - **Ampliação excepcional:** até `+120 horas` (total de 240h) mediante justificativa excepcional e autorização prévia.
+  - Cálculo por hora/atividade com parametrização data-driven da base APF vigente.
+
+### B. Diárias e Indenização de Transporte com Veículo Próprio (`Portaria PGR/MPU nº 41/2014 consolidada`)
+- **Diárias (art. 6º):** simulação por quantidade de diárias, meia diária, adicional de deslocamento, classificação do cargo/função e descontos obrigatórios de Auxílio-Alimentação e Auxílio-Transporte por dia útil com diária paga.
+- **Veículo próprio:** indenização de **`R$ 1,53/km`** conforme regra consolidada da `Portaria PGR/MPU nº 41/2014`.
+
+- **Migration prevista:**
+  - `supabase/migrations/20261216230000_mpu_wave5_gecc_and_dailies.sql`
+
+---
+
+## Referências Normativas Oficiais Verificadas
+
+| Norma / Documento | Objeto no Plano | Link Oficial Verificado |
+| :--- | :--- | :--- |
+| Lei nº 13.316/2016 | Carreira e remuneração do MPU (VB, GAJ, AQ, FCs/CCs) | [planalto.gov.br](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/lei/l13316.htm) |
+| Lei nº 15.373/2026 | Reajuste e alterações remuneratórias MPU 2026 | [planalto.gov.br](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/L15373.htm) |
+| Veto nº 17/2026 | Tramitação legislativa de dispositivos vetados | [congressonacional.leg.br](https://www.congressonacional.leg.br/propostas-legislativas/vetos/-/veto/detalhe/18129) |
+| Portaria PGR/MPU nº 131/2025 | PGDC (arts. 30–34) | [biblioteca.mpf.mp.br](https://biblioteca.mpf.mp.br/server/api/core/bitstreams/31d0806f-feda-421c-97a7-3095523ed551/content) |
+| Portaria PGR/MPU nº 61/2016 | GAS (arts. 10–13 e 25) | [biblioteca.mpf.mp.br](https://biblioteca.mpf.mp.br/server/api/core/bitstreams/ab71c2c9-fadb-4bb5-a336-52f542ed869f/content) |
+| Portaria PGR/MPU nº 64/2026 | GAS — atualização / capacitação anual 40h | [biblioteca.mpf.mp.br](https://biblioteca.mpf.mp.br/repositorio/bitstreams/fe5bf2a3-dca4-4f23-84d1-7fe47b14105c/download) |
+| Portaria PGR/MPU nº 52/2024 | AQ (arts. 14 e 17 — não cômputo de curso anual da GAS) | [biblioteca.mpf.mp.br](https://biblioteca.mpf.mp.br/repositorio/bitstreams/d6bd3d69-a893-4bc9-bcad-22da5d42f5fd/download) |
+| Portaria PGR/MPU nº 346/2025 | Gratificação de Projeto (art. 12, § 1º — limite 365 dias) | [biblioteca.mpf.mp.br](https://biblioteca.mpf.mp.br/repositorio/bitstreams/8e9b62e7-1f4e-4fea-8bf2-b36ffee73251/download) |
+| Portaria PGR/MPU nº 47/2026 | Gratificação de Projeto mensal TI (art. 12-A, § 4º) | [biblioteca.mpf.mp.br](https://biblioteca.mpf.mp.br/repositorio/bitstreams/3d332fb1-7871-4335-9b33-8e985d5060a4/download) |
+| Portaria PGR/MPU nº 33/2026 | Auxílio Pré-Escolar R$ 1.288,47 (desde 01/05/2026) | [biblioteca.mpf.mp.br](https://biblioteca.mpf.mp.br/repositorio/bitstreams/11568c67-3ca5-4c59-935a-0d9ed81c2499/download) |
+| Portaria PGR/MPU nº 629/2011 consolidada | Pré-Escolar (até 6º aniversário / 31 dez; revoga cotas art. 3º) | [biblioteca.mpf.mp.br](https://biblioteca.mpf.mp.br/repositorio/bitstreams/02e13e04-f963-4d2a-a3c5-0366a2474dac/download) |
+| Portaria PGR/MPU nº 93/2022 | Revogação de atos antigos de Auxílio-Transporte | [biblioteca.mpf.mp.br](https://biblioteca.mpf.mp.br/repositorio/bitstreams/50ba78d6-42cb-456b-b5c7-b333b23d9e65/download) |
+| Portaria PGR/MPU nº 350/2010 (alt. nº 151/2024) | Auxílio-Transporte vigente (6% / 22 dias / CC / híbrido) | [biblioteca.mpf.mp.br](https://biblioteca.mpf.mp.br/server/api/core/bitstreams/96121978-2b52-44fb-8e61-8a562436db58/content) |
+| Portaria PGR/MPU nº 41/2014 consolidada | Diárias (art. 6º) e veículo próprio (R$ 1,53/km) | [biblioteca.mpf.mp.br](https://biblioteca.mpf.mp.br/server/api/core/bitstreams/0257da95-b657-4206-83ab-91e845c0e17a/content) |
+| Portaria PGR/MPU nº 7/2025 | Auxílio-Moradia híbrido (Anexo I) | [basedeconhecimento.cgu.gov.br](https://basedeconhecimento.cgu.gov.br/bitstreams/af94fdb5-2a24-4426-abab-78135f985574/download) |
+| Boletim de Serviço MPU (08/04/2026) | Plan-Assiste — NCs nº 47 e nº 49 (tabelas abril/2026) | [transparencia.mpf.mp.br](https://transparencia.mpf.mp.br/conteudo/diarios-e-boletins/boletim-de-servico-do-mpu-extras/2026/boletim-de-servico-do-mpu-extras_2026_04_1s.pdf/at_download/file) |
+| Portaria PGR/MPU nº 78/2019 | Jornada, divisores e recesso (revogou nº 707/2006) | [biblioteca.mpf.mp.br](https://biblioteca.mpf.mp.br/server/api/core/bitstreams/e0800566-72cd-4ff5-b902-7605b34a72b9/content) |
+| Portaria PGR/MPU nº 121/2026 | Ausências para consultas/exames (a partir de 01/01/2027) | [biblioteca.mpf.mp.br](https://biblioteca.mpf.mp.br/server/api/core/bitstreams/d3ba89db-f194-455f-9c7f-c585a8ab431c/content) |
+| Portaria PGR/MPU nº 652/2012 consolidada | GECC (art. 20, § 4º — maior VB APF R$ 32.504,91) | [biblioteca.mpf.mp.br](https://biblioteca.mpf.mp.br/server/api/core/bitstreams/63a8d424-0034-461e-ae4b-08923b62dd2c/content) |
+| Portaria PGR/MPU nº 170/2024 | GECC (Anexo IV — máx. 40 questões objetivas e 2 discursivas) | [biblioteca.mpf.mp.br](https://biblioteca.mpf.mp.br/repositorio/bitstreams/f96f1f02-9d73-4edf-b742-7290e6c562b9/content) |
+
+---
+
+## Matriz de Verificação por Onda
+
+Em todas as ondas (inclusive ajuste corretivo da Onda 1), executar obrigatoriamente antes de abrir/atualizar PR:
+
+1. **Testes unitários e de regressão do MPU e módulos:**
+   - `npm.cmd run test:mpu`
+   - `npm.cmd run test:gratification`
+   - `npm.cmd run test:calculator-modules`
+   - `npm.cmd run test:remuneration-models`
+   - `npm.cmd run test:all`
+2. **Validação de catálogo, regras arquiteturais e build:**
+   - `npm.cmd run validate:calculator-modules`
+   - `npm.cmd run catalog:validate`
+   - `npm.cmd run audit`
+   - `npm.cmd run build`
+3. **Banco de dados (Supabase):**
+   - Aplicar migration incremental no projeto `govzmfpwrbsmqgzjtfmt` (ou validar em branch/local conforme etapa) e conferir `supabase/tests/baseline_install.sql` / `npm.cmd run test:clean-install`.
+4. **Conferência de CI no GitHub:**
+   - Aguardar todas as verificações obrigatórias do PR (`Padrão dos módulos da calculadora`, `Instalação e reaplicação no Supabase local`, `Varredura de segredos, cabeçalhos e dependências`, `Vercel`).
+
+---
+
+## Critérios de Re-Planejamento
+
+Acionar revisão do plano antes de prosseguir se ocorrer qualquer um dos sinais abaixo:
+
+1. **Mudança legislativa ou derrubada/manutenção de veto:** alteração superveniente no **Veto nº 17/2026** ou publicação de nova Portaria PGR/MPU que modifique tabelas de VB, GAJ, CNE, Pré-Escolar, Plan-Assiste ou teto de APF da GECC.
+2. **Quebra de isolamento data-driven:** necessidade aparente de introduzir regra exclusiva do MPU hardcoded no motor genérico fora do padrão `org > power > global`.
+3. **Estouro de limite estrutural:** qualquer arquivo em `src/` ultrapassando **450 linhas** sem extração modular clara.
+4. **Divergência de migration aplicada:** necessidade de corrigir objeto de migration já aplicada em `govzmfpwrbsmqgzjtfmt` sem criação de nova migration incremental.
+5. **Falha persistente em suíte ou CI:** duas tentativas consecutivas com erro em `test:clean-install`, `validate:calculator-modules`, `catalog:validate` ou `audit`.

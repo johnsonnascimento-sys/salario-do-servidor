@@ -79,6 +79,7 @@ const buildMpuCourtConfig = (): CourtConfig => {
       base_label: 'Vencimento Básico',
       gratification_label: 'GAMPU',
       activity_gratification_rate: 1.4,
+      round_base_before_gratification: true,
     },
     salary_bases: {
       analista: {
@@ -94,6 +95,14 @@ const buildMpuCourtConfig = (): CourtConfig => {
       funcoes: {
         fc1: 1215.34, fc2: 1413.14, fc3: 2015.66,
         cc1: 2683.4, cc2: 3846.25, cc3: 4249.91, cc4: 7143.98, cc5: 8822.98, cc6: 10029.93, cc7: 11322.6,
+        cne: 11888.74,
+      },
+      funcoes_by_period: {
+        '1': {
+          fc1: 1312.57, fc2: 1526.19, fc3: 2176.91,
+          cc1: 2898.07, cc2: 4153.94, cc3: 4589.90, cc4: 7715.50, cc5: 9528.81, cc6: 10832.33, cc7: 12228.40,
+          cne: 12839.84,
+        },
       },
     },
     adjustment_schedule: {
@@ -139,6 +148,10 @@ const engine = new AgencyCalculationEngine();
 
 // 1. Catalog schema & public catalog grouping
 assert.deepEqual(validateCatalogSheet(mpuSheet, { expectedBranch: 'mpu', expectedSlug: 'mpu' }), []);
+assert.match(mpuSheet.configuration.org_capabilities.overtime.normBadgePrefix, /Portaria PGR\/MPU nº 78\/2019/);
+assert.match(mpuSheet.configuration.org_capabilities.overtime.helpNormReference, /Portaria PGR\/MPU nº 78\/2019/);
+assert.doesNotMatch(mpuSheet.configuration.org_capabilities.overtime.normBadgePrefix, /707\/2006/);
+assert.doesNotMatch(mpuSheet.configuration.org_capabilities.overtime.helpNormReference, /707\/2006/);
 const fallbackMpu = FALLBACK_PUBLIC_ORG_CATALOG.find(item => item.org_slug === 'mpu');
 assert.equal(fallbackMpu?.status, 'beta');
 (globalThis as any).__supabaseMock = {
@@ -212,8 +225,34 @@ assert.equal(Math.round((analista2025.result.breakdown.gaj ?? 0) * 100) / 100, 1
 assert.equal(analista2025.result.breakdown.remunerationModel?.gratificationLabel, 'GAMPU');
 
 const analista2026 = await runMpu({ cargo: 'analista', padrao: 'C13', mesRef: 'JULHO', anoRef: 2026, periodo: 1 });
-assert.equal(Math.round((analista2026.result.breakdown.vencimento ?? 0) * 100) / 100, 10035.51);
-assert.equal(Math.round((analista2026.result.breakdown.gaj ?? 0) * 100) / 100, 14049.72);
+assert.equal(analista2026.result.breakdown.vencimento, 10035.51);
+assert.equal(analista2026.result.breakdown.gaj, 14049.71);
+
+// 3.1 Exact cent-level table for all 26 patterns (Lei 15.373/2026, Jul/2026)
+const expectedJul2026: Record<'analista' | 'tecnico', Record<string, [number, number, number]>> = {
+  analista: {
+    A1: [6683.70, 9357.18, 16040.88], A2: [6884.20, 9637.88, 16522.08], A3: [7090.74, 9927.04, 17017.78],
+    B4: [7494.93, 10492.90, 17987.83], B5: [7719.75, 10807.65, 18527.40], B6: [7951.36, 11131.90, 19083.26],
+    B7: [8189.89, 11465.85, 19655.74], B8: [8435.59, 11809.83, 20245.42],
+    C9: [8916.43, 12483.00, 21399.43], C10: [9183.91, 12857.47, 22041.38], C11: [9459.43, 13243.20, 22702.63],
+    C12: [9743.22, 13640.51, 23383.73], C13: [10035.51, 14049.71, 24085.22],
+  },
+  tecnico: {
+    A1: [4073.63, 5703.08, 9776.71], A2: [4195.86, 5874.20, 10070.06], A3: [4321.73, 6050.42, 10372.15],
+    B4: [4568.07, 6395.30, 10963.37], B5: [4705.12, 6587.17, 11292.29], B6: [4846.27, 6784.78, 11631.05],
+    B7: [4991.65, 6988.31, 11979.96], B8: [5141.40, 7197.96, 12339.36],
+    C9: [5434.45, 7608.23, 13042.68], C10: [5597.51, 7836.51, 13434.02], C11: [5765.43, 8071.60, 13837.03],
+    C12: [5938.39, 8313.75, 14252.14], C13: [6116.55, 8563.17, 14679.72],
+  },
+};
+for (const [cargo, patterns] of Object.entries(expectedJul2026)) {
+  for (const [padrao, [vb, gampu, base]] of Object.entries(patterns)) {
+    const sim = await runMpu({ cargo, padrao, mesRef: 'JULHO', anoRef: 2026, periodo: 1 });
+    assert.equal(sim.result.breakdown.vencimento, vb, `${cargo} ${padrao} VB`);
+    assert.equal(sim.result.breakdown.gaj, gampu, `${cargo} ${padrao} GAMPU`);
+    assert.equal(Math.round(((sim.result.breakdown.vencimento ?? 0) + (sim.result.breakdown.gaj ?? 0)) * 100) / 100, base, `${cargo} ${padrao} Base`);
+  }
+}
 
 const tecnico2025 = await runMpu({ cargo: 'tecnico', padrao: 'A1', mesRef: 'ABRIL', anoRef: 2025, periodo: 0, tabelaPSS: '2025' });
 assert.equal(Math.round((tecnico2025.result.breakdown.vencimento ?? 0) * 100) / 100, 3771.88);
@@ -263,8 +302,23 @@ for (const aqTituloPerc of [0.05, 5]) {
   assert.equal(Math.round((tecnicoGraduacao.result.breakdown.aqTitulo ?? 0) * 100), 20368);
 }
 
+const expectedFuncoesJul2026: Record<string, number> = {
+  fc1: 1312.57, fc2: 1526.19, fc3: 2176.91,
+  cc1: 2898.07, cc2: 4153.94, cc3: 4589.90, cc4: 7715.50, cc5: 9528.81, cc6: 10832.33, cc7: 12228.40,
+  cne: 12839.84,
+};
+for (const [funcao, expected] of Object.entries(expectedFuncoesJul2026)) {
+  const sim = await runMpu({ cargo: 'analista', padrao: 'C13', funcao, mesRef: 'JULHO', anoRef: 2026, periodo: 1 });
+  assert.equal(sim.result.breakdown.funcaoValor, expected, `${funcao} Jul/2026`);
+}
+const cneJul2026 = await runMpu({ cargo: 'analista', padrao: 'C13', funcao: 'cne', mesRef: 'JULHO', anoRef: 2026, periodo: 1 });
+const cneRows = buildCalculatorResultRows(cneJul2026.state, mpuConfig, 'mpu').resultRows;
+assert.ok(cneRows.some(r => r.label === 'CARGO DE NATUREZA ESPECIAL - CNE' && r.value === 12839.84));
+const cneJul2027 = await runMpu({ cargo: 'analista', padrao: 'C13', funcao: 'cne', mesRef: 'JULHO', anoRef: 2027, periodo: 2 });
+assert.equal(cneJul2027.result.breakdown.funcaoValor, 13867.03);
+
 const cc7Jul2026 = await runMpu({ cargo: 'analista', padrao: 'C13', funcao: 'cc7', mesRef: 'JULHO', anoRef: 2026, periodo: 1 });
-assert.equal(Math.round((cc7Jul2026.result.breakdown.funcaoValor ?? 0) * 100) / 100, 12228.41);
+assert.equal(cc7Jul2026.result.breakdown.funcaoValor, 12228.40);
 const cc7Rows = buildCalculatorResultRows(cc7Jul2026.state, mpuConfig, 'mpu').resultRows;
 assert.ok(cc7Rows.some(r => r.label === 'CARGO EM COMISSÃO - CC7'));
 const basicTaxDetails = getBasicPayTaxDetails(cc7Rows, cc7Jul2026.state, mpuConfig.remunerationModel, mpuCaps.career.functionShortLabel);
@@ -300,11 +354,36 @@ assert.ok(gasPesquisaRows.some(row => row.label === 'GAS — PESQUISA E ANÁLISE
 const gasPesquisa2025 = await runMpu({ ...gasPesquisaPatch, cargo: 'tecnico', padrao: 'A1', mesRef: 'ABRIL', anoRef: 2025, periodo: 0, tabelaPSS: '2025' });
 assert.equal(gasPesquisa2025.result.breakdown.gratEspecifica, 942.97);
 
-// 8. PJU non-regression: VR AQ still applies when periodo >= 1
+// Portaria PGR/MPU nº 90/2019: Perícia (35%) é exclusiva de Analista (zerada para Técnico).
+const periciaTecnico = await runMpu({
+  cargo: 'tecnico',
+  padrao: 'C13',
+  mesRef: 'JULHO',
+  anoRef: 2026,
+  periodo: 1,
+  gratEspecificaTipo: 'pericia',
+  incidirPSSGrat: false,
+});
+assert.equal(periciaTecnico.result.breakdown.gratEspecifica, 0);
+
+// Guarda de AQ de graduação (5%) para Analista na base de Hora Extra (overtimeCalculations).
+const heAnalistaGrad = await runMpu({
+  cargo: 'analista',
+  padrao: 'A1',
+  mesRef: 'JULHO',
+  anoRef: 2026,
+  periodo: 1,
+  aqTituloPerc: 0.05,
+  overtimeEntries: [{ id: 'he-aq', qtd50: 1, qtd100: 0, divisor: 200, isEA: false, excluirIR: false, usarSubstituicaoFuncao: false }],
+});
+assert.equal(heAnalistaGrad.result.breakdown.heTotal, 120.31);
+
+// 8. PJU non-regression: VR AQ still applies when periodo >= 1 and default rounding stays off
 const pjuConfig: CourtConfig = {
   ...mpuConfig,
   orgSlug: 'pju-geral',
   powerName: 'PJU',
+  remunerationModel: { type: 'activity_gratification', baseLabel: 'Vencimento Básico', gratificationLabel: 'GAJ', activityGratificationRate: 1.4, roundBaseBeforeGratification: false },
   aqRules: { mode: 'pju_vr_transition', oldSystem: {}, newSystem: {} },
   values: { ...mpuConfig.values, cj1_integral_base: 10990.74 },
   payrollRules: { ...mpuConfig.payrollRules!, vrRateOnCj1: 0.065 },

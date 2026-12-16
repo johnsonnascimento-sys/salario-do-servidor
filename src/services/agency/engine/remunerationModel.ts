@@ -54,6 +54,7 @@ export function resolveRemunerationModel(config?: CourtConfig): ResolvedRemunera
     hasSecondaryGratification: true,
     secondaryIncidesOnPss: true,
     activityGratificationRate: raw?.activityGratificationRate,
+    roundBaseBeforeGratification: raw?.roundBaseBeforeGratification === true,
   };
 }
 
@@ -135,8 +136,9 @@ export function calculateSecondaryGratification(
     config?.payrollRules?.gajRate ??
     options?.fallbackGajRate ??
     0;
+  const rawAmount = baseVencimento * rate;
   return {
-    amount: baseVencimento * rate,
+    amount: model.roundBaseBeforeGratification ? Math.round((rawAmount + Number.EPSILON) * 100) / 100 : rawAmount,
     model,
   };
 }

@@ -19,7 +19,7 @@ import { resolveCommissionPay } from './commissionCalculations';
 import { calculateMonthlyPensionContext } from './pensionContext';
 import { hasPensionCeiling, roundPension } from './pensionCalculations';
 import { calculatePss } from '../../../../core/calculations/taxUtils';
-import { resolveOrgCapabilities, isVrAqPeriod } from '../../../config/orgCapabilities';
+import { resolveOrgCapabilities, isVrAqPeriod, isAqTitleAllowedForCareer } from '../../../config/orgCapabilities';
 
 const roundCurrency = (value: number) => Math.round(value * 100) / 100;
 const sumCurrency = (values: number[]) => values.reduce((cents, value) => cents + Math.round(value * 100), 0) / 100;
@@ -93,7 +93,10 @@ export async function calculateNightShift(params: IAgencyCalculationParams, base
         aqTituloVal = valorVR * params.aqTituloVR;
         aqTreinoVal = valorVR * params.aqTreinoVR;
     } else {
-        aqTituloVal = baseVencimento * normalizeAQPercent(params.aqTituloPerc);
+        const aqProfile = resolveOrgCapabilities(config).aq.normativeProfile;
+        if (isAqTitleAllowedForCareer(aqProfile, params.cargo, params.aqTituloPerc)) {
+            aqTituloVal = baseVencimento * normalizeAQPercent(params.aqTituloPerc);
+        }
         aqTreinoVal = baseVencimento * normalizeAQPercent(params.aqTreinoPerc);
     }
 

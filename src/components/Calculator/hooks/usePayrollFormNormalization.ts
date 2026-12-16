@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { CalculatorState, type ResolvedOrgCapabilities } from '../../../types';
-import { isAqTitleAllowedForCareer } from '../../../services/config/orgCapabilities';
+import { isAqTitleAllowedForCareer, isSpecificGratificationAllowedForCareer } from '../../../services/config/orgCapabilities';
 import { hasConfirmedMonthlyIncomeTaxTable, type MonthlyIncomeTaxTables } from '../../../services/config/monthlyIncomeTaxTable';
 import type { IrTableMetadata } from '../../../types/irEa';
 import { isIrTableValidForCompetence } from '../../../services/agency/engine/payrollIncomeTax';
@@ -20,6 +20,7 @@ interface UsePayrollFormNormalizationParams {
     salaryTable: Record<string, Record<string, number>>;
     preserveRestoredGlobals?: boolean;
     aqNormativeProfile?: ResolvedOrgCapabilities['aq']['normativeProfile'];
+    specificGratNormativeProfile?: ResolvedOrgCapabilities['specificGratification']['normativeProfile'];
 }
 
 interface UsePayrollFormNormalizationResult {
@@ -39,7 +40,8 @@ export const usePayrollFormNormalization = ({
     irMetadata,
     salaryTable,
     preserveRestoredGlobals = false,
-    aqNormativeProfile
+    aqNormativeProfile,
+    specificGratNormativeProfile
 }: UsePayrollFormNormalizationParams): UsePayrollFormNormalizationResult => {
     const restoredReference = useRef(`${state.anoRef}:${state.mesRef}`);
     const preserveSavedTables = preserveRestoredGlobals &&
@@ -53,6 +55,9 @@ export const usePayrollFormNormalization = ({
         if (!isAqTitleAllowedForCareer(aqNormativeProfile, nextCargo, state.aqTituloPerc)) {
             update('aqTituloPerc', 0);
         }
+        if (!isSpecificGratificationAllowedForCareer(specificGratNormativeProfile, nextCargo, state.gratEspecificaTipo)) {
+            update('gratEspecificaTipo', '0');
+        }
     };
 
     useEffect(() => {
@@ -60,6 +65,12 @@ export const usePayrollFormNormalization = ({
             update('aqTituloPerc', 0);
         }
     }, [aqNormativeProfile, state.cargo, state.aqTituloPerc, update]);
+
+    useEffect(() => {
+        if (!isSpecificGratificationAllowedForCareer(specificGratNormativeProfile, state.cargo, state.gratEspecificaTipo)) {
+            update('gratEspecificaTipo', '0');
+        }
+    }, [specificGratNormativeProfile, state.cargo, state.gratEspecificaTipo, update]);
 
     useEffect(() => {
         if (cargoOptions.length === 0) return;
@@ -116,7 +127,7 @@ export const usePayrollFormNormalization = ({
                 return;
             }
 
-            const tokenMatch = normalizedCurrent.match(/(fc|cj)\s*[-_ ]?\s*(\d+)/i);
+            const tokenMatch = normalizedCurrent.match(/(fc|cj|cc)\s*[-_ ]?\s*(\d+)/i);
             if (tokenMatch) {
                 const token = `${tokenMatch[1]}${tokenMatch[2]}`.toLowerCase();
                 const matchedByEmbeddedToken = functionKeys.find((key) => {
