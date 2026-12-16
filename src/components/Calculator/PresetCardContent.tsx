@@ -90,7 +90,7 @@ export const PresetCardContent: React.FC<PresetCardContentProps> = ({
 
     if (presetId === 'periculosidade' && instance.occupationalPayEntryId) {
         return <DangerPayCard state={state} update={update} entryId={instance.occupationalPayEntryId}
-            styles={styles} careerBasicSalary={careerBasicSalary} />;
+            styles={styles} courtConfig={courtConfig} careerBasicSalary={careerBasicSalary} />;
     }
 
     if (presetId === 'penosidade' && instance.occupationalPayEntryId) {

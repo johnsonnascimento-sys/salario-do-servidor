@@ -15,6 +15,17 @@
     "payroll_rules": {
       "overtime_month_hours": 200
     },
+    "periculosidade_activation": {
+      "enabled": true
+    },
+    "adicional_noturno": {
+      "enabled": true,
+      "rate": 0.25,
+      "reduced_hour_minutes": 52.5,
+      "block_for_commissioned": true,
+      "apply_to_overtime": true,
+      "norm_reference": "Lei nº 8.112/1990, art. 75 · Portaria PGR/MPU nº 78/2019"
+    },
     "birth_allowance_rules": {
       "enabled": true,
       "versions": [
@@ -70,15 +81,22 @@
         "defaultWeeklyHours": 40,
         "defaultDivisor": 200,
         "monthlyHourCap": 44,
+        "weeklyHoursPresets": [
+          { "hours": 40, "divisor": 200, "label": "40h semanais (Divisor 200) — Regra geral (Portaria PGR/MPU nº 78/2019)", "shortLabel": "40h semanais (Divisor 200) — Regra geral" },
+          { "hours": 30, "divisor": 150, "label": "30h semanais (Divisor 150) — Demais carreiras da saúde (Portaria PGR/MPU nº 78/2019)", "shortLabel": "30h semanais (Divisor 150) — Saúde" },
+          { "hours": 20, "divisor": 100, "label": "20h semanais (Divisor 100) — Médicos (Portaria PGR/MPU nº 78/2019)", "shortLabel": "20h semanais (Divisor 100) — Médicos" }
+        ],
         "normBadgePrefix": "Portaria PGR/MPU nº 78/2019 · Lei nº 8.112/1990",
         "formulaLabel": "Fórmula padrão: (Jornada ÷ 6) × 30",
         "capNoticeRegular": "nos limites regulamentares de 2h/dia, 44h/mês e 220h/ano (Portaria PGR/MPU nº 78/2019)",
         "helpNormReference": "Portaria PGR/MPU nº 78/2019 (jornada geral 40h/divisor 200; médicos 20h/100; demais cargos da saúde 30h/150)",
-        "nightOvertimeNormReference": "art. 75 da Lei nº 8.112/1990",
+        "nightOvertimeNormReference": "art. 75, parágrafo único, da Lei nº 8.112/1990 e Portaria PGR/MPU nº 78/2019",
         "customWeeklyHoursLabel": "Outra jornada personalizada..."
       },
       "nightShiftHelp": {
-        "normProfile": "generic"
+        "normProfile": "mpu",
+        "commissionBlockTitle": "Atenção para titular de FC/CC/CNE (Lei nº 8.112/1990, art. 19, § 1º · Portaria PGR/MPU nº 78/2019)",
+        "commissionBlockMessage": "No MPU, ocupantes de cargo em comissão (CC/CNE) ou função de confiança (FC) submetem-se ao regime de integral dedicação ao serviço, devendo conferir o cabimento administrativo do adicional noturno na unidade. O cálculo permanece liberado para fins de simulação."
       },
       "transportIndemnity": {
         "allowCommissionedAdHoc": false
@@ -90,8 +108,10 @@
       },
       "occupationalPay": {
         "usesCjfCommissionReference": false,
-        "insalubridadeNormBadge": "Lei nº 8.270/1991, art. 12",
-        "dangerPayNormativeProfile": "generic"
+        "insalubridadeNormBadge": "Lei nº 8.112/1990, arts. 68–70 · Lei nº 8.270/1991, art. 12 · Decreto nº 877/1993",
+        "dangerPayNormativeProfile": "mpu",
+        "ionizingRadiationEnabled": true,
+        "inaccumulableOccupationalModalities": true
       },
       "gecc": {
         "normativeProfile": "generic",

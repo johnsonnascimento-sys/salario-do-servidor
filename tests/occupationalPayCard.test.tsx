@@ -91,3 +91,22 @@ test('card de insalubridade com férias só mostra confirmação quando há 13º
     assert.equal(confirmation().props.checked, false);
     act(() => tree.unmount());
 });
+
+test('card de insalubridade exibe Irradiação Ionizante apenas quando habilitada por org_capabilities', () => {
+    const form: CalculatorState = { ...INITIAL_STATE, anoRef: 2026, mesRef: 'NOVEMBRO',
+        occupationalPayEntries: undefined, occupationalPay: { modality: '' } };
+    const withoutIonizing = render(form, { orgSlug: 'cjf', powerName: 'PJU' } as CourtConfig);
+    assert.equal(withoutIonizing.tree.root.findAllByType('option').some(opt => String(opt.props.value).startsWith('ionizing_')), false);
+    act(() => withoutIonizing.tree.unmount());
+
+    const withIonizing = render(form, {
+        orgSlug: 'mpu',
+        powerName: 'MPU',
+        capabilities: { occupationalPay: { ionizingRadiationEnabled: true } },
+    } as CourtConfig);
+    const values = withIonizing.tree.root.findAllByType('option').map(opt => opt.props.value);
+    assert.ok(values.includes('ionizing_min'));
+    assert.ok(values.includes('ionizing_med'));
+    assert.ok(values.includes('ionizing_max'));
+    act(() => withIonizing.tree.unmount());
+});

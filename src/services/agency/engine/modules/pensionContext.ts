@@ -6,7 +6,7 @@ import { getDataForPeriod, normalizeAQPercent, resolveSecondaryGratificationForP
     specificGratificationFromBase, type BaseComponents } from './baseCalculations';
 import { isNoFunction } from './configRules';
 import { buildComplementaryBase, getPensionEligibility, requirePensionTable, type PensionComponents } from './pensionCalculations';
-import { isVrAqPeriod } from '../../../config/orgCapabilities';
+import { resolveOrgCapabilities, isVrAqPeriod, isAqTitleAllowedForCareer } from '../../../config/orgCapabilities';
 
 export { getPensionEligibility } from './pensionCalculations';
 
@@ -48,7 +48,12 @@ export const calculateMonthlyPensionContext = async (
     const secondary = resolveSecondaryGratificationForParams(params, vencimento, config);
     const gaj = secondary.amount;
     const useVrAq = isVrAqPeriod(params.periodo, config);
-    const aqTitulo = useVrAq ? valorVR * params.aqTituloVR : vencimento * normalizeAQPercent(params.aqTituloPerc);
+    const aqProfile = resolveOrgCapabilities(config).aq.normativeProfile;
+    const aqTitulo = useVrAq
+        ? valorVR * params.aqTituloVR
+        : (isAqTitleAllowedForCareer(aqProfile, params.cargo, params.aqTituloPerc)
+            ? vencimento * normalizeAQPercent(params.aqTituloPerc)
+            : 0);
     const aqTreino = useVrAq ? valorVR * params.aqTreinoVR : vencimento * normalizeAQPercent(params.aqTreinoPerc);
     const fc = isNoFunction(params.funcao, config) ? 0 : funcoes[params.funcao];
     const gratificacao = await specificGratificationFromBase(params, base);

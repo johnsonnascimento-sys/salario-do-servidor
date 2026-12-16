@@ -11,10 +11,11 @@
     "entry": "src/services/agency/engine/AgencyCalculationEngine.ts"
   },
   "configuration": {
-    "layers": ["global", "org"],
+    "layers": ["global", "power", "org"],
     "files": [
       "src/services/config/mapEffectiveConfig.ts",
-      "supabase/migrations/20261203155000_periculosidade_jmu.sql"
+      "supabase/migrations/20261203155000_periculosidade_jmu.sql",
+      "supabase/migrations/20261216200000_mpu_wave2_occupational_and_night_shift.sql"
     ]
   },
   "state": [

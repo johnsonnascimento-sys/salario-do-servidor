@@ -283,6 +283,13 @@ export const buildPresetHelpContent = (
               <p className="mt-2">Em se tratando de serviço extraordinário noturno, o acréscimo de 25% incide sobre a hora extra de 50% ou 100% diretamente no card de Horas Extras (art. 75, parágrafo único, da Lei nº 8.112/1990). Na JMU não há vedação expressa ao pagamento para ocupantes de FC ou CJ.</p>
               <p className="mt-2">Use Personalizar cálculo para ajustar o divisor mensal e a composição da base remuneratória. A parcela integra a base do Imposto de Renda e não sofre incidência de PSS.</p>
             </>
+          ) : caps.nightShiftHelp.normProfile === 'mpu' ? (
+            <>
+              <p className="mt-2">O serviço noturno, prestado entre 22 horas de um dia e 5 horas do dia seguinte, tem o valor-hora acrescido de 25%, computando-se cada hora como 52 minutos e 30 segundos, consideradas as frações de hora (art. 75 da Lei nº 8.112/1990). Em serviço extraordinário noturno, o acréscimo de 25% incide sobre a hora extra de 50% ou 100% no card de Horas Extras (art. 75, parágrafo único).</p>
+              <p className="mt-2">O divisor mensal segue a jornada da Portaria PGR/MPU nº 78/2019: 200h (40h semanais, regra geral), 150h (30h semanais, demais carreiras da saúde) ou 100h (20h semanais, médicos).</p>
+              <p className="mt-2">Ocupantes de cargo em comissão (CC/CNE) ou função de confiança (FC) submetem-se ao regime de integral dedicação ao serviço (art. 19, § 1º, da Lei nº 8.112/1990); confira o cabimento administrativo na unidade.</p>
+              <p className="mt-2">Use Personalizar cálculo para ajustar o divisor mensal e a composição da base remuneratória. A parcela integra a base do Imposto de Renda e não sofre incidência de PSS.</p>
+            </>
           ) : (
             <p className="mt-2">O serviço noturno entre 22h e 5h é remunerado com acréscimo de 25% e hora reduzida de 52m30s (art. 75 da Lei nº 8.112/1990), integrando a base do Imposto de Renda sem incidência de PSS.</p>
           )
@@ -305,6 +312,11 @@ export const buildPresetHelpContent = (
                 <p>Na CJF, a concessão depende do exercício e de laudo pericial e ato pertinentes, cessando ou podendo ser revista quando mudarem os riscos ou as condições de trabalho (Resolução CJF nº 4/2008).</p>
                 <p>Insalubridade e periculosidade não podem ser acumuladas na mesma competência: se houver direito a ambas, lance somente o adicional escolhido (art. 68, §§ 1º e 2º, da Lei nº 8.112/1990). O adicional não se incorpora aos proventos de aposentadoria.</p>
               </>
+            ) : caps.occupationalPay.dangerPayNormativeProfile === 'mpu' ? (
+              <>
+                <p>O adicional corresponde a 10% sobre o vencimento básico do cargo efetivo em Dados básicos (art. 12, II e § 3º, da Lei nº 8.270/1991), mediante laudo técnico pericial e ato de concessão.</p>
+                <p>Insalubridade, periculosidade, irradiação ionizante e raios X são inacumuláveis na mesma competência (art. 68, §§ 1º e 2º, da Lei nº 8.112/1990): se houver direito a mais de um, lance somente o adicional escolhido. Submete-se ao teto remuneratório constitucional (Resolução CNMP nº 10/2006, art. 4º) e não se incorpora aos proventos.</p>
+              </>
             ) : (
               <>
                 <p>Se houver direito a Insalubridade e Periculosidade na mesma competência, lance somente o adicional escolhido (art. 68, §§ 1º e 2º, da Lei nº 8.112/1990).</p>
@@ -321,6 +333,11 @@ export const buildPresetHelpContent = (
                 <p>Informe o grau ou a modalidade de Raios X/substâncias radioativas reconhecida em laudo e ato de concessão. Os percentuais são 5%, 10% ou 20% para os graus mínimo, médio ou máximo; para Raios X ou substâncias radioativas, 10%.</p>
                 <p>A base é o vencimento básico do cargo efetivo, mesmo durante FC/CJ. Para requisitado, considera-se o vencimento básico do cargo ou emprego de origem, limitado ao vencimento básico de referência do Analista Judiciário C13; para ocupante exclusivamente de cargo em comissão, usa-se essa referência C13.</p>
                 <p>A concessão depende do exercício e de laudo pericial e ato pertinentes. A parcela cessa ou pode ser revista quando mudarem os riscos ou as condições de trabalho. Insalubridade e periculosidade não podem ser acumuladas: se houver direito a ambas, escolha uma. A insalubridade não se incorpora aos proventos de aposentadoria.</p>
+              </>
+            ) : caps.occupationalPay.ionizingRadiationEnabled ? (
+              <>
+                <p>Informe a modalidade reconhecida em laudo técnico e ato de concessão: Insalubridade (5%, 10% ou 20%), Irradiação ionizante (5%, 10% ou 20% — Decreto nº 877/1993 c/c art. 12, § 1º, da Lei nº 8.270/1991) ou Trabalhos com raios X ou substâncias radioativas (10% — art. 12, § 2º, da Lei nº 8.270/1991), sobre o vencimento básico do cargo efetivo.</p>
+                <p>Insalubridade, periculosidade, irradiação ionizante e raios X são inacumuláveis na mesma competência (art. 68, § 1º, da Lei nº 8.112/1990): lance apenas o adicional escolhido. Sujeita-se ao teto remuneratório (Resolução CNMP nº 10/2006, art. 4º).</p>
               </>
             ) : (
               <p>Se também tiver direito à periculosidade, lance só o adicional escolhido.</p>

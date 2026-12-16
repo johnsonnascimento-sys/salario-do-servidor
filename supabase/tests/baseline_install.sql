@@ -87,6 +87,49 @@ BEGIN
 END;
 $mpu_wave1_assert$;
 
+DO $mpu_wave2_assert$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM public.global_config
+    WHERE config_key = 'occupational_pay' AND valid_to IS NULL
+      AND (config_value #>> '{versions,0,rates,ionizing_min}')::numeric = 5
+      AND (config_value #>> '{versions,0,rates,ionizing_med}')::numeric = 10
+      AND (config_value #>> '{versions,0,rates,ionizing_max}')::numeric = 20
+  ) OR NOT EXISTS (
+    SELECT 1 FROM public.power_config
+    WHERE power_name = 'MPU' AND config_key = 'occupational_ceiling' AND valid_to IS NULL
+      AND config_value #>> '{versions,0,source}' LIKE '%CNMP nº 10/2006%'
+  ) THEN
+    RAISE EXCEPTION 'Configurações de irradiação ionizante e teto ocupacional do MPU (Onda 2) devem estar ativas';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM public.org_config
+    WHERE org_slug = 'mpu' AND power_name = 'MPU'
+      AND configuration #> '{periculosidade_activation,enabled}' = 'true'::jsonb
+      AND configuration #> '{adicional_noturno,enabled}' = 'true'::jsonb
+      AND (configuration #>> '{adicional_noturno,rate}')::numeric = 0.25
+      AND (configuration #>> '{adicional_noturno,reduced_hour_minutes}')::numeric = 52.5
+      AND configuration #> '{adicional_noturno,apply_to_overtime}' = 'true'::jsonb
+      AND configuration #> '{org_capabilities,occupationalPay,ionizingRadiationEnabled}' = 'true'::jsonb
+      AND configuration #> '{org_capabilities,occupationalPay,inaccumulableOccupationalModalities}' = 'true'::jsonb
+      AND jsonb_array_length(configuration #> '{org_capabilities,overtime,weeklyHoursPresets}') = 3
+  ) OR (
+    SELECT count(*) FROM public.normative_acts
+    WHERE (
+      (lower(btrim(document->>'kind')) = 'decreto' AND document->>'number' = '877' AND document->>'year' = '1993')
+      OR (lower(btrim(document->>'issuer')) = 'cnmp' AND lower(btrim(document->>'kind')) = 'resolução' AND document->>'number' = '10' AND document->>'year' = '2006')
+    )
+    AND EXISTS (
+      SELECT 1 FROM jsonb_array_elements(document->'applications') app
+      WHERE app->>'org' = 'mpu' AND app->>'status' = 'implemented'
+    )
+  ) <> 2 THEN
+    RAISE EXCEPTION 'Habilitação de Onda 2 do MPU (periculosidade, adicional noturno, presets 78/2019 e normas 877/1993 e CNMP 10/2006) deve estar refletida no banco';
+  END IF;
+END;
+$mpu_wave2_assert$;
+
 INSERT INTO public.global_config (config_key, config_value, valid_from)
 VALUES ('baseline_install_test', '{}', '2000-01-01');
 SET LOCAL ROLE authenticated;

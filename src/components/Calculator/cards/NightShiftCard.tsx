@@ -64,11 +64,11 @@ export const NightShiftCard: React.FC<NightShiftCardProps> = ({
             divisor: preset.divisor,
             label: preset.shortLabel ?? preset.label,
         }));
-        if (!list.some((item) => item.hours === 40)) {
+        if (defaultJornada !== 40 && !list.some((item) => item.hours === 40)) {
             list.splice(1, 0, { hours: 40, divisor: 200, label: '40h semanais (Divisor 200)' });
         }
         return list;
-    }, [overtimeCaps.weeklyHoursPresets]);
+    }, [overtimeCaps.weeklyHoursPresets, defaultJornada]);
 
     const baseItems = calculated?.composicaoBase ?? [];
     const grossTotal = calculated?.valorBruto ?? 0;
@@ -80,11 +80,8 @@ export const NightShiftCard: React.FC<NightShiftCardProps> = ({
     );
 
     const isStandardPreset = (hours?: number, div?: number): string | null => {
-        if (hours === 40 && div === 200) return '40';
-        if (hours === 35 && div === 175) return '35';
-        if (hours === 30 && div === 150) return '30';
-        if (hours === 20 && div === 100) return '20';
-        return null;
+        const matched = nightShiftPresets.find((preset) => preset.hours === hours && preset.divisor === div);
+        return matched ? String(matched.hours) : null;
     };
 
     const getJornadaOption = (): string => {
@@ -104,14 +101,9 @@ export const NightShiftCard: React.FC<NightShiftCardProps> = ({
     const selectedOption = getJornadaOption();
 
     const handleJornadaChange = (option: string) => {
-        if (option === '40') {
-            updateEntry(entry.id, { jornadaSemanal: 40, divisor: 200, jornadaPersonalizada: false });
-        } else if (option === '35') {
-            updateEntry(entry.id, { jornadaSemanal: 35, divisor: 175, jornadaPersonalizada: false });
-        } else if (option === '30') {
-            updateEntry(entry.id, { jornadaSemanal: 30, divisor: 150, jornadaPersonalizada: false });
-        } else if (option === '20') {
-            updateEntry(entry.id, { jornadaSemanal: 20, divisor: 100, jornadaPersonalizada: false });
+        const matched = nightShiftPresets.find((preset) => String(preset.hours) === option);
+        if (matched) {
+            updateEntry(entry.id, { jornadaSemanal: matched.hours, divisor: matched.divisor, jornadaPersonalizada: false });
         } else {
             updateEntry(entry.id, { jornadaPersonalizada: true });
         }
