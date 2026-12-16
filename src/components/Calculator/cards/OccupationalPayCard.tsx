@@ -3,6 +3,7 @@ import React from 'react';
 import type { CalculatorState, CourtConfig } from '../../../types';
 import type { OccupationalPayEntry, OccupationalPayInput, OccupationalTax } from '../../../types/occupationalPay';
 import { buildOccupationalComposicaoBase, hasActiveOccupationalThirteenthReference, OCCUPATIONAL_LABELS, occupationalConfirmationKey, occupationalPeriodicReferenceKey, occupationalRraKey, usesCjfOccupationalRule } from '../../../services/agency/engine/modules/occupationalPayCalculations';
+import { resolveOrgCapabilities } from '../../../services/config/orgCapabilities';
 import { OccupationalBaseCustomizer, OccupationalBaseCustomizerButton } from './OccupationalBaseCustomizer';
 import { toReferenceMonthIndex } from '../referenceDateUtils';
 import { IrEaCompetencias } from '../IrEaCompetencias';
@@ -37,6 +38,7 @@ export function OccupationalPayCard({ state, inputState = state, update, entryId
     const [open, setOpen] = React.useState(tax !== 'mensal');
     const [draft, setDraft] = React.useState<Record<string, boolean> | null>(null);
     const cjf = usesCjfOccupationalRule(courtConfig);
+    const { occupationalPay: occCaps } = resolveOrgCapabilities(courtConfig);
     const profile = state.commissionProfile;
     const requisitioned = cjf && profile?.kind === 'external';
     const autoBasicSalary = !profile && careerBasicSalary !== undefined && careerBasicSalary > 0 ? careerBasicSalary : undefined;
@@ -64,6 +66,10 @@ export function OccupationalPayCard({ state, inputState = state, update, entryId
         : buildOccupationalComposicaoBase(
             {
                 agencyConfig: courtConfig,
+                cargo: state.cargo,
+                padrao: state.padrao,
+                periodo: state.periodo,
+                performancePoints: state.performancePoints,
                 funcao: state.funcao,
                 aqTituloPerc: state.aqTituloPerc,
                 aqTituloVR: state.aqTituloVR,
@@ -95,6 +101,13 @@ export function OccupationalPayCard({ state, inputState = state, update, entryId
                     <option value="medium">{OCCUPATIONAL_LABELS.medium}</option>
                     <option value="maximum">{OCCUPATIONAL_LABELS.maximum}</option>
                 </optgroup>
+                {occCaps.ionizingRadiationEnabled && (
+                    <optgroup label="Irradiação ionizante (Decreto nº 877/1993)">
+                        <option value="ionizing_min">{OCCUPATIONAL_LABELS.ionizing_min}</option>
+                        <option value="ionizing_med">{OCCUPATIONAL_LABELS.ionizing_med}</option>
+                        <option value="ionizing_max">{OCCUPATIONAL_LABELS.ionizing_max}</option>
+                    </optgroup>
+                )}
                 <option value="xray">{OCCUPATIONAL_LABELS.xray}</option>
             </select>
         </div>

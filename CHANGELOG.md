@@ -1,3 +1,16 @@
+## Onda 2 MPU — Adicionais Ocupacionais, Irradiação Ionizante e Adicional Noturno — 16/12/2026
+
+- **Adicionais ocupacionais com cobertura desde `02/2025`:**
+  - Adicionadas em `global_config.occupational_pay` as alíquotas de **Irradiação Ionizante** (`5%`, `10%` e `20%` — `ionizing_min`, `ionizing_med`, `ionizing_max`) conforme o **Decreto nº 877/1993** c/c art. 12, § 1º, da **Lei nº 8.270/1991**, habilitadas declarativamente para o MPU via `org_capabilities.occupationalPay.ionizingRadiationEnabled: true` e exibidas em `OccupationalPayCard`.
+  - Habilitada **Periculosidade** (`10%`, `periculosidade_activation.enabled: true`) no MPU sobre o vencimento básico do cargo efetivo (art. 12, II e § 3º, da **Lei nº 8.270/1991**), com referência de teto em `power_config('MPU').occupational_ceiling` (mapeado em `mapEffectiveConfigToCourtConfig`) conforme art. 4º da **Resolução CNMP nº 10/2006**.
+  - Implementada **inacumulabilidade estrita** por capacidade declarativa (`org_capabilities.occupationalPay.inaccumulableOccupationalModalities: true`) no MPU entre insalubridade, periculosidade, irradiação ionizante e trabalhos com raios X na mesma competência de origem e frente a rubricas manuais identificáveis (art. 68, §§ 1º e 2º, da **Lei nº 8.112/1990**), mantendo o comportamento existente da JMU e do CJF.
+- **Adicional Noturno e Hora Extra Noturna (`02/2025`+):**
+  - Habilitado `adicional_noturno` (`+25%`, hora reduzida de `52m30s`, `apply_to_overtime: true`, `block_for_commissioned: true`) para o MPU nos termos do art. 75, caput e parágrafo único, e art. 19, § 1º, da **Lei nº 8.112/1990**, integrado aos divisores regulamentares da **Portaria PGR/MPU nº 78/2019** (`200h`/40h regra geral, `150h`/30h saúde e `100h`/20h médicos) em `NightShiftCard`, `OvertimeCard` e ajudas normativas (`presetInstanceHelp.tsx`).
+- **Consistência de AQ e Gratificação de Perícia:**
+  - Aplicada a guarda `isAqTitleAllowedForCareer` em `pensionContext.ts` (evitando cômputo de AQ de graduação 5% na base de PSS/Funpresp/IRRF de Analista do MPU, **Portaria PGR/MPU nº 52/2024**, art. 6º) e em `buildOccupationalComposicaoBase` junto com `isSpecificGratificationAllowedForCareer` (**Portaria PGR/MPU nº 90/2019**).
+- **Banco de dados e `/admin/normas`:**
+  - Criada e aplicada a migration incremental `supabase/migrations/20261216200000_mpu_wave2_occupational_and_night_shift.sql`, atualizado `supabase/catalogs/mpu/mpu.json`, `supabase/tests/baseline_install.sql`, e registradas as fichas do **Decreto nº 877/1993** e da **Resolução CNMP nº 10/2006** além dos vínculos da **Lei nº 8.112/1990**, **Lei nº 8.270/1991** e **Portaria PGR/MPU nº 78/2019**.
+
 ## Onda 1 MPU — Precisão, CNE, Elegibilidade e Catálogo Normativo — 16/12/2026
 
 - **Precisão de centavos e inclusão de CNE (competências `07/2026`+ e projeções `2027`/`2028`):**

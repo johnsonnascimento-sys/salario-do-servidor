@@ -8,6 +8,7 @@ export type DiariasAutoridadeAssistida =
 export type DailiesEmbarkationMode = 'selector' | 'segments';
 
 export type NormativeProfileId = 'stm' | 'cjf' | 'generic';
+export type NightShiftNormProfileId = NormativeProfileId | 'mpu';
 
 export type AqMode = 'pju_vr_transition' | 'percentage';
 export type AqNormativeProfileId = 'pju' | 'mpu' | 'generic';
@@ -80,7 +81,7 @@ export interface OvertimeCapabilitiesConfig {
 }
 
 export interface NightShiftHelpCapabilitiesConfig {
-  normProfile?: NormativeProfileId;
+  normProfile?: NightShiftNormProfileId;
   commissionBlockTitle?: string;
   commissionBlockMessage?: string;
 }
@@ -109,7 +110,9 @@ export interface SpecialCompensationCapabilitiesConfig {
 export interface OccupationalPayCapabilitiesConfig {
   usesCjfCommissionReference?: boolean;
   insalubridadeNormBadge?: string;
-  dangerPayNormativeProfile?: 'cjf' | 'generic';
+  dangerPayNormativeProfile?: 'cjf' | 'mpu' | 'generic';
+  ionizingRadiationEnabled?: boolean;
+  inaccumulableOccupationalModalities?: boolean;
 }
 
 export interface GeccCapabilitiesConfig {
@@ -177,7 +180,7 @@ export interface ResolvedOrgCapabilities {
     customWeeklyHoursLabel: string;
   };
   nightShiftHelp: {
-    normProfile: NormativeProfileId;
+    normProfile: NightShiftNormProfileId;
     commissionBlockTitle: string;
     commissionBlockMessage: string;
   };
@@ -203,7 +206,9 @@ export interface ResolvedOrgCapabilities {
   occupationalPay: {
     usesCjfCommissionReference: boolean;
     insalubridadeNormBadge: string;
-    dangerPayNormativeProfile: 'cjf' | 'generic';
+    dangerPayNormativeProfile: 'cjf' | 'mpu' | 'generic';
+    ionizingRadiationEnabled: boolean;
+    inaccumulableOccupationalModalities: boolean;
   };
   gecc: {
     normativeProfile: NormativeProfileId;

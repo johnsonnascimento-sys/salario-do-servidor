@@ -1,7 +1,7 @@
 # Plano Consolidado de Evolução da Calculadora do MPU (5 Ondas)
 
 > **Data:** 16 de dezembro de 2026  
-> **Branch ativa:** `feat/mpu-onda1-precisao-elegibilidade-normas` (PR [#55](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/55))  
+> **Branch ativa:** `feat/mpu-onda2-adicionais-ocupacionais-noturno` (Onda 1 concluída e integrada no PR [#55](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/55))  
 > **Banco Supabase (produção):** projeto `govzmfpwrbsmqgzjtfmt`  
 > **Fontes consolidadas:** dossiê original (`Normas_Servidores_MPU_2026.md`, incl. Anexo editorial de 16/12/2026), documento de referência [Google Docs](https://docs.google.com/document/d/1Bi_BTkYonThWGCY0BLfcrO0tkNnsbIUgtq_jyBZocU8/edit) e auditoria do PR #55.
 
@@ -66,13 +66,13 @@ flowchart LR
 
 ---
 
-## Onda 2 — Adicionais Ocupacionais e Adicional Noturno
+## Onda 2 — Adicionais Ocupacionais e Adicional Noturno (Concluída em 16/12/2026)
 
-- **Escopo funcional e normativo:**
-  - Modelagem data-driven de adicionais de **Insalubridade** (graus mínimo, médio e máximo), **Periculosidade** e **Irradiação Ionizante / Raio-X**, com regras de **inacumulabilidade** entre os adicionais ocupacionais conforme configuração do órgão.
-  - Revisão e consolidação das faixas horárias e fator de redução/acréscimo do **Adicional Noturno** integrando os divisores corretos por carreira/jornada (`200`, `150`, `100`) definidos na `Portaria PGR/MPU nº 78/2019`.
-  - Garantia de incidência/não incidência correta de AQ e rubricas sobre hora extra e adicional noturno, além de reflexos em IRPF/PSS quando aplicáveis.
-- **Migration prevista:**
+- **Escopo funcional e normativo implementado:**
+  - Modelagem data-driven de adicionais de **Insalubridade** (5%, 10% e 20%), **Periculosidade** (10%), **Irradiação Ionizante** (5%, 10% e 20%, `Decreto nº 877/1993` c/c `Lei nº 8.270/1991`, art. 12, § 1º) e **Raios X / Substâncias Radioativas** (10%), com **inacumulabilidade estrita** (`org_capabilities.occupationalPay.inaccumulableOccupationalModalities: true`, `Lei nº 8.112/1990`, art. 68, § 1º) e registro de teto em `power_config('MPU').occupational_ceiling` (`Resolução CNMP nº 10/2006`, art. 4º).
+  - Habilitação do **Adicional Noturno** ordinário e da **Hora Extra Noturna** (`adicional_noturno`) com acréscimo de 25%, hora reduzida de 52m30s, divisores parametrizados da `Portaria PGR/MPU nº 78/2019` (`200`, `150`, `100`) e aviso de dedicação integral para FC/CC/CNE (`Lei nº 8.112/1990`, art. 19, § 1º).
+  - Consistência da guarda de AQ de graduação (5%) para Analista no contexto previdenciário (`pensionContext.ts`) e na composição personalizável de adicionais ocupacionais (`buildOccupationalComposicaoBase`), além da guarda de Gratificação de Perícia para Técnico.
+- **Migration aplicada:**
   - `supabase/migrations/20261216200000_mpu_wave2_occupational_and_night_shift.sql`
 
 ---

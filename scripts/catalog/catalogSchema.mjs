@@ -72,8 +72,9 @@ export const ALLOWED_ORG_CAPABILITY_SECTIONS = [
 
 const ALLOWED_EMBARKATION_MODES = ['selector', 'segments'];
 const ALLOWED_NORM_PROFILES = ['stm', 'cjf', 'generic'];
+const ALLOWED_NIGHT_SHIFT_NORM_PROFILES = ['stm', 'cjf', 'mpu', 'generic'];
 const ALLOWED_BENEFITS_NORM_PROFILES = ['stm', 'cjf', 'pju_generic', 'mpu', 'generic'];
-const ALLOWED_DANGER_PAY_NORM_PROFILES = ['cjf', 'generic'];
+const ALLOWED_DANGER_PAY_NORM_PROFILES = ['cjf', 'mpu', 'generic'];
 const ALLOWED_ATS_HELP_VARIANTS = ['jmu-cjf'];
 const ALLOWED_AQ_MODES = ['pju_vr_transition', 'percentage'];
 const ALLOWED_CAREER_NORM_PROFILES = ['pju', 'mpu', 'generic'];
@@ -207,7 +208,7 @@ export function validateOrgCapabilities(capabilities, label = 'configuration.org
       validateEnumField(
         capabilities.nightShiftHelp,
         'normProfile',
-        ALLOWED_NORM_PROFILES,
+        ALLOWED_NIGHT_SHIFT_NORM_PROFILES,
         `${label}.nightShiftHelp`,
         errors
       );
@@ -264,6 +265,18 @@ export function validateOrgCapabilities(capabilities, label = 'configuration.org
         capabilities.occupationalPay,
         'dangerPayNormativeProfile',
         ALLOWED_DANGER_PAY_NORM_PROFILES,
+        `${label}.occupationalPay`,
+        errors
+      );
+      validateBooleanField(
+        capabilities.occupationalPay,
+        'ionizingRadiationEnabled',
+        `${label}.occupationalPay`,
+        errors
+      );
+      validateBooleanField(
+        capabilities.occupationalPay,
+        'inaccumulableOccupationalModalities',
         `${label}.occupationalPay`,
         errors
       );

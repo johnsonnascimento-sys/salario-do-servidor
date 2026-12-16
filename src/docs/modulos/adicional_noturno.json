@@ -15,7 +15,8 @@
     "files": [
       "src/services/config/mapEffectiveConfig.ts",
       "supabase/migrations/20261203180500_adicional_noturno_cjf.sql",
-      "supabase/migrations/20261203191500_adicional_noturno_jmu.sql"
+      "supabase/migrations/20261203191500_adicional_noturno_jmu.sql",
+      "supabase/migrations/20261216200000_mpu_wave2_occupational_and_night_shift.sql"
     ]
   },
   "state": [

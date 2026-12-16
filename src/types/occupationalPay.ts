@@ -1,4 +1,4 @@
-export type OccupationalModality = 'minimum' | 'medium' | 'maximum' | 'xray' | 'danger' | 'hardship';
+export type OccupationalModality = 'minimum' | 'medium' | 'maximum' | 'xray' | 'ionizing_min' | 'ionizing_med' | 'ionizing_max' | 'danger' | 'hardship';
 export type OccupationalTax = 'mensal' | 'rra' | 'excluir';
 export type OccupationalLink = 'effective' | 'external' | 'exclusive_cj';
 
@@ -38,9 +38,13 @@ export interface OccupationalPeriod {
     source: string;
 }
 
-export interface FederalOccupationalConfig<Modality extends OccupationalModality = Exclude<OccupationalModality, 'danger' | 'hardship'>> {
+export type FederalOccupationalBaseModality = 'minimum' | 'medium' | 'maximum' | 'xray';
+export type FederalIonizingModality = 'ionizing_min' | 'ionizing_med' | 'ionizing_max';
+
+export interface FederalOccupationalConfig<Modality extends OccupationalModality = FederalOccupationalBaseModality> {
     versions: Array<OccupationalPeriod & {
-        rates: Record<Modality, number>;
+        rates: Record<Modality, number> & Partial<Record<FederalIonizingModality, number>>;
+        ionizingSource?: string;
         pss: false;
         pssSource: string;
         incomeTaxSource: string;
@@ -66,7 +70,7 @@ export type OccupationalPayMemory = { status: 'pending'; entryId?: string; reaso
         entryId?: string;
         months: OccupationalPayMonth[];
         modality: OccupationalModality;
-        code: 'insalubridade' | 'raiosX' | 'periculosidade' | 'penosidade';
+        code: 'insalubridade' | 'raiosX' | 'irradiacaoIonizante' | 'periculosidade' | 'penosidade';
         label: string;
         competence: string;
         link: OccupationalLink;

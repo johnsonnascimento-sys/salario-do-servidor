@@ -4,7 +4,7 @@ import type { ExternalCommissionProfile } from '../../../../types/commissionProf
 import type { OccupationalCompositionItem, OccupationalModality, OccupationalPayEntry, OccupationalPayInput, OccupationalPayMemory, OccupationalPayMonth } from '../../../../types/occupationalPay';
 import type { IAgencyCalculationParams } from '../types';
 import { resolveMonth, validCompetence } from '../../../config/monthlyRule';
-import { resolveOrgCapabilities } from '../../../config/orgCapabilities';
+import { resolveOrgCapabilities, isVrAqPeriod, isAqTitleAllowedForCareer, isSpecificGratificationAllowedForCareer } from '../../../config/orgCapabilities';
 import { normalizeAQPercent } from './baseCalculations';
 import { calculateSecondaryGratification } from '../remunerationModel';
 import { getSpecificGratificationRate, isActiveSpecificGratification } from '../../../../utils/gratificationSelection';
@@ -15,9 +15,22 @@ export const occupationalRraKey = (entryId?: string) => entryId && entryId !== '
 export const OCCUPATIONAL_LABELS: Record<OccupationalModality, string> = {
     minimum: 'Grau mínimo', medium: 'Grau médio', maximum: 'Grau máximo',
     xray: 'Trabalhos com raios X ou substâncias radioativas',
+    ionizing_min: 'Irradiação ionizante — 5%',
+    ionizing_med: 'Irradiação ionizante — 10%',
+    ionizing_max: 'Irradiação ionizante — 20%',
     danger: 'Adicional de periculosidade',
     hardship: 'Adicional de atividade penosa',
 };
+
+const isIonizingModality = (modality: OccupationalModality | ''): boolean =>
+    modality === 'ionizing_min' || modality === 'ionizing_med' || modality === 'ionizing_max';
+
+const isInaccumulableOccupational = (modality: OccupationalModality | ''): boolean =>
+    modality === 'minimum' || modality === 'medium' || modality === 'maximum'
+    || modality === 'xray' || modality === 'danger' || isIonizingModality(modality);
+
+const entryCompetences = (entry: OccupationalPayInput, competence: string): string[] =>
+    entry.competenciasEA?.length ? entry.competenciasEA : [competence];
 
 export const isDangerPayEnabled = (config?: Pick<CourtConfig, 'dangerPayEnabled' | 'federalDangerPay'>) =>
     config?.dangerPayEnabled === true && Boolean(config.federalDangerPay?.versions?.length);
@@ -75,15 +88,22 @@ export function occupationalPeriodicReferenceKey(competence: string, orgSlug: st
 }
 
 export function buildOccupationalComposicaoBase(
-    params: Pick<IAgencyCalculationParams, 'agencyConfig' | 'funcao' | 'aqTituloPerc' | 'aqTituloVR' | 'aqTreinoPerc' | 'aqTreinoVR' | 'gratEspecificaTipo' | 'abonoPermanencia' | 'rubricasExtras' | 'specificCreditAmounts'> & Partial<Pick<IAgencyCalculationParams, 'cargo' | 'padrao' | 'performancePoints'>>,
+    params: Pick<IAgencyCalculationParams, 'agencyConfig' | 'funcao' | 'aqTituloPerc' | 'aqTituloVR' | 'aqTreinoPerc' | 'aqTreinoVR' | 'gratEspecificaTipo' | 'abonoPermanencia' | 'rubricasExtras' | 'specificCreditAmounts'> & Partial<Pick<IAgencyCalculationParams, 'cargo' | 'padrao' | 'periodo' | 'performancePoints'>>,
     basicSalary: number,
     composicaoBase?: Record<string, boolean>,
 ): OccupationalCompositionItem[] {
     const config = params.agencyConfig as (CourtConfig & { funcoes?: Record<string, number>; aq_rules?: { valor_vr?: number }; payrollRules?: { gajRate?: number; specificGratificationRate?: number } }) | undefined;
+    const caps = resolveOrgCapabilities(config);
+    const cargo = params.cargo ?? '';
+    const specificGratificationAllowed = isSpecificGratificationAllowedForCareer(
+        caps.specificGratification.normativeProfile,
+        cargo,
+        params.gratEspecificaTipo,
+    );
     const specificGratificationRate = getSpecificGratificationRate(params.gratEspecificaTipo, config);
     const baseVencimento = Number.isFinite(basicSalary) ? Math.max(0, basicSalary) : 0;
     const secondary = calculateSecondaryGratification(
-        { cargo: params.cargo ?? '', padrao: params.padrao ?? '', performancePoints: params.performancePoints },
+        { cargo, padrao: params.padrao ?? '', performancePoints: params.performancePoints },
         baseVencimento,
         config,
         { fallbackGajRate: 1.4 },
@@ -92,10 +112,14 @@ export function buildOccupationalComposicaoBase(
     const funcoes = config?.funcoes || {};
     const funcaoValor = params.funcao && params.funcao !== 'sem' && params.funcao !== 'none' ? (funcoes[params.funcao] || 0) : 0;
     const valorVR = config?.aq_rules?.valor_vr || 0;
-    const aqVR = valorVR > 0 && ((params.aqTituloVR ?? 0) > 0 || (params.aqTreinoVR ?? 0) > 0);
-    const aqTituloVal = aqVR ? valorVR * (params.aqTituloVR ?? 0) : baseVencimento * normalizeAQPercent(params.aqTituloPerc ?? 0);
+    const useVrAq = isVrAqPeriod(params.periodo ?? 0, config);
+    const aqVR = useVrAq && valorVR > 0 && ((params.aqTituloVR ?? 0) > 0 || (params.aqTreinoVR ?? 0) > 0);
+    const aqTituloAllowed = isAqTitleAllowedForCareer(caps.aq.normativeProfile, cargo, params.aqTituloPerc);
+    const aqTituloVal = aqVR
+        ? valorVR * (params.aqTituloVR ?? 0)
+        : (aqTituloAllowed ? baseVencimento * normalizeAQPercent(params.aqTituloPerc ?? 0) : 0);
     const aqTreinoVal = aqVR ? valorVR * (params.aqTreinoVR ?? 0) : baseVencimento * normalizeAQPercent(params.aqTreinoPerc ?? 0);
-    const gratVal = isActiveSpecificGratification(params.gratEspecificaTipo)
+    const gratVal = specificGratificationAllowed && isActiveSpecificGratification(params.gratEspecificaTipo)
         ? baseVencimento * specificGratificationRate
         : 0;
     const abonoVal = params.abonoPermanencia ?? 0;
@@ -134,9 +158,12 @@ export function calculateOccupationalPay(params: IAgencyCalculationParams): Occu
         return pending('Informe a competência e o grau ou a modalidade reconhecidos no ato de concessão.');
     }
     const cjf = usesCjfOccupationalRule(config);
+    const occCaps = resolveOrgCapabilities(config).occupationalPay;
+    const strictInaccumulable = occCaps.inaccumulableOccupationalModalities;
     const link = params.commissionProfile?.kind ?? 'effective';
     const danger = modality === 'danger';
     const hardship = modality === 'hardship';
+    const ionizing = isIonizingModality(modality);
     if (danger) {
         if (!isDangerPayEnabled(config) || link !== 'effective') {
             return pending('A periculosidade está disponível somente para servidores efetivos dos órgãos habilitados.');
@@ -188,18 +215,25 @@ export function calculateOccupationalPay(params: IAgencyCalculationParams): Occu
         ? occupationalConfirmationKey(confirmationEntries, competence, config, params.commissionProfile)
         : undefined;
 
-    const code = danger ? 'periculosidade' : hardship ? 'penosidade' : modality === 'xray' ? 'raiosX' : 'insalubridade';
+    const code = danger ? 'periculosidade' : hardship ? 'penosidade' : modality === 'xray' ? 'raiosX' : ionizing ? 'irradiacaoIonizante' : 'insalubridade';
     const duplicate = params.rubricasExtras?.some(rubric => {
         if (rubric.tipo !== 'C' || !(rubric.valor > 0)) return false;
         const name = rubric.descricao.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
         const knownCode = rubric.pensionRubricId?.toLowerCase();
+        if (strictInaccumulable && isInaccumulableOccupational(modality)) {
+            return /insalubridade|periculosidade|irradiac[aã]o\s*ionizante|radiac[aã]o\s*ionizante|raios?\s*[- ]?x|substancias radioativas/.test(name)
+                || knownCode === 'insalubridade' || knownCode === 'periculosidade' || knownCode === 'raiosx' || knownCode === 'irradiacaoionizante';
+        }
         if (code === 'raiosX') return /raios?\s*[- ]?x|substancias radioativas/.test(name) || knownCode === 'raiosx';
+        if (code === 'irradiacaoIonizante') return /irradiac[aã]o\s*ionizante|radiac[aã]o\s*ionizante/.test(name) || knownCode === 'irradiacaoionizante';
         if (code === 'penosidade') return /penosidade|atividade penosa/.test(name) || knownCode === 'penosidade';
         return /insalubridade|periculosidade/.test(name) || knownCode === 'insalubridade' || knownCode === 'periculosidade';
     });
     if (duplicate) return pending(code === 'penosidade'
         ? 'Revise a rubrica manual antes de calcular. O adicional de atividade penosa deve ser lançado uma única vez.'
-        : 'Revise a rubrica manual antes de calcular. Insalubridade e periculosidade são inacumuláveis e o mesmo crédito deve ser lançado uma única vez.');
+        : strictInaccumulable
+            ? 'Revise a rubrica manual antes de calcular. Insalubridade, periculosidade, irradiação ionizante e raios X são inacumuláveis (Lei nº 8.112/1990, art. 68, § 1º) e o mesmo crédito deve ser lançado uma única vez.'
+            : 'Revise a rubrica manual antes de calcular. Insalubridade e periculosidade são inacumuláveis e o mesmo crédito deve ser lançado uma única vez.');
 
     const lookupRule = (month: string) => danger
         ? resolveMonth(config?.federalDangerPay?.versions, month)
@@ -266,7 +300,9 @@ export function calculateOccupationalPay(params: IAgencyCalculationParams): Occu
         const base = (vencimentoSelected ? vencimentoMonth : 0) + extraBase;
         const amount = round(base * percentage / 100);
         if (!positive(amount)) return pending('O valor do adicional precisa ser maior que zero após o arredondamento.');
-        months.push({ competence: month, base, percentage, amount, federalSource: federal.source, cjfSource: cjfRule?.source,
+        months.push({ competence: month, base, percentage, amount,
+            federalSource: ionizing && federal.ionizingSource ? federal.ionizingSource : federal.source,
+            cjfSource: cjfRule?.source,
             salaryReference: reference && { amount: reference.amount, source: reference.source }, pssSource: federal.pssSource });
     }
     const amount = round(months.reduce((sum, month) => sum + month.amount, 0));
@@ -276,7 +312,8 @@ export function calculateOccupationalPay(params: IAgencyCalculationParams): Occu
     return {
         status: 'ready', modality: modality as OccupationalModality, code, competence, link, inputBase, months,
         label: danger ? OCCUPATIONAL_LABELS.danger : hardship ? OCCUPATIONAL_LABELS.hardship : code === 'raiosX'
-            ? 'Gratificação por trabalhos com raios X ou substâncias radioativas' : 'Adicional de insalubridade',
+            ? 'Gratificação por trabalhos com raios X ou substâncias radioativas'
+            : code === 'irradiacaoIonizante' ? 'Adicional de irradiação ionizante' : 'Adicional de insalubridade',
         amount, tax,
         incomeTaxSource: paymentRule.incomeTaxSource, funprespSource: funpresp ? paymentRule.funprespSource : undefined,
         funprespOption,
@@ -290,16 +327,27 @@ export function calculateOccupationalPayEntries(params: IAgencyCalculationParams
     const entries: OccupationalPayEntry[] = Array.isArray(params.occupationalPayEntries)
         ? params.occupationalPayEntries
         : params.occupationalPay ? [{ ...params.occupationalPay, id: 'occupational-legacy' }] : [];
+    const strictInaccumulable = resolveOrgCapabilities(params.agencyConfig).occupationalPay.inaccumulableOccupationalModalities;
+    const competence = params.competencia ?? '';
     return entries.flatMap(entry => {
         if (entry.modality === 'danger') {
             const duplicates = entries.filter(other => other.modality === 'danger').length > 1;
             const overlappingUnhealthy = entries.some(other =>
                 (other.modality === 'minimum' || other.modality === 'medium' || other.modality === 'maximum') &&
-                (!other.competenciasEA?.length || other.competenciasEA.includes(params.competencia ?? '')));
+                (!other.competenciasEA?.length || other.competenciasEA.includes(competence)));
             if (duplicates || overlappingUnhealthy) {
                 return [{ ...pending(duplicates
                     ? 'Mantenha apenas um lançamento de periculosidade na competência da folha.'
                     : 'Escolha insalubridade ou periculosidade para a mesma competência de origem.'), entryId: entry.id }];
+            }
+        }
+        if (strictInaccumulable && isInaccumulableOccupational(entry.modality)) {
+            const entryMonths = new Set(entryCompetences(entry, competence));
+            const conflicting = entries.some(other =>
+                other !== entry && isInaccumulableOccupational(other.modality) &&
+                entryCompetences(other, competence).some(month => entryMonths.has(month)));
+            if (conflicting) {
+                return [{ ...pending('Insalubridade, periculosidade, irradiação ionizante e raios X são inacumuláveis na mesma competência de origem (Lei nº 8.112/1990, art. 68, § 1º). Mantenha apenas o adicional escolhido.'), entryId: entry.id }];
             }
         }
         if (entry.modality === 'hardship' && entries.filter(other => other.modality === 'hardship').length > 1) {

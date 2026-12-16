@@ -142,6 +142,7 @@ export interface PowerConfig {
     cjf_occupational_pay?: CjfOccupationalConfig;
     analyst_c13_salary?: AnalystC13SalaryConfig;
     pju_occupational_ceiling?: { versions: OccupationalPeriod[] };
+    occupational_ceiling?: { versions: OccupationalPeriod[] };
     gecc_rules?: GeccConfig;
     birth_allowance_rules?: BirthAllowanceConfig;
     abate_teto_rules?: AbateTetoRules;

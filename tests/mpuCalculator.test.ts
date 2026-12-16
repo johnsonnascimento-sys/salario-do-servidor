@@ -21,6 +21,53 @@ const mpuSheet = JSON.parse(
 
 const GLOBAL_FIXTURE = {
   dependent_deduction: 189.59,
+  occupational_pay: {
+    versions: [
+      {
+        valid_from: '2025-02-01',
+        valid_to: null,
+        rates: {
+          minimum: 5,
+          medium: 10,
+          maximum: 20,
+          xray: 10,
+          ionizing_min: 5,
+          ionizing_med: 10,
+          ionizing_max: 20,
+        },
+        source: 'Lei nº 8.270/1991, art. 12, I e §§ 2º e 3º',
+        ionizingSource: 'Lei nº 8.270/1991, art. 12, § 1º; Decreto nº 877/1993',
+        pss: false as const,
+        pssSource: 'Lei nº 10.887/2004, art. 4º, § 1º, VII e XXII',
+        incomeTaxSource: 'Decreto nº 9.580/2018, art. 36; Lei nº 7.713/1988, art. 12-A',
+        funprespSource: 'Lei nº 12.618/2012, art. 16, § 1º',
+      },
+    ],
+  },
+  periculosidade_pay: {
+    versions: [
+      {
+        valid_from: '2025-02-01',
+        valid_to: null,
+        rates: { danger: 10 },
+        source: 'Lei nº 8.270/1991, art. 12, II e § 3º',
+        pss: false as const,
+        pssSource: 'Lei nº 10.887/2004, art. 4º, § 1º, VII e § 2º, I',
+        incomeTaxSource: 'Decreto nº 9.580/2018, art. 36',
+        funprespSource: 'Lei nº 12.618/2012, art. 16, § 1º',
+      },
+    ],
+  },
+  constitutional_ceiling_reference: {
+    versions: [
+      {
+        valid_from: '2025-02-01',
+        valid_to: null,
+        amount: 46366.19,
+        source: 'https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14520.htm',
+      },
+    ],
+  },
   pss_tables: {
     '2025': {
       ceiling: 8157.41,
@@ -52,6 +99,11 @@ const GLOBAL_FIXTURE = {
   ir_deduction: {
     '2025_maio': {
       deduction: 908.73,
+      valid_from: '2025-05-01',
+      valid_to: null,
+      reference: 'Tabela IRRF vigente (teste MPU)',
+      rra: { reductionApplicable: false, deductDependents: false, deductComplementaryPension: false },
+      payroll: { simplifiedDeduction: 0, reductionApplicable: false },
       brackets: [
         { min: 0, max: 2259.2, rate: 0, deduction: 0 },
         { min: 2259.21, max: 2826.65, rate: 0.075, deduction: 169.44 },
@@ -112,6 +164,17 @@ const buildMpuCourtConfig = (): CourtConfig => {
       '3': { date: '2028-07-01', percentage: 0.08, status: 'vetoed', vetoed: true, veto_reference: 'Veto nº 17/2026' },
     },
     specific_gratification_rates: { gas_pesquisa: 0.25 },
+    occupational_ceiling: {
+      versions: [
+        {
+          valid_from: '2025-02-01',
+          valid_to: null,
+          source: 'Resolução CNMP nº 10/2006, art. 4º',
+        },
+      ],
+    },
+    periculosidade_activation: mpuSheet.configuration.periculosidade_activation,
+    adicional_noturno: mpuSheet.configuration.adicional_noturno,
     payroll_rules: {
       gaj_rate: 1.4,
       specific_gratification_rate: 0.35,
@@ -410,5 +473,184 @@ const pjuBase = await engine.calculateTotal(mapStateToAgencyParams(hydrateCalcul
   aqTreinoVR: 0.6,
 }), 'pju-geral', pjuConfig));
 assert.ok((pjuBase.breakdown.aqTitulo ?? 0) > 3000, 'PJU periodo >= 1 must keep VR-based AQ');
+
+// 9. Onda 2 MPU: Insalubridade, Periculosidade, Irradiação Ionizante, Raios X e Inacumulabilidade estrita
+assert.equal(mpuCaps.occupationalPay.ionizingRadiationEnabled, true);
+assert.equal(mpuCaps.occupationalPay.inaccumulableOccupationalModalities, true);
+assert.equal(mpuCaps.occupationalPay.dangerPayNormativeProfile, 'mpu');
+assert.equal(mpuCaps.nightShiftHelp.normProfile, 'mpu');
+assert.deepEqual(mpuCaps.overtime.weeklyHoursPresets.map(p => [p.hours, p.divisor]), [[40, 200], [30, 150], [20, 100]]);
+assert.equal(resolveOrgCapabilities({ ...mpuConfig, capabilities: undefined }).occupationalPay.inaccumulableOccupationalModalities, false);
+
+const mpuBaselineJul2026 = await runMpu({ cargo: 'analista', padrao: 'C13', mesRef: 'JULHO', anoRef: 2026, periodo: 1 });
+const occModalities: Array<[string, number, string]> = [
+  ['minimum', 501.78, 'ADICIONAL DE INSALUBRIDADE'],
+  ['medium', 1003.55, 'ADICIONAL DE INSALUBRIDADE'],
+  ['maximum', 2007.10, 'ADICIONAL DE INSALUBRIDADE'],
+  ['xray', 1003.55, 'GRATIFICAÇÃO POR TRABALHOS COM RAIOS X OU SUBSTÂNCIAS RADIOATIVAS'],
+  ['ionizing_min', 501.78, 'ADICIONAL DE IRRADIAÇÃO IONIZANTE'],
+  ['ionizing_med', 1003.55, 'ADICIONAL DE IRRADIAÇÃO IONIZANTE'],
+  ['ionizing_max', 2007.10, 'ADICIONAL DE IRRADIAÇÃO IONIZANTE'],
+];
+for (const [modality, expectedAmount, expectedLabel] of occModalities) {
+  const sim = await runMpu({
+    cargo: 'analista',
+    padrao: 'C13',
+    mesRef: 'JULHO',
+    anoRef: 2026,
+    periodo: 1,
+    occupationalPayEntries: [{ id: `occ-${modality}`, modality: modality as any, basicSalary: 10035.51 }],
+  });
+  const mem = sim.result.breakdown.occupationalPayMemory;
+  assert.equal(mem?.status, 'ready', `${modality} must be ready (${mem?.status === 'pending' ? mem.reason : ''})`);
+  assert.equal(mem.amount, expectedAmount, `${modality} amount`);
+  assert.equal(sim.result.breakdown.pss, mpuBaselineJul2026.result.breakdown.pss, `${modality} must not change PSS`);
+  assert.ok((sim.result.breakdown.irrf ?? 0) > (mpuBaselineJul2026.result.breakdown.irrf ?? 0), `${modality} must increase IR`);
+  const rows = buildCalculatorResultRows(
+    { ...sim.state, occupationalPayMemories: sim.result.breakdown.occupationalPayMemories },
+    mpuConfig,
+    'mpu'
+  ).resultRows;
+  assert.ok(rows.some(r => r.label === expectedLabel && r.value === expectedAmount), `${modality} row missing`);
+}
+
+// Periculosidade no MPU (10% sobre VB Analista C13 = 1003.55)
+const dangerMpu = await runMpu({
+  cargo: 'analista',
+  padrao: 'C13',
+  mesRef: 'JULHO',
+  anoRef: 2026,
+  periodo: 1,
+  occupationalPayEntries: [{ id: 'occ-danger', modality: 'danger', basicSalary: 10035.51, dangerNoPssOption: true }],
+});
+assert.equal(dangerMpu.result.breakdown.occupationalPayMemory?.status, 'ready');
+assert.equal(dangerMpu.result.breakdown.occupationalPayMemory?.amount, 1003.55);
+assert.equal(dangerMpu.result.breakdown.pss, mpuBaselineJul2026.result.breakdown.pss);
+const dangerRows = buildCalculatorResultRows(
+  { ...dangerMpu.state, occupationalPayMemories: dangerMpu.result.breakdown.occupationalPayMemories },
+  mpuConfig,
+  'mpu'
+).resultRows;
+assert.ok(dangerRows.some(r => r.label === 'ADICIONAL DE PERICULOSIDADE' && r.value === 1003.55));
+
+// Inacumulabilidade estrita no MPU (mesma competência bloqueia; competências distintas permitem)
+const inaccumPairs: Array<[string, string]> = [
+  ['minimum', 'danger'],
+  ['minimum', 'xray'],
+  ['medium', 'ionizing_med'],
+  ['danger', 'xray'],
+  ['danger', 'ionizing_max'],
+];
+for (const [m1, m2] of inaccumPairs) {
+  const conflict = await runMpu({
+    cargo: 'analista',
+    padrao: 'C13',
+    mesRef: 'JULHO',
+    anoRef: 2026,
+    periodo: 1,
+    occupationalPayEntries: [
+      { id: 'e1', modality: m1 as any, basicSalary: 10035.51, ...(m1 === 'danger' ? { dangerNoPssOption: true } : {}) },
+      { id: 'e2', modality: m2 as any, basicSalary: 10035.51, ...(m2 === 'danger' ? { dangerNoPssOption: true } : {}) },
+    ],
+  });
+  assert.equal(conflict.result.breakdown.occupationalPayMemory?.status, 'pending', `${m1}+${m2} must conflict`);
+  assert.match(conflict.result.breakdown.occupationalPayMemory?.reason ?? '', /inacumuláveis|mesma competência/i);
+}
+
+// Rubrica manual de irradiação ionizante também bloqueia duplicidade/acúmulo no MPU
+const manualIonizingConflict = await runMpu({
+  cargo: 'analista',
+  padrao: 'C13',
+  mesRef: 'JULHO',
+  anoRef: 2026,
+  periodo: 1,
+  occupationalPayEntries: [{ id: 'occ-ion', modality: 'ionizing_med', basicSalary: 10035.51 }],
+  rubricasExtras: [{ id: 'm1', descricao: 'Adicional de Irradiação Ionizante', valor: 500, tipo: 'C', incideIR: true, incidePSS: false, isEA: false, pssCompetenciaSeparada: false }],
+});
+assert.equal(manualIonizingConflict.result.breakdown.occupationalPayMemory?.status, 'pending');
+
+// Competências distintas (RRA 2025-10 + Periculosidade em 2026-07) são permitidas
+const distinctCompetences = await runMpu({
+  cargo: 'analista',
+  padrao: 'C13',
+  mesRef: 'JULHO',
+  anoRef: 2026,
+  periodo: 1,
+  occupationalPayEntries: [
+    { id: 'e-rra', modality: 'ionizing_med', basicSalary: 10035.51, tax: 'rra', competenciasEA: ['2025-10'] },
+    { id: 'e-cur', modality: 'danger', basicSalary: 10035.51, dangerNoPssOption: true },
+  ],
+});
+assert.equal(distinctCompetences.result.breakdown.occupationalPayMemories?.every(m => m.status === 'ready'), true);
+
+// 10. Onda 2 MPU: Adicional Noturno ordinário e Hora Extra Noturna (divisores 200, 150, 100 + alerta FC/CC/CNE + guarda AQ)
+for (const divisor of [200, 150, 100]) {
+  const ns = await runMpu({
+    cargo: 'analista',
+    padrao: 'C13',
+    mesRef: 'JULHO',
+    anoRef: 2026,
+    periodo: 1,
+    nightShiftEntries: [{ id: `ns-${divisor}`, horasRelogio: 7, divisor, isEA: false, excluirIR: false }],
+  });
+  // Base Analista C13 Jul/2026 = 10035.51 + 14049.71 = 24085.22; 7h relógio = 8h computadas
+  const expectedNs = Math.round((24085.22 / divisor) * 0.25 * 8 * 100) / 100;
+  assert.equal(ns.result.breakdown.adicionalNoturnoTotal, expectedNs, `Adicional Noturno divisor ${divisor}`);
+  assert.equal(ns.result.breakdown.pss, mpuBaselineJul2026.result.breakdown.pss, `Adicional Noturno divisor ${divisor} no PSS`);
+  assert.equal(ns.result.breakdown.nightShiftCalculatedEntries?.[0].inelegivelPorFuncao, false);
+
+  const heNot = await runMpu({
+    cargo: 'analista',
+    padrao: 'C13',
+    mesRef: 'JULHO',
+    anoRef: 2026,
+    periodo: 1,
+    overtimeEntries: [{ id: `he-not-${divisor}`, qtd50: 0, qtd100: 0, incluirNoturno: true, qtd50Noturna: 7, qtd100Noturna: 0, divisor, isEA: false, excluirIR: false }],
+  });
+  const expectedHeNot = Math.round((24085.22 / divisor) * 1.5 * 1.25 * 8 * 100) / 100;
+  assert.equal(heNot.result.breakdown.heTotal, expectedHeNot, `HE Noturna divisor ${divisor}`);
+}
+
+// Ocupante de FC/CC/CNE recebe aviso informativo sem travar cálculo noturno
+for (const funcao of ['fc1', 'cc4', 'cne']) {
+  const nsCommission = await runMpu({
+    cargo: 'analista',
+    padrao: 'C13',
+    funcao,
+    mesRef: 'JULHO',
+    anoRef: 2026,
+    periodo: 1,
+    nightShiftEntries: [{ id: `ns-${funcao}`, horasRelogio: 7, divisor: 200, isEA: false, excluirIR: false }],
+  });
+  assert.equal(nsCommission.result.breakdown.nightShiftCalculatedEntries?.[0].inelegivelPorFuncao, true);
+  assert.ok((nsCommission.result.breakdown.adicionalNoturnoTotal ?? 0) > 0);
+}
+
+// Guarda de AQ de graduação (5%) para Analista: PSS, IRRF, Adicional Noturno e HE permanecem idênticos ao Analista sem AQ
+const analistaNoAq = await runMpu({
+  cargo: 'analista',
+  padrao: 'A1',
+  mesRef: 'JULHO',
+  anoRef: 2026,
+  periodo: 1,
+  aqTituloPerc: 0,
+  nightShiftEntries: [{ id: 'ns-aq', horasRelogio: 7, divisor: 200, isEA: false, excluirIR: false }],
+  overtimeEntries: [{ id: 'he-aq', qtd50: 1, qtd100: 0, incluirNoturno: true, qtd50Noturna: 3.5, qtd100Noturna: 0, divisor: 200, isEA: false, excluirIR: false }],
+});
+const analistaGradAq = await runMpu({
+  cargo: 'analista',
+  padrao: 'A1',
+  mesRef: 'JULHO',
+  anoRef: 2026,
+  periodo: 1,
+  aqTituloPerc: 0.05,
+  nightShiftEntries: [{ id: 'ns-aq', horasRelogio: 7, divisor: 200, isEA: false, excluirIR: false }],
+  overtimeEntries: [{ id: 'he-aq', qtd50: 1, qtd100: 0, incluirNoturno: true, qtd50Noturna: 3.5, qtd100Noturna: 0, divisor: 200, isEA: false, excluirIR: false }],
+});
+assert.equal(analistaGradAq.result.breakdown.aqTitulo, 0);
+assert.equal(analistaGradAq.result.breakdown.pss, analistaNoAq.result.breakdown.pss, 'Analista 5% AQ must not change PSS');
+assert.equal(analistaGradAq.result.breakdown.irrf, analistaNoAq.result.breakdown.irrf, 'Analista 5% AQ must not change IRRF');
+assert.equal(analistaGradAq.result.breakdown.adicionalNoturnoTotal, analistaNoAq.result.breakdown.adicionalNoturnoTotal);
+assert.equal(analistaGradAq.result.breakdown.heTotal, analistaNoAq.result.breakdown.heTotal);
 
 console.log('MPU calculator tests passed.');

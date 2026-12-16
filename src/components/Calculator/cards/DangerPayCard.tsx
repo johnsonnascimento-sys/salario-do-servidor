@@ -1,6 +1,6 @@
 import { specificCreditAmountsFromState, specificCreditParts } from '../../../utils/specificCredits';
 import React from 'react';
-import type { CalculatorState } from '../../../types';
+import type { CalculatorState, CourtConfig } from '../../../types';
 import type { OccupationalPayInput } from '../../../types/occupationalPay';
 import { buildOccupationalComposicaoBase, OCCUPATIONAL_LABELS } from '../../../services/agency/engine/modules/occupationalPayCalculations';
 import { OccupationalBaseCustomizer, OccupationalBaseCustomizerButton } from './OccupationalBaseCustomizer';
@@ -14,11 +14,12 @@ interface Props {
     state: CalculatorState;
     update: (field: 'occupationalPayEntries', value: CalculatorState['occupationalPayEntries']) => void;
     entryId: string;
+    courtConfig?: CourtConfig;
     careerBasicSalary?: number;
     styles: { checkboxLabel: string; label: string; input: string };
 }
 
-export function DangerPayCard({ state, update, entryId, careerBasicSalary, styles }: Props) {
+export function DangerPayCard({ state, update, entryId, courtConfig, careerBasicSalary, styles }: Props) {
     const [taxOpen, setTaxOpen] = React.useState(false);
     const [draft, setDraft] = React.useState<Record<string, boolean> | null>(null);
     const entries = state.occupationalPayEntries ?? [];
@@ -39,6 +40,11 @@ export function DangerPayCard({ state, update, entryId, careerBasicSalary, style
         }))
         : buildOccupationalComposicaoBase(
             {
+                agencyConfig: courtConfig,
+                cargo: state.cargo,
+                padrao: state.padrao,
+                periodo: state.periodo,
+                performancePoints: state.performancePoints,
                 funcao: state.funcao,
                 aqTituloPerc: state.aqTituloPerc,
                 aqTituloVR: state.aqTituloVR,

@@ -230,7 +230,7 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
         } : undefined,
         cjfOccupationalPay: effective.cjf_occupational_pay,
         analystC13Salary: effective.analyst_c13_salary,
-        pjuOccupationalCeiling: effective.pju_occupational_ceiling,
+        pjuOccupationalCeiling: effective.occupational_ceiling ?? effective.pju_occupational_ceiling,
         abateTetoRules: effective.abate_teto_rules,
         abateTetoActivation: effective.abate_teto_activation,
         commission: effective.commission_rules ? {
