@@ -255,6 +255,7 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
                 cjIntegral: { ...version.cj_integral },
                 fc: { ...version.fc },
                 cjOptionRate: version.cj_option_rate,
+                ...(version.cj_option_cap_rate !== undefined ? { cjOptionCapRate: version.cj_option_cap_rate } : {}),
                 source: version.source,
             })) ?? [],
         } : undefined,

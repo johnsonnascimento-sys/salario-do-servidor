@@ -47,7 +47,17 @@ function versionForCompetence<T extends { validFrom: string; validTo?: string | 
     return matches[0];
 }
 
-/** Resolves payable FC/CJ independently from the tables for effective PJU careers. */
+export function isCommissionCargoCode(
+    functionCode: string | undefined,
+    versions?: NonNullable<NonNullable<IAgencyCalculationParams['agencyConfig']>['commission']>['versions'],
+): boolean {
+    const code = (functionCode || '').trim().toLowerCase();
+    if (!code) return false;
+    if (versions?.some(version => Object.prototype.hasOwnProperty.call(version.cjIntegral, code))) return true;
+    return /^(cj|cc|cne)/.test(code);
+}
+
+/** Resolves payable FC/CJ independently from the tables for effective careers. */
 export function resolveCommissionPay(
     params: IAgencyCalculationParams, periodData?: { funcoes: Record<string, number> },
 ): CommissionPayResolution {
@@ -62,8 +72,8 @@ export function resolveCommissionPay(
     if (config.commission?.enabled !== true) fail('simulação deste vínculo ainda não habilitada para o órgão.');
     const version = versionForCompetence(config.commission.versions, params.competencia, 'tabela de CJ/FC');
     const functionCode = params.funcao.toLowerCase();
-    const cj = /^cj[1-4]$/.test(functionCode);
-    const fc = /^fc[1-6]$/.test(functionCode);
+    const cj = Object.prototype.hasOwnProperty.call(version.cjIntegral, functionCode);
+    const fc = Object.prototype.hasOwnProperty.call(version.fc, functionCode);
     if (!cj && !fc) fail('selecione um cargo em comissão ou função comissionada válido.');
     if (profile.kind === 'exclusive_cj' && !cj) fail('a função comissionada exige cargo efetivo ou emprego público.');
     const integral = nonnegative((cj ? version.cjIntegral : version.fc)[functionCode], 'retribuição de CJ/FC');
@@ -84,8 +94,15 @@ export function resolveCommissionPay(
             if (profile.payment === 'judiciary') originRemuneration = nonnegative(profile.originRemuneration, 'remuneração de origem paga na folha');
         }
         if (option === 'effective_plus_65') {
-            rate = nonnegative(version.cjOptionRate, 'percentual da opção remuneratória');
-            if (rate <= 0 || rate > 1) fail('percentual da opção remuneratória inválido.');
+            const baseRate = nonnegative(version.cjOptionRate, 'percentual da opção remuneratória');
+            if (baseRate <= 0 || baseRate > 1) fail('percentual da opção remuneratória inválido.');
+            if (version.cjOptionCapRate !== undefined) {
+                const capRate = nonnegative(version.cjOptionCapRate, 'teto da opção remuneratória');
+                if (capRate <= 0 || capRate > 1) fail('teto da opção remuneratória inválido.');
+                rate = Math.min(baseRate, capRate);
+            } else {
+                rate = baseRate;
+            }
         }
     }
     const funcaoValor = round(integral * rate);

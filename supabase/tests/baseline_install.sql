@@ -130,6 +130,49 @@ BEGIN
 END;
 $mpu_wave2_assert$;
 
+DO $mpu_wave3_assert$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM public.power_config
+    WHERE power_name = 'MPU' AND config_key = 'commission_rules' AND valid_to IS NULL
+      AND jsonb_array_length(config_value->'versions') = 2
+      AND (config_value #>> '{versions,0,cj_integral,cne}')::numeric = 18290.37
+      AND (config_value #>> '{versions,1,cj_integral,cc7}')::numeric = 18812.93
+      AND (config_value #>> '{versions,1,cj_integral,cne}')::numeric = 19753.60
+      AND (config_value #>> '{versions,1,fc,fc3}')::numeric = 2176.91
+      AND (config_value #>> '{versions,1,cj_option_rate}')::numeric = 0.65
+  ) THEN
+    RAISE EXCEPTION 'Tabelas de CC/CNE/FC e taxa de opção 65%% da Onda 3 devem estar ativas para o MPU';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM public.org_config
+    WHERE org_slug = 'mpu' AND power_name = 'MPU'
+      AND configuration #> '{commission_rules,enabled}' = 'true'::jsonb
+  ) OR NOT EXISTS (
+    SELECT 1 FROM public.global_config
+    WHERE config_key = 'rgps_tables' AND valid_to IS NULL
+  ) OR (
+    SELECT count(*) FROM public.normative_acts
+    WHERE (
+      (replace(btrim(document->>'number'), '.', '') = '13316' AND document->>'year' = '2016')
+      OR (replace(btrim(document->>'number'), '.', '') = '8212' AND document->>'year' = '1991')
+    )
+    AND EXISTS (
+      SELECT 1 FROM jsonb_array_elements(document->'applications') app
+      WHERE app->>'org' = 'mpu'
+        AND app->>'status' = 'implemented'
+        AND app->>'subject' IN (
+          'Perfis de comissão e opção de 65% (MPU)',
+          'RGPS para CC/CNE sem vínculo efetivo (MPU)'
+        )
+    )
+  ) <> 2 THEN
+    RAISE EXCEPTION 'Habilitação de Onda 3 do MPU (commission_rules, rgps_tables e normas 13.316/2016 e 8.212/1991) deve estar refletida no banco';
+  END IF;
+END;
+$mpu_wave3_assert$;
+
 INSERT INTO public.global_config (config_key, config_value, valid_from)
 VALUES ('baseline_install_test', '{}', '2000-01-01');
 SET LOCAL ROLE authenticated;

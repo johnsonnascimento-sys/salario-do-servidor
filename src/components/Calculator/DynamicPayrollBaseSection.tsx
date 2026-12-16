@@ -3,6 +3,7 @@ import type { ResolvedRemunerationModel } from '../../types/remunerationModel';
 import { getRemunerationLabels } from '../../utils/remunerationPresentation';
 import { CalculatorState, CourtConfig } from '../../types';
 import { resolveOrgCapabilities } from '../../services/config/orgCapabilities';
+import { isCommissionCargoCode } from '../../services/agency/engine/modules/commissionCalculations';
 import type { PayslipResultRow } from '../../types/user';
 import { formatCurrency } from '../../utils/calculations';
 import { getBasicPayTaxDetails } from '../../utils/payslipRows';
@@ -66,7 +67,7 @@ export const DynamicPayrollBaseSection: React.FC<DynamicPayrollBaseSectionProps>
         if (kind !== 'career' && kind !== 'exclusive_cj' && kind !== 'external') return;
         savedSelections.current[profile?.kind ?? 'career'] = { commissionProfile: profile, funcao: state.funcao };
         const saved = savedSelections.current[kind];
-        const funcao = saved?.funcao ?? (kind === 'exclusive_cj' && !/^cj/i.test(state.funcao) ? noFunctionCode : state.funcao);
+        const funcao = saved?.funcao ?? (kind === 'exclusive_cj' && !isCommissionCargoCode(state.funcao, courtConfig?.commission?.versions) ? noFunctionCode : state.funcao);
         updateMany({ commissionProfile: kind === 'career' ? undefined : saved?.commissionProfile ?? { kind }, funcao });
     };
     const careerCap = resolveOrgCapabilities(courtConfig).career;
@@ -98,9 +99,9 @@ export const DynamicPayrollBaseSection: React.FC<DynamicPayrollBaseSectionProps>
             {(commissionProfilesEnabled || profile) && <div>
                 <label htmlFor={`${fieldId}-perfil`} className={styles.label}>Vínculo funcional</label>
                 <select id={`${fieldId}-perfil`} className={styles.input} value={profile?.kind ?? 'career'} onChange={event => selectProfile(event.target.value)}>
-                    <option value="career">Carreira do Poder Judiciário da União</option>
+                    <option value="career">{isMpuCareer ? 'Carreira do Ministério Público da União (MPU/CNMP)' : 'Carreira do Poder Judiciário da União'}</option>
                     <option value="exclusive_cj" disabled={!commissionProfilesEnabled && profile?.kind !== 'exclusive_cj'}>Cargo em comissão sem vínculo efetivo</option>
-                    <option value="external" disabled={!commissionProfilesEnabled && profile?.kind !== 'external'}>Cargo efetivo ou emprego público fora do PJU</option>
+                    <option value="external" disabled={!commissionProfilesEnabled && profile?.kind !== 'external'}>{isMpuCareer ? 'Cargo efetivo ou emprego público fora do MPU' : 'Cargo efetivo ou emprego público fora do PJU'}</option>
                 </select>
             </div>}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -126,7 +127,7 @@ export const DynamicPayrollBaseSection: React.FC<DynamicPayrollBaseSectionProps>
                     <label htmlFor={`${fieldId}-funcao`} className={styles.label}>{careerCap.functionFieldLabel}</label>
                     <select id={`${fieldId}-funcao`} className={styles.input} value={state.funcao} onChange={e => update('funcao', e.target.value)}>
                         <option value={noFunctionCode}>{profile ? 'Selecione a função ou o cargo' : noFunctionLabel}</option>
-                        {functionKeys.filter(funcao => !profile || profile.kind !== 'exclusive_cj' || /^cj/i.test(funcao)).map(funcao => (
+                        {functionKeys.filter(funcao => !profile || profile.kind !== 'exclusive_cj' || isCommissionCargoCode(funcao, courtConfig?.commission?.versions)).map(funcao => (
                             <option key={funcao} value={funcao}>
                                 {funcao.toUpperCase()}{!profile && ` - ${formatCurrency(functionValues[funcao])}`}
                             </option>

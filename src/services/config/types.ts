@@ -61,6 +61,7 @@ export interface CommissionRulesConfig {
         cj_integral: Record<string, number>;
         fc: Record<string, number>;
         cj_option_rate: number;
+        cj_option_cap_rate?: number;
         source: string;
     }>;
 }

@@ -146,7 +146,7 @@ export const DynamicPayrollRemunerationSection: React.FC<DynamicPayrollRemunerat
                     update={update}
                     updateMany={updateMany}
                 />
-                <CommissionProfileFields section="basic" state={state} update={update} styles={styles} />
+                <CommissionProfileFields section="basic" state={state} courtConfig={courtConfig} update={update} styles={styles} />
 
                 {!state.commissionProfile && (
                     <section id="gratificacao-especifica" tabIndex={-1} aria-labelledby="gratificacao-especifica-titulo" className={`${styles.formSection} ${calculatorTargetClass} space-y-3`}>
@@ -183,7 +183,7 @@ export const DynamicPayrollRemunerationSection: React.FC<DynamicPayrollRemunerat
             </div>
 
             <div hidden={step !== CALCULATOR_STEP.pension}>
-                {state.commissionProfile ? <CommissionProfileFields section="pension" state={state} update={update} styles={styles} /> : <>
+                {state.commissionProfile ? <CommissionProfileFields section="pension" state={state} courtConfig={courtConfig} update={update} styles={styles} /> : <>
                     <DynamicPayrollTaxSection {...sharedTaxProps} activeSection="pension" />
                     <PensionRetroForm
                         state={{ ...currentInputs, rubricasExtras: state.rubricasExtras }}

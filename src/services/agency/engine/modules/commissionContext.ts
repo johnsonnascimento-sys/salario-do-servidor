@@ -1,5 +1,5 @@
 import type { IAgencyCalculationParams } from '../types';
-import { resolveCommissionPay } from './commissionCalculations';
+import { isCommissionCargoCode, resolveCommissionPay } from './commissionCalculations';
 import { resolveOrgCapabilities } from '../../../config/orgCapabilities';
 
 export function applyCommissionProfile(params: IAgencyCalculationParams): IAgencyCalculationParams {
@@ -30,18 +30,34 @@ export function applyCommissionProfile(params: IAgencyCalculationParams): IAgenc
 
 export function requireCommissionOriginIncluded(params: IAgencyCalculationParams, benefit: 'vacation' | 'thirteenth') {
     const profile = params.commissionProfile;
+    const versions = params.agencyConfig?.commission?.versions;
     if (profile?.kind !== 'external' || profile.payment !== 'judiciary' ||
-        (params.funcao.toLowerCase().startsWith('cj') && profile.cjOption === 'full')) return false;
+        (isCommissionCargoCode(params.funcao, versions) && profile.cjOption === 'full')) return false;
     const label = benefit === 'vacation' ? 'Férias' : '13º salário';
     const confirmed = benefit === 'vacation' ? profile.vacationPaysOriginRemuneration : profile.thirteenthPaysOriginRemuneration;
+    const organLabel = resolveOrgCapabilities(params.agencyConfig).career.normativeProfile === 'mpu' ? 'MPU' : 'Judiciário';
     if (typeof confirmed !== 'boolean') {
-        throw new Error(`${label} pendente: informe se a remuneração de origem compõe esta verba na folha do Judiciário.`);
+        throw new Error(`${label} pendente: informe se a remuneração de origem compõe esta verba na folha do ${organLabel}.`);
     }
     return confirmed;
 }
 
 export function resolveCommissionAlternativePay(params: IAgencyCalculationParams, funcao: string, competencia = params.competencia) {
     const code = funcao.toLowerCase();
-    if (!/^(cj[1-4]|fc[1-6])$/.test(code) || code.slice(0, 2) !== params.funcao.toLowerCase().slice(0, 2)) return undefined;
+    const current = params.funcao.toLowerCase();
+    const versions = params.agencyConfig?.commission?.versions;
+    const targetVersions = (versions || []).filter(version =>
+        (!competencia || (version.validFrom <= `${competencia}-01` && (!version.validTo || `${competencia}-01` < version.validTo)))
+    );
+    const activeVersion = targetVersions[0] ?? versions?.[0];
+    if (activeVersion) {
+        const sameCj = Object.prototype.hasOwnProperty.call(activeVersion.cjIntegral, code)
+            && Object.prototype.hasOwnProperty.call(activeVersion.cjIntegral, current);
+        const sameFc = Object.prototype.hasOwnProperty.call(activeVersion.fc, code)
+            && Object.prototype.hasOwnProperty.call(activeVersion.fc, current);
+        if (!sameCj && !sameFc) return undefined;
+    } else if (!/^(cj|cc|cne|fc)/.test(code) || isCommissionCargoCode(code) !== isCommissionCargoCode(current)) {
+        return undefined;
+    }
     return resolveCommissionPay({ ...params, funcao: code, competencia });
 }

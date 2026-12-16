@@ -9,7 +9,7 @@ import { calculatePss } from '../../../../core/calculations/taxUtils';
 import { calculateCareerIncomeTax } from '../payrollIncomeTax';
 import { getDataForPeriod, normalizeAQPercent, resolveGratificationValue, resolveSecondaryGratificationForParams } from './baseCalculations';
 import { getPayrollRules } from './configRules';
-import { isVrAqPeriod } from '../../../config/orgCapabilities';
+import { isVrAqPeriod, resolveOrgCapabilities } from '../../../config/orgCapabilities';
 import { buildComplementaryBase, calculateComplementaryPension, hasPensionCeiling, requirePensionTable } from './pensionCalculations';
 import { assessPensionRubric } from './pensionCatalog';
 import { calculateCommissionIncomeTax, calculateCommissionInss, resolveCommissionPay, resolveCommissionWithholding } from './commissionCalculations';
@@ -54,13 +54,15 @@ const buildComponents = async (params: IAgencyCalculationParams, paymentSelected
         if (selected && amount > 0) output.push({ id, label, amount, pss, ir });
     };
     add('vencimento', secondary.model.baseLabel, vencimento, params.decimoIncideVencimento !== false);
+    const careerCap = resolveOrgCapabilities(params.agencyConfig).career;
+    const isMpu = careerCap.normativeProfile === 'mpu';
     const external = params.commissionProfile?.kind === 'external' ? params.commissionProfile : undefined;
     if (params.decimoIncideVencimento !== false && commission.originRemuneration > 0 && (paymentSelected
         ? requireCommissionOriginIncluded(params, 'thirteenth') : external?.thirteenthPaysOriginRemuneration === true)) {
-        add('origem', 'Remuneração de origem paga pelo Judiciário', commission.originRemuneration, true);
+        add('origem', isMpu ? 'Remuneração de origem paga pelo MPU' : 'Remuneração de origem paga pelo Judiciário', commission.originRemuneration, true);
     }
     add('gaj', secondary.model.gratificationLabel || 'GAJ', gaj, params.decimoIncideGAJ !== false, secondary.model.secondaryIncidesOnPss);
-    add('funcao', 'FC/CJ', funcao, params.decimoIncideFuncao !== false, params.commissionProfile?.kind === 'exclusive_cj');
+    add('funcao', careerCap.functionShortLabel || 'FC/CJ', funcao, params.decimoIncideFuncao !== false, params.commissionProfile?.kind === 'exclusive_cj');
     add('aqTitulo', 'AQ títulos', aqTitulo, params.decimoIncideAQTitulo !== false);
     add('aqTreino', 'AQ treinamento', aqTreino, params.decimoIncideAQTreino !== false, false);
     add('vpniLei', 'VPNI — Lei', params.vpni_lei || 0, params.decimoIncideVPNI !== false);

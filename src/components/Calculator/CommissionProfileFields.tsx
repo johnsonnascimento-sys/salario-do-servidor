@@ -1,14 +1,17 @@
 import React from 'react';
-import type { CalculatorState } from '../../types';
+import type { CalculatorState, CourtConfig } from '../../types';
+import { resolveOrgCapabilities } from '../../services/config/orgCapabilities';
+import { isCommissionCargoCode } from '../../services/agency/engine/modules/commissionCalculations';
 
 interface CommissionProfileFieldsProps {
     state: CalculatorState;
+    courtConfig?: CourtConfig;
     update: (field: keyof CalculatorState, value: any) => void;
     styles: Record<string, string>;
     section: 'basic' | 'pension';
 }
 
-export const CommissionProfileFields: React.FC<CommissionProfileFieldsProps> = ({ state, update, styles, section }) => {
+export const CommissionProfileFields: React.FC<CommissionProfileFieldsProps> = ({ state, courtConfig, update, styles, section }) => {
     const fieldId = React.useId();
     const profile = state.commissionProfile;
     if (!profile) return null;
@@ -23,7 +26,12 @@ export const CommissionProfileFields: React.FC<CommissionProfileFieldsProps> = (
 
     if (section === 'basic' && profile.kind === 'exclusive_cj') return null;
     if (section === 'basic' && profile.kind === 'external') {
-        const isCj = /^cj/i.test(state.funcao);
+        const isCj = isCommissionCargoCode(state.funcao, courtConfig?.commission?.versions);
+        const isMpu = resolveOrgCapabilities(courtConfig).career.normativeProfile === 'mpu';
+        const cargoLabel = isMpu ? 'CC/CNE' : 'CJ';
+        const organLabel = isMpu ? 'MPU' : 'Judiciário';
+        const organOptionLabel = isMpu ? 'MPU, nesta folha' : 'Judiciário, nesta folha';
+        const organContextLabel = isMpu ? 'do MPU' : 'do Judiciário';
         const showOrigin = !isCj || profile.cjOption === 'effective_plus_65';
         return <section className={`${styles.formSection} space-y-4`} aria-labelledby={`${fieldId}-origem`}>
             <h4 id={`${fieldId}-origem`} className={styles.innerBoxTitle}>Vínculo e remuneração de origem</h4>
@@ -37,12 +45,12 @@ export const CommissionProfileFields: React.FC<CommissionProfileFieldsProps> = (
                 </select>
             </div>
             {isCj && <div>
-                <label htmlFor={`${fieldId}-opcao`} className={styles.label}>Opção de remuneração do CJ</label>
+                <label htmlFor={`${fieldId}-opcao`} className={styles.label}>{`Opção de remuneração do ${cargoLabel}`}</label>
                 <select id={`${fieldId}-opcao`} className={styles.input} value={profile.cjOption ?? ''}
                     onChange={event => setProfile({ cjOption: event.target.value || undefined })}>
                     <option value="">Selecione a opção</option>
-                    <option value="full">Valor integral do cargo em comissão</option>
-                    <option value="effective_plus_65">Remuneração de origem acrescida de 65% do CJ</option>
+                    <option value="full">{isMpu ? 'Valor integral do CC/CNE' : 'Valor integral do cargo em comissão'}</option>
+                    <option value="effective_plus_65">{`Remuneração de origem acrescida de 65% do ${cargoLabel}`}</option>
                 </select>
             </div>}
             {showOrigin && <>
@@ -52,15 +60,15 @@ export const CommissionProfileFields: React.FC<CommissionProfileFieldsProps> = (
                         onChange={event => setProfile({ payment: event.target.value || undefined })}>
                         <option value="">Selecione o pagador</option>
                         <option value="origin">Órgão de origem</option>
-                        <option value="judiciary">Judiciário, nesta folha</option>
+                        <option value="judiciary">{organOptionLabel}</option>
                     </select>
                 </div>
                 {profile.payment === 'judiciary' && inputNumber('remuneracao', 'Remuneração de origem paga nesta folha', profile.originRemuneration,
                     value => setProfile({ originRemuneration: value }))}
-                <p className="text-body-sm">O resultado considera os valores pagos na folha do Judiciário.</p>
+                <p className="text-body-sm">{`O resultado considera os valores pagos na folha ${organContextLabel}.`}</p>
                 {profile.payment === 'judiciary' && <>
                     <div>
-                        <label htmlFor={`${fieldId}-ferias`} className={styles.label}>A parcela de origem é paga pelo Judiciário no adicional de férias?</label>
+                        <label htmlFor={`${fieldId}-ferias`} className={styles.label}>{`A parcela de origem é paga pelo ${organLabel} no adicional de férias?`}</label>
                         <select id={`${fieldId}-ferias`} className={styles.input}
                             value={profile.vacationPaysOriginRemuneration === undefined ? '' : String(profile.vacationPaysOriginRemuneration)}
                             onChange={event => setProfile({ vacationPaysOriginRemuneration: event.target.value === '' ? undefined : event.target.value === 'true' })}>
@@ -70,7 +78,7 @@ export const CommissionProfileFields: React.FC<CommissionProfileFieldsProps> = (
                         </select>
                     </div>
                     <div>
-                        <label htmlFor={`${fieldId}-decimo`} className={styles.label}>A parcela de origem é paga pelo Judiciário no 13º?</label>
+                        <label htmlFor={`${fieldId}-decimo`} className={styles.label}>{`A parcela de origem é paga pelo ${organLabel} no 13º?`}</label>
                         <select id={`${fieldId}-decimo`} className={styles.input}
                             value={profile.thirteenthPaysOriginRemuneration === undefined ? '' : String(profile.thirteenthPaysOriginRemuneration)}
                             onChange={event => setProfile({ thirteenthPaysOriginRemuneration: event.target.value === '' ? undefined : event.target.value === 'true' })}>

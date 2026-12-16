@@ -18,6 +18,9 @@
     "periculosidade_activation": {
       "enabled": true
     },
+    "commission_rules": {
+      "enabled": true
+    },
     "adicional_noturno": {
       "enabled": true,
       "rate": 0.25,

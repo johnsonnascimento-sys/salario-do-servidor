@@ -7,6 +7,8 @@ import { isVrAqPeriod, resolveOrgCapabilities } from '../src/services/config/org
 import { AgencyCalculationEngine } from '../src/services/agency/engine/AgencyCalculationEngine';
 import { mapStateToAgencyParams } from '../src/services/agency/adapters/stateToParams';
 import { buildCalculatorResultRows } from '../src/utils/calculatorResultRows';
+import { commissionAuditRows } from '../src/utils/commissionPresentation';
+import { buildPayslipHeaderFields } from '../src/utils/exportHeader';
 import { buildIrrfDetails, buildPssDetails, getBasicPayTaxDetails } from '../src/utils/payslipTaxDetails';
 import { hydrateCalculatorState } from '../src/utils/calculatorState';
 import { INITIAL_STATE, type CourtConfig } from '../src/types';
@@ -21,6 +23,34 @@ const mpuSheet = JSON.parse(
 
 const GLOBAL_FIXTURE = {
   dependent_deduction: 189.59,
+  rgps_tables: {
+    versions: [
+      {
+        valid_from: '2025-01-01',
+        valid_to: '2025-12-31',
+        teto: 8157.41,
+        faixas: [
+          { ate: 1518.0, aliq: 0.075 },
+          { ate: 2793.88, aliq: 0.09 },
+          { ate: 4190.83, aliq: 0.12 },
+          { ate: 8157.41, aliq: 0.14 },
+        ],
+        source: 'https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal',
+      },
+      {
+        valid_from: '2026-01-01',
+        valid_to: '2026-12-31',
+        teto: 8475.55,
+        faixas: [
+          { ate: 1621.0, aliq: 0.075 },
+          { ate: 2902.84, aliq: 0.09 },
+          { ate: 4354.27, aliq: 0.12 },
+          { ate: 8475.55, aliq: 0.14 },
+        ],
+        source: 'https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal',
+      },
+    ],
+  },
   occupational_pay: {
     versions: [
       {
@@ -174,6 +204,33 @@ const buildMpuCourtConfig = (): CourtConfig => {
       ],
     },
     periculosidade_activation: mpuSheet.configuration.periculosidade_activation,
+    commission_rules: {
+      enabled: mpuSheet.configuration.commission_rules?.enabled === true,
+      versions: [
+        {
+          valid_from: '2025-02-01',
+          valid_to: '2026-06-30',
+          cj_integral: {
+            cc1: 4128.31, cc2: 5917.3, cc3: 6538.32, cc4: 10990.74,
+            cc5: 13573.81, cc6: 15430.68, cc7: 17419.38, cne: 18290.37,
+          },
+          fc: { fc1: 1215.34, fc2: 1413.14, fc3: 2015.66 },
+          cj_option_rate: 0.65,
+          source: 'https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14524.htm',
+        },
+        {
+          valid_from: '2026-07-01',
+          valid_to: null,
+          cj_integral: {
+            cc1: 4458.57, cc2: 6390.68, cc3: 7061.39, cc4: 11870.0,
+            cc5: 14659.71, cc6: 16665.13, cc7: 18812.93, cne: 19753.6,
+          },
+          fc: { fc1: 1312.57, fc2: 1526.19, fc3: 2176.91 },
+          cj_option_rate: 0.65,
+          source: 'https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/L15373.htm',
+        },
+      ],
+    },
     adicional_noturno: mpuSheet.configuration.adicional_noturno,
     payroll_rules: {
       gaj_rate: 1.4,
@@ -277,6 +334,8 @@ const runMpu = async (overrides: Partial<typeof INITIAL_STATE>) => {
     gratEspecificaValor: result.breakdown.gratEspecifica || 0,
     pssMensal: result.pss,
     irMensal: result.ir,
+    originRemuneration: result.breakdown.originRemuneration || 0,
+    commissionMemory: result.breakdown.commissionMemory,
     remunerationModel: result.breakdown.remunerationModel,
   });
   return { result, state: fullState };
@@ -652,5 +711,168 @@ assert.equal(analistaGradAq.result.breakdown.pss, analistaNoAq.result.breakdown.
 assert.equal(analistaGradAq.result.breakdown.irrf, analistaNoAq.result.breakdown.irrf, 'Analista 5% AQ must not change IRRF');
 assert.equal(analistaGradAq.result.breakdown.adicionalNoturnoTotal, analistaNoAq.result.breakdown.adicionalNoturnoTotal);
 assert.equal(analistaGradAq.result.breakdown.heTotal, analistaNoAq.result.breakdown.heTotal);
+
+// 11. Onda 3 MPU: Perfis de Comissão (CC-1..CC-7 e CNE sem vínculo efetivo, RGPS, Auxílio-Transporte e opção de 65%)
+// 11.1 Exclusive CC/CNE sem vínculo em 07/2025 (Lei 14.524/2023) e 07/2026 (Lei 15.373/2026)
+const cc4SemVinculo2025 = await runMpu({
+  mesRef: 'JULHO',
+  anoRef: 2025,
+  periodo: 0,
+  funcao: 'cc4',
+  cargo: 'analista',
+  padrao: 'C13',
+  aqTituloPerc: 0.1,
+  gratEspecificaTipo: 'gas',
+  gratEspecificaValor: 1000,
+  commissionProfile: { kind: 'exclusive_cj' },
+});
+assert.equal(cc4SemVinculo2025.result.breakdown.funcaoValor, 10990.74);
+assert.equal(cc4SemVinculo2025.result.breakdown.vencimento, 0);
+assert.equal(cc4SemVinculo2025.result.breakdown.gaj, 0);
+assert.equal(cc4SemVinculo2025.result.breakdown.aqTitulo, 0);
+assert.equal(cc4SemVinculo2025.result.breakdown.gratEspecifica, 0);
+assert.equal(cc4SemVinculo2025.result.breakdown.pss, 0);
+assert.equal(cc4SemVinculo2025.result.breakdown.funpresp, 0);
+assert.equal(cc4SemVinculo2025.result.breakdown.inss, 951.63); // teto 2025 (R$ 8.157,41)
+assert.ok((cc4SemVinculo2025.result.breakdown.irrf ?? 0) > 0);
+
+const cneSemVinculo2026 = await runMpu({
+  mesRef: 'JULHO',
+  anoRef: 2026,
+  periodo: 1,
+  funcao: 'cne',
+  auxTransporteGasto: 1200,
+  commissionProfile: { kind: 'exclusive_cj' },
+});
+assert.equal(cneSemVinculo2026.result.breakdown.funcaoValor, 19753.60);
+assert.equal(cneSemVinculo2026.result.breakdown.pss, 0);
+assert.equal(cneSemVinculo2026.result.breakdown.funpresp, 0);
+assert.equal(cneSemVinculo2026.result.breakdown.inss, 988.09); // teto 2026 (R$ 8.475,55)
+// Portaria PGR/MPU 350/2010 + 151/2024: 6% sobre CNE integral proporcional a 22 dias = (19753.60 / 30 * 22) * 0.06
+assert.equal(cneSemVinculo2026.result.breakdown.auxTransporteDebito, 869.16);
+assert.equal(cneSemVinculo2026.result.breakdown.auxTransporte, 1200);
+
+// CC-1 em jul/2026 com Auxílio-Transporte positivo
+const cc1Transporte = await runMpu({
+  mesRef: 'JULHO',
+  anoRef: 2026,
+  periodo: 1,
+  funcao: 'cc1',
+  auxTransporteGasto: 400,
+  commissionProfile: { kind: 'exclusive_cj' },
+});
+assert.equal(cc1Transporte.result.breakdown.funcaoValor, 4458.57);
+// (4458.57 / 30 * 22) * 0.06 = 196.18
+assert.equal(cc1Transporte.result.breakdown.auxTransporteDebito, 196.18);
+assert.equal(cc1Transporte.result.breakdown.auxTransporte, 400);
+
+// Rejeita FC para quem não possui vínculo efetivo
+await assert.rejects(
+  () => runMpu({
+    mesRef: 'JULHO',
+    anoRef: 2026,
+    periodo: 1,
+    funcao: 'fc2',
+    commissionProfile: { kind: 'exclusive_cj' },
+  }),
+  /função comissionada exige cargo efetivo/
+);
+
+// 11.2 Cedido/Requisitado de fora do MPU (external): opção 65% (sem teto 75%), integral e FC
+const cneOpcao65 = await runMpu({
+  mesRef: 'JULHO',
+  anoRef: 2026,
+  periodo: 1,
+  funcao: 'cne',
+  commissionProfile: {
+    kind: 'external',
+    originLink: 'statutory',
+    pensionRegime: 'rpps',
+    cjOption: 'effective_plus_65',
+    payment: 'origin',
+    withholdingMonthly: 0,
+  },
+});
+assert.equal(cneOpcao65.result.breakdown.funcaoValor, 12839.84); // 65% exato da Lei 15.373/2026 (Anexo IV)
+assert.equal(cneOpcao65.result.breakdown.commissionMemory?.rate, 0.65);
+
+const cc7Opcao65 = await runMpu({
+  mesRef: 'JULHO',
+  anoRef: 2026,
+  periodo: 1,
+  funcao: 'cc7',
+  commissionProfile: {
+    kind: 'external',
+    originLink: 'statutory',
+    pensionRegime: 'rpps',
+    cjOption: 'effective_plus_65',
+    payment: 'judiciary',
+    originRemuneration: 12000,
+    withholdingMonthly: 1500,
+  },
+});
+assert.equal(cc7Opcao65.result.breakdown.funcaoValor, 12228.40);
+assert.equal(cc7Opcao65.result.breakdown.originRemuneration, 12000);
+assert.equal(cc7Opcao65.result.breakdown.pss, 1500);
+
+const fc3Cedido = await runMpu({
+  mesRef: 'JULHO',
+  anoRef: 2026,
+  periodo: 1,
+  funcao: 'fc3',
+  commissionProfile: {
+    kind: 'external',
+    originLink: 'public_employee',
+    pensionRegime: 'rgps',
+    payment: 'origin',
+    withholdingMonthly: 180,
+  },
+});
+assert.equal(fc3Cedido.result.breakdown.funcaoValor, 2176.91);
+assert.equal(fc3Cedido.result.breakdown.inss, 180);
+
+// Campo opcional cjOptionCapRate quando parametrizado (ausente no MPU -> 65% sem trava)
+const cappedConfig: CourtConfig = {
+  ...mpuConfig,
+  commission: {
+    ...mpuConfig.commission!,
+    versions: mpuConfig.commission!.versions.map(v => ({ ...v, cjOptionCapRate: 0.60 })),
+  },
+};
+const cappedParams = mapStateToAgencyParams(
+  hydrateCalculatorState({
+    ...INITIAL_STATE,
+    mesRef: 'JULHO',
+    anoRef: 2026,
+    periodo: 1,
+    tabelaIR: '2025_maio',
+    funcao: 'cc4',
+    commissionProfile: {
+      kind: 'external',
+      originLink: 'statutory',
+      pensionRegime: 'rpps',
+      cjOption: 'effective_plus_65',
+      payment: 'origin',
+      withholdingMonthly: 0,
+    },
+  }),
+  'mpu',
+  cappedConfig
+);
+const cappedCalc = await engine.calculateTotal(cappedParams);
+assert.equal(cappedCalc.breakdown.commissionMemory?.rate, 0.60);
+assert.equal(cappedCalc.breakdown.funcaoValor, Math.round(11870.0 * 0.60 * 100) / 100);
+
+// 11.3 Apresentação e cabeçalho de exportação para perfis de comissão do MPU
+const cneExclusiveRows = buildCalculatorResultRows(cneSemVinculo2026.state, mpuConfig, 'mpu').resultRows;
+assert.ok(cneExclusiveRows.some(r => r.label === 'CARGO DE NATUREZA ESPECIAL INTEGRAL - CNE' && r.value === 19753.60));
+const cc7ExternalRows = buildCalculatorResultRows(cc7Opcao65.state, mpuConfig, 'mpu').resultRows;
+assert.ok(cc7ExternalRows.some(r => r.label === 'REMUNERAÇÃO DE ORIGEM PAGA PELO MPU' && r.value === 12000));
+const commissionAudit = commissionAuditRows(cc7Opcao65.state, mpuConfig);
+assert.ok(commissionAudit.some(([k, v]) => k === 'Vínculo funcional' && v === 'Vínculo público fora das carreiras do MPU'));
+assert.ok(commissionAudit.some(([k]) => k === 'Retribuição paga na folha do MPU'));
+const commissionExportHeader = buildPayslipHeaderFields(cc7Opcao65.state, mpuConfig);
+assert.ok(commissionExportHeader.some(([k, v]) => k === 'Vínculo' && v === 'Cargo efetivo ou emprego público fora do MPU'));
+assert.ok(commissionExportHeader.some(([k, v]) => k === 'Função / CC' && v === 'CC7'));
 
 console.log('MPU calculator tests passed.');

@@ -180,7 +180,7 @@ export const CalculatorResultStep: React.FC<CalculatorResultStepProps> = ({
     {calculationReady && effectiveState.commissionMemory && (
       <details className="group overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-card dark:border-neutral-800 dark:bg-neutral-900">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 bg-transparent px-5 py-4 text-body font-semibold text-neutral-900 transition-colors hover:bg-neutral-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary-500 dark:bg-transparent dark:text-white dark:hover:bg-neutral-800/60 select-none">
-          <span>Memória do vínculo, CJ/FC e tributos</span>
+          <span>{`Memória do vínculo, ${effectiveState.commissionMemory.functionCode.toUpperCase().startsWith('CC') || effectiveState.commissionMemory.functionCode.toUpperCase() === 'CNE' ? 'CC/FC' : 'CJ/FC'} e tributos`}</span>
           <ChevronDown
             size={18}
             aria-hidden="true"
@@ -188,7 +188,7 @@ export const CalculatorResultStep: React.FC<CalculatorResultStepProps> = ({
           />
         </summary>
         <dl className="divide-y divide-neutral-100 border-t border-neutral-200 px-5 py-2 text-body-xs dark:divide-neutral-800 dark:border-neutral-800">
-          {commissionAuditRows(effectiveState).map(([label, value], index) => (
+          {commissionAuditRows(effectiveState, courtConfig).map(([label, value], index) => (
             <div key={`${label}-${index}`} className="flex flex-wrap items-baseline justify-between gap-2 py-2.5">
               <dt className="text-neutral-600 dark:text-neutral-400">{label}</dt>
               <dd className="break-all text-right font-mono font-medium tabular-nums text-neutral-900 dark:text-neutral-100">
