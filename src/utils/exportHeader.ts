@@ -1,4 +1,5 @@
 import type { CalculatorState, CourtConfig } from '../types';
+import { resolveOrgCapabilities } from '../services/config/orgCapabilities';
 
 const DEFAULT_CARGO_LABELS: Record<string, string> = {
   analista: 'Analista Judiciário',
@@ -50,11 +51,14 @@ export const buildPayslipHeaderFields = (
     fields.push(['Servidor', servidor]);
   }
 
+  const careerCap = resolveOrgCapabilities(courtConfig).career;
+  const isMpu = careerCap.normativeProfile === 'mpu';
+
   if (state.commissionProfile) {
     const vinculo =
       state.commissionProfile.kind === 'exclusive_cj'
         ? 'Cargo em comissão sem vínculo efetivo'
-        : 'Cargo efetivo ou emprego público fora do PJU';
+        : isMpu ? 'Cargo efetivo ou emprego público fora do MPU' : 'Cargo efetivo ou emprego público fora do PJU';
     fields.push(['Vínculo', vinculo]);
   } else {
     const cargoLabel = resolveCargoLabel(state.cargo, courtConfig);
@@ -69,7 +73,7 @@ export const buildPayslipHeaderFields = (
   const noFunctionLabel = courtConfig?.careerCatalog?.noFunctionLabel || 'Sem função';
   const funcaoRaw = (state.funcao || '').trim();
   const funcaoLabel = !funcaoRaw || funcaoRaw === noFunctionCode ? noFunctionLabel : funcaoRaw.toUpperCase();
-  fields.push(['Função / CJ', funcaoLabel]);
+  fields.push([isMpu ? 'Função / CC' : 'Função / CJ', funcaoLabel]);
 
   fields.push(['Regime previdenciário', resolveRegimeLabel(state)]);
   fields.push(['Dependentes (IR)', String(Math.max(0, Math.trunc(Number(state.dependentes) || 0)))]);

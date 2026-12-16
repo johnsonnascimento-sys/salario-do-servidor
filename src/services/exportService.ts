@@ -1,3 +1,4 @@
+import { resolveOrgCapabilities } from './config/orgCapabilities';
 import { thirteenthAuditRows } from '../utils/thirteenthPresentation';
 import { buildIrEaAuditRows } from '../utils/irEaExport';
 import { buildPensionAuditRows } from '../utils/pensionExport';
@@ -275,12 +276,12 @@ export const exportToPDF = (
                 startY: 24, theme: 'grid', styles: { fontSize: 8 }, margin: { bottom: 20 } });
         }
     }
-    const commissionRows = commissionAuditRows(state);
+    const commissionRows = commissionAuditRows(state, courtConfig);
     if (commissionRows.length > 0) {
         doc.addPage();
         doc.setFontSize(12);
         doc.setTextColor(0);
-        doc.text('Memória de CJ/FC', 14, 18);
+        doc.text(resolveOrgCapabilities(courtConfig).career.normativeProfile === 'mpu' ? 'Memória de FC/CC' : 'Memória de CJ/FC', 14, 18);
         autoTable(doc, { head: [['Campo', 'Valor']], body: commissionRows,
             startY: 24, theme: 'grid', styles: { fontSize: 8 }, margin: { bottom: 20 } });
     }
@@ -394,9 +395,9 @@ export const exportToExcel = (
         }
     }
 
-    const commissionRows = commissionAuditRows(state);
+    const commissionRows = commissionAuditRows(state, courtConfig);
     if (commissionRows.length > 0) {
-        sheets.push({ name: 'Memória de CJ-FC', rows: [['Campo', 'Valor'], ...commissionRows], colWidths: [58, 70] });
+        sheets.push({ name: resolveOrgCapabilities(courtConfig).career.normativeProfile === 'mpu' ? 'Memória de FC-CC' : 'Memória de CJ-FC', rows: [['Campo', 'Valor'], ...commissionRows], colWidths: [58, 70] });
     }
     const irEaRows = buildIrEaAuditRows(state.irEaMemory);
     if (irEaRows.length > 0) {

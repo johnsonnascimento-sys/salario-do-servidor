@@ -1,26 +1,35 @@
-import type { CalculatorState } from '../types';
+import type { CalculatorState, CourtConfig } from '../types';
+import { resolveOrgCapabilities } from '../services/config/orgCapabilities';
 import { formatCurrency } from './calculations';
 
-export function commissionAuditRows(state: Pick<CalculatorState,
-    'commissionMemory' | 'rgpsMemory' | 'rgpsThirteenthMemory' | 'commissionIncomeTax'>): string[][] {
+export function commissionAuditRows(
+    state: Pick<CalculatorState, 'commissionMemory' | 'rgpsMemory' | 'rgpsThirteenthMemory' | 'commissionIncomeTax'>,
+    courtConfig?: CourtConfig | null,
+): string[][] {
     const commission = state.commissionMemory;
     if (!commission) return [];
-    const option = commission.option === 'full' ? 'CJ integral'
+    const careerCap = resolveOrgCapabilities(courtConfig).career;
+    const isMpu = careerCap.normativeProfile === 'mpu';
+    const cargoShort = isMpu ? 'CC/CNE' : 'CJ';
+    const organShort = isMpu ? 'MPU' : 'Judiciário';
+    const careerSlug = isMpu ? 'MPU' : 'PJU';
+    const tableLabel = careerCap.functionShortLabel || 'CJ/FC';
+    const option = commission.option === 'full' ? `${cargoShort} integral`
         : commission.option === 'fc' ? 'Função comissionada' : 'Opção pela remuneração de origem';
     const rows = [
-        ['Vínculo funcional', commission.profile === 'exclusive_cj' ? 'CJ sem vínculo efetivo' : 'Vínculo público fora das carreiras do PJU'],
+        ['Vínculo funcional', commission.profile === 'exclusive_cj' ? `${cargoShort} sem vínculo efetivo` : `Vínculo público fora das carreiras do ${careerSlug}`],
         ['Cargo ou função', commission.functionCode.toUpperCase()],
         ['Modalidade', option],
         ['Competência', commission.competence],
         ['Valor de tabela', formatCurrency(commission.tableAmount)],
-        ['Retribuição paga na folha do Judiciário', formatCurrency(commission.paidAmount)],
+        [`Retribuição paga na folha do ${organShort}`, formatCurrency(commission.paidAmount)],
         ['Regime previdenciário', commission.regime.toUpperCase()],
-        ['Fonte da tabela de CJ/FC', commission.source],
+        [`Fonte da tabela de ${tableLabel}`, commission.source],
     ];
     if (commission.rate !== undefined && commission.option === 'effective_plus_65') {
         rows.push(['Percentual da opção', new Intl.NumberFormat('pt-BR', { style: 'percent' }).format(commission.rate)]);
     }
-    if (commission.payment) rows.push(['Pagador da remuneração de origem', commission.payment === 'origin' ? 'Órgão de origem' : 'Judiciário']);
+    if (commission.payment) rows.push(['Pagador da remuneração de origem', commission.payment === 'origin' ? 'Órgão de origem' : organShort]);
     if (commission.originRemuneration > 0) rows.push(['Remuneração de origem incluída nesta folha', formatCurrency(commission.originRemuneration)]);
     for (const memory of [state.rgpsMemory, state.rgpsThirteenthMemory]) {
         if (!memory) continue;

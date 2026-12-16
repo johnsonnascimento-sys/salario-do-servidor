@@ -1,3 +1,16 @@
+## Onda 3 MPU — Perfis de Comissão (CC/CNE sem Vínculo), Cedidos e Opção de 65% — 16/12/2026
+
+- **Perfis de vínculo funcional e tabelas integrais (`02/2025`+):**
+  - Cadastrado `power_config('MPU', 'commission_rules')` com as duas vigências oficiais de retribuição integral de **CC-1 a CC-7, CNE e FC-1 a FC-3**: `01/02/2025` a `30/06/2026` (**Lei nº 13.316/2016** c/c **Lei nº 14.524/2023**) e a partir de `01/07/2026` (**Lei nº 15.373/2026**, Anexos II, III e IV), habilitado declarativamente em `org_config('mpu').commission_rules.enabled: true`.
+  - Generalizados `resolveCommissionPay`, `requireCommissionOriginIncluded` e `resolveCommissionAlternativePay` (`commissionCalculations.ts`, `commissionContext.ts`) para reconhecer chaves declarativas de `cjIntegral` (`cc1..cc7`, `cne`, `cj1..cj4`) e `fc` (`fc1..fc3`, `fc1..fc6`), preservando as mensagens e regras do PJU.
+  - Suporte completo ao perfil **Cargo em Comissão (CC/CNE) sem vínculo efetivo (`exclusive_cj`)**: remuneração integral sem VB/GAMPU/AQ/GAS, tributação no **RGPS / INSS** progressivo até o teto de `global_config.rgps_tables` (**Lei nº 8.212/1991**, art. 12, I, `"g"`, e art. 20) com soma de outros vínculos (`otherRgpsBase` / `otherRgpsThirteenthBase`), zero PSS/Funpresp e cota-parte do Auxílio-Transporte de **6% sobre a remuneração integral do CC/CNE proporcional a 22 dias** (**Portaria PGR/MPU nº 350/2010**, alterada pela **Portaria PGR/MPU nº 151/2024**).
+  - Suporte completo ao perfil **Cargo efetivo ou emprego público fora do MPU (`external`)** em `CC-1..CC-7`, `CNE` ou `FC-1..FC-3`, com escolha entre remuneração integral (100%) ou opção pela remuneração de origem + 65% do CC/CNE (**Lei nº 13.316/2016**, art. 18, § 2º, e **Portaria PGR/MPU nº 32/2019**).
+- **Verificação normativa da opção de 65% vs. menção a "teto de 75%":**
+  - Confirmado diretamente na **Lei nº 13.316/2016** (art. 18, § 2º) e na **Lei nº 15.373/2026** que o percentual de opção do MPU é **65%** do valor integral do CC/CNE e **não existe trava legal de 75%**. Adicionado suporte opcional e data-driven a `cj_option_cap_rate` (`cjOptionCapRate` em `CommissionPayVersion`), mantido inativo (`undefined`) no MPU e no PJU.
+- **UI, exportação, banco de dados e `/admin/normas`:**
+  - Adaptados `DynamicPayrollBaseSection`, `CommissionProfileFields`, `DynamicPayrollRemunerationSection`, `ThirteenthCard`, `thirteenthLedger`, `calculatorResultRows`, `commissionPresentation` e `exportHeader` via `org_capabilities.career.normativeProfile` (`CC/CNE`, `CNE` como Cargo de Natureza Especial e rótulos de origem do MPU).
+  - Criada e aplicada a migration incremental `supabase/migrations/20261216210000_mpu_wave3_commission_profiles.sql`, atualizado `supabase/catalogs/mpu/mpu.json`, `supabase/tests/baseline_install.sql` e registradas as aplicações da Onda 3 em `/admin/normas` (`Lei nº 13.316/2016`, `Lei nº 14.524/2023`, `Lei nº 15.373/2026`, `Portaria PGR/MPU nº 32/2019`, `Lei nº 8.212/1991` e `Portaria PGR/MPU nº 350/2010`).
+
 ## Onda 2 MPU — Adicionais Ocupacionais, Irradiação Ionizante e Adicional Noturno — 16/12/2026
 
 - **Adicionais ocupacionais com cobertura desde `02/2025`:**

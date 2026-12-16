@@ -2,7 +2,7 @@ import type { CalculatorState, CourtConfig } from '../types';
 import type { PayslipResultRow } from '../types/user';
 import type { OccupationalPayMemory } from '../types/occupationalPay';
 import { mapStateToAgencyParams } from '../services/agency/adapters/stateToParams';
-import { isVrAqPeriod } from '../services/config/orgCapabilities';
+import { isVrAqPeriod, resolveOrgCapabilities } from '../services/config/orgCapabilities';
 import { getSpecificGratificationPayslipLabel } from './gratificationSelection';
 import { buildBasicPayRows } from './remunerationPresentation';
 import { resolveDailiesEmbarkationAdditional } from './dailiesRules';
@@ -27,15 +27,20 @@ export function buildCalculatorResultRows(effectiveState: CalculatorState, court
         rows.push({ label, value: effectiveState.aqTreinoValor, type: 'C' });
     }
 
+    const isMpu = resolveOrgCapabilities(courtConfig).career.normativeProfile === 'mpu';
+
     if ((effectiveState.originRemuneration ?? 0) > 0) {
-        rows.push({ label: 'REMUNERAÇÃO DE ORIGEM PAGA PELO JUDICIÁRIO', value: effectiveState.originRemuneration!, type: 'C' });
+        rows.push({ label: isMpu ? 'REMUNERAÇÃO DE ORIGEM PAGA PELO MPU' : 'REMUNERAÇÃO DE ORIGEM PAGA PELO JUDICIÁRIO', value: effectiveState.originRemuneration!, type: 'C' });
     }
     if ((effectiveState.funcaoValor ?? 0) > 0) {
         const option = effectiveState.commissionMemory?.option;
         const funcaoLower = effectiveState.funcao.toLowerCase();
-        const label = option === 'full' ? 'CARGO EM COMISSÃO INTEGRAL'
-            : option === 'effective_plus_65' ? 'CARGO EM COMISSÃO (OPÇÃO PELA REMUNERAÇÃO DE ORIGEM)'
-                : funcaoLower === 'cne' ? 'CARGO DE NATUREZA ESPECIAL'
+        const isCne = funcaoLower === 'cne';
+        const label = option === 'full'
+            ? (isCne ? 'CARGO DE NATUREZA ESPECIAL INTEGRAL' : 'CARGO EM COMISSÃO INTEGRAL')
+            : option === 'effective_plus_65'
+                ? (isCne ? 'CARGO DE NATUREZA ESPECIAL (OPÇÃO PELA REMUNERAÇÃO DE ORIGEM)' : 'CARGO EM COMISSÃO (OPÇÃO PELA REMUNERAÇÃO DE ORIGEM)')
+                : isCne ? 'CARGO DE NATUREZA ESPECIAL'
                     : (funcaoLower.startsWith('cj') || funcaoLower.startsWith('cc')) ? 'CARGO EM COMISSÃO' : 'FUNÇÃO COMISSIONADA';
         rows.push({ label: `${label} - ${effectiveState.funcao.toUpperCase()}`, value: effectiveState.funcaoValor!, type: 'C' });
     }

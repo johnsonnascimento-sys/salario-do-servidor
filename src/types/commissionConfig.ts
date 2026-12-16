@@ -21,6 +21,7 @@ export interface CommissionPayVersion {
     cjIntegral: Record<string, number>;
     fc: Record<string, number>;
     cjOptionRate: number;
+    cjOptionCapRate?: number;
     source: string;
 }
 

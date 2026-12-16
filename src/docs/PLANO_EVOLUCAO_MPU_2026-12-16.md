@@ -66,7 +66,7 @@ flowchart LR
 
 ---
 
-## Onda 2 — Adicionais Ocupacionais e Adicional Noturno (Concluída em 16/12/2026)
+## Onda 2 — Adicionais Ocupacionais e Adicional Noturno (Concluída e mesclada via PR #56 em 16/12/2026)
 
 - **Escopo funcional e normativo implementado:**
   - Modelagem data-driven de adicionais de **Insalubridade** (5%, 10% e 20%), **Periculosidade** (10%), **Irradiação Ionizante** (5%, 10% e 20%, `Decreto nº 877/1993` c/c `Lei nº 8.270/1991`, art. 12, § 1º) e **Raios X / Substâncias Radioativas** (10%), com **inacumulabilidade estrita** (`org_capabilities.occupationalPay.inaccumulableOccupationalModalities: true`, `Lei nº 8.112/1990`, art. 68, § 1º) e registro de teto em `power_config('MPU').occupational_ceiling` (`Resolução CNMP nº 10/2006`, art. 4º).
@@ -77,15 +77,17 @@ flowchart LR
 
 ---
 
-## Onda 3 — Perfis de Comissão (CC Sem Vínculo) e Teto 75% de Opção
+## Onda 3 — Perfis de Comissão (CC/CNE Sem Vínculo) e Verificação da Opção de 65% (Concluída em 16/12/2026)
 
-- **Escopo funcional e normativo:**
-  - Suporte explícito ao perfil **Servidor/Ocupante de Cargo em Comissão (CC) ou CNE sem vínculo efetivo** com a Administração Pública:
-    - Remuneração integral pelo valor do CC/CNE sem VB/GAJ/AQ de carreira efetiva.
-    - Regime previdenciário aplicável (RGPS / teto INSS no lugar de RPPS/Funpresp) parametrizado via catálogo/configuração de vínculo.
-    - Base específica de Auxílio-Transporte (6% sobre a remuneração do CC proporcional a 22 dias, `Portaria nº 350/2010` + `151/2024`).
-  - Implementação/verificação do **teto da opção pela remuneração do cargo efetivo + percentual do CC/FC** com trava máxima em **75%** da remuneração integral do CC quando prevista no regime remuneratório do órgão (`Lei nº 13.316/2016` / `Lei nº 15.373/2026`).
-- **Migration prevista:**
+- **Escopo funcional e normativo implementado:**
+  - Suporte explícito aos perfis **Cargo em Comissão (CC-1 a CC-7 e CNE) sem vínculo efetivo (`exclusive_cj`)** e **Cargo efetivo ou emprego público fora do MPU (`external`)**, com tabelas integrais oficiais nas duas vigências (`02/2025–06/2026`, `Lei nº 14.524/2023`, e `07/2026+`, `Lei nº 15.373/2026`, Anexos II–IV) em `power_config('MPU').commission_rules` e ativação em `org_config('mpu').commission_rules.enabled: true`:
+    - Remuneração integral pelo valor do CC/CNE sem VB/GAMPU/AQ/GAS de carreira efetiva.
+    - Regime previdenciário RGPS / INSS progressivo até o teto (`global_config.rgps_tables`, `Lei nº 8.212/1991`, art. 12, I, `"g"`, e art. 20) sem PSS/Funpresp.
+    - Base específica de Auxílio-Transporte (6% sobre a remuneração integral do CC/CNE proporcional a 22 dias, `Portaria PGR/MPU nº 350/2010` + `Portaria PGR/MPU nº 151/2024`).
+  - **Resultado da verificação normativa da opção de 65% vs. "teto de 75%":**
+    - Confirmado no art. 18, § 2º, da **Lei nº 13.316/2016**, na **Portaria PGR/MPU nº 32/2019** e nos Anexos II–IV da **Lei nº 15.373/2026** que o servidor efetivo/cedido nomeado para CC-1 a CC-7 ou CNE pode optar pela remuneração do cargo efetivo/origem acrescida de **65%** do valor integral do CC/CNE (`cj_option_rate: 0.65`) ou pelo valor integral (100%), **não existindo trava legal de 75%** no MPU.
+    - Suporte opcional data-driven `cj_option_cap_rate` (`cjOptionCapRate`) adicionado a `CommissionPayVersion` para eventual outro poder, mantido indefinido no MPU e no PJU.
+- **Migration aplicada:**
   - `supabase/migrations/20261216210000_mpu_wave3_commission_profiles.sql`
 
 ---
@@ -154,8 +156,11 @@ flowchart LR
 
 | Norma / Documento | Objeto no Plano | Link Oficial Verificado |
 | :--- | :--- | :--- |
-| Lei nº 13.316/2016 | Carreira e remuneração do MPU (VB, GAJ, AQ, FCs/CCs) | [planalto.gov.br](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/lei/l13316.htm) |
+| Lei nº 13.316/2016 | Carreira e remuneração do MPU (VB, GAJ, AQ, FCs/CCs, opção de 65% no art. 18, § 2º) | [planalto.gov.br](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/lei/l13316.htm) |
+| Lei nº 14.524/2023 | Parcela fev/2025 das tabelas de VB, FC e valores integrais de CC/CNE | [planalto.gov.br](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14524.htm) |
 | Lei nº 15.373/2026 | Reajuste e alterações remuneratórias MPU 2026 | [planalto.gov.br](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/L15373.htm) |
+| Lei nº 8.212/1991 | Enquadramento no RGPS para ocupante de CC/CNE sem vínculo efetivo (art. 12, I, `"g"`) | [planalto.gov.br](https://www.planalto.gov.br/ccivil_03/leis/l8212cons.htm) |
+| Portaria PGR/MPU nº 32/2019 | Opção remuneratória de CC/CNE (65% ou integral) e substituição | [mpf.mp.br](https://www.mpf.mp.br/pgr/transparencia) |
 | Veto nº 17/2026 | Tramitação legislativa de dispositivos vetados | [congressonacional.leg.br](https://www.congressonacional.leg.br/propostas-legislativas/vetos/-/veto/detalhe/18129) |
 | Portaria PGR/MPU nº 131/2025 | PGDC (arts. 30–34) | [biblioteca.mpf.mp.br](https://biblioteca.mpf.mp.br/server/api/core/bitstreams/31d0806f-feda-421c-97a7-3095523ed551/content) |
 | Portaria PGR/MPU nº 61/2016 | GAS (arts. 10–13 e 25) | [biblioteca.mpf.mp.br](https://biblioteca.mpf.mp.br/server/api/core/bitstreams/ab71c2c9-fadb-4bb5-a336-52f542ed869f/content) |

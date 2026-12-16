@@ -104,7 +104,7 @@ export const ThirteenthCard: React.FC<ThirteenthCardProps> = ({
         (state.decimoOutrasParcelas || 0)
     );
     const totalBaseApurada = preview.reference?.referenceTotal ?? roundCurrency(baseSemFC + funcaoValor);
-    const hasFunction = (state.commissionProfile ? /^(fc|cj)/i.test(state.funcao) : funcaoValorBruta > 0) && incideFuncao;
+    const hasFunction = (state.commissionProfile ? /^(fc|cj|cc|cne)/i.test(state.funcao) : funcaoValorBruta > 0) && incideFuncao;
     const selection = thirteenthSelection(inputs, hasFunction);
     const partial = selection.first === 'mixed' || selection.second === 'mixed';
     const openEditor = () => {
