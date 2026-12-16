@@ -101,6 +101,6 @@ test('GratificationCard MPU/CNMP: oferece as duas modalidades de GAS no mesmo ca
     assert.ok(help);
     act(() => tree!.update(<>{help.content}</>));
     assert.match(text(tree!.root), /designação formal/);
-    assert.match(text(tree!.root), /O porte de arma não define a alíquota/);
+    assert.doesNotMatch(text(tree!.root), /porte de arma|trabalho desarmado/i);
     act(() => tree!.unmount());
 });

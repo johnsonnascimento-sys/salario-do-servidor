@@ -233,7 +233,7 @@ export const buildPresetHelpContent = (
             <>
               <span className="mt-2 block">A GAS de segurança institucional, a Gratificação de Perícia e a Gratificação de Projeto correspondem a {formatSpecificGratificationRate('gas', courtConfig)} do vencimento básico (arts. 16 e 17, § 1º, da Lei nº 13.316/2016).</span>
               {caps.specificGratification.options.includes('gas_pesquisa') && (
-                <span className="mt-2 block"><strong>GAS – Pesquisa e análise:</strong> {formatSpecificGratificationRate('gas_pesquisa', courtConfig)} do vencimento básico para quem tem designação formal para atuar em unidade de pesquisa e análise de informações (art. 17, § 2º). O porte de arma não define a alíquota. No CNMP, confira o enquadramento no ato de concessão.</span>
+                <span className="mt-2 block"><strong>GAS – Pesquisa e análise:</strong> {formatSpecificGratificationRate('gas_pesquisa', courtConfig)} do vencimento básico para quem tem designação formal para atuar em unidade de pesquisa e análise de informações (art. 17, § 2º). No CNMP, confira o enquadramento no ato de concessão.</span>
               )}
               <span className="mt-2 block"><strong>Vedação legal (art. 16, § 3º):</strong> Perícia e Projeto não são cumuláveis entre si nem com horas extras.</span>
               <span className="mt-2 block">Use Personalizar cálculo para conferir a composição da base e os ajustes aplicados.</span>
