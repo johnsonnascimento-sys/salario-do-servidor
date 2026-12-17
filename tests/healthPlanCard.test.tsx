@@ -3,6 +3,7 @@ import test from 'node:test';
 import React, { useState } from 'react';
 import { act, create } from 'react-test-renderer';
 import { HealthPlanCard } from '../src/components/Calculator/cards/HealthPlanCard';
+import { ResultsSummary } from '../src/components/Calculator/ResultsSummary';
 import { buildPresetHelpContent, getPresetHeaderInfo } from '../src/components/Calculator/presetInstanceHelp';
 import { computeCalculatorStepBadges } from '../src/components/Calculator/calculatorStepBadges';
 import { CALCULATOR_STEP } from '../src/components/Calculator/calculatorSections';
@@ -10,6 +11,7 @@ import { useCalculatorResults } from '../src/hooks/calculator/useCalculatorResul
 import { AgencyCalculationEngine } from '../src/services/agency/engine/AgencyCalculationEngine';
 import { INITIAL_STATE, type CalculatorState, type CourtConfig } from '../src/types';
 import { DEFAULT_HEALTH_PLAN_INPUT } from '../src/utils/healthAndHousingState';
+import { groupPayslipRowsForDisplay } from '../src/utils/payslipRows';
 
 const config: CourtConfig = {
   orgSlug: 'mpu',
@@ -346,4 +348,144 @@ test('HealthPlanCard: renderiza seletores do PLAS/JMU (G4 Militar, Básico/Super
   const help = buildPresetHelpContent('plano_saude', headerInfo, jmuCardConfig, INITIAL_STATE);
   assert.ok(help);
   assert.equal(headerInfo.title, 'PLAS/JMU');
+});
+
+test('Resultado: exibe Ver detalhamento no Plan-Assiste (MPU) separando mensalidades, FGC e coparticipação', async () => {
+  const state: CalculatorState = {
+    ...INITIAL_STATE,
+    cargo: 'analista',
+    padrao: 'C13',
+    periodo: 1,
+    mesRef: 'JULHO',
+    anoRef: 2026,
+    funcao: '0',
+    tabelaPSS: '2026',
+    tabelaIR: '2025_maio',
+    planoSaudeAtivo: true,
+    planoSaudeInput: {
+      ...DEFAULT_HEALTH_PLAN_INPUT,
+      incluirTitular: true,
+      faixaTitular: '34_38',
+      dependentesPorFaixa: { '00_18': 1 },
+      especiaisPorFaixa: { '59_plus': 1 },
+      coparticipacaoMensal: 5000,
+    },
+  };
+  const engine = new AgencyCalculationEngine();
+  const agency = { slug: 'mpu', name: 'MPU', type: 'mpu' };
+  let latest!: ReturnType<typeof useCalculatorResults>;
+  function Probe() {
+    latest = useCalculatorResults(state, engine, config, agency);
+    return null;
+  }
+
+  let probeTree!: ReturnType<typeof create>;
+  await act(async () => {
+    probeTree = create(<Probe />);
+  });
+  assert.equal(latest.calculationStatus, 'ready', latest.calculationError ?? '');
+
+  const displayRows = groupPayslipRowsForDisplay(latest.resultRows, latest.effectiveState);
+  const planRow = displayRows.find((row) => row.type === 'D' && row.label === 'PLAN-ASSISTE (MPU)');
+
+  assert.ok(planRow);
+  assert.ok(planRow.details && planRow.details.length === 5);
+  assert.equal(planRow.details[0].label, 'Titular (34–38 anos)');
+  assert.equal(planRow.details[0].value, 504.81);
+  assert.equal(planRow.details[1].label, 'Dependente (00–18 anos)');
+  assert.equal(planRow.details[1].value, 222.11);
+  assert.equal(planRow.details[2].label, 'Beneficiário especial (59 ou + anos)');
+  assert.equal(planRow.details[2].value, 2662.25);
+  assert.equal(planRow.details[3].label, 'Fundo Garantidor de Cobertura');
+  assert.equal(planRow.details[3].value, 9);
+  assert.match(planRow.details[4].label, /^Coparticipação em folha \(teto aplicado; saldo remanescente:/);
+
+  const detailsSum = Math.round(planRow.details.reduce((acc, item) => acc + item.value, 0) * 100) / 100;
+  assert.equal(detailsSum, latest.effectiveState.healthPlanMemory?.payrollDiscount);
+
+  let tree!: ReturnType<typeof create>;
+  act(() => {
+    tree = create(
+      <ResultsSummary
+        state={latest.effectiveState}
+        resultRows={latest.resultRows}
+        courtConfig={config}
+      />,
+    );
+  });
+  const text = tree.root
+    .findAll((node) => typeof node.type === 'string')
+    .flatMap((node) => node.children.filter((child): child is string => typeof child === 'string'))
+    .join(' ');
+  assert.match(text, /PLAN-ASSISTE \(MPU\)/);
+  assert.match(text, /Ver detalhamento/);
+  assert.match(text, /Titular \(34–38 anos\)/);
+  assert.match(text, /Fundo Garantidor de Cobertura/);
+  assert.match(text, /Coparticipação em folha/);
+
+  await act(async () => {
+    probeTree.unmount();
+    tree.unmount();
+  });
+});
+
+test('Resultado: exibe Ver detalhamento no PLAS/JMU separando modalidades, Reserva Financeira e coparticipação', async () => {
+  const state: CalculatorState = {
+    ...INITIAL_STATE,
+    cargo: 'analista',
+    padrao: 'C13',
+    periodo: 1,
+    mesRef: 'OUTUBRO',
+    anoRef: 2026,
+    funcao: '0',
+    tabelaPSS: '2026',
+    tabelaIR: '2025_maio',
+    planoSaudeAtivo: true,
+    planoSaudeInput: {
+      ...DEFAULT_HEALTH_PLAN_INPUT,
+      incluirTitular: true,
+      faixaTitular: '34_38',
+      planoTitular: 'basico',
+      dependentesPorFaixa: {},
+      especiaisPorFaixa: {},
+      dependentesPorPlanoEFaixa: {
+        basico: { '00_18': 2 },
+      },
+      dependentesIndiretosPorPlanoEFaixa: {
+        superior: { '59_plus': 1 },
+      },
+      coparticipacaoMensal: 300,
+    },
+  };
+  const engine = new AgencyCalculationEngine();
+  const agency = { slug: 'jmu', name: 'JMU', type: 'jmu' };
+  let latest!: ReturnType<typeof useCalculatorResults>;
+  function Probe() {
+    latest = useCalculatorResults(state, engine, jmuCardConfig, agency);
+    return null;
+  }
+
+  let probeTree!: ReturnType<typeof create>;
+  await act(async () => {
+    probeTree = create(<Probe />);
+  });
+  assert.equal(latest.calculationStatus, 'ready', latest.calculationError ?? '');
+
+  const displayRows = groupPayslipRowsForDisplay(latest.resultRows, latest.effectiveState);
+  const planRow = displayRows.find((row) => row.type === 'D' && row.label === 'PLAS/JMU');
+
+  assert.ok(planRow);
+  assert.ok(planRow.details && planRow.details.length === 5);
+  assert.equal(planRow.details[0].label, 'Titular · Plano Básico (34–38 anos)');
+  assert.equal(planRow.details[1].label, 'Dependente direto · Plano Básico (00–18 anos · 2x)');
+  assert.equal(planRow.details[2].label, 'Dependente indireto · Plano Superior (59 ou + anos)');
+  assert.equal(planRow.details[3].label, 'Reserva Financeira (4 benef.)');
+  assert.equal(planRow.details[3].value, 111.08);
+  assert.equal(planRow.details[4].label, 'Coparticipação em folha');
+  assert.equal(planRow.details[4].value, 300);
+
+  const detailsSum = Math.round(planRow.details.reduce((acc, item) => acc + item.value, 0) * 100) / 100;
+  assert.equal(detailsSum, latest.effectiveState.healthPlanMemory?.payrollDiscount);
+
+  await act(async () => probeTree.unmount());
 });
