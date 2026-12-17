@@ -686,3 +686,51 @@ test('transporte: acessibilidade do botão Info com mouse, teclado e Escape', as
   await act(async () => { tree.unmount(); });
 });
 
+test('transporte JMU: ATN STM nº 1026/2026 (R$ 2.281,00 desde 18/12/2026), transição e preservação histórica', () => {
+  const exempt = { ir: false, pss: false, funpresp: false };
+  const jmu1026: TransportIndemnityConfig = {
+    ...transport,
+    normativeLabel: 'ATN STM nº 212/2017 • nº 1026/2026',
+    versions: [
+      { validFrom: '2022-10-21', validTo: '2026-02-12', fullAmount: 2075.88, divisor: 20,
+        incidences: exempt, reference: 'ATN STM nº 596/2022', normativeLabel: 'ATN STM nº 212/2017 • nº 596/2022' },
+      { validFrom: '2026-02-13', validTo: '2026-12-17', fullAmount: 2168.46, divisor: 20,
+        incidences: exempt, reference: 'ATN STM nº 935/2026', normativeLabel: 'ATN STM nº 212/2017 • nº 935/2026' },
+      { validFrom: '2026-12-18', validTo: null, fullAmount: 2281, divisor: 20,
+        incidences: exempt, reference: 'ATN STM nº 1026/2026, arts. 1º a 3º; BJM de 18/12/2026',
+        normativeLabel: 'ATN STM nº 212/2017 • nº 1026/2026' },
+    ],
+  };
+  const court: CourtConfig = { ...config, transportIndemnity: jmu1026 };
+
+  // 2026-11 mantém integralmente ATN STM nº 935/2026 (R$ 2.168,46)
+  const nov2026Full = calculate(20, court, '2026-11');
+  assert.equal(nov2026Full.status, 'full');
+  assert.equal(nov2026Full.amount, 2168.46);
+  assert.equal(nov2026Full.normativeLabel, 'ATN STM nº 212/2017 • nº 935/2026');
+  assert.equal(nov2026Full.transitionWarning, undefined);
+  assert.equal(calculate(10, court, '2026-11').amount, 1084.23);
+
+  // 2026-12 (mês de transição com latest_in_month) aplica R$ 2.281,00 com alerta da data 18/12/2026
+  const decExamples = [[1, 114.05], [10, 1140.5], [19, 2166.95], [20, 2281], [22, 2281]] as const;
+  for (const [days, expected] of decExamples) {
+    const res = calculate(days, court, '2026-12');
+    assert.equal(res.amount, expected, `2026-12 (${days} dias)`);
+    assert.equal(res.transitionDate, '2026-12-18');
+    assert.match(res.transitionWarning!, /18\/12\/2026/);
+    assert.match(res.transitionWarning!, /simulação/);
+    assert.equal(res.normativeLabel, 'ATN STM nº 212/2017 • nº 1026/2026');
+  }
+
+  // Sem transitionPolicy, 2026-12 fica indisponível por mudança de vigência no mês
+  assert.equal(resolveTransportIndemnity({ ...jmu1026, transitionPolicy: undefined }, '2026-12').status, 'unavailable');
+
+  // 2027-01 em diante aplica R$ 2.281,00 sem alerta de transição
+  const jan2027Full = calculate(20, court, '2027-01');
+  assert.equal(jan2027Full.status, 'full');
+  assert.equal(jan2027Full.amount, 2281);
+  assert.equal(jan2027Full.transitionWarning, undefined);
+  assert.equal(calculate(15, court, '2027-01').amount, 1710.75);
+});
+
+

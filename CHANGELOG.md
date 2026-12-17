@@ -1,3 +1,10 @@
+## Indenização de Transporte da JMU — Ato Normativo STM nº 1026/2026 — 17/12/2026
+
+- **Novo valor integral na JMU (`18/12/2026`+, Ato Normativo STM nº 1026/2026, arts. 1º a 3º, publicação prevista no Boletim da Justiça Militar em `18/12/2026`):**
+  - Atualizada a configuração `org_config('jmu').configuration.transport_indemnity` via migration idempotente `supabase/migrations/20261217190000_jmu_transport_indemnity_atn_1026_2026.sql`, encerrando a vigência do **ATN STM nº 935/2026** (`R$ 2.168,46`) em `17/12/2026` e adicionando a versão do **ATN STM nº 1026/2026** (`R$ 2.281,00`, divisor `20`, isenta de IR, PSS e Funpresp) a partir de `18/12/2026`.
+  - **Competências afetadas:** `12/2026` aplica `R$ 2.281,00` pela convenção `latest_in_month` com alerta de alteração de vigência em `18/12/2026`; `01/2027`+ aplica `R$ 2.281,00` sem alerta de transição; competências anteriores preservam o histórico (`2022-10-21` a `2026-02-12` pelo ATN nº 596/2022 e `2026-02-13` a `2026-12-17` pelo ATN nº 935/2026).
+  - Atualizados `supabase/tests/baseline_install.sql`, `src/docs/regras/INDENIZACAO_DE_TRANSPORTE.md`, `tests/transportIndemnity.test.ts` e o catálogo `/admin/normas` (`normative_acts`, com encerramento do ATN nº 935/2026 e inclusão do ATN nº 1026/2026).
+
 ## PLAS/JMU (Justiça Militar da União) na Calculadora da JMU — 17/12/2026
 
 - **Desconto do PLAS/JMU (`05/2026`+, Resolução STM nº 334/2023; Atos Deliberativos CDPLAS/JMU nº 142, 151, 153 e 159/2026):**
