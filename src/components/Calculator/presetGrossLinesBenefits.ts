@@ -20,10 +20,10 @@ export function buildHealthPlanGrossLines(state: CalculatorState): PresetGrossLi
     lines.push({ label: 'Fundo Garantidor de Cobertura', value: memory.guarantorFundAmount });
   }
   if (memory.coparticipationAmount > 0) {
-    lines.push({ label: 'Coparticipação no mês', value: memory.coparticipationAmount });
+    lines.push({ label: 'Coparticipação antes da consignação', value: memory.coparticipationAmount });
   }
   if (memory.excessOverCap > 0) {
-    lines.push({ label: 'Excedente acima do teto em folha', value: memory.excessOverCap });
+    lines.push({ label: 'Saldo de coparticipação para meses seguintes', value: memory.excessOverCap });
   }
   lines.push({
     label: `${memory.planName} (Desconto em folha)`,

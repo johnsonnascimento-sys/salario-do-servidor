@@ -1,6 +1,14 @@
 import type { CourtConfig } from '../../types';
 import { MONTH_TOKEN_TO_INDEX, normalizeReferenceToken, pickBestMenuOptionByReference } from '../../utils/referenceDateUtils';
 import { resolveOrgCapabilities } from './orgCapabilities';
+import { validCompetence } from './monthlyRule';
+
+export function transportAttendanceMaxDays(config: CourtConfig | undefined, competence: string | undefined): number {
+    const from = resolveOrgCapabilities(config).benefits.transportByAttendanceFrom;
+    if (!validCompetence(competence) || !from || `${competence}-01` < from) return 0;
+    const [year, month] = competence.split('-').map(Number);
+    return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
 
 export type BenefitValueMode = 'auto' | 'manual';
 

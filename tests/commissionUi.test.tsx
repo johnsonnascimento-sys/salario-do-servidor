@@ -5,6 +5,8 @@ import { act, create } from 'react-test-renderer';
 import { INITIAL_STATE, type CalculatorState, type CourtConfig } from '../src/types';
 import { DynamicPayrollBaseSection } from '../src/components/Calculator/DynamicPayrollBaseSection';
 import { CommissionProfileFields } from '../src/components/Calculator/CommissionProfileFields';
+import { CommissionGasField } from '../src/components/Calculator/CommissionGasField';
+import type { CommissionGasDesignation } from '../src/types/commissionProfile';
 
 test('seleção de perfil restringe funções e preserva dados da carreira', () => {
     let current: CalculatorState = INITIAL_STATE;
@@ -47,6 +49,28 @@ test('campos externos preservam zero informado e distinguem origem de folha paga
     const monthly = tree.root.findAllByType('input').find(item => String(item.props.id).endsWith('-desconto-mensal'));
     act(() => monthly!.props.onChange({ target: { value: '0' } }));
     assert.equal(current.commissionProfile?.kind === 'external' && current.commissionProfile.withholdingMonthly, 0);
+    tree.unmount();
+});
+
+test('GAS comissionada exige escolha explícita e vincula a concessão à função selecionada', () => {
+    const config = {
+        powerName: 'MPU',
+        specificGratificationRates: { gas_pesquisa: 0.25 },
+        commission: { enabled: true, versions: [], gas: {
+            source: 'Portaria PGR/MPU 61/2016', references: [{ functions: ['cc1', 'cc2'], cargo: 'analista', padrao: 'A1' }],
+        } },
+    } as CourtConfig;
+    let designation: CommissionGasDesignation | undefined;
+    const state = { ...INITIAL_STATE, funcao: 'cc1', commissionProfile: { kind: 'exclusive_cj' as const } };
+    const tree = create(<CommissionGasField state={state} config={config} styles={{}} onChange={value => { designation = value; }} />);
+    const select = tree.root.findByType('select');
+    assert.equal(select.props.value, '');
+    assert.deepEqual(select.findAllByType('option').map(option => option.props.value), ['', 'gas', 'gas_pesquisa']);
+    act(() => select.props.onChange({ target: { value: 'gas_pesquisa' } }));
+    assert.deepEqual(designation, { type: 'gas_pesquisa', functionCode: 'cc1' });
+    act(() => tree.update(<CommissionGasField state={{ ...state, funcao: 'cc2', commissionProfile: { ...state.commissionProfile, gasDesignation: designation } }}
+        config={config} styles={{}} onChange={() => {}} />));
+    assert.equal(tree.root.findByType('select').props.value, '');
     tree.unmount();
 });
 

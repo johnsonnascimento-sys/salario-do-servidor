@@ -8,7 +8,7 @@ O recorte inicial abrange a folha mensal integral de servidores efetivos da JMU,
 
 O motor aplica 10% sobre o vencimento do cargo efetivo em Dados básicos, conforme o art. 12, II e § 3º, da [Lei nº 8.270/1991](https://www.planalto.gov.br/ccivil_03/leis/l8270.htm). O percentual e as fontes vêm de `global_config.periculosidade_pay` por competência e a referência de teto vem de `power_config.occupational_ceiling` (ou `pju_occupational_ceiling`). A chave `periculosidade_activation` em `org_config.configuration` habilita o card. Sem habilitação, vencimento ou regra válida, o motor mantém a apuração pendente.
 
-Cada folha aceita um lançamento. Se houver periculosidade e [insalubridade](INSALUBRIDADE.md) na mesma competência de origem (e, no MPU, também irradiação ionizante ou raios X quando `inaccumulableOccupationalModalities` estiver ativo), o servidor precisa manter apenas o adicional escolhido. O motor também sinaliza rubricas manuais identificadas como insalubridade, periculosidade, irradiação ionizante ou raios X para revisão. O fundamento é o art. 68, §§ 1º e 2º, da [Lei nº 8.112/1990](https://www.planalto.gov.br/ccivil_03/leis/l8112cons.htm).
+Cada folha aceita um lançamento. Se houver periculosidade e [insalubridade](INSALUBRIDADE.md) na mesma competência de origem, o servidor precisa manter apenas o adicional escolhido, conforme o art. 68, § 1º, da [Lei nº 8.112/1990](https://www.planalto.gov.br/ccivil_03/leis/l8112cons.htm). No MPU, a simulação também fica pendente se for combinada com irradiação ionizante ou raios X e `inaccumulableOccupationalModalities` estiver ativo. O motor também sinaliza rubricas manuais identificadas como insalubridade, periculosidade, irradiação ionizante ou raios X para revisão.
 
 ## Incidências e memória
 

@@ -16,6 +16,7 @@ import { IAgencyCalculationParams } from '../types';
 import { CourtConfig } from '../../../../types';
 import { getPayrollRules, isNoFunction } from './configRules';
 import { resolveCommissionPay } from './commissionCalculations';
+import { commissionGasOptions, resolveCommissionGasReference, resolveCommissionGasSelection } from './commissionGas';
 import {
     isAqTitleAllowedForCareer,
     isSpecificGratificationAllowedForCareer,
@@ -147,6 +148,21 @@ export function getEffectiveBasicSalary(periodo: number, config: CourtConfig, ca
     return getPeriodData(periodo, config).salario[cargo]?.[padrao];
 }
 
+export function calculateCommissionGas(params: IAgencyCalculationParams): number {
+    const config = params.agencyConfig;
+    const type = resolveCommissionGasSelection(config, params.commissionProfile, params.funcao);
+    if (!type || !config) return 0;
+    const reference = resolveCommissionGasReference(config, params.commissionProfile, params.funcao)!;
+    const salary = getEffectiveBasicSalary(params.periodo, config, reference.cargo, reference.padrao);
+    const rate = type === 'gas' ? config.payrollRules?.specificGratificationRate : config.specificGratificationRates?.gas_pesquisa;
+    if (!commissionGasOptions(config).includes(type) || !salary || !Number.isFinite(salary) || salary <= 0 ||
+        !rate || !Number.isFinite(rate) || rate <= 0 || rate > 1) {
+        throw new Error('GAS: falta a alíquota ou o vencimento básico de referência da competência.');
+    }
+    const cents = salary * rate * 100;
+    return Math.round(cents + Number.EPSILON * cents) / 100;
+}
+
 export function resolveSecondaryGratificationForParams(
     params: IAgencyCalculationParams,
     baseVencimento: number,
@@ -166,7 +182,7 @@ export function resolveGratificationValue(
     aqTreinoVal: number,
     rate: number
 ): number {
-    if (params.commissionProfile) return 0;
+    if (params.commissionProfile) return calculateCommissionGas(params);
     if (!isActiveSpecificGratification(params.gratEspecificaTipo)) {
         return params.gratEspecificaValor || 0;
     }
@@ -233,6 +249,7 @@ export type BaseComponents = Awaited<ReturnType<typeof calculateBaseComponents>>
 
 /** Resolve the named GAE/GAS without treating other legacy amounts as this gratuity. */
 export async function specificGratificationFromBase(params: IAgencyCalculationParams, base?: BaseComponents): Promise<number> {
+    if (params.commissionProfile) return base?.gratEspecifica ?? calculateCommissionGas(params);
     if (!isActiveSpecificGratification(params.gratEspecificaTipo)) return 0;
     return (base ?? await calculateBaseComponents(params)).gratEspecifica;
 }
@@ -258,7 +275,7 @@ export async function calculateBaseComponents(params: IAgencyCalculationParams) 
     if (params.commissionProfile) {
         const pay = resolveCommissionPay(params);
         return { vencimento: 0, gaj: 0, funcaoValor: pay.funcaoValor,
-            aqTitulo: 0, aqTreino: 0, gratEspecifica: 0, vpniLei: 0, vpniDecisao: 0, ats: 0,
+            aqTitulo: 0, aqTreino: 0, gratEspecifica: calculateCommissionGas(params), vpniLei: 0, vpniDecisao: 0, ats: 0,
             originRemuneration: pay.originRemuneration, commissionMemory: pay.memory,
             remunerationModel: toRemunerationModelMemory(calculateSecondaryGratification(params, 0, config)) };
     }

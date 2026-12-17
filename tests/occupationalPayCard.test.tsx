@@ -103,10 +103,15 @@ test('card de insalubridade exibe Irradiação Ionizante apenas quando habilitad
         orgSlug: 'mpu',
         powerName: 'MPU',
         capabilities: { occupationalPay: { ionizingRadiationEnabled: true } },
+        federalOccupationalPay: {
+            versions: [{ valid_from: '2026-01-01', valid_to: null, source: 'Teste',
+                rates: { minimum: 0.05, medium: 0.10, maximum: 0.20, xray: 0.10, ionizing_min: 0.075 } }],
+        },
     } as CourtConfig);
     const values = withIonizing.tree.root.findAllByType('option').map(opt => opt.props.value);
     assert.ok(values.includes('ionizing_min'));
     assert.ok(values.includes('ionizing_med'));
     assert.ok(values.includes('ionizing_max'));
+    assert.match(withIonizing.tree.root.findByProps({ value: 'ionizing_min' }).children.join(''), /7,5%/);
     act(() => withIonizing.tree.unmount());
 });

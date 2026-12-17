@@ -15,14 +15,12 @@ export const healthPlanAuditRows = (state: CalculatorState): string[][] => {
     ...(memory.guarantorFundAmount > 0 ? [['Fundo Garantidor de Cobertura', formatCurrency(memory.guarantorFundAmount)]] : []),
     ...(memory.coparticipationAmount > 0 ? [['Coparticipação no mês', formatCurrency(memory.coparticipationAmount)]] : []),
     ['Total bruto de encargos do plano', formatCurrency(memory.totalGrossCharges)],
-    [`Teto mensal em folha (${memory.monthlyPayrollCapLabel})`, formatCurrency(memory.monthlyPayrollCap)],
-    ['Teto aplicado na folha', memory.capApplied ? 'Sim' : 'Não'],
-    ...(memory.excessOverCap > 0 ? [['Excedente acima do teto em folha', formatCurrency(memory.excessOverCap)]] : []),
+    ...(memory.monthlyPayrollCapLabel ? [
+      [`Teto mensal da coparticipação (${memory.monthlyPayrollCapLabel})`, formatCurrency(memory.monthlyPayrollCap)],
+      ['Teto aplicado na folha', memory.capApplied ? 'Sim' : 'Não'],
+    ] : []),
+    ...(memory.excessOverCap > 0 ? [['Saldo de coparticipação para os meses seguintes', formatCurrency(memory.excessOverCap)]] : []),
     ['Desconto efetivo em folha', formatCurrency(memory.payrollDiscount)],
-    [
-      'Limites bimestrais de coparticipação (05/2026+)',
-      `${formatCurrency(memory.coparticipationBimonthlyLimitGeneral)} (geral) / ${formatCurrency(memory.coparticipationBimonthlyLimitSpecial)} (especificados)`,
-    ],
     ['Fonte normativa', memory.ruleSource],
     ...memory.warnings.map((warning) => ['Observação', warning]),
   ];

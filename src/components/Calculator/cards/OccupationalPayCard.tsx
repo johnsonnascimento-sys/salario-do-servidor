@@ -1,9 +1,10 @@
 import { specificCreditAmountsFromState, specificCreditParts } from '../../../utils/specificCredits';
 import React from 'react';
 import type { CalculatorState, CourtConfig } from '../../../types';
-import type { OccupationalPayEntry, OccupationalPayInput, OccupationalTax } from '../../../types/occupationalPay';
+import type { FederalIonizingModality, OccupationalPayEntry, OccupationalPayInput, OccupationalTax } from '../../../types/occupationalPay';
 import { buildOccupationalComposicaoBase, hasActiveOccupationalThirteenthReference, OCCUPATIONAL_LABELS, occupationalConfirmationKey, occupationalPeriodicReferenceKey, occupationalRraKey, usesCjfOccupationalRule } from '../../../services/agency/engine/modules/occupationalPayCalculations';
 import { resolveOrgCapabilities } from '../../../services/config/orgCapabilities';
+import { resolveMonth } from '../../../services/config/monthlyRule';
 import { OccupationalBaseCustomizer, OccupationalBaseCustomizerButton } from './OccupationalBaseCustomizer';
 import { toReferenceMonthIndex } from '../referenceDateUtils';
 import { IrEaCompetencias } from '../IrEaCompetencias';
@@ -51,6 +52,7 @@ export function OccupationalPayCard({ state, inputState = state, update, entryId
         ?? (state.occupationalPayMemory && 'entryId' in state.occupationalPayMemory && state.occupationalPayMemory.entryId === entryId
             ? state.occupationalPayMemory : Array.isArray(state.occupationalPayEntries) ? undefined : state.occupationalPayMemory);
     const competence = `${state.anoRef}-${String(toReferenceMonthIndex(state.mesRef)).padStart(2, '0')}`;
+    const ionizingRates = resolveMonth(courtConfig.federalOccupationalPay?.versions, competence)?.rates;
     const hasThirteenth = hasActiveOccupationalThirteenthReference(inputState);
     const periodicConfirmation = occupationalPeriodicReferenceKey(competence, courtConfig.orgSlug, input.modality);
     const confirmationInputs = entries.map(entry => !profile && careerBasicSalary && careerBasicSalary > 0
@@ -103,9 +105,11 @@ export function OccupationalPayCard({ state, inputState = state, update, entryId
                 </optgroup>
                 {occCaps.ionizingRadiationEnabled && (
                     <optgroup label="Irradiação ionizante (Decreto nº 877/1993)">
-                        <option value="ionizing_min">{OCCUPATIONAL_LABELS.ionizing_min}</option>
-                        <option value="ionizing_med">{OCCUPATIONAL_LABELS.ionizing_med}</option>
-                        <option value="ionizing_max">{OCCUPATIONAL_LABELS.ionizing_max}</option>
+                        {(['ionizing_min', 'ionizing_med', 'ionizing_max'] satisfies FederalIonizingModality[]).map(modality => {
+                            const rate = tax === 'mensal' ? ionizingRates?.[modality] : undefined;
+                            const suffix = rate === undefined ? '' : ` (${rate.toLocaleString('pt-BR', { style: 'percent', maximumFractionDigits: 4 })})`;
+                            return <option key={modality} value={modality}>{OCCUPATIONAL_LABELS[modality]}{suffix}</option>;
+                        })}
                     </optgroup>
                 )}
                 <option value="xray">{OCCUPATIONAL_LABELS.xray}</option>

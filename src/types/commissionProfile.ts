@@ -1,4 +1,6 @@
-export type ExternalCommissionProfile = {
+export type CommissionGasDesignation = { type: 'gas' | 'gas_pesquisa'; functionCode: string };
+
+export type ExternalCommissionProfile = { gasDesignation?: CommissionGasDesignation } & ({
     kind: 'exclusive_cj';
     otherRgpsBase?: number;
     otherRgpsThirteenthBase?: number;
@@ -29,7 +31,7 @@ export type ExternalCommissionProfile = {
     vacationTaxableRemuneration?: number;
     vacationPaysOriginRemuneration?: boolean;
     thirteenthPaysOriginRemuneration?: boolean;
-};
+});
 
 export interface CommissionPayMemory {
     profile: ExternalCommissionProfile['kind'];

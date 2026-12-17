@@ -38,12 +38,12 @@ const mpuHealthConfig: CourtConfig = {
         coparticipationBimonthlyLimitGeneral: 6183.0,
         coparticipationBimonthlyLimitSpecial: 30923.0,
         coparticipationLimitsEffectiveFrom: '2026-05-01',
+        coparticipationBimonthlyLimits: [
+          { valid_from: '2025-05-01', valid_to: '2026-04-30', general: 5930.23, specified: 29659.55, source: 'NC 42/2025' },
+          { valid_from: '2026-05-01', valid_to: null, general: 6183, specified: 30923, source: 'NC 47/2026' },
+        ],
         monthlyPayrollCap: {
-          rate: 0.075,
-          referenceCargo: 'analista',
-          referencePadrao: 'C13',
-          includeActivityGratification: true,
-          label: '7,5% da remuneração do Analista C-13',
+          rate: 0.085, basis: 'holder_net_pay', label: '8,5% da remuneração líquida do titular',
         },
         ageBands: [
           { id: '00_18', label: '00–18', holderAndDependent: 222.11, specialBeneficiary: 756.04 },
@@ -134,7 +134,7 @@ test('Plan-Assiste: verifica todas as 10 faixas etárias e FGC R$ 9,00', () => {
         dependentesPorFaixa: {},
         especiaisPorFaixa: {},
         coparticipacaoMensal: 0,
-        aplicarTetoFolha: false,
+
       },
     });
     assert.equal(holderMem.status, 'ready');
@@ -153,7 +153,7 @@ test('Plan-Assiste: verifica todas as 10 faixas etárias e FGC R$ 9,00', () => {
         dependentesPorFaixa: {},
         especiaisPorFaixa: { [bandId]: 1 },
         coparticipacaoMensal: 0,
-        aplicarTetoFolha: false,
+
       },
     });
     assert.equal(specMem.status, 'ready');
@@ -162,96 +162,74 @@ test('Plan-Assiste: verifica todas as 10 faixas etárias e FGC R$ 9,00', () => {
   }
 });
 
-test('Plan-Assiste: aplica teto mensal em folha (R$ 1.672,59 em 04/2026 e R$ 1.806,39 em 07/2026+) e alerta coparticipação', async () => {
+test('Plan-Assiste: mensalidades e fundo permanecem integrais e só a coparticipação é limitada', async () => {
   const engine = new AgencyCalculationEngine();
-  const baseState = hydrateCalculatorState({
+  const state = hydrateCalculatorState({
     ...INITIAL_STATE,
-    cargo: 'analista',
-    padrao: 'C13',
-    funcao: '0',
-    tabelaPSS: '2026',
-    tabelaIR: '2025_maio',
-    mesRef: 'ABRIL',
-    anoRef: 2026,
-    periodo: 0,
-  });
-
-  const baseline = await engine.calculateTotal(mapStateToAgencyParams(baseState, 'mpu', mpuHealthConfig));
-
-  const aprilState = hydrateCalculatorState({
-    ...baseState,
+    cargo: 'analista', padrao: 'C13', funcao: '0',
+    tabelaPSS: '2026', tabelaIR: '2025_maio',
+    mesRef: 'JULHO', anoRef: 2026, periodo: 1,
     planoSaudeAtivo: true,
     planoSaudeInput: {
-      incluirTitular: true,
-      faixaTitular: '59_plus',
+      incluirTitular: true, faixaTitular: '59_plus',
       dependentesPorFaixa: { '34_38': 1, '00_18': 1 },
-      especiaisPorFaixa: {},
-      coparticipacaoMensal: 0,
-      aplicarTetoFolha: true,
+      especiaisPorFaixa: {}, coparticipacaoMensal: 1500,
+      remuneracaoLiquidaTitular: 10000,
     },
   });
-  const aprilResult = await engine.calculateTotal(mapStateToAgencyParams(aprilState, 'mpu', mpuHealthConfig));
-  const aprilMem = aprilResult.breakdown.healthPlanMemory!;
-  assert.equal(aprilMem.status, 'ready');
-  // 1070.18 + 504.81 + 222.11 + 9.00 = 1806.10 > 1672.59
-  assert.equal(aprilMem.totalGrossCharges, 1806.1);
-  assert.equal(aprilMem.monthlyPayrollCap, 1672.59);
-  assert.equal(aprilMem.capApplied, true);
-  assert.equal(aprilMem.payrollDiscount, 1672.59);
-  assert.equal(aprilMem.excessOverCap, 133.51);
-  assert.ok(aprilMem.warnings.some((w) => w.includes('maio/2026')));
-  // Não altera IRRF nem PSS
-  assert.equal(aprilResult.breakdown.pss, baseline.breakdown.pss);
-  assert.equal(aprilResult.breakdown.irrf, baseline.breakdown.irrf);
-  assert.equal(
-    Math.round((baseline.netSalary - aprilResult.netSalary) * 100) / 100,
-    1672.59,
-  );
-
-  // Julho/2026: teto sobe para R$ 1.806,39
-  const julyState = hydrateCalculatorState({
-    ...aprilState,
-    mesRef: 'JULHO',
-    anoRef: 2026,
-    periodo: 1,
-    planoSaudeInput: {
-      incluirTitular: true,
-      faixaTitular: '34_38',
-      dependentesPorFaixa: {},
-      especiaisPorFaixa: { '59_plus': 1 },
-      coparticipacaoMensal: 6500,
-      aplicarTetoFolha: true,
-    },
-  });
-  const julyResult = await engine.calculateTotal(mapStateToAgencyParams(julyState, 'mpu', mpuHealthConfig));
-  const julyMem = julyResult.breakdown.healthPlanMemory!;
-  assert.equal(julyMem.monthlyPayrollCap, 1806.39);
-  assert.equal(julyMem.payrollDiscount, 1806.39);
-  assert.equal(julyMem.capApplied, true);
-  // Sem limite excedido se houver beneficiário especial (30923), mas se tirar especial deve alertar > 6183
-  const generalCopart = calculateHealthPlan({
-    ...mapStateToAgencyParams(julyState, 'mpu', mpuHealthConfig),
-    planoSaudeInput: {
-      incluirTitular: true,
-      faixaTitular: '34_38',
-      dependentesPorFaixa: {},
-      especiaisPorFaixa: {},
-      coparticipacaoMensal: 6500,
-      aplicarTetoFolha: false,
-    },
-  });
-  assert.ok(generalCopart.warnings.some((w) => w.includes('6.183,00')));
-  assert.equal(generalCopart.payrollDiscount, 7013.81);
+  const params = mapStateToAgencyParams(state, 'mpu', mpuHealthConfig);
+  const result = await engine.calculateTotal(params);
+  const baseline = await engine.calculateTotal({ ...params, planoSaudeAtivo: false });
+  const memory = result.breakdown.healthPlanMemory!;
+  assert.equal(memory.status, 'ready');
+  assert.equal(memory.monthlyPayrollCap, 850);
+  assert.equal(memory.capApplied, true);
+  assert.equal(memory.payrollDiscount, 2656.10);
+  assert.equal(memory.excessOverCap, 650);
+  assert.equal(result.breakdown.pss, baseline.breakdown.pss);
+  assert.equal(result.breakdown.irrf, baseline.breakdown.irrf);
+  assert.equal(Math.round((baseline.netSalary - result.netSalary) * 100) / 100, 2656.10);
 
   const hydrated = hydrateCalculatorState({
-    ...stripCalculatedFieldsFromCalculatorState(julyState),
-    planoSaudeValor: julyResult.breakdown.planoSaudeValor,
-    healthPlanMemory: julyMem,
+    ...stripCalculatedFieldsFromCalculatorState(state),
+    planoSaudeValor: result.breakdown.planoSaudeValor,
+    healthPlanMemory: memory,
   });
-  const rows = buildCalculatorResultRows(hydrated, mpuHealthConfig, 'mpu').resultRows;
-  assert.ok(rows.some((row) => row.label === 'PLAN-ASSISTE (MPU)' && row.type === 'D' && row.value === 1806.39));
-  const auditRows = healthPlanAuditRows(hydrated);
-  assert.ok(auditRows.some(([k, v]) => k === 'Desconto efetivo em folha' && v.includes('1.806,39')));
+  assert.equal(hydrated.planoSaudeInput?.remuneracaoLiquidaTitular, 10000);
+  assert.ok(buildCalculatorResultRows(hydrated, mpuHealthConfig, 'mpu').resultRows.some(
+    row => row.label === 'PLAN-ASSISTE (MPU)' && row.type === 'D' && row.value === 2656.10,
+  ));
+  assert.ok(healthPlanAuditRows(hydrated).some(([k, v]) => k === 'Desconto efetivo em folha' && v.includes('2.656,10')));
+
+  const withNoBase = { ...state.planoSaudeInput!, remuneracaoLiquidaTitular: undefined };
+  assert.equal(calculateHealthPlan({ ...params, planoSaudeInput: withNoBase }).status, 'pending');
+  const statementInput = { ...withNoBase, modoCoparticipacao: 'extrato' } as const;
+  assert.equal(calculateHealthPlan({ ...params, planoSaudeInput: statementInput }).status, 'pending');
+  const statement = calculateHealthPlan({
+    ...params, planoSaudeInput: { ...statementInput, descontoCoparticipacaoExtrato: 600 },
+  });
+  assert.equal(statement.payrollDiscount, 2406.10);
+  const zeroBase = calculateHealthPlan({ ...params, planoSaudeInput: { ...withNoBase, remuneracaoLiquidaTitular: 0 } });
+  assert.equal(zeroBase.payrollDiscount, 1806.10);
+});
+
+test('Plan-Assiste: usa o limite do atendimento por beneficiário antes da consignação', () => {
+  const memory = calculateHealthPlan({
+    ...mapStateToAgencyParams(INITIAL_STATE, 'mpu', mpuHealthConfig),
+    competencia: '2026-07', planoSaudeAtivo: true,
+    planoSaudeInput: {
+      incluirTitular: false, faixaTitular: '34_38', dependentesPorFaixa: {}, especiaisPorFaixa: {},
+      coparticipacaoMensal: 0, remuneracaoLiquidaTitular: 10000,
+      coparticipacaoPorBeneficiario: [
+        { mesAtendimento: '2026-04', limiteEspecial: false, acumuladoBimestre: 5900, valorSujeitoAoLimite: 100, valorForaDoLimite: 100 },
+        { mesAtendimento: '2026-05', limiteEspecial: false, acumuladoBimestre: 6100, valorSujeitoAoLimite: 100, valorForaDoLimite: 0 },
+        { mesAtendimento: '2026-06', limiteEspecial: true, acumuladoBimestre: 30800, valorSujeitoAoLimite: 300, valorForaDoLimite: 0 },
+      ],
+    },
+  });
+  assert.equal(memory.status, 'ready');
+  assert.equal(memory.bimonthlyReduction, 263.77);
+  assert.equal(memory.payrollDiscount, 336.23);
 });
 
 test('Plan-Assiste: competência anterior a 04/2026 gera pendência e troca para órgão sem plano limpa estado', async () => {

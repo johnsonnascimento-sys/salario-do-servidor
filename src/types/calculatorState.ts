@@ -167,6 +167,7 @@ export interface CalculatorState extends GaactaCalculatorState, AlimonyCalculato
   cotaPreEscolarAplicada?: number;
   auxPreEscolarValor: number;
   auxTransporteGasto: number;
+  auxTransportePresencial?: { gastoDiario: number; dias: number };
   auxTransporteValor: number; // Credit
   auxTransporteDesc: number; // Debit
 

@@ -320,6 +320,7 @@ export const resolveOrgCapabilities = (
       showPjuJointOrdinances: caps?.benefits?.showPjuJointOrdinances ?? (powerName === 'PJU'),
       proportionalFoodLabelTag: caps?.benefits?.proportionalFoodLabelTag
         ?? (config?.orgShortName?.trim() || powerName || 'PJU'),
+      transportByAttendanceFrom: caps?.benefits?.transportByAttendanceFrom,
     },
     personalAdvantages: {
       atsHelpVariant: caps?.personalAdvantages?.atsHelpVariant,

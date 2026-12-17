@@ -8,13 +8,15 @@ import { buildBasicPayRows } from './remunerationPresentation';
 import { resolveDailiesEmbarkationAdditional } from './dailiesRules';
 import { thirteenthPaymentRows } from './thirteenthPresentation';
 import { toCurrencyCents } from './calculations';
+import { resolveCommissionGasSelection } from '../services/agency/engine/modules/commissionGas';
 
 export function buildCalculatorResultRows(effectiveState: CalculatorState, courtConfig: CourtConfig, orgSlug?: string) {
     const rows = buildBasicPayRows(effectiveState);
     const isNovoAQ = isVrAqPeriod(effectiveState.periodo, courtConfig);
 
     if (effectiveState.gratEspecificaValor > 0) {
-        const label = getSpecificGratificationPayslipLabel(effectiveState.gratEspecificaTipo);
+        const commissionGas = resolveCommissionGasSelection(courtConfig, effectiveState.commissionProfile, effectiveState.funcao);
+        const label = getSpecificGratificationPayslipLabel(commissionGas ?? effectiveState.gratEspecificaTipo);
         rows.push({ label, value: effectiveState.gratEspecificaValor, type: 'C' });
     }
 

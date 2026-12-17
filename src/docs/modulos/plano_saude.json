@@ -14,7 +14,8 @@
     "layers": ["power", "org"],
     "files": [
       "src/services/config/mapEffectiveConfig.ts",
-      "supabase/migrations/20261216220000_mpu_wave4_health_and_housing_allowance.sql"
+      "supabase/migrations/20261216220000_mpu_wave4_health_and_housing_allowance.sql",
+      "supabase/migrations/20261217150000_mpu_plan_assiste_coparticipation.sql"
     ]
   },
   "state": [

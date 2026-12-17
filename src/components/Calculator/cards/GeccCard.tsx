@@ -72,9 +72,13 @@ export function GeccCard({ state, update, styles, courtConfig, competenciaRefere
                         </select>
                     </label>
                     <label className={styles.label}>{activity?.unitLabel ? `Quantidade (${activity.unitLabel})` : certifiedHours ? 'Horas remuneráveis' : 'Horas realizadas'}
-                        <input className={styles.input} type="number" min="0" max={activity?.maxUnitsPerEntry} step="any" value={entry.hours || ''} onChange={e => edit(entry.id, { hours: Math.max(0, Number(e.target.value) || 0) })} />
+                        <input className={styles.input} type="number" min="0" max={activity?.maxUnitsPerContest ?? activity?.maxUnitsPerEntry} step={activity?.wholeUnits ? 1 : 'any'} value={entry.hours || ''} onChange={e => edit(entry.id, { hours: Math.max(0, Number(e.target.value) || 0) })} />
                         {activity?.hoursBasisNote && <span className="block text-body-xs">{activity.hoursBasisNote}</span>}
                     </label>
+                    {activity?.maxUnitsPerContest !== undefined && <label className={styles.label}>Referência do concurso ou da seleção
+                        <input className={styles.input} value={entry.contestReference ?? ''} onChange={event => edit(entry.id, { contestReference: event.target.value })} />
+                        <span className="block text-body-xs">Use a mesma referência em todos os lançamentos do certame.</span>
+                    </label>}
                     {activity?.simultaneousHourPercent !== undefined && <label className={styles.label}>Valor da hora na instrutoria
                         <select className={styles.input} value={entry.simultaneousInstruction ? 'simultaneous' : 'regular'} onChange={e => edit(entry.id, { simultaneousInstruction: e.target.value === 'simultaneous' })}>
                             <option value="regular">Integral ou horas proporcionais já apuradas</option>
@@ -90,10 +94,16 @@ export function GeccCard({ state, update, styles, courtConfig, competenciaRefere
                 {memory?.status === 'pending' && <p role="status" className="text-body-sm text-warning-700">{memory.reason}</p>}
                 <GeccTaxAdjustment entry={entry} edit={patch => edit(entry.id, patch)} styles={styles}
                     competenciaReferencia={competenciaReferencia} currentYear={Boolean(state.irEaCurrentYearKeys?.includes(`gecc:${entry.id}`))} />
+                {rule?.requireExceptionalAuthorization && <label className={styles.checkboxLabel}>
+                    <input className={styles.checkbox} type="checkbox" checked={entry.exceptionalAuthorizationConfirmed === true}
+                        onChange={event => edit(entry.id, { exceptionalAuthorizationConfirmed: event.target.checked })} />
+                    <span>Há autorização excepcional prévia e justificada para este exercício</span>
+                </label>}
             </fieldset>;
         })}
         <button type="button" className="rounded-lg border border-secondary px-3 py-2 font-semibold text-secondary-800" onClick={add}>Adicionar atividade</button>
         {state.geccMemory?.warnings.map(warning => <p role="status" key={warning} className="text-body-sm text-warning-700">{warning}</p>)}
+        {state.geccMemory?.reason && <p role="status" className="text-body-sm text-warning-700">{state.geccMemory.reason}</p>}
         {rule && <p className="text-body-xs text-neutral-600 dark:text-neutral-300">O limite anual é de {rule.annualHoursLimit} horas. Considere também as horas realizadas em outros órgãos; o acréscimo excepcional depende de autorização prévia. A soma desta simulação não comprova o limite anual.</p>}
     </div>;
 }

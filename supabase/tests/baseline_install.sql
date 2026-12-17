@@ -182,7 +182,10 @@ BEGIN
       AND (config_value #>> '{versions,0,guarantorFundMonthly}')::numeric = 9
       AND (config_value #>> '{versions,0,coparticipationBimonthlyLimitGeneral}')::numeric = 6183
       AND (config_value #>> '{versions,0,coparticipationBimonthlyLimitSpecial}')::numeric = 30923
-      AND (config_value #>> '{versions,0,monthlyPayrollCap,rate}')::numeric = 0.075
+      AND (config_value #>> '{versions,0,monthlyPayrollCap,rate}')::numeric = 0.085
+      AND config_value #>> '{versions,0,monthlyPayrollCap,basis}' = 'holder_net_pay'
+      AND (config_value #>> '{versions,0,coparticipationBimonthlyLimits,0,general}')::numeric = 5930.23
+      AND (config_value #>> '{versions,0,coparticipationBimonthlyLimits,1,general}')::numeric = 6183
   ) OR NOT EXISTS (
     SELECT 1 FROM public.power_config
     WHERE power_name = 'MPU' AND config_key = 'housing_allowance_rules' AND valid_to IS NULL
@@ -202,7 +205,10 @@ BEGIN
   ) OR (
     SELECT count(*) FROM public.normative_acts
     WHERE (
-      (lower(btrim(document->>'issuer')) = 'plan-assiste / mpu' AND document->>'number' IN ('47', '49') AND document->>'year' = '2026')
+      (lower(btrim(document->>'issuer')) = 'plan-assiste / mpu' AND (
+        (document->>'number' IN ('47', '49') AND document->>'year' = '2026')
+        OR (document->>'number' = '42' AND document->>'year' = '2025')
+      ))
       OR (lower(btrim(document->>'issuer')) = 'pgr/mpu' AND document->>'number' = '7' AND document->>'year' = '2025')
       OR (lower(btrim(document->>'issuer')) = 'pgr/mpu' AND document->>'number' = '653' AND document->>'year' = '2013')
     )
@@ -210,8 +216,8 @@ BEGIN
       SELECT 1 FROM jsonb_array_elements(document->'applications') app
       WHERE app->>'org' = 'mpu' AND app->>'status' = 'implemented'
     )
-  ) <> 4 THEN
-    RAISE EXCEPTION 'Habilitação de Onda 4 do MPU (org_config, capabilities e normas NCs 47/49 e Portarias 653/2013 e 7/2025) deve estar refletida no banco';
+  ) <> 5 THEN
+    RAISE EXCEPTION 'Habilitação de Onda 4 do MPU (org_config, capabilities e normas NCs 42/47/49 e Portarias 653/2013 e 7/2025) deve estar refletida no banco';
   END IF;
 END;
 $mpu_wave4_assert$;
@@ -225,6 +231,12 @@ BEGIN
       AND jsonb_array_length(config_value #> '{versions,0,activities}') = 17
       AND (config_value #>> '{versions,0,annualHoursLimit}')::numeric = 120
       AND (config_value #>> '{versions,0,exceptionalHoursLimit}')::numeric = 120
+      AND config_value #> '{versions,0,requireExceptionalAuthorization}' = 'true'::jsonb
+      AND EXISTS (
+        SELECT 1 FROM jsonb_array_elements(config_value #> '{versions,0,activities}') activity
+        WHERE activity->>'id' = 'mpu_examinador_objetiva'
+          AND activity->'maxUnitsPerContest' = '40'::jsonb
+      )
   ) OR NOT EXISTS (
     SELECT 1 FROM public.power_config
     WHERE power_name = 'MPU' AND config_key = 'dailies_rules' AND valid_to IS NULL
@@ -234,6 +246,9 @@ BEGIN
       AND config_value #> '{own_vehicle,enabled}' = 'true'::jsonb
       AND (config_value #>> '{own_vehicle,rate_per_km}')::numeric = 1.53
       AND (config_value #>> '{own_vehicle,max_km_per_trip}')::numeric = 1000
+      AND config_value #> '{discount_rules,mandatory_benefit_discounts}' = 'true'::jsonb
+      AND config_value #> '{own_vehicle,require_air_cost_comparison}' = 'true'::jsonb
+      AND config_value #> '{ldo_cap,allocate_embarkation_by_day}' = 'true'::jsonb
   ) THEN
     RAISE EXCEPTION 'Regras de GECC e Diárias / Veículo Próprio da Onda 5 devem estar ativas para o MPU';
   END IF;

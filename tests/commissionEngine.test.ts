@@ -9,6 +9,8 @@ import { AgencyCalculationEngine } from '../src/services/agency/engine/AgencyCal
 import { calculateGaacta } from '../src/services/agency/engine/modules/gaactaCalculations';
 import { mapStateToAgencyParams } from '../src/services/agency/adapters/stateToParams';
 import { hydrateCalculatorState, stripCalculatedFieldsFromCalculatorState } from '../src/utils/calculatorState';
+import { getSpecificGratificationPayslipLabel } from '../src/utils/gratificationSelection';
+import { resolveCommissionGasSelection } from '../src/services/agency/engine/modules/commissionGas';
 
 const tableSource = 'https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15293.htm';
 const config: CourtConfig = {
@@ -80,6 +82,53 @@ test('each CJ level and each FC level resolve the configured payment amount', ()
         assert.equal(pay.funcaoValor, amount);
         assert.equal(pay.originRemuneration, 0);
     }
+});
+
+test('GAS under formally designated CC or FC uses the initial career salary and normal commission withholding', async () => {
+    const mpu: CourtConfig = {
+        ...config, orgSlug: 'mpu', powerName: 'MPU',
+        bases: { salario: { analista: { A1: 6683.70 }, tecnico: { A1: 4073.63 } }, funcoes: {} },
+        specificGratificationRates: { gas_pesquisa: 0.25 },
+        commission: {
+            enabled: true,
+            versions: [{ ...config.commission!.versions[1], cjIntegral: { cc1: 4458.57, cne: 19753.60 }, fc: { fc3: 2176.91 } }],
+            gas: {
+                source: 'Portaria PGR/MPU nº 61/2016, arts. 10 e 11, § 5º',
+                references: [
+                    { functions: ['cc1'], cargo: 'analista', padrao: 'A1' },
+                    { functions: ['fc3'], cargo: 'tecnico', padrao: 'A1' },
+                ],
+            },
+        },
+    };
+    const exclusive = params({ agencyConfig: mpu, funcao: 'cc1',
+        commissionProfile: { kind: 'exclusive_cj', gasDesignation: { type: 'gas', functionCode: 'cc1' } } });
+    const base = await calculateBaseComponents(exclusive);
+    assert.equal(base.gratEspecifica, 2339.30);
+    assert.equal(base.funcaoValor, 4458.57);
+    assert.equal(base.vencimento + base.gaj + base.aqTitulo, 0);
+    const deductions = await calculateDeductions(6797.87, exclusive, undefined, undefined, base);
+    assert.equal(deductions.rgpsMemory?.base, 6797.87);
+    assert.equal(deductions.incomeTaxMemory?.gross, 6797.87);
+    assert.equal(deductions.pss, 0);
+
+    const external = params({ agencyConfig: mpu, funcao: 'fc3', commissionProfile: {
+        kind: 'external', originLink: 'statutory', payment: 'origin', pensionRegime: 'rpps',
+        withholdingMonthly: 125, gasDesignation: { type: 'gas_pesquisa', functionCode: 'fc3' },
+    } });
+    const externalBase = await calculateBaseComponents(external);
+    assert.equal(externalBase.gratEspecifica, 1018.41);
+    const selection = resolveCommissionGasSelection(mpu, external.commissionProfile, 'fc3');
+    assert.match(getSpecificGratificationPayslipLabel(selection ?? '0'), /PESQUISA/);
+    assert.equal((await calculateDeductions(3195.32, external, undefined, undefined, externalBase)).incomeTaxMemory?.gross, 3195.32);
+    assert.equal((await calculateBaseComponents({ ...exclusive, funcao: 'cne' })).gratEspecifica, 0);
+    assert.equal((await calculateBaseComponents({
+        ...exclusive, funcao: 'cne',
+        commissionProfile: { kind: 'exclusive_cj', gasDesignation: { type: 'gas', functionCode: 'cne' } },
+    })).gratEspecifica, 0);
+    assert.equal((await calculateBaseComponents({
+        ...exclusive, commissionProfile: { kind: 'exclusive_cj' }, gratEspecificaTipo: 'gas',
+    })).gratEspecifica, 0);
 });
 
 test('external CJ option and FC add origin remuneration only when paid on the Judiciary payroll', async () => {

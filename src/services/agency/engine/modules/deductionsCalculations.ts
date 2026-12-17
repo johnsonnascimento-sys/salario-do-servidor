@@ -21,7 +21,7 @@ import { allocateIrEaCents, calculateIrEa, classifyIrEaSources } from './irEaCal
 import { IAgencyCalculationParams } from '../types';
 import { getPayrollRules } from './configRules';
 import { calculateMonthlyPensionContext } from './pensionContext';
-import type { BaseComponents } from './baseCalculations';
+import { calculateCommissionGas, type BaseComponents } from './baseCalculations';
 import { calculateOvertime } from './overtimeCalculations';
 import { calculateNightShift } from './nightShiftCalculations';
 import { calculateSubstitution } from './substitutionCalculations';
@@ -49,11 +49,11 @@ export async function calculateDeductions(
     const commission = params.commissionProfile ? resolveCommissionPay(params) : undefined;
     const payrollRules = getPayrollRules(config);
     const rubricasAdjustments = calculateRubricasBaseAdjustments(params.rubricasExtras);
-
     const pensionContext = commission ? undefined : await calculateMonthlyPensionContext(params, inputOccupationalMemories, base);
     const { vencimento: baseVencimento, gaj, aqTitulo: aqTituloVal, aqTreino: aqTreinoVal,
         fc: funcaoValor, gratificacao: gratVal } = pensionContext?.salaryComponents || {
-            vencimento: 0, gaj: 0, aqTitulo: 0, aqTreino: 0, fc: commission!.funcaoValor, gratificacao: 0,
+            vencimento: 0, gaj: 0, aqTitulo: 0, aqTreino: 0,
+            fc: commission!.funcaoValor, gratificacao: base?.gratEspecifica ?? calculateCommissionGas(params),
         };
 
     const overtime = resolved?.overtime ?? await calculateOvertime(params, base);
@@ -179,7 +179,7 @@ export async function calculateDeductions(
                 if (!Number.isFinite(value) || value < 0) throw new Error('INSS: valor de rubrica inválido.');
                 return sum + (rubrica.tipo === 'D' ? -1 : 1) * value;
             }, 0);
-        const monthlyBase = Math.max(0, commission.funcaoValor + commission.originRemuneration + manualBase +
+        const monthlyBase = Math.max(0, commission.funcaoValor + commission.originRemuneration + gratVal + manualBase +
             overtime.entries.reduce((sum, entry) => sum + entry.heTotal, 0) +
             substitution.entries.reduce((sum, entry) => sum + entry.total, 0));
         const vacationBase = params.rgpsVacationBase ?? 0;

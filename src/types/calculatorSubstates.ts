@@ -64,6 +64,7 @@ export interface DailiesCalculatorState {
   diariasQtd: number;
   diariasMeiaQtd: number;
   diariasEmbarque: 'nenhum' | 'metade' | 'completo';
+  diariasEmbarqueSentido?: 'ida' | 'volta';
   diariasTrechosTransporte?: string[];
   diariasModoDesconto: 'periodo' | 'manual';
   diariasDataInicio: string;
@@ -92,6 +93,7 @@ export interface DailiesCalculatorState {
   diariasEquipeTrabalho: boolean;
   diariasEquipeTrabalhoMaiorCargo: string;
   diariasVeiculoProprioKm?: number;
+  diariasComparacaoAerea?: { vooRegular?: boolean; custoVeiculo?: number; custoAereo?: number };
   diariasVeiculoProprioKmConsiderado?: number;
   diariasVeiculoProprioValor?: number;
 }

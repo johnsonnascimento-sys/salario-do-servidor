@@ -1,6 +1,7 @@
 import type { IAgencyCalculationParams } from '../types';
 import { isCommissionCargoCode, resolveCommissionPay } from './commissionCalculations';
 import { resolveOrgCapabilities } from '../../../config/orgCapabilities';
+import { resolveCommissionGasSelection } from './commissionGas';
 
 export function applyCommissionProfile(params: IAgencyCalculationParams): IAgencyCalculationParams {
     if (!params.commissionProfile) return params;
@@ -15,7 +16,7 @@ export function applyCommissionProfile(params: IAgencyCalculationParams): IAgenc
         vpni_lei: 0,
         vpni_decisao: 0,
         ats: 0,
-        gratEspecificaTipo: '0',
+        gratEspecificaTipo: resolveCommissionGasSelection(params.agencyConfig, params.commissionProfile, params.funcao) ?? '0',
         gratEspecificaValor: 0,
         recebeAbono: false,
         abonoPermanencia: 0,

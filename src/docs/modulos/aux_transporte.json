@@ -1,0 +1,35 @@
+{
+  "id": "aux_transporte",
+  "presets": ["aux_transporte"],
+  "steps": [],
+  "card": {
+    "files": ["src/components/Calculator/SimplePresetFields.tsx"],
+    "entry": "src/components/Calculator/PresetCardContent.tsx"
+  },
+  "engine": {
+    "files": ["src/services/agency/engine/modules/benefitsCalculations.ts"],
+    "entry": "src/services/agency/engine/AgencyCalculationEngine.ts"
+  },
+  "configuration": {
+    "layers": ["power", "org"],
+    "files": [
+      "src/services/config/benefitReference.ts",
+      "src/services/config/orgCapabilities.ts",
+      "supabase/migrations/20261217141000_mpu_transport_attendance.sql"
+    ]
+  },
+  "state": [
+    "src/types/calculatorState.ts",
+    "src/services/agency/adapters/stateToParams.ts",
+    "src/utils/calculatorState.ts"
+  ],
+  "result": [
+    "src/components/Calculator/presetGrossLines.ts",
+    "src/utils/calculatorResultRows.ts",
+    "src/utils/mapCalculationResult.ts"
+  ],
+  "rule": "src/docs/regras/AUXILIO_TRANSPORTE.md",
+  "tests": [
+    "tests/benefitsCalculations.test.ts"
+  ]
+}

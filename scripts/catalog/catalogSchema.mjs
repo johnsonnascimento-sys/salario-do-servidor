@@ -359,6 +359,13 @@ export function validateOrgCapabilities(capabilities, label = 'configuration.org
         `${label}.benefits`,
         errors
       );
+      const from = capabilities.benefits.transportByAttendanceFrom;
+      if (from !== undefined) {
+        const date = new Date(`${from}T00:00:00Z`);
+        if (typeof from !== 'string' || !Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== from) {
+          errors.push(`${label}.benefits.transportByAttendanceFrom deve ser uma data ISO (AAAA-MM-DD)`);
+        }
+      }
     }
   }
   if (capabilities.personalAdvantages !== undefined) {

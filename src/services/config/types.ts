@@ -12,6 +12,7 @@ import type { AbateTetoActivation, AbateTetoRules, ConstitutionalCeilingReferenc
 import type { OrgCapabilities } from '../../types/orgCapabilities';
 import type { OrgCatalogStatus, OrgSphere } from '../../types/orgCatalog';
 import type { RemunerationModelType } from '../../types/remunerationModel';
+import type { CommissionGasConfig } from '../../types/commissionConfig';
 
 /**
  * Tipos para o Sistema de Configuração Hierárquica
@@ -49,6 +50,7 @@ export interface RgpsTablesConfig {
 
 export interface CommissionRulesConfig {
     enabled?: boolean;
+    gas?: CommissionGasConfig;
     dailies_fc?: { valid_from: string; amount: number; source: string };
     gaacta_source?: { label: string; url: string };
     compensatory_leave?: {

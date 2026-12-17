@@ -18,11 +18,11 @@ interface DailiesCardProps {
 }
 const editableFields = [
     'diariasModoDesconto', 'diariasQtd', 'diariasDataInicio', 'diariasDataFim', 'diariasFeriados',
-    'diariasEmbarque', 'diariasTrechosTransporte', 'diariasDescontarAlimentacao', 'diariasDescontarTransporte',
+    'diariasEmbarque', 'diariasEmbarqueSentido', 'diariasTrechosTransporte', 'diariasDescontarAlimentacao', 'diariasDescontarTransporte',
     'diariasDiasDescontoAlimentacao', 'diariasDiasDescontoTransporte', 'diariasExtHospedagem',
     'diariasExtAlimentacao', 'diariasExtTransporte', 'diariasAssessoramentoMagistrado',
     'diariasAcompanhamentoIntegral', 'diariasAutoridadeAssistida', 'diariasEquipeTrabalho', 'diariasEquipeTrabalhoMaiorCargo',
-    'diariasVeiculoProprioKm'
+    'diariasVeiculoProprioKm', 'diariasComparacaoAerea'
 ] as const satisfies readonly (keyof CalculatorState)[];
 type Draft = Pick<CalculatorState, typeof editableFields[number]>;
 const pickInputs = (state: CalculatorState): Draft => Object.fromEntries(editableFields.map(field => [field, state[field]])) as Draft;
@@ -49,6 +49,7 @@ export const DailiesCard: React.FC<DailiesCardProps> = ({ state: savedState, inp
     const wasEditing = useRef(false);
     const state = useMemo(() => draft ? { ...inputs, ...draft } : inputs, [inputs, draft]);
     const info = getDailiesPresentation(state, courtConfig);
+    const mandatoryDiscounts = courtConfig?.dailies?.discountRules?.mandatoryBenefitDiscounts === true;
     const { embarkationMode, authorityOptions, isMagistrate, period, label: additionalLabel } = info;
     const usesEmbarkationSelector = embarkationMode === 'selector';
     const isPeriod = state.diariasModoDesconto === 'periodo';
@@ -116,7 +117,16 @@ export const DailiesCard: React.FC<DailiesCardProps> = ({ state: savedState, inp
         {isPeriod ? <div className="grid gap-4 sm:grid-cols-2">
             <div><label htmlFor={`${id}-start`} className={styles.label}>Data de início</label><input id={`${id}-start`} type="date" className={styles.input} value={state.diariasDataInicio} max={state.diariasDataFim || undefined} onChange={e => changeDate(true, e.target.value)} /></div>
             <div><label htmlFor={`${id}-end`} className={styles.label}>Data de fim</label><input id={`${id}-end`} type="date" className={styles.input} value={state.diariasDataFim} min={state.diariasDataInicio || undefined} onChange={e => changeDate(false, e.target.value)} /></div>
-        </div> : numberField('diariasQtd', 'Quantidade de diárias')}
+        </div> : <>
+            {numberField('diariasQtd', 'Quantidade de diárias')}
+            {mandatoryDiscounts && state.diariasQtd > 0 && <>
+                <p className={hintClass}>Informe os dias úteis da viagem com diária paga e auxílio devido.</p>
+                <div className="grid gap-4 sm:grid-cols-2">
+                    {numberField('diariasDiasDescontoAlimentacao', 'Dias para desconto do auxílio-alimentação')}
+                    {numberField('diariasDiasDescontoTransporte', 'Dias para desconto do auxílio-transporte')}
+                </div>
+            </>}
+        </>}
         {isPeriod && <p className={hintClass}>{period ? `${period.totalDays.toLocaleString('pt-BR')} dias no calendário · ${period.payableDays.toLocaleString('pt-BR')} diárias pagas${period.halfDailyApplied ? ' · meia diária no retorno' : ''}.` : 'Preencha início e fim para calcular a viagem.'}</p>}
     </div>;
     const selectedLegs = Array.isArray(state.diariasTrechosTransporte) ? state.diariasTrechosTransporte
@@ -142,7 +152,8 @@ export const DailiesCard: React.FC<DailiesCardProps> = ({ state: savedState, inp
         !isMagistrate && state.diariasAssessoramentoMagistrado && `Assessoramento: ${info.assisted?.authorityLabel || 'autoridade selecionada'}${state.diariasAcompanhamentoIntegral ? (isMpuDailies ? ' · assessoramento especial' : ' · acompanhamento integral') : ''}`,
         info.ownVehicleConfig?.enabled && (state.diariasVeiculoProprioKm ?? 0) > 0 && `Veículo próprio: ${(state.diariasVeiculoProprioKm ?? 0).toLocaleString('pt-BR')} km informados${info.ownVehicle.capped ? ` (limitado a ${info.ownVehicle.kmConsiderado.toLocaleString('pt-BR')} km)` : ''}`,
         isPeriod && `Feriados/pontos facultativos: ${(state.diariasFeriados || []).length}`,
-        `Descontos de auxílios: ${[state.diariasDescontarAlimentacao && 'alimentação', state.diariasDescontarTransporte && 'transporte'].filter(Boolean).join(' e ') || 'nenhum'}`,
+        mandatoryDiscounts ? 'Descontos de auxílios nos dias úteis, quando devidos.' :
+            `Descontos de auxílios: ${[state.diariasDescontarAlimentacao && 'alimentação', state.diariasDescontarTransporte && 'transporte'].filter(Boolean).join(' e ') || 'nenhum'}`,
         `Benefícios fornecidos: ${[state.diariasExtHospedagem && 'hospedagem', state.diariasExtAlimentacao && 'alimentação', state.diariasExtTransporte && 'transporte'].filter(Boolean).join(', ') || 'nenhum'}`
     ].filter(Boolean);
     return <div className="space-y-4 text-neutral-700 dark:text-neutral-200">
@@ -152,6 +163,21 @@ export const DailiesCard: React.FC<DailiesCardProps> = ({ state: savedState, inp
                 <label htmlFor={`${id}-own-vehicle-km`} className={styles.label}>Deslocamento em veículo próprio (km ida e volta)</label>
                 <input id={`${id}-own-vehicle-km`} type="number" min="0" step="1" className={styles.input} value={state.diariasVeiculoProprioKm || ''} onChange={e => update('diariasVeiculoProprioKm', nonNegative(e.target.value))} placeholder="0" data-calculator="true" />
                 <p className={hintClass}>Indenização de {formatCurrency(info.ownVehicleConfig.ratePerKm)}/km{info.ownVehicleConfig.maxKmPerTrip ? `, limitada a ${info.ownVehicleConfig.maxKmPerTrip.toLocaleString('pt-BR')} km por viagem` : ''}.{info.ownVehicle.capped ? ` Aplicado o limite máximo de ${info.ownVehicle.kmConsiderado.toLocaleString('pt-BR')} km (${formatCurrency(info.ownVehicle.valor)}).` : ''}</p>
+                {info.ownVehicleConfig.requireAirCostComparison && (state.diariasVeiculoProprioKm ?? 0) > 0 && <fieldset className="mt-3 space-y-2">
+                    <legend className={styles.label}>Há voo regular na sede?</legend>
+                    <select className={styles.input} aria-label="Há voo regular na sede?" value={String(state.diariasComparacaoAerea?.vooRegular ?? '')}
+                        onChange={event => update('diariasComparacaoAerea', event.target.value === '' ? undefined : { vooRegular: event.target.value === 'true' })}>
+                        <option value="">Selecione</option><option value="false">Não</option><option value="true">Sim</option>
+                    </select>
+                    {state.diariasComparacaoAerea?.vooRegular && <>
+                        <p className={hintClass}>Compare o custo total de cada opção para a mesma viagem. Inclua a indenização no custo em veículo próprio.</p>
+                        {([{ field: 'custoVeiculo', label: 'Custo total em veículo próprio' }, { field: 'custoAereo', label: 'Custo total por transporte aéreo' }] as const).map(({ field, label }) => <label className={styles.label} key={field}>{label}
+                            <input type="number" className={styles.input} min="0" step="0.01" value={state.diariasComparacaoAerea?.[field] ?? ''}
+                                onChange={event => update('diariasComparacaoAerea', { ...state.diariasComparacaoAerea,
+                                    [field]: event.target.value === '' ? undefined : nonNegative(event.target.value) })} />
+                        </label>)}
+                    </>}
+                </fieldset>}
             </div>}
             {state.commissionProfile?.kind === 'external' && /^fc/i.test(state.funcao) && <div>
                 <label htmlFor={`${id}-daily-rate`} className={styles.label}>Valor diário documentado para a função</label>
@@ -185,6 +211,13 @@ export const DailiesCard: React.FC<DailiesCardProps> = ({ state: savedState, inp
                     <div className="flex flex-wrap gap-2">{[{ text: 'Todos', legs: transportLegs }, { text: 'Apenas ida', legs: transportLegs.slice(0, 2) }, { text: 'Apenas volta', legs: transportLegs.slice(2) }, { text: 'Nenhum', legs: [] }].map(action => <button key={action.text} type="button" className={actionClass} onClick={() => selectLegs(action.legs.map(leg => leg.id))}>{action.text}</button>)}</div>
                     <div className="divide-y divide-neutral-200 dark:divide-neutral-700">{transportLegs.map(leg => <label key={leg.id} className={styles.checkboxLabel}><input type="checkbox" className={styles.checkbox} checked={selectedLegs.includes(leg.id)} onChange={e => selectLegs(e.target.checked ? [...selectedLegs, leg.id] : selectedLegs.filter(item => item !== leg.id))} /><span>{leg.label}</span></label>)}</div>
                 </>}
+                {courtConfig?.dailies?.ldoCap?.allocateEmbarkationByDay && state.diariasEmbarque === 'metade' &&
+                    <label className={styles.label}>Sentido do trecho indenizado
+                        <select className={styles.input} value={state.diariasEmbarqueSentido ?? ''}
+                            onChange={event => update('diariasEmbarqueSentido', event.target.value || undefined)}>
+                            <option value="">Selecione</option><option value="ida">Ida</option><option value="volta">Volta</option>
+                        </select>
+                    </label>}
                 <p className={hintClass}>{additionalLabel}: {formatCurrency(info.additional)}.</p>
             </section>
             {!isMagistrate && <section className={sectionClass} aria-labelledby={`${id}-conditions`}>
@@ -216,9 +249,11 @@ export const DailiesCard: React.FC<DailiesCardProps> = ({ state: savedState, inp
             </section>}
             <section className={sectionClass} aria-labelledby={`${id}-discounts`}>
                 <h5 id={`${id}-discounts`} className="font-semibold">Descontos de auxílios</h5>
-                {check('diariasDescontarAlimentacao', 'Descontar auxílio-alimentação')}
-                {check('diariasDescontarTransporte', 'Descontar auxílio-transporte')}
-                {isPeriod ? <p className={hintClass}>{period ? `Dias usados no desconto: ${period.discountDays.toLocaleString('pt-BR')}. Dias excluídos: ${period.excludedDays.toLocaleString('pt-BR')}.` : 'Preencha o período para calcular os descontos automaticamente.'}</p> : <>
+                {mandatoryDiscounts ? <p className={hintClass}>São descontados os auxílios devidos em dias úteis com diária paga.</p> : <>
+                    {check('diariasDescontarAlimentacao', 'Descontar auxílio-alimentação')}
+                    {check('diariasDescontarTransporte', 'Descontar auxílio-transporte')}
+                </>}
+                {isPeriod ? <p className={hintClass}>{period ? `Dias usados no desconto: ${period.discountDays.toLocaleString('pt-BR')}. Dias excluídos: ${period.excludedDays.toLocaleString('pt-BR')}.` : 'Preencha o período para calcular os descontos automaticamente.'}</p> : !mandatoryDiscounts && <>
                     <p className={hintClass}>Informe os dias de desconto manualmente no lançamento por quantidade.</p>
                     <div className="grid gap-4 sm:grid-cols-2">{state.diariasDescontarAlimentacao && numberField('diariasDiasDescontoAlimentacao', 'Dias para desconto do auxílio-alimentação')}{state.diariasDescontarTransporte && numberField('diariasDiasDescontoTransporte', 'Dias para desconto do auxílio-transporte')}</div>
                 </>}

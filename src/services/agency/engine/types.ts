@@ -90,6 +90,7 @@ export interface IAgencyCalculationParams extends ICalculationParams {
     cotaPreEscolarModo?: BenefitValueMode;
     auxPreEscolarTotalSalvo?: number;
     auxTransporteGasto: number;
+    auxTransportePresencial?: { gastoDiario: number; dias: number };
 
     // Ferias e 13o
     tipoCalculo: 'comum' | 'jan' | 'jun' | 'nov';
@@ -145,6 +146,7 @@ export interface IAgencyCalculationParams extends ICalculationParams {
     // Diarias e Licencas
     diariasQtd: number;
     diariasEmbarque: 'nenhum' | 'metade' | 'completo';
+    diariasEmbarqueSentido?: 'ida' | 'volta';
     diariasTrechosTransporte?: string[];
     diariasModoDesconto: 'periodo' | 'manual';
     diariasDataInicio: string;
@@ -163,6 +165,7 @@ export interface IAgencyCalculationParams extends ICalculationParams {
     diariasEquipeTrabalho?: boolean;
     diariasEquipeTrabalhoMaiorCargo?: string;
     diariasVeiculoProprioKm?: number;
+    diariasComparacaoAerea?: { vooRegular?: boolean; custoVeiculo?: number; custoAereo?: number };
     licencaModalidade?: string;
     licencaDiasElegiveis?: number;
     licencaResidenciaConfirmada?: boolean;
