@@ -14,7 +14,7 @@ export interface PayslipResultRow {
   label: string;
   value: number;
   type: 'C' | 'D';
-  displayGroup?: 'thirteenth-credit' | 'thirteenth-advance';
+  displayGroup?: 'thirteenth-credit' | 'thirteenth-advance' | 'health-plan';
   paymentGroup?: 'dailies';
 }
 

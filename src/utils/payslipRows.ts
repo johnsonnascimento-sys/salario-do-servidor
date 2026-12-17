@@ -1,6 +1,7 @@
 import { CalculatorState } from '../types';
 import type { PayslipResultRow } from '../types/user';
 import { buildPssDetails, buildIrrfDetails, buildPssEaDetails, buildThirteenthPssDetails } from './payslipTaxDetails';
+import { buildHealthPlanDetails } from './healthAndHousingExport';
 export { getBasicPayTaxDetails } from './payslipTaxDetails';
 
 export interface PayslipDisplayRow {
@@ -87,6 +88,7 @@ export const groupPayslipRowsForDisplay = <T extends RowLike>(
     | 'segunda13Venc'
     | 'segunda13FC'
     | 'rubricasExtras'
+    | 'healthPlanMemory'
   >
 ): PayslipDisplayRow[] => {
   const groupedRowsByIndex = new Map<number, PayslipDisplayRow>();
@@ -161,6 +163,28 @@ export const groupPayslipRowsForDisplay = <T extends RowLike>(
         value: Number(pss13Parent.value || 0),
         type: 'D',
         details: pss13Details,
+      });
+    }
+  }
+
+  const healthPlanDetails = buildHealthPlanDetails(calculatorState?.healthPlanMemory);
+  if (healthPlanDetails.length > 0) {
+    let healthPlanIndex = rows.findIndex(
+      (row) => row.type === 'D' && row.displayGroup === 'health-plan',
+    );
+    if (healthPlanIndex === -1 && calculatorState?.healthPlanMemory?.status === 'ready') {
+      const expectedLabel = (calculatorState.healthPlanMemory.planName || 'PLANO DE SAÚDE').toUpperCase();
+      healthPlanIndex = rows.findIndex(
+        (row) => row.type === 'D' && !manualLabels.has(row.label.trim().toUpperCase()) && row.label === expectedLabel,
+      );
+    }
+    if (healthPlanIndex !== -1) {
+      const healthPlanRow = rows[healthPlanIndex];
+      groupedRowsByIndex.set(healthPlanIndex, {
+        label: healthPlanRow.label,
+        value: Number(healthPlanRow.value || 0),
+        type: 'D',
+        details: healthPlanDetails,
       });
     }
   }

@@ -178,6 +178,7 @@ export function buildCalculatorResultRows(effectiveState: CalculatorState, court
             label: (effectiveState.healthPlanMemory?.planName || 'PLANO DE SAÚDE').toUpperCase(),
             value: effectiveState.planoSaudeValor,
             type: 'D',
+            displayGroup: 'health-plan',
         });
     } else if (effectiveState.planoSaude > 0) {
         rows.push({ label: 'PLANO DE SAÚDE', value: effectiveState.planoSaude, type: 'D' });
