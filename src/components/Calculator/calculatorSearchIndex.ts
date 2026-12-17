@@ -2,7 +2,7 @@ import type { CourtConfig } from '../../types';
 import { CALCULATOR_SECTIONS, CALCULATOR_STEP } from './calculatorSections';
 import { PRESET_CATALOG, type PredefinedRubricId } from './dynamicPayrollForm.helpers';
 import { isDangerPayEnabled, isHardshipPayEnabled } from '../../services/agency/engine/modules/occupationalPayCalculations';
-import { isDailiesEnabled } from '../../services/config/orgCapabilities';
+import { isDailiesEnabled, resolveOrgCapabilities } from '../../services/config/orgCapabilities';
 
 export type CalculatorSearchDestination =
     | { kind: 'step'; step: number }
@@ -35,13 +35,11 @@ const element = (step: number, elementId: string, label: string, aliases: string
     id: elementId, label, aliases, destination: { kind: 'element', step, elementId }
 });
 
-const fixedEntries = [
+const staticEntries = [
     element(CALCULATOR_STEP.competence, 'competencia', 'Mês e ano da folha', ['mês', 'ano', 'referência', 'enquadramento normativo']),
-    element(CALCULATOR_STEP.basic, 'dados-principais', 'Dados principais', ['cargo', 'classe', 'padrão', 'FC/CJ', 'função', 'PSS sobre FC/CJ', 'vencimento básico', 'GAJ']),
     element(CALCULATOR_STEP.specialCompensation, 'gaacta-card', 'GAACTA', ['gratificação de alta complexidade']),
     element(CALCULATOR_STEP.specialCompensation, 'licenca-historica-card', 'Licença compensatória por cumulação de acervo', ['licença histórica', 'Resolução 376']),
     element(CALCULATOR_STEP.specialCompensation, 'licenca-bage-card', 'Licença compensatória de Bagé', ['lotação e residência', 'Resolução 366']),
-    element(CALCULATOR_STEP.basic, 'gratificacao-especifica', 'Gratificação específica (GAE / GAS)', ['GAE', 'GAS']),
     element(CALCULATOR_STEP.personalAdvantages, 'vantagem-vpni', 'VPNI', ['vantagem pessoal nominalmente identificada']),
     element(CALCULATOR_STEP.personalAdvantages, 'vantagem-ats', 'ATS', ['adicional por tempo de serviço', 'anuênio']),
     element(CALCULATOR_STEP.benefits, 'aux-transporte-fixed', 'Auxílio-transporte'),
@@ -49,7 +47,6 @@ const fixedEntries = [
     element(CALCULATOR_STEP.benefits, 'aux-alimentacao-fixed', 'Auxílio-alimentação', ['alimentação', 'vale alimentação']),
     element(CALCULATOR_STEP.pension, 'regime-previdenciario', 'Regime previdenciário', ['RPPS', 'PSS', 'previdência']),
     element(CALCULATOR_STEP.pension, 'abono-permanencia', 'Abono de permanência', ['abono']),
-    element(CALCULATOR_STEP.pension, 'funpresp-settings', 'Funpresp-Jud', ['Funpresp', 'previdência complementar']),
     element(CALCULATOR_STEP.incomeTax, 'dependentes-ir', 'Dependentes para IR', ['dependentes', 'dedução por dependente']),
     element(CALCULATOR_STEP.discounts, 'abate-teto-card', 'Abate-teto constitucional', ['abate teto', 'teto remuneratório', 'personalizar abate-teto'])
 ];
@@ -58,16 +55,33 @@ export const buildCalculatorSearchIndex = (config: Pick<CourtConfig, 'dailies' |
     const sections = CALCULATOR_SECTIONS.map(({ label }, step): SearchEntry => ({
         id: `step-${step}`, label, aliases: sectionAliases[step] ?? [], destination: { kind: 'step', step }
     }));
+    const caps = resolveOrgCapabilities(config as CourtConfig);
+    const isMpu = caps.career.normativeProfile === 'mpu';
+    const fnLabel = caps.career.functionShortLabel;
+    const gratLabel = isMpu ? 'GAMPU' : 'GAJ';
+    const specificGratCodes = caps.specificGratification.options
+        .filter(opt => opt.value !== 'nenhuma')
+        .map(opt => opt.label);
+    const dynamicEntries: SearchEntry[] = [
+        element(CALCULATOR_STEP.basic, 'dados-principais', 'Dados principais', ['cargo', 'classe', 'padrão', fnLabel, 'função', `PSS sobre ${fnLabel}`, 'vencimento básico', gratLabel]),
+        element(CALCULATOR_STEP.basic, 'gratificacao-especifica', specificGratCodes.length ? `Gratificação específica (${specificGratCodes.join(' / ')})` : 'Gratificação específica', specificGratCodes),
+        ...(config.previdenciaComplementar?.enabled
+            ? [element(CALCULATOR_STEP.pension, 'funpresp-settings', isMpu ? 'Funpresp-Exe' : 'Funpresp-Jud', ['Funpresp', 'previdência complementar'])]
+            : []),
+    ];
     const dailiesEnabled = isDailiesEnabled(config as CourtConfig);
     const presets = PRESET_CATALOG.filter(item => (item.id !== 'diarias' || dailiesEnabled) && (item.id !== 'indenizacao_transporte' || config.transportIndemnity?.enabled) && (item.id !== 'auxilio_natalidade' || config.birthAllowance?.enabled) && (item.id !== 'plano_saude' || config.healthPlan?.enabled) && (item.id !== 'auxilio_moradia' || config.housingAllowance?.enabled) && (item.id !== 'gecc' || config.gecc?.enabled) &&
         (item.id !== 'insalubridade' || config.federalOccupationalPay?.versions?.length) &&
         (item.id !== 'periculosidade' || isDangerPayEnabled(config)) &&
         (item.id !== 'penosidade' || isHardshipPayEnabled(config)) &&
         (item.id !== 'adicional_noturno' || config.nightShift?.enabled))
-        .map(({ id, label, description, tags, category }): SearchEntry => ({
-            id, label, aliases: [description, ...tags], destination: { kind: 'preset', step: category === 'descontos' ? CALCULATOR_STEP.discounts : CALCULATOR_STEP.credits, presetId: id }
-        }));
-    return [...sections, ...fixedEntries.filter(entry => entry.id !== 'funpresp-settings' || config.previdenciaComplementar?.enabled), ...presets];
+        .map(({ id, label, description, tags, category }): SearchEntry => {
+            const resolvedLabel = id === 'plano_saude' && caps.healthPlan.planName ? caps.healthPlan.planName : label;
+            return {
+                id, label: resolvedLabel, aliases: [description, ...tags], destination: { kind: 'preset', step: category === 'descontos' ? CALCULATOR_STEP.discounts : CALCULATOR_STEP.credits, presetId: id }
+            };
+        });
+    return [...sections, ...dynamicEntries, ...staticEntries, ...presets];
 };
 
 export const searchCalculator = (entries: SearchEntry[], input: string) => {
