@@ -86,13 +86,22 @@ const mpuHealthConfig: CourtConfig = {
     },
   },
   historico_ir: { '2025_maio': 908.73 },
+  historico_ir_metadata: {
+    '2025_maio': {
+      validFrom: '2025-05-01',
+      validTo: null,
+      reference: 'Tabela IRRF vigente (teste)',
+      rra: { reductionApplicable: false, deductDependents: false, deductComplementaryPension: false },
+      payroll: { simplifiedDeduction: 0, reductionApplicable: false },
+    },
+  },
   historico_ir_brackets: {
     '2025_maio': [
       { min: 0, max: 2259.2, rate: 0, deduction: 0 },
       { min: 2259.21, max: 2826.65, rate: 0.075, deduction: 169.44 },
       { min: 2826.66, max: 3751.05, rate: 0.15, deduction: 381.44 },
       { min: 3751.06, max: 4664.68, rate: 0.225, deduction: 662.77 },
-      { min: 4664.69, max: null, rate: 0.275, deduction: 908.73 },
+      { min: 4664.69, max: Infinity, rate: 0.275, deduction: 908.73 },
     ],
   },
   payrollRules: {
@@ -253,4 +262,129 @@ test('Plan-Assiste: competência anterior a 04/2026 gera pendência e troca para
   const sanitized = sanitizeStateForOrgSwitch(marchState, { ...mpuHealthConfig, healthPlan: undefined });
   assert.equal(sanitized.nextState.planoSaudeAtivo, false);
   assert.ok(sanitized.adjustments.some((msg) => msg.includes('Plano de saúde')));
+});
+
+test('Plan-Assiste: calcula automaticamente a base líquida pela folha e aceita personalização de créditos e abatimentos', async () => {
+  const engine = new AgencyCalculationEngine();
+  const baseState = hydrateCalculatorState({
+    ...INITIAL_STATE,
+    cargo: 'analista',
+    padrao: 'C13',
+    funcao: '0',
+    tabelaPSS: '2026',
+    tabelaIR: '2025_maio',
+    mesRef: 'JULHO',
+    anoRef: 2026,
+    periodo: 1,
+    pensaoAlimenticiaAtiva: true,
+    pensao: 2000,
+    planoSaudeAtivo: true,
+    planoSaudeInput: {
+      incluirTitular: true,
+      faixaTitular: '34_38',
+      dependentesPorFaixa: {},
+      especiaisPorFaixa: {},
+      coparticipacaoMensal: 3000,
+    },
+  });
+
+  const autoResult = await engine.calculateTotal(mapStateToAgencyParams(baseState, 'mpu', mpuHealthConfig));
+  const autoMem = autoResult.breakdown.healthPlanMemory!;
+  assert.equal(autoMem.status, 'ready');
+  assert.equal(autoMem.netBaseSource, 'calculated');
+  // Analista C13 jul/2026: VB 10035.51 + GAMPU 14049.71 = 24085.22; descontos: PSS + IRRF + pensão 2000
+  const expectedGross = 24085.22;
+  const expectedDeductions = Math.round(((autoResult.breakdown.pss ?? 0) + (autoResult.breakdown.irrf ?? 0) + 2000) * 100) / 100;
+  const expectedNet = Math.round((expectedGross - expectedDeductions) * 100) / 100;
+  const expectedCap = Math.round(expectedNet * 0.085 * 100) / 100;
+  assert.equal(autoMem.netBaseGross, expectedGross);
+  assert.equal(autoMem.netBaseDeductions, expectedDeductions);
+  assert.equal(autoMem.referenceSalaryAmount, expectedNet);
+  assert.equal(autoMem.monthlyPayrollCap, expectedCap);
+  assert.equal(autoMem.capApplied, true);
+  assert.equal(autoMem.payrollDiscount, Math.round((504.81 + 9 + expectedCap) * 100) / 100);
+
+  // Personaliza: exclui pensão dos abatimentos, inclui rubrica de crédito e outrasParcelas
+  const customState = hydrateCalculatorState({
+    ...baseState,
+    rubricasExtras: [
+      { id: 'c1', descricao: 'Gratificação extra', valor: 1000, tipo: 'C', incideIR: false, incidePSS: false, isEA: false, pssCompetenciaSeparada: false },
+    ],
+    planoSaudeInput: {
+      ...baseState.planoSaudeInput!,
+      composicaoRemuneracaoLiquida: {
+        deduzirPensao: false,
+        rubricasCreditoInclusas: { c1: true },
+        outrasParcelas: 500,
+        outrosAbatimentos: 200,
+      },
+    },
+  });
+  const customHydratedRoundTrip = hydrateCalculatorState(JSON.parse(JSON.stringify(customState)));
+  assert.equal(customHydratedRoundTrip.planoSaudeInput?.composicaoRemuneracaoLiquida?.deduzirPensao, false);
+  assert.equal(customHydratedRoundTrip.planoSaudeInput?.composicaoRemuneracaoLiquida?.outrasParcelas, 500);
+
+  const customResult = await engine.calculateTotal(mapStateToAgencyParams(customHydratedRoundTrip, 'mpu', mpuHealthConfig));
+  const customMem = customResult.breakdown.healthPlanMemory!;
+  assert.equal(customMem.status, 'ready');
+  const expectedCustomNet = Math.round((expectedGross + 1000 + 500 - ((customResult.breakdown.pss ?? 0) + (customResult.breakdown.irrf ?? 0) + 200)) * 100) / 100;
+  assert.equal(customMem.referenceSalaryAmount, expectedCustomNet);
+  assert.equal(customMem.monthlyPayrollCap, Math.round(expectedCustomNet * 0.085 * 100) / 100);
+
+  // Vínculo externo pago na origem continua pedindo base ou outrasParcelas
+  const externalOriginConfig: CourtConfig = {
+    ...mpuHealthConfig,
+    commission: {
+      enabled: true,
+      versions: [
+        {
+          validFrom: '2025-02-01',
+          validTo: null,
+          cjIntegral: { cc4: 11870 },
+          fc: {},
+          cjOptionRate: 0.65,
+          source: 'Teste',
+        },
+      ],
+    },
+  };
+  const externalOriginParams = mapStateToAgencyParams(
+    hydrateCalculatorState({
+      ...INITIAL_STATE,
+      funcao: 'cc4',
+      mesRef: 'JULHO',
+      anoRef: 2026,
+      periodo: 1,
+      tabelaIR: '2025_maio',
+      commissionProfile: {
+        kind: 'external',
+        originLink: 'statutory',
+        pensionRegime: 'rpps',
+        cjOption: 'effective_plus_65',
+        payment: 'origin',
+        withholdingMonthly: 0,
+      },
+      planoSaudeAtivo: true,
+      planoSaudeInput: {
+        incluirTitular: true,
+        faixaTitular: '34_38',
+        dependentesPorFaixa: {},
+        especiaisPorFaixa: {},
+        coparticipacaoMensal: 1000,
+      },
+    }),
+    'mpu',
+    externalOriginConfig,
+  );
+  const externalPending = await engine.calculateTotal(externalOriginParams);
+  assert.equal(externalPending.breakdown.healthPlanMemory?.status, 'pending');
+
+  const externalWithOriginAmount = await engine.calculateTotal({
+    ...externalOriginParams,
+    planoSaudeInput: {
+      ...externalOriginParams.planoSaudeInput!,
+      composicaoRemuneracaoLiquida: { outrasParcelas: 8000 },
+    },
+  });
+  assert.equal(externalWithOriginAmount.breakdown.healthPlanMemory?.status, 'ready');
 });

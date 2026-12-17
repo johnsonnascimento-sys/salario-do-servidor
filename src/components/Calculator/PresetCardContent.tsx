@@ -117,7 +117,7 @@ export const PresetCardContent: React.FC<PresetCardContentProps> = ({
     }
 
     if (presetId === 'plano_saude') {
-        return <HealthPlanCard state={state} update={update} styles={styles} courtConfig={courtConfig} competenciaReferencia={competenciaReferencia} />;
+        return <HealthPlanCard state={state} update={update} styles={styles} courtConfig={courtConfig} competenciaReferencia={competenciaReferencia} calculationReady={calculationReady} />;
     }
 
     if (presetId === 'auxilio_moradia') {

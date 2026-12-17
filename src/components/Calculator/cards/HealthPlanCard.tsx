@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
+import { SlidersHorizontal } from 'lucide-react';
 import type { CalculatorState, CourtConfig } from '../../../types';
 import type { HealthPlanAgeBandId, HealthPlanInput } from '../../../types/healthPlan';
 import {
@@ -6,9 +7,15 @@ import {
   resolveHealthPlanRule,
   sumHealthPlanBandCount,
 } from '../../../services/agency/engine/modules/healthPlanCalculations';
+import {
+  buildHealthPlanNetBaseComponentsFromState,
+  computeHealthPlanNetBase,
+  isHealthPlanNetBaseCustomized,
+} from '../../../services/agency/engine/modules/healthPlanNetBase';
 import { mapStateToAgencyParams } from '../../../services/agency/adapters/stateToParams';
 import { EMPTY_COPARTICIPATION_ENTRY, hydrateHealthPlanInput } from '../../../utils/healthAndHousingState';
 import { formatCurrency } from '../../../utils/calculations';
+import { HealthPlanNetBaseCustomizer } from './HealthPlanNetBaseCustomizer';
 
 interface Props {
   state: CalculatorState;
@@ -16,6 +23,7 @@ interface Props {
   styles: any;
   courtConfig: CourtConfig;
   competenciaReferencia: string;
+  calculationReady?: boolean;
 }
 
 const stepBtnClass =
@@ -27,23 +35,39 @@ export const HealthPlanCard: React.FC<Props> = ({
   styles,
   courtConfig,
   competenciaReferencia,
+  calculationReady = true,
 }) => {
   const fieldId = React.useId();
+  const [isEditingNetBase, setIsEditingNetBase] = useState(false);
+  const customizeButtonRef = useRef<HTMLButtonElement>(null);
+  const restoreFocus = useRef(false);
   const [month, year] = competenciaReferencia.split('/');
   const competence = year && month ? `${year}-${month}` : '';
   const input = hydrateHealthPlanInput(state.planoSaudeInput);
   const agencyParams = mapStateToAgencyParams(state, courtConfig.orgSlug || '', courtConfig);
   const rule = resolveHealthPlanRule(courtConfig.healthPlan, competence);
+  const fallbackComponents = buildHealthPlanNetBaseComponentsFromState(state);
+  const netBaseComponents = state.healthPlanMemory?.netBaseComponents ?? fallbackComponents;
 
   const memory =
     state.healthPlanMemory && state.healthPlanMemory.competence === competence
       ? state.healthPlanMemory
-      : calculateHealthPlan({
-          ...agencyParams,
-          competencia: competence,
-          planoSaudeAtivo: true,
-          planoSaudeInput: input,
-        });
+      : calculateHealthPlan(
+          {
+            ...agencyParams,
+            competencia: competence,
+            planoSaudeAtivo: true,
+            planoSaudeInput: input,
+          },
+          netBaseComponents,
+        );
+
+  useLayoutEffect(() => {
+    if (!isEditingNetBase && restoreFocus.current) {
+      restoreFocus.current = false;
+      customizeButtonRef.current?.focus();
+    }
+  }, [isEditingNetBase]);
 
   const patchInput = (patch: Partial<HealthPlanInput>) => {
     update('planoSaudeInput', { ...input, ...patch });
@@ -73,6 +97,42 @@ export const HealthPlanCard: React.FC<Props> = ({
 
   const totalDependents = sumHealthPlanBandCount(input.dependentesPorFaixa);
   const totalSpecial = sumHealthPlanBandCount(input.especiaisPorFaixa);
+  const isManualNetBase = typeof input.remuneracaoLiquidaTitular === 'number' && Number.isFinite(input.remuneracaoLiquidaTitular);
+  const isCustomizedNetBase = isHealthPlanNetBaseCustomized(input.composicaoRemuneracaoLiquida);
+  const estimatedNetBase = computeHealthPlanNetBase(
+    netBaseComponents,
+    input.composicaoRemuneracaoLiquida,
+    state.rubricasExtras,
+  ).net;
+  const displayNetBase = isManualNetBase ? input.remuneracaoLiquidaTitular! : (memory.referenceSalaryAmount || estimatedNetBase);
+  const capRate = rule?.monthlyPayrollCap?.rate ?? 0.085;
+  const displayCapAmount =
+    memory.monthlyPayrollCap > 0
+      ? memory.monthlyPayrollCap
+      : Math.round((displayNetBase * capRate + Number.EPSILON) * 100) / 100;
+
+  if (isEditingNetBase) {
+    return (
+      <HealthPlanNetBaseCustomizer
+        state={state}
+        components={netBaseComponents}
+        initialComposition={input.composicaoRemuneracaoLiquida}
+        initialManualNetBase={input.remuneracaoLiquidaTitular}
+        capRate={capRate}
+        calculationReady={calculationReady}
+        styles={styles}
+        onCancel={() => {
+          restoreFocus.current = true;
+          setIsEditingNetBase(false);
+        }}
+        onApply={(composicaoRemuneracaoLiquida, remuneracaoLiquidaTitular) => {
+          patchInput({ composicaoRemuneracaoLiquida, remuneracaoLiquidaTitular });
+          restoreFocus.current = true;
+          setIsEditingNetBase(false);
+        }}
+      />
+    );
+  }
 
   return (
     <div className="space-y-4">
@@ -218,17 +278,38 @@ export const HealthPlanCard: React.FC<Props> = ({
             </div>
             {!usesStatement && (
               <>
-                <label className={styles.label}>
-                  Remuneração líquida do titular para o Plan-Assiste (R$)
-                  <input type="number" min={0} step="0.01" className={styles.input}
-                    value={input.remuneracaoLiquidaTitular ?? ''}
-                    onChange={(event) => patchInput({
-                      remuneracaoLiquidaTitular: Number.isFinite(event.target.valueAsNumber) ? event.target.valueAsNumber : undefined,
-                    })} />
-                </label>
-                <p className="text-body-xs text-neutral-600 dark:text-neutral-400">
-                  Inclua gratificações e remuneração de origem ou destino, quando aplicáveis. Desconte IRRF, contribuição previdenciária e pensão alimentícia.
-                </p>
+                <div className="rounded-xl border border-neutral-200 bg-neutral-50/70 p-3.5 text-body-xs dark:border-neutral-800 dark:bg-neutral-900/50 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-semibold text-neutral-700 dark:text-neutral-200">
+                      {isManualNetBase
+                        ? 'Remuneração líquida informada manualmente'
+                        : isCustomizedNetBase
+                          ? 'Remuneração líquida apurada pela folha (personalizada)'
+                          : 'Remuneração líquida estimada pela folha'}
+                    </span>
+                    <span className="font-mono font-semibold text-neutral-900 dark:text-neutral-100">
+                      {formatCurrency(displayNetBase)}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-neutral-600 dark:text-neutral-300">
+                    <span>Limite mensal de consignação ({(capRate * 100).toLocaleString('pt-BR')}%)</span>
+                    <span className="font-mono font-semibold">{formatCurrency(displayCapAmount)}</span>
+                  </div>
+                  <p className="text-neutral-600 dark:text-neutral-400">
+                    Considera vencimentos/gratificações da folha menos IRRF, previdência e pensão alimentícia ativa. Use <strong>Personalizar cálculo</strong> para escolher parcelas, incluir pensão/remuneração externa ou informar outro valor.
+                  </p>
+                  <div className="flex justify-end pt-1">
+                    <button
+                      ref={customizeButtonRef}
+                      type="button"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-neutral-300 px-4 py-2 text-body font-semibold focus-visible:outline focus-visible:outline-2 dark:border-neutral-600"
+                      onClick={() => setIsEditingNetBase(true)}
+                    >
+                      <SlidersHorizontal size={16} aria-hidden="true" />
+                      Personalizar cálculo
+                    </button>
+                  </div>
+                </div>
                 <p className="text-body-xs text-neutral-600 dark:text-neutral-400">
                   Para estimar despesas ainda fora do saldo, informe uma linha por beneficiário e bimestre de atendimento. Use o acumulado individual anterior no mesmo bimestre. Despesas de livre escolha abatidas no reembolso ficam fora deste lançamento.
                 </p>

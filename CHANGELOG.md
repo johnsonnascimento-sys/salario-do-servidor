@@ -1,3 +1,8 @@
+## Plan-Assiste: base líquida automática pela folha e personalização — 17/12/2026
+
+- **Destravamento da coparticipação:** movida a apuração do Plan-Assiste (`calculateHealthPlan`) no `AgencyCalculationEngine` para depois do cálculo da remuneração base e de PSS/INSS/IRRF, permitindo apurar automaticamente a remuneração líquida do titular para o limite mensal de `8,5%` da coparticipação (mantendo o bloqueio apenas para vínculo externo pago exclusivamente no órgão de origem sem base externa informada ou modo extrato).
+- **Personalizar cálculo:** adicionado em `HealthPlanCard` e `HealthPlanNetBaseCustomizer` o fluxo de personalização no padrão de `PensaoAlimenticiaCard`, com seleção de créditos e abatimentos (incluindo rubricas manuais e pensão alimentícia ativa) e campo opcional de sobrescrita manual da remuneração líquida.
+
 ## Revisão das cinco ondas do MPU — 17/12/2026
 
 - **Plan-Assiste:** preservadas mensalidades e Fundo Garantidor, com consignação de coparticipação a 8,5% da remuneração líquida do titular. A estimativa aplica os limites individuais pela data do atendimento e a folha também aceita o desconto apurado no extrato em campo próprio. NC nº 34/2023, arts. 7º e 8º, NC nº 42/2025, arts. 1º e 2º, e NCs nº 47 e nº 49/2026. Tabela de contribuições simulada a partir de abril/2026, com limites bimestrais dos atendimentos desde maio/2025.

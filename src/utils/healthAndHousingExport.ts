@@ -16,6 +16,10 @@ export const healthPlanAuditRows = (state: CalculatorState): string[][] => {
     ...(memory.coparticipationAmount > 0 ? [['Coparticipação no mês', formatCurrency(memory.coparticipationAmount)]] : []),
     ['Total bruto de encargos do plano', formatCurrency(memory.totalGrossCharges)],
     ...(memory.monthlyPayrollCapLabel ? [
+      [
+        `Remuneração líquida de referência (${memory.netBaseSource === 'manual' ? 'informada manualmente' : 'apurada pela folha'})`,
+        formatCurrency(memory.referenceSalaryAmount),
+      ],
       [`Teto mensal da coparticipação (${memory.monthlyPayrollCapLabel})`, formatCurrency(memory.monthlyPayrollCap)],
       ['Teto aplicado na folha', memory.capApplied ? 'Sim' : 'Não'],
     ] : []),

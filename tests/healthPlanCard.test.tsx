@@ -120,13 +120,34 @@ test('HealthPlanCard: altera dependentes, mostra a base da coparticipação e ba
       .join(' ');
 
   assert.ok(text().includes('513,81')); // 504.81 + 9.00
-  assert.ok(text().includes('Remuneração líquida do titular'));
+  assert.ok(text().includes('Remuneração líquida estimada pela folha'));
+  assert.ok(text().includes('Personalizar cálculo'));
   assert.ok(!text().includes('1.806,39'));
 
   const addDep = tree.root.findByProps({ 'aria-label': 'Adicionar dependente 00–18' });
   act(() => addDep.props.onClick());
   assert.equal(latestState.planoSaudeInput?.dependentesPorFaixa['00_18'], 1);
   assert.ok(text().includes('735,92')); // 504.81 + 222.11 + 9.00
+
+  // Abre "Personalizar cálculo", desmarca Vencimento Básico e aplica ajustes
+  const customBtn = tree.root.findAllByType('button').find((btn) =>
+    btn.children.some((child) => typeof child === 'string' && child.includes('Personalizar cálculo')),
+  );
+  assert.ok(customBtn);
+  act(() => customBtn.props.onClick());
+  assert.ok(text().includes('Personalizar remuneração líquida para o Plan-Assiste'));
+
+  const checkboxes = tree.root.findAllByType('input').filter((input) => input.props.type === 'checkbox');
+  assert.ok(checkboxes.length > 0);
+  act(() => checkboxes[0].props.onChange({ target: { checked: false } }));
+
+  const applyBtn = tree.root.findAllByType('button').find((btn) =>
+    btn.children.some((child) => typeof child === 'string' && child.includes('Aplicar ajustes')),
+  );
+  assert.ok(applyBtn);
+  act(() => applyBtn.props.onClick());
+  assert.equal(latestState.planoSaudeInput?.composicaoRemuneracaoLiquida?.incideVencimento, false);
+  assert.ok(text().includes('Remuneração líquida apurada pela folha (personalizada)'));
 
   const badges = computeCalculatorStepBadges({
     state: latestState,
@@ -180,6 +201,19 @@ test('HealthPlanCard + useCalculatorResults: integra desconto no holerite e bloq
   });
   assert.equal(latest.calculationStatus, 'ready', latest.calculationError ?? '');
   assert.equal(latest.resultRows.find((r) => r.label === 'PLAN-ASSISTE (MPU)' && r.type === 'D')?.value, 513.81);
+
+  // Coparticipação informada sem preencher base manual destrava automaticamente pela folha
+  state = {
+    ...state,
+    planoSaudeInput: { ...state.planoSaudeInput!, coparticipacaoMensal: 2000 },
+  };
+  await act(async () => {
+    tree.update(<Probe />);
+  });
+  assert.equal(latest.calculationStatus, 'ready', latest.calculationError ?? '');
+  assert.equal(latest.effectiveState.healthPlanMemory?.netBaseSource, 'calculated');
+  assert.ok((latest.effectiveState.healthPlanMemory?.monthlyPayrollCap ?? 0) > 0);
+  assert.equal(latest.effectiveState.healthPlanMemory?.capApplied, true);
 
   await act(async () => tree.unmount());
 });

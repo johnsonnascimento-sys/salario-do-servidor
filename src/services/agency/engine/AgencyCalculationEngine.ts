@@ -137,10 +137,6 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
         if (birthAllowance.status === 'pending') {
             return { netSalary: 0, totalDeductions: 0, totalBenefits: 0, breakdown: { birthAllowanceMemory: birthAllowance, auxilioNatalidade: 0 } };
         }
-        const healthPlan = calculateHealthPlan(params);
-        if (healthPlan.status === 'pending') {
-            return { netSalary: 0, totalDeductions: 0, totalBenefits: 0, breakdown: { healthPlanMemory: healthPlan, planoSaudeValor: 0 } };
-        }
         const housingAllowance = calculateHousingAllowance(params);
         if (housingAllowance.status === 'pending') {
             return { netSalary: 0, totalDeductions: 0, totalBenefits: 0, breakdown: { housingAllowanceMemory: housingAllowance, auxilioMoradia: 0 } };
@@ -214,6 +210,34 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
         }
         if (abateTeto?.status === 'pending') {
             return { netSalary: 0, totalDeductions: 0, totalBenefits: 0, breakdown: { abateTeto } };
+        }
+
+        const healthPlan = calculateHealthPlan(params, {
+            vencimento: postedAmount(baseComponents.vencimento),
+            gaj: postedAmount(baseComponents.gaj),
+            funcao: baseComponents.funcaoValor,
+            origem: baseComponents.originRemuneration ?? 0,
+            aqTitulo: postedAmount(baseComponents.aqTitulo),
+            aqTreino: postedAmount(baseComponents.aqTreino),
+            gratEspecifica: baseComponents.gratEspecifica,
+            vpni: baseComponents.vpniLei + baseComponents.vpniDecisao,
+            ats: baseComponents.ats,
+            abono: abonoPerm,
+            horaExtra: overtime.heTotal,
+            substituicao: substitution.total,
+            adicionalNoturno: nightShift.total,
+            adicionalOcupacional: occupationalPays.reduce((sum, pay) => sum + pay.amount, 0),
+            gecc: deductions.geccMemory?.mensalAmount ?? gecc.amount,
+            decimoTerceiro: thirteenth.gratNatalinaTotal,
+            ferias: vacation.value,
+            irrf: postedAmount(deductions.irrf),
+            previdencia: postedAmount(deductions.pss) + postedAmount(deductions.inss),
+            funpresp: postedAmount(deductions.funpresp),
+            pensao: params.pensaoAlimenticiaValor ?? 0,
+            abateTeto: abateTeto?.amount ?? 0,
+        });
+        if (healthPlan.status === 'pending') {
+            return { netSalary: 0, totalDeductions: 0, totalBenefits: 0, breakdown: { healthPlanMemory: healthPlan, planoSaudeValor: 0 } };
         }
         // 5. Calcular Totais
         const totalGross = base + abonoPerm + benefits.auxAlimentacao + benefits.auxPreEscolar +

@@ -210,6 +210,7 @@ export function mapStateToAgencyParams(
         auxilioNatalidadeQtd: state.auxilioNatalidadeQtd ?? 1,
         planoSaudeAtivo: state.planoSaudeAtivo === true,
         planoSaudeInput: state.planoSaudeInput,
+        pensaoAlimenticiaValor: state.pensaoAlimenticiaAtiva ? Math.max(0, Number(state.pensao) || 0) : 0,
         auxilioMoradiaAtivo: state.auxilioMoradiaAtivo === true,
         auxilioMoradiaInput: state.auxilioMoradiaInput,
         baseLicenca: state.baseLicenca,

@@ -4,11 +4,13 @@ import type {
   HealthPlanConfig,
   HealthPlanInput,
   HealthPlanMemory,
+  HealthPlanNetBaseComponents,
   HealthPlanRuleVersion,
 } from '../../../../types/healthPlan';
 import { resolveMonth, validCompetence } from '../../../config/monthlyRule';
 import type { IAgencyCalculationParams } from '../types';
 import { DEFAULT_HEALTH_PLAN_INPUT } from '../../../../utils/healthAndHousingState';
+import { computeHealthPlanNetBase } from './healthPlanNetBase';
 
 const round = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
 
@@ -85,7 +87,10 @@ const buildEmptyMemory = (
  * Calcula a mensalidade e coparticipação do plano de saúde (ex.: Plan-Assiste MPU)
  * de forma data-driven a partir da tabela etária, Fundo Garantidor e teto em folha.
  */
-export function calculateHealthPlan(params: IAgencyCalculationParams): HealthPlanMemory {
+export function calculateHealthPlan(
+  params: IAgencyCalculationParams,
+  netBaseComponents?: HealthPlanNetBaseComponents,
+): HealthPlanMemory {
   const config = params.agencyConfig;
   const planName = config?.healthPlan?.planName?.trim() || 'Plano de Saúde';
   const competence = params.competencia ?? '';
@@ -200,19 +205,47 @@ export function calculateHealthPlan(params: IAgencyCalculationParams): HealthPla
   }
 
   const capRule = rule.monthlyPayrollCap;
-  const base = input.remuneracaoLiquidaTitular;
+  const manualBase = input.remuneracaoLiquidaTitular;
+  const hasManualBase = isAmount(manualBase);
   const needsCap = !usesStatement && coparticipationAmount > 0;
   if (needsCap && (!capRule || capRule.basis !== 'holder_net_pay' ||
     !isAmount(capRule.rate) || capRule.rate <= 0 || capRule.rate > 1)) {
     return pending('A regra de consignação da coparticipação sobre a remuneração líquida do titular ainda não está configurada.');
   }
-  if (needsCap && !isAmount(base)) {
+
+  let referenceSalaryAmount = 0;
+  let netBaseSource: 'calculated' | 'manual' | undefined;
+  let netBaseGross: number | undefined;
+  let netBaseDeductions: number | undefined;
+
+  if (hasManualBase) {
+    referenceSalaryAmount = round(manualBase);
+    netBaseSource = 'manual';
+  } else if (netBaseComponents) {
+    const externalPaidAtOrigin =
+      params.commissionProfile?.kind === 'external' && params.commissionProfile.payment === 'origin';
+    const hasCustomOriginAmount = (input.composicaoRemuneracaoLiquida?.outrasParcelas ?? 0) > 0;
+    if (needsCap && externalPaidAtOrigin && !hasCustomOriginAmount) {
+      return pending(
+        'Para vínculo externo pago no órgão de origem, informe a remuneração líquida do titular em Personalizar cálculo ou o desconto apurado no extrato.',
+      );
+    }
+    const computed = computeHealthPlanNetBase(
+      netBaseComponents,
+      input.composicaoRemuneracaoLiquida,
+      params.rubricasExtras,
+    );
+    referenceSalaryAmount = computed.net;
+    netBaseGross = computed.gross;
+    netBaseDeductions = computed.deductions;
+    netBaseSource = 'calculated';
+  } else if (needsCap) {
     return pending('Informe a remuneração líquida do titular usada pelo Plan-Assiste ou o desconto mensal apurado no extrato.');
   }
 
   const contributions = round(titularAmount + dependentsAmount + specialAmount + guarantorFundAmount);
   const totalGrossCharges = round(contributions + coparticipationAmount);
-  const monthlyPayrollCap = needsCap ? round(base! * capRule.rate) : 0;
+  const monthlyPayrollCap = needsCap ? round(referenceSalaryAmount * capRule.rate) : 0;
   const coparticipationInPayroll = needsCap ? Math.min(coparticipationAmount, monthlyPayrollCap) : coparticipationAmount;
   const excessOverCap = round(coparticipationAmount - coparticipationInPayroll);
   const capApplied = excessOverCap > 0;
@@ -243,7 +276,11 @@ export function calculateHealthPlan(params: IAgencyCalculationParams): HealthPla
     totalGrossCharges,
     monthlyPayrollCap,
     monthlyPayrollCapLabel: needsCap ? capRule.label : '',
-    referenceSalaryAmount: needsCap ? base! : 0,
+    referenceSalaryAmount: !usesStatement && netBaseSource ? referenceSalaryAmount : 0,
+    ...(netBaseSource ? { netBaseSource } : {}),
+    ...(netBaseGross !== undefined ? { netBaseGross } : {}),
+    ...(netBaseDeductions !== undefined ? { netBaseDeductions } : {}),
+    ...(netBaseComponents ? { netBaseComponents } : {}),
     capApplied,
     payrollDiscount,
     excessOverCap,
