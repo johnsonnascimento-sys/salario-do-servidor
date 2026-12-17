@@ -271,7 +271,18 @@ export const DynamicPayrollTaxSection: React.FC<DynamicPayrollTaxSectionProps> =
         }
         {activeSection === 'incomeTax' && <>
         <section id="dependentes-ir" tabIndex={-1} aria-labelledby={`${fieldId}-dependentes-titulo`} className={`${styles.formSection} ${calculatorTargetClass} space-y-3`}>
-            <h5 id={`${fieldId}-dependentes-titulo`} className="text-h5 font-bold tracking-tight text-brand-ink dark:text-white">Dependentes para IR</h5>
+            <CalculatorCardHeading help={{ label: 'Explicação sobre dependentes para IR', content: <>
+                <p>Informe a quantidade de dependentes legais cadastrados para fins de Imposto de Renda Retido na Fonte (IRRF). A dedução mensal por dependente é aplicada automaticamente conforme a tabela vigente na competência selecionada.</p>
+                <p>Podem ser considerados dependentes, nos termos da legislação tributária, o cônjuge ou companheiro(a), filhos ou enteados até 21 anos (ou até 24 anos se cursando ensino superior ou escola técnica de segundo grau, ou de qualquer idade quando incapacitados física ou mentalmente para o trabalho), além das demais hipóteses previstas em lei.</p>
+                <p className="space-x-1">
+                    <strong>Fundamentos legais</strong>{' '}
+                    <a className="underline" href="https://www.planalto.gov.br/ccivil_03/leis/l9250.htm" target="_blank" rel="noreferrer">Lei nº 9.250/1995, arts. 4º, III, e 35</a>{' · '}
+                    <a className="underline" href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/decreto/d9580.htm" target="_blank" rel="noreferrer">Decreto nº 9.580/2018 (RIR/2018), arts. 71 e 90</a>{' · '}
+                    <a className="underline" href="https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/57670" target="_blank" rel="noreferrer">IN RFB nº 1.500/2014, arts. 52 e 90</a>
+                </p>
+            </>}}>
+                <h5 id={`${fieldId}-dependentes-titulo`} className="text-h5 font-bold tracking-tight text-brand-ink dark:text-white">Dependentes para IR</h5>
+            </CalculatorCardHeading>
             <div className="max-w-xs">
             <div>
                 <label htmlFor={`${fieldId}-dependentes`} className={styles.label}>Dependentes (IR)</label>
