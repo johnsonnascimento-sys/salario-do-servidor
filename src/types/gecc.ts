@@ -27,6 +27,10 @@ export interface GeccRuleVersion {
     simultaneousHourPercent?: number;
     /** Human-readable percentage: 1.6 means 1.6%, not a factor of 1.6. */
     rates: Record<string, number>;
+    unitLabel?: string;
+    unitSingularLabel?: string;
+    hoursPerUnit?: number;
+    maxUnitsPerEntry?: number;
   }>;
   incidences: { ir: boolean; pss: boolean; funpresp: boolean; ceiling: boolean };
 }
@@ -63,6 +67,8 @@ export interface GeccEntryMemory extends GeccEntry {
   referenceAmount: number;
   ruleSource: string;
   referenceSource: string;
+  unitLabel?: string;
+  annualLimitHours?: number;
   irMensal?: number;
   irEA?: number;
   ir?: number;

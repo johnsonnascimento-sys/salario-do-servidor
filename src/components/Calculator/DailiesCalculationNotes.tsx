@@ -18,10 +18,13 @@ export const DailiesHelp: React.FC<{ config: CourtConfig }> = ({ config }) => {
 };
 
 export const DailiesCalculationNotes: React.FC<{ state: CalculatorState; config: CourtConfig }> = ({ state, config }) => {
-    const { rules, period, dailyRate, assisted } = getDailiesPresentation(state, config);
+    const { normProfile, rules, period, dailyRate, assisted, ownVehicle, ownVehicleConfig } = getDailiesPresentation(state, config);
     return <div className="space-y-2 pt-3 text-body-xs text-neutral-600 dark:text-neutral-300" aria-label="Memória da viagem">
         <p>Diária unitária: {formatCurrency(dailyRate)}.</p>
         {assisted && <p>Autoridade assistida: {assisted.authorityLabel}. Referência: {formatCurrency(assisted.authorityRate)}; percentual aplicado: {((assisted.percentage || 0) * 100).toLocaleString('pt-BR')}%.</p>}
+        {ownVehicleConfig?.enabled && (state.diariasVeiculoProprioKm ?? 0) > 0 && (
+            <p>Veículo próprio: {(state.diariasVeiculoProprioKm ?? 0).toLocaleString('pt-BR')} km informados; {ownVehicle.kmConsiderado.toLocaleString('pt-BR')} km considerados{ownVehicleConfig.maxKmPerTrip ? ` (limite de ${ownVehicleConfig.maxKmPerTrip.toLocaleString('pt-BR')} km por viagem)` : ''} × {formatCurrency(ownVehicle.ratePerKm)}/km = {formatCurrency(ownVehicle.valor)}.</p>
+        )}
         {period && <>
             <p>Período: {formatTravelDate(state.diariasDataInicio)} a {formatTravelDate(state.diariasDataFim)}. Dias de calendário: {period.totalDays.toLocaleString('pt-BR')}; diárias pagas: {period.payableDays.toLocaleString('pt-BR')}.</p>
             <p>Retorno: {formatTravelDate(period.returnDate)} ({period.returnDateIsBusinessDay ? 'dia útil' : period.returnDateIsWeekend ? 'fim de semana' : 'feriado'}). {period.halfDailyApplied ? 'Meia diária aplicada.' : 'Sem meia diária.'} {period.halfDiscountApplied ? 'Meio desconto de auxílios aplicado quando selecionado.' : 'Sem meio desconto de auxílios.'}</p>
@@ -31,7 +34,7 @@ export const DailiesCalculationNotes: React.FC<{ state: CalculatorState; config:
         </>}
         <p>Feriados e pontos facultativos indicados: {formatTravelDates(state.diariasFeriados || [])}.</p>
         <p>Divisores: auxílio-alimentação {rules.foodDivisor} dias; auxílio-transporte {rules.transportDivisor} dias.</p>
-        <p>Diária de referência do Ministro do STF: {config.dailies?.derivedFromMinister?.ministerPerDiem ? formatCurrency(config.dailies.derivedFromMinister.ministerPerDiem) : 'não configurada'}.</p>
+        <p>{normProfile === 'mpu' ? 'Diária de referência do PGR (equivalente a Ministro do STF)' : 'Diária de referência do Ministro do STF'}: {config.dailies?.derivedFromMinister?.ministerPerDiem ? formatCurrency(config.dailies.derivedFromMinister.ministerPerDiem) : 'não configurada'}.</p>
         <p>Os valores seguem a tabela vigente de diárias, independentemente da competência da folha.</p>
     </div>;
 };

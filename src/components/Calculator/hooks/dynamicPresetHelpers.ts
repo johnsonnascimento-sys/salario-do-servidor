@@ -290,6 +290,9 @@ export const clearPresetFields = (
             update('diariasExtHospedagem', false);
             update('diariasExtAlimentacao', false);
             update('diariasExtTransporte', false);
+            update('diariasVeiculoProprioKm', 0);
+            update('diariasVeiculoProprioKmConsiderado', 0);
+            update('diariasVeiculoProprioValor', 0);
             break;
         case 'pensao':
             update('pensaoAlimenticiaAtiva', false);

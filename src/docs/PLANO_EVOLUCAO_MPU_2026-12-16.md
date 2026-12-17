@@ -124,10 +124,10 @@ flowchart LR
 
 ---
 
-## Onda 5 — GECC (Portaria PGR/MPU nº 652/2012) e Diárias / Veículo Próprio
+## Onda 5 — GECC (Portaria PGR/MPU nº 652/2012) e Diárias / Veículo Próprio (Concluída em 17/12/2026)
 
 ### A. Gratificação por Encargo de Curso ou Concurso (GECC)
-> Fonte: `Portaria PGR/MPU nº 652/2012 consolidada`, art. 20, § 4º — percentuais aplicados sobre o **maior vencimento básico da APF** (`R$ 32.504,91`), além da `Portaria PGR/MPU nº 170/2024` (Anexo IV: limite de até 40 questões objetivas e 2 discursivas).
+> Fonte: `Portaria PGR/MPU nº 652/2012 consolidada`, art. 20, § 4º — percentuais aplicados sobre o **maior vencimento básico da APF** (`R$ 32.504,91`), além da `Portaria PGR/MPU nº 170/2024` (Anexo IV: 17 atividades, incluindo limite de até 40 questões objetivas e 2 discursivas e equivalência de 30 min por questão/bloco no limite anual).
 
 | Escolaridade / Titulação | Presencial (% por hora) | A distância (% por hora) |
 | :--- | :---: | :---: |
@@ -138,16 +138,16 @@ flowchart LR
 | Doutorado | `1,34%` | `0,67%` |
 | Pós-doutorado | `1,54%` | `0,77%` |
 
-- **Limites operacionais da GECC:**
-  - **Limite ordinário:** `120 horas/exercício`.
+- **Limites operacionais da GECC implementados:**
+  - **Limite ordinário:** `120 horas/exercício` (com conversão automática de `30 min = 0,5h` para questões e blocos de intérprete).
   - **Ampliação excepcional:** até `+120 horas` (total de 240h) mediante justificativa excepcional e autorização prévia.
-  - Cálculo por hora/atividade com parametrização data-driven da base APF vigente.
+  - **Limites por atividade (Anexo IV):** validação data-driven de `maxUnitsPerEntry` (`40` questões objetivas, `2` discursivas, `20h` coordenação/assistência de seleção, `5h` fiscal/plantonista), adicional de planejamento até `30%` na instrutoria presencial e tributação em IR mensal ou RRA sem incidência previdenciária ou teto.
 
-### B. Diárias e Indenização de Transporte com Veículo Próprio (`Portaria PGR/MPU nº 41/2014 consolidada`)
-- **Diárias (art. 6º):** simulação por quantidade de diárias, meia diária, adicional de deslocamento, classificação do cargo/função e descontos obrigatórios de Auxílio-Alimentação e Auxílio-Transporte por dia útil com diária paga.
-- **Veículo próprio:** indenização de **`R$ 1,53/km`** conforme regra consolidada da `Portaria PGR/MPU nº 41/2014`.
+### B. Diárias e Indenização de Transporte com Veículo Próprio (`Portaria PGR/MPU nº 41/2014 consolidada` e `Portaria PGR/MPU nº 28/2025`)
+- **Diárias (arts. 1º, 6º e 7º e Anexo I):** valores nominais vigentes (`R$ 763,60` Analista/CC-1..4; `R$ 624,76` Técnico/FC-1..3; `95%` PGR para CC-5..7/CNE), teto nacional de servidores de **`R$ 1.085,00`** (art. 6º, § 7º), indenização adicional por trecho de **`15%`** da diária do PGR (`R$ 231,83` / `R$ 463,66`), assessoramento técnico direto (`60%`) e especial (`80%`) a membro do MPU, equipe de trabalho, meia diária no retorno e descontos obrigatórios de Auxílio-Alimentação e Auxílio-Transporte por dia útil com diária paga.
+- **Veículo próprio:** indenização de **`R$ 1,53/km`**, limitada a **`1.000 km` por viagem** (`R$ 1.530,00`, art. 6º, § 3º, Portarias nº 32/2018 e nº 111/2019), integrada ao bloco separado de Diárias no motor, no card, no resumo e na exportação.
 
-- **Migration prevista:**
+- **Migration aplicada:**
   - `supabase/migrations/20261216230000_mpu_wave5_gecc_and_dailies.sql`
 
 ---
@@ -178,7 +178,7 @@ flowchart LR
 | Portaria PGR/MPU nº 78/2019 | Jornada, divisores e recesso (revogou nº 707/2006) | [biblioteca.mpf.mp.br](https://biblioteca.mpf.mp.br/server/api/core/bitstreams/e0800566-72cd-4ff5-b902-7605b34a72b9/content) |
 | Portaria PGR/MPU nº 121/2026 | Ausências para consultas/exames (a partir de 01/01/2027) | [biblioteca.mpf.mp.br](https://biblioteca.mpf.mp.br/server/api/core/bitstreams/d3ba89db-f194-455f-9c7f-c585a8ab431c/content) |
 | Portaria PGR/MPU nº 652/2012 consolidada | GECC (art. 20, § 4º — maior VB APF R$ 32.504,91) | [biblioteca.mpf.mp.br](https://biblioteca.mpf.mp.br/server/api/core/bitstreams/63a8d424-0034-461e-ae4b-08923b62dd2c/content) |
-| Portaria PGR/MPU nº 170/2024 | GECC (Anexo IV — máx. 40 questões objetivas e 2 discursivas) | [biblioteca.mpf.mp.br](https://biblioteca.mpf.mp.br/repositorio/bitstreams/f96f1f02-9d73-4edf-b742-7290e6c562b9/content) |
+| Portaria PGR/MPU nº 170/2024 | GECC (Anexo IV — máx. 40 questões objetivas e 2 discursivas) | [biblioteca.mpf.mp.br](https://biblioteca.mpf.mp.br/server/api/core/bitstreams/f96f1f02-9d73-4edf-b742-7290e6c562b9/content) |
 
 ---
 

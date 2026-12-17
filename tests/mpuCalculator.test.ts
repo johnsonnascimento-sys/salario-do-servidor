@@ -20,6 +20,12 @@ import { validateCatalogSheet } from '../scripts/catalog/catalogSchema.mjs';
 const mpuSheet = JSON.parse(
   fs.readFileSync(path.resolve(process.cwd(), 'supabase/catalogs/mpu/mpu.json'), 'utf8')
 );
+const wave5Migration = fs.readFileSync(
+  path.resolve(process.cwd(), 'supabase/migrations/20261216230000_mpu_wave5_gecc_and_dailies.sql'),
+  'utf8'
+);
+const wave5GeccRule = JSON.parse(wave5Migration.split('$gecc$')[1]);
+const wave5DailiesRule = JSON.parse(wave5Migration.split('$dailies$')[1]);
 
 const GLOBAL_FIXTURE = {
   dependent_deduction: 189.59,
@@ -95,6 +101,16 @@ const GLOBAL_FIXTURE = {
         valid_to: null,
         amount: 46366.19,
         source: 'https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14520.htm',
+      },
+    ],
+  },
+  federal_max_basic_salary_reference: {
+    versions: [
+      {
+        valid_from: '2026-04-01',
+        valid_to: null,
+        amount: 32504.91,
+        source: 'https://in.gov.br/web/dou/-/portaria-sgp/mgi-n-3.887-de-6-de-maio-de-2026-704094312',
       },
     ],
   },
@@ -206,6 +222,11 @@ const buildMpuCourtConfig = (): CourtConfig => {
     periculosidade_activation: mpuSheet.configuration.periculosidade_activation,
     commission_rules: {
       enabled: mpuSheet.configuration.commission_rules?.enabled === true,
+      dailies_fc: {
+        valid_from: '2025-04-22',
+        amount: 624.76,
+        source: 'Portaria PGR/MPU nº 41/2014, Anexo I (redação Portaria PGR/MPU nº 28/2025)',
+      },
       versions: [
         {
           valid_from: '2025-02-01',
@@ -232,6 +253,14 @@ const buildMpuCourtConfig = (): CourtConfig => {
       ],
     },
     adicional_noturno: mpuSheet.configuration.adicional_noturno,
+    gecc_rules: {
+      ...wave5GeccRule,
+      enabled: mpuSheet.configuration.gecc_rules?.enabled === true,
+    },
+    dailies_rules: {
+      ...wave5DailiesRule,
+      enabled: mpuSheet.configuration.dailies_rules?.enabled === true,
+    },
     health_plan_rules: {
       enabled: mpuSheet.configuration.health_plan_rules?.enabled === true,
       planName: 'Plan-Assiste (MPU)',
@@ -391,6 +420,18 @@ const runMpu = async (overrides: Partial<typeof INITIAL_STATE>) => {
     healthPlanMemory: result.breakdown.healthPlanMemory,
     auxilioMoradia: result.breakdown.auxilioMoradia || 0,
     housingAllowanceMemory: result.breakdown.housingAllowanceMemory,
+    geccValor: result.breakdown.geccValor || 0,
+    geccMemory: result.breakdown.geccMemory,
+    diariasValorUnitario: result.breakdown.diariasValorUnitario || 0,
+    diariasBruto: result.breakdown.diariasBruto || 0,
+    diariasGlosa: result.breakdown.diariasGlosa || 0,
+    diariasCorteLdo: result.breakdown.diariasCorteLdo || 0,
+    diariasDescAlim: result.breakdown.diariasDescAlim || 0,
+    diariasDescTransp: result.breakdown.diariasDescTransp || 0,
+    diariasDescTranspRetorno: result.breakdown.diariasDescTranspRetorno || 0,
+    diariasValorTotal: result.breakdown.diariasValor || 0,
+    diariasVeiculoProprioKmConsiderado: result.breakdown.diariasVeiculoProprioKmConsiderado || 0,
+    diariasVeiculoProprioValor: result.breakdown.diariasVeiculoProprioValor || 0,
   });
   return { result, state: fullState };
 };
@@ -986,5 +1027,199 @@ const pjuNoWave4Config: CourtConfig = {
 };
 assert.equal(resolveOrgCapabilities(pjuNoWave4Config).healthPlan.normativeProfile, 'generic');
 assert.equal(resolveOrgCapabilities(pjuNoWave4Config).housingAllowance.normativeProfile, 'generic');
+
+// 13. Onda 5 MPU: GECC (Portaria PGR/MPU nº 652/2012 e nº 170/2024) e Diárias / Veículo Próprio (Portaria PGR/MPU nº 41/2014 e nº 28/2025)
+assert.equal(mpuCaps.gecc.normativeProfile, 'mpu');
+assert.match(mpuCaps.gecc.normBadge, /Portaria PGR\/MPU nº 652\/2012/);
+assert.equal(mpuCaps.dailies.enabled, true);
+assert.equal(mpuCaps.dailies.normProfile, 'mpu');
+assert.equal(mpuCaps.dailies.defaultAssistedAuthority, 'pgr_subprocurador');
+
+// 13.1 GECC MPU: Anexo III (0,68%..1,54% presencial / 0,34%..0,77% EAD) + Anexo IV (questões e limites)
+const geccMpuInstrutor = await runMpu({
+  mesRef: 'JULHO',
+  anoRef: 2026,
+  periodo: 1,
+  geccEntries: [
+    { id: 'g1', activityId: 'mpu_instrutor_presencial', educationLevelId: 'pos_doutorado', hours: 10, planningPercent: 30 },
+    { id: 'g2', activityId: 'mpu_tutor_ead', educationLevelId: 'graduacao', hours: 4, planningPercent: 0 },
+  ],
+});
+// 10h + 30% = 13h * (32504.91 * 1.54% = 500.5756...) = 6507.48
+// 4h * (32504.91 * 0.39% = 126.7691...) = 507.08
+assert.equal(geccMpuInstrutor.result.breakdown.geccMemory.status, 'ready');
+assert.equal(geccMpuInstrutor.result.breakdown.geccMemory.entries[0].amount, 6507.48);
+assert.equal(geccMpuInstrutor.result.breakdown.geccMemory.entries[1].amount, 507.08);
+assert.equal(geccMpuInstrutor.result.breakdown.geccValor, 7014.56);
+// GECC não altera PSS nem previdência complementar
+const semGecc = await runMpu({ mesRef: 'JULHO', anoRef: 2026, periodo: 1 });
+assert.equal(geccMpuInstrutor.result.breakdown.pss, semGecc.result.breakdown.pss);
+assert.ok(geccMpuInstrutor.result.breakdown.irrf > semGecc.result.breakdown.irrf);
+
+// Examinador objetiva: até 40 questões (0,40% por questão, 30 min = 0,5h no limite anual)
+const geccQuestoesOk = await runMpu({
+  mesRef: 'JULHO',
+  anoRef: 2026,
+  periodo: 1,
+  geccEntries: [
+    { id: 'q1', activityId: 'mpu_examinador_objetiva', educationLevelId: 'graduacao', hours: 40, planningPercent: 0 },
+    { id: 'q2', activityId: 'mpu_examinador_discursiva', educationLevelId: 'graduacao', hours: 2, planningPercent: 0 },
+  ],
+});
+assert.equal(geccQuestoesOk.result.breakdown.geccMemory.status, 'ready');
+assert.equal(geccQuestoesOk.result.breakdown.geccMemory.entries[0].amount, 5200.79); // 40 * (32504.91 * 0.40%)
+assert.equal(geccQuestoesOk.result.breakdown.geccMemory.entries[0].annualLimitHours, 20);
+assert.equal(geccQuestoesOk.result.breakdown.geccMemory.entries[1].amount, 715.11); // 2 * (32504.91 * 1.10%)
+assert.equal(geccQuestoesOk.result.breakdown.geccMemory.entries[1].annualLimitHours, 1);
+
+const geccQuestoesExcedidas = await runMpu({
+  mesRef: 'JULHO',
+  anoRef: 2026,
+  periodo: 1,
+  geccEntries: [
+    { id: 'q-err', activityId: 'mpu_examinador_objetiva', educationLevelId: 'graduacao', hours: 41, planningPercent: 0 },
+  ],
+});
+assert.equal(geccQuestoesExcedidas.result.breakdown.geccMemory.status, 'pending');
+assert.match(geccQuestoesExcedidas.result.breakdown.geccMemory.entries[0].reason || '', /limite máximo de 40 questões/i);
+
+const geccDiscursivaExcedida = await runMpu({
+  mesRef: 'JULHO',
+  anoRef: 2026,
+  periodo: 1,
+  geccEntries: [
+    { id: 'd-err', activityId: 'mpu_examinador_discursiva', educationLevelId: 'graduacao', hours: 3, planningPercent: 0 },
+  ],
+});
+assert.equal(geccDiscursivaExcedida.result.breakdown.geccMemory.status, 'pending');
+assert.match(geccDiscursivaExcedida.result.breakdown.geccMemory.entries[0].reason || '', /limite máximo de 2 questões/i);
+
+// 13.2 Diárias MPU: Analista, Analista com FC, Técnico, CC-1..4, CC-5/CNE (com teto R$ 1.085,00), adicional por trecho, assessoramento 60%/80% e veículo próprio
+const diariaAnalista = await runMpu({
+  cargo: 'analista',
+  padrao: 'C13',
+  funcao: '0',
+  diariasModoDesconto: 'manual',
+  diariasQtd: 2,
+  diariasEmbarque: 'completo',
+  diariasDescontarAlimentacao: true,
+  diariasDiasDescontoAlimentacao: 2,
+  diariasDescontarTransporte: false,
+  diariasVeiculoProprioKm: 300,
+});
+// 2 * 763.60 + 463.66 = 1990.86; teto LDO = 2 * 1085 + min(463.66, 1085) = 2633.66 -> corte = 0
+// descAlim = (1860.51 / 22) * 2 = 169.14; veículo próprio = 300 * 1.53 = 459.00 (sem corte nem desconto)
+// bruto total = 1990.86 + 459.00 = 2449.86; liquido = (1990.86 - 169.14) + 459.00 = 2280.72
+assert.equal(diariaAnalista.result.breakdown.diariasValorUnitario, 763.60);
+assert.equal(diariaAnalista.result.breakdown.diariasCorteLdo, 0);
+assert.equal(diariaAnalista.result.breakdown.diariasDescAlim, 169.14);
+assert.equal(diariaAnalista.result.breakdown.diariasVeiculoProprioKmConsiderado, 300);
+assert.equal(diariaAnalista.result.breakdown.diariasVeiculoProprioValor, 459.0);
+assert.equal(diariaAnalista.result.breakdown.diariasBruto, 2449.86);
+assert.equal(diariaAnalista.result.breakdown.diariasValor, 2280.72);
+
+// Meia diária CC-5 (0.5 * 1468.25 = 734.125) + adicional por trecho completo (463.66) = 1197.79 -> teto 1085.00 -> corte 112.79
+const meiaDiariaCneTrecho = await runMpu({
+  cargo: 'analista',
+  funcao: 'cc5',
+  diariasModoDesconto: 'manual',
+  diariasQtd: 0.5,
+  diariasEmbarque: 'completo',
+  diariasDescontarAlimentacao: false,
+  diariasDescontarTransporte: false,
+});
+assert.equal(meiaDiariaCneTrecho.result.breakdown.diariasBruto, 1197.79);
+assert.equal(meiaDiariaCneTrecho.result.breakdown.diariasCorteLdo, 112.79);
+assert.equal(meiaDiariaCneTrecho.result.breakdown.diariasValor, 1085.00);
+
+const diariaRows = buildCalculatorResultRows(diariaAnalista.state, mpuConfig, 'mpu').dailiesResultRows;
+assert.ok(diariaRows.some(r => r.label === 'INDENIZAÇÃO VEÍCULO PRÓPRIO (DIÁRIAS)' && r.value === 459.0));
+assert.ok(diariaRows.some(r => r.label === 'INDENIZAÇÃO ADICIONAL POR TRECHO (DIÁRIAS)' && r.value === 463.66));
+
+// Analista com FC-2 mantém R$ 763,60 (não cai para Técnico); Técnico mantém R$ 624,76; Técnico com CC-2 sobe para R$ 763,60
+const diariaAnalistaFc = await runMpu({ cargo: 'analista', funcao: 'fc2', diariasModoDesconto: 'manual', diariasQtd: 1, diariasDescontarAlimentacao: false, diariasDescontarTransporte: false });
+assert.equal(diariaAnalistaFc.result.breakdown.diariasValorUnitario, 763.60);
+
+const diariaTecnico = await runMpu({ cargo: 'tecnico', padrao: 'A1', funcao: '0', diariasModoDesconto: 'manual', diariasQtd: 1, diariasDescontarAlimentacao: false, diariasDescontarTransporte: false });
+assert.equal(diariaTecnico.result.breakdown.diariasValorUnitario, 624.76);
+
+const diariaTecnicoCc2 = await runMpu({ cargo: 'tecnico', padrao: 'A1', funcao: 'cc2', diariasModoDesconto: 'manual', diariasQtd: 1, diariasDescontarAlimentacao: false, diariasDescontarTransporte: false });
+assert.equal(diariaTecnicoCc2.result.breakdown.diariasValorUnitario, 763.60);
+
+// CC-5 / CNE (95% PGR = R$ 1.468,25) sofre corte para o teto nacional de R$ 1.085,00 (art. 6º, § 7º)
+const diariaCne = await runMpu({ cargo: 'analista', funcao: 'cne', diariasModoDesconto: 'manual', diariasQtd: 1, diariasDescontarAlimentacao: false, diariasDescontarTransporte: false });
+assert.equal(diariaCne.result.breakdown.diariasValorUnitario, 1468.25);
+assert.equal(diariaCne.result.breakdown.diariasCorteLdo, 383.25);
+assert.equal(diariaCne.result.breakdown.diariasValor, 1085.00);
+
+// Assessoramento direto (60%) e especial (80%) ao PGR (R$ 1.545,53)
+const diariaAssistDirect = await runMpu({
+  cargo: 'tecnico',
+  padrao: 'A1',
+  diariasModoDesconto: 'manual',
+  diariasQtd: 1,
+  diariasDescontarAlimentacao: false,
+  diariasDescontarTransporte: false,
+  diariasAssessoramentoMagistrado: true,
+  diariasAutoridadeAssistida: 'pgr_subprocurador',
+  diariasAcompanhamentoIntegral: false,
+});
+assert.equal(diariaAssistDirect.result.breakdown.diariasValorUnitario, 927.32); // 1545.53 * 0.60
+
+const diariaAssistSpecial = await runMpu({
+  cargo: 'tecnico',
+  padrao: 'A1',
+  diariasModoDesconto: 'manual',
+  diariasQtd: 1,
+  diariasDescontarAlimentacao: false,
+  diariasDescontarTransporte: false,
+  diariasAssessoramentoMagistrado: true,
+  diariasAutoridadeAssistida: 'pgr_subprocurador',
+  diariasAcompanhamentoIntegral: true,
+});
+assert.equal(diariaAssistSpecial.result.breakdown.diariasValorUnitario, 1236.42); // 1545.53 * 0.80 -> teto 1085
+assert.equal(diariaAssistSpecial.result.breakdown.diariasCorteLdo, 151.42);
+assert.equal(diariaAssistSpecial.result.breakdown.diariasValor, 1085.00);
+
+// Requisitado em FC-2 recebe R$ 624,76 via commission.dailiesFc
+const diariaExternalFc = await runMpu({
+  funcao: 'fc2',
+  diariasModoDesconto: 'manual',
+  diariasQtd: 1,
+  diariasDescontarAlimentacao: false,
+  diariasDescontarTransporte: false,
+  commissionProfile: {
+    kind: 'external',
+    originLink: 'statutory',
+    pensionRegime: 'rpps',
+    payment: 'origin',
+    withholdingMonthly: 0,
+  },
+});
+assert.equal(diariaExternalFc.result.breakdown.diariasValorUnitario, 624.76);
+
+// Veículo próprio: teto de 1.000 km por viagem (1.500 km -> 1.000 km -> R$ 1.530,00)
+const veiculoLimite = await runMpu({
+  diariasModoDesconto: 'manual',
+  diariasQtd: 0,
+  diariasDescontarAlimentacao: false,
+  diariasDescontarTransporte: false,
+  diariasVeiculoProprioKm: 1500,
+});
+assert.equal(veiculoLimite.result.breakdown.diariasVeiculoProprioKmConsiderado, 1000);
+assert.equal(veiculoLimite.result.breakdown.diariasVeiculoProprioValor, 1530.0);
+assert.equal(veiculoLimite.result.breakdown.diariasValor, 1530.0);
+
+// Persistência de snapshot e limpeza ao trocar para órgão sem veículo próprio
+const roundTripMpu = hydrateCalculatorState(JSON.parse(JSON.stringify(diariaAnalista.state)));
+assert.equal(roundTripMpu.diariasVeiculoProprioKm, 300);
+const { sanitizeStateForOrgSwitch } = await import('../src/utils/orgSwitchSanitizer');
+const jmuWithoutOwnVehicle: CourtConfig = {
+  ...pjuConfig,
+  dailies: pjuConfig.dailies ? { ...pjuConfig.dailies, ownVehicle: undefined } : undefined,
+};
+const switchedToJmu = sanitizeStateForOrgSwitch(roundTripMpu, jmuWithoutOwnVehicle);
+assert.equal(switchedToJmu.nextState.diariasVeiculoProprioKm, 0);
+assert.equal(switchedToJmu.nextState.diariasVeiculoProprioValor, 0);
 
 console.log('MPU calculator tests passed.');

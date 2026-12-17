@@ -290,5 +290,8 @@ export const INITIAL_STATE: CalculatorState = {
   diariasAcompanhamentoIntegral: false,
   diariasAutoridadeAssistida: 'desembargador_trf',
   diariasEquipeTrabalho: false,
-  diariasEquipeTrabalhoMaiorCargo: ''
+  diariasEquipeTrabalhoMaiorCargo: '',
+  diariasVeiculoProprioKm: 0,
+  diariasVeiculoProprioKmConsiderado: 0,
+  diariasVeiculoProprioValor: 0
 };

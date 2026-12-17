@@ -2,6 +2,7 @@ import { CalculatorState, CourtConfig } from '../../types';
 import { mapStateToAgencyParams } from '../../services/agency/adapters/stateToParams';
 import { resolveOrgCapabilities } from '../../services/config/orgCapabilities';
 import {
+  calculateOwnVehicleIndemnity,
   enumerateDaysInRange,
   resolveAssistedAuthorityDailyRate,
   resolveDailiesDailyRate,
@@ -37,7 +38,7 @@ export const getDailiesPresentation = (state: CalculatorState, config?: CourtCon
     dailiesConfig: config?.dailies,
     cargo: state.cargo,
     funcao: state.funcao,
-    hasCommissionRole: Boolean(state.funcao?.toLowerCase().startsWith('cj')),
+    hasCommissionRole: Boolean(state.funcao && /^(cj|cc|cne)/i.test(state.funcao)),
     assessoramentoMagistrado: state.diariasAssessoramentoMagistrado,
     acompanhamentoIntegral: state.diariasAcompanhamentoIntegral,
     autoridadeAssistida: params.diariasAutoridadeAssistida,
@@ -59,8 +60,11 @@ export const getDailiesPresentation = (state: CalculatorState, config?: CourtCon
       )
     : null;
 
+  const ownVehicle = calculateOwnVehicleIndemnity(state.diariasVeiculoProprioKm ?? 0, config?.dailies?.ownVehicle);
+
   return {
     params,
+    normProfile: dailiesCap.normProfile,
     embarkationMode: dailiesCap.embarkationMode,
     authorityOptions: dailiesCap.assistedAuthorities,
     isMagistrate,
@@ -71,6 +75,8 @@ export const getDailiesPresentation = (state: CalculatorState, config?: CourtCon
     full,
     half,
     assisted,
+    ownVehicle,
+    ownVehicleConfig: config?.dailies?.ownVehicle,
     label: config?.dailies?.embarkationLabel?.trim() || 'Adicional de embarque',
     weekdays: period ? enumerateDaysInRange(state.diariasDataInicio, state.diariasDataFim).filter((day) => !day.isWeekend) : [],
   };

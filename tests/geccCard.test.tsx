@@ -93,3 +93,40 @@ test('GECC pendente bloqueia resultado, mantém entradas e volta a calcular apó
     assert.equal(latest.resultRows.find(row => row.label === 'IMPOSTO DE RENDA-EA (GECC)')?.value, 120);
     await act(async () => tree.unmount());
 });
+
+test('card GECC exibe unidade em questões e limite máximo configurado na atividade', () => {
+    const mpuGeccConfig = {
+        ...config,
+        gecc: {
+            enabled: true,
+            versions: [{
+                ...config.gecc!.versions[0],
+                activities: [{
+                    id: 'mpu_examinador_objetiva',
+                    label: 'Examinador de prova objetiva (estagiários)',
+                    kind: 'exam' as const,
+                    allowPlanning: false,
+                    unitLabel: 'questões',
+                    hoursPerUnit: 0.5,
+                    maxUnitsPerEntry: 40,
+                    rates: { superior: 0.4 },
+                }],
+            }],
+        },
+    } as CourtConfig;
+    const state: CalculatorState = {
+        ...INITIAL_STATE,
+        geccEntries: [{ id: 'q1', activityId: 'mpu_examinador_objetiva', educationLevelId: 'superior', hours: 10, planningPercent: 0 }],
+    };
+    let tree!: ReturnType<typeof create>;
+    act(() => {
+        tree = create(
+            <GeccCard state={state} update={() => {}} styles={{ label: '', input: '' }} courtConfig={mpuGeccConfig} competenciaReferencia="07/2026" />
+        );
+    });
+    const labels = tree.root.findAllByType('label').map(node => node.children.filter(c => typeof c === 'string').join(''));
+    assert.ok(labels.some(text => text.includes('Quantidade (questões)')));
+    const numInput = tree.root.findAllByProps({ type: 'number' })[0];
+    assert.equal(numInput.props.max, 40);
+    act(() => tree.unmount());
+});

@@ -10,7 +10,10 @@
   "display_order": 200,
   "configuration": {
     "dailies_rules": {
-      "enabled": false
+      "enabled": true
+    },
+    "gecc_rules": {
+      "enabled": true
     },
     "payroll_rules": {
       "overtime_month_hours": 200
@@ -83,8 +86,15 @@
         "adjustmentLawUrl": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/L15373.htm"
       },
       "dailies": {
-        "enabled": false,
-        "normProfile": "generic"
+        "enabled": true,
+        "normProfile": "mpu",
+        "embarkationMode": "selector",
+        "defaultAssistedAuthority": "pgr_subprocurador",
+        "assistedAuthorities": [
+          { "id": "pgr_subprocurador", "label": "PGR / PG de Ramo / Subprocurador-Geral (100% PGR)", "rateKey": "pgr", "defaultPercentage": 1 },
+          { "id": "procurador_regional", "label": "Procurador Regional / Procurador de Justiça (95% PGR)", "rateKey": "procurador_regional", "defaultPercentage": 0.95 },
+          { "id": "procurador_republica", "label": "Procurador da República / Trabalho / Promotor (90,25% PGR)", "rateKey": "procurador_republica", "defaultPercentage": 0.9025 }
+        ]
       },
       "overtime": {
         "defaultWeeklyHours": 40,
@@ -123,8 +133,8 @@
         "inaccumulableOccupationalModalities": true
       },
       "gecc": {
-        "normativeProfile": "generic",
-        "normBadge": "Decreto nº 11.069/2022 / Regulamento do órgão"
+        "normativeProfile": "mpu",
+        "normBadge": "Portaria PGR/MPU nº 652/2012 consolidada · Portaria PGR/MPU nº 170/2024"
       },
       "birthAllowance": {
         "normativeProfile": "generic",

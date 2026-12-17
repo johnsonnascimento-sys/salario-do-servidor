@@ -216,6 +216,54 @@ BEGIN
 END;
 $mpu_wave4_assert$;
 
+DO $mpu_wave5_assert$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM public.power_config
+    WHERE power_name = 'MPU' AND config_key = 'gecc_rules' AND valid_to IS NULL
+      AND jsonb_array_length(config_value #> '{versions,0,educationLevels}') = 6
+      AND jsonb_array_length(config_value #> '{versions,0,activities}') = 17
+      AND (config_value #>> '{versions,0,annualHoursLimit}')::numeric = 120
+      AND (config_value #>> '{versions,0,exceptionalHoursLimit}')::numeric = 120
+  ) OR NOT EXISTS (
+    SELECT 1 FROM public.power_config
+    WHERE power_name = 'MPU' AND config_key = 'dailies_rules' AND valid_to IS NULL
+      AND (config_value #>> '{tariff_versions,0,rates,analista}')::numeric = 763.60
+      AND (config_value #>> '{tariff_versions,0,rates,tecnico}')::numeric = 624.76
+      AND (config_value #>> '{tariff_versions,0,per_diem_limit}')::numeric = 1085
+      AND config_value #> '{own_vehicle,enabled}' = 'true'::jsonb
+      AND (config_value #>> '{own_vehicle,rate_per_km}')::numeric = 1.53
+      AND (config_value #>> '{own_vehicle,max_km_per_trip}')::numeric = 1000
+  ) THEN
+    RAISE EXCEPTION 'Regras de GECC e Diárias / Veículo Próprio da Onda 5 devem estar ativas para o MPU';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM public.org_config
+    WHERE org_slug = 'mpu' AND power_name = 'MPU'
+      AND configuration #> '{gecc_rules,enabled}' = 'true'::jsonb
+      AND configuration #> '{dailies_rules,enabled}' = 'true'::jsonb
+      AND configuration #>> '{org_capabilities,gecc,normativeProfile}' = 'mpu'
+      AND configuration #>> '{org_capabilities,dailies,normProfile}' = 'mpu'
+  ) OR (
+    SELECT count(*) FROM public.normative_acts
+    WHERE lower(btrim(document->>'issuer')) = 'pgr/mpu'
+      AND (
+        (document->>'number' = '652' AND document->>'year' = '2012')
+        OR (document->>'number' = '170' AND document->>'year' = '2024')
+        OR (document->>'number' = '41' AND document->>'year' = '2014')
+        OR (document->>'number' = '28' AND document->>'year' = '2025')
+      )
+      AND EXISTS (
+        SELECT 1 FROM jsonb_array_elements(document->'applications') app
+        WHERE app->>'org' = 'mpu' AND app->>'status' = 'implemented'
+      )
+  ) <> 4 THEN
+    RAISE EXCEPTION 'Habilitação de Onda 5 do MPU (org_config, capabilities e Portarias 652/2012, 170/2024, 41/2014 e 28/2025) deve estar refletida no banco';
+  END IF;
+END;
+$mpu_wave5_assert$;
+
 INSERT INTO public.global_config (config_key, config_value, valid_from)
 VALUES ('baseline_install_test', '{}', '2000-01-01');
 SET LOCAL ROLE authenticated;

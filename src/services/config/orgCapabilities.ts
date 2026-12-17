@@ -24,9 +24,15 @@ const JMU_AUTHORITIES: AssistedAuthorityOption[] = [
 ];
 
 const CJF_AUTHORITIES: AssistedAuthorityOption[] = [
-  { id: 'desembargador_trf', label: 'Desembargador Federal / Membro de TRF' },
+  { id: 'desembargador_trf', label: 'Desembargador Federal / Membro do TRF' },
   { id: 'juiz_federal', label: 'Juiz Federal / Substituto' },
   { id: 'ministro_cjf', label: 'Ministro / Membro do CJF' },
+];
+
+const MPU_AUTHORITIES: AssistedAuthorityOption[] = [
+  { id: 'pgr_subprocurador', label: 'PGR / PG de Ramo / Subprocurador-Geral (100% PGR)', rateKey: 'pgr', defaultPercentage: 1 },
+  { id: 'procurador_regional', label: 'Procurador Regional / Procurador de Justiça (95% PGR)', rateKey: 'procurador_regional', defaultPercentage: 0.95 },
+  { id: 'procurador_republica', label: 'Procurador da República / Trabalho / Promotor (90,25% PGR)', rateKey: 'procurador_republica', defaultPercentage: 0.9025 },
 ];
 
 const GENERIC_OVERTIME_PRESETS: OvertimeWeeklyPreset[] = [
@@ -46,9 +52,15 @@ export const resolveDailiesCapabilities = (
     ? dailiesConfig.assistedAuthorities
     : normProfile === 'stm'
       ? JMU_AUTHORITIES
-      : CJF_AUTHORITIES;
+      : normProfile === 'mpu'
+        ? MPU_AUTHORITIES
+        : CJF_AUTHORITIES;
   const defaultAssistedAuthority = dailiesConfig?.defaultAssistedAuthority ?? (
-    normProfile === 'stm' ? 'ministro_stm' : 'desembargador_trf'
+    normProfile === 'stm'
+      ? 'ministro_stm'
+      : normProfile === 'mpu'
+        ? 'pgr_subprocurador'
+        : 'desembargador_trf'
   );
 
   return {
@@ -168,7 +180,9 @@ export const resolveOrgCapabilities = (
       ? 'Resolução CJF nº 835/2023'
       : geccNormProfile === 'stm'
         ? 'ATN STM nº 31/2011, alterado pelo ATN STM nº 37/2013'
-        : 'Decreto nº 11.069/2022 / Regulamento do órgão');
+        : geccNormProfile === 'mpu'
+          ? 'Portaria PGR/MPU nº 652/2012 consolidada · Portaria PGR/MPU nº 170/2024'
+          : 'Decreto nº 11.069/2022 / Regulamento do órgão');
 
   const birthAllowanceNormProfile = caps?.birthAllowance?.normativeProfile ?? 'generic';
   const birthAllowanceNormBadge = caps?.birthAllowance?.normBadge

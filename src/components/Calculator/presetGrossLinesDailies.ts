@@ -35,7 +35,7 @@ export const buildDailiesGrossLines = (
     dailiesConfig: courtConfig?.dailies,
     cargo: state.cargo,
     funcao: state.funcao,
-    hasCommissionRole: Boolean(state.funcao && state.funcao.toLowerCase().startsWith('cj')),
+    hasCommissionRole: Boolean(state.funcao && /^(cj|cc|cne)/i.test(state.funcao)),
     assessoramentoMagistrado: Boolean(state.diariasAssessoramentoMagistrado),
     acompanhamentoIntegral: Boolean(state.diariasAcompanhamentoIntegral),
     autoridadeAssistida,
@@ -49,7 +49,8 @@ export const buildDailiesGrossLines = (
     embarkationType: dailiesParams.diariasEmbarque,
     trechosTransporte: dailiesParams.diariasTrechosTransporte,
   }));
-  const diariasSemEmbarque = roundCurrency(Math.max(0, (state.diariasBruto || 0) - adicionalEmbarque));
+  const veiculoProprioValor = roundCurrency(state.diariasVeiculoProprioValor || 0);
+  const diariasSemEmbarque = roundCurrency(Math.max(0, (state.diariasBruto || 0) - adicionalEmbarque - veiculoProprioValor));
   const meiaDiariaRetorno = periodSummary?.halfDailyApplied ? roundCurrency(dailyRate * 0.5) : 0;
   const meioDescAuxAlimRetorno = periodSummary?.halfDiscountApplied && state.diariasDescontarAlimentacao
     ? roundCurrency(((state.auxAlimentacaoValor ?? state.auxAlimentacao) / discountRules.foodDivisor) * 0.5)
@@ -64,6 +65,7 @@ export const buildDailiesGrossLines = (
   const lines: PresetGrossLine[] = [
     { label: `Diárias sem ${embarkationLabel.toLowerCase()}`, value: diariasSemEmbarque },
     { label: embarkationLabel, value: adicionalEmbarque },
+    ...(veiculoProprioValor > 0 ? [{ label: 'Indenização veículo próprio', value: veiculoProprioValor }] : []),
     { label: 'Diárias brutas', value: roundCurrency(state.diariasBruto || 0) },
   ];
 

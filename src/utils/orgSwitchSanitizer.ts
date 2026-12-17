@@ -22,7 +22,8 @@ export function sanitizeStateForOrgSwitch(
     Boolean(state.diariasDataFim) ||
     state.diariasModoDesconto === 'periodo' ||
     state.diariasEmbarque !== 'nenhum' ||
-    (state.diariasTrechosTransporte?.length ?? 0) > 0;
+    (state.diariasTrechosTransporte?.length ?? 0) > 0 ||
+    (state.diariasVeiculoProprioKm ?? 0) > 0;
 
   if (!isDailiesEnabled(nextConfig)) {
     if (hasDailiesData) {
@@ -49,6 +50,9 @@ export function sanitizeStateForOrgSwitch(
       diariasDescAlim: 0,
       diariasDescTransp: 0,
       diariasDescTranspRetorno: 0,
+      diariasVeiculoProprioKm: 0,
+      diariasVeiculoProprioKmConsiderado: 0,
+      diariasVeiculoProprioValor: 0,
     };
   } else {
     const normalizedAuthority = normalizeAssistedAuthority(state.diariasAutoridadeAssistida, nextCaps.dailies);
@@ -61,6 +65,12 @@ export function sanitizeStateForOrgSwitch(
     if (nextCaps.dailies.embarkationMode === 'selector' && (state.diariasTrechosTransporte?.length ?? 0) > 0) {
       nextState.diariasTrechosTransporte = [];
       adjustments.push('Trechos de embarque ajustados para o seletor de adicional do novo tribunal.');
+    }
+    if (!nextConfig.dailies?.ownVehicle?.enabled && (state.diariasVeiculoProprioKm ?? 0) > 0) {
+      nextState.diariasVeiculoProprioKm = 0;
+      nextState.diariasVeiculoProprioKmConsiderado = 0;
+      nextState.diariasVeiculoProprioValor = 0;
+      adjustments.push('Indenização de veículo próprio removida (não habilitada para este órgão).');
     }
   }
 

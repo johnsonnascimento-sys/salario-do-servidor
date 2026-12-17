@@ -192,7 +192,8 @@ export function buildCalculatorResultRows(effectiveState: CalculatorState, court
         embarkationType: dailiesParams.diariasEmbarque,
         trechosTransporte: dailiesParams.diariasTrechosTransporte
     });
-    const diariasSemAdicionalEmbarque = Math.max(0, effectiveState.diariasBruto - diariasAdicionalEmbarque);
+    const veiculoProprioValor = effectiveState.diariasVeiculoProprioValor || 0;
+    const diariasSemAdicionalEmbarque = Math.max(0, effectiveState.diariasBruto - diariasAdicionalEmbarque - veiculoProprioValor);
 
     if (diariasSemAdicionalEmbarque > 0) {
         rows.push({ label: `DIÁRIAS (SEM ${embarkationLabelUpper})`, value: diariasSemAdicionalEmbarque, type: 'C' });
@@ -200,7 +201,10 @@ export function buildCalculatorResultRows(effectiveState: CalculatorState, court
     if (diariasAdicionalEmbarque > 0) {
         rows.push({ label: `${embarkationLabelUpper} (DIÁRIAS)`, value: diariasAdicionalEmbarque, type: 'C' });
     }
-    if (effectiveState.diariasBruto > 0 && diariasSemAdicionalEmbarque <= 0 && diariasAdicionalEmbarque <= 0) {
+    if (veiculoProprioValor > 0) {
+        rows.push({ label: 'INDENIZAÇÃO VEÍCULO PRÓPRIO (DIÁRIAS)', value: veiculoProprioValor, type: 'C' });
+    }
+    if (effectiveState.diariasBruto > 0 && diariasSemAdicionalEmbarque <= 0 && diariasAdicionalEmbarque <= 0 && veiculoProprioValor <= 0) {
         rows.push({ label: 'DIÁRIAS', value: effectiveState.diariasBruto, type: 'C' });
     }
     if (effectiveState.diariasCorteLdo > 0) rows.push({ label: 'CORTE TETO LDO (DIÁRIAS)', value: effectiveState.diariasCorteLdo, type: 'D' });

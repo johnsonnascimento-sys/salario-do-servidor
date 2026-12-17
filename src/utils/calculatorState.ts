@@ -112,6 +112,8 @@ export const CALCULATED_STATE_KEYS: Array<keyof CalculatedPayrollState> = [
     'diariasDescTranspRetorno',
     'diariasDiasDescontoAlimentacaoCalc',
     'diariasDiasDescontoTransporteCalc',
+    'diariasVeiculoProprioKmConsiderado',
+    'diariasVeiculoProprioValor',
     'licencaValor',
     'licencaBageValor',
     'transporteIndenizacaoValor',
@@ -401,12 +403,16 @@ export const hydrateCalculatorState = (snapshot: unknown, savedRows: PayslipResu
             merged.diariasAutoridadeAssistida === 'ministro_cjf' ||
             merged.diariasAutoridadeAssistida === 'ministro_stm' ||
             merged.diariasAutoridadeAssistida === 'juiz_federal' ||
-            merged.diariasAutoridadeAssistida === 'juiz_militar'
+            merged.diariasAutoridadeAssistida === 'juiz_militar' ||
+            merged.diariasAutoridadeAssistida === 'pgr_subprocurador' ||
+            merged.diariasAutoridadeAssistida === 'procurador_regional' ||
+            merged.diariasAutoridadeAssistida === 'procurador_republica'
         )
             ? merged.diariasAutoridadeAssistida
             : 'desembargador_trf',
         diariasEquipeTrabalho: Boolean(merged.diariasEquipeTrabalho),
         diariasEquipeTrabalhoMaiorCargo: String(merged.diariasEquipeTrabalhoMaiorCargo || '').trim(),
+        diariasVeiculoProprioKm: Math.max(0, Number(merged.diariasVeiculoProprioKm) || 0),
     };
 };
 

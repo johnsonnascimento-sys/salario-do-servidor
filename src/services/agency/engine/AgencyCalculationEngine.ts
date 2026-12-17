@@ -393,6 +393,8 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
                 diariasDescTranspRetorno: dailies.descTranspRetorno,
                 diariasDiasDescAlim: dailies.diasDescontoAlim,
                 diariasDiasDescTransp: dailies.diasDescontoTransp,
+                diariasVeiculoProprioKmConsiderado: dailies.veiculoProprioKmConsiderado,
+                diariasVeiculoProprioValor: dailies.veiculoProprioValor,
                 licencaCompensatoria: leaves.historical,
                 licencaCompensatoriaBage: leaves.bage,
                 gaacta: gaactaResult.valor,

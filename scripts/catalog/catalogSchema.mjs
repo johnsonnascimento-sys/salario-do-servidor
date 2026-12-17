@@ -74,6 +74,8 @@ export const ALLOWED_ORG_CAPABILITY_SECTIONS = [
 
 const ALLOWED_EMBARKATION_MODES = ['selector', 'segments'];
 const ALLOWED_NORM_PROFILES = ['stm', 'cjf', 'generic'];
+const ALLOWED_DAILIES_NORM_PROFILES = ['stm', 'cjf', 'mpu', 'generic'];
+const ALLOWED_GECC_NORM_PROFILES = ['stm', 'cjf', 'mpu', 'generic'];
 const ALLOWED_NIGHT_SHIFT_NORM_PROFILES = ['stm', 'cjf', 'mpu', 'generic'];
 const ALLOWED_BENEFITS_NORM_PROFILES = ['stm', 'cjf', 'pju_generic', 'mpu', 'generic'];
 const ALLOWED_MPU_OR_GENERIC_NORM_PROFILES = ['mpu', 'generic'];
@@ -88,6 +90,9 @@ const ALLOWED_ASSISTED_AUTHORITY_IDS = [
   'desembargador_trf',
   'juiz_federal',
   'juiz_militar',
+  'pgr_subprocurador',
+  'procurador_regional',
+  'procurador_republica',
 ];
 
 const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -126,7 +131,7 @@ function validateDailiesCapabilities(dailies, label, errors) {
   }
   validateEnumField(dailies, 'embarkationMode', ALLOWED_EMBARKATION_MODES, `${label}.dailies`, errors);
   validateBooleanField(dailies, 'enabled', `${label}.dailies`, errors);
-  validateEnumField(dailies, 'normProfile', ALLOWED_NORM_PROFILES, `${label}.dailies`, errors);
+  validateEnumField(dailies, 'normProfile', ALLOWED_DAILIES_NORM_PROFILES, `${label}.dailies`, errors);
   validateEnumField(
     dailies,
     'defaultAssistedAuthority',
@@ -292,7 +297,7 @@ export function validateOrgCapabilities(capabilities, label = 'configuration.org
       validateEnumField(
         capabilities.gecc,
         'normativeProfile',
-        ALLOWED_NORM_PROFILES,
+        ALLOWED_GECC_NORM_PROFILES,
         `${label}.gecc`,
         errors
       );
