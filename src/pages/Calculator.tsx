@@ -32,6 +32,7 @@ import { FieldCalculator } from '../components/Calculator/FieldCalculator';
 import { HubOrgSelectorView } from '../components/Calculator/HubOrgSelectorView';
 import { HubOrgSwitcherModal } from '../components/Calculator/HubOrgSwitcherModal';
 import { useCalculatorHub } from '../components/Calculator/hooks/useCalculatorHub';
+import { resolveOrgCapabilities } from '../services/config/orgCapabilities';
 import DonationModal from '../components/DonationModal';
 import { INITIAL_STATE } from '../types';
 import { clearLegacyCalculatorStorage } from '../utils/privateSessionStorage';
@@ -231,9 +232,12 @@ export default function Calculator() {
 
     const currentSection = CALCULATOR_SECTIONS[step];
     const currentGroup = getCalculatorSectionGroup(step);
-    const stepDescription = courtConfig.transportIndemnity?.enabled
-        ? currentSection.descriptionWithTransportIndemnity ?? currentSection.description
-        : currentSection.description;
+    const isMpu = resolveOrgCapabilities(courtConfig).career.normativeProfile === 'mpu';
+    const stepDescription = isMpu && currentSection.descriptionMpu
+        ? currentSection.descriptionMpu
+        : courtConfig.transportIndemnity?.enabled
+            ? currentSection.descriptionWithTransportIndemnity ?? currentSection.description
+            : currentSection.description;
     const reviewPendingAssessment = () => selectSearchResult({
         kind: 'element', step: CALCULATOR_STEP.pension, elementId: 'pension-retro-form',
     });

@@ -14,6 +14,7 @@ export interface CalculatorSection {
     Icon: LucideIcon;
     groupId: CalculatorSectionGroupId;
     description: string;
+    descriptionMpu?: string;
     hint?: string;
     descriptionWithTransportIndemnity?: string;
 }
@@ -103,7 +104,8 @@ export const CALCULATOR_SECTIONS: CalculatorSection[] = [
         label: 'Gratificações e licenças específicas',
         Icon: Briefcase,
         groupId: 'career',
-        description: 'Revise gratificações específicas (GAE, GAS, Perícia, Projeto), GAACTA e licenças compensatórias quando aplicáveis.',
+        description: 'Revise GAE/GAS, GAACTA e licenças compensatórias quando aplicáveis.',
+        descriptionMpu: 'Revise GAS, Gratificação de Perícia e Gratificação de Projeto quando aplicáveis.',
     },
     {
         label: 'Previdência e abono',
