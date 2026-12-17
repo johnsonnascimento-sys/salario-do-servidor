@@ -3,11 +3,17 @@
   "presets": ["plano_saude"],
   "steps": [],
   "card": {
-    "files": ["src/components/Calculator/cards/HealthPlanCard.tsx"],
+    "files": [
+      "src/components/Calculator/cards/HealthPlanCard.tsx",
+      "src/components/Calculator/cards/HealthPlanNetBaseCustomizer.tsx"
+    ],
     "entry": "src/components/Calculator/PresetCardContent.tsx"
   },
   "engine": {
-    "files": ["src/services/agency/engine/modules/healthPlanCalculations.ts"],
+    "files": [
+      "src/services/agency/engine/modules/healthPlanCalculations.ts",
+      "src/services/agency/engine/modules/healthPlanNetBase.ts"
+    ],
     "entry": "src/services/agency/engine/AgencyCalculationEngine.ts"
   },
   "configuration": {

@@ -182,6 +182,7 @@ export interface IAgencyCalculationParams extends ICalculationParams {
     auxilioNatalidadeQtd?: number;
     planoSaudeAtivo?: boolean;
     planoSaudeInput?: HealthPlanInput;
+    pensaoAlimenticiaValor?: number;
     auxilioMoradiaAtivo?: boolean;
     auxilioMoradiaInput?: HousingAllowanceInput;
     baseLicenca: 'auto' | string;

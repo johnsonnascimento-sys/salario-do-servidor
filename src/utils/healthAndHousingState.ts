@@ -1,4 +1,9 @@
-import type { HealthPlanAgeBandId, HealthPlanCoparticipationEntry, HealthPlanInput } from '../types/healthPlan';
+import type {
+  HealthPlanAgeBandId,
+  HealthPlanCoparticipationEntry,
+  HealthPlanInput,
+  HealthPlanNetBaseComposition,
+} from '../types/healthPlan';
 import type { HousingAllowanceInput, HousingAllowanceModality } from '../types/housingAllowance';
 
 const VALID_AGE_BANDS = new Set<HealthPlanAgeBandId>([
@@ -33,6 +38,58 @@ export const EMPTY_COPARTICIPATION_ENTRY: HealthPlanCoparticipationEntry = {
 
 function optionalAmount(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined;
+}
+
+const NET_BASE_BOOLEAN_KEYS = [
+  'incideVencimento',
+  'incideGAJ',
+  'incideFuncao',
+  'incideOrigem',
+  'incideAQTitulo',
+  'incideAQTreino',
+  'incideGrat',
+  'incideVPNI',
+  'incideATS',
+  'incideAbono',
+  'incideHoraExtra',
+  'incideSubstituicao',
+  'incideNoturno',
+  'incideOcupacional',
+  'incideGecc',
+  'incide13',
+  'incideFerias',
+  'deduzirIRRF',
+  'deduzirPrevidencia',
+  'deduzirFunpresp',
+  'deduzirPensao',
+  'deduzirAbateTeto',
+] as const;
+
+function sanitizeBooleanMap(raw: unknown): Record<string, boolean> | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const out: Record<string, boolean> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (typeof value === 'boolean') out[key] = value;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
+export function hydrateHealthPlanNetBaseComposition(raw: unknown): HealthPlanNetBaseComposition | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const obj = raw as Record<string, unknown>;
+  const out: HealthPlanNetBaseComposition = {};
+  for (const key of NET_BASE_BOOLEAN_KEYS) {
+    if (typeof obj[key] === 'boolean') out[key] = obj[key];
+  }
+  const creditMap = sanitizeBooleanMap(obj.rubricasCreditoInclusas);
+  if (creditMap) out.rubricasCreditoInclusas = creditMap;
+  const debitMap = sanitizeBooleanMap(obj.rubricasDescontoInclusas);
+  if (debitMap) out.rubricasDescontoInclusas = debitMap;
+  const outras = optionalAmount(obj.outrasParcelas);
+  if (outras !== undefined && outras > 0) out.outrasParcelas = outras;
+  const outros = optionalAmount(obj.outrosAbatimentos);
+  if (outros !== undefined && outros > 0) out.outrosAbatimentos = outros;
+  return Object.keys(out).length ? out : undefined;
 }
 
 function hydrateCoparticipationEntries(raw: unknown): HealthPlanCoparticipationEntry[] {
@@ -94,6 +151,7 @@ export function hydrateHealthPlanInput(raw: unknown): HealthPlanInput {
     descontoCoparticipacaoExtrato: optionalAmount(obj.descontoCoparticipacaoExtrato),
     modoCoparticipacao: obj.modoCoparticipacao === 'extrato' ? 'extrato' : 'estimativa',
     remuneracaoLiquidaTitular: optionalAmount(obj.remuneracaoLiquidaTitular),
+    composicaoRemuneracaoLiquida: hydrateHealthPlanNetBaseComposition(obj.composicaoRemuneracaoLiquida),
     coparticipacaoPorBeneficiario: hydrateCoparticipationEntries(obj.coparticipacaoPorBeneficiario),
   };
 }

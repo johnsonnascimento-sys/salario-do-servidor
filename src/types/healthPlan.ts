@@ -59,6 +59,60 @@ export interface HealthPlanConfig {
   versions: HealthPlanRuleVersion[];
 }
 
+export interface HealthPlanNetBaseComposition {
+  incideVencimento?: boolean;
+  incideGAJ?: boolean;
+  incideFuncao?: boolean;
+  incideOrigem?: boolean;
+  incideAQTitulo?: boolean;
+  incideAQTreino?: boolean;
+  incideGrat?: boolean;
+  incideVPNI?: boolean;
+  incideATS?: boolean;
+  incideAbono?: boolean;
+  incideHoraExtra?: boolean;
+  incideSubstituicao?: boolean;
+  incideNoturno?: boolean;
+  incideOcupacional?: boolean;
+  incideGecc?: boolean;
+  incide13?: boolean;
+  incideFerias?: boolean;
+  rubricasCreditoInclusas?: Record<string, boolean>;
+  outrasParcelas?: number;
+  deduzirIRRF?: boolean;
+  deduzirPrevidencia?: boolean;
+  deduzirFunpresp?: boolean;
+  deduzirPensao?: boolean;
+  deduzirAbateTeto?: boolean;
+  rubricasDescontoInclusas?: Record<string, boolean>;
+  outrosAbatimentos?: number;
+}
+
+export interface HealthPlanNetBaseComponents {
+  vencimento: number;
+  gaj: number;
+  funcao: number;
+  origem: number;
+  aqTitulo: number;
+  aqTreino: number;
+  gratEspecifica: number;
+  vpni: number;
+  ats: number;
+  abono: number;
+  horaExtra: number;
+  substituicao: number;
+  adicionalNoturno: number;
+  adicionalOcupacional: number;
+  gecc: number;
+  decimoTerceiro: number;
+  ferias: number;
+  irrf: number;
+  previdencia: number;
+  funpresp: number;
+  pensao: number;
+  abateTeto: number;
+}
+
 export interface HealthPlanInput {
   incluirTitular: boolean;
   faixaTitular: HealthPlanAgeBandId;
@@ -68,6 +122,7 @@ export interface HealthPlanInput {
   descontoCoparticipacaoExtrato?: number;
   modoCoparticipacao?: 'estimativa' | 'extrato';
   remuneracaoLiquidaTitular?: number;
+  composicaoRemuneracaoLiquida?: HealthPlanNetBaseComposition;
   coparticipacaoPorBeneficiario?: HealthPlanCoparticipationEntry[];
 }
 
@@ -95,6 +150,10 @@ export interface HealthPlanMemory {
   monthlyPayrollCap: number;
   monthlyPayrollCapLabel: string;
   referenceSalaryAmount: number;
+  netBaseSource?: 'calculated' | 'manual';
+  netBaseGross?: number;
+  netBaseDeductions?: number;
+  netBaseComponents?: HealthPlanNetBaseComponents;
   capApplied: boolean;
   payrollDiscount: number;
   excessOverCap: number;
