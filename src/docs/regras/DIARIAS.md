@@ -78,3 +78,22 @@ Quando a mudança afetar os dias elegíveis de diligência externa, consulte [In
      - Se um Auxiliar Judiciário se deslocar com Técnico, recebe a diária de Técnico (**R$ 695,49**).
      - O servidor nunca recebe valor inferior ao do seu próprio cargo/função (`Math.max(regularRate, teamRate)`).
    - A opção não se aplica a magistrados em deslocamento institucional.
+
+## Regras de Diárias e Veículo Próprio no Ministério Público da União (MPU)
+
+Disciplinadas pela [Portaria PGR/MPU nº 41/2014 consolidada](https://biblioteca.mpf.mp.br/server/api/core/bitstreams/0257da95-b657-4206-83ab-91e845c0e17a/content) (com atualizações até a **Portaria PGR/MPU nº 28/2025** e a **Portaria PGR/MPU nº 93/2026**):
+
+1. **Valores nominais vigentes no território nacional (Anexo I — Portaria nº 28/2025):**
+   - PGR / Procuradores-Gerais de Ramo / Subprocuradores-Gerais: `100%` da diária do Ministro do STF (`R$ 1.545,53`, equivalente a `1/30` de `R$ 46.366,19`).
+   - Secretário-Geral, Diretor-Geral, Chefe de Gabinete, Membro Auxiliar, **CC-5 a CC-7 e CNE** e Procurador Regional: `95%` da diária do PGR (`R$ 1.468,25`).
+   - Procurador da República / do Trabalho / Promotor: `90,25%` da diária do PGR (`R$ 1.394,84`).
+   - **Analista do MPU / CC-1 a CC-4** / Colaborador Nível Superior: **`R$ 763,60`**.
+   - **Técnico do MPU / FC-1 a FC-3** / Colaborador Nível Médio: **`R$ 624,76`**.
+2. **Limite unitário nacional para servidores (art. 6º, § 7º — Portaria nº 28/2025):** O valor unitário da diária concedida a servidores não pode ultrapassar **`R$ 1.085,00`**, incluída nesse limite a indenização adicional por trecho (corte aplicado automaticamente pelo motor sobre a soma de diárias e adicional por trecho).
+3. **Indenização adicional por trecho na origem (art. 1º, § 1º, e Anexo I — Portaria nº 28/2025):** `15%` da diária do PGR por trecho quando não fornecido transporte pela Administração (`R$ 231,83` ida ou volta; `R$ 463,66` ida e volta).
+4. **Assessoramento técnico a membro (art. 7º e Anexo I — Portaria nº 28/2025):**
+   - **Assessoramento técnico direto (60%):** `60%` da diária do membro assessorado (PGR/Subprocurador, Procurador Regional ou Procurador da República), limitado ao teto nacional de `R$ 1.085,00`.
+   - **Assessoramento técnico especial (80%):** exigência de acompanhamento em tempo integral e hospedagem em mesmo local de alto custo, `80%` da diária do membro assessorado, também limitado a `R$ 1.085,00`.
+5. **Equipe de trabalho, meia diária e glosa (art. 6º, §§ 1º e 4º):** Em equipe de trabalho, aplica-se o maior valor entre os servidores integrantes; o dia de retorno à sede e deslocamentos sem pernoite têm meia diária (`50%`); hospedagem custeada pela União reduz a diária em `50%`.
+6. **Descontos obrigatórios (art. 6º, § 2º):** As diárias sofrem desconto proporcional de Auxílio-Alimentação e Auxílio-Transporte (divisor `22`), exceto nos fins de semana e feriados.
+7. **Deslocamento em veículo próprio (art. 6º, § 3º, art. 15, §§ 1º e 2º, e Anexo I — Portarias nº 32/2018, nº 111/2019 e nº 28/2025):** Indenização de **`R$ 1,53/km`**, **limitada a `1.000 km` por viagem** (ida e volta na rota rodoviária de menor percurso, teto de `R$ 1.530,00`), mediante formulário do Anexo II. Quando houver voo regular disponível, o custo total não pode exceder o do transporte aéreo. A parcela integra o bloco separado de Diárias, sem sofrer corte do teto unitário do § 7º, glosa nem descontos de auxílios, e é isenta de IR, PSS/INSS, Funpresp e teto remuneratório.

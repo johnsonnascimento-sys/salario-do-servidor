@@ -57,4 +57,11 @@ export interface DailiesRulesConfig {
         holiday_calendar_version?: string;
     };
     normative_info?: DailiesNormativeInfoConfig;
+    own_vehicle?: {
+        enabled: boolean;
+        rate_per_km: number;
+        max_km_per_trip?: number;
+        source?: string;
+        notes?: string;
+    };
 }

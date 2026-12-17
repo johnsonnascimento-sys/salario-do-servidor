@@ -58,10 +58,15 @@ export function calculateGecc(params: IAgencyCalculationParams): GeccMemory {
       (!finiteNonnegative(simultaneousPercent) || simultaneousPercent <= 0 || simultaneousPercent > 100)) {
       return pending('Esta atividade não admite o ajuste por instrutoria simultânea.');
     }
+    if (typeof activity.maxUnitsPerEntry === 'number' && Number.isFinite(activity.maxUnitsPerEntry) && activity.maxUnitsPerEntry > 0 && entry.hours > activity.maxUnitsPerEntry) {
+      return pending(`A atividade "${activity.label}" possui limite máximo de ${activity.maxUnitsPerEntry} ${activity.unitLabel ?? 'horas'} por lançamento/seleção.`);
+    }
     const reference = resolveFederalMaxBasicSalary(params.agencyConfig?.federalMaxBasicSalaryReference, competence);
     if (!reference) return pending('Não há maior vencimento básico federal confirmado e único que cubra toda a competência da folha.');
     const planningHours = entry.hours * entry.planningPercent / 100;
     const payableHours = entry.hours + planningHours;
+    const hoursPerUnit = typeof activity.hoursPerUnit === 'number' && Number.isFinite(activity.hoursPerUnit) && activity.hoursPerUnit > 0 ? activity.hoursPerUnit : 1;
+    const annualLimitHours = payableHours * hoursPerUnit;
     const hourValuePercent = entry.simultaneousInstruction === true ? simultaneousPercent : undefined;
     const hourValue = (reference.amount * percent / 100) * ((hourValuePercent ?? 100) / 100);
     const rawAmount = hourValue * payableHours;
@@ -70,7 +75,7 @@ export function calculateGecc(params: IAgencyCalculationParams): GeccMemory {
     if (years.length === 1) {
       const year = years[0];
       const running = annual.get(year) ?? { hours: 0, ordinary: rule.annualHoursLimit, maximum: rule.annualHoursLimit + rule.exceptionalHoursLimit };
-      running.hours += payableHours;
+      running.hours += annualLimitHours;
       running.ordinary = Math.min(running.ordinary, rule.annualHoursLimit);
       running.maximum = Math.min(running.maximum, rule.annualHoursLimit + rule.exceptionalHoursLimit);
       annual.set(year, running);
@@ -79,7 +84,9 @@ export function calculateGecc(params: IAgencyCalculationParams): GeccMemory {
     }
     return { ...memory, status: 'ready' as const, activityLabel: activity.label, educationLevelLabel: levels[0].label,
       planningHours, payableHours, percent, hourValue, hourValuePercent, amount: round(rawAmount), referenceAmount: reference.amount,
-      ruleSource: rule.source, referenceSource: reference.source };
+      ruleSource: rule.source, referenceSource: reference.source,
+      ...(activity.unitLabel ? { unitLabel: activity.unitLabel } : {}),
+      annualLimitHours };
   });
   for (const [year, limits] of annual) {
     warnings.add(`${year}: confira o limite anual considerando também atividades em outros órgãos; os lançamentos desta simulação somam ${limits.hours.toLocaleString('pt-BR')} horas remuneráveis.`);

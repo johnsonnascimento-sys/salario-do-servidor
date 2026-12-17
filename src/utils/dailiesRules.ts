@@ -98,13 +98,18 @@ export const resolveRateKeyCandidates = (
     const candidates: string[] = [];
     const rawFuncao = normalizeKey(funcao || '');
     const cleanFuncao = rawFuncao.replace(/[\s\-_]/g, '');
-    const isCommission = Boolean(hasCommissionRole || cleanFuncao.startsWith('cj'));
+    const isCommission = Boolean(
+        hasCommissionRole ||
+        cleanFuncao.startsWith('cj') ||
+        cleanFuncao.startsWith('cc') ||
+        cleanFuncao === 'cne'
+    );
 
     if (isCommission) {
         if (cleanFuncao) {
             candidates.push(cleanFuncao);
         }
-        candidates.push('cj', 'cargo_comissao', 'comissao');
+        candidates.push('cj', 'cc', 'cargo_comissao', 'comissao');
     } else if (cleanFuncao) {
         candidates.push(cleanFuncao);
     }
@@ -144,11 +149,45 @@ export const resolveAssistedAuthorityDailyRate = (
     const usesStmProfile = dailiesCap.normProfile === 'stm' ||
         autoridade === 'ministro_stm' ||
         autoridade === 'juiz_militar';
+    const usesMpuProfile = dailiesCap.normProfile === 'mpu' ||
+        autoridade === 'pgr_subprocurador' ||
+        autoridade === 'procurador_regional' ||
+        autoridade === 'procurador_republica';
+    const configuredAuthority = autoridade
+        ? dailiesCap.assistedAuthorities.find(item => item.id === autoridade)
+        : undefined;
 
     let authorityRate: number;
     let authorityLabel: string;
 
-    if (autoridade === 'ministro_stm') {
+    if (usesMpuProfile && (
+        autoridade === 'pgr_subprocurador' ||
+        autoridade === 'procurador_regional' ||
+        autoridade === 'procurador_republica' ||
+        !autoridade
+    )) {
+        const effectiveMpuAuthority = autoridade || 'pgr_subprocurador';
+        const rateKey = configuredAuthority?.rateKey ?? (
+            effectiveMpuAuthority === 'pgr_subprocurador' ? 'pgr'
+                : effectiveMpuAuthority === 'procurador_regional' ? 'procurador_regional'
+                    : 'procurador_republica'
+        );
+        const defaultPct = configuredAuthority?.defaultPercentage ?? (
+            effectiveMpuAuthority === 'pgr_subprocurador' ? 1
+                : effectiveMpuAuthority === 'procurador_regional' ? 0.95
+                    : 0.9025
+        );
+        const pct = Number(derived?.ratesPercentages?.[rateKey] ?? defaultPct);
+        const nominal = dailiesConfig?.rates?.[rateKey];
+        authorityRate = typeof nominal === 'number' && Number.isFinite(nominal) && nominal > 0
+            ? round2(nominal)
+            : round2(ministerPerDiem * pct);
+        authorityLabel = configuredAuthority?.label ?? (
+            effectiveMpuAuthority === 'pgr_subprocurador' ? 'PGR / PG de Ramo / Subprocurador-Geral'
+                : effectiveMpuAuthority === 'procurador_regional' ? 'Procurador Regional / Procurador de Justiça'
+                    : 'Procurador da República / Trabalho / Promotor'
+        );
+    } else if (autoridade === 'ministro_stm') {
         authorityRate = ministerPerDiem;
         authorityLabel = 'Ministro do STM';
     } else if (autoridade === 'ministro_cjf') {
@@ -203,7 +242,8 @@ export const resolveDailiesDailyRate = ({
     equipeTrabalhoMaiorCargo,
     documentedRegularRate
 }: ResolveDailyRateInput): number => {
-    const isCommission = hasCommissionRole ?? Boolean(funcao && normalizeKey(funcao).replace(/[\s\-_]/g, '').startsWith('cj'));
+    const cleanFuncao = normalizeKey(funcao || '').replace(/[\s\-_]/g, '');
+    const isCommission = hasCommissionRole ?? Boolean(cleanFuncao && (cleanFuncao.startsWith('cj') || cleanFuncao.startsWith('cc') || cleanFuncao === 'cne'));
     const fallbackCandidates = resolveRateKeyCandidates(cargo, funcao, isCommission);
 
     const derived = dailiesConfig?.derivedFromMinister;
@@ -370,5 +410,34 @@ export const applyLdoCapToDailiesGross = ({
         gross,
         maxAllowed,
         cut
+    };
+};
+
+export const calculateOwnVehicleIndemnity = (
+    kmInput: number,
+    ownVehicle?: DailiesConfig['ownVehicle']
+) => {
+    const kmInformado = Math.max(0, Number(kmInput) || 0);
+    if (!ownVehicle?.enabled || kmInformado <= 0 || !Number.isFinite(ownVehicle.ratePerKm) || ownVehicle.ratePerKm <= 0) {
+        return {
+            kmInformado,
+            kmConsiderado: 0,
+            ratePerKm: Number(ownVehicle?.ratePerKm ?? 0),
+            maxKmPerTrip: ownVehicle?.maxKmPerTrip,
+            capped: false,
+            valor: 0,
+        };
+    }
+    const maxKm = typeof ownVehicle.maxKmPerTrip === 'number' && Number.isFinite(ownVehicle.maxKmPerTrip) && ownVehicle.maxKmPerTrip > 0
+        ? ownVehicle.maxKmPerTrip
+        : undefined;
+    const kmConsiderado = maxKm !== undefined ? Math.min(kmInformado, maxKm) : kmInformado;
+    return {
+        kmInformado,
+        kmConsiderado,
+        ratePerKm: ownVehicle.ratePerKm,
+        maxKmPerTrip: maxKm,
+        capped: maxKm !== undefined && kmInformado > maxKm,
+        valor: round2(kmConsiderado * ownVehicle.ratePerKm),
     };
 };

@@ -14,6 +14,7 @@ import type { CommissionConfig, RgpsConfig } from './commissionConfig';
 import type {
   AssistedAuthorityOption,
   DailiesEmbarkationMode,
+  DailiesNormProfileId,
   DiariasAutoridadeAssistida,
   NormativeProfileId,
   OrgCapabilities,
@@ -56,7 +57,7 @@ export interface DailiesConfig {
   embarkationMode?: DailiesEmbarkationMode;
   assistedAuthorities?: AssistedAuthorityOption[];
   defaultAssistedAuthority?: DiariasAutoridadeAssistida;
-  normProfile?: NormativeProfileId;
+  normProfile?: DailiesNormProfileId;
   rates: Record<string, number>;
   embarkationAdditional: {
     completo: number;
@@ -94,6 +95,13 @@ export interface DailiesConfig {
     holidayCalendarVersion?: string;
   };
   normativeInfo?: DailiesNormativeInfo;
+  ownVehicle?: {
+    enabled: boolean;
+    ratePerKm: number;
+    maxKmPerTrip?: number;
+    source?: string;
+    notes?: string;
+  };
 }
 
 export interface PayrollRulesConfig {

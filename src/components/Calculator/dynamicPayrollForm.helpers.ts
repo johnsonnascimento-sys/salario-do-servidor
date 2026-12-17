@@ -140,7 +140,7 @@ export const PRESET_CATALOG: PresetCatalogItem[] = [
         label: 'Diárias de Viagem',
         description: 'Pagamento separado do holerite',
         category: 'indenizacoes',
-        tags: ['diarias', 'viagem', 'embarque', 'transporte', 'deslocamento', 'equipe']
+        tags: ['diarias', 'viagem', 'embarque', 'transporte', 'deslocamento', 'equipe', 'veiculo proprio', 'km']
     },
     {
         id: 'indenizacao_transporte',
@@ -375,7 +375,8 @@ export const hasPresetValue = (presetId: PredefinedRubricId, state: CalculatorSt
             // precisa continuar visível para o usuário concluir a viagem.
             return state.diariasQtd > 0 || state.diariasEmbarque !== 'nenhum' ||
                 Boolean(state.diariasDataInicio || state.diariasDataFim) ||
-                (Array.isArray(state.diariasTrechosTransporte) && state.diariasTrechosTransporte.length > 0);
+                (Array.isArray(state.diariasTrechosTransporte) && state.diariasTrechosTransporte.length > 0) ||
+                (state.diariasVeiculoProprioKm ?? 0) > 0;
         case 'pensao':
             return Boolean(state.pensaoAlimenticiaAtiva || (state.pensao && state.pensao > 0));
         default:

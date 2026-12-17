@@ -302,7 +302,9 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
                         ? 'jmu'
                         : effective.org_capabilities?.dailies?.normProfile === 'cjf'
                             ? 'cjf'
-                            : effective.org_branch ?? effective.org_slug
+                            : effective.org_capabilities?.dailies?.normProfile === 'mpu'
+                                ? 'mpu'
+                                : effective.org_branch ?? effective.org_slug
                 ),
                 orgSlug: effective.org_slug,
                 embarkationMode: (effective.dailies_rules as any)?.embarkation_mode ?? effective.org_capabilities?.dailies?.embarkationMode,
@@ -361,6 +363,17 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
                         branchRuleLabel: effective.dailies_rules.normative_info?.branch_rule_label,
                         localRuleLabel: activeDailiesTariff?.source ?? effective.dailies_rules.normative_info?.local_rule_label,
                         notes: effective.dailies_rules.normative_info?.notes,
+                    }
+                    : undefined,
+                ownVehicle: effective.dailies_rules.own_vehicle
+                    ? {
+                        enabled: effective.dailies_rules.own_vehicle.enabled === true,
+                        ratePerKm: Number(effective.dailies_rules.own_vehicle.rate_per_km ?? 0),
+                        ...(effective.dailies_rules.own_vehicle.max_km_per_trip !== undefined
+                            ? { maxKmPerTrip: Number(effective.dailies_rules.own_vehicle.max_km_per_trip) }
+                            : {}),
+                        source: effective.dailies_rules.own_vehicle.source,
+                        notes: effective.dailies_rules.own_vehicle.notes,
                     }
                     : undefined,
             }

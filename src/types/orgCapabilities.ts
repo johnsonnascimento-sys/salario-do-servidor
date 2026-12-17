@@ -3,11 +3,16 @@ export type DiariasAutoridadeAssistida =
   | 'ministro_stm'
   | 'desembargador_trf'
   | 'juiz_federal'
-  | 'juiz_militar';
+  | 'juiz_militar'
+  | 'pgr_subprocurador'
+  | 'procurador_regional'
+  | 'procurador_republica';
 
 export type DailiesEmbarkationMode = 'selector' | 'segments';
 
 export type NormativeProfileId = 'stm' | 'cjf' | 'generic';
+export type DailiesNormProfileId = NormativeProfileId | 'mpu';
+export type GeccNormativeProfileId = NormativeProfileId | 'mpu';
 export type NightShiftNormProfileId = NormativeProfileId | 'mpu';
 
 export type AqMode = 'pju_vr_transition' | 'percentage';
@@ -61,7 +66,7 @@ export interface DailiesCapabilitiesConfig {
   embarkationMode?: DailiesEmbarkationMode;
   assistedAuthorities?: AssistedAuthorityOption[];
   defaultAssistedAuthority?: DiariasAutoridadeAssistida;
-  normProfile?: NormativeProfileId;
+  normProfile?: DailiesNormProfileId;
 }
 
 export interface OvertimeCapabilitiesConfig {
@@ -116,7 +121,7 @@ export interface OccupationalPayCapabilitiesConfig {
 }
 
 export interface GeccCapabilitiesConfig {
-  normativeProfile?: NormativeProfileId;
+  normativeProfile?: GeccNormativeProfileId;
   normBadge?: string;
 }
 
@@ -175,7 +180,7 @@ export interface ResolvedOrgCapabilities {
     embarkationMode: DailiesEmbarkationMode;
     assistedAuthorities: AssistedAuthorityOption[];
     defaultAssistedAuthority: DiariasAutoridadeAssistida;
-    normProfile: NormativeProfileId;
+    normProfile: DailiesNormProfileId;
   };
   overtime: {
     defaultWeeklyHours: number;
@@ -224,7 +229,7 @@ export interface ResolvedOrgCapabilities {
     inaccumulableOccupationalModalities: boolean;
   };
   gecc: {
-    normativeProfile: NormativeProfileId;
+    normativeProfile: GeccNormativeProfileId;
     normBadge: string;
   };
   birthAllowance: {

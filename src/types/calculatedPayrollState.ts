@@ -88,6 +88,8 @@ export type CalculatedPayrollState = Pick<
   | 'diariasDescTranspRetorno'
   | 'diariasDiasDescontoAlimentacaoCalc'
   | 'diariasDiasDescontoTransporteCalc'
+  | 'diariasVeiculoProprioKmConsiderado'
+  | 'diariasVeiculoProprioValor'
   | 'licencaValor'
   | 'licencaBageValor'
   | 'transporteIndenizacaoValor'

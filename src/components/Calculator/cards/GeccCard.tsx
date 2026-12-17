@@ -71,8 +71,8 @@ export function GeccCard({ state, update, styles, courtConfig, competenciaRefere
                             {rule?.educationLevels.map(item => <option value={item.id} key={item.id}>{item.label}</option>)}
                         </select>
                     </label>
-                    <label className={styles.label}>{certifiedHours ? 'Horas remuneráveis' : 'Horas realizadas'}
-                        <input className={styles.input} type="number" min="0" step="any" value={entry.hours || ''} onChange={e => edit(entry.id, { hours: Math.max(0, Number(e.target.value) || 0) })} />
+                    <label className={styles.label}>{activity?.unitLabel ? `Quantidade (${activity.unitLabel})` : certifiedHours ? 'Horas remuneráveis' : 'Horas realizadas'}
+                        <input className={styles.input} type="number" min="0" max={activity?.maxUnitsPerEntry} step="any" value={entry.hours || ''} onChange={e => edit(entry.id, { hours: Math.max(0, Number(e.target.value) || 0) })} />
                         {activity?.hoursBasisNote && <span className="block text-body-xs">{activity.hoursBasisNote}</span>}
                     </label>
                     {activity?.simultaneousHourPercent !== undefined && <label className={styles.label}>Valor da hora na instrutoria
@@ -86,7 +86,7 @@ export function GeccCard({ state, update, styles, courtConfig, competenciaRefere
                         <span className="block text-body-xs">Até {rule?.planningMaxPercent}% das horas do evento, conforme atribuído.</span>
                     </label>}
                 </div>
-                {memory?.status === 'ready' && <p className="text-body-sm">{memory.payableHours} h × {formatCurrency(memory.hourValue)} = <strong>{formatCurrency(memory.amount)}</strong> · referência {formatCurrency(memory.referenceAmount)} · {memory.percent}%</p>}
+                {memory?.status === 'ready' && <p className="text-body-sm">{memory.payableHours} {memory.unitLabel ?? 'h'} × {formatCurrency(memory.hourValue)} = <strong>{formatCurrency(memory.amount)}</strong> · referência {formatCurrency(memory.referenceAmount)} · {memory.percent}%</p>}
                 {memory?.status === 'pending' && <p role="status" className="text-body-sm text-warning-700">{memory.reason}</p>}
                 <GeccTaxAdjustment entry={entry} edit={patch => edit(entry.id, patch)} styles={styles}
                     competenciaReferencia={competenciaReferencia} currentYear={Boolean(state.irEaCurrentYearKeys?.includes(`gecc:${entry.id}`))} />

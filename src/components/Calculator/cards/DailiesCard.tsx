@@ -21,7 +21,8 @@ const editableFields = [
     'diariasEmbarque', 'diariasTrechosTransporte', 'diariasDescontarAlimentacao', 'diariasDescontarTransporte',
     'diariasDiasDescontoAlimentacao', 'diariasDiasDescontoTransporte', 'diariasExtHospedagem',
     'diariasExtAlimentacao', 'diariasExtTransporte', 'diariasAssessoramentoMagistrado',
-    'diariasAcompanhamentoIntegral', 'diariasAutoridadeAssistida', 'diariasEquipeTrabalho', 'diariasEquipeTrabalhoMaiorCargo'
+    'diariasAcompanhamentoIntegral', 'diariasAutoridadeAssistida', 'diariasEquipeTrabalho', 'diariasEquipeTrabalhoMaiorCargo',
+    'diariasVeiculoProprioKm'
 ] as const satisfies readonly (keyof CalculatorState)[];
 type Draft = Pick<CalculatorState, typeof editableFields[number]>;
 const pickInputs = (state: CalculatorState): Draft => Object.fromEntries(editableFields.map(field => [field, state[field]])) as Draft;
@@ -124,15 +125,22 @@ export const DailiesCard: React.FC<DailiesCardProps> = ({ state: savedState, inp
         update('diariasTrechosTransporte', legs);
         update('diariasEmbarque', legs.length === 4 ? 'completo' : legs.length ? 'metade' : 'nenhum');
     };
-    const defaultTeam = /analista/i.test(state.cargo) ? 'cj' : 'analista';
-    const teamOptions = [
+    const isMpuDailies = info.normProfile === 'mpu';
+    const defaultTeam = isMpuDailies
+        ? (/analista/i.test(state.cargo) || /^cc[1-4]$/i.test(state.funcao) ? 'cc5' : 'analista')
+        : (/analista/i.test(state.cargo) ? 'cj' : 'analista');
+    const teamOptions = isMpuDailies ? [
+        { id: 'cc5', label: 'Cargo em Comissão (CC-5 a CC-7 / CNE)', cargo: 'Analista do MPU', funcao: 'CC-5' },
+        { id: 'analista', label: 'Analista do MPU / CC-1 a CC-4', cargo: 'Analista do MPU', funcao: '' },
+    ] : [
         { id: 'cj', label: 'Cargo em Comissão (CJ)', cargo: 'Analista Judiciário', funcao: 'CJ-4' },
         { id: 'analista', label: 'Analista Judiciário', cargo: 'Analista Judiciário', funcao: '' },
         ...(/auxiliar/i.test(state.cargo) ? [{ id: 'tecnico', label: 'Técnico Judiciário', cargo: 'Técnico Judiciário', funcao: '' }] : [])
     ];
     const conditions = [
         !isMagistrate && state.diariasEquipeTrabalho && `Equipe: ${teamOptions.find(option => option.id === state.diariasEquipeTrabalhoMaiorCargo)?.label || 'maior diária da equipe'}`,
-        !isMagistrate && state.diariasAssessoramentoMagistrado && `Assessoramento: ${info.assisted?.authorityLabel || 'autoridade selecionada'}${state.diariasAcompanhamentoIntegral ? ' · acompanhamento integral' : ''}`,
+        !isMagistrate && state.diariasAssessoramentoMagistrado && `Assessoramento: ${info.assisted?.authorityLabel || 'autoridade selecionada'}${state.diariasAcompanhamentoIntegral ? (isMpuDailies ? ' · assessoramento especial' : ' · acompanhamento integral') : ''}`,
+        info.ownVehicleConfig?.enabled && (state.diariasVeiculoProprioKm ?? 0) > 0 && `Veículo próprio: ${(state.diariasVeiculoProprioKm ?? 0).toLocaleString('pt-BR')} km informados${info.ownVehicle.capped ? ` (limitado a ${info.ownVehicle.kmConsiderado.toLocaleString('pt-BR')} km)` : ''}`,
         isPeriod && `Feriados/pontos facultativos: ${(state.diariasFeriados || []).length}`,
         `Descontos de auxílios: ${[state.diariasDescontarAlimentacao && 'alimentação', state.diariasDescontarTransporte && 'transporte'].filter(Boolean).join(' e ') || 'nenhum'}`,
         `Benefícios fornecidos: ${[state.diariasExtHospedagem && 'hospedagem', state.diariasExtAlimentacao && 'alimentação', state.diariasExtTransporte && 'transporte'].filter(Boolean).join(', ') || 'nenhum'}`
@@ -140,6 +148,11 @@ export const DailiesCard: React.FC<DailiesCardProps> = ({ state: savedState, inp
     return <div className="space-y-4 text-neutral-700 dark:text-neutral-200">
         {!draft ? <>
             {travelFields}
+            {info.ownVehicleConfig?.enabled && <div>
+                <label htmlFor={`${id}-own-vehicle-km`} className={styles.label}>Deslocamento em veículo próprio (km ida e volta)</label>
+                <input id={`${id}-own-vehicle-km`} type="number" min="0" step="1" className={styles.input} value={state.diariasVeiculoProprioKm || ''} onChange={e => update('diariasVeiculoProprioKm', nonNegative(e.target.value))} placeholder="0" data-calculator="true" />
+                <p className={hintClass}>Indenização de {formatCurrency(info.ownVehicleConfig.ratePerKm)}/km{info.ownVehicleConfig.maxKmPerTrip ? `, limitada a ${info.ownVehicleConfig.maxKmPerTrip.toLocaleString('pt-BR')} km por viagem` : ''}.{info.ownVehicle.capped ? ` Aplicado o limite máximo de ${info.ownVehicle.kmConsiderado.toLocaleString('pt-BR')} km (${formatCurrency(info.ownVehicle.valor)}).` : ''}</p>
+            </div>}
             {state.commissionProfile?.kind === 'external' && /^fc/i.test(state.funcao) && <div>
                 <label htmlFor={`${id}-daily-rate`} className={styles.label}>Valor diário documentado para a função</label>
                 <input id={`${id}-daily-rate`} className={styles.input} type="number" min="0" step="0.01" inputMode="decimal"
@@ -156,6 +169,7 @@ export const DailiesCard: React.FC<DailiesCardProps> = ({ state: savedState, inp
                 <dl className="divide-y divide-neutral-200 dark:divide-neutral-700">
                     <div className="flex flex-wrap justify-between gap-2 py-3 text-body-xs"><dt>Diária unitária</dt><dd className="font-mono font-semibold">{state.commissionProfile && savedState.diariasValorUnitario === undefined ? '—' : formatCurrency(state.commissionProfile ? savedState.diariasValorUnitario! : info.dailyRate)}</dd></div>
                     <div className="flex flex-wrap justify-between gap-2 py-3 text-body-xs"><dt>{additionalLabel}</dt><dd className="font-mono font-semibold">{formatCurrency(info.additional)}</dd></div>
+                    {info.ownVehicle.valor > 0 && <div className="flex flex-wrap justify-between gap-2 py-3 text-body-xs"><dt>Indenização veículo próprio ({info.ownVehicle.kmConsiderado.toLocaleString('pt-BR')} km)</dt><dd className="font-mono font-semibold">{formatCurrency(info.ownVehicle.valor)}</dd></div>}
                 </dl>
                 <Totals bruto={savedState.diariasBruto || 0} discounts={(savedState.diariasCorteLdo || 0) + (savedState.diariasGlosa || 0) + (savedState.diariasDescAlim || 0) + (savedState.diariasDescTransp || 0)} net={savedState.diariasValorTotal || 0} />
             </> : <p role="status" className={hintClass}>Aguardando cálculo. Os totais serão exibidos após a conclusão da simulação e o preenchimento da viagem.</p>}
@@ -180,14 +194,14 @@ export const DailiesCard: React.FC<DailiesCardProps> = ({ state: savedState, inp
                     if (checked) { if (!state.diariasEquipeTrabalhoMaiorCargo) update('diariasEquipeTrabalhoMaiorCargo', defaultTeam); update('diariasAssessoramentoMagistrado', false); update('diariasAcompanhamentoIntegral', false); }
                 })}
                 {state.diariasEquipeTrabalho && <><label htmlFor={`${id}-team`} className={styles.label}>Maior diária entre os membros da equipe</label><select id={`${id}-team`} className={styles.input} value={state.diariasEquipeTrabalhoMaiorCargo || defaultTeam} onChange={e => update('diariasEquipeTrabalhoMaiorCargo', e.target.value)}>{teamOptions.map(option => <option key={option.id} value={option.id}>{option.label} — {formatCurrency(resolveDailiesDailyRate({ dailiesConfig: courtConfig?.dailies, cargo: option.cargo, funcao: option.funcao, hasCommissionRole: Boolean(option.funcao) }))}</option>)}</select><p className={hintClass}>Aplica-se o maior valor entre a diária do próprio servidor e a diária informada da equipe.</p></>}
-                {check('diariasAssessoramentoMagistrado', 'Assessoramento direto / segurança a magistrado', checked => {
+                {check('diariasAssessoramentoMagistrado', isMpuDailies ? 'Assessoramento técnico direto a Membro do MPU (60%)' : 'Assessoramento direto / segurança a magistrado', checked => {
                     update('diariasAssessoramentoMagistrado', checked);
                     if (checked) update('diariasEquipeTrabalho', false); else update('diariasAcompanhamentoIntegral', false);
                 })}
                 {state.diariasAssessoramentoMagistrado && <>
                     <label htmlFor={`${id}-authority`} className={styles.label}>Autoridade assistida</label>
                     <select id={`${id}-authority`} className={styles.input} value={info.params.diariasAutoridadeAssistida} onChange={e => update('diariasAutoridadeAssistida', e.target.value)}>{authorityOptions.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}</select>
-                    {check('diariasAcompanhamentoIntegral', 'Acompanhamento em tempo integral e hospedagem no mesmo local')}
+                    {check('diariasAcompanhamentoIntegral', isMpuDailies ? 'Assessoramento técnico especial (tempo integral e mesma hospedagem — 80%)' : 'Acompanhamento em tempo integral e hospedagem no mesmo local')}
                     {info.assisted && <p className={hintClass}>Diária aplicada: {formatCurrency(info.assisted.serverRate)} ({(info.assisted.percentage * 100).toLocaleString('pt-BR')}% da diária da autoridade assistida).</p>}
                 </>}
             </section>}

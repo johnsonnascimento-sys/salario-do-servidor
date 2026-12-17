@@ -1,3 +1,5 @@
+import type { DiariasAutoridadeAssistida } from './orgCapabilities';
+
 export interface GaactaCalculatorState {
   // GAACTA (Resolução STM nº 397/2026)
   gaactaAtivo: boolean;
@@ -86,7 +88,10 @@ export interface DailiesCalculatorState {
   diariasExtTransporte: boolean;
   diariasAssessoramentoMagistrado: boolean;
   diariasAcompanhamentoIntegral: boolean;
-  diariasAutoridadeAssistida: 'ministro_cjf' | 'ministro_stm' | 'desembargador_trf' | 'juiz_federal' | 'juiz_militar';
+  diariasAutoridadeAssistida: DiariasAutoridadeAssistida;
   diariasEquipeTrabalho: boolean;
   diariasEquipeTrabalhoMaiorCargo: string;
+  diariasVeiculoProprioKm?: number;
+  diariasVeiculoProprioKmConsiderado?: number;
+  diariasVeiculoProprioValor?: number;
 }

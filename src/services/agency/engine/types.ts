@@ -8,6 +8,7 @@ import type { BenefitValueMode } from '../../config/benefitReference';
 import type { NightShiftEntry } from '../../../types/nightShift';
 import type { HealthPlanInput } from '../../../types/healthPlan';
 import type { HousingAllowanceInput } from '../../../types/housingAllowance';
+import type { DiariasAutoridadeAssistida } from '../../../types/orgCapabilities';
 /**
  * Interface de Parametros de Calculo da Agencia
  *
@@ -158,9 +159,10 @@ export interface IAgencyCalculationParams extends ICalculationParams {
     diariasDescontarTransporte: boolean;
     diariasAssessoramentoMagistrado?: boolean;
     diariasAcompanhamentoIntegral?: boolean;
-    diariasAutoridadeAssistida?: 'ministro_cjf' | 'ministro_stm' | 'desembargador_trf' | 'juiz_federal' | 'juiz_militar';
+    diariasAutoridadeAssistida?: DiariasAutoridadeAssistida;
     diariasEquipeTrabalho?: boolean;
     diariasEquipeTrabalhoMaiorCargo?: string;
+    diariasVeiculoProprioKm?: number;
     licencaModalidade?: string;
     licencaDiasElegiveis?: number;
     licencaResidenciaConfirmada?: boolean;

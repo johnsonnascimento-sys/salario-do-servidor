@@ -12,6 +12,7 @@
 import { IAgencyCalculationParams } from '../types';
 import {
     applyLdoCapToDailiesGross,
+    calculateOwnVehicleIndemnity,
     countDeductibleDaysInRange,
     countCalendarDaysInRange,
     resolveDailiesDailyRate,
@@ -35,6 +36,8 @@ export interface DailiesResult {
     descTranspRetorno: number;
     diasDescontoAlim: number;
     diasDescontoTransp: number;
+    veiculoProprioKmConsiderado: number;
+    veiculoProprioValor: number;
 }
 
 const round2 = (value: number) => Math.round(value * 100) / 100;
@@ -61,6 +64,8 @@ export async function calculateDailies(params: IAgencyCalculationParams): Promis
             descTranspRetorno: 0,
             diasDescontoAlim: 0,
             diasDescontoTransp: 0,
+            veiculoProprioKmConsiderado: 0,
+            veiculoProprioValor: 0,
         };
     }
     const payrollRules = getPayrollRules(params.agencyConfig);
@@ -101,11 +106,12 @@ export async function calculateDailies(params: IAgencyCalculationParams): Promis
         : undefined;
     const documentedRegularRate = typeof declaredRate === 'number' && Number.isFinite(declaredRate) && declaredRate > 0
         ? declaredRate : undefined;
+    const fnLower = (params.funcao || '').toLowerCase();
     const valorDiaria = resolveDailiesDailyRate({
         dailiesConfig,
         cargo: params.cargo,
         funcao: params.funcao,
-        hasCommissionRole: Boolean(params.funcao && params.funcao.toLowerCase().startsWith('cj')),
+        hasCommissionRole: Boolean(fnLower.startsWith('cj') || fnLower.startsWith('cc') || fnLower === 'cne'),
         documentedRegularRate,
         assessoramentoMagistrado: Boolean(params.diariasAssessoramentoMagistrado),
         acompanhamentoIntegral: Boolean(params.diariasAcompanhamentoIntegral),
@@ -181,13 +187,16 @@ export async function calculateDailies(params: IAgencyCalculationParams): Promis
         : 0;
     const totalDeducoes = deducaoAlimentacao + deducaoTransporte;
 
-    // 6. Liquido (minimo zero)
-    const valor = Math.max(0, diariasAposCorte - glosaExterno - totalDeducoes);
+    // 6. Veiculo proprio e Liquido (minimo zero nas diarias antes do ressarcimento por km)
+    const ownVehicle = calculateOwnVehicleIndemnity(params.diariasVeiculoProprioKm ?? 0, dailiesConfig.ownVehicle);
+    const diariasLiquido = Math.max(0, diariasAposCorte - glosaExterno - totalDeducoes);
+    const brutoTotal = diariasBruto + ownVehicle.valor;
+    const valorTotal = diariasLiquido + ownVehicle.valor;
 
     return {
         valorUnitario: round2(valorDiaria),
-        valor: round2(valor),
-        bruto: round2(diariasBruto),
+        valor: round2(valorTotal),
+        bruto: round2(brutoTotal),
         glosa: round2(glosaExterno),
         corteLdo: round2(corteLdo),
         deducoes: round2(totalDeducoes),
@@ -196,5 +205,7 @@ export async function calculateDailies(params: IAgencyCalculationParams): Promis
         descTranspRetorno: round2(deducaoTransporteRetorno),
         diasDescontoAlim: round2(discountDays.foodDays),
         diasDescontoTransp: round2(discountDays.transportDays),
+        veiculoProprioKmConsiderado: ownVehicle.kmConsiderado,
+        veiculoProprioValor: ownVehicle.valor,
     };
 }

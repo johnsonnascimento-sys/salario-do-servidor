@@ -241,3 +241,31 @@ test('editor JF mantém trechos independentes e autoridades do ramo', async () =
     assert.ok(patches.some(([field, value]) => field === 'diariasTrechosTransporte' && value.length === 1));
     act(() => tree.unmount());
 });
+
+test('perfil MPU exibe veículo próprio com limite de 1.000 km e opções normativas do MPU', async () => {
+    const mpuDailiesConfig: CourtConfig = {
+        ...config,
+        orgSlug: 'mpu',
+        dailies: {
+            ...config.dailies!,
+            normProfile: 'mpu',
+            assistedAuthorities: [
+                { id: 'pgr_subprocurador', label: 'PGR / PG de Ramo / Subprocurador-Geral (100% PGR)' },
+                { id: 'procurador_regional', label: 'Procurador Regional / Procurador de Justiça (95% PGR)' },
+            ],
+            defaultAssistedAuthority: 'pgr_subprocurador',
+            ownVehicle: { enabled: true, ratePerKm: 1.53, maxKmPerTrip: 1000 },
+        },
+    };
+    const { tree, patches } = setup(input({ cargo: 'Analista do MPU', diariasVeiculoProprioKm: 1200 }), mpuDailiesConfig);
+    assert.match(textOf(tree.root), /Deslocamento em veículo próprio \(km ida e volta\)/);
+    assert.match(textOf(tree.root), /Aplicado o limite máximo de 1\.000 km \(R\$\s*1\.530,00\)/);
+    const kmInput = tree.root.findAllByProps({ type: 'number' }).find(node => node.props.id?.includes('own-vehicle-km'))!;
+    act(() => kmInput.props.onChange({ target: { value: '250' } }));
+    assert.ok(patches.some(([field, value]) => field === 'diariasVeiculoProprioKm' && value === 250));
+    act(() => button(tree, 'Personalizar cálculo').props.onClick());
+    act(() => check(tree, 'Assessoramento técnico direto a Membro do MPU (60%)').props.onChange({ target: { checked: true } }));
+    assert.match(textOf(tree.root), /PGR \/ PG de Ramo \/ Subprocurador-Geral/);
+    assert.match(textOf(tree.root), /Assessoramento técnico especial/);
+    act(() => tree.unmount());
+});
