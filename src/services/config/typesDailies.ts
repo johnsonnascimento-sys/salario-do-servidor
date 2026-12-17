@@ -1,0 +1,60 @@
+/**
+ * Regras de Diárias de Viagem (extraídas de types.ts para manutenibilidade)
+ */
+export interface DailiesNormativeInfoConfig {
+    general_rule_label?: string;
+    branch_rule_label?: string;
+    local_rule_label?: string;
+    notes?: string[];
+}
+
+export interface DailiesRulesConfig {
+    enabled?: boolean;
+    tariff_versions?: Array<{
+        valid_from: string;
+        valid_to: string | null;
+        source: string;
+        minister_per_diem: number;
+        rates: Record<string, number>;
+        embarkation_additional: { completo: number; metade: number };
+        per_diem_limit: number;
+        embarkation_description: string;
+    }>;
+    rates: Record<string, number>;
+    embarkation_additional: {
+        completo: number;
+        metade: number;
+    };
+    embarkation_label?: string;
+    embarkation_description?: string;
+    derived_from_minister?: {
+        enabled: boolean;
+        minister_per_diem: number;
+        rates_percentages: Record<string, number>;
+        embarkation_percentage_full: number;
+        embarkation_percentage_half?: number;
+        assistance_percentage?: number;
+        full_time_accompaniment_percentage?: number;
+    };
+    external_gloss: {
+        hospedagem: number;
+        alimentacao: number;
+        transporte: number;
+    };
+    ldo_cap?: {
+        enabled: boolean;
+        per_diem_limit: number;
+    };
+    discount_rules?: {
+        food_divisor: number;
+        transport_divisor: number;
+        exclude_weekends_and_holidays: boolean;
+        holidays: string[];
+        return_day_half_diem_business_day?: boolean;
+        return_day_half_discount_business_day?: boolean;
+        holiday_calendar_label?: string;
+        holiday_calendar_reference?: string;
+        holiday_calendar_version?: string;
+    };
+    normative_info?: DailiesNormativeInfoConfig;
+}

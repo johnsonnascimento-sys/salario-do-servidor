@@ -1,0 +1,37 @@
+{
+  "id": "plano_saude",
+  "presets": ["plano_saude"],
+  "steps": [],
+  "card": {
+    "files": ["src/components/Calculator/cards/HealthPlanCard.tsx"],
+    "entry": "src/components/Calculator/PresetCardContent.tsx"
+  },
+  "engine": {
+    "files": ["src/services/agency/engine/modules/healthPlanCalculations.ts"],
+    "entry": "src/services/agency/engine/AgencyCalculationEngine.ts"
+  },
+  "configuration": {
+    "layers": ["power", "org"],
+    "files": [
+      "src/services/config/mapEffectiveConfig.ts",
+      "supabase/migrations/20261216220000_mpu_wave4_health_and_housing_allowance.sql"
+    ]
+  },
+  "state": [
+    "src/types/healthPlan.ts",
+    "src/utils/healthAndHousingState.ts",
+    "src/services/agency/adapters/stateToParams.ts",
+    "src/utils/calculatorState.ts"
+  ],
+  "result": [
+    "src/components/Calculator/presetGrossLinesBenefits.ts",
+    "src/utils/calculatorResultRows.ts",
+    "src/utils/healthAndHousingExport.ts",
+    "src/services/exportService.ts"
+  ],
+  "rule": "src/docs/regras/PLANO_SAUDE.md",
+  "tests": [
+    "tests/healthPlan.test.ts",
+    "tests/healthPlanCard.test.tsx"
+  ]
+}

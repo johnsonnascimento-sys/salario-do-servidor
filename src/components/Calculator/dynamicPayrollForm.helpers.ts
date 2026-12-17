@@ -22,7 +22,12 @@ export type PredefinedRubricId =
     | 'diarias'
     | 'indenizacao_transporte'
     | 'auxilio_natalidade'
+    | 'auxilio_moradia'
+    | 'plano_saude'
     | 'pensao';
+
+export const isDiscountPreset = (presetId: PredefinedRubricId) =>
+    presetId === 'pensao' || presetId === 'plano_saude';
 
 export interface PresetGrossLine {
     label: string;
@@ -55,9 +60,11 @@ export const PREDEFINED_OPTIONS: Array<{ id: PredefinedRubricId; label: string }
     { id: 'hora_extra', label: 'Horas Extras' },
     { id: 'adicional_noturno', label: 'Adicional Noturno' },
     { id: 'auxilio_natalidade', label: 'Auxílio-Natalidade' },
+    { id: 'auxilio_moradia', label: 'Auxílio-Moradia' },
     { id: 'indenizacao_transporte', label: 'Indenização de Transporte' },
     { id: 'licenca', label: 'Licenca Compensatoria' },
     { id: 'pensao', label: 'Pensão Alimentícia' },
+    { id: 'plano_saude', label: 'Plano de Saúde' },
     { id: 'substituicao', label: 'Substituicao' }
 ];
 
@@ -150,11 +157,25 @@ export const PRESET_CATALOG: PresetCatalogItem[] = [
         tags: ['auxilio natalidade', 'natalidade', 'nascimento', 'adocao', 'natimorto', 'gemeos', 'nascituro', 'menor vencimento']
     },
     {
+        id: 'auxilio_moradia',
+        label: 'Auxílio-Moradia',
+        description: 'Ressarcimento integral ou híbrido (Anexo I)',
+        category: 'indenizacoes',
+        tags: ['auxilio moradia', 'moradia', 'aluguel', 'hospedagem', 'hibrido', 'portaria 7/2025', 'cc', 'cne']
+    },
+    {
         id: 'pensao',
         label: 'Pensão Alimentícia',
         description: 'Percentual ou valor fixo',
         category: 'descontos',
         tags: ['pensao', 'alimenticia', 'alimentos', 'judicial', 'desconto', '%', 'fixo']
+    },
+    {
+        id: 'plano_saude',
+        label: 'Plano de Saúde',
+        description: 'Mensalidade por faixa etária, FGC e coparticipação',
+        category: 'descontos',
+        tags: ['plan-assiste', 'plan assiste', 'plano de saude', 'saude', 'mensalidade', 'fundo garantidor', 'coparticipacao', 'dependentes', 'beneficiarios especiais']
     }
 ];
 
@@ -344,6 +365,10 @@ export const hasPresetValue = (presetId: PredefinedRubricId, state: CalculatorSt
             return Boolean(state.transporteIndenizacaoAtivo);
         case 'auxilio_natalidade':
             return Boolean(state.auxilioNatalidadeAtivo);
+        case 'auxilio_moradia':
+            return Boolean(state.auxilioMoradiaAtivo);
+        case 'plano_saude':
+            return Boolean(state.planoSaudeAtivo);
         case 'diarias':
             // No modo por datas, a quantidade é derivada pelo motor e pode
             // permanecer zerada na entrada salva. Mesmo uma data incompleta

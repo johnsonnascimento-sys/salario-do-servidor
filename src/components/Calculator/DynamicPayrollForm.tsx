@@ -22,6 +22,7 @@ import { buildPresetGrossLines } from './presetGrossLines';
 import type { PresetSearchDestination } from './calculatorSearchIndex';
 import type { PayslipResultRow } from '../../types/user';
 import {
+    isDiscountPreset,
     PresetGrossLine,
     PresetInstance,
     toPositiveNumber,
@@ -125,6 +126,8 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
         (!state.commissionProfile || (allowTransportIndemnityAdHoc && state.commissionProfile.transportIndemnityAdHoc === true));
 
     const birthAllowanceEnabled = Boolean(courtConfig.birthAllowance?.enabled);
+    const healthPlanEnabled = Boolean(courtConfig.healthPlan?.enabled);
+    const housingAllowanceEnabled = Boolean(courtConfig.housingAllowance?.enabled);
     const dailiesEnabled = isDailiesEnabled(courtConfig);
     const geccEnabled = Boolean(courtConfig.gecc?.enabled);
 
@@ -149,6 +152,8 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
         functionKeys,
         transportIndemnityEnabled,
         birthAllowanceEnabled,
+        healthPlanEnabled,
+        housingAllowanceEnabled,
         dailiesEnabled,
         geccEnabled,
         dangerPayEnabled: !state.commissionProfile && isDangerPayEnabled(courtConfig),
@@ -175,7 +180,7 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
 
     const visiblePresets = enabledPresets.filter(instance =>
         instance.presetId !== 'gratificacao' && instance.presetId !== 'abono' &&
-        (instance.presetId === 'pensao') === (step === CALCULATOR_STEP.discounts)
+        isDiscountPreset(instance.presetId) === (step === CALCULATOR_STEP.discounts)
     );
     const rubricMode = step === CALCULATOR_STEP.credits ? 'C' : step === CALCULATOR_STEP.discounts ? 'D' : null;
     const [rubricEditor, setRubricEditor] = useState<{ mode: Rubrica['tipo']; cardId: string } | null>(null);
@@ -396,6 +401,8 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
                 calculationReady={calculationReady}
                 transportIndemnityEnabled={transportIndemnityEnabled}
                 birthAllowanceEnabled={birthAllowanceEnabled}
+                healthPlanEnabled={healthPlanEnabled}
+                housingAllowanceEnabled={housingAllowanceEnabled}
                 dailiesEnabled={dailiesEnabled}
                 enabledPresets={enabledPresets}
                 visiblePresets={visiblePresets}

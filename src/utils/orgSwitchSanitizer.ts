@@ -109,6 +109,20 @@ export function sanitizeStateForOrgSwitch(
     adjustments.push('Auxílio-natalidade desmarcado (não habilitado neste perfil).');
   }
 
+  if (!nextConfig.healthPlan?.enabled && state.planoSaudeAtivo) {
+    nextState.planoSaudeAtivo = false;
+    nextState.planoSaudeValor = 0;
+    nextState.healthPlanMemory = undefined;
+    adjustments.push('Plano de saúde desmarcado (não habilitado neste perfil).');
+  }
+
+  if (!nextConfig.housingAllowance?.enabled && state.auxilioMoradiaAtivo) {
+    nextState.auxilioMoradiaAtivo = false;
+    nextState.auxilioMoradia = 0;
+    nextState.housingAllowanceMemory = undefined;
+    adjustments.push('Auxílio-moradia desmarcado (não habilitado neste perfil).');
+  }
+
   const allowGaacta = nextCaps.specialCompensation.gaactaAvailable || Boolean(nextConfig.gaactaRules?.enabled);
   if (!allowGaacta && state.gaactaAtivo) {
     nextState.gaactaAtivo = false;

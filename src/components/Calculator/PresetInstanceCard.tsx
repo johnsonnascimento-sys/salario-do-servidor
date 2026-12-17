@@ -10,7 +10,7 @@ import { PresetCardContent } from './PresetCardContent';
 import { CalculatorCardHeading } from './CalculatorCardHeading';
 import { RubricCardHeading } from './RubricCardHeading';
 import { RubricEditorDialog, type RubricEditorControls } from './RubricEditorDialog';
-import { PresetGrossLine, PresetInstance, MULTI_INSTANCE_PRESETS, roundCurrency } from './dynamicPayrollForm.helpers';
+import { isDiscountPreset, PresetGrossLine, PresetInstance, MULTI_INSTANCE_PRESETS, roundCurrency } from './dynamicPayrollForm.helpers';
 import { buildPresetHelpContent, getPresetHeaderInfo } from './presetInstanceHelp';
 import { CalculatorState, CourtConfig, NightShiftEntry, OvertimeEntry, SubstitutionEntry } from '../../types';
 import { usesCjfOccupationalRule } from '../../services/agency/engine/modules/occupationalPayCalculations';
@@ -121,7 +121,7 @@ export const PresetInstanceCard: React.FC<PresetInstanceCardProps> = ({
     const cardAmount = cardLines.find(line => line.cardAmount && line.cardAmount !== 'net')
         ?? cardLines.find(line => line.cardAmount === 'net');
     const net = cardLines.find(line => line.cardAmount === 'net')?.value;
-    const alimony = instance.presetId === 'pensao';
+    const alimony = isDiscountPreset(instance.presetId);
     const detailLines = alimony && editor ? cardLines.filter(line => line !== cardAmount) : lines;
     const occupational = instance.presetId === 'insalubridade' || instance.presetId === 'periculosidade' || instance.presetId === 'penosidade';
     const calculatedDetailLines = ((editor || ['decimo', 'substituicao', 'ferias', 'diarias'].includes(instance.presetId))
@@ -166,7 +166,7 @@ export const PresetInstanceCard: React.FC<PresetInstanceCardProps> = ({
                 careerBasicSalary={careerBasicSalary}
             />
 
-            {!thirteenthEditing && !vacationEditing && !dailiesEditing && instance.presetId !== 'auxilio_natalidade' && <PresetGrossSummary compact={Boolean(editor) || occupational || ['hora_extra', 'indenizacao_transporte', 'decimo', 'substituicao', 'ferias', 'diarias'].includes(instance.presetId)} lines={summaryLines}>
+            {!thirteenthEditing && !vacationEditing && !dailiesEditing && instance.presetId !== 'auxilio_natalidade' && instance.presetId !== 'plano_saude' && instance.presetId !== 'auxilio_moradia' && <PresetGrossSummary compact={Boolean(editor) || occupational || ['hora_extra', 'indenizacao_transporte', 'decimo', 'substituicao', 'ferias', 'diarias'].includes(instance.presetId)} lines={summaryLines}>
                 {calculationReady && dailiesPeriodReady && instance.presetId === 'diarias' && <DailiesCalculationNotes state={state} config={courtConfig} />}
                 {calculationReady && instance.presetId === 'decimo' && state.pensionMemory?.thirteenth && <SharedPensionSummary memory={state.pensionMemory} rubricas={state.rubricasExtras} scope="thirteenth" embedded />}
             </PresetGrossSummary>}

@@ -12,6 +12,8 @@ import { DangerPayCard } from './cards/DangerPayCard';
 import { HardshipPayCard } from './cards/HardshipPayCard';
 import { GeccCard } from './cards/GeccCard';
 import { BirthAllowanceCard } from './cards/BirthAllowanceCard';
+import { HealthPlanCard } from './cards/HealthPlanCard';
+import { HousingAllowanceCard } from './cards/HousingAllowanceCard';
 import { DailiesCard } from './cards/DailiesCard';
 import { PensaoAlimenticiaCard } from './cards/PensaoAlimenticiaCard';
 import { SimplePresetFields } from './SimplePresetFields';
@@ -112,6 +114,14 @@ export const PresetCardContent: React.FC<PresetCardContentProps> = ({
 
     if (presetId === 'auxilio_natalidade') {
         return <BirthAllowanceCard state={state} update={update} styles={styles} courtConfig={courtConfig} competenciaReferencia={competenciaReferencia} />;
+    }
+
+    if (presetId === 'plano_saude') {
+        return <HealthPlanCard state={state} update={update} styles={styles} courtConfig={courtConfig} competenciaReferencia={competenciaReferencia} />;
+    }
+
+    if (presetId === 'auxilio_moradia') {
+        return <HousingAllowanceCard state={state} update={update} styles={styles} courtConfig={courtConfig} competenciaReferencia={competenciaReferencia} />;
     }
 
     if (presetId === 'ferias') {

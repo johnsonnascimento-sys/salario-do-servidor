@@ -125,6 +125,17 @@ export interface BirthAllowanceCapabilitiesConfig {
   normBadge?: string;
 }
 
+export interface HealthPlanCapabilitiesConfig {
+  normativeProfile?: 'mpu' | 'generic';
+  planName?: string;
+  normBadge?: string;
+}
+
+export interface HousingAllowanceCapabilitiesConfig {
+  normativeProfile?: 'mpu' | 'generic';
+  normBadge?: string;
+}
+
 export interface BenefitsCapabilitiesConfig {
   normativeProfile?: 'stm' | 'cjf' | 'pju_generic' | 'mpu' | 'generic';
   showPjuJointOrdinances?: boolean;
@@ -148,6 +159,8 @@ export interface OrgCapabilities {
   occupationalPay?: OccupationalPayCapabilitiesConfig;
   gecc?: GeccCapabilitiesConfig;
   birthAllowance?: BirthAllowanceCapabilitiesConfig;
+  healthPlan?: HealthPlanCapabilitiesConfig;
+  housingAllowance?: HousingAllowanceCapabilitiesConfig;
   benefits?: BenefitsCapabilitiesConfig;
   personalAdvantages?: PersonalAdvantagesCapabilitiesConfig;
   abateTeto?: AbateTetoCapabilitiesConfig;
@@ -216,6 +229,15 @@ export interface ResolvedOrgCapabilities {
   };
   birthAllowance: {
     normativeProfile: NormativeProfileId;
+    normBadge: string;
+  };
+  healthPlan: {
+    normativeProfile: 'mpu' | 'generic';
+    planName: string;
+    normBadge: string;
+  };
+  housingAllowance: {
+    normativeProfile: 'mpu' | 'generic';
     normBadge: string;
   };
   benefits: {

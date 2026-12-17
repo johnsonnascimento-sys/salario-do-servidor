@@ -6,6 +6,8 @@ import type { OccupationalPayEntry, OccupationalPayInput } from '../../../types/
 import type { GeccEntry } from '../../../types/gecc';
 import type { BenefitValueMode } from '../../config/benefitReference';
 import type { NightShiftEntry } from '../../../types/nightShift';
+import type { HealthPlanInput } from '../../../types/healthPlan';
+import type { HousingAllowanceInput } from '../../../types/housingAllowance';
 /**
  * Interface de Parametros de Calculo da Agencia
  *
@@ -173,6 +175,10 @@ export interface IAgencyCalculationParams extends ICalculationParams {
     transporteIndenizacaoSelecao?: CalendarDaySelection;
     auxilioNatalidadeAtivo?: boolean;
     auxilioNatalidadeQtd?: number;
+    planoSaudeAtivo?: boolean;
+    planoSaudeInput?: HealthPlanInput;
+    auxilioMoradiaAtivo?: boolean;
+    auxilioMoradiaInput?: HousingAllowanceInput;
     baseLicenca: 'auto' | string;
     incluirAbonoLicenca: boolean;
     licencaComposicaoBase?: LicencaComposicaoBase;

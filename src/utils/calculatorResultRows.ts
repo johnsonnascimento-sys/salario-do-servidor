@@ -100,6 +100,7 @@ export function buildCalculatorResultRows(effectiveState: CalculatorState, court
     if (geccRra > 0) rows.push({ label: 'GRATIFICAÇÃO POR ENCARGO DE CURSO OU CONCURSO (RRA)', value: geccRra, type: 'C' });
     if (effectiveState.transporteIndenizacaoValor > 0) rows.push({ label: 'INDENIZAÇÃO DE TRANSPORTE', value: effectiveState.transporteIndenizacaoValor, type: 'C' });
     if (effectiveState.auxilioNatalidade > 0) rows.push({ label: 'AUXÍLIO-NATALIDADE', value: effectiveState.auxilioNatalidade, type: 'C' });
+    if (effectiveState.auxilioMoradia > 0) rows.push({ label: 'AUXÍLIO-MORADIA', value: effectiveState.auxilioMoradia, type: 'C' });
     if (effectiveState.licencaValor > 0) rows.push({ label: 'INDENIZAÇÃO LICENÇA COMPENSATÓRIA — CUMULAÇÃO DE ACERVO', value: effectiveState.licencaValor, type: 'C' });
     if ((effectiveState.licencaBageValor ?? 0) > 0) rows.push({ label: 'INDENIZAÇÃO LICENÇA COMPENSATÓRIA — BAGÉ (RES. 366/2025)', value: effectiveState.licencaBageValor!, type: 'C' });
     if (effectiveState.gaactaValor > 0) rows.push({ label: 'INDENIZAÇÃO- GRAT AT ALTA COMPLEX TEC ADM (GAACTA) - EC', value: effectiveState.gaactaValor, type: 'C' });
@@ -170,7 +171,15 @@ export function buildCalculatorResultRows(effectiveState: CalculatorState, court
     }
     if (effectiveState.auxTransporteDesc > 0) rows.push({ label: 'COTA-PARTE AUXÍLIO-TRANSPORTE', value: effectiveState.auxTransporteDesc, type: 'D' });
     if (effectiveState.emprestimos > 0) rows.push({ label: 'CONSIGNAÇÕES / EMPRÉSTIMOS', value: effectiveState.emprestimos, type: 'D' });
-    if (effectiveState.planoSaude > 0) rows.push({ label: 'PLANO DE SAÚDE', value: effectiveState.planoSaude, type: 'D' });
+    if (effectiveState.planoSaudeValor > 0) {
+        rows.push({
+            label: (effectiveState.healthPlanMemory?.planName || 'PLANO DE SAÚDE').toUpperCase(),
+            value: effectiveState.planoSaudeValor,
+            type: 'D',
+        });
+    } else if (effectiveState.planoSaude > 0) {
+        rows.push({ label: 'PLANO DE SAÚDE', value: effectiveState.planoSaude, type: 'D' });
+    }
     if (effectiveState.pensao > 0) rows.push({ label: 'PENSÃO ALIMENTÍCIA', value: effectiveState.pensao, type: 'D' });
 
     // Marca a origem das linhas de diárias sem confundi-las com rubricas manuais de mesmo nome.

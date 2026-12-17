@@ -173,6 +173,49 @@ BEGIN
 END;
 $mpu_wave3_assert$;
 
+DO $mpu_wave4_assert$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM public.power_config
+    WHERE power_name = 'MPU' AND config_key = 'health_plan_rules' AND valid_to IS NULL
+      AND jsonb_array_length(config_value #> '{versions,0,ageBands}') = 10
+      AND (config_value #>> '{versions,0,guarantorFundMonthly}')::numeric = 9
+      AND (config_value #>> '{versions,0,coparticipationBimonthlyLimitGeneral}')::numeric = 6183
+      AND (config_value #>> '{versions,0,coparticipationBimonthlyLimitSpecial}')::numeric = 30923
+      AND (config_value #>> '{versions,0,monthlyPayrollCap,rate}')::numeric = 0.075
+  ) OR NOT EXISTS (
+    SELECT 1 FROM public.power_config
+    WHERE power_name = 'MPU' AND config_key = 'housing_allowance_rules' AND valid_to IS NULL
+      AND (config_value #>> '{versions,0,rateOnCommissionCargo}')::numeric = 0.25
+      AND config_value #> '{versions,0,hybridEnabled}' = 'true'::jsonb
+  ) THEN
+    RAISE EXCEPTION 'Regras do Plan-Assiste (abril/2026) e Auxílio-Moradia Híbrido da Onda 4 devem estar ativas para o MPU';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM public.org_config
+    WHERE org_slug = 'mpu' AND power_name = 'MPU'
+      AND configuration #> '{health_plan_rules,enabled}' = 'true'::jsonb
+      AND configuration #> '{housing_allowance_rules,enabled}' = 'true'::jsonb
+      AND configuration #>> '{org_capabilities,healthPlan,normativeProfile}' = 'mpu'
+      AND configuration #>> '{org_capabilities,housingAllowance,normativeProfile}' = 'mpu'
+  ) OR (
+    SELECT count(*) FROM public.normative_acts
+    WHERE (
+      (lower(btrim(document->>'issuer')) = 'plan-assiste / mpu' AND document->>'number' IN ('47', '49') AND document->>'year' = '2026')
+      OR (lower(btrim(document->>'issuer')) = 'pgr/mpu' AND document->>'number' = '7' AND document->>'year' = '2025')
+      OR (lower(btrim(document->>'issuer')) = 'pgr/mpu' AND document->>'number' = '653' AND document->>'year' = '2013')
+    )
+    AND EXISTS (
+      SELECT 1 FROM jsonb_array_elements(document->'applications') app
+      WHERE app->>'org' = 'mpu' AND app->>'status' = 'implemented'
+    )
+  ) <> 4 THEN
+    RAISE EXCEPTION 'Habilitação de Onda 4 do MPU (org_config, capabilities e normas NCs 47/49 e Portarias 653/2013 e 7/2025) deve estar refletida no banco';
+  END IF;
+END;
+$mpu_wave4_assert$;
+
 INSERT INTO public.global_config (config_key, config_value, valid_from)
 VALUES ('baseline_install_test', '{}', '2000-01-01');
 SET LOCAL ROLE authenticated;

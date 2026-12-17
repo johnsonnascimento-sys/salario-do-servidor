@@ -42,6 +42,8 @@ import { resolveEffectiveConstitutionalCeiling } from '../../config/constitution
 import { calculateOccupationalPayEntries } from './modules/occupationalPayCalculations';
 import { calculateGecc } from './modules/geccCalculations';
 import { calculateBirthAllowance } from './modules/birthAllowanceCalculations';
+import { calculateHealthPlan } from './modules/healthPlanCalculations';
+import { calculateHousingAllowance } from './modules/housingAllowanceCalculations';
 import { toCurrencyCents } from '../../../utils/calculations';
 
 const sumPostedCents = (values: Array<number | undefined>) =>
@@ -135,6 +137,14 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
         if (birthAllowance.status === 'pending') {
             return { netSalary: 0, totalDeductions: 0, totalBenefits: 0, breakdown: { birthAllowanceMemory: birthAllowance, auxilioNatalidade: 0 } };
         }
+        const healthPlan = calculateHealthPlan(params);
+        if (healthPlan.status === 'pending') {
+            return { netSalary: 0, totalDeductions: 0, totalBenefits: 0, breakdown: { healthPlanMemory: healthPlan, planoSaudeValor: 0 } };
+        }
+        const housingAllowance = calculateHousingAllowance(params);
+        if (housingAllowance.status === 'pending') {
+            return { netSalary: 0, totalDeductions: 0, totalBenefits: 0, breakdown: { housingAllowanceMemory: housingAllowance, auxilioMoradia: 0 } };
+        }
         // 1. Calcular Base Salarial (agora async)
         const baseComponents = await resolveBase();
         const base = sumBaseComponents(baseComponents);
@@ -198,13 +208,17 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
             abateTeto.components = [...(abateTeto.components ?? []), { code: 'auxilio_natalidade', label: 'Auxílio-Natalidade',
                 amount: birthAllowance.amount, kind: 'excluded', provision: birthAllowance.ruleSource }];
         }
+        if (abateTeto?.status === 'ready' && housingAllowance.amount > 0) {
+            abateTeto.components = [...(abateTeto.components ?? []), { code: 'auxilio_moradia', label: 'Auxílio-Moradia',
+                amount: housingAllowance.amount, kind: 'excluded', provision: housingAllowance.ruleSource }];
+        }
         if (abateTeto?.status === 'pending') {
             return { netSalary: 0, totalDeductions: 0, totalBenefits: 0, breakdown: { abateTeto } };
         }
         // 5. Calcular Totais
         const totalGross = base + abonoPerm + benefits.auxAlimentacao + benefits.auxPreEscolar +
             benefits.auxTransporte + vacation.value + thirteenth.gratNatalinaTotal + overtime.heTotal + nightShift.total +
-            substitution.total + dailies.valor + compensatoryLeave + gaactaResult.valor + rubricasTotals.creditos + transportIndemnity.amount + gecc.amount + birthAllowance.amount + occupationalPays.reduce((sum, pay) => sum + pay.amount, 0);
+            substitution.total + dailies.valor + compensatoryLeave + gaactaResult.valor + rubricasTotals.creditos + transportIndemnity.amount + gecc.amount + birthAllowance.amount + housingAllowance.amount + occupationalPays.reduce((sum, pay) => sum + pay.amount, 0);
 
         const occupationalCurrentPays = occupationalPays.filter(pay => pay.months.some(month => month.competence === pay.competence));
         if (occupationalCurrentPays.length && abateTeto?.status !== 'ready' && params.agencyConfig?.pjuOccupationalCeiling) {
@@ -245,13 +259,14 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
             ...deductions.nightShiftCalculatedEntries.map(entry => entry.valorBruto),
             ...deductions.substitutionCalculatedEntries.map(entry => entry.total),
             leaves.historical, leaves.bage, gaactaResult.valor, transportIndemnity.amount,
-            deductions.geccMemory?.mensalAmount ?? gecc.amount, deductions.geccMemory?.eaAmount, birthAllowance.amount,
+            deductions.geccMemory?.mensalAmount ?? gecc.amount, deductions.geccMemory?.eaAmount, birthAllowance.amount, housingAllowance.amount,
             ...occupationalPays.map(pay => pay.amount),
             ...(params.rubricasExtras ?? []).filter(row => row.tipo === 'C').map(row => row.valor),
         ]);
         const debits = sumPostedCents([
             deductions.pss, deductions.inss, deductions.pssEA, deductions.funpresp, deductions.funprespEA,
             deductions.irrf, deductions.irEA, abateTeto?.amount, benefits.auxTransporteDebito,
+            healthPlan.payrollDiscount,
             params.discounts, params.otherDeductions, vacation.irFerias, vacation.descontoAntecipacao, vacation.originWithholding,
             thirteenth.pss13, thirteenth.inss13, thirteenth.funpresp13, thirteenth.ir13,
             ...(ledger ? (ledger.secondSelected ? advances : []) : [thirteenth.primeiraParcelaDesconto]),
@@ -264,7 +279,7 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
             totalGross: credits / 100,
             totalDeductions: debits / 100,
             totalBenefits: benefits.auxAlimentacao + benefits.auxPreEscolar +
-                benefits.auxTransporte + dailies.valor + compensatoryLeave + gaactaResult.valor + transportIndemnity.amount + birthAllowance.amount,
+                benefits.auxTransporte + dailies.valor + compensatoryLeave + gaactaResult.valor + transportIndemnity.amount + birthAllowance.amount + housingAllowance.amount,
             pensionMemory: params.commissionProfile ? undefined : { mensal: deductions.pensionMemory, thirteenth: thirteenth.pensionMemory,
                 retroativos: deductions.pensionRetroMemory },
             breakdown: {
@@ -274,6 +289,10 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
                 geccMemory: deductions.geccMemory,
                 auxilioNatalidade: birthAllowance.amount,
                 birthAllowanceMemory: birthAllowance,
+                planoSaudeValor: healthPlan.payrollDiscount,
+                healthPlanMemory: healthPlan,
+                auxilioMoradia: housingAllowance.amount,
+                housingAllowanceMemory: housingAllowance,
                 abateTeto,
                 // Componentes Base Individuais
                 vencimento: postedAmount(baseComponents.vencimento),

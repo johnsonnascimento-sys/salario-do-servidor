@@ -5,6 +5,7 @@ import { buildPensionAuditRows } from '../utils/pensionExport';
 import { abateTetoAuditRows } from '../utils/abateTetoPresentation';
 import { occupationalPayAuditRows } from '../utils/occupationalPayPresentation';
 import { commissionAuditRows } from '../utils/commissionPresentation';
+import { healthPlanAuditRows, housingAllowanceAuditRows } from '../utils/healthAndHousingExport';
 import { saveAs } from 'file-saver';
 import { jsPDF } from 'jspdf';
 import { autoTable } from 'jspdf-autotable';
@@ -258,6 +259,20 @@ export const exportToPDF = (
         autoTable(doc, { head: [['Campo', 'Valor']], body: birthAllowanceRows,
             startY: 24, theme: 'grid', styles: { fontSize: 8 }, margin: { bottom: 20 } });
     }
+    const housingRows = housingAllowanceAuditRows(state);
+    if (housingRows.length) {
+        doc.addPage(); doc.setFontSize(12); doc.setTextColor(0);
+        doc.text('Memória do Auxílio-Moradia', 14, 18);
+        autoTable(doc, { head: [['Campo', 'Valor']], body: housingRows,
+            startY: 24, theme: 'grid', styles: { fontSize: 8 }, margin: { bottom: 20 } });
+    }
+    const healthPlanRows = healthPlanAuditRows(state);
+    if (healthPlanRows.length) {
+        doc.addPage(); doc.setFontSize(12); doc.setTextColor(0);
+        doc.text(`Memória do ${state.healthPlanMemory?.planName || 'Plano de Saúde'}`, 14, 18);
+        autoTable(doc, { head: [['Campo', 'Valor']], body: healthPlanRows,
+            startY: 24, theme: 'grid', styles: { fontSize: 8 }, margin: { bottom: 20 } });
+    }
     const thirteenthRows = thirteenthAuditRows(state);
     if (thirteenthRows.length > 0) {
         doc.addPage(); doc.setFontSize(12); doc.setTextColor(0);
@@ -383,6 +398,14 @@ export const exportToExcel = (
     const birthAllowanceRows = birthAllowanceAuditRows(state);
     if (birthAllowanceRows.length) {
         sheets.push({ name: 'Memória Auxílio-Natalidade', rows: [['Campo', 'Valor'], ...birthAllowanceRows], colWidths: [45, 75] });
+    }
+    const housingRows = housingAllowanceAuditRows(state);
+    if (housingRows.length) {
+        sheets.push({ name: 'Memória Auxílio-Moradia', rows: [['Campo', 'Valor'], ...housingRows], colWidths: [45, 75] });
+    }
+    const healthPlanRows = healthPlanAuditRows(state);
+    if (healthPlanRows.length) {
+        sheets.push({ name: 'Memória Plano de Saúde', rows: [['Campo', 'Valor'], ...healthPlanRows], colWidths: [45, 75] });
     }
     const thirteenthRows = thirteenthAuditRows(state);
     if (thirteenthRows.length > 0) {

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CalculatorState } from '../../../types';
 import type { OccupationalPayEntry } from '../../../types/occupationalPay';
+import { DEFAULT_HEALTH_PLAN_INPUT, DEFAULT_HOUSING_ALLOWANCE_INPUT } from '../../../utils/healthAndHousingState';
 import {
     MULTI_INSTANCE_PRESETS,
     PREDEFINED_OPTIONS,
@@ -29,6 +30,8 @@ interface UseDynamicPresetInstancesParams {
     functionKeys: string[];
     transportIndemnityEnabled: boolean;
     birthAllowanceEnabled?: boolean;
+    healthPlanEnabled?: boolean;
+    housingAllowanceEnabled?: boolean;
     dailiesEnabled?: boolean;
     geccEnabled?: boolean;
     dangerPayEnabled?: boolean;
@@ -44,6 +47,8 @@ export const useDynamicPresetInstances = ({
     functionKeys,
     transportIndemnityEnabled,
     birthAllowanceEnabled = false,
+    healthPlanEnabled = false,
+    housingAllowanceEnabled = false,
     dailiesEnabled = true,
     geccEnabled = true,
     dangerPayEnabled = false,
@@ -63,6 +68,8 @@ export const useDynamicPresetInstances = ({
     const availablePresets = PREDEFINED_OPTIONS.filter(
         option => (option.id !== 'indenizacao_transporte' || transportIndemnityEnabled) &&
             (option.id !== 'auxilio_natalidade' || birthAllowanceEnabled) &&
+            (option.id !== 'plano_saude' || healthPlanEnabled) &&
+            (option.id !== 'auxilio_moradia' || housingAllowanceEnabled) &&
             (option.id !== 'diarias' || dailiesEnabled) &&
             (option.id !== 'gecc' || geccEnabled) &&
             (option.id !== 'periculosidade' || dangerPayEnabled) &&
@@ -76,7 +83,7 @@ export const useDynamicPresetInstances = ({
         if (!availablePresets.some(option => option.id === selectedPreset)) {
             setSelectedPreset(availablePresets[0]?.id || '');
         }
-    }, [enabledPresets, transportIndemnityEnabled, birthAllowanceEnabled, dailiesEnabled, geccEnabled, dangerPayEnabled, hardshipPayEnabled, nightShiftEnabled, selectedPreset]);
+    }, [enabledPresets, transportIndemnityEnabled, birthAllowanceEnabled, healthPlanEnabled, housingAllowanceEnabled, dailiesEnabled, geccEnabled, dangerPayEnabled, hardshipPayEnabled, nightShiftEnabled, selectedPreset]);
 
     useEffect(() => {
         setEnabledPresets(prev => {
@@ -85,13 +92,15 @@ export const useDynamicPresetInstances = ({
                 (item.presetId !== 'gecc' || geccEnabled) &&
                 (item.presetId !== 'indenizacao_transporte' || transportIndemnityEnabled) &&
                 (item.presetId !== 'auxilio_natalidade' || birthAllowanceEnabled) &&
+                (item.presetId !== 'plano_saude' || healthPlanEnabled) &&
+                (item.presetId !== 'auxilio_moradia' || housingAllowanceEnabled) &&
                 (item.presetId !== 'periculosidade' || dangerPayEnabled) &&
                 (item.presetId !== 'penosidade' || hardshipPayEnabled) &&
                 (item.presetId !== 'adicional_noturno' || nightShiftEnabled)
             );
             return filtered.length === prev.length ? prev : filtered;
         });
-    }, [dailiesEnabled, geccEnabled, transportIndemnityEnabled, birthAllowanceEnabled, dangerPayEnabled, hardshipPayEnabled, nightShiftEnabled]);
+    }, [dailiesEnabled, geccEnabled, transportIndemnityEnabled, birthAllowanceEnabled, healthPlanEnabled, housingAllowanceEnabled, dangerPayEnabled, hardshipPayEnabled, nightShiftEnabled]);
 
     usePresetEntrySync({ state, enabledPresets, setEnabledPresets, update });
 
@@ -112,6 +121,8 @@ export const useDynamicPresetInstances = ({
         if (!preset || !isCatalogPreset(preset)) return;
         if (preset === 'indenizacao_transporte' && !transportIndemnityEnabled) return;
         if (preset === 'auxilio_natalidade' && !birthAllowanceEnabled) return;
+        if (preset === 'plano_saude' && !healthPlanEnabled) return;
+        if (preset === 'auxilio_moradia' && !housingAllowanceEnabled) return;
         if (preset === 'diarias' && !dailiesEnabled) return;
         if (preset === 'gecc' && !geccEnabled) return;
         if (preset === 'periculosidade' && !dangerPayEnabled) return;
@@ -186,6 +197,14 @@ export const useDynamicPresetInstances = ({
         if (preset === 'auxilio_natalidade') {
             update('auxilioNatalidadeAtivo', true);
             update('auxilioNatalidadeQtd', Math.max(1, Math.floor(Number(state.auxilioNatalidadeQtd) || 1)));
+        }
+        if (preset === 'plano_saude') {
+            update('planoSaudeAtivo', true);
+            if (!state.planoSaudeInput) update('planoSaudeInput', { ...DEFAULT_HEALTH_PLAN_INPUT, dependentesPorFaixa: {}, especiaisPorFaixa: {} });
+        }
+        if (preset === 'auxilio_moradia') {
+            update('auxilioMoradiaAtivo', true);
+            if (!state.auxilioMoradiaInput) update('auxilioMoradiaInput', { ...DEFAULT_HOUSING_ALLOWANCE_INPUT });
         }
         if (preset === 'pensao') {
             update('pensaoAlimenticiaAtiva', true);

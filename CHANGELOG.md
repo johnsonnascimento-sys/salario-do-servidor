@@ -1,3 +1,14 @@
+## Onda 4 MPU — Plan-Assiste (abril/2026) e Auxílio-Moradia Híbrido — 17/12/2026
+
+- **Plan-Assiste (vigência `01/04/2026`, Boletim de Serviço do MPU de 08/04/2026 — Normas Complementares nº 47 e nº 49/2026):**
+  - Implementado o módulo genérico e data-driven de plano de saúde (`healthPlanCalculations.ts`, `HealthPlanCard.tsx`, `power_config('MPU', 'health_plan_rules')`, `org_config('mpu')`), com as 10 faixas etárias oficiais (`00–18` a `59 ou +`) para titular, dependentes e beneficiários especiais, **Fundo Garantidor de Cobertura** (`R$ 9,00` mensais por titular, **NC nº 49/2026**), referência aos **limites individuais bimestrais de coparticipação** (`R$ 6.183,00` geral e `R$ 30.923,00` beneficiários especificados desde `05/2026`, **NC nº 47/2026**) e aplicação do **teto mensal de desconto em folha** de `7,5%` da remuneração do Analista C-13 (`R$ 1.672,59` em `04–06/2026` e `R$ 1.806,39` a partir de `07/2026`).
+  - Integrado na etapa **Descontos** (`plano_saude`), na apuração do líquido do `AgencyCalculationEngine` (sem dedução de IRRF, PSS, INSS ou Funpresp), na restauração de holerite (`calculatorState.ts`) e nas exportações PDF/Excel (`healthAndHousingExport.ts`).
+- **Auxílio-Moradia Híbrido e Integral (`02/2025`+, Lei nº 8.112/1990, arts. 60-A a 60-E; Portaria PGR/MPU nº 653/2013; Portaria PGR/MPU nº 7/2025, Anexo I):**
+  - Implementado o módulo data-driven de auxílio-moradia (`housingAllowanceCalculations.ts`, `HousingAllowanceCard.tsx`, `power_config('MPU', 'housing_allowance_rules')`, `org_config('mpu')`), com suporte às modalidades **integral** (`max(25% do valor integral do CC, R$ 1.800,00)`) e **híbrida** (`dias presenciais × 25% do valor integral do cargo ÷ dias úteis no mês`, **Portaria PGR/MPU nº 7/2025, Anexo I**), sempre sobre o valor **integral (100%)** do cargo elegível (`CC-4` a `CC-7` e `CNE`) e limitado ao comprovante de aluguel ou nota fiscal de hospedagem.
+  - Verba classificada como indenizatória (isenta de IR, PSS/INSS, Funpresp e excluída do teto remuneratório constitucional), com alertas de vedação de acumulação e requisitos documentais.
+- **Banco de dados, módulos e `/admin/normas`:**
+  - Aplicada a migration incremental `supabase/migrations/20261216220000_mpu_wave4_health_and_housing_allowance.sql` no projeto `govzmfpwrbsmqgzjtfmt`, atualizado `supabase/catalogs/mpu/mpu.json`, `supabase/tests/baseline_install.sql`, registrados os módulos `src/docs/modulos/plano_saude.json` e `src/docs/modulos/auxilio_moradia.json`, criadas as regras canônicas `src/docs/regras/PLANO_SAUDE.md` e `src/docs/regras/AUXILIO_MORADIA.md`, e cadastradas as fichas da **NC nº 47/2026**, **NC nº 49/2026**, **Portaria PGR/MPU nº 653/2013**, **Portaria PGR/MPU nº 7/2025** e vínculo da **Lei nº 8.112/1990** em `/admin/normas`.
+
 ## Onda 3 MPU — Perfis de Comissão (CC/CNE sem Vínculo), Cedidos e Opção de 65% — 16/12/2026
 
 - **Perfis de vínculo funcional e tabelas integrais (`02/2025`+):**

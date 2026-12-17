@@ -6,6 +6,7 @@ import { CalculatorState, CourtConfig } from '../../types';
 import { formatCalendarRanges } from '../../utils/calendarDaySelection';
 import { buildOvertimeGrossLines } from './presetGrossLinesOvertime';
 import { buildDailiesGrossLines } from './presetGrossLinesDailies';
+import { buildHealthPlanGrossLines, buildHousingAllowanceGrossLines } from './presetGrossLinesBenefits';
 import {
     buildCardTaxSummary,
     PresetGrossLine,
@@ -379,6 +380,10 @@ export const buildPresetGrossLines = ({
             );
             return lines;
         }
+        case 'plano_saude':
+            return buildHealthPlanGrossLines(state);
+        case 'auxilio_moradia':
+            return buildHousingAllowanceGrossLines(state);
         case 'diarias':
             return buildDailiesGrossLines(state, courtConfig);
         case 'gaacta': {

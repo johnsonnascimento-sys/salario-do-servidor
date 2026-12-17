@@ -105,6 +105,16 @@ export const getPresetHeaderInfo = (
         title: 'Auxílio-Natalidade',
         normBadge: caps.birthAllowance.normBadge,
       };
+    case 'plano_saude':
+      return {
+        title: caps.healthPlan.planName,
+        normBadge: caps.healthPlan.normBadge,
+      };
+    case 'auxilio_moradia':
+      return {
+        title: 'Auxílio-Moradia',
+        normBadge: caps.housingAllowance.normBadge,
+      };
     case 'indenizacao_transporte':
       return {
         title: 'Indenização de Transporte',
@@ -192,6 +202,26 @@ export const buildPresetHelpContent = (
           </>
         ) : presetId === 'gecc' ? (
           <p className="mt-2">A GECC remunera atividades eventuais de curso ou concurso conforme o regulamento vigente para o órgão, integrando a base do IR sem incidência previdenciária.</p>
+        ) : presetId === 'plano_saude' ? (
+          caps.healthPlan.normativeProfile === 'mpu' ? (
+            <>
+              <span className="mt-2 block">Mensalidades por faixa etária vigentes a partir de 01/04/2026 conforme as Normas Complementares nº 47 e nº 49/2026 (<a className="underline" href="https://transparencia.mpf.mp.br/conteudo/diarios-e-boletins/boletim-de-servico-do-mpu-extras/2026/boletim-de-servico-do-mpu-extras_2026_04_1s.pdf/at_download/file" target="_blank" rel="noreferrer">Boletim de Serviço MPU de 08/04/2026</a>), acrescidas do Fundo Garantidor de Cobertura de R$ 9,00 mensais por titular.</span>
+              <span className="mt-2 block">O desconto em folha observa o teto mensal de 7,5% da remuneração do Analista C-13 (R$ 1.806,39 a partir de julho/2026; R$ 1.672,59 de abril a junho/2026). Desde maio/2026, vigoram limites individuais bimestrais de coparticipação de R$ 6.183,00 (regra geral) e R$ 30.923,00 (beneficiários especificados).</span>
+              <span className="mt-2 block">O desconto do plano reduz o líquido a receber e não deduz da base mensal de IRRF, PSS, INSS nem Funpresp.</span>
+            </>
+          ) : (
+            <p className="mt-2">Apuração mensal por faixa etária, dependentes, beneficiários especiais, fundo garantidor e teto em folha conforme regulamento vigente do órgão.</p>
+          )
+        ) : presetId === 'auxilio_moradia' ? (
+          caps.housingAllowance.normativeProfile === 'mpu' ? (
+            <>
+              <span className="mt-2 block">Ressarcimento de despesas comprovadas com aluguel ou hospedagem para ocupante de cargo em comissão elegível (CC-4 a CC-7 e CNE) deslocado da localidade de domicílio, até o limite mensal de 25% do valor integral do cargo (arts. 60-A a 60-E da Lei nº 8.112/1990 e Portaria PGR/MPU nº 653/2013).</span>
+              <span className="mt-2 block">No regime híbrido (<a className="underline" href="https://basedeconhecimento.cgu.gov.br/bitstreams/af94fdb5-2a24-4426-abab-78135f985574/download" target="_blank" rel="noreferrer">Portaria PGR/MPU nº 7/2025, Anexo I</a>), o teto é proporcional: dias presenciais × (25% do valor integral do cargo) ÷ dias úteis no mês, sempre limitado ao valor da nota fiscal de hospedagem ou recibo.</span>
+              <span className="mt-2 block">Verba indenizatória isenta de IR, sem contribuição previdenciária (PSS/INSS/Funpresp) e excluída do teto remuneratório constitucional.</span>
+            </>
+          ) : (
+            <p className="mt-2">Ressarcimento de despesa comprovada de moradia nos termos dos arts. 60-A a 60-E da Lei nº 8.112/1990 e regulamento do órgão.</p>
+          )
         ) : presetId === 'auxilio_natalidade' ? (
           caps.birthAllowance.normativeProfile === 'cjf' ? (
             <>
