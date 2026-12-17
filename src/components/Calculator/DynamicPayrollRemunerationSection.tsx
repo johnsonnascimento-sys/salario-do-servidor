@@ -122,7 +122,7 @@ export const DynamicPayrollRemunerationSection: React.FC<DynamicPayrollRemunerat
             id="remuneracao"
             tabIndex={-1}
             className="scroll-mt-24"
-            hidden={step !== CALCULATOR_STEP.basic && step !== CALCULATOR_STEP.qualification && step !== CALCULATOR_STEP.pension && step !== CALCULATOR_STEP.incomeTax}
+            hidden={step !== CALCULATOR_STEP.basic && step !== CALCULATOR_STEP.qualification && step !== CALCULATOR_STEP.specialCompensation && step !== CALCULATOR_STEP.pension && step !== CALCULATOR_STEP.incomeTax}
         >
             <div hidden={step !== CALCULATOR_STEP.basic} className="space-y-5">
                 <DynamicPayrollBaseSection

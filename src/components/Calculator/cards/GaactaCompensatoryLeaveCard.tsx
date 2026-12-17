@@ -59,13 +59,17 @@ export function GaactaCompensatoryLeaveCard(props: Props) {
         incluirAbonoLicenca: bage?.incluirAbono ?? false, licencaComposicaoBase: bage?.composicaoBase,
         licencaDiasElegiveis: bage?.diasElegiveis, licencaResidenciaConfirmada: bage?.residenciaConfirmada,
         licencaComplementoBase: undefined, licencaValor: state.licencaBageValor ?? 0 };
-    const scCaps = resolveOrgCapabilities(courtConfig).specialCompensation;
+    const orgCaps = resolveOrgCapabilities(courtConfig);
+    const scCaps = orgCaps.specialCompensation;
     const showBage = Boolean(bage) ||
         scCaps.localCompensatoryLeaveId === 'lotacao_bage' ||
         courtConfig.compensatoryLeaveRules?.versions.some(rule => rule.id === 'lotacao_bage');
     const showGaacta = scCaps.gaactaAvailable || Boolean(courtConfig.gaactaRules?.enabled) || Boolean(state.gaactaAtivo);
     const showHistoricalLicense = scCaps.historicalLicenseAvailable || (state.licencaDias > 0);
     if (!showGaacta && !showHistoricalLicense && !showBage) {
+        if (orgCaps.career.normativeProfile === 'mpu') {
+            return null;
+        }
         return (
             <section className={props.styles.formSection} aria-label="Gratificações e licenças específicas">
                 <h4 className={props.styles.innerBoxTitle}>Gratificações e licenças específicas de tribunal</h4>
