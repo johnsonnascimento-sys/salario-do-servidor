@@ -225,11 +225,11 @@ export const PresetControlsSection: React.FC<PresetControlsSectionProps> = ({
                         close();
                     }
                 }}
-                className="m-0 h-screen max-h-none w-full max-w-none overflow-hidden bg-white p-0
+                className="m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-white p-0
                     text-neutral-900 backdrop:bg-brand-ink/60 dark:bg-neutral-900 dark:text-neutral-100
                     lg:m-auto lg:h-auto lg:max-h-[85vh] lg:w-11/12 lg:max-w-2xl lg:rounded-2xl
                     lg:border lg:border-neutral-200 lg:shadow-2xl lg:dark:border-neutral-800">
-                <div className="flex max-h-screen flex-col lg:max-h-[85vh]">
+                <div className="flex h-full max-h-dvh flex-col lg:h-auto lg:max-h-[85vh]">
                     <header
                         className="shrink-0 bg-brand-ink text-white dark:bg-neutral-950"
                         style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}
@@ -320,7 +320,7 @@ export const PresetControlsSection: React.FC<PresetControlsSectionProps> = ({
                                 Nenhuma rubrica encontrada.
                             </p>
                         )}
-                        <div className="border-t border-neutral-200 pt-4 dark:border-neutral-800">
+                        <div className="border-t border-neutral-200 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] dark:border-neutral-800 lg:pb-0">
                             <button type="button" onClick={addManual}
                                 className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-brand-blue/40 bg-brand-blue/5 px-4 py-2.5 text-body-sm font-semibold text-brand-blue transition-colors hover:bg-brand-blue hover:text-white dark:border-brand-sky/40 dark:bg-brand-sky/10 dark:text-brand-sky dark:hover:bg-brand-sky dark:hover:text-brand-ink">
                                 <Plus className="h-4 w-4" aria-hidden="true" />{addLabel} avulso
