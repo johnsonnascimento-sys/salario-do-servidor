@@ -71,11 +71,11 @@ export const HealthPlanDependentsSection: React.FC<Props> = ({
             const specQty = input.especiaisPorFaixa[band.id] ?? 0;
             return (
               <div key={band.id} className="grid grid-cols-1 gap-3 p-3 sm:grid-cols-[minmax(90px,1fr)_auto_auto] sm:items-center">
-                <div className="text-body-xs font-semibold text-brand-ink dark:text-white">
+                <div className="whitespace-nowrap text-body-xs font-semibold text-brand-ink dark:text-white">
                   {band.label} anos
                 </div>
 
-                <div className="flex items-center justify-between gap-2 sm:justify-start">
+                <div className="flex min-w-0 items-center justify-between gap-2 sm:justify-start">
                   <span className="text-body-xs text-neutral-600 dark:text-neutral-300">
                     Dep. ({formatCurrency(band.holderAndDependent)})
                   </span>
@@ -103,7 +103,7 @@ export const HealthPlanDependentsSection: React.FC<Props> = ({
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 sm:justify-start">
+                <div className="flex min-w-0 items-center justify-between gap-2 sm:justify-start">
                   <span className="text-body-xs text-neutral-600 dark:text-neutral-300">
                     Esp. ({formatCurrency(band.specialBeneficiary)})
                   </span>
@@ -210,11 +210,12 @@ export const HealthPlanDependentsSection: React.FC<Props> = ({
             rate: number | undefined,
             onStep: (delta: number) => void,
           ) => (
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-body-xs text-neutral-600 dark:text-neutral-300">
-                {roleLabel} ({rate !== undefined ? formatCurrency(rate) : '—'})
+            <div className="flex min-w-0 items-center justify-between gap-2 md:flex-col md:items-start md:gap-1.5">
+              <span className="text-body-xs leading-snug text-neutral-600 dark:text-neutral-300">
+                <span className="font-medium text-brand-ink dark:text-neutral-100">{roleLabel}</span>{' '}
+                <span className="whitespace-nowrap">({rate !== undefined ? formatCurrency(rate) : '—'})</span>
               </span>
-              <div className="flex items-center gap-1">
+              <div className="flex shrink-0 items-center gap-1">
                 <button
                   type="button"
                   aria-label={`Remover ${ariaPrefix} ${currentTier.label} ${band.label}`}
@@ -241,8 +242,8 @@ export const HealthPlanDependentsSection: React.FC<Props> = ({
           );
 
           return (
-            <div key={band.id} className="grid grid-cols-1 gap-2.5 p-3 lg:grid-cols-[88px_1fr_1fr_1fr] lg:items-center">
-              <div className="text-body-xs font-semibold text-brand-ink dark:text-white">
+            <div key={band.id} className="grid grid-cols-1 gap-3 p-3 md:grid-cols-[84px_repeat(3,minmax(0,1fr))] md:items-center">
+              <div className="whitespace-nowrap text-body-xs font-semibold text-brand-ink dark:text-white">
                 {band.label} anos
               </div>
               {renderStepper('Direto', 'dependente direto', directQty, directRate, (d) =>
