@@ -213,7 +213,7 @@ export const buildPresetHelpContent = (
           caps.healthPlan.normativeProfile === 'mpu' ? (
             <>
               <span className="mt-2 block">Mensalidades por faixa etária vigentes a partir de 01/04/2026 conforme as Normas Complementares nº 47 e nº 49/2026 (<a className="underline" href="https://transparencia.mpf.mp.br/conteudo/diarios-e-boletins/boletim-de-servico-do-mpu-extras/2026/boletim-de-servico-do-mpu-extras_2026_04_1s.pdf/at_download/file" target="_blank" rel="noreferrer">Boletim de Serviço MPU de 08/04/2026</a>), acrescidas do Fundo Garantidor de Cobertura de R$ 9,00 mensais por titular.</span>
-              <span className="mt-2 block">O desconto em folha observa o teto mensal de 7,5% da remuneração do Analista C-13 (R$ 1.806,39 a partir de julho/2026; R$ 1.672,59 de abril a junho/2026). Desde maio/2026, vigoram limites individuais bimestrais de coparticipação de R$ 6.183,00 (regra geral) e R$ 30.923,00 (beneficiários especificados).</span>
+              <span className="mt-2 block">A consignação mensal limita a coparticipação pelo valor da remuneração líquida do titular, conforme o <a className="underline" href="https://planassiste.mpu.mp.br/o-plan-assiste/normas/normas-cpmplementares/Norma_Complementar_34_Compliada2026.pdf" target="_blank" rel="noreferrer">art. 8º da Norma Complementar nº 34/2023</a>. O limite bimestral é individual e segue o mês do atendimento. A tabela de contribuições e o Fundo Garantidor são cobrados separadamente.</span>
               <span className="mt-2 block">O desconto do plano reduz o líquido a receber e não deduz da base mensal de IRRF, PSS, INSS nem Funpresp.</span>
             </>
           ) : (
@@ -351,8 +351,8 @@ export const buildPresetHelpContent = (
               </>
             ) : caps.occupationalPay.dangerPayNormativeProfile === 'mpu' ? (
               <>
-                <p>O adicional corresponde a 10% sobre o vencimento básico do cargo efetivo em Dados básicos (art. 12, II e § 3º, da Lei nº 8.270/1991), mediante laudo técnico pericial e ato de concessão.</p>
-                <p>Insalubridade, periculosidade, irradiação ionizante e raios X são inacumuláveis na mesma competência (art. 68, §§ 1º e 2º, da Lei nº 8.112/1990): se houver direito a mais de um, lance somente o adicional escolhido. Submete-se ao teto remuneratório constitucional (Resolução CNMP nº 10/2006, art. 4º) e não se incorpora aos proventos.</p>
+                <p>O adicional é calculado sobre o vencimento básico do cargo efetivo (art. 12, II e § 3º, da Lei nº 8.270/1991), mediante laudo técnico pericial e ato de concessão.</p>
+                <p>Se houver direito a insalubridade e periculosidade, escolha uma delas (art. 68, § 1º, da Lei nº 8.112/1990). Outras combinações na mesma competência exigem conferência do ato de concessão. O adicional entra na apuração do teto remuneratório (Resolução CNMP nº 10/2006, art. 4º).</p>
               </>
             ) : (
               <>
@@ -373,8 +373,8 @@ export const buildPresetHelpContent = (
               </>
             ) : caps.occupationalPay.ionizingRadiationEnabled ? (
               <>
-                <p>Informe a modalidade reconhecida em laudo técnico e ato de concessão: Insalubridade (5%, 10% ou 20%), Irradiação ionizante (5%, 10% ou 20% — Decreto nº 877/1993 c/c art. 12, § 1º, da Lei nº 8.270/1991) ou Trabalhos com raios X ou substâncias radioativas (10% — art. 12, § 2º, da Lei nº 8.270/1991), sobre o vencimento básico do cargo efetivo.</p>
-                <p>Insalubridade, periculosidade, irradiação ionizante e raios X são inacumuláveis na mesma competência (art. 68, § 1º, da Lei nº 8.112/1990): lance apenas o adicional escolhido. Sujeita-se ao teto remuneratório (Resolução CNMP nº 10/2006, art. 4º).</p>
+                <p>Informe a modalidade reconhecida em laudo técnico e ato de concessão. O cálculo usa o percentual da competência sobre o vencimento básico do cargo efetivo (art. 12 da Lei nº 8.270/1991 e Decreto nº 877/1993).</p>
+                <p>Se houver direito a insalubridade e periculosidade, escolha uma delas (art. 68, § 1º, da Lei nº 8.112/1990). Combinações com irradiação ionizante ou raios X exigem conferência do ato de concessão. A parcela entra na apuração do teto remuneratório (Resolução CNMP nº 10/2006, art. 4º).</p>
               </>
             ) : (
               <p>Se também tiver direito à periculosidade, lance só o adicional escolhido.</p>

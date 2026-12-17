@@ -145,6 +145,7 @@ export interface BenefitsCapabilitiesConfig {
   normativeProfile?: 'stm' | 'cjf' | 'pju_generic' | 'mpu' | 'generic';
   showPjuJointOrdinances?: boolean;
   proportionalFoodLabelTag?: string;
+  transportByAttendanceFrom?: string;
 }
 
 export interface PersonalAdvantagesCapabilitiesConfig {
@@ -249,6 +250,7 @@ export interface ResolvedOrgCapabilities {
     normativeProfile: 'stm' | 'cjf' | 'pju_generic' | 'mpu' | 'generic';
     showPjuJointOrdinances: boolean;
     proportionalFoodLabelTag: string;
+    transportByAttendanceFrom?: string;
   };
   personalAdvantages: {
     atsHelpVariant?: 'jmu-cjf';

@@ -22,11 +22,13 @@ const emptyEntry = (entry: GeccEntry): GeccEntryMemory => ({ ...entry, status: '
 export function calculateGecc(params: IAgencyCalculationParams): GeccMemory {
   const entries = params.geccEntries ?? [];
   if (!entries.length) return { status: 'inactive', amount: 0, entries: [], warnings: [] };
+  const competence = params.competencia;
+  const rule = validCompetence(competence) ? resolveGeccRule(params.agencyConfig?.gecc, competence) : undefined;
   const ids = new Set<string>();
-  const annual = new Map<string, { hours: number; ordinary: number; maximum: number }>();
+  const annual = new Map<string, { hours: number; ordinary: number; maximum: number; authorized: boolean }>();
+  const contestUnits = new Map<string, number>();
   const warnings = new Set<string>();
   const memories = entries.map(entry => {
-    const competence = params.competencia;
     const memory = emptyEntry({ ...entry, competence });
     const pending = (reason: string) => ({ ...memory, reason });
     if (!entry.id?.trim() || ids.has(entry.id)) return pending('Identificação ausente ou duplicada no lançamento de GECC.');
@@ -37,7 +39,6 @@ export function calculateGecc(params: IAgencyCalculationParams): GeccMemory {
       return pending('Informe competências válidas e completas para a tributação de exercícios anteriores da GECC.');
     }
     if (!finiteNonnegative(entry.hours) || entry.hours === 0 || !finiteNonnegative(entry.planningPercent)) return pending('Informe horas maiores que zero e percentual de planejamento não negativo.');
-    const rule = resolveGeccRule(params.agencyConfig?.gecc, competence);
     if (!rule) return pending('Não há uma regra de GECC confirmada e única que cubra toda a competência da folha.');
     if (!Number.isFinite(rule.minutesPerHour) || rule.minutesPerHour <= 0 || !finiteNonnegative(rule.planningMaxPercent) ||
       !Number.isFinite(rule.annualHoursLimit) || rule.annualHoursLimit <= 0 || !finiteNonnegative(rule.exceptionalHoursLimit) ||
@@ -61,6 +62,17 @@ export function calculateGecc(params: IAgencyCalculationParams): GeccMemory {
     if (typeof activity.maxUnitsPerEntry === 'number' && Number.isFinite(activity.maxUnitsPerEntry) && activity.maxUnitsPerEntry > 0 && entry.hours > activity.maxUnitsPerEntry) {
       return pending(`A atividade "${activity.label}" possui limite máximo de ${activity.maxUnitsPerEntry} ${activity.unitLabel ?? 'horas'} por lançamento/seleção.`);
     }
+    if (activity.wholeUnits && !Number.isInteger(entry.hours)) return pending('Informe uma quantidade inteira de questões.');
+    if (activity.maxUnitsPerContest !== undefined) {
+      const contest = entry.contestReference?.trim().replace(/\s+/g, ' ').toLocaleLowerCase('pt-BR');
+      if (!contest) return pending('Informe a referência do concurso ou da seleção para conferir o limite da atividade.');
+      const key = JSON.stringify([contest, activity.id]);
+      const units = (contestUnits.get(key) ?? 0) + entry.hours;
+      if (units > activity.maxUnitsPerContest) {
+        return pending(`A atividade "${activity.label}" possui limite máximo de ${activity.maxUnitsPerContest} ${activity.unitLabel ?? 'horas'} por concurso ou seleção.`);
+      }
+      contestUnits.set(key, units);
+    }
     const reference = resolveFederalMaxBasicSalary(params.agencyConfig?.federalMaxBasicSalaryReference, competence);
     if (!reference) return pending('Não há maior vencimento básico federal confirmado e único que cubra toda a competência da folha.');
     const planningHours = entry.hours * entry.planningPercent / 100;
@@ -74,12 +86,15 @@ export function calculateGecc(params: IAgencyCalculationParams): GeccMemory {
     const years = entry.isEA ? [...new Set(entry.competenciasEA!.map(month => month.slice(0, 4)))] : [competence.slice(0, 4)];
     if (years.length === 1) {
       const year = years[0];
-      const running = annual.get(year) ?? { hours: 0, ordinary: rule.annualHoursLimit, maximum: rule.annualHoursLimit + rule.exceptionalHoursLimit };
+      const running = annual.get(year) ?? { hours: 0, ordinary: rule.annualHoursLimit,
+        maximum: rule.annualHoursLimit + rule.exceptionalHoursLimit, authorized: false };
       running.hours += annualLimitHours;
       running.ordinary = Math.min(running.ordinary, rule.annualHoursLimit);
       running.maximum = Math.min(running.maximum, rule.annualHoursLimit + rule.exceptionalHoursLimit);
+      running.authorized ||= entry.exceptionalAuthorizationConfirmed === true;
       annual.set(year, running);
     } else {
+      if (rule.requireExceptionalAuthorization) return pending('Separe as horas por exercício para verificar o limite anual da GECC.');
       warnings.add(`A atividade ${activity.label} abrange mais de um exercício. Confira a distribuição das horas e o limite anual em cada ano com o órgão responsável.`);
     }
     return { ...memory, status: 'ready' as const, activityLabel: activity.label, educationLevelLabel: levels[0].label,
@@ -90,9 +105,15 @@ export function calculateGecc(params: IAgencyCalculationParams): GeccMemory {
   });
   for (const [year, limits] of annual) {
     warnings.add(`${year}: confira o limite anual considerando também atividades em outros órgãos; os lançamentos desta simulação somam ${limits.hours.toLocaleString('pt-BR')} horas remuneráveis.`);
-    if (limits.hours > limits.ordinary) warnings.add(`${year}: excedido o limite ordinário de ${limits.ordinary} horas; o acréscimo depende de autorização excepcional prévia e não é presumido pela simulação.`);
     if (limits.hours > limits.maximum) return { status: 'pending', amount: 0, entries: memories, warnings: [...warnings],
       reason: `Os lançamentos de ${year} excedem o limite anual máximo configurado de ${limits.maximum} horas.` };
+    if (limits.hours > limits.ordinary) {
+      if (rule?.requireExceptionalAuthorization && !limits.authorized) {
+        return { status: 'pending', amount: 0, entries: memories, warnings: [...warnings],
+          reason: `Confirme a autorização excepcional prévia e justificada de ${year} para simular acima de ${limits.ordinary} horas.` };
+      }
+      warnings.add(`${year}: acima do limite ordinário de ${limits.ordinary} horas. O acréscimo depende de autorização excepcional prévia e justificada.`);
+    }
   }
   const failed = memories.find(entry => entry.status === 'pending');
   return { status: failed ? 'pending' : 'ready', amount: failed ? 0 : round(memories.reduce((sum, entry) => sum + entry.amount, 0)),

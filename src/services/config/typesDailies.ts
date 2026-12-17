@@ -44,8 +44,10 @@ export interface DailiesRulesConfig {
     ldo_cap?: {
         enabled: boolean;
         per_diem_limit: number;
+        allocate_embarkation_by_day?: boolean;
     };
     discount_rules?: {
+        mandatory_benefit_discounts?: boolean;
         food_divisor: number;
         transport_divisor: number;
         exclude_weekends_and_holidays: boolean;
@@ -58,6 +60,7 @@ export interface DailiesRulesConfig {
     };
     normative_info?: DailiesNormativeInfoConfig;
     own_vehicle?: {
+        require_air_cost_comparison?: boolean;
         enabled: boolean;
         rate_per_km: number;
         max_km_per_trip?: number;

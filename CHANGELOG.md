@@ -1,3 +1,10 @@
+## Revisão das cinco ondas do MPU — 17/12/2026
+
+- **Plan-Assiste:** preservadas mensalidades e Fundo Garantidor, com consignação de coparticipação a 8,5% da remuneração líquida do titular. A estimativa aplica os limites individuais pela data do atendimento e a folha também aceita o desconto apurado no extrato em campo próprio. NC nº 34/2023, arts. 7º e 8º, NC nº 42/2025, arts. 1º e 2º, e NCs nº 47 e nº 49/2026. Tabela de contribuições simulada a partir de abril/2026, com limites bimestrais dos atendimentos desde maio/2025.
+- **Auxílio-transporte e adicionais ocupacionais:** cálculo opcional por dias elegíveis no híbrido ou na escala, preservando lançamentos mensais. Portaria PGR/MPU nº 350/2010, arts. 2º e 4º-A, na redação da nº 151/2024, com efeitos do art. 4º-A desde 28/10/2024. Rótulos de irradiação ionizante seguem as alíquotas configuradas na competência, conforme a Lei nº 8.270/1991, art. 12, § 1º, e o Decreto nº 877/1993. O catálogo distingue a vedação do art. 68, § 1º, da Lei nº 8.112/1990 da cobertura atual da simulação.
+- **GAS nos vínculos de comissão:** designação formal de elegíveis para segurança ou pesquisa e análise, com bases do primeiro padrão de Analista ou Técnico, conforme Lei nº 13.316/2016, art. 17, e Portaria PGR/MPU nº 61/2016, arts. 10 e 11. Tabelas de comissão disponíveis a partir de fevereiro/2025.
+- **GECC, diárias e veículo próprio:** validação de limites por concurso ou seleção e confirmação da autorização excepcional anual a partir das competências cobertas desde abril/2026 (Portarias PGR/MPU nº 652/2012, art. 20, e nº 170/2024, Anexo IV). Descontos de benefícios aplicáveis, teto unitário incluindo o adicional de cada trecho e comparação documentada de custos quando há voo regular, nas viagens cobertas pela Portaria PGR/MPU nº 41/2014, arts. 6º e 15, com a parametrização da nº 28/2025.
+
 ## Onda 5 MPU — GECC (Portaria nº 652/2012 e nº 170/2024) e Diárias / Veículo Próprio (Portaria nº 41/2014 e nº 28/2025) — 17/12/2026
 
 - **GECC no MPU (`04/2026`+, Portaria PGR/MPU nº 652/2012 consolidada, arts. 1º, 6º, 19-A–24 e Anexos III–IV; Portaria PGR/MPU nº 170/2024; Portaria SGP/MGI nº 3.887/2026):**

@@ -1,4 +1,4 @@
-import type { HealthPlanAgeBandId, HealthPlanInput } from '../types/healthPlan';
+import type { HealthPlanAgeBandId, HealthPlanCoparticipationEntry, HealthPlanInput } from '../types/healthPlan';
 import type { HousingAllowanceInput, HousingAllowanceModality } from '../types/housingAllowance';
 
 const VALID_AGE_BANDS = new Set<HealthPlanAgeBandId>([
@@ -20,8 +20,35 @@ export const DEFAULT_HEALTH_PLAN_INPUT: HealthPlanInput = {
   dependentesPorFaixa: {},
   especiaisPorFaixa: {},
   coparticipacaoMensal: 0,
-  aplicarTetoFolha: true,
+  modoCoparticipacao: 'estimativa',
 };
+
+export const EMPTY_COPARTICIPATION_ENTRY: HealthPlanCoparticipationEntry = {
+  mesAtendimento: '',
+  limiteEspecial: false,
+  valorSujeitoAoLimite: 0,
+  valorForaDoLimite: 0,
+  acumuladoBimestre: 0,
+};
+
+function optionalAmount(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined;
+}
+
+function hydrateCoparticipationEntries(raw: unknown): HealthPlanCoparticipationEntry[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((item: unknown) => {
+    if (!item || typeof item !== 'object') return [];
+    const row = item as Record<string, unknown>;
+    return [{
+      mesAtendimento: typeof row.mesAtendimento === 'string' ? row.mesAtendimento : '',
+      limiteEspecial: row.limiteEspecial === true,
+      valorSujeitoAoLimite: optionalAmount(row.valorSujeitoAoLimite) ?? 0,
+      valorForaDoLimite: optionalAmount(row.valorForaDoLimite) ?? 0,
+      acumuladoBimestre: optionalAmount(row.acumuladoBimestre) ?? 0,
+    }];
+  });
+}
 
 export const DEFAULT_HOUSING_ALLOWANCE_INPUT: HousingAllowanceInput = {
   modalidade: 'hibrido',
@@ -64,7 +91,10 @@ export function hydrateHealthPlanInput(raw: unknown): HealthPlanInput {
     dependentesPorFaixa: sanitizeBandCounts(obj.dependentesPorFaixa),
     especiaisPorFaixa: sanitizeBandCounts(obj.especiaisPorFaixa),
     coparticipacaoMensal: Number.isFinite(copart) && copart >= 0 ? copart : 0,
-    aplicarTetoFolha: obj.aplicarTetoFolha !== false,
+    descontoCoparticipacaoExtrato: optionalAmount(obj.descontoCoparticipacaoExtrato),
+    modoCoparticipacao: obj.modoCoparticipacao === 'extrato' ? 'extrato' : 'estimativa',
+    remuneracaoLiquidaTitular: optionalAmount(obj.remuneracaoLiquidaTitular),
+    coparticipacaoPorBeneficiario: hydrateCoparticipationEntries(obj.coparticipacaoPorBeneficiario),
   };
 }
 

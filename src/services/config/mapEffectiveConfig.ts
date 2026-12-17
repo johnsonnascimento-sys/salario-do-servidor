@@ -237,6 +237,7 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
         abateTetoActivation: effective.abate_teto_activation,
         commission: effective.commission_rules ? {
             enabled: effective.commission_rules.enabled === true,
+            gas: effective.commission_rules.gas,
             dailiesFc: effective.commission_rules.dailies_fc ? {
                 validFrom: effective.commission_rules.dailies_fc.valid_from,
                 amount: effective.commission_rules.dailies_fc.amount,
@@ -338,6 +339,7 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
                     transporte: effective.dailies_rules.external_gloss?.transporte ?? 0,
                 },
                 ldoCap: {
+                    allocateEmbarkationByDay: effective.dailies_rules.ldo_cap?.allocate_embarkation_by_day === true,
                     enabled: Boolean(activeDailiesTariff || effective.dailies_rules.ldo_cap?.enabled),
                     perDiemLimit: activeDailiesTariff?.per_diem_limit ??
                         Number(effective.dailies_rules.ldo_cap?.per_diem_limit ?? 0),
@@ -345,6 +347,7 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
                 embarkationLabel: effective.dailies_rules.embarkation_label,
                 embarkationDescription: activeDailiesTariff?.embarkation_description ?? effective.dailies_rules.embarkation_description,
                 discountRules: {
+                    mandatoryBenefitDiscounts: effective.dailies_rules.discount_rules?.mandatory_benefit_discounts === true,
                     foodDivisor: Number(effective.dailies_rules.discount_rules?.food_divisor ?? 0),
                     transportDivisor: Number(effective.dailies_rules.discount_rules?.transport_divisor ?? 0),
                     excludeWeekendsAndHolidays: Boolean(effective.dailies_rules.discount_rules?.exclude_weekends_and_holidays),
@@ -367,6 +370,7 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
                     : undefined,
                 ownVehicle: effective.dailies_rules.own_vehicle
                     ? {
+                        requireAirCostComparison: effective.dailies_rules.own_vehicle.require_air_cost_comparison === true,
                         enabled: effective.dailies_rules.own_vehicle.enabled === true,
                         ratePerKm: Number(effective.dailies_rules.own_vehicle.rate_per_km ?? 0),
                         ...(effective.dailies_rules.own_vehicle.max_km_per_trip !== undefined

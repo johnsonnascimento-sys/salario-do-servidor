@@ -1,0 +1,40 @@
+{
+  "id": "gae_gas",
+  "presets": [],
+  "steps": [],
+  "card": {
+    "files": [
+      "src/components/Calculator/cards/GratificationCard.tsx",
+      "src/components/Calculator/cards/GratificationEligibilityNotices.tsx",
+      "src/components/Calculator/CommissionGasField.tsx"
+    ],
+    "entry": "src/components/Calculator/cards/GratificationCard.tsx"
+  },
+  "engine": {
+    "files": [
+      "src/services/agency/engine/modules/commissionGas.ts",
+      "src/services/agency/engine/modules/baseCalculations.ts"
+    ],
+    "entry": "src/services/agency/engine/modules/baseCalculations.ts"
+  },
+  "configuration": {
+    "layers": ["power", "org"],
+    "files": [
+      "src/services/config/mapEffectiveConfig.ts",
+      "supabase/migrations/20261217152000_mpu_commission_gas.sql"
+    ]
+  },
+  "state": [
+    "src/types/commissionProfile.ts",
+    "src/services/agency/adapters/stateToParams.ts"
+  ],
+  "result": [
+    "src/utils/calculatorResultRows.ts"
+  ],
+  "rule": "src/docs/regras/GAE_GAS.md",
+  "tests": [
+    "tests/commissionEngine.test.ts",
+    "tests/commissionUi.test.tsx",
+    "tests/gratificationCard.test.tsx"
+  ]
+}

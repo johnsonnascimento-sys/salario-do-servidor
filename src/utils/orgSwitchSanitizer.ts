@@ -34,6 +34,7 @@ export function sanitizeStateForOrgSwitch(
       diariasQtd: 0,
       diariasMeiaQtd: 0,
       diariasEmbarque: 'nenhum',
+      diariasEmbarqueSentido: undefined,
       diariasTrechosTransporte: [],
       diariasModoDesconto: 'manual',
       diariasDataInicio: '',
@@ -51,10 +52,13 @@ export function sanitizeStateForOrgSwitch(
       diariasDescTransp: 0,
       diariasDescTranspRetorno: 0,
       diariasVeiculoProprioKm: 0,
+      diariasComparacaoAerea: undefined,
       diariasVeiculoProprioKmConsiderado: 0,
       diariasVeiculoProprioValor: 0,
     };
   } else {
+    if (!nextConfig.dailies?.ldoCap?.allocateEmbarkationByDay) nextState.diariasEmbarqueSentido = undefined;
+    if (!nextConfig.dailies?.ownVehicle?.requireAirCostComparison) nextState.diariasComparacaoAerea = undefined;
     const normalizedAuthority = normalizeAssistedAuthority(state.diariasAutoridadeAssistida, nextCaps.dailies);
     if (normalizedAuthority !== state.diariasAutoridadeAssistida) {
       nextState.diariasAutoridadeAssistida = normalizedAuthority;

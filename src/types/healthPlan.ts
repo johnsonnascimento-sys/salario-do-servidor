@@ -19,10 +19,24 @@ export interface HealthPlanAgeBandRate {
 
 export interface HealthPlanPayrollCapRule {
   rate: number;
-  referenceCargo: string;
-  referencePadrao: string;
-  includeActivityGratification: boolean;
+  basis: 'holder_net_pay';
   label: string;
+}
+
+export interface HealthPlanCoparticipationLimits {
+  valid_from: string;
+  valid_to: string | null;
+  source: string;
+  general: number;
+  specified: number;
+}
+
+export interface HealthPlanCoparticipationEntry {
+  mesAtendimento: string;
+  limiteEspecial: boolean;
+  valorSujeitoAoLimite: number;
+  valorForaDoLimite: number;
+  acumuladoBimestre: number;
 }
 
 export interface HealthPlanRuleVersion {
@@ -34,6 +48,7 @@ export interface HealthPlanRuleVersion {
   coparticipationBimonthlyLimitGeneral: number;
   coparticipationBimonthlyLimitSpecial: number;
   coparticipationLimitsEffectiveFrom?: string;
+  coparticipationBimonthlyLimits?: HealthPlanCoparticipationLimits[];
   monthlyPayrollCap: HealthPlanPayrollCapRule;
   ageBands: HealthPlanAgeBandRate[];
 }
@@ -50,7 +65,10 @@ export interface HealthPlanInput {
   dependentesPorFaixa: Partial<Record<HealthPlanAgeBandId, number>>;
   especiaisPorFaixa: Partial<Record<HealthPlanAgeBandId, number>>;
   coparticipacaoMensal: number;
-  aplicarTetoFolha: boolean;
+  descontoCoparticipacaoExtrato?: number;
+  modoCoparticipacao?: 'estimativa' | 'extrato';
+  remuneracaoLiquidaTitular?: number;
+  coparticipacaoPorBeneficiario?: HealthPlanCoparticipationEntry[];
 }
 
 export interface HealthPlanBandBreakdownItem {
@@ -80,6 +98,7 @@ export interface HealthPlanMemory {
   capApplied: boolean;
   payrollDiscount: number;
   excessOverCap: number;
+  bimonthlyReduction?: number;
   coparticipationBimonthlyLimitGeneral: number;
   coparticipationBimonthlyLimitSpecial: number;
   coparticipationLimitsEffectiveFrom?: string;

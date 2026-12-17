@@ -8,6 +8,7 @@ import { CalculatorState, CourtConfig, PrevidenciaComplementarConfig } from '../
 import type { PayslipResultRow } from '../../types/user';
 import { CalculatorCardHeading } from './CalculatorCardHeading';
 import { CommissionProfileFields } from './CommissionProfileFields';
+import { CommissionGasField } from './CommissionGasField';
 import { DynamicPayrollAQSection } from './DynamicPayrollAQSection';
 import { DynamicPayrollBaseSection } from './DynamicPayrollBaseSection';
 import { DynamicPayrollTaxSection } from './DynamicPayrollTaxSection';
@@ -147,6 +148,8 @@ export const DynamicPayrollRemunerationSection: React.FC<DynamicPayrollRemunerat
                     updateMany={updateMany}
                 />
                 <CommissionProfileFields section="basic" state={state} courtConfig={courtConfig} update={update} styles={styles} />
+                {state.commissionProfile && <CommissionGasField state={state} config={courtConfig} styles={styles}
+                    onChange={gasDesignation => update('commissionProfile', { ...state.commissionProfile, gasDesignation })} />}
 
                 {!state.commissionProfile && (
                     <section id="gratificacao-especifica" tabIndex={-1} aria-labelledby="gratificacao-especifica-titulo" className={`${styles.formSection} ${calculatorTargetClass} space-y-3`}>

@@ -12,7 +12,7 @@ import { IAgencyCalculationParams } from '../types';
 import { getDataForPeriod } from './baseCalculations';
 import { getPayrollRules } from './configRules';
 import { resolveCommissionPay } from './commissionCalculations';
-import { resolveBenefitReference, resolveBenefitValueMode } from '../../../config/benefitReference';
+import { resolveBenefitReference, resolveBenefitValueMode, transportAttendanceMaxDays } from '../../../config/benefitReference';
 
 export interface BenefitsResult {
     auxAlimentacao: number;
@@ -62,8 +62,19 @@ export async function calculateBenefits(params: IAgencyCalculationParams): Promi
     // Aux Transporte Logic
     let auxTranspCred = 0;
     let auxTranspDeb = 0;
-    if (params.auxTransporteGasto > 0) {
-        auxTranspCred = params.auxTransporteGasto;
+    const maxAttendanceDays = transportAttendanceMaxDays(config, params.competencia);
+    const attendance = maxAttendanceDays ? params.auxTransportePresencial : undefined;
+    let transportDays = payrollRules.transportWorkdays;
+    let transportExpense = params.auxTransporteGasto;
+    if (attendance) {
+        if (!Number.isInteger(attendance.dias) || attendance.dias < 0 || attendance.dias > maxAttendanceDays) {
+            throw new Error('Auxílio-transporte: informe um número inteiro de dias presenciais dentro da competência.');
+        }
+        transportDays = attendance.dias;
+        transportExpense = Math.round(validateBenefitAmount(attendance.gastoDiario, 'Gasto diário de transporte') * transportDays * 100) / 100;
+    }
+    if (transportExpense > 0) {
+        auxTranspCred = transportExpense;
 
         // Debit logic depends on base salary
         const { salario, funcoes } = await getDataForPeriod(params.periodo, config);
@@ -79,7 +90,7 @@ export async function calculateBenefits(params: IAgencyCalculationParams): Promi
         }
 
         const desc =
-            (baseCalculoDesc / payrollRules.monthDayDivisor * payrollRules.transportWorkdays) *
+            (baseCalculoDesc / payrollRules.monthDayDivisor * transportDays) *
             payrollRules.transportDiscountRate;
         const cotaParte = Math.round(desc * 100) / 100;
 

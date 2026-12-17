@@ -152,7 +152,8 @@
       "benefits": {
         "normativeProfile": "mpu",
         "showPjuJointOrdinances": false,
-        "proportionalFoodLabelTag": "MPU"
+        "proportionalFoodLabelTag": "MPU",
+        "transportByAttendanceFrom": "2024-10-28"
       },
       "abateTeto": {
         "allowSubstitutionEstimate": false

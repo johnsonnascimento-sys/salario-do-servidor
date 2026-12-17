@@ -273,6 +273,7 @@ export const clearPresetFields = (
         case 'diarias':
             update('diariasQtd', 0);
             update('diariasEmbarque', 'nenhum');
+            update('diariasEmbarqueSentido', undefined);
             update('diariasTrechosTransporte', []);
             update('diariasModoDesconto', 'manual');
             update('diariasDataInicio', '');
@@ -291,6 +292,7 @@ export const clearPresetFields = (
             update('diariasExtAlimentacao', false);
             update('diariasExtTransporte', false);
             update('diariasVeiculoProprioKm', 0);
+            update('diariasComparacaoAerea', undefined);
             update('diariasVeiculoProprioKmConsiderado', 0);
             update('diariasVeiculoProprioValor', 0);
             break;

@@ -3,12 +3,11 @@ import type { CalculatorState, CourtConfig } from '../../../types';
 import type { HealthPlanAgeBandId, HealthPlanInput } from '../../../types/healthPlan';
 import {
   calculateHealthPlan,
-  resolveHealthPlanMonthlyCap,
   resolveHealthPlanRule,
   sumHealthPlanBandCount,
 } from '../../../services/agency/engine/modules/healthPlanCalculations';
 import { mapStateToAgencyParams } from '../../../services/agency/adapters/stateToParams';
-import { hydrateHealthPlanInput } from '../../../utils/healthAndHousingState';
+import { EMPTY_COPARTICIPATION_ENTRY, hydrateHealthPlanInput } from '../../../utils/healthAndHousingState';
 import { formatCurrency } from '../../../utils/calculations';
 
 interface Props {
@@ -35,7 +34,6 @@ export const HealthPlanCard: React.FC<Props> = ({
   const input = hydrateHealthPlanInput(state.planoSaudeInput);
   const agencyParams = mapStateToAgencyParams(state, courtConfig.orgSlug || '', courtConfig);
   const rule = resolveHealthPlanRule(courtConfig.healthPlan, competence);
-  const capResolution = rule ? resolveHealthPlanMonthlyCap(rule, courtConfig, state.periodo, agencyParams) : undefined;
 
   const memory =
     state.healthPlanMemory && state.healthPlanMemory.competence === competence
@@ -50,6 +48,11 @@ export const HealthPlanCard: React.FC<Props> = ({
   const patchInput = (patch: Partial<HealthPlanInput>) => {
     update('planoSaudeInput', { ...input, ...patch });
   };
+
+  const copartEntries = input.coparticipacaoPorBeneficiario ?? [];
+  const updateCopartEntry = (index: number, patch: Partial<typeof EMPTY_COPARTICIPATION_ENTRY>) =>
+    patchInput({ coparticipacaoPorBeneficiario: copartEntries.map((entry, i) => i === index ? { ...entry, ...patch } : entry) });
+  const usesStatement = input.modoCoparticipacao === 'extrato';
 
   const adjustBandCount = (
     role: 'dependentesPorFaixa' | 'especiaisPorFaixa',
@@ -190,46 +193,80 @@ export const HealthPlanCard: React.FC<Props> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor={`${fieldId}-copart`} className={styles.label}>
-                Coparticipação no mês (R$)
+          <fieldset className="space-y-3">
+            <legend className={styles.label}>Coparticipação</legend>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className={styles.label}>
+                Forma de lançamento
+                <select className={styles.input} value={input.modoCoparticipacao ?? 'estimativa'}
+                  onChange={(event) => patchInput({ modoCoparticipacao: event.target.value === 'extrato' ? 'extrato' : 'estimativa' })}>
+                  <option value="estimativa">Estimar desconto pela remuneração líquida</option>
+                  <option value="extrato">Informar desconto mensal do extrato</option>
+                </select>
               </label>
-              <input
-                id={`${fieldId}-copart`}
-                type="number"
-                min={0}
-                step="0.01"
-                inputMode="decimal"
-                className={styles.input}
-                value={input.coparticipacaoMensal || ''}
-                placeholder="0,00"
-                onChange={(event) => {
-                  const val = event.target.value === '' ? 0 : Math.max(0, Number(event.target.value));
-                  patchInput({ coparticipacaoMensal: Number.isFinite(val) ? val : 0 });
-                }}
-              />
-              <p className="mt-1 text-body-xs text-neutral-600 dark:text-neutral-400">
-                Limite bimestral (05/2026+): {formatCurrency(rule.coparticipationBimonthlyLimitGeneral)} (geral) e{' '}
-                {formatCurrency(rule.coparticipationBimonthlyLimitSpecial)} (especificados).
-              </p>
-            </div>
-
-            <div className="flex items-start pt-1 sm:pt-6">
-              <label className={styles.checkboxLabel}>
-                <input
-                  type="checkbox"
-                  className={styles.checkbox}
-                  checked={input.aplicarTetoFolha}
-                  onChange={(event) => patchInput({ aplicarTetoFolha: event.target.checked })}
-                />
-                <span>
-                  Aplicar teto mensal em folha ({rule.monthlyPayrollCap.label}
-                  {capResolution ? ` — ${formatCurrency(capResolution.capAmount)}` : ''})
-                </span>
+              <label className={styles.label}>
+                {usesStatement ? 'Desconto de coparticipação apurado em folha (R$)' : 'Saldo de coparticipação já apurado (R$)'}
+                <input type="number" min={0} step="0.01" className={styles.input}
+                  value={usesStatement ? input.descontoCoparticipacaoExtrato ?? '' : input.coparticipacaoMensal || ''}
+                  onChange={(event) => {
+                    const value = event.target.valueAsNumber;
+                    patchInput(usesStatement
+                      ? { descontoCoparticipacaoExtrato: Number.isFinite(value) ? value : undefined }
+                      : { coparticipacaoMensal: value || 0 });
+                  }} />
               </label>
             </div>
-          </div>
+            {!usesStatement && (
+              <>
+                <label className={styles.label}>
+                  Remuneração líquida do titular para o Plan-Assiste (R$)
+                  <input type="number" min={0} step="0.01" className={styles.input}
+                    value={input.remuneracaoLiquidaTitular ?? ''}
+                    onChange={(event) => patchInput({
+                      remuneracaoLiquidaTitular: Number.isFinite(event.target.valueAsNumber) ? event.target.valueAsNumber : undefined,
+                    })} />
+                </label>
+                <p className="text-body-xs text-neutral-600 dark:text-neutral-400">
+                  Inclua gratificações e remuneração de origem ou destino, quando aplicáveis. Desconte IRRF, contribuição previdenciária e pensão alimentícia.
+                </p>
+                <p className="text-body-xs text-neutral-600 dark:text-neutral-400">
+                  Para estimar despesas ainda fora do saldo, informe uma linha por beneficiário e bimestre de atendimento. Use o acumulado individual anterior no mesmo bimestre. Despesas de livre escolha abatidas no reembolso ficam fora deste lançamento.
+                </p>
+                {copartEntries.map((entry, index) => (
+                  <fieldset key={index} className="grid gap-2 rounded-lg border border-neutral-200 p-3 sm:grid-cols-2 dark:border-neutral-800">
+                    <legend className={styles.label}>Beneficiário {index + 1}</legend>
+                    <label className={styles.label}>Mês do atendimento
+                      <input type="month" className={styles.input} value={entry.mesAtendimento}
+                        onChange={(event) => updateCopartEntry(index, { mesAtendimento: event.target.value })} />
+                    </label>
+                    <label className={styles.checkboxLabel}>
+                      <input type="checkbox" className={styles.checkbox} checked={entry.limiteEspecial}
+                        onChange={(event) => updateCopartEntry(index, { limiteEspecial: event.target.checked })} />
+                      Limite específico para pais, padrastos, mães, madrastas, curatelados ou beneficiários mantidos pelo art. 4º
+                    </label>
+                    {([
+                      ['valorSujeitoAoLimite', 'Coparticipação sujeita ao limite (R$)'],
+                      ['acumuladoBimestre', 'Acumulado sujeito ao limite no bimestre (R$)'],
+                      ['valorForaDoLimite', 'Coparticipação excluída do limite bimestral (R$)'],
+                    ] as const).map(([key, label]) => (
+                      <label key={key} className={styles.label}>{label}
+                        <input type="number" min={0} step="0.01" className={styles.input} value={entry[key] || ''}
+                          onChange={(event) => updateCopartEntry(index, { [key]: event.target.valueAsNumber || 0 })} />
+                      </label>
+                    ))}
+                    <button type="button" className="text-left text-body-xs underline"
+                      onClick={() => patchInput({ coparticipacaoPorBeneficiario: copartEntries.filter((_, i) => i !== index) })}>
+                      Remover beneficiário {index + 1}
+                    </button>
+                  </fieldset>
+                ))}
+                <button type="button" className="text-body-xs underline"
+                  onClick={() => patchInput({ coparticipacaoPorBeneficiario: [...copartEntries, { ...EMPTY_COPARTICIPATION_ENTRY }] })}>
+                  Adicionar coparticipação por beneficiário
+                </button>
+              </>
+            )}
+          </fieldset>
         </>
       )}
 
@@ -261,7 +298,7 @@ export const HealthPlanCard: React.FC<Props> = ({
           )}
           {memory.coparticipationAmount > 0 && (
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <dt className="text-neutral-600 dark:text-neutral-300">Coparticipação no mês</dt>
+              <dt className="text-neutral-600 dark:text-neutral-300">Coparticipação apurada antes da consignação</dt>
               <dd className="font-mono font-semibold">{formatCurrency(memory.coparticipationAmount)}</dd>
             </div>
           )}
@@ -269,9 +306,15 @@ export const HealthPlanCard: React.FC<Props> = ({
             <dt className="text-neutral-600 dark:text-neutral-300">Total bruto do plano</dt>
             <dd className="font-mono font-semibold">{formatCurrency(memory.totalGrossCharges)}</dd>
           </div>
+          {memory.monthlyPayrollCapLabel && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <dt>Teto mensal da coparticipação</dt>
+              <dd className="font-mono font-semibold">{formatCurrency(memory.monthlyPayrollCap)}</dd>
+            </div>
+          )}
           {memory.excessOverCap > 0 && (
             <div className="flex flex-wrap items-center justify-between gap-2 text-warning-700 dark:text-warning-300">
-              <dt>Excedente acima do teto em folha</dt>
+              <dt>Saldo de coparticipação para meses seguintes</dt>
               <dd className="font-mono font-semibold">{formatCurrency(memory.excessOverCap)}</dd>
             </div>
           )}

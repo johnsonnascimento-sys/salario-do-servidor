@@ -23,6 +23,7 @@ import {
 } from '../../../../utils/dailiesRules';
 import { calculateBenefits } from './benefitsCalculations';
 import { getPayrollRules } from './configRules';
+import { transportAttendanceMaxDays } from '../../../config/benefitReference';
 
 export interface DailiesResult {
     valorUnitario: number;
@@ -41,6 +42,21 @@ export interface DailiesResult {
 }
 
 const round2 = (value: number) => Math.round(value * 100) / 100;
+
+function validateAirCostComparison(comparison: IAgencyCalculationParams['diariasComparacaoAerea'], vehicleIndemnity: number) {
+    if (typeof comparison?.vooRegular !== 'boolean') {
+        throw new Error('Veículo próprio: informe se há voo regular na sede.');
+    }
+    if (!comparison.vooRegular) return;
+    const { custoVeiculo, custoAereo } = comparison;
+    if (typeof custoVeiculo !== 'number' || !Number.isFinite(custoVeiculo) || round2(custoVeiculo) < vehicleIndemnity
+        || typeof custoAereo !== 'number' || !Number.isFinite(custoAereo) || custoAereo <= 0) {
+        throw new Error('Veículo próprio: informe os custos totais comparáveis. Inclua a indenização no custo em veículo próprio.');
+    }
+    if (round2(custoVeiculo) > round2(custoAereo)) {
+        throw new Error('Veículo próprio: o custo total do deslocamento supera o custo por transporte aéreo.');
+    }
+}
 
 /**
  * Calcula Diarias de Viagem
@@ -137,6 +153,9 @@ export async function calculateDailies(params: IAgencyCalculationParams): Promis
         embarkationAdditional: adicionalEmbarque,
         enabled: Boolean(dailiesConfig?.ldoCap?.enabled),
         perDiemLimit: Number(dailiesConfig?.ldoCap?.perDiemLimit ?? 0),
+        embarkationDay: dailiesConfig?.ldoCap?.allocateEmbarkationByDay
+            ? params.diariasEmbarque === 'completo' ? 'ida_e_volta' : params.diariasEmbarqueSentido ?? 'indefinido'
+            : undefined,
     });
     const diariasBruto = cappedGross.gross;
     const corteLdo = cappedGross.cut;
@@ -159,10 +178,17 @@ export async function calculateDailies(params: IAgencyCalculationParams): Promis
         )
         : null;
 
+    const mandatoryDiscounts = dailiesConfig.discountRules?.mandatoryBenefitDiscounts === true;
+    const transportAlreadyProrated = Boolean(params.auxTransportePresencial
+        && transportAttendanceMaxDays(params.agencyConfig, params.competencia));
+    const applyFoodDiscount = mandatoryDiscounts ? dailiesQty > 0 : params.diariasDescontarAlimentacao;
+    const applyTransportDiscount = mandatoryDiscounts
+        ? dailiesQty > 0 && !transportAlreadyProrated
+        : params.diariasDescontarTransporte;
     const discountDays = params.diariasModoDesconto === 'periodo'
         ? {
-            foodDays: params.diariasDescontarAlimentacao ? periodDiscountDays || 0 : 0,
-            transportDays: params.diariasDescontarTransporte ? periodDiscountDays || 0 : 0
+            foodDays: applyFoodDiscount ? periodDiscountDays || 0 : 0,
+            transportDays: applyTransportDiscount ? periodDiscountDays || 0 : 0
         }
         : resolveDailiesDiscountDays({
             mode: params.diariasModoDesconto,
@@ -170,25 +196,26 @@ export async function calculateDailies(params: IAgencyCalculationParams): Promis
             endDate: params.diariasDataFim,
             manualFoodDays: params.diariasDiasDescontoAlimentacao,
             manualTransportDays: params.diariasDiasDescontoTransporte,
-            applyFoodDiscount: params.diariasDescontarAlimentacao,
-            applyTransportDiscount: params.diariasDescontarTransporte,
+            applyFoodDiscount,
+            applyTransportDiscount,
             fallbackDays: dailiesQty,
             rules: effectiveDiscountRules,
         });
 
-    const deducaoAlimentacao = params.diariasDescontarAlimentacao
-        ? (benefits.auxAlimentacao / discountRules.foodDivisor) * discountDays.foodDays
-        : 0;
+    const deducaoAlimentacao = (benefits.auxAlimentacao / discountRules.foodDivisor) * discountDays.foodDays;
     const auxTransporteLiquido = round2(benefits.auxTransporte - benefits.auxTransporteDebito);
     const auxTransportePorDia = auxTransporteLiquido / discountRules.transportDivisor;
     const deducaoTransporte = auxTransportePorDia * discountDays.transportDays;
-    const deducaoTransporteRetorno = periodSummary?.halfDiscountApplied && params.diariasDescontarTransporte
+    const deducaoTransporteRetorno = periodSummary?.halfDiscountApplied && applyTransportDiscount
         ? auxTransportePorDia * 0.5
         : 0;
     const totalDeducoes = deducaoAlimentacao + deducaoTransporte;
 
     // 6. Veiculo proprio e Liquido (minimo zero nas diarias antes do ressarcimento por km)
     const ownVehicle = calculateOwnVehicleIndemnity(params.diariasVeiculoProprioKm ?? 0, dailiesConfig.ownVehicle);
+    if (ownVehicle.valor > 0 && dailiesConfig.ownVehicle?.requireAirCostComparison) {
+        validateAirCostComparison(params.diariasComparacaoAerea, ownVehicle.valor);
+    }
     const diariasLiquido = Math.max(0, diariasAposCorte - glosaExterno - totalDeducoes);
     const brutoTotal = diariasBruto + ownVehicle.valor;
     const valorTotal = diariasLiquido + ownVehicle.valor;

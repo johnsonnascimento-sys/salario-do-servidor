@@ -3,6 +3,7 @@ import test from 'node:test';
 import React, { useState } from 'react';
 import { act, create } from 'react-test-renderer';
 import { DynamicPayrollBenefitsSection } from '../src/components/Calculator/DynamicPayrollBenefitsSection';
+import { SimplePresetFields } from '../src/components/Calculator/SimplePresetFields';
 import { useCalculatorResults } from '../src/hooks/calculator/useCalculatorResults';
 import { mapStateToAgencyParams } from '../src/services/agency/adapters/stateToParams';
 import { AgencyCalculationEngine } from '../src/services/agency/engine/AgencyCalculationEngine';
@@ -76,6 +77,54 @@ test('alimentação em perfil comissionado preserva o direito declarado e aceita
     assert.equal((await apply(explicitZero)).auxAlimentacao, 0);
     assert.equal((await apply({ commissionProfile: { ...profile, receivesFoodAllowance: false }, auxAlimentacao: 800 })).auxAlimentacao, 0);
     await assert.rejects(apply({ agencyConfig: { ...config, values: {}, menus: undefined } }), /Auxílio-alimentação pendente/);
+});
+
+test('modo por dias presenciais rateia a despesa e a cota-parte e preserva o modo mensal', async () => {
+    const agencyConfig: CourtConfig = {
+        ...config, orgSlug: 'mpu',
+        capabilities: { benefits: { transportByAttendanceFrom: '2024-10-28' } },
+    };
+    const dailyState = { ...initialState, auxTransporteGasto: 500, auxTransportePresencial: { gastoDiario: 30.25, dias: 10 } };
+    const snapshot = buildCalculatorSnapshot(dailyState, dailyState);
+    const daily = mapStateToAgencyParams(hydrateCalculatorState(JSON.parse(JSON.stringify(snapshot))), 'mpu', agencyConfig);
+    const calculate = (patch: Partial<typeof daily> = {}) => calculateBenefits({ ...daily, ...patch });
+    const result = await calculate();
+    assert.equal(result.auxTransporte, 302.50);
+    assert.equal(result.auxTransporteDebito, 120);
+    assert.equal((await calculate({ auxTransportePresencial: { gastoDiario: 12, dias: 10 } })).auxTransporte, 0);
+    assert.equal((await calculate({ auxTransportePresencial: { gastoDiario: 30.25, dias: 0 } })).auxTransporte, 0);
+    await assert.rejects(calculate({ auxTransportePresencial: { gastoDiario: 30.25, dias: 32 } }), /dias presenciais/);
+    const monthly = await calculate({ auxTransportePresencial: undefined });
+    assert.equal(monthly.auxTransporte, 500);
+    assert.equal(monthly.auxTransporteDebito, 264);
+    assert.equal((await calculate({ competencia: '2024-10' })).auxTransporteDebito, 264);
+    assert.equal((await calculate({ agencyConfig: config })).auxTransporteDebito, 264);
+});
+
+test('auxílio-transporte permite alternar de gasto mensal para o cálculo pelos dias presenciais', () => {
+    const agencyConfig: CourtConfig = {
+        ...config, orgSlug: 'mpu',
+        capabilities: { benefits: { transportByAttendanceFrom: '2024-10-28' } },
+    };
+    function Harness({ courtConfig }: { courtConfig: CourtConfig }) {
+        const [state, setState] = useState({ ...initialState, auxTransporteGasto: 500 });
+        return React.createElement(SimplePresetFields, {
+            presetId: 'aux_transporte', state, courtConfig, isNovoAQ: false, styles: {},
+            update: (field, value) => setState(previous => ({ ...previous, [field]: value })),
+        });
+    }
+    const tree = create(React.createElement(Harness, { courtConfig: agencyConfig }));
+    const fields = () => tree.root.findAllByType('input');
+    act(() => fields()[0].props.onChange({ target: { checked: true } }));
+    act(() => fields()[1].props.onChange({ target: { value: '30.25' } }));
+    act(() => fields()[2].props.onChange({ target: { value: '10' } }));
+    assert.deepEqual(fields().slice(1).map(field => field.props.value), [30.25, 10]);
+    act(() => fields()[0].props.onChange({ target: { checked: false } }));
+    assert.equal(fields()[1].props.value, 500);
+    act(() => tree.update(React.createElement(Harness, { courtConfig: config })));
+    assert.equal(fields().length, 1);
+    assert.equal(fields()[0].props.value, 500);
+    act(() => tree.unmount());
 });
 
 test('diárias usam o mesmo valor de alimentação aplicado pelo motor', async () => {

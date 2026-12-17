@@ -3,6 +3,7 @@ export interface CommissionConfig {
     enabled?: boolean;
     versions: CommissionPayVersion[];
     dailiesFc?: { validFrom: string; amount: number; source: string };
+    gas?: CommissionGasConfig;
     gaactaSource?: { label: string; url: string };
     /** Historical interval, with an exclusive end date. */
     compensatoryLeave?: {
@@ -13,6 +14,11 @@ export interface CommissionConfig {
         maxDays?: number;
         eligibleFunctions?: string[];
     };
+}
+
+export interface CommissionGasConfig {
+    source: string;
+    references: Array<{ functions: string[]; cargo: string; padrao: string }>;
 }
 
 export interface CommissionPayVersion {

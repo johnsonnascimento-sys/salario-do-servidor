@@ -1,4 +1,3 @@
-import type { CourtConfig } from '../../../../types';
 import type {
   HealthPlanAgeBandId,
   HealthPlanBandBreakdownItem,
@@ -9,8 +8,7 @@ import type {
 } from '../../../../types/healthPlan';
 import { resolveMonth, validCompetence } from '../../../config/monthlyRule';
 import type { IAgencyCalculationParams } from '../types';
-import { calculateSecondaryGratification } from '../remunerationModel';
-import { getPeriodData, resolveSecondaryGratificationForParams } from './baseCalculations';
+import { DEFAULT_HEALTH_PLAN_INPUT } from '../../../../utils/healthAndHousingState';
 
 const round = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
 
@@ -25,55 +23,34 @@ export function resolveHealthPlanRule(
   return resolveMonth(config.versions, competence);
 }
 
-export function resolveHealthPlanMonthlyCap(
+const isAmount = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 0;
+
+function calculateBimonthlyReduction(
+  entries: HealthPlanInput['coparticipacaoPorBeneficiario'],
   rule: HealthPlanRuleVersion,
-  config: CourtConfig | undefined,
-  periodo: number,
-  params?: IAgencyCalculationParams,
-): { referenceSalaryAmount: number; capAmount: number } | undefined {
-  if (!config) return undefined;
-  const capRule = rule.monthlyPayrollCap;
-  if (
-    !capRule ||
-    !Number.isFinite(capRule.rate) ||
-    capRule.rate <= 0 ||
-    !capRule.referenceCargo ||
-    !capRule.referencePadrao
-  ) {
-    return undefined;
+  payrollMonth: string,
+): { billed: number; reduction: number } | { error: string } {
+  let billed = 0;
+  let reduction = 0;
+  for (const entry of entries ?? []) {
+    const { mesAtendimento, limiteEspecial, valorSujeitoAoLimite, valorForaDoLimite, acumuladoBimestre } = entry;
+    if (!validCompetence(mesAtendimento) || mesAtendimento >= payrollMonth) {
+      return { error: 'Informe um mês de atendimento anterior ao desconto em folha para cada beneficiário.' };
+    }
+    if (![valorSujeitoAoLimite, valorForaDoLimite, acumuladoBimestre].every(isAmount)) {
+      return { error: 'Informe valores iguais ou maiores que zero para cada beneficiário.' };
+    }
+    billed += valorSujeitoAoLimite + valorForaDoLimite;
+    if (valorSujeitoAoLimite === 0) continue;
+    const limits = resolveMonth(rule.coparticipationBimonthlyLimits, mesAtendimento);
+    if (!limits) {
+      return { error: 'O limite individual do bimestre do atendimento ainda não está cadastrado. Use o valor apurado no extrato do Plan-Assiste.' };
+    }
+    const available = Math.max(0, (limiteEspecial ? limits.specified : limits.general) - acumuladoBimestre);
+    reduction += Math.max(0, valorSujeitoAoLimite - available);
   }
-
-  const periodData = getPeriodData(periodo, config);
-  const basic = periodData.salario[capRule.referenceCargo]?.[capRule.referencePadrao];
-  if (typeof basic !== 'number' || !Number.isFinite(basic) || basic <= 0) {
-    return undefined;
-  }
-
-  const secondary = capRule.includeActivityGratification
-    ? (params
-        ? resolveSecondaryGratificationForParams(
-            {
-              ...params,
-              cargo: capRule.referenceCargo,
-              padrao: capRule.referencePadrao,
-            },
-            basic,
-            config,
-          )
-        : calculateSecondaryGratification(
-            {
-              cargo: capRule.referenceCargo,
-              padrao: capRule.referencePadrao,
-            },
-            basic,
-            config,
-          )
-      ).amount
-    : 0;
-
-  const referenceSalaryAmount = round(basic + secondary);
-  const capAmount = round(referenceSalaryAmount * capRule.rate);
-  return { referenceSalaryAmount, capAmount };
+  return { billed: round(billed), reduction: round(reduction) };
 }
 
 const buildEmptyMemory = (
@@ -103,15 +80,6 @@ const buildEmptyMemory = (
   ruleSource: '',
   warnings: [],
 });
-
-const DEFAULT_INPUT: HealthPlanInput = {
-  incluirTitular: true,
-  faixaTitular: '34_38',
-  dependentesPorFaixa: {},
-  especiaisPorFaixa: {},
-  coparticipacaoMensal: 0,
-  aplicarTetoFolha: true,
-};
 
 /**
  * Calcula a mensalidade e coparticipação do plano de saúde (ex.: Plan-Assiste MPU)
@@ -148,7 +116,7 @@ export function calculateHealthPlan(params: IAgencyCalculationParams): HealthPla
   }
 
   const input: HealthPlanInput = {
-    ...DEFAULT_INPUT,
+    ...DEFAULT_HEALTH_PLAN_INPUT,
     ...params.planoSaudeInput,
     dependentesPorFaixa: params.planoSaudeInput?.dependentesPorFaixa ?? {},
     especiaisPorFaixa: params.planoSaudeInput?.especiaisPorFaixa ?? {},
@@ -159,11 +127,17 @@ export function calculateHealthPlan(params: IAgencyCalculationParams): HealthPla
     return pending('Selecione uma faixa etária válida para o titular.');
   }
 
-  const rawCopart = input.coparticipacaoMensal ?? 0;
+  const usesStatement = input.modoCoparticipacao === 'extrato';
+  const rawCopart = usesStatement ? input.descontoCoparticipacaoExtrato : input.coparticipacaoMensal;
   if (typeof rawCopart !== 'number' || !Number.isFinite(rawCopart) || rawCopart < 0) {
-    return pending('Informe um valor de coparticipação igual ou maior que zero.');
+    return pending(usesStatement
+      ? 'Informe o desconto em folha apurado no extrato, inclusive quando for zero.'
+      : 'Informe um valor de coparticipação igual ou maior que zero.');
   }
-  const coparticipationAmount = round(rawCopart);
+  const limits = usesStatement ? { billed: 0, reduction: 0 }
+    : calculateBimonthlyReduction(input.coparticipacaoPorBeneficiario, rule, competence);
+  if ('error' in limits) return pending(limits.error);
+  const coparticipationAmount = round(rawCopart + limits.billed - limits.reduction);
 
   const items: HealthPlanBandBreakdownItem[] = [];
   let titularAmount = 0;
@@ -225,38 +199,31 @@ export function calculateHealthPlan(params: IAgencyCalculationParams): HealthPla
     }
   }
 
-  const capResolution = resolveHealthPlanMonthlyCap(rule, config, params.periodo, params);
-  if (!capResolution) {
-    return pending('Não foi possível resolver o teto mensal de desconto em folha para a competência.');
+  const capRule = rule.monthlyPayrollCap;
+  const base = input.remuneracaoLiquidaTitular;
+  const needsCap = !usesStatement && coparticipationAmount > 0;
+  if (needsCap && (!capRule || capRule.basis !== 'holder_net_pay' ||
+    !isAmount(capRule.rate) || capRule.rate <= 0 || capRule.rate > 1)) {
+    return pending('A regra de consignação da coparticipação sobre a remuneração líquida do titular ainda não está configurada.');
+  }
+  if (needsCap && !isAmount(base)) {
+    return pending('Informe a remuneração líquida do titular usada pelo Plan-Assiste ou o desconto mensal apurado no extrato.');
   }
 
-  const totalGrossCharges = round(
-    titularAmount + dependentsAmount + specialAmount + guarantorFundAmount + coparticipationAmount,
-  );
-  const monthlyPayrollCap = capResolution.capAmount;
-  const applyCap = input.aplicarTetoFolha !== false;
-  const capApplied = applyCap && monthlyPayrollCap > 0 && totalGrossCharges > monthlyPayrollCap;
-  const payrollDiscount = capApplied ? monthlyPayrollCap : totalGrossCharges;
-  const excessOverCap = capApplied ? round(totalGrossCharges - monthlyPayrollCap) : 0;
+  const contributions = round(titularAmount + dependentsAmount + specialAmount + guarantorFundAmount);
+  const totalGrossCharges = round(contributions + coparticipationAmount);
+  const monthlyPayrollCap = needsCap ? round(base! * capRule.rate) : 0;
+  const coparticipationInPayroll = needsCap ? Math.min(coparticipationAmount, monthlyPayrollCap) : coparticipationAmount;
+  const excessOverCap = round(coparticipationAmount - coparticipationInPayroll);
+  const capApplied = excessOverCap > 0;
+  const payrollDiscount = round(contributions + coparticipationInPayroll);
 
   const warnings: string[] = [];
-  if (capApplied) {
-    warnings.push(
-      `Desconto limitado ao teto mensal em folha de ${formatCurrencyBr(monthlyPayrollCap)} (${rule.monthlyPayrollCap.label}). Excedente de ${formatCurrencyBr(excessOverCap)} fica fora da retenção deste mês (saldo para cobrança/parcelamento posterior conforme regulamento).`,
-    );
+  if (limits.reduction > 0) {
+    warnings.push(`Redução de ${formatCurrencyBr(limits.reduction)} pelos limites individuais do bimestre de atendimento.`);
   }
-  if (rule.coparticipationLimitsEffectiveFrom && `${competence}-01` < rule.coparticipationLimitsEffectiveFrom) {
-    warnings.push(
-      `Os limites individuais bimestrais de coparticipação (${formatCurrencyBr(rule.coparticipationBimonthlyLimitGeneral)} geral e ${formatCurrencyBr(rule.coparticipationBimonthlyLimitSpecial)} beneficiários especificados) passam a vigorar em maio/2026.`,
-    );
-  } else if (coparticipationAmount > 0) {
-    const applicableBimonthlyLimit =
-      specialCount > 0 ? rule.coparticipationBimonthlyLimitSpecial : rule.coparticipationBimonthlyLimitGeneral;
-    if (coparticipationAmount > applicableBimonthlyLimit) {
-      warnings.push(
-        `A coparticipação informada (${formatCurrencyBr(coparticipationAmount)}) supera o limite individual bimestral de referência (${formatCurrencyBr(applicableBimonthlyLimit)}). Confira o parcelamento/isenção no extrato do programa.`,
-      );
-    }
+  if (capApplied) {
+    warnings.push(`Coparticipação em folha limitada a ${formatCurrencyBr(monthlyPayrollCap)}. Saldo de ${formatCurrencyBr(excessOverCap)} para os meses seguintes.`);
   }
   warnings.push(
     'O desconto de plano de saúde em folha reduz apenas o valor líquido a receber e não deduz a base mensal de IRRF, PSS, INSS nem Funpresp.',
@@ -275,11 +242,12 @@ export function calculateHealthPlan(params: IAgencyCalculationParams): HealthPla
     coparticipationAmount,
     totalGrossCharges,
     monthlyPayrollCap,
-    monthlyPayrollCapLabel: rule.monthlyPayrollCap.label,
-    referenceSalaryAmount: capResolution.referenceSalaryAmount,
+    monthlyPayrollCapLabel: needsCap ? capRule.label : '',
+    referenceSalaryAmount: needsCap ? base! : 0,
     capApplied,
     payrollDiscount,
     excessOverCap,
+    bimonthlyReduction: limits.reduction,
     coparticipationBimonthlyLimitGeneral: rule.coparticipationBimonthlyLimitGeneral,
     coparticipationBimonthlyLimitSpecial: rule.coparticipationBimonthlyLimitSpecial,
     coparticipationLimitsEffectiveFrom: rule.coparticipationLimitsEffectiveFrom,

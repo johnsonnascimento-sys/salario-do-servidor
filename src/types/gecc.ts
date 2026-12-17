@@ -16,6 +16,7 @@ export interface GeccRuleVersion {
   planningMaxPercent: number;
   annualHoursLimit: number;
   exceptionalHoursLimit: number;
+  requireExceptionalAuthorization?: boolean;
   hoursMode?: 'certified';
   educationLevels: Array<{ id: string; label: string }>;
   activities: Array<{
@@ -31,6 +32,8 @@ export interface GeccRuleVersion {
     unitSingularLabel?: string;
     hoursPerUnit?: number;
     maxUnitsPerEntry?: number;
+    maxUnitsPerContest?: number;
+    wholeUnits?: boolean;
   }>;
   incidences: { ir: boolean; pss: boolean; funpresp: boolean; ceiling: boolean };
 }
@@ -48,6 +51,8 @@ export interface GeccEntry {
   competence?: string;
   hours: number;
   planningPercent: number;
+  contestReference?: string;
+  exceptionalAuthorizationConfirmed?: boolean;
   simultaneousInstruction?: boolean;
   isEA?: boolean;
   competenciasEA?: string[];

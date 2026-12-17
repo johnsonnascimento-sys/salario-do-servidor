@@ -20,17 +20,22 @@ O módulo implementa o desconto em folha de plano de saúde de forma 100% data-d
     - `59 ou +`: R$ 1.070,18 · R$ 2.662,25
   - **Fundo Garantidor de Cobertura (FGC):** **R$ 9,00** mensais por titular (Norma Complementar nº 49/2026).
   - **Limites individuais bimestrais de coparticipação (desde maio/2026):** **R$ 6.183,00** (regra geral) e **R$ 30.923,00** (beneficiários especificados).
-  - **Teto mensal de desconto em folha:** **7,5%** da remuneração do **Analista do MPU C-13** (`R$ 1.672,59` de abril a junho/2026; `R$ 1.806,39` a partir de julho/2026).
+- **Consignação mensal da coparticipação:** **8,5%** da remuneração líquida do titular desde abril/2025. A base inclui gratificações e remuneração ou proventos de origem ou destino para requisitados ou cedidos. Deduzem-se IRRF, contribuição previdenciária e pensão alimentícia. [NC nº 34/2023 consolidada, art. 8º, §§ 1º e 2º](https://planassiste.mpu.mp.br/o-plan-assiste/normas/normas-cpmplementares/Norma_Complementar_34_Compliada2026.pdf) · [NC nº 42/2025 retificada](https://planassiste.mpu.mp.br/o-plan-assiste/normas/normas-cpmplementares/Norma_complementar_42_RETIFICADA.pdf).
+- **Limites anteriores:** R$ 5.930,23 (geral) e R$ 29.659,55 (beneficiários especificados) para atendimentos de maio/2025 a abril/2026. O enquadramento depende da categoria do beneficiário e do atendimento. O art. 8º, § 5º, exclui, entre outros casos, odontologia, medicamentos de alto custo e atendimentos na rede de alto custo.
 
 ## Entradas e comportamento na calculadora
 
 - Disponível na etapa **Descontos** (catálogo e atalho rápido) quando `healthPlan.enabled === true`.
-- Permite marcar/desmarcar o titular (com seleção da faixa etária e inclusão automática de `R$ 9,00` de FGC), adicionar/remover dependentes e beneficiários especiais em qualquer das 10 faixas etárias, informar coparticipação mensal e alternar a aplicação do teto mensal em folha.
+- Permite marcar o titular, escolher faixas etárias dos inscritos e estimar a consignação ou importar manualmente o valor de coparticipação em folha já apurado no extrato do programa.
+- A estimativa usa a remuneração líquida do titular informada no card. A entrada documentada contempla remunerações de origem ou destino e outras informações que podem estar fora do holerite simulado. Um lançamento legado com saldo preenchido pede essa base ou a confirmação do valor em folha pelo extrato.
+- Para despesas ainda fora do saldo apurado, informe uma linha por beneficiário e bimestre, o mês do atendimento, o acumulado já computado no mesmo bimestre e os valores sujeitos e excluídos do limite individual. A coparticipação de livre escolha abatida diretamente do reembolso fica fora da folha, conforme o art. 8º, § 9º.
+- A contribuição simulada usa a tabela por faixa etária. Os acréscimos especiais de contribuição dos §§ 1º e 2º do art. 7º ainda não são modelados.
 - **Pendência bloqueante:** competências anteriores a `04/2026` (sem tabela cadastrada no banco) retornam `status: 'pending'` e bloqueiam resultado definitivo e exportação até seleção de competência coberta ou remoção do card.
 
 ## Fórmula e incidências
 
-- `total_bruto = mensalidade_titular + soma_dependentes + soma_beneficiarios_especiais + fundo_garantidor (se titular incluído) + coparticipacao`
-- `teto_folha = arredondar((vb_analista_c13 + gampu_analista_c13) * 0,075)`
-- Quando `aplicarTetoFolha` está ativo e `total_bruto > teto_folha`, o desconto efetivo em folha é limitado a `teto_folha`, exibindo o excedente de forma transparente no resumo e na memória de exportação (PDF/Excel).
-- **Incidências:** reduz exclusivamente o líquido a receber; **não deduz** da base mensal de IRRF, PSS, INSS nem Funpresp.
+- Para cada beneficiário, a parcela sujeita ao limite individual fica restrita ao saldo disponível no bimestre. Some as despesas excluídas do limite e o saldo já apurado, sem duplicar cobranças.
+- `teto_coparticipacao = arredondar(remuneracao_liquida_titular * taxa_configurada)`
+- `desconto_folha = mensalidades + fundo_garantidor + min(coparticipacao_apurada, teto_coparticipacao)`
+- O excedente da coparticipação é exibido como saldo para os meses seguintes. No modo extrato, o valor informado é a parcela em folha já apurada pelo programa.
+- O desconto reduz exclusivamente o líquido a receber. As bases de IRRF, PSS, INSS e Funpresp são apuradas antes desse desconto.

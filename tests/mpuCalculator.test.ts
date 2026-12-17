@@ -26,6 +26,19 @@ const wave5Migration = fs.readFileSync(
 );
 const wave5GeccRule = JSON.parse(wave5Migration.split('$gecc$')[1]);
 const wave5DailiesRule = JSON.parse(wave5Migration.split('$dailies$')[1]);
+for (const version of wave5GeccRule.versions) {
+  version.requireExceptionalAuthorization = true;
+  for (const activity of version.activities) {
+    if (activity.maxUnitsPerEntry !== undefined) {
+      activity.maxUnitsPerContest = activity.maxUnitsPerEntry;
+      activity.wholeUnits = ['mpu_examinador_objetiva', 'mpu_examinador_discursiva'].includes(activity.id);
+      delete activity.maxUnitsPerEntry;
+    }
+  }
+}
+wave5DailiesRule.discount_rules.mandatory_benefit_discounts = true;
+wave5DailiesRule.own_vehicle.require_air_cost_comparison = true;
+wave5DailiesRule.ldo_cap.allocate_embarkation_by_day = true;
 
 const GLOBAL_FIXTURE = {
   dependent_deduction: 189.59,
@@ -274,11 +287,7 @@ const buildMpuCourtConfig = (): CourtConfig => {
           coparticipationBimonthlyLimitSpecial: 30923.0,
           coparticipationLimitsEffectiveFrom: '2026-05-01',
           monthlyPayrollCap: {
-            rate: 0.075,
-            referenceCargo: 'analista',
-            referencePadrao: 'C13',
-            includeActivityGratification: true,
-            label: '7,5% da remuneração do Analista C-13',
+            rate: 0.085, basis: 'holder_net_pay', label: '8,5% da remuneração líquida do titular',
           },
           ageBands: [
             { id: '00_18', label: '00–18', holderAndDependent: 222.11, specialBeneficiary: 756.04 },
@@ -989,7 +998,7 @@ const wave4Mpu = await runMpu({
     dependentesPorFaixa: { '00_18': 1 },
     especiaisPorFaixa: { '59_plus': 1 },
     coparticipacaoMensal: 0,
-    aplicarTetoFolha: true,
+
   },
   auxilioMoradiaAtivo: true,
   auxilioMoradiaInput: {
@@ -1001,9 +1010,9 @@ const wave4Mpu = await runMpu({
     semImovelOuAcumulacao: true,
   },
 });
-// Plan-Assiste: 776.63 + 222.11 + 2662.25 + 9.00 = 3669.99 -> teto jul/2026 = 1806.39
-assert.equal(wave4Mpu.result.breakdown.planoSaudeValor, 1806.39);
-assert.equal(wave4Mpu.result.breakdown.healthPlanMemory?.capApplied, true);
+// Plan-Assiste: 776.63 + 222.11 + 2662.25 + 9.00 = 3669.99, sem corte sobre contribuições e fundo
+assert.equal(wave4Mpu.result.breakdown.planoSaudeValor, 3669.99);
+assert.equal(wave4Mpu.result.breakdown.healthPlanMemory?.capApplied, false);
 // Auxílio-Moradia híbrido CC-4 jul/2026: 11/22 * (25% * 11870.00) = 1483.75
 assert.equal(wave4Mpu.result.breakdown.auxilioMoradia, 1483.75);
 // Não altera PSS nem IRRF do servidor com mesma base
@@ -1012,7 +1021,7 @@ assert.equal(wave4Mpu.result.breakdown.pss, cc4SemOnda4.result.breakdown.pss);
 assert.equal(wave4Mpu.result.breakdown.irrf, cc4SemOnda4.result.breakdown.irrf);
 const wave4Rows = buildCalculatorResultRows(wave4Mpu.state, mpuConfig, 'mpu').resultRows;
 assert.ok(wave4Rows.some(r => r.label === 'AUXÍLIO-MORADIA' && r.type === 'C' && r.value === 1483.75));
-assert.ok(wave4Rows.some(r => r.label === 'PLAN-ASSISTE (MPU)' && r.type === 'D' && r.value === 1806.39));
+assert.ok(wave4Rows.some(r => r.label === 'PLAN-ASSISTE (MPU)' && r.type === 'D' && r.value === 3669.99));
 
 // Não regressão no PJU: sem healthPlan/housingAllowance habilitados
 const pjuNoWave4Config: CourtConfig = {
@@ -1062,8 +1071,8 @@ const geccQuestoesOk = await runMpu({
   anoRef: 2026,
   periodo: 1,
   geccEntries: [
-    { id: 'q1', activityId: 'mpu_examinador_objetiva', educationLevelId: 'graduacao', hours: 40, planningPercent: 0 },
-    { id: 'q2', activityId: 'mpu_examinador_discursiva', educationLevelId: 'graduacao', hours: 2, planningPercent: 0 },
+    { id: 'q1', activityId: 'mpu_examinador_objetiva', educationLevelId: 'graduacao', hours: 40, planningPercent: 0, contestReference: 'Edital 1/2026' },
+    { id: 'q2', activityId: 'mpu_examinador_discursiva', educationLevelId: 'graduacao', hours: 2, planningPercent: 0, contestReference: 'Edital 1/2026' },
   ],
 });
 assert.equal(geccQuestoesOk.result.breakdown.geccMemory.status, 'ready');
@@ -1077,22 +1086,42 @@ const geccQuestoesExcedidas = await runMpu({
   anoRef: 2026,
   periodo: 1,
   geccEntries: [
-    { id: 'q-err', activityId: 'mpu_examinador_objetiva', educationLevelId: 'graduacao', hours: 41, planningPercent: 0 },
+    { id: 'q-1', activityId: 'mpu_examinador_objetiva', educationLevelId: 'graduacao', hours: 20, planningPercent: 0, contestReference: 'Edital 1/2026' },
+    { id: 'q-2', activityId: 'mpu_examinador_objetiva', educationLevelId: 'graduacao', hours: 21, planningPercent: 0, contestReference: '  edital 1/2026  ' },
   ],
 });
 assert.equal(geccQuestoesExcedidas.result.breakdown.geccMemory.status, 'pending');
-assert.match(geccQuestoesExcedidas.result.breakdown.geccMemory.entries[0].reason || '', /limite máximo de 40 questões/i);
+assert.match(geccQuestoesExcedidas.result.breakdown.geccMemory.entries[1].reason || '', /limite máximo de 40 questões/i);
 
 const geccDiscursivaExcedida = await runMpu({
   mesRef: 'JULHO',
   anoRef: 2026,
   periodo: 1,
   geccEntries: [
-    { id: 'd-err', activityId: 'mpu_examinador_discursiva', educationLevelId: 'graduacao', hours: 3, planningPercent: 0 },
+    { id: 'd-err', activityId: 'mpu_examinador_discursiva', educationLevelId: 'graduacao', hours: 3, planningPercent: 0, contestReference: 'Edital 1/2026' },
   ],
 });
 assert.equal(geccDiscursivaExcedida.result.breakdown.geccMemory.status, 'pending');
 assert.match(geccDiscursivaExcedida.result.breakdown.geccMemory.entries[0].reason || '', /limite máximo de 2 questões/i);
+const geccCoordenador = await runMpu({
+  mesRef: 'JULHO', anoRef: 2026, periodo: 1,
+  geccEntries: [10.5, 10].map((hours, index) => ({
+    id: `coord-${index}`, activityId: 'mpu_coordenador_selecao', educationLevelId: 'graduacao',
+    hours, planningPercent: 0, contestReference: 'Edital 2/2026',
+  })),
+});
+assert.match(geccCoordenador.result.breakdown.geccMemory.reason || '', /limite máximo de 20 horas/i);
+
+const atividadeExcepcional = { id: 'g-extra', activityId: 'mpu_instrutor_presencial', educationLevelId: 'graduacao', hours: 121, planningPercent: 0 };
+const calculaExcepcional = (entry: typeof atividadeExcepcional & { exceptionalAuthorizationConfirmed?: boolean }) =>
+  runMpu({ mesRef: 'JULHO', anoRef: 2026, periodo: 1, geccEntries: [entry] });
+const semAutorizacao = await calculaExcepcional(atividadeExcepcional);
+assert.match(semAutorizacao.result.breakdown.geccMemory.reason || '', /autorização excepcional prévia/);
+assert.equal(semAutorizacao.result.breakdown.geccValor, 0);
+const comAutorizacao = await calculaExcepcional({ ...atividadeExcepcional, exceptionalAuthorizationConfirmed: true });
+assert.equal(comAutorizacao.result.breakdown.geccMemory.status, 'ready');
+const acimaDoMaximo = await calculaExcepcional({ ...atividadeExcepcional, hours: 241, exceptionalAuthorizationConfirmed: true });
+assert.match(acimaDoMaximo.result.breakdown.geccMemory.reason || '', /240 horas/);
 
 // 13.2 Diárias MPU: Analista, Analista com FC, Técnico, CC-1..4, CC-5/CNE (com teto R$ 1.085,00), adicional por trecho, assessoramento 60%/80% e veículo próprio
 const diariaAnalista = await runMpu({
@@ -1102,10 +1131,11 @@ const diariaAnalista = await runMpu({
   diariasModoDesconto: 'manual',
   diariasQtd: 2,
   diariasEmbarque: 'completo',
-  diariasDescontarAlimentacao: true,
+  diariasDescontarAlimentacao: false,
   diariasDiasDescontoAlimentacao: 2,
   diariasDescontarTransporte: false,
   diariasVeiculoProprioKm: 300,
+  diariasComparacaoAerea: { vooRegular: true, custoVeiculo: 500, custoAereo: 500 },
 });
 // 2 * 763.60 + 463.66 = 1990.86; teto LDO = 2 * 1085 + min(463.66, 1085) = 2633.66 -> corte = 0
 // descAlim = (1860.51 / 22) * 2 = 169.14; veículo próprio = 300 * 1.53 = 459.00 (sem corte nem desconto)
@@ -1151,6 +1181,16 @@ const diariaCne = await runMpu({ cargo: 'analista', funcao: 'cne', diariasModoDe
 assert.equal(diariaCne.result.breakdown.diariasValorUnitario, 1468.25);
 assert.equal(diariaCne.result.breakdown.diariasCorteLdo, 383.25);
 assert.equal(diariaCne.result.breakdown.diariasValor, 1085.00);
+const cneUmDiaTrecho = await runMpu({ cargo: 'analista', funcao: 'cne', diariasModoDesconto: 'manual',
+  diariasQtd: 1, diariasEmbarque: 'metade' });
+assert.equal(cneUmDiaTrecho.result.breakdown.diariasValor, 1085.00);
+const cneViagemComRetorno = { cargo: 'analista', funcao: 'cne', diariasModoDesconto: 'manual',
+  diariasQtd: 1.5, diariasEmbarque: 'metade' } as const;
+await assert.rejects(runMpu(cneViagemComRetorno), /indenização por trecho é da ida ou da volta/);
+const cneTrechoIda = await runMpu({ ...cneViagemComRetorno, diariasEmbarqueSentido: 'ida' });
+const cneTrechoVolta = await runMpu({ ...cneViagemComRetorno, diariasEmbarqueSentido: 'volta' });
+assert.equal(cneTrechoIda.result.breakdown.diariasValor, 1819.13);
+assert.equal(cneTrechoVolta.result.breakdown.diariasValor, 2050.96);
 
 // Assessoramento direto (60%) e especial (80%) ao PGR (R$ 1.545,53)
 const diariaAssistDirect = await runMpu({
@@ -1205,14 +1245,29 @@ const veiculoLimite = await runMpu({
   diariasDescontarAlimentacao: false,
   diariasDescontarTransporte: false,
   diariasVeiculoProprioKm: 1500,
+  diariasComparacaoAerea: { vooRegular: false },
 });
 assert.equal(veiculoLimite.result.breakdown.diariasVeiculoProprioKmConsiderado, 1000);
 assert.equal(veiculoLimite.result.breakdown.diariasVeiculoProprioValor, 1530.0);
 assert.equal(veiculoLimite.result.breakdown.diariasValor, 1530.0);
+await assert.rejects(runMpu({ diariasVeiculoProprioKm: 300 }), /informe se há voo regular/);
+await assert.rejects(runMpu({ diariasVeiculoProprioKm: 300, diariasComparacaoAerea: { vooRegular: true, custoVeiculo: 500, custoAereo: 499 } }),
+  /supera o custo por transporte aéreo/);
+
+const diariaComAuxilios = await runMpu({
+  mesRef: 'JULHO', anoRef: 2026, periodo: 1, cargo: 'analista', padrao: 'C13', auxTransporteGasto: 1800,
+  diariasModoDesconto: 'periodo', diariasDataInicio: '2026-07-03', diariasDataFim: '2026-07-07',
+  diariasFeriados: ['2026-07-06'], diariasDescontarAlimentacao: false, diariasDescontarTransporte: false,
+});
+assert.equal(diariaComAuxilios.result.breakdown.diariasDiasDescAlim, 2);
+assert.equal(diariaComAuxilios.result.breakdown.diariasDiasDescTransp, 2);
+assert.ok(diariaComAuxilios.result.breakdown.diariasDescAlim > 0);
+assert.ok(diariaComAuxilios.result.breakdown.diariasDescTransp > 0);
 
 // Persistência de snapshot e limpeza ao trocar para órgão sem veículo próprio
 const roundTripMpu = hydrateCalculatorState(JSON.parse(JSON.stringify(diariaAnalista.state)));
 assert.equal(roundTripMpu.diariasVeiculoProprioKm, 300);
+assert.deepEqual(roundTripMpu.diariasComparacaoAerea, { vooRegular: true, custoVeiculo: 500, custoAereo: 500 });
 const { sanitizeStateForOrgSwitch } = await import('../src/utils/orgSwitchSanitizer');
 const jmuWithoutOwnVehicle: CourtConfig = {
   ...pjuConfig,

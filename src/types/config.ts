@@ -82,8 +82,10 @@ export interface DailiesConfig {
   ldoCap?: {
     enabled: boolean;
     perDiemLimit: number;
+    allocateEmbarkationByDay?: boolean;
   };
   discountRules?: {
+    mandatoryBenefitDiscounts?: boolean;
     foodDivisor: number;
     transportDivisor: number;
     excludeWeekendsAndHolidays: boolean;
@@ -96,6 +98,7 @@ export interface DailiesConfig {
   };
   normativeInfo?: DailiesNormativeInfo;
   ownVehicle?: {
+    requireAirCostComparison?: boolean;
     enabled: boolean;
     ratePerKm: number;
     maxKmPerTrip?: number;

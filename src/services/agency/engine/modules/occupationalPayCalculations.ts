@@ -15,9 +15,9 @@ export const occupationalRraKey = (entryId?: string) => entryId && entryId !== '
 export const OCCUPATIONAL_LABELS: Record<OccupationalModality, string> = {
     minimum: 'Grau mínimo', medium: 'Grau médio', maximum: 'Grau máximo',
     xray: 'Trabalhos com raios X ou substâncias radioativas',
-    ionizing_min: 'Irradiação ionizante — 5%',
-    ionizing_med: 'Irradiação ionizante — 10%',
-    ionizing_max: 'Irradiação ionizante — 20%',
+    ionizing_min: 'Irradiação ionizante — grau mínimo',
+    ionizing_med: 'Irradiação ionizante — grau médio',
+    ionizing_max: 'Irradiação ionizante — grau máximo',
     danger: 'Adicional de periculosidade',
     hardship: 'Adicional de atividade penosa',
 };
@@ -232,7 +232,7 @@ export function calculateOccupationalPay(params: IAgencyCalculationParams): Occu
     if (duplicate) return pending(code === 'penosidade'
         ? 'Revise a rubrica manual antes de calcular. O adicional de atividade penosa deve ser lançado uma única vez.'
         : strictInaccumulable
-            ? 'Revise a rubrica manual antes de calcular. Insalubridade, periculosidade, irradiação ionizante e raios X são inacumuláveis (Lei nº 8.112/1990, art. 68, § 1º) e o mesmo crédito deve ser lançado uma única vez.'
+            ? 'Revise a rubrica manual antes de calcular. Lance cada crédito uma única vez. A combinação de modalidades ocupacionais na mesma competência exige conferência.'
             : 'Revise a rubrica manual antes de calcular. Insalubridade e periculosidade são inacumuláveis e o mesmo crédito deve ser lançado uma única vez.');
 
     const lookupRule = (month: string) => danger
@@ -347,7 +347,7 @@ export function calculateOccupationalPayEntries(params: IAgencyCalculationParams
                 other !== entry && isInaccumulableOccupational(other.modality) &&
                 entryCompetences(other, competence).some(month => entryMonths.has(month)));
             if (conflicting) {
-                return [{ ...pending('Insalubridade, periculosidade, irradiação ionizante e raios X são inacumuláveis na mesma competência de origem (Lei nº 8.112/1990, art. 68, § 1º). Mantenha apenas o adicional escolhido.'), entryId: entry.id }];
+                return [{ ...pending('O simulador exige conferência da combinação de modalidades ocupacionais na mesma competência de origem.'), entryId: entry.id }];
             }
         }
         if (entry.modality === 'hardship' && entries.filter(other => other.modality === 'hardship').length > 1) {

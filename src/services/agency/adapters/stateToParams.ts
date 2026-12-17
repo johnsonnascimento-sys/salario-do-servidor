@@ -121,6 +121,7 @@ export function mapStateToAgencyParams(
         auxAlimentacaoRotuloSalvo: state.auxAlimentacaoProporcional ? state.auxAlimentacaoDetalhe : undefined,
         auxPreEscolarQtd: state.auxPreEscolarQtd,
         auxTransporteGasto: state.auxTransporteGasto,
+        auxTransportePresencial: state.auxTransportePresencial,
         cotaPreEscolar: state.cotaPreEscolar,
         cotaPreEscolarModo: state.cotaPreEscolarModo,
         auxPreEscolarTotalSalvo: state.auxPreEscolarTotalSalvo,
@@ -179,6 +180,7 @@ export function mapStateToAgencyParams(
         // Diárias e Licença (Fase 9)
         diariasQtd: state.diariasQtd || 0,
         diariasEmbarque: mapDiariasEmbarque(state.diariasEmbarque),
+        diariasEmbarqueSentido: state.diariasEmbarqueSentido,
         // Órgãos com seletor completo/metade ignoram lista residual de trechos.
         diariasTrechosTransporte: dailiesCap.embarkationMode === 'selector'
             ? undefined : state.diariasTrechosTransporte,
@@ -199,6 +201,7 @@ export function mapStateToAgencyParams(
         diariasEquipeTrabalho: Boolean(state.diariasEquipeTrabalho),
         diariasEquipeTrabalhoMaiorCargo: state.diariasEquipeTrabalhoMaiorCargo,
         diariasVeiculoProprioKm: Math.max(0, Number(state.diariasVeiculoProprioKm) || 0),
+        diariasComparacaoAerea: state.diariasComparacaoAerea,
         licencaDias: Math.max(0, state.licencaModalidade && state.licencaModalidade !== 'historica' ? Number(state.licencaDias) || 0 : Math.floor(Number(state.licencaDias) || 0)),
         transporteIndenizacaoAtivo: state.transporteIndenizacaoAtivo === true,
         transporteIndenizacaoDias: state.transporteIndenizacaoDias ?? 0,

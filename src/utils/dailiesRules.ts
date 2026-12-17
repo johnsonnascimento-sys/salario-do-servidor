@@ -12,6 +12,8 @@ import {
     type RangeDayInfo,
 } from './dailiesCalendar';
 
+export { applyLdoCapToDailiesGross } from './dailiesCap';
+
 export {
     countCalendarDaysInRange,
     countDeductibleDaysInRange,
@@ -35,14 +37,6 @@ interface ResolveDiscountDaysInput {
     applyTransportDiscount: boolean;
     fallbackDays: number;
     rules: DailiesDiscountRules;
-}
-
-interface LdoCapInput {
-    dailiesQty: number;
-    dailiesRate: number;
-    embarkationAdditional: number;
-    enabled: boolean;
-    perDiemLimit: number;
 }
 
 export interface ResolveDailyRateInput {
@@ -376,40 +370,6 @@ export const resolveDailiesDiscountDays = ({
     return {
         foodDays: applyFoodDiscount ? resolvedAutoDays : 0,
         transportDays: applyTransportDiscount ? resolvedAutoDays : 0
-    };
-};
-
-export const applyLdoCapToDailiesGross = ({
-    dailiesQty,
-    dailiesRate,
-    embarkationAdditional,
-    enabled,
-    perDiemLimit
-}: LdoCapInput) => {
-    const normalizedQty = Math.max(0, Number(dailiesQty) || 0);
-    const normalizedRate = Math.max(0, Number(dailiesRate) || 0);
-    const normalizedEmbarkation = Math.max(0, Number(embarkationAdditional) || 0);
-    const gross = round2((normalizedQty * normalizedRate) + normalizedEmbarkation);
-
-    if (!enabled || perDiemLimit <= 0) {
-        return {
-            gross,
-            maxAllowed: gross,
-            cut: 0
-        };
-    }
-
-    const normalizedLimit = Math.max(0, Number(perDiemLimit) || 0);
-    const fullDays = Math.floor(normalizedQty);
-    const partialQty = Math.max(0, normalizedQty - fullDays);
-    const partialAmount = (partialQty * normalizedRate) + normalizedEmbarkation;
-    const maxAllowed = round2((fullDays * normalizedLimit) + Math.min(partialAmount, normalizedLimit));
-    const cut = round2(Math.max(0, gross - maxAllowed));
-
-    return {
-        gross,
-        maxAllowed,
-        cut
     };
 };
 

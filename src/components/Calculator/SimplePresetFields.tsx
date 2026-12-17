@@ -1,6 +1,8 @@
 import React from 'react';
 import { CalculatorState, CourtConfig } from '../../types';
 import { isAqTitleAllowedForCareer, resolveOrgCapabilities } from '../../services/config/orgCapabilities';
+import { transportAttendanceMaxDays } from '../../services/config/benefitReference';
+import { toReferenceMonthIndex } from '../../utils/referenceDateUtils';
 import { PredefinedRubricId, toPositiveNumber } from './dynamicPayrollForm.helpers';
 
 interface SimplePresetFieldsProps {
@@ -116,12 +118,39 @@ export const SimplePresetFields: React.FC<SimplePresetFieldsProps> = ({
     }
 
     if (presetId === 'aux_transporte') {
+        const month = String(toReferenceMonthIndex(state.mesRef)).padStart(2, '0');
+        const maxDays = transportAttendanceMaxDays(courtConfig, `${state.anoRef}-${month}`);
+        const attendance = maxDays ? state.auxTransportePresencial : undefined;
         return (
             <div className="space-y-3">
-                <div>
+                {maxDays > 0 && (
+                    <label className={styles.checkboxLabel}>
+                        <input type="checkbox" className={styles.checkbox} checked={Boolean(attendance)}
+                            onChange={e => update('auxTransportePresencial', e.target.checked ? { gastoDiario: 0, dias: 0 } : undefined)} />
+                        <span>Calcular pelos dias presenciais (híbrido ou plantão)</span>
+                    </label>
+                )}
+                {attendance ? (
+                    <div className="grid gap-3 sm:grid-cols-2">
+                        <label className={styles.label}>
+                            Gasto diário de ida e volta (R$)
+                            <input type="number" min="0" step="0.01" className={styles.input} value={attendance.gastoDiario}
+                                onChange={e => update('auxTransportePresencial', { ...attendance, gastoDiario: toPositiveNumber(e.target.value) })} />
+                        </label>
+                        <label className={styles.label}>
+                            Dias de deslocamento presencial
+                            <input type="number" min="0" max={maxDays} step="1" className={styles.input} value={attendance.dias}
+                                aria-describedby={`${fieldId}-aux-transporte-dias-ajuda`}
+                                onChange={e => update('auxTransportePresencial', { ...attendance, dias: Math.min(maxDays, Math.trunc(toPositiveNumber(e.target.value))) })} />
+                        </label>
+                        <p id={`${fieldId}-aux-transporte-dias-ajuda`} className="text-body-xs text-neutral-600 dark:text-neutral-400 sm:col-span-2">
+                            Exclua os dias sem deslocamento com direito ao auxílio, inclusive afastamentos com diárias.
+                        </p>
+                    </div>
+                ) : <div>
                     <label htmlFor={`${fieldId}-field-11`} className={styles.label}>Gasto mensal de transporte (R$)</label>
                     <input id={`${fieldId}-field-11`} type="number" min="0" step="0.01" className={styles.input} value={state.auxTransporteGasto} onChange={e => update('auxTransporteGasto', toPositiveNumber(e.target.value))} />
-                </div>
+                </div>}
             </div>
         );
     }

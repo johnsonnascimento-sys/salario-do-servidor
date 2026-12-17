@@ -41,11 +41,7 @@ const config: CourtConfig = {
         coparticipationBimonthlyLimitSpecial: 30923.0,
         coparticipationLimitsEffectiveFrom: '2026-05-01',
         monthlyPayrollCap: {
-          rate: 0.075,
-          referenceCargo: 'analista',
-          referencePadrao: 'C13',
-          includeActivityGratification: true,
-          label: '7,5% da remuneração do Analista C-13',
+          rate: 0.085, basis: 'holder_net_pay', label: '8,5% da remuneração líquida do titular',
         },
         ageBands: [
           { id: '00_18', label: '00–18', holderAndDependent: 222.11, specialBeneficiary: 756.04 },
@@ -87,7 +83,7 @@ const config: CourtConfig = {
   careerCatalog: { noFunctionCode: '0', noFunctionLabel: 'Sem função', cargoLabels: {} },
 };
 
-test('HealthPlanCard: altera dependentes, exibe teto jul/2026 e badge de descontos', () => {
+test('HealthPlanCard: altera dependentes, mostra a base da coparticipação e badge de descontos', () => {
   let latestState!: CalculatorState;
   function Form() {
     const [state, setState] = useState<CalculatorState>({
@@ -124,7 +120,8 @@ test('HealthPlanCard: altera dependentes, exibe teto jul/2026 e badge de descont
       .join(' ');
 
   assert.ok(text().includes('513,81')); // 504.81 + 9.00
-  assert.ok(text().includes('1.806,39'));
+  assert.ok(text().includes('Remuneração líquida do titular'));
+  assert.ok(!text().includes('1.806,39'));
 
   const addDep = tree.root.findByProps({ 'aria-label': 'Adicionar dependente 00–18' });
   act(() => addDep.props.onClick());
