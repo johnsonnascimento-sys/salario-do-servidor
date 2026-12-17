@@ -279,6 +279,38 @@ BEGIN
 END;
 $mpu_wave5_assert$;
 
+DO $jmu_transport_atn_1026_assert$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM public.org_config
+    WHERE org_slug = 'jmu'
+      AND jsonb_array_length(configuration #> '{transport_indemnity,versions}') = 3
+      AND configuration #>> '{transport_indemnity,versions,0,validFrom}' = '2022-10-21'
+      AND configuration #>> '{transport_indemnity,versions,0,validTo}' = '2026-02-12'
+      AND (configuration #>> '{transport_indemnity,versions,0,fullAmount}')::numeric = 2075.88
+      AND configuration #>> '{transport_indemnity,versions,1,validFrom}' = '2026-02-13'
+      AND configuration #>> '{transport_indemnity,versions,1,validTo}' = '2026-12-17'
+      AND (configuration #>> '{transport_indemnity,versions,1,fullAmount}')::numeric = 2168.46
+      AND configuration #>> '{transport_indemnity,versions,2,validFrom}' = '2026-12-18'
+      AND (configuration #> '{transport_indemnity,versions,2,validTo}') = 'null'::jsonb
+      AND (configuration #>> '{transport_indemnity,versions,2,fullAmount}')::numeric = 2281
+  ) OR NOT EXISTS (
+    SELECT 1 FROM public.normative_acts
+    WHERE lower(btrim(document->>'issuer')) = 'stm'
+      AND lower(btrim(document->>'kind')) = 'ato normativo'
+      AND document->>'number' = '1026'
+      AND document->>'year' = '2026'
+      AND document->>'validFrom' = '2026-12-18'
+      AND EXISTS (
+        SELECT 1 FROM jsonb_array_elements(document->'applications') app
+        WHERE app->>'org' = 'jmu' AND app->>'status' = 'implemented'
+      )
+  ) THEN
+    RAISE EXCEPTION 'Indenização de transporte da JMU (ATN STM nº 1026/2026) e histórico devem estar refletidos no banco';
+  END IF;
+END;
+$jmu_transport_atn_1026_assert$;
+
 INSERT INTO public.global_config (config_key, config_value, valid_from)
 VALUES ('baseline_install_test', '{}', '2000-01-01');
 SET LOCAL ROLE authenticated;
