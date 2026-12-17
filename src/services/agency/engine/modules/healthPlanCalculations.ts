@@ -11,6 +11,14 @@ import { resolveMonth, validCompetence } from '../../../config/monthlyRule';
 import type { IAgencyCalculationParams } from '../types';
 import { DEFAULT_HEALTH_PLAN_INPUT } from '../../../../utils/healthAndHousingState';
 import { computeHealthPlanNetBase } from './healthPlanNetBase';
+import {
+  computeTieredPlanCharges,
+  formatCompetenceBr,
+  getHealthPlanHolderRate,
+  resolveHealthPlanHolderGroup,
+} from './healthPlanTierHelpers';
+
+export { getHealthPlanHolderRate, resolveHealthPlanHolderGroup };
 
 const round = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
 
@@ -47,7 +55,7 @@ function calculateBimonthlyReduction(
     if (valorSujeitoAoLimite === 0) continue;
     const limits = resolveMonth(rule.coparticipationBimonthlyLimits, mesAtendimento);
     if (!limits) {
-      return { error: 'O limite individual do bimestre do atendimento ainda não está cadastrado. Use o valor apurado no extrato do Plan-Assiste.' };
+      return { error: 'O limite individual do bimestre do atendimento ainda não está cadastrado. Use o valor apurado no extrato do programa.' };
     }
     const available = Math.max(0, (limiteEspecial ? limits.specified : limits.general) - acumuladoBimestre);
     reduction += Math.max(0, valorSujeitoAoLimite - available);
@@ -111,8 +119,13 @@ export function calculateHealthPlan(
 
   const rule = resolveHealthPlanRule(config?.healthPlan, competence);
   if (!rule) {
+    const earliestValidFrom = (config?.healthPlan?.versions ?? [])
+      .map((v) => v.valid_from)
+      .filter(Boolean)
+      .sort()[0];
+    const fromLabel = earliestValidFrom ? ` (vigência configurada a partir de ${formatCompetenceBr(earliestValidFrom)})` : '';
     return pending(
-      `Não há tabela do ${planName} confirmada para a competência ${competence.split('-').reverse().join('/')} (vigência configurada a partir de 04/2026).`,
+      `Não há tabela do ${planName} confirmada para a competência ${competence.split('-').reverse().join('/')}${fromLabel}.`,
     );
   }
 
@@ -139,70 +152,102 @@ export function calculateHealthPlan(
       ? 'Informe o desconto em folha apurado no extrato, inclusive quando for zero.'
       : 'Informe um valor de coparticipação igual ou maior que zero.');
   }
-  const limits = usesStatement ? { billed: 0, reduction: 0 }
+  const hasBimonthlyLimits = Array.isArray(rule.coparticipationBimonthlyLimits) && rule.coparticipationBimonthlyLimits.length > 0;
+  const limits = usesStatement || !hasBimonthlyLimits ? { billed: 0, reduction: 0 }
     : calculateBimonthlyReduction(input.coparticipacaoPorBeneficiario, rule, competence);
   if ('error' in limits) return pending(limits.error);
   const coparticipationAmount = round(rawCopart + limits.billed - limits.reduction);
 
   const items: HealthPlanBandBreakdownItem[] = [];
   let titularAmount = 0;
-  let guarantorFundAmount = 0;
-  if (input.incluirTitular) {
-    const holderBand = bandsById.get(input.faixaTitular)!;
-    titularAmount = round(holderBand.holderAndDependent);
-    guarantorFundAmount = round(Math.max(0, rule.guarantorFundMonthly));
-    items.push({
-      bandId: holderBand.id,
-      label: holderBand.label,
-      role: 'titular',
-      quantity: 1,
-      unitAmount: titularAmount,
-      subtotal: titularAmount,
-    });
-  }
-
   let dependentsCount = 0;
   let dependentsAmount = 0;
+  let indirectDependentsCount = 0;
+  let indirectDependentsAmount = 0;
   let specialCount = 0;
   let specialAmount = 0;
+  let holderGroupId: string | undefined;
+  let holderGroupLabel: string | undefined;
+  let holderTierId: string | undefined;
+  let holderTierLabel: string | undefined;
+  let militaryOverrideApplied = false;
 
-  for (const band of rule.ageBands) {
-    const depQtyRaw = input.dependentesPorFaixa[band.id] ?? 0;
-    if (typeof depQtyRaw !== 'number' || !Number.isInteger(depQtyRaw) || depQtyRaw < 0) {
-      return pending(`Quantidade inválida de dependentes na faixa ${band.label}.`);
-    }
-    if (depQtyRaw > 0) {
-      const subtotal = round(depQtyRaw * band.holderAndDependent);
-      dependentsCount += depQtyRaw;
-      dependentsAmount = round(dependentsAmount + subtotal);
+  const isTieredPlan = Boolean(rule.planTiers?.length && rule.holderGroups?.length);
+  if (isTieredPlan) {
+    const tiered = computeTieredPlanCharges(rule, input, params, planName, competence);
+    if ('error' in tiered) return pending(tiered.error);
+    items.push(...tiered.items);
+    titularAmount = tiered.titularAmount;
+    dependentsCount = tiered.dependentsCount;
+    dependentsAmount = tiered.dependentsAmount;
+    indirectDependentsCount = tiered.indirectDependentsCount;
+    indirectDependentsAmount = tiered.indirectDependentsAmount;
+    specialCount = tiered.specialCount;
+    specialAmount = tiered.specialAmount;
+    holderGroupId = tiered.holderGroupId;
+    holderGroupLabel = tiered.holderGroupLabel;
+    holderTierId = tiered.holderTierId;
+    holderTierLabel = tiered.holderTierLabel;
+    militaryOverrideApplied = tiered.militaryOverrideApplied;
+  } else {
+    if (input.incluirTitular) {
+      const holderBand = bandsById.get(input.faixaTitular)!;
+      titularAmount = round(holderBand.holderAndDependent);
       items.push({
-        bandId: band.id,
-        label: band.label,
-        role: 'dependente',
-        quantity: depQtyRaw,
-        unitAmount: band.holderAndDependent,
-        subtotal,
+        bandId: holderBand.id,
+        label: holderBand.label,
+        role: 'titular',
+        quantity: 1,
+        unitAmount: titularAmount,
+        subtotal: titularAmount,
       });
     }
 
-    const specQtyRaw = input.especiaisPorFaixa[band.id] ?? 0;
-    if (typeof specQtyRaw !== 'number' || !Number.isInteger(specQtyRaw) || specQtyRaw < 0) {
-      return pending(`Quantidade inválida de beneficiários especiais na faixa ${band.label}.`);
-    }
-    if (specQtyRaw > 0) {
-      const subtotal = round(specQtyRaw * band.specialBeneficiary);
-      specialCount += specQtyRaw;
-      specialAmount = round(specialAmount + subtotal);
-      items.push({
-        bandId: band.id,
-        label: band.label,
-        role: 'especial',
-        quantity: specQtyRaw,
-        unitAmount: band.specialBeneficiary,
-        subtotal,
-      });
+    for (const band of rule.ageBands) {
+      const depQtyRaw = input.dependentesPorFaixa[band.id] ?? 0;
+      if (typeof depQtyRaw !== 'number' || !Number.isInteger(depQtyRaw) || depQtyRaw < 0) {
+        return pending(`Quantidade inválida de dependentes na faixa ${band.label}.`);
+      }
+      if (depQtyRaw > 0) {
+        const subtotal = round(depQtyRaw * band.holderAndDependent);
+        dependentsCount += depQtyRaw;
+        dependentsAmount = round(dependentsAmount + subtotal);
+        items.push({
+          bandId: band.id,
+          label: band.label,
+          role: 'dependente',
+          quantity: depQtyRaw,
+          unitAmount: band.holderAndDependent,
+          subtotal,
+        });
+      }
+
+      const specQtyRaw = input.especiaisPorFaixa[band.id] ?? 0;
+      if (typeof specQtyRaw !== 'number' || !Number.isInteger(specQtyRaw) || specQtyRaw < 0) {
+        return pending(`Quantidade inválida de beneficiários especiais na faixa ${band.label}.`);
+      }
+      if (specQtyRaw > 0) {
+        const subtotal = round(specQtyRaw * band.specialBeneficiary);
+        specialCount += specQtyRaw;
+        specialAmount = round(specialAmount + subtotal);
+        items.push({
+          bandId: band.id,
+          label: band.label,
+          role: 'especial',
+          quantity: specQtyRaw,
+          unitAmount: band.specialBeneficiary,
+          subtotal,
+        });
+      }
     }
   }
+
+  const guarantorFundMode = rule.guarantorFundMode ?? 'per_holder';
+  const guarantorFundLabel = rule.guarantorFundLabel?.trim() || 'Fundo Garantidor de Cobertura';
+  const totalBeneficiaries = (input.incluirTitular ? 1 : 0) + dependentsCount + indirectDependentsCount + specialCount;
+  const guarantorFundBeneficiariesCount =
+    guarantorFundMode === 'per_beneficiary' ? totalBeneficiaries : (input.incluirTitular ? 1 : 0);
+  const guarantorFundAmount = round(Math.max(0, rule.guarantorFundMonthly) * guarantorFundBeneficiariesCount);
 
   const capRule = rule.monthlyPayrollCap;
   const manualBase = input.remuneracaoLiquidaTitular;
@@ -240,10 +285,12 @@ export function calculateHealthPlan(
     netBaseDeductions = computed.deductions;
     netBaseSource = 'calculated';
   } else if (needsCap) {
-    return pending('Informe a remuneração líquida do titular usada pelo Plan-Assiste ou o desconto mensal apurado no extrato.');
+    return pending(`Informe a remuneração líquida do titular usada pelo ${planName} ou o desconto mensal apurado no extrato.`);
   }
 
-  const contributions = round(titularAmount + dependentsAmount + specialAmount + guarantorFundAmount);
+  const contributions = round(
+    titularAmount + dependentsAmount + indirectDependentsAmount + specialAmount + guarantorFundAmount,
+  );
   const totalGrossCharges = round(contributions + coparticipationAmount);
   const monthlyPayrollCap = needsCap ? round(referenceSalaryAmount * capRule.rate) : 0;
   const coparticipationInPayroll = needsCap ? Math.min(coparticipationAmount, monthlyPayrollCap) : coparticipationAmount;
@@ -252,11 +299,19 @@ export function calculateHealthPlan(
   const payrollDiscount = round(contributions + coparticipationInPayroll);
 
   const warnings: string[] = [];
+  if (militaryOverrideApplied) {
+    warnings.push(
+      'Militar com FC/CJ: aplicada a tabela de maior valor entre o grupo militar e o grupo G2 (Ato Deliberativo nº 153/2026, art. 2º, § 1º).',
+    );
+  }
   if (limits.reduction > 0) {
     warnings.push(`Redução de ${formatCurrencyBr(limits.reduction)} pelos limites individuais do bimestre de atendimento.`);
   }
   if (capApplied) {
     warnings.push(`Coparticipação em folha limitada a ${formatCurrencyBr(monthlyPayrollCap)}. Saldo de ${formatCurrencyBr(excessOverCap)} para os meses seguintes.`);
+  }
+  if (rule.coparticipationRateNote && coparticipationAmount > 0) {
+    warnings.push(rule.coparticipationRateNote);
   }
   warnings.push(
     'O desconto de plano de saúde em folha reduz apenas o valor líquido a receber e não deduz a base mensal de IRRF, PSS, INSS nem Funpresp.',
@@ -266,12 +321,19 @@ export function calculateHealthPlan(
     status: 'ready',
     planName,
     competence,
+    ...(holderGroupId ? { holderGroupId } : {}),
+    ...(holderGroupLabel ? { holderGroupLabel } : {}),
+    ...(holderTierId ? { holderTierId } : {}),
+    ...(holderTierLabel ? { holderTierLabel } : {}),
     titularAmount,
     dependentsCount,
     dependentsAmount,
+    ...(indirectDependentsCount > 0 ? { indirectDependentsCount, indirectDependentsAmount } : {}),
     specialCount,
     specialAmount,
     guarantorFundAmount,
+    guarantorFundLabel,
+    guarantorFundBeneficiariesCount,
     coparticipationAmount,
     totalGrossCharges,
     monthlyPayrollCap,

@@ -199,7 +199,9 @@ export const resolveOrgCapabilities = (
   const healthPlanNormBadge = caps?.healthPlan?.normBadge
     ?? (healthPlanNormProfile === 'mpu'
       ? 'Boletim de Serviço MPU (08/04/2026) · NCs nº 47 e nº 49/2026'
-      : 'Regulamento do órgão');
+      : healthPlanNormProfile === 'stm'
+        ? 'Res. STM nº 334/2023 · ADs nº 142, 151, 153 e 159/2026'
+        : 'Regulamento do órgão');
 
   const housingAllowanceNormProfile = caps?.housingAllowance?.normativeProfile ?? 'generic';
   const housingAllowanceNormBadge = caps?.housingAllowance?.normBadge

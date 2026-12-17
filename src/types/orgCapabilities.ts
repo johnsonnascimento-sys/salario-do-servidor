@@ -131,7 +131,7 @@ export interface BirthAllowanceCapabilitiesConfig {
 }
 
 export interface HealthPlanCapabilitiesConfig {
-  normativeProfile?: 'mpu' | 'generic';
+  normativeProfile?: 'mpu' | 'stm' | 'generic';
   planName?: string;
   normBadge?: string;
 }
@@ -238,7 +238,7 @@ export interface ResolvedOrgCapabilities {
     normBadge: string;
   };
   healthPlan: {
-    normativeProfile: 'mpu' | 'generic';
+    normativeProfile: 'mpu' | 'stm' | 'generic';
     planName: string;
     normBadge: string;
   };

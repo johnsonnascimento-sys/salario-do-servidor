@@ -13,11 +13,18 @@ export function buildHealthPlanGrossLines(state: CalculatorState): PresetGrossLi
   if (memory.dependentsCount > 0) {
     lines.push({ label: `Dependentes (${memory.dependentsCount})`, value: memory.dependentsAmount });
   }
+  if ((memory.indirectDependentsCount ?? 0) > 0) {
+    lines.push({
+      label: `Dependentes indiretos (${memory.indirectDependentsCount})`,
+      value: memory.indirectDependentsAmount ?? 0,
+    });
+  }
   if (memory.specialCount > 0) {
     lines.push({ label: `Beneficiários especiais (${memory.specialCount})`, value: memory.specialAmount });
   }
   if (memory.guarantorFundAmount > 0) {
-    lines.push({ label: 'Fundo Garantidor de Cobertura', value: memory.guarantorFundAmount });
+    const fundLabel = memory.guarantorFundLabel || 'Fundo Garantidor de Cobertura';
+    lines.push({ label: fundLabel, value: memory.guarantorFundAmount });
   }
   if (memory.coparticipationAmount > 0) {
     lines.push({ label: 'Coparticipação antes da consignação', value: memory.coparticipationAmount });

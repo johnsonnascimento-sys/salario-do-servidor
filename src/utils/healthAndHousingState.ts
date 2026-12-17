@@ -129,6 +129,22 @@ function sanitizeBandCounts(raw: unknown): Partial<Record<HealthPlanAgeBandId, n
   return out;
 }
 
+function sanitizeTierBandCounts(
+  raw: unknown,
+): Record<string, Partial<Record<HealthPlanAgeBandId, number>>> | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const out: Record<string, Partial<Record<HealthPlanAgeBandId, number>>> = {};
+  for (const [tierId, bandRaw] of Object.entries(raw)) {
+    const cleanKey = tierId.trim();
+    if (!cleanKey) continue;
+    const sanitized = sanitizeBandCounts(bandRaw);
+    if (Object.keys(sanitized).length > 0) {
+      out[cleanKey] = sanitized;
+    }
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
 export function hydrateHealthPlanInput(raw: unknown): HealthPlanInput {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return {
@@ -142,11 +158,21 @@ export function hydrateHealthPlanInput(raw: unknown): HealthPlanInput {
     ? (obj.faixaTitular as HealthPlanAgeBandId)
     : DEFAULT_HEALTH_PLAN_INPUT.faixaTitular;
   const copart = Number(obj.coparticipacaoMensal);
+  const planoTitular = typeof obj.planoTitular === 'string' && obj.planoTitular.trim() ? obj.planoTitular.trim() : undefined;
+  const grupoTitular = typeof obj.grupoTitular === 'string' && obj.grupoTitular.trim() ? obj.grupoTitular.trim() : undefined;
+  const dependentesPorPlanoEFaixa = sanitizeTierBandCounts(obj.dependentesPorPlanoEFaixa);
+  const dependentesIndiretosPorPlanoEFaixa = sanitizeTierBandCounts(obj.dependentesIndiretosPorPlanoEFaixa);
+  const especiaisPorPlanoEFaixa = sanitizeTierBandCounts(obj.especiaisPorPlanoEFaixa);
   return {
     incluirTitular: obj.incluirTitular !== false,
     faixaTitular,
+    ...(planoTitular ? { planoTitular } : {}),
+    ...(grupoTitular ? { grupoTitular } : {}),
     dependentesPorFaixa: sanitizeBandCounts(obj.dependentesPorFaixa),
     especiaisPorFaixa: sanitizeBandCounts(obj.especiaisPorFaixa),
+    ...(dependentesPorPlanoEFaixa ? { dependentesPorPlanoEFaixa } : {}),
+    ...(dependentesIndiretosPorPlanoEFaixa ? { dependentesIndiretosPorPlanoEFaixa } : {}),
+    ...(especiaisPorPlanoEFaixa ? { especiaisPorPlanoEFaixa } : {}),
     coparticipacaoMensal: Number.isFinite(copart) && copart >= 0 ? copart : 0,
     descontoCoparticipacaoExtrato: optionalAmount(obj.descontoCoparticipacaoExtrato),
     modoCoparticipacao: obj.modoCoparticipacao === 'extrato' ? 'extrato' : 'estimativa',

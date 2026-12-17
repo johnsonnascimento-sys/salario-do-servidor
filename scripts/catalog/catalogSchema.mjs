@@ -323,7 +323,7 @@ export function validateOrgCapabilities(capabilities, label = 'configuration.org
       validateEnumField(
         capabilities.healthPlan,
         'normativeProfile',
-        ALLOWED_MPU_OR_GENERIC_NORM_PROFILES,
+        ['mpu', 'stm', 'generic'],
         `${label}.healthPlan`,
         errors
       );

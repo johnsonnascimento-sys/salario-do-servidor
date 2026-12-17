@@ -388,3 +388,339 @@ test('Plan-Assiste: calcula automaticamente a base líquida pela folha e aceita 
   });
   assert.equal(externalWithOriginAmount.breakdown.healthPlanMemory?.status, 'ready');
 });
+
+const jmuHealthConfig: CourtConfig = {
+  ...mpuHealthConfig,
+  orgSlug: 'jmu',
+  powerName: 'PJU',
+  capabilities: {
+    healthPlan: {
+      normativeProfile: 'stm',
+      planName: 'PLAS/JMU',
+      normBadge: 'Res. STM nº 334/2023 · ADs nº 142, 151, 153 e 159/2026',
+    },
+  },
+  healthPlan: {
+    enabled: true,
+    planName: 'PLAS/JMU',
+    versions: [
+      {
+        valid_from: '2026-05-01',
+        valid_to: '2026-09-30',
+        source: 'Resolução STM nº 334/2023 · ADs nº 142, 151 e 153/2026',
+        guarantorFundMonthly: 27.77,
+        guarantorFundMode: 'per_beneficiary',
+        guarantorFundLabel: 'Reserva Financeira',
+        coparticipationBimonthlyLimitGeneral: 0,
+        coparticipationBimonthlyLimitSpecial: 0,
+        monthlyPayrollCap: { rate: 0.1, basis: 'holder_net_pay', label: '10% da remuneração líquida do titular' },
+        allowIndividualTierSelection: true,
+        planTiers: [
+          { id: 'basico', label: 'Plano Básico' },
+          { id: 'superior', label: 'Plano Superior' },
+        ],
+        ageBands: mpuHealthConfig.healthPlan!.versions[0].ageBands,
+        holderGroups: [
+          {
+            id: 'g1_magistrado',
+            groupCode: 'G1',
+            label: 'G1 - Magistrado',
+            ratesByTier: {
+              basico: { '34_38': 398.06 },
+              superior: { '34_38': 756.31 },
+            },
+          },
+          {
+            id: 'g1_analista',
+            groupCode: 'G1',
+            label: 'G1 - Analista Judiciário',
+            matchCargo: ['analista'],
+            ratesByTier: {
+              basico: { '00_18': 159.97, '34_38': 331.71 },
+              superior: { '00_18': 303.94, '34_38': 630.24 },
+            },
+          },
+          {
+            id: 'g1_tecnico',
+            groupCode: 'G1',
+            label: 'G1 - Técnico Judiciário',
+            matchCargo: ['tecnico'],
+            ratesByTier: {
+              basico: { '00_18': 133.31, '34_38': 276.43 },
+              superior: { '00_18': 253.28, '34_38': 525.21 },
+            },
+          },
+          {
+            id: 'g2_cj',
+            groupCode: 'G2',
+            label: 'G2 - Cargos em Comissão (CJ)',
+            matchCommissionKind: ['cj'],
+            ratesByTier: {
+              basico: { '34_38': 442.83 },
+              superior: { '34_38': 841.38 },
+            },
+          },
+          {
+            id: 'g2_fc',
+            groupCode: 'G2',
+            label: 'G2 - Funções Comissionadas (FC)',
+            matchCommissionKind: ['fc'],
+            ratesByTier: {
+              basico: { '34_38': 320.45 },
+              superior: { '34_38': 608.85 },
+            },
+          },
+          {
+            id: 'g4_classe_1',
+            groupCode: 'G4',
+            label: 'G4 - Classe 1 - Militar (Graduados)',
+            isMilitary: true,
+            ratesByTier: {
+              basico: { '24_28': 191.96, '34_38': 276.43 },
+              superior: { '24_28': 364.74, '34_38': 525.21 },
+            },
+          },
+          {
+            id: 'g4_classe_4',
+            groupCode: 'G4',
+            label: 'G4 - Classe 4 - Militar (Oficiais Generais)',
+            isMilitary: true,
+            ratesByTier: {
+              basico: { '34_38': 477.67 },
+              superior: { '34_38': 907.57 },
+            },
+          },
+        ],
+        indirectDependentRatesByTier: {
+          basico: { '59_plus': 1224.05 },
+          superior: { '59_plus': 2325.68 },
+        },
+        specialDependentRatesByTier: {
+          basico: { '24_28': 802.32, '34_38': 1014.93 },
+          superior: { '24_28': 1524.42, '34_38': 1928.39 },
+        },
+      },
+      {
+        valid_from: '2026-10-01',
+        valid_to: null,
+        source: 'Resolução STM nº 334/2023 · ADs nº 142, 151, 153 e 159/2026',
+        guarantorFundMonthly: 27.77,
+        guarantorFundMode: 'per_beneficiary',
+        guarantorFundLabel: 'Reserva Financeira',
+        coparticipationBimonthlyLimitGeneral: 0,
+        coparticipationBimonthlyLimitSpecial: 0,
+        monthlyPayrollCap: { rate: 0.1, basis: 'holder_net_pay', label: '10% da remuneração líquida do titular' },
+        allowIndividualTierSelection: true,
+        planTiers: [
+          { id: 'basico', label: 'Plano Básico' },
+          { id: 'superior', label: 'Plano Superior' },
+        ],
+        ageBands: mpuHealthConfig.healthPlan!.versions[0].ageBands,
+        holderGroups: [],
+        indirectDependentRatesByTier: {
+          basico: { '59_plus': 1224.05 },
+          superior: { '59_plus': 2325.68 },
+        },
+        specialDependentRatesByTier: {
+          basico: { '19_23': 650, '24_28': 650, '29_33': 650, '34_38': 780, '39_43': 780 },
+          superior: { '19_23': 1235, '24_28': 1235, '29_33': 1235, '34_38': 1482, '39_43': 1482 },
+        },
+      },
+    ],
+  },
+};
+// Copia holderGroups da versão 1 para a versão 2
+jmuHealthConfig.healthPlan!.versions[1].holderGroups = jmuHealthConfig.healthPlan!.versions[0].holderGroups;
+
+test('PLAS/JMU: inferência de grupo, adesão mista Básico/Superior e Reserva Financeira por beneficiário', () => {
+  const mem = calculateHealthPlan({
+    agencySlug: 'jmu',
+    agencyConfig: jmuHealthConfig,
+    competencia: '2026-10',
+    cargo: 'analista',
+    padrao: 'C13',
+    funcao: '0',
+    periodo: 1,
+    planoSaudeAtivo: true,
+    planoSaudeInput: {
+      incluirTitular: true,
+      planoTitular: 'superior',
+      faixaTitular: '34_38',
+      dependentesPorFaixa: {},
+      especiaisPorFaixa: {},
+      dependentesPorPlanoEFaixa: { basico: { '00_18': 1 } },
+      dependentesIndiretosPorPlanoEFaixa: { basico: { '59_plus': 1 } },
+      especiaisPorPlanoEFaixa: { superior: { '39_43': 1 } },
+      coparticipacaoMensal: 0,
+    },
+  });
+
+  assert.equal(mem.status, 'ready');
+  assert.equal(mem.planName, 'PLAS/JMU');
+  assert.equal(mem.holderGroupId, 'g1_analista');
+  assert.equal(mem.holderTierId, 'superior');
+  assert.equal(mem.titularAmount, 630.24);
+  assert.equal(mem.dependentsCount, 1);
+  assert.equal(mem.dependentsAmount, 159.97);
+  assert.equal(mem.indirectDependentsCount, 1);
+  assert.equal(mem.indirectDependentsAmount, 1224.05);
+  assert.equal(mem.specialCount, 1);
+  assert.equal(mem.specialAmount, 1482);
+  assert.equal(mem.guarantorFundBeneficiariesCount, 4);
+  assert.equal(mem.guarantorFundAmount, Math.round(4 * 27.77 * 100) / 100);
+  assert.equal(mem.payrollDiscount, 3607.34);
+});
+
+test('PLAS/JMU: virada de vigência do Dependente Especial (AD 153 -> AD 159) e pendências', () => {
+  const sepMem = calculateHealthPlan({
+    agencySlug: 'jmu',
+    agencyConfig: jmuHealthConfig,
+    competencia: '2026-09',
+    cargo: 'tecnico',
+    padrao: 'A1',
+    funcao: '0',
+    periodo: 1,
+    planoSaudeAtivo: true,
+    planoSaudeInput: {
+      incluirTitular: true,
+      planoTitular: 'basico',
+      faixaTitular: '34_38',
+      dependentesPorFaixa: {},
+      especiaisPorFaixa: {},
+      especiaisPorPlanoEFaixa: { basico: { '24_28': 1 } },
+      coparticipacaoMensal: 0,
+    },
+  });
+  assert.equal(sepMem.status, 'ready');
+  assert.equal(sepMem.specialAmount, 802.32);
+
+  // Faixa 39_43 ainda não existia para Dependente Especial em 09/2026 (AD 153)
+  const sepInvalidSpecial = calculateHealthPlan({
+    agencySlug: 'jmu',
+    agencyConfig: jmuHealthConfig,
+    competencia: '2026-09',
+    cargo: 'tecnico',
+    padrao: 'A1',
+    funcao: '0',
+    periodo: 1,
+    planoSaudeAtivo: true,
+    planoSaudeInput: {
+      incluirTitular: false,
+      faixaTitular: '34_38',
+      dependentesPorFaixa: {},
+      especiaisPorFaixa: {},
+      especiaisPorPlanoEFaixa: { basico: { '39_43': 1 } },
+      coparticipacaoMensal: 0,
+    },
+  });
+  assert.equal(sepInvalidSpecial.status, 'pending');
+
+  // Competência anterior a 05/2026 fica pendente
+  const beforeMay = calculateHealthPlan({
+    agencySlug: 'jmu',
+    agencyConfig: jmuHealthConfig,
+    competencia: '2026-04',
+    cargo: 'analista',
+    padrao: 'C13',
+    funcao: '0',
+    periodo: 1,
+    planoSaudeAtivo: true,
+  });
+  assert.equal(beforeMay.status, 'pending');
+  assert.match(beforeMay.reason ?? '', /05\/2026/);
+});
+
+test('PLAS/JMU: G4 Militar com FC/CJ aplica maior valor (AD 153, art. 2º, § 1º) e teto de 10% na coparticipação', () => {
+  const militaryWithCj = calculateHealthPlan({
+    agencySlug: 'jmu',
+    agencyConfig: jmuHealthConfig,
+    competencia: '2026-10',
+    cargo: 'tecnico',
+    padrao: 'A1',
+    funcao: 'cj2',
+    periodo: 1,
+    planoSaudeAtivo: true,
+    planoSaudeInput: {
+      incluirTitular: true,
+      grupoTitular: 'g4_classe_1',
+      planoTitular: 'basico',
+      faixaTitular: '34_38',
+      dependentesPorFaixa: {},
+      especiaisPorFaixa: {},
+      coparticipacaoMensal: 1200,
+      remuneracaoLiquidaTitular: 8000,
+    },
+  });
+
+  assert.equal(militaryWithCj.status, 'ready');
+  // G4 Classe 1 (276.43) < G2 CJ (442.83) -> prevalece G2 CJ
+  assert.equal(militaryWithCj.titularAmount, 442.83);
+  assert.equal(militaryWithCj.monthlyPayrollCap, 800);
+  assert.equal(militaryWithCj.capApplied, true);
+  assert.equal(militaryWithCj.excessOverCap, 400);
+  assert.equal(militaryWithCj.payrollDiscount, 1270.6); // 442.83 + 27.77 + 800
+  assert.ok(militaryWithCj.warnings.some((w) => w.includes('Militar com FC/CJ')));
+
+  // Sem vínculo efetivo com CJ infere G2 CJ automaticamente
+  const cjAuto = calculateHealthPlan({
+    agencySlug: 'jmu',
+    agencyConfig: jmuHealthConfig,
+    competencia: '2026-10',
+    cargo: 'analista',
+    padrao: 'A1',
+    funcao: 'cj1',
+    periodo: 1,
+    commissionProfile: { kind: 'no_bond', payment: 'organ' },
+    planoSaudeAtivo: true,
+    planoSaudeInput: {
+      incluirTitular: true,
+      planoTitular: 'basico',
+      faixaTitular: '34_38',
+      dependentesPorFaixa: {},
+      especiaisPorFaixa: {},
+      coparticipacaoMensal: 0,
+    },
+  });
+  assert.equal(cjAuto.status, 'ready');
+  assert.equal(cjAuto.holderGroupId, 'g2_cj');
+  assert.equal(cjAuto.titularAmount, 442.83);
+});
+
+test('PLAS/JMU: troca de órgão MPU <-> JMU redefine dados do plano de saúde anterior', () => {
+  const switched = sanitizeStateForOrgSwitch(
+    {
+      ...INITIAL_STATE,
+      planoSaudeAtivo: true,
+      planoSaudeValor: 513.81,
+      healthPlanMemory: {
+        status: 'ready',
+        planName: 'Plan-Assiste (MPU)',
+        competence: '2026-10',
+        titularAmount: 504.81,
+        dependentsCount: 0,
+        dependentsAmount: 0,
+        specialCount: 0,
+        specialAmount: 0,
+        guarantorFundAmount: 9,
+        coparticipationAmount: 0,
+        totalGrossCharges: 513.81,
+        monthlyPayrollCap: 0,
+        monthlyPayrollCapLabel: '',
+        referenceSalaryAmount: 0,
+        capApplied: false,
+        payrollDiscount: 513.81,
+        excessOverCap: 0,
+        coparticipationBimonthlyLimitGeneral: 6183,
+        coparticipationBimonthlyLimitSpecial: 30923,
+        items: [],
+        ruleSource: 'NC 47/2026',
+        warnings: [],
+      },
+    },
+    jmuHealthConfig,
+  );
+  assert.equal(switched.nextState.planoSaudeInput, undefined);
+  assert.equal(switched.nextState.healthPlanMemory, undefined);
+  assert.equal(switched.nextState.planoSaudeValor, 0);
+  assert.ok(switched.adjustments.some((msg) => msg.includes('PLAS/JMU')));
+});

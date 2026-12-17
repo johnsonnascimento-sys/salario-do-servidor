@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 17/12/2026 10:47
+Atualizado em: 17/12/2026 13:15
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -93,7 +93,7 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 | [Gratificação por encargo de curso ou concurso](src/docs/regras/GECC.md) | Cálculo, configuração e incidências da GECC. |
 | [Auxílio-Natalidade](src/docs/regras/AUXILIO_NATALIDADE.md) | Cálculo, menor vencimento básico federal, nascituros múltiplos e incidências do auxílio-natalidade. |
 | [Auxílio-transporte](src/docs/regras/AUXILIO_TRANSPORTE.md) | Gasto mensal, cota-parte e apuração por dias presenciais no MPU. |
-| [Plano de Saúde (Plan-Assiste)](src/docs/regras/PLANO_SAUDE.md) | Mensalidades por faixa etária, Fundo Garantidor, limites de coparticipação e teto mensal em folha. |
+| [Plano de Saúde (Plan-Assiste e PLAS/JMU)](src/docs/regras/PLANO_SAUDE.md) | Mensalidades por faixa etária, FGC / Reserva Financeira, coparticipação e teto mensal em folha. |
 | [Auxílio-Moradia](src/docs/regras/AUXILIO_MORADIA.md) | Modalidades integral e híbrida (Anexo I), elegibilidade CC/CNE, comprovação e isenções. |
 
 ### 4.0 Navegação por páginas

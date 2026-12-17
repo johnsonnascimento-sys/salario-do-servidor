@@ -5,14 +5,24 @@ export const healthPlanAuditRows = (state: CalculatorState): string[][] => {
   const memory = state.healthPlanMemory;
   if (!memory || memory.status !== 'ready') return [];
   if (memory.payrollDiscount <= 0 && memory.totalGrossCharges <= 0) return [];
+  const roleLabel = (role: string) =>
+    role === 'titular'
+      ? 'Titular'
+      : role === 'dependente'
+        ? 'Dependente direto'
+        : role === 'indireto'
+          ? 'Dependente indireto'
+          : 'Beneficiário especial';
+  const fundLabel = memory.guarantorFundLabel || 'Fundo Garantidor de Cobertura';
   return [
     ['Programa / Plano', memory.planName],
     ['Competência de referência', memory.competence.split('-').reverse().join('/')],
+    ...(memory.holderGroupLabel ? [['Grupo de contribuição', memory.holderGroupLabel]] : []),
     ...memory.items.map((item) => [
-      `${item.role === 'titular' ? 'Titular' : item.role === 'dependente' ? 'Dependente' : 'Beneficiário especial'} (${item.label})`,
+      `${roleLabel(item.role)}${item.tierLabel ? ` · ${item.tierLabel}` : ''} (${item.label})`,
       `${item.quantity} × ${formatCurrency(item.unitAmount)} = ${formatCurrency(item.subtotal)}`,
     ]),
-    ...(memory.guarantorFundAmount > 0 ? [['Fundo Garantidor de Cobertura', formatCurrency(memory.guarantorFundAmount)]] : []),
+    ...(memory.guarantorFundAmount > 0 ? [[fundLabel, formatCurrency(memory.guarantorFundAmount)]] : []),
     ...(memory.coparticipationAmount > 0 ? [['Coparticipação no mês', formatCurrency(memory.coparticipationAmount)]] : []),
     ['Total bruto de encargos do plano', formatCurrency(memory.totalGrossCharges)],
     ...(memory.monthlyPayrollCapLabel ? [

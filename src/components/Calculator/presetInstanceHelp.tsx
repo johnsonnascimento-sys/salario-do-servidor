@@ -216,6 +216,12 @@ export const buildPresetHelpContent = (
               <span className="mt-2 block">A consignação mensal limita a coparticipação pelo valor da remuneração líquida do titular, conforme o <a className="underline" href="https://planassiste.mpu.mp.br/o-plan-assiste/normas/normas-cpmplementares/Norma_Complementar_34_Compliada2026.pdf" target="_blank" rel="noreferrer">art. 8º da Norma Complementar nº 34/2023</a>. O limite bimestral é individual e segue o mês do atendimento. A tabela de contribuições e o Fundo Garantidor são cobrados separadamente.</span>
               <span className="mt-2 block">O desconto do plano reduz o líquido a receber e não deduz da base mensal de IRRF, PSS, INSS nem Funpresp.</span>
             </>
+          ) : caps.healthPlan.normativeProfile === 'stm' ? (
+            <>
+              <span className="mt-2 block">Contribuição mensal per capita do PLAS/JMU nas modalidades Plano Básico e Plano Superior (adesão individual ao Plano Superior), conforme a Resolução STM nº 334/2023 e os Atos Deliberativos nº 153/2026 (vigência 05/2026) e nº 159/2026 (vigência 10/2026, dependentes especiais), disponíveis em <a className="underline" href="https://plasjmu.com.br/regulamentos/" target="_blank" rel="noreferrer">plasjmu.com.br/regulamentos</a>.</span>
+              <span className="mt-2 block">Soma-se a Reserva Financeira de R$ 27,77 mensais por beneficiário inscrito (Ato Deliberativo nº 151/2026). A coparticipação ambulatorial (20%, com isenções específicas) é consignada em parcelas limitadas a 10% da remuneração líquida do titular (Ato Deliberativo nº 142/2026).</span>
+              <span className="mt-2 block">O desconto do plano reduz o líquido a receber e não deduz da base mensal de IRRF, PSS, INSS nem Funpresp.</span>
+            </>
           ) : (
             <p className="mt-2">Apuração mensal por faixa etária, dependentes, beneficiários especiais, fundo garantidor e teto em folha conforme regulamento vigente do órgão.</p>
           )

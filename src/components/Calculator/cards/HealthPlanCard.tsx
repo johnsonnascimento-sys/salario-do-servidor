@@ -4,8 +4,9 @@ import type { CalculatorState, CourtConfig } from '../../../types';
 import type { HealthPlanAgeBandId, HealthPlanInput } from '../../../types/healthPlan';
 import {
   calculateHealthPlan,
+  getHealthPlanHolderRate,
+  resolveHealthPlanHolderGroup,
   resolveHealthPlanRule,
-  sumHealthPlanBandCount,
 } from '../../../services/agency/engine/modules/healthPlanCalculations';
 import {
   buildHealthPlanNetBaseComponentsFromState,
@@ -15,6 +16,7 @@ import {
 import { mapStateToAgencyParams } from '../../../services/agency/adapters/stateToParams';
 import { EMPTY_COPARTICIPATION_ENTRY, hydrateHealthPlanInput } from '../../../utils/healthAndHousingState';
 import { formatCurrency } from '../../../utils/calculations';
+import { HealthPlanDependentsSection } from './HealthPlanDependentsSection';
 import { HealthPlanNetBaseCustomizer } from './HealthPlanNetBaseCustomizer';
 
 interface Props {
@@ -25,9 +27,6 @@ interface Props {
   competenciaReferencia: string;
   calculationReady?: boolean;
 }
-
-const stepBtnClass =
-  'h-11 w-11 shrink-0 rounded-lg border border-neutral-300 font-semibold focus-visible:outline focus-visible:outline-2 disabled:opacity-40 dark:border-neutral-700';
 
 export const HealthPlanCard: React.FC<Props> = ({
   state,
@@ -77,26 +76,18 @@ export const HealthPlanCard: React.FC<Props> = ({
   const updateCopartEntry = (index: number, patch: Partial<typeof EMPTY_COPARTICIPATION_ENTRY>) =>
     patchInput({ coparticipacaoPorBeneficiario: copartEntries.map((entry, i) => i === index ? { ...entry, ...patch } : entry) });
   const usesStatement = input.modoCoparticipacao === 'extrato';
-
-  const adjustBandCount = (
-    role: 'dependentesPorFaixa' | 'especiaisPorFaixa',
-    bandId: HealthPlanAgeBandId,
-    delta: number,
-  ) => {
-    const currentMap = input[role];
-    const currentQty = currentMap[bandId] ?? 0;
-    const nextQty = Math.max(0, currentQty + delta);
-    const nextMap = { ...currentMap };
-    if (nextQty === 0) {
-      delete nextMap[bandId];
-    } else {
-      nextMap[bandId] = nextQty;
-    }
-    patchInput({ [role]: nextMap });
-  };
-
-  const totalDependents = sumHealthPlanBandCount(input.dependentesPorFaixa);
-  const totalSpecial = sumHealthPlanBandCount(input.especiaisPorFaixa);
+  const isTieredPlan = Boolean(rule?.planTiers?.length && rule?.holderGroups?.length);
+  const { group: holderGroup, inferred: holderGroupInferred, militaryCommissionGroup } = resolveHealthPlanHolderGroup(
+    rule,
+    input,
+    agencyParams,
+  );
+  const holderTierId =
+    input.planoTitular && rule?.planTiers?.some((t) => t.id === input.planoTitular)
+      ? input.planoTitular
+      : (rule?.planTiers?.[0]?.id ?? 'basico');
+  const guarantorLabel = rule?.guarantorFundLabel?.trim() || 'Fundo Garantidor de Cobertura';
+  const hasBimonthlyLimits = Boolean(rule?.coparticipationBimonthlyLimits?.length);
   const isManualNetBase = typeof input.remuneracaoLiquidaTitular === 'number' && Number.isFinite(input.remuneracaoLiquidaTitular);
   const isCustomizedNetBase = isHealthPlanNetBaseCustomized(input.composicaoRemuneracaoLiquida);
   const estimatedNetBase = computeHealthPlanNetBase(
@@ -147,9 +138,55 @@ export const HealthPlanCard: React.FC<Props> = ({
                 onChange={(event) => patchInput({ incluirTitular: event.target.checked })}
               />
               <span>
-                Incluir titular (mensalidade + Fundo Garantidor de {formatCurrency(rule.guarantorFundMonthly)})
+                Incluir titular (mensalidade + {guarantorLabel} de {formatCurrency(rule.guarantorFundMonthly)}
+                {rule.guarantorFundMode === 'per_beneficiary' ? ' por beneficiário' : ''})
               </span>
             </label>
+
+            {isTieredPlan && (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label htmlFor={`${fieldId}-grupo-titular`} className={styles.label}>
+                    Grupo / cargo no plano
+                  </label>
+                  <select
+                    id={`${fieldId}-grupo-titular`}
+                    className={styles.input}
+                    value={input.grupoTitular && input.grupoTitular !== 'auto' ? input.grupoTitular : 'auto'}
+                    onChange={(event) => patchInput({ grupoTitular: event.target.value })}
+                  >
+                    <option value="auto">
+                      Automático{holderGroup && holderGroupInferred ? ` (${holderGroup.label})` : ''}
+                    </option>
+                    {rule.holderGroups!.map((group) => (
+                      <option key={group.id} value={group.id}>
+                        {group.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {input.incluirTitular && (
+                  <div>
+                    <label htmlFor={`${fieldId}-plano-titular`} className={styles.label}>
+                      Modalidade do titular
+                    </label>
+                    <select
+                      id={`${fieldId}-plano-titular`}
+                      className={styles.input}
+                      value={holderTierId}
+                      onChange={(event) => patchInput({ planoTitular: event.target.value })}
+                    >
+                      {rule.planTiers!.map((tier) => (
+                        <option key={tier.id} value={tier.id}>
+                          {tier.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+              </div>
+            )}
 
             {input.incluirTitular && (
               <div className="w-full max-w-sm">
@@ -162,96 +199,28 @@ export const HealthPlanCard: React.FC<Props> = ({
                   value={input.faixaTitular}
                   onChange={(event) => patchInput({ faixaTitular: event.target.value as HealthPlanAgeBandId })}
                 >
-                  {rule.ageBands.map((band) => (
-                    <option key={band.id} value={band.id}>
-                      {band.label} anos — {formatCurrency(band.holderAndDependent)}
-                    </option>
-                  ))}
+                  {rule.ageBands.map((band) => {
+                    const bandRate = isTieredPlan && holderGroup
+                      ? getHealthPlanHolderRate(holderGroup, holderTierId, band.id, militaryCommissionGroup).rate
+                      : band.holderAndDependent;
+                    return (
+                      <option key={band.id} value={band.id}>
+                        {band.label} anos{bandRate !== undefined ? ` — ${formatCurrency(bandRate)}` : ''}
+                      </option>
+                    );
+                  })}
                 </select>
               </div>
             )}
           </div>
 
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-body-xs font-semibold text-brand-ink dark:text-white">
-                Dependentes e beneficiários especiais por faixa etária
-              </p>
-              <span className="text-body-xs text-neutral-600 dark:text-neutral-300">
-                {totalDependents} dep. · {totalSpecial} esp.
-              </span>
-            </div>
-
-            <div className="divide-y divide-neutral-200 rounded-xl border border-neutral-200 bg-white dark:divide-neutral-800 dark:border-neutral-800 dark:bg-neutral-900/60">
-              {rule.ageBands.map((band) => {
-                const depQty = input.dependentesPorFaixa[band.id] ?? 0;
-                const specQty = input.especiaisPorFaixa[band.id] ?? 0;
-                return (
-                  <div key={band.id} className="grid grid-cols-1 gap-3 p-3 sm:grid-cols-[minmax(90px,1fr)_auto_auto] sm:items-center">
-                    <div className="text-body-xs font-semibold text-brand-ink dark:text-white">
-                      {band.label} anos
-                    </div>
-
-                    <div className="flex items-center justify-between gap-2 sm:justify-start">
-                      <span className="text-body-xs text-neutral-600 dark:text-neutral-300">
-                        Dep. ({formatCurrency(band.holderAndDependent)})
-                      </span>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          aria-label={`Remover dependente ${band.label}`}
-                          className={stepBtnClass}
-                          disabled={depQty <= 0}
-                          onClick={() => adjustBandCount('dependentesPorFaixa', band.id, -1)}
-                        >
-                          −
-                        </button>
-                        <span className="w-7 text-center font-mono text-body-xs font-semibold" aria-label={`Quantidade dependentes ${band.label}`}>
-                          {depQty}
-                        </span>
-                        <button
-                          type="button"
-                          aria-label={`Adicionar dependente ${band.label}`}
-                          className={stepBtnClass}
-                          onClick={() => adjustBandCount('dependentesPorFaixa', band.id, 1)}
-                        >
-                          +
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between gap-2 sm:justify-start">
-                      <span className="text-body-xs text-neutral-600 dark:text-neutral-300">
-                        Esp. ({formatCurrency(band.specialBeneficiary)})
-                      </span>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          aria-label={`Remover beneficiário especial ${band.label}`}
-                          className={stepBtnClass}
-                          disabled={specQty <= 0}
-                          onClick={() => adjustBandCount('especiaisPorFaixa', band.id, -1)}
-                        >
-                          −
-                        </button>
-                        <span className="w-7 text-center font-mono text-body-xs font-semibold" aria-label={`Quantidade especiais ${band.label}`}>
-                          {specQty}
-                        </span>
-                        <button
-                          type="button"
-                          aria-label={`Adicionar beneficiário especial ${band.label}`}
-                          className={stepBtnClass}
-                          onClick={() => adjustBandCount('especiaisPorFaixa', band.id, 1)}
-                        >
-                          +
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+          <HealthPlanDependentsSection
+            rule={rule}
+            input={input}
+            holderGroup={holderGroup}
+            militaryCommissionGroup={militaryCommissionGroup}
+            patchInput={patchInput}
+          />
 
           <fieldset className="space-y-3">
             <legend className={styles.label}>Coparticipação</legend>
@@ -310,41 +279,45 @@ export const HealthPlanCard: React.FC<Props> = ({
                     </button>
                   </div>
                 </div>
-                <p className="text-body-xs text-neutral-600 dark:text-neutral-400">
-                  Para estimar despesas ainda fora do saldo, informe uma linha por beneficiário e bimestre de atendimento. Use o acumulado individual anterior no mesmo bimestre. Despesas de livre escolha abatidas no reembolso ficam fora deste lançamento.
-                </p>
-                {copartEntries.map((entry, index) => (
-                  <fieldset key={index} className="grid gap-2 rounded-lg border border-neutral-200 p-3 sm:grid-cols-2 dark:border-neutral-800">
-                    <legend className={styles.label}>Beneficiário {index + 1}</legend>
-                    <label className={styles.label}>Mês do atendimento
-                      <input type="month" className={styles.input} value={entry.mesAtendimento}
-                        onChange={(event) => updateCopartEntry(index, { mesAtendimento: event.target.value })} />
-                    </label>
-                    <label className={styles.checkboxLabel}>
-                      <input type="checkbox" className={styles.checkbox} checked={entry.limiteEspecial}
-                        onChange={(event) => updateCopartEntry(index, { limiteEspecial: event.target.checked })} />
-                      Limite específico para pais, padrastos, mães, madrastas, curatelados ou beneficiários mantidos pelo art. 4º
-                    </label>
-                    {([
-                      ['valorSujeitoAoLimite', 'Coparticipação sujeita ao limite (R$)'],
-                      ['acumuladoBimestre', 'Acumulado sujeito ao limite no bimestre (R$)'],
-                      ['valorForaDoLimite', 'Coparticipação excluída do limite bimestral (R$)'],
-                    ] as const).map(([key, label]) => (
-                      <label key={key} className={styles.label}>{label}
-                        <input type="number" min={0} step="0.01" className={styles.input} value={entry[key] || ''}
-                          onChange={(event) => updateCopartEntry(index, { [key]: event.target.valueAsNumber || 0 })} />
-                      </label>
+                {hasBimonthlyLimits && (
+                  <>
+                    <p className="text-body-xs text-neutral-600 dark:text-neutral-400">
+                      Para estimar despesas ainda fora do saldo, informe uma linha por beneficiário e bimestre de atendimento. Use o acumulado individual anterior no mesmo bimestre. Despesas de livre escolha abatidas no reembolso ficam fora deste lançamento.
+                    </p>
+                    {copartEntries.map((entry, index) => (
+                      <fieldset key={index} className="grid gap-2 rounded-lg border border-neutral-200 p-3 sm:grid-cols-2 dark:border-neutral-800">
+                        <legend className={styles.label}>Beneficiário {index + 1}</legend>
+                        <label className={styles.label}>Mês do atendimento
+                          <input type="month" className={styles.input} value={entry.mesAtendimento}
+                            onChange={(event) => updateCopartEntry(index, { mesAtendimento: event.target.value })} />
+                        </label>
+                        <label className={styles.checkboxLabel}>
+                          <input type="checkbox" className={styles.checkbox} checked={entry.limiteEspecial}
+                            onChange={(event) => updateCopartEntry(index, { limiteEspecial: event.target.checked })} />
+                          Limite específico para pais, padrastos, mães, madrastas, curatelados ou beneficiários mantidos pelo art. 4º
+                        </label>
+                        {([
+                          ['valorSujeitoAoLimite', 'Coparticipação sujeita ao limite (R$)'],
+                          ['acumuladoBimestre', 'Acumulado sujeito ao limite no bimestre (R$)'],
+                          ['valorForaDoLimite', 'Coparticipação excluída do limite bimestral (R$)'],
+                        ] as const).map(([key, label]) => (
+                          <label key={key} className={styles.label}>{label}
+                            <input type="number" min={0} step="0.01" className={styles.input} value={entry[key] || ''}
+                              onChange={(event) => updateCopartEntry(index, { [key]: event.target.valueAsNumber || 0 })} />
+                          </label>
+                        ))}
+                        <button type="button" className="text-left text-body-xs underline"
+                          onClick={() => patchInput({ coparticipacaoPorBeneficiario: copartEntries.filter((_, i) => i !== index) })}>
+                          Remover beneficiário {index + 1}
+                        </button>
+                      </fieldset>
                     ))}
-                    <button type="button" className="text-left text-body-xs underline"
-                      onClick={() => patchInput({ coparticipacaoPorBeneficiario: copartEntries.filter((_, i) => i !== index) })}>
-                      Remover beneficiário {index + 1}
+                    <button type="button" className="text-body-xs underline"
+                      onClick={() => patchInput({ coparticipacaoPorBeneficiario: [...copartEntries, { ...EMPTY_COPARTICIPATION_ENTRY }] })}>
+                      Adicionar coparticipação por beneficiário
                     </button>
-                  </fieldset>
-                ))}
-                <button type="button" className="text-body-xs underline"
-                  onClick={() => patchInput({ coparticipacaoPorBeneficiario: [...copartEntries, { ...EMPTY_COPARTICIPATION_ENTRY }] })}>
-                  Adicionar coparticipação por beneficiário
-                </button>
+                  </>
+                )}
               </>
             )}
           </fieldset>
@@ -365,6 +338,12 @@ export const HealthPlanCard: React.FC<Props> = ({
               <dd className="font-mono font-semibold">{formatCurrency(memory.dependentsAmount)}</dd>
             </div>
           )}
+          {(memory.indirectDependentsCount ?? 0) > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <dt className="text-neutral-600 dark:text-neutral-300">Dependentes indiretos ({memory.indirectDependentsCount})</dt>
+              <dd className="font-mono font-semibold">{formatCurrency(memory.indirectDependentsAmount ?? 0)}</dd>
+            </div>
+          )}
           {memory.specialCount > 0 && (
             <div className="flex flex-wrap items-center justify-between gap-2">
               <dt className="text-neutral-600 dark:text-neutral-300">Beneficiários especiais ({memory.specialCount})</dt>
@@ -373,7 +352,12 @@ export const HealthPlanCard: React.FC<Props> = ({
           )}
           {memory.guarantorFundAmount > 0 && (
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <dt className="text-neutral-600 dark:text-neutral-300">Fundo Garantidor de Cobertura</dt>
+              <dt className="text-neutral-600 dark:text-neutral-300">
+                {memory.guarantorFundLabel || 'Fundo Garantidor de Cobertura'}
+                {rule?.guarantorFundMode === 'per_beneficiary' && (memory.guarantorFundBeneficiariesCount ?? 0) > 0
+                  ? ` (${memory.guarantorFundBeneficiariesCount} benef.)`
+                  : ''}
+              </dt>
               <dd className="font-mono font-semibold">{formatCurrency(memory.guarantorFundAmount)}</dd>
             </div>
           )}

@@ -128,6 +128,17 @@ export function sanitizeStateForOrgSwitch(
     nextState.planoSaudeValor = 0;
     nextState.healthPlanMemory = undefined;
     adjustments.push('Plano de saúde desmarcado (não habilitado neste perfil).');
+  } else if (
+    nextConfig.healthPlan?.enabled &&
+    state.planoSaudeAtivo &&
+    state.healthPlanMemory?.planName &&
+    nextConfig.healthPlan.planName &&
+    state.healthPlanMemory.planName !== nextConfig.healthPlan.planName
+  ) {
+    nextState.planoSaudeInput = undefined;
+    nextState.planoSaudeValor = 0;
+    nextState.healthPlanMemory = undefined;
+    adjustments.push(`Dados do plano de saúde redefinidos para ${nextConfig.healthPlan.planName}.`);
   }
 
   if (!nextConfig.housingAllowance?.enabled && state.auxilioMoradiaAtivo) {

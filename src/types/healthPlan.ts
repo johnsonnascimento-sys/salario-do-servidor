@@ -39,18 +39,43 @@ export interface HealthPlanCoparticipationEntry {
   acumuladoBimestre: number;
 }
 
+export interface HealthPlanTierOption {
+  id: string;
+  label: string;
+  description?: string;
+}
+
+export interface HealthPlanHolderGroupRule {
+  id: string;
+  label: string;
+  groupCode: string;
+  matchCargo?: string[];
+  matchCommissionKind?: Array<'cj' | 'fc'>;
+  isMilitary?: boolean;
+  ratesByTier: Record<string, Partial<Record<HealthPlanAgeBandId, number>>>;
+}
+
 export interface HealthPlanRuleVersion {
   valid_from: string;
   valid_to: string | null;
   source: string;
   sourceUrl?: string;
   guarantorFundMonthly: number;
+  guarantorFundMode?: 'per_holder' | 'per_beneficiary';
+  guarantorFundLabel?: string;
   coparticipationBimonthlyLimitGeneral: number;
   coparticipationBimonthlyLimitSpecial: number;
   coparticipationLimitsEffectiveFrom?: string;
   coparticipationBimonthlyLimits?: HealthPlanCoparticipationLimits[];
   monthlyPayrollCap: HealthPlanPayrollCapRule;
   ageBands: HealthPlanAgeBandRate[];
+  planTiers?: HealthPlanTierOption[];
+  allowIndividualTierSelection?: boolean;
+  holderGroups?: HealthPlanHolderGroupRule[];
+  indirectDependentRatesByTier?: Record<string, Partial<Record<HealthPlanAgeBandId, number>>>;
+  specialDependentRatesByTier?: Record<string, Partial<Record<HealthPlanAgeBandId, number>>>;
+  specialDependentMaxAgeNote?: string;
+  coparticipationRateNote?: string;
 }
 
 export interface HealthPlanConfig {
@@ -116,8 +141,13 @@ export interface HealthPlanNetBaseComponents {
 export interface HealthPlanInput {
   incluirTitular: boolean;
   faixaTitular: HealthPlanAgeBandId;
+  planoTitular?: string;
+  grupoTitular?: string;
   dependentesPorFaixa: Partial<Record<HealthPlanAgeBandId, number>>;
   especiaisPorFaixa: Partial<Record<HealthPlanAgeBandId, number>>;
+  dependentesPorPlanoEFaixa?: Record<string, Partial<Record<HealthPlanAgeBandId, number>>>;
+  dependentesIndiretosPorPlanoEFaixa?: Record<string, Partial<Record<HealthPlanAgeBandId, number>>>;
+  especiaisPorPlanoEFaixa?: Record<string, Partial<Record<HealthPlanAgeBandId, number>>>;
   coparticipacaoMensal: number;
   descontoCoparticipacaoExtrato?: number;
   modoCoparticipacao?: 'estimativa' | 'extrato';
@@ -129,22 +159,33 @@ export interface HealthPlanInput {
 export interface HealthPlanBandBreakdownItem {
   bandId: HealthPlanAgeBandId;
   label: string;
-  role: 'titular' | 'dependente' | 'especial';
+  role: 'titular' | 'dependente' | 'indireto' | 'especial';
   quantity: number;
   unitAmount: number;
   subtotal: number;
+  tierId?: string;
+  tierLabel?: string;
+  groupLabel?: string;
 }
 
 export interface HealthPlanMemory {
   status: 'inactive' | 'ready' | 'pending';
   planName: string;
   competence: string;
+  holderGroupId?: string;
+  holderGroupLabel?: string;
+  holderTierId?: string;
+  holderTierLabel?: string;
   titularAmount: number;
   dependentsCount: number;
   dependentsAmount: number;
+  indirectDependentsCount?: number;
+  indirectDependentsAmount?: number;
   specialCount: number;
   specialAmount: number;
   guarantorFundAmount: number;
+  guarantorFundLabel?: string;
+  guarantorFundBeneficiariesCount?: number;
   coparticipationAmount: number;
   totalGrossCharges: number;
   monthlyPayrollCap: number;

@@ -1,3 +1,10 @@
+## PLAS/JMU (Justiça Militar da União) na Calculadora da JMU — 17/12/2026
+
+- **Desconto do PLAS/JMU (`05/2026`+, Resolução STM nº 334/2023; Atos Deliberativos CDPLAS/JMU nº 142, 151, 153 e 159/2026):**
+  - Estendido de forma 100% data-driven o módulo `plano_saude` (`healthPlanCalculations.ts`, `healthPlanTierHelpers.ts`, `HealthPlanCard.tsx`, `HealthPlanDependentsSection.tsx`, `healthPlan.ts`) para suportar modalidades (**Plano Básico** e **Plano Superior** com adesão individual — AD nº 153/2026, art. 7º, parágrafo único), grupos de contribuição (**G1** Magistrado/Analista/Técnico, **G2** CJ/FC, **G3** Dependente Indireto/Especial e **G4** Militar Classes 1 a 4, inclusive regra do maior valor para militar com FC/CJ — AD nº 153/2026, art. 2º, § 1º) e **Reserva Financeira** de `R$ 27,77` por beneficiário (AD nº 151/2026, art. 2º).
+  - Configurada a consignação mensal da coparticipação limitada a `10%` da remuneração líquida do titular (AD nº 142/2026, art. 1º e parágrafo único) e cadastradas as duas vigências históricas de **Dependente Especial** (`05/2026–09/2026` pelo AD nº 153/2026 e `10/2026+` pelo AD nº 159/2026).
+  - Aplicada a migration `supabase/migrations/20261217180000_jmu_plas_health_plan.sql` no projeto `govzmfpwrbsmqgzjtfmt`, atualizado `supabase/catalogs/pju/jmu.json`, registrada a documentação em `src/docs/regras/PLANO_SAUDE.md` e cadastradas as fichas da **Resolução STM nº 334/2023** e **ADs nº 142, 151, 153 e 159/2026** em `/admin/normas`.
+
 ## Plan-Assiste: base líquida automática pela folha e personalização — 17/12/2026
 
 - **Destravamento da coparticipação:** movida a apuração do Plan-Assiste (`calculateHealthPlan`) no `AgencyCalculationEngine` para depois do cálculo da remuneração base e de PSS/INSS/IRRF, permitindo apurar automaticamente a remuneração líquida do titular para o limite mensal de `8,5%` da coparticipação (mantendo o bloqueio apenas para vínculo externo pago exclusivamente no órgão de origem sem base externa informada ou modo extrato).

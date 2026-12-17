@@ -173,7 +173,7 @@ export const PRESET_CATALOG: PresetCatalogItem[] = [
     {
         id: 'plano_saude',
         label: 'Plano de Saúde',
-        description: 'Mensalidade por faixa etária, FGC e coparticipação',
+        description: 'Mensalidade por faixa etária, reserva/fundo e coparticipação',
         category: 'descontos',
         tags: ['plan-assiste', 'plan assiste', 'plano de saude', 'saude', 'mensalidade', 'fundo garantidor', 'coparticipacao', 'dependentes', 'beneficiarios especiais']
     }

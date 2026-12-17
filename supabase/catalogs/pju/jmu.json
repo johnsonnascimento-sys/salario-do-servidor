@@ -72,6 +72,11 @@
         "normativeProfile": "stm",
         "normBadge": "Ato Normativo STM nº 613/2023, art. 17"
       },
+      "healthPlan": {
+        "normativeProfile": "stm",
+        "planName": "PLAS/JMU",
+        "normBadge": "Res. STM nº 334/2023 · ADs nº 142, 151, 153 e 159/2026"
+      },
       "benefits": {
         "normativeProfile": "stm",
         "showPjuJointOrdinances": true,

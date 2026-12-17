@@ -217,3 +217,133 @@ test('HealthPlanCard + useCalculatorResults: integra desconto no holerite e bloq
 
   await act(async () => tree.unmount());
 });
+
+const jmuCardConfig: CourtConfig = {
+  ...config,
+  orgSlug: 'jmu',
+  powerName: 'PJU',
+  capabilities: {
+    healthPlan: {
+      normativeProfile: 'stm',
+      planName: 'PLAS/JMU',
+      normBadge: 'Res. STM nº 334/2023 · ADs nº 142, 151, 153 e 159/2026',
+    },
+  },
+  healthPlan: {
+    enabled: true,
+    planName: 'PLAS/JMU',
+    versions: [
+      {
+        valid_from: '2026-10-01',
+        valid_to: null,
+        source: 'Resolução STM nº 334/2023 · ADs nº 142, 151, 153 e 159/2026',
+        guarantorFundMonthly: 27.77,
+        guarantorFundMode: 'per_beneficiary',
+        guarantorFundLabel: 'Reserva Financeira',
+        coparticipationBimonthlyLimitGeneral: 0,
+        coparticipationBimonthlyLimitSpecial: 0,
+        monthlyPayrollCap: { rate: 0.1, basis: 'holder_net_pay', label: '10% da remuneração líquida do titular' },
+        allowIndividualTierSelection: true,
+        planTiers: [
+          { id: 'basico', label: 'Plano Básico' },
+          { id: 'superior', label: 'Plano Superior' },
+        ],
+        ageBands: config.healthPlan!.versions[0].ageBands,
+        holderGroups: [
+          {
+            id: 'g1_analista',
+            groupCode: 'G1',
+            label: 'G1 - Analista Judiciário',
+            matchCargo: ['analista'],
+            ratesByTier: {
+              basico: { '00_18': 159.97, '34_38': 331.71 },
+              superior: { '00_18': 303.94, '34_38': 630.24 },
+            },
+          },
+          {
+            id: 'g4_classe_1',
+            groupCode: 'G4',
+            label: 'G4 - Classe 1 - Militar (Graduados)',
+            isMilitary: true,
+            ratesByTier: {
+              basico: { '00_18': 133.31, '34_38': 276.43 },
+              superior: { '00_18': 253.28, '34_38': 525.21 },
+            },
+          },
+        ],
+        indirectDependentRatesByTier: {
+          basico: { '59_plus': 1224.05 },
+          superior: { '59_plus': 2325.68 },
+        },
+        specialDependentRatesByTier: {
+          basico: { '34_38': 780 },
+          superior: { '34_38': 1482 },
+        },
+      },
+    ],
+  },
+};
+
+test('HealthPlanCard: renderiza seletores do PLAS/JMU (G4 Militar, Básico/Superior e Reserva Financeira)', () => {
+  function JmuForm() {
+    const [state, setState] = useState<CalculatorState>({
+      ...INITIAL_STATE,
+      cargo: 'analista',
+      padrao: 'C13',
+      periodo: 1,
+      mesRef: 'OUTUBRO',
+      anoRef: 2026,
+      planoSaudeAtivo: true,
+      planoSaudeInput: { ...DEFAULT_HEALTH_PLAN_INPUT, dependentesPorFaixa: {}, especiaisPorFaixa: {} },
+    });
+    return (
+      <HealthPlanCard
+        state={state}
+        update={(field, value) => setState((prev) => ({ ...prev, [field]: value }))}
+        styles={{ label: '', input: '', checkboxLabel: '', checkbox: '' }}
+        courtConfig={jmuCardConfig}
+        competenciaReferencia="10/2026"
+      />
+    );
+  }
+
+  let tree!: ReturnType<typeof create>;
+  act(() => {
+    tree = create(<JmuForm />);
+  });
+
+  const text = () =>
+    tree.root
+      .findAll((node) => typeof node.type === 'string')
+      .flatMap((node) => node.children.filter((child): child is string => typeof child === 'string'))
+      .join(' ');
+
+  assert.match(text(), /Grupo \/ cargo no plano/);
+  assert.match(text(), /G4 - Classe 1 - Militar/);
+  assert.match(text(), /Plano Básico/);
+  assert.match(text(), /Plano Superior/);
+  assert.match(text(), /Reserva Financeira/);
+  assert.doesNotMatch(text(), /Adicionar coparticipação por beneficiário/);
+
+  // Alterna para aba Plano Superior e adiciona 1 dependente indireto 59+
+  const superiorTab = tree.root.find(
+    (node) => node.type === 'button' && node.props.role === 'tab' && node.children.includes('Plano Superior'),
+  );
+  act(() => {
+    superiorTab.props.onClick();
+  });
+
+  const addIndirectBtn = tree.root.find(
+    (node) => node.props['aria-label'] === 'Adicionar dependente indireto Plano Superior 59 ou +',
+  );
+  act(() => {
+    addIndirectBtn.props.onClick();
+  });
+
+  assert.match(text(), /Dependentes indiretos/);
+
+  const headerInfo = getPresetHeaderInfo('plano_saude', jmuCardConfig, 'Plano de Saúde');
+  const help = buildPresetHelpContent('plano_saude', headerInfo, jmuCardConfig, INITIAL_STATE);
+  assert.ok(help);
+  assert.equal(headerInfo.title, 'PLAS/JMU');
+});

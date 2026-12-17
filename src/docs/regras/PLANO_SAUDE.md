@@ -1,4 +1,4 @@
-# Plano de Saúde (Plan-Assiste)
+# Plano de Saúde (Plan-Assiste e PLAS/JMU)
 
 As regras comuns estão em [PROJECT_RULES.md](../../../PROJECT_RULES.md).
 
@@ -39,3 +39,20 @@ O módulo implementa o desconto em folha de plano de saúde de forma 100% data-d
 - `desconto_folha = mensalidades + fundo_garantidor + min(coparticipacao_apurada, teto_coparticipacao)`
 - O excedente da coparticipação é exibido como saldo para os meses seguintes. No modo extrato, o valor informado é a parcela em folha já apurada pelo programa.
 - O desconto reduz exclusivamente o líquido a receber. As bases de IRRF, PSS, INSS e Funpresp são apuradas antes desse desconto.
+
+---
+
+## PLAS/JMU (Justiça Militar da União)
+
+Habilitado em `org_config('jmu').health_plan_rules` e `org_capabilities.healthPlan` (`normativeProfile: 'stm'`), 100% data-driven sobre a mesma arquitetura do módulo:
+
+- **Normativos aplicáveis ([plasjmu.com.br/regulamentos](https://plasjmu.com.br/regulamentos/)):**
+  - **Resolução STM nº 334, de 22/08/2023 (Regulamento Geral):** classifica titulares e dependentes (diretos, indiretos e especiais até 39 anos, 11 meses e 29 dias) e define o custeio mensal *per capita* e por coparticipação (arts. 5º–7º e 36).
+  - **Ato Deliberativo CDPLAS/JMU nº 153, de 04/05/2026 (vigência 01/05/2026):** fixa as tabelas de contribuição mensal do **Plano Básico** e do **Plano Superior** para os Grupos 1 (Magistrado, Analista Judiciário, Técnico Judiciário), 2 (CJ e FC não integrantes do G1), 3 (Dependente Indireto e Dependente Especial) e 4 (Militares Classes 1 a 4). O art. 2º, § 1º determina que o militar com FC/CJ pague pelo grupo/faixa de maior valor, e o art. 7º, parágrafo único prevê adesão individual ao Plano Superior sem vincular o grupo familiar.
+  - **Ato Deliberativo CDPLAS/JMU nº 159, de 14/09/2026 (vigência 01/10/2026):** altera a linha **G3 - Dependente Especial** (Básico: R$ 650,00 de 19 a 33 anos e R$ 780,00 de 34 a 43 anos até 39a 11m 29d; Superior: R$ 1.235,00 e R$ 1.482,00), mantendo preservada a vigência anterior (`05/2026` a `09/2026`) do AD nº 153/2026.
+  - **Ato Deliberativo CDPLAS/JMU nº 151, de 04/05/2026 (vigência 01/05/2026):** institui a **Reserva Financeira** de **R$ 27,77 mensais por beneficiário** (incide sobre o titular e cada dependente inscrito).
+  - **Ato Deliberativo CDPLAS/JMU nº 142, de 15/01/2026:** estabelece coparticipação de **20%** sobre procedimentos médicos e odontológicos ambulatoriais (isentas quimioterapia, radioterapia, hemodiálise e terapia com imunobiológicos) e consignação mensal limitada a **10% da remuneração líquida do titular** (art. 1º, parágrafo único), sem teto bimestral individual.
+- **Comportamento na calculadora da JMU:**
+  - Infere automaticamente o grupo (`G1 - Analista`, `G1 - Técnico`, `G2 - CJ`, `G2 - FC`) a partir do cargo/vínculo, permitindo seleção manual para `G1 - Magistrado` e `G4 - Militar (Classes 1 a 4)` (aplicando automaticamente o maior valor entre G4 e G2 quando militar tiver FC/CJ).
+  - Permite selecionar a modalidade do titular (`Plano Básico` ou `Plano Superior`) e alternar entre as abas para incluir dependentes diretos, indiretos e especiais em qualquer modalidade.
+  - Competências anteriores a `05/2026` retornam `status: 'pending'` (pendência bloqueante).
