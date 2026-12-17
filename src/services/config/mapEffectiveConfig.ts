@@ -215,6 +215,8 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
         federalMinBasicSalaryReference: effective.federal_min_basic_salary_reference,
         gecc: effective.gecc_rules,
         birthAllowance: effective.birth_allowance_rules,
+        healthPlan: effective.health_plan_rules,
+        housingAllowance: effective.housing_allowance_rules,
         federalOccupationalPay: effective.occupational_pay,
         federalDangerPay: effective.periculosidade_pay,
         dangerPayEnabled: effective.periculosidade_activation?.enabled === true,

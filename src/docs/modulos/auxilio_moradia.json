@@ -1,0 +1,37 @@
+{
+  "id": "auxilio_moradia",
+  "presets": ["auxilio_moradia"],
+  "steps": [],
+  "card": {
+    "files": ["src/components/Calculator/cards/HousingAllowanceCard.tsx"],
+    "entry": "src/components/Calculator/PresetCardContent.tsx"
+  },
+  "engine": {
+    "files": ["src/services/agency/engine/modules/housingAllowanceCalculations.ts"],
+    "entry": "src/services/agency/engine/AgencyCalculationEngine.ts"
+  },
+  "configuration": {
+    "layers": ["power", "org"],
+    "files": [
+      "src/services/config/mapEffectiveConfig.ts",
+      "supabase/migrations/20261216220000_mpu_wave4_health_and_housing_allowance.sql"
+    ]
+  },
+  "state": [
+    "src/types/housingAllowance.ts",
+    "src/utils/healthAndHousingState.ts",
+    "src/services/agency/adapters/stateToParams.ts",
+    "src/utils/calculatorState.ts"
+  ],
+  "result": [
+    "src/components/Calculator/presetGrossLinesBenefits.ts",
+    "src/utils/calculatorResultRows.ts",
+    "src/utils/healthAndHousingExport.ts",
+    "src/services/exportService.ts"
+  ],
+  "rule": "src/docs/regras/AUXILIO_MORADIA.md",
+  "tests": [
+    "tests/housingAllowance.test.ts",
+    "tests/housingAllowanceCard.test.tsx"
+  ]
+}

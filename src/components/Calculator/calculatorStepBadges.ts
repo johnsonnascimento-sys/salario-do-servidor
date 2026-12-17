@@ -30,6 +30,7 @@ const SINGLE_INSTANCE_CREDIT_PRESETS: readonly PredefinedRubricId[] = [
     'diarias',
     'indenizacao_transporte',
     'auxilio_natalidade',
+    'auxilio_moradia',
 ];
 
 const formatCompetenceTag = (mesRef: string, anoRef: number): string | null => {
@@ -127,7 +128,9 @@ export const computeCalculatorStepBadges = ({
         };
     } else {
         const activeDiscountsCount =
-            (hasPresetValue('pensao', state) ? 1 : 0) + activeManualDiscounts;
+            (hasPresetValue('pensao', state) ? 1 : 0) +
+            (hasPresetValue('plano_saude', state) ? 1 : 0) +
+            activeManualDiscounts;
         if (activeDiscountsCount > 0) {
             badges[CALCULATOR_STEP.discounts] = {
                 label: String(activeDiscountsCount),

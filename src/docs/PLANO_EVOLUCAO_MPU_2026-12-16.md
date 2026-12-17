@@ -92,7 +92,7 @@ flowchart LR
 
 ---
 
-## Onda 4 — Plan-Assiste (abril/2026) e Auxílio-Moradia Híbrido
+## Onda 4 — Plan-Assiste (abril/2026) e Auxílio-Moradia Híbrido (Concluída em 17/12/2026)
 
 ### A. Plan-Assiste — Tabela Oficial por Faixa Etária (vigência 01/04/2026)
 > Fonte: Boletim de Serviço do MPU de 08/04/2026 — Normas Complementares nº 47 e nº 49.
@@ -113,13 +113,13 @@ flowchart LR
 - **Parâmetros complementares obrigatórios do Plan-Assiste:**
   - **Fundo Garantidor de Cobertura:** `R$ 9,00` mensais por titular.
   - **Limite individual bimestral de coparticipação (desde maio/2026):** `R$ 6.183,00` (regra geral) e `R$ 30.923,00` (beneficiários especificados).
-  - **Teto mensal de desconto em folha:** `7,5%` da remuneração do Analista C-13 (`R$ 1.806,39` desde `jul/2026`).
-  - Seletor/calculadora de dependentes por faixa etária (titular + dependentes + beneficiários especiais) com aplicação automática do teto mensal em folha.
+  - **Teto mensal de desconto em folha:** `7,5%` da remuneração do Analista C-13 (`R$ 1.806,39` desde `jul/2026`; `R$ 1.672,59` em `abr–jun/2026`).
+  - Seletor/calculadora de dependentes por faixa etária (titular + dependentes + beneficiários especiais) com aplicação automática do teto mensal em folha (`healthPlanCalculations.ts`, `HealthPlanCard.tsx`).
 
 ### B. Auxílio-Moradia Híbrido (`Portaria PGR/MPU nº 7/2025`, Anexo I)
-- Suporte às faixas e critérios híbridos previstos no Anexo I da `Portaria PGR/MPU nº 7/2025` (comprovação de despesa, teto por cargo/localidade/modalidade e regras de não acumulação).
+- Suporte às modalidades integral (`Portaria PGR/MPU nº 653/2013`, `25%` do valor integral de `CC-4..CC-7` e `CNE` com piso legal de `R$ 1.800,00`) e híbrida (`dias presenciais × 25% do valor integral do cargo ÷ dias úteis no mês`, limitado ao comprovante/nota fiscal e com declaração de não acumulação), implementada em `housingAllowanceCalculations.ts` e `HousingAllowanceCard.tsx`.
 
-- **Migration prevista:**
+- **Migration aplicada:**
   - `supabase/migrations/20261216220000_mpu_wave4_health_and_housing_allowance.sql`
 
 ---

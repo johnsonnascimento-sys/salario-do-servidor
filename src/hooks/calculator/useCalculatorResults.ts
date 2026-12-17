@@ -92,6 +92,8 @@ export const useCalculatorResults = (
         }
         if (completed?.state.geccMemory?.status === 'pending') empty.geccMemory = completed.state.geccMemory;
         if (completed?.state.birthAllowanceMemory?.status === 'pending') empty.birthAllowanceMemory = completed.state.birthAllowanceMemory;
+        if (completed?.state.healthPlanMemory?.status === 'pending') empty.healthPlanMemory = completed.state.healthPlanMemory;
+        if (completed?.state.housingAllowanceMemory?.status === 'pending') empty.housingAllowanceMemory = completed.state.housingAllowanceMemory;
         if (calculationStatus === 'ceiling_pending' && completed) {
             empty.abateTetoMemory = completed.state.abateTetoMemory;
         }
@@ -140,6 +142,16 @@ export const useCalculatorResults = (
                 if (bd.birthAllowanceMemory?.status === 'pending') {
                     setCompleted({ token: inputToken, pensionContexts, error: bd.birthAllowanceMemory.reason || 'Revise os parâmetros do Auxílio-Natalidade.',
                         state: { ...getEmptyCalculatedPayrollState(), birthAllowanceMemory: bd.birthAllowanceMemory } });
+                    return;
+                }
+                if (bd.healthPlanMemory?.status === 'pending') {
+                    setCompleted({ token: inputToken, pensionContexts, error: bd.healthPlanMemory.reason || 'Revise os parâmetros do Plano de Saúde.',
+                        state: { ...getEmptyCalculatedPayrollState(), healthPlanMemory: bd.healthPlanMemory } });
+                    return;
+                }
+                if (bd.housingAllowanceMemory?.status === 'pending') {
+                    setCompleted({ token: inputToken, pensionContexts, error: bd.housingAllowanceMemory.reason || 'Revise os parâmetros do Auxílio-Moradia.',
+                        state: { ...getEmptyCalculatedPayrollState(), housingAllowanceMemory: bd.housingAllowanceMemory } });
                     return;
                 }
                 const abateTetoMemory = bd.abateTeto as AbateTetoMemory | undefined;

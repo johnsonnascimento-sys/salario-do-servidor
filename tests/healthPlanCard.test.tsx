@@ -1,0 +1,188 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import React, { useState } from 'react';
+import { act, create } from 'react-test-renderer';
+import { HealthPlanCard } from '../src/components/Calculator/cards/HealthPlanCard';
+import { buildPresetHelpContent, getPresetHeaderInfo } from '../src/components/Calculator/presetInstanceHelp';
+import { computeCalculatorStepBadges } from '../src/components/Calculator/calculatorStepBadges';
+import { CALCULATOR_STEP } from '../src/components/Calculator/calculatorSections';
+import { useCalculatorResults } from '../src/hooks/calculator/useCalculatorResults';
+import { AgencyCalculationEngine } from '../src/services/agency/engine/AgencyCalculationEngine';
+import { INITIAL_STATE, type CalculatorState, type CourtConfig } from '../src/types';
+import { DEFAULT_HEALTH_PLAN_INPUT } from '../src/utils/healthAndHousingState';
+
+const config: CourtConfig = {
+  orgSlug: 'mpu',
+  powerName: 'MPU',
+  remunerationModel: {
+    type: 'activity_gratification',
+    baseLabel: 'Vencimento Básico',
+    gratificationLabel: 'GAMPU',
+    activityGratificationRate: 1.4,
+    roundBaseBeforeGratification: true,
+  },
+  capabilities: {
+    healthPlan: {
+      normativeProfile: 'mpu',
+      planName: 'Plan-Assiste (MPU)',
+      normBadge: 'Boletim de Serviço MPU (08/04/2026) · NCs nº 47 e nº 49/2026',
+    },
+  },
+  healthPlan: {
+    enabled: true,
+    planName: 'Plan-Assiste (MPU)',
+    versions: [
+      {
+        valid_from: '2026-04-01',
+        valid_to: null,
+        source: 'Boletim de Serviço do MPU de 08/04/2026 — Normas Complementares nº 47 e nº 49/2026',
+        guarantorFundMonthly: 9.0,
+        coparticipationBimonthlyLimitGeneral: 6183.0,
+        coparticipationBimonthlyLimitSpecial: 30923.0,
+        coparticipationLimitsEffectiveFrom: '2026-05-01',
+        monthlyPayrollCap: {
+          rate: 0.075,
+          referenceCargo: 'analista',
+          referencePadrao: 'C13',
+          includeActivityGratification: true,
+          label: '7,5% da remuneração do Analista C-13',
+        },
+        ageBands: [
+          { id: '00_18', label: '00–18', holderAndDependent: 222.11, specialBeneficiary: 756.04 },
+          { id: '19_23', label: '19–23', holderAndDependent: 345.09, specialBeneficiary: 776.88 },
+          { id: '24_28', label: '24–28', holderAndDependent: 477.28, specialBeneficiary: 890.58 },
+          { id: '29_33', label: '29–33', holderAndDependent: 480.94, specialBeneficiary: 947.42 },
+          { id: '34_38', label: '34–38', holderAndDependent: 504.81, specialBeneficiary: 1155.84 },
+          { id: '39_43', label: '39–43', holderAndDependent: 556.21, specialBeneficiary: 1231.64 },
+          { id: '44_48', label: '44–48', holderAndDependent: 605.75, specialBeneficiary: 1477.97 },
+          { id: '49_53', label: '49–53', holderAndDependent: 776.63, specialBeneficiary: 1838.0 },
+          { id: '54_58', label: '54–58', holderAndDependent: 837.06, specialBeneficiary: 2501.18 },
+          { id: '59_plus', label: '59 ou +', holderAndDependent: 1070.18, specialBeneficiary: 2662.25 },
+        ],
+      },
+    ],
+  },
+  adjustment_schedule: [
+    { period: 0, percentage: 0, date: '2025-02-01' },
+    { period: 1, percentage: 0.08, date: '2026-07-01' },
+  ],
+  bases: {
+    salario: { analista: { C13: 9292.14 } },
+    funcoes: {},
+  },
+  values: { food_allowance: 1860.51, deducao_dep: 189.59 },
+  historico_pss: { '2026': { teto_rgps: 8475.55, faixas: [{ min: 0, max: 100000, rate: 0.14 }] } },
+  historico_ir: { '2025_maio': 908.73 },
+  historico_ir_brackets: { '2025_maio': [{ min: 0, max: null, rate: 0.275, deduction: 908.73 }] },
+  payrollRules: {
+    gajRate: 1.4,
+    specificGratificationRate: 0.35,
+    vrRateOnCj1: 0,
+    monthDayDivisor: 30,
+    overtimeMonthHours: 200,
+    transportWorkdays: 22,
+    transportDiscountRate: 0.06,
+    irrfTopRate: 0.275,
+  },
+  careerCatalog: { noFunctionCode: '0', noFunctionLabel: 'Sem função', cargoLabels: {} },
+};
+
+test('HealthPlanCard: altera dependentes, exibe teto jul/2026 e badge de descontos', () => {
+  let latestState!: CalculatorState;
+  function Form() {
+    const [state, setState] = useState<CalculatorState>({
+      ...INITIAL_STATE,
+      cargo: 'analista',
+      padrao: 'C13',
+      periodo: 1,
+      mesRef: 'JULHO',
+      anoRef: 2026,
+      planoSaudeAtivo: true,
+      planoSaudeInput: { ...DEFAULT_HEALTH_PLAN_INPUT, dependentesPorFaixa: {}, especiaisPorFaixa: {} },
+    });
+    latestState = state;
+    return (
+      <HealthPlanCard
+        state={state}
+        update={(field, value) => setState((prev) => ({ ...prev, [field]: value }))}
+        styles={{ label: '', input: '', checkboxLabel: '', checkbox: '' }}
+        courtConfig={config}
+        competenciaReferencia="07/2026"
+      />
+    );
+  }
+
+  let tree!: ReturnType<typeof create>;
+  act(() => {
+    tree = create(<Form />);
+  });
+
+  const text = () =>
+    tree.root
+      .findAll((node) => typeof node.type === 'string')
+      .flatMap((node) => node.children.filter((child): child is string => typeof child === 'string'))
+      .join(' ');
+
+  assert.ok(text().includes('513,81')); // 504.81 + 9.00
+  assert.ok(text().includes('1.806,39'));
+
+  const addDep = tree.root.findByProps({ 'aria-label': 'Adicionar dependente 00–18' });
+  act(() => addDep.props.onClick());
+  assert.equal(latestState.planoSaudeInput?.dependentesPorFaixa['00_18'], 1);
+  assert.ok(text().includes('735,92')); // 504.81 + 222.11 + 9.00
+
+  const badges = computeCalculatorStepBadges({
+    state: latestState,
+    calculationStatus: 'ready',
+    calculationPending: null,
+    calculationError: null,
+    isCeilingPending: false,
+  });
+  assert.equal(badges[CALCULATOR_STEP.discounts]?.label, '1');
+
+  const header = getPresetHeaderInfo('plano_saude', config, 'Plano de Saúde');
+  assert.equal(header.title, 'Plan-Assiste (MPU)');
+  const help = buildPresetHelpContent('plano_saude', header, config, latestState);
+  assert.ok(help);
+
+  act(() => tree.unmount());
+});
+
+test('HealthPlanCard + useCalculatorResults: integra desconto no holerite e bloqueia antes de 04/2026', async () => {
+  let state: CalculatorState = {
+    ...INITIAL_STATE,
+    anoRef: 2026,
+    mesRef: 'MARÇO',
+    periodo: 0,
+    cargo: 'analista',
+    padrao: 'C13',
+    funcao: '0',
+    tabelaPSS: '2026',
+    tabelaIR: '2025_maio',
+    planoSaudeAtivo: true,
+    planoSaudeInput: { ...DEFAULT_HEALTH_PLAN_INPUT, dependentesPorFaixa: {}, especiaisPorFaixa: {} },
+  };
+  const engine = new AgencyCalculationEngine();
+  const agency = { slug: 'mpu', name: 'MPU', type: 'mpu' };
+  let latest!: ReturnType<typeof useCalculatorResults>;
+  function Probe() {
+    latest = useCalculatorResults(state, engine, config, agency);
+    return null;
+  }
+
+  let tree!: ReturnType<typeof create>;
+  await act(async () => {
+    tree = create(<Probe />);
+  });
+  assert.equal(latest.calculationStatus, 'error');
+  assert.equal(latest.effectiveState.healthPlanMemory?.status, 'pending');
+
+  state = { ...state, mesRef: 'JULHO', periodo: 1 };
+  await act(async () => {
+    tree.update(<Probe />);
+  });
+  assert.equal(latest.calculationStatus, 'ready', latest.calculationError ?? '');
+  assert.equal(latest.resultRows.find((r) => r.label === 'PLAN-ASSISTE (MPU)' && r.type === 'D')?.value, 513.81);
+
+  await act(async () => tree.unmount());
+});

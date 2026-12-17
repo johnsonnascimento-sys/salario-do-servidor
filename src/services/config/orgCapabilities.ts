@@ -178,6 +178,21 @@ export const resolveOrgCapabilities = (
         ? 'Ato Normativo STM nº 613/2023, art. 17'
         : 'Lei nº 8.112/1990, art. 196');
 
+  const healthPlanNormProfile = caps?.healthPlan?.normativeProfile ?? 'generic';
+  const healthPlanName = caps?.healthPlan?.planName
+    ?? config?.healthPlan?.planName
+    ?? 'Plano de Saúde';
+  const healthPlanNormBadge = caps?.healthPlan?.normBadge
+    ?? (healthPlanNormProfile === 'mpu'
+      ? 'Boletim de Serviço MPU (08/04/2026) · NCs nº 47 e nº 49/2026'
+      : 'Regulamento do órgão');
+
+  const housingAllowanceNormProfile = caps?.housingAllowance?.normativeProfile ?? 'generic';
+  const housingAllowanceNormBadge = caps?.housingAllowance?.normBadge
+    ?? (housingAllowanceNormProfile === 'mpu'
+      ? 'Portaria PGR/MPU nº 7/2025 (Anexo I) · Portaria PGR/MPU nº 653/2013 · Lei nº 8.112/1990'
+      : 'Lei nº 8.112/1990, arts. 60-A a 60-E');
+
   const aqNormProfile = caps?.aq?.normativeProfile ?? (powerName === 'MPU' ? 'mpu' : 'pju');
   const aqMode = caps?.aq?.mode ?? config?.aqRules?.mode ?? (aqNormProfile === 'mpu' ? 'percentage' : 'pju_vr_transition');
   const aqTitleOptions = caps?.aq?.titleOptions?.length ? caps.aq.titleOptions : DEFAULT_AQ_TITLE_OPTIONS;
@@ -276,6 +291,15 @@ export const resolveOrgCapabilities = (
     birthAllowance: {
       normativeProfile: birthAllowanceNormProfile,
       normBadge: birthAllowanceNormBadge,
+    },
+    healthPlan: {
+      normativeProfile: healthPlanNormProfile,
+      planName: healthPlanName,
+      normBadge: healthPlanNormBadge,
+    },
+    housingAllowance: {
+      normativeProfile: housingAllowanceNormProfile,
+      normBadge: housingAllowanceNormBadge,
     },
     benefits: {
       normativeProfile: caps?.benefits?.normativeProfile ?? (powerName === 'PJU' ? 'pju_generic' : 'generic'),

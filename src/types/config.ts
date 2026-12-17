@@ -3,6 +3,8 @@ import type { TransportIndemnityConfig } from './transportIndemnity';
 import type { AnalystC13SalaryConfig, CjfOccupationalConfig, FederalOccupationalConfig, OccupationalPeriod } from './occupationalPay';
 import type { FederalMaxBasicSalaryReference, GeccConfig } from './gecc';
 import type { BirthAllowanceConfig, FederalMinBasicSalaryReference } from './birthAllowance';
+import type { HealthPlanConfig } from './healthPlan';
+import type { HousingAllowanceConfig } from './housingAllowance';
 import type { NightShiftConfig } from './nightShift';
 import type { GaactaRulesConfig } from './gaacta';
 import type { AbateTetoActivation, AbateTetoRules, ConstitutionalCeilingReference, ConstitutionalCeilingSubcapConfig } from './constitutionalCeiling';
@@ -224,6 +226,8 @@ export interface CourtConfig {
   transportIndemnity?: TransportIndemnityConfig;
   gecc?: GeccConfig;
   birthAllowance?: BirthAllowanceConfig;
+  healthPlan?: HealthPlanConfig;
+  housingAllowance?: HousingAllowanceConfig;
   federalOccupationalPay?: FederalOccupationalConfig;
   federalDangerPay?: FederalOccupationalConfig<'danger'>;
   dangerPayEnabled?: boolean;

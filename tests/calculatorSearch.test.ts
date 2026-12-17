@@ -48,6 +48,8 @@ test('índice cobre as etapas e o catálogo e respeita a disponibilidade por ór
         previdenciaComplementar: { enabled: true } as CourtConfig['previdenciaComplementar'],
         transportIndemnity: { enabled: true } as CourtConfig['transportIndemnity'],
         birthAllowance: { enabled: true, versions: [] },
+        healthPlan: { enabled: true, planName: 'Plan-Assiste (MPU)', versions: [] },
+        housingAllowance: { enabled: true, versions: [] },
         gecc: { enabled: true, versions: [] },
         federalOccupationalPay: { versions: [{}] } as CourtConfig['federalOccupationalPay'],
         federalDangerPay: { versions: [{}] } as CourtConfig['federalDangerPay'],
@@ -67,6 +69,8 @@ test('índice cobre as etapas e o catálogo e respeita a disponibilidade por ór
     assert.equal(searchCalculator(enabled, 'funpresp')[0]?.id, 'funpresp-settings');
     assert.equal(searchCalculator(enabled, 'indenização de transporte')[0]?.id, 'indenizacao_transporte');
     assert.equal(searchCalculator(enabled, 'auxílio natalidade')[0]?.id, 'auxilio_natalidade');
+    assert.equal(searchCalculator(enabled, 'plan-assiste')[0]?.id, 'plano_saude');
+    assert.equal(searchCalculator(enabled, 'auxílio-moradia')[0]?.id, 'auxilio_moradia');
     assert.deepEqual(searchCalculator(enabled, 'pensão alimentícia')[0]?.destination, {
         kind: 'preset', step: CALCULATOR_STEP.discounts, presetId: 'pensao'
     });
@@ -83,4 +87,6 @@ test('índice cobre as etapas e o catálogo e respeita a disponibilidade por ór
     assert.deepEqual(searchCalculator(disabled, 'funpresp'), []);
     assert.deepEqual(searchCalculator(disabled, 'indenização de transporte'), []);
     assert.deepEqual(searchCalculator(disabled, 'auxílio natalidade'), []);
+    assert.deepEqual(searchCalculator(disabled, 'plan-assiste'), []);
+    assert.deepEqual(searchCalculator(disabled, 'auxílio-moradia'), []);
 });

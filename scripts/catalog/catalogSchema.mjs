@@ -62,6 +62,8 @@ export const ALLOWED_ORG_CAPABILITY_SECTIONS = [
   'occupationalPay',
   'gecc',
   'birthAllowance',
+  'healthPlan',
+  'housingAllowance',
   'benefits',
   'personalAdvantages',
   'abateTeto',
@@ -74,6 +76,7 @@ const ALLOWED_EMBARKATION_MODES = ['selector', 'segments'];
 const ALLOWED_NORM_PROFILES = ['stm', 'cjf', 'generic'];
 const ALLOWED_NIGHT_SHIFT_NORM_PROFILES = ['stm', 'cjf', 'mpu', 'generic'];
 const ALLOWED_BENEFITS_NORM_PROFILES = ['stm', 'cjf', 'pju_generic', 'mpu', 'generic'];
+const ALLOWED_MPU_OR_GENERIC_NORM_PROFILES = ['mpu', 'generic'];
 const ALLOWED_DANGER_PAY_NORM_PROFILES = ['cjf', 'mpu', 'generic'];
 const ALLOWED_ATS_HELP_VARIANTS = ['jmu-cjf'];
 const ALLOWED_AQ_MODES = ['pju_vr_transition', 'percentage'];
@@ -304,6 +307,32 @@ export function validateOrgCapabilities(capabilities, label = 'configuration.org
         'normativeProfile',
         ALLOWED_NORM_PROFILES,
         `${label}.birthAllowance`,
+        errors
+      );
+    }
+  }
+  if (capabilities.healthPlan !== undefined) {
+    if (!isPlainObject(capabilities.healthPlan)) {
+      errors.push(`${label}.healthPlan deve ser um objeto JSON`);
+    } else {
+      validateEnumField(
+        capabilities.healthPlan,
+        'normativeProfile',
+        ALLOWED_MPU_OR_GENERIC_NORM_PROFILES,
+        `${label}.healthPlan`,
+        errors
+      );
+    }
+  }
+  if (capabilities.housingAllowance !== undefined) {
+    if (!isPlainObject(capabilities.housingAllowance)) {
+      errors.push(`${label}.housingAllowance deve ser um objeto JSON`);
+    } else {
+      validateEnumField(
+        capabilities.housingAllowance,
+        'normativeProfile',
+        ALLOWED_MPU_OR_GENERIC_NORM_PROFILES,
+        `${label}.housingAllowance`,
         errors
       );
     }

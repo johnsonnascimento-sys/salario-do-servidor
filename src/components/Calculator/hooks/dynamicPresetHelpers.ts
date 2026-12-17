@@ -262,6 +262,14 @@ export const clearPresetFields = (
             update('auxilioNatalidadeAtivo', false);
             update('auxilioNatalidadeQtd', 1);
             break;
+        case 'auxilio_moradia':
+            update('auxilioMoradiaAtivo', false);
+            update('auxilioMoradiaInput', undefined);
+            break;
+        case 'plano_saude':
+            update('planoSaudeAtivo', false);
+            update('planoSaudeInput', undefined);
+            break;
         case 'diarias':
             update('diariasQtd', 0);
             update('diariasEmbarque', 'nenhum');

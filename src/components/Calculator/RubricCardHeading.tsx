@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeftRight, Baby, Car, Clock, FileSpreadsheet, Gift, Moon, Pencil, Plane, Scale, Sun } from 'lucide-react';
+import { ArrowLeftRight, Baby, Car, Clock, FileSpreadsheet, Gift, HeartPulse, Home, Moon, Pencil, Plane, Scale, Sun } from 'lucide-react';
 import { CalculatorCardHeading } from './CalculatorCardHeading';
 import { formatCurrency } from '../../utils/calculations';
 import type { PredefinedRubricId, PresetGrossLine } from './dynamicPayrollForm.helpers';
@@ -13,6 +13,8 @@ const icons: Partial<Record<PredefinedRubricId, typeof Clock>> = {
     diarias: Plane,
     indenizacao_transporte: Car,
     auxilio_natalidade: Baby,
+    auxilio_moradia: Home,
+    plano_saude: HeartPulse,
     pensao: Scale
 };
 

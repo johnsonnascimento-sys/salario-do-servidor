@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 14/12/2026 17:45
+Atualizado em: 17/12/2026 00:55
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -92,6 +92,8 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 | [Penosidade](src/docs/regras/PENOSIDADE.md) | Adicional de atividade penosa no CJF, base por vínculo e não incidência de PSS. |
 | [Gratificação por encargo de curso ou concurso](src/docs/regras/GECC.md) | Cálculo, configuração e incidências da GECC. |
 | [Auxílio-Natalidade](src/docs/regras/AUXILIO_NATALIDADE.md) | Cálculo, menor vencimento básico federal, nascituros múltiplos e incidências do auxílio-natalidade. |
+| [Plano de Saúde (Plan-Assiste)](src/docs/regras/PLANO_SAUDE.md) | Mensalidades por faixa etária, Fundo Garantidor, limites de coparticipação e teto mensal em folha. |
+| [Auxílio-Moradia](src/docs/regras/AUXILIO_MORADIA.md) | Modalidades integral e híbrida (Anexo I), elegibilidade CC/CNE, comprovação e isenções. |
 
 ### 4.0 Navegação por páginas
 

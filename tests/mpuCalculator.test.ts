@@ -232,6 +232,56 @@ const buildMpuCourtConfig = (): CourtConfig => {
       ],
     },
     adicional_noturno: mpuSheet.configuration.adicional_noturno,
+    health_plan_rules: {
+      enabled: mpuSheet.configuration.health_plan_rules?.enabled === true,
+      planName: 'Plan-Assiste (MPU)',
+      versions: [
+        {
+          valid_from: '2026-04-01',
+          valid_to: null,
+          source: 'Boletim de Serviço do MPU de 08/04/2026 — Normas Complementares nº 47 e nº 49/2026',
+          guarantorFundMonthly: 9.0,
+          coparticipationBimonthlyLimitGeneral: 6183.0,
+          coparticipationBimonthlyLimitSpecial: 30923.0,
+          coparticipationLimitsEffectiveFrom: '2026-05-01',
+          monthlyPayrollCap: {
+            rate: 0.075,
+            referenceCargo: 'analista',
+            referencePadrao: 'C13',
+            includeActivityGratification: true,
+            label: '7,5% da remuneração do Analista C-13',
+          },
+          ageBands: [
+            { id: '00_18', label: '00–18', holderAndDependent: 222.11, specialBeneficiary: 756.04 },
+            { id: '19_23', label: '19–23', holderAndDependent: 345.09, specialBeneficiary: 776.88 },
+            { id: '24_28', label: '24–28', holderAndDependent: 477.28, specialBeneficiary: 890.58 },
+            { id: '29_33', label: '29–33', holderAndDependent: 480.94, specialBeneficiary: 947.42 },
+            { id: '34_38', label: '34–38', holderAndDependent: 504.81, specialBeneficiary: 1155.84 },
+            { id: '39_43', label: '39–43', holderAndDependent: 556.21, specialBeneficiary: 1231.64 },
+            { id: '44_48', label: '44–48', holderAndDependent: 605.75, specialBeneficiary: 1477.97 },
+            { id: '49_53', label: '49–53', holderAndDependent: 776.63, specialBeneficiary: 1838.0 },
+            { id: '54_58', label: '54–58', holderAndDependent: 837.06, specialBeneficiary: 2501.18 },
+            { id: '59_plus', label: '59 ou +', holderAndDependent: 1070.18, specialBeneficiary: 2662.25 },
+          ],
+        },
+      ],
+    },
+    housing_allowance_rules: {
+      enabled: mpuSheet.configuration.housing_allowance_rules?.enabled === true,
+      versions: [
+        {
+          valid_from: '2025-02-01',
+          valid_to: null,
+          source: 'Portaria PGR/MPU nº 7/2025 (Anexo I) · Portaria PGR/MPU nº 653/2013 · Lei nº 8.112/1990',
+          rateOnCommissionCargo: 0.25,
+          eligibleCargoCodes: ['cc4', 'cc5', 'cc6', 'cc7', 'cne'],
+          hybridEnabled: true,
+          defaultBusinessDays: 22,
+          minimumGuaranteedCap: 1800,
+          incidences: { ir: false, pss: false, funpresp: false, ceiling: false },
+        },
+      ],
+    },
     payroll_rules: {
       gaj_rate: 1.4,
       specific_gratification_rate: 0.35,
@@ -337,6 +387,10 @@ const runMpu = async (overrides: Partial<typeof INITIAL_STATE>) => {
     originRemuneration: result.breakdown.originRemuneration || 0,
     commissionMemory: result.breakdown.commissionMemory,
     remunerationModel: result.breakdown.remunerationModel,
+    planoSaudeValor: result.breakdown.planoSaudeValor || 0,
+    healthPlanMemory: result.breakdown.healthPlanMemory,
+    auxilioMoradia: result.breakdown.auxilioMoradia || 0,
+    housingAllowanceMemory: result.breakdown.housingAllowanceMemory,
   });
   return { result, state: fullState };
 };
@@ -874,5 +928,63 @@ assert.ok(commissionAudit.some(([k]) => k === 'Retribuição paga na folha do MP
 const commissionExportHeader = buildPayslipHeaderFields(cc7Opcao65.state, mpuConfig);
 assert.ok(commissionExportHeader.some(([k, v]) => k === 'Vínculo' && v === 'Cargo efetivo ou emprego público fora do MPU'));
 assert.ok(commissionExportHeader.some(([k, v]) => k === 'Função / CC' && v === 'CC7'));
+
+// 12. Onda 4 MPU: Plan-Assiste (abril/2026) e Auxílio-Moradia Híbrido
+assert.equal(mpuCaps.healthPlan.normativeProfile, 'mpu');
+assert.equal(mpuCaps.healthPlan.planName, 'Plan-Assiste (MPU)');
+assert.equal(mpuCaps.housingAllowance.normativeProfile, 'mpu');
+
+const wave4Mpu = await runMpu({
+  cargo: 'analista',
+  padrao: 'C13',
+  funcao: 'cc4',
+  mesRef: 'JULHO',
+  anoRef: 2026,
+  periodo: 1,
+  planoSaudeAtivo: true,
+  planoSaudeInput: {
+    incluirTitular: true,
+    faixaTitular: '49_53',
+    dependentesPorFaixa: { '00_18': 1 },
+    especiaisPorFaixa: { '59_plus': 1 },
+    coparticipacaoMensal: 0,
+    aplicarTetoFolha: true,
+  },
+  auxilioMoradiaAtivo: true,
+  auxilioMoradiaInput: {
+    modalidade: 'hibrido',
+    cargoReferencia: '',
+    despesaComprovada: 2000,
+    diasPresenciais: 11,
+    diasUteisMes: 22,
+    semImovelOuAcumulacao: true,
+  },
+});
+// Plan-Assiste: 776.63 + 222.11 + 2662.25 + 9.00 = 3669.99 -> teto jul/2026 = 1806.39
+assert.equal(wave4Mpu.result.breakdown.planoSaudeValor, 1806.39);
+assert.equal(wave4Mpu.result.breakdown.healthPlanMemory?.capApplied, true);
+// Auxílio-Moradia híbrido CC-4 jul/2026: 11/22 * (25% * 11870.00) = 1483.75
+assert.equal(wave4Mpu.result.breakdown.auxilioMoradia, 1483.75);
+// Não altera PSS nem IRRF do servidor com mesma base
+const cc4SemOnda4 = await runMpu({ cargo: 'analista', padrao: 'C13', funcao: 'cc4', mesRef: 'JULHO', anoRef: 2026, periodo: 1 });
+assert.equal(wave4Mpu.result.breakdown.pss, cc4SemOnda4.result.breakdown.pss);
+assert.equal(wave4Mpu.result.breakdown.irrf, cc4SemOnda4.result.breakdown.irrf);
+const wave4Rows = buildCalculatorResultRows(wave4Mpu.state, mpuConfig, 'mpu').resultRows;
+assert.ok(wave4Rows.some(r => r.label === 'AUXÍLIO-MORADIA' && r.type === 'C' && r.value === 1483.75));
+assert.ok(wave4Rows.some(r => r.label === 'PLAN-ASSISTE (MPU)' && r.type === 'D' && r.value === 1806.39));
+
+// Não regressão no PJU: sem healthPlan/housingAllowance habilitados
+const pjuNoWave4Config: CourtConfig = {
+  ...pjuConfig,
+  healthPlan: undefined,
+  housingAllowance: undefined,
+  capabilities: {
+    ...pjuConfig.capabilities,
+    healthPlan: undefined,
+    housingAllowance: undefined,
+  },
+};
+assert.equal(resolveOrgCapabilities(pjuNoWave4Config).healthPlan.normativeProfile, 'generic');
+assert.equal(resolveOrgCapabilities(pjuNoWave4Config).housingAllowance.normativeProfile, 'generic');
 
 console.log('MPU calculator tests passed.');

@@ -28,4 +28,21 @@ export type {
   BirthAllowanceConfig,
   BirthAllowanceMemory
 } from './types/birthAllowance';
+export type {
+  HealthPlanAgeBandId,
+  HealthPlanAgeBandRate,
+  HealthPlanPayrollCapRule,
+  HealthPlanRuleVersion,
+  HealthPlanConfig,
+  HealthPlanInput,
+  HealthPlanBandBreakdownItem,
+  HealthPlanMemory
+} from './types/healthPlan';
+export type {
+  HousingAllowanceModality,
+  HousingAllowanceRuleVersion,
+  HousingAllowanceConfig,
+  HousingAllowanceInput,
+  HousingAllowanceMemory
+} from './types/housingAllowance';
 export type { TransportIndemnityConfig, TransportIndemnityMemory } from './types/transportIndemnity';

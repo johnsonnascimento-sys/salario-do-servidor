@@ -9,12 +9,14 @@ import { PresetInstanceCard } from './PresetInstanceCard';
 import { CALCULATOR_STEP } from './calculatorSections';
 import type { PresetSearchDestination } from './calculatorSearchIndex';
 import {
+    isDiscountPreset,
     PREDEFINED_OPTIONS,
     PRESET_CATALOG,
     PredefinedRubricId,
     PresetGrossLine,
     PresetInstance
 } from './dynamicPayrollForm.helpers';
+import { resolveOrgCapabilities } from '../../services/config/orgCapabilities';
 import { calculatorTargetClass } from './hooks/useCalculatorTargetFocus';
 
 interface DynamicPayrollRubricsStepProps {
@@ -31,6 +33,8 @@ interface DynamicPayrollRubricsStepProps {
     calculationReady: boolean;
     transportIndemnityEnabled: boolean;
     birthAllowanceEnabled?: boolean;
+    healthPlanEnabled?: boolean;
+    housingAllowanceEnabled?: boolean;
     dailiesEnabled?: boolean;
     enabledPresets: PresetInstance[];
     visiblePresets: PresetInstance[];
@@ -79,6 +83,8 @@ export const DynamicPayrollRubricsStep: React.FC<DynamicPayrollRubricsStepProps>
     calculationReady,
     transportIndemnityEnabled,
     birthAllowanceEnabled = false,
+    healthPlanEnabled = false,
+    housingAllowanceEnabled = false,
     dailiesEnabled = true,
     enabledPresets,
     visiblePresets,
@@ -135,6 +141,9 @@ export const DynamicPayrollRubricsStep: React.FC<DynamicPayrollRubricsStepProps>
             includePreset={onIncludePreset}
             transportIndemnityEnabled={transportIndemnityEnabled}
             birthAllowanceEnabled={birthAllowanceEnabled}
+            healthPlanEnabled={healthPlanEnabled}
+            housingAllowanceEnabled={housingAllowanceEnabled}
+            healthPlanLabel={resolveOrgCapabilities(courtConfig).healthPlan.planName}
             dailiesEnabled={dailiesEnabled}
             occupationalPayEnabled={Boolean(courtConfig.federalOccupationalPay?.versions?.length)}
             dangerPayEnabled={!state.commissionProfile && isDangerPayEnabled(courtConfig)}
@@ -191,7 +200,7 @@ export const DynamicPayrollRubricsStep: React.FC<DynamicPayrollRubricsStepProps>
                             tabIndex={-1}
                             key={instance.key}
                             className={calculatorTargetClass}
-                            hidden={(instance.presetId === 'pensao') !== (step === CALCULATOR_STEP.discounts)}
+                            hidden={isDiscountPreset(instance.presetId) !== (step === CALCULATOR_STEP.discounts)}
                         >
                             <PresetInstanceCard
                                 instance={instance}
@@ -200,7 +209,9 @@ export const DynamicPayrollRubricsStep: React.FC<DynamicPayrollRubricsStepProps>
                                 canMoveUp={visibleIndex > 0}
                                 canMoveDown={visibleIndex >= 0 && visibleIndex < visiblePresets.length - 1}
                                 movePreset={movePreset}
-                                presetLabel={PRESET_CATALOG.find(item => item.id === instance.presetId)?.label ?? preset.label}
+                                presetLabel={instance.presetId === 'plano_saude'
+                                    ? resolveOrgCapabilities(courtConfig).healthPlan.planName
+                                    : (PRESET_CATALOG.find(item => item.id === instance.presetId)?.label ?? preset.label)}
                                 editor={{
                                     open: activeRubricId === cardId,
                                     onOpen: () => openRubricEditor(cardId),

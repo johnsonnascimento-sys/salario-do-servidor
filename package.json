@@ -36,6 +36,8 @@
     "test:hardship-pay": "node scripts/test-hardship-pay.mjs",
     "test:gecc": "node scripts/test-gecc.mjs && node scripts/test-gecc-config.mjs && node scripts/test-gecc-card.mjs",
     "test:birth-allowance": "node scripts/test-birth-allowance.mjs && node scripts/test-birth-allowance-card.mjs",
+    "test:health-plan": "node scripts/test-health-plan.mjs && node scripts/test-health-plan-card.mjs",
+    "test:housing-allowance": "node scripts/test-housing-allowance.mjs && node scripts/test-housing-allowance-card.mjs",
     "test:config": "node scripts/test-config-service.mjs",
     "test:org-catalog": "node scripts/test-org-catalog.mjs",
     "test:mpu": "node scripts/test-mpu-calculator.mjs",

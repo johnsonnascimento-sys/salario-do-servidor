@@ -54,12 +54,12 @@ const fixedEntries = [
     element(CALCULATOR_STEP.discounts, 'abate-teto-card', 'Abate-teto constitucional', ['abate teto', 'teto remuneratório', 'personalizar abate-teto'])
 ];
 
-export const buildCalculatorSearchIndex = (config: Pick<CourtConfig, 'dailies' | 'capabilities' | 'previdenciaComplementar' | 'transportIndemnity' | 'birthAllowance' | 'gecc' | 'federalOccupationalPay' | 'dangerPayEnabled' | 'federalDangerPay' | 'hardshipPayEnabled' | 'federalHardshipPay' | 'nightShift'>): SearchEntry[] => {
+export const buildCalculatorSearchIndex = (config: Pick<CourtConfig, 'dailies' | 'capabilities' | 'previdenciaComplementar' | 'transportIndemnity' | 'birthAllowance' | 'healthPlan' | 'housingAllowance' | 'gecc' | 'federalOccupationalPay' | 'dangerPayEnabled' | 'federalDangerPay' | 'hardshipPayEnabled' | 'federalHardshipPay' | 'nightShift'>): SearchEntry[] => {
     const sections = CALCULATOR_SECTIONS.map(({ label }, step): SearchEntry => ({
         id: `step-${step}`, label, aliases: sectionAliases[step] ?? [], destination: { kind: 'step', step }
     }));
     const dailiesEnabled = isDailiesEnabled(config as CourtConfig);
-    const presets = PRESET_CATALOG.filter(item => (item.id !== 'diarias' || dailiesEnabled) && (item.id !== 'indenizacao_transporte' || config.transportIndemnity?.enabled) && (item.id !== 'auxilio_natalidade' || config.birthAllowance?.enabled) && (item.id !== 'gecc' || config.gecc?.enabled) &&
+    const presets = PRESET_CATALOG.filter(item => (item.id !== 'diarias' || dailiesEnabled) && (item.id !== 'indenizacao_transporte' || config.transportIndemnity?.enabled) && (item.id !== 'auxilio_natalidade' || config.birthAllowance?.enabled) && (item.id !== 'plano_saude' || config.healthPlan?.enabled) && (item.id !== 'auxilio_moradia' || config.housingAllowance?.enabled) && (item.id !== 'gecc' || config.gecc?.enabled) &&
         (item.id !== 'insalubridade' || config.federalOccupationalPay?.versions?.length) &&
         (item.id !== 'periculosidade' || isDangerPayEnabled(config)) &&
         (item.id !== 'penosidade' || isHardshipPayEnabled(config)) &&
