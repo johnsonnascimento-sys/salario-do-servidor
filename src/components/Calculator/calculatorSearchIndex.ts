@@ -60,7 +60,6 @@ export const buildCalculatorSearchIndex = (config: Pick<CourtConfig, 'dailies' |
     const fnLabel = caps.career.functionShortLabel;
     const gratLabel = isMpu ? 'GAMPU' : 'GAJ';
     const specificGratCodes = caps.specificGratification.options
-        .filter(opt => opt !== 'nenhuma')
         .map(opt => opt.toUpperCase());
     const dynamicEntries: SearchEntry[] = [
         element(CALCULATOR_STEP.basic, 'dados-principais', 'Dados principais', ['cargo', 'classe', 'padrão', fnLabel, 'função', `PSS sobre ${fnLabel}`, 'vencimento básico', gratLabel]),
