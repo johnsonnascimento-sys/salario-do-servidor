@@ -148,6 +148,9 @@ export const DynamicPayrollRemunerationSection: React.FC<DynamicPayrollRemunerat
                     updateMany={updateMany}
                 />
                 <CommissionProfileFields section="basic" state={state} courtConfig={courtConfig} update={update} styles={styles} />
+            </div>
+
+            <div hidden={step !== CALCULATOR_STEP.specialCompensation} className="space-y-5">
                 {state.commissionProfile && <CommissionGasField state={state} config={courtConfig} styles={styles}
                     onChange={gasDesignation => update('commissionProfile', { ...state.commissionProfile, gasDesignation })} />}
 

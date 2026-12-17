@@ -103,7 +103,7 @@ export const CALCULATOR_SECTIONS: CalculatorSection[] = [
         label: 'Gratificações e licenças específicas',
         Icon: Briefcase,
         groupId: 'career',
-        description: 'Revise GAACTA e licenças compensatórias quando aplicáveis.',
+        description: 'Revise gratificações específicas (GAE, GAS, Perícia, Projeto), GAACTA e licenças compensatórias quando aplicáveis.',
     },
     {
         label: 'Previdência e abono',

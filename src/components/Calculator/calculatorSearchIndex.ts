@@ -63,7 +63,7 @@ export const buildCalculatorSearchIndex = (config: Pick<CourtConfig, 'dailies' |
         .map(opt => opt.toUpperCase());
     const dynamicEntries: SearchEntry[] = [
         element(CALCULATOR_STEP.basic, 'dados-principais', 'Dados principais', ['cargo', 'classe', 'padrão', fnLabel, 'função', `PSS sobre ${fnLabel}`, 'vencimento básico', gratLabel]),
-        element(CALCULATOR_STEP.basic, 'gratificacao-especifica', specificGratCodes.length ? `Gratificação específica (${specificGratCodes.join(' / ')})` : 'Gratificação específica', specificGratCodes),
+        element(CALCULATOR_STEP.specialCompensation, 'gratificacao-especifica', specificGratCodes.length ? `Gratificação específica (${specificGratCodes.join(' / ')})` : 'Gratificação específica', specificGratCodes),
         ...(config.previdenciaComplementar?.enabled
             ? [element(CALCULATOR_STEP.pension, 'funpresp-settings', isMpu ? 'Funpresp-Exe' : 'Funpresp-Jud', ['Funpresp', 'previdência complementar'])]
             : []),
