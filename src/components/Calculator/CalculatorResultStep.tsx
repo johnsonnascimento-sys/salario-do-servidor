@@ -1,6 +1,5 @@
 import React from 'react';
 import { AlertCircle, ChevronDown } from 'lucide-react';
-import { AbateTetoDetails } from './AbateTetoDetails';
 import { ResultsOverview } from './ResultsOverview';
 import { ResultsSummary } from './ResultsSummary';
 import { IrEaContextSection } from './IrEaContextSection';
@@ -174,8 +173,6 @@ export const CalculatorResultStep: React.FC<CalculatorResultStepProps> = ({
         </p>
       )
     )}
-
-    {calculationReady && <AbateTetoDetails memory={effectiveState.abateTetoMemory} />}
 
     {calculationReady && effectiveState.commissionMemory && (
       <details className="group overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-card dark:border-neutral-800 dark:bg-neutral-900">
