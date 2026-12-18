@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
-import { CALCULATOR_SECTION_GROUPS, CALCULATOR_SECTIONS } from './calculatorSections';
+import { CALCULATOR_SECTIONS } from './calculatorSections';
 import type { CalculatorStepBadge, StepBadgeTone } from './calculatorStepBadges';
 
 interface CalculatorNavigationProps {
@@ -70,89 +70,73 @@ export const CalculatorNavigation: React.FC<CalculatorNavigationProps> = ({
     }, [mobileOpen, onCloseMobile]);
 
     const renderGroups = (compact: boolean, surface: 'mobile' | 'desktop') => (
-        <div className={compact ? 'space-y-1' : 'space-y-4'}>
-            {CALCULATOR_SECTION_GROUPS.map((group, groupIndex) => (
-                <div
-                    key={group.id}
-                    className={compact && groupIndex > 0 ? 'border-t border-neutral-200 pt-1.5 dark:border-neutral-800' : ''}
-                >
-                    {!compact && (
-                        <p className="mb-1.5 px-3 text-overline text-neutral-500 dark:text-neutral-400">
-                            {group.label}
-                        </p>
-                    )}
-                    <div className="space-y-0.5">
-                        {group.steps.map((index) => {
-                            const section = CALCULATOR_SECTIONS[index];
-                            if (!section) return null;
-                            const { label, Icon, hint } = section;
-                            const current = step === index;
-                            const badge = badges?.[index];
-                            const hintId = hint && !compact ? `${navId}-${surface}-${index}` : undefined;
-                            const accessibleLabel = compact
-                                ? [label, badge?.ariaLabel].filter(Boolean).join(' · ')
-                                : hint || badge
-                                    ? [label, badge?.ariaLabel].filter(Boolean).join(' · ')
-                                    : undefined;
+        <div className={compact ? 'space-y-1' : 'space-y-0.5'}>
+            {CALCULATOR_SECTIONS.map((section, index) => {
+                const { label, Icon, hint } = section;
+                const current = step === index;
+                const badge = badges?.[index];
+                const hintId = hint && !compact ? `${navId}-${surface}-${index}` : undefined;
+                const accessibleLabel = compact
+                    ? [label, badge?.ariaLabel].filter(Boolean).join(' · ')
+                    : hint || badge
+                        ? [label, badge?.ariaLabel].filter(Boolean).join(' · ')
+                        : undefined;
 
-                            return (
-                                <button
-                                    key={label}
-                                    type="button"
-                                    onClick={() => {
-                                        onCloseMobile(false);
-                                        onChange(index);
-                                    }}
-                                    aria-current={current ? 'step' : undefined}
-                                    aria-label={accessibleLabel}
-                                    aria-describedby={hintId}
-                                    title={compact ? [label, badge?.ariaLabel, hint].filter(Boolean).join(' · ') : undefined}
-                                    className={`group flex min-h-11 w-full items-center rounded-xl border-l-4 py-2 text-left text-body-sm font-semibold transition-colors ${compact ? 'justify-center px-2' : 'gap-2 px-2'} ${current
-                                        ? 'border-brand-blue bg-brand-blue/10 text-brand-blue dark:border-brand-sky dark:bg-brand-sky/15 dark:text-brand-sky'
-                                        : 'border-transparent text-neutral-700 hover:bg-neutral-200/70 hover:text-brand-ink dark:text-neutral-200 dark:hover:bg-neutral-800 dark:hover:text-white'}`}
-                                >
-                                    <span className="relative shrink-0">
-                                        <Icon
-                                            className={`h-4 w-4 ${current ? 'text-brand-blue dark:text-brand-sky' : 'text-neutral-500 group-hover:text-brand-ink dark:text-neutral-400 dark:group-hover:text-white'}`}
-                                            aria-hidden="true"
-                                        />
-                                        {compact && badge && (
-                                            <span
-                                                aria-hidden="true"
-                                                className={`absolute -right-1.5 -top-1.5 h-2 w-2 rounded-full ring-2 ring-white dark:ring-neutral-900 ${BADGE_DOT_CLASSES[badge.tone]}`}
-                                            />
-                                        )}
-                                    </span>
+                return (
+                    <button
+                        key={label}
+                        type="button"
+                        onClick={() => {
+                            onCloseMobile(false);
+                            onChange(index);
+                        }}
+                        aria-current={current ? 'step' : undefined}
+                        aria-label={accessibleLabel}
+                        aria-describedby={hintId}
+                        title={compact ? [label, badge?.ariaLabel, hint].filter(Boolean).join(' · ') : undefined}
+                        className={`group flex min-h-11 w-full items-center rounded-xl border-l-4 py-2 text-left text-body-sm font-semibold transition-colors ${compact ? 'justify-center px-2' : 'gap-2 px-2'} ${current
+                            ? 'border-brand-blue bg-brand-blue/10 text-brand-blue dark:border-brand-sky dark:bg-brand-sky/15 dark:text-brand-sky'
+                            : 'border-transparent text-neutral-700 hover:bg-neutral-200/70 hover:text-brand-ink dark:text-neutral-200 dark:hover:bg-neutral-800 dark:hover:text-white'}`}
+                    >
+                        <span className="relative shrink-0">
+                            <Icon
+                                className={`h-4 w-4 ${current ? 'text-brand-blue dark:text-brand-sky' : 'text-neutral-500 group-hover:text-brand-ink dark:text-neutral-400 dark:group-hover:text-white'}`}
+                                aria-hidden="true"
+                            />
+                            {compact && badge && (
+                                <span
+                                    aria-hidden="true"
+                                    className={`absolute -right-1.5 -top-1.5 h-2 w-2 rounded-full ring-2 ring-white dark:ring-neutral-900 ${BADGE_DOT_CLASSES[badge.tone]}`}
+                                />
+                            )}
+                        </span>
 
-                                    {!compact && (
-                                        <>
-                                            <span className="min-w-0 flex-1 leading-snug">
-                                                <span className="block break-words">{label}</span>
-                                                {hint && (
-                                                    <span
-                                                        id={hintId}
-                                                        className="mt-0.5 block text-body-xs font-normal text-neutral-500 dark:text-neutral-400"
-                                                    >
-                                                        {hint}
-                                                    </span>
-                                                )}
-                                            </span>
-                                            {badge && (
-                                                <span
-                                                    aria-hidden="true"
-                                                    className={`ml-auto shrink-0 rounded-full px-1.5 py-0.5 text-overline font-bold tracking-normal tabular-nums ${BADGE_PILL_CLASSES[badge.tone]}`}
-                                                >
-                                                    {badge.label}
-                                                </span>
-                                            )}
-                                        </>
+                        {!compact && (
+                            <>
+                                <span className="min-w-0 flex-1 leading-snug">
+                                    <span className="block break-words">{label}</span>
+                                    {hint && (
+                                        <span
+                                            id={hintId}
+                                            className="mt-0.5 block text-body-xs font-normal text-neutral-500 dark:text-neutral-400"
+                                        >
+                                            {hint}
+                                        </span>
                                     )}
-                                </button>
-                            );
-                        })}
-                    </div>
-                </div>
-            ))}
+                                </span>
+                                {badge && (
+                                    <span
+                                        aria-hidden="true"
+                                        className={`ml-auto shrink-0 rounded-full px-1.5 py-0.5 text-overline font-bold tracking-normal tabular-nums ${BADGE_PILL_CLASSES[badge.tone]}`}
+                                    >
+                                        {badge.label}
+                                    </span>
+                                )}
+                            </>
+                        )}
+                    </button>
+                );
+            })}
         </div>
     );
 
