@@ -25,6 +25,7 @@ interface CalculatorResultStepProps {
   resultMessage: string;
   isCeilingPending: boolean;
   courtConfig: CourtConfig;
+  agencyName?: string;
   styles: any;
   update: (field: keyof CalculatorState, value: any) => void;
   onReviewCeiling: () => void;
@@ -52,6 +53,7 @@ export const CalculatorResultStep: React.FC<CalculatorResultStepProps> = ({
   resultMessage,
   isCeilingPending,
   courtConfig,
+  agencyName,
   styles,
   update,
   onReviewCeiling,
@@ -109,6 +111,8 @@ export const CalculatorResultStep: React.FC<CalculatorResultStepProps> = ({
     ) : (
       <ResultsOverview
         state={effectiveState}
+        courtConfig={courtConfig}
+        agencyName={agencyName}
         resultRows={resultRows}
         dailiesResultRows={dailiesResultRows}
         calculationReady={calculationReady}

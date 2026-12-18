@@ -380,7 +380,7 @@ export default function Calculator() {
                                 calculationError={calculationError} displayCalculationError={displayCalculationError}
                                 pensionConfigurationPending={Boolean(pensionFeedback?.configuration)}
                                 resultMessage={resultMessage} isCeilingPending={isCeilingPending}
-                                courtConfig={courtConfig} styles={styles} update={update}
+                                courtConfig={courtConfig} agencyName={resolvedAgencyName} styles={styles} update={update}
                                 onReviewCeiling={reviewCeilingAssessment} onExportPDF={initiateExportPDF}
                                 onExportExcel={initiateExportExcel} onSavePayslip={handleSavePayslip}
                                 canSaveOrExport={canSaveOrExport} savingPayslip={savingPayslip}

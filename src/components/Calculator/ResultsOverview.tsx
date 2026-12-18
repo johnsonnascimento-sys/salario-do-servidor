@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import {
   ArrowDown,
+  Building2,
   Calculator,
   Calendar,
   FileDown,
@@ -10,13 +11,15 @@ import {
   PlusCircle,
   Save,
 } from 'lucide-react';
-import type { CalculatorState } from '../../types';
+import type { CalculatorState, CourtConfig } from '../../types';
 import type { PayslipResultRow } from '../../types/user';
 import { formatCurrency } from '../../utils/calculations';
 import { getPayrollPresentation } from '../../utils/payrollPresentation';
 
 interface ResultsOverviewProps {
   state: CalculatorState;
+  courtConfig?: CourtConfig;
+  agencyName?: string;
   resultRows: PayslipResultRow[];
   dailiesResultRows?: PayslipResultRow[];
   calculationReady?: boolean;
@@ -33,6 +36,8 @@ const formatPercent = (value: number) => value.toFixed(1).replace('.', ',');
 
 export const ResultsOverview: React.FC<ResultsOverviewProps> = ({
   state,
+  courtConfig,
+  agencyName,
   resultRows,
   dailiesResultRows,
   calculationReady = true,
@@ -60,6 +65,21 @@ export const ResultsOverview: React.FC<ResultsOverviewProps> = ({
   const hasQuickActions = Boolean(onSavePayslip || onExportPDF || onExportExcel);
   const actionsDisabled = !canSaveOrExport;
 
+  const roleSummary = useMemo(() => {
+    const noFunctionCode = courtConfig?.careerCatalog?.noFunctionCode ?? '';
+    const cargoLabel = courtConfig?.careerCatalog?.cargoLabels?.[state.cargo] || state.cargo;
+    const parts: string[] = [];
+    if (state.commissionProfile) {
+      parts.push('Comissionado / Cedido');
+    } else if (cargoLabel) {
+      parts.push(state.padrao ? `${cargoLabel} · ${state.padrao}` : cargoLabel);
+    }
+    if (state.funcao && state.funcao !== noFunctionCode) {
+      parts.push(state.funcao.toUpperCase());
+    }
+    return parts.join(' · ');
+  }, [courtConfig?.careerCatalog, state.cargo, state.padrao, state.funcao, state.commissionProfile]);
+
   return (
     <section
       aria-labelledby="resultado-estimado-title"
@@ -86,6 +106,23 @@ export const ResultsOverview: React.FC<ResultsOverviewProps> = ({
                 {state.mesRef}/{state.anoRef}
               </span>
             </div>
+
+            {(agencyName || roleSummary) && (
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-body-sm">
+                {agencyName && (
+                  <p className="inline-flex items-center gap-1.5 font-semibold text-neutral-100">
+                    <Building2 size={15} aria-hidden="true" className="shrink-0 text-brand-sky" />
+                    <span>{agencyName}</span>
+                  </p>
+                )}
+                {agencyName && roleSummary && (
+                  <span aria-hidden="true" className="text-neutral-500">·</span>
+                )}
+                {roleSummary && (
+                  <p className="text-neutral-300">{roleSummary}</p>
+                )}
+              </div>
+            )}
 
             <div>
               <p className="text-overline text-brand-sky">Líquido do holerite</p>
