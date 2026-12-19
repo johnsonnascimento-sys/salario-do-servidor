@@ -1,6 +1,11 @@
 import { supabase } from '../../lib/supabase';
 import type { OrgBranchTabId, OrgCatalogStatus, OrgSphere, PublicOrgCatalogItem } from '../../types';
 import { calculatorPowerHubs, catalogCalculatorGroups } from './catalogCalculatorGroups';
+import {
+  getCareerSearchAliases,
+  matchesCatalogSearch,
+  normalizeCatalogSearchText,
+} from './catalogCareerAliases';
 export { resolveHubSearchShortcut } from './catalogCalculatorGroups';
 
 export interface BranchTabDefinition {
@@ -242,12 +247,7 @@ const normalizeSphere = (sphere: unknown): OrgSphere => {
   return 'federal';
 };
 
-export const normalizeSearchText = (value: string): string =>
-  value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim();
+export const normalizeSearchText = normalizeCatalogSearchText;
 
 export const inferBranchFromPower = (powerName: string, explicitBranch?: string | null): string => {
   if (explicitBranch && explicitBranch.trim()) {
@@ -287,7 +287,15 @@ export const sortOrgCatalogItems = (items: PublicOrgCatalogItem[]): PublicOrgCat
   });
 
 const orgSearchText = (item: PublicOrgCatalogItem): string =>
-  [item.short_name, item.org_name, item.org_slug, item.power_name, item.description, ...(item.search_aliases ?? [])]
+  [
+    item.short_name,
+    item.org_name,
+    item.org_slug,
+    item.power_name,
+    item.description,
+    ...(item.search_aliases ?? []),
+    ...getCareerSearchAliases(item),
+  ]
     .filter(Boolean)
     .join(' ');
 
@@ -361,7 +369,7 @@ export const filterOrgCatalogItems = (
   filters: { query?: string; branch?: OrgBranchTabId }
 ): PublicOrgCatalogItem[] => {
   const branch = filters.branch ?? 'all';
-  const query = normalizeSearchText(filters.query ?? '');
+  const rawQuery = filters.query ?? '';
 
   return items.filter((item) => {
     if (branch === 'estadual') {
@@ -370,8 +378,7 @@ export const filterOrgCatalogItems = (
       if (item.branch !== branch) return false;
     }
 
-    if (!query) return true;
-    return normalizeSearchText(orgSearchText(item)).includes(query);
+    return matchesCatalogSearch(orgSearchText(item), rawQuery);
   });
 };
 

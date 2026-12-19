@@ -575,3 +575,84 @@ test('OrgCatalogSection separa disponíveis e próximos órgãos, faz busca unif
 
   await act(async () => { tree.unmount(); });
 });
+
+test('busca inicial encontra cargos no singular e plural, combinações cargo+órgão e preserva atalhos do Hub', async () => {
+  const rows = ['pju', 'mpu', 'legislativo', 'executivo'].flatMap((branch) => {
+    const directory = new URL(`../supabase/catalogs/${branch}/`, import.meta.url);
+    return readdirSync(directory).map((file) =>
+      JSON.parse(readFileSync(new URL(file, directory), 'utf8')) as PublicOrgCatalogItem
+    );
+  });
+  tableHandlers.public_org_catalog = () => ({ data: rows, error: null });
+
+  const items = await listPublicOrgCatalog();
+  const pjuHub = items.find((item) => item.org_slug === 'pju');
+  assert.ok(pjuHub?.is_hub);
+
+  const readySlugsFor = (query: string) =>
+    filterOrgCatalogItems(items, { query })
+      .filter((item) => item.status === 'active' || item.status === 'beta')
+      .map((item) => item.org_slug);
+
+  const allSlugsFor = (query: string) =>
+    filterOrgCatalogItems(items, { query }).map((item) => item.org_slug);
+
+  // Cargos genéricos no singular e plural encontram os simuladores disponíveis
+  for (const query of ['técnico', 'tecnicos', 'analista', 'analistas']) {
+    const ready = readySlugsFor(query);
+    assert.ok(ready.includes('pju'), `Esperava pju em disponíveis para "${query}"`);
+    assert.ok(ready.includes('mpu'), `Esperava mpu em disponíveis para "${query}"`);
+  }
+
+  // Cargos específicos do PJU
+  for (const query of ['auxiliar judiciário', 'oficial de justiça', 'policial judicial']) {
+    assert.deepEqual(readySlugsFor(query), ['pju']);
+  }
+
+  // Cargos específicos do MPU
+  for (const query of ['analista do mpu', 'técnico do mpu']) {
+    assert.deepEqual(readySlugsFor(query), ['mpu']);
+  }
+
+  // Combinações cargo + órgão
+  assert.deepEqual(allSlugsFor('analista jmu'), ['pju']);
+  assert.deepEqual(allSlugsFor('técnico trf-6'), ['pju']);
+  assert.deepEqual(allSlugsFor('tecnico trt-24'), ['pju']);
+  assert.deepEqual(allSlugsFor('analista mpu'), ['mpu']);
+
+  // Cargos em órgãos em preparação
+  assert.ok(allSlugsFor('auditor fiscal').includes('rfb'));
+  assert.ok(allSlugsFor('policial federal').includes('pf'));
+  assert.ok(allSlugsFor('diplomata').includes('mre'));
+  assert.ok(allSlugsFor('técnico do seguro social').includes('inss'));
+
+  // Atalhos do Hub: cargo genérico não redireciona para um tribunal específico
+  assert.equal(resolveHubSearchShortcut(pjuHub!, 'analista'), null);
+  assert.equal(resolveHubSearchShortcut(pjuHub!, 'técnico'), null);
+  assert.deepEqual(resolveHubSearchShortcut(pjuHub!, 'analista jmu'), {
+    org_slug: 'jmu',
+    label: 'Ir direto para JMU',
+  });
+  assert.deepEqual(resolveHubSearchShortcut(pjuHub!, 'técnico trf-6'), {
+    org_slug: 'cjf',
+    label: 'Ir direto para CJF / TRFs',
+  });
+
+  // Renderização na OrgCatalogSection
+  let tree!: ReturnType<typeof create>;
+  await act(async () => {
+    tree = create(React.createElement(OrgCatalogSection, { items, loading: false }));
+  });
+  const searchInput = tree.root.findByProps({ id: 'org-catalog-search' });
+  assert.match(searchInput.props.placeholder, /cargo/i);
+
+  for (const query of ['analistas', 'técnico']) {
+    await act(async () => {
+      searchInput.props.onChange({ target: { value: query } });
+    });
+    assert.ok(tree.root.findAllByProps({ href: '/simulador/pju' }).length >= 1);
+    assert.ok(tree.root.findAllByProps({ href: '/simulador/mpu' }).length >= 1);
+  }
+
+  await act(async () => { tree.unmount(); });
+});

@@ -33,6 +33,7 @@ export interface PublicOrgCatalogItem {
   description?: string | null;
   display_order: number;
   search_aliases?: string[];
+  career_aliases?: string[];
   is_hub?: boolean;
   general_slug?: string;
   hub_members?: PublicOrgCatalogItem[];
