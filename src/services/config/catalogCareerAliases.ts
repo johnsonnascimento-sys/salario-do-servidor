@@ -1,0 +1,306 @@
+import type { PublicOrgCatalogItem } from '../../types';
+
+export const BRANCH_CAREER_ALIASES: Record<string, string[]> = {
+  pju: [
+    'Analista Judiciário',
+    'Técnico Judiciário',
+    'Auxiliar Judiciário',
+    'Oficial de Justiça',
+    'Oficial de Justiça Avaliador Federal',
+    'Agente de Polícia Judicial',
+    'Policial Judicial',
+    'Inspetor de Polícia Judicial',
+  ],
+  mpu: [
+    'Analista do MPU',
+    'Técnico do MPU',
+    'Policial Institucional',
+    'Agente de Polícia Institucional',
+    'Perito do MPU',
+  ],
+  legislativo: [
+    'Analista Legislativo',
+    'Técnico Legislativo',
+    'Consultor Legislativo',
+    'Policial Legislativo',
+  ],
+};
+
+export const ORG_CAREER_ALIASES: Record<string, string[]> = {
+  camara: [
+    'Analista Legislativo',
+    'Técnico Legislativo',
+    'Consultor Legislativo',
+    'Policial Legislativo',
+  ],
+  senado: [
+    'Analista Legislativo',
+    'Técnico Legislativo',
+    'Consultor Legislativo',
+    'Policial Legislativo',
+    'Advogado do Senado',
+  ],
+  tcu: [
+    'Auditor Federal de Controle Externo',
+    'Auditor',
+    'Técnico Federal de Controle Externo',
+    'Técnico',
+    'Procurador do MPTCU',
+  ],
+  rfb: [
+    'Auditor-Fiscal da Receita Federal',
+    'Auditor Fiscal',
+    'Analista-Tributário da Receita Federal',
+    'Analista Tributário',
+  ],
+  cgu: [
+    'Auditor Federal de Finanças e Controle',
+    'Auditor',
+    'Técnico Federal de Finanças e Controle',
+    'Técnico',
+  ],
+  bcb: [
+    'Auditor do Banco Central',
+    'Analista do Banco Central',
+    'Especialista do Banco Central',
+    'Técnico do Banco Central',
+    'Procurador do Banco Central',
+  ],
+  inss: [
+    'Técnico do Seguro Social',
+    'Analista do Seguro Social',
+    'Perito Médico Federal',
+  ],
+  pf: [
+    'Policial Federal',
+    'Delegado de Polícia Federal',
+    'Agente de Polícia Federal',
+    'Escrivão de Polícia Federal',
+    'Papiloscopista',
+    'Perito Criminal Federal',
+    'Agente Administrativo',
+  ],
+  prf: [
+    'Policial Rodoviário Federal',
+    'Agente Administrativo',
+  ],
+  agu: [
+    'Advogado da União',
+    'Procurador Federal',
+    'Procurador da Fazenda Nacional',
+    'Procurador do Banco Central',
+    'Apoio Técnico-Administrativo',
+    'Analista',
+    'Técnico',
+  ],
+  cvm: [
+    'Analista da CVM',
+    'Inspetor da CVM',
+    'Agente Executivo',
+  ],
+  anac: [
+    'Especialista em Regulação de Aviação Civil',
+    'Técnico em Regulação de Aviação Civil',
+    'Analista Administrativo',
+    'Técnico Administrativo',
+  ],
+  anatel: [
+    'Especialista em Regulação de Serviços Públicos de Telecomunicações',
+    'Técnico em Regulação de Serviços Públicos de Telecomunicações',
+    'Analista Administrativo',
+    'Técnico Administrativo',
+  ],
+  aneel: [
+    'Especialista em Regulação de Serviços Públicos de Energia',
+    'Técnico em Regulação de Serviços Públicos de Energia',
+    'Analista Administrativo',
+    'Técnico Administrativo',
+  ],
+  anvisa: [
+    'Especialista em Regulação e Vigilância Sanitária',
+    'Técnico em Regulação e Vigilância Sanitária',
+    'Analista Administrativo',
+    'Técnico Administrativo',
+  ],
+  ibama: [
+    'Analista Ambiental',
+    'Analista Administrativo',
+    'Técnico Ambiental',
+    'Técnico Administrativo',
+  ],
+  icmbio: [
+    'Analista Ambiental',
+    'Analista Administrativo',
+    'Técnico Ambiental',
+    'Técnico Administrativo',
+  ],
+  ibge: [
+    'Analista de Planejamento, Gestão e Infraestrutura',
+    'Pesquisador em Informações Geográficas e Estatísticas',
+    'Tecnologista',
+    'Técnico em Informações Geográficas e Estatísticas',
+  ],
+  ipea: [
+    'Técnico de Planejamento e Pesquisa',
+    'Pesquisador',
+    'Analista',
+  ],
+  dnit: [
+    'Analista em Infraestrutura de Transportes',
+    'Analista Administrativo',
+    'Técnico de Suporte em Infraestrutura de Transportes',
+    'Técnico Administrativo',
+  ],
+  fazenda: [
+    'Auditor Federal de Finanças e Controle',
+    'Auditor-Fiscal',
+    'Analista Técnico-Administrativo',
+    'Procurador da Fazenda Nacional',
+  ],
+  mpo: [
+    'Analista de Planejamento e Orçamento',
+    'Técnico de Planejamento e Orçamento',
+    'APO',
+  ],
+  mgi: [
+    'Especialista em Políticas Públicas e Gestão Governamental',
+    'EPPGG',
+    'Analista de Tecnologia da Informação',
+    'ATI',
+    'Analista Técnico de Políticas Sociais',
+    'Analista Técnico-Administrativo',
+  ],
+  mte: [
+    'Auditor-Fiscal do Trabalho',
+    'AFT',
+    'Agente Administrativo',
+  ],
+  mapa: [
+    'Auditor Fiscal Federal Agropecuário',
+    'AFFA',
+    'Agente de Inspeção Sanitária',
+    'Técnico de Laboratório',
+  ],
+  mre: [
+    'Diplomata',
+    'Oficial de Chancelaria',
+    'Assistente de Chancelaria',
+  ],
+  mcti: [
+    'Pesquisador',
+    'Tecnologista',
+    'Analista em Ciência e Tecnologia',
+    'Técnico',
+  ],
+  ms: [
+    'Médico',
+    'Enfermeiro',
+    'Analista Técnico de Políticas Sociais',
+    'Agente Administrativo',
+  ],
+  mec: [
+    'Técnico em Assuntos Educacionais',
+    'Analista Técnico de Políticas Sociais',
+    'Agente Administrativo',
+  ],
+  md: [
+    'Analista de Tecnologia Militar',
+    'Tecnologista',
+    'Agente Administrativo',
+  ],
+  mjsp: [
+    'Agente Administrativo',
+    'Analista Técnico-Administrativo',
+    'Analista',
+  ],
+  mma: [
+    'Analista Ambiental',
+    'Analista Administrativo',
+    'Técnico Administrativo',
+  ],
+  mme: [
+    'Especialista em Políticas Públicas e Gestão Governamental',
+    'Analista Técnico-Administrativo',
+    'Engenheiro',
+  ],
+};
+
+const STOP_WORDS = new Set([
+  'de',
+  'da',
+  'do',
+  'das',
+  'dos',
+  'e',
+  'em',
+  'para',
+  'no',
+  'na',
+  'nos',
+  'nas',
+]);
+
+export const normalizeCatalogSearchText = (value: string): string =>
+  value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+
+export function getCareerSearchAliases(
+  item: Pick<PublicOrgCatalogItem, 'org_slug' | 'branch' | 'career_aliases'>
+): string[] {
+  const aliases = [
+    ...(BRANCH_CAREER_ALIASES[item.branch] ?? []),
+    ...(ORG_CAREER_ALIASES[item.org_slug] ?? []),
+    ...(item.career_aliases ?? []),
+  ];
+  return [...new Set(aliases.filter(Boolean))];
+}
+
+function getTokenVariants(token: string): string[] {
+  const variants = new Set<string>([token]);
+
+  if (token.length > 3 && token.endsWith('es')) {
+    variants.add(token.slice(0, -2));
+    variants.add(token.slice(0, -1));
+  }
+  if (token.length > 3 && token.endsWith('ais')) {
+    variants.add(`${token.slice(0, -3)}al`);
+  }
+  if (token.length > 3 && token.endsWith('eis')) {
+    variants.add(`${token.slice(0, -3)}el`);
+  }
+  if (token.length > 3 && token.endsWith('ois')) {
+    variants.add(`${token.slice(0, -3)}ol`);
+  }
+  if (token.length > 3 && token.endsWith('is') && !token.endsWith('ais') && !token.endsWith('eis') && !token.endsWith('ois')) {
+    variants.add(`${token.slice(0, -2)}il`);
+  }
+  if (token.length > 3 && token.endsWith('ns')) {
+    variants.add(`${token.slice(0, -2)}m`);
+  }
+  if (token.length > 2 && token.endsWith('s')) {
+    variants.add(token.slice(0, -1));
+  }
+
+  return [...variants];
+}
+
+export function matchesCatalogSearch(haystack: string, rawQuery: string): boolean {
+  const normalizedQuery = normalizeCatalogSearchText(rawQuery);
+  if (!normalizedQuery) return true;
+
+  const normalizedHaystack = normalizeCatalogSearchText(haystack);
+  if (normalizedHaystack.includes(normalizedQuery)) return true;
+
+  const rawTokens = normalizedQuery.split(/[\s/.,;:-]+/).filter(Boolean);
+  if (rawTokens.length === 0) return true;
+
+  const meaningfulTokens = rawTokens.filter((token) => !STOP_WORDS.has(token));
+  const tokens = meaningfulTokens.length > 0 ? meaningfulTokens : rawTokens;
+
+  return tokens.every((token) =>
+    getTokenVariants(token).some((variant) => normalizedHaystack.includes(variant))
+  );
+}

@@ -1,4 +1,9 @@
 import type { CatalogSearchShortcut, PowerHubDefinition, PublicOrgCatalogItem } from '../../types';
+import {
+  getCareerSearchAliases,
+  matchesCatalogSearch,
+  normalizeCatalogSearchText,
+} from './catalogCareerAliases';
 
 // Relação entre as fichas do catálogo e os simuladores exibidos na Home.
 export const catalogCalculatorGroups = [
@@ -64,30 +69,29 @@ export const getPowerHubByBranch = (branch?: string): PowerHubDefinition | undef
   return calculatorPowerHubs.find((hub) => hub.branch === normalized);
 };
 
-const normalizeHubText = (value: string): string =>
-  value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim();
-
 export function resolveHubSearchShortcut(
   item: PublicOrgCatalogItem,
   query: string
 ): CatalogSearchShortcut | null {
   if (!item.is_hub || !item.hub_members?.length) return null;
-  const normalizedQuery = normalizeHubText(query);
+  const normalizedQuery = normalizeCatalogSearchText(query);
   if (!normalizedQuery) return null;
 
-  const hubIdentity = normalizeHubText(`${item.short_name} ${item.org_name} ${item.org_slug}`);
+  const hubIdentity = normalizeCatalogSearchText(`${item.short_name} ${item.org_name} ${item.org_slug}`);
   if (hubIdentity.includes(normalizedQuery)) return null;
 
   const nonGeneralMatches = item.hub_members.filter((member) => {
     if (member.org_slug === item.general_slug) return false;
-    const text = [member.short_name, member.org_name, member.org_slug, ...(member.search_aliases ?? [])]
+    const text = [
+      member.short_name,
+      member.org_name,
+      member.org_slug,
+      ...(member.search_aliases ?? []),
+      ...getCareerSearchAliases(member),
+    ]
       .filter(Boolean)
       .join(' ');
-    return normalizeHubText(text).includes(normalizedQuery);
+    return matchesCatalogSearch(text, query);
   });
   const activeMatches = nonGeneralMatches.filter((member) => member.status === 'active' || member.status === 'beta');
   const upcomingMatches = nonGeneralMatches.filter((member) => member.status === 'coming_soon');
@@ -122,7 +126,7 @@ export function resolveHubSearchShortcut(
     const text = [member.short_name, member.org_name, member.org_slug, member.description, ...(member.search_aliases ?? [])]
       .filter(Boolean)
       .join(' ');
-    return normalizeHubText(text).includes(normalizedQuery);
+    return normalizeCatalogSearchText(text).includes(normalizedQuery);
   });
   if (generalMember) {
     return {

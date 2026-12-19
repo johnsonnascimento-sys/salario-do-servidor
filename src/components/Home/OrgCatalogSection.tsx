@@ -121,7 +121,7 @@ export const OrgCatalogSection: React.FC<OrgCatalogSectionProps> = ({
                 aria-hidden="true"
               />
               <label htmlFor="org-catalog-search" className="sr-only">
-                Buscar órgão por sigla ou nome
+                Buscar órgão, tribunal ou cargo
               </label>
               <input
                 id="org-catalog-search"
@@ -130,7 +130,7 @@ export const OrgCatalogSection: React.FC<OrgCatalogSectionProps> = ({
                 enterKeyHint="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Buscar órgão ou tribunal por sigla ou nome (ex.: PJU, JMU, CJF, TRF, TRT, MPF, Senado)..."
+                placeholder="Buscar órgão, tribunal ou cargo (ex.: PJU, JMU, TRT, MPF, Analista, Técnico)..."
                 className="min-h-12 w-full rounded-xl border border-neutral-300 bg-white py-3 pl-12 pr-11 text-body text-neutral-900 shadow-xs transition-colors placeholder:text-neutral-400 focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/20 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:placeholder:text-neutral-500 dark:focus:border-brand-sky"
               />
               {query && (
@@ -187,7 +187,7 @@ export const OrgCatalogSection: React.FC<OrgCatalogSectionProps> = ({
                 )}
               </p>
               <p className="mt-1.5 text-body text-neutral-600 dark:text-neutral-300">
-                Você pode tentar outra sigla ou nome, ou sugerir a inclusão do seu órgão para priorizarmos na fila.
+                Você pode tentar outra sigla, nome ou cargo, ou sugerir a inclusão do seu órgão para priorizarmos na fila.
               </p>
               <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
                 {isSearching && (
