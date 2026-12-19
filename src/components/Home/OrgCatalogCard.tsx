@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Clock, Mail } from 'lucide-react';
 import type { PublicOrgCatalogItem } from '../../types';
 import { resolveHubSearchShortcut } from '../../services/config/orgCatalogService';
+import { getMatchedCareerAliases } from '../../services/config/catalogCareerAliases';
 
 export const CONTACT_EMAIL = 'contato@salariodoservidor.com.br';
 
@@ -31,11 +32,31 @@ interface OrgCatalogCardProps {
   searchQuery?: string;
 }
 
+const MatchedCareerBadges: React.FC<{ careers: string[] }> = ({ careers }) => {
+  if (careers.length === 0) return null;
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-1.5" aria-label="Cargos encontrados na busca">
+      <span className="text-caption font-medium text-neutral-500 dark:text-neutral-400">
+        {careers.length === 1 ? 'Cargo:' : 'Cargos:'}
+      </span>
+      {careers.map((career) => (
+        <span
+          key={career}
+          className="inline-flex items-center rounded-full border border-brand-blue/20 bg-brand-blue/5 px-2.5 py-0.5 text-caption font-semibold text-brand-blue dark:border-brand-sky/30 dark:bg-brand-sky/10 dark:text-brand-sky"
+        >
+          {career}
+        </span>
+      ))}
+    </div>
+  );
+};
+
 export const OrgCatalogCard: React.FC<OrgCatalogCardProps> = ({ item, searchQuery = '' }) => {
   const isComingSoon = item.status === 'coming_soon';
   const isBeta = item.status === 'beta';
   const branchLabel = BRANCH_LABELS[item.branch] || item.power_name;
   const searchShortcut = !isComingSoon ? resolveHubSearchShortcut(item, searchQuery) : null;
+  const matchedCareers = getMatchedCareerAliases(item, searchQuery);
 
   if (isComingSoon) {
     const priorityHref = buildOrgPriorityMailto(`${item.short_name} — ${item.org_name}`);
@@ -76,6 +97,7 @@ export const OrgCatalogCard: React.FC<OrgCatalogCardProps> = ({ item, searchQuer
               {item.description}
             </p>
           )}
+          <MatchedCareerBadges careers={matchedCareers} />
         </Link>
 
         <div className="mt-5 space-y-2.5 border-t border-neutral-200 pt-4 dark:border-neutral-800">
@@ -129,6 +151,7 @@ export const OrgCatalogCard: React.FC<OrgCatalogCardProps> = ({ item, searchQuer
               {item.description}
             </p>
           )}
+          <MatchedCareerBadges careers={matchedCareers} />
         </div>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-neutral-200 pt-3 dark:border-neutral-800">
@@ -184,6 +207,7 @@ export const OrgCatalogCard: React.FC<OrgCatalogCardProps> = ({ item, searchQuer
               {item.description}
             </p>
           )}
+          <MatchedCareerBadges careers={matchedCareers} />
         </Link>
 
         <div className="mt-5 space-y-2.5 border-t border-neutral-200 pt-4 dark:border-neutral-800">
@@ -249,6 +273,7 @@ export const OrgCatalogCard: React.FC<OrgCatalogCardProps> = ({ item, searchQuer
             {item.description}
           </p>
         )}
+        <MatchedCareerBadges careers={matchedCareers} />
       </div>
 
       <div className="mt-6 flex items-center justify-between border-t border-neutral-200 pt-4 dark:border-neutral-800">

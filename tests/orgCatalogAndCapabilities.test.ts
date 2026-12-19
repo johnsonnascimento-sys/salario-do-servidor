@@ -18,6 +18,7 @@ import {
   resolveHubSearchShortcut,
   sortOrgCatalogItems,
 } from '../src/services/config/orgCatalogService';
+import { getMatchedCareerAliases } from '../src/services/config/catalogCareerAliases';
 import { useCalculatorConfig } from '../src/hooks/calculator/useCalculatorConfig';
 import { OrgCatalogSection } from '../src/components/Home/OrgCatalogSection';
 import type { CourtConfig, PublicOrgCatalogItem } from '../src/types';
@@ -638,6 +639,21 @@ test('busca inicial encontra cargos no singular e plural, combinações cargo+ó
     label: 'Ir direto para CJF / TRFs',
   });
 
+  const mpuItem = items.find((item) => item.org_slug === 'mpu')!;
+  const rfbItem = items.find((item) => item.org_slug === 'rfb')!;
+
+  // getMatchedCareerAliases retorna os cargos correspondentes e ignora buscas apenas por sigla/nome do órgão
+  assert.ok(getMatchedCareerAliases(pjuHub!, 'técnico').includes('Técnico Judiciário'));
+  assert.ok(getMatchedCareerAliases(mpuItem, 'técnico').includes('Técnico do MPU'));
+  assert.ok(getMatchedCareerAliases(pjuHub!, 'analistas').includes('Analista Judiciário'));
+  assert.ok(getMatchedCareerAliases(mpuItem, 'analistas').includes('Analista do MPU'));
+  assert.deepEqual(getMatchedCareerAliases(pjuHub!, 'analista jmu'), ['Analista Judiciário']);
+  assert.deepEqual(getMatchedCareerAliases(pjuHub!, 'técnico trf-6'), ['Técnico Judiciário']);
+  assert.ok(getMatchedCareerAliases(rfbItem, 'auditor fiscal').includes('Auditor Fiscal'));
+  assert.deepEqual(getMatchedCareerAliases(pjuHub!, 'PJU'), []);
+  assert.deepEqual(getMatchedCareerAliases(mpuItem, 'MPU'), []);
+  assert.deepEqual(getMatchedCareerAliases(pjuHub!, ''), []);
+
   // Renderização na OrgCatalogSection
   let tree!: ReturnType<typeof create>;
   await act(async () => {
@@ -646,13 +662,33 @@ test('busca inicial encontra cargos no singular e plural, combinações cargo+ó
   const searchInput = tree.root.findByProps({ id: 'org-catalog-search' });
   assert.match(searchInput.props.placeholder, /cargo/i);
 
-  for (const query of ['analistas', 'técnico']) {
-    await act(async () => {
-      searchInput.props.onChange({ target: { value: query } });
-    });
-    assert.ok(tree.root.findAllByProps({ href: '/simulador/pju' }).length >= 1);
-    assert.ok(tree.root.findAllByProps({ href: '/simulador/mpu' }).length >= 1);
-  }
+  await act(async () => {
+    searchInput.props.onChange({ target: { value: 'analistas' } });
+  });
+  assert.ok(tree.root.findAllByProps({ href: '/simulador/pju' }).length >= 1);
+  assert.ok(tree.root.findAllByProps({ href: '/simulador/mpu' }).length >= 1);
+  const analistasJson = JSON.stringify(tree.toJSON());
+  assert.match(analistasJson, /Analista Judiciário/);
+  assert.match(analistasJson, /Analista do MPU/);
+
+  await act(async () => {
+    searchInput.props.onChange({ target: { value: 'técnico' } });
+  });
+  const tecnicosJson = JSON.stringify(tree.toJSON());
+  assert.match(tecnicosJson, /Técnico Judiciário/);
+  assert.match(tecnicosJson, /Técnico do MPU/);
+
+  await act(async () => {
+    searchInput.props.onChange({ target: { value: 'auditor fiscal' } });
+  });
+  const auditorJson = JSON.stringify(tree.toJSON());
+  assert.match(auditorJson, /Auditor Fiscal/);
+
+  await act(async () => {
+    searchInput.props.onChange({ target: { value: 'PJU' } });
+  });
+  const pjuOnlyJson = JSON.stringify(tree.toJSON());
+  assert.doesNotMatch(pjuOnlyJson, /Cargos encontrados na busca/);
 
   await act(async () => { tree.unmount(); });
 });

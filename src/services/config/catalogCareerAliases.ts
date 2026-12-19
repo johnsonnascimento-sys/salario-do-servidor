@@ -304,3 +304,55 @@ export function matchesCatalogSearch(haystack: string, rawQuery: string): boolea
     getTokenVariants(token).some((variant) => normalizedHaystack.includes(variant))
   );
 }
+
+function getMeaningfulTokens(rawQuery: string): string[] {
+  const normalizedQuery = normalizeCatalogSearchText(rawQuery);
+  if (!normalizedQuery) return [];
+  const rawTokens = normalizedQuery.split(/[\s/.,;:-]+/).filter(Boolean);
+  const meaningful = rawTokens.filter((token) => !STOP_WORDS.has(token));
+  return meaningful.length > 0 ? meaningful : rawTokens;
+}
+
+function matchesToken(normalizedText: string, token: string): boolean {
+  return getTokenVariants(token).some((variant) => normalizedText.includes(variant));
+}
+
+export function getMatchedCareerAliases(
+  item: Pick<PublicOrgCatalogItem, 'org_slug' | 'org_name' | 'short_name' | 'branch' | 'career_aliases'>,
+  rawQuery: string,
+  max = 3
+): string[] {
+  const tokens = getMeaningfulTokens(rawQuery);
+  if (tokens.length === 0) return [];
+
+  const identityText = normalizeCatalogSearchText(`${item.short_name} ${item.org_slug} ${item.org_name}`);
+  const nonIdentityTokens = tokens.filter((token) => !matchesToken(identityText, token));
+  if (nonIdentityTokens.length === 0) return [];
+
+  const aliases = getCareerSearchAliases(item);
+  if (aliases.length === 0) return [];
+
+  let matched = aliases.filter((alias) => matchesCatalogSearch(alias, rawQuery));
+  if (matched.length === 0) {
+    const careerTokens = nonIdentityTokens.filter((token) =>
+      aliases.some((alias) => matchesToken(normalizeCatalogSearchText(alias), token))
+    );
+    if (careerTokens.length === 0) return [];
+    matched = aliases.filter((alias) => {
+      const normalizedAlias = normalizeCatalogSearchText(alias);
+      return careerTokens.every((token) => matchesToken(normalizedAlias, token));
+    });
+  }
+
+  const normalizedQuery = normalizeCatalogSearchText(rawQuery);
+  const sorted = [...matched].sort((a, b) => {
+    const normA = normalizeCatalogSearchText(a);
+    const normB = normalizeCatalogSearchText(b);
+    const aStarts = normA.startsWith(normalizedQuery) ? 0 : 1;
+    const bStarts = normB.startsWith(normalizedQuery) ? 0 : 1;
+    if (aStarts !== bStarts) return aStarts - bStarts;
+    return a.length - b.length;
+  });
+
+  return sorted.slice(0, max);
+}
