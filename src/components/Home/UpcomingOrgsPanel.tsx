@@ -6,6 +6,7 @@ import {
   STATE_BRANCH_TAB,
   filterOrgCatalogItems,
 } from '../../services/config/orgCatalogService';
+import { getMatchedCareerAliases } from '../../services/config/catalogCareerAliases';
 import { BRANCH_LABELS, buildOrgPriorityMailto } from './OrgCatalogCard';
 
 const PREVIEW_LIMIT = 9;
@@ -163,6 +164,7 @@ export const UpcomingOrgsPanel: React.FC<UpcomingOrgsPanelProps> = ({
             {displayedItems.map((item) => {
               const branchLabel = BRANCH_LABELS[item.branch] || item.power_name;
               const priorityHref = buildOrgPriorityMailto(`${item.short_name} — ${item.org_name}`);
+              const matchedCareers = isSearching ? getMatchedCareerAliases(item, query) : [];
               return (
                 <li
                   key={item.org_slug}
@@ -180,6 +182,18 @@ export const UpcomingOrgsPanel: React.FC<UpcomingOrgsPanelProps> = ({
                     <p className="break-words text-body text-neutral-600 dark:text-neutral-300">
                       {item.org_name}
                     </p>
+                    {matchedCareers.length > 0 && (
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5" aria-label="Cargos encontrados na busca">
+                        {matchedCareers.map((career) => (
+                          <span
+                            key={career}
+                            className="inline-flex items-center rounded-full border border-brand-blue/20 bg-brand-blue/5 px-2 py-0.5 text-caption font-semibold text-brand-blue dark:border-brand-sky/30 dark:bg-brand-sky/10 dark:text-brand-sky"
+                          >
+                            {career}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
                   <a
