@@ -287,7 +287,7 @@ const MainLayout: React.FC = () => {
         />
         <div className="mx-auto max-w-7xl px-4 pt-16 pb-10 sm:px-6 lg:px-8">
           <div className="mb-14 grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12 lg:gap-10">
-            <div className="space-y-4 lg:col-span-3">
+            <div className="space-y-4 lg:col-span-5">
               <div className="flex items-center gap-3">
                 <img src={logo} alt="Salário do Servidor" className="h-10 w-10 object-contain" />
                 <span className="text-h4 font-bold tracking-tight text-white">
@@ -299,7 +299,7 @@ const MainLayout: React.FC = () => {
               </p>
             </div>
 
-            <div className="lg:col-span-2">
+            <div className="lg:col-span-3">
               <h4 className="mb-5 text-body-lg font-bold text-white">Sobre o Site</h4>
               <ul className="space-y-3 text-body">
                 <li>
@@ -316,52 +316,6 @@ const MainLayout: React.FC = () => {
                   <Link to="/apoiar" className="transition-colors hover:text-brand-sky">
                     Apoiar o Projeto
                   </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div className="lg:col-span-3">
-              <h4 className="mb-5 text-body-lg font-bold text-white">Links Úteis</h4>
-              <ul className="space-y-3 text-body">
-                <li>
-                  <a
-                    className="transition-colors hover:text-brand-sky"
-                    href="https://portaldatransparencia.gov.br"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Portal da Transparência
-                  </a>
-                </li>
-                <li>
-                  <a
-                    className="transition-colors hover:text-brand-sky"
-                    href="https://www.gov.br/receitafederal"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Receita Federal
-                  </a>
-                </li>
-                <li>
-                  <a
-                    className="transition-colors hover:text-brand-sky"
-                    href="https://www.in.gov.br"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Diário Oficial
-                  </a>
-                </li>
-                <li>
-                  <a
-                    className="transition-colors hover:text-brand-sky"
-                    href="https://www.planalto.gov.br/legislacao"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Legislação Federal
-                  </a>
                 </li>
               </ul>
             </div>
