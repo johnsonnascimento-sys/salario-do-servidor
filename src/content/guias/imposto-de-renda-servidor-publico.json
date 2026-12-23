@@ -17,8 +17,8 @@
   "legalBasis": [
     {
       "act": "Lei nº 9.250/1995",
-      "provision": "Art. 4º",
-      "summary": "Estabelece as deduções legais permitidas na apuração mensal do Imposto de Renda Retido na Fonte.",
+      "provision": "Art. 4º, caput e § 2º",
+      "summary": "Prevê as deduções legais da base mensal e o desconto simplificado como alternativa, quando mais benéfico.",
       "url": "https://www.planalto.gov.br/ccivil_03/leis/l9250.htm"
     },
     {
@@ -29,8 +29,8 @@
     },
     {
       "act": "Decreto nº 9.580/2018 (RIR/2018)",
-      "provision": "Arts. 677 e seguintes",
-      "summary": "Regulamenta a retenção na fonte sobre rendimentos do trabalho assalariado e verbas tributáveis.",
+      "provision": "Arts. 677, 681 e 700",
+      "summary": "Regula a tabela progressiva, a retenção sobre o trabalho assalariado e o IR exclusivo sobre o décimo terceiro.",
       "url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/decreto/d9580.htm"
     },
     {
@@ -40,23 +40,41 @@
     },
     {
       "act": "Lei nº 15.270/2025",
-      "provision": "Art. 2º",
+      "provision": "Art. 2º, na parte que acrescenta o art. 3º-A à Lei nº 9.250/1995",
       "summary": "Institui a redução do imposto mensal conforme os rendimentos tributáveis e prevê sua aplicação ao décimo terceiro.",
       "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15270.htm"
+    },
+    {
+      "act": "Instrução Normativa RFB nº 1.500/2014",
+      "provision": "Arts. 5º, I, e 29",
+      "summary": "Trata do auxílio-alimentação nas hipóteses de isenção previstas e da apuração do IRRF sobre férias.",
+      "url": "https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=57670&visao=anotado"
+    },
+    {
+      "act": "Lei nº 8.460/1992",
+      "provision": "Art. 22, caput e § 3º, alínea b",
+      "summary": "Trata do auxílio-alimentação dos servidores federais civis ativos abrangidos pelo dispositivo e de sua exclusão do rendimento tributável.",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/l8460compilada.htm"
+    },
+    {
+      "act": "Solução de Divergência Cosit nº 3/2015",
+      "provision": "Conclusão",
+      "summary": "Esclarece o alcance da isenção do auxílio-alimentação pago em dinheiro.",
+      "url": "https://normas.receita.fazenda.gov.br/sijut2consulta/anexoOutros.action?idArquivoBinario=35231"
     }
   ],
   "faq": [
     {
       "question": "O auxílio-alimentação entra na base de cálculo do IRRF?",
-      "answer": "Não. Auxílio-alimentação e outras parcelas de natureza indenizatória são isentos de Imposto de Renda e não entram na base tributável mensal."
+      "answer": "O auxílio-alimentação pago em dinheiro aos servidores federais civis ativos abrangidos pelo art. 22 da Lei nº 8.460/1992 é isento. Em outros vínculos ou formas de pagamento, confira a regra aplicável à parcela."
     },
     {
       "question": "A contribuição à Funpresp reduz o Imposto de Renda?",
-      "answer": "Sim. As contribuições previdenciárias oficiais (PSS) e a parcela dedutível de previdência complementar (conforme limites legais) abatem a base de cálculo mensal do IRRF."
+      "answer": "A contribuição previdenciária oficial e a parcela dedutível da Funpresp reduzem a base mensal quando são usadas as deduções legais, observadas as condições e os limites aplicáveis."
     },
     {
       "question": "Férias e 13º salário seguem a mesma apuração mensal?",
-      "answer": "O 13º salário possui tributação exclusiva na fonte em separado da folha mensal. Já o terço constitucional de férias segue regras próprias de incidência e antecipação."
+      "answer": "O décimo terceiro sofre tributação exclusiva na fonte, separada da remuneração mensal. O IRRF sobre férias é apurado separadamente dos demais rendimentos pagos no mês, conforme as regras próprias do pagamento."
     }
   ],
   "relatedGuides": [
@@ -89,7 +107,7 @@
         "Contribuição previdenciária oficial (PSS/RPPS) descontada no mês.",
         "Parcela dedutível de previdência complementar (ex.: Funpresp), observados os critérios legais.",
         "Valor legal por dependente habilitado na folha.",
-        "Pensão alimentícia judicial fixada em sentença ou escritura pública.",
+        "Pensão alimentícia paga em cumprimento de decisão judicial, acordo homologado ou escritura pública nas hipóteses legais.",
         "Alternativa de desconto simplificado mensal, quando mais vantajosa ao servidor."
       ]
     },

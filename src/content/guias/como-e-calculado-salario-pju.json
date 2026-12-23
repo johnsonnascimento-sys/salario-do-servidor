@@ -19,13 +19,13 @@
   "legalBasis": [
     {
       "act": "Lei nº 11.416/2006",
-      "provision": "Arts. 11 a 15",
+      "provision": "Arts. 11 a 15 e 18",
       "summary": "Estrutura a remuneração das carreiras do Poder Judiciário da União (vencimento básico, GAJ, AQ e funções comissionadas).",
       "url": "https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/lei/l11416.htm"
     },
     {
       "act": "Lei nº 14.523/2023",
-      "provision": "Anexos",
+      "provision": "Art. 1º",
       "summary": "Atualiza as tabelas de vencimento básico dos cargos efetivos do PJU.",
       "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14523.htm"
     },
@@ -34,6 +34,30 @@
       "provision": "Art. 1º e Anexo I",
       "summary": "Reajusta os vencimentos básicos das carreiras do Judiciário da União e estabelece datas para os efeitos financeiros.",
       "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15293.htm"
+    },
+    {
+      "act": "Lei nº 15.292/2025",
+      "provision": "Art. 1º, na parte que altera os arts. 14 e 15 da Lei nº 11.416/2006",
+      "summary": "Atualiza as modalidades de Adicional de Qualificação e sua forma de cálculo.",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15292.htm"
+    },
+    {
+      "act": "Decreto nº 9.580/2018",
+      "provision": "Arts. 677 e 681",
+      "summary": "Estabelece a retenção mensal de IR sobre rendimentos do trabalho assalariado.",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/decreto/d9580.htm"
+    },
+    {
+      "act": "IN RFB nº 2.097/2022",
+      "provision": "Arts. 3º e 4º",
+      "summary": "Disciplina as parcelas da base do PSS e o limite da base do servidor ativo sujeito ao teto do RGPS.",
+      "url": "https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=125102"
+    },
+    {
+      "act": "Portaria Conjunta nº 1, de 3 de fevereiro de 2026",
+      "provision": "Arts. 1º e 2º",
+      "summary": "Fixa os valores do auxílio-alimentação e da assistência pré-escolar nos órgãos signatários, observada a disponibilidade orçamentária.",
+      "url": "https://www.tse.jus.br/legislacao/compilada/prtc/2026/portaria-conjunta-no-1-de-3-de-fevereiro-de-2026?texto=compilado"
     }
   ],
   "faq": [
@@ -43,7 +67,7 @@
     },
     {
       "question": "O Adicional de Qualificação (AQ) entra no cálculo do PSS e do IRRF?",
-      "answer": "Em regra, o AQ de títulos integra a base do IRRF e pode integrar a base previdenciária conforme o regime e a opção do servidor, enquanto regras específicas diferenciam o AQ de treinamento."
+      "answer": "Para o IRRF, confira o AQ entre os rendimentos tributáveis do trabalho. Para o PSS, confira a modalidade de AQ, a base de contribuição e o regime do vínculo na folha. As regras da carreira sobre aproveitamento do AQ em aposentadorias e pensões são distintas das regras de incidência na folha."
     },
     {
       "question": "Qual é a diferença entre bruto total e líquido no simulador?",

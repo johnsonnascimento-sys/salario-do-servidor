@@ -22,8 +22,8 @@
     },
     {
       "act": "Lei nº 9.250/1995",
-      "provision": "Art. 4º",
-      "summary": "Define as deduções admitidas na determinação da base de cálculo mensal do imposto retido na fonte, incluindo dependentes e contribuição previdenciária oficial.",
+      "provision": "Art. 4º, caput e § 2º",
+      "summary": "Prevê as deduções legais da base mensal e o desconto simplificado como alternativa, quando mais benéfico.",
       "url": "https://www.planalto.gov.br/ccivil_03/leis/l9250.htm"
     },
     {
@@ -33,7 +33,7 @@
     },
     {
       "act": "Lei nº 15.270/2025",
-      "provision": "Art. 2º",
+      "provision": "Art. 2º, na parte que acrescenta o art. 3º-A à Lei nº 9.250/1995",
       "summary": "Institui a redução do imposto mensal conforme os rendimentos tributáveis e prevê sua aplicação ao décimo terceiro.",
       "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15270.htm"
     }
@@ -49,7 +49,7 @@
     },
     {
       "question": "Qual é a diferença entre deduções legais e desconto simplificado mensal?",
-      "answer": "A folha compara automaticamente as deduções legais (previdência oficial, dependentes, pensão alimentícia judicial) com o desconto simplificado mensal vigente, aplicando o método mais vantajoso ao servidor quando cabível."
+      "answer": "As deduções legais consideram os valores admitidos para situações como previdência oficial, dependentes e pensão alimentícia. O desconto simplificado mensal substitui essas deduções e pode ser utilizado quando for mais benéfico."
     }
   ],
   "relatedGuides": [
