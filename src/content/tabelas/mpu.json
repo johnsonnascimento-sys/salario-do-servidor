@@ -1,0 +1,77 @@
+{
+  "kind": "table",
+  "slug": "mpu",
+  "title": "Tabela Salarial do MPU (Ministério Público da União)",
+  "shortTitle": "Tabela MPU",
+  "description": "Consulte vencimento básico, gratificação de atividade (GAMPU), remuneração por padrão e benefícios vigentes do MPU.",
+  "seoTitle": "Tabela Salarial MPU Atualizada | Salário do Servidor",
+  "seoDescription": "Consulte a tabela remuneratória do Ministério Público da União (Analista e Técnico) e benefícios vigentes direto da configuração oficial.",
+  "category": "carreiras",
+  "readingTimeMinutes": 4,
+  "updatedAt": "2026-12-23",
+  "configKeys": [
+    "power.MPU.salary_bases",
+    "power.MPU.gratification_percentages",
+    "power.MPU.benefits"
+  ],
+  "legalBasis": [
+    {
+      "act": "Lei nº 13.316/2016",
+      "provision": "Arts. 11 a 13",
+      "summary": "Dispõe sobre as carreiras dos servidores do Ministério Público da União e sua estrutura remuneratória."
+    },
+    {
+      "act": "Lei nº 14.524/2023",
+      "provision": "Anexos",
+      "summary": "Dispõe sobre o reajuste escalonado das tabelas remuneratórias das carreiras do Ministério Público da União."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Os valores exibidos vêm da mesma base do simulador do MPU?",
+      "answer": "Sim. A tabela abaixo é montada automaticamente a partir de power_config para o poder MPU, mantendo total consistência com o motor oficial de cálculo."
+    },
+    {
+      "question": "Como incluir adicionais específicos no cálculo?",
+      "answer": "Use o simulador completo do MPU para informar Adicional de Qualificação, funções comissionadas, auxílio-transporte, previdência e imposto de renda."
+    }
+  ],
+  "relatedGuides": [
+    "imposto-de-renda-servidor-publico",
+    "contribuicao-previdenciaria-pss-funpresp"
+  ],
+  "relatedTables": ["pju", "irrf", "pss"],
+  "blocks": [
+    {
+      "type": "paragraph",
+      "text": "As carreiras do Ministério Público da União (MPU) possuem estrutura remuneratória própria composta por vencimento básico, gratificação de atividade e benefícios vigentes. Consulte abaixo os valores lidos diretamente da configuração ativa."
+    },
+    {
+      "type": "live_career_table",
+      "powerName": "MPU",
+      "title": "Remuneração base por cargo e padrão (MPU)",
+      "caption": "Fonte: configuração ativa do poder MPU (power_config)."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "title": "Variações locais entre ramos do MPU",
+      "text": "Particularidades de cada ramo do Ministério Público da União são tratadas como overrides em org_config dentro do simulador."
+    },
+    {
+      "type": "legal_basis",
+      "title": "Base legal de referência"
+    },
+    {
+      "type": "faq",
+      "title": "Perguntas frequentes sobre a tabela do MPU"
+    },
+    {
+      "type": "simulator_cta",
+      "title": "Simule seu salário líquido no MPU",
+      "description": "Acesse o simulador para combinar vencimento, adicionais, benefícios e descontos obrigatórios.",
+      "orgSlug": "mpu",
+      "buttonLabel": "Abrir simulador do MPU"
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "kind": "guide",
+  "slug": "imposto-de-renda-servidor-publico",
+  "title": "Como funciona o Imposto de Renda (IRRF) do servidor público",
+  "shortTitle": "IRRF do servidor público",
+  "description": "Entenda o passo a passo da base de cálculo, deduções legais, desconto simplificado mensal, incidência de PSS e Funpresp no IRRF.",
+  "seoTitle": "Cálculo de IRRF do Servidor Público | Salário do Servidor",
+  "seoDescription": "Guia prático e data-driven sobre como é calculado o Imposto de Renda retido na fonte do servidor público, com tabela viva e exemplo real.",
+  "category": "impostos",
+  "readingTimeMinutes": 6,
+  "updatedAt": "2026-12-23",
+  "configKeys": ["global.ir_deduction", "global.dependent_deduction", "global.pss_tables"],
+  "legalBasis": [
+    {
+      "act": "Lei nº 9.250/1995",
+      "provision": "Art. 4º",
+      "summary": "Estabelece as deduções legais permitidas na apuração mensal do Imposto de Renda Retido na Fonte."
+    },
+    {
+      "act": "Lei nº 11.482/2007 e alterações vigentes",
+      "provision": "Art. 1º",
+      "summary": "Fixa a tabela progressiva mensal do IRPF e as faixas de incidência e parcelas a deduzir."
+    },
+    {
+      "act": "Decreto nº 9.580/2018 (RIR/2018)",
+      "provision": "Arts. 677 e seguintes",
+      "summary": "Regulamenta a retenção na fonte sobre rendimentos do trabalho assalariado e verbas tributáveis."
+    }
+  ],
+  "faq": [
+    {
+      "question": "O auxílio-alimentação entra na base de cálculo do IRRF?",
+      "answer": "Não. Auxílio-alimentação e outras parcelas de natureza indenizatória são isentos de Imposto de Renda e não entram na base tributável mensal."
+    },
+    {
+      "question": "A contribuição à Funpresp reduz o Imposto de Renda?",
+      "answer": "Sim. As contribuições previdenciárias oficiais (PSS) e a parcela dedutível de previdência complementar (conforme limites legais) abatem a base de cálculo mensal do IRRF."
+    },
+    {
+      "question": "Férias e 13º salário seguem a mesma apuração mensal?",
+      "answer": "O 13º salário possui tributação exclusiva na fonte em separado da folha mensal. Já o terço constitucional de férias segue regras próprias de incidência e antecipação."
+    }
+  ],
+  "relatedGuides": [
+    "contribuicao-previdenciaria-pss-funpresp",
+    "ferias-e-decimo-terceiro-servidor-publico",
+    "como-e-calculado-salario-pju"
+  ],
+  "relatedTables": ["irrf", "pss"],
+  "blocks": [
+    {
+      "type": "paragraph",
+      "text": "O Imposto de Renda Retido na Fonte (IRRF) é um dos principais descontos no contracheque do servidor público. Ele não incide sobre todo o valor bruto depositado, mas sobre uma base tributável calculada após excluir verbas indenizatórias e aplicar as deduções legais permitidas."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "base-de-calculo",
+      "text": "1. Como é formada a base de cálculo do IRRF"
+    },
+    {
+      "type": "paragraph",
+      "text": "A folha separa primeiro as parcelas remuneratórias (tributáveis) das indenizatórias (isentas). Sobre a soma tributável, são aplicadas deduções antes de consultar a tabela progressiva:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Contribuição previdenciária oficial (PSS/RPPS) descontada no mês.",
+        "Parcela dedutível de previdência complementar (ex.: Funpresp), observados os critérios legais.",
+        "Valor legal por dependente habilitado na folha.",
+        "Pensão alimentícia judicial fixada em sentença ou escritura pública.",
+        "Alternativa de desconto simplificado mensal, quando mais vantajosa ao servidor."
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "tabela-vigente",
+      "text": "2. Tabela progressiva do IRRF em vigor"
+    },
+    {
+      "type": "live_tax_table",
+      "table": "irrf",
+      "title": "Faixas e alíquotas ativas no simulador",
+      "caption": "Os números abaixo são carregados automaticamente de global_config."
+    },
+    {
+      "type": "callout",
+      "tone": "tip",
+      "title": "Por que a parcela a deduzir existe?",
+      "text": "Ela garante que a alíquota de uma faixa superior incida apenas sobre a parcela que ultrapassa o limite da faixa anterior, mantendo a progressividade real do imposto."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "exemplo-pratico",
+      "text": "3. Exemplo calculado ao vivo pelo motor oficial"
+    },
+    {
+      "type": "live_calculated_example",
+      "scenario": {
+        "title": "Analista Judiciário — início de carreira (PJU)",
+        "subtitle": "Simulação em tempo real executada pelo AgencyCalculationEngine usando as tabelas vigentes no banco.",
+        "orgSlug": "jmu",
+        "stateOverrides": {
+          "cargo": "analista",
+          "padrao": "A1",
+          "dependentes": 0,
+          "regimePrev": "novo"
+        },
+        "ctaLabel": "Abrir este cenário no Simulador"
+      }
+    },
+    {
+      "type": "legal_basis",
+      "title": "Base legal de referência"
+    },
+    {
+      "type": "faq",
+      "title": "Perguntas frequentes sobre IRRF"
+    },
+    {
+      "type": "simulator_cta",
+      "title": "Teste com suas próprias rubricas e dependentes",
+      "description": "No simulador completo você pode incluir dependentes, pensão alimentícia, Funpresp, férias e rendimentos de exercícios anteriores.",
+      "orgSlug": "jmu",
+      "buttonLabel": "Ir para o simulador"
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { validateContent } from './validate-content.mjs';
+import { prerenderContent } from './prerender-content.mjs';
+
+test('validateContent aprova o acervo real de guias e tabelas sem hardcode', () => {
+  const result = validateContent();
+  assert.equal(result.ok, true, result.errors.join('\n'));
+  assert.equal(result.counts.guides >= 5, true);
+  assert.equal(result.counts.tables >= 4, true);
+});
+
+test('validateContent rejeita valor monetário hardcoded, alíquota hardcoded e link quebrado', () => {
+  const tempRoot = mkdtempSync(join(tmpdir(), 'sds-content-val-'));
+  try {
+    mkdirSync(join(tempRoot, 'src/content/guias'), { recursive: true });
+    mkdirSync(join(tempRoot, 'src/content/tabelas'), { recursive: true });
+
+    const invalidGuide = {
+      kind: 'guide',
+      slug: 'guia-teste',
+      title: 'Guia de teste',
+      shortTitle: 'Teste',
+      description: 'Desc',
+      seoTitle: 'Guia de teste | Salário do Servidor',
+      seoDescription: 'Descrição de teste.',
+      category: 'impostos',
+      readingTimeMinutes: 3,
+      updatedAt: '2026-12-23',
+      configKeys: ['global.ir_deduction'],
+      legalBasis: [{ act: 'Lei teste', summary: 'Resumo' }],
+      relatedTables: ['tabela-inexistente'],
+      faq: [],
+      blocks: [
+        { type: 'paragraph', text: 'A alíquota é 27,5% e a dedução é R$ 896,00.' },
+      ],
+    };
+
+    writeFileSync(
+      join(tempRoot, 'src/content/guias/guia-teste.json'),
+      JSON.stringify(invalidGuide, null, 2),
+      'utf8'
+    );
+
+    const result = validateContent(tempRoot);
+    assert.equal(result.ok, false);
+    assert.equal(result.errors.some((e) => e.includes('R$')), true);
+    assert.equal(result.errors.some((e) => e.includes('alíquota')), true);
+    assert.equal(result.errors.some((e) => e.includes('tabela-inexistente')), true);
+  } finally {
+    rmSync(tempRoot, { recursive: true, force: true });
+  }
+});
+
+test('prerenderContent gera HTMLs, sitemap.xml e JSON-LD sem script inline executável', async () => {
+  const tempDist = mkdtempSync(join(tmpdir(), 'sds-ssg-'));
+  try {
+    const template = `<!DOCTYPE html><html lang="pt-BR"><head><title>Base</title><meta name="description" content="Base" /><meta property="og:title" content="Base" /><meta property="og:description" content="Base" /><meta property="og:type" content="website" /></head><body><div id="root"></div><script type="module" src="/assets/app.js"></script></body></html>`;
+    writeFileSync(join(tempDist, 'index.html'), template, 'utf8');
+
+    const res = await prerenderContent({ distDir: tempDist, skipNetwork: true });
+    assert.equal(res.pagesGenerated >= 11, true);
+    assert.equal(existsSync(join(tempDist, 'sitemap.xml')), true);
+    assert.equal(existsSync(join(tempDist, 'guias/index.html')), true);
+    assert.equal(existsSync(join(tempDist, 'guias/imposto-de-renda-servidor-publico/index.html')), true);
+    assert.equal(existsSync(join(tempDist, 'tabelas/irrf/index.html')), true);
+
+    const irGuideHtml = readFileSync(
+      join(tempDist, 'guias/imposto-de-renda-servidor-publico/index.html'),
+      'utf8'
+    );
+    assert.match(irGuideHtml, /<link rel="canonical" href="https:\/\/www\.salariodoservidor\.com\.br\/guias\/imposto-de-renda-servidor-publico" \/>/);
+    assert.match(irGuideHtml, /<script type="application\/ld\+json" data-seo-jsonld="true">/);
+    assert.match(irGuideHtml, /<h1>Como funciona o Imposto de Renda/);
+    // Garante que não há script inline executável (compatibilidade com CSP script-src 'self')
+    const scriptTags = irGuideHtml.match(/<script\b[^>]*>/gi) ?? [];
+    for (const tag of scriptTags) {
+      const isExternal = /\bsrc=/i.test(tag);
+      const isJsonLd = /type="application\/ld\+json"/i.test(tag);
+      assert.equal(isExternal || isJsonLd, true, `Script inline não permitido: ${tag}`);
+    }
+
+    const sitemap = readFileSync(join(tempDist, 'sitemap.xml'), 'utf8');
+    assert.match(sitemap, /https:\/\/www\.salariodoservidor\.com\.br\/guias\/como-e-calculado-salario-pju/);
+    assert.match(sitemap, /https:\/\/www\.salariodoservidor\.com\.br\/tabelas\/pju/);
+  } finally {
+    rmSync(tempDist, { recursive: true, force: true });
+  }
+});

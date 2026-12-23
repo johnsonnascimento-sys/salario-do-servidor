@@ -1,0 +1,90 @@
+{
+  "kind": "table",
+  "slug": "pss",
+  "title": "Tabela Progressiva do PSS (Contribuição Previdenciária) e Teto RGPS",
+  "shortTitle": "Tabela PSS",
+  "description": "Faixas e alíquotas progressivas da contribuição previdenciária do servidor federal (RPPS/PSS) e teto vigente do RGPS.",
+  "seoTitle": "Tabela PSS e Teto RGPS Atualizados | Salário do Servidor",
+  "seoDescription": "Consulte as faixas e alíquotas progressivas do PSS (RPPS da União) e o teto vigente do RGPS direto da configuração oficial do simulador.",
+  "category": "previdencia",
+  "readingTimeMinutes": 3,
+  "updatedAt": "2026-12-23",
+  "configKeys": ["global.pss_tables", "global.rgps_tables"],
+  "legalBasis": [
+    {
+      "act": "Emenda Constitucional nº 103/2019",
+      "provision": "Art. 11",
+      "summary": "Estabelece a sistemática de alíquotas progressivas da contribuição previdenciária dos servidores públicos federais do RPPS."
+    },
+    {
+      "act": "Lei nº 12.618/2012",
+      "provision": "Art. 3º",
+      "summary": "Disciplina o Regime de Previdência Complementar (RPC), limitando a contribuição ao RPPS ao teto do RGPS para servidores submetidos ao novo regime."
+    }
+  ],
+  "faq": [
+    {
+      "question": "A alíquota máxima incide sobre todo o salário?",
+      "answer": "Não. A contribuição do PSS é progressiva por faixa salarial: cada alíquota incide somente sobre a parcela da base que cabe naquele intervalo, de forma semelhante ao cálculo escalonado."
+    },
+    {
+      "question": "Quem ingressou após a instituição do RPC paga acima do teto do RGPS?",
+      "answer": "Para servidores vinculados ao Regime de Previdência Complementar (Funpresp), a contribuição obrigatória ao RPPS fica limitada ao teto do RGPS. Valores excedentes podem integrar a base da previdência complementar conforme opção."
+    },
+    {
+      "question": "Os dados desta tabela são mantidos em sincronia com o simulador?",
+      "answer": "Sim. Esta tabela consulta diretamente a camada global ativa do banco de configuração, a mesma usada pelo motor oficial de cálculo."
+    }
+  ],
+  "relatedGuides": [
+    "contribuicao-previdenciaria-pss-funpresp",
+    "imposto-de-renda-servidor-publico"
+  ],
+  "relatedTables": ["irrf", "pju"],
+  "blocks": [
+    {
+      "type": "paragraph",
+      "text": "Após a Reforma da Previdência, a contribuição previdenciária dos servidores públicos federais (PSS/RPPS) passou a ser calculada com alíquotas progressivas por faixa salarial. Abaixo estão exibidas as faixas e o teto do RGPS carregados diretamente da configuração global ativa."
+    },
+    {
+      "type": "live_tax_table",
+      "table": "pss",
+      "title": "Faixas progressivas vigentes do PSS",
+      "caption": "Fonte: configuração global ativa (global_config.pss_tables e rgps_tables)."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "diferenca-regimes",
+      "text": "Impacto conforme o regime previdenciário"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Regime anterior ao RPC: a tabela progressiva avança por todas as faixas incidentes sobre a base de contribuição do servidor.",
+        "Regime de Previdência Complementar (RPC / Funpresp): a contribuição ao RPPS para no teto do RGPS, reduzindo o desconto obrigatório e abrindo espaço para a contribuição patrocinada complementar."
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "tip",
+      "title": "Relação direta com o Imposto de Renda",
+      "text": "O valor efetivamente descontado de PSS e a parcela dedutível da previdência complementar reduzem a base de cálculo mensal do IRRF."
+    },
+    {
+      "type": "legal_basis",
+      "title": "Base legal de referência"
+    },
+    {
+      "type": "faq",
+      "title": "Perguntas frequentes sobre a tabela PSS"
+    },
+    {
+      "type": "simulator_cta",
+      "title": "Compare regimes previdenciários no simulador",
+      "description": "Alterne entre regime anterior e RPC/Funpresp para enxergar o impacto no PSS, no IRRF e no salário líquido.",
+      "orgSlug": "jmu",
+      "buttonLabel": "Simular previdência"
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "kind": "guide",
+  "slug": "contribuicao-previdenciaria-pss-funpresp",
+  "title": "Contribuição Previdenciária (PSS) e Funpresp: como é calculada",
+  "shortTitle": "PSS e Funpresp",
+  "description": "Entenda as alíquotas progressivas do PSS, o papel do teto do RGPS e a diferença entre o regime anterior e o RPC (Funpresp).",
+  "seoTitle": "Cálculo de PSS e Funpresp do Servidor | Salário do Servidor",
+  "seoDescription": "Saiba como funciona a contribuição previdenciária progressiva (PSS/RPPS), o teto do RGPS e a previdência complementar (Funpresp) com tabela viva.",
+  "category": "previdencia",
+  "readingTimeMinutes": 6,
+  "updatedAt": "2026-12-23",
+  "configKeys": ["global.pss_tables", "global.rgps_tables"],
+  "legalBasis": [
+    {
+      "act": "Emenda Constitucional nº 103/2019",
+      "provision": "Art. 11",
+      "summary": "Instituiu a cobrança progressiva por faixas salariais para a contribuição previdenciária dos servidores federais vinculados ao RPPS."
+    },
+    {
+      "act": "Lei nº 12.618/2012",
+      "provision": "Art. 3º",
+      "summary": "Instituiu o regime de previdência complementar para servidores federais e limitou a contribuição ao RPPS ao teto do RGPS."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Qual é a diferença entre alíquota nominal e alíquota efetiva do PSS?",
+      "answer": "A alíquota nominal é a maior faixa atingida pela sua base de contribuição. A alíquota efetiva é o percentual real descontado ao dividir o total do PSS pela base total, já que cada faixa cobra apenas sobre seu respectivo intervalo."
+    },
+    {
+      "question": "Função Comissionada (FC/CJ) entra automaticamente na base do PSS?",
+      "answer": "Em regra, funções comissionadas não integram automaticamente a base obrigatória do PSS, mas o servidor pode optar pela inclusão conforme o regime previdenciário aplicável."
+    },
+    {
+      "question": "Quem recebe abono de permanência ainda sofre desconto de PSS?",
+      "answer": "Sim. O servidor continua sofrendo o desconto de PSS no contracheque e recebe, em rubrica separada de crédito, o valor equivalente ao abono de permanência."
+    }
+  ],
+  "relatedGuides": [
+    "imposto-de-renda-servidor-publico",
+    "como-e-calculado-salario-pju"
+  ],
+  "relatedTables": ["pss", "irrf"],
+  "blocks": [
+    {
+      "type": "paragraph",
+      "text": "O desconto de previdência oficial dos servidores públicos federais (PSS/RPPS) deixou de ser uma alíquota única e passou a seguir faixas progressivas. Compreender como cada parcela é fatiada evita confusão na conferência do contracheque."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "tabela-pss-vigente",
+      "text": "1. Faixas progressivas do PSS e teto do RGPS"
+    },
+    {
+      "type": "live_tax_table",
+      "table": "pss",
+      "title": "Tabela progressiva ativa do PSS",
+      "caption": "Faixas e teto consultados diretamente de global_config."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "rpc-funpresp",
+      "text": "2. Regime anterior x RPC (Funpresp)"
+    },
+    {
+      "type": "list",
+      "items": [
+        "No regime anterior (paridade/integralidade ou média sem teto), a tabela progressiva continua incidindo sobre a base que ultrapassa o teto do RGPS.",
+        "No Regime de Previdência Complementar (RPC), o desconto obrigatório do PSS para exatamente no teto do RGPS.",
+        "A diferença remuneratória acima do teto pode servir de base para a contribuição patrocinada da Funpresp, quando o servidor opta por aderir."
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "title": "Atenção à incidência em cada rubrica",
+      "text": "Nem toda parcela do contracheque compõe a base do PSS. Verbas indenizatórias, como auxílio-alimentação e diárias, ficam fora do cálculo previdenciário."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "exemplo-pss",
+      "text": "3. Exemplo calculado ao vivo"
+    },
+    {
+      "type": "live_calculated_example",
+      "scenario": {
+        "title": "Analista Judiciário no regime RPC (PJU)",
+        "subtitle": "Cálculo real do desconto de PSS limitado ao teto do RGPS e reflexo direto no IRRF.",
+        "orgSlug": "jmu",
+        "stateOverrides": {
+          "cargo": "analista",
+          "padrao": "A1",
+          "regimePrev": "novo"
+        },
+        "ctaLabel": "Testar outro regime no Simulador"
+      }
+    },
+    {
+      "type": "legal_basis",
+      "title": "Base legal de referência"
+    },
+    {
+      "type": "faq",
+      "title": "Perguntas frequentes sobre PSS e Funpresp"
+    },
+    {
+      "type": "simulator_cta",
+      "title": "Simule seu desconto exato de previdência",
+      "description": "Inclua Funpresp patrocinada ou facultativa, abono de permanência e rubricas opcionais no simulador completo.",
+      "orgSlug": "jmu",
+      "buttonLabel": "Simular PSS e Funpresp"
+    }
+  ]
+}
