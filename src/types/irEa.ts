@@ -52,6 +52,12 @@ export interface IrEaMemory {
     impostoAntesReducao: number;
     reducao: number;
     imposto: number;
+    aliquotaFaixa?: number;
+    parcelaDeduzir?: number;
+    parcelaDeduzirUnitaria?: number;
+    redutorAplicavel?: boolean;
+    redutorLimiteSuperior?: number;
+    aliquotaEfetiva?: number;
     ajustesBaseDocumentados?: IrEaDocumentedAdjustment[];
     dependentesDeduzidos?: number;
     dependentesValor?: number;

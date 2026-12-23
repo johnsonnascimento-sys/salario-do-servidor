@@ -200,6 +200,11 @@ test('2026: vigente + redução verificada para múltiplos meses e suporte a NM>
     const multiMonth = calculateIrEa(classified, config, { ...context, mesesRraInformados: 2, referenciaMeses: 'Documento' }, deductions);
     assert.equal(multiMonth.memory?.meses, 2);
     assert.equal(multiMonth.tax, 0);
+    assert.equal(multiMonth.memory?.redutorAplicavel, true);
+    assert.equal(multiMonth.memory?.redutorLimiteSuperior, 7350);
+    assert.equal(typeof multiMonth.memory?.aliquotaFaixa, 'number');
+    assert.equal(typeof multiMonth.memory?.parcelaDeduzir, 'number');
+    assert.equal(multiMonth.memory?.aliquotaEfetiva, 0);
 
     // Explicit restriction in configuration is still respected:
     config.historico_ir_metadata!.y2026.rra.reduction!.verifiedMonths = [1];

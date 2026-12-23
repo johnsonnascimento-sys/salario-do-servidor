@@ -12,6 +12,7 @@ import { PensionRegimeSelect, pensionRegimeGroup } from '../src/components/Calcu
 import { hydrateCalculatorState, stripCalculatedFieldsFromCalculatorState } from '../src/utils/calculatorState';
 import { PensionParticipationSelect } from '../src/components/Calculator/PensionParticipationSelect';
 import { PensionRetroForm } from '../src/components/Calculator/PensionRetroForm';
+import { ResultsSummary } from '../src/components/Calculator/ResultsSummary';
 
 // Deliberately synthetic parameters: tests must not define official rules.
 const config: PrevidenciaComplementarConfig = {
@@ -564,6 +565,115 @@ test('resumo de IR exibe base, alíquota da faixa, alíquota efetiva, memória (
     assert.match(summaryText, /Base de cálculo IRRF \(férias\)/);
     assert.match(summaryText, /Memória de cálculo do IRRF \(férias\)/);
     assert.equal(summary.findAllByType('a').length, 0);
+
+    tree.unmount();
+});
+
+test('ResultsSummary exibe Memória de cálculo dentro de Ver detalhamento para RPPS, IR-EC, IR-EA, 13º e férias (sem links externos)', () => {
+    const mensalRpps = {
+        competencia: '2026-07',
+        tipo: 'mensal' as const,
+        participacao: 'nao' as const,
+        teto: 8475.55,
+        baseRppsIntegral: 16040.88,
+        baseRpps: 16040.88,
+        contribuicaoRpps: 2115.6,
+        aliquotaEfetivaRpps: 2115.6 / 16040.88,
+        faixasRpps: [{ min: 0, max: 1621, rate: 0.075, parcela: 1621, valor: 121.575 }],
+        baseComplementarIntegral: 16040.88,
+        baseComplementar: 0,
+        aliquotaNormal: 0,
+        aliquotaFacultativa: 0,
+        normal: 0,
+        facultativa: 0,
+        facultativaExterna: 0,
+        aporteFolha: 0,
+        aporteExterno: 0,
+        patrocinador: 0,
+        descontoFolha: 0,
+        dedutivelIRFolha: 0,
+        deducaoSujeitaLimiteAnual: 0,
+        componentes: {},
+    };
+    const irMensal = {
+        tipo: 'mensal' as const,
+        rendimentosTributaveis: 16040.88,
+        deducoes: { pss: 2115.6, total: 2115.6 },
+        baseCalculo: 13925.28,
+        aliquotaFaixa: 0.275,
+        parcelaDeduzir: 908.73,
+        impostoTabela: 2920.72,
+        redutorAplicavel: true,
+        redutorLimiteSuperior: 7350,
+        redutorValor: 0,
+        impostoRetido: 2920.72,
+        aliquotaEfetiva: 2920.72 / 16040.88,
+    };
+    const irEa = {
+        status: 'ready' as const,
+        mesPagamento: '2026-07',
+        competencias: ['2025-10', '2025-11'],
+        meses: 2,
+        tabela: 'y2026',
+        baseBruta: 12000,
+        deducoes: 1000,
+        baseCalculo: 11000,
+        impostoAntesReducao: 1207.54,
+        reducao: 0,
+        imposto: 1207.54,
+        aliquotaFaixa: 0.275,
+        parcelaDeduzirUnitaria: 908.73,
+        parcelaDeduzir: 1817.46,
+        redutorAplicavel: true,
+        redutorLimiteSuperior: 7350,
+        aliquotaEfetiva: 1207.54 / 12000,
+        avisos: [],
+    };
+    const testState = state({
+        vencimento: 6683.7,
+        gaj: 9357.18,
+        pssMensal: 2115.6,
+        irMensal: 2920.72,
+        irEA: 1207.54,
+        ir13: 500,
+        irFerias: 120,
+        pss13: 988.09,
+        pensionMemory: { mensal: mensalRpps, thirteenth: { ...mensalRpps, tipo: '13' }, retroativos: [] },
+        incomeTaxMemory: {
+            mensal: irMensal,
+            thirteenth: { ...irMensal, tipo: '13', impostoRetido: 500 },
+            vacation: { ...irMensal, tipo: 'ferias', impostoRetido: 120 },
+        },
+        irEaMemory: irEa,
+    });
+    const resultRows = [
+        { label: 'CONTRIBUIÇÃO RPPS (PSS)', value: 2115.6, type: 'D' as const },
+        { label: 'CONTRIBUIÇÃO RPPS-GN(13º) ATIVO EC', value: 988.09, type: 'D' as const },
+        { label: 'IMPOSTO DE RENDA-EC (VENCIMENTO-ATIVO EC)', value: 1200, type: 'D' as const },
+        { label: 'IMPOSTO DE RENDA-EC (GRAT. ATIV. JUD. (GAJ))', value: 1720.72, type: 'D' as const },
+        { label: 'IMPOSTO DE RENDA-EA (HORA EXTRA)', value: 1207.54, type: 'D' as const },
+        { label: 'IMPOSTO DE RENDA-GN(13º) EC', value: 500, type: 'D' as const },
+        { label: 'IMPOSTO DE RENDA (FÉRIAS)', value: 120, type: 'D' as const },
+    ];
+    const tree = create(React.createElement(ResultsSummary, { state: testState, resultRows }));
+    const text = tree.root.findAll((node) => typeof node.type === 'string')
+        .flatMap((node) => node.children.filter((child): child is string => typeof child === 'string'))
+        .join(' ');
+
+    assert.match(text, /Memória de cálculo/);
+    assert.match(text, /Contribuição ao RPPS \(mensal\)/);
+    assert.match(text, /Contribuição ao RPPS \(13º salário\)/);
+    assert.match(text, /13,19% \(efetiva\)/);
+    assert.match(text, /Faixa .* × 7,5%/);
+    assert.match(text, /Imposto retido \(mensal\)/);
+    assert.match(text, /Imposto pela tabela: base × 27,5% − R\$\s*908,73/);
+    assert.match(text, /2025-10, 2025-11/);
+    assert.match(text, /Número de meses \(NM\)/);
+    assert.match(text, /Imposto pela tabela RRA: base × 27,5% − R\$\s*1\.817,46/);
+    assert.match(text, /Imposto retido \(EA \/ RRA\)/);
+    assert.match(text, /Imposto retido \(13º salário\)/);
+    assert.match(text, /Imposto retido \(férias\)/);
+    assert.equal(tree.root.findAllByType('a').length, 0);
 
     tree.unmount();
 });

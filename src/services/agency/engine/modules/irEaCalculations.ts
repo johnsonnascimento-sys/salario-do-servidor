@@ -102,7 +102,13 @@ export function calculateIrEa(
         dependentesValor +
         adjustments.reduce((sum, adjustment) => sum + adjustment.valor, 0));
     const baseCalculo = Math.max(0, round(baseBruta - deducoes));
-    const impostoAntesReducao = calculateIrrfProgressive(baseCalculo, config.historico_ir_brackets?.[tabela] || [], meses);
+    const brackets = config.historico_ir_brackets?.[tabela] || [];
+    const sortedBrackets = [...brackets].sort((a, b) => a.min - b.min);
+    const roundedBase = Math.round(baseCalculo * 100) / 100;
+    const faixa = sortedBrackets.length > 0
+        ? (baseCalculo <= 0 ? sortedBrackets[0] : (sortedBrackets.find(item => roundedBase <= item.max * meses) ?? sortedBrackets[sortedBrackets.length - 1]))
+        : undefined;
+    const impostoAntesReducao = calculateIrrfProgressive(baseCalculo, brackets, meses);
     let reducao = 0;
     if (reductionRule) {
         if (reductionRule.status !== 'verified' || reductionRule.mode !== 'total' || !reductionRule.reference?.trim() ||
@@ -122,7 +128,14 @@ export function calculateIrEa(
     if (reductionRule && reducao > 0) avisos.push('A redução do imposto (Anexo X da IN RFB 1.500/2014) foi aplicada sobre o montante tributável pago no mês.');
     return { tax: imposto, entryTax: allocateIrEaCents(imposto, prior), memory: {
         status: 'ready', mesPagamento, competencias, meses, tabela, baseBruta, deducoes,
-        baseCalculo, impostoAntesReducao, reducao, imposto, ajustesBaseDocumentados: adjustments,
+        baseCalculo, impostoAntesReducao, reducao, imposto,
+        aliquotaFaixa: faixa?.rate ?? 0,
+        parcelaDeduzirUnitaria: faixa?.deduction ?? 0,
+        parcelaDeduzir: round((faixa?.deduction ?? 0) * meses),
+        redutorAplicavel: Boolean(reductionRule),
+        redutorLimiteSuperior: reductionRule?.partialIncome,
+        aliquotaEfetiva: baseBruta > 0 ? imposto / baseBruta : 0,
+        ajustesBaseDocumentados: adjustments,
         dependentesDeduzidos: deductDeps ? contributions.dependents : 0, dependentesValor, avisos
     } };
 }

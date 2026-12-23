@@ -8,6 +8,11 @@ import { formatCurrency } from '../../utils/calculations';
 import { PayslipDisplayRow } from '../../utils/payslipRows';
 import { getPayrollPresentation } from '../../utils/payrollPresentation';
 import type { PayslipResultRow } from '../../types/user';
+import {
+  IncomeTaxCalculationMemoryBlock,
+  IrEaCalculationMemoryBlock,
+  RppsCalculationMemoryBlock,
+} from './taxBreakdownContent';
 
 interface ResultsSummaryProps {
   state: CalculatorState;
@@ -30,7 +35,65 @@ interface SummarySectionProps {
   title: string;
   rows: PayslipDisplayRow[];
   totals: SummaryTotal[];
+  renderExtraDetails?: (row: PayslipDisplayRow) => React.ReactNode;
 }
+
+const renderRowTaxMemory = (row: PayslipDisplayRow, state: CalculatorState): React.ReactNode => {
+  if (row.type !== 'D') return null;
+  if (row.label === 'CONTRIBUIÇÃO RPPS (PSS)' && state.pensionMemory?.mensal) {
+    return (
+      <RppsCalculationMemoryBlock
+        memory={state.pensionMemory.mensal}
+        totalLabel="Contribuição ao RPPS (mensal)"
+        showBaseAndRate
+      />
+    );
+  }
+  if (
+    row.label === 'CONTRIBUIÇÃO RPPS-GN(13º) ATIVO EC' &&
+    state.pensionMemory?.thirteenth &&
+    state.pensionMemory.thirteenth.baseRpps > 0
+  ) {
+    return (
+      <RppsCalculationMemoryBlock
+        memory={state.pensionMemory.thirteenth}
+        totalLabel="Contribuição ao RPPS (13º salário)"
+        showBaseAndRate
+      />
+    );
+  }
+  if (row.label === 'IMPOSTO DE RENDA-EC (EXERCÍCIO CORRENTE)' && state.incomeTaxMemory?.mensal) {
+    return (
+      <IncomeTaxCalculationMemoryBlock
+        memory={state.incomeTaxMemory.mensal}
+        totalLabel="Imposto retido (mensal)"
+        showHeaderSummary
+      />
+    );
+  }
+  if (row.label === 'IMPOSTO DE RENDA-EA (EXERCÍCIO ANTERIOR)' && state.irEaMemory?.status === 'ready') {
+    return <IrEaCalculationMemoryBlock memory={state.irEaMemory} />;
+  }
+  if (row.label === 'IMPOSTO DE RENDA-GN(13º) EC' && state.incomeTaxMemory?.thirteenth) {
+    return (
+      <IncomeTaxCalculationMemoryBlock
+        memory={state.incomeTaxMemory.thirteenth}
+        totalLabel="Imposto retido (13º salário)"
+        showHeaderSummary
+      />
+    );
+  }
+  if (row.label === 'IMPOSTO DE RENDA (FÉRIAS)' && state.incomeTaxMemory?.vacation) {
+    return (
+      <IncomeTaxCalculationMemoryBlock
+        memory={state.incomeTaxMemory.vacation}
+        totalLabel="Imposto retido (férias)"
+        showHeaderSummary
+      />
+    );
+  }
+  return null;
+};
 
 const totalToneClasses: Record<NonNullable<SummaryTotal['tone']>, string> = {
   default: 'text-neutral-900 dark:text-white',
@@ -64,10 +127,16 @@ const RowDetailsItems: React.FC<{ details: NonNullable<PayslipDisplayRow['detail
   </>
 );
 
-const MobileRowGroup: React.FC<{ rows: PayslipDisplayRow[]; groupLabel: string; type: 'C' | 'D' }> = ({
+const MobileRowGroup: React.FC<{
+  rows: PayslipDisplayRow[];
+  groupLabel: string;
+  type: 'C' | 'D';
+  renderExtraDetails?: (row: PayslipDisplayRow) => React.ReactNode;
+}> = ({
   rows,
   groupLabel,
   type,
+  renderExtraDetails,
 }) => {
   if (rows.length === 0) return null;
   return (
@@ -77,9 +146,13 @@ const MobileRowGroup: React.FC<{ rows: PayslipDisplayRow[]; groupLabel: string; 
           {groupLabel} ({rows.length})
         </p>
       </div>
-      {rows.map((row, idx) => (
+      {rows.map((row, idx) => {
+        const extraDetails = renderExtraDetails?.(row);
+        const hasRubricDetails = Boolean(row.details && row.details.length > 0);
+        const hasAnyDetails = hasRubricDetails || Boolean(extraDetails);
+        return (
         <div key={`${row.type}-${row.label}-${idx}`} className="px-4 py-3">
-          {row.details && row.details.length > 0 ? (
+          {hasAnyDetails ? (
             <details className="group">
               <summary className="cursor-pointer list-none">
                 <div className="flex items-start justify-between gap-3">
@@ -96,7 +169,13 @@ const MobileRowGroup: React.FC<{ rows: PayslipDisplayRow[]; groupLabel: string; 
                 </span>
               </summary>
               <div className="mt-2.5 space-y-2 rounded-lg border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-700 dark:bg-neutral-800">
-                <RowDetailsItems details={row.details} />
+                {hasRubricDetails && <RowDetailsItems details={row.details!} />}
+                {extraDetails && (
+                  <div className={hasRubricDetails ? 'space-y-2 border-t border-neutral-200 pt-2.5 dark:border-neutral-700' : 'space-y-2'}>
+                    <p className="text-overline text-neutral-500 dark:text-neutral-400">Memória de cálculo</p>
+                    {extraDetails}
+                  </div>
+                )}
               </div>
             </details>
           ) : (
@@ -110,12 +189,13 @@ const MobileRowGroup: React.FC<{ rows: PayslipDisplayRow[]; groupLabel: string; 
             </div>
           )}
         </div>
-      ))}
+        );
+      })}
     </>
   );
 };
 
-const MobileSummarySection: React.FC<SummarySectionProps> = ({ title, rows, totals }) => {
+const MobileSummarySection: React.FC<SummarySectionProps> = ({ title, rows, totals, renderExtraDetails }) => {
   const { credits, debits } = splitRowsByType(rows);
   return (
     <section className="overflow-hidden rounded-xl border border-neutral-200 bg-white dark:border-neutral-700 dark:bg-neutral-900">
@@ -127,7 +207,7 @@ const MobileSummarySection: React.FC<SummarySectionProps> = ({ title, rows, tota
       </div>
       <div className="divide-y divide-neutral-100 dark:divide-neutral-800">
         <MobileRowGroup rows={credits} groupLabel="Créditos" type="C" />
-        <MobileRowGroup rows={debits} groupLabel="Débitos" type="D" />
+        <MobileRowGroup rows={debits} groupLabel="Débitos" type="D" renderExtraDetails={renderExtraDetails} />
         {totals.map((total, idx) => (
           <div
             key={`${total.label}-${idx}`}
@@ -148,10 +228,16 @@ const MobileSummarySection: React.FC<SummarySectionProps> = ({ title, rows, tota
   );
 };
 
-const DesktopRowGroup: React.FC<{ rows: PayslipDisplayRow[]; groupLabel: string; type: 'C' | 'D' }> = ({
+const DesktopRowGroup: React.FC<{
+  rows: PayslipDisplayRow[];
+  groupLabel: string;
+  type: 'C' | 'D';
+  renderExtraDetails?: (row: PayslipDisplayRow) => React.ReactNode;
+}> = ({
   rows,
   groupLabel,
   type,
+  renderExtraDetails,
 }) => {
   if (rows.length === 0) return null;
   return (
@@ -161,18 +247,28 @@ const DesktopRowGroup: React.FC<{ rows: PayslipDisplayRow[]; groupLabel: string;
           {groupLabel} ({rows.length})
         </th>
       </tr>
-      {rows.map((row, idx) => (
+      {rows.map((row, idx) => {
+        const extraDetails = renderExtraDetails?.(row);
+        const hasRubricDetails = Boolean(row.details && row.details.length > 0);
+        const hasAnyDetails = hasRubricDetails || Boolean(extraDetails);
+        return (
         <tr key={`${row.type}-${row.label}-${idx}`} className="bg-transparent transition-colors hover:bg-neutral-50/80 dark:bg-transparent dark:hover:bg-neutral-800/40">
           <td className="break-words px-5 py-3 text-body-xs font-medium text-neutral-800 dark:text-neutral-100">
             <div>{row.label}</div>
-            {row.details && row.details.length > 0 && (
+            {hasAnyDetails && (
               <details className="group mt-2 rounded-lg border border-neutral-200 bg-neutral-50 p-3 text-neutral-600 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
                 <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 text-body-xs font-semibold text-neutral-600 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white select-none">
                   Ver detalhamento
                   <ChevronDown size={14} aria-hidden="true" className="transition-transform duration-200 group-open:rotate-180" />
                 </summary>
                 <div className="mt-2.5 space-y-2 border-t border-neutral-200 pt-2.5 dark:border-neutral-700">
-                  <RowDetailsItems details={row.details} />
+                  {hasRubricDetails && <RowDetailsItems details={row.details!} />}
+                  {extraDetails && (
+                    <div className={hasRubricDetails ? 'space-y-2 border-t border-neutral-200 pt-2.5 dark:border-neutral-700' : 'space-y-2'}>
+                      <p className="text-overline text-neutral-500 dark:text-neutral-400">Memória de cálculo</p>
+                      {extraDetails}
+                    </div>
+                  )}
                 </div>
               </details>
             )}
@@ -181,12 +277,13 @@ const DesktopRowGroup: React.FC<{ rows: PayslipDisplayRow[]; groupLabel: string;
             {formatCurrency(row.value)}
           </td>
         </tr>
-      ))}
+        );
+      })}
     </>
   );
 };
 
-const DesktopSummarySection: React.FC<SummarySectionProps> = ({ title, rows, totals }) => {
+const DesktopSummarySection: React.FC<SummarySectionProps> = ({ title, rows, totals, renderExtraDetails }) => {
   const { credits, debits } = splitRowsByType(rows);
   return (
     <section className="overflow-hidden rounded-xl border border-neutral-200 bg-white dark:border-neutral-700 dark:bg-neutral-900">
@@ -215,7 +312,7 @@ const DesktopSummarySection: React.FC<SummarySectionProps> = ({ title, rows, tot
           </thead>
           <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
             <DesktopRowGroup rows={credits} groupLabel="Créditos" type="C" />
-            <DesktopRowGroup rows={debits} groupLabel="Débitos" type="D" />
+            <DesktopRowGroup rows={debits} groupLabel="Débitos" type="D" renderExtraDetails={renderExtraDetails} />
           </tbody>
           <tfoot className="divide-y divide-neutral-200 border-t border-neutral-200 dark:divide-neutral-700 dark:border-neutral-700">
             {totals.map((total, idx) => (
@@ -301,10 +398,20 @@ export const ResultsSummary: React.FC<ResultsSummaryProps> = ({
 
       <div className="space-y-6 p-4 sm:p-6">
         <div className="sm:hidden">
-          <MobileSummarySection title="Holerite (sem diárias)" rows={payrollRows} totals={payrollTotals} />
+          <MobileSummarySection
+            title="Holerite (sem diárias)"
+            rows={payrollRows}
+            totals={payrollTotals}
+            renderExtraDetails={(row) => renderRowTaxMemory(row, state)}
+          />
         </div>
         <div className="hidden sm:block">
-          <DesktopSummarySection title="Holerite (sem diárias)" rows={payrollRows} totals={payrollTotals} />
+          <DesktopSummarySection
+            title="Holerite (sem diárias)"
+            rows={payrollRows}
+            totals={payrollTotals}
+            renderExtraDetails={(row) => renderRowTaxMemory(row, state)}
+          />
         </div>
 
         {dailiesRows.length > 0 && (
