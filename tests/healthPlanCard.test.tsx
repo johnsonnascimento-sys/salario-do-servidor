@@ -138,6 +138,7 @@ test('HealthPlanCard: altera dependentes, mostra a base da coparticipação e ba
   assert.ok(customBtn);
   act(() => customBtn.props.onClick());
   assert.ok(text().includes('Personalizar remuneração líquida para o Plan-Assiste'));
+  assert.ok(text().includes('NC Plan-Assiste nº 34/2023, art. 8º, §§ 1º e 2º'));
 
   const checkboxes = tree.root.findAllByType('input').filter((input) => input.props.type === 'checkbox');
   assert.ok(checkboxes.length > 0);
@@ -348,6 +349,19 @@ test('HealthPlanCard: renderiza seletores do PLAS/JMU (G4 Militar, Básico/Super
   const help = buildPresetHelpContent('plano_saude', headerInfo, jmuCardConfig, INITIAL_STATE);
   assert.ok(help);
   assert.equal(headerInfo.title, 'PLAS/JMU');
+
+  // Abre "Personalizar cálculo" e valida título e norma do PLAS/JMU
+  const customBtn = tree.root.findAllByType('button').find((btn) =>
+    btn.children.some((child) => typeof child === 'string' && child.includes('Personalizar cálculo')),
+  );
+  assert.ok(customBtn);
+  act(() => customBtn.props.onClick());
+  assert.ok(text().includes('Personalizar remuneração líquida para o PLAS/JMU'));
+  assert.ok(text().includes('Ato Deliberativo CDPLAS/JMU nº 142/2026'));
+  assert.ok(!text().includes('Plan-Assiste'));
+  assert.ok(!text().includes('34/2023'));
+
+  act(() => tree.unmount());
 });
 
 test('Resultado: exibe Ver detalhamento no Plan-Assiste (MPU) separando mensalidades, FGC e coparticipação', async () => {

@@ -111,6 +111,8 @@ export const HealthPlanCard: React.FC<Props> = ({
         initialManualNetBase={input.remuneracaoLiquidaTitular}
         capRate={capRate}
         calculationReady={calculationReady}
+        planName={courtConfig.healthPlan?.planName ?? courtConfig.capabilities?.healthPlan?.planName}
+        normativeProfile={courtConfig.capabilities?.healthPlan?.normativeProfile}
         styles={styles}
         onCancel={() => {
           restoreFocus.current = true;

@@ -15,6 +15,8 @@ interface Props {
   initialManualNetBase?: number;
   capRate: number;
   calculationReady: boolean;
+  planName?: string;
+  normativeProfile?: string;
   styles: any;
   onCancel: () => void;
   onApply: (composition: HealthPlanNetBaseComposition | undefined, manualNetBase: number | undefined) => void;
@@ -37,6 +39,8 @@ export const HealthPlanNetBaseCustomizer: React.FC<Props> = ({
   initialManualNetBase,
   capRate,
   calculationReady,
+  planName,
+  normativeProfile,
   styles,
   onCancel,
   onApply,
@@ -152,6 +156,15 @@ export const HealthPlanNetBaseCustomizer: React.FC<Props> = ({
   const hasManualOverride =
     typeof manualNetBase === 'number' && Number.isFinite(manualNetBase) && manualNetBase >= 0;
 
+  const displayPlanName = planName?.trim() || 'plano de saúde';
+  const normalizedPlanName = displayPlanName.toLowerCase();
+  const creditsHint =
+    normativeProfile === 'stm'
+      ? 'Selecione as parcelas incluídas na base líquida do titular (Ato Deliberativo CDPLAS/JMU nº 142/2026).'
+      : normativeProfile === 'mpu' || normalizedPlanName.includes('plan-assiste')
+        ? 'Selecione as parcelas incluídas na base líquida do titular (NC Plan-Assiste nº 34/2023, art. 8º, §§ 1º e 2º).'
+        : 'Selecione as parcelas incluídas na base líquida do titular.';
+
   return (
     <section className="space-y-4" aria-labelledby={`${fieldId}-title`}>
       <h4
@@ -160,7 +173,7 @@ export const HealthPlanNetBaseCustomizer: React.FC<Props> = ({
         id={`${fieldId}-title`}
         className="text-h5 text-neutral-900 focus-visible:outline focus-visible:outline-2 dark:text-neutral-100"
       >
-        Personalizar remuneração líquida para o Plan-Assiste
+        {`Personalizar remuneração líquida para o ${displayPlanName}`}
       </h4>
 
       <div className="rounded-xl border border-neutral-200 bg-neutral-50/70 p-3.5 dark:border-neutral-800 dark:bg-neutral-900/50">
@@ -188,7 +201,7 @@ export const HealthPlanNetBaseCustomizer: React.FC<Props> = ({
       <fieldset className={`min-w-0 ${hasManualOverride ? 'opacity-60' : ''}`} disabled={hasManualOverride}>
         <legend className={sectionHeading}>Créditos</legend>
         <p className={hint}>
-          Selecione as parcelas incluídas na base líquida do titular (NC Plan-Assiste nº 34/2023, art. 8º, §§ 1º e 2º).
+          {creditsHint}
         </p>
         <div className={checkboxList}>
           {creditItems.filter(([, , , show]) => show).map(([key, label, value]) => flagRow(key, label, value))}
