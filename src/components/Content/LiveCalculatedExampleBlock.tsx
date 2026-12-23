@@ -254,7 +254,8 @@ export const LiveCalculatedExampleBlock: React.FC<LiveCalculatedExampleBlockProp
           Use o simulador para informar seus adicionais, sua função e seus dependentes.
         </p>
         <Link
-          to="/beta-access#simulators"
+          to={scenario.ctaTo ?? '/beta-access#simulators'}
+          state={scenario.ctaTo?.startsWith('/simulador/') ? { restoreSnapshot: { calculatorState: summary.calculatorState } } : undefined}
           className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand-blue px-5 py-2.5 text-body-sm font-bold text-white transition-colors hover:bg-secondary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
         >
           <Calculator className="h-4 w-4" aria-hidden="true" />
