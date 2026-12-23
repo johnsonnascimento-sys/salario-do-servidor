@@ -178,7 +178,8 @@
           "dependentes": 0,
           "regimePrev": "rpc"
         },
-        "ctaLabel": "Personalizar este cálculo no Simulador"
+        "ctaLabel": "Personalizar este cálculo no Simulador",
+        "ctaTo": "/simulador/pju"
       }
     },
     {
