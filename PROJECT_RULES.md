@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 23/12/2026 11:25
+Atualizado em: 23/12/2026 21:50
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -163,6 +163,12 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 2. E proibido inserir aliquotas, faixas, valores monetarios (`R$`) ou tetos hardcoded em textos editoriais (`paragraph`, `list`, `callout`, `faq`): numeros oficiais devem ser renderizados exclusivamente via blocos vivos (`live_tax_table`, `live_career_table`, `live_calculated_example`) conectados a `ConfigService` e ao `AgencyCalculationEngine`.
 3. O script `npm run validate:content` (integrado ao `prebuild`) valida schema, slugs unicos, limites de SEO, referencias internas e ausencia de valores hardcoded.
 4. O build de producao executa `scripts/prerender-content.mjs` para gerar HTML estatico pre-renderizado (compativel com CSP `script-src 'self'`, usando apenas `application/ld+json` como data block) e `dist/sitemap.xml`, mantendo `public/robots.txt` liberando `/guias` e `/tabelas` mesmo durante o periodo beta.
+
+### 7.2 Comparador de cargos (`/comparar`)
+
+1. Os valores vêm exclusivamente do `AgencyCalculationEngine` e do `ConfigService` (`src/services/compare/careerComparison.ts`); a página não replica regras nem valores.
+2. Só órgãos `active` ou `beta` podem ser comparados, com as mesmas premissas (competência atual, regime previdenciário e dependentes) em todas as colunas.
+3. O que a estimativa não inclui deve continuar informado na própria página.
 
 ## 8. Governanca do PROJECT_RULES.md
 

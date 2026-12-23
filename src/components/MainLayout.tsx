@@ -30,6 +30,7 @@ function getInitialTheme(): boolean {
 const NAV_ITEMS = [
   { label: 'Início', to: '/beta-access', matchPath: '/beta-access', matchHash: '' },
   { label: 'Simuladores', to: '/beta-access#simulators', matchPath: '/beta-access', matchHash: '#simulators' },
+  { label: 'Comparar', to: '/comparar', matchPath: '/comparar', matchHash: '' },
   { label: 'Guias', to: '/guias', matchPath: '/guias', matchHash: '' },
   { label: 'Quem Somos', to: '/quem-somos', matchPath: '/quem-somos', matchHash: '' },
 ] as const;
@@ -80,6 +81,7 @@ const MainLayout: React.FC = () => {
     location.pathname === '/beta-access' ||
     location.pathname === '/quem-somos' ||
     location.pathname === '/apoiar' ||
+    location.pathname === '/comparar' ||
     location.pathname === '/privacidade' ||
     location.pathname.startsWith('/guias') ||
     location.pathname.startsWith('/tabelas') ||
