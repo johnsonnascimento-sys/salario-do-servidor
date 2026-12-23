@@ -148,7 +148,14 @@ export const ContentBlockRenderer: React.FC<ContentBlockRendererProps> = ({
                   {legalBasis.map((ref, idx) => (
                     <li key={idx} className="rounded-xl bg-neutral-50 p-4 dark:bg-neutral-950/60">
                       <p className="text-body font-bold text-brand-ink dark:text-white">
-                        {ref.act}
+                        {ref.url && /^https:\/\//i.test(ref.url) ? (
+                          <a
+                            href={ref.url}
+                            className="text-brand-blue underline underline-offset-2 dark:text-brand-sky"
+                          >
+                            {ref.act}
+                          </a>
+                        ) : ref.act}
                         {ref.provision ? (
                           <span className="font-semibold text-neutral-500 dark:text-neutral-400">
                             {' '}
