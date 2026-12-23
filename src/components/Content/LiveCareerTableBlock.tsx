@@ -144,10 +144,16 @@ export const LiveCareerTableBlock: React.FC<LiveCareerTableBlockProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 bg-neutral-50 px-5 py-4 dark:border-neutral-800 dark:bg-neutral-950/60">
         <div>
           {title && <h3 className="text-body-lg font-extrabold text-brand-ink dark:text-white">{title}</h3>}
-          <p className="mt-0.5 text-body-sm text-neutral-600 dark:text-neutral-400">
-            Poder: <strong>{powerName}</strong>
-            {gratRate > 0 ? ` · ${gratLabel}: ${formatPercentRate(gratRate)}` : ''}
-          </p>
+          {salaryValidFrom && (
+            <p className="mt-0.5 text-body-sm text-neutral-600 dark:text-neutral-400">
+              Vencimentos a partir de {formatValidityDate(salaryValidFrom)}
+            </p>
+          )}
+          {gratRate > 0 && (
+            <p className="mt-0.5 text-body-sm text-neutral-600 dark:text-neutral-400">
+              {gratLabel}: {formatPercentRate(gratRate, 'ratio')}
+            </p>
+          )}
         </div>
       </div>
 
