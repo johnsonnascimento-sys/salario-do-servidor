@@ -6,9 +6,9 @@ import { configService } from '../../services/config/ConfigService';
 import { mapEffectiveConfigToCourtConfig } from '../../services/config/mapEffectiveConfig';
 import { mapStateToAgencyParams } from '../../services/agency/adapters/stateToParams';
 import { AgencyCalculationEngine } from '../../services/agency/engine/AgencyCalculationEngine';
-import { INITIAL_STATE } from '../../types/initialState';
 import type { CalculatorState } from '../../types/calculatorState';
-import { brazilianDate, formatBRL } from './formatters';
+import { formatBRL } from './formatters';
+import { buildExampleCalculatorState } from './liveExampleState';
 
 interface LiveCalculatedExampleBlockProps {
   scenario: LiveExampleScenario;
@@ -38,18 +38,7 @@ export const LiveCalculatedExampleBlock: React.FC<LiveCalculatedExampleBlockProp
       try {
         const effective = await configService.getEffectiveConfig(scenario.orgSlug);
         const courtConfig = mapEffectiveConfigToCourtConfig(effective);
-        const today = brazilianDate();
-        const validPeriods = (courtConfig.adjustment_schedule ?? [])
-          .filter((entry) => entry.date && entry.date <= today && !entry.vetoed &&
-            entry.status !== 'vetoed' && entry.status !== 'projected')
-          .map((entry) => entry.period);
-        const latestPeriod = validPeriods.length > 0 ? Math.max(...validPeriods) : 0;
-
-        const calculatorState: CalculatorState = {
-          ...INITIAL_STATE,
-          periodo: latestPeriod,
-          ...scenario.stateOverrides,
-        };
+        const calculatorState = buildExampleCalculatorState(scenario, courtConfig);
 
         const params = mapStateToAgencyParams(calculatorState, scenario.orgSlug, courtConfig);
         const engine = new AgencyCalculationEngine();

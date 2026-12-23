@@ -163,7 +163,7 @@
         "stateOverrides": {
           "cargo": "analista",
           "padrao": "A1",
-          "regimePrev": "novo"
+          "regimePrev": "rpc"
         },
         "ctaLabel": "Testar outro regime no Simulador"
       }
