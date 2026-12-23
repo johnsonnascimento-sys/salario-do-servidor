@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { validateContent } from './validate-content.mjs';
@@ -88,5 +88,25 @@ test('prerenderContent gera HTMLs, sitemap.xml e JSON-LD sem script inline execu
     assert.match(sitemap, /https:\/\/www\.salariodoservidor\.com\.br\/tabelas\/pju/);
   } finally {
     rmSync(tempDist, { recursive: true, force: true });
+  }
+});
+
+test('cenários de live_calculated_example usam regimePrev válido', () => {
+  const allowedRegimes = new Set(['antigo', 'novo_antigo', 'migrado', 'rpc']);
+  for (const folder of ['src/content/guias', 'src/content/tabelas']) {
+    for (const fileName of readdirSync(folder).filter((name) => name.endsWith('.json'))) {
+      const entry = JSON.parse(readFileSync(join(folder, fileName), 'utf8'));
+      for (const block of entry.blocks ?? []) {
+        if (block.type !== 'live_calculated_example') continue;
+        const regime = block.scenario?.stateOverrides?.regimePrev;
+        if (regime !== undefined) {
+          assert.equal(
+            allowedRegimes.has(regime),
+            true,
+            `${folder}/${fileName}: regimePrev inválido "${regime}"`
+          );
+        }
+      }
+    }
   }
 });

@@ -176,7 +176,7 @@
           "cargo": "analista",
           "padrao": "A1",
           "dependentes": 0,
-          "regimePrev": "novo"
+          "regimePrev": "rpc"
         },
         "ctaLabel": "Personalizar este cálculo no Simulador"
       }
