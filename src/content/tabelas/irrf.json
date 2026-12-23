@@ -105,7 +105,6 @@
       "type": "simulator_cta",
       "title": "Calcule o IRRF na sua folha completa",
       "description": "Veja como previdência oficial, dependentes e rubricas específicas alteram o imposto retido no seu contracheque.",
-      "orgSlug": "jmu",
       "buttonLabel": "Simular no PJU"
     }
   ]

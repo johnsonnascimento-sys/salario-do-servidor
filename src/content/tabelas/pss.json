@@ -119,7 +119,6 @@
       "type": "simulator_cta",
       "title": "Compare regimes previdenciários no simulador",
       "description": "Alterne entre regime anterior e RPC/Funpresp para enxergar o impacto no PSS, no IRRF e no salário líquido.",
-      "orgSlug": "jmu",
       "buttonLabel": "Simular previdência"
     }
   ]

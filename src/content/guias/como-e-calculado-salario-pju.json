@@ -209,7 +209,6 @@
       "type": "simulator_cta",
       "title": "Monte a sua própria folha do PJU",
       "description": "Selecione seu cargo, padrão, AQ, função comissionada, benefícios e descontos no simulador completo.",
-      "orgSlug": "jmu",
       "buttonLabel": "Simular salário no PJU"
     }
   ]

@@ -196,7 +196,6 @@
       "type": "simulator_cta",
       "title": "Teste com suas próprias rubricas e dependentes",
       "description": "No simulador completo você pode incluir dependentes, pensão alimentícia, Funpresp, férias e rendimentos de exercícios anteriores.",
-      "orgSlug": "jmu",
       "buttonLabel": "Ir para o simulador"
     }
   ]

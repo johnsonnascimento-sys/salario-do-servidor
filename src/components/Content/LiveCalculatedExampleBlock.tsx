@@ -84,7 +84,7 @@ export const LiveCalculatedExampleBlock: React.FC<LiveCalculatedExampleBlockProp
       <div className="my-6 rounded-2xl border border-neutral-200 bg-neutral-50 p-5 text-body text-neutral-700 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300">
         <p>{error ?? 'Exemplo indisponível no momento.'}</p>
         <Link
-          to={`/simulador/${scenario.orgSlug}`}
+          to="/beta-access#simulators"
           className="mt-3 inline-flex items-center gap-2 text-body-sm font-bold text-brand-blue hover:underline dark:text-brand-sky"
         >
           Abrir no simulador <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -139,8 +139,7 @@ export const LiveCalculatedExampleBlock: React.FC<LiveCalculatedExampleBlockProp
           Use o simulador para informar seus adicionais, sua função e seus dependentes.
         </p>
         <Link
-          to={`/simulador/${scenario.orgSlug}`}
-          state={{ restoreSnapshot: { calculatorState: summary.calculatorState } }}
+          to="/beta-access#simulators"
           className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand-blue px-5 py-2.5 text-body-sm font-bold text-white transition-colors hover:bg-secondary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
         >
           <Calculator className="h-4 w-4" aria-hidden="true" />
