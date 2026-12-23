@@ -152,8 +152,7 @@ test('Dados principais controla PSS sobre FC/CJ e explica a configuração separ
     const links = note.findAllByType('a');
     assert.equal(links.some(link => /Lei nº 11\.416\/2006/.test(link.children.join(''))), true);
     assert.equal(links.some(link => link.props.href === '/guias/como-e-calculado-salario-pju'), true);
-    assert.equal(links.some(link => link.props.href === '/tabelas/pju'), true);
-    assert.equal(links.some(link => link.props.href === '/tabelas/pss'), true);
+    assert.equal(links.some(link => link.props.href.startsWith('/tabelas/')), false);
     tree.unmount();
 });
 
