@@ -1,5 +1,6 @@
 import { getRemunerationLabels } from '../../../utils/remunerationPresentation';
 import { CalculatorCardHeading } from '../CalculatorCardHeading';
+import { HelpContentLinks } from '../HelpContentLinks';
 import React, { useId, useLayoutEffect, useRef, useState } from 'react';
 import { AlertTriangle, Minus, Plus, SlidersHorizontal } from 'lucide-react';
 import type { CalculatorState, CourtConfig } from '../../../types';
@@ -227,6 +228,10 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
                     <p>A <a className="underline" href="https://www.cjf.jus.br/publico/biblioteca/Res_986-2026.pdf" target="_blank" rel="noopener noreferrer">Resolução CJF nº 986/2026</a> instituiu a GAACTA nas estruturas do Conselho da Justiça Federal, com efeitos financeiros desde 1º de junho de 2026 (art. 7º).</p>
                     <p>O art. 6º revogou a <a className="underline" href="https://www.cjf.jus.br/publico/biblioteca/Res_965-2025.pdf" target="_blank" rel="noopener noreferrer">Resolução CJF nº 965/2025</a>, que disciplinava as funções relevantes singulares e fundamentava a licença compensatória para ocupantes de CJ-2 a CJ-4 no Conselho.</p>
                 </> : <p>{rule?.reference || 'A vigência da GAACTA segue a regra cadastrada para o órgão e a competência selecionados.'}</p>}
+                <HelpContentLinks
+                    guides={['como-e-calculado-salario-pju', 'teto-constitucional-abate-teto']}
+                    tables={['pju']}
+                />
             </> }}>
                 <h4 id={`${id}-title`} className={`${styles.innerBoxTitle} !mb-0`}>{title}</h4>
             </CalculatorCardHeading>

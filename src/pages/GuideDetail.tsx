@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Clock, Database, Table2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Clock, Table2 } from 'lucide-react';
 import { getGuideBySlug, getRelatedGuides, getRelatedTables } from '../content/registry';
 import { CONTENT_CATEGORY_LABELS } from '../content/types';
 import { ContentBlockRenderer } from '../components/Content/ContentBlockRenderer';
@@ -80,10 +80,6 @@ export default function GuideDetail() {
             <span className="inline-flex items-center gap-1 text-caption text-neutral-300">
               <Clock className="h-3.5 w-3.5" aria-hidden="true" />
               {guide.readingTimeMinutes} min de leitura
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-primary-500/20 px-3 py-1 text-caption font-semibold text-primary-200">
-              <Database className="h-3.5 w-3.5" aria-hidden="true" />
-              Tabelas vivas
             </span>
           </div>
 
