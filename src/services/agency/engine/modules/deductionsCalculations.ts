@@ -16,7 +16,7 @@ import { calculateGecc } from './geccCalculations';
 import type { GeccMemory } from '../../../../types/gecc';
 import type { RubricaTaxDetail } from '../../../../types';
 import { calculatePss } from '../../../../core/calculations/taxUtils';
-import { allocateItemizedMonthlyIncomeTax, calculateCareerIncomeTax } from '../payrollIncomeTax';
+import { allocateItemizedMonthlyIncomeTax, buildIncomeTaxCalculationMemory, calculateCareerIncomeTax } from '../payrollIncomeTax';
 import { allocateIrEaCents, calculateIrEa, classifyIrEaSources } from './irEaCalculations';
 import { IAgencyCalculationParams } from '../types';
 import { getPayrollRules } from './configRules';
@@ -262,10 +262,24 @@ export async function calculateDeductions(
     const legalDeductions = pssMensal + (inss - vacationInss) + valFunpresp + retroMensalDedutivel + (params.dependents * deducaoDep);
     const incomeTaxMemory = commission ? calculateCommissionIncomeTax(params, totalTrib, legalDeductions) : undefined;
     const baseIR = incomeTaxMemory?.base ?? Math.max(0, totalTrib - legalDeductions);
-
-    const irMensal = incomeTaxMemory?.amount ?? calculateCareerIncomeTax(
+    const careerIrResult = incomeTaxMemory ? undefined : calculateCareerIncomeTax(
         params, totalTrib, legalDeductions, { preserveUnroundedWhenTopBracketWithoutReduction: true, baseOverride: baseIR }
-    ).amount;
+    );
+    const irMensal = incomeTaxMemory?.amount ?? careerIrResult!.amount;
+    const irMemory = buildIncomeTaxCalculationMemory(
+        'mensal',
+        totalTrib,
+        {
+            pss: pssMensal,
+            inss: inss - vacationInss,
+            funpresp: valFunpresp,
+            dependentes: params.dependents * deducaoDep,
+            retroativos: retroMensalDedutivel,
+            descontoSimplificado: Boolean(incomeTaxMemory?.simplified),
+            total: incomeTaxMemory ? incomeTaxMemory.deduction : legalDeductions,
+        },
+        incomeTaxMemory ?? careerIrResult!,
+    );
     const taxWithoutIncome = (value: number, removedDeduction = 0) => commission
         ? calculateCommissionIncomeTax(params, Math.max(0, totalTrib - value), Math.max(0, legalDeductions - removedDeduction)).amount
         : calculateCareerIncomeTax(
@@ -408,6 +422,7 @@ export async function calculateDeductions(
         commissionMemory: commission?.memory,
         rgpsMemory,
         incomeTaxMemory,
+        irMemory,
         pss: pssMensal,
         pssEA,
         funpresp: valFunpresp,

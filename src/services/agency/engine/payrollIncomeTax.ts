@@ -1,5 +1,6 @@
 import { isDateWithinValidity } from '../../config/validity';
 import type { IrTableMetadata } from '../../../types/irEa';
+import type { IncomeTaxCalculationMemory, IncomeTaxDeductionBreakdown } from '../../../types/incomeTax';
 import { calculateIrrf, calculateIrrfProgressive } from '../../../core/calculations/taxUtils';
 import type { IAgencyCalculationParams } from './types';
 import { getPayrollRules } from './modules/configRules';
@@ -15,6 +16,43 @@ export interface CareerIncomeTaxResult {
     beforeReduction: number;
     reduction: number;
     appliedProgressive: boolean;
+    rate: number;
+    bracketDeduction: number;
+    reductionApplicable: boolean;
+    reductionPartialIncome?: number;
+}
+
+export function buildIncomeTaxCalculationMemory(
+    tipo: 'mensal' | '13' | 'ferias',
+    rendimentosTributaveis: number,
+    deducoes: IncomeTaxDeductionBreakdown,
+    result: {
+        amount: number;
+        base: number;
+        beforeReduction?: number;
+        reduction: number;
+        rate?: number;
+        bracketDeduction?: number;
+        reductionApplicable?: boolean;
+        reductionPartialIncome?: number;
+    },
+): IncomeTaxCalculationMemory {
+    const safeGross = Math.max(0, Number.isFinite(rendimentosTributaveis) ? rendimentosTributaveis : 0);
+    const impostoTabela = result.beforeReduction ?? result.amount + result.reduction;
+    return {
+        tipo,
+        rendimentosTributaveis: safeGross,
+        deducoes,
+        baseCalculo: result.base,
+        aliquotaFaixa: result.rate ?? 0,
+        parcelaDeduzir: result.bracketDeduction ?? 0,
+        impostoTabela,
+        redutorAplicavel: Boolean(result.reductionApplicable),
+        redutorLimiteSuperior: result.reductionPartialIncome,
+        redutorValor: result.reduction,
+        impostoRetido: result.amount,
+        aliquotaEfetiva: safeGross > 0 ? result.amount / safeGross : 0,
+    };
 }
 
 const roundCurrency = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
@@ -81,7 +119,16 @@ export function calculateCareerIncomeTax(
     if (!Array.isArray(brackets) || brackets.length === 0) {
         const deductionVal = config.historico_ir?.[params.tabelaIR] || 0;
         const amount = calculateIrrf(base, payrollRules.irrfTopRate, deductionVal);
-        return { amount, base, beforeReduction: amount, reduction: 0, appliedProgressive: false };
+        return {
+            amount,
+            base,
+            beforeReduction: amount,
+            reduction: 0,
+            appliedProgressive: false,
+            rate: payrollRules.irrfTopRate,
+            bracketDeduction: deductionVal,
+            reductionApplicable: false,
+        };
     }
 
     const sorted = [...brackets].sort((a, b) => a.min - b.min);
@@ -106,9 +153,21 @@ export function calculateCareerIncomeTax(
         (!hasVerifiedReduction || safeGross > rule!.partialIncome)
     ) {
         const amount = calculateIrrf(base, topBracket.rate, topBracket.deduction);
-        return { amount, base, beforeReduction: amount, reduction: 0, appliedProgressive: true };
+        return {
+            amount,
+            base,
+            beforeReduction: amount,
+            reduction: 0,
+            appliedProgressive: true,
+            rate: topBracket.rate,
+            bracketDeduction: topBracket.deduction,
+            reductionApplicable: hasVerifiedReduction,
+            reductionPartialIncome: hasVerifiedReduction ? rule?.partialIncome : undefined,
+        };
     }
 
+    const roundedBase = Math.round(base * 100) / 100;
+    const faixa = base <= 0 ? sorted[0] : (sorted.find(item => roundedBase <= item.max) ?? topBracket);
     const beforeReduction = calculateIrrfProgressive(base, sorted, 1);
     let reduction = 0;
 
@@ -122,5 +181,15 @@ export function calculateCareerIncomeTax(
     }
 
     const amount = roundCurrency(Math.max(0, beforeReduction - reduction));
-    return { amount, base, beforeReduction, reduction, appliedProgressive: true };
+    return {
+        amount,
+        base,
+        beforeReduction,
+        reduction,
+        appliedProgressive: true,
+        rate: faixa.rate,
+        bracketDeduction: faixa.deduction,
+        reductionApplicable: hasVerifiedReduction,
+        reductionPartialIncome: hasVerifiedReduction ? rule?.partialIncome : undefined,
+    };
 }

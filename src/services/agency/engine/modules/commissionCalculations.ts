@@ -25,6 +25,11 @@ export interface CommissionIncomeTaxMemory {
     reduction: number;
     source: string;
     tipo: 'mensal' | '13' | 'ferias';
+    rate?: number;
+    bracketDeduction?: number;
+    beforeReduction?: number;
+    reductionApplicable?: boolean;
+    reductionPartialIncome?: number;
 }
 
 function fail(message: string): never { throw new Error(`CJ/FC: ${message}`); }
@@ -169,19 +174,40 @@ export function calculateCommissionIncomeTax(
     const simplifiedDeduction = nonnegative(payroll.simplifiedDeduction, 'desconto simplificado de IR');
     const deduction = Math.max(checkedDeductions, simplifiedDeduction);
     const base = Math.max(0, round(checkedGross - deduction));
-    const beforeReduction = calculateIrrfProgressive(base, config!.historico_ir_brackets?.[params.tabelaIR] || []);
+    const brackets = config!.historico_ir_brackets?.[params.tabelaIR] || [];
+    const sorted = [...brackets].sort((a, b) => a.min - b.min);
+    const roundedBase = Math.round(base * 100) / 100;
+    const faixa = sorted.length > 0
+        ? (base <= 0 ? sorted[0] : (sorted.find(item => roundedBase <= item.max) ?? sorted[sorted.length - 1]))
+        : undefined;
+    const beforeReduction = calculateIrrfProgressive(base, brackets);
     let reduction = 0;
+    let reductionPartialIncome: number | undefined;
     if (payroll.reductionApplicable) {
         const rule = payroll.reduction;
         if (!rule || rule.status !== 'verified' || !rule.reference?.trim() ||
             ![rule.exemptIncome, rule.partialIncome, rule.maxReduction, rule.intercept, rule.slope].every(value => Number.isFinite(value) && value >= 0) ||
             rule.partialIncome <= rule.exemptIncome) fail('redução do imposto pendente de regra verificada.');
+        reductionPartialIncome = rule.partialIncome;
         const limit = checkedGross <= rule.exemptIncome ? rule.maxReduction
             : checkedGross <= rule.partialIncome ? Math.max(0, rule.intercept - rule.slope * checkedGross) : 0;
         reduction = round(Math.min(beforeReduction, limit));
     }
-    return { amount: round(Math.max(0, beforeReduction - reduction)), gross: checkedGross, base,
-        deduction, simplified: simplifiedDeduction > checkedDeductions, reduction, source: metadata!.reference, tipo };
+    return {
+        amount: round(Math.max(0, beforeReduction - reduction)),
+        gross: checkedGross,
+        base,
+        deduction,
+        simplified: simplifiedDeduction > checkedDeductions,
+        reduction,
+        source: metadata!.reference,
+        tipo,
+        rate: faixa?.rate,
+        bracketDeduction: faixa?.deduction,
+        beforeReduction,
+        reductionApplicable: payroll.reductionApplicable,
+        reductionPartialIncome,
+    };
 }
 
 export function emptyCommissionPensionMemory(params: IAgencyCalculationParams, tipo: 'mensal' | '13' = 'mensal'): PensionCalculationMemory {

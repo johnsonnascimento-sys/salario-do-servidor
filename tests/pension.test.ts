@@ -5,6 +5,7 @@ import { mapStateToAgencyParams } from '../src/services/agency/adapters/stateToP
 import { AgencyCalculationEngine } from '../src/services/agency/engine/AgencyCalculationEngine';
 import { buildComplementaryBase, calculateComplementaryPension, calculatePensionRetroactives } from '../src/services/agency/engine/modules/pensionCalculations';
 import { calculatePssBreakdown } from '../src/core/calculations/taxUtils';
+import { calculateCareerIncomeTax } from '../src/services/agency/engine/payrollIncomeTax';
 import type { IAgencyCalculationParams } from '../src/services/agency/engine/types';
 import { buildPensionContext, calculateMonthlyPensionContext, getPensionEligibility } from '../src/services/agency/engine/modules/pensionContext';
 
@@ -385,4 +386,46 @@ test('calculatePssBreakdown e calculateComplementaryPension expõem alíquota ef
     const thirteenthMemory = calculateComplementaryPension(p13, 16040.88, 16040.88, '13');
     assert.equal(thirteenthMemory.faixasRpps?.length, 6);
     assert.equal(thirteenthMemory.contribuicaoRpps, 2115.6);
+});
+
+test('calculateCareerIncomeTax expõe faixa, parcela a deduzir e redutor da Lei 15.270/2025', () => {
+    const cfg = configuration();
+    cfg.historico_ir_brackets['2026'] = [
+        { min: 0, max: 2428.8, rate: 0, deduction: 0 },
+        { min: 2428.81, max: 2826.65, rate: 0.075, deduction: 182.16 },
+        { min: 2826.66, max: 3751.05, rate: 0.15, deduction: 394.16 },
+        { min: 3751.06, max: 4664.68, rate: 0.225, deduction: 675.49 },
+        { min: 4664.69, max: Infinity, rate: 0.275, deduction: 908.73 },
+    ];
+    cfg.historico_ir_metadata['2026'] = {
+        validFrom: '2026-01-01',
+        reference: 'Lei 15.270/2025',
+        rra: { reductionApplicable: false, deductDependents: false, deductComplementaryPension: false },
+        payroll: {
+            simplifiedDeduction: 607.2,
+            reductionApplicable: true,
+            reduction: {
+                status: 'verified',
+                exemptIncome: 5000,
+                partialIncome: 7350,
+                maxReduction: 312.89,
+                intercept: 978.62,
+                slope: 0.133145,
+                reference: 'Lei 15.270/2025',
+            },
+        },
+    };
+    const p = parameters({ agencyConfig: cfg, tabelaIR: '2026' });
+    const high = calculateCareerIncomeTax(p, 16040.88, 2115.6, { preserveUnroundedWhenTopBracketWithoutReduction: true });
+    assert.equal(high.rate, 0.275);
+    assert.equal(high.bracketDeduction, 908.73);
+    assert.equal(high.reductionApplicable, true);
+    assert.equal(high.reductionPartialIncome, 7350);
+    assert.equal(high.reduction, 0);
+    assert.equal(Math.round((high.amount + Number.EPSILON) * 100) / 100, 2920.72);
+
+    const exempt = calculateCareerIncomeTax(p, 4800, 500);
+    assert.equal(exempt.reductionApplicable, true);
+    assert.ok(exempt.reduction > 0);
+    assert.equal(exempt.amount, 0);
 });

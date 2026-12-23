@@ -1,6 +1,7 @@
 import type { ThirteenthCalculationMemory, ThirteenthPayrollInput } from './thirteenth';
 import type { CalculatedOvertimeEntry, CalculatedSubstitutionEntry, IrEaContext, IrEaMemory } from './irEa';
 import type { PensionMemory, PensionParticipation, PensionRetroEntry } from './pension';
+import type { IncomeTaxMemory } from './incomeTax';
 import type { TransportIndemnityMemory } from './transportIndemnity';
 import type { OccupationalPayEntry, OccupationalPayInput, OccupationalPayMemory } from './occupationalPay';
 import type { GeccEntry, GeccMemory } from './gecc';
@@ -294,6 +295,7 @@ export interface CalculatorState extends GaactaCalculatorState, AlimonyCalculato
   valFunprespNormal?: number;
   valFunprespFacultativa?: number;
   pensionMemory?: PensionMemory;
+  incomeTaxMemory?: IncomeTaxMemory;
   totalBruto: number;
   totalDescontos: number;
   liquido: number;

@@ -6,7 +6,7 @@ import type { Rubrica } from '../../../../types';
 import type { PensionRetroMemory, PensionRubricAssessment } from '../../../../types/pension';
 import type { ThirteenthEntry, ThirteenthPayrollInput, ThirteenthReference, ThirteenthReferenceItem } from '../../../../types/thirteenth';
 import { calculatePss } from '../../../../core/calculations/taxUtils';
-import { calculateCareerIncomeTax } from '../payrollIncomeTax';
+import { buildIncomeTaxCalculationMemory, calculateCareerIncomeTax } from '../payrollIncomeTax';
 import { getDataForPeriod, normalizeAQPercent, resolveGratificationValue, resolveSecondaryGratificationForParams } from './baseCalculations';
 import { getPayrollRules } from './configRules';
 import { isVrAqPeriod, resolveOrgCapabilities } from '../../../config/orgCapabilities';
@@ -276,6 +276,18 @@ export const calculateThirteenthLedger = async (params: IAgencyCalculationParams
         const legalDeductions = result.pss13 + (result.inss13 ?? 0) + params.dependents * (config.values?.deducao_dep || 0);
         result.incomeTaxMemory = calculateCommissionIncomeTax(params, irIncome, legalDeductions, '13');
         result.ir13 = result.incomeTaxMemory.amount;
+        result.irMemory = buildIncomeTaxCalculationMemory(
+            '13',
+            irIncome,
+            {
+                pss: result.pss13,
+                inss: result.inss13 ?? 0,
+                dependentes: params.dependents * (config.values?.deducao_dep || 0),
+                descontoSimplificado: result.incomeTaxMemory.simplified,
+                total: result.incomeTaxMemory.deduction,
+            },
+            result.incomeTaxMemory,
+        );
         return result;
     }
     const table = requirePensionTable(params);
@@ -294,7 +306,20 @@ export const calculateThirteenthLedger = async (params: IAgencyCalculationParams
     result.funpresp13 = result.pensionMemory.descontoFolha;
     const retro13 = retroativos.filter(entry => entry.destinoIR === '13').reduce((total, entry) => total + entry.rpps + entry.complementar, 0);
     const legalDeductions13 = result.pss13 + result.funpresp13 + params.dependents * (config.values?.deducao_dep || 0) + retro13;
-    result.ir13 = round(calculateCareerIncomeTax(params, irIncome + result.abono13, legalDeductions13).amount);
+    const careerIr13 = calculateCareerIncomeTax(params, irIncome + result.abono13, legalDeductions13);
+    result.ir13 = round(careerIr13.amount);
+    result.irMemory = buildIncomeTaxCalculationMemory(
+        '13',
+        irIncome + result.abono13,
+        {
+            pss: result.pss13,
+            funpresp: result.funpresp13,
+            dependentes: params.dependents * (config.values?.deducao_dep || 0),
+            retroativos: retro13,
+            total: legalDeductions13,
+        },
+        careerIr13,
+    );
     result.gratNatalinaTotal = round(result.gratNatalinaTotal + result.abono13);
     return result;
 };

@@ -35,6 +35,7 @@ export const mapCalculationResult = (
         valFunprespNormal: bd.funprespNormal || 0,
         valFunprespFacultativa: bd.funprespFacultativa || 0,
         pensionMemory: result.pensionMemory,
+        incomeTaxMemory: result.incomeTaxMemory,
         abateTetoMemory,
         irMensal: bd.irrf || 0,
         irEA: bd.irEA || 0,

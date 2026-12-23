@@ -16,7 +16,8 @@ import type { ThirteenthCalculationMemory } from '../../../../types/thirteenth';
 import { automaticSecondThirteenthAmount, resolveSecondThirteenthMode } from './thirteenthModes';
 import { CourtConfig } from '../../../../types';
 import { calculatePss } from '../../../../core/calculations/taxUtils';
-import { calculateCareerIncomeTax } from '../payrollIncomeTax';
+import { buildIncomeTaxCalculationMemory, calculateCareerIncomeTax } from '../payrollIncomeTax';
+import type { IncomeTaxCalculationMemory } from '../../../../types/incomeTax';
 import { IAgencyCalculationParams } from '../types';
 import { getDataForPeriod, normalizeAQPercent, resolveGratificationValue, resolveSecondaryGratificationForParams } from './baseCalculations';
 import { getPayrollRules } from './configRules';
@@ -34,6 +35,7 @@ export interface ThirteenthResult {
     inss13?: number;
     rgpsMemory?: RgpsCalculationMemory;
     incomeTaxMemory?: CommissionIncomeTaxMemory;
+    irMemory?: IncomeTaxCalculationMemory;
     funpresp13: number;
     pensionMemory?: PensionCalculationMemory;
     ir13: number;
@@ -193,6 +195,7 @@ export async function calculateThirteenth(params: IAgencyCalculationParams, retr
     let inss13 = 0;
     let rgpsMemory: RgpsCalculationMemory | undefined;
     let incomeTaxMemory: CommissionIncomeTaxMemory | undefined;
+    let irMemory: IncomeTaxCalculationMemory | undefined;
     let funpresp13 = 0;
     let pensionMemory: PensionCalculationMemory | undefined;
     let ir13 = 0;
@@ -232,8 +235,21 @@ export async function calculateThirteenth(params: IAgencyCalculationParams, retr
                 else pss13 = withholding;
             }
             const deducaoDep = config.values?.deducao_dep || 0;
-            incomeTaxMemory = calculateCommissionIncomeTax(params, base13Tributavel, pss13 + inss13 + params.dependents * deducaoDep, '13');
+            const legalDeductions = pss13 + inss13 + params.dependents * deducaoDep;
+            incomeTaxMemory = calculateCommissionIncomeTax(params, base13Tributavel, legalDeductions, '13');
             ir13 = incomeTaxMemory.amount;
+            irMemory = buildIncomeTaxCalculationMemory(
+                '13',
+                base13Tributavel,
+                {
+                    pss: pss13,
+                    inss: inss13,
+                    dependentes: params.dependents * deducaoDep,
+                    descontoSimplificado: incomeTaxMemory.simplified,
+                    total: incomeTaxMemory.deduction,
+                },
+                incomeTaxMemory,
+            );
         } else {
 
         const fatorVenc =
@@ -281,7 +297,20 @@ export async function calculateThirteenth(params: IAgencyCalculationParams, retr
         const deducaoDep = config.values?.deducao_dep || 0;
         const retro13 = retroativos.filter(entry => entry.destinoIR === '13').reduce((sum, entry) => sum + entry.rpps + entry.complementar, 0);
         const legalDeductions13 = pss13 + funpresp13 + (params.dependents * deducaoDep) + retro13;
-        ir13 = calculateCareerIncomeTax(params, base13Tributavel + abono13, legalDeductions13).amount;
+        const careerIr13 = calculateCareerIncomeTax(params, base13Tributavel + abono13, legalDeductions13);
+        ir13 = careerIr13.amount;
+        irMemory = buildIncomeTaxCalculationMemory(
+            '13',
+            base13Tributavel + abono13,
+            {
+                pss: pss13,
+                funpresp: funpresp13,
+                dependentes: params.dependents * deducaoDep,
+                retroativos: retro13,
+                total: legalDeductions13,
+            },
+            careerIr13,
+        );
         }
     }
 
@@ -296,6 +325,7 @@ export async function calculateThirteenth(params: IAgencyCalculationParams, retr
         inss13: roundCurrency(inss13),
         rgpsMemory,
         incomeTaxMemory,
+        irMemory,
         funpresp13: roundCurrency(funpresp13),
         pensionMemory,
         ir13: roundCurrency(ir13),

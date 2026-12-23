@@ -5,6 +5,7 @@ import type { GeccMemory } from '../../../../types/gecc';
 import type { IrEaMemory, CalculatedOvertimeEntry, CalculatedSubstitutionEntry } from '../../../../types/irEa';
 import type { CalculatedNightShiftEntry } from '../../../../types/nightShift';
 import type { PensionCalculationMemory, PensionRetroMemory } from '../../../../types/pension';
+import type { IncomeTaxCalculationMemory } from '../../../../types/incomeTax';
 import type { CommissionPayMemory, CommissionInssMemory, CommissionIncomeTaxMemory } from './commissionCalculations';
 import { occupationalRraKey } from './occupationalPayCalculations';
 import type { IrEaSource } from './irEaCalculations';
@@ -19,6 +20,7 @@ export interface DeductionsResult {
     commissionMemory?: CommissionPayMemory;
     rgpsMemory?: CommissionInssMemory;
     incomeTaxMemory?: CommissionIncomeTaxMemory;
+    irMemory?: IncomeTaxCalculationMemory;
     pss: number;
     pssEA: number;
     funpresp: number;

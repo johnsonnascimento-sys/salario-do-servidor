@@ -8,7 +8,8 @@
 
 import { resolvePeriodicSpecificCredits } from '../specificCreditComposition';
 import { CourtConfig } from '../../../../types';
-import { calculateCareerIncomeTax } from '../payrollIncomeTax';
+import { buildIncomeTaxCalculationMemory, calculateCareerIncomeTax } from '../payrollIncomeTax';
+import type { IncomeTaxCalculationMemory } from '../../../../types/incomeTax';
 import { IAgencyCalculationParams } from '../types';
 import { getDataForPeriod, normalizeAQPercent, resolveGratificationValue, resolveSecondaryGratificationForParams } from './baseCalculations';
 import { getPayrollRules } from './configRules';
@@ -23,6 +24,7 @@ export interface VacationResult {
     originWithholding?: number;
     taxableRemunerationInMonthly?: number;
     incomeTaxMemory?: CommissionIncomeTaxMemory;
+    irMemory?: IncomeTaxCalculationMemory;
 }
 
 const requireAgencyConfig = (params: IAgencyCalculationParams): CourtConfig => {
@@ -122,6 +124,7 @@ export async function calculateVacation(params: IAgencyCalculationParams, prepar
     let originWithholding = 0;
     let taxableRemunerationInMonthly = 0;
     let incomeTaxMemory: CommissionIncomeTaxMemory | undefined;
+    let irMemory: IncomeTaxCalculationMemory | undefined;
     if (ferias1_3 > 0 && !params.feriasAntecipadas) {
         if (params.commissionProfile) {
             const informed = params.commissionProfile.vacationTaxableRemuneration;
@@ -140,14 +143,38 @@ export async function calculateVacation(params: IAgencyCalculationParams, prepar
         if (!prepareOnly) {
             const dependents = params.dependents * (config.values?.deducao_dep || 0);
             if (params.commissionProfile) {
+                const vacationInss = params.commissionVacationInss ?? 0;
+                const legalDeductions = dependents + originWithholding + vacationInss;
                 incomeTaxMemory = calculateCommissionIncomeTax(params, ferias1_3 + taxableRemunerationInMonthly,
-                    dependents + originWithholding + (params.commissionVacationInss ?? 0), 'ferias');
+                    legalDeductions, 'ferias');
                 irFerias = incomeTaxMemory.amount;
+                irMemory = buildIncomeTaxCalculationMemory(
+                    'ferias',
+                    ferias1_3 + taxableRemunerationInMonthly,
+                    {
+                        inss: vacationInss,
+                        pss: originWithholding,
+                        dependentes: dependents,
+                        descontoSimplificado: incomeTaxMemory.simplified,
+                        total: incomeTaxMemory.deduction,
+                    },
+                    incomeTaxMemory,
+                );
             } else {
-                irFerias = calculateCareerIncomeTax(params, ferias1_3, dependents).amount;
+                const careerIrFerias = calculateCareerIncomeTax(params, ferias1_3, dependents);
+                irFerias = careerIrFerias.amount;
+                irMemory = buildIncomeTaxCalculationMemory(
+                    'ferias',
+                    ferias1_3,
+                    {
+                        dependentes: dependents,
+                        total: dependents,
+                    },
+                    careerIrFerias,
+                );
             }
         }
     }
 
-    return { value: ferias1_3, irFerias, descontoAntecipacao, originWithholding, taxableRemunerationInMonthly, incomeTaxMemory };
+    return { value: ferias1_3, irFerias, descontoAntecipacao, originWithholding, taxableRemunerationInMonthly, incomeTaxMemory, irMemory };
 }

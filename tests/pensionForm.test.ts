@@ -481,3 +481,89 @@ test('resumo da previdência exibe alíquota efetiva, faixas progressivas (mensa
 
     tree.unmount();
 });
+
+test('resumo de IR exibe base, alíquota da faixa, alíquota efetiva, memória (mensal, 13º e férias) e redutor Lei 15.270/2025', () => {
+    const irMensalMemory = {
+        tipo: 'mensal' as const,
+        rendimentosTributaveis: 16040.88,
+        deducoes: { pss: 2115.6, total: 2115.6 },
+        baseCalculo: 13925.28,
+        aliquotaFaixa: 0.275,
+        parcelaDeduzir: 908.73,
+        impostoTabela: 2920.72,
+        redutorAplicavel: true,
+        redutorLimiteSuperior: 7350,
+        redutorValor: 0,
+        impostoRetido: 2920.72,
+        aliquotaEfetiva: 2920.72 / 16040.88,
+    };
+    const ir13Memory = {
+        ...irMensalMemory,
+        tipo: '13' as const,
+        rendimentosTributaveis: 6000,
+        deducoes: { pss: 600, total: 600 },
+        baseCalculo: 5400,
+        impostoTabela: 576.27,
+        redutorValor: 179.75,
+        impostoRetido: 396.52,
+        aliquotaEfetiva: 396.52 / 6000,
+    };
+    const irFeriasMemory = {
+        ...irMensalMemory,
+        tipo: 'ferias' as const,
+        rendimentosTributaveis: 3000,
+        deducoes: { dependentes: 189.59, total: 189.59 },
+        baseCalculo: 2810.41,
+        aliquotaFaixa: 0.075,
+        parcelaDeduzir: 182.16,
+        impostoTabela: 28.62,
+        redutorValor: 28.62,
+        impostoRetido: 0,
+        aliquotaEfetiva: 0,
+    };
+    const props = {
+        activeSection: 'incomeTax' as const,
+        styles: {},
+        state: state({
+            regimePrev: 'antigo',
+            funprespParticipacao: 'nao',
+            incomeTaxMemory: {
+                mensal: irMensalMemory,
+                thirteenth: ir13Memory,
+                vacation: irFeriasMemory,
+            },
+        }),
+        resultRows: [{ label: 'IMPOSTO DE RENDA-EC (EXERCÍCIO CORRENTE)', value: 2920.72, type: 'D' as const }],
+        update: () => {},
+        handleRegimePrevChange: () => {},
+        showFunprespSection: true,
+        previdenciaComplementar: config,
+        funprespNormalOptions: [],
+        handleFunprespParticipacaoChange: () => {},
+        calculationReady: true,
+    };
+    const tree = create(renderTaxSection(props));
+    const summary = tree.root.findByProps({ 'aria-label': 'Descontos de Imposto de Renda' });
+    const summaryText = summary.findAll((node) => typeof node.type === 'string')
+        .flatMap((node) => node.children.filter((child): child is string => typeof child === 'string'))
+        .join(' ');
+
+    assert.match(summaryText, /Base de cálculo IRRF mensal/);
+    assert.match(summaryText, /Alíquota da faixa/);
+    assert.match(summaryText, /27,5%/);
+    assert.match(summaryText, /Alíquota efetiva/);
+    assert.match(summaryText, /18,21% \(efetiva\)/);
+    assert.match(summaryText, /Memória de cálculo do IRRF \(mensal\)/);
+    assert.match(summaryText, /Fórmula: Base × alíquota da faixa − parcela a deduzir/);
+    assert.match(summaryText, /\(−\) Previdência oficial \(PSS\)/);
+    assert.match(summaryText, /Imposto pela tabela: base × 27,5% − R\$\s*908,73/);
+    assert.match(summaryText, /Redutor Lei 15\.270\/2025 \(rendimentos acima de R\$\s*7\.350,00: sem redução\)/);
+    assert.match(summaryText, /Imposto retido \(mensal\)/);
+    assert.match(summaryText, /Base de cálculo IRRF \(13º salário\)/);
+    assert.match(summaryText, /Memória de cálculo do IRRF \(13º salário\)/);
+    assert.match(summaryText, /Base de cálculo IRRF \(férias\)/);
+    assert.match(summaryText, /Memória de cálculo do IRRF \(férias\)/);
+    assert.equal(summary.findAllByType('a').length, 0);
+
+    tree.unmount();
+});

@@ -10,6 +10,7 @@ import { formatCurrency } from '../../utils/calculations';
 import { ChevronDown } from 'lucide-react';
 import { CalculatorState, CourtConfig } from '../../types';
 import type { PensionCalculationMemory, PensionParticipation, PssBracketBreakdownItem } from '../../types/pension';
+import type { IncomeTaxCalculationMemory } from '../../types/incomeTax';
 import { toDecimalRateFromPercentInput, toPercentLabel, toPositiveNumber } from './dynamicPayrollForm.helpers';
 import { PresetGrossSummary } from './PresetGrossSummary';
 import { PresetGrossLine } from './dynamicPayrollForm.helpers';
@@ -82,6 +83,91 @@ const renderRppsBreakdown = (
                     </div>
                 </details>
             )}
+        </div>
+    );
+};
+
+const renderIncomeTaxBreakdown = (
+    memory: IncomeTaxCalculationMemory,
+    labels: { base: string; detailsTitle: string; total: string },
+) => {
+    const rateLabel = formatBracketRate(memory.aliquotaFaixa);
+    const hasSimplified = Boolean(memory.deducoes.descontoSimplificado);
+    const deductionRows: Array<[string, number]> = hasSimplified
+        ? [['(−) Desconto simplificado', memory.deducoes.total]]
+        : ([
+            ['(−) Previdência oficial (PSS)', memory.deducoes.pss ?? 0],
+            ['(−) Previdência oficial (INSS)', memory.deducoes.inss ?? 0],
+            ['(−) Previdência complementar (Funpresp)', memory.deducoes.funpresp ?? 0],
+            ['(−) Dependentes (IR)', memory.deducoes.dependentes ?? 0],
+            ['(−) Previdência retroativa', memory.deducoes.retroativos ?? 0],
+        ] as Array<[string, number]>).filter(([, value]) => value > 0);
+    const tableLabel = memory.aliquotaFaixa === 0
+        ? 'Imposto pela tabela (faixa isenta)'
+        : `Imposto pela tabela: base × ${rateLabel} − ${formatCurrency(memory.parcelaDeduzir)}`;
+    const reductionLabel = memory.redutorValor === 0 && memory.redutorLimiteSuperior
+        ? `(−) Redutor Lei 15.270/2025 (rendimentos acima de ${formatCurrency(memory.redutorLimiteSuperior)}: sem redução)`
+        : '(−) Redutor Lei 15.270/2025';
+
+    return (
+        <div className="space-y-1.5">
+            <dl className="space-y-1.5">
+                <div className="flex flex-wrap justify-between gap-2">
+                    <dt>{labels.base}</dt>
+                    <dd className="font-mono tabular-nums font-bold text-brand-ink dark:text-white">{formatCurrency(memory.baseCalculo)}</dd>
+                </div>
+                <div className="flex flex-wrap justify-between gap-2">
+                    <dt>Alíquota da faixa</dt>
+                    <dd className="font-mono tabular-nums font-medium text-brand-ink dark:text-white">{rateLabel}</dd>
+                </div>
+                {memory.rendimentosTributaveis > 0 && (
+                    <div className="flex flex-wrap justify-between gap-2">
+                        <dt>Alíquota efetiva</dt>
+                        <dd className="font-mono tabular-nums font-medium text-brand-ink dark:text-white">
+                            {`${formatEffectiveRate(memory.aliquotaEfetiva)} (efetiva)`}
+                        </dd>
+                    </div>
+                )}
+            </dl>
+            <details className="group/ir rounded-lg border border-neutral-200 bg-neutral-50/70 px-3 py-2 dark:border-neutral-800 dark:bg-neutral-900/40">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-2 select-none font-medium text-brand-ink dark:text-neutral-200">
+                    <span>{labels.detailsTitle}</span>
+                    <ChevronDown className="h-3.5 w-3.5 shrink-0 text-neutral-500 transition-transform group-open/ir:rotate-180 dark:text-neutral-400" aria-hidden="true" />
+                </summary>
+                <div className="mt-2 space-y-1.5 border-t border-neutral-200 pt-2 dark:border-neutral-800">
+                    <p className="text-neutral-600 dark:text-neutral-400">Fórmula: Base × alíquota da faixa − parcela a deduzir</p>
+                    <dl className="space-y-1">
+                        <div className="flex flex-wrap justify-between gap-2 font-medium text-brand-ink dark:text-neutral-200">
+                            <dt>Rendimentos tributáveis</dt>
+                            <dd className="font-mono tabular-nums">{formatCurrency(memory.rendimentosTributaveis)}</dd>
+                        </div>
+                        {deductionRows.map(([label, value]) => (
+                            <div key={label} className="flex flex-wrap justify-between gap-2 text-neutral-600 dark:text-neutral-300">
+                                <dt>{label}</dt>
+                                <dd className="font-mono tabular-nums">{formatCurrency(value)}</dd>
+                            </div>
+                        ))}
+                        <div className="flex flex-wrap justify-between gap-2 border-t border-neutral-200 pt-1 font-medium text-brand-ink dark:border-neutral-800 dark:text-neutral-200">
+                            <dt>Base de cálculo</dt>
+                            <dd className="font-mono tabular-nums">{formatCurrency(memory.baseCalculo)}</dd>
+                        </div>
+                        <div className="flex flex-wrap justify-between gap-2 text-neutral-600 dark:text-neutral-300">
+                            <dt>{tableLabel}</dt>
+                            <dd className="font-mono tabular-nums">{formatCurrency(memory.impostoTabela)}</dd>
+                        </div>
+                        {memory.redutorAplicavel && (
+                            <div className="flex flex-wrap justify-between gap-2 text-neutral-600 dark:text-neutral-300">
+                                <dt>{reductionLabel}</dt>
+                                <dd className="font-mono tabular-nums">{formatCurrency(memory.redutorValor)}</dd>
+                            </div>
+                        )}
+                    </dl>
+                    <div className="flex flex-wrap justify-between gap-2 border-t border-neutral-200 pt-1.5 font-semibold text-brand-ink dark:border-neutral-800 dark:text-white">
+                        <dt>{labels.total}</dt>
+                        <dd className="font-mono tabular-nums">{formatCurrency(memory.impostoRetido)}</dd>
+                    </div>
+                </div>
+            </details>
         </div>
     );
 };
@@ -393,6 +479,42 @@ export const DynamicPayrollTaxSection: React.FC<DynamicPayrollTaxSectionProps> =
             </summary>
             <div className="space-y-1.5 pt-3 text-body-xs text-neutral-700 dark:text-neutral-200">
                 {calculationReady ? <>
+                    {(() => {
+                        const irMensal = state.incomeTaxMemory?.mensal;
+                        const ir13 = state.incomeTaxMemory?.thirteenth;
+                        const irVacation = state.incomeTaxMemory?.vacation;
+                        const showMensal = Boolean(irMensal && (irMensal.rendimentosTributaveis > 0 || irMensal.impostoRetido > 0));
+                        const show13 = Boolean(ir13 && ir13.rendimentosTributaveis > 0 && (ir13.impostoRetido > 0 || ir13.impostoTabela > 0));
+                        const showVacation = Boolean(irVacation && irVacation.rendimentosTributaveis > 0 && (irVacation.impostoRetido > 0 || irVacation.impostoTabela > 0));
+                        if (!showMensal && !show13 && !showVacation) return null;
+                        return (
+                            <div className="space-y-3 border-t border-neutral-200 pt-2.5 dark:border-neutral-800">
+                                {showMensal && irMensal && renderIncomeTaxBreakdown(irMensal, {
+                                    base: 'Base de cálculo IRRF mensal',
+                                    detailsTitle: 'Memória de cálculo do IRRF (mensal)',
+                                    total: 'Imposto retido (mensal)',
+                                })}
+                                {show13 && ir13 && (
+                                    <div className={showMensal ? 'border-t border-neutral-200 pt-2.5 dark:border-neutral-800' : ''}>
+                                        {renderIncomeTaxBreakdown(ir13, {
+                                            base: 'Base de cálculo IRRF (13º salário)',
+                                            detailsTitle: 'Memória de cálculo do IRRF (13º salário)',
+                                            total: 'Imposto retido (13º salário)',
+                                        })}
+                                    </div>
+                                )}
+                                {showVacation && irVacation && (
+                                    <div className={(showMensal || show13) ? 'border-t border-neutral-200 pt-2.5 dark:border-neutral-800' : ''}>
+                                        {renderIncomeTaxBreakdown(irVacation, {
+                                            base: 'Base de cálculo IRRF (férias)',
+                                            detailsTitle: 'Memória de cálculo do IRRF (férias)',
+                                            total: 'Imposto retido (férias)',
+                                        })}
+                                    </div>
+                                )}
+                            </div>
+                        );
+                    })()}
                     {irDiscountRows.length > 0 ? <div className="space-y-2 border-t border-neutral-200 pt-2.5 dark:border-neutral-800">
                         {irDiscountRows.map(row => <div key={row.label} className="space-y-1">
                             <div className="flex flex-wrap justify-between gap-2"><dt>{row.label}</dt><dd className="font-mono tabular-nums font-bold text-error-600 dark:text-error-400">{formatCurrency(row.value)}</dd></div>

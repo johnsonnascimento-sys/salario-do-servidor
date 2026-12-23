@@ -1,4 +1,5 @@
 import type { PensionMemory } from '../../types/pension';
+import type { IncomeTaxMemory } from '../../types/incomeTax';
 
 /**
  * Identifiers for supported agencies.
@@ -28,6 +29,7 @@ export interface ICalculationResult {
     totalBenefits: number;
     breakdown: Record<string, any>;
     pensionMemory?: PensionMemory;
+    incomeTaxMemory?: IncomeTaxMemory;
 }
 
 /**

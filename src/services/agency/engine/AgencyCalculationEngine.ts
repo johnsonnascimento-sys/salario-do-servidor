@@ -306,6 +306,11 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
                 benefits.auxTransporte + dailies.valor + compensatoryLeave + gaactaResult.valor + transportIndemnity.amount + birthAllowance.amount + housingAllowance.amount,
             pensionMemory: params.commissionProfile ? undefined : { mensal: deductions.pensionMemory, thirteenth: thirteenth.pensionMemory,
                 retroativos: deductions.pensionRetroMemory },
+            incomeTaxMemory: {
+                mensal: deductions.irMemory,
+                thirteenth: thirteenth.irMemory,
+                vacation: vacation.irMemory,
+            },
             breakdown: {
                 occupationalPayMemory: deductions.occupationalPayMemory,
                 occupationalPayMemories: deductions.occupationalPayMemories,

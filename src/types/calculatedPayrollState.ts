@@ -27,6 +27,7 @@ export type CalculatedPayrollState = Pick<
   | 'valFunprespNormal'
   | 'valFunprespFacultativa'
   | 'pensionMemory'
+  | 'incomeTaxMemory'
   | 'abateTetoMemory'
   | 'thirteenthMemory'
   | 'irEaMemory'
