@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, BookOpen, Clock, Database, Search, Table2 } from 'lucide-react';
+import { ArrowRight, BookOpen, Clock, Search, Table2 } from 'lucide-react';
 import { GUIDES, TABLES } from '../content/registry';
 import { CONTENT_CATEGORY_LABELS, type ContentCategory } from '../content/types';
 import { useDocumentSeo } from '../hooks/useDocumentSeo';
@@ -14,7 +14,7 @@ export default function GuidesIndex() {
   useDocumentSeo({
     title: 'Guias para Servidores Públicos | Salário do Servidor',
     description:
-      'Artigos explicativos e data-driven sobre IRRF, PSS, Funpresp, salário do PJU, teto constitucional, férias e 13º salário com tabelas vivas.',
+      'Guias para entender o contracheque, com exemplos e fontes oficiais sobre remuneração, previdência, imposto de renda, férias e décimo terceiro.',
     path: '/guias',
     breadcrumbs: [
       { name: 'Início', path: '/' },
@@ -47,13 +47,13 @@ export default function GuidesIndex() {
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
           <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-caption font-semibold text-primary-300">
             <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-            Guias vivos e data-driven
+            Guias para servidores
           </span>
           <h1 className="mt-4 max-w-3xl text-display-md font-extrabold tracking-tight sm:text-display-lg">
             Entenda cada item do seu <span className="text-primary-300">contracheque</span>
           </h1>
           <p className="mt-4 max-w-2xl text-body-lg text-neutral-300">
-            Guias objetivos sobre tributação, previdência e remuneração no serviço público — com tabelas e exemplos calculados em tempo real pelo mesmo motor do simulador.
+            Entenda as parcelas e os descontos do seu contracheque. Consulte exemplos e fontes oficiais sobre remuneração, previdência e imposto de renda.
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -76,7 +76,7 @@ export default function GuidesIndex() {
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/20 px-5 py-2.5 text-body font-semibold text-white transition-colors hover:border-primary-300 hover:bg-white/10"
             >
               <Table2 className="h-4 w-4 text-primary-300" aria-hidden="true" />
-              <span>Ver tabelas oficiais ({TABLES.length})</span>
+              <span>Consultar tabelas ({TABLES.length})</span>
             </Link>
           </div>
         </div>
@@ -150,11 +150,7 @@ export default function GuidesIndex() {
                 <p className="mt-2 flex-1 text-body text-neutral-600 dark:text-neutral-400">
                   {guide.description}
                 </p>
-                <div className="mt-5 flex items-center justify-between border-t border-neutral-100 pt-4 text-body-sm font-bold text-brand-blue dark:border-neutral-800 dark:text-brand-sky">
-                  <span className="inline-flex items-center gap-1.5 text-caption font-semibold text-primary-700 dark:text-primary-300">
-                    <Database className="h-3.5 w-3.5" aria-hidden="true" />
-                    Dados vivos
-                  </span>
+                <div className="mt-5 flex items-center justify-end border-t border-neutral-100 pt-4 text-body-sm font-bold text-brand-blue dark:border-neutral-800 dark:text-brand-sky">
                   <span className="inline-flex items-center gap-1">
                     Ler guia <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                   </span>

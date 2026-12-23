@@ -3,28 +3,46 @@
   "slug": "imposto-de-renda-servidor-publico",
   "title": "Como funciona o Imposto de Renda (IRRF) do servidor público",
   "shortTitle": "IRRF do servidor público",
-  "description": "Entenda o passo a passo da base de cálculo, deduções legais, desconto simplificado mensal, incidência de PSS e Funpresp no IRRF.",
+  "description": "Veja como o imposto retido na fonte aparece no contracheque e como a base, as deduções e a redução mensal afetam o desconto.",
   "seoTitle": "Cálculo de IRRF do Servidor Público | Salário do Servidor",
-  "seoDescription": "Guia prático e data-driven sobre como é calculado o Imposto de Renda retido na fonte do servidor público, com tabela viva e exemplo real.",
+  "seoDescription": "Veja como o imposto retido na fonte aparece no contracheque e como a base, as deduções e a redução mensal afetam o desconto.",
   "category": "impostos",
   "readingTimeMinutes": 6,
   "updatedAt": "2026-12-23",
-  "configKeys": ["global.ir_deduction", "global.dependent_deduction", "global.pss_tables"],
+  "configKeys": [
+    "global.ir_deduction",
+    "global.dependent_deduction",
+    "global.pss_tables"
+  ],
   "legalBasis": [
     {
       "act": "Lei nº 9.250/1995",
       "provision": "Art. 4º",
-      "summary": "Estabelece as deduções legais permitidas na apuração mensal do Imposto de Renda Retido na Fonte."
+      "summary": "Estabelece as deduções legais permitidas na apuração mensal do Imposto de Renda Retido na Fonte.",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/l9250.htm"
     },
     {
       "act": "Lei nº 11.482/2007 e alterações vigentes",
       "provision": "Art. 1º",
-      "summary": "Fixa a tabela progressiva mensal do IRPF e as faixas de incidência e parcelas a deduzir."
+      "summary": "Fixa a tabela progressiva mensal do IRPF e as faixas de incidência e parcelas a deduzir.",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/lei/l11482.htm"
     },
     {
       "act": "Decreto nº 9.580/2018 (RIR/2018)",
       "provision": "Arts. 677 e seguintes",
-      "summary": "Regulamenta a retenção na fonte sobre rendimentos do trabalho assalariado e verbas tributáveis."
+      "summary": "Regulamenta a retenção na fonte sobre rendimentos do trabalho assalariado e verbas tributáveis.",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/decreto/d9580.htm"
+    },
+    {
+      "act": "Receita Federal — Tributação de 2026",
+      "summary": "Reúne as tabelas de incidência, deduções e redução do imposto para 2026.",
+      "url": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026"
+    },
+    {
+      "act": "Lei nº 15.270/2025",
+      "provision": "Art. 2º",
+      "summary": "Institui a redução do imposto mensal conforme os rendimentos tributáveis e prevê sua aplicação ao décimo terceiro.",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15270.htm"
     }
   ],
   "faq": [
@@ -46,17 +64,20 @@
     "ferias-e-decimo-terceiro-servidor-publico",
     "como-e-calculado-salario-pju"
   ],
-  "relatedTables": ["irrf", "pss"],
+  "relatedTables": [
+    "irrf",
+    "pss"
+  ],
   "blocks": [
     {
       "type": "paragraph",
-      "text": "O Imposto de Renda Retido na Fonte (IRRF) é um dos principais descontos no contracheque do servidor público. Ele não incide sobre todo o valor bruto depositado, mas sobre uma base tributável calculada após excluir verbas indenizatórias e aplicar as deduções legais permitidas."
+      "text": "Para conferir o Imposto de Renda Retido na Fonte (IRRF), procure a base de cálculo no contracheque. Ela parte dos rendimentos tributáveis do pagamento e já considera as deduções aplicáveis. O total bruto pode incluir parcelas que ficam fora dessa base."
     },
     {
       "type": "heading",
       "level": 2,
       "id": "base-de-calculo",
-      "text": "1. Como é formada a base de cálculo do IRRF"
+      "text": "Como é formada a base de cálculo do IRRF"
     },
     {
       "type": "paragraph",
@@ -76,13 +97,13 @@
       "type": "heading",
       "level": 2,
       "id": "tabela-vigente",
-      "text": "2. Tabela progressiva do IRRF em vigor"
+      "text": "Tabela progressiva do IRRF em vigor"
     },
     {
       "type": "live_tax_table",
       "table": "irrf",
       "title": "Faixas e alíquotas ativas no simulador",
-      "caption": "Os números abaixo são carregados automaticamente de global_config."
+      "caption": "Use a base de cálculo após as deduções para localizar a faixa."
     },
     {
       "type": "callout",
@@ -94,13 +115,13 @@
       "type": "heading",
       "level": 2,
       "id": "exemplo-pratico",
-      "text": "3. Exemplo calculado ao vivo pelo motor oficial"
+      "text": "Exemplo de contracheque"
     },
     {
       "type": "live_calculated_example",
       "scenario": {
         "title": "Analista Judiciário — início de carreira (PJU)",
-        "subtitle": "Simulação em tempo real executada pelo AgencyCalculationEngine usando as tabelas vigentes no banco.",
+        "subtitle": "Compare o imposto retido com a contribuição previdenciária e o total líquido.",
         "orgSlug": "jmu",
         "stateOverrides": {
           "cargo": "analista",
@@ -112,8 +133,18 @@
       }
     },
     {
+      "type": "heading",
+      "level": 2,
+      "id": "conferir-contracheque",
+      "text": "Como conferir seu contracheque"
+    },
+    {
+      "type": "paragraph",
+      "text": "A redução mensal do imposto é uma etapa posterior à aplicação da tabela progressiva. A elegibilidade depende dos rendimentos tributáveis sujeitos à incidência mensal, antes das deduções usadas para obter a base de cálculo. A Receita Federal publica a regra e exemplos de aplicação."
+    },
+    {
       "type": "legal_basis",
-      "title": "Base legal de referência"
+      "title": "Fontes oficiais"
     },
     {
       "type": "faq",

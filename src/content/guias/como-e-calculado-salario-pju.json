@@ -3,9 +3,9 @@
   "slug": "como-e-calculado-salario-pju",
   "title": "Como é calculado o salário do servidor do PJU",
   "shortTitle": "Salário do servidor do PJU",
-  "description": "Do vencimento básico ao valor líquido: entenda GAJ, AQ, FC/CJ, benefícios, PSS, IRRF e veja um exemplo real calculado ao vivo.",
+  "description": "Entenda as parcelas do contracheque do Judiciário da União, do vencimento básico ao valor que cai na conta.",
   "seoTitle": "Como é Calculado o Salário do PJU | Salário do Servidor",
-  "seoDescription": "Entenda a composição do contracheque do Poder Judiciário da União: vencimento básico, GAJ, AQ, FC/CJ, benefícios e descontos com exemplo vivo.",
+  "seoDescription": "Entenda as parcelas do contracheque do Judiciário da União, do vencimento básico ao valor que cai na conta.",
   "category": "remuneracao",
   "readingTimeMinutes": 7,
   "updatedAt": "2026-12-23",
@@ -20,12 +20,20 @@
     {
       "act": "Lei nº 11.416/2006",
       "provision": "Arts. 11 a 15",
-      "summary": "Estrutura a remuneração das carreiras do Poder Judiciário da União (vencimento básico, GAJ, AQ e funções comissionadas)."
+      "summary": "Estrutura a remuneração das carreiras do Poder Judiciário da União (vencimento básico, GAJ, AQ e funções comissionadas).",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/lei/l11416.htm"
     },
     {
       "act": "Lei nº 14.523/2023",
       "provision": "Anexos",
-      "summary": "Atualiza as tabelas de vencimento básico dos cargos efetivos do PJU."
+      "summary": "Atualiza as tabelas de vencimento básico dos cargos efetivos do PJU.",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14523.htm"
+    },
+    {
+      "act": "Lei nº 15.293/2025",
+      "provision": "Art. 1º e Anexo I",
+      "summary": "Reajusta os vencimentos básicos das carreiras do Judiciário da União e estabelece datas para os efeitos financeiros.",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15293.htm"
     }
   ],
   "faq": [
@@ -47,17 +55,21 @@
     "contribuicao-previdenciaria-pss-funpresp",
     "teto-constitucional-abate-teto"
   ],
-  "relatedTables": ["pju", "irrf", "pss"],
+  "relatedTables": [
+    "pju",
+    "irrf",
+    "pss"
+  ],
   "blocks": [
     {
       "type": "paragraph",
-      "text": "O contracheque do servidor do Poder Judiciário da União (PJU) é construído em camadas: primeiro somam-se as parcelas fixas da carreira e os adicionais individuais; em seguida adicionam-se os benefícios indenizatórios; por fim aplicam-se os descontos obrigatórios e facultativos."
+      "text": "Comece pelo cargo, pela classe e pelo padrão que constam no seu contracheque. Eles ajudam a localizar o vencimento básico na tabela. Em seguida, confira as gratificações, os adicionais e os benefícios lançados no mês."
     },
     {
       "type": "heading",
       "level": 2,
       "id": "estrutura-remuneracao",
-      "text": "1. Parcelas que compõem o bruto no PJU"
+      "text": "Parcelas que compõem o bruto no PJU"
     },
     {
       "type": "list",
@@ -74,25 +86,25 @@
       "type": "heading",
       "level": 2,
       "id": "tabela-pju-viva",
-      "text": "2. Tabela remuneratória base do PJU"
+      "text": "Tabela remuneratória base do PJU"
     },
     {
       "type": "live_career_table",
       "powerName": "PJU",
       "title": "Consulte vencimento básico, GAJ e benefícios ativos",
-      "caption": "Valores carregados diretamente de power_config (PJU)."
+      "caption": "A soma reúne o vencimento básico e a GAJ. Benefícios aparecem separadamente."
     },
     {
       "type": "heading",
       "level": 2,
       "id": "exemplo-contracheque-pju",
-      "text": "3. Simulação ao vivo: do bruto ao líquido"
+      "text": "Exemplo de contracheque"
     },
     {
       "type": "live_calculated_example",
       "scenario": {
         "title": "Analista Judiciário — Padrão A1 (PJU)",
-        "subtitle": "Cálculo real executado agora pelo motor oficial com as tabelas ativas de PJU, PSS e IRRF.",
+        "subtitle": "Acompanhe o vencimento, os descontos e o líquido de um analista em início de carreira na Justiça Militar da União.",
         "orgSlug": "jmu",
         "stateOverrides": {
           "cargo": "analista",
@@ -106,12 +118,22 @@
     {
       "type": "callout",
       "tone": "info",
-      "title": "Órgãos do PJU compartilham a base, mas têm regras locais",
-      "text": "O sistema utiliza a hierarquia global > poder > órgão. Assim, peculiaridades de cada tribunal (como diárias, plano de saúde ou indenização de transporte) são aplicadas apenas quando o órgão correspondente é selecionado."
+      "title": "O que pode variar entre órgãos",
+      "text": "O cargo e o padrão ajudam a identificar o vencimento. Diárias, assistência à saúde e outras parcelas podem seguir regras específicas do seu órgão."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "conferir-contracheque",
+      "text": "Como conferir seu contracheque"
+    },
+    {
+      "type": "paragraph",
+      "text": "Se o líquido mudou entre dois meses com o mesmo vencimento básico, compare os créditos eventuais e as linhas de previdência, imposto de renda e descontos pessoais. Cada desconto pode usar uma base diferente do total bruto."
     },
     {
       "type": "legal_basis",
-      "title": "Base legal de referência"
+      "title": "Fontes oficiais"
     },
     {
       "type": "faq",

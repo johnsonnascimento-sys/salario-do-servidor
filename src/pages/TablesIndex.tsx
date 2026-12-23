@@ -1,15 +1,15 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, BookOpen, Database, Table2 } from 'lucide-react';
+import { ArrowRight, BookOpen, Table2 } from 'lucide-react';
 import { GUIDES, TABLES } from '../content/registry';
 import { CONTENT_CATEGORY_LABELS } from '../content/types';
 import { useDocumentSeo } from '../hooks/useDocumentSeo';
 
 export default function TablesIndex() {
   useDocumentSeo({
-    title: 'Tabelas Oficiais Atualizadas (IRRF, PSS, PJU, MPU) | Salário do Servidor',
+    title: 'Tabelas de remuneração, IRRF e PSS | Salário do Servidor',
     description:
-      'Consulte tabelas progressivas de IRRF, PSS/RPPS, teto RGPS e tabelas remuneratórias de PJU e MPU carregadas diretamente da configuração ativa.',
+      'Consulte as tabelas de remuneração do Judiciário da União e do MPU, as faixas de IRRF e PSS e o teto do RGPS.',
     path: '/tabelas',
     breadcrumbs: [
       { name: 'Início', path: '/' },
@@ -23,13 +23,13 @@ export default function TablesIndex() {
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
           <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-caption font-semibold text-primary-300">
             <Table2 className="h-3.5 w-3.5" aria-hidden="true" />
-            Consulta direta ao banco de regras
+            Consulta ao contracheque
           </span>
           <h1 className="mt-4 max-w-3xl text-display-md font-extrabold tracking-tight sm:text-display-lg">
-            Tabelas oficiais <span className="text-primary-300">sempre atualizadas</span>
+            Tabelas de remuneração e descontos
           </h1>
           <p className="mt-4 max-w-2xl text-body-lg text-neutral-300">
-            Nenhuma alíquota ou vencimento é digitado manualmente nestas páginas: todos os dados são lidos em tempo real das mesmas tabelas usadas pelo motor oficial de cálculo.
+            Consulte vencimentos, faixas de contribuição previdenciária e imposto de renda. Cada página explica como ler a tabela e indica as fontes oficiais.
           </p>
           <div className="mt-7">
             <Link
@@ -54,10 +54,6 @@ export default function TablesIndex() {
               <div className="flex items-center justify-between gap-2">
                 <span className="rounded-full bg-secondary-50 px-3 py-1 text-caption font-bold text-secondary-700 dark:bg-secondary-900/30 dark:text-secondary-300">
                   {CONTENT_CATEGORY_LABELS[table.category]}
-                </span>
-                <span className="inline-flex items-center gap-1.5 text-caption font-semibold text-primary-700 dark:text-primary-300">
-                  <Database className="h-3.5 w-3.5" aria-hidden="true" />
-                  Dados vivos
                 </span>
               </div>
               <h2 className="mt-4 text-h3 font-extrabold text-brand-ink transition-colors group-hover:text-brand-blue dark:text-white dark:group-hover:text-brand-sky">

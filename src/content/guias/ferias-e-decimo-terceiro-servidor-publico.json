@@ -3,23 +3,47 @@
   "slug": "ferias-e-decimo-terceiro-servidor-publico",
   "title": "Férias e 13º salário no serviço público: cálculo e descontos",
   "shortTitle": "Férias e 13º salário",
-  "description": "Entenda como funcionam o terço constitucional de férias, o adiantamento do 13º salário e as incidências de IRRF e PSS.",
+  "description": "Entenda por que o contracheque muda nas férias e como conferir o adiantamento, os descontos e o saldo do décimo terceiro federal.",
   "seoTitle": "Férias e 13º do Servidor Público | Salário do Servidor",
-  "seoDescription": "Saiba como são calculados o terço de férias e a gratificação natalina (13º salário) no serviço público e como funcionam os descontos de IR e PSS.",
+  "seoDescription": "Entenda por que o contracheque muda nas férias e como conferir o adiantamento, os descontos e o saldo do décimo terceiro federal.",
   "category": "beneficios",
   "readingTimeMinutes": 5,
   "updatedAt": "2026-12-23",
-  "configKeys": ["global.ir_deduction", "global.pss_tables", "power.PJU.payroll_rules"],
+  "configKeys": [
+    "global.ir_deduction",
+    "global.pss_tables",
+    "power.PJU.payroll_rules"
+  ],
   "legalBasis": [
     {
       "act": "Constituição Federal de 1988",
       "provision": "Art. 7º, VIII e XVII c/c art. 39, § 3º",
-      "summary": "Assegura aos servidores públicos a gratificação natalina e o adicional constitucional de férias."
+      "summary": "Assegura aos servidores públicos a gratificação natalina e o adicional constitucional de férias.",
+      "url": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm"
     },
     {
       "act": "Lei nº 8.112/1990",
       "provision": "Arts. 63 a 66 e 76 a 80",
-      "summary": "Regulamenta a gratificação natalina (13º salário) e o pagamento do adicional de férias no regime estatutário federal."
+      "summary": "Regulamenta a gratificação natalina (13º salário) e o pagamento do adicional de férias no regime estatutário federal.",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/l8112compilado.htm"
+    },
+    {
+      "act": "Lei nº 15.270/2025",
+      "provision": "Art. 2º",
+      "summary": "Institui a redução do imposto mensal conforme os rendimentos tributáveis e prevê sua aplicação ao décimo terceiro.",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15270.htm"
+    },
+    {
+      "act": "Lei nº 10.887/2004",
+      "provision": "Art. 4º",
+      "summary": "Define as parcelas que compõem a base da contribuição dos servidores federais.",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l10.887.htm"
+    },
+    {
+      "act": "Decreto nº 9.580/2018",
+      "provision": "Arts. 700 e 701",
+      "summary": "Regulamenta a tributação do décimo terceiro e das férias.",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/decreto/d9580.htm"
     }
   ],
   "faq": [
@@ -41,34 +65,38 @@
     "contribuicao-previdenciaria-pss-funpresp",
     "como-e-calculado-salario-pju"
   ],
-  "relatedTables": ["irrf", "pss", "pju"],
+  "relatedTables": [
+    "irrf",
+    "pss",
+    "pju"
+  ],
   "blocks": [
     {
       "type": "paragraph",
-      "text": "Duas das dúvidas mais comuns na conferência do contracheque envolvem o pagamento do terço constitucional de férias e o fechamento do 13º salário (gratificação natalina). Ambos seguem regras próprias de apuração e de tributação."
+      "text": "Na folha de férias, procure a linha do adicional constitucional e confira se há também um adiantamento da remuneração. No décimo terceiro, compare o total devido com o que já foi adiantado e os descontos do fechamento."
     },
     {
       "type": "heading",
       "level": 2,
       "id": "terco-ferias",
-      "text": "1. Terço constitucional de férias"
+      "text": "Terço constitucional de férias"
     },
     {
       "type": "paragraph",
-      "text": "O adicional de férias corresponde à fração constitucional aplicada sobre a base remuneratória regular do servidor no mês de fruição ou de referência adotado pelo órgão. Quando há antecipação salarial de férias, o desconto correspondente é lançado na folha subsequente para evitar pagamento em duplicidade."
+      "text": "O adicional corresponde a um terço da remuneração do período de férias. A vantagem de função de direção, chefia ou assessoramento, ou de cargo em comissão, integra essa base nos termos da Lei nº 8.112/1990. A remuneração antecipada pode aparecer em linha separada."
     },
     {
       "type": "heading",
       "level": 2,
       "id": "decimo-terceiro",
-      "text": "2. Como funciona a gratificação natalina (13º)"
+      "text": "Como funciona a gratificação natalina (13º)"
     },
     {
       "type": "list",
       "items": [
         "1ª parcela (adiantamento): paga sem retenção de IRRF e PSS na maioria dos órgãos.",
         "2ª parcela (fechamento): recalcula o valor integral devido na competência de fechamento, desconta a 1ª parcela já paga e retém PSS e IRRF exclusivo na fonte.",
-        "Tributação separada: a tabela progressiva do IRRF e a do PSS são aplicadas de forma isolada sobre a base do 13º."
+        "O IRRF do décimo terceiro é apurado separadamente da remuneração mensal. Confira também o desconto previdenciário próprio na folha de fechamento."
       ]
     },
     {
@@ -78,8 +106,18 @@
       "text": "Como a 1ª parcela sai líquida de descontos e a 2ª concentra os impostos do 13º inteiro, é normal que o valor líquido recebido na segunda parcela seja menor que o do adiantamento."
     },
     {
+      "type": "heading",
+      "level": 2,
+      "id": "conferir-contracheque",
+      "text": "Como conferir seu contracheque"
+    },
+    {
+      "type": "paragraph",
+      "text": "Se a folha de férias mostrar dois créditos, identifique qual é o adicional e qual é a remuneração antecipada. Guarde esse contracheque para conferir a compensação do adiantamento quando ela aparecer na folha."
+    },
+    {
       "type": "legal_basis",
-      "title": "Base legal de referência"
+      "title": "Fontes oficiais"
     },
     {
       "type": "faq",

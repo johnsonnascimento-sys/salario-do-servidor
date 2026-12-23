@@ -3,23 +3,40 @@
   "slug": "contribuicao-previdenciaria-pss-funpresp",
   "title": "Contribuição Previdenciária (PSS) e Funpresp: como é calculada",
   "shortTitle": "PSS e Funpresp",
-  "description": "Entenda as alíquotas progressivas do PSS, o papel do teto do RGPS e a diferença entre o regime anterior e o RPC (Funpresp).",
+  "description": "Entenda as linhas de previdência no contracheque federal, como funcionam as faixas do PSS e quando o teto do RGPS limita a contribuição.",
   "seoTitle": "Cálculo de PSS e Funpresp do Servidor | Salário do Servidor",
-  "seoDescription": "Saiba como funciona a contribuição previdenciária progressiva (PSS/RPPS), o teto do RGPS e a previdência complementar (Funpresp) com tabela viva.",
+  "seoDescription": "Entenda as linhas de previdência no contracheque federal, como funcionam as faixas do PSS e quando o teto do RGPS limita a contribuição.",
   "category": "previdencia",
   "readingTimeMinutes": 6,
   "updatedAt": "2026-12-23",
-  "configKeys": ["global.pss_tables", "global.rgps_tables"],
+  "configKeys": [
+    "global.pss_tables",
+    "global.rgps_tables"
+  ],
   "legalBasis": [
     {
       "act": "Emenda Constitucional nº 103/2019",
       "provision": "Art. 11",
-      "summary": "Instituiu a cobrança progressiva por faixas salariais para a contribuição previdenciária dos servidores federais vinculados ao RPPS."
+      "summary": "Instituiu a cobrança progressiva por faixas salariais para a contribuição previdenciária dos servidores federais vinculados ao RPPS.",
+      "url": "https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc103.htm"
     },
     {
       "act": "Lei nº 12.618/2012",
       "provision": "Art. 3º",
-      "summary": "Instituiu o regime de previdência complementar para servidores federais e limitou a contribuição ao RPPS ao teto do RGPS."
+      "summary": "Instituiu o regime de previdência complementar para servidores federais e limitou a contribuição ao RPPS ao teto do RGPS.",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12618.htm"
+    },
+    {
+      "act": "Portaria Interministerial MPS/MF nº 13/2026",
+      "provision": "Arts. 2º e 10 e Anexo III",
+      "summary": "Publica o teto do RGPS e as faixas da contribuição dos servidores federais para 2026.",
+      "url": "https://www.gov.br/previdencia/pt-br/assuntos/rpps/legislacao-dos-rpps/arquivos/2025/PortariaInterministerialMPSMF13de9dejaneirode2026.pdf"
+    },
+    {
+      "act": "Lei nº 10.887/2004",
+      "provision": "Art. 4º",
+      "summary": "Define as parcelas que compõem a base da contribuição dos servidores federais.",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l10.887.htm"
     }
   ],
   "faq": [
@@ -40,29 +57,32 @@
     "imposto-de-renda-servidor-publico",
     "como-e-calculado-salario-pju"
   ],
-  "relatedTables": ["pss", "irrf"],
+  "relatedTables": [
+    "pss",
+    "irrf"
+  ],
   "blocks": [
     {
       "type": "paragraph",
-      "text": "O desconto de previdência oficial dos servidores públicos federais (PSS/RPPS) deixou de ser uma alíquota única e passou a seguir faixas progressivas. Compreender como cada parcela é fatiada evita confusão na conferência do contracheque."
+      "text": "No contracheque de um servidor federal, o PSS é a contribuição obrigatória ao Regime Próprio de Previdência Social (RPPS). Se a base alcançar mais de uma faixa, cada alíquota se aplica à parte da base que cabe naquela faixa."
     },
     {
       "type": "heading",
       "level": 2,
       "id": "tabela-pss-vigente",
-      "text": "1. Faixas progressivas do PSS e teto do RGPS"
+      "text": "Faixas progressivas do PSS e teto do RGPS"
     },
     {
       "type": "live_tax_table",
       "table": "pss",
       "title": "Tabela progressiva ativa do PSS",
-      "caption": "Faixas e teto consultados diretamente de global_config."
+      "caption": "Cada alíquota se aplica à parcela da base que pertence à respectiva faixa."
     },
     {
       "type": "heading",
       "level": 2,
       "id": "rpc-funpresp",
-      "text": "2. Regime anterior x RPC (Funpresp)"
+      "text": "Regime anterior x RPC (Funpresp)"
     },
     {
       "type": "list",
@@ -82,13 +102,13 @@
       "type": "heading",
       "level": 2,
       "id": "exemplo-pss",
-      "text": "3. Exemplo calculado ao vivo"
+      "text": "Exemplo de contracheque"
     },
     {
       "type": "live_calculated_example",
       "scenario": {
         "title": "Analista Judiciário no regime RPC (PJU)",
-        "subtitle": "Cálculo real do desconto de PSS limitado ao teto do RGPS e reflexo direto no IRRF.",
+        "subtitle": "Veja como a contribuição obrigatória aparece no exemplo de um servidor sujeito ao teto do RGPS.",
         "orgSlug": "jmu",
         "stateOverrides": {
           "cargo": "analista",
@@ -99,8 +119,18 @@
       }
     },
     {
+      "type": "heading",
+      "level": 2,
+      "id": "conferir-contracheque",
+      "text": "Como conferir seu contracheque"
+    },
+    {
+      "type": "paragraph",
+      "text": "Se aparecem PSS e Funpresp no mesmo contracheque, confira as linhas separadamente. O PSS financia a previdência do regime próprio. A contribuição à Funpresp decorre da participação no plano complementar, que tem regras próprias de contribuição e patrocínio."
+    },
+    {
       "type": "legal_basis",
-      "title": "Base legal de referência"
+      "title": "Fontes oficiais"
     },
     {
       "type": "faq",
