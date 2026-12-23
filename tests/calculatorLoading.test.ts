@@ -236,7 +236,7 @@ test('December 2026 Technician A1 and A2 use the same posted cents in the result
     const fixture = JSON.parse(readFileSync(new URL('./fixtures/november-2026.json', import.meta.url), 'utf8'));
     const cases = [
         { padrao: 'A1', posted: [4073.63, 5703.08, 1860.51, 1176.76, 1456.26], net: 9004.20 },
-        { padrao: 'A2', posted: [4195.86, 5874.21, 1860.51, 1219.29, 1525.24], net: 9186.05 },
+        { padrao: 'A2', posted: [4195.86, 5874.20, 1860.51, 1219.30, 1525.23], net: 9186.04 },
     ];
     const engine = new AgencyCalculationEngine();
     for (const orgSlug of ['jmu', 'cjf']) {
@@ -301,7 +301,7 @@ test('the payslip posts RRA withheld on night work and counts overlapping monthl
     });
     assert.equal(night.result.breakdown.irEA, 1841.27);
     assert.equal(night.resultRows.find(row => row.label === 'IMPOSTO DE RENDA-EA (ADICIONAL NOTURNO)')?.value, 1841.27);
-    assert.equal(night.presentation.payrollNet, 17344.78);
+    assert.equal(night.presentation.payrollNet, 17344.77);
 
     const lowerBaseConfig = {
         ...config,
@@ -312,7 +312,7 @@ test('the payslip posts RRA withheld on night work and counts overlapping monthl
         overtimeEntries: [{ id: 'he', qtd50: 0, qtd100: 0, valorBrutoManual: 10000, isEA: false, excluirIR: false }],
         substitutionEntries: [{ id: 'subst', dias: {}, valorBrutoManual: 10000, isEA: false, excluirIR: false, pssIsEA: false }],
     }, lowerBaseConfig);
-    assert.equal(combined.result.breakdown.heIrMensal + combined.result.breakdown.substituicaoIrMensal, 5500);
+    assert.equal(Math.round((combined.result.breakdown.heIrMensal + combined.result.breakdown.substituicaoIrMensal) * 100), 550000);
     assert.equal(combined.presentation.payrollRows.find(row => row.label === 'IMPOSTO DE RENDA-EC (EXERCÍCIO CORRENTE)')?.value, 5246.60);
-    assert.equal(combined.presentation.payrollNet, 18996.95);
+    assert.equal(combined.presentation.payrollNet, 18996.94);
 });

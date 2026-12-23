@@ -1,3 +1,10 @@
+## Conferência das tabelas públicas e da folha — 23/12/2026
+
+- IRRF desde janeiro de 2026 com limite inclusivo na faixa final conforme a Receita Federal. A apuração da folha já usava o limite correto.
+- PSS com transições contínuas quando o cadastro informa mínimos inclusivos e faixa final aberta, conforme o art. 11 da EC nº 103/2019 e o Anexo III da Portaria MPS/MF nº 13/2026. A normalização também se aplica às versões históricas que utilizem a mesma representação.
+- Vencimentos e gratificações de atividade apresentados em centavos antes de somar. Os perfis legados com alíquota de atividade configurada seguem a mesma precisão na folha, preservando a opção explícita do perfil e o arredondamento já configurado de FC/CJ. Conferência de julho/2026 pelas Leis nº 15.293/2025 e nº 15.373/2026, arts. 1º e Anexos I, e pelos arts. 13 das Leis nº 11.416/2006 e nº 13.316/2016.
+- A consulta pública exclui reajustes futuros, projetados e vetados e apresenta a data dos vencimentos e as referências de vigência dos benefícios.
+
 ## Hub de Guias e Tabelas Data-Driven (`/guias` e `/tabelas`) com SSG/SEO — 23/12/2026
 
 - **Arquitetura data-driven versionada em Git (`src/content/`):**

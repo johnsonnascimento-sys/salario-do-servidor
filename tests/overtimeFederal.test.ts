@@ -473,7 +473,7 @@ test('Hora Extra JMU: Divisor 175 para jornada de 35h e teto de 30h (Resolução
         ]
     };
 
-    // Vencimento = 9.052,83 | GAJ (140%) = 12.673,962 | Remuneração = 21.726,792
+    // Vencimento = 9.052,83 | GAJ (140%) = 12.673,962 | Remuneração = 21.726,79
     // Divisor 175: 21.726,792 / 175 = 124,153097
     // HE 50% (10h) = 124,153097 * 1.5 * 10 = 1.862,30
     const res = await calculateOvertime(params);
@@ -615,10 +615,10 @@ test('Hora Extra: Fórmula (Jornada ÷ 6) × 30 para jornada de 25h semanais (di
     };
 
     // Remuneração = 21.726,792
-    // Divisor 125: 21.726,792 / 125 = 173,814336
-    // HE 50% (10h) = 173,814336 * 1.5 * 10 = 2.607,21504 -> 2.607,22
+    // Divisor 125: 21.726,79 / 125 = 173,81432
+    // HE 50% (10h) = 173,81432 * 1.5 * 10 = 2.607,2148 -> 2.607,21
     const res = await calculateOvertime(params);
-    assert.equal(res.heVal50, 2607.22);
+    assert.equal(res.heVal50, 2607.21);
     assert.equal(res.entries[0].divisor, 125);
     assert.equal(res.entries[0].valorHoraNormal, 173.81);
 });

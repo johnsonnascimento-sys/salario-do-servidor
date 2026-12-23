@@ -3,6 +3,7 @@ import { AlertCircle } from 'lucide-react';
 import { configService } from '../../services/config/ConfigService';
 import type { GlobalConfig } from '../../services/config/types';
 import { formatBRL, formatPercentRate, formatValidityDate, pickLatestRecordKey } from './formatters';
+import { LEGACY_OPEN_PSS_MAX } from '../../core/calculations/taxUtils';
 
 interface LiveTaxTableBlockProps {
   table: 'irrf' | 'pss';
@@ -93,7 +94,7 @@ export const LiveTaxTableBlock: React.FC<LiveTaxTableBlockProps> = ({ table, tit
                 const isFirst = idx === 0 && bracket.min <= 0.01;
                 const rangeLabel =
                   bracket.max === null || !Number.isFinite(bracket.max)
-                    ? `Acima de ${formatBRL(bracket.min)}`
+                    ? `A partir de ${formatBRL(bracket.min)}`
                     : isFirst
                       ? `Até ${formatBRL(bracket.max)}`
                       : `De ${formatBRL(bracket.min)} até ${formatBRL(bracket.max)}`;
@@ -156,7 +157,7 @@ export const LiveTaxTableBlock: React.FC<LiveTaxTableBlockProps> = ({ table, tit
           {title && <h3 className="text-body-lg font-extrabold text-brand-ink dark:text-white">{title}</h3>}
           {pssKey && /^\d{4}$/.test(pssKey) && (
             <p className="mt-0.5 text-body-sm text-neutral-600 dark:text-neutral-400">
-              Faixas de contribuição de {pssKey}
+              Faixas do PSS a partir de {formatValidityDate(pssEntry.valid_from ?? `${pssKey}-01-01`)}
             </p>
           )}
           {latestRgps?.valid_from && (
@@ -179,8 +180,9 @@ export const LiveTaxTableBlock: React.FC<LiveTaxTableBlockProps> = ({ table, tit
             {(pssEntry.rates ?? []).map((tier, idx) => {
               const isFirst = idx === 0 && tier.min <= 0.01;
               const rangeLabel =
-                tier.max === null || !Number.isFinite(tier.max)
-                  ? `Acima de ${formatBRL(tier.min)}`
+                tier.max === null || !Number.isFinite(tier.max) ||
+                (idx === pssEntry.rates.length - 1 && tier.max === LEGACY_OPEN_PSS_MAX)
+                  ? `A partir de ${formatBRL(tier.min)}`
                   : isFirst
                     ? `Até ${formatBRL(tier.max)}`
                     : `De ${formatBRL(tier.min)} até ${formatBRL(tier.max)}`;
@@ -202,9 +204,9 @@ export const LiveTaxTableBlock: React.FC<LiveTaxTableBlockProps> = ({ table, tit
         <strong className="font-mono text-brand-ink dark:text-white">{formatBRL(rgpsCeiling)}</strong>
       </div>
 
-      {(caption || latestRgps?.source) && (
+      {caption && (
         <p className="border-t border-neutral-100 px-5 py-3 text-caption text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
-          {[caption, latestRgps?.source].filter(Boolean).join(' · ')}
+          {caption}
         </p>
       )}
     </section>

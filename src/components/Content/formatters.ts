@@ -14,9 +14,9 @@ export function formatBRL(value: number | undefined | null): string {
   return currencyFormatter.format(value);
 }
 
-export function formatPercentRate(rate: number | undefined | null): string {
+export function formatPercentRate(rate: number | undefined | null, scale: 'auto' | 'ratio' = 'auto'): string {
   if (typeof rate !== 'number' || !Number.isFinite(rate)) return '—';
-  const normalized = rate > 1 ? rate / 100 : rate;
+  const normalized = scale === 'auto' && rate > 1 ? rate / 100 : rate;
   return percentFormatter.format(normalized);
 }
 
@@ -37,4 +37,8 @@ export function pickLatestRecordKey(keys: string[]): string | undefined {
     }
     return b.localeCompare(a);
   })[0];
+}
+
+export function brazilianDate(): string {
+  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo' }).format(new Date());
 }
