@@ -7,6 +7,7 @@ import { configService } from '../services/config/ConfigService';
 import { mapEffectiveConfigToCourtConfig } from '../services/config/mapEffectiveConfig';
 import { listRawPublicOrgCatalog } from '../services/config/orgCatalogService';
 import {
+  buildComparisonState,
   calculateComparison,
   resolveComparisonSelection,
   type ComparisonFigures,
@@ -138,6 +139,7 @@ export default function Compare() {
                   orgSlug={column.orgSlug}
                   options={options}
                   selection={selection}
+                  simulatorState={config && selection ? buildComparisonState(config, selection, premises) : undefined}
                   onOrgChange={(orgSlug) => updateColumn(column.id, (current) => ({ ...current, orgSlug }))}
                   onChange={(patch) => updateColumn(column.id, (current) => ({ ...current, wanted: { ...selection, ...patch } }))}
                   onRemove={columns.length > 2 ? () => setColumns((prev) => prev.filter((item) => item.id !== column.id)) : undefined}

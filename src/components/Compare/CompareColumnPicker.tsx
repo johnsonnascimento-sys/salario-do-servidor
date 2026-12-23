@@ -1,6 +1,7 @@
 import React, { useId } from 'react';
-import { X } from 'lucide-react';
-import type { PublicOrgCatalogItem } from '../../types';
+import { Link } from 'react-router-dom';
+import { ArrowRight, X } from 'lucide-react';
+import type { CalculatorState, PublicOrgCatalogItem } from '../../types';
 import type { ComparisonOptions, ComparisonSelection } from '../../services/compare/careerComparison';
 
 interface CompareColumnPickerProps {
@@ -9,6 +10,8 @@ interface CompareColumnPickerProps {
   orgSlug: string;
   options?: ComparisonOptions;
   selection?: ComparisonSelection;
+  /** Estado que abre esta opção no simulador; ausente enquanto o órgão carrega. */
+  simulatorState?: CalculatorState;
   onOrgChange: (slug: string) => void;
   onChange: (patch: Partial<ComparisonSelection>) => void;
   onRemove?: () => void;
@@ -19,7 +22,7 @@ const FIELD =
 const LABEL = 'block text-body-sm font-semibold text-neutral-700 dark:text-neutral-300';
 
 export const CompareColumnPicker: React.FC<CompareColumnPickerProps> = ({
-  title, orgs, orgSlug, options, selection, onOrgChange, onChange, onRemove,
+  title, orgs, orgSlug, options, selection, simulatorState, onOrgChange, onChange, onRemove,
 }) => {
   const id = useId();
   return (
@@ -63,6 +66,18 @@ export const CompareColumnPicker: React.FC<CompareColumnPickerProps> = ({
         {options && <option value={options.noFunctionCode}>{options.noFunctionLabel}</option>}
         {options?.funcoes.map((funcao) => <option key={funcao} value={funcao}>{funcao.toUpperCase()}</option>)}
       </select>
+
+      {simulatorState && (
+        <Link
+          to={`/simulador/${orgSlug}`}
+          state={{ restoreSnapshot: { calculatorState: simulatorState } }}
+          aria-label={`Abrir ${title} no simulador`}
+          className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-neutral-200 px-4 text-body-sm font-bold text-brand-blue hover:border-brand-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-blue dark:border-neutral-700 dark:text-brand-sky"
+        >
+          Abrir no simulador
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      )}
     </fieldset>
   );
 };
