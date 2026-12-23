@@ -92,7 +92,7 @@ export default function GuideDetail() {
           </h1>
           <p className="mt-4 text-body-lg text-neutral-300">{guide.description}</p>
           <p className="mt-4 text-caption text-neutral-400">
-            Revisado em {formatValidityDate(guide.updatedAt)} · Fonte técnica: configurações ativas do simulador
+            Revisado em {formatValidityDate(guide.updatedAt)}
           </p>
         </div>
       </section>

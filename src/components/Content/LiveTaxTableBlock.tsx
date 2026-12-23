@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AlertCircle, Database } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { configService } from '../../services/config/ConfigService';
 import type { GlobalConfig } from '../../services/config/types';
 import { formatBRL, formatPercentRate, formatValidityDate, pickLatestRecordKey } from './formatters';
@@ -71,15 +71,12 @@ export const LiveTaxTableBlock: React.FC<LiveTaxTableBlockProps> = ({ table, tit
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 bg-neutral-50 px-5 py-4 dark:border-neutral-800 dark:bg-neutral-950/60">
           <div>
             {title && <h3 className="text-body-lg font-extrabold text-brand-ink dark:text-white">{title}</h3>}
-            <p className="mt-0.5 text-body-sm text-neutral-600 dark:text-neutral-400">
-              Tabela ativa: <strong>{irKey}</strong>
-              {irEntry.valid_from ? ` · Vigência desde ${formatValidityDate(irEntry.valid_from)}` : ''}
-            </p>
+            {irEntry.valid_from && (
+              <p className="mt-0.5 text-body-sm text-neutral-600 dark:text-neutral-400">
+                Vigência a partir de {formatValidityDate(irEntry.valid_from)}
+              </p>
+            )}
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-50 px-3 py-1 text-caption font-semibold text-primary-800 dark:bg-primary-900/30 dark:text-primary-300">
-            <Database className="h-3.5 w-3.5" aria-hidden="true" />
-            Dados vivos
-          </span>
         </div>
 
         <div className="overflow-x-auto">
@@ -157,15 +154,17 @@ export const LiveTaxTableBlock: React.FC<LiveTaxTableBlockProps> = ({ table, tit
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 bg-neutral-50 px-5 py-4 dark:border-neutral-800 dark:bg-neutral-950/60">
         <div>
           {title && <h3 className="text-body-lg font-extrabold text-brand-ink dark:text-white">{title}</h3>}
-          <p className="mt-0.5 text-body-sm text-neutral-600 dark:text-neutral-400">
-            Tabela ativa: <strong>{pssKey}</strong>
-            {latestRgps?.valid_from ? ` · RGPS desde ${formatValidityDate(latestRgps.valid_from)}` : ''}
-          </p>
+          {pssKey && /^\d{4}$/.test(pssKey) && (
+            <p className="mt-0.5 text-body-sm text-neutral-600 dark:text-neutral-400">
+              Faixas de contribuição de {pssKey}
+            </p>
+          )}
+          {latestRgps?.valid_from && (
+            <p className="mt-0.5 text-body-sm text-neutral-600 dark:text-neutral-400">
+              Teto do RGPS a partir de {formatValidityDate(latestRgps.valid_from)}
+            </p>
+          )}
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-50 px-3 py-1 text-caption font-semibold text-primary-800 dark:bg-primary-900/30 dark:text-primary-300">
-          <Database className="h-3.5 w-3.5" aria-hidden="true" />
-          Dados vivos
-        </span>
       </div>
 
       <div className="overflow-x-auto">

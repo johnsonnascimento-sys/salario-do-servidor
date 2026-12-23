@@ -3,9 +3,9 @@
   "slug": "pju",
   "title": "Tabela Salarial do PJU (Poder Judiciário da União)",
   "shortTitle": "Tabela PJU",
-  "description": "Consulte vencimento básico, gratificação de atividade judiciária (GAJ), remuneração por padrão e benefícios vigentes do PJU.",
+  "description": "Consulte o vencimento básico, a Gratificação de Atividade Judiciária e os benefícios de referência das carreiras do Judiciário da União.",
   "seoTitle": "Tabela Salarial PJU Atualizada | Salário do Servidor",
-  "seoDescription": "Consulte a tabela remuneratória do Poder Judiciário da União (Analista, Técnico e Auxiliar) e benefícios vigentes carregados direto do banco.",
+  "seoDescription": "Consulte o vencimento básico, a Gratificação de Atividade Judiciária e os benefícios de referência das carreiras do Judiciário da União.",
   "category": "carreiras",
   "readingTimeMinutes": 4,
   "updatedAt": "2026-12-23",
@@ -18,18 +18,26 @@
     {
       "act": "Lei nº 11.416/2006",
       "provision": "Arts. 11 a 13",
-      "summary": "Dispõe sobre as carreiras dos servidores do Poder Judiciário da União, estrutura remuneratória, vencimento básico e Gratificação Judiciária (GAJ)."
+      "summary": "Dispõe sobre as carreiras dos servidores do Poder Judiciário da União, estrutura remuneratória, vencimento básico e Gratificação Judiciária (GAJ).",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/lei/l11416.htm"
     },
     {
       "act": "Lei nº 14.523/2023",
       "provision": "Anexos",
-      "summary": "Dispõe sobre o reajuste escalonado das tabelas remuneratórias das carreiras do Poder Judiciário da União."
+      "summary": "Dispõe sobre o reajuste escalonado das tabelas remuneratórias das carreiras do Poder Judiciário da União.",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14523.htm"
+    },
+    {
+      "act": "Lei nº 15.293/2025",
+      "provision": "Art. 1º e Anexo I",
+      "summary": "Reajusta os vencimentos básicos das carreiras do Judiciário da União e estabelece datas para os efeitos financeiros.",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15293.htm"
     }
   ],
   "faq": [
     {
-      "question": "A tabela já mostra o valor somado de Vencimento Básico + GAJ?",
-      "answer": "Sim. O bloco dinâmico apresenta o vencimento básico, o valor da gratificação (GAJ) calculado conforme o percentual vigente em power_config e a soma base por classe e padrão."
+      "question": "O que a soma da tabela inclui?",
+      "answer": "A soma reúne o vencimento básico e a GAJ do cargo, da classe e do padrão selecionados. Adicionais pessoais, benefícios e descontos aparecem em outras linhas da folha."
     },
     {
       "question": "Quais adicionais não aparecem na tabela base?",
@@ -41,17 +49,21 @@
     "imposto-de-renda-servidor-publico",
     "contribuicao-previdenciaria-pss-funpresp"
   ],
-  "relatedTables": ["mpu", "irrf", "pss"],
+  "relatedTables": [
+    "mpu",
+    "irrf",
+    "pss"
+  ],
   "blocks": [
     {
       "type": "paragraph",
-      "text": "A estrutura remuneratória dos servidores efetivos do Poder Judiciário da União combina vencimento básico e Gratificação de Atividade Judiciária (GAJ), além de adicionais e benefícios previstos em lei. Os valores abaixo são consultados diretamente da configuração ativa do poder PJU."
+      "text": "Selecione o cargo e localize a classe e o padrão que constam no contracheque. A soma do vencimento básico e da Gratificação de Atividade Judiciária (GAJ) é uma referência para o cargo efetivo."
     },
     {
       "type": "live_career_table",
       "powerName": "PJU",
       "title": "Remuneração base por cargo e padrão (PJU)",
-      "caption": "Fonte: configuração ativa do poder PJU (power_config)."
+      "caption": "A soma reúne o vencimento básico e a GAJ. Benefícios aparecem separadamente."
     },
     {
       "type": "heading",
@@ -69,8 +81,18 @@
       ]
     },
     {
+      "type": "heading",
+      "level": 2,
+      "id": "conferir-contracheque",
+      "text": "Como conferir seu contracheque"
+    },
+    {
+      "type": "paragraph",
+      "text": "Ao conferir um contracheque antigo, consulte nas leis indicadas a tabela com efeitos financeiros naquele mês. Para entender a diferença entre a soma mostrada aqui e o valor líquido, confira também os adicionais individuais e os descontos da folha."
+    },
+    {
       "type": "legal_basis",
-      "title": "Base legal de referência"
+      "title": "Fontes oficiais"
     },
     {
       "type": "faq",

@@ -3,29 +3,45 @@
   "slug": "irrf",
   "title": "Tabela Progressiva do Imposto de Renda Retido na Fonte (IRRF)",
   "shortTitle": "Tabela IRRF",
-  "description": "Consulte as faixas, alíquotas, parcelas a deduzir, dedução por dependente e vigência ativa do Imposto de Renda na folha.",
+  "description": "Consulte as faixas do imposto mensal, as alíquotas, a parcela a deduzir e a dedução por dependente para conferir a retenção na folha.",
   "seoTitle": "Tabela IRRF Atualizada — Servidor Público | Salário do Servidor",
-  "seoDescription": "Consulte a tabela progressiva do IRRF carregada diretamente da configuração vigente: faixas, alíquotas, parcela a deduzir e dependentes.",
+  "seoDescription": "Consulte as faixas do imposto mensal, as alíquotas, a parcela a deduzir e a dedução por dependente para conferir a retenção na folha.",
   "category": "impostos",
   "readingTimeMinutes": 3,
   "updatedAt": "2026-12-23",
-  "configKeys": ["global.ir_deduction", "global.dependent_deduction"],
+  "configKeys": [
+    "global.ir_deduction",
+    "global.dependent_deduction"
+  ],
   "legalBasis": [
     {
       "act": "Lei nº 11.482/2007 e atualizações legais vigentes",
       "provision": "Art. 1º",
-      "summary": "Institui a tabela progressiva mensal do Imposto sobre a Renda das Pessoas Físicas (IRPF) aplicada à retenção na fonte."
+      "summary": "Institui a tabela progressiva mensal do Imposto sobre a Renda das Pessoas Físicas (IRPF) aplicada à retenção na fonte.",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/lei/l11482.htm"
     },
     {
       "act": "Lei nº 9.250/1995",
       "provision": "Art. 4º",
-      "summary": "Define as deduções admitidas na determinação da base de cálculo mensal do imposto retido na fonte, incluindo dependentes e contribuição previdenciária oficial."
+      "summary": "Define as deduções admitidas na determinação da base de cálculo mensal do imposto retido na fonte, incluindo dependentes e contribuição previdenciária oficial.",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/l9250.htm"
+    },
+    {
+      "act": "Receita Federal — Tributação de 2026",
+      "summary": "Reúne as tabelas de incidência, deduções e redução do imposto para 2026.",
+      "url": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026"
+    },
+    {
+      "act": "Lei nº 15.270/2025",
+      "provision": "Art. 2º",
+      "summary": "Institui a redução do imposto mensal conforme os rendimentos tributáveis e prevê sua aplicação ao décimo terceiro.",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15270.htm"
     }
   ],
   "faq": [
     {
-      "question": "Os valores desta tabela são atualizados automaticamente?",
-      "answer": "Sim. A tabela abaixo é carregada em tempo real da mesma configuração global utilizada pelo motor oficial de cálculo do Salário do Servidor."
+      "question": "A base do imposto é o total bruto do contracheque?",
+      "answer": "A base parte dos rendimentos tributáveis e considera as deduções cabíveis ou o desconto simplificado mensal. Confira a base informada pela fonte pagadora antes de localizar a faixa."
     },
     {
       "question": "Como funciona o cálculo progressivo por faixa?",
@@ -40,17 +56,20 @@
     "imposto-de-renda-servidor-publico",
     "contribuicao-previdenciaria-pss-funpresp"
   ],
-  "relatedTables": ["pss", "pju"],
+  "relatedTables": [
+    "pss",
+    "pju"
+  ],
   "blocks": [
     {
       "type": "paragraph",
-      "text": "Esta página reúne a tabela progressiva mensal do Imposto de Renda Retido na Fonte (IRRF) efetivamente aplicada na simulação da folha do servidor público. Os valores são lidos diretamente da camada global de configuração, garantindo alinhamento total com o motor de cálculo."
+      "text": "A tabela mensal do Imposto de Renda Retido na Fonte (IRRF) se aplica à base de cálculo depois das deduções cabíveis. Confira o período indicado antes de comparar com um contracheque."
     },
     {
       "type": "live_tax_table",
       "table": "irrf",
       "title": "Tabela mensal vigente do IRRF",
-      "caption": "Fonte: configuração global ativa (global_config.ir_deduction)."
+      "caption": "Use a base de cálculo após as deduções para localizar a faixa."
     },
     {
       "type": "heading",
@@ -72,11 +91,11 @@
       "type": "callout",
       "tone": "info",
       "title": "Vigência e histórico",
-      "text": "Ao simular competências anteriores no simulador, o motor seleciona automaticamente a tabela de IRRF compatível com o mês e ano informados."
+      "text": "O resultado da tabela é o imposto antes de eventual redução mensal. Confira as condições da redução nas referências oficiais e use a tabela do período do pagamento ao conferir uma folha antiga."
     },
     {
       "type": "legal_basis",
-      "title": "Base legal de referência"
+      "title": "Fontes oficiais"
     },
     {
       "type": "faq",

@@ -158,7 +158,14 @@ function renderEntryBody(entry, snapshot) {
         case 'legal_basis':
           return entry.legalBasis?.length
             ? `<section><h2>${escapeHtml(block.title ?? 'Base legal')}</h2><ul>${entry.legalBasis
-                .map((r) => `<li><strong>${escapeHtml(r.act)}</strong>: ${escapeHtml(r.summary)}</li>`)
+                .map((r) => {
+                  const act = escapeHtml(r.act);
+                  const title = /^https:\/\//i.test(r.url ?? '')
+                    ? `<a href="${escapeHtml(r.url)}">${act}</a>`
+                    : act;
+                  const provision = r.provision ? ` (${escapeHtml(r.provision)})` : '';
+                  return `<li><strong>${title}${provision}</strong> — ${escapeHtml(r.summary)}</li>`;
+                })
                 .join('')}</ul></section>`
             : '';
         case 'faq':
@@ -241,7 +248,7 @@ export async function prerenderContent({
     injectPageMeta(template, {
       title: 'Guias para Servidores Públicos | Salário do Servidor',
       description:
-        'Artigos explicativos e data-driven sobre IRRF, PSS, Funpresp, salário do PJU, teto constitucional, férias e 13º salário.',
+        'Guias para entender o contracheque, com exemplos e fontes oficiais sobre remuneração, previdência, imposto de renda, férias e décimo terceiro.',
       canonicalUrl: `${SITE_ORIGIN}/guias`,
       ogType: 'website',
       jsonLd: {
@@ -266,7 +273,7 @@ export async function prerenderContent({
     distDir,
     '/tabelas',
     injectPageMeta(template, {
-      title: 'Tabelas Oficiais Atualizadas (IRRF, PSS, PJU, MPU) | Salário do Servidor',
+      title: 'Tabelas de remuneração, IRRF e PSS | Salário do Servidor',
       description:
         'Consulte tabelas progressivas de IRRF, PSS/RPPS, teto RGPS e tabelas remuneratórias de PJU e MPU.',
       canonicalUrl: `${SITE_ORIGIN}/tabelas`,
@@ -276,13 +283,13 @@ export async function prerenderContent({
         '@graph': [
           {
             '@type': 'CollectionPage',
-            name: 'Tabelas Oficiais Atualizadas',
+            name: 'Tabelas de remuneração e descontos',
             url: `${SITE_ORIGIN}/tabelas`,
             inLanguage: 'pt-BR',
           },
         ],
       },
-      bodyHtml: `<main><h1>Tabelas Oficiais Atualizadas</h1><ul>${tables
+      bodyHtml: `<main><h1>Tabelas de remuneração e descontos</h1><ul>${tables
         .map((t) => `<li><a href="/tabelas/${escapeHtml(t.slug)}">${escapeHtml(t.title)}</a></li>`)
         .join('')}</ul></main>`,
     })

@@ -3,23 +3,34 @@
   "slug": "pss",
   "title": "Tabela Progressiva do PSS (Contribuição Previdenciária) e Teto RGPS",
   "shortTitle": "Tabela PSS",
-  "description": "Faixas e alíquotas progressivas da contribuição previdenciária do servidor federal (RPPS/PSS) e teto vigente do RGPS.",
+  "description": "Consulte as faixas de contribuição dos servidores federais vinculados ao regime próprio e o limite máximo dos benefícios do RGPS.",
   "seoTitle": "Tabela PSS e Teto RGPS Atualizados | Salário do Servidor",
-  "seoDescription": "Consulte as faixas e alíquotas progressivas do PSS (RPPS da União) e o teto vigente do RGPS direto da configuração oficial do simulador.",
+  "seoDescription": "Consulte as faixas de contribuição dos servidores federais vinculados ao regime próprio e o limite máximo dos benefícios do RGPS.",
   "category": "previdencia",
   "readingTimeMinutes": 3,
   "updatedAt": "2026-12-23",
-  "configKeys": ["global.pss_tables", "global.rgps_tables"],
+  "configKeys": [
+    "global.pss_tables",
+    "global.rgps_tables"
+  ],
   "legalBasis": [
     {
       "act": "Emenda Constitucional nº 103/2019",
       "provision": "Art. 11",
-      "summary": "Estabelece a sistemática de alíquotas progressivas da contribuição previdenciária dos servidores públicos federais do RPPS."
+      "summary": "Estabelece a sistemática de alíquotas progressivas da contribuição previdenciária dos servidores públicos federais do RPPS.",
+      "url": "https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc103.htm"
     },
     {
       "act": "Lei nº 12.618/2012",
       "provision": "Art. 3º",
-      "summary": "Disciplina o Regime de Previdência Complementar (RPC), limitando a contribuição ao RPPS ao teto do RGPS para servidores submetidos ao novo regime."
+      "summary": "Disciplina o Regime de Previdência Complementar (RPC), limitando a contribuição ao RPPS ao teto do RGPS para servidores submetidos ao novo regime.",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12618.htm"
+    },
+    {
+      "act": "Portaria Interministerial MPS/MF nº 13/2026",
+      "provision": "Arts. 2º e 10 e Anexo III",
+      "summary": "Publica o teto do RGPS e as faixas da contribuição dos servidores federais para 2026.",
+      "url": "https://www.gov.br/previdencia/pt-br/assuntos/rpps/legislacao-dos-rpps/arquivos/2025/PortariaInterministerialMPSMF13de9dejaneirode2026.pdf"
     }
   ],
   "faq": [
@@ -32,25 +43,28 @@
       "answer": "Para servidores vinculados ao Regime de Previdência Complementar (Funpresp), a contribuição obrigatória ao RPPS fica limitada ao teto do RGPS. Valores excedentes podem integrar a base da previdência complementar conforme opção."
     },
     {
-      "question": "Os dados desta tabela são mantidos em sincronia com o simulador?",
-      "answer": "Sim. Esta tabela consulta diretamente a camada global ativa do banco de configuração, a mesma usada pelo motor oficial de cálculo."
+      "question": "O teto do RGPS é o valor máximo do desconto de PSS?",
+      "answer": "É um limite de referência para a base de contribuição nos vínculos sujeitos ao teto. O desconto resulta da aplicação das alíquotas progressivas sobre essa base."
     }
   ],
   "relatedGuides": [
     "contribuicao-previdenciaria-pss-funpresp",
     "imposto-de-renda-servidor-publico"
   ],
-  "relatedTables": ["irrf", "pju"],
+  "relatedTables": [
+    "irrf",
+    "pju"
+  ],
   "blocks": [
     {
       "type": "paragraph",
-      "text": "Após a Reforma da Previdência, a contribuição previdenciária dos servidores públicos federais (PSS/RPPS) passou a ser calculada com alíquotas progressivas por faixa salarial. Abaixo estão exibidas as faixas e o teto do RGPS carregados diretamente da configuração global ativa."
+      "text": "Esta tabela mostra as faixas do PSS para servidores federais ativos vinculados ao regime próprio e o teto do Regime Geral de Previdência Social (RGPS). Confira o regime e a base de contribuição no contracheque."
     },
     {
       "type": "live_tax_table",
       "table": "pss",
       "title": "Faixas progressivas vigentes do PSS",
-      "caption": "Fonte: configuração global ativa (global_config.pss_tables e rgps_tables)."
+      "caption": "Cada alíquota se aplica à parcela da base que pertence à respectiva faixa."
     },
     {
       "type": "heading",
@@ -72,8 +86,18 @@
       "text": "O valor efetivamente descontado de PSS e a parcela dedutível da previdência complementar reduzem a base de cálculo mensal do IRRF."
     },
     {
+      "type": "heading",
+      "level": 2,
+      "id": "conferir-contracheque",
+      "text": "Como conferir seu contracheque"
+    },
+    {
+      "type": "paragraph",
+      "text": "Se a base ultrapassa o teto do RGPS, confirme se esse limite se aplica ao seu vínculo. A sujeição ao teto no regime próprio e a adesão a um plano de previdência complementar são informações distintas."
+    },
+    {
       "type": "legal_basis",
-      "title": "Base legal de referência"
+      "title": "Fontes oficiais"
     },
     {
       "type": "faq",

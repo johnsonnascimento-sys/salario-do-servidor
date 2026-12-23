@@ -3,29 +3,45 @@
   "slug": "teto-constitucional-abate-teto",
   "title": "Teto Constitucional e Abate-Teto: como funciona o corte em folha",
   "shortTitle": "Teto e Abate-Teto",
-  "description": "Entenda qual é a referência do teto remuneratório federal, quais parcelas entram no cálculo e o que fica excluído do abate-teto.",
+  "description": "Veja o que significa o desconto de abate-teto e quais informações procurar para conferir o limite remuneratório aplicado na folha.",
   "seoTitle": "Teto Constitucional e Abate-Teto | Salário do Servidor",
-  "seoDescription": "Entenda como é apurado o teto constitucional e o abate-teto no serviço público: parcelas incluídas, exceções e efeitos sobre impostos.",
+  "seoDescription": "Veja o que significa o desconto de abate-teto e quais informações procurar para conferir o limite remuneratório aplicado na folha.",
   "category": "remuneracao",
   "readingTimeMinutes": 5,
   "updatedAt": "2026-12-23",
-  "configKeys": ["global.constitutional_ceiling_reference", "power.PJU.abate_teto_rules"],
+  "configKeys": [
+    "global.constitutional_ceiling_reference",
+    "power.PJU.abate_teto_rules"
+  ],
   "legalBasis": [
     {
       "act": "Constituição Federal de 1988",
-      "provision": "Art. 37, XI",
-      "summary": "Fixa o limite remuneratório constitucional do serviço público tendo como teto geral o subsídio mensal dos Ministros do STF."
+      "provision": "Art. 37, XI e § 11",
+      "summary": "Fixa o limite remuneratório constitucional do serviço público tendo como teto geral o subsídio mensal dos Ministros do STF.",
+      "url": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm"
     },
     {
-      "act": "Resolução CNJ nº 13/2006 e atos normativos correlatos",
-      "provision": "Arts. 5º e 8º",
-      "summary": "Discrimina as verbas remuneratórias submetidas ao teto e as parcelas de caráter indenizatório excluídas da apuração."
+      "act": "Resolução CNJ nº 14/2006",
+      "provision": "Arts. 1º a 4º",
+      "summary": "Trata da aplicação do teto aos servidores do Judiciário e do enquadramento das parcelas.",
+      "url": "https://atos.cnj.jus.br/atos/detalhar/178"
+    },
+    {
+      "act": "Lei nº 14.520/2023",
+      "provision": "Art. 1º",
+      "summary": "Fixa o subsídio dos ministros do STF e as datas de efeitos financeiros.",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14520.htm"
+    },
+    {
+      "act": "STF — Tema 639",
+      "summary": "Trata da ordem de aplicação do teto e das retenções obrigatórias.",
+      "url": "https://portal.stf.jus.br/jurisprudenciaRepercussao/tema.asp?num=639"
     }
   ],
   "faq": [
     {
       "question": "Verbas indenizatórias entram no abate-teto?",
-      "answer": "Em regra, não. Parcelas de natureza indenizatória — como auxílio-alimentação, diárias e indenização de transporte — ficam fora do limite do teto constitucional."
+      "answer": "A exclusão depende do enquadramento da parcela. Para servidores do Judiciário, consulte o art. 4º da Resolução CNJ nº 14/2006 junto com a Constituição."
     },
     {
       "question": "O abate-teto reduz a base de cálculo do Imposto de Renda?",
@@ -40,37 +56,50 @@
     "como-e-calculado-salario-pju",
     "imposto-de-renda-servidor-publico"
   ],
-  "relatedTables": ["pju", "irrf"],
+  "relatedTables": [
+    "pju",
+    "irrf"
+  ],
   "blocks": [
     {
       "type": "paragraph",
-      "text": "O teto constitucional estabelece um limite máximo para a remuneração percebida por servidores públicos em uma mesma competência. Quando a soma das parcelas sujeitas ao limite ultrapassa essa referência, aplica-se a retenção denominada abate-teto."
+      "text": "Se o contracheque traz a linha de abate-teto, confira o limite aplicável ao vínculo naquele mês e quais parcelas a folha considerou. O desconto corresponde ao excesso da soma sujeita ao limite."
     },
     {
       "type": "heading",
       "level": 2,
       "id": "como-e-apurado",
-      "text": "1. Como o sistema apura o abate-teto"
+      "text": "Como conferir o abate-teto na folha"
     },
     {
       "type": "list",
       "ordered": true,
       "items": [
-        "Identifica a referência constitucional vigente na competência selecionada.",
-        "Agrupa as rubricas de caráter remuneratório que sofrem incidência do teto (como vencimento, gratificações e vantagens pessoais).",
-        "Separa as verbas indenizatórias e exceções previstas em norma, que não sofrem corte.",
-        "Caso a soma sujeita ao limite ultrapasse o teto aplicável, gera a rubrica de desconto de abate-teto pelo valor excedente."
+        "Confira o teto aplicável ao seu vínculo no mês da folha.",
+        "Identifique as parcelas que a norma do órgão inclui na apuração.",
+        "Confira se as parcelas com apuração própria ou excluídas foram tratadas conforme a norma.",
+        "Compare o valor que ultrapassa o limite com a linha de abate-teto."
       ]
     },
     {
       "type": "callout",
       "tone": "info",
-      "title": "Férias e 13º salário são apurados com cuidado próprio",
-      "text": "Parcelas eventuais como substituição de função, gratificação natalina e terço constitucional de férias possuem regras próprias de composição na apuração do limite."
+      "title": "Férias e décimo terceiro podem ter apuração própria",
+      "text": "No Judiciário, consulte a Resolução CNJ nº 14/2006 para conferir o tratamento dessas parcelas e das verbas que aparecem apenas em alguns meses."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "conferir-contracheque",
+      "text": "Como conferir seu contracheque"
+    },
+    {
+      "type": "paragraph",
+      "text": "Um contracheque pode mostrar total bruto acima do teto sem que todo esse valor esteja sujeito ao corte. Confira a natureza das parcelas e, se houver uma diferença, solicite ao órgão pagador a memória da apuração."
     },
     {
       "type": "legal_basis",
-      "title": "Base legal de referência"
+      "title": "Fontes oficiais"
     },
     {
       "type": "faq",

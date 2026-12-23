@@ -3,9 +3,9 @@
   "slug": "mpu",
   "title": "Tabela Salarial do MPU (Ministério Público da União)",
   "shortTitle": "Tabela MPU",
-  "description": "Consulte vencimento básico, gratificação de atividade (GAMPU), remuneração por padrão e benefícios vigentes do MPU.",
+  "description": "Consulte o vencimento básico, a Gratificação de Atividade do Ministério Público da União e os benefícios de referência das carreiras do MPU.",
   "seoTitle": "Tabela Salarial MPU Atualizada | Salário do Servidor",
-  "seoDescription": "Consulte a tabela remuneratória do Ministério Público da União (Analista e Técnico) e benefícios vigentes direto da configuração oficial.",
+  "seoDescription": "Consulte o vencimento básico, a Gratificação de Atividade do Ministério Público da União e os benefícios de referência das carreiras do MPU.",
   "category": "carreiras",
   "readingTimeMinutes": 4,
   "updatedAt": "2026-12-23",
@@ -18,18 +18,26 @@
     {
       "act": "Lei nº 13.316/2016",
       "provision": "Arts. 11 a 13",
-      "summary": "Dispõe sobre as carreiras dos servidores do Ministério Público da União e sua estrutura remuneratória."
+      "summary": "Dispõe sobre as carreiras dos servidores do Ministério Público da União e sua estrutura remuneratória.",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/lei/l13316.htm"
     },
     {
       "act": "Lei nº 14.524/2023",
       "provision": "Anexos",
-      "summary": "Dispõe sobre o reajuste escalonado das tabelas remuneratórias das carreiras do Ministério Público da União."
+      "summary": "Dispõe sobre o reajuste escalonado das tabelas remuneratórias das carreiras do Ministério Público da União.",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14524.htm"
+    },
+    {
+      "act": "Lei nº 15.373/2026",
+      "provision": "Art. 1º",
+      "summary": "Reajusta os vencimentos básicos das carreiras do MPU e do CNMP e estabelece datas para os efeitos financeiros.",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15373.htm"
     }
   ],
   "faq": [
     {
-      "question": "Os valores exibidos vêm da mesma base do simulador do MPU?",
-      "answer": "Sim. A tabela abaixo é montada automaticamente a partir de power_config para o poder MPU, mantendo total consistência com o motor oficial de cálculo."
+      "question": "Como uso a tabela para conferir meu contracheque?",
+      "answer": "Compare primeiro o vencimento básico e a GAMPU com as linhas correspondentes da folha. Se houver função comissionada, adicionais ou benefícios, confira esses créditos separadamente."
     },
     {
       "question": "Como incluir adicionais específicos no cálculo?",
@@ -40,17 +48,21 @@
     "imposto-de-renda-servidor-publico",
     "contribuicao-previdenciaria-pss-funpresp"
   ],
-  "relatedTables": ["pju", "irrf", "pss"],
+  "relatedTables": [
+    "pju",
+    "irrf",
+    "pss"
+  ],
   "blocks": [
     {
       "type": "paragraph",
-      "text": "As carreiras do Ministério Público da União (MPU) possuem estrutura remuneratória própria composta por vencimento básico, gratificação de atividade e benefícios vigentes. Consulte abaixo os valores lidos diretamente da configuração ativa."
+      "text": "Localize o cargo, a classe e o padrão do contracheque para conferir o vencimento básico e a Gratificação de Atividade do Ministério Público da União (GAMPU)."
     },
     {
       "type": "live_career_table",
       "powerName": "MPU",
       "title": "Remuneração base por cargo e padrão (MPU)",
-      "caption": "Fonte: configuração ativa do poder MPU (power_config)."
+      "caption": "A soma reúne o vencimento básico e a GAMPU. Benefícios aparecem separadamente."
     },
     {
       "type": "callout",
@@ -59,8 +71,18 @@
       "text": "Particularidades de cada ramo do Ministério Público da União são tratadas como overrides em org_config dentro do simulador."
     },
     {
+      "type": "heading",
+      "level": 2,
+      "id": "conferir-contracheque",
+      "text": "Como conferir seu contracheque"
+    },
+    {
+      "type": "paragraph",
+      "text": "Se o valor do contracheque divergir, confirme o padrão funcional e o mês de referência. Os reajustes têm datas próprias de efeitos financeiros, indicadas nas leis ao final da página."
+    },
+    {
       "type": "legal_basis",
-      "title": "Base legal de referência"
+      "title": "Fontes oficiais"
     },
     {
       "type": "faq",

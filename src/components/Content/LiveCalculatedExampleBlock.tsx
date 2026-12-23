@@ -64,7 +64,7 @@ export const LiveCalculatedExampleBlock: React.FC<LiveCalculatedExampleBlockProp
           calculatorState,
         });
       } catch {
-        if (active) setError('Não foi possível executar este exemplo ao vivo no momento.');
+        if (active) setError('Não foi possível mostrar este exemplo no momento.');
       } finally {
         if (active) setLoading(false);
       }
@@ -117,7 +117,7 @@ export const LiveCalculatedExampleBlock: React.FC<LiveCalculatedExampleBlockProp
         <div>
           <span className="inline-flex items-center gap-1.5 text-caption font-bold uppercase tracking-wider text-primary-700 dark:text-primary-300">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            Calculado ao vivo pelo motor oficial
+            Exemplo de contracheque
           </span>
           <h3 className="mt-1 text-h4 font-extrabold text-brand-ink dark:text-white">{scenario.title}</h3>
           <p className="mt-1 text-body-sm text-neutral-600 dark:text-neutral-400">{scenario.subtitle}</p>
@@ -145,7 +145,7 @@ export const LiveCalculatedExampleBlock: React.FC<LiveCalculatedExampleBlockProp
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-primary-100 bg-white/70 px-5 py-4 dark:border-neutral-800 dark:bg-neutral-950/40">
         <p className="text-caption text-neutral-500 dark:text-neutral-400">
-          Simulação informativa baseada na configuração vigente. Personalize AQ, FC/CJ e dependentes no simulador.
+          Use o simulador para informar seus adicionais, sua função e seus dependentes.
         </p>
         <Link
           to={`/simulador/${scenario.orgSlug}`}

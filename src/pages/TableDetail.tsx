@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, BookOpen, Database } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen } from 'lucide-react';
 import { getRelatedGuides, getRelatedTables, getTableBySlug } from '../content/registry';
 import { CONTENT_CATEGORY_LABELS } from '../content/types';
 import { ContentBlockRenderer } from '../components/Content/ContentBlockRenderer';
@@ -30,7 +30,7 @@ export default function TableDetail() {
     title: table ? table.seoTitle : 'Tabela não encontrada | Salário do Servidor',
     description: table
       ? table.seoDescription
-      : 'A tabela solicitada não foi encontrada. Consulte todas as tabelas oficiais atualizadas.',
+      : 'A tabela solicitada não foi encontrada. Consulte todas as tabelas disponíveis.',
     path: table ? `/tabelas/${table.slug}` : '/tabelas',
     schemaKind: table ? 'Dataset' : 'WebPage',
     publishedOrUpdated: table?.updatedAt,
@@ -76,10 +76,6 @@ export default function TableDetail() {
             <span className="rounded-full bg-white/10 px-3 py-1 text-caption font-bold text-primary-300">
               {CONTENT_CATEGORY_LABELS[table.category]}
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-primary-500/20 px-3 py-1 text-caption font-semibold text-primary-200">
-              <Database className="h-3.5 w-3.5" aria-hidden="true" />
-              Dados carregados do banco
-            </span>
           </div>
 
           <h1 className="mt-4 text-display-sm font-extrabold tracking-tight sm:text-display-md">
@@ -87,7 +83,7 @@ export default function TableDetail() {
           </h1>
           <p className="mt-4 max-w-3xl text-body-lg text-neutral-300">{table.description}</p>
           <p className="mt-4 text-caption text-neutral-400">
-            Revisado em {formatValidityDate(table.updatedAt)} · Chaves monitoradas: {table.configKeys.join(', ')}
+            Revisado em {formatValidityDate(table.updatedAt)}
           </p>
         </div>
       </section>

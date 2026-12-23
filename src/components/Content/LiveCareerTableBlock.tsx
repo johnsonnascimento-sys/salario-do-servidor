@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertCircle, Database } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { configService } from '../../services/config/ConfigService';
 import type { PowerConfig } from '../../services/config/types';
 import { formatBRL, formatPercentRate, pickLatestRecordKey } from './formatters';
@@ -143,10 +143,6 @@ export const LiveCareerTableBlock: React.FC<LiveCareerTableBlockProps> = ({
             {gratRate > 0 ? ` · ${gratLabel}: ${formatPercentRate(gratRate)}` : ''}
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-50 px-3 py-1 text-caption font-semibold text-primary-800 dark:bg-primary-900/30 dark:text-primary-300">
-          <Database className="h-3.5 w-3.5" aria-hidden="true" />
-          Dados vivos
-        </span>
       </div>
 
       {cargos.length > 1 && (
