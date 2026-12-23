@@ -20,7 +20,10 @@ export interface ComparisonPremises {
 export interface ComparisonOptions {
   cargos: Array<{ value: string; label: string }>;
   padroes: string[];
+  /** Vencimento básico de cada padrão do cargo selecionado, na competência. */
+  padraoValues: Record<string, number>;
   funcoes: string[];
+  funcaoValues: Record<string, number>;
   noFunctionCode: string;
   noFunctionLabel: string;
 }
@@ -64,7 +67,9 @@ export function resolveComparisonSelection(
         label: config.careerCatalog?.cargoLabels?.[value] ?? value.toUpperCase(),
       })),
       padroes,
+      padraoValues: tables.salario[cargo] ?? {},
       funcoes,
+      funcaoValues: tables.funcoes,
       noFunctionCode,
       noFunctionLabel: config.careerCatalog?.noFunctionLabel ?? 'Sem função',
     },

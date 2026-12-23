@@ -1,6 +1,7 @@
 import React, { useId } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, X } from 'lucide-react';
+import { formatCurrency } from '../../utils/calculations';
 import type { CalculatorState, PublicOrgCatalogItem } from '../../types';
 import type { ComparisonOptions, ComparisonSelection } from '../../services/compare/careerComparison';
 
@@ -58,13 +59,13 @@ export const CompareColumnPicker: React.FC<CompareColumnPickerProps> = ({
 
       <label htmlFor={`${id}-padrao`} className={`${LABEL} mt-3`}>Classe/Padrão</label>
       <select id={`${id}-padrao`} className={FIELD} disabled={!options} value={selection?.padrao ?? ''} onChange={(e) => onChange({ padrao: e.target.value })}>
-        {options?.padroes.map((padrao) => <option key={padrao} value={padrao}>{padrao}</option>)}
+        {options?.padroes.map((padrao) => <option key={padrao} value={padrao}>{padrao} - {formatCurrency(options.padraoValues[padrao])}</option>)}
       </select>
 
       <label htmlFor={`${id}-funcao`} className={`${LABEL} mt-3`}>Função ou cargo em comissão</label>
       <select id={`${id}-funcao`} className={FIELD} disabled={!options} value={selection?.funcao ?? ''} onChange={(e) => onChange({ funcao: e.target.value })}>
         {options && <option value={options.noFunctionCode}>{options.noFunctionLabel}</option>}
-        {options?.funcoes.map((funcao) => <option key={funcao} value={funcao}>{funcao.toUpperCase()}</option>)}
+        {options?.funcoes.map((funcao) => <option key={funcao} value={funcao}>{funcao.toUpperCase()} - {formatCurrency(options.funcaoValues[funcao])}</option>)}
       </select>
 
       {simulatorState && (

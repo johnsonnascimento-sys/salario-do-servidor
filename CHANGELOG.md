@@ -10,6 +10,7 @@
 - Novo item **Comparar** no menu: até três opções lado a lado, do mesmo órgão ou de órgãos diferentes (órgãos ativos ou beta), com órgão, cargo, classe/padrão e função.
 - Valores apurados pelo `AgencyCalculationEngine` com a configuração vigente de cada órgão; regime previdenciário e dependentes valem para todas as colunas. Nenhuma regra ou valor oficial foi alterado.
 - Cada opção tem o botão **Abrir no simulador**, que leva cargo, classe/padrão, função, regime previdenciário e dependentes para `/simulador/:slug`.
+- As listas de classe/padrão e de função mostram o valor de cada item na competência, como no simulador.
 - Teste: `npm run test:compare`.
 
 ## Hub de Guias e Tabelas Data-Driven (`/guias` e `/tabelas`) com SSG/SEO — 23/12/2026

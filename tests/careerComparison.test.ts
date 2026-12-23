@@ -31,6 +31,8 @@ const { options, selection } = resolveComparisonSelection(config, { cargo: 'x', 
 assert.deepEqual(selection, { cargo: 'analista', padrao: 'A1', funcao: options.noFunctionCode });
 assert.deepEqual(options.padroes, ['A1', 'C13']);
 assert.deepEqual(options.funcoes, ['fc1']);
+assert.deepEqual(options.padraoValues, { A1: 10000, C13: 15000 });
+assert.equal(options.funcaoValues.fc1, 1000);
 
 const analista = await calculateComparison('exemplo', config, selection, premises, today);
 assert.ok(analista);
