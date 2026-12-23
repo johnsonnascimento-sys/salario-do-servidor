@@ -28,7 +28,8 @@ const MONTH_LABELS = [
 export function buildExampleCalculatorState(
   scenario: LiveExampleScenario,
   courtConfig: CourtConfig,
-  today: string = brazilianDate()
+  today: string = brazilianDate(),
+  periodOverride?: number
 ): CalculatorState {
   const [todayYearStr, todayMonthStr] = today.split('-');
   const todayYear = Number(todayYearStr) || INITIAL_STATE.anoRef;
@@ -57,9 +58,11 @@ export function buildExampleCalculatorState(
     )
     .map((entry) => entry.period);
   const latestPeriod =
-    validPeriods.length > 0
-      ? Math.max(...validPeriods)
-      : (pickPeriodFromScheduleByReference(schedule, referenceYear, referenceMonth) ?? 0);
+    periodOverride !== undefined
+      ? periodOverride
+      : validPeriods.length > 0
+        ? Math.max(...validPeriods)
+        : (pickPeriodFromScheduleByReference(schedule, referenceYear, referenceMonth) ?? 0);
 
   const pssKeys = Object.keys(courtConfig.historico_pss ?? {});
   const tabelaPSS =
