@@ -2,6 +2,7 @@ import { resolvePensionUrp, validateLinkedPensionSalary } from '../../services/a
 import { toReferenceMonthIndex } from './referenceDateUtils';
 import React, { useEffect, useState } from 'react';
 import { CalculatorCardHeading } from './CalculatorCardHeading';
+import { HelpContentLinks } from './HelpContentLinks';
 import { PensionRegimeSelect, pensionRegimeGroup } from './PensionRegimeSelect';
 import type { PensionContext } from '../../services/agency/engine/modules/pensionContext';
 import { PensionParticipationSelect } from './PensionParticipationSelect';
@@ -259,6 +260,7 @@ export const DynamicPayrollTaxSection: React.FC<DynamicPayrollTaxSectionProps> =
                     <a className="underline" href="https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12618.htm" target="_blank" rel="noreferrer">Lei nº 12.618/2012, arts. 1º e 3º</a>{' · '}
                     <a className="underline" href="https://www.funprespjud.com.br/wp-content/uploads/2022/02/portaria_559_11-10-2013_dou_14102013.pdf" target="_blank" rel="noreferrer">Portaria Previc nº 559/2013, publicada em 14/10/2013</a>
                 </p>
+                <HelpContentLinks guides={['contribuicao-previdenciaria-pss-funpresp']} tables={['pss']} />
             </>}}>
                 <h5 id={`${fieldId}-regime-titulo`} className="text-h5 font-bold tracking-tight text-brand-ink dark:text-white">Regime previdenciário</h5>
             </CalculatorCardHeading>
@@ -271,6 +273,7 @@ export const DynamicPayrollTaxSection: React.FC<DynamicPayrollTaxSectionProps> =
                 <p>O abono de permanência é devido ao servidor que já cumpriu os requisitos para aposentadoria voluntária e opta por permanecer em atividade. Nesta simulação, o valor corresponde à contribuição previdenciária (PSS) e é lançado como crédito na competência.</p>
                 <p>Fundamento constitucional: art. 40, § 19, da Constituição Federal, conforme a regra de aposentadoria aplicável ao servidor. Para servidores que preencheram os requisitos até a entrada em vigor da EC nº 103/2019, aplica-se também o art. 3º, § 3º, da emenda, que preserva os critérios anteriores, inclusive o abono de permanência.</p>
                 <p><a className="underline" href="https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm#art40" target="_blank" rel="noreferrer">Constituição Federal, art. 40, § 19</a>{' · '}<a className="underline" href="https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc103.htm" target="_blank" rel="noreferrer">Emenda Constitucional nº 103/2019, art. 3º, § 3º</a></p>
+                <HelpContentLinks guides={['contribuicao-previdenciaria-pss-funpresp']} tables={['pss']} />
             </>}}>
                 <h5 id={`${fieldId}-abono-titulo`} className="text-h5 font-bold tracking-tight text-brand-ink dark:text-white">Abono de permanência</h5>
             </CalculatorCardHeading>
@@ -306,6 +309,7 @@ export const DynamicPayrollTaxSection: React.FC<DynamicPayrollTaxSectionProps> =
                     <a className="underline" href="https://www.funprespjud.com.br/wp-content/uploads/2021/09/Plano-de-Beneficios-FunprespJud_2018.pdf" target="_blank" rel="noreferrer">Regulamento do plano JusMP-Prev</a>{' · '}
                     <a className="underline" href="https://www.funprespjud.com.br/adesao/" target="_blank" rel="noreferrer">Informações de adesão e contribuição</a>
                 </p>
+                <HelpContentLinks guides={['contribuicao-previdenciaria-pss-funpresp']} tables={['pss']} />
             </>}}>
                 <h5 id={`${fieldId}-funpresp-title`} className="text-h5 font-bold tracking-tight text-brand-ink dark:text-white">Funpresp-Jud</h5>
             </CalculatorCardHeading>
@@ -455,6 +459,7 @@ export const DynamicPayrollTaxSection: React.FC<DynamicPayrollTaxSectionProps> =
                     <a className="underline" href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/decreto/d9580.htm" target="_blank" rel="noreferrer">Decreto nº 9.580/2018 (RIR/2018), arts. 71 e 90</a>{' · '}
                     <a className="underline" href="https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/57670" target="_blank" rel="noreferrer">IN RFB nº 1.500/2014, arts. 52 e 90</a>
                 </p>
+                <HelpContentLinks guides={['imposto-de-renda-servidor-publico']} tables={['irrf']} />
             </>}}>
                 <h5 id={`${fieldId}-dependentes-titulo`} className="text-h5 font-bold tracking-tight text-brand-ink dark:text-white">Dependentes para IR</h5>
             </CalculatorCardHeading>

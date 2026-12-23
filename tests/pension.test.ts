@@ -4,6 +4,7 @@ import { INITIAL_STATE, type CourtConfig } from '../src/types';
 import { mapStateToAgencyParams } from '../src/services/agency/adapters/stateToParams';
 import { AgencyCalculationEngine } from '../src/services/agency/engine/AgencyCalculationEngine';
 import { buildComplementaryBase, calculateComplementaryPension, calculatePensionRetroactives } from '../src/services/agency/engine/modules/pensionCalculations';
+import { getEffectiveBasicSalary, resolveSecondaryGratificationForParams } from '../src/services/agency/engine/modules/baseCalculations';
 import { calculatePssBreakdown } from '../src/core/calculations/taxUtils';
 import { calculateCareerIncomeTax } from '../src/services/agency/engine/payrollIncomeTax';
 import type { IAgencyCalculationParams } from '../src/services/agency/engine/types';
@@ -386,6 +387,55 @@ test('calculatePssBreakdown e calculateComplementaryPension expõem alíquota ef
     const thirteenthMemory = calculateComplementaryPension(p13, 16040.88, 16040.88, '13');
     assert.equal(thirteenthMemory.faixasRpps?.length, 6);
     assert.equal(thirteenthMemory.contribuicaoRpps, 2115.6);
+});
+
+test('PSS usa fronteiras contínuas com mínimos inclusivos e última faixa aberta do cadastro', () => {
+    const table = {
+        teto_rgps: 8475.55,
+        faixas: [
+            { min: 0, max: 1621, rate: 0.075 },
+            { min: 1621.01, max: 2902.84, rate: 0.09 },
+            { min: 2902.85, max: 4354.27, rate: 0.12 },
+            { min: 4354.28, max: 8475.55, rate: 0.14 },
+            { min: 8475.56, max: 14514.30, rate: 0.145 },
+            { min: 14514.31, max: 29028.57, rate: 0.165 },
+            { min: 29028.58, max: 56605.73, rate: 0.19 },
+            { min: 56605.74, max: 999999999, rate: 0.22 },
+        ],
+    };
+    const cfg = configuration();
+    cfg.historico_pss['2026'] = table;
+    const p = parameters({ agencyConfig: cfg, regimePrev: 'antigo', tabelaPSS: '2026', funprespParticipacao: 'nao' });
+    assert.equal(calculateComplementaryPension(p, 16040.88, 16040.88, 'mensal').contribuicaoRpps, 2115.60);
+    assert.equal(calculateComplementaryPension(p, 16040.88, 16040.88, '13').contribuicaoRpps, 2115.60);
+    assert.equal(Math.round(calculatePssBreakdown(8475.55, table).total * 100), 98809);
+    assert.ok(Math.abs(calculatePssBreakdown(1621.01, table).brackets[1].parcela - 0.01) < 1e-9);
+    assert.equal(calculatePssBreakdown(56605.74, table).brackets.at(-1)?.min, 56605.73);
+    assert.equal(calculatePssBreakdown(1_000_000_000, table).brackets.at(-1)?.max, Infinity);
+});
+
+test('vencimento reajustado e GAJ fecham em centavos para Técnico A2', () => {
+    const cfg = configuration();
+    cfg.bases.salario = { tecnico: { A2: 3885.06 } };
+    cfg.adjustment_schedule = [{ period: 2, percentage: 0.08 }];
+    cfg.payrollRules = { ...cfg.payrollRules, gajRate: 1.4 } as CourtConfig['payrollRules'];
+    const p = parameters({ agencyConfig: cfg, cargo: 'tecnico', padrao: 'A2', periodo: 2 });
+    const basic = getEffectiveBasicSalary(2, cfg, 'tecnico', 'A2');
+    assert.equal(basic, 4195.86);
+    assert.equal(resolveSecondaryGratificationForParams(p, basic, cfg).amount, 5874.20);
+
+    const explicit = (roundBaseBeforeGratification: boolean): CourtConfig => ({
+        ...cfg,
+        remunerationModel: { type: 'activity_gratification', activityGratificationRate: 1.4, roundBaseBeforeGratification },
+    });
+    const mpu = explicit(true);
+    const mpuBasic = getEffectiveBasicSalary(2, mpu, 'tecnico', 'A2');
+    assert.equal(mpuBasic, basic);
+    assert.equal(resolveSecondaryGratificationForParams(p, mpuBasic, mpu).amount, 5874.20);
+    const legacy = explicit(false);
+    const unrounded = getEffectiveBasicSalary(2, legacy, 'tecnico', 'A2');
+    assert.equal(unrounded, 3885.06 * 1.08);
+    assert.equal(resolveSecondaryGratificationForParams(p, unrounded, legacy).amount, unrounded * 1.4);
 });
 
 test('calculateCareerIncomeTax expõe faixa, parcela a deduzir e redutor da Lei 15.270/2025', () => {

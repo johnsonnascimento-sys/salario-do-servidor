@@ -149,7 +149,10 @@ test('Dados principais controla PSS sobre FC/CJ e explica a configuração separ
     act(() => help.props.onClick());
     const note = tree.root.findByProps({ role: 'note' });
     assert.match(note.findAllByType('p').map(p => p.children.join('')).join(' '), /Funpresp-Jud.*Previdência e abono/);
-    assert.match(note.findByType('a').children.join(''), /Lei nº 11\.416\/2006/);
+    const links = note.findAllByType('a');
+    assert.equal(links.some(link => /Lei nº 11\.416\/2006/.test(link.children.join(''))), true);
+    assert.equal(links.some(link => link.props.href === '/guias/como-e-calculado-salario-pju'), true);
+    assert.equal(links.some(link => link.props.href.startsWith('/tabelas/')), false);
     tree.unmount();
 });
 

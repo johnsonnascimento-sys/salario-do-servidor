@@ -11,6 +11,27 @@
 - **Competências afetadas:** `02/2025` em diante (disponibilidade e diárias de Auxiliar Judiciário), `07/2027` e `07/2028` (promulgação das duas parcelas de +8% para vencimentos básicos, CJs e FCs).
 - **Seed, catálogo normativo e testes:** corrigidos os valores de `auxiliar` em `supabase/seeds/001_seed_pju_data.sql`, atualizado o registro da Lei nº 15.293/2025 em `public.normative_acts` (`/admin/normas`) e adicionada cobertura em `tests/pjuAuxiliarAndVeto45.test.ts`.
 
+## Conferência das tabelas públicas e da folha — 23/12/2026
+
+- IRRF desde janeiro de 2026 com limite inclusivo na faixa final conforme a Receita Federal. A apuração da folha já usava o limite correto.
+- PSS com transições contínuas quando o cadastro informa mínimos inclusivos e faixa final aberta, conforme o art. 11 da EC nº 103/2019 e o Anexo III da Portaria MPS/MF nº 13/2026. A normalização também se aplica às versões históricas que utilizem a mesma representação.
+- Vencimentos e gratificações de atividade apresentados em centavos antes de somar. Os perfis legados com alíquota de atividade configurada seguem a mesma precisão na folha, preservando a opção explícita do perfil e o arredondamento já configurado de FC/CJ. Conferência de julho/2026 pelas Leis nº 15.293/2025 e nº 15.373/2026, arts. 1º e Anexos I, e pelos arts. 13 das Leis nº 11.416/2006 e nº 13.316/2016.
+- A consulta pública exclui reajustes futuros, projetados e vetados e apresenta a data dos vencimentos e as referências de vigência dos benefícios.
+
+## Comparador de cargos (`/comparar`) — 23/12/2026
+
+- Novo item **Comparar** no menu: até três opções lado a lado, do mesmo órgão ou de órgãos diferentes (órgãos ativos ou beta), com órgão, cargo, classe/padrão e função.
+- Valores apurados pelo `AgencyCalculationEngine` com a configuração vigente de cada órgão; regime previdenciário e dependentes valem para todas as colunas. Nenhuma regra ou valor oficial foi alterado.
+- Cada opção tem o botão **Abrir no simulador**, que leva cargo, classe/padrão, função, regime previdenciário e dependentes para `/simulador/:slug`.
+- As listas de classe/padrão e de função mostram o valor de cada item na competência, como no simulador.
+- Seletor **Vigência da tabela salarial** com os reajustes futuros cadastrados; parcelas ainda não promulgadas são sinalizadas na coluna.
+- Teste: `npm run test:compare`.
+
+## MPU: rejeição do Veto nº 17/2026 — 23/12/2026
+
+- Migração `20261223220000_mpu_veto17_rejected_pending_promulgation`: as parcelas de 8% de 07/2027 e 07/2028 (Lei nº 15.373/2026, art. 1º, II e III) passam de vetadas para previstas, aguardando promulgação (veto rejeitado em 17/12/2026). Competências atuais não mudam; a partir de 07/2027 o simulador as aplica como projeção. Ficha do veto atualizada em `/admin/normas`.
+- **A fazer:** marcar como promulgadas quando a promulgação for publicada, antes de 07/2027, e conferir os valores nominais de CC/FC dos perfis de vínculo externo.
+
 ## Hub de Guias e Tabelas Data-Driven (`/guias` e `/tabelas`) com SSG/SEO — 23/12/2026
 
 - **Arquitetura data-driven versionada em Git (`src/content/`):**

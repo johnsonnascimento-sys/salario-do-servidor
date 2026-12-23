@@ -22,8 +22,8 @@
     },
     {
       "act": "Lei nº 12.618/2012",
-      "provision": "Art. 3º",
-      "summary": "Disciplina o Regime de Previdência Complementar (RPC), limitando a contribuição ao RPPS ao teto do RGPS para servidores submetidos ao novo regime.",
+      "provision": "Arts. 3º e 16",
+      "summary": "Define quem está sujeito ao teto dos benefícios do RPPS, independentemente da adesão ao plano complementar nas hipóteses legais.",
       "url": "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12618.htm"
     },
     {
@@ -31,6 +31,18 @@
       "provision": "Arts. 2º e 10 e Anexo III",
       "summary": "Publica o teto do RGPS e as faixas da contribuição dos servidores federais para 2026.",
       "url": "https://www.gov.br/previdencia/pt-br/assuntos/rpps/legislacao-dos-rpps/arquivos/2025/PortariaInterministerialMPSMF13de9dejaneirode2026.pdf"
+    },
+    {
+      "act": "IN RFB nº 2.097/2022",
+      "provision": "Arts. 3º e 4º",
+      "summary": "Disciplina as parcelas da base do PSS e o limite da base do servidor ativo sujeito ao teto do RGPS.",
+      "url": "https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=125102"
+    },
+    {
+      "act": "Lei nº 9.250/1995",
+      "provision": "Art. 4º, caput e § 2º",
+      "summary": "Prevê as deduções legais da base mensal e o desconto simplificado como alternativa, quando mais benéfico.",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/l9250.htm"
     }
   ],
   "faq": [
@@ -40,7 +52,7 @@
     },
     {
       "question": "Quem ingressou após a instituição do RPC paga acima do teto do RGPS?",
-      "answer": "Para servidores vinculados ao Regime de Previdência Complementar (Funpresp), a contribuição obrigatória ao RPPS fica limitada ao teto do RGPS. Valores excedentes podem integrar a base da previdência complementar conforme opção."
+      "answer": "Para quem ingressou após o início do regime complementar e está sujeito ao teto, a base do PSS fica limitada ao teto do RGPS mesmo sem adesão à Funpresp. A adesão ao plano é uma informação distinta."
     },
     {
       "question": "O teto do RGPS é o valor máximo do desconto de PSS?",
@@ -75,15 +87,15 @@
     {
       "type": "list",
       "items": [
-        "Regime anterior ao RPC: a tabela progressiva avança por todas as faixas incidentes sobre a base de contribuição do servidor.",
-        "Regime de Previdência Complementar (RPC / Funpresp): a contribuição ao RPPS para no teto do RGPS, reduzindo o desconto obrigatório e abrindo espaço para a contribuição patrocinada complementar."
+        "Vínculo sem limitação ao teto do RGPS. As alíquotas progressivas se aplicam a toda a base do PSS.",
+        "Vínculo sujeito ao teto do RGPS. As alíquotas se aplicam à base até o limite, mesmo sem participação em plano complementar."
       ]
     },
     {
       "type": "callout",
       "tone": "tip",
       "title": "Relação direta com o Imposto de Renda",
-      "text": "O valor efetivamente descontado de PSS e a parcela dedutível da previdência complementar reduzem a base de cálculo mensal do IRRF."
+      "text": "Quando são usadas as deduções legais, a contribuição oficial e a parcela dedutível da contribuição complementar reduzem a base mensal do IRRF, conforme as condições aplicáveis."
     },
     {
       "type": "heading",
@@ -107,7 +119,6 @@
       "type": "simulator_cta",
       "title": "Compare regimes previdenciários no simulador",
       "description": "Alterne entre regime anterior e RPC/Funpresp para enxergar o impacto no PSS, no IRRF e no salário líquido.",
-      "orgSlug": "jmu",
       "buttonLabel": "Simular previdência"
     }
   ]

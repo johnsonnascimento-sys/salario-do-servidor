@@ -1,8 +1,19 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertCircle } from 'lucide-react';
 import { configService } from '../../services/config/ConfigService';
-import type { PowerConfig } from '../../services/config/types';
-import { formatBRL, formatPercentRate, pickLatestRecordKey } from './formatters';
+import type { AdjustmentScheduleConfig, PowerConfig } from '../../services/config/types';
+import { brazilianDate, formatBRL, formatPercentRate, formatValidityDate } from './formatters';
+import { MONTH_TOKEN_TO_INDEX } from '../../utils/referenceDateUtils';
+
+function currentBenefit(values: Record<string, number> | undefined, today: string) {
+  return Object.entries(values ?? {}).flatMap(([key, value]) => {
+    const parts = key.match(/^(\d{4})_([a-z]+)(\d{2})?$/i);
+    if (!parts) return [];
+    const month = MONTH_TOKEN_TO_INDEX[parts[2].toLowerCase()];
+    if (!month) return [];
+    return [{ date: `${parts[1]}-${String(month).padStart(2, '0')}-${parts[3] ?? '01'}`, value }];
+  }).filter(entry => entry.date <= today).sort((a, b) => b.date.localeCompare(a.date))[0]?.value;
+}
 
 interface LiveCareerTableBlockProps {
   powerName: string;
@@ -21,6 +32,7 @@ export const LiveCareerTableBlock: React.FC<LiveCareerTableBlockProps> = ({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedCargo, setSelectedCargo] = useState<string>(defaultCargo ?? '');
+  const [selectedScheduleDate, setSelectedScheduleDate] = useState<string>('');
 
   useEffect(() => {
     let active = true;
@@ -42,12 +54,29 @@ export const LiveCareerTableBlock: React.FC<LiveCareerTableBlockProps> = ({
     };
   }, [powerName]);
 
-  const { cargos, salarySource, latestScheduleFactor, gratRate, gratLabel, benefits } = useMemo(() => {
+  const {
+    cargos,
+    salarySource,
+    activeFactor,
+    activeValidFrom,
+    futureEntries,
+    selectedEntry,
+    selectedFactor,
+    selectedValidFrom,
+    gratRate,
+    gratLabel,
+    benefits,
+  } = useMemo(() => {
     if (!config) {
       return {
         cargos: [] as string[],
         salarySource: {} as Record<string, Record<string, number>>,
-        latestScheduleFactor: 1,
+        activeFactor: 1,
+        activeValidFrom: undefined as string | undefined,
+        futureEntries: [] as Array<AdjustmentScheduleConfig[string] & { cumulativeFactor: number }>,
+        selectedEntry: undefined as (AdjustmentScheduleConfig[string] & { cumulativeFactor: number }) | undefined,
+        selectedFactor: 1,
+        selectedValidFrom: undefined as string | undefined,
         gratRate: 0,
         gratLabel: 'Gratificação',
         benefits: { alim: undefined as number | undefined, preEscolar: undefined as number | undefined },
@@ -63,18 +92,42 @@ export const LiveCareerTableBlock: React.FC<LiveCareerTableBlockProps> = ({
       normalized[key] = value as Record<string, number>;
     });
 
-    const scheduleEntries = Object.values(config.adjustment_schedule ?? {}) as Array<{
-      vetoed?: boolean;
-      status?: string;
-      percentage?: number;
-    }>;
-    const validScheduleEntries = scheduleEntries.filter(
-      (entry) => !entry.vetoed && entry.status !== 'vetoed' && typeof entry.percentage === 'number'
+    const today = brazilianDate();
+    const allSchedule = Object.values<AdjustmentScheduleConfig[string]>(config.adjustment_schedule ?? {})
+      .filter(entry => entry.date && Number.isFinite(entry.percentage))
+      .sort((a, b) => a.date.localeCompare(b.date));
+
+    const activeSchedule = allSchedule.filter(
+      entry =>
+        entry.date <= today &&
+        !entry.vetoed &&
+        entry.status !== 'vetoed' &&
+        entry.status !== 'projected'
     );
-    const maxFactor = validScheduleEntries.reduce(
-      (acc, entry) => Math.max(acc, 1 + (entry.percentage ?? 0)),
-      1
-    );
+    const activeFactor = activeSchedule.reduce((value, entry) => value * (1 + entry.percentage), 1);
+    const activeValidFrom =
+      [...activeSchedule].reverse().find(entry => entry.percentage !== 0)?.date ?? activeSchedule[0]?.date;
+
+    const latestActiveDate = activeSchedule[activeSchedule.length - 1]?.date ?? '';
+    const futureEntries = allSchedule
+      .filter(
+        entry =>
+          entry.date > latestActiveDate &&
+          (entry.percentage !== 0 || entry.vetoed || entry.status === 'vetoed' || entry.status === 'projected')
+      )
+      .map(entry => {
+        const cumulativeFactor = allSchedule
+          .filter(item => item.date <= entry.date)
+          .reduce((value, item) => value * (1 + item.percentage), 1);
+        return { ...entry, cumulativeFactor };
+      });
+
+    const selectedEntry = selectedScheduleDate
+      ? futureEntries.find(entry => entry.date === selectedScheduleDate)
+      : undefined;
+    const selectedFactor = selectedEntry ? selectedEntry.cumulativeFactor : activeFactor;
+    const selectedValidFrom = selectedEntry ? selectedEntry.date : activeValidFrom;
+
     const isSubsidy = config.remuneration_model?.type === 'subsidy';
     const rate = isSubsidy
       ? 0
@@ -86,21 +139,23 @@ export const LiveCareerTableBlock: React.FC<LiveCareerTableBlockProps> = ({
         );
     const label = config.remuneration_model?.gratification_label ?? (powerName === 'PJU' ? 'GAJ' : 'Gratificação');
 
-    const alimKey = pickLatestRecordKey(Object.keys(config.benefits?.auxilio_alimentacao ?? {}));
-    const preKey = pickLatestRecordKey(Object.keys(config.benefits?.auxilio_preescolar ?? {}));
-
     return {
       cargos: Object.keys(normalized),
       salarySource: normalized,
-      latestScheduleFactor: validScheduleEntries.length > 0 ? maxFactor : 1,
+      activeFactor,
+      activeValidFrom,
+      futureEntries,
+      selectedEntry,
+      selectedFactor,
+      selectedValidFrom,
       gratRate: rate,
       gratLabel: label,
       benefits: {
-        alim: alimKey ? config.benefits?.auxilio_alimentacao?.[alimKey] : undefined,
-        preEscolar: preKey ? config.benefits?.auxilio_preescolar?.[preKey] : undefined,
+        alim: currentBenefit(config.benefits?.auxilio_alimentacao, today),
+        preEscolar: currentBenefit(config.benefits?.auxilio_preescolar, today),
       },
     };
-  }, [config, powerName]);
+  }, [config, powerName, selectedScheduleDate]);
 
   useEffect(() => {
     if (cargos.length > 0 && (!selectedCargo || !cargos.includes(selectedCargo))) {
@@ -138,12 +193,88 @@ export const LiveCareerTableBlock: React.FC<LiveCareerTableBlockProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 bg-neutral-50 px-5 py-4 dark:border-neutral-800 dark:bg-neutral-950/60">
         <div>
           {title && <h3 className="text-body-lg font-extrabold text-brand-ink dark:text-white">{title}</h3>}
-          <p className="mt-0.5 text-body-sm text-neutral-600 dark:text-neutral-400">
-            Poder: <strong>{powerName}</strong>
-            {gratRate > 0 ? ` · ${gratLabel}: ${formatPercentRate(gratRate)}` : ''}
-          </p>
+          {selectedValidFrom && (
+            <p className="mt-0.5 text-body-sm text-neutral-600 dark:text-neutral-400">
+              Vencimentos a partir de {formatValidityDate(selectedValidFrom)}
+              {selectedEntry && (selectedEntry.vetoed || selectedEntry.status === 'vetoed' || selectedEntry.status === 'projected') ? (
+                <>
+                  {' · '}
+                  <span className="font-semibold text-brand-blue dark:text-brand-sky">
+                    Parcela futura ({formatPercentRate(selectedEntry.percentage, 'ratio')})
+                  </span>
+                </>
+              ) : null}
+            </p>
+          )}
+          {selectedEntry && (selectedEntry.veto_reference || selectedEntry.status_source) && (
+            <p className="mt-0.5 text-caption text-neutral-500 dark:text-neutral-400">
+              {selectedEntry.veto_reference ? `${selectedEntry.veto_reference.split('—')[0].trim()} · ` : ''}
+              {selectedEntry.status_source && /^https:\/\//i.test(selectedEntry.status_source) ? (
+                <a
+                  href={selectedEntry.status_source}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline hover:text-brand-blue dark:hover:text-brand-sky"
+                >
+                  Consultar fonte oficial
+                </a>
+              ) : (
+                <a
+                  href="https://www.congressonacional.leg.br/materias/vetos/-/veto/detalhe/17869"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline hover:text-brand-blue dark:hover:text-brand-sky"
+                >
+                  Consultar Veto 45/2025 no Congresso Nacional
+                </a>
+              )}
+            </p>
+          )}
+          {gratRate > 0 && (
+            <p className="mt-0.5 text-body-sm text-neutral-600 dark:text-neutral-400">
+              {gratLabel}: {formatPercentRate(gratRate, 'ratio')}
+            </p>
+          )}
         </div>
       </div>
+
+      {futureEntries.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 border-b border-neutral-100 bg-neutral-50/40 px-5 py-3 dark:border-neutral-800 dark:bg-neutral-900/40">
+          <span className="mr-1 text-caption font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+            Vigência:
+          </span>
+          <button
+            type="button"
+            onClick={() => setSelectedScheduleDate('')}
+            className={`rounded-full px-3.5 py-1.5 text-body-sm font-semibold transition-colors ${
+              !selectedEntry
+                ? 'bg-brand-ink text-white dark:bg-white dark:text-neutral-950'
+                : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700'
+            }`}
+          >
+            Vigente{activeValidFrom ? ` (${formatValidityDate(activeValidFrom).slice(3)})` : ''}
+          </button>
+          {futureEntries.map(entry => {
+            const active = selectedEntry?.date === entry.date;
+            const dateLabel = formatValidityDate(entry.date).slice(3);
+            const pctLabel = entry.percentage ? ` (+${formatPercentRate(entry.percentage, 'ratio')})` : '';
+            return (
+              <button
+                key={entry.date}
+                type="button"
+                onClick={() => setSelectedScheduleDate(entry.date)}
+                className={`rounded-full px-3.5 py-1.5 text-body-sm font-semibold transition-colors ${
+                  active
+                    ? 'bg-brand-ink text-white dark:bg-white dark:text-neutral-950'
+                    : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700'
+                }`}
+              >
+                {dateLabel}{pctLabel}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {cargos.length > 1 && (
         <div className="flex flex-wrap gap-2 border-b border-neutral-100 px-5 py-3 dark:border-neutral-800">
@@ -180,21 +311,21 @@ export const LiveCareerTableBlock: React.FC<LiveCareerTableBlockProps> = ({
           </thead>
           <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
             {entries.map(([padrao, rawBase]) => {
-              const vb = Number(rawBase) * latestScheduleFactor;
-              const grat = gratRate > 0 ? vb * gratRate : 0;
+              const vbCents = Math.round((Number(rawBase) * selectedFactor + Number.EPSILON) * 100);
+              const gratCents = Math.round(vbCents * gratRate);
               return (
                 <tr key={padrao} className="hover:bg-neutral-50/80 dark:hover:bg-neutral-800/40">
                   <td className="px-5 py-2.5 font-semibold text-neutral-900 dark:text-neutral-100">{padrao}</td>
                   <td className="px-5 py-2.5 text-right font-mono text-neutral-700 dark:text-neutral-300">
-                    {formatBRL(vb)}
+                    {formatBRL(vbCents / 100)}
                   </td>
                   {gratRate > 0 && (
                     <td className="px-5 py-2.5 text-right font-mono text-neutral-700 dark:text-neutral-300">
-                      {formatBRL(grat)}
+                      {formatBRL(gratCents / 100)}
                     </td>
                   )}
                   <td className="px-5 py-2.5 text-right font-mono font-bold text-brand-ink dark:text-white">
-                    {formatBRL(vb + grat)}
+                    {formatBRL((vbCents + gratCents) / 100)}
                   </td>
                 </tr>
               );

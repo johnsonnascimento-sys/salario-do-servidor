@@ -17,13 +17,13 @@
   "legalBasis": [
     {
       "act": "Lei nº 11.416/2006",
-      "provision": "Arts. 11 a 13",
-      "summary": "Dispõe sobre as carreiras dos servidores do Poder Judiciário da União, estrutura remuneratória, vencimento básico e Gratificação Judiciária (GAJ).",
+      "provision": "Arts. 11 a 15, 16, 17 e 18 e Anexo II",
+      "summary": "Define vencimento básico, GAJ, adicional de qualificação, gratificações específicas e retribuição de função comissionada ou cargo em comissão.",
       "url": "https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/lei/l11416.htm"
     },
     {
       "act": "Lei nº 14.523/2023",
-      "provision": "Anexos",
+      "provision": "Art. 1º",
       "summary": "Dispõe sobre o reajuste escalonado das tabelas remuneratórias das carreiras do Poder Judiciário da União.",
       "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14523.htm"
     },
@@ -32,6 +32,18 @@
       "provision": "Art. 1º e Anexo I",
       "summary": "Reajusta os vencimentos básicos das carreiras do Judiciário da União e estabelece datas para os efeitos financeiros.",
       "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15293.htm"
+    },
+    {
+      "act": "Lei nº 15.292/2025",
+      "provision": "Art. 1º, na parte que altera os arts. 14 e 15 da Lei nº 11.416/2006",
+      "summary": "Atualiza as modalidades de Adicional de Qualificação e sua forma de cálculo.",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15292.htm"
+    },
+    {
+      "act": "Portaria Conjunta nº 1, de 3 de fevereiro de 2026",
+      "provision": "Arts. 1º e 2º",
+      "summary": "Fixa os valores do auxílio-alimentação e da assistência pré-escolar nos órgãos signatários, observada a disponibilidade orçamentária.",
+      "url": "https://www.tse.jus.br/legislacao/compilada/prtc/2026/portaria-conjunta-no-1-de-3-de-fevereiro-de-2026?texto=compilado"
     }
   ],
   "faq": [
@@ -63,7 +75,7 @@
       "type": "live_career_table",
       "powerName": "PJU",
       "title": "Remuneração base por cargo e padrão (PJU)",
-      "caption": "A soma reúne o vencimento básico e a GAJ. Benefícios aparecem separadamente."
+      "caption": "A soma reúne o vencimento básico e a GAJ. Na referência do CJF, os valores dos benefícios exibidos vigoram desde 6 de fevereiro de 2026, conforme a Portaria Conjunta nº 1/2026."
     },
     {
       "type": "heading",
@@ -102,7 +114,6 @@
       "type": "simulator_cta",
       "title": "Simule seu contracheque completo do PJU",
       "description": "Inclua AQ, função comissionada, dependentes, regime previdenciário e verbas eventuais para chegar ao líquido.",
-      "orgSlug": "jmu",
       "buttonLabel": "Abrir simulador do PJU"
     }
   ]

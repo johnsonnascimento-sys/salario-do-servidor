@@ -2,6 +2,7 @@ import React from 'react';
 import { Gauge, SlidersHorizontal } from 'lucide-react';
 import { RubricCardHeading } from '../RubricCardHeading';
 import { RubricEditorDialog } from '../RubricEditorDialog';
+import { HelpContentLinks } from '../HelpContentLinks';
 import type { AbateTetoMemory } from '../../../types/constitutionalCeiling';
 
 interface AbateTetoCardProps {
@@ -77,6 +78,10 @@ export const AbateTetoCard: React.FC<AbateTetoCardProps> = ({
                     O IRRF considera a remuneração após o abate. Se os dias forem informados por quantidade, a estimativa considera que todos pertencem à competência da folha.
                     O resultado é uma estimativa sujeita ao critério da folha. Você pode desativá-la neste card.
                 </p>
+                <HelpContentLinks
+                    guides={['teto-constitucional-abate-teto', 'imposto-de-renda-servidor-publico']}
+                    tables={['irrf']}
+                />
             </div>
         ),
     };

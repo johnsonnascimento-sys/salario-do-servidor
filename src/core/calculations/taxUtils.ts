@@ -37,6 +37,9 @@ export interface IrrfBracket {
     deduction: number;
 }
 
+// Older configuration records used this storage sentinel for an open upper bound.
+export const LEGACY_OPEN_PSS_MAX = 999999999;
+
 /**
  * Calculates PSS (Social Security Contribution) breakdown by progressive brackets.
  * This logic applies to the "New" PSS rules (EC 103/2019) where rates are progressive over chunks.
@@ -49,13 +52,18 @@ export const calculatePssBreakdown = (base: number, table: TaxTable): PssBreakdo
     let total = 0;
     const brackets: PssBracketBreakdownItem[] = [];
 
-    for (const f of table.faixas) {
-        if (base > f.min) {
-            const teto = Math.min(base, f.max);
-            if (teto > f.min) {
-                const parcela = teto - f.min;
+    for (const [index, f] of table.faixas.entries()) {
+        const previousMax = table.faixas[index - 1]?.max;
+        // An inclusive lower bound starts one cent above the previous band.
+        const min = previousMax !== undefined && Math.round(f.min * 100) - Math.round(previousMax * 100) === 1
+            ? previousMax : f.min;
+        const max = index === table.faixas.length - 1 && f.max === LEGACY_OPEN_PSS_MAX ? Infinity : f.max;
+        if (base > min) {
+            const teto = Math.min(base, max);
+            if (teto > min) {
+                const parcela = teto - min;
                 const valor = parcela * f.rate;
-                brackets.push({ min: f.min, max: f.max, rate: f.rate, parcela, valor });
+                brackets.push({ min, max, rate: f.rate, parcela, valor });
                 total += valor;
             }
         }

@@ -3,11 +3,11 @@
   "slug": "como-e-calculado-salario-pju",
   "title": "Como é calculado o salário do servidor do PJU",
   "shortTitle": "Salário do servidor do PJU",
-  "description": "Entenda as parcelas do contracheque do Judiciário da União, do vencimento básico ao valor que cai na conta.",
+  "description": "Entenda o que compõe a remuneração do Judiciário da União, como cada parcela é formada e como chegar do bruto ao valor líquido.",
   "seoTitle": "Como é Calculado o Salário do PJU | Salário do Servidor",
-  "seoDescription": "Entenda as parcelas do contracheque do Judiciário da União, do vencimento básico ao valor que cai na conta.",
+  "seoDescription": "Entenda o que compõe a remuneração do Judiciário da União, como cada parcela é formada e como chegar do bruto ao valor líquido.",
   "category": "remuneracao",
-  "readingTimeMinutes": 7,
+  "readingTimeMinutes": 9,
   "updatedAt": "2026-12-23",
   "configKeys": [
     "power.PJU.salary_bases",
@@ -19,13 +19,13 @@
   "legalBasis": [
     {
       "act": "Lei nº 11.416/2006",
-      "provision": "Arts. 11 a 15",
-      "summary": "Estrutura a remuneração das carreiras do Poder Judiciário da União (vencimento básico, GAJ, AQ e funções comissionadas).",
+      "provision": "Arts. 5º, 11 a 18 e Anexos III e VIII",
+      "summary": "Estrutura as carreiras e a remuneração do Poder Judiciário da União (vencimento básico, GAJ, AQ, GAE, GAS, funções comissionadas e cargos em comissão).",
       "url": "https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/lei/l11416.htm"
     },
     {
       "act": "Lei nº 14.523/2023",
-      "provision": "Anexos",
+      "provision": "Art. 1º",
       "summary": "Atualiza as tabelas de vencimento básico dos cargos efetivos do PJU.",
       "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14523.htm"
     },
@@ -34,6 +34,36 @@
       "provision": "Art. 1º e Anexo I",
       "summary": "Reajusta os vencimentos básicos das carreiras do Judiciário da União e estabelece datas para os efeitos financeiros.",
       "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15293.htm"
+    },
+    {
+      "act": "Lei nº 15.292/2025",
+      "provision": "Art. 1º, na parte que altera os arts. 14 e 15 da Lei nº 11.416/2006",
+      "summary": "Atualiza as modalidades de Adicional de Qualificação e sua forma de cálculo por Valor de Referência.",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15292.htm"
+    },
+    {
+      "act": "Lei nº 15.285/2025",
+      "provision": "Art. 1º, na parte que altera o art. 17, § 2º, da Lei nº 11.416/2006",
+      "summary": "Disciplina a vedação e a exceção de acumulação da GAS com função comissionada ou cargo em comissão nas unidades de segurança.",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15285.htm"
+    },
+    {
+      "act": "Decreto nº 9.580/2018",
+      "provision": "Arts. 677 e 681",
+      "summary": "Estabelece a retenção mensal de IR sobre rendimentos do trabalho assalariado.",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/decreto/d9580.htm"
+    },
+    {
+      "act": "IN RFB nº 2.097/2022",
+      "provision": "Arts. 3º e 4º",
+      "summary": "Disciplina as parcelas da base do PSS e o limite da base do servidor ativo sujeito ao teto do RGPS.",
+      "url": "https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=125102"
+    },
+    {
+      "act": "Portaria Conjunta nº 1, de 3 de fevereiro de 2026",
+      "provision": "Arts. 1º e 2º",
+      "summary": "Fixa os valores do auxílio-alimentação e da assistência pré-escolar nos órgãos signatários, observada a disponibilidade orçamentária.",
+      "url": "https://www.tse.jus.br/legislacao/compilada/prtc/2026/portaria-conjunta-no-1-de-3-de-fevereiro-de-2026?texto=compilado"
     }
   ],
   "faq": [
@@ -43,11 +73,11 @@
     },
     {
       "question": "O Adicional de Qualificação (AQ) entra no cálculo do PSS e do IRRF?",
-      "answer": "Em regra, o AQ de títulos integra a base do IRRF e pode integrar a base previdenciária conforme o regime e a opção do servidor, enquanto regras específicas diferenciam o AQ de treinamento."
+      "answer": "Para o IRRF, o AQ integra os rendimentos tributáveis do trabalho. Para o PSS, a incidência depende da modalidade de AQ, da base de contribuição e do regime previdenciário do vínculo na folha. As regras de aproveitamento do AQ em aposentadorias e pensões são distintas das regras de incidência na folha mensal."
     },
     {
-      "question": "Qual é a diferença entre bruto total e líquido no simulador?",
-      "answer": "O bruto reúne parcelas remuneratórias e benefícios. O líquido corresponde ao valor restante após descontar PSS, previdência complementar, IRRF, eventual abate-teto e descontos pessoais/facultativos."
+      "question": "Qual é a diferença entre bruto total e líquido no contracheque?",
+      "answer": "O bruto reúne todas as parcelas remuneratórias e benefícios pagos no mês, inclusive valores indenizatórios. O líquido é o valor efetivamente depositado na conta após descontar PSS, previdência complementar, IRRF, eventual abate-teto e descontos pessoais ou facultativos."
     }
   ],
   "relatedGuides": [
@@ -63,23 +93,59 @@
   "blocks": [
     {
       "type": "paragraph",
-      "text": "Comece pelo cargo, pela classe e pelo padrão que constam no seu contracheque. Eles ajudam a localizar o vencimento básico na tabela. Em seguida, confira as gratificações, os adicionais e os benefícios lançados no mês."
+      "text": "A remuneração dos servidores efetivos do Poder Judiciário da União (PJU) é organizada pela Lei nº 11.416/2006 e reúne parcelas fixas de carreira, parcelas transitórias pelo exercício de funções ou atividades específicas e benefícios de natureza assistencial ou indenizatória."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "o-que-e-estrutura-remuneratoria",
+      "text": "O que é a estrutura remuneratória do PJU"
+    },
+    {
+      "type": "paragraph",
+      "text": "As carreiras do PJU são divididas em três cargos efetivos: Analista Judiciário, Técnico Judiciário e Auxiliar Judiciário. Cada cargo evolui por classes e padrões, que definem o vencimento básico do servidor. A essa base somam-se gratificações, adicionais, vantagens pessoais e benefícios, formando o total bruto do contracheque."
+    },
+    {
+      "type": "paragraph",
+      "text": "Nem toda parcela tem o mesmo efeito jurídico ou tributário. Parcelas permanentes acompanham a carreira; parcelas transitórias dependem do exercício de uma função, atividade específica ou requisito temporário; e parcelas indenizatórias buscam ressarcir despesas ligadas ao trabalho ou à proteção familiar, em regra sem desconto de imposto de renda ou previdência."
     },
     {
       "type": "heading",
       "level": 2,
       "id": "estrutura-remuneracao",
-      "text": "Parcelas que compõem o bruto no PJU"
+      "text": "Parcelas que compõem a remuneração bruta"
     },
     {
       "type": "list",
       "items": [
-        "Vencimento Básico (VB): definido pelo cargo (Analista, Técnico ou Auxiliar), classe e padrão.",
-        "Gratificação de Atividade Judiciária (GAJ): percentual legal aplicado sobre o vencimento básico.",
-        "Adicional de Qualificação (AQ): adicional por títulos acadêmicos ou ações de treinamento.",
-        "Função Comissionada (FC) ou Cargo em Comissão (CJ): quando o servidor exerce função de direção, chefia ou assessoramento.",
-        "Gratificações específicas e vantagens pessoais: como GAE, GAS, VPNI ou ATS, conforme a situação funcional.",
-        "Benefícios assistenciais/indenizatórios: como auxílio-alimentação e assistência pré-escolar."
+        "Vencimento Básico (VB): valor inicial de referência definido pelo cargo (Analista, Técnico ou Auxiliar Judiciário), pela classe e pelo padrão na carreira.",
+        "Gratificação de Atividade Judiciária (GAJ): parcela permanente calculada mediante aplicação de percentual legal sobre o vencimento básico.",
+        "Adicional de Qualificação (AQ): reconhece títulos acadêmicos e ações de capacitação em áreas de interesse do órgão. Na regra anterior, é apurado em percentuais sobre o vencimento básico; com a Lei nº 15.292/2025, passa a utilizar múltiplos de um Valor de Referência (VR) vinculado ao valor integral da CJ-1, observadas as condições legais e a regulamentação de cada órgão.",
+        "Função Comissionada (FC) ou Cargo em Comissão (CJ): retribuição pelo exercício de direção, chefia ou assessoramento, com níveis previstos no art. 5º e valores fixados nos Anexos III (CJ) e VIII (FC) da Lei nº 11.416/2006. A inclusão dessa parcela na base mensal do PSS depende de opção formal do servidor, e a escolha para a previdência complementar (Funpresp-Jud) é independente.",
+        "Gratificações específicas (GAE e GAS): a Gratificação de Atividade Externa (GAE) destina-se a atividades externas próprias do cargo, e a Gratificação de Atividade de Segurança (GAS), a atividades de segurança institucional. A lei veda a percepção da GAE por quem exerce FC ou CJ; para a GAS, a Lei nº 15.285/2025 mantém a vedação, salvo para servidores que exercem atribuições de segurança institucional com lotação nas unidades de segurança do Poder Judiciário.",
+        "Vantagens pessoais: parcelas históricas incorporadas à situação funcional do servidor, como VPNI e ATS, quando aplicáveis.",
+        "Benefícios assistenciais e indenizatórios: incluem o auxílio-alimentação (para custeio de refeições), o auxílio pré-escolar (pago por dependente elegível conforme a cota vigente) e o auxílio-transporte (voltado ao trajeto residência-trabalho, apurado a partir do gasto mensal elegível descontada a cota-parte legal sobre o vencimento básico proporcional)."
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "bruto-ao-liquido",
+      "text": "Como se chega do valor bruto ao líquido"
+    },
+    {
+      "type": "paragraph",
+      "text": "O valor líquido resulta da diferença entre o total bruto e os descontos legais e pessoais. Antes de calcular os descontos obrigatórios, a folha separa as parcelas remuneratórias das indenizatórias, porque cada retenção utiliza uma base própria:"
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        "Verifica-se o eventual abate-teto constitucional quando a soma das parcelas sujeitas ao limite ultrapassa o teto remuneratório aplicável.",
+        "Apura-se a contribuição previdenciária obrigatória ao RPPS (PSS) por faixas progressivas, observando o limite do teto do RGPS quando aplicável ao vínculo.",
+        "Calcula-se eventual contribuição à previdência complementar (Funpresp-Jud) conforme a modalidade de participação e a base escolhida.",
+        "Forma-se a base de cálculo do Imposto de Renda Retido na Fonte (IRRF) sobre os rendimentos tributáveis, após as deduções legais ou o desconto simplificado mensal, aplicando-se a tabela progressiva e a redução mensal cabível.",
+        "Abatem-se os demais descontos pessoais, judiciais ou facultativos (como pensão alimentícia, plano de saúde e consignações)."
       ]
     },
     {
@@ -91,8 +157,8 @@
     {
       "type": "live_career_table",
       "powerName": "PJU",
-      "title": "Consulte vencimento básico, GAJ e benefícios ativos",
-      "caption": "A soma reúne o vencimento básico e a GAJ. Benefícios aparecem separadamente."
+      "title": "Vencimento básico, GAJ e benefícios vigentes",
+      "caption": "A soma reúne o vencimento básico e a GAJ. Na referência do CJF, os valores dos benefícios exibidos vigoram desde 6 de fevereiro de 2026, conforme a Portaria Conjunta nº 1/2026."
     },
     {
       "type": "heading",
@@ -110,16 +176,17 @@
           "cargo": "analista",
           "padrao": "A1",
           "dependentes": 0,
-          "regimePrev": "novo"
+          "regimePrev": "rpc"
         },
-        "ctaLabel": "Personalizar este cálculo no Simulador"
+        "ctaLabel": "Personalizar este cálculo no Simulador",
+        "ctaTo": "/simulador/pju"
       }
     },
     {
       "type": "callout",
       "tone": "info",
       "title": "O que pode variar entre órgãos",
-      "text": "O cargo e o padrão ajudam a identificar o vencimento. Diárias, assistência à saúde e outras parcelas podem seguir regras específicas do seu órgão."
+      "text": "Embora a tabela de vencimento básico, GAJ, FC e CJ siga a Lei nº 11.416/2006 em todo o PJU, verbas como diárias, assistência à saúde, indenização de transporte e auxílios podem seguir regulamentos e disponibilidades orçamentárias específicos de cada ramo ou órgão."
     },
     {
       "type": "heading",
@@ -129,7 +196,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Se o líquido mudou entre dois meses com o mesmo vencimento básico, compare os créditos eventuais e as linhas de previdência, imposto de renda e descontos pessoais. Cada desconto pode usar uma base diferente do total bruto."
+      "text": "Comece conferindo o cargo, a classe e o padrão para validar o vencimento básico e a GAJ. Em seguida, revise adicionais, funções e benefícios, separando parcelas permanentes de créditos eventuais (como férias, 13º salário, horas extras ou substituição). Se o líquido mudar entre dois meses com o mesmo vencimento básico, compare cada linha de desconto e a respectiva base de cálculo, pois previdência e imposto de renda raramente usam o total bruto inteiro."
     },
     {
       "type": "legal_basis",
@@ -143,7 +210,6 @@
       "type": "simulator_cta",
       "title": "Monte a sua própria folha do PJU",
       "description": "Selecione seu cargo, padrão, AQ, função comissionada, benefícios e descontos no simulador completo.",
-      "orgSlug": "jmu",
       "buttonLabel": "Simular salário no PJU"
     }
   ]

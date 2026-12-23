@@ -33,6 +33,7 @@ export interface LiveExampleScenario {
   orgSlug: string;
   stateOverrides: Partial<CalculatorState>;
   ctaLabel?: string;
+  ctaTo?: string;
 }
 
 export type ContentBlock =
