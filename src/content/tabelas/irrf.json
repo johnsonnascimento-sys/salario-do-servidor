@@ -1,0 +1,93 @@
+{
+  "kind": "table",
+  "slug": "irrf",
+  "title": "Tabela Progressiva do Imposto de Renda Retido na Fonte (IRRF)",
+  "shortTitle": "Tabela IRRF",
+  "description": "Consulte as faixas, alíquotas, parcelas a deduzir, dedução por dependente e vigência ativa do Imposto de Renda na folha.",
+  "seoTitle": "Tabela IRRF Atualizada — Servidor Público | Salário do Servidor",
+  "seoDescription": "Consulte a tabela progressiva do IRRF carregada diretamente da configuração vigente: faixas, alíquotas, parcela a deduzir e dependentes.",
+  "category": "impostos",
+  "readingTimeMinutes": 3,
+  "updatedAt": "2026-12-23",
+  "configKeys": ["global.ir_deduction", "global.dependent_deduction"],
+  "legalBasis": [
+    {
+      "act": "Lei nº 11.482/2007 e atualizações legais vigentes",
+      "provision": "Art. 1º",
+      "summary": "Institui a tabela progressiva mensal do Imposto sobre a Renda das Pessoas Físicas (IRPF) aplicada à retenção na fonte."
+    },
+    {
+      "act": "Lei nº 9.250/1995",
+      "provision": "Art. 4º",
+      "summary": "Define as deduções admitidas na determinação da base de cálculo mensal do imposto retido na fonte, incluindo dependentes e contribuição previdenciária oficial."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Os valores desta tabela são atualizados automaticamente?",
+      "answer": "Sim. A tabela abaixo é carregada em tempo real da mesma configuração global utilizada pelo motor oficial de cálculo do Salário do Servidor."
+    },
+    {
+      "question": "Como funciona o cálculo progressivo por faixa?",
+      "answer": "Aplica-se a alíquota da faixa em que a base de cálculo se enquadra e subtrai-se a parcela a deduzir correspondente para evitar cobrança integral de alíquota maior sobre as faixas anteriores."
+    },
+    {
+      "question": "Qual é a diferença entre deduções legais e desconto simplificado mensal?",
+      "answer": "A folha compara automaticamente as deduções legais (previdência oficial, dependentes, pensão alimentícia judicial) com o desconto simplificado mensal vigente, aplicando o método mais vantajoso ao servidor quando cabível."
+    }
+  ],
+  "relatedGuides": [
+    "imposto-de-renda-servidor-publico",
+    "contribuicao-previdenciaria-pss-funpresp"
+  ],
+  "relatedTables": ["pss", "pju"],
+  "blocks": [
+    {
+      "type": "paragraph",
+      "text": "Esta página reúne a tabela progressiva mensal do Imposto de Renda Retido na Fonte (IRRF) efetivamente aplicada na simulação da folha do servidor público. Os valores são lidos diretamente da camada global de configuração, garantindo alinhamento total com o motor de cálculo."
+    },
+    {
+      "type": "live_tax_table",
+      "table": "irrf",
+      "title": "Tabela mensal vigente do IRRF",
+      "caption": "Fonte: configuração global ativa (global_config.ir_deduction)."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "como-ler-tabela",
+      "text": "Como aplicar a tabela na sua base de cálculo"
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        "Some as parcelas tributáveis do mês (desconsiderando verbas indenizatórias isentas).",
+        "Subtraia as deduções legais permitidas (contribuição previdenciária oficial, dependentes e pensão alimentícia judicial) ou o desconto simplificado mensal, quando mais favorável.",
+        "Localize a faixa correspondente à base resultante na tabela acima.",
+        "Multiplique a base pela alíquota da faixa e subtraia a parcela a deduzir indicada."
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "title": "Vigência e histórico",
+      "text": "Ao simular competências anteriores no simulador, o motor seleciona automaticamente a tabela de IRRF compatível com o mês e ano informados."
+    },
+    {
+      "type": "legal_basis",
+      "title": "Base legal de referência"
+    },
+    {
+      "type": "faq",
+      "title": "Perguntas frequentes sobre a tabela IRRF"
+    },
+    {
+      "type": "simulator_cta",
+      "title": "Calcule o IRRF na sua folha completa",
+      "description": "Veja como previdência oficial, dependentes e rubricas específicas alteram o imposto retido no seu contracheque.",
+      "orgSlug": "jmu",
+      "buttonLabel": "Simular no PJU"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /minha-area
+Disallow: /login
+Disallow: /acesso
+
+Sitemap: https://www.salariodoservidor.com.br/sitemap.xml

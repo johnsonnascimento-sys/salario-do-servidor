@@ -1,0 +1,96 @@
+{
+  "kind": "guide",
+  "slug": "ferias-e-decimo-terceiro-servidor-publico",
+  "title": "Férias e 13º salário no serviço público: cálculo e descontos",
+  "shortTitle": "Férias e 13º salário",
+  "description": "Entenda como funcionam o terço constitucional de férias, o adiantamento do 13º salário e as incidências de IRRF e PSS.",
+  "seoTitle": "Férias e 13º do Servidor Público | Salário do Servidor",
+  "seoDescription": "Saiba como são calculados o terço de férias e a gratificação natalina (13º salário) no serviço público e como funcionam os descontos de IR e PSS.",
+  "category": "beneficios",
+  "readingTimeMinutes": 5,
+  "updatedAt": "2026-12-23",
+  "configKeys": ["global.ir_deduction", "global.pss_tables", "power.PJU.payroll_rules"],
+  "legalBasis": [
+    {
+      "act": "Constituição Federal de 1988",
+      "provision": "Art. 7º, VIII e XVII c/c art. 39, § 3º",
+      "summary": "Assegura aos servidores públicos a gratificação natalina e o adicional constitucional de férias."
+    },
+    {
+      "act": "Lei nº 8.112/1990",
+      "provision": "Arts. 63 a 66 e 76 a 80",
+      "summary": "Regulamenta a gratificação natalina (13º salário) e o pagamento do adicional de férias no regime estatutário federal."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Incide PSS sobre o terço constitucional de férias?",
+      "answer": "Em regra, não há incidência de contribuição previdenciária sobre o terço constitucional de férias gozadas no regime estatutário federal."
+    },
+    {
+      "question": "Quando ocorre o desconto de IRRF e PSS no 13º salário?",
+      "answer": "A primeira parcela do 13º costuma ser paga como adiantamento sem descontos obrigatórios. Os descontos definitivos de PSS e IRRF exclusivo na fonte são apurados no fechamento da segunda parcela."
+    },
+    {
+      "question": "O 13º salário é somado ao salário do mês para calcular o IRRF?",
+      "answer": "Não. A gratificação natalina possui tributação exclusiva na fonte em separado da folha mensal regular."
+    }
+  ],
+  "relatedGuides": [
+    "imposto-de-renda-servidor-publico",
+    "contribuicao-previdenciaria-pss-funpresp",
+    "como-e-calculado-salario-pju"
+  ],
+  "relatedTables": ["irrf", "pss", "pju"],
+  "blocks": [
+    {
+      "type": "paragraph",
+      "text": "Duas das dúvidas mais comuns na conferência do contracheque envolvem o pagamento do terço constitucional de férias e o fechamento do 13º salário (gratificação natalina). Ambos seguem regras próprias de apuração e de tributação."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "terco-ferias",
+      "text": "1. Terço constitucional de férias"
+    },
+    {
+      "type": "paragraph",
+      "text": "O adicional de férias corresponde à fração constitucional aplicada sobre a base remuneratória regular do servidor no mês de fruição ou de referência adotado pelo órgão. Quando há antecipação salarial de férias, o desconto correspondente é lançado na folha subsequente para evitar pagamento em duplicidade."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "decimo-terceiro",
+      "text": "2. Como funciona a gratificação natalina (13º)"
+    },
+    {
+      "type": "list",
+      "items": [
+        "1ª parcela (adiantamento): paga sem retenção de IRRF e PSS na maioria dos órgãos.",
+        "2ª parcela (fechamento): recalcula o valor integral devido na competência de fechamento, desconta a 1ª parcela já paga e retém PSS e IRRF exclusivo na fonte.",
+        "Tributação separada: a tabela progressiva do IRRF e a do PSS são aplicadas de forma isolada sobre a base do 13º."
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "tip",
+      "title": "Conferência prática sem surpresas",
+      "text": "Como a 1ª parcela sai líquida de descontos e a 2ª concentra os impostos do 13º inteiro, é normal que o valor líquido recebido na segunda parcela seja menor que o do adiantamento."
+    },
+    {
+      "type": "legal_basis",
+      "title": "Base legal de referência"
+    },
+    {
+      "type": "faq",
+      "title": "Perguntas frequentes sobre férias e 13º"
+    },
+    {
+      "type": "simulator_cta",
+      "title": "Simule suas férias e seu 13º salário",
+      "description": "Ative os cards de férias e 13º salário no simulador completo para visualizar adiantamento, fechamento e impostos separados.",
+      "orgSlug": "jmu",
+      "buttonLabel": "Simular férias e 13º"
+    }
+  ]
+}

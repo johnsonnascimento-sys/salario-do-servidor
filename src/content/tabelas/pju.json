@@ -1,0 +1,87 @@
+{
+  "kind": "table",
+  "slug": "pju",
+  "title": "Tabela Salarial do PJU (Poder Judiciário da União)",
+  "shortTitle": "Tabela PJU",
+  "description": "Consulte vencimento básico, gratificação de atividade judiciária (GAJ), remuneração por padrão e benefícios vigentes do PJU.",
+  "seoTitle": "Tabela Salarial PJU Atualizada | Salário do Servidor",
+  "seoDescription": "Consulte a tabela remuneratória do Poder Judiciário da União (Analista, Técnico e Auxiliar) e benefícios vigentes carregados direto do banco.",
+  "category": "carreiras",
+  "readingTimeMinutes": 4,
+  "updatedAt": "2026-12-23",
+  "configKeys": [
+    "power.PJU.salary_bases",
+    "power.PJU.gratification_percentages",
+    "power.PJU.benefits"
+  ],
+  "legalBasis": [
+    {
+      "act": "Lei nº 11.416/2006",
+      "provision": "Arts. 11 a 13",
+      "summary": "Dispõe sobre as carreiras dos servidores do Poder Judiciário da União, estrutura remuneratória, vencimento básico e Gratificação Judiciária (GAJ)."
+    },
+    {
+      "act": "Lei nº 14.523/2023",
+      "provision": "Anexos",
+      "summary": "Dispõe sobre o reajuste escalonado das tabelas remuneratórias das carreiras do Poder Judiciário da União."
+    }
+  ],
+  "faq": [
+    {
+      "question": "A tabela já mostra o valor somado de Vencimento Básico + GAJ?",
+      "answer": "Sim. O bloco dinâmico apresenta o vencimento básico, o valor da gratificação (GAJ) calculado conforme o percentual vigente em power_config e a soma base por classe e padrão."
+    },
+    {
+      "question": "Quais adicionais não aparecem na tabela base?",
+      "answer": "Adicional de Qualificação (AQ), Funções Comissionadas (FC/CJ), vantagens pessoais (VPNI/ATS) e eventuais gratificações específicas variam por servidor e devem ser simulados na calculadora."
+    }
+  ],
+  "relatedGuides": [
+    "como-e-calculado-salario-pju",
+    "imposto-de-renda-servidor-publico",
+    "contribuicao-previdenciaria-pss-funpresp"
+  ],
+  "relatedTables": ["mpu", "irrf", "pss"],
+  "blocks": [
+    {
+      "type": "paragraph",
+      "text": "A estrutura remuneratória dos servidores efetivos do Poder Judiciário da União combina vencimento básico e Gratificação de Atividade Judiciária (GAJ), além de adicionais e benefícios previstos em lei. Os valores abaixo são consultados diretamente da configuração ativa do poder PJU."
+    },
+    {
+      "type": "live_career_table",
+      "powerName": "PJU",
+      "title": "Remuneração base por cargo e padrão (PJU)",
+      "caption": "Fonte: configuração ativa do poder PJU (power_config)."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "composicao-alem-da-tabela",
+      "text": "O que pode se somar à remuneração base"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Adicional de Qualificação (AQ) por títulos acadêmicos ou ações de treinamento.",
+        "Função Comissionada (FC) ou Cargo em Comissão (CJ), quando ocupado.",
+        "Gratificações específicas da área (como GAE ou GAS), quando aplicável.",
+        "Benefícios assistenciais e indenizatórios, como auxílio-alimentação e assistência pré-escolar."
+      ]
+    },
+    {
+      "type": "legal_basis",
+      "title": "Base legal de referência"
+    },
+    {
+      "type": "faq",
+      "title": "Perguntas frequentes sobre a tabela do PJU"
+    },
+    {
+      "type": "simulator_cta",
+      "title": "Simule seu contracheque completo do PJU",
+      "description": "Inclua AQ, função comissionada, dependentes, regime previdenciário e verbas eventuais para chegar ao líquido.",
+      "orgSlug": "jmu",
+      "buttonLabel": "Abrir simulador do PJU"
+    }
+  ]
+}

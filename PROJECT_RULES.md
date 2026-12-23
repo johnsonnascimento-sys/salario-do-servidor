@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 17/12/2026 13:15
+Atualizado em: 23/12/2026 11:25
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -156,6 +156,13 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 1. O modulo de Wiki foi removido do produto e nao possui rotas ativas.
 2. Nao adicionar links para `/wiki` em layout, calculadora ou painel admin.
 3. Se a Wiki for retomada no futuro, as regras editoriais devem ser definidas novamente em nova secao deste documento.
+
+### 7.1 Hub de Guias e Tabelas Data-Driven (`/guias` e `/tabelas`)
+
+1. O conteudo publico voltado a busca organica e consulta rapida vive em dois pilares complementares: `/guias` (`/guias/:slug`) e `/tabelas` (`/tabelas/:slug`), mantidos em Git (`src/content/guias/*.json` e `src/content/tabelas/*.json`).
+2. E proibido inserir aliquotas, faixas, valores monetarios (`R$`) ou tetos hardcoded em textos editoriais (`paragraph`, `list`, `callout`, `faq`): numeros oficiais devem ser renderizados exclusivamente via blocos vivos (`live_tax_table`, `live_career_table`, `live_calculated_example`) conectados a `ConfigService` e ao `AgencyCalculationEngine`.
+3. O script `npm run validate:content` (integrado ao `prebuild`) valida schema, slugs unicos, limites de SEO, referencias internas e ausencia de valores hardcoded.
+4. O build de producao executa `scripts/prerender-content.mjs` para gerar HTML estatico pre-renderizado (compativel com CSP `script-src 'self'`, usando apenas `application/ld+json` como data block) e `dist/sitemap.xml`, mantendo `public/robots.txt` liberando `/guias` e `/tabelas` mesmo durante o periodo beta.
 
 ## 8. Governanca do PROJECT_RULES.md
 

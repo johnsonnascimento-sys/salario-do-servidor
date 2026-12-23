@@ -30,6 +30,8 @@ function getInitialTheme(): boolean {
 const NAV_ITEMS = [
   { label: 'Início', to: '/beta-access', matchPath: '/beta-access', matchHash: '' },
   { label: 'Simuladores', to: '/beta-access#simulators', matchPath: '/beta-access', matchHash: '#simulators' },
+  { label: 'Guias', to: '/guias', matchPath: '/guias', matchHash: '' },
+  { label: 'Tabelas', to: '/tabelas', matchPath: '/tabelas', matchHash: '' },
   { label: 'Quem Somos', to: '/quem-somos', matchPath: '/quem-somos', matchHash: '' },
 ] as const;
 
@@ -80,6 +82,8 @@ const MainLayout: React.FC = () => {
     location.pathname === '/quem-somos' ||
     location.pathname === '/apoiar' ||
     location.pathname === '/privacidade' ||
+    location.pathname.startsWith('/guias') ||
+    location.pathname.startsWith('/tabelas') ||
     location.pathname.startsWith('/minha-area');
   const headerTheme = HEADER_THEMES[hasDarkHero ? 'home' : 'default'];
   const { user } = useAuth();
@@ -121,6 +125,9 @@ const MainLayout: React.FC = () => {
     }
     if (item.matchPath === '/beta-access') {
       return location.pathname === '/beta-access' && location.hash !== '#simulators';
+    }
+    if (item.matchPath === '/guias' || item.matchPath === '/tabelas') {
+      return location.pathname === item.matchPath || location.pathname.startsWith(`${item.matchPath}/`);
     }
     return location.pathname === item.matchPath;
   };
@@ -302,6 +309,16 @@ const MainLayout: React.FC = () => {
             <div className="lg:col-span-3">
               <h4 className="mb-5 text-body-lg font-bold text-white">Sobre o Site</h4>
               <ul className="space-y-3 text-body">
+                <li>
+                  <Link to="/guias" className="transition-colors hover:text-brand-sky">
+                    Guias
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/tabelas" className="transition-colors hover:text-brand-sky">
+                    Tabelas Oficiais
+                  </Link>
+                </li>
                 <li>
                   <Link to="/quem-somos" className="transition-colors hover:text-brand-sky">
                     Quem Somos

@@ -50,6 +50,22 @@ export class ConfigService {
    * Cache de configurações para evitar múltiplas consultas ao banco
    */
   private cache: Map<string, EffectiveConfig> = new Map();
+  private globalCache: GlobalConfig | null = null;
+  private powerCache: Map<string, PowerConfig> = new Map();
+
+  async getGlobalConfig(): Promise<GlobalConfig> {
+    if (this.globalCache) return this.globalCache;
+    const globalConfig = await this.fetchGlobalConfig();
+    this.globalCache = globalConfig;
+    return globalConfig;
+  }
+
+  async getPowerConfig(powerName: string): Promise<PowerConfig> {
+    if (this.powerCache.has(powerName)) return this.powerCache.get(powerName)!;
+    const powerConfig = await this.fetchPowerConfig(powerName);
+    this.powerCache.set(powerName, powerConfig);
+    return powerConfig;
+  }
 
   /**
    * Busca configuração efetiva para um órgão
@@ -203,6 +219,8 @@ export class ConfigService {
 
   clearCache(): void {
     this.cache.clear();
+    this.globalCache = null;
+    this.powerCache.clear();
   }
 
   clearCacheForOrg(orgSlug: string): void {

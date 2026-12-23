@@ -1,0 +1,87 @@
+{
+  "kind": "guide",
+  "slug": "teto-constitucional-abate-teto",
+  "title": "Teto Constitucional e Abate-Teto: como funciona o corte em folha",
+  "shortTitle": "Teto e Abate-Teto",
+  "description": "Entenda qual é a referência do teto remuneratório federal, quais parcelas entram no cálculo e o que fica excluído do abate-teto.",
+  "seoTitle": "Teto Constitucional e Abate-Teto | Salário do Servidor",
+  "seoDescription": "Entenda como é apurado o teto constitucional e o abate-teto no serviço público: parcelas incluídas, exceções e efeitos sobre impostos.",
+  "category": "remuneracao",
+  "readingTimeMinutes": 5,
+  "updatedAt": "2026-12-23",
+  "configKeys": ["global.constitutional_ceiling_reference", "power.PJU.abate_teto_rules"],
+  "legalBasis": [
+    {
+      "act": "Constituição Federal de 1988",
+      "provision": "Art. 37, XI",
+      "summary": "Fixa o limite remuneratório constitucional do serviço público tendo como teto geral o subsídio mensal dos Ministros do STF."
+    },
+    {
+      "act": "Resolução CNJ nº 13/2006 e atos normativos correlatos",
+      "provision": "Arts. 5º e 8º",
+      "summary": "Discrimina as verbas remuneratórias submetidas ao teto e as parcelas de caráter indenizatório excluídas da apuração."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Verbas indenizatórias entram no abate-teto?",
+      "answer": "Em regra, não. Parcelas de natureza indenizatória — como auxílio-alimentação, diárias e indenização de transporte — ficam fora do limite do teto constitucional."
+    },
+    {
+      "question": "O abate-teto reduz a base de cálculo do Imposto de Renda?",
+      "answer": "Sim. Como a retenção por abate-teto impede o recebimento da parcela excedente, o valor abatido não compõe o rendimento líquido tributável efetivamente auferido."
+    },
+    {
+      "question": "Órgãos estaduais podem ter subteto diferente do federal?",
+      "answer": "Sim. A Constituição prevê subtetos específicos na esfera estadual e municipal, respeitando o limite máximo federal."
+    }
+  ],
+  "relatedGuides": [
+    "como-e-calculado-salario-pju",
+    "imposto-de-renda-servidor-publico"
+  ],
+  "relatedTables": ["pju", "irrf"],
+  "blocks": [
+    {
+      "type": "paragraph",
+      "text": "O teto constitucional estabelece um limite máximo para a remuneração percebida por servidores públicos em uma mesma competência. Quando a soma das parcelas sujeitas ao limite ultrapassa essa referência, aplica-se a retenção denominada abate-teto."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "como-e-apurado",
+      "text": "1. Como o sistema apura o abate-teto"
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        "Identifica a referência constitucional vigente na competência selecionada.",
+        "Agrupa as rubricas de caráter remuneratório que sofrem incidência do teto (como vencimento, gratificações e vantagens pessoais).",
+        "Separa as verbas indenizatórias e exceções previstas em norma, que não sofrem corte.",
+        "Caso a soma sujeita ao limite ultrapasse o teto aplicável, gera a rubrica de desconto de abate-teto pelo valor excedente."
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "title": "Férias e 13º salário são apurados com cuidado próprio",
+      "text": "Parcelas eventuais como substituição de função, gratificação natalina e terço constitucional de férias possuem regras próprias de composição na apuração do limite."
+    },
+    {
+      "type": "legal_basis",
+      "title": "Base legal de referência"
+    },
+    {
+      "type": "faq",
+      "title": "Perguntas frequentes sobre teto e abate-teto"
+    },
+    {
+      "type": "simulator_cta",
+      "title": "Verifique se há abate-teto na sua simulação",
+      "description": "Use o simulador oficial para testar a combinação de cargo efetivo, função comissionada e vantagens pessoais na competência desejada.",
+      "orgSlug": "jmu",
+      "buttonLabel": "Simular abate-teto"
+    }
+  ]
+}

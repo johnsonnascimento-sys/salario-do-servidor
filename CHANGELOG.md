@@ -1,3 +1,16 @@
+## Hub de Guias e Tabelas Data-Driven (`/guias` e `/tabelas`) com SSG/SEO — 23/12/2026
+
+- **Arquitetura data-driven versionada em Git (`src/content/`):**
+  - Criados tipos (`src/content/types.ts`), registro (`src/content/registry.ts`), 4 tabelas vivas (`irrf`, `pss`, `pju`, `mpu`) e 5 guias explicativos (`imposto-de-renda-servidor-publico`, `contribuicao-previdenciaria-pss-funpresp`, `como-e-calculado-salario-pju`, `teto-constitucional-abate-teto`, `ferias-e-decimo-terceiro-servidor-publico`), sem nenhuma alíquota, faixa ou valor monetário hardcoded em texto.
+- **Blocos vivos e extensão read-only do `ConfigService`:**
+  - Adicionados `getGlobalConfig()` e `getPowerConfig(powerName)` com cache em `src/services/config/ConfigService.ts`.
+  - Criados `LiveTaxTableBlock`, `LiveCareerTableBlock`, `LiveCalculatedExampleBlock` (executando o `AgencyCalculationEngine` ao vivo com CTA que abre `/simulador/:slug` via `restoreSnapshot`) e `ContentBlockRenderer`.
+- **Páginas, rotas e navegação pública durante o beta:**
+  - Adicionadas as páginas `GuidesIndex`, `GuideDetail`, `TablesIndex` e `TableDetail` em `/guias`, `/guias/:slug`, `/tabelas` e `/tabelas/:slug`, com links no `MainLayout` e em `ComingSoon`.
+  - Criado `useDocumentSeo` para meta tags dinâmicas, canonical, OpenGraph e JSON-LD (`Article`, `Dataset`, `BreadcrumbList`, `FAQPage`).
+- **Validação, SSG pós-build, sitemap e testes:**
+  - Adicionados `public/robots.txt`, `scripts/validate-content.mjs` (`npm run validate:content`, integrado ao `prebuild`), `scripts/prerender-content.mjs` (integrado ao `build`, compatível com CSP `script-src 'self'`) e `scripts/test-content.mjs` (`npm run test:content`).
+
 ## Indenização de Transporte da JMU — Ato Normativo STM nº 1026/2026 — 17/12/2026
 
 - **Novo valor integral na JMU (`18/12/2026`+, Ato Normativo STM nº 1026/2026, arts. 1º a 3º, publicação prevista no Boletim da Justiça Militar em `18/12/2026`):**

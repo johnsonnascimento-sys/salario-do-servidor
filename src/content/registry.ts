@@ -1,0 +1,49 @@
+import type { GuideEntry, TableEntry } from './types';
+
+import irrfTable from './tabelas/irrf.json';
+import pssTable from './tabelas/pss.json';
+import pjuTable from './tabelas/pju.json';
+import mpuTable from './tabelas/mpu.json';
+
+import irGuide from './guias/imposto-de-renda-servidor-publico.json';
+import pssGuide from './guias/contribuicao-previdenciaria-pss-funpresp.json';
+import pjuGuide from './guias/como-e-calculado-salario-pju.json';
+import tetoGuide from './guias/teto-constitucional-abate-teto.json';
+import ferias13Guide from './guias/ferias-e-decimo-terceiro-servidor-publico.json';
+
+export const TABLES: TableEntry[] = [
+  irrfTable,
+  pssTable,
+  pjuTable,
+  mpuTable,
+] as TableEntry[];
+
+export const GUIDES: GuideEntry[] = [
+  irGuide,
+  pssGuide,
+  pjuGuide,
+  tetoGuide,
+  ferias13Guide,
+] as GuideEntry[];
+
+export function getGuideBySlug(slug: string | undefined): GuideEntry | undefined {
+  if (!slug) return undefined;
+  return GUIDES.find((guide) => guide.slug === slug);
+}
+
+export function getTableBySlug(slug: string | undefined): TableEntry | undefined {
+  if (!slug) return undefined;
+  return TABLES.find((table) => table.slug === slug);
+}
+
+export function getRelatedGuides(slugs: string[] = []): GuideEntry[] {
+  return slugs
+    .map((slug) => getGuideBySlug(slug))
+    .filter((entry): entry is GuideEntry => Boolean(entry));
+}
+
+export function getRelatedTables(slugs: string[] = []): TableEntry[] {
+  return slugs
+    .map((slug) => getTableBySlug(slug))
+    .filter((entry): entry is TableEntry => Boolean(entry));
+}

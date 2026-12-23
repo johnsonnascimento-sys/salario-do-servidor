@@ -1,0 +1,128 @@
+{
+  "kind": "guide",
+  "slug": "como-e-calculado-salario-pju",
+  "title": "Como é calculado o salário do servidor do PJU",
+  "shortTitle": "Salário do servidor do PJU",
+  "description": "Do vencimento básico ao valor líquido: entenda GAJ, AQ, FC/CJ, benefícios, PSS, IRRF e veja um exemplo real calculado ao vivo.",
+  "seoTitle": "Como é Calculado o Salário do PJU | Salário do Servidor",
+  "seoDescription": "Entenda a composição do contracheque do Poder Judiciário da União: vencimento básico, GAJ, AQ, FC/CJ, benefícios e descontos com exemplo vivo.",
+  "category": "remuneracao",
+  "readingTimeMinutes": 7,
+  "updatedAt": "2026-12-23",
+  "configKeys": [
+    "power.PJU.salary_bases",
+    "power.PJU.gratification_percentages",
+    "power.PJU.benefits",
+    "global.pss_tables",
+    "global.ir_deduction"
+  ],
+  "legalBasis": [
+    {
+      "act": "Lei nº 11.416/2006",
+      "provision": "Arts. 11 a 15",
+      "summary": "Estrutura a remuneração das carreiras do Poder Judiciário da União (vencimento básico, GAJ, AQ e funções comissionadas)."
+    },
+    {
+      "act": "Lei nº 14.523/2023",
+      "provision": "Anexos",
+      "summary": "Atualiza as tabelas de vencimento básico dos cargos efetivos do PJU."
+    }
+  ],
+  "faq": [
+    {
+      "question": "A GAJ incide apenas sobre o vencimento básico?",
+      "answer": "Sim. A Gratificação de Atividade Judiciária (GAJ) é calculada aplicando o percentual vigente sobre o vencimento básico do cargo e padrão do servidor."
+    },
+    {
+      "question": "O Adicional de Qualificação (AQ) entra no cálculo do PSS e do IRRF?",
+      "answer": "Em regra, o AQ de títulos integra a base do IRRF e pode integrar a base previdenciária conforme o regime e a opção do servidor, enquanto regras específicas diferenciam o AQ de treinamento."
+    },
+    {
+      "question": "Qual é a diferença entre bruto total e líquido no simulador?",
+      "answer": "O bruto reúne parcelas remuneratórias e benefícios. O líquido corresponde ao valor restante após descontar PSS, previdência complementar, IRRF, eventual abate-teto e descontos pessoais/facultativos."
+    }
+  ],
+  "relatedGuides": [
+    "imposto-de-renda-servidor-publico",
+    "contribuicao-previdenciaria-pss-funpresp",
+    "teto-constitucional-abate-teto"
+  ],
+  "relatedTables": ["pju", "irrf", "pss"],
+  "blocks": [
+    {
+      "type": "paragraph",
+      "text": "O contracheque do servidor do Poder Judiciário da União (PJU) é construído em camadas: primeiro somam-se as parcelas fixas da carreira e os adicionais individuais; em seguida adicionam-se os benefícios indenizatórios; por fim aplicam-se os descontos obrigatórios e facultativos."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "estrutura-remuneracao",
+      "text": "1. Parcelas que compõem o bruto no PJU"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Vencimento Básico (VB): definido pelo cargo (Analista, Técnico ou Auxiliar), classe e padrão.",
+        "Gratificação de Atividade Judiciária (GAJ): percentual legal aplicado sobre o vencimento básico.",
+        "Adicional de Qualificação (AQ): adicional por títulos acadêmicos ou ações de treinamento.",
+        "Função Comissionada (FC) ou Cargo em Comissão (CJ): quando o servidor exerce função de direção, chefia ou assessoramento.",
+        "Gratificações específicas e vantagens pessoais: como GAE, GAS, VPNI ou ATS, conforme a situação funcional.",
+        "Benefícios assistenciais/indenizatórios: como auxílio-alimentação e assistência pré-escolar."
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "tabela-pju-viva",
+      "text": "2. Tabela remuneratória base do PJU"
+    },
+    {
+      "type": "live_career_table",
+      "powerName": "PJU",
+      "title": "Consulte vencimento básico, GAJ e benefícios ativos",
+      "caption": "Valores carregados diretamente de power_config (PJU)."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "exemplo-contracheque-pju",
+      "text": "3. Simulação ao vivo: do bruto ao líquido"
+    },
+    {
+      "type": "live_calculated_example",
+      "scenario": {
+        "title": "Analista Judiciário — Padrão A1 (PJU)",
+        "subtitle": "Cálculo real executado agora pelo motor oficial com as tabelas ativas de PJU, PSS e IRRF.",
+        "orgSlug": "jmu",
+        "stateOverrides": {
+          "cargo": "analista",
+          "padrao": "A1",
+          "dependentes": 0,
+          "regimePrev": "novo"
+        },
+        "ctaLabel": "Personalizar este cálculo no Simulador"
+      }
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "title": "Órgãos do PJU compartilham a base, mas têm regras locais",
+      "text": "O sistema utiliza a hierarquia global > poder > órgão. Assim, peculiaridades de cada tribunal (como diárias, plano de saúde ou indenização de transporte) são aplicadas apenas quando o órgão correspondente é selecionado."
+    },
+    {
+      "type": "legal_basis",
+      "title": "Base legal de referência"
+    },
+    {
+      "type": "faq",
+      "title": "Perguntas frequentes sobre o salário no PJU"
+    },
+    {
+      "type": "simulator_cta",
+      "title": "Monte a sua própria folha do PJU",
+      "description": "Selecione seu cargo, padrão, AQ, função comissionada, benefícios e descontos no simulador completo.",
+      "orgSlug": "jmu",
+      "buttonLabel": "Simular salário no PJU"
+    }
+  ]
+}

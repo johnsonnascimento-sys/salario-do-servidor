@@ -36,7 +36,19 @@ export default function ComingSoon() {
             <img src={brandMark} alt="" width="544" height="720" className="h-8 w-auto sm:h-9" />
             <span>Salário do Servidor</span>
           </Link>
-          <nav aria-label="Navegação principal">
+          <nav aria-label="Navegação principal" className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <Link
+              to="/guias"
+              className="inline-flex min-h-11 items-center rounded-xl px-3 text-body-sm font-bold text-neutral-200 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-300 sm:text-body"
+            >
+              Guias
+            </Link>
+            <Link
+              to="/tabelas"
+              className="inline-flex min-h-11 items-center rounded-xl px-3 text-body-sm font-bold text-neutral-200 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-300 sm:text-body"
+            >
+              Tabelas
+            </Link>
             <Link
               to="/acesso"
               className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-white/20 px-3 text-body-sm font-bold transition-colors hover:border-white/40 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-300 sm:gap-2 sm:px-4 sm:text-body"
@@ -99,6 +111,8 @@ export default function ComingSoon() {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-6 text-body-sm text-neutral-600 sm:px-6 lg:px-8">
           <p>© {new Date().getFullYear()} Salário do Servidor</p>
           <nav aria-label="Links institucionais" className="flex flex-wrap gap-x-5">
+            <Link to="/guias" className="inline-flex min-h-11 items-center rounded-sm font-semibold hover:text-secondary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary">Guias</Link>
+            <Link to="/tabelas" className="inline-flex min-h-11 items-center rounded-sm font-semibold hover:text-secondary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary">Tabelas</Link>
             <Link to="/privacidade" className="inline-flex min-h-11 items-center rounded-sm font-semibold hover:text-secondary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary">Privacidade</Link>
             <a href={`mailto:${contactEmail}`} className="inline-flex min-h-11 items-center rounded-sm font-semibold hover:text-secondary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary">Contato</a>
           </nav>
