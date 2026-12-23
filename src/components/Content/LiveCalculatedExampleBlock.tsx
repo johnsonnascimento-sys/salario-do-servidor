@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Calculator, Sparkles } from 'lucide-react';
 import type { LiveExampleScenario } from '../../content/types';
@@ -7,7 +7,8 @@ import { mapEffectiveConfigToCourtConfig } from '../../services/config/mapEffect
 import { mapStateToAgencyParams } from '../../services/agency/adapters/stateToParams';
 import { AgencyCalculationEngine } from '../../services/agency/engine/AgencyCalculationEngine';
 import type { CalculatorState } from '../../types/calculatorState';
-import { formatBRL } from './formatters';
+import type { CourtConfig } from '../../types/config';
+import { brazilianDate, formatBRL, formatPercentRate, formatValidityDate } from './formatters';
 import { buildExampleCalculatorState } from './liveExampleState';
 
 interface LiveCalculatedExampleBlockProps {
@@ -25,6 +26,8 @@ interface ComputedSummary {
 }
 
 export const LiveCalculatedExampleBlock: React.FC<LiveCalculatedExampleBlockProps> = ({ scenario }) => {
+  const [courtConfig, setCourtConfig] = useState<CourtConfig | null>(null);
+  const [selectedPeriod, setSelectedPeriod] = useState<number | null>(null);
   const [summary, setSummary] = useState<ComputedSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -33,12 +36,67 @@ export const LiveCalculatedExampleBlock: React.FC<LiveCalculatedExampleBlockProp
     let active = true;
     setLoading(true);
     setError(null);
+    setSelectedPeriod(null);
+
+    configService
+      .getEffectiveConfig(scenario.orgSlug)
+      .then((effective) => {
+        if (!active) return;
+        setCourtConfig(mapEffectiveConfigToCourtConfig(effective));
+      })
+      .catch(() => {
+        if (!active) return;
+        setError('Não foi possível mostrar este exemplo no momento.');
+        setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [scenario.orgSlug]);
+
+  const { activeValidFrom, futureEntries, selectedEntry } = useMemo(() => {
+    const today = brazilianDate();
+    const allSchedule = (courtConfig?.adjustment_schedule ?? [])
+      .filter((entry) => entry.date && Number.isFinite(entry.percentage))
+      .sort((a, b) => a.date.localeCompare(b.date));
+
+    const activeSchedule = allSchedule.filter(
+      (entry) =>
+        entry.date <= today &&
+        !entry.vetoed &&
+        entry.status !== 'vetoed' &&
+        entry.status !== 'projected'
+    );
+    const activeValidFrom =
+      [...activeSchedule].reverse().find((entry) => entry.percentage !== 0)?.date ?? activeSchedule[0]?.date;
+    const latestActiveDate = activeSchedule[activeSchedule.length - 1]?.date ?? '';
+
+    const futureEntries = allSchedule.filter(
+      (entry) =>
+        entry.date > latestActiveDate &&
+        (entry.percentage !== 0 || entry.vetoed || entry.status === 'vetoed' || entry.status === 'projected')
+    );
+
+    const selectedEntry =
+      selectedPeriod !== null ? futureEntries.find((entry) => entry.period === selectedPeriod) : undefined;
+
+    return { activeValidFrom, futureEntries, selectedEntry };
+  }, [courtConfig, selectedPeriod]);
+
+  useEffect(() => {
+    if (!courtConfig) return;
+    let active = true;
+    setError(null);
 
     (async () => {
       try {
-        const effective = await configService.getEffectiveConfig(scenario.orgSlug);
-        const courtConfig = mapEffectiveConfigToCourtConfig(effective);
-        const calculatorState = buildExampleCalculatorState(scenario, courtConfig);
+        const calculatorState = buildExampleCalculatorState(
+          scenario,
+          courtConfig,
+          brazilianDate(),
+          selectedEntry?.period
+        );
 
         const params = mapStateToAgencyParams(calculatorState, scenario.orgSlug, courtConfig);
         const engine = new AgencyCalculationEngine();
@@ -64,7 +122,7 @@ export const LiveCalculatedExampleBlock: React.FC<LiveCalculatedExampleBlockProp
     return () => {
       active = false;
     };
-  }, [scenario]);
+  }, [courtConfig, scenario, selectedEntry]);
 
   if (loading) {
     return (
@@ -117,6 +175,63 @@ export const LiveCalculatedExampleBlock: React.FC<LiveCalculatedExampleBlockProp
           Beta
         </span>
       </div>
+
+      {futureEntries.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-primary-100 bg-white/50 px-5 py-3 dark:border-neutral-800 dark:bg-neutral-900/40">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="mr-1 text-caption font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+              Vigência:
+            </span>
+            <button
+              type="button"
+              onClick={() => setSelectedPeriod(null)}
+              className={`rounded-full px-3.5 py-1.5 text-body-sm font-semibold transition-colors ${
+                !selectedEntry
+                  ? 'bg-brand-ink text-white dark:bg-white dark:text-neutral-950'
+                  : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700'
+              }`}
+            >
+              Vigente{activeValidFrom ? ` (${formatValidityDate(activeValidFrom).slice(3)})` : ''}
+            </button>
+            {futureEntries.map((entry) => {
+              const active = selectedEntry?.period === entry.period;
+              const dateLabel = formatValidityDate(entry.date).slice(3);
+              const pctLabel = entry.percentage ? ` (+${formatPercentRate(entry.percentage, 'ratio')})` : '';
+              return (
+                <button
+                  key={entry.period}
+                  type="button"
+                  onClick={() => setSelectedPeriod(entry.period)}
+                  className={`rounded-full px-3.5 py-1.5 text-body-sm font-semibold transition-colors ${
+                    active
+                      ? 'bg-brand-ink text-white dark:bg-white dark:text-neutral-950'
+                      : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700'
+                  }`}
+                >
+                  {dateLabel}{pctLabel}
+                </button>
+              );
+            })}
+          </div>
+          {selectedEntry && (selectedEntry.veto_reference || selectedEntry.status_source) && (
+            <p className="text-caption text-neutral-500 dark:text-neutral-400">
+              {selectedEntry.veto_reference ? `${selectedEntry.veto_reference.split('—')[0].trim()} · ` : ''}
+              <a
+                href={
+                  selectedEntry.status_source && /^https:\/\//i.test(selectedEntry.status_source)
+                    ? selectedEntry.status_source
+                    : 'https://www.congressonacional.leg.br/materias/vetos/-/veto/detalhe/17869'
+                }
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline hover:text-brand-blue dark:hover:text-brand-sky"
+              >
+                Fonte oficial
+              </a>
+            </p>
+          )}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-3 p-5 sm:grid-cols-2 lg:grid-cols-3">
         {metrics.map((metric) => (
