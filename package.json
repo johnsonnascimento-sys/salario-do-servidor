@@ -43,6 +43,7 @@
     "test:config": "node scripts/test-config-service.mjs",
     "test:org-catalog": "node scripts/test-org-catalog.mjs",
     "test:mpu": "node scripts/test-mpu-calculator.mjs",
+    "test:compare": "node scripts/test-career-comparison.mjs",
     "catalog:validate": "node scripts/catalog/validate-catalog.mjs",
     "catalog:push": "node scripts/catalog/push-catalog.mjs",
     "catalog:pull": "node scripts/catalog/pull-catalog.mjs",

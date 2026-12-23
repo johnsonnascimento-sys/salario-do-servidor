@@ -22,6 +22,7 @@ import GuidesIndex from './pages/GuidesIndex';
 import GuideDetail from './pages/GuideDetail';
 import TablesIndex from './pages/TablesIndex';
 import TableDetail from './pages/TableDetail';
+import Compare from './pages/Compare';
 import UserAccess from './pages/UserAccess';
 import UserDashboard from './pages/UserDashboard';
 import UserPayslipsPage from './pages/UserPayslipsPage';
@@ -102,6 +103,7 @@ function App() {
             <Route path="/guias/:slug" element={<GuideDetail />} />
             <Route path="/tabelas" element={<TablesIndex />} />
             <Route path="/tabelas/:slug" element={<TableDetail />} />
+            <Route path="/comparar" element={<Compare />} />
             <Route path="/simulador/stm" element={<LegacyStmRedirect />} />
             <Route path="/simulador/:slug" element={<Calculator />} />
             <Route path="/apoiar" element={<Donate />} />

@@ -5,6 +5,12 @@
 - Vencimentos e gratificações de atividade apresentados em centavos antes de somar. Os perfis legados com alíquota de atividade configurada seguem a mesma precisão na folha, preservando a opção explícita do perfil e o arredondamento já configurado de FC/CJ. Conferência de julho/2026 pelas Leis nº 15.293/2025 e nº 15.373/2026, arts. 1º e Anexos I, e pelos arts. 13 das Leis nº 11.416/2006 e nº 13.316/2016.
 - A consulta pública exclui reajustes futuros, projetados e vetados e apresenta a data dos vencimentos e as referências de vigência dos benefícios.
 
+## Comparador de cargos (`/comparar`) — 23/12/2026
+
+- Novo item **Comparar** no menu: até três opções lado a lado, do mesmo órgão ou de órgãos diferentes (órgãos ativos ou beta), com órgão, cargo, classe/padrão e função.
+- Valores apurados pelo `AgencyCalculationEngine` com a configuração vigente de cada órgão; regime previdenciário e dependentes valem para todas as colunas. Nenhuma regra ou valor oficial foi alterado.
+- Teste: `npm run test:compare`.
+
 ## Hub de Guias e Tabelas Data-Driven (`/guias` e `/tabelas`) com SSG/SEO — 23/12/2026
 
 - **Arquitetura data-driven versionada em Git (`src/content/`):**
