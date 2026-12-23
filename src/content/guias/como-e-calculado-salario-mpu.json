@@ -1,0 +1,230 @@
+{
+  "kind": "guide",
+  "slug": "como-e-calculado-salario-mpu",
+  "title": "Como é calculado o salário do servidor do MPU",
+  "shortTitle": "Salário do servidor do MPU",
+  "description": "Entenda o que compõe a remuneração do Ministério Público da União, como cada parcela é formada e como chegar do bruto ao valor líquido.",
+  "seoTitle": "Como é Calculado o Salário do MPU | Salário do Servidor",
+  "seoDescription": "Entenda o que compõe a remuneração do Ministério Público da União, como cada parcela é formada e como chegar do bruto ao valor líquido.",
+  "category": "remuneracao",
+  "readingTimeMinutes": 9,
+  "updatedAt": "2026-12-23",
+  "configKeys": [
+    "power.MPU.salary_bases",
+    "power.MPU.gratification_percentages",
+    "power.MPU.benefits",
+    "global.pss_tables",
+    "global.ir_deduction"
+  ],
+  "legalBasis": [
+    {
+      "act": "Lei nº 13.316/2016",
+      "provision": "Arts. 3º, 10 a 18 e Anexos I e II",
+      "summary": "Estrutura as carreiras e a remuneração do Ministério Público da União (vencimento básico, GAMPU, AQ, GAS, Gratificação de Perícia, Gratificação de Projeto, funções de confiança e cargos em comissão).",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/lei/l13316.htm"
+    },
+    {
+      "act": "Lei nº 14.524/2023",
+      "provision": "Art. 1º",
+      "summary": "Dispõe sobre o reajuste escalonado das tabelas remuneratórias dos cargos efetivos, funções e cargos em comissão do MPU.",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14524.htm"
+    },
+    {
+      "act": "Lei nº 15.373/2026",
+      "provision": "Art. 1º e Anexos II a IV",
+      "summary": "Reajusta os vencimentos básicos das carreiras do MPU e do CNMP, atualiza nomenclaturas e estabelece datas para os efeitos financeiros.",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15373.htm"
+    },
+    {
+      "act": "Portaria PGR/MPU nº 52/2024",
+      "provision": "Arts. 14 e 17",
+      "summary": "Regulamenta o Adicional de Qualificação (AQ) no âmbito do MPU, inclusive as regras para ações de treinamento.",
+      "url": "https://biblioteca.mpf.mp.br/repositorio/bitstreams/d6bd3d69-a893-4bc9-bcad-22da5d42f5fd/download"
+    },
+    {
+      "act": "Portaria PGR/MPU nº 61/2016",
+      "provision": "Arts. 10 a 13 e 25",
+      "summary": "Disciplina a Gratificação de Atividade de Segurança (GAS) nas modalidades de segurança institucional e de pesquisa e análise no MPU.",
+      "url": "https://biblioteca.mpf.mp.br/server/api/core/bitstreams/ab71c2c9-fadb-4bb5-a336-52f542ed869f/content"
+    },
+    {
+      "act": "Portaria PGR/MPU nº 346/2025",
+      "provision": "Art. 12, § 1º (alterada pela Portaria PGR/MPU nº 47/2026)",
+      "summary": "Regulamenta a Gratificação de Projeto no MPU, com limite máximo de duração em dias corridos.",
+      "url": "https://biblioteca.mpf.mp.br/repositorio/bitstreams/8e9b62e7-1f4e-4fea-8bf2-b36ffee73251/download"
+    },
+    {
+      "act": "Decreto nº 9.580/2018",
+      "provision": "Arts. 677 e 681",
+      "summary": "Estabelece a retenção mensal de IR sobre rendimentos do trabalho assalariado.",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/decreto/d9580.htm"
+    },
+    {
+      "act": "IN RFB nº 2.097/2022",
+      "provision": "Arts. 3º e 4º",
+      "summary": "Disciplina as parcelas da base do PSS e o limite da base do servidor ativo sujeito ao teto do RGPS.",
+      "url": "https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=125102"
+    },
+    {
+      "act": "Portaria PGR/MPU nº 32, de 31 de março de 2026",
+      "provision": "Art. 1º",
+      "summary": "Fixa o auxílio-alimentação dos servidores do MPU, observada a disponibilidade orçamentária e financeira.",
+      "url": "https://biblioteca.mpf.mp.br/server/api/core/bitstreams/939aea36-f766-4fd2-8c3b-aa113d2cc649/content"
+    },
+    {
+      "act": "Portaria PGR/MPU nº 33, de 31 de março de 2026",
+      "provision": "Art. 1º",
+      "summary": "Fixa o valor de referência da assistência pré-escolar dos servidores do MPU.",
+      "url": "https://biblioteca.mpf.mp.br/repositorio/items/729aea9b-884a-43ca-ab89-645d77a3b3cb"
+    }
+  ],
+  "faq": [
+    {
+      "question": "A GAMPU incide apenas sobre o vencimento básico?",
+      "answer": "Sim. A Gratificação de Atividade do Ministério Público da União (GAMPU) é calculada aplicando o percentual legal vigente sobre o vencimento básico do cargo e padrão do servidor."
+    },
+    {
+      "question": "O Adicional de Qualificação (AQ) entra no cálculo do PSS e do IRRF?",
+      "answer": "Para o IRRF, o AQ integra os rendimentos tributáveis do trabalho. Para o PSS, a incidência depende da modalidade de AQ, da base de contribuição e do regime previdenciário do vínculo na folha. As regras de aproveitamento do AQ em aposentadorias e pensões são distintas das regras de incidência na folha mensal."
+    },
+    {
+      "question": "Qual é a diferença entre bruto total e líquido no contracheque?",
+      "answer": "O bruto reúne todas as parcelas remuneratórias e benefícios pagos no mês, inclusive valores indenizatórios. O líquido é o valor efetivamente depositado na conta após descontar PSS, previdência complementar, IRRF, eventual abate-teto e descontos pessoais ou facultativos, como plano de saúde."
+    }
+  ],
+  "relatedGuides": [
+    "como-e-calculado-salario-pju",
+    "imposto-de-renda-servidor-publico",
+    "contribuicao-previdenciaria-pss-funpresp",
+    "teto-constitucional-abate-teto"
+  ],
+  "relatedTables": [
+    "mpu",
+    "irrf",
+    "pss"
+  ],
+  "blocks": [
+    {
+      "type": "paragraph",
+      "text": "A remuneração dos servidores efetivos do Ministério Público da União (MPU) e do Conselho Nacional do Ministério Público (CNMP) é organizada pela Lei nº 13.316/2016 e reúne parcelas fixas de carreira, parcelas transitórias pelo exercício de funções ou atividades específicas e benefícios de natureza assistencial ou indenizatória."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "o-que-e-estrutura-remuneratoria",
+      "text": "O que é a estrutura remuneratória do MPU"
+    },
+    {
+      "type": "paragraph",
+      "text": "As carreiras do MPU abrangem os cargos efetivos de Analista do MPU e Técnico do MPU, além do quadro em extinção quando aplicável. Cada cargo evolui por classes e padrões, que definem o vencimento básico do servidor. A essa base somam-se gratificações, adicionais, vantagens pessoais e benefícios, formando o total bruto do contracheque."
+    },
+    {
+      "type": "paragraph",
+      "text": "Nem toda parcela tem o mesmo efeito jurídico ou tributário. Parcelas permanentes acompanham a carreira; parcelas transitórias dependem do exercício de uma função, atividade específica ou requisito temporário; e parcelas indenizatórias buscam ressarcir despesas ligadas ao trabalho ou à proteção familiar, em regra sem desconto de imposto de renda ou previdência."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "estrutura-remuneracao",
+      "text": "Parcelas que compõem a remuneração bruta"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Vencimento Básico (VB): valor inicial de referência definido pelo cargo (Analista ou Técnico do MPU), pela classe e pelo padrão na carreira.",
+        "Gratificação de Atividade do Ministério Público da União (GAMPU): parcela permanente calculada mediante aplicação de percentual legal sobre o vencimento básico.",
+        "Adicional de Qualificação (AQ): reconhece títulos acadêmicos e ações de capacitação em áreas de interesse do órgão, apurado em percentuais sobre o vencimento básico conforme a Lei nº 13.316/2016 e a Portaria PGR/MPU nº 52/2024.",
+        "Função de Confiança (FC) ou Cargo em Comissão (CC/CNE): retribuição pelo exercício de direção, chefia ou assessoramento, com opção legal entre o valor integral do cargo em comissão ou a remuneração do cargo efetivo acrescida da fração prevista na Lei nº 13.316/2016. A inclusão dessa parcela na base mensal do PSS depende de opção formal do servidor, e a escolha para a previdência complementar é independente.",
+        "Gratificações específicas (GAS, Perícia e Projeto): a Gratificação de Atividade de Segurança (GAS) contempla segurança institucional e, em modalidade própria, pesquisa e análise mediante designação formal, exigindo capacitação anual cujos cursos não pontuam para o AQ; a Gratificação de Perícia é exclusiva de Analista do MPU; e a Gratificação de Projeto remunera atuação em projetos temporários com limite máximo de duração. Perícia e Projeto não são cumuláveis entre si nem com horas extras e são vedadas em férias e licenças.",
+        "Vantagens pessoais: parcelas históricas incorporadas à situação funcional do servidor, como VPNI e ATS, quando aplicáveis.",
+        "Benefícios assistenciais e indenizatórios: incluem o auxílio-alimentação (para custeio de refeições), a assistência pré-escolar (paga por dependente elegível conforme a cota vigente) e o auxílio-transporte (apurado a partir do gasto mensal elegível descontada a cota-parte legal sobre o vencimento básico proporcional, considerando os dias presenciais em regime híbrido ou de escala)."
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "bruto-ao-liquido",
+      "text": "Como se chega do valor bruto ao líquido"
+    },
+    {
+      "type": "paragraph",
+      "text": "O valor líquido resulta da diferença entre o total bruto e os descontos legais e pessoais. Antes de calcular os descontos obrigatórios, a folha separa as parcelas remuneratórias das indenizatórias, porque cada retenção utiliza uma base própria:"
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        "Verifica-se o eventual abate-teto constitucional quando a soma das parcelas sujeitas ao limite ultrapassa o teto remuneratório aplicável.",
+        "Apura-se a contribuição previdenciária obrigatória ao RPPS (PSS) por faixas progressivas, observando o limite do teto do RGPS quando aplicável ao vínculo (ou o desconto do RGPS/INSS para ocupantes exclusivos de cargo em comissão sem vínculo efetivo).",
+        "Calcula-se eventual contribuição à previdência complementar (Funpresp-Jud / JusMP-Prev) conforme a modalidade de participação e a base escolhida.",
+        "Forma-se a base de cálculo do Imposto de Renda Retido na Fonte (IRRF) sobre os rendimentos tributáveis, após as deduções legais ou o desconto simplificado mensal, aplicando-se a tabela progressiva e a redução mensal cabível.",
+        "Abatem-se os demais descontos pessoais, judiciais ou facultativos (como pensão alimentícia, Plan-Assiste e consignações)."
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "tabela-mpu-viva",
+      "text": "Tabela remuneratória base do MPU"
+    },
+    {
+      "type": "live_career_table",
+      "powerName": "MPU",
+      "title": "Vencimento básico, GAMPU e benefícios vigentes",
+      "caption": "A soma reúne o vencimento básico e a GAMPU. As Portarias PGR/MPU nº 32 e 33/2026, que fixam os valores dos benefícios exibidos, entraram em vigor em 1º de maio de 2026."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "exemplo-contracheque-mpu",
+      "text": "Exemplo de contracheque"
+    },
+    {
+      "type": "live_calculated_example",
+      "scenario": {
+        "title": "Analista do MPU — Padrão A1 (MPU)",
+        "subtitle": "Acompanhe o vencimento, os descontos e o líquido de um analista em início de carreira no Ministério Público da União.",
+        "orgSlug": "mpu",
+        "stateOverrides": {
+          "cargo": "analista",
+          "padrao": "A1",
+          "dependentes": 0,
+          "regimePrev": "rpc"
+        },
+        "ctaLabel": "Personalizar este cálculo no Simulador",
+        "ctaTo": "/simulador/mpu"
+      }
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "title": "O que pode variar entre ramos do MPU",
+      "text": "Embora a tabela de vencimento básico, GAMPU, FC e CC siga a Lei nº 13.316/2016 em todos os ramos (MPF, MPT, MPM, MPDFT e CNMP), verbas como diárias, assistência à saúde (Plan-Assiste), gratificações de projeto, perícia e auxílios seguem atos regulamentares, competências de implantação e disponibilidades orçamentárias específicos de cada ramo."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "conferir-contracheque",
+      "text": "Como conferir seu contracheque"
+    },
+    {
+      "type": "paragraph",
+      "text": "Comece conferindo o cargo, a classe e o padrão para validar o vencimento básico e a GAMPU. Em seguida, revise adicionais, funções e benefícios, separando parcelas permanentes de créditos eventuais (como férias, 13º salário, horas extras ou substituição). Se o líquido mudar entre dois meses com o mesmo vencimento básico, compare cada linha de desconto e a respectiva base de cálculo, pois previdência e imposto de renda raramente usam o total bruto inteiro."
+    },
+    {
+      "type": "legal_basis",
+      "title": "Fontes oficiais"
+    },
+    {
+      "type": "faq",
+      "title": "Perguntas frequentes sobre o salário no MPU"
+    },
+    {
+      "type": "simulator_cta",
+      "title": "Monte a sua própria folha do MPU",
+      "description": "Selecione seu cargo, padrão, AQ, função ou cargo em comissão, benefícios e descontos no simulador completo.",
+      "orgSlug": "mpu",
+      "buttonLabel": "Simular salário no MPU"
+    }
+  ]
+}
