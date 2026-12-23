@@ -1,3 +1,16 @@
+## Auxiliar Judiciário no PJU e promulgação do Veto nº 45/2025 (Lei nº 15.293/2025) — 23/12/2026
+
+- **Atos normativos:** Lei nº 11.416/2006 (Anexos II, III e VIII), Lei nº 14.523/2023 (art. 1º, III — base de `01/02/2025`), Lei nº 15.293/2025 (art. 1º, II e III, e Anexos I a III) e partes vetadas rejeitadas pelo Congresso Nacional (**Veto Parcial nº 45/2025**, promulgado em `21/12/2026`).
+- **Migração `supabase/migrations/20261223120000_pju_auxiliar_judiciario_and_veto45_promulgated.sql` aplicada no Supabase (`public.power_config`, `power_name = 'PJU'`, preservando histórico até `22/12/2026`):**
+  - `salary_bases`: incluído o cargo `auxiliar` com os 13 padrões (`A1: R$ 1.933,15` a `C13: R$ 3.354,11` na base `01/02/2025`).
+  - `career_catalog`: adicionado `"auxiliar": "Auxiliar"` em `cargo_labels`.
+  - `dailies_rules`: equiparado `auxiliar` a Técnico Judiciário (`45%` / `R$ 660,13` na base PJU, alinhado à Res. CJF nº 340/2015, art. 10, § 7º, e ao Ato STM nº 799/2024).
+  - `adjustment_schedule`: parcelas `'3'` (`01/07/2027`, +8%) e `'4'` (`01/07/2028`, +8%) atualizadas de `vetoed` para `promulgated` (`vetoed: false`, sem `veto_reference`), com link oficial do Senado.
+  - `analyst_c13_salary`: acrescentadas as vigências `2027-07-01` (`R$ 10.838,35`) e `2028-07-01` (`R$ 11.705,42`).
+  - `commission_rules`: encerrada a vigência `2026-07-01` em `2027-06-30` e acrescentadas as tabelas integrais de CJ-1 a CJ-4 e FC-1 a FC-6 para `2027-07-01` e `2028-07-01`.
+- **Competências afetadas:** `02/2025` em diante (disponibilidade e diárias de Auxiliar Judiciário), `07/2027` e `07/2028` (promulgação das duas parcelas de +8% para vencimentos básicos, CJs e FCs).
+- **Seed, catálogo normativo e testes:** corrigidos os valores de `auxiliar` em `supabase/seeds/001_seed_pju_data.sql`, atualizado o registro da Lei nº 15.293/2025 em `public.normative_acts` (`/admin/normas`) e adicionada cobertura em `tests/pjuAuxiliarAndVeto45.test.ts`.
+
 ## Hub de Guias e Tabelas Data-Driven (`/guias` e `/tabelas`) com SSG/SEO — 23/12/2026
 
 - **Arquitetura data-driven versionada em Git (`src/content/`):**
