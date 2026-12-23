@@ -3,11 +3,11 @@
   "slug": "imposto-de-renda-servidor-publico",
   "title": "Como funciona o Imposto de Renda (IRRF) do servidor público",
   "shortTitle": "IRRF do servidor público",
-  "description": "Veja como o imposto retido na fonte aparece no contracheque e como a base, as deduções e a redução mensal afetam o desconto.",
+  "description": "Entenda o que é o IRRF, quais parcelas entram na base tributável, quais deduções são aceitas e como funciona a redução mensal.",
   "seoTitle": "Cálculo de IRRF do Servidor Público | Salário do Servidor",
-  "seoDescription": "Veja como o imposto retido na fonte aparece no contracheque e como a base, as deduções e a redução mensal afetam o desconto.",
+  "seoDescription": "Entenda o que é o IRRF, quais parcelas entram na base tributável, quais deduções são aceitas e como funciona a redução mensal.",
   "category": "impostos",
-  "readingTimeMinutes": 6,
+  "readingTimeMinutes": 8,
   "updatedAt": "2026-12-23",
   "configKeys": [
     "global.ir_deduction",
@@ -17,8 +17,8 @@
   "legalBasis": [
     {
       "act": "Lei nº 9.250/1995",
-      "provision": "Art. 4º, caput e § 2º",
-      "summary": "Prevê as deduções legais da base mensal e o desconto simplificado como alternativa, quando mais benéfico.",
+      "provision": "Arts. 4º, caput e § 2º, e 35",
+      "summary": "Prevê as deduções legais da base mensal, o rol de dependentes e o desconto simplificado como alternativa, quando mais benéfico.",
       "url": "https://www.planalto.gov.br/ccivil_03/leis/l9250.htm"
     },
     {
@@ -29,8 +29,8 @@
     },
     {
       "act": "Decreto nº 9.580/2018 (RIR/2018)",
-      "provision": "Arts. 677, 681 e 700",
-      "summary": "Regula a tabela progressiva, a retenção sobre o trabalho assalariado e o IR exclusivo sobre o décimo terceiro.",
+      "provision": "Arts. 71, 90, 677, 681 e 700",
+      "summary": "Regula dependentes, tabela progressiva, retenção sobre o trabalho assalariado e IR exclusivo sobre o décimo terceiro.",
       "url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/decreto/d9580.htm"
     },
     {
@@ -46,8 +46,8 @@
     },
     {
       "act": "Instrução Normativa RFB nº 1.500/2014",
-      "provision": "Arts. 5º, I, e 29",
-      "summary": "Trata do auxílio-alimentação nas hipóteses de isenção previstas e da apuração do IRRF sobre férias.",
+      "provision": "Arts. 5º, I, 29, 52 e 90",
+      "summary": "Trata do auxílio-alimentação nas hipóteses de isenção previstas, da apuração do IRRF sobre férias e das deduções mensais.",
       "url": "https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=57670&visao=anotado"
     },
     {
@@ -74,7 +74,7 @@
     },
     {
       "question": "Férias e 13º salário seguem a mesma apuração mensal?",
-      "answer": "O décimo terceiro sofre tributação exclusiva na fonte, separada da remuneração mensal. O IRRF sobre férias é apurado separadamente dos demais rendimentos pagos no mês, conforme as regras próprias do pagamento."
+      "answer": "Não. O décimo terceiro sofre tributação exclusiva na fonte, separada da remuneração mensal. O IRRF sobre férias também é apurado separadamente dos demais rendimentos pagos no mês, conforme as regras próprias do pagamento."
     }
   ],
   "relatedGuides": [
@@ -89,26 +89,36 @@
   "blocks": [
     {
       "type": "paragraph",
-      "text": "Para conferir o Imposto de Renda Retido na Fonte (IRRF), procure a base de cálculo no contracheque. Ela parte dos rendimentos tributáveis do pagamento e já considera as deduções aplicáveis. O total bruto pode incluir parcelas que ficam fora dessa base."
+      "text": "O Imposto de Renda Retido na Fonte (IRRF) é a antecipação mensal do Imposto de Renda da Pessoa Física (IRPF) descontada diretamente pelo órgão pagador antes de o salário cair na conta. Os valores retidos ao longo do ano são consolidados e ajustados na declaração anual."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "o-que-e-irrf",
+      "text": "O que é o IRRF e quais parcelas são tributadas"
+    },
+    {
+      "type": "paragraph",
+      "text": "A base de cálculo do IRRF quase nunca coincide com o total bruto do contracheque. Isso acontece porque a legislação tributária separa parcelas remuneratórias (tributáveis) de parcelas indenizatórias ou isentas. Rendimentos ligados à remuneração do trabalho — como vencimento básico, gratificações, adicionais e funções comissionadas — integram a soma tributável, enquanto verbas indenizatórias protegidas por lei, como o auxílio-alimentação dos servidores federais civis ativos e as diárias de viagem, ficam fora dessa soma."
     },
     {
       "type": "heading",
       "level": 2,
       "id": "base-de-calculo",
-      "text": "Como é formada a base de cálculo do IRRF"
+      "text": "Como é formada a base de cálculo e quais são as deduções"
     },
     {
       "type": "paragraph",
-      "text": "A folha separa primeiro as parcelas remuneratórias (tributáveis) das indenizatórias (isentas). Sobre a soma tributável, são aplicadas deduções antes de consultar a tabela progressiva:"
+      "text": "Depois de somar apenas os rendimentos tributáveis do mês, aplicam-se as deduções legais para chegar à base de cálculo. A legislação permite substituir as deduções legais pelo desconto simplificado mensal sempre que isso resultar em imposto menor:"
     },
     {
       "type": "list",
       "items": [
-        "Contribuição previdenciária oficial (PSS/RPPS) descontada no mês.",
-        "Parcela dedutível de previdência complementar (ex.: Funpresp), observados os critérios legais.",
-        "Valor legal por dependente habilitado na folha.",
+        "Contribuição previdenciária oficial (PSS ou INSS) descontada no mês.",
+        "Parcela dedutível de previdência complementar (como Funpresp), observados os critérios e limites legais.",
+        "Dedução legal por dependente habilitado na folha: podem ser incluídos cônjuge ou companheiro(a), filhos ou enteados até 21 anos (ou até 24 anos se cursando ensino superior ou escola técnica de segundo grau, ou de qualquer idade quando incapacitados física ou mentalmente para o trabalho), além das demais hipóteses da Lei nº 9.250/1995.",
         "Pensão alimentícia paga em cumprimento de decisão judicial, acordo homologado ou escritura pública nas hipóteses legais.",
-        "Alternativa de desconto simplificado mensal, quando mais vantajosa ao servidor."
+        "Alternativa de desconto simplificado mensal, aplicada automaticamente quando for mais vantajosa ao contribuinte."
       ]
     },
     {
@@ -120,14 +130,28 @@
     {
       "type": "live_tax_table",
       "table": "irrf",
-      "title": "Faixas e alíquotas ativas no simulador",
-      "caption": "Use a base de cálculo após as deduções para localizar a faixa."
+      "title": "Tabela progressiva mensal vigente do IRRF",
+      "caption": "Use a base de cálculo após as deduções para localizar a faixa correspondente."
     },
     {
       "type": "callout",
       "tone": "tip",
       "title": "Por que a parcela a deduzir existe?",
-      "text": "Ela garante que a alíquota de uma faixa superior incida apenas sobre a parcela que ultrapassa o limite da faixa anterior, mantendo a progressividade real do imposto."
+      "text": "A alíquota nominal da tabela não incide sobre toda a base. A parcela a deduzir garante que a alíquota de uma faixa superior alcance apenas o valor que ultrapassa a faixa anterior. Por isso a alíquota efetiva (imposto dividido pelos rendimentos tributáveis) costuma ser bem menor que a alíquota da faixa."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "reducao-mensal-ir",
+      "text": "Como funciona a redução mensal do imposto (Lei nº 15.270/2025)"
+    },
+    {
+      "type": "paragraph",
+      "text": "A partir de janeiro de 2026, após aplicar a tabela progressiva e subtrair a parcela a deduzir, há uma etapa adicional de redução do imposto mensal prevista pela Lei nº 15.270/2025 (art. 3º-A da Lei nº 9.250/1995). O enquadramento nessa redução considera os rendimentos tributáveis sujeitos à incidência mensal antes das deduções usadas para obter a base de cálculo."
+    },
+    {
+      "type": "paragraph",
+      "text": "A regra prevê isenção integral para rendimentos tributáveis mensais até o limite legal de isenção, redução gradual na faixa de transição e nenhuma redução acima do teto superior definido em lei. Esse mesmo mecanismo aplica-se ao décimo terceiro salário na apuração exclusiva na fonte."
     },
     {
       "type": "heading",
@@ -158,7 +182,7 @@
     },
     {
       "type": "paragraph",
-      "text": "A redução mensal do imposto é uma etapa posterior à aplicação da tabela progressiva. A elegibilidade depende dos rendimentos tributáveis sujeitos à incidência mensal, antes das deduções usadas para obter a base de cálculo. A Receita Federal publica a regra e exemplos de aplicação."
+      "text": "Localize no contracheque o total de rendimentos tributáveis e a base de cálculo do IRRF. Confira se a previdência oficial, eventuais dependentes habilitados, pensão alimentícia e previdência complementar foram abatidos ou se o desconto simplificado gerou resultado mais favorável. Se houver pagamento de férias ou 13º no mesmo mês, confira cada retenção em sua própria linha, pois são apuradas separadamente da folha mensal."
     },
     {
       "type": "legal_basis",

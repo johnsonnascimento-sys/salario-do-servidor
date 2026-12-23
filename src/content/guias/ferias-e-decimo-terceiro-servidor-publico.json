@@ -3,11 +3,11 @@
   "slug": "ferias-e-decimo-terceiro-servidor-publico",
   "title": "Férias e 13º salário no serviço público: cálculo e descontos",
   "shortTitle": "Férias e 13º salário",
-  "description": "Entenda por que o contracheque muda nas férias e como conferir o adiantamento, os descontos e o saldo do décimo terceiro federal.",
+  "description": "Entenda o que são o adicional constitucional de férias e a gratificação natalina (13º), como são pagos e como conferi-los na folha.",
   "seoTitle": "Férias e 13º do Servidor Público | Salário do Servidor",
-  "seoDescription": "Entenda por que o contracheque muda nas férias e como conferir o adiantamento, os descontos e o saldo do décimo terceiro federal.",
+  "seoDescription": "Entenda o que são o adicional constitucional de férias e a gratificação natalina (13º), como são pagos e como conferi-los na folha.",
   "category": "beneficios",
-  "readingTimeMinutes": 5,
+  "readingTimeMinutes": 7,
   "updatedAt": "2026-12-23",
   "configKeys": [
     "global.ir_deduction",
@@ -61,15 +61,15 @@
   "faq": [
     {
       "question": "Incide PSS sobre o terço constitucional de férias?",
-      "answer": "O adicional constitucional de férias do servidor ativo federal está excluído da base do PSS. A remuneração normal do período segue suas próprias regras de incidência."
+      "answer": "Não. O adicional constitucional de férias do servidor ativo federal está excluído da base do PSS. A remuneração normal do período segue suas próprias regras de incidência."
     },
     {
       "question": "Quando ocorre o desconto de IRRF e PSS no 13º salário?",
-      "answer": "No adiantamento do décimo terceiro, o IRRF não é retido. O imposto é apurado sobre o total na quitação, em separado da folha mensal. O décimo terceiro também está sujeito a PSS. Confira a linha previdenciária na folha de fechamento."
+      "answer": "No adiantamento (primeira parcela) do décimo terceiro, não há retenção de IRRF nem de PSS. Na quitação (segunda parcela), ambos os descontos são apurados sobre a gratificação integral, em separado da folha mensal."
     },
     {
       "question": "O 13º salário é somado ao salário do mês para calcular o IRRF?",
-      "answer": "Não. A gratificação natalina possui tributação exclusiva na fonte em separado da folha mensal regular."
+      "answer": "Não. A gratificação natalina possui tributação exclusiva na fonte, em apuração separada da remuneração mensal regular."
     }
   ],
   "relatedGuides": [
@@ -85,37 +85,63 @@
   "blocks": [
     {
       "type": "paragraph",
-      "text": "Na folha de férias, procure a linha do adicional constitucional e confira se há também um adiantamento da remuneração. No décimo terceiro, compare o total devido com o que já foi adiantado e os descontos do fechamento."
+      "text": "As férias e a gratificação natalina (13º salário) são direitos constitucionais assegurados aos servidores públicos pelo art. 7º, VIII e XVII, combinado com o art. 39, § 3º, da Constituição Federal, e regulamentados no âmbito federal pela Lei nº 8.112/1990. Por terem regras próprias de pagamento, antecipação e tributação, costumam alterar bastante o valor líquido nos meses em que aparecem no contracheque."
     },
     {
       "type": "heading",
       "level": 2,
       "id": "terco-ferias",
-      "text": "Terço constitucional de férias"
+      "text": "O que é o adicional constitucional de férias (1/3)"
     },
     {
       "type": "paragraph",
-      "text": "O adicional corresponde a um terço da remuneração do período de férias. A vantagem de função de direção, chefia ou assessoramento, ou de cargo em comissão, integra essa base nos termos da Lei nº 8.112/1990. A remuneração antecipada pode aparecer em linha separada."
+      "text": "Além da remuneração do período de descanso, o servidor recebe um adicional correspondente a um terço da remuneração de referência das férias. A retribuição pelo exercício de função de direção, chefia ou assessoramento, ou de cargo em comissão, integra essa base nos termos do art. 76 da Lei nº 8.112/1990."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "regras-ferias",
+      "text": "Como funcionam o pagamento, a antecipação e os descontos nas férias"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Base de cálculo: considera a remuneração de referência do período, podendo incluir parcelas permanentes e a função comissionada ou cargo em comissão exercido.",
+        "Antecipação e compensação: quando o adicional de um terço ou parte da remuneração é pago em contracheque anterior ao usufruto (por exemplo, pago em dezembro e descontado em janeiro), a folha seguinte registra a compensação do valor já recebido, sem cobrança dupla de IRRF.",
+        "Previdência (PSS): o adicional constitucional de férias do servidor ativo federal é excluído da base de cálculo do PSS (Lei nº 10.887/2004, art. 4º, § 1º, X).",
+        "Imposto de Renda (IRRF): a retenção sobre férias é apurada em separado dos demais rendimentos pagos no mesmo mês, conforme a Instrução Normativa RFB nº 1.500/2014."
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "o-que-e-decimo-terceiro",
+      "text": "O que é a gratificação natalina (13º salário)"
+    },
+    {
+      "type": "paragraph",
+      "text": "A gratificação natalina é um pagamento anual equivalente a um doze avos da remuneração devida em dezembro por mês de exercício no respectivo ano. A fração igual ou superior a quinze dias é considerada como mês integral para efeito de proporcionalidade."
     },
     {
       "type": "heading",
       "level": 2,
       "id": "decimo-terceiro",
-      "text": "Como funciona a gratificação natalina (13º)"
+      "text": "Como funcionam o adiantamento e o fechamento do 13º"
     },
     {
       "type": "list",
       "items": [
-        "Adiantamento. A antecipação do décimo terceiro é paga sem retenção de IRRF.",
-        "Quitação. O valor já adiantado é abatido do total devido, e o IRRF é apurado sobre a gratificação integral.",
-        "Previdência. O décimo terceiro integra a base do PSS federal. Confira o desconto próprio na folha de fechamento."
+        "Primeira parcela (adiantamento): paga metade da gratificação devida, sem retenção de IRRF e sem desconto de PSS.",
+        "Segunda parcela (quitação): apura o valor integral devido, abate o adiantamento já pago e concentra os descontos obrigatórios sobre o total da gratificação.",
+        "IRRF exclusivo na fonte: o imposto do 13º é calculado separadamente da folha mensal regular, aplicando-se as deduções próprias e, quando cabível, a redução mensal prevista pela Lei nº 15.270/2025.",
+        "PSS sobre o 13º: a gratificação natalina integra a base previdenciária federal em apuração própria na folha de fechamento. Em regra, não há incidência automática de PSS sobre a parcela referente a FC ou CJ."
       ]
     },
     {
       "type": "callout",
       "tone": "tip",
-      "title": "Conferência prática sem surpresas",
-      "text": "O saldo da quitação pode ser menor que o adiantamento. Compare o valor total do décimo terceiro, o que já foi pago e as linhas de IRRF e PSS."
+      "title": "Por que a segunda parcela costuma ser menor que a primeira",
+      "text": "Como o adiantamento sai sem impostos e todos os descontos obrigatórios (IRRF e PSS) são calculados sobre o valor integral apenas na quitação, o saldo líquido da segunda parcela costuma ser visivelmente menor que o valor recebido na primeira."
     },
     {
       "type": "heading",
@@ -125,7 +151,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Se a folha de férias mostrar dois créditos, identifique qual é o adicional e qual é a remuneração antecipada. Guarde esse contracheque para conferir a compensação do adiantamento quando ela aparecer na folha."
+      "text": "Nas férias, verifique se o adicional de um terço e eventual remuneração antecipada aparecem em linhas distintas e guarde o contracheque para conferir a compensação no mês seguinte. No fechamento do 13º, some o adiantamento anterior com o saldo bruto da quitação, confira se o valor integral está correto e valide separadamente as linhas de IRRF e PSS da gratificação."
     },
     {
       "type": "legal_basis",
@@ -138,7 +164,7 @@
     {
       "type": "simulator_cta",
       "title": "Simule suas férias e seu 13º salário",
-      "description": "Ative os cards de férias e 13º salário no simulador completo para visualizar adiantamento, fechamento e impostos separados.",
+      "description": "Inclua férias e gratificação natalina no simulador completo para visualizar adiantamento, fechamento e impostos separados.",
       "orgSlug": "jmu",
       "buttonLabel": "Simular férias e 13º"
     }

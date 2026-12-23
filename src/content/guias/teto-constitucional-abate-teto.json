@@ -3,11 +3,11 @@
   "slug": "teto-constitucional-abate-teto",
   "title": "Teto Constitucional e Abate-Teto: como funciona o corte em folha",
   "shortTitle": "Teto e Abate-Teto",
-  "description": "Veja o que significa o desconto de abate-teto e quais informações procurar para conferir o limite remuneratório aplicado na folha.",
+  "description": "Entenda o que é o teto constitucional, o que são subtetos, quais parcelas entram no limite e como funciona o desconto de abate-teto.",
   "seoTitle": "Teto Constitucional e Abate-Teto | Salário do Servidor",
-  "seoDescription": "Veja o que significa o desconto de abate-teto e quais informações procurar para conferir o limite remuneratório aplicado na folha.",
+  "seoDescription": "Entenda o que é o teto constitucional, o que são subtetos, quais parcelas entram no limite e como funciona o desconto de abate-teto.",
   "category": "remuneracao",
-  "readingTimeMinutes": 5,
+  "readingTimeMinutes": 7,
   "updatedAt": "2026-12-23",
   "configKeys": [
     "global.constitutional_ceiling_reference",
@@ -23,7 +23,7 @@
     {
       "act": "Resolução CNJ nº 14/2006",
       "provision": "Arts. 1º a 4º",
-      "summary": "Trata da aplicação do teto aos servidores do Judiciário e do enquadramento das parcelas.",
+      "summary": "Trata da aplicação do teto aos servidores do Judiciário, do enquadramento das parcelas e da apuração separada de férias e décimo terceiro.",
       "url": "https://atos.cnj.jus.br/atos/detalhar/178"
     },
     {
@@ -47,15 +47,15 @@
   "faq": [
     {
       "question": "Verbas indenizatórias entram no abate-teto?",
-      "answer": "A exclusão depende da previsão legal aplicável. O art. 37, § 11, da Constituição prevê lei nacional sobre as parcelas indenizatórias, e o art. 3º da EC nº 135/2024 disciplina a transição. No Judiciário, consulte também o art. 4º da Resolução CNJ nº 14/2006."
+      "answer": "A exclusão depende da previsão legal aplicável. O art. 37, § 11, da Constituição prevê lei nacional sobre as parcelas indenizatórias, e o art. 3º da EC nº 135/2024 disciplina a transição. No Judiciário, as exclusões também observam o art. 4º da Resolução CNJ nº 14/2006."
     },
     {
       "question": "O abate-teto reduz a base de cálculo do Imposto de Renda?",
-      "answer": "Sim. Segundo o Tema 639 do STF, primeiro se retira o que excede o teto ou subteto. Sobre o montante resultante são apurados o IR e a contribuição previdenciária conforme as respectivas regras."
+      "answer": "Sim. Segundo o Tema 639 do STF, primeiro se retira o que excede o teto ou subteto. Sobre o montante resultante são apurados o imposto de renda e a contribuição previdenciária conforme as respectivas regras."
     },
     {
       "question": "Órgãos estaduais podem ter subteto diferente do federal?",
-      "answer": "Sim. A Constituição prevê subtetos específicos na esfera estadual e municipal, respeitando o limite máximo federal."
+      "answer": "Sim. A Constituição prevê subtetos específicos nas esferas estadual, distrital e municipal, sempre respeitando o limite máximo federal."
     }
   ],
   "relatedGuides": [
@@ -69,7 +69,41 @@
   "blocks": [
     {
       "type": "paragraph",
-      "text": "Se o contracheque traz a linha de abate-teto, confira o limite aplicável ao vínculo naquele mês e quais parcelas a folha considerou. O desconto corresponde ao excesso da soma sujeita ao limite."
+      "text": "O teto constitucional é o limite máximo de remuneração que um agente público pode receber mensalmente nos termos do art. 37, XI, da Constituição Federal. Quando a soma das parcelas sujeitas a esse limite ultrapassa o valor permitido, o órgão realiza um corte na folha chamado abate-teto, equivalente ao valor excedente."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "o-que-e-teto-subteto",
+      "text": "O que é o teto constitucional e o que são subtetos"
+    },
+    {
+      "type": "paragraph",
+      "text": "No plano nacional, o teto geral corresponde ao subsídio mensal dos Ministros do Supremo Tribunal Federal (STF), fixado por lei federal (Lei nº 14.520/2023). Nos Estados, no Distrito Federal e nos Municípios, a Constituição estabelece subtetos específicos por Poder ou esfera — como o subsídio do governador, dos deputados ou dos desembargadores, conforme o caso —, sempre limitados ao teto máximo federal."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "parcelas-no-teto",
+      "text": "Quais parcelas entram no teto e quais ficam de fora"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Parcelas remuneratórias mensais: vencimento básico, gratificações, adicionais, vantagens pessoais e retribuição de função ou cargo em comissão, conforme o enquadramento normativo do órgão.",
+        "Parcelas indenizatórias excluídas: verbas voltadas ao ressarcimento de despesas ou auxílios previstos em lei ficam fora do limite, observando o art. 37, § 11, da Constituição, a transição da EC nº 135/2024 e, no Judiciário, o art. 4º da Resolução CNJ nº 14/2006.",
+        "Parcelas com apuração separada: o décimo terceiro salário e o terço constitucional de férias não se somam à remuneração mensal comum para fins do corte, sendo comparados individualmente com o teto."
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "ordem-retencoes",
+      "text": "Ordem de aplicação: abate-teto antes do IRRF e do PSS"
+    },
+    {
+      "type": "paragraph",
+      "text": "De acordo com o Tema 639 do STF, o abate-teto deve ser aplicado antes do cálculo do Imposto de Renda e da contribuição previdenciária: primeiro compara-se a remuneração sujeita ao limite com o teto e descarta-se o excesso; depois, os tributos e a previdência incidem sobre o montante remanescente. Quando o excesso envolve parcelas com incidência previdenciária distinta (por exemplo, uma verba tributada apenas pelo IRRF e outra sujeita também ao RPPS), definir qual parcela absorve o corte altera diretamente a base do PSS."
     },
     {
       "type": "heading",
@@ -81,16 +115,16 @@
       "type": "list",
       "ordered": true,
       "items": [
-        "Confira o teto aplicável ao seu vínculo no mês da folha.",
-        "Identifique as parcelas que a norma do órgão inclui na apuração.",
-        "Confira se as parcelas com apuração própria ou excluídas foram tratadas conforme a norma.",
-        "Compare o valor que ultrapassa o limite com a linha de abate-teto."
+        "Confira o teto ou subteto aplicável ao seu vínculo na competência da folha.",
+        "Identifique as parcelas que a norma do órgão inclui na soma mensal sujeita ao limite.",
+        "Separe as parcelas excluídas por natureza indenizatória e aquelas com apuração própria, como férias e décimo terceiro.",
+        "Compare o excesso apurado com a linha de abate-teto exibida no contracheque."
       ]
     },
     {
       "type": "callout",
       "tone": "info",
-      "title": "Férias e décimo terceiro podem ter apuração própria",
+      "title": "Férias e décimo terceiro têm apuração própria",
       "text": "Para servidores do Judiciário abrangidos pela Resolução CNJ nº 14/2006, o art. 3º prevê que o décimo terceiro e o terço de férias sejam comparados com o teto separadamente da remuneração mensal."
     },
     {
@@ -101,7 +135,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Um contracheque pode mostrar total bruto acima do teto sem que todo esse valor esteja sujeito ao corte. Confira a natureza das parcelas e, se houver uma diferença, solicite ao órgão pagador a memória da apuração."
+      "text": "Um contracheque pode apresentar total bruto acima do teto sem que todo esse valor sofra corte, justamente porque benefícios indenizatórios ou parcelas de apuração separada não entram na soma mensal comum. Se houver divergência entre o excesso esperado e o desconto lançado, solicite ao órgão pagador a memória detalhada da apuração indicando quais parcelas foram incluídas na base e quais foram excluídas."
     },
     {
       "type": "legal_basis",
