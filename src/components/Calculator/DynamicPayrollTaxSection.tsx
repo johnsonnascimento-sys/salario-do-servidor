@@ -447,9 +447,11 @@ export const DynamicPayrollTaxSection: React.FC<DynamicPayrollTaxSectionProps> =
             <CalculatorCardHeading help={{ label: 'Explicação sobre dependentes para IR', content: <>
                 <p>Informe a quantidade de dependentes legais cadastrados para fins de Imposto de Renda Retido na Fonte (IRRF). A dedução mensal por dependente é aplicada automaticamente conforme a tabela vigente na competência selecionada.</p>
                 <p>Podem ser considerados dependentes, nos termos da legislação tributária, o cônjuge ou companheiro(a), filhos ou enteados até 21 anos (ou até 24 anos se cursando ensino superior ou escola técnica de segundo grau, ou de qualquer idade quando incapacitados física ou mentalmente para o trabalho), além das demais hipóteses previstas em lei.</p>
+                <p>A partir de janeiro de 2026, aplica-se automaticamente o redutor mensal do IRRF instituído pela <strong>Lei nº 15.270/2025</strong> (art. 3º-A da Lei nº 9.250/1995): isenção integral para rendimentos tributáveis mensais até o limite de isenção vigente, redução gradual na faixa de transição e nenhuma redução acima do teto superior, conforme a tabela configurada para a competência.</p>
                 <p className="space-x-1">
                     <strong>Fundamentos legais</strong>{' '}
                     <a className="underline" href="https://www.planalto.gov.br/ccivil_03/leis/l9250.htm" target="_blank" rel="noreferrer">Lei nº 9.250/1995, arts. 4º, III, e 35</a>{' · '}
+                    <a className="underline" href="https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2025/Lei/L15270.htm" target="_blank" rel="noreferrer">Lei nº 15.270/2025 (redutor do IRRF)</a>{' · '}
                     <a className="underline" href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/decreto/d9580.htm" target="_blank" rel="noreferrer">Decreto nº 9.580/2018 (RIR/2018), arts. 71 e 90</a>{' · '}
                     <a className="underline" href="https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/57670" target="_blank" rel="noreferrer">IN RFB nº 1.500/2014, arts. 52 e 90</a>
                 </p>

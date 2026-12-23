@@ -566,6 +566,20 @@ test('resumo de IR exibe base, alíquota da faixa, alíquota efetiva, memória (
     assert.match(summaryText, /Memória de cálculo do IRRF \(férias\)/);
     assert.equal(summary.findAllByType('a').length, 0);
 
+    // Ajuda de "Dependentes para IR" cita e aponta para a Lei nº 15.270/2025 (redutor do IRRF)
+    const irSection = tree.root.findByProps({ id: 'dependentes-ir' });
+    const helpHeading = irSection.findAll((node) => node.props?.help?.label === 'Explicação sobre dependentes para IR')[0];
+    assert.ok(helpHeading);
+    const helpTree = create(helpHeading.props.help.content);
+    const helpLinks = helpTree.root.findAllByType('a').map((link) => ({
+        href: link.props.href,
+        label: link.children.join(''),
+    }));
+    assert.ok(helpLinks.some((link) =>
+        /Lei nº 15\.270\/2025/.test(link.label) && /L15270\.htm/.test(String(link.href)),
+    ));
+    helpTree.unmount();
+
     tree.unmount();
 });
 
