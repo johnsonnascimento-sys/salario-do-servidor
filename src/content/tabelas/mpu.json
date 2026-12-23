@@ -17,13 +17,13 @@
   "legalBasis": [
     {
       "act": "Lei nº 13.316/2016",
-      "provision": "Arts. 11 a 13",
-      "summary": "Dispõe sobre as carreiras dos servidores do Ministério Público da União e sua estrutura remuneratória.",
+      "provision": "Arts. 3º, 10, 11, 13 e 14 e Anexos I e II",
+      "summary": "Define classes, padrões, vencimento básico, GAMPU e Adicional de Qualificação dos servidores do MPU.",
       "url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/lei/l13316.htm"
     },
     {
       "act": "Lei nº 14.524/2023",
-      "provision": "Anexos",
+      "provision": "Art. 1º",
       "summary": "Dispõe sobre o reajuste escalonado das tabelas remuneratórias das carreiras do Ministério Público da União.",
       "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14524.htm"
     },
@@ -32,6 +32,18 @@
       "provision": "Art. 1º",
       "summary": "Reajusta os vencimentos básicos das carreiras do MPU e do CNMP e estabelece datas para os efeitos financeiros.",
       "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15373.htm"
+    },
+    {
+      "act": "Portaria PGR/MPU nº 32, de 31 de março de 2026",
+      "provision": "Art. 1º",
+      "summary": "Fixa o auxílio-alimentação dos servidores do MPU, observada a disponibilidade orçamentária e financeira.",
+      "url": "https://biblioteca.mpf.mp.br/server/api/core/bitstreams/939aea36-f766-4fd2-8c3b-aa113d2cc649/content"
+    },
+    {
+      "act": "Portaria PGR/MPU nº 33, de 31 de março de 2026",
+      "provision": "Art. 1º",
+      "summary": "Fixa o valor de referência da assistência pré-escolar dos servidores do MPU.",
+      "url": "https://biblioteca.mpf.mp.br/repositorio/items/729aea9b-884a-43ca-ab89-645d77a3b3cb"
     }
   ],
   "faq": [
@@ -68,7 +80,7 @@
       "type": "callout",
       "tone": "info",
       "title": "Variações locais entre ramos do MPU",
-      "text": "Particularidades de cada ramo do Ministério Público da União são tratadas como overrides em org_config dentro do simulador."
+      "text": "Confira com seu ramo do MPU os requisitos para receber os benefícios e a competência em que os valores foram aplicados à folha."
     },
     {
       "type": "heading",

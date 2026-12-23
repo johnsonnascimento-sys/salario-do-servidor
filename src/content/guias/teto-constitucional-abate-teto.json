@@ -36,16 +36,22 @@
       "act": "STF — Tema 639",
       "summary": "Trata da ordem de aplicação do teto e das retenções obrigatórias.",
       "url": "https://portal.stf.jus.br/jurisprudenciaRepercussao/tema.asp?num=639"
+    },
+    {
+      "act": "Emenda Constitucional nº 135/2024",
+      "provision": "Arts. 1º e 3º",
+      "summary": "Altera o art. 37, § 11, da Constituição e disciplina a transição para a lei nacional sobre parcelas indenizatórias.",
+      "url": "https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc135.htm"
     }
   ],
   "faq": [
     {
       "question": "Verbas indenizatórias entram no abate-teto?",
-      "answer": "A exclusão depende do enquadramento da parcela. Para servidores do Judiciário, consulte o art. 4º da Resolução CNJ nº 14/2006 junto com a Constituição."
+      "answer": "A exclusão depende da previsão legal aplicável. O art. 37, § 11, da Constituição prevê lei nacional sobre as parcelas indenizatórias, e o art. 3º da EC nº 135/2024 disciplina a transição. No Judiciário, consulte também o art. 4º da Resolução CNJ nº 14/2006."
     },
     {
       "question": "O abate-teto reduz a base de cálculo do Imposto de Renda?",
-      "answer": "Sim. Como a retenção por abate-teto impede o recebimento da parcela excedente, o valor abatido não compõe o rendimento líquido tributável efetivamente auferido."
+      "answer": "Sim. Segundo o Tema 639 do STF, primeiro se retira o que excede o teto ou subteto. Sobre o montante resultante são apurados o IR e a contribuição previdenciária conforme as respectivas regras."
     },
     {
       "question": "Órgãos estaduais podem ter subteto diferente do federal?",
@@ -85,7 +91,7 @@
       "type": "callout",
       "tone": "info",
       "title": "Férias e décimo terceiro podem ter apuração própria",
-      "text": "No Judiciário, consulte a Resolução CNJ nº 14/2006 para conferir o tratamento dessas parcelas e das verbas que aparecem apenas em alguns meses."
+      "text": "Para servidores do Judiciário abrangidos pela Resolução CNJ nº 14/2006, o art. 3º prevê que o décimo terceiro e o terço de férias sejam comparados com o teto separadamente da remuneração mensal."
     },
     {
       "type": "heading",

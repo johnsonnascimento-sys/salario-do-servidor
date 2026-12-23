@@ -29,31 +29,43 @@
     },
     {
       "act": "Lei nº 15.270/2025",
-      "provision": "Art. 2º",
+      "provision": "Art. 2º, na parte que acrescenta o art. 3º-A, § 3º, à Lei nº 9.250/1995",
       "summary": "Institui a redução do imposto mensal conforme os rendimentos tributáveis e prevê sua aplicação ao décimo terceiro.",
       "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15270.htm"
     },
     {
       "act": "Lei nº 10.887/2004",
-      "provision": "Art. 4º",
-      "summary": "Define as parcelas que compõem a base da contribuição dos servidores federais.",
+      "provision": "Art. 4º, § 1º, X",
+      "summary": "Exclui o adicional de férias da base da contribuição previdenciária do servidor federal.",
       "url": "https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l10.887.htm"
     },
     {
       "act": "Decreto nº 9.580/2018",
-      "provision": "Arts. 700 e 701",
-      "summary": "Regulamenta a tributação do décimo terceiro e das férias.",
+      "provision": "Art. 700, I a III",
+      "summary": "Prevê o IRRF exclusivo do décimo terceiro na quitação e a ausência de retenção de IR no adiantamento.",
       "url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/decreto/d9580.htm"
+    },
+    {
+      "act": "Instrução Normativa RFB nº 1.500/2014",
+      "provision": "Art. 29",
+      "summary": "Disciplina a apuração separada do IRRF sobre férias e a composição da base.",
+      "url": "https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=57670&visao=anotado"
+    },
+    {
+      "act": "IN RFB nº 2.097/2022",
+      "provision": "Art. 3º, caput e § 1º, X",
+      "summary": "Inclui o décimo terceiro na incidência previdenciária federal e exclui o adicional de férias.",
+      "url": "https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=125102"
     }
   ],
   "faq": [
     {
       "question": "Incide PSS sobre o terço constitucional de férias?",
-      "answer": "Em regra, não há incidência de contribuição previdenciária sobre o terço constitucional de férias gozadas no regime estatutário federal."
+      "answer": "O adicional constitucional de férias do servidor ativo federal está excluído da base do PSS. A remuneração normal do período segue suas próprias regras de incidência."
     },
     {
       "question": "Quando ocorre o desconto de IRRF e PSS no 13º salário?",
-      "answer": "A primeira parcela do 13º costuma ser paga como adiantamento sem descontos obrigatórios. Os descontos definitivos de PSS e IRRF exclusivo na fonte são apurados no fechamento da segunda parcela."
+      "answer": "No adiantamento do décimo terceiro, o IRRF não é retido. O imposto é apurado sobre o total na quitação, em separado da folha mensal. O décimo terceiro também está sujeito a PSS. Confira a linha previdenciária na folha de fechamento."
     },
     {
       "question": "O 13º salário é somado ao salário do mês para calcular o IRRF?",
@@ -94,16 +106,16 @@
     {
       "type": "list",
       "items": [
-        "1ª parcela (adiantamento): paga sem retenção de IRRF e PSS na maioria dos órgãos.",
-        "2ª parcela (fechamento): recalcula o valor integral devido na competência de fechamento, desconta a 1ª parcela já paga e retém PSS e IRRF exclusivo na fonte.",
-        "O IRRF do décimo terceiro é apurado separadamente da remuneração mensal. Confira também o desconto previdenciário próprio na folha de fechamento."
+        "Adiantamento. A antecipação do décimo terceiro é paga sem retenção de IRRF.",
+        "Quitação. O valor já adiantado é abatido do total devido, e o IRRF é apurado sobre a gratificação integral.",
+        "Previdência. O décimo terceiro integra a base do PSS federal. Confira o desconto próprio na folha de fechamento."
       ]
     },
     {
       "type": "callout",
       "tone": "tip",
       "title": "Conferência prática sem surpresas",
-      "text": "Como a 1ª parcela sai líquida de descontos e a 2ª concentra os impostos do 13º inteiro, é normal que o valor líquido recebido na segunda parcela seja menor que o do adiantamento."
+      "text": "O saldo da quitação pode ser menor que o adiantamento. Compare o valor total do décimo terceiro, o que já foi pago e as linhas de IRRF e PSS."
     },
     {
       "type": "heading",
