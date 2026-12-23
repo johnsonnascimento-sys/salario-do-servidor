@@ -9,11 +9,14 @@ import { listRawPublicOrgCatalog } from '../services/config/orgCatalogService';
 import {
   buildComparisonState,
   calculateComparison,
+  hasPendingAdjustment,
+  listComparisonVigencias,
   resolveComparisonSelection,
   type ComparisonFigures,
   type ComparisonPremises,
   type ComparisonSelection,
 } from '../services/compare/careerComparison';
+import { formatValidityDate } from '../components/Content/formatters';
 import type { CourtConfig, PublicOrgCatalogItem } from '../types';
 
 const MAX_COLUMNS = 3;
@@ -78,8 +81,11 @@ export default function Compare() {
 
   const resolved = columns.map((column) => {
     const config = configs[column.orgSlug];
-    return { column, config, ...(config ? resolveComparisonSelection(config, column.wanted) : {}) };
+    return { column, config, ...(config ? resolveComparisonSelection(config, column.wanted, undefined, premises.vigencia) : {}) };
   });
+  const vigencias = listComparisonVigencias(
+    columns.map((column) => configs[column.orgSlug]).filter((config): config is CourtConfig => Boolean(config))
+  );
 
   useEffect(() => {
     let active = true;
@@ -157,7 +163,20 @@ export default function Compare() {
               )}
             </div>
 
-            <div className="grid gap-4 rounded-2xl border border-neutral-200 bg-white p-5 sm:grid-cols-2 dark:border-neutral-800 dark:bg-neutral-900">
+            <div className="grid gap-4 rounded-2xl border border-neutral-200 bg-white p-5 sm:grid-cols-3 dark:border-neutral-800 dark:bg-neutral-900">
+              <label className="text-body-sm font-semibold text-neutral-700 dark:text-neutral-300">
+                Vigência da tabela salarial
+                <select
+                  className={FIELD}
+                  value={premises.vigencia ?? ''}
+                  onChange={(e) => setPremises((prev) => ({ ...prev, vigencia: e.target.value || undefined }))}
+                >
+                  <option value="">Atual</option>
+                  {vigencias.map((date) => (
+                    <option key={date} value={date}>A partir de {formatValidityDate(date)}</option>
+                  ))}
+                </select>
+              </label>
               <label className="text-body-sm font-semibold text-neutral-700 dark:text-neutral-300">
                 Regime previdenciário (todas as opções)
                 <select
@@ -196,12 +215,16 @@ export default function Compare() {
                 figures: results[column.id]?.figures ?? null,
                 message: config === null
                   ? 'Não foi possível carregar este órgão.'
-                  : results[column.id] ? results[column.id].message : 'Calculando…',
+                  : !results[column.id] ? 'Calculando…'
+                  : results[column.id].message ?? (config && hasPendingAdjustment(config, premises.vigencia)
+                    ? 'Reajuste aguardando promulgação'
+                    : undefined),
               }))}
             />
 
             <p className="text-body-sm text-neutral-600 dark:text-neutral-400">
-              Estimativa mensal da competência atual, com as regras vigentes de cada órgão e o auxílio-alimentação. Não inclui
+              Estimativa mensal da competência atual, com as regras vigentes de cada órgão e o auxílio-alimentação.
+              {premises.vigencia && ' Na vigência futura, só vencimentos, funções e o que deles decorre são reajustados; IR, PSS e benefícios são os atuais.'} Não inclui
               adicional de qualificação, vantagens pessoais, gratificações específicas, outros benefícios nem descontos pessoais.
               Confira sempre o contracheque.
             </p>

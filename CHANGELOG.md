@@ -11,7 +11,13 @@
 - Valores apurados pelo `AgencyCalculationEngine` com a configuração vigente de cada órgão; regime previdenciário e dependentes valem para todas as colunas. Nenhuma regra ou valor oficial foi alterado.
 - Cada opção tem o botão **Abrir no simulador**, que leva cargo, classe/padrão, função, regime previdenciário e dependentes para `/simulador/:slug`.
 - As listas de classe/padrão e de função mostram o valor de cada item na competência, como no simulador.
+- Seletor **Vigência da tabela salarial** com os reajustes futuros cadastrados; parcelas ainda não promulgadas são sinalizadas na coluna.
 - Teste: `npm run test:compare`.
+
+## MPU: rejeição do Veto nº 17/2026 — 23/12/2026
+
+- Migração `20261223220000_mpu_veto17_rejected_pending_promulgation`: as parcelas de 8% de 07/2027 e 07/2028 (Lei nº 15.373/2026, art. 1º, II e III) passam de vetadas para previstas, aguardando promulgação (veto rejeitado em 17/12/2026). Competências atuais não mudam; a partir de 07/2027 o simulador as aplica como projeção. Ficha do veto atualizada em `/admin/normas`.
+- **A fazer:** marcar como promulgadas quando a promulgação for publicada, antes de 07/2027, e conferir os valores nominais de CC/FC dos perfis de vínculo externo.
 
 ## Hub de Guias e Tabelas Data-Driven (`/guias` e `/tabelas`) com SSG/SEO — 23/12/2026
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { mapEffectiveConfigToCourtConfig } from '../src/services/config/mapEffectiveConfig';
 import type { EffectiveConfig } from '../src/services/config/types';
-import { calculateComparison, resolveComparisonSelection } from '../src/services/compare/careerComparison';
+import { calculateComparison, hasPendingAdjustment, listComparisonVigencias, resolveComparisonSelection } from '../src/services/compare/careerComparison';
 
 const table = { ceiling: 8000, rates: [{ min: 0, max: 100000, rate: 0.14 }] };
 const config = mapEffectiveConfigToCourtConfig({
@@ -14,7 +14,7 @@ const config = mapEffectiveConfigToCourtConfig({
     tecnico: { A1: 6000 },
     funcoes: { fc1: 1000 },
   },
-  payroll_rules: { gaj_rate: 1 },
+  payroll_rules: { gaj_rate: 1, vr_rate_on_cj1: 0 },
   career_catalog: { no_function_code: '0', no_function_label: 'Sem função', cargo_labels: { analista: 'Analista' } },
   pss_tables: { '2026_jan': table },
   ir_deduction: {
@@ -48,5 +48,24 @@ const tecnico = await calculateComparison('exemplo', config,
 assert.ok(tecnico);
 assert.equal(tecnico.funcao, 1000);
 assert.ok(tecnico.liquido < analista.liquido);
+
+// Vigência futura reajusta vencimento e função; vetadas não são oferecidas.
+const future = {
+  ...config,
+  adjustment_schedule: [
+    { period: 1, percentage: 0, date: '2026-01-01' },
+    { period: 2, percentage: 0.1, date: '2027-07-01', status: 'projected' as const },
+    { period: 3, percentage: 0.1, date: '2028-07-01', status: 'vetoed' as const, vetoed: true },
+  ],
+};
+assert.deepEqual(listComparisonVigencias([future], today), ['2027-07-01']);
+assert.equal(hasPendingAdjustment(future, '2027-07-01', today), true);
+assert.equal(hasPendingAdjustment(future, undefined, today), false);
+const fc = { cargo: 'analista', padrao: 'A1', funcao: 'fc1' };
+const atual = await calculateComparison('exemplo', future, fc, premises, today);
+const futuro = await calculateComparison('exemplo', future, fc, { ...premises, vigencia: '2027-07-01' }, today);
+assert.equal(atual?.vencimento, 10000);
+assert.equal(futuro?.vencimento, 11000);
+assert.equal(futuro?.funcao, 1100);
 
 console.log('careerComparison tests passed');

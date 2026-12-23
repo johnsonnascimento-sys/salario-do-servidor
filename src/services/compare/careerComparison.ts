@@ -3,6 +3,7 @@ import type { CalculatorState } from '../../types/calculatorState';
 import { mapStateToAgencyParams } from '../agency/adapters/stateToParams';
 import { AgencyCalculationEngine } from '../agency/engine/AgencyCalculationEngine';
 import { getPeriodData } from '../agency/engine/modules/baseCalculations';
+import { brazilianDate } from '../../components/Content/formatters';
 import { buildExampleCalculatorState } from '../../components/Content/liveExampleState';
 
 export interface ComparisonSelection {
@@ -15,6 +16,8 @@ export interface ComparisonSelection {
 export interface ComparisonPremises {
   regimePrev: CalculatorState['regimePrev'];
   dependentes: number;
+  /** Data de um reajuste futuro cadastrado; vazio usa a tabela vigente. */
+  vigencia?: string;
 }
 
 export interface ComparisonOptions {
@@ -44,16 +47,39 @@ export interface ComparisonFigures {
 
 const SCENARIO = { title: '', subtitle: '', stateOverrides: {} };
 
-const baseState = (config: CourtConfig, today?: string) =>
-  buildExampleCalculatorState({ ...SCENARIO, orgSlug: config.orgSlug ?? '' }, config, today);
+/** Reajustes futuros não vetados, na ordem em que passam a produzir efeitos. */
+const futureAdjustments = (config: CourtConfig, today: string) =>
+  (config.adjustment_schedule ?? []).filter(
+    (entry) => entry.date > today && entry.percentage !== 0 && !entry.vetoed && entry.status !== 'vetoed'
+  );
+
+export function listComparisonVigencias(configs: CourtConfig[], today: string = brazilianDate()): string[] {
+  return [...new Set(configs.flatMap((config) => futureAdjustments(config, today).map((entry) => entry.date)))].sort();
+}
+
+/** Indica se a vigência escolhida depende de reajuste ainda não promulgado neste órgão. */
+export function hasPendingAdjustment(config: CourtConfig, vigencia: string | undefined, today: string = brazilianDate()) {
+  return Boolean(vigencia) && futureAdjustments(config, today).some(
+    (entry) => entry.date <= vigencia! && entry.status === 'projected'
+  );
+}
+
+/** Só os vencimentos seguem a vigência futura; competência, tributos e benefícios permanecem os atuais. */
+const baseState = (config: CourtConfig, today: string = brazilianDate(), vigencia?: string) => {
+  const applied = vigencia ? futureAdjustments(config, today).filter((entry) => entry.date <= vigencia) : [];
+  return buildExampleCalculatorState(
+    { ...SCENARIO, orgSlug: config.orgSlug ?? '' }, config, today, applied[applied.length - 1]?.period
+  );
+};
 
 /** Opções disponíveis no órgão; ajusta a seleção para valores que existam nele. */
 export function resolveComparisonSelection(
   config: CourtConfig,
   wanted: Partial<ComparisonSelection>,
-  today?: string
+  today?: string,
+  vigencia?: string
 ): { options: ComparisonOptions; selection: ComparisonSelection } {
-  const tables = getPeriodData(baseState(config, today).periodo, config);
+  const tables = getPeriodData(baseState(config, today, vigencia).periodo, config);
   const cargoKeys = Object.keys(tables.salario);
   const cargo = wanted.cargo && cargoKeys.includes(wanted.cargo) ? wanted.cargo : cargoKeys[0] ?? '';
   const padroes = Object.keys(tables.salario[cargo] ?? {});
@@ -87,7 +113,8 @@ export function buildComparisonState(
   premises: ComparisonPremises,
   today?: string
 ): CalculatorState {
-  return { ...baseState(config, today), ...selection, ...premises };
+  const { vigencia, ...common } = premises;
+  return { ...baseState(config, today, vigencia), ...selection, ...common };
 }
 
 /** Retorna `null` quando o motor não consegue fechar o cálculo sem dados adicionais. */
