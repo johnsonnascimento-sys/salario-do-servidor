@@ -54,7 +54,7 @@ export function resolveRemunerationModel(config?: CourtConfig): ResolvedRemunera
     hasSecondaryGratification: true,
     secondaryIncidesOnPss: true,
     activityGratificationRate: raw?.activityGratificationRate,
-    roundBaseBeforeGratification: raw?.roundBaseBeforeGratification === true,
+    roundBaseBeforeGratification: raw?.roundBaseBeforeGratification ?? (config?.payrollRules?.gajRate != null),
   };
 }
 

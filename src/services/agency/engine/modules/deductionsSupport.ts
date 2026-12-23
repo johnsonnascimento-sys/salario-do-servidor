@@ -99,16 +99,9 @@ export const getMarginalPssRate = (
     if (!table?.faixas || table.faixas.length === 0 || base <= 0) {
         return 0;
     }
-    const faixaAtual = [...table.faixas]
-        .sort((a, b) => a.min - b.min)
-        .find((faixa) => base >= faixa.min && base <= faixa.max);
-
-    if (faixaAtual) {
-        return faixaAtual.rate;
-    }
-
-    const ultimaFaixa = [...table.faixas].sort((a, b) => a.min - b.min).pop();
-    return ultimaFaixa?.rate ?? 0;
+    const sorted = [...table.faixas].sort((a, b) => a.min - b.min);
+    const roundedBase = Math.round(base * 100) / 100;
+    return (sorted.find(faixa => roundedBase <= faixa.max) ?? sorted[sorted.length - 1]).rate;
 };
 
 export const buildDeductionEaSources = (

@@ -110,7 +110,7 @@ function renderStaticTaxTable(table, snapshot) {
       .map((b, idx) => {
         const range =
           b.max === null || !Number.isFinite(b.max)
-            ? `Acima de ${formatBRL(b.min)}`
+            ? `A partir de ${formatBRL(b.min)}`
             : idx === 0 && b.min <= 0.01
               ? `Até ${formatBRL(b.max)}`
               : `De ${formatBRL(b.min)} até ${formatBRL(b.max)}`;
@@ -124,10 +124,10 @@ function renderStaticTaxTable(table, snapshot) {
     const entry = key ? g.pss_tables[key] : null;
     if (!entry) return '';
     const rows = (entry.rates ?? [])
-      .map((r, idx) => {
+      .map((r, idx, rates) => {
         const range =
-          r.max === null || !Number.isFinite(r.max)
-            ? `Acima de ${formatBRL(r.min)}`
+          r.max === null || !Number.isFinite(r.max) || (idx === rates.length - 1 && r.max === 999999999)
+            ? `A partir de ${formatBRL(r.min)}`
             : idx === 0 && r.min <= 0.01
               ? `Até ${formatBRL(r.max)}`
               : `De ${formatBRL(r.min)} até ${formatBRL(r.max)}`;

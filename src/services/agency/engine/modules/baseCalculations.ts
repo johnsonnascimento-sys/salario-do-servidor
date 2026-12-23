@@ -122,7 +122,8 @@ export function getPeriodData(periodo: number, agencyConfig: CourtConfig) {
     const funcoes: Record<string, number> = {};
     for (const [key, valor] of Object.entries(baseFuncoes || {})) {
         const adjusted = applyCorrections(Number(valor), periodo, config, afterPeriod);
-        funcoes[key] = roundBase ? roundCurrency(adjusted) : adjusted;
+        funcoes[key] = roundBase && config.remunerationModel?.roundBaseBeforeGratification === true
+            ? roundCurrency(adjusted) : adjusted;
     }
 
     const cj1Base = config.values?.cj1_integral_base || 0;

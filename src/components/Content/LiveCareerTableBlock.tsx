@@ -1,8 +1,19 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertCircle } from 'lucide-react';
 import { configService } from '../../services/config/ConfigService';
-import type { PowerConfig } from '../../services/config/types';
-import { formatBRL, formatPercentRate, pickLatestRecordKey } from './formatters';
+import type { AdjustmentScheduleConfig, PowerConfig } from '../../services/config/types';
+import { brazilianDate, formatBRL, formatPercentRate, formatValidityDate } from './formatters';
+import { MONTH_TOKEN_TO_INDEX } from '../../utils/referenceDateUtils';
+
+function currentBenefit(values: Record<string, number> | undefined, today: string) {
+  return Object.entries(values ?? {}).flatMap(([key, value]) => {
+    const parts = key.match(/^(\d{4})_([a-z]+)(\d{2})?$/i);
+    if (!parts) return [];
+    const month = MONTH_TOKEN_TO_INDEX[parts[2].toLowerCase()];
+    if (!month) return [];
+    return [{ date: `${parts[1]}-${String(month).padStart(2, '0')}-${parts[3] ?? '01'}`, value }];
+  }).filter(entry => entry.date <= today).sort((a, b) => b.date.localeCompare(a.date))[0]?.value;
+}
 
 interface LiveCareerTableBlockProps {
   powerName: string;
@@ -42,12 +53,13 @@ export const LiveCareerTableBlock: React.FC<LiveCareerTableBlockProps> = ({
     };
   }, [powerName]);
 
-  const { cargos, salarySource, latestScheduleFactor, gratRate, gratLabel, benefits } = useMemo(() => {
+  const { cargos, salarySource, latestScheduleFactor, salaryValidFrom, gratRate, gratLabel, benefits } = useMemo(() => {
     if (!config) {
       return {
         cargos: [] as string[],
         salarySource: {} as Record<string, Record<string, number>>,
         latestScheduleFactor: 1,
+        salaryValidFrom: undefined,
         gratRate: 0,
         gratLabel: 'Gratificação',
         benefits: { alim: undefined as number | undefined, preEscolar: undefined as number | undefined },
@@ -63,18 +75,13 @@ export const LiveCareerTableBlock: React.FC<LiveCareerTableBlockProps> = ({
       normalized[key] = value as Record<string, number>;
     });
 
-    const scheduleEntries = Object.values(config.adjustment_schedule ?? {}) as Array<{
-      vetoed?: boolean;
-      status?: string;
-      percentage?: number;
-    }>;
-    const validScheduleEntries = scheduleEntries.filter(
-      (entry) => !entry.vetoed && entry.status !== 'vetoed' && typeof entry.percentage === 'number'
-    );
-    const maxFactor = validScheduleEntries.reduce(
-      (acc, entry) => Math.max(acc, 1 + (entry.percentage ?? 0)),
-      1
-    );
+    const today = brazilianDate();
+    const schedule = Object.values<AdjustmentScheduleConfig[string]>(config.adjustment_schedule ?? {})
+      .filter(entry => entry.date && entry.date <= today && !entry.vetoed &&
+        entry.status !== 'vetoed' && entry.status !== 'projected' && Number.isFinite(entry.percentage))
+      .sort((a, b) => a.date.localeCompare(b.date));
+    const factor = schedule.reduce((value, entry) => value * (1 + entry.percentage), 1);
+    const salaryValidFrom = [...schedule].reverse().find(entry => entry.percentage !== 0)?.date ?? schedule[0]?.date;
     const isSubsidy = config.remuneration_model?.type === 'subsidy';
     const rate = isSubsidy
       ? 0
@@ -86,18 +93,17 @@ export const LiveCareerTableBlock: React.FC<LiveCareerTableBlockProps> = ({
         );
     const label = config.remuneration_model?.gratification_label ?? (powerName === 'PJU' ? 'GAJ' : 'Gratificação');
 
-    const alimKey = pickLatestRecordKey(Object.keys(config.benefits?.auxilio_alimentacao ?? {}));
-    const preKey = pickLatestRecordKey(Object.keys(config.benefits?.auxilio_preescolar ?? {}));
 
     return {
       cargos: Object.keys(normalized),
       salarySource: normalized,
-      latestScheduleFactor: validScheduleEntries.length > 0 ? maxFactor : 1,
+      latestScheduleFactor: factor,
+      salaryValidFrom,
       gratRate: rate,
       gratLabel: label,
       benefits: {
-        alim: alimKey ? config.benefits?.auxilio_alimentacao?.[alimKey] : undefined,
-        preEscolar: preKey ? config.benefits?.auxilio_preescolar?.[preKey] : undefined,
+        alim: currentBenefit(config.benefits?.auxilio_alimentacao, today),
+        preEscolar: currentBenefit(config.benefits?.auxilio_preescolar, today),
       },
     };
   }, [config, powerName]);
@@ -180,21 +186,21 @@ export const LiveCareerTableBlock: React.FC<LiveCareerTableBlockProps> = ({
           </thead>
           <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
             {entries.map(([padrao, rawBase]) => {
-              const vb = Number(rawBase) * latestScheduleFactor;
-              const grat = gratRate > 0 ? vb * gratRate : 0;
+              const vbCents = Math.round((Number(rawBase) * latestScheduleFactor + Number.EPSILON) * 100);
+              const gratCents = Math.round(vbCents * gratRate);
               return (
                 <tr key={padrao} className="hover:bg-neutral-50/80 dark:hover:bg-neutral-800/40">
                   <td className="px-5 py-2.5 font-semibold text-neutral-900 dark:text-neutral-100">{padrao}</td>
                   <td className="px-5 py-2.5 text-right font-mono text-neutral-700 dark:text-neutral-300">
-                    {formatBRL(vb)}
+                    {formatBRL(vbCents / 100)}
                   </td>
                   {gratRate > 0 && (
                     <td className="px-5 py-2.5 text-right font-mono text-neutral-700 dark:text-neutral-300">
-                      {formatBRL(grat)}
+                      {formatBRL(gratCents / 100)}
                     </td>
                   )}
                   <td className="px-5 py-2.5 text-right font-mono font-bold text-brand-ink dark:text-white">
-                    {formatBRL(vb + grat)}
+                    {formatBRL((vbCents + gratCents) / 100)}
                   </td>
                 </tr>
               );
