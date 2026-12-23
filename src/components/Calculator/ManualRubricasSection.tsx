@@ -8,6 +8,7 @@ import { getPensionRubricDistribution } from '../../services/agency/engine/modul
 import { SharedPensionSummary } from './SharedPensionSummary';
 import { resolvePensionRubricRule } from '../../services/agency/engine/modules/pensionCatalog';
 import { CalculatorCardHeading } from './CalculatorCardHeading';
+import { HelpContentLinks } from './HelpContentLinks';
 import { AtsValueFields } from './AtsValueFields';
 import type { getAtsCalculationContext } from '../../services/agency/engine/modules/atsCalculations';
 import { RubricCardHeading } from './RubricCardHeading';
@@ -34,6 +35,7 @@ const VPNI_HELP = {
             <a className="underline" href="https://portal.stf.jus.br/processos/detalhe.asp?incidente=2659105" target="_blank" rel="noreferrer">Tema 494 do STF</a>
             <a className="underline" href="https://pesquisa.apps.tcu.gov.br/doc/acordao-completo/2875/2023/Primeira%20C%C3%A2mara" target="_blank" rel="noreferrer">Súmula 279 citada pelo TCU</a>
         </p>
+        <HelpContentLinks guides={['como-e-calculado-salario-pju', 'imposto-de-renda-servidor-publico']} />
     </>
 };
 
@@ -293,6 +295,7 @@ export const ManualRubricasSection: React.FC<ManualRubricasSectionProps> = ({
                                             <p>Com a extinção do benefício, foram preservadas as situações constituídas até 8 de março de 1999.</p>
                                             <p>Informe o percentual adquirido conforme o registro funcional. O adicional incide sobre o vencimento básico do cargo efetivo na competência selecionada.</p>
                                             <p>Base legal: Lei nº 1.711/1952, art. 146 · Lei nº 4.345/1964, art. 10 · Lei nº 5.998/1973, art. 4º (JMU) · Lei nº 8.112/1990, arts. 67 e 244 · Lei nº 9.527/1997 · MP nº 2.225-45/2001.</p>
+                                            <HelpContentLinks guides={['como-e-calculado-salario-pju']} tables={['pju']} />
                                         </> : <>
                                             <p>O art. 67 da Lei nº 8.112/1990 previa 1% por ano de serviço público efetivo. A Lei nº 9.527/1997 passou a prever 5% a cada cinco anos de serviço público federal efetivo.</p>
                                             <p>A revogação preservou as situações constituídas até 8 de março de 1999. Informe o percentual adquirido conforme o registro funcional. O valor acompanha o vencimento básico do cargo efetivo na competência selecionada.</p>
@@ -301,6 +304,7 @@ export const ManualRubricasSection: React.FC<ManualRubricasSectionProps> = ({
                                                 {' · '}
                                                 <a className="underline" href="https://www2.camara.leg.br/legin/fed/medpro/2001/medidaprovisoria-2225-45-4-setembro-2001-395990-publicacaooriginal-1-pe.html" target="_blank" rel="noreferrer">MP nº 2.225-45/2001</a>
                                             </p>
+                                            <HelpContentLinks guides={['como-e-calculado-salario-pju']} tables={['pju']} />
                                         </>
                                     } : undefined}>
                                         <h3 className="text-h5 font-bold tracking-tight text-brand-ink dark:text-white">

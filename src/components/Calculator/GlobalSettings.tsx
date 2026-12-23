@@ -4,6 +4,7 @@ import { AdjustmentScheduleEntry, CalculatorState, CourtConfig } from '../../typ
 import { resolveOrgCapabilities } from '../../services/config/orgCapabilities';
 import { CalculatorCardHeading } from './CalculatorCardHeading';
 import { CompetenceCeiling } from './CompetenceCeiling';
+import { HelpContentLinks } from './HelpContentLinks';
 import {
     compareReferencePoints,
     parseReferencePointFromDate, parseReferencePointFromKey,
@@ -311,6 +312,14 @@ export const GlobalSettings: React.FC<GlobalSettingsProps> = ({
                             {beforeLawAdjustment && lawAdjustmentEntry?.date && <> O reajuste da <a className="underline" href={careerCap.adjustmentLawUrl} target="_blank" rel="noreferrer">{careerCap.adjustmentLawLabel}</a> começa em {formatScheduleDate(lawAdjustmentEntry.date)}.</>}
                         </p>
                     )}
+                    <HelpContentLinks
+                        guides={careerCap.normativeProfile === 'pju' ? ['como-e-calculado-salario-pju'] : undefined}
+                        tables={careerCap.normativeProfile === 'mpu'
+                            ? ['mpu', 'irrf', 'pss']
+                            : careerCap.normativeProfile === 'pju'
+                                ? ['pju', 'irrf', 'pss']
+                                : ['irrf', 'pss']}
+                    />
                 </div>
             ) }}>
                 <label htmlFor="payroll-month" className="text-h5 font-bold tracking-tight text-brand-ink dark:text-white">Competência do holerite</label>

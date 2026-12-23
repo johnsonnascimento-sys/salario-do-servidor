@@ -6,6 +6,7 @@ import { CalculatorState, CourtConfig } from '../../types';
 import { usesCjfOccupationalRule } from '../../services/agency/engine/modules/occupationalPayCalculations';
 import { resolveOrgCapabilities } from '../../services/config/orgCapabilities';
 import { formatCurrency } from '../../utils/calculations';
+import { getPresetContentLinks, HelpContentLinks } from './HelpContentLinks';
 
 const formatBrDate = (iso: string) => iso.split('-').reverse().join('/');
 
@@ -399,6 +400,7 @@ export const buildPresetHelpContent = (
             <span className="mt-2 block">O pagamento depende de comprovação e atestação; este valor é uma simulação.</span>
           </>
         )}
+        <HelpContentLinks {...getPresetContentLinks(presetId, caps.specificGratification.normativeProfile)} />
       </>
     ),
   };

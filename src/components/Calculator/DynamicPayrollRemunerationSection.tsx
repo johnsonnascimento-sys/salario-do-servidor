@@ -7,6 +7,7 @@ import type { IAgencyCalculationParams } from '../../services/agency/engine/type
 import { CalculatorState, CourtConfig, PrevidenciaComplementarConfig } from '../../types';
 import type { PayslipResultRow } from '../../types/user';
 import { CalculatorCardHeading } from './CalculatorCardHeading';
+import { HelpContentLinks } from './HelpContentLinks';
 import { CommissionProfileFields } from './CommissionProfileFields';
 import { CommissionGasField } from './CommissionGasField';
 import { DynamicPayrollAQSection } from './DynamicPayrollAQSection';
@@ -167,11 +168,13 @@ export const DynamicPayrollRemunerationSection: React.FC<DynamicPayrollRemunerat
                                 <p className="mt-2"><strong>Gratificação de Perícia:</strong> devida exclusivamente ao Analista do MPU durante a elaboração de produto pericial (art. 16; Portaria PGR/MPU nº 90/2019).</p>
                                 <p className="mt-2"><strong>Gratificação de Projeto:</strong> devida ao servidor designado para projeto de especial interesse da administração, com teto de 365 dias corridos por servidor inclusive na modalidade mensal de TI (art. 16; Portarias PGR/MPU nº 346/2025, art. 12, § 1º, e nº 47/2026, art. 12-A, § 4º). Perícia e Projeto não são pagas em férias ou licenças e não se acumulam entre si nem com horas extras.</p>
                                 <p className="mt-2">Norma: Lei nº 13.316/2016, arts. 16 e 17.</p>
+                                <HelpContentLinks tables={['mpu']} />
                             </> : <>
                                 <p className="font-semibold">Quando escolher cada opção?</p>
                                 <p className="mt-2"><strong>GAE:</strong> para atividade externa vinculada às atribuições do cargo.</p>
                                 <p className="mt-2"><strong>GAS:</strong> para atividade de segurança vinculada às atribuições do cargo.</p>
                                 <p className="mt-2">Norma: Lei nº 11.416/2006, arts. 16 e 17.</p>
+                                <HelpContentLinks guides={['como-e-calculado-salario-pju']} tables={['pju']} />
                             </>
                         }}>
                             <h4 id="gratificacao-especifica-titulo" className="text-h5 font-bold tracking-tight text-brand-ink dark:text-white">{gratHeading}</h4>

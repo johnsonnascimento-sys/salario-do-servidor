@@ -8,6 +8,7 @@ import type { PayslipResultRow } from '../../types/user';
 import { formatCurrency } from '../../utils/calculations';
 import { getBasicPayTaxDetails } from '../../utils/payslipRows';
 import { CalculatorCardHeading } from './CalculatorCardHeading';
+import { HelpContentLinks } from './HelpContentLinks';
 import { PresetGrossSummary } from './PresetGrossSummary';
 import { calculatorTargetClass } from './hooks/useCalculatorTargetFocus';
 
@@ -80,19 +81,33 @@ export const DynamicPayrollBaseSection: React.FC<DynamicPayrollBaseSectionProps>
         : [];
     return (
         <section id="dados-principais" tabIndex={-1} aria-labelledby={`${fieldId}-titulo`} className={`${styles.formSection} ${calculatorTargetClass} space-y-4`}>
-            <CalculatorCardHeading help={{ label: `Explicação sobre cargos, remuneração e PSS sobre ${careerCap.functionShortLabel}`, content: remunerationModel && remunerationModel.type !== 'activity_gratification'
-                ? <p>A simulação usa a estrutura remuneratória e as tabelas do órgão para a competência selecionada.</p>
-                : isMpuCareer ? <>
-                <p>A Lei nº 13.316/2016 define as carreiras de Analista do MPU e Técnico do MPU, estruturadas em Classe A (padrões 1 a 3), Classe B (padrões 4 a 8) e Classe C (padrões 9 a 13), além da GAMPU (140% do vencimento básico). Os cargos em comissão (CC-1 a CC-7 e CNE, na opção de 65% para servidor efetivo) e as funções de confiança (FC-1 a FC-3) constam dos Anexos IV, V e VI.</p>
-                <p>Marque a opção abaixo de {careerCap.functionShortLabel} se a parcela integrar a base do PSS mensal no seu contracheque, ou se você quiser simular essa inclusão.</p>
-                <p>A contribuição à Funpresp-Jud tem uma configuração separada em Previdência e abono → Funpresp-Jud → Opções adicionais da Funpresp.</p>
-                <p><a className="underline" href={careerCap.careerLawUrl} target="_blank" rel="noreferrer">{careerCap.careerLawLabel}, texto atualizado</a></p>
-            </> : <>
-                <p>A Lei nº 11.416/2006 define as carreiras de Analista Judiciário, Técnico Judiciário e Auxiliar Judiciário e sua estrutura de classes e padrões. Os níveis de FC/CJ estão no art. 5º, com valores nos Anexos III (CJ) e VIII (FC). A simulação usa as tabelas da competência selecionada.</p>
-                {!profile && <><p>Marque a opção abaixo de FC/CJ se a parcela integrar a base do PSS mensal no seu contracheque, ou se você quiser simular essa inclusão.</p>
-                <p>A contribuição à Funpresp-Jud tem uma configuração separada. Se você optou por incluir a FC/CJ na base do plano, confira essa opção em Previdência e abono → Funpresp-Jud → Opções adicionais da Funpresp.</p></>}
-                {profile && <p>Selecione seu vínculo e a forma de remuneração registrada. A simulação considera o que é pago pelo Judiciário nesta folha.</p>}
-                <p><a className="underline" href="https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/lei/l11416.htm" target="_blank" rel="noreferrer">Lei nº 11.416/2006, texto atualizado</a></p>
+            <CalculatorCardHeading help={{ label: `Explicação sobre cargos, remuneração e PSS sobre ${careerCap.functionShortLabel}`, content: <>
+                {remunerationModel && remunerationModel.type !== 'activity_gratification'
+                    ? <p>A simulação usa a estrutura remuneratória e as tabelas do órgão para a competência selecionada.</p>
+                    : isMpuCareer ? <>
+                    <p>A Lei nº 13.316/2016 define as carreiras de Analista do MPU e Técnico do MPU, estruturadas em Classe A (padrões 1 a 3), Classe B (padrões 4 a 8) e Classe C (padrões 9 a 13), além da GAMPU (140% do vencimento básico). Os cargos em comissão (CC-1 a CC-7 e CNE, na opção de 65% para servidor efetivo) e as funções de confiança (FC-1 a FC-3) constam dos Anexos IV, V e VI.</p>
+                    <p>Marque a opção abaixo de {careerCap.functionShortLabel} se a parcela integrar a base do PSS mensal no seu contracheque, ou se você quiser simular essa inclusão.</p>
+                    <p>A contribuição à Funpresp-Jud tem uma configuração separada em Previdência e abono → Funpresp-Jud → Opções adicionais da Funpresp.</p>
+                    <p><a className="underline" href={careerCap.careerLawUrl} target="_blank" rel="noreferrer">{careerCap.careerLawLabel}, texto atualizado</a></p>
+                </> : <>
+                    <p>A Lei nº 11.416/2006 define as carreiras de Analista Judiciário, Técnico Judiciário e Auxiliar Judiciário e sua estrutura de classes e padrões. Os níveis de FC/CJ estão no art. 5º, com valores nos Anexos III (CJ) e VIII (FC). A simulação usa as tabelas da competência selecionada.</p>
+                    {!profile && <><p>Marque a opção abaixo de FC/CJ se a parcela integrar a base do PSS mensal no seu contracheque, ou se você quiser simular essa inclusão.</p>
+                    <p>A contribuição à Funpresp-Jud tem uma configuração separada. Se você optou por incluir a FC/CJ na base do plano, confira essa opção em Previdência e abono → Funpresp-Jud → Opções adicionais da Funpresp.</p></>}
+                    {profile && <p>Selecione seu vínculo e a forma de remuneração registrada. A simulação considera o que é pago pelo Judiciário nesta folha.</p>}
+                    <p><a className="underline" href="https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/lei/l11416.htm" target="_blank" rel="noreferrer">Lei nº 11.416/2006, texto atualizado</a></p>
+                </>}
+                <HelpContentLinks
+                    guides={remunerationModel && remunerationModel.type !== 'activity_gratification'
+                        ? ['contribuicao-previdenciaria-pss-funpresp', 'imposto-de-renda-servidor-publico']
+                        : isMpuCareer
+                            ? ['contribuicao-previdenciaria-pss-funpresp']
+                            : ['como-e-calculado-salario-pju', 'contribuicao-previdenciaria-pss-funpresp']}
+                    tables={remunerationModel && remunerationModel.type !== 'activity_gratification'
+                        ? ['pss', 'irrf']
+                        : isMpuCareer
+                            ? ['mpu', 'pss']
+                            : ['pju', 'pss']}
+                />
             </>}}>
                 <h4 id={`${fieldId}-titulo`} className="text-h5 font-bold tracking-tight text-brand-ink dark:text-white">Dados principais</h4>
             </CalculatorCardHeading>

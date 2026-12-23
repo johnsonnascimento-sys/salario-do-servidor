@@ -4,6 +4,7 @@ import { formatCurrency } from '../../utils/calculations';
 import { getBenefitNormativeReferences, getMpuBenefitNormativeReferences } from '../../utils/benefitNormativeReferences';
 import { resolveOrgCapabilities } from '../../services/config/orgCapabilities';
 import { toReferenceMonthIndex } from './referenceDateUtils';
+import { HelpContentLinks } from './HelpContentLinks';
 
 export type BenefitHelpKind = 'transport' | 'preschool' | 'food';
 
@@ -111,6 +112,12 @@ export function BenefitHelp({ kind, courtConfig, state, calculationReady }: Bene
             {calculationReady && kind === 'preschool' && state.auxPreEscolarQtd > 0 && <p>
                 <strong>Total na simulação:</strong> {formatCurrency(state.auxPreEscolarValor)}.
             </p>}
+            <HelpContentLinks
+                guides={kind === 'food'
+                    ? (usesMpuNorm ? ['imposto-de-renda-servidor-publico'] : ['como-e-calculado-salario-pju', 'imposto-de-renda-servidor-publico'])
+                    : (usesMpuNorm ? undefined : ['como-e-calculado-salario-pju'])}
+                tables={usesMpuNorm ? ['mpu'] : ['pju']}
+            />
         </div>
     );
 }
