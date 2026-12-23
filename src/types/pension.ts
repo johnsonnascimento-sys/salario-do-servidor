@@ -1,4 +1,7 @@
 /** Auditable pension inputs. Monetary amounts are BRL; rates are decimal. */
+import type { PssBracketBreakdownItem } from '../core/calculations/taxUtils';
+
+export type { PssBracketBreakdownItem };
 export type PensionParticipation = 'nao' | 'patrocinado' | 'vinculado';
 
 /** Classification validated against the catalog applicable to this competence. */
@@ -61,6 +64,9 @@ export interface PensionCalculationMemory {
     teto: number;
     baseRppsIntegral: number;
     baseRpps: number;
+    contribuicaoRpps?: number;
+    aliquotaEfetivaRpps?: number;
+    faixasRpps?: PssBracketBreakdownItem[];
     baseComplementarIntegral: number;
     baseComplementar: number;
     aliquotaNormal: number;

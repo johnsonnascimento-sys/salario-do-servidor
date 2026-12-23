@@ -3,7 +3,7 @@ import { resolvePensionUrp, validateLinkedPensionSalary } from './pensionUrp';
 import type { CourtConfig } from '../../../../types';
 import type { PensionCalculationMemory, PensionParticipation, PensionRetroMemory } from '../../../../types/pension';
 import type { IAgencyCalculationParams } from '../types';
-import { calculatePss } from '../../../../core/calculations/taxUtils';
+import { calculatePss, calculatePssBreakdown } from '../../../../core/calculations/taxUtils';
 import { assertPensionRubricsReady, PensionCalculationPendingError, prepareLinkedPensionRetroEntry } from './pensionPending';
 
 export const roundPension = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
@@ -113,9 +113,14 @@ export const calculateComplementaryPension = (
     const teto = table?.teto_rgps || 0;
     const participation = params.funprespParticipacao;
     if (!['nao', 'patrocinado', 'vinculado'].includes(participation)) fail('participação complementar inválida.');
+    const baseRpps = capped ? Math.min(baseRppsIntegral, teto) : baseRppsIntegral;
+    const rppsBreakdown = calculatePssBreakdown(baseRpps, table);
     const memory: PensionCalculationMemory = {
         competencia: params.competencia || '', tipo, participacao: participation,
-        teto, baseRppsIntegral, baseRpps: capped ? Math.min(baseRppsIntegral, teto) : baseRppsIntegral,
+        teto, baseRppsIntegral, baseRpps,
+        contribuicaoRpps: roundPension(rppsBreakdown.total),
+        aliquotaEfetivaRpps: rppsBreakdown.effectiveRate,
+        faixasRpps: rppsBreakdown.brackets,
         baseComplementarIntegral, baseComplementar: 0, aliquotaNormal: 0, aliquotaFacultativa: 0,
         normal: 0, facultativa: 0, facultativaExterna: 0, aporteFolha: 0, aporteExterno: 0, patrocinador: 0,
         descontoFolha: 0, dedutivelIRFolha: 0, deducaoSujeitaLimiteAnual: 0, componentes,

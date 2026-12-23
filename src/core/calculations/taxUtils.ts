@@ -16,12 +16,57 @@ export interface TaxTable {
     faixas: TaxBracket[];
 }
 
+export interface PssBracketBreakdownItem {
+    min: number;
+    max: number;
+    rate: number;
+    parcela: number;
+    valor: number;
+}
+
+export interface PssBreakdownResult {
+    total: number;
+    effectiveRate: number;
+    brackets: PssBracketBreakdownItem[];
+}
+
 export interface IrrfBracket {
     min: number;
     max: number;
     rate: number;
     deduction: number;
 }
+
+/**
+ * Calculates PSS (Social Security Contribution) breakdown by progressive brackets.
+ * This logic applies to the "New" PSS rules (EC 103/2019) where rates are progressive over chunks.
+ */
+export const calculatePssBreakdown = (base: number, table: TaxTable): PssBreakdownResult => {
+    if (!table || !table.faixas || base <= 0) {
+        return { total: 0, effectiveRate: 0, brackets: [] };
+    }
+
+    let total = 0;
+    const brackets: PssBracketBreakdownItem[] = [];
+
+    for (const f of table.faixas) {
+        if (base > f.min) {
+            const teto = Math.min(base, f.max);
+            if (teto > f.min) {
+                const parcela = teto - f.min;
+                const valor = parcela * f.rate;
+                brackets.push({ min: f.min, max: f.max, rate: f.rate, parcela, valor });
+                total += valor;
+            }
+        }
+    }
+
+    return {
+        total,
+        effectiveRate: base > 0 ? total / base : 0,
+        brackets,
+    };
+};
 
 /**
  * Calculates PSS (Social Security Contribution) based on progressive tables.
@@ -32,23 +77,7 @@ export interface IrrfBracket {
  * @returns The total tax value.
  */
 export const calculatePss = (base: number, table: TaxTable): number => {
-    let total = 0;
-    if (!table || !table.faixas) return 0;
-
-    for (let f of table.faixas) {
-        if (base > f.min) {
-            // "teto" is the portion of the base that falls within this bracket
-            // If the base is larger than the max of this bracket, we take the max
-            // If the base is smaller, we take the base.
-            // Then we subtract the min of the bracket to get the effective chunk size.
-            let teto = Math.min(base, f.max);
-
-            if (teto > f.min) {
-                total += (teto - f.min) * f.rate;
-            }
-        }
-    }
-    return total;
+    return calculatePssBreakdown(base, table).total;
 };
 
 /**

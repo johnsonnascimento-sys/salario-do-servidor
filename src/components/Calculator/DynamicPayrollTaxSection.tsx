@@ -9,7 +9,7 @@ import { PENSION_HELP_CLASS } from './pensionHelp';
 import { formatCurrency } from '../../utils/calculations';
 import { ChevronDown } from 'lucide-react';
 import { CalculatorState, CourtConfig } from '../../types';
-import { PensionParticipation } from '../../types/pension';
+import type { PensionCalculationMemory, PensionParticipation, PssBracketBreakdownItem } from '../../types/pension';
 import { toDecimalRateFromPercentInput, toPercentLabel, toPositiveNumber } from './dynamicPayrollForm.helpers';
 import { PresetGrossSummary } from './PresetGrossSummary';
 import { PresetGrossLine } from './dynamicPayrollForm.helpers';
@@ -17,6 +17,74 @@ import { getPensionErrorFeedback } from '../../utils/pensionFeedback';
 import { groupPayslipRowsForDisplay } from '../../utils/payslipRows';
 import type { PayslipResultRow } from '../../types/user';
 import { calculatorTargetClass } from './hooks/useCalculatorTargetFocus';
+
+const formatEffectiveRate = (rate: number): string =>
+    `${(rate * 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
+
+const formatBracketRate = (rate: number): string =>
+    `${(rate * 100).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}%`;
+
+const formatBracketLabel = (bracket: PssBracketBreakdownItem): string => {
+    const rateLabel = formatBracketRate(bracket.rate);
+    const parcelaLabel = formatCurrency(bracket.parcela);
+    if (!Number.isFinite(bracket.max)) {
+        return `Faixa acima de ${formatCurrency(bracket.min)}: ${parcelaLabel} × ${rateLabel}`;
+    }
+    const minLabel = bracket.min === 0 ? formatCurrency(0) : formatCurrency(bracket.min + 0.01);
+    return `Faixa ${minLabel} até ${formatCurrency(bracket.max)}: ${parcelaLabel} × ${rateLabel}`;
+};
+
+const renderRppsBreakdown = (
+    memory: PensionCalculationMemory,
+    labels: { base: string; effectiveRate: string; detailsTitle: string; total: string },
+) => {
+    const isCapped = memory.baseRppsIntegral > memory.baseRpps;
+    return (
+        <div className="space-y-1.5">
+            <dl className="space-y-1.5">
+                <div className="flex flex-wrap justify-between gap-2">
+                    <dt>{labels.base}</dt>
+                    <dd className="font-mono tabular-nums font-bold text-brand-ink dark:text-white">{formatCurrency(memory.baseRpps)}</dd>
+                </div>
+                {isCapped && (
+                    <p className="text-neutral-600 dark:text-neutral-400">
+                        Limitada ao teto do INSS ({formatCurrency(memory.teto)}).
+                    </p>
+                )}
+                {memory.baseRpps > 0 && memory.aliquotaEfetivaRpps !== undefined && (
+                    <div className="flex flex-wrap justify-between gap-2">
+                        <dt>{labels.effectiveRate}</dt>
+                        <dd className="font-mono tabular-nums font-medium text-brand-ink dark:text-white">
+                            {`${formatEffectiveRate(memory.aliquotaEfetivaRpps)} (efetiva)`}
+                        </dd>
+                    </div>
+                )}
+            </dl>
+            {memory.faixasRpps && memory.faixasRpps.length > 0 && (
+                <details className="group/faixas rounded-lg border border-neutral-200 bg-neutral-50/70 px-3 py-2 dark:border-neutral-800 dark:bg-neutral-900/40">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-2 select-none font-medium text-brand-ink dark:text-neutral-200">
+                        <span>{labels.detailsTitle}</span>
+                        <ChevronDown className="h-3.5 w-3.5 shrink-0 text-neutral-500 transition-transform group-open/faixas:rotate-180 dark:text-neutral-400" aria-hidden="true" />
+                    </summary>
+                    <div className="mt-2 space-y-1.5 border-t border-neutral-200 pt-2 dark:border-neutral-800">
+                        <dl className="space-y-1">
+                            {memory.faixasRpps.map((bracket, index) => (
+                                <div key={`${bracket.min}-${bracket.max}-${index}`} className="flex flex-wrap justify-between gap-2 text-neutral-600 dark:text-neutral-300">
+                                    <dt>{formatBracketLabel(bracket)}</dt>
+                                    <dd className="font-mono tabular-nums">{formatCurrency(bracket.valor)}</dd>
+                                </div>
+                            ))}
+                        </dl>
+                        <div className="flex flex-wrap justify-between gap-2 border-t border-neutral-200 pt-1.5 font-semibold text-brand-ink dark:border-neutral-800 dark:text-white">
+                            <dt>{labels.total}</dt>
+                            <dd className="font-mono tabular-nums">{formatCurrency(memory.contribuicaoRpps ?? 0)}</dd>
+                        </div>
+                    </div>
+                </details>
+            )}
+        </div>
+    );
+};
 
 interface DynamicPayrollTaxSectionProps {
     activeSection: 'pension' | 'incomeTax';
@@ -95,10 +163,12 @@ export const DynamicPayrollTaxSection: React.FC<DynamicPayrollTaxSectionProps> =
                     <li><strong>Limitada ao teto do INSS.</strong> O PSS é calculado sobre a base do RPPS até o teto vigente na competência selecionada.</li>
                 </ul>
                 <p>No Poder Judiciário da União, <strong>14/10/2013</strong> é o marco de início do regime de previdência complementar. Em regra, o limite se aplica a quem ingressou sob o novo regime ou formalizou a migração. Se você veio de outro cargo público sem interrupção do vínculo, confirme seu enquadramento com a Gestão de Pessoas. A data da posse no cargo atual, por si só, pode ser insuficiente.</p>
+                <p>As alíquotas progressivas do RPPS da União incidem por faixas de remuneração, conforme o art. 11 da Emenda Constitucional nº 103/2019.</p>
                 <p>Para reproduzir a inclusão de FC/CJ na base do PSS mensal do seu contracheque, marque a opção em Dados básicos, abaixo da seleção da função.</p>
                 <p className="space-x-1">
                     <strong>Fundamentos legais</strong>{' '}
                     <a className="underline" href="https://portal.stf.jus.br/constituicao-supremo/artigo.asp?abrirArtigo=40&amp;abrirBase=CF" target="_blank" rel="noreferrer">Constituição Federal, art. 40, caput e §§ 14 a 16</a>{' · '}
+                    <a className="underline" href="https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc103.htm" target="_blank" rel="noreferrer">Emenda Constitucional nº 103/2019, art. 11</a>{' · '}
                     <a className="underline" href="https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l10.887.htm" target="_blank" rel="noreferrer">Lei nº 10.887/2004, art. 4º</a>{' · '}
                     <a className="underline" href="https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12618.htm" target="_blank" rel="noreferrer">Lei nº 12.618/2012, arts. 1º e 3º</a>{' · '}
                     <a className="underline" href="https://www.funprespjud.com.br/wp-content/uploads/2022/02/portaria_559_11-10-2013_dou_14102013.pdf" target="_blank" rel="noreferrer">Portaria Previc nº 559/2013, publicada em 14/10/2013</a>
@@ -251,9 +321,26 @@ export const DynamicPayrollTaxSection: React.FC<DynamicPayrollTaxSectionProps> =
                     {showFunprespSection && <div className="flex flex-wrap justify-between gap-2"><dt>Participação na Funpresp</dt><dd className="font-medium text-brand-ink dark:text-white">{state.funprespParticipacao === 'nao' ? 'Não participa' : state.funprespParticipacao === 'patrocinado' ? 'Patrocinada — com contrapartida' : 'Vinculada — sem contrapartida'}</dd></div>}
                 </dl>
                 {calculationReady ? <>
-                    <dl className="space-y-1.5 border-t border-neutral-200 pt-2.5 dark:border-neutral-800">
-                        {state.pensionMemory?.mensal && <div className="flex flex-wrap justify-between gap-2"><dt>Base de contribuição RPPS mensal</dt><dd className="font-mono tabular-nums font-bold text-brand-ink dark:text-white">{formatCurrency(state.pensionMemory.mensal.baseRpps)}</dd></div>}
-                    </dl>
+                    {(state.pensionMemory?.mensal || (state.pensionMemory?.thirteenth && state.pensionMemory.thirteenth.baseRpps > 0 && (state.pensionMemory.thirteenth.contribuicaoRpps ?? 0) > 0)) && (
+                        <div className="space-y-3 border-t border-neutral-200 pt-2.5 dark:border-neutral-800">
+                            {state.pensionMemory?.mensal && renderRppsBreakdown(state.pensionMemory.mensal, {
+                                base: 'Base de contribuição RPPS mensal',
+                                effectiveRate: 'Alíquota efetiva RPPS mensal',
+                                detailsTitle: 'Detalhamento por faixas (EC nº 103/2019)',
+                                total: 'Contribuição ao RPPS (mensal)',
+                            })}
+                            {state.pensionMemory?.thirteenth && state.pensionMemory.thirteenth.baseRpps > 0 && (state.pensionMemory.thirteenth.contribuicaoRpps ?? 0) > 0 && (
+                                <div className={state.pensionMemory?.mensal ? 'border-t border-neutral-200 pt-2.5 dark:border-neutral-800' : ''}>
+                                    {renderRppsBreakdown(state.pensionMemory.thirteenth, {
+                                        base: 'Base de contribuição RPPS (13º salário)',
+                                        effectiveRate: 'Alíquota efetiva RPPS (13º salário)',
+                                        detailsTitle: 'Detalhamento por faixas do 13º (EC nº 103/2019)',
+                                        total: 'Contribuição ao RPPS (13º salário)',
+                                    })}
+                                </div>
+                            )}
+                        </div>
+                    )}
                     {pensionDiscountRows.length > 0 ? <div className="space-y-2 border-t border-neutral-200 pt-2.5 dark:border-neutral-800">
                         {pensionDiscountRows.map(row => <div key={row.label} className="space-y-1">
                             <div className="flex flex-wrap justify-between gap-2"><dt>{row.label}</dt><dd className="font-mono tabular-nums font-bold text-error-600 dark:text-error-400">{formatCurrency(row.value)}</dd></div>

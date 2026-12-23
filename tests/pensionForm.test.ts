@@ -390,3 +390,94 @@ for (const regimePrev of ['antigo', 'novo_antigo', 'migrado', 'rpc'] as const) {
         tree.unmount();
     });
 }
+
+test('resumo da previdência exibe alíquota efetiva, faixas progressivas (mensal e 13º), teto do INSS e link da EC 103/2019 apenas na ajuda', () => {
+    const mensalMemory = {
+        competencia: '2026-07',
+        tipo: 'mensal' as const,
+        participacao: 'nao' as const,
+        teto: 8475.55,
+        baseRppsIntegral: 16040.88,
+        baseRpps: 8475.55,
+        contribuicaoRpps: 988.09,
+        aliquotaEfetivaRpps: 988.09 / 8475.55,
+        faixasRpps: [
+            { min: 0, max: 1621, rate: 0.075, parcela: 1621, valor: 121.575 },
+            { min: 1621, max: 2902.84, rate: 0.09, parcela: 1281.84, valor: 115.3656 },
+            { min: 2902.84, max: 4354.27, rate: 0.12, parcela: 1451.43, valor: 174.1716 },
+            { min: 4354.27, max: 8475.55, rate: 0.14, parcela: 4121.28, valor: 576.9792 },
+        ],
+        baseComplementarIntegral: 16040.88,
+        baseComplementar: 0,
+        aliquotaNormal: 0,
+        aliquotaFacultativa: 0,
+        normal: 0,
+        facultativa: 0,
+        facultativaExterna: 0,
+        aporteFolha: 0,
+        aporteExterno: 0,
+        patrocinador: 0,
+        descontoFolha: 0,
+        dedutivelIRFolha: 0,
+        deducaoSujeitaLimiteAnual: 0,
+        componentes: {},
+    };
+    const thirteenthMemory = {
+        ...mensalMemory,
+        tipo: '13' as const,
+        baseRppsIntegral: 5000,
+        baseRpps: 5000,
+        contribuicaoRpps: 501.66,
+        aliquotaEfetivaRpps: 501.66 / 5000,
+        faixasRpps: [{ min: 0, max: 1621, rate: 0.075, parcela: 1621, valor: 121.575 }],
+    };
+    const props = {
+        styles: {},
+        state: state({
+            regimePrev: 'rpc',
+            funprespParticipacao: 'nao',
+            pssMensal: 988.09,
+            pensionMemory: { mensal: mensalMemory, thirteenth: thirteenthMemory, retroativos: [] },
+        }),
+        resultRows: [{ label: 'CONTRIBUIÇÃO RPPS (PSS)', value: 988.09, type: 'D' as const }],
+        update: () => {},
+        handleRegimePrevChange: () => {},
+        showFunprespSection: true,
+        previdenciaComplementar: config,
+        funprespNormalOptions: [],
+        handleFunprespParticipacaoChange: () => {},
+        calculationReady: true,
+    };
+    const tree = create(renderTaxSection(props));
+    const summary = tree.root.findByProps({ 'aria-label': 'Contribuições previdenciárias' });
+    const summaryText = summary.findAll((node) => typeof node.type === 'string')
+        .flatMap((node) => node.children.filter((child): child is string => typeof child === 'string'))
+        .join(' ');
+
+    assert.match(summaryText, /Alíquota efetiva RPPS mensal/);
+    assert.match(summaryText, /11,66% \(efetiva\)/);
+    assert.match(summaryText, /Limitada ao teto do INSS/);
+    assert.match(summaryText, /Detalhamento por faixas \(EC nº 103\/2019\)/);
+    assert.match(summaryText, /Faixa .* × 7,5%/);
+    assert.match(summaryText, /Contribuição ao RPPS \(mensal\)/);
+    assert.match(summaryText, /Base de contribuição RPPS \(13º salário\)/);
+    assert.match(summaryText, /Detalhamento por faixas do 13º \(EC nº 103\/2019\)/);
+    // Sem links externos dentro do card Contribuições previdenciárias
+    assert.equal(summary.findAllByType('a').length, 0);
+
+    // Ajuda de "Regime previdenciário" cita e aponta para o art. 11 da EC nº 103/2019
+    const regimeSection = tree.root.findByProps({ id: 'regime-previdenciario' });
+    const helpHeading = regimeSection.findAll((node) => node.props?.help?.label === 'Explicação sobre regime previdenciário')[0];
+    assert.ok(helpHeading);
+    const helpTree = create(helpHeading.props.help.content);
+    const helpLinks = helpTree.root.findAllByType('a').map((link) => ({
+        href: link.props.href,
+        label: link.children.join(''),
+    }));
+    assert.ok(helpLinks.some((link) =>
+        /Emenda Constitucional nº 103\/2019, art\. 11/.test(link.label) && /emc103\.htm/.test(String(link.href)),
+    ));
+    helpTree.unmount();
+
+    tree.unmount();
+});

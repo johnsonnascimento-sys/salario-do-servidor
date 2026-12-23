@@ -4,6 +4,7 @@ import { INITIAL_STATE, type CourtConfig } from '../src/types';
 import { mapStateToAgencyParams } from '../src/services/agency/adapters/stateToParams';
 import { AgencyCalculationEngine } from '../src/services/agency/engine/AgencyCalculationEngine';
 import { buildComplementaryBase, calculateComplementaryPension, calculatePensionRetroactives } from '../src/services/agency/engine/modules/pensionCalculations';
+import { calculatePssBreakdown } from '../src/core/calculations/taxUtils';
 import type { IAgencyCalculationParams } from '../src/services/agency/engine/types';
 import { buildPensionContext, calculateMonthlyPensionContext, getPensionEligibility } from '../src/services/agency/engine/modules/pensionContext';
 
@@ -350,3 +351,38 @@ for (const [left, right] of [['antigo', 'novo_antigo'], ['migrado', 'rpc']] as c
         assert.deepEqual(calculatePensionRetroactives({ ...retro, regimePrev: left }), calculatePensionRetroactives({ ...retro, regimePrev: right }));
     });
 }
+
+test('calculatePssBreakdown e calculateComplementaryPension expõem alíquota efetiva e faixas progressivas (EC 103/2019)', () => {
+    const table2026 = {
+        teto_rgps: 8475.55,
+        faixas: [
+            { min: 0, max: 1621, rate: 0.075 },
+            { min: 1621, max: 2902.84, rate: 0.09 },
+            { min: 2902.84, max: 4354.27, rate: 0.12 },
+            { min: 4354.27, max: 8475.55, rate: 0.14 },
+            { min: 8475.55, max: 14514.3, rate: 0.145 },
+            { min: 14514.3, max: 29028.57, rate: 0.165 },
+        ],
+    };
+    const breakdown = calculatePssBreakdown(16040.88, table2026);
+    assert.equal(breakdown.brackets.length, 6);
+    assert.equal(Math.round(breakdown.total * 100) / 100, 2115.6);
+    assert.equal(Math.round(breakdown.effectiveRate * 10000) / 100, 13.19);
+    assert.ok(Math.abs(breakdown.brackets[0].valor - 121.575) < 1e-9);
+    assert.equal(Math.round(breakdown.brackets[5].parcela * 100) / 100, 1526.58);
+    assert.equal(Math.round(breakdown.brackets[5].valor * 100) / 100, 251.89);
+
+    const cfg = configuration();
+    cfg.historico_pss['2026'] = table2026;
+    const pCapped = parameters({ agencyConfig: cfg, regimePrev: 'rpc', tabelaPSS: '2026', funprespParticipacao: 'nao' });
+    const cappedMemory = calculateComplementaryPension(pCapped, 16040.88, 16040.88, 'mensal');
+    assert.equal(cappedMemory.baseRpps, 8475.55);
+    assert.equal(cappedMemory.faixasRpps?.length, 4);
+    assert.equal(cappedMemory.contribuicaoRpps, 988.09);
+    assert.equal(Math.round((cappedMemory.aliquotaEfetivaRpps ?? 0) * 10000) / 100, 11.66);
+
+    const p13 = parameters({ agencyConfig: cfg, regimePrev: 'antigo', tabelaPSS: '2026', funprespParticipacao: 'nao' });
+    const thirteenthMemory = calculateComplementaryPension(p13, 16040.88, 16040.88, '13');
+    assert.equal(thirteenthMemory.faixasRpps?.length, 6);
+    assert.equal(thirteenthMemory.contribuicaoRpps, 2115.6);
+});
