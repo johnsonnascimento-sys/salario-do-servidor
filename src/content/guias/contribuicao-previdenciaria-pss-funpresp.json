@@ -3,11 +3,11 @@
   "slug": "contribuicao-previdenciaria-pss-funpresp",
   "title": "Contribuição Previdenciária (PSS) e Funpresp: como é calculada",
   "shortTitle": "PSS e Funpresp",
-  "description": "Entenda as linhas de previdência no contracheque federal, como funcionam as faixas do PSS e quando o teto do RGPS limita a contribuição.",
+  "description": "Entenda o que são o RPPS, o PSS e a Funpresp, como funcionam as faixas progressivas, o teto do RGPS e o abono de permanência.",
   "seoTitle": "Cálculo de PSS e Funpresp do Servidor | Salário do Servidor",
-  "seoDescription": "Entenda as linhas de previdência no contracheque federal, como funcionam as faixas do PSS e quando o teto do RGPS limita a contribuição.",
+  "seoDescription": "Entenda o que são o RPPS, o PSS e a Funpresp, como funcionam as faixas progressivas, o teto do RGPS e o abono de permanência.",
   "category": "previdencia",
-  "readingTimeMinutes": 6,
+  "readingTimeMinutes": 9,
   "updatedAt": "2026-12-23",
   "configKeys": [
     "global.pss_tables",
@@ -15,16 +15,28 @@
   ],
   "legalBasis": [
     {
+      "act": "Constituição Federal de 1988",
+      "provision": "Art. 40, caput, §§ 14 a 16 e 19, e art. 202",
+      "summary": "Estrutura o RPPS, prevê o regime de previdência complementar, a opção de migração e o abono de permanência.",
+      "url": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm"
+    },
+    {
       "act": "Emenda Constitucional nº 103/2019",
-      "provision": "Arts. 8º, 10, § 5º, e 11",
-      "summary": "Prevê as faixas progressivas do PSS federal e o abono de permanência nas hipóteses de transição indicadas.",
+      "provision": "Arts. 3º, § 3º, 8º, 10, § 5º, e 11",
+      "summary": "Prevê as faixas progressivas do PSS federal e preserva o abono de permanência nas hipóteses de transição indicadas.",
       "url": "https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc103.htm"
     },
     {
       "act": "Lei nº 12.618/2012",
-      "provision": "Arts. 1º, 3º e 16",
-      "summary": "Institui o regime complementar, indica a quem se aplica o teto dos benefícios do RPPS e disciplina a base da contribuição patrocinada.",
+      "provision": "Arts. 1º, 3º, 13 e 16",
+      "summary": "Institui o regime complementar federal, indica a quem se aplica o teto dos benefícios do RPPS e disciplina a base da contribuição patrocinada.",
       "url": "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12618.htm"
+    },
+    {
+      "act": "Portaria Previc nº 559/2013",
+      "provision": "Publicada no DOU em 14/10/2013",
+      "summary": "Marca o início da vigência do regime de previdência complementar no âmbito do Poder Judiciário da União.",
+      "url": "https://www.funprespjud.com.br/wp-content/uploads/2022/02/portaria_559_11-10-2013_dou_14102013.pdf"
     },
     {
       "act": "Portaria Interministerial MPS/MF nº 13/2026",
@@ -43,26 +55,20 @@
       "provision": "Arts. 3º e 4º",
       "summary": "Disciplina as parcelas da base do PSS e o limite da base do servidor ativo sujeito ao teto do RGPS.",
       "url": "https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=125102"
-    },
-    {
-      "act": "Constituição Federal de 1988",
-      "provision": "Art. 40, §§ 14 a 16 e 19",
-      "summary": "Define o regime complementar, a opção de quem já estava no serviço público e o abono de permanência.",
-      "url": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm"
     }
   ],
   "faq": [
     {
       "question": "Qual é a diferença entre alíquota nominal e alíquota efetiva do PSS?",
-      "answer": "Cada faixa tem uma alíquota própria. Para encontrar sua alíquota efetiva, divida o total do PSS pela base sujeita à contribuição."
+      "answer": "A alíquota nominal é o percentual previsto para cada faixa da tabela. Como o cálculo é progressivo, cada alíquota incide somente sobre a fatia da base que cabe naquela faixa. A alíquota efetiva é o percentual real descontado no total, obtido ao dividir o valor final do PSS pela base sujeita à contribuição."
     },
     {
       "question": "Função Comissionada (FC/CJ) entra automaticamente na base do PSS?",
-      "answer": "Em regra, funções comissionadas não integram automaticamente a base obrigatória do PSS, mas o servidor pode optar pela inclusão conforme o regime previdenciário aplicável."
+      "answer": "Em regra, funções comissionadas e cargos em comissão não integram automaticamente a base obrigatória do PSS, mas o servidor pode optar pela inclusão conforme o regime previdenciário aplicável. Essa escolha é independente da opção de incluir a mesma parcela na base da Funpresp."
     },
     {
       "question": "Quem recebe abono de permanência ainda sofre desconto de PSS?",
-      "answer": "O desconto de PSS continua. O abono aparece em linha separada. Nas hipóteses federais de transição previstas na EC nº 103/2019, ele equivale à contribuição previdenciária. A Constituição prevê abono de até esse valor, conforme a lei do ente."
+      "answer": "Sim. O desconto de PSS continua ocorrendo normalmente, e o abono aparece em linha separada como crédito. Nas hipóteses federais de transição previstas na EC nº 103/2019, ele equivale à contribuição previdenciária. A Constituição prevê abono de até esse valor, conforme a lei de cada ente."
     }
   ],
   "relatedGuides": [
@@ -76,7 +82,17 @@
   "blocks": [
     {
       "type": "paragraph",
-      "text": "No contracheque de um servidor federal, o PSS é a contribuição obrigatória ao Regime Próprio de Previdência Social (RPPS). Se a base alcançar mais de uma faixa, cada alíquota se aplica à parte da base que cabe naquela faixa."
+      "text": "No serviço público federal, a proteção previdenciária pode envolver dois regimes distintos: o Regime Próprio de Previdência Social (RPPS), financiado pelo PSS, e o Regime de Previdência Complementar (RPC), administrado pela Funpresp. Entender o papel de cada um ajuda a conferir por que certos descontos têm limite e outros dependem de adesão."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "o-que-sao-rpps-pss",
+      "text": "O que são o RPPS e o PSS"
+    },
+    {
+      "type": "paragraph",
+      "text": "O RPPS é a previdência obrigatória dos servidores titulares de cargo efetivo. O Plano de Seguridade Social (PSS) é a contribuição mensal descontada no contracheque para financiar esse regime. Desde a Emenda Constitucional nº 103/2019, o PSS da União é apurado por faixas progressivas: se a remuneração sujeita à contribuição alcançar mais de uma faixa, cada alíquota é aplicada apenas à parcela do valor compreendida naquela faixa, e não sobre o total de uma só vez."
     },
     {
       "type": "heading",
@@ -87,28 +103,50 @@
     {
       "type": "live_tax_table",
       "table": "pss",
-      "title": "Tabela progressiva ativa do PSS",
-      "caption": "Cada alíquota se aplica à parcela da base que pertence à respectiva faixa."
+      "title": "Tabela progressiva vigente do PSS",
+      "caption": "Cada alíquota se aplica exclusivamente à parcela da base que pertence à respectiva faixa."
     },
     {
       "type": "heading",
       "level": 2,
       "id": "rpc-funpresp",
-      "text": "Regime anterior x RPC (Funpresp)"
+      "text": "Regime sem teto, limite do RGPS e Funpresp"
+    },
+    {
+      "type": "paragraph",
+      "text": "Existem duas situações para a base de contribuição do PSS: vínculos sem limitação ao teto do RGPS (INSS), nos quais as faixas progressivas se aplicam sobre toda a base elegível, e vínculos limitados ao teto do RGPS, nos quais a base do PSS para no teto vigente — mesmo que o servidor não tenha aderido à previdência complementar."
+    },
+    {
+      "type": "paragraph",
+      "text": "No Poder Judiciário da União, 14 de outubro de 2013 é o marco de início do regime complementar (Portaria Previc nº 559/2013). Em regra, o limite do teto do RGPS aplica-se a quem ingressou sob o novo regime ou formalizou migração. Servidores oriundos de outro cargo público sem interrupção do vínculo devem confirmar seu enquadramento junto à Gestão de Pessoas, pois a data de posse no cargo atual, isoladamente, pode não definir o regime."
+    },
+    {
+      "type": "paragraph",
+      "text": "A Funpresp-Jud administra o plano de previdência complementar JusMP-Prev para o Judiciário da União e o MPU. A inscrição no plano e o limite aplicável ao RPPS são informações distintas. Há três formas principais de contribuição:"
     },
     {
       "type": "list",
       "items": [
-        "Nos vínculos federais sem limitação ao teto do RGPS, as faixas se aplicam a toda a base de contribuição.",
-        "Nos vínculos federais sujeitos ao teto do RGPS, a base do PSS fica limitada ao teto, independentemente da adesão à Funpresp.",
-        "Quando há participação patrocinada na Funpresp, a parcela elegível acima do teto serve de base às contribuições do participante e do patrocinador, conforme as regras do plano."
+        "Participação patrocinada: voltada a quem tem o RPPS limitado ao teto do RGPS e remuneração elegível acima desse teto. A contribuição incide sobre a parcela que excede o teto, com contrapartida do órgão igual à contribuição normal do participante, até o limite previsto em lei.",
+        "Participação vinculada: pode atender quem mantém o RPPS sem limite do teto ou quem, mesmo sujeito ao teto, recebe até esse limite, conforme as regras do plano. Incide sobre a base de contribuição escolhida dentro dos limites regulamentares, sem contrapartida do órgão.",
+        "Contribuições facultativas e aportes esporádicos: valores opcionais para reforçar a reserva individual, sem contrapartida patronal. Quando pagos fora da folha, não reduzem o líquido mensal do contracheque."
       ]
     },
     {
       "type": "callout",
       "tone": "warning",
       "title": "Atenção à incidência em cada rubrica",
-      "text": "Nem toda parcela do contracheque compõe a base do PSS. Verbas indenizatórias, como auxílio-alimentação e diárias, ficam fora do cálculo previdenciário."
+      "text": "Nem toda parcela do contracheque compõe a base do PSS ou da Funpresp. Verbas indenizatórias, como auxílio-alimentação e diárias, ficam fora do cálculo previdenciário. Além disso, a opção por incluir função comissionada ou cargo em comissão (FC/CJ) na base do PSS é independente da opção de incluí-la na base da Funpresp."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "o-que-e-abono-permanencia",
+      "text": "O que é o abono de permanência"
+    },
+    {
+      "type": "paragraph",
+      "text": "O abono de permanência é um incentivo financeiro previsto no art. 40, § 19, da Constituição Federal para o servidor que já cumpriu todos os requisitos de aposentadoria voluntária, mas opta por permanecer em atividade. Ele não suspende o desconto do PSS: a contribuição continua sendo retida normalmente, e o abono aparece em linha separada como crédito. Para quem preencheu os requisitos até a entrada em vigor da EC nº 103/2019, o art. 3º, § 3º, da emenda preserva o valor equivalente ao da contribuição previdenciária."
     },
     {
       "type": "heading",
@@ -138,7 +176,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Se aparecem PSS e Funpresp no mesmo contracheque, confira as linhas separadamente. O PSS financia a previdência do regime próprio. A contribuição à Funpresp decorre da participação no plano complementar, que tem regras próprias de contribuição e patrocínio."
+      "text": "Quando PSS e Funpresp aparecem no mesmo contracheque, confira cada linha separadamente. Verifique primeiro qual base foi usada no RPPS e se houve limitação ao teto do RGPS. Na linha da Funpresp, confirme a modalidade (patrocinada ou vinculada), a alíquota vigente no cadastro do plano — lembrando que pedidos de alteração de base ou alíquota podem começar a valer em competência posterior — e se há contribuição facultativa ou inclusão opcional de FC/CJ."
     },
     {
       "type": "legal_basis",
@@ -151,7 +189,7 @@
     {
       "type": "simulator_cta",
       "title": "Simule seu desconto exato de previdência",
-      "description": "Inclua Funpresp patrocinada ou facultativa, abono de permanência e rubricas opcionais no simulador completo.",
+      "description": "Inclua Funpresp patrocinada ou vinculada, contribuições facultativas, abono de permanência e rubricas opcionais no simulador completo.",
       "orgSlug": "jmu",
       "buttonLabel": "Simular PSS e Funpresp"
     }
