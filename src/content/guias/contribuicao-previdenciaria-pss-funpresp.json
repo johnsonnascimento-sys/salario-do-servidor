@@ -190,7 +190,6 @@
       "type": "simulator_cta",
       "title": "Simule seu desconto exato de previdência",
       "description": "Inclua Funpresp patrocinada ou vinculada, contribuições facultativas, abono de permanência e rubricas opcionais no simulador completo.",
-      "orgSlug": "jmu",
       "buttonLabel": "Simular PSS e Funpresp"
     }
   ]

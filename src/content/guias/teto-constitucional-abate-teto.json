@@ -149,7 +149,6 @@
       "type": "simulator_cta",
       "title": "Verifique se há abate-teto na sua simulação",
       "description": "Use o simulador oficial para testar a combinação de cargo efetivo, função comissionada e vantagens pessoais na competência desejada.",
-      "orgSlug": "jmu",
       "buttonLabel": "Simular abate-teto"
     }
   ]

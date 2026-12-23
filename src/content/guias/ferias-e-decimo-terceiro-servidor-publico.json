@@ -165,7 +165,6 @@
       "type": "simulator_cta",
       "title": "Simule suas férias e seu 13º salário",
       "description": "Inclua férias e gratificação natalina no simulador completo para visualizar adiantamento, fechamento e impostos separados.",
-      "orgSlug": "jmu",
       "buttonLabel": "Simular férias e 13º"
     }
   ]

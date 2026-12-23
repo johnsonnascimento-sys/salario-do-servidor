@@ -114,7 +114,6 @@
       "type": "simulator_cta",
       "title": "Simule seu contracheque completo do PJU",
       "description": "Inclua AQ, função comissionada, dependentes, regime previdenciário e verbas eventuais para chegar ao líquido.",
-      "orgSlug": "jmu",
       "buttonLabel": "Abrir simulador do PJU"
     }
   ]
