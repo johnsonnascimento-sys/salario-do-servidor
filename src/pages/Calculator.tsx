@@ -234,7 +234,7 @@ export default function Calculator() {
     // Folha de militar estadual: tela própria, sem os campos dos servidores civis federais.
     if (courtConfig.militaryPayroll) {
         return (
-            <div className="calculator-workspace calculator-shell flex flex-col">
+            <div className="calculator-workspace calculator-shell flex flex-col" style={{ '--calculator-bar-height': '72px' } as React.CSSProperties}>
                 <CalculatorHeader agencyName={resolvedAgencyName} />
                 <MilitaryCalculator key={courtConfig.orgSlug} courtConfig={courtConfig} />
             </div>
