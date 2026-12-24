@@ -4,7 +4,7 @@ import type {
     MilitaryRepresentationItemMemory,
     MilitaryRepresentationMemory,
 } from '../../../../types/militaryPayroll';
-import { centsToCurrency, mulDecimal, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
+import { centsToCurrency, divDecimal, mulDecimal, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
 import { requireRule } from './militaryExtraPay';
 import { resolveUbvForCompetence } from './militaryFiscalUnits';
 
@@ -19,6 +19,17 @@ export interface RepresentationCalculationResult {
 }
 
 const GAM_PENDING_INCIDENCES = ['ATS', 'sexta-parte', '13º', '1/3 férias', 'IRRF', 'SPPREV', 'CBPM', 'teto', 'incorporação'];
+
+function isIsoDate(value: string): boolean {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const date = new Date(`${value}T00:00:00Z`);
+    return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+const lastDayOfMonth = (competence: string) => {
+    const [year, month] = competence.split('-').map(Number);
+    return String(new Date(Date.UTC(year, month, 0)).getUTCDate()).padStart(2, '0');
+};
 
 /**
  * Entrega 3B — Gratificações de Representação.
@@ -60,6 +71,27 @@ export function calculateMilitaryRepresentations(
         if (!act) throw new Error('Gratificação de representação: informe o ato oficial de designação/incorporação.');
         const periodStart = String(entry.periodStart ?? '').trim();
         if (!periodStart) throw new Error('Gratificação de representação: informe o período de início da vantagem.');
+        const periodEnd = String(entry.periodEnd ?? '').trim();
+        for (const date of [periodStart, periodEnd].filter(Boolean)) {
+            if (!isIsoDate(date)) throw new Error(`Gratificação de representação: data inválida (${date}). Use AAAA-MM-DD.`);
+        }
+        if (periodEnd && periodEnd < periodStart) {
+            throw new Error('Gratificação de representação: o fim do período não pode ser anterior ao início.');
+        }
+        if (periodStart.slice(0, 7) > competence || (periodEnd && periodEnd.slice(0, 7) < competence)) {
+            throw new Error(
+                `Gratificação de representação: ${competence} está fora do período informado (${periodStart} a ${periodEnd || 'sem data final'}).`,
+            );
+        }
+        const startsMidMonth = periodStart.slice(0, 7) === competence && periodStart.slice(8) !== '01';
+        const endsMidMonth = periodEnd.slice(0, 7) === competence && periodEnd.slice(8) !== lastDayOfMonth(competence);
+        if (startsMidMonth || endsMidMonth) {
+            pendingItems.push({
+                code: 'PERIODO_PARCIAL',
+                rubric: config.label,
+                message: 'O período informado não cobre o mês inteiro. O valor foi calculado integral, sem proporcionalidade.',
+            });
+        }
 
         const isIncorporated = entry.kind === 'decimos_incorporados';
         if (isIncorporated) {
@@ -96,8 +128,9 @@ export function calculateMilitaryRepresentations(
                 }
                 const ubv = resolveUbvForCompetence(rules, competence);
                 addSource(ubv.label, ubv.source);
-                amountCents = roundHalfUpToCents(mulDecimal(ubv.value, coef));
-                itemNotes.push(`Grupo ${group}: ${coef.toFixed(2).replace('.', ',')} × UBV (R$ ${ubv.value.toFixed(2).replace('.', ',')}).`);
+                const tenthsFactor = isIncorporated ? divDecimal(entry.tenths!, 10) : 1;
+                amountCents = roundHalfUpToCents(mulDecimal(mulDecimal(ubv.value, coef), tenthsFactor));
+                itemNotes.push(`Grupo ${group}: ${coef.toFixed(2).replace('.', ',')} × UBV (R$ ${ubv.value.toFixed(2).replace('.', ',')})${isIncorporated ? ` × ${entry.tenths}/10` : ''}.`);
             } else {
                 const informed = Number(entry.informedAmount ?? 0);
                 if (!Number.isFinite(informed) || informed <= 0) {
@@ -129,7 +162,7 @@ export function calculateMilitaryRepresentations(
                 pendingItems.push({
                     code: 'SPPREV_PREMISE',
                     rubric: organLabel,
-                    message: 'Confirme a premissa contributiva de SPPREV para a gratificação de representação.',
+                    message: 'Premissa da SPPREV não informada: o valor entrou no líquido sem essa contribuição.',
                 });
             }
 
@@ -185,6 +218,11 @@ export function calculateMilitaryRepresentations(
             } else {
                 spprevStatus = 'pending_premise';
                 itemNotes.push('Premissa contributiva de SPPREV não informada — não presumida automaticamente.');
+                pendingItems.push({
+                    code: 'SPPREV_PREMISE',
+                    rubric: organLabel,
+                    message: 'Premissa da SPPREV não informada: o valor entrou no líquido sem essa contribuição.',
+                });
             }
             if (isIncorporated) {
                 incorporatedForTemporalsCents = sumClosedCents([incorporatedForTemporalsCents, amountCents]);
@@ -268,7 +306,7 @@ export function calculateMilitaryRepresentations(
         pendingItems.push({
             code: pendingId,
             rubric: organLabel,
-            message: `Incidências NC pendentes para ${organLabel}: ${pendingIncidences.join(', ')}.`,
+            message: `Incluída no líquido sem IRRF, SPPREV, CBPM e teto, porque as incidências não estão confirmadas (NC: ${pendingIncidences.join(', ')}). O líquido pode ser menor.`,
         });
 
         totalAmountCents = sumClosedCents([totalAmountCents, amountCents]);

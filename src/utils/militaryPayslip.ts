@@ -85,6 +85,7 @@ export function buildMilitaryPayslipRows(state: CalculatorState, rules: Military
         [rules.medical_assistance.label, memory.medicalAssistance.amount],
         [MILITARY_INCOME_TAX_LABEL, state.irMensal],
         ['Outros descontos em folha', state.military?.otherDiscounts],
+        ['IR retido pelo município', memory.duty?.withheldIncomeTax],
         ...manualDebits,
         ...extras.map((line): [string, number | undefined] => [line.label, line.debit]),
     ];
@@ -154,6 +155,7 @@ export function buildMilitaryMemoryItems(state: Partial<CalculatorState>): Milit
     ];
 
     return [
+        ...(memory.pendingWarnings?.length ? [item('Líquido não definitivo', memory.pendingWarnings.join(' '))] : []),
         ...(padraoDisplay?.note ? [item(`${padraoDisplay.label}${padraoDisplay.standardCode ? ` (${padraoDisplay.standardCode})` : ''}`, padraoDisplay.note)] : []),
         ...(proLabore ? [item(proLabore.label, `${proLabore.functionLabel}, ${formatRate(proLabore.rate)} do padrão.${proLabore.pensionPremise ? ` ${proLabore.pensionPremise}` : ''}`, proLabore.source)] : []),
         ...(hazardPay.amount > 0 ? [item(hazardPay.label, `${hazardPay.degreeLabel ? `${hazardPay.degreeLabel}: ` : ''}valor fixo de ${formatCurrency(hazardPay.amount)}.`, hazardPay.source)] : []),

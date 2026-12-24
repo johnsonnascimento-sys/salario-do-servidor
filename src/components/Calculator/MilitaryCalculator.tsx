@@ -205,6 +205,17 @@ export const MilitaryCalculator: React.FC<MilitaryCalculatorProps> = (props: Mil
                                     <p className="mt-1">{calculationError}</p>
                                 </div>
                             )}
+                            {Boolean(memory?.pendingWarnings?.length) && (
+                                <div role="status" className="rounded-xl border border-warning-300 bg-warning-50 p-4 text-body-sm text-warning-800 dark:border-warning-800 dark:bg-warning-900/20 dark:text-warning-200">
+                                    <p className="flex items-center gap-2 font-bold">
+                                        <AlertCircle size={18} className="shrink-0" aria-hidden="true" />
+                                        Líquido não definitivo
+                                    </p>
+                                    <ul className="mt-2 list-disc space-y-1 pl-5">
+                                        {memory!.pendingWarnings!.map(warning => <li key={warning}>{warning}</li>)}
+                                    </ul>
+                                </div>
+                            )}
                             {!isResult && (
                                 <form className={`${calculatorTargetClass} space-y-5`} onSubmit={event => event.preventDefault()} aria-label={section.label}>
                                     <MilitaryStepFields

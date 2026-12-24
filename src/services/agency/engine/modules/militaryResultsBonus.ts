@@ -43,8 +43,17 @@ export function calculateMilitaryResultsBonus(
     const pendingItems: Array<{ code: string; rubric: string; message: string }> = [];
     const notes: string[] = [];
     let totalAmountCents = 0;
+    // Os limites valem para a soma das cotas, não para cada lançamento.
+    const bimesterUbvs: Record<string, number> = {};
+    let currentYearUbvs = 0;
+    let previousUbvs = 0;
+    const standardUbvs: Record<string, number> = {};
+    const additionalBimesters = new Set<string>();
 
     const minRatio = rule.min_participation_numerator / rule.min_participation_denominator;
+
+    // Quem recebe o adicional em alguma cota passa ao teto anual dele; os tetos não se somam.
+    const hasAdditional = entries.some(item => item.additionalRegimeConfirmed && !item.inInitialTraining && !item.inAdvisoryWithSpecificGratification);
 
     for (const entry of entries) {
         if (entry.evaluatedYear !== rule.evaluated_year) {
@@ -59,7 +68,7 @@ export function calculateMilitaryResultsBonus(
         const itemNotes: string[] = [];
         const isAdditional = Boolean(entry.additionalRegimeConfirmed);
         const bimesterCap = isAdditional ? rule.additional_bimester_ubv : rule.standard_bimester_ubv;
-        const annualCap = isAdditional ? rule.additional_annual_ubv : rule.standard_annual_ubv;
+        const annualCap = hasAdditional ? rule.additional_annual_ubv : rule.standard_annual_ubv;
         const previousAnnualUbvs = Math.max(0, Number(entry.previousAnnualUbvs ?? 0));
 
         // Exclusões legais (GRI isolada em 3B NÃO prova lotação em assessoria).
@@ -136,14 +145,23 @@ export function calculateMilitaryResultsBonus(
             amountCents = roundHalfUpToCents(mulDecimal(rawUbvs, ubv.value));
         }
 
-        if (currentUbvs > bimesterCap + 1e-6) {
+        const bimesterKey = `${entry.evaluatedYear}-${entry.bimester}`;
+        bimesterUbvs[bimesterKey] = (bimesterUbvs[bimesterKey] ?? 0) + currentUbvs;
+        if (isAdditional) additionalBimesters.add(bimesterKey);
+        else standardUbvs[bimesterKey] = (standardUbvs[bimesterKey] ?? 0) + currentUbvs;
+        currentYearUbvs += currentUbvs;
+        // O acumulado informado é o recebido antes desta folha: conta uma vez.
+        previousUbvs = Math.max(previousUbvs, previousAnnualUbvs);
+
+        const quotaCap = additionalBimesters.has(bimesterKey) ? rule.additional_bimester_ubv : rule.standard_bimester_ubv;
+        if (bimesterUbvs[bimesterKey] > quotaCap + 1e-6 || (standardUbvs[bimesterKey] ?? 0) > rule.standard_bimester_ubv + 1e-6) {
             throw new Error(
-                `${config.label}: cota bimestral excedida (${currentUbvs.toFixed(2)} UBVs; teto do regime ${isAdditional ? 'adicional' : 'padrão'} é ${bimesterCap} UBVs/bimestre).`,
+                `${config.label}: cota bimestral excedida (${bimesterUbvs[bimesterKey].toFixed(2)} UBVs no bimestre ${entry.bimester}; teto de ${rule.standard_bimester_ubv} UBVs, ou ${rule.additional_bimester_ubv} com o adicional).`,
             );
         }
-        if (previousAnnualUbvs + currentUbvs > annualCap + 1e-6) {
+        if (previousUbvs + currentYearUbvs > annualCap + 1e-6) {
             throw new Error(
-                `${config.label}: teto anual excedido (${(previousAnnualUbvs + currentUbvs).toFixed(2)} UBVs; limite de ${annualCap} UBVs/ano no regime ${isAdditional ? 'adicional' : 'padrão'}, sem somar os dois tetos).`,
+                `${config.label}: teto anual excedido (${(previousUbvs + currentYearUbvs).toFixed(2)} UBVs; limite de ${annualCap} UBVs/ano ${hasAdditional ? 'com o adicional' : 'no regime padrão'}).`,
             );
         }
 
@@ -173,7 +191,7 @@ export function calculateMilitaryResultsBonus(
         pendingItems.push({
             code: 'NC_BR',
             rubric: config.label,
-            message: `Incidências NC mantidas pendentes conforme matriz: ${BR_PENDING_INCIDENCES.join(', ')}.`,
+            message: `Calculada sem CBPM e sem teto, que não estão confirmados (NC: ${BR_PENDING_INCIDENCES.join(', ')}).`,
         });
     }
 

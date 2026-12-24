@@ -18,6 +18,7 @@ import { buildMilitaryEventsMemory, makeEventParcel } from './militaryEvents';
 import { calculateMilitaryExtraDuty } from './militaryExtraDuty';
 import { calculateMilitaryExtraPay, requireRule } from './militaryExtraPay';
 import { calculateMilitaryMonthlyIncomeTax } from './militaryIncomeTax';
+import { collectMilitaryPendingWarnings, MUNICIPAL_TAX_LABEL } from './militaryPendencies';
 import { calculateMilitaryRepresentations } from './militaryRepresentation';
 import { calculateMilitaryServiceTime } from './militaryServiceTime';
 
@@ -325,6 +326,7 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
     const discountsCents = roundHalfUpToCents(Math.max(0, params.discounts || 0));
     const otherDeductionsCents = roundHalfUpToCents(Math.max(0, params.otherDeductions || 0));
     const otherCents = sumClosedCents([discountsCents, otherDeductionsCents, manualDebitCents]);
+    const withheldCents = roundHalfUpToCents(duty?.withheldIncomeTax ?? 0);
 
     const extra = calculateMilitaryExtraPay(params, rules, {
         grossCents: taxableCents,
@@ -337,7 +339,7 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
     });
     const extraCreditCents = sumClosedCents((extra?.lines ?? []).map(line => roundHalfUpToCents(line.credit ?? 0)));
     const extraDebitCents = sumClosedCents((extra?.lines ?? []).map(line => roundHalfUpToCents(line.debit ?? 0)));
-    const debitCents = sumClosedCents([abateCents, pensionCents, medicalCents, taxCents, otherCents, extraDebitCents]);
+    const debitCents = sumClosedCents([abateCents, pensionCents, medicalCents, taxCents, otherCents, withheldCents, extraDebitCents]);
     const dutyCents = sumClosedCents((duty?.lines ?? []).map(line => roundHalfUpToCents(line.credit)));
     const benefitCents = sumClosedCents([
         ...(duty?.lines ?? []).map(line => (line.benefit ? roundHalfUpToCents(line.credit) : 0)),
@@ -353,12 +355,14 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
         ...(atsCents > 0 ? [makeEventParcel('quinquenio', serviceTime!.label, 'C', atsCents)] : []),
         ...(sixthCents > 0 ? [makeEventParcel('sexta_parte', serviceTime!.sixthLabel, 'C', sixthCents)] : []),
         ...entrega3.parcels,
+        ...(duty?.lines ?? []).map((line, index) => makeEventParcel(`extra_${index}`, line.label, 'C', roundHalfUpToCents(line.credit))),
         ...manualCreditParcels,
         ...(abateCents > 0 ? [makeEventParcel('abate_teto', ceiling!.label, 'D', abateCents)] : []),
         ...(pensionCents > 0 ? [makeEventParcel('spprev', rules.pension.label, 'D', pensionCents)] : []),
         ...(medicalCents > 0 ? [makeEventParcel('cbpm', rules.medical_assistance.label, 'D', medicalCents)] : []),
         ...(taxCents > 0 ? [makeEventParcel('irrf', 'IRRF', 'D', taxCents)] : []),
         ...(discountsCents + otherDeductionsCents > 0 ? [makeEventParcel('outros_descontos', 'Outros descontos em folha', 'D', discountsCents + otherDeductionsCents)] : []),
+        ...(withheldCents > 0 ? [makeEventParcel('ir_municipal', MUNICIPAL_TAX_LABEL, 'D', withheldCents)] : []),
         ...manualDebitParcels,
     ];
 
@@ -374,10 +378,12 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
             cbpm: centsToCurrency(medicalCents),
             irrf: centsToCurrency(taxCents),
             abateTeto: centsToCurrency(abateCents),
-            otherDebits: centsToCurrency(otherCents),
+            otherDebits: centsToCurrency(sumClosedCents([otherCents, withheldCents])),
         },
         extra,
     });
+
+    const pendingWarnings = collectMilitaryPendingWarnings(entrega3.memory, duty);
 
     const memory: MilitaryPayrollMemory = {
         competence,
@@ -406,6 +412,7 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
         ceiling,
         ...(entrega3.memory ? { entrega3: entrega3.memory } : {}),
         ...(manualRubricsMemory.length ? { manualRubrics: manualRubricsMemory } : {}),
+        ...(pendingWarnings.length ? { pendingWarnings } : {}),
     };
 
     return {

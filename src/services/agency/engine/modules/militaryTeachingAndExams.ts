@@ -18,6 +18,13 @@ export interface TeachingAndExamsCalculationResult {
     memory: MilitaryTeachingAndExamsMemory;
 }
 
+/** O limite de horas é por designação: sem o identificador não há como conferi-lo. */
+function requireDesignation(value: string | undefined, kind: string, examName: string): string {
+    const id = String(value ?? '').trim();
+    if (!id) throw new Error(`${kind} (${examName}): informe o identificador da designação.`);
+    return id;
+}
+
 const EXAM_PENDING_INCIDENCES = ['ATS', 'sexta-parte', '13º', '1/3 férias', 'IRRF', 'SPPREV', 'CBPM', 'teto', 'incorporação'];
 
 /** Calcula a chave ISO da semana (AAAA-Www) para agrupar aulas na semana sem criar teto mensal artificial. */
@@ -124,6 +131,14 @@ export function calculateMilitaryTeachingAndExams(
         );
     }
 
+    if (cls.some(item => item.spprevIncluded === undefined)) {
+        pendingItems.push({
+            code: 'AULAS_SPPREV',
+            rubric: 'Aulas em cursos da PM',
+            message: 'A SPPREV foi descontada por padrão; a incidência sobre aulas é controvertida e precisa ser conferida.',
+        });
+    }
+
     // --- 2. Bancas e Comissões Examinadoras (Pendência P-04) ---
     const slotRegistry = new Map<string, string>();
     const assertNoDuplicateSlot = (
@@ -158,7 +173,7 @@ export function calculateMilitaryTeachingAndExams(
         if (!levelDef) throw new Error(`Banca examinadora: nível inválido (${item.level}).`);
         assertNoDuplicateSlot(item.date, item.examName, item.activitySlotKey, 'banca examinadora');
 
-        const desigId = String(item.designationId ?? '').trim() || item.id;
+        const desigId = requireDesignation(item.designationId, 'Banca examinadora', item.examName);
         boardDesignationTotals[desigId] = (boardDesignationTotals[desigId] ?? 0) + hours;
         if (boardDesignationTotals[desigId] > rule.max_designation_exam_hours) {
             throw new Error(
@@ -197,7 +212,7 @@ export function calculateMilitaryTeachingAndExams(
         if (!levelDef) throw new Error(`Comissão examinadora: nível inválido (${item.level}).`);
         assertNoDuplicateSlot(item.date, item.examName, item.activitySlotKey, 'comissão examinadora');
 
-        const desigId = String(item.designationId ?? '').trim() || item.id;
+        const desigId = requireDesignation(item.designationId, 'Comissão examinadora', item.examName);
         commissionDesignationTotals[desigId] = (commissionDesignationTotals[desigId] ?? 0) + hours;
         if (commissionDesignationTotals[desigId] > rule.max_designation_exam_hours) {
             throw new Error(
@@ -228,7 +243,7 @@ export function calculateMilitaryTeachingAndExams(
         pendingItems.push({
             code: rule.exam_pending_id,
             rubric: 'Bancas examinadoras',
-            message: `Incidências NC pendentes (não herdadas de aulas): ${EXAM_PENDING_INCIDENCES.join(', ')}.`,
+            message: `Incluídas no líquido sem IRRF, SPPREV, CBPM e teto, porque as incidências não estão confirmadas (NC: ${EXAM_PENDING_INCIDENCES.join(', ')}). O líquido pode ser menor.`,
         });
     }
     const commissionNotes: string[] = [];
@@ -239,7 +254,19 @@ export function calculateMilitaryTeachingAndExams(
         pendingItems.push({
             code: rule.exam_pending_id,
             rubric: 'Comissões examinadoras',
-            message: `Incidências NC pendentes (não herdadas de aulas): ${EXAM_PENDING_INCIDENCES.join(', ')}.`,
+            message: `Incluídas no líquido sem IRRF, SPPREV, CBPM e teto, porque as incidências não estão confirmadas (NC: ${EXAM_PENDING_INCIDENCES.join(', ')}). O líquido pode ser menor.`,
+        });
+    }
+
+    const unverifiedOverlap = brd.some(board => com.some(commission =>
+        board.date === commission.date
+        && board.examName.trim().toLowerCase() === commission.examName.trim().toLowerCase()
+        && !(board.activitySlotKey?.trim() && commission.activitySlotKey?.trim())));
+    if (unverifiedOverlap) {
+        pendingItems.push({
+            code: 'SOBREPOSICAO',
+            rubric: 'Bancas e comissões',
+            message: 'Há banca e comissão no mesmo certame e data sem turno informado: não foi possível conferir horas duplicadas.',
         });
     }
 

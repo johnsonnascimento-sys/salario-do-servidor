@@ -67,6 +67,11 @@ export function calculateMilitaryTravelDailies(
             if (entry.pendingRankUfespConfirmed !== undefined && Number.isFinite(entry.pendingRankUfespConfirmed) && entry.pendingRankUfespConfirmed > 0) {
                 baseUfesp = entry.pendingRankUfespConfirmed;
                 itemNotes.push(`[P] Faixa de UFESP informada expressamente para "${padrao}": ${baseUfesp} UFESPs.`);
+                pendingItems.push({
+                    code: 'P_TRAVEL_RANK',
+                    rubric: config.label,
+                    message: `Faixa de ${baseUfesp} UFESPs informada por você, sem enquadramento no decreto.`,
+                });
             } else {
                 throw new Error(
                     `${config.label} [P]: enquadramento de "${padrao}" não definido no Decreto nº 48.292/2003 — não presumido automaticamente.`,
@@ -197,6 +202,12 @@ export function calculateMilitaryTravelDailies(
     }
     if (requiresExceptionalAuth && hasValidExceptionalAuth) {
         notes.push(`Total mensal (${(monthlyRatio * 100).toFixed(1)}%) acima de 50%: autorização excepcional prévia válida registrada.`);
+    }
+
+    if (ufesp.pendingCheck) {
+        const message = `${ufesp.label} de ${competence.slice(0, 4)} ainda a conferir no ato oficial${ufesp.pendingId ? ` (${ufesp.pendingId})` : ''}.`;
+        notes.push(message);
+        pendingItems.push({ code: ufesp.pendingId ?? 'UFESP', rubric: config.label, message });
     }
 
     notes.push('Indenizatória: fora de SPPREV, CBPM, IRRF e teto remuneratório (CF, art. 37, § 11).');

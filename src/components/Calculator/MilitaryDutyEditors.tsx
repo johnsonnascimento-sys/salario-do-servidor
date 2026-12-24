@@ -8,6 +8,7 @@ import type {
 } from '../../types/militaryPayroll';
 import { formatCurrency } from '../../utils/calculations';
 import { toPositiveNumber } from './dynamicPayrollForm.helpers';
+import { CheckField, Field, NumberField, TextField } from './MilitaryFields';
 import { styles } from './styles';
 
 interface DejemEditorProps {
@@ -105,112 +106,87 @@ interface DelegatedEditorProps {
     onChange: (change: Partial<MilitaryInputs>) => void;
 }
 
-/** Editor de Atividade Delegada: valor informado por município/fonte ou tabela exclusiva da Capital SP. */
+/** Editor de Atividade Delegada: um ou mais convênios, por valor informado ou pela tabela da Capital SP. */
 export const MilitaryDelegatedEditor: React.FC<DelegatedEditorProps> = ({ inputs, onChange }) => {
-    const primary: MilitaryDelegatedAgreementInput = inputs.delegatedAgreements?.[0] ?? {
-        municipality: inputs.delegatedMunicipality ?? '',
-        sourcePayer: inputs.delegatedSourcePayer ?? '',
-        mode: 'informed',
-        informedAmount: inputs.delegatedActivity ?? 0,
-    };
+    const items: MilitaryDelegatedAgreementInput[] = inputs.delegatedAgreements?.length
+        ? inputs.delegatedAgreements
+        : [{
+            municipality: inputs.delegatedMunicipality ?? '',
+            sourcePayer: inputs.delegatedSourcePayer ?? '',
+            mode: 'informed',
+            informedAmount: inputs.delegatedActivity ?? 0,
+        }];
 
-    const updatePrimary = (patch: Partial<MilitaryDelegatedAgreementInput>) => {
-        const next: MilitaryDelegatedAgreementInput = { ...primary, ...patch };
+    const save = (next: MilitaryDelegatedAgreementInput[]) => onChange({
+        delegatedAgreements: next,
+        delegatedActivity: next.reduce((sum, item) => sum + (item.mode === 'informed' ? item.informedAmount ?? 0 : 0), 0),
+        delegatedMunicipality: next[0]?.municipality,
+        delegatedSourcePayer: next[0]?.sourcePayer,
+    });
+
+    const update = (idx: number, patch: Partial<MilitaryDelegatedAgreementInput>) => save(items.map((item, i) => {
+        if (i !== idx) return item;
+        const next = { ...item, ...patch };
         if (next.mode === 'capital_sp') {
             next.municipality = 'São Paulo (Capital)';
             next.municipalityCode = '3550308';
         }
-        onChange({
-            delegatedAgreements: [next],
-            delegatedActivity: next.mode === 'informed' ? next.informedAmount ?? 0 : 0,
-            delegatedMunicipality: next.municipality,
-            delegatedSourcePayer: next.sourcePayer,
-        });
-    };
-
-    const hours = primary.capitalHours ?? {};
+        return next;
+    }));
 
     return (
         <div className="space-y-4">
-            <label className="block">
-                <span className={styles.label}>Modalidade de lançamento</span>
-                <select
-                    className={styles.input}
-                    value={primary.mode}
-                    onChange={ev => updatePrimary({ mode: ev.target.value as 'informed' | 'capital_sp' })}
-                >
-                    <option value="informed">Valor informado por município/convênio</option>
-                    <option value="capital_sp">São Paulo (Capital) — tabela municipal (Leis 14.977/2009 e 18.038/2023)</option>
-                </select>
-            </label>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <label className="block">
-                    <span className={styles.label}>Município</span>
-                    <input
-                        type="text"
-                        className={styles.input}
-                        disabled={primary.mode === 'capital_sp'}
-                        value={primary.mode === 'capital_sp' ? 'São Paulo (Capital)' : primary.municipality}
-                        onChange={ev => updatePrimary({ municipality: ev.target.value })}
-                    />
-                </label>
-                <label className="block">
-                    <span className={styles.label}>Fonte pagadora</span>
-                    <input
-                        type="text"
-                        className={styles.input}
-                        placeholder="Prefeitura / Convênio"
-                        value={primary.sourcePayer ?? ''}
-                        onChange={ev => updatePrimary({ sourcePayer: ev.target.value })}
-                    />
-                </label>
-            </div>
-            {primary.mode === 'informed' ? (
-                <label className="block">
-                    <span className={styles.label}>Total no mês (R$)</span>
-                    <input
-                        type="number"
-                        min={0}
-                        step="0.01"
-                        inputMode="decimal"
-                        className={styles.input}
-                        placeholder="0,00"
-                        value={primary.informedAmount || ''}
-                        onChange={ev => updatePrimary({ informedAmount: toPositiveNumber(ev.target.value) })}
-                    />
-                </label>
-            ) : (
-                <div className="grid grid-cols-2 gap-3">
-                    {([
-                        ['comum', 'Comum (0%)'],
-                        ['noturna', 'Noturna 22h–6h (+20%)'],
-                        ['estrategica', 'Estratégica (+30%)'],
-                        ['simultanea', 'Simultânea (+50%)'],
-                    ] as const).map(([key, label]) => (
-                        <label key={key} className="block">
-                            <span className={styles.label}>{label}</span>
-                            <input
-                                type="number"
-                                min={0}
-                                max={96}
-                                step={1}
-                                className={styles.input}
-                                value={hours[key] ?? 0}
-                                onChange={ev => updatePrimary({ capitalHours: { ...hours, [key]: toPositiveNumber(ev.target.value) } })}
-                            />
-                        </label>
-                    ))}
-                </div>
-            )}
-            <label className={styles.checkboxLabel}>
-                <input
-                    type="checkbox"
-                    className={styles.checkbox}
-                    checked={Boolean(primary.localRuleExtendedConfirmed)}
-                    onChange={ev => updatePrimary({ localRuleExtendedConfirmed: ev.target.checked })}
-                />
-                <span>Regra local comprovada autorizando até 12 h/dia e 96 h/mês</span>
-            </label>
+            {items.map((item, idx) => {
+                const hours = item.capitalHours ?? {};
+                return (
+                    <div key={idx} className="space-y-3 rounded-xl border border-neutral-200 p-3 dark:border-neutral-700">
+                        <Field label="Modalidade de lançamento">
+                            <select className={styles.input} value={item.mode} onChange={ev => update(idx, { mode: ev.target.value as 'informed' | 'capital_sp' })}>
+                                <option value="informed">Valor informado por município/convênio</option>
+                                <option value="capital_sp">São Paulo (Capital) — tabela municipal (Leis 14.977/2009 e 18.038/2023)</option>
+                            </select>
+                        </Field>
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <TextField label="Município" value={item.municipality} onChange={municipality => update(idx, { municipality })} />
+                            <TextField label="Fonte pagadora" value={item.sourcePayer} onChange={sourcePayer => update(idx, { sourcePayer })} />
+                            {item.mode === 'informed' ? (
+                                <>
+                                    <NumberField label="Total no mês (R$)" step="0.01" value={item.informedAmount || undefined} onChange={informedAmount => update(idx, { informedAmount })} />
+                                    <NumberField label="Horas no mês" value={item.monthlyHours} onChange={monthlyHours => update(idx, { monthlyHours })} />
+                                </>
+                            ) : (
+                                ([
+                                    ['comum', 'Comum (0%)'],
+                                    ['noturna', 'Noturna 22h–6h (+20%)'],
+                                    ['estrategica', 'Estratégica (+30%)'],
+                                    ['simultanea', 'Simultânea (+50%)'],
+                                ] as const).map(([key, label]) => (
+                                    <NumberField key={key} label={label} max={96} value={hours[key]} onChange={value => update(idx, { capitalHours: { ...hours, [key]: value ?? 0 } })} />
+                                ))
+                            )}
+                            <NumberField label="Maior jornada em um dia (h)" value={item.dailyHours} onChange={dailyHours => update(idx, { dailyHours })} />
+                            <NumberField label="IR retido pelo município (R$)" step="0.01" value={item.withheldIncomeTax} onChange={withheldIncomeTax => update(idx, { withheldIncomeTax })} />
+                        </div>
+                        <CheckField
+                            label="Regra local comprovada autorizando até 12 h/dia e 96 h/mês"
+                            checked={item.localRuleExtendedConfirmed}
+                            onChange={localRuleExtendedConfirmed => update(idx, { localRuleExtendedConfirmed })}
+                        />
+                        {items.length > 1 && (
+                            <button type="button" className="text-body-xs font-semibold text-error-700 hover:underline dark:text-error-400" onClick={() => save(items.filter((_, i) => i !== idx))}>
+                                Remover convênio
+                            </button>
+                        )}
+                    </div>
+                );
+            })}
+            <button
+                type="button"
+                className="inline-flex min-h-9 items-center rounded-lg border border-brand-blue/40 bg-brand-blue/5 px-3 py-1.5 text-body-xs font-semibold text-brand-blue hover:bg-brand-blue hover:text-white dark:border-brand-sky/40 dark:text-brand-sky"
+                onClick={() => save([...items, { municipality: '', sourcePayer: '', mode: 'informed', informedAmount: 0 }])}
+            >
+                + Adicionar convênio
+            </button>
             <p className="text-body-xs text-neutral-600 dark:text-neutral-400">
                 Ausência de retenção municipal não presume isenção. Confira o convênio/portaria vigente e considere possível ajuste anual no IRPF.
             </p>
