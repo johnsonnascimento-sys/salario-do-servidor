@@ -135,7 +135,10 @@ BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM public.power_config
     WHERE power_name = 'MPU' AND config_key = 'commission_rules' AND valid_to IS NULL
-      AND jsonb_array_length(config_value->'versions') = 2
+      AND jsonb_array_length(config_value->'versions') = 4
+      AND (config_value #>> '{versions,2,cj_integral,cc7}')::numeric = 20317.96
+      AND (config_value #>> '{versions,3,cj_integral,cc7}')::numeric = 21943.40
+      AND (config_value #>> '{versions,3,fc,fc3}')::numeric = 2539.15
       AND (config_value #>> '{versions,0,cj_integral,cne}')::numeric = 18290.37
       AND (config_value #>> '{versions,1,cj_integral,cc7}')::numeric = 18812.93
       AND (config_value #>> '{versions,1,cj_integral,cne}')::numeric = 19753.60

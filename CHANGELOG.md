@@ -1,3 +1,8 @@
+## Parcelas de 2027 e 2028 do MPU tratadas como certas — 24/12/2026
+
+- **Decisão:** após a rejeição do Veto nº 17/2026 (17/12/2026), as parcelas de 8% de 07/2027 e 07/2028 (Lei nº 15.373/2026, art. 1º, II e III) são aplicadas como certas, sem o aviso de "aguardando promulgação". A publicação da promulgação não está cadastrada; a ficha do veto em `/admin/normas` registra isso. O PJU já estava assim.
+- Migração `20261224120000_mpu_treat_2027_2028_as_certain`: cronograma do MPU e novas vigências de CC, CNE e FC integrais (`commission_rules`) para 07/2027 e 07/2028, derivadas da tabela de 2025 com o percentual acumulado. **A fazer:** conferir com os Anexos da lei.
+
 ## Auxiliar Judiciário no PJU e promulgação do Veto nº 45/2025 (Lei nº 15.293/2025) — 23/12/2026
 
 - **Atos normativos:** Lei nº 11.416/2006 (Anexos II, III e VIII), Lei nº 14.523/2023 (art. 1º, III — base de `01/02/2025`), Lei nº 15.293/2025 (art. 1º, II e III, e Anexos I a III) e partes vetadas rejeitadas pelo Congresso Nacional (**Veto Parcial nº 45/2025**, promulgado em `21/12/2026`).
