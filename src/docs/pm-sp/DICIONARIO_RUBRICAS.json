@@ -1702,12 +1702,12 @@
       },
       "evidencia": {
         "alcanceDecisaoJudicial": "PUIL 022/TJSP reconhece IRRF; Órgão Especial TJSP 09/09/2026 tratou apenas de validade formal estadual.",
-        "situacaoCatalogo": "Requer atualização",
+        "situacaoCatalogo": "Implementado",
         "catalogoNormativoIds": [
           "bbe0d7f0-3e00-5466-8e1d-5fc19e5ab196"
         ],
         "entregaAlvo": "Entrega 2",
-        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "testeAssociado": "tests/pmSpEntrega2.test.ts",
         "ato": "LC nº 1.227/2013 (red. Lei nº 17.293/2020); PUIL 022/TJSP; ADI 7436/STF",
         "dispositivo": "Arts. 1º a 4º",
         "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2013/compilacao-lei.complementar-1227-19.12.2013.html",
@@ -1903,12 +1903,12 @@
       },
       "evidencia": {
         "alcanceDecisaoJudicial": "Não aplicável.",
-        "situacaoCatalogo": "Requer atualização",
+        "situacaoCatalogo": "Implementado",
         "catalogoNormativoIds": [
           "6527071d-2a3c-56d7-a8ec-4a0f1c8adca8"
         ],
         "entregaAlvo": "Entrega 2",
-        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "testeAssociado": "tests/pmSpEntrega2.test.ts",
         "ato": "Decreto Estadual SP nº 64.744/2020",
         "dispositivo": "Arts. 1º a 4º (art. 3º, parágrafo único)",
         "url": "https://www.al.sp.gov.br/repositorio/legislacao/decreto/2020/decreto-64744-15.01.2020.html",

@@ -1,9 +1,10 @@
 import React from 'react';
 import type { Clock } from 'lucide-react';
-import type { MilitaryInputs, MilitaryPayMode, MilitaryPayrollRules } from '../../types/militaryPayroll';
+import type { MilitaryExtraDuty, MilitaryInputs, MilitaryPayMode, MilitaryPayrollRules } from '../../types/militaryPayroll';
 import { toPositiveNumber } from './dynamicPayrollForm.helpers';
 import { calculatorTargetClass } from './hooks/useCalculatorTargetFocus';
 import { MilitaryHelp } from './MilitaryCard';
+import { MilitaryDejemEditor, MilitaryDelegatedEditor } from './MilitaryDutyEditors';
 import { militaryEventElementId, type MilitaryEvent, type MilitaryEventId } from './militarySections';
 import { PresetGrossSummary } from './PresetGrossSummary';
 import { RubricCardHeading } from './RubricCardHeading';
@@ -19,6 +20,7 @@ interface MilitaryEventRowProps {
     editing: boolean;
     inputs: MilitaryInputs;
     dutyRule?: NonNullable<MilitaryPayrollRules['duty_shift']>['versions'][number];
+    dejemImpact?: MilitaryExtraDuty['dejemTaxImpact'];
     amount?: { value: number; kind: 'gross' | 'discount' };
     net?: number;
     summaryLines: Array<{ label: string; value: number; isDiscount?: boolean }>;
@@ -37,6 +39,7 @@ export const MilitaryEventRow: React.FC<MilitaryEventRowProps> = ({
     editing,
     inputs,
     dutyRule,
+    dejemImpact,
     amount,
     net,
     summaryLines,
@@ -80,22 +83,9 @@ export const MilitaryEventRow: React.FC<MilitaryEventRowProps> = ({
             case 'ferias':
                 return <p className="text-body-sm text-neutral-600 dark:text-neutral-400">O valor é calculado sobre a remuneração do mês, sem outros campos a preencher.</p>;
             case 'jornada':
-                return dutyRule ? (
-                    <label className="block">
-                        <span className={styles.label}>Turnos no mês (até {dutyRule.max_shifts})</span>
-                        <input
-                            type="number"
-                            min={0}
-                            max={dutyRule.max_shifts}
-                            step={1}
-                            className={styles.input}
-                            value={inputs.dutyShifts ?? 0}
-                            onChange={ev => onChange({ dutyShifts: Math.min(dutyRule.max_shifts, Math.floor(toPositiveNumber(ev.target.value))) })}
-                        />
-                    </label>
-                ) : <p className="text-body-sm text-neutral-600 dark:text-neutral-400">Sem regra cadastrada para esta competência.</p>;
+                return <MilitaryDejemEditor inputs={inputs} dutyRule={dutyRule} dejemImpact={dejemImpact} onChange={onChange} />;
             case 'delegada':
-                return moneyField('Total no mês (R$)', inputs.delegatedActivity ?? 0, delegatedActivity => onChange({ delegatedActivity }));
+                return <MilitaryDelegatedEditor inputs={inputs} onChange={onChange} />;
             default:
                 return moneyField('Total dos descontos (R$)', inputs.otherDiscounts ?? 0, otherDiscounts => onChange({ otherDiscounts }));
         }

@@ -209,11 +209,17 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
     }
 
     // Previdência, assistência médica e IRRF incidem sobre o que sobra depois do abate (STF, Tema 639).
+    const duty = calculateMilitaryExtraDuty(params, rules);
+    const dejemGrossCents = roundHalfUpToCents(duty?.dejemGrossAmount ?? 0);
+    const dejemTaxableCents = roundHalfUpToCents(duty?.dejemTaxableAmount ?? 0);
+
     const taxableCents = grossCents - abateCents;
     const proLaborePensionExclusionCents = proLabore && !proLaboreInPension ? proLaboreCents : 0;
     const pensionBaseCents = Math.max(0, sumClosedCents([taxableCents, -proLaborePensionExclusionCents, manualPensionCents]));
     const medicalBaseCents = medicalOn ? Math.max(0, sumClosedCents([taxableCents, manualMedicalCents])) : 0;
-    const irBaseCents = Math.max(0, sumClosedCents([taxableCents, manualIrCents]));
+    // DEJEM (PUIL 022/TJSP) integra somente a base do IRRF mensal ordinário (sem SPPREV e sem CBPM).
+    const irBaseWithoutDejemCents = Math.max(0, sumClosedCents([taxableCents, manualIrCents]));
+    const irBaseCents = Math.max(0, sumClosedCents([irBaseWithoutDejemCents, dejemTaxableCents]));
 
     const pensionBase = centsToCurrency(pensionBaseCents);
     const medicalBase = centsToCurrency(medicalBaseCents);
@@ -234,6 +240,64 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
         dependentsCents,
     );
 
+    if (duty && dejemGrossCents > 0) {
+        if (dejemTaxableCents > 0) {
+            const withoutDejem = calculateMilitaryMonthlyIncomeTax(
+                params,
+                irBaseWithoutDejemCents,
+                pensionCents,
+                dependentsCents,
+            );
+            const deltaIrrfCents = taxCents - withoutDejem.taxCents;
+            const redutorWithoutCents = roundHalfUpToCents(withoutDejem.memory.redutorValor);
+            const redutorWithCents = roundHalfUpToCents(irMensalMemory.redutorValor);
+            const deltaNetCents = dejemGrossCents - deltaIrrfCents;
+
+            duty.dejemTaxImpact = {
+                dejemGross: centsToCurrency(dejemGrossCents),
+                irrfWithoutDejem: centsToCurrency(withoutDejem.taxCents),
+                irrfWithDejem: centsToCurrency(taxCents),
+                deltaIrrf: centsToCurrency(deltaIrrfCents),
+                redutorWithoutDejem: centsToCurrency(redutorWithoutCents),
+                redutorWithDejem: centsToCurrency(redutorWithCents),
+                deltaRedutor: centsToCurrency(redutorWithCents - redutorWithoutCents),
+                deltaNet: centsToCurrency(deltaNetCents),
+                judicialExemption: false,
+            };
+            irMensalMemory.dejemImpact = {
+                dejemGross: centsToCurrency(dejemGrossCents),
+                irrfSemDejem: centsToCurrency(withoutDejem.taxCents),
+                irrfComDejem: centsToCurrency(taxCents),
+                acrescimoIrrf: centsToCurrency(deltaIrrfCents),
+                redutorSemDejem: centsToCurrency(redutorWithoutCents),
+                redutorComDejem: centsToCurrency(redutorWithCents),
+                ganhoLiquidoIncremental: centsToCurrency(deltaNetCents),
+            };
+        } else {
+            duty.dejemTaxImpact = {
+                dejemGross: centsToCurrency(dejemGrossCents),
+                irrfWithoutDejem: centsToCurrency(taxCents),
+                irrfWithDejem: centsToCurrency(taxCents),
+                deltaIrrf: 0,
+                redutorWithoutDejem: irMensalMemory.redutorValor,
+                redutorWithDejem: irMensalMemory.redutorValor,
+                deltaRedutor: 0,
+                deltaNet: centsToCurrency(dejemGrossCents),
+                judicialExemption: true,
+            };
+            irMensalMemory.dejemImpact = {
+                dejemGross: centsToCurrency(dejemGrossCents),
+                irrfSemDejem: centsToCurrency(taxCents),
+                irrfComDejem: centsToCurrency(taxCents),
+                acrescimoIrrf: 0,
+                redutorSemDejem: irMensalMemory.redutorValor,
+                redutorComDejem: irMensalMemory.redutorValor,
+                ganhoLiquidoIncremental: centsToCurrency(dejemGrossCents),
+                excecaoJudicial: true,
+            };
+        }
+    }
+
     const discountsCents = roundHalfUpToCents(Math.max(0, params.discounts || 0));
     const otherDeductionsCents = roundHalfUpToCents(Math.max(0, params.otherDeductions || 0));
     const otherCents = sumClosedCents([discountsCents, otherDeductionsCents, manualDebitCents]);
@@ -249,7 +313,6 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
     });
     const extraCreditCents = sumClosedCents((extra?.lines ?? []).map(line => roundHalfUpToCents(line.credit ?? 0)));
     const extraDebitCents = sumClosedCents((extra?.lines ?? []).map(line => roundHalfUpToCents(line.debit ?? 0)));
-    const duty = calculateMilitaryExtraDuty(params, rules);
     const debitCents = sumClosedCents([abateCents, pensionCents, medicalCents, taxCents, otherCents, extraDebitCents]);
     const dutyCents = sumClosedCents((duty?.lines ?? []).map(line => roundHalfUpToCents(line.credit)));
     const benefitCents = sumClosedCents((duty?.lines ?? []).map(line => (line.benefit ? roundHalfUpToCents(line.credit) : 0)));

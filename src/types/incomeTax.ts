@@ -12,6 +12,17 @@ export interface IncomeTaxDeductionBreakdown {
   total: number;
 }
 
+export interface MilitaryDejemImpactMemory {
+  dejemGross: number;
+  irrfSemDejem: number;
+  irrfComDejem: number;
+  acrescimoIrrf: number;
+  redutorSemDejem: number;
+  redutorComDejem: number;
+  ganhoLiquidoIncremental: number;
+  excecaoJudicial?: boolean;
+}
+
 export interface IncomeTaxCalculationMemory {
   tipo: 'mensal' | '13' | 'ferias';
   rendimentosTributaveis: number;
@@ -25,6 +36,7 @@ export interface IncomeTaxCalculationMemory {
   redutorValor: number;
   impostoRetido: number;
   aliquotaEfetiva: number;
+  dejemImpact?: MilitaryDejemImpactMemory;
 }
 
 export interface IncomeTaxMemory {

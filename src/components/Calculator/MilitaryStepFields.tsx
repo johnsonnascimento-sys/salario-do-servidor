@@ -10,6 +10,7 @@ import { CompetenceCeiling } from './CompetenceCeiling';
 import { toPositiveNumber } from './dynamicPayrollForm.helpers';
 import { HelpContentLinks } from './HelpContentLinks';
 import { MilitaryBasicSection } from './MilitaryBasicSection';
+import { MilitaryBenefitsSection } from './MilitaryBenefitsSection';
 import { MilitaryCard } from './MilitaryCard';
 import { MilitaryEventsSection, type MilitaryRemovedNotice } from './MilitaryEventsSection';
 import { MILITARY_STEP } from './militarySections';
@@ -168,35 +169,20 @@ export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
             );
         }
         case MILITARY_STEP.benefits: {
-            const meal = resolveMonth(rules.meal_allowance?.versions, competence);
-            const unitValue = resolveMonth(rules.reference_unit?.versions, competence)?.value;
-            const shift = meal?.shifts.find(item => item.code === inputs.mealShift) ?? meal?.shifts[0];
-            if (!meal || !shift) return text('Não há diária de alimentação cadastrada para esta competência.');
-            const mealLine = memory?.duty?.lines.find(line => line.benefit);
+            const mealLine = memory?.duty?.lines.find(line => line.benefit && line.label.startsWith(rules.meal_allowance?.label ?? 'Diária de alimentação'));
+            const foodLine = memory?.duty?.lines.find(line => line.benefit && line.label.startsWith(rules.food_allowance?.label ?? 'Auxílio-alimentação'));
             return (
-                <MilitaryCard id="diaria-alimentacao" title={rules.meal_allowance!.label} source={meal.source}
-                    help="Informe a duração do turno e quantos turnos deram direito à diária. O valor soma ao líquido e não entra em nenhuma base de desconto.">
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                        <label className="block">
-                            <span className={styles.label}>Duração do turno</span>
-                            <select className={styles.input} value={shift.code} onChange={event => setInputs({ mealShift: event.target.value, mealShifts: 0 })}>
-                                {meal.shifts.map(item => (
-                                    <option key={item.code} value={item.code}>
-                                        {item.label}{unitValue ? ` (${formatCurrency(Math.round(unitValue * item.units * 100) / 100)}/turno)` : ''}
-                                    </option>
-                                ))}
-                            </select>
-                        </label>
-                        <label className="block">
-                            <span className={styles.label}>Turnos no mês (até {shift.max_shifts})</span>
-                            <input type="number" min={0} max={shift.max_shifts} step={1} className={styles.input} value={inputs.mealShifts}
-                                onChange={event => setInputs({ mealShift: shift.code, mealShifts: Math.min(shift.max_shifts, Math.floor(toPositiveNumber(event.target.value))) })} />
-                        </label>
-                    </div>
-                    {mealLine && (
-                        <PresetGrossSummary compact lines={[{ label: mealLine.label, value: mealLine.credit, isDiscount: false }]} />
-                    )}
-                </MilitaryCard>
+                <MilitaryBenefitsSection
+                    rules={rules}
+                    inputs={inputs}
+                    competence={competence}
+                    calculationReady={calculationReady}
+                    mealSummary={memory?.duty?.mealSummary}
+                    foodAllowance={memory?.duty?.foodAllowance}
+                    mealLine={mealLine}
+                    foodLine={foodLine}
+                    onChange={setInputs}
+                />
             );
         }
         case MILITARY_STEP.specialCompensation: {

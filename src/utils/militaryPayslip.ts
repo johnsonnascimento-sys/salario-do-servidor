@@ -111,6 +111,11 @@ export function buildMilitaryMemoryItems(state: Partial<CalculatorState>): Milit
                 : `aplicado método ${tax.deducoes.metodoAplicado === 'simplificado' ? 'simplificado' : 'legal'}`
         }).`
         : '';
+    const dejemImpactText = tax?.dejemImpact
+        ? tax.dejemImpact.excecaoJudicial
+            ? ` DEJEM (${formatCurrency(tax.dejemImpact.dejemGross)}): exceção judicial marcada — sem IRRF adicional.`
+            : ` Efeito DEJEM (${formatCurrency(tax.dejemImpact.dejemGross)}): IRRF ${formatCurrency(tax.dejemImpact.irrfSemDejem)} → ${formatCurrency(tax.dejemImpact.irrfComDejem)} (+${formatCurrency(tax.dejemImpact.acrescimoIrrf)} já integrado, sem segundo desconto); redutor ${formatCurrency(tax.dejemImpact.redutorSemDejem)} → ${formatCurrency(tax.dejemImpact.redutorComDejem)}; ganho líquido incremental ${formatCurrency(tax.dejemImpact.ganhoLiquidoIncremental)}.`
+        : '';
     const divergentBases = bases && (bases.spprev !== bases.irrf || (medicalAssistance.amount > 0 && bases.cbpm !== bases.irrf));
 
     return [
@@ -126,7 +131,7 @@ export function buildMilitaryMemoryItems(state: Partial<CalculatorState>): Milit
         ...(divergentBases ? [item('Bases independentes', `SPPREV: ${formatCurrency(bases.spprev)} · CBPM: ${formatCurrency(bases.cbpm)} · IRRF: ${formatCurrency(bases.irrf)}.`)] : []),
         item(pension.label, `${formatRate(pension.rate)} sobre ${formatCurrency(pension.base)}.`, pension.source),
         ...(medicalAssistance.amount > 0 ? [item(medicalAssistance.label, `${formatRate(medicalAssistance.rate)} sobre ${formatCurrency(medicalAssistance.base)}.`, medicalAssistance.source)] : []),
-        ...(tax ? [item(MILITARY_INCOME_TAX_LABEL, `Base de ${formatCurrency(tax.baseCalculo)}, alíquota de ${formatRate(tax.aliquotaFaixa)}, redutor de ${formatCurrency(tax.redutorValor)}.${taxComparison}`)] : []),
+        ...(tax ? [item(MILITARY_INCOME_TAX_LABEL, `Base de ${formatCurrency(tax.baseCalculo)}, alíquota de ${formatRate(tax.aliquotaFaixa)}, redutor de ${formatCurrency(tax.redutorValor)}.${taxComparison}${dejemImpactText}`)] : []),
     ];
 }
 

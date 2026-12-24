@@ -19,6 +19,16 @@ export function militaryEffectiveConfig(read: (path: string) => string) {
     power.military_payroll_rules.pro_labore.pension_contribution_default = true;
     Object.assign(power.career_catalog, ranksPatch);
 
+    // Entrega 2: UFESP/UBV separadas (P-07 pending_check em 2027), DEJEM com IRRF ordinário (PUIL 022),
+    // Atividade Delegada (limites 8h/80h e Capital SP), auxílio-alimentação e teto combinado 30 UFESPs.
+    const entrega2Sql = sql('20261224220000_pm_sp_entrega2_duty_and_meal_rules');
+    power.military_payroll_rules.reference_unit = JSON.parse(entrega2Sql.match(/\$ref_unit\$([\s\S]*?)\$ref_unit\$::jsonb/)![1]);
+    power.military_payroll_rules.ubv_unit = JSON.parse(entrega2Sql.match(/\$ubv_unit\$([\s\S]*?)\$ubv_unit\$::jsonb/)![1]);
+    Object.assign(power.military_payroll_rules.duty_shift.versions[0], JSON.parse(entrega2Sql.match(/\$duty_patch\$([\s\S]*?)\$duty_patch\$::jsonb/)![1]));
+    Object.assign(power.military_payroll_rules.delegated_activity, JSON.parse(entrega2Sql.match(/\$delegated_patch\$([\s\S]*?)\$delegated_patch\$::jsonb/)![1]));
+    power.military_payroll_rules.food_allowance = JSON.parse(entrega2Sql.match(/\$food_allowance\$([\s\S]*?)\$food_allowance\$::jsonb/)![1]);
+    power.military_payroll_rules.meal_allowance.versions[0].max_monthly_units = 30;
+
     const sheet = JSON.parse(read('supabase/catalogs/estadual/pm-sp.json'));
     return {
         ...power, org_slug: sheet.org_slug, org_name: sheet.org_name, power_name: sheet.power_name,

@@ -158,6 +158,24 @@ export const IncomeTaxCalculationMemoryBlock: React.FC<{
             </dd>
           </div>
         )}
+        {memory.dejemImpact && (
+          <div className="mt-1.5 rounded-lg border border-brand-blue/20 bg-brand-blue/5 p-2 text-neutral-700 dark:border-brand-sky/25 dark:bg-brand-sky/10 dark:text-neutral-200">
+            <p className="font-semibold text-brand-ink dark:text-white">
+              Impacto incremental da DEJEM ({formatCurrency(memory.dejemImpact.dejemGross)})
+            </p>
+            {memory.dejemImpact.excecaoJudicial ? (
+              <p className="mt-0.5">
+                Exceção individual judicial marcada: sem IRRF adicional. Ganho líquido incremental: <strong>{formatCurrency(memory.dejemImpact.ganhoLiquidoIncremental)}</strong>.
+              </p>
+            ) : (
+              <p className="mt-0.5">
+                IRRF {formatCurrency(memory.dejemImpact.irrfSemDejem)} → {formatCurrency(memory.dejemImpact.irrfComDejem)} (+{formatCurrency(memory.dejemImpact.acrescimoIrrf)} já integrado ao IRRF mensal, sem segundo desconto).
+                {' '}Redutor: {formatCurrency(memory.dejemImpact.redutorSemDejem)} → {formatCurrency(memory.dejemImpact.redutorComDejem)}.
+                {' '}Ganho líquido incremental: <strong>{formatCurrency(memory.dejemImpact.ganhoLiquidoIncremental)}</strong>.
+              </p>
+            )}
+          </div>
+        )}
       </dl>
       <div className="flex flex-wrap justify-between gap-2 border-t border-neutral-200 pt-1.5 font-semibold text-neutral-900 dark:border-neutral-700 dark:text-white">
         <dt>{totalLabel}</dt>

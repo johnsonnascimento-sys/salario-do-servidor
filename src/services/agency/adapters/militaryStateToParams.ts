@@ -144,8 +144,21 @@ export function mapMilitaryStateToParams(state: CalculatorState, orgSlug: string
         militaryEvents: inputs.events,
         // Quem não tem direito ao extra não o leva ao motor, mesmo que o campo tenha ficado preenchido.
         militaryDutyShifts: rules.duty_shift?.excluded_padroes.includes(state.padrao) ? 0 : inputs.dutyShifts ?? 0,
+        militaryDutyServiceCompetence: inputs.dutyServiceCompetence,
+        militaryDutySourcePayer: inputs.dutySourcePayer,
+        militaryDutyLeaveStatus: inputs.dutyLeaveStatus,
+        militaryDutyTaxExemptJudicial: inputs.dutyTaxExemptJudicial,
         militaryDelegatedActivity: rules.delegated_activity?.excluded_padroes.includes(state.padrao) ? 0 : inputs.delegatedActivity ?? 0,
+        militaryDelegatedMunicipality: inputs.delegatedMunicipality,
+        militaryDelegatedSourcePayer: inputs.delegatedSourcePayer,
+        militaryDelegatedAgreements: rules.delegated_activity?.excluded_padroes.includes(state.padrao) ? undefined : inputs.delegatedAgreements,
         militaryMealShift: inputs.mealShift, militaryMealShifts: inputs.mealShifts,
+        militaryMealShiftCounts: inputs.mealShiftCounts,
+        militaryMealProvided: inputs.mealProvided,
+        militaryMealTravelAllowanceConflict: inputs.mealTravelAllowanceConflict,
+        militaryFoodAllowanceDays: inputs.foodAllowanceDays,
+        militaryFoodAllowancePriorMonthGross: inputs.foodAllowancePriorMonthGross,
+        militaryShiftRecords: inputs.shiftRecords,
         militaryManualRubrics: inputs.manualRubrics ?? [],
     } as unknown as IAgencyCalculationParams;
 }

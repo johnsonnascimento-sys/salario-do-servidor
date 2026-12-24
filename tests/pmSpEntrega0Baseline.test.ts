@@ -13,6 +13,7 @@ import { INITIAL_STATE } from '../src/types';
 import { buildCalculatorResultRows } from '../src/utils/calculatorResultRows';
 import { hydrateCalculatorState } from '../src/utils/calculatorState';
 import { militaryAuditRows } from '../src/utils/militaryPayslip';
+import { extractSavedMilitarySnapshotView } from '../src/utils/militarySnapshot';
 import { militaryEffectiveConfig } from './fixtures/militaryConfig';
 
 const readText = (path: string) => readFileSync(path, 'utf8');
@@ -184,7 +185,7 @@ test('Entrega 0: congela comportamento atual de militaryPayroll, militaryExtraPa
         );
     }
 
-    // DEJEM atual: sem IRRF, somada após descontos.
+    // DEJEM (Entrega 2): tributada no IRRF mensal ordinário (PUIL 022/TJSP), sem SPPREV/CBPM.
     for (const d of ref.cenariosDejem) {
         const result = await runMilitary({
             anoRef: 2026,
@@ -207,15 +208,15 @@ test('Entrega 0: congela comportamento atual de militaryPayroll, militaryExtraPa
                 manualRubrics: [],
             },
         });
-        const m = d.motorAtualBaseline;
+        const m = d.esperadoPlanoV33;
         assert.deepEqual(
             [result.totalGross, result.breakdown.irrf, result.netSalary],
             [m.brutoTotal, m.irrf, m.liquido],
-            `baseline DEJEM atual divergiu para ${d.id}`,
+            `DEJEM Entrega 2 divergiu para ${d.id}`,
         );
     }
 
-    // 10 turnos de oficial no motor atual (arredondamento por turno): R$ 3.688,30.
+    // 10 turnos de oficial na política decimal exata (Entrega 2): R$ 3.688,32.
     const officerDejem = await runMilitary({
         anoRef: 2026,
         mesRef: 'DEZEMBRO',
@@ -236,7 +237,7 @@ test('Entrega 0: congela comportamento atual de militaryPayroll, militaryExtraPa
             manualRubrics: [],
         },
     });
-    assert.equal(officerDejem.breakdown.militaryPayrollMemory?.duty?.lines[0].credit, 3688.3);
+    assert.equal(officerDejem.breakdown.militaryPayrollMemory?.duty?.lines[0].credit, 3688.32);
 
     // militaryExtraPay na Entrega 1: Soldado 0a recebe desconto simplificado mensal (R$ 607,20, +R$ 0,72 no líquido).
     assert.equal((await runMilitary({
@@ -266,11 +267,23 @@ test('Entrega 0: reabertura e conciliação das amostras anonimizadas', async ()
     assert.equal(fixture.snapshots.length, 3);
 
     for (const item of fixture.snapshots) {
+        // Reabertura congelada preserva os valores salvos sem recálculo automático.
+        const view = extractSavedMilitarySnapshotView(item.snapshot, item.resultRows, {
+            liquido: item.expectedSummary.netSalary,
+            totalBruto: item.expectedSummary.totalGross,
+            totalDescontos: item.expectedSummary.totalDeductions,
+        });
+        assert.equal(view.totals.liquido, item.expectedSummary.netSalary, `reabertura congelada ${item.id}`);
+
         const restored = hydrateCalculatorState(structuredClone(item.snapshot));
         const normalized = withMilitaryDefaults(restored, courtConfig);
         assert.deepEqual(normalized.military, item.snapshot.military, `military state ${item.id}`);
 
-        const result = await runMilitary(normalized);
+        // Snapshot salvo antes da Entrega 2 com DEJEM sem IRRF: recálculo histórico via exceção judicial.
+        const runInput = item.id === 'snapshot_natalina2_dejem_soldado_5'
+            ? { ...normalized, military: { ...normalized.military!, dutyTaxExemptJudicial: true } }
+            : normalized;
+        const result = await runMilitary(runInput);
         assert.deepEqual(
             [
                 result.totalGross,

@@ -30,9 +30,9 @@
 | `BANCAS_EXAMINADORAS` | Honorários por participação em bancas examinadoras | NC | 2025-07-01 → aberta | Não | NC | NC | NC | NC | NC | NC | NC | NC | NC | [P] / [P] | A conferir |
 | `COMISSOES_EXAMINADORAS` | Honorários por atuação em comissões examinadoras | NC | 2025-07-01 → aberta | Não | NC | NC | NC | NC | NC | NC | NC | NC | NC | [P] / [P] | A conferir |
 | `BONIFICACAO_RESULTADOS` | Bonificação por Resultados (BR — exercício 2025 pago em 2026) | NC | 2026-01-01 → 2026-12-31 | Não | Não | Não | Não | Não | Sim | Não | NC | NC | Não | [N][J] / [N][J][P] | A conferir |
-| `DEJEM` | Diária Especial por Jornada Extraordinária (DEJEM) | NC | 2026-01-01 → aberta | Não | Não | Não | Não | Não | Cond. | Não | Não | NC | Não | [N][J][P] / [N][J][P] | Requer atualização |
+| `DEJEM` | Diária Especial por Jornada Extraordinária (DEJEM) | NC | 2026-01-01 → aberta | Não | Não | Não | Não | Não | Cond. | Não | Não | NC | Não | [N][J][P] / [N][J][P] | Implementado |
 | `ATIVIDADE_DELEGADA` | Gratificação por Desempenho de Atividade Delegada (convênios municipais) | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Cond. | Não | NC | NC | Não | [N][J] / [N][J][P] | A conferir |
-| `DIARIA_ALIMENTACAO` | Diária de alimentação PM (vigilância especial) | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N] / [N][P] | Requer atualização |
+| `DIARIA_ALIMENTACAO` | Diária de alimentação PM (vigilância especial) | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N] / [N][P] | Implementado |
 | `AUXILIO_ALIMENTACAO` | Auxílio-alimentação estadual (R$ 12,00/dia trabalhado) | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N] / [N][P] | A conferir |
 | `DIARIA_VIAGEM_NACIONAL` | Diárias de viagem nacional (diligência) | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N][P] / [N][P] | A conferir |
 | `ADIANT_13_2026` | Adiantamento do 13º salário (1ª parte — 50% permanentes) | NC | 2026-01-01 → aberta | Não | Não | Não | Não | Não | Não | Sim | NC | NC | Não | [N] / [N][P] | A conferir |

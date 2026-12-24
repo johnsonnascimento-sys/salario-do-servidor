@@ -20,6 +20,13 @@ power.military_payroll_rules.service_time.max_input_periods = null;
 power.military_payroll_rules.service_time.versions[0].sixth_includes_hazard_pending = 'P-01';
 power.military_payroll_rules.pro_labore.pension_contribution_default = true;
 Object.assign(power.career_catalog, JSON.parse(entrega1Sql.match(/\$ranks\$([\s\S]*?)\$ranks\$::jsonb/)[1]));
+const entrega2Sql = read('supabase/migrations/20261224220000_pm_sp_entrega2_duty_and_meal_rules.sql');
+power.military_payroll_rules.reference_unit = JSON.parse(entrega2Sql.match(/\$ref_unit\$([\s\S]*?)\$ref_unit\$::jsonb/)[1]);
+power.military_payroll_rules.ubv_unit = JSON.parse(entrega2Sql.match(/\$ubv_unit\$([\s\S]*?)\$ubv_unit\$::jsonb/)[1]);
+Object.assign(power.military_payroll_rules.duty_shift.versions[0], JSON.parse(entrega2Sql.match(/\$duty_patch\$([\s\S]*?)\$duty_patch\$::jsonb/)[1]));
+Object.assign(power.military_payroll_rules.delegated_activity, JSON.parse(entrega2Sql.match(/\$delegated_patch\$([\s\S]*?)\$delegated_patch\$::jsonb/)[1]));
+power.military_payroll_rules.food_allowance = JSON.parse(entrega2Sql.match(/\$food_allowance\$([\s\S]*?)\$food_allowance\$::jsonb/)[1]);
+power.military_payroll_rules.meal_allowance.versions[0].max_monthly_units = 30;
 const ceilingSql = read('supabase/migrations/20261224190000_pm_sp_abate_teto.sql');
 const ceilingRules = JSON.parse(ceilingSql.match(/\$rules\$([\s\S]*?)\$rules\$/)[1]);
 const ceilingActivation = JSON.parse(ceilingSql.match(/\$activation\$([\s\S]*?)\$activation\$/)[1]);
@@ -177,13 +184,17 @@ try {
   const officerLines = officer.breakdown.militaryPayrollMemory.extra.lines;
   assert.equal(officerLines[0].credit, 9495.92);
   console.log('PM-SP: 13º e 1/3 de férias conferidos.');
-  // Extras do mês: somam ao bruto e ao líquido sem mudar nenhum desconto.
+  // Extras do mês (Entrega 2): Atividade Delegada e diária sem descontos; DEJEM com IRRF ordinário (PUIL 022).
   const plain = await calculate('Soldado');
   const extrasResult = await calculate('Soldado', { militaryDutyShifts: 10, militaryDelegatedActivity: 737.6, militaryMealShift: '12-18', militaryMealShifts: 12 });
   assert.deepEqual(extrasResult.breakdown.militaryPayrollMemory.duty.lines.map(line => line.credit), [3073.60, 737.60, 922.08]);
-  assert.equal(extrasResult.totalDeductions, plain.totalDeductions);
-  assert.equal(Math.round((extrasResult.netSalary - plain.netSalary) * 100), 473328);
+  assert.equal(extrasResult.breakdown.pss, plain.breakdown.pss);
+  assert.equal(extrasResult.breakdown.cbpm, plain.breakdown.cbpm);
+  assert.ok(extrasResult.breakdown.irrf > plain.breakdown.irrf);
   assert.equal(extrasResult.totalBenefits, 922.08);
+  const extrasExempt = await calculate('Soldado', { militaryDutyShifts: 10, militaryDutyTaxExemptJudicial: true, militaryDelegatedActivity: 737.6, militaryMealShift: '12-18', militaryMealShifts: 12 });
+  assert.equal(extrasExempt.totalDeductions, plain.totalDeductions);
+  assert.equal(Math.round((extrasExempt.netSalary - plain.netSalary) * 100), 473328);
   const officerShift = await calculate('Coronel', { militaryDutyShifts: 1 });
   assert.equal(officerShift.breakdown.militaryPayrollMemory.duty.lines[0].credit, 368.83);
   await assert.rejects(calculate('Aluno-Soldado', { militaryDutyShifts: 1 }), /não se aplica/);

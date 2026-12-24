@@ -39,8 +39,8 @@ const ICONS: Record<MilitaryEventId, typeof Clock> = {
 const HELP: Record<MilitaryEventId, string> = {
     decimo: 'Simula a 1ª ou a 2ª parte do 13º junto com o mês, supondo o ano inteiro igual à competência escolhida.',
     ferias: 'Simula o terço constitucional de férias junto com o mês. O imposto é calculado à parte.',
-    jornada: 'Informe os turnos extras do mês. O valor soma ao líquido e não entra na base da previdência, da assistência médica nem do imposto.',
-    delegada: 'Informe o total recebido no mês pelo convênio. O valor soma ao líquido; o simulador não calcula descontos sobre ele.',
+    jornada: 'Informe os turnos extras (8 h). Sem SPPREV e sem CBPM; tributada no IRRF mensal ordinário (PUIL 022/TJSP), já integrado sem segundo desconto.',
+    delegada: 'Informe o valor por município/convênio ou selecione a tabela exclusiva da Capital paulista. Ausência de retenção não presume isenção.',
     outros: 'Desconto consolidado vindo de holerite salvo anteriormente. Ele não reduz o Imposto de Renda.',
 };
 
@@ -185,11 +185,22 @@ export const MilitaryEventsSection: React.FC<Props> = ({
         if (id === 'jornada') {
             const label = rules.duty_shift?.label ?? '';
             const line = memory?.duty?.lines.find(item => item.label.startsWith(label));
-            return line ? [{ label: line.label, value: line.credit, isDiscount: false }] : [];
+            const impact = memory?.duty?.dejemTaxImpact;
+            if (!line) return [];
+            return [
+                { label: line.label, value: line.credit, isDiscount: false },
+                ...(impact && !impact.judicialExemption && impact.deltaIrrf > 0
+                    ? [{ label: 'Acréscimo de IRRF (já integrado ao IRRF mensal)', value: impact.deltaIrrf, isDiscount: true }]
+                    : []),
+                ...(impact
+                    ? [{ label: 'Ganho líquido incremental', value: impact.deltaNet, isDiscount: false }]
+                    : []),
+            ];
         }
         if (id === 'delegada') {
-            return (inputs.delegatedActivity ?? 0) > 0
-                ? [{ label: rules.delegated_activity?.label ?? 'Atividade Delegada', value: inputs.delegatedActivity ?? 0, isDiscount: false }]
+            const total = memory?.duty?.delegatedSummary?.totalCredit ?? inputs.delegatedActivity ?? 0;
+            return total > 0
+                ? [{ label: rules.delegated_activity?.label ?? 'Atividade Delegada', value: total, isDiscount: false }]
                 : [];
         }
         return (inputs.otherDiscounts ?? 0) > 0
@@ -286,6 +297,7 @@ export const MilitaryEventsSection: React.FC<Props> = ({
                                 editing={editing === event.id}
                                 inputs={inputs}
                                 dutyRule={dutyRule}
+                                dejemImpact={memory?.duty?.dejemTaxImpact}
                                 amount={amount}
                                 net={net}
                                 summaryLines={eventSummaryLines(event.id)}

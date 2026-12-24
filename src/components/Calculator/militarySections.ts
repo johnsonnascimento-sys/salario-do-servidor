@@ -40,6 +40,7 @@ export const MILITARY_HASH_STEP_MAP: Record<string, number> = {
     '#pro-labore': MILITARY_STEP.basic,
     '#tempo-de-servico': MILITARY_STEP.personalAdvantages,
     '#diaria-alimentacao': MILITARY_STEP.benefits,
+    '#auxilio-alimentacao': MILITARY_STEP.benefits,
     '#insalubridade': MILITARY_STEP.specialCompensation,
     '#previdencia-militar': MILITARY_STEP.pension,
     '#assistencia-medica': MILITARY_STEP.pension,
@@ -88,8 +89,8 @@ export function militaryEvents(rules: MilitaryPayrollRules, state: Pick<Calculat
         },
         rules.duty_shift && !rules.duty_shift.excluded_padroes.includes(padrao) && {
             id: 'jornada', type: 'C', label: rules.duty_shift.label,
-            description: 'Turnos extras sem incidência de previdência, CBPM ou IRRF.',
-            aliases: ['jornada extra', 'hora extra', 'turno extra'],
+            description: 'Turnos extras (8 h) sem SPPREV/CBPM, com IRRF mensal ordinário (PUIL 022/TJSP).',
+            aliases: ['jornada extra', 'hora extra', 'turno extra', 'DEJEM'],
             added: inputs?.dutyShifts !== undefined,
         },
         rules.delegated_activity && !rules.delegated_activity.excluded_padroes.includes(padrao) && {
@@ -121,6 +122,7 @@ export function buildMilitarySearchIndex(config: CourtConfig, state: Pick<Calcul
         ...(rules.pro_labore ? [searchElement(MILITARY_STEP.basic, 'pro-labore', rules.pro_labore.label, ['função', 'comando', 'direção'])] : []),
         ...(rules.service_time ? [searchElement(MILITARY_STEP.personalAdvantages, 'tempo-de-servico', 'Tempo de serviço', [rules.service_time.label, rules.service_time.sixth_label, 'quinquênio', 'adicional por tempo de serviço'])] : []),
         ...(rules.meal_allowance ? [searchElement(MILITARY_STEP.benefits, 'diaria-alimentacao', rules.meal_allowance.label, ['alimentação', 'refeição'])] : []),
+        ...(rules.food_allowance ? [searchElement(MILITARY_STEP.benefits, 'auxilio-alimentacao', rules.food_allowance.label, ['auxílio alimentação', 'vale alimentação', 'alimentação'])] : []),
         searchElement(MILITARY_STEP.specialCompensation, 'insalubridade', rules.hazard_pay.label, ['insalubridade']),
         searchElement(MILITARY_STEP.pension, 'previdencia-militar', rules.pension.label, ['previdência', 'contribuição previdenciária']),
         searchElement(MILITARY_STEP.pension, 'assistencia-medica', rules.medical_assistance.label, ['CBPM', 'plano de saúde', 'assistência médica']),
