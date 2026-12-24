@@ -1,3 +1,10 @@
+## PM-SP: Entrega 0 — evidências, precisão decimal e regressão — 24/12/2026
+
+- **Escopo sem impacto em produção (R$ 0,00):** não altera `militaryPayroll`, `militaryExtraPay`, `militaryExtraDuty`, `militaryCeiling`, `calculateCareerIncomeTax` nem ativa `abate_teto_activation`.
+- **Precisão decimal exata (`src/services/agency/engine/decimalPrecision.ts`):** aritmética racional com `BigInt` e política `ROUND_HALF_UP` aplicada uma única vez sobre o valor absoluto no fechamento, com sinal contábil aplicado após o arredondamento (`1,0049 → 1,00`, `1,0050 → 1,01`, `1,0051 → 1,01`, `10,075 → 10,08`, `791,155 → 791,16`).
+- **Artefatos reproduzíveis em `src/docs/pm-sp/` (referência v3.3, commit base `e5748dd`):** `FONTES_NORMATIVAS.md`, `DICIONARIO_RUBRICAS.json` (28 fichas com campos obrigatórios do § 8.5, `[N]/[J]/[C]/[P]` e `NC` sem conversão em zero/isenção), `MATRIZ_INCIDENCIAS.md` (gerada por `scripts/generate-pm-sp-matrix.mjs` com validação `--check`), `CENARIOS_REFERENCIA.json` (6 cenários do § 5 e 6 de DEJEM do § 8.2) e `PENDENCIAS_HOMOLOGACAO.md` (9 pendências `P-01` a `P-09`).
+- **Regressão e amostras anonimizadas:** congelados em `tests/pmSpEntrega0Baseline.test.ts` e `tests/fixtures/pm-sp-anonymized-snapshots.json` os resultados atuais da folha militar (`42d9f074`/`e5748dd`) e, em `tests/federalIncomeTaxBaseline.test.ts` e `tests/fixtures/federal-irrf-baseline-2026.json`, a linha de base federal (JMU, CJF, PJU-geral e MPU) para exigir diferença de R$ 0,00 na Entrega 1.
+
 ## PM-SP: alinhamento completo ao padrão da calculadora da JMU — 24/12/2026
 
 - **Dados básicos e navegação:** grade em 3 colunas (Quadro/Categoria, Posto ou graduação com valor da competência em `R$` e Função Pro labore com `%` e `R$`), resumo expansível com tributos básicos, exibição do Pro labore no resumo lateral/overview e navegação por `location.hash` (`MILITARY_HASH_STEP_MAP`).

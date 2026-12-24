@@ -1,0 +1,51 @@
+# Pendências de Homologação e Controle de Liberação — PMESP (Entrega 0)
+
+**Commit base:** `e5748dd` (equivalente em motor/configuração a `42d9f074`).  
+**Documento de referência:** v3.3 (`Remuneracao_e_Indenizacoes_PMESP_v3.3.docx`, SHA-256 `2AA49FA9F197D20E0C4E59D842EAC1C4AB27B8269959487DFA530610299E29E1`, [Google Docs aba `t.0`](https://docs.google.com/document/d/1H4heihumzO90BVg9hxTvhVMy0_WElEM0zZ8w1s-TuJo/edit?tab=t.0)).  
+**Plano diretor:** [PLANO_PM_SP_CORRECOES_MELHORIAS_2026-12-24.md](../PLANO_PM_SP_CORRECOES_MELHORIAS_2026-12-24.md).
+
+> **Regra de ouro:** Uma pendência local suspende **apenas** a automação que depende dela. **Nunca** converter `NC` (não confirmado) em zero, falso ou isenção. Manter `abate_teto_activation` desligada até a homologação da Entrega 5.
+
+---
+
+## 1. Controle das 9 pendências obrigatórias do plano
+
+| ID | Pendência | Rubrica / Escopo | Competência afetada | Entrega | Status | Trabalho que pode avançar | Evidência necessária para liberar | Critério objetivo de desbloqueio |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `P-01` | Sexta-parte e insalubridade | `SEXTA_PARTE`, `INSALUBRIDADE` | A partir de `2025-07` | Entrega 1 | Bloqueado para publicação da mudança | Demais correções mensais (IRRF simplificado, `max_input_periods`) e ensaios das 4 combinações de insalubridade nos temporais | Demonstrativo anonimizado da ativa, fundamento (LC nº 731/1993, art. 3º, III; Tema 47/TJSP trata só do quinquênio) e registro da divergência por competência | Teste das 4 combinações conciliando R$ 1.533,94 vs R$ 1.403,00 no 1º Sargento 20a (dif. R$ 82,34) + vínculo atualizado em `/admin/normas` |
+| `P-02` | Representação no MPSP | `GRAT_REPRESENTACAO_MPSP` (Res. nº 2.351/2026-PGJ) | A partir de `2026-08` | Entrega 3B | Bloqueado (tabela automática suspensa) | Estrutura de dados e lançamento por valor informado | Anexo oficial e republicação do DOE de `05/10/2026` confirmando funções, coeficientes (59,97 vs 59,57 UBVs para Capitão) e período de efeitos | Conferência do inteiro teor registrada em `/admin/normas` + teste unitário dos coeficientes oficiais e exclusão de CBPM |
+| `P-03` | CDA-6 de novembro de 2026 | `GAM_PMSP` (Gratificação por Assistência Militar — Prefeitura SP) | A partir de `2026-11` | Entrega 3B | Bloqueado para `2026-11+` | Competências já confirmadas (`2026-05` em diante até `2026-10`, somente como referência informada) | Tabela nominal oficial após antecipação da Lei nº 18.463/2026, código de folha municipal e incidências (IRRF, SPPREV, CBPM, teto) | Ficha atualizada em `DICIONARIO_RUBRICAS.json` sem `NC` nas incidências + teste de cálculo sobre o CDA-6 publicado e registro em `/admin/normas` |
+| `P-04` | Bancas e comissões examinadoras | `BANCAS_EXAMINADORAS`, `COMISSOES_EXAMINADORAS` | Todas as competências ativas | Entrega 3C | Bloqueado (sem herança de `HORA_AULA_PM`) | Fichas e lançamentos distintos das aulas ministradas | Critérios de agrupamento (por designação vs global) e incidências comprovadas por modalidade (13º, férias, IRRF, SPPREV, CBPM, teto e incorporação) | Testes isolados comprovando que a regra de aulas não se propaga a bancas/comissões + ficha atualizada com dispositivo/código confirmado |
+| `P-05` | CBPM no 13º salário | `ADIANT_13_2026`, `DECIMO_TERCEIRO_SALARIO`, `CBPM_ATIVA` | Todas as competências ativas | Entrega 4 | Bloqueado para desconto automático | Referência, avos, adiantamento e reconciliação de previdência/IRRF | Base, alíquota, momento da retenção (adiantamento vs dezembro) e tratamento do contribuinte sem assistência (art. 10 da LC nº 644/1989) | Demonstrativo anonimizado de 13º + teste cobrindo contribuinte e não contribuinte + vínculo em `/admin/normas` |
+| `P-06` | Previdência e CBPM no 1/3 de férias | `TERCO_FERIAS`, `SPPREV_ATIVA`, `CBPM_ATIVA` | Todas as competências ativas | Entrega 4 | Bloqueado para retenções de SPPREV/CBPM no terço | Composição e proporcionalidade das férias (30, 20, 15, 10 dias) | Orientação aplicável ao militar (vigência do art. 8º do Decreto nº 29.439/1988, assistência aplicável e alcance do Tema 163/STF) e demonstrativo real | Teste de conciliação com demonstrativo anonimizado + atualização de `/admin/normas` |
+| `P-07` | UFESP de 2027 | `DEJEM`, `DIARIA_ALIMENTACAO`, `AUXILIO_ALIMENTACAO`, `DIARIA_VIAGEM_NACIONAL` | `2027-01` a `2027-12` | Entrega 2 | `pending_check` ativo na configuração | Competências cobertas (`2026`) e testes da mudança de ano | Teor oficial integral do Comunicado DICAR nº 89/2026 (`R$ 40,07`) conferido e vigência confirmada | Retirada de `pending_check` em migração versionada + teste de transição `2026-12` → `2027-01` + vínculo em `/admin/normas` |
+| `P-08` | Teto estadual de 2027 | `ABATE_TETO_PMESP` | A partir de `2027-01` | Entrega 5 | Bloqueado (não usar PL nº 964/2026) | Cálculos de períodos homologados (`2025-07` a `2026-12`, em ensaio) | Lei sancionada e publicada fixando o subsídio do Governador de 2027 e efeitos financeiros conferidos (Autógrafo 34.526 não é parâmetro vigente) | Nova versão com `valid_from` e URL da lei publicada em `constitutional_ceiling_subcap` + teste de troca de ano + `/admin/normas` |
+| `P-09` | Abate-teto com incidências diferentes | `ABATE_TETO_PMESP` | A partir de `2025-07` (ensaio) | Entrega 5 | Bloqueado (ativação desligada) | Composição, teto e exibição do excesso conhecidos | Critério documentado do órgão pagador para distribuir a redução entre rubricas com incidências distintas (ex.: representação sem CBPM) e exemplo conciliado | Teste do caso misto (Coronel + R$ 5.000,00 de representação = R$ 36.375,82, excesso R$ 74,29) com bases auditadas + homologação antes de habilitar `abate_teto_activation` |
+
+---
+
+## 2. Itens complementares "A conferir" monitorados
+
+| Item | Escopo | Evidência / ação esperada |
+| --- | --- | --- |
+| Padrão `PM 39` (Subcomandante PM) | `PADRAO_2026_04`, `PRO_LABORE` | Valor nominal `NC` na Lei nº 18.442/2026; manter bloqueado sem presumir `PM 16` ou `PM 40`. |
+| Alíquota SPPREV (10,5% vs 11%) e base contributiva | `SPPREV_ATIVA`, `PRO_LABORE`, `HORA_AULA_PM` | Conferir LC nº 1.013/2007 vs art. 24-C do DL nº 667/1969 (Lei nº 13.954/2019), Decreto nº 52.860/2008 e modulação do Tema 1177/STF com holerite real. |
+| Fundamento e ato da insalubridade para a PM | `INSALUBRIDADE` | Confirmar extensão da LC nº 432/1985 ao militar e ato que fixa R$ 785,67 / R$ 392,81 / R$ 196,38. |
+| UFESP de `2025-07` a `2025-12` | `DEJEM`, `DIARIA_ALIMENTACAO` | Recuperar série histórica oficial de 2025 sem retroagir o valor de 2026. |
+| Praças especiais e Aluno-Soldado em DEJEM / Diárias | `DEJEM`, `DIARIA_VIAGEM_NACIONAL` | Confirmar enquadramento administrativo após a Lei nº 18.442/2026. |
+| Catálogo mestre de códigos de folha (VD) | Todas as rubricas | Validar códigos indicativos (`001.001`, `004.001`, `009.001`, `010.001`, `005.014`, `016.005`) contra catálogo oficial SGGD/PMESP antes de marcá-los como oficiais. |
+| Política de fechamento de arredondamento do pagador | `DEJEM`, `HORA_AULA_PM`, `GAM_PMSP` | Confirmar em demonstrativo se a folha fecha por turno/aula (ex.: R$ 3.688,30 / R$ 791,20) ou no total do período (ex.: R$ 3.688,32 / R$ 791,16). |
+| Itens fora do ciclo atual | Reserva, reforma, pensão, substituição, ajuda de custo, auxílio-reclusão, viagens internacionais, consignado | Mantidos fora das Entregas 1–5 conforme § 6 do plano. |
+
+---
+
+## 3. Checklist obrigatório da regra de liberação por PR
+
+Todo PR de implementação da PMESP deve responder expressamente:
+
+- [ ] **Rubrica / escopo:** IDs exatos afetados (`DICIONARIO_RUBRICAS.json` / módulo).
+- [ ] **Período / competência:** `valid_from` e `valid_to` cobertos e eventuais lacunas preservadas como `NC` / `A conferir`.
+- [ ] **Evidência normativa ou empírica:** ato, dispositivo, URL oficial, registro em `/admin/normas` e/ou demonstrativo anonimizado.
+- [ ] **Impacto no líquido:** variação medida em reais (ou **R$ 0,00** quando sem impacto em produção).
+- [ ] **Responsável pela conferência:** revisão técnica/especializada registrada.
+- [ ] **Teste de desbloqueio:** comandos executados (`typecheck`, `validate:calculator-modules`, `catalog:validate`, `test:pm-sp`, `test:military`, `test:abate-teto`, `test:normative-catalog`, `audit`, `build`) e checagem **Padrão dos módulos da calculadora** verde no commit do PR.

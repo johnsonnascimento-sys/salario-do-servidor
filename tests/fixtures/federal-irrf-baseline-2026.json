@@ -1,0 +1,494 @@
+{
+  "schemaVersion": "1.0.0",
+  "baseCommit": "e5748dd",
+  "note": "Linha de base federal congelada (JMU, CJF, PJU-geral e MPU) para exigir diferença de R$ 0,00 na Entrega 1 ao isolar o IRRF militar de calculateCareerIncomeTax.",
+  "globalTables": {
+    "dependent_deduction": 189.59,
+    "pss_tables": {
+      "2026": {
+        "ceiling": 8475.55,
+        "rates": [
+          {
+            "min": 0,
+            "max": 1621,
+            "rate": 0.075
+          },
+          {
+            "min": 1621.01,
+            "max": 2902.84,
+            "rate": 0.09
+          },
+          {
+            "min": 2902.85,
+            "max": 4354.27,
+            "rate": 0.12
+          },
+          {
+            "min": 4354.28,
+            "max": 8475.55,
+            "rate": 0.14
+          },
+          {
+            "min": 8475.56,
+            "max": 14514.3,
+            "rate": 0.145
+          },
+          {
+            "min": 14514.31,
+            "max": 29028.58,
+            "rate": 0.165
+          },
+          {
+            "min": 29028.59,
+            "max": 56605.73,
+            "rate": 0.19
+          },
+          {
+            "min": 56605.74,
+            "max": 999999999,
+            "rate": 0.22
+          }
+        ]
+      }
+    },
+    "ir_deduction": {
+      "2026": {
+        "deduction": 908.73,
+        "reference": "Lei nº 15.270/2025",
+        "valid_from": "2026-01-01",
+        "rra": {
+          "status": "pending"
+        },
+        "brackets": [
+          {
+            "min": 0,
+            "max": 2428.8,
+            "rate": 0,
+            "deduction": 0
+          },
+          {
+            "min": 2428.81,
+            "max": 2826.65,
+            "rate": 0.075,
+            "deduction": 182.16
+          },
+          {
+            "min": 2826.66,
+            "max": 3751.05,
+            "rate": 0.15,
+            "deduction": 394.16
+          },
+          {
+            "min": 3751.06,
+            "max": 4664.68,
+            "rate": 0.225,
+            "deduction": 675.49
+          },
+          {
+            "min": 4664.69,
+            "max": null,
+            "rate": 0.275,
+            "deduction": 908.73
+          }
+        ],
+        "payroll": {
+          "reductionApplicable": true,
+          "reduction": {
+            "status": "verified",
+            "exemptIncome": 5000,
+            "partialIncome": 7350,
+            "maxReduction": 312.89,
+            "intercept": 978.62,
+            "slope": 0.133145
+          }
+        }
+      }
+    }
+  },
+  "adjustmentSchedule": {
+    "0": {
+      "date": "2025-02-01",
+      "percentage": 0,
+      "label": "Fev/2025",
+      "status": "promulgated",
+      "vetoed": false
+    },
+    "1": {
+      "date": "2026-01-01",
+      "percentage": 0,
+      "label": "Jan/2026",
+      "status": "promulgated",
+      "vetoed": false
+    },
+    "2": {
+      "date": "2026-07-01",
+      "percentage": 0.08,
+      "label": "Jul/2026 (+8%)",
+      "status": "promulgated",
+      "vetoed": false
+    }
+  },
+  "salaryBasesByPower": {
+    "PJU": {
+      "auxiliar": {
+        "A1": 1933.15,
+        "B6": 2436.73,
+        "C13": 3354.11
+      },
+      "tecnico": {
+        "A1": 3771.88,
+        "B6": 4755.58,
+        "C13": 5663.47
+      },
+      "analista": {
+        "A1": 6188.61,
+        "B8": 7799.27,
+        "C13": 9292.14
+      },
+      "funcoes": {
+        "fc1": 1215.34,
+        "fc3": 1525.81,
+        "fc4": 2158.95,
+        "cj1": 7143.98
+      }
+    },
+    "MPU": {
+      "tecnico": {
+        "A1": 3771.88,
+        "C13": 5663.47
+      },
+      "analista": {
+        "A1": 6188.61,
+        "C13": 9292.14
+      },
+      "funcoes": {
+        "fc1": 1215.34,
+        "cc1": 7143.98
+      }
+    }
+  },
+  "scenarios": [
+    {
+      "id": "jmu_analista_c13_fc4",
+      "orgSlug": "jmu",
+      "description": "JMU — Analista C13 com FC4, 2 dependentes, regime antigo (faixa superior 27,5%).",
+      "statePatch": {
+        "anoRef": 2026,
+        "mesRef": "DEZEMBRO",
+        "periodo": 2,
+        "tabelaPSS": "2026",
+        "tabelaIR": "2026",
+        "cargo": "analista",
+        "padrao": "C13",
+        "funcao": "fc4",
+        "regimePrev": "antigo",
+        "dependentes": 2
+      },
+      "expected": {
+        "totalGross": 26416.89,
+        "totalDeductions": 8747.75,
+        "netSalary": 17669.14,
+        "pss": 3442.91,
+        "irrf": 5304.84,
+        "incomeTaxMemoryMensal": {
+          "tipo": "mensal",
+          "rendimentosTributaveis": 26416.886000000002,
+          "deducoes": {
+            "pss": 3442.91195,
+            "inss": 0,
+            "funpresp": 0,
+            "dependentes": 379.18,
+            "retroativos": 0,
+            "descontoSimplificado": false,
+            "total": 3822.09195
+          },
+          "baseCalculo": 22594.794050000004,
+          "aliquotaFaixa": 0.275,
+          "parcelaDeduzir": 908.73,
+          "impostoTabela": 5304.838363750001,
+          "redutorAplicavel": true,
+          "redutorLimiteSuperior": 7350,
+          "redutorValor": 0,
+          "impostoRetido": 5304.838363750001,
+          "aliquotaEfetiva": 0.20081240323897376
+        }
+      }
+    },
+    {
+      "id": "jmu_auxiliar_a1_redutor",
+      "orgSlug": "jmu",
+      "description": "JMU — Auxiliar A1 sem função, 0 dependentes (faixa de redução parcial da Lei nº 15.270/2025).",
+      "statePatch": {
+        "anoRef": 2026,
+        "mesRef": "DEZEMBRO",
+        "periodo": 2,
+        "tabelaPSS": "2026",
+        "tabelaIR": "2026",
+        "cargo": "auxiliar",
+        "padrao": "A1",
+        "funcao": "0",
+        "regimePrev": "antigo",
+        "dependentes": 0
+      },
+      "expected": {
+        "totalGross": 5010.72,
+        "totalDeductions": 530.29,
+        "netSalary": 4480.43,
+        "pss": 503.02,
+        "irrf": 27.27,
+        "incomeTaxMemoryMensal": {
+          "tipo": "mensal",
+          "rendimentosTributaveis": 5010.72,
+          "deducoes": {
+            "pss": 503.0152,
+            "inss": 0,
+            "funpresp": 0,
+            "dependentes": 0,
+            "retroativos": 0,
+            "descontoSimplificado": false,
+            "total": 503.0152
+          },
+          "baseCalculo": 4507.7048,
+          "aliquotaFaixa": 0.225,
+          "parcelaDeduzir": 675.49,
+          "impostoTabela": 338.74,
+          "redutorAplicavel": true,
+          "redutorLimiteSuperior": 7350,
+          "redutorValor": 311.47,
+          "impostoRetido": 27.27,
+          "aliquotaEfetiva": 0.0054423316409617775
+        }
+      }
+    },
+    {
+      "id": "cjf_analista_b8_fc3",
+      "orgSlug": "cjf",
+      "description": "CJF — Analista B8 com FC3, 1 dependente, regime antigo.",
+      "statePatch": {
+        "anoRef": 2026,
+        "mesRef": "DEZEMBRO",
+        "periodo": 2,
+        "tabelaPSS": "2026",
+        "tabelaIR": "2026",
+        "cargo": "analista",
+        "padrao": "B8",
+        "funcao": "fc3",
+        "regimePrev": "antigo",
+        "dependentes": 1
+      },
+      "expected": {
+        "totalGross": 21863.57,
+        "totalDeductions": 7084.83,
+        "netSalary": 14778.74,
+        "pss": 2804.44,
+        "irrf": 4280.39,
+        "incomeTaxMemoryMensal": {
+          "tipo": "mensal",
+          "rendimentosTributaveis": 21863.5748,
+          "deducoes": {
+            "pss": 2804.4411499999997,
+            "inss": 0,
+            "funpresp": 0,
+            "dependentes": 189.59,
+            "retroativos": 0,
+            "descontoSimplificado": false,
+            "total": 2994.03115
+          },
+          "baseCalculo": 18869.54365,
+          "aliquotaFaixa": 0.275,
+          "parcelaDeduzir": 908.73,
+          "impostoTabela": 4280.39450375,
+          "redutorAplicavel": true,
+          "redutorLimiteSuperior": 7350,
+          "redutorValor": 0,
+          "impostoRetido": 4280.39450375,
+          "aliquotaEfetiva": 0.1957774308595683
+        }
+      }
+    },
+    {
+      "id": "cjf_auxiliar_a1_redutor",
+      "orgSlug": "cjf",
+      "description": "CJF — Auxiliar A1 sem função, 0 dependentes (faixa do redutor 2026).",
+      "statePatch": {
+        "anoRef": 2026,
+        "mesRef": "DEZEMBRO",
+        "periodo": 2,
+        "tabelaPSS": "2026",
+        "tabelaIR": "2026",
+        "cargo": "auxiliar",
+        "padrao": "A1",
+        "funcao": "0",
+        "regimePrev": "antigo",
+        "dependentes": 0
+      },
+      "expected": {
+        "totalGross": 5010.72,
+        "totalDeductions": 530.29,
+        "netSalary": 4480.43,
+        "pss": 503.02,
+        "irrf": 27.27,
+        "incomeTaxMemoryMensal": {
+          "tipo": "mensal",
+          "rendimentosTributaveis": 5010.72,
+          "deducoes": {
+            "pss": 503.0152,
+            "inss": 0,
+            "funpresp": 0,
+            "dependentes": 0,
+            "retroativos": 0,
+            "descontoSimplificado": false,
+            "total": 503.0152
+          },
+          "baseCalculo": 4507.7048,
+          "aliquotaFaixa": 0.225,
+          "parcelaDeduzir": 675.49,
+          "impostoTabela": 338.74,
+          "redutorAplicavel": true,
+          "redutorLimiteSuperior": 7350,
+          "redutorValor": 311.47,
+          "impostoRetido": 27.27,
+          "aliquotaEfetiva": 0.0054423316409617775
+        }
+      }
+    },
+    {
+      "id": "pju_geral_tecnico_b6_rpc",
+      "orgSlug": "pju-geral",
+      "description": "PJU Regra geral — Técnico B6 sem função, regime RPC (com teto RGPS).",
+      "statePatch": {
+        "anoRef": 2026,
+        "mesRef": "DEZEMBRO",
+        "periodo": 2,
+        "tabelaPSS": "2026",
+        "tabelaIR": "2026",
+        "cargo": "tecnico",
+        "padrao": "B6",
+        "funcao": "0",
+        "regimePrev": "rpc",
+        "dependentes": 0
+      },
+      "expected": {
+        "totalGross": 12326.47,
+        "totalDeductions": 3197.41,
+        "netSalary": 9129.06,
+        "pss": 988.09,
+        "irrf": 2209.32,
+        "incomeTaxMemoryMensal": {
+          "tipo": "mensal",
+          "rendimentosTributaveis": 12326.47,
+          "deducoes": {
+            "pss": 988.09,
+            "inss": 0,
+            "funpresp": 0,
+            "dependentes": 0,
+            "retroativos": 0,
+            "descontoSimplificado": false,
+            "total": 988.09
+          },
+          "baseCalculo": 11338.38,
+          "aliquotaFaixa": 0.275,
+          "parcelaDeduzir": 908.73,
+          "impostoTabela": 2209.3245,
+          "redutorAplicavel": true,
+          "redutorLimiteSuperior": 7350,
+          "redutorValor": 0,
+          "impostoRetido": 2209.3245,
+          "aliquotaEfetiva": 0.17923416030704656
+        }
+      }
+    },
+    {
+      "id": "mpu_analista_c13_cc1",
+      "orgSlug": "mpu",
+      "description": "MPU — Analista C13 com CC1, 1 dependente, regime antigo.",
+      "statePatch": {
+        "anoRef": 2026,
+        "mesRef": "DEZEMBRO",
+        "periodo": 2,
+        "tabelaPSS": "2026",
+        "tabelaIR": "2026",
+        "cargo": "analista",
+        "padrao": "C13",
+        "funcao": "cc1",
+        "regimePrev": "antigo",
+        "dependentes": 1
+      },
+      "expected": {
+        "totalGross": 31800.72,
+        "totalDeductions": 10280.44,
+        "netSalary": 21520.28,
+        "pss": 3442.91,
+        "irrf": 6837.53,
+        "incomeTaxMemoryMensal": {
+          "tipo": "mensal",
+          "rendimentosTributaveis": 31800.7184,
+          "deducoes": {
+            "pss": 3442.91195,
+            "inss": 0,
+            "funpresp": 0,
+            "dependentes": 189.59,
+            "retroativos": 0,
+            "descontoSimplificado": false,
+            "total": 3632.5019500000003
+          },
+          "baseCalculo": 28168.21645,
+          "aliquotaFaixa": 0.275,
+          "parcelaDeduzir": 908.73,
+          "impostoTabela": 6837.529523750001,
+          "redutorAplicavel": true,
+          "redutorLimiteSuperior": 7350,
+          "redutorValor": 0,
+          "impostoRetido": 6837.529523750001,
+          "aliquotaEfetiva": 0.21501179431688566
+        }
+      }
+    },
+    {
+      "id": "mpu_tecnico_a1",
+      "orgSlug": "mpu",
+      "description": "MPU — Técnico A1 sem função, 1 dependente, regime RPC.",
+      "statePatch": {
+        "anoRef": 2026,
+        "mesRef": "DEZEMBRO",
+        "periodo": 2,
+        "tabelaPSS": "2026",
+        "tabelaIR": "2026",
+        "cargo": "tecnico",
+        "padrao": "A1",
+        "funcao": "0",
+        "regimePrev": "rpc",
+        "dependentes": 1
+      },
+      "expected": {
+        "totalGross": 9776.71,
+        "totalDeductions": 2444.09,
+        "netSalary": 7332.62,
+        "pss": 988.09,
+        "irrf": 1456,
+        "incomeTaxMemoryMensal": {
+          "tipo": "mensal",
+          "rendimentosTributaveis": 9776.71,
+          "deducoes": {
+            "pss": 988.09,
+            "inss": 0,
+            "funpresp": 0,
+            "dependentes": 189.59,
+            "retroativos": 0,
+            "descontoSimplificado": false,
+            "total": 1177.68
+          },
+          "baseCalculo": 8599.029999999999,
+          "aliquotaFaixa": 0.275,
+          "parcelaDeduzir": 908.73,
+          "impostoTabela": 1456.0032499999998,
+          "redutorAplicavel": true,
+          "redutorLimiteSuperior": 7350,
+          "redutorValor": 0,
+          "impostoRetido": 1456.0032499999998,
+          "aliquotaEfetiva": 0.14892568665737246
+        }
+      }
+    }
+  ]
+}
