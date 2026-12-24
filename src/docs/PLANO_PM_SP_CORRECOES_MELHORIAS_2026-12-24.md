@@ -164,7 +164,7 @@ Verificar participação mínima de 2/3 e exceção por licença-saúde ligada �
 | Coronel · 30 | 18.991,84 | 6.050,80 | 4.370,02 | 31.375,82 | 3.294,46 | 627,52 | 6.813,64 | 20.640,20 |
 | 1º Sargento · 30 (§ 8.1) | 7.014,98 | 2.104,49 | 1.519,91 | 11.425,05 | 1.199,63 | 228,50 | 1.903,26 | 8.093,66 |
 
-Os seis cenários foram recalculados nesta revisão e conferem com o DOCX sob as premissas acima. A margem do Coronel até o teto é **R$ 4.925,71**, agora igual na v3.2. Conferir a escolha do simplificado de R$ 607,20 para Aluno-Soldado e das deduções legais para Soldado. Em cada linha, repetir sem CBPM e reconciliar o novo líquido.
+Os seis cenários foram recalculados nesta revisão e conferem com o DOCX sob as premissas acima. A margem do Coronel até o teto é **R$ 4.925,71**, agora igual no DOCX. Conferir a escolha do simplificado de R$ 607,20 para Aluno-Soldado e das deduções legais para Soldado. Em cada linha, repetir sem CBPM e reconciliar o novo líquido.
 
 ### Integração, testes e documentação
 
