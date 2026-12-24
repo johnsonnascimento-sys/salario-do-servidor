@@ -58,7 +58,8 @@
       "supabase/migrations/20261224200000_pm_sp_publish_beta.sql",
       "supabase/migrations/20261224210000_pm_sp_entrega1_monthly_rules.sql",
       "supabase/migrations/20261224220000_pm_sp_entrega2_duty_and_meal_rules.sql",
-      "supabase/migrations/20261224230000_pm_sp_entrega3_gratifications_and_credits.sql"
+      "supabase/migrations/20261224230000_pm_sp_entrega3_gratifications_and_credits.sql",
+      "supabase/migrations/20261224233000_pm_sp_results_bonus_normative_acts.sql"
     ]
   },
   "state": ["src/hooks/useCalculator.ts", "src/services/agency/adapters/militaryStateToParams.ts", "src/services/agency/adapters/stateToParams.ts", "src/components/Calculator/militarySections.ts", "src/services/agency/engine/types.ts", "src/utils/militarySnapshot.ts"],
