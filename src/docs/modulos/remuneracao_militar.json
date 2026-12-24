@@ -1,0 +1,23 @@
+{
+  "id": "remuneracao_militar",
+  "presets": [],
+  "steps": [],
+  "card": {
+    "notApplicable": "A tela da folha militar ainda não existe; o órgão está em preparação e o simulador não carrega."
+  },
+  "engine": {
+    "files": ["src/services/agency/engine/modules/militaryPayroll.ts"],
+    "entry": "src/services/agency/engine/AgencyCalculationEngine.ts"
+  },
+  "configuration": {
+    "layers": ["global", "power"],
+    "files": [
+      "src/services/config/mapEffectiveConfig.ts",
+      "supabase/migrations/20261224150000_pm_sp_military_payroll_rules.sql"
+    ]
+  },
+  "state": ["src/services/agency/engine/types.ts"],
+  "result": ["src/services/agency/engine/modules/militaryPayroll.ts"],
+  "rule": "src/docs/regras/REMUNERACAO_MILITAR.md",
+  "tests": ["scripts/test-pm-sp-config.mjs"]
+}

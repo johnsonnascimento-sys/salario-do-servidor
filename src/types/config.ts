@@ -200,6 +200,7 @@ export interface CourtConfig {
   constitutionalCeilingReference?: ConstitutionalCeilingReference;
   constitutionalCeilingSubcap?: ConstitutionalCeilingSubcapConfig;
   remunerationModel?: RemunerationModelConfig;
+  militaryPayroll?: import('./militaryPayroll').MilitaryPayrollRules;
   abateTetoRules?: AbateTetoRules;
   abateTetoActivation?: AbateTetoActivation;
   orgSlug?: string;

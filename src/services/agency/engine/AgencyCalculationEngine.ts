@@ -22,6 +22,7 @@ import { IAgencyCalculator, ICalculationResult, ICalculationParams } from '../ty
 import { IAgencyCalculationParams } from './types';
 
 // Importar mÃ³dulos de cÃ¡lculo
+import { calculateMilitaryPayroll } from './modules/militaryPayroll';
 import { calculateBase, calculateBaseComponents, sumBaseComponents, type BaseComponents } from './modules/baseCalculations';
 import { resolveAtsRubrics } from './modules/atsCalculations';
 import { calculateBenefits } from './modules/benefitsCalculations';
@@ -117,6 +118,8 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
      * REFATORADO: Agora Ã© async para suportar ConfigService
      */
     async calculateTotal(params: IAgencyCalculationParams): Promise<ICalculationResult> {
+        // Folha de militar estadual: ativada por configuração, sem as regras dos servidores civis federais.
+        if (params.agencyConfig?.militaryPayroll) return calculateMilitaryPayroll(params);
         const inputs = this.withResolvedAts(params);
         let basePromise: Promise<BaseComponents> | undefined;
         const resolveBase = () => basePromise ??= calculateBaseComponents(inputs);

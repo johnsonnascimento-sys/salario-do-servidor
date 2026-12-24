@@ -23,6 +23,9 @@ import type { PensionParticipation, PensionRetroEntry } from '../../../types/pen
 export interface IAgencyCalculationParams extends ICalculationParams {
     geccEntries?: GeccEntry[];
     nightShiftEntries?: NightShiftEntry[];
+    /** Folha de militar estadual; ausente usa o padrão da regra. */
+    militaryHazardPay?: boolean;
+    militaryMedicalAssistance?: boolean;
     occupationalPay?: OccupationalPayInput;
     occupationalPayEntries?: OccupationalPayEntry[];
     abateTetoVersion?: 1;

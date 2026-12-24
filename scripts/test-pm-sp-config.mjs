@@ -3,10 +3,51 @@ import { readFileSync } from 'node:fs';
 import { createServer } from 'vite';
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
-const migration = read('supabase/migrations/20261224140000_register_pm_sp_power_and_org.sql');
+const migration = ['20261224140000_register_pm_sp_power_and_org', '20261224150000_pm_sp_military_payroll_rules']
+  .map(name => read(`supabase/migrations/${name}.sql`)).join('\n');
 const power = Object.fromEntries([...migration.matchAll(/\('(\w+)', \$json\$([\s\S]*?)\$json\$::jsonb\)/g)]
   .map(([, key, json]) => [key, JSON.parse(json)]));
+power.military_payroll_rules = JSON.parse(migration.match(/'military_payroll_rules', \$json\$([\s\S]*?)\$json\$::jsonb/)[1]);
 const sheet = JSON.parse(read('supabase/catalogs/estadual/pm-sp.json'));
+
+// Aluno-Soldado em 12/2026 confere com o simulador de referência; os demais saem de cálculo independente
+// (padrão + RETP + insalubridade; previdência 10,5%; CBPM 2%; IRRF com o redutor da Lei nº 15.270/2025).
+// [padrão, bruto, previdência, CBPM, IRRF, líquido]
+const december2026 = [
+  ['Comandante-Geral', 23833.75, 2502.54, 476.68, 4957.35, 15897.18],
+  ['Coronel', 19777.51, 2076.64, 395.55, 3959.01, 13346.31],
+  ['Tenente-Coronel', 18570.07, 1949.86, 371.40, 3661.83, 12586.98],
+  ['Major', 17527.43, 1840.38, 350.55, 3405.21, 11931.29],
+  ['Capitão', 16608.77, 1743.92, 332.18, 3179.10, 11353.57],
+  ['1º Tenente', 15451.13, 1622.37, 309.02, 2894.18, 10625.56],
+  ['2º Tenente', 10737.09, 1127.39, 214.74, 1733.94, 7661.02],
+  ['Aspirante a Oficial', 10318.83, 1083.48, 206.38, 1630.99, 7397.98],
+  ['Aluno-Oficial 4º ano', 6300.61, 661.56, 126.01, 502.28, 5010.76],
+  ['Aluno-Oficial 3º ano', 6110.09, 641.56, 122.20, 430.03, 4916.30],
+  ['Aluno-Oficial 2º ano', 5690.35, 597.49, 113.81, 270.83, 4708.22],
+  ['Aluno-Oficial 1º ano', 5460.65, 573.37, 109.21, 183.71, 4594.36],
+  ['Subtenente', 8885.93, 933.02, 177.72, 1278.32, 6496.87],
+  ['1º Sargento', 7800.65, 819.07, 156.01, 1011.20, 5814.37],
+  ['2º Sargento', 7103.23, 745.84, 142.06, 806.69, 5408.64],
+  ['3º Sargento', 6330.05, 664.66, 126.60, 513.44, 5025.35],
+  ['Cabo', 6158.27, 646.62, 123.17, 448.29, 4940.19],
+  ['Soldado', 5757.89, 604.58, 115.16, 296.44, 4741.71],
+  ['Aluno-Soldado', 5482.51, 575.66, 109.65, 192.00, 4605.20],
+];
+// Tabela mensal de 2026 (Lei nº 15.270/2025), na forma de global_config.ir_deduction.
+const ir = {
+  deduction: 908.73, reference: 'Lei nº 15.270/2025', valid_from: '2026-01-01', rra: { status: 'pending' },
+  brackets: [
+    { min: 0, max: 2428.80, rate: 0, deduction: 0 },
+    { min: 2428.81, max: 2826.65, rate: 0.075, deduction: 182.16 },
+    { min: 2826.66, max: 3751.05, rate: 0.15, deduction: 394.16 },
+    { min: 3751.06, max: 4664.68, rate: 0.225, deduction: 675.49 },
+    { min: 4664.69, max: null, rate: 0.275, deduction: 908.73 },
+  ],
+  payroll: { reductionApplicable: true, reduction: {
+    status: 'verified', exemptIncome: 5000, partialIncome: 7350, maxReduction: 312.89, intercept: 978.62, slope: 0.133145,
+  } },
+};
 
 // Lei nº 18.441/2026, Anexo III (vigência 01/04/2026).
 const april2026 = {
@@ -57,7 +98,34 @@ try {
     assert.equal(ceiling.amount, 36301.53, `${month}/${year}`);
     assert.equal(ceiling.isSubcap, true);
   }
-  console.log('PM-SP: padrões, RETP e subteto conferidos.');
+  const { AgencyCalculationEngine } =
+    await server.ssrLoadModule('/src/services/agency/engine/AgencyCalculationEngine.ts');
+  const engine = new AgencyCalculationEngine();
+  const agencyConfig = mapEffectiveConfigToCourtConfig({
+    ...power, org_slug: sheet.org_slug, org_name: sheet.org_name, power_name: sheet.power_name,
+    ir_deduction: { '2026': ir }, dependent_deduction: 189.59,
+  });
+  const cargoOf = padrao => Object.keys(april2026).find(cargo => padrao in april2026[cargo]);
+  const calculate = (padrao, extra = {}) => engine.calculateTotal({
+    agencyConfig, orgSlug: sheet.org_slug, competencia: '2026-12', periodo: 1, tabelaIR: '2026',
+    cargo: cargoOf(padrao), padrao, dependents: 0, discounts: 0, rubricasExtras: [], tipoCalculo: 'comum',
+    manualFerias: false, ferias1_3: 0, ...extra,
+  });
+
+  for (const [padrao, gross, pension, medical, tax, net] of december2026) {
+    const result = await calculate(padrao);
+    assert.deepEqual(
+      [result.totalGross, result.breakdown.pss, result.breakdown.cbpm, result.breakdown.irrf, result.netSalary],
+      [gross, pension, medical, tax, net], padrao);
+  }
+  const without = await calculate('Aluno-Soldado', { militaryHazardPay: false, militaryMedicalAssistance: false });
+  assert.deepEqual([without.totalGross, without.breakdown.pss, without.breakdown.cbpm], [4696.84, 493.17, 0]);
+  const dependent = await calculate('Coronel', { dependents: 1 });
+  assert.equal(dependent.breakdown.irrf, 3906.87);
+  await assert.rejects(calculate('Cabo', { competencia: '2025-06' }), /não há regra cadastrada/);
+  await assert.rejects(calculate('Cabo', { tipoCalculo: 'nov' }), /13º salário/);
+  await assert.rejects(calculate('Cabo', { rubricasExtras: [{ tipo: 'C', valor: 1 }] }), /rubricas manuais/);
+  console.log('PM-SP: padrões, RETP, subteto e folha mensal dos 19 postos conferidos.');
 } finally {
   await server.close();
 }
