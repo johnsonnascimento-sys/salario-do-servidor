@@ -1,3 +1,16 @@
+## PM-SP: Entrega 5 — abate-teto em ensaio — 24/12/2026
+
+- **Abate desligado:** `abate_teto_activation` não muda. A folha passa a mostrar composição, excesso estimado e bases simuladas, sem descontar. CE/SP, art. 115, XII; CF, art. 37, XI e § 11; STF, Tema 639; competências desde 07/2025.
+- **Todos os créditos conferidos:** cada parcela aparece como na soma, não confirmada, fora ou à parte. DEJEM, Atividade Delegada, GAM, bancas, comissões, BR e rubricas avulsas ficam fora da soma, com aviso do excesso caso entrem. Antes, parte delas não era citada.
+- **Incidência mista (`P-09`):** com representação sem previdência nem CBPM, o abate reduzia também essas bases, sem avisar. Agora elas só caem pelo que é certo, e a folha diz quanto ainda poderiam cair. Coronel com R$ 5.000,00 de representação: excesso de R$ 74,29, previdência e CBPM sobre R$ 31.375,82.
+- **2027 (`P-08`):** a Lei nº 18.385/2025, art. 1º, vale só para 2026. O teto de 2027 tem versão própria, a conferir, e não gera abate. O PL nº 964/2026 não é usado.
+- **13º e férias:** aviso quando a base passa do teto, com ou sem abate.
+- **Tela, PDF e Excel:** o mesmo texto da memória, com a norma e a fonte do valor do teto. O aviso repetido no Resultado foi unido ao de líquido não definitivo.
+- **Impacto no líquido:** R$ 0,00 com o abate desligado (2.542 casos iguais aos da versão anterior). Órgãos federais: sem mudança.
+- **Revisão independente:** 3.322 casos recalculados fora do motor, sem divergência de valor no teto; um centavo de IRRF já registrado nas pendências. Corrigidos o aviso de incidência mista com o abate desligado, que informava queda menor que a possível, e o texto “Abate de R$ 0,00”.
+- **Holerites salvos:** reabrem com os valores gravados.
+- **Migrações:** `20261225010000_pm_sp_entrega5_ceiling.sql` (matriz e versão de 2027) e `20261225010500_pm_sp_entrega5_normative_acts.sql` (fichas da Constituição do Estado e das Leis nº 18.152/2025 e nº 18.385/2025, que seguem “Em revisão”).
+
 ## PM-SP: pendências de BR, décimos e designações — 24/12/2026
 
 - **BR:** a tela pergunta se a pessoa recebe vantagem de mesma natureza. Quem recebe não tem a BR; sem resposta, a cota é calculada e o líquido fica não definitivo. LC nº 1.245/2014, art. 10, I, competências de pagamento de 2026.

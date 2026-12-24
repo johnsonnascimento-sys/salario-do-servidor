@@ -1,7 +1,7 @@
 import type { MilitaryVacationInput, MilitaryVacationMemory } from '../../../../types/militaryPayroll';
 import { centsToCurrency, divDecimal, mulDecimal, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
 import { FULL_VACATION_DAYS } from './militaryExtraInputs';
-import { excludedParcelWarnings, hazardReplacedWarning, formatCompetence, type MilitaryExtraPayContext } from './militaryExtraContext';
+import { capToCeiling, excludedParcelWarnings, separateCeilingWarning, hazardReplacedWarning, formatCompetence, type MilitaryExtraPayContext } from './militaryExtraContext';
 import { calculateMilitarySeparateIncomeTax } from './militaryIncomeTax';
 import { requireRule } from './militaryRules';
 import { parseUtcDate } from './militaryServiceTime';
@@ -42,10 +42,8 @@ export function calculateMilitaryVacation(input: MilitaryVacationInput, context:
         [rules.organic_compensation?.label ?? '', month.organicCompensationCents],
         ['Representação mantida nas férias', input.representationKept ? month.representationCents : 0],
     ] as [string, number][]).filter(([, cents]) => cents > 0);
-    const baseCents = Math.min(
-        sumClosedCents(components.map(([, cents]) => cents)),
-        context.ceilingLimitCents ?? Number.MAX_SAFE_INTEGER,
-    );
+    const uncappedCents = sumClosedCents(components.map(([, cents]) => cents));
+    const baseCents = capToCeiling(context, uncappedCents);
     const grossCents = roundHalfUpToCents(
         mulDecimal(divDecimal(divDecimal(baseCents, 100), rule.divisor), divDecimal(days, fullDays)),
     );
@@ -78,6 +76,7 @@ export function calculateMilitaryVacation(input: MilitaryVacationInput, context:
                 ? [`${config.label}: as férias começam em ${formatCompetence(referenceCompetence)}, longe do mês desta folha. Confira a data.`] : []),
             ...hazardReplacedWarning(month, config.label),
             ...excludedParcelWarnings(context, config.label),
+            ...separateCeilingWarning(context, uncappedCents, context.ceiling?.limitCents, config.label),
         ],
         source: rule.source,
         incomeTax: tax.memory,

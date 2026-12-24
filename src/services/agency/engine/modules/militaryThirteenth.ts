@@ -1,6 +1,6 @@
 import type { MilitaryThirteenthInput, MilitaryThirteenthMemory } from '../../../../types/militaryPayroll';
 import { centsToCurrency, divDecimal, mulDecimal, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
-import { excludedParcelWarnings, hazardReplacedWarning, formatCompetence, previousCompetence, type MilitaryExtraPayContext } from './militaryExtraContext';
+import { capToCeiling, excludedParcelWarnings, separateCeilingWarning, hazardReplacedWarning, formatCompetence, previousCompetence, type MilitaryExtraPayContext } from './militaryExtraContext';
 import { calculateMilitarySeparateIncomeTax } from './militaryIncomeTax';
 import type { MilitaryMonthComposition } from './militaryMonthComposition';
 import { requireRule } from './militaryRules';
@@ -28,11 +28,11 @@ function resolveThirteenthRule(context: MilitaryExtraPayContext) {
     return { config, rule: requireRule(config.versions, context.current.competence, config.label) };
 }
 
-/** Metade da base, limitada ao teto quando o abate está ativo. */
+/** Metade da base, limitada ao teto quando o abate está aplicado. */
 function cappedAdvance(uncappedCents: number, context: MilitaryExtraPayContext) {
     const { rule } = resolveThirteenthRule(context);
-    const baseCents = Math.min(context.ceilingLimitCents ?? Number.MAX_SAFE_INTEGER, uncappedCents);
-    return { baseCents, advanceCents: percentOf(baseCents, rule.advance_rate) };
+    const baseCents = capToCeiling(context, uncappedCents);
+    return { baseCents, uncappedCents, advanceCents: percentOf(baseCents, rule.advance_rate) };
 }
 
 /** 1ª parte sobre as parcelas permanentes do mês. */
@@ -56,7 +56,7 @@ function calculateAdvance(input: MilitaryThirteenthInput, context: MilitaryExtra
     const month = informedBaseCents > 0 ? undefined : context.composeMonth(previous);
     const estimatedMonth = informedBaseCents === 0 && !month;
     const referenceCompetence = estimatedMonth ? competence : previous;
-    const { baseCents, advanceCents } = informedBaseCents > 0
+    const { baseCents, uncappedCents, advanceCents } = informedBaseCents > 0
         ? cappedAdvance(informedBaseCents, context)
         : advanceFor(month ?? context.current, context);
     const common = {
@@ -95,6 +95,7 @@ function calculateAdvance(input: MilitaryThirteenthInput, context: MilitaryExtra
             ...(rule.advance_pending ? [`13º, 1ª parte: ${rule.advance_pending}`] : []),
             ...(estimatedMonth ? [`13º, 1ª parte: não há tabela cadastrada para ${formatCompetence(previous)}. A base é a do próprio mês, como estimativa.`] : []),
             ...cbpmWarning(context),
+            ...separateCeilingWarning(context, uncappedCents, context.ceiling?.limitCents, '13º, 1ª parte'),
         ],
         ...(pensionCents > 0 ? { pension: {
             base: centsToCurrency(advanceCents), rate: context.pensionRate, amount: centsToCurrency(pensionCents), source: context.pensionSource,
@@ -123,8 +124,8 @@ function calculateSettlement(input: MilitaryThirteenthInput, context: MilitaryEx
     const proportional = (cents: number) => roundHalfUpToCents(divDecimal(mulDecimal(divDecimal(cents, 100), twelfths), 12));
     const permanentCents = proportional(month.permanentCents);
     const uncappedCents = sumClosedCents([permanentCents, variables.totalCents]);
-    const grossCents = context.ceilingLimitCents === undefined
-        ? uncappedCents : Math.min(uncappedCents, proportional(context.ceilingLimitCents));
+    const limitCents = context.ceiling && proportional(context.ceiling.limitCents);
+    const grossCents = capToCeiling(context, uncappedCents, limitCents);
     const pensionBaseCents = Math.min(grossCents, sumClosedCents([proportional(month.permanentPensionCents), variables.pensionCents]));
 
     const receivedCents = informedCents(input.advanceReceived, 'valor da 1ª parte');
@@ -186,6 +187,7 @@ function calculateSettlement(input: MilitaryThirteenthInput, context: MilitaryEx
             ...hazardReplacedWarning(month, '13º'),
             ...cbpmWarning(context),
             ...excludedParcelWarnings(context, '13º'),
+            ...separateCeilingWarning(context, uncappedCents, limitCents, '13º'),
         ],
         source: rule.settlement_source ?? rule.source,
         sources: [

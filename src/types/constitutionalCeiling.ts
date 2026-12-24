@@ -16,6 +16,8 @@ export interface ConstitutionalCeilingSubcapVersion {
     percentage_of_federal?: number;
     label: string;
     source: string;
+    /** Preenchido quando o valor do período ainda depende de norma; impede o abate na folha militar. */
+    pending_check?: string;
 }
 
 export interface ConstitutionalCeilingSubcapConfig {
@@ -28,9 +30,12 @@ export interface EffectiveConstitutionalCeiling extends ConstitutionalCeilingVer
     isSubcap?: boolean;
     subcapLabel?: string;
     federalCeilingAmount?: number;
+    pendingCheck?: string;
 }
 
 export type AbateTetoRubricKind = 'monthly' | 'excluded' | 'separate';
+
+/** `pending`, só na folha militar: enquadramento não confirmado; fica fora da soma, com ressalva. */
 
 interface AbateTetoPeriod {
     valid_from: string;
@@ -38,7 +43,7 @@ interface AbateTetoPeriod {
 }
 
 export interface AbateTetoRuleVersion extends AbateTetoPeriod {
-    rubrics: Record<string, { kind: AbateTetoRubricKind; provision: string }>;
+    rubrics: Record<string, { kind: AbateTetoRubricKind | 'pending'; provision: string }>;
     source: string;
 }
 

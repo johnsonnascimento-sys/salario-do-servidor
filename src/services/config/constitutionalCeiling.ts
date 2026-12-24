@@ -102,5 +102,6 @@ export function resolveEffectiveConstitutionalCeiling(
         isSubcap: true,
         subcapLabel: applicable.label.trim(),
         federalCeilingAmount: federal.amount,
+        ...(applicable.pending_check ? { pendingCheck: applicable.pending_check } : {}),
     };
 }

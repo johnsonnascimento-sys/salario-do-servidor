@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { AlertCircle, Award, BookOpen, Building2, Clock, FileSpreadsheet, Gift, Handshake, Plane, Plus, Sun, Users } from 'lucide-react';
+import { Award, BookOpen, Building2, Clock, FileSpreadsheet, Gift, Handshake, Plane, Plus, Sun, Users } from 'lucide-react';
 import { militaryCompetence } from '../../services/agency/adapters/militaryStateToParams';
 import {
     changeMilitaryThirteenth,
@@ -11,9 +11,11 @@ import { resolveMonth } from '../../services/config/monthlyRule';
 import type { CalculatorState } from '../../types';
 import type { MilitaryInputs, MilitaryManualRubric, MilitaryPayrollRules } from '../../types/militaryPayroll';
 import { formatCurrency } from '../../utils/calculations';
+import { militaryCeilingOf } from '../../utils/militaryCeilingMemory';
 import { militaryExtraPays } from '../../utils/militaryPayslip';
 import { calculatorTargetClass, useCalculatorTargetFocus } from './hooks/useCalculatorTargetFocus';
 import { MilitaryCatalogDialog } from './MilitaryCatalogDialog';
+import { MilitaryCeilingCard } from './MilitaryCeilingCard';
 import { MilitaryEventRow } from './MilitaryEventRow';
 import { MilitaryManualRubricRow } from './MilitaryManualRubricRow';
 import { militaryEventElementId, militaryEvents, type MilitaryEvent, type MilitaryEventId } from './militarySections';
@@ -255,7 +257,8 @@ export const MilitaryEventsSection: React.FC<Props> = ({
         : id === 'ferias' ? resolveMonth(rules.vacation?.versions, competence)?.source
             : id === 'jornada' ? dutyRule?.source : undefined;
 
-    const showCeilingCard = !credit && (aboveCeiling || Boolean(memory?.ceiling && memory.ceiling.amount > 0));
+    const monthCeiling = militaryCeilingOf(memory);
+    const showCeilingCard = !credit && (aboveCeiling || Boolean(monthCeiling && (monthCeiling.amountWithPending ?? monthCeiling.amount) > 0));
 
     return (
         <div id={credit ? 'creditos-eventuais' : 'descontos'} tabIndex={-1} className="min-w-0 space-y-5">
@@ -275,21 +278,7 @@ export const MilitaryEventsSection: React.FC<Props> = ({
                 </button>
             </div>
 
-            {showCeilingCard && (
-                <section id="abate-teto-card" tabIndex={-1} role="status" className={`${calculatorTargetClass} rounded-2xl border border-warning-300 bg-warning-50 p-4 text-body-sm text-warning-900 dark:border-warning-700/70 dark:bg-warning-900/20 dark:text-warning-200`}>
-                    <div className="flex items-start gap-3">
-                        <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-warning-700 dark:text-warning-300" aria-hidden="true" />
-                        <div className="space-y-1">
-                            <h4 className="font-bold">Abate-teto constitucional</h4>
-                            {memory?.ceiling ? (
-                                <p>Parcelas mensais de <strong>{formatCurrency(memory.ceiling.base)}</strong> acima do teto de <strong>{formatCurrency(memory.ceiling.limit)}</strong>. Abate aplicado: <strong>{formatCurrency(memory.ceiling.amount)}</strong>.</p>
-                            ) : (
-                                <p>A remuneração do mês passa do subteto de <strong>{formatCurrency(ceiling?.amount ?? 0)}</strong>{ceiling?.subcapLabel ? ` (${ceiling.subcapLabel})` : ''}. O abate-teto da PM ainda não está ativado.</p>
-                            )}
-                        </div>
-                    </div>
-                </section>
-            )}
+            {showCeilingCard && <MilitaryCeilingCard memory={monthCeiling} ceiling={ceiling} />}
 
             {totalAdded === 0 && (
                 <div className="rounded-2xl border border-dashed border-neutral-300 bg-neutral-50/80 p-5 dark:border-neutral-700 dark:bg-neutral-900/50">

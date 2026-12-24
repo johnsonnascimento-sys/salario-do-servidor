@@ -83,6 +83,9 @@ function validateSubcap(value: JsonObject) {
         !isText(version.label) || !isHttps(version.source)) {
       throw new Error(`Confira vigência (início no dia 01), rótulo e fonte HTTPS em ${field}.`);
     }
+    if (!validOptional(version.pending_check, isText)) {
+      throw new Error(`Informe o motivo da conferência pendente em ${field}.pending_check.`);
+    }
     const amount = version.amount;
     const percentage = version.percentage_of_federal;
     const hasAmount = isPositive(amount) && percentage === undefined;

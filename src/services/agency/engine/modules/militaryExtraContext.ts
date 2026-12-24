@@ -17,8 +17,8 @@ export interface MilitaryExtraPayContext {
     /** Rubrica avulsa de representação não incorporada, que não entra no 13º nem no terço. */
     hasManualRepresentation: boolean;
     medicalOn: boolean;
-    /** Teto da competência, só quando o abate está ativo. */
-    ceilingLimitCents?: number;
+    /** Teto da competência; só limita as bases quando o abate está aplicado. */
+    ceiling?: { limitCents: number; applied: boolean };
     pensionRate: number;
     pensionSource: string;
     dependentsCents: number;
@@ -40,3 +40,14 @@ export const excludedParcelWarnings = (context: MilitaryExtraPayContext, target:
 
 export const hazardReplacedWarning = (month: MilitaryMonthComposition, target: string): string[] => month.hazardReplaced
     ? [`${target}: a base de ${formatCompetence(month.competence)} usa a compensação orgânica no lugar da insalubridade, porque a cessação é posterior. Confira o holerite desse mês.`] : [];
+
+/** O enquadramento do 13º e do terço no teto não está confirmado: avisa quando ele muda ou mudaria o valor. */
+export const separateCeilingWarning = (
+    context: MilitaryExtraPayContext, uncappedCents: number, limitCents: number | undefined, target: string,
+): string[] => limitCents === undefined || uncappedCents <= limitCents ? [] : [context.ceiling?.applied
+    ? `${target}: limitado ao teto à parte da folha, critério ainda não confirmado.`
+    : `${target}: a base passa do teto, e o abate não foi aplicado. O valor pode ser menor.`];
+
+/** Base limitada ao teto, quando o abate está aplicado na folha. */
+export const capToCeiling = (context: MilitaryExtraPayContext, uncappedCents: number, limitCents = context.ceiling?.limitCents) =>
+    context.ceiling?.applied && limitCents !== undefined ? Math.min(limitCents, uncappedCents) : uncappedCents;
