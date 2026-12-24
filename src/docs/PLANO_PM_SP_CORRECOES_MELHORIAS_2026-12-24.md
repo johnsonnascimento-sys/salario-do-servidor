@@ -1,0 +1,159 @@
+# Plano de correções e melhorias da calculadora da PMESP
+
+**Revisão de 24/12/2026 · Proposta para a ativa · Implementação pendente**
+
+A primeira entrega deve corrigir a folha mensal e tornar auditáveis as bases de cada desconto. A ampliação do catálogo vem depois. **O abate-teto continua desligado até a homologação do recorte coberto.** A aprovação deste plano não habilita regras, não autoriza alterações em produção e não retira o simulador de `beta`.
+
+A revisão usa *Mapa Consolidado das Principais Rubricas Remuneratórias e Indenizatórias da Polícia Militar do Estado de São Paulo*, segunda edição, arquivo `Remuneracao_e_Indenizacoes_PMESP_v2.docx` (SHA-256 `BCDEF80CE767B584129221F87442838F53024FAD36108DD7413445FA3381AC8A`). As referências de seção abaixo correspondem a essa edição. As figuras são ilustrativas. Ler as notas, a matriz do § 7.1, os cenários do § 7.2 e a nota de validação em conjunto.
+
+O [plano inicial](PLANO_PM_SP_2026-12-24.md) registra a implantação. O comportamento atual está em [Remuneração militar](regras/REMUNERACAO_MILITAR.md) e [Teto remuneratório](regras/TETO_REMUNERATORIO.md). Este documento organiza mudanças futuras sob as [regras do projeto](../../PROJECT_RULES.md). Substitui a sequência e as premissas da revisão anterior deste plano. As decisões de produto foram preservadas onde compatíveis com a revisão das fontes.
+
+## 1. Ordem de execução e critérios de saída
+
+| Entrega | Depende de | Resultado verificável antes de avançar |
+| --- | --- | --- |
+| 0 · Evidências e regressão | Versão atual | Inventário por competência, divergências registradas, testes do comportamento atual e amostras de holerites antigos para reabertura. |
+| 1 · Folha mensal | 0 para as rubricas do núcleo | Bases independentes, enquadramento e temporais corrigidos, cinco cenários do § 5 conciliados, IR mensal explicado e teto apenas em ensaio. |
+| 2 · Jornadas e alimentação | 1 e fontes do convênio ou benefício | Reconciliar data do serviço, pagamento, fonte, limites e conflitos por turno. Preservar o lançamento municipal informado. |
+| 3 · Gratificações e créditos | 1 e evidências de cada parcela. Viagens dependem do controle de turnos da entrega 2 | Entregar separadamente aviação, representação, ensino, BR e viagens. Cada parcela deve passar pelos testes de incidência e exclusão antes de aparecer no catálogo. |
+| 4 · 13º e férias | 1 e composição das verbas habilitadas em 2 e 3 | Apurar referências próprias, histórico e adiantamentos. Demonstrar que os eventos não duplicam a folha mensal. |
+| 5 · Homologação e ativação | 1 a 4 no recorte a publicar | Confrontar resultados com demonstrativos anonimizados e instruções do pagador. Habilitar o teto apenas para competências e combinações homologadas, com reversão testada. |
+
+As entregas são unidades de revisão. Cada uma pode exigir mais de um PR. Testes, documentação, migrações necessárias e evidências acompanham cada mudança. Uma pendência local suspende apenas a automação que depende dela. Se uma verba entrar depois da entrega 4, repetir os testes de reflexos e teto antes de liberá-la. Manter os avisos de limitações enquanto houver resultados estimados.
+
+### Entrega 0 · Como decidir o que pode ser automatizado
+
+Usar a classificação da segunda edição. **[N]** identifica norma consultada, **[J]** delimita o entendimento judicial, **[C]** identifica cálculo reproduzível e **[P]** indica pendência ou condição individual. A classificação do DOCX orienta a pesquisa. Registrar separadamente o que o projeto efetivamente conferiu.
+
+1. Partir da `main` em `96a9b5d8` e comparar as configurações versionadas, as fichas em **Normas e vigências** (`/admin/normas`) e os módulos `militaryPayroll`, `militaryExtraPay`, `militaryExtraDuty` e `militaryCeiling`. Hoje os extras são somados depois dos descontos, a sexta inclui insalubridade, e o núcleo usa uma base comum antes dos créditos manuais. Congelar esses resultados em testes de compatibilidade.
+2. Para cada rubrica, registrar órgão, regime, fato gerador, competência de aquisição e pagamento, fonte pagadora, dispositivo, URL oficial, vigência formal, efeitos financeiros, base, limites, arredondamento e incidências. Conferir as fontes primárias antes de alterar regras. Usar **A conferir** para lacunas, **Requer atualização** para divergências confirmadas e **Implementado** somente após teste e vínculo com a versão entregue.
+3. Se faltar uma regra obrigatória, identificar a parcela e a competência afetadas. Preservar as entradas e suspender a conclusão definitiva que depender delas. Valor informado documenta o crédito, sem resolver por si só as incidências. Não inferir isenção, coeficiente zero, prorrogação ou exclusão do teto por falta de fonte.
+4. Separar evidência normativa, acórdão, demonstrativo anonimizado e exemplo aritmético. Não publicar dados pessoais. Validar códigos de folha com o catálogo do pagador antes de apresentá-los como oficiais. Medianas e percentis do agregador ficam fora do motor e dos testes de aceite.
+
+## 2. Folha mensal e contrato de cálculo
+
+### Entrega 1 · Enquadramento, vantagens e descontos
+
+- **Postos e cursos (§ 1.1).** Preservar as 19 chaves de `salary_bases` e os rótulos históricos. Resolver os nomes por competência em `career_catalog`, inclusive Aluno-Soldado, Soldado e Cadete do 1º ao 4º CFO. Conferir PM 33 para o primeiro ano e manter PM 39 pendente, sem substituir um pelo outro. No regime novo, o QOS ingressa como **1º Tenente PM, padrão PM 12**. Distinguir editais anteriores, acesso do QOEM e ingresso no oficialato do QOE e QOM. CHOE, CHO-MUS e CFS preservam a remuneração anterior durante o curso. Testar a troca de tabela em 04/2026 separadamente da vigência das denominações. [Lei nº 18.442/2026, arts. 4º, 8º e 27](https://www.al.sp.gov.br/repositorio/legislacao/lei/2026/lei-18442-02.04.2026.html)
+- **RETP e pro labore (§§ 1.2 e 2.1).** Calcular RETP sobre o padrão. Para pro labore, exigir função exercida e designação compatível com a competência. Conferir as faixas de 8,3%, 11,6%, 12,4% e 16,5% sobre o padrão isolado. O posto de oficial por si só não concede a verba. Testar Coronel sem função, função de 12,4% e comando de companhia, pelotão ou grupamento sem previsão no art. 6º. Não tratar proposta legislativa como ampliação vigente. [LC nº 731/1993, arts. 3º e 6º a 8º](https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/1993/compilacao-lei.complementar-731-26.10.1993.html)
+- **Temporais (§ 1.2).** Calcular 5% por quinquênio completo sobre padrão, RETP e pro labore, sem capitalização. Aos 20 anos, calcular um sexto dessa base acrescida dos quinquênios arredondados. Apurar reflexos de vantagens incorporadas em separado, quando reconhecidos. Testar 3, 4 e mais de 9 quinquênios. Remover o limite meramente visual de 9 sem criar teto legal. Usar tempo reconhecido, sem duplicar os 583 dias da pandemia nem gerar atrasados automáticos (referência B).
+- **Insalubridade.** Oferecer ausência de concessão e graus mínimo, médio e máximo (R$ 196,38, R$ 392,81 e R$ 785,67 na referência). Exigir confirmação da concessão e conferir o fundamento aplicável ao militar, laudo e afastamentos. Verificar a mudança de 01/11/2021 para licença-prêmio e faltas abonadas. Excluir dos dois temporais por padrão. O [Tema 47 do TJSP](https://www.tjsp.jus.br/NugepNac/Irdr/DetalheTema?codigoNoticia=79054&pagina=1) trata **somente do quinquênio**. A sexta-parte segue o art. 3º, III, da LC nº 731/1993. Identificar separadamente exceções por título individual, inclusive eventual reflexo indireto via ATS. [LC nº 432/1985, arts. 3º-A e 4º](https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/1985/compilacao-lei.complementar-432-18.12.1985.html)
+- **SPPREV e CBPM (§ 7.2).** Usar 10,5% para reproduzir os exemplos da ativa. Conferir a regra contributiva aplicável por verba, opção e período, em especial frente à LC nº 1.013/2007 e ao Decreto nº 52.860/2008. Para a assistência, identificar a situação do contribuinte e apurar 2% sobre a retribuição-base própria. Excluir representações de qualquer natureza, diárias, ajuda de custo, transporte, salário-família, auxílio-funeral e equivalentes. Afastamento da cobrança não gera devolução automática. [Lei nº 452/1974, art. 31](https://www.al.sp.gov.br/repositorio/legislacao/lei/1974/compilacao-lei-452-02.10.1974.html)
+- **IRRF mensal.** Na apuração militar, comparar deduções legais cabíveis (incluindo previdência e dependentes) com o simplificado vigente. Usar o mais vantajoso uma única vez. A CBPM não é dedução previdenciária. Exibir as duas alternativas, a base líquida, a tabela, o redutor e o imposto. O redutor usa o rendimento tributável antes das deduções. Testar empate, dependentes e R$ 5.000,00 e R$ 7.350,00 com variação de um centavo. Resolver os parâmetros a partir da configuração global da competência. [Receita Federal, tabela de 2026](https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026)
+
+### Matriz a validar por rubrica
+
+A tabela traduz os §§ 7.1 e 7.2 em casos de teste para a ativa. “Sim” na CBPM pressupõe contribuinte. “P” exige evidência antes de automatizar. Na coluna de teto, “mensal” indica composição proposta para ensaio. As regras de 13º e férias são apuradas na entrega 4.
+
+| Componente | SPPREV | CBPM | IRRF | Teto |
+| --- | --- | --- | --- | --- |
+| Padrão, RETP, ATS, sexta, pro labore e insalubridade dos cinco exemplos | Sim [C] | Sim [C] | Sim | Mensal |
+| Representação incorporada ou em exercício | P por regime e título | **Não** | Sim | Mensal |
+| Compensação orgânica | Sim | Sim | Sim | Mensal |
+| Aulas e bancas abrangidas pelo art. 9º | Sim | Sim | Sim | Mensal, conferir alcance para bancas |
+| DEJEM | Não | Não | Sim [J] | P |
+| Atividade Delegada | Não no regime descrito | P por convênio | Sim [J], verificar fonte | P por regime |
+| Bonificação por Resultados | Não | Conferir exclusão específica | Sim [J] | P |
+| Auxílio e diária de alimentação, diárias de viagem regulares | Não | Não | Não | Excluídas no enquadramento indenizatório confirmado |
+| Avulsas militares | Por lançamento | Por lançamento | Por lançamento | Fora da cobertura atual, examinar antes de concluir |
+
+**Fluxo do motor.** Resolver versões e elegibilidade, calcular parcelas em centavos, identificar cada crédito uma vez e separar bases por rubrica, fonte e evento. Apurar o teto quando habilitado. Aplicar a redução atribuível a cada base antes das retenções. O líquido reconcilia todos os créditos menos todos os débitos, inclusive um único abate. Identificar pagamentos externos separadamente do depósito estadual. Evitar somar benefício outra vez no resumo.
+
+**Teste de independência.** Adicionar R$ 1.000,00 de representação não incorporada ao cenário do Soldado sem atingir o teto. A CBPM permanece em R$ 120,13. O rendimento tributável aumenta R$ 1.000,00. Comparar hipóteses contributivas documentadas sem alterar RETP, ATS ou sexta. Desligar a assistência aumenta o líquido apenas pelo desconto removido.
+
+## 3. Jornadas, benefícios e gratificações
+
+### Entrega 2 · Serviço, pagamento e alimentação (§§ 4 e 5.3)
+
+**Unidades por data.** Versionar UFESP e UBV separadamente. O DOCX indica UFESP de R$ 38,42 em 2026 e R$ 40,07 em 2027 (referência T, [Comunicado DICAR nº 89/2026](https://doe.sp.gov.br/executivo/secretaria-da-fazenda-e-planejamento/comunicado-dicar-n-89-de-17-de-dezembro-de-2026-2026121711283431992366645)). Anexar o teor oficial antes de retirar `pending_check`. Recuperar a série de 07 a 12/2025 sem retroagir valores de 2026. A UBV de referência é R$ 126,71 desde 07/2025. Conferir a data-base de cada verba. Testar mudança de ano, falta de versão e sobreposição.
+
+| Item | Trabalho e aceite |
+| --- | --- |
+| DEJEM | Separar serviço e crédito, que pode ocorrer até o segundo mês seguinte. Validar turno voluntário de 8 h fora da escala, afastamentos e limite de 10 por mês de serviço. Testar 0, 1, 10 e 11, 8 UFESPs por praça e 9,6 por oficial. Confirmar enquadramento de praças especiais e alunos. Considerar IR como orientação ordinária do [PUIL 022/TJSP](https://portal.tjsp.jus.br/NugepNac/Precedentes/EntendimentosFirmadosView?codigoNoticia=95302&pagina=1), inclusive após a Lei nº 17.293/2020. Registrar exceção individual e acompanhar a controvérsia da referência N. A ADI 7436 não decide diretamente esse IR. |
+| Atividade Delegada | Manter valor informado por município e fonte. Confirmar convênio, portaria, período e pagador antes de automatizar. Distinguir retenção municipal, soma quando devida à mesma fonte e ausência de retenção comprovada. Não confundir falta de retenção com isenção. Informar possível ajuste anual. Somar horas entre convênios, testar 8 h/dia e 80 h/mês e aceitar 12 h/96 h somente com regra local comprovada. |
+| Capital paulista | Conferir Leis municipais nº 14.977/2009 e nº 18.038/2023. Separar horas comuns, noturnas (22h–6h), estratégicas e simultâneas. Aplicar 0%, 20%, 30% ou 50% sobre a hora-base, sem multiplicar incentivos. Com 80 h e UFESP de 2026, esperar para praça R$ 3.073,60 / 3.688,32 / 3.995,68 / 4.610,40 e para oficial R$ 3.688,32 / 4.425,98 / 4.794,82 / 5.532,48 [C]. Impedir aplicação dessa tabela a outro município. |
+| Auxílio-alimentação | Solicitar retribuição global do **mês anterior** e dias efetivamente elegíveis. Usar 240 UFESPs do primeiro dia útil do mês de referência do pagamento. Em 2026, R$ 9.220,80 passa no critério de renda e R$ 9.220,81 não passa. Renda desconhecida deixa elegibilidade pendente. Não estimar pela folha atual nem bloquear pelo posto. Testar dezembro/janeiro, 0 dias e 21 × R$ 12,00 = R$ 252,00 adicionais. [LC nº 1.425/2025, arts. 7º e 9º, II](https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2025/lei.complementar-1425-02.06.2025.html) |
+| Diária de alimentação | Conferir vigilância especial, alimentação fornecida e diária de diligência no mesmo serviço. Testar faixas de 8 a menos de 12 h, 12 a menos de 18 h e 18 a 24 h (1, 2 e 3 UFESPs). Validar limites isolados de 30, 15 e 10 turnos. Confirmar o critério de 10 diárias para faixas combinadas antes de automatizar a mistura. |
+
+Cruzar identificador, data e turno. A DEJEM não gera nenhum dos dois benefícios de alimentação naquele turno. Permitir serviços distintos no mesmo mês. Se houver apenas totais agregados, pedir discriminação antes de afirmar que não há sobreposição.
+
+**Divergência de arredondamento [P].** Para dez DEJEMs de oficial em 2026, o motor atual arredonda por turno e obtém 10 × R$ 368,83 = R$ 3.688,30. A tabela do § 4 arredonda o produto final de 10 × 9,6 × R$ 38,42 e obtém R$ 3.688,32. Registrar as duas hipóteses e conferir a unidade de liquidação no demonstrativo. Fazer o mesmo para horas-aula e adicionais municipais antes de alterar a política de arredondamento.
+
+### Entrega 3 · Pacotes independentes
+
+**3A · Aviação (§ 3.1).** Validar designação, atividade e horas anuais de piloto, tripulante, manutenção em voo de teste e aprendizagem (50, 30, 20 e 30 h na referência). Aplicar 40% de padrão + RETP nos três primeiros casos e 20% no último. Impedir cumulação com insalubridade na interface e no motor, inclusive na reabertura. Não apagar silenciosamente dados em conflito. Sem reflexos em ATS e sexta. Para Soldado, testar R$ 1.988,89 e R$ 994,44 e a retirada do grau efetivamente pago. Não estender a outras atividades de risco. [LC nº 745/1993, arts. 3º a 10](https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/1993/lei.complementar-745-29.12.1993.html)
+
+**3B · Representação (§ 2.2).** Separar função atual, diferença e décimos já incorporados (GRI). Exigir ato, órgão e período. Não gerar novas incorporações pela simples passagem do tempo. Conferir direito adquirido no marco de novembro de 2019, EC estadual nº 49/2020 e alcance do Tema 25/TJSP. Não incidir RETP. Reflexos em temporais somente na parcela incorporada reconhecida. Conferir opção previdenciária e regime antes de alterar a SPPREV. Excluir a representação da CBPM em ambos os casos.
+
+- No Executivo, verificar os 17 grupos, anexos, designações e hipóteses especiais dos arts. 6º, 8º, 9º e 11 do [Decreto nº 53.966/2009](https://www.al.sp.gov.br/repositorio/legislacao/decreto/2009/decreto-53966-22.01.2009.html). Casos de cálculo com UBV de R$ 126,71 nos grupos III, VII e VIII resultam em R$ 1.634,56, R$ 1.054,23 e R$ 843,89.
+- No MPSP, manter a **tabela automática suspensa** até conferir anexo, funções e efeitos indicados desde 01/08/2026 na [Resolução nº 2.351/2026-PGJ](https://doe.sp.gov.br/executivo/ministerio-publico/resolucao-n-2351-2026-pgj-de-11-de-setembro-de-2026-202609111142112202119855). A referência M é secundária. Para Capitão, chefe de seção, a correção é **59,57 × R$ 126,71 = R$ 7.548,11 [C/P]**. Usar apenas para conferência aritmética. Não carregar os coeficientes provisórios em configuração ativa. ALESP, TJ, TJM e demais órgãos exigem fontes próprias.
+
+**3C · Aulas, comissões e bancas (§ 3.2).** Resolver o padrão de Capitão (PM 13) na competência, independentemente do posto de quem leciona. Validar por nível 4,5%, 3,5%, 2,5%, 2% e 1%. Em CSP, uma hora vale R$ 323,65 em 03/2026 e R$ 356,02 em 04/2026 [C]. Aceitar lançamentos repetidos com data, modalidade e identificação da banca. Somar aulas na semana (10 h/a) e conferir o limite próprio de 10 h/a por banca. **40 h/a são uma projeção de quatro semanas**, sem trava mensal automática. Testar duas entradas na mesma semana e cinco semanas distintas. Sem RETP ou temporais. Resolver reflexos na entrega 4.
+
+**3D · Bonificação por Resultados (§ 3.4).** Distinguir exercício avaliado, bimestre e pagamento. O [Decreto nº 70.482/2026](https://www.al.sp.gov.br/repositorio/legislacao/decreto/2026/decreto-70482-24.03.2026.html) trata do **exercício de 2025**. Conferir até seis cotas de 20 UBVs e 120 anuais, ou 30 e 180 no regime adicional comprovado, sem somar os dois tetos. Validar acumulado, metas e índice de exercício. Distinguir valor informado em reais ou UBVs de cálculo por índices. Testar 20 e 30 UBVs (R$ 2.534,20 e R$ 3.801,30), excesso anual e exercício sem ato.
+
+Verificar participação mínima de 2/3 e exceção por licença-saúde ligada à atividade policial. Excluir formação inicial e lotação em assessoria com direito à gratificação específica. Uma GRI isolada não prova essa lotação. Testar abaixo e exatamente no mínimo, afastamentos e exclusões. Sem reflexos automáticos em 13º, férias ou licença-prêmio. Individualizar eventual decisão judicial. [LC nº 1.245/2014, arts. 2º e 8º a 10](https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2014/compilacao-lei.complementar-1245-27.06.2014.html)
+
+**3E · Viagens nacionais (§ 5.1).** Aplicar o [Decreto nº 48.292/2003, arts. 1º a 8º](https://www.al.sp.gov.br/repositorio/legislacao/decreto/2003/decreto-48292-02.12.2003.html) conforme a versão da viagem.
+
+1. Selecionar 9 UFESPs de Coronel a Aspirante e 7 na faixa de Subtenente a Aluno Oficial 1º CFO. Conferir a correspondência das novas graduações, inclusive cadetes e Aluno-Soldado [P]. Aplicar uma faixa de destino de 100%, 80%, 70%, 50% ou zero. Na faixa de 50%, exigir simultaneamente população de pelo menos 200 mil habitantes e distância mínima de 70 km. Aplicar 25% de apoio ao Governador ou Vice sobre o valor já majorado. No DF, testar R$ 691,56 e R$ 537,88, e R$ 864,45 para oficial em apoio.
+2. Com pernoite, testar integral e 50% com alojamento público. Sem pernoite, testar 5h59, 6h e 12h (zero, 20% e 40%). No regresso, testar 12h59, 13h e 19h nos mesmos percentuais. Não duplicar frações do mesmo deslocamento. Zerar se houver alojamento e alimentação públicos juntos, trânsito por remoção ou deslocamento inerente à rotina.
+3. Agregar viagens do mês. Acima de 50% da retribuição, exigir autorização excepcional prévia válida. Impedir valor acima de 100% mesmo com autorização. Separar o máximo de 30 diárias antecipadas do total da missão. Mostrar prestação de contas e conferir conflitos com alimentação por período.
+
+## 4. Fechamento e homologação
+
+### Entrega 4 · 13º e terço de férias (§§ 1.2 e 7)
+
+- **Adiantamento.** Desde 01/2026, usar o [Decreto nº 70.310/2025, arts. 1º, 2º, 5º e 7º](https://www.al.sp.gov.br/repositorio/legislacao/decreto/2025/decreto-70310-29.12.2025.html), aplicável no que couber à PM. O Decreto nº 42.564/1997 citado na v2 foi revogado. Preservar a série anterior. Simular 50% da remuneração permanente do mês anterior ao pagamento. Distinguir aniversário e opção nas férias conforme requisitos. Testar reajuste entre referência e crédito.
+- **Fechamento.** Separar permanentes, variáveis e exclusões conforme a [LC nº 644/1989, art. 1º, §§ 1º a 4º](https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/1989/compilacao-lei.complementar-644-26.12.1989.html). Receber histórico por título, avos e valores de dezembro. Comparar a média legal atualizada com dezembro **por parcela**, usando o maior valor. Incluir na análise pro labore, insalubridade, representação não incorporada e compensação orgânica (art. 10 da LC nº 745/1993). Testar duas verbas com resultados opostos nessa comparação. Sem histórico, identificar a hipótese de ano uniforme como estimativa.
+- **Divergência a resolver.** A matriz do § 7.1 agrupa aulas e bancas sem reflexo no 13º. O § 2º, item 18, da LC nº 644/1989 inclui aulas em cursos da PM. Conferir o alcance do art. 9º da LC nº 731/1993 e a prática do pagador. Separar aulas, comissões e bancas antes de fixar a incidência de cada uma.
+- **Descontos.** Reconciliar adiantamento efetivo e previdência já retida uma vez. Calcular IR exclusivo do 13º, testando o redutor vigente. Confirmar a incidência, base e momento da CBPM no 13º [P] antes de habilitá-la. Não presumir 2% sobre a integralidade. Conferir deduções e simplificado por evento, sem replicar automaticamente a política mensal.
+- **Férias.** Compor a retribuição devida no início do gozo, inclusive vantagens mantidas por lei. Separar manutenção da verba de reflexo no terço. Testar proporcionalidade em 30, 20, 15 e 10 dias conforme direito e fracionamento confirmados para militares. Não presumir a redução por ausências do regime civil. Validar IR próprio, previdência e assistência. Excluir indenizações e impedir que o terço componha o 13º. [Decreto nº 29.439/1988, arts. 1º a 3º](https://www.al.sp.gov.br/repositorio/legislacao/decreto/1988/decreto-29439-28.12.1988.html)
+
+### Entrega 5 · Abate-teto e publicação (§§ 7.1 e 7.2)
+
+1. Manter `abate_teto_activation` desligada em produção durante os ensaios. Resolver a referência estadual pela competência. Conferir R$ 36.301,53 para os exemplos de 2026 e a cobertura de cada período. Não retroagir a ativação a 07/2025. Versionar a matriz em `power_config` e a ativação em `org_config`.
+2. Exigir classificação documentada para cada crédito positivo. Confirmar especialmente DEJEM, Atividade Delegada, BR, avulsas, 13º e terço. Eventualidade, rótulo indenizatório ou outro pagador, isoladamente, não justificam exclusão. Não reutilizar o bruto mensal abatido como base universal dos eventos.
+3. Ensaiar soma abaixo, igual e um centavo acima do teto. O [Tema 639 do STF](https://portal.stf.jus.br/jurisprudenciaRepercussao/tema.asp?num=639) orienta a ordem de retenção. Não determina prioridade de redução de parcelas sem previdência. Na incidência mista, exigir orientação de imputação por rubrica e demonstrativo do pagador. Sem critério, mostrar composição e excesso conhecidos, mantendo pendentes as bases afetadas e o líquido definitivo.
+4. **Caso misto [C].** Somar R$ 5.000,00 de representação sujeita ao teto ao Coronel do § 5. A soma chega a R$ 36.375,82 e o excesso a R$ 74,29. A representação não integra a CBPM. Não subtrair automaticamente R$ 74,29 de todas as bases. Conferir também um caso homogêneo com honorários, ativação desligada, versão ausente e verba sem classificação.
+5. Exigir memória com fontes, parcelas e bases antes e depois, ausência de duplicidade em tela, PDF e Excel e conferência com holerites anonimizados da ativa. Registrar diferenças e aprovação por competência em Normas e vigências. Em caso de regressão, desabilitar a ativação afetada preservando histórico e snapshots. A saída de `beta` é decisão posterior.
+
+## 5. Cenários de referência e validação de cada entrega
+
+**Dezembro de 2026 [C], valores em reais.** Exemplos do § 7.2, sem dependentes, extras, benefícios ou avulsas. Considerar insalubridade máxima concedida, SPPREV de 10,5%, CBPM de 2% ativa, sem insalubridade nos temporais. Apenas o Coronel exerce função com pro labore de 12,4% (R$ 1.177,49). Arredondar por rubrica. Os exemplos validam a aritmética sob essas premissas e não substituem holerites reais.
+
+| Perfil e anos | Padrão + RETP | ATS | Sexta | Bruto | SPPREV | CBPM | IRRF | Líquido |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Aluno-Soldado · 0 | 4.696,84 | 0,00 | 0,00 | 5.482,51 | 575,66 | 109,65 | 183,33 | 4.613,87 |
+| Soldado · 5 | 4.972,22 | 248,61 | 0,00 | 6.006,50 | 630,68 | 120,13 | 390,74 | 4.864,95 |
+| 1º Sargento · 20 | 7.014,98 | 1.403,00 | 1.403,00 | 10.606,65 | 1.113,70 | 212,13 | 1.701,83 | 7.578,99 |
+| Capitão · 15 | 15.823,10 | 2.373,47 | 0,00 | 18.982,24 | 1.993,14 | 379,64 | 3.763,27 | 12.846,19 |
+| Coronel · 30 | 18.991,84 | 6.050,80 | 4.370,02 | 31.375,82 | 3.294,46 | 627,52 | 6.813,64 | 20.640,20 |
+
+A v2 já arredonda as parcelas do Sargento e do Coronel. A margem do Coronel é **R$ 4.925,71** por subtração dos valores exibidos (R$ 36.301,53 − R$ 31.375,82). A nota do § 7.2 informa R$ 4.925,70. Registrar a divergência de um centavo sem ajustar o bruto. Conferir a escolha do simplificado de R$ 607,20 para Aluno-Soldado e das deduções legais para Soldado. Em cada linha, repetir sem CBPM e reconciliar o novo líquido.
+
+### Integração, testes e documentação
+
+- **Dados e motor.** Preservar a hierarquia `global_config` → `power_config` → `org_config.configuration`, seleção por capacidades e `military_payroll_rules`. Usar `valid_from` e `valid_to`, sem alterar migrações já aplicadas. Mapear regras em `mapEffectiveConfig`, tipos militares e `militaryStateToParams`. Concentrar os cálculos no `AgencyCalculationEngine`. Manter JMU, CJF, demais órgãos do PJU e MPU isolados. Não criar condicionais por slug.
+- **Compatibilidade.** Versionar mudanças de premissas. Em `withMilitaryDefaults`, distinguir campo ausente de zero ou falso. Preservar `hazardPay`, `delegatedActivity`, `manualRubrics`, `otherDiscounts` e chaves internas de Aluno-Oficial. Reabrir snapshots com estado e resultado originais, sem recalcular automaticamente pelo modelo novo. Testar cópia para nova simulação, troca de competência, cancelamento e exportação.
+- **Interface.** Manter as 11 etapas. Antes de ampliar `MilitaryEventsSection.tsx`, extrair editores por responsabilidade. O alerta do projeto ocorre acima de 450 linhas. Distribuir benefícios na etapa 4, gratificações na 5, memórias nas etapas 6 e 7, eventos na 8 e abate na 9. Verificar busca, links por hash, catálogo, repetição, remoção e desfazer, resumo, avisos e resultado em desktop e celular. Atualizar `militaryPayslip`, PDF e Excel com a mesma memória.
+- **Evidência de entrega.** Cobrir configuração e motor em `scripts/test-pm-sp-config.mjs` e integração em `tests/militaryCalculator.test.tsx`. Atualizar [registro do módulo](modulos/remuneracao_militar.json), regras canônicas e `CHANGELOG.md` junto com cada implementação. Registrar atos, dispositivos e competências. Submeter mudanças de cálculo à revisão especializada antes do merge. Testar migrações em ambiente isolado. Implantação em produção requer autorização própria.
+- **Verificação por PR de implementação.** Executar os comandos abaixo e registrar falhas, limitações e casos manuais. Conferir a checagem **Padrão dos módulos da calculadora** no commit atual do PR.
+
+```powershell
+npm run typecheck
+npm run validate:calculator-modules
+npm run catalog:validate
+npm run test:pm-sp
+npm run test:military
+npm run test:abate-teto
+npm run test:normative-catalog
+npm run audit
+npm run build
+```
+
+## 6. Escopo posterior e limites da ajuda
+
+Manter fora deste ciclo reserva, reforma, pensão, reserva designada, abono de permanência, substituição, ajuda de custo, viagens internacionais, licença-prêmio e férias em pecúnia, JETON e benefícios assistenciais ou securitários. Na retomada, separar regimes e transições, observar a modulação do Tema 1177/STF e a LC nº 1.438/2026 (referências P e Q). Para ajuda de custo, revisar as quatro faixas de 25%, 50%, 75% e 100% e os respectivos fatos geradores (referência C).
+
+Na ajuda sobre as verbas do § 6.3, distinguir rubrica extinta, absorvida, proposta legislativa e ausência de fundamento geral localizado. A Súmula 35/TJSP trata do adicional noturno, sem decidir por si só horas extras comuns. Conferir separadamente transporte (Súmula 36) e salário-esposa (ADPF 860). Não generalizar ALE 100%, URV, GAP ou reflexos judiciais da BR. Um crédito avulso não reproduz automaticamente reflexos históricos, incorporação ou recálculo do padrão.
