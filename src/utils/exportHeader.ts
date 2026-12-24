@@ -54,7 +54,8 @@ export const buildPayslipHeaderFields = (
   const dependents = String(Math.max(0, Math.trunc(Number(state.dependentes) || 0)));
   // Holerites salvos são exportados sem a configuração: a folha militar é reconhecida pelo próprio estado.
   if (state.military) {
-    if (state.padrao) fields.push(['Posto / Graduação', state.padrao]);
+    const rankLabel = state.militaryMemory?.padraoDisplay?.label ?? state.padrao;
+    if (rankLabel) fields.push(['Posto / Graduação', rankLabel]);
     if (state.militaryMemory) fields.push(['Previdência', state.militaryMemory.pension.label]);
     fields.push(['Dependentes (IR)', dependents]);
     return fields;

@@ -1,3 +1,17 @@
+## PM-SP: Entrega 1 — folha mensal e eventos — 24/12/2026
+
+- **Proteção federal (diferença de R$ 0,00):** `calculateCareerIncomeTax` (`src/services/agency/engine/payrollIncomeTax.ts`) não foi alterado. A comparação entre deduções legais e desconto simplificado mensal vigente (`global_config`, R$ 607,20 em 2026) ocorre exclusivamente em `militaryIncomeTax.ts`, com `tests/federalIncomeTaxBaseline.test.ts` (JMU, CJF, PJU-geral e MPU) preservando diferença de R$ 0,00.
+- **Abate-teto desligado:** `abate_teto_activation` permanece `enabled: false` (`20261224190000_pm_sp_abate_teto.sql` inalterada).
+- **Migração `supabase/migrations/20261224210000_pm_sp_entrega1_monthly_rules.sql`:**
+  - `hazard_pay`: graus mínimo (`R$ 196,38`), médio (`R$ 392,81`) e máximo (`R$ 785,67`), mantendo ausência de concessão (`none`).
+  - `service_time`: removido limite artificial `max_input_periods = 9` (CE/SP, art. 115, XVI); controle explícito e independente para sexta-parte sobre insalubridade (`serviceSixthOnHazard`), mantendo `sixth_includes_hazard: true` sinalizado como Pendência `P-01` até demonstrativo anonimizado.
+  - `pro_labore`: premissa contributiva condicional (`pension_contribution_default: true` / `proLaboreInPension`), reproduzindo sensibilidade do Coronel § 7.2.1 (SPPREV −R$ 123,64, IRRF +R$ 34,01, líquido +R$ 89,63).
+  - `career_catalog.rank_versions`: denominações resolvidas por competência preservando as 19 chaves de `salary_bases` (Cadete 1º CFO = `PM 33` em `2026-12+`; `PM 39` bloqueado como `NC`; sem promoção automática a Cabo; Lei nº 18.442/2026 e Lei nº 18.441/2026).
+- **Contrato de eventos simultâneos e precisão decimal:** modelagem em `militaryEvents.ts` e `militarySnapshot.ts` preservando `payMode` legado e reabertura congelada de snapshots salvos sem recálculo automático; `decimalPrecision.ts` (`ROUND_HALF_UP` uma única vez no fechamento, sinal contábil aplicado após o arredondamento) adotado em `militaryPayroll.ts`, `militaryServiceTime.ts`, `militaryIncomeTax.ts`, `militaryExtraPay.ts` e `militaryCeiling.ts`.
+- **Bases independentes (SPPREV, CBPM, IRRF):** separadas por rubrica; representações não incorporadas excluem CBPM (Lei nº 452/1974, art. 31, § 3º).
+- **Interface e manutenção:** editores extraídos de `MilitaryEventsSection.tsx` para `MilitaryEventRow.tsx` e `MilitaryManualRubricRow.tsx` (todos os arquivos em `src/` dentro do limite de 450 linhas).
+- **Impacto no líquido (12/2026, sem dependentes):** Aluno-Soldado 0a +R$ 8,67 (R$ 4.605,20 → R$ 4.613,87 pelo simplificado); Soldado 0a +R$ 0,72 (R$ 4.741,71 → R$ 4.742,43); Aluno-Oficial 1º ano +R$ 9,30 (R$ 4.594,36 → R$ 4.603,66); Aluno-Oficial 2º ano +R$ 2,67 (R$ 4.708,22 → R$ 4.710,89); demais 6 cenários mensais do § 5 conciliados com `serviceSixthOnHazard: false` (1º Sargento 20a: R$ 7.578,99 vs R$ 7.661,33 sob `P-01`).
+
 ## PM-SP: Entrega 0 — evidências, precisão decimal e regressão — 24/12/2026
 
 - **Escopo sem impacto em produção (R$ 0,00):** não altera `militaryPayroll`, `militaryExtraPay`, `militaryExtraDuty`, `militaryCeiling`, `calculateCareerIncomeTax` nem ativa `abate_teto_activation`.

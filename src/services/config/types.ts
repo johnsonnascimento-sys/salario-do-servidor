@@ -321,6 +321,7 @@ export interface CareerCatalogConfig {
     no_function_code: string;
     no_function_label: string;
     cargo_labels: Record<string, string>;
+    rank_versions?: import('../../types/config').CareerRankDenominationVersion[];
 }
 
 /**

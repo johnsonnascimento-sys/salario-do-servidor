@@ -10,6 +10,8 @@
       "src/components/Calculator/MilitaryTaxSummaries.tsx",
       "src/components/Calculator/MilitaryCatalogDialog.tsx",
       "src/components/Calculator/MilitaryEventsSection.tsx",
+      "src/components/Calculator/MilitaryEventRow.tsx",
+      "src/components/Calculator/MilitaryManualRubricRow.tsx",
       "src/components/Calculator/MilitaryCard.tsx",
       "src/components/Calculator/MilitaryMemorySection.tsx"
     ],
@@ -18,6 +20,9 @@
   "engine": {
     "files": [
       "src/services/agency/engine/modules/militaryPayroll.ts",
+      "src/services/agency/engine/modules/militaryServiceTime.ts",
+      "src/services/agency/engine/modules/militaryIncomeTax.ts",
+      "src/services/agency/engine/modules/militaryEvents.ts",
       "src/services/agency/engine/modules/militaryExtraPay.ts",
       "src/services/agency/engine/modules/militaryExtraDuty.ts",
       "src/services/agency/engine/modules/militaryCeiling.ts"
@@ -33,10 +38,11 @@
       "supabase/migrations/20261224170000_pm_sp_thirteenth_vacation.sql",
       "supabase/migrations/20261224180000_pm_sp_extra_duty.sql",
       "supabase/migrations/20261224190000_pm_sp_abate_teto.sql",
-      "supabase/migrations/20261224200000_pm_sp_publish_beta.sql"
+      "supabase/migrations/20261224200000_pm_sp_publish_beta.sql",
+      "supabase/migrations/20261224210000_pm_sp_entrega1_monthly_rules.sql"
     ]
   },
-  "state": ["src/hooks/useCalculator.ts", "src/services/agency/adapters/militaryStateToParams.ts", "src/services/agency/adapters/stateToParams.ts", "src/components/Calculator/militarySections.ts", "src/services/agency/engine/types.ts"],
+  "state": ["src/hooks/useCalculator.ts", "src/services/agency/adapters/militaryStateToParams.ts", "src/services/agency/adapters/stateToParams.ts", "src/components/Calculator/militarySections.ts", "src/services/agency/engine/types.ts", "src/utils/militarySnapshot.ts"],
   "result": ["src/utils/militaryPayslip.ts", "src/utils/calculatorResultRows.ts", "src/services/exportService.ts", "src/utils/exportHeader.ts", "src/components/Calculator/MilitaryMemorySection.tsx"],
   "rule": "src/docs/regras/REMUNERACAO_MILITAR.md",
   "tests": [
@@ -44,6 +50,7 @@
     "tests/militaryCalculator.test.tsx",
     "tests/decimalPrecision.test.ts",
     "tests/pmSpEntrega0Baseline.test.ts",
+    "tests/pmSpEntrega1.test.ts",
     "tests/federalIncomeTaxBaseline.test.ts"
   ]
 }

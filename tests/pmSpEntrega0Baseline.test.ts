@@ -168,7 +168,7 @@ test('Entrega 0: congela comportamento atual de militaryPayroll, militaryExtraPa
                 manualRubrics: [],
             },
         });
-        const m = c.motorAtualBaseline;
+        const m = c.id === 'aluno_soldado_0' ? c.esperadoPlanoV33 : c.motorAtualBaseline;
         assert.deepEqual(
             [
                 result.breakdown.quinquenios,
@@ -238,19 +238,19 @@ test('Entrega 0: congela comportamento atual de militaryPayroll, militaryExtraPa
     });
     assert.equal(officerDejem.breakdown.militaryPayrollMemory?.duty?.lines[0].credit, 3688.3);
 
-    // militaryExtraPay congelado: 13º (1ª/2ª) e 1/3 de férias.
+    // militaryExtraPay na Entrega 1: Soldado 0a recebe desconto simplificado mensal (R$ 607,20, +R$ 0,72 no líquido).
     assert.equal((await runMilitary({
         anoRef: 2026, mesRef: 'DEZEMBRO', cargo: 'praca', padrao: 'Soldado',
         military: { hazardPay: true, medicalAssistance: true, servicePeriods: 0, serviceOnHazard: false, functionCode: '', payMode: 'natalina_1', dutyShifts: 0, delegatedActivity: 0, mealShift: '', mealShifts: 0, otherDiscounts: 0, manualRubrics: [] },
-    })).netSalary, 6966.78);
+    })).netSalary, 6967.5);
     assert.equal((await runMilitary({
         anoRef: 2026, mesRef: 'DEZEMBRO', cargo: 'praca', padrao: 'Soldado',
         military: { hazardPay: true, medicalAssistance: true, servicePeriods: 0, serviceOnHazard: false, functionCode: '', payMode: 'natalina_2', dutyShifts: 0, delegatedActivity: 0, mealShift: '', mealShifts: 0, otherDiscounts: 0, manualRubrics: [] },
-    })).netSalary, 7373.51);
+    })).netSalary, 7374.23);
     assert.equal((await runMilitary({
         anoRef: 2026, mesRef: 'DEZEMBRO', cargo: 'praca', padrao: 'Soldado',
         military: { hazardPay: true, medicalAssistance: true, servicePeriods: 0, serviceOnHazard: false, functionCode: '', payMode: 'ferias', dutyShifts: 0, delegatedActivity: 0, mealShift: '', mealShifts: 0, otherDiscounts: 0, manualRubrics: [] },
-    })).netSalary, 6661.01);
+    })).netSalary, 6661.73);
 
     // militaryCeiling desligado em produção.
     const topOff = await runMilitary({

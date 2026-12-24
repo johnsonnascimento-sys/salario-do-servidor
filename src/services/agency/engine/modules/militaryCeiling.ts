@@ -2,8 +2,7 @@ import type { MilitaryCeiling } from '../../../../types/militaryPayroll';
 import type { CourtConfig } from '../../../../types';
 import { resolveEffectiveConstitutionalCeiling } from '../../../config/constitutionalCeiling';
 import { resolveMonth } from '../../../config/monthlyRule';
-
-const toCents = (value: number) => Math.round((value + Number.EPSILON) * 100);
+import { centsToCurrency, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
 
 /**
  * Abate-teto da folha mensal militar. Sem ativação na competência, não calcula. Com ativação, soma só as
@@ -33,15 +32,15 @@ export function calculateMilitaryCeiling(
         if (!value) continue;
         const kind = rule.rubrics[code]?.kind;
         if (!kind) throw new Error(`Abate-teto: parcela sem enquadramento (${code}).`);
-        if (kind === 'monthly') baseCents += toCents(value);
+        if (kind === 'monthly') baseCents = sumClosedCents([baseCents, roundHalfUpToCents(value)]);
         else excluded.push(rule.rubrics[code].provision);
     }
-    const limitCents = toCents(reference.amount);
+    const limitCents = roundHalfUpToCents(reference.amount);
     return {
         label: 'Abate-teto constitucional',
-        limit: limitCents / 100,
-        base: baseCents / 100,
-        amount: Math.max(0, baseCents - limitCents) / 100,
+        limit: centsToCurrency(limitCents),
+        base: centsToCurrency(baseCents),
+        amount: centsToCurrency(Math.max(0, baseCents - limitCents)),
         excluded,
         source: rule.source,
     };

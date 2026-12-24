@@ -10,11 +10,16 @@ export const MILITARY_THIRTEENTH_TAX_LABEL = 'IRRF do 13º';
 export const MILITARY_VACATION_TAX_LABEL = 'IRRF das férias';
 export const MILITARY_THIRTEENTH_PENSION_LABEL = 'Previdência militar do 13º';
 
-const formatManualIncidences = (rubric: { incideIR: boolean; incidePrevidencia: boolean; incideAssistenciaMedica: boolean }): string[] => {
+const formatManualIncidences = (rubric: {
+    categoria?: 'avulsa' | 'representacao_nao_incorporada';
+    incideIR: boolean;
+    incidePrevidencia: boolean;
+    incideAssistenciaMedica: boolean;
+}): string[] => {
     const tags: string[] = [];
     if (rubric.incideIR) tags.push('IRRF');
     if (rubric.incidePrevidencia) tags.push('Previdência');
-    if (rubric.incideAssistenciaMedica) tags.push('CBPM');
+    if (rubric.incideAssistenciaMedica && rubric.categoria !== 'representacao_nao_incorporada') tags.push('CBPM');
     return tags;
 };
 
@@ -23,20 +28,25 @@ export function buildMilitaryPayslipRows(state: CalculatorState, rules: Military
     const memory = state.militaryMemory;
     if (!memory) return [];
     const extras = memory.extra?.lines ?? [];
+    const rankLabel = memory.padraoDisplay?.label ?? state.padrao;
+    const hazardLabel = memory.hazardPay.degreeLabel && memory.hazardPay.degree && memory.hazardPay.degree !== 'none'
+        ? `${memory.hazardPay.label} (${memory.hazardPay.degreeLabel})`
+        : memory.hazardPay.label;
     const manualCredits = (memory.manualRubrics ?? [])
         .filter(item => item.tipo === 'C')
         .map((item): [string, number | undefined] => {
             const tags = formatManualIncidences(item);
-            return [tags.length ? `${item.label} (${tags.join(' | ')})` : item.label, item.amount];
+            const prefix = item.categoria === 'representacao_nao_incorporada' ? `${item.label} [Representação]` : item.label;
+            return [tags.length ? `${prefix} (${tags.join(' | ')})` : prefix, item.amount];
         });
     const manualDebits = (memory.manualRubrics ?? [])
         .filter(item => item.tipo === 'D')
         .map((item): [string, number | undefined] => [item.label, item.amount]);
     const credits: [string, number | undefined][] = [
-        [`${state.remunerationModel?.baseLabel ?? 'Padrão'} (${state.padrao})`, state.vencimento],
+        [`${state.remunerationModel?.baseLabel ?? 'Padrão'} (${rankLabel})`, state.vencimento],
         [state.remunerationModel?.gratificationLabel ?? '', state.gaj],
         [memory.proLabore?.label ?? '', memory.proLabore?.amount],
-        [memory.hazardPay.label, memory.hazardPay.amount],
+        [hazardLabel, memory.hazardPay.amount],
         [memory.serviceTime?.label ?? '', memory.serviceTime?.amount],
         [memory.serviceTime?.sixthLabel ?? '', memory.serviceTime?.sixthAmount],
         ...extras.map((line): [string, number | undefined] => [line.label, line.credit]),
@@ -70,31 +80,53 @@ export function buildMilitaryMemoryItems(state: Partial<CalculatorState>): Milit
     if (!memory) return [];
     const item = (label: string, text: string, source?: string): MilitaryMemoryItem =>
         ({ label, text, sources: source ? [{ label: 'Norma', url: source }] : [] });
-    const { pension, medicalAssistance, hazardPay, proLabore, serviceTime, extra, duty, ceiling, manualRubrics } = memory;
+    const { pension, medicalAssistance, hazardPay, proLabore, serviceTime, extra, duty, ceiling, manualRubrics, padraoDisplay, bases } = memory;
     const tax = state.incomeTaxMemory?.mensal;
     const manualItems = (manualRubrics ?? []).map(rubric => {
         if (rubric.tipo === 'D') {
             return item(rubric.label, `Desconto avulso de ${formatCurrency(rubric.amount)}, sem redução de previdência, CBPM ou IRRF.`);
         }
         const tags = formatManualIncidences(rubric);
+        const natureNote = rubric.categoria === 'representacao_nao_incorporada'
+            ? ' Representação não incorporada: excluída da base da CBPM (Lei nº 452/1974, art. 31, § 3º).'
+            : '';
         return item(
             rubric.label,
-            `Crédito avulso de ${formatCurrency(rubric.amount)}${tags.length ? ` (incide: ${tags.join(', ')})` : ' (sem incidências)'}.`,
+            `Crédito avulso de ${formatCurrency(rubric.amount)}${tags.length ? ` (incide: ${tags.join(', ')})` : ' (sem incidências)'}.${natureNote}`,
         );
     });
+    const sixthText = serviceTime && serviceTime.sixthAmount > 0
+        ? `Um sexto de ${formatCurrency(serviceTime.sixthBase)}.${
+            serviceTime.sixthHazardPremise
+                ? ` ${serviceTime.sixthHazardPremise}`
+                : serviceTime.hazardInSixth
+                    ? ' A lei não cita a insalubridade nessa base; a folha pública a inclui.'
+                    : ''
+        }`
+        : '';
+    const taxComparison = tax?.deducoes.deducoesLegais !== undefined && tax?.deducoes.descontoSimplificadoValor !== undefined
+        ? ` Deduções legais: ${formatCurrency(tax.deducoes.deducoesLegais)} vs desconto simplificado: ${formatCurrency(tax.deducoes.descontoSimplificadoValor)} (${
+            tax.deducoes.empateDeducoes
+                ? 'empate, mantido método legal'
+                : `aplicado método ${tax.deducoes.metodoAplicado === 'simplificado' ? 'simplificado' : 'legal'}`
+        }).`
+        : '';
+    const divergentBases = bases && (bases.spprev !== bases.irrf || (medicalAssistance.amount > 0 && bases.cbpm !== bases.irrf));
+
     return [
-        ...(proLabore ? [item(proLabore.label, `${proLabore.functionLabel}, ${formatRate(proLabore.rate)} do padrão.`, proLabore.source)] : []),
-        ...(hazardPay.amount > 0 ? [item(hazardPay.label, `Valor fixo de ${formatCurrency(hazardPay.amount)}.`, hazardPay.source)] : []),
+        ...(padraoDisplay?.note ? [item(`${padraoDisplay.label}${padraoDisplay.standardCode ? ` (${padraoDisplay.standardCode})` : ''}`, padraoDisplay.note)] : []),
+        ...(proLabore ? [item(proLabore.label, `${proLabore.functionLabel}, ${formatRate(proLabore.rate)} do padrão.${proLabore.pensionPremise ? ` ${proLabore.pensionPremise}` : ''}`, proLabore.source)] : []),
+        ...(hazardPay.amount > 0 ? [item(hazardPay.label, `${hazardPay.degreeLabel ? `${hazardPay.degreeLabel}: ` : ''}valor fixo de ${formatCurrency(hazardPay.amount)}.`, hazardPay.source)] : []),
         ...(serviceTime ? [item(serviceTime.label, `${serviceTime.periods} × ${formatRate(serviceTime.rate)} sobre ${formatCurrency(serviceTime.base)}.`, serviceTime.source)] : []),
-        ...(serviceTime && serviceTime.sixthAmount > 0 ? [item(serviceTime.sixthLabel,
-            `Um sexto de ${formatCurrency(serviceTime.sixthBase)}.${serviceTime.hazardInSixth ? ' A lei não cita a insalubridade nessa base; a folha pública a inclui.' : ''}`, serviceTime.source)] : []),
+        ...(serviceTime && serviceTime.sixthAmount > 0 ? [item(serviceTime.sixthLabel, sixthText, serviceTime.source)] : []),
         ...(extra ? [item(extra.label, extra.notes.join(' '), extra.source)] : []),
         ...(duty ? [{ label: 'Extras do mês', text: duty.notes.join(' '), sources: duty.sources.map(({ label, source }) => ({ label, url: source })) }] : []),
         ...manualItems,
         ...(ceiling ? [item(ceiling.label, `Parcelas mensais de ${formatCurrency(ceiling.base)}, teto de ${formatCurrency(ceiling.limit)}, abate de ${formatCurrency(ceiling.amount)}.${ceiling.excluded.length > 0 ? ` Ficaram fora da soma: ${ceiling.excluded.join('; ')}.` : ''}`, ceiling.source)] : []),
+        ...(divergentBases ? [item('Bases independentes', `SPPREV: ${formatCurrency(bases.spprev)} · CBPM: ${formatCurrency(bases.cbpm)} · IRRF: ${formatCurrency(bases.irrf)}.`)] : []),
         item(pension.label, `${formatRate(pension.rate)} sobre ${formatCurrency(pension.base)}.`, pension.source),
         ...(medicalAssistance.amount > 0 ? [item(medicalAssistance.label, `${formatRate(medicalAssistance.rate)} sobre ${formatCurrency(medicalAssistance.base)}.`, medicalAssistance.source)] : []),
-        ...(tax ? [item(MILITARY_INCOME_TAX_LABEL, `Base de ${formatCurrency(tax.baseCalculo)}, alíquota de ${formatRate(tax.aliquotaFaixa)}, redutor de ${formatCurrency(tax.redutorValor)}.`)] : []),
+        ...(tax ? [item(MILITARY_INCOME_TAX_LABEL, `Base de ${formatCurrency(tax.baseCalculo)}, alíquota de ${formatRate(tax.aliquotaFaixa)}, redutor de ${formatCurrency(tax.redutorValor)}.${taxComparison}`)] : []),
     ];
 }
 

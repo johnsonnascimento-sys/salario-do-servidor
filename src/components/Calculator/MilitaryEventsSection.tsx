@@ -3,17 +3,13 @@ import { AlertCircle, Clock, FileSpreadsheet, Gift, Handshake, Plus, Sun } from 
 import { militaryCompetence } from '../../services/agency/adapters/militaryStateToParams';
 import { resolveMonth } from '../../services/config/monthlyRule';
 import type { CalculatorState } from '../../types';
-import type { MilitaryInputs, MilitaryManualRubric, MilitaryPayMode, MilitaryPayrollRules } from '../../types/militaryPayroll';
+import type { MilitaryInputs, MilitaryManualRubric, MilitaryPayrollRules } from '../../types/militaryPayroll';
 import { formatCurrency } from '../../utils/calculations';
-import { toPositiveNumber } from './dynamicPayrollForm.helpers';
 import { calculatorTargetClass, useCalculatorTargetFocus } from './hooks/useCalculatorTargetFocus';
-import { MilitaryHelp } from './MilitaryCard';
 import { MilitaryCatalogDialog } from './MilitaryCatalogDialog';
+import { MilitaryEventRow } from './MilitaryEventRow';
+import { MilitaryManualRubricRow } from './MilitaryManualRubricRow';
 import { militaryEventElementId, militaryEvents, type MilitaryEvent, type MilitaryEventId } from './militarySections';
-import { PresetGrossSummary } from './PresetGrossSummary';
-import { RubricCardHeading } from './RubricCardHeading';
-import { RubricEditorDialog } from './RubricEditorDialog';
-import { styles } from './styles';
 
 export interface MilitaryRemovedNotice {
     name: string;
@@ -64,7 +60,7 @@ const REMOVED: Record<MilitaryEventId, Partial<MilitaryInputs>> = {
     outros: { otherDiscounts: undefined },
 };
 
-const CREDIT_SUGGESTIONS = ['Acerto Retroativo', 'Diferença Salarial', 'Ressarcimento'];
+const CREDIT_SUGGESTIONS = ['Acerto Retroativo', 'Diferença Salarial', 'Ressarcimento', 'Representação não incorporada'];
 const DISCOUNT_SUGGESTIONS = ['Empréstimo Consignado', 'Pensão Alimentícia', 'Associação / Sindicato', 'Seguro de Vida'];
 
 const createManualId = () =>
@@ -102,9 +98,7 @@ export const MilitaryEventsSection: React.FC<Props> = ({
     const addLabel = credit ? 'Adicionar crédito' : 'Adicionar desconto';
 
     const updateManual = (id: string, patch: Partial<MilitaryManualRubric>) => {
-        onChange({
-            manualRubrics: manualAll.map(item => item.id === id ? { ...item, ...patch } : item),
-        });
+        onChange({ manualRubrics: manualAll.map(item => item.id === id ? { ...item, ...patch } : item) });
     };
 
     const addManual = (presetDescription = '') => {
@@ -113,6 +107,7 @@ export const MilitaryEventsSection: React.FC<Props> = ({
             tipo: type,
             descricao: presetDescription,
             valor: 0,
+            ...(credit && presetDescription === 'Representação não incorporada' ? { categoria: 'representacao_nao_incorporada' as const } : {}),
             incideIR: credit,
             incidePrevidencia: false,
             incideAssistenciaMedica: false,
@@ -147,11 +142,7 @@ export const MilitaryEventsSection: React.FC<Props> = ({
                     : { otherDiscounts: inputs.otherDiscounts };
         onChange(REMOVED[event.id]);
         if (editing === event.id) setEditing(null);
-        onRemoved?.({
-            name: event.label,
-            cardId: militaryEventElementId(event.id),
-            restore: () => onChange(previous),
-        });
+        onRemoved?.({ name: event.label, cardId: militaryEventElementId(event.id), restore: () => onChange(previous) });
     };
 
     const addEvent = (event: MilitaryEvent) => {
@@ -177,10 +168,7 @@ export const MilitaryEventsSection: React.FC<Props> = ({
         const lines = memory?.extra?.lines ?? [];
         const credits = lines.reduce((total, line) => total + (line.credit ?? 0), 0);
         const debits = lines.reduce((total, line) => total + (line.debit ?? 0), 0);
-        return {
-            amount: { value: credits, kind: 'gross' },
-            net: lines.length ? Math.round((credits - debits) * 100) / 100 : undefined,
-        };
+        return { amount: { value: credits, kind: 'gross' }, net: lines.length ? Math.round((credits - debits) * 100) / 100 : undefined };
     };
 
     const eventSummaryLines = (id: MilitaryEventId) => {
@@ -212,43 +200,6 @@ export const MilitaryEventsSection: React.FC<Props> = ({
     const source = (id: MilitaryEventId) => id === 'decimo' ? resolveMonth(rules.thirteenth?.versions, competence)?.source
         : id === 'ferias' ? resolveMonth(rules.vacation?.versions, competence)?.source
             : id === 'jornada' ? dutyRule?.source : undefined;
-
-    const moneyField = (label: string, value: number, change: (value: number) => void) => (
-        <label className="block">
-            <span className={styles.label}>{label}</span>
-            <input type="number" min={0} step="0.01" inputMode="decimal" className={styles.input} placeholder="0,00"
-                value={value || ''} onChange={event => change(toPositiveNumber(event.target.value))} />
-        </label>
-    );
-
-    const fields = (id: MilitaryEventId) => {
-        switch (id) {
-            case 'decimo':
-                return (
-                    <label className="block">
-                        <span className={styles.label}>Parte do 13º</span>
-                        <select className={styles.input} value={inputs.payMode} onChange={event => onChange({ payMode: event.target.value as MilitaryPayMode })}>
-                            <option value="natalina_1">1ª parte do 13º</option>
-                            <option value="natalina_2">2ª parte do 13º</option>
-                        </select>
-                    </label>
-                );
-            case 'ferias':
-                return <p className="text-body-sm text-neutral-600 dark:text-neutral-400">O valor é calculado sobre a remuneração do mês, sem outros campos a preencher.</p>;
-            case 'jornada':
-                return dutyRule ? (
-                    <label className="block">
-                        <span className={styles.label}>Turnos no mês (até {dutyRule.max_shifts})</span>
-                        <input type="number" min={0} max={dutyRule.max_shifts} step={1} className={styles.input} value={inputs.dutyShifts ?? 0}
-                            onChange={event => onChange({ dutyShifts: Math.min(dutyRule.max_shifts, Math.floor(toPositiveNumber(event.target.value))) })} />
-                    </label>
-                ) : <p className="text-body-sm text-neutral-600 dark:text-neutral-400">Sem regra cadastrada para esta competência.</p>;
-            case 'delegada':
-                return moneyField('Total no mês (R$)', inputs.delegatedActivity ?? 0, delegatedActivity => onChange({ delegatedActivity }));
-            default:
-                return moneyField('Total dos descontos (R$)', inputs.otherDiscounts ?? 0, otherDiscounts => onChange({ otherDiscounts }));
-        }
-    };
 
     const showCeilingCard = !credit && (aboveCeiling || Boolean(memory?.ceiling && memory.ceiling.amount > 0));
 
@@ -323,95 +274,44 @@ export const MilitaryEventsSection: React.FC<Props> = ({
             {totalAdded > 0 && (
                 <div className="border-t border-neutral-200 dark:border-neutral-700">
                     {addedEvents.map(event => {
-                        const cardId = militaryEventElementId(event.id);
-                        const panelId = `${cardId}-editor`;
-                        const help = { label: `Explicação sobre ${event.label}`, content: <MilitaryHelp source={source(event.id)}>{HELP[event.id]}</MilitaryHelp> };
                         const { amount, net } = eventAmounts(event.id);
-                        const lines = eventSummaryLines(event.id);
                         return (
-                            <div key={event.id} id={cardId} tabIndex={-1} className={`${styles.statementRow} ${calculatorTargetClass}`}>
-                                <RubricCardHeading title={event.label} icon={ICONS[event.id]} discount={!credit} amount={amount} net={net} help={help}
-                                    remove={{ label: `Remover ${event.label}`, onClick: () => removeEvent(event) }}
-                                    panelId={panelId} onEdit={() => setEditing(event.id)} />
-                                <RubricEditorDialog id={panelId} cardId={cardId} title={event.label} discount={!credit} help={help}
-                                    open={editing === event.id} onClose={closeEditor}>
-                                    <div className="space-y-4">
-                                        {fields(event.id)}
-                                        {lines.length > 0 && <PresetGrossSummary compact lines={lines} />}
-                                    </div>
-                                </RubricEditorDialog>
-                            </div>
+                            <MilitaryEventRow
+                                key={event.id}
+                                event={event}
+                                icon={ICONS[event.id]}
+                                credit={credit}
+                                helpText={HELP[event.id]}
+                                source={source(event.id)}
+                                editing={editing === event.id}
+                                inputs={inputs}
+                                dutyRule={dutyRule}
+                                amount={amount}
+                                net={net}
+                                summaryLines={eventSummaryLines(event.id)}
+                                onEdit={() => setEditing(event.id)}
+                                onClose={closeEditor}
+                                onRemove={() => removeEvent(event)}
+                                onChange={onChange}
+                            />
                         );
                     })}
 
-                    {manualItems.map((entry, idx) => {
-                        const title = entry.descricao.trim() || `${credit ? 'Crédito' : 'Desconto'} avulso · ${idx + 1}`;
-                        const cardId = `manual-rubrica-${entry.id}`;
-                        const panelId = `${cardId}-editor`;
-                        const suggestions = credit ? CREDIT_SUGGESTIONS : DISCOUNT_SUGGESTIONS;
-                        const incidenceTags = credit ? [
-                            entry.incideIR && 'IRRF',
-                            entry.incidePrevidencia && rules.pension.label,
-                            entry.incideAssistenciaMedica && rules.medical_assistance.label,
-                        ].filter(Boolean).join(', ') : '';
-                        return (
-                            <div key={entry.id} id={cardId} tabIndex={-1} className={`${styles.statementRow} ${calculatorTargetClass}`}>
-                                <RubricCardHeading title={title} icon={FileSpreadsheet} discount={!credit}
-                                    amount={entry.valor > 0 ? { value: entry.valor, kind: credit ? 'gross' : 'discount' } : undefined}
-                                    remove={{ label: `Remover ${title}`, onClick: () => removeManual(entry) }}
-                                    panelId={panelId} onEdit={() => setEditing(`manual-${entry.id}`)} />
-                                <RubricEditorDialog id={panelId} cardId={cardId} title={title} discount={!credit}
-                                    open={editing === `manual-${entry.id}`} onClose={closeEditor}>
-                                    <div className="space-y-4">
-                                        <div>
-                                            <label htmlFor={`mil-desc-${entry.id}`} className={styles.label}>Descrição da verba</label>
-                                            <input id={`mil-desc-${entry.id}`} type="text" className={styles.input} value={entry.descricao}
-                                                placeholder={credit ? 'Ex.: Acerto Retroativo, Diferença Salarial...' : 'Ex.: Empréstimo Consignado, Pensão Alimentícia...'}
-                                                onChange={event => updateManual(entry.id, { descricao: event.target.value })} />
-                                            <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-body-xs text-neutral-500 dark:text-neutral-400">
-                                                <span>Sugestões rápidas:</span>
-                                                {suggestions.map(label => (
-                                                    <button key={label} type="button" onClick={() => updateManual(entry.id, { descricao: label })}
-                                                        className={`rounded-lg border border-neutral-200 bg-neutral-50 px-2 py-0.5 text-neutral-700 transition-colors dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 ${credit
-                                                            ? 'hover:border-brand-blue/40 hover:text-brand-blue dark:hover:border-brand-sky/40 dark:hover:text-brand-sky'
-                                                            : 'hover:border-error-400/50 hover:text-error-700 dark:hover:border-error-700 dark:hover:text-error-300'}`}>
-                                                        {label}
-                                                    </button>
-                                                ))}
-                                            </div>
-                                        </div>
-                                        {moneyField('Valor (R$)', entry.valor, valor => updateManual(entry.id, { valor }))}
-                                        {credit ? (
-                                            <fieldset className="space-y-2 rounded-xl border border-neutral-200 bg-neutral-50/70 p-3.5 dark:border-neutral-700 dark:bg-neutral-800/50">
-                                                <legend className="px-1 text-body-xs font-semibold text-brand-ink dark:text-white">Incidências tributárias</legend>
-                                                <label className={styles.checkboxLabel}>
-                                                    <input type="checkbox" className={styles.checkbox} checked={entry.incideIR} onChange={event => updateManual(entry.id, { incideIR: event.target.checked })} />
-                                                    <span>Incide IRRF mensal</span>
-                                                </label>
-                                                <label className={styles.checkboxLabel}>
-                                                    <input type="checkbox" className={styles.checkbox} checked={entry.incidePrevidencia} onChange={event => updateManual(entry.id, { incidePrevidencia: event.target.checked })} />
-                                                    <span>Incide {rules.pension.label}</span>
-                                                </label>
-                                                <label className={styles.checkboxLabel}>
-                                                    <input type="checkbox" className={styles.checkbox} checked={entry.incideAssistenciaMedica} onChange={event => updateManual(entry.id, { incideAssistenciaMedica: event.target.checked })} />
-                                                    <span>Incide {rules.medical_assistance.label}</span>
-                                                </label>
-                                                <p className="text-body-xs text-neutral-600 dark:text-neutral-400">Créditos avulsos não alteram quinquênio, sexta-parte, pro labore, 13º, férias nem a soma do abate-teto.</p>
-                                            </fieldset>
-                                        ) : (
-                                            <p className="text-body-xs text-neutral-600 dark:text-neutral-400">Descontos avulsos reduzem o líquido da folha, sem alterar bases de previdência, CBPM ou IRRF.</p>
-                                        )}
-                                        {entry.valor > 0 && (
-                                            <PresetGrossSummary compact lines={[
-                                                { label: title, value: entry.valor, isDiscount: !credit },
-                                                ...(credit ? [{ label: 'Incidências ativas', value: 0, displayValue: incidenceTags || 'Nenhuma' }] : []),
-                                            ]} />
-                                        )}
-                                    </div>
-                                </RubricEditorDialog>
-                            </div>
-                        );
-                    })}
+                    {manualItems.map((entry, idx) => (
+                        <MilitaryManualRubricRow
+                            key={entry.id}
+                            entry={entry}
+                            index={idx}
+                            credit={credit}
+                            rules={rules}
+                            suggestions={credit ? CREDIT_SUGGESTIONS : DISCOUNT_SUGGESTIONS}
+                            editing={editing === `manual-${entry.id}`}
+                            onEdit={() => setEditing(`manual-${entry.id}`)}
+                            onClose={closeEditor}
+                            onRemove={() => removeManual(entry)}
+                            onUpdate={patch => updateManual(entry.id, patch)}
+                        />
+                    ))}
                 </div>
             )}
 

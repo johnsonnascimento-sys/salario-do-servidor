@@ -3,7 +3,7 @@ import { availableMilitaryCompetences, militaryCompetence } from '../../services
 import { resolveMilitaryReferences } from '../../services/agency/engine/modules/militaryPayroll';
 import { resolveMonth } from '../../services/config/monthlyRule';
 import type { CalculatorState, CourtConfig } from '../../types';
-import type { MilitaryInputs, MilitaryPayrollRules } from '../../types/militaryPayroll';
+import type { MilitaryHazardDegree, MilitaryInputs, MilitaryPayrollRules } from '../../types/militaryPayroll';
 import { formatCurrency } from '../../utils/calculations';
 import { formatRate } from '../../utils/militaryPayslip';
 import { CompetenceCeiling } from './CompetenceCeiling';
@@ -118,19 +118,48 @@ export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
         case MILITARY_STEP.personalAdvantages: {
             const service = rules.service_time;
             if (!service) return text('Não há vantagem por tempo de serviço cadastrada.');
+            const serviceRule = resolveMonth(service.versions, competence);
+            const hazardActive = inputs.hazardDegree ? inputs.hazardDegree !== 'none' : inputs.hazardPay;
+            const sixthMin = serviceRule?.sixth_min_periods ?? 4;
+            const sixthOnHazard = inputs.serviceSixthOnHazard ?? serviceRule?.sixth_includes_hazard ?? true;
+            const setPeriods = (value: number) => setInputs({ servicePeriods: Math.max(0, Math.floor(value)) });
             return (
-                <MilitaryCard id="tempo-de-servico" title="Tempo de serviço" source={resolveMonth(service.versions, competence)?.source}
-                    help="Cada quinquênio corresponde a 5 anos de efetivo exercício. A sexta-parte entra sozinha quando o tempo informado dá direito a ela.">
-                    <label className="block">
-                        <span className={styles.label}>Quinquênios</span>
-                        <select className={styles.input} value={inputs.servicePeriods} onChange={event => setInputs({ servicePeriods: Number(event.target.value) })}>
-                            {Array.from({ length: service.max_input_periods + 1 }, (_, count) => (
-                                <option key={count} value={count}>{count === 0 ? 'Nenhum (menos de 5 anos)' : `${count} (${count * 5} anos)`}</option>
-                            ))}
-                        </select>
-                    </label>
-                    {inputs.servicePeriods > 0 && inputs.hazardPay && check('Quinquênio também sobre a insalubridade (só se o holerite mostrar)',
+                <MilitaryCard id="tempo-de-servico" title="Tempo de serviço" source={serviceRule?.source}
+                    help="Cada quinquênio corresponde a 5 anos de efetivo exercício reconhecido, sem teto legal (CE/SP, art. 115, XVI). A sexta-parte entra automaticamente aos 20 anos (4 quinquênios).">
+                    <div className="max-w-xs">
+                        <label htmlFor="military-service-periods" className={styles.label}>Quinquênios</label>
+                        <div className="flex items-stretch gap-2">
+                            <button type="button" aria-label="Remover quinquênio" disabled={inputs.servicePeriods <= 0} onClick={() => setPeriods(inputs.servicePeriods - 1)} className={stepperClass}>−</button>
+                            <input
+                                id="military-service-periods"
+                                aria-label="Quantidade de quinquênios"
+                                type="number"
+                                min={0}
+                                step={1}
+                                className={`${styles.input} text-center font-mono font-semibold tabular-nums`}
+                                value={inputs.servicePeriods}
+                                onChange={event => setPeriods(toPositiveNumber(event.target.value))}
+                            />
+                            <button type="button" aria-label="Adicionar quinquênio" onClick={() => setPeriods(inputs.servicePeriods + 1)} className={stepperClass}>+</button>
+                        </div>
+                        <p className="mt-1.5 text-body-xs text-neutral-600 dark:text-neutral-400">
+                            {inputs.servicePeriods === 0 ? 'Nenhum (menos de 5 anos reconhecidos).' : `${inputs.servicePeriods * 5} anos reconhecidos (sem limite artificial).`}
+                        </p>
+                    </div>
+                    {inputs.servicePeriods > 0 && hazardActive && check('Quinquênio também sobre a insalubridade (só se o holerite mostrar)',
                         inputs.serviceOnHazard, serviceOnHazard => setInputs({ serviceOnHazard }))}
+                    {inputs.servicePeriods >= sixthMin && hazardActive && (
+                        <div className="space-y-1">
+                            {check(
+                                'Sexta-parte também sobre a insalubridade (Pendência P-01 — prática atual da folha)',
+                                sixthOnHazard,
+                                serviceSixthOnHazard => setInputs({ serviceSixthOnHazard }),
+                            )}
+                            <p className="text-body-xs text-warning-700 dark:text-warning-300">
+                                Em conferência (Pendência P-01): o art. 3º, III, da LC nº 731/1993 não cita a insalubridade; a prática da folha pública a inclui.
+                            </p>
+                        </div>
+                    )}
                     {memory?.serviceTime && <PresetGrossSummary compact lines={[
                         { label: memory.serviceTime.label, value: memory.serviceTime.amount, isDiscount: false },
                         ...(memory.serviceTime.sixthAmount > 0 ? [{ label: memory.serviceTime.sixthLabel, value: memory.serviceTime.sixthAmount, isDiscount: false }] : []),
@@ -170,16 +199,37 @@ export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
                 </MilitaryCard>
             );
         }
-        case MILITARY_STEP.specialCompensation:
+        case MILITARY_STEP.specialCompensation: {
+            const hazardRule = resolveMonth(rules.hazard_pay.versions, competence);
+            const currentDegree: MilitaryHazardDegree = inputs.hazardDegree ?? (inputs.hazardPay ? (hazardRule?.default_degree ?? 'maximo') : 'none');
+            const degrees = hazardRule?.degrees;
             return (
-                <MilitaryCard id="insalubridade" title={rules.hazard_pay.label} source={resolveMonth(rules.hazard_pay.versions, competence)?.source}
-                    help="Adicional em valor fixo, igual para todos os postos. Desmarque se ele não aparece no seu holerite.">
-                    {check('Recebo o adicional', inputs.hazardPay, hazardPay => setInputs({ hazardPay }))}
+                <MilitaryCard id="insalubridade" title={rules.hazard_pay.label} source={hazardRule?.source}
+                    help="Selecione ausência de concessão ou o grau fixado no laudo homologado. Os valores são fixos e iguais para todos os postos.">
+                    <label className="block max-w-sm">
+                        <span className={styles.label}>Grau de insalubridade</span>
+                        <select
+                            id="military-hazard-degree"
+                            aria-label="Grau de insalubridade"
+                            className={styles.input}
+                            value={currentDegree}
+                            onChange={event => {
+                                const degree = event.target.value as MilitaryHazardDegree;
+                                setInputs({ hazardDegree: degree, hazardPay: degree !== 'none' });
+                            }}
+                        >
+                            <option value="none">Não concedida (R$ 0,00)</option>
+                            {degrees && <option value="minimo">Grau mínimo ({formatCurrency(degrees.minimo)})</option>}
+                            {degrees && <option value="medio">Grau médio ({formatCurrency(degrees.medio)})</option>}
+                            <option value="maximo">Grau máximo ({formatCurrency(degrees?.maximo ?? hazardRule?.amount ?? 0)})</option>
+                        </select>
+                    </label>
                     {memory && (
                         <PresetGrossSummary compact lines={[{ label: rules.hazard_pay.label, value: memory.hazardPay.amount, isDiscount: false }]} />
                     )}
                 </MilitaryCard>
             );
+        }
         case MILITARY_STEP.pension:
             return (
                 <div className="space-y-4">

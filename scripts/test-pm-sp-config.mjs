@@ -14,6 +14,12 @@ Object.assign(power.military_payroll_rules, JSON.parse(read('supabase/migrations
   .match(/\$json\$([\s\S]*?)\$json\$::jsonb/)[1]));
 Object.assign(power.military_payroll_rules, JSON.parse(read('supabase/migrations/20261224180000_pm_sp_extra_duty.sql')
   .match(/\$json\$([\s\S]*?)\$json\$::jsonb/)[1]));
+const entrega1Sql = read('supabase/migrations/20261224210000_pm_sp_entrega1_monthly_rules.sql');
+Object.assign(power.military_payroll_rules.hazard_pay.versions[0], JSON.parse(entrega1Sql.match(/\$hazard\$([\s\S]*?)\$hazard\$::jsonb/)[1]));
+power.military_payroll_rules.service_time.max_input_periods = null;
+power.military_payroll_rules.service_time.versions[0].sixth_includes_hazard_pending = 'P-01';
+power.military_payroll_rules.pro_labore.pension_contribution_default = true;
+Object.assign(power.career_catalog, JSON.parse(entrega1Sql.match(/\$ranks\$([\s\S]*?)\$ranks\$::jsonb/)[1]));
 const ceilingSql = read('supabase/migrations/20261224190000_pm_sp_abate_teto.sql');
 const ceilingRules = JSON.parse(ceilingSql.match(/\$rules\$([\s\S]*?)\$rules\$/)[1]);
 const ceilingActivation = JSON.parse(ceilingSql.match(/\$activation\$([\s\S]*?)\$activation\$/)[1]);
@@ -33,15 +39,15 @@ const december2026 = [
   ['Aspirante a Oficial', 10318.83, 1083.48, 206.38, 1630.99, 7397.98],
   ['Aluno-Oficial 4º ano', 6300.61, 661.56, 126.01, 502.28, 5010.76],
   ['Aluno-Oficial 3º ano', 6110.09, 641.56, 122.20, 430.03, 4916.30],
-  ['Aluno-Oficial 2º ano', 5690.35, 597.49, 113.81, 270.83, 4708.22],
-  ['Aluno-Oficial 1º ano', 5460.65, 573.37, 109.21, 183.71, 4594.36],
+  ['Aluno-Oficial 2º ano', 5690.35, 597.49, 113.81, 268.16, 4710.89],
+  ['Aluno-Oficial 1º ano', 5460.65, 573.37, 109.21, 174.41, 4603.66],
   ['Subtenente', 8885.93, 933.02, 177.72, 1278.32, 6496.87],
   ['1º Sargento', 7800.65, 819.07, 156.01, 1011.20, 5814.37],
   ['2º Sargento', 7103.23, 745.84, 142.06, 806.69, 5408.64],
   ['3º Sargento', 6330.05, 664.66, 126.60, 513.44, 5025.35],
   ['Cabo', 6158.27, 646.62, 123.17, 448.29, 4940.19],
-  ['Soldado', 5757.89, 604.58, 115.16, 296.44, 4741.71],
-  ['Aluno-Soldado', 5482.51, 575.66, 109.65, 192.00, 4605.20],
+  ['Soldado', 5757.89, 604.58, 115.16, 295.72, 4742.43],
+  ['Aluno-Soldado', 5482.51, 575.66, 109.65, 183.33, 4613.87],
 ];
 // Tabela mensal de 2026 (Lei nº 15.270/2025), na forma de global_config.ir_deduction.
 const ir = {
@@ -53,7 +59,7 @@ const ir = {
     { min: 3751.06, max: 4664.68, rate: 0.225, deduction: 675.49 },
     { min: 4664.69, max: null, rate: 0.275, deduction: 908.73 },
   ],
-  payroll: { reductionApplicable: true, reduction: {
+  payroll: { simplifiedDeduction: 607.20, reductionApplicable: true, reduction: {
     status: 'verified', exemptIncome: 5000, partialIncome: 7350, maxReduction: 312.89, intercept: 978.62, slope: 0.133145,
   } },
 };
@@ -149,15 +155,17 @@ try {
   assert.deepEqual([commander.breakdown.proLabore, ...parts(commander), commander.breakdown.pss, commander.breakdown.irrf, commander.netSalary],
     [788.16, 4945.00, 4251.78, 29762.45, 3125.06, 6416.55, 19625.59]);
   await assert.rejects(calculate('Cabo', { militaryFunction: 'batalhao_centro' }), /não se aplica/);
-  await assert.rejects(calculate('Cabo', { militaryServicePeriods: 10 }), /não disponível/);
-  // 13º e férias somados ao mês; os valores de praças conferem com o simulador de referência.
+  const tenPeriods = await calculate('Cabo', { militaryServicePeriods: 10 });
+  assert.equal(tenPeriods.breakdown.militaryPayrollMemory.serviceTime.periods, 10);
+  await assert.rejects(calculate('Cabo', { militaryServicePeriods: -1 }), /inválida/);
+  // 13º e férias somados ao mês; Entrega 1 aplica desconto simplificado (R$ 607,20) na folha mensal (+R$ 0,72 no Soldado 0a).
   const extra = async (militaryPayMode, more = {}) => {
     const result = await calculate('Soldado', { militaryPayMode, ...more });
     return [result.totalGross, result.netSalary];
   };
-  assert.deepEqual(await extra('natalina_1'), [8244, 6966.78]);
-  assert.deepEqual(await extra('natalina_2'), [11515.78, 7373.51]);
-  assert.deepEqual(await extra('ferias'), [7677.19, 6661.01]);
+  assert.deepEqual(await extra('natalina_1'), [8244, 6967.5]);
+  assert.deepEqual(await extra('natalina_2'), [11515.78, 7374.23]);
+  assert.deepEqual(await extra('ferias'), [7677.19, 6661.73]);
   // Terço abaixo do limite de isenção: sem imposto, mesmo sem dependentes.
   const holiday = await calculate('Subtenente', { militaryServicePeriods: 7, militaryPayMode: 'ferias' });
   assert.deepEqual([holiday.totalGross, holiday.netSalary], [18232.69, 14066.47]);

@@ -63,7 +63,6 @@ test('a folha militar segue as etapas, o resumo e o resultado da folha federal',
     const navigation = () => tree.root.findByType(CalculatorNavigation);
     const goTo = async (step: number) => { await act(async () => navigation().props.onChange(step)); };
     const content = () => tree.root.findByProps({ 'data-calculator-content': true });
-    const selects = () => content().findAllByType('select');
     const button = (name: string) => content().findAllByType('button').find(item => textOf(item) === name || item.props['aria-label'] === name)!;
 
     assert.deepEqual(navigation().props.sections.map((section: { label: string }) => section.label), [
@@ -96,11 +95,15 @@ test('a folha militar segue as etapas, o resumo e o resultado da folha federal',
     assert.equal(latest.effectiveState.military?.functionCode, '');
 
     await goTo(MILITARY_STEP.personalAdvantages);
-    await act(async () => selects()[0].props.onChange({ target: { value: '1' } }));
+    await act(async () => content().findByProps({ id: 'military-service-periods' }).props.onChange({ target: { value: '1' } }));
     await goTo(MILITARY_STEP.notes);
     await act(async () => content().findByType('textarea').props.onChange({ target: { value: 'conferir holerite' } }));
     await goTo(MILITARY_STEP.personalAdvantages);
-    assert.equal(selects()[0].props.value, 1);
+    assert.equal(content().findByProps({ id: 'military-service-periods' }).props.value, 1);
+    // Permite mais de 9 quinquênios sem teto artificial.
+    await act(async () => content().findByProps({ id: 'military-service-periods' }).props.onChange({ target: { value: '10' } }));
+    assert.equal(content().findByProps({ id: 'military-service-periods' }).props.value, 10);
+    await act(async () => content().findByProps({ id: 'military-service-periods' }).props.onChange({ target: { value: '1' } }));
 
     // Accordions estruturados nas etapas Previdência e Imposto de Renda.
     await goTo(MILITARY_STEP.pension);

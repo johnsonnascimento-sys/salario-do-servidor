@@ -416,6 +416,7 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
                 noFunctionCode: effective.career_catalog.no_function_code,
                 noFunctionLabel: effective.career_catalog.no_function_label,
                 cargoLabels: effective.career_catalog.cargo_labels ?? {},
+                ...(effective.career_catalog.rank_versions ? { rankVersions: effective.career_catalog.rank_versions } : {}),
             }
             : undefined,
     };

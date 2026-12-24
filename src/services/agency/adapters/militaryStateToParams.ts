@@ -1,4 +1,5 @@
 import type { CalculatorState, CourtConfig } from '../../../types';
+import type { CareerBlockedRankEntry, CareerRankDenominationEntry } from '../../../types/config';
 import type { MilitaryInputs, MilitaryPayrollRules } from '../../../types/militaryPayroll';
 import { toReferenceMonthIndex } from '../../../utils/referenceDateUtils';
 import { resolveMonth } from '../../config/monthlyRule';
@@ -10,23 +11,55 @@ export interface MilitaryRankGroup {
     cargo: string;
     label: string;
     padroes: [string, number][];
+    padraoMeta?: Record<string, CareerRankDenominationEntry>;
+    blockedRanks?: CareerBlockedRankEntry[];
 }
 
 /** Competência AAAA-MM a partir do mês por extenso e do ano da folha. */
 export const militaryCompetence = (state: Pick<CalculatorState, 'mesRef' | 'anoRef'>) =>
     `${state.anoRef}-${String(toReferenceMonthIndex(state.mesRef)).padStart(2, '0')}`;
 
+/** Resolve denominação, código de padrão e nota normativa pela competência sem alterar a chave interna. */
+export function resolveMilitaryRankPresentation(
+    config: CourtConfig,
+    padraoKey: string,
+    competence?: string,
+): { key: string; label: string; standardCode?: string; note?: string } {
+    if (!competence) return { key: padraoKey, label: padraoKey };
+    const version = resolveMonth(config.careerCatalog?.rankVersions, competence);
+    const meta = version?.padrao_labels?.[padraoKey];
+    if (!meta) return { key: padraoKey, label: padraoKey };
+    return {
+        key: padraoKey,
+        label: meta.label,
+        standardCode: meta.standardCode,
+        ...(meta.note ? { note: meta.note } : {}),
+    };
+}
+
+/** Postos/padrões bloqueados como NC na competência (ex.: PM 39 — Subcomandante PM). */
+export function resolveMilitaryBlockedRanks(config: CourtConfig, competence?: string): CareerBlockedRankEntry[] {
+    if (!competence) return [];
+    return resolveMonth(config.careerCatalog?.rankVersions, competence)?.blocked_ranks ?? [];
+}
+
 /** Cargos e postos do maior para o menor padrão na vigência informada. */
-export function militaryRankGroupsForPeriod(config: CourtConfig, periodo?: number): MilitaryRankGroup[] {
+export function militaryRankGroupsForPeriod(config: CourtConfig, periodo?: number, competence?: string): MilitaryRankGroup[] {
     const salaries = periodo !== undefined ? getPeriodData(periodo, config).salario : (config.bases?.salario ?? {});
+    const rankVersion = competence ? resolveMonth(config.careerCatalog?.rankVersions, competence) : undefined;
     return Object.entries(salaries)
-        .map(([cargo, table]) => ({
-            cargo,
-            label: config.careerCatalog?.cargoLabels?.[cargo] ?? cargo,
-            padroes: Object.entries(table)
-                .map(([name, value]): [string, number] => [name, Number(value)])
-                .sort(([, a], [, b]) => b - a),
-        }))
+        .map(([cargo, table]) => {
+            const blockedRanks = (rankVersion?.blocked_ranks ?? []).filter(item => item.cargo === cargo);
+            return {
+                cargo,
+                label: rankVersion?.cargo_labels?.[cargo] ?? config.careerCatalog?.cargoLabels?.[cargo] ?? cargo,
+                padroes: Object.entries(table)
+                    .map(([name, value]): [string, number] => [name, Number(value)])
+                    .sort(([, a], [, b]) => b - a),
+                ...(rankVersion?.padrao_labels ? { padraoMeta: rankVersion.padrao_labels } : {}),
+                ...(blockedRanks.length ? { blockedRanks } : {}),
+            };
+        })
         .filter(group => group.padroes.length)
         .sort((a, b) => b.padroes[0][1] - a.padroes[0][1]);
 }
@@ -99,10 +132,16 @@ export function mapMilitaryStateToParams(state: CalculatorState, orgSlug: string
         dependents: Math.max(0, Math.floor(Number(state.dependentes) || 0)),
         discounts: Math.max(0, inputs.otherDiscounts ?? 0), otherDeductions: 0,
         rubricasExtras: [], tipoCalculo: 'comum', manualFerias: false, ferias1_3: 0,
-        militaryHazardPay: inputs.hazardPay, militaryMedicalAssistance: inputs.medicalAssistance,
-        militaryServicePeriods: inputs.servicePeriods, militaryServiceOnHazard: inputs.serviceOnHazard,
+        militaryHazardPay: inputs.hazardPay,
+        militaryHazardDegree: inputs.hazardDegree,
+        militaryMedicalAssistance: inputs.medicalAssistance,
+        militaryServicePeriods: inputs.servicePeriods,
+        militaryServiceOnHazard: inputs.serviceOnHazard,
+        militarySixthOnHazard: inputs.serviceSixthOnHazard,
+        militaryProLaboreInPension: inputs.proLaboreInPension,
         militaryFunction: functionAvailable ? inputs.functionCode : undefined,
         militaryPayMode: inputs.payMode,
+        militaryEvents: inputs.events,
         // Quem não tem direito ao extra não o leva ao motor, mesmo que o campo tenha ficado preenchido.
         militaryDutyShifts: rules.duty_shift?.excluded_padroes.includes(state.padrao) ? 0 : inputs.dutyShifts ?? 0,
         militaryDelegatedActivity: rules.delegated_activity?.excluded_padroes.includes(state.padrao) ? 0 : inputs.delegatedActivity ?? 0,
