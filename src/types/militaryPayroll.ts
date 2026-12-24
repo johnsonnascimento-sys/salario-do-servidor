@@ -33,6 +33,22 @@ export interface MilitaryPayrollRules {
         cargos: string[];
         versions: (MilitaryRuleVersion & { functions: { code: string; label: string; rate: number }[] })[];
     };
+    /** 13º: adiantamento sem as parcelas variáveis e acerto com o valor inteiro. */
+    thirteenth?: {
+        label: string;
+        versions: (MilitaryRuleVersion & { advance_rate: number; advance_excludes_hazard: boolean; advance_excludes_pro_labore: boolean })[];
+    };
+    vacation?: { label: string; versions: (MilitaryRuleVersion & { divisor: number; zero_tax_up_to_exempt_income: boolean })[] };
+}
+
+/** O que calcular junto com o mês. */
+export type MilitaryPayMode = 'mensal' | 'natalina_1' | 'natalina_2' | 'ferias';
+
+export interface MilitaryExtraPay {
+    label: string;
+    lines: { label: string; credit?: number; debit?: number }[];
+    notes: string[];
+    source: string;
 }
 
 export interface MilitaryPayrollMemory {
@@ -40,6 +56,7 @@ export interface MilitaryPayrollMemory {
     hazardPay: { label: string; amount: number; source: string };
     pension: { label: string; base: number; rate: number; amount: number; source: string };
     medicalAssistance: { label: string; base: number; rate: number; amount: number; source: string };
+    extra?: MilitaryExtraPay;
     proLabore?: { label: string; functionLabel: string; rate: number; amount: number; source: string };
     serviceTime?: {
         label: string; periods: number; rate: number; base: number; amount: number; hazardInBase: boolean;

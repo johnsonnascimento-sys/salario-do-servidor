@@ -1,3 +1,8 @@
+## PM-SP: 13º e 1/3 de férias (etapa 4) — 24/12/2026
+
+- **Atos normativos:** LC nº 644/1989, art. 1º; Decreto nº 70.310/2025, arts. 1º e 5º; LC nº 1.013/2007, art. 9º; CF, art. 7º, XVII; Lei nº 15.270/2025.
+- Migração `20261224170000_pm_sp_thirteenth_vacation`. Competências a partir de `07/2025`. 13º considera o ano inteiro igual ao mês informado.
+
 ## PM-SP: quinquênio, sexta-parte e pro labore (etapa 3) — 24/12/2026
 
 - **Atos normativos:** LC nº 731/1993, arts. 3º, II e III, e 6º (LC nº 1.197/2013); Constituição do Estado, arts. 115, XVI, e 129; TJ-SP, IRDR 0026477-31.2021.8.26.0000 (**A conferir**: não lido no tribunal nesta etapa).
