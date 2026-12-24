@@ -176,10 +176,36 @@ export interface PensionHistoricalRule {
   configuration: Omit<PrevidenciaComplementarConfig, 'historicalRules'>;
 }
 
+export interface CareerRankDenominationEntry {
+  label: string;
+  standardCode: string;
+  note?: string;
+}
+
+export interface CareerBlockedRankEntry {
+  key: string;
+  cargo: string;
+  label: string;
+  standardCode: string;
+  status: 'NC';
+  reason: string;
+}
+
+export interface CareerRankDenominationVersion {
+  valid_from: string;
+  valid_to: string | null;
+  source: string;
+  cargo_labels?: Record<string, string>;
+  padrao_labels: Record<string, CareerRankDenominationEntry>;
+  blocked_ranks?: CareerBlockedRankEntry[];
+  course_notes?: string[];
+}
+
 export interface CareerCatalogConfig {
   noFunctionCode: string;
   noFunctionLabel: string;
   cargoLabels: Record<string, string>;
+  rankVersions?: CareerRankDenominationVersion[];
 }
 
 export interface AdjustmentScheduleEntry {

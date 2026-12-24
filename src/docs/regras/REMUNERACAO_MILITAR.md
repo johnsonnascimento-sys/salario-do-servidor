@@ -18,20 +18,24 @@ As escolhas militares ficam em `CalculatorState.military`, com padrões vindos d
 
 | Rubrica | Regra | Previdência | IRRF |
 | --- | --- | --- | --- |
-| Padrão | `salary_bases`, ajustado por `adjustment_schedule` | Sim | Sim |
+| Padrão | `salary_bases` (19 chaves preservadas), ajustado por `adjustment_schedule`; denominações resolvidas por competência em `career_catalog.rank_versions` (Cadete 1º CFO = `PM 33`; `PM 39` bloqueado como `NC`; sem promoção automática a Cabo) | Sim | Sim |
 | RETP | `remuneration_model` (`activity_gratification_rate` 1) | Sim | Sim |
-| Pro labore | Percentual do padrão por função (`pro_labore`), só para os cargos listados | Sim | Sim |
-| Insalubridade | Valor fixo de `hazard_pay`; ligada por padrão | Sim | Sim |
-| Quinquênio | 5% por período sobre padrão, RETP e pro labore (`service_time`) | Sim | Sim |
-| Sexta-parte | Um sexto, a partir de 4 quinquênios, sobre padrão, RETP, pro labore, quinquênios e insalubridade | Sim | Sim |
-| Previdência militar | Alíquota única de `pension`, sem teto, sobre o total | — | Deduz |
-| CBPM | Alíquota de `medical_assistance` sobre o total; ligada por padrão | — | Não deduz |
+| Pro labore | Percentual do padrão por função (`pro_labore`, art. 6º da LC nº 731/1993), só para os cargos listados | Condicional (`proLaboreInPension`) | Sim |
+| Insalubridade | Valor fixo de `hazard_pay` (ausência ou graus mínimo R$ 196,38, médio R$ 392,81 e máximo R$ 785,67) | Sim | Sim |
+| Quinquênio | 5% por período sobre padrão, RETP e pro labore (`service_time`), sem limite artificial (`max_input_periods` removido) | Sim | Sim |
+| Sexta-parte | Um sexto, a partir de 4 quinquênios, com controle explícito e independente (`serviceSixthOnHazard`; Pendência `P-01` em conferência) | Sim | Sim |
+| Previdência militar | Alíquota única de `pension`, sem teto, sobre base independente (`bases.spprev`) | — | Deduz |
+| CBPM | Alíquota de `medical_assistance` sobre base independente (`bases.cbpm`); exclui representações não incorporadas (Lei nº 452/1974, art. 31, § 3º) | — | Não deduz |
 
-O IRRF usa a tabela mensal global, o redutor e a dedução por dependente, sem desconto simplificado. Previdência, CBPM e IRRF são arredondados a centavos antes da soma.
+O IRRF mensal compara, **exclusivamente na camada militar** (sem alterar `calculateCareerIncomeTax` compartilhado com os órgãos federais), as deduções legais (previdência militar + dependentes; CBPM não deduz) com o desconto simplificado vigente em `global_config` (R$ 607,20 em 2026), registra ambos e o método vencedor na memória (empate mantém método legal) e aplica a tabela mensal global e o redutor. As parcelas da folha militar usam aritmética decimal exata (`decimalPrecision.ts`, `ROUND_HALF_UP` uma única vez no fechamento, sinal contábil aplicado após o arredondamento).
 
 ## Tempo de serviço
 
-Fontes: LC nº 731/1993, art. 3º, II e III, e art. 6º (redação da LC nº 1.197/2013); Constituição do Estado, arts. 115, XVI, e 129. O quinquênio não entra na própria base. A insalubridade fica fora do quinquênio por padrão (TJ-SP, IRDR 0026477-31.2021.8.26.0000), com opção para quem a recebe no holerite, e entra na sexta-parte como na folha pública, embora a lei não a cite. A Constituição veda limitar o adicional: o máximo de 9 quinquênios é só do formulário. Cada parcela é arredondada uma vez.
+Fontes: LC nº 731/1993, art. 3º, II e III, e art. 6º (redação da LC nº 1.197/2013); Constituição do Estado, arts. 115, XVI, e 129. O quinquênio não entra na própria base e não possui limite máximo legal (`max_input_periods` removido). A insalubridade fica fora do quinquênio por padrão (TJ-SP, IRDR Tema 47 / 0026477-31.2021.8.26.0000), com opção para quem a recebe no holerite (`militaryServiceOnHazard`), e possui controle explícito e independente na sexta-parte (`militarySixthOnHazard`). Enquanto a Pendência `P-01` não for homologada com demonstrativo anonimizado, a configuração ativa mantém a prática da folha pública (`sixth_includes_hazard: true`) e sinaliza a divergência (R$ 1.533,94 vs R$ 1.403,00 no 1º Sargento 20a, diferença líquida de R$ 82,34). A função `resolveRecognizedServiceTime` calcula datas de aquisição de 5 e 20 anos (com interrupções, sem duplicar os 583 dias da pandemia nem gerar atrasados). Cada parcela é arredondada uma vez.
+
+## Contrato de eventos simultâneos (Entrega 1)
+
+Folha mensal, adiantamento/acerto do 13º e terço de férias são representados como eventos identificáveis (`military.events` / `militaryMemory.events`) com ID, exercício, período de referência, data de pagamento, fonte pagadora, parcelas, bases, retenções e vínculos. Na Entrega 1, preserva-se a leitura de `payMode` legado e a reabertura congelada de snapshots salvos sem recálculo automático; o cálculo conjunto e edição independente ficam para a Entrega 4.
 
 ## 13º e férias
 

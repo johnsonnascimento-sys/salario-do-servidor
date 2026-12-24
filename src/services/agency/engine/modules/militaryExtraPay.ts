@@ -1,9 +1,8 @@
 import type { MilitaryExtraPay, MilitaryPayrollRules, MilitaryRuleVersion } from '../../../../types/militaryPayroll';
 import { resolveMonth } from '../../../config/monthlyRule';
+import { centsToCurrency, divDecimal, mulDecimal, roundHalfUpToCents } from '../decimalPrecision';
 import { buildIncomeTaxCalculationMemory, calculateCareerIncomeTax } from '../payrollIncomeTax';
 import type { IAgencyCalculationParams } from '../types';
-
-const toCents = (value: number) => Math.round((value + Number.EPSILON) * 100);
 
 export function requireRule<T extends MilitaryRuleVersion>(versions: T[] | undefined, competence: string, label: string): T {
     const rule = resolveMonth(versions, competence);
@@ -32,11 +31,12 @@ export function calculateMilitaryExtraPay(params: IAgencyCalculationParams, rule
     if (mode === 'ferias') {
         if (!rules.vacation) throw new Error('1/3 de férias não disponível para esta folha.');
         const rule = requireRule(rules.vacation.versions, competence, rules.vacation.label);
-        const third = Math.round(base.grossCents / rule.divisor) / 100;
+        const thirdCents = roundHalfUpToCents(divDecimal(divDecimal(base.grossCents, 100), rule.divisor));
+        const third = centsToCurrency(thirdCents);
         const exemptIncome = params.agencyConfig?.historico_ir_metadata?.[params.tabelaIR]?.payroll?.reduction?.exemptIncome;
         const exempt = rule.zero_tax_up_to_exempt_income && exemptIncome !== undefined && third <= exemptIncome;
         const taxResult = calculateCareerIncomeTax(params, third, base.dependents);
-        const irrf = exempt ? 0 : toCents(taxResult.amount) / 100;
+        const irrf = exempt ? 0 : centsToCurrency(roundHalfUpToCents(taxResult.amount));
         const incomeTax = buildIncomeTaxCalculationMemory(
             'ferias',
             third,
@@ -60,44 +60,44 @@ export function calculateMilitaryExtraPay(params: IAgencyCalculationParams, rule
     const advanceBaseCents = Math.min(base.grossCents, base.fullCents
         - (rule.advance_excludes_hazard ? base.hazardCents : 0)
         - (rule.advance_excludes_pro_labore ? base.proLaboreCents : 0));
-    // Em centavos inteiros: meio centavo sobe, sem erro de ponto flutuante.
-    const advanceCents = Math.round(advanceBaseCents * rule.advance_rate);
-    const advancePensionCents = toCents(advanceCents / 100 * base.pensionRate);
+    // Em centavos inteiros: ROUND_HALF_UP uma única vez no fechamento, sem erro de ponto flutuante.
+    const advanceCents = roundHalfUpToCents(mulDecimal(divDecimal(advanceBaseCents, 100), rule.advance_rate));
+    const advancePensionCents = roundHalfUpToCents(mulDecimal(divDecimal(advanceCents, 100), base.pensionRate));
     const wholeYear = 'Supõe o ano inteiro igual a este mês.';
 
     if (mode === 'natalina_1') {
         return {
             label: rules.thirteenth.label,
             lines: [
-                { label: '13º, 1ª parte', credit: advanceCents / 100 },
-                { label: 'Previdência militar do 13º', debit: advancePensionCents / 100 },
+                { label: '13º, 1ª parte', credit: centsToCurrency(advanceCents) },
+                { label: 'Previdência militar do 13º', debit: centsToCurrency(advancePensionCents) },
             ],
             notes: [wholeYear, 'Insalubridade e pro labore entram só na 2ª parte. O imposto de renda também.'],
             source: rule.source,
             pension: {
-                base: advanceCents / 100,
+                base: centsToCurrency(advanceCents),
                 rate: base.pensionRate,
-                amount: advancePensionCents / 100,
+                amount: centsToCurrency(advancePensionCents),
                 source: base.pensionSource,
             },
         };
     }
 
-    const pensionCents = toCents(gross * base.pensionRate);
-    const taxResult = calculateCareerIncomeTax(params, gross, pensionCents / 100 + base.dependents);
-    const irrf = toCents(taxResult.amount) / 100;
+    const pensionCents = roundHalfUpToCents(mulDecimal(gross, base.pensionRate));
+    const taxResult = calculateCareerIncomeTax(params, gross, centsToCurrency(pensionCents) + base.dependents);
+    const irrf = centsToCurrency(roundHalfUpToCents(taxResult.amount));
     const incomeTax = buildIncomeTaxCalculationMemory(
         '13',
         gross,
-        { pss: pensionCents / 100, dependentes: base.dependents, total: pensionCents / 100 + base.dependents },
+        { pss: centsToCurrency(pensionCents), dependentes: base.dependents, total: centsToCurrency(pensionCents) + base.dependents },
         taxResult,
     );
     return {
         label: rules.thirteenth.label,
         lines: [
             { label: '13º salário', credit: gross },
-            { label: '1ª parte do 13º, já paga', debit: advanceCents / 100 },
-            { label: 'Previdência militar do 13º', debit: (pensionCents - advancePensionCents) / 100 },
+            { label: '1ª parte do 13º, já paga', debit: centsToCurrency(advanceCents) },
+            { label: 'Previdência militar do 13º', debit: centsToCurrency(pensionCents - advancePensionCents) },
             ...(irrf ? [{ label: 'IRRF do 13º', debit: irrf }] : []),
         ],
         notes: [wholeYear, 'O imposto é calculado à parte, sobre o 13º inteiro. Sem CBPM.'],
@@ -105,9 +105,9 @@ export function calculateMilitaryExtraPay(params: IAgencyCalculationParams, rule
         pension: {
             base: gross,
             rate: base.pensionRate,
-            amount: (pensionCents - advancePensionCents) / 100,
-            advanceAmount: advancePensionCents / 100,
-            totalAmount: pensionCents / 100,
+            amount: centsToCurrency(pensionCents - advancePensionCents),
+            advanceAmount: centsToCurrency(advancePensionCents),
+            totalAmount: centsToCurrency(pensionCents),
             source: base.pensionSource,
         },
         incomeTax,

@@ -4,6 +4,7 @@ import type { PayslipResultRow } from '../../../types/user';
 import { getPayslipById } from '../../../services/user/payslipService';
 import { hydrateCalculatorState } from '../../../utils/calculatorState';
 import { clearLegacyCalculatorStorage } from '../../../utils/privateSessionStorage';
+import { extractSavedMilitarySnapshotView, type SavedMilitarySnapshotView } from '../../../utils/militarySnapshot';
 import type { CalculatorRestoreSnapshot, CalculatorRestoreSource } from '../../../types/calculatorRestore';
 
 interface UseCalculatorRestoreArgs {
@@ -12,6 +13,7 @@ interface UseCalculatorRestoreArgs {
   startBlank: boolean;
   restoreSnapshot?: CalculatorRestoreSnapshot;
   setState: Dispatch<SetStateAction<CalculatorState>>;
+  onFrozenMilitarySnapshot?: (view: SavedMilitarySnapshotView | null) => void;
 }
 
 export function useCalculatorRestore({
@@ -20,6 +22,7 @@ export function useCalculatorRestore({
   startBlank,
   restoreSnapshot,
   setState,
+  onFrozenMilitarySnapshot,
 }: UseCalculatorRestoreArgs) {
   const lastRestoreSourceRef = useRef('');
   const [formKey, setFormKey] = useState(0);
@@ -42,10 +45,21 @@ export function useCalculatorRestore({
         ? `${restoreKind}:${locationKey}`
         : restoreKind;
 
-    const applyHydratedState = (snapshot: unknown, savedRows: PayslipResultRow[] = []) => {
+    const applyHydratedState = (
+      snapshot: unknown,
+      savedRows: PayslipResultRow[] = [],
+      savedTotals?: { liquido?: number; totalBruto?: number; totalDescontos?: number },
+    ) => {
       if (!active || !snapshot) return;
       const hydrated = hydrateCalculatorState(snapshot, savedRows);
-      setState(hydrated);
+      if (hydrated.military && savedRows.length > 0 && onFrozenMilitarySnapshot) {
+        const frozen = extractSavedMilitarySnapshotView(snapshot, savedRows, savedTotals);
+        onFrozenMilitarySnapshot(frozen);
+        setState(frozen.state);
+      } else {
+        onFrozenMilitarySnapshot?.(null);
+        setState(hydrated);
+      }
       setFormKey((prev) => prev + 1);
       setRestoreReady(true);
       lastRestoreSourceRef.current = restoreSource;
@@ -61,6 +75,7 @@ export function useCalculatorRestore({
 
     if (startBlank) {
       clearLegacyCalculatorStorage();
+      onFrozenMilitarySnapshot?.(null);
       setState(hydrateCalculatorState(INITIAL_STATE));
       setFormKey((prev) => prev + 1);
       setRestoreReady(true);
@@ -72,7 +87,11 @@ export function useCalculatorRestore({
           if (!payslip?.calculator_state) {
             throw new Error('Holerite não encontrado ou indisponível para edição.');
           }
-          applyHydratedState(payslip.calculator_state, payslip.result_rows || []);
+          applyHydratedState(payslip.calculator_state, payslip.result_rows || [], {
+            liquido: payslip.liquido,
+            totalBruto: payslip.total_bruto,
+            totalDescontos: payslip.total_descontos,
+          });
         })
         .catch((error) => {
           if (active) {
@@ -80,7 +99,7 @@ export function useCalculatorRestore({
           }
         });
     } else if (restoreSnapshot?.calculatorState) {
-      applyHydratedState(restoreSnapshot.calculatorState);
+      applyHydratedState(restoreSnapshot.calculatorState, restoreSnapshot.resultRows || [], restoreSnapshot.savedTotals);
     } else {
       clearLegacyCalculatorStorage();
       setRestoreReady(true);

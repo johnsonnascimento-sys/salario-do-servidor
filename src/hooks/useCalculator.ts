@@ -21,6 +21,7 @@ import { withMilitaryDefaults } from '../services/agency/adapters/militaryStateT
 import { INITIAL_STATE } from '../types';
 import { CalculatorNavigationState } from '../types/calculatorRestore';
 import { buildCalculatorSnapshot, hydrateCalculatorState, PERSISTED_CALCULATED_INPUT_KEYS } from '../utils/calculatorState';
+import type { SavedMilitarySnapshotView } from '../utils/militarySnapshot';
 import { clearLegacyCalculatorStorage } from '../utils/privateSessionStorage';
 
 export const useCalculator = () => {
@@ -40,18 +41,29 @@ export const useCalculator = () => {
     const [savingPayslip, setSavingPayslip] = useState(false);
     const [loggedUserName, setLoggedUserName] = useState('');
     const [exportError, setExportError] = useState<string | null>(null);
+    const [frozenMilitarySnapshot, setFrozenMilitarySnapshot] = useState<SavedMilitarySnapshotView | null>(null);
 
     const {
         state: formState,
         setState,
-        update,
-        updateMany,
+        update: rawUpdate,
+        updateMany: rawUpdateMany,
         updateSubstDays,
         addRubrica,
         removeRubrica,
         updateRubrica,
         handleTipoCalculoChange
     } = useCalculatorState();
+
+    const update = useCallback((field: Parameters<typeof rawUpdate>[0], value: Parameters<typeof rawUpdate>[1]) => {
+        setFrozenMilitarySnapshot(null);
+        rawUpdate(field, value);
+    }, [rawUpdate]);
+
+    const updateMany = useCallback((patch: Parameters<typeof rawUpdateMany>[0]) => {
+        setFrozenMilitarySnapshot(null);
+        rawUpdateMany(patch);
+    }, [rawUpdateMany]);
 
     const {
         agency,
@@ -76,12 +88,22 @@ export const useCalculator = () => {
         handleDonationComplete: handleDonationCompleteBase
     } = useCalculatorExport();
 
-    const { effectiveState: resolvedState, calculatedState, resultRows, dailiesResultRows, calculationStatus, calculationError, calculationPending, pensionContexts } = useCalculatorResults(
+    const { effectiveState: liveResolvedState, calculatedState: liveCalculatedState, resultRows: liveResultRows, dailiesResultRows, calculationStatus: liveCalculationStatus, calculationError: liveCalculationError, calculationPending, pensionContexts } = useCalculatorResults(
         state,
         agencyService,
         courtConfig,
         agency
     );
+    const isFrozenMilitary = Boolean(frozenMilitarySnapshot && state.military && courtConfig?.militaryPayroll);
+    const calculationStatus = isFrozenMilitary ? 'ready' : liveCalculationStatus;
+    const calculationError = isFrozenMilitary ? null : liveCalculationError;
+    const resultRows = isFrozenMilitary ? frozenMilitarySnapshot!.resultRows : liveResultRows;
+    const calculatedState = isFrozenMilitary
+        ? { ...liveCalculatedState, ...frozenMilitarySnapshot!.totals, militaryMemory: frozenMilitarySnapshot!.state.militaryMemory, incomeTaxMemory: frozenMilitarySnapshot!.state.incomeTaxMemory }
+        : liveCalculatedState;
+    const resolvedState = isFrozenMilitary
+        ? { ...liveResolvedState, ...frozenMilitarySnapshot!.totals, militaryMemory: frozenMilitarySnapshot!.state.militaryMemory ?? liveResolvedState.militaryMemory, incomeTaxMemory: frozenMilitarySnapshot!.state.incomeTaxMemory ?? liveResolvedState.incomeTaxMemory }
+        : liveResolvedState;
     const calculationReady = calculationStatus === 'ready' && !loadingAgency && !loadingConfig && !configError && !agencyError;
     const isCeilingEstimate = calculationReady && Boolean(calculatedState.abateTetoMemory?.substitutionEstimate);
     const canSaveOrExport = calculationReady && !isCeilingEstimate;
@@ -259,5 +281,6 @@ export const useCalculator = () => {
         savingPayslip,
         isUserAuthenticated: Boolean(user),
         loggedUserName,
+        setFrozenMilitarySnapshot,
     };
 };

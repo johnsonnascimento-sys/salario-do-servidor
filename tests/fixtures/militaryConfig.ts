@@ -8,6 +8,17 @@ export function militaryEffectiveConfig(read: (path: string) => string) {
     for (const name of ['20261224160000_pm_sp_service_time_pro_labore', '20261224170000_pm_sp_thirteenth_vacation', '20261224180000_pm_sp_extra_duty']) {
         Object.assign(power.military_payroll_rules, JSON.parse(sql(name).match(/\$json\$([\s\S]*?)\$json\$::jsonb/)![1]));
     }
+    // Entrega 1: graus de insalubridade, remoção do limite artificial de quinquênios,
+    // premissa contributiva condicional do pro labore e denominações por competência.
+    const entrega1Sql = sql('20261224210000_pm_sp_entrega1_monthly_rules');
+    const hazardPatch = JSON.parse(entrega1Sql.match(/\$hazard\$([\s\S]*?)\$hazard\$::jsonb/)![1]);
+    const ranksPatch = JSON.parse(entrega1Sql.match(/\$ranks\$([\s\S]*?)\$ranks\$::jsonb/)![1]);
+    Object.assign(power.military_payroll_rules.hazard_pay.versions[0], hazardPatch);
+    power.military_payroll_rules.service_time.max_input_periods = null;
+    power.military_payroll_rules.service_time.versions[0].sixth_includes_hazard_pending = 'P-01';
+    power.military_payroll_rules.pro_labore.pension_contribution_default = true;
+    Object.assign(power.career_catalog, ranksPatch);
+
     const sheet = JSON.parse(read('supabase/catalogs/estadual/pm-sp.json'));
     return {
         ...power, org_slug: sheet.org_slug, org_name: sheet.org_name, power_name: sheet.power_name,
@@ -25,7 +36,7 @@ export function militaryEffectiveConfig(read: (path: string) => string) {
                 { min: 3751.06, max: 4664.68, rate: 0.225, deduction: 675.49 },
                 { min: 4664.69, max: null, rate: 0.275, deduction: 908.73 },
             ],
-            payroll: { reductionApplicable: true, reduction: {
+            payroll: { simplifiedDeduction: 607.20, reductionApplicable: true, reduction: {
                 status: 'verified', exemptIncome: 5000, partialIncome: 7350, maxReduction: 312.89, intercept: 978.62, slope: 0.133145,
             } },
         } },

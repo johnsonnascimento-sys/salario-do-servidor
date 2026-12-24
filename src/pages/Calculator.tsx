@@ -50,7 +50,7 @@ export default function Calculator() {
         donationModalOpen, setDonationModalOpen, handleDonationComplete,
         initiateExportPDF, initiateExportExcel, navigate, pendingExportType,
         addRubrica, removeRubrica, updateRubrica, setState, agencyName, activeHub,
-        configError, unavailableStatus, saveCurrentPayslip, savingPayslip,
+        configError, unavailableStatus, saveCurrentPayslip, savingPayslip, setFrozenMilitarySnapshot,
     } = useCalculator();
 
     const location = useLocation();
@@ -60,7 +60,7 @@ export default function Calculator() {
     const restoreSnapshot = navigationState?.restoreSnapshot;
     const preserveRestoredGlobals = Boolean(editPayslipId || restoreSnapshot?.calculatorState);
     const { formKey, restoreReady, restoreError, markCleared } = useCalculatorRestore({
-        editPayslipId, locationKey: location.key, startBlank, restoreSnapshot, setState,
+        editPayslipId, locationKey: location.key, startBlank, restoreSnapshot, setState, onFrozenMilitarySnapshot: setFrozenMilitarySnapshot,
     });
 
     const [saveFeedback, setSaveFeedback] = useState('');

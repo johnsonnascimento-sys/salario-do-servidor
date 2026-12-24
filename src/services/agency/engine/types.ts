@@ -9,7 +9,7 @@ import type { NightShiftEntry } from '../../../types/nightShift';
 import type { HealthPlanInput } from '../../../types/healthPlan';
 import type { HousingAllowanceInput } from '../../../types/housingAllowance';
 import type { DiariasAutoridadeAssistida } from '../../../types/orgCapabilities';
-import type { MilitaryManualRubric } from '../../../types/militaryPayroll';
+import type { MilitaryHazardDegree, MilitaryManualRubric, MilitaryPayrollEventInput } from '../../../types/militaryPayroll';
 /**
  * Interface de Parametros de Calculo da Agencia
  *
@@ -26,13 +26,17 @@ export interface IAgencyCalculationParams extends ICalculationParams {
     nightShiftEntries?: NightShiftEntry[];
     /** Folha de militar estadual; ausente usa o padrão da regra. */
     militaryHazardPay?: boolean;
+    militaryHazardDegree?: MilitaryHazardDegree;
     militaryMedicalAssistance?: boolean;
     /** Quinquênios completos, opção de incluir a insalubridade na base e código da função pro labore. */
     militaryServicePeriods?: number;
     militaryServiceOnHazard?: boolean;
+    militarySixthOnHazard?: boolean;
+    militaryProLaboreInPension?: boolean;
     militaryFunction?: string;
     /** 13º ou férias pagos junto com o mês. */
     militaryPayMode?: 'mensal' | 'natalina_1' | 'natalina_2' | 'ferias';
+    militaryEvents?: MilitaryPayrollEventInput[];
     /** Extras do mês: turnos de jornada extra, total da Atividade Delegada e diárias de alimentação. */
     militaryDutyShifts?: number;
     militaryDelegatedActivity?: number;

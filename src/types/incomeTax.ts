@@ -5,6 +5,10 @@ export interface IncomeTaxDeductionBreakdown {
   dependentes?: number;
   retroativos?: number;
   descontoSimplificado?: boolean;
+  deducoesLegais?: number;
+  descontoSimplificadoValor?: number;
+  metodoAplicado?: 'legal' | 'simplificado';
+  empateDeducoes?: boolean;
   total: number;
 }
 

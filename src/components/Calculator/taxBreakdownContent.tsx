@@ -134,6 +134,12 @@ export const IncomeTaxCalculationMemoryBlock: React.FC<{
             </dd>
           </div>
         ))}
+        {memory.deducoes.deducoesLegais !== undefined && memory.deducoes.descontoSimplificadoValor !== undefined && (
+          <p className="text-neutral-600 dark:text-neutral-400">
+            Comparativo: legais {formatCurrency(memory.deducoes.deducoesLegais)} vs simplificado {formatCurrency(memory.deducoes.descontoSimplificadoValor)}
+            {' '}({memory.deducoes.empateDeducoes ? 'empate, mantido método legal' : `venceu ${memory.deducoes.metodoAplicado === 'simplificado' ? 'simplificado' : 'legal'}`}).
+          </p>
+        )}
         <div className="flex flex-wrap justify-between gap-2 border-t border-neutral-200 pt-1 font-medium text-neutral-800 dark:border-neutral-700 dark:text-neutral-200">
           <dt>Base de cálculo</dt>
           <dd className="whitespace-nowrap font-mono font-semibold tabular-nums">{formatCurrency(memory.baseCalculo)}</dd>

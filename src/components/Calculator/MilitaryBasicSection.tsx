@@ -36,12 +36,16 @@ export const MilitaryBasicSection: React.FC<MilitaryBasicSectionProps> = ({
     const inputs = state.military!;
     const memory = calculationReady ? state.militaryMemory : undefined;
     const { periodo } = resolveMilitaryReferences(courtConfig, competence);
-    const groups = militaryRankGroupsForPeriod(courtConfig, periodo);
+    const groups = militaryRankGroupsForPeriod(courtConfig, periodo, competence);
     const currentGroup = groups.find(group => group.cargo === state.cargo) ?? groups[0];
     const currentPadrao = currentGroup?.padroes.find(([name]) => name === state.padrao) ?? currentGroup?.padroes[currentGroup.padroes.length - 1];
     const currentSalary = currentPadrao?.[1] ?? 0;
+    const currentPadraoMeta = currentPadrao ? currentGroup?.padraoMeta?.[currentPadrao[0]] : undefined;
+    const rankVersion = resolveMonth<NonNullable<NonNullable<CourtConfig['careerCatalog']>['rankVersions']>[number]>(courtConfig.careerCatalog?.rankVersions, competence);
     const functions = militaryFunctions(rules, state.cargo, competence);
     const proLaboreRule = resolveMonth(rules.pro_labore?.versions, competence);
+    const selectedFunction = functions.some(item => item.code === inputs.functionCode) ? inputs.functionCode : '';
+    const proLaboreInPension = inputs.proLaboreInPension ?? rules.pro_labore?.pension_contribution_default ?? true;
     const scheduleEntry = (courtConfig.adjustment_schedule ?? []).find(entry => entry.period === periodo);
     const scheduleSource = isOfficialLink(scheduleEntry?.status_source) ? scheduleEntry.status_source : undefined;
 
@@ -114,8 +118,17 @@ export const MilitaryBasicSection: React.FC<MilitaryBasicSectionProps> = ({
                         value={currentPadrao?.[0] ?? state.padrao}
                         onChange={event => updateMany({ cargo: currentGroup?.cargo ?? state.cargo, padrao: event.target.value })}
                     >
-                        {(currentGroup?.padroes ?? []).map(([name, value]) => (
-                            <option key={name} value={name}>{name} - {formatCurrency(value)}</option>
+                        {(currentGroup?.padroes ?? []).map(([name, value]) => {
+                            const meta = currentGroup?.padraoMeta?.[name];
+                            const display = meta ? `${meta.label} (${meta.standardCode})` : name;
+                            return (
+                                <option key={name} value={name}>{display} - {formatCurrency(value)}</option>
+                            );
+                        })}
+                        {(currentGroup?.blockedRanks ?? []).map(blocked => (
+                            <option key={blocked.standardCode} value={blocked.key} disabled>
+                                {blocked.label} ({blocked.standardCode}) — indisponível ({blocked.status})
+                            </option>
                         ))}
                     </select>
                 </label>
@@ -129,7 +142,7 @@ export const MilitaryBasicSection: React.FC<MilitaryBasicSectionProps> = ({
                             id="military-pro-labore"
                             aria-label="Função de direção ou comando"
                             className={styles.input}
-                            value={functions.some(item => item.code === inputs.functionCode) ? inputs.functionCode : ''}
+                            value={selectedFunction}
                             onChange={event => onChangeInputs({ functionCode: event.target.value })}
                         >
                             <option value="">Sem pro labore</option>
@@ -149,6 +162,27 @@ export const MilitaryBasicSection: React.FC<MilitaryBasicSectionProps> = ({
                     )}
                 </div>
             </div>
+
+            {currentPadraoMeta?.note && (
+                <p className="mt-2 text-body-xs text-neutral-600 dark:text-neutral-400">{currentPadraoMeta.note}</p>
+            )}
+            {selectedFunction && (
+                <label className={`${styles.checkboxLabel} mt-3`}>
+                    <input
+                        id="military-pro-labore-in-pension"
+                        type="checkbox"
+                        className={styles.checkbox}
+                        checked={proLaboreInPension}
+                        onChange={event => onChangeInputs({ proLaboreInPension: event.target.checked })}
+                    />
+                    <span>Incluir pro labore na base da {rules.pension.label} (premissa condicional)</span>
+                </label>
+            )}
+            {rankVersion?.course_notes && rankVersion.course_notes.length > 0 && (
+                <p className="mt-2 text-body-xs text-neutral-500 dark:text-neutral-400">
+                    {rankVersion.course_notes.join(' ')}
+                </p>
+            )}
 
             {memory && (
                 <div className="mt-2">
