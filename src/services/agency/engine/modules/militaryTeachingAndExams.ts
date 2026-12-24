@@ -131,6 +131,14 @@ export function calculateMilitaryTeachingAndExams(
         );
     }
 
+    if (cls.some(item => item.spprevIncluded === undefined)) {
+        pendingItems.push({
+            code: 'AULAS_SPPREV',
+            rubric: 'Aulas em cursos da PM',
+            message: 'A SPPREV foi descontada por padrão; a incidência sobre aulas é controvertida e precisa ser conferida.',
+        });
+    }
+
     // --- 2. Bancas e Comissões Examinadoras (Pendência P-04) ---
     const slotRegistry = new Map<string, string>();
     const assertNoDuplicateSlot = (

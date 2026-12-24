@@ -125,9 +125,6 @@ export function calculateDelegatedActivity(
             if (amount > 0 && monthlyHours <= 0) {
                 addPending(duty, `${config.label} (${municipality}): horas do mês não informadas, limites não conferidos.`);
             }
-            if (withheld > amount) {
-                throw new Error(`${config.label} (${municipality}): o IR retido não pode superar o valor recebido.`);
-            }
             totalMonthlyHours += monthlyHours;
             const itemCents = roundHalfUpToCents(amount);
             totalCreditCents = sumClosedCents([totalCreditCents, itemCents]);
@@ -146,6 +143,13 @@ export function calculateDelegatedActivity(
             });
         }
     }
+
+    // Vale para os dois modos: cada item do resumo corresponde a um convênio, na mesma ordem.
+    agreements.forEach((item, index) => {
+        if (roundHalfUpToCents(Math.max(0, Number(item.withheldIncomeTax ?? 0))) > roundHalfUpToCents(summaryItems[index].credit)) {
+            throw new Error(`${config.label} (${summaryItems[index].municipality}): o IR retido não pode superar o valor recebido.`);
+        }
+    });
 
     if (totalMonthlyHours > maxMonthly) {
         throw new Error(

@@ -75,6 +75,21 @@ async function main() {
     assert.equal(Math.round((delegated.netSalary - base.netSalary) * 100) / 100, 1850);
     assert.match(warnings(delegated), /IRRF não é apurado/);
 
+    // IR retido não supera o crédito, também na tabela da Capital.
+    await assert.rejects(calc('Soldado', { militaryDelegatedAgreements: [{ municipality: 'SP', municipalityCode: '3550308', mode: 'capital_sp', capitalHours: { comum: 1 }, withheldIncomeTax: 100000 }] }), /não pode superar/);
+
+    // Dado ou incidência não confirmados viram ressalva.
+    assert.match(warnings(await calc('Soldado', { militaryTeachingClasses: [{ id: 'a', date: '2026-12-01', courseName: 'c', level: 'csp', hours: 2, designationAct: 'ato' }] })), /controvertida/);
+    assert.match(warnings(await calc('Soldado', { militaryFoodAllowanceDays: 10 })), /falta a retribuição/);
+
+    // Turno de outro mês não discrimina os totais desta folha.
+    const shifts = (date: string) => calc('Soldado', {
+        militaryDutyShifts: 1, militaryFoodAllowanceDays: 1, militaryFoodAllowancePriorMonthGross: 5000,
+        militaryShiftRecords: [{ id: 't1', kind: 'dejem', date, shift: 'manha' }, { id: 't2', kind: 'auxilio_alimentacao', date, shift: 'tarde' }],
+    });
+    assert.doesNotMatch(warnings(await shifts('2026-12-02')), /totais agregados/);
+    assert.match(warnings(await shifts('2025-01-02')), /totais agregados/);
+
     // O evento da folha mensal inclui os extras.
     for (const result of [delegated, await calc('Soldado', { militaryDutyShifts: 10 })]) {
         assert.equal(result.breakdown.militaryPayrollMemory.events[0].netAmount, result.netSalary);

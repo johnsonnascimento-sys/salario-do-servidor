@@ -193,6 +193,7 @@ export function calculateMilitaryExtraDuty(
             duty.notes.push(
                 `${config.label}: elegibilidade pendente — informe a retribuição global do mês anterior (limite de ${rule.income_limit_ufesp} UFESPs = R$ ${centsToCurrency(limitCents).toFixed(2).replace('.', ',')}). O valor não é estimado pela folha atual.`,
             );
+            addPending(duty, `${config.label}: não incluído, falta a retribuição global do mês anterior.`);
         } else {
             const priorCents = roundHalfUpToCents(priorGross);
             if (priorCents <= limitCents) {
@@ -301,6 +302,7 @@ export function calculateMilitaryExtraDuty(
         mealTotalShifts,
         foodAllowanceDays,
         travelDailiesCount,
+        competences: [competence, params.militaryDutyServiceCompetence ?? competence],
     });
     duty.shiftConflicts = conflictCheck;
     for (const msg of conflictCheck.messages) {

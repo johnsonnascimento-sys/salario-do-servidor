@@ -74,7 +74,7 @@ Fontes: LC nº 1.227/2013, arts. 1º a 4º (art. 3º com a redação da Lei nº 
 
 ## Ressalvas do líquido
 
-Quando uma incidência ou um dado não está confirmado, o valor entra no cálculo e a folha é marcada como **Líquido não definitivo** (`pendingWarnings`), na tela, na memória e nas exportações: bancas e comissões, gratificação municipal, CBPM e teto da BR, premissa de SPPREV não informada, IRRF da Atividade Delegada, horas não informadas, UFESP a conferir, período parcial de representação e turnos sem discriminação.
+Quando uma incidência ou um dado não está confirmado, o valor entra no cálculo e a folha é marcada como **Líquido não definitivo** (`pendingWarnings`), na tela, na memória e nas exportações: bancas e comissões, gratificação municipal, CBPM e teto da BR, premissa de SPPREV não informada, IRRF da Atividade Delegada, horas não informadas, UFESP a conferir ou informada pelo usuário, SPPREV das aulas, auxílio-alimentação sem renda anterior, período parcial de representação e turnos sem discriminação.
 
 Outras travas: representação fora do período informado é recusada; GRI apurada pela tabela paga a fração dos décimos (o valor informado já é a parcela incorporada); cessação da compensação orgânica exige o início do ciclo seguinte; limites da BR valem para a soma das cotas do bimestre e do ano; banca e comissão exigem identificador da designação. A Atividade Delegada aceita o IR retido pelo município como desconto informado, sem apurar IRRF na folha estadual.
 

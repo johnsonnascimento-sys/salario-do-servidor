@@ -161,7 +161,7 @@ export const MilitaryAviationCard: React.FC<Props> = ({ rules, inputs, competenc
                         <label className="block">
                             <span className={styles.label}>Início do ciclo seguinte (AAAA-MM)</span>
                             <input
-                                type="text"
+                                type="month"
                                 className={styles.input}
                                 value={current.nextCycleStart ?? ''}
                                 onChange={ev => patch({ nextCycleStart: ev.target.value })}
