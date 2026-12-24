@@ -1,3 +1,8 @@
+## PM-SP: folha mensal no motor (etapa 2) — 24/12/2026
+
+- **Atos normativos:** Lei nº 13.954/2019 (alíquota de 10,5%, **A conferir**), Lei nº 452/1974 e LC nº 1.013/2007 (CBPM, 2%), LC nº 432/1985 (insalubridade; valor da folha pública, **A conferir**) e Lei nº 15.270/2025 (redutor do IRRF).
+- Migração `20261224150000_pm_sp_military_payroll_rules` e módulo `militaryPayroll`: padrão, RETP, insalubridade, previdência, CBPM e IRRF a partir de `07/2025`. A tela ainda não existe; o órgão segue em preparação.
+
 ## PM-SP: catálogo, padrões e subteto (etapa 1) — 24/12/2026
 
 - **Atos normativos:** LC nº 1.425/2025 (Anexo IX), Lei nº 18.441/2026 (Anexo III), LC nº 731/1993 (RETP) e Leis nº 18.152 e 18.385/2025 (subsídio do Governador).

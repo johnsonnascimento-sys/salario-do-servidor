@@ -410,6 +410,7 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
                 configuration: mapComplementaryConfig(rule.configuration),
             })),
         } : undefined,
+        militaryPayroll: effective.military_payroll_rules,
         careerCatalog: effective.career_catalog
             ? {
                 noFunctionCode: effective.career_catalog.no_function_code,

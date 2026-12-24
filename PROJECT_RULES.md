@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 23/12/2026 21:50
+Atualizado em: 24/12/2026 01:50
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -72,6 +72,7 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 
 | Módulo | Leitura obrigatória quando a tarefa afetar |
 | --- | --- |
+| [Remuneração de militar estadual](src/docs/regras/REMUNERACAO_MILITAR.md) | Folha militar estadual: padrão, RETP, insalubridade, previdência, CBPM e IRRF. |
 | [Vantagens pessoais](src/docs/regras/VANTAGENS_PESSOAIS.md) | Cards VPNI/ATS e cálculo do ATS. |
 | [Rubricas manuais](src/docs/regras/RUBRICAS_MANUAIS.md) | Campos, incidências, resumos e créditos/descontos manuais. |
 | [Previdência](src/docs/regras/PREVIDENCIA.md) | PSS, Funpresp, catálogo previdenciário e competências originais. |

@@ -1,6 +1,6 @@
 # Plano: Polícia Militar do Estado de São Paulo (PM-SP)
 
-Data: 24/12/2026. Estado: etapa 1 feita (catálogo, padrões e subteto); falta o holerite real. Regras comuns em [PROJECT_RULES.md](../../PROJECT_RULES.md).
+Data: 24/12/2026. Estado: etapa 2 feita no motor (folha mensal); falta a tela e o holerite real. Regras comuns em [PROJECT_RULES.md](../../PROJECT_RULES.md).
 
 ## 1. Fontes
 
@@ -108,6 +108,8 @@ UFESP: R$ 38,42 em 2026 (fonte secundária) e R$ 40,07 em 2027. O IRRF do PM nã
 
 Caso de conferência (Aluno-Soldado, 12/2026, sem dependentes, com CBPM), reproduzido no simulador e recalculado: rendimentos 5.482,51; previdência 575,66; CBPM 109,65; IRRF 192,00; líquido **4.605,20**.
 
+Na etapa 2, o motor bateu ao centavo com o simulador em 28 casos: as sete graduações de praças, com zero e um dependente, em 03/2026 e 12/2026. Isso confere a fórmula, não a folha real. Oficiais e cadetes não estão no simulador.
+
 ## 6. Decisões
 
 As propostas sobre alíquota, base da previdência, insalubridade e escopo foram aprovadas em 24/12/2026. A alíquota e a base continuam **A conferir** até a validação com holerite.
@@ -147,6 +149,7 @@ Cada módulo novo precisa de registro em `src/docs/modulos`, página de regra in
 | 0. Fontes | Ler as normas pendentes da seção 1; cadastrar em **Normas e vigências**; obter ao menos um holerite real anonimizado | Decisões da seção 6 fechadas |
 | 1. Catálogo e configuração | Ficha, migration do poder `MILITAR_SP`, padrões e subteto | `catalog:validate`, `test:org-catalog` |
 | 2. Remuneração básica | Padrão, RETP, insalubridade, previdência, CBPM, IRRF | Caso de 4.605,20 e um por graduação |
+| 2b. Tela | Formulário e holerite da folha militar, sem os campos federais | Conferência visual no computador e no celular |
 | 3. Tempo de serviço | Quinquênio, sexta-parte, pro labore | Testes de base e de 20 anos |
 | 4. 13º e férias | Parcelas e incidências | Testes das duas parcelas e do terço |
 | 5. Extras | DEJEM, Atividade Delegada, diária | Limites mensais e não incidência |
