@@ -1,6 +1,6 @@
 # Plano: Polícia Militar do Estado de São Paulo (PM-SP)
 
-Data: 24/12/2026. Estado: etapa 2 feita no motor (folha mensal); falta a tela e o holerite real. Regras comuns em [PROJECT_RULES.md](../../PROJECT_RULES.md).
+Data: 24/12/2026. Estado: etapas 2 e 2b feitas (folha mensal no motor e na tela); falta o holerite real. Regras comuns em [PROJECT_RULES.md](../../PROJECT_RULES.md).
 
 ## 1. Fontes
 

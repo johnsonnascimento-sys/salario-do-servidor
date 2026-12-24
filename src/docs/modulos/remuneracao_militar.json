@@ -3,7 +3,8 @@
   "presets": [],
   "steps": [],
   "card": {
-    "notApplicable": "A tela da folha militar ainda não existe; o órgão está em preparação e o simulador não carrega."
+    "files": ["src/components/Calculator/MilitaryCalculator.tsx"],
+    "entry": "src/pages/Calculator.tsx"
   },
   "engine": {
     "files": ["src/services/agency/engine/modules/militaryPayroll.ts"],
@@ -16,8 +17,8 @@
       "supabase/migrations/20261224150000_pm_sp_military_payroll_rules.sql"
     ]
   },
-  "state": ["src/services/agency/engine/types.ts"],
-  "result": ["src/services/agency/engine/modules/militaryPayroll.ts"],
+  "state": ["src/components/Calculator/MilitaryCalculator.tsx", "src/services/agency/engine/types.ts"],
+  "result": ["src/components/Calculator/MilitaryCalculator.tsx"],
   "rule": "src/docs/regras/REMUNERACAO_MILITAR.md",
   "tests": ["scripts/test-pm-sp-config.mjs"]
 }

@@ -6,6 +6,10 @@ Regras comuns em [PROJECT_RULES.md](../../../PROJECT_RULES.md). Levantamento e f
 
 A folha militar é usada quando a configuração efetiva tem `military_payroll_rules` (camada `power_config`). Nenhuma regra depende do `org_slug`. As regras federais (PSS, Funpresp, benefícios, FC/CJ, AQ) não entram nesse cálculo.
 
+## Tela
+
+Com `military_payroll_rules`, a rota do simulador mostra a tela militar no lugar do formulário federal. A competência define sozinha a tabela de padrões e a de IR. Os postos aparecem do maior para o menor padrão. Não há salvamento de holerite nem exportação, e os dados não são guardados no navegador.
+
 ## Composição mensal
 
 | Rubrica | Regra | Previdência | IRRF |
