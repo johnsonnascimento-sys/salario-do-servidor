@@ -23,7 +23,8 @@
       "supabase/migrations/20261224160000_pm_sp_service_time_pro_labore.sql",
       "supabase/migrations/20261224170000_pm_sp_thirteenth_vacation.sql",
       "supabase/migrations/20261224180000_pm_sp_extra_duty.sql",
-      "supabase/migrations/20261224190000_pm_sp_abate_teto.sql"
+      "supabase/migrations/20261224190000_pm_sp_abate_teto.sql",
+      "supabase/migrations/20261224200000_pm_sp_publish_beta.sql"
     ]
   },
   "state": ["src/components/Calculator/MilitaryCalculator.tsx", "src/services/agency/engine/types.ts"],
