@@ -1,5 +1,5 @@
 import type { CourtConfig } from '../../../../types';
-import type { MilitaryPayrollMemory, MilitaryRuleVersion } from '../../../../types/militaryPayroll';
+import type { MilitaryPayrollMemory, MilitaryPayrollRules, MilitaryRuleVersion } from '../../../../types/militaryPayroll';
 import { hasConfirmedMonthlyIncomeTaxTable } from '../../../config/monthlyIncomeTaxTable';
 import { resolveMonth } from '../../../config/monthlyRule';
 import type { ICalculationResult } from '../../types';
@@ -36,7 +36,38 @@ export function resolveMilitaryReferences(config: CourtConfig, competence: strin
     return { periodo, tabelaIR };
 }
 
-/** Folha mensal de militar estadual: padrão, gratificação secundária, insalubridade, previdência, assistência médica e IRRF. */
+function calculateProLabore(params: IAgencyCalculationParams, rules: MilitaryPayrollRules, salary: number) {
+    if (!params.militaryFunction) return undefined;
+    const config = rules.pro_labore;
+    if (!config || !config.cargos.includes(params.cargo)) throw new Error('Esta função não se aplica ao posto ou graduação informado.');
+    const rule = requireRule(config.versions, params.competencia ?? '', config.label);
+    const selected = rule.functions.find(item => item.code === params.militaryFunction);
+    if (!selected) throw new Error(`${config.label}: função não cadastrada.`);
+    return { label: config.label, functionLabel: selected.label, rate: selected.rate,
+        amount: toCents(salary * selected.rate) / 100, source: rule.source };
+}
+
+/** Quinquênios sobre padrão, gratificações e pro labore; sexta-parte sobre essas parcelas e os quinquênios. */
+function calculateServiceTime(params: IAgencyCalculationParams, rules: MilitaryPayrollRules, baseCents: number, hazardCents: number) {
+    const periods = Math.floor(params.militaryServicePeriods ?? 0);
+    if (periods <= 0) return undefined;
+    const config = rules.service_time;
+    if (!config || periods > config.max_input_periods) throw new Error('Quantidade de quinquênios não disponível.');
+    const rule = requireRule(config.versions, params.competencia ?? '', config.label);
+    const hazardInBase = hazardCents > 0 && (params.militaryServiceOnHazard ?? config.hazard_in_base_default);
+    const quinquenniumBase = baseCents + (hazardInBase ? hazardCents : 0);
+    const amountCents = toCents(quinquenniumBase / 100 * rule.period_rate * periods);
+    const sixth = periods >= rule.sixth_min_periods;
+    const hazardInSixth = sixth && hazardCents > 0 && rule.sixth_includes_hazard;
+    const sixthBase = sixth ? baseCents + amountCents + (hazardInSixth ? hazardCents : 0) : 0;
+    return {
+        label: config.label, periods, rate: rule.period_rate, base: quinquenniumBase / 100, amount: amountCents / 100, hazardInBase,
+        sixthLabel: config.sixth_label, sixthBase: sixthBase / 100,
+        sixthAmount: Math.round(sixthBase / rule.sixth_divisor) / 100, hazardInSixth, source: rule.source,
+    };
+}
+
+/** Folha mensal de militar estadual: padrão, gratificação secundária, pro labore, tempo de serviço, insalubridade, previdência, assistência médica e IRRF. */
 export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICalculationResult {
     const config = params.agencyConfig;
     const rules = config?.militaryPayroll;
@@ -58,7 +89,11 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
     const hazardOn = params.militaryHazardPay ?? rules.hazard_pay.default_enabled;
     const medicalOn = params.militaryMedicalAssistance ?? rules.medical_assistance.default_enabled;
     const hazardCents = hazardOn ? toCents(hazardRule.amount) : 0;
-    const grossCents = toCents(salary) + toCents(gratification.amount) + hazardCents;
+    const proLabore = calculateProLabore(params, rules, salary);
+    const proLaboreCents = toCents(proLabore?.amount ?? 0);
+    const fixedCents = toCents(salary) + toCents(gratification.amount) + proLaboreCents;
+    const serviceTime = calculateServiceTime(params, rules, fixedCents, hazardCents);
+    const grossCents = fixedCents + hazardCents + toCents(serviceTime?.amount ?? 0) + toCents(serviceTime?.sixthAmount ?? 0);
     const gross = grossCents / 100;
 
     const pensionCents = toCents(gross * pensionRule.rate);
@@ -75,6 +110,8 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
         pension: { label: rules.pension.label, base: gross, rate: pensionRule.rate, amount: pensionCents / 100, source: pensionRule.source },
         medicalAssistance: { label: rules.medical_assistance.label, base: medicalOn ? gross : 0, rate: medicalRule.rate,
             amount: medicalCents / 100, source: medicalRule.source },
+        proLabore,
+        serviceTime,
     };
 
     return {
@@ -93,6 +130,9 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
                 gratificationLabel: gratification.model.gratificationLabel },
             base: gross,
             insalubridade: hazardCents / 100,
+            proLabore: proLabore?.amount ?? 0,
+            quinquenios: serviceTime?.amount ?? 0,
+            sextaParte: serviceTime?.sixthAmount ?? 0,
             pss: pensionCents / 100,
             cbpm: medicalCents / 100,
             irrf: taxCents / 100,

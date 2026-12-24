@@ -1,3 +1,8 @@
+## PM-SP: quinquênio, sexta-parte e pro labore (etapa 3) — 24/12/2026
+
+- **Atos normativos:** LC nº 731/1993, arts. 3º, II e III, e 6º (LC nº 1.197/2013); Constituição do Estado, arts. 115, XVI, e 129; TJ-SP, IRDR 0026477-31.2021.8.26.0000 (**A conferir**: não lido no tribunal nesta etapa).
+- Migração `20261224160000_pm_sp_service_time_pro_labore`. Competências a partir de `07/2025`. Insalubridade fora do quinquênio por padrão e dentro da sexta-parte.
+
 ## PM-SP: tela da folha mensal (etapa 2b) — 24/12/2026
 
 - Tela própria para a folha militar: competência, posto ou graduação, dependentes, insalubridade, CBPM e outros descontos, com holerite e memória. Sem salvar nem exportar. Não muda cálculos. O órgão segue em preparação.

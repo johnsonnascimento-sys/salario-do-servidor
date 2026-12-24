@@ -26,6 +26,10 @@ export interface IAgencyCalculationParams extends ICalculationParams {
     /** Folha de militar estadual; ausente usa o padrão da regra. */
     militaryHazardPay?: boolean;
     militaryMedicalAssistance?: boolean;
+    /** Quinquênios completos, opção de incluir a insalubridade na base e código da função pro labore. */
+    militaryServicePeriods?: number;
+    militaryServiceOnHazard?: boolean;
+    militaryFunction?: string;
     occupationalPay?: OccupationalPayInput;
     occupationalPayEntries?: OccupationalPayEntry[];
     abateTetoVersion?: 1;

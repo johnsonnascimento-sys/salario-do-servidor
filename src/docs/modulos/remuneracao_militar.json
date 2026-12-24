@@ -14,7 +14,8 @@
     "layers": ["global", "power"],
     "files": [
       "src/services/config/mapEffectiveConfig.ts",
-      "supabase/migrations/20261224150000_pm_sp_military_payroll_rules.sql"
+      "supabase/migrations/20261224150000_pm_sp_military_payroll_rules.sql",
+      "supabase/migrations/20261224160000_pm_sp_service_time_pro_labore.sql"
     ]
   },
   "state": ["src/components/Calculator/MilitaryCalculator.tsx", "src/services/agency/engine/types.ts"],
