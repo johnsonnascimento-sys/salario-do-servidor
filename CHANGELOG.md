@@ -1,3 +1,9 @@
+## PM-SP: abate-teto, com ativação desligada (etapa 6) — 24/12/2026
+
+- **Atos normativos:** CE/SP, art. 115, XII; CF, art. 37, XI e § 11; STF, Tema 639. Enquadramento dos extras, do 13º e do terço: **A conferir**.
+- Migração `20261224190000_pm_sp_abate_teto`. Ativação desligada; JMU e CJF sem mudança.
+- Correção: o aviso de teto passa a comparar só a remuneração do mês, sem 13º, férias e extras.
+
 ## PM-SP: DEJEM, Atividade Delegada e diária de alimentação (etapa 5) — 24/12/2026
 
 - **Atos normativos:** LC nº 1.227/2013, arts. 1º a 3º (Lei nº 17.293/2020); Decreto nº 64.744/2020; Comunicado DICAR nº 88/2025 (UFESP 2026). UFESP 2027: **A conferir**.

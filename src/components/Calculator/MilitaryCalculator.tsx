@@ -96,6 +96,7 @@ export const MilitaryCalculator: React.FC<{ courtConfig: CourtConfig }> = ({ cou
         { label: rules.hazard_pay.label, credit: breakdown.insalubridade },
         { label: rules.service_time?.label ?? '', credit: breakdown.quinquenios },
         { label: rules.service_time?.sixth_label ?? '', credit: breakdown.sextaParte },
+        { label: memory?.ceiling?.label ?? '', debit: breakdown.abateTeto },
         { label: rules.pension.label, debit: breakdown.pss },
         { label: rules.medical_assistance.label, debit: breakdown.cbpm },
         { label: 'IRRF', debit: breakdown.irrf },
@@ -234,18 +235,19 @@ export const MilitaryCalculator: React.FC<{ courtConfig: CourtConfig }> = ({ cou
                             {memory.serviceTime && memory.serviceTime.sixthAmount > 0 && <li>{memory.serviceTime.sixthLabel}: um sexto de {formatCurrency(memory.serviceTime.sixthBase)}.{memory.serviceTime.hazardInSixth ? ' A lei não cita a insalubridade nessa base; a folha pública a inclui.' : ''}</li>}
                             {memory.extra && <li>{memory.extra.label}: {memory.extra.notes.join(' ')} <a className="underline" href={memory.extra.source} target="_blank" rel="noreferrer">Norma</a></li>}
                             {memory.duty && <li>Extras do mês: {memory.duty.notes.join(' ')} {memory.duty.sources.map(item => <a key={item.source} className="underline mr-2" href={item.source} target="_blank" rel="noreferrer">{item.label}</a>)}</li>}
+                            {memory.ceiling && <li>{memory.ceiling.label}: parcelas mensais de {formatCurrency(memory.ceiling.base)}, teto de {formatCurrency(memory.ceiling.limit)}, abate de {formatCurrency(memory.ceiling.amount)}.{memory.ceiling.excluded.length > 0 ? ` Ficaram fora da soma: ${memory.ceiling.excluded.join('; ')}.` : ''} <a className="underline" href={memory.ceiling.source} target="_blank" rel="noreferrer">Norma</a></li>}
                             <li>IRRF: base de {formatCurrency(tax.baseCalculo)}, alíquota de {percent(tax.aliquotaFaixa)}, redutor de {formatCurrency(tax.redutorValor)}.</li>
                             {ceiling && <li>Teto: {formatCurrency(ceiling.amount)}{ceiling.subcapLabel ? `, ${ceiling.subcapLabel}` : ''}.</li>}
                         </ul>
                     </details>
                 )}
-                {result && ceiling && (result.totalGross ?? 0) > ceiling.amount && (
+                {ceiling && !memory?.ceiling && (breakdown?.base ?? 0) > ceiling.amount && (
                     <p role="alert" className="rounded-xl border border-warning-300 bg-warning-50 p-4 text-body-sm text-warning-800 dark:border-warning-800 dark:bg-warning-900/20 dark:text-warning-200">
-                        O total passa do teto de {formatCurrency(ceiling.amount)}. O abate-teto ainda não é calculado.
+                        A remuneração do mês passa do teto de {formatCurrency(ceiling.amount)}. O abate-teto da PM ainda não está ativado.
                     </p>
                 )}
                 <p className="rounded-xl border border-warning-300 bg-warning-50 p-4 text-body-sm text-warning-800 dark:border-warning-800 dark:bg-warning-900/20 dark:text-warning-200">
-                    Simulação em preparação, ainda sem conferência com holerite real. Alíquota da previdência, base de incidência e valor da insalubridade estão a conferir. Não entra o abate-teto.
+                    Simulação em preparação, ainda sem conferência com holerite real. Alíquota da previdência, base de incidência e valor da insalubridade estão a conferir.
                 </p>
             </div>
         </div>

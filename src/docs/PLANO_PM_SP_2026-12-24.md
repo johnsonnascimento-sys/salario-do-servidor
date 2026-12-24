@@ -1,6 +1,6 @@
 # Plano: Polícia Militar do Estado de São Paulo (PM-SP)
 
-Data: 24/12/2026. Estado: etapas 2 a 5 feitas, com a 2b (folha mensal, tempo de serviço, 13º, férias e extras, no motor e na tela); faltam o abate-teto e o holerite real. Regras comuns em [PROJECT_RULES.md](../../PROJECT_RULES.md).
+Data: 24/12/2026. Estado: etapas 2 a 6 feitas, com a 2b; abate-teto com a ativação desligada. Faltam o holerite real e a publicação. Regras comuns em [PROJECT_RULES.md](../../PROJECT_RULES.md).
 
 ## 1. Fontes
 
