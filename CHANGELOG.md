@@ -1,3 +1,8 @@
+## PM-SP: fichas da Bonificação por Resultados em Normas e vigências — 24/12/2026
+
+- Cadastro da LC nº 1.245/2014 (arts. 2º, 8º, 9º e 10) e do Decreto nº 70.482/2026 (art. 1º, exercício 2025). Sem mudança de cálculo.
+- Vínculo da vedação por vantagem de mesma natureza (art. 10, I) marcado como “Requer atualização”.
+
 ## PM-SP: correções da auditoria das entregas 1 a 3 — 24/12/2026
 
 - **Cálculo:** BR soma as cotas antes de aplicar os tetos (LC nº 1.245/2014); GRI apurada pela tabela paga a fração dos décimos; cessação da compensação orgânica exige o ciclo seguinte (Decreto nº 38.541/1994); representação respeita o período informado; banca e comissão exigem identificador da designação (Decreto nº 38.542/1994).
