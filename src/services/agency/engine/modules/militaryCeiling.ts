@@ -4,13 +4,14 @@ import { resolveEffectiveConstitutionalCeiling } from '../../../config/constitut
 import { resolveMonth } from '../../../config/monthlyRule';
 import { centsToCurrency, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
 
-/** Crédito da folha com o quanto dele contribui para a previdência e para a CBPM. */
+/** Crédito da folha com o quanto dele entra nas bases da previdência, da CBPM e do IRRF. */
 export interface MilitaryCeilingParcel {
     code: string;
     label: string;
     amountCents: number;
     pensionCents?: number;
     medicalCents?: number;
+    taxableCents?: number;
 }
 
 export interface MilitaryCeilingResult {
@@ -18,13 +19,13 @@ export interface MilitaryCeilingResult {
     ceiling?: MilitaryCeiling;
     limitCents?: number;
     /** Redução do bruto e das bases quando o abate se aplica (ou se aplicaria, no ensaio). */
-    cut: { grossCents: number; pensionCents: number; medicalCents: number };
+    cut: { grossCents: number; pensionCents: number; medicalCents: number; taxableCents: number };
     pending: string[];
 }
 
 const LABEL = 'Abate-teto constitucional';
 const UNCLASSIFIED = 'Sem enquadramento cadastrado';
-const EMPTY: MilitaryCeilingResult = { cut: { grossCents: 0, pensionCents: 0, medicalCents: 0 }, pending: [] };
+const EMPTY: MilitaryCeilingResult = { cut: { grossCents: 0, pensionCents: 0, medicalCents: 0, taxableCents: 0 }, pending: [] };
 
 export const formatCeilingAmount = (cents: number) =>
     centsToCurrency(cents).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -43,8 +44,8 @@ function isActive(config: CourtConfig, competence: string): boolean {
  * Teto da folha mensal militar (CE/SP, art. 115, XII; STF, Tema 639).
  * Desligado, ou com o teto do período a conferir, só mostra composição e excesso (ensaio).
  *
- * Quando o excesso envolve parcelas que não contribuem (caso misto, P-09), a base só cai pelo que é certo:
- * o excesso que as parcelas sem contribuição não conseguem absorver. O restante vira ressalva.
+ * Quando o excesso envolve parcelas fora de uma das bases (caso misto, P-09), a base só cai pelo que é certo:
+ * o excesso que essas parcelas não conseguem absorver. O restante vira ressalva.
  */
 export function calculateMilitaryCeiling(
     config: CourtConfig,
@@ -80,16 +81,22 @@ export function calculateMilitaryCeiling(
     });
     const pension = reduction(sum(monthly, item => item.pensionCents ?? 0));
     const medical = reduction(sum(monthly, item => item.medicalCents ?? 0));
-    const uncertain = ([['previdência', pension], ['CBPM', medical]] as const)
-        .map(([name, value]) => ({ name, cents: value.possible - value.certain }))
-        .filter(item => item.cents > 0);
+    const taxable = reduction(sum(monthly, item => item.taxableCents ?? 0));
+    const uncertain = ([['da previdência', pension], ['da CBPM', medical], ['do IRRF', taxable]] as const)
+        .map(([name, value]) => ({ name, ...value, open: value.possible - value.certain }))
+        .filter(item => item.open > 0);
+    const mixedText = applied
+        ? `A simulação usa a maior retenção. ${uncertain
+            .map(item => `A base ${item.name} pode ser até ${formatCeilingAmount(item.open)} menor`).join('. ')}.`
+        : `Com o abate, ${uncertain.map(item => `a base ${item.name} cairia ${item.certain > 0
+            ? `de ${formatCeilingAmount(item.certain)} a ${formatCeilingAmount(item.possible)}`
+            : `até ${formatCeilingAmount(item.possible)}`}`).join('; ')}.`;
 
     const pending = [
         ...(excessCents > 0 && !active
             ? [`${LABEL}: a remuneração passa do teto em ${formatCeilingAmount(excessCents)}, e o abate ainda não está ativado. O líquido pode ser menor.`] : []),
         ...(excessCents > 0 && uncertain.length > 0
-            ? [`${LABEL}: o excesso envolve parcelas com descontos diferentes e falta o critério do órgão pagador (P-09). A simulação usa a maior retenção. ${uncertain
-                .map(item => `A base da ${item.name} pode ser até ${formatCeilingAmount(item.cents)} menor`).join('. ')}.`] : []),
+            ? [`${LABEL}: o excesso envolve parcelas com descontos diferentes e falta o critério do órgão pagador (P-09). ${mixedText}`] : []),
         ...(excessWithPendingCents > excessCents
             ? [`${LABEL}: ${listLabels(unconfirmed.map(item => item.label))} sem enquadramento confirmado, fora da soma. Dentro dela, o excesso seria de ${formatCeilingAmount(excessWithPendingCents)}, e não de ${formatCeilingAmount(excessCents)}.`] : []),
         ...(excessWithPendingCents > 0 && reference.pendingCheck ? [`${LABEL}: ${reference.pendingCheck}`] : []),
@@ -117,7 +124,7 @@ export function calculateMilitaryCeiling(
             source: rule.source,
         },
         limitCents,
-        cut: { grossCents: excessCents, pensionCents: pension.certain, medicalCents: medical.certain },
+        cut: { grossCents: excessCents, pensionCents: pension.certain, medicalCents: medical.certain, taxableCents: taxable.certain },
         pending,
     };
 }

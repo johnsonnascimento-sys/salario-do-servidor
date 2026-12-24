@@ -30,8 +30,8 @@ export function ceilingBaseRows(ceiling: MilitaryCeiling): { label: string; befo
 export function ceilingMemoryText(ceiling: MilitaryCeiling): string {
     const applied = isCeilingApplied(ceiling);
     const limit = `${formatCurrency(ceiling.limit)}${ceiling.limitLabel ? `, ${ceiling.limitLabel}` : ''}`;
-    const outcome = applied ? `Abate de ${formatCurrency(ceiling.amount)}`
-        : ceiling.amount > 0 ? `Excesso estimado de ${formatCurrency(ceiling.amount)}, não descontado` : 'Sem excesso';
+    const outcome = ceiling.amount <= 0 ? 'Sem excesso'
+        : applied ? `Abate de ${formatCurrency(ceiling.amount)}` : `Excesso estimado de ${formatCurrency(ceiling.amount)}, não descontado`;
     const bases = ceilingBaseRows(ceiling);
     return [
         `Parcelas mensais de ${formatCurrency(ceiling.base)}, teto de ${limit}. ${outcome}.`,

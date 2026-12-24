@@ -26,8 +26,10 @@ export const MilitaryCeilingCard: React.FC<Props> = (props: Props) => {
                     {memory ? (
                         <>
                             <p>
-                                Parcelas mensais de <strong>{formatCurrency(memory.base)}</strong>, teto de <strong>{formatCurrency(memory.limit)}</strong>.{' '}
-                                {applied ? 'Abate aplicado' : 'Excesso estimado, não descontado'}: <strong>{formatCurrency(memory.amount)}</strong>.
+                                Parcelas mensais de <strong>{formatCurrency(memory.base)}</strong>, teto de <strong>{formatCurrency(memory.limit)}</strong>{memory.limitLabel ? `, ${memory.limitLabel}` : ''}.{' '}
+                                {memory.amount > 0
+                                    ? <>{applied ? 'Abate aplicado' : 'Excesso estimado, não descontado'}: <strong>{formatCurrency(memory.amount)}</strong>.</>
+                                    : 'Sem excesso nas parcelas confirmadas.'}
                             </p>
                             {memory.amountWithPending !== undefined && (
                                 <p>Com as parcelas não confirmadas, o excesso seria de <strong>{formatCurrency(memory.amountWithPending)}</strong>.</p>

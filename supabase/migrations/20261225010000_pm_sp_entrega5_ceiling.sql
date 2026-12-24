@@ -2,7 +2,7 @@
 -- Teto: CE/SP, art. 115, XII; CF, art. 37, XI e § 11; STF, Tema 639.
 -- "pending": enquadramento não confirmado; fica fora da soma, com aviso e excesso simulado (P-03, P-04, P-09).
 -- P-08: a Lei nº 18.385/2025 vale só para 2026. O PL nº 964/2026 não é lei e não é usado como parâmetro.
--- NÃO altera abate_teto_activation, que continua DESLIGADA. Pode ser reaplicada.
+-- NÃO altera abate_teto_activation, que continua DESLIGADA. Reaplicar não desfaz edição posterior.
 
 BEGIN;
 
@@ -45,7 +45,8 @@ SET config_value = jsonb_set(config_value, '{versions,0,rubrics}', (config_value
     "provision": "CF, art. 37, § 11; Lei nº 7.524/1991"
   }
 }$ceiling_e5$::jsonb)
-WHERE power_name = 'MILITAR_SP' AND config_key = 'abate_teto_rules' AND valid_to IS NULL;
+WHERE power_name = 'MILITAR_SP' AND config_key = 'abate_teto_rules' AND valid_to IS NULL
+  AND NOT (config_value->'versions'->0->'rubrics' ? 'rubricaAvulsa');
 
 UPDATE public.power_config
 SET config_value = jsonb_set(config_value, '{versions}', $subcap_e5$[

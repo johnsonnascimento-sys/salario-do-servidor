@@ -115,8 +115,8 @@ Fontes: CE/SP, art. 115, XII (subsídio do Governador no Executivo); CF, art. 37
 
 - Todo crédito da folha passa pela matriz (`militaryCeilingParcels.ts`). O não confirmado fica fora da soma, e a folha avisa se incluí-lo aumentaria o excesso.
 - **Desligado:** `ceilingPreview` guarda composição, excesso e bases simuladas. Nada é descontado; havendo excesso, o líquido fica não definitivo. O cartão aparece em Descontos só quando há excesso, certo ou possível.
-- **Ligado:** o excesso sai do bruto e da base do IRRF antes das retenções. As bases do 13º e do terço são limitadas ao teto da competência, com aviso.
-- **Incidência mista (`P-09`):** quando parte da soma não contribui para previdência ou CBPM, a base só cai pelo excesso que essa parte não absorve. É a maior retenção possível; o aviso informa quanto a base ainda poderia cair. Se todas contribuem, o abate reduz as bases por igual.
+- **Ligado:** o excesso sai do bruto antes das retenções e reduz a base do IRRF, porque todas as parcelas da soma atual são tributáveis. As bases do 13º e do terço são limitadas ao teto da competência, com aviso.
+- **Incidência mista (`P-09`):** quando parte da soma não entra em uma das bases (previdência, CBPM ou IRRF), essa base só cai pelo excesso que essa parte não absorve. É a maior retenção possível. O aviso informa quanto a base ainda poderia cair; com o abate desligado, informa a faixa da queda. Se todas contribuem, o abate reduz as bases por igual.
 - **2027 (`P-08`):** a versão tem `pending_check`. Mostra o valor de 2026 como referência e não aplica o abate, mesmo ligado, até a lei ser publicada.
 - Ligado sem regra ou teto para o mês, o cálculo é recusado.
 

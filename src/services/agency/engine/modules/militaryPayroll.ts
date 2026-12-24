@@ -162,7 +162,7 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
     const pensionBaseCents = Math.max(0, fullPensionBaseCents - (applied ? cut.pensionCents : 0));
     const medicalBaseCents = Math.max(0, fullMedicalBaseCents - (applied ? cut.medicalCents : 0));
     // DEJEM (PUIL 022/TJSP) integra somente a base do IRRF mensal ordinário (sem SPPREV e sem CBPM).
-    const irBaseWithoutDejemCents = Math.max(0, fullIrBaseCents - abateCents);
+    const irBaseWithoutDejemCents = Math.max(0, fullIrBaseCents - (applied ? cut.taxableCents : 0));
     const irBaseCents = Math.max(0, sumClosedCents([irBaseWithoutDejemCents, dejemTaxableCents]));
 
     const pensionBase = centsToCurrency(pensionBaseCents);
@@ -336,7 +336,7 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
         components: [...ceilingMemory.components ?? [], ...separateCeilingComponents(config, competence, thirteenth, vacation)],
         bases: {
             before: toBases(fullPensionBaseCents, fullMedicalBaseCents, fullIrBaseCents + dejemTaxableCents),
-            after: toBases(fullPensionBaseCents - cut.pensionCents, fullMedicalBaseCents - cut.medicalCents, fullIrBaseCents + dejemTaxableCents - cut.grossCents),
+            after: toBases(fullPensionBaseCents - cut.pensionCents, fullMedicalBaseCents - cut.medicalCents, fullIrBaseCents + dejemTaxableCents - cut.taxableCents),
         },
     };
 

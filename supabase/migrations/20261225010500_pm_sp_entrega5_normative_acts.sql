@@ -1,5 +1,5 @@
 -- PM-SP, Entrega 5: fichas do teto (Constituição do Estado, art. 115, XII; Leis nº 18.152/2025 e nº 18.385/2025).
--- Os vínculos seguem "Em revisão": o abate não está ativado (P-08 e P-09). Não altera cálculo. Pode ser reaplicada.
+-- Os vínculos seguem "Em revisão": o abate não está ativado (P-08 e P-09). Não altera cálculo. Reaplicar não desfaz edição posterior.
 
 BEGIN;
 
@@ -25,7 +25,7 @@ FROM (VALUES
 ) AS change(id, patch)
 WHERE EXISTS (
   SELECT 1 FROM jsonb_array_elements(act.document->'applications') AS item
-  WHERE item->>'id' = change.id AND NOT item @> change.patch
+  WHERE item->>'id' = change.id AND coalesce(item->>'evidence', '') = ''
 );
 
 COMMIT;

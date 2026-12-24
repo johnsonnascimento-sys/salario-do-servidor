@@ -42,13 +42,13 @@ const representation = (amount: number, extra: Record<string, unknown> = {}) => 
     mode: 'informed', informedAmount: amount, spprevIncluded: false, ...extra,
 }];
 
-const parcel = (code: string, amountCents: number, pensionCents = amountCents, medicalCents = amountCents): MilitaryCeilingParcel =>
-    ({ code, label: code, amountCents, pensionCents, medicalCents });
+const parcel = (code: string, amountCents: number, pensionCents = amountCents, medicalCents = amountCents, taxableCents = amountCents): MilitaryCeilingParcel =>
+    ({ code, label: code, amountCents, pensionCents, medicalCents, taxableCents });
 
 test('teto: abaixo, igual e um centavo acima', () => {
     for (const [amount, expected] of [[LIMIT_CENTS - 1, 0], [LIMIT_CENTS, 0], [LIMIT_CENTS + 1, 1]]) {
         const result = calculateMilitaryCeiling(on, '2026-12', [parcel('vencimento', amount)]);
-        assert.deepEqual(result.cut, { grossCents: expected, pensionCents: expected, medicalCents: expected });
+        assert.deepEqual(result.cut, { grossCents: expected, pensionCents: expected, medicalCents: expected, taxableCents: expected });
         assert.equal(result.ceiling?.applied, true);
         assert.deepEqual(result.pending, []);
     }
@@ -56,18 +56,30 @@ test('teto: abaixo, igual e um centavo acima', () => {
 
 test('incidência homogênea: o abate reduz todas as bases por igual, sem ressalva', () => {
     const { cut, pending } = calculateMilitaryCeiling(on, '2026-12', [parcel('vencimento', 3000000), parcel('gaj', 1000000)]);
-    assert.deepEqual(cut, { grossCents: 369847, pensionCents: 369847, medicalCents: 369847 });
+    assert.deepEqual(cut, { grossCents: 369847, pensionCents: 369847, medicalCents: 369847, taxableCents: 369847 });
     assert.deepEqual(pending, []);
 });
 
 test('caso misto: a base só cai pelo que as parcelas sem contribuição não absorvem', () => {
     // 8.000,00 sem contribuição; excesso de 10.000,00: 2.000,00 certos na base.
-    const { cut, pending } = calculateMilitaryCeiling(on, '2026-12', [
-        parcel('vencimento', LIMIT_CENTS + 200000), parcel('representacaoMensal', 800000, 0, 0)]);
-    assert.deepEqual(cut, { grossCents: 1000000, pensionCents: 200000, medicalCents: 200000 });
+    const mixed = [parcel('vencimento', LIMIT_CENTS + 200000), parcel('representacaoMensal', 800000, 0, 0)];
+    const { cut, pending } = calculateMilitaryCeiling(on, '2026-12', mixed);
+    assert.deepEqual(cut, { grossCents: 1000000, pensionCents: 200000, medicalCents: 200000, taxableCents: 1000000 });
     assert.equal(pending.length, 1);
     assert.match(pending[0], /P-09/);
     assert.match(pending[0], /previdência pode ser até R\$\s8\.000,00 menor/);
+
+    // Sem abate aplicado, a base está inteira: o aviso traz a queda toda, e não só a parte em dúvida.
+    for (const [config, month] of [[off, '2026-12'], [on, '2027-01']] as const) {
+        const text = calculateMilitaryCeiling(config, month, mixed).pending.join(' ');
+        assert.match(text, /a base da previdência cairia de R\$\s2\.000,00 a R\$\s10\.000,00/);
+        assert.doesNotMatch(text, /maior retenção/);
+    }
+
+    // Parcela da soma que não é tributável também absorve o excesso na base do IRRF.
+    const untaxed = calculateMilitaryCeiling(on, '2026-12', [parcel('vencimento', LIMIT_CENTS), parcel('aulasPm', 50000, 0, 0, 0)]);
+    assert.equal(untaxed.cut.taxableCents, 0);
+    assert.match(untaxed.pending[0], /A base do IRRF pode ser até R\$\s500,00 menor/);
 });
 
 test('caso misto do plano: Coronel com R$ 5.000,00 de representação', async () => {

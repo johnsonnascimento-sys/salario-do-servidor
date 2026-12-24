@@ -16,7 +16,7 @@ export interface ConstitutionalCeilingSubcapVersion {
     percentage_of_federal?: number;
     label: string;
     source: string;
-    /** Preenchido quando o valor do período ainda depende de norma; impede aplicar o abate. */
+    /** Preenchido quando o valor do período ainda depende de norma; impede o abate na folha militar. */
     pending_check?: string;
 }
 

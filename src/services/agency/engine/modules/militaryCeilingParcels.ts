@@ -17,7 +17,7 @@ export function collectMilitaryCeilingParcels({ fixed, entrega3, duty, manualRub
     serviceLabels: { hazard: string };
 }): MilitaryCeilingParcel[] {
     const full = (code: string, label: string, amountCents: number, pensionCents = amountCents): MilitaryCeilingParcel =>
-        ({ code, label, amountCents, pensionCents, medicalCents: medicalOn ? amountCents : 0 });
+        ({ code, label, amountCents, pensionCents, medicalCents: medicalOn ? amountCents : 0, taxableCents: amountCents });
     const cents = (value: number | undefined) => roundHalfUpToCents(value ?? 0);
     const { proLabore, serviceTime } = fixed;
     const { representation, teachingAndExams, resultsBonus } = entrega3.memory ?? {};
@@ -37,22 +37,27 @@ export function collectMilitaryCeilingParcels({ fixed, entrega3, duty, manualRub
         full('quinquenios', serviceTime?.label ?? 'Quinquênio', fixed.atsCents),
         full('sextaParte', serviceTime?.sixthLabel ?? 'Sexta-parte', fixed.sixthCents),
         full('compensacaoOrganica', 'Compensação orgânica', cents(components.compensacaoOrganica)),
-        { code: 'representacaoMensal', label: 'Gratificação de representação', amountCents: representationCents, pensionCents: cents(representation?.spprevBase) },
+        { code: 'representacaoMensal', label: 'Gratificação de representação', amountCents: representationCents, pensionCents: cents(representation?.spprevBase), taxableCents: representationCents },
         { code: 'gamMunicipal', label: 'GAM da Prefeitura', amountCents: cents(representation?.totalAmount) - representationCents },
         {
             code: 'aulasPm', label: 'Aulas em cursos da PM', amountCents: cents(components.aulasPm),
-            pensionCents: cents(teachingAndExams?.classes.spprevBase), medicalCents: cents(teachingAndExams?.classes.cbpmBase),
+            pensionCents: cents(teachingAndExams?.classes.spprevBase), medicalCents: cents(teachingAndExams?.classes.cbpmBase), taxableCents: cents(components.aulasPm),
         },
         { code: 'bancasExaminadoras', label: 'Bancas examinadoras', amountCents: cents(teachingAndExams?.boards.totalAmount) },
         { code: 'comissoesExaminadoras', label: 'Comissões examinadoras', amountCents: cents(teachingAndExams?.commissions.totalAmount) },
-        { code: 'bonificacaoResultados', label: 'Bonificação por Resultados', amountCents: cents(resultsBonus?.totalAmount) },
-        { code: 'dejem', label: 'DEJEM', amountCents: dejemCents },
+        { code: 'bonificacaoResultados', label: 'Bonificação por Resultados', amountCents: cents(resultsBonus?.totalAmount), taxableCents: cents(resultsBonus?.totalAmount) },
+        { code: 'dejem', label: 'DEJEM', amountCents: dejemCents, taxableCents: cents(duty?.dejemTaxableAmount) },
         { code: 'atividadeDelegada', label: 'Atividade Delegada', amountCents: dutyCents(false) - dejemCents },
         { code: 'auxilioAlimentacao', label: 'Auxílio-alimentação', amountCents: foodCents },
         { code: 'diariaAlimentacao', label: 'Diária de alimentação', amountCents: dutyCents(true) - foodCents },
         { code: 'diariaViagem', label: 'Diárias de viagem', amountCents: cents(components.diariaViagem) },
         ...manualRubrics.filter(item => item.tipo === 'C')
-            .map(item => ({ code: 'rubricaAvulsa', label: item.label, amountCents: cents(item.amount) })),
+            .map(item => ({
+                code: 'rubricaAvulsa', label: item.label, amountCents: cents(item.amount),
+                pensionCents: item.incidePrevidencia ? cents(item.amount) : 0,
+                medicalCents: medicalOn && item.incideAssistenciaMedica ? cents(item.amount) : 0,
+                taxableCents: item.incideIR ? cents(item.amount) : 0,
+            })),
     ];
 }
 

@@ -7,6 +7,7 @@
 - **13º e férias:** aviso quando a base passa do teto, com ou sem abate.
 - **Tela, PDF e Excel:** o mesmo texto da memória, com a norma e a fonte do valor do teto. O aviso repetido no Resultado foi unido ao de líquido não definitivo.
 - **Impacto no líquido:** R$ 0,00 com o abate desligado (2.542 casos iguais aos da versão anterior). Órgãos federais: sem mudança.
+- **Revisão independente:** 3.322 casos recalculados fora do motor, sem divergência de valor no teto; um centavo de IRRF já registrado nas pendências. Corrigidos o aviso de incidência mista com o abate desligado, que informava queda menor que a possível, e o texto “Abate de R$ 0,00”.
 - **Holerites salvos:** reabrem com os valores gravados.
 - **Migrações:** `20261225010000_pm_sp_entrega5_ceiling.sql` (matriz e versão de 2027) e `20261225010500_pm_sp_entrega5_normative_acts.sql` (fichas da Constituição do Estado e das Leis nº 18.152/2025 e nº 18.385/2025, que seguem “Em revisão”).
 
