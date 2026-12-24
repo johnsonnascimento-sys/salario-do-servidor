@@ -9,7 +9,15 @@ import type { NightShiftEntry } from '../../../types/nightShift';
 import type { HealthPlanInput } from '../../../types/healthPlan';
 import type { HousingAllowanceInput } from '../../../types/housingAllowance';
 import type { DiariasAutoridadeAssistida } from '../../../types/orgCapabilities';
-import type { MilitaryHazardDegree, MilitaryManualRubric, MilitaryPayrollEventInput } from '../../../types/militaryPayroll';
+import type {
+    MilitaryDejemLeaveStatus,
+    MilitaryDelegatedAgreementInput,
+    MilitaryHazardDegree,
+    MilitaryManualRubric,
+    MilitaryMealShiftCounts,
+    MilitaryPayrollEventInput,
+    MilitaryShiftRecord,
+} from '../../../types/militaryPayroll';
 /**
  * Interface de Parametros de Calculo da Agencia
  *
@@ -37,11 +45,24 @@ export interface IAgencyCalculationParams extends ICalculationParams {
     /** 13º ou férias pagos junto com o mês. */
     militaryPayMode?: 'mensal' | 'natalina_1' | 'natalina_2' | 'ferias';
     militaryEvents?: MilitaryPayrollEventInput[];
-    /** Extras do mês: turnos de jornada extra, total da Atividade Delegada e diárias de alimentação. */
+    /** Extras do mês: turnos de jornada extra, Atividade Delegada, diária e auxílio-alimentação. */
     militaryDutyShifts?: number;
+    militaryDutyServiceCompetence?: string;
+    militaryDutySourcePayer?: string;
+    militaryDutyLeaveStatus?: MilitaryDejemLeaveStatus;
+    militaryDutyTaxExemptJudicial?: boolean;
     militaryDelegatedActivity?: number;
+    militaryDelegatedMunicipality?: string;
+    militaryDelegatedSourcePayer?: string;
+    militaryDelegatedAgreements?: MilitaryDelegatedAgreementInput[];
     militaryMealShift?: string;
     militaryMealShifts?: number;
+    militaryMealShiftCounts?: MilitaryMealShiftCounts;
+    militaryMealProvided?: boolean;
+    militaryMealTravelAllowanceConflict?: boolean;
+    militaryFoodAllowanceDays?: number;
+    militaryFoodAllowancePriorMonthGross?: number | null;
+    militaryShiftRecords?: MilitaryShiftRecord[];
     militaryManualRubrics?: MilitaryManualRubric[];
     occupationalPay?: OccupationalPayInput;
     occupationalPayEntries?: OccupationalPayEntry[];

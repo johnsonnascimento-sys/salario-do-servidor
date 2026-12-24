@@ -47,17 +47,22 @@ Fontes: LC nº 644/1989, art. 1º; Decreto nº 70.310/2025, arts. 1º e 5º; LC 
 
 13º e terço não têm CBPM (prática da folha, **A conferir**). O motor gera memória estruturada de IRRF para o 13º (2ª parte) e para o 1/3 de férias (inclusive quando isento), exibida inline no Resultado e no accordion da etapa Imposto de Renda. O 13º supõe o ano inteiro igual ao mês informado: não calcula proporcional nem a média de 1/12 das variáveis.
 
-## Extras do mês
+## Extras do mês (Entrega 2)
 
-Fontes: LC nº 1.227/2013, arts. 1º a 3º (art. 3º com a redação da Lei nº 17.293/2020); Decreto nº 64.744/2020; comunicado da UFESP. Os três extras somam ao líquido e não entram em previdência, CBPM, IRRF, 13º nem férias.
+Fontes: LC nº 1.227/2013, arts. 1º a 4º (art. 3º com a redação da Lei nº 17.293/2020); PUIL 022/TJSP; Decreto nº 64.744/2020, art. 3º, parágrafo único; LC nº 1.425/2025, arts. 7º e 9º, II; Leis Mun. SP nº 14.977/2009 e nº 18.038/2023; Comunicado DICAR nº 88/2025 (2026) e Comunicado DICAR nº 89/2026 (`pending_check: true`, Pendência `P-07`).
 
-| Extra | Cálculo | Limite |
+| Extra | Cálculo | Limite e incidências |
 | --- | --- | --- |
-| DEJEM | UFESP × 8 (praças e praças especiais) ou × 9,6 (oficiais), por turno de 8 h | 10 por mês; não se aplica a Aluno-Soldado |
-| Atividade Delegada | Total informado pela pessoa | Não se aplica a Aluno-Soldado |
-| Diária de alimentação | 1, 2 ou 3 UFESPs por turno, conforme a duração; conta como benefício | 30, 15 ou 10 turnos |
+| DEJEM | UFESP × 8 (praças e praças especiais) ou × 9,6 (oficiais), por turno voluntário de 8 h fora da escala; `ROUND_HALF_UP` uma única vez no fechamento do período (10 turnos oficial 2026 = R$ 3.688,32) | 10 turnos/mês de serviço (crédito até o 2º mês seguinte; vedada em afastamentos salvo licença-prêmio; não se aplica a Aluno-Soldado). Sem SPPREV e sem CBPM; tributada no IRRF mensal ordinário (PUIL 022/TJSP) com exceção individual judicial opcional. |
+| Atividade Delegada | Valor informado por município e fonte pagadora; na Capital paulista (`3550308`), horas comuns/noturnas (22h–6h)/estratégicas/simultâneas com 0%/20%/30%/50% sobre a hora-base (sem multiplicar incentivos) | Soma de horas entre convênios: 8 h/dia e 80 h/mês (12 h/96 h somente com regra local comprovada). Ausência de retenção não presume isenção (possível ajuste anual). |
+| Auxílio-alimentação | R$ 12,00 × dias efetivamente elegíveis; exige retribuição global do mês anterior (sem estimar pela folha atual nem bloquear pelo posto) | Elegível até 240 UFESPs do 1º dia útil do mês de referência (R$ 9.220,80 em 2026). Renda desconhecida deixa elegibilidade pendente. |
+| Diária de alimentação | Múltiplas faixas combinadas no mesmo mês: `8–12 h` (1 UFESP), `12–18 h` (2 UFESPs), `18–24 h` (3 UFESPs) | Limites isolados de 30/15/10 e **teto combinado de 30 UFESPs/mês** (R$ 1.152,60 em 2026; R$ 1.202,10 em 2027). Vedada com alimentação fornecida ou diária de diligência no mesmo serviço. |
 
-UFESP: R$ 38,42 em 2026 (Comunicado DICAR nº 88/2025) e R$ 40,07 em 2027 (**A conferir**). Antes de 2026 não há valor cadastrado e o cálculo com DEJEM ou diária é recusado. A incidência sobre a DEJEM aguarda novo julgamento no TJ-SP. A falta de descontos na Atividade Delegada não foi verificada em norma. Coeficiente das praças especiais e exclusão do Aluno-Soldado: **A conferir**. Turno de DEJEM não gera diária (art. 4º da LC nº 1.227); o simulador avisa, mas não cruza os turnos.
+**Unidades fiscais por data:** UFESP e UBV são versionadas separadamente (`militaryFiscalUnits.ts`). UBV = R$ 126,71 desde `07/2025`; UFESP 2026 = R$ 38,42 (sem retroagir para `07–12/2025`); UFESP 2027 = R$ 40,07 com `pending_check: true` (Pendência `P-07`). Ausência de versão e sobreposição de vigências são recusadas.
+
+**Conflitos por turno:** `militaryShiftConflicts.ts` cruza identificador, data e turno: turno de DEJEM não gera auxílio-alimentação nem diária de alimentação naquele turno; serviços distintos no mesmo mês são permitidos; totais agregados sem discriminação sinalizam `requires_discrimination`.
+
+**IRRF incremental da DEJEM:** o acréscimo de IRRF (ex.: +R$ 1.024,12 no Soldado 5a com 10 turnos em 12/2026, elevando o IRRF de R$ 390,74 para R$ 1.414,86 e gerando ganho líquido incremental de R$ 2.049,48) já integra o único desconto `IRRF` mensal — sem segundo desconto. A memória e o cartão exibem o efeito sobre o redutor da Lei nº 15.270/2025 e a controvérsia (PUIL 022 / ADI 7436 / rejulgamento TJSP de 09/09/2026).
 
 ## Abate-teto
 

@@ -7,6 +7,8 @@
       "src/components/Calculator/MilitaryCalculator.tsx",
       "src/components/Calculator/MilitaryStepFields.tsx",
       "src/components/Calculator/MilitaryBasicSection.tsx",
+      "src/components/Calculator/MilitaryBenefitsSection.tsx",
+      "src/components/Calculator/MilitaryDutyEditors.tsx",
       "src/components/Calculator/MilitaryTaxSummaries.tsx",
       "src/components/Calculator/MilitaryCatalogDialog.tsx",
       "src/components/Calculator/MilitaryEventsSection.tsx",
@@ -24,6 +26,8 @@
       "src/services/agency/engine/modules/militaryIncomeTax.ts",
       "src/services/agency/engine/modules/militaryEvents.ts",
       "src/services/agency/engine/modules/militaryExtraPay.ts",
+      "src/services/agency/engine/modules/militaryFiscalUnits.ts",
+      "src/services/agency/engine/modules/militaryShiftConflicts.ts",
       "src/services/agency/engine/modules/militaryExtraDuty.ts",
       "src/services/agency/engine/modules/militaryCeiling.ts"
     ],
@@ -39,7 +43,8 @@
       "supabase/migrations/20261224180000_pm_sp_extra_duty.sql",
       "supabase/migrations/20261224190000_pm_sp_abate_teto.sql",
       "supabase/migrations/20261224200000_pm_sp_publish_beta.sql",
-      "supabase/migrations/20261224210000_pm_sp_entrega1_monthly_rules.sql"
+      "supabase/migrations/20261224210000_pm_sp_entrega1_monthly_rules.sql",
+      "supabase/migrations/20261224220000_pm_sp_entrega2_duty_and_meal_rules.sql"
     ]
   },
   "state": ["src/hooks/useCalculator.ts", "src/services/agency/adapters/militaryStateToParams.ts", "src/services/agency/adapters/stateToParams.ts", "src/components/Calculator/militarySections.ts", "src/services/agency/engine/types.ts", "src/utils/militarySnapshot.ts"],
@@ -51,6 +56,8 @@
     "tests/decimalPrecision.test.ts",
     "tests/pmSpEntrega0Baseline.test.ts",
     "tests/pmSpEntrega1.test.ts",
+    "tests/pmSpEntrega2.test.ts",
+    "scripts/test-pm-sp-entrega2.mjs",
     "tests/federalIncomeTaxBaseline.test.ts"
   ]
 }

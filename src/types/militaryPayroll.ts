@@ -74,6 +74,62 @@ export interface MilitaryPayrollEventMemory {
     source?: string;
 }
 
+export type MilitaryDejemLeaveStatus = 'em_servico' | 'licenca_premio' | 'outro_afastamento';
+
+export type MilitaryMealShiftCode = '8-12' | '12-18' | '18-24';
+
+export type MilitaryMealShiftCounts = Partial<Record<MilitaryMealShiftCode, number>>;
+
+export interface MilitaryDelegatedCapitalHours {
+    comum?: number;
+    noturna?: number;
+    estrategica?: number;
+    simultanea?: number;
+}
+
+export interface MilitaryDelegatedAgreementInput {
+    id?: string;
+    municipality: string;
+    municipalityCode?: string;
+    sourcePayer?: string;
+    mode: 'informed' | 'capital_sp';
+    informedAmount?: number;
+    dailyHours?: number;
+    monthlyHours?: number;
+    localRuleExtendedConfirmed?: boolean;
+    capitalHours?: MilitaryDelegatedCapitalHours;
+}
+
+export type MilitaryShiftRecordKind =
+    | 'dejem'
+    | 'diaria_alimentacao'
+    | 'auxilio_alimentacao'
+    | 'atividade_delegada'
+    | 'diaria_viagem';
+
+export interface MilitaryShiftRecord {
+    id: string;
+    date: string;
+    shift: string;
+    kind: MilitaryShiftRecordKind;
+    hours?: number;
+    mealProvided?: boolean;
+}
+
+export interface MilitaryFiscalUnitConfig {
+    label: string;
+    versions: (MilitaryRuleVersion & { value: number; pending_check?: boolean; pending_id?: string })[];
+}
+
+export interface MilitaryDelegatedCapitalConfig {
+    municipality_code: string;
+    municipality_label: string;
+    source: string;
+    units_by_cargo: Record<string, number>;
+    multipliers: { comum: number; noturna: number; estrategica: number; simultanea: number };
+    night_window: string;
+}
+
 /** `power_config.military_payroll_rules`: folha de militar estadual. */
 export interface MilitaryPayrollRules {
     /** Adicional de insalubridade em valor fixo (graus mínimo, médio e máximo). */
@@ -117,19 +173,49 @@ export interface MilitaryPayrollRules {
         label: string;
         versions: (MilitaryRuleVersion & { advance_rate: number; advance_excludes_hazard: boolean; advance_excludes_pro_labore: boolean })[];
     };
-    /** Unidade fiscal do Estado, usada no valor da diária por turno. */
-    reference_unit?: { label: string; versions: (MilitaryRuleVersion & { value: number; pending_check?: boolean })[] };
-    /** Jornada extra paga por turno, sem incidências. */
+    /** Unidade fiscal do Estado (UFESP), usada em DEJEM, diária e auxílio-alimentação. */
+    reference_unit?: MilitaryFiscalUnitConfig;
+    /** Unidade Básica de Valor (UBV), versionada separadamente da UFESP. */
+    ubv_unit?: MilitaryFiscalUnitConfig;
+    /** Jornada extra paga por turno (DEJEM), sem SPPREV/CBPM e com IRRF ordinário (PUIL 022). */
     duty_shift?: {
         label: string;
         excluded_padroes: string[];
-        versions: (MilitaryRuleVersion & { units_by_cargo: Record<string, number>; max_shifts: number })[];
+        versions: (MilitaryRuleVersion & {
+            units_by_cargo: Record<string, number>;
+            max_shifts: number;
+            hours_per_shift?: number;
+            credit_window_months?: number;
+            irrf_default_taxable?: boolean;
+            irrf_source?: string;
+            irrf_note?: string;
+            allowed_leave_exceptions?: string[];
+        })[];
     };
-    /** Serviço na folga pago por convênio: a pessoa informa o total. */
-    delegated_activity?: { label: string; excluded_padroes: string[] };
+    /** Serviço na folga pago por convênio: valor informado ou tabela exclusiva da Capital SP. */
+    delegated_activity?: {
+        label: string;
+        excluded_padroes: string[];
+        max_daily_hours?: number;
+        max_monthly_hours?: number;
+        extended_max_daily_hours?: number;
+        extended_max_monthly_hours?: number;
+        capital_sp?: MilitaryDelegatedCapitalConfig;
+    };
+    /** Auxílio-alimentação estadual (LC nº 1.425/2025, arts. 7º e 9º, II). */
+    food_allowance?: {
+        label: string;
+        versions: (MilitaryRuleVersion & {
+            daily_value: number;
+            income_limit_ufesp: number;
+        })[];
+    };
     meal_allowance?: {
         label: string;
-        versions: (MilitaryRuleVersion & { shifts: { code: string; label: string; units: number; max_shifts: number }[] })[];
+        versions: (MilitaryRuleVersion & {
+            max_monthly_units?: number;
+            shifts: { code: string; label: string; units: number; max_shifts: number }[];
+        })[];
     };
     vacation?: { label: string; versions: (MilitaryRuleVersion & { divisor: number; zero_tax_up_to_exempt_income: boolean })[] };
 }
@@ -165,7 +251,20 @@ export interface MilitaryInputs {
     mealShifts: number;
     /** Lançamentos eventuais: ausente significa não adicionado. */
     dutyShifts?: number;
+    dutyServiceCompetence?: string;
+    dutySourcePayer?: string;
+    dutyLeaveStatus?: MilitaryDejemLeaveStatus;
+    dutyTaxExemptJudicial?: boolean;
     delegatedActivity?: number;
+    delegatedMunicipality?: string;
+    delegatedSourcePayer?: string;
+    delegatedAgreements?: MilitaryDelegatedAgreementInput[];
+    mealShiftCounts?: MilitaryMealShiftCounts;
+    mealProvided?: boolean;
+    mealTravelAllowanceConflict?: boolean;
+    foodAllowanceDays?: number;
+    foodAllowancePriorMonthGross?: number | null;
+    shiftRecords?: MilitaryShiftRecord[];
     otherDiscounts?: number;
     /** Créditos e descontos avulsos da folha militar. */
     manualRubrics?: MilitaryManualRubric[];
@@ -182,10 +281,63 @@ export interface MilitaryCeiling {
     source: string;
 }
 
+export interface MilitaryDejemTaxImpact {
+    dejemGross: number;
+    irrfWithoutDejem: number;
+    irrfWithDejem: number;
+    deltaIrrf: number;
+    redutorWithoutDejem: number;
+    redutorWithDejem: number;
+    deltaRedutor: number;
+    deltaNet: number;
+    judicialExemption: boolean;
+}
+
+export interface MilitaryFoodAllowanceMemory {
+    status: 'not_requested' | 'eligible' | 'ineligible_income' | 'pending_income';
+    days: number;
+    dailyValue: number;
+    limitUfesp: number;
+    limitAmount: number;
+    priorMonthGross: number | null;
+    credit: number;
+    competence: string;
+}
+
+export interface MilitaryMealSummaryMemory {
+    totalUnits: number;
+    maxUnits: number;
+    maxAmount: number;
+    byTier: Array<{ code: string; label: string; shifts: number; units: number; credit: number }>;
+}
+
+export interface MilitaryDelegatedSummaryMemory {
+    totalCredit: number;
+    totalMonthlyHours: number;
+    maxDailyHours: number;
+    maxMonthlyHours: number;
+    items: Array<{ municipality: string; sourcePayer: string; mode: 'informed' | 'capital_sp'; credit: number; monthlyHours?: number }>;
+}
+
+export interface MilitaryShiftConflictMemory {
+    status: 'ok' | 'requires_discrimination' | 'conflict';
+    messages: string[];
+}
+
 export interface MilitaryExtraDuty {
     lines: { label: string; credit: number; benefit?: boolean }[];
     notes: string[];
     sources: { label: string; source: string }[];
+    dejemGrossAmount?: number;
+    dejemTaxableAmount?: number;
+    dejemTaxExemptJudicial?: boolean;
+    dejemServiceCompetence?: string;
+    dejemSourcePayer?: string;
+    dejemTaxImpact?: MilitaryDejemTaxImpact;
+    foodAllowance?: MilitaryFoodAllowanceMemory;
+    mealSummary?: MilitaryMealSummaryMemory;
+    delegatedSummary?: MilitaryDelegatedSummaryMemory;
+    shiftConflicts?: MilitaryShiftConflictMemory;
 }
 
 export interface MilitaryExtraPay {
