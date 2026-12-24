@@ -3,6 +3,7 @@
 - **Cálculo:** BR soma as cotas antes de aplicar os tetos (LC nº 1.245/2014); GRI apurada pela tabela paga a fração dos décimos; cessação da compensação orgânica exige o ciclo seguinte (Decreto nº 38.541/1994); representação respeita o período informado; banca e comissão exigem identificador da designação (Decreto nº 38.542/1994).
 - **Ressalvas:** parcelas com incidência não confirmada marcam a folha como “Líquido não definitivo”. Nenhuma alíquota, valor ou vigência mudou; sem migração.
 - **Telas:** campos que faltavam em representação, bancas, comissões, BR, viagens e Atividade Delegada; data e turno dos serviços; “Desfazer” restaura os lançamentos; remover a Atividade Delegada a retira do cálculo.
+- **BR, cotas padrão e adicional:** podem conviver no ano. Cota de até 20 UBVs, ou 30 com o adicional; teto anual de 180 quando há cota adicional e 120 sem ela, sem somar (LC nº 1.245/2014, art. 8º e § 2º; Decreto nº 70.482/2026, art. 1º; exercício 2025).
 - **Após revisão:** IR retido não supera o crédito também na tabela da Capital; aulas sem definição de SPPREV, UFESP de viagem informada pelo usuário e auxílio sem renda anterior entram nas ressalvas; turno de outro mês não discrimina os totais.
 - **Memória:** o evento da folha mensal inclui os extras; a UFESP a conferir também avisa nas diárias de viagem.
 

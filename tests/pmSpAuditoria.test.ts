@@ -66,6 +66,14 @@ async function main() {
         /teto anual excedido/,
     );
 
+    // Cotas padrão e adicional convivem no ano (Decreto nº 70.482/2026, art. 1º).
+    const extra = { additionalRegimeConfirmed: true, informedUbvs: 30 };
+    const mixed = await calc('Soldado', { militaryResultsBonuses: [br('a'), br('b', { bimester: 2, ...extra })] });
+    assert.equal(mixed.breakdown.militaryPayrollMemory.entrega3.resultsBonus.totalAmount, 6335.5);
+    await calc('Soldado', { militaryResultsBonuses: [br('a', { bimester: 6, previousAnnualUbvs: 130 }), br('b', { bimester: 5, ...extra })] });
+    await assert.rejects(calc('Soldado', { militaryResultsBonuses: [br('a'), br('b', { ...extra, informedUbvs: 15 })] }), /cota bimestral excedida/);
+    await assert.rejects(calc('Soldado', { militaryResultsBonuses: [br('a', { ...extra, previousAnnualUbvs: 160 })] }), /teto anual excedido/);
+
     // Aviação: cessação sem o ciclo seguinte é recusada.
     await assert.rejects(calc('Soldado', { ...none, militaryOrganicCompensation: { active: true, role: 'piloto', phase: 'cessacao', grantAct: 'a', annualCycle: '2026', previousCycleHours: 0 } }), /ciclo seguinte/);
 
