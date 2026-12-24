@@ -5,6 +5,7 @@ export interface ShiftConflictCheckInput {
     dutyShifts: number;
     mealTotalShifts: number;
     foodAllowanceDays: number;
+    travelDailiesCount?: number;
 }
 
 /**
@@ -72,22 +73,32 @@ export function validateMilitaryShiftConflicts(input: ShiftConflictCheckInput): 
                     `Conflito de turno (${date}, turno ${shift}): diária de alimentação vedada com diária de diligência/viagem no mesmo serviço (Decreto nº 64.744/2020).`,
                 );
             }
+
+            if (hasTravelDaily && hasFoodAllowance) {
+                throw new Error(
+                    `Conflito de turno (${date}, turno ${shift}): diária de viagem vedada com auxílio-alimentação no mesmo período (Decreto nº 48.292/2003).`,
+                );
+            }
         }
     }
 
     const dejemRecords = records.filter(item => item.kind === 'dejem').length;
     const mealRecords = records.filter(item => item.kind === 'diaria_alimentacao').length;
     const foodRecords = records.filter(item => item.kind === 'auxilio_alimentacao').length;
+    const travelRecords = records.filter(item => item.kind === 'diaria_viagem').length;
+    const travelCount = input.travelDailiesCount ?? 0;
 
-    const hasAggregateOverlapRisk = input.dutyShifts > 0 && (input.mealTotalShifts > 0 || input.foodAllowanceDays > 0);
+    const hasAggregateOverlapRisk =
+        (input.dutyShifts > 0 || travelCount > 0) && (input.mealTotalShifts > 0 || input.foodAllowanceDays > 0);
     const missingDejemRecords = input.dutyShifts > dejemRecords;
+    const missingTravelRecords = travelCount > travelRecords;
     const missingBenefitRecords =
         (input.mealTotalShifts > 0 && input.mealTotalShifts > mealRecords)
         || (input.foodAllowanceDays > 0 && input.foodAllowanceDays > foodRecords);
 
-    if (hasAggregateOverlapRisk && (missingDejemRecords || missingBenefitRecords)) {
+    if (hasAggregateOverlapRisk && (missingDejemRecords || missingTravelRecords || missingBenefitRecords)) {
         messages.push(
-            'Foram informados apenas totais agregados de DEJEM e alimentação. Discrimine identificador, data e turno de cada lançamento antes de afirmar ausência de sobreposição.',
+            'Foram informados apenas totais agregados de jornada/viagem e alimentação. Discrimine identificador, data e turno de cada lançamento antes de afirmar ausência de sobreposição.',
         );
         return { status: 'requires_discrimination', messages };
     }

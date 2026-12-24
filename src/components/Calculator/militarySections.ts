@@ -53,7 +53,18 @@ export const MILITARY_HASH_STEP_MAP: Record<string, number> = {
     '#detalhamento': MILITARY_STEP.result,
 };
 
-export type MilitaryEventId = 'decimo' | 'ferias' | 'jornada' | 'delegada' | 'outros';
+export type MilitaryEventId =
+    | 'decimo'
+    | 'ferias'
+    | 'jornada'
+    | 'delegada'
+    | 'representacao'
+    | 'aulas_pm'
+    | 'bancas_pm'
+    | 'comissoes_pm'
+    | 'br'
+    | 'diaria_viagem'
+    | 'outros';
 
 export interface MilitaryEvent {
     id: MilitaryEventId;
@@ -99,6 +110,42 @@ export function militaryEvents(rules: MilitaryPayrollRules, state: Pick<Calculat
             aliases: ['convênio', 'bico oficial'],
             added: inputs?.delegatedActivity !== undefined,
         },
+        rules.representation_gratification && {
+            id: 'representacao', type: 'C', label: rules.representation_gratification.label,
+            description: 'Executivo (Dec. 53.966/2009), MPSP (P-02 — valor informado) e GAM Prefeitura SP (P-03).',
+            aliases: ['representação', 'GRI', 'MPSP', 'GAM', 'UBV'],
+            added: (inputs?.representations?.length ?? 0) > 0,
+        },
+        rules.teaching_and_exams && {
+            id: 'aulas_pm', type: 'C', label: 'Aulas em cursos da PM',
+            description: 'Honorários de docência (PM 13, limite semanal de 10 h/a).',
+            aliases: ['aula', 'docência', 'hora-aula', 'CSP', 'CAO', 'CFO', 'CFS', 'CFSD'],
+            added: (inputs?.teachingClasses?.length ?? 0) > 0,
+        },
+        rules.teaching_and_exams && {
+            id: 'bancas_pm', type: 'C', label: 'Bancas examinadoras (P-04)',
+            description: 'Atuação em banca examinadora (incidências NC pendentes, sem herança de aulas).',
+            aliases: ['banca', 'examinadora', 'P-04'],
+            added: (inputs?.examBoards?.length ?? 0) > 0,
+        },
+        rules.teaching_and_exams && {
+            id: 'comissoes_pm', type: 'C', label: 'Comissões examinadoras (P-04)',
+            description: 'Elaboração, aplicação e correção de provas (incidências NC pendentes, sem herança de aulas).',
+            aliases: ['comissão', 'concurso', 'prova', 'P-04'],
+            added: (inputs?.examCommissions?.length ?? 0) > 0,
+        },
+        rules.results_bonus && {
+            id: 'br', type: 'C', label: rules.results_bonus.label,
+            description: 'Bonificação por Resultados (exercício 2025, cotas de 20/30 UBVs; IRRF PUIL 015/TJSP).',
+            aliases: ['BR', 'bonificação', 'resultados'],
+            added: (inputs?.resultsBonuses?.length ?? 0) > 0,
+        },
+        rules.travel_dailies && {
+            id: 'diaria_viagem', type: 'C', label: rules.travel_dailies.label,
+            description: 'Viagens nacionais (Dec. nº 48.292/2003 — 9/7 UFESPs, faixas e tetos mensais).',
+            aliases: ['diária', 'viagem', 'diligência'],
+            added: (inputs?.travelDailies?.length ?? 0) > 0,
+        },
         inputs?.otherDiscounts !== undefined && {
             id: 'outros', type: 'D', label: 'Outros descontos em folha',
             description: 'Desconto consolidado vindo de holerite salvo anteriormente.',
@@ -124,6 +171,7 @@ export function buildMilitarySearchIndex(config: CourtConfig, state: Pick<Calcul
         ...(rules.meal_allowance ? [searchElement(MILITARY_STEP.benefits, 'diaria-alimentacao', rules.meal_allowance.label, ['alimentação', 'refeição'])] : []),
         ...(rules.food_allowance ? [searchElement(MILITARY_STEP.benefits, 'auxilio-alimentacao', rules.food_allowance.label, ['auxílio alimentação', 'vale alimentação', 'alimentação'])] : []),
         searchElement(MILITARY_STEP.specialCompensation, 'insalubridade', rules.hazard_pay.label, ['insalubridade']),
+        ...(rules.organic_compensation ? [searchElement(MILITARY_STEP.specialCompensation, 'compensacao-organica', rules.organic_compensation.label, ['aviação', 'CAvPM', 'compensação orgânica', 'piloto'])] : []),
         searchElement(MILITARY_STEP.pension, 'previdencia-militar', rules.pension.label, ['previdência', 'contribuição previdenciária']),
         searchElement(MILITARY_STEP.pension, 'assistencia-medica', rules.medical_assistance.label, ['CBPM', 'plano de saúde', 'assistência médica']),
         searchElement(MILITARY_STEP.incomeTax, 'dependentes-ir', 'Dependentes para IR', ['dependentes', 'dedução por dependente']),

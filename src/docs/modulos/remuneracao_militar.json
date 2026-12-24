@@ -15,6 +15,8 @@
       "src/components/Calculator/MilitaryEventRow.tsx",
       "src/components/Calculator/MilitaryManualRubricRow.tsx",
       "src/components/Calculator/MilitaryCard.tsx",
+      "src/components/Calculator/MilitaryAviationCard.tsx",
+      "src/components/Calculator/MilitaryEntrega3Editors.tsx",
       "src/components/Calculator/MilitaryMemorySection.tsx"
     ],
     "entry": "src/pages/Calculator.tsx"
@@ -29,6 +31,12 @@
       "src/services/agency/engine/modules/militaryFiscalUnits.ts",
       "src/services/agency/engine/modules/militaryShiftConflicts.ts",
       "src/services/agency/engine/modules/militaryExtraDuty.ts",
+      "src/services/agency/engine/modules/militaryAviation.ts",
+      "src/services/agency/engine/modules/militaryRepresentation.ts",
+      "src/services/agency/engine/modules/militaryTeachingAndExams.ts",
+      "src/services/agency/engine/modules/militaryResultsBonus.ts",
+      "src/services/agency/engine/modules/militaryTravelDailies.ts",
+      "src/services/agency/engine/modules/militaryEntrega3Orchestrator.ts",
       "src/services/agency/engine/modules/militaryCeiling.ts"
     ],
     "entry": "src/services/agency/engine/AgencyCalculationEngine.ts"
@@ -44,7 +52,8 @@
       "supabase/migrations/20261224190000_pm_sp_abate_teto.sql",
       "supabase/migrations/20261224200000_pm_sp_publish_beta.sql",
       "supabase/migrations/20261224210000_pm_sp_entrega1_monthly_rules.sql",
-      "supabase/migrations/20261224220000_pm_sp_entrega2_duty_and_meal_rules.sql"
+      "supabase/migrations/20261224220000_pm_sp_entrega2_duty_and_meal_rules.sql",
+      "supabase/migrations/20261224230000_pm_sp_entrega3_gratifications_and_credits.sql"
     ]
   },
   "state": ["src/hooks/useCalculator.ts", "src/services/agency/adapters/militaryStateToParams.ts", "src/services/agency/adapters/stateToParams.ts", "src/components/Calculator/militarySections.ts", "src/services/agency/engine/types.ts", "src/utils/militarySnapshot.ts"],
@@ -58,6 +67,8 @@
     "tests/pmSpEntrega1.test.ts",
     "tests/pmSpEntrega2.test.ts",
     "scripts/test-pm-sp-entrega2.mjs",
+    "tests/pmSpEntrega3.test.ts",
+    "scripts/test-pm-sp-entrega3.mjs",
     "tests/federalIncomeTaxBaseline.test.ts"
   ]
 }

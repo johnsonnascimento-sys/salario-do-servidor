@@ -90,8 +90,9 @@ export function calculateMilitaryExtraDuty(
     }
     const foodAllowanceDays = Math.floor(foodDaysRaw);
     const hasShiftRecords = (params.militaryShiftRecords?.length ?? 0) > 0;
+    const hasTravelDailies = (params.militaryTravelDailies?.length ?? 0) > 0;
 
-    if (dutyShifts <= 0 && agreements.length === 0 && mealTotalShifts <= 0 && foodAllowanceDays <= 0 && !hasShiftRecords) {
+    if (dutyShifts <= 0 && agreements.length === 0 && mealTotalShifts <= 0 && foodAllowanceDays <= 0 && !hasShiftRecords && !hasTravelDailies) {
         return undefined;
     }
 
@@ -412,11 +413,13 @@ export function calculateMilitaryExtraDuty(
     }
 
     // --- 5. Conflitos por turno ---
+    const travelDailiesCount = params.militaryTravelDailies?.length ?? 0;
     const conflictCheck = validateMilitaryShiftConflicts({
         shiftRecords: params.militaryShiftRecords,
         dutyShifts,
         mealTotalShifts,
         foodAllowanceDays,
+        travelDailiesCount,
     });
     duty.shiftConflicts = conflictCheck;
     for (const msg of conflictCheck.messages) {

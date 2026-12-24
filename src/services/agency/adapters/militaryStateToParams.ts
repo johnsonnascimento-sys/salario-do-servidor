@@ -160,5 +160,12 @@ export function mapMilitaryStateToParams(state: CalculatorState, orgSlug: string
         militaryFoodAllowancePriorMonthGross: inputs.foodAllowancePriorMonthGross,
         militaryShiftRecords: inputs.shiftRecords,
         militaryManualRubrics: inputs.manualRubrics ?? [],
+        militaryOrganicCompensation: inputs.organicCompensation,
+        militaryRepresentations: inputs.representations,
+        militaryTeachingClasses: inputs.teachingClasses,
+        militaryExamBoards: inputs.examBoards,
+        militaryExamCommissions: inputs.examCommissions,
+        militaryResultsBonuses: inputs.resultsBonuses,
+        militaryTravelDailies: inputs.travelDailies,
     } as unknown as IAgencyCalculationParams;
 }

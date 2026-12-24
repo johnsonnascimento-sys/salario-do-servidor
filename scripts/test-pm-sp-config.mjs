@@ -27,8 +27,15 @@ Object.assign(power.military_payroll_rules.duty_shift.versions[0], JSON.parse(en
 Object.assign(power.military_payroll_rules.delegated_activity, JSON.parse(entrega2Sql.match(/\$delegated_patch\$([\s\S]*?)\$delegated_patch\$::jsonb/)[1]));
 power.military_payroll_rules.food_allowance = JSON.parse(entrega2Sql.match(/\$food_allowance\$([\s\S]*?)\$food_allowance\$::jsonb/)[1]);
 power.military_payroll_rules.meal_allowance.versions[0].max_monthly_units = 30;
+const entrega3Sql = read('supabase/migrations/20261224230000_pm_sp_entrega3_gratifications_and_credits.sql');
+power.military_payroll_rules.organic_compensation = JSON.parse(entrega3Sql.match(/\$organic_comp\$([\s\S]*?)\$organic_comp\$::jsonb/)[1]);
+power.military_payroll_rules.representation_gratification = JSON.parse(entrega3Sql.match(/\$representation\$([\s\S]*?)\$representation\$::jsonb/)[1]);
+power.military_payroll_rules.teaching_and_exams = JSON.parse(entrega3Sql.match(/\$teaching_exams\$([\s\S]*?)\$teaching_exams\$::jsonb/)[1]);
+power.military_payroll_rules.results_bonus = JSON.parse(entrega3Sql.match(/\$results_bonus\$([\s\S]*?)\$results_bonus\$::jsonb/)[1]);
+power.military_payroll_rules.travel_dailies = JSON.parse(entrega3Sql.match(/\$travel_dailies\$([\s\S]*?)\$travel_dailies\$::jsonb/)[1]);
 const ceilingSql = read('supabase/migrations/20261224190000_pm_sp_abate_teto.sql');
 const ceilingRules = JSON.parse(ceilingSql.match(/\$rules\$([\s\S]*?)\$rules\$/)[1]);
+Object.assign(ceilingRules.versions[0].rubrics, JSON.parse(entrega3Sql.match(/\$ceiling_e3\$([\s\S]*?)\$ceiling_e3\$::jsonb/)[1]));
 const ceilingActivation = JSON.parse(ceilingSql.match(/\$activation\$([\s\S]*?)\$activation\$/)[1]);
 const sheet = JSON.parse(read('supabase/catalogs/estadual/pm-sp.json'));
 

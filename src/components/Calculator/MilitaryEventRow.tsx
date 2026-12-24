@@ -5,6 +5,13 @@ import { toPositiveNumber } from './dynamicPayrollForm.helpers';
 import { calculatorTargetClass } from './hooks/useCalculatorTargetFocus';
 import { MilitaryHelp } from './MilitaryCard';
 import { MilitaryDejemEditor, MilitaryDelegatedEditor } from './MilitaryDutyEditors';
+import {
+    MilitaryExamsEditor,
+    MilitaryRepresentationEditor,
+    MilitaryResultsBonusEditor,
+    MilitaryTeachingClassesEditor,
+    MilitaryTravelDailiesEditor,
+} from './MilitaryEntrega3Editors';
 import { militaryEventElementId, type MilitaryEvent, type MilitaryEventId } from './militarySections';
 import { PresetGrossSummary } from './PresetGrossSummary';
 import { RubricCardHeading } from './RubricCardHeading';
@@ -86,6 +93,18 @@ export const MilitaryEventRow: React.FC<MilitaryEventRowProps> = ({
                 return <MilitaryDejemEditor inputs={inputs} dutyRule={dutyRule} dejemImpact={dejemImpact} onChange={onChange} />;
             case 'delegada':
                 return <MilitaryDelegatedEditor inputs={inputs} onChange={onChange} />;
+            case 'representacao':
+                return <MilitaryRepresentationEditor inputs={inputs} onChange={onChange} />;
+            case 'aulas_pm':
+                return <MilitaryTeachingClassesEditor inputs={inputs} onChange={onChange} />;
+            case 'bancas_pm':
+                return <MilitaryExamsEditor kind="bancas" inputs={inputs} onChange={onChange} />;
+            case 'comissoes_pm':
+                return <MilitaryExamsEditor kind="comissoes" inputs={inputs} onChange={onChange} />;
+            case 'br':
+                return <MilitaryResultsBonusEditor inputs={inputs} onChange={onChange} />;
+            case 'diaria_viagem':
+                return <MilitaryTravelDailiesEditor inputs={inputs} onChange={onChange} />;
             default:
                 return moneyField('Total dos descontos (R$)', inputs.otherDiscounts ?? 0, otherDiscounts => onChange({ otherDiscounts }));
         }
