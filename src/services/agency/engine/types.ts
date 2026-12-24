@@ -30,6 +30,8 @@ export interface IAgencyCalculationParams extends ICalculationParams {
     militaryServicePeriods?: number;
     militaryServiceOnHazard?: boolean;
     militaryFunction?: string;
+    /** 13º ou férias pagos junto com o mês. */
+    militaryPayMode?: 'mensal' | 'natalina_1' | 'natalina_2' | 'ferias';
     occupationalPay?: OccupationalPayInput;
     occupationalPayEntries?: OccupationalPayEntry[];
     abateTetoVersion?: 1;

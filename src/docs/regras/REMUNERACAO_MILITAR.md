@@ -29,6 +29,16 @@ O IRRF usa a tabela mensal global, o redutor e a dedução por dependente, sem d
 
 Fontes: LC nº 731/1993, art. 3º, II e III, e art. 6º (redação da LC nº 1.197/2013); Constituição do Estado, arts. 115, XVI, e 129. O quinquênio não entra na própria base. A insalubridade fica fora do quinquênio por padrão (TJ-SP, IRDR 0026477-31.2021.8.26.0000), com opção para quem a recebe no holerite, e entra na sexta-parte como na folha pública, embora a lei não a cite. A Constituição veda limitar o adicional: o máximo de 9 quinquênios é só do formulário. Cada parcela é arredondada uma vez.
 
+## 13º e férias
+
+Fontes: LC nº 644/1989, art. 1º; Decreto nº 70.310/2025, arts. 1º e 5º; LC nº 1.013/2007, art. 9º; CF, art. 7º, XVII; Lei nº 15.270/2025. A pessoa escolhe o que vem junto do mês.
+
+- **1ª parte do 13º:** metade da remuneração permanente. Insalubridade e pro labore ficam de fora (LC nº 644/1989, art. 1º, § 2º). Desconta só a previdência.
+- **2ª parte:** credita o 13º inteiro, desconta o adiantamento, a previdência que falta e o IRRF, calculado à parte.
+- **1/3 de férias:** um terço da remuneração do mês, sem previdência. Imposto à parte, zero quando o terço não passa do limite de isenção, como na folha (`zero_tax_up_to_exempt_income`).
+
+13º e terço não têm CBPM (prática da folha, **A conferir**). O 13º supõe o ano inteiro igual ao mês informado: não calcula proporcional nem a média de 1/12 das variáveis.
+
 ## Vigência e limites
 
 Cada regra é resolvida pela competência; sem vigência que cubra o mês, o cálculo é recusado. As vigências começam em 07/2025 e o IRRF depende da tabela global cadastrada para o mês.

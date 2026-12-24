@@ -7,7 +7,10 @@
     "entry": "src/pages/Calculator.tsx"
   },
   "engine": {
-    "files": ["src/services/agency/engine/modules/militaryPayroll.ts"],
+    "files": [
+      "src/services/agency/engine/modules/militaryPayroll.ts",
+      "src/services/agency/engine/modules/militaryExtraPay.ts"
+    ],
     "entry": "src/services/agency/engine/AgencyCalculationEngine.ts"
   },
   "configuration": {
@@ -15,7 +18,8 @@
     "files": [
       "src/services/config/mapEffectiveConfig.ts",
       "supabase/migrations/20261224150000_pm_sp_military_payroll_rules.sql",
-      "supabase/migrations/20261224160000_pm_sp_service_time_pro_labore.sql"
+      "supabase/migrations/20261224160000_pm_sp_service_time_pro_labore.sql",
+      "supabase/migrations/20261224170000_pm_sp_thirteenth_vacation.sql"
     ]
   },
   "state": ["src/components/Calculator/MilitaryCalculator.tsx", "src/services/agency/engine/types.ts"],

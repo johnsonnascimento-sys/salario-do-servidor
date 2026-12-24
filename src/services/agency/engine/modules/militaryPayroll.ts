@@ -1,26 +1,21 @@
 import type { CourtConfig } from '../../../../types';
-import type { MilitaryPayrollMemory, MilitaryPayrollRules, MilitaryRuleVersion } from '../../../../types/militaryPayroll';
+import type { MilitaryPayrollMemory, MilitaryPayrollRules } from '../../../../types/militaryPayroll';
 import { hasConfirmedMonthlyIncomeTaxTable } from '../../../config/monthlyIncomeTaxTable';
 import { resolveMonth } from '../../../config/monthlyRule';
 import type { ICalculationResult } from '../../types';
 import { buildIncomeTaxCalculationMemory, calculateCareerIncomeTax } from '../payrollIncomeTax';
 import type { IAgencyCalculationParams } from '../types';
+import { calculateMilitaryExtraPay, requireRule } from './militaryExtraPay';
 import { getPeriodData, resolveSecondaryGratificationForParams } from './baseCalculations';
 
 const toCents = (value: number) => Math.round((value + Number.EPSILON) * 100);
-
-function requireRule<T extends MilitaryRuleVersion>(versions: T[] | undefined, competence: string, label: string): T {
-    const rule = resolveMonth(versions, competence);
-    if (!rule) throw new Error(`${label}: não há regra cadastrada para a competência ${competence || 'informada'}.`);
-    return rule;
-}
 
 /** Entradas que esta folha ainda não calcula: recusadas em vez de ignoradas. */
 function assertSupported(params: IAgencyCalculationParams) {
     const unsupported = [
         params.rubricasExtras?.some(row => Number(row.valor) > 0) && 'rubricas manuais',
-        params.tipoCalculo && params.tipoCalculo !== 'comum' && '13º salário',
-        (params.manualFerias || params.ferias1_3 > 0) && 'férias',
+        params.tipoCalculo && params.tipoCalculo !== 'comum' && 'campos federais de 13º',
+        (params.manualFerias || params.ferias1_3 > 0) && 'campos federais de férias',
     ].filter(Boolean);
     if (unsupported.length) throw new Error(`Ainda não disponível para esta folha: ${unsupported.join(', ')}.`);
 }
@@ -102,7 +97,12 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
     const tax = calculateCareerIncomeTax(params, gross, pensionCents / 100 + dependents);
     const taxCents = toCents(tax.amount);
     const otherCents = toCents(Math.max(0, params.discounts || 0)) + toCents(Math.max(0, params.otherDeductions || 0));
-    const debitCents = pensionCents + medicalCents + taxCents + otherCents;
+    const extra = calculateMilitaryExtraPay(params, rules, {
+        grossCents, hazardCents, proLaboreCents, pensionRate: pensionRule.rate, dependents,
+    });
+    const extraCredit = (extra?.lines ?? []).reduce((total, line) => total + toCents(line.credit ?? 0), 0);
+    const extraDebit = (extra?.lines ?? []).reduce((total, line) => total + toCents(line.debit ?? 0), 0);
+    const debitCents = pensionCents + medicalCents + taxCents + otherCents + extraDebit;
 
     const memory: MilitaryPayrollMemory = {
         competence,
@@ -112,11 +112,12 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
             amount: medicalCents / 100, source: medicalRule.source },
         proLabore,
         serviceTime,
+        extra,
     };
 
     return {
-        netSalary: (grossCents - debitCents) / 100,
-        totalGross: gross,
+        netSalary: (grossCents + extraCredit - debitCents) / 100,
+        totalGross: (grossCents + extraCredit) / 100,
         totalDeductions: debitCents / 100,
         totalBenefits: 0,
         incomeTaxMemory: {

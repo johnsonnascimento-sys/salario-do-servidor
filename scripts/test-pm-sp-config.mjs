@@ -10,6 +10,8 @@ const power = Object.fromEntries([...migration.matchAll(/\('(\w+)', \$json\$([\s
 power.military_payroll_rules = JSON.parse(migration.match(/'military_payroll_rules', \$json\$([\s\S]*?)\$json\$::jsonb/)[1]);
 Object.assign(power.military_payroll_rules, JSON.parse(read('supabase/migrations/20261224160000_pm_sp_service_time_pro_labore.sql')
   .match(/\$json\$([\s\S]*?)\$json\$::jsonb/)[1]));
+Object.assign(power.military_payroll_rules, JSON.parse(read('supabase/migrations/20261224170000_pm_sp_thirteenth_vacation.sql')
+  .match(/\$json\$([\s\S]*?)\$json\$::jsonb/)[1]));
 const sheet = JSON.parse(read('supabase/catalogs/estadual/pm-sp.json'));
 
 // Aluno-Soldado em 12/2026 confere com o simulador de referência; os demais saem de cálculo independente
@@ -125,7 +127,7 @@ try {
   const dependent = await calculate('Coronel', { dependents: 1 });
   assert.equal(dependent.breakdown.irrf, 3906.87);
   await assert.rejects(calculate('Cabo', { competencia: '2025-06' }), /não há regra cadastrada/);
-  await assert.rejects(calculate('Cabo', { tipoCalculo: 'nov' }), /13º salário/);
+  await assert.rejects(calculate('Cabo', { tipoCalculo: 'nov' }), /campos federais de 13º/);
   await assert.rejects(calculate('Cabo', { rubricasExtras: [{ tipo: 'C', valor: 1 }] }), /rubricas manuais/);
   // Tempo de serviço: os valores de praças conferem com o simulador de referência.
   const parts = result => [result.breakdown.quinquenios, result.breakdown.sextaParte, result.totalGross];
@@ -143,6 +145,25 @@ try {
     [788.16, 4945.00, 4251.78, 29762.45, 3125.06, 6416.55, 19625.59]);
   await assert.rejects(calculate('Cabo', { militaryFunction: 'batalhao_centro' }), /não se aplica/);
   await assert.rejects(calculate('Cabo', { militaryServicePeriods: 10 }), /não disponível/);
+  // 13º e férias somados ao mês; os valores de praças conferem com o simulador de referência.
+  const extra = async (militaryPayMode, more = {}) => {
+    const result = await calculate('Soldado', { militaryPayMode, ...more });
+    return [result.totalGross, result.netSalary];
+  };
+  assert.deepEqual(await extra('natalina_1'), [8244, 6966.78]);
+  assert.deepEqual(await extra('natalina_2'), [11515.78, 7373.51]);
+  assert.deepEqual(await extra('ferias'), [7677.19, 6661.01]);
+  // Terço abaixo do limite de isenção: sem imposto, mesmo sem dependentes.
+  const holiday = await calculate('Subtenente', { militaryServicePeriods: 7, militaryPayMode: 'ferias' });
+  assert.deepEqual([holiday.totalGross, holiday.netSalary], [18232.69, 14066.47]);
+  // Meio centavo no adiantamento sobe.
+  const half = await calculate('1º Sargento', { competencia: '2026-03', periodo: 0, militaryServicePeriods: 7, militaryPayMode: 'natalina_1' });
+  assert.equal(half.totalGross, 16048.37);
+  // Oficial: o adiantamento deixa de fora insalubridade e pro labore.
+  const officer = await calculate('Coronel', { militaryFunction: 'batalhao_centro', militaryPayMode: 'natalina_1' });
+  const officerLines = officer.breakdown.militaryPayrollMemory.extra.lines;
+  assert.equal(officerLines[0].credit, 9495.92);
+  console.log('PM-SP: 13º e 1/3 de férias conferidos.');
   console.log('PM-SP: padrões, subteto, folha dos 19 postos, tempo de serviço e pro labore conferidos.');
 } finally {
   await server.close();

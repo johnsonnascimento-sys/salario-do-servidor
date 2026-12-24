@@ -6,7 +6,7 @@ import type { ICalculationResult } from '../../services/agency/types';
 import { resolveEffectiveConstitutionalCeiling } from '../../services/config/constitutionalCeiling';
 import { resolveMonth } from '../../services/config/monthlyRule';
 import type { CourtConfig } from '../../types';
-import type { MilitaryPayrollMemory, MilitaryPayrollRules } from '../../types/militaryPayroll';
+import type { MilitaryPayMode, MilitaryPayrollMemory, MilitaryPayrollRules } from '../../types/militaryPayroll';
 import { formatCurrency } from '../../utils/calculations';
 import { styles } from './styles';
 
@@ -45,6 +45,7 @@ export const MilitaryCalculator: React.FC<{ courtConfig: CourtConfig }> = ({ cou
     const [periods, setPeriods] = useState(0);
     const [onHazard, setOnHazard] = useState(rules.service_time?.hazard_in_base_default ?? false);
     const [duty, setDuty] = useState('');
+    const [mode, setMode] = useState<MilitaryPayMode>('mensal');
     const [outcome, setOutcome] = useState<{ result?: ICalculationResult; error?: string }>({});
     const [cargo, padrao] = rank.split('|');
 
@@ -66,11 +67,12 @@ export const MilitaryCalculator: React.FC<{ courtConfig: CourtConfig }> = ({ cou
             rubricasExtras: [], tipoCalculo: 'comum', manualFerias: false, ferias1_3: 0,
             militaryHazardPay: hazard, militaryMedicalAssistance: medical,
             militaryServicePeriods: periods, militaryServiceOnHazard: onHazard, militaryFunction: selectedDuty || undefined,
+            militaryPayMode: mode,
         } as unknown as IAgencyCalculationParams)
             .then(result => { if (!cancelled) setOutcome({ result }); })
             .catch(error => { if (!cancelled) setOutcome({ error: error instanceof Error ? error.message : 'Não foi possível calcular.' }); });
         return () => { cancelled = true; };
-    }, [courtConfig, competence, cargo, padrao, dependents, hazard, medical, discounts, periods, onHazard, selectedDuty]);
+    }, [courtConfig, competence, cargo, padrao, dependents, hazard, medical, discounts, periods, onHazard, selectedDuty, mode]);
 
     const result = outcome.result;
     const breakdown = result?.breakdown;
@@ -92,6 +94,7 @@ export const MilitaryCalculator: React.FC<{ courtConfig: CourtConfig }> = ({ cou
         { label: rules.medical_assistance.label, debit: breakdown.cbpm },
         { label: 'IRRF', debit: breakdown.irrf },
         { label: 'Outros descontos em folha', debit: otherDiscounts },
+        ...(memory?.extra?.lines ?? []),
     ].filter(row => (row.credit ?? row.debit ?? 0) > 0) : [];
 
     const check = (label: string, checked: boolean, change: (value: boolean) => void) => (
@@ -110,6 +113,17 @@ export const MilitaryCalculator: React.FC<{ courtConfig: CourtConfig }> = ({ cou
                         <span className={styles.label}>Competência</span>
                         <input type="month" className={styles.input} value={competence} onChange={event => setCompetence(event.target.value)} />
                     </label>
+                    {(rules.thirteenth || rules.vacation) && (
+                        <label className="block">
+                            <span className={styles.label}>O que calcular</span>
+                            <select className={styles.input} value={mode} onChange={event => setMode(event.target.value as MilitaryPayMode)}>
+                                <option value="mensal">Mês normal</option>
+                                {rules.thirteenth && <option value="natalina_1">Mês + 1ª parte do 13º</option>}
+                                {rules.thirteenth && <option value="natalina_2">Mês + 2ª parte do 13º</option>}
+                                {rules.vacation && <option value="ferias">Mês + 1/3 de férias</option>}
+                            </select>
+                        </label>
+                    )}
                     <label className="block">
                         <span className={styles.label}>Posto ou graduação</span>
                         <select className={styles.input} value={rank} onChange={event => setRank(event.target.value)}>
@@ -210,6 +224,7 @@ export const MilitaryCalculator: React.FC<{ courtConfig: CourtConfig }> = ({ cou
                             {memory.proLabore && <li>{memory.proLabore.label}: {percent(memory.proLabore.rate)} do padrão. <a className="underline" href={memory.proLabore.source} target="_blank" rel="noreferrer">Norma</a></li>}
                             {memory.serviceTime && <li>{memory.serviceTime.label}: {memory.serviceTime.periods} × {percent(memory.serviceTime.rate)} sobre {formatCurrency(memory.serviceTime.base)}. <a className="underline" href={memory.serviceTime.source} target="_blank" rel="noreferrer">Norma</a></li>}
                             {memory.serviceTime && memory.serviceTime.sixthAmount > 0 && <li>{memory.serviceTime.sixthLabel}: um sexto de {formatCurrency(memory.serviceTime.sixthBase)}.{memory.serviceTime.hazardInSixth ? ' A lei não cita a insalubridade nessa base; a folha pública a inclui.' : ''}</li>}
+                            {memory.extra && <li>{memory.extra.label}: {memory.extra.notes.join(' ')} <a className="underline" href={memory.extra.source} target="_blank" rel="noreferrer">Norma</a></li>}
                             <li>IRRF: base de {formatCurrency(tax.baseCalculo)}, alíquota de {percent(tax.aliquotaFaixa)}, redutor de {formatCurrency(tax.redutorValor)}.</li>
                             {ceiling && <li>Teto: {formatCurrency(ceiling.amount)}{ceiling.subcapLabel ? `, ${ceiling.subcapLabel}` : ''}.</li>}
                         </ul>
@@ -221,7 +236,7 @@ export const MilitaryCalculator: React.FC<{ courtConfig: CourtConfig }> = ({ cou
                     </p>
                 )}
                 <p className="rounded-xl border border-warning-300 bg-warning-50 p-4 text-body-sm text-warning-800 dark:border-warning-800 dark:bg-warning-900/20 dark:text-warning-200">
-                    Simulação em preparação, ainda sem conferência com holerite real. Alíquota da previdência, base de incidência e valor da insalubridade estão a conferir. Não entram 13º, férias, DEJEM, diárias nem abate-teto.
+                    Simulação em preparação, ainda sem conferência com holerite real. Alíquota da previdência, base de incidência e valor da insalubridade estão a conferir. Não entram DEJEM, diárias nem abate-teto.
                 </p>
             </div>
         </div>
