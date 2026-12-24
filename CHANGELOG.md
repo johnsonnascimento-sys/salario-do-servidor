@@ -1,3 +1,7 @@
+## PM-SP: publicação em beta (etapa 7) — 24/12/2026
+
+- Migrações da PM-SP (`20261224130000` a `20261224200000`) aplicadas em produção; órgão em `beta`. Abate-teto desligado; sem conferência com holerite real.
+
 ## PM-SP: abate-teto, com ativação desligada (etapa 6) — 24/12/2026
 
 - **Atos normativos:** CE/SP, art. 115, XII; CF, art. 37, XI e § 11; STF, Tema 639. Enquadramento dos extras, do 13º e do terço: **A conferir**.

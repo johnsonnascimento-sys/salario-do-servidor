@@ -1,6 +1,6 @@
 # Plano: Polícia Militar do Estado de São Paulo (PM-SP)
 
-Data: 24/12/2026. Estado: etapas 2 a 6 feitas, com a 2b; abate-teto com a ativação desligada. Faltam o holerite real e a publicação. Regras comuns em [PROJECT_RULES.md](../../PROJECT_RULES.md).
+Data: 24/12/2026. Estado: etapas 2 a 6 feitas, com a 2b; abate-teto com a ativação desligada. Publicada em beta em 24/12/2026, com as migrations aplicadas em produção. Falta a conferência com holerite real. Regras comuns em [PROJECT_RULES.md](../../PROJECT_RULES.md).
 
 ## 1. Fontes
 
@@ -21,7 +21,7 @@ Os valores vêm de texto oficial. O [simuladorcontracheque.com.br/pm-sp](https:/
 | [LC 1.227/2013](https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2013/compilacao-lei.complementar-1227-19.12.2013.html) | DEJEM |
 | [Decreto 64.744/2020](https://www.al.sp.gov.br/repositorio/legislacao/decreto/2020/decreto-64744-15.01.2020.html) | Diária de alimentação |
 
-Os textos acima foram lidos na etapa 0, nos trechos aplicáveis. As 15 fichas estão na migration `20261224130000_pm_sp_normative_catalog.sql`, com todos os vínculos como **A conferir**. A migration ainda não foi aplicada em produção.
+Os textos acima foram lidos na etapa 0, nos trechos aplicáveis. As 15 fichas estão na migration `20261224130000_pm_sp_normative_catalog.sql`, com todos os vínculos como **A conferir**. A migration foi aplicada em produção em 24/12/2026.
 
 Pendentes: comunicados da UFESP (R$ 38,42 em 2026 vem de fonte secundária; 2027 só do simulador), ato que fixa a insalubridade em R$ 785,67, tese do Tema 1177 no portal do STF e auxílio-alimentação da PM (Lei 7.524/1991 e LC 1.226/2013, com limite de 240 UFESPs dado pela LC 1.425/2025).
 
@@ -33,7 +33,7 @@ Pendentes: comunicados da UFESP (R$ 38,42 em 2026 vem de fonte secundária; 2027
 | `power_config`, poder novo `MILITAR_SP` | Subteto, padrões, RETP, quinquênio, sexta-parte, previdência militar, CBPM, insalubridade, UFESP, DEJEM, diária de alimentação, regras de 13º, férias e abate-teto. |
 | `org_config`, órgão `pm-sp` | Só `org_capabilities`. |
 
-Ficha em `supabase/catalogs/estadual/pm-sp.json`, com `sphere` e `branch` iguais a `estadual`, `status` `coming_soon` até a homologação. As tabelas ficam no poder porque a ficha do órgão proíbe `salary_tables` e `benefits`. Se a Polícia Civil ou o TJ-SP entrarem, as regras estaduais repetidas (teto, UFESP) pedirão revisão, já que a hierarquia tem só três níveis.
+Ficha em `supabase/catalogs/estadual/pm-sp.json`, com `sphere` e `branch` iguais a `estadual`, `status` `beta` desde a publicação (etapa 7). As tabelas ficam no poder porque a ficha do órgão proíbe `salary_tables` e `benefits`. Se a Polícia Civil ou o TJ-SP entrarem, as regras estaduais repetidas (teto, UFESP) pedirão revisão, já que a hierarquia tem só três níveis.
 
 ## 3. Teto estadual
 

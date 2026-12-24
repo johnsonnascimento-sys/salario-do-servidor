@@ -247,7 +247,7 @@ export const MilitaryCalculator: React.FC<{ courtConfig: CourtConfig }> = ({ cou
                     </p>
                 )}
                 <p className="rounded-xl border border-warning-300 bg-warning-50 p-4 text-body-sm text-warning-800 dark:border-warning-800 dark:bg-warning-900/20 dark:text-warning-200">
-                    Simulação em preparação, ainda sem conferência com holerite real. Alíquota da previdência, base de incidência e valor da insalubridade estão a conferir.
+                    Versão beta, ainda sem conferência com holerite real. Alíquota da previdência, base de incidência e valor da insalubridade estão a conferir.
                 </p>
             </div>
         </div>
