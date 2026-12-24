@@ -14,6 +14,8 @@ export interface MilitaryExtraPayContext {
     teachingStandardValue: (competence: string) => number;
     classes?: { hours: number; amountCents: number; pensionCents: number };
     hasExamPay: boolean;
+    /** Rubrica avulsa de representação não incorporada, que não entra no 13º nem no terço. */
+    hasManualRepresentation: boolean;
     medicalOn: boolean;
     /** Teto da competência, só quando o abate está ativo. */
     ceilingLimitCents?: number;
@@ -33,4 +35,8 @@ export const formatCompetence = (competence: string) => `${competence.slice(5, 7
 export const excludedParcelWarnings = (context: MilitaryExtraPayContext, target: string): string[] => [
     ...(context.hasExamPay ? [`${target}: bancas e comissões ficaram fora, porque a inclusão não está confirmada (P-04).`] : []),
     ...(context.current.hasPendingGam ? [`${target}: a GAM da Prefeitura ficou fora, porque a inclusão não está confirmada (P-03).`] : []),
+    ...(context.hasManualRepresentation ? [`${target}: a representação lançada como rubrica avulsa ficou fora. Lance em Gratificação de Representação para ela entrar.`] : []),
 ];
+
+export const hazardReplacedWarning = (month: MilitaryMonthComposition, target: string): string[] => month.hazardReplaced
+    ? [`${target}: a base de ${formatCompetence(month.competence)} usa a compensação orgânica no lugar da insalubridade, porque a cessação é posterior. Confira o holerite desse mês.`] : [];

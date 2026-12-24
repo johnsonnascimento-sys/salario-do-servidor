@@ -14,7 +14,7 @@ import type {
     MilitaryUnpaidPeriod,
     MilitaryVacationInput,
 } from '../../types/militaryPayroll';
-import { CheckField, Field, NumberField, TextField } from './MilitaryFields';
+import { Field, NumberField, TextField } from './MilitaryFields';
 import { styles } from './styles';
 
 const newId = (prefix: string) => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -42,6 +42,21 @@ interface EditorProps {
     inputs: MilitaryInputs;
     onChange: (change: Partial<MilitaryInputs>) => void;
 }
+
+/** Pergunta de sim ou não que aceita ficar sem resposta. Rótulos na ordem: sem resposta, sim, não. */
+const ChoiceField: React.FC<{
+    label: string;
+    value?: boolean;
+    options: [string, string, string];
+    onChange: (value: boolean | undefined) => void;
+}> = ({ label, value, options, onChange }) => (
+    <Field label={label}>
+        <select className={styles.input} value={value === undefined ? '' : value ? 'sim' : 'nao'}
+            onChange={event => onChange(event.target.value === '' ? undefined : event.target.value === 'sim')}>
+            {['', 'sim', 'nao'].map((option, index) => <option key={option} value={option}>{options[index]}</option>)}
+        </select>
+    </Field>
+);
 
 const VariableFields: React.FC<{
     item: MilitaryThirteenthVariableHistory;
@@ -76,7 +91,8 @@ const VariableFields: React.FC<{
             )}
         </div>
         {(item.code === 'substituicao' || item.code === 'representacao') && (
-            <CheckField label="Contribui para a previdência" checked={item.pensionIncluded} onChange={pensionIncluded => onPatch({ pensionIncluded })} />
+            <ChoiceField label="Contribui para a previdência?" value={item.pensionIncluded} onChange={pensionIncluded => onPatch({ pensionIncluded })}
+                options={['Não informado', 'Sim', 'Não']} />
         )}
         <button type="button" className={removeBtn} onClick={onRemove}>Remover parcela</button>
     </div>
@@ -89,7 +105,12 @@ export const MilitaryThirteenthEditor: React.FC<EditorProps & { year: number }> 
     const variables = thirteenth.variables ?? [];
     const unpaid = thirteenth.unpaidPeriods ?? [];
     const patchVariable = (id: string, next: Partial<MilitaryThirteenthVariableHistory>) =>
-        set({ variables: variables.map(item => item.id === id ? { ...item, ...next } : item) });
+        set({ variables: variables.map(item => {
+            if (item.id === id) return { ...item, ...next };
+            // A contribuição é do título: linhas da mesma parcela seguem a mesma resposta.
+            const sameTitle = 'pensionIncluded' in next && !next.code && item.code === variables.find(other => other.id === id)?.code;
+            return sameTitle ? { ...item, pensionIncluded: next.pensionIncluded } : item;
+        }) });
     const patchUnpaid = (id: string, next: Partial<MilitaryUnpaidPeriod>) =>
         set({ unpaidPeriods: unpaid.map(item => item.id === id ? { ...item, ...next } : item) });
 
@@ -115,10 +136,10 @@ export const MilitaryThirteenthEditor: React.FC<EditorProps & { year: number }> 
                         <NumberField label="1ª parte recebida, valor bruto (R$)" step="0.01" value={thirteenth.advanceReceived} onChange={advanceReceived => set({ advanceReceived })} />
                         <NumberField label="Previdência descontada na 1ª parte (R$)" step="0.01" value={thirteenth.advancePensionWithheld} onChange={advancePensionWithheld => set({ advancePensionWithheld })} />
                     </div>
-                    <p className={hint}>Em branco, a 1ª parte é estimada em metade das parcelas permanentes. Se não recebeu, informe 0.</p>
+                    <p className={hint}>Em branco, a 1ª parte é estimada em metade das parcelas permanentes. Se não recebeu, informe 0. Previdência em branco: o resultado avisa o que foi suposto.</p>
 
                     <h4 className={heading}>Parcelas variáveis em {year}</h4>
-                    <p className={hint}>Vale o maior entre a média do ano e o valor do mês. Sem histórico, o simulador supõe os outros meses iguais a este.</p>
+                    <p className={hint}>No ano completo, vale o maior entre a média do ano e o valor do mês; no incompleto, só a média. Sem histórico, o simulador supõe os outros meses iguais a este.</p>
                     {variables.map(item => (
                         <VariableFields key={item.id} item={item} onPatch={next => patchVariable(item.id, next)}
                             onRemove={() => set({ variables: variables.filter(({ id }) => id !== item.id) })} />
@@ -150,12 +171,6 @@ export const MilitaryThirteenthEditor: React.FC<EditorProps & { year: number }> 
     );
 };
 
-const KEPT_OPTIONS = [
-    { value: '', label: 'Não sei', kept: undefined },
-    { value: 'sim', label: 'Sim, continua', kept: true },
-    { value: 'nao', label: 'Não, é suspensa', kept: false },
-];
-
 /** Férias: dias de gozo, início e representação mantida. */
 export const MilitaryVacationEditor: React.FC<EditorProps> = ({ inputs, onChange }) => {
     const vacation: MilitaryVacationInput = resolveMilitaryExtraInputs(inputs).vacation ?? { days: 30 };
@@ -168,12 +183,8 @@ export const MilitaryVacationEditor: React.FC<EditorProps> = ({ inputs, onChange
             </div>
             <p className={hint}>O terço usa a remuneração do mês em que as férias começam. Sem data, vale o mês desta folha.</p>
             {(inputs.representations?.length ?? 0) > 0 && (
-                <Field label="A representação continua sendo paga nas férias?">
-                    <select className={styles.input} value={KEPT_OPTIONS.find(option => option.kept === vacation.representationKept)?.value}
-                        onChange={event => set({ representationKept: KEPT_OPTIONS.find(option => option.value === event.target.value)?.kept })}>
-                        {KEPT_OPTIONS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
-                    </select>
-                </Field>
+                <ChoiceField label="A representação continua sendo paga nas férias?" value={vacation.representationKept}
+                    options={['Não sei', 'Sim, continua', 'Não, é suspensa']} onChange={representationKept => set({ representationKept })} />
             )}
         </div>
     );

@@ -275,6 +275,8 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
             pensionCents: roundHalfUpToCents(teaching.classes.spprevBase),
         } } : {}),
         hasExamPay: Boolean(teaching && teaching.boards.totalAmount + teaching.commissions.totalAmount > 0),
+        hasManualRepresentation: (params.militaryManualRubrics ?? []).some(item =>
+            item.tipo === 'C' && item.categoria === 'representacao_nao_incorporada' && item.valor > 0),
         medicalOn,
         ...(ceiling ? { ceilingLimitCents: roundHalfUpToCents(ceiling.limit) } : {}),
         pensionRate: pensionRule.rate,

@@ -2,13 +2,14 @@
 
 - **Folha, 13º e férias juntos:** os três entram na mesma competência, cada um com base, previdência e IRRF próprios. Editar, remover ou desfazer um não altera os outros.
 - **1ª parte do 13º:** metade das parcelas permanentes do mês **anterior** (antes, do próprio mês), única no ano. Decreto nº 70.310/2025, arts. 1º, 2º e 5º, desde 01/01/2026; Decreto nº 42.564/1997, arts. 1º e 3º, até 31/12/2025.
-- **Previdência do 13º:** desde 2026, retida só no acerto, sobre o total. Até 2025, em cada parcela. Falta conferir em holerite; a folha avisa.
+- **Previdência do 13º:** desde 2026, retida só no acerto, sobre o total. Até 2025, em cada parcela. Falta conferir em holerite; a folha avisa na 1ª parte e no acerto quando o valor retido não é informado.
 - **Acerto:** avos por mês com 15 dias ou mais (LC nº 644/1989, arts. 2º e 3º); para cada variável, o maior entre a média do ano e o mês de referência (art. 1º, §§ 2º e 3º); inclui aulas em cursos da PM, representação não incorporada e compensação orgânica (LC nº 745/1993, art. 10). Desconta a 1ª parte recebida sem deixar o 13º negativo.
 - **1/3 de férias:** remuneração do mês de início, proporcional aos dias (Decreto nº 29.439/1988, arts. 1º a 3º e 7º, I). Passa a comparar o desconto simplificado.
 - **Sem desconto e com aviso de líquido não definitivo:** CBPM no 13º (`P-05`) e previdência e CBPM no terço (`P-06`). Bancas, comissões (`P-04`) e GAM (`P-03`) ficam fora do 13º e do terço.
 - **Impacto no líquido, competência 12/2026:** Soldado sem quinquênio, 1ª parte `6.967,50 → 7.228,54` e acerto `7.374,23 → 7.113,91`; a soma muda em R$ 0,72, do desconto simplificado no acerto. Coronel com 30 anos, férias `29.245,42 → 29.412,40`. Folha mensal e órgãos federais: R$ 0,00.
 - **Holerites salvos:** reabrem com os valores gravados, sem recálculo.
 - **Migrações:** `20261224235000_pm_sp_entrega4_thirteenth_vacation.sql` (regras) e `20261224235500_pm_sp_entrega4_normative_acts.sql` (fichas da LC nº 644/1989, LC nº 745/1993 e Decretos nº 29.439/1988, nº 42.564/1997 e nº 70.310/2025).
+- **Revisão independente:** 3.000 casos recalculados fora do motor; 2.976 iguais, 15 recusados com mensagem e 9 com R$ 0,01 no IRRF, anterior a esta entrega e registrado nas pendências. Corrigidos o critério de ano incompleto com 12 avos, o bloqueio da folha na cessação da compensação orgânica e avisos que faltavam.
 - **Sem mudança:** `calculateCareerIncomeTax`, `P-01`, `P-07` e `abate_teto_activation`, que continua desligada.
 
 ## PM-SP: fichas da Bonificação por Resultados em Normas e vigências — 24/12/2026

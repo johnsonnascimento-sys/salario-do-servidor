@@ -4,6 +4,10 @@ import { parseUtcDate } from './militaryServiceTime';
 export interface ThirteenthTwelfths {
     /** Meses que valem um avo (1 a 12). */
     countedMonths: number[];
+    /** Dias de serviço de cada mês, de janeiro a dezembro. */
+    servedDays: number[];
+    /** Ano inteiro trabalhado; ter 12 avos não basta quando houve ingresso, saída ou afastamento. */
+    complete: boolean;
     /** Quantos meses tiveram algum dia de serviço. */
     servedMonths: number;
     /** Último mês com algum dia de serviço no exercício. */
@@ -37,6 +41,7 @@ export function countThirteenthTwelfths(
     });
 
     const countedMonths: number[] = [];
+    const servedDays: number[] = [];
     let servedMonths = 0;
     let lastServedMonth = 0;
     for (let month = 1; month <= 12; month += 1) {
@@ -45,11 +50,13 @@ export function countThirteenthTwelfths(
         for (let day = Math.max(start, Date.UTC(year, month - 1, 1)); day <= last; day += DAY) {
             if (!unpaid.some(period => day >= period.from && day <= period.to)) served += 1;
         }
+        servedDays.push(served);
         if (served > 0) {
             servedMonths += 1;
             lastServedMonth = month;
         }
         if (served >= minDays) countedMonths.push(month);
     }
-    return { countedMonths, servedMonths, lastServedMonth };
+    const complete = servedDays.reduce((total, days) => total + days, 0) === (yearEnd - yearStart) / DAY + 1;
+    return { countedMonths, servedDays, complete, servedMonths, lastServedMonth };
 }

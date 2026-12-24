@@ -1,6 +1,6 @@
 import type { MilitaryThirteenthInput, MilitaryThirteenthMemory } from '../../../../types/militaryPayroll';
 import { centsToCurrency, divDecimal, mulDecimal, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
-import { excludedParcelWarnings, formatCompetence, previousCompetence, type MilitaryExtraPayContext } from './militaryExtraContext';
+import { excludedParcelWarnings, hazardReplacedWarning, formatCompetence, previousCompetence, type MilitaryExtraPayContext } from './militaryExtraContext';
 import { calculateMilitarySeparateIncomeTax } from './militaryIncomeTax';
 import type { MilitaryMonthComposition } from './militaryMonthComposition';
 import { requireRule } from './militaryRules';
@@ -28,15 +28,21 @@ function resolveThirteenthRule(context: MilitaryExtraPayContext) {
     return { config, rule: requireRule(config.versions, context.current.competence, config.label) };
 }
 
-/** 50% da remuneração permanente do mês, limitada ao teto quando o abate está ativo. */
+/** Metade da base, limitada ao teto quando o abate está ativo. */
+function cappedAdvance(uncappedCents: number, context: MilitaryExtraPayContext) {
+    const { rule } = resolveThirteenthRule(context);
+    const baseCents = Math.min(context.ceilingLimitCents ?? Number.MAX_SAFE_INTEGER, uncappedCents);
+    return { baseCents, advanceCents: percentOf(baseCents, rule.advance_rate) };
+}
+
+/** 1ª parte sobre as parcelas permanentes do mês. */
 function advanceFor(month: MilitaryMonthComposition, context: MilitaryExtraPayContext) {
     const { rule } = resolveThirteenthRule(context);
-    const baseCents = Math.min(context.ceilingLimitCents ?? Number.MAX_SAFE_INTEGER, sumClosedCents([
+    return cappedAdvance(sumClosedCents([
         month.permanentCents,
         rule.advance_excludes_hazard ? 0 : month.fixed.hazard.cents,
         rule.advance_excludes_pro_labore ? 0 : month.fixed.proLaboreCents,
-    ]));
-    return { baseCents, advanceCents: percentOf(baseCents, rule.advance_rate) };
+    ]), context);
 }
 
 /** 1ª parte: metade das parcelas permanentes do mês anterior ao pagamento. */
@@ -51,7 +57,7 @@ function calculateAdvance(input: MilitaryThirteenthInput, context: MilitaryExtra
     const estimatedMonth = informedBaseCents === 0 && !month;
     const referenceCompetence = estimatedMonth ? competence : previous;
     const { baseCents, advanceCents } = informedBaseCents > 0
-        ? { baseCents: informedBaseCents, advanceCents: percentOf(informedBaseCents, rule.advance_rate) }
+        ? cappedAdvance(informedBaseCents, context)
         : advanceFor(month ?? context.current, context);
     const common = {
         label: config.label,
@@ -101,18 +107,19 @@ function calculateSettlement(input: MilitaryThirteenthInput, context: MilitaryEx
     const { config, rule } = resolveThirteenthRule(context);
     const { competence } = context.current;
     const exerciseYear = Number(competence.slice(0, 4));
-    const { countedMonths, servedMonths, lastServedMonth } = countThirteenthTwelfths(
-        exerciseYear, input, rule.full_month_min_days ?? DEFAULT_FULL_MONTH_DAYS);
+    const service = countThirteenthTwelfths(exerciseYear, input, rule.full_month_min_days ?? DEFAULT_FULL_MONTH_DAYS);
+    const { countedMonths, lastServedMonth } = service;
     const twelfths = countedMonths.length;
     if (lastServedMonth === 0) throw new Error(`13º: não há dias de serviço em ${exerciseYear} com os dados informados.`);
 
-    // Em ano sem saída nem afastamento final, a base é a do mês da folha; senão, a do último mês trabalhado.
+    // Em ano sem saída nem afastamento final, a base é a do mês da folha; senão, a do último mês trabalhado,
+    // mesmo quando a saída informada ainda vai acontecer.
     const lastServed = `${exerciseYear}-${String(lastServedMonth).padStart(2, '0')}`;
-    const referenceCompetence = lastServedMonth === 12 ? competence : lastServed;
+    const referenceCompetence = lastServedMonth === 12 && !input.endDate ? competence : lastServed;
     const month = referenceCompetence === competence ? context.current : context.composeMonth(referenceCompetence);
     if (!month) throw new Error(`13º: não há tabela cadastrada para ${formatCompetence(referenceCompetence)}, último mês trabalhado.`);
 
-    const variables = calculateThirteenthVariables(input, context, month, twelfths, servedMonths);
+    const variables = calculateThirteenthVariables(input, context, month, service);
     const proportional = (cents: number) => roundHalfUpToCents(divDecimal(mulDecimal(divDecimal(cents, 100), twelfths), 12));
     const permanentCents = proportional(month.permanentCents);
     const uncappedCents = sumClosedCents([permanentCents, variables.totalCents]);
@@ -127,11 +134,14 @@ function calculateSettlement(input: MilitaryThirteenthInput, context: MilitaryEx
     const toCompensateCents = advanceCents - deductedCents;
 
     const pensionCents = percentOf(pensionBaseCents, context.pensionRate);
-    const withheldCents = informedCents(input.advancePensionWithheld, 'previdência da 1ª parte')
+    const informedWithheldCents = informedCents(input.advancePensionWithheld, 'previdência da 1ª parte');
+    const withheldCents = informedWithheldCents
         ?? (rule.advance_pension_withheld ? percentOf(advanceCents, context.pensionRate) : 0);
     const pensionDueCents = Math.max(0, pensionCents - withheldCents);
     const pensionToCompensateCents = Math.max(0, withheldCents - pensionCents);
     const tax = calculateMilitarySeparateIncomeTax(context.params, '13', grossCents, pensionCents, context.dependentsCents);
+    const folhaMonth = Number(competence.slice(5, 7));
+    const partialMonth = service.servedDays[folhaMonth - 1] < new Date(Date.UTC(exerciseYear, folhaMonth, 0)).getUTCDate();
     const money = (cents: number) => `R$ ${centsToCurrency(cents).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
 
     return {
@@ -157,20 +167,23 @@ function calculateSettlement(input: MilitaryThirteenthInput, context: MilitaryEx
         ],
         notes: [
             'O imposto é calculado à parte, sobre o 13º inteiro.',
-            ...(variables.memory.some(item => item.estimated)
-                ? ['Estimativa: sem histórico, as parcelas variáveis supõem todos os meses iguais ao de referência.'] : []),
             ...(month.organicCompensationCents > 0 ? ['A compensação orgânica entra como parcela variável (LC nº 745/1993, art. 10).'] : []),
             'A licença por doença em família (LC nº 644/1989, art. 4º) não é calculada para militares.',
         ],
         pending: [
             ...variables.pending,
             ...(advanceEstimated ? ['13º: a 1ª parte foi estimada em metade das parcelas permanentes. Informe o valor recebido para fechar o acerto.'] : []),
+            ...(informedWithheldCents === undefined && advanceCents > 0 ? [withheldCents > 0
+                ? `13º: a simulação supõe ${money(withheldCents)} de previdência já descontada na 1ª parte. Informe o valor do holerite.`
+                : '13º: a simulação supõe que a 1ª parte não teve desconto de previdência. Se teve, informe o valor, e o líquido aumenta.'] : []),
             ...(toCompensateCents > 0 ? [`13º: a 1ª parte recebida passa do valor devido em ${money(toCompensateCents)}. A diferença fica para compensar à parte e não foi descontada nesta folha.`] : []),
             ...(pensionToCompensateCents > 0 ? [`13º: a previdência já descontada passa da devida em ${money(pensionToCompensateCents)}. A diferença fica para compensar à parte.`] : []),
-            ...(!competence.endsWith('-12') && !input.endDate
+            ...(!competence.endsWith('-12') && lastServedMonth === 12 && !input.endDate
                 ? ['13º: acerto fora de dezembro sem data de saída. A simulação supõe serviço até o fim do ano.'] : []),
             ...(referenceCompetence !== competence
-                ? [`13º: a base é a de ${formatCompetence(referenceCompetence)}, último mês trabalhado. A folha mensal desta simulação supõe o mês atual trabalhado por inteiro.`] : []),
+                ? [`13º: a base é a de ${formatCompetence(referenceCompetence)}, último mês trabalhado.`] : []),
+            ...(partialMonth ? [`13º: a folha mensal desta simulação supõe ${formatCompetence(competence)} trabalhado por inteiro. O ingresso, a saída ou o afastamento reduz o valor do mês.`] : []),
+            ...hazardReplacedWarning(month, '13º'),
             ...cbpmWarning(context),
             ...excludedParcelWarnings(context, '13º'),
         ],

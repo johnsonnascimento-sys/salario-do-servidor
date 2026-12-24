@@ -59,13 +59,15 @@ Folha, 13º e férias são três apurações na mesma competência, cada uma com
 
 **Acerto.**
 
-- **Avos (`militaryThirteenthTwelfths.ts`):** um por mês com 15 dias ou mais de serviço, sem os afastamentos com prejuízo de vencimentos. A base é a do mês da folha ou, se a pessoa saiu ou se afastou antes, a do último mês trabalhado.
-- **Variáveis (`militaryThirteenthVariables.ts`), ano completo:** para cada título, o maior entre 1/12 da quantidade do ano e o valor do mês de referência. Sem histórico, supõe os outros meses iguais e identifica a estimativa.
-- **Variáveis, ano incompleto:** só a média, com divisor 12 e sem novos avos, porque os arts. 2º e 3º remetem aos §§ 1º e 2º, e não ao § 3º. Critério do pagador a conferir; a folha avisa.
-- **Compensação:** desconta a 1ª parte recebida até o limite do devido. O excesso, da 1ª parte ou da previdência, aparece como valor a compensar à parte, sem cobrança automática. Sem valor informado, a 1ª parte é estimada em metade das permanentes, com aviso.
+- **Avos (`militaryThirteenthTwelfths.ts`):** um por mês com 15 dias ou mais de serviço, sem os afastamentos com prejuízo de vencimentos. A base é a do mês da folha ou, se a pessoa saiu ou se afastou antes, a do último mês trabalhado. A folha mensal continua integral; quando o mês não foi todo trabalhado, a folha avisa.
+- **Variáveis (`militaryThirteenthVariables.ts`), ano completo:** para cada título, o maior entre 1/12 da quantidade do ano e o valor do mês de referência. Sem histórico, supõe os outros meses iguais e avisa que o valor é estimado.
+- **Variáveis, ano incompleto** (houve ingresso, saída ou dia sem vencimentos no ano, mesmo com 12 avos): só a média, com divisor 12 e sem novos avos, porque os arts. 2º e 3º remetem aos §§ 1º e 2º, e não ao § 3º. Critério do pagador a conferir; a folha avisa.
+- **Compensação:** desconta a 1ª parte recebida até o limite do devido. O excesso, da 1ª parte ou da previdência, aparece como valor a compensar à parte, sem cobrança automática. Sem valor informado, a 1ª parte e a previdência retida nela são supostas, com aviso.
 - **Descontos:** previdência e IRRF sobre o 13º inteiro, menos a previdência já retida.
 
 **1/3 de férias (`militaryVacation.ts`).** Um terço da remuneração do mês de início do gozo × dias ÷ 30. Aceita de 1 a 30 dias, sem conferir o direito nem o fracionamento. Imposto zero quando o terço não passa do limite de isenção (`zero_tax_up_to_exempt_income`).
+
+**Mês anterior com outra gratificação.** Antes da cessação da compensação orgânica, a base usa essa parcela no lugar da insalubridade (LC nº 745/1993, art. 9º), com aviso para conferir o holerite. Representação lançada como rubrica avulsa fica fora do 13º e do terço, com aviso.
 
 **Não confirmado, com aviso de líquido não definitivo:** CBPM no 13º (`P-05`, só para quem contribui) e previdência e CBPM no terço (`P-06`). A licença do art. 4º da LC nº 644/1989 não é calculada para militares.
 

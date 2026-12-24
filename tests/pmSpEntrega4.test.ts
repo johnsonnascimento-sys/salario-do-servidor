@@ -311,3 +311,60 @@ test('Holerite salvo antes da Entrega 4: memória continua legível e o clone vi
     const kinds = (clone.military?.events ?? []).map(event => event.kind);
     assert.deepEqual(kinds, ['folha_mensal', 'decimo_adiantamento', 'ferias_terco']);
 });
+
+test('Revisão independente: ano com 12 avos e serviço incompleto usa a média', async () => {
+    // Ingresso em 10/01 ou dez dias sem vencimentos: 12 avos, mas a insalubridade de 6 meses fica em 785,67 × 6/12 = 392,84.
+    const variables = [{ id: 'i', code: 'insalubridade' as const, annualQuantity: 6 }];
+    for (const service of [
+        { startDate: '2026-01-10' },
+        { unpaidPeriods: [{ id: 'u', start: '2026-05-01', end: '2026-05-10' }] },
+        { endDate: '2026-12-20' },
+    ]) {
+        const { thirteenth, pending } = await run(settle({ ...service, variables, advanceReceived: 2486.11 }));
+        assert.deepEqual([thirteenth.twelfths, thirteenth.variables?.[0].applied, thirteenth.variables?.[0].criterion], [12, 392.84, 'media']);
+        assert.ok(has(pending, /ano incompleto/));
+    }
+    const full = await run(settle({ variables, advanceReceived: 2486.11 }));
+    assert.equal(full.thirteenth.variables?.[0].applied, 785.67);
+});
+
+test('Revisão independente: cessação da compensação orgânica não bloqueia 13º nem férias do mês anterior', async () => {
+    const organicCompensation = {
+        active: true, role: 'tripulante', phase: 'cessacao', grantAct: 'BG 1', annualCycle: '2025/2026',
+        annualHours: 10, previousCycleHours: 10, nextCycleStart: '2026-12',
+    } as any;
+    const first = await run({ organicCompensation, ...advance() });
+    assert.equal(first.thirteenth.gross, 2486.11);
+    // Em novembro ainda havia compensação orgânica, e não insalubridade.
+    const vacation = await run({ organicCompensation, ...leave({ startDate: '2026-11-20' }) });
+    assert.equal(vacation.memory.hazardPay.amount, 785.67);
+    assert.ok(has(vacation.pending, /compensação orgânica no lugar da insalubridade/));
+    assert.notEqual(vacation.vacation.base, 5757.89);
+    assert.ok(vacation.vacation.base > 4972.22);
+});
+
+test('Revisão independente: valor suposto aparece como líquido não definitivo', async () => {
+    const history = { variables: [{ id: 'i', code: 'insalubridade' as const, annualQuantity: 12 }] };
+    const blank = await run(settle({ advanceReceived: 2486.11, ...history }));
+    assert.ok(has(blank.pending, /supõe que a 1ª parte não teve desconto de previdência/));
+    const informed = await run(settle({ advanceReceived: 2486.11, advancePensionWithheld: 0, ...history }));
+    assert.deepEqual(informed.pending.filter(text => text.startsWith('13º') && !/P-05/.test(text)), []);
+    assert.ok(has((await run(settle({ advanceReceived: 2486.11 }))).pending, /sem o total do ano/));
+    assert.ok(has((await run(settle({ variables: [{ id: 'i', code: 'insalubridade', annualQuantity: 0 }], startDate: '2026-07-01' }))).pending, /ela ficou fora/));
+
+    // Saída no mês da folha: a folha mensal é integral e o aviso diz isso.
+    const leaving = await run(settle({ endDate: '2026-10-20' }), { mesRef: 'OUTUBRO' });
+    assert.ok(has(leaving.pending, /supõe 10\/2026 trabalhado por inteiro/));
+    // Afastamento até o fim do ano não supõe serviço em dezembro.
+    const away = await run(settle({ unpaidPeriods: [{ id: 'u', start: '2026-06-20', end: '2026-12-31' }] }), { mesRef: 'JUNHO' });
+    assert.equal(away.thirteenth.twelfths, 6);
+    assert.ok(!has([...away.pending, ...away.thirteenth.notes], /serviço até o fim do ano/));
+    // Saída futura em dezembro usa a tabela de dezembro, já reajustada.
+    const future = await run(settle({ endDate: '2026-12-20', advanceReceived: 0 }), { mesRef: 'MARÇO' });
+    assert.equal(future.thirteenth.permanentAmount, 4972.22);
+
+    const manualRubrics = [{ id: 'r', descricao: 'Representação', valor: 1000, tipo: 'C', categoria: 'representacao_nao_incorporada' }] as any;
+    assert.ok(has((await run({ manualRubrics, ...settle(), ...leave() })).pending, /rubrica avulsa ficou fora/));
+    assert.ok(has((await run(leave({ startDate: '2031-02-10' }))).pending, /Confira a data/));
+    assert.ok(!has((await run(leave({ startDate: '2027-01-10' }))).pending, /Confira a data/));
+});

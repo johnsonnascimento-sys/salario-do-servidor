@@ -10,6 +10,7 @@ import {
 import type { MilitaryExtraPayContext } from './militaryExtraContext';
 import type { MilitaryMonthComposition } from './militaryMonthComposition';
 import { requireRule } from './militaryRules';
+import type { ThirteenthTwelfths } from './militaryThirteenthTwelfths';
 
 const MONTHS_IN_YEAR = 12;
 const CODES: MilitaryThirteenthVariableCode[] =
@@ -59,13 +60,13 @@ export function calculateThirteenthVariables(
     input: MilitaryThirteenthInput,
     context: MilitaryExtraPayContext,
     month: MilitaryMonthComposition,
-    twelfths: number,
-    servedMonths: number,
+    service: ThirteenthTwelfths,
 ): ThirteenthVariablesResult {
     const { params, rules } = context;
     const { fixed } = month;
     const classes = month.competence === context.current.competence ? context.classes : undefined;
-    const complete = twelfths === MONTHS_IN_YEAR;
+    const { complete, servedMonths } = service;
+    const twelfths = service.countedMonths.length;
     const proLaboreInPension = params.militaryProLaboreInPension ?? rules.pro_labore?.pension_contribution_default ?? true;
     // [rótulo, centavos recebidos no mês de referência, centavos que contribuem para a previdência]
     const parcels: Record<MilitaryThirteenthVariableCode, [string, number, number]> = {
@@ -107,7 +108,10 @@ export function calculateThirteenthVariables(
         const useReference = complete && compareDecimal(divDecimal(referenceCents, 100), average) >= 0;
         const averageCents = roundHalfUpToCents(average);
         const appliedCents = useReference ? referenceCents : averageCents;
-        if (appliedCents === 0) continue;
+        if (appliedCents === 0) {
+            if (referenceCents > 0) result.pending.push(`13º, ${label}: a parcela está na folha, mas o total do ano informado é zero e ela ficou fora. Confira a quantidade.`);
+            continue;
+        }
 
         const informedPension = entries.find(entry => entry.pensionIncluded !== undefined)?.pensionIncluded;
         const pensionShare = informedPension !== undefined ? Number(informedPension)
@@ -115,8 +119,8 @@ export function calculateThirteenthVariables(
         if (informedPension === undefined && folhaCents === 0 && defaultPension[code] === undefined) {
             result.pending.push(`13º, ${label}: a previdência não foi descontada desta parcela. Informe se ela contribui.`);
         }
-        if (estimated && code === 'aulas') {
-            result.pending.push('13º, Aulas em cursos da PM: sem o total de horas do ano, a média é uma estimativa.');
+        if (estimated) {
+            result.pending.push(`13º, ${label}: sem o total do ano, a média supõe todos os meses iguais ao de referência. Informe ${code === 'aulas' ? 'as horas-aula' : 'os meses recebidos'} para fechar o valor.`);
         }
         result.totalCents += appliedCents;
         result.pensionCents += roundHalfUpToCents(mulDecimal(divDecimal(appliedCents, 100), pensionShare));

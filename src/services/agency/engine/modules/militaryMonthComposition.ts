@@ -18,6 +18,8 @@ export interface MilitaryMonthComposition {
     representationPensionCents: number;
     hasPendingGam: boolean;
     organicCompensationCents: number;
+    /** Mês anterior à cessação da compensação orgânica: ela entra no lugar da insalubridade (LC nº 745/1993, art. 9º). */
+    hazardReplaced?: boolean;
 }
 
 export function composeMilitaryMonth(
@@ -59,8 +61,12 @@ export function calculateMilitaryMonthComposition(
     competence: string,
     periodo: number,
 ): MilitaryMonthComposition {
+    // Quem voltou à insalubridade depois da cessação ainda recebia a compensação orgânica nos meses anteriores.
+    const aviationInput = params.militaryOrganicCompensation;
+    const beforeCessation = Boolean(aviationInput?.active && aviationInput.phase === 'cessacao' && competence < (aviationInput.nextCycleStart ?? ''));
     const monthParams: IAgencyCalculationParams = {
         ...params,
+        ...(beforeCessation ? { militaryHazardDegree: 'none' as const, militaryHazardPay: false } : {}),
         competencia: competence,
         periodo,
         militaryRepresentations: params.militaryRepresentations?.filter(entry => coversMonth(entry, competence)),
@@ -70,5 +76,8 @@ export function calculateMilitaryMonthComposition(
         params.militaryOrganicCompensation, rules, competence,
         sumClosedCents([fixed.salaryCents, fixed.gratificationCents]), fixed.hazard.cents,
     );
-    return composeMilitaryMonth(competence, fixed, aviation?.amountCents ?? 0);
+    return {
+        ...composeMilitaryMonth(competence, fixed, aviation?.amountCents ?? 0),
+        hazardReplaced: beforeCessation && (params.militaryHazardDegree ? params.militaryHazardDegree !== 'none' : Boolean(params.militaryHazardPay)),
+    };
 }

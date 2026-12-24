@@ -40,6 +40,7 @@
 | Variáveis na 1ª parte paga até 2025 | `ADIANT_13_2026` (série anterior) | O Decreto nº 42.564/1997 falava em remuneração do mês anterior, sem separar as variáveis. |
 | Licença do art. 4º da LC nº 644/1989 | `DECIMO_TERCEIRO_SALARIO` | Confirmar se alcança o militar. Não calculada. |
 | Fracionamento das férias | `TERCO_FERIAS` | Regra do militar para dividir o período. A simulação aceita de 1 a 30 dias. |
+| Um centavo no IRRF | `irrf` | O cálculo de imposto comum a todos os órgãos usa ponto flutuante e, em meio centavo exato, pode arredondar para baixo. Exemplo: Cabo, 06/2026, rendimento de R$ 5.372,60, imposto 138,46 em vez de 138,47. Corrigir em PR próprio, com aprovação do impacto federal. |
 | Itens fora do ciclo atual | Reserva, reforma, pensão, substituição, ajuda de custo, auxílio-reclusão, viagens internacionais, consignado | Mantidos fora das Entregas 1–5 conforme § 6 do plano. |
 
 ---

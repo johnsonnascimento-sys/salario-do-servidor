@@ -1,10 +1,18 @@
 import type { MilitaryVacationInput, MilitaryVacationMemory } from '../../../../types/militaryPayroll';
 import { centsToCurrency, divDecimal, mulDecimal, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
 import { FULL_VACATION_DAYS } from './militaryExtraInputs';
-import { excludedParcelWarnings, formatCompetence, type MilitaryExtraPayContext } from './militaryExtraContext';
+import { excludedParcelWarnings, hazardReplacedWarning, formatCompetence, type MilitaryExtraPayContext } from './militaryExtraContext';
 import { calculateMilitarySeparateIncomeTax } from './militaryIncomeTax';
 import { requireRule } from './militaryRules';
 import { parseUtcDate } from './militaryServiceTime';
+
+/** Distância, em meses, a partir da qual a data de início das férias parece engano. */
+const MAX_MONTHS_FROM_PAYMENT = 2;
+
+const monthsApart = (left: string, right: string) => {
+    const index = (competence: string) => Number(competence.slice(0, 4)) * 12 + Number(competence.slice(5, 7));
+    return Math.abs(index(left) - index(right));
+};
 
 /** 1/3 de férias sobre a retribuição do início do gozo, proporcional aos dias (Decreto nº 29.439/1988). */
 export function calculateMilitaryVacation(input: MilitaryVacationInput, context: MilitaryExtraPayContext): MilitaryVacationMemory {
@@ -66,6 +74,9 @@ export function calculateMilitaryVacation(input: MilitaryVacationInput, context:
             ...(month.representationCents > 0 && input.representationKept === undefined
                 ? [`${config.label}: a representação não incorporada ficou fora. Informe se ela continua sendo paga nas férias.`] : []),
             ...(context.classes ? [`${config.label}: as aulas ficaram fora, porque não há regra confirmada para incluí-las.`] : []),
+            ...(monthsApart(referenceCompetence, current.competence) > MAX_MONTHS_FROM_PAYMENT
+                ? [`${config.label}: as férias começam em ${formatCompetence(referenceCompetence)}, longe do mês desta folha. Confira a data.`] : []),
+            ...hazardReplacedWarning(month, config.label),
             ...excludedParcelWarnings(context, config.label),
         ],
         source: rule.source,
