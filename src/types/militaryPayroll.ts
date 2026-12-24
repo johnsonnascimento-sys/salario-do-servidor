@@ -1,4 +1,21 @@
 import type { IncomeTaxCalculationMemory } from './incomeTax';
+import type {
+    MilitaryEntrega3Memory,
+    MilitaryExamBoardInput,
+    MilitaryExamCommissionInput,
+    MilitaryOrganicCompensationConfig,
+    MilitaryOrganicCompensationInput,
+    MilitaryRepresentationConfig,
+    MilitaryRepresentationEntryInput,
+    MilitaryResultsBonusConfig,
+    MilitaryResultsBonusInput,
+    MilitaryTeachingAndExamsConfig,
+    MilitaryTeachingClassInput,
+    MilitaryTravelDailiesConfig,
+    MilitaryTravelDailyInput,
+} from './militaryGratifications';
+
+export * from './militaryGratifications';
 
 /** Vigência declarativa (AAAA-MM-DD) com fonte; `valid_to` nulo indica regra em vigor. */
 export interface MilitaryRuleVersion {
@@ -218,6 +235,12 @@ export interface MilitaryPayrollRules {
         })[];
     };
     vacation?: { label: string; versions: (MilitaryRuleVersion & { divisor: number; zero_tax_up_to_exempt_income: boolean })[] };
+    /** Entrega 3: Compensação Orgânica (3A), Representações (3B), Aulas/Bancas/Comissões (3C), BR (3D) e Diárias (3E). */
+    organic_compensation?: MilitaryOrganicCompensationConfig;
+    representation_gratification?: MilitaryRepresentationConfig;
+    teaching_and_exams?: MilitaryTeachingAndExamsConfig;
+    results_bonus?: MilitaryResultsBonusConfig;
+    travel_dailies?: MilitaryTravelDailiesConfig;
 }
 
 /** O que calcular junto com o mês. */
@@ -268,6 +291,14 @@ export interface MilitaryInputs {
     otherDiscounts?: number;
     /** Créditos e descontos avulsos da folha militar. */
     manualRubrics?: MilitaryManualRubric[];
+    /** Entrega 3 (3A–3E). */
+    organicCompensation?: MilitaryOrganicCompensationInput;
+    representations?: MilitaryRepresentationEntryInput[];
+    teachingClasses?: MilitaryTeachingClassInput[];
+    examBoards?: MilitaryExamBoardInput[];
+    examCommissions?: MilitaryExamCommissionInput[];
+    resultsBonuses?: MilitaryResultsBonusInput[];
+    travelDailies?: MilitaryTravelDailyInput[];
 }
 
 /** Apuração do abate-teto mensal. */
@@ -397,4 +428,5 @@ export interface MilitaryPayrollMemory {
         sixthHazardPremise?: string;
         source: string;
     };
+    entrega3?: MilitaryEntrega3Memory;
 }

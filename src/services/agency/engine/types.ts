@@ -12,11 +12,18 @@ import type { DiariasAutoridadeAssistida } from '../../../types/orgCapabilities'
 import type {
     MilitaryDejemLeaveStatus,
     MilitaryDelegatedAgreementInput,
+    MilitaryExamBoardInput,
+    MilitaryExamCommissionInput,
     MilitaryHazardDegree,
     MilitaryManualRubric,
     MilitaryMealShiftCounts,
+    MilitaryOrganicCompensationInput,
     MilitaryPayrollEventInput,
+    MilitaryRepresentationEntryInput,
+    MilitaryResultsBonusInput,
     MilitaryShiftRecord,
+    MilitaryTeachingClassInput,
+    MilitaryTravelDailyInput,
 } from '../../../types/militaryPayroll';
 /**
  * Interface de Parametros de Calculo da Agencia
@@ -64,6 +71,13 @@ export interface IAgencyCalculationParams extends ICalculationParams {
     militaryFoodAllowancePriorMonthGross?: number | null;
     militaryShiftRecords?: MilitaryShiftRecord[];
     militaryManualRubrics?: MilitaryManualRubric[];
+    militaryOrganicCompensation?: MilitaryOrganicCompensationInput;
+    militaryRepresentations?: MilitaryRepresentationEntryInput[];
+    militaryTeachingClasses?: MilitaryTeachingClassInput[];
+    militaryExamBoards?: MilitaryExamBoardInput[];
+    militaryExamCommissions?: MilitaryExamCommissionInput[];
+    militaryResultsBonuses?: MilitaryResultsBonusInput[];
+    militaryTravelDailies?: MilitaryTravelDailyInput[];
     occupationalPay?: OccupationalPayInput;
     occupationalPayEntries?: OccupationalPayEntry[];
     abateTetoVersion?: 1;

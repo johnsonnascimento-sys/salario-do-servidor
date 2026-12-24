@@ -29,6 +29,15 @@ export function militaryEffectiveConfig(read: (path: string) => string) {
     power.military_payroll_rules.food_allowance = JSON.parse(entrega2Sql.match(/\$food_allowance\$([\s\S]*?)\$food_allowance\$::jsonb/)![1]);
     power.military_payroll_rules.meal_allowance.versions[0].max_monthly_units = 30;
 
+    // Entrega 3: Compensação Orgânica (3A), Representações (3B), Aulas/Bancas/Comissões (3C),
+    // Bonificação por Resultados (3D) e Diárias de Viagem Nacional (3E).
+    const entrega3Sql = sql('20261224230000_pm_sp_entrega3_gratifications_and_credits');
+    power.military_payroll_rules.organic_compensation = JSON.parse(entrega3Sql.match(/\$organic_comp\$([\s\S]*?)\$organic_comp\$::jsonb/)![1]);
+    power.military_payroll_rules.representation_gratification = JSON.parse(entrega3Sql.match(/\$representation\$([\s\S]*?)\$representation\$::jsonb/)![1]);
+    power.military_payroll_rules.teaching_and_exams = JSON.parse(entrega3Sql.match(/\$teaching_exams\$([\s\S]*?)\$teaching_exams\$::jsonb/)![1]);
+    power.military_payroll_rules.results_bonus = JSON.parse(entrega3Sql.match(/\$results_bonus\$([\s\S]*?)\$results_bonus\$::jsonb/)![1]);
+    power.military_payroll_rules.travel_dailies = JSON.parse(entrega3Sql.match(/\$travel_dailies\$([\s\S]*?)\$travel_dailies\$::jsonb/)![1]);
+
     const sheet = JSON.parse(read('supabase/catalogs/estadual/pm-sp.json'));
     return {
         ...power, org_slug: sheet.org_slug, org_name: sheet.org_name, power_name: sheet.power_name,

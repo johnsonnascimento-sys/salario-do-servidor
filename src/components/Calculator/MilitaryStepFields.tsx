@@ -9,6 +9,7 @@ import { formatRate } from '../../utils/militaryPayslip';
 import { CompetenceCeiling } from './CompetenceCeiling';
 import { toPositiveNumber } from './dynamicPayrollForm.helpers';
 import { HelpContentLinks } from './HelpContentLinks';
+import { MilitaryAviationCard } from './MilitaryAviationCard';
 import { MilitaryBasicSection } from './MilitaryBasicSection';
 import { MilitaryBenefitsSection } from './MilitaryBenefitsSection';
 import { MilitaryCard } from './MilitaryCard';
@@ -190,30 +191,39 @@ export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
             const currentDegree: MilitaryHazardDegree = inputs.hazardDegree ?? (inputs.hazardPay ? (hazardRule?.default_degree ?? 'maximo') : 'none');
             const degrees = hazardRule?.degrees;
             return (
-                <MilitaryCard id="insalubridade" title={rules.hazard_pay.label} source={hazardRule?.source}
-                    help="Selecione ausência de concessão ou o grau fixado no laudo homologado. Os valores são fixos e iguais para todos os postos.">
-                    <label className="block max-w-sm">
-                        <span className={styles.label}>Grau de insalubridade</span>
-                        <select
-                            id="military-hazard-degree"
-                            aria-label="Grau de insalubridade"
-                            className={styles.input}
-                            value={currentDegree}
-                            onChange={event => {
-                                const degree = event.target.value as MilitaryHazardDegree;
-                                setInputs({ hazardDegree: degree, hazardPay: degree !== 'none' });
-                            }}
-                        >
-                            <option value="none">Não concedida (R$ 0,00)</option>
-                            {degrees && <option value="minimo">Grau mínimo ({formatCurrency(degrees.minimo)})</option>}
-                            {degrees && <option value="medio">Grau médio ({formatCurrency(degrees.medio)})</option>}
-                            <option value="maximo">Grau máximo ({formatCurrency(degrees?.maximo ?? hazardRule?.amount ?? 0)})</option>
-                        </select>
-                    </label>
-                    {memory && (
-                        <PresetGrossSummary compact lines={[{ label: rules.hazard_pay.label, value: memory.hazardPay.amount, isDiscount: false }]} />
-                    )}
-                </MilitaryCard>
+                <div className="space-y-4">
+                    <MilitaryCard id="insalubridade" title={rules.hazard_pay.label} source={hazardRule?.source}
+                        help="Selecione ausência de concessão ou o grau fixado no laudo homologado. Os valores são fixos e iguais para todos os postos.">
+                        <label className="block max-w-sm">
+                            <span className={styles.label}>Grau de insalubridade</span>
+                            <select
+                                id="military-hazard-degree"
+                                aria-label="Grau de insalubridade"
+                                className={styles.input}
+                                value={currentDegree}
+                                onChange={event => {
+                                    const degree = event.target.value as MilitaryHazardDegree;
+                                    setInputs({ hazardDegree: degree, hazardPay: degree !== 'none' });
+                                }}
+                            >
+                                <option value="none">Não concedida (R$ 0,00)</option>
+                                {degrees && <option value="minimo">Grau mínimo ({formatCurrency(degrees.minimo)})</option>}
+                                {degrees && <option value="medio">Grau médio ({formatCurrency(degrees.medio)})</option>}
+                                <option value="maximo">Grau máximo ({formatCurrency(degrees?.maximo ?? hazardRule?.amount ?? 0)})</option>
+                            </select>
+                        </label>
+                        {memory && (
+                            <PresetGrossSummary compact lines={[{ label: rules.hazard_pay.label, value: memory.hazardPay.amount, isDiscount: false }]} />
+                        )}
+                    </MilitaryCard>
+                    <MilitaryAviationCard
+                        rules={rules}
+                        inputs={inputs}
+                        competence={competence}
+                        memory={memory?.entrega3?.organicCompensation}
+                        onChange={setInputs}
+                    />
+                </div>
             );
         }
         case MILITARY_STEP.pension:

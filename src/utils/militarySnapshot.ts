@@ -20,6 +20,30 @@ export interface SavedMilitarySnapshotView {
 const sumRows = (rows: PayslipResultRow[], type: 'C' | 'D') =>
     Math.round(rows.filter(row => row.type === type).reduce((acc, row) => acc + row.value, 0) * 100) / 100;
 
+export interface MilitarySnapshotConflict {
+    code: 'AVIATION_HAZARD_CONFLICT';
+    message: string;
+}
+
+/**
+ * Inspeciona um snapshot salvo em busca de conflitos normativos (ex.: Compensação Orgânica
+ * cumulada com Insalubridade — LC nº 745/1993, art. 9º) SEM apagar silenciosamente dados em conflito.
+ */
+export function inspectSavedMilitarySnapshotConflicts(state: Partial<CalculatorState>): MilitarySnapshotConflict[] {
+    const conflicts: MilitarySnapshotConflict[] = [];
+    const military = state.military;
+    if (!military) return conflicts;
+    const aviationActive = Boolean(military.organicCompensation?.active) && military.organicCompensation?.phase !== 'cessacao';
+    const hazardActive = military.hazardDegree ? military.hazardDegree !== 'none' : Boolean(military.hazardPay);
+    if (aviationActive && hazardActive) {
+        conflicts.push({
+            code: 'AVIATION_HAZARD_CONFLICT',
+            message: 'Conflito na reabertura: Compensação Orgânica (Aviação/CAvPM) e Adicional de Insalubridade não podem ser cumulados (LC nº 745/1993, art. 9º). Nenhum dado foi apagado automaticamente.',
+        });
+    }
+    return conflicts;
+}
+
 /**
  * Reabre um snapshot militar salvo preservando estado, linhas de resultado e
  * totais originais SEM disparar recálculo automático pelo motor novo.

@@ -13,10 +13,12 @@ import { centsToCurrency, divDecimal, mulDecimal, roundHalfUpToCents, sumClosedC
 import type { IAgencyCalculationParams } from '../types';
 import { getPeriodData, resolveSecondaryGratificationForParams } from './baseCalculations';
 import { calculateMilitaryCeiling } from './militaryCeiling';
+import { calculateMilitaryEntrega3 } from './militaryEntrega3Orchestrator';
 import { buildMilitaryEventsMemory, makeEventParcel } from './militaryEvents';
 import { calculateMilitaryExtraDuty } from './militaryExtraDuty';
 import { calculateMilitaryExtraPay, requireRule } from './militaryExtraPay';
 import { calculateMilitaryMonthlyIncomeTax } from './militaryIncomeTax';
+import { calculateMilitaryRepresentations } from './militaryRepresentation';
 import { calculateMilitaryServiceTime } from './militaryServiceTime';
 
 const HAZARD_DEGREE_LABELS: Record<MilitaryHazardDegree, string> = {
@@ -57,26 +59,15 @@ function resolveHazardAmount(
     hazardRule: NonNullable<MilitaryPayrollRules['hazard_pay']['versions'][number]>,
 ): { degree: MilitaryHazardDegree; degreeLabel: string; cents: number } {
     const explicitDegree = params.militaryHazardDegree;
-    if (explicitDegree === 'none') {
-        return { degree: 'none', degreeLabel: HAZARD_DEGREE_LABELS.none, cents: 0 };
-    }
+    if (explicitDegree === 'none') return { degree: 'none', degreeLabel: HAZARD_DEGREE_LABELS.none, cents: 0 };
     if (explicitDegree) {
         const value = hazardRule.degrees?.[explicitDegree] ?? (explicitDegree === 'maximo' ? hazardRule.amount : undefined);
-        if (value === undefined || !Number.isFinite(value)) {
-            throw new Error(`${rules.hazard_pay.label}: grau "${explicitDegree}" não cadastrado para a competência.`);
-        }
+        if (value === undefined || !Number.isFinite(value)) throw new Error(`${rules.hazard_pay.label}: grau "${explicitDegree}" não cadastrado para a competência.`);
         return { degree: explicitDegree, degreeLabel: HAZARD_DEGREE_LABELS[explicitDegree], cents: roundHalfUpToCents(value) };
     }
-    const enabled = params.militaryHazardPay ?? rules.hazard_pay.default_enabled;
-    if (!enabled) return { degree: 'none', degreeLabel: HAZARD_DEGREE_LABELS.none, cents: 0 };
-    const rawDefault = hazardRule.default_degree;
-    const defaultDegree: Exclude<MilitaryHazardDegree, 'none'> = rawDefault && rawDefault !== 'none' ? rawDefault : 'maximo';
-    const value = hazardRule.degrees?.[defaultDegree] ?? hazardRule.amount;
-    return {
-        degree: defaultDegree,
-        degreeLabel: HAZARD_DEGREE_LABELS[defaultDegree],
-        cents: roundHalfUpToCents(value),
-    };
+    if (!(params.militaryHazardPay ?? rules.hazard_pay.default_enabled)) return { degree: 'none', degreeLabel: HAZARD_DEGREE_LABELS.none, cents: 0 };
+    const defaultDegree: Exclude<MilitaryHazardDegree, 'none'> = hazardRule.default_degree && hazardRule.default_degree !== 'none' ? hazardRule.default_degree : 'maximo';
+    return { degree: defaultDegree, degreeLabel: HAZARD_DEGREE_LABELS[defaultDegree], cents: roundHalfUpToCents(hazardRule.degrees?.[defaultDegree] ?? hazardRule.amount) };
 }
 
 function calculateProLabore(params: IAgencyCalculationParams, rules: MilitaryPayrollRules, salaryCents: number) {
@@ -148,11 +139,36 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
     const proLaboreCents = proLabore?.amountCents ?? 0;
     const proLaboreInPension = proLabore ? Boolean(proLabore.memory.pensionIncluded) : true;
     const fixedCents = sumClosedCents([salaryCents, gratificationCents, proLaboreCents]);
-    const serviceTime = calculateMilitaryServiceTime(params, rules, fixedCents, hazardCents);
+    // 3B antes dos temporais: somente décimos incorporados (GRI até 13/11/2019) compõem ATS e sexta-parte.
+    const representation = calculateMilitaryRepresentations(params.militaryRepresentations, rules, competence, params.padrao);
+    const serviceTime = calculateMilitaryServiceTime(
+        params,
+        rules,
+        fixedCents,
+        hazardCents,
+        representation?.incorporatedForTemporalsCents ?? 0,
+    );
     const atsCents = roundHalfUpToCents(serviceTime?.amount ?? 0);
     const sixthCents = roundHalfUpToCents(serviceTime?.sixthAmount ?? 0);
     const grossCents = sumClosedCents([fixedCents, hazardCents, atsCents, sixthCents]);
     const gross = centsToCurrency(grossCents);
+
+    const captainStandardValue = Number(
+        getPeriodData(params.periodo, config).salario[rules.teaching_and_exams?.reference_cargo ?? 'oficial']?.[
+            rules.teaching_and_exams?.reference_padrao ?? 'Capitão'
+        ] ?? 0,
+    );
+    const entrega3 = calculateMilitaryEntrega3({
+        params,
+        rules,
+        competence,
+        padraoPlusRetpCents: sumClosedCents([salaryCents, gratificationCents]),
+        hazardCents,
+        medicalOn,
+        captainStandardValue,
+        monthlyRemunerationBaseCents: grossCents,
+        representation,
+    });
 
     const ceiling = calculateMilitaryCeiling(config, competence, {
         vencimento: centsToCurrency(salaryCents),
@@ -161,6 +177,9 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
         insalubridade: centsToCurrency(hazardCents),
         quinquenios: centsToCurrency(atsCents),
         sextaParte: centsToCurrency(sixthCents),
+        ...(entrega3.ceilingComponents.compensacaoOrganica > 0 ? { compensacaoOrganica: entrega3.ceilingComponents.compensacaoOrganica } : {}),
+        ...(entrega3.ceilingComponents.representacaoMensal > 0 ? { representacaoMensal: entrega3.ceilingComponents.representacaoMensal } : {}),
+        ...(entrega3.ceilingComponents.aulasPm > 0 ? { aulasPm: entrega3.ceilingComponents.aulasPm } : {}),
     });
     const abateCents = roundHalfUpToCents(ceiling?.amount ?? 0);
 
@@ -215,10 +234,15 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
 
     const taxableCents = grossCents - abateCents;
     const proLaborePensionExclusionCents = proLabore && !proLaboreInPension ? proLaboreCents : 0;
-    const pensionBaseCents = Math.max(0, sumClosedCents([taxableCents, -proLaborePensionExclusionCents, manualPensionCents]));
-    const medicalBaseCents = medicalOn ? Math.max(0, sumClosedCents([taxableCents, manualMedicalCents])) : 0;
+    const pensionBaseCents = Math.max(
+        0,
+        sumClosedCents([taxableCents, -proLaborePensionExclusionCents, manualPensionCents, entrega3.spprevBaseCents]),
+    );
+    const medicalBaseCents = medicalOn
+        ? Math.max(0, sumClosedCents([taxableCents, manualMedicalCents, entrega3.cbpmBaseCents]))
+        : 0;
     // DEJEM (PUIL 022/TJSP) integra somente a base do IRRF mensal ordinário (sem SPPREV e sem CBPM).
-    const irBaseWithoutDejemCents = Math.max(0, sumClosedCents([taxableCents, manualIrCents]));
+    const irBaseWithoutDejemCents = Math.max(0, sumClosedCents([taxableCents, manualIrCents, entrega3.irrfBaseCents]));
     const irBaseCents = Math.max(0, sumClosedCents([irBaseWithoutDejemCents, dejemTaxableCents]));
 
     const pensionBase = centsToCurrency(pensionBaseCents);
@@ -315,8 +339,11 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
     const extraDebitCents = sumClosedCents((extra?.lines ?? []).map(line => roundHalfUpToCents(line.debit ?? 0)));
     const debitCents = sumClosedCents([abateCents, pensionCents, medicalCents, taxCents, otherCents, extraDebitCents]);
     const dutyCents = sumClosedCents((duty?.lines ?? []).map(line => roundHalfUpToCents(line.credit)));
-    const benefitCents = sumClosedCents((duty?.lines ?? []).map(line => (line.benefit ? roundHalfUpToCents(line.credit) : 0)));
-    const creditCents = sumClosedCents([grossCents, manualCreditCents, extraCreditCents, dutyCents]);
+    const benefitCents = sumClosedCents([
+        ...(duty?.lines ?? []).map(line => (line.benefit ? roundHalfUpToCents(line.credit) : 0)),
+        entrega3.benefitCents,
+    ]);
+    const creditCents = sumClosedCents([grossCents, manualCreditCents, extraCreditCents, dutyCents, entrega3.creditCents]);
 
     const monthlyParcels: MilitaryEventParcel[] = [
         makeEventParcel('padrao', `${gratification.model.baseLabel ?? 'Padrão'} (${padraoDisplay?.label ?? params.padrao})`, 'C', salaryCents),
@@ -325,6 +352,7 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
         ...(hazardCents > 0 ? [makeEventParcel('insalubridade', rules.hazard_pay.label, 'C', hazardCents)] : []),
         ...(atsCents > 0 ? [makeEventParcel('quinquenio', serviceTime!.label, 'C', atsCents)] : []),
         ...(sixthCents > 0 ? [makeEventParcel('sexta_parte', serviceTime!.sixthLabel, 'C', sixthCents)] : []),
+        ...entrega3.parcels,
         ...manualCreditParcels,
         ...(abateCents > 0 ? [makeEventParcel('abate_teto', ceiling!.label, 'D', abateCents)] : []),
         ...(pensionCents > 0 ? [makeEventParcel('spprev', rules.pension.label, 'D', pensionCents)] : []),
@@ -376,6 +404,7 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
         extra,
         duty,
         ceiling,
+        ...(entrega3.memory ? { entrega3: entrega3.memory } : {}),
         ...(manualRubricsMemory.length ? { manualRubrics: manualRubricsMemory } : {}),
     };
 

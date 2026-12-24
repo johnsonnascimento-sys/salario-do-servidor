@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { AlertCircle, Clock, FileSpreadsheet, Gift, Handshake, Plus, Sun } from 'lucide-react';
+import { AlertCircle, Award, BookOpen, Building2, Clock, FileSpreadsheet, Gift, Handshake, Plane, Plus, Sun, Users } from 'lucide-react';
 import { militaryCompetence } from '../../services/agency/adapters/militaryStateToParams';
 import { resolveMonth } from '../../services/config/monthlyRule';
 import type { CalculatorState } from '../../types';
@@ -33,6 +33,12 @@ const ICONS: Record<MilitaryEventId, typeof Clock> = {
     ferias: Sun,
     jornada: Clock,
     delegada: Handshake,
+    representacao: Building2,
+    aulas_pm: BookOpen,
+    bancas_pm: Users,
+    comissoes_pm: Users,
+    br: Award,
+    diaria_viagem: Plane,
     outros: FileSpreadsheet,
 };
 
@@ -41,6 +47,12 @@ const HELP: Record<MilitaryEventId, string> = {
     ferias: 'Simula o terço constitucional de férias junto com o mês. O imposto é calculado à parte.',
     jornada: 'Informe os turnos extras (8 h). Sem SPPREV e sem CBPM; tributada no IRRF mensal ordinário (PUIL 022/TJSP), já integrado sem segundo desconto.',
     delegada: 'Informe o valor por município/convênio ou selecione a tabela exclusiva da Capital paulista. Ausência de retenção não presume isenção.',
+    representacao: 'Separa função atual, diferença e décimos incorporados (GRI até nov/2019). Sempre excluída da CBPM. MPSP (P-02) só por valor informado; GAM (P-03) bloqueada em 2026-11+.',
+    aulas_pm: 'Base PM 13 (Capitão), limite de 10 h/a por semana (sem teto mensal de 40 h/a). Sem RETP, ATS ou sexta-parte.',
+    bancas_pm: 'Exige designação pelo Comandante-Geral e limite de 10 h/a por designação. Pendência P-04: incidências NC não são herdadas das aulas.',
+    comissoes_pm: 'Exige designação pelo Comandante-Geral e impede duplicação das mesmas horas com bancas. Pendência P-04: incidências NC não são herdadas das aulas.',
+    br: 'Exercício 2025 no Decreto nº 70.482/2026. Cotas de 20/30 UBVs (teto anual 120/180 UBVs). Tributável no IRRF (PUIL 015/TJSP), sem SPPREV.',
+    diaria_viagem: 'Decreto nº 48.292/2003: 9/7 UFESPs, faixas de destino, frações de pernoite/regresso, teto de 50% (autorização) e 100% (absoluto).',
     outros: 'Desconto consolidado vindo de holerite salvo anteriormente. Ele não reduz o Imposto de Renda.',
 };
 
@@ -49,6 +61,12 @@ const ADDED: Record<MilitaryEventId, Partial<MilitaryInputs>> = {
     ferias: { payMode: 'ferias' },
     jornada: { dutyShifts: 0 },
     delegada: { delegatedActivity: 0 },
+    representacao: { representations: [{ id: 'rep-1', organ: 'executivo', kind: 'funcao_atual', act: '', periodStart: '', mode: 'automatic', executiveGroup: 'III' }] },
+    aulas_pm: { teachingClasses: [{ id: 'aula-1', date: '', courseName: '', level: 'csp', hours: 1, designationAct: '' }] },
+    bancas_pm: { examBoards: [{ id: 'banca-1', date: '', examName: '', designationId: '', commanderGeneralDesignation: '', level: 'csp', hours: 1 }] },
+    comissoes_pm: { examCommissions: [{ id: 'comissao-1', date: '', examName: '', designationId: '', commanderGeneralDesignation: '', activity: 'elaboracao', level: 'csp', hours: 1 }] },
+    br: { resultsBonuses: [{ id: 'br-1', evaluatedYear: 2025, bimester: 1, mode: 'ubvs', informedUbvs: 20, effectiveDaysRatio: 1 }] },
+    diaria_viagem: { travelDailies: [{ id: 'viagem-1', destination: '', destinationTier: 'df_manaus', overnights: 1 }] },
     outros: { otherDiscounts: 0 },
 };
 
@@ -57,6 +75,12 @@ const REMOVED: Record<MilitaryEventId, Partial<MilitaryInputs>> = {
     ferias: { payMode: 'mensal' },
     jornada: { dutyShifts: undefined },
     delegada: { delegatedActivity: undefined },
+    representacao: { representations: undefined },
+    aulas_pm: { teachingClasses: undefined },
+    bancas_pm: { examBoards: undefined },
+    comissoes_pm: { examCommissions: undefined },
+    br: { resultsBonuses: undefined },
+    diaria_viagem: { travelDailies: undefined },
     outros: { otherDiscounts: undefined },
 };
 
@@ -165,6 +189,12 @@ export const MilitaryEventsSection: React.FC<Props> = ({
             const val = memory?.duty?.lines.find(line => line.label.startsWith(label))?.credit ?? 0;
             return { amount: { value: val, kind: 'gross' } };
         }
+        if (id === 'representacao') return { amount: { value: memory?.entrega3?.representation?.totalAmount ?? 0, kind: 'gross' } };
+        if (id === 'aulas_pm') return { amount: { value: memory?.entrega3?.teachingAndExams?.classes.totalAmount ?? 0, kind: 'gross' } };
+        if (id === 'bancas_pm') return { amount: { value: memory?.entrega3?.teachingAndExams?.boards.totalAmount ?? 0, kind: 'gross' } };
+        if (id === 'comissoes_pm') return { amount: { value: memory?.entrega3?.teachingAndExams?.commissions.totalAmount ?? 0, kind: 'gross' } };
+        if (id === 'br') return { amount: { value: memory?.entrega3?.resultsBonus?.totalAmount ?? 0, kind: 'gross' } };
+        if (id === 'diaria_viagem') return { amount: { value: memory?.entrega3?.travelDailies?.totalAmount ?? 0, kind: 'gross' } };
         const lines = memory?.extra?.lines ?? [];
         const credits = lines.reduce((total, line) => total + (line.credit ?? 0), 0);
         const debits = lines.reduce((total, line) => total + (line.debit ?? 0), 0);

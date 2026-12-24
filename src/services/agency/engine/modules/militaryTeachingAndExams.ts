@@ -1,0 +1,291 @@
+import type {
+    MilitaryExamBoardInput,
+    MilitaryExamCommissionInput,
+    MilitaryPayrollRules,
+    MilitaryTeachingAndExamsMemory,
+    MilitaryTeachingClassInput,
+} from '../../../../types/militaryPayroll';
+import { centsToCurrency, mulDecimal, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
+import { requireRule } from './militaryExtraPay';
+
+export interface TeachingAndExamsCalculationResult {
+    totalAmountCents: number;
+    classesSpprevBaseCents: number;
+    classesCbpmBaseCents: number;
+    classesIrrfBaseCents: number;
+    classesCeilingBaseCents: number;
+    pendingItems: Array<{ code: string; rubric: string; message: string }>;
+    memory: MilitaryTeachingAndExamsMemory;
+}
+
+const EXAM_PENDING_INCIDENCES = ['ATS', 'sexta-parte', '13º', '1/3 férias', 'IRRF', 'SPPREV', 'CBPM', 'teto', 'incorporação'];
+
+/** Calcula a chave ISO da semana (AAAA-Www) para agrupar aulas na semana sem criar teto mensal artificial. */
+export function isoWeekKey(dateStr: string): string {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr.trim());
+    if (!match) throw new Error(`Data inválida para lançamento de aula/banca/comissão: "${dateStr}". Use AAAA-MM-DD.`);
+    const d = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+    const dayNum = d.getUTCDay() || 7;
+    d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+    const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+    const weekNo = Math.ceil((((d.getTime() - yearStart.getTime()) / 86_400_000) + 1) / 7);
+    return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+}
+
+/**
+ * Entrega 3C — Aulas, Bancas e Comissões (LC nº 731/1993, art. 9º; LC nº 1.249/2014;
+ * Decreto nº 38.542/1994, art. 3º — Pendência P-04).
+ *
+ * - Usa o padrão de Capitão (PM 13) na competência independentemente do posto do beneficiário.
+ * - Aulas: soma semanal (<= 10 h/a por semana, sem teto mensal artificial de 40 h/a),
+ *   sem RETP/ATS/sexta, alerta pós-2019 SPPREV e sem gerar/suprimir 1/30 automaticamente.
+ * - Bancas e Comissões: exigem designação pelo Comandante-Geral, limite de 10 h/a por designação,
+ *   impedem duplicação das mesmas horas entre banca e comissão e JAMAIS herdam incidências de aulas.
+ */
+export function calculateMilitaryTeachingAndExams(
+    classes: MilitaryTeachingClassInput[] | undefined,
+    boards: MilitaryExamBoardInput[] | undefined,
+    commissions: MilitaryExamCommissionInput[] | undefined,
+    rules: MilitaryPayrollRules,
+    competence: string,
+    captainStandardValue: number,
+    medicalOn: boolean,
+): TeachingAndExamsCalculationResult | undefined {
+    const cls = classes ?? [];
+    const brd = boards ?? [];
+    const com = commissions ?? [];
+    if (cls.length === 0 && brd.length === 0 && com.length === 0) return undefined;
+
+    const config = rules.teaching_and_exams;
+    if (!config) throw new Error('Regras de aulas, bancas e comissões não configuradas para esta folha.');
+    const rule = requireRule(config.versions, competence, config.label);
+    if (!Number.isFinite(captainStandardValue) || captainStandardValue <= 0) {
+        throw new Error(`${config.label}: padrão PM 13 (Capitão) não encontrado para a competência ${competence}.`);
+    }
+
+    const pendingItems: Array<{ code: string; rubric: string; message: string }> = [];
+
+    // --- 1. Aulas em cursos da PM ---
+    const classItems: MilitaryTeachingAndExamsMemory['classes']['items'] = [];
+    const weeklyTotals: Record<string, number> = {};
+    const classNotes: string[] = [];
+    let classesTotalHours = 0;
+    let classesTotalCents = 0;
+    let classesSpprevBaseCents = 0;
+    let classesIrrfBaseCents = 0;
+    let classesCeilingBaseCents = 0;
+    let classesCbpmBaseCents = 0;
+
+    for (const item of cls) {
+        const hours = Number(item.hours);
+        if (!Number.isFinite(hours) || hours <= 0) {
+            throw new Error(`Aulas PM (${item.courseName}): quantidade de horas-aula inválida.`);
+        }
+        const levelDef = rule.levels[item.level];
+        if (!levelDef) throw new Error(`Aulas PM: nível de curso inválido (${item.level}).`);
+        const week = isoWeekKey(item.date);
+        weeklyTotals[week] = (weeklyTotals[week] ?? 0) + hours;
+        if (weeklyTotals[week] > rule.max_weekly_class_hours) {
+            throw new Error(
+                `Aulas PM: limite semanal excedido na semana ${week} (${weeklyTotals[week]} h/a; máximo ${rule.max_weekly_class_hours} h/a por semana para a ativa).`,
+            );
+        }
+        const rawUnit = mulDecimal(captainStandardValue, levelDef.rate);
+        const unitCents = roundHalfUpToCents(rawUnit);
+        // Política decimal exata: fecha no total do lançamento uma única vez.
+        const amountCents = roundHalfUpToCents(mulDecimal(rawUnit, hours));
+        classesTotalHours += hours;
+        classesTotalCents = sumClosedCents([classesTotalCents, amountCents]);
+        classesIrrfBaseCents = sumClosedCents([classesIrrfBaseCents, amountCents]);
+        classesCeilingBaseCents = sumClosedCents([classesCeilingBaseCents, amountCents]);
+        if (item.spprevIncluded !== false) {
+            classesSpprevBaseCents = sumClosedCents([classesSpprevBaseCents, amountCents]);
+        }
+        if (medicalOn) {
+            classesCbpmBaseCents = sumClosedCents([classesCbpmBaseCents, amountCents]);
+        }
+        classItems.push({
+            id: item.id,
+            date: item.date,
+            isoWeek: week,
+            courseName: item.courseName,
+            level: item.level,
+            hours,
+            unitValue: centsToCurrency(unitCents),
+            amount: centsToCurrency(amountCents),
+        });
+    }
+    if (cls.length > 0) {
+        classNotes.push(
+            'Aulas em cursos da PM: base PM 13 (Capitão), sem RETP, ATS e sexta-parte; integra 13º variável (Entrega 4).',
+        );
+        classNotes.push(
+            'Controvérsia pós-nov/2019 (Apelação TJSP 1149897-52.2025.8.26.0053): conferir incidência de SPPREV e não conceder/suprimir 1/30 automaticamente.',
+        );
+    }
+
+    // --- 2. Bancas e Comissões Examinadoras (Pendência P-04) ---
+    const slotRegistry = new Map<string, string>();
+    const assertNoDuplicateSlot = (
+        date: string,
+        examName: string,
+        slotKey: string | undefined,
+        kindLabel: string,
+    ) => {
+        const key = `${date.trim()}::${examName.trim().toLowerCase()}::${String(slotKey ?? '').trim().toLowerCase()}`;
+        if (slotKey && slotRegistry.has(key)) {
+            throw new Error(
+                `Duplicação de horas impedida: ${kindLabel} (${examName}, ${date}, chave "${slotKey}") já registrada em ${slotRegistry.get(key)}.`,
+            );
+        }
+        if (slotKey) slotRegistry.set(key, kindLabel);
+    };
+
+    const boardItems: MilitaryTeachingAndExamsMemory['boards']['items'] = [];
+    const boardDesignationTotals: Record<string, number> = {};
+    let boardsTotalHours = 0;
+    let boardsTotalCents = 0;
+
+    for (const item of brd) {
+        if (!String(item.commanderGeneralDesignation ?? '').trim()) {
+            throw new Error(`Banca examinadora (${item.examName}): exige ato de designação pelo Comandante-Geral.`);
+        }
+        const hours = Number(item.hours);
+        if (!Number.isFinite(hours) || hours <= 0) {
+            throw new Error(`Banca examinadora (${item.examName}): quantidade de horas inválida.`);
+        }
+        const levelDef = rule.levels[item.level];
+        if (!levelDef) throw new Error(`Banca examinadora: nível inválido (${item.level}).`);
+        assertNoDuplicateSlot(item.date, item.examName, item.activitySlotKey, 'banca examinadora');
+
+        const desigId = String(item.designationId ?? '').trim() || item.id;
+        boardDesignationTotals[desigId] = (boardDesignationTotals[desigId] ?? 0) + hours;
+        if (boardDesignationTotals[desigId] > rule.max_designation_exam_hours) {
+            throw new Error(
+                `Banca examinadora: limite de ${rule.max_designation_exam_hours} h/a excedido na designação "${desigId}" (${boardDesignationTotals[desigId]} h/a; Decreto nº 38.542/1994, art. 3º).`,
+            );
+        }
+        const rawUnit = mulDecimal(captainStandardValue, levelDef.rate);
+        const amountCents = roundHalfUpToCents(mulDecimal(rawUnit, hours));
+        boardsTotalHours += hours;
+        boardsTotalCents = sumClosedCents([boardsTotalCents, amountCents]);
+        boardItems.push({
+            id: item.id,
+            date: item.date,
+            examName: item.examName,
+            designationId: desigId,
+            hours,
+            unitValue: centsToCurrency(roundHalfUpToCents(rawUnit)),
+            amount: centsToCurrency(amountCents),
+        });
+    }
+
+    const commissionItems: MilitaryTeachingAndExamsMemory['commissions']['items'] = [];
+    const commissionDesignationTotals: Record<string, number> = {};
+    let commissionsTotalHours = 0;
+    let commissionsTotalCents = 0;
+
+    for (const item of com) {
+        if (!String(item.commanderGeneralDesignation ?? '').trim()) {
+            throw new Error(`Comissão examinadora (${item.examName}): exige ato de designação pelo Comandante-Geral.`);
+        }
+        const hours = Number(item.hours);
+        if (!Number.isFinite(hours) || hours <= 0) {
+            throw new Error(`Comissão examinadora (${item.examName}): quantidade de horas inválida.`);
+        }
+        const levelDef = rule.levels[item.level];
+        if (!levelDef) throw new Error(`Comissão examinadora: nível inválido (${item.level}).`);
+        assertNoDuplicateSlot(item.date, item.examName, item.activitySlotKey, 'comissão examinadora');
+
+        const desigId = String(item.designationId ?? '').trim() || item.id;
+        commissionDesignationTotals[desigId] = (commissionDesignationTotals[desigId] ?? 0) + hours;
+        if (commissionDesignationTotals[desigId] > rule.max_designation_exam_hours) {
+            throw new Error(
+                `Comissão examinadora: limite de ${rule.max_designation_exam_hours} h/a excedido na designação "${desigId}" (${commissionDesignationTotals[desigId]} h/a; Decreto nº 38.542/1994, art. 3º).`,
+            );
+        }
+        const rawUnit = mulDecimal(captainStandardValue, levelDef.rate);
+        const amountCents = roundHalfUpToCents(mulDecimal(rawUnit, hours));
+        commissionsTotalHours += hours;
+        commissionsTotalCents = sumClosedCents([commissionsTotalCents, amountCents]);
+        commissionItems.push({
+            id: item.id,
+            date: item.date,
+            examName: item.examName,
+            designationId: desigId,
+            activity: item.activity,
+            hours,
+            unitValue: centsToCurrency(roundHalfUpToCents(rawUnit)),
+            amount: centsToCurrency(amountCents),
+        });
+    }
+
+    const boardNotes: string[] = [];
+    if (brd.length > 0) {
+        boardNotes.push(
+            `${rule.exam_pending_id}: incidências NC mantidas pendentes — regras de aulas NÃO se propagam para bancas (${EXAM_PENDING_INCIDENCES.join(', ')}).`,
+        );
+        pendingItems.push({
+            code: rule.exam_pending_id,
+            rubric: 'Bancas examinadoras',
+            message: `Incidências NC pendentes (não herdadas de aulas): ${EXAM_PENDING_INCIDENCES.join(', ')}.`,
+        });
+    }
+    const commissionNotes: string[] = [];
+    if (com.length > 0) {
+        commissionNotes.push(
+            `${rule.exam_pending_id}: incidências NC mantidas pendentes — regras de aulas NÃO se propagam para comissões (${EXAM_PENDING_INCIDENCES.join(', ')}).`,
+        );
+        pendingItems.push({
+            code: rule.exam_pending_id,
+            rubric: 'Comissões examinadoras',
+            message: `Incidências NC pendentes (não herdadas de aulas): ${EXAM_PENDING_INCIDENCES.join(', ')}.`,
+        });
+    }
+
+    return {
+        totalAmountCents: sumClosedCents([classesTotalCents, boardsTotalCents, commissionsTotalCents]),
+        classesSpprevBaseCents,
+        classesCbpmBaseCents,
+        classesIrrfBaseCents,
+        classesCeilingBaseCents,
+        pendingItems,
+        memory: {
+            referencePadrao: config.reference_padrao,
+            referenceValue: captainStandardValue,
+            classes: {
+                items: classItems,
+                totalHours: classesTotalHours,
+                totalAmount: centsToCurrency(classesTotalCents),
+                weeklyTotals,
+                spprevBase: centsToCurrency(classesSpprevBaseCents),
+                cbpmBase: centsToCurrency(classesCbpmBaseCents),
+                irrfBase: centsToCurrency(classesIrrfBaseCents),
+                ceilingBase: centsToCurrency(classesCeilingBaseCents),
+                eligibleForThirteenthVariable: cls.length > 0,
+                incorporationGenerated: false,
+                notes: classNotes,
+            },
+            boards: {
+                items: boardItems,
+                totalHours: boardsTotalHours,
+                totalAmount: centsToCurrency(boardsTotalCents),
+                designationTotals: boardDesignationTotals,
+                pendingId: rule.exam_pending_id,
+                pendingIncidences: brd.length > 0 ? [...EXAM_PENDING_INCIDENCES] : [],
+                notes: boardNotes,
+            },
+            commissions: {
+                items: commissionItems,
+                totalHours: commissionsTotalHours,
+                totalAmount: centsToCurrency(commissionsTotalCents),
+                designationTotals: commissionDesignationTotals,
+                pendingId: rule.exam_pending_id,
+                pendingIncidences: com.length > 0 ? [...EXAM_PENDING_INCIDENCES] : [],
+                notes: commissionNotes,
+            },
+            source: rule.source,
+            decreeSource: rule.decree_source,
+        },
+    };
+}

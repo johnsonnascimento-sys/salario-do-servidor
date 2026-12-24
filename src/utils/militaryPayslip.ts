@@ -42,6 +42,31 @@ export function buildMilitaryPayslipRows(state: CalculatorState, rules: Military
     const manualDebits = (memory.manualRubrics ?? [])
         .filter(item => item.tipo === 'D')
         .map((item): [string, number | undefined] => [item.label, item.amount]);
+    const e3 = memory.entrega3;
+    const entrega3Credits: [string, number | undefined][] = [
+        ...(e3?.organicCompensation && e3.organicCompensation.amount > 0
+            ? [[`${rules.organic_compensation?.label ?? 'Compensação Orgânica'} (${e3.organicCompensation.roleLabel})`, e3.organicCompensation.amount] as [string, number]]
+            : []),
+        ...(e3?.representation?.items ?? []).map((item): [string, number] => [
+            `${item.organLabel}${item.pendingId ? ` [${item.pendingId}]` : ''}${item.kind === 'decimos_incorporados' ? ' (GRI)' : ''}`,
+            item.amount,
+        ]),
+        ...(e3?.teachingAndExams && e3.teachingAndExams.classes.totalAmount > 0
+            ? [[`Aulas em cursos da PM (${e3.teachingAndExams.classes.totalHours} h/a)`, e3.teachingAndExams.classes.totalAmount] as [string, number]]
+            : []),
+        ...(e3?.teachingAndExams && e3.teachingAndExams.boards.totalAmount > 0
+            ? [[`Bancas examinadoras (${e3.teachingAndExams.boards.totalHours} h/a) [${e3.teachingAndExams.boards.pendingId}]`, e3.teachingAndExams.boards.totalAmount] as [string, number]]
+            : []),
+        ...(e3?.teachingAndExams && e3.teachingAndExams.commissions.totalAmount > 0
+            ? [[`Comissões examinadoras (${e3.teachingAndExams.commissions.totalHours} h/a) [${e3.teachingAndExams.commissions.pendingId}]`, e3.teachingAndExams.commissions.totalAmount] as [string, number]]
+            : []),
+        ...(e3?.resultsBonus && e3.resultsBonus.totalAmount > 0
+            ? [[`${rules.results_bonus?.label ?? 'Bonificação por Resultados (BR)'} [NC: ${e3.resultsBonus.pendingIncidences.join('/')}]`, e3.resultsBonus.totalAmount] as [string, number]]
+            : []),
+        ...(e3?.travelDailies && e3.travelDailies.totalAmount > 0
+            ? [[rules.travel_dailies?.label ?? 'Diárias de Viagem Nacional', e3.travelDailies.totalAmount] as [string, number]]
+            : []),
+    ];
     const credits: [string, number | undefined][] = [
         [`${state.remunerationModel?.baseLabel ?? 'Padrão'} (${rankLabel})`, state.vencimento],
         [state.remunerationModel?.gratificationLabel ?? '', state.gaj],
@@ -49,6 +74,7 @@ export function buildMilitaryPayslipRows(state: CalculatorState, rules: Military
         [hazardLabel, memory.hazardPay.amount],
         [memory.serviceTime?.label ?? '', memory.serviceTime?.amount],
         [memory.serviceTime?.sixthLabel ?? '', memory.serviceTime?.sixthAmount],
+        ...entrega3Credits,
         ...extras.map((line): [string, number | undefined] => [line.label, line.credit]),
         ...(memory.duty?.lines ?? []).map((line): [string, number | undefined] => [line.label, line.credit]),
         ...manualCredits,
@@ -118,12 +144,22 @@ export function buildMilitaryMemoryItems(state: Partial<CalculatorState>): Milit
         : '';
     const divergentBases = bases && (bases.spprev !== bases.irrf || (medicalAssistance.amount > 0 && bases.cbpm !== bases.irrf));
 
+    const e3 = memory.entrega3;
+    const entrega3Items: MilitaryMemoryItem[] = [
+        ...(e3?.organicCompensation ? [item('Compensação Orgânica (CAvPM)', `${e3.organicCompensation.roleLabel} (${e3.organicCompensation.phase}): ${formatCurrency(e3.organicCompensation.amount)}. ${e3.organicCompensation.notes.join(' ')}`, e3.organicCompensation.source)] : []),
+        ...(e3?.representation ? [{ label: 'Gratificações de Representação', text: e3.representation.items.map(i => `${i.organLabel} (${i.kind}): ${formatCurrency(i.amount)}. ${i.notes.join(' ')}`).join(' | '), sources: e3.representation.sources.map(({ label, source }) => ({ label, url: source })) }] : []),
+        ...(e3?.teachingAndExams ? [item('Aulas, Bancas e Comissões', [...e3.teachingAndExams.classes.notes, ...e3.teachingAndExams.boards.notes, ...e3.teachingAndExams.commissions.notes].join(' '), e3.teachingAndExams.source)] : []),
+        ...(e3?.resultsBonus ? [item('Bonificação por Resultados (BR)', e3.resultsBonus.notes.join(' '), e3.resultsBonus.source)] : []),
+        ...(e3?.travelDailies ? [item('Diárias de Viagem Nacional', `${formatCurrency(e3.travelDailies.totalAmount)}. ${e3.travelDailies.notes.join(' ')}`, e3.travelDailies.source)] : []),
+    ];
+
     return [
         ...(padraoDisplay?.note ? [item(`${padraoDisplay.label}${padraoDisplay.standardCode ? ` (${padraoDisplay.standardCode})` : ''}`, padraoDisplay.note)] : []),
         ...(proLabore ? [item(proLabore.label, `${proLabore.functionLabel}, ${formatRate(proLabore.rate)} do padrão.${proLabore.pensionPremise ? ` ${proLabore.pensionPremise}` : ''}`, proLabore.source)] : []),
         ...(hazardPay.amount > 0 ? [item(hazardPay.label, `${hazardPay.degreeLabel ? `${hazardPay.degreeLabel}: ` : ''}valor fixo de ${formatCurrency(hazardPay.amount)}.`, hazardPay.source)] : []),
         ...(serviceTime ? [item(serviceTime.label, `${serviceTime.periods} × ${formatRate(serviceTime.rate)} sobre ${formatCurrency(serviceTime.base)}.`, serviceTime.source)] : []),
         ...(serviceTime && serviceTime.sixthAmount > 0 ? [item(serviceTime.sixthLabel, sixthText, serviceTime.source)] : []),
+        ...entrega3Items,
         ...(extra ? [item(extra.label, extra.notes.join(' '), extra.source)] : []),
         ...(duty ? [{ label: 'Extras do mês', text: duty.notes.join(' '), sources: duty.sources.map(({ label, source }) => ({ label, url: source })) }] : []),
         ...manualItems,
