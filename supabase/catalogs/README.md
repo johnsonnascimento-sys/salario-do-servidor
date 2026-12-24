@@ -25,8 +25,8 @@ supabase/catalogs/
     agu.json
     rfb.json
     ...
-  estadual/          # gancho preparado para órgãos com sphere = "estadual"
-    ...
+  estadual/          # órgãos com sphere = "estadual"
+    pm-sp.json
 ```
 
 O caminho `<branch>/<org_slug>.json` deve corresponder exatamente aos campos `branch` e `org_slug` da ficha.
@@ -40,7 +40,7 @@ Campos obrigatórios na raiz do JSON:
 | `org_slug` | `string` | Identificador em `kebab-case` minúsculo; igual ao nome do arquivo sem `.json` |
 | `org_name` | `string` | Nome completo oficial do órgão |
 | `short_name` | `string` | Sigla ou rótulo curto exibido nos cards da Home |
-| `power_name` | `string` | Nome da carreira/poder em `power_config` (`PJU`, `MPU`, `LEGISLATIVO`, `EXECUTIVO`) |
+| `power_name` | `string` | Nome da carreira/poder em `power_config` (`PJU`, `MPU`, `LEGISLATIVO`, `EXECUTIVO`, `MILITAR_SP`) |
 | `sphere` | `string` | `'federal' \| 'estadual' \| 'distrital' \| 'municipal'` |
 | `branch` | `string` | Igual à pasta pai (`pju`, `mpu`, `legislativo`, `executivo`, `estadual`, `distrital`, `municipal`) |
 | `status` | `string` | `'active' \| 'beta' \| 'coming_soon'` |
