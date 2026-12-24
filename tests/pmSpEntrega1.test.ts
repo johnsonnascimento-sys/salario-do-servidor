@@ -444,7 +444,7 @@ test('Entrega 1: contrato de eventos simultâneos, remoção/desfazer, clonagem 
     assert.equal(eventsMemory.length, 3);
     assert.equal(eventsMemory.find(e => e.kind === 'folha_mensal')?.status, 'calculated');
     assert.equal(eventsMemory.find(e => e.kind === 'decimo_acerto')?.status, 'calculated');
-    assert.equal(eventsMemory.find(e => e.kind === 'ferias_terco')?.status, 'deferred_to_entrega_4');
+    assert.equal(eventsMemory.find(e => e.kind === 'ferias_terco')?.status, 'not_calculated'); // Sem escolha de férias, fica sem valor.
 
     // Reabertura das 3 amostras anonimizadas preserva valores salvos sem recálculo automático.
     const fixture = JSON.parse(readText('tests/fixtures/pm-sp-anonymized-snapshots.json'));

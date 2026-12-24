@@ -4,7 +4,7 @@ import type {
     MilitaryResultsBonusMemory,
 } from '../../../../types/militaryPayroll';
 import { centsToCurrency, mulDecimal, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
-import { requireRule } from './militaryExtraPay';
+import { requireRule } from './militaryRules';
 import { resolveUbvForCompetence } from './militaryFiscalUnits';
 
 export interface ResultsBonusCalculationResult {

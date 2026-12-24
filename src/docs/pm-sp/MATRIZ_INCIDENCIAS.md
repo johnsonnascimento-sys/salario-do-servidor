@@ -35,7 +35,7 @@
 | `DIARIA_ALIMENTACAO` | Diária de alimentação PM (vigilância especial) | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N] / [N][P] | Implementado |
 | `AUXILIO_ALIMENTACAO` | Auxílio-alimentação estadual (R$ 12,00/dia trabalhado) | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N] / [N][P] | A conferir |
 | `DIARIA_VIAGEM_NACIONAL` | Diárias de viagem nacional (diligência) | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N][P] / [N][P] | A conferir |
-| `ADIANT_13_2026` | Adiantamento do 13º salário (1ª parte — 50% permanentes) | NC | 2026-01-01 → aberta | Não | Não | Não | Não | Não | Não | Sim | NC | NC | Não | [N] / [N][P] | A conferir |
+| `ADIANT_13_2026` | Adiantamento do 13º salário (1ª parte — 50% permanentes) | NC | 2026-01-01 → aberta | Não | Não | Não | Não | Não | Não | NC | NC | NC | Não | [N] / [N][P] | A conferir |
 | `DECIMO_TERCEIRO_SALARIO` | 13º salário integral / quitação de dezembro | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Sim | Sim | NC | NC | Não | [N] / [N][P] | A conferir |
 | `TERCO_FERIAS` | Terço constitucional de férias | NC (ind.: 016.005) | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Sim | NC | NC | NC | Não | [N] / [N][P] | A conferir |
 | `SPPREV_ATIVA` | Contribuição previdenciária militar (SPPREV — ativa) | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Cond. | Não | Não | Não | Não | [N][J] / [N][J][P] | A conferir |
@@ -117,6 +117,7 @@
 | `DEJEM` | Teto | Confirmar natureza para fins de abate-teto estadual. |
 | `ATIVIDADE_DELEGADA` | CBPM | Confirmar regra assistencial no convênio municipal. |
 | `ATIVIDADE_DELEGADA` | Teto | Confirmar submissão ao teto conforme fonte pagadora. |
+| `ADIANT_13_2026` | SPPREV | Demonstrativo de 1ª parte paga em 2026, com ou sem retenção. |
 | `ADIANT_13_2026` | CBPM | Confirmar alíquota, base e momento da retenção (1ª parte vs dezembro). |
 | `ADIANT_13_2026` | Teto | Confirmar regra de teto aplicada ao 13º. |
 | `DECIMO_TERCEIRO_SALARIO` | CBPM | Confirmar alíquota, base, momento da retenção e tratamento do não contribuinte. |

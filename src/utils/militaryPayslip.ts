@@ -1,5 +1,6 @@
 import type { CalculatorState } from '../types';
-import type { MilitaryPayrollRules } from '../types/militaryPayroll';
+import type { MilitaryExtraPay, MilitaryPayrollMemory, MilitaryPayrollRules, MilitaryThirteenthMemory, MilitaryVacationMemory } from '../types/militaryPayroll';
+import type { IncomeTaxCalculationMemory } from '../types/incomeTax';
 import type { PayslipResultRow } from '../types/user';
 import { formatCurrency } from './calculations';
 
@@ -9,6 +10,15 @@ export const MILITARY_INCOME_TAX_LABEL = 'IRRF';
 export const MILITARY_THIRTEENTH_TAX_LABEL = 'IRRF do 13º';
 export const MILITARY_VACATION_TAX_LABEL = 'IRRF das férias';
 export const MILITARY_THIRTEENTH_PENSION_LABEL = 'Previdência militar do 13º';
+
+/** 13º e férias da folha; holerites antigos guardavam um dos dois em `extra`. */
+export function militaryExtraPays(memory?: MilitaryPayrollMemory): { thirteenth?: MilitaryExtraPay; vacation?: MilitaryExtraPay } {
+    const legacyVacation = memory?.extra?.incomeTax?.tipo === 'ferias';
+    return {
+        thirteenth: memory?.thirteenth ?? (legacyVacation ? undefined : memory?.extra),
+        vacation: memory?.vacation ?? (legacyVacation ? memory?.extra : undefined),
+    };
+}
 
 const formatManualIncidences = (rubric: {
     categoria?: 'avulsa' | 'representacao_nao_incorporada';
@@ -27,7 +37,8 @@ const formatManualIncidences = (rubric: {
 export function buildMilitaryPayslipRows(state: CalculatorState, rules: MilitaryPayrollRules): PayslipResultRow[] {
     const memory = state.militaryMemory;
     if (!memory) return [];
-    const extras = memory.extra?.lines ?? [];
+    const { thirteenth, vacation } = militaryExtraPays(memory);
+    const extras = [...(thirteenth?.lines ?? []), ...(vacation?.lines ?? [])];
     const rankLabel = memory.padraoDisplay?.label ?? state.padrao;
     const hazardLabel = memory.hazardPay.degreeLabel && memory.hazardPay.degree && memory.hazardPay.degree !== 'none'
         ? `${memory.hazardPay.label} (${memory.hazardPay.degreeLabel})`
@@ -101,13 +112,44 @@ export interface MilitaryMemoryItem {
     sources: { label: string; url: string }[];
 }
 
+const formatMonth = (competence: string) => `${competence.slice(5, 7)}/${competence.slice(0, 4)}`;
+const formatQuantity = (value: number) => value.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+
+function thirteenthDetails(memory: MilitaryThirteenthMemory): string {
+    const base = formatCurrency(memory.permanentBase);
+    if (memory.part === 'adiantamento') {
+        return memory.gross > 0
+            ? `Metade das parcelas permanentes de ${formatMonth(memory.referenceCompetence)} (${base}): ${formatCurrency(memory.gross)}.` : '';
+    }
+    return [
+        `Parcelas permanentes de ${formatMonth(memory.referenceCompetence)} (${base}) × ${memory.twelfths}/12 = ${formatCurrency(memory.permanentAmount)}.`,
+        ...memory.variables.map(item => `${item.label}: ${formatQuantity(item.quantity)} ${item.unit} no ano${item.estimated ? ' (estimativa)' : ''}, média ${formatCurrency(item.average)}, mês de referência ${formatCurrency(item.referenceAmount)}; vale ${formatCurrency(item.applied)}.`),
+        `Total devido: ${formatCurrency(memory.gross)}.`,
+        `1ª parte${memory.advanceEstimated ? ' (estimada)' : ''}: ${formatCurrency(memory.advanceAmount ?? 0)}.`,
+        memory.toCompensate ? `A compensar à parte: ${formatCurrency(memory.toCompensate)}.` : '',
+    ].filter(Boolean).join(' ');
+}
+
+const vacationDetails = (memory: MilitaryVacationMemory) =>
+    `Um terço de ${formatCurrency(memory.base)} (remuneração de ${formatMonth(memory.referenceCompetence)}) × ${memory.days}/${memory.fullDays} dias = ${formatCurrency(memory.gross)}. Base: ${memory.components.map(item => `${item.label} ${formatCurrency(item.amount)}`).join(', ')}.`;
+
+/** Escolha entre deduções legais e desconto simplificado, para mostrar em cada apuração. */
+const taxComparisonText = (tax?: IncomeTaxCalculationMemory) =>
+    tax?.deducoes.deducoesLegais !== undefined && tax.deducoes.descontoSimplificadoValor !== undefined
+        ? ` Deduções legais: ${formatCurrency(tax.deducoes.deducoesLegais)} vs desconto simplificado: ${formatCurrency(tax.deducoes.descontoSimplificadoValor)} (${
+            tax.deducoes.empateDeducoes
+                ? 'empate, mantido método legal'
+                : `aplicado método ${tax.deducoes.metodoAplicado === 'simplificado' ? 'simplificado' : 'legal'}`
+        }).`
+        : '';
+
 /** Memória de cálculo com as normas, para a tela de resultado e os arquivos exportados. */
 export function buildMilitaryMemoryItems(state: Partial<CalculatorState>): MilitaryMemoryItem[] {
     const memory = state.militaryMemory;
     if (!memory) return [];
     const item = (label: string, text: string, source?: string): MilitaryMemoryItem =>
         ({ label, text, sources: source ? [{ label: 'Norma', url: source }] : [] });
-    const { pension, medicalAssistance, hazardPay, proLabore, serviceTime, extra, duty, ceiling, manualRubrics, padraoDisplay, bases } = memory;
+    const { pension, medicalAssistance, hazardPay, proLabore, serviceTime, duty, ceiling, manualRubrics, padraoDisplay, bases } = memory;
     const tax = state.incomeTaxMemory?.mensal;
     const manualItems = (manualRubrics ?? []).map(rubric => {
         if (rubric.tipo === 'D') {
@@ -131,19 +173,23 @@ export function buildMilitaryMemoryItems(state: Partial<CalculatorState>): Milit
                     : ''
         }`
         : '';
-    const taxComparison = tax?.deducoes.deducoesLegais !== undefined && tax?.deducoes.descontoSimplificadoValor !== undefined
-        ? ` Deduções legais: ${formatCurrency(tax.deducoes.deducoesLegais)} vs desconto simplificado: ${formatCurrency(tax.deducoes.descontoSimplificadoValor)} (${
-            tax.deducoes.empateDeducoes
-                ? 'empate, mantido método legal'
-                : `aplicado método ${tax.deducoes.metodoAplicado === 'simplificado' ? 'simplificado' : 'legal'}`
-        }).`
-        : '';
+    const taxComparison = taxComparisonText(tax);
     const dejemImpactText = tax?.dejemImpact
         ? tax.dejemImpact.excecaoJudicial
             ? ` DEJEM (${formatCurrency(tax.dejemImpact.dejemGross)}): exceção judicial marcada — sem IRRF adicional.`
             : ` Efeito DEJEM (${formatCurrency(tax.dejemImpact.dejemGross)}): IRRF ${formatCurrency(tax.dejemImpact.irrfSemDejem)} → ${formatCurrency(tax.dejemImpact.irrfComDejem)} (+${formatCurrency(tax.dejemImpact.acrescimoIrrf)} já integrado, sem segundo desconto); redutor ${formatCurrency(tax.dejemImpact.redutorSemDejem)} → ${formatCurrency(tax.dejemImpact.redutorComDejem)}; ganho líquido incremental ${formatCurrency(tax.dejemImpact.ganhoLiquidoIncremental)}.`
         : '';
     const divergentBases = bases && (bases.spprev !== bases.irrf || (medicalAssistance.amount > 0 && bases.cbpm !== bases.irrf));
+
+    const extras = militaryExtraPays(memory);
+    const extraItem = (extra: MilitaryExtraPay | undefined, details = ''): MilitaryMemoryItem[] => extra ? [{
+        label: extra.label,
+        text: [details, ...extra.notes].filter(Boolean).join(' '),
+        sources: [{ label: 'Norma', url: extra.source }, ...(extra.sources ?? []).map(({ label, source }) => ({ label, url: source }))],
+    }] : [];
+    const separateTaxItem = (label: string, separate?: IncomeTaxCalculationMemory): MilitaryMemoryItem[] => separate
+        ? [item(label, `Base de ${formatCurrency(separate.baseCalculo)}, alíquota de ${formatRate(separate.aliquotaFaixa)}, redutor de ${formatCurrency(separate.redutorValor)}, imposto de ${formatCurrency(separate.impostoRetido)}.${taxComparisonText(separate)}`)]
+        : [];
 
     const e3 = memory.entrega3;
     const entrega3Items: MilitaryMemoryItem[] = [
@@ -162,7 +208,8 @@ export function buildMilitaryMemoryItems(state: Partial<CalculatorState>): Milit
         ...(serviceTime ? [item(serviceTime.label, `${serviceTime.periods} × ${formatRate(serviceTime.rate)} sobre ${formatCurrency(serviceTime.base)}.`, serviceTime.source)] : []),
         ...(serviceTime && serviceTime.sixthAmount > 0 ? [item(serviceTime.sixthLabel, sixthText, serviceTime.source)] : []),
         ...entrega3Items,
-        ...(extra ? [item(extra.label, extra.notes.join(' '), extra.source)] : []),
+        ...extraItem(extras.thirteenth, memory.thirteenth ? thirteenthDetails(memory.thirteenth) : ''),
+        ...extraItem(extras.vacation, memory.vacation ? vacationDetails(memory.vacation) : ''),
         ...(duty ? [{ label: 'Extras do mês', text: duty.notes.join(' '), sources: duty.sources.map(({ label, source }) => ({ label, url: source })) }] : []),
         ...manualItems,
         ...(ceiling ? [item(ceiling.label, `Parcelas mensais de ${formatCurrency(ceiling.base)}, teto de ${formatCurrency(ceiling.limit)}, abate de ${formatCurrency(ceiling.amount)}.${ceiling.excluded.length > 0 ? ` Ficaram fora da soma: ${ceiling.excluded.join('; ')}.` : ''}`, ceiling.source)] : []),
@@ -170,6 +217,8 @@ export function buildMilitaryMemoryItems(state: Partial<CalculatorState>): Milit
         item(pension.label, `${formatRate(pension.rate)} sobre ${formatCurrency(pension.base)}.`, pension.source),
         ...(medicalAssistance.amount > 0 ? [item(medicalAssistance.label, `${formatRate(medicalAssistance.rate)} sobre ${formatCurrency(medicalAssistance.base)}.`, medicalAssistance.source)] : []),
         ...(tax ? [item(MILITARY_INCOME_TAX_LABEL, `Base de ${formatCurrency(tax.baseCalculo)}, alíquota de ${formatRate(tax.aliquotaFaixa)}, redutor de ${formatCurrency(tax.redutorValor)}.${taxComparison}${dejemImpactText}`)] : []),
+        ...separateTaxItem(MILITARY_THIRTEENTH_TAX_LABEL, state.incomeTaxMemory?.thirteenth),
+        ...separateTaxItem(MILITARY_VACATION_TAX_LABEL, state.incomeTaxMemory?.vacation),
     ];
 }
 

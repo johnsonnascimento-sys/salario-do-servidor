@@ -136,7 +136,7 @@ export const MilitaryCalculator: React.FC<MilitaryCalculatorProps> = (props: Mil
     const handleUndoRemoved = () => {
         if (!removedNotice) return;
         const { restore, cardId } = removedNotice;
-        restore();
+        if (state.military) update('military', { ...state.military, ...restore(state.military) });
         setRemovedNotice(null);
         window.requestAnimationFrame(() => {
             const card = document.getElementById(cardId);

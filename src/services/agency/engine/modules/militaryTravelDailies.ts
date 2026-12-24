@@ -4,7 +4,7 @@ import type {
     MilitaryTravelDailyInput,
 } from '../../../../types/militaryPayroll';
 import { addDecimal, centsToCurrency, mulDecimal, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
-import { requireRule } from './militaryExtraPay';
+import { requireRule } from './militaryRules';
 import { resolveUfespForCompetence } from './militaryFiscalUnits';
 
 export interface TravelDailiesCalculationResult {

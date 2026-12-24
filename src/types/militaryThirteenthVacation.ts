@@ -1,0 +1,152 @@
+import type { IncomeTaxCalculationMemory } from './incomeTax';
+import type { MilitaryTeachingLevel } from './militaryGratifications';
+import type { MilitaryRuleVersion } from './militaryPayroll';
+
+export interface MilitaryThirteenthRuleVersion extends MilitaryRuleVersion {
+    advance_rate: number;
+    advance_excludes_hazard: boolean;
+    advance_excludes_pro_labore: boolean;
+    /** A previdência é descontada em cada parcela; ausente ou falso, só no acerto. */
+    advance_pension_withheld?: boolean;
+    /** Ressalva sobre a composição ou a retenção da 1ª parte. */
+    advance_pending?: string;
+    /** Dias de serviço para o mês contar como inteiro. */
+    full_month_min_days?: number;
+    /** Lei que rege a base, os avos e o acerto. */
+    settlement_source?: string;
+    /** Norma que inclui a compensação orgânica como variável. */
+    organic_compensation_source?: string;
+}
+
+/** 1/3 de férias; até a renda isenta da tabela, o imposto é zero. */
+export interface MilitaryVacationRuleVersion extends MilitaryRuleVersion {
+    divisor: number;
+    zero_tax_up_to_exempt_income: boolean;
+    /** Período de férias que dá direito ao terço inteiro, em dias. */
+    full_days?: number;
+}
+
+/** Parte do 13º simulada junto com a folha do mês. */
+export type MilitaryThirteenthPart = 'adiantamento' | 'acerto';
+
+/** Parcelas variáveis do 13º (LC nº 644/1989, art. 1º, § 2º; LC nº 745/1993, art. 10). */
+export type MilitaryThirteenthVariableCode =
+    | 'pro_labore'
+    | 'insalubridade'
+    | 'representacao'
+    | 'compensacao_organica'
+    | 'aulas'
+    | 'substituicao';
+
+/** Quanto a pessoa recebeu de uma parcela variável durante o exercício. */
+export interface MilitaryThirteenthVariableHistory {
+    id: string;
+    code: MilitaryThirteenthVariableCode;
+    /** Meses recebidos no ano; em aulas, horas-aula do ano no nível informado. */
+    annualQuantity: number;
+    /** Nível das aulas (define o valor da hora-aula). */
+    level?: MilitaryTeachingLevel;
+    /** Valor mensal atualizado, quando a parcela não está na folha do mês de referência. */
+    unitValue?: number;
+    /** Valor recebido no mês de referência, para título que a folha não calcula (substituição). */
+    referenceAmount?: number;
+    /** A parcela sofre contribuição previdenciária; ausente segue a regra da folha mensal. */
+    pensionIncluded?: boolean;
+}
+
+export interface MilitaryUnpaidPeriod {
+    id: string;
+    start: string;
+    end: string;
+}
+
+export interface MilitaryThirteenthInput {
+    part: MilitaryThirteenthPart;
+    /** Ingresso no próprio exercício (AAAA-MM-DD). */
+    startDate?: string;
+    /** Exoneração, dispensa ou falecimento no próprio exercício (AAAA-MM-DD). */
+    endDate?: string;
+    /** Afastamentos com prejuízo de vencimentos. */
+    unpaidPeriods?: MilitaryUnpaidPeriod[];
+    variables?: MilitaryThirteenthVariableHistory[];
+    /** 1ª parte já recebida no exercício (bruto). Ausente no acerto: estimada. */
+    advanceReceived?: number;
+    /** Previdência já descontada na 1ª parte. */
+    advancePensionWithheld?: number;
+    /** Remuneração permanente do mês anterior ao pagamento da 1ª parte, do holerite. */
+    previousMonthBase?: number;
+}
+
+export interface MilitaryVacationInput {
+    /** Dias de gozo do período (1 a 30). */
+    days: number;
+    /** Primeiro dia do gozo; ausente, usa a competência da folha. */
+    startDate?: string;
+    /** A representação não incorporada continua sendo paga nas férias. */
+    representationKept?: boolean;
+}
+
+export interface MilitaryExtraPay {
+    label: string;
+    lines: { label: string; credit?: number; debit?: number }[];
+    notes: string[];
+    source: string;
+    /** Outras normas aplicadas. */
+    sources?: { label: string; source: string }[];
+    /** Ressalvas que impedem tratar o valor como definitivo. */
+    pending?: string[];
+    pension?: {
+        base: number;
+        rate: number;
+        amount: number;
+        advanceAmount?: number;
+        totalAmount?: number;
+        source: string;
+    };
+    incomeTax?: IncomeTaxCalculationMemory;
+}
+
+export interface MilitaryThirteenthVariableMemory {
+    code: MilitaryThirteenthVariableCode;
+    label: string;
+    /** Total de meses ou horas-aula do exercício. */
+    quantity: number;
+    unit: 'meses' | 'horas-aula';
+    /** Um doze avos da quantidade do ano, a valores do mês de referência. */
+    average: number;
+    /** Recebido no mês de referência sob o mesmo título. */
+    referenceAmount: number;
+    applied: number;
+    criterion: 'media' | 'mes_referencia';
+    /** Sem histórico informado: supõe os demais meses iguais ao de referência. */
+    estimated: boolean;
+}
+
+export interface MilitaryThirteenthMemory extends MilitaryExtraPay {
+    part: MilitaryThirteenthPart;
+    exerciseYear: number;
+    /** Mês cuja remuneração serve de base (AAAA-MM). */
+    referenceCompetence: string;
+    /** Avos adquiridos; ausente na 1ª parte, que não é proporcional. */
+    twelfths?: number;
+    countedMonths?: number[];
+    permanentBase: number;
+    permanentAmount: number;
+    variables: MilitaryThirteenthVariableMemory[];
+    /** Valor devido antes dos descontos (13º inteiro ou 1ª parte). */
+    gross: number;
+    advanceAmount?: number;
+    advanceEstimated?: boolean;
+    /** 1ª parte recebida acima do 13º devido: não vira crédito negativo nem cobrança automática. */
+    toCompensate?: number;
+    pensionToCompensate?: number;
+}
+
+export interface MilitaryVacationMemory extends MilitaryExtraPay {
+    days: number;
+    fullDays: number;
+    referenceCompetence: string;
+    base: number;
+    components: { label: string; amount: number }[];
+    gross: number;
+}

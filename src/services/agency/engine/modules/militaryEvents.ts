@@ -4,12 +4,14 @@ import type {
     MilitaryEventLink,
     MilitaryEventParcel,
     MilitaryEventWithholdings,
-    MilitaryExtraPay,
     MilitaryPayMode,
     MilitaryPayrollEventInput,
     MilitaryPayrollEventMemory,
+    MilitaryThirteenthMemory,
+    MilitaryVacationMemory,
 } from '../../../../types/militaryPayroll';
 import { applyAccountingSign, centsToCurrency, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
+import { activeMilitaryEventKinds } from './militaryExtraInputs';
 
 const EVENT_LABELS: Record<MilitaryEventKind, string> = {
     folha_mensal: 'Folha mensal',
@@ -34,70 +36,42 @@ export function createMonthlyEvent(competence: string): MilitaryPayrollEventInpu
     };
 }
 
+/** Evento acessório (13º ou férias) criado a partir das escolhas da folha. */
+function createExtraEvent(kind: Exclude<MilitaryEventKind, 'folha_mensal'>, competence: string, monthlyId: string): MilitaryPayrollEventInput {
+    const exerciseYear = Number(competence.slice(0, 4)) || new Date().getFullYear();
+    const id = {
+        decimo_adiantamento: `13-adiantamento-${exerciseYear}`,
+        decimo_acerto: `13-acerto-${exerciseYear}`,
+        ferias_terco: `ferias-terco-${competence}`,
+    }[kind];
+    return {
+        id,
+        kind,
+        exerciseYear,
+        referencePeriod: competence,
+        paymentDate: defaultPaymentDate(competence),
+        sourcePayer: 'estado_sp',
+        links: [kind === 'decimo_acerto'
+            ? { targetEventId: `13-adiantamento-${exerciseYear}`, relation: 'adiantamento_vinculado' }
+            : { targetEventId: monthlyId, relation: 'referencia_base' }],
+    };
+}
+
 /**
- * Converte o `payMode` legado em eventos identificáveis ou valida eventos já fornecidos.
+ * Valida os eventos guardados e completa os que as escolhas da folha ativam.
  * Garante no máximo uma `folha_mensal` por `(exerciseYear, referencePeriod)` e IDs únicos.
  */
 export function normalizeMilitaryEvents(
-    payMode: MilitaryPayMode,
+    active: MilitaryPayMode | MilitaryEventKind[],
     competence: string,
     existingEvents?: MilitaryPayrollEventInput[],
 ): MilitaryPayrollEventInput[] {
-    const exerciseYear = Number(competence.slice(0, 4)) || new Date().getFullYear();
-    const paymentDate = defaultPaymentDate(competence);
-
-    if (!existingEvents || existingEvents.length === 0) {
-        const base = createMonthlyEvent(competence);
-        if (payMode === 'natalina_1') {
-            return [
-                base,
-                {
-                    id: `13-adiantamento-${exerciseYear}`,
-                    kind: 'decimo_adiantamento',
-                    exerciseYear,
-                    referencePeriod: competence,
-                    paymentDate,
-                    sourcePayer: 'estado_sp',
-                    links: [{ targetEventId: base.id, relation: 'referencia_base' }],
-                },
-            ];
-        }
-        if (payMode === 'natalina_2') {
-            return [
-                base,
-                {
-                    id: `13-acerto-${exerciseYear}`,
-                    kind: 'decimo_acerto',
-                    exerciseYear,
-                    referencePeriod: competence,
-                    paymentDate,
-                    sourcePayer: 'estado_sp',
-                    links: [{ targetEventId: `13-adiantamento-${exerciseYear}`, relation: 'adiantamento_vinculado' }],
-                },
-            ];
-        }
-        if (payMode === 'ferias') {
-            return [
-                base,
-                {
-                    id: `ferias-terco-${competence}`,
-                    kind: 'ferias_terco',
-                    exerciseYear,
-                    referencePeriod: competence,
-                    paymentDate,
-                    sourcePayer: 'estado_sp',
-                    links: [{ targetEventId: base.id, relation: 'referencia_base' }],
-                },
-            ];
-        }
-        return [base];
-    }
-
+    const kinds = Array.isArray(active) ? active : activeMilitaryEventKinds({ payMode: active });
     const seenIds = new Set<string>();
     const seenMonthlyKeys = new Set<string>();
     const normalized: MilitaryPayrollEventInput[] = [];
 
-    for (const event of existingEvents) {
+    for (const event of existingEvents ?? []) {
         if (!event.id?.trim()) throw new Error('Evento da folha militar sem identificador.');
         if (seenIds.has(event.id)) {
             throw new Error(`Identificador de evento duplicado na folha militar: ${event.id}.`);
@@ -116,6 +90,11 @@ export function normalizeMilitaryEvents(
 
     if (!normalized.some(event => event.kind === 'folha_mensal')) {
         normalized.unshift(createMonthlyEvent(competence));
+    }
+    const monthlyId = normalized.find(event => event.kind === 'folha_mensal')!.id;
+    for (const kind of kinds) {
+        if (kind === 'folha_mensal' || normalized.some(event => event.kind === kind)) continue;
+        normalized.push(createExtraEvent(kind, competence, monthlyId));
     }
     return normalized;
 }
@@ -166,12 +145,12 @@ export function cloneMilitaryEventsForNewSimulation(
 
 export interface BuildMilitaryEventsMemoryInput {
     competence: string;
-    payMode: MilitaryPayMode;
     existingEvents?: MilitaryPayrollEventInput[];
     monthlyParcels: MilitaryEventParcel[];
     monthlyBases: MilitaryEventBases;
     monthlyWithholdings: MilitaryEventWithholdings;
-    extra?: MilitaryExtraPay;
+    thirteenth?: MilitaryThirteenthMemory;
+    vacation?: MilitaryVacationMemory;
 }
 
 export function makeEventParcel(
@@ -191,73 +170,22 @@ export function makeEventParcel(
 }
 
 /**
- * Monta a memória auditável dos eventos da folha militar.
- * Na Entrega 1, apenas a folha mensal e o evento correspondente ao `payMode`
- * ativo são calculados; eventos simultâneos adicionais ficam registrados como
- * `deferred_to_entrega_4` para não duplicar créditos antes da Entrega 4.
+ * Monta a memória auditável dos eventos da folha militar. Folha mensal, 13º e férias são
+ * apurados uma vez cada; evento guardado sem escolha correspondente fica sem valor.
  */
 export function buildMilitaryEventsMemory(input: BuildMilitaryEventsMemoryInput): MilitaryPayrollEventMemory[] {
-    const events = normalizeMilitaryEvents(input.payMode, input.competence, input.existingEvents);
-    const activeExtraKind: MilitaryEventKind | undefined = input.payMode === 'natalina_1'
-        ? 'decimo_adiantamento'
-        : input.payMode === 'natalina_2'
-            ? 'decimo_acerto'
-            : input.payMode === 'ferias'
-                ? 'ferias_terco'
-                : undefined;
+    const { thirteenth, vacation } = input;
+    const thirteenthKind = thirteenth?.part === 'adiantamento' ? 'decimo_adiantamento' : 'decimo_acerto';
+    const active: MilitaryEventKind[] = [...(thirteenth ? [thirteenthKind] as const : []), ...(vacation ? ['ferias_terco'] as const : [])];
+    const calculated = new Set<MilitaryEventKind>();
 
-    let extraAssigned = false;
-    return events.map((event): MilitaryPayrollEventMemory => {
-        if (event.kind === 'folha_mensal') {
-            const creditCents = sumClosedCents(
-                input.monthlyParcels.filter(p => p.type === 'C').map(p => p.signedCents),
-            );
-            const debitCents = sumClosedCents(
-                input.monthlyParcels.filter(p => p.type === 'D').map(p => Math.abs(p.signedCents)),
-            );
-            return {
-                id: event.id,
-                kind: event.kind,
-                label: EVENT_LABELS[event.kind],
-                exerciseYear: event.exerciseYear,
-                referencePeriod: event.referencePeriod,
-                paymentDate: event.paymentDate,
-                sourcePayer: event.sourcePayer,
-                parcels: input.monthlyParcels,
-                bases: input.monthlyBases,
-                withholdings: input.monthlyWithholdings,
-                links: event.links ?? [],
-                totalCredits: centsToCurrency(creditCents),
-                totalDebits: centsToCurrency(debitCents),
-                netAmount: centsToCurrency(creditCents - debitCents),
-                status: 'calculated',
-            };
-        }
-
-        if (input.extra && activeExtraKind === event.kind && !extraAssigned) {
-            extraAssigned = true;
-            const parcels: MilitaryEventParcel[] = input.extra.lines.map((line, index) => {
-                const isCredit = line.credit !== undefined;
-                const valueCents = roundHalfUpToCents(isCredit ? (line.credit ?? 0) : (line.debit ?? 0));
-                return makeEventParcel(`${event.kind}_${index}`, line.label, isCredit ? 'C' : 'D', valueCents);
-            });
+    return normalizeMilitaryEvents(active, input.competence, input.existingEvents).map((event): MilitaryPayrollEventMemory => {
+        const memory = (
+            parcels: MilitaryEventParcel[],
+            detail: Pick<MilitaryPayrollEventMemory, 'bases' | 'withholdings' | 'status'> & { links?: MilitaryEventLink[]; source?: string },
+        ): MilitaryPayrollEventMemory => {
             const creditCents = sumClosedCents(parcels.filter(p => p.type === 'C').map(p => p.signedCents));
             const debitCents = sumClosedCents(parcels.filter(p => p.type === 'D').map(p => Math.abs(p.signedCents)));
-            const irAmount = input.extra.incomeTax?.impostoRetido ?? 0;
-            const spprevAmount = input.extra.pension?.amount ?? 0;
-            const links: MilitaryEventLink[] = [...(event.links ?? [])];
-            if (event.kind === 'decimo_acerto' && input.extra.pension?.advanceAmount !== undefined) {
-                const existing = links.find(link => link.relation === 'adiantamento_vinculado');
-                if (existing) {
-                    existing.pensionAlreadyWithheld = input.extra.pension.advanceAmount;
-                } else {
-                    links.push({
-                        targetEventId: `13-adiantamento-${event.exerciseYear}`,
-                        relation: 'adiantamento_vinculado',
-                        pensionAlreadyWithheld: input.extra.pension.advanceAmount,
-                    });
-                }
-            }
             return {
                 id: event.id,
                 kind: event.kind,
@@ -267,41 +195,47 @@ export function buildMilitaryEventsMemory(input: BuildMilitaryEventsMemoryInput)
                 paymentDate: event.paymentDate,
                 sourcePayer: event.sourcePayer,
                 parcels,
-                bases: {
-                    spprev: input.extra.pension?.base ?? 0,
-                    cbpm: 0,
-                    irrf: input.extra.incomeTax?.rendimentosTributaveis ?? 0,
-                },
-                withholdings: {
-                    spprev: spprevAmount,
-                    cbpm: 0,
-                    irrf: irAmount,
-                },
-                links,
+                bases: detail.bases,
+                withholdings: detail.withholdings,
+                links: detail.links ?? event.links ?? [],
                 totalCredits: centsToCurrency(creditCents),
                 totalDebits: centsToCurrency(debitCents),
                 netAmount: centsToCurrency(creditCents - debitCents),
-                status: 'calculated',
-                source: input.extra.source,
+                status: detail.status,
+                ...(detail.source ? { source: detail.source } : {}),
             };
+        };
+
+        if (event.kind === 'folha_mensal') {
+            return memory(input.monthlyParcels, {
+                bases: input.monthlyBases, withholdings: input.monthlyWithholdings, status: 'calculated',
+            });
         }
 
-        return {
-            id: event.id,
-            kind: event.kind,
-            label: EVENT_LABELS[event.kind],
-            exerciseYear: event.exerciseYear,
-            referencePeriod: event.referencePeriod,
-            paymentDate: event.paymentDate,
-            sourcePayer: event.sourcePayer,
-            parcels: [],
-            bases: { spprev: 0, cbpm: 0, irrf: 0 },
-            withholdings: { spprev: 0, cbpm: 0, irrf: 0 },
-            links: event.links ?? [],
-            totalCredits: 0,
-            totalDebits: 0,
-            netAmount: 0,
-            status: 'deferred_to_entrega_4',
-        };
+        const extra = event.kind === 'ferias_terco' ? vacation : event.kind === thirteenthKind ? thirteenth : undefined;
+        if (!extra || calculated.has(event.kind)) {
+            return memory([], {
+                bases: { spprev: 0, cbpm: 0, irrf: 0 }, withholdings: { spprev: 0, cbpm: 0, irrf: 0 }, status: 'not_calculated',
+            });
+        }
+        calculated.add(event.kind);
+        const parcels = extra.lines.map((line, index) => makeEventParcel(
+            `${event.kind}_${index}`, line.label, line.credit !== undefined ? 'C' : 'D',
+            roundHalfUpToCents(line.credit ?? line.debit ?? 0)));
+        const advance = event.kind === 'decimo_acerto' && thirteenth ? {
+            amountPaid: thirteenth.advanceAmount ?? 0,
+            pensionAlreadyWithheld: thirteenth.pension?.advanceAmount ?? 0,
+        } : undefined;
+        const links = (event.links ?? []).map(link => link.relation === 'adiantamento_vinculado' && advance ? { ...link, ...advance } : link);
+        if (advance && !links.some(link => link.relation === 'adiantamento_vinculado')) {
+            links.push({ targetEventId: `13-adiantamento-${event.exerciseYear}`, relation: 'adiantamento_vinculado', ...advance });
+        }
+        return memory(parcels, {
+            bases: { spprev: extra.pension?.base ?? 0, cbpm: 0, irrf: extra.incomeTax?.rendimentosTributaveis ?? 0 },
+            withholdings: { spprev: extra.pension?.amount ?? 0, cbpm: 0, irrf: extra.incomeTax?.impostoRetido ?? 0 },
+            links,
+            source: extra.source,
+            status: 'calculated',
+        });
     });
 }

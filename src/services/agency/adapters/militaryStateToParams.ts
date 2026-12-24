@@ -141,6 +141,8 @@ export function mapMilitaryStateToParams(state: CalculatorState, orgSlug: string
         militaryProLaboreInPension: inputs.proLaboreInPension,
         militaryFunction: functionAvailable ? inputs.functionCode : undefined,
         militaryPayMode: inputs.payMode,
+        militaryThirteenth: inputs.thirteenth,
+        militaryVacation: inputs.vacation,
         militaryEvents: inputs.events,
         // Quem não tem direito ao extra não o leva ao motor, mesmo que o campo tenha ficado preenchido.
         militaryDutyShifts: rules.duty_shift?.excluded_padroes.includes(state.padrao) ? 0 : inputs.dutyShifts ?? 0,

@@ -11,6 +11,7 @@ import {
   MILITARY_THIRTEENTH_PENSION_LABEL,
   MILITARY_THIRTEENTH_TAX_LABEL,
   MILITARY_VACATION_TAX_LABEL,
+  militaryExtraPays,
 } from '../../utils/militaryPayslip';
 import { getPayrollPresentation } from '../../utils/payrollPresentation';
 import type { PayslipResultRow } from '../../types/user';
@@ -70,15 +71,16 @@ const renderRowTaxMemory = (row: PayslipDisplayRow, state: CalculatorState): Rea
     );
   }
   if (state.military && state.militaryMemory) {
-    const { pension, medicalAssistance, extra } = state.militaryMemory;
+    const { pension, medicalAssistance } = state.militaryMemory;
+    const thirteenthPension = militaryExtraPays(state.militaryMemory).thirteenth?.pension;
     if (row.label === pension.label) {
       return <MilitaryContributionMemoryBlock {...pension} totalLabel={pension.label} />;
     }
     if (row.label === medicalAssistance.label) {
       return <MilitaryContributionMemoryBlock {...medicalAssistance} totalLabel={medicalAssistance.label} />;
     }
-    if (row.label === MILITARY_THIRTEENTH_PENSION_LABEL && extra?.pension) {
-      return <MilitaryContributionMemoryBlock {...extra.pension} totalContribution={extra.pension.totalAmount} totalLabel={MILITARY_THIRTEENTH_PENSION_LABEL} />;
+    if (row.label === MILITARY_THIRTEENTH_PENSION_LABEL && thirteenthPension) {
+      return <MilitaryContributionMemoryBlock {...thirteenthPension} totalContribution={thirteenthPension.totalAmount} totalLabel={MILITARY_THIRTEENTH_PENSION_LABEL} />;
     }
     if (row.label === MILITARY_THIRTEENTH_TAX_LABEL && state.incomeTaxMemory?.thirteenth) {
       return <IncomeTaxCalculationMemoryBlock memory={state.incomeTaxMemory.thirteenth} pensionLabel={pension.label} totalLabel="Imposto retido (13º salário)" showHeaderSummary />;

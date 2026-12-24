@@ -1,5 +1,6 @@
 import { Briefcase, Calendar, Coins, FileText, HandCoins, MinusCircle, PlusCircle, ReceiptText, Shield, StickyNote, UserRound } from 'lucide-react';
 import type { CalculatorState, CourtConfig } from '../../types';
+import { resolveMilitaryExtraInputs } from '../../services/agency/engine/modules/militaryExtraInputs';
 import type { MilitaryPayrollRules } from '../../types/militaryPayroll';
 import type { CalculatorSection } from './calculatorSections';
 import { searchElement, type SearchEntry } from './calculatorSearchIndex';
@@ -82,21 +83,19 @@ export const militaryEventElementId = (id: MilitaryEventId) => `lancamento-${id}
 /** Lançamentos eventuais que a configuração oferece ao posto informado. */
 export function militaryEvents(rules: MilitaryPayrollRules, state: Pick<CalculatorState, 'military' | 'padrao'>): MilitaryEvent[] {
     const { padrao, military: inputs } = state;
-    const thirteenth = Boolean(inputs?.payMode.startsWith('natalina'));
-    const vacation = inputs?.payMode === 'ferias';
-    const exclusive = 'O 13º e o 1/3 de férias são simulados um por vez.';
+    const extras = resolveMilitaryExtraInputs(inputs ?? {});
     const events: (MilitaryEvent | false | undefined)[] = [
         rules.thirteenth && {
             id: 'decimo', type: 'C', label: rules.thirteenth.label,
-            description: '1ª ou 2ª parte do 13º salário junto com a folha do mês.',
+            description: '1ª parte ou acerto do 13º salário junto com a folha do mês.',
             aliases: ['13', 'décimo terceiro', 'gratificação natalina'],
-            added: thirteenth, blocked: vacation ? exclusive : undefined,
+            added: Boolean(extras.thirteenth),
         },
         rules.vacation && {
             id: 'ferias', type: 'C', label: rules.vacation.label,
             description: 'Adicional constitucional de 1/3 de férias com IRRF calculado à parte.',
             aliases: ['férias', 'terço de férias'],
-            added: vacation, blocked: thirteenth ? exclusive : undefined,
+            added: Boolean(extras.vacation),
         },
         rules.duty_shift && !rules.duty_shift.excluded_padroes.includes(padrao) && {
             id: 'jornada', type: 'C', label: rules.duty_shift.label,

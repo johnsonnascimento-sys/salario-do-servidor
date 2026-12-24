@@ -7,7 +7,7 @@ import { validCompetence } from '../../../config/monthlyRule';
 import { centsToCurrency, mulDecimal, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
 import type { IAgencyCalculationParams } from '../types';
 import { calculateDelegatedActivity, normalizeDelegatedAgreements } from './militaryDelegatedActivity';
-import { requireRule } from './militaryExtraPay';
+import { requireRule } from './militaryRules';
 import { resolveUfespForCompetence } from './militaryFiscalUnits';
 import { validateMilitaryShiftConflicts } from './militaryShiftConflicts';
 

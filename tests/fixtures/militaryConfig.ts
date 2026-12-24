@@ -38,6 +38,10 @@ export function militaryEffectiveConfig(read: (path: string) => string) {
     power.military_payroll_rules.results_bonus = JSON.parse(entrega3Sql.match(/\$results_bonus\$([\s\S]*?)\$results_bonus\$::jsonb/)![1]);
     power.military_payroll_rules.travel_dailies = JSON.parse(entrega3Sql.match(/\$travel_dailies\$([\s\S]*?)\$travel_dailies\$::jsonb/)![1]);
 
+    // Entrega 4: 13º por vigência e férias proporcionais.
+    Object.assign(power.military_payroll_rules, JSON.parse(sql('20261224235000_pm_sp_entrega4_thirteenth_vacation')
+        .match(/\$entrega4\$([\s\S]*?)\$entrega4\$::jsonb/)![1]));
+
     const sheet = JSON.parse(read('supabase/catalogs/estadual/pm-sp.json'));
     return {
         ...power, org_slug: sheet.org_slug, org_name: sheet.org_name, power_name: sheet.power_name,

@@ -5,6 +5,7 @@ import {
     cloneMilitaryEventsForNewSimulation,
     normalizeMilitaryEvents,
 } from '../services/agency/engine/modules/militaryEvents';
+import { activeMilitaryEventKinds } from '../services/agency/engine/modules/militaryExtraInputs';
 import { hydrateCalculatorState } from './calculatorState';
 
 export interface SavedMilitarySnapshotView {
@@ -81,7 +82,7 @@ export function cloneMilitarySnapshotForNewSimulation(
 ): CalculatorState {
     if (!state.military) return state;
     const military: MilitaryInputs = structuredClone(state.military);
-    const normalized = normalizeMilitaryEvents(military.payMode, competence, military.events);
+    const normalized = normalizeMilitaryEvents(activeMilitaryEventKinds(military), competence, military.events);
     military.events = cloneMilitaryEventsForNewSimulation(normalized);
     return {
         ...structuredClone(state),

@@ -1,10 +1,17 @@
 import React, { useCallback, useState } from 'react';
 import { AlertCircle, Award, BookOpen, Building2, Clock, FileSpreadsheet, Gift, Handshake, Plane, Plus, Sun, Users } from 'lucide-react';
 import { militaryCompetence } from '../../services/agency/adapters/militaryStateToParams';
+import {
+    changeMilitaryThirteenth,
+    changeMilitaryVacation,
+    FULL_VACATION_DAYS,
+    restoreMilitaryExtra,
+} from '../../services/agency/engine/modules/militaryExtraInputs';
 import { resolveMonth } from '../../services/config/monthlyRule';
 import type { CalculatorState } from '../../types';
 import type { MilitaryInputs, MilitaryManualRubric, MilitaryPayrollRules } from '../../types/militaryPayroll';
 import { formatCurrency } from '../../utils/calculations';
+import { militaryExtraPays } from '../../utils/militaryPayslip';
 import { calculatorTargetClass, useCalculatorTargetFocus } from './hooks/useCalculatorTargetFocus';
 import { MilitaryCatalogDialog } from './MilitaryCatalogDialog';
 import { MilitaryEventRow } from './MilitaryEventRow';
@@ -14,7 +21,8 @@ import { militaryEventElementId, militaryEvents, type MilitaryEvent, type Milita
 export interface MilitaryRemovedNotice {
     name: string;
     cardId: string;
-    restore: () => void;
+    /** Mudança que devolve o lançamento às escolhas atuais, sem apagar o que foi editado depois. */
+    restore: (current: MilitaryInputs) => Partial<MilitaryInputs>;
 }
 
 interface Props {
@@ -43,8 +51,8 @@ const ICONS: Record<MilitaryEventId, typeof Clock> = {
 };
 
 const HELP: Record<MilitaryEventId, string> = {
-    decimo: 'Simula a 1ª ou a 2ª parte do 13º junto com o mês, supondo o ano inteiro igual à competência escolhida.',
-    ferias: 'Simula o terço constitucional de férias junto com o mês. O imposto é calculado à parte.',
+    decimo: '1ª parte: metade das parcelas permanentes do mês anterior. Acerto: 13º inteiro do ano, menos a 1ª parte, com previdência e imposto próprios.',
+    ferias: 'Um terço da remuneração do mês em que as férias começam, proporcional aos dias. O imposto é calculado à parte.',
     jornada: 'Informe os turnos extras (8 h). Sem SPPREV e sem CBPM; tributada no IRRF mensal ordinário (PUIL 022/TJSP), já integrado sem segundo desconto.',
     delegada: 'Informe o valor por município/convênio ou selecione a tabela exclusiva da Capital paulista. Ausência de retenção não presume isenção.',
     representacao: 'Separa função atual, diferença e décimos incorporados (GRI até nov/2019). Sempre excluída da CBPM. MPSP (P-02) só por valor informado; GAM (P-03) bloqueada em 2026-11+.',
@@ -57,8 +65,8 @@ const HELP: Record<MilitaryEventId, string> = {
 };
 
 const ADDED: Record<MilitaryEventId, Partial<MilitaryInputs>> = {
-    decimo: { payMode: 'natalina_1' },
-    ferias: { payMode: 'ferias' },
+    decimo: { thirteenth: { part: 'adiantamento' } },
+    ferias: { vacation: { days: FULL_VACATION_DAYS } },
     jornada: { dutyShifts: 0 },
     delegada: { delegatedActivity: 0 },
     representacao: { representations: [{ id: 'rep-1', organ: 'executivo', kind: 'funcao_atual', act: '', periodStart: '', mode: 'automatic', executiveGroup: 'III' }] },
@@ -70,9 +78,7 @@ const ADDED: Record<MilitaryEventId, Partial<MilitaryInputs>> = {
     outros: { otherDiscounts: 0 },
 };
 
-const REMOVED: Record<MilitaryEventId, Partial<MilitaryInputs>> = {
-    decimo: { payMode: 'mensal' },
-    ferias: { payMode: 'mensal' },
+const REMOVED: Record<Exclude<MilitaryEventId, 'decimo' | 'ferias'>, Partial<MilitaryInputs>> = {
     jornada: { dutyShifts: undefined },
     delegada: { delegatedActivity: undefined, delegatedAgreements: undefined, delegatedMunicipality: undefined, delegatedSourcePayer: undefined },
     representacao: { representations: undefined },
@@ -148,22 +154,29 @@ export const MilitaryEventsSection: React.FC<Props> = ({
         onRemoved?.({
             name: entry.descricao.trim() || (credit ? 'Crédito avulso' : 'Desconto avulso'),
             cardId: `manual-rubrica-${entry.id}`,
-            restore: () => {
-                const next = [...manualAll];
+            restore: current => {
+                const next = [...(current.manualRubrics ?? [])];
                 next.splice(Math.max(0, index), 0, entry);
-                onChange({ manualRubrics: next });
+                return { manualRubrics: next };
             },
         });
     };
 
     const removeEvent = (event: MilitaryEvent) => {
-        // Desfazer devolve exatamente os campos que a remoção vai limpar.
-        const previous = Object.fromEntries(
-            Object.keys(REMOVED[event.id]).map(key => [key, inputs[key as keyof MilitaryInputs]]),
-        ) as Partial<MilitaryInputs>;
-        onChange(REMOVED[event.id]);
         if (editing === event.id) setEditing(null);
-        onRemoved?.({ name: event.label, cardId: militaryEventElementId(event.id), restore: () => onChange(previous) });
+        const notice = { name: event.label, cardId: militaryEventElementId(event.id) };
+        if (event.id === 'decimo' || event.id === 'ferias') {
+            onChange(event.id === 'decimo' ? changeMilitaryThirteenth(inputs, undefined) : changeMilitaryVacation(inputs, undefined));
+            onRemoved?.({ ...notice, restore: current => restoreMilitaryExtra(current, inputs, event.id === 'decimo' ? 'thirteenth' : 'vacation') });
+            return;
+        }
+        // Desfazer devolve exatamente os campos que a remoção vai limpar.
+        const removed = REMOVED[event.id];
+        const previous = Object.fromEntries(
+            Object.keys(removed).map(key => [key, inputs[key as keyof MilitaryInputs]]),
+        ) as Partial<MilitaryInputs>;
+        onChange(removed);
+        onRemoved?.({ ...notice, restore: () => previous });
     };
 
     const addEvent = (event: MilitaryEvent) => {
@@ -176,6 +189,9 @@ export const MilitaryEventsSection: React.FC<Props> = ({
         setCatalogOpen(false);
         window.requestAnimationFrame(() => focusCard(document.getElementById(militaryEventElementId(event.id))));
     };
+
+    const extras = militaryExtraPays(memory);
+    const extraLines = (id: MilitaryEventId) => (id === 'decimo' ? extras.thirteenth : extras.vacation)?.lines ?? [];
 
     const eventAmounts = (id: MilitaryEventId): { amount?: { value: number; kind: 'gross' | 'discount' }; net?: number } => {
         if (!calculationReady) return {};
@@ -192,7 +208,7 @@ export const MilitaryEventsSection: React.FC<Props> = ({
         if (id === 'comissoes_pm') return { amount: { value: memory?.entrega3?.teachingAndExams?.commissions.totalAmount ?? 0, kind: 'gross' } };
         if (id === 'br') return { amount: { value: memory?.entrega3?.resultsBonus?.totalAmount ?? 0, kind: 'gross' } };
         if (id === 'diaria_viagem') return { amount: { value: memory?.entrega3?.travelDailies?.totalAmount ?? 0, kind: 'gross' } };
-        const lines = memory?.extra?.lines ?? [];
+        const lines = extraLines(id);
         const credits = lines.reduce((total, line) => total + (line.credit ?? 0), 0);
         const debits = lines.reduce((total, line) => total + (line.debit ?? 0), 0);
         return { amount: { value: credits, kind: 'gross' }, net: lines.length ? Math.round((credits - debits) * 100) / 100 : undefined };
@@ -201,12 +217,12 @@ export const MilitaryEventsSection: React.FC<Props> = ({
     const eventSummaryLines = (id: MilitaryEventId) => {
         if (!calculationReady) return [];
         if (id === 'decimo' || id === 'ferias') {
-            const lines = (memory?.extra?.lines ?? []).map(line => ({
+            const lines = extraLines(id).map(line => ({
                 label: line.label,
                 value: line.credit ?? line.debit ?? 0,
                 isDiscount: line.debit !== undefined,
             }));
-            const net = (memory?.extra?.lines ?? []).reduce((t, l) => t + (l.credit ?? 0) - (l.debit ?? 0), 0);
+            const net = extraLines(id).reduce((t, l) => t + (l.credit ?? 0) - (l.debit ?? 0), 0);
             return lines.length ? [...lines, { label: 'Líquido da parcela nesta folha', value: Math.round(net * 100) / 100, isDiscount: false }] : [];
         }
         if (id === 'jornada') {
@@ -323,6 +339,7 @@ export const MilitaryEventsSection: React.FC<Props> = ({
                                 source={source(event.id)}
                                 editing={editing === event.id}
                                 inputs={inputs}
+                                year={state.anoRef}
                                 dutyRule={dutyRule}
                                 dejemImpact={memory?.duty?.dejemTaxImpact}
                                 amount={amount}

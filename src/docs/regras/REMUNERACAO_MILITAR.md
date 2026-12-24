@@ -10,7 +10,7 @@ A folha militar é usada quando a configuração efetiva tem `military_payroll_r
 
 Com `military_payroll_rules`, a rota do simulador mostra a tela militar no lugar do formulário federal. Ela usa a mesma estrutura e os mesmos componentes da folha federal: busca no cabeçalho, navegação por `location.hash`, menu de etapas com marcadores (folha de etapas no celular), uma etapa por vez em cartões com ajuda dinâmica (enquadramento normativo da competência), resumo em tempo real, barra de ações, toast `Desfazer` ao remover lançamentos, calculadora de campo e resultado com detalhamento inline por tributo. São 11 etapas: Competência, Dados básicos (Quadro, Posto/graduação com valor da competência e função Pro labore), Vantagens pessoais (quinquênios), Benefícios (diária de alimentação com valor por turno), Gratificações e adicionais (insalubridade), Previdência e assistência médica (com accordion consolidado), Imposto de Renda (com accordion de memória mensal, 13º e férias), Créditos Eventuais (catálogo modal com 13º, 1/3 de férias, DEJEM, Atividade Delegada e créditos avulsos), Descontos (catálogo modal com descontos avulsos e card dedicado de abate-teto), Observações/Notas e Resultado. O Adicional de Qualificação não se aplica.
 
-A competência oferece só os meses com tabela de padrões, IR e regras obrigatórias cadastradas, até o ano seguinte, e define sozinha as tabelas usadas. Os quadros e postos aparecem do maior para o menor padrão, exibindo o valor da competência selecionada. Em Créditos Eventuais e Descontos, o botão `+ Adicionar` abre o catálogo modal com busca; os atalhos rápidos aparecem no estado vazio. Cada lançamento é editado em painel lateral (com resumo calculado) e pode ser removido com opção `Desfazer`; 13º e 1/3 de férias são simulados um por vez.
+A competência oferece só os meses com tabela de padrões, IR e regras obrigatórias cadastradas, até o ano seguinte, e define sozinha as tabelas usadas. Os quadros e postos aparecem do maior para o menor padrão, exibindo o valor da competência selecionada. Em Créditos Eventuais e Descontos, o botão `+ Adicionar` abre o catálogo modal com busca; os atalhos rápidos aparecem no estado vazio. Cada lançamento é editado em painel lateral (com resumo calculado) e pode ser removido com opção `Desfazer`, que conserva o que foi editado depois. 13º e 1/3 de férias podem entrar na mesma folha.
 
 As escolhas militares ficam em `CalculatorState.military`, com padrões vindos da configuração (`withMilitaryDefaults`). O holerite pode ser salvo, reaberto e exportado em PDF e Excel como na folha federal; o arquivo traz posto ou graduação, regime militar e a memória com as fontes. As observações saem na exportação. Os dados não são guardados no navegador.
 
@@ -33,19 +33,41 @@ O IRRF mensal compara, **exclusivamente na camada militar** (sem alterar `calcul
 
 Fontes: LC nº 731/1993, art. 3º, II e III, e art. 6º (redação da LC nº 1.197/2013); Constituição do Estado, arts. 115, XVI, e 129. O quinquênio não entra na própria base e não possui limite máximo legal (`max_input_periods` removido). A insalubridade fica fora do quinquênio por padrão (TJ-SP, IRDR Tema 47 / 0026477-31.2021.8.26.0000), com opção para quem a recebe no holerite (`militaryServiceOnHazard`), e possui controle explícito e independente na sexta-parte (`militarySixthOnHazard`). Enquanto a Pendência `P-01` não for homologada com demonstrativo anonimizado, a configuração ativa mantém a prática da folha pública (`sixth_includes_hazard: true`) e sinaliza a divergência (R$ 1.533,94 vs R$ 1.403,00 no 1º Sargento 20a, diferença líquida de R$ 82,34). A função `resolveRecognizedServiceTime` calcula datas de aquisição de 5 e 20 anos (com interrupções, sem duplicar os 583 dias da pandemia nem gerar atrasados). Cada parcela é arredondada uma vez.
 
-## Contrato de eventos simultâneos (Entrega 1)
+## Contrato de eventos simultâneos
 
-Folha mensal, adiantamento/acerto do 13º e terço de férias são representados como eventos identificáveis (`military.events` / `militaryMemory.events`) com ID, exercício, período de referência, data de pagamento, fonte pagadora, parcelas, bases, retenções e vínculos. Na Entrega 1, preserva-se a leitura de `payMode` legado e a reabertura congelada de snapshots salvos sem recálculo automático; o cálculo conjunto e edição independente ficam para a Entrega 4.
+Folha mensal, adiantamento/acerto do 13º e terço de férias são representados como eventos identificáveis (`military.events` / `militaryMemory.events`) com ID, exercício, período de referência, data de pagamento, fonte pagadora, parcelas, bases, retenções e vínculos. As escolhas ficam em `military.thirteenth` e `military.vacation`; `payMode` só é lido em holerites antigos e convertido na primeira edição (`militaryExtraInputs.ts`). Cada evento é calculado uma vez, e editar ou remover um não altera os outros. Evento guardado sem escolha correspondente fica sem valor (`not_calculated`). Holerites salvos reabrem congelados, sem recálculo.
 
-## 13º e férias
+## 13º e férias (Entrega 4)
 
-Fontes: LC nº 644/1989, art. 1º; Decreto nº 70.310/2025, arts. 1º e 5º; LC nº 1.013/2007, art. 9º; CF, art. 7º, XVII; Lei nº 15.270/2025. A pessoa escolhe o que vem junto do mês.
+Fontes: LC nº 644/1989, arts. 1º a 3º, 9º e 10; Decreto nº 70.310/2025, arts. 1º, 2º, 4º e 5º (desde 01/01/2026); Decreto nº 42.564/1997, arts. 1º e 3º (até 31/12/2025); LC nº 745/1993, art. 10; Decreto nº 29.439/1988, arts. 1º a 3º, 7º, I, e 8º; Lei nº 15.270/2025.
 
-- **1ª parte do 13º:** metade da remuneração permanente. Insalubridade e pro labore ficam de fora (LC nº 644/1989, art. 1º, § 2º). Desconta só a previdência.
-- **2ª parte:** credita o 13º inteiro, desconta o adiantamento, a previdência que falta e o IRRF, calculado à parte.
-- **1/3 de férias:** um terço da remuneração do mês, sem previdência. Imposto à parte, zero quando o terço não passa do limite de isenção, como na folha (`zero_tax_up_to_exempt_income`).
+Folha, 13º e férias são três apurações na mesma competência, cada uma com base, previdência e IRRF próprios. O IRRF compara deduções legais e desconto simplificado em cada uma, sem somar os dois.
 
-13º e terço não têm CBPM (prática da folha, **A conferir**). O motor gera memória estruturada de IRRF para o 13º (2ª parte) e para o 1/3 de férias (inclusive quando isento), exibida inline no Resultado e no accordion da etapa Imposto de Renda. O 13º supõe o ano inteiro igual ao mês informado: não calcula proporcional nem a média de 1/12 das variáveis.
+**Bases (`militaryMonthComposition.ts`)**
+
+| Parcela | 1ª parte | Acerto | 1/3 de férias |
+| --- | --- | --- | --- |
+| Padrão, RETP, quinquênio, sexta-parte e representação incorporada | Sim | Permanente | Sim |
+| Insalubridade, pro labore e compensação orgânica | Não | Variável | Sim |
+| Representação não incorporada | Não | Variável | Só se a pessoa informar que é mantida nas férias; sem resposta, fica fora com aviso |
+| Aulas em cursos da PM | Não | Variável | Não, com aviso |
+| Diferença de substituição (valor informado) | Não | Variável | Não |
+| Bancas, comissões (`P-04`) e GAM (`P-03`) | Não | Não, com aviso | Não, com aviso |
+| DEJEM, Atividade Delegada, BR, diárias e rubricas avulsas | Não | Não | Não |
+
+**1ª parte (`militaryThirteenth.ts`).** Metade das parcelas permanentes do mês anterior ao pagamento, calculada com a tabela daquele mês ou informada pelo holerite. Não é proporcional aos avos e não tem IRRF. É única no exercício: com a 1ª parte já recebida, a folha não gera outra. Previdência: até 2025, descontada em cada parcela (`advance_pension_withheld`); desde 2026, só no acerto, com aviso, porque falta conferir em holerite.
+
+**Acerto.**
+
+- **Avos (`militaryThirteenthTwelfths.ts`):** um por mês com 15 dias ou mais de serviço, sem os afastamentos com prejuízo de vencimentos. A base é a do mês da folha ou, se a pessoa saiu ou se afastou antes, a do último mês trabalhado.
+- **Variáveis (`militaryThirteenthVariables.ts`), ano completo:** para cada título, o maior entre 1/12 da quantidade do ano e o valor do mês de referência. Sem histórico, supõe os outros meses iguais e identifica a estimativa.
+- **Variáveis, ano incompleto:** só a média, com divisor 12 e sem novos avos, porque os arts. 2º e 3º remetem aos §§ 1º e 2º, e não ao § 3º. Critério do pagador a conferir; a folha avisa.
+- **Compensação:** desconta a 1ª parte recebida até o limite do devido. O excesso, da 1ª parte ou da previdência, aparece como valor a compensar à parte, sem cobrança automática. Sem valor informado, a 1ª parte é estimada em metade das permanentes, com aviso.
+- **Descontos:** previdência e IRRF sobre o 13º inteiro, menos a previdência já retida.
+
+**1/3 de férias (`militaryVacation.ts`).** Um terço da remuneração do mês de início do gozo × dias ÷ 30. Aceita de 1 a 30 dias, sem conferir o direito nem o fracionamento. Imposto zero quando o terço não passa do limite de isenção (`zero_tax_up_to_exempt_income`).
+
+**Não confirmado, com aviso de líquido não definitivo:** CBPM no 13º (`P-05`, só para quem contribui) e previdência e CBPM no terço (`P-06`). A licença do art. 4º da LC nº 644/1989 não é calculada para militares.
 
 ## Extras do mês (Entrega 2)
 
@@ -66,7 +88,7 @@ Fontes: LC nº 1.227/2013, arts. 1º a 4º (art. 3º com a redação da Lei nº 
 
 ## Gratificações e créditos (Entrega 3 — pacotes 3A a 3E)
 
-- **3A · Compensação Orgânica / Aviação Policial (`militaryAviation.ts`):** LC nº 745/1993, arts. 3º a 11; Decreto nº 38.541/1994, arts. 1º a 3º. Valida ato de concessão, função e horas anuais mínimas (piloto 50 h, tripulante 30 h, manutenção em voo de teste 20 h a 40%; aprendizagem 30 h a 20% de `Padrão + RETP`). Distingue aquisição inicial, manutenção e cessação no ciclo anual, impede cumulação com insalubridade na UI, no motor e na reabertura (sem apagar dados silenciosamente), afasta ATS/sexta-parte, integra SPPREV, CBPM (se contribuinte), IRRF, teto mensal e 13º variável (Entrega 4), sem gerar novas frações de 1/10.
+- **3A · Compensação Orgânica / Aviação Policial (`militaryAviation.ts`):** LC nº 745/1993, arts. 3º a 11; Decreto nº 38.541/1994, arts. 1º a 3º. Valida ato de concessão, função e horas anuais mínimas (piloto 50 h, tripulante 30 h, manutenção em voo de teste 20 h a 40%; aprendizagem 30 h a 20% de `Padrão + RETP`). Distingue aquisição inicial, manutenção e cessação no ciclo anual, impede cumulação com insalubridade na UI, no motor e na reabertura (sem apagar dados silenciosamente), afasta ATS/sexta-parte, integra SPPREV, CBPM (se contribuinte), IRRF, teto mensal e 13º variável, sem gerar novas frações de 1/10.
 - **3B · Gratificações de Representação (`militaryRepresentation.ts`):** separa função atual, diferença e décimos já incorporados (GRI até `2019-11-13`, EC Estadual nº 49/2020 e Tema 25/TJSP), sem gerar novas incorporações. Nunca incide RETP e **sempre exclui da CBPM** (Lei nº 452/1974, art. 31, § 3º). Executivo (Decreto nº 53.966/2009): 17 grupos sobre a UBV versionada (`R$ 126,71` desde `07/2025`). MPSP (`P-02`): tabela automática suspensa até conferência do anexo/republicação de `05/10/2026` da Res. nº 2.351/2026-PGJ, aceitando apenas valor informado. GAM Prefeitura SP (`P-03`): bloqueada para `2026-11+` (`CDA-6` projetado `R$ 12.618,28`), sem presumir Aspirante/alunos e mantendo incidências `NC` pendentes.
 - **3C · Aulas, Bancas e Comissões (`militaryTeachingAndExams.ts`):** três tipos repetíveis distintos sobre `PM 13` (Capitão) na competência. Aulas (LC nº 731/1993, art. 9º; LC nº 1.249/2014): 4,5%/3,5%/2,5%/2%/1%, soma semanal `≤ 10 h/a` (sem teto mensal artificial de 40 h/a), sem RETP/ATS/sexta, alerta pós-2019 em SPPREV e sem `1/30` automático. Bancas e comissões (Decreto nº 38.542/1994, art. 3º — `P-04`): exigem designação pelo Comandante-Geral, limite de `10 h/a` por designação, bloqueio de duplicação das mesmas horas entre banca e comissão e **sem herdar incidências de aulas** (`NC` sinalizadas).
 - **3D · Bonificação por Resultados — BR (`militaryResultsBonus.ts`):** LC nº 1.245/2014; Decreto nº 70.482/2026 (`exercício 2025`); PUIL 015/TJSP. Cotas de `20/120 UBVs` ou `30/180 UBVs` (sem somar tetos), participação mínima de `2/3` (exceção: licença-saúde policial), exclusões de formação inicial e assessoria com gratificação específica (GRI isolada não prova lotação). Tributável no IRRF, sem SPPREV/reflexos; CBPM e teto mantidos como `NC`.
@@ -74,7 +96,7 @@ Fontes: LC nº 1.227/2013, arts. 1º a 4º (art. 3º com a redação da Lei nº 
 
 ## Ressalvas do líquido
 
-Quando uma incidência ou um dado não está confirmado, o valor entra no cálculo e a folha é marcada como **Líquido não definitivo** (`pendingWarnings`), na tela, na memória e nas exportações: bancas e comissões, gratificação municipal, CBPM e teto da BR, premissa de SPPREV não informada, IRRF da Atividade Delegada, horas não informadas, UFESP a conferir ou informada pelo usuário, SPPREV das aulas, auxílio-alimentação sem renda anterior, período parcial de representação e turnos sem discriminação.
+Quando uma incidência ou um dado não está confirmado, o valor entra no cálculo e a folha é marcada como **Líquido não definitivo** (`pendingWarnings`), na tela, na memória e nas exportações: bancas e comissões, gratificação municipal, CBPM e teto da BR, premissa de SPPREV não informada, IRRF da Atividade Delegada, horas não informadas, UFESP a conferir ou informada pelo usuário, SPPREV das aulas, auxílio-alimentação sem renda anterior, período parcial de representação, turnos sem discriminação e as ressalvas de 13º e férias descritas acima.
 
 Outras travas: representação fora do período informado é recusada; GRI apurada pela tabela paga a fração dos décimos (o valor informado já é a parcela incorporada); cessação da compensação orgânica exige o início do ciclo seguinte; limites da BR valem para a soma das cotas do bimestre e do ano, e cotas padrão e adicionais podem conviver (teto anual de 180 UBVs quando há adicional, sem somar os dois); banca e comissão exigem identificador da designação. A Atividade Delegada aceita o IR retido pelo município como desconto informado, sem apurar IRRF na folha estadual.
 
@@ -86,9 +108,9 @@ Fontes: CE/SP, art. 115, XII (subsídio do Governador no Executivo); CF, art. 37
 | --- | --- |
 | Soma mensal | Padrão, RETP, pro labore, insalubridade, quinquênio e sexta-parte |
 | Fora da soma | DEJEM, Atividade Delegada e diária de alimentação (**A conferir**) |
-| À parte | 13º e 1/3 de férias, limitados ao teto (**A conferir**) |
+| À parte | 13º (proporcional aos avos) e base do 1/3 de férias, limitados ao teto (**A conferir**) |
 
-Ativada, o excesso sai antes de previdência, CBPM e IRRF. A diferença entre a remuneração e o abate é a base do 13º e do terço.
+Ativada, o excesso sai antes de previdência, CBPM e IRRF. As bases do 13º e do terço também ficam limitadas ao teto da competência.
 
 ## Vigência e limites
 

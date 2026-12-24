@@ -2144,7 +2144,7 @@
         "fatoGerador": "Aniversário ou início do 1º período de férias mediante opção anual irretratável (30 dias).",
         "elegibilidade": "Militar da ativa (revoga Decreto nº 42.564/1997).",
         "formula": "50% da remuneração integral permanente do mês imediatamente anterior.",
-        "base": "Exclui insalubridade e pro labore (LC nº 644/1989, art. 1º, § 2º)."
+        "base": "Padrão, RETP, quinquênio, sexta-parte e representação incorporada. Exclui insalubridade, pro labore e demais variáveis (LC nº 644/1989, art. 1º, §§ 1º e 2º)."
       },
       "incidencias": {
         "retp": {
@@ -2172,8 +2172,9 @@
           "regra": "Tributação exclusiva ocorre somente na quitação em dezembro."
         },
         "spprev": {
-          "status": "afirmativa",
-          "regra": "Desconta SPPREV sobre a 1ª parte (compensada na quitação)."
+          "status": "NC",
+          "regra": "Desde 2026, a simulação retém a previdência só no acerto (Decreto nº 70.310/2025, art. 1º, II) e avisa que o líquido não é definitivo. Até 2025, desconta em cada parcela (Decreto nº 42.564/1997, art. 3º).",
+          "evidenciaFaltante": "Demonstrativo de 1ª parte paga em 2026, com ou sem retenção."
         },
         "cbpm": {
           "status": "NC",
@@ -2198,7 +2199,7 @@
           "d6e65cb7-514a-5eba-a3a3-40531b1b9e2b"
         ],
         "entregaAlvo": "Entrega 4",
-        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "testeAssociado": "tests/pmSpEntrega4.test.ts",
         "ato": "Decreto Estadual SP nº 70.310/2025 e LC nº 644/1989",
         "dispositivo": "Dec. 70.310 arts. 1º, 2º, 4º, 5º, 7º e DT; LC 644 art. 1º",
         "url": "https://www.al.sp.gov.br/repositorio/legislacao/decreto/2025/decreto-70310-29.12.2025.html",
@@ -2245,12 +2246,12 @@
           "HORA_AULA_PM"
         ],
         "unidade": "R$/ano",
-        "limites": "Proporcional aos avos em ano incompleto; motor atual supõe ano inteiro.",
+        "limites": "Proporcional aos avos em ano incompleto; variáveis usam só a média do ano, com ressalva. Licença do art. 4º não calculada.",
         "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
         "fatoGerador": "Exercício anual (fração >= 15 dias conta 1/12).",
         "elegibilidade": "Militar da ativa com avos adquiridos no exercício.",
         "formula": "Permanentes de dezembro + max[(qtd anual/12) × valor dez, valor recebido dez] por variável; deduz adiantamento já pago.",
-        "base": "Inclui pro labore, insalubridade, representação não incorporada, compensação orgânica e aulas PM (item 18)."
+        "base": "Inclui pro labore, insalubridade, representação não incorporada, compensação orgânica, substituição e aulas PM (item 18). Exclui bancas e comissões (P-04), GAM (P-03), DEJEM e BR."
       },
       "incidencias": {
         "retp": {
@@ -2279,7 +2280,7 @@
         },
         "spprev": {
           "status": "afirmativa",
-          "regra": "Desconta SPPREV sobre o total, abatida a retenção da 1ª parte."
+          "regra": "Desconta SPPREV sobre o total, menos a previdência já retida na 1ª parte."
         },
         "cbpm": {
           "status": "NC",
@@ -2303,7 +2304,7 @@
           "d6e65cb7-514a-5eba-a3a3-40531b1b9e2b"
         ],
         "entregaAlvo": "Entrega 4",
-        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "testeAssociado": "tests/pmSpEntrega4.test.ts",
         "ato": "LC nº 644/1989 (texto compilado)",
         "dispositivo": "Art. 1º, §§ 1º–4º; arts. 2º–4º e 10",
         "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/1989/compilacao-lei.complementar-644-26.12.1989.html",
@@ -2334,9 +2335,9 @@
         "vigenciaFinal": null,
         "efeitosFinanceirosInicio": "2025-07-01",
         "efeitosFinanceirosFim": null,
-        "competenciaAquisicao": "mensal",
-        "competenciaReferencia": "mês da folha",
-        "competenciaPagamento": "mês da folha"
+        "competenciaAquisicao": "exercício",
+        "competenciaReferencia": "mês de início do gozo",
+        "competenciaPagamento": "folha das férias"
       },
       "calculo": {
         "incompatibilidades": "Nenhuma registrada no escopo ativo.",
@@ -2344,15 +2345,17 @@
           "PADRAO",
           "RETP",
           "ATS_QUINQUENIO",
-          "SEXTA_PARTE"
+          "SEXTA_PARTE",
+          "INSALUBRIDADE",
+          "PRO_LABORE"
         ],
         "unidade": "R$/período",
-        "limites": "Proporcional para períodos menores que 30 dias (confirmar fracionamento militar).",
+        "limites": "De 1 a 30 dias informados; o direito e o fracionamento não são conferidos.",
         "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
         "fatoGerador": "Início do período de gozo de férias.",
         "elegibilidade": "Militar da ativa em gozo de férias.",
         "formula": "(Retribuição elegível no início das férias ÷ 3) × (dias de gozo ÷ 30).",
-        "base": "Retribuição devida no início do gozo (não replica automaticamente a base variável do 13º)."
+        "base": "Padrão, RETP, quinquênio, sexta-parte, pro labore, insalubridade, representação incorporada e compensação orgânica no mês de início do gozo. Representação não incorporada só quando informada como mantida. Aulas, bancas e comissões ficam fora."
       },
       "incidencias": {
         "retp": {
@@ -2377,7 +2380,7 @@
         },
         "irrf": {
           "status": "afirmativa",
-          "regra": "Tributado à parte do mês (isento até o limite da Lei nº 15.270/2025, com comparação legal vs simplificado)."
+          "regra": "Tributado à parte do mês, comparando deduções legais e desconto simplificado (isento até o limite da Lei nº 15.270/2025)."
         },
         "spprev": {
           "status": "NC",
@@ -2404,7 +2407,7 @@
         "situacaoCatalogo": "A conferir",
         "catalogoNormativoIds": [],
         "entregaAlvo": "Entrega 4",
-        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "testeAssociado": "tests/pmSpEntrega4.test.ts",
         "ato": "CF/88 e Decreto Estadual SP nº 29.439/1988",
         "dispositivo": "CF art. 7º, XVII; Dec. 29.439 arts. 1º–3º, 7º, I e 8º",
         "url": "https://www.al.sp.gov.br/repositorio/legislacao/decreto/1988/decreto-29439-28.12.1988.html",

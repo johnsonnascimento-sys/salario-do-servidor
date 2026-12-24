@@ -7,6 +7,7 @@ import {
     MILITARY_THIRTEENTH_PENSION_LABEL,
     MILITARY_THIRTEENTH_TAX_LABEL,
     MILITARY_VACATION_TAX_LABEL,
+    militaryExtraPays,
 } from '../../utils/militaryPayslip';
 import { styles } from './styles';
 import { IncomeTaxCalculationMemoryBlock, MilitaryContributionMemoryBlock } from './taxBreakdownContent';
@@ -24,9 +25,10 @@ export const MilitaryPensionSummaryDetails: React.FC<TaxSummaryProps> = ({
     calculationError,
 }) => {
     const memory = state.militaryMemory;
+    const thirteenthPension = militaryExtraPays(memory).thirteenth?.pension;
     const rows: Array<{ label: string; value: number }> = memory ? [
         { label: memory.pension.label, value: memory.pension.amount },
-        ...(memory.extra?.pension ? [{ label: MILITARY_THIRTEENTH_PENSION_LABEL, value: memory.extra.pension.amount }] : []),
+        ...(thirteenthPension ? [{ label: MILITARY_THIRTEENTH_PENSION_LABEL, value: thirteenthPension.amount }] : []),
         ...(memory.medicalAssistance.amount > 0 ? [{ label: memory.medicalAssistance.label, value: memory.medicalAssistance.amount }] : []),
     ].filter(item => item.value > 0) : [];
     const total = rows.reduce((sum, item) => sum + item.value, 0);
@@ -44,11 +46,11 @@ export const MilitaryPensionSummaryDetails: React.FC<TaxSummaryProps> = ({
                     <>
                         <div className="space-y-3 border-t border-neutral-200 pt-2.5 dark:border-neutral-800">
                             <MilitaryContributionMemoryBlock {...memory.pension} totalLabel={`${memory.pension.label} (mensal)`} />
-                            {memory.extra?.pension && (
+                            {thirteenthPension && (
                                 <div className="border-t border-neutral-200 pt-2.5 dark:border-neutral-800">
                                     <MilitaryContributionMemoryBlock
-                                        {...memory.extra.pension}
-                                        totalContribution={memory.extra.pension.totalAmount}
+                                        {...thirteenthPension}
+                                        totalContribution={thirteenthPension.totalAmount}
                                         totalLabel={MILITARY_THIRTEENTH_PENSION_LABEL}
                                     />
                                 </div>

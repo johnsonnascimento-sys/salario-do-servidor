@@ -4,7 +4,7 @@ import type {
     MilitaryPayrollRules,
 } from '../../../../types/militaryPayroll';
 import { centsToCurrency, divDecimal, mulDecimal, roundHalfUpToCents } from '../decimalPrecision';
-import { requireRule } from './militaryExtraPay';
+import { requireRule } from './militaryRules';
 
 export interface AviationCalculationResult {
     amountCents: number;
@@ -19,7 +19,7 @@ export interface AviationCalculationResult {
  * - Inacumulável com insalubridade (não apaga silenciosamente dados em conflito).
  * - Distingue aquisição inicial, manutenção e cessação no ciclo anual.
  * - Sem reflexos em ATS e sexta-parte; integra SPPREV, CBPM (se contribuinte), IRRF,
- *   teto mensal e base variável do 13º (Entrega 4).
+ *   teto mensal e base variável do 13º.
  * - Não gera novas frações de incorporação (1/10 por ano) sem validar regime individual.
  */
 export function calculateMilitaryAviation(
@@ -121,7 +121,7 @@ export function calculateMilitaryAviation(
         : 0;
 
     notes.push(
-        'Sem reflexos em ATS e sexta-parte; integra SPPREV, CBPM (se contribuinte), IRRF, base mensal do teto e base variável do 13º (Entrega 4). Não gera novas frações de incorporação (1/10 por ano) automaticamente.',
+        'Sem reflexos em ATS e sexta-parte; integra SPPREV, CBPM (se contribuinte), IRRF, base mensal do teto e base variável do 13º. Não gera novas frações de incorporação (1/10 por ano) automaticamente.',
     );
 
     return {
