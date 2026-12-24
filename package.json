@@ -42,6 +42,7 @@
     "test:housing-allowance": "node scripts/test-housing-allowance.mjs && node scripts/test-housing-allowance-card.mjs",
     "test:config": "node scripts/test-config-service.mjs",
     "test:org-catalog": "node scripts/test-org-catalog.mjs",
+    "test:pm-sp": "node scripts/test-pm-sp-config.mjs",
     "test:mpu": "node scripts/test-mpu-calculator.mjs",
     "test:compare": "node scripts/test-career-comparison.mjs",
     "catalog:validate": "node scripts/catalog/validate-catalog.mjs",

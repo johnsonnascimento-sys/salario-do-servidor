@@ -1,6 +1,6 @@
 # Plano: Polícia Militar do Estado de São Paulo (PM-SP)
 
-Data: 24/12/2026. Estado: etapa 0 em andamento; falta o holerite real e fechar a seção 6. Regras comuns em [PROJECT_RULES.md](../../PROJECT_RULES.md).
+Data: 24/12/2026. Estado: etapa 1 feita (catálogo, padrões e subteto); falta o holerite real. Regras comuns em [PROJECT_RULES.md](../../PROJECT_RULES.md).
 
 ## 1. Fontes
 
@@ -108,7 +108,9 @@ UFESP: R$ 38,42 em 2026 (fonte secundária) e R$ 40,07 em 2027. O IRRF do PM nã
 
 Caso de conferência (Aluno-Soldado, 12/2026, sem dependentes, com CBPM), reproduzido no simulador e recalculado: rendimentos 5.482,51; previdência 575,66; CBPM 109,65; IRRF 192,00; líquido **4.605,20**.
 
-## 6. Decisões a confirmar
+## 6. Decisões
+
+As propostas sobre alíquota, base da previdência, insalubridade e escopo foram aprovadas em 24/12/2026. A alíquota e a base continuam **A conferir** até a validação com holerite.
 
 | Tema | Conflito | Proposta |
 | --- | --- | --- |
@@ -150,5 +152,7 @@ Cada módulo novo precisa de registro em `src/docs/modulos`, página de regra in
 | 5. Extras | DEJEM, Atividade Delegada, diária | Limites mensais e não incidência |
 | 6. Abate-teto | Matriz de rubricas, ativação desligada | `test:abate-teto` sem mudança em JMU e CJF |
 | 7. Publicação | `beta`, depois `active` | `typecheck`, `build`, `validate:calculator-modules` e conferência com holerite |
+
+Etapa 1: a migration `20261224140000_register_pm_sp_power_and_org.sql` cadastra o poder `MILITAR_SP` e o órgão `pm-sp` como `coming_soon`. O subteto de 2026 fica sem data final, e o de 2027 é **A conferir**. Para a etapa 2: ordenar os padrões na tela, porque o `jsonb` não preserva a ordem das chaves.
 
 Cada etapa em um PR. Aplicar migrations em produção depende de aprovação.

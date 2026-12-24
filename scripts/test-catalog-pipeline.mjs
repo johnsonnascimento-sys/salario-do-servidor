@@ -35,10 +35,10 @@ function makeValidSheet(overrides = {}) {
   };
 }
 
-test('Lote real PJU, MPU, Legislativo e Executivo em supabase/catalogs/ passa integralmente na validacao', () => {
+test('Lote real PJU, MPU, Legislativo, Executivo e Estadual em supabase/catalogs/ passa integralmente na validacao', () => {
   const result = validateCatalogDirectory(DEFAULT_CATALOGS_DIR);
   assert.equal(result.valid, true, `Erros inesperados: ${result.errors.join(' | ')}`);
-  assert.equal(result.total, 106);
+  assert.equal(result.total, 107);
 
   const bySlug = new Map(result.entries.map((entry) => [entry.sheet.org_slug, entry.sheet]));
 
@@ -60,7 +60,8 @@ test('Lote real PJU, MPU, Legislativo e Executivo em supabase/catalogs/ passa in
   assert.equal(mpuCount, 6);
   assert.equal(legCount, 3);
   assert.equal(execCount, 30);
-  assert.equal(comingSoonCount, 102);
+  assert.equal(bySlug.get('pm-sp')?.branch, 'estadual');
+  assert.equal(comingSoonCount, 103);
 
   for (const required of [
     'stf', 'stj', 'cnj', 'tst', 'csjt', 'tse', 'tjdft', 'trf1', 'trf6', 'trt1', 'trt24', 'tre-ac', 'tre-to',
@@ -239,7 +240,7 @@ test('CLI validate-catalog e push-catalog --dry-run executam com sucesso', () =>
     [path.join(PROJECT_ROOT, 'scripts/catalog/validate-catalog.mjs')],
     { encoding: 'utf8' }
   );
-  assert.match(validateOutput, /Catalogo valido: 106 ficha\(s\)/);
+  assert.match(validateOutput, /Catalogo valido: 107 ficha\(s\)/);
 
   const dryRunOutput = execFileSync(
     process.execPath,

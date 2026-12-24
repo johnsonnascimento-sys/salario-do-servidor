@@ -1,0 +1,12 @@
+{
+  "org_slug": "pm-sp",
+  "org_name": "Polícia Militar do Estado de São Paulo",
+  "short_name": "PM-SP",
+  "power_name": "MILITAR_SP",
+  "sphere": "estadual",
+  "branch": "estadual",
+  "status": "coming_soon",
+  "description": "Militares da ativa da Polícia Militar do Estado de São Paulo (LC nº 731/1993 e Lei nº 18.441/2026). Simulador em preparação.",
+  "display_order": 1000,
+  "configuration": {}
+}

@@ -1,3 +1,9 @@
+## PM-SP: catálogo, padrões e subteto (etapa 1) — 24/12/2026
+
+- **Atos normativos:** LC nº 1.425/2025 (Anexo IX), Lei nº 18.441/2026 (Anexo III), LC nº 731/1993 (RETP) e Leis nº 18.152 e 18.385/2025 (subsídio do Governador).
+- Migração `20261224140000_register_pm_sp_power_and_org`: poder `MILITAR_SP` e órgão `pm-sp` como `coming_soon`. O simulador ainda não calcula a PM-SP.
+- Competências: tabelas de `07/2025` e `04/2026`; subteto de R$ 36.301,53. Sem lei para 2027, o valor segue aplicado e fica **A conferir**.
+
 ## Menu da calculadora — 24/12/2026
 
 - O menu do cabeçalho do simulador passa a exibir **Comparar** e **Guias**, como o menu das demais páginas.
