@@ -4,8 +4,9 @@ import { resolveMilitaryReferences } from '../../services/agency/engine/modules/
 import type { IAgencyCalculationParams } from '../../services/agency/engine/types';
 import type { ICalculationResult } from '../../services/agency/types';
 import { resolveEffectiveConstitutionalCeiling } from '../../services/config/constitutionalCeiling';
+import { resolveMonth } from '../../services/config/monthlyRule';
 import type { CourtConfig } from '../../types';
-import type { MilitaryPayrollMemory } from '../../types/militaryPayroll';
+import type { MilitaryPayrollMemory, MilitaryPayrollRules } from '../../types/militaryPayroll';
 import { formatCurrency } from '../../utils/calculations';
 import { styles } from './styles';
 
@@ -31,7 +32,8 @@ function rankOptions(config: CourtConfig) {
 
 export const MilitaryCalculator: React.FC<{ courtConfig: CourtConfig }> = ({ courtConfig }) => {
     const id = useId();
-    const rules = courtConfig.militaryPayroll!;
+    // Sem os tipos do React no projeto, as props chegam como `any`: o tipo é declarado aqui.
+    const rules: MilitaryPayrollRules = courtConfig.militaryPayroll!;
     const groups = useMemo(() => rankOptions(courtConfig), [courtConfig]);
     const lowest = groups[groups.length - 1];
     const [competence, setCompetence] = useState(currentCompetence);
@@ -40,8 +42,15 @@ export const MilitaryCalculator: React.FC<{ courtConfig: CourtConfig }> = ({ cou
     const [hazard, setHazard] = useState(rules.hazard_pay.default_enabled);
     const [medical, setMedical] = useState(rules.medical_assistance.default_enabled);
     const [discounts, setDiscounts] = useState('');
+    const [periods, setPeriods] = useState(0);
+    const [onHazard, setOnHazard] = useState(rules.service_time?.hazard_in_base_default ?? false);
+    const [duty, setDuty] = useState('');
     const [outcome, setOutcome] = useState<{ result?: ICalculationResult; error?: string }>({});
     const [cargo, padrao] = rank.split('|');
+
+    const dutyRule = resolveMonth(rules.pro_labore?.versions, competence);
+    const functions = rules.pro_labore?.cargos.includes(cargo) ? dutyRule?.functions ?? [] : [];
+    const selectedDuty = functions.some(item => item.code === duty) ? duty : '';
 
     useEffect(() => {
         let cancelled = false;
@@ -56,11 +65,12 @@ export const MilitaryCalculator: React.FC<{ courtConfig: CourtConfig }> = ({ cou
             cargo, padrao, dependents: Math.floor(toNumber(dependents)), discounts: toNumber(discounts), otherDeductions: 0,
             rubricasExtras: [], tipoCalculo: 'comum', manualFerias: false, ferias1_3: 0,
             militaryHazardPay: hazard, militaryMedicalAssistance: medical,
+            militaryServicePeriods: periods, militaryServiceOnHazard: onHazard, militaryFunction: selectedDuty || undefined,
         } as unknown as IAgencyCalculationParams)
             .then(result => { if (!cancelled) setOutcome({ result }); })
             .catch(error => { if (!cancelled) setOutcome({ error: error instanceof Error ? error.message : 'Não foi possível calcular.' }); });
         return () => { cancelled = true; };
-    }, [courtConfig, competence, cargo, padrao, dependents, hazard, medical, discounts]);
+    }, [courtConfig, competence, cargo, padrao, dependents, hazard, medical, discounts, periods, onHazard, selectedDuty]);
 
     const result = outcome.result;
     const breakdown = result?.breakdown;
@@ -74,7 +84,10 @@ export const MilitaryCalculator: React.FC<{ courtConfig: CourtConfig }> = ({ cou
     const rows: { label: string; credit?: number; debit?: number }[] = breakdown ? [
         { label: `${breakdown.remunerationModel.baseLabel} (${padrao})`, credit: breakdown.vencimento },
         { label: breakdown.remunerationModel.gratificationLabel, credit: breakdown.gaj },
+        { label: rules.pro_labore?.label ?? '', credit: breakdown.proLabore },
         { label: rules.hazard_pay.label, credit: breakdown.insalubridade },
+        { label: rules.service_time?.label ?? '', credit: breakdown.quinquenios },
+        { label: rules.service_time?.sixth_label ?? '', credit: breakdown.sextaParte },
         { label: rules.pension.label, debit: breakdown.pss },
         { label: rules.medical_assistance.label, debit: breakdown.cbpm },
         { label: 'IRRF', debit: breakdown.irrf },
@@ -107,6 +120,28 @@ export const MilitaryCalculator: React.FC<{ courtConfig: CourtConfig }> = ({ cou
                             ))}
                         </select>
                     </label>
+                    {functions.length > 0 && (
+                        <label className="block">
+                            <span className={styles.label}>Função de direção ou comando</span>
+                            <select className={styles.input} value={selectedDuty} onChange={event => setDuty(event.target.value)}>
+                                <option value="">Sem pro labore</option>
+                                {functions.map(item => <option key={item.code} value={item.code}>{item.label} ({percent(item.rate)})</option>)}
+                            </select>
+                        </label>
+                    )}
+                    {rules.service_time && (
+                        <div>
+                            <label className="block">
+                                <span className={styles.label}>Quinquênios</span>
+                                <select className={styles.input} value={periods} onChange={event => setPeriods(Number(event.target.value))}>
+                                    {Array.from({ length: rules.service_time.max_input_periods + 1 }, (_, count) => (
+                                        <option key={count} value={count}>{count === 0 ? 'Nenhum (menos de 5 anos)' : `${count} (${count * 5} anos)`}</option>
+                                    ))}
+                                </select>
+                            </label>
+                            {periods > 0 && hazard && check('Quinquênio também sobre a insalubridade (só se o holerite mostrar)', onHazard, setOnHazard)}
+                        </div>
+                    )}
                     <label className="block">
                         <span className={styles.label}>Dependentes no IR</span>
                         <input type="number" min={0} step={1} inputMode="numeric" className={styles.input}
@@ -172,6 +207,9 @@ export const MilitaryCalculator: React.FC<{ courtConfig: CourtConfig }> = ({ cou
                             <li>{memory.pension.label}: {percent(memory.pension.rate)} sobre {formatCurrency(memory.pension.base)}. <a className="underline" href={memory.pension.source} target="_blank" rel="noreferrer">Norma</a></li>
                             {memory.medicalAssistance.amount > 0 && <li>{memory.medicalAssistance.label}: {percent(memory.medicalAssistance.rate)} sobre {formatCurrency(memory.medicalAssistance.base)}. <a className="underline" href={memory.medicalAssistance.source} target="_blank" rel="noreferrer">Norma</a></li>}
                             {memory.hazardPay.amount > 0 && <li>{memory.hazardPay.label}: valor fixo de {formatCurrency(memory.hazardPay.amount)}. <a className="underline" href={memory.hazardPay.source} target="_blank" rel="noreferrer">Norma</a></li>}
+                            {memory.proLabore && <li>{memory.proLabore.label}: {percent(memory.proLabore.rate)} do padrão. <a className="underline" href={memory.proLabore.source} target="_blank" rel="noreferrer">Norma</a></li>}
+                            {memory.serviceTime && <li>{memory.serviceTime.label}: {memory.serviceTime.periods} × {percent(memory.serviceTime.rate)} sobre {formatCurrency(memory.serviceTime.base)}. <a className="underline" href={memory.serviceTime.source} target="_blank" rel="noreferrer">Norma</a></li>}
+                            {memory.serviceTime && memory.serviceTime.sixthAmount > 0 && <li>{memory.serviceTime.sixthLabel}: um sexto de {formatCurrency(memory.serviceTime.sixthBase)}.{memory.serviceTime.hazardInSixth ? ' A lei não cita a insalubridade nessa base; a folha pública a inclui.' : ''}</li>}
                             <li>IRRF: base de {formatCurrency(tax.baseCalculo)}, alíquota de {percent(tax.aliquotaFaixa)}, redutor de {formatCurrency(tax.redutorValor)}.</li>
                             {ceiling && <li>Teto: {formatCurrency(ceiling.amount)}{ceiling.subcapLabel ? `, ${ceiling.subcapLabel}` : ''}.</li>}
                         </ul>
@@ -183,7 +221,7 @@ export const MilitaryCalculator: React.FC<{ courtConfig: CourtConfig }> = ({ cou
                     </p>
                 )}
                 <p className="rounded-xl border border-warning-300 bg-warning-50 p-4 text-body-sm text-warning-800 dark:border-warning-800 dark:bg-warning-900/20 dark:text-warning-200">
-                    Simulação em preparação, ainda sem conferência com holerite real. Alíquota da previdência, base de incidência e valor da insalubridade estão a conferir. Não entram quinquênio, sexta-parte, pro labore, 13º, férias, DEJEM, diárias nem abate-teto.
+                    Simulação em preparação, ainda sem conferência com holerite real. Alíquota da previdência, base de incidência e valor da insalubridade estão a conferir. Não entram 13º, férias, DEJEM, diárias nem abate-teto.
                 </p>
             </div>
         </div>

@@ -8,6 +8,8 @@ const migration = ['20261224140000_register_pm_sp_power_and_org', '2026122415000
 const power = Object.fromEntries([...migration.matchAll(/\('(\w+)', \$json\$([\s\S]*?)\$json\$::jsonb\)/g)]
   .map(([, key, json]) => [key, JSON.parse(json)]));
 power.military_payroll_rules = JSON.parse(migration.match(/'military_payroll_rules', \$json\$([\s\S]*?)\$json\$::jsonb/)[1]);
+Object.assign(power.military_payroll_rules, JSON.parse(read('supabase/migrations/20261224160000_pm_sp_service_time_pro_labore.sql')
+  .match(/\$json\$([\s\S]*?)\$json\$::jsonb/)[1]));
 const sheet = JSON.parse(read('supabase/catalogs/estadual/pm-sp.json'));
 
 // Aluno-Soldado em 12/2026 confere com o simulador de referência; os demais saem de cálculo independente
@@ -125,7 +127,23 @@ try {
   await assert.rejects(calculate('Cabo', { competencia: '2025-06' }), /não há regra cadastrada/);
   await assert.rejects(calculate('Cabo', { tipoCalculo: 'nov' }), /13º salário/);
   await assert.rejects(calculate('Cabo', { rubricasExtras: [{ tipo: 'C', valor: 1 }] }), /rubricas manuais/);
-  console.log('PM-SP: padrões, RETP, subteto e folha mensal dos 19 postos conferidos.');
+  // Tempo de serviço: os valores de praças conferem com o simulador de referência.
+  const parts = result => [result.breakdown.quinquenios, result.breakdown.sextaParte, result.totalGross];
+  assert.deepEqual(parts(await calculate('Soldado', { militaryServicePeriods: 1 })), [248.61, 0, 6006.50]);
+  assert.deepEqual(parts(await calculate('Soldado', { militaryServicePeriods: 1, militaryServiceOnHazard: true })), [287.89, 0, 6045.78]);
+  // 15 anos ainda não dá sexta-parte; 20 anos dá, com a insalubridade na base.
+  const fifteen = await calculate('Cabo', { militaryServicePeriods: 3 });
+  assert.equal(fifteen.breakdown.sextaParte, 0);
+  const twenty = await calculate('Cabo', { militaryServicePeriods: 4 });
+  assert.deepEqual(parts(twenty), [1074.52, 1205.47, 8438.26]);
+  assert.equal(twenty.breakdown.militaryPayrollMemory.serviceTime.hazardInSixth, true);
+  // Oficial com pro labore e 25 anos: o pro labore entra nas duas bases.
+  const commander = await calculate('Coronel', { militaryFunction: 'batalhao_centro', militaryServicePeriods: 5 });
+  assert.deepEqual([commander.breakdown.proLabore, ...parts(commander), commander.breakdown.pss, commander.breakdown.irrf, commander.netSalary],
+    [788.16, 4945.00, 4251.78, 29762.45, 3125.06, 6416.55, 19625.59]);
+  await assert.rejects(calculate('Cabo', { militaryFunction: 'batalhao_centro' }), /não se aplica/);
+  await assert.rejects(calculate('Cabo', { militaryServicePeriods: 10 }), /não disponível/);
+  console.log('PM-SP: padrões, subteto, folha dos 19 postos, tempo de serviço e pro labore conferidos.');
 } finally {
   await server.close();
 }
