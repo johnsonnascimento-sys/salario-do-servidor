@@ -1,4 +1,5 @@
-import React, { useEffect, useId, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, ChevronDown, List } from 'lucide-react';
 import { AgencyCalculationEngine } from '../../services/agency/engine/AgencyCalculationEngine';
 import { resolveMilitaryReferences } from '../../services/agency/engine/modules/militaryPayroll';
 import type { IAgencyCalculationParams } from '../../services/agency/engine/types';
@@ -9,6 +10,13 @@ import { resolveMonth } from '../../services/config/monthlyRule';
 import type { CourtConfig } from '../../types';
 import type { MilitaryPayMode, MilitaryPayrollMemory, MilitaryPayrollRules } from '../../types/militaryPayroll';
 import { formatCurrency } from '../../utils/calculations';
+import { CalculatorNavigation } from './CalculatorNavigation';
+import { CalculatorStepHeader } from './CalculatorStepHeader';
+import { CALCULATOR_SECTION_GROUPS } from './calculatorSections';
+import { MilitaryResultStep, percent } from './MilitaryResultStep';
+import { MilitarySummary } from './MilitarySummary';
+import { buildMilitaryPayslipRows } from './militaryPayslipRows';
+import { MILITARY_SECTIONS, MILITARY_STEP } from './militarySections';
 import { styles } from './styles';
 
 const engine = new AgencyCalculationEngine();
@@ -17,7 +25,6 @@ const toNumber = (value: string) => {
     const parsed = Number(value.replace(',', '.'));
     return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
 };
-const percent = (rate: number) => `${(rate * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%`;
 
 /** Cargos e postos do maior para o menor padrão (o banco não preserva a ordem das chaves). */
 function rankOptions(config: CourtConfig) {
@@ -32,7 +39,6 @@ function rankOptions(config: CourtConfig) {
 }
 
 export const MilitaryCalculator: React.FC<{ courtConfig: CourtConfig }> = ({ courtConfig }) => {
-    const id = useId();
     // Sem os tipos do React no projeto, as props chegam como `any`: o tipo é declarado aqui.
     const rules: MilitaryPayrollRules = courtConfig.militaryPayroll!;
     const groups = useMemo(() => rankOptions(courtConfig), [courtConfig]);
@@ -48,6 +54,11 @@ export const MilitaryCalculator: React.FC<{ courtConfig: CourtConfig }> = ({ cou
     const [duty, setDuty] = useState('');
     const [mode, setMode] = useState<MilitaryPayMode>('mensal');
     const [extras, setExtras] = useState<MilitaryExtraDutyValues>({ dutyShifts: 0, delegated: '', mealShift: '', mealShifts: 0 });
+    const [notes, setNotes] = useState('');
+    const [step, setStep] = useState<number>(MILITARY_STEP.competence);
+    const [mobileStepsOpen, setMobileStepsOpen] = useState(false);
+    const mobileStepsTrigger = useRef<HTMLButtonElement | null>(null);
+    const stepHeadingRef = useRef<HTMLHeadingElement>(null);
     const [outcome, setOutcome] = useState<{ result?: ICalculationResult; error?: string }>({});
     const [cargo, padrao] = rank.split('|');
 
@@ -81,29 +92,50 @@ export const MilitaryCalculator: React.FC<{ courtConfig: CourtConfig }> = ({ cou
     }, [courtConfig, competence, cargo, padrao, dependents, hazard, medical, discounts, periods, onHazard, selectedDuty, mode, extras]);
 
     const result = outcome.result;
-    const breakdown = result?.breakdown;
-    const memory = breakdown?.militaryPayrollMemory as MilitaryPayrollMemory | undefined;
-    const tax = result?.incomeTaxMemory?.mensal;
+    const memory = result?.breakdown?.militaryPayrollMemory as MilitaryPayrollMemory | undefined;
     const [year, month] = competence.split('-').map(Number);
     const ceiling = resolveEffectiveConstitutionalCeiling(
         courtConfig.constitutionalCeilingReference, courtConfig.constitutionalCeilingSubcap, year, month);
-    const otherDiscounts = result ? toNumber(discounts) : 0;
+    const rows = buildMilitaryPayslipRows(result, rules, padrao, toNumber(discounts));
+    const rankGroup = groups.find(group => group.cargo === cargo);
 
-    const rows: { label: string; credit?: number; debit?: number }[] = breakdown ? [
-        { label: `${breakdown.remunerationModel.baseLabel} (${padrao})`, credit: breakdown.vencimento },
-        { label: breakdown.remunerationModel.gratificationLabel, credit: breakdown.gaj },
-        { label: rules.pro_labore?.label ?? '', credit: breakdown.proLabore },
-        { label: rules.hazard_pay.label, credit: breakdown.insalubridade },
-        { label: rules.service_time?.label ?? '', credit: breakdown.quinquenios },
-        { label: rules.service_time?.sixth_label ?? '', credit: breakdown.sextaParte },
-        { label: memory?.ceiling?.label ?? '', debit: breakdown.abateTeto },
-        { label: rules.pension.label, debit: breakdown.pss },
-        { label: rules.medical_assistance.label, debit: breakdown.cbpm },
-        { label: 'IRRF', debit: breakdown.irrf },
-        { label: 'Outros descontos em folha', debit: otherDiscounts },
-        ...(memory?.extra?.lines ?? []),
-        ...(memory?.duty?.lines ?? []).map(line => ({ label: line.label, credit: line.credit, debit: undefined })),
-    ].filter(row => (row.credit ?? row.debit ?? 0) > 0) : [];
+    const changeStep = (nextStep: number) => {
+        setStep(nextStep);
+        window.requestAnimationFrame(() => {
+            stepHeadingRef.current?.focus({ preventScroll: true });
+            window.scrollTo({ top: 0, behavior: 'instant' });
+        });
+    };
+    const closeMobileSteps = useCallback((restoreFocus = true) => {
+        setMobileStepsOpen(false);
+        if (restoreFocus) mobileStepsTrigger.current?.focus({ preventScroll: true });
+    }, []);
+    const mobileStepsTriggerProps = {
+        'aria-haspopup': 'dialog' as const,
+        'aria-expanded': mobileStepsOpen,
+        'aria-controls': mobileStepsOpen ? 'calculator-mobile-navigation' : undefined,
+        onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
+            mobileStepsTrigger.current = event.currentTarget;
+            setMobileStepsOpen(true);
+        },
+    };
+
+    const clear = () => {
+        if (!window.confirm('Limpar todos os dados preenchidos da calculadora?')) return;
+        setCompetence(currentCompetence());
+        setRank(lowest ? `${lowest.cargo}|${lowest.padroes[lowest.padroes.length - 1][0]}` : '');
+        setDependents('0');
+        setHazard(rules.hazard_pay.default_enabled);
+        setMedical(rules.medical_assistance.default_enabled);
+        setDiscounts('');
+        setPeriods(0);
+        setOnHazard(rules.service_time?.hazard_in_base_default ?? false);
+        setDuty('');
+        setMode('mensal');
+        setExtras({ dutyShifts: 0, delegated: '', mealShift: '', mealShifts: 0 });
+        setNotes('');
+        changeStep(MILITARY_STEP.competence);
+    };
 
     const check = (label: string, checked: boolean, change: (value: boolean) => void) => (
         <label className={styles.checkboxLabel}>
@@ -111,145 +143,202 @@ export const MilitaryCalculator: React.FC<{ courtConfig: CourtConfig }> = ({ cou
             <span>{label}</span>
         </label>
     );
+    const help = (text: string) => <p className="text-body-sm text-neutral-600 dark:text-neutral-400">{text}</p>;
+    const extraFields = (part: 'duty' | 'meal') => (
+        <MilitaryExtraDutyFields rules={rules} competence={competence} padrao={padrao} values={extras} part={part} onChange={setExtras} />
+    );
 
-    return (
-        <div className="grid min-w-0 gap-5 p-4 sm:p-5 lg:grid-cols-[22rem_minmax(0,1fr)]">
-            <form className={styles.formSection} onSubmit={event => event.preventDefault()} aria-labelledby={`${id}-title`}>
-                <h1 id={`${id}-title`} className={styles.sectionTitle}>Dados do militar</h1>
-                <div className="space-y-4">
+    const renderStep = () => {
+        switch (step) {
+            case MILITARY_STEP.competence:
+                return (
                     <label className="block">
                         <span className={styles.label}>Competência</span>
                         <input type="month" className={styles.input} value={competence} onChange={event => setCompetence(event.target.value)} />
                     </label>
-                    {(rules.thirteenth || rules.vacation) && (
+                );
+            case MILITARY_STEP.basic:
+                return (
+                    <>
                         <label className="block">
-                            <span className={styles.label}>O que calcular</span>
-                            <select className={styles.input} value={mode} onChange={event => setMode(event.target.value as MilitaryPayMode)}>
-                                <option value="mensal">Mês normal</option>
-                                {rules.thirteenth && <option value="natalina_1">Mês + 1ª parte do 13º</option>}
-                                {rules.thirteenth && <option value="natalina_2">Mês + 2ª parte do 13º</option>}
-                                {rules.vacation && <option value="ferias">Mês + 1/3 de férias</option>}
+                            <span className={styles.label}>Posto ou graduação</span>
+                            <select className={styles.input} value={rank} onChange={event => setRank(event.target.value)}>
+                                {groups.map(group => (
+                                    <optgroup key={group.cargo} label={group.label}>
+                                        {group.padroes.map(([name]) => <option key={name} value={`${group.cargo}|${name}`}>{name}</option>)}
+                                    </optgroup>
+                                ))}
                             </select>
                         </label>
-                    )}
-                    <label className="block">
-                        <span className={styles.label}>Posto ou graduação</span>
-                        <select className={styles.input} value={rank} onChange={event => setRank(event.target.value)}>
-                            {groups.map(group => (
-                                <optgroup key={group.cargo} label={group.label}>
-                                    {group.padroes.map(([name]) => <option key={name} value={`${group.cargo}|${name}`}>{name}</option>)}
-                                </optgroup>
-                            ))}
-                        </select>
-                    </label>
-                    {functions.length > 0 && (
+                        {result && help(`Padrão na competência: ${formatCurrency(result.breakdown.vencimento)}.`)}
+                    </>
+                );
+            case MILITARY_STEP.personalAdvantages:
+                if (!rules.service_time) return help('Não há vantagem por tempo de serviço cadastrada.');
+                return (
+                    <div>
                         <label className="block">
-                            <span className={styles.label}>Função de direção ou comando</span>
-                            <select className={styles.input} value={selectedDuty} onChange={event => setDuty(event.target.value)}>
-                                <option value="">Sem pro labore</option>
-                                {functions.map(item => <option key={item.code} value={item.code}>{item.label} ({percent(item.rate)})</option>)}
+                            <span className={styles.label}>Quinquênios</span>
+                            <select className={styles.input} value={periods} onChange={event => setPeriods(Number(event.target.value))}>
+                                {Array.from({ length: rules.service_time.max_input_periods + 1 }, (_, count) => (
+                                    <option key={count} value={count}>{count === 0 ? 'Nenhum (menos de 5 anos)' : `${count} (${count * 5} anos)`}</option>
+                                ))}
                             </select>
                         </label>
-                    )}
-                    {rules.service_time && (
-                        <div>
+                        {periods > 0 && hazard && check('Quinquênio também sobre a insalubridade (só se o holerite mostrar)', onHazard, setOnHazard)}
+                    </div>
+                );
+            case MILITARY_STEP.benefits:
+                return extraFields('meal');
+            case MILITARY_STEP.specialCompensation:
+                return (
+                    <>
+                        {check(rules.hazard_pay.label, hazard, setHazard)}
+                        {functions.length > 0 ? (
                             <label className="block">
-                                <span className={styles.label}>Quinquênios</span>
-                                <select className={styles.input} value={periods} onChange={event => setPeriods(Number(event.target.value))}>
-                                    {Array.from({ length: rules.service_time.max_input_periods + 1 }, (_, count) => (
-                                        <option key={count} value={count}>{count === 0 ? 'Nenhum (menos de 5 anos)' : `${count} (${count * 5} anos)`}</option>
-                                    ))}
+                                <span className={styles.label}>Função de direção ou comando</span>
+                                <select className={styles.input} value={selectedDuty} onChange={event => setDuty(event.target.value)}>
+                                    <option value="">Sem pro labore</option>
+                                    {functions.map(item => <option key={item.code} value={item.code}>{item.label} ({percent(item.rate)})</option>)}
                                 </select>
                             </label>
-                            {periods > 0 && hazard && check('Quinquênio também sobre a insalubridade (só se o holerite mostrar)', onHazard, setOnHazard)}
-                        </div>
-                    )}
-                    <MilitaryExtraDutyFields rules={rules} competence={competence} padrao={padrao} values={extras} onChange={setExtras} />
-                    <label className="block">
-                        <span className={styles.label}>Dependentes no IR</span>
-                        <input type="number" min={0} step={1} inputMode="numeric" className={styles.input}
-                            value={dependents} onChange={event => setDependents(event.target.value)} />
-                    </label>
-                    <div>
-                        {check(rules.hazard_pay.label, hazard, setHazard)}
+                        ) : help('Não há função de direção ou comando para o posto informado.')}
+                    </>
+                );
+            case MILITARY_STEP.pension:
+                return (
+                    <>
+                        {memory && help(`${memory.pension.label}: ${percent(memory.pension.rate)} sobre ${formatCurrency(memory.pension.base)}, ${formatCurrency(memory.pension.amount)}.`)}
                         {check(rules.medical_assistance.label, medical, setMedical)}
-                    </div>
+                    </>
+                );
+            case MILITARY_STEP.incomeTax:
+                return (
+                    <>
+                        <label className="block">
+                            <span className={styles.label}>Dependentes no IR</span>
+                            <input type="number" min={0} step={1} inputMode="numeric" className={styles.input}
+                                value={dependents} onChange={event => setDependents(event.target.value)} />
+                        </label>
+                        {result?.incomeTaxMemory?.mensal && help(`IRRF do mês: ${formatCurrency(result.breakdown.irrf)}, sobre base de ${formatCurrency(result.incomeTaxMemory.mensal.baseCalculo)}.`)}
+                    </>
+                );
+            case MILITARY_STEP.credits:
+                return (
+                    <>
+                        {(rules.thirteenth || rules.vacation) && (
+                            <label className="block">
+                                <span className={styles.label}>13º ou férias junto com o mês</span>
+                                <select className={styles.input} value={mode} onChange={event => setMode(event.target.value as MilitaryPayMode)}>
+                                    <option value="mensal">Nenhum</option>
+                                    {rules.thirteenth && <option value="natalina_1">1ª parte do 13º</option>}
+                                    {rules.thirteenth && <option value="natalina_2">2ª parte do 13º</option>}
+                                    {rules.vacation && <option value="ferias">1/3 de férias</option>}
+                                </select>
+                            </label>
+                        )}
+                        {extraFields('duty')}
+                    </>
+                );
+            case MILITARY_STEP.discounts:
+                return (
                     <label className="block">
                         <span className={styles.label}>Outros descontos em folha (R$)</span>
                         <input type="text" inputMode="decimal" className={styles.input} placeholder="0,00"
                             value={discounts} onChange={event => setDiscounts(event.target.value)} />
                         <span className="mt-1 block text-body-xs text-neutral-600 dark:text-neutral-400">Consignados e similares. Não reduzem o IR.</span>
                     </label>
-                </div>
-            </form>
+                );
+            case MILITARY_STEP.notes:
+                return (
+                    <label className="block">
+                        <span className={styles.label}>Observações / Notas</span>
+                        <textarea className={`${styles.input} min-h-28 resize-y`} value={notes} onChange={event => setNotes(event.target.value)}
+                            placeholder="Digite aqui anotações sobre este cálculo..." />
+                    </label>
+                );
+            default:
+                return null;
+        }
+    };
 
-            <div className="min-w-0 space-y-4">
-                {outcome.error && (
-                    <p role="alert" className="rounded-xl border border-error-300 bg-error-50 p-4 text-body text-error-700 dark:border-error-800 dark:bg-error-900/20 dark:text-error-300">
-                        {outcome.error}
-                    </p>
-                )}
-                {result && (
-                    <section className={styles.card} aria-labelledby={`${id}-payslip`}>
-                        <h2 id={`${id}-payslip`} className={styles.sectionTitle}>Holerite estimado</h2>
-                        <p role="status" className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-                            <span className="text-body font-semibold text-neutral-700 dark:text-neutral-200">Líquido</span>
-                            <strong className="font-mono text-h3 tabular-nums text-brand-ink dark:text-white">{formatCurrency(result.netSalary)}</strong>
-                        </p>
-                        <table className="w-full text-body-sm">
-                            <thead>
-                                <tr className="border-b border-neutral-300 text-left dark:border-neutral-700">
-                                    <th scope="col" className="py-2 pr-2">Rubrica</th>
-                                    <th scope="col" className="py-2 pr-2 text-right">Rendimentos</th>
-                                    <th scope="col" className="py-2 text-right">Descontos</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {rows.map(row => (
-                                    <tr key={row.label} className="border-b border-neutral-200/80 dark:border-neutral-800">
-                                        <th scope="row" className="py-2 pr-2 text-left font-normal">{row.label}</th>
-                                        <td className="py-2 pr-2 text-right font-mono tabular-nums">{row.credit ? formatCurrency(row.credit) : ''}</td>
-                                        <td className="py-2 text-right font-mono tabular-nums text-error-700 dark:text-error-300">{row.debit ? formatCurrency(row.debit) : ''}</td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                            <tfoot>
-                                <tr className="font-bold">
-                                    <th scope="row" className="py-2 pr-2 text-left">Total</th>
-                                    <td className="py-2 pr-2 text-right font-mono tabular-nums">{formatCurrency(result.totalGross ?? 0)}</td>
-                                    <td className="py-2 text-right font-mono tabular-nums">{formatCurrency(result.totalDeductions)}</td>
-                                </tr>
-                            </tfoot>
-                        </table>
-                    </section>
-                )}
-                {result && memory && tax && (
-                    <details className={`${styles.formSection} text-body-sm`}>
-                        <summary className="min-h-11 cursor-pointer font-bold">Memória de cálculo e fontes</summary>
-                        <ul className="mt-3 space-y-2">
-                            <li>{memory.pension.label}: {percent(memory.pension.rate)} sobre {formatCurrency(memory.pension.base)}. <a className="underline" href={memory.pension.source} target="_blank" rel="noreferrer">Norma</a></li>
-                            {memory.medicalAssistance.amount > 0 && <li>{memory.medicalAssistance.label}: {percent(memory.medicalAssistance.rate)} sobre {formatCurrency(memory.medicalAssistance.base)}. <a className="underline" href={memory.medicalAssistance.source} target="_blank" rel="noreferrer">Norma</a></li>}
-                            {memory.hazardPay.amount > 0 && <li>{memory.hazardPay.label}: valor fixo de {formatCurrency(memory.hazardPay.amount)}. <a className="underline" href={memory.hazardPay.source} target="_blank" rel="noreferrer">Norma</a></li>}
-                            {memory.proLabore && <li>{memory.proLabore.label}: {percent(memory.proLabore.rate)} do padrão. <a className="underline" href={memory.proLabore.source} target="_blank" rel="noreferrer">Norma</a></li>}
-                            {memory.serviceTime && <li>{memory.serviceTime.label}: {memory.serviceTime.periods} × {percent(memory.serviceTime.rate)} sobre {formatCurrency(memory.serviceTime.base)}. <a className="underline" href={memory.serviceTime.source} target="_blank" rel="noreferrer">Norma</a></li>}
-                            {memory.serviceTime && memory.serviceTime.sixthAmount > 0 && <li>{memory.serviceTime.sixthLabel}: um sexto de {formatCurrency(memory.serviceTime.sixthBase)}.{memory.serviceTime.hazardInSixth ? ' A lei não cita a insalubridade nessa base; a folha pública a inclui.' : ''}</li>}
-                            {memory.extra && <li>{memory.extra.label}: {memory.extra.notes.join(' ')} <a className="underline" href={memory.extra.source} target="_blank" rel="noreferrer">Norma</a></li>}
-                            {memory.duty && <li>Extras do mês: {memory.duty.notes.join(' ')} {memory.duty.sources.map(item => <a key={item.source} className="underline mr-2" href={item.source} target="_blank" rel="noreferrer">{item.label}</a>)}</li>}
-                            {memory.ceiling && <li>{memory.ceiling.label}: parcelas mensais de {formatCurrency(memory.ceiling.base)}, teto de {formatCurrency(memory.ceiling.limit)}, abate de {formatCurrency(memory.ceiling.amount)}.{memory.ceiling.excluded.length > 0 ? ` Ficaram fora da soma: ${memory.ceiling.excluded.join('; ')}.` : ''} <a className="underline" href={memory.ceiling.source} target="_blank" rel="noreferrer">Norma</a></li>}
-                            <li>IRRF: base de {formatCurrency(tax.baseCalculo)}, alíquota de {percent(tax.aliquotaFaixa)}, redutor de {formatCurrency(tax.redutorValor)}.</li>
-                            {ceiling && <li>Teto: {formatCurrency(ceiling.amount)}{ceiling.subcapLabel ? `, ${ceiling.subcapLabel}` : ''}.</li>}
-                        </ul>
-                    </details>
-                )}
-                {ceiling && !memory?.ceiling && (breakdown?.base ?? 0) > ceiling.amount && (
-                    <p role="alert" className="rounded-xl border border-warning-300 bg-warning-50 p-4 text-body-sm text-warning-800 dark:border-warning-800 dark:bg-warning-900/20 dark:text-warning-200">
-                        A remuneração do mês passa do teto de {formatCurrency(ceiling.amount)}. O abate-teto da PM ainda não está ativado.
-                    </p>
-                )}
-                <p className="rounded-xl border border-warning-300 bg-warning-50 p-4 text-body-sm text-warning-800 dark:border-warning-800 dark:bg-warning-900/20 dark:text-warning-200">
-                    Versão beta, ainda sem conferência com holerite real. Alíquota da previdência, base de incidência e valor da insalubridade estão a conferir.
-                </p>
+    const section = MILITARY_SECTIONS[step];
+    const group = CALCULATOR_SECTION_GROUPS.find(item => item.id === section.groupId);
+    const isResult = step === MILITARY_STEP.result;
+    const warningClass = 'rounded-xl border border-warning-300 bg-warning-50 p-4 text-body-sm text-warning-800 dark:border-warning-800 dark:bg-warning-900/20 dark:text-warning-200';
+
+    return (
+        <>
+            <div className="calculator-layout">
+                <CalculatorNavigation
+                    sections={MILITARY_SECTIONS} step={step} onChange={changeStep}
+                    mobileOpen={mobileStepsOpen} onCloseMobile={closeMobileSteps}
+                />
+                <div data-calculator-content className="calculator-content">
+                    <CalculatorStepHeader
+                        title={section.label} description={section.description} headingRef={stepHeadingRef}
+                        groupLabel={group?.label} stepIndex={step} totalSteps={MILITARY_SECTIONS.length}
+                        mobileStep={`Etapa ${step + 1} de ${MILITARY_SECTIONS.length}`}
+                        mobileAction={
+                            <button type="button" aria-label="Abrir etapas da simulação" {...mobileStepsTriggerProps}
+                                className="calculator-mobile-grid h-11 w-11 shrink-0 place-items-center rounded-full border border-brand-blue/20 bg-brand-blue/10 text-brand-blue dark:border-brand-sky/30 dark:bg-brand-sky/15 dark:text-brand-sky">
+                                <ChevronDown size={20} aria-hidden="true" />
+                            </button>
+                        }
+                    />
+
+                    <div className="space-y-5">
+                        {outcome.error && (
+                            <p role="alert" className="rounded-xl border border-error-300 bg-error-50 p-4 text-body text-error-700 dark:border-error-800 dark:bg-error-900/20 dark:text-error-300">
+                                {outcome.error}
+                            </p>
+                        )}
+                        {isResult ? (
+                            <MilitaryResultStep result={result} rows={rows} ceiling={ceiling} notes={notes} />
+                        ) : (
+                            <form className={`${styles.formSection} space-y-4`} onSubmit={event => event.preventDefault()} aria-label={section.label}>
+                                {renderStep()}
+                            </form>
+                        )}
+                        {ceiling && !memory?.ceiling && (result?.breakdown?.base ?? 0) > ceiling.amount && (
+                            <p role="alert" className={warningClass}>
+                                A remuneração do mês passa do teto de {formatCurrency(ceiling.amount)}. O abate-teto da PM ainda não está ativado.
+                            </p>
+                        )}
+                        {(isResult || step === MILITARY_STEP.competence) && (
+                            <p className={warningClass}>
+                                Versão beta, ainda sem conferência com holerite real. Alíquota da previdência, base de incidência e valor da insalubridade estão a conferir.
+                            </p>
+                        )}
+                    </div>
+
+                    <div className="mt-8 flex items-center justify-between gap-3 border-t border-neutral-200 pt-5 dark:border-neutral-800">
+                        {step > MILITARY_STEP.competence ? (
+                            <button type="button" onClick={() => changeStep(step - 1)} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-neutral-300 bg-white px-5 py-2.5 text-body-sm font-semibold text-neutral-700 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800">
+                                <ArrowLeft size={16} aria-hidden="true" />
+                                <span>Voltar</span>
+                            </button>
+                        ) : <span />}
+                        {!isResult && (
+                            <button type="button" onClick={() => changeStep(step + 1)} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand-ink px-5 py-2.5 text-body-sm font-bold text-white hover:bg-brand-blue dark:bg-brand-blue dark:hover:bg-brand-blue-dark">
+                                <span>{step === MILITARY_STEP.notes ? 'Ver resultado' : 'Avançar'}</span>
+                                <ArrowRight size={16} aria-hidden="true" />
+                            </button>
+                        )}
+                    </div>
+                </div>
+
+                <MilitarySummary
+                    competence={competence} rankLabel={[rankGroup?.label, padrao].filter(Boolean).join(' · ')}
+                    result={result} rows={rows} pendingMessage={outcome.error ? 'Indisponível' : 'Calculando...'}
+                    showSidebar={!isResult} onViewResult={() => changeStep(MILITARY_STEP.result)} onClear={clear}
+                />
             </div>
-        </div>
+
+            <button type="button" {...mobileStepsTriggerProps} className="calculator-mobile-fab inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 bg-brand-ink px-4 text-body-sm font-semibold text-white shadow-xl dark:bg-brand-blue">
+                <List size={18} aria-hidden="true" />
+                <span>Etapas</span>
+            </button>
+        </>
     );
 };

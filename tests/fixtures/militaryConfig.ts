@@ -1,0 +1,30 @@
+/** Configuração efetiva da PM-SP montada a partir das migrações, sem banco. */
+export function militaryEffectiveConfig(read: (path: string) => string) {
+    const sql = (name: string) => read(`supabase/migrations/${name}.sql`);
+    const migration = ['20261224140000_register_pm_sp_power_and_org', '20261224150000_pm_sp_military_payroll_rules'].map(sql).join('\n');
+    const power: Record<string, any> = Object.fromEntries([...migration.matchAll(/\('(\w+)', \$json\$([\s\S]*?)\$json\$::jsonb\)/g)]
+        .map(([, key, json]) => [key, JSON.parse(json)]));
+    power.military_payroll_rules = JSON.parse(migration.match(/'military_payroll_rules', \$json\$([\s\S]*?)\$json\$::jsonb/)![1]);
+    for (const name of ['20261224160000_pm_sp_service_time_pro_labore', '20261224170000_pm_sp_thirteenth_vacation', '20261224180000_pm_sp_extra_duty']) {
+        Object.assign(power.military_payroll_rules, JSON.parse(sql(name).match(/\$json\$([\s\S]*?)\$json\$::jsonb/)![1]));
+    }
+    const sheet = JSON.parse(read('supabase/catalogs/estadual/pm-sp.json'));
+    return {
+        ...power, org_slug: sheet.org_slug, org_name: sheet.org_name, power_name: sheet.power_name,
+        dependent_deduction: 189.59,
+        // Tabela mensal de 2026 (Lei nº 15.270/2025), na forma de global_config.ir_deduction.
+        ir_deduction: { '2026': {
+            deduction: 908.73, reference: 'Lei nº 15.270/2025', valid_from: '2026-01-01', rra: { status: 'pending' },
+            brackets: [
+                { min: 0, max: 2428.80, rate: 0, deduction: 0 },
+                { min: 2428.81, max: 2826.65, rate: 0.075, deduction: 182.16 },
+                { min: 2826.66, max: 3751.05, rate: 0.15, deduction: 394.16 },
+                { min: 3751.06, max: 4664.68, rate: 0.225, deduction: 675.49 },
+                { min: 4664.69, max: null, rate: 0.275, deduction: 908.73 },
+            ],
+            payroll: { reductionApplicable: true, reduction: {
+                status: 'verified', exemptIncome: 5000, partialIncome: 7350, maxReduction: 312.89, intercept: 978.62, slope: 0.133145,
+            } },
+        } },
+    };
+}

@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
-import { CALCULATOR_SECTIONS } from './calculatorSections';
+import { CALCULATOR_SECTIONS, type CalculatorSection } from './calculatorSections';
 import type { CalculatorStepBadge, StepBadgeTone } from './calculatorStepBadges';
 
 interface CalculatorNavigationProps {
@@ -9,6 +9,8 @@ interface CalculatorNavigationProps {
     mobileOpen: boolean;
     onCloseMobile: (restoreFocus?: boolean) => void;
     badges?: Partial<Record<number, CalculatorStepBadge>>;
+    /** Etapas de uma folha com roteiro próprio; sem valor, valem as da folha federal. */
+    sections?: readonly CalculatorSection[];
 }
 
 const BADGE_PILL_CLASSES: Record<StepBadgeTone, string> = {
@@ -33,6 +35,7 @@ export const CalculatorNavigation: React.FC<CalculatorNavigationProps> = ({
     mobileOpen,
     onCloseMobile,
     badges,
+    sections = CALCULATOR_SECTIONS,
 }) => {
     const [collapsed, setCollapsed] = useState(false);
     const dialogRef = useRef<HTMLDivElement>(null);
@@ -71,7 +74,7 @@ export const CalculatorNavigation: React.FC<CalculatorNavigationProps> = ({
 
     const renderGroups = (compact: boolean, surface: 'mobile' | 'desktop') => (
         <div className={compact ? 'space-y-1' : 'space-y-0.5'}>
-            {CALCULATOR_SECTIONS.map((section, index) => {
+            {sections.map((section, index) => {
                 const { label, Icon, hint } = section;
                 const current = step === index;
                 const badge = badges?.[index];

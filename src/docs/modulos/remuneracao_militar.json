@@ -3,7 +3,7 @@
   "presets": [],
   "steps": [],
   "card": {
-    "files": ["src/components/Calculator/MilitaryCalculator.tsx", "src/components/Calculator/MilitaryExtraDutyFields.tsx"],
+    "files": ["src/components/Calculator/MilitaryCalculator.tsx", "src/components/Calculator/MilitaryExtraDutyFields.tsx", "src/components/Calculator/MilitaryResultStep.tsx", "src/components/Calculator/MilitarySummary.tsx"],
     "entry": "src/pages/Calculator.tsx"
   },
   "engine": {
@@ -27,8 +27,8 @@
       "supabase/migrations/20261224200000_pm_sp_publish_beta.sql"
     ]
   },
-  "state": ["src/components/Calculator/MilitaryCalculator.tsx", "src/services/agency/engine/types.ts"],
-  "result": ["src/components/Calculator/MilitaryCalculator.tsx"],
+  "state": ["src/components/Calculator/MilitaryCalculator.tsx", "src/components/Calculator/militarySections.ts", "src/components/Calculator/militaryPayslipRows.ts", "src/services/agency/engine/types.ts"],
+  "result": ["src/components/Calculator/MilitaryResultStep.tsx", "src/components/Calculator/MilitarySummary.tsx"],
   "rule": "src/docs/regras/REMUNERACAO_MILITAR.md",
-  "tests": ["scripts/test-pm-sp-config.mjs"]
+  "tests": ["scripts/test-pm-sp-config.mjs", "tests/militaryCalculator.test.tsx"]
 }

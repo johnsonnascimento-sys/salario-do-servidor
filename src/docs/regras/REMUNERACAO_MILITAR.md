@@ -8,7 +8,7 @@ A folha militar é usada quando a configuração efetiva tem `military_payroll_r
 
 ## Tela
 
-Com `military_payroll_rules`, a rota do simulador mostra a tela militar no lugar do formulário federal. A competência define sozinha a tabela de padrões e a de IR. Os postos aparecem do maior para o menor padrão. Não há salvamento de holerite nem exportação, e os dados não são guardados no navegador.
+Com `military_payroll_rules`, a rota do simulador mostra a tela militar no lugar do formulário federal. Ela segue a estrutura da folha federal: menu de etapas à esquerda (folha de etapas no celular), uma etapa por vez e resumo em tempo real. São 11 etapas: Competência, Dados básicos, Vantagens pessoais (quinquênios), Benefícios (diária de alimentação), Gratificações e adicionais (insalubridade e pro labore), Previdência e assistência médica, Imposto de Renda, Créditos Eventuais (13º, 1/3 de férias, DEJEM e Atividade Delegada), Descontos, Observações/Notas e Resultado. O Adicional de Qualificação não se aplica. A competência define sozinha a tabela de padrões e a de IR. Os postos aparecem do maior para o menor padrão. As observações aparecem no Resultado. Não há salvamento de holerite nem exportação, e os dados não são guardados no navegador.
 
 ## Composição mensal
 

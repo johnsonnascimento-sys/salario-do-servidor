@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 24/12/2026 01:50
+Atualizado em: 24/12/2026 12:00
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -101,6 +101,7 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 
 1. A calculadora apresenta 12 etapas, nesta ordem: Competência (mês, ano e enquadramento normativo), Dados básicos, Adicional de Qualificação (AQ), Vantagens pessoais, Benefícios, Gratificações e licenças específicas, Previdência e abono, Imposto de Renda, Créditos Eventuais, Descontos, Observações/Notas e Resultado.
 2. As páginas organizam a coleta dos dados; não duplicam nem alteram os valores e regras do motor oficial.
+3. A folha militar estadual segue a mesma estrutura, com roteiro próprio descrito em [Remuneração de militar estadual](src/docs/regras/REMUNERACAO_MILITAR.md).
 
 ### 4.2 Descontos e entradas
 
