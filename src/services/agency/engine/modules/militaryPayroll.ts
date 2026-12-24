@@ -1,3 +1,4 @@
+import type { CourtConfig } from '../../../../types';
 import type { MilitaryPayrollMemory, MilitaryRuleVersion } from '../../../../types/militaryPayroll';
 import { hasConfirmedMonthlyIncomeTaxTable } from '../../../config/monthlyIncomeTaxTable';
 import { resolveMonth } from '../../../config/monthlyRule';
@@ -22,6 +23,17 @@ function assertSupported(params: IAgencyCalculationParams) {
         (params.manualFerias || params.ferias1_3 > 0) && 'férias',
     ].filter(Boolean);
     if (unsupported.length) throw new Error(`Ainda não disponível para esta folha: ${unsupported.join(', ')}.`);
+}
+
+/** Tabela de padrões e tabela de IR vigentes na competência (AAAA-MM). */
+export function resolveMilitaryReferences(config: CourtConfig, competence: string) {
+    const periodo = [...(config.adjustment_schedule ?? [])]
+        .filter(entry => entry.date && entry.date.slice(0, 7) <= competence)
+        .sort((a, b) => String(a.date).localeCompare(String(b.date))).pop()?.period;
+    const tabelaIR = Object.entries(config.historico_ir_metadata ?? {})
+        .filter(([key]) => hasConfirmedMonthlyIncomeTaxTable(config, key, competence))
+        .sort(([, a], [, b]) => a.validFrom.localeCompare(b.validFrom)).pop()?.[0];
+    return { periodo, tabelaIR };
 }
 
 /** Folha mensal de militar estadual: padrão, gratificação secundária, insalubridade, previdência, assistência médica e IRRF. */

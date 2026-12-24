@@ -32,6 +32,7 @@ import { FieldCalculator } from '../components/Calculator/FieldCalculator';
 import { HubOrgSelectorView } from '../components/Calculator/HubOrgSelectorView';
 import { HubOrgSwitcherModal } from '../components/Calculator/HubOrgSwitcherModal';
 import { useCalculatorHub } from '../components/Calculator/hooks/useCalculatorHub';
+import { MilitaryCalculator } from '../components/Calculator/MilitaryCalculator';
 import { resolveOrgCapabilities } from '../services/config/orgCapabilities';
 import DonationModal from '../components/DonationModal';
 import { INITIAL_STATE } from '../types';
@@ -227,6 +228,16 @@ export default function Calculator() {
                 header={header} loading={loading} unavailable={unavailable}
                 unavailableStatus={unavailableStatus} restoreError={restoreError} message={message}
             />
+        );
+    }
+
+    // Folha de militar estadual: tela própria, sem os campos dos servidores civis federais.
+    if (courtConfig.militaryPayroll) {
+        return (
+            <div className="calculator-workspace calculator-shell flex flex-col">
+                <CalculatorHeader agencyName={resolvedAgencyName} />
+                <MilitaryCalculator key={courtConfig.orgSlug} courtConfig={courtConfig} />
+            </div>
         );
     }
 

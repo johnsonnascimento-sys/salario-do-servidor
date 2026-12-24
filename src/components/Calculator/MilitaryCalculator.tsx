@@ -1,0 +1,191 @@
+import React, { useEffect, useId, useMemo, useState } from 'react';
+import { AgencyCalculationEngine } from '../../services/agency/engine/AgencyCalculationEngine';
+import { resolveMilitaryReferences } from '../../services/agency/engine/modules/militaryPayroll';
+import type { IAgencyCalculationParams } from '../../services/agency/engine/types';
+import type { ICalculationResult } from '../../services/agency/types';
+import { resolveEffectiveConstitutionalCeiling } from '../../services/config/constitutionalCeiling';
+import type { CourtConfig } from '../../types';
+import type { MilitaryPayrollMemory } from '../../types/militaryPayroll';
+import { formatCurrency } from '../../utils/calculations';
+import { styles } from './styles';
+
+const engine = new AgencyCalculationEngine();
+const currentCompetence = () => new Date().toLocaleDateString('sv-SE').slice(0, 7);
+const toNumber = (value: string) => {
+    const parsed = Number(value.replace(',', '.'));
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+};
+const percent = (rate: number) => `${(rate * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%`;
+
+/** Cargos e postos do maior para o menor padrão (o banco não preserva a ordem das chaves). */
+function rankOptions(config: CourtConfig) {
+    return Object.entries(config.bases?.salario ?? {})
+        .map(([cargo, table]) => ({
+            cargo,
+            label: config.careerCatalog?.cargoLabels?.[cargo] ?? cargo,
+            padroes: Object.entries(table).sort(([, a], [, b]) => Number(b) - Number(a)),
+        }))
+        .filter(group => group.padroes.length)
+        .sort((a, b) => Number(b.padroes[0][1]) - Number(a.padroes[0][1]));
+}
+
+export const MilitaryCalculator: React.FC<{ courtConfig: CourtConfig }> = ({ courtConfig }) => {
+    const id = useId();
+    const rules = courtConfig.militaryPayroll!;
+    const groups = useMemo(() => rankOptions(courtConfig), [courtConfig]);
+    const lowest = groups[groups.length - 1];
+    const [competence, setCompetence] = useState(currentCompetence);
+    const [rank, setRank] = useState(() => lowest ? `${lowest.cargo}|${lowest.padroes[lowest.padroes.length - 1][0]}` : '');
+    const [dependents, setDependents] = useState('0');
+    const [hazard, setHazard] = useState(rules.hazard_pay.default_enabled);
+    const [medical, setMedical] = useState(rules.medical_assistance.default_enabled);
+    const [discounts, setDiscounts] = useState('');
+    const [outcome, setOutcome] = useState<{ result?: ICalculationResult; error?: string }>({});
+    const [cargo, padrao] = rank.split('|');
+
+    useEffect(() => {
+        let cancelled = false;
+        setOutcome({});
+        const { periodo, tabelaIR } = resolveMilitaryReferences(courtConfig, competence);
+        if (periodo === undefined || !tabelaIR) {
+            setOutcome({ error: 'Não há tabela cadastrada para esta competência.' });
+            return;
+        }
+        engine.calculateTotal({
+            agencyConfig: courtConfig, orgSlug: courtConfig.orgSlug ?? '', competencia: competence, periodo, tabelaIR,
+            cargo, padrao, dependents: Math.floor(toNumber(dependents)), discounts: toNumber(discounts), otherDeductions: 0,
+            rubricasExtras: [], tipoCalculo: 'comum', manualFerias: false, ferias1_3: 0,
+            militaryHazardPay: hazard, militaryMedicalAssistance: medical,
+        } as unknown as IAgencyCalculationParams)
+            .then(result => { if (!cancelled) setOutcome({ result }); })
+            .catch(error => { if (!cancelled) setOutcome({ error: error instanceof Error ? error.message : 'Não foi possível calcular.' }); });
+        return () => { cancelled = true; };
+    }, [courtConfig, competence, cargo, padrao, dependents, hazard, medical, discounts]);
+
+    const result = outcome.result;
+    const breakdown = result?.breakdown;
+    const memory = breakdown?.militaryPayrollMemory as MilitaryPayrollMemory | undefined;
+    const tax = result?.incomeTaxMemory?.mensal;
+    const [year, month] = competence.split('-').map(Number);
+    const ceiling = resolveEffectiveConstitutionalCeiling(
+        courtConfig.constitutionalCeilingReference, courtConfig.constitutionalCeilingSubcap, year, month);
+    const otherDiscounts = result ? toNumber(discounts) : 0;
+
+    const rows: { label: string; credit?: number; debit?: number }[] = breakdown ? [
+        { label: `${breakdown.remunerationModel.baseLabel} (${padrao})`, credit: breakdown.vencimento },
+        { label: breakdown.remunerationModel.gratificationLabel, credit: breakdown.gaj },
+        { label: rules.hazard_pay.label, credit: breakdown.insalubridade },
+        { label: rules.pension.label, debit: breakdown.pss },
+        { label: rules.medical_assistance.label, debit: breakdown.cbpm },
+        { label: 'IRRF', debit: breakdown.irrf },
+        { label: 'Outros descontos em folha', debit: otherDiscounts },
+    ].filter(row => (row.credit ?? row.debit ?? 0) > 0) : [];
+
+    const check = (label: string, checked: boolean, change: (value: boolean) => void) => (
+        <label className={styles.checkboxLabel}>
+            <input type="checkbox" className={styles.checkbox} checked={checked} onChange={event => change(event.target.checked)} />
+            <span>{label}</span>
+        </label>
+    );
+
+    return (
+        <div className="grid min-w-0 gap-5 p-4 sm:p-5 lg:grid-cols-[22rem_minmax(0,1fr)]">
+            <form className={styles.formSection} onSubmit={event => event.preventDefault()} aria-labelledby={`${id}-title`}>
+                <h1 id={`${id}-title`} className={styles.sectionTitle}>Dados do militar</h1>
+                <div className="space-y-4">
+                    <label className="block">
+                        <span className={styles.label}>Competência</span>
+                        <input type="month" className={styles.input} value={competence} onChange={event => setCompetence(event.target.value)} />
+                    </label>
+                    <label className="block">
+                        <span className={styles.label}>Posto ou graduação</span>
+                        <select className={styles.input} value={rank} onChange={event => setRank(event.target.value)}>
+                            {groups.map(group => (
+                                <optgroup key={group.cargo} label={group.label}>
+                                    {group.padroes.map(([name]) => <option key={name} value={`${group.cargo}|${name}`}>{name}</option>)}
+                                </optgroup>
+                            ))}
+                        </select>
+                    </label>
+                    <label className="block">
+                        <span className={styles.label}>Dependentes no IR</span>
+                        <input type="number" min={0} step={1} inputMode="numeric" className={styles.input}
+                            value={dependents} onChange={event => setDependents(event.target.value)} />
+                    </label>
+                    <div>
+                        {check(rules.hazard_pay.label, hazard, setHazard)}
+                        {check(rules.medical_assistance.label, medical, setMedical)}
+                    </div>
+                    <label className="block">
+                        <span className={styles.label}>Outros descontos em folha (R$)</span>
+                        <input type="text" inputMode="decimal" className={styles.input} placeholder="0,00"
+                            value={discounts} onChange={event => setDiscounts(event.target.value)} />
+                        <span className="mt-1 block text-body-xs text-neutral-600 dark:text-neutral-400">Consignados e similares. Não reduzem o IR.</span>
+                    </label>
+                </div>
+            </form>
+
+            <div className="min-w-0 space-y-4">
+                {outcome.error && (
+                    <p role="alert" className="rounded-xl border border-error-300 bg-error-50 p-4 text-body text-error-700 dark:border-error-800 dark:bg-error-900/20 dark:text-error-300">
+                        {outcome.error}
+                    </p>
+                )}
+                {result && (
+                    <section className={styles.card} aria-labelledby={`${id}-payslip`}>
+                        <h2 id={`${id}-payslip`} className={styles.sectionTitle}>Holerite estimado</h2>
+                        <p role="status" className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+                            <span className="text-body font-semibold text-neutral-700 dark:text-neutral-200">Líquido</span>
+                            <strong className="font-mono text-h3 tabular-nums text-brand-ink dark:text-white">{formatCurrency(result.netSalary)}</strong>
+                        </p>
+                        <table className="w-full text-body-sm">
+                            <thead>
+                                <tr className="border-b border-neutral-300 text-left dark:border-neutral-700">
+                                    <th scope="col" className="py-2 pr-2">Rubrica</th>
+                                    <th scope="col" className="py-2 pr-2 text-right">Rendimentos</th>
+                                    <th scope="col" className="py-2 text-right">Descontos</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {rows.map(row => (
+                                    <tr key={row.label} className="border-b border-neutral-200/80 dark:border-neutral-800">
+                                        <th scope="row" className="py-2 pr-2 text-left font-normal">{row.label}</th>
+                                        <td className="py-2 pr-2 text-right font-mono tabular-nums">{row.credit ? formatCurrency(row.credit) : ''}</td>
+                                        <td className="py-2 text-right font-mono tabular-nums text-error-700 dark:text-error-300">{row.debit ? formatCurrency(row.debit) : ''}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                            <tfoot>
+                                <tr className="font-bold">
+                                    <th scope="row" className="py-2 pr-2 text-left">Total</th>
+                                    <td className="py-2 pr-2 text-right font-mono tabular-nums">{formatCurrency(result.totalGross ?? 0)}</td>
+                                    <td className="py-2 text-right font-mono tabular-nums">{formatCurrency(result.totalDeductions)}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </section>
+                )}
+                {result && memory && tax && (
+                    <details className={`${styles.formSection} text-body-sm`}>
+                        <summary className="min-h-11 cursor-pointer font-bold">Memória de cálculo e fontes</summary>
+                        <ul className="mt-3 space-y-2">
+                            <li>{memory.pension.label}: {percent(memory.pension.rate)} sobre {formatCurrency(memory.pension.base)}. <a className="underline" href={memory.pension.source} target="_blank" rel="noreferrer">Norma</a></li>
+                            {memory.medicalAssistance.amount > 0 && <li>{memory.medicalAssistance.label}: {percent(memory.medicalAssistance.rate)} sobre {formatCurrency(memory.medicalAssistance.base)}. <a className="underline" href={memory.medicalAssistance.source} target="_blank" rel="noreferrer">Norma</a></li>}
+                            {memory.hazardPay.amount > 0 && <li>{memory.hazardPay.label}: valor fixo de {formatCurrency(memory.hazardPay.amount)}. <a className="underline" href={memory.hazardPay.source} target="_blank" rel="noreferrer">Norma</a></li>}
+                            <li>IRRF: base de {formatCurrency(tax.baseCalculo)}, alíquota de {percent(tax.aliquotaFaixa)}, redutor de {formatCurrency(tax.redutorValor)}.</li>
+                            {ceiling && <li>Teto: {formatCurrency(ceiling.amount)}{ceiling.subcapLabel ? `, ${ceiling.subcapLabel}` : ''}.</li>}
+                        </ul>
+                    </details>
+                )}
+                {result && ceiling && (result.totalGross ?? 0) > ceiling.amount && (
+                    <p role="alert" className="rounded-xl border border-warning-300 bg-warning-50 p-4 text-body-sm text-warning-800 dark:border-warning-800 dark:bg-warning-900/20 dark:text-warning-200">
+                        O total passa do teto de {formatCurrency(ceiling.amount)}. O abate-teto ainda não é calculado.
+                    </p>
+                )}
+                <p className="rounded-xl border border-warning-300 bg-warning-50 p-4 text-body-sm text-warning-800 dark:border-warning-800 dark:bg-warning-900/20 dark:text-warning-200">
+                    Simulação em preparação, ainda sem conferência com holerite real. Alíquota da previdência, base de incidência e valor da insalubridade estão a conferir. Não entram quinquênio, sexta-parte, pro labore, 13º, férias, DEJEM, diárias nem abate-teto.
+                </p>
+            </div>
+        </div>
+    );
+};

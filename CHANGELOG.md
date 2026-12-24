@@ -1,3 +1,7 @@
+## PM-SP: tela da folha mensal (etapa 2b) — 24/12/2026
+
+- Tela própria para a folha militar: competência, posto ou graduação, dependentes, insalubridade, CBPM e outros descontos, com holerite e memória. Sem salvar nem exportar. Não muda cálculos. O órgão segue em preparação.
+
 ## PM-SP: folha mensal no motor (etapa 2) — 24/12/2026
 
 - **Atos normativos:** Lei nº 13.954/2019 (alíquota de 10,5%, **A conferir**), Lei nº 452/1974 e LC nº 1.013/2007 (CBPM, 2%), LC nº 432/1985 (insalubridade; valor da folha pública, **A conferir**) e Lei nº 15.270/2025 (redutor do IRRF).
