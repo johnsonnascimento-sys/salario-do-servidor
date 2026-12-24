@@ -42,6 +42,15 @@ export function militaryEffectiveConfig(read: (path: string) => string) {
     Object.assign(power.military_payroll_rules, JSON.parse(sql('20261224235000_pm_sp_entrega4_thirteenth_vacation')
         .match(/\$entrega4\$([\s\S]*?)\$entrega4\$::jsonb/)![1]));
 
+    // Entrega 5: enquadramento de todos os créditos no teto e teto de 2027 a conferir. O abate continua desligado.
+    const entrega5Sql = sql('20261225010000_pm_sp_entrega5_ceiling');
+    const ceilingSql = sql('20261224190000_pm_sp_abate_teto');
+    const block = (text: string, tag: string) => JSON.parse(text.split(`$${tag}$`)[1]);
+    power.abate_teto_rules = block(ceilingSql, 'rules');
+    Object.assign(power.abate_teto_rules.versions[0].rubrics, block(entrega3Sql, 'ceiling_e3'), block(entrega5Sql, 'ceiling_e5'));
+    power.abate_teto_activation = block(ceilingSql, 'activation');
+    power.constitutional_ceiling_subcap.versions = block(entrega5Sql, 'subcap_e5');
+
     const sheet = JSON.parse(read('supabase/catalogs/estadual/pm-sp.json'));
     return {
         ...power, org_slug: sheet.org_slug, org_name: sheet.org_name, power_name: sheet.power_name,

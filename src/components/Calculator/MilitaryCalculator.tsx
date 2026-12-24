@@ -6,6 +6,7 @@ import type { CalculatorState, CourtConfig } from '../../types';
 import type { MilitaryPayrollRules } from '../../types/militaryPayroll';
 import type { PayslipResultRow } from '../../types/user';
 import { formatCurrency } from '../../utils/calculations';
+import { militaryCeilingOf } from '../../utils/militaryCeilingMemory';
 import { getPayrollTotals } from '../../utils/payrollPresentation';
 import { toReferenceMonthIndex } from '../../utils/referenceDateUtils';
 import { ActionFooter } from './ActionFooter';
@@ -87,11 +88,14 @@ export const MilitaryCalculator: React.FC<MilitaryCalculatorProps> = (props: Mil
     const ceiling = resolveEffectiveConstitutionalCeiling(
         courtConfig.constitutionalCeilingReference, courtConfig.constitutionalCeilingSubcap, state.anoRef, toReferenceMonthIndex(state.mesRef));
     const memory = calculationReady ? state.militaryMemory : undefined;
-    // Sem abate ativo, a base da previdência é a remuneração inteira do mês (descontando créditos avulsos).
+    const monthCeiling = militaryCeilingOf(memory);
+    // Holerite salvo antes da Entrega 5 não guarda a composição: compara a base da previdência, sem créditos avulsos.
+    const savedWithoutCeiling = Boolean(memory && !monthCeiling);
     const manualPension = (memory?.manualRubrics ?? []).filter(item => item.tipo === 'C' && item.incidePrevidencia)
         .reduce((sum, item) => sum + item.amount, 0);
-    const officialMonthlyBase = memory ? Math.max(0, memory.pension.base - manualPension) : 0;
-    const aboveCeiling = Boolean(ceiling && memory && !memory.ceiling && officialMonthlyBase > ceiling.amount);
+    const aboveCeiling = monthCeiling
+        ? !memory?.ceiling && (monthCeiling.amountWithPending ?? monthCeiling.amount) > 0
+        : Boolean(ceiling && memory && memory.pension.base - manualPension > ceiling.amount);
     const badges = useMemo(() => militaryStepBadges(rules, state, { aboveCeiling }), [rules, state, aboveCeiling]);
 
     const changeStep = (nextStep: number) => {
@@ -214,6 +218,11 @@ export const MilitaryCalculator: React.FC<MilitaryCalculatorProps> = (props: Mil
                                     <ul className="mt-2 list-disc space-y-1 pl-5">
                                         {memory!.pendingWarnings!.map(warning => <li key={warning}>{warning}</li>)}
                                     </ul>
+                                    {isResult && aboveCeiling && (
+                                        <button type="button" onClick={reviewCeiling} className="mt-2 min-h-11 font-semibold underline underline-offset-4">
+                                            Revisar em Descontos
+                                        </button>
+                                    )}
                                 </div>
                             )}
                             {!isResult && (
@@ -239,18 +248,10 @@ export const MilitaryCalculator: React.FC<MilitaryCalculatorProps> = (props: Mil
                             )}
                             {isResult && (
                                 <>
-                                    {aboveCeiling && ceiling && (
-                                        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning-300 bg-warning-50 p-4 text-body-sm text-warning-800 dark:border-warning-800 dark:bg-warning-900/20 dark:text-warning-200">
-                                            <p className="flex items-start gap-2">
-                                                <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
-                                                <span>
-                                                    A remuneração do mês passa do subteto de {formatCurrency(ceiling.amount)}. O abate-teto da PM ainda não está ativado.
-                                                </span>
-                                            </p>
-                                            <button type="button" onClick={reviewCeiling} className="min-h-11 font-semibold underline underline-offset-4">
-                                                Revisar em Descontos
-                                            </button>
-                                        </div>
+                                    {savedWithoutCeiling && aboveCeiling && (
+                                        <p role="status" className={warningClass}>
+                                            A remuneração do mês passa do subteto de {formatCurrency(ceiling!.amount)}. O abate-teto da PM ainda não está ativado.
+                                        </p>
                                     )}
                                     <CalculatorResultStep
                                         hidden={false} calculationPending={null} onlyEmptyRetroDrafts={false} pendingRubrics={[]} pendingAction={null}

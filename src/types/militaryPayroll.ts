@@ -1,3 +1,4 @@
+import type { MilitaryCeiling } from './militaryCeiling';
 import type {
     MilitaryEntrega3Memory,
     MilitaryExamBoardInput,
@@ -23,6 +24,7 @@ import type {
     MilitaryVacationRuleVersion,
 } from './militaryThirteenthVacation';
 
+export type { MilitaryCeiling } from './militaryCeiling';
 export * from './militaryGratifications';
 export * from './militaryThirteenthVacation';
 
@@ -313,17 +315,6 @@ export interface MilitaryInputs {
     travelDailies?: MilitaryTravelDailyInput[];
 }
 
-/** Apuração do abate-teto mensal. */
-export interface MilitaryCeiling {
-    label: string;
-    limit: number;
-    base: number;
-    amount: number;
-    /** Fundamentos das parcelas que ficaram fora da soma. */
-    excluded: string[];
-    source: string;
-}
-
 export interface MilitaryDejemTaxImpact {
     dejemGross: number;
     irrfWithoutDejem: number;
@@ -410,6 +401,8 @@ export interface MilitaryPayrollMemory {
     vacation?: MilitaryVacationMemory;
     duty?: MilitaryExtraDuty;
     ceiling?: MilitaryCeiling;
+    /** Composição e excesso do teto sem desconto na folha: abate desligado ou teto do período a conferir. */
+    ceilingPreview?: MilitaryCeiling;
     manualRubrics?: MilitaryManualRubricMemory[];
     proLabore?: {
         label: string;

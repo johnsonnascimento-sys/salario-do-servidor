@@ -104,15 +104,21 @@ Outras travas: representação fora do período informado é recusada; GRI apura
 
 ## Abate-teto
 
-Fontes: CE/SP, art. 115, XII (subsídio do Governador no Executivo); CF, art. 37, XI e § 11; STF, Tema 639. A matriz fica em `power_config` (`MILITAR_SP`, `abate_teto_rules`) e a ativação em `org_config` da PM (`abate_teto_activation`), **desligada** até a homologação. Desligada, o motor não abate e a tela avisa quando a remuneração do mês passa do teto.
+Fontes: CE/SP, art. 115, XII (subsídio do Governador no Executivo); CF, art. 37, XI e § 11; STF, Tema 639. A matriz fica em `power_config` (`MILITAR_SP`, `abate_teto_rules`) e a ativação em `org_config` da PM (`abate_teto_activation`), **desligada** até a homologação.
 
-| Enquadramento | Parcelas |
+| Enquadramento (`kind`) | Parcelas |
 | --- | --- |
-| Soma mensal | Padrão, RETP, pro labore, insalubridade, quinquênio e sexta-parte |
-| Fora da soma | DEJEM, Atividade Delegada e diária de alimentação (**A conferir**) |
-| À parte | 13º (proporcional aos avos) e base do 1/3 de férias, limitados ao teto (**A conferir**) |
+| Soma mensal (`monthly`) | Padrão, RETP, pro labore, insalubridade, quinquênio, sexta-parte, compensação orgânica, representação e aulas |
+| Não confirmado (`pending`) | DEJEM, Atividade Delegada, GAM, bancas, comissões, BR, rubricas avulsas e qualquer crédito sem cadastro na matriz |
+| Fora da soma (`excluded`) | Diária e auxílio-alimentação, diárias de viagem |
+| À parte (`separate`) | 13º (proporcional aos avos) e base do 1/3 de férias (**A conferir**) |
 
-Ativada, o excesso sai antes de previdência, CBPM e IRRF. As bases do 13º e do terço também ficam limitadas ao teto da competência.
+- Todo crédito da folha passa pela matriz (`militaryCeilingParcels.ts`). O não confirmado fica fora da soma, e a folha avisa se incluí-lo aumentaria o excesso.
+- **Desligado:** `ceilingPreview` guarda composição, excesso e bases simuladas. Nada é descontado; havendo excesso, o líquido fica não definitivo. O cartão aparece em Descontos só quando há excesso, certo ou possível.
+- **Ligado:** o excesso sai do bruto e da base do IRRF antes das retenções. As bases do 13º e do terço são limitadas ao teto da competência, com aviso.
+- **Incidência mista (`P-09`):** quando parte da soma não contribui para previdência ou CBPM, a base só cai pelo excesso que essa parte não absorve. É a maior retenção possível; o aviso informa quanto a base ainda poderia cair. Se todas contribuem, o abate reduz as bases por igual.
+- **2027 (`P-08`):** a versão tem `pending_check`. Mostra o valor de 2026 como referência e não aplica o abate, mesmo ligado, até a lei ser publicada.
+- Ligado sem regra ou teto para o mês, o cálculo é recusado.
 
 ## Vigência e limites
 

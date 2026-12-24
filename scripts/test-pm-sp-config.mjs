@@ -38,6 +38,9 @@ Object.assign(power.military_payroll_rules, JSON.parse(entrega4Sql.match(/\$entr
 const ceilingSql = read('supabase/migrations/20261224190000_pm_sp_abate_teto.sql');
 const ceilingRules = JSON.parse(ceilingSql.match(/\$rules\$([\s\S]*?)\$rules\$/)[1]);
 Object.assign(ceilingRules.versions[0].rubrics, JSON.parse(entrega3Sql.match(/\$ceiling_e3\$([\s\S]*?)\$ceiling_e3\$::jsonb/)[1]));
+const entrega5Sql = read('supabase/migrations/20261225010000_pm_sp_entrega5_ceiling.sql');
+Object.assign(ceilingRules.versions[0].rubrics, JSON.parse(entrega5Sql.split('$ceiling_e5$')[1]));
+power.constitutional_ceiling_subcap.versions = JSON.parse(entrega5Sql.split('$subcap_e5$')[1]);
 const ceilingActivation = JSON.parse(ceilingSql.match(/\$activation\$([\s\S]*?)\$activation\$/)[1]);
 const sheet = JSON.parse(read('supabase/catalogs/estadual/pm-sp.json'));
 

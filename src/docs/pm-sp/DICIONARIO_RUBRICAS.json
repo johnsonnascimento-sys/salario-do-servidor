@@ -2762,12 +2762,12 @@
           "SEXTA_PARTE"
         ],
         "unidade": "R$/mês",
-        "limites": "Incidência mista exige critério documentado do pagador (Pendência P-09).",
+        "limites": "Incidência mista: a base só cai pelo excesso que as parcelas sem contribuição não absorvem, com aviso (Pendência P-09).",
         "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
         "fatoGerador": "Soma das parcelas submetidas ao teto superior ao subsídio do Governador (R$ 36.301,53 em 2026).",
-        "elegibilidade": "abate_teto_activation desligada até homologação da Entrega 5; teto 2027 NC (PL nº 964/2026 não vigente).",
+        "elegibilidade": "abate_teto_activation desligada; a folha mostra composição e excesso sem descontar. Teto de 2027 a conferir (P-08; PL nº 964/2026 não é lei).",
         "formula": "max(0, soma_mensal_classificada − subteto_vigente).",
-        "base": "Padrão + RETP + pro labore + insalubridade + quinquênio + sexta-parte (+ parcelas validadas na Entrega 5)."
+        "base": "Padrão + RETP + pro labore + insalubridade + quinquênio + sexta-parte + compensação orgânica + representação + aulas."
       },
       "incidencias": {
         "retp": {
@@ -2798,7 +2798,7 @@
           "dadoDecisorio": "Homogeneidade das incidências das parcelas atingidas e critério de distribuição.",
           "resultadoPorHipotese": {
             "homogenea": "Reduz integralmente a base de IRRF.",
-            "mista": "Pendente de critério do pagador (Pendência P-09)."
+            "mista": "Reduz integralmente a base de IRRF: todas as parcelas da soma são tributáveis."
           },
           "ausenciaDado": "Exibir excesso e manter apuração definitiva pendente."
         },
@@ -2808,7 +2808,7 @@
           "dadoDecisorio": "Homogeneidade das incidências e critério de distribuição.",
           "resultadoPorHipotese": {
             "homogenea": "Reduz integralmente a base de SPPREV.",
-            "mista": "Pendente de critério do pagador (Pendência P-09)."
+            "mista": "Reduz só a parte certa; o restante gera aviso, até o critério do pagador (Pendência P-09)."
           },
           "ausenciaDado": "Exibir excesso e manter apuração definitiva pendente."
         },
@@ -2818,7 +2818,7 @@
           "dadoDecisorio": "Homogeneidade das incidências (ex.: representação é fora da CBPM).",
           "resultadoPorHipotese": {
             "homogenea": "Reduz integralmente a base de CBPM.",
-            "mista": "Pendente de critério do pagador (Pendência P-09)."
+            "mista": "Reduz só a parte certa; o restante gera aviso, até o critério do pagador (Pendência P-09)."
           },
           "ausenciaDado": "Exibir excesso e manter apuração definitiva pendente."
         },
@@ -2840,7 +2840,7 @@
           "dcdac665-6c3e-5f34-9693-1f34c949e8b9"
         ],
         "entregaAlvo": "Entrega 5",
-        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "testeAssociado": "tests/pmSpEntrega5.test.ts",
         "ato": "CE/SP art. 115, XII; CF art. 37, XI e § 11; Leis nº 18.152 e nº 18.385/2025; STF Tema 639",
         "dispositivo": "CE/SP art. 115, XII; Lei 18.385 art. 1º",
         "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei/2025/lei-18385-23.12.2025.html",

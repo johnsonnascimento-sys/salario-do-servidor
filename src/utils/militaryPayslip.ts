@@ -3,6 +3,7 @@ import type { MilitaryExtraPay, MilitaryPayrollMemory, MilitaryPayrollRules, Mil
 import type { IncomeTaxCalculationMemory } from '../types/incomeTax';
 import type { PayslipResultRow } from '../types/user';
 import { formatCurrency } from './calculations';
+import { ceilingBaseRows, ceilingMemoryText, militaryCeilingOf } from './militaryCeilingMemory';
 
 export const formatRate = (rate: number) => `${(rate * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%`;
 
@@ -149,7 +150,8 @@ export function buildMilitaryMemoryItems(state: Partial<CalculatorState>): Milit
     if (!memory) return [];
     const item = (label: string, text: string, source?: string): MilitaryMemoryItem =>
         ({ label, text, sources: source ? [{ label: 'Norma', url: source }] : [] });
-    const { pension, medicalAssistance, hazardPay, proLabore, serviceTime, duty, ceiling, manualRubrics, padraoDisplay, bases } = memory;
+    const { pension, medicalAssistance, hazardPay, proLabore, serviceTime, duty, manualRubrics, padraoDisplay, bases } = memory;
+    const monthCeiling = militaryCeilingOf(memory);
     const tax = state.incomeTaxMemory?.mensal;
     const manualItems = (manualRubrics ?? []).map(rubric => {
         if (rubric.tipo === 'D') {
@@ -212,8 +214,10 @@ export function buildMilitaryMemoryItems(state: Partial<CalculatorState>): Milit
         ...extraItem(extras.vacation, memory.vacation ? vacationDetails(memory.vacation) : ''),
         ...(duty ? [{ label: 'Extras do mês', text: duty.notes.join(' '), sources: duty.sources.map(({ label, source }) => ({ label, url: source })) }] : []),
         ...manualItems,
-        ...(ceiling ? [item(ceiling.label, `Parcelas mensais de ${formatCurrency(ceiling.base)}, teto de ${formatCurrency(ceiling.limit)}, abate de ${formatCurrency(ceiling.amount)}.${ceiling.excluded.length > 0 ? ` Ficaram fora da soma: ${ceiling.excluded.join('; ')}.` : ''}`, ceiling.source)] : []),
-        ...(divergentBases ? [item('Bases independentes', `SPPREV: ${formatCurrency(bases.spprev)} · CBPM: ${formatCurrency(bases.cbpm)} · IRRF: ${formatCurrency(bases.irrf)}.`)] : []),
+        ...(monthCeiling ? [{ label: monthCeiling.label, text: ceilingMemoryText(monthCeiling), sources: [
+            { label: 'Norma', url: monthCeiling.source }, ...(monthCeiling.limitSource ? [{ label: 'Valor do teto', url: monthCeiling.limitSource }] : []),
+        ] }] : []),
+        ...(divergentBases && !(memory.ceiling && ceilingBaseRows(memory.ceiling).length) ? [item('Bases independentes', `SPPREV: ${formatCurrency(bases.spprev)} · CBPM: ${formatCurrency(bases.cbpm)} · IRRF: ${formatCurrency(bases.irrf)}.`)] : []),
         item(pension.label, `${formatRate(pension.rate)} sobre ${formatCurrency(pension.base)}.`, pension.source),
         ...(medicalAssistance.amount > 0 ? [item(medicalAssistance.label, `${formatRate(medicalAssistance.rate)} sobre ${formatCurrency(medicalAssistance.base)}.`, medicalAssistance.source)] : []),
         ...(tax ? [item(MILITARY_INCOME_TAX_LABEL, `Base de ${formatCurrency(tax.baseCalculo)}, alíquota de ${formatRate(tax.aliquotaFaixa)}, redutor de ${formatCurrency(tax.redutorValor)}.${taxComparison}${dejemImpactText}`)] : []),

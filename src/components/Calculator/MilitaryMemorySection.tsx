@@ -2,6 +2,7 @@ import React from 'react';
 import { ChevronDown } from 'lucide-react';
 import type { CalculatorState } from '../../types';
 import { buildMilitaryMemoryItems } from '../../utils/militaryPayslip';
+import { militaryCeilingOf } from '../../utils/militaryCeilingMemory';
 import { formatCurrency } from '../../utils/calculations';
 
 interface Props {
@@ -33,7 +34,7 @@ export const MilitaryMemorySection: React.FC<Props> = (props: Props) => {
                         </dd>
                     </div>
                 ))}
-                {ceiling && (
+                {ceiling && !militaryCeilingOf(state.militaryMemory) && (
                     <div className="space-y-1 py-2.5">
                         <dt className="font-semibold text-neutral-800 dark:text-neutral-100">Teto da competência</dt>
                         <dd className="text-neutral-600 dark:text-neutral-300">{formatCurrency(ceiling.amount)}{ceiling.subcapLabel ? `, ${ceiling.subcapLabel}` : ''}.</dd>

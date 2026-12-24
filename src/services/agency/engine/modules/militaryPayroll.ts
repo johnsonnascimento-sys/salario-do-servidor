@@ -12,6 +12,7 @@ import { centsToCurrency, divDecimal, mulDecimal, roundHalfUpToCents, sumClosedC
 import type { IAgencyCalculationParams } from '../types';
 import { getPeriodData } from './baseCalculations';
 import { calculateMilitaryCeiling } from './militaryCeiling';
+import { collectMilitaryCeilingParcels, separateCeilingComponents } from './militaryCeilingParcels';
 import { calculateMilitaryEntrega3 } from './militaryEntrega3Orchestrator';
 import { buildMilitaryEventsMemory, makeEventParcel } from './militaryEvents';
 import { calculateMilitaryExtraDuty } from './militaryExtraDuty';
@@ -99,19 +100,6 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
         representation,
     });
 
-    const ceiling = calculateMilitaryCeiling(config, competence, {
-        vencimento: centsToCurrency(salaryCents),
-        gaj: centsToCurrency(gratificationCents),
-        proLabore: centsToCurrency(proLaboreCents),
-        insalubridade: centsToCurrency(hazardCents),
-        quinquenios: centsToCurrency(atsCents),
-        sextaParte: centsToCurrency(sixthCents),
-        ...(entrega3.ceilingComponents.compensacaoOrganica > 0 ? { compensacaoOrganica: entrega3.ceilingComponents.compensacaoOrganica } : {}),
-        ...(entrega3.ceilingComponents.representacaoMensal > 0 ? { representacaoMensal: entrega3.ceilingComponents.representacaoMensal } : {}),
-        ...(entrega3.ceilingComponents.aulasPm > 0 ? { aulasPm: entrega3.ceilingComponents.aulasPm } : {}),
-    });
-    const abateCents = roundHalfUpToCents(ceiling?.amount ?? 0);
-
     // Bases independentes por rubrica (SPPREV, CBPM, IRRF).
     // Representação não incorporada nunca compõe a CBPM (Lei nº 452/1974, art. 31, § 3º).
     let manualCreditCents = 0;
@@ -161,17 +149,20 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
     const dejemGrossCents = roundHalfUpToCents(duty?.dejemGrossAmount ?? 0);
     const dejemTaxableCents = roundHalfUpToCents(duty?.dejemTaxableAmount ?? 0);
 
-    const taxableCents = grossCents - abateCents;
+    const { ceiling: ceilingMemory, limitCents, cut, pending: ceilingPending } = calculateMilitaryCeiling(config, competence, collectMilitaryCeilingParcels({
+        fixed, entrega3, duty, manualRubrics: manualRubricsMemory, medicalOn,
+        serviceLabels: { hazard: rules.hazard_pay.label },
+    }));
+    const applied = ceilingMemory?.applied === true;
+    const abateCents = applied ? cut.grossCents : 0;
     const proLaborePensionExclusionCents = proLabore && !proLaboreInPension ? proLaboreCents : 0;
-    const pensionBaseCents = Math.max(
-        0,
-        sumClosedCents([taxableCents, -proLaborePensionExclusionCents, manualPensionCents, entrega3.spprevBaseCents]),
-    );
-    const medicalBaseCents = medicalOn
-        ? Math.max(0, sumClosedCents([taxableCents, manualMedicalCents, entrega3.cbpmBaseCents]))
-        : 0;
+    const fullPensionBaseCents = sumClosedCents([grossCents, -proLaborePensionExclusionCents, manualPensionCents, entrega3.spprevBaseCents]);
+    const fullMedicalBaseCents = medicalOn ? sumClosedCents([grossCents, manualMedicalCents, entrega3.cbpmBaseCents]) : 0;
+    const fullIrBaseCents = sumClosedCents([grossCents, manualIrCents, entrega3.irrfBaseCents]);
+    const pensionBaseCents = Math.max(0, fullPensionBaseCents - (applied ? cut.pensionCents : 0));
+    const medicalBaseCents = Math.max(0, fullMedicalBaseCents - (applied ? cut.medicalCents : 0));
     // DEJEM (PUIL 022/TJSP) integra somente a base do IRRF mensal ordinário (sem SPPREV e sem CBPM).
-    const irBaseWithoutDejemCents = Math.max(0, sumClosedCents([taxableCents, manualIrCents, entrega3.irrfBaseCents]));
+    const irBaseWithoutDejemCents = Math.max(0, fullIrBaseCents - abateCents);
     const irBaseCents = Math.max(0, sumClosedCents([irBaseWithoutDejemCents, dejemTaxableCents]));
 
     const pensionBase = centsToCurrency(pensionBaseCents);
@@ -278,7 +269,7 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
         hasManualRepresentation: (params.militaryManualRubrics ?? []).some(item =>
             item.tipo === 'C' && item.categoria === 'representacao_nao_incorporada' && item.valor > 0),
         medicalOn,
-        ...(ceiling ? { ceilingLimitCents: roundHalfUpToCents(ceiling.limit) } : {}),
+        ...(limitCents !== undefined ? { ceiling: { limitCents, applied } } : {}),
         pensionRate: pensionRule.rate,
         pensionSource: pensionRule.source,
         dependentsCents,
@@ -310,7 +301,7 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
         ...entrega3.parcels,
         ...(duty?.lines ?? []).map((line, index) => makeEventParcel(`extra_${index}`, line.label, 'C', roundHalfUpToCents(line.credit))),
         ...manualCreditParcels,
-        ...(abateCents > 0 ? [makeEventParcel('abate_teto', ceiling!.label, 'D', abateCents)] : []),
+        ...(abateCents > 0 ? [makeEventParcel('abate_teto', ceilingMemory!.label, 'D', abateCents)] : []),
         ...(pensionCents > 0 ? [makeEventParcel('spprev', rules.pension.label, 'D', pensionCents)] : []),
         ...(medicalCents > 0 ? [makeEventParcel('cbpm', rules.medical_assistance.label, 'D', medicalCents)] : []),
         ...(taxCents > 0 ? [makeEventParcel('irrf', 'IRRF', 'D', taxCents)] : []),
@@ -319,7 +310,7 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
         ...manualDebitParcels,
     ];
 
-    const bases = { spprev: pensionBase, cbpm: medicalBase, irrf: irBase, ...(ceiling ? { ceiling: ceiling.base } : {}) };
+    const bases = { spprev: pensionBase, cbpm: medicalBase, irrf: irBase, ...(applied ? { ceiling: ceilingMemory!.base } : {}) };
     const events = buildMilitaryEventsMemory({
         competence,
         existingEvents: params.militaryEvents,
@@ -336,7 +327,18 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
         vacation,
     });
 
-    const pendingWarnings = collectMilitaryPendingWarnings(entrega3.memory, duty, [thirteenth, vacation]);
+    const pendingWarnings = [...new Set([...collectMilitaryPendingWarnings(entrega3.memory, duty, [thirteenth, vacation]), ...ceilingPending])];
+    const toBases = (pension: number, medical: number, tax: number) => ({
+        spprev: centsToCurrency(Math.max(0, pension)), cbpm: centsToCurrency(Math.max(0, medical)), irrf: centsToCurrency(Math.max(0, tax)),
+    });
+    const ceiling = ceilingMemory && {
+        ...ceilingMemory,
+        components: [...ceilingMemory.components ?? [], ...separateCeilingComponents(config, competence, thirteenth, vacation)],
+        bases: {
+            before: toBases(fullPensionBaseCents, fullMedicalBaseCents, fullIrBaseCents + dejemTaxableCents),
+            after: toBases(fullPensionBaseCents - cut.pensionCents, fullMedicalBaseCents - cut.medicalCents, fullIrBaseCents + dejemTaxableCents - cut.grossCents),
+        },
+    };
 
     const memory: MilitaryPayrollMemory = {
         competence,
@@ -363,7 +365,7 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
         ...(thirteenth ? { thirteenth } : {}),
         ...(vacation ? { vacation } : {}),
         duty,
-        ceiling,
+        ...(ceiling ? (applied ? { ceiling } : { ceilingPreview: ceiling }) : {}),
         ...(entrega3.memory ? { entrega3: entrega3.memory } : {}),
         ...(manualRubricsMemory.length ? { manualRubrics: manualRubricsMemory } : {}),
         ...(pendingWarnings.length ? { pendingWarnings } : {}),
