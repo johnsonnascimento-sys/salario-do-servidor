@@ -199,6 +199,12 @@ export function calculateMilitaryTravelDailies(
         notes.push(`Total mensal (${(monthlyRatio * 100).toFixed(1)}%) acima de 50%: autorização excepcional prévia válida registrada.`);
     }
 
+    if (ufesp.pendingCheck) {
+        const message = `${ufesp.label} de ${competence.slice(0, 4)} ainda a conferir no ato oficial${ufesp.pendingId ? ` (${ufesp.pendingId})` : ''}.`;
+        notes.push(message);
+        pendingItems.push({ code: ufesp.pendingId ?? 'UFESP', rubric: config.label, message });
+    }
+
     notes.push('Indenizatória: fora de SPPREV, CBPM, IRRF e teto remuneratório (CF, art. 37, § 11).');
 
     return {

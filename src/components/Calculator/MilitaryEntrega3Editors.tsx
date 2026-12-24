@@ -4,13 +4,11 @@ import type {
     MilitaryRepresentationEntryInput,
     MilitaryRepresentationKind,
     MilitaryRepresentationOrgan,
-    MilitaryResultsBonusInput,
     MilitaryTeachingClassInput,
     MilitaryTeachingLevel,
-    MilitaryTravelDailyInput,
-    MilitaryTravelDestinationTier,
 } from '../../types/militaryPayroll';
 import { toPositiveNumber } from './dynamicPayrollForm.helpers';
+import { CheckField, Field, NumberField, TextField } from './MilitaryFields';
 import { styles } from './styles';
 
 const newId = (prefix: string) =>
@@ -66,19 +64,42 @@ export const MilitaryRepresentationEditor: React.FC<{
                             <option value="diferenca">Diferença</option>
                             <option value="decimos_incorporados">Décimos incorporados (GRI)</option>
                         </select>
-                        <input className={styles.input} placeholder="Ato oficial" value={item.act} onChange={e => patch(idx, { act: e.target.value })} />
-                        <input className={styles.input} placeholder="Início (AAAA-MM-DD)" value={item.periodStart} onChange={e => patch(idx, { periodStart: e.target.value })} />
+                        <TextField label="Ato oficial" value={item.act} onChange={act => patch(idx, { act })} />
+                        <TextField label="Início" type="date" value={item.periodStart} onChange={periodStart => patch(idx, { periodStart })} />
+                        <TextField label="Fim (se houver)" type="date" value={item.periodEnd} onChange={periodEnd => patch(idx, { periodEnd: periodEnd || undefined })} />
+                        <Field label="Apuração do valor">
+                            <select className={styles.input} value={item.organ === 'mpsp' ? 'informed' : item.mode} disabled={item.organ === 'mpsp'} onChange={e => patch(idx, { mode: e.target.value as 'automatic' | 'informed' })}>
+                                <option value="automatic">Pela tabela</option>
+                                <option value="informed">Valor informado</option>
+                            </select>
+                        </Field>
                         {item.organ === 'executivo' && item.mode === 'automatic' && (
-                            <input className={styles.input} placeholder="Grupo (I a XVII)" value={item.executiveGroup ?? ''} onChange={e => patch(idx, { executiveGroup: e.target.value })} />
+                            <TextField label="Grupo (I a XVII)" value={item.executiveGroup} onChange={executiveGroup => patch(idx, { executiveGroup })} />
                         )}
                         {(item.mode === 'informed' || item.organ === 'mpsp') && (
-                            <input type="number" min={0} step="0.01" className={styles.input} placeholder="Valor informado (R$)" value={item.informedAmount ?? ''} onChange={e => patch(idx, { mode: 'informed', informedAmount: toPositiveNumber(e.target.value) })} />
+                            <NumberField label="Valor informado (R$)" step="0.01" value={item.informedAmount} onChange={informedAmount => patch(idx, { mode: 'informed', informedAmount })} />
                         )}
+                        {item.kind === 'decimos_incorporados' && (
+                            <>
+                                <NumberField label="Décimos incorporados (1 a 10)" max={10} value={item.tenths} onChange={tenths => patch(idx, { tenths })} />
+                                <TextField label="Data da incorporação" type="date" value={item.incorporationDate} onChange={incorporationDate => patch(idx, { incorporationDate })} />
+                            </>
+                        )}
+                        <Field label="Base da SPPREV">
+                            <select
+                                className={styles.input}
+                                value={item.spprevIncluded === undefined ? '' : item.spprevIncluded ? 'sim' : 'nao'}
+                                onChange={e => patch(idx, { spprevIncluded: e.target.value === '' ? undefined : e.target.value === 'sim' })}
+                            >
+                                <option value="">Não sei (fica pendente)</option>
+                                <option value="sim">Incide</option>
+                                <option value="nao">Não incide</option>
+                            </select>
+                        </Field>
                     </div>
-                    <label className={styles.checkboxLabel}>
-                        <input type="checkbox" className={styles.checkbox} checked={item.spprevIncluded === true} onChange={e => patch(idx, { spprevIncluded: e.target.checked })} />
-                        <span>Incluir na base da SPPREV (premissa explícita)</span>
-                    </label>
+                    {item.organ === 'gam_pmsp' && (
+                        <CheckField label="Recebo outra vantagem de mesma natureza" checked={item.hasSameNatureAdvantage} onChange={hasSameNatureAdvantage => patch(idx, { hasSameNatureAdvantage })} />
+                    )}
                 </div>
             ))}
             <button type="button" className={addBtn} onClick={add}>+ Adicionar representação</button>
@@ -106,7 +127,7 @@ export const MilitaryTeachingClassesEditor: React.FC<{
         <div className="space-y-3">
             {items.map((item, idx) => (
                 <div key={item.id} className="grid gap-2 rounded-xl border border-neutral-200 p-3 sm:grid-cols-2 dark:border-neutral-700">
-                    <input className={styles.input} placeholder="Data (AAAA-MM-DD)" value={item.date} onChange={e => patch(idx, { date: e.target.value })} />
+                    <TextField label="Data" type="date" value={item.date} onChange={date => patch(idx, { date })} />
                     <input className={styles.input} placeholder="Curso" value={item.courseName} onChange={e => patch(idx, { courseName: e.target.value })} />
                     <select className={styles.input} value={item.level} onChange={e => patch(idx, { level: e.target.value as MilitaryTeachingLevel })}>
                         <option value="csp">CSP (4,5%)</option>
@@ -117,6 +138,7 @@ export const MilitaryTeachingClassesEditor: React.FC<{
                     </select>
                     <input type="number" min={0} step="1" className={styles.input} placeholder="Horas-aula" value={item.hours} onChange={e => patch(idx, { hours: toPositiveNumber(e.target.value) })} />
                     <input className={styles.input} placeholder="Ato de designação" value={item.designationAct} onChange={e => patch(idx, { designationAct: e.target.value })} />
+                    <CheckField label="Fora da base da SPPREV (regime ou título próprio)" checked={item.spprevIncluded === false} onChange={excluded => patch(idx, { spprevIncluded: excluded ? false : undefined })} />
                     <button type="button" className={removeBtn} onClick={() => onChange({ teachingClasses: items.filter((_, i) => i !== idx) })}>Remover</button>
                 </div>
             ))}
@@ -134,6 +156,7 @@ export const MilitaryExamsEditor: React.FC<{
     const items = isBoard ? (inputs.examBoards ?? []) : (inputs.examCommissions ?? []);
     const updateList = (next: any[]) =>
         onChange(isBoard ? { examBoards: next } : { examCommissions: next });
+    const edit = (idx: number, next: object) => updateList(items.map((it, i) => (i === idx ? { ...it, ...next } : it)));
     const add = () => {
         const base = {
             id: newId(isBoard ? 'banca' : 'comissao'),
@@ -154,88 +177,34 @@ export const MilitaryExamsEditor: React.FC<{
             </p>
             {items.map((item, idx) => (
                 <div key={item.id} className="grid gap-2 rounded-xl border border-neutral-200 p-3 sm:grid-cols-2 dark:border-neutral-700">
-                    <input className={styles.input} placeholder="Data (AAAA-MM-DD)" value={item.date} onChange={e => updateList(items.map((it, i) => (i === idx ? { ...it, date: e.target.value } : it)))} />
-                    <input className={styles.input} placeholder="Certame" value={item.examName} onChange={e => updateList(items.map((it, i) => (i === idx ? { ...it, examName: e.target.value } : it)))} />
-                    <input className={styles.input} placeholder="ID da designação" value={item.designationId} onChange={e => updateList(items.map((it, i) => (i === idx ? { ...it, designationId: e.target.value } : it)))} />
-                    <input className={styles.input} placeholder="Ato do Comandante-Geral" value={item.commanderGeneralDesignation} onChange={e => updateList(items.map((it, i) => (i === idx ? { ...it, commanderGeneralDesignation: e.target.value } : it)))} />
-                    <input type="number" min={0} step="1" className={styles.input} placeholder="Horas-aula" value={item.hours} onChange={e => updateList(items.map((it, i) => (i === idx ? { ...it, hours: toPositiveNumber(e.target.value) } : it)))} />
+                    <TextField label="Data" type="date" value={item.date} onChange={date => edit(idx, { date })} />
+                    <TextField label="Certame" value={item.examName} onChange={examName => edit(idx, { examName })} />
+                    <TextField label="Identificador da designação" value={item.designationId} onChange={designationId => edit(idx, { designationId })} />
+                    <TextField label="Ato do Comandante-Geral" value={item.commanderGeneralDesignation} onChange={commanderGeneralDesignation => edit(idx, { commanderGeneralDesignation })} />
+                    <Field label="Nível do curso">
+                        <select className={styles.input} value={item.level} onChange={e => edit(idx, { level: e.target.value })}>
+                            <option value="csp">CSP (4,5%)</option>
+                            <option value="cao">CAO (3,5%)</option>
+                            <option value="cfo">CFO (2,5%)</option>
+                            <option value="cfs">CFS/CAS (2,0%)</option>
+                            <option value="cfsd">CFSD (1,0%)</option>
+                        </select>
+                    </Field>
+                    {!isBoard && (
+                        <Field label="Atividade">
+                            <select className={styles.input} value={'activity' in item ? item.activity : 'elaboracao'} onChange={e => edit(idx, { activity: e.target.value })}>
+                                <option value="elaboracao">Elaboração de provas</option>
+                                <option value="aplicacao">Aplicação de provas</option>
+                                <option value="correcao">Correção de provas</option>
+                            </select>
+                        </Field>
+                    )}
+                    <NumberField label="Horas-aula" value={item.hours} onChange={hours => edit(idx, { hours: hours ?? 0 })} />
+                    <TextField label="Turno ou atividade (evita contar horas em dobro)" value={item.activitySlotKey} onChange={activitySlotKey => edit(idx, { activitySlotKey })} />
                     <button type="button" className={removeBtn} onClick={() => updateList(items.filter((_, i) => i !== idx))}>Remover</button>
                 </div>
             ))}
             <button type="button" className={addBtn} onClick={add}>+ Adicionar {isBoard ? 'banca' : 'comissão'}</button>
-        </div>
-    );
-};
-
-export const MilitaryResultsBonusEditor: React.FC<{
-    inputs: MilitaryInputs;
-    onChange: (change: Partial<MilitaryInputs>) => void;
-}> = ({ inputs, onChange }) => {
-    const items = inputs.resultsBonuses ?? [];
-    const patch = (idx: number, next: Partial<MilitaryResultsBonusInput>) => {
-        onChange({ resultsBonuses: items.map((it, i) => (i === idx ? { ...it, ...next } : it)) });
-    };
-    const add = () => {
-        onChange({
-            resultsBonuses: [
-                ...items,
-                { id: newId('br'), evaluatedYear: 2025, bimester: 1, mode: 'ubvs', informedUbvs: 20, effectiveDaysRatio: 1 },
-            ],
-        });
-    };
-    return (
-        <div className="space-y-3">
-            {items.map((item, idx) => (
-                <div key={item.id} className="grid gap-2 rounded-xl border border-neutral-200 p-3 sm:grid-cols-2 dark:border-neutral-700">
-                    <input type="number" className={styles.input} placeholder="Exercício avaliado" value={item.evaluatedYear} onChange={e => patch(idx, { evaluatedYear: toPositiveNumber(e.target.value) })} />
-                    <input type="number" min={1} max={6} className={styles.input} placeholder="Bimestre (1-6)" value={item.bimester} onChange={e => patch(idx, { bimester: toPositiveNumber(e.target.value) })} />
-                    <input type="number" min={0} step="0.01" className={styles.input} placeholder="UBVs informadas" value={item.informedUbvs ?? ''} onChange={e => patch(idx, { mode: 'ubvs', informedUbvs: toPositiveNumber(e.target.value) })} />
-                    <input type="number" min={0} max={1} step="0.01" className={styles.input} placeholder="Participação (0 a 1)" value={item.effectiveDaysRatio} onChange={e => patch(idx, { effectiveDaysRatio: Number(e.target.value) || 0 })} />
-                    <button type="button" className={removeBtn} onClick={() => onChange({ resultsBonuses: items.filter((_, i) => i !== idx) })}>Remover</button>
-                </div>
-            ))}
-            <button type="button" className={addBtn} onClick={add}>+ Adicionar cota de BR</button>
-        </div>
-    );
-};
-
-export const MilitaryTravelDailiesEditor: React.FC<{
-    inputs: MilitaryInputs;
-    onChange: (change: Partial<MilitaryInputs>) => void;
-}> = ({ inputs, onChange }) => {
-    const items = inputs.travelDailies ?? [];
-    const patch = (idx: number, next: Partial<MilitaryTravelDailyInput>) => {
-        onChange({ travelDailies: items.map((it, i) => (i === idx ? { ...it, ...next } : it)) });
-    };
-    const add = () => {
-        onChange({
-            travelDailies: [
-                ...items,
-                { id: newId('viagem'), destination: '', destinationTier: 'df_manaus', overnights: 1 },
-            ],
-        });
-    };
-    return (
-        <div className="space-y-3">
-            {items.map((item, idx) => (
-                <div key={item.id} className="grid gap-2 rounded-xl border border-neutral-200 p-3 sm:grid-cols-2 dark:border-neutral-700">
-                    <input className={styles.input} placeholder="Destino" value={item.destination} onChange={e => patch(idx, { destination: e.target.value })} />
-                    <select className={styles.input} value={item.destinationTier} onChange={e => patch(idx, { destinationTier: e.target.value as MilitaryTravelDestinationTier })}>
-                        <option value="df_manaus">DF / Manaus (+100%)</option>
-                        <option value="capitais_80">Capitais 80% (+80%)</option>
-                        <option value="outras_capitais_70">Outras capitais (+70%)</option>
-                        <option value="municipio_grande_50">Município ≥200k e ≥70km (+50%)</option>
-                        <option value="base_0">Sem acréscimo (0%)</option>
-                    </select>
-                    <input type="number" min={0} step="1" className={styles.input} placeholder="Pernoites" value={item.overnights} onChange={e => patch(idx, { overnights: toPositiveNumber(e.target.value) })} />
-                    <label className={styles.checkboxLabel}>
-                        <input type="checkbox" className={styles.checkbox} checked={Boolean(item.governorOrViceSupport)} onChange={e => patch(idx, { governorOrViceSupport: e.target.checked })} />
-                        <span>Apoio ao Governador/Vice (+25%)</span>
-                    </label>
-                    <button type="button" className={removeBtn} onClick={() => onChange({ travelDailies: items.filter((_, i) => i !== idx) })}>Remover</button>
-                </div>
-            ))}
-            <button type="button" className={addBtn} onClick={add}>+ Adicionar viagem</button>
         </div>
     );
 };

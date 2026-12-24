@@ -1,17 +1,16 @@
 import type {
-    MilitaryDelegatedAgreementInput,
     MilitaryExtraDuty,
     MilitaryMealShiftCode,
     MilitaryPayrollRules,
 } from '../../../../types/militaryPayroll';
 import { validCompetence } from '../../../config/monthlyRule';
-import { addDecimal, centsToCurrency, mulDecimal, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
+import { centsToCurrency, mulDecimal, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
 import type { IAgencyCalculationParams } from '../types';
+import { calculateDelegatedActivity, normalizeDelegatedAgreements } from './militaryDelegatedActivity';
 import { requireRule } from './militaryExtraPay';
 import { resolveUfespForCompetence } from './militaryFiscalUnits';
 import { validateMilitaryShiftConflicts } from './militaryShiftConflicts';
 
-const CAPITAL_SP_CODE = '3550308';
 const MEAL_TIER_ORDER: MilitaryMealShiftCode[] = ['8-12', '12-18', '18-24'];
 
 function competenceDiffInMonths(from: string, to: string): number {
@@ -26,18 +25,9 @@ function addSource(duty: MilitaryExtraDuty, label: string, source: string) {
     }
 }
 
-function normalizeDelegatedAgreements(params: IAgencyCalculationParams): MilitaryDelegatedAgreementInput[] {
-    if (params.militaryDelegatedAgreements && params.militaryDelegatedAgreements.length > 0) {
-        return params.militaryDelegatedAgreements;
-    }
-    const informed = Number(params.militaryDelegatedActivity ?? 0);
-    if (!Number.isFinite(informed) || informed <= 0) return [];
-    return [{
-        municipality: params.militaryDelegatedMunicipality?.trim() || 'Município não informado',
-        sourcePayer: params.militaryDelegatedSourcePayer?.trim() || 'Convênio municipal',
-        mode: 'informed',
-        informedAmount: informed,
-    }];
+function addPending(duty: MilitaryExtraDuty, message: string) {
+    duty.pending = duty.pending ?? [];
+    if (!duty.pending.includes(message)) duty.pending.push(message);
 }
 
 function normalizeMealCounts(params: IAgencyCalculationParams): Record<MilitaryMealShiftCode, number> {
@@ -103,6 +93,7 @@ export function calculateMilitaryExtraDuty(
             const pendingTag = unit.pendingId ? ` (${unit.pendingId})` : '';
             const note = `${unit.label} de ${targetCompetence.slice(0, 4)} ainda a conferir no ato oficial${pendingTag}.`;
             if (!duty.notes.includes(note)) duty.notes.push(note);
+            addPending(duty, note);
         }
         addSource(duty, unit.label, unit.source);
         return unit;
@@ -176,117 +167,7 @@ export function calculateMilitaryExtraDuty(
 
     // --- 2. Atividade Delegada ---
     if (agreements.length > 0) {
-        const config = rules.delegated_activity;
-        if (!config) throw new Error('Atividade Delegada não disponível para esta folha.');
-        assertAllowed(config.label, config.excluded_padroes);
-
-        const baseMaxDaily = config.max_daily_hours ?? 8;
-        const baseMaxMonthly = config.max_monthly_hours ?? 80;
-        const extMaxDaily = config.extended_max_daily_hours ?? 12;
-        const extMaxMonthly = config.extended_max_monthly_hours ?? 96;
-        const allExtendedConfirmed = agreements.every(item => Boolean(item.localRuleExtendedConfirmed));
-        const maxDaily = allExtendedConfirmed ? extMaxDaily : baseMaxDaily;
-        const maxMonthly = allExtendedConfirmed ? extMaxMonthly : baseMaxMonthly;
-
-        let totalCreditCents = 0;
-        let totalMonthlyHours = 0;
-        const summaryItems: NonNullable<MilitaryExtraDuty['delegatedSummary']>['items'] = [];
-
-        for (const item of agreements) {
-            const municipality = item.municipality?.trim() || 'Município não informado';
-            const sourcePayer = item.sourcePayer?.trim() || 'Convênio municipal';
-            const itemMaxDaily = item.localRuleExtendedConfirmed ? extMaxDaily : baseMaxDaily;
-
-            if (item.dailyHours !== undefined && item.dailyHours > itemMaxDaily) {
-                throw new Error(
-                    `${config.label} (${municipality}): limite diário de ${itemMaxDaily} h excedido (${item.dailyHours} h). ${item.localRuleExtendedConfirmed ? '' : 'Aceita 12 h somente com regra local comprovada.'}`.trim(),
-                );
-            }
-
-            if (item.mode === 'capital_sp') {
-                const capitalCfg = config.capital_sp;
-                if (!capitalCfg) {
-                    throw new Error(`${config.label}: tabela da Capital paulista não configurada.`);
-                }
-                if (item.municipalityCode !== CAPITAL_SP_CODE) {
-                    throw new Error(
-                        `${config.label}: a tabela da Capital paulista (${CAPITAL_SP_CODE}) não pode ser aplicada a outro município (${municipality}).`,
-                    );
-                }
-                const cargoUnits = capitalCfg.units_by_cargo[params.cargo];
-                if (!cargoUnits) {
-                    throw new Error(`${config.label} (${capitalCfg.municipality_label}): coeficiente não cadastrado para ${params.cargo}.`);
-                }
-                const h = item.capitalHours ?? {};
-                const hComum = Math.max(0, Number(h.comum ?? 0));
-                const hNoturna = Math.max(0, Number(h.noturna ?? 0));
-                const hEstrategica = Math.max(0, Number(h.estrategica ?? 0));
-                const hSimultanea = Math.max(0, Number(h.simultanea ?? 0));
-                const hoursSum = hComum + hNoturna + hEstrategica + hSimultanea;
-                totalMonthlyHours += hoursSum;
-
-                const ufesp = resolveUfesp(competence);
-                const baseHour = mulDecimal(ufesp.value, cargoUnits);
-                // Adicionais não se multiplicam: aplica 0%, 20%, 30% ou 50% sobre a hora-base.
-                const rawTotal = [
-                    mulDecimal(mulDecimal(baseHour, capitalCfg.multipliers.comum), hComum),
-                    mulDecimal(mulDecimal(baseHour, capitalCfg.multipliers.noturna), hNoturna),
-                    mulDecimal(mulDecimal(baseHour, capitalCfg.multipliers.estrategica), hEstrategica),
-                    mulDecimal(mulDecimal(baseHour, capitalCfg.multipliers.simultanea), hSimultanea),
-                ].reduce((acc, term) => addDecimal(acc, term), mulDecimal(0, 1));
-                const itemCents = roundHalfUpToCents(rawTotal);
-                totalCreditCents = sumClosedCents([totalCreditCents, itemCents]);
-
-                duty.lines.push({
-                    label: `${config.label} — ${capitalCfg.municipality_label} (${hoursSum} h)`,
-                    credit: centsToCurrency(itemCents),
-                });
-                summaryItems.push({
-                    municipality: capitalCfg.municipality_label,
-                    sourcePayer,
-                    mode: 'capital_sp',
-                    credit: centsToCurrency(itemCents),
-                    monthlyHours: hoursSum,
-                });
-                addSource(duty, `${config.label} (${capitalCfg.municipality_label})`, capitalCfg.source);
-            } else {
-                const amount = Math.max(0, Number(item.informedAmount ?? 0));
-                const monthlyHours = Math.max(0, Number(item.monthlyHours ?? 0));
-                totalMonthlyHours += monthlyHours;
-                const itemCents = roundHalfUpToCents(amount);
-                totalCreditCents = sumClosedCents([totalCreditCents, itemCents]);
-                if (itemCents > 0) {
-                    duty.lines.push({
-                        label: `${config.label} (${municipality} — valor informado)`,
-                        credit: centsToCurrency(itemCents),
-                    });
-                }
-                summaryItems.push({
-                    municipality,
-                    sourcePayer,
-                    mode: 'informed',
-                    credit: centsToCurrency(itemCents),
-                    ...(monthlyHours > 0 ? { monthlyHours } : {}),
-                });
-            }
-        }
-
-        if (totalMonthlyHours > maxMonthly) {
-            throw new Error(
-                `${config.label}: soma mensal entre convênios (${totalMonthlyHours} h) excede o limite de ${maxMonthly} h/mês.${allExtendedConfirmed ? '' : ' Limite de 96 h exige regra local comprovada.'}`,
-            );
-        }
-
-        duty.delegatedSummary = {
-            totalCredit: centsToCurrency(totalCreditCents),
-            totalMonthlyHours,
-            maxDailyHours: maxDaily,
-            maxMonthlyHours: maxMonthly,
-            items: summaryItems,
-        };
-        duty.notes.push(
-            `${config.label}: valor preservado por município e fonte pagadora. Ausência de retenção não presume isenção — confira o convênio/portaria e considere possível ajuste anual no IRPF.`,
-        );
+        calculateDelegatedActivity(params, rules, agreements, duty, { resolveUfesp, assertAllowed, addSource });
     }
 
     // --- 3. Auxílio-alimentação (LC nº 1.425/2025, arts. 7º e 9º, II) ---
@@ -424,6 +305,7 @@ export function calculateMilitaryExtraDuty(
     duty.shiftConflicts = conflictCheck;
     for (const msg of conflictCheck.messages) {
         if (!duty.notes.includes(msg)) duty.notes.push(msg);
+        if (conflictCheck.status === 'requires_discrimination') addPending(duty, msg);
     }
 
     return duty;

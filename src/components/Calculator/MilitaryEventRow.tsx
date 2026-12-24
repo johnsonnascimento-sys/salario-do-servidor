@@ -8,10 +8,9 @@ import { MilitaryDejemEditor, MilitaryDelegatedEditor } from './MilitaryDutyEdit
 import {
     MilitaryExamsEditor,
     MilitaryRepresentationEditor,
-    MilitaryResultsBonusEditor,
     MilitaryTeachingClassesEditor,
-    MilitaryTravelDailiesEditor,
 } from './MilitaryEntrega3Editors';
+import { MilitaryResultsBonusEditor, MilitaryTravelDailiesEditor } from './MilitaryBonusTravelEditors';
 import { militaryEventElementId, type MilitaryEvent, type MilitaryEventId } from './militarySections';
 import { PresetGrossSummary } from './PresetGrossSummary';
 import { RubricCardHeading } from './RubricCardHeading';

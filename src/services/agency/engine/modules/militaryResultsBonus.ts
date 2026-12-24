@@ -43,6 +43,11 @@ export function calculateMilitaryResultsBonus(
     const pendingItems: Array<{ code: string; rubric: string; message: string }> = [];
     const notes: string[] = [];
     let totalAmountCents = 0;
+    // Os limites valem para a soma das cotas, não para cada lançamento.
+    const bimesterUbvs: Record<string, number> = {};
+    let currentYearUbvs = 0;
+    let previousUbvs = 0;
+    let additionalRegime: boolean | undefined;
 
     const minRatio = rule.min_participation_numerator / rule.min_participation_denominator;
 
@@ -136,14 +141,24 @@ export function calculateMilitaryResultsBonus(
             amountCents = roundHalfUpToCents(mulDecimal(rawUbvs, ubv.value));
         }
 
-        if (currentUbvs > bimesterCap + 1e-6) {
+        if (additionalRegime !== undefined && additionalRegime !== isAdditional) {
+            throw new Error(`${config.label}: não combine cotas do regime padrão e do adicional no mesmo exercício (os tetos não se somam).`);
+        }
+        additionalRegime = isAdditional;
+        const bimesterKey = `${entry.evaluatedYear}-${entry.bimester}`;
+        bimesterUbvs[bimesterKey] = (bimesterUbvs[bimesterKey] ?? 0) + currentUbvs;
+        currentYearUbvs += currentUbvs;
+        // O acumulado informado é o recebido antes desta folha: conta uma vez.
+        previousUbvs = Math.max(previousUbvs, previousAnnualUbvs);
+
+        if (bimesterUbvs[bimesterKey] > bimesterCap + 1e-6) {
             throw new Error(
-                `${config.label}: cota bimestral excedida (${currentUbvs.toFixed(2)} UBVs; teto do regime ${isAdditional ? 'adicional' : 'padrão'} é ${bimesterCap} UBVs/bimestre).`,
+                `${config.label}: cota bimestral excedida (${bimesterUbvs[bimesterKey].toFixed(2)} UBVs; teto do regime ${isAdditional ? 'adicional' : 'padrão'} é ${bimesterCap} UBVs/bimestre).`,
             );
         }
-        if (previousAnnualUbvs + currentUbvs > annualCap + 1e-6) {
+        if (previousUbvs + currentYearUbvs > annualCap + 1e-6) {
             throw new Error(
-                `${config.label}: teto anual excedido (${(previousAnnualUbvs + currentUbvs).toFixed(2)} UBVs; limite de ${annualCap} UBVs/ano no regime ${isAdditional ? 'adicional' : 'padrão'}, sem somar os dois tetos).`,
+                `${config.label}: teto anual excedido (${(previousUbvs + currentYearUbvs).toFixed(2)} UBVs; limite de ${annualCap} UBVs/ano no regime ${isAdditional ? 'adicional' : 'padrão'}, sem somar os dois tetos).`,
             );
         }
 
@@ -173,7 +188,7 @@ export function calculateMilitaryResultsBonus(
         pendingItems.push({
             code: 'NC_BR',
             rubric: config.label,
-            message: `Incidências NC mantidas pendentes conforme matriz: ${BR_PENDING_INCIDENCES.join(', ')}.`,
+            message: `Calculada sem CBPM e sem teto, que não estão confirmados (NC: ${BR_PENDING_INCIDENCES.join(', ')}).`,
         });
     }
 

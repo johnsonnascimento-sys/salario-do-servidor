@@ -86,7 +86,10 @@ export function calculateMilitaryAviation(
                 `Ciclo anterior atingiu ${previousHours} h (>= ${minHours} h). Confirme se a cessação decorre de outro fundamento.`,
             );
         }
-        if (input.nextCycleStart && competence >= input.nextCycleStart) {
+        if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(input.nextCycleStart ?? '')) {
+            throw new Error(`${config.label}: na cessação, informe o início do ciclo seguinte (AAAA-MM).`);
+        }
+        if (competence >= input.nextCycleStart!) {
             status = 'ceased';
             notes.push(
                 `Cessada a partir de ${input.nextCycleStart}: ciclo anterior (${previousHours} h) abaixo do mínimo de ${minHours} h. Meses anteriores preservados; insalubridade não é reativada automaticamente sem concessão válida.`,
@@ -94,7 +97,7 @@ export function calculateMilitaryAviation(
         } else {
             status = 'active';
             notes.push(
-                `Últimas competências cobertas antes da cessação${input.nextCycleStart ? ` em ${input.nextCycleStart}` : ''}: ciclo anterior abaixo do mínimo (${previousHours} h < ${minHours} h).`,
+                `Últimas competências cobertas antes da cessação em ${input.nextCycleStart}: ciclo anterior abaixo do mínimo (${previousHours} h < ${minHours} h).`,
             );
         }
     }

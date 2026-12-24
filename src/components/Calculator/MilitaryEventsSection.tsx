@@ -74,7 +74,7 @@ const REMOVED: Record<MilitaryEventId, Partial<MilitaryInputs>> = {
     decimo: { payMode: 'mensal' },
     ferias: { payMode: 'mensal' },
     jornada: { dutyShifts: undefined },
-    delegada: { delegatedActivity: undefined },
+    delegada: { delegatedActivity: undefined, delegatedAgreements: undefined, delegatedMunicipality: undefined, delegatedSourcePayer: undefined },
     representacao: { representations: undefined },
     aulas_pm: { teachingClasses: undefined },
     bancas_pm: { examBoards: undefined },
@@ -157,13 +157,10 @@ export const MilitaryEventsSection: React.FC<Props> = ({
     };
 
     const removeEvent = (event: MilitaryEvent) => {
-        const previous: Partial<MilitaryInputs> = event.id === 'decimo' || event.id === 'ferias'
-            ? { payMode: inputs.payMode }
-            : event.id === 'jornada'
-                ? { dutyShifts: inputs.dutyShifts }
-                : event.id === 'delegada'
-                    ? { delegatedActivity: inputs.delegatedActivity }
-                    : { otherDiscounts: inputs.otherDiscounts };
+        // Desfazer devolve exatamente os campos que a remoção vai limpar.
+        const previous = Object.fromEntries(
+            Object.keys(REMOVED[event.id]).map(key => [key, inputs[key as keyof MilitaryInputs]]),
+        ) as Partial<MilitaryInputs>;
         onChange(REMOVED[event.id]);
         if (editing === event.id) setEditing(null);
         onRemoved?.({ name: event.label, cardId: militaryEventElementId(event.id), restore: () => onChange(previous) });
@@ -183,7 +180,7 @@ export const MilitaryEventsSection: React.FC<Props> = ({
     const eventAmounts = (id: MilitaryEventId): { amount?: { value: number; kind: 'gross' | 'discount' }; net?: number } => {
         if (!calculationReady) return {};
         if (id === 'outros') return { amount: { value: inputs.otherDiscounts ?? 0, kind: 'discount' } };
-        if (id === 'delegada') return { amount: { value: inputs.delegatedActivity ?? 0, kind: 'gross' } };
+        if (id === 'delegada') return { amount: { value: memory?.duty?.delegatedSummary?.totalCredit ?? inputs.delegatedActivity ?? 0, kind: 'gross' } };
         if (id === 'jornada') {
             const label = rules.duty_shift?.label ?? '';
             const val = memory?.duty?.lines.find(line => line.label.startsWith(label))?.credit ?? 0;

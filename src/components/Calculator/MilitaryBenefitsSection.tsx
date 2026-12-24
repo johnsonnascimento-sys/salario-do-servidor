@@ -4,6 +4,7 @@ import type { MilitaryInputs, MilitaryMealShiftCode, MilitaryPayrollRules } from
 import { formatCurrency } from '../../utils/calculations';
 import { toPositiveNumber } from './dynamicPayrollForm.helpers';
 import { MilitaryCard } from './MilitaryCard';
+import { MilitaryShiftRecordsCard } from './MilitaryShiftRecordsCard';
 import { PresetGrossSummary } from './PresetGrossSummary';
 import { styles } from './styles';
 
@@ -197,6 +198,8 @@ export const MilitaryBenefitsSection: React.FC<Props> = ({
                     )}
                 </MilitaryCard>
             )}
+
+            <MilitaryShiftRecordsCard inputs={inputs} onChange={onChange} />
         </div>
     );
 };

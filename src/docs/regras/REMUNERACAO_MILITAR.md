@@ -72,6 +72,12 @@ Fontes: LC nº 1.227/2013, arts. 1º a 4º (art. 3º com a redação da Lei nº 
 - **3D · Bonificação por Resultados — BR (`militaryResultsBonus.ts`):** LC nº 1.245/2014; Decreto nº 70.482/2026 (`exercício 2025`); PUIL 015/TJSP. Cotas de `20/120 UBVs` ou `30/180 UBVs` (sem somar tetos), participação mínima de `2/3` (exceção: licença-saúde policial), exclusões de formação inicial e assessoria com gratificação específica (GRI isolada não prova lotação). Tributável no IRRF, sem SPPREV/reflexos; CBPM e teto mantidos como `NC`.
 - **3E · Diárias de Viagem Nacional (`militaryTravelDailies.ts`):** Decreto nº 48.292/2003. `9 UFESPs` (Coronel a Aspirante) e `7 UFESPs` (Subtenente a Aluno-Oficial 1º CFO), sinalizando `[P]` para novas denominações/Aluno-Soldado. Faixas de destino (`100%/80%/70%/50%` exigindo população ≥ 200 mil e distância ≥ 70 km, ou `0%`), `+25%` apoio ao Governador/Vice, frações de pernoite/sem pernoite/regresso, zeramento legal, agregação mensal (`> 50%` exige autorização prévia, `> 100%` bloqueado), teto de `30` diárias antecipadas e integração ao controle de conflitos por turno (`militaryShiftConflicts.ts`).
 
+## Ressalvas do líquido
+
+Quando uma incidência ou um dado não está confirmado, o valor entra no cálculo e a folha é marcada como **Líquido não definitivo** (`pendingWarnings`), na tela, na memória e nas exportações: bancas e comissões, gratificação municipal, CBPM e teto da BR, premissa de SPPREV não informada, IRRF da Atividade Delegada, horas não informadas, UFESP a conferir, período parcial de representação e turnos sem discriminação.
+
+Outras travas: representação fora do período informado é recusada; GRI apurada pela tabela paga a fração dos décimos (o valor informado já é a parcela incorporada); cessação da compensação orgânica exige o início do ciclo seguinte; limites da BR valem para a soma das cotas do bimestre e do ano; banca e comissão exigem identificador da designação. A Atividade Delegada aceita o IR retido pelo município como desconto informado, sem apurar IRRF na folha estadual.
+
 ## Abate-teto
 
 Fontes: CE/SP, art. 115, XII (subsídio do Governador no Executivo); CF, art. 37, XI e § 11; STF, Tema 639. A matriz fica em `power_config` (`MILITAR_SP`, `abate_teto_rules`) e a ativação em `org_config` da PM (`abate_teto_activation`), **desligada** até a homologação. Desligada, o motor não abate e a tela avisa quando a remuneração do mês passa do teto.

@@ -17,7 +17,10 @@
       "src/components/Calculator/MilitaryCard.tsx",
       "src/components/Calculator/MilitaryAviationCard.tsx",
       "src/components/Calculator/MilitaryEntrega3Editors.tsx",
-      "src/components/Calculator/MilitaryMemorySection.tsx"
+      "src/components/Calculator/MilitaryMemorySection.tsx",
+      "src/components/Calculator/MilitaryFields.tsx",
+      "src/components/Calculator/MilitaryBonusTravelEditors.tsx",
+      "src/components/Calculator/MilitaryShiftRecordsCard.tsx"
     ],
     "entry": "src/pages/Calculator.tsx"
   },
@@ -37,7 +40,9 @@
       "src/services/agency/engine/modules/militaryResultsBonus.ts",
       "src/services/agency/engine/modules/militaryTravelDailies.ts",
       "src/services/agency/engine/modules/militaryEntrega3Orchestrator.ts",
-      "src/services/agency/engine/modules/militaryCeiling.ts"
+      "src/services/agency/engine/modules/militaryCeiling.ts",
+      "src/services/agency/engine/modules/militaryDelegatedActivity.ts",
+      "src/services/agency/engine/modules/militaryPendencies.ts"
     ],
     "entry": "src/services/agency/engine/AgencyCalculationEngine.ts"
   },
@@ -68,6 +73,8 @@
     "tests/pmSpEntrega2.test.ts",
     "scripts/test-pm-sp-entrega2.mjs",
     "tests/pmSpEntrega3.test.ts",
+    "tests/pmSpAuditoria.test.ts",
+    "scripts/test-pm-sp-auditoria.mjs",
     "scripts/test-pm-sp-entrega3.mjs",
     "tests/federalIncomeTaxBaseline.test.ts"
   ]

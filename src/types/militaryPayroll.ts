@@ -115,6 +115,8 @@ export interface MilitaryDelegatedAgreementInput {
     monthlyHours?: number;
     localRuleExtendedConfirmed?: boolean;
     capitalHours?: MilitaryDelegatedCapitalHours;
+    /** IR já retido pelo município, informado pelo usuário. */
+    withheldIncomeTax?: number;
 }
 
 export type MilitaryShiftRecordKind =
@@ -356,6 +358,8 @@ export interface MilitaryShiftConflictMemory {
 }
 
 export interface MilitaryExtraDuty {
+    pending?: string[];
+    withheldIncomeTax?: number;
     lines: { label: string; credit: number; benefit?: boolean }[];
     notes: string[];
     sources: { label: string; source: string }[];
@@ -429,4 +433,6 @@ export interface MilitaryPayrollMemory {
         source: string;
     };
     entrega3?: MilitaryEntrega3Memory;
+    /** Ressalvas que impedem tratar o líquido como definitivo. */
+    pendingWarnings?: string[];
 }
