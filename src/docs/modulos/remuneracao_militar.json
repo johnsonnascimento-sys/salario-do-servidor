@@ -3,7 +3,16 @@
   "presets": [],
   "steps": [],
   "card": {
-    "files": ["src/components/Calculator/MilitaryCalculator.tsx", "src/components/Calculator/MilitaryStepFields.tsx", "src/components/Calculator/MilitaryEventsSection.tsx", "src/components/Calculator/MilitaryCard.tsx", "src/components/Calculator/MilitaryMemorySection.tsx"],
+    "files": [
+      "src/components/Calculator/MilitaryCalculator.tsx",
+      "src/components/Calculator/MilitaryStepFields.tsx",
+      "src/components/Calculator/MilitaryBasicSection.tsx",
+      "src/components/Calculator/MilitaryTaxSummaries.tsx",
+      "src/components/Calculator/MilitaryCatalogDialog.tsx",
+      "src/components/Calculator/MilitaryEventsSection.tsx",
+      "src/components/Calculator/MilitaryCard.tsx",
+      "src/components/Calculator/MilitaryMemorySection.tsx"
+    ],
     "entry": "src/pages/Calculator.tsx"
   },
   "engine": {

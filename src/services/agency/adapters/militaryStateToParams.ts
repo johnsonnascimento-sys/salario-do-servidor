@@ -2,6 +2,7 @@ import type { CalculatorState, CourtConfig } from '../../../types';
 import type { MilitaryInputs, MilitaryPayrollRules } from '../../../types/militaryPayroll';
 import { toReferenceMonthIndex } from '../../../utils/referenceDateUtils';
 import { resolveMonth } from '../../config/monthlyRule';
+import { getPeriodData } from '../engine/modules/baseCalculations';
 import { resolveMilitaryReferences } from '../engine/modules/militaryPayroll';
 import type { IAgencyCalculationParams } from '../engine/types';
 
@@ -15,9 +16,10 @@ export interface MilitaryRankGroup {
 export const militaryCompetence = (state: Pick<CalculatorState, 'mesRef' | 'anoRef'>) =>
     `${state.anoRef}-${String(toReferenceMonthIndex(state.mesRef)).padStart(2, '0')}`;
 
-/** Cargos e postos do maior para o menor padrão (o banco não preserva a ordem das chaves). */
-export function militaryRankGroups(config: CourtConfig): MilitaryRankGroup[] {
-    return Object.entries(config.bases?.salario ?? {})
+/** Cargos e postos do maior para o menor padrão na vigência informada. */
+export function militaryRankGroupsForPeriod(config: CourtConfig, periodo?: number): MilitaryRankGroup[] {
+    const salaries = periodo !== undefined ? getPeriodData(periodo, config).salario : (config.bases?.salario ?? {});
+    return Object.entries(salaries)
         .map(([cargo, table]) => ({
             cargo,
             label: config.careerCatalog?.cargoLabels?.[cargo] ?? cargo,
@@ -27,6 +29,11 @@ export function militaryRankGroups(config: CourtConfig): MilitaryRankGroup[] {
         }))
         .filter(group => group.padroes.length)
         .sort((a, b) => b.padroes[0][1] - a.padroes[0][1]);
+}
+
+/** Cargos e postos do maior para o menor padrão (o banco não preserva a ordem das chaves). */
+export function militaryRankGroups(config: CourtConfig): MilitaryRankGroup[] {
+    return militaryRankGroupsForPeriod(config);
 }
 
 /** Meses com tabela de padrões, IR e regras obrigatórias cadastradas, do início da carreira até o ano seguinte. */
@@ -100,5 +107,6 @@ export function mapMilitaryStateToParams(state: CalculatorState, orgSlug: string
         militaryDutyShifts: rules.duty_shift?.excluded_padroes.includes(state.padrao) ? 0 : inputs.dutyShifts ?? 0,
         militaryDelegatedActivity: rules.delegated_activity?.excluded_padroes.includes(state.padrao) ? 0 : inputs.delegatedActivity ?? 0,
         militaryMealShift: inputs.mealShift, militaryMealShifts: inputs.mealShifts,
+        militaryManualRubrics: inputs.manualRubrics ?? [],
     } as unknown as IAgencyCalculationParams;
 }

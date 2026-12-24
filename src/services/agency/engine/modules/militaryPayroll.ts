@@ -1,5 +1,5 @@
 import type { CourtConfig } from '../../../../types';
-import type { MilitaryPayrollMemory, MilitaryPayrollRules } from '../../../../types/militaryPayroll';
+import type { MilitaryManualRubricMemory, MilitaryPayrollMemory, MilitaryPayrollRules } from '../../../../types/militaryPayroll';
 import { hasConfirmedMonthlyIncomeTaxTable } from '../../../config/monthlyIncomeTaxTable';
 import { resolveMonth } from '../../../config/monthlyRule';
 import type { ICalculationResult } from '../../types';
@@ -98,17 +98,51 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
         quinquenios: serviceTime?.amount ?? 0, sextaParte: serviceTime?.sixthAmount ?? 0,
     });
     const abateCents = toCents(ceiling?.amount ?? 0);
+    // Rubricas avulsas militares: créditos somam ao bruto e entram apenas nas bases marcadas; descontos não deduzem tributos.
+    let manualCreditCents = 0;
+    let manualDebitCents = 0;
+    let manualPensionCents = 0;
+    let manualMedicalCents = 0;
+    let manualIrCents = 0;
+    const manualRubricsMemory: MilitaryManualRubricMemory[] = [];
+    for (const entry of params.militaryManualRubrics ?? []) {
+        const value = Number(entry.valor);
+        if (!Number.isFinite(value) || value <= 0) continue;
+        const amountCents = toCents(value);
+        const label = entry.descricao.trim() || (entry.tipo === 'C' ? 'Crédito avulso' : 'Desconto avulso');
+        const isCredit = entry.tipo === 'C';
+        if (isCredit) {
+            manualCreditCents += amountCents;
+            if (entry.incidePrevidencia) manualPensionCents += amountCents;
+            if (entry.incideAssistenciaMedica) manualMedicalCents += amountCents;
+            if (entry.incideIR) manualIrCents += amountCents;
+        } else {
+            manualDebitCents += amountCents;
+        }
+        manualRubricsMemory.push({
+            id: entry.id,
+            tipo: entry.tipo,
+            label,
+            amount: amountCents / 100,
+            incideIR: isCredit && Boolean(entry.incideIR),
+            incidePrevidencia: isCredit && Boolean(entry.incidePrevidencia),
+            incideAssistenciaMedica: isCredit && Boolean(entry.incideAssistenciaMedica),
+        });
+    }
     // Previdência, assistência médica e IRRF incidem sobre o que sobra depois do abate (STF, Tema 639).
     const taxableCents = grossCents - abateCents;
-    const taxable = taxableCents / 100;
-    const pensionCents = toCents(taxable * pensionRule.rate);
-    const medicalCents = medicalOn ? toCents(taxable * medicalRule.rate) : 0;
+    const pensionBase = (taxableCents + manualPensionCents) / 100;
+    const medicalBase = medicalOn ? (taxableCents + manualMedicalCents) / 100 : 0;
+    const irBase = (taxableCents + manualIrCents) / 100;
+    const pensionCents = toCents(pensionBase * pensionRule.rate);
+    const medicalCents = medicalOn ? toCents(medicalBase * medicalRule.rate) : 0;
     const dependents = Math.max(0, params.dependents || 0) * (config.values?.deducao_dep || 0);
-    const tax = calculateCareerIncomeTax(params, taxable, pensionCents / 100 + dependents);
+    const tax = calculateCareerIncomeTax(params, irBase, pensionCents / 100 + dependents);
     const taxCents = toCents(tax.amount);
-    const otherCents = toCents(Math.max(0, params.discounts || 0)) + toCents(Math.max(0, params.otherDeductions || 0));
+    const otherCents = toCents(Math.max(0, params.discounts || 0)) + toCents(Math.max(0, params.otherDeductions || 0)) + manualDebitCents;
     const extra = calculateMilitaryExtraPay(params, rules, {
-        grossCents: taxableCents, fullCents: grossCents, hazardCents, proLaboreCents, pensionRate: pensionRule.rate, dependents,
+        grossCents: taxableCents, fullCents: grossCents, hazardCents, proLaboreCents,
+        pensionRate: pensionRule.rate, pensionSource: pensionRule.source, dependents,
     });
     const extraCredit = (extra?.lines ?? []).reduce((total, line) => total + toCents(line.credit ?? 0), 0);
     const extraDebit = (extra?.lines ?? []).reduce((total, line) => total + toCents(line.debit ?? 0), 0);
@@ -116,19 +150,20 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
     const debitCents = abateCents + pensionCents + medicalCents + taxCents + otherCents + extraDebit;
     const dutyCents = (duty?.lines ?? []).reduce((total, line) => total + toCents(line.credit), 0);
     const benefitCents = (duty?.lines ?? []).reduce((total, line) => total + (line.benefit ? toCents(line.credit) : 0), 0);
-    const creditCents = grossCents + extraCredit + dutyCents;
+    const creditCents = grossCents + manualCreditCents + extraCredit + dutyCents;
 
     const memory: MilitaryPayrollMemory = {
         competence,
         hazardPay: { label: rules.hazard_pay.label, amount: hazardCents / 100, source: hazardRule.source },
-        pension: { label: rules.pension.label, base: taxable, rate: pensionRule.rate, amount: pensionCents / 100, source: pensionRule.source },
-        medicalAssistance: { label: rules.medical_assistance.label, base: medicalOn ? taxable : 0, rate: medicalRule.rate,
+        pension: { label: rules.pension.label, base: pensionBase, rate: pensionRule.rate, amount: pensionCents / 100, source: pensionRule.source },
+        medicalAssistance: { label: rules.medical_assistance.label, base: medicalBase, rate: medicalRule.rate,
             amount: medicalCents / 100, source: medicalRule.source },
         proLabore,
         serviceTime,
         extra,
         duty,
         ceiling,
+        ...(manualRubricsMemory.length ? { manualRubrics: manualRubricsMemory } : {}),
     };
 
     return {
@@ -137,8 +172,10 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
         totalDeductions: debitCents / 100,
         totalBenefits: benefitCents / 100,
         incomeTaxMemory: {
-            mensal: buildIncomeTaxCalculationMemory('mensal', taxable,
+            mensal: buildIncomeTaxCalculationMemory('mensal', irBase,
                 { pss: pensionCents / 100, dependentes: dependents, total: pensionCents / 100 + dependents }, tax),
+            ...(extra?.incomeTax && params.militaryPayMode === 'natalina_2' ? { thirteenth: extra.incomeTax } : {}),
+            ...(extra?.incomeTax && params.militaryPayMode === 'ferias' ? { vacation: extra.incomeTax } : {}),
         },
         breakdown: {
             vencimento: salary,

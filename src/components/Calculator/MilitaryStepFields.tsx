@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { availableMilitaryCompetences, militaryCompetence, militaryFunctions, militaryRankGroups } from '../../services/agency/adapters/militaryStateToParams';
+import { availableMilitaryCompetences, militaryCompetence } from '../../services/agency/adapters/militaryStateToParams';
+import { resolveMilitaryReferences } from '../../services/agency/engine/modules/militaryPayroll';
 import { resolveMonth } from '../../services/config/monthlyRule';
 import type { CalculatorState, CourtConfig } from '../../types';
 import type { MilitaryInputs, MilitaryPayrollRules } from '../../types/militaryPayroll';
@@ -7,9 +8,12 @@ import { formatCurrency } from '../../utils/calculations';
 import { formatRate } from '../../utils/militaryPayslip';
 import { CompetenceCeiling } from './CompetenceCeiling';
 import { toPositiveNumber } from './dynamicPayrollForm.helpers';
+import { HelpContentLinks } from './HelpContentLinks';
+import { MilitaryBasicSection } from './MilitaryBasicSection';
 import { MilitaryCard } from './MilitaryCard';
-import { MilitaryEventsSection } from './MilitaryEventsSection';
+import { MilitaryEventsSection, type MilitaryRemovedNotice } from './MilitaryEventsSection';
 import { MILITARY_STEP } from './militarySections';
+import { MilitaryIncomeTaxSummaryDetails, MilitaryPensionSummaryDetails } from './MilitaryTaxSummaries';
 import { ObservationsSection } from './ObservationsSection';
 import { PresetGrossSummary } from './PresetGrossSummary';
 import { styles } from './styles';
@@ -19,16 +23,22 @@ interface Props {
     courtConfig: CourtConfig;
     state: CalculatorState;
     calculationReady: boolean;
+    calculationError?: string | null;
+    ceiling?: { amount: number; subcapLabel?: string };
+    aboveCeiling?: boolean;
     update: (field: keyof CalculatorState, value: any) => void;
     updateMany: (patch: Partial<CalculatorState>) => void;
+    onRemoved?: (notice: MilitaryRemovedNotice) => void;
 }
 
 const MONTHS = ['JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO', 'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'];
 const stepperClass = 'min-h-11 min-w-11 rounded-xl border border-neutral-300 bg-white text-h4 font-bold text-brand-ink transition-colors hover:border-brand-blue/50 hover:bg-brand-blue/5 hover:text-brand-blue disabled:opacity-40 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:border-brand-sky/50 dark:hover:text-brand-sky';
+const isOfficialLink = (source?: string): source is string => Boolean(source && /^https:\/\//i.test(source));
+const formatScheduleDate = (date: string) => date.split('-').reverse().join('/');
 
 /** Campos de cada etapa da folha militar; limites, rótulos e normas vêm da configuração. */
 export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
-    const { step, courtConfig, state, calculationReady, update, updateMany } = props;
+    const { step, courtConfig, state, calculationReady, calculationError, ceiling, aboveCeiling, update, updateMany, onRemoved } = props;
     const rules: MilitaryPayrollRules = courtConfig.militaryPayroll!;
     const inputs = state.military!;
     const memory = calculationReady ? state.militaryMemory : undefined;
@@ -47,7 +57,6 @@ export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
     switch (step) {
         case MILITARY_STEP.competence: {
             const monthsOf = (year: number) => competences.filter(item => item.startsWith(`${year}-`)).map(item => Number(item.slice(5)));
-            // Uma competência salva fora da cobertura atual continua visível para a pessoa trocar.
             const years = [...new Set([...competences.map(item => Number(item.slice(0, 4))), state.anoRef])].sort((a, b) => a - b);
             const months = [...new Set([...monthsOf(state.anoRef), month])].filter(item => item > 0).sort((a, b) => a - b);
             const changeYear = (year: number) => {
@@ -56,9 +65,25 @@ export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
                     : options.reduce((best, item) => Math.abs(item - month) < Math.abs(best - month) ? item : best);
                 updateMany({ anoRef: year, mesRef: MONTHS[next - 1] });
             };
+            const { periodo } = resolveMilitaryReferences(courtConfig, competence);
+            const scheduleEntry = (courtConfig.adjustment_schedule ?? []).find(entry => entry.period === periodo);
+            const normativeSource = isOfficialLink(scheduleEntry?.status_source) ? scheduleEntry.status_source : undefined;
+            const competenceLabel = `${String(month).padStart(2, '0')}/${state.anoRef}`;
+            const competenceHelp = (
+                <div className="space-y-2" aria-live="polite">
+                    <p><strong>Enquadramento normativo de {competenceLabel}</strong></p>
+                    <p>
+                        A simulação usa a tabela de padrões da carreira para esta competência
+                        {scheduleEntry?.label ? ` (${scheduleEntry.label})` : ''}
+                        {scheduleEntry?.date ? `, com referência em ${formatScheduleDate(scheduleEntry.date)}` : ''}.
+                        {normativeSource && <> <a className="underline" href={normativeSource} target="_blank" rel="noreferrer">Fonte da tabela aplicada</a>.</>}
+                    </p>
+                    <p>Só aparecem os meses com tabela de padrões, Imposto de Renda e regras obrigatórias cadastradas.</p>
+                    <HelpContentLinks guides={['imposto-de-renda-servidor-publico']} tables={['irrf']} />
+                </div>
+            );
             return (
-                <MilitaryCard id="competencia" title="Competência do holerite"
-                    help="A competência é o mês da folha. Ela define a tabela de padrões, as regras da carreira e a tabela do Imposto de Renda. Só aparecem os meses com todas as regras cadastradas.">
+                <MilitaryCard id="competencia" title="Competência do holerite" help={competenceHelp}>
                     <div>
                         <div className="flex max-w-md gap-2.5">
                             <select aria-label="Mês da folha" className={`${styles.input} min-w-0 flex-1`} value={MONTHS[month - 1]}
@@ -80,26 +105,15 @@ export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
         }
         case MILITARY_STEP.basic:
             return (
-                <MilitaryCard id="dados-principais" title="Dados principais"
-                    help="O posto ou a graduação define o padrão de vencimento. A lista vai do maior para o menor padrão.">
-                    <label className="block">
-                        <span className={styles.label}>Posto ou graduação</span>
-                        <select className={styles.input} value={`${state.cargo}|${state.padrao}`} onChange={event => {
-                            const [cargo, padrao] = event.target.value.split('|');
-                            updateMany({ cargo, padrao });
-                        }}>
-                            {militaryRankGroups(courtConfig).map(group => (
-                                <optgroup key={group.cargo} label={group.label}>
-                                    {group.padroes.map(([name]) => <option key={name} value={`${group.cargo}|${name}`}>{name}</option>)}
-                                </optgroup>
-                            ))}
-                        </select>
-                    </label>
-                    {memory && <PresetGrossSummary compact lines={[
-                        { label: state.remunerationModel?.baseLabel ?? 'Padrão', value: state.vencimento, isDiscount: false },
-                        { label: state.remunerationModel?.gratificationLabel ?? 'Gratificação', value: state.gaj, isDiscount: false },
-                    ]} />}
-                </MilitaryCard>
+                <MilitaryBasicSection
+                    courtConfig={courtConfig}
+                    rules={rules}
+                    state={state}
+                    competence={competence}
+                    calculationReady={calculationReady}
+                    onChangeInputs={setInputs}
+                    updateMany={updateMany}
+                />
             );
         case MILITARY_STEP.personalAdvantages: {
             const service = rules.service_time;
@@ -126,8 +140,10 @@ export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
         }
         case MILITARY_STEP.benefits: {
             const meal = resolveMonth(rules.meal_allowance?.versions, competence);
+            const unitValue = resolveMonth(rules.reference_unit?.versions, competence)?.value;
             const shift = meal?.shifts.find(item => item.code === inputs.mealShift) ?? meal?.shifts[0];
             if (!meal || !shift) return text('Não há diária de alimentação cadastrada para esta competência.');
+            const mealLine = memory?.duty?.lines.find(line => line.benefit);
             return (
                 <MilitaryCard id="diaria-alimentacao" title={rules.meal_allowance!.label} source={meal.source}
                     help="Informe a duração do turno e quantos turnos deram direito à diária. O valor soma ao líquido e não entra em nenhuma base de desconto.">
@@ -135,7 +151,11 @@ export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
                         <label className="block">
                             <span className={styles.label}>Duração do turno</span>
                             <select className={styles.input} value={shift.code} onChange={event => setInputs({ mealShift: event.target.value, mealShifts: 0 })}>
-                                {meal.shifts.map(item => <option key={item.code} value={item.code}>{item.label}</option>)}
+                                {meal.shifts.map(item => (
+                                    <option key={item.code} value={item.code}>
+                                        {item.label}{unitValue ? ` (${formatCurrency(Math.round(unitValue * item.units * 100) / 100)}/turno)` : ''}
+                                    </option>
+                                ))}
                             </select>
                         </label>
                         <label className="block">
@@ -144,78 +164,116 @@ export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
                                 onChange={event => setInputs({ mealShift: shift.code, mealShifts: Math.min(shift.max_shifts, Math.floor(toPositiveNumber(event.target.value))) })} />
                         </label>
                     </div>
+                    {mealLine && (
+                        <PresetGrossSummary compact lines={[{ label: mealLine.label, value: mealLine.credit, isDiscount: false }]} />
+                    )}
                 </MilitaryCard>
             );
         }
-        case MILITARY_STEP.specialCompensation: {
-            const functions = militaryFunctions(rules, state.cargo, competence);
+        case MILITARY_STEP.specialCompensation:
             return (
-                <>
-                    <MilitaryCard id="insalubridade" title={rules.hazard_pay.label} source={resolveMonth(rules.hazard_pay.versions, competence)?.source}
-                        help="Adicional em valor fixo, igual para todos os postos. Desmarque se ele não aparece no seu holerite.">
-                        {check('Recebo o adicional', inputs.hazardPay, hazardPay => setInputs({ hazardPay }))}
-                        {memory && memory.hazardPay.amount > 0 && text(`Valor na competência: ${formatCurrency(memory.hazardPay.amount)}.`)}
-                    </MilitaryCard>
-                    {rules.pro_labore && (
-                        <MilitaryCard id="pro-labore" title={rules.pro_labore.label} source={resolveMonth(rules.pro_labore.versions, competence)?.source}
-                            help="Gratificação de quem exerce função de direção ou comando. É um percentual do padrão e só vale para os postos previstos na lei.">
-                            {functions.length > 0 ? (
-                                <label className="block">
-                                    <span className={styles.label}>Função de direção ou comando</span>
-                                    <select className={styles.input} value={functions.some(item => item.code === inputs.functionCode) ? inputs.functionCode : ''}
-                                        onChange={event => setInputs({ functionCode: event.target.value })}>
-                                        <option value="">Sem pro labore</option>
-                                        {functions.map(item => <option key={item.code} value={item.code}>{item.label} ({formatRate(item.rate)})</option>)}
-                                    </select>
-                                </label>
-                            ) : text('Não há função de direção ou comando para o posto informado.')}
-                        </MilitaryCard>
+                <MilitaryCard id="insalubridade" title={rules.hazard_pay.label} source={resolveMonth(rules.hazard_pay.versions, competence)?.source}
+                    help="Adicional em valor fixo, igual para todos os postos. Desmarque se ele não aparece no seu holerite.">
+                    {check('Recebo o adicional', inputs.hazardPay, hazardPay => setInputs({ hazardPay }))}
+                    {memory && (
+                        <PresetGrossSummary compact lines={[{ label: rules.hazard_pay.label, value: memory.hazardPay.amount, isDiscount: false }]} />
                     )}
-                </>
+                </MilitaryCard>
             );
-        }
         case MILITARY_STEP.pension:
             return (
-                <>
+                <div className="space-y-4">
                     <MilitaryCard id="previdencia-militar" title={rules.pension.label} source={resolveMonth(rules.pension.versions, competence)?.source}
                         help="Contribuição de alíquota única, sem teto, calculada sobre a remuneração do mês. Ela reduz a base do Imposto de Renda.">
-                        {text(memory ? `${formatRate(memory.pension.rate)} sobre ${formatCurrency(memory.pension.base)}: ${formatCurrency(memory.pension.amount)}.`
-                            : 'O desconto aparece quando o cálculo termina.')}
+                        {memory ? (
+                            <dl className="space-y-1 text-body-sm text-neutral-700 dark:text-neutral-200">
+                                <div className="flex flex-wrap justify-between gap-2">
+                                    <dt>Alíquota</dt>
+                                    <dd className="font-mono font-semibold tabular-nums">{formatRate(memory.pension.rate)}</dd>
+                                </div>
+                                <div className="flex flex-wrap justify-between gap-2">
+                                    <dt>Base de cálculo</dt>
+                                    <dd className="font-mono font-semibold tabular-nums">{formatCurrency(memory.pension.base)}</dd>
+                                </div>
+                                <div className="flex flex-wrap justify-between gap-2 font-bold text-brand-ink dark:text-white">
+                                    <dt>Desconto mensal</dt>
+                                    <dd className="font-mono tabular-nums text-error-600 dark:text-error-400">{formatCurrency(memory.pension.amount)}</dd>
+                                </div>
+                            </dl>
+                        ) : text('O desconto aparece quando o cálculo termina.')}
                     </MilitaryCard>
                     <MilitaryCard id="assistencia-medica" title={rules.medical_assistance.label} source={resolveMonth(rules.medical_assistance.versions, competence)?.source}
                         help="Desconto para a assistência médica. Ele não reduz a base do Imposto de Renda.">
                         {check('Tenho este desconto no holerite', inputs.medicalAssistance, medicalAssistance => setInputs({ medicalAssistance }))}
-                        {memory && memory.medicalAssistance.amount > 0 && text(`${formatRate(memory.medicalAssistance.rate)} sobre ${formatCurrency(memory.medicalAssistance.base)}: ${formatCurrency(memory.medicalAssistance.amount)}.`)}
+                        {memory && memory.medicalAssistance.amount > 0 && (
+                            <dl className="space-y-1 text-body-sm text-neutral-700 dark:text-neutral-200">
+                                <div className="flex flex-wrap justify-between gap-2">
+                                    <dt>Alíquota</dt>
+                                    <dd className="font-mono font-semibold tabular-nums">{formatRate(memory.medicalAssistance.rate)}</dd>
+                                </div>
+                                <div className="flex flex-wrap justify-between gap-2 font-bold text-brand-ink dark:text-white">
+                                    <dt>Desconto mensal</dt>
+                                    <dd className="font-mono tabular-nums text-error-600 dark:text-error-400">{formatCurrency(memory.medicalAssistance.amount)}</dd>
+                                </div>
+                            </dl>
+                        )}
                     </MilitaryCard>
-                </>
+                    <MilitaryPensionSummaryDetails state={state} calculationReady={calculationReady} calculationError={calculationError} />
+                </div>
             );
         case MILITARY_STEP.incomeTax: {
-            const tax = calculationReady ? state.incomeTaxMemory?.mensal : undefined;
             const setDependents = (value: number) => update('dependentes', Math.max(0, Math.floor(value)));
+            const dependentDeduction = state.dependentes * (courtConfig.values?.deducao_dep ?? 0);
+            const taxHelp = (
+                <div className="space-y-2">
+                    <p>Informe a quantidade de dependentes legais cadastrados para fins de Imposto de Renda Retido na Fonte (IRRF). A dedução mensal segue a tabela vigente na competência selecionada.</p>
+                    <p>A partir de janeiro de 2026, aplica-se automaticamente o redutor mensal instituído pela <strong>Lei nº 15.270/2025</strong> (art. 3º-A da Lei nº 9.250/1995), conforme a tabela configurada para a competência.</p>
+                    <p className="space-x-1">
+                        <strong>Fundamentos legais</strong>{' '}
+                        <a className="underline" href="https://www.planalto.gov.br/ccivil_03/leis/l9250.htm" target="_blank" rel="noreferrer">Lei nº 9.250/1995, arts. 4º, III, e 35</a>{' · '}
+                        <a className="underline" href="https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2025/Lei/L15270.htm" target="_blank" rel="noreferrer">Lei nº 15.270/2025</a>{' · '}
+                        <a className="underline" href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/decreto/d9580.htm" target="_blank" rel="noreferrer">Decreto nº 9.580/2018</a>
+                    </p>
+                    <HelpContentLinks guides={['imposto-de-renda-servidor-publico']} tables={['irrf']} />
+                </div>
+            );
             return (
-                <MilitaryCard id="dependentes-ir" title="Dependentes para IR"
-                    help="Informe quantos dependentes estão cadastrados para o Imposto de Renda. A dedução mensal segue a tabela da competência.">
-                    <div className="max-w-xs">
-                        <label htmlFor="military-dependents" className={styles.label}>Dependentes (IR)</label>
-                        <div className="flex items-stretch gap-2">
-                            <button type="button" aria-label="Remover dependente" disabled={state.dependentes <= 0} onClick={() => setDependents(state.dependentes - 1)} className={stepperClass}>−</button>
-                            <input id="military-dependents" type="number" min={0} step={1} className={`${styles.input} text-center font-mono font-semibold tabular-nums`}
-                                value={state.dependentes} onChange={event => setDependents(toPositiveNumber(event.target.value))} />
-                            <button type="button" aria-label="Adicionar dependente" onClick={() => setDependents(state.dependentes + 1)} className={stepperClass}>+</button>
+                <div className="space-y-4">
+                    <MilitaryCard id="dependentes-ir" title="Dependentes para IR" help={taxHelp}>
+                        <div className="max-w-xs">
+                            <label htmlFor="military-dependents" className={styles.label}>Dependentes (IR)</label>
+                            <div className="flex items-stretch gap-2">
+                                <button type="button" aria-label="Remover dependente" disabled={state.dependentes <= 0} onClick={() => setDependents(state.dependentes - 1)} className={stepperClass}>−</button>
+                                <input id="military-dependents" type="number" min={0} step={1} className={`${styles.input} text-center font-mono font-semibold tabular-nums`}
+                                    value={state.dependentes} onChange={event => setDependents(toPositiveNumber(event.target.value))} />
+                                <button type="button" aria-label="Adicionar dependente" onClick={() => setDependents(state.dependentes + 1)} className={stepperClass}>+</button>
+                            </div>
                         </div>
-                    </div>
-                    {tax && <PresetGrossSummary compact lines={[
-                        { label: 'Abatimento mensal dos dependentes (IR)', value: tax.deducoes.dependentes ?? 0, isDiscount: false },
-                        { label: 'Base de cálculo do mês', value: tax.baseCalculo, isDiscount: false },
-                        { label: 'IRRF do mês', value: tax.impostoRetido, isDiscount: true },
-                    ]} />}
-                </MilitaryCard>
+                        <div className="pt-1">
+                            <PresetGrossSummary compact lines={[
+                                { label: 'Abatimento mensal dos dependentes (IR)', value: dependentDeduction, isDiscount: false },
+                            ]} />
+                        </div>
+                    </MilitaryCard>
+                    <MilitaryIncomeTaxSummaryDetails state={state} calculationReady={calculationReady} calculationError={calculationError} />
+                </div>
             );
         }
         case MILITARY_STEP.credits:
         case MILITARY_STEP.discounts:
-            return <MilitaryEventsSection key={step} type={step === MILITARY_STEP.credits ? 'C' : 'D'} rules={rules} state={state}
-                calculationReady={calculationReady} onChange={setInputs} />;
+            return (
+                <MilitaryEventsSection
+                    key={step}
+                    type={step === MILITARY_STEP.credits ? 'C' : 'D'}
+                    rules={rules}
+                    state={state}
+                    calculationReady={calculationReady}
+                    ceiling={ceiling}
+                    aboveCeiling={aboveCeiling}
+                    onChange={setInputs}
+                    onRemoved={onRemoved}
+                />
+            );
         case MILITARY_STEP.notes:
             return <ObservationsSection state={state} update={update} styles={styles} />;
         default:
