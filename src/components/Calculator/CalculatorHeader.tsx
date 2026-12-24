@@ -10,6 +10,8 @@ import logo from '../../assets/logo.png';
 const SITE_LINKS = [
     { to: '/beta-access', label: 'Início' },
     { to: '/beta-access#simulators', label: 'Simuladores' },
+    { to: '/comparar', label: 'Comparar' },
+    { to: '/guias', label: 'Guias' },
     { to: '/quem-somos', label: 'Quem Somos' },
     { to: '/acesso', label: 'Minha Área' },
     { to: '/apoiar', label: 'Apoiar' }

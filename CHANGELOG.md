@@ -1,3 +1,7 @@
+## Menu da calculadora — 24/12/2026
+
+- O menu do cabeçalho do simulador passa a exibir **Comparar** e **Guias**, como o menu das demais páginas.
+
 ## Parcelas de 2027 e 2028 do MPU tratadas como certas — 24/12/2026
 
 - **Decisão:** após a rejeição do Veto nº 17/2026 (17/12/2026), as parcelas de 8% de 07/2027 e 07/2028 (Lei nº 15.373/2026, art. 1º, II e III) são aplicadas como certas, sem o aviso de "aguardando promulgação". A publicação da promulgação não está cadastrada; a ficha do veto em `/admin/normas` registra isso. O PJU já estava assim.
