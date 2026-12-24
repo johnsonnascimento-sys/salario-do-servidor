@@ -58,6 +58,17 @@ export interface MilitaryPayrollRules {
 /** O que calcular junto com o mês. */
 export type MilitaryPayMode = 'mensal' | 'natalina_1' | 'natalina_2' | 'ferias';
 
+/** Apuração do abate-teto mensal. */
+export interface MilitaryCeiling {
+    label: string;
+    limit: number;
+    base: number;
+    amount: number;
+    /** Fundamentos das parcelas que ficaram fora da soma. */
+    excluded: string[];
+    source: string;
+}
+
 export interface MilitaryExtraDuty {
     lines: { label: string; credit: number; benefit?: boolean }[];
     notes: string[];
@@ -78,6 +89,7 @@ export interface MilitaryPayrollMemory {
     medicalAssistance: { label: string; base: number; rate: number; amount: number; source: string };
     extra?: MilitaryExtraPay;
     duty?: MilitaryExtraDuty;
+    ceiling?: MilitaryCeiling;
     proLabore?: { label: string; functionLabel: string; rate: number; amount: number; source: string };
     serviceTime?: {
         label: string; periods: number; rate: number; base: number; amount: number; hazardInBase: boolean;

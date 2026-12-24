@@ -14,6 +14,9 @@ Object.assign(power.military_payroll_rules, JSON.parse(read('supabase/migrations
   .match(/\$json\$([\s\S]*?)\$json\$::jsonb/)[1]));
 Object.assign(power.military_payroll_rules, JSON.parse(read('supabase/migrations/20261224180000_pm_sp_extra_duty.sql')
   .match(/\$json\$([\s\S]*?)\$json\$::jsonb/)[1]));
+const ceilingSql = read('supabase/migrations/20261224190000_pm_sp_abate_teto.sql');
+const ceilingRules = JSON.parse(ceilingSql.match(/\$rules\$([\s\S]*?)\$rules\$/)[1]);
+const ceilingActivation = JSON.parse(ceilingSql.match(/\$activation\$([\s\S]*?)\$activation\$/)[1]);
 const sheet = JSON.parse(read('supabase/catalogs/estadual/pm-sp.json'));
 
 // Aluno-Soldado em 12/2026 confere com o simulador de referência; os demais saem de cálculo independente
@@ -179,6 +182,35 @@ try {
   await assert.rejects(calculate('Cabo', { militaryDutyShifts: 11 }), /até 10/);
   await assert.rejects(calculate('Cabo', { militaryMealShift: '18-24', militaryMealShifts: 11 }), /limite mensal/);
   console.log('PM-SP: DEJEM, Atividade Delegada e diária conferidas.');
+  // Abate-teto: desligado na migration; o ensaio liga a ativação só para conferir a conta.
+  const withCeiling = enabled => {
+    const config = mapEffectiveConfigToCourtConfig({
+      ...power, org_slug: sheet.org_slug, org_name: sheet.org_name, power_name: sheet.power_name,
+      ir_deduction: { '2026': ir }, dependent_deduction: 189.59, constitutional_ceiling_reference: federal,
+      abate_teto_rules: ceilingRules,
+      abate_teto_activation: { versions: ceilingActivation.versions.map(version => ({ ...version, enabled })) },
+    });
+    return (padrao, extra = {}) => calculate(padrao, { agencyConfig: config, ...extra });
+  };
+  assert.deepEqual(ceilingActivation.versions.map(version => version.enabled), [false]);
+  const top = { militaryFunction: 'casa_militar', militaryServicePeriods: 9 };
+  const off = await withCeiling(false)('Comandante-Geral', top);
+  assert.equal(off.breakdown.abateTeto, 0);
+  assert.equal(off.breakdown.militaryPayrollMemory.ceiling, undefined);
+  const on = await withCeiling(true)('Comandante-Geral', top);
+  const excess = Math.round((on.totalGross - 36301.53) * 100) / 100;
+  assert.ok(excess > 0);
+  assert.equal(on.breakdown.abateTeto, excess);
+  assert.equal(on.totalGross, off.totalGross);
+  assert.equal(on.breakdown.pss, 3811.66);
+  assert.equal(on.breakdown.cbpm, 726.03);
+  assert.ok(on.netSalary < off.netSalary);
+  // Extras indenizatórios não entram na soma; 13º é apurado à parte, também limitado ao teto.
+  const extras = await withCeiling(true)('Comandante-Geral', { ...top, militaryDutyShifts: 10, militaryPayMode: 'natalina_2' });
+  assert.equal(extras.breakdown.abateTeto, excess);
+  assert.equal(extras.breakdown.militaryPayrollMemory.extra.lines[0].credit, 36301.53);
+  assert.equal((await withCeiling(true)('Cabo')).breakdown.abateTeto, 0);
+  console.log('PM-SP: abate-teto conferido com a ativação ligada só no ensaio.');
   console.log('PM-SP: padrões, subteto, folha dos 19 postos, tempo de serviço e pro labore conferidos.');
 } finally {
   await server.close();

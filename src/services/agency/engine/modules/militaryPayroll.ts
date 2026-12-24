@@ -5,6 +5,7 @@ import { resolveMonth } from '../../../config/monthlyRule';
 import type { ICalculationResult } from '../../types';
 import { buildIncomeTaxCalculationMemory, calculateCareerIncomeTax } from '../payrollIncomeTax';
 import type { IAgencyCalculationParams } from '../types';
+import { calculateMilitaryCeiling } from './militaryCeiling';
 import { calculateMilitaryExtraDuty } from './militaryExtraDuty';
 import { calculateMilitaryExtraPay, requireRule } from './militaryExtraPay';
 import { getPeriodData, resolveSecondaryGratificationForParams } from './baseCalculations';
@@ -92,19 +93,27 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
     const grossCents = fixedCents + hazardCents + toCents(serviceTime?.amount ?? 0) + toCents(serviceTime?.sixthAmount ?? 0);
     const gross = grossCents / 100;
 
-    const pensionCents = toCents(gross * pensionRule.rate);
-    const medicalCents = medicalOn ? toCents(gross * medicalRule.rate) : 0;
+    const ceiling = calculateMilitaryCeiling(config, competence, {
+        vencimento: salary, gaj: gratification.amount, proLabore: proLabore?.amount ?? 0, insalubridade: hazardCents / 100,
+        quinquenios: serviceTime?.amount ?? 0, sextaParte: serviceTime?.sixthAmount ?? 0,
+    });
+    const abateCents = toCents(ceiling?.amount ?? 0);
+    // Previdência, assistência médica e IRRF incidem sobre o que sobra depois do abate (STF, Tema 639).
+    const taxableCents = grossCents - abateCents;
+    const taxable = taxableCents / 100;
+    const pensionCents = toCents(taxable * pensionRule.rate);
+    const medicalCents = medicalOn ? toCents(taxable * medicalRule.rate) : 0;
     const dependents = Math.max(0, params.dependents || 0) * (config.values?.deducao_dep || 0);
-    const tax = calculateCareerIncomeTax(params, gross, pensionCents / 100 + dependents);
+    const tax = calculateCareerIncomeTax(params, taxable, pensionCents / 100 + dependents);
     const taxCents = toCents(tax.amount);
     const otherCents = toCents(Math.max(0, params.discounts || 0)) + toCents(Math.max(0, params.otherDeductions || 0));
     const extra = calculateMilitaryExtraPay(params, rules, {
-        grossCents, hazardCents, proLaboreCents, pensionRate: pensionRule.rate, dependents,
+        grossCents: taxableCents, fullCents: grossCents, hazardCents, proLaboreCents, pensionRate: pensionRule.rate, dependents,
     });
     const extraCredit = (extra?.lines ?? []).reduce((total, line) => total + toCents(line.credit ?? 0), 0);
     const extraDebit = (extra?.lines ?? []).reduce((total, line) => total + toCents(line.debit ?? 0), 0);
-    const debitCents = pensionCents + medicalCents + taxCents + otherCents + extraDebit;
     const duty = calculateMilitaryExtraDuty(params, rules);
+    const debitCents = abateCents + pensionCents + medicalCents + taxCents + otherCents + extraDebit;
     const dutyCents = (duty?.lines ?? []).reduce((total, line) => total + toCents(line.credit), 0);
     const benefitCents = (duty?.lines ?? []).reduce((total, line) => total + (line.benefit ? toCents(line.credit) : 0), 0);
     const creditCents = grossCents + extraCredit + dutyCents;
@@ -112,13 +121,14 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
     const memory: MilitaryPayrollMemory = {
         competence,
         hazardPay: { label: rules.hazard_pay.label, amount: hazardCents / 100, source: hazardRule.source },
-        pension: { label: rules.pension.label, base: gross, rate: pensionRule.rate, amount: pensionCents / 100, source: pensionRule.source },
-        medicalAssistance: { label: rules.medical_assistance.label, base: medicalOn ? gross : 0, rate: medicalRule.rate,
+        pension: { label: rules.pension.label, base: taxable, rate: pensionRule.rate, amount: pensionCents / 100, source: pensionRule.source },
+        medicalAssistance: { label: rules.medical_assistance.label, base: medicalOn ? taxable : 0, rate: medicalRule.rate,
             amount: medicalCents / 100, source: medicalRule.source },
         proLabore,
         serviceTime,
         extra,
         duty,
+        ceiling,
     };
 
     return {
@@ -127,7 +137,7 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
         totalDeductions: debitCents / 100,
         totalBenefits: benefitCents / 100,
         incomeTaxMemory: {
-            mensal: buildIncomeTaxCalculationMemory('mensal', gross,
+            mensal: buildIncomeTaxCalculationMemory('mensal', taxable,
                 { pss: pensionCents / 100, dependentes: dependents, total: pensionCents / 100 + dependents }, tax),
         },
         breakdown: {
@@ -140,6 +150,7 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
             proLabore: proLabore?.amount ?? 0,
             quinquenios: serviceTime?.amount ?? 0,
             sextaParte: serviceTime?.sixthAmount ?? 0,
+            abateTeto: abateCents / 100,
             pss: pensionCents / 100,
             cbpm: medicalCents / 100,
             irrf: taxCents / 100,

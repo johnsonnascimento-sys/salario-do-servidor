@@ -12,7 +12,9 @@ export function requireRule<T extends MilitaryRuleVersion>(versions: T[] | undef
 }
 
 export interface MilitaryExtraPayBase {
+    /** Remuneração do mês, já limitada ao teto quando o abate está ativo. */
     grossCents: number;
+    fullCents: number;
     hazardCents: number;
     proLaboreCents: number;
     pensionRate: number;
@@ -44,9 +46,10 @@ export function calculateMilitaryExtraPay(params: IAgencyCalculationParams, rule
 
     if (!rules.thirteenth) throw new Error('13º salário não disponível para esta folha.');
     const rule = requireRule(rules.thirteenth.versions, competence, rules.thirteenth.label);
-    const advanceBaseCents = base.grossCents
+    // As exclusões saem da remuneração cheia; o resultado não passa do 13º limitado ao teto.
+    const advanceBaseCents = Math.min(base.grossCents, base.fullCents
         - (rule.advance_excludes_hazard ? base.hazardCents : 0)
-        - (rule.advance_excludes_pro_labore ? base.proLaboreCents : 0);
+        - (rule.advance_excludes_pro_labore ? base.proLaboreCents : 0));
     // Em centavos inteiros: meio centavo sobe, sem erro de ponto flutuante.
     const advanceCents = Math.round(advanceBaseCents * rule.advance_rate);
     const advancePensionCents = toCents(advanceCents / 100 * base.pensionRate);

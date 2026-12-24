@@ -51,11 +51,23 @@ Fontes: LC nº 1.227/2013, arts. 1º a 3º (art. 3º com a redação da Lei nº 
 
 UFESP: R$ 38,42 em 2026 (Comunicado DICAR nº 88/2025) e R$ 40,07 em 2027 (**A conferir**). Antes de 2026 não há valor cadastrado e o cálculo com DEJEM ou diária é recusado. A incidência sobre a DEJEM aguarda novo julgamento no TJ-SP. A falta de descontos na Atividade Delegada não foi verificada em norma. Coeficiente das praças especiais e exclusão do Aluno-Soldado: **A conferir**. Turno de DEJEM não gera diária (art. 4º da LC nº 1.227); o simulador avisa, mas não cruza os turnos.
 
+## Abate-teto
+
+Fontes: CE/SP, art. 115, XII (subsídio do Governador no Executivo); CF, art. 37, XI e § 11; STF, Tema 639. A matriz fica em `power_config` (`MILITAR_SP`, `abate_teto_rules`) e a ativação em `org_config` da PM (`abate_teto_activation`), **desligada** até a homologação. Desligada, o motor não abate e a tela avisa quando a remuneração do mês passa do teto.
+
+| Enquadramento | Parcelas |
+| --- | --- |
+| Soma mensal | Padrão, RETP, pro labore, insalubridade, quinquênio e sexta-parte |
+| Fora da soma | DEJEM, Atividade Delegada e diária de alimentação (**A conferir**) |
+| À parte | 13º e 1/3 de férias, limitados ao teto (**A conferir**) |
+
+Ativada, o excesso sai antes de previdência, CBPM e IRRF. A diferença entre a remuneração e o abate é a base do 13º e do terço.
+
 ## Vigência e limites
 
 Cada regra é resolvida pela competência; sem vigência que cubra o mês, o cálculo é recusado. As vigências começam em 07/2025 e o IRRF depende da tabela global cadastrada para o mês.
 
-Rubricas manuais, 13º e férias ainda não são calculados e são recusados. O abate-teto fica para a etapa seguinte.
+Rubricas manuais, 13º e férias ainda não são calculados e são recusados.
 
 ## A conferir
 
