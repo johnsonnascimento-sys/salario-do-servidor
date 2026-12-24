@@ -1,22 +1,29 @@
 # Plano: Polícia Militar do Estado de São Paulo (PM-SP)
 
-Data: 24/12/2026. Estado: planejamento, sem código alterado. Regras comuns em [PROJECT_RULES.md](../../PROJECT_RULES.md).
+Data: 24/12/2026. Estado: etapa 0 em andamento; falta o holerite real e fechar a seção 6. Regras comuns em [PROJECT_RULES.md](../../PROJECT_RULES.md).
 
 ## 1. Fontes
 
 Os valores vêm de texto oficial. O [simuladorcontracheque.com.br/pm-sp](https://simuladorcontracheque.com.br/pm-sp) serve de conferência: ele cobre só praças e usa a folha pública do Estado onde a lei silencia.
 
-| Norma | Conteúdo | Lida no texto oficial nesta etapa |
-| --- | --- | --- |
-| [Lei 18.441/2026](https://www.al.sp.gov.br/repositorio/legislacao/lei/2026/lei-18441-02.04.2026.html) | Padrões de oficiais e praças desde 01/04/2026 | Sim |
-| [Lei 18.442/2026](https://www.al.sp.gov.br/repositorio/legislacao/lei/2026/lei-18442-02.04.2026.html) | Carreira e promoções | Sim |
-| [LC 731/1993](https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/1993/lei.complementar-731-26.10.1993.html) | RETP, quinquênio, sexta-parte, pro labore | Art. 3º |
-| [Constituição do Estado](https://www.al.sp.gov.br/repositorio/legislacao/constituicao/1989/compilacao-constituicao-0-05.10.1989.html) | Arts. 115 (XII, XVI), 129 e 138 | Sim |
-| [Lei 18.152/2025](https://www.al.sp.gov.br/repositorio/legislacao/lei/2025/compilacao-lei-18152-02.06.2025.html) e [18.385/2025](https://www.al.sp.gov.br/repositorio/legislacao/lei/2025/lei-18385-23.12.2025.html) | Subsídio do Governador (teto) | Sim |
-| [LC 432/1985](https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/1985/compilacao-lei.complementar-432-18.12.1985.html) | Insalubridade | Sim |
-| Lei 13.954/2019, LC 1.013/2007, Lei 452/1974 | Previdência militar e CBPM | Não, via simulador |
-| LC 644/1989, Decreto 70.310/2025 | 13º salário | Não, via simulador |
-| LC 1.227/2013, Decreto 64.744/2020, comunicados DICAR | DEJEM, diária de alimentação, UFESP | Não, via simulador |
+| Norma | Conteúdo |
+| --- | --- |
+| [Lei 18.441/2026](https://www.al.sp.gov.br/repositorio/legislacao/lei/2026/lei-18441-02.04.2026.html) | Padrões desde 01/04/2026 |
+| [LC 1.425/2025](https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2025/lei.complementar-1425-02.06.2025.html) | Padrões desde 01/07/2025 (Anexo IX, em imagem) |
+| [Lei 18.442/2026](https://www.al.sp.gov.br/repositorio/legislacao/lei/2026/lei-18442-02.04.2026.html) | Carreira e promoções |
+| [LC 731/1993](https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/1993/lei.complementar-731-26.10.1993.html) | RETP, quinquênio, sexta-parte, pro labore |
+| [Constituição do Estado](https://www.al.sp.gov.br/repositorio/legislacao/constituicao/1989/compilacao-constituicao-0-05.10.1989.html) | Arts. 115 (XII, XVI), 129 e 138 |
+| [Lei 18.152/2025](https://www.al.sp.gov.br/repositorio/legislacao/lei/2025/compilacao-lei-18152-02.06.2025.html) e [18.385/2025](https://www.al.sp.gov.br/repositorio/legislacao/lei/2025/lei-18385-23.12.2025.html) | Subsídio do Governador (teto) |
+| [LC 432/1985](https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/1985/compilacao-lei.complementar-432-18.12.1985.html) | Insalubridade |
+| [LC 1.013/2007](https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2007/compilacao-lei.complementar-1013-06.07.2007.html) e [Lei 13.954/2019](https://www2.camara.leg.br/legin/fed/lei/2019/lei-13954-16-dezembro-2019-789591-normaatualizada-pl.html) | Previdência militar |
+| [Lei 452/1974](https://www.al.sp.gov.br/repositorio/legislacao/lei/1974/compilacao-lei-452-02.10.1974.html) | CBPM |
+| [LC 644/1989](https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/1989/compilacao-lei.complementar-644-26.12.1989.html) e [Decreto 70.310/2025](https://www.al.sp.gov.br/repositorio/legislacao/decreto/2025/decreto-70310-29.12.2025.html) | 13º salário |
+| [LC 1.227/2013](https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2013/compilacao-lei.complementar-1227-19.12.2013.html) | DEJEM |
+| [Decreto 64.744/2020](https://www.al.sp.gov.br/repositorio/legislacao/decreto/2020/decreto-64744-15.01.2020.html) | Diária de alimentação |
+
+Os textos acima foram lidos na etapa 0, nos trechos aplicáveis. As 15 fichas estão na migration `20261224130000_pm_sp_normative_catalog.sql`, com todos os vínculos como **A conferir**. A migration ainda não foi aplicada em produção.
+
+Pendentes: comunicados da UFESP (R$ 38,42 em 2026 vem de fonte secundária; 2027 só do simulador), ato que fixa a insalubridade em R$ 785,67, tese do Tema 1177 no portal do STF e auxílio-alimentação da PM (Lei 7.524/1991 e LC 1.226/2013, com limite de 240 UFESPs dado pela LC 1.425/2025).
 
 ## 2. Enquadramento global, poder e órgão
 
@@ -59,7 +66,26 @@ Anexo III da Lei 18.441/2026. O RETP é 100% do padrão.
 | Aluno-Soldado (na lei, Soldado 2ª classe) | 2.348,42 |
 | Cadete CFO 4º / 3º / 2º / 1º ano | 2.757,47 / 2.662,21 / 2.452,34 / 2.337,49 |
 
-Vigência anterior (LC 1.425/2025, desde 01/07/2025), só praças, segundo o simulador: Aluno-Soldado 2.134,93, Soldado 2.260,10, Cabo 2.442,09, 3º Sgt 2.520,17, 2º Sgt 2.871,62, 1º Sgt 3.188,63, Subtenente 3.681,94. Falta ler a LC no texto oficial, inclusive os oficiais.
+Vigência anterior, de 01/07/2025 a 31/03/2026 (Anexo IX da LC 1.425/2025):
+
+| Posto ou graduação | Padrão (R$) |
+| --- | ---: |
+| Comandante-Geral (em comissão) | 10.476,40 |
+| Coronel | 8.632,65 |
+| Tenente-Coronel | 8.083,82 |
+| Major | 7.609,89 |
+| Capitão | 7.192,32 |
+| 1º Tenente | 6.666,12 |
+| 2º Tenente | 4.523,37 |
+| Aspirante a Oficial | 4.333,25 |
+| Subtenente | 3.681,94 |
+| 1º Sargento | 3.188,63 |
+| 2º Sargento | 2.871,62 |
+| 3º Sargento | 2.520,17 |
+| Cabo | 2.442,09 |
+| Soldado 1ª classe | 2.260,10 |
+| Soldado 2ª classe | 2.134,93 |
+| Aluno-Oficial CFO 4º / 3º / 2º / 1º ano | 2.506,79 / 2.420,19 / 2.229,40 / 2.124,99 |
 
 ## 5. Rubricas e incidências
 
@@ -69,12 +95,12 @@ Vigência anterior (LC 1.425/2025, desde 01/07/2025), só praças, segundo o sim
 | Insalubridade | R$ 785,67 fixos (grau máximo) | Sim | Sim |
 | Quinquênio | 5% por quinquênio sobre padrão + RETP + pro labore (LC 731, art. 3º, II) | Sim | Sim |
 | Sexta-parte | 1/6, aos 20 anos, sobre padrão + quinquênio + RETP + pro labore (art. 3º, III) | Sim | Sim |
-| Pro labore | Percentual do padrão por função (art. 6º) | A conferir | Sim |
+| Pro labore | Percentual do padrão por função (art. 6º) | Ver seção 6 | Sim |
 | Previdência militar | 10,5% sobre a remuneração, sem teto | — | Deduz |
-| CBPM | 2% da remuneração | — | Não deduz |
-| 13º | 1ª parte: metade, sem insalubridade, só previdência. 2ª: dezembro, IR em separado | Sim | Exclusivo |
+| CBPM | 2% da retribuição-base: vencimentos, RETP, gratificações e vantagens, sem diárias | — | Não deduz |
+| 13º | Antecipação de 50% no aniversário ou nas férias; diferença em dezembro. Base: parcelas permanentes mais 1/12 da média das variáveis, entre elas a insalubridade | Sim | Exclusivo |
 | 1/3 de férias | Sobre a remuneração com insalubridade | Não, nem CBPM | Em separado |
-| DEJEM | 8 UFESPs por turno de 8 h, até 10 por mês | Não | Não (em disputa) |
+| DEJEM | 8 UFESPs (praças) ou 9,6 (oficiais) por turno de 8 h, até 10 por mês | Não | Não (novo julgamento pendente no TJ-SP) |
 | Atividade Delegada | Valor informado pelo usuário | Não (não verificado) | Não (não verificado) |
 | Diária de alimentação | 1, 2 ou 3 UFESPs por turno, até 30, 15 ou 10 | Não | Não |
 
@@ -86,7 +112,9 @@ Caso de conferência (Aluno-Soldado, 12/2026, sem dependentes, com CBPM), reprod
 
 | Tema | Conflito | Proposta |
 | --- | --- | --- |
-| Alíquota | A LC 1.013/2007 fala em 11%. A folha desconta os 10,5% da Lei 13.954/2019, mas o STF (Tema 1177) decidiu que a União não fixa alíquota de militar estadual, com modulação até 01/01/2023. | 10,5%, marcada como "A conferir" no catálogo de normas, até validar com holerite real. |
+| Alíquota | A LC 1.013/2007 fala em 11%. A folha desconta os 10,5% da Lei 13.954/2019, mas o STF (Tema 1177) decidiu que a União não fixa alíquota de militar estadual, com modulação até 01/01/2023. O art. 24-C só admite lei estadual alterando a alíquota a partir de 2025. | 10,5%, marcada como "A conferir" no catálogo de normas, até validar com holerite real. |
+| Base da previdência | O art. 7º da LC 1.013/2007 exclui parcelas de local de trabalho e de função, salvo opção. O art. 24-C manda incidir sobre a totalidade, e a folha inclui a insalubridade. | Incidir sobre a totalidade, inclusive insalubridade e pro labore. |
+| Fundamento da insalubridade | O art. 1º da LC 432/1985 cita servidores civis. | Aplicar à PM, como faz a folha. |
 | Insalubridade no quinquênio | A lei não a inclui e o TJ-SP (IRDR 0026477-31.2021.8.26.0000) a excluiu. Cerca de 40% das praças a recebem na base. | Excluir por padrão, com opção para quem a recebe no holerite. |
 | Insalubridade na sexta-parte | A lei não a cita; a folha pública a inclui. | Seguir a folha, com aviso. |
 | Valor da insalubridade | R$ 785,67 não aparece no texto da LC 432; resulta de reajustes anteriores a 11/2021. | Usar, com fonte "folha pública" até achar o ato. |
