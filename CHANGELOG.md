@@ -1,3 +1,8 @@
+## PM-SP: DEJEM, Atividade Delegada e diária de alimentação (etapa 5) — 24/12/2026
+
+- **Atos normativos:** LC nº 1.227/2013, arts. 1º a 3º (Lei nº 17.293/2020); Decreto nº 64.744/2020; Comunicado DICAR nº 88/2025 (UFESP 2026). UFESP 2027: **A conferir**.
+- Migração `20261224180000_pm_sp_extra_duty`. Competências a partir de `07/2025`; DEJEM e diária exigem UFESP cadastrada (2026 e 2027).
+
 ## PM-SP: 13º e 1/3 de férias (etapa 4) — 24/12/2026
 
 - **Atos normativos:** LC nº 644/1989, art. 1º; Decreto nº 70.310/2025, arts. 1º e 5º; LC nº 1.013/2007, art. 9º; CF, art. 7º, XVII; Lei nº 15.270/2025.

@@ -1,6 +1,6 @@
 # Plano: Polícia Militar do Estado de São Paulo (PM-SP)
 
-Data: 24/12/2026. Estado: etapas 2, 2b, 3 e 4 feitas (folha mensal com tempo de serviço, 13º e férias, no motor e na tela); falta o holerite real. Regras comuns em [PROJECT_RULES.md](../../PROJECT_RULES.md).
+Data: 24/12/2026. Estado: etapas 2 a 5 feitas, com a 2b (folha mensal, tempo de serviço, 13º, férias e extras, no motor e na tela); faltam o abate-teto e o holerite real. Regras comuns em [PROJECT_RULES.md](../../PROJECT_RULES.md).
 
 ## 1. Fontes
 
@@ -108,7 +108,7 @@ UFESP: R$ 38,42 em 2026 (fonte secundária) e R$ 40,07 em 2027. O IRRF do PM nã
 
 Caso de conferência (Aluno-Soldado, 12/2026, sem dependentes, com CBPM), reproduzido no simulador e recalculado: rendimentos 5.482,51; previdência 575,66; CBPM 109,65; IRRF 192,00; líquido **4.605,20**.
 
-Na etapa 2, o motor bateu ao centavo com o simulador em 28 casos: as sete graduações de praças, com zero e um dependente, em 03/2026 e 12/2026. Isso confere a fórmula, não a folha real. Oficiais e cadetes não estão no simulador. Na etapa 3, mais 180 casos bateram (seis graduações, 0 a 7 quinquênios, com e sem insalubridade na base, em 03 e 12/2026). O pro labore não está no simulador. Na etapa 4, 216 casos de 13º e férias bateram.
+Na etapa 2, o motor bateu ao centavo com o simulador em 28 casos: as sete graduações de praças, com zero e um dependente, em 03/2026 e 12/2026. Isso confere a fórmula, não a folha real. Oficiais e cadetes não estão no simulador. Na etapa 3, mais 180 casos bateram (seis graduações, 0 a 7 quinquênios, com e sem insalubridade na base, em 03 e 12/2026). O pro labore não está no simulador. Na etapa 4, 216 casos de 13º e férias bateram. Na etapa 5, 84 casos com DEJEM, Atividade Delegada e diária bateram.
 
 ## 6. Decisões
 

@@ -12,6 +12,8 @@ Object.assign(power.military_payroll_rules, JSON.parse(read('supabase/migrations
   .match(/\$json\$([\s\S]*?)\$json\$::jsonb/)[1]));
 Object.assign(power.military_payroll_rules, JSON.parse(read('supabase/migrations/20261224170000_pm_sp_thirteenth_vacation.sql')
   .match(/\$json\$([\s\S]*?)\$json\$::jsonb/)[1]));
+Object.assign(power.military_payroll_rules, JSON.parse(read('supabase/migrations/20261224180000_pm_sp_extra_duty.sql')
+  .match(/\$json\$([\s\S]*?)\$json\$::jsonb/)[1]));
 const sheet = JSON.parse(read('supabase/catalogs/estadual/pm-sp.json'));
 
 // Aluno-Soldado em 12/2026 confere com o simulador de referência; os demais saem de cálculo independente
@@ -164,6 +166,19 @@ try {
   const officerLines = officer.breakdown.militaryPayrollMemory.extra.lines;
   assert.equal(officerLines[0].credit, 9495.92);
   console.log('PM-SP: 13º e 1/3 de férias conferidos.');
+  // Extras do mês: somam ao bruto e ao líquido sem mudar nenhum desconto.
+  const plain = await calculate('Soldado');
+  const extrasResult = await calculate('Soldado', { militaryDutyShifts: 10, militaryDelegatedActivity: 737.6, militaryMealShift: '12-18', militaryMealShifts: 12 });
+  assert.deepEqual(extrasResult.breakdown.militaryPayrollMemory.duty.lines.map(line => line.credit), [3073.60, 737.60, 922.08]);
+  assert.equal(extrasResult.totalDeductions, plain.totalDeductions);
+  assert.equal(Math.round((extrasResult.netSalary - plain.netSalary) * 100), 473328);
+  assert.equal(extrasResult.totalBenefits, 922.08);
+  const officerShift = await calculate('Coronel', { militaryDutyShifts: 1 });
+  assert.equal(officerShift.breakdown.militaryPayrollMemory.duty.lines[0].credit, 368.83);
+  await assert.rejects(calculate('Aluno-Soldado', { militaryDutyShifts: 1 }), /não se aplica/);
+  await assert.rejects(calculate('Cabo', { militaryDutyShifts: 11 }), /até 10/);
+  await assert.rejects(calculate('Cabo', { militaryMealShift: '18-24', militaryMealShifts: 11 }), /limite mensal/);
+  console.log('PM-SP: DEJEM, Atividade Delegada e diária conferidas.');
   console.log('PM-SP: padrões, subteto, folha dos 19 postos, tempo de serviço e pro labore conferidos.');
 } finally {
   await server.close();

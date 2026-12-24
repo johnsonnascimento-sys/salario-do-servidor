@@ -38,11 +38,31 @@ export interface MilitaryPayrollRules {
         label: string;
         versions: (MilitaryRuleVersion & { advance_rate: number; advance_excludes_hazard: boolean; advance_excludes_pro_labore: boolean })[];
     };
+    /** Unidade fiscal do Estado, usada no valor da diária por turno. */
+    reference_unit?: { label: string; versions: (MilitaryRuleVersion & { value: number; pending_check?: boolean })[] };
+    /** Jornada extra paga por turno, sem incidências. */
+    duty_shift?: {
+        label: string;
+        excluded_padroes: string[];
+        versions: (MilitaryRuleVersion & { units_by_cargo: Record<string, number>; max_shifts: number })[];
+    };
+    /** Serviço na folga pago por convênio: a pessoa informa o total. */
+    delegated_activity?: { label: string; excluded_padroes: string[] };
+    meal_allowance?: {
+        label: string;
+        versions: (MilitaryRuleVersion & { shifts: { code: string; label: string; units: number; max_shifts: number }[] })[];
+    };
     vacation?: { label: string; versions: (MilitaryRuleVersion & { divisor: number; zero_tax_up_to_exempt_income: boolean })[] };
 }
 
 /** O que calcular junto com o mês. */
 export type MilitaryPayMode = 'mensal' | 'natalina_1' | 'natalina_2' | 'ferias';
+
+export interface MilitaryExtraDuty {
+    lines: { label: string; credit: number; benefit?: boolean }[];
+    notes: string[];
+    sources: { label: string; source: string }[];
+}
 
 export interface MilitaryExtraPay {
     label: string;
@@ -57,6 +77,7 @@ export interface MilitaryPayrollMemory {
     pension: { label: string; base: number; rate: number; amount: number; source: string };
     medicalAssistance: { label: string; base: number; rate: number; amount: number; source: string };
     extra?: MilitaryExtraPay;
+    duty?: MilitaryExtraDuty;
     proLabore?: { label: string; functionLabel: string; rate: number; amount: number; source: string };
     serviceTime?: {
         label: string; periods: number; rate: number; base: number; amount: number; hazardInBase: boolean;
