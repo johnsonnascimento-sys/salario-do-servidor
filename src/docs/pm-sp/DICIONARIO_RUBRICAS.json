@@ -348,7 +348,7 @@
           "PRO_LABORE"
         ],
         "unidade": "R$/mês",
-        "limites": "Sem teto legal de períodos (motor atual ainda limita max_input_periods = 9).",
+        "limites": "Sem teto legal de períodos (limite artificial max_input_periods removido na Entrega 1).",
         "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
         "fatoGerador": "Cada 5 anos (1.825 dias) de efetivo exercício reconhecido.",
         "elegibilidade": "Militar com ao menos 1 quinquênio completo.",
@@ -405,13 +405,13 @@
       },
       "evidencia": {
         "alcanceDecisaoJudicial": "Tema 47/IRDR TJSP (trânsito 18/05/2026): exclui insalubridade apenas do quinquênio.",
-        "situacaoCatalogo": "Requer atualização",
+        "situacaoCatalogo": "Implementado",
         "catalogoNormativoIds": [
           "677464c7-410a-5455-8687-093b79a2ce19",
           "92181d08-e56b-5562-ab0d-8c3aa7647349"
         ],
         "entregaAlvo": "Entrega 1",
-        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "testeAssociado": "tests/pmSpEntrega1.test.ts",
         "ato": "LC nº 731/1993; CE/SP; TJSP IRDR Tema 47",
         "dispositivo": "LC 731 art. 3º, II; CE/SP arts. 115, XVI e 129",
         "url": "https://www.tjsp.jus.br/NugepNac/Irdr/DetalheTema?codigoNoticia=79054&pagina=1",
@@ -520,7 +520,7 @@
           "92181d08-e56b-5562-ab0d-8c3aa7647349"
         ],
         "entregaAlvo": "Entrega 1",
-        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "testeAssociado": "tests/pmSpEntrega1.test.ts",
         "ato": "LC nº 731/1993 e CE/SP",
         "dispositivo": "LC 731 art. 3º, III; CE/SP art. 129",
         "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/1993/compilacao-lei.complementar-731-26.10.1993.html",
@@ -560,7 +560,7 @@
         "incompatibilidades": "Inacumulável com Compensação Orgânica da Aviação (LC nº 745/1993, art. 9º).",
         "dependencias": [],
         "unidade": "R$/mês",
-        "limites": "Motor atual implementa apenas grau máximo (R$ 785,67).",
+        "limites": "Graus mínimo (R$ 196,38), médio (R$ 392,81), máximo (R$ 785,67) e ausência de concessão implementados na Entrega 1.",
         "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
         "fatoGerador": "Exposição a condições insalubres com laudo homologado (art. 3º-A da LC nº 432/1985).",
         "elegibilidade": "Mediante concessão válida e afastamentos permitidos (licença-prêmio excluída em 01/11/2021).",
@@ -634,7 +634,7 @@
           "558b7077-6de2-51a5-9054-4de8678fdf4d"
         ],
         "entregaAlvo": "Entrega 1",
-        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "testeAssociado": "tests/pmSpEntrega1.test.ts",
         "ato": "LC nº 432/1985 e LC nº 1.361/2021",
         "dispositivo": "LC 432 arts. 1º, 3º, 3º-A, 4º e 6º; LC 1.361 art. 29",
         "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/1985/compilacao-lei.complementar-432-18.12.1985.html",
@@ -744,7 +744,7 @@
           "449984e7-b7a2-514c-a22f-73f9a03cbd1f"
         ],
         "entregaAlvo": "Entrega 1",
-        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "testeAssociado": "tests/pmSpEntrega1.test.ts",
         "ato": "LC nº 731/1993 (redação LC nº 1.197/2013)",
         "dispositivo": "Arts. 6º e 8º",
         "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/1993/compilacao-lei.complementar-731-26.10.1993.html",
@@ -2486,7 +2486,7 @@
             "legal_vence": "Deduz integralmente da base de cálculo do IRRF.",
             "simplificado_vence": "Substituída pelo desconto simplificado."
           },
-          "ausenciaDado": "Na Entrega 0, o motor atual ainda usa somente a dedução legal."
+          "ausenciaDado": "Comparação entre deduções legais e desconto simplificado implementada na camada militar na Entrega 1 (sem alterar calculateCareerIncomeTax)."
         },
         "spprev": {
           "status": "negativa",
@@ -2513,7 +2513,7 @@
           "08c41e40-6dc8-53b1-9ad2-2bcaefcb8ed4"
         ],
         "entregaAlvo": "Entrega 1",
-        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "testeAssociado": "tests/pmSpEntrega1.test.ts",
         "ato": "DL nº 667/1969 (art. 24-C / Lei nº 13.954/2019); LC nº 1.013/2007; Decreto nº 52.860/2008; STF Tema 1177",
         "dispositivo": "DL 667 art. 24-C; LC 1.013 arts. 7º e 9º",
         "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del0667.htm",
@@ -2617,7 +2617,7 @@
           "dcde0850-38da-5def-bc08-e3be80b0d9b8"
         ],
         "entregaAlvo": "Entrega 1",
-        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "testeAssociado": "tests/pmSpEntrega1.test.ts",
         "ato": "Lei Estadual SP nº 452/1974; LC nº 1.353/2020; STF Tema 55 (RE 573.540)",
         "dispositivo": "Lei 452 art. 31, caput, §§ 1º e 3º",
         "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei/1974/compilacao-lei-452-02.10.1974.html",
@@ -2711,10 +2711,10 @@
       },
       "evidencia": {
         "alcanceDecisaoJudicial": "Não aplicável.",
-        "situacaoCatalogo": "Requer atualização",
+        "situacaoCatalogo": "Implementado",
         "catalogoNormativoIds": [],
         "entregaAlvo": "Entrega 1",
-        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "testeAssociado": "tests/pmSpEntrega1.test.ts",
         "ato": "Lei Federal nº 15.270/2025",
         "dispositivo": "Tabela progressiva mensal e redutor 2026",
         "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15270.htm",

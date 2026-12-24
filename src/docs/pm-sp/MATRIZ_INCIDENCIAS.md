@@ -18,7 +18,7 @@
 | `PADRAO_2025_07` | Padrão de vencimento (tabela Jul/2025–Mar/2026) | NC (ind.: 001.001) | 2025-07-01 → 2026-03-31 | Sim | Sim | Sim | Sim | Sim | Sim | Sim | Cond. | Sim | Sim | [N] / [N][P] | A conferir |
 | `PADRAO_2026_04` | Padrão de vencimento (+10%, tabela Abr/2026 em diante) | NC (ind.: 001.001) | 2026-04-01 → aberta | Sim | Sim | Sim | Sim | Sim | Sim | Sim | Cond. | Sim | Sim | [N][P] / [N][P] | A conferir |
 | `RETP` | Regime Especial de Trabalho Policial Militar (RETP) | NC (ind.: 004.001) | 2025-07-01 → aberta | Não | Sim | Sim | Sim | Sim | Sim | Sim | Cond. | Sim | Sim | [N] / [N] | A conferir |
-| `ATS_QUINQUENIO` | Adicional por Tempo de Serviço — Quinquênio | NC (ind.: 009.001) | 2025-07-01 → aberta | Não | Não | Sim | Sim | Sim | Sim | Sim | Cond. | Sim | Sim | [N][J] / [N][J][P] | Requer atualização |
+| `ATS_QUINQUENIO` | Adicional por Tempo de Serviço — Quinquênio | NC (ind.: 009.001) | 2025-07-01 → aberta | Não | Não | Sim | Sim | Sim | Sim | Sim | Cond. | Sim | Sim | [N][J] / [N][J][P] | Implementado |
 | `SEXTA_PARTE` | Sexta-parte dos vencimentos (aos 20 anos) | NC (ind.: 010.001) | 2025-07-01 → aberta | Não | Não | Não | Sim | Sim | Sim | Sim | Cond. | Sim | Sim | [N][C] / [N][P] | Requer atualização |
 | `INSALUBRIDADE` | Adicional de insalubridade (graus mínimo, médio e máximo) | NC | 2025-07-01 → aberta | Não | Não | Cond. | Sim | Cond. | Sim | Sim | Cond. | Sim | Cond. | [N][J] / [N][P] | A conferir |
 | `PRO_LABORE` | Gratificação pro labore de direção, chefia e comando | NC | 2025-07-01 → aberta | Não | Sim | Sim | Sim | Sim | Sim | Cond. | Cond. | Sim | Cond. | [N][P] / [N][P] | A conferir |
@@ -40,7 +40,7 @@
 | `TERCO_FERIAS` | Terço constitucional de férias | NC (ind.: 016.005) | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Sim | NC | NC | NC | Não | [N] / [N][P] | A conferir |
 | `SPPREV_ATIVA` | Contribuição previdenciária militar (SPPREV — ativa) | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Cond. | Não | Não | Não | Não | [N][J] / [N][J][P] | A conferir |
 | `CBPM_ATIVA` | Contribuição de assistência médico-hospitalar (CBPM / Cruz Azul) | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N][J] / [N][J][P] | A conferir |
-| `IRRF_MENSAL_2026` | Imposto de Renda Retido na Fonte (tabela e redutor 2026) | NC | 2026-01-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N] / [N] | Requer atualização |
+| `IRRF_MENSAL_2026` | Imposto de Renda Retido na Fonte (tabela e redutor 2026) | NC | 2026-01-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N] / [N] | Implementado |
 | `ABATE_TETO_PMESP` | Abate-teto constitucional estadual (Executivo SP — desligado) | NC | 2025-07-01 → 2026-12-31 | Não | Não | Não | NC | NC | Cond. | Cond. | Cond. | Não | Não | [N][J] / [N][J][P] | A conferir |
 | `RUBRICAS_AVULSAS_MILITARES` | Créditos e descontos avulsos militares (military.manualRubrics) | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Cond. | Cond. | Cond. | NC | NC | [P] / [C][P] | A conferir |
 
@@ -72,7 +72,7 @@
 | `HORA_AULA_PM` | CBPM | Situação de contribuinte da CBPM. | Confirmar adesão assistencial. |
 | `DEJEM` | IRRF | Orientação ordinária (PUIL 022) ou decisão judicial individual afastando o IR. | Exibir aviso sobre a controvérsia (PUIL 022 / ADI 7436 / TJSP 09/09/2026). |
 | `ATIVIDADE_DELEGADA` | IRRF | Fonte pagadora e existência de retenção municipal comprovada. | Preservar valor informado e exibir aviso de conferência do convênio. |
-| `SPPREV_ATIVA` | IRRF | Comparação entre deduções legais (SPPREV + dependentes) e desconto simplificado mensal (R$ 607,20 em 2026). | Na Entrega 0, o motor atual ainda usa somente a dedução legal. |
+| `SPPREV_ATIVA` | IRRF | Comparação entre deduções legais (SPPREV + dependentes) e desconto simplificado mensal (R$ 607,20 em 2026). | Comparação entre deduções legais e desconto simplificado implementada na camada militar na Entrega 1 (sem alterar calculateCareerIncomeTax). |
 | `ABATE_TETO_PMESP` | IRRF | Homogeneidade das incidências das parcelas atingidas e critério de distribuição. | Exibir excesso e manter apuração definitiva pendente. |
 | `ABATE_TETO_PMESP` | SPPREV | Homogeneidade das incidências e critério de distribuição. | Exibir excesso e manter apuração definitiva pendente. |
 | `ABATE_TETO_PMESP` | CBPM | Homogeneidade das incidências (ex.: representação é fora da CBPM). | Exibir excesso e manter apuração definitiva pendente. |
