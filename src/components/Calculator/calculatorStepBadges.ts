@@ -33,7 +33,7 @@ const SINGLE_INSTANCE_CREDIT_PRESETS: readonly PredefinedRubricId[] = [
     'auxilio_moradia',
 ];
 
-const formatCompetenceTag = (mesRef: string, anoRef: number): string | null => {
+export const formatCompetenceTag = (mesRef: string, anoRef: number): string | null => {
     const cleanMonth = (mesRef || '').trim();
     if (!cleanMonth || !anoRef) return null;
     const monthAbbr = cleanMonth

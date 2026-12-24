@@ -1,0 +1,104 @@
+import type { CalculatorState, CourtConfig } from '../../../types';
+import type { MilitaryInputs, MilitaryPayrollRules } from '../../../types/militaryPayroll';
+import { toReferenceMonthIndex } from '../../../utils/referenceDateUtils';
+import { resolveMonth } from '../../config/monthlyRule';
+import { resolveMilitaryReferences } from '../engine/modules/militaryPayroll';
+import type { IAgencyCalculationParams } from '../engine/types';
+
+export interface MilitaryRankGroup {
+    cargo: string;
+    label: string;
+    padroes: [string, number][];
+}
+
+/** Competência AAAA-MM a partir do mês por extenso e do ano da folha. */
+export const militaryCompetence = (state: Pick<CalculatorState, 'mesRef' | 'anoRef'>) =>
+    `${state.anoRef}-${String(toReferenceMonthIndex(state.mesRef)).padStart(2, '0')}`;
+
+/** Cargos e postos do maior para o menor padrão (o banco não preserva a ordem das chaves). */
+export function militaryRankGroups(config: CourtConfig): MilitaryRankGroup[] {
+    return Object.entries(config.bases?.salario ?? {})
+        .map(([cargo, table]) => ({
+            cargo,
+            label: config.careerCatalog?.cargoLabels?.[cargo] ?? cargo,
+            padroes: Object.entries(table)
+                .map(([name, value]): [string, number] => [name, Number(value)])
+                .sort(([, a], [, b]) => b - a),
+        }))
+        .filter(group => group.padroes.length)
+        .sort((a, b) => b.padroes[0][1] - a.padroes[0][1]);
+}
+
+/** Meses com tabela de padrões, IR e regras obrigatórias cadastradas, do início da carreira até o ano seguinte. */
+export function availableMilitaryCompetences(config: CourtConfig, currentYear = new Date().getFullYear()): string[] {
+    const rules = config.militaryPayroll;
+    const dates = (config.adjustment_schedule ?? []).flatMap(entry => entry.date ? [entry.date] : []).sort();
+    if (!rules || !dates.length) return [];
+    const months: string[] = [];
+    for (let year = Number(dates[0].slice(0, 4)); year <= currentYear + 1; year += 1) {
+        for (let month = 1; month <= 12; month += 1) {
+            const competence = `${year}-${String(month).padStart(2, '0')}`;
+            const { periodo, tabelaIR } = resolveMilitaryReferences(config, competence);
+            const covered = [rules.hazard_pay, rules.pension, rules.medical_assistance]
+                .every(rule => resolveMonth<{ valid_from: string; valid_to: string | null; source: string }>(rule.versions, competence));
+            if (periodo !== undefined && tabelaIR && covered) months.push(competence);
+        }
+    }
+    return months;
+}
+
+const defaultInputs = (rules: MilitaryPayrollRules): MilitaryInputs => ({
+    hazardPay: rules.hazard_pay.default_enabled,
+    medicalAssistance: rules.medical_assistance.default_enabled,
+    servicePeriods: 0,
+    serviceOnHazard: rules.service_time?.hazard_in_base_default ?? false,
+    functionCode: '',
+    payMode: 'mensal',
+    mealShift: '',
+    mealShifts: 0,
+});
+
+/** Completa o estado da folha militar com os padrões da configuração; nas demais folhas, não altera nada. */
+export function withMilitaryDefaults(state: CalculatorState, config: CourtConfig | null): CalculatorState {
+    const rules = config?.militaryPayroll;
+    if (!config || !rules) return state;
+    const groups = militaryRankGroups(config);
+    const known = groups.some(group => group.cargo === state.cargo && group.padroes.some(([name]) => name === state.padrao));
+    const lowest = groups[groups.length - 1];
+    return {
+        ...state,
+        ...(!known && lowest ? { cargo: lowest.cargo, padrao: lowest.padroes[lowest.padroes.length - 1][0] } : {}),
+        military: { ...defaultInputs(rules), ...state.military },
+    };
+}
+
+/** Funções de pro labore disponíveis para o cargo na competência. */
+export function militaryFunctions(rules: MilitaryPayrollRules, cargo: string, competence: string) {
+    if (!rules.pro_labore?.cargos.includes(cargo)) return [];
+    return resolveMonth(rules.pro_labore.versions, competence)?.functions ?? [];
+}
+
+/** Converte o estado da folha militar em parâmetros do motor. */
+export function mapMilitaryStateToParams(state: CalculatorState, orgSlug: string, config: CourtConfig): IAgencyCalculationParams {
+    const rules = config.militaryPayroll!;
+    const inputs: MilitaryInputs = { ...defaultInputs(rules), ...state.military };
+    const competencia = militaryCompetence(state);
+    const { periodo, tabelaIR } = resolveMilitaryReferences(config, competencia);
+    if (periodo === undefined || !tabelaIR) throw new Error('Não há tabela cadastrada para esta competência.');
+    const functionAvailable = militaryFunctions(rules, state.cargo, competencia).some(item => item.code === inputs.functionCode);
+    return {
+        agencyConfig: config, orgSlug, competencia, periodo, tabelaIR,
+        cargo: state.cargo, padrao: state.padrao,
+        dependents: Math.max(0, Math.floor(Number(state.dependentes) || 0)),
+        discounts: Math.max(0, inputs.otherDiscounts ?? 0), otherDeductions: 0,
+        rubricasExtras: [], tipoCalculo: 'comum', manualFerias: false, ferias1_3: 0,
+        militaryHazardPay: inputs.hazardPay, militaryMedicalAssistance: inputs.medicalAssistance,
+        militaryServicePeriods: inputs.servicePeriods, militaryServiceOnHazard: inputs.serviceOnHazard,
+        militaryFunction: functionAvailable ? inputs.functionCode : undefined,
+        militaryPayMode: inputs.payMode,
+        // Quem não tem direito ao extra não o leva ao motor, mesmo que o campo tenha ficado preenchido.
+        militaryDutyShifts: rules.duty_shift?.excluded_padroes.includes(state.padrao) ? 0 : inputs.dutyShifts ?? 0,
+        militaryDelegatedActivity: rules.delegated_activity?.excluded_padroes.includes(state.padrao) ? 0 : inputs.delegatedActivity ?? 0,
+        militaryMealShift: inputs.mealShift, militaryMealShifts: inputs.mealShifts,
+    } as unknown as IAgencyCalculationParams;
+}

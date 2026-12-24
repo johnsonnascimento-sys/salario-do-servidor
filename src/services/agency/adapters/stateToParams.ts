@@ -5,6 +5,7 @@ import { resolveAtsRubrics } from '../engine/modules/atsCalculations';
 import { applyCommissionProfile } from '../engine/modules/commissionContext';
 import { usesCjfOccupationalRule } from '../engine/modules/occupationalPayCalculations';
 import { normalizeAssistedAuthority, resolveOrgCapabilities } from '../../config/orgCapabilities';
+import { mapMilitaryStateToParams } from './militaryStateToParams';
 import { getTablesForPeriod, toCurrencyCents } from '../../../utils/calculations';
 
 /**
@@ -19,6 +20,7 @@ export function mapStateToAgencyParams(
     orgSlug: string = 'jmu',
     agencyConfig?: CourtConfig
 ): IAgencyCalculationParams {
+    if (agencyConfig?.militaryPayroll && state.military) return mapMilitaryStateToParams(state, orgSlug, agencyConfig);
     state = splitCompensatoryLeaveInputs(state);
     const ats = resolveAtsRubrics(state.rubricasExtras, { ...state, agencyConfig });
     const dailiesCap = resolveOrgCapabilities(agencyConfig).dailies;

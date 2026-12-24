@@ -11,7 +11,7 @@ export type CalculatorSearchDestination =
 
 export type PresetSearchDestination = Extract<CalculatorSearchDestination, { kind: 'preset' }>;
 
-interface SearchEntry {
+export interface SearchEntry {
     id: string;
     label: string;
     aliases: string[];
@@ -31,24 +31,24 @@ const sectionAliases: Record<number, string[]> = {
     [CALCULATOR_STEP.result]: ['holerite', 'contracheque', 'resultado da simulação']
 };
 
-const element = (step: number, elementId: string, label: string, aliases: string[] = []): SearchEntry => ({
+export const searchElement = (step: number, elementId: string, label: string, aliases: string[] = []): SearchEntry => ({
     id: elementId, label, aliases, destination: { kind: 'element', step, elementId }
 });
 
 const staticEntries = [
-    element(CALCULATOR_STEP.competence, 'competencia', 'Mês e ano da folha', ['mês', 'ano', 'referência', 'enquadramento normativo']),
-    element(CALCULATOR_STEP.specialCompensation, 'gaacta-card', 'GAACTA', ['gratificação de alta complexidade']),
-    element(CALCULATOR_STEP.specialCompensation, 'licenca-historica-card', 'Licença compensatória por cumulação de acervo', ['licença histórica', 'Resolução 376']),
-    element(CALCULATOR_STEP.specialCompensation, 'licenca-bage-card', 'Licença compensatória de Bagé', ['lotação e residência', 'Resolução 366']),
-    element(CALCULATOR_STEP.personalAdvantages, 'vantagem-vpni', 'VPNI', ['vantagem pessoal nominalmente identificada']),
-    element(CALCULATOR_STEP.personalAdvantages, 'vantagem-ats', 'ATS', ['adicional por tempo de serviço', 'anuênio']),
-    element(CALCULATOR_STEP.benefits, 'aux-transporte-fixed', 'Auxílio-transporte'),
-    element(CALCULATOR_STEP.benefits, 'pre-escolar-fixed', 'Auxílio pré-escolar', ['creche', 'auxílio creche']),
-    element(CALCULATOR_STEP.benefits, 'aux-alimentacao-fixed', 'Auxílio-alimentação', ['alimentação', 'vale alimentação']),
-    element(CALCULATOR_STEP.pension, 'regime-previdenciario', 'Regime previdenciário', ['RPPS', 'PSS', 'previdência']),
-    element(CALCULATOR_STEP.pension, 'abono-permanencia', 'Abono de permanência', ['abono']),
-    element(CALCULATOR_STEP.incomeTax, 'dependentes-ir', 'Dependentes para IR', ['dependentes', 'dedução por dependente']),
-    element(CALCULATOR_STEP.discounts, 'abate-teto-card', 'Abate-teto constitucional', ['abate teto', 'teto remuneratório', 'personalizar abate-teto'])
+    searchElement(CALCULATOR_STEP.competence, 'competencia', 'Mês e ano da folha', ['mês', 'ano', 'referência', 'enquadramento normativo']),
+    searchElement(CALCULATOR_STEP.specialCompensation, 'gaacta-card', 'GAACTA', ['gratificação de alta complexidade']),
+    searchElement(CALCULATOR_STEP.specialCompensation, 'licenca-historica-card', 'Licença compensatória por cumulação de acervo', ['licença histórica', 'Resolução 376']),
+    searchElement(CALCULATOR_STEP.specialCompensation, 'licenca-bage-card', 'Licença compensatória de Bagé', ['lotação e residência', 'Resolução 366']),
+    searchElement(CALCULATOR_STEP.personalAdvantages, 'vantagem-vpni', 'VPNI', ['vantagem pessoal nominalmente identificada']),
+    searchElement(CALCULATOR_STEP.personalAdvantages, 'vantagem-ats', 'ATS', ['adicional por tempo de serviço', 'anuênio']),
+    searchElement(CALCULATOR_STEP.benefits, 'aux-transporte-fixed', 'Auxílio-transporte'),
+    searchElement(CALCULATOR_STEP.benefits, 'pre-escolar-fixed', 'Auxílio pré-escolar', ['creche', 'auxílio creche']),
+    searchElement(CALCULATOR_STEP.benefits, 'aux-alimentacao-fixed', 'Auxílio-alimentação', ['alimentação', 'vale alimentação']),
+    searchElement(CALCULATOR_STEP.pension, 'regime-previdenciario', 'Regime previdenciário', ['RPPS', 'PSS', 'previdência']),
+    searchElement(CALCULATOR_STEP.pension, 'abono-permanencia', 'Abono de permanência', ['abono']),
+    searchElement(CALCULATOR_STEP.incomeTax, 'dependentes-ir', 'Dependentes para IR', ['dependentes', 'dedução por dependente']),
+    searchElement(CALCULATOR_STEP.discounts, 'abate-teto-card', 'Abate-teto constitucional', ['abate teto', 'teto remuneratório', 'personalizar abate-teto'])
 ];
 
 export const buildCalculatorSearchIndex = (config: Pick<CourtConfig, 'dailies' | 'capabilities' | 'previdenciaComplementar' | 'transportIndemnity' | 'birthAllowance' | 'healthPlan' | 'housingAllowance' | 'gecc' | 'federalOccupationalPay' | 'dangerPayEnabled' | 'federalDangerPay' | 'hardshipPayEnabled' | 'federalHardshipPay' | 'nightShift'>): SearchEntry[] => {
@@ -62,10 +62,10 @@ export const buildCalculatorSearchIndex = (config: Pick<CourtConfig, 'dailies' |
     const specificGratCodes = caps.specificGratification.options
         .map(opt => opt.toUpperCase());
     const dynamicEntries: SearchEntry[] = [
-        element(CALCULATOR_STEP.basic, 'dados-principais', 'Dados principais', ['cargo', 'classe', 'padrão', fnLabel, 'função', `PSS sobre ${fnLabel}`, 'vencimento básico', gratLabel]),
-        element(CALCULATOR_STEP.specialCompensation, 'gratificacao-especifica', specificGratCodes.length ? `Gratificação específica (${specificGratCodes.join(' / ')})` : 'Gratificação específica', specificGratCodes),
+        searchElement(CALCULATOR_STEP.basic, 'dados-principais', 'Dados principais', ['cargo', 'classe', 'padrão', fnLabel, 'função', `PSS sobre ${fnLabel}`, 'vencimento básico', gratLabel]),
+        searchElement(CALCULATOR_STEP.specialCompensation, 'gratificacao-especifica', specificGratCodes.length ? `Gratificação específica (${specificGratCodes.join(' / ')})` : 'Gratificação específica', specificGratCodes),
         ...(config.previdenciaComplementar?.enabled
-            ? [element(CALCULATOR_STEP.pension, 'funpresp-settings', isMpu ? 'Funpresp-Exe' : 'Funpresp-Jud', ['Funpresp', 'previdência complementar'])]
+            ? [searchElement(CALCULATOR_STEP.pension, 'funpresp-settings', isMpu ? 'Funpresp-Exe' : 'Funpresp-Jud', ['Funpresp', 'previdência complementar'])]
             : []),
     ];
     const dailiesEnabled = isDailiesEnabled(config as CourtConfig);

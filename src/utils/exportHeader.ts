@@ -51,6 +51,15 @@ export const buildPayslipHeaderFields = (
     fields.push(['Servidor', servidor]);
   }
 
+  const dependents = String(Math.max(0, Math.trunc(Number(state.dependentes) || 0)));
+  // Holerites salvos são exportados sem a configuração: a folha militar é reconhecida pelo próprio estado.
+  if (state.military) {
+    if (state.padrao) fields.push(['Posto / Graduação', state.padrao]);
+    if (state.militaryMemory) fields.push(['Previdência', state.militaryMemory.pension.label]);
+    fields.push(['Dependentes (IR)', dependents]);
+    return fields;
+  }
+
   const careerCap = resolveOrgCapabilities(courtConfig).career;
   const isMpu = careerCap.normativeProfile === 'mpu';
 
@@ -76,7 +85,7 @@ export const buildPayslipHeaderFields = (
   fields.push([isMpu ? 'Função / CC' : 'Função / CJ', funcaoLabel]);
 
   fields.push(['Regime previdenciário', resolveRegimeLabel(state)]);
-  fields.push(['Dependentes (IR)', String(Math.max(0, Math.trunc(Number(state.dependentes) || 0)))]);
+  fields.push(['Dependentes (IR)', dependents]);
 
   return fields;
 };

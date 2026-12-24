@@ -9,6 +9,7 @@ import type { BirthAllowanceMemory } from './birthAllowance';
 import type { HealthPlanInput, HealthPlanMemory } from './healthPlan';
 import type { HousingAllowanceInput, HousingAllowanceMemory } from './housingAllowance';
 import type { CalculatedNightShiftEntry, NightShiftEntry } from './nightShift';
+import type { MilitaryInputs, MilitaryPayrollMemory } from './militaryPayroll';
 import type { AbateTetoMemory } from './constitutionalCeiling';
 import type { LicencaBageState, LicencaComposicaoBase } from './licenca';
 import type { CommissionPayMemory, ExternalCommissionProfile, RgpsCalculationMemory } from './commissionProfile';
@@ -22,6 +23,9 @@ export type SpecificGratificationType = '0' | 'gae' | 'gas' | 'gas_pesquisa' | '
 export type ActiveSpecificGratificationType = Exclude<SpecificGratificationType, '0'>;
 
 export interface CalculatorState extends GaactaCalculatorState, AlimonyCalculatorState, DailiesCalculatorState {
+  /** Só na folha militar: escolhas e memória do cálculo. */
+  military?: MilitaryInputs;
+  militaryMemory?: MilitaryPayrollMemory;
   abateTetoVersion?: 1;
   abateTetoComposicao?: Record<string, boolean>;
   /** Undefined uses the default estimate when eligible. False disables it for this simulation. */

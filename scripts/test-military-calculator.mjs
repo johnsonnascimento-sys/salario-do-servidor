@@ -1,6 +1,14 @@
 import { createServer } from 'vite';
 
-const server = await createServer({ configFile: false, server: { middlewareMode: true }, appType: 'custom' });
+const server = await createServer({
+    configFile: false,
+    ssr: {
+        noExternal: ['react-router-dom', 'react-router'],
+        resolve: { conditions: ['module-sync', 'import', 'module', 'default'] },
+    },
+    server: { middlewareMode: true },
+    appType: 'custom',
+});
 try {
     await server.ssrLoadModule('/tests/militaryCalculator.test.tsx');
 } finally {

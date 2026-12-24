@@ -1,0 +1,73 @@
+import type { CalculatorState } from '../types';
+import type { MilitaryPayrollRules } from '../types/militaryPayroll';
+import type { PayslipResultRow } from '../types/user';
+import { formatCurrency } from './calculations';
+
+export const formatRate = (rate: number) => `${(rate * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%`;
+
+export const MILITARY_INCOME_TAX_LABEL = 'IRRF';
+
+/** Linhas do holerite militar, créditos antes dos descontos; parcelas zeradas ficam de fora. */
+export function buildMilitaryPayslipRows(state: CalculatorState, rules: MilitaryPayrollRules): PayslipResultRow[] {
+    const memory = state.militaryMemory;
+    if (!memory) return [];
+    const extras = memory.extra?.lines ?? [];
+    const credits: [string, number | undefined][] = [
+        [`${state.remunerationModel?.baseLabel ?? 'Padrão'} (${state.padrao})`, state.vencimento],
+        [state.remunerationModel?.gratificationLabel ?? '', state.gaj],
+        [memory.proLabore?.label ?? '', memory.proLabore?.amount],
+        [memory.hazardPay.label, memory.hazardPay.amount],
+        [memory.serviceTime?.label ?? '', memory.serviceTime?.amount],
+        [memory.serviceTime?.sixthLabel ?? '', memory.serviceTime?.sixthAmount],
+        ...extras.map((line): [string, number | undefined] => [line.label, line.credit]),
+        ...(memory.duty?.lines ?? []).map((line): [string, number | undefined] => [line.label, line.credit]),
+    ];
+    const debits: [string, number | undefined][] = [
+        [memory.ceiling?.label ?? '', memory.ceiling?.amount],
+        [rules.pension.label, memory.pension.amount],
+        [rules.medical_assistance.label, memory.medicalAssistance.amount],
+        [MILITARY_INCOME_TAX_LABEL, state.irMensal],
+        ['Outros descontos em folha', state.military?.otherDiscounts],
+        ...extras.map((line): [string, number | undefined] => [line.label, line.debit]),
+    ];
+    const toRows = (items: [string, number | undefined][], type: 'C' | 'D') => items
+        .filter(([, value]) => (value ?? 0) > 0)
+        .map(([label, value]): PayslipResultRow => ({ label, value: value!, type }));
+    return [...toRows(credits, 'C'), ...toRows(debits, 'D')];
+}
+
+export interface MilitaryMemoryItem {
+    label: string;
+    text: string;
+    sources: { label: string; url: string }[];
+}
+
+/** Memória de cálculo com as normas, para a tela de resultado e os arquivos exportados. */
+export function buildMilitaryMemoryItems(state: Partial<CalculatorState>): MilitaryMemoryItem[] {
+    const memory = state.militaryMemory;
+    if (!memory) return [];
+    const item = (label: string, text: string, source?: string): MilitaryMemoryItem =>
+        ({ label, text, sources: source ? [{ label: 'Norma', url: source }] : [] });
+    const { pension, medicalAssistance, hazardPay, proLabore, serviceTime, extra, duty, ceiling } = memory;
+    const tax = state.incomeTaxMemory?.mensal;
+    return [
+        ...(proLabore ? [item(proLabore.label, `${proLabore.functionLabel}, ${formatRate(proLabore.rate)} do padrão.`, proLabore.source)] : []),
+        ...(hazardPay.amount > 0 ? [item(hazardPay.label, `Valor fixo de ${formatCurrency(hazardPay.amount)}.`, hazardPay.source)] : []),
+        ...(serviceTime ? [item(serviceTime.label, `${serviceTime.periods} × ${formatRate(serviceTime.rate)} sobre ${formatCurrency(serviceTime.base)}.`, serviceTime.source)] : []),
+        ...(serviceTime && serviceTime.sixthAmount > 0 ? [item(serviceTime.sixthLabel,
+            `Um sexto de ${formatCurrency(serviceTime.sixthBase)}.${serviceTime.hazardInSixth ? ' A lei não cita a insalubridade nessa base; a folha pública a inclui.' : ''}`, serviceTime.source)] : []),
+        ...(extra ? [item(extra.label, extra.notes.join(' '), extra.source)] : []),
+        ...(duty ? [{ label: 'Extras do mês', text: duty.notes.join(' '), sources: duty.sources.map(({ label, source }) => ({ label, url: source })) }] : []),
+        ...(ceiling ? [item(ceiling.label, `Parcelas mensais de ${formatCurrency(ceiling.base)}, teto de ${formatCurrency(ceiling.limit)}, abate de ${formatCurrency(ceiling.amount)}.${ceiling.excluded.length > 0 ? ` Ficaram fora da soma: ${ceiling.excluded.join('; ')}.` : ''}`, ceiling.source)] : []),
+        item(pension.label, `${formatRate(pension.rate)} sobre ${formatCurrency(pension.base)}.`, pension.source),
+        ...(medicalAssistance.amount > 0 ? [item(medicalAssistance.label, `${formatRate(medicalAssistance.rate)} sobre ${formatCurrency(medicalAssistance.base)}.`, medicalAssistance.source)] : []),
+        ...(tax ? [item(MILITARY_INCOME_TAX_LABEL, `Base de ${formatCurrency(tax.baseCalculo)}, alíquota de ${formatRate(tax.aliquotaFaixa)}, redutor de ${formatCurrency(tax.redutorValor)}.`)] : []),
+    ];
+}
+
+/** Linhas [campo, valor] da memória militar para PDF e Excel. */
+export const militaryAuditRows = (state: Partial<CalculatorState>): string[][] =>
+    buildMilitaryMemoryItems(state).flatMap(({ label, text, sources }) => [
+        ...(text ? [[label, text]] : []),
+        ...sources.map(source => [`Fonte: ${source.label === 'Norma' ? label : source.label}`, source.url]),
+    ]);

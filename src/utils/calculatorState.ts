@@ -129,6 +129,7 @@ export const CALCULATED_STATE_KEYS: Array<keyof CalculatedPayrollState> = [
     'gaactaValor',
     'gaactaBaseCalculo',
     'rubricasTax',
+    'militaryMemory',
     'totalBruto',
     'totalDescontos',
     'liquido',
@@ -172,6 +173,7 @@ export const buildCalculatorSnapshot = (state: CalculatorState, calculatedState:
     diariasValorTotal: calculatedState.diariasValorTotal,
     healthPlanMemory: calculatedState.healthPlanMemory,
     housingAllowanceMemory: calculatedState.housingAllowanceMemory,
+    ...(calculatedState.militaryMemory && { militaryMemory: calculatedState.militaryMemory }),
 });
 
 const cloneCalculatorSnapshot = (snapshot: unknown): Partial<CalculatorState> => {

@@ -108,6 +108,7 @@ export type CalculatedPayrollState = Pick<
   | 'gaactaValor'
   | 'gaactaBaseCalculo'
   | 'rubricasTax'
+  | 'militaryMemory'
   | 'totalBruto'
   | 'totalDescontos'
   | 'liquido'

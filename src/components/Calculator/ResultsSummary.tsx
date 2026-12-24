@@ -6,6 +6,7 @@ import { occupationalPayAuditRows } from '../../utils/occupationalPayPresentatio
 import { CalculatorState, CourtConfig } from '../../types';
 import { formatCurrency } from '../../utils/calculations';
 import { PayslipDisplayRow } from '../../utils/payslipRows';
+import { MILITARY_INCOME_TAX_LABEL } from '../../utils/militaryPayslip';
 import { getPayrollPresentation } from '../../utils/payrollPresentation';
 import type { PayslipResultRow } from '../../types/user';
 import {
@@ -62,10 +63,12 @@ const renderRowTaxMemory = (row: PayslipDisplayRow, state: CalculatorState): Rea
       />
     );
   }
-  if (row.label === 'IMPOSTO DE RENDA-EC (EXERCÍCIO CORRENTE)' && state.incomeTaxMemory?.mensal) {
+  const monthlyTaxLabel = state.military ? MILITARY_INCOME_TAX_LABEL : 'IMPOSTO DE RENDA-EC (EXERCÍCIO CORRENTE)';
+  if (row.label === monthlyTaxLabel && state.incomeTaxMemory?.mensal) {
     return (
       <IncomeTaxCalculationMemoryBlock
         memory={state.incomeTaxMemory.mensal}
+        pensionLabel={state.militaryMemory?.pension.label}
         totalLabel="Imposto retido (mensal)"
         showHeaderSummary
       />
@@ -360,6 +363,8 @@ export const ResultsSummary: React.FC<ResultsSummaryProps> = ({
     dailiesNet,
   } = getPayrollPresentation(state, resultRows, dailiesResultRows);
 
+  // Na folha militar, a diária de alimentação entra no próprio holerite.
+  const payrollTitle = state.military ? 'Holerite' : 'Holerite (sem diárias)';
   const payrollTotals: SummaryTotal[] = [
     { label: 'Total Créditos (Holerite)', value: payrollCredits, tone: 'success' },
     { label: 'Total Débitos (Holerite)', value: payrollDebits, tone: 'error' },
@@ -399,7 +404,7 @@ export const ResultsSummary: React.FC<ResultsSummaryProps> = ({
       <div className="space-y-6 p-4 sm:p-6">
         <div className="sm:hidden">
           <MobileSummarySection
-            title="Holerite (sem diárias)"
+            title={payrollTitle}
             rows={payrollRows}
             totals={payrollTotals}
             renderExtraDetails={(row) => renderRowTaxMemory(row, state)}
@@ -407,7 +412,7 @@ export const ResultsSummary: React.FC<ResultsSummaryProps> = ({
         </div>
         <div className="hidden sm:block">
           <DesktopSummarySection
-            title="Holerite (sem diárias)"
+            title={payrollTitle}
             rows={payrollRows}
             totals={payrollTotals}
             renderExtraDetails={(row) => renderRowTaxMemory(row, state)}

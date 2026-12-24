@@ -2,8 +2,8 @@ import React, { useEffect, useId, useMemo, useState } from 'react';
 import type { Ref } from 'react';
 import { Search, X } from 'lucide-react';
 import type { CourtConfig } from '../../types';
-import { CALCULATOR_SECTIONS } from './calculatorSections';
-import { buildCalculatorSearchIndex, searchCalculator, type CalculatorSearchDestination } from './calculatorSearchIndex';
+import { CALCULATOR_SECTIONS, type CalculatorSection } from './calculatorSections';
+import { buildCalculatorSearchIndex, searchCalculator, type CalculatorSearchDestination, type SearchEntry } from './calculatorSearchIndex';
 
 interface CalculatorSearchProps {
     courtConfig: CourtConfig;
@@ -12,6 +12,9 @@ interface CalculatorSearchProps {
     surface?: 'dark' | 'light';
     inputRef?: Ref<HTMLInputElement>;
     onEscapeEmpty?: () => void;
+    /** Índice e etapas de uma folha com tela própria; sem eles, vale a folha federal. */
+    entries?: SearchEntry[];
+    sections?: readonly CalculatorSection[];
 }
 
 export const CalculatorSearch = ({
@@ -21,13 +24,15 @@ export const CalculatorSearch = ({
     surface = 'dark',
     inputRef,
     onEscapeEmpty,
+    entries,
+    sections = CALCULATOR_SECTIONS,
 }: CalculatorSearchProps) => {
     const id = useId();
     const listId = `${id}-results`;
     const [query, setQuery] = useState('');
     const [expanded, setExpanded] = useState(false);
     const [activeIndex, setActiveIndex] = useState(-1);
-    const index = useMemo(() => buildCalculatorSearchIndex(courtConfig), [courtConfig]);
+    const index = useMemo(() => entries ?? buildCalculatorSearchIndex(courtConfig), [entries, courtConfig]);
     const results = useMemo(() => searchCalculator(index, query), [index, query]);
     const showResults = expanded && Boolean(query.trim());
     const hasOptions = showResults && results.length > 0;
@@ -143,7 +148,7 @@ export const CalculatorSearch = ({
                     className="absolute left-0 top-full z-50 mt-2 max-h-64 w-full overflow-y-auto rounded-xl border border-neutral-200 bg-white p-1.5 text-neutral-900 shadow-xl dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
                 >
                     {results.map((entry, resultIndex) => {
-                        const section = CALCULATOR_SECTIONS[entry.destination.step].label;
+                        const section = sections[entry.destination.step].label;
                         const active = resultIndex === activeIndex;
                         return (
                             <li

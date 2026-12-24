@@ -76,13 +76,14 @@ export const IncomeTaxCalculationMemoryBlock: React.FC<{
   memory: IncomeTaxCalculationMemory;
   totalLabel: string;
   showHeaderSummary?: boolean;
-}> = ({ memory, totalLabel, showHeaderSummary = false }) => {
+  pensionLabel?: string;
+}> = ({ memory, totalLabel, showHeaderSummary = false, pensionLabel = 'Previdência oficial (PSS)' }) => {
   const rateLabel = formatBracketRate(memory.aliquotaFaixa);
   const hasSimplified = Boolean(memory.deducoes.descontoSimplificado);
   const deductionRows: Array<[string, number]> = hasSimplified
     ? [['(−) Desconto simplificado', memory.deducoes.total]]
     : ([
-        ['(−) Previdência oficial (PSS)', memory.deducoes.pss ?? 0],
+        [`(−) ${pensionLabel}`, memory.deducoes.pss ?? 0],
         ['(−) Previdência oficial (INSS)', memory.deducoes.inss ?? 0],
         ['(−) Previdência complementar (Funpresp)', memory.deducoes.funpresp ?? 0],
         ['(−) Dependentes (IR)', memory.deducoes.dependentes ?? 0],
