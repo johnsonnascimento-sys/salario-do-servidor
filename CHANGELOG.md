@@ -1,3 +1,10 @@
+## PM-SP: alinhamento completo ao padrão da calculadora da JMU — 24/12/2026
+
+- **Dados básicos e navegação:** grade em 3 colunas (Quadro/Categoria, Posto ou graduação com valor da competência em `R$` e Função Pro labore com `%` e `R$`), resumo expansível com tributos básicos, exibição do Pro labore no resumo lateral/overview e navegação por `location.hash` (`MILITARY_HASH_STEP_MAP`).
+- **Competência, Benefícios e etapa 5:** ajuda dinâmica com enquadramento normativo da vigência e links oficiais; valor por turno em `R$` e resumo calculado na diária de alimentação; etapa 5 mantida com o card de insalubridade e resumo calculado.
+- **Previdência, IRRF e Resultado:** motor passa a preencher memória estruturada de previdência do 13º e de IRRF do 13º (2ª parte) e de 1/3 de férias (inclusive isenção); accordions consolidados nas etapas Previdência e Imposto de Renda; memória inline no `ResultsSummary` para Previdência militar, CBPM, Previdência do 13º, IRRF mensal, IRRF do 13º e IRRF das férias.
+- **Créditos Eventuais, Descontos e abate-teto:** catálogo modal (`+ Adicionar crédito/desconto`), atalhos rápidos somente no estado vazio, toast `Desfazer`, bruto/líquido na linha e resumo no drawer, e suporte a múltiplos créditos e descontos avulsos militares (`military.manualRubrics`, mantendo compatibilidade com `otherDiscounts` salvo e recusa de `rubricasExtras` federais). Aviso de abate-teto concentrado no card `#abate-teto-card` em Descontos (com badge `!`) e no Resultado com atalho *Revisar em Descontos*.
+
 ## PM-SP: calculadora no mesmo padrão da JMU — 24/12/2026
 
 - Busca no cabeçalho, seletor de mês e ano, cartões com ajuda, marcadores nas etapas, créditos e descontos por atalho, resumo e barra de ações completos, resultado com detalhamento e calculadora de campo.

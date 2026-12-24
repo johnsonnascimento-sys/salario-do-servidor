@@ -76,9 +76,11 @@ export const ResultsOverview: React.FC<ResultsOverviewProps> = ({
     }
     if (state.funcao && state.funcao !== noFunctionCode) {
       parts.push(state.funcao.toUpperCase());
+    } else if (state.militaryMemory?.proLabore?.functionLabel) {
+      parts.push(state.militaryMemory.proLabore.functionLabel);
     }
     return parts.join(' · ');
-  }, [courtConfig?.careerCatalog, state.cargo, state.padrao, state.funcao, state.commissionProfile]);
+  }, [courtConfig?.careerCatalog, state.cargo, state.padrao, state.funcao, state.commissionProfile, state.militaryMemory?.proLabore?.functionLabel]);
 
   return (
     <section

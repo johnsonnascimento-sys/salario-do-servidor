@@ -44,7 +44,7 @@ function Harness() {
 function installBrowserStubs() {
     const events = { addEventListener() {}, removeEventListener() {} };
     const stubs: Record<string, unknown> = {
-        window: { requestAnimationFrame: () => 0, scrollTo() {}, matchMedia: () => ({ matches: false, ...events }), setTimeout, clearTimeout, ...events },
+        window: { requestAnimationFrame: () => 0, cancelAnimationFrame() {}, scrollTo() {}, matchMedia: () => ({ matches: false, ...events }), setTimeout, clearTimeout, ...events },
         document: { body: { style: {} }, documentElement: { style: {} }, activeElement: null, getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], ...events },
         fetch: () => new Promise(() => {}),
     };
@@ -75,8 +75,26 @@ test('a folha militar segue as etapas, o resumo e o resultado da folha federal',
     await act(async () => patch({ anoRef: 2026, mesRef: 'NOVEMBRO' }));
     await act(async () => content().findByProps({ 'aria-label': 'Mês da folha' }).props.onChange({ target: { value: 'DEZEMBRO' } }));
     assert.equal(navigation().props.badges[MILITARY_STEP.competence].label, 'DEZ/2026');
+
+    // Dados básicos em 3 colunas: Quadro, Posto com valor da competência (R$) e Pro labore.
     await goTo(MILITARY_STEP.basic);
-    await act(async () => selects()[0].props.onChange({ target: { value: 'praca|Soldado' } }));
+    assert.equal(content().findByProps({ 'aria-label': 'Quadro ou categoria' }).props.value, 'praca');
+    const rankSelect = content().findByProps({ 'aria-label': 'Posto ou graduação' });
+    const soldadoOption = rankSelect.findAllByType('option').find(opt => opt.props.value === 'Soldado')!;
+    assert.match(textOf(soldadoOption), /R\$\s*2\.486,11/);
+    await act(async () => rankSelect.props.onChange({ target: { value: 'Soldado' } }));
+
+    // Selecionar Oficial e Pro labore exibe a função no roleSummary do sidebar.
+    await act(async () => content().findByProps({ 'aria-label': 'Quadro ou categoria' }).props.onChange({ target: { value: 'oficial' } }));
+    await act(async () => content().findByProps({ 'aria-label': 'Posto ou graduação' }).props.onChange({ target: { value: 'Coronel' } }));
+    await act(async () => content().findByProps({ 'aria-label': 'Função de direção ou comando' }).props.onChange({ target: { value: 'batalhao_centro' } }));
+    assert.match(textOf(tree.root.findByProps({ 'aria-label': 'Resumo em tempo real do holerite' })), /Comandante de Batalhão/);
+
+    // Voltar para Praça limpa o pro labore automaticamente.
+    await act(async () => content().findByProps({ 'aria-label': 'Quadro ou categoria' }).props.onChange({ target: { value: 'praca' } }));
+    await act(async () => content().findByProps({ 'aria-label': 'Posto ou graduação' }).props.onChange({ target: { value: 'Soldado' } }));
+    assert.equal(latest.effectiveState.military?.functionCode, '');
+
     await goTo(MILITARY_STEP.personalAdvantages);
     await act(async () => selects()[0].props.onChange({ target: { value: '1' } }));
     await goTo(MILITARY_STEP.notes);
@@ -84,35 +102,60 @@ test('a folha militar segue as etapas, o resumo e o resultado da folha federal',
     await goTo(MILITARY_STEP.personalAdvantages);
     assert.equal(selects()[0].props.value, 1);
 
+    // Accordions estruturados nas etapas Previdência e Imposto de Renda.
+    await goTo(MILITARY_STEP.pension);
+    assert.ok(content().findByProps({ 'aria-label': 'Contribuições previdenciárias' }));
+    await goTo(MILITARY_STEP.incomeTax);
+    assert.ok(content().findByProps({ 'aria-label': 'Descontos de Imposto de Renda' }));
+
     const sidebar = () => textOf(tree.root.findByProps({ 'aria-label': 'Resumo em tempo real do holerite' }));
     for (const label of ['Salvar', 'PDF', 'Excel', 'Holerites', 'Limpar', 'Ver demonstrativo completo']) assert.match(sidebar(), new RegExp(label));
     await goTo(MILITARY_STEP.result);
     const result = textOf(content());
     assert.match(result, /6\.006,50/);
-    for (const label of ['Resultado estimado', 'Detalhamento', 'Memória de cálculo e fontes', 'Previdência militar']) assert.match(result, new RegExp(label, 'i'));
+    for (const label of ['Resultado estimado', 'Detalhamento', 'Memória de cálculo e fontes', 'Previdência militar', 'Contribuição CBPM']) assert.match(result, new RegExp(label, 'i'));
     assert.doesNotMatch(result, /PSS|sem diárias/);
 
-    // Créditos eventuais: o atalho inclui o lançamento, o marcador conta e a remoção devolve o valor anterior.
+    // Créditos eventuais: atalho inclui lançamento, marcador conta, remoção exibe toast Desfazer e restaura.
     const net = latest.effectiveState.liquido;
     const thirteenth = courtConfig.militaryPayroll!.thirteenth!.label;
     await goTo(MILITARY_STEP.credits);
+    assert.ok(content().findAllByType('button').some(item => textOf(item) === 'Adicionar crédito'));
     await act(async () => button(thirteenth).props.onClick());
     assert.equal(navigation().props.badges[MILITARY_STEP.credits].label, '1');
     assert.ok(latest.effectiveState.liquido > net);
-    assert.equal(button(courtConfig.militaryPayroll!.vacation!.label).props.disabled, true);
     await act(async () => button(`Remover ${thirteenth}`).props.onClick());
     assert.equal(navigation().props.badges[MILITARY_STEP.credits], undefined);
     assert.equal(latest.effectiveState.liquido, net);
+    // Toast Desfazer restaura o 13º.
+    const undoBtn = tree.root.findAllByType('button').find(item => textOf(item) === 'Desfazer')!;
+    await act(async () => undoBtn.props.onClick());
+    assert.equal(navigation().props.badges[MILITARY_STEP.credits].label, '1');
+    assert.ok(latest.effectiveState.liquido > net);
+    await act(async () => button(`Remover ${thirteenth}`).props.onClick());
 
-    // As linhas fecham com o motor, também com extras e descontos.
-    await act(async () => patch({ military: { ...latest.effectiveState.military!, payMode: 'natalina_2', dutyShifts: 2, delegatedActivity: 100, otherDiscounts: 50.25 } }));
+    // As linhas fecham com o motor, também com extras, rubricas avulsas e descontos legados.
+    await act(async () => patch({
+        military: {
+            ...latest.effectiveState.military!,
+            payMode: 'natalina_2',
+            dutyShifts: 2,
+            delegatedActivity: 100,
+            otherDiscounts: 50.25,
+            manualRubrics: [
+                { id: 'c1', tipo: 'C', descricao: 'Diferença', valor: 120, incideIR: true, incidePrevidencia: false, incideAssistenciaMedica: false },
+                { id: 'd1', tipo: 'D', descricao: 'Consignado', valor: 80.5, incideIR: false, incidePrevidencia: false, incideAssistenciaMedica: false },
+            ],
+        },
+    }));
     const { effectiveState, resultRows, calculatedState } = latest;
     const sum = (type: 'C' | 'D') => resultRows.filter(row => row.type === type).reduce((total, row) => total + cents(row.value), 0);
     assert.equal(sum('C'), cents(effectiveState.totalBruto));
     assert.equal(sum('D'), cents(effectiveState.totalDescontos));
     assert.equal(sum('C') - sum('D'), cents(effectiveState.liquido));
+    assert.ok(effectiveState.incomeTaxMemory?.thirteenth);
 
-    // O holerite salvo conserva as escolhas e a memória, e o cabeçalho exportado não usa campos federais.
+    // O holerite salvo conserva as escolhas, rubricas avulsas e memória.
     const snapshot = JSON.parse(JSON.stringify(buildCalculatorSnapshot(effectiveState, calculatedState)));
     const restored = hydrateCalculatorState(snapshot);
     assert.deepEqual(withMilitaryDefaults(restored, courtConfig).military, JSON.parse(JSON.stringify(effectiveState.military)));
@@ -120,6 +163,46 @@ test('a folha militar segue as etapas, o resumo e o resultado da folha federal',
     const labels = buildPayslipHeaderFields({ ...restored, ...snapshot }, null, { orgName: agency.name }).map(([label]) => label);
     assert.deepEqual(labels, ['Órgão', 'Posto / Graduação', 'Previdência', 'Dependentes (IR)']);
     assert.ok(militaryAuditRows(snapshot).length > 5);
+
+    act(() => tree.unmount());
+    restore();
+});
+
+test('a navegação por hash abre a etapa correta e o aviso de abate-teto fica só em Descontos e Resultado', async () => {
+    const restore = installBrowserStubs();
+    let tree!: ReturnType<typeof create>;
+    await act(async () => {
+        tree = create(
+            <MemoryRouter initialEntries={['/simulador/pm-sp#descontos']}>
+                <Harness />
+            </MemoryRouter>,
+        );
+    });
+    const navigation = () => tree.root.findByType(CalculatorNavigation);
+    assert.equal(navigation().props.step, MILITARY_STEP.discounts);
+
+    // Acima do subteto: badge '!' em Descontos e card #abate-teto-card em Descontos.
+    await act(async () => patch({
+        anoRef: 2026,
+        mesRef: 'DEZEMBRO',
+        cargo: 'oficial',
+        padrao: 'Comandante-Geral',
+        military: { ...latest.effectiveState.military!, functionCode: 'casa_militar', servicePeriods: 9 },
+    }));
+    assert.equal(navigation().props.badges[MILITARY_STEP.discounts].label, '!');
+    assert.ok(tree.root.findByProps({ id: 'abate-teto-card' }));
+
+    // Em Competência não exibe alerta de abate-teto.
+    await act(async () => navigation().props.onChange(MILITARY_STEP.competence));
+    assert.equal(tree.root.findAllByProps({ id: 'abate-teto-card' }).length, 0);
+    assert.doesNotMatch(textOf(tree.root.findByProps({ 'data-calculator-content': true })), /Revisar em Descontos/);
+
+    // Em Resultado exibe aviso com botão 'Revisar em Descontos'.
+    await act(async () => navigation().props.onChange(MILITARY_STEP.result));
+    const reviewBtn = tree.root.findAllByType('button').find(item => textOf(item) === 'Revisar em Descontos');
+    assert.ok(reviewBtn);
+    await act(async () => reviewBtn!.props.onClick());
+    assert.equal(navigation().props.step, MILITARY_STEP.discounts);
 
     act(() => tree.unmount());
     restore();
@@ -133,8 +216,10 @@ test('a competência oferece só meses com regra e a busca leva ao cartão certo
     const index = buildMilitarySearchIndex(courtConfig, state);
     const find = (query: string) => searchCalculator(index, query)[0]?.destination;
     assert.deepEqual(find('patente'), { kind: 'element', step: MILITARY_STEP.basic, elementId: 'dados-principais' });
-    assert.deepEqual(find('consignado'), { kind: 'element', step: MILITARY_STEP.discounts, elementId: 'lancamento-outros' });
+    assert.deepEqual(find('pro labore'), { kind: 'element', step: MILITARY_STEP.basic, elementId: 'pro-labore' });
+    assert.deepEqual(find('consignado'), { kind: 'element', step: MILITARY_STEP.discounts, elementId: 'descontos' });
     assert.deepEqual(find('dependentes'), { kind: 'element', step: MILITARY_STEP.incomeTax, elementId: 'dependentes-ir' });
+    assert.deepEqual(find('abate teto'), { kind: 'element', step: MILITARY_STEP.discounts, elementId: 'abate-teto-card' });
 
     const [excluded] = courtConfig.militaryPayroll!.duty_shift!.excluded_padroes;
     assert.ok(!militaryEvents(courtConfig.militaryPayroll!, { ...state, padrao: excluded }).some(event => event.id === 'jornada'));

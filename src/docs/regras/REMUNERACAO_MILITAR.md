@@ -8,9 +8,9 @@ A folha militar é usada quando a configuração efetiva tem `military_payroll_r
 
 ## Tela
 
-Com `military_payroll_rules`, a rota do simulador mostra a tela militar no lugar do formulário federal. Ela usa a mesma estrutura e os mesmos componentes da folha federal: busca no cabeçalho, menu de etapas com marcadores (folha de etapas no celular), uma etapa por vez em cartões com ajuda, resumo em tempo real, barra de ações, calculadora de campo e resultado com detalhamento. São 11 etapas: Competência, Dados básicos, Vantagens pessoais (quinquênios), Benefícios (diária de alimentação), Gratificações e adicionais (insalubridade e pro labore), Previdência e assistência médica, Imposto de Renda, Créditos Eventuais (13º, 1/3 de férias, DEJEM e Atividade Delegada), Descontos, Observações/Notas e Resultado. O Adicional de Qualificação não se aplica.
+Com `military_payroll_rules`, a rota do simulador mostra a tela militar no lugar do formulário federal. Ela usa a mesma estrutura e os mesmos componentes da folha federal: busca no cabeçalho, navegação por `location.hash`, menu de etapas com marcadores (folha de etapas no celular), uma etapa por vez em cartões com ajuda dinâmica (enquadramento normativo da competência), resumo em tempo real, barra de ações, toast `Desfazer` ao remover lançamentos, calculadora de campo e resultado com detalhamento inline por tributo. São 11 etapas: Competência, Dados básicos (Quadro, Posto/graduação com valor da competência e função Pro labore), Vantagens pessoais (quinquênios), Benefícios (diária de alimentação com valor por turno), Gratificações e adicionais (insalubridade), Previdência e assistência médica (com accordion consolidado), Imposto de Renda (com accordion de memória mensal, 13º e férias), Créditos Eventuais (catálogo modal com 13º, 1/3 de férias, DEJEM, Atividade Delegada e créditos avulsos), Descontos (catálogo modal com descontos avulsos e card dedicado de abate-teto), Observações/Notas e Resultado. O Adicional de Qualificação não se aplica.
 
-A competência oferece só os meses com tabela de padrões, IR e regras obrigatórias cadastradas, até o ano seguinte, e define sozinha as tabelas usadas. Os postos aparecem do maior para o menor padrão. Em Créditos Eventuais e Descontos, cada lançamento é incluído por atalho, editado em painel e pode ser removido; 13º e 1/3 de férias são simulados um por vez.
+A competência oferece só os meses com tabela de padrões, IR e regras obrigatórias cadastradas, até o ano seguinte, e define sozinha as tabelas usadas. Os quadros e postos aparecem do maior para o menor padrão, exibindo o valor da competência selecionada. Em Créditos Eventuais e Descontos, o botão `+ Adicionar` abre o catálogo modal com busca; os atalhos rápidos aparecem no estado vazio. Cada lançamento é editado em painel lateral (com resumo calculado) e pode ser removido com opção `Desfazer`; 13º e 1/3 de férias são simulados um por vez.
 
 As escolhas militares ficam em `CalculatorState.military`, com padrões vindos da configuração (`withMilitaryDefaults`). O holerite pode ser salvo, reaberto e exportado em PDF e Excel como na folha federal; o arquivo traz posto ou graduação, regime militar e a memória com as fontes. As observações saem na exportação. Os dados não são guardados no navegador.
 
@@ -41,7 +41,7 @@ Fontes: LC nº 644/1989, art. 1º; Decreto nº 70.310/2025, arts. 1º e 5º; LC 
 - **2ª parte:** credita o 13º inteiro, desconta o adiantamento, a previdência que falta e o IRRF, calculado à parte.
 - **1/3 de férias:** um terço da remuneração do mês, sem previdência. Imposto à parte, zero quando o terço não passa do limite de isenção, como na folha (`zero_tax_up_to_exempt_income`).
 
-13º e terço não têm CBPM (prática da folha, **A conferir**). O 13º supõe o ano inteiro igual ao mês informado: não calcula proporcional nem a média de 1/12 das variáveis.
+13º e terço não têm CBPM (prática da folha, **A conferir**). O motor gera memória estruturada de IRRF para o 13º (2ª parte) e para o 1/3 de férias (inclusive quando isento), exibida inline no Resultado e no accordion da etapa Imposto de Renda. O 13º supõe o ano inteiro igual ao mês informado: não calcula proporcional nem a média de 1/12 das variáveis.
 
 ## Extras do mês
 
@@ -71,7 +71,7 @@ Ativada, o excesso sai antes de previdência, CBPM e IRRF. A diferença entre a 
 
 Cada regra é resolvida pela competência; sem vigência que cubra o mês, o cálculo é recusado. As vigências começam em 07/2025 e o IRRF depende da tabela global cadastrada para o mês.
 
-Rubricas manuais, 13º e férias ainda não são calculados e são recusados.
+Rubricas avulsas militares (`military.manualRubrics`) permitem lançar múltiplos créditos (com incidências configuráveis em IRRF, Previdência militar e CBPM, sem alterar quinquênio, sexta-parte, pro labore, 13º, férias nem a soma do abate-teto) e múltiplos descontos (sem dedução tributária). O campo legado `otherDiscounts` continua suportado para compatibilidade com holerites já salvos. Rubricas manuais federais (`rubricasExtras`) e campos federais de 13º/férias seguem recusados pelo motor militar.
 
 ## A conferir
 

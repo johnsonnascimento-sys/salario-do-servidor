@@ -1,5 +1,6 @@
-import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, ChevronDown, List } from 'lucide-react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { AlertCircle, ArrowLeft, ArrowRight, ChevronDown, List } from 'lucide-react';
 import { resolveEffectiveConstitutionalCeiling } from '../../services/config/constitutionalCeiling';
 import type { CalculatorState, CourtConfig } from '../../types';
 import type { MilitaryPayrollRules } from '../../types/militaryPayroll';
@@ -17,10 +18,18 @@ import { CalculatorStepHeader } from './CalculatorStepHeader';
 import { FieldCalculator } from './FieldCalculator';
 import { calculatorTargetClass, useCalculatorTargetFocus } from './hooks/useCalculatorTargetFocus';
 import { LivePayslipSidebar } from './LivePayslipSidebar';
+import type { MilitaryRemovedNotice } from './MilitaryEventsSection';
 import { MilitaryMemorySection } from './MilitaryMemorySection';
-import { buildMilitarySearchIndex, MILITARY_SECTIONS, MILITARY_STEP, militaryStepBadges } from './militarySections';
+import {
+    buildMilitarySearchIndex,
+    MILITARY_HASH_STEP_MAP,
+    MILITARY_SECTIONS,
+    MILITARY_STEP,
+    militaryStepBadges,
+} from './militarySections';
 import { MilitaryStepFields } from './MilitaryStepFields';
 import { MobileResultsBar } from './MobileResultsBar';
+import { RemovedCardToast } from './RemovedCardToast';
 import { styles } from './styles';
 
 export interface MilitaryCalculatorProps {
@@ -56,23 +65,34 @@ const warningClass = 'rounded-xl border border-warning-300 bg-warning-50 p-4 tex
 export const MilitaryCalculator: React.FC<MilitaryCalculatorProps> = (props: MilitaryCalculatorProps) => {
     const { courtConfig, agencyName, state, resultRows, calculationStatus, calculationError, resultMessage, update, updateMany, actions, barHeight, feedback } = props;
     const rules: MilitaryPayrollRules = courtConfig.militaryPayroll!;
+    const location = useLocation();
     const calculationReady = calculationStatus === 'ready';
-    const [step, setStep] = useState<number>(MILITARY_STEP.competence);
+    const [step, setStep] = useState<number>(() => {
+        if (location.hash && Object.hasOwn(MILITARY_HASH_STEP_MAP, location.hash)) {
+            return MILITARY_HASH_STEP_MAP[location.hash];
+        }
+        return MILITARY_STEP.competence;
+    });
     const [searchDestination, setSearchDestination] = useState<CalculatorSearchDestination | null>(null);
     const [mobileStepsOpen, setMobileStepsOpen] = useState(false);
+    const [removedNotice, setRemovedNotice] = useState<MilitaryRemovedNotice | null>(null);
     const mobileStepsTrigger = useRef<HTMLButtonElement | null>(null);
+    const undoButtonRef = useRef<HTMLButtonElement>(null);
     const stepHeadingRef = useRef<HTMLHeadingElement>(null);
     const focusTarget = useCalculatorTargetFocus();
 
     const { military, padrao } = state;
     const searchEntries = useMemo(() => buildMilitarySearchIndex(courtConfig, { military, padrao }), [courtConfig, military, padrao]);
-    const badges = useMemo(() => militaryStepBadges(rules, state), [rules, state]);
     const totals = getPayrollTotals(state, resultRows, NO_DAILIES);
     const ceiling = resolveEffectiveConstitutionalCeiling(
         courtConfig.constitutionalCeilingReference, courtConfig.constitutionalCeilingSubcap, state.anoRef, toReferenceMonthIndex(state.mesRef));
     const memory = calculationReady ? state.militaryMemory : undefined;
-    // Sem abate ativo, a base da previdência é a remuneração inteira do mês.
-    const aboveCeiling = Boolean(ceiling && memory && !memory.ceiling && memory.pension.base > ceiling.amount);
+    // Sem abate ativo, a base da previdência é a remuneração inteira do mês (descontando créditos avulsos).
+    const manualPension = (memory?.manualRubrics ?? []).filter(item => item.tipo === 'C' && item.incidePrevidencia)
+        .reduce((sum, item) => sum + item.amount, 0);
+    const officialMonthlyBase = memory ? Math.max(0, memory.pension.base - manualPension) : 0;
+    const aboveCeiling = Boolean(ceiling && memory && !memory.ceiling && officialMonthlyBase > ceiling.amount);
+    const badges = useMemo(() => militaryStepBadges(rules, state, { aboveCeiling }), [rules, state, aboveCeiling]);
 
     const changeStep = (nextStep: number) => {
         setSearchDestination(null);
@@ -82,16 +102,47 @@ export const MilitaryCalculator: React.FC<MilitaryCalculatorProps> = (props: Mil
             window.scrollTo({ top: 0, behavior: 'instant' });
         });
     };
+
     const selectSearchResult = (destination: CalculatorSearchDestination) => {
         setStep(destination.step);
         setSearchDestination({ ...destination });
     };
+
+    useEffect(() => {
+        if (!location.hash) return;
+        setSearchDestination(null);
+        if (Object.hasOwn(MILITARY_HASH_STEP_MAP, location.hash)) {
+            setStep(MILITARY_HASH_STEP_MAP[location.hash]);
+        }
+    }, [location.hash]);
+
+    useEffect(() => {
+        if (!location.hash) return;
+        const frame = window.requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView?.());
+        return () => window.cancelAnimationFrame?.(frame);
+    }, [location.hash, step]);
+
     useLayoutEffect(() => {
         if (!searchDestination || searchDestination.step !== step) return;
         const target = searchDestination.kind === 'element' ? document.getElementById(searchDestination.elementId) : null;
         if (!focusTarget(target)) focusTarget(stepHeadingRef.current);
         setSearchDestination(null);
     }, [searchDestination, step, focusTarget]);
+
+    useEffect(() => {
+        if (removedNotice) undoButtonRef.current?.focus({ preventScroll: true });
+    }, [removedNotice]);
+
+    const handleUndoRemoved = () => {
+        if (!removedNotice) return;
+        const { restore, cardId } = removedNotice;
+        restore();
+        setRemovedNotice(null);
+        window.requestAnimationFrame(() => {
+            const card = document.getElementById(cardId);
+            if (card?.getClientRects?.().length) card.focus();
+        });
+    };
 
     const closeMobileSteps = useCallback((restoreFocus = true) => {
         setMobileStepsOpen(false);
@@ -111,6 +162,9 @@ export const MilitaryCalculator: React.FC<MilitaryCalculatorProps> = (props: Mil
     const group = CALCULATOR_SECTION_GROUPS.find(item => item.id === section.groupId);
     const isResult = step === MILITARY_STEP.result;
     const viewResult = () => changeStep(MILITARY_STEP.result);
+    const reviewCeiling = () => selectSearchResult({
+        kind: 'element', step: MILITARY_STEP.discounts, elementId: 'abate-teto-card',
+    });
 
     return (
         <>
@@ -153,14 +207,19 @@ export const MilitaryCalculator: React.FC<MilitaryCalculatorProps> = (props: Mil
                             )}
                             {!isResult && (
                                 <form className={`${calculatorTargetClass} space-y-5`} onSubmit={event => event.preventDefault()} aria-label={section.label}>
-                                    <MilitaryStepFields step={step} courtConfig={courtConfig} state={state}
-                                        calculationReady={calculationReady} update={update} updateMany={updateMany} />
+                                    <MilitaryStepFields
+                                        step={step}
+                                        courtConfig={courtConfig}
+                                        state={state}
+                                        calculationReady={calculationReady}
+                                        calculationError={calculationError}
+                                        ceiling={ceiling}
+                                        aboveCeiling={aboveCeiling}
+                                        update={update}
+                                        updateMany={updateMany}
+                                        onRemoved={setRemovedNotice}
+                                    />
                                 </form>
-                            )}
-                            {aboveCeiling && (
-                                <p role="alert" className={warningClass}>
-                                    A remuneração do mês passa do teto de {formatCurrency(ceiling!.amount)}. O abate-teto da PM ainda não está ativado.
-                                </p>
                             )}
                             {(isResult || step === MILITARY_STEP.competence) && (
                                 <p className={warningClass}>
@@ -169,13 +228,26 @@ export const MilitaryCalculator: React.FC<MilitaryCalculatorProps> = (props: Mil
                             )}
                             {isResult && (
                                 <>
+                                    {aboveCeiling && ceiling && (
+                                        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning-300 bg-warning-50 p-4 text-body-sm text-warning-800 dark:border-warning-800 dark:bg-warning-900/20 dark:text-warning-200">
+                                            <p className="flex items-start gap-2">
+                                                <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
+                                                <span>
+                                                    A remuneração do mês passa do subteto de {formatCurrency(ceiling.amount)}. O abate-teto da PM ainda não está ativado.
+                                                </span>
+                                            </p>
+                                            <button type="button" onClick={reviewCeiling} className="min-h-11 font-semibold underline underline-offset-4">
+                                                Revisar em Descontos
+                                            </button>
+                                        </div>
+                                    )}
                                     <CalculatorResultStep
                                         hidden={false} calculationPending={null} onlyEmptyRetroDrafts={false} pendingRubrics={[]} pendingAction={null}
                                         effectiveState={state} resultRows={resultRows} dailiesResultRows={NO_DAILIES}
                                         calculationReady={calculationReady} calculationStatus={calculationStatus}
                                         calculationError={calculationError} displayCalculationError={calculationError}
                                         pensionConfigurationPending={false} resultMessage={resultMessage} isCeilingPending={false}
-                                        courtConfig={courtConfig} agencyName={agencyName} styles={styles} update={update} onReviewCeiling={viewResult}
+                                        courtConfig={courtConfig} agencyName={agencyName} styles={styles} update={update} onReviewCeiling={reviewCeiling}
                                         onExportPDF={actions.onExportPDF} onExportExcel={actions.onExportExcel} onSavePayslip={actions.onSavePayslip}
                                         canSaveOrExport={actions.canSaveOrExport} savingPayslip={actions.savingPayslip}
                                     />
@@ -218,6 +290,12 @@ export const MilitaryCalculator: React.FC<MilitaryCalculatorProps> = (props: Mil
                     {...actions} state={state} resultLabel={RESULT_LABEL} errorDetail={calculationError}
                     calculationReady={calculationReady} resultMessage={resultMessage}
                     totalBruto={totals.payrollCredits} totalDescontos={totals.payrollDebits} alwaysShowOnXl={isResult}
+                />
+                <RemovedCardToast
+                    removedCard={removedNotice ? { name: removedNotice.name, cardId: removedNotice.cardId, restore: () => {} } : null}
+                    undoButtonRef={undoButtonRef}
+                    onUndo={handleUndoRemoved}
+                    onDismiss={() => setRemovedNotice(null)}
                 />
                 <FieldCalculator />
             </div>

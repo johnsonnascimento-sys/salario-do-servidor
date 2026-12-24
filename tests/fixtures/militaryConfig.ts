@@ -12,6 +12,9 @@ export function militaryEffectiveConfig(read: (path: string) => string) {
     return {
         ...power, org_slug: sheet.org_slug, org_name: sheet.org_name, power_name: sheet.power_name,
         dependent_deduction: 189.59,
+        constitutional_ceiling_reference: {
+            versions: [{ valid_from: '2025-01-01', valid_to: null, amount: 46366.19, source: 'https://example.org' }],
+        },
         // Tabela mensal de 2026 (Lei nº 15.270/2025), na forma de global_config.ir_deduction.
         ir_deduction: { '2026': {
             deduction: 908.73, reference: 'Lei nº 15.270/2025', valid_from: '2026-01-01', rra: { status: 'pending' },

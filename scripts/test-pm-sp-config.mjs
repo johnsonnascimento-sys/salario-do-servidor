@@ -211,6 +211,41 @@ try {
   assert.equal(extras.breakdown.militaryPayrollMemory.extra.lines[0].credit, 36301.53);
   assert.equal((await withCeiling(true)('Cabo')).breakdown.abateTeto, 0);
   console.log('PM-SP: abate-teto conferido com a ativação ligada só no ensaio.');
+  // Memória estruturada de IRRF para 13º (2ª parte) e 1/3 de férias (incluindo isenção).
+  const thirteenth2 = await calculate('Soldado', { militaryPayMode: 'natalina_2' });
+  assert.ok(thirteenth2.incomeTaxMemory?.thirteenth);
+  assert.equal(thirteenth2.incomeTaxMemory.thirteenth.tipo, '13');
+  assert.ok(thirteenth2.breakdown.militaryPayrollMemory.extra.pension?.totalAmount > 0);
+  const vacationSoldado = await calculate('Soldado', { militaryPayMode: 'ferias' });
+  assert.ok(vacationSoldado.incomeTaxMemory?.vacation);
+  assert.equal(vacationSoldado.incomeTaxMemory.vacation.tipo, 'ferias');
+  assert.equal(vacationSoldado.incomeTaxMemory.vacation.impostoRetido, 0);
+  assert.equal(vacationSoldado.incomeTaxMemory.vacation.redutorAplicavel, true);
+  // Rubricas avulsas militares: créditos com e sem incidências e múltiplos descontos sem dedução tributária.
+  const baseSoldado = await calculate('Soldado');
+  const creditNoTax = await calculate('Soldado', {
+    militaryManualRubrics: [{ id: 'm1', tipo: 'C', descricao: 'Ressarcimento', valor: 200, incideIR: false, incidePrevidencia: false, incideAssistenciaMedica: false }],
+  });
+  assert.equal(creditNoTax.totalGross, Math.round((baseSoldado.totalGross + 200) * 100) / 100);
+  assert.equal(creditNoTax.totalDeductions, baseSoldado.totalDeductions);
+  assert.equal(creditNoTax.netSalary, Math.round((baseSoldado.netSalary + 200) * 100) / 100);
+  const creditWithAllTax = await calculate('Soldado', {
+    militaryManualRubrics: [{ id: 'm2', tipo: 'C', descricao: 'Diferença Salarial', valor: 1000, incideIR: true, incidePrevidencia: true, incideAssistenciaMedica: true }],
+  });
+  assert.equal(creditWithAllTax.breakdown.pss, Math.round((baseSoldado.totalGross + 1000) * 0.105 * 100) / 100);
+  assert.equal(creditWithAllTax.breakdown.cbpm, Math.round((baseSoldado.totalGross + 1000) * 0.02 * 100) / 100);
+  assert.ok(creditWithAllTax.breakdown.irrf > baseSoldado.breakdown.irrf);
+  const multiDiscounts = await calculate('Soldado', {
+    militaryManualRubrics: [
+      { id: 'd1', tipo: 'D', descricao: 'Consignado A', valor: 150, incideIR: false, incidePrevidencia: false, incideAssistenciaMedica: false },
+      { id: 'd2', tipo: 'D', descricao: 'Associação', valor: 50.25, incideIR: false, incidePrevidencia: false, incideAssistenciaMedica: false },
+    ],
+  });
+  assert.equal(multiDiscounts.breakdown.pss, baseSoldado.breakdown.pss);
+  assert.equal(multiDiscounts.breakdown.cbpm, baseSoldado.breakdown.cbpm);
+  assert.equal(multiDiscounts.breakdown.irrf, baseSoldado.breakdown.irrf);
+  assert.equal(Math.round((baseSoldado.netSalary - multiDiscounts.netSalary) * 100), 20025);
+  console.log('PM-SP: memória de IR (13º/férias) e rubricas avulsas militares conferidas.');
   console.log('PM-SP: padrões, subteto, folha dos 19 postos, tempo de serviço e pro labore conferidos.');
 } finally {
   await server.close();

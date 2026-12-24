@@ -9,6 +9,7 @@ import type { NightShiftEntry } from '../../../types/nightShift';
 import type { HealthPlanInput } from '../../../types/healthPlan';
 import type { HousingAllowanceInput } from '../../../types/housingAllowance';
 import type { DiariasAutoridadeAssistida } from '../../../types/orgCapabilities';
+import type { MilitaryManualRubric } from '../../../types/militaryPayroll';
 /**
  * Interface de Parametros de Calculo da Agencia
  *
@@ -37,6 +38,7 @@ export interface IAgencyCalculationParams extends ICalculationParams {
     militaryDelegatedActivity?: number;
     militaryMealShift?: string;
     militaryMealShifts?: number;
+    militaryManualRubrics?: MilitaryManualRubric[];
     occupationalPay?: OccupationalPayInput;
     occupationalPayEntries?: OccupationalPayEntry[];
     abateTetoVersion?: 1;

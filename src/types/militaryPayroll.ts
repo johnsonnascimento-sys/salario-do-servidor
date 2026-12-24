@@ -1,3 +1,5 @@
+import type { IncomeTaxCalculationMemory } from './incomeTax';
+
 /** Vigência declarativa (AAAA-MM-DD) com fonte; `valid_to` nulo indica regra em vigor. */
 export interface MilitaryRuleVersion {
     valid_from: string;
@@ -58,6 +60,17 @@ export interface MilitaryPayrollRules {
 /** O que calcular junto com o mês. */
 export type MilitaryPayMode = 'mensal' | 'natalina_1' | 'natalina_2' | 'ferias';
 
+/** Lançamento avulso da folha militar (crédito com incidências opcionais ou desconto sem dedução tributária). */
+export interface MilitaryManualRubric {
+    id: string;
+    tipo: 'C' | 'D';
+    descricao: string;
+    valor: number;
+    incideIR: boolean;
+    incidePrevidencia: boolean;
+    incideAssistenciaMedica: boolean;
+}
+
 /** Escolhas da pessoa na folha militar; ficam no estado da calculadora e no holerite salvo. */
 export interface MilitaryInputs {
     hazardPay: boolean;
@@ -72,6 +85,8 @@ export interface MilitaryInputs {
     dutyShifts?: number;
     delegatedActivity?: number;
     otherDiscounts?: number;
+    /** Créditos e descontos avulsos da folha militar. */
+    manualRubrics?: MilitaryManualRubric[];
 }
 
 /** Apuração do abate-teto mensal. */
@@ -96,6 +111,25 @@ export interface MilitaryExtraPay {
     lines: { label: string; credit?: number; debit?: number }[];
     notes: string[];
     source: string;
+    pension?: {
+        base: number;
+        rate: number;
+        amount: number;
+        advanceAmount?: number;
+        totalAmount?: number;
+        source: string;
+    };
+    incomeTax?: IncomeTaxCalculationMemory;
+}
+
+export interface MilitaryManualRubricMemory {
+    id: string;
+    tipo: 'C' | 'D';
+    label: string;
+    amount: number;
+    incideIR: boolean;
+    incidePrevidencia: boolean;
+    incideAssistenciaMedica: boolean;
 }
 
 export interface MilitaryPayrollMemory {
@@ -106,6 +140,7 @@ export interface MilitaryPayrollMemory {
     extra?: MilitaryExtraPay;
     duty?: MilitaryExtraDuty;
     ceiling?: MilitaryCeiling;
+    manualRubrics?: MilitaryManualRubricMemory[];
     proLabore?: { label: string; functionLabel: string; rate: number; amount: number; source: string };
     serviceTime?: {
         label: string; periods: number; rate: number; base: number; amount: number; hazardInBase: boolean;

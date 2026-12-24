@@ -268,3 +268,55 @@ export const IrEaCalculationMemoryBlock: React.FC<{ memory: IrEaMemory }> = ({ m
     </div>
   );
 };
+
+export const MilitaryContributionMemoryBlock: React.FC<{
+  base: number;
+  rate: number;
+  amount: number;
+  totalLabel: string;
+  advanceAmount?: number;
+  totalContribution?: number;
+  source?: string;
+}> = ({ base, rate, amount, totalLabel, advanceAmount, totalContribution, source }) => (
+  <div className="space-y-1.5 text-body-xs">
+    <dl className="space-y-1">
+      <div className="flex flex-wrap justify-between gap-2 font-medium text-neutral-800 dark:text-neutral-200">
+        <dt>Base de cálculo</dt>
+        <dd className="whitespace-nowrap font-mono font-semibold tabular-nums">{formatCurrency(base)}</dd>
+      </div>
+      <div className="flex flex-wrap justify-between gap-2 text-neutral-600 dark:text-neutral-300">
+        <dt>Alíquota</dt>
+        <dd className="whitespace-nowrap font-mono font-semibold tabular-nums text-neutral-800 dark:text-neutral-100">
+          {formatBracketRate(rate)}
+        </dd>
+      </div>
+      {totalContribution !== undefined && advanceAmount !== undefined && (
+        <>
+          <div className="flex flex-wrap justify-between gap-2 text-neutral-600 dark:text-neutral-300">
+            <dt>Total sobre o 13º</dt>
+            <dd className="whitespace-nowrap font-mono font-semibold tabular-nums text-neutral-800 dark:text-neutral-100">
+              {formatCurrency(totalContribution)}
+            </dd>
+          </div>
+          <div className="flex flex-wrap justify-between gap-2 text-neutral-600 dark:text-neutral-300">
+            <dt>(−) Descontado na 1ª parte</dt>
+            <dd className="whitespace-nowrap font-mono font-semibold tabular-nums text-neutral-800 dark:text-neutral-100">
+              {formatCurrency(advanceAmount)}
+            </dd>
+          </div>
+        </>
+      )}
+    </dl>
+    <div className="flex flex-wrap justify-between gap-2 border-t border-neutral-200 pt-1.5 font-semibold text-neutral-900 dark:border-neutral-700 dark:text-white">
+      <dt>{totalLabel}</dt>
+      <dd className="whitespace-nowrap font-mono tabular-nums">{formatCurrency(amount)}</dd>
+    </div>
+    {source && (
+      <p className="pt-0.5">
+        <a className="underline text-secondary-700 dark:text-secondary-400" href={source} target="_blank" rel="noreferrer">
+          Consultar a norma
+        </a>
+      </p>
+    )}
+  </div>
+);

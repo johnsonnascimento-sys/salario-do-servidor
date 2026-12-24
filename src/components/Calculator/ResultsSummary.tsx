@@ -6,12 +6,18 @@ import { occupationalPayAuditRows } from '../../utils/occupationalPayPresentatio
 import { CalculatorState, CourtConfig } from '../../types';
 import { formatCurrency } from '../../utils/calculations';
 import { PayslipDisplayRow } from '../../utils/payslipRows';
-import { MILITARY_INCOME_TAX_LABEL } from '../../utils/militaryPayslip';
+import {
+  MILITARY_INCOME_TAX_LABEL,
+  MILITARY_THIRTEENTH_PENSION_LABEL,
+  MILITARY_THIRTEENTH_TAX_LABEL,
+  MILITARY_VACATION_TAX_LABEL,
+} from '../../utils/militaryPayslip';
 import { getPayrollPresentation } from '../../utils/payrollPresentation';
 import type { PayslipResultRow } from '../../types/user';
 import {
   IncomeTaxCalculationMemoryBlock,
   IrEaCalculationMemoryBlock,
+  MilitaryContributionMemoryBlock,
   RppsCalculationMemoryBlock,
 } from './taxBreakdownContent';
 
@@ -62,6 +68,24 @@ const renderRowTaxMemory = (row: PayslipDisplayRow, state: CalculatorState): Rea
         showBaseAndRate
       />
     );
+  }
+  if (state.military && state.militaryMemory) {
+    const { pension, medicalAssistance, extra } = state.militaryMemory;
+    if (row.label === pension.label) {
+      return <MilitaryContributionMemoryBlock {...pension} totalLabel={pension.label} />;
+    }
+    if (row.label === medicalAssistance.label) {
+      return <MilitaryContributionMemoryBlock {...medicalAssistance} totalLabel={medicalAssistance.label} />;
+    }
+    if (row.label === MILITARY_THIRTEENTH_PENSION_LABEL && extra?.pension) {
+      return <MilitaryContributionMemoryBlock {...extra.pension} totalContribution={extra.pension.totalAmount} totalLabel={MILITARY_THIRTEENTH_PENSION_LABEL} />;
+    }
+    if (row.label === MILITARY_THIRTEENTH_TAX_LABEL && state.incomeTaxMemory?.thirteenth) {
+      return <IncomeTaxCalculationMemoryBlock memory={state.incomeTaxMemory.thirteenth} pensionLabel={pension.label} totalLabel="Imposto retido (13º salário)" showHeaderSummary />;
+    }
+    if (row.label === MILITARY_VACATION_TAX_LABEL && state.incomeTaxMemory?.vacation) {
+      return <IncomeTaxCalculationMemoryBlock memory={state.incomeTaxMemory.vacation} totalLabel="Imposto retido (férias)" showHeaderSummary />;
+    }
   }
   const monthlyTaxLabel = state.military ? MILITARY_INCOME_TAX_LABEL : 'IMPOSTO DE RENDA-EC (EXERCÍCIO CORRENTE)';
   if (row.label === monthlyTaxLabel && state.incomeTaxMemory?.mensal) {

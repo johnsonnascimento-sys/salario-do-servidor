@@ -22,17 +22,35 @@ export const MILITARY_STEP = {
 
 export const MILITARY_SECTIONS: readonly CalculatorSection[] = [
     { label: 'Competência', Icon: Calendar, groupId: 'base', description: 'Escolha o mês e o ano da folha que deseja simular.' },
-    { label: 'Dados básicos', Icon: UserRound, groupId: 'base', description: 'Informe seu posto ou graduação.' },
+    { label: 'Dados básicos', Icon: UserRound, groupId: 'base', description: 'Informe seu quadro, posto ou graduação e eventual função de direção ou comando.' },
     { label: 'Vantagens pessoais', Icon: Coins, groupId: 'career', description: 'Informe o tempo de serviço: quinquênios e sexta-parte.' },
     { label: 'Benefícios', Icon: HandCoins, groupId: 'career', description: 'Preencha a diária de alimentação, se houver.' },
-    { label: 'Gratificações e adicionais', Icon: Briefcase, groupId: 'career', description: 'Revise a insalubridade e a função de direção ou comando.' },
+    { label: 'Gratificações e adicionais', Icon: Briefcase, groupId: 'career', description: 'Revise o adicional de insalubridade aplicável na competência.' },
     { label: 'Previdência e assistência médica', Icon: Shield, groupId: 'taxes', description: 'Confira a previdência militar e a contribuição à CBPM.' },
     { label: 'Imposto de Renda', Icon: ReceiptText, groupId: 'taxes', description: 'Informe quantos dependentes são considerados para o Imposto de Renda.' },
-    { label: 'Créditos Eventuais', Icon: PlusCircle, groupId: 'closing', hint: '13º, férias e jornadas extras', description: 'Inclua o 13º, o 1/3 de férias e as jornadas extras do mês.' },
+    { label: 'Créditos Eventuais', Icon: PlusCircle, groupId: 'closing', hint: '13º, férias e jornadas extras', description: 'Inclua o 13º, o 1/3 de férias, jornadas extras ou créditos avulsos do mês.' },
     { label: 'Descontos', Icon: MinusCircle, groupId: 'closing', description: 'Inclua os descontos que aparecem na sua folha.' },
     { label: 'Observações/Notas', Icon: StickyNote, groupId: 'closing', description: 'Registre observações que deverão acompanhar a impressão da simulação.' },
     { label: 'Resultado', Icon: FileText, groupId: 'closing', description: 'Confira o valor líquido estimado e o detalhamento dos créditos e descontos da simulação.' },
 ];
+
+export const MILITARY_HASH_STEP_MAP: Record<string, number> = {
+    '#competencia': MILITARY_STEP.competence,
+    '#dados-principais': MILITARY_STEP.basic,
+    '#pro-labore': MILITARY_STEP.basic,
+    '#tempo-de-servico': MILITARY_STEP.personalAdvantages,
+    '#diaria-alimentacao': MILITARY_STEP.benefits,
+    '#insalubridade': MILITARY_STEP.specialCompensation,
+    '#previdencia-militar': MILITARY_STEP.pension,
+    '#assistencia-medica': MILITARY_STEP.pension,
+    '#dependentes-ir': MILITARY_STEP.incomeTax,
+    '#creditos-eventuais': MILITARY_STEP.credits,
+    '#descontos': MILITARY_STEP.discounts,
+    '#abate-teto-card': MILITARY_STEP.discounts,
+    '#observacoes': MILITARY_STEP.notes,
+    '#resultado': MILITARY_STEP.result,
+    '#detalhamento': MILITARY_STEP.result,
+};
 
 export type MilitaryEventId = 'decimo' | 'ferias' | 'jornada' | 'delegada' | 'outros';
 
@@ -40,6 +58,7 @@ export interface MilitaryEvent {
     id: MilitaryEventId;
     type: 'C' | 'D';
     label: string;
+    description: string;
     aliases: string[];
     added: boolean;
     /** Motivo que impede incluir o lançamento agora. */
@@ -55,11 +74,36 @@ export function militaryEvents(rules: MilitaryPayrollRules, state: Pick<Calculat
     const vacation = inputs?.payMode === 'ferias';
     const exclusive = 'O 13º e o 1/3 de férias são simulados um por vez.';
     const events: (MilitaryEvent | false | undefined)[] = [
-        rules.thirteenth && { id: 'decimo', type: 'C', label: rules.thirteenth.label, aliases: ['13', 'décimo terceiro', 'gratificação natalina'], added: thirteenth, blocked: vacation ? exclusive : undefined },
-        rules.vacation && { id: 'ferias', type: 'C', label: rules.vacation.label, aliases: ['férias', 'terço de férias'], added: vacation, blocked: thirteenth ? exclusive : undefined },
-        rules.duty_shift && !rules.duty_shift.excluded_padroes.includes(padrao) && { id: 'jornada', type: 'C', label: rules.duty_shift.label, aliases: ['jornada extra', 'hora extra', 'turno extra'], added: inputs?.dutyShifts !== undefined },
-        rules.delegated_activity && !rules.delegated_activity.excluded_padroes.includes(padrao) && { id: 'delegada', type: 'C', label: rules.delegated_activity.label, aliases: ['convênio', 'bico oficial'], added: inputs?.delegatedActivity !== undefined },
-        { id: 'outros', type: 'D', label: 'Outros descontos em folha', aliases: ['consignado', 'empréstimo', 'pensão alimentícia', 'associação'], added: inputs?.otherDiscounts !== undefined },
+        rules.thirteenth && {
+            id: 'decimo', type: 'C', label: rules.thirteenth.label,
+            description: '1ª ou 2ª parte do 13º salário junto com a folha do mês.',
+            aliases: ['13', 'décimo terceiro', 'gratificação natalina'],
+            added: thirteenth, blocked: vacation ? exclusive : undefined,
+        },
+        rules.vacation && {
+            id: 'ferias', type: 'C', label: rules.vacation.label,
+            description: 'Adicional constitucional de 1/3 de férias com IRRF calculado à parte.',
+            aliases: ['férias', 'terço de férias'],
+            added: vacation, blocked: thirteenth ? exclusive : undefined,
+        },
+        rules.duty_shift && !rules.duty_shift.excluded_padroes.includes(padrao) && {
+            id: 'jornada', type: 'C', label: rules.duty_shift.label,
+            description: 'Turnos extras sem incidência de previdência, CBPM ou IRRF.',
+            aliases: ['jornada extra', 'hora extra', 'turno extra'],
+            added: inputs?.dutyShifts !== undefined,
+        },
+        rules.delegated_activity && !rules.delegated_activity.excluded_padroes.includes(padrao) && {
+            id: 'delegada', type: 'C', label: rules.delegated_activity.label,
+            description: 'Total recebido no mês por convênio de Atividade Delegada.',
+            aliases: ['convênio', 'bico oficial'],
+            added: inputs?.delegatedActivity !== undefined,
+        },
+        inputs?.otherDiscounts !== undefined && {
+            id: 'outros', type: 'D', label: 'Outros descontos em folha',
+            description: 'Desconto consolidado vindo de holerite salvo anteriormente.',
+            aliases: ['consignado', 'empréstimo', 'pensão alimentícia', 'associação'],
+            added: true,
+        },
     ];
     return events.filter((event): event is MilitaryEvent => Boolean(event));
 }
@@ -73,28 +117,41 @@ export function buildMilitarySearchIndex(config: CourtConfig, state: Pick<Calcul
             aliases: step === MILITARY_STEP.result ? ['holerite', 'contracheque'] : step === MILITARY_STEP.incomeTax ? ['IR', 'IRRF'] : [],
         })),
         searchElement(MILITARY_STEP.competence, 'competencia', 'Mês e ano da folha', ['mês', 'ano', 'referência']),
-        searchElement(MILITARY_STEP.basic, 'dados-principais', 'Posto ou graduação', ['patente', 'cargo', 'padrão', 'dados principais']),
+        searchElement(MILITARY_STEP.basic, 'dados-principais', 'Posto ou graduação', ['patente', 'cargo', 'quadro', 'padrão', 'dados principais']),
+        ...(rules.pro_labore ? [searchElement(MILITARY_STEP.basic, 'pro-labore', rules.pro_labore.label, ['função', 'comando', 'direção'])] : []),
         ...(rules.service_time ? [searchElement(MILITARY_STEP.personalAdvantages, 'tempo-de-servico', 'Tempo de serviço', [rules.service_time.label, rules.service_time.sixth_label, 'quinquênio', 'adicional por tempo de serviço'])] : []),
         ...(rules.meal_allowance ? [searchElement(MILITARY_STEP.benefits, 'diaria-alimentacao', rules.meal_allowance.label, ['alimentação', 'refeição'])] : []),
         searchElement(MILITARY_STEP.specialCompensation, 'insalubridade', rules.hazard_pay.label, ['insalubridade']),
-        ...(rules.pro_labore ? [searchElement(MILITARY_STEP.specialCompensation, 'pro-labore', rules.pro_labore.label, ['função', 'comando', 'direção'])] : []),
         searchElement(MILITARY_STEP.pension, 'previdencia-militar', rules.pension.label, ['previdência', 'contribuição previdenciária']),
         searchElement(MILITARY_STEP.pension, 'assistencia-medica', rules.medical_assistance.label, ['CBPM', 'plano de saúde', 'assistência médica']),
         searchElement(MILITARY_STEP.incomeTax, 'dependentes-ir', 'Dependentes para IR', ['dependentes', 'dedução por dependente']),
+        searchElement(MILITARY_STEP.credits, 'creditos-eventuais', 'Crédito avulso', ['rubrica manual', 'acerto retroativo', 'diferença salarial']),
+        searchElement(MILITARY_STEP.discounts, 'descontos', 'Desconto avulso', ['consignado', 'empréstimo', 'pensão alimentícia', 'associação', 'outros descontos']),
+        searchElement(MILITARY_STEP.discounts, 'abate-teto-card', 'Abate-teto constitucional', ['abate teto', 'teto remuneratório', 'subteto']),
         ...militaryEvents(rules, state).map(event => searchElement(
             event.type === 'C' ? MILITARY_STEP.credits : MILITARY_STEP.discounts, militaryEventElementId(event.id), event.label, event.aliases)),
     ];
 }
 
-/** Marcadores do menu de etapas: competência e lançamentos adicionados. */
-export function militaryStepBadges(rules: MilitaryPayrollRules, state: CalculatorState): Partial<Record<number, CalculatorStepBadge>> {
+/** Marcadores do menu de etapas: competência, alertas e lançamentos adicionados. */
+export function militaryStepBadges(
+    rules: MilitaryPayrollRules,
+    state: CalculatorState,
+    options?: { aboveCeiling?: boolean },
+): Partial<Record<number, CalculatorStepBadge>> {
     const added = militaryEvents(rules, state).filter(event => event.added);
-    const credits = added.filter(event => event.type === 'C').length;
-    const discounts = added.length - credits;
+    const manual = state.military?.manualRubrics ?? [];
+    const credits = added.filter(event => event.type === 'C').length + manual.filter(item => item.tipo === 'C').length;
+    const discounts = added.filter(event => event.type === 'D').length + manual.filter(item => item.tipo === 'D').length;
     const competence = formatCompetenceTag(state.mesRef, state.anoRef);
+    const discountBadge: CalculatorStepBadge | undefined = options?.aboveCeiling
+        ? { label: '!', tone: 'warning', ariaLabel: 'Atenção: remuneração acima do subteto' }
+        : discounts > 0
+            ? { label: String(discounts), tone: 'neutral', ariaLabel: `${discounts} ${discounts === 1 ? 'desconto ativo' : 'descontos ativos'}` }
+            : undefined;
     return {
         ...(competence && { [MILITARY_STEP.competence]: { label: competence, tone: 'info', ariaLabel: `Competência ${competence}` } }),
         ...(credits > 0 && { [MILITARY_STEP.credits]: { label: String(credits), tone: 'success', ariaLabel: `${credits} ${credits === 1 ? 'crédito eventual ativo' : 'créditos eventuais ativos'}` } }),
-        ...(discounts > 0 && { [MILITARY_STEP.discounts]: { label: String(discounts), tone: 'neutral', ariaLabel: `${discounts} ${discounts === 1 ? 'desconto ativo' : 'descontos ativos'}` } }),
+        ...(discountBadge && { [MILITARY_STEP.discounts]: discountBadge }),
     };
 }

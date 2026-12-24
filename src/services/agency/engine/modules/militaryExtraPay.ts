@@ -1,6 +1,6 @@
 import type { MilitaryExtraPay, MilitaryPayrollRules, MilitaryRuleVersion } from '../../../../types/militaryPayroll';
 import { resolveMonth } from '../../../config/monthlyRule';
-import { calculateCareerIncomeTax } from '../payrollIncomeTax';
+import { buildIncomeTaxCalculationMemory, calculateCareerIncomeTax } from '../payrollIncomeTax';
 import type { IAgencyCalculationParams } from '../types';
 
 const toCents = (value: number) => Math.round((value + Number.EPSILON) * 100);
@@ -18,6 +18,7 @@ export interface MilitaryExtraPayBase {
     hazardCents: number;
     proLaboreCents: number;
     pensionRate: number;
+    pensionSource: string;
     dependents: number;
 }
 
@@ -27,7 +28,6 @@ export function calculateMilitaryExtraPay(params: IAgencyCalculationParams, rule
     if (mode === 'mensal') return undefined;
     const competence = params.competencia ?? '';
     const gross = base.grossCents / 100;
-    const tax = (value: number, deductions: number) => toCents(calculateCareerIncomeTax(params, value, deductions).amount) / 100;
 
     if (mode === 'ferias') {
         if (!rules.vacation) throw new Error('1/3 de férias não disponível para esta folha.');
@@ -35,12 +35,22 @@ export function calculateMilitaryExtraPay(params: IAgencyCalculationParams, rule
         const third = Math.round(base.grossCents / rule.divisor) / 100;
         const exemptIncome = params.agencyConfig?.historico_ir_metadata?.[params.tabelaIR]?.payroll?.reduction?.exemptIncome;
         const exempt = rule.zero_tax_up_to_exempt_income && exemptIncome !== undefined && third <= exemptIncome;
-        const irrf = exempt ? 0 : tax(third, base.dependents);
+        const taxResult = calculateCareerIncomeTax(params, third, base.dependents);
+        const irrf = exempt ? 0 : toCents(taxResult.amount) / 100;
+        const incomeTax = buildIncomeTaxCalculationMemory(
+            'ferias',
+            third,
+            { dependentes: base.dependents, total: base.dependents },
+            exempt
+                ? { ...taxResult, amount: 0, reductionApplicable: true, reduction: taxResult.beforeReduction }
+                : taxResult,
+        );
         return {
             label: rules.vacation.label,
             lines: [{ label: rules.vacation.label, credit: third }, ...(irrf ? [{ label: 'IRRF das férias', debit: irrf }] : [])],
             notes: ['Sem previdência nem CBPM. O imposto é calculado à parte.'],
             source: rule.source,
+            incomeTax,
         };
     }
 
@@ -64,11 +74,24 @@ export function calculateMilitaryExtraPay(params: IAgencyCalculationParams, rule
             ],
             notes: [wholeYear, 'Insalubridade e pro labore entram só na 2ª parte. O imposto de renda também.'],
             source: rule.source,
+            pension: {
+                base: advanceCents / 100,
+                rate: base.pensionRate,
+                amount: advancePensionCents / 100,
+                source: base.pensionSource,
+            },
         };
     }
 
     const pensionCents = toCents(gross * base.pensionRate);
-    const irrf = tax(gross, pensionCents / 100 + base.dependents);
+    const taxResult = calculateCareerIncomeTax(params, gross, pensionCents / 100 + base.dependents);
+    const irrf = toCents(taxResult.amount) / 100;
+    const incomeTax = buildIncomeTaxCalculationMemory(
+        '13',
+        gross,
+        { pss: pensionCents / 100, dependentes: base.dependents, total: pensionCents / 100 + base.dependents },
+        taxResult,
+    );
     return {
         label: rules.thirteenth.label,
         lines: [
@@ -79,5 +102,14 @@ export function calculateMilitaryExtraPay(params: IAgencyCalculationParams, rule
         ],
         notes: [wholeYear, 'O imposto é calculado à parte, sobre o 13º inteiro. Sem CBPM.'],
         source: rule.source,
+        pension: {
+            base: gross,
+            rate: base.pensionRate,
+            amount: (pensionCents - advancePensionCents) / 100,
+            advanceAmount: advancePensionCents / 100,
+            totalAmount: pensionCents / 100,
+            source: base.pensionSource,
+        },
+        incomeTax,
     };
 }
