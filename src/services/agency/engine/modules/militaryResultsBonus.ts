@@ -23,6 +23,7 @@ const BR_PENDING_INCIDENCES = ['CBPM', 'teto'];
  * - Distingue exercício avaliado, bimestre e competência de pagamento; bloqueia exercício sem ato.
  * - Cotas: 6 × 20 UBVs = 120 UBVs/ano (ou 30/180 UBVs no regime adicional comprovado, sem somar tetos).
  * - Participação mínima de 2/3 (exceção: licença-saúde ligada à atividade policial).
+ * - Exclui quem recebe vantagem de mesma natureza (art. 10, I); sem resposta, calcula com ressalva.
  * - Exclui formação inicial e lotação em assessoria com gratificação específica
  *   (GRI isolada em 3B NÃO prova essa lotação).
  * - Tributável no IRRF (PUIL 015/TJSP); sem SPPREV e sem reflexos em 13º, férias ou licença-prêmio.
@@ -53,7 +54,7 @@ export function calculateMilitaryResultsBonus(
     const minRatio = rule.min_participation_numerator / rule.min_participation_denominator;
 
     // Quem recebe o adicional em alguma cota passa ao teto anual dele; os tetos não se somam.
-    const hasAdditional = entries.some(item => item.additionalRegimeConfirmed && !item.inInitialTraining && !item.inAdvisoryWithSpecificGratification);
+    const hasAdditional = entries.some(item => item.additionalRegimeConfirmed && !item.inInitialTraining && !item.inAdvisoryWithSpecificGratification && !item.receivesSameNatureAdvantage);
 
     for (const entry of entries) {
         if (entry.evaluatedYear !== rule.evaluated_year) {
@@ -101,6 +102,23 @@ export function calculateMilitaryResultsBonus(
                 eligible: false,
                 pendingIncidences: [...BR_PENDING_INCIDENCES],
                 notes: ['Excluída: lotação em assessoria com gratificação específica confirmada (GRI isolada não prova essa lotação).'],
+            });
+            continue;
+        }
+
+        if (entry.receivesSameNatureAdvantage) {
+            items.push({
+                id: entry.id,
+                evaluatedYear: entry.evaluatedYear,
+                bimester: entry.bimester,
+                paymentCompetence: competence,
+                mode: entry.mode,
+                ubvsApplied: 0,
+                annualCapUbvs: annualCap,
+                amount: 0,
+                eligible: false,
+                pendingIncidences: [...BR_PENDING_INCIDENCES],
+                notes: ['Excluída: quem recebe vantagem de mesma natureza não recebe a BR (LC nº 1.245/2014, art. 10, I).'],
             });
             continue;
         }
@@ -185,6 +203,14 @@ export function calculateMilitaryResultsBonus(
     }
 
     if (items.some(i => i.eligible)) {
+        const eligibleIds = new Set(items.filter(item => item.eligible).map(item => item.id));
+        if (entries.some(entry => eligibleIds.has(entry.id) && entry.receivesSameNatureAdvantage === undefined)) {
+            pendingItems.push({
+                code: 'BR_MESMA_NATUREZA',
+                rubric: config.label,
+                message: 'Informe se você recebe vantagem de mesma natureza. Quem recebe não tem direito à BR (LC nº 1.245/2014, art. 10, I).',
+            });
+        }
         notes.push(
             'BR tributável no IRRF (PUIL 015/TJSP), sem SPPREV e sem reflexos automáticos em 13º, férias ou licença-prêmio. CBPM e teto mantidos sinalizados como NC.',
         );

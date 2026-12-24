@@ -59,12 +59,33 @@ async function main() {
     assert.equal(await gri(1), 163.46);
     assert.equal(await gri(10), 1634.56);
 
+    // A soma dos décimos de todos os lançamentos vai até dez (Constituição do Estado, art. 133).
+    const griEntries = (...tenths: number[]) => calc('Soldado', { militaryRepresentations: tenths.map((value, index) => ({
+        ...rep({ kind: 'decimos_incorporados', incorporationDate: '2019-01-01', tenths: value }).militaryRepresentations[0], id: `g${index}`,
+    })) });
+    assert.equal((await griEntries(6, 4)).breakdown.militaryPayrollMemory.entrega3.representation.totalAmount, 1634.56);
+    await assert.rejects(griEntries(6, 5), /soma dos décimos incorporados é 11; o limite é 10/);
+
+    // "d1", "D1" e " D1 " são a mesma designação; "D2" é outra.
+    const boards = (...ids: string[]) => calc('Soldado', { militaryExamBoards: ids.map((designationId, index) => ({ ...exam, id: `b${index}`, hours: 6, date: `2026-12-0${index + 1}`, designationId })) });
+    await assert.rejects(boards('D1', ' d1 '), /limite de 10 h\/a excedido na designação "D1"/);
+    assert.deepEqual((await boards('D1', 'D2')).breakdown.militaryPayrollMemory.entrega3.teachingAndExams.boards.designationTotals, { D1: 6, D2: 6 });
+    await assert.rejects(calc('Soldado', { militaryExamCommissions: ['c 1', 'C  1'].map((designationId, index) => ({ ...exam, id: `c${index}`, hours: 6, date: `2026-12-0${index + 1}`, designationId })) }), /limite de 10 h\/a excedido/);
+
     // BR: os tetos valem para a soma das cotas.
     await assert.rejects(calc('Soldado', { militaryResultsBonuses: [br('a'), br('b')] }), /cota bimestral excedida/);
     await assert.rejects(
         calc('Soldado', { militaryResultsBonuses: [1, 2, 3, 4, 5, 6, 7].map(n => br(`b${n}`, { bimester: Math.min(n, 6), informedUbvs: n > 5 ? 10 : 20, previousAnnualUbvs: 20 })) }),
         /teto anual excedido/,
     );
+
+    // Vantagem de mesma natureza veda a BR (LC nº 1.245/2014, art. 10, I); sem resposta, há ressalva.
+    const sameNature = (receivesSameNatureAdvantage?: boolean) => calc('Soldado', { militaryResultsBonuses: [br('a', { receivesSameNatureAdvantage })] });
+    const [denied, allowed, unanswered] = await Promise.all([sameNature(true), sameNature(false), sameNature()]);
+    const bonus = (result: any) => result.breakdown.militaryPayrollMemory.entrega3.resultsBonus;
+    assert.deepEqual([bonus(denied).totalAmount, bonus(denied).items[0].eligible, bonus(allowed).totalAmount, bonus(unanswered).totalAmount], [0, false, 2534.2, 2534.2]);
+    assert.match(warnings(unanswered), /mesma natureza/);
+    assert.doesNotMatch(warnings(allowed), /mesma natureza/);
 
     // Cotas padrão e adicional convivem no ano (Decreto nº 70.482/2026, art. 1º).
     const extra = { additionalRegimeConfirmed: true, informedUbvs: 30 };

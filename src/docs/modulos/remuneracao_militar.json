@@ -70,7 +70,8 @@
       "supabase/migrations/20261224230000_pm_sp_entrega3_gratifications_and_credits.sql",
       "supabase/migrations/20261224233000_pm_sp_results_bonus_normative_acts.sql",
       "supabase/migrations/20261224235000_pm_sp_entrega4_thirteenth_vacation.sql",
-      "supabase/migrations/20261224235500_pm_sp_entrega4_normative_acts.sql"
+      "supabase/migrations/20261224235500_pm_sp_entrega4_normative_acts.sql",
+      "supabase/migrations/20261225001000_pm_sp_pendencias_entrega3_normative_acts.sql"
     ]
   },
   "state": ["src/hooks/useCalculator.ts", "src/services/agency/adapters/militaryStateToParams.ts", "src/services/agency/adapters/stateToParams.ts", "src/components/Calculator/militarySections.ts", "src/services/agency/engine/types.ts", "src/utils/militarySnapshot.ts"],

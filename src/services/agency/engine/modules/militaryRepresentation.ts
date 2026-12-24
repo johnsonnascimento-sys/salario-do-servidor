@@ -8,6 +8,9 @@ import { centsToCurrency, divDecimal, mulDecimal, roundHalfUpToCents, sumClosedC
 import { requireRule } from './militaryRules';
 import { resolveUbvForCompetence } from './militaryFiscalUnits';
 
+/** Constituição do Estado de São Paulo, art. 133 (revogado pela EC nº 49/2020, com as incorporações já completas preservadas). */
+const MAX_INCORPORATED_TENTHS = 10;
+
 export interface RepresentationCalculationResult {
     totalAmountCents: number;
     incorporatedForTemporalsCents: number;
@@ -65,6 +68,7 @@ export function calculateMilitaryRepresentations(
     let spprevBaseCents = 0;
     let irrfBaseCents = 0;
     let ceilingBaseCents = 0;
+    let incorporatedTenths = 0;
 
     for (const entry of entries) {
         const act = String(entry.act ?? '').trim();
@@ -104,6 +108,12 @@ export function calculateMilitaryRepresentations(
             const tenths = entry.tenths;
             if (!Number.isInteger(tenths) || (tenths ?? 0) < 1 || (tenths ?? 0) > 10) {
                 throw new Error('Gratificação de representação (GRI): informe décimos já incorporados entre 1 e 10.');
+            }
+            incorporatedTenths += tenths!;
+            if (incorporatedTenths > MAX_INCORPORATED_TENTHS) {
+                throw new Error(
+                    `Gratificação de representação (GRI): a soma dos décimos incorporados é ${incorporatedTenths}; o limite é ${MAX_INCORPORATED_TENTHS}, contando todos os lançamentos (Constituição do Estado, art. 133).`,
+                );
             }
         }
 

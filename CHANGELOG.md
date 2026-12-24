@@ -1,3 +1,13 @@
+## PM-SP: pendências de BR, décimos e designações — 24/12/2026
+
+- **BR:** a tela pergunta se a pessoa recebe vantagem de mesma natureza. Quem recebe não tem a BR; sem resposta, a cota é calculada e o líquido fica não definitivo. LC nº 1.245/2014, art. 10, I, competências de pagamento de 2026.
+- **Décimos de GRI:** a soma de todos os lançamentos não passa de dez. Constituição do Estado, art. 133, competências desde 07/2025. Antes, cada lançamento era limitado sozinho.
+- **Bancas e comissões:** "d1", "D1" e " D1 " contam como a mesma designação no limite de 10 horas-aula. Decreto nº 38.542/1994, art. 3º.
+- **Tela da BR:** a opção "Índice de cumprimento de metas" passa a gravar o código do contrato. O valor calculado não muda.
+- **Tela das aulas:** curso, nível, horas-aula e ato de designação ganham rótulo. A mensagem de banca ou comissão sem certame deixa de mostrar "()". Aulas, bancas, comissões e BR foram conferidas no navegador, em computador e em 390 px.
+- **Impacto no líquido:** nenhum em lançamentos válidos. Muda só para quem declarar vantagem de mesma natureza; somas de décimos acima de dez e designações acima de 10 horas passam a ser recusadas.
+- **Migração:** `20261225001000_pm_sp_pendencias_entrega3_normative_acts.sql` (fichas da LC nº 1.245/2014 e da Constituição do Estado).
+
 ## PM-SP: Entrega 4 — 13º e férias — 24/12/2026
 
 - **Folha, 13º e férias juntos:** os três entram na mesma competência, cada um com base, previdência e IRRF próprios. Editar, remover ou desfazer um não altera os outros.

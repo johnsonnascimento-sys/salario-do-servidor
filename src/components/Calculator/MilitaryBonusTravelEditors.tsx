@@ -5,7 +5,7 @@ import type {
     MilitaryTravelDailyInput,
     MilitaryTravelDestinationTier,
 } from '../../types/militaryPayroll';
-import { CheckField, Field, NumberField, TextField } from './MilitaryFields';
+import { CheckField, ChoiceField, Field, NumberField, TextField } from './MilitaryFields';
 import { styles } from './styles';
 
 const newId = (prefix: string) => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -32,10 +32,10 @@ export const MilitaryResultsBonusEditor: React.FC<EditorProps> = ({ inputs, onCh
                         <NumberField label="Exercício avaliado" value={item.evaluatedYear} onChange={evaluatedYear => patch(idx, { evaluatedYear: evaluatedYear ?? 0 })} />
                         <NumberField label="Bimestre (1 a 6)" max={6} value={item.bimester} onChange={bimester => patch(idx, { bimester: bimester ?? 0 })} />
                         <Field label="Forma de apuração">
-                            <select className={styles.input} value={item.mode} onChange={e => patch(idx, { mode: e.target.value as MilitaryResultsBonusInput['mode'] })}>
+                            <select className={styles.input} value={item.mode === 'ubvs' || item.mode === 'reais' ? item.mode : 'indexes'} onChange={e => patch(idx, { mode: e.target.value as MilitaryResultsBonusInput['mode'] })}>
                                 <option value="ubvs">UBVs informadas</option>
                                 <option value="reais">Valor em reais</option>
-                                <option value="index">Índice de cumprimento de metas</option>
+                                <option value="indexes">Índice de cumprimento de metas</option>
                             </select>
                         </Field>
                         {item.mode === 'ubvs' && <NumberField label="UBVs" step="0.01" value={item.informedUbvs} onChange={informedUbvs => patch(idx, { informedUbvs })} />}
@@ -50,6 +50,8 @@ export const MilitaryResultsBonusEditor: React.FC<EditorProps> = ({ inputs, onCh
                     <CheckField label="Licença-saúde ligada à atividade policial" checked={item.policeActivityHealthLeave} onChange={policeActivityHealthLeave => patch(idx, { policeActivityHealthLeave })} />
                     <CheckField label="Em curso de formação inicial" checked={item.inInitialTraining} onChange={inInitialTraining => patch(idx, { inInitialTraining })} />
                     <CheckField label="Lotado em assessoria com gratificação específica" checked={item.inAdvisoryWithSpecificGratification} onChange={value => patch(idx, { inAdvisoryWithSpecificGratification: value })} />
+                    <ChoiceField label="Recebe vantagem de mesma natureza da BR?" value={item.receivesSameNatureAdvantage}
+                        onChange={receivesSameNatureAdvantage => patch(idx, { receivesSameNatureAdvantage })} options={['Não informado', 'Sim', 'Não']} />
                     <button type="button" className={removeBtn} onClick={() => onChange({ resultsBonuses: items.filter((_, i) => i !== idx) })}>Remover</button>
                 </div>
             ))}
