@@ -39,5 +39,11 @@
   "state": ["src/hooks/useCalculator.ts", "src/services/agency/adapters/militaryStateToParams.ts", "src/services/agency/adapters/stateToParams.ts", "src/components/Calculator/militarySections.ts", "src/services/agency/engine/types.ts"],
   "result": ["src/utils/militaryPayslip.ts", "src/utils/calculatorResultRows.ts", "src/services/exportService.ts", "src/utils/exportHeader.ts", "src/components/Calculator/MilitaryMemorySection.tsx"],
   "rule": "src/docs/regras/REMUNERACAO_MILITAR.md",
-  "tests": ["scripts/test-pm-sp-config.mjs", "tests/militaryCalculator.test.tsx"]
+  "tests": [
+    "scripts/test-pm-sp-config.mjs",
+    "tests/militaryCalculator.test.tsx",
+    "tests/decimalPrecision.test.ts",
+    "tests/pmSpEntrega0Baseline.test.ts",
+    "tests/federalIncomeTaxBaseline.test.ts"
+  ]
 }

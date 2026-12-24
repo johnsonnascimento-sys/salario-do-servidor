@@ -1,0 +1,507 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedFor": "pm-sp",
+  "baseCommit": "e5748dd",
+  "planReferenceCommit": "42d9f074",
+  "sourceDocument": {
+    "title": "Mapa Consolidado das Principais Rubricas Remuneratórias e Indenizatórias da Polícia Militar do Estado de São Paulo",
+    "edition": "3ª edição, revisão incremental v3.3",
+    "file": "Remuneracao_e_Indenizacoes_PMESP_v3.3.docx",
+    "sha256": "2AA49FA9F197D20E0C4E59D842EAC1C4AB27B8269959487DFA530610299E29E1",
+    "googleDocUrl": "https://docs.google.com/document/d/1H4heihumzO90BVg9hxTvhVMy0_WElEM0zZ8w1s-TuJo/edit?tab=t.0"
+  },
+  "governance": "Fixtures de verificação e documentação de revisão. Não substituem /admin/normas, *_config nem o AgencyCalculationEngine.",
+  "premissasComuns": {
+    "competencia": "2026-12",
+    "periodoTabela": 1,
+    "tabelaIR": "2026",
+    "dependentes": 0,
+    "insalubridadeMaxima": 785.67,
+    "insalubridadeNosTemporais": false,
+    "aliquotaSpprev": 0.105,
+    "aliquotaCbpm": 0.02,
+    "cbpmAtiva": true,
+    "deducaoSimplificadaMensalIr": 607.20,
+    "ufesp2026": 38.42,
+    "subtetoEstadual2026": 36301.53,
+    "abateTetoActivation": false,
+    "nota": "Valores [C] sob premissas explícitas; não substituem holerites reais."
+  },
+  "cenariosMensais": [
+    {
+      "id": "aluno_soldado_0",
+      "perfil": "Aluno-Soldado · 0 anos",
+      "cargo": "praca",
+      "padrao": "Aluno-Soldado",
+      "anosServico": 0,
+      "quinquenios": 0,
+      "funcaoProLabore": null,
+      "entradas": {
+        "padrao": 2348.42,
+        "retp": 2348.42,
+        "proLaboreRate": 0,
+        "insalubridade": 785.67
+      },
+      "intermediarios": {
+        "metodoIrVencedorPlano": "simplificado",
+        "deducaoLegalSpprev": 575.66,
+        "deducaoSimplificada": 607.20,
+        "deducaoIrAplicadaPlano": 607.20,
+        "baseIrPlano": 4875.31,
+        "rendimentosTributaveis": 5482.51,
+        "redutorLei15270": 248.65
+      },
+      "esperadoPlanoV33": {
+        "padraoMaisRetp": 4696.84,
+        "proLabore": 0.00,
+        "ats": 0.00,
+        "sextaParte": 0.00,
+        "insalubridade": 785.67,
+        "bruto": 5482.51,
+        "spprev": 575.66,
+        "cbpm": 109.65,
+        "irrf": 183.33,
+        "liquido": 4613.87
+      },
+      "semCbpmEsperadoV33": {
+        "cbpm": 0.00,
+        "liquido": 4723.52
+      },
+      "motorAtualBaseline": {
+        "padraoMaisRetp": 4696.84,
+        "proLabore": 0.00,
+        "ats": 0.00,
+        "sextaParte": 0.00,
+        "insalubridade": 785.67,
+        "bruto": 5482.51,
+        "spprev": 575.66,
+        "cbpm": 109.65,
+        "irrf": 192.00,
+        "liquido": 4605.20
+      },
+      "divergenciaLiquido": -8.67,
+      "causaDivergencia": "O IRRF atual não compara o desconto simplificado mensal de R$ 607,20 (IR atual R$ 192,00 vs R$ 183,33 no plano)."
+    },
+    {
+      "id": "soldado_5",
+      "perfil": "Soldado · 5 anos",
+      "cargo": "praca",
+      "padrao": "Soldado",
+      "anosServico": 5,
+      "quinquenios": 1,
+      "funcaoProLabore": null,
+      "entradas": {
+        "padrao": 2486.11,
+        "retp": 2486.11,
+        "proLaboreRate": 0,
+        "insalubridade": 785.67
+      },
+      "intermediarios": {
+        "metodoIrVencedorPlano": "legal",
+        "deducaoLegalSpprev": 630.68,
+        "deducaoSimplificada": 607.20,
+        "deducaoIrAplicadaPlano": 630.68,
+        "baseIrPlano": 5375.82,
+        "rendimentosTributaveis": 6006.50,
+        "redutorLei15270": 178.88
+      },
+      "esperadoPlanoV33": {
+        "padraoMaisRetp": 4972.22,
+        "proLabore": 0.00,
+        "ats": 248.61,
+        "sextaParte": 0.00,
+        "insalubridade": 785.67,
+        "bruto": 6006.50,
+        "spprev": 630.68,
+        "cbpm": 120.13,
+        "irrf": 390.74,
+        "liquido": 4864.95
+      },
+      "semCbpmEsperadoV33": {
+        "cbpm": 0.00,
+        "liquido": 4985.08
+      },
+      "motorAtualBaseline": {
+        "padraoMaisRetp": 4972.22,
+        "proLabore": 0.00,
+        "ats": 248.61,
+        "sextaParte": 0.00,
+        "insalubridade": 785.67,
+        "bruto": 6006.50,
+        "spprev": 630.68,
+        "cbpm": 120.13,
+        "irrf": 390.74,
+        "liquido": 4864.95
+      },
+      "divergenciaLiquido": 0.00,
+      "causaDivergencia": "Confere."
+    },
+    {
+      "id": "primeiro_sargento_20",
+      "perfil": "1º Sargento · 20 anos",
+      "cargo": "praca",
+      "padrao": "1º Sargento",
+      "anosServico": 20,
+      "quinquenios": 4,
+      "funcaoProLabore": null,
+      "entradas": {
+        "padrao": 3507.49,
+        "retp": 3507.49,
+        "proLaboreRate": 0,
+        "insalubridade": 785.67
+      },
+      "intermediarios": {
+        "metodoIrVencedorPlano": "legal",
+        "deducaoLegalSpprev": 1113.70,
+        "deducaoSimplificada": 607.20,
+        "deducaoIrAplicadaPlano": 1113.70,
+        "baseIrPlano": 9492.95,
+        "rendimentosTributaveis": 10606.65,
+        "redutorLei15270": 0.00
+      },
+      "esperadoPlanoV33": {
+        "padraoMaisRetp": 7014.98,
+        "proLabore": 0.00,
+        "ats": 1403.00,
+        "sextaParte": 1403.00,
+        "insalubridade": 785.67,
+        "bruto": 10606.65,
+        "spprev": 1113.70,
+        "cbpm": 212.13,
+        "irrf": 1701.83,
+        "liquido": 7578.99
+      },
+      "semCbpmEsperadoV33": {
+        "cbpm": 0.00,
+        "liquido": 7791.12
+      },
+      "motorAtualBaseline": {
+        "padraoMaisRetp": 7014.98,
+        "proLabore": 0.00,
+        "ats": 1403.00,
+        "sextaParte": 1533.94,
+        "insalubridade": 785.67,
+        "bruto": 10737.59,
+        "spprev": 1127.45,
+        "cbpm": 214.75,
+        "irrf": 1734.06,
+        "liquido": 7661.33
+      },
+      "divergenciaLiquido": 82.34,
+      "causaDivergencia": "A sexta-parte atual inclui a insalubridade (R$ 1.533,94 vs R$ 1.403,00 no plano; diferença líquida de R$ 82,34)."
+    },
+    {
+      "id": "capitao_15",
+      "perfil": "Capitão · 15 anos",
+      "cargo": "oficial",
+      "padrao": "Capitão",
+      "anosServico": 15,
+      "quinquenios": 3,
+      "funcaoProLabore": null,
+      "entradas": {
+        "padrao": 7911.55,
+        "retp": 7911.55,
+        "proLaboreRate": 0,
+        "insalubridade": 785.67
+      },
+      "intermediarios": {
+        "metodoIrVencedorPlano": "legal",
+        "deducaoLegalSpprev": 1993.14,
+        "deducaoSimplificada": 607.20,
+        "deducaoIrAplicadaPlano": 1993.14,
+        "baseIrPlano": 16989.10,
+        "rendimentosTributaveis": 18982.24,
+        "redutorLei15270": 0.00
+      },
+      "esperadoPlanoV33": {
+        "padraoMaisRetp": 15823.10,
+        "proLabore": 0.00,
+        "ats": 2373.47,
+        "sextaParte": 0.00,
+        "insalubridade": 785.67,
+        "bruto": 18982.24,
+        "spprev": 1993.14,
+        "cbpm": 379.64,
+        "irrf": 3763.27,
+        "liquido": 12846.19
+      },
+      "semCbpmEsperadoV33": {
+        "cbpm": 0.00,
+        "liquido": 13225.83
+      },
+      "motorAtualBaseline": {
+        "padraoMaisRetp": 15823.10,
+        "proLabore": 0.00,
+        "ats": 2373.47,
+        "sextaParte": 0.00,
+        "insalubridade": 785.67,
+        "bruto": 18982.24,
+        "spprev": 1993.14,
+        "cbpm": 379.64,
+        "irrf": 3763.27,
+        "liquido": 12846.19
+      },
+      "divergenciaLiquido": 0.00,
+      "causaDivergencia": "Confere."
+    },
+    {
+      "id": "coronel_30",
+      "perfil": "Coronel · 30 anos",
+      "cargo": "oficial",
+      "padrao": "Coronel",
+      "anosServico": 30,
+      "quinquenios": 6,
+      "funcaoProLabore": "assistencia_subcomando",
+      "entradas": {
+        "padrao": 9495.92,
+        "retp": 9495.92,
+        "proLaboreRate": 0.124,
+        "insalubridade": 785.67
+      },
+      "intermediarios": {
+        "metodoIrVencedorPlano": "legal",
+        "deducaoLegalSpprev": 3294.46,
+        "deducaoSimplificada": 607.20,
+        "deducaoIrAplicadaPlano": 3294.46,
+        "baseIrPlano": 28081.36,
+        "rendimentosTributaveis": 31375.82,
+        "redutorLei15270": 0.00,
+        "margemAteSubteto2026": 4925.71
+      },
+      "esperadoPlanoV33": {
+        "padraoMaisRetp": 18991.84,
+        "proLabore": 1177.49,
+        "ats": 6050.80,
+        "sextaParte": 4370.02,
+        "insalubridade": 785.67,
+        "bruto": 31375.82,
+        "spprev": 3294.46,
+        "cbpm": 627.52,
+        "irrf": 6813.64,
+        "liquido": 20640.20
+      },
+      "semCbpmEsperadoV33": {
+        "cbpm": 0.00,
+        "liquido": 21267.72
+      },
+      "sensibilidadeSemProLaboreNaSpprev": {
+        "bruto": 31375.82,
+        "spprev": 3170.82,
+        "cbpm": 627.52,
+        "irrf": 6847.65,
+        "liquido": 20729.83,
+        "deltaSpprev": -123.64,
+        "deltaIrrf": 34.01,
+        "deltaLiquido": 89.63
+      },
+      "motorAtualBaseline": {
+        "padraoMaisRetp": 18991.84,
+        "proLabore": 1177.49,
+        "ats": 6050.80,
+        "sextaParte": 4500.97,
+        "insalubridade": 785.67,
+        "bruto": 31506.77,
+        "spprev": 3308.21,
+        "cbpm": 630.14,
+        "irrf": 6845.87,
+        "liquido": 20722.55
+      },
+      "divergenciaLiquido": 82.35,
+      "causaDivergencia": "A sexta-parte atual inclui a insalubridade (R$ 4.500,97 vs R$ 4.370,02 no plano; diferença líquida de R$ 82,35)."
+    },
+    {
+      "id": "primeiro_sargento_30",
+      "perfil": "1º Sargento · 30 anos (§ 8.1)",
+      "cargo": "praca",
+      "padrao": "1º Sargento",
+      "anosServico": 30,
+      "quinquenios": 6,
+      "funcaoProLabore": null,
+      "entradas": {
+        "padrao": 3507.49,
+        "retp": 3507.49,
+        "proLaboreRate": 0,
+        "insalubridade": 785.67
+      },
+      "intermediarios": {
+        "metodoIrVencedorPlano": "legal",
+        "deducaoLegalSpprev": 1199.63,
+        "deducaoSimplificada": 607.20,
+        "deducaoIrAplicadaPlano": 1199.63,
+        "baseIrPlano": 10225.42,
+        "rendimentosTributaveis": 11425.05,
+        "redutorLei15270": 0.00
+      },
+      "esperadoPlanoV33": {
+        "padraoMaisRetp": 7014.98,
+        "proLabore": 0.00,
+        "ats": 2104.49,
+        "sextaParte": 1519.91,
+        "insalubridade": 785.67,
+        "bruto": 11425.05,
+        "spprev": 1199.63,
+        "cbpm": 228.50,
+        "irrf": 1903.26,
+        "liquido": 8093.66
+      },
+      "semCbpmEsperadoV33": {
+        "cbpm": 0.00,
+        "liquido": 8322.16
+      },
+      "motorAtualBaseline": {
+        "padraoMaisRetp": 7014.98,
+        "proLabore": 0.00,
+        "ats": 2104.49,
+        "sextaParte": 1650.86,
+        "insalubridade": 785.67,
+        "bruto": 11556.00,
+        "spprev": 1213.38,
+        "cbpm": 231.12,
+        "irrf": 1935.49,
+        "liquido": 8176.01
+      },
+      "divergenciaLiquido": 82.35,
+      "causaDivergencia": "A sexta-parte atual inclui a insalubridade (R$ 1.650,86 vs R$ 1.519,91 no plano; diferença líquida de R$ 82,35)."
+    }
+  ],
+  "cenariosDejem": [
+    {
+      "id": "dejem_0",
+      "baseScenarioId": "soldado_5",
+      "turnos": 0,
+      "ufespsPorTurno": 8,
+      "ufesp": 38.42,
+      "esperadoPlanoV33": {
+        "extraBruto": 0.00,
+        "brutoTotal": 6006.50,
+        "spprev": 630.68,
+        "cbpm": 120.13,
+        "irrf": 390.74,
+        "deltaIrrf": 0.00,
+        "liquido": 4864.95,
+        "deltaLiquido": 0.00
+      },
+      "motorAtualBaseline": {
+        "extraBruto": 0.00,
+        "brutoTotal": 6006.50,
+        "irrf": 390.74,
+        "liquido": 4864.95
+      }
+    },
+    {
+      "id": "dejem_1",
+      "baseScenarioId": "soldado_5",
+      "turnos": 1,
+      "ufespsPorTurno": 8,
+      "ufesp": 38.42,
+      "esperadoPlanoV33": {
+        "extraBruto": 307.36,
+        "brutoTotal": 6313.86,
+        "spprev": 630.68,
+        "cbpm": 120.13,
+        "irrf": 516.18,
+        "deltaIrrf": 125.44,
+        "liquido": 5046.87,
+        "deltaLiquido": 181.92
+      },
+      "motorAtualBaseline": {
+        "extraBruto": 307.36,
+        "brutoTotal": 6313.86,
+        "irrf": 390.74,
+        "liquido": 5172.31
+      }
+    },
+    {
+      "id": "dejem_2",
+      "baseScenarioId": "soldado_5",
+      "turnos": 2,
+      "ufespsPorTurno": 8,
+      "ufesp": 38.42,
+      "esperadoPlanoV33": {
+        "extraBruto": 614.72,
+        "brutoTotal": 6621.22,
+        "spprev": 630.68,
+        "cbpm": 120.13,
+        "irrf": 641.63,
+        "deltaIrrf": 250.89,
+        "liquido": 5228.78,
+        "deltaLiquido": 363.83
+      },
+      "motorAtualBaseline": {
+        "extraBruto": 614.72,
+        "brutoTotal": 6621.22,
+        "irrf": 390.74,
+        "liquido": 5479.67
+      }
+    },
+    {
+      "id": "dejem_4",
+      "baseScenarioId": "soldado_5",
+      "turnos": 4,
+      "ufespsPorTurno": 8,
+      "ufesp": 38.42,
+      "esperadoPlanoV33": {
+        "extraBruto": 1229.44,
+        "brutoTotal": 7235.94,
+        "spprev": 630.68,
+        "cbpm": 120.13,
+        "irrf": 892.53,
+        "deltaIrrf": 501.79,
+        "liquido": 5592.60,
+        "deltaLiquido": 727.65
+      },
+      "motorAtualBaseline": {
+        "extraBruto": 1229.44,
+        "brutoTotal": 7235.94,
+        "irrf": 390.74,
+        "liquido": 6094.39
+      }
+    },
+    {
+      "id": "dejem_8",
+      "baseScenarioId": "soldado_5",
+      "turnos": 8,
+      "ufespsPorTurno": 8,
+      "ufesp": 38.42,
+      "esperadoPlanoV33": {
+        "extraBruto": 2458.88,
+        "brutoTotal": 8465.38,
+        "spprev": 630.68,
+        "cbpm": 120.13,
+        "irrf": 1245.81,
+        "deltaIrrf": 855.07,
+        "liquido": 6468.76,
+        "deltaLiquido": 1603.81
+      },
+      "motorAtualBaseline": {
+        "extraBruto": 2458.88,
+        "brutoTotal": 8465.38,
+        "irrf": 390.74,
+        "liquido": 7323.83
+      }
+    },
+    {
+      "id": "dejem_10",
+      "baseScenarioId": "soldado_5",
+      "turnos": 10,
+      "ufespsPorTurno": 8,
+      "ufesp": 38.42,
+      "esperadoPlanoV33": {
+        "extraBruto": 3073.60,
+        "brutoTotal": 9080.10,
+        "spprev": 630.68,
+        "cbpm": 120.13,
+        "irrf": 1414.86,
+        "deltaIrrf": 1024.12,
+        "liquido": 6914.43,
+        "deltaLiquido": 2049.48
+      },
+      "motorAtualBaseline": {
+        "extraBruto": 3073.60,
+        "brutoTotal": 9080.10,
+        "irrf": 390.74,
+        "liquido": 7938.55
+      }
+    }
+  ]
+}

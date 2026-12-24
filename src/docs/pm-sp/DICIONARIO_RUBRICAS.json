@@ -1,0 +1,2969 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedFor": "pm-sp",
+  "baseCommit": "e5748dd",
+  "planReferenceCommit": "42d9f074",
+  "sourceDocument": {
+    "title": "Mapa Consolidado das Principais Rubricas Remuneratórias e Indenizatórias da Polícia Militar do Estado de São Paulo",
+    "edition": "3ª edição, revisão incremental v3.3",
+    "file": "Remuneracao_e_Indenizacoes_PMESP_v3.3.docx",
+    "sha256": "2AA49FA9F197D20E0C4E59D842EAC1C4AB27B8269959487DFA530610299E29E1",
+    "googleDocUrl": "https://docs.google.com/document/d/1H4heihumzO90BVg9hxTvhVMy0_WElEM0zZ8w1s-TuJo/edit?tab=t.0"
+  },
+  "governance": "Documentação de revisão e verificação. Não substitui /admin/normas (public.normative_acts), *_config nem o AgencyCalculationEngine. NC nunca equivale a zero, falso ou isenção.",
+  "rubrics": [
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar estadual da ativa",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": "001.001",
+        "natureza": "remuneratória",
+        "id": "PADRAO_2025_07",
+        "familia": "PADRAO",
+        "descricao": "Padrão de vencimento (tabela Jul/2025–Mar/2026)"
+      },
+      "periodo": {
+        "vigenciaInicial": "2025-07-01",
+        "vigenciaFinal": "2026-03-31",
+        "efeitosFinanceirosInicio": "2025-07-01",
+        "efeitosFinanceirosFim": "2026-03-31",
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "Nenhuma registrada no escopo ativo.",
+        "dependencias": [],
+        "unidade": "R$/mês",
+        "limites": "19 chaves em salary_bases (PM 39 bloqueado como NC).",
+        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "fatoGerador": "Ocupação de posto, graduação ou curso previsto em lei.",
+        "elegibilidade": "Militar estadual da ativa enquadrado nos padrões PM 22 a PM 40.",
+        "formula": "Tabela fixa salary_bases (período 0) por cargo e padrão.",
+        "base": "Anexo IX da LC nº 1.425/2025."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "afirmativa",
+          "regra": "Base de cálculo do RETP (100% do padrão)."
+        },
+        "ats": {
+          "status": "afirmativa",
+          "regra": "Base de cálculo dos quinquênios (LC nº 731/1993, art. 3º, II)."
+        },
+        "sextaParte": {
+          "status": "afirmativa",
+          "regra": "Base de cálculo da sexta-parte (LC nº 731/1993, art. 3º, III)."
+        },
+        "decimoTerceiro": {
+          "status": "afirmativa",
+          "regra": "Integra a base do 13º salário (LC nº 644/1989, art. 1º)."
+        },
+        "tercoFerias": {
+          "status": "afirmativa",
+          "regra": "Integra a base do 1/3 de férias quando devida no início do gozo (Dec. nº 29.439/1988)."
+        },
+        "irrf": {
+          "status": "afirmativa",
+          "regra": "Tributável no IRRF (Lei nº 15.270/2025)."
+        },
+        "spprev": {
+          "status": "afirmativa",
+          "regra": "Integra base da SPPREV ativa (10,5% no modelo atual; conferir LC nº 1.013/2007)."
+        },
+        "cbpm": {
+          "status": "condicional",
+          "regra": "Integra retribuição-base da CBPM (2%) quando contribuinte (Lei nº 452/1974, art. 31).",
+          "dadoDecisorio": "Situação de contribuinte da assistência médica (CBPM ativa ou afastada).",
+          "resultadoPorHipotese": {
+            "contribuinte": "Incide 2% sobre a parcela.",
+            "nao_contribuinte": "Não incide CBPM."
+          },
+          "ausenciaDado": "Preservar entrada e exibir aviso de premissa assistencial."
+        },
+        "teto": {
+          "status": "afirmativa",
+          "regra": "Compõe a soma mensal para o subteto estadual (CE/SP, art. 115, XII)."
+        }
+      },
+      "incorporacao": {
+        "status": "afirmativa",
+        "regra": "Núcleo permanente dos proventos conforme regime de inatividade."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Não aplicável.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [
+          "89b9e84c-5e78-59fd-89c3-9d1bb1ce108d"
+        ],
+        "entregaAlvo": "Entrega 1",
+        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "ato": "LC Estadual SP nº 1.425/2025",
+        "dispositivo": "Art. 1º, IX e Anexo IX",
+        "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2025/lei.complementar-1425-02.06.2025.html",
+        "classificacaoDocx": [
+          "N"
+        ],
+        "classificacaoProjeto": [
+          "N",
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar estadual da ativa",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": "001.001",
+        "natureza": "remuneratória",
+        "id": "PADRAO_2026_04",
+        "familia": "PADRAO",
+        "descricao": "Padrão de vencimento (+10%, tabela Abr/2026 em diante)"
+      },
+      "periodo": {
+        "vigenciaInicial": "2026-04-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2026-04-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "Nenhuma registrada no escopo ativo.",
+        "dependencias": [],
+        "unidade": "R$/mês",
+        "limites": "PM 39 (Subcomandante PM) permanece NC e bloqueado.",
+        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "fatoGerador": "Ocupação de posto, graduação ou curso previsto em lei.",
+        "elegibilidade": "Militar da ativa; Cadete 1º CFO usa PM 33 (erro tipográfico PM 35 na Lei 18.441/2026).",
+        "formula": "Tabela fixa salary_bases reajustada em +10% (período 1).",
+        "base": "Anexo III da Lei nº 18.441/2026."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "afirmativa",
+          "regra": "Base de cálculo do RETP (100% do padrão)."
+        },
+        "ats": {
+          "status": "afirmativa",
+          "regra": "Base de cálculo dos quinquênios (LC nº 731/1993, art. 3º, II)."
+        },
+        "sextaParte": {
+          "status": "afirmativa",
+          "regra": "Base de cálculo da sexta-parte (LC nº 731/1993, art. 3º, III)."
+        },
+        "decimoTerceiro": {
+          "status": "afirmativa",
+          "regra": "Integra a base do 13º salário (LC nº 644/1989, art. 1º)."
+        },
+        "tercoFerias": {
+          "status": "afirmativa",
+          "regra": "Integra a base do 1/3 de férias quando devida no início do gozo (Dec. nº 29.439/1988)."
+        },
+        "irrf": {
+          "status": "afirmativa",
+          "regra": "Tributável no IRRF (Lei nº 15.270/2025)."
+        },
+        "spprev": {
+          "status": "afirmativa",
+          "regra": "Integra base da SPPREV ativa (10,5% no modelo atual; conferir LC nº 1.013/2007)."
+        },
+        "cbpm": {
+          "status": "condicional",
+          "regra": "Integra retribuição-base da CBPM (2%) quando contribuinte (Lei nº 452/1974, art. 31).",
+          "dadoDecisorio": "Situação de contribuinte da assistência médica (CBPM ativa ou afastada).",
+          "resultadoPorHipotese": {
+            "contribuinte": "Incide 2% sobre a parcela.",
+            "nao_contribuinte": "Não incide CBPM."
+          },
+          "ausenciaDado": "Preservar entrada e exibir aviso de premissa assistencial."
+        },
+        "teto": {
+          "status": "afirmativa",
+          "regra": "Compõe a soma mensal para o subteto estadual (CE/SP, art. 115, XII)."
+        }
+      },
+      "incorporacao": {
+        "status": "afirmativa",
+        "regra": "Núcleo permanente dos proventos conforme regime de inatividade."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Não aplicável.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [
+          "d5e6e785-424c-5004-8ff9-61d6d380c008",
+          "cefe6cdf-02c3-5263-87ea-7b35aa31d4e7"
+        ],
+        "entregaAlvo": "Entrega 1",
+        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "ato": "Lei nº 18.441/2026 e Lei nº 18.442/2026",
+        "dispositivo": "Lei 18.441 art. 1º, III e Anexo III; Lei 18.442 arts. 4º, 8º, 10 e 27",
+        "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei/2026/lei-18441-02.04.2026.html",
+        "classificacaoDocx": [
+          "N",
+          "P"
+        ],
+        "classificacaoProjeto": [
+          "N",
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar estadual da ativa",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": "004.001",
+        "natureza": "remuneratória",
+        "id": "RETP",
+        "familia": "RETP",
+        "descricao": "Regime Especial de Trabalho Policial Militar (RETP)"
+      },
+      "periodo": {
+        "vigenciaInicial": "2025-07-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2025-07-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "Exclui adicional noturno (Súmula nº 35/TJSP).",
+        "dependencias": [
+          "PADRAO"
+        ],
+        "unidade": "R$/mês",
+        "limites": "100% do padrão.",
+        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "fatoGerador": "Sujeição automática ao regime especial policial-militar.",
+        "elegibilidade": "Todos os policiais militares da ativa.",
+        "formula": "1,00 × Padrão",
+        "base": "Padrão de vencimento vigente na competência."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "Não incide sobre si mesmo."
+        },
+        "ats": {
+          "status": "afirmativa",
+          "regra": "Integra base de quinquênios (LC nº 731/1993, art. 3º, II)."
+        },
+        "sextaParte": {
+          "status": "afirmativa",
+          "regra": "Integra base de sexta-parte (LC nº 731/1993, art. 3º, III)."
+        },
+        "decimoTerceiro": {
+          "status": "afirmativa",
+          "regra": "Integra a base do 13º salário (LC nº 644/1989, art. 1º)."
+        },
+        "tercoFerias": {
+          "status": "afirmativa",
+          "regra": "Integra a base do 1/3 de férias quando devida no início do gozo (Dec. nº 29.439/1988)."
+        },
+        "irrf": {
+          "status": "afirmativa",
+          "regra": "Tributável no IRRF (Lei nº 15.270/2025)."
+        },
+        "spprev": {
+          "status": "afirmativa",
+          "regra": "Integra base da SPPREV ativa (10,5% no modelo atual; conferir LC nº 1.013/2007)."
+        },
+        "cbpm": {
+          "status": "condicional",
+          "regra": "Integra retribuição-base da CBPM (2%) quando contribuinte (Lei nº 452/1974, art. 31).",
+          "dadoDecisorio": "Situação de contribuinte da assistência médica (CBPM ativa ou afastada).",
+          "resultadoPorHipotese": {
+            "contribuinte": "Incide 2% sobre a parcela.",
+            "nao_contribuinte": "Não incide CBPM."
+          },
+          "ausenciaDado": "Preservar entrada e exibir aviso de premissa assistencial."
+        },
+        "teto": {
+          "status": "afirmativa",
+          "regra": "Compõe a soma mensal para o subteto estadual (CE/SP, art. 115, XII)."
+        }
+      },
+      "incorporacao": {
+        "status": "afirmativa",
+        "regra": "Incorpora-se aos vencimentos para todos os efeitos legais (LC nº 731/1993, art. 3º, I)."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Não aplicável.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [
+          "c279b80c-bc3f-5fa0-8dfc-a0e6cbd22514"
+        ],
+        "entregaAlvo": "Entrega 1",
+        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "ato": "LC Estadual SP nº 731/1993",
+        "dispositivo": "Art. 3º, I",
+        "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/1993/compilacao-lei.complementar-731-26.10.1993.html",
+        "classificacaoDocx": [
+          "N"
+        ],
+        "classificacaoProjeto": [
+          "N"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar estadual da ativa",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": "009.001",
+        "natureza": "remuneratória",
+        "id": "ATS_QUINQUENIO",
+        "familia": "ATS_QUINQUENIO",
+        "descricao": "Adicional por Tempo de Serviço — Quinquênio"
+      },
+      "periodo": {
+        "vigenciaInicial": "2025-07-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2025-07-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "Sem cascata sobre quinquênios anteriores (CE/SP, art. 115, XVI).",
+        "dependencias": [
+          "PADRAO",
+          "RETP",
+          "PRO_LABORE"
+        ],
+        "unidade": "R$/mês",
+        "limites": "Sem teto legal de períodos (motor atual ainda limita max_input_periods = 9).",
+        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "fatoGerador": "Cada 5 anos (1.825 dias) de efetivo exercício reconhecido.",
+        "elegibilidade": "Militar com ao menos 1 quinquênio completo.",
+        "formula": "0,05 × n × (Padrão + RETP + Pro labore elegível)",
+        "base": "Padrão + RETP + Pro labore (insalubridade fora por padrão — Tema 47/TJSP)."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "Não incide RETP sobre esta parcela."
+        },
+        "ats": {
+          "status": "negativa",
+          "regra": "Não integra base de quinquênios."
+        },
+        "sextaParte": {
+          "status": "afirmativa",
+          "regra": "Compõe a base da sexta-parte (LC nº 731/1993, art. 3º, III)."
+        },
+        "decimoTerceiro": {
+          "status": "afirmativa",
+          "regra": "Integra a base do 13º salário (LC nº 644/1989, art. 1º)."
+        },
+        "tercoFerias": {
+          "status": "afirmativa",
+          "regra": "Integra a base do 1/3 de férias quando devida no início do gozo (Dec. nº 29.439/1988)."
+        },
+        "irrf": {
+          "status": "afirmativa",
+          "regra": "Tributável no IRRF (Lei nº 15.270/2025)."
+        },
+        "spprev": {
+          "status": "afirmativa",
+          "regra": "Integra base da SPPREV ativa (10,5% no modelo atual; conferir LC nº 1.013/2007)."
+        },
+        "cbpm": {
+          "status": "condicional",
+          "regra": "Integra retribuição-base da CBPM (2%) quando contribuinte (Lei nº 452/1974, art. 31).",
+          "dadoDecisorio": "Situação de contribuinte da assistência médica (CBPM ativa ou afastada).",
+          "resultadoPorHipotese": {
+            "contribuinte": "Incide 2% sobre a parcela.",
+            "nao_contribuinte": "Não incide CBPM."
+          },
+          "ausenciaDado": "Preservar entrada e exibir aviso de premissa assistencial."
+        },
+        "teto": {
+          "status": "afirmativa",
+          "regra": "Compõe a soma mensal para o subteto estadual (CE/SP, art. 115, XII)."
+        }
+      },
+      "incorporacao": {
+        "status": "afirmativa",
+        "regra": "Integra os proventos conforme regime de inatividade."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Tema 47/IRDR TJSP (trânsito 18/05/2026): exclui insalubridade apenas do quinquênio.",
+        "situacaoCatalogo": "Requer atualização",
+        "catalogoNormativoIds": [
+          "677464c7-410a-5455-8687-093b79a2ce19",
+          "92181d08-e56b-5562-ab0d-8c3aa7647349"
+        ],
+        "entregaAlvo": "Entrega 1",
+        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "ato": "LC nº 731/1993; CE/SP; TJSP IRDR Tema 47",
+        "dispositivo": "LC 731 art. 3º, II; CE/SP arts. 115, XVI e 129",
+        "url": "https://www.tjsp.jus.br/NugepNac/Irdr/DetalheTema?codigoNoticia=79054&pagina=1",
+        "classificacaoDocx": [
+          "N",
+          "J"
+        ],
+        "classificacaoProjeto": [
+          "N",
+          "J",
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar estadual da ativa",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": "010.001",
+        "natureza": "remuneratória",
+        "id": "SEXTA_PARTE",
+        "familia": "SEXTA_PARTE",
+        "descricao": "Sexta-parte dos vencimentos (aos 20 anos)"
+      },
+      "periodo": {
+        "vigenciaInicial": "2025-07-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2025-07-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "Nenhuma registrada no escopo ativo.",
+        "dependencias": [
+          "PADRAO",
+          "RETP",
+          "ATS_QUINQUENIO",
+          "PRO_LABORE"
+        ],
+        "unidade": "R$/mês",
+        "limites": "1/6 (16,6667%) da base elegível.",
+        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "fatoGerador": "Completar 20 anos de efetivo exercício reconhecido (4 quinquênios).",
+        "elegibilidade": "Militar com >= 20 anos de efetivo exercício.",
+        "formula": "(Padrão + RETP + ATS + Pro labore elegível) ÷ 6",
+        "base": "Na LC nº 731/1993, art. 3º, III, não inclui insalubridade; motor atual inclui (Pendência P-01)."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "Não incide RETP sobre esta parcela."
+        },
+        "ats": {
+          "status": "negativa",
+          "regra": "Não integra base de quinquênios."
+        },
+        "sextaParte": {
+          "status": "negativa",
+          "regra": "Não integra base de sexta-parte."
+        },
+        "decimoTerceiro": {
+          "status": "afirmativa",
+          "regra": "Integra a base do 13º salário (LC nº 644/1989, art. 1º)."
+        },
+        "tercoFerias": {
+          "status": "afirmativa",
+          "regra": "Integra a base do 1/3 de férias quando devida no início do gozo (Dec. nº 29.439/1988)."
+        },
+        "irrf": {
+          "status": "afirmativa",
+          "regra": "Tributável no IRRF (Lei nº 15.270/2025)."
+        },
+        "spprev": {
+          "status": "afirmativa",
+          "regra": "Integra base da SPPREV ativa (10,5% no modelo atual; conferir LC nº 1.013/2007)."
+        },
+        "cbpm": {
+          "status": "condicional",
+          "regra": "Integra retribuição-base da CBPM (2%) quando contribuinte (Lei nº 452/1974, art. 31).",
+          "dadoDecisorio": "Situação de contribuinte da assistência médica (CBPM ativa ou afastada).",
+          "resultadoPorHipotese": {
+            "contribuinte": "Incide 2% sobre a parcela.",
+            "nao_contribuinte": "Não incide CBPM."
+          },
+          "ausenciaDado": "Preservar entrada e exibir aviso de premissa assistencial."
+        },
+        "teto": {
+          "status": "afirmativa",
+          "regra": "Compõe a soma mensal para o subteto estadual (CE/SP, art. 115, XII)."
+        }
+      },
+      "incorporacao": {
+        "status": "afirmativa",
+        "regra": "Integra os proventos conforme regime de inatividade."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Não aplicável.",
+        "situacaoCatalogo": "Requer atualização",
+        "catalogoNormativoIds": [
+          "677464c7-410a-5455-8687-093b79a2ce19",
+          "92181d08-e56b-5562-ab0d-8c3aa7647349"
+        ],
+        "entregaAlvo": "Entrega 1",
+        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "ato": "LC nº 731/1993 e CE/SP",
+        "dispositivo": "LC 731 art. 3º, III; CE/SP art. 129",
+        "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/1993/compilacao-lei.complementar-731-26.10.1993.html",
+        "classificacaoDocx": [
+          "N",
+          "C"
+        ],
+        "classificacaoProjeto": [
+          "N",
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar estadual da ativa",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": null,
+        "natureza": "remuneratória",
+        "id": "INSALUBRIDADE",
+        "familia": "INSALUBRIDADE",
+        "descricao": "Adicional de insalubridade (graus mínimo, médio e máximo)"
+      },
+      "periodo": {
+        "vigenciaInicial": "2025-07-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2025-07-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "Inacumulável com Compensação Orgânica da Aviação (LC nº 745/1993, art. 9º).",
+        "dependencias": [],
+        "unidade": "R$/mês",
+        "limites": "Motor atual implementa apenas grau máximo (R$ 785,67).",
+        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "fatoGerador": "Exposição a condições insalubres com laudo homologado (art. 3º-A da LC nº 432/1985).",
+        "elegibilidade": "Mediante concessão válida e afastamentos permitidos (licença-prêmio excluída em 01/11/2021).",
+        "formula": "Valor nominal fixo: R$ 196,38 (mín.), R$ 392,81 (méd.) ou R$ 785,67 (máx.).",
+        "base": "Nominal fixo congelado (LC nº 1.361/2021, art. 29)."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "Não incide RETP sobre esta parcela."
+        },
+        "ats": {
+          "status": "negativa",
+          "regra": "Excluída da base de quinquênios (LC nº 731/1993, art. 3º, II; Tema 47/IRDR TJSP)."
+        },
+        "sextaParte": {
+          "status": "condicional",
+          "regra": "Pela literalidade do art. 3º, III da LC nº 731/1993 não integra; motor atual inclui por prática da folha (Pendência P-01).",
+          "dadoDecisorio": "Regra homologada em demonstrativo anonimizado ou título judicial individual.",
+          "resultadoPorHipotese": {
+            "lei_731_literal": "Excluída da sexta-parte.",
+            "folha_ou_titulo": "Incluída na sexta-parte."
+          },
+          "ausenciaDado": "Sinalizar regra adotada e manter divergência de R$ 82,34 documentada."
+        },
+        "decimoTerceiro": {
+          "status": "afirmativa",
+          "regra": "Integra a base do 13º salário (LC nº 644/1989, art. 1º)."
+        },
+        "tercoFerias": {
+          "status": "condicional",
+          "regra": "Integra 1/3 de férias se mantida no início do gozo (Dec. nº 29.439/1988).",
+          "dadoDecisorio": "Direito à percepção da insalubridade na data de início das férias.",
+          "resultadoPorHipotese": {
+            "mantida": "Integra base do terço.",
+            "nao_concedida_ou_cessada": "Não integra base do terço."
+          },
+          "ausenciaDado": "Não incluir automaticamente sem confirmação da concessão."
+        },
+        "irrf": {
+          "status": "afirmativa",
+          "regra": "Tributável no IRRF (Lei nº 15.270/2025)."
+        },
+        "spprev": {
+          "status": "afirmativa",
+          "regra": "Integra base da SPPREV ativa (10,5% no modelo atual; conferir LC nº 1.013/2007)."
+        },
+        "cbpm": {
+          "status": "condicional",
+          "regra": "Integra retribuição-base da CBPM (2%) quando contribuinte (Lei nº 452/1974, art. 31).",
+          "dadoDecisorio": "Situação de contribuinte da assistência médica (CBPM ativa ou afastada).",
+          "resultadoPorHipotese": {
+            "contribuinte": "Incide 2% sobre a parcela.",
+            "nao_contribuinte": "Não incide CBPM."
+          },
+          "ausenciaDado": "Preservar entrada e exibir aviso de premissa assistencial."
+        },
+        "teto": {
+          "status": "afirmativa",
+          "regra": "Compõe a soma mensal para o subteto estadual (CE/SP, art. 115, XII)."
+        }
+      },
+      "incorporacao": {
+        "status": "condicional",
+        "regra": "1/60 por mês nos 60 meses anteriores à reserva/reforma (art. 6º da LC nº 432/1985)."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Tema 47/IRDR TJSP afasta insalubridade do quinquênio.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [
+          "558b7077-6de2-51a5-9054-4de8678fdf4d"
+        ],
+        "entregaAlvo": "Entrega 1",
+        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "ato": "LC nº 432/1985 e LC nº 1.361/2021",
+        "dispositivo": "LC 432 arts. 1º, 3º, 3º-A, 4º e 6º; LC 1.361 art. 29",
+        "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/1985/compilacao-lei.complementar-432-18.12.1985.html",
+        "classificacaoDocx": [
+          "N",
+          "J"
+        ],
+        "classificacaoProjeto": [
+          "N",
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar estadual da ativa",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": null,
+        "natureza": "remuneratória",
+        "id": "PRO_LABORE",
+        "familia": "PRO_LABORE",
+        "descricao": "Gratificação pro labore de direção, chefia e comando"
+      },
+      "periodo": {
+        "vigenciaInicial": "2025-07-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2025-07-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "Nenhuma registrada no escopo ativo.",
+        "dependencias": [
+          "PADRAO"
+        ],
+        "unidade": "R$/mês",
+        "limites": "Não previsto para comando de companhia, pelotão ou grupamento.",
+        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "fatoGerador": "Exercício efetivo de função listada no art. 6º da LC nº 731/1993.",
+        "elegibilidade": "Oficiais designados para funções de Batalhão ou superiores (PM 39 bloqueado como NC).",
+        "formula": "Percentual (8,3%, 11,6%, 12,4% ou 16,5%) × Padrão isolado.",
+        "base": "Padrão de vencimento do posto (sem RETP)."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "Não incide RETP sobre esta parcela."
+        },
+        "ats": {
+          "status": "afirmativa",
+          "regra": "Integra base de quinquênios (LC nº 731/1993, art. 3º, II)."
+        },
+        "sextaParte": {
+          "status": "afirmativa",
+          "regra": "Integra base de sexta-parte (LC nº 731/1993, art. 3º, III)."
+        },
+        "decimoTerceiro": {
+          "status": "afirmativa",
+          "regra": "Integra a base do 13º salário (LC nº 644/1989, art. 1º)."
+        },
+        "tercoFerias": {
+          "status": "afirmativa",
+          "regra": "Mantida em férias e incluída no terço (LC nº 731/1993, art. 8º)."
+        },
+        "irrf": {
+          "status": "afirmativa",
+          "regra": "Tributável no IRRF (Lei nº 15.270/2025)."
+        },
+        "spprev": {
+          "status": "condicional",
+          "regra": "Contribuição previdenciária condicional conforme regime, opção e incorporabilidade (Dec. nº 52.860/2008, art. 4º).",
+          "dadoDecisorio": "Regime contributivo, opção expressa e direito adquirido/incorporabilidade.",
+          "resultadoPorHipotese": {
+            "incluido": "Incide 10,5% sobre o pro labore.",
+            "excluido": "Não incide SPPREV direta sobre pro labore."
+          },
+          "ausenciaDado": "Exibir premissa adotada (sensibilidade do Coronel § 7.2.1: dif. líquida R$ 89,63)."
+        },
+        "cbpm": {
+          "status": "condicional",
+          "regra": "Integra retribuição-base da CBPM (2%) quando contribuinte (Lei nº 452/1974, art. 31).",
+          "dadoDecisorio": "Situação de contribuinte da assistência médica (CBPM ativa ou afastada).",
+          "resultadoPorHipotese": {
+            "contribuinte": "Incide 2% sobre a parcela.",
+            "nao_contribuinte": "Não incide CBPM."
+          },
+          "ausenciaDado": "Preservar entrada e exibir aviso de premissa assistencial."
+        },
+        "teto": {
+          "status": "afirmativa",
+          "regra": "Compõe a soma mensal para o subteto estadual (CE/SP, art. 115, XII)."
+        }
+      },
+      "incorporacao": {
+        "status": "condicional",
+        "regra": "Apenas décimos com requisitos preenchidos antes da EC nº 103/2019 / EC Estadual nº 49/2020."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Não aplicável.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [
+          "449984e7-b7a2-514c-a22f-73f9a03cbd1f"
+        ],
+        "entregaAlvo": "Entrega 1",
+        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "ato": "LC nº 731/1993 (redação LC nº 1.197/2013)",
+        "dispositivo": "Arts. 6º e 8º",
+        "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/1993/compilacao-lei.complementar-731-26.10.1993.html",
+        "classificacaoDocx": [
+          "N",
+          "P"
+        ],
+        "classificacaoProjeto": [
+          "N",
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar estadual da ativa",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": "005.014 (se GRI)",
+        "natureza": "remuneratória",
+        "id": "GRAT_REPRESENTACAO_EXECUTIVO",
+        "familia": "GRAT_REPRESENTACAO_EXECUTIVO",
+        "descricao": "Gratificação de representação no Poder Executivo (UBV)"
+      },
+      "periodo": {
+        "vigenciaInicial": "2025-07-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2025-07-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "Nenhuma registrada no escopo ativo.",
+        "dependencias": [],
+        "unidade": "R$/mês",
+        "limites": "Grupos I a XVII (art. 6º: até 6,45 com nível superior ou 5,00 sem).",
+        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "fatoGerador": "Designação para gabinete, assessoria ou função do Decreto nº 53.966/2009.",
+        "elegibilidade": "Militar designado em função prevista nos anexos ou arts. 5º, 6º e 8º (substituição >= 15 dias).",
+        "formula": "UBV × coeficiente do grupo (17 grupos, de 1,04 a 16,64 UBVs).",
+        "base": "UBV vigente (R$ 126,71 desde 07/2025)."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "Não incide RETP sobre representação."
+        },
+        "ats": {
+          "status": "condicional",
+          "regra": "Somente parcela incorporada (GRI) reconhecida até nov/2019 (Tema 25/IRDR TJSP).",
+          "dadoDecisorio": "Existência de décimos incorporados (GRI) com direito adquirido pré-EC 49/2020.",
+          "resultadoPorHipotese": {
+            "incorporada": "Incide ATS sobre GRI.",
+            "nao_incorporada": "Não incide ATS."
+          },
+          "ausenciaDado": "Tratar como não incorporada até comprovação do título."
+        },
+        "sextaParte": {
+          "status": "condicional",
+          "regra": "Somente parcela incorporada (GRI) reconhecida até nov/2019.",
+          "dadoDecisorio": "Existência de décimos incorporados (GRI) com direito adquirido pré-EC 49/2020.",
+          "resultadoPorHipotese": {
+            "incorporada": "Incide sexta-parte sobre GRI.",
+            "nao_incorporada": "Não incide sexta-parte."
+          },
+          "ausenciaDado": "Tratar como não incorporada até comprovação do título."
+        },
+        "decimoTerceiro": {
+          "status": "afirmativa",
+          "regra": "Integra base variável do 13º (LC nº 644/1989, art. 1º, § 2º, item 3)."
+        },
+        "tercoFerias": {
+          "status": "condicional",
+          "regra": "Integra terço de férias se mantida no gozo ou incorporada.",
+          "dadoDecisorio": "Manutenção da designação no início das férias ou incorporação.",
+          "resultadoPorHipotese": {
+            "mantida_ou_incorporada": "Integra base do terço.",
+            "nao_mantida": "Não integra."
+          },
+          "ausenciaDado": "Exigir confirmação da situação funcional."
+        },
+        "irrf": {
+          "status": "afirmativa",
+          "regra": "Tributável no IRRF."
+        },
+        "spprev": {
+          "status": "condicional",
+          "regra": "Pendente por regime, opção expressa e incorporabilidade (Dec. nº 52.860/2008, art. 4º).",
+          "dadoDecisorio": "Regime contributivo, opção e título de incorporação.",
+          "resultadoPorHipotese": {
+            "incluido": "Incide SPPREV.",
+            "excluido": "Não incide SPPREV."
+          },
+          "ausenciaDado": "Manter resultado pendente até confirmação."
+        },
+        "cbpm": {
+          "status": "negativa",
+          "regra": "Representações de qualquer natureza são excluídas da CBPM (Lei nº 452/1974, art. 31, § 3º)."
+        },
+        "teto": {
+          "status": "afirmativa",
+          "regra": "Compõe a soma mensal para o teto remuneratório."
+        }
+      },
+      "incorporacao": {
+        "status": "condicional",
+        "regra": "Vedadas novas incorporações pós-EC Estadual nº 49/2020; preservados décimos anteriores (Tema 25/TJSP)."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Não aplicável.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [],
+        "entregaAlvo": "Entrega 3B",
+        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "ato": "Decreto Estadual SP nº 53.966/2009 e Lei nº 452/1974",
+        "dispositivo": "Dec. 53.966 arts. 5º, 6º, 8º, 9º e 11; Lei 452 art. 31, § 3º",
+        "url": "https://www.al.sp.gov.br/repositorio/legislacao/decreto/2009/decreto-53966-22.01.2009.html",
+        "classificacaoDocx": [
+          "N",
+          "J"
+        ],
+        "classificacaoProjeto": [
+          "N",
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar estadual da ativa",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": null,
+        "natureza": "remuneratória",
+        "id": "GRAT_REPRESENTACAO_MPSP",
+        "familia": "GRAT_REPRESENTACAO_MPSP",
+        "descricao": "Gratificação de representação na Assessoria Policial Militar do MPSP"
+      },
+      "periodo": {
+        "vigenciaInicial": "2026-08-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2026-08-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "Nenhuma registrada no escopo ativo.",
+        "dependencias": [],
+        "unidade": "R$/mês",
+        "limites": "Tabela suspensa até conferência da republicação de 05/10/2026.",
+        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "fatoGerador": "Designação para função na APMMPSP.",
+        "elegibilidade": "Oficiais e praças destacados para o MPSP.",
+        "formula": "UBV × coeficiente (tabela automática suspensa — Pendência P-02; Capitão 59,97 vs 59,57).",
+        "base": "UBV vigente (R$ 126,71)."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "Não incide RETP sobre representação."
+        },
+        "ats": {
+          "status": "condicional",
+          "regra": "Somente se incorporada (direito adquirido pré-EC 49/2020).",
+          "dadoDecisorio": "Existência de décimos incorporados.",
+          "resultadoPorHipotese": {
+            "incorporada": "Incide ATS.",
+            "nao_incorporada": "Não incide ATS."
+          },
+          "ausenciaDado": "Não incluir automaticamente."
+        },
+        "sextaParte": {
+          "status": "condicional",
+          "regra": "Somente se incorporada (direito adquirido pré-EC 49/2020).",
+          "dadoDecisorio": "Existência de décimos incorporados.",
+          "resultadoPorHipotese": {
+            "incorporada": "Incide sexta-parte.",
+            "nao_incorporada": "Não incide sexta-parte."
+          },
+          "ausenciaDado": "Não incluir automaticamente."
+        },
+        "decimoTerceiro": {
+          "status": "afirmativa",
+          "regra": "Integra base variável do 13º (LC nº 644/1989, art. 1º, § 2º, item 3)."
+        },
+        "tercoFerias": {
+          "status": "condicional",
+          "regra": "Somente se mantida no gozo ou incorporada.",
+          "dadoDecisorio": "Manutenção da designação no início das férias.",
+          "resultadoPorHipotese": {
+            "mantida": "Integra.",
+            "nao_mantida": "Não integra."
+          },
+          "ausenciaDado": "Confirmar situação individual."
+        },
+        "irrf": {
+          "status": "afirmativa",
+          "regra": "Tributável no IRRF."
+        },
+        "spprev": {
+          "status": "condicional",
+          "regra": "Depende de regime, opção e incorporabilidade (Dec. nº 52.860/2008).",
+          "dadoDecisorio": "Regime contributivo e opção expressa.",
+          "resultadoPorHipotese": {
+            "incluido": "Incide SPPREV.",
+            "excluido": "Não incide SPPREV."
+          },
+          "ausenciaDado": "Não presumir incidência automática."
+        },
+        "cbpm": {
+          "status": "negativa",
+          "regra": "Representações de qualquer natureza são excluídas da CBPM (Lei nº 452/1974, art. 31, § 3º)."
+        },
+        "teto": {
+          "status": "afirmativa",
+          "regra": "Compõe a soma mensal para o teto."
+        }
+      },
+      "incorporacao": {
+        "status": "condicional",
+        "regra": "Vedadas novas incorporações pós-EC nº 49/2020."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Não aplicável.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [],
+        "entregaAlvo": "Entrega 3B",
+        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "ato": "Resolução MPSP nº 2.351/2026-PGJ (compilação Res. 693/2011)",
+        "dispositivo": "Anexo de coeficientes (republicação DOE 05/10/2026 não acessada)",
+        "url": "https://doe.sp.gov.br/executivo/ministerio-publico/resolucao-n-2351-2026-pgj-de-11-de-setembro-de-2026-202609111142112202119855",
+        "classificacaoDocx": [
+          "C",
+          "P"
+        ],
+        "classificacaoProjeto": [
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar estadual da ativa",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Município de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": null,
+        "natureza": "remuneratória",
+        "id": "GAM_PMSP",
+        "familia": "GAM_PMSP",
+        "descricao": "Gratificação por Assistência Militar (Prefeitura de São Paulo)"
+      },
+      "periodo": {
+        "vigenciaInicial": "2026-05-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2026-05-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "Incompatível com vantagem de mesma natureza (ex.: gratificação de gabinete municipal).",
+        "dependencias": [],
+        "unidade": "R$/mês",
+        "limites": "Tabela automática bloqueada para nov/2026 até confirmação nominal.",
+        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "fatoGerador": "Serviço na Assessoria Policial Militar do Gabinete do Prefeito da Capital.",
+        "elegibilidade": "Militar designado (Aspirante e alunos sem posição definida na norma/matriz).",
+        "formula": "CDA-6 × percentual por posto (90/80/70/60/50/40%).",
+        "base": "CDA-6 maio/2026 = R$ 12.434,25; nov/2026 projetado = R$ 12.618,28 (Pendência P-03)."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "Não incide RETP estadual sobre vantagem municipal."
+        },
+        "ats": {
+          "status": "NC",
+          "regra": "Não confirmado no catálogo municipal.",
+          "evidenciaFaltante": "Confirmar fundamento e código municipal (Pendência P-03)."
+        },
+        "sextaParte": {
+          "status": "NC",
+          "regra": "Não confirmado no catálogo municipal.",
+          "evidenciaFaltante": "Confirmar fundamento e código municipal (Pendência P-03)."
+        },
+        "decimoTerceiro": {
+          "status": "NC",
+          "regra": "Não confirmado.",
+          "evidenciaFaltante": "Confirmar incidência e fonte pagadora do 13º (Pendência P-03)."
+        },
+        "tercoFerias": {
+          "status": "NC",
+          "regra": "Não confirmado.",
+          "evidenciaFaltante": "Confirmar incidência no terço de férias (Pendência P-03)."
+        },
+        "irrf": {
+          "status": "NC",
+          "regra": "Incidência não confirmada no código municipal atual.",
+          "evidenciaFaltante": "Confirmar código de folha e regime tributário municipal (Pendência P-03)."
+        },
+        "spprev": {
+          "status": "NC",
+          "regra": "Não confirmado.",
+          "evidenciaFaltante": "Confirmar incidência previdenciária estadual/municipal (Pendência P-03)."
+        },
+        "cbpm": {
+          "status": "NC",
+          "regra": "Avaliar exclusão legal de representações (art. 31, § 3º, Lei nº 452/1974).",
+          "evidenciaFaltante": "Confirmar natureza jurídica e código municipal (Pendência P-03)."
+        },
+        "teto": {
+          "status": "NC",
+          "regra": "Não confirmado.",
+          "evidenciaFaltante": "Confirmar submissão ao teto e fonte pagadora (Pendência P-03)."
+        }
+      },
+      "incorporacao": {
+        "status": "NC",
+        "regra": "Não confirmado.",
+        "evidenciaFaltante": "Confirmar legislação municipal aplicável à incorporação (Pendência P-03)."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Não aplicável.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [],
+        "entregaAlvo": "Entrega 3B",
+        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "ato": "Lei Municipal SP nº 13.858/2004 (red. Lei nº 17.812/2022) e Lei nº 18.463/2026",
+        "dispositivo": "Art. 1º, §§ 1º–4º; Lei 18.463 art. 2º",
+        "url": "https://legislacao.prefeitura.sp.gov.br/lei-13858-de-25-de-junho-de-2004",
+        "classificacaoDocx": [
+          "N",
+          "C",
+          "P"
+        ],
+        "classificacaoProjeto": [
+          "N",
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar estadual da ativa",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": null,
+        "natureza": "remuneratória",
+        "id": "COMPENSACAO_ORGANICA",
+        "familia": "COMPENSACAO_ORGANICA",
+        "descricao": "Gratificação de Compensação Orgânica (Aviação Policial — CAvPM)"
+      },
+      "periodo": {
+        "vigenciaInicial": "2025-07-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2025-07-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "Vedada cumulação com Adicional de Insalubridade (LC nº 745/1993, art. 9º).",
+        "dependencias": [
+          "PADRAO",
+          "RETP"
+        ],
+        "unidade": "R$/mês",
+        "limites": "Até 12 servidores por aeronave; cessa no ciclo seguinte se abaixo do mínimo anual.",
+        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "fatoGerador": "Atividade aérea continuada no CAvPM com cumprimento do mínimo anual de horas de voo.",
+        "elegibilidade": "Piloto (50 h), tripulante (30 h), manutenção em voo de teste (20 h) e aprendizagem (30 h).",
+        "formula": "40% (operacional/teste) ou 20% (aprendizagem) × (Padrão + RETP).",
+        "base": "Padrão + RETP."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "Não incide RETP sobre esta parcela."
+        },
+        "ats": {
+          "status": "negativa",
+          "regra": "Não integra base de quinquênios."
+        },
+        "sextaParte": {
+          "status": "negativa",
+          "regra": "Não integra base de sexta-parte."
+        },
+        "decimoTerceiro": {
+          "status": "afirmativa",
+          "regra": "Integra o 13º como parcela variável (LC nº 745/1993, art. 10)."
+        },
+        "tercoFerias": {
+          "status": "condicional",
+          "regra": "Se mantida no início das férias (Dec. nº 29.439/1988).",
+          "dadoDecisorio": "Manutenção da compensação orgânica na data de início das férias.",
+          "resultadoPorHipotese": {
+            "mantida": "Integra base do terço.",
+            "cessada": "Não integra base do terço."
+          },
+          "ausenciaDado": "Confirmar status do ciclo anual na competência."
+        },
+        "irrf": {
+          "status": "afirmativa",
+          "regra": "Tributável no IRRF (Lei nº 15.270/2025)."
+        },
+        "spprev": {
+          "status": "afirmativa",
+          "regra": "Integra base da SPPREV ativa (10,5% no modelo atual; conferir LC nº 1.013/2007)."
+        },
+        "cbpm": {
+          "status": "condicional",
+          "regra": "Integra retribuição-base da CBPM (2%) quando contribuinte (Lei nº 452/1974, art. 31).",
+          "dadoDecisorio": "Situação de contribuinte da assistência médica (CBPM ativa ou afastada).",
+          "resultadoPorHipotese": {
+            "contribuinte": "Incide 2% sobre a parcela.",
+            "nao_contribuinte": "Não incide CBPM."
+          },
+          "ausenciaDado": "Preservar entrada e exibir aviso de premissa assistencial."
+        },
+        "teto": {
+          "status": "afirmativa",
+          "regra": "Compõe a soma mensal para o subteto estadual (CE/SP, art. 115, XII)."
+        }
+      },
+      "incorporacao": {
+        "status": "condicional",
+        "regra": "1/10 por ano (5 anos se incapacidade por desgaste); não automatizar novas frações sem validar regime individual pós-reforma."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Não aplicável.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [],
+        "entregaAlvo": "Entrega 3A",
+        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "ato": "LC nº 745/1993 (alterada pela LC nº 776/1994) e Decreto nº 38.541/1994",
+        "dispositivo": "LC 745 arts. 3º–11; Dec. 38.541 arts. 1º–3º",
+        "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/1993/original-lei.complementar-745-29.12.1993.html",
+        "classificacaoDocx": [
+          "N"
+        ],
+        "classificacaoProjeto": [
+          "N",
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar estadual da ativa",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": null,
+        "natureza": "remuneratória",
+        "id": "HORA_AULA_PM",
+        "familia": "HORA_AULA_PM",
+        "descricao": "Honorários por hora-aula ministrada em cursos da PMESP"
+      },
+      "periodo": {
+        "vigenciaInicial": "2025-07-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2025-07-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "Nenhuma registrada no escopo ativo.",
+        "dependencias": [
+          "PADRAO"
+        ],
+        "unidade": "R$/mês",
+        "limites": "10 horas-aula semanais para a ativa (projeção de 40 h/a não cria teto mensal).",
+        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "fatoGerador": "Aula de 45 min ministrada no Sistema de Ensino da PMESP por designação.",
+        "elegibilidade": "Policial militar designado para docência em cursos/estágios da Corporação.",
+        "formula": "Percentual por nível (4,5%, 3,5%, 2,5%, 2,0% ou 1,0%) × Padrão PM 13 × quantidade de horas-aula.",
+        "base": "Padrão PM 13 (Capitão PM = R$ 7.911,55 desde 04/2026), independente do posto do docente."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "Não incide RETP (LC nº 731/1993, art. 9º)."
+        },
+        "ats": {
+          "status": "negativa",
+          "regra": "Não incide ATS (LC nº 731/1993, art. 9º)."
+        },
+        "sextaParte": {
+          "status": "negativa",
+          "regra": "Não incide sexta-parte (LC nº 731/1993, art. 9º)."
+        },
+        "decimoTerceiro": {
+          "status": "afirmativa",
+          "regra": "Integra base variável do 13º: max[(qtd anual/12) × valor dez, valor recebido dez] (LC nº 644/1989, art. 1º, § 2º, item 18)."
+        },
+        "tercoFerias": {
+          "status": "NC",
+          "regra": "Sem regra geral confirmada para inclusão no terço de férias.",
+          "evidenciaFaltante": "Confirmar norma específica aplicável ao terço de férias para docência."
+        },
+        "irrf": {
+          "status": "afirmativa",
+          "regra": "Tributável no IRRF."
+        },
+        "spprev": {
+          "status": "condicional",
+          "regra": "Art. 9º, § 1º da LC nº 731/1993 prevê desconto; controvérsia pós-2019 quanto a incorporabilidade (Apelação 1149897-52.2025.8.26.0053).",
+          "dadoDecisorio": "Regime, competência (pré/pós EC 103/2019) e eventual título individual.",
+          "resultadoPorHipotese": {
+            "incide_lei": "Desconta SPPREV conforme art. 9º, § 1º.",
+            "afastada_titulo": "Não desconta SPPREV por decisão individual."
+          },
+          "ausenciaDado": "Exibir alerta de controvérsia pós-2019."
+        },
+        "cbpm": {
+          "status": "condicional",
+          "regra": "Previsto no art. 9º, § 1º da LC nº 731/1993 quando contribuinte.",
+          "dadoDecisorio": "Situação de contribuinte da CBPM.",
+          "resultadoPorHipotese": {
+            "contribuinte": "Incide 2%.",
+            "nao_contribuinte": "Não incide."
+          },
+          "ausenciaDado": "Confirmar adesão assistencial."
+        },
+        "teto": {
+          "status": "afirmativa",
+          "regra": "Compõe a remuneração do cargo militar único para fins de abate-teto (TJSP)."
+        }
+      },
+      "incorporacao": {
+        "status": "condicional",
+        "regra": "1/30 por ano (LC nº 1.249/2014); corte pós-nov/2019 controvertido no TJSP."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Apelação TJSP 1149897-52.2025.8.26.0053 (não vinculante) limita 1/30 à EC 103/2019.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [],
+        "entregaAlvo": "Entrega 3C",
+        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "ato": "LC nº 731/1993 (red. LC nº 1.249/2014); Decretos nº 38.542/1994 e nº 50.083/2005",
+        "dispositivo": "LC 731 art. 9º; LC 644 art. 1º, § 2º, item 18",
+        "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2014/lei.complementar-1249-03.07.2014.html",
+        "classificacaoDocx": [
+          "N",
+          "J"
+        ],
+        "classificacaoProjeto": [
+          "N",
+          "J",
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar estadual da ativa",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": null,
+        "natureza": "remuneratória",
+        "id": "BANCAS_EXAMINADORAS",
+        "familia": "BANCAS_EXAMINADORAS",
+        "descricao": "Honorários por participação em bancas examinadoras"
+      },
+      "periodo": {
+        "vigenciaInicial": "2025-07-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2025-07-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "Impedir duplicação das mesmas horas com comissões examinadoras.",
+        "dependencias": [
+          "PADRAO"
+        ],
+        "unidade": "R$/banca",
+        "limites": "Até 10 h/a por designação (Decreto nº 38.542/1994, art. 3º; agrupamento global a confirmar).",
+        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "fatoGerador": "Designação pelo Comandante-Geral para atuação em banca examinadora.",
+        "elegibilidade": "Militar designado; não herda incidências de HORA_AULA_PM.",
+        "formula": "Horas destinadas ao exame × valor de referência do nível (PM 13).",
+        "base": "Padrão PM 13 (referência de valor comum não determina incidências)."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "Não automático; sem previsão de RETP sobre honorários."
+        },
+        "ats": {
+          "status": "NC",
+          "regra": "Não confirmado para bancas.",
+          "evidenciaFaltante": "Confirmar fundamento e código próprio de folha (Pendência P-04)."
+        },
+        "sextaParte": {
+          "status": "NC",
+          "regra": "Não confirmado para bancas.",
+          "evidenciaFaltante": "Confirmar fundamento e código próprio de folha (Pendência P-04)."
+        },
+        "decimoTerceiro": {
+          "status": "NC",
+          "regra": "Item 18 da LC nº 644/1989 trata expressamente apenas de aulas.",
+          "evidenciaFaltante": "Confirmar enquadramento específico para bancas (Pendência P-04)."
+        },
+        "tercoFerias": {
+          "status": "NC",
+          "regra": "Não confirmado.",
+          "evidenciaFaltante": "Confirmar norma específica para bancas (Pendência P-04)."
+        },
+        "irrf": {
+          "status": "NC",
+          "regra": "Não transferido automaticamente de aulas.",
+          "evidenciaFaltante": "Confirmar incidência e código de folha de bancas (Pendência P-04)."
+        },
+        "spprev": {
+          "status": "NC",
+          "regra": "Não transferido automaticamente de aulas.",
+          "evidenciaFaltante": "Confirmar incidência previdenciária de bancas (Pendência P-04)."
+        },
+        "cbpm": {
+          "status": "NC",
+          "regra": "Não transferido automaticamente de aulas.",
+          "evidenciaFaltante": "Confirmar incidência assistencial de bancas (Pendência P-04)."
+        },
+        "teto": {
+          "status": "NC",
+          "regra": "Não transferido automaticamente de aulas.",
+          "evidenciaFaltante": "Confirmar enquadramento no abate-teto de bancas (Pendência P-04)."
+        }
+      },
+      "incorporacao": {
+        "status": "NC",
+        "regra": "Não presumir 1/30.",
+        "evidenciaFaltante": "Confirmar se existe regra legal de incorporação para bancas (Pendência P-04)."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Não aplicável.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [],
+        "entregaAlvo": "Entrega 3C",
+        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "ato": "Decreto Estadual SP nº 38.542/1994",
+        "dispositivo": "Art. 3º",
+        "url": "https://www.al.sp.gov.br/norma/13523",
+        "classificacaoDocx": [
+          "P"
+        ],
+        "classificacaoProjeto": [
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar estadual da ativa",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": null,
+        "natureza": "remuneratória",
+        "id": "COMISSOES_EXAMINADORAS",
+        "familia": "COMISSOES_EXAMINADORAS",
+        "descricao": "Honorários por atuação em comissões examinadoras"
+      },
+      "periodo": {
+        "vigenciaInicial": "2025-07-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2025-07-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "Impedir duplicação das mesmas horas com bancas examinadoras.",
+        "dependencias": [
+          "PADRAO"
+        ],
+        "unidade": "R$/comissão",
+        "limites": "Até 10 h/a por designação (Decreto nº 38.542/1994, art. 3º; agrupamento global a confirmar).",
+        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "fatoGerador": "Designação para elaboração, aplicação ou correção de provas.",
+        "elegibilidade": "Militar designado; não herda incidências de HORA_AULA_PM.",
+        "formula": "Horas efetivamente empregadas × valor de referência do nível (PM 13).",
+        "base": "Padrão PM 13 (referência de valor comum não determina incidências)."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "Não automático; sem previsão de RETP sobre honorários."
+        },
+        "ats": {
+          "status": "NC",
+          "regra": "Não confirmado para comissões.",
+          "evidenciaFaltante": "Confirmar fundamento e código próprio de folha (Pendência P-04)."
+        },
+        "sextaParte": {
+          "status": "NC",
+          "regra": "Não confirmado para comissões.",
+          "evidenciaFaltante": "Confirmar fundamento e código próprio de folha (Pendência P-04)."
+        },
+        "decimoTerceiro": {
+          "status": "NC",
+          "regra": "Item 18 da LC nº 644/1989 trata expressamente apenas de aulas.",
+          "evidenciaFaltante": "Confirmar enquadramento específico para comissões (Pendência P-04)."
+        },
+        "tercoFerias": {
+          "status": "NC",
+          "regra": "Não confirmado.",
+          "evidenciaFaltante": "Confirmar norma específica para comissões (Pendência P-04)."
+        },
+        "irrf": {
+          "status": "NC",
+          "regra": "Não transferido automaticamente de aulas.",
+          "evidenciaFaltante": "Confirmar incidência e código de folha de comissões (Pendência P-04)."
+        },
+        "spprev": {
+          "status": "NC",
+          "regra": "Não transferido automaticamente de aulas.",
+          "evidenciaFaltante": "Confirmar incidência previdenciária de comissões (Pendência P-04)."
+        },
+        "cbpm": {
+          "status": "NC",
+          "regra": "Não transferido automaticamente de aulas.",
+          "evidenciaFaltante": "Confirmar incidência assistencial de comissões (Pendência P-04)."
+        },
+        "teto": {
+          "status": "NC",
+          "regra": "Não transferido automaticamente de aulas.",
+          "evidenciaFaltante": "Confirmar enquadramento no abate-teto de comissões (Pendência P-04)."
+        }
+      },
+      "incorporacao": {
+        "status": "NC",
+        "regra": "Não presumir 1/30.",
+        "evidenciaFaltante": "Confirmar se existe regra legal de incorporação para comissões (Pendência P-04)."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Não aplicável.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [],
+        "entregaAlvo": "Entrega 3C",
+        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "ato": "Decreto Estadual SP nº 38.542/1994",
+        "dispositivo": "Art. 3º",
+        "url": "https://www.al.sp.gov.br/norma/13523",
+        "classificacaoDocx": [
+          "P"
+        ],
+        "classificacaoProjeto": [
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar estadual da ativa",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": null,
+        "natureza": "remuneratória",
+        "id": "BONIFICACAO_RESULTADOS",
+        "familia": "BONIFICACAO_RESULTADOS",
+        "descricao": "Bonificação por Resultados (BR — exercício 2025 pago em 2026)"
+      },
+      "periodo": {
+        "vigenciaInicial": "2026-01-01",
+        "vigenciaFinal": "2026-12-31",
+        "efeitosFinanceirosInicio": "2026-01-01",
+        "efeitosFinanceirosFim": "2026-12-31",
+        "competenciaAquisicao": "exercício-base 2025",
+        "competenciaReferencia": "bimestre avaliado",
+        "competenciaPagamento": "parcelas bimestrais em 2026"
+      },
+      "calculo": {
+        "incompatibilidades": "Nenhuma registrada no escopo ativo.",
+        "dependencias": [],
+        "unidade": "R$/cota",
+        "limites": "Não somar os dois tetos (120 e 180 UBVs).",
+        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "fatoGerador": "Alcance de indicadores operacionais/criminais (participação >= 2/3 do período).",
+        "elegibilidade": "Ativa SSP; exclui inativos, alunos em formação inicial e assessorias com gratificação específica.",
+        "formula": "Valor Máximo Anual × Índice de Cumprimento de Metas × Índice de Dias de Efetivo Exercício.",
+        "base": "UBV (R$ 126,71): até 120 UBVs/ano (20/bim) ou 180 UBVs/ano (30/bim) no regime adicional."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "Não incide RETP (LC nº 1.245/2014, art. 2º)."
+        },
+        "ats": {
+          "status": "negativa",
+          "regra": "Não incide ATS."
+        },
+        "sextaParte": {
+          "status": "negativa",
+          "regra": "Não incide sexta-parte."
+        },
+        "decimoTerceiro": {
+          "status": "negativa",
+          "regra": "Regra legal sem reflexo automático (decisões individuais exigem título próprio)."
+        },
+        "tercoFerias": {
+          "status": "negativa",
+          "regra": "Regra legal sem reflexo automático (decisões individuais exigem título próprio)."
+        },
+        "irrf": {
+          "status": "afirmativa",
+          "regra": "Tributável no IRRF (PUIL 015/TJSP)."
+        },
+        "spprev": {
+          "status": "negativa",
+          "regra": "Excluída da previdência (LC nº 1.245/2014, art. 2º)."
+        },
+        "cbpm": {
+          "status": "NC",
+          "regra": "Conferir exclusão específica da CBPM.",
+          "evidenciaFaltante": "Confirmar enquadramento frente ao art. 31, § 3º da Lei nº 452/1974."
+        },
+        "teto": {
+          "status": "NC",
+          "regra": "Enquadramento no teto a verificar.",
+          "evidenciaFaltante": "Confirmar natureza remuneratória/exceção constitucional."
+        }
+      },
+      "incorporacao": {
+        "status": "negativa",
+        "regra": "Não se incorpora (LC nº 1.245/2014, art. 2º)."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "PUIL 015/TJSP: natureza remuneratória sujeita ao IRRF.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [],
+        "entregaAlvo": "Entrega 3D",
+        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "ato": "LC nº 1.245/2014; Decreto nº 70.482/2026; PUIL 015/TJSP",
+        "dispositivo": "LC 1.245 arts. 2º e 8º–10",
+        "url": "https://www.al.sp.gov.br/repositorio/legislacao/decreto/2026/decreto-70482-24.03.2026.html",
+        "classificacaoDocx": [
+          "N",
+          "J"
+        ],
+        "classificacaoProjeto": [
+          "N",
+          "J",
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar estadual da ativa",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": null,
+        "natureza": "indenizatória / remuneratória (IRRF controvertido — PUIL 022)",
+        "id": "DEJEM",
+        "familia": "DEJEM",
+        "descricao": "Diária Especial por Jornada Extraordinária (DEJEM)"
+      },
+      "periodo": {
+        "vigenciaInicial": "2026-01-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2026-01-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mês do serviço",
+        "competenciaReferencia": "mês do serviço",
+        "competenciaPagamento": "até o 2º mês subsequente"
+      },
+      "calculo": {
+        "incompatibilidades": "Não gera diária de alimentação nem auxílio-alimentação no mesmo turno.",
+        "dependencias": [],
+        "unidade": "R$/turno",
+        "limites": "Máximo 10 turnos por mês de serviço.",
+        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "fatoGerador": "Turno voluntário contínuo de 8h fora da escala ordinária.",
+        "elegibilidade": "Ativa; vedada em afastamentos salvo licença-prêmio; exclusão de Aluno-Soldado a conferir.",
+        "formula": "UFESP × (8 praças / 9,6 oficiais) × turnos autorizados.",
+        "base": "UFESP 2026 = R$ 38,42; 2027 = R$ 40,07 (pending_check — Pendência P-07)."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "Não incide RETP."
+        },
+        "ats": {
+          "status": "negativa",
+          "regra": "Não incide ATS."
+        },
+        "sextaParte": {
+          "status": "negativa",
+          "regra": "Não incide sexta-parte."
+        },
+        "decimoTerceiro": {
+          "status": "negativa",
+          "regra": "Não por lei (eventual reflexo judicial depende de título individual)."
+        },
+        "tercoFerias": {
+          "status": "negativa",
+          "regra": "Não por lei (eventual reflexo judicial depende de título individual)."
+        },
+        "irrf": {
+          "status": "condicional",
+          "regra": "Tributável na orientação predominante do TJSP (PUIL 022); motor atual não tributa.",
+          "dadoDecisorio": "Orientação ordinária (PUIL 022) ou decisão judicial individual afastando o IR.",
+          "resultadoPorHipotese": {
+            "orientacao_ordinaria": "Integra rendimentos tributáveis do IRRF mensal.",
+            "titulo_individual": "Isento por decisão judicial."
+          },
+          "ausenciaDado": "Exibir aviso sobre a controvérsia (PUIL 022 / ADI 7436 / TJSP 09/09/2026)."
+        },
+        "spprev": {
+          "status": "negativa",
+          "regra": "Não sofre desconto previdenciário (LC nº 1.227/2013)."
+        },
+        "cbpm": {
+          "status": "negativa",
+          "regra": "Não sofre desconto assistencial (CBPM)."
+        },
+        "teto": {
+          "status": "NC",
+          "regra": "Enquadramento no teto a confirmar (CE/SP art. 115, XII; CF art. 37, § 11).",
+          "evidenciaFaltante": "Confirmar natureza para fins de abate-teto estadual."
+        }
+      },
+      "incorporacao": {
+        "status": "negativa",
+        "regra": "Não se incorpora aos vencimentos nem aos proventos."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "PUIL 022/TJSP reconhece IRRF; Órgão Especial TJSP 09/09/2026 tratou apenas de validade formal estadual.",
+        "situacaoCatalogo": "Requer atualização",
+        "catalogoNormativoIds": [
+          "bbe0d7f0-3e00-5466-8e1d-5fc19e5ab196"
+        ],
+        "entregaAlvo": "Entrega 2",
+        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "ato": "LC nº 1.227/2013 (red. Lei nº 17.293/2020); PUIL 022/TJSP; ADI 7436/STF",
+        "dispositivo": "Arts. 1º a 4º",
+        "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2013/compilacao-lei.complementar-1227-19.12.2013.html",
+        "classificacaoDocx": [
+          "N",
+          "J",
+          "P"
+        ],
+        "classificacaoProjeto": [
+          "N",
+          "J",
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar estadual da ativa",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Município conveniado",
+        "codigoOficial": "NC",
+        "codigoIndicativo": null,
+        "natureza": "remuneratória / indenizatória (conforme convênio municipal)",
+        "id": "ATIVIDADE_DELEGADA",
+        "familia": "ATIVIDADE_DELEGADA",
+        "descricao": "Gratificação por Desempenho de Atividade Delegada (convênios municipais)"
+      },
+      "periodo": {
+        "vigenciaInicial": "2025-07-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2025-07-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "Nenhuma registrada no escopo ativo.",
+        "dependencias": [],
+        "unidade": "R$/mês",
+        "limites": "Diretriz geral: até 8 h/dia e 80 h/mês somados convênios (12h/96h só com regra local).",
+        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "fatoGerador": "Serviço voluntário em folga sob convênio SSP/PMESP e Prefeitura municipal.",
+        "elegibilidade": "Ativa; exclusão de Aluno-Soldado a conferir.",
+        "formula": "Valor informado pelo usuário (tabela Capital 1,0/1,2 UFESP/h não se estende a outros municípios).",
+        "base": "Convênio e lei do município pagador."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "Não incide RETP."
+        },
+        "ats": {
+          "status": "negativa",
+          "regra": "Não incide ATS."
+        },
+        "sextaParte": {
+          "status": "negativa",
+          "regra": "Não incide sexta-parte."
+        },
+        "decimoTerceiro": {
+          "status": "negativa",
+          "regra": "Não automático."
+        },
+        "tercoFerias": {
+          "status": "negativa",
+          "regra": "Não automático."
+        },
+        "irrf": {
+          "status": "condicional",
+          "regra": "TJSP reconhece incidência de IRRF; verificar se houve retenção na fonte municipal.",
+          "dadoDecisorio": "Fonte pagadora e existência de retenção municipal comprovada.",
+          "resultadoPorHipotese": {
+            "sem_retencao_comprovada": "Orientar possível ajuste anual e não confundir com isenção.",
+            "retido_na_fonte": "Registrar retenção municipal separadamente."
+          },
+          "ausenciaDado": "Preservar valor informado e exibir aviso de conferência do convênio."
+        },
+        "spprev": {
+          "status": "negativa",
+          "regra": "Não incide previdência estadual no regime descrito."
+        },
+        "cbpm": {
+          "status": "NC",
+          "regra": "Verificar convênio específico.",
+          "evidenciaFaltante": "Confirmar regra assistencial no convênio municipal."
+        },
+        "teto": {
+          "status": "NC",
+          "regra": "Verificar regime municipal e teto.",
+          "evidenciaFaltante": "Confirmar submissão ao teto conforme fonte pagadora."
+        }
+      },
+      "incorporacao": {
+        "status": "negativa",
+        "regra": "Não se incorpora."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Não aplicável.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [],
+        "entregaAlvo": "Entrega 2",
+        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "ato": "Convênios SSP/PMESP; Capital: Leis Mun. SP nº 14.977/2009 e nº 18.038/2023; Portaria SMSU nº 110/2026",
+        "dispositivo": "Leis Mun. SP 18.038 arts. 5º e 6º",
+        "url": "https://legislacao.prefeitura.sp.gov.br/lei-18038-de-8-de-dezembro-de-2023",
+        "classificacaoDocx": [
+          "N",
+          "J"
+        ],
+        "classificacaoProjeto": [
+          "N",
+          "J",
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar estadual da ativa",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": null,
+        "natureza": "indenizatória",
+        "id": "DIARIA_ALIMENTACAO",
+        "familia": "DIARIA_ALIMENTACAO",
+        "descricao": "Diária de alimentação PM (vigilância especial)"
+      },
+      "periodo": {
+        "vigenciaInicial": "2025-07-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2025-07-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "Vedada no mesmo turno de DEJEM ou com alimentação fornecida pela Administração.",
+        "dependencias": [],
+        "unidade": "R$/turno",
+        "limites": "30/15/10 turnos por faixa; soma combinada limitada a 30 UFESPs/mês (Dec. nº 64.744/2020, art. 3º, parágrafo único).",
+        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "fatoGerador": "Serviço de vigilância especial em jornada ininterrupta prolongada (8h–24h).",
+        "elegibilidade": "Sem diária de diligência, sem alimentação em espécie na OPM e fora da DEJEM.",
+        "formula": "UFESP × (1 / 2 / 3 UFESPs por faixa de turno).",
+        "base": "UFESP vigente (2026: R$ 38,42; 2027: R$ 40,07 pending_check — Pendência P-07)."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "Indenizatória."
+        },
+        "ats": {
+          "status": "negativa",
+          "regra": "Indenizatória."
+        },
+        "sextaParte": {
+          "status": "negativa",
+          "regra": "Indenizatória."
+        },
+        "decimoTerceiro": {
+          "status": "negativa",
+          "regra": "Indenizatória."
+        },
+        "tercoFerias": {
+          "status": "negativa",
+          "regra": "Indenizatória."
+        },
+        "irrf": {
+          "status": "negativa",
+          "regra": "Isenta de IRRF."
+        },
+        "spprev": {
+          "status": "negativa",
+          "regra": "Não incide SPPREV."
+        },
+        "cbpm": {
+          "status": "negativa",
+          "regra": "Não incide CBPM."
+        },
+        "teto": {
+          "status": "negativa",
+          "regra": "Excluída no enquadramento indenizatório confirmado (CF, art. 37, § 11)."
+        }
+      },
+      "incorporacao": {
+        "status": "negativa",
+        "regra": "Não se incorpora."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Não aplicável.",
+        "situacaoCatalogo": "Requer atualização",
+        "catalogoNormativoIds": [
+          "6527071d-2a3c-56d7-a8ec-4a0f1c8adca8"
+        ],
+        "entregaAlvo": "Entrega 2",
+        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "ato": "Decreto Estadual SP nº 64.744/2020",
+        "dispositivo": "Arts. 1º a 4º (art. 3º, parágrafo único)",
+        "url": "https://www.al.sp.gov.br/repositorio/legislacao/decreto/2020/decreto-64744-15.01.2020.html",
+        "classificacaoDocx": [
+          "N"
+        ],
+        "classificacaoProjeto": [
+          "N",
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar estadual da ativa",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": null,
+        "natureza": "indenizatória",
+        "id": "AUXILIO_ALIMENTACAO",
+        "familia": "AUXILIO_ALIMENTACAO",
+        "descricao": "Auxílio-alimentação estadual (R$ 12,00/dia trabalhado)"
+      },
+      "periodo": {
+        "vigenciaInicial": "2025-07-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2025-07-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "Vedado durante turno de DEJEM.",
+        "dependencias": [],
+        "unidade": "R$/dia",
+        "limites": "Renda desconhecida do mês anterior deixa elegibilidade pendente (não estimar pela folha atual).",
+        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "fatoGerador": "Dias efetivamente trabalhados na ativa (exceto turnos de DEJEM).",
+        "elegibilidade": "Retribuição global do mês anterior <= 240 UFESPs (R$ 9.220,80 em 2026).",
+        "formula": "R$ 12,00 × dias efetivamente elegíveis.",
+        "base": "Valor diário fixo congelado desde fev/2018."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "Indenizatória."
+        },
+        "ats": {
+          "status": "negativa",
+          "regra": "Indenizatória."
+        },
+        "sextaParte": {
+          "status": "negativa",
+          "regra": "Indenizatória."
+        },
+        "decimoTerceiro": {
+          "status": "negativa",
+          "regra": "Indenizatória."
+        },
+        "tercoFerias": {
+          "status": "negativa",
+          "regra": "Indenizatória."
+        },
+        "irrf": {
+          "status": "negativa",
+          "regra": "Isenta de IRRF."
+        },
+        "spprev": {
+          "status": "negativa",
+          "regra": "Não incide SPPREV."
+        },
+        "cbpm": {
+          "status": "negativa",
+          "regra": "Não incide CBPM."
+        },
+        "teto": {
+          "status": "negativa",
+          "regra": "Excluída no enquadramento indenizatório (CF, art. 37, § 11)."
+        }
+      },
+      "incorporacao": {
+        "status": "negativa",
+        "regra": "Não se incorpora."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Não aplicável.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [],
+        "entregaAlvo": "Entrega 2",
+        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "ato": "Lei nº 7.524/1991; Decreto nº 63.139/2018; LC nº 1.425/2025",
+        "dispositivo": "LC 1.425 art. 9º, II",
+        "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2025/lei.complementar-1425-02.06.2025.html",
+        "classificacaoDocx": [
+          "N"
+        ],
+        "classificacaoProjeto": [
+          "N",
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar estadual da ativa",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": null,
+        "natureza": "indenizatória",
+        "id": "DIARIA_VIAGEM_NACIONAL",
+        "familia": "DIARIA_VIAGEM_NACIONAL",
+        "descricao": "Diárias de viagem nacional (diligência)"
+      },
+      "periodo": {
+        "vigenciaInicial": "2025-07-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2025-07-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "Zero se houver alojamento e alimentação públicos juntos ou trânsito por remoção.",
+        "dependencias": [],
+        "unidade": "R$/diária",
+        "limites": "Acima de 50% da retribuição exige autorização prévia; teto absoluto 100%; antecipação máx. 30 diárias.",
+        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "fatoGerador": "Deslocamento temporário para fora do município-sede em missão ou estudo.",
+        "elegibilidade": "Oficiais (9 UFESPs) e Praças/alunos (7 UFESPs — confirmar pós-Lei nº 18.442/2026).",
+        "formula": "UFESP × (9 ou 7) × (1 + faixa destino 0–100%) × (1,25 se apoio Governador/Vice) × fração pernoite/retorno.",
+        "base": "UFESP vigente (2026: R$ 38,42; 2027: pending_check)."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "Indenizatória."
+        },
+        "ats": {
+          "status": "negativa",
+          "regra": "Indenizatória."
+        },
+        "sextaParte": {
+          "status": "negativa",
+          "regra": "Indenizatória."
+        },
+        "decimoTerceiro": {
+          "status": "negativa",
+          "regra": "Indenizatória."
+        },
+        "tercoFerias": {
+          "status": "negativa",
+          "regra": "Indenizatória."
+        },
+        "irrf": {
+          "status": "negativa",
+          "regra": "Isenta de IRRF."
+        },
+        "spprev": {
+          "status": "negativa",
+          "regra": "Não incide SPPREV."
+        },
+        "cbpm": {
+          "status": "negativa",
+          "regra": "Não incide CBPM."
+        },
+        "teto": {
+          "status": "negativa",
+          "regra": "Excluída no enquadramento indenizatório (CF, art. 37, § 11)."
+        }
+      },
+      "incorporacao": {
+        "status": "negativa",
+        "regra": "Não se incorpora."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Não aplicável.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [],
+        "entregaAlvo": "Entrega 3E",
+        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "ato": "Decreto Estadual SP nº 48.292/2003",
+        "dispositivo": "Arts. 1º a 8º",
+        "url": "https://www.al.sp.gov.br/repositorio/legislacao/decreto/2003/decreto-48292-02.12.2003.html",
+        "classificacaoDocx": [
+          "N",
+          "P"
+        ],
+        "classificacaoProjeto": [
+          "N",
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar estadual da ativa",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": null,
+        "natureza": "remuneratória",
+        "id": "ADIANT_13_2026",
+        "familia": "ADIANT_13",
+        "descricao": "Adiantamento do 13º salário (1ª parte — 50% permanentes)"
+      },
+      "periodo": {
+        "vigenciaInicial": "2026-01-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2026-01-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "exercício",
+        "competenciaReferencia": "mês anterior ao pagamento",
+        "competenciaPagamento": "mês de aniversário ou 1º período de férias (opção anual)"
+      },
+      "calculo": {
+        "incompatibilidades": "Nenhuma registrada no escopo ativo.",
+        "dependencias": [
+          "PADRAO",
+          "RETP",
+          "ATS_QUINQUENIO",
+          "SEXTA_PARTE"
+        ],
+        "unidade": "R$/evento",
+        "limites": "Limitado a 50% da base permanente (sujeito a compensação do art. 4º do Dec. 70.310/2025).",
+        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "fatoGerador": "Aniversário ou início do 1º período de férias mediante opção anual irretratável (30 dias).",
+        "elegibilidade": "Militar da ativa (revoga Decreto nº 42.564/1997).",
+        "formula": "50% da remuneração integral permanente do mês imediatamente anterior.",
+        "base": "Exclui insalubridade e pro labore (LC nº 644/1989, art. 1º, § 2º)."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "Não incide RETP."
+        },
+        "ats": {
+          "status": "negativa",
+          "regra": "Não incide ATS."
+        },
+        "sextaParte": {
+          "status": "negativa",
+          "regra": "Não incide sexta-parte."
+        },
+        "decimoTerceiro": {
+          "status": "negativa",
+          "regra": "É adiantamento do próprio 13º (deduzido na quitação)."
+        },
+        "tercoFerias": {
+          "status": "negativa",
+          "regra": "Não compõe base do terço."
+        },
+        "irrf": {
+          "status": "negativa",
+          "regra": "Tributação exclusiva ocorre somente na quitação em dezembro."
+        },
+        "spprev": {
+          "status": "afirmativa",
+          "regra": "Desconta SPPREV sobre a 1ª parte (compensada na quitação)."
+        },
+        "cbpm": {
+          "status": "NC",
+          "regra": "Art. 10 da LC nº 644/1989 prevê CBPM; motor atual não desconta (Pendência P-05).",
+          "evidenciaFaltante": "Confirmar alíquota, base e momento da retenção (1ª parte vs dezembro)."
+        },
+        "teto": {
+          "status": "NC",
+          "regra": "Apurado à parte (enquadramento definitivo pendente de homologação).",
+          "evidenciaFaltante": "Confirmar regra de teto aplicada ao 13º."
+        }
+      },
+      "incorporacao": {
+        "status": "negativa",
+        "regra": "Parcela anual."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Não aplicável.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [
+          "8e920ee9-3c15-5c60-974a-2bcb715f6e8c",
+          "d6e65cb7-514a-5eba-a3a3-40531b1b9e2b"
+        ],
+        "entregaAlvo": "Entrega 4",
+        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "ato": "Decreto Estadual SP nº 70.310/2025 e LC nº 644/1989",
+        "dispositivo": "Dec. 70.310 arts. 1º, 2º, 4º, 5º, 7º e DT; LC 644 art. 1º",
+        "url": "https://www.al.sp.gov.br/repositorio/legislacao/decreto/2025/decreto-70310-29.12.2025.html",
+        "classificacaoDocx": [
+          "N"
+        ],
+        "classificacaoProjeto": [
+          "N",
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar estadual da ativa",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": null,
+        "natureza": "remuneratória",
+        "id": "DECIMO_TERCEIRO_SALARIO",
+        "familia": "DECIMO_TERCEIRO_SALARIO",
+        "descricao": "13º salário integral / quitação de dezembro"
+      },
+      "periodo": {
+        "vigenciaInicial": "2025-07-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2025-07-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "exercício (avos 1/12)",
+        "competenciaReferencia": "dezembro (ou mês do evento)",
+        "competenciaPagamento": "dezembro"
+      },
+      "calculo": {
+        "incompatibilidades": "Nenhuma registrada no escopo ativo.",
+        "dependencias": [
+          "PADRAO",
+          "RETP",
+          "ATS_QUINQUENIO",
+          "SEXTA_PARTE",
+          "INSALUBRIDADE",
+          "PRO_LABORE",
+          "HORA_AULA_PM"
+        ],
+        "unidade": "R$/ano",
+        "limites": "Proporcional aos avos em ano incompleto; motor atual supõe ano inteiro.",
+        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "fatoGerador": "Exercício anual (fração >= 15 dias conta 1/12).",
+        "elegibilidade": "Militar da ativa com avos adquiridos no exercício.",
+        "formula": "Permanentes de dezembro + max[(qtd anual/12) × valor dez, valor recebido dez] por variável; deduz adiantamento já pago.",
+        "base": "Inclui pro labore, insalubridade, representação não incorporada, compensação orgânica e aulas PM (item 18)."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "Não incide RETP."
+        },
+        "ats": {
+          "status": "negativa",
+          "regra": "Não incide ATS."
+        },
+        "sextaParte": {
+          "status": "negativa",
+          "regra": "Não incide sexta-parte."
+        },
+        "decimoTerceiro": {
+          "status": "negativa",
+          "regra": "Não incide sobre si mesmo."
+        },
+        "tercoFerias": {
+          "status": "negativa",
+          "regra": "Não integra base do terço de férias."
+        },
+        "irrf": {
+          "status": "afirmativa",
+          "regra": "Tributação exclusiva na fonte sobre o total, comparando legal e simplificado (separado do mês)."
+        },
+        "spprev": {
+          "status": "afirmativa",
+          "regra": "Desconta SPPREV sobre o total, abatida a retenção da 1ª parte."
+        },
+        "cbpm": {
+          "status": "NC",
+          "regra": "Art. 10 da LC nº 644/1989 cita CBPM; motor atual não desconta (Pendência P-05).",
+          "evidenciaFaltante": "Confirmar alíquota, base, momento da retenção e tratamento do não contribuinte."
+        },
+        "teto": {
+          "status": "NC",
+          "regra": "Apurado à parte (enquadramento definitivo pendente de homologação).",
+          "evidenciaFaltante": "Confirmar regra de teto aplicada ao 13º."
+        }
+      },
+      "incorporacao": {
+        "status": "negativa",
+        "regra": "Parcela anual."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Não aplicável.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [
+          "d6e65cb7-514a-5eba-a3a3-40531b1b9e2b"
+        ],
+        "entregaAlvo": "Entrega 4",
+        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "ato": "LC nº 644/1989 (texto compilado)",
+        "dispositivo": "Art. 1º, §§ 1º–4º; arts. 2º–4º e 10",
+        "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/1989/compilacao-lei.complementar-644-26.12.1989.html",
+        "classificacaoDocx": [
+          "N"
+        ],
+        "classificacaoProjeto": [
+          "N",
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar estadual da ativa",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": "016.005",
+        "natureza": "remuneratória",
+        "id": "TERCO_FERIAS",
+        "familia": "TERCO_FERIAS",
+        "descricao": "Terço constitucional de férias"
+      },
+      "periodo": {
+        "vigenciaInicial": "2025-07-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2025-07-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "Nenhuma registrada no escopo ativo.",
+        "dependencias": [
+          "PADRAO",
+          "RETP",
+          "ATS_QUINQUENIO",
+          "SEXTA_PARTE"
+        ],
+        "unidade": "R$/período",
+        "limites": "Proporcional para períodos menores que 30 dias (confirmar fracionamento militar).",
+        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "fatoGerador": "Início do período de gozo de férias.",
+        "elegibilidade": "Militar da ativa em gozo de férias.",
+        "formula": "(Retribuição elegível no início das férias ÷ 3) × (dias de gozo ÷ 30).",
+        "base": "Retribuição devida no início do gozo (não replica automaticamente a base variável do 13º)."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "Não incide RETP."
+        },
+        "ats": {
+          "status": "negativa",
+          "regra": "Não incide ATS."
+        },
+        "sextaParte": {
+          "status": "negativa",
+          "regra": "Não incide sexta-parte."
+        },
+        "decimoTerceiro": {
+          "status": "negativa",
+          "regra": "Excluído da base do 13º (LC nº 644/1989)."
+        },
+        "tercoFerias": {
+          "status": "negativa",
+          "regra": "Não incide sobre si mesmo."
+        },
+        "irrf": {
+          "status": "afirmativa",
+          "regra": "Tributado à parte do mês (isento até o limite da Lei nº 15.270/2025, com comparação legal vs simplificado)."
+        },
+        "spprev": {
+          "status": "NC",
+          "regra": "Art. 8º do Dec. nº 29.439/1988 prevê contribuição; motor atual não desconta (Pendência P-06).",
+          "evidenciaFaltante": "Conferir vigência do art. 8º, alcance do Tema 163/STF e demonstrativo real."
+        },
+        "cbpm": {
+          "status": "NC",
+          "regra": "Art. 8º do Dec. nº 29.439/1988 cita Caixa Beneficente; motor atual não desconta (Pendência P-06).",
+          "evidenciaFaltante": "Confirmar assistência aplicável e demonstrativo real."
+        },
+        "teto": {
+          "status": "NC",
+          "regra": "Apurado à parte (enquadramento definitivo pendente de homologação).",
+          "evidenciaFaltante": "Confirmar regra de teto aplicada ao terço."
+        }
+      },
+      "incorporacao": {
+        "status": "negativa",
+        "regra": "Parcela anual."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Não aplicável.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [],
+        "entregaAlvo": "Entrega 4",
+        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "ato": "CF/88 e Decreto Estadual SP nº 29.439/1988",
+        "dispositivo": "CF art. 7º, XVII; Dec. 29.439 arts. 1º–3º, 7º, I e 8º",
+        "url": "https://www.al.sp.gov.br/repositorio/legislacao/decreto/1988/decreto-29439-28.12.1988.html",
+        "classificacaoDocx": [
+          "N"
+        ],
+        "classificacaoProjeto": [
+          "N",
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar estadual da ativa",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": null,
+        "natureza": "desconto obrigatório",
+        "id": "SPPREV_ATIVA",
+        "familia": "SPPREV_ATIVA",
+        "descricao": "Contribuição previdenciária militar (SPPREV — ativa)"
+      },
+      "periodo": {
+        "vigenciaInicial": "2025-07-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2025-07-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "Nenhuma registrada no escopo ativo.",
+        "dependencias": [
+          "PADRAO",
+          "RETP",
+          "ATS_QUINQUENIO",
+          "SEXTA_PARTE",
+          "INSALUBRIDADE",
+          "PRO_LABORE"
+        ],
+        "unidade": "R$/mês",
+        "limites": "Sem teto RGPS na ativa.",
+        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "fatoGerador": "Percepção de parcelas remuneratórias na ativa.",
+        "elegibilidade": "Militares estaduais da ativa (inativos/pensionistas fora do ciclo).",
+        "formula": "0,105 × base contributiva após abate-teto (STF Tema 639).",
+        "base": "Totalidade da remuneração no motor atual (conferir LC nº 1.013/2007 vs Lei nº 13.954/2019)."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "É desconto."
+        },
+        "ats": {
+          "status": "negativa",
+          "regra": "É desconto."
+        },
+        "sextaParte": {
+          "status": "negativa",
+          "regra": "É desconto."
+        },
+        "decimoTerceiro": {
+          "status": "negativa",
+          "regra": "É desconto."
+        },
+        "tercoFerias": {
+          "status": "negativa",
+          "regra": "É desconto."
+        },
+        "irrf": {
+          "status": "condicional",
+          "regra": "Dedutível na apuração legal do IRRF quando mais vantajosa que o desconto simplificado.",
+          "dadoDecisorio": "Comparação entre deduções legais (SPPREV + dependentes) e desconto simplificado mensal (R$ 607,20 em 2026).",
+          "resultadoPorHipotese": {
+            "legal_vence": "Deduz integralmente da base de cálculo do IRRF.",
+            "simplificado_vence": "Substituída pelo desconto simplificado."
+          },
+          "ausenciaDado": "Na Entrega 0, o motor atual ainda usa somente a dedução legal."
+        },
+        "spprev": {
+          "status": "negativa",
+          "regra": "Não incide sobre si mesma."
+        },
+        "cbpm": {
+          "status": "negativa",
+          "regra": "Não altera base da CBPM."
+        },
+        "teto": {
+          "status": "negativa",
+          "regra": "Retida após eventual abate-teto (STF Tema 639)."
+        }
+      },
+      "incorporacao": {
+        "status": "negativa",
+        "regra": "Desconto previdenciário."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Tema 1177/STF (modulação 05/09/2022): inativos/pensionistas sob competência estadual.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [
+          "49dc4fde-0510-5f0a-bec9-859c656300cf",
+          "08c41e40-6dc8-53b1-9ad2-2bcaefcb8ed4"
+        ],
+        "entregaAlvo": "Entrega 1",
+        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "ato": "DL nº 667/1969 (art. 24-C / Lei nº 13.954/2019); LC nº 1.013/2007; Decreto nº 52.860/2008; STF Tema 1177",
+        "dispositivo": "DL 667 art. 24-C; LC 1.013 arts. 7º e 9º",
+        "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del0667.htm",
+        "classificacaoDocx": [
+          "N",
+          "J"
+        ],
+        "classificacaoProjeto": [
+          "N",
+          "J",
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar estadual da ativa",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": null,
+        "natureza": "desconto assistencial",
+        "id": "CBPM_ATIVA",
+        "familia": "CBPM_ATIVA",
+        "descricao": "Contribuição de assistência médico-hospitalar (CBPM / Cruz Azul)"
+      },
+      "periodo": {
+        "vigenciaInicial": "2025-07-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2025-07-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "Nenhuma registrada no escopo ativo.",
+        "dependencias": [
+          "PADRAO",
+          "RETP",
+          "ATS_QUINQUENIO",
+          "SEXTA_PARTE",
+          "INSALUBRIDADE",
+          "PRO_LABORE"
+        ],
+        "unidade": "R$/mês",
+        "limites": "2% ativa/inativo; 1% pensão (fora do ciclo).",
+        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "fatoGerador": "Manutenção do vínculo assistencial CBPM/Cruz Azul.",
+        "elegibilidade": "Contribuinte da assistência médica (facultatividade judicial — Tema 55/STF).",
+        "formula": "0,02 × retribuição-base elegível após abate-teto.",
+        "base": "Exclui representações de qualquer natureza, diárias, ajuda de custo, transporte e salário-família."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "É desconto."
+        },
+        "ats": {
+          "status": "negativa",
+          "regra": "É desconto."
+        },
+        "sextaParte": {
+          "status": "negativa",
+          "regra": "É desconto."
+        },
+        "decimoTerceiro": {
+          "status": "negativa",
+          "regra": "É desconto."
+        },
+        "tercoFerias": {
+          "status": "negativa",
+          "regra": "É desconto."
+        },
+        "irrf": {
+          "status": "negativa",
+          "regra": "CBPM não é dedução previdenciária mensal de IRRF."
+        },
+        "spprev": {
+          "status": "negativa",
+          "regra": "Não altera base da SPPREV."
+        },
+        "cbpm": {
+          "status": "negativa",
+          "regra": "Não incide sobre si mesma."
+        },
+        "teto": {
+          "status": "negativa",
+          "regra": "Retida após eventual abate-teto (STF Tema 639)."
+        }
+      },
+      "incorporacao": {
+        "status": "negativa",
+        "regra": "Desconto assistencial."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Tema 55/STF fundamenta afastamento judicial da compulsoriedade.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [
+          "dcde0850-38da-5def-bc08-e3be80b0d9b8"
+        ],
+        "entregaAlvo": "Entrega 1",
+        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "ato": "Lei Estadual SP nº 452/1974; LC nº 1.353/2020; STF Tema 55 (RE 573.540)",
+        "dispositivo": "Lei 452 art. 31, caput, §§ 1º e 3º",
+        "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei/1974/compilacao-lei-452-02.10.1974.html",
+        "classificacaoDocx": [
+          "N",
+          "J"
+        ],
+        "classificacaoProjeto": [
+          "N",
+          "J",
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar estadual da ativa",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": null,
+        "natureza": "tributo retido na fonte",
+        "id": "IRRF_MENSAL_2026",
+        "familia": "IRRF_MENSAL",
+        "descricao": "Imposto de Renda Retido na Fonte (tabela e redutor 2026)"
+      },
+      "periodo": {
+        "vigenciaInicial": "2026-01-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2026-01-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "Nenhuma registrada no escopo ativo.",
+        "dependencias": [
+          "SPPREV_ATIVA"
+        ],
+        "unidade": "R$/mês",
+        "limites": "Imposto mínimo R$ 0,00.",
+        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "fatoGerador": "Percepção de rendimentos tributáveis na competência.",
+        "elegibilidade": "Todos os contribuintes pessoa física.",
+        "formula": "Imposto progressivo sobre (tributáveis − maior entre legal e simplificado R$ 607,20) − redutor Lei nº 15.270/2025 sobre rendimentos tributáveis.",
+        "base": "Redutor: isenção até R$ 5.000,00 (máx. R$ 312,89); linear até R$ 7.350,00 (978,62 − 0,133145 × tributáveis); zero acima."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "É tributo."
+        },
+        "ats": {
+          "status": "negativa",
+          "regra": "É tributo."
+        },
+        "sextaParte": {
+          "status": "negativa",
+          "regra": "É tributo."
+        },
+        "decimoTerceiro": {
+          "status": "negativa",
+          "regra": "13º tem apuração exclusiva separada."
+        },
+        "tercoFerias": {
+          "status": "negativa",
+          "regra": "Férias têm apuração separada."
+        },
+        "irrf": {
+          "status": "negativa",
+          "regra": "Não incide sobre si mesmo."
+        },
+        "spprev": {
+          "status": "negativa",
+          "regra": "Não altera base da SPPREV."
+        },
+        "cbpm": {
+          "status": "negativa",
+          "regra": "Não altera base da CBPM."
+        },
+        "teto": {
+          "status": "negativa",
+          "regra": "Retido após eventual abate-teto (STF Tema 639)."
+        }
+      },
+      "incorporacao": {
+        "status": "negativa",
+        "regra": "Tributo retido na fonte."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Não aplicável.",
+        "situacaoCatalogo": "Requer atualização",
+        "catalogoNormativoIds": [],
+        "entregaAlvo": "Entrega 1",
+        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "ato": "Lei Federal nº 15.270/2025",
+        "dispositivo": "Tabela progressiva mensal e redutor 2026",
+        "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15270.htm",
+        "classificacaoDocx": [
+          "N"
+        ],
+        "classificacaoProjeto": [
+          "N"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar estadual da ativa",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": null,
+        "natureza": "redutor constitucional",
+        "id": "ABATE_TETO_PMESP",
+        "familia": "ABATE_TETO_PMESP",
+        "descricao": "Abate-teto constitucional estadual (Executivo SP — desligado)"
+      },
+      "periodo": {
+        "vigenciaInicial": "2025-07-01",
+        "vigenciaFinal": "2026-12-31",
+        "efeitosFinanceirosInicio": "2025-07-01",
+        "efeitosFinanceirosFim": "2026-12-31",
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "Nenhuma registrada no escopo ativo.",
+        "dependencias": [
+          "PADRAO",
+          "RETP",
+          "PRO_LABORE",
+          "INSALUBRIDADE",
+          "ATS_QUINQUENIO",
+          "SEXTA_PARTE"
+        ],
+        "unidade": "R$/mês",
+        "limites": "Incidência mista exige critério documentado do pagador (Pendência P-09).",
+        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "fatoGerador": "Soma das parcelas submetidas ao teto superior ao subsídio do Governador (R$ 36.301,53 em 2026).",
+        "elegibilidade": "abate_teto_activation desligada até homologação da Entrega 5; teto 2027 NC (PL nº 964/2026 não vigente).",
+        "formula": "max(0, soma_mensal_classificada − subteto_vigente).",
+        "base": "Padrão + RETP + pro labore + insalubridade + quinquênio + sexta-parte (+ parcelas validadas na Entrega 5)."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "É redutor final."
+        },
+        "ats": {
+          "status": "negativa",
+          "regra": "É redutor final."
+        },
+        "sextaParte": {
+          "status": "negativa",
+          "regra": "É redutor final."
+        },
+        "decimoTerceiro": {
+          "status": "NC",
+          "regra": "Não reutilizar bruto abatido como base universal sem homologação.",
+          "evidenciaFaltante": "Confirmar regra de teto aplicada ao 13º (Entrega 5)."
+        },
+        "tercoFerias": {
+          "status": "NC",
+          "regra": "Não reutilizar bruto abatido como base universal sem homologação.",
+          "evidenciaFaltante": "Confirmar regra de teto aplicada ao terço (Entrega 5)."
+        },
+        "irrf": {
+          "status": "condicional",
+          "regra": "Reduz base de IRRF antes das retenções quando incidência homogênea (STF Tema 639).",
+          "dadoDecisorio": "Homogeneidade das incidências das parcelas atingidas e critério de distribuição.",
+          "resultadoPorHipotese": {
+            "homogenea": "Reduz integralmente a base de IRRF.",
+            "mista": "Pendente de critério do pagador (Pendência P-09)."
+          },
+          "ausenciaDado": "Exibir excesso e manter apuração definitiva pendente."
+        },
+        "spprev": {
+          "status": "condicional",
+          "regra": "Reduz base de SPPREV quando incidência homogênea (STF Tema 639).",
+          "dadoDecisorio": "Homogeneidade das incidências e critério de distribuição.",
+          "resultadoPorHipotese": {
+            "homogenea": "Reduz integralmente a base de SPPREV.",
+            "mista": "Pendente de critério do pagador (Pendência P-09)."
+          },
+          "ausenciaDado": "Exibir excesso e manter apuração definitiva pendente."
+        },
+        "cbpm": {
+          "status": "condicional",
+          "regra": "Reduz base de CBPM quando incidência homogênea.",
+          "dadoDecisorio": "Homogeneidade das incidências (ex.: representação é fora da CBPM).",
+          "resultadoPorHipotese": {
+            "homogenea": "Reduz integralmente a base de CBPM.",
+            "mista": "Pendente de critério do pagador (Pendência P-09)."
+          },
+          "ausenciaDado": "Exibir excesso e manter apuração definitiva pendente."
+        },
+        "teto": {
+          "status": "negativa",
+          "regra": "É o próprio abate-teto."
+        }
+      },
+      "incorporacao": {
+        "status": "negativa",
+        "regra": "Redutor constitucional."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Tema 639/STF: ordem de retenção; não fixa rateio em incidência mista.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [
+          "c33e055c-29b0-557b-85ff-10dc185f3505",
+          "db282f2d-3c72-5f38-9a46-0319661c2892",
+          "dcdac665-6c3e-5f34-9693-1f34c949e8b9"
+        ],
+        "entregaAlvo": "Entrega 5",
+        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "ato": "CE/SP art. 115, XII; CF art. 37, XI e § 11; Leis nº 18.152 e nº 18.385/2025; STF Tema 639",
+        "dispositivo": "CE/SP art. 115, XII; Lei 18.385 art. 1º",
+        "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei/2025/lei-18385-23.12.2025.html",
+        "classificacaoDocx": [
+          "N",
+          "J"
+        ],
+        "classificacaoProjeto": [
+          "N",
+          "J",
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar estadual da ativa",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": null,
+        "natureza": "definida por lançamento",
+        "id": "RUBRICAS_AVULSAS_MILITARES",
+        "familia": "RUBRICAS_AVULSAS_MILITARES",
+        "descricao": "Créditos e descontos avulsos militares (military.manualRubrics)"
+      },
+      "periodo": {
+        "vigenciaInicial": "2025-07-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2025-07-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "Nenhuma registrada no escopo ativo.",
+        "dependencias": [],
+        "unidade": "R$/lançamento",
+        "limites": "Não altera RETP, ATS, sexta-parte, pro labore, 13º nem férias.",
+        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "fatoGerador": "Lançamento manual informado pelo usuário.",
+        "elegibilidade": "Qualquer militar da ativa em simulação.",
+        "formula": "Valor informado; créditos entram somente nas bases marcadas pelo usuário.",
+        "base": "Valor individual do lançamento."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "Não altera RETP."
+        },
+        "ats": {
+          "status": "negativa",
+          "regra": "Não altera ATS."
+        },
+        "sextaParte": {
+          "status": "negativa",
+          "regra": "Não altera sexta-parte."
+        },
+        "decimoTerceiro": {
+          "status": "negativa",
+          "regra": "Não altera 13º."
+        },
+        "tercoFerias": {
+          "status": "negativa",
+          "regra": "Não altera terço de férias."
+        },
+        "irrf": {
+          "status": "condicional",
+          "regra": "Conforme marcação incideIR do lançamento de crédito (descontos não deduzem).",
+          "dadoDecisorio": "Flag incideIR do lançamento.",
+          "resultadoPorHipotese": {
+            "marcado": "Integra base de IRRF.",
+            "desmarcado": "Não integra base de IRRF."
+          },
+          "ausenciaDado": "Exigir escolha explícita ao criar o crédito."
+        },
+        "spprev": {
+          "status": "condicional",
+          "regra": "Conforme marcação incidePrevidencia do lançamento de crédito.",
+          "dadoDecisorio": "Flag incidePrevidencia do lançamento.",
+          "resultadoPorHipotese": {
+            "marcado": "Integra base de SPPREV.",
+            "desmarcado": "Não integra base de SPPREV."
+          },
+          "ausenciaDado": "Exigir escolha explícita ao criar o crédito."
+        },
+        "cbpm": {
+          "status": "condicional",
+          "regra": "Conforme marcação incideAssistenciaMedica do lançamento de crédito.",
+          "dadoDecisorio": "Flag incideAssistenciaMedica do lançamento.",
+          "resultadoPorHipotese": {
+            "marcado": "Integra base de CBPM.",
+            "desmarcado": "Não integra base de CBPM."
+          },
+          "ausenciaDado": "Exigir escolha explícita ao criar o crédito."
+        },
+        "teto": {
+          "status": "NC",
+          "regra": "Fora da cobertura automática atual de abate-teto.",
+          "evidenciaFaltante": "Examinar natureza jurídica antes de concluir abate-teto com avulsas positivas."
+        }
+      },
+      "incorporacao": {
+        "status": "NC",
+        "regra": "Depende da natureza individual do lançamento.",
+        "evidenciaFaltante": "Ato específico da rubrica avulsa."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Não aplicável.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [],
+        "entregaAlvo": "Entrega 1",
+        "testeAssociado": "scripts/test-pm-sp-config.mjs",
+        "ato": "Regra de produto documentada em REMUNERACAO_MILITAR.md",
+        "dispositivo": "Seção Vigência e limites",
+        "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/1993/compilacao-lei.complementar-731-26.10.1993.html",
+        "classificacaoDocx": [
+          "P"
+        ],
+        "classificacaoProjeto": [
+          "C",
+          "P"
+        ]
+      }
+    }
+  ]
+}
