@@ -1550,7 +1550,7 @@
         "limites": "Não somar os dois tetos (120 e 180 UBVs).",
         "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
         "fatoGerador": "Alcance de indicadores operacionais/criminais (participação >= 2/3 do período).",
-        "elegibilidade": "Ativa SSP; exclui inativos, alunos em formação inicial e assessorias com gratificação específica.",
+        "elegibilidade": "Ativa SSP; exclui inativos, alunos em formação inicial, assessorias com gratificação específica e quem recebe vantagem de mesma natureza (LC 1.245, art. 10).",
         "formula": "Valor Máximo Anual × Índice de Cumprimento de Metas × Índice de Dias de Efetivo Exercício.",
         "base": "UBV (R$ 126,71): até 120 UBVs/ano (20/bim) ou 180 UBVs/ano (30/bim) no regime adicional."
       },

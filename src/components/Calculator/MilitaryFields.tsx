@@ -46,3 +46,18 @@ export const CheckField: React.FC<{ label: string; checked?: boolean; onChange: 
         <span>{label}</span>
     </label>
 );
+
+/** Pergunta de sim ou não que aceita ficar sem resposta. Rótulos na ordem: sem resposta, sim, não. */
+export const ChoiceField: React.FC<{
+    label: string;
+    value?: boolean;
+    options: [string, string, string];
+    onChange: (value: boolean | undefined) => void;
+}> = ({ label, value, options, onChange }) => (
+    <Field label={label}>
+        <select className={styles.input} value={value === undefined ? '' : value ? 'sim' : 'nao'}
+            onChange={event => onChange(event.target.value === '' ? undefined : event.target.value === 'sim')}>
+            {['', 'sim', 'nao'].map((option, index) => <option key={option} value={option}>{options[index]}</option>)}
+        </select>
+    </Field>
+);

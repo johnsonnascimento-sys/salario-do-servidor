@@ -7,7 +7,6 @@ import type {
     MilitaryTeachingClassInput,
     MilitaryTeachingLevel,
 } from '../../types/militaryPayroll';
-import { toPositiveNumber } from './dynamicPayrollForm.helpers';
 import { CheckField, Field, NumberField, TextField } from './MilitaryFields';
 import { styles } from './styles';
 
@@ -128,16 +127,18 @@ export const MilitaryTeachingClassesEditor: React.FC<{
             {items.map((item, idx) => (
                 <div key={item.id} className="grid gap-2 rounded-xl border border-neutral-200 p-3 sm:grid-cols-2 dark:border-neutral-700">
                     <TextField label="Data" type="date" value={item.date} onChange={date => patch(idx, { date })} />
-                    <input className={styles.input} placeholder="Curso" value={item.courseName} onChange={e => patch(idx, { courseName: e.target.value })} />
-                    <select className={styles.input} value={item.level} onChange={e => patch(idx, { level: e.target.value as MilitaryTeachingLevel })}>
-                        <option value="csp">CSP (4,5%)</option>
-                        <option value="cao">CAO (3,5%)</option>
-                        <option value="cfo">CFO (2,5%)</option>
-                        <option value="cfs">CFS/CAS (2,0%)</option>
-                        <option value="cfsd">CFSD (1,0%)</option>
-                    </select>
-                    <input type="number" min={0} step="1" className={styles.input} placeholder="Horas-aula" value={item.hours} onChange={e => patch(idx, { hours: toPositiveNumber(e.target.value) })} />
-                    <input className={styles.input} placeholder="Ato de designação" value={item.designationAct} onChange={e => patch(idx, { designationAct: e.target.value })} />
+                    <TextField label="Curso" value={item.courseName} onChange={courseName => patch(idx, { courseName })} />
+                    <Field label="Nível do curso">
+                        <select className={styles.input} value={item.level} onChange={e => patch(idx, { level: e.target.value as MilitaryTeachingLevel })}>
+                            <option value="csp">CSP (4,5%)</option>
+                            <option value="cao">CAO (3,5%)</option>
+                            <option value="cfo">CFO (2,5%)</option>
+                            <option value="cfs">CFS/CAS (2,0%)</option>
+                            <option value="cfsd">CFSD (1,0%)</option>
+                        </select>
+                    </Field>
+                    <NumberField label="Horas-aula" value={item.hours} onChange={hours => patch(idx, { hours: hours ?? 0 })} />
+                    <TextField label="Ato de designação" value={item.designationAct} onChange={designationAct => patch(idx, { designationAct })} />
                     <CheckField label="Fora da base da SPPREV (regime ou título próprio)" checked={item.spprevIncluded === false} onChange={excluded => patch(idx, { spprevIncluded: excluded ? false : undefined })} />
                     <button type="button" className={removeBtn} onClick={() => onChange({ teachingClasses: items.filter((_, i) => i !== idx) })}>Remover</button>
                 </div>

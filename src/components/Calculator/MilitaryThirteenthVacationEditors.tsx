@@ -14,7 +14,7 @@ import type {
     MilitaryUnpaidPeriod,
     MilitaryVacationInput,
 } from '../../types/militaryPayroll';
-import { Field, NumberField, TextField } from './MilitaryFields';
+import { ChoiceField, Field, NumberField, TextField } from './MilitaryFields';
 import { styles } from './styles';
 
 const newId = (prefix: string) => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -42,21 +42,6 @@ interface EditorProps {
     inputs: MilitaryInputs;
     onChange: (change: Partial<MilitaryInputs>) => void;
 }
-
-/** Pergunta de sim ou não que aceita ficar sem resposta. Rótulos na ordem: sem resposta, sim, não. */
-const ChoiceField: React.FC<{
-    label: string;
-    value?: boolean;
-    options: [string, string, string];
-    onChange: (value: boolean | undefined) => void;
-}> = ({ label, value, options, onChange }) => (
-    <Field label={label}>
-        <select className={styles.input} value={value === undefined ? '' : value ? 'sim' : 'nao'}
-            onChange={event => onChange(event.target.value === '' ? undefined : event.target.value === 'sim')}>
-            {['', 'sim', 'nao'].map((option, index) => <option key={option} value={option}>{options[index]}</option>)}
-        </select>
-    </Field>
-);
 
 const VariableFields: React.FC<{
     item: MilitaryThirteenthVariableHistory;

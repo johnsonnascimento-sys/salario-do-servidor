@@ -18,11 +18,24 @@ export interface TeachingAndExamsCalculationResult {
     memory: MilitaryTeachingAndExamsMemory;
 }
 
+const examSuffix = (examName: string) => examName.trim() ? ` (${examName.trim()})` : '';
+
 /** O limite de horas é por designação: sem o identificador não há como conferi-lo. */
 function requireDesignation(value: string | undefined, kind: string, examName: string): string {
     const id = String(value ?? '').trim();
-    if (!id) throw new Error(`${kind} (${examName}): informe o identificador da designação.`);
+    if (!id) throw new Error(`${kind}${examSuffix(examName)}: informe o identificador da designação.`);
     return id;
+}
+
+/** "D1", "d1" e " d1 " são a mesma designação. Conserva a grafia do primeiro lançamento. */
+function createDesignationRegistry() {
+    const labels = new Map<string, string>();
+    return (value: string | undefined, kind: string, examName: string): string => {
+        const id = requireDesignation(value, kind, examName);
+        const key = id.replace(/\s+/g, ' ').toLocaleUpperCase('pt-BR');
+        if (!labels.has(key)) labels.set(key, id);
+        return labels.get(key)!;
+    };
 }
 
 const EXAM_PENDING_INCIDENCES = ['ATS', 'sexta-parte', '13º', '1/3 férias', 'IRRF', 'SPPREV', 'CBPM', 'teto', 'incorporação'];
@@ -157,13 +170,14 @@ export function calculateMilitaryTeachingAndExams(
     };
 
     const boardItems: MilitaryTeachingAndExamsMemory['boards']['items'] = [];
+    const resolveDesignation = createDesignationRegistry();
     const boardDesignationTotals: Record<string, number> = {};
     let boardsTotalHours = 0;
     let boardsTotalCents = 0;
 
     for (const item of brd) {
         if (!String(item.commanderGeneralDesignation ?? '').trim()) {
-            throw new Error(`Banca examinadora (${item.examName}): exige ato de designação pelo Comandante-Geral.`);
+            throw new Error(`Banca examinadora${examSuffix(item.examName)}: exige ato de designação pelo Comandante-Geral.`);
         }
         const hours = Number(item.hours);
         if (!Number.isFinite(hours) || hours <= 0) {
@@ -173,7 +187,7 @@ export function calculateMilitaryTeachingAndExams(
         if (!levelDef) throw new Error(`Banca examinadora: nível inválido (${item.level}).`);
         assertNoDuplicateSlot(item.date, item.examName, item.activitySlotKey, 'banca examinadora');
 
-        const desigId = requireDesignation(item.designationId, 'Banca examinadora', item.examName);
+        const desigId = resolveDesignation(item.designationId, 'Banca examinadora', item.examName);
         boardDesignationTotals[desigId] = (boardDesignationTotals[desigId] ?? 0) + hours;
         if (boardDesignationTotals[desigId] > rule.max_designation_exam_hours) {
             throw new Error(
@@ -202,7 +216,7 @@ export function calculateMilitaryTeachingAndExams(
 
     for (const item of com) {
         if (!String(item.commanderGeneralDesignation ?? '').trim()) {
-            throw new Error(`Comissão examinadora (${item.examName}): exige ato de designação pelo Comandante-Geral.`);
+            throw new Error(`Comissão examinadora${examSuffix(item.examName)}: exige ato de designação pelo Comandante-Geral.`);
         }
         const hours = Number(item.hours);
         if (!Number.isFinite(hours) || hours <= 0) {
@@ -212,7 +226,7 @@ export function calculateMilitaryTeachingAndExams(
         if (!levelDef) throw new Error(`Comissão examinadora: nível inválido (${item.level}).`);
         assertNoDuplicateSlot(item.date, item.examName, item.activitySlotKey, 'comissão examinadora');
 
-        const desigId = requireDesignation(item.designationId, 'Comissão examinadora', item.examName);
+        const desigId = resolveDesignation(item.designationId, 'Comissão examinadora', item.examName);
         commissionDesignationTotals[desigId] = (commissionDesignationTotals[desigId] ?? 0) + hours;
         if (commissionDesignationTotals[desigId] > rule.max_designation_exam_hours) {
             throw new Error(

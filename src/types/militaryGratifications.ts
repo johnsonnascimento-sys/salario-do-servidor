@@ -258,6 +258,8 @@ export interface MilitaryResultsBonusInput {
     policeActivityHealthLeave?: boolean;
     inInitialTraining?: boolean;
     inAdvisoryWithSpecificGratification?: boolean;
+    /** Recebe vantagem de mesma natureza (LC nº 1.245/2014, art. 10, I). Ausente: não respondido. */
+    receivesSameNatureAdvantage?: boolean;
 }
 
 export interface MilitaryResultsBonusMemory {
