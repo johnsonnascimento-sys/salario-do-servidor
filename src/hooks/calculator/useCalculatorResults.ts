@@ -112,7 +112,8 @@ export const useCalculatorResults = (
                 if (!params) throw new Error(inputError ?? undefined);
                 if (params.atsCalculationError) throw new Error(params.atsCalculationError);
                 // Historical participation cannot be inferred from today's selection.
-                if (!params.commissionProfile) {
+                // A folha militar tem previdência própria e não usa os contextos do RPPS federal.
+                if (!params.commissionProfile && !params.agencyConfig?.militaryPayroll) {
                     assertPensionRubricsReady(params);
                     pensionContexts = await resolvePensionSelectionContexts(params);
                     if (cancelled || currentTokenRef.current !== inputToken) return;
@@ -154,7 +155,8 @@ export const useCalculatorResults = (
                         state: { ...getEmptyCalculatedPayrollState(), housingAllowanceMemory: bd.housingAllowanceMemory } });
                     return;
                 }
-                const abateTetoMemory = bd.abateTeto as AbateTetoMemory | undefined;
+                // Na folha militar o abate é um valor, com a memória em `militaryPayrollMemory`.
+                const abateTetoMemory = typeof bd.abateTeto === 'object' ? bd.abateTeto as AbateTetoMemory : undefined;
                 if (abateTetoMemory?.status === 'pending' || abateTetoMemory?.blocksDefinitiveResult) {
                     setCompleted({ token: inputToken, pensionContexts, ceilingPending: true,
                         state: { ...getEmptyCalculatedPayrollState(), abateTetoMemory }, error: abateTetoMemory.reason || 'Revise a base do abate-teto.' });

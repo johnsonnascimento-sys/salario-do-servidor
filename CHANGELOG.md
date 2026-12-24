@@ -1,3 +1,8 @@
+## PM-SP: calculadora no mesmo padrão da JMU — 24/12/2026
+
+- Busca no cabeçalho, seletor de mês e ano, cartões com ajuda, marcadores nas etapas, créditos e descontos por atalho, resumo e barra de ações completos, resultado com detalhamento e calculadora de campo.
+- Salvar holerite, reabrir e exportar em PDF e Excel passam a funcionar na folha militar. Não muda cálculos.
+
 ## PM-SP: tela em etapas, como a da JMU — 24/12/2026
 
 - Menu de etapas à esquerda (11 etapas, sem AQ), navegação Voltar/Avançar, resumo em tempo real e campo de observações. Não muda cálculos.

@@ -58,6 +58,22 @@ export interface MilitaryPayrollRules {
 /** O que calcular junto com o mês. */
 export type MilitaryPayMode = 'mensal' | 'natalina_1' | 'natalina_2' | 'ferias';
 
+/** Escolhas da pessoa na folha militar; ficam no estado da calculadora e no holerite salvo. */
+export interface MilitaryInputs {
+    hazardPay: boolean;
+    medicalAssistance: boolean;
+    servicePeriods: number;
+    serviceOnHazard: boolean;
+    functionCode: string;
+    payMode: MilitaryPayMode;
+    mealShift: string;
+    mealShifts: number;
+    /** Lançamentos eventuais: ausente significa não adicionado. */
+    dutyShifts?: number;
+    delegatedActivity?: number;
+    otherDiscounts?: number;
+}
+
 /** Apuração do abate-teto mensal. */
 export interface MilitaryCeiling {
     label: string;

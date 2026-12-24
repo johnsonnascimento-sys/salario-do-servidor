@@ -8,7 +8,7 @@
  * - useCalculatorResults: Cálculos e resultados
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useCalculatorState } from './calculator/useCalculatorState';
 import { useCalculatorConfig } from './calculator/useCalculatorConfig';
@@ -17,6 +17,7 @@ import { useCalculatorResults } from './calculator/useCalculatorResults';
 import { useUserAuth } from './user/useUserAuth';
 import { createPayslip, updatePayslip } from '../services/user/payslipService';
 import { getMyProfile } from '../services/user/profileService';
+import { withMilitaryDefaults } from '../services/agency/adapters/militaryStateToParams';
 import { INITIAL_STATE } from '../types';
 import { CalculatorNavigationState } from '../types/calculatorRestore';
 import { buildCalculatorSnapshot, hydrateCalculatorState, PERSISTED_CALCULATED_INPUT_KEYS } from '../utils/calculatorState';
@@ -41,7 +42,7 @@ export const useCalculator = () => {
     const [exportError, setExportError] = useState<string | null>(null);
 
     const {
-        state,
+        state: formState,
         setState,
         update,
         updateMany,
@@ -63,6 +64,8 @@ export const useCalculator = () => {
         configError,
         unavailableStatus
     } = useCalculatorConfig(slug);
+
+    const state = useMemo(() => withMilitaryDefaults(formState, courtConfig), [formState, courtConfig]);
 
     const {
         donationModalOpen,

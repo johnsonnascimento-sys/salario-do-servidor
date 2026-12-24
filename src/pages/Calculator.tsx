@@ -22,6 +22,7 @@ import {
 } from '../components/Calculator/calculatorStepBadges';
 import type { CalculatorSearchDestination } from '../components/Calculator/calculatorSearchIndex';
 import { calculatorTargetClass, useCalculatorTargetFocus } from '../components/Calculator/hooks/useCalculatorTargetFocus';
+import { CalculatorFeedback } from '../components/Calculator/CalculatorFeedback';
 import { CalculatorStatusView } from '../components/Calculator/CalculatorStatusView';
 import { CalculatorResultStep } from '../components/Calculator/CalculatorResultStep';
 import { LivePayslipSidebar } from '../components/Calculator/LivePayslipSidebar';
@@ -153,7 +154,7 @@ export default function Calculator() {
         bars.forEach(bar => observer.observe(bar));
         measure();
         return () => observer.disconnect();
-    }, [loadingAgency, loadingConfig, restoreReady, restoreError, agencyError, configError, step]);
+    }, [loadingAgency, loadingConfig, restoreReady, restoreError, agencyError, configError, step, formKey]);
 
     const handleSavePayslip = async () => {
         try {
@@ -231,13 +232,34 @@ export default function Calculator() {
         );
     }
 
-    // Folha de militar estadual: tela própria, sem os campos dos servidores civis federais.
+    const payslipActions = {
+        canSaveOrExport, savingPayslip, onExportPDF: initiateExportPDF, onExportExcel: initiateExportExcel,
+        onSavePayslip: handleSavePayslip, onOpenPayslips: openMyPayslips, onClearCalculator: handleClearCalculator,
+    };
+    const feedback = (
+        <CalculatorFeedback
+            exportError={exportError} saveFeedback={saveFeedback} switchFeedback={switchFeedback}
+            onDismiss={() => { setSaveFeedback(''); dismissSwitchFeedback(); }}
+        />
+    );
+    const donationModal = (
+        <DonationModal
+            isOpen={donationModalOpen && canSaveOrExport} onClose={() => setDonationModalOpen(false)}
+            onDownloadReady={handleDonationComplete} exportType={pendingExportType} countdownSeconds={10}
+        />
+    );
+
+    // Folha de militar estadual: etapas próprias, com o mesmo estado, resumo e ações da folha federal.
     if (courtConfig.militaryPayroll) {
         return (
-            <div className="calculator-workspace calculator-shell flex flex-col" style={{ '--calculator-bar-height': '72px' } as React.CSSProperties}>
-                <CalculatorHeader agencyName={resolvedAgencyName} />
-                <MilitaryCalculator key={courtConfig.orgSlug} courtConfig={courtConfig} />
-            </div>
+            <React.Fragment key={courtConfig.orgSlug}>
+                <MilitaryCalculator
+                    key={formKey} courtConfig={courtConfig} agencyName={resolvedAgencyName} state={effectiveState}
+                    resultRows={resultRows} calculationStatus={calculationStatus} calculationError={calculationError} resultMessage={resultMessage}
+                    update={update} updateMany={updateMany} actions={payslipActions} barHeight={barHeight} feedback={feedback}
+                />
+                {donationModal}
+            </React.Fragment>
         );
     }
 
@@ -279,11 +301,9 @@ export default function Calculator() {
     return (
         <>
             <MobileResultsBar
-                resultLabel={resultLabel} calculationReady={calculationReady} canSaveOrExport={canSaveOrExport}
-                resultMessage={resultMessage} savingPayslip={savingPayslip} liquido={effectiveState.liquido}
+                {...payslipActions} resultLabel={resultLabel} calculationReady={calculationReady}
+                resultMessage={resultMessage} liquido={effectiveState.liquido}
                 totalBruto={payrollTotals.payrollCredits} totalDescontos={payrollTotals.payrollDebits}
-                onExportPDF={initiateExportPDF} onExportExcel={initiateExportExcel}
-                onSavePayslip={handleSavePayslip} onOpenPayslips={openMyPayslips} onClearCalculator={handleClearCalculator}
             />
 
             <div className="calculator-workspace calculator-shell flex flex-col" style={{ '--calculator-bar-height': `${barHeight}px` } as React.CSSProperties}>
@@ -308,23 +328,7 @@ export default function Calculator() {
                             }
                         />
 
-                        {(saveFeedback || exportError || switchFeedback) && (
-                            <div role="status" aria-live="polite" className="mb-6 flex items-start justify-between gap-4 rounded-xl border border-brand-blue/25 bg-brand-blue/5 p-4 text-body text-brand-ink dark:border-brand-sky/30 dark:bg-brand-sky/10 dark:text-neutral-100">
-                                <div className="space-y-1">
-                                    <p>{exportError || saveFeedback || switchFeedback?.title}</p>
-                                    {!exportError && !saveFeedback && switchFeedback?.adjustments.length ? (
-                                        <ul className="list-disc pl-5 text-body-xs text-neutral-700 dark:text-neutral-300">
-                                            {switchFeedback.adjustments.map((item) => <li key={item}>{item}</li>)}
-                                        </ul>
-                                    ) : null}
-                                </div>
-                                {!exportError && (
-                                    <button type="button" aria-label="Fechar mensagem" className="min-h-11 shrink-0 px-2 font-semibold text-brand-blue dark:text-brand-sky" onClick={() => { setSaveFeedback(''); dismissSwitchFeedback(); }}>
-                                        Fechar
-                                    </button>
-                                )}
-                            </div>
-                        )}
+                        {feedback}
 
                         <div className="space-y-5">
                             <section id="competencia" tabIndex={-1} aria-label="Competência" className={calculatorTargetClass} hidden={step !== CALCULATOR_STEP.competence}>
@@ -416,14 +420,10 @@ export default function Calculator() {
 
                     {!isResultStep && (
                         <LivePayslipSidebar
-                            state={effectiveState} courtConfig={courtConfig} agencyName={resolvedAgencyName}
-                            resultRows={resultRows} dailiesResultRows={dailiesResultRows}
-                            calculationReady={calculationReady} canSaveOrExport={canSaveOrExport}
+                            {...payslipActions} state={effectiveState} courtConfig={courtConfig} agencyName={resolvedAgencyName}
+                            resultRows={resultRows} dailiesResultRows={dailiesResultRows} calculationReady={calculationReady}
                             resultLabel={resultLabel} resultMessage={resultMessage} errorDetail={errorDetail}
-                            savingPayslip={savingPayslip} onViewFullResult={() => changeStep(CALCULATOR_STEP.result)}
-                            onSavePayslip={handleSavePayslip} onExportPDF={initiateExportPDF}
-                            onExportExcel={initiateExportExcel} onOpenPayslips={openMyPayslips}
-                            onClearCalculator={handleClearCalculator}
+                            onViewFullResult={() => changeStep(CALCULATOR_STEP.result)}
                         />
                     )}
                 </div>
@@ -434,18 +434,13 @@ export default function Calculator() {
                 </button>
 
                 <ActionFooter
-                    resultLabel={resultLabel} errorDetail={errorDetail} calculationReady={calculationReady}
-                    canSaveOrExport={canSaveOrExport} resultMessage={resultMessage} state={effectiveState}
+                    {...payslipActions} resultLabel={resultLabel} errorDetail={errorDetail} calculationReady={calculationReady}
+                    resultMessage={resultMessage} state={effectiveState}
                     totalBruto={payrollTotals.payrollCredits} totalDescontos={payrollTotals.payrollDebits}
-                    alwaysShowOnXl={isResultStep} onExportPDF={initiateExportPDF} onExportExcel={initiateExportExcel}
-                    onSavePayslip={handleSavePayslip} onOpenPayslips={openMyPayslips}
-                    savingPayslip={savingPayslip} onClearCalculator={handleClearCalculator}
+                    alwaysShowOnXl={isResultStep}
                 />
 
-                <DonationModal
-                    isOpen={donationModalOpen && canSaveOrExport} onClose={() => setDonationModalOpen(false)}
-                    onDownloadReady={handleDonationComplete} exportType={pendingExportType} countdownSeconds={10}
-                />
+                {donationModal}
                 <FieldCalculator />
                 {hub && <HubOrgSwitcherModal open={switcherOpen} onClose={closeSwitcher} hub={hub} members={hubMembers} currentOrgSlug={courtConfig.orgSlug} onSelectOrg={selectHubOrg} />}
             </div>

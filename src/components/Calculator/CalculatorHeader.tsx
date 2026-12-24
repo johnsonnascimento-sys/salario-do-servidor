@@ -3,7 +3,8 @@ import { Link, useOutletContext } from 'react-router-dom';
 import { ArrowLeftRight, Landmark, Menu, Moon, Search, Sun, X } from 'lucide-react';
 import type { SiteTheme } from '../MainLayout';
 import type { CourtConfig } from '../../types';
-import type { CalculatorSearchDestination } from './calculatorSearchIndex';
+import type { CalculatorSection } from './calculatorSections';
+import type { CalculatorSearchDestination, SearchEntry } from './calculatorSearchIndex';
 import { CalculatorSearch } from './CalculatorSearch';
 import logo from '../../assets/logo.png';
 
@@ -19,12 +20,14 @@ const SITE_LINKS = [
 
 const headerAction = 'grid h-11 w-11 shrink-0 place-items-center rounded-xl text-neutral-200 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-sky';
 
-export function CalculatorHeader({ agencyName, courtConfig, onSelectSearchResult, onOpenOrgSwitcher, orgSwitcherLabel }: {
+export function CalculatorHeader({ agencyName, courtConfig, onSelectSearchResult, onOpenOrgSwitcher, orgSwitcherLabel, searchEntries, searchSections }: {
     agencyName?: string;
     courtConfig?: CourtConfig;
     onSelectSearchResult?: (destination: CalculatorSearchDestination) => void;
     onOpenOrgSwitcher?: () => void;
     orgSwitcherLabel?: string;
+    searchEntries?: SearchEntry[];
+    searchSections?: readonly CalculatorSection[];
 }) {
     const theme = useOutletContext<SiteTheme | undefined>();
     const menuRef = useRef<HTMLDetailsElement>(null);
@@ -172,6 +175,8 @@ export function CalculatorHeader({ agencyName, courtConfig, onSelectSearchResult
                     <div className={`calculator-search-slot mt-1 min-w-0 pb-1 ${mobileSearchOpen ? 'is-open' : ''}`}>
                         <CalculatorSearch
                             courtConfig={courtConfig}
+                            entries={searchEntries}
+                            sections={searchSections}
                             onSelect={handleSearchSelect}
                             surface="dark"
                             inputRef={searchInputRef}
