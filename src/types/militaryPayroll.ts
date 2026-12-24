@@ -1,4 +1,3 @@
-import type { IncomeTaxCalculationMemory } from './incomeTax';
 import type {
     MilitaryEntrega3Memory,
     MilitaryExamBoardInput,
@@ -14,8 +13,18 @@ import type {
     MilitaryTravelDailiesConfig,
     MilitaryTravelDailyInput,
 } from './militaryGratifications';
+import type {
+    MilitaryExtraPay,
+    MilitaryThirteenthInput,
+    MilitaryThirteenthMemory,
+    MilitaryThirteenthRuleVersion,
+    MilitaryVacationInput,
+    MilitaryVacationMemory,
+    MilitaryVacationRuleVersion,
+} from './militaryThirteenthVacation';
 
 export * from './militaryGratifications';
+export * from './militaryThirteenthVacation';
 
 /** Vigência declarativa (AAAA-MM-DD) com fonte; `valid_to` nulo indica regra em vigor. */
 export interface MilitaryRuleVersion {
@@ -87,7 +96,8 @@ export interface MilitaryPayrollEventMemory {
     totalCredits: number;
     totalDebits: number;
     netAmount: number;
-    status: 'calculated' | 'deferred_to_entrega_4';
+    /** `deferred_to_entrega_4` só aparece em holerites salvos antes da Entrega 4. */
+    status: 'calculated' | 'not_calculated' | 'deferred_to_entrega_4';
     source?: string;
 }
 
@@ -187,11 +197,8 @@ export interface MilitaryPayrollRules {
         pension_contribution_default?: boolean;
         versions: (MilitaryRuleVersion & { functions: { code: string; label: string; rate: number }[] })[];
     };
-    /** 13º: adiantamento sem as parcelas variáveis e acerto com o valor inteiro. */
-    thirteenth?: {
-        label: string;
-        versions: (MilitaryRuleVersion & { advance_rate: number; advance_excludes_hazard: boolean; advance_excludes_pro_labore: boolean })[];
-    };
+    /** 13º: adiantamento só das parcelas permanentes e acerto com o valor inteiro. */
+    thirteenth?: { label: string; versions: MilitaryThirteenthRuleVersion[] };
     /** Unidade fiscal do Estado (UFESP), usada em DEJEM, diária e auxílio-alimentação. */
     reference_unit?: MilitaryFiscalUnitConfig;
     /** Unidade Básica de Valor (UBV), versionada separadamente da UFESP. */
@@ -236,7 +243,7 @@ export interface MilitaryPayrollRules {
             shifts: { code: string; label: string; units: number; max_shifts: number }[];
         })[];
     };
-    vacation?: { label: string; versions: (MilitaryRuleVersion & { divisor: number; zero_tax_up_to_exempt_income: boolean })[] };
+    vacation?: { label: string; versions: MilitaryVacationRuleVersion[] };
     /** Entrega 3: Compensação Orgânica (3A), Representações (3B), Aulas/Bancas/Comissões (3C), BR (3D) e Diárias (3E). */
     organic_compensation?: MilitaryOrganicCompensationConfig;
     representation_gratification?: MilitaryRepresentationConfig;
@@ -245,7 +252,7 @@ export interface MilitaryPayrollRules {
     travel_dailies?: MilitaryTravelDailiesConfig;
 }
 
-/** O que calcular junto com o mês. */
+/** Escolha única de 13º ou férias dos holerites salvos antes da Entrega 4; os novos usam `thirteenth` e `vacation`. */
 export type MilitaryPayMode = 'mensal' | 'natalina_1' | 'natalina_2' | 'ferias';
 
 /** Lançamento avulso da folha militar (crédito com incidências opcionais ou desconto sem dedução tributária). */
@@ -271,6 +278,9 @@ export interface MilitaryInputs {
     proLaboreInPension?: boolean;
     functionCode: string;
     payMode: MilitaryPayMode;
+    /** 13º e férias da folha; podem conviver e prevalecem sobre `payMode`. */
+    thirteenth?: MilitaryThirteenthInput;
+    vacation?: MilitaryVacationInput;
     events?: MilitaryPayrollEventInput[];
     mealShift: string;
     mealShifts: number;
@@ -375,22 +385,6 @@ export interface MilitaryExtraDuty {
     shiftConflicts?: MilitaryShiftConflictMemory;
 }
 
-export interface MilitaryExtraPay {
-    label: string;
-    lines: { label: string; credit?: number; debit?: number }[];
-    notes: string[];
-    source: string;
-    pension?: {
-        base: number;
-        rate: number;
-        amount: number;
-        advanceAmount?: number;
-        totalAmount?: number;
-        source: string;
-    };
-    incomeTax?: IncomeTaxCalculationMemory;
-}
-
 export interface MilitaryManualRubricMemory {
     id: string;
     tipo: 'C' | 'D';
@@ -410,7 +404,10 @@ export interface MilitaryPayrollMemory {
     medicalAssistance: { label: string; base: number; rate: number; amount: number; source: string };
     bases?: MilitaryEventBases;
     events?: MilitaryPayrollEventMemory[];
+    /** 13º ou férias de holerites salvos antes da Entrega 4. */
     extra?: MilitaryExtraPay;
+    thirteenth?: MilitaryThirteenthMemory;
+    vacation?: MilitaryVacationMemory;
     duty?: MilitaryExtraDuty;
     ceiling?: MilitaryCeiling;
     manualRubrics?: MilitaryManualRubricMemory[];

@@ -23,7 +23,9 @@ import type {
     MilitaryResultsBonusInput,
     MilitaryShiftRecord,
     MilitaryTeachingClassInput,
+    MilitaryThirteenthInput,
     MilitaryTravelDailyInput,
+    MilitaryVacationInput,
 } from '../../../types/militaryPayroll';
 /**
  * Interface de Parametros de Calculo da Agencia
@@ -49,8 +51,10 @@ export interface IAgencyCalculationParams extends ICalculationParams {
     militarySixthOnHazard?: boolean;
     militaryProLaboreInPension?: boolean;
     militaryFunction?: string;
-    /** 13º ou férias pagos junto com o mês. */
+    /** 13º e férias pagos junto com o mês; `militaryPayMode` vem de holerites antigos. */
     militaryPayMode?: 'mensal' | 'natalina_1' | 'natalina_2' | 'ferias';
+    militaryThirteenth?: MilitaryThirteenthInput;
+    militaryVacation?: MilitaryVacationInput;
     militaryEvents?: MilitaryPayrollEventInput[];
     /** Extras do mês: turnos de jornada extra, Atividade Delegada, diária e auxílio-alimentação. */
     militaryDutyShifts?: number;

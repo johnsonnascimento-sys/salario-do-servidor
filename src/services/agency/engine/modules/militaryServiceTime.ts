@@ -7,12 +7,12 @@ import {
     sumClosedCents,
 } from '../decimalPrecision';
 import type { IAgencyCalculationParams } from '../types';
-import { requireRule } from './militaryExtraPay';
+import { requireRule } from './militaryRules';
 
 const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const MS_PER_DAY = 86_400_000;
 
-function parseUtcDate(value: string, fieldName: string): Date {
+export function parseUtcDate(value: string, fieldName: string): Date {
     const match = ISO_DATE_RE.exec(value);
     if (!match) throw new Error(`Data inválida para ${fieldName}: "${value}". Use AAAA-MM-DD.`);
     const year = Number(match[1]);

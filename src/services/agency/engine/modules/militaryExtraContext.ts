@@ -1,0 +1,42 @@
+import type { MilitaryPayrollRules } from '../../../../types/militaryPayroll';
+import type { IAgencyCalculationParams } from '../types';
+import type { MilitaryMonthComposition } from './militaryMonthComposition';
+
+/** O que a folha do mês entrega ao 13º e às férias. */
+export interface MilitaryExtraPayContext {
+    params: IAgencyCalculationParams;
+    rules: MilitaryPayrollRules;
+    /** Remuneração da própria competência. */
+    current: MilitaryMonthComposition;
+    /** Composição de outro mês; `undefined` quando não há tabela cadastrada. */
+    composeMonth: (competence: string) => MilitaryMonthComposition | undefined;
+    /** Valor do padrão que serve de base às aulas na competência. */
+    teachingStandardValue: (competence: string) => number;
+    classes?: { hours: number; amountCents: number; pensionCents: number };
+    hasExamPay: boolean;
+    /** Rubrica avulsa de representação não incorporada, que não entra no 13º nem no terço. */
+    hasManualRepresentation: boolean;
+    medicalOn: boolean;
+    /** Teto da competência, só quando o abate está ativo. */
+    ceilingLimitCents?: number;
+    pensionRate: number;
+    pensionSource: string;
+    dependentsCents: number;
+}
+
+export const previousCompetence = (competence: string) => {
+    const [year, month] = competence.split('-').map(Number);
+    return month === 1 ? `${year - 1}-12` : `${year}-${String(month - 1).padStart(2, '0')}`;
+};
+
+export const formatCompetence = (competence: string) => `${competence.slice(5, 7)}/${competence.slice(0, 4)}`;
+
+/** Parcelas do mês sem regra confirmada para 13º ou terço, que ficam fora com aviso. */
+export const excludedParcelWarnings = (context: MilitaryExtraPayContext, target: string): string[] => [
+    ...(context.hasExamPay ? [`${target}: bancas e comissões ficaram fora, porque a inclusão não está confirmada (P-04).`] : []),
+    ...(context.current.hasPendingGam ? [`${target}: a GAM da Prefeitura ficou fora, porque a inclusão não está confirmada (P-03).`] : []),
+    ...(context.hasManualRepresentation ? [`${target}: a representação lançada como rubrica avulsa ficou fora. Lance em Gratificação de Representação para ela entrar.`] : []),
+];
+
+export const hazardReplacedWarning = (month: MilitaryMonthComposition, target: string): string[] => month.hazardReplaced
+    ? [`${target}: a base de ${formatCompetence(month.competence)} usa a compensação orgânica no lugar da insalubridade, porque a cessação é posterior. Confira o holerite desse mês.`] : [];

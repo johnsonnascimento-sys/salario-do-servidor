@@ -1,6 +1,6 @@
 import React from 'react';
 import type { Clock } from 'lucide-react';
-import type { MilitaryExtraDuty, MilitaryInputs, MilitaryPayMode, MilitaryPayrollRules } from '../../types/militaryPayroll';
+import type { MilitaryExtraDuty, MilitaryInputs, MilitaryPayrollRules } from '../../types/militaryPayroll';
 import { toPositiveNumber } from './dynamicPayrollForm.helpers';
 import { calculatorTargetClass } from './hooks/useCalculatorTargetFocus';
 import { MilitaryHelp } from './MilitaryCard';
@@ -11,6 +11,7 @@ import {
     MilitaryTeachingClassesEditor,
 } from './MilitaryEntrega3Editors';
 import { MilitaryResultsBonusEditor, MilitaryTravelDailiesEditor } from './MilitaryBonusTravelEditors';
+import { MilitaryThirteenthEditor, MilitaryVacationEditor } from './MilitaryThirteenthVacationEditors';
 import { militaryEventElementId, type MilitaryEvent, type MilitaryEventId } from './militarySections';
 import { PresetGrossSummary } from './PresetGrossSummary';
 import { RubricCardHeading } from './RubricCardHeading';
@@ -25,6 +26,8 @@ interface MilitaryEventRowProps {
     source?: string;
     editing: boolean;
     inputs: MilitaryInputs;
+    /** Exercício da folha. */
+    year: number;
     dutyRule?: NonNullable<MilitaryPayrollRules['duty_shift']>['versions'][number];
     dejemImpact?: MilitaryExtraDuty['dejemTaxImpact'];
     amount?: { value: number; kind: 'gross' | 'discount' };
@@ -44,6 +47,7 @@ export const MilitaryEventRow: React.FC<MilitaryEventRowProps> = ({
     source,
     editing,
     inputs,
+    year,
     dutyRule,
     dejemImpact,
     amount,
@@ -77,17 +81,9 @@ export const MilitaryEventRow: React.FC<MilitaryEventRowProps> = ({
     const renderFields = (id: MilitaryEventId) => {
         switch (id) {
             case 'decimo':
-                return (
-                    <label className="block">
-                        <span className={styles.label}>Parte do 13º</span>
-                        <select className={styles.input} value={inputs.payMode} onChange={ev => onChange({ payMode: ev.target.value as MilitaryPayMode })}>
-                            <option value="natalina_1">1ª parte do 13º</option>
-                            <option value="natalina_2">2ª parte do 13º</option>
-                        </select>
-                    </label>
-                );
+                return <MilitaryThirteenthEditor inputs={inputs} year={year} onChange={onChange} />;
             case 'ferias':
-                return <p className="text-body-sm text-neutral-600 dark:text-neutral-400">O valor é calculado sobre a remuneração do mês, sem outros campos a preencher.</p>;
+                return <MilitaryVacationEditor inputs={inputs} onChange={onChange} />;
             case 'jornada':
                 return <MilitaryDejemEditor inputs={inputs} dutyRule={dutyRule} dejemImpact={dejemImpact} onChange={onChange} />;
             case 'delegada':

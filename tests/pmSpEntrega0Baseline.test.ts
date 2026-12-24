@@ -31,6 +31,17 @@ const courtConfig = mapEffectiveConfigToCourtConfig({
 } as any);
 const engine = new AgencyCalculationEngine();
 
+/** 10,5% de R$ 2.610,42, a 1ª parte do holerite congelado. */
+const LEGACY_ADVANCE_PENSION = 274.09;
+
+/**
+ * Entrega 4: o terço também compara o desconto simplificado. Coronel: terço de R$ 10.502,26,
+ * base 9.895,06 × 27,5% − 908,73 = 1.812,41 (antes, 1.979,39). O holerite salvo não muda, só o recálculo.
+ */
+const RECALCULATED: Record<string, { totalDeductions: number; netSalary: number }> = {
+    snapshot_ferias_coronel_30: { totalDeductions: 12596.63, netSalary: 29412.40 },
+};
+
 const cents = (value: number) => Math.round((value + Number.EPSILON) * 100);
 
 async function runMilitary(patch: Record<string, any>, configOverride = courtConfig) {
@@ -243,11 +254,11 @@ test('Entrega 0: congela comportamento atual de militaryPayroll, militaryExtraPa
     assert.equal((await runMilitary({
         anoRef: 2026, mesRef: 'DEZEMBRO', cargo: 'praca', padrao: 'Soldado',
         military: { hazardPay: true, medicalAssistance: true, servicePeriods: 0, serviceOnHazard: false, functionCode: '', payMode: 'natalina_1', dutyShifts: 0, delegatedActivity: 0, mealShift: '', mealShifts: 0, otherDiscounts: 0, manualRubrics: [] },
-    })).netSalary, 6967.5);
+    })).netSalary, 7228.54); // Entrega 4: em 2026, sem previdência na 1ª parte (antes, 6.967,50).
     assert.equal((await runMilitary({
         anoRef: 2026, mesRef: 'DEZEMBRO', cargo: 'praca', padrao: 'Soldado',
         military: { hazardPay: true, medicalAssistance: true, servicePeriods: 0, serviceOnHazard: false, functionCode: '', payMode: 'natalina_2', dutyShifts: 0, delegatedActivity: 0, mealShift: '', mealShifts: 0, otherDiscounts: 0, manualRubrics: [] },
-    })).netSalary, 7374.23);
+    })).netSalary, 7113.91); // Entrega 4: previdência do 13º inteira no acerto (antes, 7.374,23).
     assert.equal((await runMilitary({
         anoRef: 2026, mesRef: 'DEZEMBRO', cargo: 'praca', padrao: 'Soldado',
         military: { hazardPay: true, medicalAssistance: true, servicePeriods: 0, serviceOnHazard: false, functionCode: '', payMode: 'ferias', dutyShifts: 0, delegatedActivity: 0, mealShift: '', mealShifts: 0, otherDiscounts: 0, manualRubrics: [] },
@@ -280,10 +291,16 @@ test('Entrega 0: reabertura e conciliação das amostras anonimizadas', async ()
         assert.deepEqual(normalized.military, item.snapshot.military, `military state ${item.id}`);
 
         // Snapshot salvo antes da Entrega 2 com DEJEM sem IRRF: recálculo histórico via exceção judicial.
+        // Antes da Entrega 4, o motor supunha a previdência da 1ª parte já descontada; informá-la reproduz o holerite.
         const runInput = item.id === 'snapshot_natalina2_dejem_soldado_5'
-            ? { ...normalized, military: { ...normalized.military!, dutyTaxExemptJudicial: true } }
+            ? { ...normalized, military: {
+                ...normalized.military!,
+                dutyTaxExemptJudicial: true,
+                thirteenth: { part: 'acerto' as const, advancePensionWithheld: LEGACY_ADVANCE_PENSION },
+            } }
             : normalized;
         const result = await runMilitary(runInput);
+        const expected = { ...item.expectedSummary, ...RECALCULATED[item.id] };
         assert.deepEqual(
             [
                 result.totalGross,
@@ -296,14 +313,14 @@ test('Entrega 0: reabertura e conciliação das amostras anonimizadas', async ()
                 result.breakdown.abateTeto ?? 0,
             ],
             [
-                item.expectedSummary.totalGross,
-                item.expectedSummary.totalDeductions,
-                item.expectedSummary.totalBenefits,
-                item.expectedSummary.netSalary,
-                item.expectedSummary.pss,
-                item.expectedSummary.cbpm,
-                item.expectedSummary.irrf,
-                item.expectedSummary.abateTeto,
+                expected.totalGross,
+                expected.totalDeductions,
+                expected.totalBenefits,
+                expected.netSalary,
+                expected.pss,
+                expected.cbpm,
+                expected.irrf,
+                expected.abateTeto,
             ],
             `reabertura divergiu para ${item.id}`,
         );

@@ -33,6 +33,8 @@ power.military_payroll_rules.representation_gratification = JSON.parse(entrega3S
 power.military_payroll_rules.teaching_and_exams = JSON.parse(entrega3Sql.match(/\$teaching_exams\$([\s\S]*?)\$teaching_exams\$::jsonb/)[1]);
 power.military_payroll_rules.results_bonus = JSON.parse(entrega3Sql.match(/\$results_bonus\$([\s\S]*?)\$results_bonus\$::jsonb/)[1]);
 power.military_payroll_rules.travel_dailies = JSON.parse(entrega3Sql.match(/\$travel_dailies\$([\s\S]*?)\$travel_dailies\$::jsonb/)[1]);
+const entrega4Sql = read('supabase/migrations/20261224235000_pm_sp_entrega4_thirteenth_vacation.sql');
+Object.assign(power.military_payroll_rules, JSON.parse(entrega4Sql.match(/\$entrega4\$([\s\S]*?)\$entrega4\$::jsonb/)[1]));
 const ceilingSql = read('supabase/migrations/20261224190000_pm_sp_abate_teto.sql');
 const ceilingRules = JSON.parse(ceilingSql.match(/\$rules\$([\s\S]*?)\$rules\$/)[1]);
 Object.assign(ceilingRules.versions[0].rubrics, JSON.parse(entrega3Sql.match(/\$ceiling_e3\$([\s\S]*?)\$ceiling_e3\$::jsonb/)[1]));
@@ -177,8 +179,9 @@ try {
     const result = await calculate('Soldado', { militaryPayMode, ...more });
     return [result.totalGross, result.netSalary];
   };
-  assert.deepEqual(await extra('natalina_1'), [8244, 6967.5]);
-  assert.deepEqual(await extra('natalina_2'), [11515.78, 7374.23]);
+  // Entrega 4: em 2026 a previdência do 13º sai só no acerto (Decreto nº 70.310/2025), então R$ 261,04 passam da 1ª parte para o acerto.
+  assert.deepEqual(await extra('natalina_1'), [8244, 7228.54]);
+  assert.deepEqual(await extra('natalina_2'), [11515.78, 7113.91]);
   assert.deepEqual(await extra('ferias'), [7677.19, 6661.73]);
   // Terço abaixo do limite de isenção: sem imposto, mesmo sem dependentes.
   const holiday = await calculate('Subtenente', { militaryServicePeriods: 7, militaryPayMode: 'ferias' });
@@ -188,7 +191,7 @@ try {
   assert.equal(half.totalGross, 16048.37);
   // Oficial: o adiantamento deixa de fora insalubridade e pro labore.
   const officer = await calculate('Coronel', { militaryFunction: 'batalhao_centro', militaryPayMode: 'natalina_1' });
-  const officerLines = officer.breakdown.militaryPayrollMemory.extra.lines;
+  const officerLines = officer.breakdown.militaryPayrollMemory.thirteenth.lines;
   assert.equal(officerLines[0].credit, 9495.92);
   console.log('PM-SP: 13º e 1/3 de férias conferidos.');
   // Extras do mês (Entrega 2): Atividade Delegada e diária sem descontos; DEJEM com IRRF ordinário (PUIL 022).
@@ -234,14 +237,14 @@ try {
   // Extras indenizatórios não entram na soma; 13º é apurado à parte, também limitado ao teto.
   const extras = await withCeiling(true)('Comandante-Geral', { ...top, militaryDutyShifts: 10, militaryPayMode: 'natalina_2' });
   assert.equal(extras.breakdown.abateTeto, excess);
-  assert.equal(extras.breakdown.militaryPayrollMemory.extra.lines[0].credit, 36301.53);
+  assert.equal(extras.breakdown.militaryPayrollMemory.thirteenth.lines[0].credit, 36301.53);
   assert.equal((await withCeiling(true)('Cabo')).breakdown.abateTeto, 0);
   console.log('PM-SP: abate-teto conferido com a ativação ligada só no ensaio.');
   // Memória estruturada de IRRF para 13º (2ª parte) e 1/3 de férias (incluindo isenção).
   const thirteenth2 = await calculate('Soldado', { militaryPayMode: 'natalina_2' });
   assert.ok(thirteenth2.incomeTaxMemory?.thirteenth);
   assert.equal(thirteenth2.incomeTaxMemory.thirteenth.tipo, '13');
-  assert.ok(thirteenth2.breakdown.militaryPayrollMemory.extra.pension?.totalAmount > 0);
+  assert.ok(thirteenth2.breakdown.militaryPayrollMemory.thirteenth.pension?.totalAmount > 0);
   const vacationSoldado = await calculate('Soldado', { militaryPayMode: 'ferias' });
   assert.ok(vacationSoldado.incomeTaxMemory?.vacation);
   assert.equal(vacationSoldado.incomeTaxMemory.vacation.tipo, 'ferias');

@@ -26,7 +26,7 @@ export function calculateMilitaryMonthlyIncomeTax(
     grossCents: number,
     pensionDeductionCents: number,
     dependentsDeductionCents: number,
-    options?: { compareSimplified?: boolean },
+    options?: { compareSimplified?: boolean; tipo?: IncomeTaxCalculationMemory['tipo'] },
 ): MilitaryMonthlyIncomeTaxResult {
     const safeGrossCents = Math.max(0, grossCents);
     const safePensionCents = Math.max(0, pensionDeductionCents);
@@ -52,7 +52,7 @@ export function calculateMilitaryMonthlyIncomeTax(
     const taxCents = roundHalfUpToCents(tax.amount);
 
     const memory = buildIncomeTaxCalculationMemory(
-        'mensal',
+        options?.tipo ?? 'mensal',
         centsToCurrency(safeGrossCents),
         {
             pss: centsToCurrency(safePensionCents),
@@ -68,4 +68,29 @@ export function calculateMilitaryMonthlyIncomeTax(
     );
 
     return { tax, taxCents, memory };
+}
+
+/**
+ * IRRF apurado à parte do mês (13º ou férias), com a mesma escolha entre deduções legais e
+ * desconto simplificado. `zeroUpToExemptIncome` zera o imposto até a renda isenta da tabela.
+ */
+export function calculateMilitarySeparateIncomeTax(
+    params: IAgencyCalculationParams,
+    tipo: '13' | 'ferias',
+    grossCents: number,
+    pensionDeductionCents: number,
+    dependentsDeductionCents: number,
+    options?: { zeroUpToExemptIncome?: boolean },
+): Pick<MilitaryMonthlyIncomeTaxResult, 'taxCents' | 'memory'> {
+    const { tax, taxCents, memory } = calculateMilitaryMonthlyIncomeTax(
+        params, grossCents, pensionDeductionCents, dependentsDeductionCents, { tipo });
+    const exemptIncome = params.agencyConfig?.historico_ir_metadata?.[params.tabelaIR]?.payroll?.reduction?.exemptIncome;
+    const exempt = options?.zeroUpToExemptIncome && exemptIncome !== undefined && grossCents <= roundHalfUpToCents(exemptIncome);
+    if (!exempt || taxCents === 0) return { taxCents, memory };
+    return {
+        taxCents: 0,
+        memory: buildIncomeTaxCalculationMemory(tipo, centsToCurrency(grossCents), memory.deducoes, {
+            ...tax, amount: 0, reductionApplicable: true, reduction: tax.beforeReduction,
+        }),
+    };
 }

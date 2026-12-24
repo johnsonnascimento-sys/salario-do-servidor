@@ -6,7 +6,7 @@ import type {
     MilitaryTeachingClassInput,
 } from '../../../../types/militaryPayroll';
 import { centsToCurrency, mulDecimal, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
-import { requireRule } from './militaryExtraPay';
+import { requireRule } from './militaryRules';
 
 export interface TeachingAndExamsCalculationResult {
     totalAmountCents: number;
@@ -124,7 +124,7 @@ export function calculateMilitaryTeachingAndExams(
     }
     if (cls.length > 0) {
         classNotes.push(
-            'Aulas em cursos da PM: base PM 13 (Capitão), sem RETP, ATS e sexta-parte; integra 13º variável (Entrega 4).',
+            'Aulas em cursos da PM: base PM 13 (Capitão), sem RETP, ATS e sexta-parte; entra no 13º como parcela variável.',
         );
         classNotes.push(
             'Controvérsia pós-nov/2019 (Apelação TJSP 1149897-52.2025.8.26.0053): conferir incidência de SPPREV e não conceder/suprimir 1/30 automaticamente.',

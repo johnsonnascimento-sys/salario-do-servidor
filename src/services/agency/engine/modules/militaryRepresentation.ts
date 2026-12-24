@@ -5,7 +5,7 @@ import type {
     MilitaryRepresentationMemory,
 } from '../../../../types/militaryPayroll';
 import { centsToCurrency, divDecimal, mulDecimal, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
-import { requireRule } from './militaryExtraPay';
+import { requireRule } from './militaryRules';
 import { resolveUbvForCompetence } from './militaryFiscalUnits';
 
 export interface RepresentationCalculationResult {
