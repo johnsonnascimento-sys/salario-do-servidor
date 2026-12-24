@@ -39,11 +39,23 @@ Fontes: LC nº 644/1989, art. 1º; Decreto nº 70.310/2025, arts. 1º e 5º; LC 
 
 13º e terço não têm CBPM (prática da folha, **A conferir**). O 13º supõe o ano inteiro igual ao mês informado: não calcula proporcional nem a média de 1/12 das variáveis.
 
+## Extras do mês
+
+Fontes: LC nº 1.227/2013, arts. 1º a 3º (art. 3º com a redação da Lei nº 17.293/2020); Decreto nº 64.744/2020; comunicado da UFESP. Os três extras somam ao líquido e não entram em previdência, CBPM, IRRF, 13º nem férias.
+
+| Extra | Cálculo | Limite |
+| --- | --- | --- |
+| DEJEM | UFESP × 8 (praças e praças especiais) ou × 9,6 (oficiais), por turno de 8 h | 10 por mês; não se aplica a Aluno-Soldado |
+| Atividade Delegada | Total informado pela pessoa | Não se aplica a Aluno-Soldado |
+| Diária de alimentação | 1, 2 ou 3 UFESPs por turno, conforme a duração; conta como benefício | 30, 15 ou 10 turnos |
+
+UFESP: R$ 38,42 em 2026 (Comunicado DICAR nº 88/2025) e R$ 40,07 em 2027 (**A conferir**). Antes de 2026 não há valor cadastrado e o cálculo com DEJEM ou diária é recusado. A incidência sobre a DEJEM aguarda novo julgamento no TJ-SP. A falta de descontos na Atividade Delegada não foi verificada em norma. Coeficiente das praças especiais e exclusão do Aluno-Soldado: **A conferir**. Turno de DEJEM não gera diária (art. 4º da LC nº 1.227); o simulador avisa, mas não cruza os turnos.
+
 ## Vigência e limites
 
 Cada regra é resolvida pela competência; sem vigência que cubra o mês, o cálculo é recusado. As vigências começam em 07/2025 e o IRRF depende da tabela global cadastrada para o mês.
 
-Rubricas manuais, 13º e férias ainda não são calculados e são recusados. DEJEM, diárias e abate-teto ficam para as etapas seguintes.
+Rubricas manuais, 13º e férias ainda não são calculados e são recusados. O abate-teto fica para a etapa seguinte.
 
 ## A conferir
 

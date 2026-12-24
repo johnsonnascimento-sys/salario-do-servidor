@@ -5,6 +5,7 @@ import { resolveMonth } from '../../../config/monthlyRule';
 import type { ICalculationResult } from '../../types';
 import { buildIncomeTaxCalculationMemory, calculateCareerIncomeTax } from '../payrollIncomeTax';
 import type { IAgencyCalculationParams } from '../types';
+import { calculateMilitaryExtraDuty } from './militaryExtraDuty';
 import { calculateMilitaryExtraPay, requireRule } from './militaryExtraPay';
 import { getPeriodData, resolveSecondaryGratificationForParams } from './baseCalculations';
 
@@ -103,6 +104,10 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
     const extraCredit = (extra?.lines ?? []).reduce((total, line) => total + toCents(line.credit ?? 0), 0);
     const extraDebit = (extra?.lines ?? []).reduce((total, line) => total + toCents(line.debit ?? 0), 0);
     const debitCents = pensionCents + medicalCents + taxCents + otherCents + extraDebit;
+    const duty = calculateMilitaryExtraDuty(params, rules);
+    const dutyCents = (duty?.lines ?? []).reduce((total, line) => total + toCents(line.credit), 0);
+    const benefitCents = (duty?.lines ?? []).reduce((total, line) => total + (line.benefit ? toCents(line.credit) : 0), 0);
+    const creditCents = grossCents + extraCredit + dutyCents;
 
     const memory: MilitaryPayrollMemory = {
         competence,
@@ -113,13 +118,14 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
         proLabore,
         serviceTime,
         extra,
+        duty,
     };
 
     return {
-        netSalary: (grossCents + extraCredit - debitCents) / 100,
-        totalGross: (grossCents + extraCredit) / 100,
+        netSalary: (creditCents - debitCents) / 100,
+        totalGross: creditCents / 100,
         totalDeductions: debitCents / 100,
-        totalBenefits: 0,
+        totalBenefits: benefitCents / 100,
         incomeTaxMemory: {
             mensal: buildIncomeTaxCalculationMemory('mensal', gross,
                 { pss: pensionCents / 100, dependentes: dependents, total: pensionCents / 100 + dependents }, tax),
