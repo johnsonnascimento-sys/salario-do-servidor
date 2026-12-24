@@ -51,7 +51,6 @@
       "src/services/agency/engine/modules/militaryEntrega3Orchestrator.ts",
       "src/services/agency/engine/modules/militaryCeiling.ts",
       "src/services/agency/engine/modules/militaryCeilingParcels.ts",
-      "src/types/militaryCeiling.ts",
       "src/services/agency/engine/modules/militaryDelegatedActivity.ts",
       "src/services/agency/engine/modules/militaryPendencies.ts"
     ],
@@ -78,7 +77,7 @@
       "supabase/migrations/20261225010500_pm_sp_entrega5_normative_acts.sql"
     ]
   },
-  "state": ["src/hooks/useCalculator.ts", "src/services/agency/adapters/militaryStateToParams.ts", "src/services/agency/adapters/stateToParams.ts", "src/components/Calculator/militarySections.ts", "src/services/agency/engine/types.ts", "src/utils/militarySnapshot.ts"],
+  "state": ["src/hooks/useCalculator.ts", "src/services/agency/adapters/militaryStateToParams.ts", "src/services/agency/adapters/stateToParams.ts", "src/components/Calculator/militarySections.ts", "src/services/agency/engine/types.ts", "src/types/militaryCeiling.ts", "src/utils/militarySnapshot.ts"],
   "result": ["src/utils/militaryPayslip.ts", "src/utils/militaryCeilingMemory.ts", "src/components/Calculator/MilitaryCeilingCard.tsx", "src/utils/calculatorResultRows.ts", "src/services/exportService.ts", "src/utils/exportHeader.ts", "src/components/Calculator/MilitaryMemorySection.tsx"],
   "rule": "src/docs/regras/REMUNERACAO_MILITAR.md",
   "tests": [
