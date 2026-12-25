@@ -19,11 +19,13 @@ export interface MilitaryExtraPayContext {
     hasManualRepresentation: boolean;
     medicalOn: boolean;
     /** Créditos avulsos da folha, que só entram no 13º ou no terço por escolha. */
-    manualCredits: { id: string; label: string; cents: number; inPension: boolean }[];
+    manualCredits: { id: string; label: string; cents: number; inPension: boolean; inMedical: boolean }[];
     /** Teto da competência; só limita as bases quando o abate está aplicado. */
     ceiling?: { limitCents: number; applied: boolean };
     pensionRate: number;
     pensionSource: string;
+    /** Alíquota da CBPM na competência da folha. */
+    medicalRate: number;
     dependentsCents: number;
     /** Pensão por percentual que também incide sobre o 13º e o terço. */
     alimony?: MilitaryAlimonyPlan;

@@ -46,7 +46,7 @@ async function main() {
     assert.equal((await calc('Soldado')).breakdown.militaryPayrollMemory.pendingWarnings, undefined);
 
     // Incidência não confirmada marca o líquido como não definitivo.
-    assert.match(warnings(await calc('Soldado', { militaryExamBoards: [exam] })), /sem IRRF/);
+    assert.match(warnings(await calc('Soldado', { militaryExamBoards: [exam] })), /sem SPPREV, CBPM e teto/);
     assert.match(warnings(await calc('Soldado', { competencia: '2026-10', ...rep({ organ: 'gam_pmsp' }) })), /sem IRRF/);
     assert.match(warnings(await calc('Soldado', rep({}))), /SPPREV não informada/);
     await assert.rejects(calc('Soldado', { militaryExamBoards: [{ ...exam, designationId: '' }] }), /identificador da designação/);

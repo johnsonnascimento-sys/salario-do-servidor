@@ -174,21 +174,22 @@ async function main() {
         /2019-11-13/,
     );
 
-    // MPSP: bloqueado em automático (P-02), aceito por valor informado
+    // MPSP: automático só desde 08/2026 (Fase 2, encerra a P-02); antes disso, valor informado
     await assert.rejects(
         calc('Capitão', {
+            competencia: '2026-07',
             militaryRepresentations: [
-                { id: 'm1', organ: 'mpsp', kind: 'funcao_atual', act: 'PGJ 2026', periodStart: '2026-08-01', mode: 'automatic', spprevIncluded: false },
+                { id: 'm1', organ: 'mpsp', kind: 'funcao_atual', act: 'PGJ 2026', periodStart: '2026-07-01', mode: 'automatic', spprevIncluded: false },
             ],
         }),
-        /P-02/,
+        /sem tabela cadastrada para 2026-07/,
     );
     const mpspOk = await calc('Capitão', {
         militaryRepresentations: [
             { id: 'm2', organ: 'mpsp', kind: 'funcao_atual', act: 'PGJ 2026', periodStart: '2026-08-01', mode: 'informed', informedAmount: 7598.80, spprevIncluded: false },
         ],
     });
-    assert.equal(mpspOk.breakdown.militaryPayrollMemory.entrega3.representation.items[0].pendingId, 'P-02');
+    assert.equal(mpspOk.breakdown.militaryPayrollMemory.entrega3.representation.items[0].pendingId, undefined);
     assert.equal(mpspOk.breakdown.cbpm, (await calc('Capitão')).breakdown.cbpm);
 
     // GAM Prefeitura SP: 2026-05 ok, 2026-11+ bloqueada (P-03), Aluno-Soldado não presumido
@@ -287,14 +288,14 @@ async function main() {
         militaryExamBoards: [{ id: 'b4', date: '2026-12-10', examName: 'CFO', designationId: 'D1', commanderGeneralDesignation: 'BG 99', level: 'csp', hours: 10, activitySlotKey: 'banca-1' }],
         militaryExamCommissions: [{ id: 'c2', date: '2026-12-11', examName: 'CFO', designationId: 'D2', commanderGeneralDesignation: 'BG 99', activity: 'correcao', level: 'csp', hours: 10, activitySlotKey: 'com-1' }],
     });
-    // Incidências de aulas NÃO se propagam para bancas e comissões
+    // SPPREV e CBPM de aulas NÃO se propagam para bancas e comissões; o IRRF entra pela Lei nº 7.713/1988 (Fase 2)
     const te = threeTypes.breakdown.militaryPayrollMemory.entrega3.teachingAndExams;
     assert.equal(te.classes.spprevBase, 791.16);
     assert.equal(te.boards.pendingId, 'P-04');
     assert.equal(te.commissions.pendingId, 'P-04');
     assert.equal(threeTypes.breakdown.pss, tenHours.breakdown.pss);
     assert.equal(threeTypes.breakdown.cbpm, tenHours.breakdown.cbpm);
-    assert.equal(threeTypes.breakdown.irrf, tenHours.breakdown.irrf);
+    assert.ok(threeTypes.breakdown.irrf > tenHours.breakdown.irrf);
     console.log('3C · Aulas, Bancas e Comissões OK.');
 
     // --- 3D · Bonificação por Resultados (BR) ---

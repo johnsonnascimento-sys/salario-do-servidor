@@ -132,6 +132,7 @@ export function calculateMilitaryEntrega3(input: {
         aviationCents,
         representation?.irrfBaseCents ?? 0,
         teachingAndExams?.classesIrrfBaseCents ?? 0,
+        teachingAndExams?.examsIrrfBaseCents ?? 0,
         resultsBonus?.irrfBaseCents ?? 0,
     ]);
 
@@ -142,10 +143,10 @@ export function calculateMilitaryEntrega3(input: {
             ? [parcel('aulas_pm', 'Aulas em cursos da PM', Math.round(teachingAndExams!.memory.classes.totalAmount * 100))]
             : []),
         ...((teachingAndExams?.memory.boards.totalAmount ?? 0) > 0
-            ? [parcel('bancas_pm', 'Bancas examinadoras (P-04)', Math.round(teachingAndExams!.memory.boards.totalAmount * 100))]
+            ? [parcel('bancas_pm', 'Bancas examinadoras', Math.round(teachingAndExams!.memory.boards.totalAmount * 100))]
             : []),
         ...((teachingAndExams?.memory.commissions.totalAmount ?? 0) > 0
-            ? [parcel('comissoes_pm', 'Comissões examinadoras (P-04)', Math.round(teachingAndExams!.memory.commissions.totalAmount * 100))]
+            ? [parcel('comissoes_pm', 'Comissões examinadoras', Math.round(teachingAndExams!.memory.commissions.totalAmount * 100))]
             : []),
         ...(brCents > 0 ? [parcel('br', rules.results_bonus?.label ?? 'Bonificação por Resultados (BR)', brCents)] : []),
         ...(travelCents > 0 ? [parcel('diaria_viagem', rules.travel_dailies?.label ?? 'Diárias de Viagem Nacional', travelCents)] : []),

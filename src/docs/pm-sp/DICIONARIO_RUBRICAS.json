@@ -902,11 +902,11 @@
         "incompatibilidades": "Nenhuma registrada no escopo ativo.",
         "dependencias": [],
         "unidade": "R$/mês",
-        "limites": "Tabela suspensa até conferência da republicação de 05/10/2026.",
+        "limites": "Tabela desde 08/2026. Posto sem função no anexo, ou mês anterior, só por valor informado.",
         "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
         "fatoGerador": "Designação para função na APMMPSP.",
         "elegibilidade": "Oficiais e praças destacados para o MPSP.",
-        "formula": "UBV × coeficiente (tabela automática suspensa — Pendência P-02; Capitão 59,97 vs 59,57).",
+        "formula": "UBV × coeficiente do posto (Capitão: 59,97).",
         "base": "UBV vigente (R$ 126,71)."
       },
       "incidencias": {
@@ -980,10 +980,10 @@
         "situacaoCatalogo": "A conferir",
         "catalogoNormativoIds": [],
         "entregaAlvo": "Entrega 3B",
-        "testeAssociado": "tests/pmSpEntrega3.test.ts",
+        "testeAssociado": "tests/pmSpFase2.test.ts",
         "ato": "Resolução MPSP nº 2.351/2026-PGJ (compilação Res. 693/2011)",
-        "dispositivo": "Anexo de coeficientes (republicação DOE 05/10/2026 não acessada)",
-        "url": "https://doe.sp.gov.br/executivo/ministerio-publico/resolucao-n-2351-2026-pgj-de-11-de-setembro-de-2026-202609111142112202119855",
+        "dispositivo": "Anexo (republicação no DOE de 05/10/2026)",
+        "url": "https://doe.sp.gov.br/executivo/ministerio-publico/resolucao-n-2351-2026-pgj-de-11-de-setembro-de-2026-202610021142112202179196",
         "classificacaoDocx": [
           "C",
           "P"
@@ -1052,9 +1052,8 @@
           "evidenciaFaltante": "Confirmar incidência no terço de férias (Pendência P-03)."
         },
         "irrf": {
-          "status": "NC",
-          "regra": "Incidência não confirmada no código municipal atual.",
-          "evidenciaFaltante": "Confirmar código de folha e regime tributário municipal (Pendência P-03)."
+          "status": "afirmativa",
+          "regra": "Retido pela Prefeitura, conforme o manual municipal de 09/2026 (rubrica 135). Entra por valor informado."
         },
         "spprev": {
           "status": "NC",
@@ -1356,14 +1355,12 @@
           "regra": "Não automático; sem previsão de RETP sobre honorários."
         },
         "ats": {
-          "status": "NC",
-          "regra": "Não confirmado para bancas.",
-          "evidenciaFaltante": "Confirmar fundamento e código próprio de folha (Pendência P-04)."
+          "status": "negativa",
+          "regra": "Nenhuma vantagem incide sobre a retribuição (Decreto nº 38.542/1994, art. 4º)."
         },
         "sextaParte": {
-          "status": "NC",
-          "regra": "Não confirmado para bancas.",
-          "evidenciaFaltante": "Confirmar fundamento e código próprio de folha (Pendência P-04)."
+          "status": "negativa",
+          "regra": "Nenhuma vantagem incide sobre a retribuição (Decreto nº 38.542/1994, art. 4º)."
         },
         "decimoTerceiro": {
           "status": "NC",
@@ -1376,9 +1373,8 @@
           "evidenciaFaltante": "Confirmar norma específica para bancas (Pendência P-04)."
         },
         "irrf": {
-          "status": "NC",
-          "regra": "Não transferido automaticamente de aulas.",
-          "evidenciaFaltante": "Confirmar incidência e código de folha de bancas (Pendência P-04)."
+          "status": "afirmativa",
+          "regra": "Entra no IRRF do mês (Lei nº 7.713/1988, art. 3º, § 4º). Prática da folha a conferir (Pendência P-04)."
         },
         "spprev": {
           "status": "NC",
@@ -1397,9 +1393,8 @@
         }
       },
       "incorporacao": {
-        "status": "NC",
-        "regra": "Não presumir 1/30.",
-        "evidenciaFaltante": "Confirmar se existe regra legal de incorporação para bancas (Pendência P-04)."
+        "status": "negativa",
+        "regra": "Não se incorpora (Decreto nº 38.542/1994, art. 4º)."
       },
       "evidencia": {
         "alcanceDecisaoJudicial": "Não aplicável.",
@@ -1408,7 +1403,7 @@
         "entregaAlvo": "Entrega 3C",
         "testeAssociado": "tests/pmSpEntrega3.test.ts",
         "ato": "Decreto Estadual SP nº 38.542/1994",
-        "dispositivo": "Art. 3º",
+        "dispositivo": "Arts. 3º e 4º",
         "url": "https://www.al.sp.gov.br/norma/13523",
         "classificacaoDocx": [
           "P"
@@ -1459,14 +1454,12 @@
           "regra": "Não automático; sem previsão de RETP sobre honorários."
         },
         "ats": {
-          "status": "NC",
-          "regra": "Não confirmado para comissões.",
-          "evidenciaFaltante": "Confirmar fundamento e código próprio de folha (Pendência P-04)."
+          "status": "negativa",
+          "regra": "Nenhuma vantagem incide sobre a retribuição (Decreto nº 38.542/1994, art. 4º)."
         },
         "sextaParte": {
-          "status": "NC",
-          "regra": "Não confirmado para comissões.",
-          "evidenciaFaltante": "Confirmar fundamento e código próprio de folha (Pendência P-04)."
+          "status": "negativa",
+          "regra": "Nenhuma vantagem incide sobre a retribuição (Decreto nº 38.542/1994, art. 4º)."
         },
         "decimoTerceiro": {
           "status": "NC",
@@ -1479,9 +1472,8 @@
           "evidenciaFaltante": "Confirmar norma específica para comissões (Pendência P-04)."
         },
         "irrf": {
-          "status": "NC",
-          "regra": "Não transferido automaticamente de aulas.",
-          "evidenciaFaltante": "Confirmar incidência e código de folha de comissões (Pendência P-04)."
+          "status": "afirmativa",
+          "regra": "Entra no IRRF do mês (Lei nº 7.713/1988, art. 3º, § 4º). Prática da folha a conferir (Pendência P-04)."
         },
         "spprev": {
           "status": "NC",
@@ -1500,9 +1492,8 @@
         }
       },
       "incorporacao": {
-        "status": "NC",
-        "regra": "Não presumir 1/30.",
-        "evidenciaFaltante": "Confirmar se existe regra legal de incorporação para comissões (Pendência P-04)."
+        "status": "negativa",
+        "regra": "Não se incorpora (Decreto nº 38.542/1994, art. 4º)."
       },
       "evidencia": {
         "alcanceDecisaoJudicial": "Não aplicável.",
@@ -1511,7 +1502,7 @@
         "entregaAlvo": "Entrega 3C",
         "testeAssociado": "tests/pmSpEntrega3.test.ts",
         "ato": "Decreto Estadual SP nº 38.542/1994",
-        "dispositivo": "Art. 3º",
+        "dispositivo": "Arts. 3º e 4º",
         "url": "https://www.al.sp.gov.br/norma/13523",
         "classificacaoDocx": [
           "P"
@@ -2283,9 +2274,14 @@
           "regra": "Desconta SPPREV sobre o total, menos a previdência já retida na 1ª parte."
         },
         "cbpm": {
-          "status": "NC",
-          "regra": "Art. 10 da LC nº 644/1989 cita CBPM; motor atual não desconta (Pendência P-05).",
-          "evidenciaFaltante": "Confirmar alíquota, base, momento da retenção e tratamento do não contribuinte."
+          "status": "condicional",
+          "regra": "2% sobre o 13º inteiro, no acerto, menos o já descontado (LC nº 644/1989, art. 10; Decreto nº 70.310/2025, art. 1º, II). Representações ficam fora (Lei nº 452/1974, art. 31, § 3º). Prática da folha a conferir (Pendência P-05).",
+          "dadoDecisorio": "Contribuinte da CBPM e opção em Personalizar cálculo.",
+          "resultadoPorHipotese": {
+            "contribuinte": "Desconta 2%.",
+            "nao_contribuinte": "Não desconta."
+          },
+          "ausenciaDado": "Segue a opção de assistência médica da folha."
         },
         "teto": {
           "status": "NC",
@@ -2383,14 +2379,18 @@
           "regra": "Tributado à parte do mês, comparando deduções legais e desconto simplificado (isento até o limite da Lei nº 15.270/2025)."
         },
         "spprev": {
-          "status": "NC",
-          "regra": "Art. 8º do Dec. nº 29.439/1988 prevê contribuição; motor atual não desconta (Pendência P-06).",
-          "evidenciaFaltante": "Conferir vigência do art. 8º, alcance do Tema 163/STF e demonstrativo real."
+          "status": "negativa",
+          "regra": "LC nº 1.013/2007: exclui vantagem não incorporável (art. 7º, § 1º, item 8) e só inclui o 13º (art. 9º). Tema 163/STF e holerite a conferir (Pendência P-06)."
         },
         "cbpm": {
-          "status": "NC",
-          "regra": "Art. 8º do Dec. nº 29.439/1988 cita Caixa Beneficente; motor atual não desconta (Pendência P-06).",
-          "evidenciaFaltante": "Confirmar assistência aplicável e demonstrativo real."
+          "status": "condicional",
+          "regra": "2% sobre o terço (Decreto nº 29.439/1988, art. 8º, c/c Lei nº 452/1974, Título III). Prática da folha a conferir (Pendência P-06).",
+          "dadoDecisorio": "Contribuinte da CBPM e opção em Personalizar cálculo.",
+          "resultadoPorHipotese": {
+            "contribuinte": "Desconta 2%.",
+            "nao_contribuinte": "Não desconta."
+          },
+          "ausenciaDado": "Segue a opção de assistência médica da folha."
         },
         "teto": {
           "status": "NC",

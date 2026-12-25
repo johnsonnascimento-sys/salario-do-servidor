@@ -15,6 +15,7 @@ import { alimonyRows, describeMilitaryAlimony, resolveMilitaryAlimony } from './
 import { calculateMilitaryMonthlyAlimony } from './militaryAlimonyMonth';
 import { calculateMilitaryCeiling } from './militaryCeiling';
 import { collectMilitaryCeilingParcels, separateCeilingComponents } from './militaryCeilingParcels';
+import { applyDejemTaxImpact } from './militaryDejemImpact';
 import { calculateMilitaryEntrega3 } from './militaryEntrega3Orchestrator';
 import { buildMilitaryEventsMemory, makeEventParcel } from './militaryEvents';
 import { calculateMilitaryExtraDuty } from './militaryExtraDuty';
@@ -183,7 +184,9 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
         payMode: params.militaryPayMode, thirteenth: params.militaryThirteenth, vacation: params.militaryVacation,
     });
     const alimonyPlan = resolveMilitaryAlimony(params.militaryAlimony, rules, competence);
-    const withheldCents = roundHalfUpToCents(duty?.withheldIncomeTax ?? 0);
+    const withheldCents = sumClosedCents([
+        roundHalfUpToCents(duty?.withheldIncomeTax ?? 0), representation?.withheldTaxCents ?? 0,
+    ]);
 
     // Créditos da folha mensal, que também formam a base da pensão por percentual.
     const creditParcels: MilitaryEventParcel[] = [
@@ -223,59 +226,11 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
     const { taxCents, memory: irMensalMemory } = monthlyAlimony.tax;
     const monthlyTaxOptions = { alimonyDeductionCents: alimonyPlan?.hasTitle === true ? alimonyCents : 0 };
 
-    if (duty && dejemGrossCents > 0) {
-        if (dejemTaxableCents > 0) {
-            const withoutDejem = calculateMilitaryMonthlyIncomeTax(
-                params, irBaseWithoutDejemCents, pensionCents, dependentsCents, monthlyTaxOptions);
-            const deltaIrrfCents = taxCents - withoutDejem.taxCents;
-            const redutorWithoutCents = roundHalfUpToCents(withoutDejem.memory.redutorValor);
-            const redutorWithCents = roundHalfUpToCents(irMensalMemory.redutorValor);
-            const deltaNetCents = dejemGrossCents - deltaIrrfCents;
-
-            duty.dejemTaxImpact = {
-                dejemGross: centsToCurrency(dejemGrossCents),
-                irrfWithoutDejem: centsToCurrency(withoutDejem.taxCents),
-                irrfWithDejem: centsToCurrency(taxCents),
-                deltaIrrf: centsToCurrency(deltaIrrfCents),
-                redutorWithoutDejem: centsToCurrency(redutorWithoutCents),
-                redutorWithDejem: centsToCurrency(redutorWithCents),
-                deltaRedutor: centsToCurrency(redutorWithCents - redutorWithoutCents),
-                deltaNet: centsToCurrency(deltaNetCents),
-                judicialExemption: false,
-            };
-            irMensalMemory.dejemImpact = {
-                dejemGross: centsToCurrency(dejemGrossCents),
-                irrfSemDejem: centsToCurrency(withoutDejem.taxCents),
-                irrfComDejem: centsToCurrency(taxCents),
-                acrescimoIrrf: centsToCurrency(deltaIrrfCents),
-                redutorSemDejem: centsToCurrency(redutorWithoutCents),
-                redutorComDejem: centsToCurrency(redutorWithCents),
-                ganhoLiquidoIncremental: centsToCurrency(deltaNetCents),
-            };
-        } else {
-            duty.dejemTaxImpact = {
-                dejemGross: centsToCurrency(dejemGrossCents),
-                irrfWithoutDejem: centsToCurrency(taxCents),
-                irrfWithDejem: centsToCurrency(taxCents),
-                deltaIrrf: 0,
-                redutorWithoutDejem: irMensalMemory.redutorValor,
-                redutorWithDejem: irMensalMemory.redutorValor,
-                deltaRedutor: 0,
-                deltaNet: centsToCurrency(dejemGrossCents),
-                judicialExemption: true,
-            };
-            irMensalMemory.dejemImpact = {
-                dejemGross: centsToCurrency(dejemGrossCents),
-                irrfSemDejem: centsToCurrency(taxCents),
-                irrfComDejem: centsToCurrency(taxCents),
-                acrescimoIrrf: 0,
-                redutorSemDejem: irMensalMemory.redutorValor,
-                redutorComDejem: irMensalMemory.redutorValor,
-                ganhoLiquidoIncremental: centsToCurrency(dejemGrossCents),
-                excecaoJudicial: true,
-            };
-        }
-    }
+    applyDejemTaxImpact({
+        duty, dejemGrossCents, dejemTaxableCents, taxCents, monthlyTax: irMensalMemory,
+        taxWithoutDejem: () => calculateMilitaryMonthlyIncomeTax(
+            params, irBaseWithoutDejemCents, pensionCents, dependentsCents, monthlyTaxOptions),
+    });
 
     const discountsCents = roundHalfUpToCents(Math.max(0, params.discounts || 0));
     const otherDeductionsCents = roundHalfUpToCents(Math.max(0, params.otherDeductions || 0));
@@ -308,10 +263,12 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
             .map(item => ({
                 id: item.id, label: item.descricao.trim() || 'Crédito avulso',
                 cents: roundHalfUpToCents(item.valor), inPension: Boolean(item.incidePrevidencia),
+                inMedical: item.categoria !== 'representacao_nao_incorporada' && Boolean(item.incideAssistenciaMedica),
             })),
         ...(limitCents !== undefined ? { ceiling: { limitCents, applied } } : {}),
         pensionRate: pensionRule.rate,
         pensionSource: pensionRule.source,
+        medicalRate: medicalRule.rate,
         dependentsCents,
         ...(alimonyPlan?.mode === 'percentual' ? { alimony: alimonyPlan } : {}),
     };

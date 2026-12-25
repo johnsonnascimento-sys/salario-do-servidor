@@ -231,8 +231,8 @@ export function buildMilitaryEventsMemory(input: BuildMilitaryEventsMemoryInput)
             links.push({ targetEventId: `13-adiantamento-${event.exerciseYear}`, relation: 'adiantamento_vinculado', ...advance });
         }
         return memory(parcels, {
-            bases: { spprev: extra.pension?.base ?? 0, cbpm: 0, irrf: extra.incomeTax?.rendimentosTributaveis ?? 0 },
-            withholdings: { spprev: extra.pension?.amount ?? 0, cbpm: 0, irrf: extra.incomeTax?.impostoRetido ?? 0 },
+            bases: { spprev: extra.pension?.base ?? 0, cbpm: extra.medical?.base ?? 0, irrf: extra.incomeTax?.rendimentosTributaveis ?? 0 },
+            withholdings: { spprev: extra.pension?.amount ?? 0, cbpm: extra.medical?.amount ?? 0, irrf: extra.incomeTax?.impostoRetido ?? 0 },
             links,
             source: extra.source,
             status: 'calculated',

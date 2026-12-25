@@ -29,7 +29,7 @@ export function thirteenthParts({ part, advanceReceived }: MilitaryThirteenthInp
 export function selectThirteenthParts(input: MilitaryThirteenthInput, first: boolean, second: boolean): MilitaryThirteenthInput {
     // O zero só marcava que a 1ª parte sai junto; um valor informado continua valendo.
     const advanceReceived = input.advanceReceived || undefined;
-    if (first && second) return { ...input, part: 'acerto', advanceReceived: 0, advancePensionWithheld: undefined, manualGross: undefined };
+    if (first && second) return { ...input, part: 'acerto', advanceReceived: 0, advancePensionWithheld: undefined, advanceMedicalWithheld: undefined, manualGross: undefined };
     const part = second ? 'acerto' as const : 'adiantamento' as const;
     return { ...input, part, advanceReceived, ...(part !== input.part ? { manualGross: undefined } : {}) };
 }

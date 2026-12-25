@@ -18,7 +18,7 @@ import type {
     MilitaryVacationInput,
     MilitaryVacationMemory,
 } from '../../types/militaryPayroll';
-import { ChoiceField, Field, NumberField, TextField } from './MilitaryFields';
+import { CheckField, ChoiceField, Field, NumberField, TextField } from './MilitaryFields';
 import { styles } from './styles';
 
 const newId = (prefix: string) => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -146,16 +146,28 @@ export const MilitaryThirteenthEditor: React.FC<ExtraEditorProps<MilitaryThirtee
                 </>
             )}
         >
-            {(draft, set) => <ThirteenthDetails thirteenth={draft} year={year} set={set} />}
+            {(draft, set) => <ThirteenthDetails thirteenth={draft} year={year} set={set} medical={inputs.medicalAssistance} />}
         </MilitaryExtraShell>
     );
 };
+
+/** CBPM da parcela: descontada pela norma, com opção de retirar quando o holerite não a traz. */
+const MedicalChoice: React.FC<{ label: string; norm: string; value?: boolean; onChange: (value: boolean | undefined) => void }> = ({
+    label, norm, value, onChange,
+}) => (
+    <div className="space-y-1">
+        <CheckField label={label} checked={value !== false} onChange={checked => onChange(checked ? undefined : false)} />
+        <p className={hint}>A norma prevê o desconto ({norm}), mas falta conferir a prática da folha. Desmarque se o seu holerite não o traz.</p>
+    </div>
+);
 
 const ThirteenthDetails: React.FC<{
     thirteenth: MilitaryThirteenthInput;
     year: number;
     set: (change: Partial<MilitaryThirteenthInput>) => void;
-}> = ({ thirteenth, year, set }) => {
+    /** Contribui para a CBPM. */
+    medical: boolean;
+}> = ({ thirteenth, year, set, medical }) => {
     const variables = thirteenth.variables ?? [];
     const unpaid = thirteenth.unpaidPeriods ?? [];
     const patchVariable = (id: string, next: Partial<MilitaryThirteenthVariableHistory>) =>
@@ -170,6 +182,7 @@ const ThirteenthDetails: React.FC<{
 
     return (
         <div className="space-y-4">
+            {medical && <MedicalChoice label="Descontar a CBPM sobre o 13º" norm="LC nº 644/1989, art. 10" value={thirteenth.medicalIncluded} onChange={medicalIncluded => set({ medicalIncluded })} />}
             {thirteenth.part === 'adiantamento' ? (
                 <>
                     <NumberField label="Parcelas permanentes do mês anterior (R$)" step="0.01" value={thirteenth.previousMonthBase} onChange={previousMonthBase => set({ previousMonthBase })} />
@@ -182,8 +195,11 @@ const ThirteenthDetails: React.FC<{
                     <div className="grid gap-2 sm:grid-cols-2">
                         <NumberField label="1ª parte recebida, valor bruto (R$)" step="0.01" value={thirteenth.advanceReceived} onChange={advanceReceived => set({ advanceReceived })} />
                         <NumberField label="Previdência descontada na 1ª parte (R$)" step="0.01" value={thirteenth.advancePensionWithheld} onChange={advancePensionWithheld => set({ advancePensionWithheld })} />
+                        {medical && thirteenth.medicalIncluded !== false && (
+                            <NumberField label="CBPM descontada na 1ª parte (R$)" step="0.01" value={thirteenth.advanceMedicalWithheld} onChange={advanceMedicalWithheld => set({ advanceMedicalWithheld })} />
+                        )}
                     </div>
-                    <p className={hint}>Em branco, a 1ª parte é estimada em metade das parcelas permanentes. Se não recebeu, informe 0. Previdência em branco: o resultado avisa o que foi suposto.</p>
+                    <p className={hint}>Em branco, a 1ª parte é estimada em metade das parcelas permanentes. Se não recebeu, informe 0. Previdência e CBPM em branco: o resultado avisa o que foi suposto.</p>
 
                     <h4 className={heading}>Parcelas variáveis em {year}</h4>
                     <p className={hint}>No ano completo, vale o maior entre a média do ano e o valor do mês; no incompleto, só a média. Sem histórico, o simulador supõe os outros meses iguais a este.</p>
@@ -245,10 +261,13 @@ export const MilitaryVacationEditor: React.FC<ExtraEditorProps<MilitaryVacationM
                 </>
             )}
         >
-            {(draft, change) => (inputs.representations?.length ?? 0) > 0 && (
+            {(draft, change) => <>
+                {inputs.medicalAssistance && <MedicalChoice label="Descontar a CBPM sobre o terço de férias" norm="Decreto nº 29.439/1988, art. 8º" value={draft.medicalIncluded} onChange={medicalIncluded => change({ medicalIncluded })} />}
+                {(inputs.representations?.length ?? 0) > 0 && (
                 <ChoiceField label="A representação continua sendo paga nas férias?" value={draft.representationKept}
                     options={['Não sei', 'Sim, continua', 'Não, é suspensa']} onChange={representationKept => change({ representationKept })} />
-            )}
+                )}
+            </>}
         </MilitaryExtraShell>
     );
 };

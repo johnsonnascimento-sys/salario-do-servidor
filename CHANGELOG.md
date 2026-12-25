@@ -1,3 +1,16 @@
+## PM-SP: CBPM no 13º e nas férias, bancas no IRRF e tabela do MPSP — 25/12/2026
+
+- **CBPM no 13º (`P-05`):** 2% sobre o 13º inteiro, no acerto, menos o já descontado. LC nº 644/1989, art. 10; Decreto nº 70.310/2025, art. 1º, II. De 07 a 12/2025, em cada parcela (Decreto nº 42.564/1997, art. 3º). Só para quem contribui. Soldado em 12/2026: R$ 115,16.
+- **CBPM no terço de férias (`P-06`):** 2%. Decreto nº 29.439/1988, art. 8º, e Lei nº 452/1974, Título III; competências desde 07/2025. Soldado, 30 dias: R$ 38,39. O terço continua sem previdência, agora com fundamento: LC nº 1.013/2007, arts. 7º, § 1º, item 8, e 9º.
+- **Opção de retirar:** nos dois casos, `Personalizar cálculo` permite desmarcar a CBPM. O líquido segue não definitivo até haver holerite. A CBPM não reduz o IRRF, e representação não entra na base.
+- **Bancas e comissões (`P-04`):** entram no IRRF do mês. Lei nº 7.713/1988, art. 3º, § 4º; competências desde 07/2025. Sem quinquênio, sexta-parte nem incorporação (Decreto nº 38.542/1994, art. 4º). Previdência, CBPM, 13º, férias e teto seguem a confirmar, com aviso.
+- **Representação no MPSP (`P-02`, encerrada):** cálculo automático desde 08/2026. Resolução nº 2.351/2026-PGJ, republicada em 05/10/2026. Capitão: 59,97 UBVs, R$ 7.598,80.
+- **Outros órgãos do Estado:** Alesp, TJSP, TJM e Casa Militar, por valor informado.
+- **GAM da Prefeitura (`P-03`):** campo para o IRRF retido por ela. Desde 11/2026 a gratificação continua sem cálculo, por falta da tabela.
+- **Conferência:** 3.000 folhas recalculadas fora do motor, sem divergência. Sem 13º, férias, bancas ou comissões, o resultado é igual ao anterior. `abate_teto_activation` continua desligada.
+- **Holerites salvos:** reabrem com os valores gravados; se recalculados, usam as regras novas.
+- **Migração:** `20261225040000_pm_sp_fase2_contributions_and_representation.sql`, a aplicar antes de publicar o código.
+
 ## PM-SP: UFESP de 2025, 2026 e 2027 conferida no Diário Oficial — 25/12/2026
 
 - **Atos lidos:** Comunicados DICAR nº 88/2024 (R$ 37,02 em 2025), nº 88/2025 (R$ 38,42 em 2026) e nº 89/2026 (R$ 40,07 em 2027), publicados com base no art. 603 das Disposições Finais do RICMS. Encerra a pendência `P-07`.
