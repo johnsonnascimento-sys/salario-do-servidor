@@ -1,10 +1,10 @@
-# Plano: Polícia Militar do Estado de São Paulo (PM-SP)
+# Plano: Polícia Militar do Estado de São Paulo (PMESP)
 
 Data: 24/12/2026. Estado: etapas 2 a 6 feitas, com a 2b; abate-teto com a ativação desligada. Publicada em beta em 24/12/2026, com as migrations aplicadas em produção. Falta a conferência com holerite real. Regras comuns em [PROJECT_RULES.md](../../PROJECT_RULES.md).
 
 ## 1. Fontes
 
-Os valores vêm de texto oficial. O [simuladorcontracheque.com.br/pm-sp](https://simuladorcontracheque.com.br/pm-sp) serve de conferência: ele cobre só praças e usa a folha pública do Estado onde a lei silencia.
+Os valores vêm de texto oficial. O [simuladorcontracheque.com.br/pmesp](https://simuladorcontracheque.com.br/pmesp) serve de conferência: ele cobre só praças e usa a folha pública do Estado onde a lei silencia.
 
 | Norma | Conteúdo |
 | --- | --- |
@@ -31,9 +31,9 @@ Pendentes: comunicados da UFESP (R$ 38,42 em 2026 vem de fonte secundária; 2027
 | --- | --- |
 | `global_config` (já existe) | IRRF, redutor mensal, dependente, teto federal. As tabelas de PSS e RGPS herdadas não se aplicam ao militar. |
 | `power_config`, poder novo `MILITAR_SP` | Subteto, padrões, RETP, quinquênio, sexta-parte, previdência militar, CBPM, insalubridade, UFESP, DEJEM, diária de alimentação, regras de 13º, férias e abate-teto. |
-| `org_config`, órgão `pm-sp` | Só `org_capabilities`. |
+| `org_config`, órgão `pmesp` | Só `org_capabilities`. |
 
-Ficha em `supabase/catalogs/estadual/pm-sp.json`, com `sphere` e `branch` iguais a `estadual`, `status` `beta` desde a publicação (etapa 7). As tabelas ficam no poder porque a ficha do órgão proíbe `salary_tables` e `benefits`. Se a Polícia Civil ou o TJ-SP entrarem, as regras estaduais repetidas (teto, UFESP) pedirão revisão, já que a hierarquia tem só três níveis.
+Ficha em `supabase/catalogs/estadual/pmesp.json`, com `sphere` e `branch` iguais a `estadual`, `status` `beta` desde a publicação (etapa 7). As tabelas ficam no poder porque a ficha do órgão proíbe `salary_tables` e `benefits`. Se a Polícia Civil ou o TJ-SP entrarem, as regras estaduais repetidas (teto, UFESP) pedirão revisão, já que a hierarquia tem só três níveis.
 
 ## 3. Teto estadual
 
@@ -156,6 +156,6 @@ Cada módulo novo precisa de registro em `src/docs/modulos`, página de regra in
 | 6. Abate-teto | Matriz de rubricas, ativação desligada | `test:abate-teto` sem mudança em JMU e CJF |
 | 7. Publicação | `beta`, depois `active` | `typecheck`, `build`, `validate:calculator-modules` e conferência com holerite |
 
-Etapa 1: a migration `20261224140000_register_pm_sp_power_and_org.sql` cadastra o poder `MILITAR_SP` e o órgão `pm-sp` como `coming_soon`. O subteto de 2026 fica sem data final, e o de 2027 é **A conferir**. Para a etapa 2: ordenar os padrões na tela, porque o `jsonb` não preserva a ordem das chaves.
+Etapa 1: a migration `20261224140000_register_pm_sp_power_and_org.sql` cadastra o poder `MILITAR_SP` e o órgão `pmesp` como `coming_soon`. O subteto de 2026 fica sem data final, e o de 2027 é **A conferir**. Para a etapa 2: ordenar os padrões na tela, porque o `jsonb` não preserva a ordem das chaves.
 
 Cada etapa em um PR. Aplicar migrations em produção depende de aprovação.

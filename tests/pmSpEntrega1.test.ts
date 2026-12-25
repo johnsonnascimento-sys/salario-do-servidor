@@ -236,7 +236,7 @@ test('Entrega 1: postos e cursos (§ 1.1) — 19 chaves, Cadete 1º CFO = PM 33,
     await assert.rejects(
         engine.calculateTotal({
             agencyConfig: courtConfig,
-            orgSlug: 'pm-sp',
+            orgSlug: 'pmesp',
             competencia: '2026-12',
             periodo: 1,
             tabelaIR: '2026',
@@ -271,7 +271,7 @@ test('Entrega 1: RETP, pro labore (§§ 1.2 e 2.1) e sensibilidade contributiva 
     await assert.rejects(
         engine.calculateTotal({
             agencyConfig: courtConfig,
-            orgSlug: 'pm-sp',
+            orgSlug: 'pmesp',
             competencia: '2026-12',
             periodo: 1,
             tabelaIR: '2026',
@@ -363,7 +363,7 @@ test('Entrega 1: independência das bases (SPPREV, CBPM, IRRF) com +R$ 1.000,00 
 test('Entrega 1: IRRF militar — simplificado vs legal, empate, isenção, dependentes e fronteiras R$ 5.000,00 / R$ 7.350,00', () => {
     const baseParams: any = {
         agencyConfig: courtConfig,
-        orgSlug: 'pm-sp',
+        orgSlug: 'pmesp',
         competencia: '2026-12',
         periodo: 1,
         tabelaIR: '2026',

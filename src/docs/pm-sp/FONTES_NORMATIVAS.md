@@ -4,7 +4,7 @@
 **Documento de referência:** *Mapa Consolidado das Principais Rubricas Remuneratórias e Indenizatórias da Polícia Militar do Estado de São Paulo*, 3ª edição, revisão incremental v3.3 (`Remuneracao_e_Indenizacoes_PMESP_v3.3.docx`, SHA-256 `2AA49FA9F197D20E0C4E59D842EAC1C4AB27B8269959487DFA530610299E29E1`), consultado no [Google Docs (aba `t.0`)](https://docs.google.com/document/d/1H4heihumzO90BVg9hxTvhVMy0_WElEM0zZ8w1s-TuJo/edit?tab=t.0).  
 **Plano diretor:** [PLANO_PM_SP_CORRECOES_MELHORIAS_2026-12-24.md](../PLANO_PM_SP_CORRECOES_MELHORIAS_2026-12-24.md).
 
-> **Aviso de governança:** Este arquivo é documentação de revisão e rastreabilidade. **Não substitui** o catálogo oficial `/admin/normas` (`public.normative_acts`), as camadas `*_config` nem o `AgencyCalculationEngine` como fonte executável (`PROJECT_RULES.md`, §§ 1 e 6.1). Os dados aqui listados não habilitam regras em produção nem retiram a PM-SP de `beta`.
+> **Aviso de governança:** Este arquivo é documentação de revisão e rastreabilidade. **Não substitui** o catálogo oficial `/admin/normas` (`public.normative_acts`), as camadas `*_config` nem o `AgencyCalculationEngine` como fonte executável (`PROJECT_RULES.md`, §§ 1 e 6.1). Os dados aqui listados não habilitam regras em produção nem retiram a PMESP de `beta`.
 
 ## Legenda de classificação e situação
 
@@ -53,7 +53,7 @@ A coluna **DOCX v3.3** preserva a classificação do documento externo. A coluna
 | `W` | STF — Tema 163 (RE 593.068) | Alcance da contribuição previdenciária sobre parcelas não incorporáveis (aplicação ao regime militar a validar) | https://portal.stf.jus.br/jurisprudenciaRepercussao/verAndamentoProcesso.asp?classeProcesso=RE&incidente=2639193&numeroTema=163 | — | Repercussão geral | `[J]` | `[P]` | A cadastrar em `/admin/normas` | A conferir |
 | — | STF — Tema 639 | Ordem de retenção do abate-teto antes de previdência e IRRF (não fixa rateio em incidência mista) | https://portal.stf.jus.br/jurisprudenciaRepercussao/tema.asp?num=639 | — | Repercussão geral | `[J]` | `[J]` | Escopo `global` | A conferir (Pendência P-09) |
 | `[26]`, `N`, `AB` | LC Estadual SP nº 1.227/2013 + Lei nº 17.293/2020 + PUIL 022/TJSP + ARE 1.449.987 + ADI 7436 | DEJEM: 8/9,6 UFESPs, 10 turnos/mês, vedada em afastamentos salvo licença-prêmio; IRRF segundo PUIL 022 (TJSP 09/09/2026) | https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2013/compilacao-lei.complementar-1227-19.12.2013.html ; https://portal.tjsp.jus.br/NugepNac/Precedentes/EntendimentosFirmadosView?codigoNoticia=95302&pagina=1 | 2013-12-19 | 2014-01-01 (IRRF: orientação PUIL 022) | `[N][J][P]` | `[N][J][P]` | `bbe0d7f0-3e00-5466-8e1d-5fc19e5ab196` | Implementado (Entrega 2) |
-| — | Lei Federal nº 9.250/1995 | Art. 4º, II (pensão alimentícia por decisão, acordo ou escritura) e § 2º (desconto simplificado) | https://www2.camara.leg.br/legin/fed/lei/1995/lei-9250-26-dezembro-1995-362566-normaatualizada-pl.pdf | 1996-01-01 | Desde 2025-07 na PM-SP | — | `[N]` | `8ffdd3ba-152e-5ae5-9a17-dbe758a0c8bd` | Implementado (folha mensal) |
+| — | Lei Federal nº 9.250/1995 | Art. 4º, II (pensão alimentícia por decisão, acordo ou escritura) e § 2º (desconto simplificado) | https://www2.camara.leg.br/legin/fed/lei/1995/lei-9250-26-dezembro-1995-362566-normaatualizada-pl.pdf | 1996-01-01 | Desde 2025-07 na PMESP | — | `[N]` | `8ffdd3ba-152e-5ae5-9a17-dbe758a0c8bd` | Implementado (folha mensal) |
 | — | Comunicado DICAR nº 88/2024 | UFESP de 2025 = R$ 37,02 | https://doe.sp.gov.br/executivo/secretaria-da-fazenda-e-planejamento/comunicado-dicar-n-88-de-17-de-dezembro-de-2024-202412171127533199782566 | 2024-12-17 | 2025-01-01 a 2025-12-31 | `[N]` | `[N]` | `38abd5b2-5dc9-5860-90dc-5c2dc687e449` | Lido no DOE de 18/12/2024 |
 | `[12]` | Comunicado DICAR nº 88/2025 | UFESP de 2026 = R$ 38,42 | https://doe.sp.gov.br/executivo/secretaria-da-fazenda-e-planejamento/comunicado-dicar-n-88-de-17-de-dezembro-de-2025-2025121711283431991534291 | 2025-12-17 | 2026-01-01 a 2026-12-31 | `[N]` | `[N]` | Em `power_config` (`reference_unit`) | Lido no DOE de 18/12/2025 |
 | `T` | Comunicado DICAR nº 89/2026 | UFESP de 2027 = R$ 40,07 | https://doe.sp.gov.br/executivo/secretaria-da-fazenda-e-planejamento/comunicado-dicar-n-89-de-17-de-dezembro-de-2026-2026121711283431992366645 | 2026-12-17 | 2027-01-01 a 2027-12-31 | `[N]` | `[N]` | Em `power_config` (`reference_unit`) | Lido no DOE de 18/12/2026 (P-07 encerrada) |
@@ -73,7 +73,7 @@ A coluna **DOCX v3.3** preserva a classificação do documento externo. A coluna
 
 ## 2. Referências do escopo posterior (fora das Entregas 1–5)
 
-Substituição, ajuda de custo e licença-prêmio em dinheiro foram implementadas na Fase 3 (migração `20261225050000`, a aplicar em produção). As demais seguem registradas para as próximas entregas:
+Substituição, ajuda de custo e licença-prêmio em dinheiro foram implementadas na Fase 3 (migração `20261225050000`, aplicada em produção). As demais seguem registradas para as próximas entregas:
 
 - **Reserva e transição (`Q`):** LC nº 1.438/2026 (art. 1º, nova redação do art. 17 do DL nº 260/1970).
 - **Substituição remunerada (`X`):** Decreto nº 39.169/1994 (arts. 2º–7º; somente substituído ≥ Capitão PM). Lido na Alesp em 25/12/2026, com a retificação do art. 4º.

@@ -50,7 +50,7 @@ Object.assign(military.vacation.versions[0], phase2('vacation_medical'));
 Object.assign(military.teaching_and_exams.versions[0], phase2('exam_tax'));
 Object.assign(military.representation_gratification, phase2('representation_f2'));
 const ceilingActivation = JSON.parse(ceilingSql.match(/\$activation\$([\s\S]*?)\$activation\$/)[1]);
-const sheet = JSON.parse(read('supabase/catalogs/estadual/pm-sp.json'));
+const sheet = JSON.parse(read('supabase/catalogs/estadual/pmesp.json'));
 
 // Aluno-Soldado em 12/2026 confere com o simulador de referência; os demais saem de cálculo independente
 // (padrão + RETP + insalubridade; previdência 10,5%; CBPM 2%; IRRF com o redutor da Lei nº 15.270/2025).
@@ -205,7 +205,7 @@ try {
   const officer = await calculate('Coronel', { militaryFunction: 'batalhao_centro', militaryPayMode: 'natalina_1' });
   const officerLines = officer.breakdown.militaryPayrollMemory.thirteenth.lines;
   assert.equal(officerLines[0].credit, 9495.92);
-  console.log('PM-SP: 13º e 1/3 de férias conferidos.');
+  console.log('PMESP: 13º e 1/3 de férias conferidos.');
   // Extras do mês (Entrega 2): Atividade Delegada e diária sem descontos; DEJEM com IRRF ordinário (PUIL 022).
   const plain = await calculate('Soldado');
   const extrasResult = await calculate('Soldado', { militaryDutyShifts: 10, militaryDelegatedActivity: 737.6, militaryMealShift: '12-18', militaryMealShifts: 12 });
@@ -222,7 +222,7 @@ try {
   await assert.rejects(calculate('Aluno-Soldado', { militaryDutyShifts: 1 }), /não se aplica/);
   await assert.rejects(calculate('Cabo', { militaryDutyShifts: 11 }), /até 10/);
   await assert.rejects(calculate('Cabo', { militaryMealShift: '18-24', militaryMealShifts: 11 }), /limite mensal/);
-  console.log('PM-SP: DEJEM, Atividade Delegada e diária conferidas.');
+  console.log('PMESP: DEJEM, Atividade Delegada e diária conferidas.');
   // Abate-teto: desligado na migration; o ensaio liga a ativação só para conferir a conta.
   const withCeiling = enabled => {
     const config = mapEffectiveConfigToCourtConfig({
@@ -251,7 +251,7 @@ try {
   assert.equal(extras.breakdown.abateTeto, excess);
   assert.equal(extras.breakdown.militaryPayrollMemory.thirteenth.lines[0].credit, 36301.53);
   assert.equal((await withCeiling(true)('Cabo')).breakdown.abateTeto, 0);
-  console.log('PM-SP: abate-teto conferido com a ativação ligada só no ensaio.');
+  console.log('PMESP: abate-teto conferido com a ativação ligada só no ensaio.');
   // Memória estruturada de IRRF para 13º (2ª parte) e 1/3 de férias (incluindo isenção).
   const thirteenth2 = await calculate('Soldado', { militaryPayMode: 'natalina_2' });
   assert.ok(thirteenth2.incomeTaxMemory?.thirteenth);
@@ -286,8 +286,8 @@ try {
   assert.equal(multiDiscounts.breakdown.cbpm, baseSoldado.breakdown.cbpm);
   assert.equal(multiDiscounts.breakdown.irrf, baseSoldado.breakdown.irrf);
   assert.equal(Math.round((baseSoldado.netSalary - multiDiscounts.netSalary) * 100), 20025);
-  console.log('PM-SP: memória de IR (13º/férias) e rubricas avulsas militares conferidas.');
-  console.log('PM-SP: padrões, subteto, folha dos 19 postos, tempo de serviço e pro labore conferidos.');
+  console.log('PMESP: memória de IR (13º/férias) e rubricas avulsas militares conferidas.');
+  console.log('PMESP: padrões, subteto, folha dos 19 postos, tempo de serviço e pro labore conferidos.');
 } finally {
   await server.close();
 }

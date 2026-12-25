@@ -1,4 +1,4 @@
-/** Configuração efetiva da PM-SP montada a partir das migrações, sem banco. */
+/** Configuração efetiva da PMESP montada a partir das migrações, sem banco. */
 export function militaryEffectiveConfig(read: (path: string) => string) {
     const sql = (name: string) => read(`supabase/migrations/${name}.sql`);
     const migration = ['20261224140000_register_pm_sp_power_and_org', '20261224150000_pm_sp_military_payroll_rules'].map(sql).join('\n');
@@ -74,7 +74,7 @@ export function militaryEffectiveConfig(read: (path: string) => string) {
     Object.assign(military, block(phase3Sql, 'fase3'));
     Object.assign(power.abate_teto_rules.versions[0].rubrics, block(phase3Sql, 'ceiling_f3'));
 
-    const sheet = JSON.parse(read('supabase/catalogs/estadual/pm-sp.json'));
+    const sheet = JSON.parse(read('supabase/catalogs/estadual/pmesp.json'));
     return {
         ...power, org_slug: sheet.org_slug, org_name: sheet.org_name, power_name: sheet.power_name,
         dependent_deduction: 189.59,

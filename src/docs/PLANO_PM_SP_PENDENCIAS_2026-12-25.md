@@ -1,6 +1,6 @@
-# Plano: resolver as pendências da calculadora da PM-SP
+# Plano: resolver as pendências da calculadora da PMESP
 
-25/12/2026. **Situação:** aprovado em 25/12/2026. Fases 0 e 1 concluídas no que não depende do usuário. Fase 2 publicada, com a migração aplicada em produção. Fase 3, grupo 1 (substituição, ajuda de custo e licença-prêmio em dinheiro), implementada, com migração a aplicar em produção.
+25/12/2026. **Situação:** aprovado em 25/12/2026. Fases 0 e 1 concluídas no que não depende do usuário. Fase 2 publicada, com a migração aplicada em produção. Fase 3, grupo 1 (substituição, ajuda de custo e licença-prêmio em dinheiro), publicada, com a migração aplicada em produção.
 
 | Item | Situação em 25/12/2026 |
 | --- | --- |
@@ -20,7 +20,7 @@
 
 ## Contexto
 
-A calculadora da PM-SP está em beta, com o abate-teto desligado e as migrações aplicadas. Restam 9 pendências oficiais (`P-01` a `P-09`), cerca de 20 itens a conferir em `src/docs/pm-sp/PENDENCIAS_HOMOLOGACAO.md`, 24 vínculos em revisão em **Normas e vigências** e um grupo de verbas não calculadas. O objetivo é dar a cada uma um destino e deixar o simulador pronto para sair do beta.
+A calculadora da PMESP está em beta, com o abate-teto desligado e as migrações aplicadas. Restam 9 pendências oficiais (`P-01` a `P-09`), cerca de 20 itens a conferir em `src/docs/pm-sp/PENDENCIAS_HOMOLOGACAO.md`, 24 vínculos em revisão em **Normas e vigências** e um grupo de verbas não calculadas. O objetivo é dar a cada uma um destino e deixar o simulador pronto para sair do beta.
 
 **Nem tudo se resolve com código.** Cada pendência termina de um destes modos:
 

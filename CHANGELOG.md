@@ -1,4 +1,12 @@
-## PM-SP: substituição, ajuda de custo e licença-prêmio em dinheiro — 25/12/2026
+## PMESP: sigla e endereço do simulador — 25/12/2026
+
+- **Sigla:** o nome curto da Polícia Militar do Estado de São Paulo passa de PM-SP para PMESP, porque a sigla anterior se confunde com a da Prefeitura de São Paulo (PMSP).
+- **Endereço:** o simulador passa a `/simulador/pmesp`. O link antigo `/simulador/pm-sp` redireciona, com os parâmetros da URL.
+- **Normas e vigências:** os vínculos do órgão passam ao escopo `pmesp`, aceito também na gravação pelo painel.
+- **Sem mudança:** nenhum valor ou regra de cálculo. Arquivos internos (testes, scripts, migrações antigas e a pasta `src/docs/pm-sp/`) mantêm o nome.
+- **Migração:** `20261225060000_rename_pm_sp_to_pmesp.sql`, a aplicar em produção junto com a publicação do código.
+
+## PMESP: substituição, ajuda de custo e licença-prêmio em dinheiro — 25/12/2026
 
 - **Substituição:** diferença por dia quando o substituído é Capitão ou superior. LC nº 731/1993, art. 4º; Decreto nº 39.169/1994. Entra no IRRF, na CBPM, no teto e no 13º; previdência só por opção. 1º Tenente por Capitão, 10 dias em 12/2026: R$ 385,88.
 - **Ajuda de custo:** 100%, 75% ou 50% do padrão pela distância; 25% para praça em estância. Decreto nº 39.168/1994. Soldado acima de 150 km em 12/2026: R$ 2.486,11. Isenta de IRRF na remoção (Lei nº 7.713/1988, art. 6º, XX).
@@ -6,9 +14,9 @@
 - **Competências:** desde 07/2025. Divisor da substituição, parcelas da licença-prêmio e incidências seguem a conferir em holerite, com aviso na folha.
 - **Sem mudança:** sem essas verbas, o resultado é o mesmo. Holerites salvos reabrem com os valores gravados. `abate_teto_activation` continua desligada.
 - **Pensão alimentícia:** registrado que o demonstrativo de 01/2026 desconta SPPREV e CBPM da base, e não o IRRF. O padrão da tela não mudou.
-- **Migração:** `20261225050000_pm_sp_fase3_active_credits.sql`, a aplicar em produção antes de publicar o código.
+- **Migração:** `20261225050000_pm_sp_fase3_active_credits.sql`, aplicada em produção em 25/12/2026, antes da publicação do código.
 
-## PM-SP: CBPM no 13º e nas férias, bancas no IRRF e tabela do MPSP — 25/12/2026
+## PMESP: CBPM no 13º e nas férias, bancas no IRRF e tabela do MPSP — 25/12/2026
 
 - **CBPM no 13º (`P-05`):** 2% sobre o 13º inteiro, no acerto, menos o já descontado. LC nº 644/1989, art. 10; Decreto nº 70.310/2025, art. 1º, II. De 07 a 12/2025, em cada parcela (Decreto nº 42.564/1997, art. 3º). Só para quem contribui. Soldado em 12/2026: R$ 115,16.
 - **CBPM no terço de férias (`P-06`):** 2%. Decreto nº 29.439/1988, art. 8º, e Lei nº 452/1974, Título III; competências desde 07/2025. Soldado, 30 dias: R$ 38,39. O terço continua sem previdência, agora com fundamento: LC nº 1.013/2007, arts. 7º, § 1º, item 8, e 9º.
@@ -21,7 +29,7 @@
 - **Holerites salvos:** reabrem com os valores gravados; se recalculados, usam as regras novas.
 - **Migração:** `20261225040000_pm_sp_fase2_contributions_and_representation.sql`, aplicada em produção em 25/12/2026, antes da publicação do código.
 
-## PM-SP: UFESP de 2025, 2026 e 2027 conferida no Diário Oficial — 25/12/2026
+## PMESP: UFESP de 2025, 2026 e 2027 conferida no Diário Oficial — 25/12/2026
 
 - **Atos lidos:** Comunicados DICAR nº 88/2024 (R$ 37,02 em 2025), nº 88/2025 (R$ 38,42 em 2026) e nº 89/2026 (R$ 40,07 em 2027), publicados com base no art. 603 das Disposições Finais do RICMS. Encerra a pendência `P-07`.
 - **Efeito:** os valores não mudam. Sai o aviso de UFESP a conferir em DEJEM, diária de alimentação, auxílio-alimentação e diária de viagem de 07 a 12/2025 e de 2027.
@@ -29,7 +37,7 @@
 - **Documentos:** pedidos de acesso à informação prontos, coeficientes do MPSP lidos na republicação de 05/10/2026 e incidências municipais da GAM registradas. O cálculo das duas gratificações ainda não mudou.
 - **Migração:** `20261225030000_pm_sp_ufesp_official_acts.sql` (cadastro da UFESP e fichas dos três comunicados). A ordem em relação ao código não importa.
 
-## PM-SP: cartões de 13º e férias no padrão da folha federal — 25/12/2026
+## PMESP: cartões de 13º e férias no padrão da folha federal — 25/12/2026
 
 - **Frente do cartão:** 13º com `Receber 1ª parte` e `Receber 2ª parte (acerto)`; bruto e líquido por parcela; férias com dias, data de início e totais.
 - **`Personalizar cálculo`:** composição da base com caixas de marcação, outras parcelas, valor bruto do holerite, `Cancelar` e `Aplicar ajustes`. Os campos de histórico do ano, ano incompleto, 1ª parte recebida e representação passaram para dentro dele.
@@ -39,7 +47,7 @@
 
 ## Pensão alimentícia: pergunta sobre a dedução no IR — 25/12/2026
 
-- **Texto:** a pergunta passa a ser “Deduzir a pensão no Imposto de Renda mensal?”, com a exigência de decisão judicial, acordo homologado ou escritura pública na explicação. No percentual, o texto informa que vale também para o 13º e as férias. PM-SP e servidores. Sem mudança de cálculo.
+- **Texto:** a pergunta passa a ser “Deduzir a pensão no Imposto de Renda mensal?”, com a exigência de decisão judicial, acordo homologado ou escritura pública na explicação. No percentual, o texto informa que vale também para o 13º e as férias. PMESP e servidores. Sem mudança de cálculo.
 
 ## Pensão alimentícia reduz o IRRF dos servidores (PJU e MPU) — 25/12/2026
 
@@ -48,14 +56,14 @@
 - **Alcance:** todos os órgãos que usam o cartão federal (JMU, CJF, demais do PJU e MPU).
 - **Sem mudança:** sem resposta ou com “Não”, o cálculo é o mesmo de antes, inclusive nos holerites salvos. O desconto simplificado segue como estava em cada folha.
 
-## PM-SP: pensão alimentícia por percentual, com base personalizável — 25/12/2026
+## PMESP: pensão alimentícia por percentual, com base personalizável — 25/12/2026
 
 - **Cartão igual ao da folha federal:** Percentual (com atalhos) ou Valor fixo, e o botão `Personalizar cálculo` para escolher o que entra e o que se abate da base. Lançamento novo nasce em 30%.
 - **13º e férias:** no percentual, a pensão também incide sobre eles, por escolha, e é deduzida no IRRF de cada apuração. Lei nº 9.250/1995, art. 4º, II; competências desde 07/2025.
 - **Começam fora da base:** auxílio e diárias, rubricas avulsas. CBPM não é abatida, salvo se marcada.
 - **Holerites salvos:** continuam como valor fixo. Sem migração.
 
-## PM-SP: pensão alimentícia no IRRF e UFESP do mês do serviço — 25/12/2026
+## PMESP: pensão alimentícia no IRRF e UFESP do mês do serviço — 25/12/2026
 
 Correções encontradas ao comparar a simulação com um demonstrativo real de 01/2026. O IRRF, a alimentação e o líquido passam a ser iguais aos pagos.
 
@@ -70,14 +78,14 @@ Correções encontradas ao comparar a simulação com um demonstrativo real de 0
 
 ## IRRF: meio centavo arredondado para cima em todos os órgãos — 25/12/2026
 
-- **Correção:** o imposto da tabela progressiva e o redutor passam a ser calculados em decimal exato, e o meio centavo da base também sobe. Antes, meio centavo exato podia ser arredondado para baixo. Cabo da PM-SP, 06/2026, rendimento de R$ 5.372,60: R$ 138,47, em vez de R$ 138,46. Alíquotas, faixas, deduções e redutor não mudam. Lei nº 7.713/1988, art. 12-A; Lei nº 9.250/1995, art. 3º-A, incluído pela Lei nº 15.270/2025; competências de todas as tabelas cadastradas.
-- **Alcance:** folha mensal, 13º, férias, comissão, rendimentos de exercícios anteriores e folha da PM-SP.
-- **Impacto no líquido:** no máximo R$ 0,01 por imposto. Casos simulados que mudam: folha mensal federal, 8 de 16.000; férias federais, 19 de 16.000; 13º federal, 22 de 16.000; comissão, 52 de 60.000; exercícios anteriores, 261 de 60.000; PM-SP, 9 de 2.985. Em rendimento de exatamente R$ 7.000,00, o redutor sobe de R$ 46,60 para R$ 46,61.
+- **Correção:** o imposto da tabela progressiva e o redutor passam a ser calculados em decimal exato, e o meio centavo da base também sobe. Antes, meio centavo exato podia ser arredondado para baixo. Cabo da PMESP, 06/2026, rendimento de R$ 5.372,60: R$ 138,47, em vez de R$ 138,46. Alíquotas, faixas, deduções e redutor não mudam. Lei nº 7.713/1988, art. 12-A; Lei nº 9.250/1995, art. 3º-A, incluído pela Lei nº 15.270/2025; competências de todas as tabelas cadastradas.
+- **Alcance:** folha mensal, 13º, férias, comissão, rendimentos de exercícios anteriores e folha da PMESP.
+- **Impacto no líquido:** no máximo R$ 0,01 por imposto. Casos simulados que mudam: folha mensal federal, 8 de 16.000; férias federais, 19 de 16.000; 13º federal, 22 de 16.000; comissão, 52 de 60.000; exercícios anteriores, 261 de 60.000; PMESP, 9 de 2.985. Em rendimento de exatamente R$ 7.000,00, o redutor sobe de R$ 46,60 para R$ 46,61.
 - **Sem mudança:** linha de base federal e valores gravados nos holerites salvos.
 - **Fora desta correção:** faixa máxima da folha mensal federal sem redutor, e exercícios anteriores com número de meses fracionário e base exatamente no limite de uma faixa. Registrados nas pendências de homologação.
 - **Revisão independente:** 226.000 folhas comparadas com a versão anterior e 1.614.819 casos de tabela e redutor recalculados fora do motor. Corrigidos o meio centavo na base e o ruído no limite do redutor.
 
-## PM-SP: Entrega 5 — abate-teto em ensaio — 24/12/2026
+## PMESP: Entrega 5 — abate-teto em ensaio — 24/12/2026
 
 - **Abate desligado:** `abate_teto_activation` não muda. A folha passa a mostrar composição, excesso estimado e bases simuladas, sem descontar. CE/SP, art. 115, XII; CF, art. 37, XI e § 11; STF, Tema 639; competências desde 07/2025.
 - **Todos os créditos conferidos:** cada parcela aparece como na soma, não confirmada, fora ou à parte. DEJEM, Atividade Delegada, GAM, bancas, comissões, BR e rubricas avulsas ficam fora da soma, com aviso do excesso caso entrem. Antes, parte delas não era citada.
@@ -90,7 +98,7 @@ Correções encontradas ao comparar a simulação com um demonstrativo real de 0
 - **Holerites salvos:** reabrem com os valores gravados.
 - **Migrações:** `20261225010000_pm_sp_entrega5_ceiling.sql` (matriz e versão de 2027) e `20261225010500_pm_sp_entrega5_normative_acts.sql` (fichas da Constituição do Estado e das Leis nº 18.152/2025 e nº 18.385/2025, que seguem “Em revisão”).
 
-## PM-SP: pendências de BR, décimos e designações — 24/12/2026
+## PMESP: pendências de BR, décimos e designações — 24/12/2026
 
 - **BR:** a tela pergunta se a pessoa recebe vantagem de mesma natureza. Quem recebe não tem a BR; sem resposta, a cota é calculada e o líquido fica não definitivo. LC nº 1.245/2014, art. 10, I, competências de pagamento de 2026.
 - **Décimos de GRI:** a soma de todos os lançamentos não passa de dez. Constituição do Estado, art. 133, competências desde 07/2025. Antes, cada lançamento era limitado sozinho.
@@ -100,7 +108,7 @@ Correções encontradas ao comparar a simulação com um demonstrativo real de 0
 - **Impacto no líquido:** nenhum em lançamentos válidos. Muda só para quem declarar vantagem de mesma natureza; somas de décimos acima de dez e designações acima de 10 horas passam a ser recusadas.
 - **Migração:** `20261225001000_pm_sp_pendencias_entrega3_normative_acts.sql` (fichas da LC nº 1.245/2014 e da Constituição do Estado).
 
-## PM-SP: Entrega 4 — 13º e férias — 24/12/2026
+## PMESP: Entrega 4 — 13º e férias — 24/12/2026
 
 - **Folha, 13º e férias juntos:** os três entram na mesma competência, cada um com base, previdência e IRRF próprios. Editar, remover ou desfazer um não altera os outros.
 - **1ª parte do 13º:** metade das parcelas permanentes do mês **anterior** (antes, do próprio mês), única no ano. Decreto nº 70.310/2025, arts. 1º, 2º e 5º, desde 01/01/2026; Decreto nº 42.564/1997, arts. 1º e 3º, até 31/12/2025.
@@ -114,12 +122,12 @@ Correções encontradas ao comparar a simulação com um demonstrativo real de 0
 - **Revisão independente:** 3.000 casos recalculados fora do motor; 2.976 iguais, 15 recusados com mensagem e 9 com R$ 0,01 no IRRF, anterior a esta entrega e registrado nas pendências. Corrigidos o critério de ano incompleto com 12 avos, o bloqueio da folha na cessação da compensação orgânica e avisos que faltavam.
 - **Sem mudança:** `calculateCareerIncomeTax`, `P-01`, `P-07` e `abate_teto_activation`, que continua desligada.
 
-## PM-SP: fichas da Bonificação por Resultados em Normas e vigências — 24/12/2026
+## PMESP: fichas da Bonificação por Resultados em Normas e vigências — 24/12/2026
 
 - Cadastro da LC nº 1.245/2014 (arts. 2º, 8º, 9º e 10) e do Decreto nº 70.482/2026 (art. 1º, exercício 2025). Sem mudança de cálculo.
 - Vínculo da vedação por vantagem de mesma natureza (art. 10, I) marcado como “Requer atualização”.
 
-## PM-SP: correções da auditoria das entregas 1 a 3 — 24/12/2026
+## PMESP: correções da auditoria das entregas 1 a 3 — 24/12/2026
 
 - **Cálculo:** BR soma as cotas antes de aplicar os tetos (LC nº 1.245/2014); GRI apurada pela tabela paga a fração dos décimos; cessação da compensação orgânica exige o ciclo seguinte (Decreto nº 38.541/1994); representação respeita o período informado; banca e comissão exigem identificador da designação (Decreto nº 38.542/1994).
 - **Ressalvas:** parcelas com incidência não confirmada marcam a folha como “Líquido não definitivo”. Nenhuma alíquota, valor ou vigência mudou; sem migração.
@@ -128,7 +136,7 @@ Correções encontradas ao comparar a simulação com um demonstrativo real de 0
 - **Após revisão:** IR retido não supera o crédito também na tabela da Capital; aulas sem definição de SPPREV, UFESP de viagem informada pelo usuário e auxílio sem renda anterior entram nas ressalvas; turno de outro mês não discrimina os totais.
 - **Memória:** o evento da folha mensal inclui os extras; a UFESP a conferir também avisa nas diárias de viagem.
 
-## PM-SP: Entrega 3 — gratificações e créditos (pacotes 3A a 3E) — 24/12/2026
+## PMESP: Entrega 3 — gratificações e créditos (pacotes 3A a 3E) — 24/12/2026
 
 - **Proteções preservadas:** `calculateCareerIncomeTax` (`src/services/agency/engine/payrollIncomeTax.ts`) não foi alterado (diferença de **R$ 0,00** em `tests/federalIncomeTaxBaseline.test.ts`); `abate_teto_activation` permanece `enabled: false`; Pendências `P-01` e `P-07` intactas; nenhum `NC` convertido em zero ou isenção; Entregas 4 e 5 não antecipadas.
 - **Migração `supabase/migrations/20261224230000_pm_sp_entrega3_gratifications_and_credits.sql`:** adiciona as chaves data-driven `organic_compensation`, `representation_gratification`, `teaching_and_exams`, `results_bonus` e `travel_dailies` em `MILITAR_SP.military_payroll_rules` e classifica `compensacaoOrganica`, `representacaoMensal`, `aulasPm` (`monthly`) e `diariaViagem` (`excluded`) em `abate_teto_rules`.
@@ -138,7 +146,7 @@ Correções encontradas ao comparar a simulação com um demonstrativo real de 0
 - **3D · Bonificação por Resultados — BR (`militaryResultsBonus.ts`):** LC nº 1.245/2014, Decreto nº 70.482/2026 (`exercício 2025`), PUIL 015/TJSP. Cotas `20/120` ou `30/180 UBVs` (`R$ 2.534,20` e `R$ 3.801,30`, sem somar tetos), participação mínima de `2/3` (exceção: licença-saúde policial), exclusões legais (GRI isolada não exclui), tributável no IRRF, sem SPPREV/reflexos e CBPM/teto `NC`.
 - **3E · Diárias de Viagem Nacional (`militaryTravelDailies.ts`):** Decreto nº 48.292/2003 (`9/7 UFESPs`, `[P]` para Aluno-Soldado/novas denominações), faixas de destino (`100%/80%/70%/50%` com pop ≥ 200 mil e dist ≥ 70 km, ou `0%`), `+25%` apoio Governador/Vice (DF 2026: `R$ 691,56`, `R$ 537,88`, `R$ 864,45`), frações pernoite/sem pernoite/regresso, zeramento legal, agregação mensal (`>50%` exige autorização, `>100%` bloqueado), limite de `30` diárias antecipadas e integração a `militaryShiftConflicts.ts`.
 
-## PM-SP: Entrega 2 — jornadas e alimentação — 24/12/2026
+## PMESP: Entrega 2 — jornadas e alimentação — 24/12/2026
 
 - **Proteções preservadas:** `calculateCareerIncomeTax` (`src/services/agency/engine/payrollIncomeTax.ts`) não foi alterado (diferença de **R$ 0,00** em `tests/federalIncomeTaxBaseline.test.ts`); `abate_teto_activation` permanece `enabled: false`; Pendência `P-01` permanece intacta; UFESP 2027 (`R$ 40,07`) mantém `pending_check: true` (Pendência `P-07`, Comunicado DICAR nº 89/2026).
 - **Migração `supabase/migrations/20261224220000_pm_sp_entrega2_duty_and_meal_rules.sql`:**
@@ -150,7 +158,7 @@ Correções encontradas ao comparar a simulação com um demonstrativo real de 0
 - **Conflitos por turno e UI:** `militaryShiftConflicts.ts` cruza identificador, data e turno (bloqueando DEJEM + alimentação no mesmo turno e sinalizando `requires_discrimination` para totais agregados); novos editores em `MilitaryBenefitsSection.tsx` e `MilitaryDutyEditors.tsx`; exibição do impacto incremental no IRRF, redutor e líquido em `taxBreakdownContent.tsx`, `MilitaryEventsSection.tsx` e `militaryPayslip.ts`.
 - **Impacto no líquido (conciliação § 8.2, Soldado 5a, 12/2026, sem dependentes):** DEJEM `0` (`4.864,95`), `1` (`5.046,87`), `2` (`5.228,78`), `4` (`5.592,60`), `8` (`6.468,76`) e `10` turnos (DEJEM bruta `3.073,60`, IRRF `390,74 → 1.414,86`, acréscimo de `+1.024,12` já integrado ao IRRF mensal sem segundo desconto, ganho líquido incremental `2.049,48`, líquido `6.914,43`). Snapshots salvos antes da Entrega 2 reabrem congelados sem recálculo automático.
 
-## PM-SP: Entrega 1 — folha mensal e eventos — 24/12/2026
+## PMESP: Entrega 1 — folha mensal e eventos — 24/12/2026
 
 - **Proteção federal (diferença de R$ 0,00):** `calculateCareerIncomeTax` (`src/services/agency/engine/payrollIncomeTax.ts`) não foi alterado. A comparação entre deduções legais e desconto simplificado mensal vigente (`global_config`, R$ 607,20 em 2026) ocorre exclusivamente em `militaryIncomeTax.ts`, com `tests/federalIncomeTaxBaseline.test.ts` (JMU, CJF, PJU-geral e MPU) preservando diferença de R$ 0,00.
 - **Abate-teto desligado:** `abate_teto_activation` permanece `enabled: false` (`20261224190000_pm_sp_abate_teto.sql` inalterada).
@@ -164,67 +172,67 @@ Correções encontradas ao comparar a simulação com um demonstrativo real de 0
 - **Interface e manutenção:** editores extraídos de `MilitaryEventsSection.tsx` para `MilitaryEventRow.tsx` e `MilitaryManualRubricRow.tsx` (todos os arquivos em `src/` dentro do limite de 450 linhas).
 - **Impacto no líquido (12/2026, sem dependentes):** Aluno-Soldado 0a +R$ 8,67 (R$ 4.605,20 → R$ 4.613,87 pelo simplificado); Soldado 0a +R$ 0,72 (R$ 4.741,71 → R$ 4.742,43); Aluno-Oficial 1º ano +R$ 9,30 (R$ 4.594,36 → R$ 4.603,66); Aluno-Oficial 2º ano +R$ 2,67 (R$ 4.708,22 → R$ 4.710,89); demais 6 cenários mensais do § 5 conciliados com `serviceSixthOnHazard: false` (1º Sargento 20a: R$ 7.578,99 vs R$ 7.661,33 sob `P-01`).
 
-## PM-SP: Entrega 0 — evidências, precisão decimal e regressão — 24/12/2026
+## PMESP: Entrega 0 — evidências, precisão decimal e regressão — 24/12/2026
 
 - **Escopo sem impacto em produção (R$ 0,00):** não altera `militaryPayroll`, `militaryExtraPay`, `militaryExtraDuty`, `militaryCeiling`, `calculateCareerIncomeTax` nem ativa `abate_teto_activation`.
 - **Precisão decimal exata (`src/services/agency/engine/decimalPrecision.ts`):** aritmética racional com `BigInt` e política `ROUND_HALF_UP` aplicada uma única vez sobre o valor absoluto no fechamento, com sinal contábil aplicado após o arredondamento (`1,0049 → 1,00`, `1,0050 → 1,01`, `1,0051 → 1,01`, `10,075 → 10,08`, `791,155 → 791,16`).
 - **Artefatos reproduzíveis em `src/docs/pm-sp/` (referência v3.3, commit base `e5748dd`):** `FONTES_NORMATIVAS.md`, `DICIONARIO_RUBRICAS.json` (28 fichas com campos obrigatórios do § 8.5, `[N]/[J]/[C]/[P]` e `NC` sem conversão em zero/isenção), `MATRIZ_INCIDENCIAS.md` (gerada por `scripts/generate-pm-sp-matrix.mjs` com validação `--check`), `CENARIOS_REFERENCIA.json` (6 cenários do § 5 e 6 de DEJEM do § 8.2) e `PENDENCIAS_HOMOLOGACAO.md` (9 pendências `P-01` a `P-09`).
 - **Regressão e amostras anonimizadas:** congelados em `tests/pmSpEntrega0Baseline.test.ts` e `tests/fixtures/pm-sp-anonymized-snapshots.json` os resultados atuais da folha militar (`42d9f074`/`e5748dd`) e, em `tests/federalIncomeTaxBaseline.test.ts` e `tests/fixtures/federal-irrf-baseline-2026.json`, a linha de base federal (JMU, CJF, PJU-geral e MPU) para exigir diferença de R$ 0,00 na Entrega 1.
 
-## PM-SP: alinhamento completo ao padrão da calculadora da JMU — 24/12/2026
+## PMESP: alinhamento completo ao padrão da calculadora da JMU — 24/12/2026
 
 - **Dados básicos e navegação:** grade em 3 colunas (Quadro/Categoria, Posto ou graduação com valor da competência em `R$` e Função Pro labore com `%` e `R$`), resumo expansível com tributos básicos, exibição do Pro labore no resumo lateral/overview e navegação por `location.hash` (`MILITARY_HASH_STEP_MAP`).
 - **Competência, Benefícios e etapa 5:** ajuda dinâmica com enquadramento normativo da vigência e links oficiais; valor por turno em `R$` e resumo calculado na diária de alimentação; etapa 5 mantida com o card de insalubridade e resumo calculado.
 - **Previdência, IRRF e Resultado:** motor passa a preencher memória estruturada de previdência do 13º e de IRRF do 13º (2ª parte) e de 1/3 de férias (inclusive isenção); accordions consolidados nas etapas Previdência e Imposto de Renda; memória inline no `ResultsSummary` para Previdência militar, CBPM, Previdência do 13º, IRRF mensal, IRRF do 13º e IRRF das férias.
 - **Créditos Eventuais, Descontos e abate-teto:** catálogo modal (`+ Adicionar crédito/desconto`), atalhos rápidos somente no estado vazio, toast `Desfazer`, bruto/líquido na linha e resumo no drawer, e suporte a múltiplos créditos e descontos avulsos militares (`military.manualRubrics`, mantendo compatibilidade com `otherDiscounts` salvo e recusa de `rubricasExtras` federais). Aviso de abate-teto concentrado no card `#abate-teto-card` em Descontos (com badge `!`) e no Resultado com atalho *Revisar em Descontos*.
 
-## PM-SP: calculadora no mesmo padrão da JMU — 24/12/2026
+## PMESP: calculadora no mesmo padrão da JMU — 24/12/2026
 
 - Busca no cabeçalho, seletor de mês e ano, cartões com ajuda, marcadores nas etapas, créditos e descontos por atalho, resumo e barra de ações completos, resultado com detalhamento e calculadora de campo.
 - Salvar holerite, reabrir e exportar em PDF e Excel passam a funcionar na folha militar. Não muda cálculos.
 
-## PM-SP: tela em etapas, como a da JMU — 24/12/2026
+## PMESP: tela em etapas, como a da JMU — 24/12/2026
 
 - Menu de etapas à esquerda (11 etapas, sem AQ), navegação Voltar/Avançar, resumo em tempo real e campo de observações. Não muda cálculos.
 
-## PM-SP: publicação em beta (etapa 7) — 24/12/2026
+## PMESP: publicação em beta (etapa 7) — 24/12/2026
 
-- Migrações da PM-SP (`20261224130000` a `20261224200000`) aplicadas em produção; órgão em `beta`. Abate-teto desligado; sem conferência com holerite real.
+- Migrações da PMESP (`20261224130000` a `20261224200000`) aplicadas em produção; órgão em `beta`. Abate-teto desligado; sem conferência com holerite real.
 
-## PM-SP: abate-teto, com ativação desligada (etapa 6) — 24/12/2026
+## PMESP: abate-teto, com ativação desligada (etapa 6) — 24/12/2026
 
 - **Atos normativos:** CE/SP, art. 115, XII; CF, art. 37, XI e § 11; STF, Tema 639. Enquadramento dos extras, do 13º e do terço: **A conferir**.
 - Migração `20261224190000_pm_sp_abate_teto`. Ativação desligada; JMU e CJF sem mudança.
 - Correção: o aviso de teto passa a comparar só a remuneração do mês, sem 13º, férias e extras.
 
-## PM-SP: DEJEM, Atividade Delegada e diária de alimentação (etapa 5) — 24/12/2026
+## PMESP: DEJEM, Atividade Delegada e diária de alimentação (etapa 5) — 24/12/2026
 
 - **Atos normativos:** LC nº 1.227/2013, arts. 1º a 3º (Lei nº 17.293/2020); Decreto nº 64.744/2020; Comunicado DICAR nº 88/2025 (UFESP 2026). UFESP 2027: **A conferir**.
 - Migração `20261224180000_pm_sp_extra_duty`. Competências a partir de `07/2025`; DEJEM e diária exigem UFESP cadastrada (2026 e 2027).
 
-## PM-SP: 13º e 1/3 de férias (etapa 4) — 24/12/2026
+## PMESP: 13º e 1/3 de férias (etapa 4) — 24/12/2026
 
 - **Atos normativos:** LC nº 644/1989, art. 1º; Decreto nº 70.310/2025, arts. 1º e 5º; LC nº 1.013/2007, art. 9º; CF, art. 7º, XVII; Lei nº 15.270/2025.
 - Migração `20261224170000_pm_sp_thirteenth_vacation`. Competências a partir de `07/2025`. 13º considera o ano inteiro igual ao mês informado.
 
-## PM-SP: quinquênio, sexta-parte e pro labore (etapa 3) — 24/12/2026
+## PMESP: quinquênio, sexta-parte e pro labore (etapa 3) — 24/12/2026
 
 - **Atos normativos:** LC nº 731/1993, arts. 3º, II e III, e 6º (LC nº 1.197/2013); Constituição do Estado, arts. 115, XVI, e 129; TJ-SP, IRDR 0026477-31.2021.8.26.0000 (**A conferir**: não lido no tribunal nesta etapa).
 - Migração `20261224160000_pm_sp_service_time_pro_labore`. Competências a partir de `07/2025`. Insalubridade fora do quinquênio por padrão e dentro da sexta-parte.
 
-## PM-SP: tela da folha mensal (etapa 2b) — 24/12/2026
+## PMESP: tela da folha mensal (etapa 2b) — 24/12/2026
 
 - Tela própria para a folha militar: competência, posto ou graduação, dependentes, insalubridade, CBPM e outros descontos, com holerite e memória. Sem salvar nem exportar. Não muda cálculos. O órgão segue em preparação.
 
-## PM-SP: folha mensal no motor (etapa 2) — 24/12/2026
+## PMESP: folha mensal no motor (etapa 2) — 24/12/2026
 
 - **Atos normativos:** Lei nº 13.954/2019 (alíquota de 10,5%, **A conferir**), Lei nº 452/1974 e LC nº 1.013/2007 (CBPM, 2%), LC nº 432/1985 (insalubridade; valor da folha pública, **A conferir**) e Lei nº 15.270/2025 (redutor do IRRF).
 - Migração `20261224150000_pm_sp_military_payroll_rules` e módulo `militaryPayroll`: padrão, RETP, insalubridade, previdência, CBPM e IRRF a partir de `07/2025`. A tela ainda não existe; o órgão segue em preparação.
 
-## PM-SP: catálogo, padrões e subteto (etapa 1) — 24/12/2026
+## PMESP: catálogo, padrões e subteto (etapa 1) — 24/12/2026
 
 - **Atos normativos:** LC nº 1.425/2025 (Anexo IX), Lei nº 18.441/2026 (Anexo III), LC nº 731/1993 (RETP) e Leis nº 18.152 e 18.385/2025 (subsídio do Governador).
-- Migração `20261224140000_register_pm_sp_power_and_org`: poder `MILITAR_SP` e órgão `pm-sp` como `coming_soon`. O simulador ainda não calcula a PM-SP.
+- Migração `20261224140000_register_pm_sp_power_and_org`: poder `MILITAR_SP` e órgão `pmesp` como `coming_soon`. O simulador ainda não calcula a PMESP.
 - Competências: tabelas de `07/2025` e `04/2026`; subteto de R$ 36.301,53. Sem lei para 2027, o valor segue aplicado e fica **A conferir**.
 
 ## Menu da calculadora — 24/12/2026

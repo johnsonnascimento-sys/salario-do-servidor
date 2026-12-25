@@ -4,6 +4,11 @@
       "source": "/simulador/stm",
       "destination": "/simulador/jmu",
       "permanent": true
+    },
+    {
+      "source": "/simulador/pm-sp",
+      "destination": "/simulador/pmesp",
+      "permanent": true
     }
   ],
   "rewrites": [

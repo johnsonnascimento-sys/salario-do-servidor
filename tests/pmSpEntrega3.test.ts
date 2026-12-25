@@ -19,7 +19,7 @@ const cargoOf = (padrao: string) => {
 const calc = (padrao: string, extra: Record<string, any> = {}) =>
     engine.calculateTotal({
         agencyConfig: config,
-        orgSlug: 'pm-sp',
+        orgSlug: 'pmesp',
         competencia: extra.competencia ?? '2026-12',
         periodo: extra.periodo ?? 1,
         tabelaIR: '2026',
@@ -428,7 +428,7 @@ async function main() {
         /auxílio-alimentação/,
     );
     console.log('3E · Diárias de Viagem Nacional OK.');
-    console.log('PM-SP Entrega 3 (3A–3E): todos os cenários validados.');
+    console.log('PMESP Entrega 3 (3A–3E): todos os cenários validados.');
 }
 
 main().catch(err => {

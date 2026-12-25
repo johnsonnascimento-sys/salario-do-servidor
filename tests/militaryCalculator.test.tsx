@@ -198,7 +198,7 @@ test('a navegação por hash abre a etapa correta e o aviso de abate-teto fica s
     let tree!: ReturnType<typeof create>;
     await act(async () => {
         tree = create(
-            <MemoryRouter initialEntries={['/simulador/pm-sp#descontos']}>
+            <MemoryRouter initialEntries={['/simulador/pmesp#descontos']}>
                 <Harness />
             </MemoryRouter>,
         );
