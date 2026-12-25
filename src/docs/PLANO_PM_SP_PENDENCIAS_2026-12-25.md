@@ -1,6 +1,6 @@
 # Plano: resolver as pendências da calculadora da PMESP
 
-25/12/2026. **Situação:** aprovado em 25/12/2026. Fases 0 e 1 concluídas no que não depende do usuário. Fase 2 publicada, com a migração aplicada em produção. Fase 3, grupo 1 (substituição, ajuda de custo e licença-prêmio em dinheiro), publicada, com a migração aplicada em produção. Fase 3, grupo 2 (jeton, abono de permanência, viagem internacional, margem consignável e aviso de promoção a Cabo), publicada, com a migração aplicada em produção. Fase 4, grupo 1 (reserva, reforma e pensão), pronta em PR; a migração `20261225090000_pmesp_fase4_inactive_and_pension.sql` ainda não foi aplicada. Fase 4, grupo 2 (reserva designada, acumulação e benefícios avulsos), a fazer.
+25/12/2026. **Situação:** aprovado em 25/12/2026. Fases 0 e 1 concluídas no que não depende do usuário. Fase 2 publicada, com a migração aplicada em produção. Fase 3, grupo 1 (substituição, ajuda de custo e licença-prêmio em dinheiro), publicada, com a migração aplicada em produção. Fase 3, grupo 2 (jeton, abono de permanência, viagem internacional, margem consignável e aviso de promoção a Cabo), publicada, com a migração aplicada em produção. Fase 4, grupo 1 (reserva, reforma e pensão), publicada, com a migração aplicada em produção. Fase 4, grupo 2 (reserva designada, acumulação e benefícios avulsos), a fazer.
 
 | Item | Situação em 25/12/2026 |
 | --- | --- |

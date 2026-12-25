@@ -7,7 +7,7 @@
 - **13º:** LC nº 644/1989, art. 7º. Supõe a mesma situação o ano inteiro.
 - **Casos em 12/2026, 1º Sargento com 30 anos:** reserva sem insalubridade, R$ 8.338,46; com insalubridade inteira e sem reflexo na sexta-parte, R$ 8.805,92; pensão de R$ 10.000,00, R$ 8.058,02.
 - **Competências:** desde 07/2025. A folha da ativa e os holerites salvos não mudam. `abate_teto_activation` continua desligada.
-- **Migração:** `20261225090000_pmesp_fase4_inactive_and_pension.sql`, ainda não aplicada em produção.
+- **Migração:** `20261225090000_pmesp_fase4_inactive_and_pension.sql`, aplicada em produção em 25/12/2026.
 
 ## PMESP: jeton, abono de permanência, viagem internacional, margem consignável e aviso de promoção — 25/12/2026
 
