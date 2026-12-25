@@ -69,6 +69,11 @@ export function militaryEffectiveConfig(read: (path: string) => string) {
     Object.assign(military.teaching_and_exams.versions[0], block(phase2Sql, 'exam_tax'));
     Object.assign(military.representation_gratification, block(phase2Sql, 'representation_f2'));
 
+    // Fase 3, grupo 1: substituição, ajuda de custo e licença-prêmio em dinheiro.
+    const phase3Sql = sql('20261225050000_pm_sp_fase3_active_credits');
+    Object.assign(military, block(phase3Sql, 'fase3'));
+    Object.assign(power.abate_teto_rules.versions[0].rubrics, block(phase3Sql, 'ceiling_f3'));
+
     const sheet = JSON.parse(read('supabase/catalogs/estadual/pm-sp.json'));
     return {
         ...power, org_slug: sheet.org_slug, org_name: sheet.org_name, power_name: sheet.power_name,

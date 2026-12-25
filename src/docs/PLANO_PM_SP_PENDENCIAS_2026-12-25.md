@@ -1,6 +1,6 @@
 # Plano: resolver as pendências da calculadora da PM-SP
 
-25/12/2026. **Situação:** aprovado em 25/12/2026. Fases 0 e 1 concluídas no que não depende do usuário. Fase 2 implementada, com migração a aplicar em produção.
+25/12/2026. **Situação:** aprovado em 25/12/2026. Fases 0 e 1 concluídas no que não depende do usuário. Fase 2 publicada, com a migração aplicada em produção. Fase 3, grupo 1 (substituição, ajuda de custo e licença-prêmio em dinheiro), implementada, com migração a aplicar em produção.
 
 | Item | Situação em 25/12/2026 |
 | --- | --- |

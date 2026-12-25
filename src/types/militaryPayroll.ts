@@ -1,6 +1,9 @@
 import type { MilitaryAlimonyInput, MilitaryAlimonyMemory } from './militaryAlimony';
 import type { MilitaryCeiling } from './militaryCeiling';
 import type {
+    MilitaryActiveCreditsConfig, MilitaryActiveCreditsMemory, MilitaryLeaveCashInput, MilitaryRelocationInput, MilitarySubstitutionInput,
+} from './militaryActiveCredits';
+import type {
     MilitaryEntrega3Memory,
     MilitaryExamBoardInput,
     MilitaryExamCommissionInput,
@@ -27,6 +30,7 @@ import type {
 
 export type { MilitaryAlimonyComposition, MilitaryAlimonyInput, MilitaryAlimonyMemory, MilitaryAlimonyRow } from './militaryAlimony';
 export type { MilitaryCeiling } from './militaryCeiling';
+export * from './militaryActiveCredits';
 export * from './militaryGratifications';
 export * from './militaryThirteenthVacation';
 
@@ -164,7 +168,7 @@ export interface MilitaryDelegatedCapitalConfig {
 }
 
 /** `power_config.military_payroll_rules`: folha de militar estadual. */
-export interface MilitaryPayrollRules {
+export interface MilitaryPayrollRules extends MilitaryActiveCreditsConfig {
     /** Adicional de insalubridade em valor fixo (graus mínimo, médio e máximo). */
     hazard_pay: {
         label: string;
@@ -321,6 +325,10 @@ export interface MilitaryInputs {
     examCommissions?: MilitaryExamCommissionInput[];
     resultsBonuses?: MilitaryResultsBonusInput[];
     travelDailies?: MilitaryTravelDailyInput[];
+    /** Fase 3: verbas da ativa. */
+    substitutions?: MilitarySubstitutionInput[];
+    relocations?: MilitaryRelocationInput[];
+    leaveCash?: MilitaryLeaveCashInput;
 }
 
 export interface MilitaryDejemTaxImpact {
@@ -434,6 +442,7 @@ export interface MilitaryPayrollMemory {
         source: string;
     };
     entrega3?: MilitaryEntrega3Memory;
+    activeCredits?: MilitaryActiveCreditsMemory;
     /** Ressalvas que impedem tratar o líquido como definitivo. */
     pendingWarnings?: string[];
 }

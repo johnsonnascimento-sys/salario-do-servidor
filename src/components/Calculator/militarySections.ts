@@ -65,6 +65,9 @@ export type MilitaryEventId =
     | 'comissoes_pm'
     | 'br'
     | 'diaria_viagem'
+    | 'substituicao'
+    | 'ajuda_custo'
+    | 'licenca_premio'
     | 'pensao'
     | 'outros';
 
@@ -145,6 +148,24 @@ export function militaryEvents(rules: MilitaryPayrollRules, state: Pick<Calculat
             description: 'Viagens nacionais (Dec. nº 48.292/2003 — 9/7 UFESPs, faixas e tetos mensais).',
             aliases: ['diária', 'viagem', 'diligência'],
             added: (inputs?.travelDailies?.length ?? 0) > 0,
+        },
+        rules.substitution && {
+            id: 'substituicao', type: 'C', label: rules.substitution.label,
+            description: 'Diferença por dia ao substituir Capitão ou superior.',
+            aliases: ['substituir', 'substituição de função', 'diferença de vencimentos'],
+            added: (inputs?.substitutions?.length ?? 0) > 0,
+        },
+        rules.relocation_allowance && {
+            id: 'ajuda_custo', type: 'C', label: rules.relocation_allowance.label,
+            description: 'Remoção para outro município ou serviço de praça em estância.',
+            aliases: ['mudança', 'remoção', 'transferência', 'estância'],
+            added: (inputs?.relocations?.length ?? 0) > 0,
+        },
+        rules.leave_cash && {
+            id: 'licenca_premio', type: 'C', label: rules.leave_cash.label,
+            description: '30 dias por ano convertidos em dinheiro, no mês do aniversário.',
+            aliases: ['licença-prêmio', 'pecúnia', 'conversão'],
+            added: inputs?.leaveCash !== undefined,
         },
         rules.alimony && {
             id: 'pensao', type: 'D', label: rules.alimony.label,

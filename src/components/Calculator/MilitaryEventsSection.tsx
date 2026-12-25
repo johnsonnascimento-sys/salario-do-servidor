@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { Award, BookOpen, Building2, Clock, FileSpreadsheet, Gift, Handshake, Plane, Plus, Scale, Sun, Users } from 'lucide-react';
+import { ArrowRightLeft, Award, BookOpen, Building2, CalendarCheck, Clock, FileSpreadsheet, Gift, Handshake, Plane, Plus, Scale, Sun, Truck, Users } from 'lucide-react';
 import { militaryCompetence } from '../../services/agency/adapters/militaryStateToParams';
 import {
     changeMilitaryThirteenth,
@@ -50,6 +50,9 @@ const ICONS: Record<MilitaryEventId, typeof Clock> = {
     comissoes_pm: Users,
     br: Award,
     diaria_viagem: Plane,
+    substituicao: ArrowRightLeft,
+    ajuda_custo: Truck,
+    licenca_premio: CalendarCheck,
     pensao: Scale,
     outros: FileSpreadsheet,
 };
@@ -65,6 +68,9 @@ const HELP: Record<MilitaryEventId, string> = {
     comissoes_pm: 'Exige designação pelo Comandante-Geral e impede duplicação das mesmas horas com bancas. Entra no IRRF do mês (Lei nº 7.713/1988, art. 3º, § 4º), sem quinquênio nem sexta-parte (Decreto nº 38.542/1994, art. 4º). As demais incidências estão a confirmar (P-04).',
     br: 'Exercício 2025 no Decreto nº 70.482/2026. Cotas de 20/30 UBVs (teto anual 120/180 UBVs). Tributável no IRRF (PUIL 015/TJSP), sem SPPREV.',
     diaria_viagem: 'Decreto nº 48.292/2003: 9/7 UFESPs, faixas de destino, frações de pernoite/regresso, teto de 50% (autorização) e 100% (absoluto).',
+    substituicao: 'Decreto nº 39.169/1994: diferença de padrão, RETP e tempo de serviço, por dia, quando o substituído é Capitão ou superior. Se a função puder ser de mais de um posto, vale o menor (art. 6º). Entra no IRRF e na CBPM.',
+    ajuda_custo: 'Decreto nº 39.168/1994: 100% do padrão acima de 150 km, 75% de 50 a 150 km e 50% abaixo de 50 km. Praça em estância por mais de 30 dias: 25%. Oficial recebe só uma por ano. Sem previdência e CBPM.',
+    licenca_premio: 'Decreto nº 52.031/2007: uma parcela de 30 dias por ano, igual à remuneração do mês do aniversário, se o Comando deferir. É indenização, sem IRRF (Súmula 136 do STJ), previdência e CBPM.',
     pensao: 'Percentual sobre a base escolhida em “Personalizar cálculo”, ou valor fixo. Lei nº 9.250/1995, art. 4º, II: reduz a base do IRRF mensal quando há decisão judicial, acordo homologado ou escritura pública. Se o desconto simplificado for mais vantajoso, ele é o aplicado.',
     outros: 'Desconto consolidado vindo de holerite salvo anteriormente. Ele não reduz o Imposto de Renda.',
 };
@@ -80,6 +86,9 @@ const ADDED: Record<MilitaryEventId, Partial<MilitaryInputs>> = {
     comissoes_pm: { examCommissions: [{ id: 'comissao-1', date: '', examName: '', designationId: '', commanderGeneralDesignation: '', activity: 'elaboracao', level: 'csp', hours: 1 }] },
     br: { resultsBonuses: [{ id: 'br-1', evaluatedYear: 2025, bimester: 1, mode: 'ubvs', informedUbvs: 20, effectiveDaysRatio: 1 }] },
     diaria_viagem: { travelDailies: [{ id: 'viagem-1', destination: '', destinationTier: 'df_manaus', overnights: 1 }] },
+    substituicao: { substitutions: [{ id: 'substituicao-1', replacedPadrao: '', days: 0 }] },
+    ajuda_custo: { relocations: [{ id: 'ajuda-1', reason: '' }] },
+    licenca_premio: { leaveCash: {} },
     pensao: { alimony: { amount: 0, mode: 'percentual', percent: 30 } },
     outros: { otherDiscounts: 0 },
 };
@@ -93,6 +102,9 @@ const REMOVED: Record<Exclude<MilitaryEventId, 'decimo' | 'ferias'>, Partial<Mil
     comissoes_pm: { examCommissions: undefined },
     br: { resultsBonuses: undefined },
     diaria_viagem: { travelDailies: undefined },
+    substituicao: { substitutions: undefined },
+    ajuda_custo: { relocations: undefined },
+    licenca_premio: { leaveCash: undefined },
     pensao: { alimony: undefined },
     outros: { otherDiscounts: undefined },
 };
@@ -204,6 +216,10 @@ export const MilitaryEventsSection: React.FC<Props> = ({
     const extras = militaryExtraPays(memory);
     const extraLines = (id: MilitaryEventId) => (id === 'decimo' ? extras.thirteenth : extras.vacation)?.lines ?? [];
 
+    const activeCredit = (id: MilitaryEventId) => id === 'substituicao' ? memory?.activeCredits?.substitution
+        : id === 'ajuda_custo' ? memory?.activeCredits?.relocation
+            : id === 'licenca_premio' ? memory?.activeCredits?.leaveCash : undefined;
+
     const eventAmounts = (id: MilitaryEventId): { amount?: { value: number; kind: 'gross' | 'discount' }; net?: number } => {
         if (!calculationReady) return {};
         if (id === 'pensao') return { amount: { value: memory?.alimony?.amount ?? 0, kind: 'discount' } };
@@ -220,6 +236,8 @@ export const MilitaryEventsSection: React.FC<Props> = ({
         if (id === 'comissoes_pm') return { amount: { value: memory?.entrega3?.teachingAndExams?.commissions.totalAmount ?? 0, kind: 'gross' } };
         if (id === 'br') return { amount: { value: memory?.entrega3?.resultsBonus?.totalAmount ?? 0, kind: 'gross' } };
         if (id === 'diaria_viagem') return { amount: { value: memory?.entrega3?.travelDailies?.totalAmount ?? 0, kind: 'gross' } };
+        const active = activeCredit(id);
+        if (active) return { amount: { value: active.amount, kind: 'gross' } };
         const lines = extraLines(id);
         const credits = lines.reduce((total, line) => total + (line.credit ?? 0), 0);
         const debits = lines.reduce((total, line) => total + (line.debit ?? 0), 0);
@@ -258,6 +276,8 @@ export const MilitaryEventsSection: React.FC<Props> = ({
                 ? [{ label: rules.delegated_activity?.label ?? 'Atividade Delegada', value: total, isDiscount: false }]
                 : [];
         }
+        const active = activeCredit(id);
+        if (active) return active.items.map(item => ({ label: item.label, value: item.amount, isDiscount: false }));
         if (id === 'pensao') {
             return memory?.alimony ? alimonySummaryLines(memory.alimony) : [];
         }
@@ -269,7 +289,7 @@ export const MilitaryEventsSection: React.FC<Props> = ({
     const source = (id: MilitaryEventId) => id === 'decimo' ? resolveMonth(rules.thirteenth?.versions, competence)?.source
         : id === 'ferias' ? resolveMonth(rules.vacation?.versions, competence)?.source
             : id === 'jornada' ? dutyRule?.source
-                : id === 'pensao' ? resolveMonth(rules.alimony?.versions, competence)?.source : undefined;
+                : id === 'pensao' ? resolveMonth(rules.alimony?.versions, competence)?.source : activeCredit(id)?.sources[0]?.source;
 
     const monthCeiling = militaryCeilingOf(memory);
     const showCeilingCard = !credit && (aboveCeiling || Boolean(monthCeiling && (monthCeiling.amountWithPending ?? monthCeiling.amount) > 0));
@@ -342,6 +362,10 @@ export const MilitaryEventsSection: React.FC<Props> = ({
                                 source={source(event.id)}
                                 editing={editing === event.id}
                                 inputs={inputs}
+                                rules={rules}
+                                rank={{ cargo: state.cargo, padrao: state.padrao }}
+                                competence={competence}
+                                activeCredit={calculationReady ? activeCredit(event.id) : undefined}
                                 year={state.anoRef}
                                 dutyRule={dutyRule}
                                 dejemImpact={memory?.duty?.dejemTaxImpact}

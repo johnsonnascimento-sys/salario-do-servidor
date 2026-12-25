@@ -2107,6 +2107,291 @@
         "fontePagadora": "Estado de São Paulo",
         "codigoOficial": "NC",
         "codigoIndicativo": null,
+        "natureza": "remuneratória eventual",
+        "id": "SUBSTITUICAO_PM",
+        "familia": "SUBSTITUICAO_PM",
+        "descricao": "Diferença de vencimentos por substituição"
+      },
+      "periodo": {
+        "vigenciaInicial": "2025-07-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2025-07-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "Oficial adido não recebe.",
+        "dependencias": [],
+        "unidade": "R$/dia",
+        "limites": "Substituído com posto de Capitão ou superior; até 30 dias no mês.",
+        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "fatoGerador": "Dia de efetiva substituição.",
+        "elegibilidade": "Quem substitui posto superior, na função prevista nos quadros.",
+        "formula": "(remuneração do posto substituído − remuneração própria − valor já incorporado) ÷ 30 × dias.",
+        "base": "Padrão, RETP, quinquênio, sexta-parte e pro labore da função, com o tempo de serviço do substituto."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "O RETP já está na diferença."
+        },
+        "ats": {
+          "status": "negativa",
+          "regra": "O quinquênio já está na diferença."
+        },
+        "sextaParte": {
+          "status": "negativa",
+          "regra": "A sexta-parte já está na diferença."
+        },
+        "decimoTerceiro": {
+          "status": "afirmativa",
+          "regra": "Variável do 13º (LC nº 644/1989)."
+        },
+        "tercoFerias": {
+          "status": "negativa",
+          "regra": "Fora por padrão; só continua nas férias após 1 ano de exercício (Decreto nº 39.169/1994, art. 5º, § 1º)."
+        },
+        "irrf": {
+          "status": "afirmativa",
+          "regra": "Integra a base mensal."
+        },
+        "spprev": {
+          "status": "negativa",
+          "regra": "Fora por padrão (LC nº 1.013/2007, art. 7º, § 1º), com opção de incluir. A conferir em holerite."
+        },
+        "cbpm": {
+          "status": "afirmativa",
+          "regra": "Integra a base de quem contribui (Lei nº 452/1974, art. 31)."
+        },
+        "teto": {
+          "status": "afirmativa",
+          "regra": "Integra a remuneração mensal (CE/SP, art. 115, XII)."
+        }
+      },
+      "incorporacao": {
+        "status": "negativa",
+        "regra": "Não se incorpora."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Não aplicável.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [],
+        "entregaAlvo": "Fase 3",
+        "testeAssociado": "tests/pmSpFase3.test.ts",
+        "ato": "LC Estadual SP nº 731/1993 e Decreto Estadual SP nº 39.169/1994",
+        "dispositivo": "LC, art. 4º; Decreto, arts. 2º a 7º",
+        "url": "https://www.al.sp.gov.br/repositorio/legislacao/decreto/1994/decreto-39169-08.09.1994.html",
+        "classificacaoDocx": [
+          "N"
+        ],
+        "classificacaoProjeto": [
+          "N",
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar estadual da ativa",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": null,
+        "natureza": "indenizatória",
+        "id": "AJUDA_CUSTO_PM",
+        "familia": "AJUDA_CUSTO_PM",
+        "descricao": "Ajuda de custo por remoção ou serviço em estância"
+      },
+      "periodo": {
+        "vigenciaInicial": "2025-07-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2025-07-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "Não cabe por conveniência própria.",
+        "dependencias": [],
+        "unidade": "R$/movimentação",
+        "limites": "Oficial: uma por ano. Curso, missão e estância: mais de 30 dias. Substituição em outra OPM: 30 dias ou mais.",
+        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "fatoGerador": "Remoção para outro município ou deslocamento de praça para estância turística.",
+        "elegibilidade": "Militar da ativa; a de estância é só para praças.",
+        "formula": "Padrão × 100% (acima de 150 km), 75% (50 a 150 km), 50% (abaixo de 50 km) ou 25% (estância).",
+        "base": "Padrão do posto ou graduação."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "Nenhuma vantagem incide sobre ela (art. 4º)."
+        },
+        "ats": {
+          "status": "negativa",
+          "regra": "Nenhuma vantagem incide sobre ela (art. 4º)."
+        },
+        "sextaParte": {
+          "status": "negativa",
+          "regra": "Nenhuma vantagem incide sobre ela (art. 4º)."
+        },
+        "decimoTerceiro": {
+          "status": "negativa",
+          "regra": "LC nº 644/1989 exclui ajuda de custo."
+        },
+        "tercoFerias": {
+          "status": "negativa",
+          "regra": "Indenizatória."
+        },
+        "irrf": {
+          "status": "condicional",
+          "regra": "Isenta na remoção entre municípios (Lei nº 7.713/1988, art. 6º, XX); a de estância entra na base.",
+          "dadoDecisorio": "Motivo da ajuda de custo.",
+          "resultadoPorHipotese": {
+            "remocao": "Não integra a base de IRRF.",
+            "estancia": "Integra a base de IRRF."
+          },
+          "ausenciaDado": "Sem motivo, não há cálculo."
+        },
+        "spprev": {
+          "status": "negativa",
+          "regra": "Vantagem não incorporável (LC nº 1.013/2007, art. 7º, § 1º, item 8)."
+        },
+        "cbpm": {
+          "status": "negativa",
+          "regra": "Excluída da base (Lei nº 452/1974, art. 31, § 3º)."
+        },
+        "teto": {
+          "status": "negativa",
+          "regra": "Excluída no enquadramento indenizatório (CF, art. 37, § 11)."
+        }
+      },
+      "incorporacao": {
+        "status": "negativa",
+        "regra": "Não se incorpora."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Não aplicável.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [],
+        "entregaAlvo": "Fase 3",
+        "testeAssociado": "tests/pmSpFase3.test.ts",
+        "ato": "Decreto Estadual SP nº 39.168/1994",
+        "dispositivo": "Arts. 1º a 4º",
+        "url": "https://www.al.sp.gov.br/repositorio/legislacao/decreto/1994/decreto-39168-08.09.1994.html",
+        "classificacaoDocx": [
+          "N"
+        ],
+        "classificacaoProjeto": [
+          "N",
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar estadual da ativa",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": null,
+        "natureza": "indenizatória",
+        "id": "LICENCA_PREMIO_PECUNIA",
+        "familia": "LICENCA_PREMIO_PECUNIA",
+        "descricao": "Licença-prêmio em dinheiro (30 dias)"
+      },
+      "periodo": {
+        "vigenciaInicial": "2025-07-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2025-07-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "Uma parcela por ano.",
+        "dependencias": [],
+        "unidade": "R$/ano",
+        "limites": "30 dias por ano, no mês do aniversário.",
+        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "fatoGerador": "Conversão deferida pelo Comando.",
+        "elegibilidade": "Militar em efetivo exercício em OPM, com licença-prêmio adquirida.",
+        "formula": "Remuneração do mês do aniversário, ou valor informado.",
+        "base": "Padrão, RETP, tempo de serviço, insalubridade, pro labore, representação e compensação orgânica. Parcelas a conferir em holerite."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "Indenizatória."
+        },
+        "ats": {
+          "status": "negativa",
+          "regra": "Indenizatória."
+        },
+        "sextaParte": {
+          "status": "negativa",
+          "regra": "Indenizatória."
+        },
+        "decimoTerceiro": {
+          "status": "negativa",
+          "regra": "Indenizatória."
+        },
+        "tercoFerias": {
+          "status": "negativa",
+          "regra": "Indenizatória."
+        },
+        "irrf": {
+          "status": "negativa",
+          "regra": "Súmula 136 do STJ. A conferir em holerite."
+        },
+        "spprev": {
+          "status": "negativa",
+          "regra": "Vantagem não incorporável (LC nº 1.013/2007, art. 7º, § 1º, item 8)."
+        },
+        "cbpm": {
+          "status": "negativa",
+          "regra": "Indenizatória. A conferir em holerite."
+        },
+        "teto": {
+          "status": "negativa",
+          "regra": "Excluída no enquadramento indenizatório (CF, art. 37, § 11)."
+        }
+      },
+      "incorporacao": {
+        "status": "negativa",
+        "regra": "Não se incorpora."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Não aplicável.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [],
+        "entregaAlvo": "Fase 3",
+        "testeAssociado": "tests/pmSpFase3.test.ts",
+        "ato": "LC Estadual SP nº 857/1999 e Decreto Estadual SP nº 52.031/2007",
+        "dispositivo": "LC, arts. 4º-A e 4º-B; Decreto, arts. 2º e 3º",
+        "url": "https://www.al.sp.gov.br/repositorio/legislacao/decreto/2007/decreto-52031-03.08.2007.html",
+        "classificacaoDocx": [
+          "N"
+        ],
+        "classificacaoProjeto": [
+          "N",
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar estadual da ativa",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": null,
         "natureza": "remuneratória",
         "id": "ADIANT_13_2026",
         "familia": "ADIANT_13",

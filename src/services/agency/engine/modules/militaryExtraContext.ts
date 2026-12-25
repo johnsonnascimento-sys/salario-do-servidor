@@ -14,6 +14,8 @@ export interface MilitaryExtraPayContext {
     /** Valor do padrão que serve de base às aulas na competência. */
     teachingStandardValue: (competence: string) => number;
     classes?: { hours: number; amountCents: number; pensionCents: number };
+    /** Diferença de substituição paga na folha do mês. */
+    substitution?: { cents: number; pensionCents: number };
     hasExamPay: boolean;
     /** Rubrica avulsa de representação não incorporada, que não entra no 13º nem no terço. */
     hasManualRepresentation: boolean;

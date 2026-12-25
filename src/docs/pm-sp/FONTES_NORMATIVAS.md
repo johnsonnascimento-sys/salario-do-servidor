@@ -73,11 +73,12 @@ A coluna **DOCX v3.3** preserva a classificação do documento externo. A coluna
 
 ## 2. Referências do escopo posterior (fora das Entregas 1–5)
 
-Registradas apenas para rastreabilidade; **não** devem ser implementadas neste ciclo:
+Substituição, ajuda de custo e licença-prêmio em dinheiro foram implementadas na Fase 3 (migração `20261225050000`, a aplicar em produção). As demais seguem registradas para as próximas entregas:
 
 - **Reserva e transição (`Q`):** LC nº 1.438/2026 (art. 1º, nova redação do art. 17 do DL nº 260/1970).
-- **Substituição remunerada (`X`):** Decreto nº 39.169/1994 (arts. 2º–7º; somente substituído ≥ Capitão PM).
-- **Ajuda de custo (`C`):** Decreto nº 39.168/1994 (arts. 1º–3º; faixas de 25%, 50%, 75% e 100%).
+- **Substituição remunerada (`X`):** Decreto nº 39.169/1994 (arts. 2º–7º; somente substituído ≥ Capitão PM). Lido na Alesp em 25/12/2026, com a retificação do art. 4º.
+- **Ajuda de custo (`C`):** Decreto nº 39.168/1994 (arts. 1º–4º; faixas de 25%, 50%, 75% e 100%). Lido na Alesp em 25/12/2026.
+- **Licença-prêmio em dinheiro:** LC nº 857/1999, arts. 4º-A e 4º-B; Decreto nº 52.031/2007, arts. 2º e 3º; Súmula 136 do STJ. Lidos em 25/12/2026, salvo a súmula, conferida só pelo enunciado.
 - **Abono de permanência (`K`, `AD`, `AN`):** Súmula 148/TJSP, PUIL 033/TJSP e Tema Repetitivo 1.233/STJ (servidores federais).
 - **Margem consignável (`AG`, `AO`):** Decretos nº 60.435/2014, 61.750/2015, 61.948/2016, 66.622/2022, 70.783/2026 e Resolução SFP nº 36/2022.
 - **Auxílio-reclusão (`AE`, `AI`):** Lei nº 452/1974 (art. 29) e Decreto nº 52.860/2008 (arts. 25–30) — critério de renda `NC` (bloqueado).
@@ -92,7 +93,7 @@ Registradas apenas para rastreabilidade; **não** devem ser implementadas neste 
 
 > **Atualização Entrega 5:** matriz do teto completa e versão de 2027 com `pending_check` em `20261225010000_pm_sp_entrega5_ceiling.sql` (aplicada em produção; conferido em 25/12/2026). Em 24 e 25/12/2026, a pesquisa no portal da Alesp mostrou o PL nº 964/2026 em autógrafo (nº 34.526, de 18/12/2026), sem lei localizada. O Diário Oficial de 19 a 23/12/2026 também não traz a lei; não houve edição em 24 e 25/12. A Lei nº 18.385/2025 prorroga o subsídio só para 2026.
 
-> **Atualização Fase 2 (25/12/2026):** CBPM no 13º e no terço, IRRF de bancas e comissões, tabela do MPSP desde 08/2026, outros órgãos do Estado por valor informado e IRRF da GAM informado. Migração `20261225040000`, a aplicar em produção. IRRF de bancas: Lei nº 7.713/1988, art. 3º, § 4º (https://www.planalto.gov.br/ccivil_03/leis/l7713.htm), lida em 25/12/2026.
+> **Atualização Fase 2 (25/12/2026):** CBPM no 13º e no terço, IRRF de bancas e comissões, tabela do MPSP desde 08/2026, outros órgãos do Estado por valor informado e IRRF da GAM informado. Migração `20261225040000`, aplicada em produção. IRRF de bancas: Lei nº 7.713/1988, art. 3º, § 4º (https://www.planalto.gov.br/ccivil_03/leis/l7713.htm), lida em 25/12/2026.
 
 > **Atualização Entrega 3:** Pacotes 3A a 3E implementados em módulos isolados (`militaryAviation.ts`, `militaryRepresentation.ts`, `militaryTeachingAndExams.ts`, `militaryResultsBonus.ts`, `militaryTravelDailies.ts`, `militaryEntrega3Orchestrator.ts`) e migration `20261224230000_pm_sp_entrega3_gratifications_and_credits.sql` aplicada em produção. Mantidas intactas `P-01` (sexta-parte), `P-02` (MPSP tabela automática suspensa), `P-03` (GAM `2026-11+` bloqueada e `NC`), `P-04` (bancas/comissões sem herdar incidências de aulas), `P-07` (`pending_check: true` UFESP 2027), `abate_teto_activation: false` e `calculateCareerIncomeTax` inalterada.
 

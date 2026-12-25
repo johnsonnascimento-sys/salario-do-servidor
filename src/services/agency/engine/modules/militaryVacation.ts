@@ -98,6 +98,7 @@ export function calculateMilitaryVacation(input: MilitaryVacationInput, context:
                 ? [`${config.label}: a representação não incorporada ficou fora. Informe se ela continua sendo paga nas férias.`] : []),
             ...(context.classes && !composed.selected.some(item => item.key === 'aulas')
                 ? [`${config.label}: as aulas ficaram fora, porque não há regra confirmada para incluí-las.`] : []),
+            ...(context.substitution?.cents ? [`${config.label}: a substituição ficou fora. Ela só continua nas férias depois de um ano de exercício (Decreto nº 39.169/1994, art. 5º, § 1º). Se for o caso, informe o bruto do holerite.`] : []),
             ...composed.pending,
             ...(manualCents !== undefined ? [manualExtraWarning(config.label)] : []),
             ...(monthsApart(referenceCompetence, current.competence) > MAX_MONTHS_FROM_PAYMENT

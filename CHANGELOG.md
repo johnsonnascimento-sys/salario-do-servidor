@@ -1,3 +1,13 @@
+## PM-SP: substituição, ajuda de custo e licença-prêmio em dinheiro — 25/12/2026
+
+- **Substituição:** diferença por dia quando o substituído é Capitão ou superior. LC nº 731/1993, art. 4º; Decreto nº 39.169/1994. Entra no IRRF, na CBPM, no teto e no 13º; previdência só por opção. 1º Tenente por Capitão, 10 dias em 12/2026: R$ 385,88.
+- **Ajuda de custo:** 100%, 75% ou 50% do padrão pela distância; 25% para praça em estância. Decreto nº 39.168/1994. Soldado acima de 150 km em 12/2026: R$ 2.486,11. Isenta de IRRF na remoção (Lei nº 7.713/1988, art. 6º, XX).
+- **Licença-prêmio em dinheiro:** 30 dias por ano, no valor da remuneração do mês. LC nº 857/1999, art. 4º-A; Decreto nº 52.031/2007; Súmula 136 do STJ.
+- **Competências:** desde 07/2025. Divisor da substituição, parcelas da licença-prêmio e incidências seguem a conferir em holerite, com aviso na folha.
+- **Sem mudança:** sem essas verbas, o resultado é o mesmo. Holerites salvos reabrem com os valores gravados. `abate_teto_activation` continua desligada.
+- **Pensão alimentícia:** registrado que o demonstrativo de 01/2026 desconta SPPREV e CBPM da base, e não o IRRF. O padrão da tela não mudou.
+- **Migração:** `20261225050000_pm_sp_fase3_active_credits.sql`, a aplicar em produção antes de publicar o código.
+
 ## PM-SP: CBPM no 13º e nas férias, bancas no IRRF e tabela do MPSP — 25/12/2026
 
 - **CBPM no 13º (`P-05`):** 2% sobre o 13º inteiro, no acerto, menos o já descontado. LC nº 644/1989, art. 10; Decreto nº 70.310/2025, art. 1º, II. De 07 a 12/2025, em cada parcela (Decreto nº 42.564/1997, art. 3º). Só para quem contribui. Soldado em 12/2026: R$ 115,16.
@@ -9,7 +19,7 @@
 - **GAM da Prefeitura (`P-03`):** campo para o IRRF retido por ela. Desde 11/2026 a gratificação continua sem cálculo, por falta da tabela.
 - **Conferência:** 3.000 folhas recalculadas fora do motor, sem divergência. Sem 13º, férias, bancas ou comissões, o resultado é igual ao anterior. `abate_teto_activation` continua desligada.
 - **Holerites salvos:** reabrem com os valores gravados; se recalculados, usam as regras novas.
-- **Migração:** `20261225040000_pm_sp_fase2_contributions_and_representation.sql`, a aplicar antes de publicar o código.
+- **Migração:** `20261225040000_pm_sp_fase2_contributions_and_representation.sql`, aplicada em produção em 25/12/2026, antes da publicação do código.
 
 ## PM-SP: UFESP de 2025, 2026 e 2027 conferida no Diário Oficial — 25/12/2026
 
