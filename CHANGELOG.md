@@ -6,7 +6,7 @@
 - **Margem consignável:** cartão em Descontos com 35%, 5% e 15% da base. Decretos nº 60.435/2014, 61.750/2015, 61.948/2016 e 66.622/2022. É só um indicador: não muda o líquido.
 - **Promoção a Cabo:** aviso para Soldado, com a data pelo ano de ingresso. Lei nº 18.442/2026, Disposições Transitórias, art. 4º. Diferença em 12/2026: R$ 400,38. Não muda a graduação.
 - **Competências:** desde 07/2025. Sem essas verbas, o líquido é o mesmo. Holerites salvos reabrem com os valores gravados. `abate_teto_activation` continua desligada.
-- **Migração:** `20261225080000_pmesp_fase3_group2.sql`, ainda não aplicada em produção. Deve ser aplicada antes da publicação do código.
+- **Migração:** `20261225080000_pmesp_fase3_group2.sql`, aplicada em produção em 25/12/2026.
 
 ## PMESP: ajustes conferidos em demonstrativo de 10/2026 — 25/12/2026
 

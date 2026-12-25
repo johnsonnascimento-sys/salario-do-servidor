@@ -1,6 +1,6 @@
 # Plano: resolver as pendências da calculadora da PMESP
 
-25/12/2026. **Situação:** aprovado em 25/12/2026. Fases 0 e 1 concluídas no que não depende do usuário. Fase 2 publicada, com a migração aplicada em produção. Fase 3, grupo 1 (substituição, ajuda de custo e licença-prêmio em dinheiro), publicada, com a migração aplicada em produção. Fase 3, grupo 2 (jeton, abono de permanência, viagem internacional, margem consignável e aviso de promoção a Cabo), implementada, aguardando autorização para a migração.
+25/12/2026. **Situação:** aprovado em 25/12/2026. Fases 0 e 1 concluídas no que não depende do usuário. Fase 2 publicada, com a migração aplicada em produção. Fase 3, grupo 1 (substituição, ajuda de custo e licença-prêmio em dinheiro), publicada, com a migração aplicada em produção. Fase 3, grupo 2 (jeton, abono de permanência, viagem internacional, margem consignável e aviso de promoção a Cabo), publicada, com a migração aplicada em produção.
 
 | Item | Situação em 25/12/2026 |
 | --- | --- |
