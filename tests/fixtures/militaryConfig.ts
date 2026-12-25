@@ -56,6 +56,9 @@ export function militaryEffectiveConfig(read: (path: string) => string) {
     power.military_payroll_rules.reference_unit.versions.unshift(...block(alimonySql, 'ufesp_2025'));
     Object.assign(power.military_payroll_rules, block(alimonySql, 'alimony'));
 
+    // UFESP de 2025, 2026 e 2027 conferida no Diário Oficial (encerra a P-07).
+    power.military_payroll_rules.reference_unit.versions = block(sql('20261225030000_pm_sp_ufesp_official_acts'), 'ufesp_doe');
+
     const sheet = JSON.parse(read('supabase/catalogs/estadual/pm-sp.json'));
     return {
         ...power, org_slug: sheet.org_slug, org_name: sheet.org_name, power_name: sheet.power_name,

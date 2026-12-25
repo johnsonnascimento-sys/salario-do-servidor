@@ -1,3 +1,11 @@
+## PM-SP: UFESP de 2025, 2026 e 2027 conferida no Diário Oficial — 25/12/2026
+
+- **Atos lidos:** Comunicados DICAR nº 88/2024 (R$ 37,02 em 2025), nº 88/2025 (R$ 38,42 em 2026) e nº 89/2026 (R$ 40,07 em 2027), publicados com base no art. 603 das Disposições Finais do RICMS. Encerra a pendência `P-07`.
+- **Efeito:** os valores não mudam. Sai o aviso de UFESP a conferir em DEJEM, diária de alimentação, auxílio-alimentação e diária de viagem de 07 a 12/2025 e de 2027.
+- **Continua a conferir:** qual mês da UFESP vale na diária de alimentação e o teto de 2027 (`P-08`), ainda sem lei publicada até o Diário Oficial de 23/12/2026.
+- **Documentos:** pedidos de acesso à informação prontos, coeficientes do MPSP lidos na republicação de 05/10/2026 e incidências municipais da GAM registradas. O cálculo das duas gratificações ainda não mudou.
+- **Migração:** `20261225030000_pm_sp_ufesp_official_acts.sql` (cadastro da UFESP e fichas dos três comunicados). A ordem em relação ao código não importa.
+
 ## PM-SP: cartões de 13º e férias no padrão da folha federal — 25/12/2026
 
 - **Frente do cartão:** 13º com `Receber 1ª parte` e `Receber 2ª parte (acerto)`; bruto e líquido por parcela; férias com dias, data de início e totais.

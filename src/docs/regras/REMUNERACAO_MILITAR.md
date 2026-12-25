@@ -95,7 +95,7 @@ Folha, 13º e férias são três apurações na mesma competência, cada uma com
 
 ## Extras do mês (Entrega 2)
 
-Fontes: LC nº 1.227/2013, arts. 1º a 4º (art. 3º com a redação da Lei nº 17.293/2020); PUIL 022/TJSP; Decreto nº 64.744/2020, art. 3º, parágrafo único; LC nº 1.425/2025, arts. 7º e 9º, II; Leis Mun. SP nº 14.977/2009 e nº 18.038/2023; Comunicado DICAR nº 88/2024 (2025, `pending_check: true`), nº 88/2025 (2026) e Comunicado DICAR nº 89/2026 (`pending_check: true`, Pendência `P-07`).
+Fontes: LC nº 1.227/2013, arts. 1º a 4º (art. 3º com a redação da Lei nº 17.293/2020); PUIL 022/TJSP; Decreto nº 64.744/2020, art. 3º, parágrafo único; LC nº 1.425/2025, arts. 7º e 9º, II; Leis Mun. SP nº 14.977/2009 e nº 18.038/2023; Comunicados DICAR nº 88/2024 (UFESP de 2025), nº 88/2025 (2026) e nº 89/2026 (2027), lidos no Diário Oficial.
 
 | Extra | Cálculo | Limite e incidências |
 | --- | --- | --- |
@@ -104,7 +104,7 @@ Fontes: LC nº 1.227/2013, arts. 1º a 4º (art. 3º com a redação da Lei nº 
 | Auxílio-alimentação | R$ 12,00 × dias efetivamente elegíveis; exige retribuição global do mês anterior (sem estimar pela folha atual nem bloquear pelo posto) | Elegível até 240 UFESPs do 1º dia útil do mês de referência (R$ 9.220,80 em 2026). Renda desconhecida deixa elegibilidade pendente. |
 | Diária de alimentação | UFESP do **mês do serviço** (`mealServiceCompetence`). Múltiplas faixas combinadas no mesmo mês: `8–12 h` (1 UFESP), `12–18 h` (2 UFESPs), `18–24 h` (3 UFESPs) | Limites isolados de 30/15/10 e **teto combinado de 30 UFESPs/mês** (R$ 1.152,60 em 2026; R$ 1.202,10 em 2027). Vedada com alimentação fornecida ou diária de diligência no mesmo serviço. |
 
-**Unidades fiscais por data:** UFESP e UBV são versionadas separadamente (`militaryFiscalUnits.ts`). UBV = R$ 126,71 desde `07/2025`; UFESP 2026 = R$ 38,42 ; UFESP de `07–12/2025` = R$ 37,02 com `pending_check: true`; UFESP 2027 = R$ 40,07 com `pending_check: true` (Pendência `P-07`). Ausência de versão e sobreposição de vigências são recusadas.
+**Unidades fiscais por data:** UFESP e UBV são versionadas separadamente (`militaryFiscalUnits.ts`). UBV = R$ 126,71 desde `07/2025`; UFESP de `07–12/2025` = R$ 37,02; de 2026 = R$ 38,42; de 2027 = R$ 40,07. Valor cadastrado sem o ato lido leva `pending_check` e gera aviso na folha. Ausência de versão e sobreposição de vigências são recusadas.
 
 **Mês do serviço na alimentação:** simulação nova supõe o mês anterior ao da folha (`anterior`) e o acompanha quando a competência muda; a pessoa pode escolher outro. Holerite salvo sem o campo mantém o mês da folha. O Decreto nº 64.744/2020, art. 2º, usa a UFESP sem dizer de qual mês: o critério vem de um demonstrativo de 01/2026, com serviço em 12/2025. Mês posterior ao da folha é recusado. O valor só muda na virada do ano; quando muda, o líquido fica não definitivo e a folha mostra o valor pelo mês da folha.
 

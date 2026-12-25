@@ -59,9 +59,8 @@ test('demonstrativo de 01/2026: IRRF, alimentação e líquido iguais aos pagos'
     assert.deepEqual(rows.filter(row => row.label === 'Pensão alimentícia'), [{ label: 'Pensão alimentícia', value: ALIMONY, type: 'D' }]);
     const total = (type: 'C' | 'D') => rows.filter(row => row.type === type).reduce((sum, row) => sum + Math.round(row.value * 100), 0);
     assert.deepEqual([total('C'), total('D')], [Math.round(result.totalGross * 100), Math.round(result.totalDeductions * 100)]);
-    // Ressalvas: a UFESP de 2025 e o critério do mês do serviço.
+    // Ressalva: o critério do mês do serviço.
     assert.deepEqual(pending, [
-        'UFESP de 2025 ainda a conferir no ato oficial.',
         'Diária de alimentação: calculada pela UFESP do mês do serviço (2025-12); o decreto não indica o mês. Pela UFESP do mês da folha, seriam R$ 345,78.',
     ]);
 });
@@ -180,7 +179,8 @@ test('DEJEM feita em 2025 e paga em 2026 usa a UFESP do serviço', async () => {
     // 2 turnos × 8 × 37,02 = 592,32.
     const { memory, pending } = await run({ dutyShifts: 2, dutyServiceCompetence: '2025-12' });
     assert.equal(memory.duty?.dejemGrossAmount, 592.32);
-    assert.ok(has(pending, /UFESP de 2025 ainda a conferir/));
+    // Valor conferido no Comunicado DICAR nº 88/2024: sem ressalva.
+    assert.ok(!has(pending, /UFESP/));
 });
 
 test('turnos discriminados: a diária de alimentação é conferida no mês do serviço', async () => {
