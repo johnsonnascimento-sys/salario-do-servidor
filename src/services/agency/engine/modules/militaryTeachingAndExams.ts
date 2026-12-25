@@ -14,6 +14,8 @@ export interface TeachingAndExamsCalculationResult {
     classesCbpmBaseCents: number;
     classesIrrfBaseCents: number;
     classesCeilingBaseCents: number;
+    /** Bancas e comissões na base do IRRF do mês. */
+    examsIrrfBaseCents: number;
     pendingItems: Array<{ code: string; rubric: string; message: string }>;
     memory: MilitaryTeachingAndExamsMemory;
 }
@@ -38,7 +40,8 @@ function createDesignationRegistry() {
     };
 }
 
-const EXAM_PENDING_INCIDENCES = ['ATS', 'sexta-parte', '13º', '1/3 férias', 'IRRF', 'SPPREV', 'CBPM', 'teto', 'incorporação'];
+/** Fora de ATS, sexta-parte e incorporação: Decreto nº 38.542/1994, art. 4º. O restante segue a confirmar. */
+const EXAM_PENDING_INCIDENCES = ['13º', '1/3 férias', 'IRRF', 'SPPREV', 'CBPM', 'teto'];
 
 /** Calcula a chave ISO da semana (AAAA-Www) para agrupar aulas na semana sem criar teto mensal artificial. */
 export function isoWeekKey(dateStr: string): string {
@@ -249,28 +252,24 @@ export function calculateMilitaryTeachingAndExams(
         });
     }
 
-    const boardNotes: string[] = [];
-    if (brd.length > 0) {
-        boardNotes.push(
-            `${rule.exam_pending_id}: incidências NC mantidas pendentes — regras de aulas NÃO se propagam para bancas (${EXAM_PENDING_INCIDENCES.join(', ')}).`,
-        );
+    const examsTaxable = rule.exam_taxable === true;
+    const examPending = EXAM_PENDING_INCIDENCES.filter(item => item !== 'IRRF' || !examsTaxable);
+    const describeExams = (rubric: string, active: boolean): string[] => {
+        if (!active) return [];
         pendingItems.push({
             code: rule.exam_pending_id,
-            rubric: 'Bancas examinadoras',
-            message: `Incluídas no líquido sem IRRF, SPPREV, CBPM e teto, porque as incidências não estão confirmadas (NC: ${EXAM_PENDING_INCIDENCES.join(', ')}). O líquido pode ser menor.`,
+            rubric,
+            message: examsTaxable
+                ? `Incluídas no IRRF do mês (Lei nº 7.713/1988, art. 3º, § 4º), sem SPPREV, CBPM e teto, porque essas incidências não estão confirmadas (NC: ${examPending.join(', ')}). O líquido pode ser menor.`
+                : `Incluídas no líquido sem IRRF, SPPREV, CBPM e teto, porque as incidências não estão confirmadas (NC: ${examPending.join(', ')}). O líquido pode ser menor.`,
         });
-    }
-    const commissionNotes: string[] = [];
-    if (com.length > 0) {
-        commissionNotes.push(
-            `${rule.exam_pending_id}: incidências NC mantidas pendentes — regras de aulas NÃO se propagam para comissões (${EXAM_PENDING_INCIDENCES.join(', ')}).`,
-        );
-        pendingItems.push({
-            code: rule.exam_pending_id,
-            rubric: 'Comissões examinadoras',
-            message: `Incluídas no líquido sem IRRF, SPPREV, CBPM e teto, porque as incidências não estão confirmadas (NC: ${EXAM_PENDING_INCIDENCES.join(', ')}). O líquido pode ser menor.`,
-        });
-    }
+        return [
+            `${rubric}: não se incorporam, e nenhuma vantagem incide sobre elas (Decreto nº 38.542/1994, art. 4º): sem quinquênio nem sexta-parte.`,
+            `${rule.exam_pending_id}: as regras de aulas não valem para ${rubric.toLowerCase()}; a confirmar: ${examPending.join(', ')}.`,
+        ];
+    };
+    const boardNotes = describeExams('Bancas examinadoras', brd.length > 0);
+    const commissionNotes = describeExams('Comissões examinadoras', com.length > 0);
 
     const unverifiedOverlap = brd.some(board => com.some(commission =>
         board.date === commission.date
@@ -290,6 +289,7 @@ export function calculateMilitaryTeachingAndExams(
         classesCbpmBaseCents,
         classesIrrfBaseCents,
         classesCeilingBaseCents,
+        examsIrrfBaseCents: examsTaxable ? sumClosedCents([boardsTotalCents, commissionsTotalCents]) : 0,
         pendingItems,
         memory: {
             referencePadrao: config.reference_padrao,
@@ -313,7 +313,8 @@ export function calculateMilitaryTeachingAndExams(
                 totalAmount: centsToCurrency(boardsTotalCents),
                 designationTotals: boardDesignationTotals,
                 pendingId: rule.exam_pending_id,
-                pendingIncidences: brd.length > 0 ? [...EXAM_PENDING_INCIDENCES] : [],
+                pendingIncidences: brd.length > 0 ? examPending : [],
+                irrfIncluded: examsTaxable,
                 notes: boardNotes,
             },
             commissions: {
@@ -322,11 +323,13 @@ export function calculateMilitaryTeachingAndExams(
                 totalAmount: centsToCurrency(commissionsTotalCents),
                 designationTotals: commissionDesignationTotals,
                 pendingId: rule.exam_pending_id,
-                pendingIncidences: com.length > 0 ? [...EXAM_PENDING_INCIDENCES] : [],
+                pendingIncidences: com.length > 0 ? examPending : [],
+                irrfIncluded: examsTaxable,
                 notes: commissionNotes,
             },
             source: rule.source,
             decreeSource: rule.decree_source,
+            ...(examsTaxable && rule.exam_tax_source ? { examTaxSource: rule.exam_tax_source } : {}),
         },
     };
 }

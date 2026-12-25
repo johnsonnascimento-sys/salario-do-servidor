@@ -54,7 +54,7 @@ export interface MilitaryOrganicCompensationMemory {
 }
 
 /** 3B — Gratificações de Representação. */
-export type MilitaryRepresentationOrgan = 'executivo' | 'mpsp' | 'gam_pmsp';
+export type MilitaryRepresentationOrgan = 'executivo' | 'mpsp' | 'outro_estadual' | 'gam_pmsp';
 export type MilitaryRepresentationKind = 'funcao_atual' | 'diferenca' | 'decimos_incorporados';
 
 export interface MilitaryRepresentationConfig {
@@ -68,10 +68,14 @@ export interface MilitaryRepresentationConfig {
     mpsp: {
         label: string;
         automatic_table_suspended: boolean;
-        pending_id: string;
-        pending_reason: string;
+        pending_id?: string;
+        pending_reason?: string;
         source: string;
+        /** Coeficientes em UBV por posto ou graduação, com os efeitos de cada resolução. */
+        versions?: (MilitaryRuleVersion & { coefficients_by_padrao: Record<string, number> })[];
     };
+    /** Outros órgãos do Estado sem tabela cadastrada (Alesp, TJSP, TJM, Casa Militar): só valor informado. */
+    other_state?: { label: string; source: string };
     gam_pmsp: {
         label: string;
         pending_id: string;
@@ -94,7 +98,7 @@ export interface MilitaryRepresentationEntryInput {
     periodEnd?: string;
     /** Grupo do Decreto nº 53.966/2009 (I a XVII), usado no Executivo. */
     executiveGroup?: string;
-    /** Modo de apuração: MPSP exige 'informed' enquanto P-02 estiver suspensa. */
+    /** Modo de apuração: pela tabela do órgão, quando cadastrada, ou valor informado. */
     mode: 'automatic' | 'informed';
     informedAmount?: number;
     /** Para 'decimos_incorporados' (GRI): quantidade de décimos (1 a 10) e data de incorporação. */
@@ -102,6 +106,8 @@ export interface MilitaryRepresentationEntryInput {
     incorporationDate?: string;
     /** Premissa contributiva de SPPREV (obrigatória para não presumir). */
     spprevIncluded?: boolean;
+    /** GAM: IRRF já retido pela Prefeitura, do holerite municipal. */
+    withheldIncomeTax?: number;
     /** Indica se há outra gratificação de mesma natureza (incompatível com GAM). */
     hasSameNatureAdvantage?: boolean;
 }
@@ -135,6 +141,8 @@ export interface MilitaryRepresentationMemory {
     spprevBase: number;
     irrfBase: number;
     ceilingBase: number;
+    /** IRRF da GAM informado, retido pelo município. */
+    withheldIncomeTax?: number;
     notes: string[];
     sources: { label: string; source: string }[];
 }
@@ -151,6 +159,9 @@ export interface MilitaryTeachingAndExamsConfig {
         max_weekly_class_hours: number;
         max_designation_exam_hours: number;
         exam_pending_id: string;
+        /** Bancas e comissões entram no IRRF do mês (Lei nº 7.713/1988, art. 3º, § 4º). */
+        exam_taxable?: boolean;
+        exam_tax_source?: string;
         levels: Record<MilitaryTeachingLevel, { label: string; rate: number }>;
     })[];
 }
@@ -214,6 +225,8 @@ export interface MilitaryTeachingAndExamsMemory {
         designationTotals: Record<string, number>;
         pendingId: string;
         pendingIncidences: string[];
+        /** Entrou na base do IRRF do mês. */
+        irrfIncluded?: boolean;
         notes: string[];
     };
     commissions: {
@@ -223,10 +236,13 @@ export interface MilitaryTeachingAndExamsMemory {
         designationTotals: Record<string, number>;
         pendingId: string;
         pendingIncidences: string[];
+        /** Entrou na base do IRRF do mês. */
+        irrfIncluded?: boolean;
         notes: string[];
     };
     source: string;
     decreeSource: string;
+    examTaxSource?: string;
 }
 
 /** 3D — Bonificação por Resultados (BR). */

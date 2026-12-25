@@ -8,6 +8,8 @@ export interface ExtraCandidate {
     cents: number;
     /** Quanto dela sofre contribuição previdenciária. */
     pensionCents?: number;
+    /** Quanto dela entra na base da CBPM; ausente, a parcela inteira. */
+    medicalCents?: number;
     /** Entra sem escolha da pessoa. */
     byDefault: boolean;
 }
@@ -31,7 +33,7 @@ export function composeExtraBase(candidates: ExtraCandidate[], custom: MilitaryE
         .map(item => ({ ...item, included: isExtraIncluded(custom, item.key, item.byDefault) }));
     const all = [
         ...rows,
-        ...(other > 0 ? [{ key: OTHER_BASE_KEY, label: 'Outras parcelas', cents: other, pensionCents: other, byDefault: true, included: true }] : []),
+        ...(other > 0 ? [{ key: OTHER_BASE_KEY, label: 'Outras parcelas', cents: other, pensionCents: other, medicalCents: other, byDefault: true, included: true }] : []),
     ];
     const selected = all.filter(item => item.included);
     const customized = other > 0 || rows.some(item => item.included !== item.byDefault);
@@ -39,6 +41,7 @@ export function composeExtraBase(candidates: ExtraCandidate[], custom: MilitaryE
         selected,
         totalCents: sumClosedCents(selected.map(item => item.cents)),
         pensionCents: sumClosedCents(selected.map(item => item.pensionCents ?? 0)),
+        medicalCents: sumClosedCents(selected.map(item => item.medicalCents ?? item.cents)),
         composition: rows.map((item): MilitaryExtraRow => ({
             key: item.key, label: item.label, amount: centsToCurrency(item.cents), included: item.included,
         })),
@@ -50,6 +53,12 @@ export function composeExtraBase(candidates: ExtraCandidate[], custom: MilitaryE
 export function manualExtraCents(custom: MilitaryExtraCustomization, target: string): number | undefined {
     return informedExtraCents(custom.manualGross, `${target}: valor do holerite`) || undefined;
 }
+
+/** Parte da base que contribui, na mesma proporção quando o bruto é o do holerite. */
+export const contributionBase = (grossCents: number, computedCents: number, partCents: number) =>
+    grossCents === computedCents ? Math.min(computedCents, partCents)
+        : computedCents === 0 ? grossCents
+            : Math.round(grossCents * Math.min(computedCents, partCents) / computedCents);
 
 export const manualExtraWarning = (target: string) =>
     `${target}: o bruto é o valor informado e prevalece sobre a composição.`;

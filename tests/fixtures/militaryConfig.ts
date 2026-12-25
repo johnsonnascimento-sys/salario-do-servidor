@@ -59,6 +59,16 @@ export function militaryEffectiveConfig(read: (path: string) => string) {
     // UFESP de 2025, 2026 e 2027 conferida no Diário Oficial (encerra a P-07).
     power.military_payroll_rules.reference_unit.versions = block(sql('20261225030000_pm_sp_ufesp_official_acts'), 'ufesp_doe');
 
+    // Fase 2: CBPM no 13º e no terço, IRRF de bancas e comissões, tabela do MPSP e outros órgãos do Estado.
+    const phase2Sql = sql('20261225040000_pm_sp_fase2_contributions_and_representation');
+    const military = power.military_payroll_rules;
+    military.thirteenth.versions = military.thirteenth.versions.map((version: any) => ({
+        ...version, ...block(phase2Sql, 'medical_13'), advance_medical_withheld: version.advance_pension_withheld,
+    }));
+    Object.assign(military.vacation.versions[0], block(phase2Sql, 'vacation_medical'));
+    Object.assign(military.teaching_and_exams.versions[0], block(phase2Sql, 'exam_tax'));
+    Object.assign(military.representation_gratification, block(phase2Sql, 'representation_f2'));
+
     const sheet = JSON.parse(read('supabase/catalogs/estadual/pm-sp.json'));
     return {
         ...power, org_slug: sheet.org_slug, org_name: sheet.org_name, power_name: sheet.power_name,

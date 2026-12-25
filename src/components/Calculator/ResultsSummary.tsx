@@ -8,7 +8,9 @@ import { formatCurrency } from '../../utils/calculations';
 import { PayslipDisplayRow } from '../../utils/payslipRows';
 import {
   MILITARY_INCOME_TAX_LABEL,
+  MILITARY_THIRTEENTH_MEDICAL_LABEL,
   MILITARY_THIRTEENTH_PENSION_LABEL,
+  MILITARY_VACATION_MEDICAL_LABEL,
   MILITARY_THIRTEENTH_TAX_LABEL,
   MILITARY_VACATION_TAX_LABEL,
   militaryExtraPays,
@@ -72,7 +74,8 @@ const renderRowTaxMemory = (row: PayslipDisplayRow, state: CalculatorState): Rea
   }
   if (state.military && state.militaryMemory) {
     const { pension, medicalAssistance } = state.militaryMemory;
-    const thirteenthPension = militaryExtraPays(state.militaryMemory).thirteenth?.pension;
+    const { thirteenth, vacation } = militaryExtraPays(state.militaryMemory);
+    const thirteenthPension = thirteenth?.pension;
     if (row.label === pension.label) {
       return <MilitaryContributionMemoryBlock {...pension} totalLabel={pension.label} />;
     }
@@ -81,6 +84,12 @@ const renderRowTaxMemory = (row: PayslipDisplayRow, state: CalculatorState): Rea
     }
     if (row.label === MILITARY_THIRTEENTH_PENSION_LABEL && thirteenthPension) {
       return <MilitaryContributionMemoryBlock {...thirteenthPension} totalContribution={thirteenthPension.totalAmount} totalLabel={MILITARY_THIRTEENTH_PENSION_LABEL} />;
+    }
+    if (row.label === MILITARY_THIRTEENTH_MEDICAL_LABEL && thirteenth?.medical) {
+      return <MilitaryContributionMemoryBlock {...thirteenth.medical} totalContribution={thirteenth.medical.totalAmount} totalLabel={row.label} />;
+    }
+    if (row.label === MILITARY_VACATION_MEDICAL_LABEL && vacation?.medical) {
+      return <MilitaryContributionMemoryBlock {...vacation.medical} totalLabel={row.label} />;
     }
     if (row.label === MILITARY_THIRTEENTH_TAX_LABEL && state.incomeTaxMemory?.thirteenth) {
       return <IncomeTaxCalculationMemoryBlock memory={state.incomeTaxMemory.thirteenth} pensionLabel={pension.label} totalLabel="Imposto retido (13º salário)" showHeaderSummary />;

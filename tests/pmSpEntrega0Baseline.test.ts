@@ -76,17 +76,23 @@ test('Entrega 0: artefatos em src/docs/pm-sp/ existem, dicionário é válido e 
     for (const id of ['BANCAS_EXAMINADORAS', 'COMISSOES_EXAMINADORAS']) {
         const rubric = byId.get(id);
         assert.ok(rubric);
-        for (const key of ['decimoTerceiro', 'tercoFerias', 'irrf', 'spprev', 'cbpm', 'teto']) {
+        for (const key of ['decimoTerceiro', 'tercoFerias', 'spprev', 'cbpm', 'teto']) {
             assert.equal(rubric.incidencias[key].status, 'NC', `${id}.${key} deve permanecer NC.`);
         }
     }
     // Representações excluem CBPM.
     assert.equal(byId.get('GRAT_REPRESENTACAO_EXECUTIVO').incidencias.cbpm.status, 'negativa');
     assert.equal(byId.get('GRAT_REPRESENTACAO_MPSP').incidencias.cbpm.status, 'negativa');
-    // CBPM no 13º e SPPREV/CBPM no terço permanecem NC.
-    assert.equal(byId.get('DECIMO_TERCEIRO_SALARIO').incidencias.cbpm.status, 'NC');
-    assert.equal(byId.get('TERCO_FERIAS').incidencias.spprev.status, 'NC');
-    assert.equal(byId.get('TERCO_FERIAS').incidencias.cbpm.status, 'NC');
+    // Fase 2: CBPM no 13º e no terço pela norma; terço fora da previdência; bancas e comissões no IRRF e sem reflexos.
+    assert.equal(byId.get('DECIMO_TERCEIRO_SALARIO').incidencias.cbpm.status, 'condicional');
+    assert.equal(byId.get('TERCO_FERIAS').incidencias.spprev.status, 'negativa');
+    assert.equal(byId.get('TERCO_FERIAS').incidencias.cbpm.status, 'condicional');
+    for (const id of ['BANCAS_EXAMINADORAS', 'COMISSOES_EXAMINADORAS']) {
+        assert.equal(byId.get(id).incidencias.irrf.status, 'afirmativa');
+        assert.equal(byId.get(id).incidencias.ats.status, 'negativa');
+        assert.equal(byId.get(id).incidencias.sextaParte.status, 'negativa');
+        assert.equal(byId.get(id).incorporacao.status, 'negativa');
+    }
 
     // Pendências obrigatórias P-01 a P-09 presentes.
     const pendencias = readText('src/docs/pm-sp/PENDENCIAS_HOMOLOGACAO.md');
@@ -112,11 +118,11 @@ test('Entrega 0: validador do dicionário rejeita ficha incompleta, sobreposiç�
     assert.equal(validateRubricDictionary(badConditional).valid, false);
 
     const badNcAsZero = clone();
-    badNcAsZero.rubrics.find((r: any) => r.identificacao.id === 'BANCAS_EXAMINADORAS').incidencias.irrf.status = 0;
+    badNcAsZero.rubrics.find((r: any) => r.identificacao.id === 'BANCAS_EXAMINADORAS').incidencias.cbpm.status = 0;
     assert.equal(validateRubricDictionary(badNcAsZero).valid, false);
 
     const badNcNoEvidence = clone();
-    delete badNcNoEvidence.rubrics.find((r: any) => r.identificacao.id === 'BANCAS_EXAMINADORAS').incidencias.irrf.evidenciaFaltante;
+    delete badNcNoEvidence.rubrics.find((r: any) => r.identificacao.id === 'BANCAS_EXAMINADORAS').incidencias.cbpm.evidenciaFaltante;
     assert.equal(validateRubricDictionary(badNcNoEvidence).valid, false);
 });
 
@@ -258,11 +264,11 @@ test('Entrega 0: congela comportamento atual de militaryPayroll, militaryExtraPa
     assert.equal((await runMilitary({
         anoRef: 2026, mesRef: 'DEZEMBRO', cargo: 'praca', padrao: 'Soldado',
         military: { hazardPay: true, medicalAssistance: true, servicePeriods: 0, serviceOnHazard: false, functionCode: '', payMode: 'natalina_2', dutyShifts: 0, delegatedActivity: 0, mealShift: '', mealShifts: 0, otherDiscounts: 0, manualRubrics: [] },
-    })).netSalary, 7113.91); // Entrega 4: previdência do 13º inteira no acerto (antes, 7.374,23).
+    })).netSalary, 6998.75); // Fase 2: CBPM de 115,16 no 13º (antes, 7.113,91).
     assert.equal((await runMilitary({
         anoRef: 2026, mesRef: 'DEZEMBRO', cargo: 'praca', padrao: 'Soldado',
         military: { hazardPay: true, medicalAssistance: true, servicePeriods: 0, serviceOnHazard: false, functionCode: '', payMode: 'ferias', dutyShifts: 0, delegatedActivity: 0, mealShift: '', mealShifts: 0, otherDiscounts: 0, manualRubrics: [] },
-    })).netSalary, 6661.73);
+    })).netSalary, 6623.34); // Fase 2: CBPM de 38,39 no terço (antes, 6.661,73).
 
     // militaryCeiling desligado em produção.
     const topOff = await runMilitary({
@@ -296,9 +302,12 @@ test('Entrega 0: reabertura e conciliação das amostras anonimizadas', async ()
             ? { ...normalized, military: {
                 ...normalized.military!,
                 dutyTaxExemptJudicial: true,
-                thirteenth: { part: 'acerto' as const, advancePensionWithheld: LEGACY_ADVANCE_PENSION },
+                thirteenth: { part: 'acerto' as const, advancePensionWithheld: LEGACY_ADVANCE_PENSION, medicalIncluded: false },
             } }
-            : normalized;
+            // Antes da Fase 2, o terço saía sem CBPM.
+            : normalized.military?.payMode === 'ferias' || normalized.military?.vacation
+                ? { ...normalized, military: { ...normalized.military!, vacation: { days: 30, ...normalized.military!.vacation, medicalIncluded: false } } }
+                : normalized;
         const result = await runMilitary(runInput);
         const expected = { ...item.expectedSummary, ...RECALCULATED[item.id] };
         assert.deepEqual(

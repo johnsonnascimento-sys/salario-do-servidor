@@ -112,8 +112,8 @@ export function militaryEvents(rules: MilitaryPayrollRules, state: Pick<Calculat
         },
         rules.representation_gratification && {
             id: 'representacao', type: 'C', label: rules.representation_gratification.label,
-            description: 'Executivo (Dec. 53.966/2009), MPSP (P-02 — valor informado) e GAM Prefeitura SP (P-03).',
-            aliases: ['representação', 'GRI', 'MPSP', 'GAM', 'UBV'],
+            description: 'Executivo, Ministério Público, outros órgãos do Estado e GAM da Prefeitura de São Paulo.',
+            aliases: ['representação', 'GRI', 'MPSP', 'Alesp', 'TJSP', 'TJM', 'Casa Militar', 'GAM', 'UBV'],
             added: (inputs?.representations?.length ?? 0) > 0,
         },
         rules.teaching_and_exams && {
@@ -123,14 +123,14 @@ export function militaryEvents(rules: MilitaryPayrollRules, state: Pick<Calculat
             added: (inputs?.teachingClasses?.length ?? 0) > 0,
         },
         rules.teaching_and_exams && {
-            id: 'bancas_pm', type: 'C', label: 'Bancas examinadoras (P-04)',
-            description: 'Atuação em banca examinadora (incidências NC pendentes, sem herança de aulas).',
+            id: 'bancas_pm', type: 'C', label: 'Bancas examinadoras',
+            description: 'Atuação em banca examinadora. Entra no Imposto de Renda; as outras incidências estão a confirmar.',
             aliases: ['banca', 'examinadora', 'P-04'],
             added: (inputs?.examBoards?.length ?? 0) > 0,
         },
         rules.teaching_and_exams && {
-            id: 'comissoes_pm', type: 'C', label: 'Comissões examinadoras (P-04)',
-            description: 'Elaboração, aplicação e correção de provas (incidências NC pendentes, sem herança de aulas).',
+            id: 'comissoes_pm', type: 'C', label: 'Comissões examinadoras',
+            description: 'Elaboração, aplicação e correção de provas. Entra no Imposto de Renda; as outras incidências estão a confirmar.',
             aliases: ['comissão', 'concurso', 'prova', 'P-04'],
             added: (inputs?.examCommissions?.length ?? 0) > 0,
         },

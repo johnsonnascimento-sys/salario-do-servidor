@@ -41,6 +41,14 @@ Object.assign(ceilingRules.versions[0].rubrics, JSON.parse(entrega3Sql.match(/\$
 const entrega5Sql = read('supabase/migrations/20261225010000_pm_sp_entrega5_ceiling.sql');
 Object.assign(ceilingRules.versions[0].rubrics, JSON.parse(entrega5Sql.split('$ceiling_e5$')[1]));
 power.constitutional_ceiling_subcap.versions = JSON.parse(entrega5Sql.split('$subcap_e5$')[1]);
+const phase2 = tag => JSON.parse(read('supabase/migrations/20261225040000_pm_sp_fase2_contributions_and_representation.sql').split(`$${tag}$`)[1]);
+const military = power.military_payroll_rules;
+military.thirteenth.versions = military.thirteenth.versions.map(version => ({
+  ...version, ...phase2('medical_13'), advance_medical_withheld: version.advance_pension_withheld,
+}));
+Object.assign(military.vacation.versions[0], phase2('vacation_medical'));
+Object.assign(military.teaching_and_exams.versions[0], phase2('exam_tax'));
+Object.assign(military.representation_gratification, phase2('representation_f2'));
 const ceilingActivation = JSON.parse(ceilingSql.match(/\$activation\$([\s\S]*?)\$activation\$/)[1]);
 const sheet = JSON.parse(read('supabase/catalogs/estadual/pm-sp.json'));
 
@@ -184,11 +192,12 @@ try {
   };
   // Entrega 4: em 2026 a previdência do 13º sai só no acerto (Decreto nº 70.310/2025), então R$ 261,04 passam da 1ª parte para o acerto.
   assert.deepEqual(await extra('natalina_1'), [8244, 7228.54]);
-  assert.deepEqual(await extra('natalina_2'), [11515.78, 7113.91]);
-  assert.deepEqual(await extra('ferias'), [7677.19, 6661.73]);
+  // Fase 2: CBPM de 2% sobre o 13º inteiro (5.757,89 → 115,16) e sobre o terço (1.919,30 → 38,39).
+  assert.deepEqual(await extra('natalina_2'), [11515.78, 6998.75]);
+  assert.deepEqual(await extra('ferias'), [7677.19, 6623.34]);
   // Terço abaixo do limite de isenção: sem imposto, mesmo sem dependentes.
   const holiday = await calculate('Subtenente', { militaryServicePeriods: 7, militaryPayMode: 'ferias' });
-  assert.deepEqual([holiday.totalGross, holiday.netSalary], [18232.69, 14066.47]);
+  assert.deepEqual([holiday.totalGross, holiday.netSalary], [18232.69, 13975.31]); // Terço de 4.558,17: CBPM de 91,16.
   // Meio centavo no adiantamento sobe.
   const half = await calculate('1º Sargento', { competencia: '2026-03', periodo: 0, militaryServicePeriods: 7, militaryPayMode: 'natalina_1' });
   assert.equal(half.totalGross, 16048.37);

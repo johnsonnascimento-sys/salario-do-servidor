@@ -24,11 +24,11 @@
 | `PRO_LABORE` | Gratificação pro labore de direção, chefia e comando | NC | 2025-07-01 → aberta | Não | Sim | Sim | Sim | Sim | Sim | Cond. | Cond. | Sim | Cond. | [N][P] / [N][P] | A conferir |
 | `GRAT_REPRESENTACAO_EXECUTIVO` | Gratificação de representação no Poder Executivo (UBV) | NC (ind.: 005.014 (se GRI)) | 2025-07-01 → aberta | Não | Cond. | Cond. | Sim | Cond. | Sim | Cond. | Não | Sim | Cond. | [N][J] / [N][P] | A conferir |
 | `GRAT_REPRESENTACAO_MPSP` | Gratificação de representação na Assessoria Policial Militar do MPSP | NC | 2026-08-01 → aberta | Não | Cond. | Cond. | Sim | Cond. | Sim | Cond. | Não | Sim | Cond. | [C][P] / [P] | A conferir |
-| `GAM_PMSP` | Gratificação por Assistência Militar (Prefeitura de São Paulo) | NC | 2026-05-01 → aberta | Não | NC | NC | NC | NC | NC | NC | NC | NC | NC | [N][C][P] / [N][P] | A conferir |
+| `GAM_PMSP` | Gratificação por Assistência Militar (Prefeitura de São Paulo) | NC | 2026-05-01 → aberta | Não | NC | NC | NC | NC | Sim | NC | NC | NC | NC | [N][C][P] / [N][P] | A conferir |
 | `COMPENSACAO_ORGANICA` | Gratificação de Compensação Orgânica (Aviação Policial — CAvPM) | NC | 2025-07-01 → aberta | Não | Não | Não | Sim | Cond. | Sim | Sim | Cond. | Sim | Cond. | [N] / [N][P] | A conferir |
 | `HORA_AULA_PM` | Honorários por hora-aula ministrada em cursos da PMESP | NC | 2025-07-01 → aberta | Não | Não | Não | Sim | NC | Sim | Cond. | Cond. | Sim | Cond. | [N][J] / [N][J][P] | A conferir |
-| `BANCAS_EXAMINADORAS` | Honorários por participação em bancas examinadoras | NC | 2025-07-01 → aberta | Não | NC | NC | NC | NC | NC | NC | NC | NC | NC | [P] / [P] | A conferir |
-| `COMISSOES_EXAMINADORAS` | Honorários por atuação em comissões examinadoras | NC | 2025-07-01 → aberta | Não | NC | NC | NC | NC | NC | NC | NC | NC | NC | [P] / [P] | A conferir |
+| `BANCAS_EXAMINADORAS` | Honorários por participação em bancas examinadoras | NC | 2025-07-01 → aberta | Não | Não | Não | NC | NC | Sim | NC | NC | NC | Não | [P] / [P] | A conferir |
+| `COMISSOES_EXAMINADORAS` | Honorários por atuação em comissões examinadoras | NC | 2025-07-01 → aberta | Não | Não | Não | NC | NC | Sim | NC | NC | NC | Não | [P] / [P] | A conferir |
 | `BONIFICACAO_RESULTADOS` | Bonificação por Resultados (BR — exercício 2025 pago em 2026) | NC | 2026-01-01 → 2026-12-31 | Não | Não | Não | Não | Não | Sim | Não | NC | NC | Não | [N][J] / [N][J][P] | A conferir |
 | `DEJEM` | Diária Especial por Jornada Extraordinária (DEJEM) | NC | 2026-01-01 → aberta | Não | Não | Não | Não | Não | Cond. | Não | Não | NC | Não | [N][J][P] / [N][J][P] | Implementado |
 | `ATIVIDADE_DELEGADA` | Gratificação por Desempenho de Atividade Delegada (convênios municipais) | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Cond. | Não | NC | NC | Não | [N][J] / [N][J][P] | A conferir |
@@ -36,8 +36,8 @@
 | `AUXILIO_ALIMENTACAO` | Auxílio-alimentação estadual (R$ 12,00/dia trabalhado) | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N] / [N][P] | A conferir |
 | `DIARIA_VIAGEM_NACIONAL` | Diárias de viagem nacional (diligência) | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N][P] / [N][P] | A conferir |
 | `ADIANT_13_2026` | Adiantamento do 13º salário (1ª parte — 50% permanentes) | NC | 2026-01-01 → aberta | Não | Não | Não | Não | Não | Não | NC | NC | NC | Não | [N] / [N][P] | A conferir |
-| `DECIMO_TERCEIRO_SALARIO` | 13º salário integral / quitação de dezembro | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Sim | Sim | NC | NC | Não | [N] / [N][P] | A conferir |
-| `TERCO_FERIAS` | Terço constitucional de férias | NC (ind.: 016.005) | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Sim | NC | NC | NC | Não | [N] / [N][P] | A conferir |
+| `DECIMO_TERCEIRO_SALARIO` | 13º salário integral / quitação de dezembro | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Sim | Sim | Cond. | NC | Não | [N] / [N][P] | A conferir |
+| `TERCO_FERIAS` | Terço constitucional de férias | NC (ind.: 016.005) | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Sim | Não | Cond. | NC | Não | [N] / [N][P] | A conferir |
 | `SPPREV_ATIVA` | Contribuição previdenciária militar (SPPREV — ativa) | NC (ind.: 070.184) | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Cond. | Não | Não | Não | Não | [N][J] / [N][J][P] | A conferir |
 | `CBPM_ATIVA` | Contribuição de assistência médico-hospitalar (CBPM / Cruz Azul) | NC (ind.: 070.018) | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N][J] / [N][J][P] | A conferir |
 | `IRRF_MENSAL_2026` | Imposto de Renda Retido na Fonte (tabela e redutor 2026) | NC (ind.: 070.012) | 2026-01-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N] / [N] | Implementado |
@@ -73,6 +73,8 @@
 | `HORA_AULA_PM` | CBPM | Situação de contribuinte da CBPM. | Confirmar adesão assistencial. |
 | `DEJEM` | IRRF | Orientação ordinária (PUIL 022) ou decisão judicial individual afastando o IR. | Exibir aviso sobre a controvérsia (PUIL 022 / ADI 7436 / TJSP 09/09/2026). |
 | `ATIVIDADE_DELEGADA` | IRRF | Fonte pagadora e existência de retenção municipal comprovada. | Preservar valor informado e exibir aviso de conferência do convênio. |
+| `DECIMO_TERCEIRO_SALARIO` | CBPM | Contribuinte da CBPM e opção em Personalizar cálculo. | Segue a opção de assistência médica da folha. |
+| `TERCO_FERIAS` | CBPM | Contribuinte da CBPM e opção em Personalizar cálculo. | Segue a opção de assistência médica da folha. |
 | `SPPREV_ATIVA` | IRRF | Comparação entre deduções legais (SPPREV + dependentes) e desconto simplificado mensal (R$ 607,20 em 2026). | Comparação entre deduções legais e desconto simplificado implementada na camada militar na Entrega 1 (sem alterar calculateCareerIncomeTax). |
 | `PENSAO_ALIMENTICIA` | IRRF | Resposta sobre decisão judicial, acordo homologado ou escritura pública. | Não reduz o IRRF e marca o líquido como não definitivo. |
 | `ABATE_TETO_PMESP` | IRRF | Homogeneidade das incidências das parcelas atingidas e critério de distribuição. | Exibir excesso e manter apuração definitiva pendente. |
@@ -90,30 +92,21 @@
 | `GAM_PMSP` | 6ª parte | Confirmar fundamento e código municipal (Pendência P-03). |
 | `GAM_PMSP` | 13º | Confirmar incidência e fonte pagadora do 13º (Pendência P-03). |
 | `GAM_PMSP` | 1/3 férias | Confirmar incidência no terço de férias (Pendência P-03). |
-| `GAM_PMSP` | IRRF | Confirmar código de folha e regime tributário municipal (Pendência P-03). |
 | `GAM_PMSP` | SPPREV | Confirmar incidência previdenciária estadual/municipal (Pendência P-03). |
 | `GAM_PMSP` | CBPM | Confirmar natureza jurídica e código municipal (Pendência P-03). |
 | `GAM_PMSP` | Teto | Confirmar submissão ao teto e fonte pagadora (Pendência P-03). |
 | `GAM_PMSP` | Incorporação | Confirmar legislação municipal aplicável à incorporação (Pendência P-03). |
 | `HORA_AULA_PM` | 1/3 férias | Confirmar norma específica aplicável ao terço de férias para docência. |
-| `BANCAS_EXAMINADORAS` | ATS | Confirmar fundamento e código próprio de folha (Pendência P-04). |
-| `BANCAS_EXAMINADORAS` | 6ª parte | Confirmar fundamento e código próprio de folha (Pendência P-04). |
 | `BANCAS_EXAMINADORAS` | 13º | Confirmar enquadramento específico para bancas (Pendência P-04). |
 | `BANCAS_EXAMINADORAS` | 1/3 férias | Confirmar norma específica para bancas (Pendência P-04). |
-| `BANCAS_EXAMINADORAS` | IRRF | Confirmar incidência e código de folha de bancas (Pendência P-04). |
 | `BANCAS_EXAMINADORAS` | SPPREV | Confirmar incidência previdenciária de bancas (Pendência P-04). |
 | `BANCAS_EXAMINADORAS` | CBPM | Confirmar incidência assistencial de bancas (Pendência P-04). |
 | `BANCAS_EXAMINADORAS` | Teto | Confirmar enquadramento no abate-teto de bancas (Pendência P-04). |
-| `BANCAS_EXAMINADORAS` | Incorporação | Confirmar se existe regra legal de incorporação para bancas (Pendência P-04). |
-| `COMISSOES_EXAMINADORAS` | ATS | Confirmar fundamento e código próprio de folha (Pendência P-04). |
-| `COMISSOES_EXAMINADORAS` | 6ª parte | Confirmar fundamento e código próprio de folha (Pendência P-04). |
 | `COMISSOES_EXAMINADORAS` | 13º | Confirmar enquadramento específico para comissões (Pendência P-04). |
 | `COMISSOES_EXAMINADORAS` | 1/3 férias | Confirmar norma específica para comissões (Pendência P-04). |
-| `COMISSOES_EXAMINADORAS` | IRRF | Confirmar incidência e código de folha de comissões (Pendência P-04). |
 | `COMISSOES_EXAMINADORAS` | SPPREV | Confirmar incidência previdenciária de comissões (Pendência P-04). |
 | `COMISSOES_EXAMINADORAS` | CBPM | Confirmar incidência assistencial de comissões (Pendência P-04). |
 | `COMISSOES_EXAMINADORAS` | Teto | Confirmar enquadramento no abate-teto de comissões (Pendência P-04). |
-| `COMISSOES_EXAMINADORAS` | Incorporação | Confirmar se existe regra legal de incorporação para comissões (Pendência P-04). |
 | `BONIFICACAO_RESULTADOS` | CBPM | Confirmar enquadramento frente ao art. 31, § 3º da Lei nº 452/1974. |
 | `BONIFICACAO_RESULTADOS` | Teto | Confirmar natureza remuneratória/exceção constitucional. |
 | `DEJEM` | Teto | Confirmar natureza para fins de abate-teto estadual. |
@@ -122,10 +115,7 @@
 | `ADIANT_13_2026` | SPPREV | Demonstrativo de 1ª parte paga em 2026, com ou sem retenção. |
 | `ADIANT_13_2026` | CBPM | Confirmar alíquota, base e momento da retenção (1ª parte vs dezembro). |
 | `ADIANT_13_2026` | Teto | Confirmar regra de teto aplicada ao 13º. |
-| `DECIMO_TERCEIRO_SALARIO` | CBPM | Confirmar alíquota, base, momento da retenção e tratamento do não contribuinte. |
 | `DECIMO_TERCEIRO_SALARIO` | Teto | Confirmar regra de teto aplicada ao 13º. |
-| `TERCO_FERIAS` | SPPREV | Conferir vigência do art. 8º, alcance do Tema 163/STF e demonstrativo real. |
-| `TERCO_FERIAS` | CBPM | Confirmar assistência aplicável e demonstrativo real. |
 | `TERCO_FERIAS` | Teto | Confirmar regra de teto aplicada ao terço. |
 | `ABATE_TETO_PMESP` | 13º | Confirmar regra de teto aplicada ao 13º (Entrega 5). |
 | `ABATE_TETO_PMESP` | 1/3 férias | Confirmar regra de teto aplicada ao terço (Entrega 5). |

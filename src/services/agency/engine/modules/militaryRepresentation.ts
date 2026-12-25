@@ -4,6 +4,7 @@ import type {
     MilitaryRepresentationItemMemory,
     MilitaryRepresentationMemory,
 } from '../../../../types/militaryPayroll';
+import { resolveMonth } from '../../../config/monthlyRule';
 import { centsToCurrency, divDecimal, mulDecimal, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
 import { requireRule } from './militaryRules';
 import { resolveUbvForCompetence } from './militaryFiscalUnits';
@@ -17,6 +18,8 @@ export interface RepresentationCalculationResult {
     spprevBaseCents: number;
     irrfBaseCents: number;
     ceilingBaseCents: number;
+    /** IRRF da GAM já retido pela Prefeitura, informado pela pessoa. */
+    withheldTaxCents: number;
     pendingItems: Array<{ code: string; rubric: string; message: string }>;
     memory: MilitaryRepresentationMemory;
 }
@@ -39,7 +42,8 @@ const lastDayOfMonth = (competence: string) => {
  * - Separa função atual, diferença e décimos já incorporados (GRI, marco 13/11/2019 / EC 49/2020 / Tema 25/TJSP).
  * - Nunca incide RETP; sempre exclui da CBPM (Executivo e MPSP — Lei nº 452/1974, art. 31, § 3º).
  * - Executivo: 17 grupos do Decreto nº 53.966/2009 sobre a UBV versionada.
- * - MPSP: tabela automática suspensa (P-02); aceita apenas valor informado.
+ * - MPSP: coeficientes da Resolução nº 2.351/2026-PGJ sobre a UBV, desde 08/2026; antes disso, valor informado.
+ * - Outros órgãos do Estado: só valor informado.
  * - GAM Prefeitura SP: bloqueada para 2026-11+ (P-03); incidências NC sinalizadas como pendentes.
  */
 export function calculateMilitaryRepresentations(
@@ -69,6 +73,7 @@ export function calculateMilitaryRepresentations(
     let irrfBaseCents = 0;
     let ceilingBaseCents = 0;
     let incorporatedTenths = 0;
+    let withheldTaxCents = 0;
 
     for (const entry of entries) {
         const act = String(entry.act ?? '').trim();
@@ -202,21 +207,36 @@ export function calculateMilitaryRepresentations(
             continue;
         }
 
-        if (entry.organ === 'mpsp') {
-            organLabel = organLabel || config.mpsp.label;
-            source = config.mpsp.source;
-            pendingId = config.mpsp.pending_id;
+        if (entry.organ === 'mpsp' || entry.organ === 'outro_estadual') {
+            const mpsp = entry.organ === 'mpsp' ? config.mpsp : undefined;
+            const organConfig = mpsp ?? config.other_state;
+            if (!organConfig) throw new Error('Gratificação de representação: órgão não disponível para esta folha.');
+            const suspended = mpsp?.automatic_table_suspended === true;
+            organLabel = organLabel || organConfig.label;
+            source = organConfig.source;
+            pendingId = suspended ? mpsp?.pending_id : undefined;
             addSource(organLabel, source);
 
-            if (entry.mode === 'automatic' && config.mpsp.automatic_table_suspended) {
-                throw new Error(`${config.mpsp.label} (${pendingId}): ${config.mpsp.pending_reason} Use valor informado.`);
+            if (entry.mode === 'automatic') {
+                if (suspended) throw new Error(`${organConfig.label} (${pendingId}): ${mpsp?.pending_reason} Use valor informado.`);
+                const table = resolveMonth(mpsp?.versions, competence);
+                if (!table) throw new Error(`${organConfig.label}: sem tabela cadastrada para ${competence}. Use valor informado.`);
+                const coef = table.coefficients_by_padrao[padrao];
+                if (!coef) throw new Error(`${organConfig.label}: a tabela não prevê função para "${padrao}". Use valor informado.`);
+                const ubv = resolveUbvForCompetence(rules, competence);
+                addSource(ubv.label, ubv.source);
+                const tenthsFactor = isIncorporated ? divDecimal(entry.tenths!, 10) : 1;
+                amountCents = roundHalfUpToCents(mulDecimal(mulDecimal(ubv.value, coef), tenthsFactor));
+                source = table.source;
+                itemNotes.push(`${coef.toFixed(2).replace('.', ',')} × UBV (R$ ${ubv.value.toFixed(2).replace('.', ',')})${isIncorporated ? ` × ${entry.tenths}/10` : ''}.`);
+            } else {
+                const informed = Number(entry.informedAmount ?? 0);
+                if (!Number.isFinite(informed) || informed <= 0) {
+                    throw new Error(`${organConfig.label}${pendingId ? ` (${pendingId})` : ''}: informe um valor positivo.`);
+                }
+                amountCents = roundHalfUpToCents(informed);
+                itemNotes.push(`${pendingId ? `${pendingId}: ` : ''}Valor informado pelo usuário.`);
             }
-            const informed = Number(entry.informedAmount ?? 0);
-            if (!Number.isFinite(informed) || informed <= 0) {
-                throw new Error(`${config.mpsp.label} (${pendingId}): informe um valor positivo.`);
-            }
-            amountCents = roundHalfUpToCents(informed);
-            itemNotes.push(`${pendingId}: valor informado manualmente (tabela automática suspensa até republicação de 05/10/2026).`);
             itemNotes.push('Sem incidência de RETP e sempre excluída da CBPM (Lei nº 452/1974, art. 31, § 3º).');
 
             let spprevStatus: MilitaryRepresentationItemMemory['spprevStatus'];
@@ -242,11 +262,7 @@ export function calculateMilitaryRepresentations(
             irrfBaseCents = sumClosedCents([irrfBaseCents, amountCents]);
             ceilingBaseCents = sumClosedCents([ceilingBaseCents, amountCents]);
 
-            pendingItems.push({
-                code: pendingId,
-                rubric: organLabel,
-                message: config.mpsp.pending_reason,
-            });
+            if (pendingId) pendingItems.push({ code: pendingId, rubric: organLabel, message: mpsp?.pending_reason ?? '' });
             items.push({
                 id: entry.id,
                 organ: entry.organ,
@@ -262,7 +278,7 @@ export function calculateMilitaryRepresentations(
                 spprevStatus,
                 irrfStatus: 'included',
                 ceilingStatus: 'included',
-                pendingId,
+                ...(pendingId ? { pendingId } : {}),
                 notes: itemNotes,
                 source,
             });
@@ -309,14 +325,22 @@ export function calculateMilitaryRepresentations(
             itemNotes.push('Valor informado pelo usuário.');
         }
 
-        pendingIncidences = [...GAM_PENDING_INCIDENCES];
+        // O manual de rubricas da Prefeitura confirma o IRRF; quem retém é ela, e não a folha estadual.
+        const informedTax = entry.withheldIncomeTax;
+        if (informedTax !== undefined && (!Number.isFinite(informedTax) || informedTax < 0 || roundHalfUpToCents(informedTax) > amountCents)) {
+            throw new Error(`${config.gam_pmsp.label}: o IRRF retido precisa ficar entre zero e o valor da gratificação.`);
+        }
+        withheldTaxCents = sumClosedCents([withheldTaxCents, roundHalfUpToCents(informedTax ?? 0)]);
+        pendingIncidences = GAM_PENDING_INCIDENCES.filter(item => item !== 'IRRF' || informedTax === undefined);
         itemNotes.push(
             `${pendingId}: incidências NC mantidas pendentes (sem converter em zero/isenção): ${pendingIncidences.join(', ')}.`,
         );
         pendingItems.push({
             code: pendingId,
             rubric: organLabel,
-            message: `Incluída no líquido sem IRRF, SPPREV, CBPM e teto, porque as incidências não estão confirmadas (NC: ${pendingIncidences.join(', ')}). O líquido pode ser menor.`,
+            message: informedTax === undefined
+                ? `Incluída no líquido sem IRRF, SPPREV, CBPM e teto. A Prefeitura retém IRRF sobre ela: informe o valor do holerite municipal. As demais incidências não estão confirmadas (NC: ${pendingIncidences.join(', ')}). O líquido pode ser menor.`
+                : `Incluída no líquido com o IRRF informado, sem SPPREV, CBPM e teto, porque essas incidências não estão confirmadas (NC: ${pendingIncidences.join(', ')}). O líquido pode ser menor.`,
         });
 
         totalAmountCents = sumClosedCents([totalAmountCents, amountCents]);
@@ -352,6 +376,7 @@ export function calculateMilitaryRepresentations(
         spprevBaseCents,
         irrfBaseCents,
         ceilingBaseCents,
+        withheldTaxCents,
         pendingItems,
         memory: {
             items,
@@ -360,6 +385,7 @@ export function calculateMilitaryRepresentations(
             spprevBase: centsToCurrency(spprevBaseCents),
             irrfBase: centsToCurrency(irrfBaseCents),
             ceilingBase: centsToCurrency(ceilingBaseCents),
+            ...(withheldTaxCents > 0 ? { withheldIncomeTax: centsToCurrency(withheldTaxCents) } : {}),
             notes,
             sources,
         },

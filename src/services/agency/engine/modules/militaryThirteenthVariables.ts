@@ -24,6 +24,8 @@ export interface ThirteenthVariablesResult {
     composition: MilitaryExtraRow[];
     totalCents: number;
     pensionCents: number;
+    /** Base da CBPM: tudo, menos representação (Lei nº 452/1974, art. 31, § 3º). */
+    medicalCents: number;
     pending: string[];
 }
 
@@ -91,7 +93,7 @@ export function calculateThirteenthVariables(
         return mulDecimal(context.teachingStandardValue(month.competence), definition.rate);
     };
 
-    const result: ThirteenthVariablesResult = { memory: [], composition: [], totalCents: 0, pensionCents: 0, pending: [] };
+    const result: ThirteenthVariablesResult = { memory: [], composition: [], totalCents: 0, pensionCents: 0, medicalCents: 0, pending: [] };
     for (const code of CODES) {
         const [label, folhaCents, folhaPensionCents] = parcels[code];
         const entries = (input.variables ?? []).filter(entry => entry.code === code);
@@ -136,6 +138,7 @@ export function calculateThirteenthVariables(
         }
         result.totalCents += appliedCents;
         result.pensionCents += roundHalfUpToCents(mulDecimal(divDecimal(appliedCents, 100), pensionShare));
+        if (code !== 'representacao') result.medicalCents += appliedCents;
         result.memory.push({
             code,
             label,

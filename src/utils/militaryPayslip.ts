@@ -11,6 +11,8 @@ export const MILITARY_INCOME_TAX_LABEL = 'IRRF';
 export const MILITARY_THIRTEENTH_TAX_LABEL = 'IRRF do 13º';
 export const MILITARY_VACATION_TAX_LABEL = 'IRRF das férias';
 export const MILITARY_THIRTEENTH_PENSION_LABEL = 'Previdência militar do 13º';
+export const MILITARY_THIRTEENTH_MEDICAL_LABEL = 'CBPM do 13º';
+export const MILITARY_VACATION_MEDICAL_LABEL = 'CBPM das férias';
 
 /** 13º e férias da folha; holerites antigos guardavam um dos dois em `extra`. */
 export function militaryExtraPays(memory?: MilitaryPayrollMemory): { thirteenth?: MilitaryExtraPay; vacation?: MilitaryExtraPay } {
@@ -98,7 +100,7 @@ export function buildMilitaryPayslipRows(state: CalculatorState, rules: Military
         [MILITARY_INCOME_TAX_LABEL, state.irMensal],
         [memory.alimony?.label ?? '', memory.alimony?.amount],
         ['Outros descontos em folha', state.military?.otherDiscounts],
-        ['IR retido pelo município', memory.duty?.withheldIncomeTax],
+        ['IR retido pelo município', Math.round(((memory.duty?.withheldIncomeTax ?? 0) + (e3?.representation?.withheldIncomeTax ?? 0)) * 100) / 100],
         ...manualDebits,
         ...extras.map((line): [string, number | undefined] => [line.label, line.debit]),
     ];
@@ -131,6 +133,9 @@ function thirteenthDetails(memory: MilitaryThirteenthMemory): string {
         memory.toCompensate ? `A compensar à parte: ${formatCurrency(memory.toCompensate)}.` : '',
     ].filter(Boolean).join(' ');
 }
+
+const contributionText = (label: string, item?: MilitaryExtraPay['pension']) => item
+    ? `${label}: ${formatRate(item.rate)} sobre ${formatCurrency(item.base)}${item.advanceAmount ? `, menos ${formatCurrency(item.advanceAmount)} da 1ª parte` : ''} = ${formatCurrency(item.amount)}.` : '';
 
 const vacationDetails = (memory: MilitaryVacationMemory) =>
     `Um terço de ${formatCurrency(memory.base)} (remuneração de ${formatMonth(memory.referenceCompetence)}) × ${memory.days}/${memory.fullDays} dias = ${formatCurrency(memory.gross)}. Base: ${memory.components.map(item => `${item.label} ${formatCurrency(item.amount)}`).join(', ')}.`;
@@ -196,8 +201,10 @@ export function buildMilitaryMemoryItems(state: Partial<CalculatorState>): Milit
     const extras = militaryExtraPays(memory);
     const extraItem = (extra: MilitaryExtraPay | undefined, details = ''): MilitaryMemoryItem[] => extra ? [{
         label: extra.label,
-        text: [details, ...extra.notes].filter(Boolean).join(' '),
-        sources: [{ label: 'Norma', url: extra.source }, ...(extra.sources ?? []).map(({ label, source }) => ({ label, url: source }))],
+        text: [details, contributionText('Previdência', extra.pension), contributionText('CBPM', extra.medical), ...extra.notes].filter(Boolean).join(' '),
+        sources: [{ label: 'Norma', url: extra.source },
+            ...(extra.medical && extra.medical.source !== extra.source ? [{ label: `CBPM, ${extra.label}`, url: extra.medical.source }] : []),
+            ...(extra.sources ?? []).map(({ label, source }) => ({ label, url: source }))],
     }] : [];
     const separateTaxItem = (label: string, separate?: IncomeTaxCalculationMemory): MilitaryMemoryItem[] => separate
         ? [item(label, `Base de ${formatCurrency(separate.baseCalculo)}, alíquota de ${formatRate(separate.aliquotaFaixa)}, redutor de ${formatCurrency(separate.redutorValor)}, imposto de ${formatCurrency(separate.impostoRetido)}.${taxComparisonText(separate)}`)]
@@ -207,7 +214,13 @@ export function buildMilitaryMemoryItems(state: Partial<CalculatorState>): Milit
     const entrega3Items: MilitaryMemoryItem[] = [
         ...(e3?.organicCompensation ? [item('Compensação Orgânica (CAvPM)', `${e3.organicCompensation.roleLabel} (${e3.organicCompensation.phase}): ${formatCurrency(e3.organicCompensation.amount)}. ${e3.organicCompensation.notes.join(' ')}`, e3.organicCompensation.source)] : []),
         ...(e3?.representation ? [{ label: 'Gratificações de Representação', text: e3.representation.items.map(i => `${i.organLabel} (${i.kind}): ${formatCurrency(i.amount)}. ${i.notes.join(' ')}`).join(' | '), sources: e3.representation.sources.map(({ label, source }) => ({ label, url: source })) }] : []),
-        ...(e3?.teachingAndExams ? [item('Aulas, Bancas e Comissões', [...e3.teachingAndExams.classes.notes, ...e3.teachingAndExams.boards.notes, ...e3.teachingAndExams.commissions.notes].join(' '), e3.teachingAndExams.source)] : []),
+        ...(e3?.teachingAndExams ? [{ label: 'Aulas, Bancas e Comissões', text: [...e3.teachingAndExams.classes.notes, ...e3.teachingAndExams.boards.notes, ...e3.teachingAndExams.commissions.notes].join(' '), sources: [
+            { label: 'Norma', url: e3.teachingAndExams.source },
+            ...(e3.teachingAndExams.boards.totalAmount + e3.teachingAndExams.commissions.totalAmount > 0 ? [
+                { label: 'Bancas e comissões', url: e3.teachingAndExams.decreeSource },
+                ...(e3.teachingAndExams.examTaxSource ? [{ label: 'IRRF de bancas e comissões', url: e3.teachingAndExams.examTaxSource }] : []),
+            ] : []),
+        ] }] : []),
         ...(e3?.resultsBonus ? [item('Bonificação por Resultados (BR)', e3.resultsBonus.notes.join(' '), e3.resultsBonus.source)] : []),
         ...(e3?.travelDailies ? [item('Diárias de Viagem Nacional', `${formatCurrency(e3.travelDailies.totalAmount)}. ${e3.travelDailies.notes.join(' ')}`, e3.travelDailies.source)] : []),
     ];

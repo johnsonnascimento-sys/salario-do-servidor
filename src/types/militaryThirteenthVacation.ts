@@ -8,6 +8,12 @@ export interface MilitaryThirteenthRuleVersion extends MilitaryRuleVersion {
     advance_excludes_pro_labore: boolean;
     /** A previdência é descontada em cada parcela; ausente ou falso, só no acerto. */
     advance_pension_withheld?: boolean;
+    /** A CBPM é descontada do 13º de quem contribui; ausente, só avisa. */
+    medical_withheld?: boolean;
+    /** A CBPM é descontada em cada parcela; ausente ou falso, só no acerto. */
+    advance_medical_withheld?: boolean;
+    /** Lei que manda descontar a CBPM do 13º. */
+    medical_source?: string;
     /** Ressalva sobre a composição ou a retenção da 1ª parte. */
     advance_pending?: string;
     /** Dias de serviço para o mês contar como inteiro. */
@@ -22,6 +28,10 @@ export interface MilitaryThirteenthRuleVersion extends MilitaryRuleVersion {
 export interface MilitaryVacationRuleVersion extends MilitaryRuleVersion {
     divisor: number;
     zero_tax_up_to_exempt_income: boolean;
+    /** A CBPM é descontada do terço de quem contribui; ausente, só avisa. */
+    medical_withheld?: boolean;
+    /** Lei que deixa o terço fora da previdência. */
+    pension_exclusion_source?: string;
     /** Período de férias que dá direito ao terço inteiro, em dias. */
     full_days?: number;
 }
@@ -32,6 +42,8 @@ export interface MilitaryExtraCustomization {
     included?: Record<string, boolean>;
     /** Outras parcelas somadas à base mensal. */
     otherBase?: number;
+    /** `false` retira a CBPM desta parcela; ausente, vale a regra. */
+    medicalIncluded?: boolean;
     /** Valor bruto do holerite, que prevalece sobre a composição. */
     manualGross?: number;
 }
@@ -91,6 +103,8 @@ export interface MilitaryThirteenthInput extends MilitaryExtraCustomization {
     advanceReceived?: number;
     /** Previdência já descontada na 1ª parte. */
     advancePensionWithheld?: number;
+    /** CBPM já descontada na 1ª parte. */
+    advanceMedicalWithheld?: number;
     /** Remuneração permanente do mês anterior ao pagamento da 1ª parte, do holerite. */
     previousMonthBase?: number;
 }
@@ -102,6 +116,17 @@ export interface MilitaryVacationInput extends MilitaryExtraCustomization {
     startDate?: string;
     /** A representação não incorporada continua sendo paga nas férias. */
     representationKept?: boolean;
+}
+
+/** Contribuição sobre o 13º ou o terço. */
+export interface MilitaryExtraContribution {
+    base: number;
+    rate: number;
+    /** Desconto desta folha. */
+    amount: number;
+    advanceAmount?: number;
+    totalAmount?: number;
+    source: string;
 }
 
 export interface MilitaryExtraPay {
@@ -117,14 +142,9 @@ export interface MilitaryExtraPay {
     composition?: MilitaryExtraRow[];
     /** O bruto foi informado pela pessoa. */
     manual?: boolean;
-    pension?: {
-        base: number;
-        rate: number;
-        amount: number;
-        advanceAmount?: number;
-        totalAmount?: number;
-        source: string;
-    };
+    pension?: MilitaryExtraContribution;
+    /** CBPM descontada desta parcela. */
+    medical?: MilitaryExtraContribution;
     incomeTax?: IncomeTaxCalculationMemory;
 }
 

@@ -4,8 +4,10 @@ import type { CalculatorState } from '../../types';
 import { formatCurrency } from '../../utils/calculations';
 import {
     MILITARY_INCOME_TAX_LABEL,
+    MILITARY_THIRTEENTH_MEDICAL_LABEL,
     MILITARY_THIRTEENTH_PENSION_LABEL,
     MILITARY_THIRTEENTH_TAX_LABEL,
+    MILITARY_VACATION_MEDICAL_LABEL,
     MILITARY_VACATION_TAX_LABEL,
     militaryExtraPays,
 } from '../../utils/militaryPayslip';
@@ -25,11 +27,17 @@ export const MilitaryPensionSummaryDetails: React.FC<TaxSummaryProps> = ({
     calculationError,
 }) => {
     const memory = state.militaryMemory;
-    const thirteenthPension = militaryExtraPays(memory).thirteenth?.pension;
+    const { thirteenth, vacation } = militaryExtraPays(memory);
+    const thirteenthPension = thirteenth?.pension;
+    const extraMedical = [
+        ...(thirteenth?.medical ? [{ label: MILITARY_THIRTEENTH_MEDICAL_LABEL, medical: thirteenth.medical }] : []),
+        ...(vacation?.medical ? [{ label: MILITARY_VACATION_MEDICAL_LABEL, medical: vacation.medical }] : []),
+    ];
     const rows: Array<{ label: string; value: number }> = memory ? [
         { label: memory.pension.label, value: memory.pension.amount },
         ...(thirteenthPension ? [{ label: MILITARY_THIRTEENTH_PENSION_LABEL, value: thirteenthPension.amount }] : []),
         ...(memory.medicalAssistance.amount > 0 ? [{ label: memory.medicalAssistance.label, value: memory.medicalAssistance.amount }] : []),
+        ...extraMedical.map(({ label, medical }) => ({ label, value: medical.amount })),
     ].filter(item => item.value > 0) : [];
     const total = rows.reduce((sum, item) => sum + item.value, 0);
 
@@ -60,6 +68,11 @@ export const MilitaryPensionSummaryDetails: React.FC<TaxSummaryProps> = ({
                                     <MilitaryContributionMemoryBlock {...memory.medicalAssistance} totalLabel={memory.medicalAssistance.label} />
                                 </div>
                             )}
+                            {extraMedical.map(({ label, medical }) => (
+                                <div key={label} className="border-t border-neutral-200 pt-2.5 dark:border-neutral-800">
+                                    <MilitaryContributionMemoryBlock {...medical} totalContribution={medical.totalAmount} totalLabel={label} />
+                                </div>
+                            ))}
                         </div>
                         {rows.length > 0 && (
                             <div className="space-y-1.5 border-t border-neutral-200 pt-2.5 dark:border-neutral-800">

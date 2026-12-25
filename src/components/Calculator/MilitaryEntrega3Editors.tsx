@@ -18,6 +18,10 @@ const removeBtn =
 const addBtn =
     'inline-flex min-h-9 items-center rounded-lg border border-brand-blue/40 bg-brand-blue/5 px-3 py-1.5 text-body-xs font-semibold text-brand-blue hover:bg-brand-blue hover:text-white dark:border-brand-sky/40 dark:text-brand-sky';
 
+/** Órgãos do Estado sem tabela cadastrada: a pessoa informa o valor do holerite. */
+const OTHER_ORGANS = ['Assembleia Legislativa (Alesp)', 'Tribunal de Justiça (TJSP)', 'Tribunal de Justiça Militar (TJM)', 'Casa Militar', 'Outro órgão estadual'];
+const informedOnly = (item: MilitaryRepresentationEntryInput) => item.organ === 'outro_estadual';
+
 export const MilitaryRepresentationEditor: React.FC<{
     inputs: MilitaryInputs;
     onChange: (change: Partial<MilitaryInputs>) => void;
@@ -53,10 +57,14 @@ export const MilitaryRepresentationEditor: React.FC<{
                         </button>
                     </div>
                     <div className="grid gap-2 sm:grid-cols-2">
-                        <select className={styles.input} value={item.organ} onChange={e => patch(idx, { organ: e.target.value as MilitaryRepresentationOrgan })}>
+                        <select className={styles.input} value={item.organ} onChange={e => {
+                            const organ = e.target.value as MilitaryRepresentationOrgan;
+                            patch(idx, { organ, organLabel: organ === 'outro_estadual' ? OTHER_ORGANS[0] : undefined, ...(organ === 'outro_estadual' ? { mode: 'informed' as const } : {}) });
+                        }}>
                             <option value="executivo">Executivo Estadual (Dec. 53.966/2009)</option>
-                            <option value="mpsp">MPSP (P-02 — valor informado)</option>
-                            <option value="gam_pmsp">Prefeitura SP — GAM (P-03)</option>
+                            <option value="mpsp">Ministério Público (MPSP)</option>
+                            <option value="outro_estadual">Outro órgão do Estado</option>
+                            <option value="gam_pmsp">Prefeitura de São Paulo (GAM)</option>
                         </select>
                         <select className={styles.input} value={item.kind} onChange={e => patch(idx, { kind: e.target.value as MilitaryRepresentationKind })}>
                             <option value="funcao_atual">Função atual</option>
@@ -67,15 +75,22 @@ export const MilitaryRepresentationEditor: React.FC<{
                         <TextField label="Início" type="date" value={item.periodStart} onChange={periodStart => patch(idx, { periodStart })} />
                         <TextField label="Fim (se houver)" type="date" value={item.periodEnd} onChange={periodEnd => patch(idx, { periodEnd: periodEnd || undefined })} />
                         <Field label="Apuração do valor">
-                            <select className={styles.input} value={item.organ === 'mpsp' ? 'informed' : item.mode} disabled={item.organ === 'mpsp'} onChange={e => patch(idx, { mode: e.target.value as 'automatic' | 'informed' })}>
+                            <select className={styles.input} value={informedOnly(item) ? 'informed' : item.mode} disabled={informedOnly(item)} onChange={e => patch(idx, { mode: e.target.value as 'automatic' | 'informed' })}>
                                 <option value="automatic">Pela tabela</option>
                                 <option value="informed">Valor informado</option>
                             </select>
                         </Field>
+                        {item.organ === 'outro_estadual' && (
+                            <Field label="Órgão">
+                                <select className={styles.input} value={item.organLabel ?? OTHER_ORGANS[0]} onChange={e => patch(idx, { organLabel: e.target.value })}>
+                                    {OTHER_ORGANS.map(name => <option key={name} value={name}>{name}</option>)}
+                                </select>
+                            </Field>
+                        )}
                         {item.organ === 'executivo' && item.mode === 'automatic' && (
                             <TextField label="Grupo (I a XVII)" value={item.executiveGroup} onChange={executiveGroup => patch(idx, { executiveGroup })} />
                         )}
-                        {(item.mode === 'informed' || item.organ === 'mpsp') && (
+                        {(item.mode === 'informed' || informedOnly(item)) && (
                             <NumberField label="Valor informado (R$)" step="0.01" value={item.informedAmount} onChange={informedAmount => patch(idx, { mode: 'informed', informedAmount })} />
                         )}
                         {item.kind === 'decimos_incorporados' && (
@@ -84,7 +99,9 @@ export const MilitaryRepresentationEditor: React.FC<{
                                 <TextField label="Data da incorporação" type="date" value={item.incorporationDate} onChange={incorporationDate => patch(idx, { incorporationDate })} />
                             </>
                         )}
-                        <Field label="Base da SPPREV">
+                        {item.organ === 'gam_pmsp' ? (
+                            <NumberField label="IRRF retido pela Prefeitura (R$)" step="0.01" value={item.withheldIncomeTax} onChange={withheldIncomeTax => patch(idx, { withheldIncomeTax })} />
+                        ) : <Field label="Base da SPPREV">
                             <select
                                 className={styles.input}
                                 value={item.spprevIncluded === undefined ? '' : item.spprevIncluded ? 'sim' : 'nao'}
@@ -94,7 +111,7 @@ export const MilitaryRepresentationEditor: React.FC<{
                                 <option value="sim">Incide</option>
                                 <option value="nao">Não incide</option>
                             </select>
-                        </Field>
+                        </Field>}
                     </div>
                     {item.organ === 'gam_pmsp' && (
                         <CheckField label="Recebo outra vantagem de mesma natureza" checked={item.hasSameNatureAdvantage} onChange={hasSameNatureAdvantage => patch(idx, { hasSameNatureAdvantage })} />
@@ -174,7 +191,7 @@ export const MilitaryExamsEditor: React.FC<{
     return (
         <div className="space-y-3">
             <p className="text-body-xs text-warning-700 dark:text-warning-300">
-                Pendência P-04: incidências NC não são herdadas das aulas ministradas. Exige designação pelo Comandante-Geral.
+                Exige designação pelo Comandante-Geral. O valor entra no Imposto de Renda do mês. Previdência, CBPM, 13º, férias e teto ainda não estão confirmados (P-04).
             </p>
             {items.map((item, idx) => (
                 <div key={item.id} className="grid gap-2 rounded-xl border border-neutral-200 p-3 sm:grid-cols-2 dark:border-neutral-700">
