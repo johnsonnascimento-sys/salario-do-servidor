@@ -41,6 +41,7 @@
 | Licença do art. 4º da LC nº 644/1989 | `DECIMO_TERCEIRO_SALARIO` | Confirmar se alcança o militar. Não calculada. |
 | Fracionamento das férias | `TERCO_FERIAS` | Regra do militar para dividir o período. A simulação aceita de 1 a 30 dias. |
 | Enquadramento no teto | `DEJEM`, `ATIVIDADE_DELEGADA`, `GAM_PMSP`, `BANCAS_EXAMINADORAS`, `COMISSOES_EXAMINADORAS`, `BONIFICACAO_RESULTADOS`, `RUBRICAS_AVULSAS_MILITARES`, 13º e terço | Norma ou demonstrativo de quem recebe acima do teto. Até lá, ficam fora da soma, com aviso; 13º e terço são apurados à parte. |
+| IRRF: arredondamentos que restam | `irrf` (órgãos federais) | Dependem de aprovação do impacto. Faixa máxima da folha mensal sem redutor: base de R$ 17.211,80 em 05/2025 retém R$ 3.824,51 em vez de R$ 3.824,52. Exercícios anteriores com meses fracionários e base no limite da faixa: 16,2 meses e base de R$ 45.791,73 dão R$ 689,43 em vez de R$ 689,45 (diferença de até R$ 0,08). |
 | Itens fora do ciclo atual | Reserva, reforma, pensão, substituição, ajuda de custo, auxílio-reclusão, viagens internacionais, consignado | Mantidos fora das Entregas 1–5 conforme § 6 do plano. |
 
 ---

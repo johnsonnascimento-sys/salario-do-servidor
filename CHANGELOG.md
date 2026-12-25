@@ -1,9 +1,11 @@
 ## IRRF: meio centavo arredondado para cima em todos os órgãos — 25/12/2026
 
-- **Correção:** o imposto da tabela progressiva e o redutor passam a ser calculados em decimal exato. Antes, meio centavo exato podia ser arredondado para baixo. Cabo da PM-SP, 06/2026, rendimento de R$ 5.372,60: R$ 138,47, em vez de R$ 138,46. Alíquotas, faixas, deduções e redutor não mudam. Lei nº 7.713/1988, art. 12-A; Lei nº 9.250/1995, art. 3º-A, incluído pela Lei nº 15.270/2025; competências de todas as tabelas cadastradas.
+- **Correção:** o imposto da tabela progressiva e o redutor passam a ser calculados em decimal exato, e o meio centavo da base também sobe. Antes, meio centavo exato podia ser arredondado para baixo. Cabo da PM-SP, 06/2026, rendimento de R$ 5.372,60: R$ 138,47, em vez de R$ 138,46. Alíquotas, faixas, deduções e redutor não mudam. Lei nº 7.713/1988, art. 12-A; Lei nº 9.250/1995, art. 3º-A, incluído pela Lei nº 15.270/2025; competências de todas as tabelas cadastradas.
 - **Alcance:** folha mensal, 13º, férias, comissão, rendimentos de exercícios anteriores e folha da PM-SP.
-- **Impacto no líquido:** no máximo R$ 0,01 por imposto. Casos simulados que mudam: folha mensal federal, 6 de 16.000; férias federais, 17 de 16.000; 13º federal, 18 de 16.000; comissão, 52 de 60.000; exercícios anteriores, 261 de 60.000; PM-SP, 9 de 2.985. Em rendimento de exatamente R$ 7.000,00, o redutor sobe de R$ 46,60 para R$ 46,61.
-- **Sem mudança:** faixa máxima da folha mensal federal sem redutor, linha de base federal e holerites salvos.
+- **Impacto no líquido:** no máximo R$ 0,01 por imposto. Casos simulados que mudam: folha mensal federal, 8 de 16.000; férias federais, 19 de 16.000; 13º federal, 22 de 16.000; comissão, 52 de 60.000; exercícios anteriores, 261 de 60.000; PM-SP, 9 de 2.985. Em rendimento de exatamente R$ 7.000,00, o redutor sobe de R$ 46,60 para R$ 46,61.
+- **Sem mudança:** linha de base federal e valores gravados nos holerites salvos.
+- **Fora desta correção:** faixa máxima da folha mensal federal sem redutor, e exercícios anteriores com número de meses fracionário e base exatamente no limite de uma faixa. Registrados nas pendências de homologação.
+- **Revisão independente:** 226.000 folhas comparadas com a versão anterior e 1.614.819 casos de tabela e redutor recalculados fora do motor. Corrigidos o meio centavo na base e o ruído no limite do redutor.
 
 ## PM-SP: Entrega 5 — abate-teto em ensaio — 24/12/2026
 

@@ -1,7 +1,7 @@
 import { isDateWithinValidity } from '../../config/validity';
 import type { IrTableMetadata } from '../../../types/irEa';
 import type { IncomeTaxCalculationMemory, IncomeTaxDeductionBreakdown } from '../../../types/incomeTax';
-import { calculateIrrf, calculateIrrfProgressive, calculateIrrfReduction } from '../../../core/calculations/taxUtils';
+import { calculateIrrf, calculateIrrfProgressive, calculateIrrfReduction, roundIncomeTaxBase } from '../../../core/calculations/taxUtils';
 import type { IAgencyCalculationParams } from './types';
 import { getPayrollRules } from './modules/configRules';
 
@@ -166,7 +166,7 @@ export function calculateCareerIncomeTax(
         };
     }
 
-    const roundedBase = Math.round(base * 100) / 100;
+    const roundedBase = roundIncomeTaxBase(base);
     const faixa = base <= 0 ? sorted[0] : (sorted.find(item => roundedBase <= item.max) ?? topBracket);
     const beforeReduction = calculateIrrfProgressive(base, sorted, 1);
     let reduction = 0;

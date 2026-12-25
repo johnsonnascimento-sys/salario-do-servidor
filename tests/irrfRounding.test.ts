@@ -36,9 +36,9 @@ const courtConfig = mapEffectiveConfigToCourtConfig({
     org_capabilities: {},
 } as any);
 
-test('IRRF: meio centavo exato sobe em cada faixa', () => {
-    // Base, imposto. O produto binário arredondava estes valores para baixo.
-    for (const [base, expected] of [[2429, 0.02], [2430.2, 0.11], [22361.8, 5240.77]]) {
+test('IRRF: meio centavo exato sobe, também na base', () => {
+    // Base, imposto. A conta binária arredondava estes valores para baixo.
+    for (const [base, expected] of [[2429, 0.02], [2430.2, 0.11], [22361.8, 5240.77], [5511.254999999999, 606.87]]) {
         assert.equal(calculateIrrfProgressive(base, brackets), expected, String(base));
     }
 });
@@ -64,6 +64,7 @@ test('redutor: meio centavo sobe, sem passar do imposto e sem efeito de ruído b
     assert.equal(calculateIrrfReduction(7000.000000000001, 1000, reduction), 46.61);
     assert.equal(calculateIrrfReduction(7000, 10, reduction), 10);
     assert.equal(calculateIrrfReduction(5000, 1000, reduction), 312.89);
+    assert.equal(calculateIrrfReduction(5000.000000000001, 1000, reduction), 312.89);
     assert.equal(calculateIrrfReduction(7350.01, 1000, reduction), 0);
     for (let income = 500_001; income <= 735_000; income++) {
         // Coeficientes em milionésimos: intercepto 978,62 e fator 0,133145.
@@ -73,7 +74,7 @@ test('redutor: meio centavo sobe, sem passar do imposto e sem efeito de ruído b
     }
 });
 
-test('PM-SP: rendimento de R$ 5.372,60 com desconto simplificado retém R$ 138,47', () => {
+test('imposto e redutor juntos: rendimento de R$ 5.372,60 com dedução de R$ 607,20 (caso do Cabo da PM-SP)', () => {
     const params: any = { agencyConfig: courtConfig, tabelaIR: '2026' };
     assert.equal(calculateCareerIncomeTax(params, 5372.60, 607.20).amount, 138.47);
 });
