@@ -2,7 +2,8 @@
 
 **Commit base:** `e5748dd` (equivalente em motor/configuração a `42d9f074`).  
 **Documento de referência:** v3.3 (`Remuneracao_e_Indenizacoes_PMESP_v3.3.docx`, SHA-256 `2AA49FA9F197D20E0C4E59D842EAC1C4AB27B8269959487DFA530610299E29E1`, [Google Docs aba `t.0`](https://docs.google.com/document/d/1H4heihumzO90BVg9hxTvhVMy0_WElEM0zZ8w1s-TuJo/edit?tab=t.0)).  
-**Plano diretor:** [PLANO_PM_SP_CORRECOES_MELHORIAS_2026-12-24.md](../PLANO_PM_SP_CORRECOES_MELHORIAS_2026-12-24.md).
+**Plano diretor:** [PLANO_PM_SP_CORRECOES_MELHORIAS_2026-12-24.md](../PLANO_PM_SP_CORRECOES_MELHORIAS_2026-12-24.md).  
+**Plano das pendências (em execução):** [PLANO_PM_SP_PENDENCIAS_2026-12-25.md](../PLANO_PM_SP_PENDENCIAS_2026-12-25.md). Pedidos oficiais: [PEDIDO_INFORMACAO_PMESP.md](PEDIDO_INFORMACAO_PMESP.md).
 
 > **Regra de ouro:** Uma pendência local suspende **apenas** a automação que depende dela. **Nunca** converter `NC` (não confirmado) em zero, falso ou isenção. Manter `abate_teto_activation` desligada até a homologação da Entrega 5.
 
@@ -35,7 +36,7 @@
 | Praças especiais e Aluno-Soldado em DEJEM / Diárias | `DEJEM`, `DIARIA_VIAGEM_NACIONAL` | Confirmar enquadramento administrativo após a Lei nº 18.442/2026. |
 | Catálogo mestre de códigos de folha (VD) | Todas as rubricas | Validar códigos indicativos (`001.001`, `004.001`, `009.001`, `010.001`, `005.014`, `016.005`) contra catálogo oficial SGGD/PMESP antes de marcá-los como oficiais. Vistos em demonstrativo de 01/2026: `001.001`, `004.001`, `008.087` (quinquênio por ação judicial), `012.001`, `012.022`, `070.012`, `070.018`, `070.184` e `078.006`. |
 | Mês da UFESP na diária de alimentação | `DIARIA_ALIMENTACAO` | O Decreto nº 64.744/2020, art. 2º, não diz o mês. Um demonstrativo usa o mês do serviço; confirmar em outro, de preferência na virada de ano. |
-| Pensão alimentícia sobre 13º e férias | `PENSAO_ALIMENTICIA`, `DECIMO_TERCEIRO_SALARIO`, `TERCO_FERIAS` | Demonstrativo com a pensão descontada nessas parcelas. Até lá não é calculada, e a folha avisa. |
+| Pensão alimentícia sobre 13º e férias | `PENSAO_ALIMENTICIA`, `DECIMO_TERCEIRO_SALARIO`, `TERCO_FERIAS` | Demonstrativo com a pensão descontada nessas parcelas. Por percentual, já é calculada sobre elas, por escolha da pessoa. Por valor fixo, não é, e a folha avisa. |
 | Truncamento no quinquênio e na CBPM | `ATS_QUINQUENIO`, `CBPM_ATIVA` | O demonstrativo de 01/2026 traz R$ 850,47 (conta exata: 850,4775) e R$ 130,40 (130,4064); a simulação arredonda para R$ 850,48 e R$ 130,41. O líquido é igual. Confirmar em outro demonstrativo antes de mudar. |
 | Política de fechamento de arredondamento do pagador | `DEJEM`, `HORA_AULA_PM`, `GAM_PMSP` | Confirmar em demonstrativo se a folha fecha por turno/aula (ex.: R$ 3.688,30 / R$ 791,20) ou no total do período (ex.: R$ 3.688,32 / R$ 791,16). |
 | Previdência na 1ª parte do 13º desde 2026 | `ADIANT_13_2026` | Demonstrativo de 1ª parte paga em 2026. O Decreto nº 70.310/2025 prevê os descontos em dezembro; o Decreto nº 42.564/1997, revogado, mandava descontar em cada parcela. |

@@ -88,7 +88,7 @@ Registradas apenas para rastreabilidade; **não** devem ser implementadas neste 
 
 ## 3. Diagnóstico congelado do motor atual (`e5748dd` / `42d9f074`)
 
-> **Atualização Entrega 5:** matriz do teto completa e versão de 2027 com `pending_check` em `20261225010000_pm_sp_entrega5_ceiling.sql` (aplicação em produção pendente de autorização). Em 24/12/2026, a pesquisa no portal da Alesp mostrou o PL nº 964/2026 em autógrafo (nº 34.526, publicado em 18/12/2026), sem lei. A Lei nº 18.385/2025 prorroga o subsídio só para 2026.
+> **Atualização Entrega 5:** matriz do teto completa e versão de 2027 com `pending_check` em `20261225010000_pm_sp_entrega5_ceiling.sql` (aplicada em produção; conferido em 25/12/2026). Em 24 e 25/12/2026, a pesquisa no portal da Alesp mostrou o PL nº 964/2026 em autógrafo (nº 34.526, de 18/12/2026), sem lei localizada. A Lei nº 18.385/2025 prorroga o subsídio só para 2026.
 
 > **Atualização Entrega 3:** Pacotes 3A a 3E implementados em módulos isolados (`militaryAviation.ts`, `militaryRepresentation.ts`, `militaryTeachingAndExams.ts`, `militaryResultsBonus.ts`, `militaryTravelDailies.ts`, `militaryEntrega3Orchestrator.ts`) e migration `20261224230000_pm_sp_entrega3_gratifications_and_credits.sql` aplicada em produção. Mantidas intactas `P-01` (sexta-parte), `P-02` (MPSP tabela automática suspensa), `P-03` (GAM `2026-11+` bloqueada e `NC`), `P-04` (bancas/comissões sem herdar incidências de aulas), `P-07` (`pending_check: true` UFESP 2027), `abate_teto_activation: false` e `calculateCareerIncomeTax` inalterada.
 

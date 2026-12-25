@@ -1,6 +1,6 @@
 # Plano: resolver as pendências da calculadora da PM-SP
 
-25/12/2026. **Situação:** proposta, ainda não iniciada. A execução depende da aprovação do usuário.
+25/12/2026. **Situação:** aprovado em 25/12/2026. Fases 0 e 1 em andamento.
 
 **Origem dos dados:** a seção "O que a leitura das normas já resolve" foi conferida nos textos da Alesp. As regras e os valores das Fases 3 e 4, e o tratamento do 13º até 2025, vêm do documento de referência v3.3 ou do cadastro atual. Eles precisam ser conferidos no ato oficial antes de virar cálculo.
 
