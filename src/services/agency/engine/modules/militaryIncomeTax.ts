@@ -82,10 +82,11 @@ export function calculateMilitarySeparateIncomeTax(
     grossCents: number,
     pensionDeductionCents: number,
     dependentsDeductionCents: number,
-    options?: { zeroUpToExemptIncome?: boolean },
+    options?: { zeroUpToExemptIncome?: boolean; alimonyDeductionCents?: number },
 ): Pick<MilitaryMonthlyIncomeTaxResult, 'taxCents' | 'memory'> {
     const { tax, taxCents, memory } = calculateMilitaryMonthlyIncomeTax(
-        params, grossCents, pensionDeductionCents, dependentsDeductionCents, { tipo });
+        params, grossCents, pensionDeductionCents, dependentsDeductionCents,
+        { tipo, alimonyDeductionCents: options?.alimonyDeductionCents });
     const exemptIncome = params.agencyConfig?.historico_ir_metadata?.[params.tabelaIR]?.payroll?.reduction?.exemptIncome;
     const exempt = options?.zeroUpToExemptIncome && exemptIncome !== undefined && grossCents <= roundHalfUpToCents(exemptIncome);
     if (!exempt || taxCents === 0) return { taxCents, memory };

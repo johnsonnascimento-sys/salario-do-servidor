@@ -234,6 +234,9 @@ test('pensão alimentícia em Descontos e mês do serviço em Benefícios', asyn
     const before = latest.effectiveState.irMensal;
     await act(async () => content().findByProps({ id: 'lancamento-pensao' }).props.onClick());
     const editor = () => content().findByProps({ id: 'lancamento-pensao-editor' });
+    // Nasce em percentual, como o card da JMU; o holerite pode ser lançado como valor fixo.
+    assert.equal(latest.effectiveState.military?.alimony?.percent, 30);
+    await act(async () => editor().findByProps({ type: 'radio', value: 'fixo' }).props.onChange());
     await change(editor().findByProps({ type: 'number' }), '900');
     assert.equal(latest.effectiveState.irMensal, before);
     assert.ok(latest.effectiveState.militaryMemory?.pendingWarnings?.some(text => /Pensão alimentícia: informe se há/.test(text)));
@@ -241,6 +244,20 @@ test('pensão alimentícia em Descontos e mês do serviço em Benefícios', asyn
     assert.ok(latest.effectiveState.irMensal < before);
     assert.equal(latest.effectiveState.militaryMemory?.pendingWarnings, undefined);
     assert.ok(latest.resultRows.some(row => row.label === 'Pensão alimentícia' && row.value === 900 && row.type === 'D'));
+
+    await act(async () => editor().findByProps({ type: 'radio', value: 'percentual' }).props.onChange());
+    const alimony = () => latest.effectiveState.militaryMemory!.alimony!;
+    const full = alimony().amount;
+    assert.equal(full, Math.round(alimony().composition!.base * 30) / 100);
+    const button = (text: string) => editor().findAll(node => node.type === 'button' && textOf(node).includes(text))[0];
+    await act(async () => button('Personalizar cálculo').props.onClick());
+    assert.match(textOf(editor()), /Composição da base da pensão/);
+    const first = () => editor().findAllByProps({ type: 'checkbox' })[0];
+    await act(async () => first().props.onChange({ target: { checked: false } }));
+    assert.equal(alimony().amount, full, 'só vale depois de aplicar');
+    await act(async () => button('Aplicar ajustes').props.onClick());
+    assert.equal(latest.effectiveState.military?.alimony?.included?.padrao, false);
+    assert.ok(alimony().amount < full);
 
     await act(async () => tree.unmount());
     restore();

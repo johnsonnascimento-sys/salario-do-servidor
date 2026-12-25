@@ -25,7 +25,7 @@ import type {
     MilitaryVacationRuleVersion,
 } from './militaryThirteenthVacation';
 
-export type { MilitaryAlimonyInput, MilitaryAlimonyMemory } from './militaryAlimony';
+export type { MilitaryAlimonyComposition, MilitaryAlimonyInput, MilitaryAlimonyMemory, MilitaryAlimonyRow } from './militaryAlimony';
 export type { MilitaryCeiling } from './militaryCeiling';
 export * from './militaryGratifications';
 export * from './militaryThirteenthVacation';

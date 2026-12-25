@@ -206,3 +206,40 @@ test('turnos discriminados: a diária de alimentação é conferida no mês do s
         shiftRecords: [{ id: 'd1', date: '2026-02-10', shift: 'noite', kind: 'dejem' }, { id: 'a1', date: '2026-01-11', shift: 'dia', kind: 'diaria_alimentacao' }] as any,
     }, 'FEVEREIRO'), 'requires_discrimination');
 });
+
+test('pensão por percentual: base escolhida, IRRF estável, 13º e férias', async () => {
+    const percentage = { amount: 0, mode: 'percentual' as const, percent: 30, hasLegalTitle: true };
+    const extras = { thirteenth: { part: 'acerto' as const }, vacation: { days: 30 } };
+    const share = (base: number) => Math.round(base * 30) / 100;
+    const officer = { cargo: 'oficial', padrao: 'Coronel' };
+    const { result, memory } = await run({ ...extras, alimony: percentage }, officer);
+    const alimony = memory.alimony!;
+    const sum = (rows: { amount: number; included: boolean }[]) =>
+        rows.filter(row => row.included).reduce((total, row) => total + Math.round(row.amount * 100), 0) / 100;
+    const { credits, deductions, base } = alimony.composition!;
+
+    // Base = créditos marcados menos abatimentos, com o IRRF já reduzido pela própria pensão.
+    assert.equal(base, Math.round((sum(credits) - sum(deductions)) * 100) / 100);
+    assert.equal(alimony.amount, share(base));
+    assert.equal(deductions.find(row => row.key === 'irrf')!.amount, result.incomeTaxMemory!.mensal!.impostoRetido);
+    assert.equal(result.incomeTaxMemory!.mensal!.deducoes.pensaoAlimenticia, alimony.amount);
+    assert.ok(deductions.some(row => row.key === 'cbpm' && !row.included));
+
+    const thirteenth = memory.thirteenth!;
+    const line = (lines: { label: string; debit?: number }[], label: RegExp) => lines.find(item => label.test(item.label))?.debit ?? 0;
+    assert.equal(line(thirteenth.lines, /Pensão alimentícia sobre o 13º/), alimony.thirteenthAmount);
+    assert.equal(line(memory.vacation!.lines, /Pensão alimentícia sobre as férias/), alimony.vacationAmount);
+    const vacationTax = result.incomeTaxMemory!.vacation!.impostoRetido;
+    assert.equal(alimony.vacationAmount, share(memory.vacation!.gross - vacationTax));
+
+    // Desmarcado, o 13º e as férias ficam sem pensão.
+    const off = await run({ ...extras, alimony: { ...percentage, included: { decimo: false, ferias: false } } }, officer);
+    assert.equal(off.memory.alimony!.thirteenthAmount, undefined);
+    assert.equal(off.memory.alimony!.vacationAmount, undefined);
+    assert.equal(off.memory.alimony!.amount, alimony.amount);
+
+    const custom = await run({ alimony: { ...percentage, included: { padrao: false, irrf: false }, otherBase: 100, otherDeductions: 50 } }, officer);
+    const changed = custom.memory.alimony!.composition!;
+    assert.equal(changed.base, Math.round((sum(changed.credits) + 100 - sum(changed.deductions) - 50) * 100) / 100);
+    await assert.rejects(run({ alimony: { ...percentage, percent: 101 } }), /percentual inválido/);
+});

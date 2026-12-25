@@ -1,3 +1,10 @@
+## PM-SP: pensão alimentícia por percentual, com base personalizável — 25/12/2026
+
+- **Cartão igual ao da folha federal:** Percentual (com atalhos) ou Valor fixo, e o botão `Personalizar cálculo` para escolher o que entra e o que se abate da base. Lançamento novo nasce em 30%.
+- **13º e férias:** no percentual, a pensão também incide sobre eles, por escolha, e é deduzida no IRRF de cada apuração. Lei nº 9.250/1995, art. 4º, II; competências desde 07/2025.
+- **Começam fora da base:** auxílio e diárias, rubricas avulsas. CBPM não é abatida, salvo se marcada.
+- **Holerites salvos:** continuam como valor fixo. Sem migração.
+
 ## PM-SP: pensão alimentícia no IRRF e UFESP do mês do serviço — 25/12/2026
 
 Correções encontradas ao comparar a simulação com um demonstrativo real de 01/2026. O IRRF, a alimentação e o líquido passam a ser iguais aos pagos.

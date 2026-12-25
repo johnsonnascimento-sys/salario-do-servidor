@@ -10,6 +10,8 @@
       "src/components/Calculator/MilitaryBenefitsSection.tsx",
       "src/components/Calculator/MilitaryDutyEditors.tsx",
       "src/components/Calculator/MilitaryAlimonyEditor.tsx",
+      "src/components/Calculator/alimony/AlimonyModeFields.tsx",
+      "src/components/Calculator/alimony/AlimonyCompositionEditor.tsx",
       "src/components/Calculator/MilitaryTaxSummaries.tsx",
       "src/components/Calculator/MilitaryCatalogDialog.tsx",
       "src/components/Calculator/MilitaryEventsSection.tsx",
@@ -32,6 +34,7 @@
       "src/services/agency/engine/modules/militaryServiceTime.ts",
       "src/services/agency/engine/modules/militaryIncomeTax.ts",
       "src/services/agency/engine/modules/militaryAlimony.ts",
+      "src/services/agency/engine/modules/militaryAlimonyMonth.ts",
       "src/services/agency/engine/modules/militaryMealService.ts",
       "src/services/agency/engine/modules/militaryEvents.ts",
       "src/services/agency/engine/modules/militaryRules.ts",
@@ -81,7 +84,7 @@
       "supabase/migrations/20261225020000_pm_sp_alimony_meal_service_month.sql"
     ]
   },
-  "state": ["src/hooks/useCalculator.ts", "src/services/agency/adapters/militaryStateToParams.ts", "src/services/agency/adapters/stateToParams.ts", "src/components/Calculator/militarySections.ts", "src/services/agency/engine/types.ts", "src/types/militaryCeiling.ts", "src/types/militaryAlimony.ts", "src/utils/militarySnapshot.ts"],
+  "state": ["src/hooks/useCalculator.ts", "src/services/agency/adapters/militaryStateToParams.ts", "src/services/agency/adapters/stateToParams.ts", "src/components/Calculator/militarySections.ts", "src/services/agency/engine/types.ts", "src/types/militaryCeiling.ts", "src/types/militaryAlimony.ts", "src/components/Calculator/alimony/useAlimonyEditor.ts", "src/components/Calculator/alimony/alimonyStyles.ts", "src/components/Calculator/alimony/militaryAlimonySummary.ts", "src/utils/militarySnapshot.ts"],
   "result": ["src/utils/militaryPayslip.ts", "src/utils/militaryCeilingMemory.ts", "src/components/Calculator/MilitaryCeilingCard.tsx", "src/utils/calculatorResultRows.ts", "src/services/exportService.ts", "src/utils/exportHeader.ts", "src/components/Calculator/MilitaryMemorySection.tsx"],
   "rule": "src/docs/regras/REMUNERACAO_MILITAR.md",
   "tests": [

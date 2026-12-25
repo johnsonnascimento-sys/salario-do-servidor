@@ -1,5 +1,6 @@
 import type { MilitaryPayrollRules } from '../../../../types/militaryPayroll';
 import type { IAgencyCalculationParams } from '../types';
+import type { MilitaryAlimonyPlan } from './militaryAlimony';
 import type { MilitaryMonthComposition } from './militaryMonthComposition';
 
 /** O que a folha do mês entrega ao 13º e às férias. */
@@ -22,6 +23,8 @@ export interface MilitaryExtraPayContext {
     pensionRate: number;
     pensionSource: string;
     dependentsCents: number;
+    /** Pensão por percentual que também incide sobre o 13º e o terço. */
+    alimony?: MilitaryAlimonyPlan;
 }
 
 export const previousCompetence = (competence: string) => {

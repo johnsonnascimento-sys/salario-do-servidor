@@ -1,6 +1,7 @@
 import type { MilitaryThirteenthInput, MilitaryThirteenthMemory } from '../../../../types/militaryPayroll';
 import { centsToCurrency, divDecimal, mulDecimal, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
 import { capToCeiling, excludedParcelWarnings, separateCeilingWarning, hazardReplacedWarning, formatCompetence, previousCompetence, type MilitaryExtraPayContext } from './militaryExtraContext';
+import { ALIMONY_DEDUCTION, ALIMONY_EXTRA, alimonyShare, isAlimonyIncluded, solveAlimony } from './militaryAlimony';
 import { calculateMilitarySeparateIncomeTax } from './militaryIncomeTax';
 import type { MilitaryMonthComposition } from './militaryMonthComposition';
 import { requireRule } from './militaryRules';
@@ -33,6 +34,14 @@ function cappedAdvance(uncappedCents: number, context: MilitaryExtraPayContext) 
     const { rule } = resolveThirteenthRule(context);
     const baseCents = capToCeiling(context, uncappedCents);
     return { baseCents, uncappedCents, advanceCents: percentOf(baseCents, rule.advance_rate) };
+}
+
+/** Plano da pensão quando ela incide sobre o 13º, e o que dele se abate da base. */
+function thirteenthAlimony(context: MilitaryExtraPayContext) {
+    const plan = context.alimony;
+    if (!plan || !isAlimonyIncluded(plan, ALIMONY_EXTRA.thirteenth, true)) return undefined;
+    const pensionOf = (cents: number) => isAlimonyIncluded(plan, ALIMONY_DEDUCTION.pension, true) ? cents : 0;
+    return { plan, pensionOf, deductTax: isAlimonyIncluded(plan, ALIMONY_DEDUCTION.incomeTax, true) };
 }
 
 /** 1ª parte sobre as parcelas permanentes do mês. */
@@ -79,6 +88,8 @@ function calculateAdvance(input: MilitaryThirteenthInput, context: MilitaryExtra
         };
     }
     const pensionCents = rule.advance_pension_withheld ? percentOf(advanceCents, context.pensionRate) : 0;
+    const alimony = thirteenthAlimony(context);
+    const alimonyCents = alimony ? alimonyShare(alimony.plan, advanceCents - alimony.pensionOf(pensionCents)) : 0;
     return {
         ...common,
         permanentAmount: centsToCurrency(advanceCents),
@@ -86,6 +97,7 @@ function calculateAdvance(input: MilitaryThirteenthInput, context: MilitaryExtra
         lines: [
             { label: '13º, 1ª parte', credit: centsToCurrency(advanceCents) },
             ...(pensionCents > 0 ? [{ label: PENSION_LABEL, debit: centsToCurrency(pensionCents) }] : []),
+            ...(alimonyCents > 0 ? [{ label: `${alimony!.plan.label} sobre o 13º`, debit: centsToCurrency(alimonyCents) }] : []),
         ],
         notes: [
             'Insalubridade, pro labore e outras variáveis entram só no acerto. O Imposto de Renda também.',
@@ -97,6 +109,7 @@ function calculateAdvance(input: MilitaryThirteenthInput, context: MilitaryExtra
             ...cbpmWarning(context),
             ...separateCeilingWarning(context, uncappedCents, context.ceiling?.limitCents, '13º, 1ª parte'),
         ],
+        ...(alimonyCents > 0 ? { alimonyAmount: centsToCurrency(alimonyCents) } : {}),
         ...(pensionCents > 0 ? { pension: {
             base: centsToCurrency(advanceCents), rate: context.pensionRate, amount: centsToCurrency(pensionCents), source: context.pensionSource,
         } } : {}),
@@ -140,7 +153,16 @@ function calculateSettlement(input: MilitaryThirteenthInput, context: MilitaryEx
         ?? (rule.advance_pension_withheld ? percentOf(advanceCents, context.pensionRate) : 0);
     const pensionDueCents = Math.max(0, pensionCents - withheldCents);
     const pensionToCompensateCents = Math.max(0, withheldCents - pensionCents);
-    const tax = calculateMilitarySeparateIncomeTax(context.params, '13', grossCents, pensionCents, context.dependentsCents);
+    const taxWith = (alimonyDeductionCents: number) => calculateMilitarySeparateIncomeTax(
+        context.params, '13', grossCents, pensionCents, context.dependentsCents, { alimonyDeductionCents });
+    const alimony = thirteenthAlimony(context);
+    // A pensão é apurada sobre o 13º inteiro; o que incidiu na 1ª parte já foi descontado quando ela foi paga.
+    const solved = alimony && solveAlimony(alimony.plan, taxWith, taxCents =>
+        alimonyShare(alimony.plan, grossCents - alimony.pensionOf(pensionCents) - (alimony.deductTax ? taxCents : 0)));
+    const tax = solved?.tax ?? taxWith(0);
+    const advanceAlimonyCents = alimony
+        ? alimonyShare(alimony.plan, deductedCents - alimony.pensionOf(Math.min(withheldCents, deductedCents))) : 0;
+    const alimonyCents = Math.max(0, (solved?.alimonyCents ?? 0) - advanceAlimonyCents);
     const folhaMonth = Number(competence.slice(5, 7));
     const partialMonth = service.servedDays[folhaMonth - 1] < new Date(Date.UTC(exerciseYear, folhaMonth, 0)).getUTCDate();
     const money = (cents: number) => `R$ ${centsToCurrency(cents).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
@@ -165,13 +187,16 @@ function calculateSettlement(input: MilitaryThirteenthInput, context: MilitaryEx
             ...(deductedCents > 0 ? [{ label: '1ª parte do 13º, já paga', debit: centsToCurrency(deductedCents) }] : []),
             ...(pensionDueCents > 0 ? [{ label: PENSION_LABEL, debit: centsToCurrency(pensionDueCents) }] : []),
             ...(tax.taxCents > 0 ? [{ label: 'IRRF do 13º', debit: centsToCurrency(tax.taxCents) }] : []),
+            ...(alimonyCents > 0 ? [{ label: `${alimony!.plan.label} sobre o 13º`, debit: centsToCurrency(alimonyCents) }] : []),
         ],
         notes: [
             'O imposto é calculado à parte, sobre o 13º inteiro.',
             ...(month.organicCompensationCents > 0 ? ['A compensação orgânica entra como parcela variável (LC nº 745/1993, art. 10).'] : []),
             'A licença por doença em família (LC nº 644/1989, art. 4º) não é calculada para militares.',
         ],
+        ...(alimonyCents > 0 ? { alimonyAmount: centsToCurrency(alimonyCents) } : {}),
         pending: [
+            ...(advanceAlimonyCents > 0 ? [`13º: a simulação supõe ${money(advanceAlimonyCents)} de pensão já descontada na 1ª parte. Confira o holerite.`] : []),
             ...variables.pending,
             ...(advanceEstimated ? ['13º: a 1ª parte foi estimada em metade das parcelas permanentes. Informe o valor recebido para fechar o acerto.'] : []),
             ...(informedWithheldCents === undefined && advanceCents > 0 ? [withheldCents > 0
