@@ -42,7 +42,7 @@
     "test:housing-allowance": "node scripts/test-housing-allowance.mjs && node scripts/test-housing-allowance-card.mjs",
     "test:config": "node scripts/test-config-service.mjs",
     "test:org-catalog": "node scripts/test-org-catalog.mjs",
-    "test:pm-sp": "node scripts/test-pm-sp-config.mjs && node scripts/test-pm-sp-entrega0.mjs && node scripts/test-pm-sp-entrega1.mjs && node scripts/test-pm-sp-entrega2.mjs && node scripts/test-pm-sp-entrega3.mjs && node scripts/test-pm-sp-entrega4.mjs && node scripts/test-pm-sp-entrega5.mjs && node scripts/test-pm-sp-auditoria.mjs",
+    "test:pm-sp": "node scripts/test-pm-sp-config.mjs && node scripts/test-pm-sp-entrega0.mjs && node scripts/test-pm-sp-entrega1.mjs && node scripts/test-pm-sp-entrega2.mjs && node scripts/test-pm-sp-entrega3.mjs && node scripts/test-pm-sp-entrega4.mjs && node scripts/test-pm-sp-entrega5.mjs && node scripts/test-pm-sp-holerite.mjs && node scripts/test-pm-sp-auditoria.mjs",
     "pm-sp:matrix": "node scripts/generate-pm-sp-matrix.mjs",
     "pm-sp:matrix:check": "node scripts/generate-pm-sp-matrix.mjs --check",
     "test:mpu": "node scripts/test-mpu-calculator.mjs",

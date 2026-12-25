@@ -4,6 +4,7 @@ import type { MilitaryInputs, MilitaryPayrollRules } from '../../../types/milita
 import { toReferenceMonthIndex } from '../../../utils/referenceDateUtils';
 import { resolveMonth } from '../../config/monthlyRule';
 import { getPeriodData } from '../engine/modules/baseCalculations';
+import { MEAL_SERVICE_PREVIOUS_MONTH, resolveMealServiceCompetence } from '../engine/modules/militaryMealService';
 import { resolveMilitaryReferences } from '../engine/modules/militaryPayroll';
 import type { IAgencyCalculationParams } from '../engine/types';
 
@@ -108,7 +109,8 @@ export function withMilitaryDefaults(state: CalculatorState, config: CourtConfig
     return {
         ...state,
         ...(!known && lowest ? { cargo: lowest.cargo, padrao: lowest.padroes[lowest.padroes.length - 1][0] } : {}),
-        military: { ...defaultInputs(rules), ...state.military },
+        // Só a simulação nova supõe serviço no mês anterior; holerite salvo sem o campo mantém o mês da folha.
+        military: { ...defaultInputs(rules), ...(state.military ?? { mealServiceCompetence: MEAL_SERVICE_PREVIOUS_MONTH }) },
     };
 }
 
@@ -156,12 +158,14 @@ export function mapMilitaryStateToParams(state: CalculatorState, orgSlug: string
         militaryDelegatedAgreements: rules.delegated_activity?.excluded_padroes.includes(state.padrao) ? undefined : inputs.delegatedAgreements,
         militaryMealShift: inputs.mealShift, militaryMealShifts: inputs.mealShifts,
         militaryMealShiftCounts: inputs.mealShiftCounts,
+        militaryMealServiceCompetence: resolveMealServiceCompetence(inputs, competencia),
         militaryMealProvided: inputs.mealProvided,
         militaryMealTravelAllowanceConflict: inputs.mealTravelAllowanceConflict,
         militaryFoodAllowanceDays: inputs.foodAllowanceDays,
         militaryFoodAllowancePriorMonthGross: inputs.foodAllowancePriorMonthGross,
         militaryShiftRecords: inputs.shiftRecords,
         militaryManualRubrics: inputs.manualRubrics ?? [],
+        militaryAlimony: inputs.alimony,
         militaryOrganicCompensation: inputs.organicCompensation,
         militaryRepresentations: inputs.representations,
         militaryTeachingClasses: inputs.teachingClasses,

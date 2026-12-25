@@ -1,3 +1,4 @@
+import type { MilitaryAlimonyInput, MilitaryAlimonyMemory } from './militaryAlimony';
 import type { MilitaryCeiling } from './militaryCeiling';
 import type {
     MilitaryEntrega3Memory,
@@ -24,6 +25,7 @@ import type {
     MilitaryVacationRuleVersion,
 } from './militaryThirteenthVacation';
 
+export type { MilitaryAlimonyInput, MilitaryAlimonyMemory } from './militaryAlimony';
 export type { MilitaryCeiling } from './militaryCeiling';
 export * from './militaryGratifications';
 export * from './militaryThirteenthVacation';
@@ -246,6 +248,8 @@ export interface MilitaryPayrollRules {
         })[];
     };
     vacation?: { label: string; versions: MilitaryVacationRuleVersion[] };
+    /** Pensão alimentícia por valor informado; reduz o IRRF mensal só com título (Lei nº 9.250/1995, art. 4º, II). */
+    alimony?: { label: string; versions: MilitaryRuleVersion[] };
     /** Entrega 3: Compensação Orgânica (3A), Representações (3B), Aulas/Bancas/Comissões (3C), BR (3D) e Diárias (3E). */
     organic_compensation?: MilitaryOrganicCompensationConfig;
     representation_gratification?: MilitaryRepresentationConfig;
@@ -297,12 +301,16 @@ export interface MilitaryInputs {
     delegatedSourcePayer?: string;
     delegatedAgreements?: MilitaryDelegatedAgreementInput[];
     mealShiftCounts?: MilitaryMealShiftCounts;
+    /** Mês do serviço (AAAA-MM) ou `anterior`; ausente em holerites salvos, que usam o mês da folha. */
+    mealServiceCompetence?: string;
     mealProvided?: boolean;
     mealTravelAllowanceConflict?: boolean;
     foodAllowanceDays?: number;
     foodAllowancePriorMonthGross?: number | null;
     shiftRecords?: MilitaryShiftRecord[];
     otherDiscounts?: number;
+    /** Ausente significa não adicionada. */
+    alimony?: MilitaryAlimonyInput;
     /** Créditos e descontos avulsos da folha militar. */
     manualRubrics?: MilitaryManualRubric[];
     /** Entrega 3 (3A–3E). */
@@ -339,6 +347,8 @@ export interface MilitaryFoodAllowanceMemory {
 }
 
 export interface MilitaryMealSummaryMemory {
+    /** Mês do serviço, que define a UFESP. */
+    serviceCompetence?: string;
     totalUnits: number;
     maxUnits: number;
     maxAmount: number;
@@ -404,6 +414,7 @@ export interface MilitaryPayrollMemory {
     /** Composição e excesso do teto sem desconto na folha: abate desligado ou teto do período a conferir. */
     ceilingPreview?: MilitaryCeiling;
     manualRubrics?: MilitaryManualRubricMemory[];
+    alimony?: MilitaryAlimonyMemory;
     proLabore?: {
         label: string;
         functionCode?: string;

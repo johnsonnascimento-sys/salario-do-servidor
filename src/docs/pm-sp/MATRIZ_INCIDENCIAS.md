@@ -18,9 +18,9 @@
 | `PADRAO_2025_07` | Padrão de vencimento (tabela Jul/2025–Mar/2026) | NC (ind.: 001.001) | 2025-07-01 → 2026-03-31 | Sim | Sim | Sim | Sim | Sim | Sim | Sim | Cond. | Sim | Sim | [N] / [N][P] | A conferir |
 | `PADRAO_2026_04` | Padrão de vencimento (+10%, tabela Abr/2026 em diante) | NC (ind.: 001.001) | 2026-04-01 → aberta | Sim | Sim | Sim | Sim | Sim | Sim | Sim | Cond. | Sim | Sim | [N][P] / [N][P] | A conferir |
 | `RETP` | Regime Especial de Trabalho Policial Militar (RETP) | NC (ind.: 004.001) | 2025-07-01 → aberta | Não | Sim | Sim | Sim | Sim | Sim | Sim | Cond. | Sim | Sim | [N] / [N] | A conferir |
-| `ATS_QUINQUENIO` | Adicional por Tempo de Serviço — Quinquênio | NC (ind.: 009.001) | 2025-07-01 → aberta | Não | Não | Sim | Sim | Sim | Sim | Sim | Cond. | Sim | Sim | [N][J] / [N][J][P] | Implementado |
+| `ATS_QUINQUENIO` | Adicional por Tempo de Serviço — Quinquênio | NC (ind.: 009.001 (008.087 na ação judicial de vencimentos integrais)) | 2025-07-01 → aberta | Não | Não | Sim | Sim | Sim | Sim | Sim | Cond. | Sim | Sim | [N][J] / [N][J][P] | Implementado |
 | `SEXTA_PARTE` | Sexta-parte dos vencimentos (aos 20 anos) | NC (ind.: 010.001) | 2025-07-01 → aberta | Não | Não | Não | Sim | Sim | Sim | Sim | Cond. | Sim | Sim | [N][C] / [N][P] | Requer atualização |
-| `INSALUBRIDADE` | Adicional de insalubridade (graus mínimo, médio e máximo) | NC | 2025-07-01 → aberta | Não | Não | Cond. | Sim | Cond. | Sim | Sim | Cond. | Sim | Cond. | [N][J] / [N][P] | A conferir |
+| `INSALUBRIDADE` | Adicional de insalubridade (graus mínimo, médio e máximo) | NC (ind.: 012.001) | 2025-07-01 → aberta | Não | Não | Cond. | Sim | Cond. | Sim | Sim | Cond. | Sim | Cond. | [N][J] / [N][P] | A conferir |
 | `PRO_LABORE` | Gratificação pro labore de direção, chefia e comando | NC | 2025-07-01 → aberta | Não | Sim | Sim | Sim | Sim | Sim | Cond. | Cond. | Sim | Cond. | [N][P] / [N][P] | A conferir |
 | `GRAT_REPRESENTACAO_EXECUTIVO` | Gratificação de representação no Poder Executivo (UBV) | NC (ind.: 005.014 (se GRI)) | 2025-07-01 → aberta | Não | Cond. | Cond. | Sim | Cond. | Sim | Cond. | Não | Sim | Cond. | [N][J] / [N][P] | A conferir |
 | `GRAT_REPRESENTACAO_MPSP` | Gratificação de representação na Assessoria Policial Militar do MPSP | NC | 2026-08-01 → aberta | Não | Cond. | Cond. | Sim | Cond. | Sim | Cond. | Não | Sim | Cond. | [C][P] / [P] | A conferir |
@@ -32,15 +32,16 @@
 | `BONIFICACAO_RESULTADOS` | Bonificação por Resultados (BR — exercício 2025 pago em 2026) | NC | 2026-01-01 → 2026-12-31 | Não | Não | Não | Não | Não | Sim | Não | NC | NC | Não | [N][J] / [N][J][P] | A conferir |
 | `DEJEM` | Diária Especial por Jornada Extraordinária (DEJEM) | NC | 2026-01-01 → aberta | Não | Não | Não | Não | Não | Cond. | Não | Não | NC | Não | [N][J][P] / [N][J][P] | Implementado |
 | `ATIVIDADE_DELEGADA` | Gratificação por Desempenho de Atividade Delegada (convênios municipais) | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Cond. | Não | NC | NC | Não | [N][J] / [N][J][P] | A conferir |
-| `DIARIA_ALIMENTACAO` | Diária de alimentação PM (vigilância especial) | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N] / [N][P] | Implementado |
+| `DIARIA_ALIMENTACAO` | Diária de alimentação PM (vigilância especial) | NC (ind.: 012.022) | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N] / [N][P] | A conferir |
 | `AUXILIO_ALIMENTACAO` | Auxílio-alimentação estadual (R$ 12,00/dia trabalhado) | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N] / [N][P] | A conferir |
 | `DIARIA_VIAGEM_NACIONAL` | Diárias de viagem nacional (diligência) | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N][P] / [N][P] | A conferir |
 | `ADIANT_13_2026` | Adiantamento do 13º salário (1ª parte — 50% permanentes) | NC | 2026-01-01 → aberta | Não | Não | Não | Não | Não | Não | NC | NC | NC | Não | [N] / [N][P] | A conferir |
 | `DECIMO_TERCEIRO_SALARIO` | 13º salário integral / quitação de dezembro | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Sim | Sim | NC | NC | Não | [N] / [N][P] | A conferir |
 | `TERCO_FERIAS` | Terço constitucional de férias | NC (ind.: 016.005) | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Sim | NC | NC | NC | Não | [N] / [N][P] | A conferir |
-| `SPPREV_ATIVA` | Contribuição previdenciária militar (SPPREV — ativa) | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Cond. | Não | Não | Não | Não | [N][J] / [N][J][P] | A conferir |
-| `CBPM_ATIVA` | Contribuição de assistência médico-hospitalar (CBPM / Cruz Azul) | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N][J] / [N][J][P] | A conferir |
-| `IRRF_MENSAL_2026` | Imposto de Renda Retido na Fonte (tabela e redutor 2026) | NC | 2026-01-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N] / [N] | Implementado |
+| `SPPREV_ATIVA` | Contribuição previdenciária militar (SPPREV — ativa) | NC (ind.: 070.184) | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Cond. | Não | Não | Não | Não | [N][J] / [N][J][P] | A conferir |
+| `CBPM_ATIVA` | Contribuição de assistência médico-hospitalar (CBPM / Cruz Azul) | NC (ind.: 070.018) | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N][J] / [N][J][P] | A conferir |
+| `IRRF_MENSAL_2026` | Imposto de Renda Retido na Fonte (tabela e redutor 2026) | NC (ind.: 070.012) | 2026-01-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N] / [N] | Implementado |
+| `PENSAO_ALIMENTICIA` | Pensão alimentícia descontada na folha mensal (valor informado) | NC (ind.: 078.006) | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Cond. | Não | Não | Não | Não | [P] / [N] | Implementado |
 | `ABATE_TETO_PMESP` | Abate-teto constitucional estadual (Executivo SP — desligado) | NC | 2025-07-01 → 2026-12-31 | Não | Não | Não | NC | NC | Cond. | Cond. | Cond. | Não | Não | [N][J] / [N][J][P] | A conferir |
 | `RUBRICAS_AVULSAS_MILITARES` | Créditos e descontos avulsos militares (military.manualRubrics) | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Cond. | Cond. | Cond. | NC | NC | [P] / [C][P] | A conferir |
 
@@ -73,6 +74,7 @@
 | `DEJEM` | IRRF | Orientação ordinária (PUIL 022) ou decisão judicial individual afastando o IR. | Exibir aviso sobre a controvérsia (PUIL 022 / ADI 7436 / TJSP 09/09/2026). |
 | `ATIVIDADE_DELEGADA` | IRRF | Fonte pagadora e existência de retenção municipal comprovada. | Preservar valor informado e exibir aviso de conferência do convênio. |
 | `SPPREV_ATIVA` | IRRF | Comparação entre deduções legais (SPPREV + dependentes) e desconto simplificado mensal (R$ 607,20 em 2026). | Comparação entre deduções legais e desconto simplificado implementada na camada militar na Entrega 1 (sem alterar calculateCareerIncomeTax). |
+| `PENSAO_ALIMENTICIA` | IRRF | Resposta sobre decisão judicial, acordo homologado ou escritura pública. | Não reduz o IRRF e marca o líquido como não definitivo. |
 | `ABATE_TETO_PMESP` | IRRF | Homogeneidade das incidências das parcelas atingidas e critério de distribuição. | Exibir excesso e manter apuração definitiva pendente. |
 | `ABATE_TETO_PMESP` | SPPREV | Homogeneidade das incidências e critério de distribuição. | Exibir excesso e manter apuração definitiva pendente. |
 | `ABATE_TETO_PMESP` | CBPM | Homogeneidade das incidências (ex.: representação é fora da CBPM). | Exibir excesso e manter apuração definitiva pendente. |

@@ -51,6 +51,11 @@ export function militaryEffectiveConfig(read: (path: string) => string) {
     power.abate_teto_activation = block(ceilingSql, 'activation');
     power.constitutional_ceiling_subcap.versions = block(entrega5Sql, 'subcap_e5');
 
+    // Pensão alimentícia no IRRF e UFESP de 07 a 12/2025, a conferir.
+    const alimonySql = sql('20261225020000_pm_sp_alimony_meal_service_month');
+    power.military_payroll_rules.reference_unit.versions.unshift(...block(alimonySql, 'ufesp_2025'));
+    Object.assign(power.military_payroll_rules, block(alimonySql, 'alimony'));
+
     const sheet = JSON.parse(read('supabase/catalogs/estadual/pm-sp.json'));
     return {
         ...power, org_slug: sheet.org_slug, org_name: sheet.org_name, power_name: sheet.power_name,

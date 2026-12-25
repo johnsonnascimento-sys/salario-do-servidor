@@ -325,7 +325,7 @@
         "regime": "Estatutário militar estadual SP",
         "fontePagadora": "Estado de São Paulo",
         "codigoOficial": "NC",
-        "codigoIndicativo": "009.001",
+        "codigoIndicativo": "009.001 (008.087 na ação judicial de vencimentos integrais)",
         "natureza": "remuneratória",
         "id": "ATS_QUINQUENIO",
         "familia": "ATS_QUINQUENIO",
@@ -541,7 +541,7 @@
         "regime": "Estatutário militar estadual SP",
         "fontePagadora": "Estado de São Paulo",
         "codigoOficial": "NC",
-        "codigoIndicativo": null,
+        "codigoIndicativo": "012.001",
         "natureza": "remuneratória",
         "id": "INSALUBRIDADE",
         "familia": "INSALUBRIDADE",
@@ -1649,7 +1649,7 @@
         "fatoGerador": "Turno voluntário contínuo de 8h fora da escala ordinária.",
         "elegibilidade": "Ativa; vedada em afastamentos salvo licença-prêmio; exclusão de Aluno-Soldado a conferir.",
         "formula": "UFESP × (8 praças / 9,6 oficiais) × turnos autorizados.",
-        "base": "UFESP 2026 = R$ 38,42; 2027 = R$ 40,07 (pending_check — Pendência P-07)."
+        "base": "UFESP do mês do serviço (07–12/2025: R$ 37,02 pending_check; 2026: R$ 38,42; 2027: R$ 40,07 pending_check — Pendência P-07)."
       },
       "incidencias": {
         "retp": {
@@ -1833,7 +1833,7 @@
         "regime": "Estatutário militar estadual SP",
         "fontePagadora": "Estado de São Paulo",
         "codigoOficial": "NC",
-        "codigoIndicativo": null,
+        "codigoIndicativo": "012.022",
         "natureza": "indenizatória",
         "id": "DIARIA_ALIMENTACAO",
         "familia": "DIARIA_ALIMENTACAO",
@@ -1845,7 +1845,7 @@
         "efeitosFinanceirosInicio": "2025-07-01",
         "efeitosFinanceirosFim": null,
         "competenciaAquisicao": "mensal",
-        "competenciaReferencia": "mês da folha",
+        "competenciaReferencia": "mês do serviço",
         "competenciaPagamento": "mês da folha"
       },
       "calculo": {
@@ -1857,7 +1857,7 @@
         "fatoGerador": "Serviço de vigilância especial em jornada ininterrupta prolongada (8h–24h).",
         "elegibilidade": "Sem diária de diligência, sem alimentação em espécie na OPM e fora da DEJEM.",
         "formula": "UFESP × (1 / 2 / 3 UFESPs por faixa de turno).",
-        "base": "UFESP vigente (2026: R$ 38,42; 2027: R$ 40,07 pending_check — Pendência P-07)."
+        "base": "UFESP do mês do serviço (07–12/2025: R$ 37,02 pending_check; 2026: R$ 38,42; 2027: R$ 40,07 pending_check — Pendência P-07). O decreto não indica o mês; critério tirado de demonstrativo de 01/2026."
       },
       "incidencias": {
         "retp": {
@@ -1903,12 +1903,12 @@
       },
       "evidencia": {
         "alcanceDecisaoJudicial": "Não aplicável.",
-        "situacaoCatalogo": "Implementado",
+        "situacaoCatalogo": "A conferir",
         "catalogoNormativoIds": [
           "6527071d-2a3c-56d7-a8ec-4a0f1c8adca8"
         ],
         "entregaAlvo": "Entrega 2",
-        "testeAssociado": "tests/pmSpEntrega2.test.ts",
+        "testeAssociado": "tests/pmSpEntrega2.test.ts; tests/pmSpHolerite.test.ts",
         "ato": "Decreto Estadual SP nº 64.744/2020",
         "dispositivo": "Arts. 1º a 4º (art. 3º, parágrafo único)",
         "url": "https://www.al.sp.gov.br/repositorio/legislacao/decreto/2020/decreto-64744-15.01.2020.html",
@@ -2427,7 +2427,7 @@
         "regime": "Estatutário militar estadual SP",
         "fontePagadora": "Estado de São Paulo",
         "codigoOficial": "NC",
-        "codigoIndicativo": null,
+        "codigoIndicativo": "070.184",
         "natureza": "desconto obrigatório",
         "id": "SPPREV_ATIVA",
         "familia": "SPPREV_ATIVA",
@@ -2538,7 +2538,7 @@
         "regime": "Estatutário militar estadual SP",
         "fontePagadora": "Estado de São Paulo",
         "codigoOficial": "NC",
-        "codigoIndicativo": null,
+        "codigoIndicativo": "070.018",
         "natureza": "desconto assistencial",
         "id": "CBPM_ATIVA",
         "familia": "CBPM_ATIVA",
@@ -2642,7 +2642,7 @@
         "regime": "Estatutário militar estadual SP",
         "fontePagadora": "Estado de São Paulo",
         "codigoOficial": "NC",
-        "codigoIndicativo": null,
+        "codigoIndicativo": "070.012",
         "natureza": "tributo retido na fonte",
         "id": "IRRF_MENSAL_2026",
         "familia": "IRRF_MENSAL",
@@ -2660,14 +2660,15 @@
       "calculo": {
         "incompatibilidades": "Nenhuma registrada no escopo ativo.",
         "dependencias": [
-          "SPPREV_ATIVA"
+          "SPPREV_ATIVA",
+          "PENSAO_ALIMENTICIA"
         ],
         "unidade": "R$/mês",
         "limites": "Imposto mínimo R$ 0,00.",
         "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
         "fatoGerador": "Percepção de rendimentos tributáveis na competência.",
         "elegibilidade": "Todos os contribuintes pessoa física.",
-        "formula": "Imposto progressivo sobre (tributáveis − maior entre legal e simplificado R$ 607,20) − redutor Lei nº 15.270/2025 sobre rendimentos tributáveis.",
+        "formula": "Imposto progressivo sobre (tributáveis − maior entre legal, com pensão alimentícia de título reconhecido, e simplificado R$ 607,20) − redutor Lei nº 15.270/2025 sobre rendimentos tributáveis.",
         "base": "Redutor: isenção até R$ 5.000,00 (máx. R$ 312,89); linear até R$ 7.350,00 (978,62 − 0,133145 × tributáveis); zero acima."
       },
       "incidencias": {
@@ -2723,6 +2724,106 @@
         "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15270.htm",
         "classificacaoDocx": [
           "N"
+        ],
+        "classificacaoProjeto": [
+          "N"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar estadual da ativa",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": "078.006",
+        "natureza": "desconto por decisão, acordo ou escritura",
+        "id": "PENSAO_ALIMENTICIA",
+        "familia": "PENSAO_ALIMENTICIA",
+        "descricao": "Pensão alimentícia descontada na folha mensal (valor informado)"
+      },
+      "periodo": {
+        "vigenciaInicial": "2025-07-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2025-07-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "Nenhuma registrada no escopo ativo.",
+        "dependencias": [],
+        "unidade": "R$/mês",
+        "limites": "Só a folha mensal. A pensão sobre 13º e férias não é calculada; a folha avisa.",
+        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "fatoGerador": "Desconto de pensão alimentícia no holerite.",
+        "elegibilidade": "Quem tem o desconto em folha. Reduz o IRRF só com decisão judicial, acordo homologado ou escritura pública.",
+        "formula": "Valor informado, sem cálculo de percentual: a base depende de cada decisão.",
+        "base": "Valor do holerite."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "É desconto."
+        },
+        "ats": {
+          "status": "negativa",
+          "regra": "É desconto."
+        },
+        "sextaParte": {
+          "status": "negativa",
+          "regra": "É desconto."
+        },
+        "decimoTerceiro": {
+          "status": "negativa",
+          "regra": "Não calculada no 13º; a folha avisa."
+        },
+        "tercoFerias": {
+          "status": "negativa",
+          "regra": "Não calculada no terço; a folha avisa."
+        },
+        "irrf": {
+          "status": "condicional",
+          "regra": "Deduz da base mensal quando há título (Lei nº 9.250/1995, art. 4º, II).",
+          "dadoDecisorio": "Resposta sobre decisão judicial, acordo homologado ou escritura pública.",
+          "resultadoPorHipotese": {
+            "sim": "Entra nas deduções legais, comparadas com o desconto simplificado (art. 4º, § 2º).",
+            "não": "Só desconto; não reduz o IRRF."
+          },
+          "ausenciaDado": "Não reduz o IRRF e marca o líquido como não definitivo."
+        },
+        "spprev": {
+          "status": "negativa",
+          "regra": "Não altera base da SPPREV."
+        },
+        "cbpm": {
+          "status": "negativa",
+          "regra": "Não altera base da CBPM."
+        },
+        "teto": {
+          "status": "negativa",
+          "regra": "É desconto posterior ao abate-teto."
+        }
+      },
+      "incorporacao": {
+        "status": "negativa",
+        "regra": "É desconto."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Não aplicável.",
+        "situacaoCatalogo": "Implementado",
+        "catalogoNormativoIds": [
+          "8ffdd3ba-152e-5ae5-9a17-dbe758a0c8bd"
+        ],
+        "entregaAlvo": "Correções do holerite de 01/2026",
+        "testeAssociado": "tests/pmSpHolerite.test.ts",
+        "ato": "Lei Federal nº 9.250/1995",
+        "dispositivo": "Art. 4º, II, e § 2º",
+        "url": "https://www2.camara.leg.br/legin/fed/lei/1995/lei-9250-26-dezembro-1995-362566-normaatualizada-pl.pdf",
+        "classificacaoDocx": [
+          "P"
         ],
         "classificacaoProjeto": [
           "N"

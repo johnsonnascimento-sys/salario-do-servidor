@@ -4,6 +4,8 @@ export interface IncomeTaxDeductionBreakdown {
   funpresp?: number;
   dependentes?: number;
   retroativos?: number;
+  /** Só na folha militar: pensão com decisão, acordo ou escritura. */
+  pensaoAlimenticia?: number;
   descontoSimplificado?: boolean;
   deducoesLegais?: number;
   descontoSimplificadoValor?: number;

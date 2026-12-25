@@ -96,6 +96,7 @@ export function buildMilitaryPayslipRows(state: CalculatorState, rules: Military
         [rules.pension.label, memory.pension.amount],
         [rules.medical_assistance.label, memory.medicalAssistance.amount],
         [MILITARY_INCOME_TAX_LABEL, state.irMensal],
+        [memory.alimony?.label ?? '', memory.alimony?.amount],
         ['Outros descontos em folha', state.military?.otherDiscounts],
         ['IR retido pelo município', memory.duty?.withheldIncomeTax],
         ...manualDebits,
@@ -181,6 +182,13 @@ export function buildMilitaryMemoryItems(state: Partial<CalculatorState>): Milit
             ? ` DEJEM (${formatCurrency(tax.dejemImpact.dejemGross)}): exceção judicial marcada — sem IRRF adicional.`
             : ` Efeito DEJEM (${formatCurrency(tax.dejemImpact.dejemGross)}): IRRF ${formatCurrency(tax.dejemImpact.irrfSemDejem)} → ${formatCurrency(tax.dejemImpact.irrfComDejem)} (+${formatCurrency(tax.dejemImpact.acrescimoIrrf)} já integrado, sem segundo desconto); redutor ${formatCurrency(tax.dejemImpact.redutorSemDejem)} → ${formatCurrency(tax.dejemImpact.redutorComDejem)}; ganho líquido incremental ${formatCurrency(tax.dejemImpact.ganhoLiquidoIncremental)}.`
         : '';
+    const alimonyText = memory.alimony && `Desconto informado de ${formatCurrency(memory.alimony.amount)}. ${
+        !memory.alimony.deductible
+            ? 'Não reduz o IRRF.'
+            : tax?.deducoes.metodoAplicado === 'simplificado'
+                ? 'O desconto simplificado foi mais vantajoso, e a pensão não mudou o IRRF.'
+                : 'Entra nas deduções legais do IRRF mensal.'
+    }`;
     const divergentBases = bases && (bases.spprev !== bases.irrf || (medicalAssistance.amount > 0 && bases.cbpm !== bases.irrf));
 
     const extras = militaryExtraPays(memory);
@@ -213,6 +221,7 @@ export function buildMilitaryMemoryItems(state: Partial<CalculatorState>): Milit
         ...extraItem(extras.thirteenth, memory.thirteenth ? thirteenthDetails(memory.thirteenth) : ''),
         ...extraItem(extras.vacation, memory.vacation ? vacationDetails(memory.vacation) : ''),
         ...(duty ? [{ label: 'Extras do mês', text: duty.notes.join(' '), sources: duty.sources.map(({ label, source }) => ({ label, url: source })) }] : []),
+        ...(memory.alimony ? [item(memory.alimony.label, alimonyText, memory.alimony.source)] : []),
         ...manualItems,
         ...(monthCeiling ? [{ label: monthCeiling.label, text: ceilingMemoryText(monthCeiling), sources: [
             { label: 'Norma', url: monthCeiling.source }, ...(monthCeiling.limitSource ? [{ label: 'Valor do teto', url: monthCeiling.limitSource }] : []),

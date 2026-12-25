@@ -1,4 +1,4 @@
-import type { MilitaryEntrega3Memory, MilitaryExtraDuty, MilitaryExtraPay } from '../../../../types/militaryPayroll';
+import type { MilitaryEntrega3Memory, MilitaryExtraDuty } from '../../../../types/militaryPayroll';
 
 export const MUNICIPAL_TAX_LABEL = 'IR retido pelo município';
 
@@ -6,7 +6,7 @@ export const MUNICIPAL_TAX_LABEL = 'IR retido pelo município';
 export function collectMilitaryPendingWarnings(
     entrega3?: MilitaryEntrega3Memory,
     duty?: MilitaryExtraDuty,
-    extras: (MilitaryExtraPay | undefined)[] = [],
+    extras: ({ pending?: string[] } | undefined)[] = [],
 ): string[] {
     return [...new Set([
         ...(entrega3?.pendingItems ?? []).map(item => `${item.rubric}: ${item.message}`),

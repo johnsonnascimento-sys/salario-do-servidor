@@ -1,3 +1,16 @@
+## PM-SP: pensão alimentícia no IRRF e UFESP do mês do serviço — 25/12/2026
+
+Correções encontradas ao comparar a simulação com um demonstrativo real de 01/2026. O IRRF, a alimentação e o líquido passam a ser iguais aos pagos.
+
+- **Pensão alimentícia:** novo item em Descontos, com o valor do holerite. Havendo decisão judicial, acordo homologado ou escritura pública, reduz a base do IRRF mensal. Lei nº 9.250/1995, art. 4º, II, e § 2º; competências desde 07/2025. No demonstrativo, o IRRF passa de R$ 533,48 para R$ 99,31. Sem resposta, não reduz e o líquido fica não definitivo. A parte sobre 13º e férias não é calculada, com aviso.
+- **Diária de alimentação:** usa a UFESP do mês do serviço, e não do mês da folha. O campo “Mês do serviço” já vem com o mês anterior. Decreto nº 64.744/2020, art. 2º, que não diz o mês: o critério vem do demonstrativo. O valor só muda em folha de janeiro, e nela a folha avisa que o líquido não é definitivo e mostra o valor pelo outro critério.
+- **UFESP de 07 a 12/2025:** R$ 37,02, a conferir no Comunicado DICAR nº 88/2024, com aviso. Também permite calcular a DEJEM feita em 2025 e paga em 2026. Folhas de 07 a 12/2025 com DEJEM, auxílio-alimentação ou diária de viagem, antes recusadas por falta da UFESP, passam a ser calculadas, com aviso.
+- **Conferência por turno:** a alimentação é conferida no mês do serviço. DEJEM e alimentação de meses diferentes, os dois informados, deixam de pedir detalhe.
+- **Sem mudança:** demais folhas sem pensão nem diária de alimentação (3.000 casos iguais aos da versão anterior), 13º, férias, órgãos federais e `abate_teto_activation`, que continua desligada.
+- **Holerites salvos:** reabrem com os valores gravados; se recalculados, a alimentação sem o campo novo usa o mês da folha.
+- **Revisão independente:** 7.501 folhas recalculadas fora do motor, sem divergência de valor, e 4.500 sem pensão nem alimentação iguais às da versão anterior. Corrigidos o aviso que faltava na virada do ano, a conferência por turno e o alerta de pensão lançada duas vezes.
+- **Migração:** `20261225020000_pm_sp_alimony_meal_service_month.sql` (UFESP de 2025, regra da pensão e fichas da Lei nº 9.250/1995, do Decreto nº 64.744/2020 e do Comunicado DICAR nº 88/2024). Deve ser aplicada antes da publicação do código.
+
 ## IRRF: meio centavo arredondado para cima em todos os órgãos — 25/12/2026
 
 - **Correção:** o imposto da tabela progressiva e o redutor passam a ser calculados em decimal exato, e o meio centavo da base também sobe. Antes, meio centavo exato podia ser arredondado para baixo. Cabo da PM-SP, 06/2026, rendimento de R$ 5.372,60: R$ 138,47, em vez de R$ 138,46. Alíquotas, faixas, deduções e redutor não mudam. Lei nº 7.713/1988, art. 12-A; Lei nº 9.250/1995, art. 3º-A, incluído pela Lei nº 15.270/2025; competências de todas as tabelas cadastradas.

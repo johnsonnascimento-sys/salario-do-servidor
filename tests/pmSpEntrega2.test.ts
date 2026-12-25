@@ -46,9 +46,12 @@ test('Entrega 2: unidades fiscais (UFESP e UBV) — mudança de ano, ausência e
     assert.equal(ufesp2027.pendingCheck, true);
     assert.equal(ufesp2027.pendingId, 'P-07');
 
-    // Não retroage valor de 2026 para 07–12/2025.
-    assert.throws(() => resolveUfespForCompetence(rules, '2025-12'), /não há versão cadastrada/);
-    assert.throws(() => resolveUfespForCompetence(rules, '2025-07'), /não há versão cadastrada/);
+    // Não retroage valor de 2026 para 07–12/2025: valor próprio, a conferir.
+    for (const month of ['2025-07', '2025-12']) {
+        const unit = resolveUfespForCompetence(rules, month);
+        assert.deepEqual([unit.value, unit.pendingCheck], [37.02, true]);
+    }
+    assert.throws(() => resolveUfespForCompetence(rules, '2025-06'), /não há versão cadastrada/);
 
     // UBV versionada separadamente da UFESP desde 07/2025.
     assert.equal(resolveUbvForCompetence(rules, '2025-07').value, 126.71);
