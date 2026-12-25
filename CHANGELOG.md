@@ -9,7 +9,7 @@
 - **GAM da Prefeitura (`P-03`):** campo para o IRRF retido por ela. Desde 11/2026 a gratificação continua sem cálculo, por falta da tabela.
 - **Conferência:** 3.000 folhas recalculadas fora do motor, sem divergência. Sem 13º, férias, bancas ou comissões, o resultado é igual ao anterior. `abate_teto_activation` continua desligada.
 - **Holerites salvos:** reabrem com os valores gravados; se recalculados, usam as regras novas.
-- **Migração:** `20261225040000_pm_sp_fase2_contributions_and_representation.sql`, a aplicar antes de publicar o código.
+- **Migração:** `20261225040000_pm_sp_fase2_contributions_and_representation.sql`, aplicada em produção em 25/12/2026, antes da publicação do código.
 
 ## PM-SP: UFESP de 2025, 2026 e 2027 conferida no Diário Oficial — 25/12/2026
 
