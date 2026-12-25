@@ -52,7 +52,7 @@
 | Licença-prêmio em dinheiro | `LICENCA_PREMIO_PECUNIA` | Parcelas que formam a remuneração do mês e ausência de IRRF e CBPM. |
 | IRRF da ajuda de custo | `AJUDA_CUSTO_PM` | Tratamento da folha para remoção e para estância. |
 | Incidências do jeton | `JETON` | Previdência, CBPM, 13º, férias e teto. A simulação só aplica o IRRF, com aviso. |
-| Abono de permanência | `ABONO_PERMANENCIA` | Holerite de quem recebe: valor, reflexos no 13º e no terço, CBPM e teto. A tese do TJSP foi lida em fonte secundária. |
+| Abono de permanência | `ABONO_PERMANENCIA` | Holerite de quem recebe: valor, reflexos no 13º e no terço, CBPM e teto. A tese do TJSP, lida no site do tribunal, trata de servidores estaduais e não cita militares. |
 | Viagem internacional | `VIAGEM_INTERNACIONAL` | Ato com os valores e a forma de pagamento. A simulação usa o valor informado. |
 | Margem consignável | Indicador, sem rubrica | Parcelas que entram na base e leitura dos 15% do cartão de benefício (Resolução SFP nº 36/2022). Basta um extrato do sistema de consignação, sem dados pessoais. |
 | Itens fora do ciclo atual | Reserva, reforma, pensão, auxílio-reclusão | Mantidos fora das Entregas 1–5 conforme § 6 do plano. |
