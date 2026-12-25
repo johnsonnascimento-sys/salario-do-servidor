@@ -16,6 +16,8 @@ const DEFAULT_FULL_MONTH_DAYS = 15;
 
 const percentOf = (cents: number, rate: number) => roundHalfUpToCents(mulDecimal(divDecimal(cents, 100), rate));
 
+const pensionOfCents = (context: MilitaryExtraPayContext, cents: number) => percentOf(context.contributoryOf(cents), context.pensionRate);
+
 const medicalOfCents = (context: MilitaryExtraPayContext, cents: number) =>
     closeRubricCents(context.rules, 'cbpm', mulDecimal(divDecimal(cents, 100), context.medicalRate));
 
@@ -64,13 +66,13 @@ function permanentBaseOf(input: MilitaryThirteenthInput, month: MilitaryMonthCom
     const parcel = (key: string, label: string, cents: number, pensionCents = cents, medicalCents = cents, byDefault = true) =>
         ({ key, label, cents, pensionCents, medicalCents, byDefault });
     return composeExtraBase([
-        parcel('padrao', 'Padrão', fixed.salaryCents),
+        parcel('padrao', fixed.informedLabel ?? 'Padrão', fixed.salaryCents),
         parcel('retp', fixed.gratification.model.gratificationLabel ?? 'RETP', fixed.gratificationCents),
         parcel('quinquenio', fixed.serviceTime?.label ?? '', fixed.atsCents),
         parcel('sexta_parte', fixed.serviceTime?.sixthLabel ?? '', fixed.sixthCents),
         parcel('representacao_incorporada', 'Representação incorporada', month.incorporatedCents, incorporatedPensionCents, 0),
         // No acerto, insalubridade e pro labore são variáveis e têm apuração própria.
-        parcel('insalubridade', context.rules.hazard_pay.label, settlement || rule.advance_excludes_hazard ? 0 : fixed.hazard.cents),
+        parcel('insalubridade', context.rules.hazard_pay.label, !context.inactive && (settlement || rule.advance_excludes_hazard) ? 0 : fixed.hazard.cents),
         parcel('pro_labore', fixed.proLabore?.memory.label ?? '', settlement || rule.advance_excludes_pro_labore ? 0 : fixed.proLaboreCents),
         parcel(PERMANENCE_KEY, context.rules.permanence_allowance?.label ?? '', context.permanenceCents, 0, 0),
         ...context.manualCredits.map(item =>
@@ -122,7 +124,7 @@ function calculateAdvance(input: MilitaryThirteenthInput, context: MilitaryExtra
             notes: [`A 1ª parte de ${exerciseYear} já foi paga. Ela é única no ano, então esta folha não gera outra.`],
         };
     }
-    const pensionCents = rule.advance_pension_withheld ? percentOf(advanceCents, context.pensionRate) : 0;
+    const pensionCents = rule.advance_pension_withheld ? pensionOfCents(context, advanceCents) : 0;
     const withMedical = medicalApplies(input, context);
     const medicalBaseCents = withMedical && rule.advance_medical_withheld
         ? contributionBase(advanceCents, composed?.totalCents ?? advanceCents, composed?.medicalCents ?? advanceCents) : 0;
@@ -141,7 +143,7 @@ function calculateAdvance(input: MilitaryThirteenthInput, context: MilitaryExtra
             ...(alimonyCents > 0 ? [{ label: `${alimony!.plan.label} sobre o 13º`, debit: centsToCurrency(alimonyCents) }] : []),
         ],
         notes: [
-            'Insalubridade, pro labore e outras variáveis entram só no acerto. O Imposto de Renda também.',
+            context.inactive ? 'O Imposto de Renda sai só no acerto.' : 'Insalubridade, pro labore e outras variáveis entram só no acerto. O Imposto de Renda também.',
             'A 1ª parte não é proporcional aos meses trabalhados; a diferença sai no acerto.',
         ],
         pending: [
@@ -158,7 +160,7 @@ function calculateAdvance(input: MilitaryThirteenthInput, context: MilitaryExtra
         ],
         ...(alimonyCents > 0 ? { alimonyAmount: centsToCurrency(alimonyCents) } : {}),
         ...(pensionCents > 0 ? { pension: {
-            base: centsToCurrency(advanceCents), rate: context.pensionRate, amount: centsToCurrency(pensionCents), source: context.pensionSource,
+            base: centsToCurrency(context.contributoryOf(advanceCents)), rate: context.pensionRate, amount: centsToCurrency(pensionCents), source: context.pensionSource,
         } } : {}),
         ...(medicalCents > 0 ? { medical: {
             base: centsToCurrency(medicalBaseCents), rate: context.medicalRate, amount: centsToCurrency(medicalCents), source: rule.medical_source ?? rule.source,
@@ -203,10 +205,10 @@ function calculateSettlement(input: MilitaryThirteenthInput, context: MilitaryEx
     const deductedCents = Math.min(advanceCents, grossCents);
     const toCompensateCents = advanceCents - deductedCents;
 
-    const pensionCents = percentOf(pensionBaseCents, context.pensionRate);
+    const pensionCents = pensionOfCents(context, pensionBaseCents);
     const informedWithheldCents = informedCents(input.advancePensionWithheld, 'previdência da 1ª parte');
     const withheldCents = informedWithheldCents
-        ?? (rule.advance_pension_withheld ? percentOf(advanceCents, context.pensionRate) : 0);
+        ?? (rule.advance_pension_withheld ? pensionOfCents(context, advanceCents) : 0);
     const pensionDueCents = Math.max(0, pensionCents - withheldCents);
     const pensionToCompensateCents = Math.max(0, withheldCents - pensionCents);
 
@@ -222,7 +224,7 @@ function calculateSettlement(input: MilitaryThirteenthInput, context: MilitaryEx
     const medicalToCompensateCents = medicalWithheldCents - Math.min(medicalWithheldCents, medicalCents);
 
     const taxWith = (alimonyDeductionCents: number) => calculateMilitarySeparateIncomeTax(
-        context.params, '13', grossCents, pensionCents, context.dependentsCents, { alimonyDeductionCents });
+        context.params, '13', grossCents - context.exemptOf(grossCents), pensionCents, context.dependentsCents, { alimonyDeductionCents });
     const alimony = thirteenthAlimony(context);
     // A pensão é apurada sobre o 13º inteiro; o que incidiu na 1ª parte já foi descontado quando ela foi paga.
     const solved = alimony && solveAlimony(alimony.plan, taxWith, taxCents =>
@@ -264,7 +266,7 @@ function calculateSettlement(input: MilitaryThirteenthInput, context: MilitaryEx
         notes: [
             'O imposto é calculado à parte, sobre o 13º inteiro.',
             ...(month.organicCompensationCents > 0 ? ['A compensação orgânica entra como parcela variável (LC nº 745/1993, art. 10).'] : []),
-            'A licença por doença em família (LC nº 644/1989, art. 4º) não é calculada para militares.',
+            ...(context.inactive ? ['A conta supõe a mesma situação o ano inteiro. Se ela mudou neste ano, informe o valor bruto do holerite.'] : ['A licença por doença em família (LC nº 644/1989, art. 4º) não é calculada para militares.']),
         ],
         ...(alimonyCents > 0 ? { alimonyAmount: centsToCurrency(alimonyCents) } : {}),
         pending: [
@@ -300,7 +302,7 @@ function calculateSettlement(input: MilitaryThirteenthInput, context: MilitaryEx
                 ? [{ label: 'Compensação orgânica no 13º', source: rule.organic_compensation_source }] : []),
         ],
         pension: {
-            base: centsToCurrency(pensionBaseCents),
+            base: centsToCurrency(context.contributoryOf(pensionBaseCents)),
             rate: context.pensionRate,
             amount: centsToCurrency(pensionDueCents),
             advanceAmount: centsToCurrency(withheldCents),

@@ -1,6 +1,6 @@
 # Plano: resolver as pendências da calculadora da PMESP
 
-25/12/2026. **Situação:** aprovado em 25/12/2026. Fases 0 e 1 concluídas no que não depende do usuário. Fase 2 publicada, com a migração aplicada em produção. Fase 3, grupo 1 (substituição, ajuda de custo e licença-prêmio em dinheiro), publicada, com a migração aplicada em produção. Fase 3, grupo 2 (jeton, abono de permanência, viagem internacional, margem consignável e aviso de promoção a Cabo), publicada, com a migração aplicada em produção.
+25/12/2026. **Situação:** aprovado em 25/12/2026. Fases 0 e 1 concluídas no que não depende do usuário. Fase 2 publicada, com a migração aplicada em produção. Fase 3, grupo 1 (substituição, ajuda de custo e licença-prêmio em dinheiro), publicada, com a migração aplicada em produção. Fase 3, grupo 2 (jeton, abono de permanência, viagem internacional, margem consignável e aviso de promoção a Cabo), publicada, com a migração aplicada em produção. Fase 4, grupo 1 (reserva, reforma e pensão), pronta em PR; a migração `20261225090000_pmesp_fase4_inactive_and_pension.sql` ainda não foi aplicada. Fase 4, grupo 2 (reserva designada, acumulação e benefícios avulsos), a fazer.
 
 | Item | Situação em 25/12/2026 |
 | --- | --- |
@@ -130,6 +130,8 @@ Cada uma com módulo, cartão, regra em `power_config`, incidências, memória e
 8. **Benefícios:** auxílio-funeral, indenização por morte ou invalidez e salário-família como cálculo avulso, fora do líquido. Auxílio-reclusão fica sem cálculo automático, porque o critério de renda não está confirmado.
 
 **Casos de aceite (12/2026, líquido, 1º Sargento com 30 anos):** reserva sem insalubridade R$ 8.338,45; com insalubridade integral R$ 8.805,92. Pensionista com quota de R$ 10.000,00: R$ 8.058,02.
+
+A reserva sem insalubridade fecha em R$ 8.338,46, um centavo a mais: a CBPM de R$ 212,7876 passou a ser truncada pelo demonstrativo de 10/2026.
 
 ## Fase 5 · Homologação e saída do beta
 

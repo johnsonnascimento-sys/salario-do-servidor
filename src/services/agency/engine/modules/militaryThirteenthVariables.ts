@@ -78,7 +78,7 @@ export function calculateThirteenthVariables(
     // [rótulo, centavos recebidos no mês de referência, centavos que contribuem para a previdência]
     const parcels: Record<MilitaryThirteenthVariableCode, [string, number, number]> = {
         pro_labore: [rules.pro_labore?.label ?? 'Pro labore', fixed.proLaboreCents, proLaboreInPension ? fixed.proLaboreCents : 0],
-        insalubridade: [rules.hazard_pay.label, fixed.hazard.cents, fixed.hazard.cents],
+        insalubridade: [rules.hazard_pay.label, ...(context.inactive ? [0, 0] as const : [fixed.hazard.cents, fixed.hazard.cents] as const)],
         representacao: ['Representação não incorporada', month.representationCents, month.representationPensionCents],
         compensacao_organica: [rules.organic_compensation?.label ?? 'Compensação orgânica', month.organicCompensationCents, month.organicCompensationCents],
         aulas: ['Aulas em cursos da PM', classes?.amountCents ?? 0, classes?.pensionCents ?? 0],

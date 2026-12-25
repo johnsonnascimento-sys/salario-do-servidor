@@ -1,5 +1,6 @@
 import { Briefcase, Calendar, Coins, FileText, HandCoins, MinusCircle, PlusCircle, ReceiptText, Shield, StickyNote, UserRound } from 'lucide-react';
 import type { CalculatorState, CourtConfig } from '../../types';
+import { inactiveStatusOf, isBenefitInformed, isKeptRepresentation } from '../../services/agency/engine/modules/militaryInactive';
 import { resolveMilitaryExtraInputs } from '../../services/agency/engine/modules/militaryExtraInputs';
 import type { MilitaryPayrollRules } from '../../types/militaryPayroll';
 import type { CalculatorSection } from './calculatorSections';
@@ -23,7 +24,7 @@ export const MILITARY_STEP = {
 
 export const MILITARY_SECTIONS: readonly CalculatorSection[] = [
     { label: 'Competência', Icon: Calendar, groupId: 'base', description: 'Escolha o mês e o ano da folha que deseja simular.' },
-    { label: 'Dados básicos', Icon: UserRound, groupId: 'base', description: 'Informe seu quadro, posto ou graduação e eventual função de direção ou comando.' },
+    { label: 'Dados básicos', Icon: UserRound, groupId: 'base', description: 'Informe sua situação, o posto ou graduação e eventual função de direção ou comando.' },
     { label: 'Vantagens pessoais', Icon: Coins, groupId: 'career', description: 'Informe o tempo de serviço: quinquênios e sexta-parte.' },
     { label: 'Benefícios', Icon: HandCoins, groupId: 'career', description: 'Preencha a diária de alimentação, se houver.' },
     { label: 'Gratificações e adicionais', Icon: Briefcase, groupId: 'career', description: 'Revise o adicional de insalubridade aplicável na competência.' },
@@ -37,6 +38,7 @@ export const MILITARY_SECTIONS: readonly CalculatorSection[] = [
 
 export const MILITARY_HASH_STEP_MAP: Record<string, number> = {
     '#competencia': MILITARY_STEP.competence,
+    '#situacao-funcional': MILITARY_STEP.basic,
     '#dados-principais': MILITARY_STEP.basic,
     '#pro-labore': MILITARY_STEP.basic,
     '#tempo-de-servico': MILITARY_STEP.personalAdvantages,
@@ -46,6 +48,7 @@ export const MILITARY_HASH_STEP_MAP: Record<string, number> = {
     '#previdencia-militar': MILITARY_STEP.pension,
     '#assistencia-medica': MILITARY_STEP.pension,
     '#dependentes-ir': MILITARY_STEP.incomeTax,
+    '#isencao-ir': MILITARY_STEP.incomeTax,
     '#creditos-eventuais': MILITARY_STEP.credits,
     '#descontos': MILITARY_STEP.discounts,
     '#abate-teto-card': MILITARY_STEP.discounts,
@@ -87,12 +90,17 @@ export interface MilitaryEvent {
     blocked?: string;
 }
 
+/** Lançamentos que valem também na reserva, na reforma e na pensão. */
+const INACTIVE_EVENTS: MilitaryEventId[] = ['decimo', 'representacao', 'pensao', 'outros'];
+
 export const militaryEventElementId = (id: MilitaryEventId) => `lancamento-${id}`;
 
 /** Lançamentos eventuais que a configuração oferece ao posto informado. */
 export function militaryEvents(rules: MilitaryPayrollRules, state: Pick<CalculatorState, 'military' | 'padrao'>): MilitaryEvent[] {
     const { padrao, military: inputs } = state;
     const extras = resolveMilitaryExtraInputs(inputs ?? {});
+    const status = inactiveStatusOf(rules, inputs);
+    const informed = isBenefitInformed(status, inputs);
     const events: (MilitaryEvent | false | undefined)[] = [
         rules.thirteenth && {
             id: 'decimo', type: 'C', label: rules.thirteenth.label,
@@ -120,9 +128,9 @@ export function militaryEvents(rules: MilitaryPayrollRules, state: Pick<Calculat
         },
         rules.representation_gratification && {
             id: 'representacao', type: 'C', label: rules.representation_gratification.label,
-            description: 'Executivo, Ministério Público, outros órgãos do Estado e GAM da Prefeitura de São Paulo.',
+            description: status ? 'Só os décimos já incorporados aos proventos.' : 'Executivo, Ministério Público, outros órgãos do Estado e GAM da Prefeitura de São Paulo.',
             aliases: ['representação', 'GRI', 'MPSP', 'Alesp', 'TJSP', 'TJM', 'Casa Militar', 'GAM', 'UBV'],
-            added: (inputs?.representations?.length ?? 0) > 0,
+            added: Boolean(inputs?.representations?.some(entry => !status || isKeptRepresentation(entry))),
         },
         rules.teaching_and_exams && {
             id: 'aulas_pm', type: 'C', label: 'Aulas em cursos da PM',
@@ -203,28 +211,33 @@ export function militaryEvents(rules: MilitaryPayrollRules, state: Pick<Calculat
             added: true,
         },
     ];
-    return events.filter((event): event is MilitaryEvent => Boolean(event));
+    return events.filter((event): event is MilitaryEvent => Boolean(event))
+        .filter(({ id }) => !status || (INACTIVE_EVENTS.includes(id) && !(informed && id === 'representacao')));
 }
 
 /** Índice da busca do cabeçalho: etapas, cartões e lançamentos eventuais. */
 export function buildMilitarySearchIndex(config: CourtConfig, state: Pick<CalculatorState, 'military' | 'padrao'>): SearchEntry[] {
     const rules = config.militaryPayroll!;
+    const status = inactiveStatusOf(rules, state.military);
+    const informed = isBenefitInformed(status, state.military);
     return [
         ...MILITARY_SECTIONS.map(({ label }, step): SearchEntry => ({
             id: `step-${step}`, label, destination: { kind: 'step', step },
             aliases: step === MILITARY_STEP.result ? ['holerite', 'contracheque'] : step === MILITARY_STEP.incomeTax ? ['IR', 'IRRF'] : [],
         })),
         searchElement(MILITARY_STEP.competence, 'competencia', 'Mês e ano da folha', ['mês', 'ano', 'referência']),
-        searchElement(MILITARY_STEP.basic, 'dados-principais', 'Posto ou graduação', ['patente', 'cargo', 'quadro', 'padrão', 'dados principais']),
-        ...(rules.pro_labore ? [searchElement(MILITARY_STEP.basic, 'pro-labore', rules.pro_labore.label, ['função', 'comando', 'direção'])] : []),
-        ...(rules.service_time ? [searchElement(MILITARY_STEP.personalAdvantages, 'tempo-de-servico', 'Tempo de serviço', [rules.service_time.label, rules.service_time.sixth_label, 'quinquênio', 'adicional por tempo de serviço'])] : []),
-        ...(rules.meal_allowance ? [searchElement(MILITARY_STEP.benefits, 'diaria-alimentacao', rules.meal_allowance.label, ['alimentação', 'refeição'])] : []),
-        ...(rules.food_allowance ? [searchElement(MILITARY_STEP.benefits, 'auxilio-alimentacao', rules.food_allowance.label, ['auxílio alimentação', 'vale alimentação', 'alimentação'])] : []),
-        searchElement(MILITARY_STEP.specialCompensation, 'insalubridade', rules.hazard_pay.label, ['insalubridade']),
-        ...(rules.organic_compensation ? [searchElement(MILITARY_STEP.specialCompensation, 'compensacao-organica', rules.organic_compensation.label, ['aviação', 'CAvPM', 'compensação orgânica', 'piloto'])] : []),
+        ...(rules.inactive ? [searchElement(MILITARY_STEP.basic, 'situacao-funcional', rules.inactive.label, ['ativa', 'reserva', 'reforma', 'aposentado', 'inativo', 'pensionista', 'pensão militar', 'proventos'])] : []),
+        ...(informed ? [] : [searchElement(MILITARY_STEP.basic, 'dados-principais', 'Posto ou graduação', ['patente', 'cargo', 'quadro', 'padrão', 'dados principais'])]),
+        ...(rules.pro_labore && !status ? [searchElement(MILITARY_STEP.basic, 'pro-labore', rules.pro_labore.label, ['função', 'comando', 'direção'])] : []),
+        ...(rules.service_time && !informed ? [searchElement(MILITARY_STEP.personalAdvantages, 'tempo-de-servico', 'Tempo de serviço', [rules.service_time.label, rules.service_time.sixth_label, 'quinquênio', 'adicional por tempo de serviço'])] : []),
+        ...(rules.meal_allowance && !status ? [searchElement(MILITARY_STEP.benefits, 'diaria-alimentacao', rules.meal_allowance.label, ['alimentação', 'refeição'])] : []),
+        ...(rules.food_allowance && !status ? [searchElement(MILITARY_STEP.benefits, 'auxilio-alimentacao', rules.food_allowance.label, ['auxílio alimentação', 'vale alimentação', 'alimentação'])] : []),
+        ...(informed ? [] : [searchElement(MILITARY_STEP.specialCompensation, 'insalubridade', rules.hazard_pay.label, ['insalubridade'])]),
+        ...(rules.organic_compensation && !status ? [searchElement(MILITARY_STEP.specialCompensation, 'compensacao-organica', rules.organic_compensation.label, ['aviação', 'CAvPM', 'compensação orgânica', 'piloto'])] : []),
         searchElement(MILITARY_STEP.pension, 'previdencia-militar', rules.pension.label, ['previdência', 'contribuição previdenciária']),
         searchElement(MILITARY_STEP.pension, 'assistencia-medica', rules.medical_assistance.label, ['CBPM', 'plano de saúde', 'assistência médica']),
         searchElement(MILITARY_STEP.incomeTax, 'dependentes-ir', 'Dependentes para IR', ['dependentes', 'dedução por dependente']),
+        ...(status ? [searchElement(MILITARY_STEP.incomeTax, 'isencao-ir', 'Isenção de proventos e pensão', ['65 anos', 'moléstia grave', 'doença grave', 'isento'])] : []),
         searchElement(MILITARY_STEP.credits, 'creditos-eventuais', 'Crédito avulso', ['rubrica manual', 'acerto retroativo', 'diferença salarial']),
         searchElement(MILITARY_STEP.discounts, 'descontos', 'Desconto avulso', ['consignado', 'empréstimo', 'associação', 'outros descontos']),
         searchElement(MILITARY_STEP.discounts, 'abate-teto-card', 'Abate-teto constitucional', ['abate teto', 'teto remuneratório', 'subteto']),

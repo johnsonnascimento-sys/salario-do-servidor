@@ -55,7 +55,9 @@
 | Abono de permanência | `ABONO_PERMANENCIA` | Holerite de quem recebe: valor, reflexos no 13º e no terço, CBPM e teto. A tese do TJSP, lida no site do tribunal, trata de servidores estaduais e não cita militares. |
 | Viagem internacional | `VIAGEM_INTERNACIONAL` | Ato com os valores e a forma de pagamento. A simulação usa o valor informado. |
 | Margem consignável | Indicador, sem rubrica | Parcelas que entram na base e leitura dos 15% do cartão de benefício (Resolução SFP nº 36/2022). Basta um extrato do sistema de consignação, sem dados pessoais. |
-| Itens fora do ciclo atual | Reserva, reforma, pensão, auxílio-reclusão | Mantidos fora das Entregas 1–5 conforme § 6 do plano. |
+| Previdência de inativos e pensionistas | `SPPREV_INATIVOS_PENSIONISTAS` | Holerite de reserva, reforma ou pensão acima do teto do INSS. A LC nº 1.013/2007, art. 8º, fala em 11% do excedente; a folha da ativa usa 10,5%. |
+| Proventos e 13º da inatividade | `PROVENTOS_INATIVIDADE` | O mesmo holerite: parcelas mantidas, sexta-parte sobre a insalubridade, CBPM e 13º no ano da passagem para a inatividade. |
+| Itens fora do cálculo | Reserva designada, acumulação de benefícios, auxílio-funeral, indenizações, salário-família e auxílio-reclusão | Fase 4, grupo 2. O auxílio-reclusão fica sem cálculo automático. |
 
 ---
 

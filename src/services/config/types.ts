@@ -33,6 +33,7 @@ export interface GlobalConfig {
     pss_tables: PSSTablesConfig;
     dependent_deduction: number;
     rgps_tables?: RgpsTablesConfig;
+    retirement_tax_exemption?: import('../../types/militaryInactive').RetirementTaxExemptionConfig;
     constitutional_ceiling_reference?: ConstitutionalCeilingReference;
     federal_max_basic_salary_reference?: FederalMaxBasicSalaryReference;
     federal_min_basic_salary_reference?: FederalMinBasicSalaryReference;

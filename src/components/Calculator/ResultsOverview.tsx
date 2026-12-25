@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import type { CalculatorState, CourtConfig } from '../../types';
 import type { PayslipResultRow } from '../../types/user';
+import { militaryRoleText } from '../../utils/militaryPayslip';
 import { formatCurrency } from '../../utils/calculations';
 import { getPayrollPresentation } from '../../utils/payrollPresentation';
 
@@ -71,6 +72,8 @@ export const ResultsOverview: React.FC<ResultsOverviewProps> = ({
     const parts: string[] = [];
     if (state.commissionProfile) {
       parts.push('Comissionado / Cedido');
+    } else if (state.militaryMemory?.inactive) {
+      parts.push(militaryRoleText(state.militaryMemory.inactive, [cargoLabel, state.padrao]));
     } else if (cargoLabel) {
       parts.push(state.padrao ? `${cargoLabel} · ${state.padrao}` : cargoLabel);
     }
@@ -80,7 +83,7 @@ export const ResultsOverview: React.FC<ResultsOverviewProps> = ({
       parts.push(state.militaryMemory.proLabore.functionLabel);
     }
     return parts.join(' · ');
-  }, [courtConfig?.careerCatalog, state.cargo, state.padrao, state.funcao, state.commissionProfile, state.militaryMemory?.proLabore?.functionLabel]);
+  }, [courtConfig?.careerCatalog, state.cargo, state.padrao, state.funcao, state.commissionProfile, state.militaryMemory?.proLabore?.functionLabel, state.militaryMemory?.inactive]);
 
   return (
     <section

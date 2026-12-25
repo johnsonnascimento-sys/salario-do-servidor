@@ -7,6 +7,7 @@
       "src/components/Calculator/MilitaryCalculator.tsx",
       "src/components/Calculator/MilitaryStepFields.tsx",
       "src/components/Calculator/MilitaryBasicSection.tsx",
+      "src/components/Calculator/MilitaryStatusCard.tsx",
       "src/components/Calculator/MilitaryBenefitsSection.tsx",
       "src/components/Calculator/MilitaryDutyEditors.tsx",
       "src/components/Calculator/MilitaryActiveCreditEditors.tsx",
@@ -47,6 +48,8 @@
       "src/services/agency/engine/modules/militaryInternationalTravel.ts",
       "src/services/agency/engine/modules/militaryConsignableMargin.ts",
       "src/services/agency/engine/modules/militaryPromotionNotice.ts",
+      "src/services/agency/engine/modules/militaryInactive.ts",
+      "src/services/agency/engine/modules/militaryManualRubrics.ts",
       "src/services/agency/engine/modules/militaryRounding.ts",
       "src/services/agency/engine/modules/militaryServiceTime.ts",
       "src/services/agency/engine/modules/militaryIncomeTax.ts",
@@ -103,7 +106,8 @@
       "supabase/migrations/20261225030000_pm_sp_ufesp_official_acts.sql",
       "supabase/migrations/20261225040000_pm_sp_fase2_contributions_and_representation.sql",
       "supabase/migrations/20261225050000_pm_sp_fase3_active_credits.sql",
-      "supabase/migrations/20261225080000_pmesp_fase3_group2.sql"
+      "supabase/migrations/20261225080000_pmesp_fase3_group2.sql",
+      "supabase/migrations/20261225090000_pmesp_fase4_inactive_and_pension.sql"
     ]
   },
   "state": ["src/hooks/useCalculator.ts", "src/services/agency/adapters/militaryStateToParams.ts", "src/services/agency/adapters/stateToParams.ts", "src/components/Calculator/militarySections.ts", "src/services/agency/engine/types.ts", "src/types/militaryCeiling.ts", "src/types/militaryAlimony.ts", "src/types/militaryActiveCredits.ts", "src/components/Calculator/alimony/useAlimonyEditor.ts", "src/components/Calculator/alimony/alimonyStyles.ts", "src/components/Calculator/alimony/militaryAlimonySummary.ts", "src/utils/militarySnapshot.ts"],
@@ -124,7 +128,9 @@
     "tests/pmSpFase3.test.ts",
     "scripts/test-pm-sp-fase3.mjs",
     "tests/pmSpFase3Grupo2.test.ts",
+    "tests/pmSpFase4Grupo1.test.ts",
     "scripts/test-pm-sp-fase3-grupo2.mjs",
+    "scripts/test-pm-sp-fase4-grupo1.mjs",
     "tests/pmSpEntrega5.test.ts",
     "scripts/test-pm-sp-entrega5.mjs",
     "tests/pmSpHolerite.test.ts",

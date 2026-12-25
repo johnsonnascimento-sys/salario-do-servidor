@@ -41,11 +41,15 @@
 | `JETON` | Jeton por sessão de órgão colegiado | NC | 2025-07-01 → aberta | Não | Não | Não | NC | NC | Sim | NC | NC | NC | Não | [N] / [N][P] | A conferir |
 | `ABONO_PERMANENCIA` | Abono de permanência | NC | 2025-07-01 → aberta | Não | Não | Não | Cond. | Cond. | Sim | Não | NC | NC | Não | [N] / [N][P] | A conferir |
 | `VIAGEM_INTERNACIONAL` | Viagem internacional a serviço | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N] / [N][P] | A conferir |
+| `PROVENTOS_INATIVIDADE` | Proventos da reserva ou da reforma | NC | 2025-07-01 → aberta | Não | Não | Não | Sim | Não | Cond. | Sim | Sim | NC | Sim | [N] / [N][P] | A conferir |
+| `PENSAO_MILITAR` | Quota da pensão por morte | NC | 2025-07-01 → aberta | Não | Não | Não | Sim | Não | Cond. | Sim | Sim | NC | Não | [N] / [N][P] | A conferir |
 | `ADIANT_13_2026` | Adiantamento do 13º salário (1ª parte — 50% permanentes) | NC | 2026-01-01 → aberta | Não | Não | Não | Não | Não | Não | NC | NC | NC | Não | [N] / [N][P] | A conferir |
 | `DECIMO_TERCEIRO_SALARIO` | 13º salário integral / quitação de dezembro | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Sim | Sim | Cond. | NC | Não | [N] / [N][P] | A conferir |
 | `TERCO_FERIAS` | Terço constitucional de férias | NC (ind.: 016.005) | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Sim | Não | Cond. | NC | Não | [N] / [N][P] | A conferir |
 | `SPPREV_ATIVA` | Contribuição previdenciária militar (SPPREV — ativa) | NC (ind.: 070.184) | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Cond. | Não | Não | Não | Não | [N][J] / [N][J][P] | A conferir |
 | `CBPM_ATIVA` | Contribuição de assistência médico-hospitalar (CBPM / Cruz Azul) | NC (ind.: 070.018) | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N][J] / [N][J][P] | A conferir |
+| `SPPREV_INATIVOS_PENSIONISTAS` | Contribuição previdenciária de inativos e pensionistas | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Cond. | Não | Não | Não | Não | [N] / [N][P] | A conferir |
+| `CBPM_INATIVOS_PENSIONISTAS` | Contribuição à CBPM de inativos e pensionistas | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N] / [N][P] | A conferir |
 | `IRRF_MENSAL_2026` | Imposto de Renda Retido na Fonte (tabela e redutor 2026) | NC (ind.: 070.012) | 2026-01-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N] / [N] | Implementado |
 | `PENSAO_ALIMENTICIA` | Pensão alimentícia por percentual ou valor fixo | NC (ind.: 078.006) | 2025-07-01 → aberta | Não | Não | Não | Cond. | Cond. | Cond. | Não | Não | Não | Não | [P] / [N] | Implementado |
 | `ABATE_TETO_PMESP` | Abate-teto constitucional estadual (Executivo SP — desligado) | NC | 2025-07-01 → 2026-12-31 | Não | Não | Não | NC | NC | Cond. | Cond. | Cond. | Não | Não | [N][J] / [N][J][P] | A conferir |
@@ -82,9 +86,12 @@
 | `AJUDA_CUSTO_PM` | IRRF | Motivo da ajuda de custo. | Sem motivo, não há cálculo. |
 | `ABONO_PERMANENCIA` | 13º | Alcance da decisão ou do ato e escolha em Personalizar cálculo. | Integra a base, com aviso, e o líquido fica não definitivo. |
 | `ABONO_PERMANENCIA` | 1/3 férias | Alcance da decisão ou do ato e escolha em Personalizar cálculo. | Integra a base, com aviso, e o líquido fica não definitivo. |
+| `PROVENTOS_INATIVIDADE` | IRRF | Idade de 65 anos ou isenção reconhecida por doença grave. | Sem marcação, é toda tributável. |
+| `PENSAO_MILITAR` | IRRF | Idade de 65 anos ou isenção reconhecida por doença grave. | Sem marcação, é toda tributável. |
 | `DECIMO_TERCEIRO_SALARIO` | CBPM | Contribuinte da CBPM e opção em Personalizar cálculo. | Segue a opção de assistência médica da folha. |
 | `TERCO_FERIAS` | CBPM | Opção de incluir a CBPM em Personalizar cálculo. | Não desconta e avisa. |
 | `SPPREV_ATIVA` | IRRF | Comparação entre deduções legais (SPPREV + dependentes) e desconto simplificado mensal (R$ 607,20 em 2026). | Comparação entre deduções legais e desconto simplificado implementada na camada militar na Entrega 1 (sem alterar calculateCareerIncomeTax). |
+| `SPPREV_INATIVOS_PENSIONISTAS` | IRRF | Comparação entre deduções legais (SPPREV + dependentes) e desconto simplificado mensal (R$ 607,20 em 2026). | Comparação entre deduções legais e desconto simplificado implementada na camada militar na Entrega 1 (sem alterar calculateCareerIncomeTax). |
 | `PENSAO_ALIMENTICIA` | 13º | Modalidade e parcelas marcadas. | A folha avisa. |
 | `PENSAO_ALIMENTICIA` | 1/3 férias | Modalidade e parcelas marcadas. | A folha avisa. |
 | `PENSAO_ALIMENTICIA` | IRRF | Resposta sobre decisão judicial, acordo homologado ou escritura pública. | Não reduz o IRRF e marca o líquido como não definitivo. |
@@ -130,6 +137,8 @@
 | `JETON` | Teto | Norma específica ou holerite de quem recebe a verba. |
 | `ABONO_PERMANENCIA` | CBPM | Norma específica ou holerite de quem recebe a verba. |
 | `ABONO_PERMANENCIA` | Teto | Norma específica ou holerite de quem recebe a verba. |
+| `PROVENTOS_INATIVIDADE` | Teto | Norma ou holerite de inativo ou pensionista acima do teto. |
+| `PENSAO_MILITAR` | Teto | Norma ou holerite de inativo ou pensionista acima do teto. |
 | `ADIANT_13_2026` | SPPREV | Demonstrativo de 1ª parte paga em 2026, com ou sem retenção. |
 | `ADIANT_13_2026` | CBPM | Confirmar alíquota, base e momento da retenção (1ª parte vs dezembro). |
 | `ADIANT_13_2026` | Teto | Confirmar regra de teto aplicada ao 13º. |

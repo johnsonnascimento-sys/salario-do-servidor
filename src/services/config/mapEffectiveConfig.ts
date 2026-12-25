@@ -271,6 +271,7 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
                 source: version.source,
             })) ?? [],
         } : undefined,
+        retirementTaxExemption: effective.retirement_tax_exemption,
         // No fallback: an organ without a registered rule cannot offer this credit.
         transportIndemnity: effective.transport_indemnity,
         compensatoryLeaveRules: effective.compensatory_leave_rules,

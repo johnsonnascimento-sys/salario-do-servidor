@@ -4,6 +4,7 @@ import { centsToCurrency, divDecimal, mulDecimal, roundHalfUpToCents, sumClosedC
 import type { IAgencyCalculationParams } from '../types';
 import { getPeriodData, resolveSecondaryGratificationForParams } from './baseCalculations';
 import { calculateMilitaryRepresentations, type RepresentationCalculationResult } from './militaryRepresentation';
+import { hazardShareCents, inactiveStatusOf, isBenefitInformed } from './militaryInactive';
 import { requireRule } from './militaryRules';
 import { calculateMilitaryServiceTime } from './militaryServiceTime';
 
@@ -63,6 +64,8 @@ function calculateProLabore(params: IAgencyCalculationParams, rules: MilitaryPay
 }
 
 export interface MilitaryFixedRemuneration {
+    /** Nome da parcela principal quando ela é um valor informado (proventos ou quota). */
+    informedLabel?: string;
     salaryCents: number;
     gratificationCents: number;
     gratification: ReturnType<typeof resolveSecondaryGratificationForParams>;
@@ -86,12 +89,33 @@ export function calculateMilitaryFixedRemuneration(
 ): MilitaryFixedRemuneration {
     const competence = params.competencia ?? '';
     const hazardRule = requireRule(rules.hazard_pay.versions, competence, rules.hazard_pay.label);
+    const status = inactiveStatusOf(rules, params.militaryInactive);
+    if (status && isBenefitInformed(status, params.militaryInactive)) {
+        // Valor único já concedido: não se recompõe padrão, RETP nem tempo de serviço.
+        const amountCents = roundHalfUpToCents(Number(params.militaryInactive?.benefitAmount) || 0);
+        const { model } = resolveSecondaryGratificationForParams(params, 0, config);
+        return {
+            informedLabel: status.benefit_label,
+            salaryCents: amountCents,
+            gratificationCents: 0,
+            gratification: { amount: 0, model: { ...model, baseLabel: status.benefit_label } },
+            hazard: { degree: 'none', degreeLabel: HAZARD_DEGREE_LABELS.none, cents: 0 },
+            hazardSource: hazardRule.source,
+            proLabore: undefined,
+            proLaboreCents: 0,
+            serviceTime: undefined,
+            atsCents: 0,
+            sixthCents: 0,
+            grossCents: amountCents,
+        };
+    }
     const salary = getPeriodData(params.periodo, config).salario[params.cargo]?.[params.padrao];
     if (!salary || !Number.isFinite(salary)) throw new Error('Padrão não cadastrado para o posto ou graduação.');
     const gratification = resolveSecondaryGratificationForParams(params, salary, config);
     const salaryCents = roundHalfUpToCents(salary);
     const gratificationCents = roundHalfUpToCents(gratification.amount);
-    const hazard = resolveHazardAmount(params, rules, hazardRule);
+    const fullHazard = resolveHazardAmount(params, rules, hazardRule);
+    const hazard = { ...fullHazard, cents: hazardShareCents(fullHazard.cents, params, rules, competence) };
     const proLabore = calculateProLabore(params, rules, salaryCents);
     const proLaboreCents = proLabore?.amountCents ?? 0;
     const fixedCents = sumClosedCents([salaryCents, gratificationCents, proLaboreCents]);

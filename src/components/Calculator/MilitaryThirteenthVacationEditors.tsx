@@ -111,8 +111,8 @@ interface ExtraEditorProps<Memory> extends EditorProps {
 }
 
 /** 13º: parcelas a receber, totais e, em "Personalizar cálculo", composição, histórico do ano e valores do holerite. */
-export const MilitaryThirteenthEditor: React.FC<ExtraEditorProps<MilitaryThirteenthMemory> & { year: number }> = ({
-    inputs, year, memory, onChange, onPersonalizingChange,
+export const MilitaryThirteenthEditor: React.FC<ExtraEditorProps<MilitaryThirteenthMemory> & { year: number; inactive?: boolean }> = ({
+    inputs, year, inactive = false, memory, onChange, onPersonalizingChange,
 }) => {
     const saved: MilitaryThirteenthInput = resolveMilitaryExtraInputs(inputs).thirteenth ?? { part: 'adiantamento' };
     const commit = (next: MilitaryThirteenthInput) => onChange(changeMilitaryThirteenth(inputs, next));
@@ -146,7 +146,7 @@ export const MilitaryThirteenthEditor: React.FC<ExtraEditorProps<MilitaryThirtee
                 </>
             )}
         >
-            {(draft, set) => <ThirteenthDetails thirteenth={draft} year={year} set={set} medical={inputs.medicalAssistance} />}
+            {(draft, set) => <ThirteenthDetails thirteenth={draft} year={year} set={set} medical={inputs.medicalAssistance} inactive={inactive} />}
         </MilitaryExtraShell>
     );
 };
@@ -169,7 +169,9 @@ const ThirteenthDetails: React.FC<{
     set: (change: Partial<MilitaryThirteenthInput>) => void;
     /** Contribui para a CBPM. */
     medical: boolean;
-}> = ({ thirteenth, year, set, medical }) => {
+    /** Reserva, reforma ou pensão: sem variáveis nem ano incompleto. */
+    inactive: boolean;
+}> = ({ thirteenth, year, set, medical, inactive }) => {
     const variables = thirteenth.variables ?? [];
     const unpaid = thirteenth.unpaidPeriods ?? [];
     const patchVariable = (id: string, next: Partial<MilitaryThirteenthVariableHistory>) =>
@@ -188,7 +190,7 @@ const ThirteenthDetails: React.FC<{
             {thirteenth.part === 'adiantamento' ? (
                 <>
                     <NumberField label="Parcelas permanentes do mês anterior (R$)" step="0.01" value={thirteenth.previousMonthBase} onChange={previousMonthBase => set({ previousMonthBase })} />
-                    <p className={hint}>Opcional. Some padrão, RETP, quinquênios, sexta-parte e gratificações incorporadas do holerite anterior. Em branco, o simulador calcula com as mesmas escolhas desta folha.</p>
+                    <p className={hint}>Opcional. Some {inactive ? 'os proventos ou a pensão' : 'padrão, RETP, quinquênios, sexta-parte e gratificações incorporadas'} do holerite anterior. Em branco, o simulador calcula com as mesmas escolhas desta folha.</p>
                     <NumberField label={`1ª parte já recebida em ${year} (R$)`} step="0.01" value={thirteenth.advanceReceived} onChange={advanceReceived => set({ advanceReceived })} />
                     <p className={hint}>A 1ª parte é única no ano. Se você já recebeu nas férias, o aniversário não gera outra.</p>
                 </>
@@ -203,6 +205,7 @@ const ThirteenthDetails: React.FC<{
                     </div>
                     <p className={hint}>Em branco, a 1ª parte é estimada em metade das parcelas permanentes. Se não recebeu, informe 0. Previdência e CBPM em branco: o resultado avisa o que foi suposto.</p>
 
+                    {inactive ? <p className={hint}>A conta supõe a mesma situação o ano inteiro. Se ela mudou em {year}, informe o valor bruto do holerite.</p> : <>
                     <h4 className={heading}>Parcelas variáveis em {year}</h4>
                     <p className={hint}>No ano completo, vale o maior entre a média do ano e o valor do mês; no incompleto, só a média. Sem histórico, o simulador supõe os outros meses iguais a este.</p>
                     {variables.map(item => (
@@ -230,6 +233,7 @@ const ThirteenthDetails: React.FC<{
                     <button type="button" className={addBtn} onClick={() => set({ unpaidPeriods: [...unpaid, { id: newId('afastamento'), start: `${year}-01-01`, end: `${year}-01-31` }] })}>
                         + Informar afastamento sem vencimentos
                     </button>
+                    </>}
                 </>
             )}
         </div>

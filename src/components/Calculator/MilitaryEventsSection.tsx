@@ -7,6 +7,7 @@ import {
     FULL_VACATION_DAYS,
     restoreMilitaryExtra,
 } from '../../services/agency/engine/modules/militaryExtraInputs';
+import { inactiveStatusOf, isKeptRepresentation } from '../../services/agency/engine/modules/militaryInactive';
 import { ACTIVE_CREDIT_CODE } from '../../services/agency/engine/modules/militaryActiveCredits';
 import { resolveMonth } from '../../services/config/monthlyRule';
 import type { CalculatorState } from '../../types';
@@ -211,7 +212,8 @@ export const MilitaryEventsSection: React.FC<Props> = ({
             return;
         }
         // Desfazer devolve exatamente os campos que a remoção vai limpar.
-        const removed = REMOVED[event.id];
+        const removed: Partial<MilitaryInputs> = event.id === 'representacao' && inactiveStatusOf(rules, inputs)
+            ? { representations: inputs.representations?.filter(item => !isKeptRepresentation(item)) } : REMOVED[event.id];
         const previous = Object.fromEntries(
             Object.keys(removed).map(key => [key, inputs[key as keyof MilitaryInputs]]),
         ) as Partial<MilitaryInputs>;
@@ -220,7 +222,10 @@ export const MilitaryEventsSection: React.FC<Props> = ({
     };
 
     const addEvent = (event: MilitaryEvent) => {
-        onChange(ADDED[event.id]);
+        // Fora da ativa, a representação que se inclui é a incorporada; as demais continuam guardadas.
+        onChange(event.id === 'representacao' && inactiveStatusOf(rules, inputs)
+            ? { representations: [...(inputs.representations ?? []), ...ADDED.representacao.representations!.map(item => ({ ...item, id: 'rep-gri', kind: 'decimos_incorporados' as const }))] }
+            : ADDED[event.id]);
         setCatalogOpen(false);
         setEditing(event.id);
     };

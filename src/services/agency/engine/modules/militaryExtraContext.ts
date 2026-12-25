@@ -28,6 +28,12 @@ export interface MilitaryExtraPayContext {
     /** Teto da competência; só limita as bases quando o abate está aplicado. */
     ceiling?: { limitCents: number; applied: boolean };
     pensionRate: number;
+    /** Base que contribui: tudo na ativa; na inatividade, só o que passa do teto do RGPS. */
+    contributoryOf: (cents: number) => number;
+    /** Parte isenta do IRRF em um pagamento de proventos ou pensão. */
+    exemptOf: (cents: number) => number;
+    /** Reserva, reforma ou pensão: a insalubridade já integra os proventos. */
+    inactive: boolean;
     pensionSource: string;
     /** Alíquota da CBPM na competência da folha. */
     medicalRate: number;

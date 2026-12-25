@@ -148,6 +148,19 @@ Regras em `military_payroll_rules`: `substitution`, `relocation_allowance`, `lea
 - **Percentuais:** Decretos nº 61.750/2015 (35%), 61.948/2016 (5%) e 66.622/2022 (cartão de benefício, "15% da margem consignável"; o cálculo usa 15% da base, com aviso).
 - **Promoção a Cabo (`promotion_notice`, `militaryPromotionNotice.ts`):** Lei nº 18.442/2026, art. 8º, VI, "b", e art. 4º das Disposições Transitórias. Para Soldado, mostra a data pelo ano de ingresso e a diferença de padrão e RETP na tabela do mês. Não muda a graduação.
 
+## Reserva, reforma e pensão
+
+Situação em **Dados básicos** (`military.functionalStatus`, regra `inactive`, `militaryInactive.ts`). Holerite salvo sem o campo é da ativa. O simulador não decide o direito.
+
+- **Proventos:** pela tabela do posto, com quinquênios, sexta-parte, insalubridade e décimos incorporados, ou pelo valor bruto do holerite. A pensão é sempre a quota informada.
+- **Insalubridade:** 1/60 por mês com o adicional (LC nº 432/1985, art. 6º). Sem os meses, entra inteira, com aviso. No 13º, é parcela permanente.
+- **Previdência:** 11% só sobre o que passa do teto do RGPS (`global_config.rgps_tables`), no mês e no 13º (LC nº 1.013/2007, arts. 8º e 9º). Sem teto cadastrado para o ano, o cálculo é recusado. Falta holerite para conferir, e a folha avisa.
+- **CBPM:** 2% dos proventos e 1% da pensão (Lei nº 452/1974, arts. 31, § 1º, e 32, IV).
+- **IRRF:** parcela mensal a partir de 65 anos (`global_config.retirement_tax_exemption`) ou isenção total por doença grave, no mês e no 13º, só sobre proventos e pensão (Lei nº 7.713/1988, art. 6º, XIV, XV e XXI). Na reserva, a doença grave sai com aviso, porque o inciso XIV fala em reforma.
+- **13º:** supõe a mesma situação o ano inteiro (LC nº 644/1989, art. 7º).
+- **Verbas da ativa:** a tela as esconde, o adaptador não as envia e o motor recusa. O que foi preenchido continua salvo e volta ao escolher Ativa.
+- **Fora do cálculo:** rateio e valor inicial da pensão, limite único e redutor de quem acumula benefícios, reserva designada e benefícios avulsos.
+
 ## Ressalvas do líquido
 
 Quando uma incidência ou um dado não está confirmado, o valor entra no cálculo e a folha é marcada como **Líquido não definitivo** (`pendingWarnings`), na tela, na memória e nas exportações: bancas e comissões, gratificação municipal, CBPM e teto da BR, premissa de SPPREV não informada, IRRF da Atividade Delegada, horas não informadas, UFESP a conferir ou informada pelo usuário, SPPREV das aulas, auxílio-alimentação sem renda anterior, período parcial de representação, turnos sem discriminação, pensão alimentícia sem resposta sobre o título, de valor fixo com 13º ou férias na folha, ou com a 1ª parte do 13º suposta, e as ressalvas de 13º e férias descritas acima.
