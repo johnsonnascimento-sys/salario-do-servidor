@@ -1,7 +1,7 @@
 import { isDateWithinValidity } from '../../../config/validity';
 import type { CourtConfig } from '../../../../types';
 import type { IrEaContext, IrEaMemory } from '../../../../types/irEa';
-import { calculateIrrfProgressive } from '../../../../core/calculations/taxUtils';
+import { calculateIrrfProgressive, calculateIrrfReduction } from '../../../../core/calculations/taxUtils';
 
 export interface IrEaSource {
     key: string;
@@ -116,9 +116,7 @@ export function calculateIrEa(
             reductionRule.exemptIncome < 0 || reductionRule.partialIncome < reductionRule.exemptIncome || reductionRule.maxReduction < 0 || reductionRule.slope < 0) {
             fail('configuração da redução do IR inválida.');
         }
-        const calculated = baseBruta <= reductionRule.exemptIncome ? reductionRule.maxReduction
-            : baseBruta <= reductionRule.partialIncome ? Math.max(0, reductionRule.intercept - reductionRule.slope * baseBruta) : 0;
-        reducao = round(Math.min(impostoAntesReducao, calculated));
+        reducao = calculateIrrfReduction(baseBruta, impostoAntesReducao, reductionRule);
     }
     const imposto = round(impostoAntesReducao - reducao);
     const avisos = ['O rateio por entrada é informativo; o imposto é apurado sobre a base conjunta de RRA.'];
