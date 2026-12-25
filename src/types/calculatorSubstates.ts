@@ -31,6 +31,10 @@ export interface AlimonyCalculatorState {
   pensaoBaseBruta?: number;
   pensaoTotalDeducoes?: number;
   pensaoBaseCalculo?: number;
+  /** Decisão judicial, acordo homologado ou escritura: só assim a pensão reduz o IRRF. */
+  pensaoTituloJudicial?: boolean;
+  pensaoParcela13?: number;
+  pensaoParcelaFerias?: number;
 
   // Parcelas de crédito incidentes na base da pensão
   pensaoIncideVencimento?: boolean;

@@ -2,10 +2,9 @@ import React from 'react';
 import type { MilitaryAlimonyInput, MilitaryAlimonyMemory, MilitaryAlimonyRow, MilitaryInputs } from '../../types/militaryPayroll';
 import { AlimonyCompositionEditor, type AlimonyCompositionChanges } from './alimony/AlimonyCompositionEditor';
 import { AlimonyModeFields } from './alimony/AlimonyModeFields';
+import { AlimonyTitleField } from './alimony/AlimonyTitleField';
 import { hint } from './alimony/alimonyStyles';
 import { useAlimonyEditor } from './alimony/useAlimonyEditor';
-import { Field } from './MilitaryFields';
-import { styles } from './styles';
 
 interface Props {
     inputs: MilitaryInputs;
@@ -63,18 +62,7 @@ export const MilitaryAlimonyEditor: React.FC<Props> = ({ inputs, memory, ready, 
                 onCustomize={editor.open}
                 customizeRef={editor.customizeRef}
             />
-            <Field label="Há decisão judicial, acordo homologado ou escritura pública?">
-                <select
-                    className={styles.input}
-                    value={hasLegalTitle === undefined ? '' : hasLegalTitle ? 'sim' : 'nao'}
-                    onChange={event => change({ hasLegalTitle: event.target.value ? event.target.value === 'sim' : undefined })}
-                >
-                    <option value="">Selecione</option>
-                    <option value="sim">Sim</option>
-                    <option value="nao">Não</option>
-                </select>
-            </Field>
-            <p className={hint}>Só com o “Sim” o valor entra nas deduções do IRRF.</p>
+            <AlimonyTitleField value={hasLegalTitle} onChange={value => change({ hasLegalTitle: value })} />
         </div>
     );
 };

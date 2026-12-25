@@ -235,7 +235,8 @@ export async function calculateThirteenth(params: IAgencyCalculationParams, retr
                 else pss13 = withholding;
             }
             const deducaoDep = config.values?.deducao_dep || 0;
-            const legalDeductions = pss13 + inss13 + params.dependents * deducaoDep;
+            const alimony13 = params.pensaoDedutivelIr?.decimo ?? 0;
+            const legalDeductions = pss13 + inss13 + params.dependents * deducaoDep + alimony13;
             incomeTaxMemory = calculateCommissionIncomeTax(params, base13Tributavel, legalDeductions, '13');
             ir13 = incomeTaxMemory.amount;
             irMemory = buildIncomeTaxCalculationMemory(
@@ -245,6 +246,7 @@ export async function calculateThirteenth(params: IAgencyCalculationParams, retr
                     pss: pss13,
                     inss: inss13,
                     dependentes: params.dependents * deducaoDep,
+                    ...(alimony13 > 0 ? { pensaoAlimenticia: alimony13 } : {}),
                     descontoSimplificado: incomeTaxMemory.simplified,
                     total: incomeTaxMemory.deduction,
                 },
@@ -296,7 +298,8 @@ export async function calculateThirteenth(params: IAgencyCalculationParams, retr
 
         const deducaoDep = config.values?.deducao_dep || 0;
         const retro13 = retroativos.filter(entry => entry.destinoIR === '13').reduce((sum, entry) => sum + entry.rpps + entry.complementar, 0);
-        const legalDeductions13 = pss13 + funpresp13 + (params.dependents * deducaoDep) + retro13;
+        const alimony13 = params.pensaoDedutivelIr?.decimo ?? 0;
+        const legalDeductions13 = pss13 + funpresp13 + (params.dependents * deducaoDep) + retro13 + alimony13;
         const careerIr13 = calculateCareerIncomeTax(params, base13Tributavel + abono13, legalDeductions13);
         ir13 = careerIr13.amount;
         irMemory = buildIncomeTaxCalculationMemory(
@@ -306,6 +309,7 @@ export async function calculateThirteenth(params: IAgencyCalculationParams, retr
                 pss: pss13,
                 funpresp: funpresp13,
                 dependentes: params.dependents * deducaoDep,
+                ...(alimony13 > 0 ? { pensaoAlimenticia: alimony13 } : {}),
                 retroativos: retro13,
                 total: legalDeductions13,
             },

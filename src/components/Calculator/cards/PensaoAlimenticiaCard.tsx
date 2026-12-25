@@ -3,6 +3,7 @@ import React, { useMemo, useEffect } from 'react';
 import { CalculatorState, CourtConfig } from '../../../types';
 import { AlimonyCompositionEditor, type AlimonyCompositionChanges, type AlimonyRow } from '../alimony/AlimonyCompositionEditor';
 import { AlimonyModeFields } from '../alimony/AlimonyModeFields';
+import { AlimonyTitleField } from '../alimony/AlimonyTitleField';
 import { hint } from '../alimony/alimonyStyles';
 import { useAlimonyEditor } from '../alimony/useAlimonyEditor';
 
@@ -173,11 +174,24 @@ export const PensaoAlimenticiaCard: React.FC<PensaoAlimenticiaCardProps> = ({
         return roundCurrency(baseLiquida * (percentual / 100));
     }, [tipo, state.pensaoValorFixo, baseLiquida, percentual]);
 
+    // Parcela da pensão que sai do 13º e das férias: cada uma é deduzida no IRRF da própria apuração.
+    const porPercentual = tipo === 'percentual';
+    const parcela13 = porPercentual && incide13
+        ? Math.min(valorCalculado, roundCurrency(valor13 * (percentual / 100))) : 0;
+    const parcelaFerias = porPercentual && incideFerias
+        ? Math.min(roundCurrency(valorCalculado - parcela13), roundCurrency(valorFerias * (percentual / 100))) : 0;
+
     // Sincroniza os totais e o valor de pensão no estado da calculadora
     useEffect(() => {
         if (!calculationReady) return;
         if (state.pensao !== valorCalculado) {
             saveField('pensao', valorCalculado);
+        }
+        if ((state.pensaoParcela13 ?? 0) !== parcela13) {
+            saveField('pensaoParcela13', parcela13);
+        }
+        if ((state.pensaoParcelaFerias ?? 0) !== parcelaFerias) {
+            saveField('pensaoParcelaFerias', parcelaFerias);
         }
         if (state.pensaoBaseBruta !== totalBaseBruta) {
             saveField('pensaoBaseBruta', totalBaseBruta);
@@ -188,7 +202,8 @@ export const PensaoAlimenticiaCard: React.FC<PensaoAlimenticiaCardProps> = ({
         if (state.pensaoBaseCalculo !== baseLiquida) {
             saveField('pensaoBaseCalculo', baseLiquida);
         }
-    }, [calculationReady, valorCalculado, totalBaseBruta, totalDeducoes, baseLiquida, state.pensao, state.pensaoBaseBruta, state.pensaoTotalDeducoes, state.pensaoBaseCalculo, saveField]);
+    }, [calculationReady, valorCalculado, totalBaseBruta, totalDeducoes, baseLiquida, state.pensao, state.pensaoBaseBruta, state.pensaoTotalDeducoes, state.pensaoBaseCalculo,
+        parcela13, parcelaFerias, state.pensaoParcela13, state.pensaoParcelaFerias, saveField]);
 
     const row = (field: IncidenceField, label: string, value: number, checked: boolean): AlimonyRow =>
         ({ id: field, label, value, checked });
@@ -262,16 +277,19 @@ export const PensaoAlimenticiaCard: React.FC<PensaoAlimenticiaCardProps> = ({
                     onApply={applyChanges}
                 />
             ) : (
-                <AlimonyModeFields
-                    mode={tipo}
-                    percent={percentual}
-                    fixedAmount={state.pensaoValorFixo || 0}
-                    onModeChange={mode => saveField('pensaoTipo', mode)}
-                    onPercentChange={value => saveField('pensaoPercentual', value)}
-                    onFixedAmountChange={value => saveField('pensaoValorFixo', value)}
-                    onCustomize={editor.open}
-                    customizeRef={editor.customizeRef}
-                />
+                <>
+                    <AlimonyModeFields
+                        mode={tipo}
+                        percent={percentual}
+                        fixedAmount={state.pensaoValorFixo || 0}
+                        onModeChange={mode => saveField('pensaoTipo', mode)}
+                        onPercentChange={value => saveField('pensaoPercentual', value)}
+                        onFixedAmountChange={value => saveField('pensaoValorFixo', value)}
+                        onCustomize={editor.open}
+                        customizeRef={editor.customizeRef}
+                    />
+                    <AlimonyTitleField value={state.pensaoTituloJudicial} onChange={value => saveField('pensaoTituloJudicial', value)} />
+                </>
             )}
         </div>
     );

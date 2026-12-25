@@ -15,6 +15,17 @@ import { getTablesForPeriod, toCurrencyCents } from '../../../utils/calculations
  * @param orgSlug - Slug da agência (pju, jmu, stm)
  * @returns Parâmetros formatados para o motor de cálculo da agência.
  */
+/** Separa a pensão com título entre folha mensal, 13º e férias. */
+function resolveAlimonyDeduction(state: CalculatorState) {
+    if (!state.pensaoAlimenticiaAtiva || state.pensaoTituloJudicial !== true) return undefined;
+    const cents = (value: number | undefined) => Math.max(0, toCurrencyCents(Number(value) || 0));
+    const total = cents(state.pensao);
+    const percentage = state.pensaoTipo !== 'fixo';
+    const decimo = percentage ? Math.min(total, cents(state.pensaoParcela13)) : 0;
+    const ferias = percentage ? Math.min(total - decimo, cents(state.pensaoParcelaFerias)) : 0;
+    return { mensal: (total - decimo - ferias) / 100, decimo: decimo / 100, ferias: ferias / 100 };
+}
+
 export function mapStateToAgencyParams(
     state: CalculatorState,
     orgSlug: string = 'jmu',
@@ -213,6 +224,7 @@ export function mapStateToAgencyParams(
         planoSaudeAtivo: state.planoSaudeAtivo === true,
         planoSaudeInput: state.planoSaudeInput,
         pensaoAlimenticiaValor: state.pensaoAlimenticiaAtiva ? Math.max(0, Number(state.pensao) || 0) : 0,
+        pensaoDedutivelIr: resolveAlimonyDeduction(state),
         auxilioMoradiaAtivo: state.auxilioMoradiaAtivo === true,
         auxilioMoradiaInput: state.auxilioMoradiaInput,
         baseLicenca: state.baseLicenca,

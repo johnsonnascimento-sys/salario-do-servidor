@@ -245,6 +245,8 @@ export interface IAgencyCalculationParams extends ICalculationParams {
     planoSaudeAtivo?: boolean;
     planoSaudeInput?: HealthPlanInput;
     pensaoAlimenticiaValor?: number;
+    /** Pensão alimentícia dedutível em cada apuração do IRRF. */
+    pensaoDedutivelIr?: { mensal: number; decimo: number; ferias: number };
     auxilioMoradiaAtivo?: boolean;
     auxilioMoradiaInput?: HousingAllowanceInput;
     baseLicenca: 'auto' | string;
