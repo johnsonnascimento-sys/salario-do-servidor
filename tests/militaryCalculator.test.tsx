@@ -239,7 +239,7 @@ test('pensão alimentícia em Descontos e mês do serviço em Benefícios', asyn
     await act(async () => editor().findByProps({ type: 'radio', value: 'fixo' }).props.onChange());
     await change(editor().findByProps({ type: 'number' }), '900');
     assert.equal(latest.effectiveState.irMensal, before);
-    assert.ok(latest.effectiveState.militaryMemory?.pendingWarnings?.some(text => /Pensão alimentícia: informe se há/.test(text)));
+    assert.ok(latest.effectiveState.militaryMemory?.pendingWarnings?.some(text => /Pensão alimentícia: informe se ela deve ser deduzida/.test(text)));
     await change(editor().findByType('select'), 'sim');
     assert.ok(latest.effectiveState.irMensal < before);
     assert.equal(latest.effectiveState.militaryMemory?.pendingWarnings, undefined);

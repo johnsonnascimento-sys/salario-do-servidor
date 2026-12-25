@@ -108,7 +108,7 @@ export function describeMilitaryAlimony(
     const fixed = plan.mode === 'fixo';
     const pending = [
         ...(plan.hasTitle === undefined
-            ? [`${label}: informe se há decisão judicial, acordo homologado ou escritura pública. Sem a resposta, o valor não reduz o IRRF.`]
+            ? [`${label}: informe se ela deve ser deduzida do Imposto de Renda mensal. Sem a resposta, o valor não reduz o IRRF.`]
             : []),
         ...(fixed && context.thirteenth ? [`${label}: a parte sobre o 13º não foi calculada.`] : []),
         ...(fixed && context.vacation ? [`${label}: a parte sobre o terço de férias não foi calculada.`] : []),
