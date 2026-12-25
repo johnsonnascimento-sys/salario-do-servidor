@@ -186,9 +186,9 @@ test('Férias: um terço da base do início do gozo, proporcional aos dias', asy
 
     // Quem não contribui para a CBPM não recebe aviso sobre ela.
     const noCbpm = await run({ ...leave(), ...settle(), medicalAssistance: false });
-    assert.ok(has(noCbpm.pending, /P-06/));
-    assert.ok(!has(noCbpm.pending, /P-05|CBPM/));
-    assert.ok(has((await run({ ...leave(), ...settle() })).pending, /P-05/));
+    assert.ok(!has(noCbpm.pending, /P-05|P-06|CBPM/));
+    const contributor = (await run({ ...leave(), ...settle() })).pending;
+    assert.ok(has(contributor, /P-05/) && has(contributor, /P-06/));
 });
 
 test('Representação: incorporada é permanente; não incorporada é variável e fica fora do terço até confirmação', async () => {

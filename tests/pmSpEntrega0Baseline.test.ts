@@ -23,7 +23,9 @@ const ceilingSql = readText('supabase/migrations/20261224190000_pm_sp_abate_teto
 const ceilingRules = JSON.parse(ceilingSql.match(/\$rules\$([\s\S]*?)\$rules\$/)![1]);
 const ceilingActivation = JSON.parse(ceilingSql.match(/\$activation\$([\s\S]*?)\$activation\$/)![1]);
 
+// Os cenários do documento v3.3 arredondam os centavos; o truncamento do pagador é conferido em pmSpHolerite.test.ts.
 const baseEffective = militaryEffectiveConfig(readText);
+delete (baseEffective as any).military_payroll_rules.cents_truncation;
 const courtConfig = mapEffectiveConfigToCourtConfig({
     ...baseEffective,
     abate_teto_rules: ceilingRules,
@@ -268,7 +270,7 @@ test('Entrega 0: congela comportamento atual de militaryPayroll, militaryExtraPa
     assert.equal((await runMilitary({
         anoRef: 2026, mesRef: 'DEZEMBRO', cargo: 'praca', padrao: 'Soldado',
         military: { hazardPay: true, medicalAssistance: true, servicePeriods: 0, serviceOnHazard: false, functionCode: '', payMode: 'ferias', dutyShifts: 0, delegatedActivity: 0, mealShift: '', mealShifts: 0, otherDiscounts: 0, manualRubrics: [] },
-    })).netSalary, 6623.34); // Fase 2: CBPM de 38,39 no terço (antes, 6.661,73).
+    })).netSalary, 6661.73); // Demonstrativo de 10/2026: terço sem CBPM por padrão (na Fase 2, 6.623,34).
 
     // militaryCeiling desligado em produção.
     const topOff = await runMilitary({

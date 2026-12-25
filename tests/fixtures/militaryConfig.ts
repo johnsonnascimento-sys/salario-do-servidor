@@ -74,6 +74,13 @@ export function militaryEffectiveConfig(read: (path: string) => string) {
     Object.assign(military, block(phase3Sql, 'fase3'));
     Object.assign(power.abate_teto_rules.versions[0].rubrics, block(phase3Sql, 'ceiling_f3'));
 
+    // Demonstrativo de 10/2026: encerra a P-01, terço sem CBPM por padrão, base da pensão e truncamento.
+    const payslipSql = sql('20261225070000_pmesp_payslip_2026_10_adjustments');
+    delete military.service_time.versions[0].sixth_includes_hazard_pending;
+    military.cents_truncation = block(payslipSql, 'truncation');
+    Object.assign(military.vacation.versions[0], block(payslipSql, 'vacation_payslip'));
+    Object.assign(military.alimony.versions[0], block(payslipSql, 'alimony_payslip'));
+
     const sheet = JSON.parse(read('supabase/catalogs/estadual/pmesp.json'));
     return {
         ...power, org_slug: sheet.org_slug, org_name: sheet.org_name, power_name: sheet.power_name,

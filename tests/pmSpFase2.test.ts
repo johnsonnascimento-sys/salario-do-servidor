@@ -30,13 +30,13 @@ const medicalLine = (extra: any, label: string) => extra.lines.find((line: any) 
 {
     const full = await thirteenth({});
     const extra = memoryOf(full).thirteenth;
-    assert.deepEqual([extra.medical.base, extra.medical.rate, extra.medical.amount, extra.medical.advanceAmount], [5757.89, 0.02, 115.16, 0]);
-    assert.equal(medicalLine(extra, 'CBPM do 13º'), 115.16);
+    assert.deepEqual([extra.medical.base, extra.medical.rate, extra.medical.amount, extra.medical.advanceAmount], [5757.89, 0.02, 115.15, 0]);
+    assert.equal(medicalLine(extra, 'CBPM do 13º'), 115.15);
     assert.match(warnings(full), /LC nº 644\/1989, art\. 10.*P-05/);
 
     // Desmarcar devolve exatamente o desconto e não mexe no IRRF.
     const off = await thirteenth({ medicalIncluded: false });
-    near(off.netSalary - full.netSalary, 115.16, 'CBPM desmarcada');
+    near(off.netSalary - full.netSalary, 115.15, 'CBPM desmarcada');
     assert.equal(memoryOf(off).thirteenth.medical, undefined);
     assert.equal(memoryOf(off).thirteenth.incomeTax.impostoRetido, extra.incomeTax.impostoRetido);
     assert.match(warnings(off), /retirada em Personalizar cálculo/);
@@ -51,10 +51,10 @@ const medicalLine = (extra: any, label: string) => extra.lines.find((line: any) 
 
     // O que já saiu na 1ª parte é abatido; o excesso não vira crédito.
     const partial = memoryOf(await thirteenth({ part: 'acerto', advanceReceived: 2486.11, advanceMedicalWithheld: 49.72 })).thirteenth;
-    assert.deepEqual([partial.medical.totalAmount, partial.medical.advanceAmount, partial.medical.amount], [115.16, 49.72, 65.44]);
+    assert.deepEqual([partial.medical.totalAmount, partial.medical.advanceAmount, partial.medical.amount], [115.15, 49.72, 65.43]);
     const above = await thirteenth({ part: 'acerto', advanceMedicalWithheld: 200 });
     assert.equal(memoryOf(above).thirteenth.medical.amount, 0);
-    assert.match(warnings(above), /CBPM já descontada passa da devida em R\$\s84,84/);
+    assert.match(warnings(above), /CBPM já descontada passa da devida em R\$\s84,85/);
 }
 {
     // Desde 2026, a 1ª parte sai sem CBPM. Até 2025, cada parcela tem a sua, e as duas somam 2% do 13º.
@@ -62,7 +62,7 @@ const medicalLine = (extra: any, label: string) => extra.lines.find((line: any) 
     assert.equal(medicalLine(advance2026, 'CBPM do 13º'), 0);
     assert.equal(advance2026.medical, undefined);
     const advance2025 = memoryOf(await thirteenth({ part: 'adiantamento' }, { competencia: '2025-11', periodo: 0 })).thirteenth;
-    near(advance2025.medical.amount, Math.round(advance2025.lines[0].credit * 2) / 100, '1ª parte de 2025');
+    near(advance2025.medical.amount, Math.floor(advance2025.lines[0].credit * 2 + 1e-9) / 100, '1ª parte de 2025');
     const settlement = memoryOf(await thirteenth({ part: 'acerto' }, { competencia: '2025-12', periodo: 0 })).thirteenth.medical;
     near(settlement.amount + settlement.advanceAmount, settlement.totalAmount, 'soma das parcelas de 2025');
     assert.equal(settlement.advanceAmount, advance2025.medical.amount);
@@ -70,14 +70,18 @@ const medicalLine = (extra: any, label: string) => extra.lines.find((line: any) 
 
 // --- P-06 · CBPM no terço, sem previdência ---
 {
-    const full = await vacation({});
+    // Sem escolha, o terço sai sem CBPM, como no demonstrativo de 10/2026, com aviso. Por opção, desconta 2%.
+    const standard = await vacation({});
+    assert.equal(memoryOf(standard).vacation.medical, undefined);
+    assert.match(warnings(standard), /sem CBPM, como em um demonstrativo de 10\/2026.*P-06/);
+    const full = await vacation({ medicalIncluded: true });
     const extra = memoryOf(full).vacation;
     assert.equal(extra.lines[0].credit, 1919.30);
-    assert.deepEqual([extra.medical.base, extra.medical.amount], [1919.30, 38.39]);
+    assert.deepEqual([extra.medical.base, extra.medical.amount], [1919.30, 38.38]);
     assert.equal(extra.pension, undefined);
-    assert.match(warnings(full), /art\. 7º, § 1º, item 8/);
+    assert.match(extra.notes.join(' '), /art\. 7º, § 1º, item 8/);
     const off = await vacation({ medicalIncluded: false });
-    near(off.netSalary - full.netSalary, 38.39, 'CBPM do terço desmarcada');
+    near(off.netSalary - full.netSalary, 38.38, 'CBPM do terço desmarcada');
     assert.equal(memoryOf(await vacation({}, { militaryMedicalAssistance: false })).vacation.medical, undefined);
 }
 
@@ -85,7 +89,7 @@ const medicalLine = (extra: any, label: string) => extra.lines.find((line: any) 
 {
     const militaryRepresentations = [{ id: 'r', organ: 'executivo', kind: 'funcao_atual', act: 'ato', periodStart: '2020-01-01', mode: 'automatic', executiveGroup: 'III', spprevElection: 'excluida' }];
     const result = memoryOf(await calc('Soldado', {
-        militaryRepresentations, militaryThirteenth: { part: 'integral' }, militaryVacation: { days: 30, representationKept: true },
+        militaryRepresentations, militaryThirteenth: { part: 'integral' }, militaryVacation: { days: 30, representationKept: true, medicalIncluded: true },
     }));
     const amount = result.entrega3.representation.totalAmount;
     assert.ok(amount > 0);

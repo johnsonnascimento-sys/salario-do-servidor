@@ -39,6 +39,7 @@
       "src/services/agency/engine/modules/militarySubstitution.ts",
       "src/services/agency/engine/modules/militaryRelocation.ts",
       "src/services/agency/engine/modules/militaryLeaveCash.ts",
+      "src/services/agency/engine/modules/militaryRounding.ts",
       "src/services/agency/engine/modules/militaryServiceTime.ts",
       "src/services/agency/engine/modules/militaryIncomeTax.ts",
       "src/services/agency/engine/modules/militaryAlimony.ts",

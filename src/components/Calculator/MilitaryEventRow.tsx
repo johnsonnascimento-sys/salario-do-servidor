@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
+import { resolveMonth } from '../../services/config/monthlyRule';
 import type { Clock } from 'lucide-react';
-import type { MilitaryActiveCreditMemory, MilitaryAlimonyMemory, MilitaryExtraDuty, MilitaryInputs, MilitaryPayrollRules, MilitaryThirteenthMemory, MilitaryVacationMemory } from '../../types/militaryPayroll';
+import type { MilitaryActiveCreditMemory, MilitaryAlimonyMemory, MilitaryExtraDuty, MilitaryInputs, MilitaryPayrollRules, MilitaryThirteenthMemory, MilitaryVacationMemory, MilitaryVacationRuleVersion } from '../../types/militaryPayroll';
 import { toPositiveNumber } from './dynamicPayrollForm.helpers';
 import { MilitaryLeaveCashEditor, MilitaryRelocationEditor, MilitarySubstitutionEditor } from './MilitaryActiveCreditEditors';
 import { MilitaryAlimonyEditor } from './MilitaryAlimonyEditor';
@@ -106,6 +107,7 @@ export const MilitaryEventRow: React.FC<MilitaryEventRowProps> = ({
                     memory={calculationReady ? thirteenth : undefined} onPersonalizingChange={setPersonalizing} />;
             case 'ferias':
                 return <MilitaryVacationEditor key={String(editing)} inputs={inputs} onChange={onChange}
+                    medicalByDefault={resolveMonth<MilitaryVacationRuleVersion>(rules.vacation?.versions, competence)?.medical_default_included ?? true}
                     memory={calculationReady ? vacation : undefined} onPersonalizingChange={setPersonalizing} />;
             case 'jornada':
                 return <MilitaryDejemEditor inputs={inputs} dutyRule={dutyRule} dejemImpact={dejemImpact} onChange={onChange} />;

@@ -3,10 +3,10 @@ import {
     centsToCurrency,
     divDecimal,
     mulDecimal,
-    roundHalfUpToCents,
     sumClosedCents,
 } from '../decimalPrecision';
 import type { IAgencyCalculationParams } from '../types';
+import { closeRubricCents, isTruncatedRubric } from './militaryRounding';
 import { requireRule } from './militaryRules';
 
 const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -133,7 +133,7 @@ export function calculateMilitaryServiceTime(
         hazardInBase ? hazardCents : 0,
     ]);
 
-    const amountCents = roundHalfUpToCents(
+    const amountCents = closeRubricCents(rules, 'quinquenio',
         mulDecimal(divDecimal(quinquenniumBaseCents, 100), mulDecimal(rule.period_rate, periods)),
     );
 
@@ -147,18 +147,23 @@ export function calculateMilitaryServiceTime(
             hazardInSixth ? hazardCents : 0,
         ])
         : 0;
+    const sixthOf = (cents: number) => closeRubricCents(rules, 'sexta_parte', divDecimal(divDecimal(cents, 100), rule.sixth_divisor));
+    // Quando trunca, o pagador fecha a sexta-parte da insalubridade em rubrica separada.
+    const splitHazardCents = hazardInSixth && isTruncatedRubric(rules, 'sexta_parte') ? hazardCents : 0;
     const sixthAmountCents = sixth
-        ? roundHalfUpToCents(divDecimal(divDecimal(sixthBaseCents, 100), rule.sixth_divisor))
+        ? sumClosedCents([sixthOf(sixthBaseCents - splitHazardCents), sixthOf(splitHazardCents)])
         : 0;
 
     const indirectHazardReflectionInSixth = Boolean(sixth && hazardInBase && !hazardInSixth);
-    const sixthHazardRulePending = Boolean(sixth && hazardCents > 0);
+    const sixthHazardRulePending = Boolean(sixth && hazardCents > 0 && rule.sixth_includes_hazard_pending);
     let sixthHazardPremise: string | undefined;
     if (sixth && hazardCents > 0) {
         if (hazardInSixth) {
             sixthHazardPremise = rule.sixth_includes_hazard_pending
                 ? `Insalubridade incluída diretamente na sexta-parte (prática atual da folha; Pendência ${rule.sixth_includes_hazard_pending} em conferência frente ao art. 3º, III, da LC nº 731/1993).`
-                : 'Insalubridade incluída diretamente na sexta-parte por opção explícita.';
+                : rule.sixth_includes_hazard
+                    ? 'Insalubridade incluída na sexta-parte, como no demonstrativo de pagamento conferido.'
+                    : 'Insalubridade incluída diretamente na sexta-parte por opção explícita.';
         } else if (indirectHazardReflectionInSixth) {
             sixthHazardPremise = 'Insalubridade excluída diretamente da sexta-parte (LC nº 731/1993, art. 3º, III), com reflexo indireto decorrente do quinquênio incluído na base.';
         } else {

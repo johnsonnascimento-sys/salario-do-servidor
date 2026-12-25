@@ -5,6 +5,7 @@ import { composeExtraBase, contributionBase, informedExtraCents, manualExtraCent
 import { ALIMONY_DEDUCTION, ALIMONY_EXTRA, alimonyShare, isAlimonyIncluded, solveAlimony } from './militaryAlimony';
 import { calculateMilitarySeparateIncomeTax } from './militaryIncomeTax';
 import type { MilitaryMonthComposition } from './militaryMonthComposition';
+import { closeRubricCents } from './militaryRounding';
 import { requireRule } from './militaryRules';
 import { countThirteenthTwelfths } from './militaryThirteenthTwelfths';
 import { calculateThirteenthVariables } from './militaryThirteenthVariables';
@@ -13,6 +14,9 @@ const PENSION_LABEL = 'Previdência militar do 13º';
 const DEFAULT_FULL_MONTH_DAYS = 15;
 
 const percentOf = (cents: number, rate: number) => roundHalfUpToCents(mulDecimal(divDecimal(cents, 100), rate));
+
+const medicalOfCents = (context: MilitaryExtraPayContext, cents: number) =>
+    closeRubricCents(context.rules, 'cbpm', mulDecimal(divDecimal(cents, 100), context.medicalRate));
 
 const informedCents = (value: number | undefined, label: string) => informedExtraCents(value, `13º: ${label}`);
 
@@ -45,7 +49,6 @@ function thirteenthAlimony(context: MilitaryExtraPayContext) {
     const plan = context.alimony;
     if (!plan || !isAlimonyIncluded(plan, ALIMONY_EXTRA.thirteenth, true)) return undefined;
     const pensionOf = (cents: number) => isAlimonyIncluded(plan, ALIMONY_DEDUCTION.pension, true) ? cents : 0;
-    // Como na folha mensal, a CBPM só sai da base da pensão alimentícia por escolha.
     const medicalOf = (cents: number) => isAlimonyIncluded(plan, ALIMONY_DEDUCTION.medical, false) ? cents : 0;
     return { plan, pensionOf, medicalOf, deductTax: isAlimonyIncluded(plan, ALIMONY_DEDUCTION.incomeTax, true) };
 }
@@ -121,7 +124,7 @@ function calculateAdvance(input: MilitaryThirteenthInput, context: MilitaryExtra
     const withMedical = medicalApplies(input, context);
     const medicalBaseCents = withMedical && rule.advance_medical_withheld
         ? contributionBase(advanceCents, composed?.totalCents ?? advanceCents, composed?.medicalCents ?? advanceCents) : 0;
-    const medicalCents = percentOf(medicalBaseCents, context.medicalRate);
+    const medicalCents = medicalOfCents(context, medicalBaseCents);
     const alimony = thirteenthAlimony(context);
     const alimonyCents = alimony
         ? alimonyShare(alimony.plan, advanceCents - alimony.pensionOf(pensionCents) - alimony.medicalOf(medicalCents)) : 0;
@@ -208,10 +211,10 @@ function calculateSettlement(input: MilitaryThirteenthInput, context: MilitaryEx
     const withMedical = medicalApplies(input, context);
     const medicalBaseCents = withMedical ? contributionBase(
         grossCents, computedCents, sumClosedCents([proportional(composed.medicalCents), variables.medicalCents])) : 0;
-    const medicalCents = percentOf(medicalBaseCents, context.medicalRate);
+    const medicalCents = medicalOfCents(context, medicalBaseCents);
     const informedMedicalCents = informedCents(input.advanceMedicalWithheld, 'CBPM da 1ª parte');
     const medicalWithheldCents = !withMedical ? 0 : informedMedicalCents ?? (rule.advance_medical_withheld
-        ? percentOf(contributionBase(advanceCents, estimatedAdvance.composed.totalCents, estimatedAdvance.composed.medicalCents), context.medicalRate) : 0);
+        ? medicalOfCents(context, contributionBase(advanceCents, estimatedAdvance.composed.totalCents, estimatedAdvance.composed.medicalCents)) : 0);
     const medicalDueCents = Math.max(0, medicalCents - medicalWithheldCents);
     const medicalToCompensateCents = medicalWithheldCents - Math.min(medicalWithheldCents, medicalCents);
 

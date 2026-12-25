@@ -5,6 +5,7 @@ import { composeExtraBase, contributionBase, manualExtraCents, manualExtraWarnin
 import { FULL_VACATION_DAYS } from './militaryExtraInputs';
 import { capToCeiling, excludedParcelWarnings, separateCeilingWarning, hazardReplacedWarning, formatCompetence, type MilitaryExtraPayContext } from './militaryExtraContext';
 import { calculateMilitarySeparateIncomeTax } from './militaryIncomeTax';
+import { closeRubricCents } from './militaryRounding';
 import { requireRule } from './militaryRules';
 import { parseUtcDate } from './militaryServiceTime';
 
@@ -55,14 +56,15 @@ export function calculateMilitaryVacation(input: MilitaryVacationInput, context:
     );
     // CBPM do terço (Decreto nº 29.439/1988, art. 8º, c/c Lei nº 452/1974, Título III). Não deduz do IRRF.
     const medicalRule = context.medicalOn && rule.medical_withheld === true;
-    const withMedical = medicalRule && input.medicalIncluded !== false;
+    const withMedical = medicalRule && (input.medicalIncluded ?? rule.medical_default_included ?? true);
     const medicalBaseCents = withMedical ? contributionBase(grossCents, composed.totalCents, composed.medicalCents) : 0;
-    const medicalCents = roundHalfUpToCents(mulDecimal(divDecimal(medicalBaseCents, 100), context.medicalRate));
+    const medicalCents = closeRubricCents(rules, 'cbpm', mulDecimal(divDecimal(medicalBaseCents, 100), context.medicalRate));
     const taxWith = (alimonyDeductionCents: number) => calculateMilitarySeparateIncomeTax(
         params, 'ferias', grossCents, 0, context.dependentsCents,
         { zeroUpToExemptIncome: rule.zero_tax_up_to_exempt_income, alimonyDeductionCents });
     const plan = context.alimony && isAlimonyIncluded(context.alimony, ALIMONY_EXTRA.vacation, true) ? context.alimony : undefined;
-    const solved = plan && solveAlimony(plan, taxWith, taxCents =>
+    const monthlyTax = plan?.vacationReducesMonthlyTax === true;
+    const solved = plan && solveAlimony(plan, monthlyTax ? () => taxWith(0) : taxWith, taxCents =>
         alimonyShare(plan, grossCents - (isAlimonyIncluded(plan, ALIMONY_DEDUCTION.medical, false) ? medicalCents : 0) - (isAlimonyIncluded(plan, ALIMONY_DEDUCTION.incomeTax, true) ? taxCents : 0)));
     const tax = solved?.tax ?? taxWith(0);
     const alimonyCents = solved?.alimonyCents ?? 0;
@@ -83,16 +85,20 @@ export function calculateMilitaryVacation(input: MilitaryVacationInput, context:
             ...(tax.taxCents > 0 ? [{ label: 'IRRF das férias', debit: centsToCurrency(tax.taxCents) }] : []),
             ...(alimonyCents > 0 ? [{ label: `${plan!.label} sobre as férias`, debit: centsToCurrency(alimonyCents) }] : []),
         ],
-        ...(alimonyCents > 0 ? { alimonyAmount: centsToCurrency(alimonyCents) } : {}),
+        ...(alimonyCents > 0 ? { alimonyAmount: centsToCurrency(alimonyCents), ...(monthlyTax ? { alimonyReducesMonthlyTax: true } : {}) } : {}),
         notes: [
             'O imposto é calculado à parte. O terço não entra no 13º.',
+            ...(rule.pension_checked ? ['Sem previdência: a LC nº 1.013/2007 só inclui o 13º (art. 9º) e exclui vantagem não incorporável (art. 7º, § 1º, item 8).'] : []),
+            ...(monthlyTax && alimonyCents > 0 && plan!.hasTitle ? ['A pensão sobre o terço reduz o IRRF do mês, como no demonstrativo conferido.'] : []),
             'Os dias são os informados: a simulação não confere o direito nem o fracionamento das férias.',
         ],
         pending: [
-            ...(rule.pension_exclusion_source
+            ...(rule.pension_checked ? [] : rule.pension_exclusion_source
                 ? [`${config.label}: sem previdência, porque a LC nº 1.013/2007 só inclui o 13º (art. 9º) e exclui vantagem não incorporável (art. 7º, § 1º, item 8). Falta conferir em holerite (P-06).`]
                 : [`${config.label}: calculado sem previdência${context.medicalOn ? ' e sem CBPM' : ''}, porque o desconto não está confirmado (P-06). O líquido pode ser menor.`]),
             ...(withMedical ? [`${config.label}: CBPM descontada pelo Decreto nº 29.439/1988, art. 8º. Falta conferir em holerite (P-06).`]
+                : medicalRule && rule.medical_default_included === false
+                    ? [`${config.label}: sem CBPM, como em um demonstrativo de 10/2026. O Decreto nº 29.439/1988, art. 8º, prevê o desconto, que pode vir em outra folha (P-06). Para descontar, use Personalizar cálculo.`]
                 : medicalRule ? [`${config.label}: a CBPM foi retirada em Personalizar cálculo. O Decreto nº 29.439/1988, art. 8º, prevê o desconto. O líquido pode ser menor.`] : []),
             ...(month.representationCents > 0 && input.representationKept === undefined
                 ? [`${config.label}: a representação não incorporada ficou fora. Informe se ela continua sendo paga nas férias.`] : []),

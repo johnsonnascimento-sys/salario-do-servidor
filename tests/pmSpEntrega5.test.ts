@@ -16,6 +16,8 @@ const LIMIT_CENTS = 3630153;
 
 const buildConfig = (enabled: boolean, patch: (config: any) => void = () => undefined): CourtConfig => {
     const config: any = militaryEffectiveConfig(read);
+    // Os cenários do documento v3.3 arredondam os centavos.
+    delete config.military_payroll_rules.cents_truncation;
     config.abate_teto_activation = { versions: config.abate_teto_activation.versions.map((item: any) => ({ ...item, enabled })) };
     patch(config);
     return mapEffectiveConfigToCourtConfig(config);
@@ -201,6 +203,8 @@ test('13º e férias: limitados à parte quando o abate vale, com aviso nos dois
 
 test('configuração: abate desligado, 2026 encerrado e 2027 marcado a conferir', () => {
     const config: any = militaryEffectiveConfig(read);
+    // Os cenários do documento v3.3 arredondam os centavos.
+    delete config.military_payroll_rules.cents_truncation;
     assert.deepEqual(config.abate_teto_activation.versions.map((item: any) => item.enabled), [false]);
     validateDeclarativePayrollConfig('constitutional_ceiling_subcap', config.constitutional_ceiling_subcap);
     const versions = config.constitutional_ceiling_subcap.versions;

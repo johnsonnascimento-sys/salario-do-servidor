@@ -1,10 +1,21 @@
+## PMESP: ajustes conferidos em demonstrativo de 10/2026 — 25/12/2026
+
+- **Sexta-parte (`P-01`, encerrada):** inclui a insalubridade, como a folha paga. LC nº 731/1993, art. 3º, III. O cálculo já era assim; sai a ressalva da tela.
+- **CBPM no terço de férias (`P-06`):** começa sem o desconto, porque o demonstrativo não o traz. O Decreto nº 29.439/1988, art. 8º, prevê 2%: a folha avisa e `Personalizar cálculo` permite incluir. Previdência no terço: ausência confirmada.
+- **Pensão por percentual:** a base começa depois de previdência e CBPM, sem descontar o IRRF. A parte sobre as férias passa a reduzir o IRRF do mês. Lei nº 9.250/1995, art. 4º, II. Vale para quem não escolheu a composição.
+- **Centavos:** quinquênio, sexta-parte, CBPM e pensão por percentual são truncados, como nos demonstrativos de 01 e 10/2026. Diferença de até dois centavos nos demais cálculos.
+- **Competências:** desde 07/2025.
+- **Conferência:** o líquido de 10/2026 difere do pago em R$ 0,01, por causa do IRRF (conta exata de R$ 314,825). 1.500 folhas recalculadas fora do motor, sem divergência.
+- **Holerites salvos:** reabrem com os valores gravados; se recalculados, usam as regras novas. Outros órgãos não mudam. `abate_teto_activation` continua desligada.
+- **Migração:** `20261225070000_pmesp_payslip_2026_10_adjustments.sql`, a aplicar em produção antes da publicação do código.
+
 ## PMESP: sigla e endereço do simulador — 25/12/2026
 
 - **Sigla:** o nome curto da Polícia Militar do Estado de São Paulo passa de PM-SP para PMESP, porque a sigla anterior se confunde com a da Prefeitura de São Paulo (PMSP).
 - **Endereço:** o simulador passa a `/simulador/pmesp`. O link antigo `/simulador/pm-sp` redireciona, com os parâmetros da URL.
 - **Normas e vigências:** os vínculos do órgão passam ao escopo `pmesp`, aceito também na gravação pelo painel.
 - **Sem mudança:** nenhum valor ou regra de cálculo. Arquivos internos (testes, scripts, migrações antigas e a pasta `src/docs/pm-sp/`) mantêm o nome.
-- **Migração:** `20261225060000_rename_pm_sp_to_pmesp.sql`, a aplicar em produção junto com a publicação do código.
+- **Migração:** `20261225060000_rename_pm_sp_to_pmesp.sql`, aplicada em produção em 25/12/2026, antes da publicação do código.
 
 ## PMESP: substituição, ajuda de custo e licença-prêmio em dinheiro — 25/12/2026
 

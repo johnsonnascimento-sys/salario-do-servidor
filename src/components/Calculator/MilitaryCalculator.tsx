@@ -243,7 +243,7 @@ export const MilitaryCalculator: React.FC<MilitaryCalculatorProps> = (props: Mil
                             )}
                             {(isResult || step === MILITARY_STEP.competence) && (
                                 <p className={warningClass}>
-                                    Versão beta, ainda sem conferência com holerite real. Alíquota da previdência, base de incidência e valor da insalubridade estão a conferir.
+                                    Versão beta, conferida só com dois demonstrativos reais de Cabo (01 e 10/2026). Em outras situações, compare com o seu holerite.
                                 </p>
                             )}
                             {isResult && (
