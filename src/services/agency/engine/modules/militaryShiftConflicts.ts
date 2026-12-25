@@ -8,8 +8,10 @@ export interface ShiftConflictCheckInput {
     travelDailiesCount?: number;
     /** Meses (AAAA-MM) cujos turnos discriminam os totais desta folha. */
     competences?: string[];
-    /** Mês do serviço da diária de alimentação, quando não é o da folha. */
+    /** Mês do serviço da diária de alimentação. */
     mealCompetence?: string;
+    /** Mês do serviço da DEJEM, só quando a pessoa o informou. */
+    dutyCompetence?: string;
 }
 
 /**
@@ -96,8 +98,11 @@ export function validateMilitaryShiftConflicts(input: ShiftConflictCheckInput): 
     const travelRecords = counted.filter(item => item.kind === 'diaria_viagem').length;
     const travelCount = input.travelDailiesCount ?? 0;
 
+    // DEJEM e alimentação de meses diferentes não caem no mesmo turno.
+    const dutyMealApart = Boolean(input.dutyCompetence && input.mealCompetence && input.dutyCompetence !== input.mealCompetence);
     const hasAggregateOverlapRisk =
-        (input.dutyShifts > 0 || travelCount > 0) && (input.mealTotalShifts > 0 || input.foodAllowanceDays > 0);
+        (input.dutyShifts > 0 && (input.foodAllowanceDays > 0 || (input.mealTotalShifts > 0 && !dutyMealApart)))
+        || (travelCount > 0 && (input.mealTotalShifts > 0 || input.foodAllowanceDays > 0));
     const missingDejemRecords = input.dutyShifts > dejemRecords;
     const missingTravelRecords = travelCount > travelRecords;
     const missingBenefitRecords =

@@ -37,7 +37,7 @@ Fonte: Lei nº 9.250/1995, art. 4º, II, e § 2º. Regra `alimony` da configura�
 - Com decisão judicial, acordo homologado ou escritura pública, o valor entra nas deduções legais do IRRF mensal, com e sem DEJEM. Se o desconto simplificado for maior, ele continua aplicado.
 - Sem título, é só desconto. Sem resposta, não reduz o imposto e o líquido fica não definitivo.
 - Não muda SPPREV, CBPM nem teto. No 13º e nas férias, a pensão não é calculada; a folha avisa.
-- Pensão lançada como desconto avulso em holerite antigo continua sem reduzir o imposto.
+- Pensão lançada como desconto avulso em holerite antigo continua sem reduzir o imposto. Com os dois lançamentos, a folha avisa que o valor pode estar em dobro.
 
 ## Tempo de serviço
 
@@ -94,9 +94,9 @@ Fontes: LC nº 1.227/2013, arts. 1º a 4º (art. 3º com a redação da Lei nº 
 
 **Unidades fiscais por data:** UFESP e UBV são versionadas separadamente (`militaryFiscalUnits.ts`). UBV = R$ 126,71 desde `07/2025`; UFESP 2026 = R$ 38,42 ; UFESP de `07–12/2025` = R$ 37,02 com `pending_check: true`; UFESP 2027 = R$ 40,07 com `pending_check: true` (Pendência `P-07`). Ausência de versão e sobreposição de vigências são recusadas.
 
-**Mês do serviço na alimentação:** simulação nova supõe o mês anterior ao da folha (`anterior`) e o acompanha quando a competência muda; a pessoa pode escolher outro. Holerite salvo sem o campo mantém o mês da folha. O Decreto nº 64.744/2020, art. 2º, usa a UFESP sem dizer de qual mês: o critério vem de um demonstrativo de 01/2026, com serviço em 12/2025. Mês posterior ao da folha é recusado. O valor só muda na virada do ano.
+**Mês do serviço na alimentação:** simulação nova supõe o mês anterior ao da folha (`anterior`) e o acompanha quando a competência muda; a pessoa pode escolher outro. Holerite salvo sem o campo mantém o mês da folha. O Decreto nº 64.744/2020, art. 2º, usa a UFESP sem dizer de qual mês: o critério vem de um demonstrativo de 01/2026, com serviço em 12/2025. Mês posterior ao da folha é recusado. O valor só muda na virada do ano; quando muda, o líquido fica não definitivo e a folha mostra o valor pelo mês da folha.
 
-**Conflitos por turno:** `militaryShiftConflicts.ts` cruza identificador, data e turno: turno de DEJEM não gera auxílio-alimentação nem diária de alimentação naquele turno; serviços distintos no mesmo mês são permitidos; totais agregados sem discriminação sinalizam `requires_discrimination`. As diárias de alimentação são conferidas pelo mês do serviço.
+**Conflitos por turno:** `militaryShiftConflicts.ts` cruza identificador, data e turno: turno de DEJEM não gera auxílio-alimentação nem diária de alimentação naquele turno; serviços distintos no mesmo mês são permitidos; totais agregados sem discriminação sinalizam `requires_discrimination`. As diárias de alimentação são conferidas pelo mês do serviço; se a DEJEM tem outro mês de serviço informado, não há sobreposição entre as duas.
 
 **IRRF incremental da DEJEM:** o acréscimo de IRRF (ex.: +R$ 1.024,12 no Soldado 5a com 10 turnos em 12/2026, elevando o IRRF de R$ 390,74 para R$ 1.414,86 e gerando ganho líquido incremental de R$ 2.049,48) já integra o único desconto `IRRF` mensal — sem segundo desconto. A memória e o cartão exibem o efeito sobre o redutor da Lei nº 15.270/2025 e a controvérsia (PUIL 022 / ADI 7436 / rejulgamento TJSP de 09/09/2026).
 

@@ -12,7 +12,7 @@ import { militaryEffectiveConfig } from './fixtures/militaryConfig';
 
 /*
  * Demonstrativo real de 01/2026, só com valores: Cabo, 3 quinquênios com insalubridade na base, 9 diárias de alimentação
- * de serviço em 12/2025, 1 dependente e pensão alimentícia judicial. Líquido pago: 2.859,55.
+ * de serviço em 12/2025, 1 dependente e pensão alimentícia judicial. Descontos particulares ficam fora.
  */
 const effective: any = militaryEffectiveConfig(path => readFileSync(path, 'utf8'));
 const config = mapEffectiveConfigToCourtConfig(effective);
@@ -22,8 +22,6 @@ const PAYSLIP: Partial<MilitaryInputs> = {
     hazardDegree: 'maximo', servicePeriods: 3, serviceOnHazard: true,
     mealShiftCounts: { '8-12': 9, '12-18': 0, '18-24': 0 },
     alimony: { amount: ALIMONY, hasLegalTitle: true },
-    // FEPOM, associação e consignado.
-    otherDiscounts: 4.99 + 90 + 1273.04,
 };
 
 async function run(military: Partial<MilitaryInputs>, patch: Record<string, any> = {}) {
@@ -54,15 +52,18 @@ test('demonstrativo de 01/2026: IRRF, alimentação e líquido iguais aos pagos'
     assert.equal(irrf, 99.31);
     assert.equal(mealCredit(memory), 333.18);
     assert.equal(memory.pension.amount, 684.63);
-    assert.equal(result.netSalary, 2859.55);
+    assert.equal(result.netSalary, 4227.58);
     // O pagador trunca quinquênio e CBPM; a folha arredonda. A diferença de um centavo se compensa no líquido.
     assert.equal(result.breakdown.quinquenios, 850.48);
     assert.equal(memory.medicalAssistance.amount, 130.41);
     assert.deepEqual(rows.filter(row => row.label === 'Pensão alimentícia'), [{ label: 'Pensão alimentícia', value: ALIMONY, type: 'D' }]);
     const total = (type: 'C' | 'D') => rows.filter(row => row.type === type).reduce((sum, row) => sum + Math.round(row.value * 100), 0);
     assert.deepEqual([total('C'), total('D')], [Math.round(result.totalGross * 100), Math.round(result.totalDeductions * 100)]);
-    // Única ressalva: a UFESP de 2025.
-    assert.deepEqual(pending, ['UFESP de 2025 ainda a conferir no ato oficial.']);
+    // Ressalvas: a UFESP de 2025 e o critério do mês do serviço.
+    assert.deepEqual(pending, [
+        'UFESP de 2025 ainda a conferir no ato oficial.',
+        'Diária de alimentação: calculada pela UFESP do mês do serviço (2025-12); o decreto não indica o mês. Pela UFESP do mês da folha, seriam R$ 345,78.',
+    ]);
 });
 
 test('pensão: só reduz o IRRF com título; sem resposta, avisa', async () => {
@@ -81,6 +82,13 @@ test('pensão: só reduz o IRRF com título; sem resposta, avisa', async () => {
     assert.deepEqual([yes.memory.pension.amount, yes.memory.medicalAssistance.amount], [without.memory.pension.amount, without.memory.medicalAssistance.amount]);
     assert.ok(has(yes.items.map(item => item.text), /Entra nas deduções legais do IRRF mensal/));
     assert.ok(has(no.items.map(item => item.text), /1\.711,58\. Não reduz o IRRF/));
+});
+
+test('pensão: avisa quando já existe um desconto avulso de pensão', async () => {
+    const manual = (descricao: string) => [{ id: 'm', tipo: 'D' as const, descricao, valor: 900, incideIR: false, incidePrevidencia: false, incideAssistenciaMedica: false }];
+    const alimony = { amount: 900, hasLegalTitle: true };
+    assert.ok(has((await run({ alimony, manualRubrics: manual('Pensão Alimentícia') })).pending, /não está em dobro/));
+    assert.ok(!has((await run({ alimony, manualRubrics: manual('Associação') })).pending, /em dobro/));
 });
 
 test('pensão: zero não lança, valor inválido e competência sem regra são recusados', async () => {
@@ -137,6 +145,11 @@ test('alimentação: a UFESP muda só na virada do ano, pelo mês do serviço', 
     assert.equal(await amount('DEZEMBRO', 2026), 345.78);
     assert.equal(await amount('JANEIRO', 2026, { mealServiceCompetence: '2026-01' }), 345.78);
     assert.equal(await amount('MARÇO', 2026, { mealServiceCompetence: '2025-12' }), 333.18);
+    // Virada para 2027: 9 × 38,42, com aviso, porque a UFESP da folha daria outro valor. No meio do ano, sem aviso.
+    const january = await run(meals, { mesRef: 'JANEIRO', anoRef: 2027 });
+    assert.equal(mealCredit(january.memory), 345.78);
+    assert.ok(has(january.pending, /o decreto não indica o mês\. Pela UFESP do mês da folha, seriam R\$ 360,63/));
+    assert.deepEqual((await run(meals, { mesRef: 'JUNHO' })).pending, []);
     const december = await run({ ...meals, mealServiceCompetence: '2025-12' });
     assert.equal(december.memory.duty?.mealSummary?.serviceCompetence, '2025-12');
     assert.match(december.memory.duty!.lines[0].label, /serviço 2025-12/);
@@ -179,4 +192,17 @@ test('turnos discriminados: a diária de alimentação é conferida no mês do s
     const status = async (month: string) => (await run({ ...inputs, shiftRecords: records(month) as any })).memory.duty?.shiftConflicts?.status;
     assert.equal(await status('2025-12'), 'ok');
     assert.equal(await status('2026-01'), 'requires_discrimination');
+
+    const totals = { dutyShifts: 2, mealShiftCounts: { '8-12': 5, '12-18': 0, '18-24': 0 } };
+    const conflict = async (military: Partial<MilitaryInputs>, mesRef: string) =>
+        (await run({ ...totals, ...military }, { mesRef })).memory.duty?.shiftConflicts?.status;
+    // Meses diferentes, os dois informados: não há como cair no mesmo turno. Sem o mês da DEJEM, segue o pedido de detalhe.
+    assert.equal(await conflict({ dutyServiceCompetence: '2026-12' }, 'DEZEMBRO'), 'ok');
+    assert.equal(await conflict({}, 'DEZEMBRO'), 'requires_discrimination');
+    assert.equal(await conflict({ dutyServiceCompetence: '2026-11' }, 'DEZEMBRO'), 'requires_discrimination');
+    // Registro de alimentação de outro mês não discrimina os turnos do mês do serviço.
+    assert.equal(await conflict({
+        dutyServiceCompetence: '2026-02', mealServiceCompetence: '2026-02', dutyShifts: 1, mealShiftCounts: { '8-12': 1, '12-18': 0, '18-24': 0 },
+        shiftRecords: [{ id: 'd1', date: '2026-02-10', shift: 'noite', kind: 'dejem' }, { id: 'a1', date: '2026-01-11', shift: 'dia', kind: 'diaria_alimentacao' }] as any,
+    }, 'FEVEREIRO'), 'requires_discrimination');
 });

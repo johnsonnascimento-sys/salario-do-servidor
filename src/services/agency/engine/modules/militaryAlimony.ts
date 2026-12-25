@@ -18,7 +18,7 @@ export function calculateMilitaryAlimony(
     input: MilitaryAlimonyInput | undefined,
     rules: MilitaryPayrollRules,
     competence: string,
-    separatePays: { thirteenth: boolean; vacation: boolean },
+    context: { thirteenth: boolean; vacation: boolean; manualDiscounts?: string[] },
 ): MilitaryAlimonyResult | undefined {
     if (!input) return undefined;
     const label = rules.alimony?.label ?? 'Pensão alimentícia';
@@ -32,8 +32,10 @@ export function calculateMilitaryAlimony(
         ...(input.hasLegalTitle === undefined
             ? [`${label}: informe se há decisão judicial, acordo homologado ou escritura pública. Sem a resposta, o valor não reduz o IRRF.`]
             : []),
-        ...(separatePays.thirteenth ? [`${label}: a parte sobre o 13º não foi calculada.`] : []),
-        ...(separatePays.vacation ? [`${label}: a parte sobre o terço de férias não foi calculada.`] : []),
+        ...(context.thirteenth ? [`${label}: a parte sobre o 13º não foi calculada.`] : []),
+        ...(context.vacation ? [`${label}: a parte sobre o terço de férias não foi calculada.`] : []),
+        ...(context.manualDiscounts?.some(name => /pens[aã]o\s+aliment/i.test(name))
+            ? [`${label}: há também um desconto avulso de pensão. Confira se o valor não está em dobro.`] : []),
     ];
     return {
         amountCents,

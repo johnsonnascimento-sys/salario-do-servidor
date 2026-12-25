@@ -3,7 +3,7 @@ import type {
     MilitaryMealShiftCode,
     MilitaryPayrollRules,
 } from '../../../../types/militaryPayroll';
-import { validCompetence } from '../../../config/monthlyRule';
+import { resolveMonth, validCompetence } from '../../../config/monthlyRule';
 import { centsToCurrency, mulDecimal, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
 import type { IAgencyCalculationParams } from '../types';
 import { calculateDelegatedActivity, normalizeDelegatedAgreements } from './militaryDelegatedActivity';
@@ -299,7 +299,17 @@ export function calculateMilitaryExtraDuty(
             credit: centsToCurrency(totalMealCents),
             benefit: true,
         });
-        duty.notes.push(`${config.label}: calculada pela UFESP do mês do serviço (${mealServiceCompetence}). O decreto não indica o mês da UFESP.`);
+        // O critério do mês do serviço não está no decreto: quando ele muda o valor, o líquido não é definitivo.
+        const paymentUnit = resolveMonth(rules.reference_unit?.versions, competence);
+        const criterion = `${config.label}: calculada pela UFESP do mês do serviço (${mealServiceCompetence}); o decreto não indica o mês.`;
+        if (mealServiceCompetence === competence || paymentUnit?.value === ufesp.value) {
+            duty.notes.push(criterion);
+        } else {
+            const paymentAmount = paymentUnit && centsToCurrency(roundHalfUpToCents(mulDecimal(totalUnits, paymentUnit.value)));
+            const message = `${criterion}${paymentAmount !== undefined ? ` Pela UFESP do mês da folha, seriam R$ ${paymentAmount.toFixed(2).replace('.', ',')}.` : ''}`;
+            duty.notes.push(message);
+            addPending(duty, message);
+        }
         addSource(duty, config.label, rule.source);
     }
 
@@ -312,7 +322,8 @@ export function calculateMilitaryExtraDuty(
         foodAllowanceDays,
         travelDailiesCount,
         competences: [competence, params.militaryDutyServiceCompetence ?? competence],
-        ...(mealServiceCompetence !== competence ? { mealCompetence: mealServiceCompetence } : {}),
+        mealCompetence: mealServiceCompetence,
+        dutyCompetence: params.militaryDutyServiceCompetence,
     });
     duty.shiftConflicts = conflictCheck;
     for (const msg of conflictCheck.messages) {

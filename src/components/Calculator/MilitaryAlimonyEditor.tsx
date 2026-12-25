@@ -30,12 +30,12 @@ export const MilitaryAlimonyEditor: React.FC<Props> = ({ inputs, onChange }) => 
                     } })}
                 >
                     <option value="">Selecione</option>
-                    <option value="sim">Sim, reduz o IRRF</option>
-                    <option value="nao">Não, é só desconto</option>
+                    <option value="sim">Sim</option>
+                    <option value="nao">Não</option>
                 </select>
             </Field>
             <p className="text-body-xs text-neutral-600 dark:text-neutral-400">
-                Informe só a pensão da folha mensal. A parte do 13º e das férias não é calculada.
+                Só com o “Sim” o valor entra nas deduções do IRRF. Informe só a pensão da folha mensal. A parte do 13º e das férias não é calculada.
             </p>
         </div>
     );

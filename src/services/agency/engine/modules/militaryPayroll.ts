@@ -183,6 +183,7 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
     });
     const alimony = calculateMilitaryAlimony(params.militaryAlimony, rules, competence, {
         thirteenth: Boolean(extraInputs.thirteenth), vacation: Boolean(extraInputs.vacation),
+        manualDiscounts: manualDebitParcels.map(parcel => parcel.label),
     });
     const alimonyCents = alimony?.amountCents ?? 0;
     const monthlyTaxOptions = { alimonyDeductionCents: alimony?.deductibleCents };

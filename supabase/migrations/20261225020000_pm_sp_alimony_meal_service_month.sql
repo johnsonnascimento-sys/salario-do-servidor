@@ -1,7 +1,7 @@
 -- PM-SP: pensão alimentícia no IRRF mensal e UFESP do mês do serviço na diária de alimentação.
 -- Pensão: Lei nº 9.250/1995, art. 4º, II (deduz só com decisão judicial, acordo homologado ou escritura pública).
 -- UFESP de 07/2025 a 12/2025: R$ 37,02, a conferir. O texto do Comunicado DICAR nº 88/2024 não foi lido;
--- o valor concilia a diária de alimentação de um demonstrativo real de 01/2026, com serviço em 12/2025.
+-- o valor concilia a diária de alimentação de um demonstrativo de 01/2026, com serviço em 12/2025.
 -- NÃO altera abate_teto_activation. Reaplicar não duplica versões nem vínculos. Aplicar antes de publicar o código.
 
 BEGIN;
@@ -59,6 +59,7 @@ SET document = jsonb_set(document, '{applications}', (
 WHERE EXISTS (
   SELECT 1 FROM jsonb_array_elements(document->'applications') AS item
   WHERE item->>'id' = '6527071d-2a3c-56d7-a8ec-4a0f1c8adca8' AND coalesce(item->>'evidence', '') = ''
+    AND item->>'impact' = 'Verba não incorporável.'
 );
 
 INSERT INTO public.normative_acts (document)
@@ -79,6 +80,7 @@ SELECT $json${
 WHERE NOT EXISTS (
   SELECT 1 FROM public.normative_acts
   WHERE document->'applications' @> '[{"id":"38abd5b2-5dc9-5860-90dc-5c2dc687e449"}]'::jsonb
-);
+)
+ON CONFLICT DO NOTHING;
 
 COMMIT;
