@@ -81,6 +81,8 @@ export function buildMilitaryPayslipRows(state: CalculatorState, rules: Military
             ? [[rules.travel_dailies?.label ?? 'Diárias de Viagem Nacional', e3.travelDailies.totalAmount] as [string, number]]
             : []),
     ];
+    const activeCredits = Object.values(memory.activeCredits ?? {}).flatMap(credit =>
+        (credit?.items ?? []).map((item): [string, number | undefined] => [item.label, item.amount]));
     const credits: [string, number | undefined][] = [
         [`${state.remunerationModel?.baseLabel ?? 'Padrão'} (${rankLabel})`, state.vencimento],
         [state.remunerationModel?.gratificationLabel ?? '', state.gaj],
@@ -89,6 +91,7 @@ export function buildMilitaryPayslipRows(state: CalculatorState, rules: Military
         [memory.serviceTime?.label ?? '', memory.serviceTime?.amount],
         [memory.serviceTime?.sixthLabel ?? '', memory.serviceTime?.sixthAmount],
         ...entrega3Credits,
+        ...activeCredits,
         ...extras.map((line): [string, number | undefined] => [line.label, line.credit]),
         ...(memory.duty?.lines ?? []).map((line): [string, number | undefined] => [line.label, line.credit]),
         ...manualCredits,
@@ -233,6 +236,11 @@ export function buildMilitaryMemoryItems(state: Partial<CalculatorState>): Milit
         ...(serviceTime ? [item(serviceTime.label, `${serviceTime.periods} × ${formatRate(serviceTime.rate)} sobre ${formatCurrency(serviceTime.base)}.`, serviceTime.source)] : []),
         ...(serviceTime && serviceTime.sixthAmount > 0 ? [item(serviceTime.sixthLabel, sixthText, serviceTime.source)] : []),
         ...entrega3Items,
+        ...Object.values(memory.activeCredits ?? {}).flatMap(credit => credit?.items.length ? [{
+            label: credit.label,
+            text: credit.items.map(entry => `${entry.label}: ${formatCurrency(entry.amount)}. ${entry.notes.join(' ')}`).join(' '),
+            sources: credit.sources.map(({ label, source }) => ({ label, url: source })),
+        }] : []),
         ...extraItem(extras.thirteenth, memory.thirteenth ? thirteenthDetails(memory.thirteenth) : ''),
         ...extraItem(extras.vacation, memory.vacation ? vacationDetails(memory.vacation) : ''),
         ...(duty ? [{ label: 'Extras do mês', text: duty.notes.join(' '), sources: duty.sources.map(({ label, source }) => ({ label, url: source })) }] : []),

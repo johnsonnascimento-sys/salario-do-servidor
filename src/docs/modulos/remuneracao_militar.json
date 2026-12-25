@@ -9,6 +9,7 @@
       "src/components/Calculator/MilitaryBasicSection.tsx",
       "src/components/Calculator/MilitaryBenefitsSection.tsx",
       "src/components/Calculator/MilitaryDutyEditors.tsx",
+      "src/components/Calculator/MilitaryActiveCreditEditors.tsx",
       "src/components/Calculator/MilitaryAlimonyEditor.tsx",
       "src/components/Calculator/alimony/AlimonyModeFields.tsx",
       "src/components/Calculator/alimony/AlimonyTitleField.tsx",
@@ -34,6 +35,10 @@
     "files": [
       "src/services/agency/engine/modules/militaryPayroll.ts",
       "src/services/agency/engine/modules/militaryDejemImpact.ts",
+      "src/services/agency/engine/modules/militaryActiveCredits.ts",
+      "src/services/agency/engine/modules/militarySubstitution.ts",
+      "src/services/agency/engine/modules/militaryRelocation.ts",
+      "src/services/agency/engine/modules/militaryLeaveCash.ts",
       "src/services/agency/engine/modules/militaryServiceTime.ts",
       "src/services/agency/engine/modules/militaryIncomeTax.ts",
       "src/services/agency/engine/modules/militaryAlimony.ts",
@@ -87,10 +92,11 @@
       "supabase/migrations/20261225010500_pm_sp_entrega5_normative_acts.sql",
       "supabase/migrations/20261225020000_pm_sp_alimony_meal_service_month.sql",
       "supabase/migrations/20261225030000_pm_sp_ufesp_official_acts.sql",
-      "supabase/migrations/20261225040000_pm_sp_fase2_contributions_and_representation.sql"
+      "supabase/migrations/20261225040000_pm_sp_fase2_contributions_and_representation.sql",
+      "supabase/migrations/20261225050000_pm_sp_fase3_active_credits.sql"
     ]
   },
-  "state": ["src/hooks/useCalculator.ts", "src/services/agency/adapters/militaryStateToParams.ts", "src/services/agency/adapters/stateToParams.ts", "src/components/Calculator/militarySections.ts", "src/services/agency/engine/types.ts", "src/types/militaryCeiling.ts", "src/types/militaryAlimony.ts", "src/components/Calculator/alimony/useAlimonyEditor.ts", "src/components/Calculator/alimony/alimonyStyles.ts", "src/components/Calculator/alimony/militaryAlimonySummary.ts", "src/utils/militarySnapshot.ts"],
+  "state": ["src/hooks/useCalculator.ts", "src/services/agency/adapters/militaryStateToParams.ts", "src/services/agency/adapters/stateToParams.ts", "src/components/Calculator/militarySections.ts", "src/services/agency/engine/types.ts", "src/types/militaryCeiling.ts", "src/types/militaryAlimony.ts", "src/types/militaryActiveCredits.ts", "src/components/Calculator/alimony/useAlimonyEditor.ts", "src/components/Calculator/alimony/alimonyStyles.ts", "src/components/Calculator/alimony/militaryAlimonySummary.ts", "src/utils/militarySnapshot.ts"],
   "result": ["src/utils/militaryPayslip.ts", "src/utils/militaryCeilingMemory.ts", "src/components/Calculator/MilitaryCeilingCard.tsx", "src/utils/calculatorResultRows.ts", "src/services/exportService.ts", "src/utils/exportHeader.ts", "src/components/Calculator/MilitaryMemorySection.tsx"],
   "rule": "src/docs/regras/REMUNERACAO_MILITAR.md",
   "tests": [
@@ -105,6 +111,8 @@
     "tests/pmSpEntrega4.test.ts",
     "scripts/test-pm-sp-entrega4.mjs",
     "tests/pmSpFase2.test.ts",
+    "tests/pmSpFase3.test.ts",
+    "scripts/test-pm-sp-fase3.mjs",
     "tests/pmSpEntrega5.test.ts",
     "scripts/test-pm-sp-entrega5.mjs",
     "tests/pmSpHolerite.test.ts",

@@ -243,3 +243,12 @@ test('pensão por percentual: base escolhida, IRRF estável, 13º e férias', as
     assert.equal(changed.base, Math.round((sum(changed.credits) + 100 - sum(changed.deductions) - 50) * 100) / 100);
     await assert.rejects(run({ alimony: { ...percentage, percent: 101 } }), /percentual inválido/);
 });
+
+test('demonstrativo de 01/2026: a pensão de 30% desconta previdência e CBPM, e não o IRRF', async () => {
+    const { memory } = await run({
+        ...PAYSLIP, alimony: { amount: 0, mode: 'percentual', percent: 30, hasLegalTitle: true, included: { irrf: false, cbpm: true } },
+    });
+    // 6.520,33 − 684,63 − 130,41 = 5.705,29; × 30% = 1.711,587. O pagador trunca (1.711,58), e a folha arredonda.
+    assert.equal(memory.alimony!.composition!.base, 5705.29);
+    assert.equal(memory.alimony!.amount, 1711.59);
+});

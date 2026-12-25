@@ -73,11 +73,12 @@ A coluna **DOCX v3.3** preserva a classificação do documento externo. A coluna
 
 ## 2. Referências do escopo posterior (fora das Entregas 1–5)
 
-Registradas apenas para rastreabilidade; **não** devem ser implementadas neste ciclo:
+Substituição, ajuda de custo e licença-prêmio em dinheiro foram implementadas na Fase 3 (migração `20261225050000`, a aplicar em produção). As demais seguem registradas para as próximas entregas:
 
 - **Reserva e transição (`Q`):** LC nº 1.438/2026 (art. 1º, nova redação do art. 17 do DL nº 260/1970).
-- **Substituição remunerada (`X`):** Decreto nº 39.169/1994 (arts. 2º–7º; somente substituído ≥ Capitão PM).
-- **Ajuda de custo (`C`):** Decreto nº 39.168/1994 (arts. 1º–3º; faixas de 25%, 50%, 75% e 100%).
+- **Substituição remunerada (`X`):** Decreto nº 39.169/1994 (arts. 2º–7º; somente substituído ≥ Capitão PM). Lido na Alesp em 25/12/2026, com a retificação do art. 4º.
+- **Ajuda de custo (`C`):** Decreto nº 39.168/1994 (arts. 1º–4º; faixas de 25%, 50%, 75% e 100%). Lido na Alesp em 25/12/2026.
+- **Licença-prêmio em dinheiro:** LC nº 857/1999, arts. 4º-A e 4º-B; Decreto nº 52.031/2007, arts. 2º e 3º; Súmula 136 do STJ. Lidos em 25/12/2026, salvo a súmula, conferida só pelo enunciado.
 - **Abono de permanência (`K`, `AD`, `AN`):** Súmula 148/TJSP, PUIL 033/TJSP e Tema Repetitivo 1.233/STJ (servidores federais).
 - **Margem consignável (`AG`, `AO`):** Decretos nº 60.435/2014, 61.750/2015, 61.948/2016, 66.622/2022, 70.783/2026 e Resolução SFP nº 36/2022.
 - **Auxílio-reclusão (`AE`, `AI`):** Lei nº 452/1974 (art. 29) e Decreto nº 52.860/2008 (arts. 25–30) — critério de renda `NC` (bloqueado).

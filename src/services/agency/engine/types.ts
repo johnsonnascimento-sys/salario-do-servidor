@@ -16,13 +16,16 @@ import type {
     MilitaryExamBoardInput,
     MilitaryExamCommissionInput,
     MilitaryHazardDegree,
+    MilitaryLeaveCashInput,
     MilitaryManualRubric,
     MilitaryMealShiftCounts,
     MilitaryOrganicCompensationInput,
     MilitaryPayrollEventInput,
+    MilitaryRelocationInput,
     MilitaryRepresentationEntryInput,
     MilitaryResultsBonusInput,
     MilitaryShiftRecord,
+    MilitarySubstitutionInput,
     MilitaryTeachingClassInput,
     MilitaryThirteenthInput,
     MilitaryTravelDailyInput,
@@ -85,6 +88,9 @@ export interface IAgencyCalculationParams extends ICalculationParams {
     militaryExamCommissions?: MilitaryExamCommissionInput[];
     militaryResultsBonuses?: MilitaryResultsBonusInput[];
     militaryTravelDailies?: MilitaryTravelDailyInput[];
+    militarySubstitutions?: MilitarySubstitutionInput[];
+    militaryRelocations?: MilitaryRelocationInput[];
+    militaryLeaveCash?: MilitaryLeaveCashInput;
     occupationalPay?: OccupationalPayInput;
     occupationalPayEntries?: OccupationalPayEntry[];
     abateTetoVersion?: 1;

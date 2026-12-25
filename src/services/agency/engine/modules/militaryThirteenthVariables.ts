@@ -71,6 +71,7 @@ export function calculateThirteenthVariables(
     const { params, rules } = context;
     const { fixed } = month;
     const classes = month.competence === context.current.competence ? context.classes : undefined;
+    const substitution = month.competence === context.current.competence ? context.substitution : undefined;
     const { complete, servedMonths } = service;
     const twelfths = service.countedMonths.length;
     const proLaboreInPension = params.militaryProLaboreInPension ?? rules.pro_labore?.pension_contribution_default ?? true;
@@ -81,7 +82,7 @@ export function calculateThirteenthVariables(
         representacao: ['Representação não incorporada', month.representationCents, month.representationPensionCents],
         compensacao_organica: [rules.organic_compensation?.label ?? 'Compensação orgânica', month.organicCompensationCents, month.organicCompensationCents],
         aulas: ['Aulas em cursos da PM', classes?.amountCents ?? 0, classes?.pensionCents ?? 0],
-        substituicao: ['Diferença de substituição', 0, 0],
+        substituicao: ['Diferença de substituição', substitution?.cents ?? 0, substitution?.pensionCents ?? 0],
     };
     const defaultPension: Partial<Record<MilitaryThirteenthVariableCode, boolean>> = {
         pro_labore: proLaboreInPension, insalubridade: true, compensacao_organica: true, aulas: true,
@@ -97,17 +98,21 @@ export function calculateThirteenthVariables(
     for (const code of CODES) {
         const [label, folhaCents, folhaPensionCents] = parcels[code];
         const entries = (input.variables ?? []).filter(entry => entry.code === code);
-        const referenceCents = code === 'substituicao'
+        const informedReference = code === 'substituicao'
             ? roundHalfUpToCents(entries.reduce((total, entry) => addDecimal(total, Math.max(0, Number(entry.referenceAmount) || 0)), dec(0)))
-            : folhaCents;
+            : 0;
+        // O valor informado prevalece sobre o da folha.
+        const referenceCents = informedReference || folhaCents;
         if (!entries.length && referenceCents === 0) continue;
 
         const estimated = entries.length === 0;
+        // Substituição é eventual: sem histórico, só o mês de referência conta.
+        const estimatedMonths = code === 'substituicao' ? 1 : twelfths;
         const { quantity, total } = estimated
             // Sem histórico, os demais meses com direito repetem o mês de referência.
             ? {
-                quantity: code === 'aulas' ? (classes?.hours ?? 0) * twelfths : twelfths,
-                total: mulDecimal(divDecimal(referenceCents, 100), twelfths),
+                quantity: code === 'aulas' ? (classes?.hours ?? 0) * twelfths : estimatedMonths,
+                total: mulDecimal(divDecimal(referenceCents, 100), estimatedMonths),
             }
             : annualTotal(code, label, entries, referenceCents, servedMonths, classRate);
         const average = divDecimal(total, MONTHS_IN_YEAR);
@@ -134,7 +139,9 @@ export function calculateThirteenthVariables(
             result.pending.push(`13º, ${label}: a previdência não foi descontada desta parcela. Informe se ela contribui.`);
         }
         if (estimated) {
-            result.pending.push(`13º, ${label}: sem o total do ano, a média supõe todos os meses iguais ao de referência. Informe ${code === 'aulas' ? 'as horas-aula' : 'os meses recebidos'} para fechar o valor.`);
+            result.pending.push(code === 'substituicao'
+                ? `13º, ${label}: sem o total do ano, a média considera só este mês. Informe os meses recebidos para fechar o valor.`
+                : `13º, ${label}: sem o total do ano, a média supõe todos os meses iguais ao de referência. Informe ${code === 'aulas' ? 'as horas-aula' : 'os meses recebidos'} para fechar o valor.`);
         }
         result.totalCents += appliedCents;
         result.pensionCents += roundHalfUpToCents(mulDecimal(divDecimal(appliedCents, 100), pensionShare));

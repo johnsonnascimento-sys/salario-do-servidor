@@ -121,6 +121,21 @@ Fontes: LC nº 1.227/2013, arts. 1º a 4º (art. 3º com a redação da Lei nº 
 - **3D · Bonificação por Resultados — BR (`militaryResultsBonus.ts`):** LC nº 1.245/2014; Decreto nº 70.482/2026 (`exercício 2025`); PUIL 015/TJSP. Cotas de `20/120 UBVs` ou `30/180 UBVs` (sem somar tetos), participação mínima de `2/3` (exceção: licença-saúde policial), exclusões de vantagem de mesma natureza (LC nº 1.245/2014, art. 10, I; sem resposta, a folha avisa), formação inicial e assessoria com gratificação específica (GRI isolada não prova lotação). Tributável no IRRF, sem SPPREV/reflexos; CBPM e teto mantidos como `NC`.
 - **3E · Diárias de Viagem Nacional (`militaryTravelDailies.ts`):** Decreto nº 48.292/2003. `9 UFESPs` (Coronel a Aspirante) e `7 UFESPs` (Subtenente a Aluno-Oficial 1º CFO), sinalizando `[P]` para novas denominações/Aluno-Soldado. Faixas de destino (`100%/80%/70%/50%` exigindo população ≥ 200 mil e distância ≥ 70 km, ou `0%`), `+25%` apoio ao Governador/Vice, frações de pernoite/sem pernoite/regresso, zeramento legal, agregação mensal (`> 50%` exige autorização prévia, `> 100%` bloqueado), teto de `30` diárias antecipadas e integração ao controle de conflitos por turno (`militaryShiftConflicts.ts`).
 
+## Verbas da ativa (Fase 3)
+
+Regras em `military_payroll_rules`: `substitution`, `relocation_allowance` e `leave_cash`. Orquestração em `militaryActiveCredits.ts`. Sem a regra cadastrada, o cartão não aparece e o motor recusa o valor. Quem não tem direito vê R$ 0,00 com o motivo.
+
+| Verba | Cálculo | IRRF | SPPREV | CBPM | Teto |
+| --- | --- | --- | --- | --- | --- |
+| Substituição (Decreto nº 39.169/1994) | Remuneração do posto substituído menos a própria e o já incorporado, ÷ 30 × dias. Só Capitão ou superior | Sim | Não, com opção | Sim | Sim |
+| Ajuda de custo (Decreto nº 39.168/1994) | Padrão × 100%, 75% ou 50% pela distância; 25% para praça em estância | Só a de estância | Não | Não | Não |
+| Licença-prêmio em dinheiro (Decreto nº 52.031/2007) | Remuneração do mês, ou valor informado; uma por ano | Não | Não | Não | Não |
+
+- **Substituição:** as duas remunerações usam o tempo de serviço do substituto. O pro labore só entra se a função do substituído for escolhida. A verba alimenta o 13º; sem histórico, conta só o mês. No terço de férias fica fora, com aviso.
+- **Limites da ajuda de custo:** 50 km e 150 km ficam na faixa de 75%. Oficial recebe uma por ano, e a de estância não conta nesse limite.
+- **Licença-prêmio:** não inclui substituição, extras do mês nem rubricas avulsas.
+- **Pensão alimentícia por percentual:** a substituição entra na base; ajuda de custo e licença-prêmio, só por escolha.
+
 ## Ressalvas do líquido
 
 Quando uma incidência ou um dado não está confirmado, o valor entra no cálculo e a folha é marcada como **Líquido não definitivo** (`pendingWarnings`), na tela, na memória e nas exportações: bancas e comissões, gratificação municipal, CBPM e teto da BR, premissa de SPPREV não informada, IRRF da Atividade Delegada, horas não informadas, UFESP a conferir ou informada pelo usuário, SPPREV das aulas, auxílio-alimentação sem renda anterior, período parcial de representação, turnos sem discriminação, pensão alimentícia sem resposta sobre o título, de valor fixo com 13º ou férias na folha, ou com a 1ª parte do 13º suposta, e as ressalvas de 13º e férias descritas acima.

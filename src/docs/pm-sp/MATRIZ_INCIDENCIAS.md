@@ -35,6 +35,9 @@
 | `DIARIA_ALIMENTACAO` | Diária de alimentação PM (vigilância especial) | NC (ind.: 012.022) | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N] / [N][P] | A conferir |
 | `AUXILIO_ALIMENTACAO` | Auxílio-alimentação estadual (R$ 12,00/dia trabalhado) | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N] / [N][P] | A conferir |
 | `DIARIA_VIAGEM_NACIONAL` | Diárias de viagem nacional (diligência) | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N][P] / [N][P] | A conferir |
+| `SUBSTITUICAO_PM` | Diferença de vencimentos por substituição | NC | 2025-07-01 → aberta | Não | Não | Não | Sim | Não | Sim | Não | Sim | Sim | Não | [N] / [N][P] | A conferir |
+| `AJUDA_CUSTO_PM` | Ajuda de custo por remoção ou serviço em estância | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Cond. | Não | Não | Não | Não | [N] / [N][P] | A conferir |
+| `LICENCA_PREMIO_PECUNIA` | Licença-prêmio em dinheiro (30 dias) | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N] / [N][P] | A conferir |
 | `ADIANT_13_2026` | Adiantamento do 13º salário (1ª parte — 50% permanentes) | NC | 2026-01-01 → aberta | Não | Não | Não | Não | Não | Não | NC | NC | NC | Não | [N] / [N][P] | A conferir |
 | `DECIMO_TERCEIRO_SALARIO` | 13º salário integral / quitação de dezembro | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Sim | Sim | Cond. | NC | Não | [N] / [N][P] | A conferir |
 | `TERCO_FERIAS` | Terço constitucional de férias | NC (ind.: 016.005) | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Sim | Não | Cond. | NC | Não | [N] / [N][P] | A conferir |
@@ -73,6 +76,7 @@
 | `HORA_AULA_PM` | CBPM | Situação de contribuinte da CBPM. | Confirmar adesão assistencial. |
 | `DEJEM` | IRRF | Orientação ordinária (PUIL 022) ou decisão judicial individual afastando o IR. | Exibir aviso sobre a controvérsia (PUIL 022 / ADI 7436 / TJSP 09/09/2026). |
 | `ATIVIDADE_DELEGADA` | IRRF | Fonte pagadora e existência de retenção municipal comprovada. | Preservar valor informado e exibir aviso de conferência do convênio. |
+| `AJUDA_CUSTO_PM` | IRRF | Motivo da ajuda de custo. | Sem motivo, não há cálculo. |
 | `DECIMO_TERCEIRO_SALARIO` | CBPM | Contribuinte da CBPM e opção em Personalizar cálculo. | Segue a opção de assistência médica da folha. |
 | `TERCO_FERIAS` | CBPM | Contribuinte da CBPM e opção em Personalizar cálculo. | Segue a opção de assistência médica da folha. |
 | `SPPREV_ATIVA` | IRRF | Comparação entre deduções legais (SPPREV + dependentes) e desconto simplificado mensal (R$ 607,20 em 2026). | Comparação entre deduções legais e desconto simplificado implementada na camada militar na Entrega 1 (sem alterar calculateCareerIncomeTax). |

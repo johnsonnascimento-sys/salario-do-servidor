@@ -1,0 +1,66 @@
+import type { CourtConfig } from '../../../../types';
+import type { MilitaryActiveCreditMemory, MilitaryActiveCreditsMemory } from '../../../../types/militaryActiveCredits';
+import type { MilitaryEventParcel, MilitaryPayrollRules } from '../../../../types/militaryPayroll';
+import { roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
+import type { IAgencyCalculationParams } from '../types';
+import type { MilitaryCeilingParcel } from './militaryCeiling';
+import { makeEventParcel } from './militaryEvents';
+import type { MilitaryFixedRemuneration } from './militaryFixedRemuneration';
+import { calculateMilitaryLeaveCash } from './militaryLeaveCash';
+import { calculateMilitaryRelocation } from './militaryRelocation';
+import { composeMilitaryMonth } from './militaryMonthComposition';
+import { calculateMilitarySubstitution } from './militarySubstitution';
+
+/** Códigos das parcelas; as indenizatórias só entram na base da pensão alimentícia por escolha. */
+export const ACTIVE_CREDIT_CODE = { substitution: 'substituicao', relocation: 'ajuda_custo', leaveCash: 'licenca_premio' } as const;
+export const INDEMNITY_CREDIT_CODES = [ACTIVE_CREDIT_CODE.relocation, ACTIVE_CREDIT_CODE.leaveCash];
+const CEILING_CODE = { substitution: 'substituicao', relocation: 'ajudaCusto', leaveCash: 'licencaPremioPecunia' } as const;
+
+export interface MilitaryActiveCredits {
+    creditCents: number;
+    benefitCents: number;
+    pensionCents: number;
+    medicalCents: number;
+    taxableCents: number;
+    parcels: MilitaryEventParcel[];
+    ceilingParcels: MilitaryCeilingParcel[];
+    pending: string[];
+    memory?: MilitaryActiveCreditsMemory;
+}
+
+/** Substituição, ajuda de custo e licença-prêmio em dinheiro, com as bases de cada uma. */
+export function calculateMilitaryActiveCredits({ params, rules, config, competence, fixed, organicCents, medicalOn }: {
+    params: IAgencyCalculationParams;
+    rules: MilitaryPayrollRules;
+    config: CourtConfig;
+    competence: string;
+    fixed: MilitaryFixedRemuneration;
+    organicCents: number;
+    medicalOn: boolean;
+}): MilitaryActiveCredits {
+    const month = composeMilitaryMonth(competence, fixed, organicCents);
+    const memory: MilitaryActiveCreditsMemory = {
+        substitution: calculateMilitarySubstitution(params.militarySubstitutions, params, rules, config, medicalOn),
+        relocation: calculateMilitaryRelocation(params.militaryRelocations, params, rules, fixed.salaryCents),
+        leaveCash: calculateMilitaryLeaveCash(params.militaryLeaveCash, rules, competence,
+            sumClosedCents([fixed.grossCents, month.incorporatedCents, month.representationCents, organicCents])),
+    };
+    const entries = (Object.entries(memory) as [keyof typeof CEILING_CODE, MilitaryActiveCreditMemory | undefined][])
+        .flatMap(([key, item]) => item ? [{ key, item }] : []);
+    const cents = (value: number) => roundHalfUpToCents(value);
+    const sum = (pick: (item: MilitaryActiveCreditMemory) => number) => sumClosedCents(entries.map(({ item }) => cents(pick(item))));
+    return {
+        creditCents: sum(item => item.amount),
+        benefitCents: sumClosedCents([cents(memory.relocation?.amount ?? 0), cents(memory.leaveCash?.amount ?? 0)]),
+        pensionCents: sum(item => item.pensionBase),
+        medicalCents: sum(item => item.medicalBase),
+        taxableCents: sum(item => item.taxBase),
+        parcels: entries.filter(({ item }) => item.amount > 0).map(({ key, item }) => makeEventParcel(ACTIVE_CREDIT_CODE[key], item.label, 'C', cents(item.amount))),
+        ceilingParcels: entries.map(({ key, item }) => ({
+            code: CEILING_CODE[key], label: item.label, amountCents: cents(item.amount),
+            pensionCents: cents(item.pensionBase), medicalCents: cents(item.medicalBase), taxableCents: cents(item.taxBase),
+        })),
+        pending: entries.flatMap(({ item }) => item.pending),
+        ...(entries.length ? { memory: Object.fromEntries(entries.map(({ key, item }) => [key, item])) } : {}),
+    };
+}

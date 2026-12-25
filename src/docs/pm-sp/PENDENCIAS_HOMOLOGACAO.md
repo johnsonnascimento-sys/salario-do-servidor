@@ -37,7 +37,7 @@
 | Catálogo mestre de códigos de folha (VD) | Todas as rubricas | Validar códigos indicativos (`001.001`, `004.001`, `009.001`, `010.001`, `005.014`, `016.005`) contra catálogo oficial SGGD/PMESP antes de marcá-los como oficiais. Vistos em demonstrativo de 01/2026: `001.001`, `004.001`, `008.087` (quinquênio por ação judicial), `012.001`, `012.022`, `070.012`, `070.018`, `070.184` e `078.006`. |
 | Mês da UFESP na diária de alimentação | `DIARIA_ALIMENTACAO` | O Decreto nº 64.744/2020, art. 2º, não diz o mês. Um demonstrativo usa o mês do serviço; confirmar em outro, de preferência na virada de ano. |
 | Pensão alimentícia sobre 13º e férias | `PENSAO_ALIMENTICIA`, `DECIMO_TERCEIRO_SALARIO`, `TERCO_FERIAS` | Demonstrativo com a pensão descontada nessas parcelas. Por percentual, já é calculada sobre elas, por escolha da pessoa. Por valor fixo, não é, e a folha avisa. |
-| Truncamento no quinquênio e na CBPM | `ATS_QUINQUENIO`, `CBPM_ATIVA` | O demonstrativo de 01/2026 traz R$ 850,47 (conta exata: 850,4775) e R$ 130,40 (130,4064); a simulação arredonda para R$ 850,48 e R$ 130,41. O líquido é igual. Confirmar em outro demonstrativo antes de mudar. |
+| Truncamento no quinquênio e na CBPM | `ATS_QUINQUENIO`, `CBPM_ATIVA` | O demonstrativo de 01/2026 traz R$ 850,47 (conta exata: 850,4775), R$ 130,40 (130,4064) e pensão de R$ 1.711,58 (1.711,587); a simulação arredonda para R$ 850,48 e R$ 130,41. O líquido é igual. Confirmar em outro demonstrativo antes de mudar. |
 | Política de fechamento de arredondamento do pagador | `DEJEM`, `HORA_AULA_PM`, `GAM_PMSP` | Confirmar em demonstrativo se a folha fecha por turno/aula (ex.: R$ 3.688,30 / R$ 791,20) ou no total do período (ex.: R$ 3.688,32 / R$ 791,16). |
 | Previdência na 1ª parte do 13º desde 2026 | `ADIANT_13_2026` | Demonstrativo de 1ª parte paga em 2026. O Decreto nº 70.310/2025 prevê os descontos em dezembro; o Decreto nº 42.564/1997, revogado, mandava descontar em cada parcela. |
 | Variáveis do 13º em ano incompleto | `DECIMO_TERCEIRO_SALARIO` | Critério do pagador: divisor, comparação com o último mês e mês parcial. A simulação usa a média ÷ 12, sem comparação. |
@@ -46,7 +46,11 @@
 | Fracionamento das férias | `TERCO_FERIAS` | Regra do militar para dividir o período. A simulação aceita de 1 a 30 dias. |
 | Enquadramento no teto | `DEJEM`, `ATIVIDADE_DELEGADA`, `GAM_PMSP`, `BANCAS_EXAMINADORAS`, `COMISSOES_EXAMINADORAS`, `BONIFICACAO_RESULTADOS`, `RUBRICAS_AVULSAS_MILITARES`, 13º e terço | Norma ou demonstrativo de quem recebe acima do teto. Até lá, ficam fora da soma, com aviso; 13º e terço são apurados à parte. |
 | IRRF: arredondamentos que restam | `irrf` (órgãos federais) | Dependem de aprovação do impacto. Faixa máxima da folha mensal sem redutor: base de R$ 17.211,80 em 05/2025 retém R$ 3.824,51 em vez de R$ 3.824,52. Exercícios anteriores com meses fracionários e base no limite da faixa: 16,2 meses e base de R$ 45.791,73 dão R$ 689,43 em vez de R$ 689,45 (diferença de até R$ 0,08). |
-| Itens fora do ciclo atual | Reserva, reforma, pensão, substituição, ajuda de custo, auxílio-reclusão, viagens internacionais, consignado | Mantidos fora das Entregas 1–5 conforme § 6 do plano. |
+| Base da pensão alimentícia por percentual | `PENSAO_ALIMENTICIA` | O demonstrativo de 01/2026 calcula 30% sobre os créditos menos SPPREV e CBPM, sem descontar o IRRF e sem a diária de alimentação: R$ 5.705,29 × 30% = R$ 1.711,58, truncado. A tela começa com o IRRF descontado e a CBPM não. A base depende da decisão judicial; confirmar em outro demonstrativo antes de mudar o padrão. |
+| Substituição | `SUBSTITUICAO_PM` | Divisor do dia (a simulação usa 30), previdência e se o pro labore próprio continua. |
+| Licença-prêmio em dinheiro | `LICENCA_PREMIO_PECUNIA` | Parcelas que formam a remuneração do mês e ausência de IRRF e CBPM. |
+| IRRF da ajuda de custo | `AJUDA_CUSTO_PM` | Tratamento da folha para remoção e para estância. |
+| Itens fora do ciclo atual | Reserva, reforma, pensão, abono de permanência, jeton, auxílio-reclusão, viagens internacionais, consignado | Mantidos fora das Entregas 1–5 conforme § 6 do plano. |
 
 ---
 

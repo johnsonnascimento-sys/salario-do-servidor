@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import type { Clock } from 'lucide-react';
-import type { MilitaryAlimonyMemory, MilitaryExtraDuty, MilitaryInputs, MilitaryPayrollRules, MilitaryThirteenthMemory, MilitaryVacationMemory } from '../../types/militaryPayroll';
+import type { MilitaryActiveCreditMemory, MilitaryAlimonyMemory, MilitaryExtraDuty, MilitaryInputs, MilitaryPayrollRules, MilitaryThirteenthMemory, MilitaryVacationMemory } from '../../types/militaryPayroll';
 import { toPositiveNumber } from './dynamicPayrollForm.helpers';
+import { MilitaryLeaveCashEditor, MilitaryRelocationEditor, MilitarySubstitutionEditor } from './MilitaryActiveCreditEditors';
 import { MilitaryAlimonyEditor } from './MilitaryAlimonyEditor';
 import { calculatorTargetClass } from './hooks/useCalculatorTargetFocus';
 import { MilitaryHelp } from './MilitaryCard';
@@ -27,6 +28,10 @@ interface MilitaryEventRowProps {
     source?: string;
     editing: boolean;
     inputs: MilitaryInputs;
+    rules: MilitaryPayrollRules;
+    rank: { cargo: string; padrao: string };
+    competence: string;
+    activeCredit?: MilitaryActiveCreditMemory;
     /** Exercício da folha. */
     year: number;
     dutyRule?: NonNullable<MilitaryPayrollRules['duty_shift']>['versions'][number];
@@ -52,6 +57,10 @@ export const MilitaryEventRow: React.FC<MilitaryEventRowProps> = ({
     source,
     editing,
     inputs,
+    rules,
+    rank,
+    competence,
+    activeCredit,
     year,
     dutyRule,
     dejemImpact,
@@ -114,6 +123,12 @@ export const MilitaryEventRow: React.FC<MilitaryEventRowProps> = ({
                 return <MilitaryResultsBonusEditor inputs={inputs} onChange={onChange} />;
             case 'diaria_viagem':
                 return <MilitaryTravelDailiesEditor inputs={inputs} onChange={onChange} />;
+            case 'substituicao':
+                return <MilitarySubstitutionEditor inputs={inputs} rules={rules} rank={rank} competence={competence} memory={activeCredit} onChange={onChange} />;
+            case 'ajuda_custo':
+                return <MilitaryRelocationEditor inputs={inputs} rules={rules} rank={rank} competence={competence} memory={activeCredit} onChange={onChange} />;
+            case 'licenca_premio':
+                return <MilitaryLeaveCashEditor inputs={inputs} memory={activeCredit} onChange={onChange} />;
             case 'pensao':
                 return <MilitaryAlimonyEditor inputs={inputs} memory={alimony} ready={calculationReady} onChange={onChange} />;
             default:
