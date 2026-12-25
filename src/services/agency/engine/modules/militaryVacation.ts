@@ -1,6 +1,7 @@
 import type { MilitaryVacationInput, MilitaryVacationMemory } from '../../../../types/militaryPayroll';
 import { centsToCurrency, divDecimal, mulDecimal, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
 import { ALIMONY_DEDUCTION, ALIMONY_EXTRA, alimonyShare, isAlimonyIncluded, solveAlimony } from './militaryAlimony';
+import { composeExtraBase, manualExtraCents, manualExtraWarning } from './militaryExtraComposition';
 import { FULL_VACATION_DAYS } from './militaryExtraInputs';
 import { capToCeiling, excludedParcelWarnings, separateCeilingWarning, hazardReplacedWarning, formatCompetence, type MilitaryExtraPayContext } from './militaryExtraContext';
 import { calculateMilitarySeparateIncomeTax } from './militaryIncomeTax';
@@ -32,20 +33,24 @@ export function calculateMilitaryVacation(input: MilitaryVacationInput, context:
     if (!month) throw new Error(`${config.label}: não há tabela cadastrada para ${formatCompetence(referenceCompetence)}, mês de início das férias.`);
 
     const { fixed } = month;
-    const components = ([
-        ['Padrão', fixed.salaryCents],
-        [fixed.gratification.model.gratificationLabel ?? 'RETP', fixed.gratificationCents],
-        [fixed.proLabore?.memory.label ?? '', fixed.proLaboreCents],
-        [rules.hazard_pay.label, fixed.hazard.cents],
-        [fixed.serviceTime?.label ?? '', fixed.atsCents],
-        [fixed.serviceTime?.sixthLabel ?? '', fixed.sixthCents],
-        ['Representação incorporada', month.incorporatedCents],
-        [rules.organic_compensation?.label ?? '', month.organicCompensationCents],
-        ['Representação mantida nas férias', input.representationKept ? month.representationCents : 0],
-    ] as [string, number][]).filter(([, cents]) => cents > 0);
-    const uncappedCents = sumClosedCents(components.map(([, cents]) => cents));
+    const parcel = (key: string, label: string, cents: number, byDefault = true) => ({ key, label, cents, byDefault });
+    const composed = composeExtraBase([
+        parcel('padrao', 'Padrão', fixed.salaryCents),
+        parcel('retp', fixed.gratification.model.gratificationLabel ?? 'RETP', fixed.gratificationCents),
+        parcel('pro_labore', fixed.proLabore?.memory.label ?? '', fixed.proLaboreCents),
+        parcel('insalubridade', rules.hazard_pay.label, fixed.hazard.cents),
+        parcel('quinquenio', fixed.serviceTime?.label ?? '', fixed.atsCents),
+        parcel('sexta_parte', fixed.serviceTime?.sixthLabel ?? '', fixed.sixthCents),
+        parcel('representacao_incorporada', 'Representação incorporada', month.incorporatedCents),
+        parcel('compensacao_organica', rules.organic_compensation?.label ?? '', month.organicCompensationCents),
+        parcel('representacao_mantida', 'Representação mantida nas férias', input.representationKept ? month.representationCents : 0),
+        parcel('aulas', 'Aulas em cursos da PM', context.classes?.amountCents ?? 0, false),
+        ...context.manualCredits.map(item => parcel(`avulsa:${item.id}`, item.label, item.cents, false)),
+    ], input, config.label);
+    const uncappedCents = composed.totalCents;
     const baseCents = capToCeiling(context, uncappedCents);
-    const grossCents = roundHalfUpToCents(
+    const manualCents = manualExtraCents(input, config.label);
+    const grossCents = manualCents ?? roundHalfUpToCents(
         mulDecimal(divDecimal(divDecimal(baseCents, 100), rule.divisor), divDecimal(days, fullDays)),
     );
     const taxWith = (alimonyDeductionCents: number) => calculateMilitarySeparateIncomeTax(
@@ -63,7 +68,9 @@ export function calculateMilitaryVacation(input: MilitaryVacationInput, context:
         fullDays,
         referenceCompetence,
         base: centsToCurrency(baseCents),
-        components: components.map(([label, cents]) => ({ label, amount: centsToCurrency(cents) })),
+        components: composed.selected.map(({ label, cents }) => ({ label, amount: centsToCurrency(cents) })),
+        composition: composed.composition,
+        ...(manualCents !== undefined ? { manual: true } : {}),
         gross: centsToCurrency(grossCents),
         lines: [
             { label: config.label, credit: centsToCurrency(grossCents) },
@@ -79,12 +86,15 @@ export function calculateMilitaryVacation(input: MilitaryVacationInput, context:
             `${config.label}: calculado sem previdência${context.medicalOn ? ' e sem CBPM' : ''}, porque o desconto não está confirmado (P-06). O líquido pode ser menor.`,
             ...(month.representationCents > 0 && input.representationKept === undefined
                 ? [`${config.label}: a representação não incorporada ficou fora. Informe se ela continua sendo paga nas férias.`] : []),
-            ...(context.classes ? [`${config.label}: as aulas ficaram fora, porque não há regra confirmada para incluí-las.`] : []),
+            ...(context.classes && !composed.selected.some(item => item.key === 'aulas')
+                ? [`${config.label}: as aulas ficaram fora, porque não há regra confirmada para incluí-las.`] : []),
+            ...composed.pending,
+            ...(manualCents !== undefined ? [manualExtraWarning(config.label)] : []),
             ...(monthsApart(referenceCompetence, current.competence) > MAX_MONTHS_FROM_PAYMENT
                 ? [`${config.label}: as férias começam em ${formatCompetence(referenceCompetence)}, longe do mês desta folha. Confira a data.`] : []),
             ...hazardReplacedWarning(month, config.label),
             ...excludedParcelWarnings(context, config.label),
-            ...separateCeilingWarning(context, uncappedCents, context.ceiling?.limitCents, config.label),
+            ...(manualCents === undefined ? separateCeilingWarning(context, uncappedCents, context.ceiling?.limitCents, config.label) : []),
         ],
         source: rule.source,
         incomeTax: tax.memory,

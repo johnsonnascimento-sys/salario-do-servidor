@@ -21,6 +21,19 @@ export function resolveMilitaryExtraInputs({ payMode, thirteenth, vacation }: Ex
     };
 }
 
+/** Partes do 13º marcadas; as duas juntas são o 13º inteiro nesta folha, sem 1ª parte anterior. */
+export function thirteenthParts({ part, advanceReceived }: MilitaryThirteenthInput): { first: boolean; second: boolean } {
+    return { first: part === 'adiantamento' || advanceReceived === 0, second: part === 'acerto' };
+}
+
+export function selectThirteenthParts(input: MilitaryThirteenthInput, first: boolean, second: boolean): MilitaryThirteenthInput {
+    // O zero só marcava que a 1ª parte sai junto; um valor informado continua valendo.
+    const advanceReceived = input.advanceReceived || undefined;
+    if (first && second) return { ...input, part: 'acerto', advanceReceived: 0, advancePensionWithheld: undefined, manualGross: undefined };
+    const part = second ? 'acerto' as const : 'adiantamento' as const;
+    return { ...input, part, advanceReceived, ...(part !== input.part ? { manualGross: undefined } : {}) };
+}
+
 /** Tipos de evento acessórios que as escolhas da folha ativam. */
 export function activeMilitaryEventKinds(inputs: ExtraInputs): MilitaryEventKind[] {
     const { thirteenth, vacation } = resolveMilitaryExtraInputs(inputs);

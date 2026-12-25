@@ -1,4 +1,5 @@
 import type {
+    MilitaryExtraRow,
     MilitaryThirteenthInput,
     MilitaryThirteenthVariableCode,
     MilitaryThirteenthVariableHistory,
@@ -7,6 +8,7 @@ import type {
 import {
     addDecimal, centsToCurrency, compareDecimal, dec, divDecimal, mulDecimal, roundHalfUpToCents, type ExactDecimal,
 } from '../decimalPrecision';
+import { isExtraIncluded } from './militaryExtraComposition';
 import type { MilitaryExtraPayContext } from './militaryExtraContext';
 import type { MilitaryMonthComposition } from './militaryMonthComposition';
 import { requireRule } from './militaryRules';
@@ -18,6 +20,8 @@ const CODES: MilitaryThirteenthVariableCode[] =
 
 export interface ThirteenthVariablesResult {
     memory: MilitaryThirteenthVariableMemory[];
+    /** Variáveis apuradas, inclusive as desmarcadas em "Personalizar cálculo". */
+    composition: MilitaryExtraRow[];
     totalCents: number;
     pensionCents: number;
     pending: string[];
@@ -87,7 +91,7 @@ export function calculateThirteenthVariables(
         return mulDecimal(context.teachingStandardValue(month.competence), definition.rate);
     };
 
-    const result: ThirteenthVariablesResult = { memory: [], totalCents: 0, pensionCents: 0, pending: [] };
+    const result: ThirteenthVariablesResult = { memory: [], composition: [], totalCents: 0, pensionCents: 0, pending: [] };
     for (const code of CODES) {
         const [label, folhaCents, folhaPensionCents] = parcels[code];
         const entries = (input.variables ?? []).filter(entry => entry.code === code);
@@ -110,6 +114,14 @@ export function calculateThirteenthVariables(
         const appliedCents = useReference ? referenceCents : averageCents;
         if (appliedCents === 0) {
             if (referenceCents > 0) result.pending.push(`13º, ${label}: a parcela está na folha, mas o total do ano informado é zero e ela ficou fora. Confira a quantidade.`);
+            continue;
+        }
+
+        const key = `variavel:${code}`;
+        const included = isExtraIncluded(input, key, true);
+        result.composition.push({ key, label, amount: centsToCurrency(appliedCents), included });
+        if (!included) {
+            result.pending.push(`13º, ${label}: desmarcada em Personalizar cálculo.`);
             continue;
         }
 

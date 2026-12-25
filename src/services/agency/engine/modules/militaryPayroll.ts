@@ -303,6 +303,12 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
         hasManualRepresentation: (params.militaryManualRubrics ?? []).some(item =>
             item.tipo === 'C' && item.categoria === 'representacao_nao_incorporada' && item.valor > 0),
         medicalOn,
+        manualCredits: (params.militaryManualRubrics ?? [])
+            .filter(item => item.tipo === 'C' && item.valor > 0)
+            .map(item => ({
+                id: item.id, label: item.descricao.trim() || 'Crédito avulso',
+                cents: roundHalfUpToCents(item.valor), inPension: Boolean(item.incidePrevidencia),
+            })),
         ...(limitCents !== undefined ? { ceiling: { limitCents, applied } } : {}),
         pensionRate: pensionRule.rate,
         pensionSource: pensionRule.source,

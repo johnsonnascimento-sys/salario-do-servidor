@@ -26,6 +26,24 @@ export interface MilitaryVacationRuleVersion extends MilitaryRuleVersion {
     full_days?: number;
 }
 
+/** Ajustes de "Personalizar cálculo" do 13º e do terço. */
+export interface MilitaryExtraCustomization {
+    /** Escolha por parcela da composição; ausente, vale o padrão da regra. */
+    included?: Record<string, boolean>;
+    /** Outras parcelas somadas à base mensal. */
+    otherBase?: number;
+    /** Valor bruto do holerite, que prevalece sobre a composição. */
+    manualGross?: number;
+}
+
+/** Parcela da composição, com o valor apurado e se ela entra no cálculo. */
+export interface MilitaryExtraRow {
+    key: string;
+    label: string;
+    amount: number;
+    included: boolean;
+}
+
 /** Parte do 13º simulada junto com a folha do mês. */
 export type MilitaryThirteenthPart = 'adiantamento' | 'acerto';
 
@@ -60,7 +78,7 @@ export interface MilitaryUnpaidPeriod {
     end: string;
 }
 
-export interface MilitaryThirteenthInput {
+export interface MilitaryThirteenthInput extends MilitaryExtraCustomization {
     part: MilitaryThirteenthPart;
     /** Ingresso no próprio exercício (AAAA-MM-DD). */
     startDate?: string;
@@ -77,7 +95,7 @@ export interface MilitaryThirteenthInput {
     previousMonthBase?: number;
 }
 
-export interface MilitaryVacationInput {
+export interface MilitaryVacationInput extends MilitaryExtraCustomization {
     /** Dias de gozo do período (1 a 30). */
     days: number;
     /** Primeiro dia do gozo; ausente, usa a competência da folha. */
@@ -95,6 +113,10 @@ export interface MilitaryExtraPay {
     sources?: { label: string; source: string }[];
     /** Ressalvas que impedem tratar o valor como definitivo. */
     pending?: string[];
+    /** Parcelas que a pessoa pode marcar em "Personalizar cálculo". */
+    composition?: MilitaryExtraRow[];
+    /** O bruto foi informado pela pessoa. */
+    manual?: boolean;
     pension?: {
         base: number;
         rate: number;

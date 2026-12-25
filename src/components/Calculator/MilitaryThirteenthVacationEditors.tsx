@@ -1,18 +1,22 @@
 import React from 'react';
+import { MilitaryExtraShell, ParcelCheck } from './MilitaryExtraShell';
 import {
     changeMilitaryThirteenth,
     changeMilitaryVacation,
     resolveMilitaryExtraInputs,
+    selectThirteenthParts,
+    thirteenthParts,
 } from '../../services/agency/engine/modules/militaryExtraInputs';
 import type {
     MilitaryInputs,
     MilitaryTeachingLevel,
     MilitaryThirteenthInput,
-    MilitaryThirteenthPart,
+    MilitaryThirteenthMemory,
     MilitaryThirteenthVariableCode,
     MilitaryThirteenthVariableHistory,
     MilitaryUnpaidPeriod,
     MilitaryVacationInput,
+    MilitaryVacationMemory,
 } from '../../types/militaryPayroll';
 import { ChoiceField, Field, NumberField, TextField } from './MilitaryFields';
 import { styles } from './styles';
@@ -83,10 +87,75 @@ const VariableFields: React.FC<{
     </div>
 );
 
-/** 13º: 1ª parte ou acerto, com histórico do ano, avos e o que já foi recebido. */
-export const MilitaryThirteenthEditor: React.FC<EditorProps & { year: number }> = ({ inputs, year, onChange }) => {
-    const thirteenth: MilitaryThirteenthInput = resolveMilitaryExtraInputs(inputs).thirteenth ?? { part: 'adiantamento' };
-    const set = (change: Partial<MilitaryThirteenthInput>) => onChange(changeMilitaryThirteenth(inputs, { ...thirteenth, ...change }));
+const sumCents = (lines: MilitaryThirteenthMemory['lines']) =>
+    lines.reduce((total, line) => total + Math.round((line.credit ?? 0) * 100) - Math.round((line.debit ?? 0) * 100), 0);
+
+/** Totais por parcela, como na folha federal; a 1ª parte paga antes aparece no acerto. */
+function thirteenthRows(input: MilitaryThirteenthInput, memory: MilitaryThirteenthMemory) {
+    const net = sumCents(memory.lines) / 100;
+    if (memory.part === 'adiantamento') {
+        return memory.gross > 0 ? [{ label: '1ª parte', gross: memory.gross, net }]
+            : [{ label: '1ª parte, já recebida', gross: memory.advanceAmount ?? 0 }];
+    }
+    const advance = Math.min(memory.advanceAmount ?? 0, memory.gross);
+    if (thirteenthParts(input).first) return [{ label: '13º inteiro nesta folha', gross: memory.gross, net }];
+    return [
+        { label: memory.advanceEstimated ? '1ª parte (estimada)' : '1ª parte (já recebida)', gross: advance },
+        { label: '2ª parte (acerto)', gross: Math.round((memory.gross - advance) * 100) / 100, net },
+    ];
+}
+
+interface ExtraEditorProps<Memory> extends EditorProps {
+    memory?: Memory;
+    onPersonalizingChange: (personalizing: boolean) => void;
+}
+
+/** 13º: parcelas a receber, totais e, em "Personalizar cálculo", composição, histórico do ano e valores do holerite. */
+export const MilitaryThirteenthEditor: React.FC<ExtraEditorProps<MilitaryThirteenthMemory> & { year: number }> = ({
+    inputs, year, memory, onChange, onPersonalizingChange,
+}) => {
+    const saved: MilitaryThirteenthInput = resolveMilitaryExtraInputs(inputs).thirteenth ?? { part: 'adiantamento' };
+    const commit = (next: MilitaryThirteenthInput) => onChange(changeMilitaryThirteenth(inputs, next));
+    const parts = thirteenthParts(saved);
+    const select = (first: boolean, second: boolean) => commit(selectThirteenthParts(saved, first, second));
+
+    return (
+        <MilitaryExtraShell
+            title="Personalizar 13º salário"
+            saved={saved}
+            onApply={commit}
+            onPersonalizingChange={onPersonalizingChange}
+            composition={memory?.composition}
+            compositionNote={saved.part === 'adiantamento' && saved.previousMonthBase
+                ? 'A base informada do mês anterior substitui a composição.' : undefined}
+            manualLabel={saved.part === 'adiantamento' ? 'Valor bruto da 1ª parte no holerite (R$)' : 'Valor bruto do 13º inteiro no holerite (R$)'}
+            rows={memory ? thirteenthRows(saved, memory) : undefined}
+            summary={(
+                <>
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        <ParcelCheck label="Receber 1ª parte" checked={parts.first} disabled={parts.first && !parts.second}
+                            onChange={checked => select(checked, parts.second)} />
+                        <ParcelCheck label="Receber 2ª parte (acerto)" checked={parts.second} disabled={parts.second && !parts.first}
+                            onChange={checked => select(parts.first, checked)} />
+                    </div>
+                    <p className={hint}>
+                        {parts.first && parts.second ? 'As duas partes nesta folha: o 13º sai inteiro, sem 1ª parte anterior.'
+                            : parts.second ? 'A 1ª parte já recebida é abatida no acerto e não é paga de novo.'
+                                : '1ª parte no mês do aniversário ou das férias. A 2ª sai no acerto, em dezembro.'}
+                    </p>
+                </>
+            )}
+        >
+            {(draft, set) => <ThirteenthDetails thirteenth={draft} year={year} set={set} />}
+        </MilitaryExtraShell>
+    );
+};
+
+const ThirteenthDetails: React.FC<{
+    thirteenth: MilitaryThirteenthInput;
+    year: number;
+    set: (change: Partial<MilitaryThirteenthInput>) => void;
+}> = ({ thirteenth, year, set }) => {
     const variables = thirteenth.variables ?? [];
     const unpaid = thirteenth.unpaidPeriods ?? [];
     const patchVariable = (id: string, next: Partial<MilitaryThirteenthVariableHistory>) =>
@@ -101,13 +170,6 @@ export const MilitaryThirteenthEditor: React.FC<EditorProps & { year: number }> 
 
     return (
         <div className="space-y-4">
-            <Field label="Parte do 13º">
-                <select className={styles.input} value={thirteenth.part} onChange={event => set({ part: event.target.value as MilitaryThirteenthPart })}>
-                    <option value="adiantamento">1ª parte (no aniversário ou nas férias)</option>
-                    <option value="acerto">Acerto (dezembro ou saída)</option>
-                </select>
-            </Field>
-
             {thirteenth.part === 'adiantamento' ? (
                 <>
                     <NumberField label="Parcelas permanentes do mês anterior (R$)" step="0.01" value={thirteenth.previousMonthBase} onChange={previousMonthBase => set({ previousMonthBase })} />
@@ -156,21 +218,37 @@ export const MilitaryThirteenthEditor: React.FC<EditorProps & { year: number }> 
     );
 };
 
-/** Férias: dias de gozo, início e representação mantida. */
-export const MilitaryVacationEditor: React.FC<EditorProps> = ({ inputs, onChange }) => {
-    const vacation: MilitaryVacationInput = resolveMilitaryExtraInputs(inputs).vacation ?? { days: 30 };
-    const set = (change: Partial<MilitaryVacationInput>) => onChange(changeMilitaryVacation(inputs, { ...vacation, ...change }));
+/** Férias: dias de gozo, totais e, em "Personalizar cálculo", composição, representação e valor do holerite. */
+export const MilitaryVacationEditor: React.FC<ExtraEditorProps<MilitaryVacationMemory>> = ({
+    inputs, memory, onChange, onPersonalizingChange,
+}) => {
+    const saved: MilitaryVacationInput = resolveMilitaryExtraInputs(inputs).vacation ?? { days: 30 };
+    const commit = (next: MilitaryVacationInput) => onChange(changeMilitaryVacation(inputs, next));
+    const set = (change: Partial<MilitaryVacationInput>) => commit({ ...saved, ...change });
+
     return (
-        <div className="space-y-4">
-            <div className="grid gap-2 sm:grid-cols-2">
-                <NumberField label="Dias de férias (1 a 30)" max={30} value={vacation.days || undefined} onChange={days => set({ days: days ?? 0 })} />
-                <TextField type="date" label="Primeiro dia das férias" value={vacation.startDate} onChange={startDate => set({ startDate: startDate || undefined })} />
-            </div>
-            <p className={hint}>O terço usa a remuneração do mês em que as férias começam. Sem data, vale o mês desta folha.</p>
-            {(inputs.representations?.length ?? 0) > 0 && (
-                <ChoiceField label="A representação continua sendo paga nas férias?" value={vacation.representationKept}
-                    options={['Não sei', 'Sim, continua', 'Não, é suspensa']} onChange={representationKept => set({ representationKept })} />
+        <MilitaryExtraShell
+            title="Personalizar férias"
+            saved={saved}
+            onApply={commit}
+            onPersonalizingChange={onPersonalizingChange}
+            composition={memory?.composition}
+            manualLabel="Valor bruto do 1/3 no holerite (R$)"
+            rows={memory ? [{ label: 'Adicional de férias', gross: memory.gross, net: sumCents(memory.lines) / 100 }] : undefined}
+            summary={(
+                <>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                        <NumberField label="Dias de férias (1 a 30)" max={30} value={saved.days || undefined} onChange={days => set({ days: days ?? 0 })} />
+                        <TextField type="date" label="Primeiro dia das férias" value={saved.startDate} onChange={startDate => set({ startDate: startDate || undefined })} />
+                    </div>
+                    <p className={hint}>O terço usa a remuneração do mês em que as férias começam. Sem data, vale o mês desta folha.</p>
+                </>
             )}
-        </div>
+        >
+            {(draft, change) => (inputs.representations?.length ?? 0) > 0 && (
+                <ChoiceField label="A representação continua sendo paga nas férias?" value={draft.representationKept}
+                    options={['Não sei', 'Sim, continua', 'Não, é suspensa']} onChange={representationKept => change({ representationKept })} />
+            )}
+        </MilitaryExtraShell>
     );
 };
