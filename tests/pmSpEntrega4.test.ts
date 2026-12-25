@@ -8,6 +8,8 @@ import {
     changeMilitaryThirteenth,
     changeMilitaryVacation,
     restoreMilitaryExtra,
+    selectThirteenthParts,
+    thirteenthParts,
 } from '../src/services/agency/engine/modules/militaryExtraInputs';
 import { countThirteenthTwelfths } from '../src/services/agency/engine/modules/militaryThirteenthTwelfths';
 import { mapEffectiveConfigToCourtConfig } from '../src/services/config/mapEffectiveConfig';
@@ -367,4 +369,36 @@ test('Revisão independente: valor suposto aparece como líquido não definitivo
     assert.ok(has((await run({ manualRubrics, ...settle(), ...leave() })).pending, /rubrica avulsa ficou fora/));
     assert.ok(has((await run(leave({ startDate: '2031-02-10' }))).pending, /Confira a data/));
     assert.ok(!has((await run(leave({ startDate: '2027-01-10' }))).pending, /Confira a data/));
+});
+
+test('Personalizar cálculo: parcela desmarcada, outras parcelas, rubrica por escolha e valor do holerite', async () => {
+    // 1ª parte sem o RETP: metade de 2.486,11; com R$ 1.000 de outras parcelas: (4.972,22 + 1.000) / 2.
+    assert.equal((await run(advance({ included: { retp: false } }))).thirteenth.gross, 1243.06);
+    assert.equal((await run(advance({ otherBase: 1000 }))).thirteenth.gross, 2986.11);
+
+    const rubric = { manualRubrics: [{ id: 'c1', tipo: 'C' as const, descricao: 'Diferença', valor: 300, incideIR: true, incidePrevidencia: false, incideAssistenciaMedica: false }] };
+    const unmarked = await run({ ...rubric, ...leave() });
+    assert.equal(unmarked.vacation.composition?.find(row => row.key === 'avulsa:c1')?.included, false);
+    const marked = await run({ ...rubric, ...leave({ included: { 'avulsa:c1': true } }) });
+    assert.equal(cents(marked.vacation.base), cents(unmarked.vacation.base) + 30000);
+
+    const noHazard = await run(leave({ included: { insalubridade: false } }));
+    assert.equal(noHazard.vacation.gross, 1657.41);
+    assert.ok(has(noHazard.pending, /composição foi personalizada/));
+
+    const manual = await run(leave({ manualGross: 2000 }));
+    assert.deepEqual([manual.vacation.gross, manual.vacation.manual], [2000, true]);
+
+    const settled = await run(settle({ included: { 'variavel:insalubridade': false }, advanceReceived: 0 }));
+    assert.equal(settled.thirteenth.gross, 4972.22);
+    const informed = await run(settle({ manualGross: 6000, advanceReceived: 0 }));
+    assert.deepEqual([informed.thirteenth.gross, informed.thirteenth.pension?.amount], [6000, 630]);
+});
+
+test('13º: marcar 1ª e 2ª parte paga o ano inteiro nesta folha', () => {
+    const first = { part: 'adiantamento' as const };
+    const both = selectThirteenthParts(first, true, true);
+    assert.deepEqual([both.part, both.advanceReceived, thirteenthParts(both)], ['acerto', 0, { first: true, second: true }]);
+    assert.deepEqual(thirteenthParts(selectThirteenthParts(both, false, true)), { first: false, second: true });
+    assert.deepEqual(thirteenthParts(selectThirteenthParts(both, true, false)), { first: true, second: false });
 });

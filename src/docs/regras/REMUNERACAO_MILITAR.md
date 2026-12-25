@@ -82,6 +82,13 @@ Folha, 13º e férias são três apurações na mesma competência, cada uma com
 
 **1/3 de férias (`militaryVacation.ts`).** Um terço da remuneração do mês de início do gozo × dias ÷ 30. Aceita de 1 a 30 dias, sem conferir o direito nem o fracionamento. Imposto zero quando o terço não passa do limite de isenção (`zero_tax_up_to_exempt_income`).
 
+**Cartões de 13º e férias (mesmo padrão da folha federal).** A frente mostra as opções e os totais por parcela; `Personalizar cálculo` trabalha em rascunho, com `Cancelar` e `Aplicar ajustes`.
+
+- **13º:** `Receber 1ª parte` e `Receber 2ª parte (acerto)`. Só a 2ª abate a 1ª já recebida. As duas juntas pagam o 13º inteiro nesta folha, sem 1ª parte anterior (`advanceReceived: 0`).
+- **Composição (`militaryExtraComposition.ts`):** as parcelas que a regra já inclui começam marcadas e podem ser desmarcadas; rubricas avulsas de crédito (e aulas, no terço) começam desmarcadas; há campo para outras parcelas. No acerto, as variáveis continuam apuradas pela média da LC nº 644/1989 e podem ser desmarcadas uma a uma. Outras parcelas no 13º entram na previdência; rubrica avulsa segue a incidência marcada nela. A composição personalizada deixa o líquido não definitivo.
+- **Valor do holerite:** substitui o bruto. IRRF e previdência são apurados sobre ele (no acerto, a previdência mantém a proporção da composição). O líquido fica não definitivo.
+- **Fora, por falta de base na PM:** terço recebido em mês anterior com desconto na folha seguinte (o Decreto nº 29.439/1988, arts. 1º a 3º, paga o acréscimo sobre a retribuição do início do gozo, sem essa compensação) e abono de permanência na composição (a folha militar não o calcula).
+
 **Mês anterior com outra gratificação.** Antes da cessação da compensação orgânica, a base usa essa parcela no lugar da insalubridade (LC nº 745/1993, art. 9º), com aviso para conferir o holerite. Representação lançada como rubrica avulsa fica fora do 13º e do terço, com aviso.
 
 **Não confirmado, com aviso de líquido não definitivo:** CBPM no 13º (`P-05`, só para quem contribui) e previdência e CBPM no terço (`P-06`). A licença do art. 4º da LC nº 644/1989 não é calculada para militares.

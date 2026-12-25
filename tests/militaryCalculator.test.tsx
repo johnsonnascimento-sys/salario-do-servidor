@@ -137,6 +137,28 @@ test('a folha militar segue as etapas, o resumo e o resultado da folha federal',
     assert.ok(latest.effectiveState.liquido > net);
     await act(async () => button(`Remover ${thirteenth}`).props.onClick());
 
+    // Cards de 13º e terço: parcelas, "Personalizar cálculo" com rascunho, Cancelar e Aplicar.
+    const press = async (label: string) => act(async () => button(label).props.onClick());
+    const boxes = () => content().findAllByType('input').filter(item => item.props.type === 'checkbox');
+    const box = (label: string) => boxes().find(item => textOf(item.parent!).startsWith(label))!;
+    await press(thirteenth);
+    assert.deepEqual([box('Receber 1ª parte').props.checked, box('Receber 1ª parte').props.disabled], [true, true]);
+    await act(async () => box('Receber 2ª parte').props.onChange({ target: { checked: true } }));
+    assert.equal(latest.effectiveState.military!.thirteenth!.advanceReceived, 0);
+    assert.match(textOf(content()), /13º inteiro nesta folha/);
+    const whole = latest.effectiveState.liquido;
+    await press('Personalizar cálculo');
+    await act(async () => box('Padrão').props.onChange({ target: { checked: false } }));
+    assert.equal(latest.effectiveState.liquido, whole);
+    await press('Cancelar');
+    assert.equal(latest.effectiveState.military!.thirteenth!.included, undefined);
+    await press('Personalizar cálculo');
+    await act(async () => box('Padrão').props.onChange({ target: { checked: false } }));
+    await press('Aplicar ajustes');
+    assert.equal(latest.effectiveState.military!.thirteenth!.included!.padrao, false);
+    assert.ok(latest.effectiveState.liquido < whole);
+    await press(`Remover ${thirteenth}`);
+
     // As linhas fecham com o motor, também com extras, rubricas avulsas e descontos legados.
     await act(async () => patch({
         military: {

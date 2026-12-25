@@ -1,3 +1,11 @@
+## PM-SP: cartões de 13º e férias no padrão da folha federal — 25/12/2026
+
+- **Frente do cartão:** 13º com `Receber 1ª parte` e `Receber 2ª parte (acerto)`; bruto e líquido por parcela; férias com dias, data de início e totais.
+- **`Personalizar cálculo`:** composição da base com caixas de marcação, outras parcelas, valor bruto do holerite, `Cancelar` e `Aplicar ajustes`. Os campos de histórico do ano, ano incompleto, 1ª parte recebida e representação passaram para dentro dele.
+- **Regras:** LC nº 644/1989, art. 1º, §§ 1º a 4º, e Decreto nº 29.439/1988, arts. 1º a 3º e 7º, I; competências desde 07/2025. Sem ajuste, os valores são os mesmos de antes.
+- **Não levado da folha federal:** desconto de terço já recebido e abono de permanência.
+- **Holerites salvos:** reabrem com os valores gravados. Sem migração.
+
 ## Pensão alimentícia: pergunta sobre a dedução no IR — 25/12/2026
 
 - **Texto:** a pergunta passa a ser “Deduzir a pensão no Imposto de Renda mensal?”, com a exigência de decisão judicial, acordo homologado ou escritura pública na explicação. No percentual, o texto informa que vale também para o 13º e as férias. PM-SP e servidores. Sem mudança de cálculo.

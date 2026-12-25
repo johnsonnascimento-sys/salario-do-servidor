@@ -1,6 +1,7 @@
 import type { MilitaryThirteenthInput, MilitaryThirteenthMemory } from '../../../../types/militaryPayroll';
 import { centsToCurrency, divDecimal, mulDecimal, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
 import { capToCeiling, excludedParcelWarnings, separateCeilingWarning, hazardReplacedWarning, formatCompetence, previousCompetence, type MilitaryExtraPayContext } from './militaryExtraContext';
+import { composeExtraBase, informedExtraCents, manualExtraCents, manualExtraWarning } from './militaryExtraComposition';
 import { ALIMONY_DEDUCTION, ALIMONY_EXTRA, alimonyShare, isAlimonyIncluded, solveAlimony } from './militaryAlimony';
 import { calculateMilitarySeparateIncomeTax } from './militaryIncomeTax';
 import type { MilitaryMonthComposition } from './militaryMonthComposition';
@@ -13,11 +14,7 @@ const DEFAULT_FULL_MONTH_DAYS = 15;
 
 const percentOf = (cents: number, rate: number) => roundHalfUpToCents(mulDecimal(divDecimal(cents, 100), rate));
 
-const informedCents = (value: number | undefined, label: string): number | undefined => {
-    if (value === undefined) return undefined;
-    if (!Number.isFinite(value) || value < 0) throw new Error(`13º: ${label} inválido.`);
-    return roundHalfUpToCents(value);
-};
+const informedCents = (value: number | undefined, label: string) => informedExtraCents(value, `13º: ${label}`);
 
 const cbpmWarning = (context: MilitaryExtraPayContext) => context.medicalOn
     ? ['13º: calculado sem CBPM. A LC nº 644/1989, art. 10, prevê o desconto, mas a base e o momento não estão confirmados (P-05). O líquido pode ser menor.']
@@ -44,14 +41,32 @@ function thirteenthAlimony(context: MilitaryExtraPayContext) {
     return { plan, pensionOf, deductTax: isAlimonyIncluded(plan, ALIMONY_DEDUCTION.incomeTax, true) };
 }
 
-/** 1ª parte sobre as parcelas permanentes do mês. */
-function advanceFor(month: MilitaryMonthComposition, context: MilitaryExtraPayContext) {
+/** Parcelas do mês que formam a base, com as escolhas de "Personalizar cálculo". */
+function permanentBaseOf(input: MilitaryThirteenthInput, month: MilitaryMonthComposition, context: MilitaryExtraPayContext) {
+    const { fixed } = month;
     const { rule } = resolveThirteenthRule(context);
-    return cappedAdvance(sumClosedCents([
-        month.permanentCents,
-        rule.advance_excludes_hazard ? 0 : month.fixed.hazard.cents,
-        rule.advance_excludes_pro_labore ? 0 : month.fixed.proLaboreCents,
-    ]), context);
+    const settlement = input.part === 'acerto';
+    const incorporatedPensionCents = month.permanentPensionCents
+        - (month.permanentCents - month.incorporatedCents);
+    const parcel = (key: string, label: string, cents: number, pensionCents = cents, byDefault = true) =>
+        ({ key, label, cents, pensionCents, byDefault });
+    return composeExtraBase([
+        parcel('padrao', 'Padrão', fixed.salaryCents),
+        parcel('retp', fixed.gratification.model.gratificationLabel ?? 'RETP', fixed.gratificationCents),
+        parcel('quinquenio', fixed.serviceTime?.label ?? '', fixed.atsCents),
+        parcel('sexta_parte', fixed.serviceTime?.sixthLabel ?? '', fixed.sixthCents),
+        parcel('representacao_incorporada', 'Representação incorporada', month.incorporatedCents, incorporatedPensionCents),
+        // No acerto, insalubridade e pro labore são variáveis e têm apuração própria.
+        parcel('insalubridade', context.rules.hazard_pay.label, settlement || rule.advance_excludes_hazard ? 0 : fixed.hazard.cents),
+        parcel('pro_labore', fixed.proLabore?.memory.label ?? '', settlement || rule.advance_excludes_pro_labore ? 0 : fixed.proLaboreCents),
+        ...context.manualCredits.map(item =>
+            parcel(`avulsa:${item.id}`, item.label, item.cents, item.inPension ? item.cents : 0, false)),
+    ], input, '13º');
+}
+
+/** 1ª parte sobre a base permanente. */
+function advanceFor(input: MilitaryThirteenthInput, month: MilitaryMonthComposition, context: MilitaryExtraPayContext) {
+    return cappedAdvance(permanentBaseOf({ ...input, part: 'adiantamento' }, month, context).totalCents, context);
 }
 
 /** 1ª parte: metade das parcelas permanentes do mês anterior ao pagamento. */
@@ -65,9 +80,12 @@ function calculateAdvance(input: MilitaryThirteenthInput, context: MilitaryExtra
     const month = informedBaseCents > 0 ? undefined : context.composeMonth(previous);
     const estimatedMonth = informedBaseCents === 0 && !month;
     const referenceCompetence = estimatedMonth ? competence : previous;
-    const { baseCents, uncappedCents, advanceCents } = informedBaseCents > 0
-        ? cappedAdvance(informedBaseCents, context)
-        : advanceFor(month ?? context.current, context);
+    // A base informada pelo holerite já é o total: a composição não se aplica a ela.
+    const composed = informedBaseCents > 0 ? undefined : permanentBaseOf(input, month ?? context.current, context);
+    const manualCents = manualExtraCents(input, '13º, 1ª parte');
+    const computed = cappedAdvance(composed?.totalCents ?? informedBaseCents, context);
+    const { baseCents, uncappedCents } = computed;
+    const advanceCents = manualCents ?? computed.advanceCents;
     const common = {
         label: config.label,
         part: 'adiantamento' as const,
@@ -75,6 +93,8 @@ function calculateAdvance(input: MilitaryThirteenthInput, context: MilitaryExtra
         referenceCompetence,
         permanentBase: centsToCurrency(baseCents),
         variables: [],
+        ...(composed ? { composition: composed.composition } : {}),
+        ...(manualCents !== undefined ? { manual: true } : {}),
         source: rule.source,
     };
     if (alreadyPaidCents > 0) {
@@ -107,7 +127,9 @@ function calculateAdvance(input: MilitaryThirteenthInput, context: MilitaryExtra
             ...(rule.advance_pending ? [`13º, 1ª parte: ${rule.advance_pending}`] : []),
             ...(estimatedMonth ? [`13º, 1ª parte: não há tabela cadastrada para ${formatCompetence(previous)}. A base é a do próprio mês, como estimativa.`] : []),
             ...cbpmWarning(context),
-            ...separateCeilingWarning(context, uncappedCents, context.ceiling?.limitCents, '13º, 1ª parte'),
+            ...(composed?.pending ?? []),
+            ...(manualCents !== undefined ? [manualExtraWarning('13º, 1ª parte')]
+                : separateCeilingWarning(context, uncappedCents, context.ceiling?.limitCents, '13º, 1ª parte')),
         ],
         ...(alimonyCents > 0 ? { alimonyAmount: centsToCurrency(alimonyCents) } : {}),
         ...(pensionCents > 0 ? { pension: {
@@ -135,15 +157,22 @@ function calculateSettlement(input: MilitaryThirteenthInput, context: MilitaryEx
 
     const variables = calculateThirteenthVariables(input, context, month, service);
     const proportional = (cents: number) => roundHalfUpToCents(divDecimal(mulDecimal(divDecimal(cents, 100), twelfths), 12));
-    const permanentCents = proportional(month.permanentCents);
+    const composed = permanentBaseOf(input, month, context);
+    const permanentCents = proportional(composed.totalCents);
     const uncappedCents = sumClosedCents([permanentCents, variables.totalCents]);
     const limitCents = context.ceiling && proportional(context.ceiling.limitCents);
-    const grossCents = capToCeiling(context, uncappedCents, limitCents);
-    const pensionBaseCents = Math.min(grossCents, sumClosedCents([proportional(month.permanentPensionCents), variables.pensionCents]));
+    const computedCents = capToCeiling(context, uncappedCents, limitCents);
+    const computedPensionCents = Math.min(computedCents, sumClosedCents([proportional(composed.pensionCents), variables.pensionCents]));
+    const manualCents = manualExtraCents(input, '13º');
+    const grossCents = manualCents ?? computedCents;
+    // Com o bruto informado, a previdência mantém a proporção da composição.
+    const pensionBaseCents = manualCents === undefined ? computedPensionCents
+        : computedCents === 0 ? manualCents
+            : Math.round(manualCents * computedPensionCents / computedCents);
 
     const receivedCents = informedCents(input.advanceReceived, 'valor da 1ª parte');
     const advanceEstimated = receivedCents === undefined;
-    const advanceCents = receivedCents ?? Math.min(grossCents, advanceFor(month, context).advanceCents);
+    const advanceCents = receivedCents ?? Math.min(grossCents, advanceFor(input, month, context).advanceCents);
     const deductedCents = Math.min(advanceCents, grossCents);
     const toCompensateCents = advanceCents - deductedCents;
 
@@ -174,7 +203,9 @@ function calculateSettlement(input: MilitaryThirteenthInput, context: MilitaryEx
         referenceCompetence,
         twelfths,
         countedMonths,
-        permanentBase: centsToCurrency(month.permanentCents),
+        permanentBase: centsToCurrency(composed.totalCents),
+        composition: [...composed.composition, ...variables.composition],
+        ...(manualCents !== undefined ? { manual: true } : {}),
         permanentAmount: centsToCurrency(permanentCents),
         variables: variables.memory,
         gross: centsToCurrency(grossCents),
@@ -198,6 +229,8 @@ function calculateSettlement(input: MilitaryThirteenthInput, context: MilitaryEx
         pending: [
             ...(advanceAlimonyCents > 0 ? [`13º: a simulação supõe ${money(advanceAlimonyCents)} de pensão já descontada na 1ª parte. Confira o holerite.`] : []),
             ...variables.pending,
+            ...composed.pending,
+            ...(manualCents !== undefined ? [manualExtraWarning('13º')] : []),
             ...(advanceEstimated ? ['13º: a 1ª parte foi estimada em metade das parcelas permanentes. Informe o valor recebido para fechar o acerto.'] : []),
             ...(informedWithheldCents === undefined && advanceCents > 0 ? [withheldCents > 0
                 ? `13º: a simulação supõe ${money(withheldCents)} de previdência já descontada na 1ª parte. Informe o valor do holerite.`
@@ -212,7 +245,7 @@ function calculateSettlement(input: MilitaryThirteenthInput, context: MilitaryEx
             ...hazardReplacedWarning(month, '13º'),
             ...cbpmWarning(context),
             ...excludedParcelWarnings(context, '13º'),
-            ...separateCeilingWarning(context, uncappedCents, limitCents, '13º'),
+            ...(manualCents === undefined ? separateCeilingWarning(context, uncappedCents, limitCents, '13º') : []),
         ],
         source: rule.settlement_source ?? rule.source,
         sources: [

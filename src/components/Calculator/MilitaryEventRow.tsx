@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import type { Clock } from 'lucide-react';
-import type { MilitaryAlimonyMemory, MilitaryExtraDuty, MilitaryInputs, MilitaryPayrollRules } from '../../types/militaryPayroll';
+import type { MilitaryAlimonyMemory, MilitaryExtraDuty, MilitaryInputs, MilitaryPayrollRules, MilitaryThirteenthMemory, MilitaryVacationMemory } from '../../types/militaryPayroll';
 import { toPositiveNumber } from './dynamicPayrollForm.helpers';
 import { MilitaryAlimonyEditor } from './MilitaryAlimonyEditor';
 import { calculatorTargetClass } from './hooks/useCalculatorTargetFocus';
@@ -32,6 +32,8 @@ interface MilitaryEventRowProps {
     dutyRule?: NonNullable<MilitaryPayrollRules['duty_shift']>['versions'][number];
     dejemImpact?: MilitaryExtraDuty['dejemTaxImpact'];
     alimony?: MilitaryAlimonyMemory;
+    thirteenth?: MilitaryThirteenthMemory;
+    vacation?: MilitaryVacationMemory;
     calculationReady: boolean;
     amount?: { value: number; kind: 'gross' | 'discount' };
     net?: number;
@@ -54,6 +56,8 @@ export const MilitaryEventRow: React.FC<MilitaryEventRowProps> = ({
     dutyRule,
     dejemImpact,
     alimony,
+    thirteenth,
+    vacation,
     calculationReady,
     amount,
     net,
@@ -63,6 +67,9 @@ export const MilitaryEventRow: React.FC<MilitaryEventRowProps> = ({
     onRemove,
     onChange,
 }) => {
+    const [personalizing, setPersonalizing] = useState(false);
+    // Fechar o painel descarta o rascunho de "Personalizar cálculo".
+    useEffect(() => { if (!editing) setPersonalizing(false); }, [editing]);
     const cardId = militaryEventElementId(event.id);
     const panelId = `${cardId}-editor`;
     const help = { label: `Explicação sobre ${event.label}`, content: <MilitaryHelp source={source}>{helpText}</MilitaryHelp> };
@@ -86,9 +93,11 @@ export const MilitaryEventRow: React.FC<MilitaryEventRowProps> = ({
     const renderFields = (id: MilitaryEventId) => {
         switch (id) {
             case 'decimo':
-                return <MilitaryThirteenthEditor inputs={inputs} year={year} onChange={onChange} />;
+                return <MilitaryThirteenthEditor key={String(editing)} inputs={inputs} year={year} onChange={onChange}
+                    memory={calculationReady ? thirteenth : undefined} onPersonalizingChange={setPersonalizing} />;
             case 'ferias':
-                return <MilitaryVacationEditor inputs={inputs} onChange={onChange} />;
+                return <MilitaryVacationEditor key={String(editing)} inputs={inputs} onChange={onChange}
+                    memory={calculationReady ? vacation : undefined} onPersonalizingChange={setPersonalizing} />;
             case 'jornada':
                 return <MilitaryDejemEditor inputs={inputs} dutyRule={dutyRule} dejemImpact={dejemImpact} onChange={onChange} />;
             case 'delegada':
@@ -136,7 +145,7 @@ export const MilitaryEventRow: React.FC<MilitaryEventRowProps> = ({
             >
                 <div className="space-y-4">
                     {renderFields(event.id)}
-                    {summaryLines.length > 0 && <PresetGrossSummary compact lines={summaryLines} />}
+                    {!personalizing && summaryLines.length > 0 && <PresetGrossSummary compact lines={summaryLines} />}
                 </div>
             </RubricEditorDialog>
         </div>

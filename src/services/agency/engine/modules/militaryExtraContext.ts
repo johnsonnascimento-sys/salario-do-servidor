@@ -18,6 +18,8 @@ export interface MilitaryExtraPayContext {
     /** Rubrica avulsa de representação não incorporada, que não entra no 13º nem no terço. */
     hasManualRepresentation: boolean;
     medicalOn: boolean;
+    /** Créditos avulsos da folha, que só entram no 13º ou no terço por escolha. */
+    manualCredits: { id: string; label: string; cents: number; inPension: boolean }[];
     /** Teto da competência; só limita as bases quando o abate está aplicado. */
     ceiling?: { limitCents: number; applied: boolean };
     pensionRate: number;
