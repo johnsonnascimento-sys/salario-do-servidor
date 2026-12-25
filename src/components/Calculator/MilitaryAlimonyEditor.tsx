@@ -62,7 +62,7 @@ export const MilitaryAlimonyEditor: React.FC<Props> = ({ inputs, memory, ready, 
                 onCustomize={editor.open}
                 customizeRef={editor.customizeRef}
             />
-            <AlimonyTitleField value={hasLegalTitle} onChange={value => change({ hasLegalTitle: value })} />
+            <AlimonyTitleField value={hasLegalTitle} percentage={alimony.mode === 'percentual'} onChange={value => change({ hasLegalTitle: value })} />
         </div>
     );
 };

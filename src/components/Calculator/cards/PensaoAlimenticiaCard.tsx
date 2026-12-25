@@ -288,7 +288,7 @@ export const PensaoAlimenticiaCard: React.FC<PensaoAlimenticiaCardProps> = ({
                         onCustomize={editor.open}
                         customizeRef={editor.customizeRef}
                     />
-                    <AlimonyTitleField value={state.pensaoTituloJudicial} onChange={value => saveField('pensaoTituloJudicial', value)} />
+                    <AlimonyTitleField value={state.pensaoTituloJudicial} percentage={tipo === 'percentual'} onChange={value => saveField('pensaoTituloJudicial', value)} />
                 </>
             )}
         </div>

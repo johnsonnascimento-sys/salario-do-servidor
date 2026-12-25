@@ -1,3 +1,7 @@
+## Pensão alimentícia: pergunta sobre a dedução no IR — 25/12/2026
+
+- **Texto:** a pergunta passa a ser “Deduzir a pensão no Imposto de Renda mensal?”, com a exigência de decisão judicial, acordo homologado ou escritura pública na explicação. No percentual, o texto informa que vale também para o 13º e as férias. PM-SP e servidores. Sem mudança de cálculo.
+
 ## Pensão alimentícia reduz o IRRF dos servidores (PJU e MPU) — 25/12/2026
 
 - **Pergunta no cartão:** “Há decisão judicial, acordo homologado ou escritura pública?”. Com “Sim”, a pensão entra nas deduções do IRRF. Lei nº 9.250/1995, art. 4º, II; todas as competências com tabela cadastrada.
