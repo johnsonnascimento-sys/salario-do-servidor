@@ -4,7 +4,7 @@
 
 | Item | Situação em 25/12/2026 |
 | --- | --- |
-| UFESP de 2025, 2026 e 2027 (`P-07`) | Conferida no Diário Oficial. Migração pronta, a aplicar em produção |
+| UFESP de 2025, 2026 e 2027 (`P-07`) | Conferida no Diário Oficial. Migração aplicada em produção |
 | Coeficientes do MPSP (`P-02`) | Lidos na republicação de 05/10/2026. Cálculo na Fase 2 |
 | Incidências municipais da GAM (`P-03`) | Lidas no manual da Prefeitura. Falta a tabela de 11/2026 |
 | Teto de 2027 (`P-08`) | Sem lei publicada até o Diário Oficial de 23/12/2026 |

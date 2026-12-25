@@ -88,7 +88,7 @@ Registradas apenas para rastreabilidade; **não** devem ser implementadas neste 
 
 ## 3. Diagnóstico congelado do motor atual (`e5748dd` / `42d9f074`)
 
-> **Atualização de 25/12/2026 (Fases 0 e 1 do plano de pendências):** UFESP de 2025, 2026 e 2027 conferida no Diário Oficial; `20261225030000_pm_sp_ufesp_official_acts.sql` retira o `pending_check` (aplicação em produção pendente de autorização). O texto dos atos do DOE sai em `https://do-api-web-search.doe.sp.gov.br/v2/publications/<caminho do ato>`. Sem acesso por ferramenta: `legislacao.fazenda.sp.gov.br` (encerra a conexão), SGGD (proteção contra robôs), STF (403), biblioteca do MPSP (erro 500) e `vclipping` (sem resposta segura).
+> **Atualização de 25/12/2026 (Fases 0 e 1 do plano de pendências):** UFESP de 2025, 2026 e 2027 conferida no Diário Oficial; `20261225030000_pm_sp_ufesp_official_acts.sql` retira o `pending_check` (aplicada em produção em 25/12/2026). O texto dos atos do DOE sai em `https://do-api-web-search.doe.sp.gov.br/v2/publications/<caminho do ato>`. Sem acesso por ferramenta: `legislacao.fazenda.sp.gov.br` (encerra a conexão), SGGD (proteção contra robôs), STF (403), biblioteca do MPSP (erro 500) e `vclipping` (sem resposta segura).
 
 > **Atualização Entrega 5:** matriz do teto completa e versão de 2027 com `pending_check` em `20261225010000_pm_sp_entrega5_ceiling.sql` (aplicada em produção; conferido em 25/12/2026). Em 24 e 25/12/2026, a pesquisa no portal da Alesp mostrou o PL nº 964/2026 em autógrafo (nº 34.526, de 18/12/2026), sem lei localizada. O Diário Oficial de 19 a 23/12/2026 também não traz a lei; não houve edição em 24 e 25/12. A Lei nº 18.385/2025 prorroga o subsídio só para 2026.
 
