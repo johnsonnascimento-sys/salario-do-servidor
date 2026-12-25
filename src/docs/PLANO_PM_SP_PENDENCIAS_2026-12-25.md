@@ -6,14 +6,16 @@
 | --- | --- |
 | UFESP de 2025, 2026 e 2027 (`P-07`) | Conferida no Diário Oficial. Migração aplicada em produção |
 | Coeficientes do MPSP (`P-02`) | Cálculo automático desde 08/2026 |
-| CBPM no 13º (`P-05`) e no terço (`P-06`) | Calculada pela norma, com aviso e opção de retirar |
+| CBPM no 13º (`P-05`) | Calculada pela norma, com aviso e opção de retirar |
+| Terço de férias (`P-06`) | Previdência fora, confirmada. CBPM fora por padrão, com aviso, conforme demonstrativo de 10/2026 |
 | Bancas e comissões (`P-04`) | No IRRF, sem reflexos. SPPREV, CBPM, 13º, férias e teto a confirmar |
-| Truncamento, PM 39, ano incompleto e fracionamento | Dependem do holerite ou da resposta oficial |
+| Truncamento | Adotado: dois demonstrativos com o mesmo padrão |
+| PM 39, ano incompleto e fracionamento | Dependem da resposta oficial |
 | IRRF federal (centavos residuais) | PR separado, com aprovação do impacto |
 | Incidências municipais da GAM (`P-03`) | IRRF da Prefeitura por valor informado. Falta a tabela de 11/2026 |
 | Teto de 2027 (`P-08`) | Sem lei publicada até o Diário Oficial de 23/12/2026 |
 | Pedidos de acesso à informação | Texto pronto, a enviar pelo usuário |
-| Holerite de 20 anos ou mais (`P-01`) | Aguardando o usuário |
+| Holerite de 20 anos ou mais (`P-01`) | Recebido (10/2026): a sexta-parte inclui a insalubridade. Pendência encerrada |
 | Códigos de folha e Tema 163/STF | Sites recusam o acesso automatizado |
 
 **Origem dos dados:** a seção "O que a leitura das normas já resolve" foi conferida nos textos da Alesp. As regras e os valores das Fases 3 e 4, e o tratamento do 13º até 2025, vêm do documento de referência v3.3 ou do cadastro atual. Eles precisam ser conferidos no ato oficial antes de virar cálculo.

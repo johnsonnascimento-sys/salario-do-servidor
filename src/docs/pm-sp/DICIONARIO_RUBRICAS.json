@@ -349,7 +349,7 @@
         ],
         "unidade": "R$/mês",
         "limites": "Sem teto legal de períodos (limite artificial max_input_periods removido na Entrega 1).",
-        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "arredondamento": "Truncado em centavos no fechamento, como nos demonstrativos de 01 e 10/2026.",
         "fatoGerador": "Cada 5 anos (1.825 dias) de efetivo exercício reconhecido.",
         "elegibilidade": "Militar com ao menos 1 quinquênio completo.",
         "formula": "0,05 × n × (Padrão + RETP + Pro labore elegível)",
@@ -433,7 +433,7 @@
         "regime": "Estatutário militar estadual SP",
         "fontePagadora": "Estado de São Paulo",
         "codigoOficial": "NC",
-        "codigoIndicativo": "010.001",
+        "codigoIndicativo": "010.001 (010.009 sobre a insalubridade)",
         "natureza": "remuneratória",
         "id": "SEXTA_PARTE",
         "familia": "SEXTA_PARTE",
@@ -454,15 +454,16 @@
           "PADRAO",
           "RETP",
           "ATS_QUINQUENIO",
-          "PRO_LABORE"
+          "PRO_LABORE",
+          "INSALUBRIDADE"
         ],
         "unidade": "R$/mês",
         "limites": "1/6 (16,6667%) da base elegível.",
-        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "arredondamento": "Truncada em centavos em duas contas, sem e com a insalubridade.",
         "fatoGerador": "Completar 20 anos de efetivo exercício reconhecido (4 quinquênios).",
         "elegibilidade": "Militar com >= 20 anos de efetivo exercício.",
-        "formula": "(Padrão + RETP + ATS + Pro labore elegível) ÷ 6",
-        "base": "Na LC nº 731/1993, art. 3º, III, não inclui insalubridade; motor atual inclui (Pendência P-01)."
+        "formula": "(Padrão + RETP + ATS + Pro labore elegível) ÷ 6 + Insalubridade ÷ 6",
+        "base": "Inclui a insalubridade, conferida em demonstrativo de 10/2026, embora a LC nº 731/1993, art. 3º, III, não a cite. A pessoa pode retirar."
       },
       "incidencias": {
         "retp": {
@@ -514,13 +515,13 @@
       },
       "evidencia": {
         "alcanceDecisaoJudicial": "Não aplicável.",
-        "situacaoCatalogo": "Requer atualização",
+        "situacaoCatalogo": "Implementado",
         "catalogoNormativoIds": [
           "677464c7-410a-5455-8687-093b79a2ce19",
           "92181d08-e56b-5562-ab0d-8c3aa7647349"
         ],
         "entregaAlvo": "Entrega 1",
-        "testeAssociado": "tests/pmSpEntrega1.test.ts",
+        "testeAssociado": "tests/pmSpHolerite.test.ts",
         "ato": "LC nº 731/1993 e CE/SP",
         "dispositivo": "LC 731 art. 3º, III; CE/SP art. 129",
         "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/1993/compilacao-lei.complementar-731-26.10.1993.html",
@@ -2665,17 +2666,17 @@
         },
         "spprev": {
           "status": "negativa",
-          "regra": "LC nº 1.013/2007: exclui vantagem não incorporável (art. 7º, § 1º, item 8) e só inclui o 13º (art. 9º). Tema 163/STF e holerite a conferir (Pendência P-06)."
+          "regra": "LC nº 1.013/2007: exclui vantagem não incorporável (art. 7º, § 1º, item 8) e só inclui o 13º (art. 9º). Confirmado em demonstrativo de 10/2026."
         },
         "cbpm": {
           "status": "condicional",
-          "regra": "2% sobre o terço (Decreto nº 29.439/1988, art. 8º, c/c Lei nº 452/1974, Título III). Prática da folha a conferir (Pendência P-06).",
-          "dadoDecisorio": "Contribuinte da CBPM e opção em Personalizar cálculo.",
+          "regra": "O Decreto nº 29.439/1988, art. 8º, prevê 2%, mas o demonstrativo de 10/2026 veio sem o desconto. Começa fora, com aviso (Pendência P-06).",
+          "dadoDecisorio": "Opção de incluir a CBPM em Personalizar cálculo.",
           "resultadoPorHipotese": {
-            "contribuinte": "Desconta 2%.",
-            "nao_contribuinte": "Não desconta."
+            "incluida": "Desconta 2%.",
+            "sem_escolha": "Não desconta e avisa."
           },
-          "ausenciaDado": "Segue a opção de assistência médica da folha."
+          "ausenciaDado": "Não desconta e avisa."
         },
         "teto": {
           "status": "NC",
@@ -2850,7 +2851,7 @@
         ],
         "unidade": "R$/mês",
         "limites": "2% ativa/inativo; 1% pensão (fora do ciclo).",
-        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "arredondamento": "Truncado em centavos no fechamento, como nos demonstrativos de 01 e 10/2026.",
         "fatoGerador": "Manutenção do vínculo assistencial CBPM/Cruz Azul.",
         "elegibilidade": "Contribuinte da assistência médica (facultatividade judicial — Tema 55/STF).",
         "formula": "0,02 × retribuição-base elegível após abate-teto.",
@@ -3026,7 +3027,7 @@
         "natureza": "desconto por decisão, acordo ou escritura",
         "id": "PENSAO_ALIMENTICIA",
         "familia": "PENSAO_ALIMENTICIA",
-        "descricao": "Pensão alimentícia descontada na folha mensal (valor informado)"
+        "descricao": "Pensão alimentícia por percentual ou valor fixo"
       },
       "periodo": {
         "vigenciaInicial": "2025-07-01",
@@ -3041,12 +3042,12 @@
         "incompatibilidades": "Nenhuma registrada no escopo ativo.",
         "dependencias": [],
         "unidade": "R$/mês",
-        "limites": "Só a folha mensal. A pensão sobre 13º e férias não é calculada; a folha avisa.",
-        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "limites": "Valor fixo: só a folha mensal. Percentual: também 13º e férias.",
+        "arredondamento": "Truncado em centavos no fechamento, como nos demonstrativos de 01 e 10/2026.",
         "fatoGerador": "Desconto de pensão alimentícia no holerite.",
         "elegibilidade": "Quem tem o desconto em folha. Reduz o IRRF só com decisão judicial, acordo homologado ou escritura pública.",
-        "formula": "Valor informado, sem cálculo de percentual: a base depende de cada decisão.",
-        "base": "Valor do holerite."
+        "formula": "Percentual × (créditos marcados − abatimentos marcados), ou valor informado.",
+        "base": "Padrão: créditos remuneratórios menos SPPREV e CBPM, sem descontar o IRRF. Ajustável conforme a decisão."
       },
       "incidencias": {
         "retp": {
@@ -3062,12 +3063,24 @@
           "regra": "É desconto."
         },
         "decimoTerceiro": {
-          "status": "negativa",
-          "regra": "Não calculada no 13º; a folha avisa."
+          "status": "condicional",
+          "regra": "Por percentual, alcança o 13º; por valor fixo, não.",
+          "dadoDecisorio": "Modalidade e parcelas marcadas.",
+          "resultadoPorHipotese": {
+            "percentual": "Calculada e deduzida do IRRF do 13º.",
+            "valor_fixo": "Não calculada; a folha avisa."
+          },
+          "ausenciaDado": "A folha avisa."
         },
         "tercoFerias": {
-          "status": "negativa",
-          "regra": "Não calculada no terço; a folha avisa."
+          "status": "condicional",
+          "regra": "Por percentual, alcança o terço (demonstrativo de 10/2026); por valor fixo, não.",
+          "dadoDecisorio": "Modalidade e parcelas marcadas.",
+          "resultadoPorHipotese": {
+            "percentual": "Calculada e deduzida do IRRF do mês.",
+            "valor_fixo": "Não calculada; a folha avisa."
+          },
+          "ausenciaDado": "A folha avisa."
         },
         "irrf": {
           "status": "condicional",

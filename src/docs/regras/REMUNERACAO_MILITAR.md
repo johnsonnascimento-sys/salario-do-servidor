@@ -23,7 +23,7 @@ As escolhas militares ficam em `CalculatorState.military`, com padrões vindos d
 | Pro labore | Percentual do padrão por função (`pro_labore`, art. 6º da LC nº 731/1993), só para os cargos listados | Condicional (`proLaboreInPension`) | Sim |
 | Insalubridade | Valor fixo de `hazard_pay` (ausência ou graus mínimo R$ 196,38, médio R$ 392,81 e máximo R$ 785,67) | Sim | Sim |
 | Quinquênio | 5% por período sobre padrão, RETP e pro labore (`service_time`), sem limite artificial (`max_input_periods` removido) | Sim | Sim |
-| Sexta-parte | Um sexto, a partir de 4 quinquênios, com controle explícito e independente (`serviceSixthOnHazard`; Pendência `P-01` em conferência) | Sim | Sim |
+| Sexta-parte | Um sexto, a partir de 4 quinquênios, também sobre a insalubridade, com opção de retirar (`serviceSixthOnHazard`) | Sim | Sim |
 | Previdência militar | Alíquota única de `pension`, sem teto, sobre base independente (`bases.spprev`) | — | Deduz |
 | CBPM | Alíquota de `medical_assistance` sobre base independente (`bases.cbpm`); exclui representações não incorporadas (Lei nº 452/1974, art. 31, § 3º) | — | Não deduz |
 
@@ -35,18 +35,20 @@ Fonte: Lei nº 9.250/1995, art. 4º, II, e § 2º. Regra `alimony` da configura�
 
 - O cartão segue o da folha federal: **Percentual** (padrão do lançamento novo, 30%) ou **Valor fixo**. Holerite salvo sem modalidade é valor fixo, com o valor gravado.
 - No percentual, `Personalizar cálculo` define o que entra e o que se abate, conforme a decisão ou o acordo. A base é a soma dos créditos marcados e de outras parcelas, menos os abatimentos marcados e outros abatimentos.
-- Começam marcados: parcelas remuneratórias, DEJEM, Atividade Delegada, gratificações, 13º, férias, IRRF, SPPREV, abate-teto e IR retido pelo município. Começam fora: auxílio e diárias (verbas indenizatórias), rubricas avulsas, CBPM e descontos avulsos.
+- Começam marcados: parcelas remuneratórias, DEJEM, Atividade Delegada, gratificações, 13º, férias, SPPREV, CBPM, abate-teto e IR retido pelo município. Começam fora: auxílio e diárias (verbas indenizatórias), rubricas avulsas, IRRF e descontos avulsos. SPPREV, CBPM e IRRF seguem os demonstrativos de 01 e 10/2026 (`included_default`).
 - Como o IRRF depende da pensão e a pensão pode depender do IRRF, a apuração se repete até o centavo estabilizar (`militaryAlimonyMonth.ts`).
 - Com decisão judicial, acordo homologado ou escritura pública, o valor entra nas deduções legais do IRRF mensal, com e sem DEJEM. Se o desconto simplificado for maior, ele continua aplicado.
 - Sem título, é só desconto. Sem resposta, não reduz o imposto e o líquido fica não definitivo.
 - Não muda SPPREV, CBPM nem teto.
-- No percentual, 13º e terço de férias têm pensão própria, deduzida no IRRF de cada um. A base é o valor da parcela menos IRRF e, no 13º, a previdência. No acerto do 13º, apura-se sobre o 13º inteiro e desconta-se a pensão que se supõe paga na 1ª parte, com aviso.
+- No percentual, 13º e terço de férias têm pensão própria, com os mesmos abatimentos escolhidos para o mês. A do 13º reduz o IRRF dele. A das férias reduz o IRRF do mês (`vacation_reduces_monthly_tax`), como no demonstrativo de 10/2026. No acerto do 13º, apura-se sobre o 13º inteiro e desconta-se a pensão que se supõe paga na 1ª parte, com aviso.
 - No valor fixo, a pensão é só da folha mensal; com 13º ou férias, a folha avisa.
 - Pensão lançada como desconto avulso em holerite antigo continua sem reduzir o imposto. Com os dois lançamentos, a folha avisa que o valor pode estar em dobro.
 
 ## Tempo de serviço
 
-Fontes: LC nº 731/1993, art. 3º, II e III, e art. 6º (redação da LC nº 1.197/2013); Constituição do Estado, arts. 115, XVI, e 129. O quinquênio não entra na própria base e não possui limite máximo legal (`max_input_periods` removido). A insalubridade fica fora do quinquênio por padrão (TJ-SP, IRDR Tema 47 / 0026477-31.2021.8.26.0000), com opção para quem a recebe no holerite (`militaryServiceOnHazard`), e possui controle explícito e independente na sexta-parte (`militarySixthOnHazard`). Enquanto a Pendência `P-01` não for homologada com demonstrativo anonimizado, a configuração ativa mantém a prática da folha pública (`sixth_includes_hazard: true`) e sinaliza a divergência (R$ 1.533,94 vs R$ 1.403,00 no 1º Sargento 20a, diferença líquida de R$ 82,34). A função `resolveRecognizedServiceTime` calcula datas de aquisição de 5 e 20 anos (com interrupções, sem duplicar os 583 dias da pandemia nem gerar atrasados). Cada parcela é arredondada uma vez.
+Fontes: LC nº 731/1993, art. 3º, II e III, e art. 6º (redação da LC nº 1.197/2013); Constituição do Estado, arts. 115, XVI, e 129. O quinquênio não entra na própria base e não possui limite máximo legal (`max_input_periods` removido). A insalubridade fica fora do quinquênio por padrão (TJ-SP, IRDR Tema 47 / 0026477-31.2021.8.26.0000), com opção para quem a recebe no holerite (`militaryServiceOnHazard`), e possui controle explícito e independente na sexta-parte (`militarySixthOnHazard`). A sexta-parte inclui a insalubridade (`sixth_includes_hazard: true`): o art. 3º, III, não a cita, mas o demonstrativo de 10/2026 paga (`P-01`, encerrada). A função `resolveRecognizedServiceTime` calcula datas de aquisição de 5 e 20 anos (com interrupções, sem duplicar os 583 dias da pandemia nem gerar atrasados).
+
+**Centavos (`militaryRounding.ts`).** `cents_truncation.rubrics` lista o que o pagador trunca: quinquênio, sexta-parte, CBPM e pensão por percentual, conforme os demonstrativos de 01 e 10/2026. A sexta-parte é truncada em duas contas, sem e com a insalubridade, que a folha paga em rubricas separadas. As demais parcelas são arredondadas uma vez.
 
 ## Contrato de eventos simultâneos
 
@@ -81,7 +83,7 @@ Folha, 13º e férias são três apurações na mesma competência, cada uma com
 - **Descontos:** previdência e IRRF sobre o 13º inteiro, menos a previdência já retida.
 - **CBPM no 13º (`medical_withheld`, `P-05`):** alíquota de `medical_assistance` sobre o 13º inteiro, no acerto, menos a já descontada (LC nº 644/1989, art. 10; Decreto nº 70.310/2025, art. 1º, II). Até 31/12/2025, também na 1ª parte (`advance_medical_withheld`; Decreto nº 42.564/1997, art. 3º). Representação fica fora da base. Só para quem contribui, sem deduzir do IRRF, e pode ser retirada em `Personalizar cálculo`. A folha avisa que falta conferir em holerite.
 
-**1/3 de férias (`militaryVacation.ts`).** Um terço da remuneração do mês de início do gozo × dias ÷ 30. Aceita de 1 a 30 dias, sem conferir o direito nem o fracionamento. Imposto zero quando o terço não passa do limite de isenção (`zero_tax_up_to_exempt_income`). CBPM de 2% para quem contribui (Decreto nº 29.439/1988, art. 8º, que remete ao Título III da Lei nº 452/1974), sem representação na base e com opção de retirar. Sem previdência: a LC nº 1.013/2007 exclui vantagem não incorporável (art. 7º, § 1º, item 8) e só inclui o 13º (art. 9º).
+**1/3 de férias (`militaryVacation.ts`).** Um terço da remuneração do mês de início do gozo × dias ÷ 30. Aceita de 1 a 30 dias, sem conferir o direito nem o fracionamento. Imposto zero quando o terço não passa do limite de isenção (`zero_tax_up_to_exempt_income`). CBPM fora por padrão (`medical_default_included: false`): o Decreto nº 29.439/1988, art. 8º, prevê 2%, mas o demonstrativo de 10/2026 veio sem ela. A folha avisa, e a pessoa pode incluir; a base não leva representação. Sem previdência: a LC nº 1.013/2007 exclui vantagem não incorporável (art. 7º, § 1º, item 8) e só inclui o 13º (art. 9º).
 
 **Cartões de 13º e férias (mesmo padrão da folha federal).** A frente mostra as opções e os totais por parcela; `Personalizar cálculo` trabalha em rascunho, com `Cancelar` e `Aplicar ajustes`.
 
@@ -92,7 +94,7 @@ Folha, 13º e férias são três apurações na mesma competência, cada uma com
 
 **Mês anterior com outra gratificação.** Antes da cessação da compensação orgânica, a base usa essa parcela no lugar da insalubridade (LC nº 745/1993, art. 9º), com aviso para conferir o holerite. Representação lançada como rubrica avulsa fica fora do 13º e do terço, com aviso.
 
-**Calculado pela norma, com aviso de líquido não definitivo até haver holerite:** CBPM no 13º (`P-05`) e no terço, e terço sem previdência (`P-06`). A licença do art. 4º da LC nº 644/1989 não é calculada para militares.
+**Calculado pela norma, com aviso de líquido não definitivo até haver holerite:** CBPM no 13º (`P-05`). **Conforme um demonstrativo, com aviso:** terço sem CBPM (`P-06`). A licença do art. 4º da LC nº 644/1989 não é calculada para militares.
 
 ## Extras do mês (Entrega 2)
 

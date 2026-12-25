@@ -19,7 +19,7 @@
 | `PADRAO_2026_04` | Padrão de vencimento (+10%, tabela Abr/2026 em diante) | NC (ind.: 001.001) | 2026-04-01 → aberta | Sim | Sim | Sim | Sim | Sim | Sim | Sim | Cond. | Sim | Sim | [N][P] / [N][P] | A conferir |
 | `RETP` | Regime Especial de Trabalho Policial Militar (RETP) | NC (ind.: 004.001) | 2025-07-01 → aberta | Não | Sim | Sim | Sim | Sim | Sim | Sim | Cond. | Sim | Sim | [N] / [N] | A conferir |
 | `ATS_QUINQUENIO` | Adicional por Tempo de Serviço — Quinquênio | NC (ind.: 009.001 (008.087 na ação judicial de vencimentos integrais)) | 2025-07-01 → aberta | Não | Não | Sim | Sim | Sim | Sim | Sim | Cond. | Sim | Sim | [N][J] / [N][J][P] | Implementado |
-| `SEXTA_PARTE` | Sexta-parte dos vencimentos (aos 20 anos) | NC (ind.: 010.001) | 2025-07-01 → aberta | Não | Não | Não | Sim | Sim | Sim | Sim | Cond. | Sim | Sim | [N][C] / [N][P] | Requer atualização |
+| `SEXTA_PARTE` | Sexta-parte dos vencimentos (aos 20 anos) | NC (ind.: 010.001 (010.009 sobre a insalubridade)) | 2025-07-01 → aberta | Não | Não | Não | Sim | Sim | Sim | Sim | Cond. | Sim | Sim | [N][C] / [N][P] | Implementado |
 | `INSALUBRIDADE` | Adicional de insalubridade (graus mínimo, médio e máximo) | NC (ind.: 012.001) | 2025-07-01 → aberta | Não | Não | Cond. | Sim | Cond. | Sim | Sim | Cond. | Sim | Cond. | [N][J] / [N][P] | A conferir |
 | `PRO_LABORE` | Gratificação pro labore de direção, chefia e comando | NC | 2025-07-01 → aberta | Não | Sim | Sim | Sim | Sim | Sim | Cond. | Cond. | Sim | Cond. | [N][P] / [N][P] | A conferir |
 | `GRAT_REPRESENTACAO_EXECUTIVO` | Gratificação de representação no Poder Executivo (UBV) | NC (ind.: 005.014 (se GRI)) | 2025-07-01 → aberta | Não | Cond. | Cond. | Sim | Cond. | Sim | Cond. | Não | Sim | Cond. | [N][J] / [N][P] | A conferir |
@@ -44,7 +44,7 @@
 | `SPPREV_ATIVA` | Contribuição previdenciária militar (SPPREV — ativa) | NC (ind.: 070.184) | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Cond. | Não | Não | Não | Não | [N][J] / [N][J][P] | A conferir |
 | `CBPM_ATIVA` | Contribuição de assistência médico-hospitalar (CBPM / Cruz Azul) | NC (ind.: 070.018) | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N][J] / [N][J][P] | A conferir |
 | `IRRF_MENSAL_2026` | Imposto de Renda Retido na Fonte (tabela e redutor 2026) | NC (ind.: 070.012) | 2026-01-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N] / [N] | Implementado |
-| `PENSAO_ALIMENTICIA` | Pensão alimentícia descontada na folha mensal (valor informado) | NC (ind.: 078.006) | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Cond. | Não | Não | Não | Não | [P] / [N] | Implementado |
+| `PENSAO_ALIMENTICIA` | Pensão alimentícia por percentual ou valor fixo | NC (ind.: 078.006) | 2025-07-01 → aberta | Não | Não | Não | Cond. | Cond. | Cond. | Não | Não | Não | Não | [P] / [N] | Implementado |
 | `ABATE_TETO_PMESP` | Abate-teto constitucional estadual (Executivo SP — desligado) | NC | 2025-07-01 → 2026-12-31 | Não | Não | Não | NC | NC | Cond. | Cond. | Cond. | Não | Não | [N][J] / [N][J][P] | A conferir |
 | `RUBRICAS_AVULSAS_MILITARES` | Créditos e descontos avulsos militares (military.manualRubrics) | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Cond. | Cond. | Cond. | NC | NC | [P] / [C][P] | A conferir |
 
@@ -78,8 +78,10 @@
 | `ATIVIDADE_DELEGADA` | IRRF | Fonte pagadora e existência de retenção municipal comprovada. | Preservar valor informado e exibir aviso de conferência do convênio. |
 | `AJUDA_CUSTO_PM` | IRRF | Motivo da ajuda de custo. | Sem motivo, não há cálculo. |
 | `DECIMO_TERCEIRO_SALARIO` | CBPM | Contribuinte da CBPM e opção em Personalizar cálculo. | Segue a opção de assistência médica da folha. |
-| `TERCO_FERIAS` | CBPM | Contribuinte da CBPM e opção em Personalizar cálculo. | Segue a opção de assistência médica da folha. |
+| `TERCO_FERIAS` | CBPM | Opção de incluir a CBPM em Personalizar cálculo. | Não desconta e avisa. |
 | `SPPREV_ATIVA` | IRRF | Comparação entre deduções legais (SPPREV + dependentes) e desconto simplificado mensal (R$ 607,20 em 2026). | Comparação entre deduções legais e desconto simplificado implementada na camada militar na Entrega 1 (sem alterar calculateCareerIncomeTax). |
+| `PENSAO_ALIMENTICIA` | 13º | Modalidade e parcelas marcadas. | A folha avisa. |
+| `PENSAO_ALIMENTICIA` | 1/3 férias | Modalidade e parcelas marcadas. | A folha avisa. |
 | `PENSAO_ALIMENTICIA` | IRRF | Resposta sobre decisão judicial, acordo homologado ou escritura pública. | Não reduz o IRRF e marca o líquido como não definitivo. |
 | `ABATE_TETO_PMESP` | IRRF | Homogeneidade das incidências das parcelas atingidas e critério de distribuição. | Exibir excesso e manter apuração definitiva pendente. |
 | `ABATE_TETO_PMESP` | SPPREV | Homogeneidade das incidências e critério de distribuição. | Exibir excesso e manter apuração definitiva pendente. |

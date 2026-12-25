@@ -26,6 +26,7 @@ import { calculateMilitaryFixedRemuneration } from './militaryFixedRemuneration'
 import { calculateMilitaryMonthlyIncomeTax } from './militaryIncomeTax';
 import { calculateMilitaryMonthComposition, composeMilitaryMonth } from './militaryMonthComposition';
 import { collectMilitaryPendingWarnings, MUNICIPAL_TAX_LABEL } from './militaryPendencies';
+import { closeRubricCents } from './militaryRounding';
 import { requireRule } from './militaryRules';
 import { calculateMilitaryThirteenth } from './militaryThirteenth';
 import { calculateMilitaryVacation } from './militaryVacation';
@@ -180,7 +181,7 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
 
     const pensionCents = roundHalfUpToCents(mulDecimal(divDecimal(pensionBaseCents, 100), pensionRule.rate));
     const medicalCents = medicalOn
-        ? roundHalfUpToCents(mulDecimal(divDecimal(medicalBaseCents, 100), medicalRule.rate))
+        ? closeRubricCents(rules, 'cbpm', mulDecimal(divDecimal(medicalBaseCents, 100), medicalRule.rate))
         : 0;
     const dependentsCount = Math.max(0, Math.floor(params.dependents || 0));
     const dependentsCents = roundHalfUpToCents(mulDecimal(dependentsCount, config.values?.deducao_dep || 0));
@@ -193,56 +194,6 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
     const withheldCents = sumClosedCents([
         roundHalfUpToCents(duty?.withheldIncomeTax ?? 0), representation?.withheldTaxCents ?? 0,
     ]);
-
-    // Créditos da folha mensal, que também formam a base da pensão por percentual.
-    const creditParcels: MilitaryEventParcel[] = [
-        makeEventParcel('padrao', `${gratification.model.baseLabel ?? 'Padrão'} (${padraoDisplay?.label ?? params.padrao})`, 'C', salaryCents),
-        ...(gratificationCents > 0 ? [makeEventParcel('retp', gratification.model.gratificationLabel ?? 'RETP', 'C', gratificationCents)] : []),
-        ...(proLaboreCents > 0 ? [makeEventParcel('pro_labore', proLabore!.memory.label, 'C', proLaboreCents)] : []),
-        ...(hazardCents > 0 ? [makeEventParcel('insalubridade', rules.hazard_pay.label, 'C', hazardCents)] : []),
-        ...(atsCents > 0 ? [makeEventParcel('quinquenio', serviceTime!.label, 'C', atsCents)] : []),
-        ...(sixthCents > 0 ? [makeEventParcel('sexta_parte', serviceTime!.sixthLabel, 'C', sixthCents)] : []),
-        ...entrega3.parcels,
-        ...active.parcels,
-        ...(duty?.lines ?? []).map((line, index) => makeEventParcel(`extra_${index}`, line.label, 'C', roundHalfUpToCents(line.credit))),
-        ...manualCreditParcels,
-    ];
-
-    const monthlyAlimony = calculateMilitaryMonthlyAlimony({
-        plan: alimonyPlan,
-        creditParcels,
-        // Verbas indenizatórias e rubricas avulsas só entram na base por escolha.
-        optionalKeys: new Set([
-            'diaria_viagem',
-            ...INDEMNITY_CREDIT_CODES,
-            ...(duty?.lines ?? []).flatMap((line, index) => line.benefit ? [`extra_${index}`] : []),
-            ...manualCreditParcels.map(parcel => parcel.code),
-        ]),
-        deductions: [
-            { key: 'abate_teto', label: ceilingMemory?.label ?? '', cents: abateCents, byDefault: true },
-            { key: 'spprev', label: rules.pension.label, cents: pensionCents, byDefault: true },
-            { key: 'cbpm', label: rules.medical_assistance.label, cents: medicalCents, byDefault: false },
-            { key: 'ir_municipal', label: MUNICIPAL_TAX_LABEL, cents: withheldCents, byDefault: true },
-            ...manualDebitParcels.map(parcel => ({
-                key: parcel.code, label: parcel.label, cents: roundHalfUpToCents(parcel.amount), byDefault: false,
-            })),
-        ],
-        computeTax: alimonyDeductionCents => calculateMilitaryMonthlyIncomeTax(
-            params, irBaseCents, pensionCents, dependentsCents, { alimonyDeductionCents }),
-    });
-    const alimonyCents = monthlyAlimony.alimonyCents;
-    const { taxCents, memory: irMensalMemory } = monthlyAlimony.tax;
-    const monthlyTaxOptions = { alimonyDeductionCents: alimonyPlan?.hasTitle === true ? alimonyCents : 0 };
-
-    applyDejemTaxImpact({
-        duty, dejemGrossCents, dejemTaxableCents, taxCents, monthlyTax: irMensalMemory,
-        taxWithoutDejem: () => calculateMilitaryMonthlyIncomeTax(
-            params, irBaseWithoutDejemCents, pensionCents, dependentsCents, monthlyTaxOptions),
-    });
-
-    const discountsCents = roundHalfUpToCents(Math.max(0, params.discounts || 0));
-    const otherDeductionsCents = roundHalfUpToCents(Math.max(0, params.otherDeductions || 0));
-    const otherCents = sumClosedCents([discountsCents, otherDeductionsCents, manualDebitCents, alimonyCents]);
 
     const teaching = entrega3.memory?.teachingAndExams;
     const extraContext: MilitaryExtraPayContext = {
@@ -286,6 +237,60 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
     // 13º e férias são apurações próprias: cada uma com base, previdência e IRRF separados da folha mensal.
     const thirteenth = extraInputs.thirteenth && calculateMilitaryThirteenth(extraInputs.thirteenth, extraContext);
     const vacation = extraInputs.vacation && calculateMilitaryVacation(extraInputs.vacation, extraContext);
+    // A parte da pensão sobre as férias que a regra manda deduzir do IRRF do mês.
+    const vacationAlimonyDeductionCents = alimonyPlan?.hasTitle === true && vacation?.alimonyReducesMonthlyTax
+        ? roundHalfUpToCents(vacation.alimonyAmount ?? 0) : 0;
+
+    // Créditos da folha mensal, que também formam a base da pensão por percentual.
+    const creditParcels: MilitaryEventParcel[] = [
+        makeEventParcel('padrao', `${gratification.model.baseLabel ?? 'Padrão'} (${padraoDisplay?.label ?? params.padrao})`, 'C', salaryCents),
+        ...(gratificationCents > 0 ? [makeEventParcel('retp', gratification.model.gratificationLabel ?? 'RETP', 'C', gratificationCents)] : []),
+        ...(proLaboreCents > 0 ? [makeEventParcel('pro_labore', proLabore!.memory.label, 'C', proLaboreCents)] : []),
+        ...(hazardCents > 0 ? [makeEventParcel('insalubridade', rules.hazard_pay.label, 'C', hazardCents)] : []),
+        ...(atsCents > 0 ? [makeEventParcel('quinquenio', serviceTime!.label, 'C', atsCents)] : []),
+        ...(sixthCents > 0 ? [makeEventParcel('sexta_parte', serviceTime!.sixthLabel, 'C', sixthCents)] : []),
+        ...entrega3.parcels,
+        ...active.parcels,
+        ...(duty?.lines ?? []).map((line, index) => makeEventParcel(`extra_${index}`, line.label, 'C', roundHalfUpToCents(line.credit))),
+        ...manualCreditParcels,
+    ];
+
+    const monthlyAlimony = calculateMilitaryMonthlyAlimony({
+        plan: alimonyPlan,
+        creditParcels,
+        // Verbas indenizatórias e rubricas avulsas só entram na base por escolha.
+        optionalKeys: new Set([
+            'diaria_viagem',
+            ...INDEMNITY_CREDIT_CODES,
+            ...(duty?.lines ?? []).flatMap((line, index) => line.benefit ? [`extra_${index}`] : []),
+            ...manualCreditParcels.map(parcel => parcel.code),
+        ]),
+        deductions: [
+            { key: 'abate_teto', label: ceilingMemory?.label ?? '', cents: abateCents, byDefault: true },
+            { key: 'spprev', label: rules.pension.label, cents: pensionCents, byDefault: true },
+            { key: 'cbpm', label: rules.medical_assistance.label, cents: medicalCents, byDefault: false },
+            { key: 'ir_municipal', label: MUNICIPAL_TAX_LABEL, cents: withheldCents, byDefault: true },
+            ...manualDebitParcels.map(parcel => ({
+                key: parcel.code, label: parcel.label, cents: roundHalfUpToCents(parcel.amount), byDefault: false,
+            })),
+        ],
+        computeTax: alimonyDeductionCents => calculateMilitaryMonthlyIncomeTax(
+            params, irBaseCents, pensionCents, dependentsCents, { alimonyDeductionCents: alimonyDeductionCents + vacationAlimonyDeductionCents }),
+    });
+    const alimonyCents = monthlyAlimony.alimonyCents;
+    const { taxCents, memory: irMensalMemory } = monthlyAlimony.tax;
+    const monthlyTaxOptions = { alimonyDeductionCents: vacationAlimonyDeductionCents + (alimonyPlan?.hasTitle === true ? alimonyCents : 0) };
+
+    applyDejemTaxImpact({
+        duty, dejemGrossCents, dejemTaxableCents, taxCents, monthlyTax: irMensalMemory,
+        taxWithoutDejem: () => calculateMilitaryMonthlyIncomeTax(
+            params, irBaseWithoutDejemCents, pensionCents, dependentsCents, monthlyTaxOptions),
+    });
+
+    const discountsCents = roundHalfUpToCents(Math.max(0, params.discounts || 0));
+    const otherDeductionsCents = roundHalfUpToCents(Math.max(0, params.otherDeductions || 0));
+    const otherCents = sumClosedCents([discountsCents, otherDeductionsCents, manualDebitCents, alimonyCents]);
+
     const alimony = alimonyPlan && describeMilitaryAlimony(alimonyPlan, {
         monthlyCents: alimonyCents,
         thirteenthCents: roundHalfUpToCents(thirteenth?.alimonyAmount ?? 0),

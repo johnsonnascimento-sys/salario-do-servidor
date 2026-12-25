@@ -152,12 +152,14 @@ export const MilitaryThirteenthEditor: React.FC<ExtraEditorProps<MilitaryThirtee
 };
 
 /** CBPM da parcela: descontada pela norma, com opção de retirar quando o holerite não a traz. */
-const MedicalChoice: React.FC<{ label: string; norm: string; value?: boolean; onChange: (value: boolean | undefined) => void }> = ({
-    label, norm, value, onChange,
+const MedicalChoice: React.FC<{ label: string; norm: string; value?: boolean; byDefault?: boolean; onChange: (value: boolean | undefined) => void }> = ({
+    label, norm, value, byDefault = true, onChange,
 }) => (
     <div className="space-y-1">
-        <CheckField label={label} checked={value !== false} onChange={checked => onChange(checked ? undefined : false)} />
-        <p className={hint}>A norma prevê o desconto ({norm}), mas falta conferir a prática da folha. Desmarque se o seu holerite não o traz.</p>
+        <CheckField label={label} checked={value ?? byDefault} onChange={checked => onChange(checked === byDefault ? undefined : checked)} />
+        <p className={hint}>{byDefault
+            ? `A norma prevê o desconto (${norm}), mas falta conferir a prática da folha. Desmarque se o seu holerite não o traz.`
+            : `A norma prevê o desconto (${norm}), mas um demonstrativo de 10/2026 veio sem ele. Marque se o seu holerite o traz.`}</p>
     </div>
 );
 
@@ -235,8 +237,8 @@ const ThirteenthDetails: React.FC<{
 };
 
 /** Férias: dias de gozo, totais e, em "Personalizar cálculo", composição, representação e valor do holerite. */
-export const MilitaryVacationEditor: React.FC<ExtraEditorProps<MilitaryVacationMemory>> = ({
-    inputs, memory, onChange, onPersonalizingChange,
+export const MilitaryVacationEditor: React.FC<ExtraEditorProps<MilitaryVacationMemory> & { medicalByDefault: boolean }> = ({
+    inputs, memory, medicalByDefault, onChange, onPersonalizingChange,
 }) => {
     const saved: MilitaryVacationInput = resolveMilitaryExtraInputs(inputs).vacation ?? { days: 30 };
     const commit = (next: MilitaryVacationInput) => onChange(changeMilitaryVacation(inputs, next));
@@ -262,7 +264,7 @@ export const MilitaryVacationEditor: React.FC<ExtraEditorProps<MilitaryVacationM
             )}
         >
             {(draft, change) => <>
-                {inputs.medicalAssistance && <MedicalChoice label="Descontar a CBPM sobre o terço de férias" norm="Decreto nº 29.439/1988, art. 8º" value={draft.medicalIncluded} onChange={medicalIncluded => change({ medicalIncluded })} />}
+                {inputs.medicalAssistance && <MedicalChoice label="Descontar a CBPM sobre o terço de férias" norm="Decreto nº 29.439/1988, art. 8º" byDefault={medicalByDefault} value={draft.medicalIncluded} onChange={medicalIncluded => change({ medicalIncluded })} />}
                 {(inputs.representations?.length ?? 0) > 0 && (
                 <ChoiceField label="A representação continua sendo paga nas férias?" value={draft.representationKept}
                     options={['Não sei', 'Sim, continua', 'Não, é suspensa']} onChange={representationKept => change({ representationKept })} />

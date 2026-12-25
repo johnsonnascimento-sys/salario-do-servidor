@@ -30,6 +30,10 @@ export interface MilitaryVacationRuleVersion extends MilitaryRuleVersion {
     zero_tax_up_to_exempt_income: boolean;
     /** A CBPM é descontada do terço de quem contribui; ausente, só avisa. */
     medical_withheld?: boolean;
+    /** Se a CBPM do terço começa descontada; ausente, sim. */
+    medical_default_included?: boolean;
+    /** A ausência de previdência foi conferida em demonstrativo real. */
+    pension_checked?: boolean;
     /** Lei que deixa o terço fora da previdência. */
     pension_exclusion_source?: string;
     /** Período de férias que dá direito ao terço inteiro, em dias. */
@@ -42,7 +46,7 @@ export interface MilitaryExtraCustomization {
     included?: Record<string, boolean>;
     /** Outras parcelas somadas à base mensal. */
     otherBase?: number;
-    /** `false` retira a CBPM desta parcela; ausente, vale a regra. */
+    /** Inclui ou retira a CBPM desta parcela; ausente, vale a regra. */
     medicalIncluded?: boolean;
     /** Valor bruto do holerite, que prevalece sobre a composição. */
     manualGross?: number;
@@ -189,6 +193,8 @@ export interface MilitaryThirteenthMemory extends MilitaryExtraPay {
 export interface MilitaryVacationMemory extends MilitaryExtraPay {
     /** Pensão alimentícia descontada desta parcela. */
     alimonyAmount?: number;
+    /** A pensão sobre o terço reduz o IRRF do mês. */
+    alimonyReducesMonthlyTax?: boolean;
     days: number;
     fullDays: number;
     referenceCompetence: string;
@@ -196,3 +202,15 @@ export interface MilitaryVacationMemory extends MilitaryExtraPay {
     components: { label: string; amount: number }[];
     gross: number;
 }
+
+/** Pensão alimentícia: base de partida do percentual e efeito no IRRF. */
+export interface MilitaryAlimonyRuleVersion extends MilitaryRuleVersion {
+    /** Créditos e abatimentos que começam marcados ou desmarcados. */
+    included_default?: Record<string, boolean>;
+    /** A parte sobre as férias reduz o IRRF do mês. */
+    vacation_reduces_monthly_tax?: boolean;
+}
+
+/** Rubricas que o pagador fecha sem arredondar. */
+export type MilitaryTruncatedRubric = 'quinquenio' | 'sexta_parte' | 'cbpm' | 'pensao_alimenticia';
+export interface MilitaryCentsTruncation { rubrics: MilitaryTruncatedRubric[] }

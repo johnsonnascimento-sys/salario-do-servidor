@@ -19,7 +19,7 @@ import type {
     MilitaryTravelDailyInput,
 } from './militaryGratifications';
 import type {
-    MilitaryExtraPay,
+    MilitaryAlimonyRuleVersion, MilitaryCentsTruncation, MilitaryExtraPay,
     MilitaryThirteenthInput,
     MilitaryThirteenthMemory,
     MilitaryThirteenthRuleVersion,
@@ -253,7 +253,8 @@ export interface MilitaryPayrollRules extends MilitaryActiveCreditsConfig {
     };
     vacation?: { label: string; versions: MilitaryVacationRuleVersion[] };
     /** Pensão alimentícia por valor informado; reduz o IRRF mensal só com título (Lei nº 9.250/1995, art. 4º, II). */
-    alimony?: { label: string; versions: MilitaryRuleVersion[] };
+    alimony?: { label: string; versions: MilitaryAlimonyRuleVersion[] };
+    cents_truncation?: MilitaryCentsTruncation;
     /** Entrega 3: Compensação Orgânica (3A), Representações (3B), Aulas/Bancas/Comissões (3C), BR (3D) e Diárias (3E). */
     organic_compensation?: MilitaryOrganicCompensationConfig;
     representation_gratification?: MilitaryRepresentationConfig;

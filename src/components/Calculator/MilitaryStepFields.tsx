@@ -153,12 +153,12 @@ export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
                     {inputs.servicePeriods >= sixthMin && hazardActive && (
                         <div className="space-y-1">
                             {check(
-                                'Sexta-parte também sobre a insalubridade (Pendência P-01 — prática atual da folha)',
+                                'Sexta-parte também sobre a insalubridade',
                                 sixthOnHazard,
                                 serviceSixthOnHazard => setInputs({ serviceSixthOnHazard }),
                             )}
-                            <p className="text-body-xs text-warning-700 dark:text-warning-300">
-                                Em conferência (Pendência P-01): o art. 3º, III, da LC nº 731/1993 não cita a insalubridade; a prática da folha pública a inclui.
+                            <p className="text-body-xs text-neutral-600 dark:text-neutral-400">
+                                Conferido em demonstrativo de 10/2026. Desmarque se o seu holerite não traz a sexta-parte sobre a insalubridade.
                             </p>
                         </div>
                     )}

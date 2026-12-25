@@ -27,7 +27,9 @@ const ceilingSql = readText('supabase/migrations/20261224190000_pm_sp_abate_teto
 const ceilingRules = JSON.parse(ceilingSql.match(/\$rules\$([\s\S]*?)\$rules\$/)![1]);
 const ceilingActivation = JSON.parse(ceilingSql.match(/\$activation\$([\s\S]*?)\$activation\$/)![1]);
 
+// Os cenários do documento v3.3 arredondam os centavos; o truncamento do pagador é conferido em pmSpHolerite.test.ts.
 const baseEffective = militaryEffectiveConfig(readText);
+delete (baseEffective as any).military_payroll_rules.cents_truncation;
 const courtConfig = mapEffectiveConfigToCourtConfig({
     ...baseEffective,
     abate_teto_rules: ceilingRules,
@@ -42,7 +44,7 @@ async function run(patch: Record<string, any>) {
     return engine.calculateTotal(params);
 }
 
-test('Entrega 1: concilia os 6 cenários mensais do § 5 com e sem CBPM e mantém P-01 sinalizado', async () => {
+test('Entrega 1: concilia os 6 cenários mensais do § 5 com e sem CBPM e sexta-parte com insalubridade por padrão', async () => {
     for (const c of ref.cenariosMensais) {
         const withCbpm = await run({
             anoRef: 2026,
@@ -102,8 +104,8 @@ test('Entrega 1: concilia os 6 cenários mensais do § 5 com e sem CBPM e manté
         assert.equal(withoutCbpm.breakdown.irrf, withCbpm.breakdown.irrf, `${c.id} IRRF independe de CBPM`);
     }
 
-    // Sob padrão ativo (P-01 ainda pendente), sexta-parte inclui insalubridade e sinaliza a pendência.
-    const pendingDefault = await run({
+    // Sob padrão ativo (P-01 encerrada pelo demonstrativo de 10/2026), a sexta-parte inclui insalubridade, sem ressalva.
+    const activeDefault = await run({
         anoRef: 2026,
         mesRef: 'DEZEMBRO',
         cargo: 'praca',
@@ -119,9 +121,9 @@ test('Entrega 1: concilia os 6 cenários mensais do § 5 com e sem CBPM e manté
             mealShifts: 0,
         },
     });
-    assert.equal(pendingDefault.breakdown.sextaParte, 1533.94);
-    assert.equal(pendingDefault.breakdown.militaryPayrollMemory?.serviceTime?.sixthHazardRulePending, true);
-    assert.match(pendingDefault.breakdown.militaryPayrollMemory?.serviceTime?.sixthHazardPremise ?? '', /P-01/);
+    assert.equal(activeDefault.breakdown.sextaParte, 1533.94);
+    assert.equal(activeDefault.breakdown.militaryPayrollMemory?.serviceTime?.sixthHazardRulePending, false);
+    assert.match(activeDefault.breakdown.militaryPayrollMemory?.serviceTime?.sixthHazardPremise ?? '', /demonstrativo de pagamento conferido/);
 });
 
 test('Entrega 1: 4 combinações de insalubridade nos temporais (1º Sargento 20a) e graus mínimo/médio/máximo/ausente', async () => {

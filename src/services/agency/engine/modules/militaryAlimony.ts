@@ -1,8 +1,9 @@
 import type { MilitaryAlimonyInput, MilitaryAlimonyMemory, MilitaryAlimonyRow, MilitaryPayrollRules } from '../../../../types/militaryPayroll';
-import { centsToCurrency, divDecimal, mulDecimal, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
+import { centsToCurrency, divDecimal, mulDecimal, roundHalfUpToCents, sumClosedCents, truncateToCents } from '../decimalPrecision';
+import { isTruncatedRubric } from './militaryRounding';
 import { requireRule } from './militaryRules';
 
-/** Abatimentos legais da base, marcados por padrão. CBPM e descontos avulsos começam fora. */
+/** Abatimentos da base. O que começa marcado vem da regra (`included_default`) ou do padrão de quem chama. */
 export const ALIMONY_DEDUCTION = {
     abate: 'abate_teto',
     pension: 'spprev',
@@ -20,7 +21,12 @@ export interface MilitaryAlimonyPlan {
     percent: number;
     fixedCents: number;
     hasTitle?: boolean;
+    /** Escolhas da pessoa; o que faltar segue `defaults`, da regra. */
     included: Record<string, boolean>;
+    defaults: Record<string, boolean>;
+    /** A parte sobre as férias reduz o IRRF do mês, e não o das férias. */
+    vacationReducesMonthlyTax: boolean;
+    truncate: boolean;
     otherBaseCents: number;
     otherDeductionsCents: number;
 }
@@ -32,9 +38,10 @@ const cents = (value: number | undefined, label: string) => {
 };
 
 export const alimonyShare = (plan: MilitaryAlimonyPlan, baseCents: number) =>
-    roundHalfUpToCents(mulDecimal(divDecimal(Math.max(0, baseCents), 100), divDecimal(plan.percent, 100)));
+    (plan.truncate ? truncateToCents : roundHalfUpToCents)(mulDecimal(divDecimal(Math.max(0, baseCents), 100), divDecimal(plan.percent, 100)));
 
-export const isAlimonyIncluded = (plan: MilitaryAlimonyPlan, key: string, byDefault: boolean) => plan.included[key] ?? byDefault;
+export const isAlimonyIncluded = (plan: MilitaryAlimonyPlan, key: string, byDefault: boolean) => 
+    plan.included[key] ?? plan.defaults[key] ?? byDefault;
 
 /** Escolhas validadas da pensão; `undefined` quando não há o que calcular. */
 export function resolveMilitaryAlimony(
@@ -53,6 +60,9 @@ export function resolveMilitaryAlimony(
     return {
         label, source: rule.source, mode, percent, fixedCents, hasTitle: input.hasLegalTitle,
         included: input.included ?? {},
+        defaults: rule.included_default ?? {},
+        vacationReducesMonthlyTax: rule.vacation_reduces_monthly_tax === true,
+        truncate: isTruncatedRubric(rules, 'pensao_alimenticia'),
         otherBaseCents: cents(input.otherBase, label),
         otherDeductionsCents: cents(input.otherDeductions, label),
     };

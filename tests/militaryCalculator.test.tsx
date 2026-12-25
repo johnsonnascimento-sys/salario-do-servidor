@@ -270,7 +270,8 @@ test('pensão alimentícia em Descontos e mês do serviço em Benefícios', asyn
     await act(async () => editor().findByProps({ type: 'radio', value: 'percentual' }).props.onChange());
     const alimony = () => latest.effectiveState.militaryMemory!.alimony!;
     const full = alimony().amount;
-    assert.equal(full, Math.round(alimony().composition!.base * 30) / 100);
+    // O pagador trunca a pensão em centavos.
+    assert.equal(full, Math.floor(Math.round(alimony().composition!.base * 100) * 0.3 + 1e-6) / 100);
     const button = (text: string) => editor().findAll(node => node.type === 'button' && textOf(node).includes(text))[0];
     await act(async () => button('Personalizar cálculo').props.onClick());
     assert.match(textOf(editor()), /Composição da base da pensão/);

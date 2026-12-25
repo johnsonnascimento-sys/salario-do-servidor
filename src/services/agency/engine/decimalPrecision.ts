@@ -5,6 +5,7 @@
  * - Preservar coeficientes, quantidades e frações exatas (1/6, 1/3, 1/12, 1/30, 1/60)
  *   até o fechamento de cada rubrica.
  * - Aplicar `ROUND_HALF_UP` uma única vez sobre o valor absoluto no fechamento.
+ * - Truncar só as rubricas listadas em `cents_truncation`, como o pagador faz.
  * - Aplicar o sinal contábil ('C' crédito / 'D' débito) após o arredondamento.
  */
 
@@ -168,6 +169,14 @@ export function roundHalfUpToCents(value: DecimalInput): number {
         throw new RangeError('Valor em centavos excede o limite de inteiro seguro.');
     }
     return result;
+}
+
+/** Descarta as frações de centavo, sem arredondar. */
+export function truncateToCents(value: DecimalInput): number {
+    const x = dec(value);
+    const absCents = Number((x.num < 0n ? -x.num : x.num) * 100n / x.den);
+    if (!Number.isSafeInteger(absCents)) throw new RangeError('Valor em centavos excede o limite de inteiro seguro.');
+    return absCents === 0 ? 0 : x.num < 0n ? -absCents : absCents;
 }
 
 export function roundHalfUpCurrency(value: DecimalInput): number {
