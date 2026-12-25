@@ -30,7 +30,7 @@ export function collectMilitaryCeilingParcels({ fixed, entrega3, duty, manualRub
     const representationCents = cents(components.representacaoMensal);
 
     return [
-        full('vencimento', 'Padrão', fixed.salaryCents),
+        full('vencimento', fixed.informedLabel ?? 'Padrão', fixed.salaryCents),
         full('gaj', 'RETP', fixed.gratificationCents),
         full('proLabore', proLabore?.memory.label ?? 'Pro labore', fixed.proLaboreCents, proLabore?.memory.pensionIncluded ? fixed.proLaboreCents : 0),
         full('insalubridade', serviceLabels.hazard, fixed.hazard.cents),

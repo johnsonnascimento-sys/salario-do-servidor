@@ -86,10 +86,19 @@ export function militaryEffectiveConfig(read: (path: string) => string) {
     Object.assign(military, block(group2Sql, 'group2'));
     Object.assign(power.abate_teto_rules.versions[0].rubrics, block(group2Sql, 'ceiling_g2'));
 
+    // Fase 4, grupo 1: reserva, reforma e pensão.
+    const phase4Sql = sql('20261225090000_pmesp_fase4_inactive_and_pension');
+    Object.assign(military, block(phase4Sql, 'inactive'));
+
     const sheet = JSON.parse(read('supabase/catalogs/estadual/pmesp.json'));
     return {
         ...power, org_slug: sheet.org_slug, org_name: sheet.org_name, power_name: sheet.power_name,
         dependent_deduction: 189.59,
+        retirement_tax_exemption: block(phase4Sql, 'exemption'),
+        rgps_tables: { versions: [
+            { valid_from: '2025-01-01', valid_to: '2025-12-31', teto: 8157.41, faixas: [], source: 'https://example.org' },
+            { valid_from: '2026-01-01', valid_to: '2026-12-31', teto: 8475.55, faixas: [], source: 'https://example.org' },
+        ] },
         constitutional_ceiling_reference: {
             versions: [{ valid_from: '2025-01-01', valid_to: null, amount: 46366.19, source: 'https://example.org' }],
         },

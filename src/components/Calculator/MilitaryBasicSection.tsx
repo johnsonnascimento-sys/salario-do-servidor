@@ -1,5 +1,6 @@
 import React from 'react';
 import { militaryFunctions, militaryRankGroupsForPeriod } from '../../services/agency/adapters/militaryStateToParams';
+import { inactiveStatusOf } from '../../services/agency/engine/modules/militaryInactive';
 import { resolveMilitaryReferences } from '../../services/agency/engine/modules/militaryPayroll';
 import { resolveMonth } from '../../services/config/monthlyRule';
 import type { CalculatorState, CourtConfig } from '../../types';
@@ -43,10 +44,11 @@ export const MilitaryBasicSection: React.FC<MilitaryBasicSectionProps> = ({
     const currentSalary = currentPadrao?.[1] ?? 0;
     const currentPadraoMeta = currentPadrao ? currentGroup?.padraoMeta?.[currentPadrao[0]] : undefined;
     const rankVersion = resolveMonth<NonNullable<NonNullable<CourtConfig['careerCatalog']>['rankVersions']>[number]>(courtConfig.careerCatalog?.rankVersions, competence);
-    const promotion = rules.promotion_notice?.cargo === currentGroup?.cargo && rules.promotion_notice?.from_padrao === currentPadrao?.[0]
+    const inactive = Boolean(inactiveStatusOf(rules, inputs));
+    const promotion = !inactive && rules.promotion_notice?.cargo === currentGroup?.cargo && rules.promotion_notice?.from_padrao === currentPadrao?.[0]
         ? rules.promotion_notice : undefined;
     const promotionTarget = currentGroup?.padroes.find(([name]) => name === promotion?.to_padrao)?.[1];
-    const functions = militaryFunctions(rules, state.cargo, competence);
+    const functions = inactive ? [] : militaryFunctions(rules, state.cargo, competence);
     const proLaboreRule = resolveMonth(rules.pro_labore?.versions, competence);
     const selectedFunction = functions.some(item => item.code === inputs.functionCode) ? inputs.functionCode : '';
     const proLaboreInPension = inputs.proLaboreInPension ?? rules.pro_labore?.pension_contribution_default ?? true;
@@ -161,7 +163,7 @@ export const MilitaryBasicSection: React.FC<MilitaryBasicSectionProps> = ({
                         </select>
                     ) : (
                         <select id="military-pro-labore" className={styles.input} disabled value="">
-                            <option value="">Não aplicável ao quadro selecionado</option>
+                            <option value="">{inactive ? 'Só na ativa' : 'Não aplicável ao quadro selecionado'}</option>
                         </select>
                     )}
                 </div>
@@ -182,7 +184,7 @@ export const MilitaryBasicSection: React.FC<MilitaryBasicSectionProps> = ({
                     <span>Incluir pro labore na base da {rules.pension.label} (premissa condicional)</span>
                 </label>
             )}
-            {rankVersion?.course_notes && rankVersion.course_notes.length > 0 && (
+            {!inactive && rankVersion?.course_notes && rankVersion.course_notes.length > 0 && (
                 <p className="mt-2 text-body-xs text-neutral-500 dark:text-neutral-400">
                     {rankVersion.course_notes.join(' ')}
                 </p>

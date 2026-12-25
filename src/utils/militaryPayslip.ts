@@ -1,5 +1,6 @@
 import type { CalculatorState } from '../types';
 import type { MilitaryExtraPay, MilitaryPayrollMemory, MilitaryPayrollRules, MilitaryThirteenthMemory, MilitaryVacationMemory } from '../types/militaryPayroll';
+import type { MilitaryInactiveMemory } from '../types/militaryInactive';
 import type { IncomeTaxCalculationMemory } from '../types/incomeTax';
 import type { PayslipResultRow } from '../types/user';
 import { formatCurrency } from './calculations';
@@ -35,6 +36,10 @@ const formatManualIncidences = (rubric: {
     if (rubric.incideAssistenciaMedica && rubric.categoria !== 'representacao_nao_incorporada') tags.push('CBPM');
     return tags;
 };
+
+/** Situação fora da ativa, com o posto quando ele entra na conta. */
+export const militaryRoleText = (inactive: MilitaryInactiveMemory, rank: (string | undefined)[]) =>
+    [inactive.label, ...(inactive.informed ? [] : rank)].filter(Boolean).join(' · ');
 
 /** Linhas do holerite militar, créditos antes dos descontos; parcelas zeradas ficam de fora. */
 export function buildMilitaryPayslipRows(state: CalculatorState, rules: MilitaryPayrollRules): PayslipResultRow[] {
@@ -84,7 +89,7 @@ export function buildMilitaryPayslipRows(state: CalculatorState, rules: Military
     const activeCredits = Object.values(memory.activeCredits ?? {}).flatMap(credit =>
         (credit?.items ?? []).map((item): [string, number | undefined] => [item.label, item.amount]));
     const credits: [string, number | undefined][] = [
-        [`${state.remunerationModel?.baseLabel ?? 'Padrão'} (${rankLabel})`, state.vencimento],
+        [memory.inactive?.informed ? memory.inactive.benefitLabel : `${state.remunerationModel?.baseLabel ?? 'Padrão'} (${rankLabel})`, state.vencimento],
         [state.remunerationModel?.gratificationLabel ?? '', state.gaj],
         [memory.proLabore?.label ?? '', memory.proLabore?.amount],
         [hazardLabel, memory.hazardPay.amount],
@@ -159,7 +164,7 @@ export function buildMilitaryMemoryItems(state: Partial<CalculatorState>): Milit
     if (!memory) return [];
     const item = (label: string, text: string, source?: string): MilitaryMemoryItem =>
         ({ label, text, sources: source ? [{ label: 'Norma', url: source }] : [] });
-    const { pension, medicalAssistance, hazardPay, proLabore, serviceTime, duty, manualRubrics, padraoDisplay, bases, consignableMargin: margin } = memory;
+    const { pension, medicalAssistance, hazardPay, proLabore, serviceTime, duty, inactive, manualRubrics, padraoDisplay, bases, consignableMargin: margin } = memory;
     const monthCeiling = militaryCeilingOf(memory);
     const tax = state.incomeTaxMemory?.mensal;
     const manualItems = (manualRubrics ?? []).map(rubric => {
@@ -199,7 +204,7 @@ export function buildMilitaryMemoryItems(state: Partial<CalculatorState>): Milit
                 ? 'O desconto simplificado foi mais vantajoso, e a pensão não mudou o IRRF.'
                 : 'Entra nas deduções legais do IRRF mensal.'
     }`;
-    const divergentBases = bases && (bases.spprev !== bases.irrf || (medicalAssistance.amount > 0 && bases.cbpm !== bases.irrf));
+    const divergentBases = bases && !inactive && (bases.spprev !== bases.irrf || (medicalAssistance.amount > 0 && bases.cbpm !== bases.irrf));
 
     const extras = militaryExtraPays(memory);
     const extraItem = (extra: MilitaryExtraPay | undefined, details = ''): MilitaryMemoryItem[] => extra ? [{
@@ -230,9 +235,12 @@ export function buildMilitaryMemoryItems(state: Partial<CalculatorState>): Milit
 
     return [
         ...(memory.pendingWarnings?.length ? [item('Líquido não definitivo', memory.pendingWarnings.join(' '))] : []),
+        ...(inactive ? [{ label: inactive.label, text: `${inactive.informed ? `${inactive.benefitLabel}: valor informado.` : 'Proventos pela tabela do posto e pelas parcelas informadas.'} A previdência incide sobre o que passa de ${formatCurrency(inactive.exemptLimit)}, teto do INSS, em ${formatCurrency(inactive.contributionTotal)}.`,
+            sources: [{ label: 'Teto do INSS', url: inactive.exemptLimitSource }] }] : []),
+        ...(inactive?.taxExemption ? [item('Isenção de proventos e pensão', `${inactive.taxExemption.kind === 'doenca' ? 'Doença grave ou acidente em serviço' : 'Parcela isenta por idade'}: ${formatCurrency(inactive.taxExemption.amount)} fora da base do IRRF do mês.`, inactive.taxExemption.source)] : []),
         ...(padraoDisplay?.note ? [item(`${padraoDisplay.label}${padraoDisplay.standardCode ? ` (${padraoDisplay.standardCode})` : ''}`, padraoDisplay.note)] : []),
         ...(proLabore ? [item(proLabore.label, `${proLabore.functionLabel}, ${formatRate(proLabore.rate)} do padrão.${proLabore.pensionPremise ? ` ${proLabore.pensionPremise}` : ''}`, proLabore.source)] : []),
-        ...(hazardPay.amount > 0 ? [item(hazardPay.label, `${hazardPay.degreeLabel ? `${hazardPay.degreeLabel}: ` : ''}valor fixo de ${formatCurrency(hazardPay.amount)}.`, hazardPay.source)] : []),
+        ...(hazardPay.amount > 0 ? [item(hazardPay.label, `${hazardPay.degreeLabel ? `${hazardPay.degreeLabel}: ` : ''}${inactive?.hazardMonths !== undefined ? `${inactive.hazardMonths}/${inactive.hazardFullMonths} do adicional, ` : 'valor fixo de '}${formatCurrency(hazardPay.amount)}.`, inactive?.hazardSource ?? hazardPay.source)] : []),
         ...(serviceTime ? [item(serviceTime.label, `${serviceTime.periods} × ${formatRate(serviceTime.rate)} sobre ${formatCurrency(serviceTime.base)}.`, serviceTime.source)] : []),
         ...(serviceTime && serviceTime.sixthAmount > 0 ? [item(serviceTime.sixthLabel, sixthText, serviceTime.source)] : []),
         ...entrega3Items,

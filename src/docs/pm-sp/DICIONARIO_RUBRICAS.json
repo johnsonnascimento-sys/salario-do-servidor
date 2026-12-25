@@ -2686,6 +2686,208 @@
     {
       "identificacao": {
         "orgao": "PMESP",
+        "beneficiario": "Militar estadual da reserva ou reformado",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": null,
+        "natureza": "remuneratória",
+        "id": "PROVENTOS_INATIVIDADE",
+        "familia": "PROVENTOS_INATIVIDADE",
+        "descricao": "Proventos da reserva ou da reforma"
+      },
+      "periodo": {
+        "vigenciaInicial": "2025-07-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2025-07-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "Verbas da ativa são recusadas pelo motor.",
+        "dependencias": [],
+        "unidade": "R$/mês",
+        "limites": "Insalubridade: até 60/60 (LC nº 432/1985, art. 6º).",
+        "arredondamento": "ROUND_HALF_UP em centavos.",
+        "fatoGerador": "Passagem para a reserva ou reforma.",
+        "elegibilidade": "Conforme o ato. O simulador não decide o direito.",
+        "formula": "Padrão + RETP + quinquênios + sexta-parte + insalubridade × meses/60 + décimos incorporados; ou valor bruto do holerite.",
+        "base": "Tabela do posto na competência."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "Não é base de cálculo."
+        },
+        "ats": {
+          "status": "negativa",
+          "regra": "Já apurado nos proventos ou na quota."
+        },
+        "sextaParte": {
+          "status": "negativa",
+          "regra": "Já apurada nos proventos ou na quota."
+        },
+        "decimoTerceiro": {
+          "status": "afirmativa",
+          "regra": "Integral, sobre dezembro (LC nº 644/1989, arts. 1º e 7º)."
+        },
+        "tercoFerias": {
+          "status": "negativa",
+          "regra": "Não há férias fora da ativa."
+        },
+        "irrf": {
+          "status": "condicional",
+          "regra": "Tributável, menos a isenção de proventos e pensão (Lei nº 7.713/1988, art. 6º, XIV, XV e XXI).",
+          "dadoDecisorio": "Idade de 65 anos ou isenção reconhecida por doença grave.",
+          "resultadoPorHipotese": {
+            "sem_isencao": "Integra a base mensal.",
+            "65_anos": "Sai da base a parcela mensal isenta.",
+            "doenca_grave": "Sai da base por inteiro."
+          },
+          "ausenciaDado": "Sem marcação, é toda tributável."
+        },
+        "spprev": {
+          "status": "afirmativa",
+          "regra": "11% só sobre o que passa do teto do RGPS (LC nº 1.013/2007, art. 8º)."
+        },
+        "cbpm": {
+          "status": "afirmativa",
+          "regra": "2% (Lei nº 452/1974, arts. 31 e 32, IV)."
+        },
+        "teto": {
+          "status": "NC",
+          "regra": "O abate está desligado.",
+          "evidenciaFaltante": "Norma ou holerite de inativo ou pensionista acima do teto."
+        }
+      },
+      "incorporacao": {
+        "status": "afirmativa",
+        "regra": "Parcelas do ato de inatividade."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Não aplicável.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [],
+        "entregaAlvo": "Fase 4",
+        "testeAssociado": "tests/pmSpFase4Grupo1.test.ts",
+        "ato": "LC Estadual SP nº 432/1985; LC Estadual SP nº 644/1989",
+        "dispositivo": "LC 432, art. 6º; LC 644, art. 7º",
+        "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/1985/compilacao-lei.complementar-432-18.12.1985.html",
+        "classificacaoDocx": [
+          "N"
+        ],
+        "classificacaoProjeto": [
+          "N",
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Pensionista de militar estadual",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": null,
+        "natureza": "benefício previdenciário",
+        "id": "PENSAO_MILITAR",
+        "familia": "PENSAO_MILITAR",
+        "descricao": "Quota da pensão por morte"
+      },
+      "periodo": {
+        "vigenciaInicial": "2025-07-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2025-07-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "Verbas da ativa são recusadas pelo motor.",
+        "dependencias": [],
+        "unidade": "R$/mês",
+        "limites": "Rateio, valor inicial e redutor de acumulação não são calculados.",
+        "arredondamento": "ROUND_HALF_UP em centavos.",
+        "fatoGerador": "Morte do militar.",
+        "elegibilidade": "Dependente com pensão concedida.",
+        "formula": "Valor da quota informado.",
+        "base": "Quota bruta do holerite."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "Não é base de cálculo."
+        },
+        "ats": {
+          "status": "negativa",
+          "regra": "Já apurado nos proventos ou na quota."
+        },
+        "sextaParte": {
+          "status": "negativa",
+          "regra": "Já apurada nos proventos ou na quota."
+        },
+        "decimoTerceiro": {
+          "status": "afirmativa",
+          "regra": "Integral, sobre dezembro (LC nº 644/1989, arts. 1º e 7º)."
+        },
+        "tercoFerias": {
+          "status": "negativa",
+          "regra": "Não há férias fora da ativa."
+        },
+        "irrf": {
+          "status": "condicional",
+          "regra": "Tributável, menos a isenção de proventos e pensão (Lei nº 7.713/1988, art. 6º, XIV, XV e XXI).",
+          "dadoDecisorio": "Idade de 65 anos ou isenção reconhecida por doença grave.",
+          "resultadoPorHipotese": {
+            "sem_isencao": "Integra a base mensal.",
+            "65_anos": "Sai da base a parcela mensal isenta.",
+            "doenca_grave": "Sai da base por inteiro."
+          },
+          "ausenciaDado": "Sem marcação, é toda tributável."
+        },
+        "spprev": {
+          "status": "afirmativa",
+          "regra": "11% só sobre o que passa do teto do RGPS (LC nº 1.013/2007, art. 8º)."
+        },
+        "cbpm": {
+          "status": "afirmativa",
+          "regra": "1% (Lei nº 452/1974, art. 31, § 1º)."
+        },
+        "teto": {
+          "status": "NC",
+          "regra": "O abate está desligado.",
+          "evidenciaFaltante": "Norma ou holerite de inativo ou pensionista acima do teto."
+        }
+      },
+      "incorporacao": {
+        "status": "negativa",
+        "regra": "É benefício."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Não aplicável.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [],
+        "entregaAlvo": "Fase 4",
+        "testeAssociado": "tests/pmSpFase4Grupo1.test.ts",
+        "ato": "LC Estadual SP nº 1.013/2007; Lei Estadual SP nº 452/1974",
+        "dispositivo": "LC 1.013, art. 8º; Lei 452, art. 31, § 1º",
+        "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2007/compilacao-lei.complementar-1013-06.07.2007.html",
+        "classificacaoDocx": [
+          "N"
+        ],
+        "classificacaoProjeto": [
+          "N",
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
         "beneficiario": "Militar estadual da ativa",
         "regime": "Estatutário militar estadual SP",
         "fontePagadora": "Estado de São Paulo",
@@ -3040,7 +3242,7 @@
         "limites": "Sem teto RGPS na ativa.",
         "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
         "fatoGerador": "Percepção de parcelas remuneratórias na ativa.",
-        "elegibilidade": "Militares estaduais da ativa (inativos/pensionistas fora do ciclo).",
+        "elegibilidade": "Militares estaduais da ativa. Inativos e pensionistas: SPPREV_INATIVOS_PENSIONISTAS.",
         "formula": "0,105 × base contributiva após abate-teto (STF Tema 639).",
         "base": "Totalidade da remuneração no motor atual (conferir LC nº 1.013/2007 vs Lei nº 13.954/2019)."
       },
@@ -3215,6 +3417,204 @@
         "classificacaoProjeto": [
           "N",
           "J",
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar da reserva, reformado ou pensionista",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": null,
+        "natureza": "desconto obrigatório",
+        "id": "SPPREV_INATIVOS_PENSIONISTAS",
+        "familia": "SPPREV_INATIVOS_PENSIONISTAS",
+        "descricao": "Contribuição previdenciária de inativos e pensionistas"
+      },
+      "periodo": {
+        "vigenciaInicial": "2025-07-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2025-07-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "Verbas da ativa são recusadas pelo motor.",
+        "dependencias": [
+          "PROVENTOS_INATIVIDADE",
+          "PENSAO_MILITAR"
+        ],
+        "unidade": "R$/mês",
+        "limites": "Quem acumula benefícios tem um só limite (art. 8º, parágrafo único): não calculado.",
+        "arredondamento": "ROUND_HALF_UP em centavos.",
+        "fatoGerador": "Recebimento de proventos ou pensão acima do teto do RGPS.",
+        "elegibilidade": "Inativos e pensionistas.",
+        "formula": "0,11 × (proventos ou pensão − teto do RGPS).",
+        "base": "Parcela acima do teto do RGPS (global_config.rgps_tables), no mês e no 13º."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "É desconto."
+        },
+        "ats": {
+          "status": "negativa",
+          "regra": "É desconto."
+        },
+        "sextaParte": {
+          "status": "negativa",
+          "regra": "É desconto."
+        },
+        "decimoTerceiro": {
+          "status": "negativa",
+          "regra": "É desconto."
+        },
+        "tercoFerias": {
+          "status": "negativa",
+          "regra": "É desconto."
+        },
+        "irrf": {
+          "status": "condicional",
+          "regra": "Dedutível na apuração legal do IRRF quando mais vantajosa que o desconto simplificado.",
+          "dadoDecisorio": "Comparação entre deduções legais (SPPREV + dependentes) e desconto simplificado mensal (R$ 607,20 em 2026).",
+          "resultadoPorHipotese": {
+            "legal_vence": "Deduz integralmente da base de cálculo do IRRF.",
+            "simplificado_vence": "Substituída pelo desconto simplificado."
+          },
+          "ausenciaDado": "Comparação entre deduções legais e desconto simplificado implementada na camada militar na Entrega 1 (sem alterar calculateCareerIncomeTax)."
+        },
+        "spprev": {
+          "status": "negativa",
+          "regra": "Não incide sobre si mesma."
+        },
+        "cbpm": {
+          "status": "negativa",
+          "regra": "Não altera a base da CBPM."
+        },
+        "teto": {
+          "status": "negativa",
+          "regra": "Retida após eventual abate-teto."
+        }
+      },
+      "incorporacao": {
+        "status": "negativa",
+        "regra": "Desconto previdenciário."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Não aplicável.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [],
+        "entregaAlvo": "Fase 4",
+        "testeAssociado": "tests/pmSpFase4Grupo1.test.ts",
+        "ato": "LC Estadual SP nº 1.013/2007; Decreto Estadual SP nº 52.860/2008; STF Tema 1177",
+        "dispositivo": "LC 1.013, arts. 8º e 9º; Decreto, arts. 5º e 6º",
+        "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2007/compilacao-lei.complementar-1013-06.07.2007.html",
+        "classificacaoDocx": [
+          "N"
+        ],
+        "classificacaoProjeto": [
+          "N",
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar da reserva, reformado ou pensionista",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": null,
+        "natureza": "desconto assistencial",
+        "id": "CBPM_INATIVOS_PENSIONISTAS",
+        "familia": "CBPM_INATIVOS_PENSIONISTAS",
+        "descricao": "Contribuição à CBPM de inativos e pensionistas"
+      },
+      "periodo": {
+        "vigenciaInicial": "2025-07-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2025-07-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "Verbas da ativa são recusadas pelo motor.",
+        "dependencias": [
+          "PROVENTOS_INATIVIDADE",
+          "PENSAO_MILITAR"
+        ],
+        "unidade": "R$/mês",
+        "limites": "Sem teto de contribuição.",
+        "arredondamento": "Truncada em centavos, como na ativa.",
+        "fatoGerador": "Contribuição à assistência médica.",
+        "elegibilidade": "Contribuinte da CBPM.",
+        "formula": "0,02 × proventos ou 0,01 × pensão.",
+        "base": "Proventos sem representações, ou quota da pensão."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "É desconto."
+        },
+        "ats": {
+          "status": "negativa",
+          "regra": "É desconto."
+        },
+        "sextaParte": {
+          "status": "negativa",
+          "regra": "É desconto."
+        },
+        "decimoTerceiro": {
+          "status": "negativa",
+          "regra": "É desconto."
+        },
+        "tercoFerias": {
+          "status": "negativa",
+          "regra": "É desconto."
+        },
+        "irrf": {
+          "status": "negativa",
+          "regra": "Não reduz a base."
+        },
+        "spprev": {
+          "status": "negativa",
+          "regra": "Não altera a base."
+        },
+        "cbpm": {
+          "status": "negativa",
+          "regra": "Não incide sobre si mesma."
+        },
+        "teto": {
+          "status": "negativa",
+          "regra": "Retida após eventual abate-teto."
+        }
+      },
+      "incorporacao": {
+        "status": "negativa",
+        "regra": "Desconto."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Não aplicável.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [],
+        "entregaAlvo": "Fase 4",
+        "testeAssociado": "tests/pmSpFase4Grupo1.test.ts",
+        "ato": "Lei Estadual SP nº 452/1974",
+        "dispositivo": "Arts. 31, §§ 1º e 3º, e 32, IV",
+        "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei/1974/compilacao-lei-452-02.10.1974.html",
+        "classificacaoDocx": [
+          "N"
+        ],
+        "classificacaoProjeto": [
+          "N",
           "P"
         ]
       }

@@ -1,5 +1,6 @@
 import type { MilitaryAlimonyInput, MilitaryAlimonyMemory } from './militaryAlimony';
 import type { MilitaryCeiling } from './militaryCeiling';
+import type { MilitaryInactiveConfig, MilitaryInactiveInputs, MilitaryInactiveMemory } from './militaryInactive';
 import type {
     MilitaryActiveCreditsConfig, MilitaryActiveCreditsInputs, MilitaryActiveCreditsMemory, MilitaryConsignableMarginMemory,
 } from './militaryActiveCredits';
@@ -168,7 +169,7 @@ export interface MilitaryDelegatedCapitalConfig {
 }
 
 /** `power_config.military_payroll_rules`: folha de militar estadual. */
-export interface MilitaryPayrollRules extends MilitaryActiveCreditsConfig {
+export interface MilitaryPayrollRules extends MilitaryActiveCreditsConfig, MilitaryInactiveConfig {
     /** Adicional de insalubridade em valor fixo (graus mínimo, médio e máximo). */
     hazard_pay: {
         label: string;
@@ -279,7 +280,7 @@ export interface MilitaryManualRubric {
 }
 
 /** Escolhas da pessoa na folha militar; ficam no estado da calculadora e no holerite salvo. */
-export interface MilitaryInputs extends MilitaryActiveCreditsInputs {
+export interface MilitaryInputs extends MilitaryActiveCreditsInputs, MilitaryInactiveInputs {
     hazardPay: boolean;
     hazardDegree?: MilitaryHazardDegree;
     medicalAssistance: boolean;
@@ -404,6 +405,7 @@ export interface MilitaryManualRubricMemory {
 
 export interface MilitaryPayrollMemory {
     competence: string;
+    inactive?: MilitaryInactiveMemory;
     padraoDisplay?: { key: string; label: string; standardCode?: string; note?: string };
     hazardPay: { label: string; amount: number; degree?: MilitaryHazardDegree; degreeLabel?: string; source: string };
     pension: { label: string; base: number; rate: number; amount: number; source: string };

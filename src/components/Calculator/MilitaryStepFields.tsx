@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { availableMilitaryCompetences, militaryCompetence } from '../../services/agency/adapters/militaryStateToParams';
+import { inactiveStatusOf, isBenefitInformed } from '../../services/agency/engine/modules/militaryInactive';
 import { resolveMilitaryReferences } from '../../services/agency/engine/modules/militaryPayroll';
 import { resolveMonth } from '../../services/config/monthlyRule';
 import type { CalculatorState, CourtConfig } from '../../types';
@@ -16,6 +17,7 @@ import { MilitaryCard } from './MilitaryCard';
 import { MilitaryConsignableMarginCard } from './MilitaryConsignableMarginCard';
 import { MilitaryEventsSection, type MilitaryRemovedNotice } from './MilitaryEventsSection';
 import { MILITARY_STEP } from './militarySections';
+import { inactiveRule, MilitaryHazardMonths, MilitaryStatusCard, MilitaryTaxExemptionCard } from './MilitaryStatusCard';
 import { MilitaryIncomeTaxSummaryDetails, MilitaryPensionSummaryDetails } from './MilitaryTaxSummaries';
 import { ObservationsSection } from './ObservationsSection';
 import { PresetGrossSummary } from './PresetGrossSummary';
@@ -36,6 +38,7 @@ interface Props {
 
 const MONTHS = ['JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO', 'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'];
 const stepperClass = 'min-h-11 min-w-11 rounded-xl border border-neutral-300 bg-white text-h4 font-bold text-brand-ink transition-colors hover:border-brand-blue/50 hover:bg-brand-blue/5 hover:text-brand-blue disabled:opacity-40 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:border-brand-sky/50 dark:hover:text-brand-sky';
+const INCLUDED_IN_BENEFIT = 'Já está no valor bruto informado em Dados básicos.';
 const isOfficialLink = (source?: string): source is string => Boolean(source && /^https:\/\//i.test(source));
 const formatScheduleDate = (date: string) => date.split('-').reverse().join('/');
 
@@ -47,6 +50,8 @@ export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
     const memory = calculationReady ? state.militaryMemory : undefined;
     const competence = militaryCompetence(state);
     const month = Number(competence.slice(5));
+    const inactive = inactiveStatusOf(rules, inputs);
+    const informed = isBenefitInformed(inactive, inputs);
     const competences = useMemo(() => availableMilitaryCompetences(courtConfig), [courtConfig]);
     const marginRule = resolveMonth(rules.consignable_margin?.versions, competence);
     const setInputs = (change: Partial<MilitaryInputs>) => update('military', { ...inputs, ...change });
@@ -109,18 +114,24 @@ export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
         }
         case MILITARY_STEP.basic:
             return (
-                <MilitaryBasicSection
-                    courtConfig={courtConfig}
-                    rules={rules}
-                    state={state}
-                    competence={competence}
-                    calculationReady={calculationReady}
-                    onChangeInputs={setInputs}
-                    updateMany={updateMany}
-                />
+                <div className="space-y-4">
+                    <MilitaryStatusCard rules={rules} inputs={inputs} competence={competence} memory={memory} onChange={setInputs} />
+                    {!informed && (
+                        <MilitaryBasicSection
+                            courtConfig={courtConfig}
+                            rules={rules}
+                            state={state}
+                            competence={competence}
+                            calculationReady={calculationReady}
+                            onChangeInputs={setInputs}
+                            updateMany={updateMany}
+                        />
+                    )}
+                </div>
             );
         case MILITARY_STEP.personalAdvantages: {
             const service = rules.service_time;
+            if (informed) return text(INCLUDED_IN_BENEFIT);
             if (!service) return text('Não há vantagem por tempo de serviço cadastrada.');
             const serviceRule = resolveMonth(service.versions, competence);
             const hazardActive = inputs.hazardDegree ? inputs.hazardDegree !== 'none' : inputs.hazardPay;
@@ -172,6 +183,7 @@ export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
             );
         }
         case MILITARY_STEP.benefits: {
+            if (inactive) return text('Diária e auxílio de alimentação são só da ativa.');
             const mealLine = memory?.duty?.lines.find(line => line.benefit && line.label.startsWith(rules.meal_allowance?.label ?? 'Diária de alimentação'));
             const foodLine = memory?.duty?.lines.find(line => line.benefit && line.label.startsWith(rules.food_allowance?.label ?? 'Auxílio-alimentação'));
             return (
@@ -189,6 +201,7 @@ export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
             );
         }
         case MILITARY_STEP.specialCompensation: {
+            if (informed) return text(INCLUDED_IN_BENEFIT);
             const hazardRule = resolveMonth(rules.hazard_pay.versions, competence);
             const currentDegree: MilitaryHazardDegree = inputs.hazardDegree ?? (inputs.hazardPay ? (hazardRule?.default_degree ?? 'maximo') : 'none');
             const degrees = hazardRule?.degrees;
@@ -214,25 +227,30 @@ export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
                                 <option value="maximo">Grau máximo ({formatCurrency(degrees?.maximo ?? hazardRule?.amount ?? 0)})</option>
                             </select>
                         </label>
+                        {currentDegree !== 'none' && <MilitaryHazardMonths rules={rules} inputs={inputs} competence={competence} onChange={setInputs} />}
                         {memory && (
                             <PresetGrossSummary compact lines={[{ label: rules.hazard_pay.label, value: memory.hazardPay.amount, isDiscount: false }]} />
                         )}
                     </MilitaryCard>
-                    <MilitaryAviationCard
-                        rules={rules}
-                        inputs={inputs}
-                        competence={competence}
-                        memory={memory?.entrega3?.organicCompensation}
-                        onChange={setInputs}
-                    />
+                    {!inactive && (
+                        <MilitaryAviationCard
+                            rules={rules}
+                            inputs={inputs}
+                            competence={competence}
+                            memory={memory?.entrega3?.organicCompensation}
+                            onChange={setInputs}
+                        />
+                    )}
                 </div>
             );
         }
         case MILITARY_STEP.pension:
             return (
                 <div className="space-y-4">
-                    <MilitaryCard id="previdencia-militar" title={rules.pension.label} source={resolveMonth(rules.pension.versions, competence)?.source}
-                        help="Contribuição de alíquota única, sem teto, calculada sobre a remuneração do mês. Ela reduz a base do Imposto de Renda.">
+                    <MilitaryCard id="previdencia-militar" title={rules.pension.label} source={inactive ? inactiveRule(rules, competence)?.source : resolveMonth(rules.pension.versions, competence)?.source}
+                        help={inactive
+                            ? 'Na inatividade e na pensão, a contribuição incide só sobre o que passa do teto do INSS. Ela reduz a base do Imposto de Renda.'
+                            : 'Contribuição de alíquota única, sem teto, calculada sobre a remuneração do mês. Ela reduz a base do Imposto de Renda.'}>
                         {memory ? (
                             <dl className="space-y-1 text-body-sm text-neutral-700 dark:text-neutral-200">
                                 <div className="flex flex-wrap justify-between gap-2">
@@ -240,7 +258,7 @@ export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
                                     <dd className="font-mono font-semibold tabular-nums">{formatRate(memory.pension.rate)}</dd>
                                 </div>
                                 <div className="flex flex-wrap justify-between gap-2">
-                                    <dt>Base de cálculo</dt>
+                                    <dt>{memory.inactive ? `Base: o que passa de ${formatCurrency(memory.inactive.exemptLimit)}` : 'Base de cálculo'}</dt>
                                     <dd className="font-mono font-semibold tabular-nums">{formatCurrency(memory.pension.base)}</dd>
                                 </div>
                                 <div className="flex flex-wrap justify-between gap-2 font-bold text-brand-ink dark:text-white">
@@ -303,6 +321,8 @@ export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
                             ]} />
                         </div>
                     </MilitaryCard>
+                    <MilitaryTaxExemptionCard rules={rules} inputs={inputs} competence={competence} memory={memory}
+                        config={courtConfig.retirementTaxExemption} onChange={setInputs} />
                     <MilitaryIncomeTaxSummaryDetails state={state} calculationReady={calculationReady} calculationError={calculationError} />
                 </div>
             );

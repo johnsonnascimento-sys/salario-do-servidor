@@ -223,6 +223,7 @@ export interface CourtConfig {
   specificGratificationRates?: { gas_pesquisa?: number };
   commission?: CommissionConfig;
   rgps?: RgpsConfig;
+  retirementTaxExemption?: import('./militaryInactive').RetirementTaxExemptionConfig;
   constitutionalCeilingReference?: ConstitutionalCeilingReference;
   constitutionalCeilingSubcap?: ConstitutionalCeilingSubcapConfig;
   remunerationModel?: RemunerationModelConfig;

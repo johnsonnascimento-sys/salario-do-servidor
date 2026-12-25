@@ -4,6 +4,7 @@ import type { MilitaryInputs, MilitaryPayrollRules } from '../../../types/milita
 import { toReferenceMonthIndex } from '../../../utils/referenceDateUtils';
 import { resolveMonth } from '../../config/monthlyRule';
 import { getPeriodData } from '../engine/modules/baseCalculations';
+import { inactiveStatusOf, withoutActiveOnlyParams } from '../engine/modules/militaryInactive';
 import { MEAL_SERVICE_PREVIOUS_MONTH, resolveMealServiceCompetence } from '../engine/modules/militaryMealService';
 import { resolveMilitaryReferences } from '../engine/modules/militaryPayroll';
 import type { IAgencyCalculationParams } from '../engine/types';
@@ -128,12 +129,16 @@ export function mapMilitaryStateToParams(state: CalculatorState, orgSlug: string
     const { periodo, tabelaIR } = resolveMilitaryReferences(config, competencia);
     if (periodo === undefined || !tabelaIR) throw new Error('Não há tabela cadastrada para esta competência.');
     const functionAvailable = militaryFunctions(rules, state.cargo, competencia).some(item => item.code === inputs.functionCode);
-    return {
+    const params = {
         agencyConfig: config, orgSlug, competencia, periodo, tabelaIR,
         cargo: state.cargo, padrao: state.padrao,
         dependents: Math.max(0, Math.floor(Number(state.dependentes) || 0)),
         discounts: Math.max(0, inputs.otherDiscounts ?? 0), otherDeductions: 0,
         rubricasExtras: [], tipoCalculo: 'comum', manualFerias: false, ferias1_3: 0,
+        militaryInactive: inactiveStatusOf(rules, inputs) && {
+            functionalStatus: inputs.functionalStatus, benefitMode: inputs.benefitMode, benefitAmount: inputs.benefitAmount,
+            hazardMonths: inputs.hazardMonths, taxExemptSenior: inputs.taxExemptSenior, taxExemptIllness: inputs.taxExemptIllness,
+        },
         militaryHazardPay: inputs.hazardPay,
         militaryHazardDegree: inputs.hazardDegree,
         militaryMedicalAssistance: inputs.medicalAssistance,
@@ -181,4 +186,5 @@ export function mapMilitaryStateToParams(state: CalculatorState, orgSlug: string
         militaryInternationalTravels: inputs.internationalTravels,
         militaryConsignableMargin: inputs.consignableMargin,
     } as unknown as IAgencyCalculationParams;
+    return params.militaryInactive ? withoutActiveOnlyParams(params) : params;
 }

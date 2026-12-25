@@ -7,6 +7,7 @@ import type {
     MilitaryTeachingClassInput,
     MilitaryTeachingLevel,
 } from '../../types/militaryPayroll';
+import { isKeptRepresentation } from '../../services/agency/engine/modules/militaryInactive';
 import { CheckField, Field, NumberField, TextField } from './MilitaryFields';
 import { styles } from './styles';
 
@@ -25,8 +26,11 @@ const informedOnly = (item: MilitaryRepresentationEntryInput) => item.organ === 
 export const MilitaryRepresentationEditor: React.FC<{
     inputs: MilitaryInputs;
     onChange: (change: Partial<MilitaryInputs>) => void;
-}> = ({ inputs, onChange }) => {
+    /** Reserva e reforma mantêm só os décimos já incorporados. */
+    incorporatedOnly?: boolean;
+}> = ({ inputs, onChange, incorporatedOnly = false }) => {
     const items = inputs.representations ?? [];
+    const visible = items.map((item, idx) => ({ item, idx })).filter(({ item }) => !incorporatedOnly || isKeptRepresentation(item));
     const patch = (idx: number, next: Partial<MilitaryRepresentationEntryInput>) => {
         onChange({ representations: items.map((it, i) => (i === idx ? { ...it, ...next } : it)) });
     };
@@ -37,7 +41,7 @@ export const MilitaryRepresentationEditor: React.FC<{
                 {
                     id: newId('rep'),
                     organ: 'executivo',
-                    kind: 'funcao_atual',
+                    kind: incorporatedOnly ? 'decimos_incorporados' : 'funcao_atual',
                     act: '',
                     periodStart: '',
                     mode: 'automatic',
@@ -48,10 +52,10 @@ export const MilitaryRepresentationEditor: React.FC<{
     };
     return (
         <div className="space-y-3">
-            {items.map((item, idx) => (
+            {visible.map(({ item, idx }, position) => (
                 <div key={item.id} className="space-y-2 rounded-xl border border-neutral-200 p-3 dark:border-neutral-700">
                     <div className="flex justify-between">
-                        <span className="text-body-xs font-bold">Representação #{idx + 1}</span>
+                        <span className="text-body-xs font-bold">Representação #{position + 1}</span>
                         <button type="button" className={removeBtn} onClick={() => onChange({ representations: items.filter((_, i) => i !== idx) })}>
                             Remover
                         </button>
@@ -64,11 +68,11 @@ export const MilitaryRepresentationEditor: React.FC<{
                             <option value="executivo">Executivo Estadual (Dec. 53.966/2009)</option>
                             <option value="mpsp">Ministério Público (MPSP)</option>
                             <option value="outro_estadual">Outro órgão do Estado</option>
-                            <option value="gam_pmsp">Prefeitura de São Paulo (GAM)</option>
+                            {!incorporatedOnly && <option value="gam_pmsp">Prefeitura de São Paulo (GAM)</option>}
                         </select>
                         <select className={styles.input} value={item.kind} onChange={e => patch(idx, { kind: e.target.value as MilitaryRepresentationKind })}>
-                            <option value="funcao_atual">Função atual</option>
-                            <option value="diferenca">Diferença</option>
+                            {!incorporatedOnly && <option value="funcao_atual">Função atual</option>}
+                            {!incorporatedOnly && <option value="diferenca">Diferença</option>}
                             <option value="decimos_incorporados">Décimos incorporados (GRI)</option>
                         </select>
                         <TextField label="Ato oficial" value={item.act} onChange={act => patch(idx, { act })} />

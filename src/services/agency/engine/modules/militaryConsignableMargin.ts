@@ -10,7 +10,7 @@ interface MarginParcel { key: string; label: string; cents: number }
 export const marginParcels = (month: MilitaryMonthComposition, rules: MilitaryPayrollRules): MarginParcel[] => {
     const { fixed } = month;
     return [
-        { key: 'padrao', label: 'Padrão', cents: fixed.salaryCents },
+        { key: 'padrao', label: fixed.informedLabel ?? 'Padrão', cents: fixed.salaryCents },
         { key: 'retp', label: fixed.gratification.model.gratificationLabel ?? 'RETP', cents: fixed.gratificationCents },
         { key: 'quinquenio', label: fixed.serviceTime?.label ?? '', cents: fixed.atsCents },
         { key: 'sexta_parte', label: fixed.serviceTime?.sixthLabel ?? '', cents: fixed.sixthCents },

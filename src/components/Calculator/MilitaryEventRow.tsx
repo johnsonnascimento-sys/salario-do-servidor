@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { inactiveStatusOf } from '../../services/agency/engine/modules/militaryInactive';
 import { resolveMonth } from '../../services/config/monthlyRule';
 import type { Clock } from 'lucide-react';
 import type { MilitaryActiveCreditMemory, MilitaryAlimonyMemory, MilitaryExtraDuty, MilitaryInputs, MilitaryPayrollRules, MilitaryThirteenthMemory, MilitaryVacationMemory, MilitaryVacationRuleVersion } from '../../types/militaryPayroll';
@@ -101,10 +102,11 @@ export const MilitaryEventRow: React.FC<MilitaryEventRowProps> = ({
         </label>
     );
 
+    const inactive = Boolean(inactiveStatusOf(rules, inputs));
     const renderFields = (id: MilitaryEventId) => {
         switch (id) {
             case 'decimo':
-                return <MilitaryThirteenthEditor key={String(editing)} inputs={inputs} year={year} onChange={onChange}
+                return <MilitaryThirteenthEditor key={String(editing)} inputs={inputs} inactive={inactive} year={year} onChange={onChange}
                     memory={calculationReady ? thirteenth : undefined} onPersonalizingChange={setPersonalizing} />;
             case 'ferias':
                 return <MilitaryVacationEditor key={String(editing)} inputs={inputs} onChange={onChange}
@@ -115,7 +117,7 @@ export const MilitaryEventRow: React.FC<MilitaryEventRowProps> = ({
             case 'delegada':
                 return <MilitaryDelegatedEditor inputs={inputs} onChange={onChange} />;
             case 'representacao':
-                return <MilitaryRepresentationEditor inputs={inputs} onChange={onChange} />;
+                return <MilitaryRepresentationEditor inputs={inputs} onChange={onChange} incorporatedOnly={inactive} />;
             case 'aulas_pm':
                 return <MilitaryTeachingClassesEditor inputs={inputs} onChange={onChange} />;
             case 'bancas_pm':
