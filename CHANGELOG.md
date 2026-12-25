@@ -4,7 +4,7 @@
 - **Endereço:** o simulador passa a `/simulador/pmesp`. O link antigo `/simulador/pm-sp` redireciona, com os parâmetros da URL.
 - **Normas e vigências:** os vínculos do órgão passam ao escopo `pmesp`, aceito também na gravação pelo painel.
 - **Sem mudança:** nenhum valor ou regra de cálculo. Arquivos internos (testes, scripts, migrações antigas e a pasta `src/docs/pm-sp/`) mantêm o nome.
-- **Migração:** `20261225060000_rename_pm_sp_to_pmesp.sql`, a aplicar em produção junto com a publicação do código.
+- **Migração:** `20261225060000_rename_pm_sp_to_pmesp.sql`, aplicada em produção em 25/12/2026, antes da publicação do código.
 
 ## PMESP: substituição, ajuda de custo e licença-prêmio em dinheiro — 25/12/2026
 
