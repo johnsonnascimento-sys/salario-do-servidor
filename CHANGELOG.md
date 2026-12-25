@@ -7,7 +7,7 @@
 - **Competências:** desde 07/2025.
 - **Conferência:** o líquido de 10/2026 difere do pago em R$ 0,01, por causa do IRRF (conta exata de R$ 314,825). 1.500 folhas recalculadas fora do motor, sem divergência.
 - **Holerites salvos:** reabrem com os valores gravados; se recalculados, usam as regras novas. Outros órgãos não mudam. `abate_teto_activation` continua desligada.
-- **Migração:** `20261225070000_pmesp_payslip_2026_10_adjustments.sql`, a aplicar em produção antes da publicação do código.
+- **Migração:** `20261225070000_pmesp_payslip_2026_10_adjustments.sql`, aplicada em produção em 25/12/2026, antes da publicação do código.
 
 ## PMESP: sigla e endereço do simulador — 25/12/2026
 
