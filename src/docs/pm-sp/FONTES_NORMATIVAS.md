@@ -73,7 +73,7 @@ A coluna **DOCX v3.3** preserva a classificação do documento externo. A coluna
 
 ## 2. Referências do escopo posterior (fora das Entregas 1–5)
 
-Substituição, ajuda de custo e licença-prêmio em dinheiro foram implementadas na Fase 3 (migração `20261225050000`, a aplicar em produção). As demais seguem registradas para as próximas entregas:
+Substituição, ajuda de custo e licença-prêmio em dinheiro foram implementadas na Fase 3 (migração `20261225050000`, aplicada em produção). As demais seguem registradas para as próximas entregas:
 
 - **Reserva e transição (`Q`):** LC nº 1.438/2026 (art. 1º, nova redação do art. 17 do DL nº 260/1970).
 - **Substituição remunerada (`X`):** Decreto nº 39.169/1994 (arts. 2º–7º; somente substituído ≥ Capitão PM). Lido na Alesp em 25/12/2026, com a retificação do art. 4º.

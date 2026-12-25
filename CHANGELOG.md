@@ -6,7 +6,7 @@
 - **Competências:** desde 07/2025. Divisor da substituição, parcelas da licença-prêmio e incidências seguem a conferir em holerite, com aviso na folha.
 - **Sem mudança:** sem essas verbas, o resultado é o mesmo. Holerites salvos reabrem com os valores gravados. `abate_teto_activation` continua desligada.
 - **Pensão alimentícia:** registrado que o demonstrativo de 01/2026 desconta SPPREV e CBPM da base, e não o IRRF. O padrão da tela não mudou.
-- **Migração:** `20261225050000_pm_sp_fase3_active_credits.sql`, a aplicar em produção antes de publicar o código.
+- **Migração:** `20261225050000_pm_sp_fase3_active_credits.sql`, aplicada em produção em 25/12/2026, antes da publicação do código.
 
 ## PM-SP: CBPM no 13º e nas férias, bancas no IRRF e tabela do MPSP — 25/12/2026
 
