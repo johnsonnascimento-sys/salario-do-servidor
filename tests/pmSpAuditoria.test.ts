@@ -18,7 +18,7 @@ const cargoOf = (padrao: string) => {
 const calc = (padrao: string, extra: Record<string, any> = {}) =>
     engine.calculateTotal({
         agencyConfig: config,
-        orgSlug: 'pm-sp',
+        orgSlug: 'pmesp',
         competencia: extra.competencia ?? '2026-12',
         periodo: extra.periodo ?? 1,
         tabelaIR: '2026',
@@ -124,7 +124,7 @@ async function main() {
         assert.equal(result.breakdown.militaryPayrollMemory.events[0].netAmount, result.netSalary);
     }
 
-    console.log('ok - PM-SP: correções da auditoria');
+    console.log('ok - PMESP: correções da auditoria');
 }
 
 main().catch(error => { console.error(error); process.exitCode = 1; });

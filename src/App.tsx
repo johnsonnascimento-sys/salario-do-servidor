@@ -28,9 +28,9 @@ import UserDashboard from './pages/UserDashboard';
 import UserPayslipsPage from './pages/UserPayslipsPage';
 import UserPayslipDetailPage from './pages/UserPayslipDetailPage';
 
-function LegacyStmRedirect() {
+function LegacySimulatorRedirect({ to }: { to: string }) {
   const { search, hash, state } = useLocation();
-  return <Navigate to={{ pathname: '/simulador/jmu', search, hash }} state={state} replace />;
+  return <Navigate to={{ pathname: to, search, hash }} state={state} replace />;
 }
 
 function App() {
@@ -104,7 +104,8 @@ function App() {
             <Route path="/tabelas" element={<TablesIndex />} />
             <Route path="/tabelas/:slug" element={<TableDetail />} />
             <Route path="/comparar" element={<Compare />} />
-            <Route path="/simulador/stm" element={<LegacyStmRedirect />} />
+            <Route path="/simulador/stm" element={<LegacySimulatorRedirect to="/simulador/jmu" />} />
+            <Route path="/simulador/pm-sp" element={<LegacySimulatorRedirect to="/simulador/pmesp" />} />
             <Route path="/simulador/:slug" element={<Calculator />} />
             <Route path="/apoiar" element={<Donate />} />
             <Route path="/quem-somos" element={<About />} />

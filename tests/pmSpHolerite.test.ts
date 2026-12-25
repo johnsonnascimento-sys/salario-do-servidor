@@ -29,7 +29,7 @@ async function run(military: Partial<MilitaryInputs>, patch: Record<string, any>
         ...INITIAL_STATE, anoRef: 2026, mesRef: 'JANEIRO', cargo: 'praca', padrao: 'Cabo', dependentes: 1, ...patch,
     }, config);
     const state = { ...base, military: { ...base.military!, ...military } };
-    const result = await engine.calculateTotal(mapMilitaryStateToParams(state, 'pm-sp', config));
+    const result = await engine.calculateTotal(mapMilitaryStateToParams(state, 'pmesp', config));
     const memory = result.breakdown.militaryPayrollMemory!;
     const calculated = {
         ...state, militaryMemory: memory, incomeTaxMemory: result.incomeTaxMemory, irMensal: result.breakdown.irrf,
@@ -99,7 +99,7 @@ test('pensão: zero não lança, valor inválido e competência sem regra são r
     const noRule = mapEffectiveConfigToCourtConfig({ ...effective, military_payroll_rules: { ...effective.military_payroll_rules, alimony: undefined } });
     const state = withMilitaryDefaults({ ...INITIAL_STATE, anoRef: 2026, mesRef: 'JANEIRO', cargo: 'praca', padrao: 'Cabo' }, noRule);
     await assert.rejects(engine.calculateTotal(mapMilitaryStateToParams(
-        { ...state, military: { ...state.military!, alimony: { amount: 100 } } }, 'pm-sp', noRule)), /não há regra cadastrada/);
+        { ...state, military: { ...state.military!, alimony: { amount: 100 } } }, 'pmesp', noRule)), /não há regra cadastrada/);
 });
 
 test('pensão: o desconto simplificado continua valendo quando é maior (Lei nº 9.250/1995, art. 4º, § 2º)', async () => {
@@ -162,7 +162,7 @@ test('alimentação: holerite salvo sem o campo mantém o mês da folha', async 
         mealShift: '8-12', mealShifts: 9 };
     const state = withMilitaryDefaults({ ...INITIAL_STATE, anoRef: 2026, mesRef: 'JANEIRO', cargo: 'praca', padrao: 'Cabo', military: saved }, config);
     assert.equal(state.military?.mealServiceCompetence, undefined);
-    const result = await engine.calculateTotal(mapMilitaryStateToParams(state, 'pm-sp', config));
+    const result = await engine.calculateTotal(mapMilitaryStateToParams(state, 'pmesp', config));
     assert.equal(result.breakdown.militaryPayrollMemory?.duty?.lines[0].credit, 345.78);
 
     const fresh = withMilitaryDefaults({ ...INITIAL_STATE, anoRef: 2026, mesRef: 'JANEIRO', cargo: 'praca', padrao: 'Cabo' }, config);

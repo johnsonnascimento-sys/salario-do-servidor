@@ -1,6 +1,6 @@
 # Remuneração de militar estadual
 
-Regras comuns em [PROJECT_RULES.md](../../../PROJECT_RULES.md). Levantamento e fontes no [plano da PM-SP](../PLANO_PM_SP_2026-12-24.md).
+Regras comuns em [PROJECT_RULES.md](../../../PROJECT_RULES.md). Levantamento e fontes no [plano da PMESP](../PLANO_PM_SP_2026-12-24.md).
 
 ## Ativação
 

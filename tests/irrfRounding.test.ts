@@ -74,7 +74,7 @@ test('redutor: meio centavo sobe, sem passar do imposto e sem efeito de ruído b
     }
 });
 
-test('imposto e redutor juntos: rendimento de R$ 5.372,60 com dedução de R$ 607,20 (caso do Cabo da PM-SP)', () => {
+test('imposto e redutor juntos: rendimento de R$ 5.372,60 com dedução de R$ 607,20 (caso do Cabo da PMESP)', () => {
     const params: any = { agencyConfig: courtConfig, tabelaIR: '2026' };
     assert.equal(calculateCareerIncomeTax(params, 5372.60, 607.20).amount, 138.47);
 });

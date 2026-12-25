@@ -25,7 +25,7 @@ const on = buildConfig(true);
 
 const calculate = async (config: CourtConfig, overrides: Record<string, unknown> = {}) => {
     const result = await new AgencyCalculationEngine().calculateTotal({
-        agencyConfig: config, orgSlug: 'pm-sp', competencia: '2026-12', periodo: 6, tabelaIR: '2026', cargo: 'oficial', padrao: 'Coronel',
+        agencyConfig: config, orgSlug: 'pmesp', competencia: '2026-12', periodo: 6, tabelaIR: '2026', cargo: 'oficial', padrao: 'Coronel',
         dependents: 0, discounts: 0, rubricasExtras: [], tipoCalculo: 'comum', manualFerias: false, ferias1_3: 0,
         militaryHazardDegree: 'maximo', ...overrides,
     } as any);

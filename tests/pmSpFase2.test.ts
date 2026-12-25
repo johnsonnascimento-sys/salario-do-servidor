@@ -12,7 +12,7 @@ const engine = new AgencyCalculationEngine();
 const OFFICERS = ['Tenente-Coronel', 'Major', 'Capitão', '1º Tenente'];
 
 const calc = (padrao: string, extra: Record<string, unknown> = {}) => engine.calculateTotal({
-    agencyConfig: config, orgSlug: 'pm-sp', competencia: '2026-12', periodo: 1, tabelaIR: '2026',
+    agencyConfig: config, orgSlug: 'pmesp', competencia: '2026-12', periodo: 1, tabelaIR: '2026',
     cargo: OFFICERS.includes(padrao) ? 'oficial' : 'praca', padrao, dependents: 0, discounts: 0, rubricasExtras: [],
     tipoCalculo: 'comum', manualFerias: false, ferias1_3: 0, ...extra,
 } as any);
@@ -148,4 +148,4 @@ const medicalLine = (extra: any, label: string) => extra.lines.find((line: any) 
     await assert.rejects(gam({ withheldIncomeTax: 999999 }), /IRRF retido precisa ficar/);
 }
 
-console.log('PM-SP Fase 2: contribuições do 13º e das férias, bancas, MPSP, outros órgãos e GAM conferidos.');
+console.log('PMESP Fase 2: contribuições do 13º e das férias, bancas, MPSP, outros órgãos e GAM conferidos.');

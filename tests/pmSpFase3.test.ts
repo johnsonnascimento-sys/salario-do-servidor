@@ -20,7 +20,7 @@ const SOLDIER = { cargo: 'praca', padrao: 'Soldado' };
 async function run(military: Partial<MilitaryInputs>, rank: Record<string, any> = LIEUTENANT, source = config) {
     const base = withMilitaryDefaults({ ...INITIAL_STATE, anoRef: 2026, mesRef: 'DEZEMBRO', dependentes: 0, ...rank }, source);
     const state = { ...base, military: { ...base.military!, ...military } };
-    const result = await engine.calculateTotal(mapMilitaryStateToParams(state, 'pm-sp', source));
+    const result = await engine.calculateTotal(mapMilitaryStateToParams(state, 'pmesp', source));
     const memory = result.breakdown.militaryPayrollMemory!;
     const calculated = {
         ...state, militaryMemory: memory, incomeTaxMemory: result.incomeTaxMemory, irMensal: result.breakdown.irrf,

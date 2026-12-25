@@ -32,7 +32,7 @@ const cents = (value: number) => Math.round((value + Number.EPSILON) * 100);
 async function run(military: Partial<MilitaryInputs>, patch: Record<string, any> = {}) {
     const base = withMilitaryDefaults({ ...INITIAL_STATE, anoRef: 2026, mesRef: 'DEZEMBRO', cargo: 'praca', padrao: 'Soldado', ...patch }, config);
     const state = { ...base, military: { ...base.military!, hazardPay: true, medicalAssistance: true, ...military } };
-    const result = await engine.calculateTotal(mapStateToAgencyParams(state, 'pm-sp', config));
+    const result = await engine.calculateTotal(mapStateToAgencyParams(state, 'pmesp', config));
     const memory = result.breakdown.militaryPayrollMemory!;
     return { state, result, memory, thirteenth: memory.thirteenth!, vacation: memory.vacation!, pending: memory.pendingWarnings ?? [] };
 }
@@ -69,7 +69,7 @@ test('1ª parte paga em 2025 sofre previdência; em 2026, não (Decretos nº 42.
     effective.ir_deduction['2026'].valid_from = '2025-07-01';
     const config2025 = mapEffectiveConfigToCourtConfig(effective);
     const in2025 = async (competencia: string, militaryThirteenth: MilitaryThirteenthInput) => (await engine.calculateTotal({
-        agencyConfig: config2025, orgSlug: 'pm-sp', competencia, periodo: 0, tabelaIR: '2026', cargo: 'praca', padrao: 'Soldado',
+        agencyConfig: config2025, orgSlug: 'pmesp', competencia, periodo: 0, tabelaIR: '2026', cargo: 'praca', padrao: 'Soldado',
         dependents: 0, discounts: 0, rubricasExtras: [], tipoCalculo: 'comum', manualFerias: false, ferias1_3: 0, militaryThirteenth,
     } as any)).breakdown.militaryPayrollMemory!.thirteenth!;
     const october = await in2025('2025-10', { part: 'adiantamento' });
@@ -249,7 +249,7 @@ test('Folha, férias e 13º na mesma competência: três apurações, sem duplic
             irMensal: result.breakdown.irrf ?? 0, liquido: result.netSalary, totalBruto: result.totalGross, totalDescontos: result.totalDeductions,
             totalBeneficios: result.totalBenefits, incomeTaxMemory: result.incomeTaxMemory, militaryMemory: memory,
         };
-        const { resultRows } = buildCalculatorResultRows(effective as any, config, 'pm-sp');
+        const { resultRows } = buildCalculatorResultRows(effective as any, config, 'pmesp');
         const sum = (type: 'C' | 'D') => resultRows.filter(row => row.type === type).reduce((total, row) => total + cents(row.value), 0);
         assert.deepEqual([sum('C'), sum('D')], [cents(result.totalGross), cents(result.totalDeductions)]);
         for (const line of [...thirteenth.lines, ...vacation.lines]) {

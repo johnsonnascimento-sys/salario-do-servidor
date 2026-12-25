@@ -418,7 +418,7 @@ function main() {
             process.exitCode = 1;
             return;
         }
-        console.log(`PM-SP matrix check OK (${dictionary.rubrics.length} rubricas validadas).`);
+        console.log(`PMESP matrix check OK (${dictionary.rubrics.length} rubricas validadas).`);
         return;
     }
 

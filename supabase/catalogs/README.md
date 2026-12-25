@@ -26,7 +26,7 @@ supabase/catalogs/
     rfb.json
     ...
   estadual/          # órgãos com sphere = "estadual"
-    pm-sp.json
+    pmesp.json
 ```
 
 O caminho `<branch>/<org_slug>.json` deve corresponder exatamente aos campos `branch` e `org_slug` da ficha.
