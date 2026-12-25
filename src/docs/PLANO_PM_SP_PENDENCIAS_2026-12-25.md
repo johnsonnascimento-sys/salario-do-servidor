@@ -2,6 +2,16 @@
 
 25/12/2026. **Situação:** aprovado em 25/12/2026. Fases 0 e 1 em andamento.
 
+| Item | Situação em 25/12/2026 |
+| --- | --- |
+| UFESP de 2025, 2026 e 2027 (`P-07`) | Conferida no Diário Oficial. Migração pronta, a aplicar em produção |
+| Coeficientes do MPSP (`P-02`) | Lidos na republicação de 05/10/2026. Cálculo na Fase 2 |
+| Incidências municipais da GAM (`P-03`) | Lidas no manual da Prefeitura. Falta a tabela de 11/2026 |
+| Teto de 2027 (`P-08`) | Sem lei publicada até o Diário Oficial de 23/12/2026 |
+| Pedidos de acesso à informação | Texto pronto, a enviar pelo usuário |
+| Holerite de 20 anos ou mais (`P-01`) | Aguardando o usuário |
+| Códigos de folha e Tema 163/STF | Sites recusam o acesso automatizado |
+
 **Origem dos dados:** a seção "O que a leitura das normas já resolve" foi conferida nos textos da Alesp. As regras e os valores das Fases 3 e 4, e o tratamento do 13º até 2025, vêm do documento de referência v3.3 ou do cadastro atual. Eles precisam ser conferidos no ato oficial antes de virar cálculo.
 
 ## Contexto

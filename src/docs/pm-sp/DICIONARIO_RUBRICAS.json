@@ -1649,7 +1649,7 @@
         "fatoGerador": "Turno voluntário contínuo de 8h fora da escala ordinária.",
         "elegibilidade": "Ativa; vedada em afastamentos salvo licença-prêmio; exclusão de Aluno-Soldado a conferir.",
         "formula": "UFESP × (8 praças / 9,6 oficiais) × turnos autorizados.",
-        "base": "UFESP do mês do serviço (07–12/2025: R$ 37,02 pending_check; 2026: R$ 38,42; 2027: R$ 40,07 pending_check — Pendência P-07)."
+        "base": "UFESP do mês do serviço (07–12/2025: R$ 37,02; 2026: R$ 38,42; 2027: R$ 40,07)."
       },
       "incidencias": {
         "retp": {
@@ -1857,7 +1857,7 @@
         "fatoGerador": "Serviço de vigilância especial em jornada ininterrupta prolongada (8h–24h).",
         "elegibilidade": "Sem diária de diligência, sem alimentação em espécie na OPM e fora da DEJEM.",
         "formula": "UFESP × (1 / 2 / 3 UFESPs por faixa de turno).",
-        "base": "UFESP do mês do serviço (07–12/2025: R$ 37,02 pending_check; 2026: R$ 38,42; 2027: R$ 40,07 pending_check — Pendência P-07). O decreto não indica o mês; critério tirado de demonstrativo de 01/2026."
+        "base": "UFESP do mês do serviço (07–12/2025: R$ 37,02; 2026: R$ 38,42; 2027: R$ 40,07). O decreto não indica o mês; critério tirado de demonstrativo de 01/2026."
       },
       "incidencias": {
         "retp": {
@@ -2045,7 +2045,7 @@
         "fatoGerador": "Deslocamento temporário para fora do município-sede em missão ou estudo.",
         "elegibilidade": "Oficiais (9 UFESPs) e Praças/alunos (7 UFESPs — confirmar pós-Lei nº 18.442/2026).",
         "formula": "UFESP × (9 ou 7) × (1 + faixa destino 0–100%) × (1,25 se apoio Governador/Vice) × fração pernoite/retorno.",
-        "base": "UFESP vigente (2026: R$ 38,42; 2027: pending_check)."
+        "base": "UFESP vigente (2026: R$ 38,42; 2027: R$ 40,07)."
       },
       "incidencias": {
         "retp": {
