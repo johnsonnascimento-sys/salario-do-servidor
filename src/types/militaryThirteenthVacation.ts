@@ -123,6 +123,8 @@ export interface MilitaryThirteenthVariableMemory {
 }
 
 export interface MilitaryThirteenthMemory extends MilitaryExtraPay {
+    /** Pensão alimentícia descontada desta parcela. */
+    alimonyAmount?: number;
     part: MilitaryThirteenthPart;
     exerciseYear: number;
     /** Mês cuja remuneração serve de base (AAAA-MM). */
@@ -143,6 +145,8 @@ export interface MilitaryThirteenthMemory extends MilitaryExtraPay {
 }
 
 export interface MilitaryVacationMemory extends MilitaryExtraPay {
+    /** Pensão alimentícia descontada desta parcela. */
+    alimonyAmount?: number;
     days: number;
     fullDays: number;
     referenceCompetence: string;

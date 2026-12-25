@@ -1,45 +1,129 @@
-import type { MilitaryAlimonyInput, MilitaryAlimonyMemory, MilitaryPayrollRules } from '../../../../types/militaryPayroll';
-import { centsToCurrency, roundHalfUpToCents } from '../decimalPrecision';
+import type { MilitaryAlimonyInput, MilitaryAlimonyMemory, MilitaryAlimonyRow, MilitaryPayrollRules } from '../../../../types/militaryPayroll';
+import { centsToCurrency, divDecimal, mulDecimal, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
 import { requireRule } from './militaryRules';
 
-export interface MilitaryAlimonyResult {
-    amountCents: number;
-    /** Parte que reduz a base do IRRF mensal. */
-    deductibleCents: number;
-    memory: MilitaryAlimonyMemory;
+/** Abatimentos legais da base, marcados por padrão. CBPM e descontos avulsos começam fora. */
+export const ALIMONY_DEDUCTION = {
+    abate: 'abate_teto',
+    pension: 'spprev',
+    medical: 'cbpm',
+    incomeTax: 'irrf',
+    municipalTax: 'ir_municipal',
+} as const;
+export const ALIMONY_EXTRA = { thirteenth: 'decimo', vacation: 'ferias' } as const;
+const MAX_ITERATIONS = 40;
+
+export interface MilitaryAlimonyPlan {
+    label: string;
+    source: string;
+    mode: 'percentual' | 'fixo';
+    percent: number;
+    fixedCents: number;
+    hasTitle?: boolean;
+    included: Record<string, boolean>;
+    otherBaseCents: number;
+    otherDeductionsCents: number;
 }
 
-/**
- * Pensão alimentícia descontada na folha mensal, pelo valor informado do holerite.
- * Só reduz o IRRF com decisão judicial, acordo homologado ou escritura pública (Lei nº 9.250/1995, art. 4º, II).
- * A pensão sobre 13º e férias não é calculada: a folha avisa.
- */
-export function calculateMilitaryAlimony(
+const cents = (value: number | undefined, label: string) => {
+    const amount = value ?? 0;
+    if (!Number.isFinite(amount) || amount < 0) throw new Error(`${label}: valor inválido.`);
+    return roundHalfUpToCents(amount);
+};
+
+export const alimonyShare = (plan: MilitaryAlimonyPlan, baseCents: number) =>
+    roundHalfUpToCents(mulDecimal(divDecimal(Math.max(0, baseCents), 100), divDecimal(plan.percent, 100)));
+
+export const isAlimonyIncluded = (plan: MilitaryAlimonyPlan, key: string, byDefault: boolean) => plan.included[key] ?? byDefault;
+
+/** Escolhas validadas da pensão; `undefined` quando não há o que calcular. */
+export function resolveMilitaryAlimony(
     input: MilitaryAlimonyInput | undefined,
     rules: MilitaryPayrollRules,
     competence: string,
-    context: { thirteenth: boolean; vacation: boolean; manualDiscounts?: string[] },
-): MilitaryAlimonyResult | undefined {
+): MilitaryAlimonyPlan | undefined {
     if (!input) return undefined;
     const label = rules.alimony?.label ?? 'Pensão alimentícia';
-    if (!Number.isFinite(input.amount) || input.amount < 0) throw new Error(`${label}: valor inválido.`);
-    const amountCents = roundHalfUpToCents(input.amount);
-    if (amountCents === 0) return undefined;
+    const mode = input.mode ?? 'fixo';
+    const fixedCents = mode === 'fixo' ? cents(input.amount, label) : 0;
+    const percent = mode === 'percentual' ? input.percent ?? 0 : 0;
+    if (!Number.isFinite(percent) || percent < 0 || percent > 100) throw new Error(`${label}: percentual inválido.`);
+    if (mode === 'fixo' && fixedCents === 0) return undefined;
     const rule = requireRule(rules.alimony?.versions, competence, label);
+    return {
+        label, source: rule.source, mode, percent, fixedCents, hasTitle: input.hasLegalTitle,
+        included: input.included ?? {},
+        otherBaseCents: cents(input.otherBase, label),
+        otherDeductionsCents: cents(input.otherDeductions, label),
+    };
+}
 
-    const deductible = input.hasLegalTitle === true;
+/**
+ * O IRRF depende da pensão dedutível, e a pensão por percentual depende do IRRF abatido da base.
+ * Repete a apuração até o valor em centavos estabilizar.
+ */
+export function solveAlimony<Tax extends { taxCents: number }>(
+    plan: MilitaryAlimonyPlan,
+    computeTax: (deductibleCents: number) => Tax,
+    alimonyFor: (taxCents: number) => number,
+): { alimonyCents: number; tax: Tax } {
+    const deductible = plan.hasTitle === true;
+    let alimonyCents = 0;
+    let tax = computeTax(0);
+    for (let step = 0; step < MAX_ITERATIONS; step += 1) {
+        const next = alimonyFor(tax.taxCents);
+        if (next === alimonyCents) break;
+        alimonyCents = next;
+        tax = computeTax(deductible ? alimonyCents : 0);
+    }
+    return { alimonyCents, tax };
+}
+
+export interface MilitaryAlimonyParcel {
+    key: string;
+    label: string;
+    cents: number;
+    byDefault: boolean;
+}
+
+export const alimonyRows = (plan: MilitaryAlimonyPlan, parcels: MilitaryAlimonyParcel[]): MilitaryAlimonyRow[] =>
+    parcels.filter(item => item.cents > 0).map(item => ({
+        key: item.key,
+        label: item.label,
+        amount: centsToCurrency(item.cents),
+        included: isAlimonyIncluded(plan, item.key, item.byDefault),
+    }));
+
+export const alimonyRowsCents = (rows: MilitaryAlimonyRow[]) =>
+    sumClosedCents(rows.filter(row => row.included).map(row => roundHalfUpToCents(row.amount)));
+
+/** Ressalvas e memória da pensão. */
+export function describeMilitaryAlimony(
+    plan: MilitaryAlimonyPlan,
+    amounts: { monthlyCents: number; thirteenthCents: number; vacationCents: number },
+    context: { thirteenth: boolean; vacation: boolean; manualDiscounts?: string[] },
+    composition?: MilitaryAlimonyMemory['composition'],
+): MilitaryAlimonyMemory {
+    const { label } = plan;
+    const fixed = plan.mode === 'fixo';
     const pending = [
-        ...(input.hasLegalTitle === undefined
+        ...(plan.hasTitle === undefined
             ? [`${label}: informe se há decisão judicial, acordo homologado ou escritura pública. Sem a resposta, o valor não reduz o IRRF.`]
             : []),
-        ...(context.thirteenth ? [`${label}: a parte sobre o 13º não foi calculada.`] : []),
-        ...(context.vacation ? [`${label}: a parte sobre o terço de férias não foi calculada.`] : []),
+        ...(fixed && context.thirteenth ? [`${label}: a parte sobre o 13º não foi calculada.`] : []),
+        ...(fixed && context.vacation ? [`${label}: a parte sobre o terço de férias não foi calculada.`] : []),
         ...(context.manualDiscounts?.some(name => /pens[aã]o\s+aliment/i.test(name))
             ? [`${label}: há também um desconto avulso de pensão. Confira se o valor não está em dobro.`] : []),
     ];
     return {
-        amountCents,
-        deductibleCents: deductible ? amountCents : 0,
-        memory: { label, amount: centsToCurrency(amountCents), deductible, source: rule.source, ...(pending.length ? { pending } : {}) },
+        label,
+        amount: centsToCurrency(amounts.monthlyCents),
+        ...(amounts.thirteenthCents > 0 ? { thirteenthAmount: centsToCurrency(amounts.thirteenthCents) } : {}),
+        ...(amounts.vacationCents > 0 ? { vacationAmount: centsToCurrency(amounts.vacationCents) } : {}),
+        ...(fixed ? {} : { percent: plan.percent }),
+        ...(composition ? { composition } : {}),
+        deductible: plan.hasTitle === true,
+        source: plan.source,
+        ...(pending.length ? { pending } : {}),
     };
 }

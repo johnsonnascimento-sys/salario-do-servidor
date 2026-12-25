@@ -182,7 +182,9 @@ export function buildMilitaryMemoryItems(state: Partial<CalculatorState>): Milit
             ? ` DEJEM (${formatCurrency(tax.dejemImpact.dejemGross)}): exceção judicial marcada — sem IRRF adicional.`
             : ` Efeito DEJEM (${formatCurrency(tax.dejemImpact.dejemGross)}): IRRF ${formatCurrency(tax.dejemImpact.irrfSemDejem)} → ${formatCurrency(tax.dejemImpact.irrfComDejem)} (+${formatCurrency(tax.dejemImpact.acrescimoIrrf)} já integrado, sem segundo desconto); redutor ${formatCurrency(tax.dejemImpact.redutorSemDejem)} → ${formatCurrency(tax.dejemImpact.redutorComDejem)}; ganho líquido incremental ${formatCurrency(tax.dejemImpact.ganhoLiquidoIncremental)}.`
         : '';
-    const alimonyText = memory.alimony && `Desconto informado de ${formatCurrency(memory.alimony.amount)}. ${
+    const alimonyText = memory.alimony && `${memory.alimony.percent === undefined
+        ? `Desconto informado de ${formatCurrency(memory.alimony.amount)}.`
+        : `${memory.alimony.percent.toLocaleString('pt-BR')}% sobre a base de ${formatCurrency(memory.alimony.composition?.base ?? 0)}: ${formatCurrency(memory.alimony.amount)}.`} ${
         !memory.alimony.deductible
             ? 'Não reduz o IRRF.'
             : tax?.deducoes.metodoAplicado === 'simplificado'

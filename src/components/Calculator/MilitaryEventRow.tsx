@@ -1,6 +1,6 @@
 import React from 'react';
 import type { Clock } from 'lucide-react';
-import type { MilitaryExtraDuty, MilitaryInputs, MilitaryPayrollRules } from '../../types/militaryPayroll';
+import type { MilitaryAlimonyMemory, MilitaryExtraDuty, MilitaryInputs, MilitaryPayrollRules } from '../../types/militaryPayroll';
 import { toPositiveNumber } from './dynamicPayrollForm.helpers';
 import { MilitaryAlimonyEditor } from './MilitaryAlimonyEditor';
 import { calculatorTargetClass } from './hooks/useCalculatorTargetFocus';
@@ -31,6 +31,8 @@ interface MilitaryEventRowProps {
     year: number;
     dutyRule?: NonNullable<MilitaryPayrollRules['duty_shift']>['versions'][number];
     dejemImpact?: MilitaryExtraDuty['dejemTaxImpact'];
+    alimony?: MilitaryAlimonyMemory;
+    calculationReady: boolean;
     amount?: { value: number; kind: 'gross' | 'discount' };
     net?: number;
     summaryLines: Array<{ label: string; value: number; isDiscount?: boolean }>;
@@ -51,6 +53,8 @@ export const MilitaryEventRow: React.FC<MilitaryEventRowProps> = ({
     year,
     dutyRule,
     dejemImpact,
+    alimony,
+    calculationReady,
     amount,
     net,
     summaryLines,
@@ -102,7 +106,7 @@ export const MilitaryEventRow: React.FC<MilitaryEventRowProps> = ({
             case 'diaria_viagem':
                 return <MilitaryTravelDailiesEditor inputs={inputs} onChange={onChange} />;
             case 'pensao':
-                return <MilitaryAlimonyEditor inputs={inputs} onChange={onChange} />;
+                return <MilitaryAlimonyEditor inputs={inputs} memory={alimony} ready={calculationReady} onChange={onChange} />;
             default:
                 return moneyField('Total dos descontos (R$)', inputs.otherDiscounts ?? 0, otherDiscounts => onChange({ otherDiscounts }));
         }

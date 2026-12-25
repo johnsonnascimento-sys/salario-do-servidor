@@ -1,5 +1,6 @@
 import type { MilitaryVacationInput, MilitaryVacationMemory } from '../../../../types/militaryPayroll';
 import { centsToCurrency, divDecimal, mulDecimal, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
+import { ALIMONY_DEDUCTION, ALIMONY_EXTRA, alimonyShare, isAlimonyIncluded, solveAlimony } from './militaryAlimony';
 import { FULL_VACATION_DAYS } from './militaryExtraInputs';
 import { capToCeiling, excludedParcelWarnings, separateCeilingWarning, hazardReplacedWarning, formatCompetence, type MilitaryExtraPayContext } from './militaryExtraContext';
 import { calculateMilitarySeparateIncomeTax } from './militaryIncomeTax';
@@ -47,9 +48,14 @@ export function calculateMilitaryVacation(input: MilitaryVacationInput, context:
     const grossCents = roundHalfUpToCents(
         mulDecimal(divDecimal(divDecimal(baseCents, 100), rule.divisor), divDecimal(days, fullDays)),
     );
-    const tax = calculateMilitarySeparateIncomeTax(params, 'ferias', grossCents, 0, context.dependentsCents, {
-        zeroUpToExemptIncome: rule.zero_tax_up_to_exempt_income,
-    });
+    const taxWith = (alimonyDeductionCents: number) => calculateMilitarySeparateIncomeTax(
+        params, 'ferias', grossCents, 0, context.dependentsCents,
+        { zeroUpToExemptIncome: rule.zero_tax_up_to_exempt_income, alimonyDeductionCents });
+    const plan = context.alimony && isAlimonyIncluded(context.alimony, ALIMONY_EXTRA.vacation, true) ? context.alimony : undefined;
+    const solved = plan && solveAlimony(plan, taxWith, taxCents =>
+        alimonyShare(plan, grossCents - (isAlimonyIncluded(plan, ALIMONY_DEDUCTION.incomeTax, true) ? taxCents : 0)));
+    const tax = solved?.tax ?? taxWith(0);
+    const alimonyCents = solved?.alimonyCents ?? 0;
 
     return {
         label: config.label,
@@ -62,7 +68,9 @@ export function calculateMilitaryVacation(input: MilitaryVacationInput, context:
         lines: [
             { label: config.label, credit: centsToCurrency(grossCents) },
             ...(tax.taxCents > 0 ? [{ label: 'IRRF das férias', debit: centsToCurrency(tax.taxCents) }] : []),
+            ...(alimonyCents > 0 ? [{ label: `${plan!.label} sobre as férias`, debit: centsToCurrency(alimonyCents) }] : []),
         ],
+        ...(alimonyCents > 0 ? { alimonyAmount: centsToCurrency(alimonyCents) } : {}),
         notes: [
             'O imposto é calculado à parte. O terço não entra no 13º.',
             'Os dias são os informados: a simulação não confere o direito nem o fracionamento das férias.',

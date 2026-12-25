@@ -14,6 +14,7 @@ import { formatCurrency } from '../../utils/calculations';
 import { militaryCeilingOf } from '../../utils/militaryCeilingMemory';
 import { militaryExtraPays } from '../../utils/militaryPayslip';
 import { calculatorTargetClass, useCalculatorTargetFocus } from './hooks/useCalculatorTargetFocus';
+import { alimonySummaryLines } from './alimony/militaryAlimonySummary';
 import { MilitaryCatalogDialog } from './MilitaryCatalogDialog';
 import { MilitaryCeilingCard } from './MilitaryCeilingCard';
 import { MilitaryEventRow } from './MilitaryEventRow';
@@ -64,7 +65,7 @@ const HELP: Record<MilitaryEventId, string> = {
     comissoes_pm: 'Exige designação pelo Comandante-Geral e impede duplicação das mesmas horas com bancas. Pendência P-04: incidências NC não são herdadas das aulas.',
     br: 'Exercício 2025 no Decreto nº 70.482/2026. Cotas de 20/30 UBVs (teto anual 120/180 UBVs). Tributável no IRRF (PUIL 015/TJSP), sem SPPREV.',
     diaria_viagem: 'Decreto nº 48.292/2003: 9/7 UFESPs, faixas de destino, frações de pernoite/regresso, teto de 50% (autorização) e 100% (absoluto).',
-    pensao: 'Lei nº 9.250/1995, art. 4º, II: reduz a base do IRRF mensal quando há decisão judicial, acordo homologado ou escritura pública. Se o desconto simplificado for mais vantajoso, ele é o aplicado.',
+    pensao: 'Percentual sobre a base escolhida em “Personalizar cálculo”, ou valor fixo. Lei nº 9.250/1995, art. 4º, II: reduz a base do IRRF mensal quando há decisão judicial, acordo homologado ou escritura pública. Se o desconto simplificado for mais vantajoso, ele é o aplicado.',
     outros: 'Desconto consolidado vindo de holerite salvo anteriormente. Ele não reduz o Imposto de Renda.',
 };
 
@@ -79,7 +80,7 @@ const ADDED: Record<MilitaryEventId, Partial<MilitaryInputs>> = {
     comissoes_pm: { examCommissions: [{ id: 'comissao-1', date: '', examName: '', designationId: '', commanderGeneralDesignation: '', activity: 'elaboracao', level: 'csp', hours: 1 }] },
     br: { resultsBonuses: [{ id: 'br-1', evaluatedYear: 2025, bimester: 1, mode: 'ubvs', informedUbvs: 20, effectiveDaysRatio: 1 }] },
     diaria_viagem: { travelDailies: [{ id: 'viagem-1', destination: '', destinationTier: 'df_manaus', overnights: 1 }] },
-    pensao: { alimony: { amount: 0 } },
+    pensao: { alimony: { amount: 0, mode: 'percentual', percent: 30 } },
     outros: { otherDiscounts: 0 },
 };
 
@@ -258,7 +259,7 @@ export const MilitaryEventsSection: React.FC<Props> = ({
                 : [];
         }
         if (id === 'pensao') {
-            return memory?.alimony ? [{ label: memory.alimony.label, value: memory.alimony.amount, isDiscount: true }] : [];
+            return memory?.alimony ? alimonySummaryLines(memory.alimony) : [];
         }
         return (inputs.otherDiscounts ?? 0) > 0
             ? [{ label: 'Outros descontos em folha', value: inputs.otherDiscounts ?? 0, isDiscount: true }]
@@ -344,6 +345,8 @@ export const MilitaryEventsSection: React.FC<Props> = ({
                                 year={state.anoRef}
                                 dutyRule={dutyRule}
                                 dejemImpact={memory?.duty?.dejemTaxImpact}
+                                alimony={memory?.alimony}
+                                calculationReady={calculationReady}
                                 amount={amount}
                                 net={net}
                                 summaryLines={eventSummaryLines(event.id)}

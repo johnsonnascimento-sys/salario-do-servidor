@@ -33,10 +33,15 @@ O IRRF mensal compara, **exclusivamente na camada militar** (sem alterar `calcul
 
 Fonte: Lei nº 9.250/1995, art. 4º, II, e § 2º. Regra `alimony` da configuração, módulo `militaryAlimony.ts`, escolha em `military.alimony`.
 
-- A pessoa informa o valor do holerite. O percentual não é calculado, porque a base depende de cada decisão.
+- O cartão segue o da folha federal: **Percentual** (padrão do lançamento novo, 30%) ou **Valor fixo**. Holerite salvo sem modalidade é valor fixo, com o valor gravado.
+- No percentual, `Personalizar cálculo` define o que entra e o que se abate, conforme a decisão ou o acordo. A base é a soma dos créditos marcados e de outras parcelas, menos os abatimentos marcados e outros abatimentos.
+- Começam marcados: parcelas remuneratórias, DEJEM, Atividade Delegada, gratificações, 13º, férias, IRRF, SPPREV, abate-teto e IR retido pelo município. Começam fora: auxílio e diárias (verbas indenizatórias), rubricas avulsas, CBPM e descontos avulsos.
+- Como o IRRF depende da pensão e a pensão pode depender do IRRF, a apuração se repete até o centavo estabilizar (`militaryAlimonyMonth.ts`).
 - Com decisão judicial, acordo homologado ou escritura pública, o valor entra nas deduções legais do IRRF mensal, com e sem DEJEM. Se o desconto simplificado for maior, ele continua aplicado.
 - Sem título, é só desconto. Sem resposta, não reduz o imposto e o líquido fica não definitivo.
-- Não muda SPPREV, CBPM nem teto. No 13º e nas férias, a pensão não é calculada; a folha avisa.
+- Não muda SPPREV, CBPM nem teto.
+- No percentual, 13º e terço de férias têm pensão própria, deduzida no IRRF de cada um. A base é o valor da parcela menos IRRF e, no 13º, a previdência. No acerto do 13º, apura-se sobre o 13º inteiro e desconta-se a pensão que se supõe paga na 1ª parte, com aviso.
+- No valor fixo, a pensão é só da folha mensal; com 13º ou férias, a folha avisa.
 - Pensão lançada como desconto avulso em holerite antigo continua sem reduzir o imposto. Com os dois lançamentos, a folha avisa que o valor pode estar em dobro.
 
 ## Tempo de serviço
@@ -110,7 +115,7 @@ Fontes: LC nº 1.227/2013, arts. 1º a 4º (art. 3º com a redação da Lei nº 
 
 ## Ressalvas do líquido
 
-Quando uma incidência ou um dado não está confirmado, o valor entra no cálculo e a folha é marcada como **Líquido não definitivo** (`pendingWarnings`), na tela, na memória e nas exportações: bancas e comissões, gratificação municipal, CBPM e teto da BR, premissa de SPPREV não informada, IRRF da Atividade Delegada, horas não informadas, UFESP a conferir ou informada pelo usuário, SPPREV das aulas, auxílio-alimentação sem renda anterior, período parcial de representação, turnos sem discriminação, pensão alimentícia sem resposta sobre o título ou com 13º ou férias na folha, e as ressalvas de 13º e férias descritas acima.
+Quando uma incidência ou um dado não está confirmado, o valor entra no cálculo e a folha é marcada como **Líquido não definitivo** (`pendingWarnings`), na tela, na memória e nas exportações: bancas e comissões, gratificação municipal, CBPM e teto da BR, premissa de SPPREV não informada, IRRF da Atividade Delegada, horas não informadas, UFESP a conferir ou informada pelo usuário, SPPREV das aulas, auxílio-alimentação sem renda anterior, período parcial de representação, turnos sem discriminação, pensão alimentícia sem resposta sobre o título, de valor fixo com 13º ou férias na folha, ou com a 1ª parte do 13º suposta, e as ressalvas de 13º e férias descritas acima.
 
 Outras travas: representação fora do período informado é recusada; GRI apurada pela tabela paga a fração dos décimos (o valor informado já é a parcela incorporada) e a soma dos décimos de todos os lançamentos não passa de dez (Constituição do Estado, art. 133); cessação da compensação orgânica exige o início do ciclo seguinte; limites da BR valem para a soma das cotas do bimestre e do ano, e cotas padrão e adicionais podem conviver (teto anual de 180 UBVs quando há adicional, sem somar os dois); banca e comissão exigem identificador da designação, e maiúsculas, minúsculas e espaços não criam designação nova. A Atividade Delegada aceita o IR retido pelo município como desconto informado, sem apurar IRRF na folha estadual.
 

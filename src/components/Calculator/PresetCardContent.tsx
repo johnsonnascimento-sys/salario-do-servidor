@@ -231,7 +231,6 @@ export const PresetCardContent: React.FC<PresetCardContentProps> = ({
                 state={state}
                 calculationReady={calculationReady}
                 update={update}
-                styles={styles}
                 courtConfig={courtConfig}
                 competenciaReferencia={competenciaReferencia}
             />

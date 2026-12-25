@@ -11,7 +11,8 @@ import type { ICalculationResult } from '../../types';
 import { centsToCurrency, divDecimal, mulDecimal, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
 import type { IAgencyCalculationParams } from '../types';
 import { getPeriodData } from './baseCalculations';
-import { calculateMilitaryAlimony } from './militaryAlimony';
+import { alimonyRows, describeMilitaryAlimony, resolveMilitaryAlimony } from './militaryAlimony';
+import { calculateMilitaryMonthlyAlimony } from './militaryAlimonyMonth';
 import { calculateMilitaryCeiling } from './militaryCeiling';
 import { collectMilitaryCeilingParcels, separateCeilingComponents } from './militaryCeilingParcels';
 import { calculateMilitaryEntrega3 } from './militaryEntrega3Orchestrator';
@@ -181,14 +182,46 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
     const extraInputs = resolveMilitaryExtraInputs({
         payMode: params.militaryPayMode, thirteenth: params.militaryThirteenth, vacation: params.militaryVacation,
     });
-    const alimony = calculateMilitaryAlimony(params.militaryAlimony, rules, competence, {
-        thirteenth: Boolean(extraInputs.thirteenth), vacation: Boolean(extraInputs.vacation),
-        manualDiscounts: manualDebitParcels.map(parcel => parcel.label),
+    const alimonyPlan = resolveMilitaryAlimony(params.militaryAlimony, rules, competence);
+    const withheldCents = roundHalfUpToCents(duty?.withheldIncomeTax ?? 0);
+
+    // Créditos da folha mensal, que também formam a base da pensão por percentual.
+    const creditParcels: MilitaryEventParcel[] = [
+        makeEventParcel('padrao', `${gratification.model.baseLabel ?? 'Padrão'} (${padraoDisplay?.label ?? params.padrao})`, 'C', salaryCents),
+        ...(gratificationCents > 0 ? [makeEventParcel('retp', gratification.model.gratificationLabel ?? 'RETP', 'C', gratificationCents)] : []),
+        ...(proLaboreCents > 0 ? [makeEventParcel('pro_labore', proLabore!.memory.label, 'C', proLaboreCents)] : []),
+        ...(hazardCents > 0 ? [makeEventParcel('insalubridade', rules.hazard_pay.label, 'C', hazardCents)] : []),
+        ...(atsCents > 0 ? [makeEventParcel('quinquenio', serviceTime!.label, 'C', atsCents)] : []),
+        ...(sixthCents > 0 ? [makeEventParcel('sexta_parte', serviceTime!.sixthLabel, 'C', sixthCents)] : []),
+        ...entrega3.parcels,
+        ...(duty?.lines ?? []).map((line, index) => makeEventParcel(`extra_${index}`, line.label, 'C', roundHalfUpToCents(line.credit))),
+        ...manualCreditParcels,
+    ];
+
+    const monthlyAlimony = calculateMilitaryMonthlyAlimony({
+        plan: alimonyPlan,
+        creditParcels,
+        // Verbas indenizatórias e rubricas avulsas só entram na base por escolha.
+        optionalKeys: new Set([
+            'diaria_viagem',
+            ...(duty?.lines ?? []).flatMap((line, index) => line.benefit ? [`extra_${index}`] : []),
+            ...manualCreditParcels.map(parcel => parcel.code),
+        ]),
+        deductions: [
+            { key: 'abate_teto', label: ceilingMemory?.label ?? '', cents: abateCents, byDefault: true },
+            { key: 'spprev', label: rules.pension.label, cents: pensionCents, byDefault: true },
+            { key: 'cbpm', label: rules.medical_assistance.label, cents: medicalCents, byDefault: false },
+            { key: 'ir_municipal', label: MUNICIPAL_TAX_LABEL, cents: withheldCents, byDefault: true },
+            ...manualDebitParcels.map(parcel => ({
+                key: parcel.code, label: parcel.label, cents: roundHalfUpToCents(parcel.amount), byDefault: false,
+            })),
+        ],
+        computeTax: alimonyDeductionCents => calculateMilitaryMonthlyIncomeTax(
+            params, irBaseCents, pensionCents, dependentsCents, { alimonyDeductionCents }),
     });
-    const alimonyCents = alimony?.amountCents ?? 0;
-    const monthlyTaxOptions = { alimonyDeductionCents: alimony?.deductibleCents };
-    const { taxCents, memory: irMensalMemory } = calculateMilitaryMonthlyIncomeTax(
-        params, irBaseCents, pensionCents, dependentsCents, monthlyTaxOptions);
+    const alimonyCents = monthlyAlimony.alimonyCents;
+    const { taxCents, memory: irMensalMemory } = monthlyAlimony.tax;
+    const monthlyTaxOptions = { alimonyDeductionCents: alimonyPlan?.hasTitle === true ? alimonyCents : 0 };
 
     if (duty && dejemGrossCents > 0) {
         if (dejemTaxableCents > 0) {
@@ -247,7 +280,6 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
     const discountsCents = roundHalfUpToCents(Math.max(0, params.discounts || 0));
     const otherDeductionsCents = roundHalfUpToCents(Math.max(0, params.otherDeductions || 0));
     const otherCents = sumClosedCents([discountsCents, otherDeductionsCents, manualDebitCents, alimonyCents]);
-    const withheldCents = roundHalfUpToCents(duty?.withheldIncomeTax ?? 0);
 
     const teaching = entrega3.memory?.teachingAndExams;
     const extraContext: MilitaryExtraPayContext = {
@@ -275,10 +307,25 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
         pensionRate: pensionRule.rate,
         pensionSource: pensionRule.source,
         dependentsCents,
+        ...(alimonyPlan?.mode === 'percentual' ? { alimony: alimonyPlan } : {}),
     };
     // 13º e férias são apurações próprias: cada uma com base, previdência e IRRF separados da folha mensal.
     const thirteenth = extraInputs.thirteenth && calculateMilitaryThirteenth(extraInputs.thirteenth, extraContext);
     const vacation = extraInputs.vacation && calculateMilitaryVacation(extraInputs.vacation, extraContext);
+    const alimony = alimonyPlan && describeMilitaryAlimony(alimonyPlan, {
+        monthlyCents: alimonyCents,
+        thirteenthCents: roundHalfUpToCents(thirteenth?.alimonyAmount ?? 0),
+        vacationCents: roundHalfUpToCents(vacation?.alimonyAmount ?? 0),
+    }, {
+        thirteenth: Boolean(extraInputs.thirteenth), vacation: Boolean(extraInputs.vacation),
+        manualDiscounts: manualDebitParcels.map(parcel => parcel.label),
+    }, monthlyAlimony.composition && {
+        ...monthlyAlimony.composition,
+        extraPays: alimonyRows(alimonyPlan, [
+            { key: 'decimo', label: 'Gratificação Natalina (13º)', cents: roundHalfUpToCents(thirteenth?.gross ?? 0), byDefault: true },
+            { key: 'ferias', label: 'Férias (1/3 constitucional)', cents: roundHalfUpToCents(vacation?.gross ?? 0), byDefault: true },
+        ]),
+    });
     const extraLines = [...(thirteenth?.lines ?? []), ...(vacation?.lines ?? [])];
     const extraCreditCents = sumClosedCents(extraLines.map(line => roundHalfUpToCents(line.credit ?? 0)));
     const extraDebitCents = sumClosedCents(extraLines.map(line => roundHalfUpToCents(line.debit ?? 0)));
@@ -291,20 +338,12 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
     const creditCents = sumClosedCents([grossCents, manualCreditCents, extraCreditCents, dutyCents, entrega3.creditCents]);
 
     const monthlyParcels: MilitaryEventParcel[] = [
-        makeEventParcel('padrao', `${gratification.model.baseLabel ?? 'Padrão'} (${padraoDisplay?.label ?? params.padrao})`, 'C', salaryCents),
-        ...(gratificationCents > 0 ? [makeEventParcel('retp', gratification.model.gratificationLabel ?? 'RETP', 'C', gratificationCents)] : []),
-        ...(proLaboreCents > 0 ? [makeEventParcel('pro_labore', proLabore!.memory.label, 'C', proLaboreCents)] : []),
-        ...(hazardCents > 0 ? [makeEventParcel('insalubridade', rules.hazard_pay.label, 'C', hazardCents)] : []),
-        ...(atsCents > 0 ? [makeEventParcel('quinquenio', serviceTime!.label, 'C', atsCents)] : []),
-        ...(sixthCents > 0 ? [makeEventParcel('sexta_parte', serviceTime!.sixthLabel, 'C', sixthCents)] : []),
-        ...entrega3.parcels,
-        ...(duty?.lines ?? []).map((line, index) => makeEventParcel(`extra_${index}`, line.label, 'C', roundHalfUpToCents(line.credit))),
-        ...manualCreditParcels,
+        ...creditParcels,
         ...(abateCents > 0 ? [makeEventParcel('abate_teto', ceilingMemory!.label, 'D', abateCents)] : []),
         ...(pensionCents > 0 ? [makeEventParcel('spprev', rules.pension.label, 'D', pensionCents)] : []),
         ...(medicalCents > 0 ? [makeEventParcel('cbpm', rules.medical_assistance.label, 'D', medicalCents)] : []),
         ...(taxCents > 0 ? [makeEventParcel('irrf', 'IRRF', 'D', taxCents)] : []),
-        ...(alimonyCents > 0 ? [makeEventParcel('pensao_alimenticia', alimony!.memory.label, 'D', alimonyCents)] : []),
+        ...(alimonyCents > 0 ? [makeEventParcel('pensao_alimenticia', alimonyPlan!.label, 'D', alimonyCents)] : []),
         ...(discountsCents + otherDeductionsCents > 0 ? [makeEventParcel('outros_descontos', 'Outros descontos em folha', 'D', discountsCents + otherDeductionsCents)] : []),
         ...(withheldCents > 0 ? [makeEventParcel('ir_municipal', MUNICIPAL_TAX_LABEL, 'D', withheldCents)] : []),
         ...manualDebitParcels,
@@ -327,7 +366,7 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
         vacation,
     });
 
-    const pendingWarnings = [...new Set([...collectMilitaryPendingWarnings(entrega3.memory, duty, [thirteenth, vacation, alimony?.memory]), ...ceilingPending])];
+    const pendingWarnings = [...new Set([...collectMilitaryPendingWarnings(entrega3.memory, duty, [thirteenth, vacation, alimony]), ...ceilingPending])];
     const toBases = (pension: number, medical: number, tax: number) => ({
         spprev: centsToCurrency(Math.max(0, pension)), cbpm: centsToCurrency(Math.max(0, medical)), irrf: centsToCurrency(Math.max(0, tax)),
     });
@@ -368,7 +407,7 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
         ...(ceiling ? (applied ? { ceiling } : { ceilingPreview: ceiling }) : {}),
         ...(entrega3.memory ? { entrega3: entrega3.memory } : {}),
         ...(manualRubricsMemory.length ? { manualRubrics: manualRubricsMemory } : {}),
-        ...(alimony ? { alimony: alimony.memory } : {}),
+        ...(alimony ? { alimony } : {}),
         ...(pendingWarnings.length ? { pendingWarnings } : {}),
     };
 
