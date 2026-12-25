@@ -49,6 +49,8 @@ export const MILITARY_HASH_STEP_MAP: Record<string, number> = {
     '#creditos-eventuais': MILITARY_STEP.credits,
     '#descontos': MILITARY_STEP.discounts,
     '#abate-teto-card': MILITARY_STEP.discounts,
+    '#margem-consignavel': MILITARY_STEP.discounts,
+    '#promocao': MILITARY_STEP.basic,
     '#observacoes': MILITARY_STEP.notes,
     '#resultado': MILITARY_STEP.result,
     '#detalhamento': MILITARY_STEP.result,
@@ -68,6 +70,9 @@ export type MilitaryEventId =
     | 'substituicao'
     | 'ajuda_custo'
     | 'licenca_premio'
+    | 'jeton'
+    | 'abono_permanencia'
+    | 'viagem_internacional'
     | 'pensao'
     | 'outros';
 
@@ -167,6 +172,24 @@ export function militaryEvents(rules: MilitaryPayrollRules, state: Pick<Calculat
             aliases: ['licença-prêmio', 'pecúnia', 'conversão'],
             added: inputs?.leaveCash !== undefined,
         },
+        rules.session_fee && {
+            id: 'jeton', type: 'C', label: rules.session_fee.label,
+            description: 'Sessões de conselho ou outro órgão colegiado do Estado.',
+            aliases: ['jetom', 'conselho', 'colegiado', 'sessão', 'reunião'],
+            added: (inputs?.sessionFees?.length ?? 0) > 0,
+        },
+        rules.permanence_allowance && {
+            id: 'abono_permanencia', type: 'C', label: rules.permanence_allowance.label,
+            description: 'Só para quem já tem decisão judicial ou ato que concede o abono.',
+            aliases: ['abono', 'permanência em serviço', 'devolução da previdência'],
+            added: inputs?.permanence !== undefined,
+        },
+        rules.international_travel && {
+            id: 'viagem_internacional', type: 'C', label: rules.international_travel.label,
+            description: 'Viagem de serviço ao exterior, pelo valor recebido.',
+            aliases: ['exterior', 'diária internacional', 'viagem'],
+            added: (inputs?.internationalTravels?.length ?? 0) > 0,
+        },
         rules.alimony && {
             id: 'pensao', type: 'D', label: rules.alimony.label,
             description: 'Valor do holerite; reduz o IRRF se houver decisão judicial, acordo homologado ou escritura pública.',
@@ -205,6 +228,7 @@ export function buildMilitarySearchIndex(config: CourtConfig, state: Pick<Calcul
         searchElement(MILITARY_STEP.credits, 'creditos-eventuais', 'Crédito avulso', ['rubrica manual', 'acerto retroativo', 'diferença salarial']),
         searchElement(MILITARY_STEP.discounts, 'descontos', 'Desconto avulso', ['consignado', 'empréstimo', 'associação', 'outros descontos']),
         searchElement(MILITARY_STEP.discounts, 'abate-teto-card', 'Abate-teto constitucional', ['abate teto', 'teto remuneratório', 'subteto']),
+        ...(rules.consignable_margin ? [searchElement(MILITARY_STEP.discounts, 'margem-consignavel', rules.consignable_margin.label, ['consignado', 'empréstimo', 'cartão consignado', 'margem'])] : []),
         ...militaryEvents(rules, state).map(event => searchElement(
             event.type === 'C' ? MILITARY_STEP.credits : MILITARY_STEP.discounts, militaryEventElementId(event.id), event.label, event.aliases)),
     ];

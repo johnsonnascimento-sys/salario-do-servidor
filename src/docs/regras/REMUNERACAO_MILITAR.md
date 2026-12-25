@@ -125,18 +125,28 @@ Fontes: LC nº 1.227/2013, arts. 1º a 4º (art. 3º com a redação da Lei nº 
 
 ## Verbas da ativa (Fase 3)
 
-Regras em `military_payroll_rules`: `substitution`, `relocation_allowance` e `leave_cash`. Orquestração em `militaryActiveCredits.ts`. Sem a regra cadastrada, o cartão não aparece e o motor recusa o valor. Quem não tem direito vê R$ 0,00 com o motivo.
+Regras em `military_payroll_rules`: `substitution`, `relocation_allowance`, `leave_cash`, `session_fee`, `permanence_allowance` e `international_travel`. Orquestração em `militaryActiveCredits.ts`. Sem a regra cadastrada, o cartão não aparece e o motor recusa o valor. Quem não tem direito vê R$ 0,00 com o motivo.
 
 | Verba | Cálculo | IRRF | SPPREV | CBPM | Teto |
 | --- | --- | --- | --- | --- | --- |
 | Substituição (Decreto nº 39.169/1994) | Remuneração do posto substituído menos a própria e o já incorporado, ÷ 30 × dias. Só Capitão ou superior | Sim | Não, com opção | Sim | Sim |
 | Ajuda de custo (Decreto nº 39.168/1994) | Padrão × 100%, 75% ou 50% pela distância; 25% para praça em estância | Só a de estância | Não | Não | Não |
 | Licença-prêmio em dinheiro (Decreto nº 52.031/2007) | Remuneração do mês, ou valor informado; uma por ano | Não | Não | Não | Não |
+| Jeton (Decreto-Lei nº 162/1969; LC nº 1.080/2008, art. 43) | UBV × coeficiente do grupo, por sessão, até 9 por mês | Sim | A conferir | A conferir | A conferir |
+| Abono de permanência (LC nº 1.354/2020, art. 28) | SPPREV do mês × percentual, ou valor informado. Zero sem decisão ou ato | Sim (Tema 424/STJ) | Não | A conferir | A conferir |
+| Viagem internacional | Valor informado; não há tabela pública | Não | Não | Não | Não |
 
 - **Substituição:** as duas remunerações usam o tempo de serviço do substituto. O pro labore só entra se a função do substituído for escolhida. A verba alimenta o 13º; sem histórico, conta só o mês. No terço de férias fica fora, com aviso.
 - **Limites da ajuda de custo:** 50 km e 150 km ficam na faixa de 75%. Oficial recebe uma por ano, e a de estância não conta nesse limite.
 - **Licença-prêmio:** não inclui substituição, extras do mês nem rubricas avulsas.
-- **Pensão alimentícia por percentual:** a substituição entra na base; ajuda de custo e licença-prêmio, só por escolha.
+- **Pensão alimentícia por percentual:** substituição, jeton e abono entram na base; ajuda de custo, viagem internacional e licença-prêmio, só por escolha.
+- **Reflexos do abono de permanência:** entra na base do 13º, do terço e da licença-prêmio em dinheiro (TJSP, PUIL nº 0000132-75.2023.8.26.9015), sem previdência e CBPM, com aviso e opção de retirar em `Personalizar cálculo`. Fica fora do quinquênio e da sexta-parte. O simulador não decide o direito.
+
+### Margem consignável e aviso de promoção
+
+- **Margem (`consignable_margin`, `militaryConsignableMargin.ts`):** cartão em Descontos com 35%, 5% e 15% da base. Base: parcelas permanentes menos teto, SPPREV, CBPM, IRRF, imposto municipal e pensão alimentícia (Decreto nº 60.435/2014, arts. 2º e 3º). Nunca entra no líquido. Insalubridade, pro labore, representação não incorporada e compensação orgânica só contam por escolha, porque o decreto não é claro.
+- **Percentuais:** Decretos nº 61.750/2015 (35%), 61.948/2016 (5%) e 66.622/2022 (cartão de benefício, "15% da margem consignável"; o cálculo usa 15% da base, com aviso).
+- **Promoção a Cabo (`promotion_notice`, `militaryPromotionNotice.ts`):** Lei nº 18.442/2026, art. 8º, VI, "b", e art. 4º das Disposições Transitórias. Para Soldado, mostra a data pelo ano de ingresso e a diferença de padrão e RETP na tabela do mês. Não muda a graduação.
 
 ## Ressalvas do líquido
 

@@ -1,3 +1,13 @@
+## PMESP: jeton, abono de permanência, viagem internacional, margem consignável e aviso de promoção — 25/12/2026
+
+- **Jeton:** UBV × coeficiente do grupo, por sessão, até 9 por mês. Decreto-Lei nº 162/1969, arts. 2º e 4º; LC nº 1.080/2008, art. 43, I. Grupo D: R$ 25,34 por sessão. Entra no IRRF; previdência, CBPM, 13º, férias e teto a conferir, com aviso.
+- **Abono de permanência:** só com decisão judicial ou ato de concessão, no valor da SPPREV do mês. A LC nº 1.354/2020, art. 28, não cita o militar. Soldado em 12/2026: R$ 604,58. Entra no IRRF e, pelo entendimento do TJSP, na base do 13º, do terço e da licença-prêmio, com opção de retirar.
+- **Viagem internacional:** valor informado, indenizatório. Não há tabela pública.
+- **Margem consignável:** cartão em Descontos com 35%, 5% e 15% da base. Decretos nº 60.435/2014, 61.750/2015, 61.948/2016 e 66.622/2022. É só um indicador: não muda o líquido.
+- **Promoção a Cabo:** aviso para Soldado, com a data pelo ano de ingresso. Lei nº 18.442/2026, Disposições Transitórias, art. 4º. Diferença em 12/2026: R$ 400,38. Não muda a graduação.
+- **Competências:** desde 07/2025. Sem essas verbas, o líquido é o mesmo. Holerites salvos reabrem com os valores gravados. `abate_teto_activation` continua desligada.
+- **Migração:** `20261225080000_pmesp_fase3_group2.sql`, aplicada em produção em 25/12/2026.
+
 ## PMESP: ajustes conferidos em demonstrativo de 10/2026 — 25/12/2026
 
 - **Sexta-parte (`P-01`, encerrada):** inclui a insalubridade, como a folha paga. LC nº 731/1993, art. 3º, III. O cálculo já era assim; sai a ressalva da tela.
@@ -7,7 +17,7 @@
 - **Competências:** desde 07/2025.
 - **Conferência:** o líquido de 10/2026 difere do pago em R$ 0,01, por causa do IRRF (conta exata de R$ 314,825). 1.500 folhas recalculadas fora do motor, sem divergência.
 - **Holerites salvos:** reabrem com os valores gravados; se recalculados, usam as regras novas. Outros órgãos não mudam. `abate_teto_activation` continua desligada.
-- **Migração:** `20261225070000_pmesp_payslip_2026_10_adjustments.sql`, a aplicar em produção antes da publicação do código.
+- **Migração:** `20261225070000_pmesp_payslip_2026_10_adjustments.sql`, aplicada em produção em 25/12/2026, antes da publicação do código.
 
 ## PMESP: sigla e endereço do simulador — 25/12/2026
 

@@ -14,13 +14,13 @@ import type { MilitaryInputs, MilitaryPayrollRules } from '../../types/militaryP
 import { CheckField, ChoiceField, Field, NumberField } from './MilitaryFields';
 import { styles } from './styles';
 
-const newId = (prefix: string) => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-const removeBtn = 'text-body-xs font-semibold text-error-700 hover:underline dark:text-error-400';
-const addBtn =
+export const newId = (prefix: string) => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+export const removeBtn = 'text-body-xs font-semibold text-error-700 hover:underline dark:text-error-400';
+export const addBtn =
     'inline-flex min-h-9 items-center rounded-lg border border-brand-blue/40 bg-brand-blue/5 px-3 py-1.5 text-body-xs font-semibold text-brand-blue hover:bg-brand-blue hover:text-white dark:border-brand-sky/40 dark:text-brand-sky';
-const card = 'space-y-2 rounded-xl border border-neutral-200 p-3 dark:border-neutral-700';
+export const card = 'space-y-2 rounded-xl border border-neutral-200 p-3 dark:border-neutral-700';
 
-interface EditorProps {
+export interface EditorProps {
     inputs: MilitaryInputs;
     memory?: MilitaryActiveCreditMemory;
     onChange: (change: Partial<MilitaryInputs>) => void;
@@ -33,7 +33,7 @@ interface RankEditorProps extends EditorProps {
 }
 
 /** Como o valor foi apurado, por que não há direito e o que falta conferir. */
-const Notes: React.FC<{ memory?: MilitaryActiveCreditMemory }> = ({ memory }) => {
+export const Notes: React.FC<{ memory?: MilitaryActiveCreditMemory }> = ({ memory }) => {
     const notes = [...(memory?.items ?? []).flatMap(item => item.notes), ...(memory?.pending ?? [])];
     return notes.length ? (
         <ul className="list-disc space-y-1 pl-5 text-body-xs text-neutral-600 dark:text-neutral-300" aria-live="polite">

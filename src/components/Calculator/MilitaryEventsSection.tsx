@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { ArrowRightLeft, Award, BookOpen, Building2, CalendarCheck, Clock, FileSpreadsheet, Gift, Handshake, Plane, Plus, Scale, Sun, Truck, Users } from 'lucide-react';
+import { ArrowRightLeft, Award, BookOpen, Building2, CalendarCheck, Clock, FileSpreadsheet, Gift, Globe, Handshake, Landmark, Plane, Plus, Scale, ShieldCheck, Sun, Truck, Users } from 'lucide-react';
 import { militaryCompetence } from '../../services/agency/adapters/militaryStateToParams';
 import {
     changeMilitaryThirteenth,
@@ -7,9 +7,10 @@ import {
     FULL_VACATION_DAYS,
     restoreMilitaryExtra,
 } from '../../services/agency/engine/modules/militaryExtraInputs';
+import { ACTIVE_CREDIT_CODE } from '../../services/agency/engine/modules/militaryActiveCredits';
 import { resolveMonth } from '../../services/config/monthlyRule';
 import type { CalculatorState } from '../../types';
-import type { MilitaryInputs, MilitaryManualRubric, MilitaryPayrollRules } from '../../types/militaryPayroll';
+import type { MilitaryActiveCreditsMemory, MilitaryInputs, MilitaryManualRubric, MilitaryPayrollRules } from '../../types/militaryPayroll';
 import { formatCurrency } from '../../utils/calculations';
 import { militaryCeilingOf } from '../../utils/militaryCeilingMemory';
 import { militaryExtraPays } from '../../utils/militaryPayslip';
@@ -53,6 +54,9 @@ const ICONS: Record<MilitaryEventId, typeof Clock> = {
     substituicao: ArrowRightLeft,
     ajuda_custo: Truck,
     licenca_premio: CalendarCheck,
+    jeton: Landmark,
+    abono_permanencia: ShieldCheck,
+    viagem_internacional: Globe,
     pensao: Scale,
     outros: FileSpreadsheet,
 };
@@ -71,9 +75,16 @@ const HELP: Record<MilitaryEventId, string> = {
     substituicao: 'Decreto nº 39.169/1994: diferença de padrão, RETP e tempo de serviço, por dia, quando o substituído é Capitão ou superior. Se a função puder ser de mais de um posto, vale o menor (art. 6º). Entra no IRRF e na CBPM.',
     ajuda_custo: 'Decreto nº 39.168/1994: 100% do padrão acima de 150 km, 75% de 50 a 150 km e 50% abaixo de 50 km. Praça em estância por mais de 30 dias: 25%. Oficial recebe só uma por ano. Sem previdência e CBPM.',
     licenca_premio: 'Decreto nº 52.031/2007: uma parcela de 30 dias por ano, igual à remuneração do mês do aniversário, se o Comando deferir. É indenização, sem IRRF (Súmula 136 do STJ), previdência e CBPM.',
+    jeton: 'Decreto-Lei nº 162/1969, art. 2º, e LC nº 1.080/2008, art. 43: UBV × coeficiente do grupo, por sessão, até 9 por mês. O ato do órgão diz o grupo. Entra no IRRF do mês; as demais incidências estão a confirmar.',
+    abono_permanencia: 'A lei estadual (LC nº 1.354/2020, art. 28) não cita o militar, e o Estado costuma negar o pedido. Por isso, o valor só entra com decisão judicial ou ato de concessão. Entra no IRRF e, pelo entendimento do TJSP, na base do 13º, do terço e da licença-prêmio em dinheiro.',
+    viagem_internacional: 'Não há tabela pública para o exterior. Informe o valor recebido em reais. É tratado como indenização, sem IRRF, previdência e CBPM.',
     pensao: 'Percentual sobre a base escolhida em “Personalizar cálculo”, ou valor fixo. Lei nº 9.250/1995, art. 4º, II: reduz a base do IRRF mensal quando há decisão judicial, acordo homologado ou escritura pública. Se o desconto simplificado for mais vantajoso, ele é o aplicado.',
     outros: 'Desconto consolidado vindo de holerite salvo anteriormente. Ele não reduz o Imposto de Renda.',
 };
+
+/** Verbas da ativa: lançamento da tela e parcela da memória de cálculo. */
+const ACTIVE_CREDIT_KEY: Partial<Record<MilitaryEventId, keyof MilitaryActiveCreditsMemory>> = Object.fromEntries(
+    Object.entries(ACTIVE_CREDIT_CODE).map(([key, id]) => [id, key]));
 
 const ADDED: Record<MilitaryEventId, Partial<MilitaryInputs>> = {
     decimo: { thirteenth: { part: 'adiantamento' } },
@@ -89,6 +100,9 @@ const ADDED: Record<MilitaryEventId, Partial<MilitaryInputs>> = {
     substituicao: { substitutions: [{ id: 'substituicao-1', replacedPadrao: '', days: 0 }] },
     ajuda_custo: { relocations: [{ id: 'ajuda-1', reason: '' }] },
     licenca_premio: { leaveCash: {} },
+    jeton: { sessionFees: [{ id: 'jeton-1', group: '', sessions: 0 }] },
+    abono_permanencia: { permanence: {} },
+    viagem_internacional: { internationalTravels: [{ id: 'exterior-1', destination: '' }] },
     pensao: { alimony: { amount: 0, mode: 'percentual', percent: 30 } },
     outros: { otherDiscounts: 0 },
 };
@@ -105,6 +119,9 @@ const REMOVED: Record<Exclude<MilitaryEventId, 'decimo' | 'ferias'>, Partial<Mil
     substituicao: { substitutions: undefined },
     ajuda_custo: { relocations: undefined },
     licenca_premio: { leaveCash: undefined },
+    jeton: { sessionFees: undefined },
+    abono_permanencia: { permanence: undefined },
+    viagem_internacional: { internationalTravels: undefined },
     pensao: { alimony: undefined },
     outros: { otherDiscounts: undefined },
 };
@@ -216,9 +233,10 @@ export const MilitaryEventsSection: React.FC<Props> = ({
     const extras = militaryExtraPays(memory);
     const extraLines = (id: MilitaryEventId) => (id === 'decimo' ? extras.thirteenth : extras.vacation)?.lines ?? [];
 
-    const activeCredit = (id: MilitaryEventId) => id === 'substituicao' ? memory?.activeCredits?.substitution
-        : id === 'ajuda_custo' ? memory?.activeCredits?.relocation
-            : id === 'licenca_premio' ? memory?.activeCredits?.leaveCash : undefined;
+    const activeCredit = (id: MilitaryEventId) => {
+        const key = ACTIVE_CREDIT_KEY[id];
+        return key && memory?.activeCredits?.[key];
+    };
 
     const eventAmounts = (id: MilitaryEventId): { amount?: { value: number; kind: 'gross' | 'discount' }; net?: number } => {
         if (!calculationReady) return {};

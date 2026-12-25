@@ -13,6 +13,7 @@ import { MilitaryAviationCard } from './MilitaryAviationCard';
 import { MilitaryBasicSection } from './MilitaryBasicSection';
 import { MilitaryBenefitsSection } from './MilitaryBenefitsSection';
 import { MilitaryCard } from './MilitaryCard';
+import { MilitaryConsignableMarginCard } from './MilitaryConsignableMarginCard';
 import { MilitaryEventsSection, type MilitaryRemovedNotice } from './MilitaryEventsSection';
 import { MILITARY_STEP } from './militarySections';
 import { MilitaryIncomeTaxSummaryDetails, MilitaryPensionSummaryDetails } from './MilitaryTaxSummaries';
@@ -47,6 +48,7 @@ export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
     const competence = militaryCompetence(state);
     const month = Number(competence.slice(5));
     const competences = useMemo(() => availableMilitaryCompetences(courtConfig), [courtConfig]);
+    const marginRule = resolveMonth(rules.consignable_margin?.versions, competence);
     const setInputs = (change: Partial<MilitaryInputs>) => update('military', { ...inputs, ...change });
     const text = (content: React.ReactNode) => <p className="text-body-sm text-neutral-600 dark:text-neutral-400">{content}</p>;
     const check = (label: string, checked: boolean, change: (value: boolean) => void) => (
@@ -308,17 +310,28 @@ export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
         case MILITARY_STEP.credits:
         case MILITARY_STEP.discounts:
             return (
-                <MilitaryEventsSection
-                    key={step}
-                    type={step === MILITARY_STEP.credits ? 'C' : 'D'}
-                    rules={rules}
-                    state={state}
-                    calculationReady={calculationReady}
-                    ceiling={ceiling}
-                    aboveCeiling={aboveCeiling}
-                    onChange={setInputs}
-                    onRemoved={onRemoved}
-                />
+                <div className="space-y-5">
+                    <MilitaryEventsSection
+                        key={step}
+                        type={step === MILITARY_STEP.credits ? 'C' : 'D'}
+                        rules={rules}
+                        state={state}
+                        calculationReady={calculationReady}
+                        ceiling={ceiling}
+                        aboveCeiling={aboveCeiling}
+                        onChange={setInputs}
+                        onRemoved={onRemoved}
+                    />
+                    {step === MILITARY_STEP.discounts && marginRule && (
+                        <MilitaryConsignableMarginCard
+                            label={rules.consignable_margin!.label}
+                            source={marginRule.source}
+                            input={inputs.consignableMargin}
+                            memory={memory?.consignableMargin}
+                            onChange={consignableMargin => setInputs({ consignableMargin })}
+                        />
+                    )}
+                </div>
             );
         case MILITARY_STEP.notes:
             return <ObservationsSection state={state} update={update} styles={styles} />;

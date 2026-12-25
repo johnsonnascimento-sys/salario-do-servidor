@@ -4,6 +4,7 @@ import type { Clock } from 'lucide-react';
 import type { MilitaryActiveCreditMemory, MilitaryAlimonyMemory, MilitaryExtraDuty, MilitaryInputs, MilitaryPayrollRules, MilitaryThirteenthMemory, MilitaryVacationMemory, MilitaryVacationRuleVersion } from '../../types/militaryPayroll';
 import { toPositiveNumber } from './dynamicPayrollForm.helpers';
 import { MilitaryLeaveCashEditor, MilitaryRelocationEditor, MilitarySubstitutionEditor } from './MilitaryActiveCreditEditors';
+import { MilitaryInternationalTravelEditor, MilitaryPermanenceEditor, MilitarySessionFeeEditor } from './MilitaryActiveCreditExtraEditors';
 import { MilitaryAlimonyEditor } from './MilitaryAlimonyEditor';
 import { calculatorTargetClass } from './hooks/useCalculatorTargetFocus';
 import { MilitaryHelp } from './MilitaryCard';
@@ -131,6 +132,12 @@ export const MilitaryEventRow: React.FC<MilitaryEventRowProps> = ({
                 return <MilitaryRelocationEditor inputs={inputs} rules={rules} rank={rank} competence={competence} memory={activeCredit} onChange={onChange} />;
             case 'licenca_premio':
                 return <MilitaryLeaveCashEditor inputs={inputs} memory={activeCredit} onChange={onChange} />;
+            case 'jeton':
+                return <MilitarySessionFeeEditor inputs={inputs} rules={rules} competence={competence} memory={activeCredit} onChange={onChange} />;
+            case 'abono_permanencia':
+                return <MilitaryPermanenceEditor inputs={inputs} memory={activeCredit} onChange={onChange} />;
+            case 'viagem_internacional':
+                return <MilitaryInternationalTravelEditor inputs={inputs} memory={activeCredit} onChange={onChange} />;
             case 'pensao':
                 return <MilitaryAlimonyEditor inputs={inputs} memory={alimony} ready={calculationReady} onChange={onChange} />;
             default:

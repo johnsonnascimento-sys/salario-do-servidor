@@ -3,8 +3,9 @@ import { centsToCurrency, divDecimal, mulDecimal, roundHalfUpToCents, sumClosedC
 import { ALIMONY_DEDUCTION, ALIMONY_EXTRA, alimonyShare, isAlimonyIncluded, solveAlimony } from './militaryAlimony';
 import { composeExtraBase, contributionBase, manualExtraCents, manualExtraWarning } from './militaryExtraComposition';
 import { FULL_VACATION_DAYS } from './militaryExtraInputs';
-import { capToCeiling, excludedParcelWarnings, separateCeilingWarning, hazardReplacedWarning, formatCompetence, type MilitaryExtraPayContext } from './militaryExtraContext';
+import { capToCeiling, excludedParcelWarnings, permanenceWarning, separateCeilingWarning, hazardReplacedWarning, formatCompetence, type MilitaryExtraPayContext } from './militaryExtraContext';
 import { calculateMilitarySeparateIncomeTax } from './militaryIncomeTax';
+import { PERMANENCE_KEY } from './militaryPermanence';
 import { closeRubricCents } from './militaryRounding';
 import { requireRule } from './militaryRules';
 import { parseUtcDate } from './militaryServiceTime';
@@ -46,6 +47,7 @@ export function calculateMilitaryVacation(input: MilitaryVacationInput, context:
         parcel('compensacao_organica', rules.organic_compensation?.label ?? '', month.organicCompensationCents),
         parcel('representacao_mantida', 'Representação mantida nas férias', input.representationKept ? month.representationCents : 0, true, 0),
         parcel('aulas', 'Aulas em cursos da PM', context.classes?.amountCents ?? 0, false),
+        parcel(PERMANENCE_KEY, rules.permanence_allowance?.label ?? '', context.permanenceCents, true, 0),
         ...context.manualCredits.map(item => parcel(`avulsa:${item.id}`, item.label, item.cents, false, item.inMedical ? item.cents : 0)),
     ], input, config.label);
     const uncappedCents = composed.totalCents;
@@ -105,6 +107,7 @@ export function calculateMilitaryVacation(input: MilitaryVacationInput, context:
             ...(context.classes && !composed.selected.some(item => item.key === 'aulas')
                 ? [`${config.label}: as aulas ficaram fora, porque não há regra confirmada para incluí-las.`] : []),
             ...(context.substitution?.cents ? [`${config.label}: a substituição ficou fora. Ela só continua nas férias depois de um ano de exercício (Decreto nº 39.169/1994, art. 5º, § 1º). Se for o caso, informe o bruto do holerite.`] : []),
+            ...permanenceWarning(composed.selected, config.label),
             ...composed.pending,
             ...(manualCents !== undefined ? [manualExtraWarning(config.label)] : []),
             ...(monthsApart(referenceCompetence, current.competence) > MAX_MONTHS_FROM_PAYMENT

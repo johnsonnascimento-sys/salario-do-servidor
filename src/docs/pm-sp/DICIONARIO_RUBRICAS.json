@@ -2393,6 +2393,304 @@
         "fontePagadora": "Estado de São Paulo",
         "codigoOficial": "NC",
         "codigoIndicativo": null,
+        "natureza": "remuneratória eventual",
+        "id": "JETON",
+        "familia": "JETON",
+        "descricao": "Jeton por sessão de órgão colegiado"
+      },
+      "periodo": {
+        "vigenciaInicial": "2025-07-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2025-07-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "A conferir no ato do órgão.",
+        "dependencias": [],
+        "unidade": "R$/sessão",
+        "limites": "9 sessões remuneradas por mês; alguns órgãos antigos têm limite maior.",
+        "arredondamento": "ROUND_HALF_UP por sessão, em centavos.",
+        "fatoGerador": "Comparecimento à sessão.",
+        "elegibilidade": "Integrante de órgão colegiado criado por lei ou decreto.",
+        "formula": "UBV × coeficiente do grupo (0,70; 0,55; 0,45; 0,30; 0,20) × sessões.",
+        "base": "UBV da competência."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "Não é base de cálculo."
+        },
+        "ats": {
+          "status": "negativa",
+          "regra": "Não é base de cálculo."
+        },
+        "sextaParte": {
+          "status": "negativa",
+          "regra": "Não é base de cálculo."
+        },
+        "decimoTerceiro": {
+          "status": "NC",
+          "regra": "A conferir em norma ou holerite. Nada é descontado ou somado, com aviso.",
+          "evidenciaFaltante": "Norma específica ou holerite de quem recebe a verba."
+        },
+        "tercoFerias": {
+          "status": "NC",
+          "regra": "A conferir em norma ou holerite. Nada é descontado ou somado, com aviso.",
+          "evidenciaFaltante": "Norma específica ou holerite de quem recebe a verba."
+        },
+        "irrf": {
+          "status": "afirmativa",
+          "regra": "Integra a base mensal (Lei nº 7.713/1988, art. 3º, § 4º)."
+        },
+        "spprev": {
+          "status": "NC",
+          "regra": "A conferir em norma ou holerite. Nada é descontado ou somado, com aviso.",
+          "evidenciaFaltante": "Norma específica ou holerite de quem recebe a verba."
+        },
+        "cbpm": {
+          "status": "NC",
+          "regra": "A conferir em norma ou holerite. Nada é descontado ou somado, com aviso.",
+          "evidenciaFaltante": "Norma específica ou holerite de quem recebe a verba."
+        },
+        "teto": {
+          "status": "NC",
+          "regra": "A conferir em norma ou holerite. Nada é descontado ou somado, com aviso.",
+          "evidenciaFaltante": "Norma específica ou holerite de quem recebe a verba."
+        }
+      },
+      "incorporacao": {
+        "status": "negativa",
+        "regra": "Não se incorpora."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Não aplicável.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [],
+        "entregaAlvo": "Fase 3",
+        "testeAssociado": "tests/pmSpFase3Grupo2.test.ts",
+        "ato": "Decreto-Lei Estadual SP nº 162/1969 e LC Estadual SP nº 1.080/2008",
+        "dispositivo": "DL, arts. 2º e 4º; LC, art. 43, I",
+        "url": "https://www.al.sp.gov.br/repositorio/legislacao/decreto.lei/1969/compilacao-decreto.lei-162-18.11.1969.html",
+        "classificacaoDocx": [
+          "N"
+        ],
+        "classificacaoProjeto": [
+          "N",
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar estadual da ativa",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": null,
+        "natureza": "remuneratória, só com título",
+        "id": "ABONO_PERMANENCIA",
+        "familia": "ABONO_PERMANENCIA",
+        "descricao": "Abono de permanência"
+      },
+      "periodo": {
+        "vigenciaInicial": "2025-07-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2025-07-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "Sem decisão judicial ou ato de concessão, o valor é zero.",
+        "dependencias": [],
+        "unidade": "R$/mês",
+        "limites": "Até o valor da contribuição previdenciária do mês; acima disso, avisa.",
+        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "fatoGerador": "Decisão judicial ou ato que concede o abono.",
+        "elegibilidade": "Militar com título próprio. A lei estadual não cita o militar.",
+        "formula": "SPPREV do mês × percentual do título, ou valor informado.",
+        "base": "Contribuição previdenciária do mês."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "Não é base de cálculo."
+        },
+        "ats": {
+          "status": "negativa",
+          "regra": "Fora do quinquênio (TJSP, PUIL nº 0000028-09.2022.8.26.9051)."
+        },
+        "sextaParte": {
+          "status": "negativa",
+          "regra": "Fora da sexta-parte (TJSP, PUIL nº 0000028-09.2022.8.26.9051)."
+        },
+        "decimoTerceiro": {
+          "status": "condicional",
+          "regra": "Na base por padrão (TJSP, PUIL nº 0000132-75.2023.8.26.9015), com opção de retirar.",
+          "dadoDecisorio": "Alcance da decisão ou do ato e escolha em Personalizar cálculo.",
+          "resultadoPorHipotese": {
+            "titulo_alcanca": "Integra a base",
+            "titulo_nao_alcanca": "Fora da base"
+          },
+          "ausenciaDado": "Integra a base, com aviso, e o líquido fica não definitivo."
+        },
+        "tercoFerias": {
+          "status": "condicional",
+          "regra": "Na base por padrão (TJSP, PUIL nº 0000132-75.2023.8.26.9015), com opção de retirar.",
+          "dadoDecisorio": "Alcance da decisão ou do ato e escolha em Personalizar cálculo.",
+          "resultadoPorHipotese": {
+            "titulo_alcanca": "Integra a base",
+            "titulo_nao_alcanca": "Fora da base"
+          },
+          "ausenciaDado": "Integra a base, com aviso, e o líquido fica não definitivo."
+        },
+        "irrf": {
+          "status": "afirmativa",
+          "regra": "Tema 424 do STJ."
+        },
+        "spprev": {
+          "status": "negativa",
+          "regra": "Devolve a própria contribuição; não a aumenta."
+        },
+        "cbpm": {
+          "status": "NC",
+          "regra": "A conferir em norma ou holerite. Nada é descontado ou somado, com aviso.",
+          "evidenciaFaltante": "Norma específica ou holerite de quem recebe a verba."
+        },
+        "teto": {
+          "status": "NC",
+          "regra": "A conferir em norma ou holerite. Nada é descontado ou somado, com aviso.",
+          "evidenciaFaltante": "Norma específica ou holerite de quem recebe a verba."
+        }
+      },
+      "incorporacao": {
+        "status": "negativa",
+        "regra": "Não se incorpora."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Só para quem tem decisão ou ato próprio.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [],
+        "entregaAlvo": "Fase 3",
+        "testeAssociado": "tests/pmSpFase3Grupo2.test.ts",
+        "ato": "LC Estadual SP nº 1.354/2020, com redação da LC nº 1.361/2021",
+        "dispositivo": "Art. 28",
+        "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2020/compilacao-lei.complementar-1354-06.03.2020.html",
+        "classificacaoDocx": [
+          "N"
+        ],
+        "classificacaoProjeto": [
+          "N",
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar estadual da ativa",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": null,
+        "natureza": "indenizatória",
+        "id": "VIAGEM_INTERNACIONAL",
+        "familia": "VIAGEM_INTERNACIONAL",
+        "descricao": "Viagem internacional a serviço"
+      },
+      "periodo": {
+        "vigenciaInicial": "2025-07-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2025-07-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "A conferir no ato da viagem.",
+        "dependencias": [],
+        "unidade": "R$/viagem",
+        "limites": "Não há tabela pública.",
+        "arredondamento": "ROUND_HALF_UP uma única vez no fechamento da rubrica em centavos.",
+        "fatoGerador": "Viagem ao exterior autorizada.",
+        "elegibilidade": "Militar designado.",
+        "formula": "Valor informado.",
+        "base": "Valor informado."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "Indenizatória."
+        },
+        "ats": {
+          "status": "negativa",
+          "regra": "Indenizatória."
+        },
+        "sextaParte": {
+          "status": "negativa",
+          "regra": "Indenizatória."
+        },
+        "decimoTerceiro": {
+          "status": "negativa",
+          "regra": "Indenizatória."
+        },
+        "tercoFerias": {
+          "status": "negativa",
+          "regra": "Indenizatória."
+        },
+        "irrf": {
+          "status": "negativa",
+          "regra": "Indenizatória. A conferir no ato da viagem."
+        },
+        "spprev": {
+          "status": "negativa",
+          "regra": "Indenizatória."
+        },
+        "cbpm": {
+          "status": "negativa",
+          "regra": "Indenizatória."
+        },
+        "teto": {
+          "status": "negativa",
+          "regra": "Excluída no enquadramento indenizatório (CF, art. 37, § 11)."
+        }
+      },
+      "incorporacao": {
+        "status": "negativa",
+        "regra": "Não se incorpora."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Não aplicável.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [],
+        "entregaAlvo": "Fase 3",
+        "testeAssociado": "tests/pmSpFase3Grupo2.test.ts",
+        "ato": "Decreto Estadual SP nº 53.980/2009",
+        "dispositivo": "Art. 23 (contas de viagem ao exterior; não fixa valores)",
+        "url": "https://www.al.sp.gov.br/repositorio/legislacao/decreto/2009/decreto-53980-29.01.2009.html",
+        "classificacaoDocx": [
+          "N"
+        ],
+        "classificacaoProjeto": [
+          "N",
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar estadual da ativa",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": null,
         "natureza": "remuneratória",
         "id": "ADIANT_13_2026",
         "familia": "ADIANT_13",

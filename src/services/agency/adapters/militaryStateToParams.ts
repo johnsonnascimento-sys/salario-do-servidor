@@ -176,5 +176,9 @@ export function mapMilitaryStateToParams(state: CalculatorState, orgSlug: string
         militarySubstitutions: inputs.substitutions,
         militaryRelocations: inputs.relocations,
         militaryLeaveCash: inputs.leaveCash,
+        militarySessionFees: inputs.sessionFees,
+        militaryPermanence: inputs.permanence,
+        militaryInternationalTravels: inputs.internationalTravels,
+        militaryConsignableMargin: inputs.consignableMargin,
     } as unknown as IAgencyCalculationParams;
 }
