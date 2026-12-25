@@ -3,6 +3,8 @@
  * Designed to be pure functions independent of React state.
  */
 
+import { mulDecimal, roundHalfUpCurrency, subDecimal } from '../../services/agency/engine/decimalPrecision';
+
 // Define local interfaces to ensure this module is self-contained core logic.
 // These match the structure of the data in the database/config.
 export interface TaxBracket {
@@ -144,9 +146,29 @@ export const calculateIrrfProgressive = (
     // gaps (and multiplying those gaps by NM makes them larger).
     const faixa = sorted.find(item => base <= item.max * nm)!;
 
-    const deductionTotal = faixa.deduction * nm;
-    const imposto = (base * faixa.rate) - deductionTotal;
-    return imposto > 0 ? Math.round(imposto * 100) / 100 : 0;
+    // Exact decimals: a binary product such as 138.465 would otherwise lose its half cent.
+    return Math.max(0, roundHalfUpCurrency(subDecimal(mulDecimal(base, faixa.rate), mulDecimal(faixa.deduction, nm))));
+};
+
+export interface IrrfReductionRule {
+    exemptIncome: number;
+    partialIncome: number;
+    maxReduction: number;
+    intercept: number;
+    slope: number;
+}
+
+/**
+ * IRRF reduction (Law 15.270/2025) in cents, exact half cents rounded up.
+ * Never exceeds the tax due.
+ */
+export const calculateIrrfReduction = (income: number, taxDue: number, rule: IrrfReductionRule): number => {
+    if (income > rule.partialIncome) return 0;
+    if (income <= rule.exemptIncome) return roundHalfUpCurrency(Math.min(taxDue, rule.maxReduction));
+    // Sums of currency values carry binary noise far below a cent (7000.000000000001).
+    const cleanIncome = income.toFixed(6);
+    const limit = roundHalfUpCurrency(subDecimal(rule.intercept, mulDecimal(rule.slope, cleanIncome)));
+    return Math.max(0, Math.min(taxDue, limit));
 };
 
 /**

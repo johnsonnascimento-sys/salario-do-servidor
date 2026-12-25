@@ -2,7 +2,7 @@ import type { IAgencyCalculationParams } from '../types';
 import type { PensionCalculationMemory } from '../../../../types/pension';
 import type { CommissionPayMemory, RgpsCalculationMemory } from '../../../../types/commissionProfile';
 import { isNoFunction } from './configRules';
-import { calculateIrrfProgressive } from '../../../../core/calculations/taxUtils';
+import { calculateIrrfProgressive, calculateIrrfReduction } from '../../../../core/calculations/taxUtils';
 
 export type { CommissionPayMemory } from '../../../../types/commissionProfile';
 
@@ -189,9 +189,7 @@ export function calculateCommissionIncomeTax(
             ![rule.exemptIncome, rule.partialIncome, rule.maxReduction, rule.intercept, rule.slope].every(value => Number.isFinite(value) && value >= 0) ||
             rule.partialIncome <= rule.exemptIncome) fail('redução do imposto pendente de regra verificada.');
         reductionPartialIncome = rule.partialIncome;
-        const limit = checkedGross <= rule.exemptIncome ? rule.maxReduction
-            : checkedGross <= rule.partialIncome ? Math.max(0, rule.intercept - rule.slope * checkedGross) : 0;
-        reduction = round(Math.min(beforeReduction, limit));
+        reduction = calculateIrrfReduction(checkedGross, beforeReduction, rule);
     }
     return {
         amount: round(Math.max(0, beforeReduction - reduction)),
