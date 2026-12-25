@@ -1,7 +1,7 @@
 import type { MilitaryAlimonyInput, MilitaryAlimonyMemory } from './militaryAlimony';
 import type { MilitaryCeiling } from './militaryCeiling';
 import type {
-    MilitaryActiveCreditsConfig, MilitaryActiveCreditsMemory, MilitaryLeaveCashInput, MilitaryRelocationInput, MilitarySubstitutionInput,
+    MilitaryActiveCreditsConfig, MilitaryActiveCreditsInputs, MilitaryActiveCreditsMemory, MilitaryConsignableMarginMemory,
 } from './militaryActiveCredits';
 import type {
     MilitaryEntrega3Memory,
@@ -279,7 +279,7 @@ export interface MilitaryManualRubric {
 }
 
 /** Escolhas da pessoa na folha militar; ficam no estado da calculadora e no holerite salvo. */
-export interface MilitaryInputs {
+export interface MilitaryInputs extends MilitaryActiveCreditsInputs {
     hazardPay: boolean;
     hazardDegree?: MilitaryHazardDegree;
     medicalAssistance: boolean;
@@ -326,10 +326,6 @@ export interface MilitaryInputs {
     examCommissions?: MilitaryExamCommissionInput[];
     resultsBonuses?: MilitaryResultsBonusInput[];
     travelDailies?: MilitaryTravelDailyInput[];
-    /** Fase 3: verbas da ativa. */
-    substitutions?: MilitarySubstitutionInput[];
-    relocations?: MilitaryRelocationInput[];
-    leaveCash?: MilitaryLeaveCashInput;
 }
 
 export interface MilitaryDejemTaxImpact {
@@ -444,6 +440,7 @@ export interface MilitaryPayrollMemory {
     };
     entrega3?: MilitaryEntrega3Memory;
     activeCredits?: MilitaryActiveCreditsMemory;
+    consignableMargin?: MilitaryConsignableMarginMemory;
     /** Ressalvas que impedem tratar o líquido como definitivo. */
     pendingWarnings?: string[];
 }

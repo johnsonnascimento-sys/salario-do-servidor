@@ -68,10 +68,106 @@ export interface MilitaryLeaveCashInput {
     alreadyReceivedThisYear?: boolean;
 }
 
+/** Gratificação por sessão de órgão colegiado (Decreto-Lei nº 162/1969, art. 2º; LC nº 1.080/2008, art. 43). */
+export interface MilitarySessionFeeConfig {
+    label: string;
+    versions: (MilitaryRuleVersion & {
+        /** Coeficiente sobre a UBV por sessão. */
+        groups: { code: string; label: string; coefficient: number }[];
+        max_monthly_sessions: number;
+        limit_source: string;
+    })[];
+}
+
+export interface MilitarySessionFeeInput {
+    id: string;
+    organ?: string;
+    group: string;
+    sessions: number;
+}
+
+/** Abono igual à contribuição previdenciária, só para quem já tem decisão ou ato que o concede. */
+export interface MilitaryPermanenceConfig {
+    label: string;
+    versions: (MilitaryRuleVersion & { reflex_source: string; tax_source: string })[];
+}
+
+export interface MilitaryPermanenceInput {
+    /** Existe decisão judicial ou ato que concede o abono? Sem resposta, nada é pago. */
+    hasTitle?: boolean;
+    /** Parte da contribuição devolvida, de 1 a 100; ausente, inteira. */
+    percent?: number;
+    /** Valor do holerite; prevalece sobre o percentual. */
+    informedAmount?: number;
+}
+
+export interface MilitaryInternationalTravelConfig {
+    label: string;
+    versions: MilitaryRuleVersion[];
+}
+
+export interface MilitaryInternationalTravelInput {
+    id: string;
+    destination: string;
+    amount?: number;
+}
+
+/** Limites para empréstimos e cartões em folha (Decreto nº 60.435/2014, art. 2º). */
+export interface MilitaryConsignableMarginConfig {
+    label: string;
+    versions: (MilitaryRuleVersion & {
+        limits: { code: string; label: string; rate: number; source: string; note?: string }[];
+        /** Parcelas que o decreto não resolve e que só entram por escolha. */
+        optional_parcels: string[];
+    })[];
+}
+
+export interface MilitaryConsignableMarginInput {
+    included?: Record<string, boolean>;
+}
+
+export interface MilitaryConsignableMarginMemory {
+    label: string;
+    parcels: { key: string; label: string; amount: number; optional: boolean; included: boolean }[];
+    deductions: { label: string; amount: number }[];
+    base: number;
+    limits: { label: string; rate: number; amount: number; source: string; note?: string }[];
+    source: string;
+}
+
+/** Calendário de promoção por ano de ingresso; só informa, não troca a graduação. */
+export interface MilitaryPromotionNoticeConfig {
+    label: string;
+    cargo: string;
+    from_padrao: string;
+    to_padrao: string;
+    min_years: number;
+    source: string;
+    schedule: { admitted_until_year: number; promotes_on: string }[];
+}
+
 export interface MilitaryActiveCreditsConfig {
+    session_fee?: MilitarySessionFeeConfig;
+    permanence_allowance?: MilitaryPermanenceConfig;
+    international_travel?: MilitaryInternationalTravelConfig;
+    consignable_margin?: MilitaryConsignableMarginConfig;
+    promotion_notice?: MilitaryPromotionNoticeConfig;
     substitution?: MilitarySubstitutionConfig;
     relocation_allowance?: MilitaryRelocationConfig;
     leave_cash?: MilitaryLeaveCashConfig;
+}
+
+/** Fase 3: verbas da ativa. Ausente significa não adicionada. */
+export interface MilitaryActiveCreditsInputs {
+    substitutions?: MilitarySubstitutionInput[];
+    relocations?: MilitaryRelocationInput[];
+    leaveCash?: MilitaryLeaveCashInput;
+    sessionFees?: MilitarySessionFeeInput[];
+    permanence?: MilitaryPermanenceInput;
+    internationalTravels?: MilitaryInternationalTravelInput[];
+    consignableMargin?: MilitaryConsignableMarginInput;
+    /** Ano de ingresso na PM, só para o aviso de promoção. */
+    admissionYear?: number;
 }
 
 export interface MilitaryActiveCreditItem {
@@ -94,5 +190,8 @@ export interface MilitaryActiveCreditMemory {
 export interface MilitaryActiveCreditsMemory {
     substitution?: MilitaryActiveCreditMemory;
     relocation?: MilitaryActiveCreditMemory;
+    sessionFee?: MilitaryActiveCreditMemory;
+    permanence?: MilitaryActiveCreditMemory;
+    internationalTravel?: MilitaryActiveCreditMemory;
     leaveCash?: MilitaryActiveCreditMemory;
 }

@@ -51,7 +51,11 @@
 | Substituição | `SUBSTITUICAO_PM` | Divisor do dia (a simulação usa 30), previdência e se o pro labore próprio continua. |
 | Licença-prêmio em dinheiro | `LICENCA_PREMIO_PECUNIA` | Parcelas que formam a remuneração do mês e ausência de IRRF e CBPM. |
 | IRRF da ajuda de custo | `AJUDA_CUSTO_PM` | Tratamento da folha para remoção e para estância. |
-| Itens fora do ciclo atual | Reserva, reforma, pensão, abono de permanência, jeton, auxílio-reclusão, viagens internacionais, consignado | Mantidos fora das Entregas 1–5 conforme § 6 do plano. |
+| Incidências do jeton | `JETON` | Previdência, CBPM, 13º, férias e teto. A simulação só aplica o IRRF, com aviso. |
+| Abono de permanência | `ABONO_PERMANENCIA` | Holerite de quem recebe: valor, reflexos no 13º e no terço, CBPM e teto. A tese do TJSP foi lida em fonte secundária. |
+| Viagem internacional | `VIAGEM_INTERNACIONAL` | Ato com os valores e a forma de pagamento. A simulação usa o valor informado. |
+| Margem consignável | Indicador, sem rubrica | Parcelas que entram na base e leitura dos 15% do cartão de benefício (Resolução SFP nº 36/2022). Basta um extrato do sistema de consignação, sem dados pessoais. |
+| Itens fora do ciclo atual | Reserva, reforma, pensão, auxílio-reclusão | Mantidos fora das Entregas 1–5 conforme § 6 do plano. |
 
 ---
 

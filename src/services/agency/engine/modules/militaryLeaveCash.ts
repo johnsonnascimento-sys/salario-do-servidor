@@ -9,6 +9,7 @@ export function calculateMilitaryLeaveCash(
     rules: MilitaryPayrollRules,
     competence: string,
     remunerationCents: number,
+    permanenceCents = 0,
 ): MilitaryActiveCreditMemory | undefined {
     if (!input) return undefined;
     const settings = rules.leave_cash;
@@ -17,10 +18,11 @@ export function calculateMilitaryLeaveCash(
     const rule = requireRule(settings.versions, competence, label);
     const informed = input.informedAmount;
     if (informed !== undefined && (!Number.isFinite(informed) || informed < 0)) throw new Error(`${label}: valor inválido.`);
-    const cents = input.alreadyReceivedThisYear ? 0 : informed ? roundHalfUpToCents(informed) : remunerationCents;
+    const cents = input.alreadyReceivedThisYear ? 0 : informed ? roundHalfUpToCents(informed) : remunerationCents + permanenceCents;
     const note = input.alreadyReceivedThisYear
         ? 'Só uma parcela por ano pode ser convertida (Decreto nº 52.031/2007, art. 2º).'
-        : informed ? 'Valor informado.' : 'Igual à remuneração do mês: padrão, RETP, tempo de serviço, insalubridade, pro labore, representação e compensação orgânica.';
+        : informed ? 'Valor informado.' : 'Igual à remuneração do mês: padrão, RETP, tempo de serviço, insalubridade, pro labore, representação e compensação orgânica.'
+            + (permanenceCents > 0 ? ' O abono de permanência também entra (TJSP, PUIL nº 0000132-75.2023.8.26.9015).' : '');
     return {
         label,
         amount: centsToCurrency(cents),

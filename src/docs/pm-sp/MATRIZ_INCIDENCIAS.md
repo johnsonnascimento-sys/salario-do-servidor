@@ -38,6 +38,9 @@
 | `SUBSTITUICAO_PM` | Diferença de vencimentos por substituição | NC | 2025-07-01 → aberta | Não | Não | Não | Sim | Não | Sim | Não | Sim | Sim | Não | [N] / [N][P] | A conferir |
 | `AJUDA_CUSTO_PM` | Ajuda de custo por remoção ou serviço em estância | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Cond. | Não | Não | Não | Não | [N] / [N][P] | A conferir |
 | `LICENCA_PREMIO_PECUNIA` | Licença-prêmio em dinheiro (30 dias) | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N] / [N][P] | A conferir |
+| `JETON` | Jeton por sessão de órgão colegiado | NC | 2025-07-01 → aberta | Não | Não | Não | NC | NC | Sim | NC | NC | NC | Não | [N] / [N][P] | A conferir |
+| `ABONO_PERMANENCIA` | Abono de permanência | NC | 2025-07-01 → aberta | Não | Não | Não | Cond. | Cond. | Sim | Não | NC | NC | Não | [N] / [N][P] | A conferir |
+| `VIAGEM_INTERNACIONAL` | Viagem internacional a serviço | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N] / [N][P] | A conferir |
 | `ADIANT_13_2026` | Adiantamento do 13º salário (1ª parte — 50% permanentes) | NC | 2026-01-01 → aberta | Não | Não | Não | Não | Não | Não | NC | NC | NC | Não | [N] / [N][P] | A conferir |
 | `DECIMO_TERCEIRO_SALARIO` | 13º salário integral / quitação de dezembro | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Sim | Sim | Cond. | NC | Não | [N] / [N][P] | A conferir |
 | `TERCO_FERIAS` | Terço constitucional de férias | NC (ind.: 016.005) | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Sim | Não | Cond. | NC | Não | [N] / [N][P] | A conferir |
@@ -77,6 +80,8 @@
 | `DEJEM` | IRRF | Orientação ordinária (PUIL 022) ou decisão judicial individual afastando o IR. | Exibir aviso sobre a controvérsia (PUIL 022 / ADI 7436 / TJSP 09/09/2026). |
 | `ATIVIDADE_DELEGADA` | IRRF | Fonte pagadora e existência de retenção municipal comprovada. | Preservar valor informado e exibir aviso de conferência do convênio. |
 | `AJUDA_CUSTO_PM` | IRRF | Motivo da ajuda de custo. | Sem motivo, não há cálculo. |
+| `ABONO_PERMANENCIA` | 13º | Alcance da decisão ou do ato e escolha em Personalizar cálculo. | Integra a base, com aviso, e o líquido fica não definitivo. |
+| `ABONO_PERMANENCIA` | 1/3 férias | Alcance da decisão ou do ato e escolha em Personalizar cálculo. | Integra a base, com aviso, e o líquido fica não definitivo. |
 | `DECIMO_TERCEIRO_SALARIO` | CBPM | Contribuinte da CBPM e opção em Personalizar cálculo. | Segue a opção de assistência médica da folha. |
 | `TERCO_FERIAS` | CBPM | Opção de incluir a CBPM em Personalizar cálculo. | Não desconta e avisa. |
 | `SPPREV_ATIVA` | IRRF | Comparação entre deduções legais (SPPREV + dependentes) e desconto simplificado mensal (R$ 607,20 em 2026). | Comparação entre deduções legais e desconto simplificado implementada na camada militar na Entrega 1 (sem alterar calculateCareerIncomeTax). |
@@ -118,6 +123,13 @@
 | `DEJEM` | Teto | Confirmar natureza para fins de abate-teto estadual. |
 | `ATIVIDADE_DELEGADA` | CBPM | Confirmar regra assistencial no convênio municipal. |
 | `ATIVIDADE_DELEGADA` | Teto | Confirmar submissão ao teto conforme fonte pagadora. |
+| `JETON` | 13º | Norma específica ou holerite de quem recebe a verba. |
+| `JETON` | 1/3 férias | Norma específica ou holerite de quem recebe a verba. |
+| `JETON` | SPPREV | Norma específica ou holerite de quem recebe a verba. |
+| `JETON` | CBPM | Norma específica ou holerite de quem recebe a verba. |
+| `JETON` | Teto | Norma específica ou holerite de quem recebe a verba. |
+| `ABONO_PERMANENCIA` | CBPM | Norma específica ou holerite de quem recebe a verba. |
+| `ABONO_PERMANENCIA` | Teto | Norma específica ou holerite de quem recebe a verba. |
 | `ADIANT_13_2026` | SPPREV | Demonstrativo de 1ª parte paga em 2026, com ou sem retenção. |
 | `ADIANT_13_2026` | CBPM | Confirmar alíquota, base e momento da retenção (1ª parte vs dezembro). |
 | `ADIANT_13_2026` | Teto | Confirmar regra de teto aplicada ao 13º. |

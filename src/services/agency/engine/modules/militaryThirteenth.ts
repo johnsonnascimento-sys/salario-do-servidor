@@ -1,10 +1,11 @@
 import type { MilitaryThirteenthInput, MilitaryThirteenthMemory } from '../../../../types/militaryPayroll';
 import { centsToCurrency, divDecimal, mulDecimal, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
-import { capToCeiling, excludedParcelWarnings, separateCeilingWarning, hazardReplacedWarning, formatCompetence, previousCompetence, type MilitaryExtraPayContext } from './militaryExtraContext';
+import { capToCeiling, excludedParcelWarnings, permanenceWarning, separateCeilingWarning, hazardReplacedWarning, formatCompetence, previousCompetence, type MilitaryExtraPayContext } from './militaryExtraContext';
 import { composeExtraBase, contributionBase, informedExtraCents, manualExtraCents, manualExtraWarning } from './militaryExtraComposition';
 import { ALIMONY_DEDUCTION, ALIMONY_EXTRA, alimonyShare, isAlimonyIncluded, solveAlimony } from './militaryAlimony';
 import { calculateMilitarySeparateIncomeTax } from './militaryIncomeTax';
 import type { MilitaryMonthComposition } from './militaryMonthComposition';
+import { PERMANENCE_KEY } from './militaryPermanence';
 import { closeRubricCents } from './militaryRounding';
 import { requireRule } from './militaryRules';
 import { countThirteenthTwelfths } from './militaryThirteenthTwelfths';
@@ -71,6 +72,7 @@ function permanentBaseOf(input: MilitaryThirteenthInput, month: MilitaryMonthCom
         // No acerto, insalubridade e pro labore são variáveis e têm apuração própria.
         parcel('insalubridade', context.rules.hazard_pay.label, settlement || rule.advance_excludes_hazard ? 0 : fixed.hazard.cents),
         parcel('pro_labore', fixed.proLabore?.memory.label ?? '', settlement || rule.advance_excludes_pro_labore ? 0 : fixed.proLaboreCents),
+        parcel(PERMANENCE_KEY, context.rules.permanence_allowance?.label ?? '', context.permanenceCents, 0, 0),
         ...context.manualCredits.map(item =>
             parcel(`avulsa:${item.id}`, item.label, item.cents, item.inPension ? item.cents : 0, item.inMedical ? item.cents : 0, false)),
     ], input, '13º');
@@ -149,6 +151,7 @@ function calculateAdvance(input: MilitaryThirteenthInput, context: MilitaryExtra
             ...(withMedical ? [medicalCents > 0
                 ? '13º, 1ª parte: CBPM descontada também nesta parte (Decreto nº 42.564/1997, art. 3º). Falta conferir em holerite (P-05).'
                 : '13º, 1ª parte: a CBPM fica para o acerto, sobre o 13º inteiro. Falta conferir em holerite (P-05).'] : []),
+            ...permanenceWarning(composed?.selected ?? [], '13º, 1ª parte'),
             ...(composed?.pending ?? []),
             ...(manualCents !== undefined ? [manualExtraWarning('13º, 1ª parte')]
                 : separateCeilingWarning(context, uncappedCents, context.ceiling?.limitCents, '13º, 1ª parte')),
@@ -267,6 +270,7 @@ function calculateSettlement(input: MilitaryThirteenthInput, context: MilitaryEx
         pending: [
             ...(advanceAlimonyCents > 0 ? [`13º: a simulação supõe ${money(advanceAlimonyCents)} de pensão já descontada na 1ª parte. Confira o holerite.`] : []),
             ...variables.pending,
+            ...permanenceWarning(composed.selected, '13º'),
             ...composed.pending,
             ...(manualCents !== undefined ? [manualExtraWarning('13º')] : []),
             ...(advanceEstimated ? ['13º: a 1ª parte foi estimada em metade das parcelas permanentes. Informe o valor recebido para fechar o acerto.'] : []),

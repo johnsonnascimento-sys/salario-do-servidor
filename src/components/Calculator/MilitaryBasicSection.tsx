@@ -8,6 +8,7 @@ import { formatCurrency } from '../../utils/calculations';
 import { formatRate } from '../../utils/militaryPayslip';
 import { HelpContentLinks } from './HelpContentLinks';
 import { MilitaryCard } from './MilitaryCard';
+import { MilitaryPromotionNotice } from './MilitaryPromotionNotice';
 import { PresetGrossSummary } from './PresetGrossSummary';
 import { styles } from './styles';
 
@@ -42,6 +43,9 @@ export const MilitaryBasicSection: React.FC<MilitaryBasicSectionProps> = ({
     const currentSalary = currentPadrao?.[1] ?? 0;
     const currentPadraoMeta = currentPadrao ? currentGroup?.padraoMeta?.[currentPadrao[0]] : undefined;
     const rankVersion = resolveMonth<NonNullable<NonNullable<CourtConfig['careerCatalog']>['rankVersions']>[number]>(courtConfig.careerCatalog?.rankVersions, competence);
+    const promotion = rules.promotion_notice?.cargo === currentGroup?.cargo && rules.promotion_notice?.from_padrao === currentPadrao?.[0]
+        ? rules.promotion_notice : undefined;
+    const promotionTarget = currentGroup?.padroes.find(([name]) => name === promotion?.to_padrao)?.[1];
     const functions = militaryFunctions(rules, state.cargo, competence);
     const proLaboreRule = resolveMonth(rules.pro_labore?.versions, competence);
     const selectedFunction = functions.some(item => item.code === inputs.functionCode) ? inputs.functionCode : '';
@@ -182,6 +186,17 @@ export const MilitaryBasicSection: React.FC<MilitaryBasicSectionProps> = ({
                 <p className="mt-2 text-body-xs text-neutral-500 dark:text-neutral-400">
                     {rankVersion.course_notes.join(' ')}
                 </p>
+            )}
+
+            {promotion && promotionTarget !== undefined && (
+                <MilitaryPromotionNotice
+                    config={promotion}
+                    salaries={{ from: currentSalary, to: promotionTarget }}
+                    gratificationRate={courtConfig.remunerationModel?.activityGratificationRate ?? 0}
+                    competence={competence}
+                    admissionYear={inputs.admissionYear}
+                    onChange={admissionYear => onChangeInputs({ admissionYear })}
+                />
             )}
 
             {memory && (

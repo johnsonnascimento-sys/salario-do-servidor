@@ -81,6 +81,11 @@ export function militaryEffectiveConfig(read: (path: string) => string) {
     Object.assign(military.vacation.versions[0], block(payslipSql, 'vacation_payslip'));
     Object.assign(military.alimony.versions[0], block(payslipSql, 'alimony_payslip'));
 
+    // Fase 3, grupo 2: jeton, abono de permanência, viagem internacional, margem consignável e aviso de promoção.
+    const group2Sql = sql('20261225080000_pmesp_fase3_group2');
+    Object.assign(military, block(group2Sql, 'group2'));
+    Object.assign(power.abate_teto_rules.versions[0].rubrics, block(group2Sql, 'ceiling_g2'));
+
     const sheet = JSON.parse(read('supabase/catalogs/estadual/pmesp.json'));
     return {
         ...power, org_slug: sheet.org_slug, org_name: sheet.org_name, power_name: sheet.power_name,

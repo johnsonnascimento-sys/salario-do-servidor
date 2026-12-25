@@ -73,14 +73,17 @@ A coluna **DOCX v3.3** preserva a classificação do documento externo. A coluna
 
 ## 2. Referências do escopo posterior (fora das Entregas 1–5)
 
-Substituição, ajuda de custo e licença-prêmio em dinheiro foram implementadas na Fase 3 (migração `20261225050000`, aplicada em produção). As demais seguem registradas para as próximas entregas:
+Substituição, ajuda de custo e licença-prêmio em dinheiro foram implementadas na Fase 3 (migração `20261225050000`, aplicada em produção). Jeton, abono de permanência, viagem internacional, margem consignável e aviso de promoção, no grupo 2 (migração `20261225080000`, ainda não aplicada). As demais seguem registradas para as próximas entregas:
 
 - **Reserva e transição (`Q`):** LC nº 1.438/2026 (art. 1º, nova redação do art. 17 do DL nº 260/1970).
 - **Substituição remunerada (`X`):** Decreto nº 39.169/1994 (arts. 2º–7º; somente substituído ≥ Capitão PM). Lido na Alesp em 25/12/2026, com a retificação do art. 4º.
 - **Ajuda de custo (`C`):** Decreto nº 39.168/1994 (arts. 1º–4º; faixas de 25%, 50%, 75% e 100%). Lido na Alesp em 25/12/2026.
 - **Licença-prêmio em dinheiro:** LC nº 857/1999, arts. 4º-A e 4º-B; Decreto nº 52.031/2007, arts. 2º e 3º; Súmula 136 do STJ. Lidos em 25/12/2026, salvo a súmula, conferida só pelo enunciado.
-- **Abono de permanência (`K`, `AD`, `AN`):** Súmula 148/TJSP, PUIL 033/TJSP e Tema Repetitivo 1.233/STJ (servidores federais).
-- **Margem consignável (`AG`, `AO`):** Decretos nº 60.435/2014, 61.750/2015, 61.948/2016, 66.622/2022, 70.783/2026 e Resolução SFP nº 36/2022.
+- **Abono de permanência (`K`, `AD`, `AN`):** LC nº 1.354/2020, art. 28 (redação da LC nº 1.361/2021), lida na Alesp em 25/12/2026: só cita servidor titular de cargo efetivo. PUIL 033/TJSP (nº 0000132-75.2023.8.26.9015), Súmula 148/TJSP, Tema 424/STJ (IRRF) e Tema 1.233/STJ (servidores federais) foram conferidos só em fonte secundária.
+- **Jeton:** Decreto-Lei nº 162/1969, arts. 2º e 4º, e LC nº 1.080/2008, art. 43, I. Lidos em 25/12/2026.
+- **Viagem internacional:** o Decreto nº 53.980/2009, art. 23, só trata da prestação de contas. Nenhuma tabela pública localizada.
+- **Promoção a Cabo:** Lei nº 18.442/2026, art. 8º, VI, "b", e Disposições Transitórias, art. 4º. Lida em 25/12/2026. O Decreto nº 70.998/2026 só distribui o efetivo.
+- **Margem consignável (`AG`, `AO`):** Decretos nº 60.435/2014, 61.750/2015, 61.948/2016, 66.622/2022, 70.783/2026 e Resolução SFP nº 36/2022. Decretos lidos na Alesp em 25/12/2026; a resolução não foi lida (site bloqueado).
 - **Auxílio-reclusão (`AE`, `AI`):** Lei nº 452/1974 (art. 29) e Decreto nº 52.860/2008 (arts. 25–30) — critério de renda `NC` (bloqueado).
 - **Verbas extintas / passivos (`AA`, `[154]`):** ADPF 860/STF (salário-esposa) e PUIL 044/TJSP (ALE 100%).
 - **Propostas sem vigência (`A`, `[9]`):** PLC nº 13/2026 (carreira única / subsídio — não é lei vigente).

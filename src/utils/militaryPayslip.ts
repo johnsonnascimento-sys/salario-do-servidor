@@ -159,7 +159,7 @@ export function buildMilitaryMemoryItems(state: Partial<CalculatorState>): Milit
     if (!memory) return [];
     const item = (label: string, text: string, source?: string): MilitaryMemoryItem =>
         ({ label, text, sources: source ? [{ label: 'Norma', url: source }] : [] });
-    const { pension, medicalAssistance, hazardPay, proLabore, serviceTime, duty, manualRubrics, padraoDisplay, bases } = memory;
+    const { pension, medicalAssistance, hazardPay, proLabore, serviceTime, duty, manualRubrics, padraoDisplay, bases, consignableMargin: margin } = memory;
     const monthCeiling = militaryCeilingOf(memory);
     const tax = state.incomeTaxMemory?.mensal;
     const manualItems = (manualRubrics ?? []).map(rubric => {
@@ -252,6 +252,8 @@ export function buildMilitaryMemoryItems(state: Partial<CalculatorState>): Milit
         ...(divergentBases && !(memory.ceiling && ceilingBaseRows(memory.ceiling).length) ? [item('Bases independentes', `SPPREV: ${formatCurrency(bases.spprev)} · CBPM: ${formatCurrency(bases.cbpm)} · IRRF: ${formatCurrency(bases.irrf)}.`)] : []),
         item(pension.label, `${formatRate(pension.rate)} sobre ${formatCurrency(pension.base)}.`, pension.source),
         ...(medicalAssistance.amount > 0 ? [item(medicalAssistance.label, `${formatRate(medicalAssistance.rate)} sobre ${formatCurrency(medicalAssistance.base)}.`, medicalAssistance.source)] : []),
+        ...(margin ? [{ label: `${margin.label} (não é desconto)`, text: `Base de ${formatCurrency(margin.base)}. ${margin.limits.map(limit => `${limit.label}, ${formatRate(limit.rate)}: ${formatCurrency(limit.amount)}`).join('. ')}.`,
+            sources: [{ label: 'Norma', url: margin.source }] }] : []),
         ...(tax ? [item(MILITARY_INCOME_TAX_LABEL, `Base de ${formatCurrency(tax.baseCalculo)}, alíquota de ${formatRate(tax.aliquotaFaixa)}, redutor de ${formatCurrency(tax.redutorValor)}.${taxComparison}${dejemImpactText}`)] : []),
         ...separateTaxItem(MILITARY_THIRTEENTH_TAX_LABEL, state.incomeTaxMemory?.thirteenth),
         ...separateTaxItem(MILITARY_VACATION_TAX_LABEL, state.incomeTaxMemory?.vacation),

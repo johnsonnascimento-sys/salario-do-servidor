@@ -2,6 +2,7 @@ import type { MilitaryPayrollRules } from '../../../../types/militaryPayroll';
 import type { IAgencyCalculationParams } from '../types';
 import type { MilitaryAlimonyPlan } from './militaryAlimony';
 import type { MilitaryMonthComposition } from './militaryMonthComposition';
+import { PERMANENCE_KEY } from './militaryPermanence';
 
 /** O que a folha do mês entrega ao 13º e às férias. */
 export interface MilitaryExtraPayContext {
@@ -16,6 +17,8 @@ export interface MilitaryExtraPayContext {
     classes?: { hours: number; amountCents: number; pensionCents: number };
     /** Diferença de substituição paga na folha do mês. */
     substitution?: { cents: number; pensionCents: number };
+    /** Abono de permanência da folha do mês. */
+    permanenceCents: number;
     hasExamPay: boolean;
     /** Rubrica avulsa de representação não incorporada, que não entra no 13º nem no terço. */
     hasManualRepresentation: boolean;
@@ -39,6 +42,10 @@ export const previousCompetence = (competence: string) => {
 };
 
 export const formatCompetence = (competence: string) => `${competence.slice(5, 7)}/${competence.slice(0, 4)}`;
+
+/** O abono entra no 13º e no terço por decisão do TJSP, e a folha pode não pagar assim. */
+export const permanenceWarning = (selected: { key: string }[], target: string): string[] => selected.some(item => item.key === PERMANENCE_KEY)
+    ? [`${target}: o abono de permanência desta folha entrou na base (TJSP, PUIL nº 0000132-75.2023.8.26.9015). Se a sua folha não paga assim, retire em Personalizar cálculo.`] : [];
 
 /** Parcelas do mês sem regra confirmada para 13º ou terço, que ficam fora com aviso. */
 export const excludedParcelWarnings = (context: MilitaryExtraPayContext, target: string): string[] => [
