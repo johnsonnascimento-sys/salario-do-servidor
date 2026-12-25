@@ -18,7 +18,7 @@ export interface MilitaryMonthlyIncomeTaxResult {
  * padrão de `calculateCareerIncomeTax` (usado pelos órgãos federais).
  *
  * Compara as deduções legais (previdência militar + dependentes; CBPM nunca
- * deduz) com o desconto simplificado vigente em `global_config` (R$ 607,20 em
+ * deduz; pensão alimentícia só com título) com o desconto simplificado vigente em `global_config` (R$ 607,20 em
  * 2026), aplica o método mais vantajoso uma única vez e registra ambos na memória.
  */
 export function calculateMilitaryMonthlyIncomeTax(
@@ -26,12 +26,13 @@ export function calculateMilitaryMonthlyIncomeTax(
     grossCents: number,
     pensionDeductionCents: number,
     dependentsDeductionCents: number,
-    options?: { compareSimplified?: boolean; tipo?: IncomeTaxCalculationMemory['tipo'] },
+    options?: { compareSimplified?: boolean; tipo?: IncomeTaxCalculationMemory['tipo']; alimonyDeductionCents?: number },
 ): MilitaryMonthlyIncomeTaxResult {
     const safeGrossCents = Math.max(0, grossCents);
     const safePensionCents = Math.max(0, pensionDeductionCents);
     const safeDependentsCents = Math.max(0, dependentsDeductionCents);
-    const legalDeductionsCents = sumClosedCents([safePensionCents, safeDependentsCents]);
+    const alimonyCents = Math.max(0, options?.alimonyDeductionCents ?? 0);
+    const legalDeductionsCents = sumClosedCents([safePensionCents, safeDependentsCents, alimonyCents]);
 
     const configuredSimplified = params.agencyConfig?.historico_ir_metadata?.[params.tabelaIR]?.payroll?.simplifiedDeduction;
     const compareSimplified = options?.compareSimplified !== false;
@@ -57,6 +58,7 @@ export function calculateMilitaryMonthlyIncomeTax(
         {
             pss: centsToCurrency(safePensionCents),
             dependentes: centsToCurrency(safeDependentsCents),
+            ...(alimonyCents > 0 ? { pensaoAlimenticia: centsToCurrency(alimonyCents) } : {}),
             descontoSimplificado: useSimplified,
             deducoesLegais: centsToCurrency(legalDeductionsCents),
             ...(simplifiedCents > 0 ? { descontoSimplificadoValor: centsToCurrency(simplifiedCents) } : {}),

@@ -1,4 +1,5 @@
 import React from 'react';
+import { resolveMealServiceCompetence, toMealServiceInput } from '../../services/agency/engine/modules/militaryMealService';
 import { resolveMonth } from '../../services/config/monthlyRule';
 import type { MilitaryInputs, MilitaryMealShiftCode, MilitaryPayrollRules } from '../../types/militaryPayroll';
 import { formatCurrency } from '../../utils/calculations';
@@ -37,9 +38,12 @@ export const MilitaryBenefitsSection: React.FC<Props> = ({
     const meal = rules.meal_allowance
         ? resolveMonth<NonNullable<MilitaryPayrollRules['meal_allowance']>['versions'][number]>(rules.meal_allowance.versions, competence)
         : undefined;
-    const unitValue = rules.reference_unit
-        ? resolveMonth<NonNullable<MilitaryPayrollRules['reference_unit']>['versions'][number]>(rules.reference_unit.versions, competence)?.value
+    const unitValueOf = (month: string) => rules.reference_unit
+        ? resolveMonth<NonNullable<MilitaryPayrollRules['reference_unit']>['versions'][number]>(rules.reference_unit.versions, month)?.value
         : undefined;
+    const mealServiceMonth = resolveMealServiceCompetence(inputs, competence);
+    const unitValue = unitValueOf(mealServiceMonth);
+    const foodUnitValue = unitValueOf(competence);
     const foodRule = rules.food_allowance
         ? resolveMonth<NonNullable<MilitaryPayrollRules['food_allowance']>['versions'][number]>(rules.food_allowance.versions, competence)
         : undefined;
@@ -68,7 +72,7 @@ export const MilitaryBenefitsSection: React.FC<Props> = ({
         });
     };
 
-    const foodLimit = unitValue && foodRule ? Math.round(unitValue * foodRule.income_limit_ufesp * 100) / 100 : undefined;
+    const foodLimit = foodUnitValue && foodRule ? Math.round(foodUnitValue * foodRule.income_limit_ufesp * 100) / 100 : undefined;
 
     return (
         <div className="space-y-4">
@@ -79,6 +83,19 @@ export const MilitaryBenefitsSection: React.FC<Props> = ({
                     source={meal.source}
                     help={`Permite combinar faixas no mesmo mês, respeitando o teto combinado de ${maxMonthlyUnits} UFESPs/mês (Decreto nº 64.744/2020, art. 3º, parágrafo único). Vedada com alimentação fornecida ou diária de diligência no mesmo serviço.`}
                 >
+                    <label className="block md:max-w-xs">
+                        <span className={styles.label}>Mês do serviço</span>
+                        <input
+                            type="month"
+                            max={competence}
+                            className={styles.input}
+                            value={mealServiceMonth}
+                            onChange={event => onChange({ mealServiceCompetence: toMealServiceInput(event.target.value, competence) })}
+                        />
+                        <span className="mt-1 block text-body-xs text-neutral-500 dark:text-neutral-400">
+                            Define o valor da UFESP. Costuma ser o mês anterior ao da folha.
+                        </span>
+                    </label>
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                         {meal.shifts.map(item => {
                             const code = item.code as MilitaryMealShiftCode;

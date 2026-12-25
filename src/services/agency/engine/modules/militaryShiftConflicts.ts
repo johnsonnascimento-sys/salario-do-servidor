@@ -8,6 +8,8 @@ export interface ShiftConflictCheckInput {
     travelDailiesCount?: number;
     /** Meses (AAAA-MM) cujos turnos discriminam os totais desta folha. */
     competences?: string[];
+    /** Mês do serviço da diária de alimentação, quando não é o da folha. */
+    mealCompetence?: string;
 }
 
 /**
@@ -88,7 +90,8 @@ export function validateMilitaryShiftConflicts(input: ShiftConflictCheckInput): 
         ? records.filter(item => input.competences!.includes(String(item.date).slice(0, 7)))
         : records;
     const dejemRecords = counted.filter(item => item.kind === 'dejem').length;
-    const mealRecords = counted.filter(item => item.kind === 'diaria_alimentacao').length;
+    const mealRecords = (input.mealCompetence ? records.filter(item => String(item.date).startsWith(input.mealCompetence!)) : counted)
+        .filter(item => item.kind === 'diaria_alimentacao').length;
     const foodRecords = counted.filter(item => item.kind === 'auxilio_alimentacao').length;
     const travelRecords = counted.filter(item => item.kind === 'diaria_viagem').length;
     const travelCount = input.travelDailiesCount ?? 0;

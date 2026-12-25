@@ -8,7 +8,7 @@ A folha militar é usada quando a configuração efetiva tem `military_payroll_r
 
 ## Tela
 
-Com `military_payroll_rules`, a rota do simulador mostra a tela militar no lugar do formulário federal. Ela usa a mesma estrutura e os mesmos componentes da folha federal: busca no cabeçalho, navegação por `location.hash`, menu de etapas com marcadores (folha de etapas no celular), uma etapa por vez em cartões com ajuda dinâmica (enquadramento normativo da competência), resumo em tempo real, barra de ações, toast `Desfazer` ao remover lançamentos, calculadora de campo e resultado com detalhamento inline por tributo. São 11 etapas: Competência, Dados básicos (Quadro, Posto/graduação com valor da competência e função Pro labore), Vantagens pessoais (quinquênios), Benefícios (diária de alimentação com valor por turno), Gratificações e adicionais (insalubridade), Previdência e assistência médica (com accordion consolidado), Imposto de Renda (com accordion de memória mensal, 13º e férias), Créditos Eventuais (catálogo modal com 13º, 1/3 de férias, DEJEM, Atividade Delegada e créditos avulsos), Descontos (catálogo modal com descontos avulsos e card dedicado de abate-teto), Observações/Notas e Resultado. O Adicional de Qualificação não se aplica.
+Com `military_payroll_rules`, a rota do simulador mostra a tela militar no lugar do formulário federal. Ela usa a mesma estrutura e os mesmos componentes da folha federal: busca no cabeçalho, navegação por `location.hash`, menu de etapas com marcadores (folha de etapas no celular), uma etapa por vez em cartões com ajuda dinâmica (enquadramento normativo da competência), resumo em tempo real, barra de ações, toast `Desfazer` ao remover lançamentos, calculadora de campo e resultado com detalhamento inline por tributo. São 11 etapas: Competência, Dados básicos (Quadro, Posto/graduação com valor da competência e função Pro labore), Vantagens pessoais (quinquênios), Benefícios (diária de alimentação com mês do serviço e valor por turno), Gratificações e adicionais (insalubridade), Previdência e assistência médica (com accordion consolidado), Imposto de Renda (com accordion de memória mensal, 13º e férias), Créditos Eventuais (catálogo modal com 13º, 1/3 de férias, DEJEM, Atividade Delegada e créditos avulsos), Descontos (catálogo modal com pensão alimentícia, descontos avulsos e card dedicado de abate-teto), Observações/Notas e Resultado. O Adicional de Qualificação não se aplica.
 
 A competência oferece só os meses com tabela de padrões, IR e regras obrigatórias cadastradas, até o ano seguinte, e define sozinha as tabelas usadas. Os quadros e postos aparecem do maior para o menor padrão, exibindo o valor da competência selecionada. Em Créditos Eventuais e Descontos, o botão `+ Adicionar` abre o catálogo modal com busca; os atalhos rápidos aparecem no estado vazio. Cada lançamento é editado em painel lateral (com resumo calculado) e pode ser removido com opção `Desfazer`, que conserva o que foi editado depois. 13º e 1/3 de férias podem entrar na mesma folha.
 
@@ -27,7 +27,17 @@ As escolhas militares ficam em `CalculatorState.military`, com padrões vindos d
 | Previdência militar | Alíquota única de `pension`, sem teto, sobre base independente (`bases.spprev`) | — | Deduz |
 | CBPM | Alíquota de `medical_assistance` sobre base independente (`bases.cbpm`); exclui representações não incorporadas (Lei nº 452/1974, art. 31, § 3º) | — | Não deduz |
 
-O IRRF mensal compara, **exclusivamente na camada militar** (sem alterar `calculateCareerIncomeTax` compartilhado com os órgãos federais), as deduções legais (previdência militar + dependentes; CBPM não deduz) com o desconto simplificado vigente em `global_config` (R$ 607,20 em 2026), registra ambos e o método vencedor na memória (empate mantém método legal) e aplica a tabela mensal global e o redutor. As parcelas da folha militar usam aritmética decimal exata (`decimalPrecision.ts`, `ROUND_HALF_UP` uma única vez no fechamento, sinal contábil aplicado após o arredondamento).
+O IRRF mensal compara, **exclusivamente na camada militar** (sem alterar `calculateCareerIncomeTax` compartilhado com os órgãos federais), as deduções legais (previdência militar + dependentes + pensão alimentícia com título; CBPM não deduz) com o desconto simplificado vigente em `global_config` (R$ 607,20 em 2026), registra ambos e o método vencedor na memória (empate mantém método legal) e aplica a tabela mensal global e o redutor. As parcelas da folha militar usam aritmética decimal exata (`decimalPrecision.ts`, `ROUND_HALF_UP` uma única vez no fechamento, sinal contábil aplicado após o arredondamento).
+
+## Pensão alimentícia
+
+Fonte: Lei nº 9.250/1995, art. 4º, II, e § 2º. Regra `alimony` da configuração, módulo `militaryAlimony.ts`, escolha em `military.alimony`.
+
+- A pessoa informa o valor do holerite. O percentual não é calculado, porque a base depende de cada decisão.
+- Com decisão judicial, acordo homologado ou escritura pública, o valor entra nas deduções legais do IRRF mensal, com e sem DEJEM. Se o desconto simplificado for maior, ele continua aplicado.
+- Sem título, é só desconto. Sem resposta, não reduz o imposto e o líquido fica não definitivo.
+- Não muda SPPREV, CBPM nem teto. No 13º e nas férias, a pensão não é calculada; a folha avisa.
+- Pensão lançada como desconto avulso em holerite antigo continua sem reduzir o imposto.
 
 ## Tempo de serviço
 
@@ -73,18 +83,20 @@ Folha, 13º e férias são três apurações na mesma competência, cada uma com
 
 ## Extras do mês (Entrega 2)
 
-Fontes: LC nº 1.227/2013, arts. 1º a 4º (art. 3º com a redação da Lei nº 17.293/2020); PUIL 022/TJSP; Decreto nº 64.744/2020, art. 3º, parágrafo único; LC nº 1.425/2025, arts. 7º e 9º, II; Leis Mun. SP nº 14.977/2009 e nº 18.038/2023; Comunicado DICAR nº 88/2025 (2026) e Comunicado DICAR nº 89/2026 (`pending_check: true`, Pendência `P-07`).
+Fontes: LC nº 1.227/2013, arts. 1º a 4º (art. 3º com a redação da Lei nº 17.293/2020); PUIL 022/TJSP; Decreto nº 64.744/2020, art. 3º, parágrafo único; LC nº 1.425/2025, arts. 7º e 9º, II; Leis Mun. SP nº 14.977/2009 e nº 18.038/2023; Comunicado DICAR nº 88/2024 (2025, `pending_check: true`), nº 88/2025 (2026) e Comunicado DICAR nº 89/2026 (`pending_check: true`, Pendência `P-07`).
 
 | Extra | Cálculo | Limite e incidências |
 | --- | --- | --- |
 | DEJEM | UFESP × 8 (praças e praças especiais) ou × 9,6 (oficiais), por turno voluntário de 8 h fora da escala; `ROUND_HALF_UP` uma única vez no fechamento do período (10 turnos oficial 2026 = R$ 3.688,32) | 10 turnos/mês de serviço (crédito até o 2º mês seguinte; vedada em afastamentos salvo licença-prêmio; não se aplica a Aluno-Soldado). Sem SPPREV e sem CBPM; tributada no IRRF mensal ordinário (PUIL 022/TJSP) com exceção individual judicial opcional. |
 | Atividade Delegada | Valor informado por município e fonte pagadora; na Capital paulista (`3550308`), horas comuns/noturnas (22h–6h)/estratégicas/simultâneas com 0%/20%/30%/50% sobre a hora-base (sem multiplicar incentivos) | Soma de horas entre convênios: 8 h/dia e 80 h/mês (12 h/96 h somente com regra local comprovada). Ausência de retenção não presume isenção (possível ajuste anual). |
 | Auxílio-alimentação | R$ 12,00 × dias efetivamente elegíveis; exige retribuição global do mês anterior (sem estimar pela folha atual nem bloquear pelo posto) | Elegível até 240 UFESPs do 1º dia útil do mês de referência (R$ 9.220,80 em 2026). Renda desconhecida deixa elegibilidade pendente. |
-| Diária de alimentação | Múltiplas faixas combinadas no mesmo mês: `8–12 h` (1 UFESP), `12–18 h` (2 UFESPs), `18–24 h` (3 UFESPs) | Limites isolados de 30/15/10 e **teto combinado de 30 UFESPs/mês** (R$ 1.152,60 em 2026; R$ 1.202,10 em 2027). Vedada com alimentação fornecida ou diária de diligência no mesmo serviço. |
+| Diária de alimentação | UFESP do **mês do serviço** (`mealServiceCompetence`). Múltiplas faixas combinadas no mesmo mês: `8–12 h` (1 UFESP), `12–18 h` (2 UFESPs), `18–24 h` (3 UFESPs) | Limites isolados de 30/15/10 e **teto combinado de 30 UFESPs/mês** (R$ 1.152,60 em 2026; R$ 1.202,10 em 2027). Vedada com alimentação fornecida ou diária de diligência no mesmo serviço. |
 
-**Unidades fiscais por data:** UFESP e UBV são versionadas separadamente (`militaryFiscalUnits.ts`). UBV = R$ 126,71 desde `07/2025`; UFESP 2026 = R$ 38,42 (sem retroagir para `07–12/2025`); UFESP 2027 = R$ 40,07 com `pending_check: true` (Pendência `P-07`). Ausência de versão e sobreposição de vigências são recusadas.
+**Unidades fiscais por data:** UFESP e UBV são versionadas separadamente (`militaryFiscalUnits.ts`). UBV = R$ 126,71 desde `07/2025`; UFESP 2026 = R$ 38,42 ; UFESP de `07–12/2025` = R$ 37,02 com `pending_check: true`; UFESP 2027 = R$ 40,07 com `pending_check: true` (Pendência `P-07`). Ausência de versão e sobreposição de vigências são recusadas.
 
-**Conflitos por turno:** `militaryShiftConflicts.ts` cruza identificador, data e turno: turno de DEJEM não gera auxílio-alimentação nem diária de alimentação naquele turno; serviços distintos no mesmo mês são permitidos; totais agregados sem discriminação sinalizam `requires_discrimination`.
+**Mês do serviço na alimentação:** simulação nova supõe o mês anterior ao da folha (`anterior`) e o acompanha quando a competência muda; a pessoa pode escolher outro. Holerite salvo sem o campo mantém o mês da folha. O Decreto nº 64.744/2020, art. 2º, usa a UFESP sem dizer de qual mês: o critério vem de um demonstrativo de 01/2026, com serviço em 12/2025. Mês posterior ao da folha é recusado. O valor só muda na virada do ano.
+
+**Conflitos por turno:** `militaryShiftConflicts.ts` cruza identificador, data e turno: turno de DEJEM não gera auxílio-alimentação nem diária de alimentação naquele turno; serviços distintos no mesmo mês são permitidos; totais agregados sem discriminação sinalizam `requires_discrimination`. As diárias de alimentação são conferidas pelo mês do serviço.
 
 **IRRF incremental da DEJEM:** o acréscimo de IRRF (ex.: +R$ 1.024,12 no Soldado 5a com 10 turnos em 12/2026, elevando o IRRF de R$ 390,74 para R$ 1.414,86 e gerando ganho líquido incremental de R$ 2.049,48) já integra o único desconto `IRRF` mensal — sem segundo desconto. A memória e o cartão exibem o efeito sobre o redutor da Lei nº 15.270/2025 e a controvérsia (PUIL 022 / ADI 7436 / rejulgamento TJSP de 09/09/2026).
 
@@ -98,7 +110,7 @@ Fontes: LC nº 1.227/2013, arts. 1º a 4º (art. 3º com a redação da Lei nº 
 
 ## Ressalvas do líquido
 
-Quando uma incidência ou um dado não está confirmado, o valor entra no cálculo e a folha é marcada como **Líquido não definitivo** (`pendingWarnings`), na tela, na memória e nas exportações: bancas e comissões, gratificação municipal, CBPM e teto da BR, premissa de SPPREV não informada, IRRF da Atividade Delegada, horas não informadas, UFESP a conferir ou informada pelo usuário, SPPREV das aulas, auxílio-alimentação sem renda anterior, período parcial de representação, turnos sem discriminação e as ressalvas de 13º e férias descritas acima.
+Quando uma incidência ou um dado não está confirmado, o valor entra no cálculo e a folha é marcada como **Líquido não definitivo** (`pendingWarnings`), na tela, na memória e nas exportações: bancas e comissões, gratificação municipal, CBPM e teto da BR, premissa de SPPREV não informada, IRRF da Atividade Delegada, horas não informadas, UFESP a conferir ou informada pelo usuário, SPPREV das aulas, auxílio-alimentação sem renda anterior, período parcial de representação, turnos sem discriminação, pensão alimentícia sem resposta sobre o título ou com 13º ou férias na folha, e as ressalvas de 13º e férias descritas acima.
 
 Outras travas: representação fora do período informado é recusada; GRI apurada pela tabela paga a fração dos décimos (o valor informado já é a parcela incorporada) e a soma dos décimos de todos os lançamentos não passa de dez (Constituição do Estado, art. 133); cessação da compensação orgânica exige o início do ciclo seguinte; limites da BR valem para a soma das cotas do bimestre e do ano, e cotas padrão e adicionais podem conviver (teto anual de 180 UBVs quando há adicional, sem somar os dois); banca e comissão exigem identificador da designação, e maiúsculas, minúsculas e espaços não criam designação nova. A Atividade Delegada aceita o IR retido pelo município como desconto informado, sem apurar IRRF na folha estadual.
 
@@ -128,4 +140,6 @@ Rubricas avulsas militares (`military.manualRubrics`) permitem lançar múltiplo
 
 ## A conferir
 
-Com holerite real: alíquota de 10,5% (a LC nº 1.013/2007 fala em 11%), base sobre a totalidade (a lei estadual exclui parcelas de local de trabalho, salvo opção) e valor de R$ 785,67 da insalubridade, tomado da folha pública. O fundamento da insalubridade para a PM (LC nº 432/1985 cita servidores civis) também está em aberto.
+O demonstrativo de 01/2026 (`tests/pmSpHolerite.test.ts`, só valores) confere com a folha no IRRF, na alimentação e no líquido. Ele mostra a prática do pagador, não o fundamento legal.
+
+Falta o fundamento: alíquota de 10,5% (a LC nº 1.013/2007 fala em 11%), base sobre a totalidade (a lei estadual exclui parcelas de local de trabalho, salvo opção) e valor de R$ 785,67 da insalubridade. O fundamento da insalubridade para a PM (LC nº 432/1985 cita servidores civis) também está em aberto.

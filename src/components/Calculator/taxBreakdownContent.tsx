@@ -88,6 +88,7 @@ export const IncomeTaxCalculationMemoryBlock: React.FC<{
         ['(−) Previdência complementar (Funpresp)', memory.deducoes.funpresp ?? 0],
         ['(−) Dependentes (IR)', memory.deducoes.dependentes ?? 0],
         ['(−) Previdência retroativa', memory.deducoes.retroativos ?? 0],
+        ['(−) Pensão alimentícia', memory.deducoes.pensaoAlimenticia ?? 0],
       ] as Array<[string, number]>).filter(([, value]) => value > 0);
   const tableLabel =
     memory.aliquotaFaixa === 0

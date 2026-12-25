@@ -65,6 +65,7 @@ export type MilitaryEventId =
     | 'comissoes_pm'
     | 'br'
     | 'diaria_viagem'
+    | 'pensao'
     | 'outros';
 
 export interface MilitaryEvent {
@@ -145,10 +146,16 @@ export function militaryEvents(rules: MilitaryPayrollRules, state: Pick<Calculat
             aliases: ['diária', 'viagem', 'diligência'],
             added: (inputs?.travelDailies?.length ?? 0) > 0,
         },
+        rules.alimony && {
+            id: 'pensao', type: 'D', label: rules.alimony.label,
+            description: 'Valor do holerite; reduz o IRRF se houver decisão judicial, acordo homologado ou escritura pública.',
+            aliases: ['pensão', 'alimentos', 'pensão judicial'],
+            added: inputs?.alimony !== undefined,
+        },
         inputs?.otherDiscounts !== undefined && {
             id: 'outros', type: 'D', label: 'Outros descontos em folha',
             description: 'Desconto consolidado vindo de holerite salvo anteriormente.',
-            aliases: ['consignado', 'empréstimo', 'pensão alimentícia', 'associação'],
+            aliases: ['consignado', 'empréstimo', 'associação'],
             added: true,
         },
     ];
@@ -175,7 +182,7 @@ export function buildMilitarySearchIndex(config: CourtConfig, state: Pick<Calcul
         searchElement(MILITARY_STEP.pension, 'assistencia-medica', rules.medical_assistance.label, ['CBPM', 'plano de saúde', 'assistência médica']),
         searchElement(MILITARY_STEP.incomeTax, 'dependentes-ir', 'Dependentes para IR', ['dependentes', 'dedução por dependente']),
         searchElement(MILITARY_STEP.credits, 'creditos-eventuais', 'Crédito avulso', ['rubrica manual', 'acerto retroativo', 'diferença salarial']),
-        searchElement(MILITARY_STEP.discounts, 'descontos', 'Desconto avulso', ['consignado', 'empréstimo', 'pensão alimentícia', 'associação', 'outros descontos']),
+        searchElement(MILITARY_STEP.discounts, 'descontos', 'Desconto avulso', ['consignado', 'empréstimo', 'associação', 'outros descontos']),
         searchElement(MILITARY_STEP.discounts, 'abate-teto-card', 'Abate-teto constitucional', ['abate teto', 'teto remuneratório', 'subteto']),
         ...militaryEvents(rules, state).map(event => searchElement(
             event.type === 'C' ? MILITARY_STEP.credits : MILITARY_STEP.discounts, militaryEventElementId(event.id), event.label, event.aliases)),

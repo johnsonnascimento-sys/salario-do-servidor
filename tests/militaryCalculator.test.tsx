@@ -211,6 +211,41 @@ test('a navegação por hash abre a etapa correta e o aviso de abate-teto fica s
     restore();
 });
 
+test('pensão alimentícia em Descontos e mês do serviço em Benefícios', async () => {
+    const restore = installBrowserStubs();
+    let tree!: ReturnType<typeof create>;
+    await act(async () => { tree = create(<MemoryRouter><Harness /></MemoryRouter>); });
+    await act(async () => patch({ anoRef: 2026, mesRef: 'JANEIRO', cargo: 'praca', padrao: 'Cabo' }));
+    const goTo = async (step: number) => { await act(async () => tree.root.findByType(CalculatorNavigation).props.onChange(step)); };
+    const content = () => tree.root.findByProps({ 'data-calculator-content': true });
+    const change = async (node: ReactTestInstance, value: string) => { await act(async () => node.props.onChange({ target: { value } })); };
+
+    // A simulação nova supõe serviço no mês anterior e o acompanha até a pessoa escolher outro.
+    await goTo(MILITARY_STEP.benefits);
+    const month = () => content().findByProps({ type: 'month' });
+    assert.equal(month().props.value, '2025-12');
+    assert.match(textOf(content()), /R\$\s37,02/);
+    await act(async () => patch({ mesRef: 'FEVEREIRO' }));
+    assert.equal(month().props.value, '2026-01');
+    await change(month(), '2025-12');
+    assert.equal(latest.effectiveState.military?.mealServiceCompetence, '2025-12');
+
+    await goTo(MILITARY_STEP.discounts);
+    const before = latest.effectiveState.irMensal;
+    await act(async () => content().findByProps({ id: 'lancamento-pensao' }).props.onClick());
+    const editor = () => content().findByProps({ id: 'lancamento-pensao-editor' });
+    await change(editor().findByProps({ type: 'number' }), '900');
+    assert.equal(latest.effectiveState.irMensal, before);
+    assert.ok(latest.effectiveState.militaryMemory?.pendingWarnings?.some(text => /Pensão alimentícia: informe se há/.test(text)));
+    await change(editor().findByType('select'), 'sim');
+    assert.ok(latest.effectiveState.irMensal < before);
+    assert.equal(latest.effectiveState.militaryMemory?.pendingWarnings, undefined);
+    assert.ok(latest.resultRows.some(row => row.label === 'Pensão alimentícia' && row.value === 900 && row.type === 'D'));
+
+    await act(async () => tree.unmount());
+    restore();
+});
+
 test('a competência oferece só meses com regra e a busca leva ao cartão certo', () => {
     const months = availableMilitaryCompetences(courtConfig, 2026);
     assert.ok(months.includes('2026-12') && !months.includes('2024-01'));
@@ -220,6 +255,7 @@ test('a competência oferece só meses com regra e a busca leva ao cartão certo
     const find = (query: string) => searchCalculator(index, query)[0]?.destination;
     assert.deepEqual(find('patente'), { kind: 'element', step: MILITARY_STEP.basic, elementId: 'dados-principais' });
     assert.deepEqual(find('pro labore'), { kind: 'element', step: MILITARY_STEP.basic, elementId: 'pro-labore' });
+    assert.deepEqual(find('pensão alimentícia'), { kind: 'element', step: MILITARY_STEP.discounts, elementId: 'lancamento-pensao' });
     assert.deepEqual(find('consignado'), { kind: 'element', step: MILITARY_STEP.discounts, elementId: 'descontos' });
     assert.deepEqual(find('dependentes'), { kind: 'element', step: MILITARY_STEP.incomeTax, elementId: 'dependentes-ir' });
     assert.deepEqual(find('abate teto'), { kind: 'element', step: MILITARY_STEP.discounts, elementId: 'abate-teto-card' });

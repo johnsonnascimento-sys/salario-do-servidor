@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { Award, BookOpen, Building2, Clock, FileSpreadsheet, Gift, Handshake, Plane, Plus, Sun, Users } from 'lucide-react';
+import { Award, BookOpen, Building2, Clock, FileSpreadsheet, Gift, Handshake, Plane, Plus, Scale, Sun, Users } from 'lucide-react';
 import { militaryCompetence } from '../../services/agency/adapters/militaryStateToParams';
 import {
     changeMilitaryThirteenth,
@@ -49,6 +49,7 @@ const ICONS: Record<MilitaryEventId, typeof Clock> = {
     comissoes_pm: Users,
     br: Award,
     diaria_viagem: Plane,
+    pensao: Scale,
     outros: FileSpreadsheet,
 };
 
@@ -63,6 +64,7 @@ const HELP: Record<MilitaryEventId, string> = {
     comissoes_pm: 'Exige designação pelo Comandante-Geral e impede duplicação das mesmas horas com bancas. Pendência P-04: incidências NC não são herdadas das aulas.',
     br: 'Exercício 2025 no Decreto nº 70.482/2026. Cotas de 20/30 UBVs (teto anual 120/180 UBVs). Tributável no IRRF (PUIL 015/TJSP), sem SPPREV.',
     diaria_viagem: 'Decreto nº 48.292/2003: 9/7 UFESPs, faixas de destino, frações de pernoite/regresso, teto de 50% (autorização) e 100% (absoluto).',
+    pensao: 'Lei nº 9.250/1995, art. 4º, II: reduz a base do IRRF mensal quando há decisão judicial, acordo homologado ou escritura pública. Se o desconto simplificado for mais vantajoso, ele é o aplicado.',
     outros: 'Desconto consolidado vindo de holerite salvo anteriormente. Ele não reduz o Imposto de Renda.',
 };
 
@@ -77,6 +79,7 @@ const ADDED: Record<MilitaryEventId, Partial<MilitaryInputs>> = {
     comissoes_pm: { examCommissions: [{ id: 'comissao-1', date: '', examName: '', designationId: '', commanderGeneralDesignation: '', activity: 'elaboracao', level: 'csp', hours: 1 }] },
     br: { resultsBonuses: [{ id: 'br-1', evaluatedYear: 2025, bimester: 1, mode: 'ubvs', informedUbvs: 20, effectiveDaysRatio: 1 }] },
     diaria_viagem: { travelDailies: [{ id: 'viagem-1', destination: '', destinationTier: 'df_manaus', overnights: 1 }] },
+    pensao: { alimony: { amount: 0 } },
     outros: { otherDiscounts: 0 },
 };
 
@@ -89,11 +92,16 @@ const REMOVED: Record<Exclude<MilitaryEventId, 'decimo' | 'ferias'>, Partial<Mil
     comissoes_pm: { examCommissions: undefined },
     br: { resultsBonuses: undefined },
     diaria_viagem: { travelDailies: undefined },
+    pensao: { alimony: undefined },
     outros: { otherDiscounts: undefined },
 };
 
 const CREDIT_SUGGESTIONS = ['Acerto Retroativo', 'Diferença Salarial', 'Ressarcimento', 'Representação não incorporada'];
-const DISCOUNT_SUGGESTIONS = ['Empréstimo Consignado', 'Pensão Alimentícia', 'Associação / Sindicato', 'Seguro de Vida'];
+const DISCOUNT_SUGGESTIONS = ['Empréstimo Consignado', 'Associação / Sindicato', 'Seguro de Vida'];
+
+const SHORTCUT_CLASS = 'inline-flex min-h-11 items-center gap-2 rounded-xl border border-neutral-200 bg-white px-3.5 py-2 text-body-xs font-semibold text-brand-ink shadow-xs transition-all disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100';
+const SHORTCUT_CREDIT_CLASS = 'hover:border-brand-blue/50 hover:bg-brand-blue/5 hover:text-brand-blue dark:hover:border-brand-sky/50 dark:hover:bg-brand-sky/10 dark:hover:text-brand-sky';
+const SHORTCUT_DISCOUNT_CLASS = 'hover:border-error-400/60 hover:bg-error-50 hover:text-error-700 dark:hover:border-error-700 dark:hover:bg-error-900/20 dark:hover:text-error-300';
 
 const createManualId = () =>
     typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
@@ -197,6 +205,7 @@ export const MilitaryEventsSection: React.FC<Props> = ({
 
     const eventAmounts = (id: MilitaryEventId): { amount?: { value: number; kind: 'gross' | 'discount' }; net?: number } => {
         if (!calculationReady) return {};
+        if (id === 'pensao') return { amount: { value: memory?.alimony?.amount ?? 0, kind: 'discount' } };
         if (id === 'outros') return { amount: { value: inputs.otherDiscounts ?? 0, kind: 'discount' } };
         if (id === 'delegada') return { amount: { value: memory?.duty?.delegatedSummary?.totalCredit ?? inputs.delegatedActivity ?? 0, kind: 'gross' } };
         if (id === 'jornada') {
@@ -248,6 +257,9 @@ export const MilitaryEventsSection: React.FC<Props> = ({
                 ? [{ label: rules.delegated_activity?.label ?? 'Atividade Delegada', value: total, isDiscount: false }]
                 : [];
         }
+        if (id === 'pensao') {
+            return memory?.alimony ? [{ label: memory.alimony.label, value: memory.alimony.amount, isDiscount: true }] : [];
+        }
         return (inputs.otherDiscounts ?? 0) > 0
             ? [{ label: 'Outros descontos em folha', value: inputs.otherDiscounts ?? 0, isDiscount: true }]
             : [];
@@ -255,7 +267,8 @@ export const MilitaryEventsSection: React.FC<Props> = ({
 
     const source = (id: MilitaryEventId) => id === 'decimo' ? resolveMonth(rules.thirteenth?.versions, competence)?.source
         : id === 'ferias' ? resolveMonth(rules.vacation?.versions, competence)?.source
-            : id === 'jornada' ? dutyRule?.source : undefined;
+            : id === 'jornada' ? dutyRule?.source
+                : id === 'pensao' ? resolveMonth(rules.alimony?.versions, competence)?.source : undefined;
 
     const monthCeiling = militaryCeilingOf(memory);
     const showCeilingCard = !credit && (aboveCeiling || Boolean(monthCeiling && (monthCeiling.amountWithPending ?? monthCeiling.amount) > 0));
@@ -287,19 +300,19 @@ export const MilitaryEventsSection: React.FC<Props> = ({
                         {credit ? 'Use um atalho rápido abaixo para incluir uma verba comum ou abra o catálogo completo.' : 'Use um atalho rápido abaixo ou abra o catálogo para incluir um desconto.'}
                     </p>
                     <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label={credit ? 'Atalhos rápidos de créditos' : 'Atalhos rápidos de descontos'}>
-                        {credit ? events.map(event => {
+                        {events.map(event => {
                             const Icon = ICONS[event.id];
                             return (
                                 <button key={event.id} id={militaryEventElementId(event.id)} type="button" disabled={Boolean(event.blocked)} onClick={() => addEvent(event)}
-                                    className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-neutral-200 bg-white px-3.5 py-2 text-body-xs font-semibold text-brand-ink shadow-xs transition-all hover:border-brand-blue/50 hover:bg-brand-blue/5 hover:text-brand-blue disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:border-brand-sky/50 dark:hover:bg-brand-sky/10 dark:hover:text-brand-sky">
+                                    className={`${SHORTCUT_CLASS} ${credit ? SHORTCUT_CREDIT_CLASS : SHORTCUT_DISCOUNT_CLASS}`}>
                                     <Icon className="h-4 w-4 shrink-0 opacity-80" aria-hidden="true" />
                                     <span>{event.label}</span>
                                     <Plus className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
                                 </button>
                             );
-                        }) : DISCOUNT_SUGGESTIONS.map(label => (
-                            <button key={label} type="button" onClick={() => addManual(label)}
-                                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-neutral-200 bg-white px-3.5 py-2 text-body-xs font-semibold text-brand-ink shadow-xs transition-all hover:border-error-400/60 hover:bg-error-50 hover:text-error-700 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:border-error-700 dark:hover:bg-error-900/20 dark:hover:text-error-300">
+                        })}
+                        {!credit && DISCOUNT_SUGGESTIONS.map(label => (
+                            <button key={label} type="button" onClick={() => addManual(label)} className={`${SHORTCUT_CLASS} ${SHORTCUT_DISCOUNT_CLASS}`}>
                                 <FileSpreadsheet className="h-4 w-4 shrink-0 opacity-80" aria-hidden="true" />
                                 <span>{label}</span>
                                 <Plus className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />

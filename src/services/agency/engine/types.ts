@@ -10,6 +10,7 @@ import type { HealthPlanInput } from '../../../types/healthPlan';
 import type { HousingAllowanceInput } from '../../../types/housingAllowance';
 import type { DiariasAutoridadeAssistida } from '../../../types/orgCapabilities';
 import type {
+    MilitaryAlimonyInput,
     MilitaryDejemLeaveStatus,
     MilitaryDelegatedAgreementInput,
     MilitaryExamBoardInput,
@@ -69,12 +70,14 @@ export interface IAgencyCalculationParams extends ICalculationParams {
     militaryMealShift?: string;
     militaryMealShifts?: number;
     militaryMealShiftCounts?: MilitaryMealShiftCounts;
+    militaryMealServiceCompetence?: string;
     militaryMealProvided?: boolean;
     militaryMealTravelAllowanceConflict?: boolean;
     militaryFoodAllowanceDays?: number;
     militaryFoodAllowancePriorMonthGross?: number | null;
     militaryShiftRecords?: MilitaryShiftRecord[];
     militaryManualRubrics?: MilitaryManualRubric[];
+    militaryAlimony?: MilitaryAlimonyInput;
     militaryOrganicCompensation?: MilitaryOrganicCompensationInput;
     militaryRepresentations?: MilitaryRepresentationEntryInput[];
     militaryTeachingClasses?: MilitaryTeachingClassInput[];

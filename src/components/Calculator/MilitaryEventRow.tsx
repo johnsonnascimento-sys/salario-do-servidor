@@ -2,6 +2,7 @@ import React from 'react';
 import type { Clock } from 'lucide-react';
 import type { MilitaryExtraDuty, MilitaryInputs, MilitaryPayrollRules } from '../../types/militaryPayroll';
 import { toPositiveNumber } from './dynamicPayrollForm.helpers';
+import { MilitaryAlimonyEditor } from './MilitaryAlimonyEditor';
 import { calculatorTargetClass } from './hooks/useCalculatorTargetFocus';
 import { MilitaryHelp } from './MilitaryCard';
 import { MilitaryDejemEditor, MilitaryDelegatedEditor } from './MilitaryDutyEditors';
@@ -100,6 +101,8 @@ export const MilitaryEventRow: React.FC<MilitaryEventRowProps> = ({
                 return <MilitaryResultsBonusEditor inputs={inputs} onChange={onChange} />;
             case 'diaria_viagem':
                 return <MilitaryTravelDailiesEditor inputs={inputs} onChange={onChange} />;
+            case 'pensao':
+                return <MilitaryAlimonyEditor inputs={inputs} onChange={onChange} />;
             default:
                 return moneyField('Total dos descontos (R$)', inputs.otherDiscounts ?? 0, otherDiscounts => onChange({ otherDiscounts }));
         }

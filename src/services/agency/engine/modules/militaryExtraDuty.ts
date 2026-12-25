@@ -58,7 +58,7 @@ function normalizeMealCounts(params: IAgencyCalculationParams): Record<MilitaryM
  * - DEJEM (mês de serviço vs pagamento, política decimal exata, IRRF ordinário PUIL 022)
  * - Atividade Delegada (valor informado por município/fonte, limites 8h/80h e Capital SP)
  * - Auxílio-alimentação (LC nº 1.425/2025, teto 240 UFESPs sobre mês anterior)
- * - Diária de alimentação (múltiplas faixas com teto combinado de 30 UFESPs/mês)
+ * - Diária de alimentação (múltiplas faixas com teto combinado de 30 UFESPs/mês; UFESP do mês do serviço)
  * - Validação de conflitos por turno
  */
 export function calculateMilitaryExtraDuty(
@@ -73,6 +73,7 @@ export function calculateMilitaryExtraDuty(
     const dutyShifts = Math.floor(dutyShiftsRaw);
     const agreements = normalizeDelegatedAgreements(params);
     const mealCounts = normalizeMealCounts(params);
+    const mealServiceCompetence = params.militaryMealServiceCompetence || competence;
     const mealTotalShifts = mealCounts['8-12'] + mealCounts['12-18'] + mealCounts['18-24'];
     const foodDaysRaw = params.militaryFoodAllowanceDays ?? 0;
     if (!Number.isFinite(foodDaysRaw) || foodDaysRaw < 0) {
@@ -242,8 +243,14 @@ export function calculateMilitaryExtraDuty(
         if (params.militaryMealTravelAllowanceConflict) {
             throw new Error(`${config.label}: vedada quando há diária de diligência/viagem no mesmo serviço (Decreto nº 64.744/2020).`);
         }
-        const rule = requireRule(config.versions, competence, config.label);
-        const ufesp = resolveUfesp(competence);
+        if (!validCompetence(mealServiceCompetence)) {
+            throw new Error(`${config.label}: competência do serviço inválida (${mealServiceCompetence}).`);
+        }
+        if (competenceDiffInMonths(mealServiceCompetence, competence) < 0) {
+            throw new Error(`${config.label}: o mês de serviço (${mealServiceCompetence}) não pode ser posterior ao mês de pagamento (${competence}).`);
+        }
+        const rule = requireRule(config.versions, mealServiceCompetence, config.label);
+        const ufesp = resolveUfesp(mealServiceCompetence);
         const maxMonthlyUnits = rule.max_monthly_units ?? 30;
 
         let totalUnits = 0;
@@ -278,6 +285,7 @@ export function calculateMilitaryExtraDuty(
         const totalMealCents = roundHalfUpToCents(mulDecimal(totalUnits, ufesp.value));
         const maxAmount = centsToCurrency(roundHalfUpToCents(mulDecimal(maxMonthlyUnits, ufesp.value)));
         duty.mealSummary = {
+            serviceCompetence: mealServiceCompetence,
             totalUnits,
             maxUnits: maxMonthlyUnits,
             maxAmount,
@@ -287,10 +295,11 @@ export function calculateMilitaryExtraDuty(
             ? `${mealTotalShifts} turnos`
             : `${mealTotalShifts} turnos, ${totalUnits} UFESPs`;
         duty.lines.push({
-            label: `${config.label} (${tierLabel})`,
+            label: `${config.label} (${tierLabel}${mealServiceCompetence !== competence ? `, serviço ${mealServiceCompetence}` : ''})`,
             credit: centsToCurrency(totalMealCents),
             benefit: true,
         });
+        duty.notes.push(`${config.label}: calculada pela UFESP do mês do serviço (${mealServiceCompetence}). O decreto não indica o mês da UFESP.`);
         addSource(duty, config.label, rule.source);
     }
 
@@ -303,6 +312,7 @@ export function calculateMilitaryExtraDuty(
         foodAllowanceDays,
         travelDailiesCount,
         competences: [competence, params.militaryDutyServiceCompetence ?? competence],
+        ...(mealServiceCompetence !== competence ? { mealCompetence: mealServiceCompetence } : {}),
     });
     duty.shiftConflicts = conflictCheck;
     for (const msg of conflictCheck.messages) {
