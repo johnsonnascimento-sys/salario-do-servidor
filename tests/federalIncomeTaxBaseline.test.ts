@@ -42,6 +42,37 @@ const ORG_CONFIGS: Record<string, { name: string; power: string; overtimeHours: 
 
 const cents = (value: number) => Math.round((value + Number.EPSILON) * 100);
 
+function courtConfigFor(orgSlug: string) {
+    const org = ORG_CONFIGS[orgSlug];
+    return mapEffectiveConfigToCourtConfig({
+        org_slug: orgSlug,
+        org_name: org.name,
+        power_name: org.power,
+        org_sphere: 'federal',
+        org_branch: org.power.toLowerCase(),
+        org_status: org.status,
+        ...baseline.globalTables,
+        salary_bases: baseline.salaryBasesByPower[org.power],
+        payroll_rules: {
+            gaj_rate: 1.4,
+            vr_rate_on_cj1: 0.065,
+            specific_gratification_rate: 0.35,
+            transport_workdays: 22,
+            transport_discount_rate: 0.06,
+            overtime_month_hours: org.overtimeHours,
+            month_day_divisor: 30,
+            irrf_top_rate: 0.275,
+        },
+        adjustment_schedule: baseline.adjustmentSchedule,
+        career_catalog: {
+            no_function_code: '0',
+            no_function_label: 'Sem função',
+            cargo_labels: { analista: 'Analista', tecnico: 'Técnico', auxiliar: 'Auxiliar' },
+        },
+        org_capabilities: org.caps,
+    } as any);
+}
+
 test('Linha de base federal (JMU, CJF, PJU-geral e MPU): diferença de R$ 0,00 em bases, retenções e líquidos', async () => {
     const coveredOrgs = new Set<string>();
 
@@ -50,33 +81,7 @@ test('Linha de base federal (JMU, CJF, PJU-geral e MPU): diferença de R$ 0,00 e
         const org = ORG_CONFIGS[scenario.orgSlug];
         assert.ok(org, `Configuração ausente para ${scenario.orgSlug}`);
 
-        const courtConfig = mapEffectiveConfigToCourtConfig({
-            org_slug: scenario.orgSlug,
-            org_name: org.name,
-            power_name: org.power,
-            org_sphere: 'federal',
-            org_branch: org.power.toLowerCase(),
-            org_status: org.status,
-            ...baseline.globalTables,
-            salary_bases: baseline.salaryBasesByPower[org.power],
-            payroll_rules: {
-                gaj_rate: 1.4,
-                vr_rate_on_cj1: 0.065,
-                specific_gratification_rate: 0.35,
-                transport_workdays: 22,
-                transport_discount_rate: 0.06,
-                overtime_month_hours: org.overtimeHours,
-                month_day_divisor: 30,
-                irrf_top_rate: 0.275,
-            },
-            adjustment_schedule: baseline.adjustmentSchedule,
-            career_catalog: {
-                no_function_code: '0',
-                no_function_label: 'Sem função',
-                cargo_labels: { analista: 'Analista', tecnico: 'Técnico', auxiliar: 'Auxiliar' },
-            },
-            org_capabilities: org.caps,
-        } as any);
+        const courtConfig = courtConfigFor(scenario.orgSlug);
 
         const state = { ...INITIAL_STATE, ...scenario.statePatch };
         const params = mapStateToAgencyParams(state, scenario.orgSlug, courtConfig);
@@ -92,4 +97,30 @@ test('Linha de base federal (JMU, CJF, PJU-geral e MPU): diferença de R$ 0,00 e
     }
 
     assert.deepEqual([...coveredOrgs].sort(), ['cjf', 'jmu', 'mpu', 'pju-geral']);
+});
+
+test('pensão com título reduz o IRRF mensal, do 13º e das férias; sem resposta, nada muda', async () => {
+    const config = courtConfigFor('jmu');
+    const patch = baseline.scenarios.find((item: any) => item.orgSlug === 'jmu').statePatch;
+    const run = async (extra: Record<string, unknown>) => {
+        const state = {
+            ...INITIAL_STATE, ...patch, ferias1_3: 0, manualFerias: false, feriasAntecipadas: false, tipoCalculo: 'comum',
+            pensaoAlimenticiaAtiva: true, pensao: 3000, pensaoTipo: 'percentual', pensaoParcela13: 500, pensaoParcelaFerias: 400,
+            ...extra,
+        };
+        return engine.calculateTotal(mapStateToAgencyParams(state, 'jmu', config));
+    };
+    const extras = { manualAdiant13: false, tipoCalculo: 'jan' };
+
+    const without = await run(extras);
+    const no = await run({ ...extras, pensaoTituloJudicial: false });
+    const yes = await run({ ...extras, pensaoTituloJudicial: true });
+    assert.equal(cents(no.netSalary), cents(without.netSalary));
+    assert.equal(without.incomeTaxMemory!.mensal!.deducoes.pensaoAlimenticia, undefined);
+    assert.equal(yes.incomeTaxMemory!.mensal!.deducoes.pensaoAlimenticia, 2100);
+    assert.equal(cents(yes.incomeTaxMemory!.mensal!.baseCalculo), cents(without.incomeTaxMemory!.mensal!.baseCalculo) - 210000);
+    assert.ok(yes.breakdown.irrf < without.breakdown.irrf);
+
+    const fixed = await run({ ...extras, pensaoTituloJudicial: true, pensaoTipo: 'fixo' });
+    assert.equal(fixed.incomeTaxMemory!.mensal!.deducoes.pensaoAlimenticia, 3000);
 });

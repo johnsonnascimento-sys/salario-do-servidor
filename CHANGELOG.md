@@ -1,3 +1,10 @@
+## Pensão alimentícia reduz o IRRF dos servidores (PJU e MPU) — 25/12/2026
+
+- **Pergunta no cartão:** “Há decisão judicial, acordo homologado ou escritura pública?”. Com “Sim”, a pensão entra nas deduções do IRRF. Lei nº 9.250/1995, art. 4º, II; todas as competências com tabela cadastrada.
+- **13º e férias:** no percentual, a parte sobre cada um é deduzida no imposto da própria apuração.
+- **Alcance:** todos os órgãos que usam o cartão federal (JMU, CJF, demais do PJU e MPU).
+- **Sem mudança:** sem resposta ou com “Não”, o cálculo é o mesmo de antes, inclusive nos holerites salvos. O desconto simplificado segue como estava em cada folha.
+
 ## PM-SP: pensão alimentícia por percentual, com base personalizável — 25/12/2026
 
 - **Cartão igual ao da folha federal:** Percentual (com atalhos) ou Valor fixo, e o botão `Personalizar cálculo` para escolher o que entra e o que se abate da base. Lançamento novo nasce em 30%.

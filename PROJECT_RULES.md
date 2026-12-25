@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 24/12/2026 12:00
+Atualizado em: 25/12/2026 14:00
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -107,6 +107,12 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 
 1. Descontos devem ter estilo visual proprio (sem prefixo textual `(-)`).
 2. Campos numericos nao aceitam valor negativo.
+
+### 4.3 Pensão alimentícia (servidores)
+
+1. A pensão só reduz o IRRF quando a pessoa confirma haver decisão judicial, acordo homologado ou escritura pública (Lei nº 9.250/1995, art. 4º, II). Sem resposta, ou com “Não”, é só desconto. Holerites salvos sem a resposta mantêm o imposto gravado.
+2. No percentual, a parcela calculada sobre o 13º e a das férias é deduzida no IRRF de cada um (percentual sobre o valor da parcela); o restante, na folha mensal. No valor fixo, tudo é da folha mensal.
+3. A folha militar segue [Remuneração de militar estadual](src/docs/regras/REMUNERACAO_MILITAR.md).
 
 ### 4.5 Detalhamento final
 

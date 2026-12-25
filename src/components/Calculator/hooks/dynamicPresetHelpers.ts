@@ -303,6 +303,9 @@ export const clearPresetFields = (
             update('pensaoBaseBruta', 0);
             update('pensaoTotalDeducoes', 0);
             update('pensaoBaseCalculo', 0);
+            update('pensaoTituloJudicial', undefined);
+            update('pensaoParcela13', 0);
+            update('pensaoParcelaFerias', 0);
             break;
     }
 };

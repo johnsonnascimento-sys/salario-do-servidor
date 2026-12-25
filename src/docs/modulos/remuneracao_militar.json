@@ -11,6 +11,7 @@
       "src/components/Calculator/MilitaryDutyEditors.tsx",
       "src/components/Calculator/MilitaryAlimonyEditor.tsx",
       "src/components/Calculator/alimony/AlimonyModeFields.tsx",
+      "src/components/Calculator/alimony/AlimonyTitleField.tsx",
       "src/components/Calculator/alimony/AlimonyCompositionEditor.tsx",
       "src/components/Calculator/MilitaryTaxSummaries.tsx",
       "src/components/Calculator/MilitaryCatalogDialog.tsx",

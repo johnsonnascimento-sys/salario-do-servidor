@@ -273,7 +273,8 @@ export const calculateThirteenthLedger = async (params: IAgencyCalculationParams
             if (params.commissionProfile.pensionRegime === 'rgps') result.inss13 = withholding;
             else result.pss13 = withholding;
         }
-        const legalDeductions = result.pss13 + (result.inss13 ?? 0) + params.dependents * (config.values?.deducao_dep || 0);
+        const alimony13 = params.pensaoDedutivelIr?.decimo ?? 0;
+        const legalDeductions = result.pss13 + (result.inss13 ?? 0) + params.dependents * (config.values?.deducao_dep || 0) + alimony13;
         result.incomeTaxMemory = calculateCommissionIncomeTax(params, irIncome, legalDeductions, '13');
         result.ir13 = result.incomeTaxMemory.amount;
         result.irMemory = buildIncomeTaxCalculationMemory(
@@ -283,6 +284,7 @@ export const calculateThirteenthLedger = async (params: IAgencyCalculationParams
                 pss: result.pss13,
                 inss: result.inss13 ?? 0,
                 dependentes: params.dependents * (config.values?.deducao_dep || 0),
+                ...(alimony13 > 0 ? { pensaoAlimenticia: alimony13 } : {}),
                 descontoSimplificado: result.incomeTaxMemory.simplified,
                 total: result.incomeTaxMemory.deduction,
             },
@@ -305,7 +307,8 @@ export const calculateThirteenthLedger = async (params: IAgencyCalculationParams
     result.pensionMemory.enquadramentos = assessments;
     result.funpresp13 = result.pensionMemory.descontoFolha;
     const retro13 = retroativos.filter(entry => entry.destinoIR === '13').reduce((total, entry) => total + entry.rpps + entry.complementar, 0);
-    const legalDeductions13 = result.pss13 + result.funpresp13 + params.dependents * (config.values?.deducao_dep || 0) + retro13;
+    const alimony13 = params.pensaoDedutivelIr?.decimo ?? 0;
+    const legalDeductions13 = result.pss13 + result.funpresp13 + params.dependents * (config.values?.deducao_dep || 0) + retro13 + alimony13;
     const careerIr13 = calculateCareerIncomeTax(params, irIncome + result.abono13, legalDeductions13);
     result.ir13 = round(careerIr13.amount);
     result.irMemory = buildIncomeTaxCalculationMemory(
@@ -315,6 +318,7 @@ export const calculateThirteenthLedger = async (params: IAgencyCalculationParams
             pss: result.pss13,
             funpresp: result.funpresp13,
             dependentes: params.dependents * (config.values?.deducao_dep || 0),
+            ...(alimony13 > 0 ? { pensaoAlimenticia: alimony13 } : {}),
             retroativos: retro13,
             total: legalDeductions13,
         },

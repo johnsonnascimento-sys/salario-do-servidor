@@ -25,7 +25,7 @@ test('GAACTA na pensão: só aplica a seleção ao confirmar e preserva a inclus
         current = state;
         return React.createElement(PensaoAlimenticiaCard, { state,
             update: (key, value) => setState(prev => ({ ...prev, [key]: value })),
-            styles: {}, calculationReady: true });
+            calculationReady: true });
     };
     let tree: ReturnType<typeof create>;
     act(() => { tree = create(React.createElement(Harness)); });
@@ -243,4 +243,26 @@ test('Pensão Alimentícia: buildPresetGrossLines gera linhas de fechamento do c
 
     assert.ok(linesFixo.some(l => l.label === 'Pensão alimentícia (valor fixo)' && l.value === 1800 && l.isDiscount));
     assert.equal(linesFixo.length, 1);
+});
+
+test('pensão dos servidores: pergunta do título e parcelas do 13º e das férias', () => {
+    let current: CalculatorState;
+    const Harness = () => {
+        const [state, setState] = useState<CalculatorState>({ ...INITIAL_STATE, pensaoAlimenticiaAtiva: true,
+            vencimento: 6000, gaj: 0, gratNatalinaTotal: 3000, ferias1_3: 1000, irMensal: 0, pssMensal: 0 });
+        current = state;
+        return React.createElement(PensaoAlimenticiaCard, { state,
+            update: (key, value) => setState(prev => ({ ...prev, [key]: value })), calculationReady: true });
+    };
+    let tree: ReturnType<typeof create>;
+    act(() => { tree = create(React.createElement(Harness)); });
+    assert.equal(current!.pensao, 3000);
+    assert.equal(current!.pensaoParcela13, 900);
+    assert.equal(current!.pensaoParcelaFerias, 300);
+    const title = () => tree.root.findByType('select');
+    assert.equal(title().props.value, '');
+    act(() => title().props.onChange({ target: { value: 'sim' } }));
+    assert.equal(current!.pensaoTituloJudicial, true);
+    act(() => title().props.onChange({ target: { value: '' } }));
+    assert.equal(current!.pensaoTituloJudicial, undefined);
 });

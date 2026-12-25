@@ -259,7 +259,9 @@ export async function calculateDeductions(
     const deducaoDep = config.values?.deducao_dep || 0;
     const retroMensalDedutivel = pensionRetroMemory.filter(entry => entry.destinoIR === 'mensal')
         .reduce((sum, entry) => sum + entry.rpps + entry.complementar, 0);
-    const legalDeductions = pssMensal + (inss - vacationInss) + valFunpresp + retroMensalDedutivel + (params.dependents * deducaoDep);
+    const legalDeductions = pssMensal + (inss - vacationInss) + valFunpresp + retroMensalDedutivel + (params.dependents * deducaoDep)
+        + (params.pensaoDedutivelIr?.mensal ?? 0);
+    const pensaoAlimenticia = params.pensaoDedutivelIr?.mensal ?? 0;
     const incomeTaxMemory = commission ? calculateCommissionIncomeTax(params, totalTrib, legalDeductions) : undefined;
     const baseIR = incomeTaxMemory?.base ?? Math.max(0, totalTrib - legalDeductions);
     const careerIrResult = incomeTaxMemory ? undefined : calculateCareerIncomeTax(
@@ -275,6 +277,7 @@ export async function calculateDeductions(
             funpresp: valFunpresp,
             dependentes: params.dependents * deducaoDep,
             retroativos: retroMensalDedutivel,
+            ...(pensaoAlimenticia > 0 ? { pensaoAlimenticia } : {}),
             descontoSimplificado: Boolean(incomeTaxMemory?.simplified),
             total: incomeTaxMemory ? incomeTaxMemory.deduction : legalDeductions,
         },

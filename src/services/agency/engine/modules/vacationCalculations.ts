@@ -142,9 +142,11 @@ export async function calculateVacation(params: IAgencyCalculationParams, prepar
         }
         if (!prepareOnly) {
             const dependents = params.dependents * (config.values?.deducao_dep || 0);
+            const pensaoAlimenticia = params.pensaoDedutivelIr?.ferias ?? 0;
+            const alimony = pensaoAlimenticia > 0 ? { pensaoAlimenticia } : {};
             if (params.commissionProfile) {
                 const vacationInss = params.commissionVacationInss ?? 0;
-                const legalDeductions = dependents + originWithholding + vacationInss;
+                const legalDeductions = dependents + originWithholding + vacationInss + pensaoAlimenticia;
                 incomeTaxMemory = calculateCommissionIncomeTax(params, ferias1_3 + taxableRemunerationInMonthly,
                     legalDeductions, 'ferias');
                 irFerias = incomeTaxMemory.amount;
@@ -155,20 +157,22 @@ export async function calculateVacation(params: IAgencyCalculationParams, prepar
                         inss: vacationInss,
                         pss: originWithholding,
                         dependentes: dependents,
+                        ...alimony,
                         descontoSimplificado: incomeTaxMemory.simplified,
                         total: incomeTaxMemory.deduction,
                     },
                     incomeTaxMemory,
                 );
             } else {
-                const careerIrFerias = calculateCareerIncomeTax(params, ferias1_3, dependents);
+                const careerIrFerias = calculateCareerIncomeTax(params, ferias1_3, dependents + pensaoAlimenticia);
                 irFerias = careerIrFerias.amount;
                 irMemory = buildIncomeTaxCalculationMemory(
                     'ferias',
                     ferias1_3,
                     {
                         dependentes: dependents,
-                        total: dependents,
+                        ...alimony,
+                        total: dependents + pensaoAlimenticia,
                     },
                     careerIrFerias,
                 );
