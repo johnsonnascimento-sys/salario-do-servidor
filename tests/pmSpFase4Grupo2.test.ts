@@ -136,6 +136,18 @@ test('redutor da EC 103: faixas do salário mínimo sobre o benefício menor', a
     assert.equal((await run({ ...quota(10000), accumulation: { otherBenefit: 12000 } })).result.totalGross, 10000);
 });
 
+test('redutor em 2027: faixas pelo salário mínimo de R$ 1.743,00', async () => {
+    // Teto do INSS de 2027 fictício (repete o de 2026): só para o cálculo rodar; não interfere no redutor.
+    const limits = effective.rgps_tables.versions;
+    const source = mapEffectiveConfigToCourtConfig({ ...effective, rgps_tables: { versions: [...limits, { ...limits[1], valid_from: '2027-01-01', valid_to: '2027-12-31' }] } });
+    const reduced = (anoRef: number, from = source) => run({ ...quota(10000), accumulation: { otherBenefit: 12000, reduce: true } }, { anoRef, mesRef: 'JANEIRO' }, from);
+    // 1.743,00 + 1.045,80 + 697,20 + 348,60 + 10% de 3.028,00.
+    assert.equal((await reduced(2027)).memory.inactive?.accumulation?.reduction?.after, 4137.40);
+    assert.equal((await reduced(2026)).memory.inactive?.accumulation?.reduction?.after, 3917.80);
+    // Sem o teto do INSS de 2027, a folha de pensionista continua recusada.
+    await assert.rejects(reduced(2027, config), /teto do INSS de 2027 ainda não está cadastrado/);
+});
+
 test('redutor recusa o ano sem salário mínimo cadastrado', async () => {
     const later = mapEffectiveConfigToCourtConfig({ ...effective, minimum_wage: undefined });
     await assert.rejects(run({ ...quota(), accumulation: { otherBenefit: 12000, reduce: true } }, {}, later), /salário mínimo de 2026 ainda não está cadastrado/);

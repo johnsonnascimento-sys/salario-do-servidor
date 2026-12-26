@@ -1,3 +1,11 @@
+## Salário mínimo de 2027 — 26/12/2026
+
+- **Valor:** R$ 1.743,00. Decreto nº 13.219/2026, art. 1º (DOU de 23/12/2026, edição extra).
+- **Onde é usado:** só nas faixas do redutor de quem acumula pensão na PMESP (EC nº 103/2019, art. 24, § 2º). Quota de R$ 10.000,00 com outro benefício maior: R$ 4.137,40 em 2027; em 2026, R$ 3.917,80.
+- **Competências:** 01/2027 a 12/2027. 2025 e 2026 não mudam.
+- **Falta:** o teto do INSS de 2027. Até ser cadastrado, a folha de inativos e pensionistas de 2027 continua recusada, com aviso.
+- **Migração:** `20261226110000_minimum_wage_2027.sql`, aplicada em produção em 26/12/2026.
+
 ## PMESP: homologação dos vínculos e códigos de padrão — 26/12/2026
 
 - **Códigos de padrão corrigidos:** Soldado é PM 22 e Aluno-Soldado é PM 23 (estavam trocados); Cadetes do 2º, 3º e 4º CFO são PM 34, 35 e 36. LC nº 1.425/2025, Anexo IX; Lei nº 18.441/2026, Anexo III; Lei nº 18.442/2026. Só muda o código exibido.

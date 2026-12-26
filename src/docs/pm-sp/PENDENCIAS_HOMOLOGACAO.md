@@ -46,7 +46,7 @@ Dos 23 vínculos em revisão, 9 passaram a **Implementado** pela migração `202
 
 ### Saída do beta
 
-A recomendação do plano exige `P-01`, `P-05`, `P-06` e `P-07` resolvidas. `P-01` e `P-07` estão. Faltam um demonstrativo com 13º (`P-05`) e o de 11/2026 ou resposta oficial (`P-06`, CBPM no terço). O órgão continua em beta até decisão do responsável pelo projeto.
+A recomendação do plano exige `P-01`, `P-05`, `P-06` e `P-07` resolvidas. `P-01` e `P-07` estão. Faltam um demonstrativo com 13º (`P-05`) e o de 11/2026 ou resposta oficial (`P-06`, CBPM no terço). Em 26/12/2026, o responsável pelo projeto decidiu manter o beta.
 
 ---
 
@@ -85,6 +85,7 @@ A recomendação do plano exige `P-01`, `P-05`, `P-06` e `P-07` resolvidas. `P-0
 | Proventos e 13º da inatividade | `PROVENTOS_INATIVIDADE` | O mesmo holerite: parcelas mantidas, sexta-parte sobre a insalubridade, CBPM e 13º no ano da passagem para a inatividade. |
 | Reserva designada | `RESERVA_DESIGNADA` | Holerite de designado: IRRF da diária e do 1/3, enquadramento no teto e forma de pagar o mês de férias. |
 | Limite único de quem acumula benefícios | `SPPREV_INATIVOS_PENSIONISTAS` | Em qual holerite a SPPREV aplica a parte sem contribuição e se o benefício do INSS entra na soma. |
+| Teto do INSS de 2027 | `PROVENTOS_INATIVIDADE`, `PENSAO_MILITAR`, `SPPREV_INATIVOS_PENSIONISTAS`, `REDUTOR_ACUMULACAO_PENSAO` | Portaria do teto de 2027, em `global_config.rgps_tables`. Até lá, a folha de inativos e pensionistas de 2027 é recusada, com aviso. O salário mínimo de 2027 já está cadastrado (migração `20261226110000`, aplicada em produção). |
 | Itens fora do cálculo | Auxílio-reclusão, rateio da pensão e mais de dois benefícios | O auxílio-reclusão fica sem cálculo automático, porque o critério de renda não está confirmado. |
 
 ---

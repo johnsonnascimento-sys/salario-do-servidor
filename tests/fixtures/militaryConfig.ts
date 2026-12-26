@@ -109,7 +109,7 @@ export function militaryEffectiveConfig(read: (path: string) => string) {
         ...power, org_slug: sheet.org_slug, org_name: sheet.org_name, power_name: sheet.power_name,
         dependent_deduction: 189.59,
         retirement_tax_exemption: block(phase4Sql, 'exemption'),
-        minimum_wage: block(phase4Group2Sql, 'wage'),
+        minimum_wage: { versions: [...block(phase4Group2Sql, 'wage').versions, ...block(sql('20261226110000_minimum_wage_2027'), 'wage_2027')] },
         rgps_tables: { versions: [
             { valid_from: '2025-01-01', valid_to: '2025-12-31', teto: 8157.41, faixas: [], source: 'https://example.org' },
             { valid_from: '2026-01-01', valid_to: '2026-12-31', teto: 8475.55, faixas: [], source: 'https://example.org' },

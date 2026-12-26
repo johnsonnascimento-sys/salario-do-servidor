@@ -4192,7 +4192,8 @@
         "catalogoNormativoIds": [
           "c2a7d1b3-7a1f-4b66-8d2e-3a3e6c8b5039",
           "c2a7d1b3-7a1f-4b66-8d2e-3a3e6c8b5035",
-          "c2a7d1b3-7a1f-4b66-8d2e-3a3e6c8b5036"
+          "c2a7d1b3-7a1f-4b66-8d2e-3a3e6c8b5036",
+          "c2a7d1b3-7a1f-4b66-8d2e-3a3e6c8b5041"
         ],
         "entregaAlvo": "Fase 4",
         "testeAssociado": "tests/pmSpFase4Grupo2.test.ts",
