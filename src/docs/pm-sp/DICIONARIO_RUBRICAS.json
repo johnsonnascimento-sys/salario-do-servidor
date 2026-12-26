@@ -95,12 +95,12 @@
       },
       "evidencia": {
         "alcanceDecisaoJudicial": "Não aplicável.",
-        "situacaoCatalogo": "A conferir",
+        "situacaoCatalogo": "Implementado",
         "catalogoNormativoIds": [
           "89b9e84c-5e78-59fd-89c3-9d1bb1ce108d"
         ],
         "entregaAlvo": "Entrega 1",
-        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts; tests/pmSpFase5.test.ts",
         "ato": "LC Estadual SP nº 1.425/2025",
         "dispositivo": "Art. 1º, IX e Anexo IX",
         "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2025/lei.complementar-1425-02.06.2025.html",
@@ -196,13 +196,13 @@
       },
       "evidencia": {
         "alcanceDecisaoJudicial": "Não aplicável.",
-        "situacaoCatalogo": "A conferir",
+        "situacaoCatalogo": "Implementado",
         "catalogoNormativoIds": [
           "d5e6e785-424c-5004-8ff9-61d6d380c008",
           "cefe6cdf-02c3-5263-87ea-7b35aa31d4e7"
         ],
         "entregaAlvo": "Entrega 1",
-        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts; tests/pmSpFase5.test.ts",
         "ato": "Lei nº 18.441/2026 e Lei nº 18.442/2026",
         "dispositivo": "Lei 18.441 art. 1º, III e Anexo III; Lei 18.442 arts. 4º, 8º, 10 e 27",
         "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei/2026/lei-18441-02.04.2026.html",
@@ -301,12 +301,12 @@
       },
       "evidencia": {
         "alcanceDecisaoJudicial": "Não aplicável.",
-        "situacaoCatalogo": "A conferir",
+        "situacaoCatalogo": "Implementado",
         "catalogoNormativoIds": [
           "c279b80c-bc3f-5fa0-8dfc-a0e6cbd22514"
         ],
         "entregaAlvo": "Entrega 1",
-        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts",
+        "testeAssociado": "tests/pmSpEntrega0Baseline.test.ts; tests/pmSpFase5.test.ts",
         "ato": "LC Estadual SP nº 731/1993",
         "dispositivo": "Art. 3º, I",
         "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/1993/compilacao-lei.complementar-731-26.10.1993.html",
@@ -579,7 +579,7 @@
         },
         "sextaParte": {
           "status": "condicional",
-          "regra": "Pela literalidade do art. 3º, III da LC nº 731/1993 não integra; motor atual inclui por prática da folha (Pendência P-01).",
+          "regra": "Integra por padrão, como no demonstrativo de 10/2026 (P-01, resolvida); a LC nº 731/1993, art. 3º, III, não cita a parcela, e a pessoa pode retirar.",
           "dadoDecisorio": "Regra homologada em demonstrativo anonimizado ou título judicial individual.",
           "resultadoPorHipotese": {
             "lei_731_literal": "Excluída da sexta-parte.",
@@ -745,7 +745,7 @@
           "449984e7-b7a2-514c-a22f-73f9a03cbd1f"
         ],
         "entregaAlvo": "Entrega 1",
-        "testeAssociado": "tests/pmSpEntrega1.test.ts",
+        "testeAssociado": "tests/pmSpEntrega1.test.ts; tests/pmSpFase5.test.ts",
         "ato": "LC nº 731/1993 (redação LC nº 1.197/2013)",
         "dispositivo": "Arts. 6º e 8º",
         "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/1993/compilacao-lei.complementar-731-26.10.1993.html",
@@ -861,7 +861,9 @@
       "evidencia": {
         "alcanceDecisaoJudicial": "Não aplicável.",
         "situacaoCatalogo": "A conferir",
-        "catalogoNormativoIds": [],
+        "catalogoNormativoIds": [
+          "5b0f4c1e-8d0a-4c52-9a53-1f2b6a7c8001"
+        ],
         "entregaAlvo": "Entrega 3B",
         "testeAssociado": "tests/pmSpEntrega3.test.ts",
         "ato": "Decreto Estadual SP nº 53.966/2009 e Lei nº 452/1974",
@@ -978,8 +980,10 @@
       },
       "evidencia": {
         "alcanceDecisaoJudicial": "Não aplicável.",
-        "situacaoCatalogo": "A conferir",
-        "catalogoNormativoIds": [],
+        "situacaoCatalogo": "Implementado",
+        "catalogoNormativoIds": [
+          "b1f6c0a2-6f0e-4a55-9c1d-2f2d5b7a4003"
+        ],
         "entregaAlvo": "Entrega 3B",
         "testeAssociado": "tests/pmSpFase2.test.ts",
         "ato": "Resolução MPSP nº 2.351/2026-PGJ (compilação Res. 693/2011)",
@@ -1190,7 +1194,9 @@
       "evidencia": {
         "alcanceDecisaoJudicial": "Não aplicável.",
         "situacaoCatalogo": "A conferir",
-        "catalogoNormativoIds": [],
+        "catalogoNormativoIds": [
+          "5b0f4c1e-8d0a-4c52-9a53-1f2b6a7c5001"
+        ],
         "entregaAlvo": "Entrega 3A",
         "testeAssociado": "tests/pmSpEntrega3.test.ts",
         "ato": "LC nº 745/1993 (alterada pela LC nº 776/1994) e Decreto nº 38.541/1994",
@@ -1400,7 +1406,10 @@
       "evidencia": {
         "alcanceDecisaoJudicial": "Não aplicável.",
         "situacaoCatalogo": "A conferir",
-        "catalogoNormativoIds": [],
+        "catalogoNormativoIds": [
+          "b1f6c0a2-6f0e-4a55-9c1d-2f2d5b7a4002",
+          "b1f6c0a2-6f0e-4a55-9c1d-2f2d5b7a4001"
+        ],
         "entregaAlvo": "Entrega 3C",
         "testeAssociado": "tests/pmSpEntrega3.test.ts",
         "ato": "Decreto Estadual SP nº 38.542/1994",
@@ -1499,7 +1508,10 @@
       "evidencia": {
         "alcanceDecisaoJudicial": "Não aplicável.",
         "situacaoCatalogo": "A conferir",
-        "catalogoNormativoIds": [],
+        "catalogoNormativoIds": [
+          "b1f6c0a2-6f0e-4a55-9c1d-2f2d5b7a4002",
+          "b1f6c0a2-6f0e-4a55-9c1d-2f2d5b7a4001"
+        ],
         "entregaAlvo": "Entrega 3C",
         "testeAssociado": "tests/pmSpEntrega3.test.ts",
         "ato": "Decreto Estadual SP nº 38.542/1994",
@@ -1593,7 +1605,12 @@
       "evidencia": {
         "alcanceDecisaoJudicial": "PUIL 015/TJSP: natureza remuneratória sujeita ao IRRF.",
         "situacaoCatalogo": "A conferir",
-        "catalogoNormativoIds": [],
+        "catalogoNormativoIds": [
+          "5b0f4c1e-8d0a-4c52-9a53-1f2b6a7c1001",
+          "5b0f4c1e-8d0a-4c52-9a53-1f2b6a7c1002",
+          "5b0f4c1e-8d0a-4c52-9a53-1f2b6a7c1003",
+          "5b0f4c1e-8d0a-4c52-9a53-1f2b6a7c2001"
+        ],
         "entregaAlvo": "Entrega 3D",
         "testeAssociado": "tests/pmSpEntrega3.test.ts",
         "ato": "LC nº 1.245/2014; Decreto nº 70.482/2026; PUIL 015/TJSP",
@@ -1666,7 +1683,7 @@
         },
         "irrf": {
           "status": "condicional",
-          "regra": "Tributável na orientação predominante do TJSP (PUIL 022); motor atual não tributa.",
+          "regra": "Tributada por padrão, pela orientação do TJSP (PUIL 022), embora o art. 3º da LC nº 1.227/2013 afaste tributos; a pessoa pode retirar.",
           "dadoDecisorio": "Orientação ordinária (PUIL 022) ou decisão judicial individual afastando o IR.",
           "resultadoPorHipotese": {
             "orientacao_ordinaria": "Integra rendimentos tributáveis do IRRF mensal.",
@@ -1694,9 +1711,12 @@
       },
       "evidencia": {
         "alcanceDecisaoJudicial": "PUIL 022/TJSP reconhece IRRF; Órgão Especial TJSP 09/09/2026 tratou apenas de validade formal estadual.",
-        "situacaoCatalogo": "Implementado",
+        "situacaoCatalogo": "A conferir",
         "catalogoNormativoIds": [
-          "bbe0d7f0-3e00-5466-8e1d-5fc19e5ab196"
+          "bbe0d7f0-3e00-5466-8e1d-5fc19e5ab196",
+          "38abd5b2-5dc9-5860-90dc-5c2dc687e449",
+          "780d3795-84c2-4c14-b044-f1c49186c0ee",
+          "557acc6b-fa14-44e5-beab-a902625b8660"
         ],
         "entregaAlvo": "Entrega 2",
         "testeAssociado": "tests/pmSpEntrega2.test.ts",
@@ -1897,7 +1917,10 @@
         "alcanceDecisaoJudicial": "Não aplicável.",
         "situacaoCatalogo": "A conferir",
         "catalogoNormativoIds": [
-          "6527071d-2a3c-56d7-a8ec-4a0f1c8adca8"
+          "6527071d-2a3c-56d7-a8ec-4a0f1c8adca8",
+          "38abd5b2-5dc9-5860-90dc-5c2dc687e449",
+          "780d3795-84c2-4c14-b044-f1c49186c0ee",
+          "557acc6b-fa14-44e5-beab-a902625b8660"
         ],
         "entregaAlvo": "Entrega 2",
         "testeAssociado": "tests/pmSpEntrega2.test.ts; tests/pmSpHolerite.test.ts",
@@ -2178,7 +2201,9 @@
       "evidencia": {
         "alcanceDecisaoJudicial": "Não aplicável.",
         "situacaoCatalogo": "A conferir",
-        "catalogoNormativoIds": [],
+        "catalogoNormativoIds": [
+          "c2a7d1b3-7a1f-4b66-8d2e-3a3e6c8b5001"
+        ],
         "entregaAlvo": "Fase 3",
         "testeAssociado": "tests/pmSpFase3.test.ts",
         "ato": "LC Estadual SP nº 731/1993 e Decreto Estadual SP nº 39.169/1994",
@@ -2277,7 +2302,9 @@
       "evidencia": {
         "alcanceDecisaoJudicial": "Não aplicável.",
         "situacaoCatalogo": "A conferir",
-        "catalogoNormativoIds": [],
+        "catalogoNormativoIds": [
+          "c2a7d1b3-7a1f-4b66-8d2e-3a3e6c8b5002"
+        ],
         "entregaAlvo": "Fase 3",
         "testeAssociado": "tests/pmSpFase3.test.ts",
         "ato": "Decreto Estadual SP nº 39.168/1994",
@@ -2370,7 +2397,9 @@
       "evidencia": {
         "alcanceDecisaoJudicial": "Não aplicável.",
         "situacaoCatalogo": "A conferir",
-        "catalogoNormativoIds": [],
+        "catalogoNormativoIds": [
+          "c2a7d1b3-7a1f-4b66-8d2e-3a3e6c8b5003"
+        ],
         "entregaAlvo": "Fase 3",
         "testeAssociado": "tests/pmSpFase3.test.ts",
         "ato": "LC Estadual SP nº 857/1999 e Decreto Estadual SP nº 52.031/2007",
@@ -2468,7 +2497,10 @@
       "evidencia": {
         "alcanceDecisaoJudicial": "Não aplicável.",
         "situacaoCatalogo": "A conferir",
-        "catalogoNormativoIds": [],
+        "catalogoNormativoIds": [
+          "c2a7d1b3-7a1f-4b66-8d2e-3a3e6c8b5011",
+          "c2a7d1b3-7a1f-4b66-8d2e-3a3e6c8b5012"
+        ],
         "entregaAlvo": "Fase 3",
         "testeAssociado": "tests/pmSpFase3Grupo2.test.ts",
         "ato": "Decreto-Lei Estadual SP nº 162/1969 e LC Estadual SP nº 1.080/2008",
@@ -2575,7 +2607,9 @@
       "evidencia": {
         "alcanceDecisaoJudicial": "Só para quem tem decisão ou ato próprio.",
         "situacaoCatalogo": "A conferir",
-        "catalogoNormativoIds": [],
+        "catalogoNormativoIds": [
+          "c2a7d1b3-7a1f-4b66-8d2e-3a3e6c8b5013"
+        ],
         "entregaAlvo": "Fase 3",
         "testeAssociado": "tests/pmSpFase3Grupo2.test.ts",
         "ato": "LC Estadual SP nº 1.354/2020, com redação da LC nº 1.361/2021",
@@ -2769,7 +2803,11 @@
       "evidencia": {
         "alcanceDecisaoJudicial": "Não aplicável.",
         "situacaoCatalogo": "A conferir",
-        "catalogoNormativoIds": [],
+        "catalogoNormativoIds": [
+          "c2a7d1b3-7a1f-4b66-8d2e-3a3e6c8b5022",
+          "c2a7d1b3-7a1f-4b66-8d2e-3a3e6c8b5024",
+          "c2a7d1b3-7a1f-4b66-8d2e-3a3e6c8b5025"
+        ],
         "entregaAlvo": "Fase 4",
         "testeAssociado": "tests/pmSpFase4Grupo1.test.ts",
         "ato": "LC Estadual SP nº 432/1985; LC Estadual SP nº 644/1989",
@@ -2870,7 +2908,10 @@
       "evidencia": {
         "alcanceDecisaoJudicial": "Não aplicável.",
         "situacaoCatalogo": "A conferir",
-        "catalogoNormativoIds": [],
+        "catalogoNormativoIds": [
+          "c2a7d1b3-7a1f-4b66-8d2e-3a3e6c8b5024",
+          "c2a7d1b3-7a1f-4b66-8d2e-3a3e6c8b5025"
+        ],
         "entregaAlvo": "Fase 4",
         "testeAssociado": "tests/pmSpFase4Grupo1.test.ts",
         "ato": "LC Estadual SP nº 1.013/2007; Lei Estadual SP nº 452/1974",
@@ -2955,7 +2996,7 @@
         },
         "cbpm": {
           "status": "NC",
-          "regra": "Art. 10 da LC nº 644/1989 prevê CBPM; motor atual não desconta (Pendência P-05).",
+          "regra": "Sem desconto na 1ª parte desde 2026: a CBPM incide no acerto de dezembro (LC nº 644/1989, art. 10; Decreto nº 70.310/2025, art. 1º, II). Falta demonstrativo (P-05).",
           "evidenciaFaltante": "Confirmar alíquota, base e momento da retenção (1ª parte vs dezembro)."
         },
         "teto": {
@@ -2973,7 +3014,10 @@
         "situacaoCatalogo": "A conferir",
         "catalogoNormativoIds": [
           "8e920ee9-3c15-5c60-974a-2bcb715f6e8c",
-          "d6e65cb7-514a-5eba-a3a3-40531b1b9e2b"
+          "d6e65cb7-514a-5eba-a3a3-40531b1b9e2b",
+          "5b0f4c1e-8d0a-4c52-9a53-1f2b6a7c7001",
+          "5b0f4c1e-8d0a-4c52-9a53-1f2b6a7c7002",
+          "5b0f4c1e-8d0a-4c52-9a53-1f2b6a7c3001"
         ],
         "entregaAlvo": "Entrega 4",
         "testeAssociado": "tests/pmSpEntrega4.test.ts",
@@ -3083,7 +3127,11 @@
         "alcanceDecisaoJudicial": "Não aplicável.",
         "situacaoCatalogo": "A conferir",
         "catalogoNormativoIds": [
-          "d6e65cb7-514a-5eba-a3a3-40531b1b9e2b"
+          "d6e65cb7-514a-5eba-a3a3-40531b1b9e2b",
+          "5b0f4c1e-8d0a-4c52-9a53-1f2b6a7c6001",
+          "5b0f4c1e-8d0a-4c52-9a53-1f2b6a7c6002",
+          "5b0f4c1e-8d0a-4c52-9a53-1f2b6a7c6003",
+          "5b0f4c1e-8d0a-4c52-9a53-1f2b6a7c6004"
         ],
         "entregaAlvo": "Entrega 4",
         "testeAssociado": "tests/pmSpEntrega4.test.ts",
@@ -3191,7 +3239,10 @@
       "evidencia": {
         "alcanceDecisaoJudicial": "Não aplicável.",
         "situacaoCatalogo": "A conferir",
-        "catalogoNormativoIds": [],
+        "catalogoNormativoIds": [
+          "5b0f4c1e-8d0a-4c52-9a53-1f2b6a7c4001",
+          "5b0f4c1e-8d0a-4c52-9a53-1f2b6a7c4002"
+        ],
         "entregaAlvo": "Entrega 4",
         "testeAssociado": "tests/pmSpEntrega4.test.ts",
         "ato": "CF/88 e Decreto Estadual SP nº 29.439/1988",
@@ -3244,7 +3295,7 @@
         "fatoGerador": "Percepção de parcelas remuneratórias na ativa.",
         "elegibilidade": "Militares estaduais da ativa. Inativos e pensionistas: SPPREV_INATIVOS_PENSIONISTAS.",
         "formula": "0,105 × base contributiva após abate-teto (STF Tema 639).",
-        "base": "Totalidade da remuneração no motor atual (conferir LC nº 1.013/2007 vs Lei nº 13.954/2019)."
+        "base": "Totalidade da remuneração (Lei nº 13.954/2019), sem as parcelas que a LC nº 1.013/2007, art. 7º, exclui; exclusões a conferir."
       },
       "incidencias": {
         "retp": {
@@ -3401,7 +3452,7 @@
       },
       "evidencia": {
         "alcanceDecisaoJudicial": "Tema 55/STF fundamenta afastamento judicial da compulsoriedade.",
-        "situacaoCatalogo": "A conferir",
+        "situacaoCatalogo": "Implementado",
         "catalogoNormativoIds": [
           "dcde0850-38da-5def-bc08-e3be80b0d9b8"
         ],
@@ -3508,7 +3559,10 @@
       "evidencia": {
         "alcanceDecisaoJudicial": "Não aplicável.",
         "situacaoCatalogo": "A conferir",
-        "catalogoNormativoIds": [],
+        "catalogoNormativoIds": [
+          "c2a7d1b3-7a1f-4b66-8d2e-3a3e6c8b5021",
+          "c2a7d1b3-7a1f-4b66-8d2e-3a3e6c8b5037"
+        ],
         "entregaAlvo": "Fase 4",
         "testeAssociado": "tests/pmSpFase4Grupo1.test.ts",
         "ato": "LC Estadual SP nº 1.013/2007; Decreto Estadual SP nº 52.860/2008; STF Tema 1177",
@@ -3604,7 +3658,9 @@
       "evidencia": {
         "alcanceDecisaoJudicial": "Não aplicável.",
         "situacaoCatalogo": "A conferir",
-        "catalogoNormativoIds": [],
+        "catalogoNormativoIds": [
+          "c2a7d1b3-7a1f-4b66-8d2e-3a3e6c8b5023"
+        ],
         "entregaAlvo": "Fase 4",
         "testeAssociado": "tests/pmSpFase4Grupo1.test.ts",
         "ato": "Lei Estadual SP nº 452/1974",
@@ -3700,7 +3756,9 @@
       "evidencia": {
         "alcanceDecisaoJudicial": "Não aplicável.",
         "situacaoCatalogo": "Implementado",
-        "catalogoNormativoIds": [],
+        "catalogoNormativoIds": [
+          "a15270b6-2026-4f10-9c25-152702026001"
+        ],
         "entregaAlvo": "Entrega 1",
         "testeAssociado": "tests/pmSpEntrega1.test.ts",
         "ato": "Lei Federal nº 15.270/2025",
@@ -4033,7 +4091,10 @@
       "evidencia": {
         "alcanceDecisaoJudicial": "Não aplicável.",
         "situacaoCatalogo": "A conferir",
-        "catalogoNormativoIds": [],
+        "catalogoNormativoIds": [
+          "c2a7d1b3-7a1f-4b66-8d2e-3a3e6c8b5031",
+          "c2a7d1b3-7a1f-4b66-8d2e-3a3e6c8b5032"
+        ],
         "entregaAlvo": "Fase 4",
         "testeAssociado": "tests/pmSpFase4Grupo2.test.ts",
         "ato": "Decreto-Lei Estadual SP nº 260/1970 e Decreto Estadual SP nº 69.059/2024",
@@ -4127,8 +4188,12 @@
       },
       "evidencia": {
         "alcanceDecisaoJudicial": "Não aplicável.",
-        "situacaoCatalogo": "A conferir",
-        "catalogoNormativoIds": [],
+        "situacaoCatalogo": "Implementado",
+        "catalogoNormativoIds": [
+          "c2a7d1b3-7a1f-4b66-8d2e-3a3e6c8b5039",
+          "c2a7d1b3-7a1f-4b66-8d2e-3a3e6c8b5035",
+          "c2a7d1b3-7a1f-4b66-8d2e-3a3e6c8b5036"
+        ],
         "entregaAlvo": "Fase 4",
         "testeAssociado": "tests/pmSpFase4Grupo2.test.ts",
         "ato": "Emenda Constitucional nº 103/2019",
@@ -4220,8 +4285,10 @@
       },
       "evidencia": {
         "alcanceDecisaoJudicial": "Não aplicável.",
-        "situacaoCatalogo": "A conferir",
-        "catalogoNormativoIds": [],
+        "situacaoCatalogo": "Implementado",
+        "catalogoNormativoIds": [
+          "c2a7d1b3-7a1f-4b66-8d2e-3a3e6c8b5038"
+        ],
         "entregaAlvo": "Fase 4",
         "testeAssociado": "tests/pmSpFase4Grupo2.test.ts",
         "ato": "LC Estadual SP nº 1.013/2007",
@@ -4313,8 +4380,11 @@
       },
       "evidencia": {
         "alcanceDecisaoJudicial": "Não aplicável.",
-        "situacaoCatalogo": "A conferir",
-        "catalogoNormativoIds": [],
+        "situacaoCatalogo": "Implementado",
+        "catalogoNormativoIds": [
+          "c2a7d1b3-7a1f-4b66-8d2e-3a3e6c8b5033",
+          "c2a7d1b3-7a1f-4b66-8d2e-3a3e6c8b5034"
+        ],
         "entregaAlvo": "Fase 4",
         "testeAssociado": "tests/pmSpFase4Grupo2.test.ts",
         "ato": "Lei Estadual SP nº 14.984/2013 e Decreto Estadual SP nº 59.532/2013",
@@ -4406,8 +4476,11 @@
       },
       "evidencia": {
         "alcanceDecisaoJudicial": "Não aplicável.",
-        "situacaoCatalogo": "A conferir",
-        "catalogoNormativoIds": [],
+        "situacaoCatalogo": "Implementado",
+        "catalogoNormativoIds": [
+          "c2a7d1b3-7a1f-4b66-8d2e-3a3e6c8b5038",
+          "c2a7d1b3-7a1f-4b66-8d2e-3a3e6c8b5040"
+        ],
         "entregaAlvo": "Fase 4",
         "testeAssociado": "tests/pmSpFase4Grupo2.test.ts",
         "ato": "LC Estadual SP nº 1.013/2007 e Portaria Interministerial MPS/MF nº 13/2026",

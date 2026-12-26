@@ -18,7 +18,7 @@ As escolhas militares ficam em `CalculatorState.military`, com padrões vindos d
 
 | Rubrica | Regra | Previdência | IRRF |
 | --- | --- | --- | --- |
-| Padrão | `salary_bases` (19 chaves preservadas), ajustado por `adjustment_schedule`; denominações resolvidas por competência em `career_catalog.rank_versions` (Cadete 1º CFO = `PM 33`; `PM 39` bloqueado como `NC`; sem promoção automática a Cabo) | Sim | Sim |
+| Padrão | `salary_bases` (19 chaves preservadas), ajustado por `adjustment_schedule`; denominações resolvidas por competência em `career_catalog.rank_versions` (códigos dos anexos: Soldado = `PM 22`, Aluno-Soldado = `PM 23`, Cadetes do 1º ao 4º CFO = `PM 33` a `PM 36`; `PM 39` bloqueado como `NC`; sem promoção automática a Cabo) | Sim | Sim |
 | RETP | `remuneration_model` (`activity_gratification_rate` 1) | Sim | Sim |
 | Pro labore | Percentual do padrão por função (`pro_labore`, art. 6º da LC nº 731/1993), só para os cargos listados | Condicional (`proLaboreInPension`) | Sim |
 | Insalubridade | Valor fixo de `hazard_pay` (ausência ou graus mínimo R$ 196,38, médio R$ 392,81 e máximo R$ 785,67) | Sim | Sim |
@@ -219,4 +219,6 @@ Rubricas avulsas militares (`military.manualRubrics`) permitem lançar múltiplo
 
 O demonstrativo de 01/2026 (`tests/pmSpHolerite.test.ts`, só valores) confere com a folha no IRRF, na alimentação e no líquido. Ele mostra a prática do pagador, não o fundamento legal.
 
-Falta o fundamento: alíquota de 10,5% (a LC nº 1.013/2007 fala em 11%), base sobre a totalidade (a lei estadual exclui parcelas de local de trabalho, salvo opção) e valor de R$ 785,67 da insalubridade. O fundamento da insalubridade para a PM (LC nº 432/1985 cita servidores civis) também está em aberto.
+A alíquota de 10,5% vem do art. 24-C do Decreto-Lei nº 667/1969 (Lei nº 13.954/2019) e confere com os demonstrativos de 01 e 10/2026. Falta conferir as exclusões da base (LC nº 1.013/2007, art. 7º). Falta também o fundamento da insalubridade: a LC nº 432/1985 cita servidores civis, a LC nº 776/1994, art. 2º, só a atividade policial civil, e o ato que fixa R$ 785,67 não foi lido.
+
+Um vínculo só vira **Implementado** em **Normas e vigências** com a fonte lida e um teste que o confirme. No dicionário de rubricas, a situação é **Implementado** quando todas as normas vinculadas estão implementadas e nenhuma incidência está em `NC`.

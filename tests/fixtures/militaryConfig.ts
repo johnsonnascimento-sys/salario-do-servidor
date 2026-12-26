@@ -95,6 +95,15 @@ export function militaryEffectiveConfig(read: (path: string) => string) {
     Object.assign(military, block(phase4Group2Sql, 'group2'));
     Object.assign(power.abate_teto_rules.versions[0].rubrics, block(phase4Group2Sql, 'ceiling_f4'));
 
+    // Fase 5: códigos de padrão publicados nos anexos das leis.
+    const rankCodes: Record<string, [string, string]> = block(sql('20261226100000_pmesp_fase5_links_and_rank_codes'), 'codes');
+    for (const version of power.career_catalog.rank_versions) {
+        for (const [rank, [wrong, right]] of Object.entries(rankCodes)) {
+            const entry = version.padrao_labels[rank];
+            if (entry.standardCode === wrong) entry.standardCode = right;
+        }
+    }
+
     const sheet = JSON.parse(read('supabase/catalogs/estadual/pmesp.json'));
     return {
         ...power, org_slug: sheet.org_slug, org_name: sheet.org_name, power_name: sheet.power_name,
