@@ -15,7 +15,7 @@ import { calculateMonthlyPensionContext } from './pensionContext';
 import { hasPensionCeiling, roundPension } from './pensionCalculations';
 import { calculatePss } from '../../../../core/calculations/taxUtils';
 import { IAgencyCalculationParams } from '../types';
-import { getDataForPeriod, normalizeAQPercent, resolveSecondaryGratificationForParams,
+import { getDataForPeriod, calculateTrainingAq, normalizeAQPercent, resolveSecondaryGratificationForParams,
     specificGratificationFromBase, substitutionReferenceGratification, type BaseComponents } from './baseCalculations';
 import { getPayrollRules, isNoFunction } from './configRules';
 import { resolveCommissionPay } from './commissionCalculations';
@@ -106,7 +106,7 @@ export async function calculateOvertime(params: IAgencyCalculationParams, base?:
         if (isAqTitleAllowedForCareer(aqProfile, params.cargo, params.aqTituloPerc)) {
             aqTituloVal = baseVencimento * normalizeAQPercent(params.aqTituloPerc);
         }
-        aqTreinoVal = baseVencimento * normalizeAQPercent(params.aqTreinoPerc);
+        aqTreinoVal = calculateTrainingAq(baseVencimento, params.aqTreinoPerc, config);
     }
 
     const gratVal = await specificGratificationFromBase(params, base);

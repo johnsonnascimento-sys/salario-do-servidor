@@ -11,7 +11,7 @@
 
 import { CourtConfig } from '../../../../types';
 import { IAgencyCalculationParams } from '../types';
-import { getDataForPeriod, normalizeAQPercent, resolveSecondaryGratificationForParams } from './baseCalculations';
+import { getDataForPeriod, calculateTrainingAq, normalizeAQPercent, resolveSecondaryGratificationForParams } from './baseCalculations';
 import { getPayrollRules } from './configRules';
 import { resolveCommissionPay } from './commissionCalculations';
 import { isVrAqPeriod } from '../../../config/orgCapabilities';
@@ -116,7 +116,7 @@ export async function calculateGaacta(params: IAgencyCalculationParams): Promise
         aqTreinoVal = valorVR * (params.aqTreinoVR || 0);
     } else {
         aqTituloVal = baseVencimento * normalizeAQPercent(params.aqTituloPerc);
-        aqTreinoVal = baseVencimento * normalizeAQPercent(params.aqTreinoPerc);
+        aqTreinoVal = calculateTrainingAq(baseVencimento, params.aqTreinoPerc, config);
     }
 
     // 4. Gratificacao especifica (GAE/GAS/Pericia/Projeto)

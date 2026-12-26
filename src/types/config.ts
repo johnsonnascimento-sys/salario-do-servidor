@@ -286,6 +286,8 @@ export interface CourtConfig {
     mode?: 'pju_vr_transition' | 'percentage';
     oldSystem?: Record<string, number>;
     newSystem?: Record<string, number>;
+    /** Fração do vencimento por conjunto de ações de treinamento, arredondada em separado. */
+    trainingSetRate?: number;
   };
   previdenciaComplementar?: PrevidenciaComplementarConfig;
   careerCatalog?: CareerCatalogConfig;

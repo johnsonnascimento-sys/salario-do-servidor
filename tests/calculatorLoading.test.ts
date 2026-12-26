@@ -6,6 +6,7 @@ import { useCalculatorConfig } from '../src/hooks/calculator/useCalculatorConfig
 import { useCalculatorResults } from '../src/hooks/calculator/useCalculatorResults';
 import { CalculatorState, CourtConfig, INITIAL_STATE } from '../src/types';
 import { AgencyCalculationEngine } from '../src/services/agency/engine/AgencyCalculationEngine';
+import { calculateTrainingAq } from '../src/services/agency/engine/modules/baseCalculations';
 import { getPayrollPresentation } from '../src/utils/payrollPresentation';
 import { mapCalculationResult } from '../src/utils/mapCalculationResult';
 import { buildCalculatorResultRows } from '../src/utils/calculatorResultRows';
@@ -315,4 +316,30 @@ test('the payslip posts RRA withheld on night work and counts overlapping monthl
     assert.equal(Math.round((combined.result.breakdown.heIrMensal + combined.result.breakdown.substituicaoIrMensal) * 100), 550000);
     assert.equal(combined.presentation.payrollRows.find(row => row.label === 'IMPOSTO DE RENDA-EC (EXERCÍCIO CORRENTE)')?.value, 5246.60);
     assert.equal(combined.presentation.payrollNet, 18996.95);
+});
+
+test('AQ de treinamento em percentual fecha cada conjunto em centavos, como na folha da JMU de 10/2025', async () => {
+    const fixture = JSON.parse(readFileSync(new URL('./fixtures/november-2026.json', import.meta.url), 'utf8'));
+    const config = mapEffectiveConfigToCourtConfig(fixture.effectiveConfig);
+    const extra = (id: string, tipo: 'C' | 'D', valor: number) => ({ id, descricao: id, tipo, valor, incideIR: tipo === 'C', incidePSS: false });
+    const state = {
+        ...INITIAL_STATE, cargo: 'tecnico', padrao: 'C13', funcao: 'fc4', mesRef: 'OUTUBRO', anoRef: 2025, periodo: 0,
+        tabelaPSS: '2025', tabelaIR: '2025_maio', regimePrev: 'antigo', dependentes: 2, auxAlimentacao: 1784.42,
+        aqTituloPerc: 0.075, aqTreinoPerc: 0.03,
+        rubricasExtras: [extra('substituicao', 'C', 966.14), extra('servico-extraordinario', 'C', 942.87), extra('demais-descontos', 'D', 4713.96)],
+    } as CalculatorState;
+    const result = await new AgencyCalculationEngine().calculateTotal(mapStateToAgencyParams(state, 'jmu', config));
+    assert.deepEqual(
+        [result.breakdown.aqTreino, result.breakdown.pss, result.breakdown.irrf, result.totalGross, result.totalDeductions, result.netSalary],
+        [169.89, 1802.23, 3553.93, 20193.68, 10070.12, 10123.56],
+    );
+
+    assert.equal(calculateTrainingAq(5663.47, 0.01, config), 56.63);
+    assert.equal(calculateTrainingAq(5663.47, 0.02, config), 113.26);
+    assert.equal(calculateTrainingAq(5663.47, 3, config), 169.89);
+    assert.equal(calculateTrainingAq(6565.5, 0.03, config), 196.98);
+    assert.equal(calculateTrainingAq(5663.47, 0, config), 0);
+    // Sem a fração cadastrada (MPU) ou com percentual que não é múltiplo dela, aplica-se o percentual de uma vez.
+    assert.equal(calculateTrainingAq(3771.88, 0.05, {}), 3771.88 * 0.05);
+    assert.equal(calculateTrainingAq(5663.47, 0.015, config), 5663.47 * 0.015);
 });

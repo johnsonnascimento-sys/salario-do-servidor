@@ -280,6 +280,8 @@ export interface GratificationPercentagesConfig {
  */
 export interface AQRulesConfig {
     mode?: 'pju_vr_transition' | 'percentage';
+    /** Fração por conjunto de ações de treinamento; sem ela, o percentual é aplicado de uma vez. */
+    treinamento_coef?: number;
     old_system: {
         [qualification: string]: number;
     };

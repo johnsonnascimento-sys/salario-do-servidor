@@ -14,6 +14,7 @@
 
 import { IAgencyCalculationParams } from '../types';
 import { CourtConfig } from '../../../../types';
+import { centsToCurrency, mulDecimal, roundHalfUpToCents } from '../decimalPrecision';
 import { getPayrollRules, isNoFunction } from './configRules';
 import { resolveCommissionPay } from './commissionCalculations';
 import { commissionGasOptions, resolveCommissionGasReference, resolveCommissionGasSelection } from './commissionGas';
@@ -47,6 +48,18 @@ const periodDataCache = new WeakMap<CourtConfig, Map<number, PeriodData>>();
 const normalizePercentage = (value?: number) => (Number(value) > 1 ? Number(value) / 100 : Number(value) || 0);
 
 export const normalizeAQPercent = (value?: number) => (Number(value) > 1 ? Number(value) / 100 : Number(value) || 0);
+
+/**
+ * AQ de treinamento em percentual. Com a fração de cada conjunto de ações cadastrada
+ * (`aq_rules.treinamento_coef`), cada conjunto fecha em centavos antes da soma, como na folha da JMU de 10/2025.
+ */
+export const calculateTrainingAq = (baseVencimento: number, percent: number | undefined, config?: Pick<CourtConfig, 'aqRules'>) => {
+    const rate = normalizeAQPercent(percent);
+    const setRate = config?.aqRules?.trainingSetRate ?? 0;
+    const sets = setRate > 0 ? Math.round(rate / setRate) : 0;
+    if (sets < 1 || Math.abs(sets * setRate - rate) > 1e-9) return baseVencimento * rate;
+    return centsToCurrency(sets * roundHalfUpToCents(mulDecimal(baseVencimento.toFixed(6), setRate)));
+};
 
 const roundCurrency = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
 
@@ -297,7 +310,7 @@ export async function calculateBaseComponents(params: IAgencyCalculationParams) 
         if (isAqTitleAllowedForCareer(aqProfile, params.cargo, params.aqTituloPerc)) {
             aqTituloVal = baseVencimento * normalizeAQPercent(params.aqTituloPerc);
         }
-        aqTreinoVal = baseVencimento * normalizeAQPercent(params.aqTreinoPerc);
+        aqTreinoVal = calculateTrainingAq(baseVencimento, params.aqTreinoPerc, config);
     }
 
     const gratVal = resolveGratificationValue(

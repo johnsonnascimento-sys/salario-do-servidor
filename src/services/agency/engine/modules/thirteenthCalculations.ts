@@ -19,7 +19,7 @@ import { calculatePss } from '../../../../core/calculations/taxUtils';
 import { buildIncomeTaxCalculationMemory, calculateCareerIncomeTax } from '../payrollIncomeTax';
 import type { IncomeTaxCalculationMemory } from '../../../../types/incomeTax';
 import { IAgencyCalculationParams } from '../types';
-import { getDataForPeriod, normalizeAQPercent, resolveGratificationValue, resolveSecondaryGratificationForParams } from './baseCalculations';
+import { getDataForPeriod, calculateTrainingAq, normalizeAQPercent, resolveGratificationValue, resolveSecondaryGratificationForParams } from './baseCalculations';
 import { getPayrollRules } from './configRules';
 import { isVrAqPeriod } from '../../../config/orgCapabilities';
 import { buildComplementaryBase, calculateComplementaryPension } from './pensionCalculations';
@@ -78,7 +78,7 @@ export async function calculateThirteenth(params: IAgencyCalculationParams, retr
         aqTreinoVal = valorVR * params.aqTreinoVR;
     } else {
         aqTituloVal = baseVencimento * normalizeAQPercent(params.aqTituloPerc);
-        aqTreinoVal = baseVencimento * normalizeAQPercent(params.aqTreinoPerc);
+        aqTreinoVal = calculateTrainingAq(baseVencimento, params.aqTreinoPerc, config);
     }
 
     const gratVal = resolveGratificationValue(
