@@ -1,6 +1,6 @@
 import type { CourtConfig } from '../../types/config';
 import type { CalculatorState } from '../../types/calculatorState';
-import type { MilitaryHazardDegree } from '../../types/militaryPayroll';
+import type { MilitaryExtraDuty, MilitaryHazardDegree, MilitaryMealShiftCounts } from '../../types/militaryPayroll';
 import {
   militaryCompetence,
   militaryFunctions,
@@ -12,17 +12,26 @@ import { mapStateToAgencyParams } from '../agency/adapters/stateToParams';
 import { resolveMonth } from '../config/monthlyRule';
 import { AgencyCalculationEngine } from '../agency/engine/AgencyCalculationEngine';
 import { getPeriodData } from '../agency/engine/modules/baseCalculations';
-import { brazilianDate } from '../../components/Content/formatters';
+import { brazilianDate, formatBRL } from '../../components/Content/formatters';
 import { buildExampleCalculatorState } from '../../components/Content/liveExampleState';
+import {
+  qualificationState, resolveMilitaryFoodOptions, resolveMilitaryFoodSelection, resolveQualificationOptions,
+  type MilitaryFoodOptions, type QualificationOptions,
+} from './comparisonExtras';
 import { functionLabel, spellOut, standardLabel } from './comparisonLabels';
 
 export interface ComparisonSelection {
   cargo: string;
   padrao: string;
   funcao: string;
-  /** Só na folha militar: quinquênios reconhecidos e grau de insalubridade. */
+  /** Só na folha federal: adicional de qualificação por título e por treinamento. */
+  aqTitle?: number;
+  aqTraining?: number;
+  /** Só na folha militar: quinquênios reconhecidos, grau de insalubridade e alimentação. */
   servicePeriods?: number;
   hazardDegree?: MilitaryHazardDegree;
+  foodDays?: number;
+  mealShifts?: MilitaryMealShiftCounts;
 }
 
 /** Premissas comuns a todas as colunas, para que a comparação seja homogênea. */
@@ -46,11 +55,14 @@ export interface ComparisonOptions {
   funcoes: ComparisonOption[];
   noFunctionCode: string;
   noFunctionLabel: string;
+  /** Presente só na folha federal. */
+  qualification?: QualificationOptions;
   /** Presente só na folha militar, com as escolhas que mudam o valor de cada posto. */
   military?: {
     hasServiceTime: boolean;
     hazardLabel: string;
     hazardDegrees: Array<{ value: MilitaryHazardDegree; label: string; amount: number }>;
+    food: MilitaryFoodOptions;
   };
 }
 
@@ -60,9 +72,12 @@ export interface ComparisonFigures {
   quinquenios: number;
   sextaParte: number;
   insalubridade: number;
+  aqTitulo: number;
+  aqTreino: number;
   funcao: number;
-  /** `null` quando o órgão exige dados que a comparação não pede. */
+  /** `null` na folha militar enquanto os dias ou turnos não são informados. */
   alimentacao: number | null;
+  diariaAlimentacao: number;
   /** Créditos do motor sem linha própria; mantém a soma das linhas igual ao bruto. */
   outrosCreditos: number;
   bruto: number;
@@ -75,7 +90,8 @@ export interface ComparisonFigures {
   outrosDescontos: number;
   descontos: number;
   liquido: number;
-  liquidoSemAlimentacao: number;
+  /** Ressalva sobre uma escolha desta opção. */
+  alert?: string;
   /** Nome que a carreira dá à parcela, quando difere do nome da linha. */
   labels: Partial<Record<'vencimento' | 'gratificacao' | 'funcao' | 'previdencia' | 'assistenciaMedica', string>>;
 }
@@ -142,6 +158,7 @@ function resolveMilitarySelection(
       return amount === undefined ? [] : [{ value, label, amount }];
     }),
   ];
+  const food = resolveMilitaryFoodOptions(rules, competence);
   const defaultDegree = rules.hazard_pay.default_enabled ? hazardRule?.default_degree ?? 'maximo' : 'none';
 
   return {
@@ -155,7 +172,7 @@ function resolveMilitarySelection(
       })),
       noFunctionCode,
       noFunctionLabel: config.careerCatalog?.noFunctionLabel ?? 'Sem função',
-      military: { hasServiceTime: Boolean(rules.service_time), hazardLabel: rules.hazard_pay.label, hazardDegrees },
+      military: { hasServiceTime: Boolean(rules.service_time), hazardLabel: rules.hazard_pay.label, hazardDegrees, food },
     },
     selection: {
       cargo: group?.cargo ?? '',
@@ -163,6 +180,7 @@ function resolveMilitarySelection(
       funcao: funcoes.some((item) => item.code === wanted.funcao) ? wanted.funcao! : noFunctionCode,
       servicePeriods: rules.service_time ? Math.max(0, Math.floor(wanted.servicePeriods ?? 0) || 0) : 0,
       hazardDegree: hazardDegrees.some((item) => item.value === wanted.hazardDegree) ? wanted.hazardDegree : defaultDegree,
+      ...resolveMilitaryFoodSelection(food, wanted.foodDays, wanted.mealShifts),
     },
   };
 }
@@ -185,6 +203,8 @@ export function resolveComparisonSelection(
   const funcoes = Object.entries(tables.funcoes)
     .map(([value, amount]) => ({ value, label: functionLabel(value), amount: Number(amount) }));
   const noFunctionCode = config.careerCatalog?.noFunctionCode ?? '0';
+  const padrao = padroes.some((item) => item.value === wanted.padrao) ? wanted.padrao! : padroes[0]?.value ?? '';
+  const qualification = resolveQualificationOptions(config, state.periodo, cargo, padrao);
 
   return {
     options: {
@@ -196,11 +216,14 @@ export function resolveComparisonSelection(
       funcoes,
       noFunctionCode,
       noFunctionLabel: config.careerCatalog?.noFunctionLabel ?? 'Sem função',
+      qualification,
     },
     selection: {
       cargo,
-      padrao: padroes.some((item) => item.value === wanted.padrao) ? wanted.padrao! : padroes[0]?.value ?? '',
+      padrao,
       funcao: funcoes.some((item) => item.value === wanted.funcao) ? wanted.funcao! : noFunctionCode,
+      aqTitle: qualification.titles.some((item) => item.value === wanted.aqTitle) ? wanted.aqTitle : 0,
+      aqTraining: qualification.training.some((item) => item.value === wanted.aqTraining) ? wanted.aqTraining : 0,
     },
   };
 }
@@ -212,9 +235,11 @@ export function buildComparisonState(
   today?: string
 ): CalculatorState {
   const { vigencia, ...common } = premises;
-  const { cargo, padrao, funcao, servicePeriods = 0, hazardDegree } = selection;
+  const { cargo, padrao, funcao, servicePeriods = 0, hazardDegree, foodDays = 0, mealShifts = {} } = selection;
   const state = { ...baseState(config, today, vigencia), cargo, padrao, ...common };
-  if (!config.militaryPayroll) return { ...state, funcao };
+  if (!config.militaryPayroll) {
+    return { ...state, funcao, ...qualificationState(config, state.periodo, selection.aqTitle, selection.aqTraining) };
+  }
 
   const military = withMilitaryDefaults(state, config).military!;
   return {
@@ -224,6 +249,8 @@ export function buildComparisonState(
       servicePeriods,
       functionCode: funcao === (config.careerCatalog?.noFunctionCode ?? '0') ? '' : funcao,
       ...(hazardDegree ? { hazardDegree, hazardPay: hazardDegree !== 'none' } : {}),
+      foodAllowanceDays: foodDays,
+      mealShiftCounts: mealShifts,
     },
   };
 }
@@ -241,6 +268,9 @@ export async function calculateComparison(
 ): Promise<ComparisonFigures | null> {
   const state = buildComparisonState(config, selection, premises, today);
   const params = mapStateToAgencyParams(state, orgSlug, config);
+  // Informar dias declara a renda anterior dentro do limite; o simulador, aberto depois, pede o valor.
+  const food = config.militaryPayroll && resolveMilitaryFoodOptions(config.militaryPayroll, militaryCompetence(state)).allowance;
+  if (food && selection.foodDays) params.militaryFoodAllowancePriorMonthGross = food.incomeLimit;
   // A folha militar deduz a tabela pela competência; a vigência futura escolhida prevalece.
   if (premises.vigencia) params.periodo = state.periodo;
   const result = await new AgencyCalculationEngine().calculateTotal(params);
@@ -249,14 +279,20 @@ export async function calculateComparison(
   const breakdown = result.breakdown ?? {};
   const rules = config.militaryPayroll;
   const amount = (value: unknown) => Number(value ?? 0);
+  const duty: MilitaryExtraDuty | undefined = breakdown.militaryPayrollMemory?.duty;
+  const foodCredit = amount(duty?.foodAllowance?.credit);
+  const mealCredit = amount(duty?.mealSummary?.byTier.reduce((total, tier) => total + tier.credit, 0));
   const credits = {
     vencimento: amount(breakdown.vencimento),
     gratificacao: amount(breakdown.gaj),
     quinquenios: amount(breakdown.quinquenios),
     sextaParte: amount(breakdown.sextaParte),
     insalubridade: amount(breakdown.insalubridade),
+    aqTitulo: amount(breakdown.aqTitulo),
+    aqTreino: amount(breakdown.aqTreino),
     funcao: amount(breakdown.funcaoValor) + amount(breakdown.proLabore),
-    alimentacao: rules ? null : amount(breakdown.auxAlimentacao),
+    alimentacao: rules ? foodCredit || null : amount(breakdown.auxAlimentacao),
+    diariaAlimentacao: mealCredit,
   };
   const debits = {
     previdencia: amount(breakdown.pss) + amount(breakdown.inss),
@@ -278,7 +314,8 @@ export async function calculateComparison(
     outrosDescontos: roundCents(descontos - sum(Object.values(debits))),
     descontos,
     liquido,
-    liquidoSemAlimentacao: roundCents(liquido - (credits.alimentacao ?? 0)),
+    ...(food && foodCredit > 0 && bruto - foodCredit - mealCredit > food.incomeLimit
+      ? { alert: `Confira o auxílio-alimentação: ele é só para quem recebeu até ${formatBRL(food.incomeLimit)} no mês anterior.` } : {}),
     labels: {
       vencimento: breakdown.remunerationModel?.baseLabel,
       gratificacao: spellOut(breakdown.remunerationModel?.gratificationLabel ?? ''),

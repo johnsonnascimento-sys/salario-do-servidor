@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 26/12/2026 18:00
+Atualizado em: 26/12/2026 19:00
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -176,9 +176,9 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 ### 7.2 Comparador de cargos (`/comparar`)
 
 1. Os valores vêm exclusivamente do `AgencyCalculationEngine` e do `ConfigService` (`src/services/compare/careerComparison.ts`); a página não replica regras nem valores.
-2. Só órgãos `active` ou `beta` podem ser comparados, com as mesmas premissas (competência atual, regime previdenciário e dependentes) em todas as colunas. O regime previdenciário só vale para a folha federal; na militar, quinquênios, insalubridade e pro labore são escolhidos em cada opção.
-3. O que a estimativa não inclui deve continuar informado na própria página, por tipo de folha. Parcela que depende de dado não pedido aparece como “Não estimado”, nunca como R$ 0,00.
-4. As linhas da tabela devem somar o bruto e os descontos do motor. Parcela nova do motor que entre na comparação ganha linha própria; `npm run test:compare` falha quando sobra valor em “Outros”.
+2. Só órgãos `active` ou `beta` podem ser comparados, com as mesmas premissas (competência atual, regime previdenciário e dependentes) em todas as colunas. O regime previdenciário só vale para a folha federal; na militar, quinquênios, insalubridade, pro labore e alimentação são escolhidos em cada opção. Na federal, o auxílio-alimentação entra sempre e o adicional de qualificação é escolhido.
+3. O que a estimativa não inclui deve continuar informado na própria página, por tipo de folha. Parcela que depende de dado ainda não preenchido aparece como “Não informado”, nunca como R$ 0,00. No auxílio-alimentação militar, preencher os dias declara renda anterior dentro do limite: a página informa o limite, avisa quando a opção o supera e não envia ao simulador uma renda que a pessoa não digitou.
+4. As linhas da tabela devem somar o bruto e os descontos do motor. Parcela nova do motor que entre na comparação ganha linha própria; `npm run test:compare` falha quando sobra valor em “Outros”. Créditos e descontos ficam em blocos separados, o desconto leva sinal negativo e a diferença é escrita por extenso (“a mais”, “a menos”).
 5. Grupo de órgãos com regra geral declarada (`general_slug` em `catalogCalculatorGroups.ts`) aparece só pela regra geral; link com órgão do grupo abre nela.
 6. Órgãos, cargos, funções e parcelas aparecem por extenso (`src/services/compare/comparisonLabels.ts`); a sigla usada no contracheque vai entre parênteses. Sigla nova na configuração exige o nome correspondente, conferido por `npm run test:compare`.
 7. As escolhas ficam no endereço da página (`src/services/compare/comparisonUrl.ts`), sem dados pessoais.

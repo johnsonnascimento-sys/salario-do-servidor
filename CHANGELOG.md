@@ -1,3 +1,10 @@
+## Comparador de cargos: qualificação, alimentação e descontos mais claros — 26/12/2026
+
+- **PJU e MPU:** cada opção aceita adicional de qualificação por título e por treinamento, com o valor no cargo e no padrão escolhidos. O auxílio-alimentação entra sempre no bruto e no líquido; a linha **Líquido sem auxílio-alimentação** saiu.
+- **PMESP:** cada opção aceita os dias de auxílio-alimentação e os turnos da diária de alimentação, nos limites da norma. A página informa o limite de renda do auxílio e avisa quando a opção passa dele.
+- **Descontos:** a tabela separa **O que recebe**, **O que é descontado** e **O que sobra**. Desconto aparece com sinal negativo, e a diferença diz “a mais” ou “a menos”. Antes, o “+” ao lado da CBPM parecia crédito.
+- **Não muda:** nenhum cálculo. A CBPM já era descontada do líquido.
+
 ## Comparador de cargos: nomes por extenso e PJU só pela regra geral — 26/12/2026
 
 - **Nomes por extenso:** órgãos, cargos, classes, funções, gratificações e descontos. A sigla do contracheque fica entre parênteses, como em “Regime Especial de Trabalho Policial (RETP)”.

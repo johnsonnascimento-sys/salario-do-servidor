@@ -4,7 +4,7 @@ const TERMS: Array<[RegExp, string]> = [
   [/^GAMPU$/, 'Gratificação de Atividade do Ministério Público da União (GAMPU)'],
   [/^RETP$/, 'Regime Especial de Trabalho Policial (RETP)'],
   [/^PSS$/, 'Plano de Seguridade Social (PSS)'],
-  [/^Contribuição CBPM$/, 'Caixa Beneficente da Polícia Militar (CBPM)'],
+  [/^Contribuição CBPM$/, 'Contribuição à Caixa Beneficente da Polícia Militar (CBPM)'],
   [/\bMPU\b/, 'Ministério Público da União'],
   [/^(Praça|Oficial) PM$/, '$1 da Polícia Militar'],
   [/^Cadete (\d)º CFO$/, 'Cadete do $1º ano do Curso de Formação de Oficiais'],
@@ -30,6 +30,10 @@ export function functionLabel(code: string): string {
   if (kind) return `${FUNCTION_KINDS[kind.toLowerCase()]} ${level} (${code.toUpperCase()})`;
   return code.toLowerCase() === 'cne' ? 'Cargo de natureza especial (CNE)' : code.toUpperCase();
 }
+
+/** `Mestrado (3,5x VR)` vira “Mestrado”; `120h (1%)`, “120 horas de cursos”. O valor aparece ao lado. */
+export const qualificationLabel = (label: string): string =>
+  label.replace(/\s*\([^)]*\)$/, '').replace(/^(\d+)h$/, '$1 horas de cursos');
 
 /** `C13` vira “Classe C, padrão 13”. */
 export const standardLabel = (code: string): string => code.replace(/^([A-Z])(\d+)$/, 'Classe $1, padrão $2');
