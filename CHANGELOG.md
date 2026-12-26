@@ -1,3 +1,9 @@
+## Busca da página inicial: simulador abre no cargo pesquisado — 26/12/2026
+
+- **Agora:** ao abrir o cartão a partir da busca de um cargo (ex.: soldado, Ten Cel PM, Técnico Judiciário), o simulador já vem com ele selecionado.
+- **Sem classe:** Sargento abre no 3º, Tenente no 2º e Cadete no 1º ano. Termos genéricos (Policial Militar, Praça PM, Oficial PM, Policial Judicial) não escolhem cargo.
+- **Não muda:** nenhum cálculo; holerites salvos mantêm o cargo gravado.
+
 ## Busca da página inicial: siglas da PMESP — 26/12/2026
 
 - **Agora:** as siglas dos postos e graduações (Sd PM, Al Sd PM, Cb PM, Sgt PM, Ten Cel PM etc.) também encontram a PMESP.
