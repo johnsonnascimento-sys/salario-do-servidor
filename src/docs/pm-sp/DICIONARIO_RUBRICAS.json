@@ -3450,7 +3450,7 @@
           "PENSAO_MILITAR"
         ],
         "unidade": "R$/mês",
-        "limites": "Quem acumula benefícios tem um só limite (art. 8º, parágrafo único): não calculado.",
+        "limites": "Quem acumula benefícios tem um só limite para a soma (art. 8º, parágrafo único). A pessoa informa o outro benefício e onde o limite é usado primeiro; a norma não diz.",
         "arredondamento": "ROUND_HALF_UP em centavos.",
         "fatoGerador": "Recebimento de proventos ou pensão acima do teto do RGPS.",
         "elegibilidade": "Inativos e pensionistas.",
@@ -3948,6 +3948,476 @@
         "classificacaoProjeto": [
           "N",
           "J",
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar da reserva designado",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": null,
+        "natureza": "remuneratória eventual",
+        "id": "RESERVA_DESIGNADA",
+        "familia": "RESERVA_DESIGNADA",
+        "descricao": "Diária do militar da reserva designado"
+      },
+      "periodo": {
+        "vigenciaInicial": "2025-07-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2025-07-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "Não vale para a ativa, a reforma ou a pensão.",
+        "dependencias": [
+          "PROVENTOS_INATIVIDADE"
+        ],
+        "unidade": "R$/diária",
+        "limites": "Até 25 dias no mês na simulação; jornada de 8 h por dia e 40 h por semana.",
+        "arredondamento": "ROUND_HALF_UP por diária, em centavos.",
+        "fatoGerador": "Dia trabalhado na designação.",
+        "elegibilidade": "Militar da reserva com ato de designação.",
+        "formula": "UBV × 4,0 (oficiais) ou 2,5 (praças) × dias. Férias: 1/3 de 20 diárias, depois de 12 meses.",
+        "base": "UBV da competência."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "Não é base de cálculo."
+        },
+        "ats": {
+          "status": "negativa",
+          "regra": "Não é base de cálculo."
+        },
+        "sextaParte": {
+          "status": "negativa",
+          "regra": "Não é base de cálculo."
+        },
+        "decimoTerceiro": {
+          "status": "negativa",
+          "regra": "Fora do 13º (Decreto nº 69.059/2024, art. 7º, § 4º)."
+        },
+        "tercoFerias": {
+          "status": "afirmativa",
+          "regra": "1/3 sobre o mês de referência de 20 diárias (Decreto nº 69.059/2024, art. 7º)."
+        },
+        "irrf": {
+          "status": "afirmativa",
+          "regra": "Integra a base mensal, com aviso: a isenção da Lei nº 7.713/1988, art. 6º, II, só cobre alimentação e pousada em outro município."
+        },
+        "spprev": {
+          "status": "negativa",
+          "regra": "A contribuição do inativo alcança só os proventos (LC nº 1.013/2007, art. 8º)."
+        },
+        "cbpm": {
+          "status": "negativa",
+          "regra": "Diárias ficam fora da base (Lei nº 452/1974, art. 31, § 3º)."
+        },
+        "teto": {
+          "status": "NC",
+          "regra": "Enquadramento a conferir.",
+          "evidenciaFaltante": "Norma ou holerite de militar designado."
+        }
+      },
+      "incorporacao": {
+        "status": "negativa",
+        "regra": "Paga só durante a designação."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Não aplicável.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [],
+        "entregaAlvo": "Fase 4",
+        "testeAssociado": "tests/pmSpFase4Grupo2.test.ts",
+        "ato": "Decreto-Lei Estadual SP nº 260/1970 e Decreto Estadual SP nº 69.059/2024",
+        "dispositivo": "DL, art. 26-A, § 2º; Decreto, art. 7º e Anexo II",
+        "url": "https://www.al.sp.gov.br/repositorio/legislacao/decreto/2024/decreto-69059-14.11.2024.html",
+        "classificacaoDocx": [
+          "N"
+        ],
+        "classificacaoProjeto": [
+          "N",
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Pensionista com outro benefício",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": null,
+        "natureza": "redução do benefício",
+        "id": "REDUTOR_ACUMULACAO_PENSAO",
+        "familia": "REDUTOR_ACUMULACAO_PENSAO",
+        "descricao": "Redutor da pensão de quem acumula benefícios"
+      },
+      "periodo": {
+        "vigenciaInicial": "2025-07-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2025-07-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "Direito aos dois benefícios adquirido até 13/11/2019 (art. 24, § 4º).",
+        "dependencias": [
+          "PENSAO_MILITAR"
+        ],
+        "unidade": "R$/mês",
+        "limites": "Dois benefícios. Só quando a pessoa confirma o caso. Sem salário mínimo cadastrado para o ano, o cálculo é recusado.",
+        "arredondamento": "ROUND_HALF_UP por faixa, em centavos.",
+        "fatoGerador": "Recebimento de pensão com outra aposentadoria ou pensão.",
+        "elegibilidade": "O benefício maior fica inteiro; no empate, a quota informada.",
+        "formula": "Até 1 salário mínimo, inteiro; mais 60%, 40%, 20% e 10% do que passa de 1, 2, 3 e 4 salários mínimos.",
+        "base": "Valor bruto do benefício menor e global_config.minimum_wage."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "Não é base de cálculo."
+        },
+        "ats": {
+          "status": "negativa",
+          "regra": "Não é base de cálculo."
+        },
+        "sextaParte": {
+          "status": "negativa",
+          "regra": "Não é base de cálculo."
+        },
+        "decimoTerceiro": {
+          "status": "negativa",
+          "regra": "A quota já entra reduzida na base."
+        },
+        "tercoFerias": {
+          "status": "negativa",
+          "regra": "A quota já entra reduzida na base."
+        },
+        "irrf": {
+          "status": "negativa",
+          "regra": "A quota já entra reduzida na base."
+        },
+        "spprev": {
+          "status": "negativa",
+          "regra": "A quota já entra reduzida na base."
+        },
+        "cbpm": {
+          "status": "negativa",
+          "regra": "A quota já entra reduzida na base."
+        },
+        "teto": {
+          "status": "negativa",
+          "regra": "A quota já entra reduzida na base."
+        }
+      },
+      "incorporacao": {
+        "status": "negativa",
+        "regra": "Regra de redução, sem incorporação."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Não aplicável.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [],
+        "entregaAlvo": "Fase 4",
+        "testeAssociado": "tests/pmSpFase4Grupo2.test.ts",
+        "ato": "Emenda Constitucional nº 103/2019",
+        "dispositivo": "Art. 24, §§ 1º a 4º",
+        "url": "https://www2.camara.leg.br/legin/fed/emecon/2019/emendaconstitucional-103-12-novembro-2019-789412-publicacaooriginal-159409-pl.html",
+        "classificacaoDocx": [
+          "N"
+        ],
+        "classificacaoProjeto": [
+          "N",
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Família do militar da ativa, da reserva ou reformado",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": null,
+        "natureza": "assistencial, à parte",
+        "id": "AUXILIO_FUNERAL",
+        "familia": "AUXILIO_FUNERAL",
+        "descricao": "Auxílio-funeral"
+      },
+      "periodo": {
+        "vigenciaInicial": "2025-07-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2025-07-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "O auxílio da CBPM foi revogado.",
+        "dependencias": [],
+        "unidade": "R$ por evento",
+        "limites": "Fora do líquido. O segundo mês exige morte por lesão no exercício da função.",
+        "arredondamento": "Centavos do mês de remuneração.",
+        "fatoGerador": "Morte do militar.",
+        "elegibilidade": "Conforme o pedido e a apuração. O simulador não decide o direito.",
+        "formula": "1 mês de remuneração ou proventos; 2 meses se a morte veio de lesão em serviço.",
+        "base": "Parcelas fixas, representação e compensação orgânica, sem eventuais."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "Fica fora do holerite e do líquido."
+        },
+        "ats": {
+          "status": "negativa",
+          "regra": "Fica fora do holerite e do líquido."
+        },
+        "sextaParte": {
+          "status": "negativa",
+          "regra": "Fica fora do holerite e do líquido."
+        },
+        "decimoTerceiro": {
+          "status": "negativa",
+          "regra": "Fica fora do holerite e do líquido."
+        },
+        "tercoFerias": {
+          "status": "negativa",
+          "regra": "Fica fora do holerite e do líquido."
+        },
+        "irrf": {
+          "status": "negativa",
+          "regra": "Fica fora do holerite e do líquido."
+        },
+        "spprev": {
+          "status": "negativa",
+          "regra": "Fica fora do holerite e do líquido."
+        },
+        "cbpm": {
+          "status": "negativa",
+          "regra": "Fica fora do holerite e do líquido."
+        },
+        "teto": {
+          "status": "negativa",
+          "regra": "Fica fora do holerite e do líquido."
+        }
+      },
+      "incorporacao": {
+        "status": "negativa",
+        "regra": "Pago uma vez."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Não aplicável.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [],
+        "entregaAlvo": "Fase 4",
+        "testeAssociado": "tests/pmSpFase4Grupo2.test.ts",
+        "ato": "LC Estadual SP nº 1.013/2007",
+        "dispositivo": "Art. 6º (redação da LC nº 1.123/2010)",
+        "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2007/compilacao-lei.complementar-1013-06.07.2007.html",
+        "classificacaoDocx": [
+          "N"
+        ],
+        "classificacaoProjeto": [
+          "N",
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar ou família",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": null,
+        "natureza": "indenizatória, à parte",
+        "id": "INDENIZACAO_MORTE_INVALIDEZ",
+        "familia": "INDENIZACAO_MORTE_INVALIDEZ",
+        "descricao": "Indenização por morte ou invalidez"
+      },
+      "periodo": {
+        "vigenciaInicial": "2025-07-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2025-07-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "Desconta o seguro já pago pelo Estado.",
+        "dependencias": [],
+        "unidade": "R$ por evento",
+        "limites": "Fora do líquido. Só em serviço, no trajeto ou em razão da função.",
+        "arredondamento": "ROUND_HALF_UP em centavos.",
+        "fatoGerador": "Morte ou invalidez permanente reconhecida em apuração.",
+        "elegibilidade": "Conforme a apuração. O simulador não decide o direito.",
+        "formula": "R$ 200.000,00; na invalidez parcial, vezes o grau informado; menos o seguro recebido.",
+        "base": "Valor do Decreto nº 59.532/2013."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "Fica fora do holerite e do líquido."
+        },
+        "ats": {
+          "status": "negativa",
+          "regra": "Fica fora do holerite e do líquido."
+        },
+        "sextaParte": {
+          "status": "negativa",
+          "regra": "Fica fora do holerite e do líquido."
+        },
+        "decimoTerceiro": {
+          "status": "negativa",
+          "regra": "Fica fora do holerite e do líquido."
+        },
+        "tercoFerias": {
+          "status": "negativa",
+          "regra": "Fica fora do holerite e do líquido."
+        },
+        "irrf": {
+          "status": "negativa",
+          "regra": "Fica fora do holerite e do líquido."
+        },
+        "spprev": {
+          "status": "negativa",
+          "regra": "Fica fora do holerite e do líquido."
+        },
+        "cbpm": {
+          "status": "negativa",
+          "regra": "Fica fora do holerite e do líquido."
+        },
+        "teto": {
+          "status": "negativa",
+          "regra": "Fica fora do holerite e do líquido."
+        }
+      },
+      "incorporacao": {
+        "status": "negativa",
+        "regra": "Paga uma vez."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Não aplicável.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [],
+        "entregaAlvo": "Fase 4",
+        "testeAssociado": "tests/pmSpFase4Grupo2.test.ts",
+        "ato": "Lei Estadual SP nº 14.984/2013 e Decreto Estadual SP nº 59.532/2013",
+        "dispositivo": "Lei, arts. 1º e 2º; Decreto, art. 5º",
+        "url": "https://www.al.sp.gov.br/repositorio/legislacao/decreto/2013/decreto-59532-13.09.2013.html",
+        "classificacaoDocx": [
+          "N"
+        ],
+        "classificacaoProjeto": [
+          "N",
+          "P"
+        ]
+      }
+    },
+    {
+      "identificacao": {
+        "orgao": "PMESP",
+        "beneficiario": "Militar da ativa, da reserva ou reformado",
+        "regime": "Estatutário militar estadual SP",
+        "fontePagadora": "Estado de São Paulo",
+        "codigoOficial": "NC",
+        "codigoIndicativo": null,
+        "natureza": "assistencial, à parte",
+        "id": "SALARIO_FAMILIA",
+        "familia": "SALARIO_FAMILIA",
+        "descricao": "Salário-família"
+      },
+      "periodo": {
+        "vigenciaInicial": "2025-07-01",
+        "vigenciaFinal": null,
+        "efeitosFinanceirosInicio": "2025-07-01",
+        "efeitosFinanceirosFim": null,
+        "competenciaAquisicao": "mensal",
+        "competenciaReferencia": "mês da folha",
+        "competenciaPagamento": "mês da folha"
+      },
+      "calculo": {
+        "incompatibilidades": "Pensionista não recebe.",
+        "dependencias": [],
+        "unidade": "R$/filho",
+        "limites": "Fora do líquido. Remuneração até o limite do INSS: R$ 1.980,38 em 2026.",
+        "arredondamento": "Valor da cota em centavos.",
+        "fatoGerador": "Filho com menos de 14 anos ou inválido.",
+        "elegibilidade": "Remuneração do mês até o limite do INSS.",
+        "formula": "Cota × filhos: R$ 65,00 em 2025 e R$ 67,54 em 2026.",
+        "base": "Cota e limite do INSS no ano."
+      },
+      "incidencias": {
+        "retp": {
+          "status": "negativa",
+          "regra": "Fica fora do holerite e do líquido."
+        },
+        "ats": {
+          "status": "negativa",
+          "regra": "Fica fora do holerite e do líquido."
+        },
+        "sextaParte": {
+          "status": "negativa",
+          "regra": "Fica fora do holerite e do líquido."
+        },
+        "decimoTerceiro": {
+          "status": "negativa",
+          "regra": "Fica fora do holerite e do líquido."
+        },
+        "tercoFerias": {
+          "status": "negativa",
+          "regra": "Fica fora do holerite e do líquido."
+        },
+        "irrf": {
+          "status": "negativa",
+          "regra": "Fica fora do holerite e do líquido."
+        },
+        "spprev": {
+          "status": "negativa",
+          "regra": "Fica fora do holerite e do líquido."
+        },
+        "cbpm": {
+          "status": "negativa",
+          "regra": "Fica fora do holerite e do líquido."
+        },
+        "teto": {
+          "status": "negativa",
+          "regra": "Fica fora do holerite e do líquido."
+        }
+      },
+      "incorporacao": {
+        "status": "negativa",
+        "regra": "Não se incorpora."
+      },
+      "evidencia": {
+        "alcanceDecisaoJudicial": "Não aplicável.",
+        "situacaoCatalogo": "A conferir",
+        "catalogoNormativoIds": [],
+        "entregaAlvo": "Fase 4",
+        "testeAssociado": "tests/pmSpFase4Grupo2.test.ts",
+        "ato": "LC Estadual SP nº 1.013/2007 e Portaria Interministerial MPS/MF nº 13/2026",
+        "dispositivo": "LC, art. 4º",
+        "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2007/compilacao-lei.complementar-1013-06.07.2007.html",
+        "classificacaoDocx": [
+          "N"
+        ],
+        "classificacaoProjeto": [
+          "N",
           "P"
         ]
       }

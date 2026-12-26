@@ -224,6 +224,7 @@ export interface CourtConfig {
   commission?: CommissionConfig;
   rgps?: RgpsConfig;
   retirementTaxExemption?: import('./militaryInactive').RetirementTaxExemptionConfig;
+  minimumWage?: import('./militaryInactive').MinimumWageConfig;
   constitutionalCeilingReference?: ConstitutionalCeilingReference;
   constitutionalCeilingSubcap?: ConstitutionalCeilingSubcapConfig;
   remunerationModel?: RemunerationModelConfig;

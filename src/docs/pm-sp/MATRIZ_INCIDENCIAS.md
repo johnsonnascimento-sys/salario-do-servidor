@@ -53,6 +53,11 @@
 | `IRRF_MENSAL_2026` | Imposto de Renda Retido na Fonte (tabela e redutor 2026) | NC (ind.: 070.012) | 2026-01-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N] / [N] | Implementado |
 | `PENSAO_ALIMENTICIA` | Pensão alimentícia por percentual ou valor fixo | NC (ind.: 078.006) | 2025-07-01 → aberta | Não | Não | Não | Cond. | Cond. | Cond. | Não | Não | Não | Não | [P] / [N] | Implementado |
 | `ABATE_TETO_PMESP` | Abate-teto constitucional estadual (Executivo SP — desligado) | NC | 2025-07-01 → 2026-12-31 | Não | Não | Não | NC | NC | Cond. | Cond. | Cond. | Não | Não | [N][J] / [N][J][P] | A conferir |
+| `RESERVA_DESIGNADA` | Diária do militar da reserva designado | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Sim | Sim | Não | Não | NC | Não | [N] / [N][P] | A conferir |
+| `REDUTOR_ACUMULACAO_PENSAO` | Redutor da pensão de quem acumula benefícios | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N] / [N][P] | A conferir |
+| `AUXILIO_FUNERAL` | Auxílio-funeral | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N] / [N][P] | A conferir |
+| `INDENIZACAO_MORTE_INVALIDEZ` | Indenização por morte ou invalidez | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N] / [N][P] | A conferir |
+| `SALARIO_FAMILIA` | Salário-família | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Não | Não | Não | Não | Não | [N] / [N][P] | A conferir |
 | `RUBRICAS_AVULSAS_MILITARES` | Créditos e descontos avulsos militares (military.manualRubrics) | NC | 2025-07-01 → aberta | Não | Não | Não | Não | Não | Cond. | Cond. | Cond. | NC | NC | [P] / [C][P] | A conferir |
 
 ## 2. Incidências condicionais (dado decisório obrigatório)
@@ -146,5 +151,6 @@
 | `TERCO_FERIAS` | Teto | Confirmar regra de teto aplicada ao terço. |
 | `ABATE_TETO_PMESP` | 13º | Confirmar regra de teto aplicada ao 13º (Entrega 5). |
 | `ABATE_TETO_PMESP` | 1/3 férias | Confirmar regra de teto aplicada ao terço (Entrega 5). |
+| `RESERVA_DESIGNADA` | Teto | Norma ou holerite de militar designado. |
 | `RUBRICAS_AVULSAS_MILITARES` | Teto | Examinar natureza jurídica antes de concluir abate-teto com avulsas positivas. |
 | `RUBRICAS_AVULSAS_MILITARES` | Incorporação | Ato específico da rubrica avulsa. |

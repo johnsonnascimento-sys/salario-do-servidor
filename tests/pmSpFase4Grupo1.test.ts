@@ -161,7 +161,7 @@ test('valor informado: um só crédito, sem posto', async () => {
 
 test('busca e lançamentos acompanham a situação', () => {
     const ids = (military: Partial<MilitaryInputs>) => militaryEvents(rules, stateOf(military)).map(event => event.id);
-    assert.deepEqual(ids(reserve), ['decimo', 'representacao', 'pensao']);
+    assert.deepEqual(ids(reserve), ['decimo', 'representacao', 'reserva_designada', 'pensao']);
     assert.deepEqual(ids(quota()), ['decimo', 'pensao']);
     const labels = (military: Partial<MilitaryInputs>) => buildMilitarySearchIndex(config, stateOf(military)).map(entry => entry.label);
     assert.ok(labels(quota()).includes('Isenção de proventos e pensão'));

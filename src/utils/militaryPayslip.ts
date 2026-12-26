@@ -1,4 +1,5 @@
 import type { CalculatorState } from '../types';
+import type { MilitaryBenefitAccumulationMemory } from '../types/militaryInactive';
 import type { MilitaryExtraPay, MilitaryPayrollMemory, MilitaryPayrollRules, MilitaryThirteenthMemory, MilitaryVacationMemory } from '../types/militaryPayroll';
 import type { MilitaryInactiveMemory } from '../types/militaryInactive';
 import type { IncomeTaxCalculationMemory } from '../types/incomeTax';
@@ -158,6 +159,23 @@ const taxComparisonText = (tax?: IncomeTaxCalculationMemory) =>
         }).`
         : '';
 
+/** Outro benefício: redutor, limite único e o que ainda contribui fora deste holerite. */
+const accumulationItem = (accumulation?: MilitaryBenefitAccumulationMemory): MilitaryMemoryItem[] => {
+    if (!accumulation || accumulation.otherBenefit <= 0) return [];
+    const { reduction } = accumulation;
+    return [{
+        label: accumulation.label,
+        text: [
+            `Outro benefício de ${formatCurrency(accumulation.otherBenefit)}.`,
+            reduction && `Redutor sobre ${reduction.target === 'este' ? 'esta quota' : 'o outro benefício'}: de ${formatCurrency(reduction.before)} para ${formatCurrency(reduction.after)} (${reduction.bands.map(band => `${band.label}, ${formatCurrency(band.amount)}`).join('; ')}). Salário mínimo de ${formatCurrency(reduction.minimumWage)}.`,
+            `Limite sem previdência neste holerite: ${formatCurrency(accumulation.limitHere)}. No outro benefício, ainda contribuem ${formatCurrency(accumulation.otherContributionBase)}.`,
+        ].filter(Boolean).join(' '),
+        sources: [{ label: 'Norma', url: accumulation.source },
+            ...(reduction ? [{ label: 'Redutor', url: accumulation.reducerSource }] : []),
+            ...(accumulation.minimumWageSource ? [{ label: 'Salário mínimo', url: accumulation.minimumWageSource }] : [])],
+    }];
+};
+
 /** Memória de cálculo com as normas, para a tela de resultado e os arquivos exportados. */
 export function buildMilitaryMemoryItems(state: Partial<CalculatorState>): MilitaryMemoryItem[] {
     const memory = state.militaryMemory;
@@ -235,8 +253,9 @@ export function buildMilitaryMemoryItems(state: Partial<CalculatorState>): Milit
 
     return [
         ...(memory.pendingWarnings?.length ? [item('Líquido não definitivo', memory.pendingWarnings.join(' '))] : []),
-        ...(inactive ? [{ label: inactive.label, text: `${inactive.informed ? `${inactive.benefitLabel}: valor informado.` : 'Proventos pela tabela do posto e pelas parcelas informadas.'} A previdência incide sobre o que passa de ${formatCurrency(inactive.exemptLimit)}, teto do INSS, em ${formatCurrency(inactive.contributionTotal)}.`,
+        ...(inactive ? [{ label: inactive.label, text: `${inactive.informed ? `${inactive.benefitLabel}: valor informado.` : 'Proventos pela tabela do posto e pelas parcelas informadas.'} A previdência incide sobre o que passa de ${formatCurrency(inactive.accumulation?.limitHere ?? inactive.exemptLimit)}, ${inactive.accumulation?.limitPlacement === 'outro' ? 'o que sobra do teto do INSS depois do outro benefício' : 'teto do INSS'}, em ${formatCurrency(inactive.contributionTotal)}.`,
             sources: [{ label: 'Teto do INSS', url: inactive.exemptLimitSource }] }] : []),
+        ...accumulationItem(inactive?.accumulation),
         ...(inactive?.taxExemption ? [item('Isenção de proventos e pensão', `${inactive.taxExemption.kind === 'doenca' ? 'Doença grave ou acidente em serviço' : 'Parcela isenta por idade'}: ${formatCurrency(inactive.taxExemption.amount)} fora da base do IRRF do mês.`, inactive.taxExemption.source)] : []),
         ...(padraoDisplay?.note ? [item(`${padraoDisplay.label}${padraoDisplay.standardCode ? ` (${padraoDisplay.standardCode})` : ''}`, padraoDisplay.note)] : []),
         ...(proLabore ? [item(proLabore.label, `${proLabore.functionLabel}, ${formatRate(proLabore.rate)} do padrão.${proLabore.pensionPremise ? ` ${proLabore.pensionPremise}` : ''}`, proLabore.source)] : []),
@@ -265,6 +284,11 @@ export function buildMilitaryMemoryItems(state: Partial<CalculatorState>): Milit
         ...(tax ? [item(MILITARY_INCOME_TAX_LABEL, `Base de ${formatCurrency(tax.baseCalculo)}, alíquota de ${formatRate(tax.aliquotaFaixa)}, redutor de ${formatCurrency(tax.redutorValor)}.${taxComparison}${dejemImpactText}`)] : []),
         ...separateTaxItem(MILITARY_THIRTEENTH_TAX_LABEL, state.incomeTaxMemory?.thirteenth),
         ...separateTaxItem(MILITARY_VACATION_TAX_LABEL, state.incomeTaxMemory?.vacation),
+        ...(memory.standaloneBenefits?.items ?? []).map(({ label, amount, text, sources }): MilitaryMemoryItem => ({
+            label: `${label} (fora do líquido)`,
+            text: `${amount === undefined ? '' : `${formatCurrency(amount)}. `}${text}`,
+            sources: sources.map(entry => ({ label: entry.label, url: entry.source })),
+        })),
     ];
 }
 

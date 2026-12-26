@@ -1,6 +1,6 @@
 # Plano: resolver as pendências da calculadora da PMESP
 
-25/12/2026. **Situação:** aprovado em 25/12/2026. Fases 0 e 1 concluídas no que não depende do usuário. Fase 2 publicada, com a migração aplicada em produção. Fase 3, grupo 1 (substituição, ajuda de custo e licença-prêmio em dinheiro), publicada, com a migração aplicada em produção. Fase 3, grupo 2 (jeton, abono de permanência, viagem internacional, margem consignável e aviso de promoção a Cabo), publicada, com a migração aplicada em produção. Fase 4, grupo 1 (reserva, reforma e pensão), publicada, com a migração aplicada em produção. Fase 4, grupo 2 (reserva designada, acumulação e benefícios avulsos), a fazer.
+25/12/2026. **Situação:** aprovado em 25/12/2026. Fases 0 e 1 concluídas no que não depende do usuário. Fase 2 publicada, com a migração aplicada em produção. Fase 3, grupo 1 (substituição, ajuda de custo e licença-prêmio em dinheiro), publicada, com a migração aplicada em produção. Fase 3, grupo 2 (jeton, abono de permanência, viagem internacional, margem consignável e aviso de promoção a Cabo), publicada, com a migração aplicada em produção. Fase 4, grupo 1 (reserva, reforma e pensão), publicada, com a migração aplicada em produção. Fase 4, grupo 2 (reserva designada, acumulação e benefícios à parte), implementada; a migração aguarda autorização.
 
 | Item | Situação em 25/12/2026 |
 | --- | --- |
@@ -120,11 +120,11 @@ Cada uma com módulo, cartão, regra em `power_config`, incidências, memória e
 
 ## Fase 4 · Reserva, reforma e pensão
 
-1. **Situação funcional** em Dados básicos: ativa, reserva, reforma, reserva designada ou pensionista. Holerite salvo sem o campo é ativa. A escolha oculta as verbas incompatíveis, e o motor também as recusa.
+1. **Situação funcional** em Dados básicos: ativa, reserva, reforma ou pensionista. A reserva designada é um crédito eventual de quem está na reserva. Holerite salvo sem o campo é ativa. A escolha oculta as verbas incompatíveis, e o motor também as recusa.
 2. **Proventos:** parcelas mantidas conforme declaração da pessoa. Insalubridade em n/60 (LC 432/1985, art. 6º). O simulador não decide direito à reserva.
 3. **Descontos:** SPPREV de 11% sobre o que passa do teto do RGPS (LC 1.013/2007, art. 8º). CBPM de 2% para inativos e 1% para pensionistas.
 4. **Imposto:** isenção a partir de 65 anos e por moléstia grave, só sobre proventos e pensão, com valores em `global_config`.
-5. **Reserva designada:** proventos mais abono de um padrão e a contribuição previdenciária.
+5. **Reserva designada:** proventos mais diária em UBV. O abono de um padrão, previsto antes neste plano, foi trocado pela diária (Lei 17.293/2020; Decreto 69.059/2024).
 6. **Pensão:** parte da quota concedida. Redutor de acumulação da EC 103/2019, art. 24, só quando a pessoa confirmar o caso.
 7. **13º** de inativos e pensionistas (LC 644/1989, art. 7º).
 8. **Benefícios:** auxílio-funeral, indenização por morte ou invalidez e salário-família como cálculo avulso, fora do líquido. Auxílio-reclusão fica sem cálculo automático, porque o critério de renda não está confirmado.

@@ -3,6 +3,7 @@ import type { MilitaryHazardDegree, MilitaryPayrollMemory, MilitaryPayrollRules 
 import { centsToCurrency, divDecimal, mulDecimal, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
 import type { IAgencyCalculationParams } from '../types';
 import { getPeriodData, resolveSecondaryGratificationForParams } from './baseCalculations';
+import { effectiveBenefitCents } from './militaryAccumulation';
 import { calculateMilitaryRepresentations, type RepresentationCalculationResult } from './militaryRepresentation';
 import { hazardShareCents, inactiveStatusOf, isBenefitInformed } from './militaryInactive';
 import { requireRule } from './militaryRules';
@@ -92,7 +93,7 @@ export function calculateMilitaryFixedRemuneration(
     const status = inactiveStatusOf(rules, params.militaryInactive);
     if (status && isBenefitInformed(status, params.militaryInactive)) {
         // Valor único já concedido: não se recompõe padrão, RETP nem tempo de serviço.
-        const amountCents = roundHalfUpToCents(Number(params.militaryInactive?.benefitAmount) || 0);
+        const amountCents = effectiveBenefitCents(params, rules, config, competence);
         const { model } = resolveSecondaryGratificationForParams(params, 0, config);
         return {
             informedLabel: status.benefit_label,

@@ -35,7 +35,8 @@ import type {
     MilitaryTravelDailyInput,
     MilitaryVacationInput,
 } from '../../../types/militaryPayroll';
-import type { MilitaryInactiveInputs } from '../../../types/militaryInactive';
+import type { MilitaryInactiveInputs, MilitaryReserveDesignationInput } from '../../../types/militaryInactive';
+import type { MilitaryStandaloneBenefitsInput } from '../../../types/militaryStandaloneBenefits';
 /**
  * Interface de Parametros de Calculo da Agencia
  *
@@ -52,6 +53,8 @@ export interface IAgencyCalculationParams extends ICalculationParams {
     nightShiftEntries?: NightShiftEntry[];
     /** Folha de militar estadual; ausente usa o padrão da regra. */
     militaryInactive?: MilitaryInactiveInputs;
+    militaryReserveDesignation?: MilitaryReserveDesignationInput;
+    militaryStandaloneBenefits?: MilitaryStandaloneBenefitsInput;
     militaryHazardPay?: boolean;
     militaryHazardDegree?: MilitaryHazardDegree;
     militaryMedicalAssistance?: boolean;

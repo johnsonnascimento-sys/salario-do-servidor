@@ -11,18 +11,19 @@ import { calculateMilitaryLeaveCash } from './militaryLeaveCash';
 import { calculateMilitaryPermanence, PERMANENCE_KEY } from './militaryPermanence';
 import { calculateMilitaryRelocation } from './militaryRelocation';
 import { composeMilitaryMonth } from './militaryMonthComposition';
+import { calculateReserveDesignation } from './militaryReserveDesignation';
 import { calculateMilitarySessionFee } from './militarySessionFee';
 import { calculateMilitarySubstitution } from './militarySubstitution';
 
 /** Códigos das parcelas; as indenizatórias só entram na base da pensão alimentícia por escolha. */
 export const ACTIVE_CREDIT_CODE = {
     substitution: 'substituicao', relocation: 'ajuda_custo', sessionFee: 'jeton', permanence: PERMANENCE_KEY,
-    internationalTravel: 'viagem_internacional', leaveCash: 'licenca_premio',
+    internationalTravel: 'viagem_internacional', leaveCash: 'licenca_premio', designation: 'reserva_designada',
 } as const;
 export const INDEMNITY_CREDIT_CODES = [ACTIVE_CREDIT_CODE.relocation, ACTIVE_CREDIT_CODE.internationalTravel, ACTIVE_CREDIT_CODE.leaveCash];
 const CEILING_CODE = {
     substitution: 'substituicao', relocation: 'ajudaCusto', sessionFee: 'jeton', permanence: 'abonoPermanencia',
-    internationalTravel: 'viagemInternacional', leaveCash: 'licencaPremioPecunia',
+    internationalTravel: 'viagemInternacional', leaveCash: 'licencaPremioPecunia', designation: 'reservaDesignada',
 } as const;
 
 export interface MilitaryActiveCredits {
@@ -37,7 +38,7 @@ export interface MilitaryActiveCredits {
     memory?: MilitaryActiveCreditsMemory;
 }
 
-/** Verbas da ativa da Fase 3, com as bases de cada uma. */
+/** Verbas da ativa e diária da reserva designada, com as bases de cada uma. */
 export function calculateMilitaryActiveCredits({ params, rules, config, competence, fixed, organicCents, medicalOn, pensionBaseCents, pensionRate }: {
     params: IAgencyCalculationParams;
     rules: MilitaryPayrollRules;
@@ -64,6 +65,7 @@ export function calculateMilitaryActiveCredits({ params, rules, config, competen
         leaveCash: calculateMilitaryLeaveCash(params.militaryLeaveCash, rules, competence,
             sumClosedCents([fixed.grossCents, month.incorporatedCents, month.representationCents, organicCents]),
             roundHalfUpToCents(permanence?.amount ?? 0)),
+        designation: calculateReserveDesignation(params, rules, competence),
     };
     const entries = (Object.entries(memory) as [keyof typeof CEILING_CODE, MilitaryActiveCreditMemory | undefined][])
         .flatMap(([key, item]) => item ? [{ key, item }] : []);

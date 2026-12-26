@@ -6,6 +6,7 @@ import type { MilitaryPayrollRules, MilitaryRepresentationEntryInput } from '../
 import { resolveMonth } from '../../../config/monthlyRule';
 import { centsToCurrency, divDecimal, mulDecimal, roundHalfUpToCents } from '../decimalPrecision';
 import type { IAgencyCalculationParams } from '../types';
+import { describeAccumulation, resolveBenefitAccumulation, type BenefitAccumulationPlan } from './militaryAccumulation';
 import { requireRule } from './militaryRules';
 
 type StatusInputs = Pick<MilitaryInactiveInputs, 'functionalStatus' | 'benefitMode'>;
@@ -70,6 +71,7 @@ export interface MilitaryInactivePlan {
     pensionSource: string;
     medicalRate?: number;
     medicalSource?: string;
+    accumulation?: BenefitAccumulationPlan;
     /** Base da contribuição: só o que passa do teto do RGPS. */
     excessOf: (cents: number) => number;
     /** Parte isenta de um pagamento de proventos ou pensão. */
@@ -113,6 +115,9 @@ export function resolveMilitaryInactive(
         throw new Error(`${rules.hazard_pay.label}: informe de 0 a ${rule.hazard_full_months} meses.`);
     }
 
+    const accumulation = resolveBenefitAccumulation(params, rules, config, competence, limitCents, informed);
+    const limitHereCents = accumulation?.limitHereCents ?? limitCents;
+
     const senior = inputs.taxExemptSenior ? resolveMonth(config.retirementTaxExemption?.versions, competence) : undefined;
     if (inputs.taxExemptSenior && !senior) throw new Error('Imposto de Renda: a parcela isenta por idade não está cadastrada para esta competência.');
     const seniorCents = senior ? roundHalfUpToCents(senior.monthly_amount) : 0;
@@ -127,15 +132,17 @@ export function resolveMilitaryInactive(
             ...(inputs.taxExemptIllness ? { taxExemption: { kind: 'doenca' as const, amount: 0, source: illnessSource } }
                 : senior ? { taxExemption: { kind: 'idade' as const, amount: 0, source: senior.source } } : {}),
         },
+        ...(accumulation ? { accumulation } : {}),
         pensionRate: rule.pension_rate,
         pensionSource: rule.source,
         ...(status.medical_rate !== undefined ? { medicalRate: status.medical_rate, medicalSource: status.medical_source } : {}),
-        excessOf: cents => Math.max(0, cents - limitCents),
+        excessOf: cents => Math.max(0, cents - limitHereCents),
         exemptOf: cents => inputs.taxExemptIllness ? Math.max(0, cents) : Math.min(Math.max(0, cents), seniorCents),
         pending: [
             ...(rule.pending ? [rule.pending] : []),
             ...(usesHazard && months === undefined ? [`${rules.hazard_pay.label}: informe quantos dos ${rule.hazard_full_months} meses anteriores tiveram o adicional. Sem isso, ele entrou inteiro.`] : []),
             ...(inputs.taxExemptIllness && status.illness_note ? [status.illness_note] : []),
+            ...(accumulation?.pending ?? []),
         ],
     };
 }
@@ -151,5 +158,6 @@ export function hazardShareCents(cents: number, params: IAgencyCalculationParams
 export const describeInactive = (plan: MilitaryInactivePlan, contributionCents: number, exemptCents: number): MilitaryInactiveMemory => ({
     ...plan.memory,
     contributionTotal: centsToCurrency(contributionCents),
+    ...(plan.accumulation ? { accumulation: describeAccumulation(plan.accumulation, contributionCents) } : {}),
     ...(plan.memory.taxExemption ? { taxExemption: { ...plan.memory.taxExemption, amount: centsToCurrency(exemptCents) } } : {}),
 });

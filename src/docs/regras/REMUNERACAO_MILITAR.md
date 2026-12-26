@@ -159,7 +159,31 @@ Situação em **Dados básicos** (`military.functionalStatus`, regra `inactive`,
 - **IRRF:** parcela mensal a partir de 65 anos (`global_config.retirement_tax_exemption`) ou isenção total por doença grave, no mês e no 13º, só sobre proventos e pensão (Lei nº 7.713/1988, art. 6º, XIV, XV e XXI). Na reserva, a doença grave sai com aviso, porque o inciso XIV fala em reforma.
 - **13º:** supõe a mesma situação o ano inteiro (LC nº 644/1989, art. 7º).
 - **Verbas da ativa:** a tela as esconde, o adaptador não as envia e o motor recusa. O que foi preenchido continua salvo e volta ao escolher Ativa.
-- **Fora do cálculo:** rateio e valor inicial da pensão, limite único e redutor de quem acumula benefícios, reserva designada e benefícios avulsos.
+- **Fora do cálculo:** rateio e valor inicial da pensão, mais de dois benefícios acumulados e auxílio-reclusão.
+
+### Acumulação de benefícios
+
+Cartão em Dados básicos (`accumulation`, regra `benefit_accumulation`, `militaryAccumulation.ts`). Atende dois benefícios.
+
+- **Limite único:** o teto do RGPS vale uma vez para a soma (LC nº 1.013/2007, art. 8º, parágrafo único; Decreto nº 52.860/2008). A norma não diz em qual holerite. O padrão usa primeiro neste; a pessoa pode mudar, e a folha avisa. O cartão mostra a base que ainda contribui no outro.
+- **Redutor:** só na pensão e só quando a pessoa marca (EC nº 103/2019, art. 24). O maior benefício fica inteiro. Do menor, fica a parte até 1 salário mínimo, mais 60%, 40%, 20% e 10% por faixa. Se a quota for a maior, ou igual, ela não muda. Vale também no 13º.
+- **Salário mínimo:** `global_config.minimum_wage`. Sem valor para o ano, o redutor é recusado com mensagem.
+
+### Reserva designada
+
+Crédito eventual, só para quem está na reserva (`reserveDesignation`, regra `reserve_designation`, `militaryReserveDesignation.ts`).
+
+- **Diária:** UBV × 4,0 para oficiais ou 2,5 para praças, por dia de 8 horas (Decreto nº 69.059/2024, art. 7º e Anexo II). A Lei nº 17.293/2020 trocou o antigo abono de um padrão por essa diária.
+- **Férias:** 1/3 sobre 20 diárias, com imposto à parte, depois de 12 meses.
+- **Incidências:** IRRF do mês, com aviso, fora das isenções de proventos. Sem previdência (LC nº 1.013/2007, art. 8º, trata só dos proventos), CBPM (Lei nº 452/1974, art. 31, § 3º) e 13º (Decreto, art. 7º, § 4º). Teto a conferir.
+
+### Benefícios à parte
+
+Cartão em Benefícios, oculto para pensionista (`standaloneBenefits`, regra `standalone_benefits`, `militaryStandaloneBenefits.ts`). **Nunca entram no líquido.** Aparecem na memória e nas exportações como "fora do líquido".
+
+- **Auxílio-funeral:** 1 mês, ou 2 se a morte veio de lesão em serviço (LC nº 1.013/2007, art. 6º).
+- **Indenização:** R$ 200.000,00 por morte ou invalidez total em serviço; na parcial, o grau informado; menos o seguro recebido (Lei nº 14.984/2013; Decreto nº 59.532/2013, art. 5º).
+- **Salário-família:** cota e limite do INSS, por filho com menos de 14 anos ou inválido (LC nº 1.013/2007, art. 4º). Ano sem valor cadastrado mostra aviso, sem supor zero.
 
 ## Ressalvas do líquido
 
