@@ -1,3 +1,8 @@
+## Busca da página inicial: siglas da PMESP — 26/12/2026
+
+- **Agora:** as siglas dos postos e graduações (Sd PM, Al Sd PM, Cb PM, Sgt PM, Ten Cel PM etc.) também encontram a PMESP.
+- **Não muda:** nenhum cálculo.
+
 ## Busca da página inicial: postos e graduações da PMESP — 26/12/2026
 
 - **Antes:** buscar um cargo da PM (soldado, cabo, sargento etc.) não encontrava nenhum órgão.

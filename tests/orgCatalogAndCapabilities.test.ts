@@ -624,6 +624,13 @@ test('busca inicial encontra cargos no singular e plural, combinações cargo+ó
   assert.deepEqual(getMatchedCareerAliases(pmespItem, 'cabo'), ['Cabo']);
   assert.deepEqual(getMatchedCareerAliases(pmespItem, 'PMESP'), []);
 
+  // Siglas da corporação
+  for (const query of ['sd pm', 'al sd pm', 'cb pm', 'sgt', '2º sgt pm', 'subten', 'al of pm', 'cad pm', 'asp of', 'ten pm', 'cap pm', 'maj pm', 'ten cel', 'ten-cel pm', 'cel pm', 'cmt g']) {
+    assert.ok(readySlugsFor(query).includes('pmesp'), `Esperava pmesp em disponíveis para "${query}"`);
+  }
+  assert.deepEqual(getMatchedCareerAliases(pmespItem, 'al sd pm'), ['Al Sd PM']);
+  assert.deepEqual(getMatchedCareerAliases(pmespItem, 'ten cel'), ['Ten Cel PM']);
+
   // Combinações cargo + órgão
   assert.deepEqual(allSlugsFor('analista jmu'), ['pju']);
   assert.deepEqual(allSlugsFor('técnico trf-6'), ['pju']);
