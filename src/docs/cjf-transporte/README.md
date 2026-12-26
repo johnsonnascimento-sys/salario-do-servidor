@@ -54,6 +54,8 @@ Os cenários integrais reutilizam a fixture de novembro de 2026 como base sinté
 
 O modo avulso também foi conferido com uma data em dezembro de 2025 e outra em janeiro de 2026, na folha de fevereiro de 2026, totalizando R$ 234,03. A folha de janeiro de 2025 permanece com serviço de dezembro de 2024 indisponível na configuração histórica atual.
 
+O fallback foi removido do código depois da migração. Desde 26/12/2026, o teste confere a regra migrada com uma conta independente e com os valores gravados em `rehearsal.json`, que não é mais regerado.
+
 ## Pendências de revisão administrativa e histórico
 
 A migração foi aplicada e conferida em produção em 07/12/2026 com a pré-imagem integralmente preservada, e a homologação autenticada do Admin e o cadastro/atualização das fichas do CJF em `/admin/normas` foram concluídos na mesma data. Permanecem pendentes apenas a confirmação documental externa da autorização da Corregedoria Nacional de Justiça prevista no parágrafo único do art. 3º da Portaria CJF nº 43/2025 e a eventual comparação com um snapshot histórico de produção anterior às cinco ondas. A pré-imagem desta proposta documenta o estado do CJF antes da inclusão de `transport_indemnity`.
