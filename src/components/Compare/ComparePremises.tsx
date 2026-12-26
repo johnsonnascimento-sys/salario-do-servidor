@@ -39,17 +39,16 @@ export const ComparePremises: React.FC<ComparePremisesProps> = ({ premises, vige
           value={premises.regimePrev}
           onChange={(e) => onChange({ regimePrev: e.target.value as ComparisonPremises['regimePrev'] })}
         >
-          <option value="antigo">RPPS sobre toda a base (sem limite do teto do RGPS)</option>
-          <option value="rpc">RPC: PSS limitado ao teto do RGPS, sem Funpresp</option>
+          <option value="antigo">Contribuição sem o limite do teto do INSS</option>
+          <option value="rpc">Contribuição limitada ao teto do INSS</option>
         </select>
-        {military && (
-          <span className="mt-1 block text-caption font-normal text-neutral-600 dark:text-neutral-400">
-            Não muda {militaryOrgs.join(', ')}: a previdência militar tem alíquota única, sem limite do teto.
-          </span>
-        )}
+        <span className="mt-1 block text-caption font-normal text-neutral-600 dark:text-neutral-400">
+          {hasFederal && 'Em regra, o limite vale para quem ingressou depois da criação da previdência complementar, que não é descontada aqui. '}
+          {military && `Não se aplica à previdência militar (${militaryOrgs.join(', ')}), que tem alíquota única.`}
+        </span>
       </label>
       <label className={LABEL}>
-        Dependentes para o IR
+        Dependentes para o Imposto de Renda
         <input
           type="number"
           min={0}

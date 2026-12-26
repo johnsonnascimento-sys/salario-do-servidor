@@ -1,3 +1,10 @@
+## Comparador de cargos: nomes por extenso e PJU só pela regra geral — 26/12/2026
+
+- **Nomes por extenso:** órgãos, cargos, classes, funções, gratificações e descontos. A sigla do contracheque fica entre parênteses, como em “Regime Especial de Trabalho Policial (RETP)”.
+- **PJU:** só a regra geral aparece na lista, porque as normas próprias de cada tribunal não são comparadas. Link antigo com JMU ou CJF abre na regra geral.
+- **Previdência:** o campo de regime usa termos simples e explica quem costuma ter o limite do teto do INSS.
+- **Não muda:** nenhum cálculo.
+
 ## Comparador de cargos: carreiras diferentes, como PJU e PMESP — 26/12/2026
 
 - **Tabela que fecha:** a PMESP mostra insalubridade, quinquênios, sexta-parte, pro labore e CBPM. Antes, parte desses valores entrava no total sem aparecer.

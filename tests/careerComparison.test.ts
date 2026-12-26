@@ -7,6 +7,9 @@ import {
   type ComparisonFigures, type ComparisonSelection,
 } from '../src/services/compare/careerComparison';
 import { buildComparisonUrl, parseComparisonUrl } from '../src/services/compare/comparisonUrl';
+import { functionLabel, spellOut } from '../src/services/compare/comparisonLabels';
+import { listComparableOrgs, resolveComparableSlug } from '../src/services/compare/comparisonOrgs';
+import { FALLBACK_PUBLIC_ORG_CATALOG } from '../src/services/config/orgCatalogService';
 import { militaryEffectiveConfig } from './fixtures/militaryConfig';
 
 const cents = (value: number) => Math.round(value * 100);
@@ -49,8 +52,8 @@ const premises = { regimePrev: 'antigo' as const, dependentes: 0 };
 // Seleção inexistente no órgão cai na primeira opção válida.
 const { options, selection } = resolveComparisonSelection(config, { cargo: 'x', padrao: 'Z9', funcao: 'cj9' }, today);
 assert.deepEqual(selection, { cargo: 'analista', padrao: 'A1', funcao: options.noFunctionCode });
-assert.deepEqual(options.padroes, [{ value: 'A1', label: 'A1', amount: 10000 }, { value: 'C13', label: 'C13', amount: 15000 }]);
-assert.deepEqual(options.funcoes, [{ value: 'fc1', label: 'FC1', amount: 1000 }]);
+assert.deepEqual(options.padroes, [{ value: 'A1', label: 'Classe A, padrão 1', amount: 10000 }, { value: 'C13', label: 'Classe C, padrão 13', amount: 15000 }]);
+assert.deepEqual(options.funcoes, [{ value: 'fc1', label: 'Função comissionada 1 (FC1)', amount: 1000 }]);
 assert.equal(options.military, undefined);
 
 const analista = await calculateComparison('exemplo', config, selection, premises, today);
@@ -104,7 +107,7 @@ assert.deepEqual(pmDefault.options.padroes.map((item) => item.value),
   ['Subtenente', '1º Sargento', '2º Sargento', '3º Sargento', 'Cabo', 'Soldado', 'Aluno-Soldado']);
 assert.deepEqual(pmDefault.options.military?.hazardDegrees.map((item) => item.value), ['none', 'minimo', 'medio', 'maximo']);
 assert.deepEqual(pmDefault.options.funcoes, []);
-assert.ok(resolveComparisonSelection(pm, { cargo: 'praca_especial' }, pmToday).options.padroes.some((item) => item.label === 'Cadete 1º CFO'));
+assert.ok(resolveComparisonSelection(pm, { cargo: 'praca_especial' }, pmToday).options.padroes.some((item) => item.label === 'Cadete do 1º ano do Curso de Formação de Oficiais'));
 
 for (const { value: cargo } of pmDefault.options.cargos) {
   const { options: rankOptions } = resolveComparisonSelection(pm, { cargo }, pmToday);
@@ -151,10 +154,33 @@ const urlColumns = [
   { orgSlug: 'pmesp', wanted: { ...cabo, servicePeriods: 3 } },
 ];
 const urlPremises = { regimePrev: 'rpc' as const, dependentes: 2, vigencia: '2027-07-01' };
-const parsed = parseComparisonUrl(new URLSearchParams(buildComparisonUrl(urlColumns, urlPremises).toString()), ['exemplo', 'pmesp'], 3);
+const parsed = parseComparisonUrl(new URLSearchParams(buildComparisonUrl(urlColumns, urlPremises).toString()), (slug) => slug, 3);
 assert.deepEqual(parsed.premises, urlPremises);
 assert.deepEqual(JSON.parse(JSON.stringify(parsed.columns)), urlColumns);
-const invalid = parseComparisonUrl(new URLSearchParams('orgao1=outro&orgao2=pmesp&quinquenios2=-1&insalubridade2=x&dependentes=abc&vigencia=hoje'), ['pmesp'], 3);
+const invalid = parseComparisonUrl(new URLSearchParams('orgao1=outro&orgao2=pmesp&quinquenios2=-1&insalubridade2=x&dependentes=abc&vigencia=hoje'), (slug) => (slug === 'pmesp' ? slug : undefined), 3);
 assert.deepEqual(JSON.parse(JSON.stringify(invalid)), { columns: [{ orgSlug: 'pmesp', wanted: {} }], premises: { regimePrev: 'antigo', dependentes: 0 } });
+
+// Sigla só entre parênteses, depois do nome por extenso.
+const assertSpelledOut = (label: string) =>
+  assert.doesNotMatch(label.replace(/\([A-Z]+\d*\)$/, ''), /\b[A-Z]{2,}\d*\b/, `sigla sem explicação: ${label}`);
+for (const { value: cargo, label } of pmDefault.options.cargos) {
+  const { options: labels } = resolveComparisonSelection(pm, { cargo }, pmToday);
+  [label, ...labels.padroes.map((item) => item.label), ...labels.funcoes.map((item) => item.label)].forEach(assertSpelledOut);
+}
+[...Object.values(caboFigures.labels), ...Object.values(analista.labels), spellOut('GAJ'), spellOut('GAMPU'), spellOut('Técnico do MPU'),
+  ...['fc1', 'cj4', 'cc7', 'cne'].map(functionLabel)].forEach((label) => assertSpelledOut(label ?? ''));
+
+// O PJU aparece só pela regra geral; links com tribunal do grupo abrem nela.
+const comparable = listComparableOrgs(FALLBACK_PUBLIC_ORG_CATALOG);
+comparable.forEach((org) => assertSpelledOut(org.name));
+assert.ok(comparable.some((org) => org.slug === 'pju-geral' && org.generalRule));
+assert.ok(comparable.some((org) => org.name === 'Ministério Público da União' && !org.generalRule));
+assert.ok(!comparable.some((org) => ['jmu', 'cjf'].includes(org.slug)));
+assert.equal(resolveComparableSlug('jmu', FALLBACK_PUBLIC_ORG_CATALOG), 'pju-geral');
+assert.equal(resolveComparableSlug('mpu', FALLBACK_PUBLIC_ORG_CATALOG), 'mpu');
+assert.equal(resolveComparableSlug('stf', FALLBACK_PUBLIC_ORG_CATALOG), undefined);
+assert.equal(resolveComparableSlug('', FALLBACK_PUBLIC_ORG_CATALOG), undefined);
+// Sem a regra geral disponível, os órgãos do grupo continuam na lista.
+assert.ok(listComparableOrgs(FALLBACK_PUBLIC_ORG_CATALOG.filter((item) => item.org_slug !== 'pju-geral')).some((org) => org.slug === 'jmu'));
 
 console.log('careerComparison tests passed');

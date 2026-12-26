@@ -11,13 +11,13 @@ const HAZARD_DEGREES: MilitaryHazardDegree[] = ['none', 'minimo', 'medio', 'maxi
 const wholeNumber = (raw: string | null) => (raw && /^\d{1,3}$/.test(raw) ? Number(raw) : undefined);
 
 /** Lê a comparação do endereço. Cargo, padrão e função são conferidos depois, com a configuração do órgão. */
-export function parseComparisonUrl(params: URLSearchParams, orgSlugs: string[], maxColumns: number): {
+export function parseComparisonUrl(params: URLSearchParams, resolveOrg: (slug: string) => string | undefined, maxColumns: number): {
   columns: ComparisonUrlColumn[];
   premises: ComparisonPremises;
 } {
   const columns = Array.from({ length: maxColumns }, (_, index) => index + 1).flatMap((n) => {
-    const orgSlug = params.get(`orgao${n}`);
-    if (!orgSlug || !orgSlugs.includes(orgSlug)) return [];
+    const orgSlug = resolveOrg(params.get(`orgao${n}`) ?? '');
+    if (!orgSlug) return [];
     const hazardDegree = HAZARD_DEGREES.find((degree) => degree === params.get(`insalubridade${n}`));
     return [{
       orgSlug,

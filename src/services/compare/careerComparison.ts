@@ -14,6 +14,7 @@ import { AgencyCalculationEngine } from '../agency/engine/AgencyCalculationEngin
 import { getPeriodData } from '../agency/engine/modules/baseCalculations';
 import { brazilianDate } from '../../components/Content/formatters';
 import { buildExampleCalculatorState } from '../../components/Content/liveExampleState';
+import { functionLabel, spellOut, standardLabel } from './comparisonLabels';
 
 export interface ComparisonSelection {
   cargo: string;
@@ -145,12 +146,12 @@ function resolveMilitarySelection(
 
   return {
     options: {
-      cargos: groups.map((item) => ({ value: item.cargo, label: item.label })),
+      cargos: groups.map((item) => ({ value: item.cargo, label: spellOut(item.label) })),
       padroes: ranks.map(([value, amount]) => ({
-        value, amount, label: resolveMilitaryRankPresentation(config, value, competence).label,
+        value, amount, label: spellOut(resolveMilitaryRankPresentation(config, value, competence).label),
       })),
       funcoes: funcoes.map((item) => ({
-        value: item.code, label: item.label, amount: Math.round(salary * item.rate * 100) / 100,
+        value: item.code, label: spellOut(item.label), amount: Math.round(salary * item.rate * 100) / 100,
       })),
       noFunctionCode,
       noFunctionLabel: config.careerCatalog?.noFunctionLabel ?? 'Sem função',
@@ -180,16 +181,16 @@ export function resolveComparisonSelection(
   const cargoKeys = Object.keys(tables.salario);
   const cargo = wanted.cargo && cargoKeys.includes(wanted.cargo) ? wanted.cargo : cargoKeys[0] ?? '';
   const padroes = Object.entries(tables.salario[cargo] ?? {})
-    .map(([value, amount]) => ({ value, label: value, amount: Number(amount) }));
+    .map(([value, amount]) => ({ value, label: standardLabel(value), amount: Number(amount) }));
   const funcoes = Object.entries(tables.funcoes)
-    .map(([value, amount]) => ({ value, label: value.toUpperCase(), amount: Number(amount) }));
+    .map(([value, amount]) => ({ value, label: functionLabel(value), amount: Number(amount) }));
   const noFunctionCode = config.careerCatalog?.noFunctionCode ?? '0';
 
   return {
     options: {
       cargos: cargoKeys.map((value) => ({
         value,
-        label: config.careerCatalog?.cargoLabels?.[value] ?? value.toUpperCase(),
+        label: spellOut(config.careerCatalog?.cargoLabels?.[value] ?? value.toUpperCase()),
       })),
       padroes,
       funcoes,
@@ -280,9 +281,9 @@ export async function calculateComparison(
     liquidoSemAlimentacao: roundCents(liquido - (credits.alimentacao ?? 0)),
     labels: {
       vencimento: breakdown.remunerationModel?.baseLabel,
-      gratificacao: breakdown.remunerationModel?.gratificationLabel,
-      previdencia: rules?.pension.label ?? 'PSS',
-      ...(rules ? { funcao: rules.pro_labore?.label, assistenciaMedica: rules.medical_assistance.label } : {}),
+      gratificacao: spellOut(breakdown.remunerationModel?.gratificationLabel ?? ''),
+      previdencia: spellOut(rules?.pension.label ?? 'PSS'),
+      ...(rules ? { funcao: rules.pro_labore?.label, assistenciaMedica: spellOut(rules.medical_assistance.label) } : {}),
     },
   };
 }
