@@ -186,7 +186,10 @@ export const LiveCareerTableBlock: React.FC<LiveCareerTableBlockProps> = ({
   }
 
   const cargoLabels = config.career_catalog?.cargo_labels ?? {};
+  const isMilitary = Boolean(config.military_payroll_rules);
   const entries = Object.entries(salarySource[selectedCargo] ?? {});
+  // O banco não preserva a ordem dos postos: na folha militar, do maior para o menor padrão.
+  if (isMilitary) entries.sort(([, a], [, b]) => Number(b) - Number(a));
 
   return (
     <section className="my-6 overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
@@ -303,7 +306,7 @@ export const LiveCareerTableBlock: React.FC<LiveCareerTableBlockProps> = ({
         <table className="w-full min-w-[460px] text-left text-body">
           <thead className="border-b border-neutral-200 bg-neutral-50/70 text-body-sm font-bold text-neutral-700 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300">
             <tr>
-              <th className="px-5 py-3">Classe / Padrão</th>
+              <th className="px-5 py-3">{isMilitary ? 'Posto / graduação' : 'Classe / Padrão'}</th>
               <th className="px-5 py-3 text-right">Vencimento Básico</th>
               {gratRate > 0 && <th className="px-5 py-3 text-right">{gratLabel}</th>}
               <th className="px-5 py-3 text-right">Total Base</th>

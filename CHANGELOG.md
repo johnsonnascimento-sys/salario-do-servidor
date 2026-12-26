@@ -1,3 +1,10 @@
+## Guia da PMESP no menu Guias — 26/12/2026
+
+- **Novo:** `/guias/remuneracao-policia-militar-sp-pmesp`, sobre parcelas, verbas extras, descontos e inatividade.
+- **Números:** vencimentos e exemplos vêm da configuração e do motor; o texto não repete valores.
+- **Exemplos:** na folha militar, o desconto previdenciário aparece como SPPREV.
+- **Não muda:** nenhum cálculo.
+
 ## PMESP: Bonificação por Resultados projetada depois do último ato — 26/12/2026
 
 - **Antes:** em mês sem ato cadastrado (desde 01/2027), a BR era recusada.
