@@ -6,6 +6,10 @@ Regras funcionais canônicas do módulo. Leia também [PROJECT_RULES.md](../../.
 
 A Funpresp deve ser apresentada em resumo compartilhado por folha mensal, 13º e competência histórica, usando a memória do motor, sem rateio individual. O PSS por competência original também deve aparecer no grupo histórico, sem estimativa individual pela taxa mensal. Quando a rubrica participar dessas apurações compartilhadas, não apresentar líquido individual definitivo.
 
+## Faixas da contribuição ao RPPS da União
+
+A contribuição progressiva conta cada faixa a partir do limite inferior publicado no Anexo III da portaria anual, um centavo acima do fim da anterior, e arredonda só o total. É o que a folha paga: holerites da JMU de 10/2025 (base de R$ 14.017,09, contribuição de R$ 1.802,23) e de 10/2026 (base de R$ 16.222,82, contribuição de R$ 2.145,61). CJF, PJU e MPU usam a mesma tabela, ainda sem holerite que confirme. `calculatePssBreakdown` é a única fonte dessa conta.
+
 ## Rubricas e competências originais
 
 1. Rubricas com valor positivo, inclusão na Funpresp e competência original exigem distribuição integral em vínculos históricos verificáveis. No novo fluxo, a distribuição também deve cobrir as rubricas com PSS por competência original; cada incidência permanece independente. Ajustes legados sem vínculo não resolvem essa pendência. A marcação de competência original sozinha não cria incidência complementar.

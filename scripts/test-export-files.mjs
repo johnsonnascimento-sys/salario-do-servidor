@@ -115,13 +115,13 @@ try {
     const cents = value => Math.round(value * 100);
     assert.equal(cents(pension.baseRppsIntegral), 1622282);
     const calculated = await new AgencyCalculationEngine().calculateTotal(params);
-    assert.equal(calculated.breakdown.pss, 2145.62);
+    assert.equal(calculated.breakdown.pss, 2145.61);
     assert.equal(calculated.breakdown.irrf, 3630.14);
     const mapped = mapCalculationResult(calculated);
     const presented = { ...monthly, ...mapped };
     const { resultRows: monthlyRows } = buildCalculatorResultRows(presented, monthlyConfig, 'jmu');
     const { totalGross, payrollDebits, totalNet } = getPayrollTotals(presented, monthlyRows);
-    assert.deepEqual([totalGross, payrollDebits, totalNet], [20890.28, 5775.76, 15114.52]);
+    assert.deepEqual([totalGross, payrollDebits, totalNet], [20890.28, 5775.75, 15114.53]);
     assert.equal(calculated.netSalary, totalNet);
     assert.equal(calculated.totalDeductions, payrollDebits);
     assert.equal(calculated.totalGross, totalGross);
@@ -141,14 +141,14 @@ try {
     exportToPDF(exportState, savedMonthly.result_rows, monthlyConfig);
     exportToExcel(exportState, savedMonthly.result_rows, monthlyConfig);
     const regressionPdf = Buffer.from(await downloads[regressionStart].blob.arrayBuffer()).toString('latin1');
-    for (const amount of ['2.145,62', '3.630,14', '20.890,28', '5.775,76', '15.114,52']) {
+    for (const amount of ['2.145,61', '3.630,14', '20.890,28', '5.775,75', '15.114,53']) {
         assert(regressionPdf.includes(amount), `JMU PDF missing ${amount}`);
     }
     const regressionXlsx = readXlsxWorkbook(new Uint8Array(await downloads[regressionStart + 1].blob.arrayBuffer()));
     const regressionRows = regressionXlsx.Sheets.Holerite;
     assert(regressionRows.some(row => row[1] === 'TOTAL' && row[2] === totalGross && row[3] === payrollDebits));
     assert(regressionRows.some(row => row[1] === 'LÍQUIDO' && row[3] === totalNet));
-    assert(regressionRows.some(row => row[3] === 2145.62));
+    assert(regressionRows.some(row => row[3] === 2145.61));
     assert(regressionRows.some(row => row[3] === 3630.14));
     downloads.splice(regressionStart);
 

@@ -164,7 +164,7 @@ test('anonymized November snapshot preserves stored inputs and engine calculatio
     const engine = new AgencyCalculationEngine();
     const direct = await engine.calculateTotal(mapStateToAgencyParams(restored, 'jmu', config));
     // Recalculation uses the published rubrics. The historical fixture stays intact.
-    assert.equal(direct.netSalary, 14170.86);
+    assert.equal(direct.netSalary, 14170.87);
     const roundTrip = hydrateCalculatorState(JSON.parse(JSON.stringify(stripCalculatedFieldsFromCalculatorState(restored))));
     const recalculated = await engine.calculateTotal(mapStateToAgencyParams(roundTrip, 'jmu', config));
     assert.deepEqual(recalculated, direct);
@@ -173,7 +173,7 @@ test('anonymized November snapshot preserves stored inputs and engine calculatio
     let tree!: ReturnType<typeof create>;
     await act(async () => { tree = create(React.createElement(Probe)); });
     assert.equal(latest.calculationStatus, 'ready');
-    assert.equal(latest.calculatedState.liquido, 14170.86);
+    assert.equal(latest.calculatedState.liquido, 14170.87);
     assert.equal(JSON.stringify(fixture), originalSnapshot);
     assert.ok(latest.resultRows.length > 0);
     assert.equal(roundTrip.manualAdiant13, restored.manualAdiant13);
@@ -235,8 +235,8 @@ test('payroll presentation uses origin for daily rows and hides previous totals 
 test('December 2026 Technician A1 and A2 use the same posted cents in the result and footer', async () => {
     const fixture = JSON.parse(readFileSync(new URL('./fixtures/november-2026.json', import.meta.url), 'utf8'));
     const cases = [
-        { padrao: 'A1', posted: [4073.63, 5703.08, 1860.51, 1176.76, 1456.26], net: 9004.20 },
-        { padrao: 'A2', posted: [4195.86, 5874.20, 1860.51, 1219.30, 1525.23], net: 9186.04 },
+        { padrao: 'A1', posted: [4073.63, 5703.08, 1860.51, 1176.75, 1456.26], net: 9004.21 },
+        { padrao: 'A2', posted: [4195.86, 5874.20, 1860.51, 1219.29, 1525.23], net: 9186.05 },
     ];
     const engine = new AgencyCalculationEngine();
     for (const orgSlug of ['jmu', 'cjf']) {
@@ -301,7 +301,7 @@ test('the payslip posts RRA withheld on night work and counts overlapping monthl
     });
     assert.equal(night.result.breakdown.irEA, 1841.27);
     assert.equal(night.resultRows.find(row => row.label === 'IMPOSTO DE RENDA-EA (ADICIONAL NOTURNO)')?.value, 1841.27);
-    assert.equal(night.presentation.payrollNet, 17344.77);
+    assert.equal(night.presentation.payrollNet, 17344.78);
 
     const lowerBaseConfig = {
         ...config,
@@ -314,5 +314,5 @@ test('the payslip posts RRA withheld on night work and counts overlapping monthl
     }, lowerBaseConfig);
     assert.equal(Math.round((combined.result.breakdown.heIrMensal + combined.result.breakdown.substituicaoIrMensal) * 100), 550000);
     assert.equal(combined.presentation.payrollRows.find(row => row.label === 'IMPOSTO DE RENDA-EC (EXERCÍCIO CORRENTE)')?.value, 5246.60);
-    assert.equal(combined.presentation.payrollNet, 18996.94);
+    assert.equal(combined.presentation.payrollNet, 18996.95);
 });
