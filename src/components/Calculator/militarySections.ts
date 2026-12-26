@@ -4,6 +4,8 @@ import { inactiveStatusOf, isBenefitInformed, isKeptRepresentation } from '../..
 import { acceptsDesignation } from '../../services/agency/engine/modules/militaryReserveDesignation';
 import { acceptsStandaloneBenefits } from '../../services/agency/engine/modules/militaryStandaloneBenefits';
 import { resolveMilitaryExtraInputs } from '../../services/agency/engine/modules/militaryExtraInputs';
+import { militaryCompetence } from '../../services/agency/adapters/militaryStateToParams';
+import { militaryEventDescriptions } from './militaryRuleTexts';
 import type { MilitaryPayrollRules } from '../../types/militaryPayroll';
 import type { CalculatorSection } from './calculatorSections';
 import { searchElement, type SearchEntry } from './calculatorSearchIndex';
@@ -100,12 +102,17 @@ const INACTIVE_EVENTS: MilitaryEventId[] = ['decimo', 'representacao', 'reserva_
 
 export const militaryEventElementId = (id: MilitaryEventId) => `lancamento-${id}`;
 
+/** A competência, quando informada, dá os números das descrições. */
+type MilitaryEventsState = Pick<CalculatorState, 'military' | 'padrao'> & Partial<Pick<CalculatorState, 'mesRef' | 'anoRef'>>;
+
 /** Lançamentos eventuais que a configuração oferece ao posto informado. */
-export function militaryEvents(rules: MilitaryPayrollRules, state: Pick<CalculatorState, 'military' | 'padrao'>): MilitaryEvent[] {
+export function militaryEvents(rules: MilitaryPayrollRules, state: MilitaryEventsState): MilitaryEvent[] {
     const { padrao, military: inputs } = state;
     const extras = resolveMilitaryExtraInputs(inputs ?? {});
     const status = inactiveStatusOf(rules, inputs);
     const informed = isBenefitInformed(status, inputs);
+    const competence = state.mesRef && state.anoRef ? militaryCompetence({ mesRef: state.mesRef, anoRef: state.anoRef }) : '';
+    const descriptions = militaryEventDescriptions(rules, competence);
     const events: (MilitaryEvent | false | undefined)[] = [
         rules.thirteenth && {
             id: 'decimo', type: 'C', label: rules.thirteenth.label,
@@ -121,7 +128,7 @@ export function militaryEvents(rules: MilitaryPayrollRules, state: Pick<Calculat
         },
         rules.duty_shift && !rules.duty_shift.excluded_padroes.includes(padrao) && {
             id: 'jornada', type: 'C', label: rules.duty_shift.label,
-            description: 'Turnos extras (8 h) sem SPPREV/CBPM, com IRRF mensal ordinário (PUIL 022/TJSP).',
+            description: descriptions.jornada,
             aliases: ['jornada extra', 'hora extra', 'turno extra', 'DEJEM'],
             added: inputs?.dutyShifts !== undefined,
         },
@@ -139,7 +146,7 @@ export function militaryEvents(rules: MilitaryPayrollRules, state: Pick<Calculat
         },
         rules.teaching_and_exams && {
             id: 'aulas_pm', type: 'C', label: 'Aulas em cursos da PM',
-            description: 'Honorários de docência (PM 13, limite semanal de 10 h/a).',
+            description: descriptions.aulas_pm,
             aliases: ['aula', 'docência', 'hora-aula', 'CSP', 'CAO', 'CFO', 'CFS', 'CFSD'],
             added: (inputs?.teachingClasses?.length ?? 0) > 0,
         },
@@ -157,13 +164,13 @@ export function militaryEvents(rules: MilitaryPayrollRules, state: Pick<Calculat
         },
         rules.results_bonus && {
             id: 'br', type: 'C', label: rules.results_bonus.label,
-            description: 'Bonificação por Resultados (exercício 2025, cotas de 20/30 UBVs; IRRF PUIL 015/TJSP).',
+            description: descriptions.br,
             aliases: ['BR', 'bonificação', 'resultados'],
             added: (inputs?.resultsBonuses?.length ?? 0) > 0,
         },
         rules.travel_dailies && {
             id: 'diaria_viagem', type: 'C', label: rules.travel_dailies.label,
-            description: 'Viagens nacionais (Dec. nº 48.292/2003 — 9/7 UFESPs, faixas e tetos mensais).',
+            description: descriptions.diaria_viagem,
             aliases: ['diária', 'viagem', 'diligência'],
             added: (inputs?.travelDailies?.length ?? 0) > 0,
         },
@@ -181,7 +188,7 @@ export function militaryEvents(rules: MilitaryPayrollRules, state: Pick<Calculat
         },
         rules.leave_cash && {
             id: 'licenca_premio', type: 'C', label: rules.leave_cash.label,
-            description: '30 dias por ano convertidos em dinheiro, no mês do aniversário.',
+            description: descriptions.licenca_premio,
             aliases: ['licença-prêmio', 'pecúnia', 'conversão'],
             added: inputs?.leaveCash !== undefined,
         },

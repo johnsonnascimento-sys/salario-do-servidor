@@ -1,5 +1,6 @@
 import React from 'react';
 import type {
+    MilitaryPayrollRules,
     MilitaryInputs,
     MilitaryRepresentationEntryInput,
     MilitaryRepresentationKind,
@@ -9,6 +10,7 @@ import type {
 } from '../../types/militaryPayroll';
 import { isKeptRepresentation } from '../../services/agency/engine/modules/militaryInactive';
 import { CheckField, Field, NumberField, TextField } from './MilitaryFields';
+import { teachingLevelOptions } from './militaryRuleTexts';
 import { styles } from './styles';
 
 const newId = (prefix: string) =>
@@ -128,10 +130,13 @@ export const MilitaryRepresentationEditor: React.FC<{
 };
 
 export const MilitaryTeachingClassesEditor: React.FC<{
+    rules: MilitaryPayrollRules;
+    competence: string;
     inputs: MilitaryInputs;
     onChange: (change: Partial<MilitaryInputs>) => void;
-}> = ({ inputs, onChange }) => {
+}> = ({ rules, competence, inputs, onChange }) => {
     const items = inputs.teachingClasses ?? [];
+    const levels = teachingLevelOptions(rules, competence);
     const patch = (idx: number, next: Partial<MilitaryTeachingClassInput>) => {
         onChange({ teachingClasses: items.map((it, i) => (i === idx ? { ...it, ...next } : it)) });
     };
@@ -151,11 +156,7 @@ export const MilitaryTeachingClassesEditor: React.FC<{
                     <TextField label="Curso" value={item.courseName} onChange={courseName => patch(idx, { courseName })} />
                     <Field label="Nível do curso">
                         <select className={styles.input} value={item.level} onChange={e => patch(idx, { level: e.target.value as MilitaryTeachingLevel })}>
-                            <option value="csp">CSP (4,5%)</option>
-                            <option value="cao">CAO (3,5%)</option>
-                            <option value="cfo">CFO (2,5%)</option>
-                            <option value="cfs">CFS/CAS (2,0%)</option>
-                            <option value="cfsd">CFSD (1,0%)</option>
+                            {levels.map(level => <option key={level.value} value={level.value}>{level.label}</option>)}
                         </select>
                     </Field>
                     <NumberField label="Horas-aula" value={item.hours} onChange={hours => patch(idx, { hours: hours ?? 0 })} />
@@ -171,9 +172,12 @@ export const MilitaryTeachingClassesEditor: React.FC<{
 
 export const MilitaryExamsEditor: React.FC<{
     kind: 'bancas' | 'comissoes';
+    rules: MilitaryPayrollRules;
+    competence: string;
     inputs: MilitaryInputs;
     onChange: (change: Partial<MilitaryInputs>) => void;
-}> = ({ kind, inputs, onChange }) => {
+}> = ({ kind, rules, competence, inputs, onChange }) => {
+    const levels = teachingLevelOptions(rules, competence);
     const isBoard = kind === 'bancas';
     const items = isBoard ? (inputs.examBoards ?? []) : (inputs.examCommissions ?? []);
     const updateList = (next: any[]) =>
@@ -205,11 +209,7 @@ export const MilitaryExamsEditor: React.FC<{
                     <TextField label="Ato do Comandante-Geral" value={item.commanderGeneralDesignation} onChange={commanderGeneralDesignation => edit(idx, { commanderGeneralDesignation })} />
                     <Field label="Nível do curso">
                         <select className={styles.input} value={item.level} onChange={e => edit(idx, { level: e.target.value })}>
-                            <option value="csp">CSP (4,5%)</option>
-                            <option value="cao">CAO (3,5%)</option>
-                            <option value="cfo">CFO (2,5%)</option>
-                            <option value="cfs">CFS/CAS (2,0%)</option>
-                            <option value="cfsd">CFSD (1,0%)</option>
+                            {levels.map(level => <option key={level.value} value={level.value}>{level.label}</option>)}
                         </select>
                     </Field>
                     {!isBoard && (

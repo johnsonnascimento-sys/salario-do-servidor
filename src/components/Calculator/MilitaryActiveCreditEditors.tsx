@@ -123,8 +123,9 @@ export const MilitaryRelocationEditor: React.FC<RankEditorProps> = ({ inputs, ru
 };
 
 /** Trinta dias de licença-prêmio em dinheiro (Decreto nº 52.031/2007). */
-export const MilitaryLeaveCashEditor: React.FC<EditorProps> = ({ inputs, memory, onChange }) => {
+export const MilitaryLeaveCashEditor: React.FC<EditorProps & { rules: MilitaryPayrollRules; competence: string }> = ({ rules, competence, inputs, memory, onChange }) => {
     const item = inputs.leaveCash ?? {};
+    const rule = resolveMonth<NonNullable<MilitaryPayrollRules['leave_cash']>['versions'][number]>(rules.leave_cash?.versions, competence);
     const patch = (next: Partial<MilitaryLeaveCashInput>) => onChange({ leaveCash: { ...item, ...next } });
     return (
         <div className="space-y-3">
@@ -133,7 +134,7 @@ export const MilitaryLeaveCashEditor: React.FC<EditorProps> = ({ inputs, memory,
                 <ChoiceField label="Esta é a folha do mês do seu aniversário?" value={item.birthdayMonth}
                     onChange={birthdayMonth => patch({ birthdayMonth })} options={['Não informado', 'Sim', 'Não']} />
             </div>
-            <CheckField label="Já converti 30 dias neste ano" checked={item.alreadyReceivedThisYear} onChange={alreadyReceivedThisYear => patch({ alreadyReceivedThisYear })} />
+            <CheckField label={`Já converti ${rule ? `${rule.days} dias` : 'a parcela'} neste ano`} checked={item.alreadyReceivedThisYear} onChange={alreadyReceivedThisYear => patch({ alreadyReceivedThisYear })} />
             <Notes memory={memory} />
         </div>
     );

@@ -6,3 +6,13 @@ export function requireRule<T extends MilitaryRuleVersion>(versions: T[] | undef
     if (!rule) throw new Error(`${label}: não há regra cadastrada para a competência ${competence || 'informada'}.`);
     return rule;
 }
+
+/** Limite que vem só da configuração: sem ele, o cálculo é recusado em vez de supor um número. */
+export function requireLimit(value: number | undefined, label: string): number {
+    if (typeof value !== 'number' || !Number.isFinite(value)) throw new Error(`${label}: limite não cadastrado na configuração.`);
+    return value;
+}
+
+/** Percentual de uma alíquota da configuração, para mensagens e telas. */
+export const formatPercent = (rate: number, minimumFractionDigits = 0) =>
+    `${(rate * 100).toLocaleString('pt-BR', { minimumFractionDigits, maximumFractionDigits: 2 })}%`;

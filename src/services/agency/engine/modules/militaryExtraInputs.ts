@@ -6,6 +6,7 @@ import type {
     MilitaryVacationInput,
 } from '../../../../types/militaryPayroll';
 
+/** Dias que o lançamento antigo de férias (só `payMode`) representava; novos lançamentos usam `full_days` da regra. */
 export const FULL_VACATION_DAYS = 30;
 
 type ExtraInputs = { payMode?: MilitaryPayMode; thirteenth?: MilitaryThirteenthInput; vacation?: MilitaryVacationInput };

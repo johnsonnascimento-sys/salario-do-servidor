@@ -11,7 +11,7 @@ import { inactiveStatusOf, isKeptRepresentation } from '../../services/agency/en
 import { ACTIVE_CREDIT_CODE } from '../../services/agency/engine/modules/militaryActiveCredits';
 import { resolveMonth } from '../../services/config/monthlyRule';
 import type { CalculatorState } from '../../types';
-import type { MilitaryActiveCreditsMemory, MilitaryInputs, MilitaryManualRubric, MilitaryPayrollRules } from '../../types/militaryPayroll';
+import type { MilitaryActiveCreditsMemory, MilitaryInputs, MilitaryManualRubric, MilitaryPayrollRules, MilitaryVacationRuleVersion } from '../../types/militaryPayroll';
 import { formatCurrency } from '../../utils/calculations';
 import { militaryCeilingOf } from '../../utils/militaryCeilingMemory';
 import { militaryExtraPays } from '../../utils/militaryPayslip';
@@ -21,6 +21,7 @@ import { MilitaryCatalogDialog } from './MilitaryCatalogDialog';
 import { MilitaryCeilingCard } from './MilitaryCeilingCard';
 import { MilitaryEventRow } from './MilitaryEventRow';
 import { MilitaryManualRubricRow } from './MilitaryManualRubricRow';
+import { militaryEventHelp, newResultsBonus } from './militaryRuleTexts';
 import { militaryEventElementId, militaryEvents, type MilitaryEvent, type MilitaryEventId } from './militarySections';
 
 export interface MilitaryRemovedNotice {
@@ -63,42 +64,20 @@ const ICONS: Record<MilitaryEventId, typeof Clock> = {
     outros: FileSpreadsheet,
 };
 
-const HELP: Record<MilitaryEventId, string> = {
-    decimo: '1ª parte: metade das parcelas permanentes do mês anterior. Acerto: 13º inteiro do ano, menos a 1ª parte, com previdência e imposto próprios.',
-    ferias: 'Um terço da remuneração do mês em que as férias começam, proporcional aos dias. O imposto é calculado à parte.',
-    jornada: 'Informe os turnos extras (8 h). Sem SPPREV e sem CBPM; tributada no IRRF mensal ordinário (PUIL 022/TJSP), já integrado sem segundo desconto.',
-    delegada: 'Informe o valor por município/convênio ou selecione a tabela exclusiva da Capital paulista. Ausência de retenção não presume isenção.',
-    representacao: 'Separa função atual, diferença e décimos incorporados (GRI até nov/2019). Sempre excluída da CBPM. MPSP pela tabela desde 08/2026; outros órgãos do Estado, por valor informado. A GAM da Prefeitura não é calculada desde 11/2026, porque falta a tabela (P-03).',
-    aulas_pm: 'Base PM 13 (Capitão), limite de 10 h/a por semana (sem teto mensal de 40 h/a). Sem RETP, ATS ou sexta-parte.',
-    bancas_pm: 'Exige designação pelo Comandante-Geral e limite de 10 h/a por designação. Entra no IRRF do mês (Lei nº 7.713/1988, art. 3º, § 4º), sem quinquênio nem sexta-parte (Decreto nº 38.542/1994, art. 4º). As demais incidências estão a confirmar (P-04).',
-    comissoes_pm: 'Exige designação pelo Comandante-Geral e impede duplicação das mesmas horas com bancas. Entra no IRRF do mês (Lei nº 7.713/1988, art. 3º, § 4º), sem quinquênio nem sexta-parte (Decreto nº 38.542/1994, art. 4º). As demais incidências estão a confirmar (P-04).',
-    br: 'Exercício 2025 no Decreto nº 70.482/2026. Cotas de 20/30 UBVs (teto anual 120/180 UBVs). Tributável no IRRF (PUIL 015/TJSP), sem SPPREV.',
-    diaria_viagem: 'Decreto nº 48.292/2003: 9/7 UFESPs, faixas de destino, frações de pernoite/regresso, teto de 50% (autorização) e 100% (absoluto).',
-    substituicao: 'Decreto nº 39.169/1994: diferença de padrão, RETP e tempo de serviço, por dia, quando o substituído é Capitão ou superior. Se a função puder ser de mais de um posto, vale o menor (art. 6º). Entra no IRRF e na CBPM.',
-    ajuda_custo: 'Decreto nº 39.168/1994: 100% do padrão acima de 150 km, 75% de 50 a 150 km e 50% abaixo de 50 km. Praça em estância por mais de 30 dias: 25%. Oficial recebe só uma por ano. Sem previdência e CBPM.',
-    licenca_premio: 'Decreto nº 52.031/2007: uma parcela de 30 dias por ano, igual à remuneração do mês do aniversário, se o Comando deferir. É indenização, sem IRRF (Súmula 136 do STJ), previdência e CBPM.',
-    jeton: 'Decreto-Lei nº 162/1969, art. 2º, e LC nº 1.080/2008, art. 43: UBV × coeficiente do grupo, por sessão, até 9 por mês. O ato do órgão diz o grupo. Entra no IRRF do mês; as demais incidências estão a confirmar.',
-    abono_permanencia: 'A lei estadual (LC nº 1.354/2020, art. 28) não cita o militar, e o Estado costuma negar o pedido. Por isso, o valor só entra com decisão judicial ou ato de concessão. Entra no IRRF e, pelo entendimento do TJSP, na base do 13º, do terço e da licença-prêmio em dinheiro.',
-    viagem_internacional: 'Não há tabela pública para o exterior. Informe o valor recebido em reais. É tratado como indenização, sem IRRF, previdência e CBPM.',
-    reserva_designada: 'Decreto nº 69.059/2024, art. 7º: diária de 4,0 UBV para oficiais e 2,5 UBV para praças, por dia de 8 horas. Entra no IRRF do mês, sem previdência, CBPM e 13º. Depois de 12 meses, há férias com 1/3 sobre 20 diárias.',
-    pensao: 'Percentual sobre a base escolhida em “Personalizar cálculo”, ou valor fixo. Lei nº 9.250/1995, art. 4º, II: reduz a base do IRRF mensal quando há decisão judicial, acordo homologado ou escritura pública. Se o desconto simplificado for mais vantajoso, ele é o aplicado.',
-    outros: 'Desconto consolidado vindo de holerite salvo anteriormente. Ele não reduz o Imposto de Renda.',
-};
-
 /** Verbas da ativa: lançamento da tela e parcela da memória de cálculo. */
 const ACTIVE_CREDIT_KEY: Partial<Record<MilitaryEventId, keyof MilitaryActiveCreditsMemory>> = Object.fromEntries(
     Object.entries(ACTIVE_CREDIT_CODE).map(([key, id]) => [id, key]));
 
 const ADDED: Record<MilitaryEventId, Partial<MilitaryInputs>> = {
     decimo: { thirteenth: { part: 'adiantamento' } },
-    ferias: { vacation: { days: FULL_VACATION_DAYS } },
+    ferias: {},
     jornada: { dutyShifts: 0 },
     delegada: { delegatedActivity: 0 },
     representacao: { representations: [{ id: 'rep-1', organ: 'executivo', kind: 'funcao_atual', act: '', periodStart: '', mode: 'automatic', executiveGroup: 'III' }] },
     aulas_pm: { teachingClasses: [{ id: 'aula-1', date: '', courseName: '', level: 'csp', hours: 1, designationAct: '' }] },
     bancas_pm: { examBoards: [{ id: 'banca-1', date: '', examName: '', designationId: '', commanderGeneralDesignation: '', level: 'csp', hours: 1 }] },
     comissoes_pm: { examCommissions: [{ id: 'comissao-1', date: '', examName: '', designationId: '', commanderGeneralDesignation: '', activity: 'elaboracao', level: 'csp', hours: 1 }] },
-    br: { resultsBonuses: [{ id: 'br-1', evaluatedYear: 2025, bimester: 1, mode: 'ubvs', informedUbvs: 20, effectiveDaysRatio: 1 }] },
+    br: {},
     diaria_viagem: { travelDailies: [{ id: 'viagem-1', destination: '', destinationTier: 'df_manaus', overnights: 1 }] },
     substituicao: { substitutions: [{ id: 'substituicao-1', replacedPadrao: '', days: 0 }] },
     ajuda_custo: { relocations: [{ id: 'ajuda-1', reason: '' }] },
@@ -165,6 +144,7 @@ export const MilitaryEventsSection: React.FC<Props> = ({
     const dutyRule = rules.duty_shift
         ? resolveMonth<NonNullable<MilitaryPayrollRules['duty_shift']>['versions'][number]>(rules.duty_shift.versions, competence)
         : undefined;
+    const help = militaryEventHelp(rules, competence);
     const events = militaryEvents(rules, state).filter(event => event.type === type);
     const addedEvents = events.filter(event => event.added);
     const manualAll = inputs.manualRubrics ?? [];
@@ -229,7 +209,11 @@ export const MilitaryEventsSection: React.FC<Props> = ({
         // Fora da ativa, a representação que se inclui é a incorporada; as demais continuam guardadas.
         onChange(event.id === 'representacao' && inactiveStatusOf(rules, inputs)
             ? { representations: [...(inputs.representations ?? []), ...ADDED.representacao.representations!.map(item => ({ ...item, id: 'rep-gri', kind: 'decimos_incorporados' as const }))] }
-            : ADDED[event.id]);
+            : event.id === 'ferias'
+                ? { vacation: { days: resolveMonth<MilitaryVacationRuleVersion>(rules.vacation?.versions, competence)?.full_days ?? FULL_VACATION_DAYS } }
+            : event.id === 'br'
+                ? { resultsBonuses: [newResultsBonus(rules, competence, 'br-1')] }
+                : ADDED[event.id]);
         setCatalogOpen(false);
         setEditing(event.id);
     };
@@ -387,7 +371,7 @@ export const MilitaryEventsSection: React.FC<Props> = ({
                                 event={event}
                                 icon={ICONS[event.id]}
                                 credit={credit}
-                                helpText={HELP[event.id]}
+                                helpText={help[event.id]}
                                 source={source(event.id)}
                                 editing={editing === event.id}
                                 inputs={inputs}

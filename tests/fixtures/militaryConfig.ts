@@ -104,6 +104,10 @@ export function militaryEffectiveConfig(read: (path: string) => string) {
         }
     }
 
+    // Frações da diária parcial: a migração acrescenta as chaves sem sobrescrever o que já existe.
+    const fractions = block(sql('20261226120000_pmesp_travel_daily_fractions'), 'fractions');
+    military.travel_dailies.versions = military.travel_dailies.versions.map((version: any) => ({ ...fractions, ...version }));
+
     const sheet = JSON.parse(read('supabase/catalogs/estadual/pmesp.json'));
     return {
         ...power, org_slug: sheet.org_slug, org_name: sheet.org_name, power_name: sheet.power_name,

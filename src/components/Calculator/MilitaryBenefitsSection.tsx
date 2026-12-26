@@ -47,7 +47,7 @@ export const MilitaryBenefitsSection: React.FC<Props> = ({
     const foodRule = rules.food_allowance
         ? resolveMonth<NonNullable<MilitaryPayrollRules['food_allowance']>['versions'][number]>(rules.food_allowance.versions, competence)
         : undefined;
-    const maxMonthlyUnits = meal?.max_monthly_units ?? 30;
+    const maxMonthlyUnits = meal?.max_monthly_units;
 
     const counts: Record<MilitaryMealShiftCode, number> = {
         '8-12': inputs.mealShiftCounts?.['8-12'] ?? (inputs.mealShift === '8-12' ? inputs.mealShifts : 0),
@@ -81,7 +81,7 @@ export const MilitaryBenefitsSection: React.FC<Props> = ({
                     id="diaria-alimentacao"
                     title={rules.meal_allowance!.label}
                     source={meal.source}
-                    help={`Permite combinar faixas no mesmo mês, respeitando o teto combinado de ${maxMonthlyUnits} UFESPs/mês (Decreto nº 64.744/2020, art. 3º, parágrafo único). Vedada com alimentação fornecida ou diária de diligência no mesmo serviço.`}
+                    help={`Permite combinar faixas no mesmo mês, respeitando o teto combinado${maxMonthlyUnits ? ` de ${maxMonthlyUnits} UFESPs/mês` : ''} (Decreto nº 64.744/2020, art. 3º, parágrafo único). Vedada com alimentação fornecida ou diária de diligência no mesmo serviço.`}
                 >
                     <label className="block md:max-w-xs">
                         <span className={styles.label}>Mês do serviço</span>
@@ -122,10 +122,12 @@ export const MilitaryBenefitsSection: React.FC<Props> = ({
                             );
                         })}
                     </div>
-                    <p className={`text-body-xs ${usedUnits > maxMonthlyUnits ? 'font-semibold text-error-600 dark:text-error-400' : 'text-neutral-600 dark:text-neutral-400'}`}>
-                        Uso mensal combinado: <strong>{usedUnits} / {maxMonthlyUnits} UFESPs</strong>
-                        {unitValue ? ` (teto: ${formatCurrency(Math.round(unitValue * maxMonthlyUnits * 100) / 100)})` : ''}.
-                    </p>
+                    {maxMonthlyUnits !== undefined && (
+                        <p className={`text-body-xs ${usedUnits > maxMonthlyUnits ? 'font-semibold text-error-600 dark:text-error-400' : 'text-neutral-600 dark:text-neutral-400'}`}>
+                            Uso mensal combinado: <strong>{usedUnits} / {maxMonthlyUnits} UFESPs</strong>
+                            {unitValue ? ` (teto: ${formatCurrency(Math.round(unitValue * maxMonthlyUnits * 100) / 100)})` : ''}.
+                        </p>
+                    )}
                     <div className="flex flex-col gap-2 pt-1">
                         <label className={styles.checkboxLabel}>
                             <input

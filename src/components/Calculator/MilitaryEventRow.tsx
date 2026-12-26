@@ -112,29 +112,30 @@ export const MilitaryEventRow: React.FC<MilitaryEventRowProps> = ({
             case 'ferias':
                 return <MilitaryVacationEditor key={String(editing)} inputs={inputs} onChange={onChange}
                     medicalByDefault={resolveMonth<MilitaryVacationRuleVersion>(rules.vacation?.versions, competence)?.medical_default_included ?? true}
+                    fullDays={resolveMonth<MilitaryVacationRuleVersion>(rules.vacation?.versions, competence)?.full_days}
                     memory={calculationReady ? vacation : undefined} onPersonalizingChange={setPersonalizing} />;
             case 'jornada':
                 return <MilitaryDejemEditor inputs={inputs} dutyRule={dutyRule} dejemImpact={dejemImpact} onChange={onChange} />;
             case 'delegada':
-                return <MilitaryDelegatedEditor inputs={inputs} onChange={onChange} />;
+                return <MilitaryDelegatedEditor config={rules.delegated_activity} inputs={inputs} onChange={onChange} />;
             case 'representacao':
                 return <MilitaryRepresentationEditor inputs={inputs} onChange={onChange} incorporatedOnly={inactive} />;
             case 'aulas_pm':
-                return <MilitaryTeachingClassesEditor inputs={inputs} onChange={onChange} />;
+                return <MilitaryTeachingClassesEditor rules={rules} competence={competence} inputs={inputs} onChange={onChange} />;
             case 'bancas_pm':
-                return <MilitaryExamsEditor kind="bancas" inputs={inputs} onChange={onChange} />;
+                return <MilitaryExamsEditor kind="bancas" rules={rules} competence={competence} inputs={inputs} onChange={onChange} />;
             case 'comissoes_pm':
-                return <MilitaryExamsEditor kind="comissoes" inputs={inputs} onChange={onChange} />;
+                return <MilitaryExamsEditor kind="comissoes" rules={rules} competence={competence} inputs={inputs} onChange={onChange} />;
             case 'br':
-                return <MilitaryResultsBonusEditor inputs={inputs} onChange={onChange} />;
+                return <MilitaryResultsBonusEditor rules={rules} competence={competence} inputs={inputs} onChange={onChange} />;
             case 'diaria_viagem':
-                return <MilitaryTravelDailiesEditor inputs={inputs} onChange={onChange} />;
+                return <MilitaryTravelDailiesEditor rules={rules} competence={competence} inputs={inputs} onChange={onChange} />;
             case 'substituicao':
                 return <MilitarySubstitutionEditor inputs={inputs} rules={rules} rank={rank} competence={competence} memory={activeCredit} onChange={onChange} />;
             case 'ajuda_custo':
                 return <MilitaryRelocationEditor inputs={inputs} rules={rules} rank={rank} competence={competence} memory={activeCredit} onChange={onChange} />;
             case 'licenca_premio':
-                return <MilitaryLeaveCashEditor inputs={inputs} memory={activeCredit} onChange={onChange} />;
+                return <MilitaryLeaveCashEditor rules={rules} competence={competence} inputs={inputs} memory={activeCredit} onChange={onChange} />;
             case 'jeton':
                 return <MilitarySessionFeeEditor inputs={inputs} rules={rules} competence={competence} memory={activeCredit} onChange={onChange} />;
             case 'abono_permanencia':

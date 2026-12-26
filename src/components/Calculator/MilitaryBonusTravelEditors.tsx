@@ -1,11 +1,15 @@
 import React from 'react';
 import type {
     MilitaryInputs,
+    MilitaryPayrollRules,
     MilitaryResultsBonusInput,
     MilitaryTravelDailyInput,
     MilitaryTravelDestinationTier,
 } from '../../types/militaryPayroll';
+import { formatPercent } from '../../services/agency/engine/modules/militaryRules';
+import { resolveMonth } from '../../services/config/monthlyRule';
 import { CheckField, ChoiceField, Field, NumberField, TextField } from './MilitaryFields';
+import { newResultsBonus } from './militaryRuleTexts';
 import { styles } from './styles';
 
 const newId = (prefix: string) => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -15,13 +19,16 @@ const addBtn =
 const card = 'space-y-2 rounded-xl border border-neutral-200 p-3 dark:border-neutral-700';
 
 interface EditorProps {
+    rules: MilitaryPayrollRules;
+    competence: string;
     inputs: MilitaryInputs;
     onChange: (change: Partial<MilitaryInputs>) => void;
 }
 
 /** Bonificação por Resultados: cota em UBVs, reais ou índice, acumulado do ano e exclusões. */
-export const MilitaryResultsBonusEditor: React.FC<EditorProps> = ({ inputs, onChange }) => {
+export const MilitaryResultsBonusEditor: React.FC<EditorProps> = ({ rules, competence, inputs, onChange }) => {
     const items = inputs.resultsBonuses ?? [];
+    const rule = resolveMonth<NonNullable<MilitaryPayrollRules['results_bonus']>['versions'][number]>(rules.results_bonus?.versions, competence);
     const patch = (idx: number, next: Partial<MilitaryResultsBonusInput>) =>
         onChange({ resultsBonuses: items.map((it, i) => (i === idx ? { ...it, ...next } : it)) });
     return (
@@ -46,7 +53,7 @@ export const MilitaryResultsBonusEditor: React.FC<EditorProps> = ({ inputs, onCh
                         <NumberField label="Participação no período (0 a 1)" step="0.01" max={1} value={item.effectiveDaysRatio} onChange={ratio => patch(idx, { effectiveDaysRatio: ratio ?? 0 })} />
                         <NumberField label="UBVs já recebidas no ano, fora desta folha" step="0.01" value={item.previousAnnualUbvs} onChange={previousAnnualUbvs => patch(idx, { previousAnnualUbvs })} />
                     </div>
-                    <CheckField label="Regime adicional comprovado (30 UBVs por bimestre, 180 no ano)" checked={item.additionalRegimeConfirmed} onChange={additionalRegimeConfirmed => patch(idx, { additionalRegimeConfirmed })} />
+                    <CheckField label={`Regime adicional comprovado${rule ? ` (${rule.additional_bimester_ubv} UBVs por bimestre, ${rule.additional_annual_ubv} no ano)` : ''}`} checked={item.additionalRegimeConfirmed} onChange={additionalRegimeConfirmed => patch(idx, { additionalRegimeConfirmed })} />
                     <CheckField label="Licença-saúde ligada à atividade policial" checked={item.policeActivityHealthLeave} onChange={policeActivityHealthLeave => patch(idx, { policeActivityHealthLeave })} />
                     <CheckField label="Em curso de formação inicial" checked={item.inInitialTraining} onChange={inInitialTraining => patch(idx, { inInitialTraining })} />
                     <CheckField label="Lotado em assessoria com gratificação específica" checked={item.inAdvisoryWithSpecificGratification} onChange={value => patch(idx, { inAdvisoryWithSpecificGratification: value })} />
@@ -55,7 +62,7 @@ export const MilitaryResultsBonusEditor: React.FC<EditorProps> = ({ inputs, onCh
                     <button type="button" className={removeBtn} onClick={() => onChange({ resultsBonuses: items.filter((_, i) => i !== idx) })}>Remover</button>
                 </div>
             ))}
-            <button type="button" className={addBtn} onClick={() => onChange({ resultsBonuses: [...items, { id: newId('br'), evaluatedYear: 2025, bimester: 1, mode: 'ubvs', informedUbvs: 20, effectiveDaysRatio: 1 }] })}>
+            <button type="button" className={addBtn} onClick={() => onChange({ resultsBonuses: [...items, newResultsBonus(rules, competence, newId('br'))] })}>
                 + Adicionar cota de BR
             </button>
         </div>
@@ -71,8 +78,13 @@ const toTime = (value?: number) =>
     value === undefined ? '' : `${String(Math.floor(value / 60)).padStart(2, '0')}:${String(value % 60).padStart(2, '0')}`;
 
 /** Diárias de viagem nacional (Decreto nº 48.292/2003). */
-export const MilitaryTravelDailiesEditor: React.FC<EditorProps> = ({ inputs, onChange }) => {
+export const MilitaryTravelDailiesEditor: React.FC<EditorProps> = ({ rules, competence, inputs, onChange }) => {
     const items = inputs.travelDailies ?? [];
+    const rule = resolveMonth<NonNullable<MilitaryPayrollRules['travel_dailies']>['versions'][number]>(rules.travel_dailies?.versions, competence);
+    const extra = (rate: number | undefined) => (rate === undefined ? '' : ` (+${formatPercent(rate)})`);
+    const largeCity = rule
+        ? `Município ≥${(rule.large_city_min_population / 1000).toLocaleString('pt-BR')} mil e ≥${rule.large_city_min_distance_km} km`
+        : 'Município grande e distante';
     const patch = (idx: number, next: Partial<MilitaryTravelDailyInput>) =>
         onChange({ travelDailies: items.map((it, i) => (i === idx ? { ...it, ...next } : it)) });
     return (
@@ -85,11 +97,11 @@ export const MilitaryTravelDailiesEditor: React.FC<EditorProps> = ({ inputs, onC
                             <TextField label="Destino" value={item.destination} onChange={destination => patch(idx, { destination })} />
                             <Field label="Faixa do destino">
                                 <select className={styles.input} value={item.destinationTier} onChange={e => patch(idx, { destinationTier: e.target.value as MilitaryTravelDestinationTier })}>
-                                    <option value="df_manaus">DF / Manaus (+100%)</option>
-                                    <option value="capitais_80">Capitais 80% (+80%)</option>
-                                    <option value="outras_capitais_70">Outras capitais (+70%)</option>
-                                    <option value="municipio_grande_50">Município ≥200 mil e ≥70 km (+50%)</option>
-                                    <option value="base_0">Sem acréscimo (0%)</option>
+                                    <option value="df_manaus">DF / Manaus{extra(rule?.destination_rates.df_manaus)}</option>
+                                    <option value="capitais_80">Capitais do art. 3º, II{extra(rule?.destination_rates.capitais_80)}</option>
+                                    <option value="outras_capitais_70">Outras capitais{extra(rule?.destination_rates.outras_capitais_70)}</option>
+                                    <option value="municipio_grande_50">{largeCity}{extra(rule?.destination_rates.municipio_grande_50)}</option>
+                                    <option value="base_0">Sem acréscimo</option>
                                 </select>
                             </Field>
                             {item.destinationTier === 'municipio_grande_50' && (
@@ -109,10 +121,10 @@ export const MilitaryTravelDailiesEditor: React.FC<EditorProps> = ({ inputs, onC
                         </div>
                         <CheckField label="Alojamento público" checked={item.publicLodging} onChange={publicLodging => patch(idx, { publicLodging })} />
                         <CheckField label="Alimentação pública" checked={item.publicMeals} onChange={publicMeals => patch(idx, { publicMeals })} />
-                        <CheckField label="Apoio ao Governador/Vice (+25%)" checked={item.governorOrViceSupport} onChange={governorOrViceSupport => patch(idx, { governorOrViceSupport })} />
+                        <CheckField label={`Apoio ao Governador/Vice${extra(rule?.governor_support_rate)}`} checked={item.governorOrViceSupport} onChange={governorOrViceSupport => patch(idx, { governorOrViceSupport })} />
                         <CheckField label="Trânsito por remoção" checked={item.isTransferTransit} onChange={isTransferTransit => patch(idx, { isTransferTransit })} />
                         <CheckField label="Deslocamento inerente à rotina" checked={item.isRoutineDisplacement} onChange={isRoutineDisplacement => patch(idx, { isRoutineDisplacement })} />
-                        <CheckField label="Autorização excepcional para passar de 50% da retribuição" checked={authorization.granted} onChange={granted => patch(idx, { exceptionalAuthorization: { ...authorization, granted } })} />
+                        <CheckField label={`Autorização excepcional para passar ${rule ? `de ${formatPercent(rule.max_monthly_ratio_without_auth)}` : 'do limite'} da retribuição`} checked={authorization.granted} onChange={granted => patch(idx, { exceptionalAuthorization: { ...authorization, granted } })} />
                         {authorization.granted && (
                             <div className="grid gap-2 sm:grid-cols-2">
                                 <TextField label="Ato da autorização" value={authorization.act} onChange={act => patch(idx, { exceptionalAuthorization: { ...authorization, act } })} />
