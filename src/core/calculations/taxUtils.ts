@@ -3,7 +3,7 @@
  * Designed to be pure functions independent of React state.
  */
 
-import { mulDecimal, roundHalfUpCurrency, subDecimal } from '../../services/agency/engine/decimalPrecision';
+import { compareDecimal, mulDecimal, roundHalfUpCurrency, subDecimal } from '../../services/agency/engine/decimalPrecision';
 
 // Define local interfaces to ensure this module is self-contained core logic.
 // These match the structure of the data in the database/config.
@@ -111,6 +111,22 @@ export const calculateIrrf = (base: number, rate: number, deduction: number): nu
 export const roundIncomeTaxBase = (base: number): number => roundHalfUpCurrency(base.toFixed(6));
 
 /**
+ * Tax of a single bracket with the fractions of a cent kept, free of binary noise, so that
+ * an exact half cent (3824.515) is still a half cent when the payroll line is closed.
+ */
+export const calculateUnroundedIrrf = (base: number, rate: number, deduction: number): number => {
+    const { num, den } = subDecimal(mulDecimal(base.toFixed(6), rate), deduction);
+    return Math.max(0, Number(num) / Number(den));
+};
+
+/**
+ * Bracket of a base in cents, by the inclusive upper bound times the number of months.
+ * The product is exact: 2826.65 * 16.2 falls just below 45791.73 in binary.
+ */
+export const findIrrfBracket = <T extends { max: number }>(base: number, sorted: T[], months: number = 1): T | undefined =>
+    sorted.find(item => item.max === Infinity || compareDecimal(base, mulDecimal(item.max, months)) <= 0);
+
+/**
  * Calculates IRRF based on progressive bracket rules loaded from configuration.
  * Supports RRA (Rendimentos Recebidos Acumuladamente - Art. 12-A da Lei 7.713/1988)
  * by scaling brackets and deductions by the number of months (mesesRra).
@@ -150,7 +166,7 @@ export const calculateIrrfProgressive = (
     const base = roundIncomeTaxBase(baseCalculo);
     // Select by the inclusive upper bound: cent-based lower bounds otherwise leave
     // gaps (and multiplying those gaps by NM makes them larger).
-    const faixa = sorted.find(item => base <= item.max * nm)!;
+    const faixa = findIrrfBracket(base, sorted, nm)!;
 
     // Exact decimals: a binary product such as 138.465 would otherwise lose its half cent.
     return Math.max(0, roundHalfUpCurrency(subDecimal(mulDecimal(base, faixa.rate), mulDecimal(faixa.deduction, nm))));

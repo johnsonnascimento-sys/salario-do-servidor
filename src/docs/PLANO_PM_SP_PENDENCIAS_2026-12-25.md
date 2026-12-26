@@ -101,7 +101,7 @@ Antes, extrair partes de `militaryPayroll.ts` (450 linhas, no limite) e de `src/
 - **Truncamento de quinquênio e CBPM:** se o segundo holerite repetir o padrão, adotar por configuração. O líquido não pode divergir do pago.
 - **Representação na ALESP, TJSP, TJM e Casa Militar:** opção por órgão, com valor informado.
 - **PM 39, 13º em ano incompleto, fracionamento e escalas internas:** aplicar a resposta oficial ou registrar limite permanente.
-- **IRRF federal (centavos residuais):** PR separado, porque afeta JMU, CJF, PJU e MPU. Medir o impacto e pedir sua aprovação.
+- **IRRF federal (centavos residuais):** impacto medido e correção aprovada em 26/12/2026: meio centavo na faixa máxima e meses fracionários. Arredondar a base da folha mensal antes da conta fica à espera de holerite federal.
 
 ## Fase 3 · Verbas novas da ativa
 

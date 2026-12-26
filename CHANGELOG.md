@@ -1,3 +1,13 @@
+## IRRF federal: meio centavo na faixa de 27,5% e meses fracionários — 26/12/2026
+
+- **Folha mensal:** na faixa máxima sem redutor, o meio centavo exato passa a subir, como nas demais folhas. Base de R$ 4.665,40 em 05/2025: R$ 374,26, em vez de R$ 374,25. Entre todas as bases em centavos até R$ 60.000,00, só 43 mudam (de R$ 4.665,40 a R$ 5.085,40), sempre R$ 0,01. Bases maiores só mudam quando a soma da folha trazia ruído binário: auxiliar B9 com CJ2 na JMU, 03/2026, base de R$ 17.185,00, passa de R$ 3.817,14 para R$ 3.817,15.
+- **Exercícios anteriores:** com número de meses fracionário e base exatamente no limite de uma faixa, a faixa escolhida passa a ser a correta. Com 16,2 meses e base de R$ 45.791,73, da tabela de 2025 até abril: R$ 689,45, em vez de R$ 689,43. A diferença, sempre a menos, chegava a R$ 0,15 em 120 meses. Com meses inteiros, nada muda.
+- **Norma:** Lei nº 7.713/1988, art. 12-A; IN RFB nº 1.500/2014, arts. 36 a 40; Lei nº 9.250/1995, art. 3º-A. Alíquotas, faixas, deduções e redutor não mudam.
+- **Competências:** meio centavo, desde 05/2025; meses fracionários, todas as tabelas cadastradas.
+- **Alcance:** JMU, CJF, PJU e MPU. A folha da PMESP e os valores gravados nos holerites salvos não mudam. Em 76.752 folhas comparadas com a versão anterior, um líquido mudou, em R$ 0,01. A divisão informativa do IRRF entre as rubricas também pode variar R$ 0,01, sem alterar o total.
+- **Fora desta correção:** arredondar a base da folha mensal antes da conta, à espera de holerite federal.
+- **Migração:** nenhuma.
+
 ## Salário mínimo de 2027 — 26/12/2026
 
 - **Valor:** R$ 1.743,00. Decreto nº 13.219/2026, art. 1º (DOU de 23/12/2026, edição extra).
