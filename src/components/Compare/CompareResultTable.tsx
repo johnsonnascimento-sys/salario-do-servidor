@@ -5,6 +5,7 @@ import { formatBRL, formatPercentRate } from '../Content/formatters';
 export interface CompareResultColumn {
   id: number;
   title: string;
+  orgName: string;
   subtitle: string;
   figures: ComparisonFigures | null;
   message?: string;
@@ -23,10 +24,10 @@ const ROWS: Array<{ key: FigureKey; label: string; strong?: boolean }> = [
   { key: 'outrosCreditos', label: 'Outros créditos' },
   { key: 'bruto', label: 'Total bruto', strong: true },
   { key: 'previdencia', label: 'Previdência' },
-  { key: 'funpresp', label: 'Funpresp' },
+  { key: 'funpresp', label: 'Previdência complementar (Funpresp)' },
   { key: 'assistenciaMedica', label: 'Assistência médica' },
-  { key: 'irrf', label: 'IRRF' },
-  { key: 'abateTeto', label: 'Abate-teto' },
+  { key: 'irrf', label: 'Imposto de Renda retido na fonte' },
+  { key: 'abateTeto', label: 'Desconto pelo limite do teto constitucional' },
   { key: 'outrosDescontos', label: 'Outros descontos' },
   { key: 'descontos', label: 'Total de descontos', strong: true },
   { key: 'liquido', label: 'Líquido estimado', strong: true },
@@ -60,8 +61,20 @@ export const CompareResultTable: React.FC<{ columns: CompareResultColumn[] }> = 
 
   return (
     <div className="overflow-x-auto rounded-2xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+      {/* No celular as colunas são estreitas: o nome completo de cada opção vem antes da tabela. */}
+      <ul className="space-y-3 border-b border-neutral-200 p-4 sm:hidden dark:border-neutral-800">
+        {columns.map((column) => (
+          <li key={column.id} className="text-body-sm">
+            <span className="block font-extrabold text-brand-ink dark:text-white">{column.title}: {column.orgName}</span>
+            <span className="block text-neutral-600 dark:text-neutral-400">{column.subtitle}</span>
+            {column.message && (
+              <span role="status" className="block text-caption font-semibold text-warning-700 dark:text-warning-300">{column.message}</span>
+            )}
+          </li>
+        ))}
+      </ul>
       {/* Os papéis explícitos preservam a tabela para leitores de tela quando a linha vira grade no celular. */}
-      <table role="table" className="block w-full text-left text-body sm:table">
+      <table role="table" className="block w-full text-left text-body sm:table sm:table-fixed">
         <caption className="sr-only">Comparação de remuneração; as diferenças são em relação à primeira opção.</caption>
         <thead role="rowgroup" className="block border-b border-neutral-200 bg-neutral-50 sm:table-header-group dark:border-neutral-800 dark:bg-neutral-950">
           <tr role="row" className={rowGrid}>
@@ -69,9 +82,10 @@ export const CompareResultTable: React.FC<{ columns: CompareResultColumn[] }> = 
             {columns.map((column) => (
               <th role="columnheader" scope="col" key={column.id} className={`${NUMBER_CELL} break-words py-3 align-top`}>
                 <span className="block text-body-sm font-extrabold text-brand-ink sm:text-body dark:text-white">{column.title}</span>
-                <span className="block text-caption font-semibold text-neutral-600 dark:text-neutral-400">{column.subtitle}</span>
+                <span className="hidden font-bold text-brand-ink sm:block dark:text-white">{column.orgName}</span>
+                <span className="hidden text-caption font-semibold text-neutral-600 sm:block dark:text-neutral-400">{column.subtitle}</span>
                 {column.message && (
-                  <span role="status" className="block text-caption font-semibold text-warning-700 dark:text-warning-300">{column.message}</span>
+                  <span role="status" className="hidden text-caption font-semibold text-warning-700 sm:block dark:text-warning-300">{column.message}</span>
                 )}
               </th>
             ))}

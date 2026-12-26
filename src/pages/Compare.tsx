@@ -20,7 +20,8 @@ import {
   type ComparisonSelection,
 } from '../services/compare/careerComparison';
 import { buildComparisonUrl, parseComparisonUrl } from '../services/compare/comparisonUrl';
-import type { CourtConfig, PublicOrgCatalogItem } from '../types';
+import { listComparableOrgs, resolveComparableSlug, type ComparableOrg } from '../services/compare/comparisonOrgs';
+import type { CourtConfig } from '../types';
 
 const MAX_COLUMNS = 3;
 
@@ -42,7 +43,7 @@ export default function Compare() {
     path: '/comparar',
   });
 
-  const [orgs, setOrgs] = useState<PublicOrgCatalogItem[]>([]);
+  const [orgs, setOrgs] = useState<ComparableOrg[]>([]);
   const [catalogLoaded, setCatalogLoaded] = useState(false);
   const [columns, setColumns] = useState<Column[]>([]);
   const [configs, setConfigs] = useState<Record<string, CourtConfig | null>>({});
@@ -57,15 +58,15 @@ export default function Compare() {
     let active = true;
     listRawPublicOrgCatalog().then((items) => {
       if (!active) return;
-      const available = items.filter((item) => item.status !== 'coming_soon');
+      const available = listComparableOrgs(items);
       setOrgs(available);
       setCatalogLoaded(true);
-      const first = available[0]?.org_slug;
+      const first = available[0]?.slug;
       if (!first) return;
-      const saved = parseComparisonUrl(initialParams.current, available.map((item) => item.org_slug), MAX_COLUMNS);
+      const saved = parseComparisonUrl(initialParams.current, (slug) => resolveComparableSlug(slug, items), MAX_COLUMNS);
       const initial = [...saved.columns];
       if (initial.length === 0) initial.push({ orgSlug: first, wanted: {} });
-      if (initial.length === 1) initial.push({ orgSlug: available[1]?.org_slug ?? first, wanted: {} });
+      if (initial.length === 1) initial.push({ orgSlug: available[1]?.slug ?? first, wanted: {} });
       setColumns(initial.map((column, index) => ({ id: index + 1, ...column })));
       setPremises(saved.premises);
     });
@@ -117,7 +118,7 @@ export default function Compare() {
     if (comparisonUrl && comparisonUrl !== searchParams.toString()) setSearchParams(comparisonUrl, { replace: true });
   }, [comparisonUrl, searchParams, setSearchParams]);
 
-  const orgName = (slug: string) => orgs.find((org) => org.org_slug === slug)?.short_name ?? slug;
+  const orgName = (slug: string) => orgs.find((org) => org.slug === slug)?.name ?? slug;
   const loadedOrgs = resolved.filter(({ config }) => config);
   const militaryOrgs = [...new Set(loadedOrgs.filter(({ config }) => config?.militaryPayroll).map(({ column }) => orgName(column.orgSlug)))];
   const hasFederal = loadedOrgs.some(({ config }) => !config?.militaryPayroll);
@@ -200,7 +201,8 @@ export default function Compare() {
             <CompareResultTable
               columns={resolved.map(({ column, config, options, selection }, index) => ({
                 id: column.id,
-                title: `Opção ${index + 1} · ${orgName(column.orgSlug)}`,
+                title: `Opção ${index + 1}`,
+                orgName: orgName(column.orgSlug),
                 subtitle: options && selection
                   ? [
                       options.cargos.find((cargo) => cargo.value === selection.cargo)?.label,
@@ -216,8 +218,14 @@ export default function Compare() {
             <div className="space-y-2 text-body-sm text-neutral-600 dark:text-neutral-400">
               <p>
                 Estimativa mensal da competência atual, com as regras vigentes de cada órgão.
-                {premises.vigencia && ' Na vigência futura, só vencimentos, funções e o que deles decorre são reajustados; IR, previdência e benefícios são os atuais.'}
+                {premises.vigencia && ' Na vigência futura, só vencimentos, funções e o que deles decorre são reajustados; Imposto de Renda, previdência e benefícios são os atuais.'}
               </p>
+              {columns.some((column) => orgs.find((org) => org.slug === column.orgSlug)?.generalRule) && (
+                <p>
+                  <strong>Regra geral:</strong> a carreira é a mesma em todos os tribunais do Judiciário da União. As normas próprias de cada tribunal
+                  não entram na comparação; para elas, use o simulador.
+                </p>
+              )}
               {hasFederal && (
                 <p>
                   <strong>Órgãos federais:</strong> inclui o auxílio-alimentação. Não inclui adicional de qualificação, vantagens pessoais,

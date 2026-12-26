@@ -2,13 +2,14 @@ import React, { useId } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, X } from 'lucide-react';
 import { formatCurrency } from '../../utils/calculations';
-import type { CalculatorState, PublicOrgCatalogItem } from '../../types';
+import type { CalculatorState } from '../../types';
 import type { MilitaryHazardDegree } from '../../types/militaryPayroll';
 import type { ComparisonOptions, ComparisonSelection } from '../../services/compare/careerComparison';
+import type { ComparableOrg } from '../../services/compare/comparisonOrgs';
 
 interface CompareColumnPickerProps {
   title: string;
-  orgs: PublicOrgCatalogItem[];
+  orgs: ComparableOrg[];
   orgSlug: string;
   options?: ComparisonOptions;
   selection?: ComparisonSelection;
@@ -47,8 +48,8 @@ export const CompareColumnPicker: React.FC<CompareColumnPickerProps> = ({
       <label htmlFor={`${id}-org`} className={LABEL}>Órgão</label>
       <select id={`${id}-org`} className={FIELD} value={orgSlug} onChange={(e) => onOrgChange(e.target.value)}>
         {orgs.map((org) => (
-          <option key={org.org_slug} value={org.org_slug}>
-            {org.short_name}{org.status === 'beta' ? ' (Beta)' : ''}
+          <option key={org.slug} value={org.slug}>
+            {org.name}{org.beta ? ' (Beta)' : ''}
           </option>
         ))}
       </select>
