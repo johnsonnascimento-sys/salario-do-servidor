@@ -133,9 +133,11 @@ export function calculateMilitaryServiceTime(
         hazardInBase ? hazardCents : 0,
     ]);
 
-    const amountCents = closeRubricCents(rules, 'quinquenio',
-        mulDecimal(divDecimal(quinquenniumBaseCents, 100), mulDecimal(rule.period_rate, periods)),
+    const quinquenniumOf = (cents: number) => closeRubricCents(rules, 'quinquenio',
+        mulDecimal(divDecimal(cents, 100), mulDecimal(rule.period_rate, periods)),
     );
+    const amountCents = quinquenniumOf(quinquenniumBaseCents);
+    const hazardAmountCents = hazardInBase ? amountCents - quinquenniumOf(quinquenniumBaseCents - hazardCents) : 0;
 
     const sixth = periods >= rule.sixth_min_periods;
     const hazardInSixth = sixth && hazardCents > 0 && (params.militarySixthOnHazard ?? rule.sixth_includes_hazard);
@@ -150,8 +152,9 @@ export function calculateMilitaryServiceTime(
     const sixthOf = (cents: number) => closeRubricCents(rules, 'sexta_parte', divDecimal(divDecimal(cents, 100), rule.sixth_divisor));
     // Quando trunca, o pagador fecha a sexta-parte da insalubridade em rubrica separada.
     const splitHazardCents = hazardInSixth && isTruncatedRubric(rules, 'sexta_parte') ? hazardCents : 0;
+    const sixthHazardCents = splitHazardCents ? sixthOf(splitHazardCents) : 0;
     const sixthAmountCents = sixth
-        ? sumClosedCents([sixthOf(sixthBaseCents - splitHazardCents), sixthOf(splitHazardCents)])
+        ? sumClosedCents([sixthOf(sixthBaseCents - splitHazardCents), sixthHazardCents])
         : 0;
 
     const indirectHazardReflectionInSixth = Boolean(sixth && hazardInBase && !hazardInSixth);
@@ -182,6 +185,11 @@ export function calculateMilitaryServiceTime(
         sixthBase: centsToCurrency(sixthBaseCents),
         sixthAmount: centsToCurrency(sixthAmountCents),
         hazardInSixth,
+        ...(hazardAmountCents > 0 ? { hazardAmount: centsToCurrency(hazardAmountCents) } : {}),
+        ...(sixthHazardCents > 0 ? {
+            sixthHazardBase: centsToCurrency(splitHazardCents),
+            sixthHazardAmount: centsToCurrency(sixthHazardCents),
+        } : {}),
         indirectHazardReflectionInSixth,
         sixthHazardRulePending,
         ...(sixthHazardPremise ? { sixthHazardPremise } : {}),

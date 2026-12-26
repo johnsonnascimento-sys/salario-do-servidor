@@ -48,7 +48,7 @@ Fonte: Lei nº 9.250/1995, art. 4º, II, e § 2º. Regra `alimony` da configura�
 
 Fontes: LC nº 731/1993, art. 3º, II e III, e art. 6º (redação da LC nº 1.197/2013); Constituição do Estado, arts. 115, XVI, e 129. O quinquênio não entra na própria base e não possui limite máximo legal (`max_input_periods` removido). A insalubridade fica fora do quinquênio por padrão (TJ-SP, IRDR Tema 47 / 0026477-31.2021.8.26.0000), com opção para quem a recebe no holerite (`militaryServiceOnHazard`), e possui controle explícito e independente na sexta-parte (`militarySixthOnHazard`). A sexta-parte inclui a insalubridade (`sixth_includes_hazard: true`): o art. 3º, III, não a cita, mas o demonstrativo de 10/2026 paga (`P-01`, encerrada). A função `resolveRecognizedServiceTime` calcula datas de aquisição de 5 e 20 anos (com interrupções, sem duplicar os 583 dias da pandemia nem gerar atrasados).
 
-**Centavos (`militaryRounding.ts`).** `cents_truncation.rubrics` lista o que o pagador trunca: quinquênio, sexta-parte, CBPM e pensão por percentual, conforme os demonstrativos de 01 e 10/2026. A sexta-parte é truncada em duas contas, sem e com a insalubridade, que a folha paga em rubricas separadas. As demais parcelas são arredondadas uma vez.
+**Centavos (`militaryRounding.ts`).** `cents_truncation.rubrics` lista o que o pagador trunca: quinquênio, sexta-parte, CBPM e pensão por percentual, conforme os demonstrativos de 01 e 10/2026. A sexta-parte é truncada em duas contas, sem e com a insalubridade, que a folha paga em rubricas separadas. O resultado e as exportações mostram as duas linhas; o quinquênio fica em uma, e o detalhamento informa a parte que vem da insalubridade. As demais parcelas são arredondadas uma vez.
 
 ## Contrato de eventos simultâneos
 

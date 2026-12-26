@@ -435,7 +435,7 @@ export interface MilitaryPayrollMemory {
     };
     serviceTime?: {
         label: string; periods: number; rate: number; base: number; amount: number; hazardInBase: boolean;
-        sixthLabel: string; sixthBase: number; sixthAmount: number; hazardInSixth: boolean;
+        sixthLabel: string; sixthBase: number; sixthAmount: number; hazardInSixth: boolean; /** Partes vindas da insalubridade; já somadas nos totais. */ hazardAmount?: number; sixthHazardBase?: number; sixthHazardAmount?: number;
         indirectHazardReflectionInSixth?: boolean;
         sixthHazardRulePending?: boolean;
         sixthHazardPremise?: string;

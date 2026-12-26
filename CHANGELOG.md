@@ -1,3 +1,9 @@
+## PMESP: sexta-parte da insalubridade em linha própria — 26/12/2026
+
+- **Resultado e exportações:** com insalubridade na sexta-parte, ela aparece em duas linhas, como no demonstrativo de 10/2026.
+- **Detalhamento:** mostra as duas contas da sexta-parte e quanto do quinquênio vem da insalubridade. O quinquênio segue em uma linha.
+- **Não muda:** nenhum valor, desconto ou líquido; holerites salvos mantêm as linhas gravadas.
+
 ## PMESP: ajudas da calculadora mais completas — 26/12/2026
 
 - **Textos:** todos os ícones de ajuda da folha militar explicam a verba, citam as normas e levam à seção do guia da PMESP e aos guias gerais relacionados.

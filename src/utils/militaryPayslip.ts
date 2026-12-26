@@ -42,6 +42,17 @@ const formatManualIncidences = (rubric: {
 export const militaryRoleText = (inactive: MilitaryInactiveMemory, rank: (string | undefined)[]) =>
     [inactive.label, ...(inactive.informed ? [] : rank)].filter(Boolean).join(' · ');
 
+/** Sexta-parte como a folha paga: a da insalubridade, quando há, em linha própria. */
+function sixthRows(serviceTime: MilitaryPayrollMemory['serviceTime']): [string, number | undefined][] {
+    if (!serviceTime) return [];
+    const { sixthLabel, sixthAmount, sixthHazardAmount } = serviceTime;
+    if (!sixthHazardAmount) return [[sixthLabel, sixthAmount]];
+    return [
+        [sixthLabel, Math.round((sixthAmount - sixthHazardAmount) * 100) / 100],
+        [`${sixthLabel} sobre a insalubridade`, sixthHazardAmount],
+    ];
+}
+
 /** Linhas do holerite militar, créditos antes dos descontos; parcelas zeradas ficam de fora. */
 export function buildMilitaryPayslipRows(state: CalculatorState, rules: MilitaryPayrollRules): PayslipResultRow[] {
     const memory = state.militaryMemory;
@@ -95,7 +106,7 @@ export function buildMilitaryPayslipRows(state: CalculatorState, rules: Military
         [memory.proLabore?.label ?? '', memory.proLabore?.amount],
         [hazardLabel, memory.hazardPay.amount],
         [memory.serviceTime?.label ?? '', memory.serviceTime?.amount],
-        [memory.serviceTime?.sixthLabel ?? '', memory.serviceTime?.sixthAmount],
+        ...sixthRows(memory.serviceTime),
         ...entrega3Credits,
         ...activeCredits,
         ...extras.map((line): [string, number | undefined] => [line.label, line.credit]),
@@ -198,8 +209,11 @@ export function buildMilitaryMemoryItems(state: Partial<CalculatorState>): Milit
             `Crédito avulso de ${formatCurrency(rubric.amount)}${tags.length ? ` (incide: ${tags.join(', ')})` : ' (sem incidências)'}.${natureNote}`,
         );
     });
+    const sixthAccounts = serviceTime?.sixthHazardAmount
+        ? `Em duas contas, como na folha: um sexto de ${formatCurrency(serviceTime.sixthBase - serviceTime.sixthHazardBase!)} = ${formatCurrency(serviceTime.sixthAmount - serviceTime.sixthHazardAmount)}; um sexto da insalubridade, ${formatCurrency(serviceTime.sixthHazardBase!)} = ${formatCurrency(serviceTime.sixthHazardAmount)}. Total: ${formatCurrency(serviceTime.sixthAmount)}.`
+        : `Um sexto de ${formatCurrency(serviceTime?.sixthBase ?? 0)}.`;
     const sixthText = serviceTime && serviceTime.sixthAmount > 0
-        ? `Um sexto de ${formatCurrency(serviceTime.sixthBase)}.${
+        ? `${sixthAccounts}${
             serviceTime.sixthHazardPremise
                 ? ` ${serviceTime.sixthHazardPremise}`
                 : serviceTime.hazardInSixth
@@ -260,7 +274,7 @@ export function buildMilitaryMemoryItems(state: Partial<CalculatorState>): Milit
         ...(padraoDisplay?.note ? [item(`${padraoDisplay.label}${padraoDisplay.standardCode ? ` (${padraoDisplay.standardCode})` : ''}`, padraoDisplay.note)] : []),
         ...(proLabore ? [item(proLabore.label, `${proLabore.functionLabel}, ${formatRate(proLabore.rate)} do padrão.${proLabore.pensionPremise ? ` ${proLabore.pensionPremise}` : ''}`, proLabore.source)] : []),
         ...(hazardPay.amount > 0 ? [item(hazardPay.label, `${hazardPay.degreeLabel ? `${hazardPay.degreeLabel}: ` : ''}${inactive?.hazardMonths !== undefined ? `${inactive.hazardMonths}/${inactive.hazardFullMonths} do adicional, ` : 'valor fixo de '}${formatCurrency(hazardPay.amount)}.`, inactive?.hazardSource ?? hazardPay.source)] : []),
-        ...(serviceTime ? [item(serviceTime.label, `${serviceTime.periods} × ${formatRate(serviceTime.rate)} sobre ${formatCurrency(serviceTime.base)}.`, serviceTime.source)] : []),
+        ...(serviceTime ? [item(serviceTime.label, `${serviceTime.periods} × ${formatRate(serviceTime.rate)} sobre ${formatCurrency(serviceTime.base)}.${serviceTime.hazardAmount ? ` Do total de ${formatCurrency(serviceTime.amount)}, ${formatCurrency(serviceTime.hazardAmount)} vêm da insalubridade; a folha paga o quinquênio numa linha só.` : ''}`, serviceTime.source)] : []),
         ...(serviceTime && serviceTime.sixthAmount > 0 ? [item(serviceTime.sixthLabel, sixthText, serviceTime.source)] : []),
         ...entrega3Items,
         ...Object.values(memory.activeCredits ?? {}).flatMap(credit => credit?.items.length ? [{
