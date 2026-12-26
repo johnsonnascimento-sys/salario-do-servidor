@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import React, { useEffect, useMemo } from 'react';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Clock, Table2 } from 'lucide-react';
 import { getGuideBySlug, getRelatedGuides, getRelatedTables } from '../content/registry';
 import { CONTENT_CATEGORY_LABELS } from '../content/types';
@@ -10,6 +10,12 @@ import { useDocumentSeo } from '../hooks/useDocumentSeo';
 export default function GuideDetail() {
   const { slug } = useParams<{ slug: string }>();
   const guide = getGuideBySlug(slug);
+  const { hash } = useLocation();
+
+  // A página é montada no navegador: o atalho para uma seção (#âncora) precisa ser aplicado depois.
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+  }, [hash, slug]);
 
   const breadcrumbs = useMemo(
     () =>

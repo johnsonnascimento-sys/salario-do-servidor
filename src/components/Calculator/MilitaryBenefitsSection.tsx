@@ -5,6 +5,7 @@ import type { MilitaryInputs, MilitaryMealShiftCode, MilitaryPayrollRules } from
 import { formatCurrency } from '../../utils/calculations';
 import { toPositiveNumber } from './dynamicPayrollForm.helpers';
 import { MilitaryCard } from './MilitaryCard';
+import { militaryCardHelp } from './militaryCardHelp';
 import { MilitaryShiftRecordsCard } from './MilitaryShiftRecordsCard';
 import { PresetGrossSummary } from './PresetGrossSummary';
 import { styles } from './styles';
@@ -81,7 +82,8 @@ export const MilitaryBenefitsSection: React.FC<Props> = ({
                     id="diaria-alimentacao"
                     title={rules.meal_allowance!.label}
                     source={meal.source}
-                    help={`Permite combinar faixas no mesmo mês, respeitando o teto combinado${maxMonthlyUnits ? ` de ${maxMonthlyUnits} UFESPs/mês` : ''} (Decreto nº 64.744/2020, art. 3º, parágrafo único). Vedada com alimentação fornecida ou diária de diligência no mesmo serviço.`}
+                    topic="diariaAlimentacao"
+                    help={militaryCardHelp(rules, competence).diariaAlimentacao}
                 >
                     <label className="block md:max-w-xs">
                         <span className={styles.label}>Mês do serviço</span>
@@ -167,7 +169,8 @@ export const MilitaryBenefitsSection: React.FC<Props> = ({
                     id="auxilio-alimentacao"
                     title={rules.food_allowance!.label}
                     source={foodRule.source}
-                    help={`Pago por dia efetivamente elegível (${formatCurrency(foodRule.daily_value)}/dia). Elegibilidade avaliada pela retribuição global do mês anterior frente ao limite de ${foodRule.income_limit_ufesp} UFESPs do 1º dia útil do mês de referência (LC nº 1.425/2025, arts. 7º e 9º, II).`}
+                    topic="auxilioAlimentacao"
+                    help={militaryCardHelp(rules, competence).auxilioAlimentacao}
                 >
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                         <label className="block">

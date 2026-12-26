@@ -4,10 +4,12 @@ import type { MilitaryInputs, MilitaryPayrollMemory, MilitaryPayrollRules } from
 import type { MilitaryIndemnityEvent, MilitaryStandaloneBenefitsInput } from '../../types/militaryStandaloneBenefits';
 import { formatCurrency } from '../../utils/calculations';
 import { MilitaryCard } from './MilitaryCard';
+import { militaryCardHelp } from './militaryCardHelp';
 import { Field, NumberField } from './MilitaryFields';
 import { styles } from './styles';
 
 interface Props {
+    competence: string;
     rules: MilitaryPayrollRules;
     inputs: MilitaryInputs;
     memory?: MilitaryPayrollMemory;
@@ -15,7 +17,7 @@ interface Props {
 }
 
 /** Auxílio-funeral, indenização e salário-família: consulta à parte, sem efeito no líquido. */
-export const MilitaryStandaloneBenefitsCard: React.FC<Props> = ({ rules, inputs, memory, onChange }) => {
+export const MilitaryStandaloneBenefitsCard: React.FC<Props> = ({ rules, inputs, competence, memory, onChange }) => {
     const settings = rules.standalone_benefits;
     if (!settings || !acceptsStandaloneBenefits(rules, inputs)) return null;
     const input = inputs.standaloneBenefits ?? {};
@@ -23,7 +25,8 @@ export const MilitaryStandaloneBenefitsCard: React.FC<Props> = ({ rules, inputs,
     const items = memory?.standaloneBenefits?.items ?? [];
     return (
         <MilitaryCard id="beneficios-avulsos" title={settings.label}
-            help="Estimativas que não entram no holerite nem no líquido. O direito depende de pedido e de apuração. O auxílio-reclusão não é calculado, porque o critério de renda não está confirmado.">
+            topic="beneficiosAParte"
+            help={militaryCardHelp(rules, competence).beneficiosAParte}>
             <p className="text-body-xs text-neutral-600 dark:text-neutral-400">Só para consulta. Nada daqui entra no líquido.</p>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                 <Field label={settings.funeral.label}>

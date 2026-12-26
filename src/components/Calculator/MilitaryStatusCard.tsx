@@ -5,6 +5,7 @@ import type { MilitaryInactiveConfig, MilitaryInactiveInputs, RetirementTaxExemp
 import type { MilitaryInputs, MilitaryPayrollMemory, MilitaryPayrollRules } from '../../types/militaryPayroll';
 import { formatCurrency } from '../../utils/calculations';
 import { MilitaryCard } from './MilitaryCard';
+import { militaryCardHelp } from './militaryCardHelp';
 import { CheckField, Field, NumberField } from './MilitaryFields';
 import { PresetGrossSummary } from './PresetGrossSummary';
 import { styles } from './styles';
@@ -30,7 +31,8 @@ export const MilitaryStatusCard: React.FC<CardProps> = ({ rules, inputs, compete
     const reduction = memory?.inactive?.accumulation?.reduction;
     return (
         <MilitaryCard id="situacao-funcional" title={rules.inactive.label} source={status && inactiveRule(rules, competence)?.source}
-            help="A situação define quais verbas entram, a base da previdência e a isenção do Imposto de Renda. O simulador não decide se há direito à reserva, à reforma ou à pensão.">
+            topic="situacao"
+            help={militaryCardHelp(rules, competence).situacao}>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                 <Field label="Situação">
                     <select id="military-functional-status" className={styles.input} value={status?.code ?? 'ativa'}
@@ -100,7 +102,8 @@ export const MilitaryTaxExemptionCard: React.FC<CardProps & { config?: Retiremen
     const exemption = memory?.inactive?.taxExemption;
     return (
         <MilitaryCard id="isencao-ir" title="Isenção de proventos e pensão" source={rule?.source}
-            help="A parcela isenta por idade vale para proventos e pensão, no mês e no 13º. A isenção por doença grave alcança todo o provento ou pensão e depende de laudo oficial. Créditos avulsos continuam tributados.">
+            topic="isencao"
+            help={militaryCardHelp(rules, competence).isencao}>
             {rule && (
                 <CheckField label={`Tenho ${rule.min_age} anos ou mais: ${formatCurrency(rule.monthly_amount)} por mês sem imposto`}
                     checked={inputs.taxExemptSenior} onChange={taxExemptSenior => onChange({ taxExemptSenior })} />

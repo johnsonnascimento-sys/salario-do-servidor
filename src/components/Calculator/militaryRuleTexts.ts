@@ -78,25 +78,117 @@ export function militaryEventHelp(rules: MilitaryPayrollRules, competence: strin
         ? `diária de ${reserve.coefficients.map(item => `${decimal(item.coefficient, 1)} UBV (${item.label.toLowerCase()})`).join(' e ')}`
         : 'diária em UBV por quadro';
 
+    const thirteenth = resolveMonth(rules.thirteenth?.versions, competence);
+    const vacation = resolveMonth(rules.vacation?.versions, competence);
+    const delegated = rules.delegated_activity;
+    const substitution = resolveMonth(rules.substitution?.versions, competence);
+    const lines = (...items: string[]) => items.join('\n');
+    const advanceExcluded = [thirteenth?.advance_excludes_hazard && 'insalubridade', thirteenth?.advance_excludes_pro_labore && 'pro labore'].filter(Boolean).join(' e ');
+    const extraRules = 'Entra no Imposto de Renda do mês (Lei nº 7.713/1988, art. 3º, § 4º), sem quinquênio, sexta-parte ou incorporação. O líquido fica marcado como não definitivo, porque as demais incidências não estão confirmadas.';
+    const dejemUnits = duty?.units_by_cargo
+        ? ` Cada turno vale ${decimal(duty.units_by_cargo.praca)} UFESPs para praças e ${decimal(duty.units_by_cargo.oficial)} UFESPs para oficiais${duty.max_shifts ? `, até ${duty.max_shifts} por mês` : ''}.`
+        : '';
+    const capital = delegated?.capital_sp;
+    const delegatedRates = capital
+        ? ` Na Capital, a hora vale ${decimal(capital.units_by_cargo.praca, 1)} UFESP para praças e ${decimal(capital.units_by_cargo.oficial, 1)} UFESP para oficiais, com acréscimo de ${formatPercent(capital.multipliers.noturna - 1)} no período noturno e ${formatPercent(capital.multipliers.estrategica - 1)} em região estratégica.`
+        : '';
+    const teachingRates = teaching?.levels
+        ? ` Percentual por hora-aula: ${Object.entries(teaching.levels).map(([level, item]) => `${level.toUpperCase()} ${formatPercent(item.rate, 1)}`).join(', ')}.`
+        : '';
+
     return {
-        decimo: '1ª parte: metade das parcelas permanentes do mês anterior. Acerto: 13º inteiro do ano, menos a 1ª parte, com previdência e imposto próprios.',
-        ferias: 'Um terço da remuneração do mês em que as férias começam, proporcional aos dias. O imposto é calculado à parte.',
-        jornada: `Informe os turnos extras${duty?.hours_per_shift ? ` (${duty.hours_per_shift} h)` : ''}. Sem SPPREV e sem CBPM; tributada no IRRF mensal ordinário (PUIL 022/TJSP), já integrado sem segundo desconto.`,
-        delegada: 'Informe o valor por município/convênio ou selecione a tabela exclusiva da Capital paulista. Ausência de retenção não presume isenção.',
-        representacao: 'Separa função atual, diferença e décimos incorporados (GRI até nov/2019). Sempre excluída da CBPM. MPSP pela tabela desde 08/2026; outros órgãos do Estado, por valor informado. A GAM da Prefeitura não é calculada desde 11/2026, porque falta a tabela (P-03).',
-        aulas_pm: `Base PM 13 (Capitão)${teaching ? `, limite de ${teaching.max_weekly_class_hours} h/a por semana (sem teto mensal)` : ''}. Sem RETP, ATS ou sexta-parte.`,
-        bancas_pm: `Exige designação pelo Comandante-Geral${teaching ? ` e limite de ${teaching.max_designation_exam_hours} h/a por designação` : ''}. Entra no IRRF do mês (Lei nº 7.713/1988, art. 3º, § 4º), sem quinquênio nem sexta-parte (Decreto nº 38.542/1994, art. 4º). As demais incidências estão a confirmar (P-04).`,
-        comissoes_pm: 'Exige designação pelo Comandante-Geral e impede duplicação das mesmas horas com bancas. Entra no IRRF do mês (Lei nº 7.713/1988, art. 3º, § 4º), sem quinquênio nem sexta-parte (Decreto nº 38.542/1994, art. 4º). As demais incidências estão a confirmar (P-04).',
-        br: `${bonusQuotas}Tributável no IRRF (PUIL 015/TJSP), sem SPPREV.`,
-        diaria_viagem: `Decreto nº 48.292/2003: ${travelRule}. Capitais do art. 3º, II: São Paulo, Rio de Janeiro, Recife, Belo Horizonte, Porto Alegre, Belém, Fortaleza e Salvador.`,
-        substituicao: 'Decreto nº 39.169/1994: diferença de padrão, RETP e tempo de serviço, por dia, quando o substituído é Capitão ou superior. Se a função puder ser de mais de um posto, vale o menor (art. 6º). Entra no IRRF e na CBPM.',
-        ajuda_custo: `Decreto nº 39.168/1994: ${relocationRule}Oficial recebe só uma por ano. Sem previdência e CBPM.`,
-        licenca_premio: `Decreto nº 52.031/2007: uma parcela${leave ? ` de ${leave.days} dias` : ''} por ano, igual à remuneração do mês do aniversário, se o Comando deferir. É indenização, sem IRRF (Súmula 136 do STJ), previdência e CBPM.`,
-        jeton: `Decreto-Lei nº 162/1969, art. 2º, e LC nº 1.080/2008, art. 43: UBV × coeficiente do grupo, por sessão${session ? `, até ${session.max_monthly_sessions} por mês` : ''}. O ato do órgão diz o grupo. Entra no IRRF do mês; as demais incidências estão a confirmar.`,
-        abono_permanencia: 'A lei estadual (LC nº 1.354/2020, art. 28) não cita o militar, e o Estado costuma negar o pedido. Por isso, o valor só entra com decisão judicial ou ato de concessão. Entra no IRRF e, pelo entendimento do TJSP, na base do 13º, do terço e da licença-prêmio em dinheiro.',
-        viagem_internacional: 'Não há tabela pública para o exterior. Informe o valor recebido em reais. É tratado como indenização, sem IRRF, previdência e CBPM.',
-        reserva_designada: `Decreto nº 69.059/2024, art. 7º: ${reserveRule}, por dia de 8 horas. Entra no IRRF do mês, sem previdência, CBPM e 13º. Depois de 12 meses, há férias com 1/3${reserve ? ` sobre ${reserve.vacation_days} diárias` : ''}.`,
-        pensao: 'Percentual sobre a base escolhida em “Personalizar cálculo”, ou valor fixo. Lei nº 9.250/1995, art. 4º, II: reduz a base do IRRF mensal quando há decisão judicial, acordo homologado ou escritura pública. Se o desconto simplificado for mais vantajoso, ele é o aplicado.',
-        outros: 'Desconto consolidado vindo de holerite salvo anteriormente. Ele não reduz o Imposto de Renda.',
+        decimo: lines(
+            `1ª parte: ${thirteenth?.advance_rate ? `${formatPercent(thirteenth.advance_rate)} ` : 'parte '}da remuneração permanente do mês anterior${advanceExcluded ? `, sem ${advanceExcluded}` : ''}, no mês de aniversário ou, por opção, nas férias. Acerto em dezembro: o 13º inteiro do ano menos a 1ª parte, com previdência e imposto próprios.`,
+            `Contam as parcelas permanentes de dezembro e, para as variáveis previstas em lei, o maior valor entre a média do ano e o recebido em dezembro. Indenizações e o terço de férias ficam fora.${thirteenth?.full_month_min_days ? ` O mês conta a partir de ${thirteenth.full_month_min_days} dias.` : ''}`,
+            'Normas: Lei Complementar nº 644/1989; Decreto nº 70.310/2025.',
+        ),
+        ferias: lines(
+            `${vacation?.divisor === 3 ? 'Um terço' : 'Adicional'} sobre a remuneração do início do gozo, proporcional aos dias${vacation?.full_days ? ` (integral com ${vacation.full_days} dias)` : ''}. Não tem desconto previdenciário, e o imposto é calculado à parte.`,
+            'Normas: Constituição Federal, art. 7º, XVII; Decreto nº 29.439/1988; Lei Complementar nº 1.013/2007, arts. 7º e 9º.',
+        ),
+        jornada: lines(
+            `DEJEM: turno voluntário${duty?.hours_per_shift ? ` de ${duty.hours_per_shift} h` : ''} fora da escala, pago pelo Estado em UFESPs.${dejemUnits}`,
+            'Não se incorpora, não gera reflexos e não sofre SPPREV nem CBPM. É tributada no IRRF mensal ordinário (PUIL 022/TJSP), já integrado sem segundo desconto. Não se acumula, no mesmo turno, com alimentação.',
+            'Normas: Lei Complementar nº 1.227/2013; Lei nº 17.293/2020.',
+        ),
+        delegada: lines(
+            `Serviço voluntário na folga, pago por prefeitura conveniada. Informe o valor por município ou use a tabela exclusiva da Capital paulista.${delegatedRates}`,
+            `${delegated?.max_daily_hours && delegated.max_monthly_hours ? `Limite somado entre convênios: ${delegated.max_daily_hours} h por dia e ${delegated.max_monthly_hours} h por mês. ` : ''}Não se incorpora. O TJSP reconhece a incidência de Imposto de Renda; ausência de retenção não presume isenção.`,
+            'Normas: Leis do Município de São Paulo nº 14.977/2009 e nº 18.038/2023; convênios municipais.',
+        ),
+        representacao: lines(
+            'Paga em gabinetes, assessorias e funções de confiança, em UBV, com coeficientes que variam conforme o órgão. Separe a função atual, a diferença e os décimos já incorporados (GRI, até nov/2019).',
+            'Sempre excluída da CBPM e sem reflexo no RETP. MPSP pela tabela desde 08/2026; outros órgãos do Estado, por valor informado. A Gratificação por Assistência Militar da Prefeitura de São Paulo não é calculada desde 11/2026, porque falta a tabela atualizada.',
+            'Normas: Lei nº 10.261/1968, art. 135, III; Decreto nº 53.966/2009; Resolução nº 2.351/2026-PGJ; Emenda à Constituição Estadual nº 49/2020.',
+        ),
+        aulas_pm: lines(
+            `Hora-aula calculada sobre o padrão de Capitão (PM 13), qualquer que seja o posto de quem leciona, conforme o nível do curso${teaching ? `, até ${teaching.max_weekly_class_hours} h/a por semana (sem teto mensal)` : ''}.${teachingRates}`,
+            'Não entra em quinquênio nem sexta-parte e não sofre RETP. Entra no 13º pela regra das parcelas variáveis e sujeita-se ao teto.',
+            'Normas: Lei Complementar nº 731/1993, art. 9º (redação da Lei Complementar nº 1.249/2014); Decretos nº 38.542/1994 e nº 50.083/2005.',
+        ),
+        bancas_pm: lines(
+            `Honorários de banca examinadora. Exige designação pelo Comandante-Geral${teaching ? ` e limite de ${teaching.max_designation_exam_hours} h/a por designação` : ''}.`,
+            extraRules,
+            'Normas: Lei Complementar nº 731/1993, art. 9º; Decreto nº 38.542/1994, arts. 3º e 4º.',
+        ),
+        comissoes_pm: lines(
+            'Honorários de comissão de elaboração, aplicação ou correção. Exige designação pelo Comandante-Geral, e as mesmas horas não contam também como banca.',
+            extraRules,
+            'Normas: Lei Complementar nº 731/1993, art. 9º; Decreto nº 38.542/1994, arts. 3º e 4º.',
+        ),
+        br: lines(
+            `${bonusQuotas}Depende do cumprimento de metas${bonus?.min_participation_denominator ? ` e de participação em pelo menos ${bonus.min_participation_numerator}/${bonus.min_participation_denominator} do período avaliado` : ''}.`,
+            'Não se incorpora e não tem desconto de SPPREV. É tributável no IRRF (PUIL 015/TJSP). Inativos, pensionistas e alunos em formação inicial não recebem.',
+            'Normas: Lei Complementar nº 1.245/2014; Decreto nº 70.482/2026.',
+        ),
+        diaria_viagem: lines(
+            'Indeniza pousada e alimentação fora do município-sede, em diligência, missão ou estudo.',
+            `Valores e limites: ${travelRule}. Capitais do art. 3º, II: São Paulo, Rio de Janeiro, Recife, Belo Horizonte, Porto Alegre, Belém, Fortaleza e Salvador.`,
+            'Sem Imposto de Renda e sem previdência. Não é devida quando a Administração fornece alojamento e alimentação.',
+            'Normas: Lei Complementar nº 731/1993, art. 5º; Decreto nº 48.292/2003.',
+        ),
+        substituicao: lines(
+            `Só é paga quando o substituído é Capitão ou de posto superior e exerce função prevista no quadro da unidade. Paga a diferença de padrão, RETP e tempo de serviço, por dia${substitution?.day_divisor ? ` (divisor ${substitution.day_divisor})` : ''}.`,
+            'Se a função puder ser de mais de um posto, vale o menor (art. 6º). Entra no IRRF e na CBPM e conta na média do 13º.',
+            'Normas: Lei Complementar nº 731/1993, art. 4º; Decreto nº 39.169/1994.',
+        ),
+        ajuda_custo: lines(
+            'Indeniza mudança e instalação na movimentação por interesse do serviço; não é devida na transferência a pedido. Valor conforme a distância:',
+            `${relocationRule}Oficial recebe só uma por ano. Sem previdência e CBPM.`,
+            'Normas: Lei Complementar nº 731/1993, art. 5º; Decreto nº 39.168/1994.',
+        ),
+        licenca_premio: lines(
+            `Conversão em dinheiro de uma parcela${leave ? ` de ${leave.days} dias` : ''} por ano, igual à remuneração do mês do aniversário, se o Comando deferir. É indenização, sem IRRF (Súmula 136 do STJ), previdência e CBPM.`,
+            'Saldos não usufruídos têm sido indenizados pela Justiça na passagem para a inatividade.',
+            'Normas: Lei Complementar nº 857/1999, art. 4º-A; Lei Complementar nº 989/2006; Decreto nº 52.031/2007.',
+        ),
+        jeton: lines(
+            `Pago por sessão de órgão de deliberação coletiva: UBV × coeficiente do grupo${session ? `, até ${session.max_monthly_sessions} sessões por mês` : ''}. O ato do órgão diz o grupo.${session?.groups ? ` Coeficientes: ${session.groups.map(group => `${group.label} ${decimal(group.coefficient, 2)}`).join(', ')}.` : ''}`,
+            'Entra no IRRF do mês; as demais incidências não estão confirmadas.',
+            'Normas: Decreto-Lei nº 152/1969; Decreto-Lei nº 162/1969, art. 2º; Lei Complementar nº 1.080/2008, art. 43.',
+        ),
+        abono_permanencia: lines(
+            'A lei estadual não cita o militar, e a via administrativa costuma negar. O TJSP reconhece o direito a quem completou os requisitos da reserva e permaneceu na ativa (Súmula 148). Por isso, o valor só entra com decisão judicial ou ato de concessão.',
+            'Entra no IRRF (STJ, Tema 424) e, pelo entendimento do TJSP, na base do 13º, do terço e da licença-prêmio em dinheiro.',
+            'Normas: Lei Complementar nº 1.354/2020, art. 28; TJSP, Súmula 148 e PUIL nº 0000132-75.2023.8.26.9015.',
+        ),
+        viagem_internacional: lines(
+            'Não há tabela pública para o exterior: informe o valor recebido em reais. É tratado como indenização, sem IRRF, previdência e CBPM.',
+            'Normas: o Decreto nº 48.292/2003 não rege essas viagens; o valor é fixado por ato da Casa Civil (execução pelo Decreto nº 53.980/2009).',
+        ),
+        reserva_designada: lines(
+            `Quem volta ao serviço mantém os proventos e recebe ${reserveRule}, por dia de 8 horas.`,
+            `Entra no IRRF do mês, sem previdência, CBPM e 13º. Depois de 12 meses ininterruptos, há férias com 1/3${reserve ? ` sobre ${reserve.vacation_days} diárias` : ''}.`,
+            'Normas: Decreto-Lei nº 260/1970, art. 26-A; Lei nº 17.293/2020; Decreto nº 69.059/2024, art. 7º.',
+        ),
+        pensao: lines(
+            'Percentual sobre a base escolhida em “Personalizar cálculo”, ou valor fixo, conforme a decisão ou o acordo.',
+            'Reduz a base do IRRF mensal quando há decisão judicial, acordo homologado ou escritura pública. Se o desconto simplificado for mais vantajoso, ele é o aplicado.',
+            'Normas: Lei nº 9.250/1995, art. 4º, II.',
+        ),
+        outros: lines(
+            'Desconto consolidado vindo de holerite salvo anteriormente. Ele não reduz o Imposto de Renda.',
+            'Para empréstimos, associações e seguros, prefira um desconto avulso, com nome próprio; a margem consignável tem cartão próprio.',
+        ),
     };
 }

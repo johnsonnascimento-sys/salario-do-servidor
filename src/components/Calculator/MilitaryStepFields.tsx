@@ -9,13 +9,13 @@ import { formatCurrency } from '../../utils/calculations';
 import { formatRate } from '../../utils/militaryPayslip';
 import { CompetenceCeiling } from './CompetenceCeiling';
 import { toPositiveNumber } from './dynamicPayrollForm.helpers';
-import { HelpContentLinks } from './HelpContentLinks';
 import { MilitaryAviationCard } from './MilitaryAviationCard';
 import { MilitaryBasicSection } from './MilitaryBasicSection';
 import { MilitaryBenefitsSection } from './MilitaryBenefitsSection';
 import { MilitaryAccumulationCard } from './MilitaryAccumulationCard';
 import { MilitaryStandaloneBenefitsCard } from './MilitaryStandaloneBenefitsCard';
 import { MilitaryCard } from './MilitaryCard';
+import { militaryCardHelp } from './militaryCardHelp';
 import { MilitaryConsignableMarginCard } from './MilitaryConsignableMarginCard';
 import { MilitaryEventsSection, type MilitaryRemovedNotice } from './MilitaryEventsSection';
 import { MILITARY_STEP } from './militarySections';
@@ -56,6 +56,7 @@ export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
     const informed = isBenefitInformed(inactive, inputs);
     const competences = useMemo(() => availableMilitaryCompetences(courtConfig), [courtConfig]);
     const marginRule = resolveMonth(rules.consignable_margin?.versions, competence);
+    const cardHelp = militaryCardHelp(rules, competence, Boolean(inactive));
     const setInputs = (change: Partial<MilitaryInputs>) => update('military', { ...inputs, ...change });
     const text = (content: React.ReactNode) => <p className="text-body-sm text-neutral-600 dark:text-neutral-400">{content}</p>;
     const check = (label: string, checked: boolean, change: (value: boolean) => void) => (
@@ -90,11 +91,11 @@ export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
                         {normativeSource && <> <a className="underline" href={normativeSource} target="_blank" rel="noreferrer">Fonte da tabela aplicada</a>.</>}
                     </p>
                     <p>Só aparecem os meses com tabela de padrões, Imposto de Renda e regras obrigatórias cadastradas.</p>
-                    <HelpContentLinks guides={['imposto-de-renda-servidor-publico']} tables={['irrf']} />
+                    <p>{cardHelp.competencia}</p>
                 </div>
             );
             return (
-                <MilitaryCard id="competencia" title="Competência do holerite" help={competenceHelp}>
+                <MilitaryCard id="competencia" title="Competência do holerite" topic="competencia" help={competenceHelp}>
                     <div>
                         <div className="flex max-w-md gap-2.5">
                             <select aria-label="Mês da folha" className={`${styles.input} min-w-0 flex-1`} value={MONTHS[month - 1]}
@@ -143,7 +144,7 @@ export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
             const setPeriods = (value: number) => setInputs({ servicePeriods: Math.max(0, Math.floor(value)) });
             return (
                 <MilitaryCard id="tempo-de-servico" title="Tempo de serviço" source={serviceRule?.source}
-                    help={`Cada quinquênio corresponde a 5 anos de efetivo exercício reconhecido, sem teto legal (CE/SP, art. 115, XVI).${sixthMin ? ` A sexta-parte entra automaticamente aos ${sixthMin * 5} anos (${sixthMin} quinquênios).` : ''}`}>
+                    topic="tempoServico" help={cardHelp.tempoServico}>
                     <div className="max-w-xs">
                         <label htmlFor="military-service-periods" className={styles.label}>Quinquênios</label>
                         <div className="flex items-stretch gap-2">
@@ -186,7 +187,7 @@ export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
             );
         }
         case MILITARY_STEP.benefits: {
-            const standalone = <MilitaryStandaloneBenefitsCard rules={rules} inputs={inputs} memory={calculationReady ? memory : undefined} onChange={setInputs} />;
+            const standalone = <MilitaryStandaloneBenefitsCard competence={competence} rules={rules} inputs={inputs} memory={calculationReady ? memory : undefined} onChange={setInputs} />;
             if (inactive) return <div className="space-y-4">{text('Diária e auxílio de alimentação são só da ativa.')}{standalone}</div>;
             const mealLine = memory?.duty?.lines.find(line => line.benefit && line.label.startsWith(rules.meal_allowance?.label ?? 'Diária de alimentação'));
             const foodLine = memory?.duty?.lines.find(line => line.benefit && line.label.startsWith(rules.food_allowance?.label ?? 'Auxílio-alimentação'));
@@ -215,7 +216,7 @@ export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
             return (
                 <div className="space-y-4">
                     <MilitaryCard id="insalubridade" title={rules.hazard_pay.label} source={hazardRule?.source}
-                        help="Selecione ausência de concessão ou o grau fixado no laudo homologado. Os valores são fixos e iguais para todos os postos.">
+                        topic="insalubridade" help={cardHelp.insalubridade}>
                         <label className="block max-w-sm">
                             <span className={styles.label}>Grau de insalubridade</span>
                             <select
@@ -255,9 +256,7 @@ export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
             return (
                 <div className="space-y-4">
                     <MilitaryCard id="previdencia-militar" title={rules.pension.label} source={inactive ? inactiveRule(rules, competence)?.source : resolveMonth(rules.pension.versions, competence)?.source}
-                        help={inactive
-                            ? 'Na inatividade e na pensão, a contribuição incide só sobre o que passa do teto do INSS. Ela reduz a base do Imposto de Renda.'
-                            : 'Contribuição de alíquota única, sem teto, calculada sobre a remuneração do mês. Ela reduz a base do Imposto de Renda.'}>
+                        topic="previdencia" help={cardHelp.previdencia}>
                         {memory ? (
                             <dl className="space-y-1 text-body-sm text-neutral-700 dark:text-neutral-200">
                                 <div className="flex flex-wrap justify-between gap-2">
@@ -276,7 +275,7 @@ export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
                         ) : text('O desconto aparece quando o cálculo termina.')}
                     </MilitaryCard>
                     <MilitaryCard id="assistencia-medica" title={rules.medical_assistance.label} source={resolveMonth(rules.medical_assistance.versions, competence)?.source}
-                        help="Desconto para a assistência médica. Ele não reduz a base do Imposto de Renda.">
+                        topic="assistenciaMedica" help={cardHelp.assistenciaMedica}>
                         {check('Tenho este desconto no holerite', inputs.medicalAssistance, medicalAssistance => setInputs({ medicalAssistance }))}
                         {memory && memory.medicalAssistance.amount > 0 && (
                             <dl className="space-y-1 text-body-sm text-neutral-700 dark:text-neutral-200">
@@ -307,12 +306,12 @@ export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
                         <a className="underline" href="https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2025/Lei/L15270.htm" target="_blank" rel="noreferrer">Lei nº 15.270/2025</a>{' · '}
                         <a className="underline" href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/decreto/d9580.htm" target="_blank" rel="noreferrer">Decreto nº 9.580/2018</a>
                     </p>
-                    <HelpContentLinks guides={['imposto-de-renda-servidor-publico']} tables={['irrf']} />
+                    <p>{cardHelp.dependentes}</p>
                 </div>
             );
             return (
                 <div className="space-y-4">
-                    <MilitaryCard id="dependentes-ir" title="Dependentes para IR" help={taxHelp}>
+                    <MilitaryCard id="dependentes-ir" title="Dependentes para IR" topic="dependentes" help={taxHelp}>
                         <div className="max-w-xs">
                             <label htmlFor="military-dependents" className={styles.label}>Dependentes (IR)</label>
                             <div className="flex items-stretch gap-2">
@@ -352,6 +351,7 @@ export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
                     {step === MILITARY_STEP.discounts && marginRule && (
                         <MilitaryConsignableMarginCard
                             label={rules.consignable_margin!.label}
+                            help={cardHelp.margem}
                             source={marginRule.source}
                             input={inputs.consignableMargin}
                             memory={memory?.consignableMargin}
