@@ -154,7 +154,7 @@ export const LiveCalculatedExampleBlock: React.FC<LiveCalculatedExampleBlockProp
   const metrics = [
     { label: 'Bruto (com benefícios)', value: formatBRL(summary.grossSalary), tone: 'text-brand-ink dark:text-white' },
     { label: 'Benefícios', value: formatBRL(summary.totalBenefits), tone: 'text-success-700 dark:text-success-400' },
-    { label: 'PSS (Previdência)', value: formatBRL(summary.pss), tone: 'text-error-700 dark:text-error-400' },
+    { label: summary.calculatorState.military ? 'SPPREV (Previdência)' : 'PSS (Previdência)', value: formatBRL(summary.pss), tone: 'text-error-700 dark:text-error-400' },
     { label: 'IRRF', value: formatBRL(summary.irrf), tone: 'text-error-700 dark:text-error-400' },
     { label: 'Total de descontos', value: formatBRL(summary.totalDeductions), tone: 'text-error-700 dark:text-error-400' },
     { label: 'Salário líquido estimado', value: formatBRL(summary.netSalary), tone: 'text-primary-800 dark:text-primary-300', highlight: true },

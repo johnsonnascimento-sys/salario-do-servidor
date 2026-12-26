@@ -1,0 +1,332 @@
+{
+  "kind": "guide",
+  "slug": "remuneracao-policia-militar-sp-pmesp",
+  "title": "Salário da Polícia Militar de São Paulo (PMESP): como ler o contracheque",
+  "shortTitle": "Salário na PMESP",
+  "description": "Entenda as parcelas, os descontos, as verbas extras e a inatividade na Polícia Militar do Estado de São Paulo, com tabela de vencimentos e exemplos calculados.",
+  "seoTitle": "Salário da PM de São Paulo (PMESP) | Salário do Servidor",
+  "seoDescription": "Padrão, RETP, quinquênios, sexta-parte, insalubridade, DEJEM, descontos e reserva na PMESP, com tabela de vencimentos e exemplos calculados.",
+  "category": "remuneracao",
+  "readingTimeMinutes": 12,
+  "updatedAt": "2026-12-26",
+  "configKeys": [
+    "power.MILITAR_SP.salary_bases",
+    "power.MILITAR_SP.military_payroll_rules",
+    "global.ir_deduction"
+  ],
+  "legalBasis": [
+    {
+      "act": "Lei Complementar nº 731/1993",
+      "provision": "Arts. 3º a 9º",
+      "summary": "Define RETP, quinquênios, sexta-parte, substituição, diárias, pro labore e honorários de magistério dos militares do Estado.",
+      "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/1993/alteracao-lei.complementar-731-26.10.1993.html"
+    },
+    {
+      "act": "Lei nº 18.441/2026",
+      "provision": "Anexo III",
+      "summary": "Fixa os padrões de vencimento vigentes desde abril de 2026.",
+      "url": "https://www.al.sp.gov.br/norma/212442"
+    },
+    {
+      "act": "Lei nº 18.442/2026",
+      "summary": "Reorganiza os quadros, as graduações e o ingresso na Polícia Militar.",
+      "url": "https://www.al.sp.gov.br/norma/212443"
+    },
+    {
+      "act": "Lei Complementar nº 1.227/2013",
+      "summary": "Institui a DEJEM, a diária por jornada extraordinária voluntária."
+    },
+    {
+      "act": "Decreto nº 48.292/2003",
+      "summary": "Regulamenta as diárias de viagem dos militares do Estado."
+    },
+    {
+      "act": "Decreto nº 69.059/2024",
+      "provision": "Art. 7º e Anexo II",
+      "summary": "Fixa a diária do policial militar da reserva designado.",
+      "url": "https://www.al.sp.gov.br/repositorio/legislacao/decreto/2024/decreto-69059-18.11.2024.html"
+    },
+    {
+      "act": "Lei Complementar nº 1.245/2014",
+      "summary": "Institui a Bonificação por Resultados.",
+      "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2014/lei.complementar-1245-27.06.2014.html"
+    },
+    {
+      "act": "Lei nº 15.270/2025",
+      "summary": "Cria o redutor mensal do Imposto de Renda, em vigor desde janeiro de 2026.",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15270.htm"
+    }
+  ],
+  "faq": [
+    {
+      "question": "A insalubridade entra no quinquênio?",
+      "answer": "Não. O Tema 47 do IRDR do Tribunal de Justiça de São Paulo fixou que o adicional de insalubridade não integra a base dos quinquênios. Já na sexta-parte, a folha calcula também a parcela sobre a insalubridade, em código próprio."
+    },
+    {
+      "question": "A DEJEM entra na aposentadoria, no décimo terceiro ou nas férias?",
+      "answer": "Não. A DEJEM não se incorpora, não sofre desconto previdenciário e não gera reflexos pela lei. O Imposto de Renda, por outro lado, tem sido reconhecido como devido pelo Tribunal de Justiça de São Paulo."
+    },
+    {
+      "question": "Há desconto de previdência sobre o terço de férias?",
+      "answer": "Não. O terço constitucional de férias não sofre contribuição previdenciária."
+    },
+    {
+      "question": "Oficial da PMESP recebe auxílio-alimentação?",
+      "answer": "Na prática, não. O auxílio depende de a retribuição do mês anterior ficar abaixo de um teto em UFESPs, e o menor vencimento do oficialato já o ultrapassa."
+    },
+    {
+      "question": "Policial militar tem vale-transporte ou adicional noturno?",
+      "answer": "Não. As Súmulas 35 e 36 do Tribunal de Justiça de São Paulo afastam o adicional noturno, por força do RETP, e o auxílio-transporte."
+    }
+  ],
+  "relatedGuides": [
+    "imposto-de-renda-servidor-publico",
+    "ferias-e-decimo-terceiro-servidor-publico",
+    "teto-constitucional-abate-teto"
+  ],
+  "relatedTables": [
+    "irrf"
+  ],
+  "blocks": [
+    {
+      "type": "paragraph",
+      "text": "O policial militar de São Paulo não recebe subsídio em parcela única. O contracheque parte de um padrão de vencimento e soma vantagens permanentes, gratificações por função ou atividade, bônus, jornadas extras voluntárias e indenizações. Cada parcela tem regra própria de desconto, de reflexo e de inatividade."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "vencimentos",
+      "text": "Padrão de vencimento e RETP"
+    },
+    {
+      "type": "paragraph",
+      "text": "O padrão depende do posto ou da graduação. Sobre ele é paga a gratificação pelo Regime Especial de Trabalho Policial Militar (RETP), de valor igual ao próprio padrão, sem necessidade de ato de concessão. O RETP se incorpora aos vencimentos, inclusive na inatividade."
+    },
+    {
+      "type": "live_career_table",
+      "powerName": "MILITAR_SP",
+      "title": "Padrão e RETP por posto e graduação",
+      "caption": "Valores sem adicionais temporais, insalubridade ou outras vantagens."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "tempo-de-servico",
+      "text": "Quinquênios e sexta-parte"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Quinquênio: um adicional a cada cinco anos de efetivo exercício, sem limite de quantidade e sem um incidir sobre o outro. A base reúne padrão, RETP e pro labore.",
+        "Sexta-parte: aos vinte anos de efetivo exercício, um sexto sobre padrão, RETP, quinquênios e pro labore. A folha calcula também a sexta-parte sobre a insalubridade, em código próprio."
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "insalubridade",
+      "text": "Adicional de insalubridade"
+    },
+    {
+      "type": "paragraph",
+      "text": "A insalubridade é paga em valores fixos para os graus máximo, médio e mínimo, iguais para todos os postos e sem reajuste automático. Depende de laudo homologado e é mantida em afastamentos previstos em lei, como férias, casamento, luto e licença para tratamento de saúde. A licença-prêmio não a mantém."
+    },
+    {
+      "type": "live_calculated_example",
+      "scenario": {
+        "title": "Soldado PM com cinco anos de serviço",
+        "subtitle": "Um quinquênio, insalubridade máxima, assistência médica (CBPM) e sem dependentes.",
+        "orgSlug": "pmesp",
+        "stateOverrides": {
+          "cargo": "praca",
+          "padrao": "Soldado",
+          "dependentes": 0,
+          "military": {
+            "hazardPay": true,
+            "hazardDegree": "maximo",
+            "medicalAssistance": true,
+            "servicePeriods": 1
+          }
+        },
+        "ctaTo": "/simulador/pmesp"
+      }
+    },
+    {
+      "type": "live_calculated_example",
+      "scenario": {
+        "title": "1º Sargento PM com vinte anos de serviço",
+        "subtitle": "Quatro quinquênios, sexta-parte, insalubridade máxima, assistência médica (CBPM) e sem dependentes.",
+        "orgSlug": "pmesp",
+        "stateOverrides": {
+          "cargo": "praca",
+          "padrao": "1º Sargento",
+          "dependentes": 0,
+          "military": {
+            "hazardPay": true,
+            "hazardDegree": "maximo",
+            "medicalAssistance": true,
+            "servicePeriods": 4
+          }
+        },
+        "ctaTo": "/simulador/pmesp"
+      }
+    },
+    {
+      "type": "live_calculated_example",
+      "scenario": {
+        "title": "Capitão PM com quinze anos de serviço",
+        "subtitle": "Três quinquênios, insalubridade máxima, assistência médica (CBPM) e sem dependentes.",
+        "orgSlug": "pmesp",
+        "stateOverrides": {
+          "cargo": "oficial",
+          "padrao": "Capitão",
+          "dependentes": 0,
+          "military": {
+            "hazardPay": true,
+            "hazardDegree": "maximo",
+            "medicalAssistance": true,
+            "servicePeriods": 3
+          }
+        },
+        "ctaTo": "/simulador/pmesp"
+      }
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "comando-representacao",
+      "text": "Comando, representação e substituição"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Pro labore: percentual do padrão pago a oficiais em funções de direção, chefia e comando, de batalhão para cima. Entra na base dos quinquênios e da sexta-parte.",
+        "Gratificação de representação: paga em gabinetes, assessorias e funções de confiança, calculada em Unidades Básicas de Valor (UBV). Os coeficientes variam bastante conforme o órgão de exercício.",
+        "Assistência militar na Prefeitura de São Paulo: gratificação municipal calculada sobre um cargo em comissão do município, conforme o posto.",
+        "Substituição: a diferença de vencimentos só é paga quando o substituído é Capitão ou de posto superior e exerce função prevista no quadro da unidade."
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "atividades-especiais",
+      "text": "Atividades especiais, ensino e bônus"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Compensação orgânica: para a aviação policial, sobre padrão e RETP. Não se acumula com a insalubridade e pode ser incorporada aos poucos.",
+        "Hora-aula: calculada sobre o padrão de Capitão, qualquer que seja o posto de quem leciona, conforme o nível do curso. Não entra em quinquênio nem em sexta-parte.",
+        "Bancas e comissões: honorários por designação, sem quinquênio, sexta-parte ou incorporação, com Imposto de Renda.",
+        "Jeton: pago por sessão de órgão de deliberação coletiva, em UBV conforme o grupo do colegiado, com limite mensal de sessões.",
+        "Bonificação por Resultados: depende do cumprimento de metas e do tempo de efetivo exercício. Não se incorpora, e inativos, pensionistas e alunos em formação inicial ficam de fora."
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "jornadas-extras",
+      "text": "Jornadas extras: DEJEM e Atividade Delegada"
+    },
+    {
+      "type": "list",
+      "items": [
+        "DEJEM: turno voluntário de oito horas pago pelo Estado, em UFESPs, com valor maior para oficiais e limite de dez diárias por mês. Não se acumula, no mesmo turno, com alimentação.",
+        "Atividade Delegada: serviço voluntário na folga, pago pela prefeitura conveniada, por hora. Na Capital há acréscimos para trabalho noturno e em regiões estratégicas.",
+        "Nenhuma das duas se incorpora nem conta para a reserva. O Tribunal de Justiça de São Paulo tem reconhecido a incidência de Imposto de Renda sobre ambas."
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "indenizacoes",
+      "text": "Diárias, ajuda de custo e alimentação"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Diária de viagem: indeniza pousada e alimentação fora do município-sede, em UFESPs, com faixas para oficiais e praças e acréscimo conforme o destino. Há parcela menor em viagens sem pernoite.",
+        "Ajuda de custo: paga na movimentação por interesse do serviço, como fração do padrão que varia com a distância. Não é devida na transferência a pedido.",
+        "Diária de alimentação: para jornadas ininterruptas prolongadas, em UFESPs, com limite mensal.",
+        "Auxílio-alimentação: valor por dia trabalhado, restrito a quem recebeu abaixo do teto de retribuição no mês anterior."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Essas verbas têm natureza indenizatória: não se incorporam, não servem de base para vantagens e não sofrem desconto previdenciário nem Imposto de Renda."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "decimo-terceiro-ferias",
+      "text": "Décimo terceiro, férias e licença-prêmio"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Décimo terceiro: considera as parcelas permanentes de dezembro e, para as variáveis previstas em lei, o maior valor entre a média do ano e o recebido em dezembro. O adiantamento é de metade da remuneração permanente, no mês de aniversário ou, por opção, nas férias.",
+        "Terço de férias: calculado sobre a remuneração do início do gozo, de forma proporcional aos dias, sem desconto previdenciário.",
+        "Licença-prêmio: a cada cinco anos, com possibilidade de pedir a conversão de parte em dinheiro. Os saldos não usufruídos têm sido indenizados pela Justiça na passagem para a inatividade."
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "descontos",
+      "text": "Descontos no contracheque"
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        "Teto remuneratório: a soma das parcelas sujeitas ao limite não pode passar do subsídio do Governador. Indenizações ficam fora conforme a lei.",
+        "Previdência militar (SPPREV): na ativa, alíquota única sobre a base de contribuição. Para inativos e pensionistas, a cobrança alcança o que excede o teto do INSS.",
+        "Assistência médica (CBPM): contribuição sobre a retribuição-base de quem é contribuinte, menor para pensionistas. A compulsoriedade tem sido afastada judicialmente.",
+        "Imposto de Renda: tabela progressiva, com a opção entre deduções legais e desconto simplificado e, desde 2026, o redutor mensal. A contribuição à CBPM não reduz a base mensal.",
+        "Consignações: empréstimos e cartões têm margens separadas sobre o líquido elegível."
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "tip",
+      "title": "Centavos",
+      "text": "Quinquênio, sexta-parte, CBPM e pensão alimentícia por percentual são truncados nos centavos pela folha. Uma conta feita com arredondamento comum pode diferir em um centavo."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "inatividade",
+      "text": "Reserva, reforma e pensão"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Reserva e reforma: o padrão, o RETP e os adicionais temporais integram os proventos conforme a regra aplicável a cada pessoa. A insalubridade é computada por avos, conforme o tempo em que foi recebida nos últimos sessenta meses.",
+        "Reserva designada: quem volta ao serviço mantém os proventos e recebe diária em UBV, diferente para oficiais e praças, com férias e um terço após doze meses ininterruptos.",
+        "Abono de permanência: a via administrativa resiste ao pagamento, mas o Tribunal de Justiça de São Paulo reconhece o direito a quem completou os requisitos e permaneceu na ativa.",
+        "Pensão: é benefício próprio dos dependentes habilitados e não corresponde necessariamente à remuneração da ativa."
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "title": "Exemplos não são contracheque oficial",
+      "text": "Os valores mostrados nesta página são calculados pelo simulador com as premissas indicadas em cada exemplo. Designações, decisões judiciais e direitos adquiridos podem mudar o resultado individual."
+    },
+    {
+      "type": "legal_basis",
+      "title": "Fontes oficiais"
+    },
+    {
+      "type": "faq",
+      "title": "Perguntas frequentes sobre o salário na PMESP"
+    },
+    {
+      "type": "simulator_cta",
+      "title": "Simule o seu contracheque na PMESP",
+      "description": "Informe posto ou graduação, quinquênios, insalubridade e verbas extras para estimar o líquido.",
+      "orgSlug": "pmesp",
+      "buttonLabel": "Simular PMESP"
+    }
+  ]
+}

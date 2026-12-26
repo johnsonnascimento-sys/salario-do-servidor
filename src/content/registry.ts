@@ -10,6 +10,7 @@ import pssGuide from './guias/contribuicao-previdenciaria-pss-funpresp.json';
 import pjuGuide from './guias/como-e-calculado-salario-pju.json';
 import tetoGuide from './guias/teto-constitucional-abate-teto.json';
 import ferias13Guide from './guias/ferias-e-decimo-terceiro-servidor-publico.json';
+import pmespGuide from './guias/remuneracao-policia-militar-sp-pmesp.json';
 
 export const TABLES: TableEntry[] = [
   irrfTable,
@@ -24,6 +25,7 @@ export const GUIDES: GuideEntry[] = [
   pjuGuide,
   tetoGuide,
   ferias13Guide,
+  pmespGuide,
 ] as GuideEntry[];
 
 export function getGuideBySlug(slug: string | undefined): GuideEntry | undefined {
