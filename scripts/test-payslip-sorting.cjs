@@ -154,7 +154,7 @@ test('Table headers expose accessible sorting and reset the page on every click'
   let error = null;
   const requests = [];
   const { default: Page } = loadSource('src/pages/UserPayslipsPage.tsx', {
-    react: { ...React, useMemo: (fn) => fn(), useState: (initial) => [initial, () => {}] },
+    react: { ...React, useMemo: (fn) => fn(), useState: (initial) => [initial, () => {}], useRef: (initial) => ({ current: initial }) },
     'react/jsx-runtime': require('react/jsx-runtime'),
     'react-router-dom': {
       useNavigate: () => () => {},
@@ -162,7 +162,7 @@ test('Table headers expose accessible sorting and reset the page on every click'
     },
     'lucide-react': require('lucide-react'),
     '../hooks/user/useUserPayslips': { useUserPayslips: () => ({
-      filters, loading, error, result: { data: [], page: 2, pageSize: 10, count: 24 },
+      filters, loading, error, yearOptions: [2026], result: { data: [], page: 2, pageSize: 10, count: 24 },
       reload: async (next) => { requests.push(next); },
     }) },
     '../utils/calculations': { formatCurrency: String },

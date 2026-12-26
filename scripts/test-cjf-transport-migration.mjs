@@ -11,6 +11,8 @@ const { PGlite } = await import(moduleName);
 const database = new PGlite();
 const baseline = JSON.parse(readFileSync('tests/fixtures/cjf-transport-reference.json', 'utf8'));
 const diff = JSON.parse(readFileSync('src/docs/cjf-transporte/expected-configuration-diff.json', 'utf8'));
+// Values recorded while the former runtime fallback still existed; it was removed after the migration.
+const rehearsal = JSON.parse(readFileSync('src/docs/cjf-transporte/rehearsal.json', 'utf8'));
 const migration = readFileSync('supabase/migrations/20261207021000_cjf_transport_indemnity_guarded.sql', 'utf8');
 const proposed = diff.added.transport_indemnity;
 const server = await createServer({ configFile: false, server: { middlewareMode: true, hmr: false }, appType: 'custom' });
@@ -65,26 +67,25 @@ try {
     await database.query("DELETE FROM public.org_config WHERE org_slug = 'cjf'");
     await assert.rejects(database.exec(migration), /query returned no rows/);
 
-    const { getTransitionalOrgFallback } = await server.ssrLoadModule('/src/services/config/transitionalOrgFallback.ts');
     const { calculateTransportIndemnity } = await server.ssrLoadModule('/src/services/agency/engine/modules/transportIndemnityCalculations.ts');
-    const fallback = getTransitionalOrgFallback('cjf').configuration.transport_indemnity;
-    assert.deepEqual(proposed, fallback, 'The proposed rule must match the reviewed runtime fallback');
     const calculate = (rule, competencia, days, selection) => calculateTransportIndemnity({
         orgSlug: 'cjf', competencia, transporteIndenizacaoAtivo: true,
         transporteIndenizacaoDias: days, transporteIndenizacaoSelecao: selection,
         agencyConfig: { transportIndemnity: rule, orgCapabilities: baseline.configuration.org_capabilities },
     });
+    // Independent expectation, in cents: 1/20 of the service-month amount per day, half cent up, nothing before 2025.
+    const fullCents = { 2025: 228921, 2026: 239130 };
+    const expectedAmount = (service, days) => Math.floor(((fullCents[service.slice(0, 4)] ?? 0) * Math.min(days, 20) * 2 + 20) / 40) / 100;
     const examples = [];
     for (const competence of ['2025-01', '2025-02', '2025-12', '2026-01', '2026-02', '2026-04', '2026-05', '2026-12']) {
         for (const days of [0, 1, 3, 10, 19, 20, 21]) {
-            const existing = calculate(fallback, competence, days);
             const migrated = calculate(proposed, competence, days);
-            assert.deepEqual(migrated, existing);
+            assert.equal(migrated.amount, expectedAmount(migrated.serviceCompetence, days), `${competence}, ${days} days`);
             if (days === 10) examples.push({ payment: competence, service: migrated.serviceCompetence, status: migrated.status, amount: migrated.amount });
         }
     }
+    assert.deepEqual(examples, rehearsal.examples, 'The rule must reproduce the recorded rehearsal');
     const selection = { modo: 'avulsos', diasAvulsos: ['2025-12-30', '2026-01-02'] };
-    assert.deepEqual(calculate(proposed, '2026-02', 0, selection), calculate(fallback, '2026-02', 0, selection));
     assert.equal(calculate(proposed, '2026-02', 0, selection).amount, 234.03);
     assert.equal(calculate(proposed, '2026-01', 10).amount, 1144.61);
     assert.equal(calculate(proposed, '2026-02', 10).amount, 1195.65);
@@ -99,21 +100,27 @@ try {
     const { AgencyCalculationEngine } = await server.ssrLoadModule('/src/services/agency/engine/AgencyCalculationEngine.ts');
     const metadata = { org_slug: 'cjf', org_name: 'Justiça Federal', power_name: 'PJU' };
     const adapt = configuration => mapEffectiveConfigToCourtConfig(deepMergeMultiple(fixture.effectiveConfig, configuration, metadata));
-    const beforeCourt = adapt({ ...baseline.configuration, transport_indemnity: fallback });
-    const afterCourt = adapt(migratedConfig);
+    const court = adapt(migratedConfig);
+    const cents = value => Math.round(value * 100);
     const engineExamples = [];
-    for (const [payment, month, expectedAmount] of [['2026-01', 'JANEIRO', 1144.61], ['2026-02', 'FEVEREIRO', 1195.65], ['2026-12', 'DEZEMBRO', 1195.65]]) {
-        const state = { ...fixture.calculatorState, mesRef: month, anoRef: 2026, transporteIndenizacaoAtivo: true, transporteIndenizacaoDias: 10 };
-        const run = court => new AgencyCalculationEngine().calculateTotal(mapStateToAgencyParams(state, 'cjf', court));
-        const oldResult = await run(beforeCourt);
-        const newResult = await run(afterCourt);
-        assert.deepEqual(newResult, oldResult, 'The full official engine output must remain identical');
-        assert.equal(newResult.breakdown.transporteIndenizacaoValor, expectedAmount);
-        engineExamples.push({ payment, transport: expectedAmount, netSalary: newResult.netSalary });
+    for (const [payment, month, amount] of [['2026-01', 'JANEIRO', 1144.61], ['2026-02', 'FEVEREIRO', 1195.65], ['2026-12', 'DEZEMBRO', 1195.65]]) {
+        const run = active => new AgencyCalculationEngine().calculateTotal(mapStateToAgencyParams({
+            ...fixture.calculatorState, mesRef: month, anoRef: 2026, transporteIndenizacaoAtivo: active, transporteIndenizacaoDias: 10,
+        }, 'cjf', court));
+        const result = await run(true);
+        const without = await run(false);
+        const recorded = rehearsal.engineExamples.find(example => example.payment === payment);
+        assert.equal(result.breakdown.transporteIndenizacaoValor, amount);
+        assert.equal(recorded.transport, amount);
+        // The rehearsal kept fractions of a cent; since then each payroll line is closed in cents.
+        assert.ok(Math.abs(result.netSalary - recorded.netSalary) < 0.01, `${payment}: net salary recorded in the rehearsal`);
+        assert.equal(cents(result.netSalary) - cents(without.netSalary), cents(amount), 'The allowance must not change any deduction');
+        assert.equal(cents(result.totalDeductions), cents(without.totalDeductions));
+        engineExamples.push({ payment, transport: amount, netSalary: result.netSalary });
     }
     const report = { result: 'passed', database: 'isolated in-memory PostgreSQL (PGlite)',
-        capturedReferenceMd5: baseline.fingerprint, migrationCases: 10, parityCases: 57,
-        fullEngineParityCases: 3, examples, engineExamples };
+        capturedReferenceMd5: baseline.fingerprint, migrationCases: 10, ruleCases: 57,
+        fullEngineCases: 3, examples, engineExamples };
     console.log(JSON.stringify(report, null, 2));
 } finally {
     await server.close();
