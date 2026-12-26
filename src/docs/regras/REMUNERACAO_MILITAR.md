@@ -193,7 +193,7 @@ Outras travas: representação fora do período informado é recusada; GRI apura
 
 ## Números na tela e no cálculo
 
-Percentuais, frações, unidades e limites vêm de `military_payroll_rules` na competência, inclusive nos rótulos, nos textos de ajuda e no catálogo (`militaryRuleTexts.ts`). Sem a regra do mês, o texto sai sem o número. Faltando na configuração um limite da Atividade Delegada, da DEJEM, da diária de alimentação, das férias ou do 13º, ou as frações da diária, o motor recusa o cálculo. Continuam no código: os indicadores usados quando a regra não os traz (sexta-parte sobre a insalubridade, insalubridade no quinquênio, pro labore na previdência e CBPM no terço) e os 5 anos de cada quinquênio. O teste `tests/pmSpValoresConfig.test.ts` confere os dois lados.
+Percentuais, frações, unidades e limites vêm de `military_payroll_rules` na competência, inclusive nos rótulos, nos textos de ajuda e no catálogo (`militaryRuleTexts.ts` e `militaryCardHelp.ts`). Sem a regra do mês, o texto sai sem o número. Cada ajuda cita as normas e aponta a seção do guia da PMESP e os guias gerais relacionados (`militaryHelpLinks.ts`); assunto novo entra nesse mapa. Faltando na configuração um limite da Atividade Delegada, da DEJEM, da diária de alimentação, das férias ou do 13º, ou as frações da diária, o motor recusa o cálculo. Continuam no código: os indicadores usados quando a regra não os traz (sexta-parte sobre a insalubridade, insalubridade no quinquênio, pro labore na previdência e CBPM no terço) e os 5 anos de cada quinquênio. O teste `tests/pmSpValoresConfig.test.ts` confere os dois lados.
 
 ## Abate-teto
 

@@ -6,6 +6,7 @@ import type { MilitaryBenefitAccumulationInput, MilitaryInactiveConfig, Military
 import type { MilitaryInputs, MilitaryPayrollMemory, MilitaryPayrollRules } from '../../types/militaryPayroll';
 import { type EditorProps, Notes } from './MilitaryActiveCreditEditors';
 import { MilitaryCard } from './MilitaryCard';
+import { militaryCardHelp } from './militaryCardHelp';
 import { CheckField, Field, NumberField } from './MilitaryFields';
 import { PresetGrossSummary } from './PresetGrossSummary';
 import { styles } from './styles';
@@ -34,7 +35,8 @@ export const MilitaryAccumulationCard: React.FC<CardProps> = ({ rules, inputs, c
     const result = memory?.inactive?.accumulation;
     return (
         <MilitaryCard id="acumulacao-beneficios" title={settings.label} source={rule?.source}
-            help="Quem recebe mais de uma aposentadoria ou pensão tem um só limite sem previdência para a soma. Na pensão, o benefício menor também pode ser reduzido. O simulador atende dois benefícios.">
+            topic="acumulacao"
+            help={militaryCardHelp(rules, competence).acumulacao}>
             <CheckField label="Recebo outra aposentadoria ou pensão" checked={Boolean(input)}
                 onChange={checked => onChange({ accumulation: checked ? {} : undefined })} />
             {input && (

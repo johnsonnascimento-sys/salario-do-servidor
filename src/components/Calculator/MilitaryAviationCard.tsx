@@ -9,6 +9,7 @@ import type {
     MilitaryPayrollRules,
 } from '../../types/militaryPayroll';
 import { MilitaryCard } from './MilitaryCard';
+import { militaryCardHelp } from './militaryCardHelp';
 import { PresetGrossSummary } from './PresetGrossSummary';
 import { styles } from './styles';
 import { toPositiveNumber } from './dynamicPayrollForm.helpers';
@@ -56,7 +57,8 @@ export const MilitaryAviationCard: React.FC<Props> = ({ rules, inputs, competenc
             id="compensacao-organica"
             title={config.label}
             source={rule?.source}
-            help="LC nº 745/1993 e Decreto nº 38.541/1994. Exige ato de concessão, função e horas anuais mínimas em missão policial. Inacumulável com insalubridade; sem reflexos em ATS e sexta-parte."
+            topic="compensacao"
+            help={militaryCardHelp(rules, competence).compensacao}
         >
             <label className={styles.checkboxLabel}>
                 <input

@@ -85,7 +85,7 @@ export const MilitaryEventRow: React.FC<MilitaryEventRowProps> = ({
     useEffect(() => { if (!editing) setPersonalizing(false); }, [editing]);
     const cardId = militaryEventElementId(event.id);
     const panelId = `${cardId}-editor`;
-    const help = { label: `Explicação sobre ${event.label}`, content: <MilitaryHelp source={source}>{helpText}</MilitaryHelp> };
+    const help = { label: `Explicação sobre ${event.label}`, content: <MilitaryHelp topic={event.id} source={source}>{helpText}</MilitaryHelp> };
 
     const moneyField = (label: string, value: number, change: (value: number) => void) => (
         <label className="block">

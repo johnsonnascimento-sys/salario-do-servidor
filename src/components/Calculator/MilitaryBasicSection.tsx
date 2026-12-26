@@ -7,7 +7,7 @@ import type { CalculatorState, CourtConfig } from '../../types';
 import type { MilitaryInputs, MilitaryPayrollRules } from '../../types/militaryPayroll';
 import { formatCurrency } from '../../utils/calculations';
 import { formatRate } from '../../utils/militaryPayslip';
-import { HelpContentLinks } from './HelpContentLinks';
+import { militaryCardHelp } from './militaryCardHelp';
 import { MilitaryCard } from './MilitaryCard';
 import { MilitaryPromotionNotice } from './MilitaryPromotionNotice';
 import { PresetGrossSummary } from './PresetGrossSummary';
@@ -95,12 +95,12 @@ export const MilitaryBasicSection: React.FC<MilitaryBasicSectionProps> = ({
                     </a>
                 )}
             </p>
-            <HelpContentLinks guides={['imposto-de-renda-servidor-publico']} tables={['irrf']} />
+            <p>{militaryCardHelp(rules, competence).dados}</p>
         </div>
     );
 
     return (
-        <MilitaryCard id="dados-principais" title="Dados principais" help={helpContent}>
+        <MilitaryCard id="dados-principais" title="Dados principais" topic="dados" help={helpContent}>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                 <label className="block">
                     <span className={styles.label}>Quadro / Categoria</span>

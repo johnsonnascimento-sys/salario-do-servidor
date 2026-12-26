@@ -1,3 +1,9 @@
+## PMESP: ajudas da calculadora mais completas — 26/12/2026
+
+- **Textos:** todos os ícones de ajuda da folha militar explicam a verba, citam as normas e levam à seção do guia da PMESP e aos guias gerais relacionados.
+- **Guias:** o atalho para uma seção (`#âncora`) passa a rolar a página até ela.
+- **Não muda:** nenhum cálculo.
+
 ## Guia da PMESP no menu Guias — 26/12/2026
 
 - **Novo:** `/guias/remuneracao-policia-militar-sp-pmesp`, sobre parcelas, verbas extras, descontos e inatividade.

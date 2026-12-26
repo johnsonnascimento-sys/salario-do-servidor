@@ -6,6 +6,7 @@ export type GuideSlug =
   | 'contribuicao-previdenciaria-pss-funpresp'
   | 'ferias-e-decimo-terceiro-servidor-publico'
   | 'imposto-de-renda-servidor-publico'
+  | 'remuneracao-policia-militar-sp-pmesp'
   | 'teto-constitucional-abate-teto';
 
 export type TableSlug = 'irrf' | 'pss' | 'pju' | 'mpu';
@@ -13,6 +14,8 @@ export type TableSlug = 'irrf' | 'pss' | 'pju' | 'mpu';
 export interface ContentLinkSelection {
   guides?: GuideSlug[];
   tables?: TableSlug[];
+  /** Atalho para uma seção de um guia. */
+  section?: { guide: GuideSlug; anchor: string; label: string };
 }
 
 export function getPresetContentLinks(
@@ -67,8 +70,8 @@ export function getPresetContentLinks(
   }
 }
 
-export function HelpContentLinks({ guides = [] }: ContentLinkSelection) {
-  const resolvedGuides = guides
+export function HelpContentLinks({ guides = [], section }: ContentLinkSelection) {
+  const resolvedGuides = [...(section ? [section.guide] : []), ...guides]
     .map((slug) => getGuideBySlug(slug))
     .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry));
 
@@ -85,12 +88,12 @@ export function HelpContentLinks({ guides = [] }: ContentLinkSelection) {
         {resolvedGuides.map((guide) => (
           <a
             key={guide.slug}
-            href={`/guias/${guide.slug}`}
+            href={`/guias/${guide.slug}${section?.guide === guide.slug ? `#${section.anchor}` : ''}`}
             target="_blank"
             rel="noopener noreferrer"
             className="font-medium text-brand-blue underline decoration-brand-blue/40 hover:decoration-brand-blue dark:text-brand-sky dark:decoration-brand-sky/40 dark:hover:decoration-brand-sky"
           >
-            Guia: {guide.shortTitle}
+            Guia: {guide.shortTitle}{section?.guide === guide.slug ? ` (${section.label})` : ''}
           </a>
         ))}
       </p>

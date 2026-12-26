@@ -7,6 +7,7 @@ import { CheckField } from './MilitaryFields';
 
 interface Props {
     label: string;
+    help: string;
     source?: string;
     input?: MilitaryConsignableMarginInput;
     memory?: MilitaryConsignableMarginMemory;
@@ -17,11 +18,10 @@ const row = 'flex items-start justify-between gap-3 py-1.5';
 const money = 'shrink-0 font-mono font-semibold tabular-nums';
 
 /** Quanto pode ser comprometido com consignados. Só informa: nada é descontado. */
-export const MilitaryConsignableMarginCard: React.FC<Props> = ({ label, source, input, memory, onChange }) => {
+export const MilitaryConsignableMarginCard: React.FC<Props> = ({ label, help, source, input, memory, onChange }) => {
     const optional = (memory?.parcels ?? []).filter(item => item.optional);
     return (
-        <MilitaryCard id="margem-consignavel" title={label} source={source}
-            help="Parcelas permanentes menos os descontos obrigatórios (Decreto nº 60.435/2014, arts. 2º e 3º). Extras, indenizações, alimentação, 13º e férias ficam fora.">
+        <MilitaryCard id="margem-consignavel" title={label} source={source} topic="margem" help={help}>
             <p className="text-body-sm text-neutral-600 dark:text-neutral-400">
                 Estimativa do limite para empréstimos e cartões. Não entra como desconto. O que você já tem contratado reduz o valor disponível.
             </p>
