@@ -14,6 +14,7 @@ import { useCalculatorState } from './calculator/useCalculatorState';
 import { useCalculatorConfig } from './calculator/useCalculatorConfig';
 import { useCalculatorExport } from './calculator/useCalculatorExport';
 import { useCalculatorResults } from './calculator/useCalculatorResults';
+import { useCareerFromSearch } from './calculator/useCareerFromSearch';
 import { useUserAuth } from './user/useUserAuth';
 import { createPayslip, updatePayslip } from '../services/user/payslipService';
 import { getMyProfile } from '../services/user/profileService';
@@ -78,6 +79,8 @@ export const useCalculator = () => {
     } = useCalculatorConfig(slug);
 
     const state = useMemo(() => withMilitaryDefaults(formState, courtConfig), [formState, courtConfig]);
+
+    useCareerFromSearch({ locationSearch: location.search, slug, courtConfig, skip: isRestoringSavedSnapshot, updateMany: rawUpdateMany });
 
     const {
         donationModalOpen,

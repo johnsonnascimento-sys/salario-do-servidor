@@ -4,6 +4,7 @@ import { ArrowRight, Clock, Mail } from 'lucide-react';
 import type { PublicOrgCatalogItem } from '../../types';
 import { resolveHubSearchShortcut } from '../../services/config/orgCatalogService';
 import { getMatchedCareerAliases } from '../../services/config/catalogCareerAliases';
+import { careerSearchSuffix } from '../../services/config/catalogCareerSelection';
 
 export const CONTACT_EMAIL = 'contato@salariodoservidor.com.br';
 
@@ -57,6 +58,7 @@ export const OrgCatalogCard: React.FC<OrgCatalogCardProps> = ({ item, searchQuer
   const branchLabel = BRANCH_LABELS[item.branch] || item.power_name;
   const searchShortcut = !isComingSoon ? resolveHubSearchShortcut(item, searchQuery) : null;
   const matchedCareers = getMatchedCareerAliases(item, searchQuery);
+  const careerSuffix = careerSearchSuffix(matchedCareers);
 
   if (isComingSoon) {
     const priorityHref = buildOrgPriorityMailto(`${item.short_name} — ${item.org_name}`);
@@ -69,7 +71,7 @@ export const OrgCatalogCard: React.FC<OrgCatalogCardProps> = ({ item, searchQuer
         />
 
         <Link
-          to={`/simulador/${item.org_slug}`}
+          to={`/simulador/${item.org_slug}${careerSuffix}`}
           className="block rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
         >
           <div className="mb-3 flex items-center justify-between gap-3">
@@ -109,13 +111,13 @@ export const OrgCatalogCard: React.FC<OrgCatalogCardProps> = ({ item, searchQuer
           )}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Link
-              to={`/simulador/${item.org_slug}`}
+              to={`/simulador/${item.org_slug}${careerSuffix}`}
               className="text-caption font-medium text-neutral-500 transition-colors hover:text-brand-blue dark:text-neutral-400 dark:hover:text-brand-sky"
             >
               Escolher tribunal no {item.short_name}
             </Link>
             <Link
-              to={`/simulador/${searchShortcut.org_slug}`}
+              to={`/simulador/${searchShortcut.org_slug}${careerSuffix}`}
               className="inline-flex items-center gap-1.5 rounded-full bg-brand-blue/10 px-3 py-1.5 text-body-xs font-bold text-brand-blue transition-colors hover:bg-brand-blue hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue dark:bg-brand-sky/15 dark:text-brand-sky dark:hover:bg-brand-sky dark:hover:text-brand-ink"
             >
               <span>{searchShortcut.label}</span>
@@ -179,7 +181,7 @@ export const OrgCatalogCard: React.FC<OrgCatalogCardProps> = ({ item, searchQuer
         />
 
         <Link
-          to={`/simulador/${item.org_slug}`}
+          to={`/simulador/${item.org_slug}${careerSuffix}`}
           className="block rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
         >
           <div className="mb-3 flex items-center justify-between gap-3">
@@ -219,13 +221,13 @@ export const OrgCatalogCard: React.FC<OrgCatalogCardProps> = ({ item, searchQuer
           )}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Link
-              to={`/simulador/${item.org_slug}`}
+              to={`/simulador/${item.org_slug}${careerSuffix}`}
               className="text-caption font-medium text-neutral-500 transition-colors hover:text-brand-blue dark:text-neutral-400 dark:hover:text-brand-sky"
             >
               Escolher tribunal no {item.short_name}
             </Link>
             <Link
-              to={`/simulador/${searchShortcut.org_slug}`}
+              to={`/simulador/${searchShortcut.org_slug}${careerSuffix}`}
               className="inline-flex items-center gap-1.5 rounded-full bg-brand-blue/10 px-3 py-1.5 text-body-xs font-bold text-brand-blue transition-colors hover:bg-brand-blue hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue dark:bg-brand-sky/15 dark:text-brand-sky dark:hover:bg-brand-sky dark:hover:text-brand-ink"
             >
               <span>{searchShortcut.label}</span>
@@ -239,7 +241,7 @@ export const OrgCatalogCard: React.FC<OrgCatalogCardProps> = ({ item, searchQuer
 
   return (
     <Link
-      to={`/simulador/${item.org_slug}`}
+      to={`/simulador/${item.org_slug}${careerSuffix}`}
       className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-neutral-200 bg-white p-6 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-blue hover:shadow-card-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue motion-reduce:transform-none dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-brand-sky"
     >
       <div

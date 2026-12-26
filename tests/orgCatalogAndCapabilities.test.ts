@@ -18,7 +18,10 @@ import {
   resolveHubSearchShortcut,
   sortOrgCatalogItems,
 } from '../src/services/config/orgCatalogService';
-import { getMatchedCareerAliases } from '../src/services/config/catalogCareerAliases';
+import { getCareerSearchAliases, getMatchedCareerAliases } from '../src/services/config/catalogCareerAliases';
+import { careerSearchSuffix, resolveCareerSelection } from '../src/services/config/catalogCareerSelection';
+import { mapEffectiveConfigToCourtConfig } from '../src/services/config/mapEffectiveConfig';
+import { militaryEffectiveConfig } from './fixtures/militaryConfig';
 import { useCalculatorConfig } from '../src/hooks/calculator/useCalculatorConfig';
 import { OrgCatalogSection } from '../src/components/Home/OrgCatalogSection';
 import type { CourtConfig, PublicOrgCatalogItem } from '../src/types';
@@ -681,8 +684,8 @@ test('busca inicial encontra cargos no singular e plural, combinações cargo+ó
   await act(async () => {
     searchInput.props.onChange({ target: { value: 'analistas' } });
   });
-  assert.ok(tree.root.findAllByProps({ href: '/simulador/pju' }).length >= 1);
-  assert.ok(tree.root.findAllByProps({ href: '/simulador/mpu' }).length >= 1);
+  assert.ok(tree.root.findAllByProps({ href: '/simulador/pju?cargo=Analista%20Judici%C3%A1rio' }).length >= 1);
+  assert.ok(tree.root.findAllByProps({ href: '/simulador/mpu?cargo=Analista%20do%20MPU' }).length >= 1);
   const analistasJson = JSON.stringify(tree.toJSON());
   assert.match(analistasJson, /Analista Judiciário/);
   assert.match(analistasJson, /Analista do MPU/);
@@ -707,4 +710,26 @@ test('busca inicial encontra cargos no singular e plural, combinações cargo+ó
   assert.doesNotMatch(pjuOnlyJson, /Cargos encontrados na busca/);
 
   await act(async () => { tree.unmount(); });
+});
+
+test('cargo da busca vira a seleção do simulador', () => {
+  const military = mapEffectiveConfigToCourtConfig(
+    militaryEffectiveConfig((path) => readFileSync(path, 'utf8')) as any
+  );
+  const federal = { bases: { salario: { analista: {}, tecnico: {} } } } as any;
+  const aliases = getCareerSearchAliases({ org_slug: 'pmesp', branch: 'estadual' });
+  const generic = ['Policial Militar', 'Praça PM', 'Oficial PM'];
+
+  for (const alias of aliases) {
+    const selection = resolveCareerSelection(alias, military);
+    assert.equal(Boolean(selection), !generic.includes(alias), alias);
+  }
+  assert.deepEqual(resolveCareerSelection('Soldado', military), { cargo: 'praca', padrao: 'Soldado' });
+  assert.deepEqual(resolveCareerSelection('Ten Cel PM', military), { cargo: 'oficial', padrao: 'Tenente-Coronel' });
+  assert.deepEqual(resolveCareerSelection('Técnico Judiciário', federal), { cargo: 'tecnico' });
+  assert.equal(resolveCareerSelection('Auxiliar Judiciário', federal), null);
+  assert.equal(resolveCareerSelection('Soldado', federal), null);
+  assert.equal(resolveCareerSelection('inexistente', military), null);
+  assert.equal(careerSearchSuffix(['Policial Militar']), '');
+  assert.equal(careerSearchSuffix(['Sd PM', 'Al Sd PM']), '?cargo=Sd%20PM');
 });
