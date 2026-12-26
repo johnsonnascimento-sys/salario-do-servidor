@@ -1,3 +1,14 @@
+## AQ de treinamento no Judiciário: cada conjunto em centavos — 26/12/2026
+
+- **Conta:** cada 1% do vencimento, que corresponde a um conjunto de ações de treinamento, é arredondado ao centavo antes da soma. Antes, os 2% ou 3% eram aplicados de uma vez.
+- **Evidência:** holerite da JMU de 10/2025, com 3% sobre R$ 5.663,47: pagos R$ 169,89 (antes, R$ 169,90). A folha inteira passa a fechar no centavo.
+- **Norma:** Lei nº 11.416/2006, art. 15, V e § 2º, redação original. O percentual, o limite e o vencimento não mudam.
+- **Competências:** até 12/2025. Desde 2026, o AQ é uma fração do valor de referência e não muda.
+- **Alcance:** JMU, CJF e PJU, na folha mensal e nas bases que incluem o AQ (previdência, Funpresp, 13º, férias, horas extras, adicional noturno, licença compensatória, GAACTA e adicionais ocupacionais). Só a JMU tem holerite que confirme.
+- **Efeito:** no valor da rubrica, R$ 0,01 em 26 dos 39 padrões com 3% e em 22 com 2%, para mais ou para menos. Com 1%, nada muda.
+- **Não muda:** o MPU e os valores gravados nos holerites salvos.
+- **Migração:** nenhuma. Usa `aq_rules.treinamento_coef`, já cadastrado em `power_config`.
+
 ## Previdência federal: início das faixas como na portaria — 26/12/2026
 
 - **Conta:** cada faixa da contribuição ao RPPS começa no limite publicado, um centavo acima do fim da anterior. O total continua arredondado ao centavo. Substitui as transições contínuas adotadas em 23/12/2026.

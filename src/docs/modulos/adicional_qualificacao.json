@@ -1,0 +1,34 @@
+{
+  "id": "adicional_qualificacao",
+  "presets": [],
+  "steps": [],
+  "card": {
+    "files": [
+      "src/components/Calculator/SimplePresetFields.tsx"
+    ],
+    "entry": "src/components/Calculator/SimplePresetFields.tsx"
+  },
+  "engine": {
+    "files": [
+      "src/services/agency/engine/modules/baseCalculations.ts"
+    ],
+    "entry": "src/services/agency/engine/modules/baseCalculations.ts"
+  },
+  "configuration": {
+    "layers": ["power", "org"],
+    "files": [
+      "src/services/config/mapEffectiveConfig.ts",
+      "src/services/config/orgCapabilityDefaults.ts"
+    ]
+  },
+  "state": [
+    "src/services/agency/adapters/stateToParams.ts"
+  ],
+  "result": [
+    "src/utils/calculatorResultRows.ts"
+  ],
+  "rule": "src/docs/regras/ADICIONAL_QUALIFICACAO.md",
+  "tests": [
+    "scripts/test-calculator-loading.mjs"
+  ]
+}

@@ -7,7 +7,7 @@ import type { PensionRetroMemory, PensionRubricAssessment } from '../../../../ty
 import type { ThirteenthEntry, ThirteenthPayrollInput, ThirteenthReference, ThirteenthReferenceItem } from '../../../../types/thirteenth';
 import { calculatePss } from '../../../../core/calculations/taxUtils';
 import { buildIncomeTaxCalculationMemory, calculateCareerIncomeTax } from '../payrollIncomeTax';
-import { getDataForPeriod, normalizeAQPercent, resolveGratificationValue, resolveSecondaryGratificationForParams } from './baseCalculations';
+import { getDataForPeriod, calculateTrainingAq, normalizeAQPercent, resolveGratificationValue, resolveSecondaryGratificationForParams } from './baseCalculations';
 import { getPayrollRules } from './configRules';
 import { isVrAqPeriod, resolveOrgCapabilities } from '../../../config/orgCapabilities';
 import { buildComplementaryBase, calculateComplementaryPension, hasPensionCeiling, requirePensionTable } from './pensionCalculations';
@@ -47,7 +47,7 @@ const buildComponents = async (params: IAgencyCalculationParams, paymentSelected
     const funcao = commission.funcaoValor;
     const useVrAq = isVrAqPeriod(params.periodo, config);
     const aqTitulo = useVrAq ? valorVR * params.aqTituloVR : vencimento * normalizeAQPercent(params.aqTituloPerc);
-    const aqTreino = useVrAq ? valorVR * params.aqTreinoVR : vencimento * normalizeAQPercent(params.aqTreinoPerc);
+    const aqTreino = useVrAq ? valorVR * params.aqTreinoVR : calculateTrainingAq(vencimento, params.aqTreinoPerc, config);
     const gratificacao = resolveGratificationValue(params, vencimento, gaj, funcao, aqTitulo, aqTreino, rules.specificGratificationRate);
     const output: Component[] = [];
     const add = (id: string, label: string, amount: number, selected: boolean, pss = true, ir = true) => {

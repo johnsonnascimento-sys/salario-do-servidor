@@ -73,6 +73,7 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 | Módulo | Leitura obrigatória quando a tarefa afetar |
 | --- | --- |
 | [Remuneração de militar estadual](src/docs/regras/REMUNERACAO_MILITAR.md) | Folha militar estadual: padrão, RETP, insalubridade, previdência, CBPM e IRRF. |
+| [Adicional de qualificação](src/docs/regras/ADICIONAL_QUALIFICACAO.md) | Cálculo do AQ de treinamento em percentual e seu arredondamento. |
 | [Vantagens pessoais](src/docs/regras/VANTAGENS_PESSOAIS.md) | Cards VPNI/ATS e cálculo do ATS. |
 | [Rubricas manuais](src/docs/regras/RUBRICAS_MANUAIS.md) | Campos, incidências, resumos e créditos/descontos manuais. |
 | [Previdência](src/docs/regras/PREVIDENCIA.md) | PSS, Funpresp, catálogo previdenciário e competências originais. |

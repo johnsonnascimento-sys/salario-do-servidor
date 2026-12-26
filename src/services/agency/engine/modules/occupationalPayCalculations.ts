@@ -5,7 +5,7 @@ import type { OccupationalCompositionItem, OccupationalModality, OccupationalPay
 import type { IAgencyCalculationParams } from '../types';
 import { resolveMonth, validCompetence } from '../../../config/monthlyRule';
 import { resolveOrgCapabilities, isVrAqPeriod, isAqTitleAllowedForCareer, isSpecificGratificationAllowedForCareer } from '../../../config/orgCapabilities';
-import { normalizeAQPercent } from './baseCalculations';
+import { calculateTrainingAq, normalizeAQPercent } from './baseCalculations';
 import { calculateSecondaryGratification } from '../remunerationModel';
 import { getSpecificGratificationRate, isActiveSpecificGratification } from '../../../../utils/gratificationSelection';
 
@@ -118,7 +118,7 @@ export function buildOccupationalComposicaoBase(
     const aqTituloVal = aqVR
         ? valorVR * (params.aqTituloVR ?? 0)
         : (aqTituloAllowed ? baseVencimento * normalizeAQPercent(params.aqTituloPerc ?? 0) : 0);
-    const aqTreinoVal = aqVR ? valorVR * (params.aqTreinoVR ?? 0) : baseVencimento * normalizeAQPercent(params.aqTreinoPerc ?? 0);
+    const aqTreinoVal = aqVR ? valorVR * (params.aqTreinoVR ?? 0) : calculateTrainingAq(baseVencimento, params.aqTreinoPerc, config);
     const gratVal = specificGratificationAllowed && isActiveSpecificGratification(params.gratEspecificaTipo)
         ? baseVencimento * specificGratificationRate
         : 0;

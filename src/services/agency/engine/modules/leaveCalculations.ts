@@ -11,7 +11,7 @@ import { splitCompensatoryLeaveInputs } from '../../../../types/licenca';
 import type { LicencaBaseComponent } from '../../../../types/licenca';
 import { calculatePss } from '../../../../core/calculations/taxUtils';
 import { IAgencyCalculationParams } from '../types';
-import { getDataForPeriod, normalizeAQPercent, resolveSecondaryGratificationForParams } from './baseCalculations';
+import { getDataForPeriod, calculateTrainingAq, normalizeAQPercent, resolveSecondaryGratificationForParams } from './baseCalculations';
 import { getPayrollRules, isNoFunction } from './configRules';
 import { resolveCommissionPay } from './commissionCalculations';
 import { resolveCommissionAlternativePay } from './commissionContext';
@@ -118,7 +118,7 @@ async function calculateCompensatoryLeaveGross(params: IAgencyCalculationParams,
         aqTreinoVal = valorVR * params.aqTreinoVR;
     } else {
         aqTituloVal = baseVencimento * normalizeAQPercent(params.aqTituloPerc);
-        aqTreinoVal = baseVencimento * normalizeAQPercent(params.aqTreinoPerc);
+        aqTreinoVal = calculateTrainingAq(baseVencimento, params.aqTreinoPerc, config);
     }
 
     let gratVal = 0;

@@ -2,7 +2,7 @@ import type { IAgencyCalculationParams } from '../types';
 import type { PensionParticipation } from '../../../../types/pension';
 import type { OccupationalPayMemory } from '../../../../types/occupationalPay';
 import { calculateOccupationalPayEntries } from './occupationalPayCalculations';
-import { getDataForPeriod, normalizeAQPercent, resolveSecondaryGratificationForParams,
+import { getDataForPeriod, calculateTrainingAq, normalizeAQPercent, resolveSecondaryGratificationForParams,
     specificGratificationFromBase, type BaseComponents } from './baseCalculations';
 import { isNoFunction } from './configRules';
 import { buildComplementaryBase, getPensionEligibility, requirePensionTable, type PensionComponents } from './pensionCalculations';
@@ -54,7 +54,7 @@ export const calculateMonthlyPensionContext = async (
         : (isAqTitleAllowedForCareer(aqProfile, params.cargo, params.aqTituloPerc)
             ? vencimento * normalizeAQPercent(params.aqTituloPerc)
             : 0);
-    const aqTreino = useVrAq ? valorVR * params.aqTreinoVR : vencimento * normalizeAQPercent(params.aqTreinoPerc);
+    const aqTreino = useVrAq ? valorVR * params.aqTreinoVR : calculateTrainingAq(vencimento, params.aqTreinoPerc, config);
     const fc = isNoFunction(params.funcao, config) ? 0 : funcoes[params.funcao];
     const gratificacao = await specificGratificationFromBase(params, base);
     const vantagens = (params.vpni_lei || 0) + (params.vpni_decisao || 0) + (params.ats || 0);

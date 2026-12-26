@@ -12,7 +12,7 @@ import { specificCreditParts } from '../../../../utils/specificCredits';
 import { CourtConfig } from '../../../../types';
 import type { CalculatedNightShiftEntry, NightShiftEntry, NightShiftResult } from '../../../../types/nightShift';
 import { IAgencyCalculationParams } from '../types';
-import { getDataForPeriod, normalizeAQPercent, resolveSecondaryGratificationForParams,
+import { getDataForPeriod, calculateTrainingAq, normalizeAQPercent, resolveSecondaryGratificationForParams,
     specificGratificationFromBase, type BaseComponents } from './baseCalculations';
 import { isNoFunction } from './configRules';
 import { resolveCommissionPay } from './commissionCalculations';
@@ -97,7 +97,7 @@ export async function calculateNightShift(params: IAgencyCalculationParams, base
         if (isAqTitleAllowedForCareer(aqProfile, params.cargo, params.aqTituloPerc)) {
             aqTituloVal = baseVencimento * normalizeAQPercent(params.aqTituloPerc);
         }
-        aqTreinoVal = baseVencimento * normalizeAQPercent(params.aqTreinoPerc);
+        aqTreinoVal = calculateTrainingAq(baseVencimento, params.aqTreinoPerc, config);
     }
 
     const gratVal = await specificGratificationFromBase(params, base);
