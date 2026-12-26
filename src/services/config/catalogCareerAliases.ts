@@ -27,6 +27,30 @@ export const BRANCH_CAREER_ALIASES: Record<string, string[]> = {
 };
 
 export const ORG_CAREER_ALIASES: Record<string, string[]> = {
+  pmesp: [
+    'Soldado',
+    'Aluno-Soldado',
+    'Cabo',
+    'Sargento',
+    '1º Sargento',
+    '2º Sargento',
+    '3º Sargento',
+    'Subtenente',
+    'Aluno-Oficial',
+    'Cadete',
+    'Aspirante a Oficial',
+    'Tenente',
+    '1º Tenente',
+    '2º Tenente',
+    'Capitão',
+    'Major',
+    'Tenente-Coronel',
+    'Coronel',
+    'Comandante-Geral',
+    'Oficial PM',
+    'Praça PM',
+    'Policial Militar',
+  ],
   camara: [
     'Analista Legislativo',
     'Técnico Legislativo',
