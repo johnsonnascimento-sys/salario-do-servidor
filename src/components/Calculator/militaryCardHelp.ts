@@ -46,7 +46,7 @@ export function militaryCardHelp(rules: MilitaryPayrollRules, competence: string
         tempoServico: lines(
             `Cada quinquênio vale 5 anos de efetivo exercício${when(service?.period_rate, rate => ` e soma ${formatPercent(rate)}`)}, sem limite de quantidade e sem um incidir sobre o outro. A base reúne padrão, RETP e pro labore.`,
             `A sexta-parte entra automaticamente${sixthYears}${when(service?.sixth_divisor, divisor => ` e vale 1/${divisor}`)} sobre padrão, RETP, quinquênios e pro labore.`,
-            'A insalubridade não entra no quinquênio (Tema 47 do IRDR do TJSP). Na sexta-parte, a folha também calcula a parcela sobre ela, em código próprio; desmarque a opção se o seu holerite não a traz.',
+            'Por padrão, a insalubridade não entra no quinquênio (Tema 47 do IRDR do TJSP). Marque a opção só se o seu holerite a inclui, por exemplo na rubrica de ATS por ação judicial ("A.JUD"). Na sexta-parte, ela já vem marcada, porque a folha a paga em linha própria; desmarque se o seu holerite não a traz.',
             'Normas: Constituição do Estado, arts. 115, XVI, e 129; Lei Complementar nº 731/1993, art. 3º, II e III.',
         ),
         insalubridade: lines(

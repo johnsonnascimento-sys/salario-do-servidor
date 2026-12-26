@@ -1,3 +1,8 @@
+## PMESP: ajuda do quinquênio sobre a insalubridade — 26/12/2026
+
+- **Texto:** a ajuda de tempo de serviço diz que a insalubridade fica fora do quinquênio por padrão e quando marcar a opção; na sexta-parte, ela já vem marcada.
+- **Não muda:** nenhum cálculo.
+
 ## PMESP: sexta-parte da insalubridade em linha própria — 26/12/2026
 
 - **Resultado e exportações:** com insalubridade na sexta-parte, ela aparece em duas linhas, como no demonstrativo de 10/2026.
