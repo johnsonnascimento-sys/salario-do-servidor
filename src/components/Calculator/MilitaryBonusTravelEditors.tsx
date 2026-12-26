@@ -6,7 +6,7 @@ import type {
     MilitaryTravelDailyInput,
     MilitaryTravelDestinationTier,
 } from '../../types/militaryPayroll';
-import { formatPercent } from '../../services/agency/engine/modules/militaryRules';
+import { formatPercent, resolveResultsBonusRule } from '../../services/agency/engine/modules/militaryRules';
 import { resolveMonth } from '../../services/config/monthlyRule';
 import { CheckField, ChoiceField, Field, NumberField, TextField } from './MilitaryFields';
 import { newResultsBonus } from './militaryRuleTexts';
@@ -28,7 +28,7 @@ interface EditorProps {
 /** Bonificação por Resultados: cota em UBVs, reais ou índice, acumulado do ano e exclusões. */
 export const MilitaryResultsBonusEditor: React.FC<EditorProps> = ({ rules, competence, inputs, onChange }) => {
     const items = inputs.resultsBonuses ?? [];
-    const rule = resolveMonth<NonNullable<MilitaryPayrollRules['results_bonus']>['versions'][number]>(rules.results_bonus?.versions, competence);
+    const rule = resolveResultsBonusRule(rules.results_bonus, competence)?.rule;
     const patch = (idx: number, next: Partial<MilitaryResultsBonusInput>) =>
         onChange({ resultsBonuses: items.map((it, i) => (i === idx ? { ...it, ...next } : it)) });
     return (
@@ -51,7 +51,7 @@ export const MilitaryResultsBonusEditor: React.FC<EditorProps> = ({ rules, compe
                             <NumberField label="Índice de metas (0 a 1)" step="0.01" value={item.goalAchievementIndex} onChange={goalAchievementIndex => patch(idx, { goalAchievementIndex })} />
                         )}
                         <NumberField label="Participação no período (0 a 1)" step="0.01" max={1} value={item.effectiveDaysRatio} onChange={ratio => patch(idx, { effectiveDaysRatio: ratio ?? 0 })} />
-                        <NumberField label="UBVs já recebidas no ano, fora desta folha" step="0.01" value={item.previousAnnualUbvs} onChange={previousAnnualUbvs => patch(idx, { previousAnnualUbvs })} />
+                        <NumberField label="UBVs já recebidas deste exercício, fora desta folha" step="0.01" value={item.previousAnnualUbvs} onChange={previousAnnualUbvs => patch(idx, { previousAnnualUbvs })} />
                     </div>
                     <CheckField label={`Regime adicional comprovado${rule ? ` (${rule.additional_bimester_ubv} UBVs por bimestre, ${rule.additional_annual_ubv} no ano)` : ''}`} checked={item.additionalRegimeConfirmed} onChange={additionalRegimeConfirmed => patch(idx, { additionalRegimeConfirmed })} />
                     <CheckField label="Licença-saúde ligada à atividade policial" checked={item.policeActivityHealthLeave} onChange={policeActivityHealthLeave => patch(idx, { policeActivityHealthLeave })} />

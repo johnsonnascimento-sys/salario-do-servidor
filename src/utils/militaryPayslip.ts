@@ -81,7 +81,7 @@ export function buildMilitaryPayslipRows(state: CalculatorState, rules: Military
             ? [[`Comissões examinadoras (${e3.teachingAndExams.commissions.totalHours} h/a) [${e3.teachingAndExams.commissions.pendingId}]`, e3.teachingAndExams.commissions.totalAmount] as [string, number]]
             : []),
         ...(e3?.resultsBonus && e3.resultsBonus.totalAmount > 0
-            ? [[`${rules.results_bonus?.label ?? 'Bonificação por Resultados (BR)'} [NC: ${e3.resultsBonus.pendingIncidences.join('/')}]`, e3.resultsBonus.totalAmount] as [string, number]]
+            ? [[`${rules.results_bonus?.label ?? 'Bonificação por Resultados (BR)'} [NC: ${e3.resultsBonus.pendingIncidences.join('/')}]${e3.resultsBonus.projected ? ' [projeção]' : ''}`, e3.resultsBonus.totalAmount] as [string, number]]
             : []),
         ...(e3?.travelDailies && e3.travelDailies.totalAmount > 0
             ? [[rules.travel_dailies?.label ?? 'Diárias de Viagem Nacional', e3.travelDailies.totalAmount] as [string, number]]

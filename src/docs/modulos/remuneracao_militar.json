@@ -116,7 +116,7 @@
       "supabase/migrations/20261225100000_pmesp_fase4_group2.sql",
       "supabase/migrations/20261226100000_pmesp_fase5_links_and_rank_codes.sql",
       "supabase/migrations/20261226110000_minimum_wage_2027.sql",
-      "supabase/migrations/20261226120000_pmesp_travel_daily_fractions.sql"
+      "supabase/migrations/20261226120000_pmesp_travel_daily_fractions.sql", "supabase/migrations/20261226130000_pmesp_results_bonus_projection.sql"
     ]
   },
   "state": ["src/hooks/useCalculator.ts", "src/services/agency/adapters/militaryStateToParams.ts", "src/services/agency/adapters/stateToParams.ts", "src/components/Calculator/militarySections.ts", "src/components/Calculator/militaryRuleTexts.ts", "src/services/agency/engine/types.ts", "src/types/militaryCeiling.ts", "src/types/militaryAlimony.ts", "src/types/militaryActiveCredits.ts", "src/types/militaryStandaloneBenefits.ts", "src/components/Calculator/alimony/useAlimonyEditor.ts", "src/components/Calculator/alimony/alimonyStyles.ts", "src/components/Calculator/alimony/militaryAlimonySummary.ts", "src/utils/militarySnapshot.ts"],
@@ -152,7 +152,7 @@
     "scripts/test-pm-sp-auditoria.mjs",
     "scripts/test-pm-sp-entrega3.mjs",
     "tests/federalIncomeTaxBaseline.test.ts",
-    "tests/pmSpValoresConfig.test.ts",
-    "scripts/test-pm-sp-valores-config.mjs"
+    "tests/pmSpValoresConfig.test.ts", "tests/pmSpProjecaoBr.test.ts",
+    "scripts/test-pm-sp-valores-config.mjs", "scripts/test-pm-sp-projecao-br.mjs"
   ]
 }
