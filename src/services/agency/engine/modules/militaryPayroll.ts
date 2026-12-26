@@ -28,8 +28,10 @@ import { calculateMilitaryMonthlyIncomeTax } from './militaryIncomeTax';
 import { calculateMilitaryManualRubrics } from './militaryManualRubrics';
 import { calculateMilitaryMonthComposition, composeMilitaryMonth } from './militaryMonthComposition';
 import { collectMilitaryPendingWarnings, MUNICIPAL_TAX_LABEL } from './militaryPendencies';
+import { calculateDesignationVacation } from './militaryReserveDesignation';
 import { closeRubricCents } from './militaryRounding';
 import { requireRule } from './militaryRules';
+import { calculateMilitaryStandaloneBenefits } from './militaryStandaloneBenefits';
 import { calculateMilitaryThirteenth } from './militaryThirteenth';
 import { calculateMilitaryVacation } from './militaryVacation';
 
@@ -212,7 +214,7 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
     };
     // 13º e férias são apurações próprias: cada uma com base, previdência e IRRF separados da folha mensal.
     const thirteenth = extraInputs.thirteenth && calculateMilitaryThirteenth(extraInputs.thirteenth, extraContext);
-    const vacation = extraInputs.vacation && calculateMilitaryVacation(extraInputs.vacation, extraContext);
+    const vacation = extraInputs.vacation ? calculateMilitaryVacation(extraInputs.vacation, extraContext) : calculateDesignationVacation(extraContext);
     // A parte da pensão sobre as férias que a regra manda deduzir do IRRF do mês.
     const vacationAlimonyDeductionCents = alimonyPlan?.hasTitle === true && vacation?.alimonyReducesMonthlyTax
         ? roundHalfUpToCents(vacation.alimonyAmount ?? 0) : 0;
@@ -272,7 +274,7 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
         thirteenthCents: roundHalfUpToCents(thirteenth?.alimonyAmount ?? 0),
         vacationCents: roundHalfUpToCents(vacation?.alimonyAmount ?? 0),
     }, {
-        thirteenth: Boolean(extraInputs.thirteenth), vacation: Boolean(extraInputs.vacation),
+        thirteenth: Boolean(extraInputs.thirteenth), vacation: Boolean(vacation),
         manualDiscounts: manual.debitParcels.map(parcel => parcel.label),
     }, monthlyAlimony.composition && {
         ...monthlyAlimony.composition,
@@ -344,9 +346,12 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
         },
     };
 
+    const standaloneBenefits = calculateMilitaryStandaloneBenefits(params, rules, extraContext.current);
+
     const memory: MilitaryPayrollMemory = {
         competence,
         ...(inactive ? { inactive: describeInactive(inactive, contributionTotalCents, exemptCents) } : {}),
+        ...(standaloneBenefits ? { standaloneBenefits } : {}),
         ...(padraoDisplay ? { padraoDisplay } : {}),
         hazardPay: {
             label: rules.hazard_pay.label,

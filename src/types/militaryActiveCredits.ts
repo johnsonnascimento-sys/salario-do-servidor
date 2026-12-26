@@ -194,4 +194,5 @@ export interface MilitaryActiveCreditsMemory {
     permanence?: MilitaryActiveCreditMemory;
     internationalTravel?: MilitaryActiveCreditMemory;
     leaveCash?: MilitaryActiveCreditMemory;
+    designation?: MilitaryActiveCreditMemory;
 }

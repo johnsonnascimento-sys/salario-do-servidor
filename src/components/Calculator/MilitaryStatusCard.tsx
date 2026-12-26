@@ -27,6 +27,7 @@ export const MilitaryStatusCard: React.FC<CardProps> = ({ rules, inputs, compete
     if (!rules.inactive) return null;
     const status = inactiveStatusOf(rules, inputs);
     const informed = isBenefitInformed(status, inputs);
+    const reduction = memory?.inactive?.accumulation?.reduction;
     return (
         <MilitaryCard id="situacao-funcional" title={rules.inactive.label} source={status && inactiveRule(rules, competence)?.source}
             help="A situação define quais verbas entram, a base da previdência e a isenção do Imposto de Renda. O simulador não decide se há direito à reserva, à reforma ou à pensão.">
@@ -55,7 +56,7 @@ export const MilitaryStatusCard: React.FC<CardProps> = ({ rules, inputs, compete
             {status && (
                 <p className={hint}>
                     {status.informed_only
-                        ? 'Informe só a sua quota, antes dos descontos. O simulador não calcula o rateio nem o redutor de quem acumula benefícios.'
+                        ? 'Informe só a sua quota, antes dos descontos e do redutor de acumulação. O simulador não calcula o rateio entre dependentes.'
                         : informed
                             ? 'Some todas as parcelas permanentes dos proventos, sem o 13º.'
                             : 'Os proventos usam o posto, os quinquênios, a sexta-parte e a insalubridade que você informar. Confira com o ato de concessão.'}
@@ -64,7 +65,7 @@ export const MilitaryStatusCard: React.FC<CardProps> = ({ rules, inputs, compete
             )}
             {status && informed && memory && (
                 <PresetGrossSummary compact lines={[
-                    { label: status.benefit_label, value: inputs.benefitAmount ?? 0, isDiscount: false },
+                    { label: status.benefit_label, value: reduction?.target === 'este' ? reduction.after : inputs.benefitAmount ?? 0, isDiscount: false },
                     { label: `${memory.pension.label} (mensal)`, value: memory.pension.amount, isDiscount: true },
                     ...(memory.medicalAssistance.amount > 0 ? [{ label: memory.medicalAssistance.label, value: memory.medicalAssistance.amount, isDiscount: true }] : []),
                 ]} />

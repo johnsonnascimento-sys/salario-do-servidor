@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { ArrowRightLeft, Award, BookOpen, Building2, CalendarCheck, Clock, FileSpreadsheet, Gift, Globe, Handshake, Landmark, Plane, Plus, Scale, ShieldCheck, Sun, Truck, Users } from 'lucide-react';
+import { ArrowRightLeft, Award, BookOpen, Building2, CalendarCheck, Clock, FileSpreadsheet, Gift, Globe, Handshake, Landmark, Plane, Plus, Scale, Shield, ShieldCheck, Sun, Truck, Users } from 'lucide-react';
 import { militaryCompetence } from '../../services/agency/adapters/militaryStateToParams';
 import {
     changeMilitaryThirteenth,
@@ -58,6 +58,7 @@ const ICONS: Record<MilitaryEventId, typeof Clock> = {
     jeton: Landmark,
     abono_permanencia: ShieldCheck,
     viagem_internacional: Globe,
+    reserva_designada: Shield,
     pensao: Scale,
     outros: FileSpreadsheet,
 };
@@ -79,6 +80,7 @@ const HELP: Record<MilitaryEventId, string> = {
     jeton: 'Decreto-Lei nº 162/1969, art. 2º, e LC nº 1.080/2008, art. 43: UBV × coeficiente do grupo, por sessão, até 9 por mês. O ato do órgão diz o grupo. Entra no IRRF do mês; as demais incidências estão a confirmar.',
     abono_permanencia: 'A lei estadual (LC nº 1.354/2020, art. 28) não cita o militar, e o Estado costuma negar o pedido. Por isso, o valor só entra com decisão judicial ou ato de concessão. Entra no IRRF e, pelo entendimento do TJSP, na base do 13º, do terço e da licença-prêmio em dinheiro.',
     viagem_internacional: 'Não há tabela pública para o exterior. Informe o valor recebido em reais. É tratado como indenização, sem IRRF, previdência e CBPM.',
+    reserva_designada: 'Decreto nº 69.059/2024, art. 7º: diária de 4,0 UBV para oficiais e 2,5 UBV para praças, por dia de 8 horas. Entra no IRRF do mês, sem previdência, CBPM e 13º. Depois de 12 meses, há férias com 1/3 sobre 20 diárias.',
     pensao: 'Percentual sobre a base escolhida em “Personalizar cálculo”, ou valor fixo. Lei nº 9.250/1995, art. 4º, II: reduz a base do IRRF mensal quando há decisão judicial, acordo homologado ou escritura pública. Se o desconto simplificado for mais vantajoso, ele é o aplicado.',
     outros: 'Desconto consolidado vindo de holerite salvo anteriormente. Ele não reduz o Imposto de Renda.',
 };
@@ -104,6 +106,7 @@ const ADDED: Record<MilitaryEventId, Partial<MilitaryInputs>> = {
     jeton: { sessionFees: [{ id: 'jeton-1', group: '', sessions: 0 }] },
     abono_permanencia: { permanence: {} },
     viagem_internacional: { internationalTravels: [{ id: 'exterior-1', destination: '' }] },
+    reserva_designada: { reserveDesignation: {} },
     pensao: { alimony: { amount: 0, mode: 'percentual', percent: 30 } },
     outros: { otherDiscounts: 0 },
 };
@@ -123,6 +126,7 @@ const REMOVED: Record<Exclude<MilitaryEventId, 'decimo' | 'ferias'>, Partial<Mil
     jeton: { sessionFees: undefined },
     abono_permanencia: { permanence: undefined },
     viagem_internacional: { internationalTravels: undefined },
+    reserva_designada: { reserveDesignation: undefined },
     pensao: { alimony: undefined },
     outros: { otherDiscounts: undefined },
 };
@@ -269,13 +273,16 @@ export const MilitaryEventsSection: React.FC<Props> = ({
 
     const eventSummaryLines = (id: MilitaryEventId) => {
         if (!calculationReady) return [];
-        if (id === 'decimo' || id === 'ferias') {
+        const active = activeCredit(id);
+        const activeLines = active?.items.map(item => ({ label: item.label, value: item.amount, isDiscount: false })) ?? [];
+        if (id === 'decimo' || id === 'ferias' || id === 'reserva_designada') {
             const lines = extraLines(id).map(line => ({
                 label: line.label,
                 value: line.credit ?? line.debit ?? 0,
                 isDiscount: line.debit !== undefined,
             }));
             const net = extraLines(id).reduce((t, l) => t + (l.credit ?? 0) - (l.debit ?? 0), 0);
+            if (id === 'reserva_designada') return [...activeLines, ...lines];
             return lines.length ? [...lines, { label: 'Líquido da parcela nesta folha', value: Math.round(net * 100) / 100, isDiscount: false }] : [];
         }
         if (id === 'jornada') {
@@ -299,8 +306,7 @@ export const MilitaryEventsSection: React.FC<Props> = ({
                 ? [{ label: rules.delegated_activity?.label ?? 'Atividade Delegada', value: total, isDiscount: false }]
                 : [];
         }
-        const active = activeCredit(id);
-        if (active) return active.items.map(item => ({ label: item.label, value: item.amount, isDiscount: false }));
+        if (active) return activeLines;
         if (id === 'pensao') {
             return memory?.alimony ? alimonySummaryLines(memory.alimony) : [];
         }

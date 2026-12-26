@@ -1,3 +1,13 @@
+## PMESP: reserva designada, acumulação de benefícios e benefícios à parte — 25/12/2026
+
+- **Reserva designada:** diária de 4,0 UBV (oficiais) ou 2,5 UBV (praças), e férias com 1/3 sobre 20 diárias. Decreto-Lei nº 260/1970, art. 26-A; Decreto nº 69.059/2024, art. 7º e Anexo II. Em 12/2026: R$ 506,84 e R$ 316,78 por dia. Entra no IRRF, com aviso; sem previdência, CBPM e 13º.
+- **Acumulação:** o limite sem previdência vale uma vez para a soma dos benefícios (LC nº 1.013/2007, art. 8º, parágrafo único). A pessoa escolhe em qual holerite ele é usado primeiro, porque a norma não diz.
+- **Redutor da pensão:** EC nº 103/2019, art. 24, só quando a pessoa marca. Quota de R$ 10.000,00 com outro benefício maior, em 2026: R$ 3.917,80.
+- **Benefícios à parte:** auxílio-funeral (LC nº 1.013/2007, art. 6º), indenização por morte ou invalidez (Lei nº 14.984/2013; Decreto nº 59.532/2013) e salário-família (LC nº 1.013/2007, art. 4º). Só para consulta: não mudam o líquido.
+- **Salário mínimo:** novo `global_config.minimum_wage`, com 2025 (Decreto nº 12.342/2024) e 2026 (Decreto nº 12.797/2025). O valor de 2027 falta cadastrar.
+- **Competências:** desde 07/2025. Sem essas escolhas, nenhum valor muda. Holerites salvos reabrem com os valores gravados. `abate_teto_activation` continua desligada.
+- **Migração:** `20261225100000_pmesp_fase4_group2.sql`, aplicada em produção em 26/12/2026, antes da publicação do código.
+
 ## PMESP: reserva, reforma e pensão — 25/12/2026
 
 - **Situação funcional:** nova escolha em Dados básicos: ativa, reserva, reforma ou pensionista. As verbas só da ativa somem da tela, e o motor as recusa.

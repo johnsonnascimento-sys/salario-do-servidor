@@ -406,6 +406,7 @@ export interface MilitaryManualRubricMemory {
 export interface MilitaryPayrollMemory {
     competence: string;
     inactive?: MilitaryInactiveMemory;
+    standaloneBenefits?: import('./militaryStandaloneBenefits').MilitaryStandaloneBenefitsMemory;
     padraoDisplay?: { key: string; label: string; standardCode?: string; note?: string };
     hazardPay: { label: string; amount: number; degree?: MilitaryHazardDegree; degreeLabel?: string; source: string };
     pension: { label: string; base: number; rate: number; amount: number; source: string };

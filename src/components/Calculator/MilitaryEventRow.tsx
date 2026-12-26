@@ -6,6 +6,7 @@ import type { MilitaryActiveCreditMemory, MilitaryAlimonyMemory, MilitaryExtraDu
 import { toPositiveNumber } from './dynamicPayrollForm.helpers';
 import { MilitaryLeaveCashEditor, MilitaryRelocationEditor, MilitarySubstitutionEditor } from './MilitaryActiveCreditEditors';
 import { MilitaryInternationalTravelEditor, MilitaryPermanenceEditor, MilitarySessionFeeEditor } from './MilitaryActiveCreditExtraEditors';
+import { MilitaryDesignationEditor } from './MilitaryAccumulationCard';
 import { MilitaryAlimonyEditor } from './MilitaryAlimonyEditor';
 import { calculatorTargetClass } from './hooks/useCalculatorTargetFocus';
 import { MilitaryHelp } from './MilitaryCard';
@@ -140,6 +141,8 @@ export const MilitaryEventRow: React.FC<MilitaryEventRowProps> = ({
                 return <MilitaryPermanenceEditor inputs={inputs} memory={activeCredit} onChange={onChange} />;
             case 'viagem_internacional':
                 return <MilitaryInternationalTravelEditor inputs={inputs} memory={activeCredit} onChange={onChange} />;
+            case 'reserva_designada':
+                return <MilitaryDesignationEditor inputs={inputs} rules={rules} competence={competence} memory={activeCredit} onChange={onChange} />;
             case 'pensao':
                 return <MilitaryAlimonyEditor inputs={inputs} memory={alimony} ready={calculationReady} onChange={onChange} />;
             default:

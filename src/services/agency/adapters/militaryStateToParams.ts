@@ -5,6 +5,8 @@ import { toReferenceMonthIndex } from '../../../utils/referenceDateUtils';
 import { resolveMonth } from '../../config/monthlyRule';
 import { getPeriodData } from '../engine/modules/baseCalculations';
 import { inactiveStatusOf, withoutActiveOnlyParams } from '../engine/modules/militaryInactive';
+import { acceptsDesignation } from '../engine/modules/militaryReserveDesignation';
+import { acceptsStandaloneBenefits } from '../engine/modules/militaryStandaloneBenefits';
 import { MEAL_SERVICE_PREVIOUS_MONTH, resolveMealServiceCompetence } from '../engine/modules/militaryMealService';
 import { resolveMilitaryReferences } from '../engine/modules/militaryPayroll';
 import type { IAgencyCalculationParams } from '../engine/types';
@@ -138,7 +140,10 @@ export function mapMilitaryStateToParams(state: CalculatorState, orgSlug: string
         militaryInactive: inactiveStatusOf(rules, inputs) && {
             functionalStatus: inputs.functionalStatus, benefitMode: inputs.benefitMode, benefitAmount: inputs.benefitAmount,
             hazardMonths: inputs.hazardMonths, taxExemptSenior: inputs.taxExemptSenior, taxExemptIllness: inputs.taxExemptIllness,
+            accumulation: inputs.accumulation,
         },
+        militaryReserveDesignation: acceptsDesignation(rules, inputs) ? inputs.reserveDesignation : undefined,
+        militaryStandaloneBenefits: acceptsStandaloneBenefits(rules, inputs) ? inputs.standaloneBenefits : undefined,
         militaryHazardPay: inputs.hazardPay,
         militaryHazardDegree: inputs.hazardDegree,
         militaryMedicalAssistance: inputs.medicalAssistance,

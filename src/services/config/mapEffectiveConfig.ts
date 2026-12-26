@@ -272,6 +272,7 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
             })) ?? [],
         } : undefined,
         retirementTaxExemption: effective.retirement_tax_exemption,
+        minimumWage: effective.minimum_wage,
         // No fallback: an organ without a registered rule cannot offer this credit.
         transportIndemnity: effective.transport_indemnity,
         compensatoryLeaveRules: effective.compensatory_leave_rules,

@@ -13,6 +13,8 @@ import { HelpContentLinks } from './HelpContentLinks';
 import { MilitaryAviationCard } from './MilitaryAviationCard';
 import { MilitaryBasicSection } from './MilitaryBasicSection';
 import { MilitaryBenefitsSection } from './MilitaryBenefitsSection';
+import { MilitaryAccumulationCard } from './MilitaryAccumulationCard';
+import { MilitaryStandaloneBenefitsCard } from './MilitaryStandaloneBenefitsCard';
 import { MilitaryCard } from './MilitaryCard';
 import { MilitaryConsignableMarginCard } from './MilitaryConsignableMarginCard';
 import { MilitaryEventsSection, type MilitaryRemovedNotice } from './MilitaryEventsSection';
@@ -116,6 +118,7 @@ export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
             return (
                 <div className="space-y-4">
                     <MilitaryStatusCard rules={rules} inputs={inputs} competence={competence} memory={memory} onChange={setInputs} />
+                    <MilitaryAccumulationCard rules={rules} inputs={inputs} competence={competence} memory={calculationReady ? memory : undefined} onChange={setInputs} />
                     {!informed && (
                         <MilitaryBasicSection
                             courtConfig={courtConfig}
@@ -183,21 +186,25 @@ export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
             );
         }
         case MILITARY_STEP.benefits: {
-            if (inactive) return text('Diária e auxílio de alimentação são só da ativa.');
+            const standalone = <MilitaryStandaloneBenefitsCard rules={rules} inputs={inputs} memory={calculationReady ? memory : undefined} onChange={setInputs} />;
+            if (inactive) return <div className="space-y-4">{text('Diária e auxílio de alimentação são só da ativa.')}{standalone}</div>;
             const mealLine = memory?.duty?.lines.find(line => line.benefit && line.label.startsWith(rules.meal_allowance?.label ?? 'Diária de alimentação'));
             const foodLine = memory?.duty?.lines.find(line => line.benefit && line.label.startsWith(rules.food_allowance?.label ?? 'Auxílio-alimentação'));
             return (
-                <MilitaryBenefitsSection
-                    rules={rules}
-                    inputs={inputs}
-                    competence={competence}
-                    calculationReady={calculationReady}
-                    mealSummary={memory?.duty?.mealSummary}
-                    foodAllowance={memory?.duty?.foodAllowance}
-                    mealLine={mealLine}
-                    foodLine={foodLine}
-                    onChange={setInputs}
-                />
+                <div className="space-y-4">
+                    <MilitaryBenefitsSection
+                        rules={rules}
+                        inputs={inputs}
+                        competence={competence}
+                        calculationReady={calculationReady}
+                        mealSummary={memory?.duty?.mealSummary}
+                        foodAllowance={memory?.duty?.foodAllowance}
+                        mealLine={mealLine}
+                        foodLine={foodLine}
+                        onChange={setInputs}
+                    />
+                    {standalone}
+                </div>
             );
         }
         case MILITARY_STEP.specialCompensation: {

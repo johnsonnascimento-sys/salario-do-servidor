@@ -57,7 +57,9 @@
 | Margem consignável | Indicador, sem rubrica | Parcelas que entram na base e leitura dos 15% do cartão de benefício (Resolução SFP nº 36/2022). Basta um extrato do sistema de consignação, sem dados pessoais. |
 | Previdência de inativos e pensionistas | `SPPREV_INATIVOS_PENSIONISTAS` | Holerite de reserva, reforma ou pensão acima do teto do INSS. A LC nº 1.013/2007, art. 8º, fala em 11% do excedente; a folha da ativa usa 10,5%. |
 | Proventos e 13º da inatividade | `PROVENTOS_INATIVIDADE` | O mesmo holerite: parcelas mantidas, sexta-parte sobre a insalubridade, CBPM e 13º no ano da passagem para a inatividade. |
-| Itens fora do cálculo | Reserva designada, acumulação de benefícios, auxílio-funeral, indenizações, salário-família e auxílio-reclusão | Fase 4, grupo 2. O auxílio-reclusão fica sem cálculo automático. |
+| Reserva designada | `RESERVA_DESIGNADA` | Holerite de designado: IRRF da diária e do 1/3, enquadramento no teto e forma de pagar o mês de férias. |
+| Limite único de quem acumula benefícios | `SPPREV_INATIVOS_PENSIONISTAS` | Em qual holerite a SPPREV aplica a parte sem contribuição e se o benefício do INSS entra na soma. |
+| Itens fora do cálculo | Auxílio-reclusão, rateio da pensão e mais de dois benefícios | O auxílio-reclusão fica sem cálculo automático, porque o critério de renda não está confirmado. |
 
 ---
 
