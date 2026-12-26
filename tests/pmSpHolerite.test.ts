@@ -268,8 +268,12 @@ const OCTOBER_PAYSLIP: Partial<MilitaryInputs> = {
 };
 
 test('demonstrativo de 10/2026: sexta-parte, terço, pensão e líquido como na folha', async () => {
-    const { result, memory, tax, irrf, pending } = await run(OCTOBER_PAYSLIP, OCTOBER);
+    const { result, memory, tax, irrf, rows, items, pending } = await run(OCTOBER_PAYSLIP, OCTOBER);
     assert.equal(result.breakdown.quinquenios, 1231.65);
+    // Quinquênio numa linha e sexta-parte em duas, como na folha.
+    assert.deepEqual(rows.filter(row => /quinqu|sexta/i.test(row.label)).map(row => row.value), [1231.65, 1100.70, 130.94]);
+    assert.ok(has(items.map(item => item.text), /157,13 vêm da insalubridade/));
+    assert.ok(has(items.map(item => item.text), /um sexto da insalubridade, R\$\s785,67 = R\$\s130,94/));
     // Duas rubricas na folha, truncadas uma a uma: 1.100,70 + 130,94.
     assert.equal(result.breakdown.sextaParte, 1231.64);
     assert.equal(memory.serviceTime!.sixthHazardRulePending, false);
