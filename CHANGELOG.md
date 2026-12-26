@@ -4,6 +4,7 @@
 - **Tabelas de padrões:** os 19 valores desde 07/2025 e os 19 desde 04/2026 foram conferidos um a um nos anexos, sem diferença.
 - **Normas e vigências:** 9 vínculos passam a **Implementado** (CE/SP, arts. 115, XVI, 129 e 138; Lei nº 13.954/2019; Leis nº 18.152/2025, 18.385/2025, 18.441/2026 e 18.442/2026; LC nº 1.425/2025; LC nº 731/1993, arts. 3º, I, e 6º). Outros 14 continuam **A conferir**, com o motivo.
 - **Dicionário de rubricas:** 13 implementadas e 31 a conferir. A DEJEM volta a **A conferir**, porque o IRRF e o teto não têm demonstrativo.
+- **Códigos de folha:** 18 rubricas do dicionário com código confirmado no relatório da Secretaria da Fazenda, versão de 15/06/2018. O código da previdência (`070.184`) não consta nele.
 - **Competências:** desde 07/2025. Nenhum valor, desconto ou líquido muda. O órgão continua em beta, e `abate_teto_activation` continua desligada.
 - **Migração:** `20261226100000_pmesp_fase5_links_and_rank_codes.sql`, ainda não aplicada em produção.
 
