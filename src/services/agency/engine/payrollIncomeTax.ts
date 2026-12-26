@@ -1,7 +1,7 @@
 import { isDateWithinValidity } from '../../config/validity';
 import type { IrTableMetadata } from '../../../types/irEa';
 import type { IncomeTaxCalculationMemory, IncomeTaxDeductionBreakdown } from '../../../types/incomeTax';
-import { calculateIrrf, calculateIrrfProgressive, calculateIrrfReduction, roundIncomeTaxBase } from '../../../core/calculations/taxUtils';
+import { calculateIrrf, calculateIrrfProgressive, calculateIrrfReduction, calculateUnroundedIrrf, roundIncomeTaxBase } from '../../../core/calculations/taxUtils';
 import type { IAgencyCalculationParams } from './types';
 import { getPayrollRules } from './modules/configRules';
 
@@ -152,7 +152,7 @@ export function calculateCareerIncomeTax(
         base >= topBracket.min &&
         (!hasVerifiedReduction || safeGross > rule!.partialIncome)
     ) {
-        const amount = calculateIrrf(base, topBracket.rate, topBracket.deduction);
+        const amount = calculateUnroundedIrrf(base, topBracket.rate, topBracket.deduction);
         return {
             amount,
             base,

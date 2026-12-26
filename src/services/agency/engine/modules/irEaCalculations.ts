@@ -1,7 +1,7 @@
 import { isDateWithinValidity } from '../../../config/validity';
 import type { CourtConfig } from '../../../../types';
 import type { IrEaContext, IrEaMemory } from '../../../../types/irEa';
-import { calculateIrrfProgressive, calculateIrrfReduction } from '../../../../core/calculations/taxUtils';
+import { calculateIrrfProgressive, calculateIrrfReduction, findIrrfBracket } from '../../../../core/calculations/taxUtils';
 
 export interface IrEaSource {
     key: string;
@@ -106,7 +106,7 @@ export function calculateIrEa(
     const sortedBrackets = [...brackets].sort((a, b) => a.min - b.min);
     const roundedBase = Math.round(baseCalculo * 100) / 100;
     const faixa = sortedBrackets.length > 0
-        ? (baseCalculo <= 0 ? sortedBrackets[0] : (sortedBrackets.find(item => roundedBase <= item.max * meses) ?? sortedBrackets[sortedBrackets.length - 1]))
+        ? (baseCalculo <= 0 ? sortedBrackets[0] : (findIrrfBracket(roundedBase, sortedBrackets, meses) ?? sortedBrackets[sortedBrackets.length - 1]))
         : undefined;
     const impostoAntesReducao = calculateIrrfProgressive(baseCalculo, brackets, meses);
     let reducao = 0;

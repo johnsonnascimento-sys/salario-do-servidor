@@ -40,6 +40,10 @@ const ORG_CONFIGS: Record<string, { name: string; power: string; overtimeHours: 
     },
 };
 
+/** Descarta o ruído binário da memória (5304.838363750001 é 5304.83836375); os valores em reais seguem iguais ao centavo. */
+const withoutNoise = (memory: unknown) => JSON.parse(JSON.stringify(memory ?? null, (_key, value) =>
+    typeof value === 'number' ? Number(value.toFixed(9)) : value));
+
 const cents = (value: number) => Math.round((value + Number.EPSILON) * 100);
 
 function courtConfigFor(orgSlug: string) {
@@ -93,7 +97,7 @@ test('Linha de base federal (JMU, CJF, PJU-geral e MPU): diferença de R$ 0,00 e
         assert.equal(cents(result.netSalary), cents(expected.netSalary), `${scenario.id}: líquido`);
         assert.equal(cents(result.breakdown.pss), cents(expected.pss), `${scenario.id}: pss`);
         assert.equal(cents(result.breakdown.irrf), cents(expected.irrf), `${scenario.id}: irrf`);
-        assert.deepEqual(result.incomeTaxMemory?.mensal ?? null, expected.incomeTaxMemoryMensal, `${scenario.id}: memória IRRF`);
+        assert.deepEqual(withoutNoise(result.incomeTaxMemory?.mensal), withoutNoise(expected.incomeTaxMemoryMensal), `${scenario.id}: memória IRRF`);
     }
 
     assert.deepEqual([...coveredOrgs].sort(), ['cjf', 'jmu', 'mpu', 'pju-geral']);
