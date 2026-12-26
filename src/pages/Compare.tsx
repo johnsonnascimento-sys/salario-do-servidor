@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Plus, Scale } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 import { CompareColumnPicker } from '../components/Compare/CompareColumnPicker';
+import { ComparePremises } from '../components/Compare/ComparePremises';
 import { CompareResultTable } from '../components/Compare/CompareResultTable';
 import { useDocumentSeo } from '../hooks/useDocumentSeo';
 import { configService } from '../services/config/ConfigService';
@@ -10,13 +12,14 @@ import {
   buildComparisonState,
   calculateComparison,
   hasPendingAdjustment,
+  lacksFutureAdjustment,
   listComparisonVigencias,
   resolveComparisonSelection,
   type ComparisonFigures,
   type ComparisonPremises,
   type ComparisonSelection,
 } from '../services/compare/careerComparison';
-import { formatValidityDate } from '../components/Content/formatters';
+import { buildComparisonUrl, parseComparisonUrl } from '../services/compare/comparisonUrl';
 import type { CourtConfig, PublicOrgCatalogItem } from '../types';
 
 const MAX_COLUMNS = 3;
@@ -32,9 +35,6 @@ interface Computed {
   message?: string;
 }
 
-const FIELD =
-  'mt-1 min-h-11 w-full rounded-xl border border-neutral-200 bg-white px-3 text-body text-neutral-900 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100';
-
 export default function Compare() {
   useDocumentSeo({
     title: 'Comparar cargos | Salário do Servidor',
@@ -48,7 +48,9 @@ export default function Compare() {
   const [configs, setConfigs] = useState<Record<string, CourtConfig | null>>({});
   const [results, setResults] = useState<Record<number, Computed>>({});
   const [premises, setPremises] = useState<ComparisonPremises>({ regimePrev: 'antigo', dependentes: 0 });
-  const nextId = useRef(3);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialParams = useRef(searchParams);
+  const nextId = useRef(MAX_COLUMNS + 1);
   const requested = useRef(new Set<string>());
 
   useEffect(() => {
@@ -60,10 +62,12 @@ export default function Compare() {
       setCatalogLoaded(true);
       const first = available[0]?.org_slug;
       if (!first) return;
-      setColumns([
-        { id: 1, orgSlug: first, wanted: {} },
-        { id: 2, orgSlug: available[1]?.org_slug ?? first, wanted: {} },
-      ]);
+      const saved = parseComparisonUrl(initialParams.current, available.map((item) => item.org_slug), MAX_COLUMNS);
+      const initial = [...saved.columns];
+      if (initial.length === 0) initial.push({ orgSlug: first, wanted: {} });
+      if (initial.length === 1) initial.push({ orgSlug: available[1]?.org_slug ?? first, wanted: {} });
+      setColumns(initial.map((column, index) => ({ id: index + 1, ...column })));
+      setPremises(saved.premises);
     });
     return () => { active = false; };
   }, []);
@@ -104,6 +108,28 @@ export default function Compare() {
     }
     return () => { active = false; };
   }, [columns, configs, premises]);
+
+  // O endereço guarda a comparação: serve para voltar do simulador e para compartilhar.
+  const comparisonUrl = columns.length === 0 ? '' : buildComparisonUrl(
+    resolved.map(({ column, selection }) => ({ orgSlug: column.orgSlug, wanted: selection ?? column.wanted })), premises
+  ).toString();
+  useEffect(() => {
+    if (comparisonUrl && comparisonUrl !== searchParams.toString()) setSearchParams(comparisonUrl, { replace: true });
+  }, [comparisonUrl, searchParams, setSearchParams]);
+
+  const orgName = (slug: string) => orgs.find((org) => org.org_slug === slug)?.short_name ?? slug;
+  const loadedOrgs = resolved.filter(({ config }) => config);
+  const militaryOrgs = [...new Set(loadedOrgs.filter(({ config }) => config?.militaryPayroll).map(({ column }) => orgName(column.orgSlug)))];
+  const hasFederal = loadedOrgs.some(({ config }) => !config?.militaryPayroll);
+
+  const columnMessage = (id: number, config: CourtConfig | null | undefined) => {
+    if (config === null) return 'Não foi possível carregar este órgão.';
+    if (!config || !results[id]) return 'Calculando…';
+    if (results[id].message) return results[id].message;
+    if (hasPendingAdjustment(config, premises.vigencia)) return 'Reajuste aguardando promulgação';
+    if (lacksFutureAdjustment(config, premises.vigencia)) return 'Sem reajuste cadastrado até esta data: valores atuais';
+    return undefined;
+  };
 
   const updateColumn = (id: number, patch: (column: Column) => Column) =>
     setColumns((prev) => prev.map((column) => (column.id === id ? patch(column) : column)));
@@ -163,71 +189,51 @@ export default function Compare() {
               )}
             </div>
 
-            <div className="grid gap-4 rounded-2xl border border-neutral-200 bg-white p-5 sm:grid-cols-3 dark:border-neutral-800 dark:bg-neutral-900">
-              <label className="text-body-sm font-semibold text-neutral-700 dark:text-neutral-300">
-                Vigência da tabela salarial
-                <select
-                  className={FIELD}
-                  value={premises.vigencia ?? ''}
-                  onChange={(e) => setPremises((prev) => ({ ...prev, vigencia: e.target.value || undefined }))}
-                >
-                  <option value="">Atual</option>
-                  {vigencias.map((date) => (
-                    <option key={date} value={date}>A partir de {formatValidityDate(date)}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="text-body-sm font-semibold text-neutral-700 dark:text-neutral-300">
-                Regime previdenciário (todas as opções)
-                <select
-                  className={FIELD}
-                  value={premises.regimePrev}
-                  onChange={(e) => setPremises((prev) => ({ ...prev, regimePrev: e.target.value as ComparisonPremises['regimePrev'] }))}
-                >
-                  <option value="antigo">RPPS sobre toda a base (sem limite do teto do RGPS)</option>
-                  <option value="rpc">RPC: PSS limitado ao teto do RGPS, sem Funpresp</option>
-                </select>
-              </label>
-              <label className="text-body-sm font-semibold text-neutral-700 dark:text-neutral-300">
-                Dependentes para o IR
-                <input
-                  type="number"
-                  min={0}
-                  step={1}
-                  className={FIELD}
-                  value={premises.dependentes}
-                  onChange={(e) => setPremises((prev) => ({ ...prev, dependentes: Math.max(0, Math.floor(e.target.valueAsNumber) || 0) }))}
-                />
-              </label>
-            </div>
+            <ComparePremises
+              premises={premises}
+              vigencias={vigencias}
+              militaryOrgs={militaryOrgs}
+              hasFederal={hasFederal}
+              onChange={(patch) => setPremises((prev) => ({ ...prev, ...patch }))}
+            />
 
             <CompareResultTable
               columns={resolved.map(({ column, config, options, selection }, index) => ({
                 id: column.id,
-                title: `Opção ${index + 1} · ${orgs.find((org) => org.org_slug === column.orgSlug)?.short_name ?? column.orgSlug}`,
+                title: `Opção ${index + 1} · ${orgName(column.orgSlug)}`,
                 subtitle: options && selection
                   ? [
                       options.cargos.find((cargo) => cargo.value === selection.cargo)?.label,
-                      selection.padrao,
-                      selection.funcao === options.noFunctionCode ? null : selection.funcao.toUpperCase(),
+                      options.padroes.find((padrao) => padrao.value === selection.padrao)?.label,
+                      options.funcoes.find((funcao) => funcao.value === selection.funcao)?.label,
                     ].filter(Boolean).join(' · ')
                   : '',
                 figures: results[column.id]?.figures ?? null,
-                message: config === null
-                  ? 'Não foi possível carregar este órgão.'
-                  : !results[column.id] ? 'Calculando…'
-                  : results[column.id].message ?? (config && hasPendingAdjustment(config, premises.vigencia)
-                    ? 'Reajuste aguardando promulgação'
-                    : undefined),
+                message: columnMessage(column.id, config),
               }))}
             />
 
-            <p className="text-body-sm text-neutral-600 dark:text-neutral-400">
-              Estimativa mensal da competência atual, com as regras vigentes de cada órgão e o auxílio-alimentação.
-              {premises.vigencia && ' Na vigência futura, só vencimentos, funções e o que deles decorre são reajustados; IR, PSS e benefícios são os atuais.'} Não inclui
-              adicional de qualificação, vantagens pessoais, gratificações específicas, outros benefícios nem descontos pessoais.
-              Confira sempre o contracheque.
-            </p>
+            <div className="space-y-2 text-body-sm text-neutral-600 dark:text-neutral-400">
+              <p>
+                Estimativa mensal da competência atual, com as regras vigentes de cada órgão.
+                {premises.vigencia && ' Na vigência futura, só vencimentos, funções e o que deles decorre são reajustados; IR, previdência e benefícios são os atuais.'}
+              </p>
+              {hasFederal && (
+                <p>
+                  <strong>Órgãos federais:</strong> inclui o auxílio-alimentação. Não inclui adicional de qualificação, vantagens pessoais,
+                  gratificações específicas, outros benefícios nem descontos pessoais.
+                </p>
+              )}
+              {militaryOrgs.length > 0 && (
+                <p>
+                  <strong>{militaryOrgs.join(', ')}:</strong> inclui os quinquênios, a sexta-parte, a insalubridade e a função escolhidos na opção,
+                  e a contribuição de assistência médica. Não inclui auxílio-alimentação, que depende dos dias de serviço e da remuneração do mês anterior,
+                  nem jornadas extras, outras gratificações e descontos pessoais.
+                  {hasFederal && ' Para comparar com os órgãos federais, use o líquido sem auxílio-alimentação.'}
+                </p>
+              )}
+              <p>Confira sempre o contracheque.</p>
+            </div>
           </>
         )}
       </div>

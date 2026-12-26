@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 25/12/2026 14:00
+Atualizado em: 26/12/2026 17:00
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -176,8 +176,10 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 ### 7.2 Comparador de cargos (`/comparar`)
 
 1. Os valores vêm exclusivamente do `AgencyCalculationEngine` e do `ConfigService` (`src/services/compare/careerComparison.ts`); a página não replica regras nem valores.
-2. Só órgãos `active` ou `beta` podem ser comparados, com as mesmas premissas (competência atual, regime previdenciário e dependentes) em todas as colunas.
-3. O que a estimativa não inclui deve continuar informado na própria página.
+2. Só órgãos `active` ou `beta` podem ser comparados, com as mesmas premissas (competência atual, regime previdenciário e dependentes) em todas as colunas. O regime previdenciário só vale para a folha federal; na militar, quinquênios, insalubridade e pro labore são escolhidos em cada opção.
+3. O que a estimativa não inclui deve continuar informado na própria página, por tipo de folha. Parcela que depende de dado não pedido aparece como “Não estimado”, nunca como R$ 0,00.
+4. As linhas da tabela devem somar o bruto e os descontos do motor. Parcela nova do motor que entre na comparação ganha linha própria; `npm run test:compare` falha quando sobra valor em “Outros”.
+5. As escolhas ficam no endereço da página (`src/services/compare/comparisonUrl.ts`), sem dados pessoais.
 
 ## 8. Governanca do PROJECT_RULES.md
 

@@ -1,3 +1,15 @@
+## Comparador de cargos: carreiras diferentes, como PJU e PMESP — 26/12/2026
+
+- **Tabela que fecha:** a PMESP mostra insalubridade, quinquênios, sexta-parte, pro labore e CBPM. Antes, parte desses valores entrava no total sem aparecer.
+- **Novas escolhas na PMESP:** quinquênios, grau de insalubridade e função com pro labore. Os postos seguem a ordem e os nomes do simulador, e a opção inicial é o menor posto.
+- **Auxílio-alimentação da PMESP:** aparece como “Não estimado”, no lugar de R$ 0,00. A linha **Líquido sem auxílio-alimentação** permite comparar com os órgãos federais.
+- **Avisos:** o regime previdenciário vale só para os órgãos federais, e o órgão sem reajuste cadastrado até a vigência escolhida é sinalizado. O rodapé diz o que entra em cada tipo de folha.
+- **Totais:** a diferença também aparece em percentual.
+- **Celular:** as opções ficam lado a lado, sem rolagem para o lado.
+- **Endereço da página:** guarda a comparação, para voltar do simulador ou compartilhar.
+- **Não muda:** nenhuma regra de cálculo, valor oficial ou configuração.
+- **Teste:** `npm run test:compare` confere a soma das linhas em todos os postos da PMESP.
+
 ## Busca da página inicial: simulador abre no cargo pesquisado — 26/12/2026
 
 - **Agora:** ao abrir o cartão a partir da busca de um cargo (ex.: soldado, Ten Cel PM, Técnico Judiciário), o simulador já vem com ele selecionado.

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, X } from 'lucide-react';
 import { formatCurrency } from '../../utils/calculations';
 import type { CalculatorState, PublicOrgCatalogItem } from '../../types';
+import type { MilitaryHazardDegree } from '../../types/militaryPayroll';
 import type { ComparisonOptions, ComparisonSelection } from '../../services/compare/careerComparison';
 
 interface CompareColumnPickerProps {
@@ -57,16 +58,44 @@ export const CompareColumnPicker: React.FC<CompareColumnPickerProps> = ({
         {options?.cargos.map((cargo) => <option key={cargo.value} value={cargo.value}>{cargo.label}</option>)}
       </select>
 
-      <label htmlFor={`${id}-padrao`} className={`${LABEL} mt-3`}>Classe/Padrão</label>
+      <label htmlFor={`${id}-padrao`} className={`${LABEL} mt-3`}>{options?.military ? 'Posto/Graduação' : 'Classe/Padrão'}</label>
       <select id={`${id}-padrao`} className={FIELD} disabled={!options} value={selection?.padrao ?? ''} onChange={(e) => onChange({ padrao: e.target.value })}>
-        {options?.padroes.map((padrao) => <option key={padrao} value={padrao}>{padrao} - {formatCurrency(options.padraoValues[padrao])}</option>)}
+        {options?.padroes.map((padrao) => <option key={padrao.value} value={padrao.value}>{padrao.label} - {formatCurrency(padrao.amount)}</option>)}
       </select>
 
       <label htmlFor={`${id}-funcao`} className={`${LABEL} mt-3`}>Função ou cargo em comissão</label>
       <select id={`${id}-funcao`} className={FIELD} disabled={!options} value={selection?.funcao ?? ''} onChange={(e) => onChange({ funcao: e.target.value })}>
         {options && <option value={options.noFunctionCode}>{options.noFunctionLabel}</option>}
-        {options?.funcoes.map((funcao) => <option key={funcao} value={funcao}>{funcao.toUpperCase()} - {formatCurrency(options.funcaoValues[funcao])}</option>)}
+        {options?.funcoes.map((funcao) => <option key={funcao.value} value={funcao.value}>{funcao.label} - {formatCurrency(funcao.amount)}</option>)}
       </select>
+
+      {options?.military && selection && (
+        <>
+          {options.military.hasServiceTime && (
+            <>
+              <label htmlFor={`${id}-quinquenios`} className={`${LABEL} mt-3`}>Quinquênios</label>
+              <input
+                id={`${id}-quinquenios`}
+                type="number"
+                min={0}
+                step={1}
+                className={FIELD}
+                aria-describedby={`${id}-quinquenios-ajuda`}
+                value={selection.servicePeriods ?? 0}
+                onChange={(e) => onChange({ servicePeriods: Math.max(0, Math.floor(e.target.valueAsNumber) || 0) })}
+              />
+              <p id={`${id}-quinquenios-ajuda`} className="mt-1 text-caption text-neutral-600 dark:text-neutral-400">
+                {selection.servicePeriods ? `${selection.servicePeriods * 5} anos de serviço reconhecidos.` : 'Um a cada 5 anos de serviço.'}
+              </p>
+            </>
+          )}
+
+          <label htmlFor={`${id}-insalubridade`} className={`${LABEL} mt-3`}>{options.military.hazardLabel}</label>
+          <select id={`${id}-insalubridade`} className={FIELD} value={selection.hazardDegree} onChange={(e) => onChange({ hazardDegree: e.target.value as MilitaryHazardDegree })}>
+            {options.military.hazardDegrees.map((degree) => <option key={degree.value} value={degree.value}>{degree.label} - {formatCurrency(degree.amount)}</option>)}
+          </select>
+        </>
+      )}
 
       {simulatorState && (
         <Link
