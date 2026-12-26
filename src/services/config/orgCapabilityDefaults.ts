@@ -24,21 +24,8 @@ export const DEFAULT_MPU_AQ_TRAINING_OPTIONS: AqSelectOption[] = [
   { value: 0.05, label: '240h (5%)' },
 ];
 
-/** Múltiplos do valor de referência no Judiciário, desde 2026 (Lei nº 15.292/2025). */
-export const AQ_VR_TITLE_OPTIONS: AqSelectOption[] = [
-  { value: 0, label: 'Nenhum' },
-  { value: 1, label: 'Especialização (1,0x VR)' },
-  { value: 2, label: '2 especializações (2,0x VR)' },
-  { value: 3.5, label: 'Mestrado (3,5x VR)' },
-  { value: 5, label: 'Doutorado (5,0x VR)' },
-];
-
-export const AQ_VR_TRAINING_OPTIONS: AqSelectOption[] = [
-  { value: 0, label: 'Nenhum' },
-  { value: 0.2, label: '120h (0,2x VR)' },
-  { value: 0.4, label: '240h (0,4x VR)' },
-  { value: 0.6, label: '360h (0,6x VR)' },
-];
+/** Sem múltiplos cadastrados em `power_config.aq_rules`, não há adicional a escolher. */
+export const EMPTY_AQ_OPTIONS: AqSelectOption[] = [{ value: 0, label: 'Nenhum' }];
 
 export const DEFAULT_SPECIFIC_GRATIFICATION_OPTIONS: SpecificGratificationOptionId[] = ['gae', 'gas'];
 

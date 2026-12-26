@@ -12,6 +12,7 @@ import {
   DEFAULT_MPU_AQ_TRAINING_OPTIONS,
   DEFAULT_PJU_AQ_TRAINING_OPTIONS,
   DEFAULT_SPECIFIC_GRATIFICATION_OPTIONS,
+  EMPTY_AQ_OPTIONS,
   MPU_2026_ADJUSTMENT_LAW_URL,
   MPU_CAREER_LAW_URL,
   PJU_2026_ADJUSTMENT_LAW_URL,
@@ -335,6 +336,8 @@ export const resolveOrgCapabilities = (
       normativeProfile: aqNormProfile,
       titleOptions: aqTitleOptions,
       trainingOptions: aqTrainingOptions,
+      vrTitleOptions: config?.aqRules?.vrTitleOptions?.length ? config.aqRules.vrTitleOptions : EMPTY_AQ_OPTIONS,
+      vrTrainingOptions: config?.aqRules?.vrTrainingOptions?.length ? config.aqRules.vrTrainingOptions : EMPTY_AQ_OPTIONS,
     },
     specificGratification: {
       options: specificGratOptions,

@@ -17,6 +17,7 @@ import type {
   DailiesNormProfileId,
   DiariasAutoridadeAssistida,
   NormativeProfileId,
+  AqSelectOption,
   OrgCapabilities,
 } from './orgCapabilities';
 import type { OrgCatalogStatus, OrgSphere } from './orgCatalog';
@@ -288,6 +289,9 @@ export interface CourtConfig {
     newSystem?: Record<string, number>;
     /** Fração do vencimento por conjunto de ações de treinamento, arredondada em separado. */
     trainingSetRate?: number;
+    /** Múltiplos do valor de referência (VR), quando o adicional é calculado por ele. */
+    vrTitleOptions?: AqSelectOption[];
+    vrTrainingOptions?: AqSelectOption[];
   };
   previdenciaComplementar?: PrevidenciaComplementarConfig;
   careerCatalog?: CareerCatalogConfig;

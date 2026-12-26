@@ -9,7 +9,7 @@ import type { IrTableMetadata } from '../../types/irEa';
 import type { TransportIndemnityConfig } from '../../types/transportIndemnity';
 import type { GaactaRulesConfig } from '../../types/gaacta';
 import type { AbateTetoActivation, AbateTetoRules, ConstitutionalCeilingReference, ConstitutionalCeilingSubcapConfig } from '../../types/constitutionalCeiling';
-import type { OrgCapabilities } from '../../types/orgCapabilities';
+import type { AqSelectOption, OrgCapabilities } from '../../types/orgCapabilities';
 import type { OrgCatalogStatus, OrgSphere } from '../../types/orgCatalog';
 import type { RemunerationModelType } from '../../types/remunerationModel';
 import type { CommissionGasConfig } from '../../types/commissionConfig';
@@ -282,6 +282,9 @@ export interface AQRulesConfig {
     mode?: 'pju_vr_transition' | 'percentage';
     /** Fração por conjunto de ações de treinamento; sem ela, o percentual é aplicado de uma vez. */
     treinamento_coef?: number;
+    /** Múltiplos do valor de referência (VR) oferecidos por título e por treinamento. */
+    vr_title_options?: AqSelectOption[];
+    vr_training_options?: AqSelectOption[];
     old_system: {
         [qualification: string]: number;
     };

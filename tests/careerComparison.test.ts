@@ -148,14 +148,20 @@ assertCloses(caboFuture, 'cabo em vigência futura');
 assert.ok(caboFuture.vencimento > caboFigures.vencimento);
 
 // Adicional de qualificação: valor de referência no Judiciário, percentual do vencimento no MPU.
+const aqMigration = readFileSync('supabase/migrations/20261226140000_pju_aq_vr_options.sql', 'utf8').match(/\$aq\$([\s\S]+?)\$aq\$/)![1];
 const vrConfig = {
-  ...config, adjustment_schedule: [{ period: 1, percentage: 0, date: '2026-01-01' }],
+  ...config, aqRules: mapEffectiveConfigToCourtConfig({ aq_rules: JSON.parse(aqMigration) } as EffectiveConfig).aqRules, adjustment_schedule: [{ period: 1, percentage: 0, date: '2026-01-01' }],
   payrollRules: { ...config.payrollRules!, vrRateOnCj1: 0.065 }, values: { ...config.values, cj1_integral_base: 10000 },
 };
 const vrOptions = resolveComparisonSelection(vrConfig, { cargo: 'analista', aqTitle: 3.5, aqTraining: 0.2 }, today);
 assert.deepEqual(vrOptions.options.qualification?.titles.map((item) => [item.label, item.amount]),
   [['Não recebe', 0], ['Especialização', 650], ['2 especializações', 1300], ['Mestrado', 2275], ['Doutorado', 3250]]);
-assert.equal(vrOptions.options.qualification?.training[1].label, '120 horas de cursos');
+assert.deepEqual(vrOptions.options.qualification?.training.map((item) => [item.label, item.amount]),
+  [['Não recebe', 0], ['120 horas de cursos', 130], ['240 horas de cursos', 260], ['360 horas de cursos', 390]]);
+// Os múltiplos vêm só da configuração: outro valor cadastrado muda a opção, e sem cadastro não há o que escolher.
+const optionsWith = (aqRules: typeof vrConfig.aqRules) => resolveComparisonSelection({ ...vrConfig, aqRules }, { cargo: 'analista' }, today).options.qualification;
+assert.deepEqual(optionsWith({ vrTitleOptions: [{ value: 0, label: 'Nenhum' }, { value: 4, label: 'Mestrado (4,0x VR)' }] })?.titles.map((item) => item.amount), [0, 2600]);
+assert.deepEqual(optionsWith(undefined)?.titles.map((item) => item.value), [0]);
 const mestre = await calculateComparison('exemplo', vrConfig, vrOptions.selection, premises, today);
 assertCloses(mestre, 'mestrado em valor de referência');
 assert.deepEqual([mestre.aqTitulo, mestre.aqTreino, mestre.bruto], [2275, 130, analista.bruto + 2405]);

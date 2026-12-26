@@ -263,6 +263,9 @@ export interface ResolvedOrgCapabilities {
     normativeProfile: AqNormativeProfileId;
     titleOptions: AqSelectOption[];
     trainingOptions: AqSelectOption[];
+    /** Múltiplos do valor de referência; vêm só da configuração. */
+    vrTitleOptions: AqSelectOption[];
+    vrTrainingOptions: AqSelectOption[];
   };
   specificGratification: {
     options: SpecificGratificationOptionId[];

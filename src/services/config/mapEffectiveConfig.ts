@@ -404,6 +404,8 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
                 oldSystem: effective.aq_rules.old_system,
                 newSystem: effective.aq_rules.new_system,
                 trainingSetRate: effective.aq_rules.treinamento_coef,
+                vrTitleOptions: effective.aq_rules.vr_title_options,
+                vrTrainingOptions: effective.aq_rules.vr_training_options,
             }
             : undefined,
         previdenciaComplementar: effective.previdencia_complementar ? {

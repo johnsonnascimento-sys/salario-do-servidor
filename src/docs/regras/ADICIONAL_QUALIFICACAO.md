@@ -9,3 +9,9 @@ Regras funcionais canônicas do módulo. Leia também [PROJECT_RULES.md](../../.
 3. A fração por conjunto vem de `power_config.aq_rules.treinamento_coef`. Sem ela, o percentual é aplicado de uma vez: é o caso do MPU, até haver holerite que mostre como a folha arredonda.
 4. `calculateTrainingAq` é a única fonte dessa conta para a folha mensal e para as bases que incluem o AQ.
 5. Desde 2026, o AQ do Judiciário é uma fração do valor de referência, sem esta regra.
+
+## AQ em múltiplos do valor de referência (Judiciário)
+
+1. Os múltiplos vêm de `power_config.aq_rules.vr_title_options` e `vr_training_options`, comuns a todo o PJU, e servem ao simulador e ao comparador. O código não guarda cópia: sem o cadastro, só aparece “Nenhum”.
+2. Valores: especialização 1, duas especializações 2, mestrado 3,5, doutorado 5 e treinamento 0,2 por conjunto de 120 horas, até três ([Lei nº 11.416/2006, art. 15, I a III e V, com a redação da Lei nº 15.292/2025](https://www2.camara.leg.br/legin/fed/lei/2006/lei-11416-15-dezembro-2006-548306-normaatualizada-pl.html)).
+3. Ainda sem opção no simulador: segunda graduação (inciso VII, 1 VR) e certificação profissional (inciso VIII, 0,5 VR cada, até duas). Com a especialização, somam no máximo 2 VR (§ 1º-C); mestrado e doutorado absorvem os títulos menores (§ 1º-B).

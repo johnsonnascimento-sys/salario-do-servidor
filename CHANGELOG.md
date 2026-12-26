@@ -1,3 +1,10 @@
+## Adicional de qualificação do PJU: múltiplos na configuração — 26/12/2026
+
+- **Agora:** os múltiplos do valor de referência por título e por treinamento vêm de `power_config.aq_rules`, para todo o PJU. Antes, estavam no código. Simulador e comparador leem o mesmo cadastro.
+- **Base legal conferida:** Lei nº 11.416/2006, art. 15, I a III e V, com a redação da Lei nº 15.292/2025.
+- **Ordem de publicação:** a migração `20261226140000_pju_aq_vr_options.sql` precisa ser aplicada antes desta versão do site. Sem ela, o simulador do PJU mostra só “Nenhum”.
+- **Não muda:** nenhum valor, cálculo ou holerite salvo.
+
 ## Comparador de cargos: qualificação, alimentação e descontos mais claros — 26/12/2026
 
 - **PJU e MPU:** cada opção aceita adicional de qualificação por título e por treinamento, com o valor no cargo e no padrão escolhidos. O auxílio-alimentação entra sempre no bruto e no líquido; a linha **Líquido sem auxílio-alimentação** saiu.
