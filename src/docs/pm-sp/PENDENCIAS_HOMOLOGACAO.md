@@ -25,7 +25,7 @@
 
 ### Vínculos em **Normas e vigências** (revisão de 26/12/2026)
 
-Dos 23 vínculos em revisão, 9 passam a **Implementado** pela migração `20261226100000` (ainda não aplicada em produção): tempo de serviço, previdência de 10,5%, subteto de 2025 e de 2026, tabelas de 07/2025 e de 04/2026, carreira, RETP e pro labore. Ficam **A conferir**:
+Dos 23 vínculos em revisão, 9 passaram a **Implementado** pela migração `20261226100000` (aplicada em produção): tempo de serviço, previdência de 10,5%, subteto de 2025 e de 2026, tabelas de 07/2025 e de 04/2026, carreira, RETP e pro labore. Ficam **A conferir**:
 
 | Norma | Vínculo | Falta |
 | --- | --- | --- |

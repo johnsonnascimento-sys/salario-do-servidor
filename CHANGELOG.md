@@ -6,7 +6,7 @@
 - **Dicionário de rubricas:** 13 implementadas e 31 a conferir. A DEJEM volta a **A conferir**, porque o IRRF e o teto não têm demonstrativo.
 - **Códigos de folha:** 18 rubricas do dicionário com código confirmado no relatório da Secretaria da Fazenda, versão de 15/06/2018. O código da previdência (`070.184`) não consta nele.
 - **Competências:** desde 07/2025. Nenhum valor, desconto ou líquido muda. O órgão continua em beta, e `abate_teto_activation` continua desligada.
-- **Migração:** `20261226100000_pmesp_fase5_links_and_rank_codes.sql`, ainda não aplicada em produção.
+- **Migração:** `20261226100000_pmesp_fase5_links_and_rank_codes.sql`, aplicada em produção em 26/12/2026, antes da publicação do código.
 
 ## PMESP: reserva designada, acumulação de benefícios e benefícios à parte — 25/12/2026
 
