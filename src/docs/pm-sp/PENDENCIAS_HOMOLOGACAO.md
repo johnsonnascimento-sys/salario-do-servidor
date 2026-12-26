@@ -23,6 +23,31 @@
 | `P-08` | Teto estadual de 2027 | `ABATE_TETO_PMESP` | A partir de `2027-01` | Entrega 5 | Bloqueado (não usar PL nº 964/2026). Desde a Entrega 5, 2027 tem versão própria com `pending_check`: mostra o valor de 2026 e não aplica o abate | Cálculos de períodos homologados (`2025-07` a `2026-12`, em ensaio) | Lei sancionada e publicada fixando o subsídio do Governador de 2027 e efeitos financeiros conferidos (Autógrafo 34.526 não é parâmetro vigente) | Nova versão com `valid_from` e URL da lei publicada em `constitutional_ceiling_subcap` + teste de troca de ano + `/admin/normas` |
 | `P-09` | Abate-teto com incidências diferentes | `ABATE_TETO_PMESP` | A partir de `2025-07` (ensaio) | Entrega 5 | Bloqueado (ativação desligada). Enquanto falta o critério, o motor usa a maior retenção e avisa quanto a base pode cair | Composição, teto, excesso e bases simuladas implementados na Entrega 5 | Critério documentado do órgão pagador para distribuir a redução entre rubricas com incidências distintas (ex.: representação sem CBPM) e exemplo conciliado | Teste do caso misto (Coronel + R$ 5.000,00 de representação = R$ 36.375,82, excesso R$ 74,29) com bases auditadas + homologação antes de habilitar `abate_teto_activation` |
 
+### Vínculos em **Normas e vigências** (revisão de 26/12/2026)
+
+Dos 23 vínculos em revisão, 9 passaram a **Implementado** pela migração `20261226100000` (aplicada em produção): tempo de serviço, previdência de 10,5%, subteto de 2025 e de 2026, tabelas de 07/2025 e de 04/2026, carreira, RETP e pro labore. Ficam **A conferir**:
+
+| Norma | Vínculo | Falta |
+| --- | --- | --- |
+| CE/SP, art. 115, XII | Teto | Critério do `P-09` |
+| Decreto nº 42.564/1997 | 1ª parte do 13º até 2025 | Se as variáveis entram |
+| LC nº 644/1989, arts. 1º a 3º | Variáveis em ano incompleto | Critério do pagador |
+| LC nº 644/1989, art. 4º | Licença por doença em família | Se alcança o militar |
+| Decreto nº 64.744/2020 | Diária de alimentação | Mês da UFESP em outro demonstrativo |
+| Decreto nº 66.622/2022 | Margem de 15% | Base |
+| Decreto nº 69.059/2024 | Reserva designada | Holerite: IRRF e teto |
+| LC nº 1.013/2007, arts. 7º e 9º | Base da previdência na ativa | Exclusões da base |
+| LC nº 1.013/2007, arts. 8º e 9º | Previdência de inativos | Holerite com os 11% |
+| LC nº 1.013/2007, art. 8º, parágrafo único | Acumulação | Em qual holerite o limite é usado |
+| LC nº 1.227/2013 | DEJEM | Holerite: IRRF, que o art. 3º afasta e o PUIL 022 admite. Teto |
+| LC nº 1.245/2014, art. 2º | Bonificação por Resultados | CBPM e teto |
+| LC nº 1.354/2020, art. 28 | Abono de permanência | Teto |
+| LC nº 432/1985 | Insalubridade | Fundamento para o militar e ato dos valores |
+
+### Saída do beta
+
+A recomendação do plano exige `P-01`, `P-05`, `P-06` e `P-07` resolvidas. `P-01` e `P-07` estão. Faltam um demonstrativo com 13º (`P-05`) e o de 11/2026 ou resposta oficial (`P-06`, CBPM no terço). O órgão continua em beta até decisão do responsável pelo projeto.
+
 ---
 
 ## 2. Itens complementares "A conferir" monitorados
@@ -30,11 +55,12 @@
 | Item | Escopo | Evidência / ação esperada |
 | --- | --- | --- |
 | Padrão `PM 39` (Subcomandante PM) | `PADRAO_2026_04`, `PRO_LABORE` | Valor nominal `NC` na Lei nº 18.442/2026; manter bloqueado sem presumir `PM 16` ou `PM 40`. |
-| Alíquota SPPREV (10,5% vs 11%) e base contributiva | `SPPREV_ATIVA`, `PRO_LABORE`, `HORA_AULA_PM` | Conferir LC nº 1.013/2007 vs art. 24-C do DL nº 667/1969 (Lei nº 13.954/2019), Decreto nº 52.860/2008 e modulação do Tema 1177/STF com holerite real. |
-| Fundamento e ato da insalubridade para a PM | `INSALUBRIDADE` | Confirmar extensão da LC nº 432/1985 ao militar e ato que fixa R$ 785,67 / R$ 392,81 / R$ 196,38. |
+| Alíquota SPPREV (10,5% vs 11%) e base contributiva | `SPPREV_ATIVA`, `PRO_LABORE`, `HORA_AULA_PM` | **Alíquota conferida:** 10,5% nos demonstrativos de 01 e 10/2026. Falta a base. Conferir LC nº 1.013/2007 vs art. 24-C do DL nº 667/1969 (Lei nº 13.954/2019), Decreto nº 52.860/2008 e modulação do Tema 1177/STF com holerite real. |
+| Fundamento e ato da insalubridade para a PM | `INSALUBRIDADE` | Confirmar extensão da LC nº 432/1985 ao militar e ato que fixa R$ 785,67 / R$ 392,81 / R$ 196,38. A LC nº 776/1994, art. 2º, só trata da atividade policial civil. A Indicação nº 131/2026, da Alesp, cita os três valores, mas não é o ato. |
 | UFESP de `2025-07` a `2025-12` | `DEJEM`, `DIARIA_ALIMENTACAO` | **Resolvida em 25/12/2026:** Comunicado DICAR nº 88/2024, lido no DOE de 18/12/2024, fixa R$ 37,02 para 2025. |
 | Praças especiais e Aluno-Soldado em DEJEM / Diárias | `DEJEM`, `DIARIA_VIAGEM_NACIONAL` | Confirmar enquadramento administrativo após a Lei nº 18.442/2026. |
-| Catálogo mestre de códigos de folha (VD) | Todas as rubricas | Validar códigos indicativos (`001.001`, `004.001`, `009.001`, `010.001`, `005.014`, `016.005`) contra catálogo oficial SGGD/PMESP antes de marcá-los como oficiais. Vistos em demonstrativo de 01/2026: `001.001`, `004.001`, `008.087` (quinquênio por ação judicial), `012.001`, `012.022`, `070.012`, `070.018`, `070.184` e `078.006`. Em demonstrativo de 10/2026, também `008.051`, `010.009` (sexta-parte sobre insalubridade), `016.005`, `081.005`, `097.101` e `097.298`. |
+| Catálogo mestre de códigos de folha (VD) | Todas as rubricas | **Parcial em 26/12/2026.** Lido o [relatório oficial de códigos](https://nova.folhadepagamento.sp.gov.br/folha/nova_folha/legislacao/rel_cod_vd.xls) da Secretaria da Fazenda, versão de 15/06/2018. Confirmadas 18 das 44 rubricas do dicionário. Dos códigos vistos em demonstrativo, `070.184` (previdência), `097.101` e `097.298` não constam: falta uma versão mais nova. Continuam só indicativos: DEJEM (`012.090` ou `014.086`), jeton (`004.030`), abono de permanência (`015.042`, "LC 1249/14 - PM") e 13º (`023.001`). |
+| Pistas do relatório de códigos de 2018 | `CBPM_ATIVA`, `TERCO_FERIAS`, `DECIMO_TERCEIRO_SALARIO`, `ABONO_PERMANENCIA` | O relatório tem código de CBPM no 13º (`070.020` e `070.021`), sem dizer se é assistência médica, e não tem CBPM no terço. Tem abono de permanência da PM no mês e no 13º (`015.042` a `015.044`). São pistas, não prova da folha atual: não encerram `P-05` nem `P-06`. |
 | Mês da UFESP na diária de alimentação | `DIARIA_ALIMENTACAO` | O Decreto nº 64.744/2020, art. 2º, não diz o mês. Um demonstrativo usa o mês do serviço; confirmar em outro, de preferência na virada de ano. |
 | Pensão alimentícia sobre 13º e férias | `PENSAO_ALIMENTICIA`, `DECIMO_TERCEIRO_SALARIO`, `TERCO_FERIAS` | **Férias: conferida** no demonstrativo de 10/2026. A pensão alcança o terço e a dedução entra no IRRF do mês. Falta demonstrativo com 13º. Por valor fixo, não é calculada nessas parcelas, e a folha avisa. |
 | Truncamento de centavos | `ATS_QUINQUENIO`, `SEXTA_PARTE`, `CBPM_ATIVA`, `PENSAO_ALIMENTICIA` | **Resolvida em 25/12/2026.** Os demonstrativos de 01 e 10/2026 truncam essas quatro rubricas; a simulação faz o mesmo. |

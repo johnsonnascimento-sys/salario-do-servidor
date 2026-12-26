@@ -1,3 +1,13 @@
+## PMESP: homologação dos vínculos e códigos de padrão — 26/12/2026
+
+- **Códigos de padrão corrigidos:** Soldado é PM 22 e Aluno-Soldado é PM 23 (estavam trocados); Cadetes do 2º, 3º e 4º CFO são PM 34, 35 e 36. LC nº 1.425/2025, Anexo IX; Lei nº 18.441/2026, Anexo III; Lei nº 18.442/2026. Só muda o código exibido.
+- **Tabelas de padrões:** os 19 valores desde 07/2025 e os 19 desde 04/2026 foram conferidos um a um nos anexos, sem diferença.
+- **Normas e vigências:** 9 vínculos passam a **Implementado** (CE/SP, arts. 115, XVI, 129 e 138; Lei nº 13.954/2019; Leis nº 18.152/2025, 18.385/2025, 18.441/2026 e 18.442/2026; LC nº 1.425/2025; LC nº 731/1993, arts. 3º, I, e 6º). Outros 14 continuam **A conferir**, com o motivo.
+- **Dicionário de rubricas:** 13 implementadas e 31 a conferir. A DEJEM volta a **A conferir**, porque o IRRF e o teto não têm demonstrativo.
+- **Códigos de folha:** 18 rubricas do dicionário com código confirmado no relatório da Secretaria da Fazenda, versão de 15/06/2018. O código da previdência (`070.184`) não consta nele.
+- **Competências:** desde 07/2025. Nenhum valor, desconto ou líquido muda. O órgão continua em beta, e `abate_teto_activation` continua desligada.
+- **Migração:** `20261226100000_pmesp_fase5_links_and_rank_codes.sql`, aplicada em produção em 26/12/2026, antes da publicação do código.
+
 ## PMESP: reserva designada, acumulação de benefícios e benefícios à parte — 25/12/2026
 
 - **Reserva designada:** diária de 4,0 UBV (oficiais) ou 2,5 UBV (praças), e férias com 1/3 sobre 20 diárias. Decreto-Lei nº 260/1970, art. 26-A; Decreto nº 69.059/2024, art. 7º e Anexo II. Em 12/2026: R$ 506,84 e R$ 316,78 por dia. Entra no IRRF, com aviso; sem previdência, CBPM e 13º.

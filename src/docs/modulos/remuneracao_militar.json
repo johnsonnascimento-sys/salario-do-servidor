@@ -113,7 +113,8 @@
       "supabase/migrations/20261225050000_pm_sp_fase3_active_credits.sql",
       "supabase/migrations/20261225080000_pmesp_fase3_group2.sql",
       "supabase/migrations/20261225090000_pmesp_fase4_inactive_and_pension.sql",
-      "supabase/migrations/20261225100000_pmesp_fase4_group2.sql"
+      "supabase/migrations/20261225100000_pmesp_fase4_group2.sql",
+      "supabase/migrations/20261226100000_pmesp_fase5_links_and_rank_codes.sql"
     ]
   },
   "state": ["src/hooks/useCalculator.ts", "src/services/agency/adapters/militaryStateToParams.ts", "src/services/agency/adapters/stateToParams.ts", "src/components/Calculator/militarySections.ts", "src/services/agency/engine/types.ts", "src/types/militaryCeiling.ts", "src/types/militaryAlimony.ts", "src/types/militaryActiveCredits.ts", "src/types/militaryStandaloneBenefits.ts", "src/components/Calculator/alimony/useAlimonyEditor.ts", "src/components/Calculator/alimony/alimonyStyles.ts", "src/components/Calculator/alimony/militaryAlimonySummary.ts", "src/utils/militarySnapshot.ts"],
@@ -136,9 +137,11 @@
     "tests/pmSpFase3Grupo2.test.ts",
     "tests/pmSpFase4Grupo1.test.ts",
     "tests/pmSpFase4Grupo2.test.ts",
+    "tests/pmSpFase5.test.ts",
     "scripts/test-pm-sp-fase3-grupo2.mjs",
     "scripts/test-pm-sp-fase4-grupo1.mjs",
     "scripts/test-pm-sp-fase4-grupo2.mjs",
+    "scripts/test-pm-sp-fase5.mjs",
     "tests/pmSpEntrega5.test.ts",
     "scripts/test-pm-sp-entrega5.mjs",
     "tests/pmSpHolerite.test.ts",
