@@ -35,6 +35,10 @@ power.military_payroll_rules.results_bonus = JSON.parse(entrega3Sql.match(/\$res
 power.military_payroll_rules.travel_dailies = JSON.parse(entrega3Sql.match(/\$travel_dailies\$([\s\S]*?)\$travel_dailies\$::jsonb/)[1]);
 Object.assign(power.military_payroll_rules.travel_dailies.versions[0],
     JSON.parse(read('supabase/migrations/20261226120000_pmesp_travel_daily_fractions.sql').split('$fractions$')[1]));
+power.military_payroll_rules.results_bonus = {
+    ...JSON.parse(read('supabase/migrations/20261226130000_pmesp_results_bonus_projection.sql').split('$projection$')[1]),
+    ...power.military_payroll_rules.results_bonus,
+};
 const entrega4Sql = read('supabase/migrations/20261224235000_pm_sp_entrega4_thirteenth_vacation.sql');
 Object.assign(power.military_payroll_rules, JSON.parse(entrega4Sql.match(/\$entrega4\$([\s\S]*?)\$entrega4\$::jsonb/)[1]));
 const ceilingSql = read('supabase/migrations/20261224190000_pm_sp_abate_teto.sql');

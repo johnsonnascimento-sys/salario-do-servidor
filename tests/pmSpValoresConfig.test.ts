@@ -73,10 +73,10 @@ async function main() {
     assert.match(help.reserva_designada, /4,0 UBV \(oficial\) e 2,5 UBV \(praça\)/);
     assert.match(militaryEventDescriptions(rules, competence).aulas_pm, /limite semanal de 10 h\/a/);
     assert.equal(newResultsBonus(rules, competence, 'br').informedUbvs, 20);
-    // Fora da vigência do ato, a cota nova nasce com os dados do ato mais recente, não zerada.
-    for (const month of ['2025-07', '2027-01']) {
+    // Fora da vigência do ato, a cota nova não nasce zerada: antes dele usa o exercício do ato; depois, o projetado.
+    for (const [month, year] of [['2025-07', 2025], ['2027-01', 2026]] as const) {
         const bonus = newResultsBonus(rules, month, 'br');
-        assert.deepEqual([bonus.evaluatedYear, bonus.informedUbvs], [2025, 20], month);
+        assert.deepEqual([bonus.evaluatedYear, bonus.informedUbvs], [year, 20], month);
     }
     // Mês sem regra: o texto sai sem número, em vez de repetir o de outra vigência.
     assert.doesNotMatch(militaryEventDescriptions(rules, '2020-01').diaria_viagem, /UFESPs/);

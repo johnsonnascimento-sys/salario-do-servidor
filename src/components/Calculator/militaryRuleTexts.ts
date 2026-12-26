@@ -1,4 +1,4 @@
-import { formatPercent } from '../../services/agency/engine/modules/militaryRules';
+import { formatPercent, resolveResultsBonusRule } from '../../services/agency/engine/modules/militaryRules';
 import { resolveMonth } from '../../services/config/monthlyRule';
 import type { MilitaryPayrollRules, MilitaryResultsBonusInput, MilitaryTeachingLevel } from '../../types/militaryPayroll';
 import type { MilitaryEventId } from './militarySections';
@@ -20,11 +20,16 @@ export function teachingLevelOptions(rules: MilitaryPayrollRules, competence: st
     }));
 }
 
-/** Cota nova de BR, com o exercício e a cota padrão do ato do mês; fora da vigência, os do ato mais recente. */
+/**
+ * Cota nova de BR, com o exercício e a cota padrão do ato do mês; fora da vigência, os do ato mais recente.
+ * Na projeção, o exercício sugerido avança os anos passados desde o início do ato.
+ */
 export function newResultsBonus(rules: MilitaryPayrollRules, competence: string, id: string): MilitaryResultsBonusInput {
     const versions = rules.results_bonus?.versions;
-    const rule = resolveMonth(versions, competence) ?? [...(versions ?? [])].sort((a, b) => b.valid_from.localeCompare(a.valid_from))[0];
-    return { id, evaluatedYear: rule?.evaluated_year ?? 0, bimester: 1, mode: 'ubvs', informedUbvs: rule?.standard_bimester_ubv ?? 0, effectiveDaysRatio: 1 };
+    const resolved = resolveResultsBonusRule(rules.results_bonus, competence);
+    const rule = resolved?.rule ?? [...(versions ?? [])].sort((a, b) => b.valid_from.localeCompare(a.valid_from))[0];
+    const yearsAhead = resolved?.projected ? Number(competence.slice(0, 4)) - Number(resolved.rule.valid_from.slice(0, 4)) : 0;
+    return { id, evaluatedYear: rule ? rule.evaluated_year + yearsAhead : 0, bimester: 1, mode: 'ubvs', informedUbvs: rule?.standard_bimester_ubv ?? 0, effectiveDaysRatio: 1 };
 }
 
 const travelUfesps = (values: Record<string, number>) => [...new Set(Object.values(values))].sort((a, b) => b - a).join('/');
@@ -33,14 +38,15 @@ const travelUfesps = (values: Record<string, number>) => [...new Set(Object.valu
 export function militaryEventDescriptions(rules: MilitaryPayrollRules, competence: string) {
     const duty = resolveMonth(rules.duty_shift?.versions, competence);
     const teaching = resolveMonth(rules.teaching_and_exams?.versions, competence);
-    const bonus = resolveMonth(rules.results_bonus?.versions, competence);
+    const resolved = resolveResultsBonusRule(rules.results_bonus, competence);
+    const bonus = resolved?.rule;
     const travel = resolveMonth(rules.travel_dailies?.versions, competence);
     const leave = resolveMonth(rules.leave_cash?.versions, competence);
     return {
         jornada: `Turnos extras${duty?.hours_per_shift ? ` (${duty.hours_per_shift} h)` : ''} sem SPPREV/CBPM, com IRRF mensal ordinário (PUIL 022/TJSP).`,
         aulas_pm: `Honorários de docência (PM 13${teaching ? `, limite semanal de ${teaching.max_weekly_class_hours} h/a` : ''}).`,
         br: bonus
-            ? `Bonificação por Resultados (exercício ${bonus.evaluated_year}, cotas de ${bonus.standard_bimester_ubv}/${bonus.additional_bimester_ubv} UBVs; IRRF PUIL 015/TJSP).`
+            ? `Bonificação por Resultados (${resolved.projected ? 'projeção com o ato do ' : ''}exercício ${bonus.evaluated_year}, cotas de ${bonus.standard_bimester_ubv}/${bonus.additional_bimester_ubv} UBVs; IRRF PUIL 015/TJSP).`
             : 'Bonificação por Resultados (IRRF PUIL 015/TJSP).',
         diaria_viagem: `Viagens nacionais (Dec. nº 48.292/2003 — ${travel ? `${travelUfesps(travel.ufesp_by_padrao)} UFESPs, ` : ''}faixas e tetos mensais).`,
         licenca_premio: `${leave ? `${leave.days} dias por ano convertidos` : 'Conversão'} em dinheiro, no mês do aniversário.`,
@@ -51,7 +57,8 @@ export function militaryEventDescriptions(rules: MilitaryPayrollRules, competenc
 export function militaryEventHelp(rules: MilitaryPayrollRules, competence: string): Record<MilitaryEventId, string> {
     const duty = resolveMonth(rules.duty_shift?.versions, competence);
     const teaching = resolveMonth(rules.teaching_and_exams?.versions, competence);
-    const bonus = resolveMonth(rules.results_bonus?.versions, competence);
+    const resolved = resolveResultsBonusRule(rules.results_bonus, competence);
+    const bonus = resolved?.rule;
     const travel = resolveMonth(rules.travel_dailies?.versions, competence);
     const relocation = resolveMonth(rules.relocation_allowance?.versions, competence);
     const leave = resolveMonth(rules.leave_cash?.versions, competence);
@@ -59,7 +66,7 @@ export function militaryEventHelp(rules: MilitaryPayrollRules, competence: strin
     const reserve = resolveMonth(rules.reserve_designation?.versions, competence);
 
     const bonusQuotas = bonus
-        ? `Exercício ${bonus.evaluated_year}. Cotas de ${bonus.standard_bimester_ubv}/${bonus.additional_bimester_ubv} UBVs (teto anual ${bonus.standard_annual_ubv}/${bonus.additional_annual_ubv} UBVs). `
+        ? `${resolved.projected ? 'Sem ato para o mês: projeção com as regras do exercício' : 'Exercício'} ${bonus.evaluated_year}. Cotas de ${bonus.standard_bimester_ubv}/${bonus.additional_bimester_ubv} UBVs (teto anual ${bonus.standard_annual_ubv}/${bonus.additional_annual_ubv} UBVs). `
         : '';
     const travelRule = travel
         ? `${travelUfesps(travel.ufesp_by_padrao)} UFESPs, faixas de destino, frações de pernoite/regresso, teto de ${formatPercent(travel.max_monthly_ratio_without_auth)} (autorização) e ${formatPercent(travel.max_monthly_ratio_absolute)} (absoluto)`

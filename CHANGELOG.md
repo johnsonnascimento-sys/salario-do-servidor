@@ -1,3 +1,12 @@
+## PMESP: Bonificação por Resultados projetada depois do último ato — 26/12/2026
+
+- **Antes:** em mês sem ato cadastrado (desde 01/2027), a BR era recusada.
+- **Agora:** é calculada com as cotas e a participação mínima do último ato e a UBV vigente, com aviso de projeção e líquido **não definitivo**.
+- **Norma:** LC nº 1.245/2014, arts. 8º e 9º; Decreto nº 70.482/2026, art. 1º, que fixa as cotas só do exercício de 2025. Os anos seguintes são suposição do simulador, não regra publicada.
+- **Competências:** desde 01/2027. De 01 a 12/2026 nada muda, e 07 a 12/2025 continuam recusadas.
+- **Configuração:** `results_bonus.projection_allowed` liga ou desliga a projeção.
+- **Migração:** `20261226130000_pmesp_results_bonus_projection.sql`, a aplicar em produção antes da publicação. Sem ela, o comportamento antigo continua. Também atualiza a ficha do decreto em Normas e vigências.
+
 ## PMESP: números das telas e das diárias vêm da configuração — 26/12/2026
 
 - **Diária parcial:** as frações sem pernoite (20% e 40%) e do regresso (20% e 40%), com os horários, saem do motor e passam a `power_config`. Decreto nº 48.292/2003, art. 5º, § 2º, conferido no texto da Alesp.

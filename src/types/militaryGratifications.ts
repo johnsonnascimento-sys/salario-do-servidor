@@ -248,6 +248,8 @@ export interface MilitaryTeachingAndExamsMemory {
 /** 3D — Bonificação por Resultados (BR). */
 export interface MilitaryResultsBonusConfig {
     label: string;
+    /** Depois do fim do último ato, calcula com as cotas dele e marca como projeção. */
+    projection_allowed?: boolean;
     versions: (MilitaryRuleVersion & {
         evaluated_year: number;
         standard_bimester_ubv: number;
@@ -299,6 +301,8 @@ export interface MilitaryResultsBonusMemory {
     notes: string[];
     source: string;
     irrfSource: string;
+    /** Calculada com o ato anterior, sem ato para o mês. */
+    projected?: boolean;
 }
 
 /** 3E — Diárias de Viagem Nacional (Decreto nº 48.292/2003). */

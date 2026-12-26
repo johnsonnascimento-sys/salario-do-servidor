@@ -4,7 +4,7 @@ import type {
     MilitaryResultsBonusMemory,
 } from '../../../../types/militaryPayroll';
 import { centsToCurrency, mulDecimal, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
-import { requireRule } from './militaryRules';
+import { resolveResultsBonusRule } from './militaryRules';
 import { resolveUbvForCompetence } from './militaryFiscalUnits';
 
 export interface ResultsBonusCalculationResult {
@@ -21,6 +21,7 @@ const BR_PENDING_INCIDENCES = ['CBPM', 'teto'];
  * LC nº 1.245/2014, arts. 2º e 8º–10; Decreto nº 70.482/2026 (exercício 2025); PUIL 015/TJSP.
  *
  * - Distingue exercício avaliado, bimestre e competência de pagamento; bloqueia exercício sem ato.
+ * - Depois do fim do último ato, projeta com as cotas dele, se a configuração permitir, com ressalva.
  * - Cotas: 6 × 20 UBVs = 120 UBVs/ano (ou 30/180 UBVs no regime adicional comprovado, sem somar tetos).
  * - Participação mínima de 2/3 (exceção: licença-saúde ligada à atividade policial).
  * - Exclui quem recebe vantagem de mesma natureza (art. 10, I); sem resposta, calcula com ressalva.
@@ -37,7 +38,9 @@ export function calculateMilitaryResultsBonus(
     if (!entries || entries.length === 0) return undefined;
     const config = rules.results_bonus;
     if (!config) throw new Error('Bonificação por Resultados (BR) não configurada para esta folha.');
-    const rule = requireRule(config.versions, competence, config.label);
+    const resolved = resolveResultsBonusRule(config, competence);
+    if (!resolved) throw new Error(`${config.label}: não há regra cadastrada para a competência ${competence || 'informada'}.`);
+    const { rule, projected } = resolved;
     const ubv = resolveUbvForCompetence(rules, competence);
 
     const items: MilitaryResultsBonusMemory['items'] = [];
@@ -46,8 +49,9 @@ export function calculateMilitaryResultsBonus(
     let totalAmountCents = 0;
     // Os limites valem para a soma das cotas, não para cada lançamento.
     const bimesterUbvs: Record<string, number> = {};
-    let currentYearUbvs = 0;
-    let previousUbvs = 0;
+    // O teto anual é de cada exercício avaliado: na projeção, a folha pode ter cotas de mais de um.
+    const currentYearUbvs: Record<number, number> = {};
+    const previousUbvs: Record<number, number> = {};
     const standardUbvs: Record<string, number> = {};
     const additionalBimesters = new Set<string>();
 
@@ -55,21 +59,36 @@ export function calculateMilitaryResultsBonus(
     const minLabel = `${rule.min_participation_numerator}/${rule.min_participation_denominator}`;
 
     // Quem recebe o adicional em alguma cota passa ao teto anual dele; os tetos não se somam.
-    const hasAdditional = entries.some(item => item.additionalRegimeConfirmed && !item.inInitialTraining && !item.inAdvisoryWithSpecificGratification && !item.receivesSameNatureAdvantage);
+    const additionalYears = new Set(entries
+        .filter(item => item.additionalRegimeConfirmed && !item.inInitialTraining && !item.inAdvisoryWithSpecificGratification && !item.receivesSameNatureAdvantage)
+        .map(item => item.evaluatedYear));
+    const paymentYear = Number(competence.slice(0, 4));
+    const paymentMonth = Number(competence.slice(5, 7));
 
     for (const entry of entries) {
-        if (entry.evaluatedYear !== rule.evaluated_year) {
-            throw new Error(
-                `${config.label}: exercício avaliado ${entry.evaluatedYear} sem ato vigente para pagamento em ${competence} (ato ativo cobre o exercício ${rule.evaluated_year}).`,
+        // Na projeção não há ato que diga o exercício: vale o informado, do último ato até o ano do pagamento.
+        const validYear = projected
+            ? Number.isInteger(entry.evaluatedYear) && entry.evaluatedYear >= rule.evaluated_year && entry.evaluatedYear <= paymentYear
+            : entry.evaluatedYear === rule.evaluated_year;
+        if (!validYear) {
+            throw new Error(projected
+                ? `${config.label}: exercício avaliado ${entry.evaluatedYear} fora da projeção para ${competence} (informe de ${rule.evaluated_year} a ${paymentYear}).`
+                : `${config.label}: exercício avaliado ${entry.evaluatedYear} sem ato vigente para pagamento em ${competence} (ato ativo cobre o exercício ${rule.evaluated_year}).`,
             );
         }
         if (!Number.isInteger(entry.bimester) || entry.bimester < 1 || entry.bimester > 6) {
             throw new Error(`${config.label}: bimestre inválido (${entry.bimester}; use 1 a 6).`);
         }
 
+        // Na projeção, o exercício do próprio ano só paga bimestre já encerrado.
+        if (projected && entry.evaluatedYear === paymentYear && entry.bimester * 2 >= paymentMonth) {
+            throw new Error(`${config.label}: o bimestre ${entry.bimester} de ${entry.evaluatedYear} ainda não terminou em ${competence}.`);
+        }
+
         const itemNotes: string[] = [];
         const isAdditional = Boolean(entry.additionalRegimeConfirmed);
         const bimesterCap = isAdditional ? rule.additional_bimester_ubv : rule.standard_bimester_ubv;
+        const hasAdditional = additionalYears.has(entry.evaluatedYear);
         const annualCap = hasAdditional ? rule.additional_annual_ubv : rule.standard_annual_ubv;
         const previousAnnualUbvs = Math.max(0, Number(entry.previousAnnualUbvs ?? 0));
 
@@ -168,9 +187,10 @@ export function calculateMilitaryResultsBonus(
         bimesterUbvs[bimesterKey] = (bimesterUbvs[bimesterKey] ?? 0) + currentUbvs;
         if (isAdditional) additionalBimesters.add(bimesterKey);
         else standardUbvs[bimesterKey] = (standardUbvs[bimesterKey] ?? 0) + currentUbvs;
-        currentYearUbvs += currentUbvs;
-        // O acumulado informado é o recebido antes desta folha: conta uma vez.
-        previousUbvs = Math.max(previousUbvs, previousAnnualUbvs);
+        const year = entry.evaluatedYear;
+        currentYearUbvs[year] = (currentYearUbvs[year] ?? 0) + currentUbvs;
+        // O acumulado informado é o recebido antes desta folha: conta uma vez por exercício.
+        previousUbvs[year] = Math.max(previousUbvs[year] ?? 0, previousAnnualUbvs);
 
         const quotaCap = additionalBimesters.has(bimesterKey) ? rule.additional_bimester_ubv : rule.standard_bimester_ubv;
         if (bimesterUbvs[bimesterKey] > quotaCap + 1e-6 || (standardUbvs[bimesterKey] ?? 0) > rule.standard_bimester_ubv + 1e-6) {
@@ -178,9 +198,9 @@ export function calculateMilitaryResultsBonus(
                 `${config.label}: cota bimestral excedida (${bimesterUbvs[bimesterKey].toFixed(2)} UBVs no bimestre ${entry.bimester}; teto de ${rule.standard_bimester_ubv} UBVs, ou ${rule.additional_bimester_ubv} com o adicional).`,
             );
         }
-        if (previousUbvs + currentYearUbvs > annualCap + 1e-6) {
+        if (previousUbvs[year] + currentYearUbvs[year] > annualCap + 1e-6) {
             throw new Error(
-                `${config.label}: teto anual excedido (${(previousUbvs + currentYearUbvs).toFixed(2)} UBVs; limite de ${annualCap} UBVs/ano ${hasAdditional ? 'com o adicional' : 'no regime padrão'}).`,
+                `${config.label}: teto anual excedido (${(previousUbvs[year] + currentYearUbvs[year]).toFixed(2)} UBVs; limite de ${annualCap} UBVs no exercício ${year} ${hasAdditional ? 'com o adicional' : 'no regime padrão'}).`,
             );
         }
 
@@ -206,6 +226,12 @@ export function calculateMilitaryResultsBonus(
     }
 
     if (items.some(i => i.eligible)) {
+        if (projected) {
+            const years = [...new Set(items.filter(item => item.eligible).map(item => item.evaluatedYear))].sort().join(' e ');
+            const message = `Projeção: não há ato cadastrado para ${competence.slice(5, 7)}/${competence.slice(0, 4)}. Exercício avaliado ${years}, com as cotas e a participação mínima do ato do exercício ${rule.evaluated_year}. Confira o exercício informado; um novo ato pode mudar os valores.`;
+            notes.push(message);
+            pendingItems.push({ code: 'BR_PROJECAO', rubric: config.label, message });
+        }
         const eligibleIds = new Set(items.filter(item => item.eligible).map(item => item.id));
         if (entries.some(entry => eligibleIds.has(entry.id) && entry.receivesSameNatureAdvantage === undefined)) {
             pendingItems.push({
@@ -237,6 +263,7 @@ export function calculateMilitaryResultsBonus(
             notes,
             source: rule.source,
             irrfSource: rule.irrf_source,
+            ...(projected ? { projected } : {}),
         },
     };
 }
