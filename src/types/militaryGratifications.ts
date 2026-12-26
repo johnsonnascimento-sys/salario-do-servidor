@@ -309,6 +309,12 @@ export type MilitaryTravelDestinationTier =
     | 'municipio_grande_50'
     | 'base_0';
 
+/** Fração da diária devida a partir de `min_minutes`; vale a maior faixa alcançada. */
+export interface MilitaryDailyFraction {
+    min_minutes: number;
+    fraction: number;
+}
+
 export interface MilitaryTravelDailiesConfig {
     label: string;
     versions: (MilitaryRuleVersion & {
@@ -319,6 +325,10 @@ export interface MilitaryTravelDailiesConfig {
         large_city_min_distance_km: number;
         governor_support_rate: number;
         public_lodging_fraction: number;
+        /** Diária parcial sem pernoite, pela duração do deslocamento. */
+        no_overnight_fractions: MilitaryDailyFraction[];
+        /** Dia do regresso, pelo horário de chegada contado desde 0 h. */
+        return_day_fractions: MilitaryDailyFraction[];
         max_monthly_ratio_without_auth: number;
         max_monthly_ratio_absolute: number;
         max_anticipated_dailies: number;

@@ -1,10 +1,11 @@
 import type {
+    MilitaryDailyFraction,
     MilitaryPayrollRules,
     MilitaryTravelDailiesMemory,
     MilitaryTravelDailyInput,
 } from '../../../../types/militaryPayroll';
 import { addDecimal, centsToCurrency, mulDecimal, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
-import { requireRule } from './militaryRules';
+import { formatPercent, requireRule } from './militaryRules';
 import { resolveUfespForCompetence } from './militaryFiscalUnits';
 
 export interface TravelDailiesCalculationResult {
@@ -13,16 +14,11 @@ export interface TravelDailiesCalculationResult {
     memory: MilitaryTravelDailiesMemory;
 }
 
-const noOvernightFraction = (minutes: number): number => {
-    if (minutes >= 12 * 60) return 0.4;
-    if (minutes >= 6 * 60) return 0.2;
-    return 0;
-};
-
-const returnDayFraction = (minutes: number): number => {
-    if (minutes >= 19 * 60) return 0.4;
-    if (minutes >= 13 * 60) return 0.2;
-    return 0;
+/** Maior faixa alcançada; sem faixas cadastradas, o cálculo é recusado. */
+const partialFraction = (brackets: MilitaryDailyFraction[] | undefined, minutes: number, label: string): number => {
+    if (!brackets?.length) throw new Error(`${label}: frações da diária parcial não cadastradas na configuração.`);
+    const reached = [...brackets].sort((a, b) => b.min_minutes - a.min_minutes).find(item => minutes >= item.min_minutes);
+    return reached?.fraction ?? 0;
 };
 
 /**
@@ -94,7 +90,7 @@ export function calculateMilitaryTravelDailies(
             if (pop < rule.large_city_min_population || dist < rule.large_city_min_distance_km) {
                 destRate = 0;
                 itemNotes.push(
-                    `Faixa de 50% não atendida (exige simultaneamente população >= ${rule.large_city_min_population.toLocaleString('pt-BR')} e distância >= ${rule.large_city_min_distance_km} km); aplicada faixa 0%.`,
+                    `Faixa de ${formatPercent(rule.destination_rates.municipio_grande_50)} não atendida (exige simultaneamente população >= ${rule.large_city_min_population.toLocaleString('pt-BR')} e distância >= ${rule.large_city_min_distance_km} km); aplicada faixa 0%.`,
                 );
             }
         }
@@ -149,14 +145,14 @@ export function calculateMilitaryTravelDailies(
             const totalOvernightFactor = mulDecimal(overnights, overnightFraction);
             tripRaw = addDecimal(tripRaw, mulDecimal(withSupport, totalOvernightFactor));
             if (entry.publicLodging) {
-                itemNotes.push(`Alojamento público: diária reduzida a 50% por pernoite.`);
+                itemNotes.push(`Alojamento público: diária reduzida a ${formatPercent(rule.public_lodging_fraction)} por pernoite.`);
             }
             if ((entry.returnDayMinutes ?? 0) > 0) {
-                returnFraction = returnDayFraction(entry.returnDayMinutes!);
+                returnFraction = partialFraction(rule.return_day_fractions, entry.returnDayMinutes!, config.label);
                 tripRaw = addDecimal(tripRaw, mulDecimal(withSupport, returnFraction));
             }
         } else {
-            returnFraction = noOvernightFraction(Math.max(0, Number(entry.durationMinutesNoOvernight ?? 0)));
+            returnFraction = partialFraction(rule.no_overnight_fractions, Math.max(0, Number(entry.durationMinutesNoOvernight ?? 0)), config.label);
             tripRaw = mulDecimal(withSupport, returnFraction);
         }
 
@@ -190,18 +186,18 @@ export function calculateMilitaryTravelDailies(
 
     if (monthlyRemunerationBaseCents > 0 && monthlyRatio > rule.max_monthly_ratio_absolute + 1e-9) {
         throw new Error(
-            `${config.label}: total mensal de diárias (${centsToCurrency(totalAmountCents).toFixed(2).replace('.', ',')}) supera 100% da retribuição mensal (${centsToCurrency(monthlyRemunerationBaseCents).toFixed(2).replace('.', ',')}) — vedado mesmo com autorização.`,
+            `${config.label}: total mensal de diárias (${centsToCurrency(totalAmountCents).toFixed(2).replace('.', ',')}) supera ${formatPercent(rule.max_monthly_ratio_absolute)} da retribuição mensal (${centsToCurrency(monthlyRemunerationBaseCents).toFixed(2).replace('.', ',')}) — vedado mesmo com autorização.`,
         );
     }
 
     const requiresExceptionalAuth = monthlyRemunerationBaseCents > 0 && monthlyRatio > rule.max_monthly_ratio_without_auth + 1e-9;
     if (requiresExceptionalAuth && !hasValidExceptionalAuth) {
         throw new Error(
-            `${config.label}: total mensal supera 50% da retribuição (${(monthlyRatio * 100).toFixed(1)}%) — exige autorização excepcional prévia válida.`,
+            `${config.label}: total mensal supera ${formatPercent(rule.max_monthly_ratio_without_auth)} da retribuição (${(monthlyRatio * 100).toFixed(1)}%) — exige autorização excepcional prévia válida.`,
         );
     }
     if (requiresExceptionalAuth && hasValidExceptionalAuth) {
-        notes.push(`Total mensal (${(monthlyRatio * 100).toFixed(1)}%) acima de 50%: autorização excepcional prévia válida registrada.`);
+        notes.push(`Total mensal (${(monthlyRatio * 100).toFixed(1)}%) acima de ${formatPercent(rule.max_monthly_ratio_without_auth)}: autorização excepcional prévia válida registrada.`);
     }
 
     if (ufesp.pendingCheck) {

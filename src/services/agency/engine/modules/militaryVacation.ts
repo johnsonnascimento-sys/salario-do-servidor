@@ -2,12 +2,11 @@ import type { MilitaryVacationInput, MilitaryVacationMemory } from '../../../../
 import { centsToCurrency, divDecimal, mulDecimal, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
 import { ALIMONY_DEDUCTION, ALIMONY_EXTRA, alimonyShare, isAlimonyIncluded, solveAlimony } from './militaryAlimony';
 import { composeExtraBase, contributionBase, manualExtraCents, manualExtraWarning } from './militaryExtraComposition';
-import { FULL_VACATION_DAYS } from './militaryExtraInputs';
 import { capToCeiling, excludedParcelWarnings, permanenceWarning, separateCeilingWarning, hazardReplacedWarning, formatCompetence, type MilitaryExtraPayContext } from './militaryExtraContext';
 import { calculateMilitarySeparateIncomeTax } from './militaryIncomeTax';
 import { PERMANENCE_KEY } from './militaryPermanence';
 import { closeRubricCents } from './militaryRounding';
-import { requireRule } from './militaryRules';
+import { requireLimit, requireRule } from './militaryRules';
 import { parseUtcDate } from './militaryServiceTime';
 
 /** Distância, em meses, a partir da qual a data de início das férias parece engano. */
@@ -26,7 +25,7 @@ export function calculateMilitaryVacation(input: MilitaryVacationInput, context:
     if (input.startDate) parseUtcDate(input.startDate, 'o início das férias');
     const referenceCompetence = input.startDate ? input.startDate.slice(0, 7) : current.competence;
     const rule = requireRule(config.versions, referenceCompetence, config.label);
-    const fullDays = rule.full_days ?? FULL_VACATION_DAYS;
+    const fullDays = requireLimit(rule.full_days, config.label);
     const days = Number(input.days);
     if (!Number.isInteger(days) || days < 1 || days > fullDays) {
         throw new Error(`${config.label}: informe de 1 a ${fullDays} dias de férias.`);

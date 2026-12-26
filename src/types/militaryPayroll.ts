@@ -220,7 +220,7 @@ export interface MilitaryPayrollRules extends MilitaryActiveCreditsConfig, Milit
             units_by_cargo: Record<string, number>;
             max_shifts: number;
             hours_per_shift?: number;
-            credit_window_months?: number;
+            credit_window_months: number;
             irrf_default_taxable?: boolean;
             irrf_source?: string;
             irrf_note?: string;
@@ -231,10 +231,10 @@ export interface MilitaryPayrollRules extends MilitaryActiveCreditsConfig, Milit
     delegated_activity?: {
         label: string;
         excluded_padroes: string[];
-        max_daily_hours?: number;
-        max_monthly_hours?: number;
-        extended_max_daily_hours?: number;
-        extended_max_monthly_hours?: number;
+        max_daily_hours: number;
+        max_monthly_hours: number;
+        extended_max_daily_hours: number;
+        extended_max_monthly_hours: number;
         capital_sp?: MilitaryDelegatedCapitalConfig;
     };
     /** Auxílio-alimentação estadual (LC nº 1.425/2025, arts. 7º e 9º, II). */
@@ -248,7 +248,7 @@ export interface MilitaryPayrollRules extends MilitaryActiveCreditsConfig, Milit
     meal_allowance?: {
         label: string;
         versions: (MilitaryRuleVersion & {
-            max_monthly_units?: number;
+            max_monthly_units: number;
             shifts: { code: string; label: string; units: number; max_shifts: number }[];
         })[];
     };

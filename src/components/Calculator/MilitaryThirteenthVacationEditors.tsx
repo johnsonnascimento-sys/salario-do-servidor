@@ -3,6 +3,7 @@ import { MilitaryExtraShell, ParcelCheck } from './MilitaryExtraShell';
 import {
     changeMilitaryThirteenth,
     changeMilitaryVacation,
+    FULL_VACATION_DAYS,
     resolveMilitaryExtraInputs,
     selectThirteenthParts,
     thirteenthParts,
@@ -241,10 +242,10 @@ const ThirteenthDetails: React.FC<{
 };
 
 /** Férias: dias de gozo, totais e, em "Personalizar cálculo", composição, representação e valor do holerite. */
-export const MilitaryVacationEditor: React.FC<ExtraEditorProps<MilitaryVacationMemory> & { medicalByDefault: boolean }> = ({
-    inputs, memory, medicalByDefault, onChange, onPersonalizingChange,
+export const MilitaryVacationEditor: React.FC<ExtraEditorProps<MilitaryVacationMemory> & { medicalByDefault: boolean; fullDays?: number }> = ({
+    inputs, memory, medicalByDefault, fullDays, onChange, onPersonalizingChange,
 }) => {
-    const saved: MilitaryVacationInput = resolveMilitaryExtraInputs(inputs).vacation ?? { days: 30 };
+    const saved: MilitaryVacationInput = resolveMilitaryExtraInputs(inputs).vacation ?? { days: fullDays ?? FULL_VACATION_DAYS };
     const commit = (next: MilitaryVacationInput) => onChange(changeMilitaryVacation(inputs, next));
     const set = (change: Partial<MilitaryVacationInput>) => commit({ ...saved, ...change });
 
@@ -260,7 +261,7 @@ export const MilitaryVacationEditor: React.FC<ExtraEditorProps<MilitaryVacationM
             summary={(
                 <>
                     <div className="grid gap-2 sm:grid-cols-2">
-                        <NumberField label="Dias de férias (1 a 30)" max={30} value={saved.days || undefined} onChange={days => set({ days: days ?? 0 })} />
+                        <NumberField label={fullDays ? `Dias de férias (1 a ${fullDays})` : 'Dias de férias'} max={fullDays} value={saved.days || undefined} onChange={days => set({ days: days ?? 0 })} />
                         <TextField type="date" label="Primeiro dia das férias" value={saved.startDate} onChange={startDate => set({ startDate: startDate || undefined })} />
                     </div>
                     <p className={hint}>O terço usa a remuneração do mês em que as férias começam. Sem data, vale o mês desta folha.</p>

@@ -1,3 +1,12 @@
+## PMESP: números das telas e das diárias vêm da configuração — 26/12/2026
+
+- **Diária parcial:** as frações sem pernoite (20% e 40%) e do regresso (20% e 40%), com os horários, saem do motor e passam a `power_config`. Decreto nº 48.292/2003, art. 5º, § 2º, conferido no texto da Alesp.
+- **Telas:** rótulos, textos de ajuda e catálogo leem da configuração os percentuais de aulas, Atividade Delegada e diárias, as cotas de BR, a ajuda de custo e os demais limites que citavam.
+- **Sem valor reserva nos limites:** faltando na configuração um limite da Atividade Delegada, o prazo de crédito da DEJEM, o teto da diária de alimentação, os dias de férias ou os dias que contam um avo do 13º, o cálculo é recusado.
+- **Mensagens:** deixam de repetir números fixos. A recusa da GAM não cita mais o valor projetado, que não está cadastrado.
+- **Competências:** desde 07/2025. Nenhum valor, desconto ou líquido muda, e os holerites salvos não mudam.
+- **Migração:** `20261226120000_pmesp_travel_daily_fractions.sql`, aplicada em produção em 26/12/2026, antes da publicação do código.
+
 ## AQ de treinamento no Judiciário: cada conjunto em centavos — 26/12/2026
 
 - **Conta:** cada 1% do vencimento, que corresponde a um conjunto de ações de treinamento, é arredondado ao centavo antes da soma. Antes, os 2% ou 3% eram aplicados de uma vez.

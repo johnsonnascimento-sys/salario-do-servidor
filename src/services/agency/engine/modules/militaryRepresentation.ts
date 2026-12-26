@@ -293,7 +293,7 @@ export function calculateMilitaryRepresentations(
 
         if (competence >= config.gam_pmsp.blocked_from) {
             throw new Error(
-                `${config.gam_pmsp.label} (${pendingId}): bloqueada para ${competence} (>= ${config.gam_pmsp.blocked_from}) até publicação da tabela nominal do CDA-6 (projeção R$ 12.618,28 não ativada).`,
+                `${config.gam_pmsp.label} (${pendingId}): bloqueada para ${competence} (>= ${config.gam_pmsp.blocked_from}) até publicação da tabela nominal do CDA-6.`,
             );
         }
         if (entry.hasSameNatureAdvantage) {

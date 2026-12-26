@@ -52,6 +52,7 @@ export function calculateMilitaryResultsBonus(
     const additionalBimesters = new Set<string>();
 
     const minRatio = rule.min_participation_numerator / rule.min_participation_denominator;
+    const minLabel = `${rule.min_participation_numerator}/${rule.min_participation_denominator}`;
 
     // Quem recebe o adicional em alguma cota passa ao teto anual dele; os tetos não se somam.
     const hasAdditional = entries.some(item => item.additionalRegimeConfirmed && !item.inInitialTraining && !item.inAdvisoryWithSpecificGratification && !item.receivesSameNatureAdvantage);
@@ -139,12 +140,12 @@ export function calculateMilitaryResultsBonus(
                 amount: 0,
                 eligible: false,
                 pendingIncidences: [...BR_PENDING_INCIDENCES],
-                notes: [`Não elegível: participação ${(participationRatio * 100).toFixed(1)}% abaixo do mínimo de 2/3 (66,7%).`],
+                notes: [`Não elegível: participação ${(participationRatio * 100).toFixed(1)}% abaixo do mínimo de ${minLabel} (${(minRatio * 100).toFixed(1).replace('.', ',')}%).`],
             });
             continue;
         }
         if (participationRatio + 1e-9 < minRatio && entry.policeActivityHealthLeave) {
-            itemNotes.push('Exceção de licença-saúde ligada à atividade policial aplicada (participação < 2/3).');
+            itemNotes.push(`Exceção de licença-saúde ligada à atividade policial aplicada (participação < ${minLabel}).`);
         }
 
         let currentUbvs = 0;
@@ -185,7 +186,9 @@ export function calculateMilitaryResultsBonus(
 
         totalAmountCents = sumClosedCents([totalAmountCents, amountCents]);
         itemNotes.push(
-            `Exercício ${entry.evaluatedYear}, bimestre ${entry.bimester}, pagamento em ${competence}. Regime ${isAdditional ? 'adicional (30/180 UBVs)' : 'padrão (20/120 UBVs)'}.`,
+            `Exercício ${entry.evaluatedYear}, bimestre ${entry.bimester}, pagamento em ${competence}. Regime ${isAdditional
+                ? `adicional (${rule.additional_bimester_ubv}/${rule.additional_annual_ubv} UBVs)`
+                : `padrão (${rule.standard_bimester_ubv}/${rule.standard_annual_ubv} UBVs)`}.`,
         );
         items.push({
             id: entry.id,

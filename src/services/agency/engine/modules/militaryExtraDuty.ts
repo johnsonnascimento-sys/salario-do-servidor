@@ -7,7 +7,7 @@ import { resolveMonth, validCompetence } from '../../../config/monthlyRule';
 import { centsToCurrency, mulDecimal, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
 import type { IAgencyCalculationParams } from '../types';
 import { calculateDelegatedActivity, normalizeDelegatedAgreements } from './militaryDelegatedActivity';
-import { requireRule } from './militaryRules';
+import { requireLimit, requireRule } from './militaryRules';
 import { resolveUfespForCompetence } from './militaryFiscalUnits';
 import { validateMilitaryShiftConflicts } from './militaryShiftConflicts';
 
@@ -115,7 +115,7 @@ export function calculateMilitaryExtraDuty(
             throw new Error(`${config.label}: competência do serviço inválida (${serviceCompetence}).`);
         }
         const monthDiff = competenceDiffInMonths(serviceCompetence, competence);
-        const windowMonths = rule.credit_window_months ?? 2;
+        const windowMonths = requireLimit(rule.credit_window_months, config.label);
         if (monthDiff < 0) {
             throw new Error(`${config.label}: o mês de serviço (${serviceCompetence}) não pode ser posterior ao mês de pagamento (${competence}).`);
         }
@@ -251,7 +251,7 @@ export function calculateMilitaryExtraDuty(
         }
         const rule = requireRule(config.versions, mealServiceCompetence, config.label);
         const ufesp = resolveUfesp(mealServiceCompetence);
-        const maxMonthlyUnits = rule.max_monthly_units ?? 30;
+        const maxMonthlyUnits = requireLimit(rule.max_monthly_units, config.label);
 
         let totalUnits = 0;
         const byTier: NonNullable<MilitaryExtraDuty['mealSummary']>['byTier'] = [];

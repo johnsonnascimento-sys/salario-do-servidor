@@ -6,6 +6,7 @@ import type {
     MilitaryInputs,
     MilitaryPayrollRules,
 } from '../../types/militaryPayroll';
+import { formatPercent } from '../../services/agency/engine/modules/militaryRules';
 import { formatCurrency } from '../../utils/calculations';
 import { toPositiveNumber } from './dynamicPayrollForm.helpers';
 import { CheckField, Field, NumberField, TextField } from './MilitaryFields';
@@ -47,7 +48,7 @@ export const MilitaryDejemEditor: React.FC<DejemEditorProps> = ({ inputs, dutyRu
                         onChange={ev => onChange({ dutyServiceCompetence: ev.target.value || undefined })}
                     />
                     <span className="mt-1 block text-body-xs text-neutral-500 dark:text-neutral-400">
-                        Crédito até o {dutyRule.credit_window_months ?? 2}º mês seguinte.
+                        Crédito até o {dutyRule.credit_window_months}º mês seguinte.
                     </span>
                 </label>
                 <label className="block">
@@ -102,12 +103,20 @@ export const MilitaryDejemEditor: React.FC<DejemEditorProps> = ({ inputs, dutyRu
 };
 
 interface DelegatedEditorProps {
+    config?: MilitaryPayrollRules['delegated_activity'];
     inputs: MilitaryInputs;
     onChange: (change: Partial<MilitaryInputs>) => void;
 }
 
 /** Editor de Atividade Delegada: um ou mais convênios, por valor informado ou pela tabela da Capital SP. */
-export const MilitaryDelegatedEditor: React.FC<DelegatedEditorProps> = ({ inputs, onChange }) => {
+export const MilitaryDelegatedEditor: React.FC<DelegatedEditorProps> = ({ config, inputs, onChange }) => {
+    const capital = config?.capital_sp;
+    const hourTypes = ([['comum', 'Comum'], ['noturna', `Noturna${capital ? ` ${capital.night_window}` : ''}`], ['estrategica', 'Estratégica'], ['simultanea', 'Simultânea']] as const)
+        .map(([key, name]) => {
+            const multiplier = capital?.multipliers[key];
+            const extra = multiplier === undefined ? undefined : multiplier - 1;
+            return [key, extra === undefined ? name : `${name} (${extra > 0 ? '+' : ''}${formatPercent(extra)})`] as const;
+        });
     const items: MilitaryDelegatedAgreementInput[] = inputs.delegatedAgreements?.length
         ? inputs.delegatedAgreements
         : [{
@@ -155,20 +164,15 @@ export const MilitaryDelegatedEditor: React.FC<DelegatedEditorProps> = ({ inputs
                                     <NumberField label="Horas no mês" value={item.monthlyHours} onChange={monthlyHours => update(idx, { monthlyHours })} />
                                 </>
                             ) : (
-                                ([
-                                    ['comum', 'Comum (0%)'],
-                                    ['noturna', 'Noturna 22h–6h (+20%)'],
-                                    ['estrategica', 'Estratégica (+30%)'],
-                                    ['simultanea', 'Simultânea (+50%)'],
-                                ] as const).map(([key, label]) => (
-                                    <NumberField key={key} label={label} max={96} value={hours[key]} onChange={value => update(idx, { capitalHours: { ...hours, [key]: value ?? 0 } })} />
+                                hourTypes.map(([key, label]) => (
+                                    <NumberField key={key} label={label} max={config?.extended_max_monthly_hours} value={hours[key]} onChange={value => update(idx, { capitalHours: { ...hours, [key]: value ?? 0 } })} />
                                 ))
                             )}
                             <NumberField label="Maior jornada em um dia (h)" value={item.dailyHours} onChange={dailyHours => update(idx, { dailyHours })} />
                             <NumberField label="IR retido pelo município (R$)" step="0.01" value={item.withheldIncomeTax} onChange={withheldIncomeTax => update(idx, { withheldIncomeTax })} />
                         </div>
                         <CheckField
-                            label="Regra local comprovada autorizando até 12 h/dia e 96 h/mês"
+                            label={`Regra local comprovada autorizando ${config ? `até ${config.extended_max_daily_hours} h/dia e ${config.extended_max_monthly_hours} h/mês` : 'jornada maior'}`}
                             checked={item.localRuleExtendedConfirmed}
                             onChange={localRuleExtendedConfirmed => update(idx, { localRuleExtendedConfirmed })}
                         />

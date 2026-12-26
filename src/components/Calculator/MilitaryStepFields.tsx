@@ -138,12 +138,12 @@ export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
             if (!service) return text('Não há vantagem por tempo de serviço cadastrada.');
             const serviceRule = resolveMonth(service.versions, competence);
             const hazardActive = inputs.hazardDegree ? inputs.hazardDegree !== 'none' : inputs.hazardPay;
-            const sixthMin = serviceRule?.sixth_min_periods ?? 4;
+            const sixthMin = serviceRule?.sixth_min_periods;
             const sixthOnHazard = inputs.serviceSixthOnHazard ?? serviceRule?.sixth_includes_hazard ?? true;
             const setPeriods = (value: number) => setInputs({ servicePeriods: Math.max(0, Math.floor(value)) });
             return (
                 <MilitaryCard id="tempo-de-servico" title="Tempo de serviço" source={serviceRule?.source}
-                    help="Cada quinquênio corresponde a 5 anos de efetivo exercício reconhecido, sem teto legal (CE/SP, art. 115, XVI). A sexta-parte entra automaticamente aos 20 anos (4 quinquênios).">
+                    help={`Cada quinquênio corresponde a 5 anos de efetivo exercício reconhecido, sem teto legal (CE/SP, art. 115, XVI).${sixthMin ? ` A sexta-parte entra automaticamente aos ${sixthMin * 5} anos (${sixthMin} quinquênios).` : ''}`}>
                     <div className="max-w-xs">
                         <label htmlFor="military-service-periods" className={styles.label}>Quinquênios</label>
                         <div className="flex items-stretch gap-2">
@@ -166,7 +166,7 @@ export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
                     </div>
                     {inputs.servicePeriods > 0 && hazardActive && check('Quinquênio também sobre a insalubridade (só se o holerite mostrar)',
                         inputs.serviceOnHazard, serviceOnHazard => setInputs({ serviceOnHazard }))}
-                    {inputs.servicePeriods >= sixthMin && hazardActive && (
+                    {sixthMin !== undefined && inputs.servicePeriods >= sixthMin && hazardActive && (
                         <div className="space-y-1">
                             {check(
                                 'Sexta-parte também sobre a insalubridade',

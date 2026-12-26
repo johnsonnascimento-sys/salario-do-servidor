@@ -6,6 +6,7 @@ import type {
 import { addDecimal, centsToCurrency, mulDecimal, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
 import type { IAgencyCalculationParams } from '../types';
 import type { ResolvedFiscalUnit } from './militaryFiscalUnits';
+import { requireLimit } from './militaryRules';
 
 const CAPITAL_SP_CODE = '3550308';
 
@@ -46,10 +47,10 @@ export function calculateDelegatedActivity(
     if (!config) throw new Error('Atividade Delegada não disponível para esta folha.');
     assertAllowed(config.label, config.excluded_padroes);
 
-    const baseMaxDaily = config.max_daily_hours ?? 8;
-    const baseMaxMonthly = config.max_monthly_hours ?? 80;
-    const extMaxDaily = config.extended_max_daily_hours ?? 12;
-    const extMaxMonthly = config.extended_max_monthly_hours ?? 96;
+    const baseMaxDaily = requireLimit(config.max_daily_hours, config.label);
+    const baseMaxMonthly = requireLimit(config.max_monthly_hours, config.label);
+    const extMaxDaily = requireLimit(config.extended_max_daily_hours, config.label);
+    const extMaxMonthly = requireLimit(config.extended_max_monthly_hours, config.label);
     const allExtendedConfirmed = agreements.every(item => Boolean(item.localRuleExtendedConfirmed));
     const maxDaily = allExtendedConfirmed ? extMaxDaily : baseMaxDaily;
     const maxMonthly = allExtendedConfirmed ? extMaxMonthly : baseMaxMonthly;
@@ -69,7 +70,7 @@ export function calculateDelegatedActivity(
 
         if (item.dailyHours !== undefined && item.dailyHours > itemMaxDaily) {
             throw new Error(
-                `${config.label} (${municipality}): limite diário de ${itemMaxDaily} h excedido (${item.dailyHours} h). ${item.localRuleExtendedConfirmed ? '' : 'Aceita 12 h somente com regra local comprovada.'}`.trim(),
+                `${config.label} (${municipality}): limite diário de ${itemMaxDaily} h excedido (${item.dailyHours} h). ${item.localRuleExtendedConfirmed ? '' : `Aceita ${extMaxDaily} h somente com regra local comprovada.`}`.trim(),
             );
         }
 
@@ -97,7 +98,7 @@ export function calculateDelegatedActivity(
 
             const ufesp = resolveUfesp(competence);
             const baseHour = mulDecimal(ufesp.value, cargoUnits);
-            // Adicionais não se multiplicam: aplica 0%, 20%, 30% ou 50% sobre a hora-base.
+            // Adicionais não se multiplicam: cada tipo de hora usa só o seu multiplicador sobre a hora-base.
             const rawTotal = [
                 mulDecimal(mulDecimal(baseHour, capitalCfg.multipliers.comum), hComum),
                 mulDecimal(mulDecimal(baseHour, capitalCfg.multipliers.noturna), hNoturna),
@@ -153,7 +154,7 @@ export function calculateDelegatedActivity(
 
     if (totalMonthlyHours > maxMonthly) {
         throw new Error(
-            `${config.label}: soma mensal entre convênios (${totalMonthlyHours} h) excede o limite de ${maxMonthly} h/mês.${allExtendedConfirmed ? '' : ' Limite de 96 h exige regra local comprovada.'}`,
+            `${config.label}: soma mensal entre convênios (${totalMonthlyHours} h) excede o limite de ${maxMonthly} h/mês.${allExtendedConfirmed ? '' : ` Limite de ${extMaxMonthly} h exige regra local comprovada.`}`,
         );
     }
 

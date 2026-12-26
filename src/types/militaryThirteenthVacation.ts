@@ -17,7 +17,7 @@ export interface MilitaryThirteenthRuleVersion extends MilitaryRuleVersion {
     /** Ressalva sobre a composição ou a retenção da 1ª parte. */
     advance_pending?: string;
     /** Dias de serviço para o mês contar como inteiro. */
-    full_month_min_days?: number;
+    full_month_min_days: number;
     /** Lei que rege a base, os avos e o acerto. */
     settlement_source?: string;
     /** Norma que inclui a compensação orgânica como variável. */
@@ -37,7 +37,7 @@ export interface MilitaryVacationRuleVersion extends MilitaryRuleVersion {
     /** Lei que deixa o terço fora da previdência. */
     pension_exclusion_source?: string;
     /** Período de férias que dá direito ao terço inteiro, em dias. */
-    full_days?: number;
+    full_days: number;
 }
 
 /** Ajustes de "Personalizar cálculo" do 13º e do terço. */

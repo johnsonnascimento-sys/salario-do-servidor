@@ -7,12 +7,11 @@ import { calculateMilitarySeparateIncomeTax } from './militaryIncomeTax';
 import type { MilitaryMonthComposition } from './militaryMonthComposition';
 import { PERMANENCE_KEY } from './militaryPermanence';
 import { closeRubricCents } from './militaryRounding';
-import { requireRule } from './militaryRules';
+import { requireLimit, requireRule } from './militaryRules';
 import { countThirteenthTwelfths } from './militaryThirteenthTwelfths';
 import { calculateThirteenthVariables } from './militaryThirteenthVariables';
 
 const PENSION_LABEL = 'Previdência militar do 13º';
-const DEFAULT_FULL_MONTH_DAYS = 15;
 
 const percentOf = (cents: number, rate: number) => roundHalfUpToCents(mulDecimal(divDecimal(cents, 100), rate));
 
@@ -173,7 +172,7 @@ function calculateSettlement(input: MilitaryThirteenthInput, context: MilitaryEx
     const { config, rule } = resolveThirteenthRule(context);
     const { competence } = context.current;
     const exerciseYear = Number(competence.slice(0, 4));
-    const service = countThirteenthTwelfths(exerciseYear, input, rule.full_month_min_days ?? DEFAULT_FULL_MONTH_DAYS);
+    const service = countThirteenthTwelfths(exerciseYear, input, requireLimit(rule.full_month_min_days, config.label));
     const { countedMonths, lastServedMonth } = service;
     const twelfths = countedMonths.length;
     if (lastServedMonth === 0) throw new Error(`13º: não há dias de serviço em ${exerciseYear} com os dados informados.`);
