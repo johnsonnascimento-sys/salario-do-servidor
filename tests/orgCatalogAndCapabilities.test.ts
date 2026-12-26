@@ -578,7 +578,7 @@ test('OrgCatalogSection separa disponíveis e próximos órgãos, faz busca unif
 });
 
 test('busca inicial encontra cargos no singular e plural, combinações cargo+órgão e preserva atalhos do Hub', async () => {
-  const rows = ['pju', 'mpu', 'legislativo', 'executivo'].flatMap((branch) => {
+  const rows = ['pju', 'mpu', 'legislativo', 'executivo', 'estadual'].flatMap((branch) => {
     const directory = new URL(`../supabase/catalogs/${branch}/`, import.meta.url);
     return readdirSync(directory).map((file) =>
       JSON.parse(readFileSync(new URL(file, directory), 'utf8')) as PublicOrgCatalogItem
@@ -614,6 +614,15 @@ test('busca inicial encontra cargos no singular e plural, combinações cargo+ó
   for (const query of ['analista do mpu', 'técnico do mpu']) {
     assert.deepEqual(readySlugsFor(query), ['mpu']);
   }
+
+  // Postos e graduações da PMESP, no singular, no plural e combinados com a sigla
+  for (const query of ['soldado', 'cabos', 'sargento', '2 sargento', 'subtenente', 'tenente', 'capitães', 'major', 'coronéis', 'cadete', 'soldado pm', 'policial militar']) {
+    assert.ok(readySlugsFor(query).includes('pmesp'), `Esperava pmesp em disponíveis para "${query}"`);
+  }
+  const pmespItem = items.find((item) => item.org_slug === 'pmesp')!;
+  assert.deepEqual(getMatchedCareerAliases(pmespItem, 'soldado'), ['Soldado', 'Aluno-Soldado']);
+  assert.deepEqual(getMatchedCareerAliases(pmespItem, 'cabo'), ['Cabo']);
+  assert.deepEqual(getMatchedCareerAliases(pmespItem, 'PMESP'), []);
 
   // Combinações cargo + órgão
   assert.deepEqual(allSlugsFor('analista jmu'), ['pju']);

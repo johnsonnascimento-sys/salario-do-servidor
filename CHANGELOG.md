@@ -1,3 +1,9 @@
+## Busca da página inicial: postos e graduações da PMESP — 26/12/2026
+
+- **Antes:** buscar um cargo da PM (soldado, cabo, sargento etc.) não encontrava nenhum órgão.
+- **Agora:** os postos e graduações encontram a PMESP e aparecem no cartão como “Cargo:”, como no PJU.
+- **Não muda:** nenhum cálculo.
+
 ## PMESP: ajuda do quinquênio sobre a insalubridade — 26/12/2026
 
 - **Texto:** a ajuda de tempo de serviço diz que a insalubridade fica fora do quinquênio por padrão e quando marcar a opção; na sexta-parte, ela já vem marcada.
