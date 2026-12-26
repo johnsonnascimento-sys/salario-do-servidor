@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "baseCommit": "e5748dd",
-  "note": "Linha de base federal congelada (JMU, CJF, PJU-geral e MPU) para exigir diferença de R$ 0,00 na Entrega 1 ao isolar o IRRF militar de calculateCareerIncomeTax.",
+  "note": "Linha de base federal congelada (JMU, CJF, PJU-geral e MPU) para exigir diferença de R$ 0,00 na Entrega 1 ao isolar o IRRF militar de calculateCareerIncomeTax. Regravada em 26/12/2026 com o início das faixas da previdência conforme o Anexo III (holerites da JMU de 10/2025 e 10/2026).",
   "globalTables": {
     "dependent_deduction": 189.59,
     "pss_tables": {
@@ -194,23 +194,23 @@
           "tipo": "mensal",
           "rendimentosTributaveis": 26416.886000000002,
           "deducoes": {
-            "pss": 3442.91195,
+            "pss": 3442.90535,
             "inss": 0,
             "funpresp": 0,
             "dependentes": 379.18,
             "retroativos": 0,
             "descontoSimplificado": false,
-            "total": 3822.09195
+            "total": 3822.08535
           },
-          "baseCalculo": 22594.794050000004,
+          "baseCalculo": 22594.80065,
           "aliquotaFaixa": 0.275,
           "parcelaDeduzir": 908.73,
-          "impostoTabela": 5304.838363750001,
+          "impostoTabela": 5304.84017875,
           "redutorAplicavel": true,
           "redutorLimiteSuperior": 7350,
           "redutorValor": 0,
-          "impostoRetido": 5304.838363750001,
-          "aliquotaEfetiva": 0.20081240323897376
+          "impostoRetido": 5304.84017875,
+          "aliquotaEfetiva": 0.20081247194502785
         }
       }
     },
@@ -232,23 +232,23 @@
       },
       "expected": {
         "totalGross": 5010.72,
-        "totalDeductions": 530.29,
-        "netSalary": 4480.43,
-        "pss": 503.02,
+        "totalDeductions": 530.28,
+        "netSalary": 4480.44,
+        "pss": 503.01,
         "irrf": 27.27,
         "incomeTaxMemoryMensal": {
           "tipo": "mensal",
           "rendimentosTributaveis": 5010.72,
           "deducoes": {
-            "pss": 503.0152,
+            "pss": 503.0117000000002,
             "inss": 0,
             "funpresp": 0,
             "dependentes": 0,
             "retroativos": 0,
             "descontoSimplificado": false,
-            "total": 503.0152
+            "total": 503.0117000000002
           },
-          "baseCalculo": 4507.7048,
+          "baseCalculo": 4507.7083,
           "aliquotaFaixa": 0.225,
           "parcelaDeduzir": 675.49,
           "impostoTabela": 338.74,
@@ -280,29 +280,29 @@
         "totalGross": 21863.57,
         "totalDeductions": 7084.83,
         "netSalary": 14778.74,
-        "pss": 2804.44,
-        "irrf": 4280.39,
+        "pss": 2804.43,
+        "irrf": 4280.4,
         "incomeTaxMemoryMensal": {
           "tipo": "mensal",
           "rendimentosTributaveis": 21863.5748,
           "deducoes": {
-            "pss": 2804.4411499999997,
+            "pss": 2804.4345499999995,
             "inss": 0,
             "funpresp": 0,
             "dependentes": 189.59,
             "retroativos": 0,
             "descontoSimplificado": false,
-            "total": 2994.03115
+            "total": 2994.0245499999996
           },
-          "baseCalculo": 18869.54365,
+          "baseCalculo": 18869.55025,
           "aliquotaFaixa": 0.275,
           "parcelaDeduzir": 908.73,
-          "impostoTabela": 4280.39450375,
+          "impostoTabela": 4280.39631875,
           "redutorAplicavel": true,
           "redutorLimiteSuperior": 7350,
           "redutorValor": 0,
-          "impostoRetido": 4280.39450375,
-          "aliquotaEfetiva": 0.1957774308595683
+          "impostoRetido": 4280.39631875,
+          "aliquotaEfetiva": 0.1957775138743551
         }
       }
     },
@@ -324,23 +324,23 @@
       },
       "expected": {
         "totalGross": 5010.72,
-        "totalDeductions": 530.29,
-        "netSalary": 4480.43,
-        "pss": 503.02,
+        "totalDeductions": 530.28,
+        "netSalary": 4480.44,
+        "pss": 503.01,
         "irrf": 27.27,
         "incomeTaxMemoryMensal": {
           "tipo": "mensal",
           "rendimentosTributaveis": 5010.72,
           "deducoes": {
-            "pss": 503.0152,
+            "pss": 503.0117000000002,
             "inss": 0,
             "funpresp": 0,
             "dependentes": 0,
             "retroativos": 0,
             "descontoSimplificado": false,
-            "total": 503.0152
+            "total": 503.0117000000002
           },
-          "baseCalculo": 4507.7048,
+          "baseCalculo": 4507.7083,
           "aliquotaFaixa": 0.225,
           "parcelaDeduzir": 675.49,
           "impostoTabela": 338.74,
@@ -424,23 +424,23 @@
           "tipo": "mensal",
           "rendimentosTributaveis": 31800.7184,
           "deducoes": {
-            "pss": 3442.91195,
+            "pss": 3442.90535,
             "inss": 0,
             "funpresp": 0,
             "dependentes": 189.59,
             "retroativos": 0,
             "descontoSimplificado": false,
-            "total": 3632.5019500000003
+            "total": 3632.49535
           },
-          "baseCalculo": 28168.21645,
+          "baseCalculo": 28168.22305,
           "aliquotaFaixa": 0.275,
           "parcelaDeduzir": 908.73,
-          "impostoTabela": 6837.529523750001,
+          "impostoTabela": 6837.53133875,
           "redutorAplicavel": true,
           "redutorLimiteSuperior": 7350,
           "redutorValor": 0,
-          "impostoRetido": 6837.529523750001,
-          "aliquotaEfetiva": 0.21501179431688566
+          "impostoRetido": 6837.53133875,
+          "aliquotaEfetiva": 0.21501185139106793
         }
       }
     },
@@ -481,12 +481,12 @@
           "baseCalculo": 8599.029999999999,
           "aliquotaFaixa": 0.275,
           "parcelaDeduzir": 908.73,
-          "impostoTabela": 1456.0032499999998,
+          "impostoTabela": 1456.00325,
           "redutorAplicavel": true,
           "redutorLimiteSuperior": 7350,
           "redutorValor": 0,
-          "impostoRetido": 1456.0032499999998,
-          "aliquotaEfetiva": 0.14892568665737246
+          "impostoRetido": 1456.00325,
+          "aliquotaEfetiva": 0.1489256866573725
         }
       }
     }

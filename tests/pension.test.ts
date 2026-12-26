@@ -389,7 +389,7 @@ test('calculatePssBreakdown e calculateComplementaryPension expõem alíquota ef
     assert.equal(thirteenthMemory.contribuicaoRpps, 2115.6);
 });
 
-test('PSS usa fronteiras contínuas com mínimos inclusivos e última faixa aberta do cadastro', () => {
+test('PSS conta cada faixa desde o mínimo publicado e deixa a última aberta', () => {
     const table = {
         teto_rgps: 8475.55,
         faixas: [
@@ -406,12 +406,34 @@ test('PSS usa fronteiras contínuas com mínimos inclusivos e última faixa aber
     const cfg = configuration();
     cfg.historico_pss['2026'] = table;
     const p = parameters({ agencyConfig: cfg, regimePrev: 'antigo', tabelaPSS: '2026', funprespParticipacao: 'nao' });
-    assert.equal(calculateComplementaryPension(p, 16040.88, 16040.88, 'mensal').contribuicaoRpps, 2115.60);
-    assert.equal(calculateComplementaryPension(p, 16040.88, 16040.88, '13').contribuicaoRpps, 2115.60);
+    assert.equal(calculateComplementaryPension(p, 16040.88, 16040.88, 'mensal').contribuicaoRpps, 2115.59);
+    assert.equal(calculateComplementaryPension(p, 16040.88, 16040.88, '13').contribuicaoRpps, 2115.59);
     assert.equal(Math.round(calculatePssBreakdown(8475.55, table).total * 100), 98809);
-    assert.ok(Math.abs(calculatePssBreakdown(1621.01, table).brackets[1].parcela - 0.01) < 1e-9);
-    assert.equal(calculatePssBreakdown(56605.74, table).brackets.at(-1)?.min, 56605.73);
+    assert.equal(calculatePssBreakdown(1621.01, table).brackets.length, 1);
+    assert.ok(Math.abs(calculatePssBreakdown(1621.02, table).brackets[1].parcela - 0.01) < 1e-9);
+    assert.equal(calculatePssBreakdown(56605.75, table).brackets.at(-1)?.min, 56605.74);
     assert.equal(calculatePssBreakdown(1_000_000_000, table).brackets.at(-1)?.max, Infinity);
+});
+
+test('PSS reproduz as contribuições de dois holerites da JMU (10/2025 e 10/2026)', () => {
+    const faixas = (limits: number[]) => [0.075, 0.09, 0.12, 0.14, 0.145, 0.165].map((rate, index) => ({
+        min: index ? Number((limits[index - 1] + 0.01).toFixed(2)) : 0, max: limits[index], rate,
+    }));
+    const tables = {
+        2025: { teto_rgps: 8157.41, faixas: faixas([1518, 2793.88, 4190.83, 8157.41, 13969.49, 27938.96]) },
+        2026: { teto_rgps: 8475.55, faixas: faixas([1621, 2902.84, 4354.27, 8475.55, 14514.3, 29028.57]) },
+    };
+    // Bases: vencimento, GAJ, AQ de pós-graduação e, em 2026, VPNI.
+    for (const [year, items, paid] of [
+        [2025, [5663.47, 7928.86, 424.76], 1802.23],
+        [2026, [6116.55, 8563.17, 771.55, 771.55], 2145.61],
+    ] as const) {
+        const cfg = configuration();
+        cfg.historico_pss[String(year)] = tables[year];
+        const base = Number(items.reduce((sum, value) => sum + value, 0).toFixed(2));
+        const p = parameters({ agencyConfig: cfg, regimePrev: 'antigo', tabelaPSS: String(year), funprespParticipacao: 'nao' });
+        for (const kind of ['mensal', '13'] as const) assert.equal(calculateComplementaryPension(p, base, base, kind).contribuicaoRpps, paid);
+    }
 });
 
 test('vencimento reajustado e GAJ fecham em centavos para Técnico A2', () => {

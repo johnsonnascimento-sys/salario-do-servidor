@@ -1,3 +1,14 @@
+## Previdência federal: início das faixas como na portaria — 26/12/2026
+
+- **Conta:** cada faixa da contribuição ao RPPS começa no limite publicado, um centavo acima do fim da anterior. O total continua arredondado ao centavo. Substitui as transições contínuas adotadas em 23/12/2026.
+- **Evidência:** dois holerites da JMU. Em 10/2025, base de R$ 14.017,09: pagos R$ 1.802,23 (antes, R$ 1.802,24). Em 10/2026, base de R$ 16.222,82: pagos R$ 2.145,61 (antes, R$ 2.145,62).
+- **Norma:** EC nº 103/2019, art. 11; Portarias Interministeriais MPS/MF nº 6/2025 e nº 13/2026, Anexo III. Alíquotas, faixas e bases não mudam.
+- **Competências:** todas as tabelas cadastradas, desde 2025.
+- **Alcance:** JMU, CJF, PJU e MPU, na folha mensal, no 13º, no abono de permanência e nas verbas que estimam a contribuição (horas extras, adicional noturno e licença compensatória). Só a JMU tem holerite que confirme.
+- **Efeito:** em 76.752 folhas mensais simuladas, a contribuição cai R$ 0,01 em 29,8% e não muda nas demais; o líquido sobe R$ 0,01 em 24,8% e cai R$ 0,01 em 3,1%, porque o IRRF pode subir um centavo.
+- **Não muda:** o INSS de comissionados sem vínculo, a folha da PMESP e os valores gravados nos holerites salvos.
+- **Migração:** nenhuma.
+
 ## IRRF federal: meio centavo na faixa de 27,5% e meses fracionários — 26/12/2026
 
 - **Folha mensal:** na faixa máxima sem redutor, o meio centavo exato passa a subir, como nas demais folhas. Base de R$ 4.665,40 em 05/2025: R$ 374,26, em vez de R$ 374,25. Entre todas as bases em centavos até R$ 60.000,00, só 43 mudam (de R$ 4.665,40 a R$ 5.085,40), sempre R$ 0,01. Bases maiores só mudam quando a soma da folha trazia ruído binário: auxiliar B9 com CJ2 na JMU, 03/2026, base de R$ 17.185,00, passa de R$ 3.817,14 para R$ 3.817,15.

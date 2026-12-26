@@ -55,10 +55,9 @@ export const calculatePssBreakdown = (base: number, table: TaxTable): PssBreakdo
     const brackets: PssBracketBreakdownItem[] = [];
 
     for (const [index, f] of table.faixas.entries()) {
-        const previousMax = table.faixas[index - 1]?.max;
-        // An inclusive lower bound starts one cent above the previous band.
-        const min = previousMax !== undefined && Math.round(f.min * 100) - Math.round(previousMax * 100) === 1
-            ? previousMax : f.min;
+        // The lower bound counts as published (Annex III of the yearly ordinance), one cent above
+        // the previous band: that is what the payer does (JMU payslips of 10/2025 and 10/2026).
+        const min = f.min;
         const max = index === table.faixas.length - 1 && f.max === LEGACY_OPEN_PSS_MAX ? Infinity : f.max;
         if (base > min) {
             const teto = Math.min(base, max);
