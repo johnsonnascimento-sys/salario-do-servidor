@@ -5,7 +5,7 @@
 - **Norma:** LC nº 1.245/2014, arts. 8º e 9º; Decreto nº 70.482/2026, art. 1º, que fixa as cotas só do exercício de 2025. Os anos seguintes são suposição do simulador, não regra publicada.
 - **Competências:** desde 01/2027. De 01 a 12/2026 nada muda, e 07 a 12/2025 continuam recusadas.
 - **Configuração:** `results_bonus.projection_allowed` liga ou desliga a projeção.
-- **Migração:** `20261226130000_pmesp_results_bonus_projection.sql`, a aplicar em produção antes da publicação. Sem ela, o comportamento antigo continua. Também atualiza a ficha do decreto em Normas e vigências.
+- **Migração:** `20261226130000_pmesp_results_bonus_projection.sql`, aplicada em produção em 26/12/2026, antes da publicação do código. Também atualiza a ficha do decreto em Normas e vigências.
 
 ## PMESP: números das telas e das diárias vêm da configuração — 26/12/2026
 
