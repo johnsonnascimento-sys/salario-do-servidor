@@ -127,6 +127,7 @@ export default function Compare() {
     if (config === null) return 'Não foi possível carregar este órgão.';
     if (!config || !results[id]) return 'Calculando…';
     if (results[id].message) return results[id].message;
+    if (results[id].figures?.alert) return results[id].figures!.alert;
     if (hasPendingAdjustment(config, premises.vigencia)) return 'Reajuste aguardando promulgação';
     if (lacksFutureAdjustment(config, premises.vigencia)) return 'Sem reajuste cadastrado até esta data: valores atuais';
     return undefined;
@@ -228,16 +229,16 @@ export default function Compare() {
               )}
               {hasFederal && (
                 <p>
-                  <strong>Órgãos federais:</strong> inclui o auxílio-alimentação. Não inclui adicional de qualificação, vantagens pessoais,
+                  <strong>Órgãos federais:</strong> inclui sempre o auxílio-alimentação e o adicional de qualificação escolhido na opção. Não inclui vantagens pessoais,
                   gratificações específicas, outros benefícios nem descontos pessoais.
                 </p>
               )}
               {militaryOrgs.length > 0 && (
                 <p>
-                  <strong>{militaryOrgs.join(', ')}:</strong> inclui os quinquênios, a sexta-parte, a insalubridade e a função escolhidos na opção,
-                  e a contribuição de assistência médica. Não inclui auxílio-alimentação, que depende dos dias de serviço e da remuneração do mês anterior,
-                  nem jornadas extras, outras gratificações e descontos pessoais.
-                  {hasFederal && ' Para comparar com os órgãos federais, use o líquido sem auxílio-alimentação.'}
+                  <strong>{militaryOrgs.join(', ')}:</strong> inclui os quinquênios, a sexta-parte, a insalubridade, a função e as verbas de alimentação
+                  informados na opção, e desconta a contribuição para a assistência médica. Não inclui jornadas extras, outras gratificações
+                  e descontos pessoais.
+                  {hasFederal && ' A alimentação só entra quando os dias ou turnos são preenchidos.'}
                 </p>
               )}
               <p>Confira sempre o contracheque.</p>

@@ -17,11 +17,11 @@ const cents = (value: number) => Math.round(value * 100);
 /** As linhas da tabela precisam somar os totais, sem sobra em “outros”. */
 function assertCloses(figures: ComparisonFigures | null, context: string): asserts figures is ComparisonFigures {
   assert.ok(figures, context);
-  const { vencimento, gratificacao, quinquenios, sextaParte, insalubridade, funcao, alimentacao } = figures;
+  const { vencimento, gratificacao, quinquenios, sextaParte, insalubridade, aqTitulo, aqTreino, funcao, alimentacao, diariaAlimentacao } = figures;
   const { previdencia, funpresp, assistenciaMedica, irrf, abateTeto } = figures;
   assert.equal(figures.outrosCreditos, 0, `${context}: crédito sem linha própria`);
   assert.equal(figures.outrosDescontos, 0, `${context}: desconto sem linha própria`);
-  assert.equal(cents(vencimento + gratificacao + quinquenios + sextaParte + insalubridade + funcao + (alimentacao ?? 0)), cents(figures.bruto), context);
+  assert.equal(cents(vencimento + gratificacao + quinquenios + sextaParte + insalubridade + aqTitulo + aqTreino + funcao + (alimentacao ?? 0) + diariaAlimentacao), cents(figures.bruto), context);
   assert.equal(cents(previdencia + funpresp + assistenciaMedica + irrf + abateTeto), cents(figures.descontos), context);
   assert.equal(cents(figures.bruto - figures.descontos), cents(figures.liquido), context);
 }
@@ -51,7 +51,7 @@ const premises = { regimePrev: 'antigo' as const, dependentes: 0 };
 
 // Seleção inexistente no órgão cai na primeira opção válida.
 const { options, selection } = resolveComparisonSelection(config, { cargo: 'x', padrao: 'Z9', funcao: 'cj9' }, today);
-assert.deepEqual(selection, { cargo: 'analista', padrao: 'A1', funcao: options.noFunctionCode });
+assert.deepEqual(selection, { cargo: 'analista', padrao: 'A1', funcao: options.noFunctionCode, aqTitle: 0, aqTraining: 0 });
 assert.deepEqual(options.padroes, [{ value: 'A1', label: 'Classe A, padrão 1', amount: 10000 }, { value: 'C13', label: 'Classe C, padrão 13', amount: 15000 }]);
 assert.deepEqual(options.funcoes, [{ value: 'fc1', label: 'Função comissionada 1 (FC1)', amount: 1000 }]);
 assert.equal(options.military, undefined);
@@ -63,7 +63,6 @@ assert.equal(analista.gratificacao, 10000);
 assert.equal(analista.alimentacao, 1500);
 assert.equal(analista.bruto, 21500);
 assert.equal(analista.previdencia, 2800);
-assert.equal(cents(analista.liquidoSemAlimentacao), cents(analista.liquido - 1500));
 
 const tecnico = await calculateComparison('exemplo', config,
   resolveComparisonSelection(config, { cargo: 'tecnico', funcao: 'fc1' }, today).selection, premises, today);
@@ -100,7 +99,7 @@ const pmToday = '2026-12-26';
 const pmFigures = (selected: ComparisonSelection, extra = {}) => calculateComparison('pmesp', pm, selected, { ...premises, ...extra }, pmToday);
 const pmDefault = resolveComparisonSelection(pm, {}, pmToday);
 assert.deepEqual(pmDefault.selection, {
-  cargo: 'praca', padrao: 'Aluno-Soldado', funcao: pmDefault.options.noFunctionCode, servicePeriods: 0, hazardDegree: 'maximo',
+  cargo: 'praca', padrao: 'Aluno-Soldado', funcao: pmDefault.options.noFunctionCode, servicePeriods: 0, hazardDegree: 'maximo', foodDays: 0, mealShifts: {},
 });
 assert.deepEqual(pmDefault.options.cargos.map((item) => item.value), ['oficial', 'praca_especial', 'praca']);
 assert.deepEqual(pmDefault.options.padroes.map((item) => item.value),
@@ -126,7 +125,7 @@ assertCloses(caboFigures, 'cabo');
 assert.equal(caboFigures.insalubridade, 785.67);
 assert.equal(caboFigures.assistenciaMedica, 123.16);
 assert.equal(caboFigures.alimentacao, null);
-assert.equal(caboFigures.liquidoSemAlimentacao, caboFigures.liquido);
+assert.equal(caboFigures.diariaAlimentacao, 0);
 assert.notEqual(caboFigures.labels.previdencia, 'PSS');
 assert.equal((await pmFigures({ ...cabo, hazardDegree: 'none' as never }))?.insalubridade, 0);
 assert.deepEqual(await pmFigures(cabo, { regimePrev: 'rpc' }), caboFigures);
@@ -148,16 +147,60 @@ const caboFuture = await calculateComparison('pmesp', pmFuture, cabo, { ...premi
 assertCloses(caboFuture, 'cabo em vigência futura');
 assert.ok(caboFuture.vencimento > caboFigures.vencimento);
 
+// Adicional de qualificação: valor de referência no Judiciário, percentual do vencimento no MPU.
+const vrConfig = {
+  ...config, adjustment_schedule: [{ period: 1, percentage: 0, date: '2026-01-01' }],
+  payrollRules: { ...config.payrollRules!, vrRateOnCj1: 0.065 }, values: { ...config.values, cj1_integral_base: 10000 },
+};
+const vrOptions = resolveComparisonSelection(vrConfig, { cargo: 'analista', aqTitle: 3.5, aqTraining: 0.2 }, today);
+assert.deepEqual(vrOptions.options.qualification?.titles.map((item) => [item.label, item.amount]),
+  [['Não recebe', 0], ['Especialização', 650], ['2 especializações', 1300], ['Mestrado', 2275], ['Doutorado', 3250]]);
+assert.equal(vrOptions.options.qualification?.training[1].label, '120 horas de cursos');
+const mestre = await calculateComparison('exemplo', vrConfig, vrOptions.selection, premises, today);
+assertCloses(mestre, 'mestrado em valor de referência');
+assert.deepEqual([mestre.aqTitulo, mestre.aqTreino, mestre.bruto], [2275, 130, analista.bruto + 2405]);
+
+const mpuConfig = { ...config, capabilities: { aq: { mode: 'percentage' as const, normativeProfile: 'mpu' as const } } };
+const mpuSelection = resolveComparisonSelection(mpuConfig, { cargo: 'analista', aqTitle: 0.1, aqTraining: 0.05 }, today);
+const mpuFigures = await calculateComparison('exemplo', mpuConfig, mpuSelection.selection, premises, today);
+assertCloses(mpuFigures, 'mestrado em percentual');
+assert.deepEqual([mpuFigures.aqTitulo, mpuFigures.aqTreino], [1000, 500]);
+// Graduação é privativa do Técnico no MPU; opção de outro órgão volta para “Não recebe”.
+assert.equal(resolveComparisonSelection(mpuConfig, { cargo: 'analista', aqTitle: 0.05 }, today).selection.aqTitle, 0);
+assert.equal(resolveComparisonSelection(mpuConfig, { cargo: 'tecnico', aqTitle: 0.05 }, today).selection.aqTitle, 0.05);
+assert.equal(resolveComparisonSelection(mpuConfig, { cargo: 'analista', aqTitle: 3.5 }, today).selection.aqTitle, 0);
+
+// Alimentação na PMESP: entra no bruto e no líquido, sem mudar previdência, CBPM nem imposto.
+const fed = resolveComparisonSelection(pm, { ...cabo, foodDays: 15, mealShifts: { '8-12': 10, '18-24': 2 } }, pmToday);
+assert.deepEqual(fed.options.military?.food.allowance, { label: 'Auxílio-alimentação', dailyValue: 12, incomeLimit: 9220.8 });
+assert.equal(fed.options.military?.food.meals?.maxAmount, 1152.6);
+const caboFed = await pmFigures(fed.selection);
+assertCloses(caboFed, 'cabo com alimentação');
+assert.deepEqual([caboFed.alimentacao, caboFed.diariaAlimentacao], [180, 614.72]);
+assert.equal(cents(caboFed.liquido), cents(caboFigures.liquido + 180 + 614.72));
+assert.equal(caboFed.descontos, caboFigures.descontos);
+assert.equal(caboFed.alert, undefined);
+// Acima do limite de renda, avisa sem bloquear.
+assert.match((await pmFigures({ ...major.selection, foodDays: 15 }))?.alert ?? '', /9\.220,80/);
+// O limite mensal soma as faixas; quantidade acima dele é reduzida em vez de derrubar o cálculo.
+const capped = resolveComparisonSelection(pm, { ...cabo, foodDays: 99, mealShifts: { '8-12': 25, '12-18': 9, '18-24': 9 } }, pmToday).selection;
+assert.deepEqual([capped.foodDays, capped.mealShifts], [31, { '8-12': 25, '12-18': 2 }]);
+assertCloses(await pmFigures(capped), 'cabo no limite de alimentação');
+// O simulador recebe dias e turnos, mas nunca uma renda anterior que a pessoa não informou.
+const fedState = buildComparisonState(pm, fed.selection, premises, pmToday).military;
+assert.equal(fedState?.foodAllowanceDays, 15);
+assert.equal(fedState?.foodAllowancePriorMonthGross ?? null, null);
+
 // O endereço guarda e devolve a comparação; valor inválido é descartado.
 const urlColumns = [
-  { orgSlug: 'exemplo', wanted: { cargo: 'analista', padrao: 'C13', funcao: 'fc1' } },
-  { orgSlug: 'pmesp', wanted: { ...cabo, servicePeriods: 3 } },
+  { orgSlug: 'exemplo', wanted: { cargo: 'analista', padrao: 'C13', funcao: 'fc1', aqTitle: 3.5, aqTraining: 0.025 } },
+  { orgSlug: 'pmesp', wanted: { ...cabo, servicePeriods: 3, foodDays: 15, mealShifts: { '8-12': 10, '18-24': 2 } } },
 ];
 const urlPremises = { regimePrev: 'rpc' as const, dependentes: 2, vigencia: '2027-07-01' };
 const parsed = parseComparisonUrl(new URLSearchParams(buildComparisonUrl(urlColumns, urlPremises).toString()), (slug) => slug, 3);
 assert.deepEqual(parsed.premises, urlPremises);
 assert.deepEqual(JSON.parse(JSON.stringify(parsed.columns)), urlColumns);
-const invalid = parseComparisonUrl(new URLSearchParams('orgao1=outro&orgao2=pmesp&quinquenios2=-1&insalubridade2=x&dependentes=abc&vigencia=hoje'), (slug) => (slug === 'pmesp' ? slug : undefined), 3);
+const invalid = parseComparisonUrl(new URLSearchParams('orgao1=outro&orgao2=pmesp&quinquenios2=-1&insalubridade2=x&dependentes=abc&vigencia=hoje&titulo2=abc&alimentacao2=-3&turnos2=1-2'), (slug) => (slug === 'pmesp' ? slug : undefined), 3);
 assert.deepEqual(JSON.parse(JSON.stringify(invalid)), { columns: [{ orgSlug: 'pmesp', wanted: {} }], premises: { regimePrev: 'antigo', dependentes: 0 } });
 
 // Sigla só entre parênteses, depois do nome por extenso.

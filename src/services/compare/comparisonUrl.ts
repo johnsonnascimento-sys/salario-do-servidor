@@ -1,4 +1,4 @@
-import type { MilitaryHazardDegree } from '../../types/militaryPayroll';
+import type { MilitaryHazardDegree, MilitaryMealShiftCode, MilitaryMealShiftCounts } from '../../types/militaryPayroll';
 import type { ComparisonPremises, ComparisonSelection } from './careerComparison';
 
 export interface ComparisonUrlColumn {
@@ -9,6 +9,17 @@ export interface ComparisonUrlColumn {
 const HAZARD_DEGREES: MilitaryHazardDegree[] = ['none', 'minimo', 'medio', 'maximo'];
 
 const wholeNumber = (raw: string | null) => (raw && /^\d{1,3}$/.test(raw) ? Number(raw) : undefined);
+
+const fraction = (raw: string | null) => (raw && /^\d(\.\d{1,3})?$/.test(raw) ? Number(raw) : undefined);
+
+const MEAL_TIERS: MilitaryMealShiftCode[] = ['8-12', '12-18', '18-24'];
+
+/** Turnos por faixa, na ordem de `MEAL_TIERS`: `10-0-2`. */
+const parseMealShifts = (raw: string | null): MilitaryMealShiftCounts | undefined => {
+  if (!raw || !/^\d{1,2}-\d{1,2}-\d{1,2}$/.test(raw)) return undefined;
+  const counts = raw.split('-').map(Number);
+  return Object.fromEntries(MEAL_TIERS.map((code, index) => [code, counts[index]]).filter(([, count]) => count));
+};
 
 /** Lê a comparação do endereço. Cargo, padrão e função são conferidos depois, com a configuração do órgão. */
 export function parseComparisonUrl(params: URLSearchParams, resolveOrg: (slug: string) => string | undefined, maxColumns: number): {
@@ -27,6 +38,10 @@ export function parseComparisonUrl(params: URLSearchParams, resolveOrg: (slug: s
         funcao: params.get(`funcao${n}`) ?? undefined,
         servicePeriods: wholeNumber(params.get(`quinquenios${n}`)),
         hazardDegree,
+        aqTitle: fraction(params.get(`titulo${n}`)),
+        aqTraining: fraction(params.get(`treinamento${n}`)),
+        foodDays: wholeNumber(params.get(`alimentacao${n}`)),
+        mealShifts: parseMealShifts(params.get(`turnos${n}`)),
       },
     }];
   });
@@ -52,6 +67,11 @@ export function buildComparisonUrl(columns: ComparisonUrlColumn[], premises: Com
     if (wanted.funcao) params.set(`funcao${n}`, wanted.funcao);
     if (wanted.servicePeriods) params.set(`quinquenios${n}`, String(wanted.servicePeriods));
     if (wanted.hazardDegree) params.set(`insalubridade${n}`, wanted.hazardDegree);
+    if (wanted.aqTitle) params.set(`titulo${n}`, String(wanted.aqTitle));
+    if (wanted.aqTraining) params.set(`treinamento${n}`, String(wanted.aqTraining));
+    if (wanted.foodDays) params.set(`alimentacao${n}`, String(wanted.foodDays));
+    const shifts = MEAL_TIERS.map((code) => wanted.mealShifts?.[code] ?? 0);
+    if (shifts.some(Boolean)) params.set(`turnos${n}`, shifts.join('-'));
   });
   if (premises.vigencia) params.set('vigencia', premises.vigencia);
   if (premises.regimePrev === 'rpc') params.set('regime', 'rpc');
