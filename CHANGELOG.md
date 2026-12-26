@@ -6,7 +6,7 @@
 - **Benefícios à parte:** auxílio-funeral (LC nº 1.013/2007, art. 6º), indenização por morte ou invalidez (Lei nº 14.984/2013; Decreto nº 59.532/2013) e salário-família (LC nº 1.013/2007, art. 4º). Só para consulta: não mudam o líquido.
 - **Salário mínimo:** novo `global_config.minimum_wage`, com 2025 (Decreto nº 12.342/2024) e 2026 (Decreto nº 12.797/2025). O valor de 2027 falta cadastrar.
 - **Competências:** desde 07/2025. Sem essas escolhas, nenhum valor muda. Holerites salvos reabrem com os valores gravados. `abate_teto_activation` continua desligada.
-- **Migração:** `20261225100000_pmesp_fase4_group2.sql`, ainda não aplicada em produção. Aplicar antes de publicar o código.
+- **Migração:** `20261225100000_pmesp_fase4_group2.sql`, aplicada em produção em 26/12/2026, antes da publicação do código.
 
 ## PMESP: reserva, reforma e pensão — 25/12/2026
 
