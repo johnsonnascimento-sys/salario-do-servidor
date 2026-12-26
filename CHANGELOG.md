@@ -5,7 +5,7 @@
 - **Sem valor reserva nos limites:** faltando na configuração um limite da Atividade Delegada, o prazo de crédito da DEJEM, o teto da diária de alimentação, os dias de férias ou os dias que contam um avo do 13º, o cálculo é recusado.
 - **Mensagens:** deixam de repetir números fixos. A recusa da GAM não cita mais o valor projetado, que não está cadastrado.
 - **Competências:** desde 07/2025. Nenhum valor, desconto ou líquido muda, e os holerites salvos não mudam.
-- **Migração:** `20261226120000_pmesp_travel_daily_fractions.sql`, a aplicar em produção **antes** da publicação do código. Sem ela, diária sem pernoite e dia de regresso são recusados.
+- **Migração:** `20261226120000_pmesp_travel_daily_fractions.sql`, aplicada em produção em 26/12/2026, antes da publicação do código.
 
 ## AQ de treinamento no Judiciário: cada conjunto em centavos — 26/12/2026
 
