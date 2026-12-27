@@ -83,3 +83,32 @@ test('quem já está em comissão e substitui compara com o que recebe nela', as
         assert.equal((await payroll({ ...nomeado, substitutions: [diretor], incorporatedAmount })).memory.gross, total);
     }
 });
+
+test('V-08: Auxiliar e Oficial de Gabinete exigem ensino médio, e a graduação gera AQ', async () => {
+    for (const positionId of ['auxiliar_de_gabinete_judiciario', 'oficial_de_gabinete_judiciario']) {
+        const { memory } = await payroll({
+            ...{ situation: 'efetivo_em_comissao', commission: { positionId, workplace: 'geral', step: '1' } }, qualification: { title: 'graduacao' },
+        });
+        assert.ok(parcel(memory, 'aq_permanente')!.amount > 0 && parcel(memory, 'aq_nao_incorporado')!.amount > 0, positionId);
+    }
+});
+
+test('V-13: GDAC, Pesquisador e Estenotipista só entram na SPPREV com a opção', async () => {
+    const plain = (await payroll()).memory;
+    const agente = { positionId: 'agente_administrativo_judiciario' };
+    const plainAgent = (await payroll(agente)).memory;
+    for (const [id, base, input] of [['gdac', plainAgent, agente], ['pesquisador', plain, {}], ['estenotipista', plain, {}]] as const) {
+        const { memory } = await payroll({ ...input, gratifications: [id] });
+        assert.ok(parcel(memory, id)!.amount > 0);
+        assert.equal(memory.bases.spprev, base.bases.spprev, id);
+        const extended = (await payroll({ ...input, gratifications: [id], pension: { limitedToRgpsCeiling: false, includeOptionalParcels: true } })).memory;
+        assert.equal(cents(extended.bases.spprev), cents(base.bases.spprev) + cents(parcel(memory, id)!.amount), id);
+    }
+});
+
+test('V-20: a insalubridade entra na SPPREV de quem optou pela base ampliada', async () => {
+    const hazard = { hazardPay: { degree: 'minimo' as const } };
+    const plain = (await payroll(hazard)).memory;
+    const extended = (await payroll({ ...hazard, pension: { limitedToRgpsCeiling: false, includeOptionalParcels: true } })).memory;
+    assert.equal(cents(extended.bases.spprev) - cents(plain.bases.spprev), cents(parcel(plain, 'insalubridade')!.amount));
+});

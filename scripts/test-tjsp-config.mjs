@@ -54,6 +54,27 @@ for (const previous of beforeActs) {
 for (const [, sql] of tjspMigrations) await database.exec(sql);
 assert.deepEqual(await everything(), afterFirst);
 
+// A correção da revisão só troca o valor antigo: o que foi editado no painel fica.
+const revision = tjspMigrations.find(([file]) => file.includes('tjsp_revisao_corrections'))[1];
+const editConfig = (key, from, to) => database.query(
+  "UPDATE power_config SET config_value = replace(config_value::text, $2, $3)::jsonb WHERE power_name = 'JUDICIARIO_SP' AND config_key = $1", [key, from, to]);
+const revised = async () => {
+  const value = Object.fromEntries((await rows("SELECT config_key, config_value FROM power_config WHERE power_name = 'JUDICIARIO_SP'")).map(row => [row.config_key, row.config_value]));
+  return {
+    education: value.state_civil_positions.versions[0].positions.filter(item => /^(auxiliar|oficial)_de_gabinete/.test(item.id)).map(item => item.required_education),
+    spprev: ['gdac', 'pesquisador', 'estenotipista', 'insalubridade'].map(id => value.state_civil_payroll_rules.rubrics.find(item => item.id === id).bases.spprev),
+  };
+};
+assert.deepEqual(await revised(), { education: ['medio', 'medio'], spprev: Array(4).fill('option_off') });
+await editConfig('state_civil_positions', '"required_education": "medio"', '"required_education": "fundamental"');
+await editConfig('state_civil_payroll_rules', '"spprev": "option_off"', '"spprev": "pending"');
+await database.exec(revision);
+assert.deepEqual(await revised(), { education: ['fundamental', 'fundamental'], spprev: Array(4).fill('pending') });
+for (const row of afterFirst.tjspPower) {
+  await database.query("UPDATE power_config SET config_value = $2::jsonb WHERE power_name = 'JUDICIARIO_SP' AND config_key = $1", [row.config_key, JSON.stringify(row.config_value)]);
+}
+assert.deepEqual(await everything(), afterFirst);
+
 // Órgão igual à ficha versionada.
 const [org] = afterFirst.tjspOrg;
 for (const [field, value] of Object.entries(sheet)) assert.deepEqual(org[field], value, `org_config.${field}`);

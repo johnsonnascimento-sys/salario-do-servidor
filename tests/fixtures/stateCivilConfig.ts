@@ -18,6 +18,23 @@ function applyRulePatch(rules: any, { version_fields: versionFields = {}, ...pat
     }
 }
 
+/** Correções da revisão: trocam só o valor antigo, como a migração. */
+const REVISION = '20261229100000_tjsp_revisao_corrections';
+
+function applyRevision(power: Record<string, any>, sql: string) {
+    const block = (tag: string) => JSON.parse(sql.match(new RegExp(`\\$${tag}\\$([\\s\\S]*?)\\$${tag}\\$`))![1]);
+    const { required_education: education } = block('tjsp_positions');
+    for (const { positions } of power.state_civil_positions.versions) for (const { id, from, to } of education) {
+        const position = positions.find((item: any) => item.id === id);
+        if (position?.required_education === from) position.required_education = to;
+    }
+    const { spprev } = block('tjsp_rules');
+    for (const { id, from, to } of spprev) {
+        const rubric = power.state_civil_payroll_rules.rubrics.find((item: any) => item.id === id);
+        if (rubric?.bases.spprev === from) rubric.bases.spprev = to;
+    }
+}
+
 /** Configuração efetiva do TJSP montada a partir das migrações, sem banco. */
 export function stateCivilEffectiveConfig(read: (path: string) => string) {
     const migration = ['20261227100000_register_tjsp_power_and_org', '20261227102000_tjsp_state_civil_payroll_rules', '20261228140000_tjsp_abate_teto_rules']
@@ -28,6 +45,7 @@ export function stateCivilEffectiveConfig(read: (path: string) => string) {
         const [, patch] = read(`supabase/migrations/${name}.sql`).match(/\$tjsp_patch\$([\s\S]*?)\$tjsp_patch\$/)!;
         applyRulePatch(power.state_civil_payroll_rules, JSON.parse(patch));
     }
+    applyRevision(power, read(`supabase/migrations/${REVISION}.sql`));
     return { ...power, org_slug: 'tjsp', org_name: 'Tribunal de Justiça do Estado de São Paulo', power_name: 'JUDICIARIO_SP' };
 }
 

@@ -23,9 +23,9 @@ A coluna AQ diz se a parcela entra na base do AQ. Os códigos de folha vêm do t
 | Regime Especial de Trabalho Externo Judicial | 004.856 | NC (S)* | S | S | S | S | S | S | S | S | S | L01, L03 (Lida) |
 | Décimos de cargo incorporados (valor informado) | 003.xxx | S | S | S | S | S | S | S | S | S | S | T20, L07 (Lida) |
 | Diferença de cargo em comissão | 004.900 / 011.xxx | NC (S)* | NC (S)* | NC (S)* | Op | S | S | NC (S)* | NC (S)* | S | N | L01, T02 (Lida) |
-| Gratificação pelo Desempenho de Atividades Cartorárias | 004.925 | NC | S | S | NC (S)* | S | S | NC (S)* | NC (S)* | S | NC (N)* | T03, L02 (Lida) |
-| Gratificação de Pesquisador | 004.920 | NC | S | S | NC (S)* | S | S | NC (S)* | NC (S)* | S | NC (N)* | T03, L01 (Lida) |
-| Gratificação de Estenotipista | 004.918 | NC | S | S | NC (S)* | S | S | NC (S)* | NC (S)* | S | NC (N)* | T03, L01 (Lida) |
+| Gratificação pelo Desempenho de Atividades Cartorárias | 004.925 | NC | S | S | Op | S | S | NC (S)* | NC (S)* | S | NC (N)* | T03, L02 (Lida) |
+| Gratificação de Pesquisador | 004.920 | NC | S | S | Op | S | S | NC (S)* | NC (S)* | S | NC (N)* | T03, L01 (Lida) |
+| Gratificação de Estenotipista | 004.918 | NC | S | S | Op | S | S | NC (S)* | NC (S)* | S | NC (N)* | T03, L01 (Lida) |
 | Gratificação de representação (gabinete e eproc) | 005.840 | NC | NC (N)* | NC (N)* | Op | S | S | 1/12 | NC (S)* | S | N | T19, T12, T14 (Lida) |
 | AQ sobre parcelas permanentes | 009.825 | N | NC (S)* | NC (S)* | NC (S)* | S | S | NC (S)* | NC (S)* | S | N | L04, L01, T25 (Lida) |
 | AQ sobre parcelas não incorporadas | 009.826 | N | NC (S)* | NC (S)* | NC (N)* | S | S | NC (S)* | NC (S)* | S | N | L04, L01, T25 (Lida) |
@@ -35,7 +35,7 @@ A coluna AQ diz se a parcela entra na base do AQ. Os códigos de folha vêm do t
 | Quinquênios sobre verbas não incorporadas | 009.824 | N | N | NC (S)* | Op | S | S | NC (S)* | NC (S)* | S | NC (N)* | L01, T21, T25 (Lida) |
 | Sexta-parte sobre verbas permanentes | 010.812 | N | N | N | S | S | S | S | S | S | S | L01, T21, T25 (Lida) |
 | Sexta-parte sobre verbas não incorporadas | 010.813 | N | N | N | Op | S | S | NC (S)* | NC (S)* | S | NC (N)* | L01, T21, T25 (Lida) |
-| Adicional de insalubridade | 012.081 a 012.083 | N | NC (N)* | NC (N)* | NC (N)* | S | S | 1/12 | NC (S)* | S | NC (N)* | L12, L15, E05 (A conferir) |
+| Adicional de insalubridade | 012.081 a 012.083 | N | NC (N)* | NC (N)* | Op | S | S | 1/12 | NC (S)* | S | NC (N)* | L12, L15, E05 (A conferir) |
 | Diferença por substituição ou cargo vago | 011.001 / 011.002 | NC | NC (N)* | NC (N)* | Op | S | S | 1/12 | Op | S | N | T17, L01, T02 (Lida) |
 | Abono de permanência | NC | N | N | N | N | S | S | NC (N)* | NC (N)* | NC (N)* | N | T11, L07, L08 (Lida) |
 | 13º salário | NC | N | N | N | S | S | S | N | N | NC (S)* | N | L11, T09 (Lida) |
@@ -53,9 +53,13 @@ A coluna AQ diz se a parcela entra na base do AQ. Os códigos de folha vêm do t
 | Rubrica | Campo | Dado decisório | Sem o dado |
 | --- | --- | --- | --- |
 | Diferença de cargo em comissão | SPPREV | Opção pela base de contribuição (Comunicado SGP 87/2025). | Aplicar a base padrão (sem a opção) e mostrar a premissa. |
+| Gratificação pelo Desempenho de Atividades Cartorárias | SPPREV | Opção pela base de contribuição (Comunicado SGP 87/2025). | Aplicar a base padrão (sem a opção) e mostrar a premissa. |
+| Gratificação de Pesquisador | SPPREV | Opção pela base de contribuição (Comunicado SGP 87/2025). | Aplicar a base padrão (sem a opção) e mostrar a premissa. |
+| Gratificação de Estenotipista | SPPREV | Opção pela base de contribuição (Comunicado SGP 87/2025). | Aplicar a base padrão (sem a opção) e mostrar a premissa. |
 | Gratificação de representação (gabinete e eproc) | SPPREV | Opção pela base de contribuição (Comunicado SGP 87/2025). | Aplicar a base padrão (sem a opção) e mostrar a premissa. |
 | Quinquênios sobre verbas não incorporadas | SPPREV | Opção pela base de contribuição (Comunicado SGP 87/2025). | Aplicar a base padrão (sem a opção) e mostrar a premissa. |
 | Sexta-parte sobre verbas não incorporadas | SPPREV | Opção pela base de contribuição (Comunicado SGP 87/2025). | Aplicar a base padrão (sem a opção) e mostrar a premissa. |
+| Adicional de insalubridade | SPPREV | Opção pela base de contribuição (Comunicado SGP 87/2025). | Aplicar a base padrão (sem a opção) e mostrar a premissa. |
 | Diferença por substituição ou cargo vago | SPPREV | Opção pela base de contribuição (Comunicado SGP 87/2025). | Aplicar a base padrão (sem a opção) e mostrar a premissa. |
 | Diferença por substituição ou cargo vago | Férias | Tempo de percepção da diferença. | Não incluir e avisar. |
 
@@ -119,7 +123,6 @@ A coluna AQ diz se a parcela entra na base do AQ. Os códigos de folha vêm do t
 | T-11 | Diferença por substituição ou cargo vago | 6ª parte | N | Verba eventual no padrão adotado; falta holerite. |
 | T-12 | Adicional de insalubridade | ATS | N | Padrão: fora. Falta holerite ou laudo com valor. |
 | T-12 | Adicional de insalubridade | 6ª parte | N | Padrão: fora. Falta holerite ou laudo com valor. |
-| T-12 | Adicional de insalubridade | SPPREV | N | Padrão: fora. Falta holerite ou laudo com valor. |
 | T-12 | Adicional de insalubridade | Incorporação | N | Regra de incorporação não confirmada. |
 | T-13 | Gratificação de representação (gabinete e eproc) | Férias | S | Falta demonstrativo de férias. |
 | T-13 | AQ sobre parcelas permanentes | 13º | S | Falta demonstrativo de 13º. |
@@ -140,17 +143,14 @@ A coluna AQ diz se a parcela entra na base do AQ. Os códigos de folha vêm do t
 | T-13 | Auxílio creche-escola | Férias | N | Falta demonstrativo de férias. |
 | T-13 | Auxílio a filho com deficiência | Férias | N | Falta demonstrativo de férias. |
 | T-14 | Gratificação pelo Desempenho de Atividades Cartorárias | AQ | — | O plano não fixa padrão e nenhum ato lido trata o AQ sobre esta gratificação. |
-| T-14 | Gratificação pelo Desempenho de Atividades Cartorárias | SPPREV | S | Natureza permanente ou não depende da concessão; falta holerite. |
 | T-14 | Gratificação pelo Desempenho de Atividades Cartorárias | 13º | S | Falta demonstrativo de 13º e de férias. |
 | T-14 | Gratificação pelo Desempenho de Atividades Cartorárias | Férias | S | Falta demonstrativo de 13º e de férias. |
 | T-14 | Gratificação pelo Desempenho de Atividades Cartorárias | Incorporação | N | Regra de incorporação não confirmada. |
 | T-14 | Gratificação de Pesquisador | AQ | — | O plano não fixa padrão e nenhum ato lido trata o AQ sobre esta gratificação. |
-| T-14 | Gratificação de Pesquisador | SPPREV | S | Natureza permanente ou não depende da concessão; falta holerite. |
 | T-14 | Gratificação de Pesquisador | 13º | S | Falta demonstrativo de 13º e de férias. |
 | T-14 | Gratificação de Pesquisador | Férias | S | Falta demonstrativo de 13º e de férias. |
 | T-14 | Gratificação de Pesquisador | Incorporação | N | Regra de incorporação não confirmada. |
 | T-14 | Gratificação de Estenotipista | AQ | — | O plano não fixa padrão e nenhum ato lido trata o AQ sobre esta gratificação. |
-| T-14 | Gratificação de Estenotipista | SPPREV | S | Natureza permanente ou não depende da concessão; falta holerite. |
 | T-14 | Gratificação de Estenotipista | 13º | S | Falta demonstrativo de 13º e de férias. |
 | T-14 | Gratificação de Estenotipista | Férias | S | Falta demonstrativo de 13º e de férias. |
 | T-14 | Gratificação de Estenotipista | Incorporação | N | Regra de incorporação não confirmada. |
@@ -263,7 +263,7 @@ A coluna AQ diz se a parcela entra na base do AQ. Os códigos de folha vêm do t
 | Gratificação pelo Desempenho de Atividades Cartorárias | AQ | NC | O plano não fixa padrão e nenhum ato lido trata o AQ sobre esta gratificação. | T20, L01 | A conferir |
 | Gratificação pelo Desempenho de Atividades Cartorárias | ATS | S | Quinquênio e sexta-parte incidem (LC 1.217, art. 11, § 2º). | L02 | Lida |
 | Gratificação pelo Desempenho de Atividades Cartorárias | 6ª parte | S | Quinquênio e sexta-parte incidem (LC 1.217, art. 11, § 2º). | L02 | Lida |
-| Gratificação pelo Desempenho de Atividades Cartorárias | SPPREV | NC (S)* | Natureza permanente ou não depende da concessão; falta holerite. | L07 | A conferir |
+| Gratificação pelo Desempenho de Atividades Cartorárias | SPPREV | Op | Não incorporada no anexo do tutorial da SGP: fora da base padrão; entra com a opção pela base ampliada. | L07, T16, T25 | Lida |
 | Gratificação pelo Desempenho de Atividades Cartorárias | IAMSPE | S | Entra na retribuição total mensal: toda parcela percebida a qualquer título. | L10 | Lida |
 | Gratificação pelo Desempenho de Atividades Cartorárias | IRRF | S | Rendimento tributável: a tributação não depende do nome da parcela. | L18, L16 | Lida |
 | Gratificação pelo Desempenho de Atividades Cartorárias | 13º | NC (S)* | Falta demonstrativo de 13º e de férias. | L11 | A conferir |
@@ -273,7 +273,7 @@ A coluna AQ diz se a parcela entra na base do AQ. Os códigos de folha vêm do t
 | Gratificação de Pesquisador | AQ | NC | O plano não fixa padrão e nenhum ato lido trata o AQ sobre esta gratificação. | T20, L01 | A conferir |
 | Gratificação de Pesquisador | ATS | S | Quinquênio e sexta-parte incidem (LC 1.111, art. 36, § 3º). | L01 | Lida |
 | Gratificação de Pesquisador | 6ª parte | S | Quinquênio e sexta-parte incidem (LC 1.111, art. 36, § 3º). | L01 | Lida |
-| Gratificação de Pesquisador | SPPREV | NC (S)* | Natureza permanente ou não depende da concessão; falta holerite. | L07 | A conferir |
+| Gratificação de Pesquisador | SPPREV | Op | Não incorporada no anexo do tutorial da SGP: fora da base padrão; entra com a opção pela base ampliada. | L07, T16, T25 | Lida |
 | Gratificação de Pesquisador | IAMSPE | S | Entra na retribuição total mensal: toda parcela percebida a qualquer título. | L10 | Lida |
 | Gratificação de Pesquisador | IRRF | S | Rendimento tributável: a tributação não depende do nome da parcela. | L18, L16 | Lida |
 | Gratificação de Pesquisador | 13º | NC (S)* | Falta demonstrativo de 13º e de férias. | L11 | A conferir |
@@ -283,7 +283,7 @@ A coluna AQ diz se a parcela entra na base do AQ. Os códigos de folha vêm do t
 | Gratificação de Estenotipista | AQ | NC | O plano não fixa padrão e nenhum ato lido trata o AQ sobre esta gratificação. | T20, L01 | A conferir |
 | Gratificação de Estenotipista | ATS | S | Quinquênio e sexta-parte incidem (LC 1.111, art. 36, § 3º). | L01 | Lida |
 | Gratificação de Estenotipista | 6ª parte | S | Quinquênio e sexta-parte incidem (LC 1.111, art. 36, § 3º). | L01 | Lida |
-| Gratificação de Estenotipista | SPPREV | NC (S)* | Natureza permanente ou não depende da concessão; falta holerite. | L07 | A conferir |
+| Gratificação de Estenotipista | SPPREV | Op | Não incorporada no anexo do tutorial da SGP: fora da base padrão; entra com a opção pela base ampliada. | L07, T16, T25 | Lida |
 | Gratificação de Estenotipista | IAMSPE | S | Entra na retribuição total mensal: toda parcela percebida a qualquer título. | L10 | Lida |
 | Gratificação de Estenotipista | IRRF | S | Rendimento tributável: a tributação não depende do nome da parcela. | L18, L16 | Lida |
 | Gratificação de Estenotipista | 13º | NC (S)* | Falta demonstrativo de 13º e de férias. | L11 | A conferir |
@@ -383,7 +383,7 @@ A coluna AQ diz se a parcela entra na base do AQ. Os códigos de folha vêm do t
 | Adicional de insalubridade | AQ | N | Fora do vencimento e dos décimos, que formam a base do AQ. | T20 | Lida |
 | Adicional de insalubridade | ATS | NC (N)* | Padrão: fora. Falta holerite ou laudo com valor. | L12, L07 | A conferir |
 | Adicional de insalubridade | 6ª parte | NC (N)* | Padrão: fora. Falta holerite ou laudo com valor. | L12, L07 | A conferir |
-| Adicional de insalubridade | SPPREV | NC (N)* | Padrão: fora. Falta holerite ou laudo com valor. | L12, L07 | A conferir |
+| Adicional de insalubridade | SPPREV | Op | Parcela de local de trabalho, não incorporada: fora da base padrão; entra com a opção pela base ampliada (LC 1.012, art. 8º, §§ 1º e 2º). | L07, T16, T25 | Lida |
 | Adicional de insalubridade | IAMSPE | S | Entra na retribuição total mensal: toda parcela percebida a qualquer título. | L10 | Lida |
 | Adicional de insalubridade | IRRF | S | Rendimento tributável: a tributação não depende do nome da parcela. | L18, L16 | Lida |
 | Adicional de insalubridade | 13º | 1/12 | Entra por 1/12 da média do ano (art. 1º, § 2º, item 12). | L11 | Lida |

@@ -1116,15 +1116,21 @@
      "situacao": "Lida"
     },
     "spprev": {
-     "status": "NC",
-     "regra": "Natureza permanente ou não depende da concessão; falta holerite.",
+     "status": "condicional",
+     "regra": "Não incorporada no anexo do tutorial da SGP: fora da base padrão; entra com a opção pela base ampliada.",
      "fontes": [
-      "L07"
+      "L07",
+      "T16",
+      "T25"
      ],
-     "situacao": "A conferir",
-     "evidenciaFaltante": "Natureza permanente ou não depende da concessão; falta holerite.",
-     "pendencia": "T-14",
-     "padraoAdotado": "afirmativa"
+     "situacao": "Lida",
+     "dadoDecisorio": "Opção pela base de contribuição (Comunicado SGP 87/2025).",
+     "resultadoPorHipotese": {
+      "sem_opcao": "Não integra a base da SPPREV.",
+      "com_opcao": "Integra a base, respeitado o teto aplicável."
+     },
+     "ausenciaDado": "Aplicar a base padrão (sem a opção) e mostrar a premissa.",
+     "pendencia": "T-14"
     },
     "iamspe": {
      "status": "afirmativa",
@@ -1267,15 +1273,21 @@
      "situacao": "Lida"
     },
     "spprev": {
-     "status": "NC",
-     "regra": "Natureza permanente ou não depende da concessão; falta holerite.",
+     "status": "condicional",
+     "regra": "Não incorporada no anexo do tutorial da SGP: fora da base padrão; entra com a opção pela base ampliada.",
      "fontes": [
-      "L07"
+      "L07",
+      "T16",
+      "T25"
      ],
-     "situacao": "A conferir",
-     "evidenciaFaltante": "Natureza permanente ou não depende da concessão; falta holerite.",
-     "pendencia": "T-14",
-     "padraoAdotado": "afirmativa"
+     "situacao": "Lida",
+     "dadoDecisorio": "Opção pela base de contribuição (Comunicado SGP 87/2025).",
+     "resultadoPorHipotese": {
+      "sem_opcao": "Não integra a base da SPPREV.",
+      "com_opcao": "Integra a base, respeitado o teto aplicável."
+     },
+     "ausenciaDado": "Aplicar a base padrão (sem a opção) e mostrar a premissa.",
+     "pendencia": "T-14"
     },
     "iamspe": {
      "status": "afirmativa",
@@ -1418,15 +1430,21 @@
      "situacao": "Lida"
     },
     "spprev": {
-     "status": "NC",
-     "regra": "Natureza permanente ou não depende da concessão; falta holerite.",
+     "status": "condicional",
+     "regra": "Não incorporada no anexo do tutorial da SGP: fora da base padrão; entra com a opção pela base ampliada.",
      "fontes": [
-      "L07"
+      "L07",
+      "T16",
+      "T25"
      ],
-     "situacao": "A conferir",
-     "evidenciaFaltante": "Natureza permanente ou não depende da concessão; falta holerite.",
-     "pendencia": "T-14",
-     "padraoAdotado": "afirmativa"
+     "situacao": "Lida",
+     "dadoDecisorio": "Opção pela base de contribuição (Comunicado SGP 87/2025).",
+     "resultadoPorHipotese": {
+      "sem_opcao": "Não integra a base da SPPREV.",
+      "com_opcao": "Integra a base, respeitado o teto aplicável."
+     },
+     "ausenciaDado": "Aplicar a base padrão (sem a opção) e mostrar a premissa.",
+     "pendencia": "T-14"
     },
     "iamspe": {
      "status": "afirmativa",
@@ -2940,16 +2958,21 @@
      "padraoAdotado": "negativa"
     },
     "spprev": {
-     "status": "NC",
-     "regra": "Padrão: fora. Falta holerite ou laudo com valor.",
+     "status": "condicional",
+     "regra": "Parcela de local de trabalho, não incorporada: fora da base padrão; entra com a opção pela base ampliada (LC 1.012, art. 8º, §§ 1º e 2º).",
      "fontes": [
-      "L12",
-      "L07"
+      "L07",
+      "T16",
+      "T25"
      ],
-     "situacao": "A conferir",
-     "evidenciaFaltante": "Padrão: fora. Falta holerite ou laudo com valor.",
-     "pendencia": "T-12",
-     "padraoAdotado": "negativa"
+     "situacao": "Lida",
+     "dadoDecisorio": "Opção pela base de contribuição (Comunicado SGP 87/2025).",
+     "resultadoPorHipotese": {
+      "sem_opcao": "Não integra a base da SPPREV.",
+      "com_opcao": "Integra a base, respeitado o teto aplicável."
+     },
+     "ausenciaDado": "Aplicar a base padrão (sem a opção) e mostrar a premissa.",
+     "pendencia": "T-12"
     },
     "iamspe": {
      "status": "afirmativa",
