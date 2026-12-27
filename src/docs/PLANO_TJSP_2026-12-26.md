@@ -765,7 +765,7 @@ Leia AGENTS.md, PROJECT_RULES.md, src/docs/PLANO_TJSP_2026-12-26.md e src/docs/t
 | 2a | Concluída | #153 | Cadastro com o órgão em `coming_soon` e 32 fichas com 38 vínculos *A conferir*. Migrations aplicadas em produção em 27/12/2026, com autorização |
 | 2b | Concluída | #154 | Cargos, regras, tipos e validação; 752 totais oficiais recompostos. Migrations aplicadas em produção em 27/12/2026, com autorização |
 | 3a | Concluída | #155 | Tempo reconhecido, unidades fiscais, centavos, vigências e IRRF em arquivos `state*`. PMESP igual à referência de 809 casos |
-| 3b | Em revisão | | Avos do 13º, composição, conta da pensão e corte do teto em arquivos `state*`. Mesma referência da 3a, sem diferença |
+| 3b | Em revisão | #156 | Avos do 13º, composição, conta da pensão e corte do teto em arquivos `state*`. Mesma referência da 3a, sem diferença |
 | 4a, 4b | Não iniciada | | |
 | 5a, 5b | Não iniciada | | |
 | 6a, 6b, 6c | Não iniciada | | |
