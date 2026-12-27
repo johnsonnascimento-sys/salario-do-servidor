@@ -67,6 +67,8 @@ function validatePositions(value: JsonObject) {
       const { prior_requirement: prior } = position;
       ensure(prior === undefined || (isObject(prior) && EDUCATION.includes(prior.education as string) && isDate(prior.replaced_on)
         && isText(prior.source) && /^https:\/\/\S+$/i.test(prior.source)), `${path}: escolaridade anterior inválida.`);
+      ensure(position.extinction_source === undefined || (isText(position.extinction_source) && /^https:\/\/\S+$/i.test(position.extinction_source)),
+        `${path}: fonte da extinção inválida.`);
       ensure(isObject(position.workplaces) && Object.keys(position.workplaces).length > 0, `${path}: sem lotação.`);
       for (const [workplace, parcels] of Object.entries(position.workplaces as JsonObject)) {
         ensure(WORKPLACES.includes(workplace) && isObject(parcels) && isAmount(parcels.gj_percent) &&

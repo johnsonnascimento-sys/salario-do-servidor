@@ -277,7 +277,7 @@ function traduzir(cenario, { idDoCargo, corte, decimosDe, insalubridadeDe }) {
         };
     }
     let substituicaoNoAno;
-    if (decimo?.parcela === 'antecipação') entrada.thirteenth = { part: 'antecipacao' };
+    if (decimo?.parcela === 'antecipação') entrada.thirteenth = { part: 'antecipacao', ...(s.ingresso.slice(0, 4) === competencia.slice(0, 4) && { startDate: s.ingresso }) };
     else if (decimo) {
         const anoInteiro = s.ingresso.slice(0, 4) < competencia.slice(0, 4);
         const medias = {};
@@ -293,6 +293,9 @@ function traduzir(cenario, { idDoCargo, corte, decimosDe, insalubridadeDe }) {
             part: 'acerto', fullYear: anoInteiro, ...(!anoInteiro && { startDate: s.ingresso }),
             advanceReceived: Number(decimo.antecipacao_paga), ...(Object.keys(medias).length && { averages: medias }),
         };
+        if (entrada.permanence) {
+            variantes.push({ nome: 'abono de permanência também sobre a SPPREV do 13º', entrada: { thirteenth: { ...entrada.thirteenth, included: { abono_sobre_13: true } } } });
+        }
     }
     if (d) {
         const pagos = { withDisplacement: d.pagos_com_deslocamento, withoutDisplacement: d.pagos_remotos };

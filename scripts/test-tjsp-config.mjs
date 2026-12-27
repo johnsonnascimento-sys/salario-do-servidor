@@ -191,7 +191,7 @@ assert.deepEqual(divergences, []);
 const [{ definition }] = await rows("SELECT pg_get_functiondef('public.admin_save_normative_act(uuid,integer,jsonb)'::regprocedure) AS definition");
 assert.match(definition, /'pmesp', 'tjsp'\)/);
 const links = afterFirst.acts.flatMap(act => act.document.applications.filter(item => item.org === 'tjsp'));
-assert.equal(links.length, 38);
+assert.equal(links.length, 39);
 assert.equal(new Set(links.map(item => item.id)).size, links.length);
 assert.ok(links.every(item => item.status === 'review' && item.evidence === ''));
 const thirteenthLaw = afterFirst.acts.find(act => act.document.number === '644' && act.document.year === '1989');

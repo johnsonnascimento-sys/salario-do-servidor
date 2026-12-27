@@ -2,7 +2,7 @@ import type { CourtConfig } from '../../../../types';
 import type {
     StateCivilCommissionInput, StateCivilPayrollInput, StateCivilPayrollRules, StateCivilPendency, StateCivilPosition, StateCivilPositions,
 } from '../../../../types/stateCivilPayroll';
-import { stateCivilDifference, stateCivilIncorporatedCents, type StateCivilHeldPay } from './stateCivilDifference';
+import { stateCivilDifference, stateCivilDifferenceNotices, stateCivilIncorporatedCents, type StateCivilHeldPay } from './stateCivilDifference';
 import { calculateStateCivilFixedRemuneration, type StateCivilFixedRemuneration } from './stateCivilFixedRemuneration';
 import { makeStateCivilParcel } from './stateCivilParcels';
 
@@ -58,10 +58,11 @@ export function calculateStateCivilTableRemuneration(
             'Com a opção pelo cargo efetivo, a conta paga só esse cargo. Confira se o contracheque traz outra parcela do cargo em comissão.')] };
     }
     const { differenceCents, pay, totals } = stateCivilDifference(total, held, incorporatedCents);
+    const doubts = stateCivilDifferenceNotices(total.parcels, own.parcels, 'comissao', []);
     if (differenceCents === 0) {
         return { ...base, notices: [notice('comissao_sem_diferenca',
-            'A tabela do cargo em comissão não passa do que você já recebe. A conta mantém o cargo efetivo, sem diferença.')] };
+            'A tabela do cargo em comissão não passa do que você já recebe. A conta mantém o cargo efetivo, sem diferença.'), ...doubts] };
     }
     const difference = makeStateCivilParcel(rules, COMMISSION_DIFFERENCE_ID, differenceCents, { source: total.parcels[0].source, difference: totals });
-    return { ...base, pay, parcels: [...own.parcels, difference], grossCents: own.grossCents + differenceCents, notices: [] };
+    return { ...base, pay, parcels: [...own.parcels, difference], grossCents: own.grossCents + differenceCents, notices: doubts };
 }

@@ -83,6 +83,7 @@ export function calculateStateCivilPayroll(params: IAgencyCalculationParams): IC
         ...earnings.notices,
         ...events.flatMap(item => item.notices),
         ...(pension?.notices ?? []),
+        ...(warrants?.notices ?? []),
         ...ceiling.notices,
         ...collectStateCivilPendencies(rules, parcels, netBases,
             [...earnings.pendencies, ...discountPendencies, ...events.flatMap(item => item.pendencies), ...(pension?.pendencies ?? []), ...(warrants?.pendencies ?? []), ...ceiling.pendencies], earnings.addonBases),

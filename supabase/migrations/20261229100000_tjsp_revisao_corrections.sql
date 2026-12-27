@@ -6,6 +6,8 @@
 --       sexta-parte (tutorial da SGP sobre a folha). A substituição eventual fica como estava, sem esses códigos.
 -- V-09: Oficial de Justiça que entrou antes da exigência de curso superior (LC nº 1.273/2015, arts. 1º e 4º e disposição transitória):
 --       a exigência anterior fica no cargo, e a tela pergunta. A lei entrou em vigor três anos após a publicação, em 18/09/2018.
+-- L-13: cargos que se extinguem na vacância (LC nº 1.111/2010, art. 38; Lei nº 18.373/2025, art. 1º, II), para o aviso do abono de
+--       permanência (LC nº 1.354/2020, art. 28, § 6º, 1). Inclui a ficha da Lei nº 18.373/2025, A conferir.
 -- V-06: rubrica da representação já incorporada (005.001), nos quinquênios e na sexta-parte (tutorial da SGP sobre a folha).
 -- Troca só o valor antigo e só acrescenta o que falta: se o banco tiver outro valor, ele fica. O órgão continua coming_soon. Reaplicar não muda nada.
 
@@ -35,7 +37,12 @@ FROM (SELECT $tjsp_positions${
         "replaced_on": "2018-09-18",
         "source": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2015/lei.complementar-1273-17.09.2015.html"
       }
-    }
+    },
+    "auxiliar_de_administracao_publica_judiciario": {"extinction_source": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2010/compilacao-lei.complementar-1111-25.05.2010.html"},
+    "executivo_publico_judiciario": {"extinction_source": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2010/compilacao-lei.complementar-1111-25.05.2010.html"},
+    "auxiliar_de_saude_judiciario": {"extinction_source": "https://www.al.sp.gov.br/repositorio/legislacao/lei/2025/lei-18373-23.12.2025.html"},
+    "enfermeiro_judiciario": {"extinction_source": "https://www.al.sp.gov.br/repositorio/legislacao/lei/2025/lei-18373-23.12.2025.html"},
+    "medico_judiciario": {"extinction_source": "https://www.al.sp.gov.br/repositorio/legislacao/lei/2025/lei-18373-23.12.2025.html"}
   }
 }$tjsp_positions$::jsonb AS value) AS patch
 WHERE cfg.power_name = 'JUDICIARIO_SP' AND cfg.config_key = 'state_civil_positions' AND cfg.valid_to IS NULL;
@@ -121,5 +128,8 @@ FROM (SELECT $tjsp_ceiling${
   "representacao_incorporada": {"kind": "monthly", "provision": "CE/SP, art. 115, XII; Resolução CNJ nº 14/2006, art. 2º, I"}
 }$tjsp_ceiling$::jsonb AS value) AS patch
 WHERE cfg.power_name = 'JUDICIARIO_SP' AND cfg.config_key = 'abate_teto_rules' AND cfg.valid_to IS NULL;
+
+INSERT INTO public.normative_acts (document) VALUES ($tjsp_act${"issuer": "Estado de São Paulo", "kind": "Lei", "number": "18.373", "year": "2025", "summary": "Extinção dos cargos da área da saúde do Tribunal de Justiça.", "source": "https://www.al.sp.gov.br/repositorio/legislacao/lei/2025/lei-18373-23.12.2025.html", "publication": "", "validFrom": "", "validTo": "", "checkedOn": "2026-12-27", "notes": "", "archived": false, "applications": [{"id": "5f0f9b0e-3a53-5c0a-9d0e-7c1a2f6b18d3", "org": "tjsp", "subject": "Cargos em extinção", "rule": "Auxiliar de Saúde, Enfermeiro e Médico Judiciário: os cargos providos se extinguem na vacância", "provision": "Art. 1º, II", "from": "", "to": "", "impact": "Aviso no abono de permanência.", "status": "review", "evidence": ""}], "relations": []}$tjsp_act$::jsonb)
+ON CONFLICT DO NOTHING;
 
 COMMIT;

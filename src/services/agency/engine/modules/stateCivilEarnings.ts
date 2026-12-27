@@ -64,7 +64,7 @@ export function calculateStateCivilEarnings(
     const qualified = qualification ? [...qualification.parcels, ...qualification.additions] : monthly;
     const serviceTime = calculateStateCivilServiceTime(input, rules, competence, qualified);
     const earned = serviceTime ? [...serviceTime.parcels, ...serviceTime.additions] : qualified;
-    const permanence = calculateStateCivilPermanence(input, rules, config, competence, earned, pensionCutCents);
+    const permanence = calculateStateCivilPermanence(input, rules, config, competence, earned, position, pensionCutCents);
     const paysTime = Boolean(serviceTime?.additions.length);
     return {
         position,

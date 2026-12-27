@@ -7,7 +7,7 @@ import { getCalendarMonthBounds, isCalendarDate, resolveCalendarDays } from '../
 import { resolveMonth } from '../../../config/monthlyRule';
 import { addDecimal, centsToCurrency, dec, divDecimal, mulDecimal } from '../decimalPrecision';
 import { calculateStateCivilTableRemuneration } from './stateCivilCommission';
-import { stateCivilDifference, stateCivilIncorporatedCents } from './stateCivilDifference';
+import { stateCivilDifference, stateCivilDifferenceNotices, stateCivilIncorporatedCents } from './stateCivilDifference';
 import { calculateStateCivilFixedRemuneration } from './stateCivilFixedRemuneration';
 import { eligibleStateCivilGratifications } from './stateCivilGratifications';
 import { closeStateCivilCents, makeStateCivilParcel } from './stateCivilParcels';
@@ -118,6 +118,7 @@ export function calculateStateCivilSubstitution(
     const without = new Set<string>();
     const suspended = new Set<string>();
     let source = '';
+    const doubts = new Map<string, StateCivilPendency>();
     const initialSteps = new Map<number, string>();
     const paid = SUBSTITUTION_IDS.map(id => ({ id, totalCents: dec(0), segments: [] as StateCivilSubstitutionSegment[] }));
     for (const { item, month } of resolveSchedule(input.substitutions, rules, positions, config, competence)) {
@@ -128,6 +129,8 @@ export function calculateStateCivilSubstitution(
         }, rules, positions, config, month.competence);
         initialSteps.set(item.id, replaced.initialStep);
         const { differenceCents, totals } = stateCivilDifference(replaced, own.pay, incorporatedCents);
+        // Quem já está em comissão tem o aviso dela.
+        if (!own.commission) stateCivilDifferenceNotices(replaced.parcels, own.parcels, SUBSTITUTION_ID, subjects).forEach(item => doubts.set(item.id, item));
         if (differenceCents === 0) {
             without.add(replaced.position.label);
             continue;
@@ -165,6 +168,7 @@ export function calculateStateCivilSubstitution(
         pendencies: parcels.map(parcel => ({ id: rules.cents_rounding.pending_id, subject: parcel.label, affectsNet: true })),
         notices: [
             ...(without.size > 0 ? [notice('sem_diferenca', `A tabela não passa do que você já recebe, e a conta não paga diferença: ${list(without)}.`)] : []),
+            ...doubts.values(),
             ...(outside.some(item => item.designated === undefined) ? [notice('tipo',
                 'Diga se é designação ou substituição eventual. Na designação, a diferença entra nos quinquênios e na sexta-parte. Sem a resposta, a conta deixa de fora.', paysTime)] : []),
             ...(outside.some(item => item.designated === false) ? [notice('eventual',

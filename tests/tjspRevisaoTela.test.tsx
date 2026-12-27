@@ -51,3 +51,23 @@ test('representação: o valor do contracheque entra no lugar do percentual, e a
         assert.match(textOf(content()), /O AQ também incide sobre: Representação incorporada\?/);
     });
 });
+
+test('13º: a antecipação pergunta a data de ingresso, e o acerto traz o abono sobre o 13º em Personalizar', async () => {
+    await mount(async ({ content, goTo, change }) => {
+        await act(async () => patch({ stateCivil: { ...ESCREVENTE, permanence: {}, thirteenth: { part: 'antecipacao' } } }));
+        await goTo(STATE_CIVIL_STEP.credits);
+        const card = () => content().findByProps({ id: 'decimo-terceiro' });
+        const year = latest.effectiveState.anoRef;
+        const before = latest.effectiveState.liquido;
+        await change(`Ingresso, se foi em ${year}`, `${year}-01-10`);
+        assert.equal(latest.effectiveState.liquido, before);
+        assert.match(textOf(card()), /sem proporção pelos meses/);
+
+        await act(async () => patch({ stateCivil: { ...ESCREVENTE, permanence: {}, thirteenth: { part: 'acerto', fullYear: true, advanceReceived: 0 } } }));
+        assert.match(textOf(card()), /não paga abono sobre a SPPREV do 13º/);
+        const settled = latest.effectiveState.liquido;
+        await act(async () => patch({ stateCivil: { ...ESCREVENTE, permanence: {}, thirteenth: { part: 'acerto', fullYear: true, advanceReceived: 0, included: { abono_sobre_13: true } } } }));
+        assert.ok(latest.effectiveState.liquido > settled);
+        assert.doesNotMatch(textOf(card()), /não paga abono sobre a SPPREV do 13º/);
+    });
+});

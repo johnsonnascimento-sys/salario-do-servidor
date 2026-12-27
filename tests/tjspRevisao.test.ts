@@ -222,3 +222,77 @@ test('V-16: o valor da representação no contracheque prevalece sobre o do cada
     assert.equal(pendency(memory, 'representacao_valor'), undefined);
     assert.equal(cents(padrao.gross) - cents(memory.gross), 97237 - 68065);
 });
+
+const acerto = { part: 'acerto' as const, fullYear: true, advanceReceived: 0 };
+
+test('V-01: o abono não cobre a SPPREV do 13º, com aviso e opção de incluir', async () => {
+    const settled = (await payroll({ permanence: {}, thirteenth: acerto })).memory;
+    assert.match(pendency(settled, 'decimo_terceiro_abono')!.message, /não paga abono sobre a SPPREV do 13º/);
+    const row = settled.events![0].composition.find(item => item.key === 'abono_sobre_13')!;
+    const spprev = settled.events![0].discounts.find(item => item.id === 'spprev')!;
+    assert.deepEqual([row.included, row.amount], [false, spprev.amount]);
+
+    const { memory } = await payroll({ permanence: {}, thirteenth: { ...acerto, included: { abono_sobre_13: true } } });
+    const [before, after] = [settled.events![0], memory.events![0]];
+    assert.equal(cents(after.gross) - cents(before.gross), cents(row.amount));
+    // Entra no IAMSPE e no imposto do 13º; a própria SPPREV não muda.
+    assert.equal(after.discounts.find(item => item.id === 'spprev')!.amount, spprev.amount);
+    assert.equal(cents(after.bases.iamspe) - cents(before.bases.iamspe), cents(row.amount));
+    assert.equal(cents(after.bases.irrf) - cents(before.bases.irrf), cents(row.amount));
+    assert.equal(pendency(memory, 'decimo_terceiro_abono'), undefined);
+    assert.ok(after.net > before.net);
+    assert.equal(memory.net, settled.net);
+    // Sem abono no mês, a opção e o aviso não aparecem.
+    const without = (await payroll({ thirteenth: acerto })).memory;
+    assert.equal(pendency(without, 'decimo_terceiro_abono'), undefined);
+    assert.equal(without.events![0].composition.some(item => item.key === 'abono_sobre_13'), false);
+});
+
+test('V-03: a antecipação do 13º avisa que inclui a diferença de comissão', async () => {
+    const { memory } = await payroll({ ...nomeado, thirteenth: { part: 'antecipacao' } });
+    assert.match(pendency(memory, 'decimo_terceiro_nao_incorporadas')!.message, /Diferença/);
+    const removed = (await payroll({ ...nomeado, thirteenth: { part: 'antecipacao', included: { diferenca_comissao: false } } })).memory;
+    assert.equal(pendency(removed, 'decimo_terceiro_nao_incorporadas'), undefined);
+    assert.equal(pendency((await payroll({ thirteenth: { part: 'antecipacao' } })).memory, 'decimo_terceiro_nao_incorporadas'), undefined);
+});
+
+test('V-10: a antecipação do 13º avisa quem entrou no ano que a conta não é proporcional', async () => {
+    const plain = (await payroll({ thirteenth: { part: 'antecipacao' } })).memory;
+    const joined = (await payroll({ thirteenth: { part: 'antecipacao', startDate: '2026-04-10' } })).memory;
+    const earlier = (await payroll({ thirteenth: { part: 'antecipacao', startDate: '2025-04-10' } })).memory;
+    assert.equal(joined.events![0].net, plain.events![0].net);
+    assert.match(pendency(joined, 'decimo_terceiro_proporcao')!.message, /sem proporção/);
+    assert.equal(pendency(plain, 'decimo_terceiro_proporcao'), undefined);
+    assert.equal(pendency(earlier, 'decimo_terceiro_proporcao'), undefined);
+});
+
+test('V-04 e V-05: a comissão avisa quando a GJ é menor e quando a RETEJ é descontada da diferença', async () => {
+    const oficial = { positionId: 'oficial_de_justica' };
+    const retej = (await payroll({ ...oficial, ...nomeado })).memory;
+    assert.match(pendency(retej, 'comissao_retej')!.message, /RETEJ/);
+    assert.equal(pendency((await payroll(nomeado)).memory, 'comissao_retej'), undefined);
+    assert.equal(pendency((await payroll(nomeado)).memory, 'comissao_gj_menor'), undefined);
+    // Quem substitui recebe o mesmo aviso; quem já está em comissão tem o dela.
+    assert.ok(pendency((await payroll({ ...oficial, substitutions: [{ ...mesInteiro, designated: true }] })).memory, 'substituicao_retej'));
+    const advogado = (await payroll({ positionId: 'medico_judiciario', step: 'A', ...nomeado })).memory;
+    assert.match(pendency(advogado, 'comissao_gj_menor')!.message, /Gratificação Judiciária/);
+});
+
+test('L-13: o abono de permanência em cargo em extinção tem aviso, sem mudar o valor', async () => {
+    for (const positionId of ['enfermeiro_judiciario', 'executivo_publico_judiciario', 'medico_judiciario', 'auxiliar_de_saude_judiciario', 'auxiliar_de_administracao_publica_judiciario']) {
+        const { memory } = await payroll({ positionId, permanence: {} });
+        assert.match(pendency(memory, 'abono_permanencia_extincao')!.message, /em extinção/, positionId);
+        assert.equal(parcel(memory, 'abono_permanencia')!.amount, memory.discounts.find(item => item.id === 'spprev')!.amount);
+        assert.equal(pendency((await payroll({ positionId })).memory, 'abono_permanencia_extincao'), undefined);
+    }
+    assert.equal(pendency((await payroll({ permanence: {} })).memory, 'abono_permanencia_extincao'), undefined);
+});
+
+test('V-21: as diligências calculadas avisam o que fica fora da conta', async () => {
+    const oficial = { positionId: 'oficial_de_justica' };
+    const { memory } = await payroll({ ...oficial, warrants: { month: '2026-10', freeQuotas: 10 } });
+    const notice = pendency(memory, 'diligencias_nao_calculadas')!;
+    assert.match(notice.message, /a distância, plantão nem acumulação/);
+    assert.equal(notice.affectsNet, false);
+    assert.equal(pendency((await payroll({ ...oficial, warrants: { informedAmount: 900 } })).memory, 'diligencias_nao_calculadas'), undefined);
+});

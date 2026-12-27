@@ -119,7 +119,14 @@ export const StateCivilThirteenthSection: React.FC<StateCivilSectionProps> = ({ 
                     composition={event?.composition}
                     manualLabel={thirteenth.part === 'antecipacao' ? 'Valor bruto da antecipação no demonstrativo (R$)' : 'Valor bruto do 13º inteiro no demonstrativo (R$)'}
                     rows={event ? [{ label: event.creditLabel, gross: event.gross, net: event.net }] : undefined}
-                    summary={thirteenth.part === 'antecipacao' ? <p className={stateCivilTextClass}>Insalubridade, representação e substituição entram só no acerto. Os descontos também.</p> : (
+                    summary={thirteenth.part === 'antecipacao' ? (
+                        <div className="space-y-4">
+                            <p className={stateCivilTextClass}>Insalubridade, representação e substituição entram só no acerto. Os descontos também.</p>
+                            <div className="max-w-xs">
+                                <TextField type="date" label={`Ingresso, se foi em ${year}`} value={thirteenth.startDate} onChange={startDate => set({ startDate: startDate || undefined })} />
+                            </div>
+                        </div>
+                    ) : (
                         <div className="space-y-4">
                             <StateCivilYesNo name="decimo-terceiro-ano" legend={`Você trabalhou o ano inteiro de ${year}?`} value={thirteenth.fullYear}
                                 hint="Responda não se ingressou, saiu ou teve afastamento sem vencimentos neste ano."

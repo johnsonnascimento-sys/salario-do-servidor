@@ -1,4 +1,4 @@
-import type { StateCivilDifferenceTotals, StateCivilPayrollInput } from '../../../../types/stateCivilPayroll';
+import type { StateCivilDifferenceTotals, StateCivilParcel, StateCivilPayrollInput, StateCivilPendency } from '../../../../types/stateCivilPayroll';
 import { centsToCurrency, roundHalfUpToCents } from '../decimalPrecision';
 import type { StateCivilFixedRemuneration } from './stateCivilFixedRemuneration';
 
@@ -22,6 +22,23 @@ export function stateCivilIncorporatedCents(
     }
     const totalCents = roundHalfUpToCents(incorporatedAmount);
     return { totalCents, salaryCents: totalCents - roundHalfUpToCents(incorporatedJudicialAmount) };
+}
+
+const GJ_ID = 'gj';
+const RETEJ_ID = 'retej';
+
+/** O que a pessoa recebe no cargo efetivo e o cargo exercido não tem, ou tem menor: nenhum ato lido diz como a folha paga. */
+export function stateCivilDifferenceNotices(
+    target: StateCivilParcel[], own: StateCivilParcel[], prefix: string, subjects: string[],
+): StateCivilPendency[] {
+    const amountOf = (parcels: StateCivilParcel[], id: string) => parcels.find(parcel => parcel.id === id)?.amount ?? 0;
+    const notice = (id: string, message: string): StateCivilPendency => ({ id: `${prefix}_${id}`, message, subjects, affectsNet: true });
+    return [
+        ...(amountOf(target, GJ_ID) < amountOf(own, GJ_ID) ? [notice('gj_menor',
+            'A Gratificação Judiciária do cargo exercido é menor que a do seu cargo. A conta compara o total dos dois cargos, e não cada parcela. Confira o contracheque.')] : []),
+        ...(amountOf(own, RETEJ_ID) > amountOf(target, RETEJ_ID) ? [notice('retej',
+            'A conta mantém a RETEJ do seu cargo e a desconta da diferença. Nenhuma norma lida diz se ela continua inteira. Confira o contracheque.')] : []),
+    ];
 }
 
 /**

@@ -97,6 +97,7 @@ Quem está só em comissão não informa `pension`. Valor negativo, vazio ou fra
 - **SPPREV:** só o cargo efetivo entra na base. A diferença entra com a opção pela base ampliada (Comunicado SGP 87/2025).
 - **Opção pelo cargo efetivo** (LC 1.111/2010, art. 6º): paga só a tabela do cargo efetivo, na lotação informada. Nenhum ato lido diz se a folha paga outra parcela junto, por isso o aviso torna o líquido não definitivo.
 - **Classe com total menor ou igual ao do cargo efetivo:** não há diferença, e a remuneração não cai. A tela avisa.
+- **GJ menor e RETEJ:** a diferença compara o total das tabelas. Se a GJ do cargo exercido é menor, ou se a RETEJ do cargo efetivo é absorvida, sai aviso (`comissao_gj_menor`, `comissao_retej`). Na substituição, o aviso é o mesmo.
 - **AQ:** incide sobre as duas partes e exige título acima da escolaridade dos dois cargos (art. 37-A, § 1º). O critério “inicial” da T-01 usa o grau A e o nível 1.
 - **Gratificações:** valem as do cargo e da lotação em exercício. GDAC e representação saem com a nomeação.
 - **Pendência:** a divisão segue a T-11, com aviso no cartão e no resultado.
@@ -146,7 +147,8 @@ Base: LC 1.354/2020, art. 28; Portaria TJSP 10.703/2025.
 - **Cargos com restrição** (`restricted_position_ids`): a portaria veda o abono a quem se aposenta pelas regras da EC 49/2020. O cálculo é recusado até a pessoa confirmar que o direito vem de regra anterior. Trocar de cargo apaga a confirmação.
 - **Direito:** o simulador não confere os requisitos de aposentadoria. Quem está só em comissão não tem abono.
 - **Vigência:** a Portaria 10.703/2025 vale para 2026. O percentual e os cargos de 2027 dependem de novo ato.
-- **SPPREV do 13º:** a portaria fala da contribuição mensal. A conta não devolve a contribuição sobre o 13º.
+- **SPPREV do 13º:** a portaria fala da contribuição mensal, e a lei não diz se o abono cobre a do 13º. A conta não paga e avisa. Em “Personalizar 13º salário”, a pessoa pode marcar o abono sobre a SPPREV do 13º (`abono_sobre_13`). Ele entra no IAMSPE e no IRRF do 13º, e não na SPPREV.
+- **Cargos em extinção** (`extinction_source`): a LC 1.354/2020, art. 28, § 6º, item 1, nega o abono, mas o item está suspenso por medida cautelar (ADI 2302728-33.2025.8.26.0000), e a portaria não cita estes cargos: Auxiliar de Administração Pública, Executivo Público, Auxiliar de Saúde, Enfermeiro e Médico. A conta paga, com aviso.
 
 ## Eventos: 13º
 
@@ -155,6 +157,8 @@ O 13º é pago junto da folha, mas fora dela: tem linhas, bases, descontos e Imp
 Base: LC 644/1989, arts. 1º a 3º; Decreto 70.310/2025; Portaria TJSP 10.809/2026, art. 10; LC 1.012/2007, art. 10; Decreto-Lei 257/1970, art. 20.
 
 - **Antecipação:** `thirteenth.advance_percent` das parcelas permanentes do mês anterior, sem desconto. Sem tabela do mês anterior, vale a do mês da folha, com aviso.
+- **Parcela não incorporada na antecipação:** a diferença de comissão entra, com aviso e opção de retirar. O Decreto 70.310/2025 não deixa claro se ela sai na antecipação ou só no acerto.
+- **Quem entrou no ano:** a antecipação não é proporcional. Com a data de ingresso no ano, sai aviso. O acerto compensa.
 - **Acerto:** sai em dezembro ou no mês da saída. A conta não supõe ano inteiro: a pessoa responde. Quem não trabalhou o ano todo informa ingresso, saída ou afastamentos sem vencimentos.
 - **Avos:** cada mês com `min_days_per_month` dias ou mais de serviço vale 1/12.
 - **Mês de referência:** o último trabalhado no ano. É o da saída ou o anterior ao afastamento.
@@ -250,7 +254,7 @@ Base: NSCGJ, Tomo I, arts. 1.037, 1.040, 1.045 e 1.046; Provimento CG 3/2026 e C
 - **Cargo:** só Oficial de Justiça fora de cargo em comissão. Trocar de cargo retira as diligências e avisa.
 - **Centavos:** cada linha fecha uma vez, ao mais próximo.
 - **Pendências:** T-19 e a de arredondamento, sem efeito no líquido.
-- **Não calculado:** rateio da antecipação, conversão de mandados remotos gratuitos em cotas, plantão e teto de cotas.
+- **Não calculado:** cotas de mandados gratuitos cumpridos a distância, cota adicional de plantão e de acumulação, agrupamento de mandados pagos no mesmo endereço, rateio da antecipação e teto de cotas. A conta por quantidades sempre mostra o aviso `diligencias_nao_calculadas`; com o valor informado, ele não aparece.
 
 ## Descontos
 

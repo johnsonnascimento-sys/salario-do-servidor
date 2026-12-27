@@ -37,6 +37,8 @@ export interface StateCivilPosition {
     /** Escolaridade de quem ingressou antes da exigência atual, que vale desde `replaced_on` (AAAA-MM-DD). */
     prior_requirement?: { education: StateCivilEducation; replaced_on: string; source: string };
     retej_percent?: number;
+    /** Lei que extingue o cargo na vacância. */
+    extinction_source?: string;
     workplaces: Partial<Record<StateCivilWorkplaceId, StateCivilWorkplace>>;
 }
 

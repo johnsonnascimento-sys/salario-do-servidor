@@ -1,5 +1,5 @@
 import type {
-    StateCivilPayrollInput, StateCivilPayrollRules, StateCivilWarrantInput, StateCivilWarrantMemory,
+    StateCivilPayrollInput, StateCivilPayrollRules, StateCivilPendency, StateCivilWarrantInput, StateCivilWarrantMemory,
 } from '../../../../types/stateCivilPayroll';
 import { centsToCurrency, mulDecimal, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
 import type { StateCivilPendencySource } from './stateCivilPendencies';
@@ -57,7 +57,7 @@ function depositLines(input: StateCivilWarrantInput, rules: StateCivilPayrollRul
  */
 export function calculateStateCivilWarrantReimbursement(
     input: Pick<StateCivilPayrollInput, 'situation' | 'positionId' | 'warrants'>, rules: StateCivilPayrollRules, competence: string,
-): { memory: StateCivilWarrantMemory; pendencies: StateCivilPendencySource[] } | undefined {
+): { memory: StateCivilWarrantMemory; pendencies: StateCivilPendencySource[]; notices: StateCivilPendency[] } | undefined {
     const { warrants } = input;
     if (!warrants) return undefined;
     const label = stateCivilWarrantLabel(rules);
@@ -95,6 +95,10 @@ export function calculateStateCivilWarrantReimbursement(
         },
         // O quadro fica fora do líquido: os avisos não mudam o salário.
         pendencies: pendingIds.map(id => ({ id, subject: label, affectsNet: false })),
+        notices: informedAmount ? [] : [{
+            id: 'diligencias_nao_calculadas', subjects: [label], affectsNet: false,
+            message: 'A conta não inclui mandados gratuitos cumpridos a distância, plantão nem acumulação, e não agrupa os mandados pagos no mesmo endereço. Se algum for o seu caso, informe o valor recebido.',
+        }],
     };
 }
 
