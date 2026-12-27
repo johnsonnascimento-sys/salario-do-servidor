@@ -778,7 +778,7 @@ Leia AGENTS.md, PROJECT_RULES.md, src/docs/PLANO_TJSP_2026-12-26.md e src/docs/t
 | 7c | Concluída | #167 | Licença-prêmio e férias em dinheiro, e pensão no mês, no 13º e nas férias. Nova pendência T-22 (base da pensão). Migration `20261228120000` ainda **não aplicada** em produção |
 | 8a | Concluída | #168 | Auxílios do mês como créditos isentos. Sem migration |
 | 8b | Concluída | #169 | Diligências do Oficial de Justiça em quadro fora do líquido, com os comunicados de 02, 04, 08 e 10/2026. Migration `20261228130000` ainda **não aplicada** em produção |
-| 9 | Concluída | #PRNUM | Abate-teto com a ativação desligada: só estimativa, líquido igual ao de antes. Matriz pela Resolução CNJ 14/2006 (A-13). Migration `20261228140000` ainda **não aplicada** em produção |
+| 9 | Concluída | #170 | Abate-teto com a ativação desligada: só estimativa, líquido igual ao de antes. Matriz pela Resolução CNJ 14/2006 (A-13). Migration `20261228140000` ainda **não aplicada** em produção |
 | 10a, 10b | Não iniciada | | |
 | 11 | Não iniciada | | |
 
