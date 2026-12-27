@@ -1,6 +1,6 @@
 # Plano: servidores do Tribunal de Justiça do Estado de São Paulo (TJSP)
 
-Data: 26/12/2026. Estado: **plano aprovado em 26/12/2026, com as recomendações das decisões D-01 a D-11** (seção 12.3). Fase 1 concluída e fase 2 em andamento; nenhum cálculo foi implementado. O andamento está na seção 9.14. Sem magistrados. Regras comuns em [PROJECT_RULES.md](../../PROJECT_RULES.md). Documento de apoio: [estudo do TJSP](tjsp/ESTUDO_TJSP_2026-12-26.md), que não é fonte primária.
+Data: 26/12/2026. Estado: **plano aprovado em 26/12/2026, com as recomendações das decisões D-01 a D-11** (seção 12.3). Fases 1 e 2 concluídas e fase 3 em andamento; nenhum cálculo do TJSP foi implementado. O andamento está na seção 9.14. Sem magistrados. Regras comuns em [PROJECT_RULES.md](../../PROJECT_RULES.md). Documento de apoio: [estudo do TJSP](tjsp/ESTUDO_TJSP_2026-12-26.md), que não é fonte primária.
 
 Convenções deste documento:
 
@@ -762,9 +762,10 @@ Leia AGENTS.md, PROJECT_RULES.md, src/docs/PLANO_TJSP_2026-12-26.md e src/docs/t
 | 0 | Concluída | #150 | |
 | 1a | Concluída | #151 | Fontes e tabelas: 702 e 50 totais sem diferença. Achados em [FONTES_NORMATIVAS.md](tjsp/FONTES_NORMATIVAS.md), seção 5 |
 | 1b | Concluída | #152 | Matriz de 31 rubricas. Antes da fase 6, decidir o AQ sobre GDAC e outras ([PENDENCIAS_HOMOLOGACAO.md](tjsp/PENDENCIAS_HOMOLOGACAO.md), seção 2) |
-| 2a | Concluída | #153 | Cadastro com o órgão em `coming_soon` e 32 fichas com 38 vínculos *A conferir*. Migrations não aplicadas em produção |
-| 2b | Em revisão | #154 | Cargos, regras, tipos e validação; 752 totais oficiais recompostos. Migrations não aplicadas em produção |
-| 3a, 3b | Não iniciada | | |
+| 2a | Concluída | #153 | Cadastro com o órgão em `coming_soon` e 32 fichas com 38 vínculos *A conferir*. Migrations aplicadas em produção em 27/12/2026, com autorização |
+| 2b | Concluída | #154 | Cargos, regras, tipos e validação; 752 totais oficiais recompostos. Migrations aplicadas em produção em 27/12/2026, com autorização |
+| 3a | Em revisão | #155 | Tempo reconhecido, unidades fiscais, centavos, vigências e IRRF em arquivos `state*`. PMESP igual à referência de 809 casos |
+| 3b | Não iniciada | | |
 | 4a, 4b | Não iniciada | | |
 | 5a, 5b | Não iniciada | | |
 | 6a, 6b, 6c | Não iniciada | | |
@@ -773,6 +774,14 @@ Leia AGENTS.md, PROJECT_RULES.md, src/docs/PLANO_TJSP_2026-12-26.md e src/docs/t
 | 9 | Não iniciada | | |
 | 10a, 10b | Não iniciada | | |
 | 11 | Não iniciada | | |
+
+**Migrations do TJSP em produção.** Aplicadas em 27/12/2026, com autorização do usuário. O nome é o mesmo do arquivo, mas a versão registrada em produção é outra. O órgão segue em `coming_soon`.
+
+| Arquivo em `supabase/migrations` | Nome em produção | Versão em produção |
+| --- | --- | --- |
+| `20261227100000` | `register_tjsp_power_and_org` | `20261227035041` |
+| `20261227101000` | `tjsp_normative_catalog` | `20261227035148` |
+| `20261227102000` | `tjsp_state_civil_payroll_rules` | `20261227035314` |
 
 ---
 

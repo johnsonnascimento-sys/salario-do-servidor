@@ -1,11 +1,7 @@
-import type { MilitaryResultsBonusConfig, MilitaryRuleVersion } from '../../../../types/militaryPayroll';
+import type { MilitaryResultsBonusConfig } from '../../../../types/militaryPayroll';
 import { resolveMonth, validCompetence } from '../../../config/monthlyRule';
 
-export function requireRule<T extends MilitaryRuleVersion>(versions: T[] | undefined, competence: string, label: string): T {
-    const rule = resolveMonth(versions, competence);
-    if (!rule) throw new Error(`${label}: não há regra cadastrada para a competência ${competence || 'informada'}.`);
-    return rule;
-}
+export { formatPercent, requireLimit, requireRule } from './stateRuleVersions';
 
 /**
  * Regra da BR do mês. Sem ato que alcance o mês e com `projection_allowed`, devolve como projeção o último ato
@@ -23,13 +19,3 @@ export function resolveResultsBonusRule(config: MilitaryResultsBonusConfig | und
         .sort((a, b) => b.valid_to!.localeCompare(a.valid_to!));
     return previous ? { rule: previous, projected: true } : undefined;
 }
-
-/** Limite que vem só da configuração: sem ele, o cálculo é recusado em vez de supor um número. */
-export function requireLimit(value: number | undefined, label: string): number {
-    if (typeof value !== 'number' || !Number.isFinite(value)) throw new Error(`${label}: limite não cadastrado na configuração.`);
-    return value;
-}
-
-/** Percentual de uma alíquota da configuração, para mensagens e telas. */
-export const formatPercent = (rate: number, minimumFractionDigits = 0) =>
-    `${(rate * 100).toLocaleString('pt-BR', { minimumFractionDigits, maximumFractionDigits: 2 })}%`;
