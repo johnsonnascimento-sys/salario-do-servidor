@@ -5,6 +5,7 @@ import { isConfigDate, validateConfigStartDate, validateConfigVersionDate } from
 import { isPayrollHistoryKey, preservePayrollTableKeys } from './globalConfigHistoryValidation';
 import { preserveFederalSalaryReferenceHistory, validateFederalSalaryReference } from './federalSalaryReferenceValidation';
 import { DECLARATIVE_PAYROLL_KEYS, isDeclarativePayrollKey, validateDeclarativePayrollConfig } from './remunerationConfigValidation';
+import { STATE_CIVIL_CONFIG_KEYS } from './stateCivilConfigValidation';
 import {
   GlobalConfig,
   OrgConfig,
@@ -287,7 +288,7 @@ export class AdminService {
 
   static async upsertOrgConfig(payload: UpsertOrgConfigDTO): Promise<OrgConfig> {
     const configValue = parseJsonIfString(payload.configuration, 'configuration');
-    for (const key of DECLARATIVE_PAYROLL_KEYS) {
+    for (const key of [...DECLARATIVE_PAYROLL_KEYS, ...STATE_CIVIL_CONFIG_KEYS]) {
       if (configValue[key] !== undefined) validateDeclarativePayrollConfig(key, configValue[key]);
     }
     const { data: previous, error: readError } = await supabase.from('org_config').select('configuration')

@@ -229,6 +229,7 @@ export interface CourtConfig {
   constitutionalCeilingSubcap?: ConstitutionalCeilingSubcapConfig;
   remunerationModel?: RemunerationModelConfig;
   militaryPayroll?: import('./militaryPayroll').MilitaryPayrollRules;
+  stateCivilPayroll?: import('./stateCivilPayroll').StateCivilPayrollConfig;
   abateTetoRules?: AbateTetoRules;
   abateTetoActivation?: AbateTetoActivation;
   orgSlug?: string;

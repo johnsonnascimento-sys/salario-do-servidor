@@ -171,6 +171,8 @@ export interface PowerConfig {
     previdencia_complementar?: PrevidenciaComplementarPowerConfig;
     career_catalog?: CareerCatalogConfig;
     military_payroll_rules?: import('../../types/militaryPayroll').MilitaryPayrollRules;
+    state_civil_positions?: import('../../types/stateCivilPayroll').StateCivilPositions;
+    state_civil_payroll_rules?: import('../../types/stateCivilPayroll').StateCivilPayrollRules;
     /** Specific external-service reimbursement, enabled only by an organ rule. */
     transport_indemnity?: TransportIndemnityConfig;
     compensatory_leave_rules?: import('../../types/licenca').CompensatoryLeaveRules;
