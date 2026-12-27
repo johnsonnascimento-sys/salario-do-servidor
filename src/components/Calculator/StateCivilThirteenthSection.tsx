@@ -117,7 +117,6 @@ export const StateCivilThirteenthSection: React.FC<StateCivilSectionProps> = ({ 
             {thirteenth && (
                 <MilitaryExtraShell title="Personalizar 13º salário" saved={thirteenth} onApply={next => onChange({ thirteenth: next })} onPersonalizingChange={() => undefined}
                     composition={event?.composition}
-                    compositionNote={thirteenth.part === 'acerto' ? 'As parcelas permanentes aparecem inteiras, antes dos avos. As médias já estão divididas por 12.' : undefined}
                     manualLabel={thirteenth.part === 'antecipacao' ? 'Valor bruto da antecipação no demonstrativo (R$)' : 'Valor bruto do 13º inteiro no demonstrativo (R$)'}
                     rows={event ? [{ label: event.creditLabel, gross: event.gross, net: event.net }] : undefined}
                     summary={thirteenth.part === 'antecipacao' ? <p className={stateCivilTextClass}>Insalubridade, representação e substituição entram só no acerto. Os descontos também.</p> : (
@@ -133,9 +132,14 @@ export const StateCivilThirteenthSection: React.FC<StateCivilSectionProps> = ({ 
                             <AverageFields thirteenth={thirteenth} year={year} set={set} rubrics={averages} received={received} />
                         </div>
                     )}>
-                    {(draft, change) => complementary && draft.part === 'acerto' && (inputs.complementaryPercent ?? 0) > 0 ? (
-                        <CheckField label="Descontar a SP-PREVCOM sobre o 13º" checked={draft.complementaryPension ?? complementary.default}
-                            onChange={checked => change({ complementaryPension: checked === complementary.default ? undefined : checked })} />
+                    {(draft, change) => draft.part === 'acerto' ? (
+                        <div className="space-y-3">
+                            <p className={hintClass}>As parcelas permanentes aparecem inteiras, antes dos avos. As médias já estão divididas por 12.</p>
+                            {complementary && (inputs.complementaryPercent ?? 0) > 0 && (
+                                <CheckField label="Descontar a SP-PREVCOM sobre o 13º" checked={draft.complementaryPension ?? complementary.default}
+                                    onChange={checked => change({ complementaryPension: checked === complementary.default ? undefined : checked })} />
+                            )}
+                        </div>
                     ) : null}
                 </MilitaryExtraShell>
             )}
