@@ -877,7 +877,7 @@ Leia AGENTS.md, PROJECT_RULES.md e src/docs/PLANO_TJSP_2026-12-26.md (seções 9
 | 10a | Concluída | #171 | Busca e comparador. O TJSP só entra no comparador em `beta`; hoje não aparece (testado). Sem migration |
 | 10b | Concluída | #172 | Guia e tabela do TJSP, com valores só em blocos vivos, e ajuda dos cartões. Em `coming_soon`, os exemplos mostram só o aviso. Sem migration |
 | 11a | Concluída | #175 | Regras com ato, dispositivo e vigência em [REGRAS.md](tjsp/revisao/REGRAS.md). 752 totais oficiais recompostos a partir dos PDFs. 21 lacunas da norma, com as leituras possíveis. Só documentação |
-| 11b | Concluída | | 179 cenários, com `recalculo.py`, `resultados.json` e `RECALCULO.md` em `src/docs/tjsp/revisao`. Totais oficiais e exemplos do tutorial fecharam. Sem comparação com o motor |
+| 11b | Concluída | #177 | 179 cenários, com `recalculo.py`, `resultados.json` e `RECALCULO.md` em `src/docs/tjsp/revisao`. Totais oficiais e exemplos do tutorial fecharam. Sem comparação com o motor |
 | 11c | Não iniciada | | |
 | 11d | Não iniciada | | |
 
