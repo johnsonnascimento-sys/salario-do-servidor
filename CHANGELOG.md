@@ -27,7 +27,7 @@
 - **Pendentes:** abono de permanência, auxílio a filho com deficiência e diligências ficam fora da soma, com aviso (T-07, T-17 e A-13, nova).
 - **Conta pronta:** com a ativação ligada em teste, o corte reduz SPPREV, IAMSPE e IRRF uma vez. Ligar exige homologação.
 - **Competências:** 07 a 12/2026.
-- **Migration:** `20261228140000_tjsp_abate_teto_rules.sql`, **não aplicada** em produção, como as quatro das fases 7 e 8. Sem ela, só a estimativa não aparece.
+- **Migration:** `20261228140000_tjsp_abate_teto_rules.sql`, aplicada em produção em 27/12/2026, com autorização.
 - **Não muda:** nenhum resultado da PMESP nem dos outros órgãos. O órgão continua **Em breve**.
 - **Testes:** `tests/tjspAbateTeto.test.ts`, `tests/stateCivilCalculator.test.tsx` e `tests/stateCivilHolerite.test.ts`, em `npm run test:tjsp`.
 
@@ -39,7 +39,7 @@
 - **Comunicados cadastrados:** CG nº 243, 407, 774 e 960/2026 (cumprimento em 02, 04, 08 e 10/2026). Nos outros meses, só o valor informado.
 - **Pendência:** T-19, com aviso.
 - **Competências:** 07 a 12/2026.
-- **Migration:** `20261228130000_tjsp_warrant_notices.sql`, **não aplicada** em produção, como as três da fase 7.
+- **Migration:** `20261228130000_tjsp_warrant_notices.sql`, aplicada em produção em 27/12/2026, com autorização.
 - **Não muda:** nenhum resultado da PMESP nem dos outros órgãos. O órgão continua **Em breve**.
 - **Testes:** `tests/tjspDiligencias.test.ts` e `tests/stateCivilCalculator.test.tsx`, em `npm run test:tjsp`.
 
@@ -50,7 +50,7 @@
 - **Validação:** dias presenciais acima dos trabalhados e dias acima dos do mês são recusados. O painel confere a ordem das faixas de idade.
 - **Pendências:** T-09 e T-20, com aviso.
 - **Competências:** 07 a 12/2026.
-- **Migration:** nenhuma. As da fase 7 seguem **não aplicadas** em produção.
+- **Migration:** nenhuma. As da fase 7 foram aplicadas em produção em 27/12/2026.
 - **Não muda:** nenhum resultado da PMESP nem dos outros órgãos. O órgão continua **Em breve**.
 - **Testes:** `tests/tjspAuxilios.test.ts` e `tests/stateCivilCalculator.test.tsx`, em `npm run test:tjsp`.
 
@@ -63,7 +63,7 @@
 - **Pendências:** T-18 com aviso. T-22, nova, para a base da pensão. A-11 e A-12, novas, para o imposto da verba tributada e a pensão na antecipação.
 - **Módulo comum:** a pensão do mês e o editor da base passam a servir às folhas militar e civil (`stateAlimonyMonth.ts`, `StateAlimonyEditor.tsx`).
 - **Competências:** 07 a 12/2026.
-- **Migration:** `20261228120000_tjsp_leave_cash_alimony_rules.sql`, **não aplicada** em produção. Sem ela, só as verbas em dinheiro e a pensão são recusadas, com mensagem.
+- **Migration:** `20261228120000_tjsp_leave_cash_alimony_rules.sql`, aplicada em produção em 27/12/2026, com autorização.
 - **Não muda:** nenhum resultado da PMESP nem dos outros órgãos. O órgão continua **Em breve**.
 - **Testes:** `tests/tjspEventos.test.ts`, `tests/stateCivilEvents.test.tsx` e `tests/stateCivilHolerite.test.ts`, em `npm run test:tjsp`.
 
@@ -76,7 +76,7 @@
 - **Pendências:** terço sem SPPREV (T-13) e abono fora do 13º e do terço (T-17), com aviso e opção de trocar. A-10, nova, para o INSS sobre o terço de quem está só em comissão.
 - **Avisos dos eventos:** passam a dizer a parcela a que se referem.
 - **Competências:** 07 a 12/2026.
-- **Migration:** `20261228110000_tjsp_vacation_permanence_rules.sql`, **não aplicada** em produção. Sem ela, só o terço e o abono são recusados, com mensagem.
+- **Migration:** `20261228110000_tjsp_vacation_permanence_rules.sql`, aplicada em produção em 27/12/2026, com autorização.
 - **Não muda:** nenhum resultado da PMESP nem dos outros órgãos. O órgão continua **Em breve**.
 - **Testes:** `tests/tjspEventos.test.ts` e `tests/stateCivilEvents.test.tsx`, em `npm run test:tjsp`.
 
@@ -90,7 +90,7 @@
 - **Pendências:** T-21, nova, para a SP-PREVCOM sobre o 13º (Lei nº 14.653/2011, art. 29). A-9 para a média da substituição, sem atualização para dezembro.
 - **Personalizar:** composição por parcela, outras parcelas, SP-PREVCOM e bruto do demonstrativo.
 - **Competências:** antecipação em 07 a 12/2026; acerto em 12/2026 ou no mês da saída.
-- **Migration:** `20261228100000_tjsp_thirteenth_rules.sql`, **não aplicada** em produção. Sem ela, o 13º é recusado com mensagem e o mês continua calculando.
+- **Migration:** `20261228100000_tjsp_thirteenth_rules.sql`, aplicada em produção em 27/12/2026, com autorização.
 - **Não muda:** nenhum resultado da PMESP nem dos outros órgãos. O órgão continua **Em breve**.
 - **Testes:** `tests/tjspEventos.test.ts` e `tests/stateCivilEvents.test.tsx`, em `npm run test:tjsp`.
 
