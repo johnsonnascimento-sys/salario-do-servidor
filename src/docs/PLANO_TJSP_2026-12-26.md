@@ -1045,7 +1045,7 @@ Leia AGENTS.md, PROJECT_RULES.md e src/docs/PLANO_TJSP_2026-12-26.md (seções 9
 | 11b | Concluída | #177 | 179 cenários, com `recalculo.py`, `resultados.json` e `RECALCULO.md` em `src/docs/tjsp/revisao`. Totais oficiais e exemplos do tutorial fecharam. Sem comparação com o motor |
 | 11c | Concluída | #179 | 177 cenários comparados: batem ou têm a diferença explicada em [DIVERGENCIAS.md](tjsp/revisao/DIVERGENCIAS.md). 21 causas, 5 delas erro do motor e uma em parte dos casos, para a 11d. 3 erros do recálculo corrigidos. Produção igual ao repositório. Motor sem alteração |
 | 11d | Concluída | #181 | 9 causas corrigidas e avisos nas demais. 26 casos com líquido novo; os outros, iguais em centavos. T-23 a T-31 novas. Migration `20261229100000` aplicada em produção |
-| 11e | Não iniciada | | |
+| 11e | Concluída | #183 | 54 atos e 102 vínculos: 53 Implementados, 40 A conferir e 9 que Requerem atualização. Relatório e quadro do beta em [REVISAO_INDEPENDENTE.md](tjsp/REVISAO_INDEPENDENTE.md). Falta um holerite real. T-32 nova. Migration `20261229110000` ainda não aplicada em produção |
 
 **Migrations do TJSP em produção.** Aplicadas em 27/12/2026, com autorização do usuário. O nome é o mesmo do arquivo, mas a versão registrada em produção é outra. O órgão segue em `coming_soon`.
 
