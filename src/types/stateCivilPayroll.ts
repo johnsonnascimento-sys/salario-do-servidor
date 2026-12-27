@@ -34,6 +34,8 @@ export interface StateCivilPosition {
     weekly_hours: number;
     /** Nulo quando a lei consultada não descreve a escolaridade do cargo. */
     required_education: StateCivilEducation | null;
+    /** Escolaridade de quem ingressou antes da exigência atual, que vale desde `replaced_on` (AAAA-MM-DD). */
+    prior_requirement?: { education: StateCivilEducation; replaced_on: string; source: string };
     retej_percent?: number;
     workplaces: Partial<Record<StateCivilWorkplaceId, StateCivilWorkplace>>;
 }
@@ -192,6 +194,8 @@ export interface StateCivilPayrollInput {
     /** `id` de `gratifications.items`, ou `representacao`. */
     gratifications?: string[];
     hazardPay?: StateCivilHazardInput;
+    /** Ingressou no cargo efetivo antes da exigência atual de escolaridade (`prior_requirement`). */
+    joinedBeforeRequirement?: boolean;
     /** Décimos já incorporados, em reais por mês. */
     incorporatedAmount?: number;
     /** Parte dos décimos que é de Gratificação Judiciária: não abate da diferença do salário base. */
@@ -294,6 +298,8 @@ export interface StateCivilInputs {
     beneficiaryAges?: (number | null)[];
     aggregateAges?: (number | null)[];
     qualification?: StateCivilQualificationInput;
+    /** Só nos cargos com `prior_requirement`. Ausente enquanto a pessoa não responde. */
+    joinedBeforeRequirement?: boolean;
     serviceTime?: {
         mode: 'periods' | 'admission';
         periods?: number | null;

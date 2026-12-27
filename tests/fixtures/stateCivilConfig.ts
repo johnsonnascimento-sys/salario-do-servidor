@@ -23,10 +23,11 @@ const REVISION = '20261229100000_tjsp_revisao_corrections';
 
 function applyRevision(power: Record<string, any>, sql: string) {
     const block = (tag: string) => JSON.parse(sql.match(new RegExp(`\\$${tag}\\$([\\s\\S]*?)\\$${tag}\\$`))![1]);
-    const { required_education: education } = block('tjsp_positions');
-    for (const { positions } of power.state_civil_positions.versions) for (const { id, from, to } of education) {
-        const position = positions.find((item: any) => item.id === id);
-        if (position?.required_education === from) position.required_education = to;
+    const { required_education: education, position_fields: fields } = block('tjsp_positions');
+    for (const { positions } of power.state_civil_positions.versions) for (const position of positions) {
+        const fix = education.find((item: any) => item.id === position.id);
+        if (fix && position.required_education === fix.from) position.required_education = fix.to;
+        else Object.assign(position, { ...fields[position.id], ...position });
     }
     const { corrections, leave_cash_optional_rubrics: optional, ...additions } = block('tjsp_rules');
     const rules = power.state_civil_payroll_rules;

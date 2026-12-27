@@ -21,6 +21,10 @@ export const stateCivilTitlePositions = (config: CourtConfig, competence: string
     [inputs, ...(inputs.situation === 'efetivo_em_comissao' && inputs.commission ? [inputs.commission] : [])]
         .map(item => stateCivilPositionOf(config, competence, item)).filter((item): item is StateCivilPosition => Boolean(item));
 
+/** Exigência de escolaridade anterior do cargo efetivo: a tela pergunta se a pessoa entrou antes da mudança. */
+export const priorRequirementOf = (config: CourtConfig, competence: string, inputs: StateCivilInputs) =>
+    inputs.situation === 'so_comissao' ? undefined : stateCivilPositionOf(config, competence, inputs)?.prior_requirement;
+
 /** Gratificações que a tela oferece para o cargo e a lotação em exercício. */
 export function stateCivilGratificationOptions(config: CourtConfig, competence: string, inputs: StateCivilInputs) {
     const exercise = stateCivilExercise(inputs);
@@ -48,7 +52,9 @@ export function dropIncompatibleAddons(config: CourtConfig, competence: string, 
     const removed: string[] = [];
 
     const { qualification } = next;
-    if (qualification && !stateCivilTitlePositions(config, competence, next).every(item => isTitleAboveRequirement(qualification.title, item))) {
+    if (next.joinedBeforeRequirement !== undefined && !priorRequirementOf(config, competence, next)) delete next.joinedBeforeRequirement;
+    if (qualification && !stateCivilTitlePositions(config, competence, next)
+        .every(item => isTitleAboveRequirement(qualification.title, item, next.joinedBeforeRequirement))) {
         delete next.qualification;
         removed.push('título do AQ');
     }
@@ -131,7 +137,7 @@ export function toEngineAddons(inputs: StateCivilInputs): Partial<StateCivilPayr
             ? { admissionDate: serviceTime.admissionDate, interruptionDays: serviceTime.interruptionDays ?? 0, ...option } : undefined
         : typeof serviceTime?.periods === 'number' ? { periods: serviceTime.periods, ...option } : undefined;
     return {
-        ...(qualification && { qualification }),
+        ...(qualification && { qualification, ...(inputs.joinedBeforeRequirement !== undefined && { joinedBeforeRequirement: inputs.joinedBeforeRequirement }) }),
         ...(time && { serviceTime: time }),
         ...(gratifications?.length && { gratifications }),
         ...(hazardPay && { hazardPay }),

@@ -4,6 +4,8 @@
 -- V-20: insalubridade entra na SPPREV de quem optou pela base ampliada (LC nº 1.012/2007, art. 8º, § 2º; Comunicado SGP nº 87/2025).
 -- V-02: rubrica própria para a designação em substituição ou em cargo vago (011.001 e 011.002), que entra nos quinquênios e na
 --       sexta-parte (tutorial da SGP sobre a folha). A substituição eventual fica como estava, sem esses códigos.
+-- V-09: Oficial de Justiça que entrou antes da exigência de curso superior (LC nº 1.273/2015, arts. 1º e 4º e disposição transitória):
+--       a exigência anterior fica no cargo, e a tela pergunta. A lei entrou em vigor três anos após a publicação, em 18/09/2018.
 -- Troca só o valor antigo e só acrescenta o que falta: se o banco tiver outro valor, ele fica. O órgão continua coming_soon. Reaplicar não muda nada.
 
 BEGIN;
@@ -14,8 +16,9 @@ SET config_value = jsonb_set(cfg.config_value, '{versions}', (
     SELECT jsonb_agg(CASE
       WHEN fix.value IS NOT NULL AND position.item->>'required_education' = fix.value->>'from'
         THEN jsonb_set(position.item, '{required_education}', fix.value->'to')
-      ELSE position.item END ORDER BY position.ord)
+      ELSE COALESCE(added.fields, '{}'::jsonb) || position.item END ORDER BY position.ord)
     FROM jsonb_array_elements(version.item->'positions') WITH ORDINALITY AS position(item, ord)
+    LEFT JOIN LATERAL (SELECT patch.value->'position_fields'->(position.item->>'id') AS fields) AS added ON true
     LEFT JOIN jsonb_array_elements(patch.value->'required_education') AS fix(value) ON fix.value->>'id' = position.item->>'id'
   )) ORDER BY version.ord)
   FROM jsonb_array_elements(cfg.config_value->'versions') WITH ORDINALITY AS version(item, ord)))
@@ -23,7 +26,16 @@ FROM (SELECT $tjsp_positions${
   "required_education": [
     {"id": "auxiliar_de_gabinete_judiciario", "from": "superior", "to": "medio"},
     {"id": "oficial_de_gabinete_judiciario", "from": "superior", "to": "medio"}
-  ]
+  ],
+  "position_fields": {
+    "oficial_de_justica": {
+      "prior_requirement": {
+        "education": "medio",
+        "replaced_on": "2018-09-18",
+        "source": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2015/lei.complementar-1273-17.09.2015.html"
+      }
+    }
+  }
 }$tjsp_positions$::jsonb AS value) AS patch
 WHERE cfg.power_name = 'JUDICIARIO_SP' AND cfg.config_key = 'state_civil_positions' AND cfg.valid_to IS NULL;
 

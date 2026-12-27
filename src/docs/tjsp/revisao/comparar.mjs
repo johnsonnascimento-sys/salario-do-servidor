@@ -114,7 +114,7 @@ const CAMPOS = {
     'servidor.quinquenios': 'serviceTime.periods',
     'servidor.sexta_parte': 'sem campo: o motor a deduz dos quinquênios. O comparador confere que os dois concordam',
     'servidor.titulo': 'qualification.title, com os padrões do cadastro. Com substituição no mês, o motor exige que a pessoa diga se o AQ incide sobre ela: resposta sim, com o não em `variantes`',
-    'servidor.ingresso_com_nivel_superior': 'fora do motor: não há campo',
+    'servidor.ingresso_com_nivel_superior': 'joinedBeforeRequirement: falso no cenário vira verdadeiro no motor. Campo novo da 11d',
     'servidor.decimos': 'incorporatedAmount. O motor só aceita o valor do contracheque, e não a quantidade: usa o valor da rubrica Décimos de resultados.json. A rubrica em si não é testada; os efeitos dela, sim',
     'servidor.base_ampliada': 'pension.includeOptionalParcels',
     'servidor.sp_prevcom': 'pension.complementaryPercent',
@@ -238,7 +238,7 @@ function traduzir(cenario, { idDoCargo, corte, decimosDe, insalubridadeDe }) {
             variantes.push({ nome: 'AQ não incide sobre a substituição', entrada: { qualification: { title: NIVEIS[s.titulo], parcels: { [rubrica]: false } } } });
         }
     }
-    if ('ingresso_com_nivel_superior' in s) fora.push('servidor.ingresso_com_nivel_superior: não há campo');
+    if ('ingresso_com_nivel_superior' in s) entrada.joinedBeforeRequirement = !s.ingresso_com_nivel_superior;
 
     const gratificacoes = ['gdac', 'pesquisador', 'estenotipista', 'representacao'].filter(id => g[id]);
     if (gratificacoes.length) entrada.gratifications = gratificacoes;

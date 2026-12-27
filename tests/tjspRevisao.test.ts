@@ -184,3 +184,17 @@ test('V-15: o AQ sobre a substituição usa o grau inicial, como na nomeação',
     const nivel = (await payroll({ step: 'A', substitutions: [{ ...mesInteiro, step: '2', designated: true }], qualification })).memory;
     assert.ok(parcel(nivel, 'aq_nao_incorporado')!.percentBase! < parcel(nivel, 'designacao')!.amount);
 });
+
+test('V-09: o Oficial de Justiça que entrou antes da exigência de curso superior recebe AQ de graduação, com aviso', async () => {
+    const oficial = { positionId: 'oficial_de_justica', qualification: { title: 'graduacao' as const } };
+    for (const joinedBeforeRequirement of [undefined, false]) {
+        await assert.rejects(payroll({ ...oficial, joinedBeforeRequirement }), /já exige curso superior/);
+    }
+    const { memory } = await payroll({ ...oficial, joinedBeforeRequirement: true });
+    assert.equal(cents(parcel(memory, 'aq_permanente')!.amount), Math.round(cents(parcel(memory, 'aq_permanente')!.percentBase!) * 0.075));
+    assert.match(pendency(memory, 'aq_graduacao_anterior')!.message, /antes da exigência de curso superior/);
+    // A resposta não vale para outro cargo, e na comissão que exige curso superior a graduação não conta.
+    await assert.rejects(payroll({ positionId: 'assistente_social_judiciario', qualification: oficial.qualification, joinedBeforeRequirement: true }), /curso superior/);
+    await assert.rejects(payroll({ ...oficial, joinedBeforeRequirement: true, situation: 'efetivo_em_comissao',
+        commission: { positionId: 'assistente_juridico', workplace: 'geral', step: '1' } }), /curso superior/);
+});

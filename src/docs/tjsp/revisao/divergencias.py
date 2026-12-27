@@ -49,7 +49,6 @@ CAUSAS = [
     ("V-05", "RETEJ do Oficial em comissão descontada da diferença", {}, {"retej"}),
     ("V-06", "Representação incorporada sem campo próprio", {}, {"representacao_incorporada"}),
     ("V-07", "Acréscimo de 50% do auxílio-saúde", {"L-18.saude": "b"}, set()),
-    ("V-09", "Oficial de Justiça anterior à exigência de curso superior sem AQ de graduação", {"L-04.oj": "b"}, set()),
     ("V-10", "Antecipação do 13º de 50% sem proporção", {"L-14.antecipacao_avos": "b"}, set()),
     ("V-11", "Excedente de gabinete não incorporado", {"L-08.gabinete": "b"}, {"gabinete"}),
     ("V-14", "RETEJ e adicional da tabela na base do AQ", {"L-01": "a2"}, set()),
