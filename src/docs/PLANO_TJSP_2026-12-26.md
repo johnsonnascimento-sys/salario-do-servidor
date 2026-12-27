@@ -762,7 +762,7 @@ Leia AGENTS.md, PROJECT_RULES.md, src/docs/PLANO_TJSP_2026-12-26.md e src/docs/t
 | 0 | Concluída | #150 | |
 | 1a | Concluída | #151 | Fontes e tabelas: 702 e 50 totais sem diferença. Achados em [FONTES_NORMATIVAS.md](tjsp/FONTES_NORMATIVAS.md), seção 5 |
 | 1b | Concluída | #152 | Matriz de 31 rubricas. Antes da fase 6, decidir o AQ sobre GDAC e outras ([PENDENCIAS_HOMOLOGACAO.md](tjsp/PENDENCIAS_HOMOLOGACAO.md), seção 2) |
-| 2a | Em revisão | | Cadastro com o órgão em `coming_soon` e 32 fichas com 38 vínculos *A conferir*. Migrations não aplicadas em produção |
+| 2a | Em revisão | #153 | Cadastro com o órgão em `coming_soon` e 32 fichas com 38 vínculos *A conferir*. Migrations não aplicadas em produção |
 | 2b | Não iniciada | | Começa depois do merge da 2a |
 | 3a, 3b | Não iniciada | | |
 | 4a, 4b | Não iniciada | | |
