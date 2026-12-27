@@ -1,3 +1,15 @@
+## TJSP: diligências do Oficial de Justiça (fase 8, entrega 8b) — 27/12/2026
+
+- **Quadro próprio:** valor recebido, ou cotas da justiça gratuita, antecipação e mandados pagos (NSCGJ, Tomo I, arts. 1.040, 1.045 e 1.046; Comunicado CG nº 385/2026).
+- **Mandado pago:** 3 UFESPs com deslocamento e 1 sem, 95% ao Oficial. A data do depósito da guia define a UFESP.
+- **Fora da folha:** não muda líquido, SPPREV, IAMSPE nem IRRF.
+- **Comunicados cadastrados:** CG nº 243, 407, 774 e 960/2026 (cumprimento em 02, 04, 08 e 10/2026). Nos outros meses, só o valor informado.
+- **Pendência:** T-19, com aviso.
+- **Competências:** 07 a 12/2026.
+- **Migration:** `20261228130000_tjsp_warrant_notices.sql`, **não aplicada** em produção, como as três da fase 7.
+- **Não muda:** nenhum resultado da PMESP nem dos outros órgãos. O órgão continua **Em breve**.
+- **Testes:** `tests/tjspDiligencias.test.ts` e `tests/stateCivilCalculator.test.tsx`, em `npm run test:tjsp`.
+
 ## TJSP: auxílios (fase 8, entrega 8a) — 27/12/2026
 
 - **Auxílios:** alimentação por dia trabalhado, transporte por dia presencial, saúde pela idade, creche-escola e filho com deficiência por filho (Regulamento Interno, arts. 118 a 127; Portarias TJSP nº 10.823, 10.841, 10.854 e 10.855/2026). Todos os valores vêm da configuração.

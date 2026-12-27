@@ -17,7 +17,7 @@ const TEXTS: Partial<Record<number, Pick<CalculatorSection, 'description'> & Par
     },
     [STATE_CIVIL_STEP.pension]: { description: 'Responda sobre a previdência e o IAMSPE. As duas respostas mudam o líquido. O abono de permanência também entra aqui.' },
     [STATE_CIVIL_STEP.incomeTax]: { description: 'Informe quantos dependentes são considerados para o Imposto de Renda. O resumo mostra a dedução e o redutor.' },
-    [STATE_CIVIL_STEP.credits]: { description: 'Substituição de cargo em comissão, 13º, terço de férias e outros créditos.', hint: 'Substituição, 13º e férias' },
+    [STATE_CIVIL_STEP.credits]: { description: 'Substituição de cargo em comissão, 13º, terço de férias e, para o Oficial de Justiça, diligências.', hint: 'Substituição, 13º e férias' },
     [STATE_CIVIL_STEP.discounts]: { description: 'Pensão alimentícia, consignações e faltas.' },
 };
 
@@ -49,6 +49,7 @@ export const STATE_CIVIL_HASH_STEP_MAP: Record<string, number> = {
     '#abono-permanencia': STATE_CIVIL_STEP.pension,
     '#dependentes-ir': STATE_CIVIL_STEP.incomeTax,
     '#substituicao': STATE_CIVIL_STEP.credits,
+    '#diligencias': STATE_CIVIL_STEP.credits,
     '#decimo-terceiro': STATE_CIVIL_STEP.credits,
     '#ferias': STATE_CIVIL_STEP.credits,
     '#observacoes': STATE_CIVIL_STEP.notes,
@@ -72,6 +73,7 @@ export const STATE_CIVIL_ANSWER_TARGET: Record<StateCivilAnswerId, { step: numbe
     abono: { step: STATE_CIVIL_STEP.pension, elementId: 'abono-permanencia' },
     pecunia: { step: STATE_CIVIL_STEP.specialCompensation, elementId: 'licenca-premio' },
     pensao: { step: STATE_CIVIL_STEP.discounts, elementId: 'pensao-alimenticia' },
+    diligencias: { step: STATE_CIVIL_STEP.credits, elementId: 'diligencias' },
     auxilios: { step: STATE_CIVIL_STEP.benefits, elementId: 'auxilios' },
 };
 
@@ -100,6 +102,7 @@ export function buildStateCivilSearchIndex(config: CourtConfig): SearchEntry[] {
         searchElement(STATE_CIVIL_STEP.pension, 'abono-permanencia', 'Abono de permanência', ['aposentadoria', 'abono']),
         searchElement(STATE_CIVIL_STEP.incomeTax, 'dependentes-ir', 'Dependentes para IR', ['dependentes', 'dedução por dependente', 'IRRF']),
         searchElement(STATE_CIVIL_STEP.credits, 'substituicao', 'Substituição', ['substituto', 'cargo vago', 'diferença por dia']),
+        searchElement(STATE_CIVIL_STEP.credits, 'diligencias', 'Diligências do Oficial de Justiça', ['mandados', 'ressarcimento', 'GRD', 'UFESP', 'cotas']),
         searchElement(STATE_CIVIL_STEP.credits, 'decimo-terceiro', '13º salário', ['gratificação natalina', 'antecipação', 'décimo terceiro', 'avos']),
         searchElement(STATE_CIVIL_STEP.credits, 'ferias', 'Terço de férias', ['1/3 de férias', 'terço constitucional', 'períodos de férias']),
         searchElement(STATE_CIVIL_STEP.specialCompensation, 'licenca-premio', 'Licença-prêmio e férias em dinheiro', ['pecúnia', 'conversão em pecúnia', 'indenização de férias']),

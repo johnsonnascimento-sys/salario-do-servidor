@@ -23,6 +23,7 @@ import {
     stateCivilStepBadges,
 } from './stateCivilSections';
 import { StateCivilStepFields } from './StateCivilStepFields';
+import { StateCivilWarrantResult } from './StateCivilWarrantResult';
 import { NO_DAILIES, StatePayrollShell, type StatePayrollCalculatorProps, type StatePayrollStepView } from './StatePayrollShell';
 import { styles } from './styles';
 
@@ -126,6 +127,7 @@ export const StateCivilCalculator: React.FC<StatePayrollCalculatorProps> = (prop
                         onExportPDF={actions.onExportPDF} onExportExcel={actions.onExportExcel} onSavePayslip={actions.onSavePayslip}
                         canSaveOrExport={actions.canSaveOrExport} savingPayslip={actions.savingPayslip}
                     />
+                    {memory?.warrants && <StateCivilWarrantResult warrants={memory.warrants} memory={memory} />}
                     {memory && memory.pendencies.some(item => !item.affectsNet) && (
                         <div className={styles.formSection}>
                             <h3 className="text-body font-bold text-brand-ink dark:text-white">Outros avisos</h3>

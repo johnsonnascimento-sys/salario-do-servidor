@@ -19,6 +19,8 @@
       "src/components/Calculator/StateCivilLeaveCashSection.tsx",
       "src/components/Calculator/StateCivilAlimonySection.tsx",
       "src/components/Calculator/StateCivilBenefitsSection.tsx",
+      "src/components/Calculator/StateCivilWarrantSection.tsx",
+      "src/components/Calculator/StateCivilWarrantResult.tsx",
       "src/components/Calculator/alimony/StateAlimonyEditor.tsx",
       "src/components/Calculator/StateCivilEventResult.tsx",
       "src/components/Calculator/StateCivilPensionSection.tsx",
@@ -42,6 +44,7 @@
       "src/services/agency/engine/modules/stateCivilVacation.ts",
       "src/services/agency/engine/modules/stateCivilPermanence.ts",
       "src/services/agency/engine/modules/stateCivilBenefits.ts",
+      "src/services/agency/engine/modules/stateCivilWarrantReimbursement.ts",
       "src/services/agency/engine/modules/stateCivilLeaveCash.ts",
       "src/services/agency/engine/modules/stateCivilAlimony.ts",
       "src/services/agency/engine/modules/stateAlimony.ts",
@@ -74,7 +77,8 @@
       "supabase/migrations/20261227102000_tjsp_state_civil_payroll_rules.sql",
       "supabase/migrations/20261228100000_tjsp_thirteenth_rules.sql",
       "supabase/migrations/20261228110000_tjsp_vacation_permanence_rules.sql",
-      "supabase/migrations/20261228120000_tjsp_leave_cash_alimony_rules.sql"
+      "supabase/migrations/20261228120000_tjsp_leave_cash_alimony_rules.sql",
+      "supabase/migrations/20261228130000_tjsp_warrant_notices.sql"
     ]
   },
   "state": [
@@ -114,6 +118,7 @@
     "tests/tjspSubstituicao.test.ts",
     "tests/tjspEventos.test.ts",
     "tests/tjspAuxilios.test.ts",
+    "tests/tjspDiligencias.test.ts",
     "scripts/test-tjsp-folha-basica.mjs",
     "scripts/test-tjsp-config.mjs",
     "tests/stateCivilCalculator.test.tsx",

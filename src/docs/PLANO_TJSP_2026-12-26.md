@@ -776,7 +776,8 @@ Leia AGENTS.md, PROJECT_RULES.md, src/docs/PLANO_TJSP_2026-12-26.md e src/docs/t
 | 7a | Concluída | #165 | 13º: antecipação, avos, médias e acerto, com bases e imposto próprios. Nova pendência T-21 (SP-PREVCOM sobre o 13º). Migration `20261228100000` ainda **não aplicada** em produção |
 | 7b | Concluída | #166 | Terço inteiro ou proporcional, em até três períodos, e abono com restrição por cargo. INSS sobre o terço sem ato (A-10). Migration `20261228110000` ainda **não aplicada** em produção |
 | 7c | Concluída | #167 | Licença-prêmio e férias em dinheiro, e pensão no mês, no 13º e nas férias. Nova pendência T-22 (base da pensão). Migration `20261228120000` ainda **não aplicada** em produção |
-| 8a, 8b | Não iniciada | | |
+| 8a | Concluída | #168 | Auxílios do mês como créditos isentos. Sem migration |
+| 8b | Em revisão | | Diligências do Oficial de Justiça em quadro fora do líquido, com os comunicados de 02, 04, 08 e 10/2026. Migration `20261228130000` ainda **não aplicada** em produção |
 | 9 | Não iniciada | | |
 | 10a, 10b | Não iniciada | | |
 | 11 | Não iniciada | | |

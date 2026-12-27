@@ -114,7 +114,13 @@ export interface StateCivilPayrollRules {
     alimony?: StateCivilVersioned<{ included_default: Record<string, boolean> }> & { label: string; pending_id?: string };
     warrant_reimbursement: StateCivilVersioned<{
         displacement_units: number; no_displacement_units: number; officer_share: number;
-    }> & { pending_id: string; eligible_position_ids: string[] };
+    }> & {
+        pending_id: string; eligible_position_ids: string[];
+        /** Ausentes no cadastro anterior ao quadro: só o valor informado é aceito. */
+        label?: string;
+        /** Comunicado de cada mês de cumprimento (AAAA-MM): valor da cota e da antecipação. */
+        notices?: { month: string; quota_value: number; advance_amount: number; source: string }[];
+    };
 }
 
 export interface StateCivilPayrollConfig {
@@ -222,6 +228,37 @@ export interface StateCivilPayrollInput {
     leaveCash?: StateCivilLeaveCashInputs;
     alimony?: StateAlimonyInput;
     benefits?: StateCivilBenefitsInput;
+    warrants?: StateCivilWarrantInput;
+}
+
+/** Guia de recolhimento: a data do depósito define a UFESP. */
+export interface StateCivilWarrantDeposit {
+    id: number;
+    /** AAAA-MM-DD. */
+    date: string;
+    withDisplacement?: number;
+    withoutDisplacement?: number;
+}
+
+/** Diligências do Oficial de Justiça, fora da folha. */
+export interface StateCivilWarrantInput {
+    /** Mês de cumprimento dos mandados (AAAA-MM). */
+    month?: string;
+    /** Valor recebido. Prevalece sobre as quantidades. */
+    informedAmount?: number;
+    /** Cotas dos mandados da justiça gratuita. */
+    freeQuotas?: number;
+    /** Recebeu a antecipação do mês. */
+    includesAdvance?: boolean;
+    deposits?: StateCivilWarrantDeposit[];
+}
+
+/** Quadro do ressarcimento: não entra no líquido, nas bases nem nos descontos. */
+export interface StateCivilWarrantMemory {
+    label: string;
+    month?: string;
+    lines: { label: string; detail: string; amount: number; source: string }[];
+    total: number;
 }
 
 /** Auxílios do mês. O que não for informado não entra. */
@@ -305,6 +342,8 @@ export interface StateCivilInputs {
     alimony?: StateAlimonyInput;
     /** `healthAge` nulo: auxílio-saúde marcado, com a idade em branco. */
     benefits?: Omit<StateCivilBenefitsInput, 'healthAge'> & { healthAge?: number | null };
+    /** Ausente para quem não recebe diligências. */
+    warrants?: StateCivilWarrantInput;
 }
 
 /** Parcela do mês com a natureza e as bases em que entra, copiadas da configuração. */
@@ -388,6 +427,7 @@ export interface StateCivilPayrollMemory {
     /** Eventos pagos nesta folha, fora do bruto, das bases e dos descontos do mês. */
     events?: StateCivilEventMemory[];
     alimony?: StateCivilAlimonyMemory;
+    warrants?: StateCivilWarrantMemory;
     pendencies: StateCivilPendency[];
     qualification?: {
         title: StateCivilTitle;

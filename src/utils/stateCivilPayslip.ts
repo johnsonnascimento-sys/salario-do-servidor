@@ -141,6 +141,15 @@ function alimonyItems({ alimony }: StateCivilPayrollMemory): StateCivilMemoryIte
     ];
 }
 
+/** Quadro das diligências, marcado como fora do líquido. */
+function warrantItems({ warrants }: StateCivilPayrollMemory): StateCivilMemoryItem[] {
+    if (!warrants) return [];
+    return [
+        ...warrants.lines.map(line => ({ label: `${warrants.label}: ${line.label}`, text: `${line.detail} = ${formatCurrency(line.amount)}.`, source: line.source || undefined })),
+        { label: warrants.label, text: `Total ${formatCurrency(warrants.total)}. Fora do líquido da folha.` },
+    ];
+}
+
 /** Memória em texto, na ordem da conta: parcelas, bases, descontos e deduções do IRRF. */
 export function buildStateCivilMemoryItems(memory: StateCivilPayrollMemory): StateCivilMemoryItem[] {
     const { parcels, bases, discounts, incomeTaxDeductions: deductions, situation } = memory;
@@ -170,6 +179,7 @@ export function buildStateCivilMemoryItems(memory: StateCivilPayrollMemory): Sta
                 : `Deduções legais: ${legal.filter(([, value]) => value > 0).map(([label, value]) => `${label} ${formatCurrency(value)}`).join(' + ') || 'nenhuma'}.`,
         },
         ...alimonyItems(memory),
+        ...warrantItems(memory),
         ...(memory.events ?? []).flatMap(event => [
             ...stateCivilEventItems(event, situation === 'so_comissao'),
             ...event.discounts.map(item => ({ label: item.label, text: stateCivilDiscountText(item), source: item.source || undefined })),

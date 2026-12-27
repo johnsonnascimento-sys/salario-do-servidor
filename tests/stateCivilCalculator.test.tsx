@@ -345,11 +345,30 @@ test('auxílios entram no líquido pela tela, e presencial maior que trabalhado 
     });
 });
 
+test('diligências aparecem em quadro próprio e não mudam o líquido; trocar de cargo as retira', async () => {
+    await mount(async ({ content, goTo, change, check, sidebar }) => {
+        await act(async () => patch({ stateCivil: { ...ESCREVENTE, positionId: 'oficial_de_justica', limitedToRgpsCeiling: true, age: 30 } }));
+        await goTo(STATE_CIVIL_STEP.credits);
+        const before = sidebar();
+        await check('Simular diligências');
+        await change('Mês de cumprimento', '2026-11');
+        assert.match(textOf(content()), /Sem comunicado deste mês/);
+        await change('Mês de cumprimento', '2026-10');
+        await change('Cotas da justiça gratuita', '100');
+        assert.match(textOf(content()), money('9.783,00'));
+        assert.match(textOf(content()), /Fora do líquido do holerite/);
+        assert.equal(sidebar(), before);
+        await act(async () => patch({ stateCivil: { ...ESCREVENTE, limitedToRgpsCeiling: true, age: 30 } }));
+        assert.doesNotMatch(textOf(content()), /Simular diligências/);
+        assert.match(textOf(content()), /Só o Oficial de Justiça/);
+    });
+});
+
 test('todo campo tem rótulo e a busca leva a um cartão que existe', async () => {
     await mount(async ({ tree, content, goTo }) => {
         await act(async () => patch({ stateCivil: { ...ESCREVENTE, positionId: 'oficial_de_justica', limitedToRgpsCeiling: true, beneficiaryAges: [null], aggregateAges: [70],
             qualification: { title: 'especializacao' }, serviceTime: { mode: 'admission' }, gratifications: ['pesquisador'], hazardPay: { degree: 'medio' },
-            benefits: { healthAge: null }, substitutions: [{ id: 1, positionId: '', workplace: 'geral', step: '', period: { modo: 'dias' } },
+            benefits: { healthAge: null }, warrants: { month: '2026-10', deposits: [{ id: 1, date: '' }] }, substitutions: [{ id: 1, positionId: '', workplace: 'geral', step: '', period: { modo: 'dias' } },
                 { id: 2, positionId: 'diretor', workplace: 'geral', step: '1', period: { modo: 'datas', intervalos: [{ dataInicio: '', dataFim: '' }] } }] } }));
         for (let step = 0; step < STATE_CIVIL_STEP.result; step += 1) {
             await goTo(step);
