@@ -202,7 +202,8 @@ LEITURAS = {
     "L-09.abono_bases": {"a": "Abono não entra nas bases do 13º, terço, licença-prêmio e férias em dinheiro", "b": "Entra (PUIL 033)"},
     "L-09.abono13": {"a": "Há abono sobre a contribuição do 13º", "b": "Não há"},
     "L-09.dinheiro": {"a": "Licença-prêmio e férias em dinheiro sobre a remuneração inteira", "b": "Só parcelas permanentes"},
-    "L-10.base": {"a": "SP-PREVCOM sobre toda a remuneração do mês", "b": "Só sobre parcelas permanentes"},
+    # Lei 14.653, art. 29, §2º, item 2: vencimento e vantagens permanentes; as não incorporáveis, só por opção expressa
+    "L-10.base": {"b": "SP-PREVCOM só sobre parcelas permanentes", "a": "Sobre toda a remuneração do mês, por opção expressa do servidor"},
     "L-10.decimo": {"a": "SP-PREVCOM incide sobre o 13º", "b": "Não incide"},
     "L-11": {"a": "IAMSPE pela letra: incide em saúde, creche, abono, licença-prêmio e férias em dinheiro", "b": "Não incide nessas verbas"},
     "L-12.auxilios": {"a": "IRRF: auxílios em dinheiro isentos", "b": "Auxílios tributados"},
