@@ -27,7 +27,6 @@ export const STATE_CIVIL_SECTIONS: readonly CalculatorSection[] = CALCULATOR_SEC
 
 /** Verbas que esta versão ainda não calcula, por etapa. A tela avisa que elas ficam fora do líquido. */
 export const STATE_CIVIL_UPCOMING: Partial<Record<number, readonly string[]>> = {
-    [STATE_CIVIL_STEP.benefits]: ['auxílio-alimentação', 'auxílio-transporte', 'auxílio-saúde', 'auxílio creche-escola'],
     [STATE_CIVIL_STEP.credits]: ['créditos avulsos'],
     [STATE_CIVIL_STEP.discounts]: ['consignações', 'faltas', 'descontos avulsos'],
 };
@@ -37,6 +36,7 @@ export const STATE_CIVIL_HASH_STEP_MAP: Record<string, number> = {
     '#dados-principais': STATE_CIVIL_STEP.basic,
     '#cargo-em-comissao': STATE_CIVIL_STEP.basic,
     '#adicional-qualificacao': STATE_CIVIL_STEP.qualification,
+    '#auxilios': STATE_CIVIL_STEP.benefits,
     '#tempo-servico': STATE_CIVIL_STEP.personalAdvantages,
     '#decimos': STATE_CIVIL_STEP.personalAdvantages,
     '#retej': STATE_CIVIL_STEP.specialCompensation,
@@ -72,6 +72,7 @@ export const STATE_CIVIL_ANSWER_TARGET: Record<StateCivilAnswerId, { step: numbe
     abono: { step: STATE_CIVIL_STEP.pension, elementId: 'abono-permanencia' },
     pecunia: { step: STATE_CIVIL_STEP.specialCompensation, elementId: 'licenca-premio' },
     pensao: { step: STATE_CIVIL_STEP.discounts, elementId: 'pensao-alimenticia' },
+    auxilios: { step: STATE_CIVIL_STEP.benefits, elementId: 'auxilios' },
 };
 
 /** Índice da busca do cabeçalho: etapas e cartões que já recebem dados. */
@@ -86,6 +87,8 @@ export function buildStateCivilSearchIndex(config: CourtConfig): SearchEntry[] {
         searchElement(STATE_CIVIL_STEP.basic, 'dados-principais', 'Cargo, lotação e grau',
             ['situação', 'cargo em comissão', 'opção pelo cargo efetivo', 'gabinete', 'nível', 'padrão', 'Gratificação Judiciária', ...new Set(positions.map(position => position.label))]),
         searchElement(STATE_CIVIL_STEP.qualification, 'adicional-qualificacao', 'Adicional de Qualificação', ['AQ', 'título', 'graduação', 'especialização', 'mestrado', 'doutorado']),
+        searchElement(STATE_CIVIL_STEP.benefits, 'auxilios', 'Auxílios',
+            ['auxílio-alimentação', 'vale-refeição', 'auxílio-transporte', 'auxílio-saúde', 'auxílio creche-escola', 'filho com deficiência']),
         searchElement(STATE_CIVIL_STEP.personalAdvantages, 'tempo-servico', 'Quinquênios e sexta-parte', ['ATS', 'tempo de serviço', 'data de ingresso']),
         searchElement(STATE_CIVIL_STEP.personalAdvantages, 'decimos', 'Décimos incorporados', ['incorporação']),
         searchElement(STATE_CIVIL_STEP.specialCompensation, 'gratificacoes', 'Gratificações por atividade',

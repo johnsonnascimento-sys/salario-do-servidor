@@ -775,7 +775,7 @@ Leia AGENTS.md, PROJECT_RULES.md, src/docs/PLANO_TJSP_2026-12-26.md e src/docs/t
 | 6c | Concluída | #163 | Substituição: diferença por dia, vários cargos, períodos e meses. O Regulamento não traz o divisor (A-8) |
 | 7a | Concluída | #165 | 13º: antecipação, avos, médias e acerto, com bases e imposto próprios. Nova pendência T-21 (SP-PREVCOM sobre o 13º). Migration `20261228100000` ainda **não aplicada** em produção |
 | 7b | Concluída | #166 | Terço inteiro ou proporcional, em até três períodos, e abono com restrição por cargo. INSS sobre o terço sem ato (A-10). Migration `20261228110000` ainda **não aplicada** em produção |
-| 7c | Em revisão | | Licença-prêmio e férias em dinheiro, e pensão no mês, no 13º e nas férias. Nova pendência T-22 (base da pensão). Migration `20261228120000` ainda **não aplicada** em produção |
+| 7c | Concluída | #167 | Licença-prêmio e férias em dinheiro, e pensão no mês, no 13º e nas férias. Nova pendência T-22 (base da pensão). Migration `20261228120000` ainda **não aplicada** em produção |
 | 8a, 8b | Não iniciada | | |
 | 9 | Não iniciada | | |
 | 10a, 10b | Não iniciada | | |

@@ -1,3 +1,14 @@
+## TJSP: auxílios (fase 8, entrega 8a) — 27/12/2026
+
+- **Auxílios:** alimentação por dia trabalhado, transporte por dia presencial, saúde pela idade, creche-escola e filho com deficiência por filho (Regulamento Interno, arts. 118 a 127; Portarias TJSP nº 10.823, 10.841, 10.854 e 10.855/2026). Todos os valores vêm da configuração.
+- **Créditos isentos:** não mudam SPPREV, INSS, IAMSPE nem IRRF. Os nove líquidos completos da seção 10.1 do plano fecham em centavos.
+- **Validação:** dias presenciais acima dos trabalhados e dias acima dos do mês são recusados. O painel confere a ordem das faixas de idade.
+- **Pendências:** T-09 e T-20, com aviso.
+- **Competências:** 07 a 12/2026.
+- **Migration:** nenhuma. As da fase 7 seguem **não aplicadas** em produção.
+- **Não muda:** nenhum resultado da PMESP nem dos outros órgãos. O órgão continua **Em breve**.
+- **Testes:** `tests/tjspAuxilios.test.ts` e `tests/stateCivilCalculator.test.tsx`, em `npm run test:tjsp`.
+
 ## TJSP: licença-prêmio e férias em dinheiro e pensão alimentícia (fase 7, entrega 7c) — 27/12/2026
 
 - **Verbas em dinheiro:** licença-prêmio e férias são eventos separados: dias × remuneração do mês ÷ 30. O terço entra nas férias se ainda não foi pago (Portaria TJSP nº 10.809/2026, art. 8º).

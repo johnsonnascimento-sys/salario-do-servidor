@@ -221,6 +221,21 @@ export interface StateCivilPayrollInput {
     vacation?: StateCivilVacationInput;
     leaveCash?: StateCivilLeaveCashInputs;
     alimony?: StateAlimonyInput;
+    benefits?: StateCivilBenefitsInput;
+}
+
+/** Auxílios do mês. O que não for informado não entra. */
+export interface StateCivilBenefitsInput {
+    /** Dias efetivamente trabalhados, presenciais ou remotos. */
+    workedDays?: number;
+    /** Dias presenciais, dentro dos trabalhados. */
+    presentialDays?: number;
+    /** Idade do titular na competência, para o auxílio-saúde. */
+    healthAge?: number;
+    /** Filhos com auxílio creche-escola. */
+    childcareChildren?: number;
+    /** Filhos com o auxílio a filho com deficiência. */
+    disabledChildren?: number;
 }
 
 export type StateCivilLeaveCashInputs = Partial<Record<StateCivilLeaveCashKind, StateCivilLeaveCashInput>>;
@@ -288,6 +303,8 @@ export interface StateCivilInputs {
     leaveCash?: StateCivilLeaveCashInputs;
     /** Ausente para quem não paga pensão. */
     alimony?: StateAlimonyInput;
+    /** `healthAge` nulo: auxílio-saúde marcado, com a idade em branco. */
+    benefits?: Omit<StateCivilBenefitsInput, 'healthAge'> & { healthAge?: number | null };
 }
 
 /** Parcela do mês com a natureza e as bases em que entra, copiadas da configuração. */
@@ -307,8 +324,12 @@ export interface StateCivilParcel {
     difference?: { total: number; own: number };
     /** Conta por mês da substituição. */
     segments?: StateCivilSubstitutionSegment[];
+    /** Valor por dia ou por filho e a quantidade. */
+    units?: { count: number; value: number; unit: 'dia' | 'filho' };
+    /** Faixa de idade do auxílio-saúde; `from` e `to` nulos indicam os extremos. */
+    ageBand?: { from: number | null; to: number | null };
     /** Etapa que gerou a parcela; ausente nas parcelas da tabela do cargo. */
-    origin?: 'gratificacao' | 'incorporada' | 'qualificacao' | 'tempo_servico' | 'substituicao' | 'abono';
+    origin?: 'gratificacao' | 'incorporada' | 'qualificacao' | 'tempo_servico' | 'substituicao' | 'abono' | 'auxilio';
     /** Vazia quando o valor foi informado pela pessoa. */
     source: string;
 }

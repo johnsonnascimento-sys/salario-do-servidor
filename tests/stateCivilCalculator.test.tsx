@@ -321,10 +321,27 @@ test('só o mês com tabela completa é oferecido, e a tela diz o que falta', as
 
 test('verba que a versão não calcula aparece como fora da conta em cada etapa', async () => {
     await mount(async ({ content, goTo }) => {
-        for (const step of [STATE_CIVIL_STEP.benefits, STATE_CIVIL_STEP.credits, STATE_CIVIL_STEP.discounts]) {
+        for (const step of [STATE_CIVIL_STEP.credits, STATE_CIVIL_STEP.discounts]) {
             await goTo(step);
             assert.match(textOf(content()), /Ainda não entra na conta/);
         }
+    });
+});
+
+test('auxílios entram no líquido pela tela, e presencial maior que trabalhado é recusado', async () => {
+    await mount(async ({ content, goTo, change, check, sidebar }) => {
+        await act(async () => patch({ stateCivil: { ...ESCREVENTE, limitedToRgpsCeiling: true, age: 30 } }));
+        await goTo(STATE_CIVIL_STEP.benefits);
+        await change('Dias trabalhados no mês', '22');
+        await change('Dias presenciais', '23');
+        assert.match(textOf(content()), /não podem passar dos dias trabalhados/);
+        await change('Dias presenciais', '22');
+        await check('Recebo auxílio-saúde');
+        const text = textOf(content());
+        assert.match(text, money('2.090,00'));
+        assert.match(text, /22 dias × R\$\s18,80/);
+        assert.match(text, /Faixa de 29 a 33 anos/);
+        assert.match(sidebar(), money('8.499,44'));
     });
 });
 
@@ -332,7 +349,7 @@ test('todo campo tem rótulo e a busca leva a um cartão que existe', async () =
     await mount(async ({ tree, content, goTo }) => {
         await act(async () => patch({ stateCivil: { ...ESCREVENTE, positionId: 'oficial_de_justica', limitedToRgpsCeiling: true, beneficiaryAges: [null], aggregateAges: [70],
             qualification: { title: 'especializacao' }, serviceTime: { mode: 'admission' }, gratifications: ['pesquisador'], hazardPay: { degree: 'medio' },
-            substitutions: [{ id: 1, positionId: '', workplace: 'geral', step: '', period: { modo: 'dias' } },
+            benefits: { healthAge: null }, substitutions: [{ id: 1, positionId: '', workplace: 'geral', step: '', period: { modo: 'dias' } },
                 { id: 2, positionId: 'diretor', workplace: 'geral', step: '1', period: { modo: 'datas', intervalos: [{ dataInicio: '', dataFim: '' }] } }] } }));
         for (let step = 0; step < STATE_CIVIL_STEP.result; step += 1) {
             await goTo(step);

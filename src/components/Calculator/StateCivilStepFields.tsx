@@ -15,6 +15,7 @@ import { CompetenceCeiling } from './CompetenceCeiling';
 import { toPositiveNumber } from './dynamicPayrollForm.helpers';
 import { ObservationsSection } from './ObservationsSection';
 import { StateCivilAlimonySection } from './StateCivilAlimonySection';
+import { StateCivilBenefitsSection } from './StateCivilBenefitsSection';
 import { StateCivilBasicSection } from './StateCivilBasicSection';
 import { StateCivilAmountList, StateCivilCard, StateCivilPendencyNotes, stateCivilStepperClass, stateCivilTextClass } from './StateCivilCard';
 import { StateCivilGratificationsSection } from './StateCivilGratificationsSection';
@@ -138,6 +139,8 @@ export const StateCivilStepFields: React.FC<Props> = ({ step, courtConfig, state
             return <StateCivilQualificationSection {...section} />;
         case STATE_CIVIL_STEP.personalAdvantages:
             return <StateCivilServiceTimeSection {...section} />;
+        case STATE_CIVIL_STEP.benefits:
+            return <StateCivilBenefitsSection {...section} />;
         case STATE_CIVIL_STEP.specialCompensation: {
             const retej = stateCivilParcelsOf(state, courtConfig, memory).find(parcel => parcel.id === 'retej');
             return (
