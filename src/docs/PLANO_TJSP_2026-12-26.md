@@ -1,6 +1,6 @@
 # Plano: servidores do Tribunal de Justiça do Estado de São Paulo (TJSP)
 
-Data: 26/12/2026. Estado: **plano aguardando aprovação**. Nada foi implementado. Sem magistrados. Regras comuns em [PROJECT_RULES.md](../../PROJECT_RULES.md). Documento de apoio: [estudo do TJSP](tjsp/ESTUDO_TJSP_2026-12-26.md), que não é fonte primária.
+Data: 26/12/2026. Estado: **plano aprovado em 26/12/2026, com as recomendações das decisões D-01 a D-11** (seção 12.3). Fase 1 em andamento; nenhum cálculo foi implementado. O andamento está na seção 9.14. Sem magistrados. Regras comuns em [PROJECT_RULES.md](../../PROJECT_RULES.md). Documento de apoio: [estudo do TJSP](tjsp/ESTUDO_TJSP_2026-12-26.md), que não é fonte primária.
 
 Convenções deste documento:
 
@@ -37,7 +37,7 @@ Convenções deste documento:
 
 ## 2. Fontes
 
-**Situação:** *Lida* = texto oficial aberto em 26/12/2026, nos trechos aplicáveis. *A conferir* = só o estudo ou cópia de associação sustenta o dado. *Não localizada* = o endereço oficial não foi encontrado.
+**Situação:** *Lida* = texto oficial aberto em 26 ou 27/12/2026, nos trechos aplicáveis. *A conferir* = só o estudo ou cópia de associação sustenta o dado. *Não localizada* = o endereço oficial não foi encontrado.
 
 ### 2.1 Leis e decretos
 
@@ -56,8 +56,8 @@ Convenções deste documento:
 | [LC 506/1987](https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/1987/compilacao-lei.complementar-506-27.01.1987.html) | Trabalho noturno | Lida |
 | [Lei 10.261/1968](https://www.al.sp.gov.br/repositorio/legislacao/lei/1968/compilacao-lei-10261-28.10.1968.html) | Estatuto: férias, licença-prêmio, diárias | Lida em parte |
 | [LC 1.361/2021](https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2021/compilacao-lei.complementar-1361-21.10.2021.html) | Fim do reajuste automático da insalubridade. A conversão de licença-prêmio que ela cita vale para Secretarias e autarquias, não para o Tribunal | Lida em parte |
-| LC 1.437/2025 | Fracionamento das férias | Não localizada na Alesp |
-| [Lei 15.270/2025](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15270.htm) | IRRF de 2026 e redutor. A tabela já está em `global_config` | A conferir: a página do Planalto não abriu nesta sessão. A tabela já está em uso no projeto |
+| [LC 1.437/2025](https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2025/lei.complementar-1437-23.12.2025.html) | Fracionamento das férias | Lida |
+| [Lei 15.270/2025](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15270.htm) | IRRF de 2026 e redutor. A tabela já está em `global_config` | Lida |
 
 ### 2.2 Atos e páginas do TJSP
 
@@ -71,31 +71,31 @@ Convenções deste documento:
 | [Entendimentos em PUIL](https://www.tjsp.jus.br/Download/Portal/NugepNac/Precedentes/EntendimentosFirmadosPuil.pdf) | PUIL 052: base do quinquênio com verbas permanentes, sem as eventuais | Lida |
 | [Relatório de Gestão 2026](https://www.tjsp.jus.br/download/Portal/RelatorioDeGestao/2026/relat%C3%B3rio%20de%20gest%C3%A3o%202026.pdf?d=639319025804713736) | Reajuste de 4,25%, implantação do AQ em junho, férias e 13º (pp. 111–112) | Lida |
 | [NSCGJ, Tomo I](https://www.tjsp.jus.br/Corregedoria/Comunicados/NSCGJTomoICompilada) | Diligências: arts. 994 a 1.053 | Lida |
-| Resolução 1.014/2026 ([cópia da Assetj](https://www.assetj.org.br/noticias/conquistas/tjsp-oficializa-regulamentacao-do-reajuste-de-425-para-servidores-na-resolucao-1014-2026/)) | Percentuais da GJ, GDAC, Pesquisador e Estenotipista | A conferir |
-| Portarias 10.841, 10.823, 10.855 e 10.854/2026 | Alimentação, transporte, saúde e creche | A conferir |
-| Portaria 10.809/2026 e Comunicado SGP 39/2026 | Férias em três períodos e antecipação do 13º | A conferir |
-| [Portaria 10.703/2025](https://www.tjsp.jus.br/atc/dejesp/consultaSimples.do?cdCaderno=10&cdVolume=4352&nuDiario=4352&nuSeqpagina=2) | Abono de permanência: restrições por cargo | A conferir (a página não devolveu texto) |
-| Comunicado SGP 94/2024, item 4 ([cópia da Apatej](https://www.apatej.org.br/wp-content/uploads/2024/12/COMUNICADO-No-94-2024-SGP-1.pdf#page=1)) | AQ na base dos quinquênios e da sexta-parte | A conferir |
-| Tutorial da SGP, desmembramento da folha ([cópia da AOJESP](https://aojesp.org.br/wp-content/uploads/2025/08/componentes-dos-vencimentos-desmembramento-da-folha.pdf)) | Códigos e exemplo de R$ 11.025,00 | A conferir |
-| Portarias 10.579/2025 e 10.702/2025 | Representação do apoio a gabinete e eproc | A conferir |
-| Comunicados CG de diligências ([outubro/2026](https://portal.tjsp.jus.br/Corregedoria/Comunicados/Comunicado?codigoComunicado=84100&pagina=3)) | Cota e antecipação do mês | A conferir |
+| [Resolução 1.014/2026](https://www.tjsp.jus.br/atcapi/dje/v1/caderno/pagina/download/site?idCaderno=10&idEdicao=4424&idVolume=4424&pagina=1) | Percentuais da GJ, GDAC, Pesquisador e Estenotipista | Lida na edição oficial (DEJESP 4424, de 27/04/2026) |
+| Portarias 10.841, 10.823, 10.855 e 10.854/2026 | Alimentação, transporte, saúde e creche | Lida no DEJESP |
+| Portaria 10.809/2026 e Comunicado SGP 39/2026 | Férias em três períodos e antecipação do 13º | Lida no DEJESP |
+| [Portaria 10.703/2025](https://www.tjsp.jus.br/atc/dejesp/consultaSimples.do?cdCaderno=10&cdVolume=4352&nuDiario=4352&nuSeqpagina=2) | Abono de permanência: restrições por cargo | Lida (DEJESP 4352, de 07/01/2026) |
+| Comunicado SGP 94/2024, item 4 ([cópia da Apatej](https://www.apatej.org.br/wp-content/uploads/2024/12/COMUNICADO-No-94-2024-SGP-1.pdf#page=1)) | AQ na base dos quinquênios e da sexta-parte | A conferir: cópia lida; original não localizado |
+| Tutorial da SGP, desmembramento da folha ([cópia da AOJESP](https://aojesp.org.br/wp-content/uploads/2025/08/componentes-dos-vencimentos-desmembramento-da-folha.pdf)) | Códigos e exemplo de R$ 11.025,00 | A conferir: cópia lida; o original exige o portal do TJSP |
+| Portarias 10.579/2025 e 10.702/2025 | Representação do apoio a gabinete e eproc | Lida. Não fixam o percentual; os 100% vêm do Relatório de Gestão 2025 |
+| Comunicados CG de diligências ([outubro/2026](https://portal.tjsp.jus.br/Corregedoria/Comunicados/Comunicado?codigoComunicado=84100&pagina=3)) | Cota e antecipação do mês | Lida (Comunicado CG 960/2026) |
 
 ### 2.3 Tabelas nacionais e estaduais
 
 | Fonte | Conteúdo | Situação |
 | --- | --- | --- |
-| [SPPREV, tabela de 2026](https://do-api-publication-pdf.doe.sp.gov.br/v1/editions/9cfedd78-9fb5-4df4-aad3-7fbc627bc6e2#page=43) | Faixas de R$ 1.621,00, R$ 4.174,58 e R$ 8.475,55 | A conferir. A conta 108,6563 × R$ 38,42 fecha a segunda faixa |
-| [INSS, tabela de 2026](https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal/tabela-de-contribuicao-mensal) | Comissionado sem vínculo | A conferir. Comparar com `rgps_tables`, já em `global_config` |
+| [SPPREV, tabela de 2026](https://do-api-publication-pdf.doe.sp.gov.br/v1/editions/9cfedd78-9fb5-4df4-aad3-7fbc627bc6e2#page=43) | Faixas de R$ 1.621,00, R$ 4.174,58 e R$ 8.475,55 | Lida (Portaria SPPREV-PRES 25/2026) |
+| [INSS, tabela de 2026](https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal/tabela-de-contribuicao-mensal) | Comissionado sem vínculo | Lida. Igual a `rgps_tables` |
 | UFESP | R$ 38,42 em 2026 e R$ 40,07 em 2027 | Já cadastrada na PMESP, com atos na migration `20261225030000_pm_sp_ufesp_official_acts.sql` |
-| [Instrução SP-PREVCOM/TJ 01/2017](https://prevcom.com.br/Arquivo/tj.pdf/34033#page=1) | Marco de 23/06/2014 | A conferir |
-| [SGGD, insalubridade](https://www.sggd.sp.gov.br/sgp/normas_e_legislacao/policial) | R$ 785,67, R$ 392,81 e R$ 196,38 | A conferir no TJSP. Os mesmos valores já estão na PMESP |
+| [Instrução SP-PREVCOM/TJ 01/2017](https://prevcom.com.br/Arquivo/tj.pdf/34033#page=1) | Marco de 23/06/2014 | Lida |
+| [SGGD, insalubridade](https://www.sggd.sp.gov.br/sgp/normas_e_legislacao/policial) | R$ 785,67, R$ 392,81 e R$ 196,38 | A conferir no TJSP. A página recusa acesso automatizado; o Anexo 03a da área da saúde traz R$ 392,81 |
 | Subsídio de ministro do STF | R$ 46.366,19, já em `constitutional_ceiling` | Já usada no projeto |
 
-As demais referências, com links, estão no fim da [cópia do estudo](tjsp/ESTUDO_TJSP_2026-12-26.md).
+As fontes conferidas na fase 1, com endereço e vigência, estão em [FONTES_NORMATIVAS.md](tjsp/FONTES_NORMATIVAS.md). As demais referências estão no fim da [cópia do estudo](tjsp/ESTUDO_TJSP_2026-12-26.md).
 
-### 2.4 Endereços bloqueados nesta sessão
+### 2.4 Endereços bloqueados na sessão do plano
 
-A rede do ambiente recusou: `esaj.tjsp.jus.br`, `portal.tjsp.jus.br`, `api.tjsp.jus.br`, `aojesp.org.br`, `www.apatej.org.br`, `www.assetj.org.br`, `www.assojubs.org.br`, `prevcom.com.br`, `www.gov.br` e `do-api-publication-pdf.doe.sp.gov.br`. Libere-os antes da fase 1. Sem isso, várias fontes acima continuam *A conferir*.
+A rede do ambiente recusava: `esaj.tjsp.jus.br`, `portal.tjsp.jus.br`, `api.tjsp.jus.br`, `aojesp.org.br`, `www.apatej.org.br`, `www.assetj.org.br`, `www.assojubs.org.br`, `prevcom.com.br`, `www.gov.br` e `do-api-publication-pdf.doe.sp.gov.br`. Os endereços foram liberados antes da fase 1.
 
 ---
 
@@ -759,8 +759,9 @@ Leia AGENTS.md, PROJECT_RULES.md, src/docs/PLANO_TJSP_2026-12-26.md e src/docs/t
 
 | Entrega | Estado | PR | Observação |
 | --- | --- | --- | --- |
-| 0 | Em revisão | este PR | |
-| 1a, 1b | Não iniciada | | |
+| 0 | Concluída | #150 | |
+| 1a | Em revisão | este PR | Fontes e tabelas: 702 e 50 totais sem diferença. Achados em [FONTES_NORMATIVAS.md](tjsp/FONTES_NORMATIVAS.md), seção 5 |
+| 1b | Não iniciada | | Começa depois que a 1a entrar na `main` |
 | 2a, 2b | Não iniciada | | |
 | 3a, 3b | Não iniciada | | |
 | 4a, 4b | Não iniciada | | |
