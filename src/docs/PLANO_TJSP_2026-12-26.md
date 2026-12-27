@@ -767,7 +767,7 @@ Leia AGENTS.md, PROJECT_RULES.md, src/docs/PLANO_TJSP_2026-12-26.md e src/docs/t
 | 3a | Concluída | #155 | Tempo reconhecido, unidades fiscais, centavos, vigências e IRRF em arquivos `state*`. PMESP igual à referência de 809 casos |
 | 3b | Concluída | #156 | Avos do 13º, composição, conta da pensão e corte do teto em arquivos `state*`. Mesma referência da 3a, sem diferença |
 | 4a | Concluída | #157 | Motor `stateCivil*` com as parcelas da tabela e os avisos de pendência: 752 totais oficiais recompostos. Ainda sem descontos |
-| 4b | Em revisão | #PR4B | SPPREV, INSS, SP-PREVCOM, IAMSPE e IRRF. Os nove líquidos “sem auxílios” em centavos exatos |
+| 4b | Em revisão | #158 | SPPREV, INSS, SP-PREVCOM, IAMSPE e IRRF. Os nove líquidos “sem auxílios” em centavos exatos |
 | 5a, 5b | Não iniciada | | |
 | 6a, 6b, 6c | Não iniciada | | |
 | 7a, 7b, 7c | Não iniciada | | |
