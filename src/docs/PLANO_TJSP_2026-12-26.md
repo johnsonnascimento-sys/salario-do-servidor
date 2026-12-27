@@ -458,7 +458,7 @@ Componente `StateCivilCalculator.tsx` (novo), com as 12 etapas do PJU, na mesma 
 | 8 | Auxílios e diligências do Oficial de Justiça | `sonnet` | `medium` |
 | 9 | Abate-teto, com a ativação desligada | `opus` | `high` |
 | 10 | Busca, comparador, guias e textos de ajuda | `sonnet` | `medium` |
-| 11 | Revisão independente dos cálculos, em sessão nova e com recálculo fora do motor | `opus` | `xhigh` |
+| 11 | Revisão independente dos cálculos, em sessões novas e com recálculo fora do motor | por subfase (9.12) | por subfase (9.12) |
 
 Regras para todas:
 
@@ -722,6 +722,47 @@ Leia AGENTS.md, PROJECT_RULES.md (seções 2.0, 4.8, 7.1 e 7.2) e src/docs/PLANO
 
 ### 9.12 Fase 11: revisão independente
 
+Dividida em quatro subfases, para caber na cota de uso. Cada uma roda em sessão nova, com o seu PR, e só começa com a anterior na `main`.
+
+| Subfase | O que faz | Modelo | Esforço |
+| --- | --- | --- | --- |
+| 11a | Regras tiradas das normas e tabelas | `opus` | `high` |
+| 11b | Script de recálculo e cenários | `sonnet` | `high` |
+| 11c | Comparação com o motor e causa das divergências | `opus` | `xhigh` |
+| 11d | Correções, fichas e relatório final | `opus` | `high` |
+
+Em cada sessão, envie os dois comandos, um por vez, e depois cole o texto da subfase seguido do bloco comum.
+
+**11a: regras**
+
+```text
+/model opus
+```
+
+```text
+/effort high
+```
+
+```text
+Execute a subfase 11a, parte da revisão independente do TJSP. A partir das normas e das tabelas oficiais (fontes na seção 2 do plano), escreva src/docs/tjsp/revisao/REGRAS.md com cada regra de cálculo, o ato, o dispositivo e a vigência, e liste o que a norma não responde. Não leia o código do motor, os testes nem os valores esperados.
+```
+
+**11b: recálculo**
+
+```text
+/model sonnet
+```
+
+```text
+/effort high
+```
+
+```text
+Execute a subfase 11b. Só a partir de src/docs/tjsp/revisao/REGRAS.md e das tabelas oficiais, escreva um script em Python, sem importar o motor, e pelo menos 60 cenários: todos os cargos; graus A, G, M e R; com e sem excesso do teto; comissão, substituição, 13º, férias, abono, licença-prêmio, pensão, auxílios e diligências. Salve entradas e resultados. Não leia o código do motor nem os testes. Se uma regra estiver ambígua, registre, não adivinhe.
+```
+
+**11c: comparação**
+
 ```text
 /model opus
 ```
@@ -731,16 +772,36 @@ Leia AGENTS.md, PROJECT_RULES.md (seções 2.0, 4.8, 7.1 e 7.2) e src/docs/PLANO
 ```
 
 ```text
-Leia AGENTS.md, PROJECT_RULES.md, src/docs/PLANO_TJSP_2026-12-26.md e src/docs/tjsp. Você não participou da implementação. Execute a fase 11: recalcule fora do motor, a partir das normas e das tabelas oficiais, sem ler as fórmulas do código antes. Depois compare. Corrija só com teste que prove o erro. Não mude o status do órgão. Não faça merge.
+Execute a subfase 11c. Rode os cenários da 11b no motor e compare. Para cada diferença, ache a causa: erro do motor, erro do script, premissa errada do plano ou pendência com código (seção 12.1). Confira, só com leitura, se os valores em produção são os do repositório. Entregue src/docs/tjsp/revisao/DIVERGENCIAS.md. Não corrija o motor.
+```
+
+**11d: correções e relatório**
+
+```text
+/model opus
+```
+
+```text
+/effort high
+```
+
+```text
+Execute a subfase 11d. Corrija os erros do motor listados em DIVERGENCIAS.md, cada um com teste que o prove. Se houver dúvida sobre a norma, me pergunte. Revise as fichas do TJSP em /admin/normas. Escreva src/docs/tjsp/REVISAO_INDEPENDENTE.md, atualize o CHANGELOG.md e o quadro 9.14 e diga o que falta para o beta (seção 12.4). Sem holerite enviado por mim, registre que nenhum foi conferido.
+```
+
+**Bloco comum**, ao fim de cada texto:
+
+```text
+Leia AGENTS.md, PROJECT_RULES.md e src/docs/PLANO_TJSP_2026-12-26.md (seções 9.12, 10, 11 e 12). Você não participou da implementação. Faça commit e push a cada etapa concluída. Não use subagentes. O TJSP continua em coming_soon. Migration em produção só com minha autorização. Não mude resultado da PMESP nem regrave a referência. O abate-teto continua desligado. Rode as checagens do PROJECT_RULES.md e abra um PR; o audit já falha na main por 5 hooks onde espera 4. Não faça merge.
 ```
 
 - **Objetivo:** achar erro que os testes do próprio autor não acham.
 - **Como:** script separado em Python ou JavaScript, sem importar o motor. Pelo menos 60 cenários: todos os cargos, graus A, G, M e R, com e sem teto, comissão, eventos e auxílios.
-- **PR único:** relatório `src/docs/tjsp/REVISAO_INDEPENDENTE.md` (novo), com cada divergência, causa e correção; ajustes com teste.
+- **Entrega final (11d):** relatório `src/docs/tjsp/REVISAO_INDEPENDENTE.md` (novo), com cada divergência, causa e correção; ajustes com teste.
 - **Testes:** `npm run test:all`, `npm run build` e a comparação cenário a cenário.
 - **Aceite:** diferença zero ou explicada por pendência com código. Todas as fichas de `/admin/normas` revistas. Holerites reais conferidos, se já existirem.
 - **Risco:** repetir a premissa errada do plano. Por isso a leitura começa na norma.
-- **Depende de:** fases 1 a 10.
+- **Depende de:** fases 1 a 10; cada subfase, da anterior.
 
 ### 9.13 Ordem, dependências e ajustes
 
@@ -781,7 +842,10 @@ Leia AGENTS.md, PROJECT_RULES.md, src/docs/PLANO_TJSP_2026-12-26.md e src/docs/t
 | 9 | Concluída | #170 | Abate-teto com a ativação desligada: só estimativa, líquido igual ao de antes. Matriz pela Resolução CNJ 14/2006 (A-13). Migration `20261228140000` aplicada em produção em 27/12/2026, com autorização |
 | 10a | Concluída | #171 | Busca e comparador. O TJSP só entra no comparador em `beta`; hoje não aparece (testado). Sem migration |
 | 10b | Concluída | #172 | Guia e tabela do TJSP, com valores só em blocos vivos, e ajuda dos cartões. Em `coming_soon`, os exemplos mostram só o aviso. Sem migration |
-| 11 | Não iniciada | | |
+| 11a | Não iniciada | | |
+| 11b | Não iniciada | | |
+| 11c | Não iniciada | | |
+| 11d | Não iniciada | | |
 
 **Migrations do TJSP em produção.** Aplicadas em 27/12/2026, com autorização do usuário. O nome é o mesmo do arquivo, mas a versão registrada em produção é outra. O órgão segue em `coming_soon`.
 
