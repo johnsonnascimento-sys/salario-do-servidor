@@ -722,16 +722,17 @@ Leia AGENTS.md, PROJECT_RULES.md (seções 2.0, 4.8, 7.1 e 7.2) e src/docs/PLANO
 
 ### 9.12 Fase 11: revisão independente
 
-Dividida em quatro subfases, para caber na cota de uso. Cada uma roda em sessão nova, com o seu PR, e só começa com a anterior na `main`.
+Dividida em cinco subfases, para caber na cota de uso. Cada uma roda em sessão nova, com o seu PR, e só começa com a anterior na `main`.
 
 | Subfase | O que faz | Modelo | Esforço |
 | --- | --- | --- | --- |
 | 11a | Regras tiradas das normas e tabelas | `opus` | `high` |
 | 11b | Script de recálculo e cenários | `sonnet` | `high` |
 | 11c | Comparação com o motor e causa das divergências | `opus` | `xhigh` |
-| 11d | Correções, fichas e relatório final | `opus` | `high` |
+| 11d | Correções do motor, do cadastro e da tela | `opus` | `high` |
+| 11e | Fichas de normas, relatório final e o que falta para o beta | `opus` | `high` |
 
-Em cada sessão, envie os dois comandos, um por vez, e depois cole o texto da subfase seguido do bloco comum. As exceções são a 11b e a 11c, que já vêm completas.
+Em cada sessão, envie os dois comandos, um por vez, e depois cole o texto da subfase seguido do bloco comum. Só a 11a usa o bloco comum. Os textos das outras já vêm completos.
 
 **11a: regras**
 
@@ -861,7 +862,9 @@ COMUM
 - Abra um PR. Não faça merge.
 ```
 
-**11d: correções e relatório**
+**11d: correções**
+
+Texto completo, sem o bloco comum.
 
 ```text
 /model opus
@@ -872,10 +875,120 @@ COMUM
 ```
 
 ```text
-Execute a subfase 11d. Corrija os erros do motor listados em DIVERGENCIAS.md, cada um com teste que o prove. Se houver dúvida sobre a norma, me pergunte. Revise as fichas do TJSP em /admin/normas. Escreva src/docs/tjsp/REVISAO_INDEPENDENTE.md, atualize o CHANGELOG.md e o quadro 9.14 e diga o que falta para o beta (seção 12.4). Sem holerite enviado por mim, registre que nenhum foi conferido.
+Execute a subfase 11d, parte da revisão independente do TJSP. Corrija no motor, no cadastro e na tela o que DIVERGENCIAS.md apontou. As fichas de /admin/normas e o relatório final ficam para a 11e.
+
+LEITURA
+- Leia AGENTS.md, PROJECT_RULES.md, src/docs/regras/REMUNERACAO_CIVIL_ESTADUAL.md e src/docs/tjsp/PENDENCIAS_HOMOLOGACAO.md. Em src/docs/tjsp/revisao, leia DIVERGENCIAS.md inteiro, RECALCULO.md e as regras de REGRAS.md citadas em cada causa.
+- Do plano src/docs/PLANO_TJSP_2026-12-26.md, leia as seções 5, 6, 9.12, 10, 11 e 12 e o quadro 9.14.
+- Antes de mudar uma regra, siga a seção 6.1 do PROJECT_RULES.md: consulte a ficha do ato em /admin/normas (em produção, só com SELECT) e confira o dispositivo na fonte oficial. Se faltar a ficha de um ato que embasa a correção, cadastre-a como A conferir, por migration.
+
+DECISÕES
+- Valem as recomendações da seção 8 de DIVERGENCIAS.md, salvo resposta diferente minha. Onde a seção 3 sugerir outra coisa, vale a seção 8.
+- Dúvida nova sobre a norma: me pergunte antes de mudar a conta e siga com o que não depende da resposta.
+
+CORRIGIR, nesta ordem, com um commit por item
+1. Diferença de comissão e de substituição (V-12 e V-17), em stateCivilCommission.ts e stateCivilSubstitution.ts. Compare o salário base em separado, com piso zero só nele, e abata dele os décimos já incorporados. V-04 e V-05 usam a mesma conta e não mudam: D04, E03 e C05 têm de dar o líquido de hoje. Décimos de GJ não abatem do salário base: separe os dois na tela ou avise.
+2. Cadastro (V-08, V-13 e V-20), por migration nova. Auxiliar e Oficial de Gabinete Judiciário passam a exigir ensino médio. GDAC, Pesquisador, Estenotipista e insalubridade passam a option_off na SPPREV. Troque só o valor antigo: se o banco tiver outro, não sobrescreva. Não edite migration já aplicada. O fixture tests/fixtures/stateCivilConfig.ts hoje só acrescenta campos: faça-o aplicar a correção, porque os testes e o comparar.mjs dependem dele.
+3. Substituição nos quinquênios e na sexta-parte (V-02). A tela pergunta se é designação em substituição ou substituição eventual. Na designação, a diferença entra nos dois adicionais, também na média do 13º (T04). Na eventual ou sem resposta, fica como hoje, com aviso.
+4. Grau do AQ na substituição (V-15). Use o mesmo critério da nomeação. O padrão da T-01 não muda.
+5. Graduação do Oficial de Justiça (V-09). Pergunte se o ingresso foi antes da exigência de curso superior; confira a data de corte na LC 1.273/2015. Se foi, aceite a graduação, com aviso.
+6. Representação (V-06 e V-16). Crie um campo para a parte já incorporada e outro para o valor do contracheque, no lugar do valor fixo.
+7. Avisos, sem mudar o resultado padrão:
+   - V-01: o abono não cobre a SPPREV do 13º, com opção de incluir;
+   - V-03 e V-10: a antecipação do 13º inclui a diferença de comissão e não é proporcional para quem entrou no ano;
+   - V-04 e V-05: GJ menor e RETEJ na comissão;
+   - L-13: abono de Enfermeiro e Executivo Público, cargos em extinção;
+   - V-21: mandados remotos, plantão, acumulação e agrupamento fora das diligências. Complete também a lista "Não calculado" de REMUNERACAO_CIVIL_ESTADUAL.md.
+8. Avalie um campo para a opção expressa da SP-PREVCOM sobre parcelas não incorporáveis (seção 6 do relatório). Se não fizer, registre como não calculado e diga o motivo.
+
+NÃO MUDAR
+- V-07, V-11, V-14, V-18 e V-19 ficam como estão.
+- Não altere recalculo.py, cenarios.json nem resultados.json para igualar o motor.
+
+TESTES
+- Cada correção tem um teste que falha antes dela e passa depois. O exemplo do tutorial da SGP (2.184,08 + 301,84 + 201,23 = 2.687,15) é o teste da V-12.
+- Rode de novo comparar.mjs e divergencias.py. Informe os dados novos na tradução. Os cenários de substituição são designação (código 011.002); crie um caso avulso para a eventual.
+- Devem sumir V-02, V-06, V-08, V-09, V-12, V-13, V-16, V-17 e V-20. A V-15 muda só na substituição. Cenário sem nenhuma dessas causas fica com o mesmo líquido, centavo a centavo.
+- Teste a migration em banco limpo e aplicada duas vezes.
+- Holerite salvo antes da mudança reabre igual. Confira a tela no computador e no celular, o PDF, o Excel, o comparador e a estimativa do abate-teto.
+- Rubrica nova entra também no dicionário, na matriz, em abate_teto_rules, nos nomes do comparador e no guia.
+
+DOCUMENTOS
+- DIVERGENCIAS.md: mantenha os valores da 11c e acrescente a situação de cada causa depois da 11d, com o líquido antes e depois de cada cenário que mudou.
+- REGRAS.md: corrija R-08, R-21, L-04, L-09 e L-10 e registre a ressalva da substituição eventual em R-17C.
+- PENDENCIAS_HOMOLOGACAO.md: dê código, de T-23 em diante, às leituras sem pendência que mudam o líquido (seção 4 do relatório).
+- Atualize REMUNERACAO_CIVIL_ESTADUAL.md, o dicionário, a matriz e o CHANGELOG.md, este com ato, dispositivos e competências.
+
+COMUM
+- Você não participou da implementação. Não use subagentes.
+- Faça commit e push a cada item concluído.
+- O TJSP continua em coming_soon. Migration em produção só com minha autorização. Não mude resultado da PMESP nem regrave a referência. O abate-teto continua desligado.
+- Rode as checagens do PROJECT_RULES.md, test:all e build. O audit já falha na main por 5 hooks onde espera 4. Se o build parar por falta de VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY, use valores fictícios só naquele comando, declare isso no PR e depois restaure dist/index.html.
+- Marque a 11d como concluída no quadro 9.14, editando só essa linha.
+- Abra um PR. Não faça merge. No fim, diga o que mudou no líquido, as perguntas abertas e a migration que espera autorização.
 ```
 
-**Bloco comum**, ao fim dos textos da 11a e da 11d:
+**11e: fichas e relatório final**
+
+Texto completo, sem o bloco comum.
+
+```text
+/model opus
+```
+
+```text
+/effort high
+```
+
+```text
+Execute a subfase 11e, a última da revisão independente do TJSP. Revise as fichas do TJSP em /admin/normas, escreva o relatório final e diga o que falta para o beta. Não mude a conta do motor.
+
+ANTES
+- Confirme que a 11d está na main. Confira em produção, só com SELECT, se a migration dela foi aplicada. Se não foi, me peça autorização e siga com o que não depende dela.
+
+LEITURA
+- Leia AGENTS.md, PROJECT_RULES.md (em especial a seção 6.1), src/docs/regras/REMUNERACAO_CIVIL_ESTADUAL.md, os arquivos FONTES_NORMATIVAS.md e PENDENCIAS_HOMOLOGACAO.md de src/docs/tjsp e, em src/docs/tjsp/revisao, DIVERGENCIAS.md, RECALCULO.md e REGRAS.md.
+- Do plano src/docs/PLANO_TJSP_2026-12-26.md, leia as seções 5, 6, 9.12, 10, 11 e 12 e o quadro 9.14.
+
+FICHAS
+- Em 27/12/2026 havia 32 atos e 38 vínculos do TJSP, todos como A conferir. Abra cada ato na fonte oficial e confira emissor, número, data, dispositivo, vigência, período de efeitos, link e a regra resumida.
+- Cadastre o que falta. Compare com o catálogo os atos de FONTES_NORMATIVAS.md, de DIVERGENCIAS.md e dos campos source da configuração. Já se sabe que não têm vínculo do TJSP: LC 1.172/2012, LC 1.235/2014, Leis 14.783/2012 e 18.373/2025, Constituição Estadual (art. 115), Leis federais 8.212/1991 e 9.532/1997, Resolução CNJ 14/2006, Comunicados DICAR da UFESP, Portaria TJSP 10.592/2025, Regulamento Interno, NSCGJ, Provimento CG 3/2026 e Comunicados CG 243, 385, 407 e 774/2026.
+- Ato já cadastrado para outro órgão só ganha o vínculo do TJSP. Norma nacional com vínculo global só ganha outro se a regra for própria do TJSP.
+- Situação de cada vínculo:
+  - Implementado: dispositivo lido na fonte, teste que passa e evidência no vínculo (migration, chave da configuração ou arquivo do motor);
+  - Requer atualização: dispositivo conferido, mas o simulador não calcula ou calcula diferente. Diga o que falta;
+  - A conferir: fonte oficial não aberta, só cópia de associação ou regra com pendência que mude o valor.
+- Se só parte da regra tem pendência, separe em dois vínculos.
+- Grave por migration nova, sem sobrescrever edição feita no painel. Teste em banco limpo e aplicada duas vezes.
+
+CONFERÊNCIA FINAL
+- Rode comparar.mjs e divergencias.py na versão da main. Toda diferença tem de ser zero ou ter pendência com código.
+- Rode test:all, build, check-tjsp-tables.mjs e os casos da seção 10 do plano.
+- Confira a tela no computador e no celular, em ambiente local, sem mudar o status versionado.
+- Confira em produção, só com SELECT, se a configuração e as fichas são as do repositório.
+
+HOLERITES
+- Se eu enviar algum, compare rubrica a rubrica, em centavos, e diga quais pendências ele resolve. Se ele contrariar a conta, me mostre antes de qualquer mudança. No projeto, ele entra sem nome, CPF, matrícula ou dados bancários.
+- Sem holerite, registre que nenhum foi conferido.
+
+RELATÓRIO, em src/docs/tjsp/REVISAO_INDEPENDENTE.md
+- Como a revisão foi feita, quantos cenários bateram e os limites dela.
+- Cada causa V-nn: efeito, prova, decisão, correção, teste e PR. Inclua os erros do recálculo.
+- As fichas, por situação, e o que falta em cada uma que não ficou Implementada.
+- As pendências que mudam o líquido e o holerite ou ato que resolve cada uma.
+- O que o simulador não calcula e o resultado da conferência em produção.
+- Um quadro com cada critério do beta (seção 12.4): atendido ou não, o que falta e quem faz.
+
+COMUM
+- Você não participou da implementação. Não use subagentes.
+- Faça commit e push a cada etapa concluída.
+- O TJSP continua em coming_soon: a mudança para beta é decisão minha, em outro PR. Migration em produção só com minha autorização. Não mude resultado da PMESP nem regrave a referência. O abate-teto continua desligado.
+- Rode as checagens do PROJECT_RULES.md. O audit já falha na main por 5 hooks onde espera 4. Se o build parar por falta de VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY, use valores fictícios só naquele comando, declare isso no PR e depois restaure dist/index.html.
+- Atualize o CHANGELOG.md e marque a 11e como concluída no quadro 9.14, editando só essa linha.
+- Abra um PR. Não faça merge.
+```
+
+**Bloco comum**, ao fim do texto da 11a:
 
 ```text
 Leia AGENTS.md, PROJECT_RULES.md e src/docs/PLANO_TJSP_2026-12-26.md (seções 9.12, 10, 11 e 12). Você não participou da implementação. Faça commit e push a cada etapa concluída. Não use subagentes. O TJSP continua em coming_soon. Migration em produção só com minha autorização. Não mude resultado da PMESP nem regrave a referência. O abate-teto continua desligado. Rode as checagens do PROJECT_RULES.md e abra um PR; o audit já falha na main por 5 hooks onde espera 4. Não faça merge.
@@ -883,7 +996,7 @@ Leia AGENTS.md, PROJECT_RULES.md e src/docs/PLANO_TJSP_2026-12-26.md (seções 9
 
 - **Objetivo:** achar erro que os testes do próprio autor não acham.
 - **Como:** script separado em Python ou JavaScript, sem importar o motor. Pelo menos 60 cenários: todos os cargos, graus A, G, M e R, com e sem teto, comissão, eventos e auxílios.
-- **Entrega final (11d):** relatório `src/docs/tjsp/REVISAO_INDEPENDENTE.md` (novo), com cada divergência, causa e correção; ajustes com teste.
+- **Entrega final (11e):** relatório `src/docs/tjsp/REVISAO_INDEPENDENTE.md` (novo), com cada divergência, causa e correção; ajustes com teste.
 - **Testes:** `npm run test:all`, `npm run build` e a comparação cenário a cenário.
 - **Aceite:** diferença zero ou explicada por pendência com código. Todas as fichas de `/admin/normas` revistas. Holerites reais conferidos, se já existirem.
 - **Risco:** repetir a premissa errada do plano. Por isso a leitura começa na norma.
@@ -932,6 +1045,7 @@ Leia AGENTS.md, PROJECT_RULES.md e src/docs/PLANO_TJSP_2026-12-26.md (seções 9
 | 11b | Concluída | #177 | 179 cenários, com `recalculo.py`, `resultados.json` e `RECALCULO.md` em `src/docs/tjsp/revisao`. Totais oficiais e exemplos do tutorial fecharam. Sem comparação com o motor |
 | 11c | Concluída | #179 | 177 cenários comparados: batem ou têm a diferença explicada em [DIVERGENCIAS.md](tjsp/revisao/DIVERGENCIAS.md). 21 causas, 5 delas erro do motor e uma em parte dos casos, para a 11d. 3 erros do recálculo corrigidos. Produção igual ao repositório. Motor sem alteração |
 | 11d | Não iniciada | | |
+| 11e | Não iniciada | | |
 
 **Migrations do TJSP em produção.** Aplicadas em 27/12/2026, com autorização do usuário. O nome é o mesmo do arquivo, mas a versão registrada em produção é outra. O órgão segue em `coming_soon`.
 
