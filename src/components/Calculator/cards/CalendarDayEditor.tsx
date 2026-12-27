@@ -60,7 +60,7 @@ const DayCalendar: React.FC<Props> = ({ period, update, fieldPrefix, monthEnd, r
         update({ diasAvulsos: [...selected].sort() });
     };
     const navStyle = 'flex min-h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-neutral-300 disabled:opacity-40 dark:border-neutral-600';
-    return <fieldset className="max-w-md space-y-2" disabled={disabled} aria-describedby={`${fieldPrefix}-periodo-status`}>
+    return <fieldset className="min-w-0 max-w-md space-y-2" disabled={disabled} aria-describedby={`${fieldPrefix}-periodo-status`}>
         <legend className={styles.label}>Marque os dias</legend>
         {!restrictToMonth && <div className="flex items-center gap-2">
             <button type="button" className={navStyle} aria-label="Mês anterior" disabled={month === '1000-01'}

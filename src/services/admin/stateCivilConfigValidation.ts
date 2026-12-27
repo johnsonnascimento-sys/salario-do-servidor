@@ -124,6 +124,9 @@ function validateRules(value: JsonObject) {
     ensure(['quinquennium_years', 'quinquennium_percent', 'sixth_part_years', 'sixth_part_divisor'].every(field => Number(version[field]) > 0),
       'service_time: anos, percentual e divisor devem ser maiores que zero.');
   }
+  for (const version of (value.substitution as JsonObject).versions as JsonObject[]) {
+    ensure(Number(version.month_day_divisor) > 0, 'substitution: o divisor deve ser maior que zero.');
+  }
   for (const version of (value.pension as JsonObject).versions as JsonObject[]) {
     ensure(isList(version.brackets), 'pension: informe as faixas.');
     let previous = 0;

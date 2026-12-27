@@ -112,6 +112,23 @@ test('adicionais: o salvo reabre igual, com título, tempo e opções, e os arqu
     assert.doesNotMatch(memory, /undefined|NaN|Fonte: Décimos/);
 });
 
+test('substituição: o salvo reabre com os períodos, e os arquivos trazem a conta de cada mês', async () => {
+    const { resultRows, saved } = await save({
+        ...OFICIAL, substitutions: [{ id: 1, positionId: 'diretor', workplace: 'gabinete', step: '1',
+            period: { modo: 'datas', intervalos: [{ dataInicio: '2026-11-30', dataFim: '2026-12-02' }] } }],
+    });
+    const view = reopen(saved);
+    assert.deepEqual(view.resultRows, resultRows);
+    assert.equal(view.state.stateCivil?.substitutions?.[0].period.intervalos?.[0].dataFim, '2026-12-02');
+    assert.ok(resultRows.some(row => row.label === 'Substituição' && row.type === 'C'));
+    const { workbook } = await files(view.state, saved.result_rows, null, 'TJSP');
+    const memory = workbook.Sheets['Memória da folha'].map((cells: any[]) => cells.join(' | ')).join('\n');
+    for (const text of ['Código de folha 011.001, 011.002', 'em 11/2026: 1 dia (30/11/2026)', 'em 12/2026: 2 dias (01/12/2026 a 02/12/2026)', '÷ 30 × 2 dias (12/2026)']) {
+        assert.ok(memory.includes(text), text);
+    }
+    assert.doesNotMatch(memory, /undefined|NaN/);
+});
+
 test('o congelamento vale só para a folha que gerou o holerite', async () => {
     const { saved } = await save(OFICIAL);
     const view = reopen(saved);

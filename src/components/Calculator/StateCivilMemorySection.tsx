@@ -15,8 +15,8 @@ export const StateCivilMemorySection: React.FC<{ memory: StateCivilPayrollMemory
             <ChevronDown size={18} aria-hidden="true" className="shrink-0 text-neutral-500 transition-transform duration-200 group-open:rotate-180 dark:text-neutral-400" />
         </summary>
         <dl className="divide-y divide-neutral-100 border-t border-neutral-200 px-5 py-2 text-body-xs dark:divide-neutral-800 dark:border-neutral-800">
-            {buildStateCivilMemoryItems(memory).map(item => (
-                <div key={item.label} className="space-y-1 py-2.5">
+            {buildStateCivilMemoryItems(memory).map((item, index) => (
+                <div key={`${item.label}-${index}`} className="space-y-1 py-2.5">
                     <dt className="font-semibold text-neutral-800 dark:text-neutral-100">{item.label}</dt>
                     <dd className="text-neutral-600 dark:text-neutral-300">
                         {item.text}{' '}

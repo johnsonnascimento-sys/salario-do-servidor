@@ -1,4 +1,5 @@
 /** Folha de servidor civil estadual: `power_config.state_civil_positions` e `state_civil_payroll_rules`. */
+import type { CalendarDaySelection } from './rubrics';
 
 /** Versão declarativa (AAAA-MM-DD) com fonte; `valid_to` nulo indica regra em vigor. */
 export type StateCivilVersion<T = object> = { valid_from: string; valid_to: string | null; source: string } & T;
@@ -148,6 +149,36 @@ export interface StateCivilCommissionInput {
     keepsOwnPay?: boolean;
 }
 
+/** Substituição de um cargo em comissão, com os seus dias. */
+export interface StateCivilSubstitutionInput {
+    id: number;
+    /** `id` do cargo substituído em `state_civil_positions`; vazio até a pessoa escolher. */
+    positionId: string;
+    workplace: StateCivilWorkplaceId;
+    /** Nível (1 ou 2) em que a diferença é paga. */
+    step: string;
+    /** Em `dias`, vale `quantity`, no mês da folha. As datas podem atravessar meses. */
+    period: CalendarDaySelection;
+    quantity?: number | null;
+}
+
+/** Substituição em um mês, com a tabela dele. */
+export interface StateCivilSubstitutionSegment {
+    position: string;
+    workplace: StateCivilWorkplaceId;
+    step: string;
+    competence: string;
+    /** Vazio quando a pessoa informou a quantidade. */
+    ranges: { start: string; end: string }[];
+    days: number;
+    /** Dias pagos: o mês inteiro vale o divisor, e nenhum mês passa dele. */
+    paidDays: number;
+    divisor: number;
+    total: number;
+    own: number;
+    difference: number;
+}
+
 /** Dados informados pela pessoa. O único valor em reais é o dos décimos, que não têm tabela. */
 export interface StateCivilPayrollInput {
     situation: StateCivilSituation;
@@ -169,6 +200,7 @@ export interface StateCivilPayrollInput {
     hazardPay?: StateCivilHazardInput;
     /** Décimos já incorporados, em reais por mês. */
     incorporatedAmount?: number;
+    substitutions?: StateCivilSubstitutionInput[];
 }
 
 export interface StateCivilPensionInput {
@@ -213,6 +245,7 @@ export interface StateCivilInputs {
     gratifications?: string[];
     hazardPay?: StateCivilHazardInput;
     incorporatedAmount?: number | null;
+    substitutions?: StateCivilSubstitutionInput[];
 }
 
 /** Parcela do mês com a natureza e as bases em que entra, copiadas da configuração. */
@@ -230,8 +263,10 @@ export interface StateCivilParcel {
     divisor?: number;
     /** Totais que formam a diferença do cargo em comissão. */
     difference?: { total: number; own: number };
+    /** Conta por mês da substituição. */
+    segments?: StateCivilSubstitutionSegment[];
     /** Etapa que gerou a parcela; ausente nas parcelas da tabela do cargo. */
-    origin?: 'gratificacao' | 'incorporada' | 'qualificacao' | 'tempo_servico';
+    origin?: 'gratificacao' | 'incorporada' | 'qualificacao' | 'tempo_servico' | 'substituicao';
     /** Vazia quando o valor foi informado pela pessoa. */
     source: string;
 }

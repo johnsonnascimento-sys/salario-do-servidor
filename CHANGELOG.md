@@ -1,3 +1,16 @@
+## TJSP: substituição (fase 6, entrega 6c) — 27/12/2026
+
+- **Conta:** diferença entre a tabela do cargo substituído e a que a pessoa recebe, por dia (LC nº 1.111/2010, arts. 5º e 6º; Regulamento Interno, arts. 48 a 57).
+- **Dias:** por quantidade, por períodos ou por dias avulsos, em um ou mais cargos. Cada mês usa a sua tabela.
+- **Limites:** o mês inteiro paga a diferença inteira, e nenhum mês paga mais que ela. Data repetida, mês sem tabela e dia de ano anterior são recusados.
+- **Bases:** IAMSPE e IRRF. SPPREV só com a opção pela base ampliada. Fora dos quinquênios e da sexta-parte (T-11). O AQ depende da resposta da pessoa.
+- **Pendência nova (A-8):** o Regulamento não traz o divisor. A conta usa o cadastrado (30), sempre com aviso.
+- **Cadastro:** a validação recusa divisor zero.
+- **Calendário de dias:** o componente comum não passa mais da borda em telas de 360 px.
+- **Competências:** 07 a 12/2026, com dias a partir de 03/2026.
+- **Não muda:** nenhum resultado da PMESP nem dos outros órgãos. O órgão continua **Em breve**. Sem migration.
+- **Testes:** `tests/tjspSubstituicao.test.ts` e `tests/stateCivilSubstitution.test.tsx`, em `npm run test:tjsp`.
+
 ## TJSP: efetivo em cargo em comissão (fase 6, entrega 6b) — 27/12/2026
 
 - **Conta:** as rubricas do cargo efetivo continuam, e uma rubrica própria paga a diferença até o total da classe. Valem as 25 classes, nos dois níveis (LC nº 1.111/2010; LC nº 1.217/2013, Anexo II).

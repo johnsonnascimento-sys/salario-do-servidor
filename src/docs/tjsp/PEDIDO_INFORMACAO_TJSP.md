@@ -32,6 +32,7 @@ Ao texto do plano foram somados o fim da pergunta 3, o item 5-e e as perguntas 1
 > 14. **Gratificação de representação.** Qual ato fixa o percentual da representação das equipes de gabinete e das automatizações do eproc (Portarias nº 10.579 e 10.592/2025)? O valor é o mesmo para os escreventes das equipes de gabinete das UPJs?
 > 15. **AQ sobre gratificações.** O AQ incide sobre a GDAC, as gratificações de Pesquisador, de Estenotipista e de representação e sobre a diferença por substituição?
 > 16. **IRRF sobre auxílios.** Os auxílios de alimentação, transporte, saúde e creche-escola, pagos em dinheiro, sofrem retenção de imposto de renda? Com que fundamento?
+> 17. **Substituição.** Qual é o divisor da diferença diária? Como são pagos o mês de 31 dias e o mês inteiro? Em que nível do cargo em comissão a diferença é calculada? A GDAC e a gratificação de representação são suspensas nesses dias?
 >
 > Se parte das informações couber a outro órgão, peço que ele seja indicado ou que o pedido seja encaminhado.
 

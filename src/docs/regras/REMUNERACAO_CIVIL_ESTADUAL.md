@@ -36,6 +36,7 @@ Rubricas manuais, 13º, férias e outros descontos são **recusados com erro**, 
 | `gratifications` | `id` das gratificações recebidas. A que não vale para o cargo ou a lotação é recusada |
 | `hazardPay` | Grau do laudo. Cargo com parcela em reais na tabela exige `besidesTableParcel` |
 | `incorporatedAmount` | Décimos incorporados, em reais por mês. Só para cargo efetivo |
+| `substitutions` | Um item por cargo substituído: classe, lotação, nível e dias, por quantidade no mês da folha ou por datas |
 
 Quem está só em comissão não informa `pension`. Valor negativo, vazio ou fracionado é recusado.
 
@@ -53,7 +54,8 @@ Quem está só em comissão não informa `pension`. Valor negativo, vazio ou fra
 | Previdência e abono | SPPREV com ou sem teto, opção sobre as parcelas `option_off`, SP-PREVCOM e IAMSPE por idade. INSS para quem está só em comissão |
 | Imposto de Renda | Dependentes e memória com o redutor |
 | Observações, Resultado | Iguais às da folha federal, com avisos, bases, códigos de folha e normas |
-| Benefícios, Gratificações (licença-prêmio), Créditos, Descontos | Cartão “Ainda não entra na conta”, com as verbas que ficam fora do líquido |
+| Créditos eventuais | Substituição: um bloco por cargo, com lotação, nível e dias por quantidade, períodos ou dias avulsos |
+| Benefícios, Gratificações (licença-prêmio), Créditos (13º, férias e avulsos), Descontos | Cartão “Ainda não entra na conta”, com as verbas que ficam fora do líquido |
 
 - **Sem suposição:** cargo, limite ao teto do INSS e IAMSPE começam sem resposta. A tela lista o que falta e leva à pergunta. Não é erro, e não há líquido até a última resposta.
 - **Parcelas da tabela:** aparecem ao escolher o cargo, antes das respostas de previdência, pela mesma função do motor.
@@ -97,7 +99,7 @@ Quem está só em comissão não informa `pension`. Valor negativo, vazio ou fra
 
 ## Adicionais e gratificações
 
-Ordem da conta, sem volta a um passo anterior: tabela, gratificações, AQ, quinquênios e sexta-parte.
+Ordem da conta, sem volta a um passo anterior: tabela, gratificações, substituição, AQ, quinquênios e sexta-parte.
 
 | Rubrica | Conta | Fonte |
 | --- | --- | --- |
@@ -115,6 +117,19 @@ Ordem da conta, sem volta a um passo anterior: tabela, gratificações, AQ, quin
 - **Naturezas:** quinquênios e sexta-parte saem em duas rubricas, permanentes com incorporadas e não incorporadas. A segunda só entra na SPPREV com a opção.
 - **Aniversário:** conta o quinquênio completo até o dia 1º. O que se completa depois entra no mês seguinte, com aviso que torna o líquido não definitivo. Nenhum ato lido diz como a folha paga os dias restantes.
 - **Troca de padrão pela pessoa:** o aviso da regra trocada deixa de aparecer, porque ela não foi usada.
+
+## Substituição
+
+Base: LC 1.111/2010, arts. 5º e 6º; Regulamento Interno, arts. 48 a 57.
+
+- **Conta:** total da tabela do cargo substituído menos o da tabela que a pessoa recebe, dividido pelo divisor cadastrado e multiplicado pelos dias. Adicionais e gratificações ficam fora da diferença.
+- **Divisor:** o Regulamento manda pagar a diferença, mas não diz o divisor nem como contar mês de 31 dias. O divisor é o de `substitution.month_day_divisor`. O mês inteiro paga a diferença inteira, e nenhum mês paga mais que ela. O aviso sempre aparece (A-8).
+- **Meses:** cada mês usa a sua tabela e o cargo atual da pessoa. Mês sem tabela é recusado. Dias de ano anterior também, porque têm cálculo próprio de Imposto de Renda.
+- **Dias:** data repetida ou mais dias que os do mês são recusados. Vários cargos e períodos somam em uma só rubrica, que fecha em centavos uma vez.
+- **Bases:** IAMSPE e IRRF entram. SPPREV só com a opção pela base ampliada. Quinquênios e sexta-parte não (T-11). Sobre o AQ, a pessoa responde.
+- **Sem diferença:** se a tabela do cargo não passa da que a pessoa recebe, não há rubrica, e a tela avisa.
+- **Gratificação que o cargo substituído não admite:** fica na conta, com aviso de que a folha pode suspendê-la nesses dias.
+- **Cargos:** a tela oferece as 25 classes e cita na ajuda as que o art. 5º lista. A lista não está na configuração.
 
 ## Descontos
 
@@ -160,6 +175,7 @@ O mês só abre com SPPREV, INSS, IRRF e teto constitucional cadastrados. `missi
 | `stateCivilFixedRemuneration.ts` | Parcelas da tabela de um cargo |
 | `stateCivilCommission.ts` | Efetivo em comissão: dois cargos, diferença e opção |
 | `stateCivilGratifications.ts` | Gratificações, insalubridade e décimos |
+| `stateCivilSubstitution.ts` | Diferença por dia de substituição |
 | `stateCivilQualification.ts` | AQ por natureza |
 | `stateCivilServiceTime.ts` | Quinquênios e sexta-parte |
 | `stateCivilParcels.ts` | Montagem da parcela, centavos e soma por base |
@@ -181,4 +197,4 @@ O mês só abre com SPPREV, INSS, IRRF e teto constitucional cadastrados. `missi
 
 ## Testes
 
-`npm run test:tjsp`. O teste `tests/stateCivilCalculator.test.tsx` percorre as etapas da tela, e o `tests/stateCivilHolerite.test.ts` confere salvar, reabrir, PDF, Excel e troca de órgão. O teste `tests/tjspFolhaBasica.test.ts` recompõe pelo motor os 702 totais do Anexo 03a e os 50 do Anexo 03b, parcela por parcela. O teste `tests/tjspDescontos.test.ts` confere os nove líquidos “sem auxílios” do plano (seção 10.1), as bordas de SPPREV, INSS e IRRF, o IAMSPE por idade e a independência das bases. O teste `tests/tjspAdicionais.test.ts` confere o tutorial da SGP por natureza, os líquidos com AQ, o Oficial 7R, os aniversários de 5 e 20 anos, as gratificações e a troca de padrão só pela configuração. O teste `tests/tjspComissao.test.ts` confere os dois líquidos de comissionado do plano, as 25 classes nos dois níveis, a base ampliada e a opção pelo cargo efetivo.
+`npm run test:tjsp`. O teste `tests/stateCivilCalculator.test.tsx` percorre as etapas da tela, e o `tests/stateCivilHolerite.test.ts` confere salvar, reabrir, PDF, Excel e troca de órgão. O teste `tests/tjspFolhaBasica.test.ts` recompõe pelo motor os 702 totais do Anexo 03a e os 50 do Anexo 03b, parcela por parcela. O teste `tests/tjspDescontos.test.ts` confere os nove líquidos “sem auxílios” do plano (seção 10.1), as bordas de SPPREV, INSS e IRRF, o IAMSPE por idade e a independência das bases. O teste `tests/tjspAdicionais.test.ts` confere o tutorial da SGP por natureza, os líquidos com AQ, o Oficial 7R, os aniversários de 5 e 20 anos, as gratificações e a troca de padrão só pela configuração. O teste `tests/tjspComissao.test.ts` confere os dois líquidos de comissionado do plano, as 25 classes nos dois níveis, a base ampliada e a opção pelo cargo efetivo. Os testes `tests/tjspSubstituicao.test.ts` e `tests/stateCivilSubstitution.test.tsx` conferem a substituição no motor e na tela.
