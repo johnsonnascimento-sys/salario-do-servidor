@@ -6,6 +6,7 @@ import { applyCommissionProfile } from '../engine/modules/commissionContext';
 import { usesCjfOccupationalRule } from '../engine/modules/occupationalPayCalculations';
 import { normalizeAssistedAuthority, resolveOrgCapabilities } from '../../config/orgCapabilities';
 import { mapMilitaryStateToParams } from './militaryStateToParams';
+import { mapStateCivilStateToParams } from './stateCivilStateToParams';
 import { getTablesForPeriod, toCurrencyCents } from '../../../utils/calculations';
 
 /**
@@ -32,6 +33,7 @@ export function mapStateToAgencyParams(
     agencyConfig?: CourtConfig
 ): IAgencyCalculationParams {
     if (agencyConfig?.militaryPayroll && state.military) return mapMilitaryStateToParams(state, orgSlug, agencyConfig);
+    if (agencyConfig?.stateCivilPayroll) return mapStateCivilStateToParams(state, orgSlug, agencyConfig);
     state = splitCompensatoryLeaveInputs(state);
     const ats = resolveAtsRubrics(state.rubricasExtras, { ...state, agencyConfig });
     const dailiesCap = resolveOrgCapabilities(agencyConfig).dailies;

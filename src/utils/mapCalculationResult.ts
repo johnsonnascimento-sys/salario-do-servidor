@@ -114,6 +114,7 @@ export const mapCalculationResult = (
         gaactaBaseCalculo: bd.gaactaBase || 0,
         rubricasTax: bd.rubricasTax || {},
         militaryMemory: bd.militaryPayrollMemory,
+        stateCivilMemory: bd.stateCivilPayrollMemory,
         totalBruto: result.totalGross ?? result.netSalary + result.totalDeductions,
         totalDescontos: result.totalDeductions,
         liquido: result.netSalary,

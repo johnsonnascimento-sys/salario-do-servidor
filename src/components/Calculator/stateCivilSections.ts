@@ -1,0 +1,87 @@
+import type { CalculatorState, CourtConfig } from '../../types';
+import type { StateCivilAnswerId } from '../../services/agency/adapters/stateCivilStateToParams';
+import { CALCULATOR_SECTIONS, CALCULATOR_STEP, type CalculatorSection } from './calculatorSections';
+import { searchElement, type SearchEntry } from './calculatorSearchIndex';
+import { formatCompetenceTag, type CalculatorStepBadge } from './calculatorStepBadges';
+
+/** Mesmas 12 etapas, ordem e ícones da folha federal; muda só o texto do que a folha estadual pede. */
+export const STATE_CIVIL_STEP = CALCULATOR_STEP;
+
+const TEXTS: Partial<Record<number, Pick<CalculatorSection, 'description'> & Partial<Pick<CalculatorSection, 'label' | 'hint'>>>> = {
+    [STATE_CIVIL_STEP.basic]: { description: 'Informe a situação, o cargo, a lotação e o grau. As parcelas da tabela aparecem em seguida.' },
+    [STATE_CIVIL_STEP.qualification]: { description: 'Adicional por título acima da escolaridade exigida no cargo.' },
+    [STATE_CIVIL_STEP.personalAdvantages]: { description: 'Quinquênios, sexta-parte e décimos incorporados.' },
+    [STATE_CIVIL_STEP.benefits]: { description: 'Auxílios pagos por dia trabalhado, saúde e creche.' },
+    [STATE_CIVIL_STEP.specialCompensation]: {
+        label: 'Gratificações e licenças', description: 'Consulte a RETEJ, quando o cargo a recebe, e as gratificações específicas.',
+    },
+    [STATE_CIVIL_STEP.pension]: { description: 'Responda sobre a previdência e o IAMSPE. As duas respostas mudam o líquido.' },
+    [STATE_CIVIL_STEP.incomeTax]: { description: 'Informe quantos dependentes são considerados para o Imposto de Renda. O resumo mostra a dedução e o redutor.' },
+    [STATE_CIVIL_STEP.credits]: { description: '13º, terço de férias, substituição e outros créditos do mês.', hint: 'Férias, 13º e mais' },
+    [STATE_CIVIL_STEP.discounts]: { description: 'Pensão alimentícia, consignações e faltas.' },
+};
+
+export const STATE_CIVIL_SECTIONS: readonly CalculatorSection[] = CALCULATOR_SECTIONS.map(({ label, Icon, groupId, description }, step) => ({
+    label, Icon, groupId, description, ...TEXTS[step],
+}));
+
+/** Verbas que esta versão ainda não calcula, por etapa. A tela avisa que elas ficam fora do líquido. */
+export const STATE_CIVIL_UPCOMING: Partial<Record<number, readonly string[]>> = {
+    [STATE_CIVIL_STEP.qualification]: ['Adicional de Qualificação'],
+    [STATE_CIVIL_STEP.personalAdvantages]: ['quinquênios', 'sexta-parte', 'décimos incorporados'],
+    [STATE_CIVIL_STEP.benefits]: ['auxílio-alimentação', 'auxílio-transporte', 'auxílio-saúde', 'auxílio creche-escola'],
+    [STATE_CIVIL_STEP.specialCompensation]: ['gratificações específicas', 'insalubridade', 'licença-prêmio em dinheiro'],
+    [STATE_CIVIL_STEP.credits]: ['13º salário', 'terço de férias', 'substituição', 'créditos avulsos'],
+    [STATE_CIVIL_STEP.discounts]: ['pensão alimentícia', 'consignações', 'faltas', 'descontos avulsos'],
+};
+
+export const STATE_CIVIL_HASH_STEP_MAP: Record<string, number> = {
+    '#competencia': STATE_CIVIL_STEP.competence,
+    '#dados-principais': STATE_CIVIL_STEP.basic,
+    '#retej': STATE_CIVIL_STEP.specialCompensation,
+    '#previdencia': STATE_CIVIL_STEP.pension,
+    '#iamspe': STATE_CIVIL_STEP.pension,
+    '#dependentes-ir': STATE_CIVIL_STEP.incomeTax,
+    '#observacoes': STATE_CIVIL_STEP.notes,
+    '#resultado': STATE_CIVIL_STEP.result,
+    '#detalhamento': STATE_CIVIL_STEP.result,
+};
+
+/** Onde cada pergunta em aberto é respondida. */
+export const STATE_CIVIL_ANSWER_TARGET: Record<StateCivilAnswerId, { step: number; elementId: string }> = {
+    cargo: { step: STATE_CIVIL_STEP.basic, elementId: 'dados-principais' },
+    previdencia: { step: STATE_CIVIL_STEP.pension, elementId: 'previdencia' },
+    iamspe: { step: STATE_CIVIL_STEP.pension, elementId: 'iamspe' },
+    idades: { step: STATE_CIVIL_STEP.pension, elementId: 'iamspe' },
+};
+
+/** Índice da busca do cabeçalho: etapas e cartões que já recebem dados. */
+export function buildStateCivilSearchIndex(config: CourtConfig): SearchEntry[] {
+    const positions = config.stateCivilPayroll?.positions?.versions.flatMap(version => version.positions) ?? [];
+    return [
+        ...STATE_CIVIL_SECTIONS.map(({ label }, step): SearchEntry => ({
+            id: `step-${step}`, label, destination: { kind: 'step', step },
+            aliases: step === STATE_CIVIL_STEP.result ? ['holerite', 'contracheque'] : [...(STATE_CIVIL_UPCOMING[step] ?? [])],
+        })),
+        searchElement(STATE_CIVIL_STEP.competence, 'competencia', 'Mês e ano da folha', ['mês', 'ano', 'referência']),
+        searchElement(STATE_CIVIL_STEP.basic, 'dados-principais', 'Cargo, lotação e grau',
+            ['situação', 'gabinete', 'nível', 'padrão', 'Gratificação Judiciária', ...new Set(positions.map(position => position.label))]),
+        searchElement(STATE_CIVIL_STEP.specialCompensation, 'retej', 'RETEJ', ['regime especial', 'trabalho externo']),
+        searchElement(STATE_CIVIL_STEP.pension, 'previdencia', 'Previdência', ['SPPREV', 'INSS', 'SP-PREVCOM', 'previdência complementar', 'teto do INSS']),
+        searchElement(STATE_CIVIL_STEP.pension, 'iamspe', 'IAMSPE', ['assistência médica', 'plano de saúde', 'beneficiários', 'agregados']),
+        searchElement(STATE_CIVIL_STEP.incomeTax, 'dependentes-ir', 'Dependentes para IR', ['dependentes', 'dedução por dependente', 'IRRF']),
+    ];
+}
+
+/** Marcadores do menu: competência escolhida e etapas com pergunta em aberto. */
+export function stateCivilStepBadges(
+    state: Pick<CalculatorState, 'mesRef' | 'anoRef'>,
+    missing: StateCivilAnswerId[],
+): Partial<Record<number, CalculatorStepBadge>> {
+    const competence = formatCompetenceTag(state.mesRef, state.anoRef);
+    const open = new Set(missing.map(id => STATE_CIVIL_ANSWER_TARGET[id].step));
+    return {
+        ...(competence && { [STATE_CIVIL_STEP.competence]: { label: competence, tone: 'info', ariaLabel: `Competência ${competence}` } }),
+        ...Object.fromEntries([...open].map(step => [step, { label: '!', tone: 'warning', ariaLabel: 'Falta responder' }])),
+    };
+}

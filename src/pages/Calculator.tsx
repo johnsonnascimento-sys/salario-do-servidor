@@ -33,7 +33,7 @@ import { FieldCalculator } from '../components/Calculator/FieldCalculator';
 import { HubOrgSelectorView } from '../components/Calculator/HubOrgSelectorView';
 import { HubOrgSwitcherModal } from '../components/Calculator/HubOrgSwitcherModal';
 import { useCalculatorHub } from '../components/Calculator/hooks/useCalculatorHub';
-import { MilitaryCalculator } from '../components/Calculator/MilitaryCalculator';
+import { StatePayrollCalculator } from '../components/Calculator/StatePayrollCalculator';
 import { resolveOrgCapabilities } from '../services/config/orgCapabilities';
 import DonationModal from '../components/DonationModal';
 import { INITIAL_STATE } from '../types';
@@ -249,11 +249,11 @@ export default function Calculator() {
         />
     );
 
-    // Folha de militar estadual: etapas próprias, com o mesmo estado, resumo e ações da folha federal.
-    if (courtConfig.militaryPayroll) {
+    // Folhas estaduais, militar e civil: etapas próprias, com o mesmo estado, resumo e ações da folha federal.
+    if (courtConfig.militaryPayroll || courtConfig.stateCivilPayroll) {
         return (
             <React.Fragment key={courtConfig.orgSlug}>
-                <MilitaryCalculator
+                <StatePayrollCalculator
                     key={formKey} courtConfig={courtConfig} agencyName={resolvedAgencyName} state={effectiveState}
                     resultRows={resultRows} calculationStatus={calculationStatus} calculationError={calculationError} resultMessage={resultMessage}
                     update={update} updateMany={updateMany} actions={payslipActions} barHeight={barHeight} feedback={feedback}

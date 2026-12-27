@@ -130,6 +130,7 @@ export const CALCULATED_STATE_KEYS: Array<keyof CalculatedPayrollState> = [
     'gaactaBaseCalculo',
     'rubricasTax',
     'militaryMemory',
+    'stateCivilMemory',
     'totalBruto',
     'totalDescontos',
     'liquido',

@@ -1,0 +1,297 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import React from 'react';
+import { MemoryRouter } from 'react-router-dom';
+import { act, create, type ReactTestInstance, type ReactTestRenderer } from 'react-test-renderer';
+import { CalculatorNavigation } from '../src/components/Calculator/CalculatorNavigation';
+import { searchCalculator } from '../src/components/Calculator/calculatorSearchIndex';
+import { CALCULATOR_SECTIONS } from '../src/components/Calculator/calculatorSections';
+import {
+    buildStateCivilSearchIndex,
+    STATE_CIVIL_ANSWER_TARGET,
+    STATE_CIVIL_HASH_STEP_MAP,
+    STATE_CIVIL_SECTIONS,
+    STATE_CIVIL_STEP,
+} from '../src/components/Calculator/stateCivilSections';
+import { StatePayrollCalculator } from '../src/components/Calculator/StatePayrollCalculator';
+import { useCalculatorResults } from '../src/hooks/calculator/useCalculatorResults';
+import { useCalculatorState } from '../src/hooks/calculator/useCalculatorState';
+import {
+    changeStateCivilPosition,
+    changeStateCivilSituation,
+    missingStateCivilAnswers,
+    stateCivilCompetences,
+    stateCivilInputsOf,
+    stateCivilPositionOptions,
+} from '../src/services/agency/adapters/stateCivilStateToParams';
+import { AgencyCalculationEngine } from '../src/services/agency/engine/AgencyCalculationEngine';
+import type { StateCivilInputs } from '../src/types/stateCivilPayroll';
+import { stateCivilCourtConfig } from './fixtures/stateCivilConfig';
+
+const read = (path: string) => readFileSync(path, 'utf8');
+const courtConfig = stateCivilCourtConfig(read);
+const agency = { slug: courtConfig.orgSlug!, name: courtConfig.orgName!, type: '' };
+const engine = new AgencyCalculationEngine();
+const ESCREVENTE: StateCivilInputs = {
+    situation: 'efetivo', positionId: 'escrevente_tecnico_judiciario', workplace: 'geral', step: 'A',
+    limitedToRgpsCeiling: false, healthContributes: true, age: 40,
+};
+
+let latest: ReturnType<typeof useCalculatorResults>;
+let patch: ReturnType<typeof useCalculatorState>['updateMany'];
+
+/** Mesma ligação de estado, cálculo e tela feita por `useCalculator` e pela página. */
+function Harness() {
+    const { state, update, updateMany } = useCalculatorState();
+    latest = useCalculatorResults(state, engine, courtConfig, agency);
+    patch = updateMany;
+    return (
+        <StatePayrollCalculator courtConfig={courtConfig} agencyName={agency.name} state={latest.effectiveState} resultRows={latest.resultRows}
+            calculationStatus={latest.calculationStatus} calculationError={latest.calculationError} resultMessage="Calculando..."
+            update={update} updateMany={updateMany} barHeight={72}
+            actions={{ canSaveOrExport: true, savingPayslip: false, onExportPDF() {}, onExportExcel() {}, onSavePayslip() {}, onOpenPayslips() {}, onClearCalculator() {} }} />
+    );
+}
+
+/** Só o que os componentes compartilhados tocam fora do React. */
+function installBrowserStubs() {
+    const events = { addEventListener() {}, removeEventListener() {} };
+    const stubs: Record<string, unknown> = {
+        window: { requestAnimationFrame: () => 0, cancelAnimationFrame() {}, scrollTo() {}, matchMedia: () => ({ matches: false, ...events }), setTimeout, clearTimeout, ...events },
+        document: { body: { style: {} }, documentElement: { style: {} }, activeElement: null, getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], ...events },
+        fetch: () => new Promise(() => {}),
+    };
+    const previous = Object.fromEntries(Object.keys(stubs).map(key => [key, (globalThis as any)[key]]));
+    Object.assign(globalThis, stubs);
+    return () => { Object.assign(globalThis, previous); };
+}
+
+const textOf = (node: ReactTestInstance): string => node.children.map(child => typeof child === 'string' ? child : textOf(child)).join('');
+const money = (value: string) => new RegExp(value.replace(/[.]/g, '\\.'));
+
+async function mount(run: (view: ReturnType<typeof viewOf>) => Promise<void>) {
+    const restore = installBrowserStubs();
+    let tree!: ReactTestRenderer;
+    try {
+        await act(async () => { tree = create(<MemoryRouter><Harness /></MemoryRouter>); });
+        await act(async () => patch({ anoRef: 2026, mesRef: 'DEZEMBRO' }));
+        await run(viewOf(tree));
+    } finally {
+        await act(async () => tree?.unmount());
+        restore();
+    }
+}
+
+function viewOf(tree: ReactTestRenderer) {
+    const navigation = () => tree.root.findByType(CalculatorNavigation);
+    const content = () => tree.root.findByProps({ 'data-calculator-content': true });
+    const field = (label: string) => {
+        const wrapper = content().findAllByType('label').find(item => textOf(item).startsWith(label));
+        assert.ok(wrapper, `campo ${label}`);
+        return wrapper.find(item => ['input', 'select'].includes(item.type as string));
+    };
+    return {
+        tree, navigation, content, field,
+        goTo: async (step: number) => { await act(async () => navigation().props.onChange(step)); },
+        button: (name: string) => tree.root.findAllByType('button').find(item => textOf(item) === name || item.props['aria-label'] === name),
+        change: async (label: string, value: string) => { await act(async () => field(label).props.onChange({ target: { value } })); },
+        check: async (label: string, checked = true) => { await act(async () => field(label).props.onChange({ target: { checked } })); },
+        sidebar: () => textOf(tree.root.findByProps({ 'aria-label': 'Resumo em tempo real do holerite' })),
+    };
+}
+
+test('a folha civil usa as mesmas 12 etapas da folha federal', () => {
+    assert.equal(STATE_CIVIL_SECTIONS.length, 12);
+    assert.deepEqual(STATE_CIVIL_SECTIONS.map(section => [section.Icon, section.groupId]), CALCULATOR_SECTIONS.map(section => [section.Icon, section.groupId]));
+    assert.ok(STATE_CIVIL_SECTIONS.every(section => section.label && section.description));
+});
+
+test('sem respostas a tela diz o que falta e onde responder, sem erro e sem líquido', async () => {
+    await mount(async ({ content, navigation, button, goTo, sidebar, tree }) => {
+        assert.equal(navigation().props.sections.length, 12);
+        assert.match(textOf(content()), /Para calcular, responda/);
+        assert.equal(content().findAllByProps({ id: 'calculator-error' }).length, 0);
+        assert.match(sidebar(), /Faltam 3 respostas/);
+        assert.deepEqual(Object.keys(navigation().props.badges).map(Number), [STATE_CIVIL_STEP.competence, STATE_CIVIL_STEP.basic, STATE_CIVIL_STEP.pension]);
+
+        // O aviso leva à etapa da pergunta.
+        await act(async () => button('Diga se há desconto do IAMSPE.')!.props.onClick());
+        assert.equal(navigation().props.step, STATE_CIVIL_STEP.pension);
+        assert.equal(content().findAllByProps({ type: 'radio' }).filter(item => item.props.checked).length, 0);
+
+        await goTo(STATE_CIVIL_STEP.result);
+        assert.match(textOf(content()), /Faltam 3 respostas/);
+        assert.equal(tree.root.findAllByProps({ role: 'alert' }).length, 0);
+    });
+});
+
+test('a pessoa preenche a folha básica e chega ao líquido do motor', async () => {
+    await mount(async ({ content, navigation, goTo, change, check, sidebar, field, button }) => {
+        await goTo(STATE_CIVIL_STEP.basic);
+        const options = () => field('Cargo').findAllByType('option').map(textOf);
+        assert.equal(options().length, 27);
+        await change('Buscar cargo', 'escrevente tecnico');
+        assert.match(textOf(content()), /1 cargo encontrado/);
+        await change('Cargo', ESCREVENTE.positionId);
+        assert.equal(field('Grau').props.value, 'A');
+        // As parcelas aparecem antes das respostas de previdência.
+        assert.match(textOf(content()), /Total da tabela.*6\.782,54/);
+        // O cargo escolhido continua na lista quando a busca muda.
+        await change('Buscar cargo', 'oficial');
+        assert.ok(options().some(label => /Escrevente/.test(label)));
+
+        await goTo(STATE_CIVIL_STEP.pension);
+        await check('Não, contribuo sobre toda a base');
+        await check('Sim, há desconto');
+        assert.match(sidebar(), /Falta 1 resposta/);
+        await change('Sua idade', '40');
+        assert.equal(latest.calculationStatus, 'ready');
+        assert.equal(latest.effectiveState.liquido, 5149.84);
+        assert.match(sidebar(), /Escrevente.*Ref\. .*grau A.*Lotação geral/);
+        assert.match(textOf(content()), money('849,85'));
+        assert.deepEqual(Object.keys(navigation().props.badges).map(Number), [STATE_CIVIL_STEP.competence]);
+
+        await goTo(STATE_CIVIL_STEP.incomeTax);
+        assert.match(textOf(content()), money('647,20'));
+        await act(async () => button('Adicionar dependente')!.props.onClick());
+        assert.equal(latest.effectiveState.dependentes, 1);
+        assert.ok(latest.effectiveState.liquido > 5149.84);
+        await act(async () => button('Remover dependente')!.props.onClick());
+
+        await goTo(STATE_CIVIL_STEP.notes);
+        await act(async () => content().findByType('textarea').props.onChange({ target: { value: 'conferir holerite' } }));
+
+        await goTo(STATE_CIVIL_STEP.result);
+        const result = textOf(content());
+        for (const text of ['5.149,84', '849,85', '647,20', '135,65', 'Memória de cálculo e fontes', '001.001', '004.800', 'Bases do mês']) {
+            assert.match(result, new RegExp(text.replace(/[.]/g, '\\.')));
+        }
+        assert.doesNotMatch(result, /PSS|Funpresp|sem diárias|undefined|NaN/);
+        assert.deepEqual(latest.resultRows.map(row => row.type), ['C', 'C', 'C', 'D', 'D', 'D'].slice(-latest.resultRows.length));
+        const total = latest.resultRows.reduce((sum, row) => sum + Math.round(row.value * 100) * (row.type === 'C' ? 1 : -1), 0);
+        assert.equal(total, 514984);
+        assert.equal(latest.dailiesResultRows.length, 0);
+    });
+});
+
+test('pendência que muda o líquido aparece no cartão, no rótulo e no resultado', async () => {
+    await mount(async ({ content, goTo, sidebar }) => {
+        // Limitada ao teto: a regra do regime complementar tem pendência aberta.
+        await act(async () => patch({ stateCivil: { ...ESCREVENTE, positionId: 'oficial_de_justica', limitedToRgpsCeiling: true, complementaryPercent: 7.5 } }));
+        const memory = latest.effectiveState.stateCivilMemory!;
+        await goTo(STATE_CIVIL_STEP.specialCompensation);
+        assert.match(textOf(content()), /31,74% do padrão/);
+        assert.equal(/Líquido não definitivo/.test(sidebar()), !memory.definitive);
+        await goTo(STATE_CIVIL_STEP.result);
+        for (const pendency of memory.pendencies) assert.ok(textOf(content()).includes(pendency.message), pendency.id);
+        assert.equal(/Líquido não definitivo/.test(textOf(content())), !memory.definitive);
+        assert.ok(memory.pendencies.length > 0);
+    });
+});
+
+test('quem está só em comissão vê INSS por faixa e não vê SPPREV', async () => {
+    await mount(async ({ content, goTo, change, check, button }) => {
+        await act(async () => patch({ stateCivil: ESCREVENTE }));
+        await goTo(STATE_CIVIL_STEP.basic);
+        await change('Situação', 'so_comissao');
+        assert.ok(button('Desfazer'));
+        assert.equal(latest.effectiveState.stateCivil?.positionId, '');
+        assert.equal(latest.effectiveState.stateCivil?.age, 40);
+        await change('Cargo', 'assistente_judiciario');
+        await goTo(STATE_CIVIL_STEP.pension);
+        assert.doesNotMatch(textOf(content().findByProps({ id: 'previdencia' })), /Sua previdência é limitada/);
+        await check('Não desconta');
+        assert.match(textOf(content()), money('988,09'));
+        assert.doesNotMatch(latest.resultRows.map(row => row.label).join(), /SPPREV|IAMSPE/);
+    });
+});
+
+test('beneficiários do IAMSPE entram com idade, e a idade em branco pede resposta', async () => {
+    await mount(async ({ goTo, change, button, sidebar }) => {
+        await act(async () => patch({ stateCivil: ESCREVENTE }));
+        const own = latest.effectiveState.liquido;
+        await goTo(STATE_CIVIL_STEP.pension);
+        await act(async () => button('Adicionar beneficiário')!.props.onClick());
+        assert.match(sidebar(), /Falta 1 resposta/);
+        await change('Idade do beneficiário 1', '10');
+        assert.ok(latest.effectiveState.liquido < own);
+        await act(async () => button('Remover beneficiário 1')!.props.onClick());
+        assert.equal(latest.effectiveState.liquido, own);
+    });
+});
+
+test('troca de cargo e de situação remove só o incompatível, e desfazer restaura', async () => {
+    const competence = '2026-12';
+    const kept = changeStateCivilPosition(courtConfig, competence, { ...ESCREVENTE, step: 'F' }, 'oficial_de_justica');
+    assert.deepEqual([kept.inputs.step, kept.inputs.age, kept.removed], ['F', 40, []]);
+    const cabinet = stateCivilPositionOptions(courtConfig, competence, 'efetivo').find(item => !item.workplaces.gabinete)!;
+    assert.deepEqual(changeStateCivilPosition(courtConfig, competence, { ...ESCREVENTE, workplace: 'gabinete' }, cabinet.id).removed, ['lotação em gabinete']);
+    const commission = changeStateCivilSituation(ESCREVENTE, 'so_comissao');
+    assert.deepEqual(commission.removed, ['cargo da situação anterior', 'respostas da previdência']);
+    assert.deepEqual(missingStateCivilAnswers(commission.inputs).map(item => item.id), ['cargo']);
+
+    await mount(async ({ goTo, change, button }) => {
+        await act(async () => patch({ stateCivil: ESCREVENTE }));
+        await goTo(STATE_CIVIL_STEP.basic);
+        await change('Situação', 'so_comissao');
+        await act(async () => button('Desfazer')!.props.onClick());
+        assert.deepEqual(stateCivilInputsOf(latest.effectiveState), ESCREVENTE);
+        assert.equal(button('Desfazer'), undefined);
+    });
+});
+
+test('só o mês com tabela completa é oferecido, e a tela diz o que falta', async () => {
+    const { available, next } = stateCivilCompetences(courtConfig, 2026);
+    assert.deepEqual([available[0], available.at(-1), next?.competence], ['2026-07', '2026-12', '2027-01']);
+    assert.ok(next!.missing.includes('SPPREV') && next!.missing.includes('INSS'));
+    await mount(async ({ content, goTo }) => {
+        await act(async () => patch({ stateCivil: ESCREVENTE }));
+        assert.match(textOf(content()), /01\/2027 ainda não está na lista porque falta cadastrar/);
+        await act(async () => patch({ anoRef: 2027, mesRef: 'JANEIRO' }));
+        assert.match(textOf(content().findByProps({ id: 'calculator-error' })), /01\/2027 ainda não está disponível/);
+        const month = content().findByProps({ 'aria-label': 'Mês da folha' });
+        assert.ok(month.findAllByType('option').find(option => option.props.value === 'JANEIRO')!.props.disabled);
+        await goTo(STATE_CIVIL_STEP.result);
+        assert.equal(latest.resultRows.length, 0);
+    });
+});
+
+test('verba que a versão não calcula aparece como fora da conta em cada etapa', async () => {
+    await mount(async ({ content, goTo }) => {
+        for (const step of [STATE_CIVIL_STEP.qualification, STATE_CIVIL_STEP.personalAdvantages, STATE_CIVIL_STEP.benefits, STATE_CIVIL_STEP.credits, STATE_CIVIL_STEP.discounts]) {
+            await goTo(step);
+            assert.match(textOf(content()), /Ainda não entra na conta/);
+        }
+    });
+});
+
+test('todo campo tem rótulo e a busca leva a um cartão que existe', async () => {
+    await mount(async ({ tree, content, goTo }) => {
+        await act(async () => patch({ stateCivil: { ...ESCREVENTE, positionId: 'oficial_de_justica', limitedToRgpsCeiling: true, beneficiaryAges: [null], aggregateAges: [70] } }));
+        for (let step = 0; step < STATE_CIVIL_STEP.result; step += 1) {
+            await goTo(step);
+            const form = content().findByType('form');
+            const labels = form.findAllByType('label');
+            for (const control of form.findAll(item => ['input', 'select', 'textarea'].includes(item.type as string))) {
+                const labelled = control.props['aria-label'] || control.props['aria-labelledby']
+                    || labels.some(label => label.props.htmlFor === control.props.id && control.props.id)
+                    || labels.some(label => label.findAll(item => item === control).length > 0);
+                assert.ok(labelled, `campo sem rótulo na etapa ${step}`);
+            }
+        }
+        const targets = [
+            ...buildStateCivilSearchIndex(courtConfig).map(entry => entry.destination),
+            ...Object.values(STATE_CIVIL_ANSWER_TARGET).map(target => ({ kind: 'element' as const, ...target })),
+            ...Object.entries(STATE_CIVIL_HASH_STEP_MAP).filter(([, step]) => step !== STATE_CIVIL_STEP.result)
+                .map(([hash, step]) => ({ kind: 'element' as const, step, elementId: hash.slice(1) })),
+        ];
+        for (const target of targets) {
+            if (target.kind !== 'element') continue;
+            await goTo(target.step);
+            assert.ok(tree.root.findAllByProps({ id: target.elementId }).length > 0, target.elementId);
+        }
+    });
+    const [first] = searchCalculator(buildStateCivilSearchIndex(courtConfig), 'iamspe');
+    assert.equal(first.destination.step, STATE_CIVIL_STEP.pension);
+});

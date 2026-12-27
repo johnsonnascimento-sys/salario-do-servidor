@@ -13,6 +13,7 @@ import {
 import type { CalculatorState, CourtConfig } from '../../types';
 import type { PayslipResultRow } from '../../types/user';
 import { militaryRoleText } from '../../utils/militaryPayslip';
+import { stateCivilRoleText } from '../../utils/stateCivilPayslip';
 import { formatCurrency } from '../../utils/calculations';
 import { getPayrollPresentation } from '../../utils/payrollPresentation';
 import type { PayslipDisplayRow } from '../../utils/payslipRows';
@@ -91,6 +92,7 @@ export const LivePayslipSidebar: React.FC<LivePayslipSidebarProps> = ({
     }, [summary.payrollNet, summary.payrollDebits]);
 
     const roleSummary = useMemo(() => {
+        if (courtConfig.stateCivilPayroll || state.stateCivilMemory) return state.stateCivilMemory ? stateCivilRoleText(state.stateCivilMemory) : '';
         const noFunctionCode = courtConfig.careerCatalog?.noFunctionCode ?? '';
         const cargoLabel = courtConfig.careerCatalog?.cargoLabels?.[state.cargo] || state.cargo;
         const parts: string[] = [];
@@ -107,7 +109,7 @@ export const LivePayslipSidebar: React.FC<LivePayslipSidebarProps> = ({
             parts.push(state.militaryMemory.proLabore.functionLabel);
         }
         return parts.join(' · ');
-    }, [courtConfig.careerCatalog, state.cargo, state.padrao, state.funcao, state.commissionProfile, state.militaryMemory?.proLabore?.functionLabel, state.militaryMemory?.inactive]);
+    }, [courtConfig.careerCatalog, state.cargo, state.padrao, state.funcao, state.commissionProfile, state.militaryMemory?.proLabore?.functionLabel, state.militaryMemory?.inactive, state.stateCivilMemory, courtConfig.stateCivilPayroll]);
 
     const secondaryActionClass =
         'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-2.5 py-2 text-body-xs font-semibold text-neutral-700 transition-colors hover:border-brand-blue/40 hover:bg-neutral-50 hover:text-brand-ink disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:border-brand-sky/50 dark:hover:bg-neutral-800 dark:hover:text-white';

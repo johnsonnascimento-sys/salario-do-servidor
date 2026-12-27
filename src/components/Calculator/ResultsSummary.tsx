@@ -17,6 +17,7 @@ import {
 } from '../../utils/militaryPayslip';
 import { getPayrollPresentation } from '../../utils/payrollPresentation';
 import type { PayslipResultRow } from '../../types/user';
+import { stateCivilRowMemory } from './StateCivilMemorySection';
 import {
   IncomeTaxCalculationMemoryBlock,
   IrEaCalculationMemoryBlock,
@@ -50,6 +51,7 @@ interface SummarySectionProps {
 
 const renderRowTaxMemory = (row: PayslipDisplayRow, state: CalculatorState): React.ReactNode => {
   if (row.type !== 'D') return null;
+  if (state.stateCivilMemory) return stateCivilRowMemory(row.label, state);
   if (row.label === 'CONTRIBUIÇÃO RPPS (PSS)' && state.pensionMemory?.mensal) {
     return (
       <RppsCalculationMemoryBlock
@@ -398,8 +400,8 @@ export const ResultsSummary: React.FC<ResultsSummaryProps> = ({
     dailiesNet,
   } = getPayrollPresentation(state, resultRows, dailiesResultRows);
 
-  // Na folha militar, a diária de alimentação entra no próprio holerite.
-  const payrollTitle = state.military ? 'Holerite' : 'Holerite (sem diárias)';
+  // Nas folhas estaduais não há diárias em pagamento separado.
+  const payrollTitle = state.military || state.stateCivilMemory ? 'Holerite' : 'Holerite (sem diárias)';
   const payrollTotals: SummaryTotal[] = [
     { label: 'Total Créditos (Holerite)', value: payrollCredits, tone: 'success' },
     { label: 'Total Débitos (Holerite)', value: payrollDebits, tone: 'error' },
