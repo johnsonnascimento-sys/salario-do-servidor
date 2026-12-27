@@ -1,0 +1,42 @@
+{
+  "id": "remuneracao_civil_estadual",
+  "presets": [],
+  "steps": [],
+  "card": {
+    "notApplicable": "A tela da folha civil estadual entra na fase 5 do plano do TJSP; o órgão está em coming_soon."
+  },
+  "engine": {
+    "files": [
+      "src/services/agency/engine/modules/stateCivilPayroll.ts",
+      "src/services/agency/engine/modules/stateCivilFixedRemuneration.ts",
+      "src/services/agency/engine/modules/stateCivilPendencies.ts",
+      "src/services/agency/engine/modules/stateRounding.ts",
+      "src/services/agency/engine/modules/stateRuleVersions.ts"
+    ],
+    "entry": "src/services/agency/engine/AgencyCalculationEngine.ts"
+  },
+  "configuration": {
+    "layers": [
+      "power"
+    ],
+    "files": [
+      "src/services/config/mapEffectiveConfig.ts",
+      "src/services/admin/stateCivilConfigValidation.ts",
+      "supabase/migrations/20261227100000_register_tjsp_power_and_org.sql",
+      "supabase/migrations/20261227102000_tjsp_state_civil_payroll_rules.sql"
+    ]
+  },
+  "state": [
+    "src/types/stateCivilPayroll.ts",
+    "src/services/agency/engine/types.ts"
+  ],
+  "result": [
+    "src/services/agency/engine/modules/stateCivilPayroll.ts"
+  ],
+  "rule": "src/docs/regras/REMUNERACAO_CIVIL_ESTADUAL.md",
+  "tests": [
+    "tests/tjspFolhaBasica.test.ts",
+    "scripts/test-tjsp-folha-basica.mjs",
+    "scripts/test-tjsp-config.mjs"
+  ]
+}

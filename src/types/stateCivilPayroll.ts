@@ -104,3 +104,51 @@ export interface StateCivilPayrollConfig {
     /** Ausente indica cadastro incompleto: o cálculo deve recusar, nunca assumir zero. */
     positions?: StateCivilPositions;
 }
+
+/** Situação de quem recebe: decide a previdência (SPPREV ou INSS) e a tabela usada. */
+export type StateCivilSituation = 'efetivo' | 'efetivo_em_comissao' | 'so_comissao';
+
+/** Dados informados pela pessoa. Nenhum valor oficial entra por aqui. */
+export interface StateCivilPayrollInput {
+    situation: StateCivilSituation;
+    /** `id` em `state_civil_positions`. */
+    positionId: string;
+    workplace: StateCivilWorkplaceId;
+    /** Grau (A a R) do cargo efetivo ou nível (1 ou 2) do cargo em comissão. */
+    step: string;
+}
+
+/** Parcela do mês com a natureza e as bases em que entra, copiadas da configuração. */
+export interface StateCivilParcel {
+    id: string;
+    label: string;
+    code: string[];
+    nature: StateCivilNature;
+    bases: Record<StateCivilBase, StateCivilIncidence>;
+    amount: number;
+    /** Percentual e valor sobre o qual ele incide, quando a parcela não é fixa em reais. */
+    percent?: number;
+    percentBase?: number;
+    source: string;
+}
+
+/** Regra adotada sem confirmação, com o aviso da configuração. */
+export interface StateCivilPendency {
+    id: string;
+    message: string;
+    /** Parcelas ou descontos a que o aviso se refere. */
+    subjects: string[];
+    /** A confirmação pode mudar o líquido. */
+    affectsNet: boolean;
+}
+
+export interface StateCivilPayrollMemory {
+    competence: string;
+    situation: StateCivilSituation;
+    position: { id: string; label: string; reference: string; step: string; workplace: StateCivilWorkplaceId };
+    parcels: StateCivilParcel[];
+    gross: number;
+    pendencies: StateCivilPendency[];
+    /** Falso enquanto faltar desconto ou houver pendência que mude o líquido. */
+    definitive: boolean;
+}

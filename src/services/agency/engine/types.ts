@@ -49,6 +49,8 @@ import type { SpecificGratificationType } from '../../../types/calculatorState';
 import type { PensionParticipation, PensionRetroEntry } from '../../../types/pension';
 
 export interface IAgencyCalculationParams extends ICalculationParams {
+    /** Folha de servidor civil estadual. */
+    stateCivil?: import('../../../types/stateCivilPayroll').StateCivilPayrollInput;
     geccEntries?: GeccEntry[];
     nightShiftEntries?: NightShiftEntry[];
     /** Folha de militar estadual; ausente usa o padrão da regra. */

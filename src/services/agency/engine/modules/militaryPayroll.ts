@@ -30,7 +30,7 @@ import { calculateMilitaryMonthComposition, composeMilitaryMonth } from './milit
 import { collectMilitaryPendingWarnings, MUNICIPAL_TAX_LABEL } from './militaryPendencies';
 import { calculateDesignationVacation } from './militaryReserveDesignation';
 import { closeRubricCents } from './militaryRounding';
-import { requireRule } from './militaryRules';
+import { requireRule, resolveMilitaryReferences } from './militaryRules';
 import { calculateMilitaryStandaloneBenefits } from './militaryStandaloneBenefits';
 import { calculateMilitaryThirteenth } from './militaryThirteenth';
 import { calculateMilitaryVacation } from './militaryVacation';
@@ -45,16 +45,7 @@ function assertSupported(params: IAgencyCalculationParams) {
     if (unsupported.length) throw new Error(`Ainda não disponível para esta folha: ${unsupported.join(', ')}.`);
 }
 
-/** Tabela de padrões e tabela de IR vigentes na competência (AAAA-MM). */
-export function resolveMilitaryReferences(config: CourtConfig, competence: string) {
-    const periodo = [...(config.adjustment_schedule ?? [])]
-        .filter(entry => entry.date && entry.date.slice(0, 7) <= competence)
-        .sort((a, b) => String(a.date).localeCompare(String(b.date))).pop()?.period;
-    const tabelaIR = Object.entries(config.historico_ir_metadata ?? {})
-        .filter(([key]) => hasConfirmedMonthlyIncomeTaxTable(config, key, competence))
-        .sort(([, a], [, b]) => a.validFrom.localeCompare(b.validFrom)).pop()?.[0];
-    return { periodo, tabelaIR };
-}
+export { resolveMilitaryReferences };
 
 function resolveRankVersionForCompetence(config: CourtConfig, competence: string) {
     return resolveMonth(config.careerCatalog?.rankVersions, competence);

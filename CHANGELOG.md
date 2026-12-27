@@ -1,3 +1,11 @@
+## TJSP: composição da folha básica no motor (fase 4, entrega 4a) — 27/12/2026
+
+- **Motor:** a folha civil estadual calcula padrão, Gratificação Judiciária, parcela fixa, RETEJ e diferença de gabinete (LC nº 1.111/2010, arts. 35 e 37; LC nº 1.217/2013; LC nº 1.273/2015; Resolução TJSP nº 1.014/2026), das competências 07/2026 em diante. Todo número vem de `state_civil_positions`, `state_civil_payroll_rules` e `salary_bases`.
+- **Pendências:** a parcela fixa e a diferença de gabinete seguem o padrão da T-08 e geram aviso.
+- **Limite:** ainda sem previdência, IAMSPE e IRRF, que entram na 4b. O órgão continua **Em breve**, sem tela.
+- **Teste:** 752 totais oficiais recompostos pelo motor, parcela por parcela (`npm run test:tjsp`).
+- **Não muda:** nenhum resultado da PMESP nem dos outros órgãos. A busca das tabelas da competência saiu do arquivo militar para `stateRuleVersions.ts`. Sem migration.
+
 ## Módulos paulistas comuns: eventos (TJSP, fase 3, entrega 3b) — 27/12/2026
 
 - **Extração:** avos do 13º, composição do 13º e do terço, conta da pensão alimentícia e corte do teto saem dos arquivos `military*` para `state*`. As validações, os abatimentos e os avisos da pensão continuam na folha militar. No teto, a folha informa o nome da assistência médica e a pendência citada no aviso.

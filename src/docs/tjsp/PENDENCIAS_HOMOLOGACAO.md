@@ -41,7 +41,7 @@ Os códigos `T-01` a `T-19` são os do plano. `T-20` é nova nesta entrega.
 | A-1 | O art. 37-A, § 4º, da LC 1.111 diz que o AQ não se incorpora, e a LC 1.012, art. 8º, § 1º, item 8, exclui da base as vantagens não incorporáveis instituídas em lei. O padrão aprovado (incidir) fica; a leitura contrária tem apoio legal. Sem SPPREV sobre o AQ, o líquido sobe (no estudo, R$ 51,63 no Escrevente 5A com graduação) | `T-03` | Pode esperar a resposta do TJSP. Rever antes da fase 6 |
 | A-2 | O plano não diz se o AQ incide sobre GDAC, Pesquisador, Estenotipista, representação e diferença de substituição | `T-14`, `T-11` | **Antes da fase 6** |
 | A-3 | As Portarias 10.579 e 10.592/2025 não fixam o percentual da representação. O Relatório de Gestão dá 100% do 1-A; a cópia do Comunicado 94/2024 traz R$ 680,65 (70% do 1-A) para as equipes das UPJs | `T-14` | Pedido ao TJSP |
-| A-4 | Nas tabelas da área da saúde a parcela fixa é R$ 392,81, valor igual ao da insalubridade média. Não somar insalubridade de novo sem confirmação | `T-08`, `T-12` | Antes da fase 4 |
+| A-4 | Nas tabelas da área da saúde a parcela fixa é R$ 392,81, valor igual ao da insalubridade média. Não somar insalubridade de novo sem confirmação | `T-08`, `T-12` | **Antes da fase 6.** A fase 4 não calcula insalubridade |
 | A-5 | A LC 644, art. 1º, § 2º, confirma a média de 1/12 no 13º para representação, substituição e insalubridade | Nenhuma | Não |
 
 ## 3. Itens “A conferir” monitorados
