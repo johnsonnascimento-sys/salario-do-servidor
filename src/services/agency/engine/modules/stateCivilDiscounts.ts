@@ -1,5 +1,6 @@
 import type { CourtConfig } from '../../../../types';
 import type { IncomeTaxCalculationMemory } from '../../../../types/incomeTax';
+import type { StateAlimonyComposition } from '../../../../types/stateAlimony';
 import type {
     StateCivilDiscount,
     StateCivilMonthlyBase,
@@ -12,6 +13,9 @@ import { resolveEffectiveConstitutionalCeiling } from '../../../config/constitut
 import { resolveMonth } from '../../../config/monthlyRule';
 import { centsToCurrency, mulDecimal, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
 import type { IAgencyCalculationParams } from '../types';
+import type { StateAlimonyPlan } from './stateAlimony';
+import { calculateStateAlimony } from './stateAlimonyMonth';
+import { ALIMONY_ID, monthlyStateCivilAlimony, type StateCivilAlimonyShare } from './stateCivilAlimony';
 import { calculateStateCivilHealthContribution } from './stateCivilHealthContribution';
 import { stateCivilBaseCents } from './stateCivilParcels';
 import { calculateStateCivilPension, resolveRgpsTable } from './stateCivilPension';
@@ -40,16 +44,21 @@ export const missingStateCivilTables = (config: CourtConfig, rules: StateCivilPa
 export interface StateCivilDiscounts extends Pick<StateCivilPayrollMemory, 'bases' | 'discounts' | 'incomeTaxDeductions'> {
     totalCents: number;
     incomeTaxMemory: IncomeTaxCalculationMemory;
+    /** Base da pensão por percentual. */
+    alimonyComposition?: Omit<StateAlimonyComposition, 'extraPays'>;
     pendencies: StateCivilPendencySource[];
 }
 
 /** Evento pago à parte do mês: imposto próprio e nome no rótulo de cada desconto. */
 export interface StateCivilDiscountEvent {
-    tax: '13' | 'ferias';
+    /** `mensal`: o rendimento soma com os do mês, e o evento paga só a diferença do imposto. */
+    tax: '13' | 'ferias' | 'mensal';
     /** Como em "SPPREV (13º)". */
     suffix: string;
     /** Bases do mês, quando a previdência do evento soma com a dele: o evento paga só a diferença. */
     monthBaseCents?: StateCivilBaseCents;
+    /** Descontos do mês, exigidos quando há rendimento tributado pelo imposto `mensal`. */
+    month?: StateCivilDiscounts;
 }
 
 export type StateCivilBaseCents = Record<StateCivilMonthlyBase, number>;
@@ -60,14 +69,40 @@ export type StateCivilBaseCents = Record<StateCivilMonthlyBase, number>;
  */
 export const calculateStateCivilDiscounts = (
     params: IAgencyCalculationParams, config: CourtConfig, rules: StateCivilPayrollRules, input: StateCivilPayrollInput, competence: string,
-    parcels: StateCivilParcel[],
+    parcels: StateCivilParcel[], alimony?: StateAlimonyPlan,
 ): StateCivilDiscounts => calculateStateCivilBaseDiscounts(params, config, rules, input, competence, {
     spprev: stateCivilBaseCents(parcels, 'spprev', input.pension?.includeOptionalParcels === true),
     iamspe: stateCivilBaseCents(parcels, 'iamspe'),
     irrf: stateCivilBaseCents(parcels, 'irrf'),
-});
+}, undefined, monthlyStateCivilAlimony(alimony, parcels));
 
-/** Previdência, IAMSPE e IRRF sobre bases já somadas, do mês ou de um evento. */
+/** Desconto da pensão, sem a parte que já saiu na antecipação do 13º. */
+function describeAlimonyDiscount({ plan, paidCents = 0 }: StateCivilAlimonyShare, alimonyCents: number, base: number | undefined): StateCivilDiscount {
+    if (paidCents > alimonyCents) throw new Error(`${plan.label}: o valor já descontado na antecipação passa da pensão sobre o 13º inteiro. Confira.`);
+    return {
+        id: ALIMONY_ID, label: plan.label, base: base ?? centsToCurrency(plan.fixedCents), source: plan.source,
+        ...(plan.mode === 'percentual' && { percent: plan.percent }),
+        ...(paidCents > 0 && { monthAmount: centsToCurrency(paidCents) }),
+        amount: centsToCurrency(alimonyCents - paidCents),
+    };
+}
+
+/** Imposto do evento que soma com o mês: o do total menos o do mês. Rendimento isento não paga nem deduz. */
+function calculateAddedIncomeTax(
+    params: IAgencyCalculationParams, month: StateCivilDiscounts | undefined, taxableCents: number, pensionCents: number, dependentsCents: number, alimonyDeductionCents: number,
+) {
+    if (taxableCents === 0) return { ...calculateStateMonthlyIncomeTax(params, 0, 0, 0), monthTaxCents: undefined };
+    if (!month) throw new Error('Faltam os descontos do mês para apurar o imposto desta verba.');
+    const { bases, incomeTaxDeductions: deductions, discounts } = month;
+    const sum = (...values: number[]) => sumClosedCents(values.map(value => roundHalfUpToCents(value)));
+    const whole = calculateStateMonthlyIncomeTax(params, taxableCents + sum(bases.irrf),
+        pensionCents + sum(deductions.previdencia, deductions.previdenciaComplementar), dependentsCents,
+        { alimonyDeductionCents: alimonyDeductionCents + sum(deductions.pensaoAlimenticia ?? 0) });
+    const monthTaxCents = sum(discounts.find(item => item.id === 'irrf')?.amount ?? 0);
+    return { ...whole, taxCents: Math.max(0, whole.taxCents - monthTaxCents), monthTaxCents };
+}
+
+/** Previdência, IAMSPE, IRRF e pensão alimentícia sobre bases já somadas, do mês ou de um evento. */
 export function calculateStateCivilBaseDiscounts(
     params: IAgencyCalculationParams,
     config: CourtConfig,
@@ -76,6 +111,7 @@ export function calculateStateCivilBaseDiscounts(
     competence: string,
     baseCents: StateCivilBaseCents,
     event?: StateCivilDiscountEvent,
+    alimony?: StateCivilAlimonyShare,
 ): StateCivilDiscounts {
     const { rgps, tabelaIR, missing } = resolveMonthTables(config, rules, competence);
     if (!rgps || !tabelaIR || missing.length) {
@@ -88,13 +124,14 @@ export function calculateStateCivilBaseDiscounts(
     const named = <T extends { label: string }>(items: T[]) =>
         event ? items.map(item => ({ ...item, label: `${item.label} (${event.suffix})` })) : items;
 
-    // A remuneração tributável é o salário de contribuição de quem está só em comissão.
+    // A remuneração tributável é o salário de contribuição de quem está só em comissão, salvo a verba em dinheiro, que segue a base da previdência.
+    const rgpsCents = event?.tax === 'mensal' ? spprevCents : taxableCents;
     const contributionOf = (ownBaseCents: number, rgpsBaseCents: number) =>
         calculateStateCivilPension({ rules, input, competence, rgps, ownBaseCents, rgpsBaseCents });
     const month = event?.monthBaseCents;
-    const sumsWithMonth = month && (input.situation === 'so_comissao' ? taxableCents : spprevCents) > 0;
-    const pension = named(!sumsWithMonth ? contributionOf(spprevCents, taxableCents)
-        : contributionOf(sumClosedCents([spprevCents, month.spprev]), sumClosedCents([taxableCents, month.irrf])).map((item, index) => {
+    const sumsWithMonth = month && (input.situation === 'so_comissao' ? rgpsCents : spprevCents) > 0;
+    const pension = named(!sumsWithMonth ? contributionOf(spprevCents, rgpsCents)
+        : contributionOf(sumClosedCents([spprevCents, month.spprev]), sumClosedCents([rgpsCents, month.irrf])).map((item, index) => {
             const monthAmount = contributionOf(month.spprev, month.irrf)[index]?.amount ?? 0;
             return { ...item, monthAmount, amount: centsToCurrency(roundHalfUpToCents(item.amount) - roundHalfUpToCents(monthAmount)) };
         }));
@@ -104,16 +141,27 @@ export function calculateStateCivilBaseDiscounts(
     const dependentsCents = dependents === 0 ? 0
         : roundHalfUpToCents(mulDecimal(dependents, requireLimit(config.values?.deducao_dep, 'Dedução por dependente')));
     const taxParams = { ...params, tabelaIR };
-    const tax = event ? calculateStateSeparateIncomeTax(taxParams, event.tax, taxableCents, pensionCents, dependentsCents)
-        : calculateStateMonthlyIncomeTax(taxParams, taxableCents, pensionCents, dependentsCents);
+    const computeTax = (alimonyDeductionCents: number) => {
+        if (event?.tax === 'mensal') return calculateAddedIncomeTax(taxParams, event.month, taxableCents, pensionCents, dependentsCents, alimonyDeductionCents);
+        const result = event ? calculateStateSeparateIncomeTax(taxParams, event.tax, taxableCents, pensionCents, dependentsCents, { alimonyDeductionCents })
+            : calculateStateMonthlyIncomeTax(taxParams, taxableCents, pensionCents, dependentsCents, { alimonyDeductionCents });
+        return { ...result, monthTaxCents: undefined };
+    };
+    // O imposto depende da pensão com título, e a pensão por percentual depende do imposto: saem juntos.
+    const { alimonyCents, tax, composition } = calculateStateAlimony({
+        plan: alimony?.plan, credits: alimony?.credits ?? [], computeTax,
+        deductions: [...pension, ...health].map(item => ({ key: item.id, label: item.label, cents: roundHalfUpToCents(item.amount), byDefault: false })),
+    });
+    const alimonyDiscount = alimony ? named([describeAlimonyDiscount(alimony, alimonyCents, composition?.base)]) : [];
     const { pss = 0, ...otherDeductions } = tax.memory.deducoes;
     const incomeTaxMemory = input.situation === 'so_comissao'
         ? { ...tax.memory, deducoes: { ...otherDeductions, inss: pss } } : tax.memory;
 
     const discounts: StateCivilDiscount[] = [...pension, ...health, ...named([{
         id: 'irrf' as const, label: 'IRRF', base: centsToCurrency(roundHalfUpToCents(tax.memory.baseCalculo)), amount: centsToCurrency(tax.taxCents),
+        ...(tax.monthTaxCents !== undefined && { monthAmount: centsToCurrency(tax.monthTaxCents) }),
         source: config.historico_ir_metadata?.[tabelaIR]?.reference ?? '',
-    }])];
+    }]), ...alimonyDiscount];
     const [main, complementary] = pension;
     // Falta holerite que confirme o fechamento em centavos dos descontos com regra própria do Estado.
     const rounded = [...pension.filter(item => item.id !== 'inss'), ...health].filter(item => item.amount > 0);
@@ -124,10 +172,12 @@ export function calculateStateCivilBaseDiscounts(
             previdencia: main.amount,
             previdenciaComplementar: complementary?.amount ?? 0,
             dependentes: centsToCurrency(dependentsCents),
+            ...(alimony?.plan.hasTitle && { pensaoAlimenticia: centsToCurrency(alimonyCents) }),
             metodo: tax.memory.deducoes.metodoAplicado ?? 'legal',
         },
         totalCents: sumClosedCents(discounts.map(item => roundHalfUpToCents(item.amount))),
         incomeTaxMemory,
+        ...(composition && { alimonyComposition: composition }),
         pendencies: [
             ...rounded.map(item => ({ id: rules.cents_rounding.pending_id, subject: item.label, affectsNet: true })),
             ...(input.situation === 'so_comissao' || event ? [] : [{

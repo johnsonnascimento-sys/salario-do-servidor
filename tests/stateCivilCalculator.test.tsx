@@ -321,7 +321,7 @@ test('só o mês com tabela completa é oferecido, e a tela diz o que falta', as
 
 test('verba que a versão não calcula aparece como fora da conta em cada etapa', async () => {
     await mount(async ({ content, goTo }) => {
-        for (const step of [STATE_CIVIL_STEP.benefits, STATE_CIVIL_STEP.specialCompensation, STATE_CIVIL_STEP.credits, STATE_CIVIL_STEP.discounts]) {
+        for (const step of [STATE_CIVIL_STEP.benefits, STATE_CIVIL_STEP.credits, STATE_CIVIL_STEP.discounts]) {
             await goTo(step);
             assert.match(textOf(content()), /Ainda não entra na conta/);
         }

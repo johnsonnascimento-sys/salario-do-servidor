@@ -1,3 +1,4 @@
+import type { StateAlimonyRow } from '../../../../types/stateAlimony';
 import { centsToCurrency, divDecimal, mulDecimal, roundHalfUpToCents, sumClosedCents, truncateToCents } from '../decimalPrecision';
 
 const MAX_ITERATIONS = 40;
@@ -18,14 +19,6 @@ export interface StateAlimonyPlan {
     truncate: boolean;
     otherBaseCents: number;
     otherDeductionsCents: number;
-}
-
-/** Linha da composição da base. */
-export interface StateAlimonyRow {
-    key: string;
-    label: string;
-    amount: number;
-    included: boolean;
 }
 
 export const alimonyShare = (plan: StateAlimonyPlan, baseCents: number) =>

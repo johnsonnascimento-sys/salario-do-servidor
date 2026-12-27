@@ -13,7 +13,7 @@ const TEXTS: Partial<Record<number, Pick<CalculatorSection, 'description'> & Par
     [STATE_CIVIL_STEP.personalAdvantages]: { description: 'Quinquênios, sexta-parte e décimos incorporados.' },
     [STATE_CIVIL_STEP.benefits]: { description: 'Auxílios pagos por dia trabalhado, saúde e creche.' },
     [STATE_CIVIL_STEP.specialCompensation]: {
-        label: 'Gratificações e licenças', description: 'Marque as gratificações e a insalubridade que você recebe. A RETEJ entra sozinha.',
+        label: 'Gratificações e licenças', description: 'Marque as gratificações e a insalubridade que você recebe. A RETEJ entra sozinha. Licença-prêmio e férias em dinheiro também ficam aqui.',
     },
     [STATE_CIVIL_STEP.pension]: { description: 'Responda sobre a previdência e o IAMSPE. As duas respostas mudam o líquido. O abono de permanência também entra aqui.' },
     [STATE_CIVIL_STEP.incomeTax]: { description: 'Informe quantos dependentes são considerados para o Imposto de Renda. O resumo mostra a dedução e o redutor.' },
@@ -28,9 +28,8 @@ export const STATE_CIVIL_SECTIONS: readonly CalculatorSection[] = CALCULATOR_SEC
 /** Verbas que esta versão ainda não calcula, por etapa. A tela avisa que elas ficam fora do líquido. */
 export const STATE_CIVIL_UPCOMING: Partial<Record<number, readonly string[]>> = {
     [STATE_CIVIL_STEP.benefits]: ['auxílio-alimentação', 'auxílio-transporte', 'auxílio-saúde', 'auxílio creche-escola'],
-    [STATE_CIVIL_STEP.specialCompensation]: ['licença-prêmio em dinheiro'],
     [STATE_CIVIL_STEP.credits]: ['créditos avulsos'],
-    [STATE_CIVIL_STEP.discounts]: ['pensão alimentícia', 'consignações', 'faltas', 'descontos avulsos'],
+    [STATE_CIVIL_STEP.discounts]: ['consignações', 'faltas', 'descontos avulsos'],
 };
 
 export const STATE_CIVIL_HASH_STEP_MAP: Record<string, number> = {
@@ -43,6 +42,8 @@ export const STATE_CIVIL_HASH_STEP_MAP: Record<string, number> = {
     '#retej': STATE_CIVIL_STEP.specialCompensation,
     '#gratificacoes': STATE_CIVIL_STEP.specialCompensation,
     '#insalubridade': STATE_CIVIL_STEP.specialCompensation,
+    '#licenca-premio': STATE_CIVIL_STEP.specialCompensation,
+    '#pensao-alimenticia': STATE_CIVIL_STEP.discounts,
     '#previdencia': STATE_CIVIL_STEP.pension,
     '#iamspe': STATE_CIVIL_STEP.pension,
     '#abono-permanencia': STATE_CIVIL_STEP.pension,
@@ -69,6 +70,8 @@ export const STATE_CIVIL_ANSWER_TARGET: Record<StateCivilAnswerId, { step: numbe
     decimo_terceiro: { step: STATE_CIVIL_STEP.credits, elementId: 'decimo-terceiro' },
     ferias: { step: STATE_CIVIL_STEP.credits, elementId: 'ferias' },
     abono: { step: STATE_CIVIL_STEP.pension, elementId: 'abono-permanencia' },
+    pecunia: { step: STATE_CIVIL_STEP.specialCompensation, elementId: 'licenca-premio' },
+    pensao: { step: STATE_CIVIL_STEP.discounts, elementId: 'pensao-alimenticia' },
 };
 
 /** Índice da busca do cabeçalho: etapas e cartões que já recebem dados. */
@@ -96,6 +99,8 @@ export function buildStateCivilSearchIndex(config: CourtConfig): SearchEntry[] {
         searchElement(STATE_CIVIL_STEP.credits, 'substituicao', 'Substituição', ['substituto', 'cargo vago', 'diferença por dia']),
         searchElement(STATE_CIVIL_STEP.credits, 'decimo-terceiro', '13º salário', ['gratificação natalina', 'antecipação', 'décimo terceiro', 'avos']),
         searchElement(STATE_CIVIL_STEP.credits, 'ferias', 'Terço de férias', ['1/3 de férias', 'terço constitucional', 'períodos de férias']),
+        searchElement(STATE_CIVIL_STEP.specialCompensation, 'licenca-premio', 'Licença-prêmio e férias em dinheiro', ['pecúnia', 'conversão em pecúnia', 'indenização de férias']),
+        searchElement(STATE_CIVIL_STEP.discounts, 'pensao-alimenticia', 'Pensão alimentícia', ['alimentos', 'decisão judicial']),
     ];
 }
 

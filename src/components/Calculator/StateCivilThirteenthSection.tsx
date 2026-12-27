@@ -125,9 +125,12 @@ export const StateCivilThirteenthSection: React.FC<StateCivilSectionProps> = ({ 
                                 hint="Responda não se ingressou, saiu ou teve afastamento sem vencimentos neste ano."
                                 options={{ yes: 'Sim, o ano inteiro', no: 'Não, só parte do ano' }} onChange={fullYear => set({ fullYear })} />
                             {thirteenth.fullYear === false && <PartialYearFields thirteenth={thirteenth} year={year} set={set} />}
-                            <div className="max-w-xs">
+                            <div className="max-w-xs space-y-2">
                                 <NumberField label={`Antecipação já recebida em ${year}, valor bruto (R$)`} step="0.01" value={thirteenth.advanceReceived} onChange={advanceReceived => set({ advanceReceived })} />
-                                <p className={`${hintClass} mt-1`}>Se não recebeu, informe 0.</p>
+                                <p className={hintClass}>Se não recebeu, informe 0.</p>
+                                {inputs.alimony?.mode === 'percentual' && (thirteenth.advanceReceived ?? 0) > 0 && (
+                                    <NumberField label="Pensão alimentícia já descontada na antecipação (R$)" step="0.01" value={thirteenth.alimonyPaid} onChange={alimonyPaid => set({ alimonyPaid })} />
+                                )}
                             </div>
                             <AverageFields thirteenth={thirteenth} year={year} set={set} rubrics={averages} received={received} />
                         </div>

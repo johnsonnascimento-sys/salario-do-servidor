@@ -110,8 +110,30 @@ export function stateCivilDiscountText({ id, base, percent, brackets, monthAmoun
     }
     if (steps) return `Base ${formatCurrency(base)}: ${steps} = ${formatCurrency(amount)}.`;
     if (id === 'antecipacao_13') return `Recebida ${formatCurrency(base)}. Abatida uma vez: ${formatCurrency(amount)}.`;
+    if (id === 'pensao_alimenticia' && percent === undefined) return `Valor fixo mensal: ${formatCurrency(amount)}.`;
+    if (id === 'pensao_alimenticia' && monthAmount !== undefined) {
+        return `${formatCurrency(base)} × ${formatPercentValue(percent!)}, menos ${formatCurrency(monthAmount)} já descontados na antecipação = ${formatCurrency(amount)}.`;
+    }
+    if (id === 'irrf' && monthAmount !== undefined) {
+        return `Base do mês com esta verba ${formatCurrency(base)}: imposto ${formatCurrency(Math.round((amount + monthAmount) * 100) / 100)}, menos ${formatCurrency(monthAmount)} já descontados no mês = ${formatCurrency(amount)}.`;
+    }
     if (percent !== undefined) return `${formatCurrency(base)} × ${formatPercentValue(percent)} = ${formatCurrency(amount)}.`;
     return `Base ${formatCurrency(base)}. Valor ${formatCurrency(amount)}.`;
+}
+
+/** Base da pensão e efeito no imposto. */
+function alimonyItems({ alimony }: StateCivilPayrollMemory): StateCivilMemoryItem[] {
+    if (!alimony) return [];
+    const { composition, deductible } = alimony;
+    const list = (rows: { label: string; amount: number; included: boolean }[], other: number) =>
+        [...rows.filter(row => row.included).map(row => `${row.label} ${formatCurrency(row.amount)}`), ...(other > 0 ? [`outros ${formatCurrency(other)}`] : [])].join('; ') || 'nada';
+    return [
+        ...(composition ? [{
+            label: 'Pensão alimentícia: base do mês',
+            text: `Créditos: ${list(composition.credits, composition.otherBase)}. Abatimentos: ${list(composition.deductions, composition.otherDeductions)}. Base ${formatCurrency(composition.base)}.`,
+        }] : []),
+        { label: 'Pensão alimentícia: Imposto de Renda', text: deductible ? 'Entra nas deduções legais, por haver decisão, acordo homologado ou escritura.' : 'Não reduz o imposto.' },
+    ];
 }
 
 /** Memória em texto, na ordem da conta: parcelas, bases, descontos e deduções do IRRF. */
@@ -121,6 +143,7 @@ export function buildStateCivilMemoryItems(memory: StateCivilPayrollMemory): Sta
         [situation === 'so_comissao' ? 'INSS' : 'SPPREV', deductions.previdencia],
         ['SP-PREVCOM', deductions.previdenciaComplementar],
         ['dependentes', deductions.dependentes],
+        ['pensão alimentícia', deductions.pensaoAlimenticia ?? 0],
     ] as const;
     return [
         ...parcels.map(parcel => ({ label: parcel.label, text: parcelText(parcel), source: parcel.source || undefined })),
@@ -141,6 +164,7 @@ export function buildStateCivilMemoryItems(memory: StateCivilPayrollMemory): Sta
                 ? 'Desconto simplificado, por ser maior que as deduções legais.'
                 : `Deduções legais: ${legal.filter(([, value]) => value > 0).map(([label, value]) => `${label} ${formatCurrency(value)}`).join(' + ') || 'nenhuma'}.`,
         },
+        ...alimonyItems(memory),
         ...(memory.events ?? []).flatMap(event => [
             ...stateCivilEventItems(event, situation === 'so_comissao'),
             ...event.discounts.map(item => ({ label: item.label, text: stateCivilDiscountText(item), source: item.source || undefined })),

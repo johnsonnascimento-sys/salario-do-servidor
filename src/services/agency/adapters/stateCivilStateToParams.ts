@@ -211,6 +211,8 @@ function toEngineInput(inputs: StateCivilInputs): StateCivilPayrollInput {
         ...toEngineAddons(inputs),
         ...(inputs.thirteenth && { thirteenth: inputs.thirteenth }),
         ...(inputs.vacation && { vacation: inputs.vacation }),
+        ...(inputs.leaveCash && { leaveCash: inputs.leaveCash }),
+        ...(inputs.alimony && { alimony: inputs.alimony }),
     };
 }
 

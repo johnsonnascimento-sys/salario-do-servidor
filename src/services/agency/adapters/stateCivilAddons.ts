@@ -3,11 +3,12 @@ import type { StateCivilInputs, StateCivilPayrollInput, StateCivilPosition } fro
 import { resolveMonth } from '../../config/monthlyRule';
 import { stateCivilExercise, stateCivilOwnWorkplace } from '../engine/modules/stateCivilCommission';
 import { eligibleStateCivilGratifications, hasFixedAmountInTable } from '../engine/modules/stateCivilGratifications';
+import { stateCivilAlimonyProblem } from '../engine/modules/stateCivilAlimony';
 import { stateCivilPermanenceProblem } from '../engine/modules/stateCivilPermanence';
 import { isTitleAboveRequirement } from '../engine/modules/stateCivilQualification';
 import { stateCivilSubstitutionProblem, SUBSTITUTION_ID } from '../engine/modules/stateCivilSubstitution';
 
-export type StateCivilAddonAnswerId = 'aq' | 'tempo' | 'insalubridade' | 'substituicao' | 'abono';
+export type StateCivilAddonAnswerId = 'aq' | 'tempo' | 'insalubridade' | 'substituicao' | 'abono' | 'pensao';
 
 /** Cargo escolhido, na tabela da competência. */
 export const stateCivilPositionOf = (config: CourtConfig, competence: string, { positionId }: Pick<StateCivilInputs, 'positionId'>): StateCivilPosition | undefined =>
@@ -79,6 +80,7 @@ export function missingStateCivilAddonAnswers(config: CourtConfig, competence: s
         ? undecidedQualificationParcels(config, competence, inputs).filter(option => qualification.parcels?.[option.id] === undefined) : [];
     const timeOpen = serviceTime && (serviceTime.mode === 'periods' ? typeof serviceTime.periods !== 'number' : !serviceTime.admissionDate);
     const { rules, positions } = config.stateCivilPayroll!;
+    const alimonyProblem = stateCivilAlimonyProblem(inputs.alimony, rules, competence);
     const permanenceProblem = stateCivilPermanenceProblem(inputs, rules, competence);
     const substitutionProblem = positions && stateCivilSubstitutionProblem(inputs.substitutions, rules, positions, config, competence);
     return [
@@ -91,6 +93,7 @@ export function missingStateCivilAddonAnswers(config: CourtConfig, competence: s
             && { id: 'insalubridade' as const, message: 'Confirme se a insalubridade é paga além da parcela da tabela.' },
         substitutionProblem && { id: 'substituicao' as const, message: substitutionProblem },
         permanenceProblem && { id: 'abono' as const, message: permanenceProblem },
+        alimonyProblem && { id: 'pensao' as const, message: alimonyProblem },
     ].filter((item): item is { id: StateCivilAddonAnswerId; message: string } => Boolean(item));
 }
 

@@ -2,21 +2,23 @@ import type { CourtConfig } from '../../../types';
 import type { StateCivilPayrollInput } from '../../../types/stateCivilPayroll';
 import { calculateStateCivilEarnings } from '../engine/modules/stateCivilEarnings';
 import type { StateCivilEventContext } from '../engine/modules/stateCivilEvents';
+import { calculateStateCivilLeaveCash } from '../engine/modules/stateCivilLeaveCash';
 import { calculateStateCivilThirteenth } from '../engine/modules/stateCivilThirteenth';
 import { calculateStateCivilVacation } from '../engine/modules/stateCivilVacation';
 import type { IAgencyCalculationParams } from '../engine/types';
 
-export type StateCivilEventAnswerId = 'decimo_terceiro' | 'ferias';
+export type StateCivilEventAnswerId = 'decimo_terceiro' | 'ferias' | 'pecunia';
 
 const EVENTS: { id: StateCivilEventAnswerId; calculate: (context: StateCivilEventContext) => unknown }[] = [
     { id: 'decimo_terceiro', calculate: calculateStateCivilThirteenth },
     { id: 'ferias', calculate: calculateStateCivilVacation },
+    { id: 'pecunia', calculate: calculateStateCivilLeaveCash },
 ];
 
 /** Primeira pergunta em aberto de cada evento, dita pelo próprio motor. */
 export function missingStateCivilEventAnswers(config: CourtConfig, competence: string, input: StateCivilPayrollInput) {
     const { rules, positions } = config.stateCivilPayroll!;
-    if (!positions || (!input.thirteenth && !input.vacation)) return [];
+    if (!positions || (!input.thirteenth && !input.vacation && !input.leaveCash)) return [];
     const params = { agencyConfig: config, competencia: competence, dependents: 0 } as unknown as IAgencyCalculationParams;
     let context: StateCivilEventContext;
     try {

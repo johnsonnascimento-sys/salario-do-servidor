@@ -1,6 +1,7 @@
 import type { StateCivilAverageMemory, StateCivilThirteenthInput } from '../../../../types/stateCivilEvents';
 import type { StateCivilParcel, StateCivilPayrollInput, StateCivilRubric } from '../../../../types/stateCivilPayroll';
 import { addDecimal, centsToCurrency, dec, divDecimal, mulDecimal, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
+import { ALIMONY_ID } from './stateCivilAlimony';
 import {
     closeStateCivilEvent, formatStateCompetence, missingTableMessage, referenceParcels, requireStateCivilEventRubric, resolveReference,
     stateCivilContributionParts, stateCivilEventBases, stateCivilEventCandidate, stateCivilEventIncidence, stateCivilEventNotice, stateCivilEventPendencies, type StateCivilEventContext, type StateCivilEventResult,
@@ -122,7 +123,10 @@ function calculateAdvance(context: StateCivilEventContext, thirteenth: StateCivi
     return {
         ...closed,
         pendencies: [...closed.pendencies, ...stateCivilEventPendencies(context, { ...rubric, pending: undefined }, 'thirteenth', thirteenth, composed.composition, [])],
-        notices: missing ? [notice('tabela', missingTableMessage(missing, reference))] : [],
+        notices: [
+            ...(missing ? [notice('tabela', missingTableMessage(missing, reference))] : []),
+            ...(context.alimony?.mode === 'percentual' ? [notice('pensao', 'A antecipação sai sem pensão alimentícia, que é descontada no acerto, sobre o 13º inteiro. Confira a decisão.')] : []),
+        ],
     };
 }
 
@@ -153,6 +157,7 @@ function calculateSettlement(context: StateCivilEventContext, thirteenth: StateC
     };
     const grossCents = amounts.manualCents ?? amounts.computedCents;
     const deductedCents = Math.min(advanceCents, grossCents);
+    const alimonyPaidCents = informedExtraCents(thirteenth.alimonyPaid, `${TARGET}: pensão já descontada`);
 
     const complementary = rules.thirteenth.complementary_pension;
     const paysComplementary = (input.pension?.complementaryPercent ?? 0) > 0;
@@ -165,6 +170,7 @@ function calculateSettlement(context: StateCivilEventContext, thirteenth: StateC
             event: { tax: '13', suffix: TARGET }, bases: stateCivilEventBases(rubric, amounts),
             input: paysComplementary && !withComplementary ? { ...input, pension: { ...input.pension!, complementaryPercent: 0 } } : input,
         },
+        alimonyPaidCents: advanceCents > 0 ? alimonyPaidCents : undefined,
         others: deductedCents === 0 ? [] : [{
             id: 'antecipacao_13', label: 'Antecipação do 13º já recebida', base: centsToCurrency(advanceCents), amount: centsToCurrency(deductedCents), source: rule.source,
         }],
@@ -192,6 +198,8 @@ function calculateSettlement(context: StateCivilEventContext, thirteenth: StateC
             ...(averages.some(item => item.memory.id === SUBSTITUTION_ID) ? [notice('substituicao',
                 'A média da substituição usa os valores recebidos no ano, sem atualizar para a tabela de dezembro.')] : []),
             ...(advanceCents > deductedCents ? [notice('devolucao', `A antecipação passa do 13º devido em ${money(advanceCents - deductedCents)}. A diferença é compensada com a folha.`)] : []),
+            ...(advanceCents > 0 && alimonyPaidCents === undefined && closed.event.discounts.some(item => item.id === ALIMONY_ID && item.amount > 0) ? [notice('pensao',
+                'A pensão incide sobre o 13º inteiro. Se parte já saiu na antecipação, informe quanto.')] : []),
             ...(closed.netCents < 0 ? [notice('saldo', 'Os descontos passam do saldo do 13º e reduzem o líquido da folha.')] : []),
         ],
     };

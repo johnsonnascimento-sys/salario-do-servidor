@@ -2,7 +2,9 @@ import { mapEffectiveConfigToCourtConfig } from '../../src/services/config/mapEf
 import { militaryEffectiveConfig } from './militaryConfig';
 
 /** Acréscimos posteriores às regras, na ordem das migrações. Como no banco, o que já está cadastrado prevalece. */
-const RULE_PATCHES = ['20261228100000_tjsp_thirteenth_rules', '20261228110000_tjsp_vacation_permanence_rules'];
+const RULE_PATCHES = [
+    '20261228100000_tjsp_thirteenth_rules', '20261228110000_tjsp_vacation_permanence_rules', '20261228120000_tjsp_leave_cash_alimony_rules',
+];
 
 function applyRulePatch(rules: any, { version_fields: versionFields = {}, ...patch }: any) {
     for (const [key, fields] of Object.entries<any>(versionFields)) {

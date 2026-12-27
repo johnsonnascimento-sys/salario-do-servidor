@@ -95,3 +95,56 @@ test('terço e abono pela tela: opção, períodos, Personalizar, cargo com rest
         assert.equal(latest.calculationStatus, 'ready');
     });
 });
+
+test('pensão e verbas em dinheiro pela tela: perguntas, base personalizada, 13º e retirada', async () => {
+    await mount(async ({ content, goTo, change, button, check, sidebar }) => {
+        await act(async () => patch({ stateCivil: ESCREVENTE }));
+        const before = latest.effectiveState.liquido;
+        const card = (id: string) => textOf(content().findByProps({ id }));
+        const press = async (name: string) => { await act(async () => button(name)!.props.onClick()); };
+        const answer = async (label: string) => {
+            const wrapper = content().findAllByType('label').find(item => textOf(item) === label)!;
+            await act(async () => wrapper.findByType('input').props.onChange());
+        };
+        await goTo(STATE_CIVIL_STEP.discounts);
+        await check('Pago pensão alimentícia em folha', true);
+        assert.match(card('pensao-alimenticia'), /informe um percentual/);
+        assert.match(sidebar(), /Falta 1 resposta/);
+        await press('30%');
+        assert.match(card('pensao-alimenticia'), money('1.585,65'));
+        assert.match(card('pensao-alimenticia'), /Confira na decisão ou no acordo/);
+        await press('Personalizar cálculo');
+        await check('IRRF', false);
+        await press('Aplicar ajustes');
+        assert.equal(stateCivilInputsOf(latest.effectiveState).alimony!.included!.irrf, false);
+        assert.match(card('pensao-alimenticia'), money('1.779,81'));
+        assert.doesNotMatch(card('pensao-alimenticia'), /Confira na decisão ou no acordo/);
+
+        await goTo(STATE_CIVIL_STEP.specialCompensation);
+        await check('Férias em dinheiro', true);
+        assert.match(card('licenca-premio'), /informe quantos dias serão pagos/);
+        await change('Dias pagos em dinheiro', '5');
+        await answer('Não, entra agora');
+        assert.match(card('licenca-premio'), /necessidade do serviço/);
+        await answer('Sim, o gozo foi indeferido');
+        assert.match(card('licenca-premio'), money('1.507,23'));
+        assert.match(card('licenca-premio'), /mais 1\/3/);
+
+        await goTo(STATE_CIVIL_STEP.credits);
+        await change('Terço nesta folha', 'integral');
+        await change('Dias de férias no exercício', '30');
+        assert.match(card('ferias'), /Pensão alimentícia \(férias\)/);
+        await goTo(STATE_CIVIL_STEP.result);
+        assert.match(textOf(content()), /Férias em dinheiro/);
+        assert.doesNotMatch(textOf(content()), /undefined|NaN/);
+
+        await goTo(STATE_CIVIL_STEP.credits);
+        await change('Terço nesta folha', '');
+        await goTo(STATE_CIVIL_STEP.specialCompensation);
+        await check('Férias em dinheiro', false);
+        assert.equal(stateCivilInputsOf(latest.effectiveState).leaveCash, undefined);
+        await goTo(STATE_CIVIL_STEP.discounts);
+        await check('Pago pensão alimentícia em folha', false);
+        assert.equal(latest.effectiveState.liquido, before);
+    });
+});

@@ -14,9 +14,11 @@ import { formatPercentValue } from '../../utils/stateCivilPayslip';
 import { CompetenceCeiling } from './CompetenceCeiling';
 import { toPositiveNumber } from './dynamicPayrollForm.helpers';
 import { ObservationsSection } from './ObservationsSection';
+import { StateCivilAlimonySection } from './StateCivilAlimonySection';
 import { StateCivilBasicSection } from './StateCivilBasicSection';
 import { StateCivilAmountList, StateCivilCard, StateCivilPendencyNotes, stateCivilStepperClass, stateCivilTextClass } from './StateCivilCard';
 import { StateCivilGratificationsSection } from './StateCivilGratificationsSection';
+import { StateCivilLeaveCashSection } from './StateCivilLeaveCashSection';
 import { StateCivilPensionSection } from './StateCivilPensionSection';
 import { StateCivilQualificationSection } from './StateCivilQualificationSection';
 import { StateCivilServiceTimeSection } from './StateCivilServiceTimeSection';
@@ -157,7 +159,7 @@ export const StateCivilStepFields: React.FC<Props> = ({ step, courtConfig, state
                             </p>
                         )}
                     </StateCivilCard>
-                    {upcoming && <UpcomingCard items={upcoming} />}
+                    <StateCivilLeaveCashSection {...section} />
                 </div>
             );
         }
@@ -171,6 +173,13 @@ export const StateCivilStepFields: React.FC<Props> = ({ step, courtConfig, state
                     <StateCivilSubstitutionSection {...section} />
                     <StateCivilThirteenthSection {...section} />
                     <StateCivilVacationSection {...section} />
+                    {upcoming && <UpcomingCard items={upcoming} />}
+                </div>
+            );
+        case STATE_CIVIL_STEP.discounts:
+            return (
+                <div className="space-y-4">
+                    <StateCivilAlimonySection {...section} />
                     {upcoming && <UpcomingCard items={upcoming} />}
                 </div>
             );

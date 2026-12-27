@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 27/12/2026 16:36
+Atualizado em: 27/12/2026 16:50
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -73,7 +73,7 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 | Módulo | Leitura obrigatória quando a tarefa afetar |
 | --- | --- |
 | [Remuneração de militar estadual](src/docs/regras/REMUNERACAO_MILITAR.md) | Folha militar estadual: padrão, RETP, insalubridade, previdência, CBPM e IRRF. |
-| [Remuneração de servidor civil estadual](src/docs/regras/REMUNERACAO_CIVIL_ESTADUAL.md) | Folha civil estadual: padrão, Gratificação Judiciária, parcelas da tabela, RETEJ, gabinete, efetivo em cargo em comissão, substituição, 13º, terço de férias, abono de permanência, AQ, quinquênios, sexta-parte, gratificações, insalubridade, SPPREV, INSS, SP-PREVCOM, IAMSPE, IRRF, incidências e pendências. |
+| [Remuneração de servidor civil estadual](src/docs/regras/REMUNERACAO_CIVIL_ESTADUAL.md) | Folha civil estadual: padrão, Gratificação Judiciária, parcelas da tabela, RETEJ, gabinete, efetivo em cargo em comissão, substituição, 13º, terço de férias, licença-prêmio e férias em dinheiro, abono de permanência, pensão alimentícia, AQ, quinquênios, sexta-parte, gratificações, insalubridade, SPPREV, INSS, SP-PREVCOM, IAMSPE, IRRF, incidências e pendências. |
 | [Adicional de qualificação](src/docs/regras/ADICIONAL_QUALIFICACAO.md) | Cálculo do AQ de treinamento em percentual e seu arredondamento. |
 | [Vantagens pessoais](src/docs/regras/VANTAGENS_PESSOAIS.md) | Cards VPNI/ATS e cálculo do ATS. |
 | [Rubricas manuais](src/docs/regras/RUBRICAS_MANUAIS.md) | Campos, incidências, resumos e créditos/descontos manuais. |
@@ -115,7 +115,7 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 
 1. A pensão só reduz o IRRF quando a pessoa confirma haver decisão judicial, acordo homologado ou escritura pública (Lei nº 9.250/1995, art. 4º, II). Sem resposta, ou com “Não”, é só desconto. Holerites salvos sem a resposta mantêm o imposto gravado.
 2. No percentual, a parcela calculada sobre o 13º e a das férias é deduzida no IRRF de cada um (percentual sobre o valor da parcela); o restante, na folha mensal. No valor fixo, tudo é da folha mensal.
-3. A folha militar segue [Remuneração de militar estadual](src/docs/regras/REMUNERACAO_MILITAR.md).
+3. A folha militar segue [Remuneração de militar estadual](src/docs/regras/REMUNERACAO_MILITAR.md), e a civil, [Remuneração de servidor civil estadual](src/docs/regras/REMUNERACAO_CIVIL_ESTADUAL.md#pensão-alimentícia).
 
 ### 4.5 Detalhamento final
 
