@@ -7,6 +7,8 @@ import type { MilitaryHazardDegree } from '../../types/militaryPayroll';
 import type { ComparisonOptions, ComparisonSelection } from '../../services/compare/careerComparison';
 import { MAX_FOOD_DAYS, remainingMealShifts } from '../../services/compare/comparisonExtras';
 import type { ComparableOrg } from '../../services/compare/comparisonOrgs';
+import { CompareStateCivilFields } from './CompareStateCivilFields';
+import { FIELD, HELP, LABEL, wholeNumber } from './compareFields';
 
 interface CompareColumnPickerProps {
   title: string;
@@ -21,12 +23,8 @@ interface CompareColumnPickerProps {
   onRemove?: () => void;
 }
 
-const FIELD =
-  'mt-1 min-h-11 w-full rounded-xl border border-neutral-200 bg-white px-3 text-body text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-blue disabled:opacity-60 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100';
-const LABEL = 'block text-body-sm font-semibold text-neutral-700 dark:text-neutral-300';
-const HELP = 'mt-1 text-caption text-neutral-600 dark:text-neutral-400';
-
-const wholeNumber = (value: number, max = Infinity) => Math.min(max, Math.max(0, Math.floor(value) || 0));
+const withAmount = ({ label, amount }: { label: string; amount?: number }) =>
+  amount === undefined ? label : `${label} - ${formatCurrency(amount)}`;
 
 export const CompareColumnPicker: React.FC<CompareColumnPickerProps> = ({
   title, orgs, orgSlug, options, selection, simulatorState, onOrgChange, onChange, onRemove,
@@ -68,15 +66,17 @@ export const CompareColumnPicker: React.FC<CompareColumnPickerProps> = ({
         {options?.cargos.map((cargo) => <option key={cargo.value} value={cargo.value}>{cargo.label}</option>)}
       </select>
 
-      <label htmlFor={`${id}-padrao`} className={`${LABEL} mt-3`}>{options?.military ? 'Posto/Graduação' : 'Classe/Padrão'}</label>
+      <label htmlFor={`${id}-padrao`} className={`${LABEL} mt-3`}>
+        {options?.military ? 'Posto/Graduação' : options?.stateCivil ? 'Grau ou nível' : 'Classe/Padrão'}
+      </label>
       <select id={`${id}-padrao`} className={FIELD} disabled={!options} value={selection?.padrao ?? ''} onChange={(e) => onChange({ padrao: e.target.value })}>
-        {options?.padroes.map((padrao) => <option key={padrao.value} value={padrao.value}>{padrao.label} - {formatCurrency(padrao.amount)}</option>)}
+        {options?.padroes.map((padrao) => <option key={padrao.value} value={padrao.value}>{withAmount(padrao)}</option>)}
       </select>
 
-      <label htmlFor={`${id}-funcao`} className={`${LABEL} mt-3`}>Função ou cargo em comissão</label>
+      <label htmlFor={`${id}-funcao`} className={`${LABEL} mt-3`}>{options?.stateCivil ? 'Cargo em comissão' : 'Função ou cargo em comissão'}</label>
       <select id={`${id}-funcao`} className={FIELD} disabled={!options} value={selection?.funcao ?? ''} onChange={(e) => onChange({ funcao: e.target.value })}>
         {options && <option value={options.noFunctionCode}>{options.noFunctionLabel}</option>}
-        {options?.funcoes.map((funcao) => <option key={funcao.value} value={funcao.value}>{funcao.label} - {formatCurrency(funcao.amount)}</option>)}
+        {options?.funcoes.map((funcao) => <option key={funcao.value} value={funcao.value}>{withAmount(funcao)}</option>)}
       </select>
 
       {selection && qualificationFields.map(({ key, label, items }) => (
@@ -87,6 +87,10 @@ export const CompareColumnPicker: React.FC<CompareColumnPickerProps> = ({
           </select>
         </React.Fragment>
       ))}
+
+      {options?.stateCivil && selection && (
+        <CompareStateCivilFields id={id} options={options.stateCivil} selection={selection} onChange={onChange} />
+      )}
 
       {options?.military && selection && (
         <>

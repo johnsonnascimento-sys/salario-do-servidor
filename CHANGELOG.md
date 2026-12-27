@@ -1,3 +1,13 @@
+## TJSP: busca e comparador (fase 10, entrega 10a) — 27/12/2026
+
+- **Busca:** cargos do TJSP na Home. “Oficial de Justiça” mostra o cartão federal e o do TJSP. “Escrevente” leva ao TJSP.
+- **Cargo pesquisado:** o simulador abre no cargo da tabela do órgão escolhido.
+- **Comparador:** ramo próprio da folha civil estadual, com linha para cada parcela e “Não informado” nos auxílios sem dados. O TJSP **não aparece** hoje: só em `beta`.
+- **Abate-teto:** continua só estimativa e não reduz o líquido.
+- **Tabela do comparador:** parcela ainda não informada passa a aparecer mesmo quando nenhuma opção a preencheu, também na folha militar.
+- **Não muda:** nenhum cálculo. O órgão continua **Em breve**. Sem migration.
+- **Testes:** `npm run test:compare` e `npm run test:org-catalog`.
+
 ## TJSP: abate-teto desligado (fase 9) — 27/12/2026
 
 - **Estimativa:** novo cartão em Descontos, com soma, limite, excesso, verbas de cada grupo e bases. Diz que nada é descontado. Também na memória, no PDF e no Excel.

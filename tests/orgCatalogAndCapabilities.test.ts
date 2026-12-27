@@ -22,6 +22,7 @@ import { getCareerSearchAliases, getMatchedCareerAliases } from '../src/services
 import { careerSearchSuffix, resolveCareerSelection } from '../src/services/config/catalogCareerSelection';
 import { mapEffectiveConfigToCourtConfig } from '../src/services/config/mapEffectiveConfig';
 import { militaryEffectiveConfig } from './fixtures/militaryConfig';
+import { stateCivilCourtConfig } from './fixtures/stateCivilConfig';
 import { useCalculatorConfig } from '../src/hooks/calculator/useCalculatorConfig';
 import { OrgCatalogSection } from '../src/components/Home/OrgCatalogSection';
 import type { CourtConfig, PublicOrgCatalogItem } from '../src/types';
@@ -613,6 +614,15 @@ test('busca inicial encontra cargos no singular e plural, combinações cargo+ó
     assert.deepEqual(readySlugsFor(query), ['pju']);
   }
 
+  // "Oficial de Justiça" mostra os dois cartões: o federal, disponível, e o do TJSP, em preparação
+  assert.deepEqual(allSlugsFor('oficial de justiça').sort(), ['pju', 'tjsp']);
+  assert.deepEqual(allSlugsFor('escrevente'), ['tjsp']);
+  assert.ok(allSlugsFor('assistente social').includes('tjsp'));
+  const tjspItem = items.find((item) => item.org_slug === 'tjsp')!;
+  assert.equal(tjspItem.status, 'coming_soon');
+  assert.deepEqual(getMatchedCareerAliases(tjspItem, 'oficial de justiça'), ['Oficial de Justiça']);
+  assert.ok(getMatchedCareerAliases(tjspItem, 'escrevente').includes('Escrevente'));
+
   // Cargos específicos do MPU
   for (const query of ['analista do mpu', 'técnico do mpu']) {
     assert.deepEqual(readySlugsFor(query), ['mpu']);
@@ -698,6 +708,15 @@ test('busca inicial encontra cargos no singular e plural, combinações cargo+ó
   assert.match(tecnicosJson, /Técnico do MPU/);
 
   await act(async () => {
+    searchInput.props.onChange({ target: { value: 'oficial de justiça' } });
+  });
+  const oficialJson = JSON.stringify(tree.toJSON());
+  assert.match(oficialJson, /Poder Judiciário da União/);
+  assert.match(oficialJson, /Tribunal de Justiça do Estado de São Paulo/);
+  assert.ok(tree.root.findAllByProps({ href: '/simulador/pju?cargo=Oficial%20de%20Justi%C3%A7a' }).length >= 1);
+  assert.equal(tree.root.findAll((node) => String(node.props.href ?? '').startsWith('/simulador/tjsp')).length, 0);
+
+  await act(async () => {
     searchInput.props.onChange({ target: { value: 'auditor fiscal' } });
   });
   const auditorJson = JSON.stringify(tree.toJSON());
@@ -732,4 +751,22 @@ test('cargo da busca vira a seleção do simulador', () => {
   assert.equal(resolveCareerSelection('inexistente', military), null);
   assert.equal(careerSearchSuffix(['Policial Militar']), '');
   assert.equal(careerSearchSuffix(['Sd PM', 'Al Sd PM']), '?cargo=Sd%20PM');
+});
+
+test('cargo do TJSP vira a seleção do simulador estadual, sem mudar a do federal', () => {
+  const read = (path: string) => readFileSync(path, 'utf8');
+  const tjsp = stateCivilCourtConfig(read);
+  for (const alias of getCareerSearchAliases({ org_slug: 'tjsp', branch: 'estadual' })) {
+    assert.ok(resolveCareerSelection(alias, tjsp)?.stateCivil?.positionId, alias);
+    assert.notEqual(careerSearchSuffix([alias]), '', alias);
+  }
+  assert.deepEqual(resolveCareerSelection('Oficial de Justiça', tjsp), {
+    stateCivil: { situation: 'efetivo', positionId: 'oficial_de_justica', workplace: 'geral', step: 'A' },
+  });
+  assert.equal(resolveCareerSelection('Escrevente', tjsp)?.stateCivil?.positionId, 'escrevente_tecnico_judiciario');
+  assert.equal(resolveCareerSelection('Diretor', tjsp)?.stateCivil?.situation, 'so_comissao');
+  assert.equal(resolveCareerSelection('Soldado', tjsp), null);
+  const federal = { bases: { salario: { analista: {} } } } as any;
+  assert.deepEqual(resolveCareerSelection('Oficial de Justiça', federal), { cargo: 'analista' });
+  assert.equal(resolveCareerSelection('Escrevente', federal), null);
 });

@@ -121,7 +121,8 @@ export default function Compare() {
   const orgName = (slug: string) => orgs.find((org) => org.slug === slug)?.name ?? slug;
   const loadedOrgs = resolved.filter(({ config }) => config);
   const militaryOrgs = [...new Set(loadedOrgs.filter(({ config }) => config?.militaryPayroll).map(({ column }) => orgName(column.orgSlug)))];
-  const hasFederal = loadedOrgs.some(({ config }) => !config?.militaryPayroll);
+  const stateCivilOrgs = [...new Set(loadedOrgs.filter(({ config }) => config?.stateCivilPayroll).map(({ column }) => orgName(column.orgSlug)))];
+  const hasFederal = loadedOrgs.some(({ config }) => !config?.militaryPayroll && !config?.stateCivilPayroll);
 
   const columnMessage = (id: number, config: CourtConfig | null | undefined) => {
     if (config === null) return 'Não foi possível carregar este órgão.';
@@ -196,6 +197,7 @@ export default function Compare() {
               vigencias={vigencias}
               militaryOrgs={militaryOrgs}
               hasFederal={hasFederal}
+              stateCivilOrgs={stateCivilOrgs}
               onChange={(patch) => setPremises((prev) => ({ ...prev, ...patch }))}
             />
 
@@ -239,6 +241,15 @@ export default function Compare() {
                   informados na opção, e desconta a contribuição para a assistência médica. Não inclui jornadas extras, outras gratificações
                   e descontos pessoais.
                   {hasFederal && ' A alimentação só entra quando os dias ou turnos são preenchidos.'}
+                </p>
+              )}
+              {stateCivilOrgs.length > 0 && (
+                <p>
+                  <strong>{stateCivilOrgs.join(', ')}:</strong> inclui a tabela do cargo, o cargo em comissão, o adicional de qualificação,
+                  os quinquênios, a sexta-parte e os auxílios de alimentação, transporte e saúde informados na opção, e desconta o
+                  Instituto de Assistência Médica ao Servidor Público Estadual (IAMSPE) do titular. Não inclui gratificações específicas,
+                  insalubridade, substituição, 13º, férias, auxílios por filho, diligências, previdência complementar nem descontos pessoais.
+                  O abate-teto é só uma estimativa e não reduz o líquido.
                 </p>
               )}
               <p>Confira sempre o contracheque.</p>

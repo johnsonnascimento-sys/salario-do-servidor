@@ -1,5 +1,8 @@
 import type { CalculatorState, CourtConfig } from '../../types';
+import { brazilianDate } from '../../components/Content/formatters';
 import { militaryRankGroups } from '../agency/adapters/militaryStateToParams';
+import { changeStateCivilPosition, stateCivilCompetences, stateCivilPositionOptions } from '../agency/adapters/stateCivilStateToParams';
+import { ORG_CAREER_ALIASES } from './catalogCareerAliases';
 
 /** Parâmetro do endereço do simulador com o cargo encontrado na busca. */
 export const CAREER_PARAM = 'cargo';
@@ -34,6 +37,13 @@ const CARGOS: Record<string, string[]> = {
   auxiliar: ['Auxiliar Judiciário'],
 };
 
+// Na folha civil estadual o cargo é achado pelo nome da própria tabela; aqui só os nomes curtos.
+const STATE_CIVIL_SHORT_NAMES: Record<string, string> = {
+  'Escrevente': 'Escrevente Técnico Judiciário',
+  'Assistente Social': 'Assistente Social Judiciário',
+};
+const STATE_CIVIL_NAMES = new Set(ORG_CAREER_ALIASES.tjsp);
+
 const SELECTIONS = new Map<string, CareerSelection>([
   ...Object.entries(RANKS).flatMap(([padrao, names]) => names.map(name => [name, { padrao }] as const)),
   ...Object.entries(CARGOS).flatMap(([cargo, names]) => names.map(name => [name, { cargo }] as const)),
@@ -41,15 +51,33 @@ const SELECTIONS = new Map<string, CareerSelection>([
 
 /** Primeiro cargo da lista que o simulador sabe selecionar, já no formato do endereço. */
 export function careerSearchSuffix(matchedCareers: string[]): string {
-  const career = matchedCareers.find(name => SELECTIONS.has(name));
+  const career = matchedCareers.find(name => SELECTIONS.has(name) || STATE_CIVIL_NAMES.has(name));
   return career ? `?${CAREER_PARAM}=${encodeURIComponent(career)}` : '';
+}
+
+/** O mesmo nome escolhe cargos diferentes conforme o órgão: aqui vale a tabela estadual do mês atual. */
+function resolveStateCivilCareer(career: string, config: CourtConfig): Pick<CalculatorState, 'stateCivil'> | null {
+  const label = STATE_CIVIL_SHORT_NAMES[career] ?? career;
+  const current = brazilianDate().slice(0, 7);
+  const { available } = stateCivilCompetences(config);
+  const competence = [...available].reverse().find(item => item <= current) ?? available[0];
+  if (!competence) return null;
+  for (const situation of ['efetivo', 'so_comissao'] as const) {
+    const position = stateCivilPositionOptions(config, competence, situation).find(item => item.label === label);
+    if (position) {
+      const empty = { situation, positionId: '', workplace: 'geral' as const, step: '' };
+      return { stateCivil: changeStateCivilPosition(config, competence, empty, position.id).inputs };
+    }
+  }
+  return null;
 }
 
 /** Campos do simulador para o cargo pedido; nulo quando a configuração do órgão não o tem. */
 export function resolveCareerSelection(
   career: string,
   config: CourtConfig
-): Partial<Pick<CalculatorState, 'cargo' | 'padrao'>> | null {
+): Partial<Pick<CalculatorState, 'cargo' | 'padrao' | 'stateCivil'>> | null {
+  if (config.stateCivilPayroll) return resolveStateCivilCareer(career, config);
   const selection = SELECTIONS.get(career);
   if (!selection) return null;
   if ('cargo' in selection) {
