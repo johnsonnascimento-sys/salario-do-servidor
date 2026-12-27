@@ -1,3 +1,15 @@
+## TJSP: efetivo em cargo em comissão (fase 6, entrega 6b) — 27/12/2026
+
+- **Conta:** as rubricas do cargo efetivo continuam, e uma rubrica própria paga a diferença até o total da classe. Valem as 25 classes, nos dois níveis (LC nº 1.111/2010; LC nº 1.217/2013, Anexo II).
+- **Opção pelo cargo efetivo** (LC nº 1.111/2010, art. 6º): a conta paga só a tabela desse cargo, com aviso.
+- **Previdência:** a SPPREV incide só sobre o cargo efetivo; a diferença entra com a opção pela base ampliada (Comunicado SGP nº 87/2025).
+- **AQ:** sobre as duas partes, com título acima da escolaridade dos dois cargos (LC nº 1.111/2010, art. 37-A, § 1º).
+- **Pendência:** a divisão entre as parcelas é estimada (T-11), com aviso no cartão e no resultado.
+- **Trocas:** mudar de situação aproveita o cargo que continua existindo e tira só o incompatível, com desfazer.
+- **Competências:** 07 a 12/2026.
+- **Não muda:** nenhum resultado da PMESP nem dos outros órgãos. O órgão continua **Em breve**. Sem migration.
+- **Teste:** `tests/tjspComissao.test.ts`, em `npm run test:tjsp`.
+
 ## TJSP: adicionais e gratificações (fase 6, entrega 6a) — 27/12/2026
 
 - **AQ:** um título acima da escolaridade do cargo, em rubricas separadas por natureza (LC nº 1.111/2010, arts. 37-A e 37-B; percentuais da LC nº 1.441/2026).

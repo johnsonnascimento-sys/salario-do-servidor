@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 27/12/2026 02:42
+Atualizado em: 27/12/2026 02:48
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -73,7 +73,7 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 | Módulo | Leitura obrigatória quando a tarefa afetar |
 | --- | --- |
 | [Remuneração de militar estadual](src/docs/regras/REMUNERACAO_MILITAR.md) | Folha militar estadual: padrão, RETP, insalubridade, previdência, CBPM e IRRF. |
-| [Remuneração de servidor civil estadual](src/docs/regras/REMUNERACAO_CIVIL_ESTADUAL.md) | Folha civil estadual: padrão, Gratificação Judiciária, parcelas da tabela, RETEJ, gabinete, AQ, quinquênios, sexta-parte, gratificações, insalubridade, SPPREV, INSS, SP-PREVCOM, IAMSPE, IRRF, incidências e pendências. |
+| [Remuneração de servidor civil estadual](src/docs/regras/REMUNERACAO_CIVIL_ESTADUAL.md) | Folha civil estadual: padrão, Gratificação Judiciária, parcelas da tabela, RETEJ, gabinete, efetivo em cargo em comissão, AQ, quinquênios, sexta-parte, gratificações, insalubridade, SPPREV, INSS, SP-PREVCOM, IAMSPE, IRRF, incidências e pendências. |
 | [Adicional de qualificação](src/docs/regras/ADICIONAL_QUALIFICACAO.md) | Cálculo do AQ de treinamento em percentual e seu arredondamento. |
 | [Vantagens pessoais](src/docs/regras/VANTAGENS_PESSOAIS.md) | Cards VPNI/ATS e cálculo do ATS. |
 | [Rubricas manuais](src/docs/regras/RUBRICAS_MANUAIS.md) | Campos, incidências, resumos e créditos/descontos manuais. |

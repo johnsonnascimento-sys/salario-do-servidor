@@ -14,7 +14,7 @@ O TJSP, primeiro órgão desta folha, está em `coming_soon`: o simulador não a
 | --- | --- |
 | Servidor efetivo, lotação geral ou gabinete | Parcelas da tabela, adicionais, gratificações, SPPREV, SP-PREVCOM, IAMSPE e IRRF |
 | Só cargo em comissão, níveis 1 e 2 | Parcelas da tabela, adicionais, gratificações, INSS, IAMSPE e IRRF |
-| Efetivo em cargo em comissão | Recusado até a entrega 6b |
+| Efetivo em cargo em comissão | As mesmas do efetivo, mais a diferença do cargo em comissão |
 
 Rubricas manuais, 13º, férias e outros descontos são **recusados com erro**, nunca ignorados.
 
@@ -24,6 +24,7 @@ Rubricas manuais, 13º, férias e outros descontos são **recusados com erro**, 
 
 | Campo | Regra |
 | --- | --- |
+| `commission` | Só para o efetivo em comissão, e obrigatório nesse caso: classe, lotação, nível e, se for o caso, `keepsOwnPay` (opção pelo cargo efetivo) |
 | `pension.limitedToRgpsCeiling` | Obrigatório para cargo efetivo. Sem resposta, o cálculo é recusado |
 | `pension.includeOptionalParcels` | Opção de contribuir também sobre as parcelas `option_off` |
 | `pension.complementaryPercent` | De 0 ao máximo cadastrado, só para quem está limitado ao teto |
@@ -45,7 +46,7 @@ Quem está só em comissão não informa `pension`. Valor negativo, vazio ou fra
 | Etapa | O que há hoje |
 | --- | --- |
 | Competência | Só meses com todas as tabelas. A tela diz qual é o próximo mês e o que falta cadastrar (T-15) |
-| Dados básicos | Situação, busca de cargo, lotação, grau ou nível e as parcelas da tabela |
+| Dados básicos | Situação, busca de cargo, lotação, grau ou nível e as parcelas da tabela. Para o efetivo em comissão, um segundo cartão com classe, lotação, nível e opção |
 | Adicional de Qualificação | Título, com percentual. As opções das regras não confirmadas ficam em “O valor não bate com o seu contracheque?” |
 | Vantagens pessoais | Quinquênios por quantidade ou data de ingresso, sexta-parte automática, opção sobre o AQ e décimos por valor |
 | Gratificações e licenças | Gratificações que o cargo e a lotação admitem, insalubridade e RETEJ só para leitura |
@@ -56,7 +57,7 @@ Quem está só em comissão não informa `pension`. Valor negativo, vazio ou fra
 
 - **Sem suposição:** cargo, limite ao teto do INSS e IAMSPE começam sem resposta. A tela lista o que falta e leva à pergunta. Não é erro, e não há líquido até a última resposta.
 - **Parcelas da tabela:** aparecem ao escolher o cargo, antes das respostas de previdência, pela mesma função do motor.
-- **Trocas:** mudar de cargo mantém lotação e grau que existem na tabela nova. Mudar para só comissão limpa o cargo e as respostas da SPPREV; a idade e o IAMSPE ficam. Também saem o título que o cargo novo já exige, a gratificação que não vale para o cargo ou a lotação e, em só comissão, os décimos. O aviso diz o que saiu e permite desfazer.
+- **Trocas:** mudar de cargo mantém lotação e grau que existem na tabela nova. Mudar de situação aproveita o cargo que continua existindo: o efetivo nomeado mantém o cargo efetivo, e a classe em comissão passa de uma situação para a outra. Mudar para só comissão tira o cargo efetivo e as respostas da SPPREV; a idade e o IAMSPE ficam. Também saem o título que o cargo novo já exige, a gratificação que não vale para o cargo ou a lotação e, em só comissão, os décimos. O aviso diz o que saiu e permite desfazer.
 - **Avisos:** a pendência aparece no cartão da verba e no resultado. Se muda o valor, o rótulo passa a “Líquido não definitivo”.
 - **Números:** percentuais, faixas de idade e limites mostrados na tela vêm da configuração.
 - **Imagens da entrega 5a:** [1280 px](../tjsp/telas/fase5a-1280.webp), [390 px](../tjsp/telas/fase5a-390.webp) e [360 px](../tjsp/telas/fase5a-360.webp).
@@ -83,6 +84,16 @@ Quem está só em comissão não informa `pension`. Valor negativo, vazio ou fra
 - Cada rubrica fecha em centavos uma vez, pelo modo de `cents_rounding`: a GJ e a parcela fixa são truncadas; as demais, arredondadas.
 - `official_total_a` não entra na conta. É conferência de teste.
 - Na área da saúde, a parcela fixa tem o mesmo valor da insalubridade média. O motor só soma as duas com a confirmação da pessoa.
+
+## Efetivo em cargo em comissão
+
+- **Conta:** as rubricas do cargo efetivo saem pela lotação geral e pelo grau da pessoa. A rubrica 004.900 paga a diferença até o total da classe. O bruto da tabela é sempre o total oficial da classe (LC 1.111/2010, Anexo IV; LC 1.217/2013, Anexo II).
+- **SPPREV:** só o cargo efetivo entra na base. A diferença entra com a opção pela base ampliada (Comunicado SGP 87/2025).
+- **Opção pelo cargo efetivo** (LC 1.111/2010, art. 6º): paga só a tabela do cargo efetivo, na lotação informada. Nenhum ato lido diz se a folha paga outra parcela junto, por isso o aviso torna o líquido não definitivo.
+- **Classe com total menor ou igual ao do cargo efetivo:** não há diferença, e a remuneração não cai. A tela avisa.
+- **AQ:** incide sobre as duas partes e exige título acima da escolaridade dos dois cargos (art. 37-A, § 1º). O critério “inicial” da T-01 usa o grau A e o nível 1.
+- **Gratificações:** valem as do cargo e da lotação em exercício. GDAC e representação saem com a nomeação.
+- **Pendência:** a divisão segue a T-11, com aviso no cartão e no resultado.
 
 ## Adicionais e gratificações
 
@@ -146,7 +157,8 @@ O mês só abre com SPPREV, INSS, IRRF e teto constitucional cadastrados. `missi
 | --- | --- |
 | `stateCivilPayroll.ts` | Valida as entradas e monta o resultado |
 | `stateCivilEarnings.ts` | Créditos do mês, na ordem da conta |
-| `stateCivilFixedRemuneration.ts` | Parcelas da tabela |
+| `stateCivilFixedRemuneration.ts` | Parcelas da tabela de um cargo |
+| `stateCivilCommission.ts` | Efetivo em comissão: dois cargos, diferença e opção |
 | `stateCivilGratifications.ts` | Gratificações, insalubridade e décimos |
 | `stateCivilQualification.ts` | AQ por natureza |
 | `stateCivilServiceTime.ts` | Quinquênios e sexta-parte |
@@ -169,4 +181,4 @@ O mês só abre com SPPREV, INSS, IRRF e teto constitucional cadastrados. `missi
 
 ## Testes
 
-`npm run test:tjsp`. O teste `tests/stateCivilCalculator.test.tsx` percorre as etapas da tela, e o `tests/stateCivilHolerite.test.ts` confere salvar, reabrir, PDF, Excel e troca de órgão. O teste `tests/tjspFolhaBasica.test.ts` recompõe pelo motor os 702 totais do Anexo 03a e os 50 do Anexo 03b, parcela por parcela. O teste `tests/tjspDescontos.test.ts` confere os nove líquidos “sem auxílios” do plano (seção 10.1), as bordas de SPPREV, INSS e IRRF, o IAMSPE por idade e a independência das bases. Os perfis com cargo em comissão entram com as parcelas prontas até a entrega 6b. O teste `tests/tjspAdicionais.test.ts` confere o tutorial da SGP por natureza, os líquidos com AQ, o Oficial 7R, os aniversários de 5 e 20 anos, as gratificações e a troca de padrão só pela configuração.
+`npm run test:tjsp`. O teste `tests/stateCivilCalculator.test.tsx` percorre as etapas da tela, e o `tests/stateCivilHolerite.test.ts` confere salvar, reabrir, PDF, Excel e troca de órgão. O teste `tests/tjspFolhaBasica.test.ts` recompõe pelo motor os 702 totais do Anexo 03a e os 50 do Anexo 03b, parcela por parcela. O teste `tests/tjspDescontos.test.ts` confere os nove líquidos “sem auxílios” do plano (seção 10.1), as bordas de SPPREV, INSS e IRRF, o IAMSPE por idade e a independência das bases. O teste `tests/tjspAdicionais.test.ts` confere o tutorial da SGP por natureza, os líquidos com AQ, o Oficial 7R, os aniversários de 5 e 20 anos, as gratificações e a troca de padrão só pela configuração. O teste `tests/tjspComissao.test.ts` confere os dois líquidos de comissionado do plano, as 25 classes nos dois níveis, a base ampliada e a opção pelo cargo efetivo.

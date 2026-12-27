@@ -16,8 +16,10 @@ export interface StateCivilGratificationOption {
 }
 
 type Assignment = Pick<StateCivilPayrollInput, 'workplace'>;
+/** Cargo e lotação em que a pessoa trabalha. */
+type Exercise = Assignment & { position: StateCivilPosition };
 
-/** Gratificações que o cargo e a lotação admitem na competência. */
+/** Gratificações que o cargo em exercício e a lotação admitem na competência. */
 export function eligibleStateCivilGratifications(
     rules: StateCivilPayrollRules, position: StateCivilPosition, { workplace }: Assignment, competence: string,
 ): StateCivilGratificationOption[] {
@@ -42,17 +44,17 @@ export const hasFixedAmountInTable = (position: StateCivilPosition | undefined, 
 export function calculateStateCivilGratifications(
     input: StateCivilPayrollInput,
     rules: StateCivilPayrollRules,
-    position: StateCivilPosition,
+    { hasFixedAmount, ...exercise }: Exercise & { hasFixedAmount: boolean },
     referenceCents: number,
     competence: string,
 ): { parcels: StateCivilParcel[]; pendencies: StateCivilPendencySource[] } {
     const parcels: StateCivilParcel[] = [];
     const pendencies: StateCivilPendencySource[] = [];
-    const eligible = eligibleStateCivilGratifications(rules, position, input, competence);
+    const eligible = eligibleStateCivilGratifications(rules, exercise.position, exercise, competence);
 
     for (const id of new Set(input.gratifications)) {
         const item = eligible.find(option => option.id === id);
-        if (!item) throw new Error(`${position.label}: a gratificação "${id}" não vale para este cargo, esta lotação ou este mês.`);
+        if (!item) throw new Error(`${exercise.position.label}: a gratificação "${id}" não vale para este cargo, esta lotação ou este mês.`);
         const parcel = makeStateCivilParcel(rules, id, closeStateCivilCents(rules, id, percentOfCents(referenceCents, item.percent)), {
             percent: item.percent, percentBase: centsToCurrency(referenceCents), source: item.source, origin: 'gratificacao',
         });
@@ -66,8 +68,8 @@ export function calculateStateCivilGratifications(
         const rule = requireRule(rules.hazard_pay.versions, competence, 'Insalubridade');
         const amount: number | undefined = Object.hasOwn(rule.degrees, degree) ? rule.degrees[degree] : undefined;
         if (amount === undefined) throw new Error(`Insalubridade: grau "${degree}" não cadastrado.`);
-        if (hasFixedAmountInTable(position, input) && !besidesTableParcel) {
-            throw new Error(`${position.label}: a tabela já traz uma parcela em reais. Confirme se o contracheque paga também a insalubridade.`);
+        if (hasFixedAmount && !besidesTableParcel) {
+            throw new Error(`Insalubridade: a tabela do cargo já traz uma parcela em reais. Confirme se o contracheque paga também a insalubridade.`);
         }
         const parcel = makeStateCivilParcel(rules, 'insalubridade', closeStateCivilCents(rules, 'insalubridade', amount), {
             source: rule.source, origin: 'gratificacao',

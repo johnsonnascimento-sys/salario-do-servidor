@@ -1,6 +1,7 @@
 import type { CourtConfig } from '../../../types';
 import type { StateCivilInputs, StateCivilPayrollInput, StateCivilPosition } from '../../../types/stateCivilPayroll';
 import { resolveMonth } from '../../config/monthlyRule';
+import { stateCivilExercise, stateCivilOwnWorkplace } from '../engine/modules/stateCivilCommission';
 import { eligibleStateCivilGratifications, hasFixedAmountInTable } from '../engine/modules/stateCivilGratifications';
 import { isTitleAboveRequirement } from '../engine/modules/stateCivilQualification';
 
@@ -10,10 +11,16 @@ export type StateCivilAddonAnswerId = 'aq' | 'tempo' | 'insalubridade';
 export const stateCivilPositionOf = (config: CourtConfig, competence: string, { positionId }: Pick<StateCivilInputs, 'positionId'>): StateCivilPosition | undefined =>
     resolveMonth(config.stateCivilPayroll?.positions?.versions, competence)?.positions.find(item => item.id === positionId);
 
-/** Gratificações que a tela oferece para o cargo e a lotação escolhidos. */
+/** Cargos que limitam o título do AQ: o efetivo e, para o nomeado, também o cargo em comissão. */
+export const stateCivilTitlePositions = (config: CourtConfig, competence: string, inputs: StateCivilInputs) =>
+    [inputs, ...(inputs.situation === 'efetivo_em_comissao' && inputs.commission ? [inputs.commission] : [])]
+        .map(item => stateCivilPositionOf(config, competence, item)).filter((item): item is StateCivilPosition => Boolean(item));
+
+/** Gratificações que a tela oferece para o cargo e a lotação em exercício. */
 export function stateCivilGratificationOptions(config: CourtConfig, competence: string, inputs: StateCivilInputs) {
-    const position = stateCivilPositionOf(config, competence, inputs);
-    return position ? eligibleStateCivilGratifications(config.stateCivilPayroll!.rules, position, inputs, competence) : [];
+    const exercise = stateCivilExercise(inputs);
+    const position = stateCivilPositionOf(config, competence, exercise);
+    return position ? eligibleStateCivilGratifications(config.stateCivilPayroll!.rules, position, exercise, competence) : [];
 }
 
 /** Gratificações recebidas para as quais nenhuma norma lida diz se o AQ incide: a pessoa responde. */
@@ -26,16 +33,17 @@ export const undecidedQualificationParcels = (config: CourtConfig, competence: s
 
 /** O cargo já traz uma parcela em reais na tabela, e a insalubridade pode ser a mesma verba. */
 export const hazardNeedsConfirmation = (config: CourtConfig, competence: string, inputs: StateCivilInputs) =>
-    hasFixedAmountInTable(stateCivilPositionOf(config, competence, inputs), inputs);
+    hasFixedAmountInTable(stateCivilPositionOf(config, competence, inputs), { workplace: stateCivilOwnWorkplace(inputs) });
 
 /** Tira só o que o cargo, a lotação ou a situação nova não admite, e diz o que saiu. */
 export function dropIncompatibleAddons(config: CourtConfig, competence: string, inputs: StateCivilInputs): { inputs: StateCivilInputs; removed: string[] } {
-    const position = stateCivilPositionOf(config, competence, inputs);
+    const position = stateCivilPositionOf(config, competence, stateCivilExercise(inputs));
     const onlyCommission = inputs.situation === 'so_comissao';
     const next = { ...inputs };
     const removed: string[] = [];
 
-    if (next.qualification && position && !isTitleAboveRequirement(next.qualification.title, position)) {
+    const { qualification } = next;
+    if (qualification && !stateCivilTitlePositions(config, competence, next).every(item => isTitleAboveRequirement(qualification.title, item))) {
         delete next.qualification;
         removed.push('título do AQ');
     }

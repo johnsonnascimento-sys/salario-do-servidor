@@ -53,7 +53,7 @@ test('tutorial da SGP inteiro, por natureza', () => {
     const base = [['padrao', 600000], ['diferenca_gabinete', 150000]]
         .map(([id, value]) => makeStateCivilParcel(config, String(id), Number(value), { source: 'https://example.org' }));
     const qualification = calculateStateCivilQualification(input, config, '2026-12', {
-        position, initialStep: 'A', parcels: base, parcelsAtInitialStep: () => base,
+        positions: [position], initialStep: 'A', parcels: base, parcelsAtInitialStep: () => base,
     })!;
     const time = calculateStateCivilServiceTime(input, config, '2026-12', [...qualification.parcels, ...qualification.additions])!;
     const all = [...time.parcels, ...time.additions];
