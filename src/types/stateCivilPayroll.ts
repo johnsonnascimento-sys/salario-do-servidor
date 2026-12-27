@@ -1,0 +1,106 @@
+/** Folha de servidor civil estadual: `power_config.state_civil_positions` e `state_civil_payroll_rules`. */
+
+/** Versão declarativa (AAAA-MM-DD) com fonte; `valid_to` nulo indica regra em vigor. */
+export type StateCivilVersion<T = object> = { valid_from: string; valid_to: string | null; source: string } & T;
+export type StateCivilVersioned<T = object> = { versions: StateCivilVersion<T>[] };
+/** Padrão adotado enquanto a pendência `pending_id` não é resolvida. */
+export type StateCivilDefault<T> = { default: T; pending_id: string };
+
+export type StateCivilPositionKind = 'efetivo' | 'comissao';
+export type StateCivilEducation = 'fundamental' | 'medio' | 'superior';
+export type StateCivilWorkplaceId = 'geral' | 'gabinete';
+
+export interface StateCivilWorkplace {
+    gj_percent: number;
+    fixed_percent: number;
+    /** Parcela em reais, quando a tabela não a deriva do padrão 1-A. */
+    fixed_amount?: number;
+    /** Total oficial do grau (ou nível) inicial. Só para conferência: não entra na conta. */
+    official_total_a: number;
+}
+
+export interface StateCivilPosition {
+    id: string;
+    label: string;
+    kind: StateCivilPositionKind;
+    /** Chave de `salary_bases`. */
+    reference: string;
+    weekly_hours: number;
+    /** Nulo quando a lei consultada não descreve a escolaridade do cargo. */
+    required_education: StateCivilEducation | null;
+    retej_percent?: number;
+    workplaces: Partial<Record<StateCivilWorkplaceId, StateCivilWorkplace>>;
+}
+
+export type StateCivilPositions = StateCivilVersioned<{ commission_source: string; positions: StateCivilPosition[] }>;
+
+export type StateCivilNature = 'permanente' | 'incorporada' | 'nao_incorporada' | 'indenizatoria';
+export type StateCivilBase =
+    | 'qualification' | 'service_time' | 'sixth_part' | 'spprev' | 'iamspe' | 'irrf' | 'thirteenth' | 'vacation' | 'ceiling';
+/**
+ * `option_off`: fora por padrão, com opção de incluir. `average`: entra pela média do ano.
+ * `undecided`: sem padrão; a pessoa decide. `pending`: fora da prévia, com aviso.
+ */
+export type StateCivilIncidence = 'yes' | 'no' | 'option_off' | 'average' | 'undecided' | 'pending';
+
+export interface StateCivilRubric {
+    id: string;
+    label: string;
+    /** Códigos de folha conhecidos; vazio quando ainda a conferir. */
+    code: string[];
+    nature: StateCivilNature;
+    bases: Record<StateCivilBase, StateCivilIncidence>;
+    pending?: Partial<Record<StateCivilBase, string>>;
+}
+
+export interface StateCivilRates { base: number; senior: number }
+
+export interface StateCivilPayrollRules {
+    /** Primeira competência (AAAA-MM) oferecida. */
+    first_competence: string;
+    /** Padrão usado nos percentuais sobre o "1-A". */
+    reference_salary: { reference: string; grade: string };
+    pendencies: { id: string; message: string }[];
+    rubrics: StateCivilRubric[];
+    cents_rounding: { default: 'half_up' | 'truncate'; truncate: string[]; pending_id: string };
+    qualification: StateCivilVersioned<{ rates: Record<'graduacao' | 'especializacao' | 'mestrado' | 'doutorado', number> }> & {
+        rubrics: { permanente: string; nao_incorporada: string };
+        grade_reference: StateCivilDefault<'initial' | 'current'>;
+        includes_retej: StateCivilDefault<boolean>;
+    };
+    service_time: StateCivilVersioned<{
+        quinquennium_years: number; quinquennium_percent: number; sixth_part_years: number; sixth_part_divisor: number;
+    }> & { reflects_qualification: StateCivilDefault<boolean> };
+    gratifications: StateCivilVersioned<{
+        items: { id: string; percent: number; eligible_position_ids?: string[]; workplaces?: StateCivilWorkplaceId[] }[];
+    }>;
+    representation: StateCivilVersioned<{ percent: number; eligible_position_ids: string[] }> & { pending_id: string };
+    hazard_pay: StateCivilVersioned<{ degrees: Record<'minimo' | 'medio' | 'maximo', number> }> & { pending_id: string };
+    /** UFESP. O cadastro é por poder; um teste exige igualdade com a PMESP. */
+    reference_unit: StateCivilVersioned<{ value: number }> & { label: string };
+    pension: StateCivilVersioned<{ brackets: { up_to: number | null; rate: number; ufesp_units?: number }[] }> & { rounding: 'total' };
+    complementary_pension: StateCivilVersioned<{ max_rate_percent: number }> & { pending_id: string };
+    health_contribution: StateCivilVersioned<{
+        senior_age: number; member: StateCivilRates; beneficiary: StateCivilRates; aggregate: StateCivilRates;
+    }>;
+    benefits: {
+        food: StateCivilVersioned<{ daily_amount: number }>;
+        transport: StateCivilVersioned<{ daily_amount: number }>;
+        health: StateCivilVersioned<{ age_bands: { max_age: number | null; amount: number }[] }>;
+        childcare: StateCivilVersioned<{ amount: number; disability_amount: number }>;
+    };
+    thirteenth: StateCivilVersioned<{ advance_percent: number; min_days_per_month: number }>;
+    vacation: StateCivilVersioned<{ third_divisor: number; max_periods: number; min_period_days: number }>;
+    substitution: StateCivilVersioned<{ month_day_divisor: number }>;
+    permanence_allowance: StateCivilVersioned<{ restricted_position_ids: string[] }>;
+    leave_cash: StateCivilVersioned<{ month_day_divisor: number }> & { pending_id: string };
+    warrant_reimbursement: StateCivilVersioned<{
+        displacement_units: number; no_displacement_units: number; officer_share: number;
+    }> & { pending_id: string; eligible_position_ids: string[] };
+}
+
+export interface StateCivilPayrollConfig {
+    rules: StateCivilPayrollRules;
+    /** Ausente indica cadastro incompleto: o cálculo deve recusar, nunca assumir zero. */
+    positions?: StateCivilPositions;
+}

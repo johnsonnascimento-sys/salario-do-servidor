@@ -1,4 +1,5 @@
 import type { JsonObject } from '../../types/admin';
+import { isStateCivilConfigKey, validateStateCivilConfig } from './stateCivilConfigValidation';
 
 export const DECLARATIVE_PAYROLL_KEYS = ['remuneration_model', 'constitutional_ceiling_subcap'] as const;
 export type DeclarativePayrollKey = typeof DECLARATIVE_PAYROLL_KEYS[number];
@@ -105,6 +106,7 @@ function validateSubcap(value: JsonObject) {
 }
 
 export function validateDeclarativePayrollConfig(key: string, value: unknown) {
+  if (isStateCivilConfigKey(key)) return validateStateCivilConfig(key, value);
   if (!isDeclarativePayrollKey(key)) return;
   if (!isObject(value)) throw new Error(`${key} deve ser um objeto JSON.`);
   if (key === 'remuneration_model') validateModel(value);

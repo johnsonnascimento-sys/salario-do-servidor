@@ -1,3 +1,9 @@
+## TJSP: cargos e regras da folha civil estadual (fase 2, entrega 2b) — 27/12/2026
+
+- Chaves novas `state_civil_positions` e `state_civil_payroll_rules` no poder `JUDICIARIO_SP`: 26 cargos efetivos e 18 em comissão, incidências por parcela, pendências com aviso, SPPREV, IAMSPE, AQ (LC 1.441/2026, desde 06/2026), auxílios e demais parâmetros, cada um com vigência e fonte.
+- Validação administrativa das duas chaves. O órgão continua `coming_soon`; nenhum cálculo foi habilitado e os outros órgãos não mudam.
+- Migration `20261227102000` não aplicada em produção.
+
 ## TJSP: cadastro do órgão em preparação (fase 2, entrega 2a) — 27/12/2026
 
 - **Catálogo:** o Tribunal de Justiça do Estado de São Paulo (TJSP) entra na aba Estadual como **Em breve**, depois que as migrations forem aplicadas. O simulador não abre.

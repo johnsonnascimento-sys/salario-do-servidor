@@ -62,7 +62,7 @@ assert.equal(org.status, 'coming_soon');
 // Padrões por referência e grau iguais à transcrição oficial.
 const power = Object.fromEntries(afterFirst.tjspPower.map(row => [row.config_key, row.config_value]));
 assert.deepEqual(Object.keys(power).sort(), ['adjustment_schedule', 'career_catalog', 'constitutional_ceiling_subcap',
-  'payroll_rules', 'remuneration_model', 'salary_bases']);
+  'payroll_rules', 'remuneration_model', 'salary_bases', 'state_civil_payroll_rules', 'state_civil_positions']);
 const referenceKey = (scale, reference) => scale === 'efetivos_30h' ? `${reference}J-CE` : `${reference}-${scale === 'comissao' ? 'CC' : 'CE'}`;
 const expectedBases = {};
 for (const [scale, references] of Object.entries(tables.escalas)) {
@@ -80,6 +80,84 @@ for (const position of tables.cargos_comissao) {
     assert.equal(power.salary_bases[referenceKey('comissao', position.referencia)][level], parcels.padrao);
   }
 }
+
+// Cargos e regras: a configuração do banco limpo recompõe todos os totais oficiais.
+const rules = power.state_civil_payroll_rules;
+const [{ positions }] = power.state_civil_positions.versions;
+const cents = value => Math.round(value * 100);
+const reference1A = cents(power.salary_bases[rules.reference_salary.reference][rules.reference_salary.grade]);
+const shareOf1A = percent => Math.floor(reference1A * Math.round(percent * 10) / 1000);
+const officialRows = [...tables.cargos_efetivos, ...tables.cargos_comissao];
+let recomposed = 0;
+for (const official of officialRows) {
+  const position = positions.find(item => item.id === official.id.replace(/_gabinete$/, ''));
+  assert.ok(position, `Cargo ausente: ${official.id}`);
+  const place = position.workplaces[official.lotacao];
+  const fixed = place.fixed_amount === undefined ? shareOf1A(place.fixed_percent) : cents(place.fixed_amount);
+  const steps = Object.entries(official.graus ?? official.niveis);
+  assert.equal(cents(place.official_total_a), cents(steps[0][1].total_oficial), official.id);
+  for (const [step, parcels] of steps) {
+    const base = cents(power.salary_bases[position.reference][step]);
+    const retej = Math.round(base * Math.round((position.retej_percent ?? 0) * 100) / 10000);
+    assert.equal(base + shareOf1A(place.gj_percent) + fixed + retej, cents(parcels.total_oficial), `${official.id} ${step}`);
+    recomposed += 1;
+  }
+}
+assert.equal(positions.reduce((total, item) => total + Object.keys(item.workplaces).length, 0), officialRows.length);
+
+// Faixas da SPPREV pela UFESP e UFESP igual à da PMESP.
+const [military] = await rows("SELECT config_value FROM power_config WHERE power_name = 'MILITAR_SP' AND config_key = 'military_payroll_rules' AND valid_to IS NULL");
+assert.deepEqual(rules.reference_unit, military.config_value.reference_unit);
+for (const version of rules.pension.versions) {
+  const unit = rules.reference_unit.versions.find(item => item.valid_from <= version.valid_from && item.valid_to >= version.valid_to);
+  for (const bracket of version.brackets.filter(item => item.ufesp_units)) {
+    assert.equal(Math.round(bracket.ufesp_units * unit.value * 100), cents(bracket.up_to));
+  }
+}
+
+// Referências internas existem.
+const ids = new Set(positions.map(item => item.id));
+const rubricIds = new Set(rules.rubrics.map(item => item.id));
+assert.equal(rubricIds.size, rules.rubrics.length);
+for (const id of [...rules.representation.versions[0].eligible_position_ids, ...rules.warrant_reimbursement.eligible_position_ids,
+  ...rules.permanence_allowance.versions[0].restricted_position_ids,
+  ...rules.gratifications.versions[0].items.flatMap(item => item.eligible_position_ids ?? [])]) assert.ok(ids.has(id), id);
+for (const item of rules.gratifications.versions[0].items) assert.ok(rubricIds.has(item.id), item.id);
+
+// O dicionário prevalece: o afirmado entra, o negado não entra por padrão e o não confirmado leva aviso.
+const dictionary = JSON.parse(read('src/docs/tjsp/DICIONARIO_RUBRICAS.json'));
+const baseNames = { aq: 'qualification', ats: 'service_time', sextaParte: 'sixth_part', spprev: 'spprev', iamspe: 'iamspe',
+  irrf: 'irrf', decimoTerceiro: 'thirteenth', tercoFerias: 'vacation', teto: 'ceiling' };
+const rubricFor = {
+  PADRAO: 'padrao', GJ_CARGO_EFETIVO: 'gj', PARCELA_FIXA_TABELA: 'parcela_fixa', DIFERENCA_GABINETE: 'diferenca_gabinete',
+  RETEJ: 'retej', DECIMOS_INCORPORADOS: 'decimos', DIFERENCA_CARGO_COMISSAO: 'diferenca_comissao', GDAC: 'gdac',
+  PESQUISADOR: 'pesquisador', ESTENOTIPISTA: 'estenotipista', REPRESENTACAO_GABINETE: 'representacao',
+  AQ_PERMANENTE: 'aq_permanente', AQ_NAO_INCORPORADO: 'aq_nao_incorporado', AQ_JUDICIAL_INCORPORADO: 'aq_incorporado',
+  AQ_JUDICIAL_NAO_INCORPORADO: 'aq_nao_incorporado', ATS_PERMANENTE: 'quinquenio_permanente',
+  ATS_NAO_INCORPORADO: 'quinquenio_nao_incorporado', SEXTA_PARTE_PERMANENTE: 'sexta_permanente',
+  SEXTA_PARTE_NAO_INCORPORADA: 'sexta_nao_incorporada', INSALUBRIDADE: 'insalubridade', SUBSTITUICAO: 'substituicao',
+  ABONO_PERMANENCIA: 'abono_permanencia', AUXILIO_ALIMENTACAO: 'alimentacao', AUXILIO_TRANSPORTE: 'transporte',
+  AUXILIO_SAUDE: 'saude', AUXILIO_CRECHE: 'creche', AUXILIO_FILHO_DEFICIENCIA: 'filho_deficiencia',
+  PECUNIA_LICENCA_PREMIO_FERIAS: 'pecunia', DILIGENCIAS_OFICIAL: 'diligencias',
+};
+const divergences = [];
+for (const entry of dictionary.rubrics) {
+  const key = entry.identificacao.id;
+  if (['DECIMO_TERCEIRO', 'TERCO_FERIAS'].includes(key)) continue; // eventos calculados, não parcelas do mês
+  const rubric = rules.rubrics.find(item => item.id === rubricFor[key]);
+  assert.ok(rubric, `Rubrica sem configuração: ${key}`);
+  for (const [name, { status }] of Object.entries(entry.incidencias)) {
+    const base = baseNames[name];
+    const value = rubric.bases[base];
+    const flagged = Boolean(rubric.pending?.[base]);
+    const agrees = status.startsWith('afi') ? ['yes', 'average'].includes(value)
+      : status.startsWith('neg') ? ['no', 'option_off'].includes(value)
+        : status.startsWith('con') ? value !== 'no' || flagged
+          : flagged;
+    if (!agrees) divergences.push(`${rubric.id}.${base}: dicionário '${status}', configuração '${value}'`);
+  }
+}
+assert.deepEqual(divergences, []);
 
 // Fichas normativas: escopo 'tjsp' aceito pela RPC e todos os vínculos A conferir.
 const [{ definition }] = await rows("SELECT pg_get_functiondef('public.admin_save_normative_act(uuid,integer,jsonb)'::regprocedure) AS definition");
@@ -123,16 +201,36 @@ try {
   await assert.rejects(new ConfigService().getEffectiveConfig('tjsp'), OrgComingSoonError);
 
   const { validateDeclarativePayrollConfig } = await server.ssrLoadModule('/src/services/admin/remunerationConfigValidation.ts');
-  for (const key of ['remuneration_model', 'constitutional_ceiling_subcap']) validateDeclarativePayrollConfig(key, power[key]);
+  for (const key of ['remuneration_model', 'constitutional_ceiling_subcap', 'state_civil_positions', 'state_civil_payroll_rules']) {
+    validateDeclarativePayrollConfig(key, power[key]);
+  }
+  const broken = (key, change) => {
+    const copy = structuredClone(power[key]);
+    change(copy);
+    assert.throws(() => validateDeclarativePayrollConfig(key, copy));
+  };
+  broken('state_civil_positions', value => value.versions[0].positions.push(value.versions[0].positions[0]));
+  broken('state_civil_positions', value => { value.versions[0].source = 'sem fonte'; });
+  broken('state_civil_payroll_rules', value => { value.health_contribution.versions[0].member.base = -1; });
+  broken('state_civil_payroll_rules', value => { value.pension.versions.push({ ...value.pension.versions[0] }); });
+  broken('state_civil_payroll_rules', value => { value.rubrics[0].bases.irrf = 'talvez'; });
+  broken('state_civil_payroll_rules', value => { value.cents_rounding.pending_id = 'T-99'; });
+  const { stateCivilEffectiveConfig } = await server.ssrLoadModule('/tests/fixtures/stateCivilConfig.ts');
+  const fixture = stateCivilEffectiveConfig(read);
+  for (const key of Object.keys(power)) assert.deepEqual(fixture[key], power[key], `fixture.${key}`);
   const { resolveEffectiveConstitutionalCeiling } = await server.ssrLoadModule('/src/services/config/constitutionalCeiling.ts');
   const reference = { versions: [{ valid_from: '2025-01-01', valid_to: null, amount: 46366.19, source: 'https://example.org' }] };
   assert.equal(resolveEffectiveConstitutionalCeiling(reference, power.constitutional_ceiling_subcap, 2026, 12).amount, 41845.49);
   const { mapEffectiveConfigToCourtConfig } = await server.ssrLoadModule('/src/services/config/mapEffectiveConfig.ts');
   const court = mapEffectiveConfigToCourtConfig({ ...power, org_slug: 'tjsp', org_name: sheet.org_name, power_name: sheet.power_name });
   assert.equal(court.bases.salario['5-CE'].A, 1968.34);
+  assert.deepEqual(court.stateCivilPayroll, { rules, positions: power.state_civil_positions });
+  const otherCourt = mapEffectiveConfigToCourtConfig({ ...power, state_civil_payroll_rules: undefined, state_civil_positions: undefined,
+    org_slug: 'outro', org_name: 'Outro', power_name: 'PJU' });
+  assert.ok(!('stateCivilPayroll' in otherCourt));
 } finally {
   delete globalThis.__tjspTables;
   await server.close();
   await database.close();
 }
-console.log(`Cadastro do TJSP: órgão coming_soon, ${Object.keys(expectedBases).length} referências, 38 vínculos a conferir e outros órgãos sem mudança.`);
+console.log(`Cadastro do TJSP: órgão coming_soon, ${Object.keys(expectedBases).length} referências, ${positions.length} cargos, ${recomposed} totais recompostos, 38 vínculos a conferir e outros órgãos sem mudança.`);

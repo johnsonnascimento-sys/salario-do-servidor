@@ -414,6 +414,9 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
             })),
         } : undefined,
         militaryPayroll: effective.military_payroll_rules,
+        ...(effective.state_civil_payroll_rules && {
+            stateCivilPayroll: { rules: effective.state_civil_payroll_rules, positions: effective.state_civil_positions },
+        }),
         careerCatalog: effective.career_catalog
             ? {
                 noFunctionCode: effective.career_catalog.no_function_code,
