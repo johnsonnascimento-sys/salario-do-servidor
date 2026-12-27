@@ -6,6 +6,7 @@ import type { ICalculationResult } from '../../types';
 import { centsToCurrency, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
 import type { IAgencyCalculationParams } from '../types';
 import { describeStateCivilAlimony, resolveStateCivilAlimony } from './stateCivilAlimony';
+import { calculateStateCivilBenefits } from './stateCivilBenefits';
 import { calculateStateCivilDiscounts } from './stateCivilDiscounts';
 import { calculateStateCivilEarnings } from './stateCivilEarnings';
 import { calculateStateCivilLeaveCash } from './stateCivilLeaveCash';
@@ -45,7 +46,9 @@ export function calculateStateCivilPayroll(params: IAgencyCalculationParams): IC
     assertSupported(params, input);
 
     const earnings = calculateStateCivilEarnings(input, rules, positions, config, competence);
-    const { position, commissionPosition, parcels } = earnings;
+    const { position, commissionPosition } = earnings;
+    // Os auxílios são créditos isentos: entram no fim e não passam por adicionais nem por bases.
+    const parcels = [...earnings.parcels, ...calculateStateCivilBenefits(input.benefits, rules, competence)];
     const grossCents = sumClosedCents(parcels.map(parcel => roundHalfUpToCents(parcel.amount)));
     const alimony = resolveStateCivilAlimony(input.alimony, rules, competence);
     const { totalCents, incomeTaxMemory, alimonyComposition, pendencies: discountPendencies, ...detail } =

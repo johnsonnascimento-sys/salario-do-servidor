@@ -68,7 +68,12 @@ export function stateCivilSubstitutionText(item: StateCivilSubstitutionSegment):
 }
 
 /** Conta da parcela, como "7,5% de R$ 6.782,54"; ausente quando ela é um valor da tabela. */
-export function stateCivilParcelCalculation({ percent, percentBase, divisor, difference, segments, source }: StateCivilParcel): string | undefined {
+export function stateCivilParcelCalculation({ percent, percentBase, divisor, difference, segments, units, ageBand, source }: StateCivilParcel): string | undefined {
+    if (units) return `${units.count} ${units.unit}${units.count === 1 ? '' : 's'} × ${formatCurrency(units.value)}`;
+    if (ageBand) {
+        if (ageBand.from === null) return `Faixa até ${ageBand.to} anos`;
+        return ageBand.to === null ? `Faixa a partir de ${ageBand.from} anos` : `Faixa de ${ageBand.from} a ${ageBand.to} anos`;
+    }
     if (segments) {
         return segments.map(item => `${formatCurrency(item.difference)} ÷ ${item.divisor} × ${item.paidDays} ${item.paidDays === 1 ? 'dia' : 'dias'} (${monthLabel(item.competence)})`).join(' + ');
     }

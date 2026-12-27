@@ -32,6 +32,7 @@ Rubricas manuais e outros descontos são **recusados com erro**, nunca ignorados
 | `dependents` | Número inteiro, a partir de zero |
 | `qualification` | Título do AQ. Grau de referência, RETEJ na base e saída da SPPREV por decisão judicial são opcionais: sem eles, vale o padrão da configuração |
 | `qualification.parcels` | Resposta “o AQ incide?” para cada gratificação com incidência `undecided`. Sem resposta, o cálculo é recusado |
+| `benefits` | Dias trabalhados, dias presenciais, idade para o auxílio-saúde e filhos com creche-escola ou com deficiência. Todos opcionais: o que não for informado não entra |
 | `serviceTime` | Quantidade de quinquênios, ou data de ingresso com os dias que não contam. `includesQualification` troca o padrão da T-10 |
 | `gratifications` | `id` das gratificações recebidas. A que não vale para o cargo ou a lotação é recusada |
 | `hazardPay` | Grau do laudo. Cargo com parcela em reais na tabela exige `besidesTableParcel` |
@@ -50,13 +51,14 @@ Quem está só em comissão não informa `pension`. Valor negativo, vazio ou fra
 | Dados básicos | Situação, busca de cargo, lotação, grau ou nível e as parcelas da tabela. Para o efetivo em comissão, um segundo cartão com classe, lotação, nível e opção |
 | Adicional de Qualificação | Título, com percentual. As opções das regras não confirmadas ficam em “O valor não bate com o seu contracheque?” |
 | Vantagens pessoais | Quinquênios por quantidade ou data de ingresso, sexta-parte automática, opção sobre o AQ e décimos por valor |
+| Benefícios | Auxílios: dias trabalhados, dias presenciais, auxílio-saúde com a idade e número de filhos |
 | Gratificações e licenças | Gratificações que o cargo e a lotação admitem, insalubridade e RETEJ só para leitura. Licença-prêmio e férias em dinheiro, cada uma com dias, motivo e “Personalizar” |
 | Previdência e abono | SPPREV com ou sem teto, opção sobre as parcelas `option_off`, SP-PREVCOM e IAMSPE por idade. INSS para quem está só em comissão. Abono de permanência para titular de cargo efetivo |
 | Imposto de Renda | Dependentes e memória com o redutor |
 | Observações, Resultado | Iguais às da folha federal, com avisos, bases, códigos de folha e normas |
 | Créditos eventuais | Substituição: um bloco por cargo, com lotação, nível e dias por quantidade, períodos ou dias avulsos. 13º: antecipação ou acerto, com as respostas do ano e “Personalizar”. Terço de férias: inteiro ou proporcional, com dias, período e “Personalizar” |
 | Descontos | Pensão alimentícia: percentual ou valor fixo, título e “Personalizar” |
-| Benefícios, Créditos (avulsos), Descontos (consignações, faltas e avulsos) | Cartão “Ainda não entra na conta”, com as verbas que ficam fora do líquido |
+| Créditos (avulsos), Descontos (consignações, faltas e avulsos) | Cartão “Ainda não entra na conta”, com as verbas que ficam fora do líquido |
 
 - **Sem suposição:** cargo, limite ao teto do INSS e IAMSPE começam sem resposta. A tela lista o que falta e leva à pergunta. Não é erro, e não há líquido até a última resposta.
 - **Parcelas da tabela:** aparecem ao escolher o cargo, antes das respostas de previdência, pela mesma função do motor.
@@ -212,6 +214,23 @@ Segue a seção 4.3 de `PROJECT_RULES.md` e usa a conta comum à folha militar (
 - **Em branco:** percentual ou valor vazio, zero ou negativo é recusado.
 - A pensão não muda SPPREV, INSS, SP-PREVCOM nem IAMSPE.
 
+## Auxílios
+
+Base: Regulamento Interno, arts. 118 a 127; Portarias TJSP 10.823, 10.841, 10.854 e 10.855/2026.
+
+| Rubrica | Conta |
+| --- | --- |
+| Auxílio-alimentação | `benefits.food.daily_amount` × dias trabalhados, presenciais ou remotos |
+| Auxílio-transporte | `benefits.transport.daily_amount` × dias presenciais, sem cota-parte |
+| Auxílio-saúde | Valor da faixa de `benefits.health.age_bands` pela idade do titular |
+| Creche-escola e filho com deficiência | `benefits.childcare.amount` ou `disability_amount`, por filho |
+
+- **Créditos isentos:** entram no bruto e no líquido, em nenhuma base. Não mudam SPPREV, INSS, SP-PREVCOM, IAMSPE nem IRRF, e ficam fora do 13º, do terço e das verbas em dinheiro.
+- **Dias:** inteiros. Os presenciais não passam dos trabalhados, e nenhum passa dos dias do mês. Campo em branco não entra.
+- **Pensão:** no percentual, aparecem desmarcados na base, com opção de incluir.
+- **Pendências:** T-20 (sem IRRF) e T-09 (saúde e creche fora do IAMSPE), com aviso.
+- **Não calculado:** acréscimo de saúde por deficiência ou doença grave, limites de idade da creche, não acumulação e desconto por falta.
+
 ## Descontos
 
 Cada base é somada em separado, pela incidência de cada parcela. `yes` entra, `no` não entra e `option_off` entra só com a opção, que vale apenas para a SPPREV. Qualquer outra incidência em uma base do mês gera erro.
@@ -256,6 +275,7 @@ O mês só abre com SPPREV, INSS, IRRF e teto constitucional cadastrados. `missi
 | `stateCivilEarnings.ts` | Créditos do mês, na ordem da conta |
 | `stateCivilFixedRemuneration.ts` | Parcelas da tabela de um cargo |
 | `stateCivilCommission.ts` | Efetivo em comissão: dois cargos, diferença e opção |
+| `stateCivilBenefits.ts` | Auxílios do mês |
 | `stateCivilGratifications.ts` | Gratificações, insalubridade e décimos |
 | `stateCivilSubstitution.ts` | Diferença por dia de substituição |
 | `stateCivilQualification.ts` | AQ por natureza |
@@ -287,4 +307,4 @@ O mês só abre com SPPREV, INSS, IRRF e teto constitucional cadastrados. `missi
 
 ## Testes
 
-`npm run test:tjsp`. O teste `tests/stateCivilCalculator.test.tsx` percorre as etapas da tela, e o `tests/stateCivilHolerite.test.ts` confere salvar, reabrir, PDF, Excel e troca de órgão. O teste `tests/tjspFolhaBasica.test.ts` recompõe pelo motor os 702 totais do Anexo 03a e os 50 do Anexo 03b, parcela por parcela. O teste `tests/tjspDescontos.test.ts` confere os nove líquidos “sem auxílios” do plano (seção 10.1), as bordas de SPPREV, INSS e IRRF, o IAMSPE por idade e a independência das bases. O teste `tests/tjspAdicionais.test.ts` confere o tutorial da SGP por natureza, os líquidos com AQ, o Oficial 7R, os aniversários de 5 e 20 anos, as gratificações e a troca de padrão só pela configuração. O teste `tests/tjspComissao.test.ts` confere os dois líquidos de comissionado do plano, as 25 classes nos dois níveis, a base ampliada e a opção pelo cargo efetivo. O teste `tests/tjspEventos.test.ts` confere os eventos no motor, e o `tests/stateCivilEvents.test.tsx`, na tela. Os testes `tests/tjspSubstituicao.test.ts` e `tests/stateCivilSubstitution.test.tsx` conferem a substituição no motor e na tela.
+`npm run test:tjsp`. O teste `tests/stateCivilCalculator.test.tsx` percorre as etapas da tela, e o `tests/stateCivilHolerite.test.ts` confere salvar, reabrir, PDF, Excel e troca de órgão. O teste `tests/tjspFolhaBasica.test.ts` recompõe pelo motor os 702 totais do Anexo 03a e os 50 do Anexo 03b, parcela por parcela. O teste `tests/tjspDescontos.test.ts` confere os nove líquidos “sem auxílios” do plano (seção 10.1), as bordas de SPPREV, INSS e IRRF, o IAMSPE por idade e a independência das bases. O teste `tests/tjspAdicionais.test.ts` confere o tutorial da SGP por natureza, os líquidos com AQ, o Oficial 7R, os aniversários de 5 e 20 anos, as gratificações e a troca de padrão só pela configuração. O teste `tests/tjspComissao.test.ts` confere os dois líquidos de comissionado do plano, as 25 classes nos dois níveis, a base ampliada e a opção pelo cargo efetivo. O teste `tests/tjspEventos.test.ts` confere os eventos no motor, e o `tests/stateCivilEvents.test.tsx`, na tela. O teste `tests/tjspAuxilios.test.ts` confere os nove líquidos completos da seção 10.1, a independência das bases, 13 dias, as dez faixas de idade e as entradas recusadas. Os testes `tests/tjspSubstituicao.test.ts` e `tests/stateCivilSubstitution.test.tsx` conferem a substituição no motor e na tela.

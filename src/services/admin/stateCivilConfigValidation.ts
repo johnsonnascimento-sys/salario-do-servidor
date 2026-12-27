@@ -116,6 +116,17 @@ function validateRules(value: JsonObject) {
     amounts(block, `benefits.${key}`);
   }
 
+  for (const version of ((benefits as JsonObject).health as JsonObject).versions as JsonObject[]) {
+    ensure(isList(version.age_bands), 'benefits.health: informe as faixas de idade.');
+    let previous = 0;
+    (version.age_bands as JsonObject[]).forEach((band, index, all) => {
+      const last = index === all.length - 1;
+      ensure(isAmount(band.amount) && (last ? band.max_age === null : isAmount(band.max_age) && band.max_age > previous),
+        'benefits.health: faixas devem ser crescentes, com a última sem limite.');
+      previous = Number(band.max_age);
+    });
+  }
+
   for (const version of (value.qualification as JsonObject).versions as JsonObject[]) {
     ensure(isObject(version.rates) && TITLES.every(title => isAmount((version.rates as JsonObject)[title])),
       'qualification: informe o percentual de cada título.');

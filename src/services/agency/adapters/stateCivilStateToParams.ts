@@ -13,12 +13,13 @@ import type {
 import { toReferenceMonthIndex } from '../../../utils/referenceDateUtils';
 import { resolveMonth } from '../../config/monthlyRule';
 import { getPeriodData } from '../engine/modules/baseCalculations';
+import { calculateStateCivilBenefits } from '../engine/modules/stateCivilBenefits';
 import { calculateStateCivilTableRemuneration } from '../engine/modules/stateCivilCommission';
 import { missingStateCivilTables } from '../engine/modules/stateCivilDiscounts';
 import { calculateStateCivilEarnings } from '../engine/modules/stateCivilEarnings';
 import { resolveStateReferences } from '../engine/modules/stateRuleVersions';
 import type { IAgencyCalculationParams } from '../engine/types';
-import { dropIncompatibleAddons, missingStateCivilAddonAnswers, stateCivilPositionOf, toEngineAddons, type StateCivilAddonAnswerId } from './stateCivilAddons';
+import { dropIncompatibleAddons, engineBenefits, missingStateCivilAddonAnswers, stateCivilPositionOf, toEngineAddons, type StateCivilAddonAnswerId } from './stateCivilAddons';
 import { missingStateCivilEventAnswers, type StateCivilEventAnswerId } from './stateCivilEventAnswers';
 
 type StateInputs = Pick<CalculatorState, 'stateCivil'>;
@@ -225,12 +226,21 @@ function previewParcels(state: StateInputs & StateCompetence, config: CourtConfi
     // Com um adicional em aberto, mostra só a tabela. O cálculo completo recusa a mesma entrada e diz o motivo.
     for (const calculate of [calculateStateCivilEarnings, calculateStateCivilTableRemuneration]) {
         try {
-            return calculate(toEngineInput(inputs), rules, positions, config, competence).parcels;
+            return [...calculate(toEngineInput(inputs), rules, positions, config, competence).parcels, ...previewBenefits(config, competence, inputs)];
         } catch {
             continue;
         }
     }
     return [];
+}
+
+/** Auxílios válidos; com um dado inválido, a pergunta em aberto explica e nada aparece. */
+function previewBenefits(config: CourtConfig, competence: string, inputs: StateCivilInputs): StateCivilParcel[] {
+    try {
+        return calculateStateCivilBenefits(engineBenefits(inputs.benefits), config.stateCivilPayroll!.rules, competence);
+    } catch {
+        return [];
+    }
 }
 
 /**
