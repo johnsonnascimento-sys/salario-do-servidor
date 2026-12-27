@@ -1,0 +1,252 @@
+{
+  "kind": "guide",
+  "slug": "remuneracao-servidor-tjsp",
+  "title": "Salário do servidor do TJSP: como ler o contracheque",
+  "shortTitle": "Salário no TJSP",
+  "description": "Entenda as parcelas da tabela, os adicionais, os descontos e as verbas pagas à parte dos servidores do Tribunal de Justiça do Estado de São Paulo.",
+  "seoTitle": "Salário do servidor do TJSP | Salário do Servidor",
+  "seoDescription": "Padrão, Gratificação Judiciária, RETEJ, AQ, quinquênios, descontos, auxílios, 13º, férias e teto dos servidores do TJSP.",
+  "category": "remuneracao",
+  "readingTimeMinutes": 8,
+  "updatedAt": "2026-12-27",
+  "configKeys": [
+    "power.JUDICIARIO_SP.salary_bases",
+    "power.JUDICIARIO_SP.state_civil_positions",
+    "power.JUDICIARIO_SP.state_civil_payroll_rules",
+    "global.ir_deduction"
+  ],
+  "legalBasis": [
+    {
+      "act": "Lei Complementar nº 1.111/2010",
+      "provision": "Arts. 5º e 6º",
+      "summary": "Plano de cargos e carreiras dos servidores do Tribunal, com a substituição e a opção pelo cargo efetivo.",
+      "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2010/compilacao-lei.complementar-1111-25.05.2010.html"
+    },
+    {
+      "act": "Lei Complementar nº 1.217/2013",
+      "summary": "Cria o Adicional de Qualificação e o segundo nível dos cargos em comissão.",
+      "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2013/lei.complementar-1217-12.11.2013.html"
+    },
+    {
+      "act": "Lei Complementar nº 1.273/2015",
+      "summary": "Trata do cargo de Oficial de Justiça e da RETEJ.",
+      "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2015/lei.complementar-1273-17.09.2015.html"
+    },
+    {
+      "act": "Lei Complementar nº 1.441/2026",
+      "summary": "Fixa os percentuais atuais do Adicional de Qualificação.",
+      "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2026/lei.complementar-1441-05.05.2026.html"
+    },
+    {
+      "act": "Lei Complementar nº 1.012/2007",
+      "provision": "Arts. 8º a 11",
+      "summary": "Contribuição à SPPREV, sua base e o abono de permanência.",
+      "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2007/compilacao-lei.complementar-1012-05.07.2007.html"
+    },
+    {
+      "act": "Decreto-Lei nº 257/1970",
+      "provision": "Art. 20",
+      "summary": "Contribuição ao IAMSPE e sua base.",
+      "url": "https://www.al.sp.gov.br/repositorio/legislacao/decreto.lei/1970/compilacao-decreto.lei-257-29.05.1970.html"
+    },
+    {
+      "act": "Lei nº 10.261/1968",
+      "summary": "Estatuto dos funcionários do Estado: férias, licença-prêmio e adicionais por tempo de serviço.",
+      "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei/1968/compilacao-lei-10261-28.10.1968.html"
+    },
+    {
+      "act": "Resolução CNJ nº 215/2015",
+      "provision": "Anexos publicados pelo TJSP",
+      "summary": "Tabelas oficiais de remuneração dos cargos efetivos e em comissão.",
+      "url": "https://www.tjsp.jus.br/Download/Portal/CanaisComunicacao/Transparencia/ResCNJ102_Default/Anexo03a/rescnj215anexo03a202604.pdf"
+    },
+    {
+      "act": "Lei nº 15.270/2025",
+      "summary": "Cria o redutor mensal do Imposto de Renda.",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15270.htm"
+    }
+  ],
+  "faq": [
+    {
+      "question": "O abate-teto reduz o meu líquido no simulador?",
+      "answer": "Não. O abate-teto é só uma estimativa e não reduz o líquido. O simulador mostra quanto passaria do limite, para você conferir."
+    },
+    {
+      "question": "As diligências do Oficial de Justiça entram no salário?",
+      "answer": "Não. São ressarcimento de despesa: ficam em um quadro próprio, fora do líquido, da previdência, do IAMSPE e do Imposto de Renda."
+    },
+    {
+      "question": "Como sei se minha previdência para no teto do INSS?",
+      "answer": "Veja no contracheque se a base da SPPREV para no teto do INSS. O marco é o início do regime complementar, em 23/06/2014: quem ingressou depois costuma ter o limite, e quem ingressou antes só o tem se aderiu. Quem veio de outro cargo público sem intervalo pode ter mantido a regra antiga."
+    },
+    {
+      "question": "O simulador confirma o meu direito a um adicional?",
+      "answer": "Não. Ele calcula o que você informa. O direito a adicionais, abono, licença-prêmio e decisões judiciais depende do Tribunal e do seu caso."
+    }
+  ],
+  "relatedGuides": [
+    "imposto-de-renda-servidor-publico",
+    "contribuicao-previdenciaria-pss-funpresp",
+    "teto-constitucional-abate-teto"
+  ],
+  "relatedTables": [
+    "tjsp",
+    "irrf"
+  ],
+  "blocks": [
+    {
+      "type": "paragraph",
+      "text": "O contracheque do servidor do Tribunal de Justiça de São Paulo começa na tabela do cargo e soma as vantagens de cada pessoa. Depois vêm os descontos. Algumas verbas são indenizações e não entram na base de nenhum desconto. Os servidores do TJSP são estaduais: as regras do Judiciário federal não se aplicam a eles."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "tabela",
+      "text": "Parcelas da tabela"
+    },
+    {
+      "type": "paragraph",
+      "text": "Cada cargo tem uma referência. Dentro dela, o grau do cargo efetivo ou o nível do cargo em comissão define o padrão. A Gratificação Judiciária e as parcelas fixas são calculadas sobre um padrão de referência, igual para todos. Alguns cargos, como o de Oficial de Justiça, têm também a RETEJ. Em gabinete, o que passa da tabela da lotação geral aparece em linha própria."
+    },
+    {
+      "type": "live_career_table",
+      "powerName": "JUDICIARIO_SP",
+      "title": "Padrão por referência e grau",
+      "caption": "Só o padrão de vencimento. As demais parcelas dependem do cargo e aparecem na tabela por cargo."
+    },
+    {
+      "type": "live_calculated_example",
+      "scenario": {
+        "title": "Escrevente Técnico Judiciário em início de carreira",
+        "subtitle": "Grau inicial, lotação geral, previdência limitada ao teto do INSS, IAMSPE com 35 anos, sem dependentes, adicionais ou auxílios.",
+        "orgSlug": "tjsp",
+        "stateOverrides": {
+          "dependentes": 0,
+          "stateCivil": {
+            "situation": "efetivo",
+            "positionId": "escrevente_tecnico_judiciario",
+            "workplace": "geral",
+            "step": "A",
+            "limitedToRgpsCeiling": true,
+            "healthContributes": true,
+            "age": 35
+          }
+        },
+        "ctaTo": "/simulador/tjsp"
+      }
+    },
+    {
+      "type": "live_calculated_example",
+      "scenario": {
+        "title": "Oficial de Justiça em início de carreira",
+        "subtitle": "Grau inicial, lotação geral, previdência limitada ao teto do INSS, IAMSPE com 35 anos, sem dependentes, adicionais ou auxílios.",
+        "orgSlug": "tjsp",
+        "stateOverrides": {
+          "dependentes": 0,
+          "stateCivil": {
+            "situation": "efetivo",
+            "positionId": "oficial_de_justica",
+            "workplace": "geral",
+            "step": "A",
+            "limitedToRgpsCeiling": true,
+            "healthContributes": true,
+            "age": 35
+          }
+        },
+        "ctaTo": "/simulador/tjsp"
+      }
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "adicionais",
+      "text": "Adicionais e gratificações"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Adicional de Qualificação (AQ): paga um só título, o maior que estiver acima da escolaridade exigida no cargo.",
+        "Quinquênios e sexta-parte: um adicional a cada cinco anos de serviço e, aos vinte anos, a sexta-parte.",
+        "Gratificações por atividade, representação e insalubridade: dependem de designação, de exercício em unidade específica ou de laudo.",
+        "Décimos incorporados: informe o valor mensal que já aparece no contracheque."
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "comissao",
+      "text": "Cargo em comissão e substituição"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quem tem cargo efetivo e é nomeado para um cargo em comissão mantém as rubricas do cargo efetivo e recebe, em linha própria, o que falta para o total do cargo em comissão. Há também a opção pelo vencimento do cargo efetivo. A substituição paga a diferença pelos dias substituídos."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "descontos",
+      "text": "Descontos"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Previdência: o titular de cargo efetivo contribui à SPPREV, por faixas. Quem tem só cargo em comissão contribui ao INSS.",
+        "Previdência complementar: para quem está limitado ao teto do INSS e aderiu à SP-PREVCOM.",
+        "IAMSPE: o percentual depende da idade de cada pessoa. Titular, beneficiários e agregados saem em linhas separadas.",
+        "Imposto de Renda: a folha compara as deduções legais com o desconto simplificado e usa a opção maior. O 13º e as férias em dinheiro têm regras próprias.",
+        "Pensão alimentícia: segue a decisão judicial, o acordo ou a escritura."
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "auxilios",
+      "text": "Auxílios e diligências"
+    },
+    {
+      "type": "paragraph",
+      "text": "Alimentação, transporte, saúde e creche-escola são pagos como indenização: a alimentação por dia trabalhado, o transporte por dia presencial, a saúde conforme a idade e a creche-escola por criança. O ressarcimento das diligências do Oficial de Justiça segue comunicado mensal e fica fora do líquido do holerite."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "eventos",
+      "text": "Décimo terceiro, férias, abono e licença-prêmio"
+    },
+    {
+      "type": "list",
+      "items": [
+        "13º salário: uma antecipação sem descontos e o acerto em dezembro ou na saída, proporcional aos meses de serviço.",
+        "Férias: o terço pode ser dividido entre os períodos, conforme a opção feita antes das férias.",
+        "Abono de permanência: para quem já pode se aposentar e continua trabalhando.",
+        "Licença-prêmio e férias em dinheiro: dependem de programa do Tribunal, de saldo e de autorização."
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "teto",
+      "text": "Teto remuneratório"
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "title": "O abate-teto é só uma estimativa",
+      "text": "A soma das verbas não pode passar do limite do Poder Judiciário do Estado. O simulador mostra quanto passaria desse limite, mas o abate-teto é só uma estimativa e não reduz o líquido."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "title": "Confira com o seu contracheque",
+      "text": "Algumas regras ainda não foram confirmadas em norma ou contracheque oficial. O simulador avisa quando isso muda o valor, e o líquido é uma estimativa."
+    },
+    {
+      "type": "legal_basis",
+      "title": "Fontes oficiais"
+    },
+    {
+      "type": "faq",
+      "title": "Perguntas frequentes sobre o salário no TJSP"
+    }
+  ]
+}

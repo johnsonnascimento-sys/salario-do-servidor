@@ -117,7 +117,8 @@ const IncomeTaxFields: React.FC<Pick<Props, 'courtConfig' | 'state' | 'memory' |
                     { label: 'Dedução mensal dos dependentes', value: formatCurrency(state.dependentes * (courtConfig.values?.deducao_dep ?? 0)) },
                 ]} />
             </StateCivilCard>
-            <StateCivilCard id="imposto-de-renda" title="Imposto de Renda do mês">
+            <StateCivilCard id="imposto-de-renda" title="Imposto de Renda do mês" guides={['imposto-de-renda-servidor-publico']}
+                help={<p>O imposto do mês considera as parcelas tributáveis da folha. Auxílios e diligências ficam fora. O 13º tem cálculo próprio.</p>}>
                 {tax ? (
                     <IncomeTaxCalculationMemoryBlock memory={tax} totalLabel="Imposto retido (mensal)" showHeaderSummary
                         pensionLabel={complementary ? 'SPPREV e SP-PREVCOM' : 'SPPREV'} />

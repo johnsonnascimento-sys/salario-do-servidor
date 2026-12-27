@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { AlertCircle } from 'lucide-react';
 import { configService } from '../../services/config/ConfigService';
 import type { AdjustmentScheduleConfig, PowerConfig } from '../../services/config/types';
+import { StateCivilPositionTable } from './StateCivilPositionTable';
 import { brazilianDate, formatBRL, formatPercentRate, formatValidityDate } from './formatters';
 import { MONTH_TOKEN_TO_INDEX } from '../../utils/referenceDateUtils';
 
@@ -187,11 +188,15 @@ export const LiveCareerTableBlock: React.FC<LiveCareerTableBlockProps> = ({
 
   const cargoLabels = config.career_catalog?.cargo_labels ?? {};
   const isMilitary = Boolean(config.military_payroll_rules);
+  // Na folha civil estadual a tabela traz só o padrão; as demais parcelas saem por cargo.
+  const isStateCivil = Boolean(config.state_civil_payroll_rules);
+  const showTotal = !isStateCivil;
+  if (isStateCivil) cargos.sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
   const entries = Object.entries(salarySource[selectedCargo] ?? {});
   // O banco não preserva a ordem dos postos: na folha militar, do maior para o menor padrão.
   if (isMilitary) entries.sort(([, a], [, b]) => Number(b) - Number(a));
 
-  return (
+  const salaryTable = (
     <section className="my-6 overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 bg-neutral-50 px-5 py-4 dark:border-neutral-800 dark:bg-neutral-950/60">
         <div>
@@ -306,10 +311,10 @@ export const LiveCareerTableBlock: React.FC<LiveCareerTableBlockProps> = ({
         <table className="w-full min-w-[460px] text-left text-body">
           <thead className="border-b border-neutral-200 bg-neutral-50/70 text-body-sm font-bold text-neutral-700 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300">
             <tr>
-              <th className="px-5 py-3">{isMilitary ? 'Posto / graduação' : 'Classe / Padrão'}</th>
-              <th className="px-5 py-3 text-right">Vencimento Básico</th>
+              <th className="px-5 py-3">{isMilitary ? 'Posto / graduação' : isStateCivil ? 'Grau ou nível' : 'Classe / Padrão'}</th>
+              <th className="px-5 py-3 text-right">{isStateCivil ? 'Padrão' : 'Vencimento Básico'}</th>
               {gratRate > 0 && <th className="px-5 py-3 text-right">{gratLabel}</th>}
-              <th className="px-5 py-3 text-right">Total Base</th>
+              {showTotal && <th className="px-5 py-3 text-right">Total Base</th>}
             </tr>
           </thead>
           <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
@@ -327,9 +332,11 @@ export const LiveCareerTableBlock: React.FC<LiveCareerTableBlockProps> = ({
                       {formatBRL(gratCents / 100)}
                     </td>
                   )}
-                  <td className="px-5 py-2.5 text-right font-mono font-bold text-brand-ink dark:text-white">
-                    {formatBRL((vbCents + gratCents) / 100)}
-                  </td>
+                  {showTotal && (
+                    <td className="px-5 py-2.5 text-right font-mono font-bold text-brand-ink dark:text-white">
+                      {formatBRL((vbCents + gratCents) / 100)}
+                    </td>
+                  )}
                 </tr>
               );
             })}
@@ -360,5 +367,13 @@ export const LiveCareerTableBlock: React.FC<LiveCareerTableBlockProps> = ({
         </p>
       )}
     </section>
+  );
+
+  if (!isStateCivil) return salaryTable;
+  return (
+    <>
+      <StateCivilPositionTable powerConfig={config} powerName={powerName} today={brazilianDate()} />
+      {salaryTable}
+    </>
   );
 };

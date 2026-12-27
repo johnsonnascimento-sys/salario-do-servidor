@@ -2,13 +2,16 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Calculator, Sparkles } from 'lucide-react';
 import type { LiveExampleScenario } from '../../content/types';
-import { configService } from '../../services/config/ConfigService';
+import { configService, OrgComingSoonError } from '../../services/config/ConfigService';
+import { stateCivilBaseState } from '../../services/compare/stateCivilComparison';
 import { mapEffectiveConfigToCourtConfig } from '../../services/config/mapEffectiveConfig';
 import { mapStateToAgencyParams } from '../../services/agency/adapters/stateToParams';
 import { AgencyCalculationEngine } from '../../services/agency/engine/AgencyCalculationEngine';
 import type { CalculatorState } from '../../types/calculatorState';
 import type { CourtConfig } from '../../types/config';
+import type { StateCivilPayrollMemory } from '../../types/stateCivilPayroll';
 import { brazilianDate, formatBRL, formatPercentRate, formatValidityDate } from './formatters';
+import { formatCompetence } from '../../services/agency/adapters/stateCivilStateToParams';
 import { buildExampleCalculatorState } from './liveExampleState';
 
 interface LiveCalculatedExampleBlockProps {
@@ -23,6 +26,7 @@ interface ComputedSummary {
   totalDeductions: number;
   netSalary: number;
   calculatorState: CalculatorState;
+  stateCivil?: StateCivilPayrollMemory;
 }
 
 export const LiveCalculatedExampleBlock: React.FC<LiveCalculatedExampleBlockProps> = ({ scenario }) => {
@@ -31,11 +35,13 @@ export const LiveCalculatedExampleBlock: React.FC<LiveCalculatedExampleBlockProp
   const [summary, setSummary] = useState<ComputedSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [comingSoon, setComingSoon] = useState(false);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
     setError(null);
+    setComingSoon(false);
     setSelectedPeriod(null);
 
     configService
@@ -44,9 +50,10 @@ export const LiveCalculatedExampleBlock: React.FC<LiveCalculatedExampleBlockProp
         if (!active) return;
         setCourtConfig(mapEffectiveConfigToCourtConfig(effective));
       })
-      .catch(() => {
+      .catch((reason) => {
         if (!active) return;
-        setError('Não foi possível mostrar este exemplo no momento.');
+        if (reason instanceof OrgComingSoonError) setComingSoon(true);
+        else setError('Não foi possível mostrar este exemplo no momento.');
         setLoading(false);
       });
 
@@ -91,12 +98,10 @@ export const LiveCalculatedExampleBlock: React.FC<LiveCalculatedExampleBlockProp
 
     (async () => {
       try {
-        const calculatorState = buildExampleCalculatorState(
-          scenario,
-          courtConfig,
-          brazilianDate(),
-          selectedEntry?.period
-        );
+        // A folha civil estadual só calcula o mês que tem todas as tabelas.
+        const calculatorState = courtConfig.stateCivilPayroll
+          ? { ...stateCivilBaseState(courtConfig, brazilianDate()), ...scenario.stateOverrides }
+          : buildExampleCalculatorState(scenario, courtConfig, brazilianDate(), selectedEntry?.period);
 
         const params = mapStateToAgencyParams(calculatorState, scenario.orgSlug, courtConfig);
         const engine = new AgencyCalculationEngine();
@@ -111,6 +116,7 @@ export const LiveCalculatedExampleBlock: React.FC<LiveCalculatedExampleBlockProp
           totalDeductions: Number(result.totalDeductions ?? 0),
           netSalary: Number(result.netSalary ?? 0),
           calculatorState,
+          stateCivil: result.breakdown?.stateCivilPayrollMemory,
         });
       } catch {
         if (active) setError('Não foi possível mostrar este exemplo no momento.');
@@ -137,6 +143,15 @@ export const LiveCalculatedExampleBlock: React.FC<LiveCalculatedExampleBlockProp
     );
   }
 
+  if (comingSoon) {
+    return (
+      <div className="my-6 rounded-2xl border border-neutral-200 bg-neutral-50 p-5 text-body text-neutral-700 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300">
+        <p className="font-bold text-brand-ink dark:text-white">{scenario.title}</p>
+        <p className="mt-1">O simulador deste órgão está em desenvolvimento. O exemplo calculado aparece aqui quando ele for liberado.</p>
+      </div>
+    );
+  }
+
   if (error || !summary) {
     return (
       <div className="my-6 rounded-2xl border border-neutral-200 bg-neutral-50 p-5 text-body text-neutral-700 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300">
@@ -151,10 +166,19 @@ export const LiveCalculatedExampleBlock: React.FC<LiveCalculatedExampleBlockProp
     );
   }
 
+  // Na folha civil estadual os auxílios são parcelas, e a previdência e o IAMSPE vêm dos descontos.
+  const civil = summary.stateCivil;
+  const discountOf = (...ids: string[]) =>
+    (civil?.discounts ?? []).filter((item) => ids.includes(item.id)).reduce((total, item) => total + Math.round(item.amount * 100), 0) / 100;
+  const civilAid = (civil?.parcels ?? [])
+    .filter((item) => item.origin === 'auxilio').reduce((total, item) => total + Math.round(item.amount * 100), 0) / 100;
   const metrics = [
     { label: 'Bruto (com benefícios)', value: formatBRL(summary.grossSalary), tone: 'text-brand-ink dark:text-white' },
-    { label: 'Benefícios', value: formatBRL(summary.totalBenefits), tone: 'text-success-700 dark:text-success-400' },
-    { label: summary.calculatorState.military ? 'SPPREV (Previdência)' : 'PSS (Previdência)', value: formatBRL(summary.pss), tone: 'text-error-700 dark:text-error-400' },
+    { label: 'Benefícios', value: formatBRL(civil ? civilAid : summary.totalBenefits), tone: 'text-success-700 dark:text-success-400' },
+    civil
+      ? { label: 'Previdência', value: formatBRL(discountOf('spprev', 'inss', 'previdencia_complementar')), tone: 'text-error-700 dark:text-error-400' }
+      : { label: summary.calculatorState.military ? 'SPPREV (Previdência)' : 'PSS (Previdência)', value: formatBRL(summary.pss), tone: 'text-error-700 dark:text-error-400' },
+    ...(civil ? [{ label: 'IAMSPE (assistência médica)', value: formatBRL(discountOf('iamspe', 'iamspe_beneficiarios', 'iamspe_agregados')), tone: 'text-error-700 dark:text-error-400' }] : []),
     { label: 'IRRF', value: formatBRL(summary.irrf), tone: 'text-error-700 dark:text-error-400' },
     { label: 'Total de descontos', value: formatBRL(summary.totalDeductions), tone: 'text-error-700 dark:text-error-400' },
     { label: 'Salário líquido estimado', value: formatBRL(summary.netSalary), tone: 'text-primary-800 dark:text-primary-300', highlight: true },
@@ -248,6 +272,14 @@ export const LiveCalculatedExampleBlock: React.FC<LiveCalculatedExampleBlockProp
           </div>
         ))}
       </div>
+
+      {civil && (
+        <p className="px-5 pb-4 text-body-sm text-neutral-600 dark:text-neutral-400">
+          Folha de {formatCompetence(civil.competence)}.
+          {!civil.definitive && ' Há regras ainda não confirmadas: o líquido é uma estimativa.'}
+          {civil.ceiling && civil.ceiling.amount > 0 && ' O abate-teto é só uma estimativa e não reduz o líquido.'}
+        </p>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-primary-100 bg-white/70 px-5 py-4 dark:border-neutral-800 dark:bg-neutral-950/40">
         <p className="text-caption text-neutral-500 dark:text-neutral-400">

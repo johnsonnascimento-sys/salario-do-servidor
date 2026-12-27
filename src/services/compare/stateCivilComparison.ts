@@ -41,7 +41,8 @@ function comparisonCompetence(config: CourtConfig, today: string) {
   return { competence, current };
 }
 
-function baseState(config: CourtConfig, today: string): CalculatorState {
+/** Simulação vazia na competência de `comparisonCompetence`; serve também aos exemplos dos guias. */
+export function stateCivilBaseState(config: CourtConfig, today: string): CalculatorState {
   const { competence } = comparisonCompetence(config, today);
   const state = buildExampleCalculatorState(
     { title: '', subtitle: '', stateOverrides: {}, orgSlug: config.orgSlug ?? '' }, config, `${competence}-01`,
@@ -148,7 +149,7 @@ export function buildStateCivilComparisonState(
     ...(title && { qualification: { title } }),
     ...(Object.keys(benefits).length > 0 && { benefits }),
   };
-  return { ...baseState(config, today), dependentes: premises.dependentes, stateCivil };
+  return { ...stateCivilBaseState(config, today), dependentes: premises.dependentes, stateCivil };
 }
 
 const PARCEL_ROWS = {
@@ -235,4 +236,4 @@ export async function calculateStateCivilComparison(
 
 /** Competência usada na comparação, no formato da folha; serve aos testes e à página. */
 export const stateCivilComparisonCompetence = (config: CourtConfig, today: string = brazilianDate()) =>
-  stateCivilCompetence(baseState(config, today));
+  stateCivilCompetence(stateCivilBaseState(config, today));

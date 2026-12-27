@@ -304,6 +304,13 @@ Base: CE/SP, art. 115, XII e § 7º; [Resolução CNJ nº 14/2006](https://atos.
 5. Auxílio que depende de dado em branco aparece como “Não informado”. Sem a idade, o IAMSPE usa a alíquota de quem não chegou à idade maior, e o simulador, aberto a partir da opção, pede a idade.
 6. A idade não vai para o endereço da página.
 
+## Guia e tabela
+
+1. O guia `remuneracao-servidor-tjsp` e a tabela `tjsp` não trazem valores nem alíquotas no texto (regra 7.1).
+2. A tabela por cargo usa `stateCivilPositionRows.ts`, que chama a conta das parcelas do motor, no grau ou nível inicial.
+3. Com o órgão em `coming_soon`, os exemplos calculados mostram só o aviso de simulador em desenvolvimento. A tabela aparece, porque lê a configuração do poder.
+4. Os textos dizem que o abate-teto é só uma estimativa e não reduz o líquido. Ligar o corte exige revisar esses textos.
+
 ## Vigência
 
 Cada bloco exige uma única versão, com fonte, que cubra o mês inteiro. Mês sem versão, com versão parcial ou com duas versões gera erro. Falta de regra nunca vira zero.

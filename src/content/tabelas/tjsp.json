@@ -1,0 +1,72 @@
+{
+  "kind": "table",
+  "slug": "tjsp",
+  "title": "Tabela Salarial do TJSP (Tribunal de Justiça de São Paulo)",
+  "shortTitle": "Tabela TJSP",
+  "description": "Consulte o padrão, a Gratificação Judiciária e as demais parcelas da tabela por cargo dos servidores do Tribunal de Justiça do Estado de São Paulo.",
+  "seoTitle": "Tabela Salarial do TJSP | Salário do Servidor",
+  "seoDescription": "Padrão, Gratificação Judiciária e parcelas da tabela por cargo e grau dos servidores do Tribunal de Justiça do Estado de São Paulo.",
+  "category": "carreiras",
+  "readingTimeMinutes": 4,
+  "updatedAt": "2026-12-27",
+  "configKeys": [
+    "power.JUDICIARIO_SP.salary_bases",
+    "power.JUDICIARIO_SP.state_civil_positions",
+    "power.JUDICIARIO_SP.state_civil_payroll_rules"
+  ],
+  "legalBasis": [
+    {
+      "act": "Lei Complementar nº 1.111/2010",
+      "provision": "Arts. 5º e 6º",
+      "summary": "Plano de cargos e carreiras dos servidores do Tribunal, com a substituição e a opção pelo cargo efetivo.",
+      "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2010/compilacao-lei.complementar-1111-25.05.2010.html"
+    },
+    {
+      "act": "Lei Complementar nº 1.273/2015",
+      "summary": "Trata do cargo de Oficial de Justiça e da RETEJ.",
+      "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2015/lei.complementar-1273-17.09.2015.html"
+    },
+    {
+      "act": "Resolução CNJ nº 215/2015",
+      "provision": "Anexos publicados pelo TJSP",
+      "summary": "Tabelas oficiais de remuneração dos cargos efetivos e em comissão.",
+      "url": "https://www.tjsp.jus.br/Download/Portal/CanaisComunicacao/Transparencia/ResCNJ102_Default/Anexo03a/rescnj215anexo03a202604.pdf"
+    }
+  ],
+  "faq": [
+    {
+      "question": "O total da tabela é o meu salário líquido?",
+      "answer": "Não. A tabela traz só as parcelas fixas do cargo, sem adicionais, auxílios ou descontos."
+    },
+    {
+      "question": "E se o total passar do teto?",
+      "answer": "O abate-teto é só uma estimativa e não reduz o líquido calculado pelo simulador."
+    }
+  ],
+  "relatedGuides": [
+    "remuneracao-servidor-tjsp"
+  ],
+  "relatedTables": [
+    "irrf"
+  ],
+  "blocks": [
+    {
+      "type": "paragraph",
+      "text": "Localize o seu cargo para conferir o padrão, a Gratificação Judiciária e as demais parcelas da tabela. Depois, use a tabela de padrões para ver os outros graus da sua referência."
+    },
+    {
+      "type": "live_career_table",
+      "powerName": "JUDICIARIO_SP",
+      "title": "Padrão por referência e grau",
+      "caption": "Só o padrão de vencimento. As demais parcelas dependem do cargo e aparecem na tabela por cargo."
+    },
+    {
+      "type": "legal_basis",
+      "title": "Fontes oficiais"
+    },
+    {
+      "type": "faq",
+      "title": "Perguntas frequentes sobre a tabela do TJSP"
+    }
+  ]
+}

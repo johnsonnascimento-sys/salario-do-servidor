@@ -42,7 +42,7 @@ export const StateCivilCard: React.FC<CardProps> = ({ id, title, help, source, g
             <>
                 {help}
                 {source && /^https:\/\//i.test(source) && <p><a className="underline" href={source} target="_blank" rel="noreferrer">Consultar a norma</a></p>}
-                <HelpContentLinks guides={guides} />
+                <HelpContentLinks guides={['remuneracao-servidor-tjsp', ...(guides ?? [])]} />
             </>
         ) } : undefined}>
             <h3 id={`${id}-titulo`} className="text-h5 font-bold tracking-tight text-brand-ink dark:text-white">{title}</h3>

@@ -29,7 +29,10 @@ export const StateCivilCeilingSection: React.FC<Pick<StateCivilSectionProps, 'co
     const notes = memory.pendencies.filter(item => [item.message, ...item.subjects].some(text => text.startsWith(label)));
     return (
         <StateCivilCard id="abate-teto" title={label} source={source}
-            help={<p>A soma das verbas do mês não pode passar do limite do Poder Judiciário do Estado. O 13º e o terço de férias são comparados sozinhos com o limite.</p>}>
+            help={<>
+                <p>A soma das verbas do mês não pode passar do limite do Poder Judiciário do Estado. O 13º e o terço de férias são comparados sozinhos com o limite.</p>
+                {!applied && <p>O abate-teto é só uma estimativa e não reduz o líquido.</p>}
+            </>}>
             {!applied && <p className={stateCivilTextClass}><strong>{STATE_CIVIL_CEILING_NOTICE}</strong></p>}
             <div aria-live="polite" className="space-y-4">
                 <StateCivilAmountList label="Conferência do teto" lines={[
