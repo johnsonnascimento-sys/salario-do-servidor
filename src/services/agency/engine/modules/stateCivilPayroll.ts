@@ -13,6 +13,7 @@ import { calculateStateCivilLeaveCash } from './stateCivilLeaveCash';
 import { collectStateCivilPendencies } from './stateCivilPendencies';
 import { calculateStateCivilThirteenth } from './stateCivilThirteenth';
 import { calculateStateCivilVacation } from './stateCivilVacation';
+import { calculateStateCivilWarrantReimbursement } from './stateCivilWarrantReimbursement';
 
 /** Entradas que esta folha ainda não calcula: recusadas em vez de ignoradas. */
 function assertSupported(params: IAgencyCalculationParams, input: StateCivilPayrollInput) {
@@ -66,12 +67,14 @@ export function calculateStateCivilPayroll(params: IAgencyCalculationParams): IC
     const events = [thirteenth, vacation, ...calculateStateCivilLeaveCash(context)].filter(item => item !== undefined);
     const pension = alimony && input.alimony && describeStateCivilAlimony(
         alimony, input.alimony, rules, alimonyComposition, events.flatMap(item => item.alimonyRow ?? []));
+    // As diligências são ressarcimento: ficam em quadro próprio, fora do bruto, das bases e do líquido.
+    const warrants = calculateStateCivilWarrantReimbursement(input, rules, competence);
     const pendencies = [
         ...earnings.notices,
         ...events.flatMap(item => item.notices),
         ...(pension?.notices ?? []),
         ...collectStateCivilPendencies(rules, parcels, netBases,
-            [...earnings.pendencies, ...discountPendencies, ...events.flatMap(item => item.pendencies), ...(pension?.pendencies ?? [])], earnings.addonBases),
+            [...earnings.pendencies, ...discountPendencies, ...events.flatMap(item => item.pendencies), ...(pension?.pendencies ?? []), ...(warrants?.pendencies ?? [])], earnings.addonBases),
     ];
     const allGrossCents = sumClosedCents([grossCents, ...events.map(item => item.grossCents)]);
     const allDiscountCents = sumClosedCents([totalCents, ...events.map(item => item.discountCents)]);
@@ -92,6 +95,7 @@ export function calculateStateCivilPayroll(params: IAgencyCalculationParams): IC
         ...detail,
         ...(events.length > 0 && { events: events.map(item => item.event) }),
         ...(pension && { alimony: pension.memory }),
+        ...(warrants && { warrants: warrants.memory }),
         pendencies,
         definitive: !pendencies.some(item => item.affectsNet),
     };

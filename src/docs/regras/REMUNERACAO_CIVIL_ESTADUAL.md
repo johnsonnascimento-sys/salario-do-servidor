@@ -52,6 +52,7 @@ Quem está só em comissão não informa `pension`. Valor negativo, vazio ou fra
 | Adicional de Qualificação | Título, com percentual. As opções das regras não confirmadas ficam em “O valor não bate com o seu contracheque?” |
 | Vantagens pessoais | Quinquênios por quantidade ou data de ingresso, sexta-parte automática, opção sobre o AQ e décimos por valor |
 | Benefícios | Auxílios: dias trabalhados, dias presenciais, auxílio-saúde com a idade e número de filhos |
+| Créditos eventuais | Diligências do Oficial de Justiça, em quadro separado do salário |
 | Gratificações e licenças | Gratificações que o cargo e a lotação admitem, insalubridade e RETEJ só para leitura. Licença-prêmio e férias em dinheiro, cada uma com dias, motivo e “Personalizar” |
 | Previdência e abono | SPPREV com ou sem teto, opção sobre as parcelas `option_off`, SP-PREVCOM e IAMSPE por idade. INSS para quem está só em comissão. Abono de permanência para titular de cargo efetivo |
 | Imposto de Renda | Dependentes e memória com o redutor |
@@ -231,6 +232,26 @@ Base: Regulamento Interno, arts. 118 a 127; Portarias TJSP 10.823, 10.841, 10.85
 - **Pendências:** T-20 (sem IRRF) e T-09 (saúde e creche fora do IAMSPE), com aviso.
 - **Não calculado:** acréscimo de saúde por deficiência ou doença grave, limites de idade da creche, não acumulação e desconto por falta.
 
+## Diligências do Oficial de Justiça
+
+Base: NSCGJ, Tomo I, arts. 1.037, 1.040, 1.045 e 1.046; Provimento CG 3/2026 e Comunicado CG 385/2026; Comunicados CG 243, 407, 774 e 960/2026.
+
+| Parcela | Conta |
+| --- | --- |
+| Valor recebido | O que a pessoa informar. Prevalece sobre as quantidades |
+| Cotas da justiça gratuita | Quantidade × `warrant_reimbursement.notices[mês].quota_value` |
+| Antecipação | `notices[mês].advance_amount`, quando recebida |
+| Mandado pago com deslocamento | Quantidade × `displacement_units` UFESPs × `officer_share` |
+| Mandado pago sem deslocamento | Quantidade × `no_displacement_units` UFESPs × `officer_share` |
+
+- **Fora da folha:** quadro e total próprios. Não entram no bruto, no líquido, nas bases, na SPPREV, no IAMSPE nem no IRRF, nem nas linhas do holerite.
+- **UFESP:** a da data do depósito da guia (art. 1.040, § 1º), inclusive na virada do ano. A regra de 95% vale para mandados cumpridos desde 05/2026.
+- **Mês de cumprimento:** escolhe o comunicado. Sem comunicado do mês na configuração, só o valor informado é aceito. Hoje há 02, 04, 08 e 10/2026.
+- **Cargo:** só Oficial de Justiça fora de cargo em comissão. Trocar de cargo retira as diligências e avisa.
+- **Centavos:** cada linha fecha uma vez, ao mais próximo.
+- **Pendências:** T-19 e a de arredondamento, sem efeito no líquido.
+- **Não calculado:** rateio da antecipação, conversão de mandados remotos gratuitos em cotas, plantão e teto de cotas.
+
 ## Descontos
 
 Cada base é somada em separado, pela incidência de cada parcela. `yes` entra, `no` não entra e `option_off` entra só com a opção, que vale apenas para a SPPREV. Qualquer outra incidência em uma base do mês gera erro.
@@ -276,6 +297,7 @@ O mês só abre com SPPREV, INSS, IRRF e teto constitucional cadastrados. `missi
 | `stateCivilFixedRemuneration.ts` | Parcelas da tabela de um cargo |
 | `stateCivilCommission.ts` | Efetivo em comissão: dois cargos, diferença e opção |
 | `stateCivilBenefits.ts` | Auxílios do mês |
+| `stateCivilWarrantReimbursement.ts` | Diligências do Oficial de Justiça |
 | `stateCivilGratifications.ts` | Gratificações, insalubridade e décimos |
 | `stateCivilSubstitution.ts` | Diferença por dia de substituição |
 | `stateCivilQualification.ts` | AQ por natureza |

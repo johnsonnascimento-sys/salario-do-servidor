@@ -127,6 +127,16 @@ function validateRules(value: JsonObject) {
     });
   }
 
+  const { notices } = value.warrant_reimbursement as JsonObject;
+  if (notices !== undefined) {
+    ensure(Array.isArray(notices) && notices.every(item => isObject(item) && /^\d{4}-(0[1-9]|1[0-2])$/.test(String(item.month)) &&
+      Number(item.quota_value) > 0 && Number(item.advance_amount) >= 0 && isText(item.source) && /^https:\/\/\S+$/i.test(item.source)),
+      'warrant_reimbursement.notices: informe mês, cota, antecipação e fonte HTTPS.');
+    ensure(new Set((notices as JsonObject[]).map(item => item.month)).size === (notices as JsonObject[]).length,
+      'warrant_reimbursement.notices: mês repetido.');
+    amounts(notices, 'warrant_reimbursement.notices');
+  }
+
   for (const version of (value.qualification as JsonObject).versions as JsonObject[]) {
     ensure(isObject(version.rates) && TITLES.every(title => isAmount((version.rates as JsonObject)[title])),
       'qualification: informe o percentual de cada título.');

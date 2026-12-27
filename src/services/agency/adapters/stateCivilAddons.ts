@@ -3,13 +3,14 @@ import type { StateCivilInputs, StateCivilPayrollInput, StateCivilPosition } fro
 import { resolveMonth } from '../../config/monthlyRule';
 import { stateCivilExercise, stateCivilOwnWorkplace } from '../engine/modules/stateCivilCommission';
 import { eligibleStateCivilGratifications, hasFixedAmountInTable } from '../engine/modules/stateCivilGratifications';
+import { stateCivilWarrantProblem, isStateCivilWarrantEligible } from '../engine/modules/stateCivilWarrantReimbursement';
 import { stateCivilBenefitsProblem } from '../engine/modules/stateCivilBenefits';
 import { stateCivilAlimonyProblem } from '../engine/modules/stateCivilAlimony';
 import { stateCivilPermanenceProblem } from '../engine/modules/stateCivilPermanence';
 import { isTitleAboveRequirement } from '../engine/modules/stateCivilQualification';
 import { stateCivilSubstitutionProblem, SUBSTITUTION_ID } from '../engine/modules/stateCivilSubstitution';
 
-export type StateCivilAddonAnswerId = 'aq' | 'tempo' | 'insalubridade' | 'substituicao' | 'abono' | 'pensao' | 'auxilios';
+export type StateCivilAddonAnswerId = 'aq' | 'tempo' | 'insalubridade' | 'substituicao' | 'abono' | 'pensao' | 'auxilios' | 'diligencias';
 
 /** Cargo escolhido, na tabela da competência. */
 export const stateCivilPositionOf = (config: CourtConfig, competence: string, { positionId }: Pick<StateCivilInputs, 'positionId'>): StateCivilPosition | undefined =>
@@ -69,6 +70,10 @@ export function dropIncompatibleAddons(config: CourtConfig, competence: string, 
         delete next.permanence;
         removed.push('abono de permanência');
     }
+    if (next.warrants && !isStateCivilWarrantEligible(config.stateCivilPayroll!.rules, next) && next.positionId) {
+        delete next.warrants;
+        removed.push('diligências');
+    }
     // A confirmação da regra anterior vale para o cargo em que foi dada.
     if (next.permanence) next.permanence = { ...next.permanence, earlierRetirementRule: undefined };
     return { inputs: next, removed };
@@ -87,7 +92,9 @@ export function missingStateCivilAddonAnswers(config: CourtConfig, competence: s
     const { benefits } = inputs;
     const benefitsProblem = benefits?.healthAge === null ? 'Auxílio-saúde: informe a sua idade.'
         : stateCivilBenefitsProblem(engineBenefits(benefits), competence);
+    const warrantProblem = stateCivilWarrantProblem(inputs, rules, competence);
     return [
+        warrantProblem && { id: 'diligencias' as const, message: warrantProblem },
         benefitsProblem && { id: 'auxilios' as const, message: benefitsProblem },
         undecided.length > 0 && { id: 'aq' as const, message: `Diga se o AQ incide sobre: ${undecided.map(option => option.label).join(', ')}.` },
         timeOpen && {
@@ -113,6 +120,7 @@ export function engineBenefits(benefits: StateCivilInputs['benefits']): StateCiv
 export function toEngineAddons(inputs: StateCivilInputs): Partial<StateCivilPayrollInput> {
     const { qualification, serviceTime, gratifications, hazardPay, incorporatedAmount, substitutions, permanence } = inputs;
     const benefits = engineBenefits(inputs.benefits);
+    const { warrants } = inputs;
     const option = serviceTime?.includesQualification === undefined ? {} : { includesQualification: serviceTime.includesQualification };
     const time: StateCivilPayrollInput['serviceTime'] = serviceTime?.mode === 'admission'
         ? serviceTime.admissionDate
@@ -127,5 +135,6 @@ export function toEngineAddons(inputs: StateCivilInputs): Partial<StateCivilPayr
         ...(substitutions?.length && { substitutions }),
         ...(permanence && { permanence }),
         ...(benefits && { benefits }),
+        ...(warrants && { warrants }),
     };
 }
