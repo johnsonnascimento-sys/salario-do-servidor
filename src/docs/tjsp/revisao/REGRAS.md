@@ -431,3 +431,314 @@ Caso sem diferença, pelas escalas: Escrevente grau A (1.968,34) em Assistente J
 - **Afastamento do substituto:** perde a diferença no que passar de 30 dias, salvo efetivo exercício e licença para tratamento de saúde (REG, art. 50).
 - **Férias do substituto:** só recebe a diferença se já a recebia há mais de 1 ano (REG, art. 51).
 - **Nível** (1 ou 2) da referência do substituído a usar: L-08.
+
+## 7. Descontos
+
+### R-18 SPPREV, servidor efetivo ativo (N, T)
+
+- **Conta:** progressiva por faixa. Cada alíquota incide só sobre o pedaço da base que cai na faixa.
+- **Ato:** LC 1.012, art. 8º e §§7º e 8º (redação da LC 1.354, art. 30). Valores: Portaria SPPREV-PRES 25, de 14/01/2026, Anexo I.
+- **Vigência:** efeitos desde 01/01/2026.
+
+| Faixa da base | Alíquota | Contribuição acumulada no fim da faixa |
+| --- | ---: | ---: |
+| Até 1.621,00 | 11% | 178,31 |
+| De 1.621,01 a 4.174,58 | 12% | 484,7396 |
+| De 4.174,59 a 8.475,55 | 14% | 1.086,8754 |
+| Acima de 8.475,55 | 16% | |
+
+Conferência: 108,6563 UFESP × 38,42 = 4.174,575, que dá os 4.174,58 da portaria.
+
+**Base** (LC 1.012, art. 8º, §1º): vencimento do cargo efetivo e vantagens permanentes, **sem** diárias, auxílio-transporte, salário-família, salário-esposa, auxílio-alimentação, parcelas por local de trabalho, parcela por cargo em comissão ou função de confiança, demais vantagens não incorporáveis por lei e abono de permanência.
+
+**Duas bases possíveis** (LC 1.012, art. 8º, §2º; COM 87):
+
+- **Restrita** (regra desde a folha de setembro/2025 para quem não optou): só parcelas permanentes ou incorporadas.
+- **Ampliada** (opção única e irreversível, com efeito na folha do mês seguinte): permanentes e não incorporáveis.
+
+Classificação das parcelas no TUT (A):
+
+| Permanente ou incorporada | Não incorporada |
+| --- | --- |
+| 001.001 salário base do efetivo | 011.001, 011.002, 011.801 e 011.827 diferença de comissão ou substituição |
+| 003.xxx décimos de cargo | |
+| 004.800 GJ do cargo efetivo; GJ incorporada | 004.900 GJ não incorporada |
+| 004.856 RETEJ | |
+| 005.001 e outras representações incorporadas | 005.840 e outras representações não incorporadas |
+| 004.924 GDAC incorporada | 004.925 GDAC |
+| 004.917 e 004.919 Estenotipista e Pesquisador, décimos | 004.918 e 004.920 Estenotipista e Pesquisador |
+| 009.825 AQ sobre permanentes | 009.826 AQ sobre não incorporadas |
+| 009.823 ATS e 010.812 6P sobre permanentes | 009.824 ATS e 010.813 6P sobre não incorporadas |
+| | 012.081 a 012.083 insalubridade |
+
+- O AQ aparece como permanente no TUT, mas a lei diz que ele não se incorpora: L-03.
+- Adicional da tabela (R-05): L-02.
+- **Limite do teto do RGPS:** quem ingressou desde **23/06/2014** contribui sobre a base limitada a R$ 8.475,55 (Instrução Conjunta SP-PREVCOM/TJ 01/2017, item 3; COM 87, item 7). A contribuição máxima desse grupo é R$ 1.086,8754.
+- **13º:** integra a contribuição (LC 1.012, art. 10), em conta separada da do mês (L-09).
+- **Terço de férias:** L-09.
+
+Endereços: [edição do DOE com a portaria](https://do-api-publication-pdf.doe.sp.gov.br/v1/editions/9cfedd78-9fb5-4df4-aad3-7fbc627bc6e2), p. 43; [instrução conjunta](https://prevcom.com.br/Arquivo/tj.pdf/34033).
+
+### R-19 SPPREV, aposentado e pensionista (N)
+
+- 16% sobre o que passar de R$ 8.475,55. Isento até esse valor.
+- Ato: LC 1.012, art. 9º (redação da LC 1.354, art. 31); Portaria SPPREV-PRES 25/2026, Anexo II.
+
+### R-20 INSS, só para quem ocupa exclusivamente cargo em comissão (N)
+
+- **Conta:** progressiva por faixa, limitada ao teto.
+- **Ato:** Portaria Interministerial MPS/MF 13, de 09/01/2026, pela [tabela oficial do INSS](https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal/tabela-de-contribuicao-mensal).
+- **Vigência:** competência janeiro/2026.
+
+| Faixa | Alíquota | Contribuição acumulada |
+| --- | ---: | ---: |
+| Até 1.621,00 | 7,5% | 121,575 |
+| De 1.621,01 a 2.902,84 | 9% | 236,9406 |
+| De 2.902,85 a 4.354,27 | 12% | 411,1122 |
+| De 4.354,28 a 8.475,55 | 14% | 988,0914 |
+
+- **Base:** total bruto dos vencimentos, até o teto (A: TUT). Fora da base ([Lei 8.212/1991](https://www.planalto.gov.br/ccivil_03/leis/l8212cons.htm), art. 28, §9º): férias indenizadas e seu terço, licença-prêmio indenizada, vale-transporte, diárias, assistência médica e reembolso-creche nos limites da lei.
+- **13º:** integra (art. 28, §7º) e é calculado em separado do mês, sem somar.
+- **Arredondamento:** L-16.
+
+### R-21 SP-PREVCOM (N)
+
+- **Conta:** `percentual do participante × (remuneração − 8.475,55)`, se positiva.
+- **Ato:** Lei 14.653/2011, art. 29. O patrocinador iguala a contribuição, até 7,5% dessa parcela (art. 30, redação da Lei 16.391/2017).
+- **Quem:** adesão por opção. O percentual do participante é **dado informado**; o mínimo e o máximo estão no regulamento do plano, não lido (L-10).
+- **Base:** a lei fala em “parcela da remuneração que exceder o limite”; não diz se inclui verbas não incorporadas nem o 13º (L-10).
+- **Desconto:** só a parte do participante sai do líquido.
+
+Lei: <https://www.al.sp.gov.br/repositorio/legislacao/lei/2011/lei-14653-22.12.2011.html>.
+
+### R-22 IAMSPE (N)
+
+- **Ato:** [DL 257/1970](https://www.al.sp.gov.br/repositorio/legislacao/decreto.lei/1970/compilacao-decreto.lei-257-29.05.1970.html), art. 20, na redação da Lei 17.293/2020.
+
+| Pessoa | Menos de 59 anos | 59 anos ou mais |
+| --- | ---: | ---: |
+| Contribuinte (titular) | 2% | 3% |
+| Cada beneficiário | 0,5% | 1% |
+| Cada agregado | 2% | 3% |
+
+- A idade é a de **cada pessoa**, não a do titular.
+- **Conta:** `base × soma dos percentuais`.
+- **Base (§3º):** todas as parcelas a qualquer título, inclusive terço de férias, 13º e bonificações. Só ficam fora: salário-família, salário-esposa, diárias, quilometragem, diária ou ajuda para alimentação, auxílio-transporte, adicional de transporte, ajuda de custo e auxílio-funeral.
+- **Consequência do texto:** gabinete, comissão, substituição, insalubridade, representação, AQ e adicional da tabela entram na base. Transporte e alimentação ficam fora também pelo REG, arts. 122 e 127.
+- **Dúvida:** auxílio-saúde, auxílio-creche, abono de permanência, licença-prêmio e férias em dinheiro não estão na lista de exclusões: L-11.
+- **Beneficiários** (art. 7º): cônjuge ou companheiro; filhos até 21 anos, até 25 se estudantes, ou incapazes. **Agregados:** pai, mãe, padrasto e madrasta (§4º).
+
+### R-23 Imposto de renda do mês (N)
+
+- **Atos:** [Lei 15.191/2025](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15191.htm) (tabela), [Lei 15.270/2025](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15270.htm) (redução) e [Lei 9.250/1995](https://www.planalto.gov.br/ccivil_03/leis/l9250.htm), arts. 3º-A e 4º (deduções). Tabela conferida na [página da Receita para 2026](https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026).
+- **Vigência:** desde janeiro/2026.
+
+| Base de cálculo | Alíquota | Parcela a deduzir |
+| --- | ---: | ---: |
+| Até 2.428,80 | 0 | 0 |
+| De 2.428,81 a 2.826,65 | 7,5% | 182,16 |
+| De 2.826,66 a 3.751,05 | 15% | 394,16 |
+| De 3.751,06 a 4.664,68 | 22,5% | 675,49 |
+| Acima de 4.664,68 | 27,5% | 908,73 |
+
+**Passos:**
+
+1. `T` = rendimentos tributáveis do mês, antes das deduções.
+2. Deduções legais (Lei 9.250, art. 4º): contribuição à SPPREV ou ao INSS; 189,59 por dependente; pensão alimentícia por decisão judicial, acordo homologado ou escritura pública; contribuição própria à previdência complementar.
+3. **Ou**, no lugar de todas elas, o desconto simplificado de 607,20 (25% de 2.428,80), se for melhor para o contribuinte (art. 4º, §2º).
+4. `B = T − maior entre as deduções legais e 607,20`.
+5. `imposto pela tabela = B × alíquota − parcela a deduzir`.
+6. Redução (art. 3º-A), conforme `T`, e não `B`:
+   - `T ≤ 5.000,00`: até 312,89, limitada ao imposto. O imposto fica zero.
+   - `5.000,01 ≤ T ≤ 7.350,00`: `978,62 − 0,133145 × T`, limitada ao imposto.
+   - `T > 7.350,00`: zero.
+7. `IRRF = imposto pela tabela − redução`.
+
+- **Previdência complementar:** o limite de 12% da Lei 9.532/1997, art. 11, é da declaração anual. Não achei limite mensal na lei.
+- **O que é tributável:** salários, vencimentos, vantagens, gratificações, férias e licença-prêmio (Decreto 9.580/2018, art. 36, I a IV). Abono de permanência é acréscimo ao vencimento e não consta entre as isenções da Lei 7.713/1988, art. 6º.
+- **Isentos por texto:** diárias por serviço eventual fora da sede (Lei 7.713, art. 6º, II); alimentação e transporte fornecidos pelo empregador (inciso I).
+- **Dúvidas:** auxílios pagos em dinheiro e indenização de licença-prêmio e férias: L-12.
+
+### R-24 IRRF sobre o 13º (N)
+
+- Na antecipação, **não há** retenção. O imposto incide sobre o valor integral, no mês da quitação.
+- É exclusivo na fonte e calculado em separado do salário do mês, com a mesma tabela e deduções próprias do 13º.
+- A redução da Lei 15.270 também se aplica (Lei 9.250, art. 3º-A, §3º).
+- Atos: Lei 8.134/1990, art. 16; Decreto 9.580/2018, art. 700.
+
+### R-25 IRRF sobre férias (N, aplicação em L-12)
+
+- Para **empregados**, as férias com o terço são tributadas em separado dos demais rendimentos do mês, com as mesmas deduções (Decreto 9.580/2018, art. 682).
+- O artigo fala em férias de empregados. Se o TJSP aplica o cálculo separado ao servidor estatutário, ou soma o terço ao mês, a norma lida não diz.
+
+## 8. Eventos
+
+### R-26 Abono de permanência (N)
+
+- **Conta em 2026:** 100% da contribuição previdenciária recolhida no mês.
+- **Ato:** LC 1.354, art. 28 (redação da LC 1.361); LC 1.012, art. 11; Portaria TJSP 10.703/2025, art. 1º ([DEJESP 4352](https://www.tjsp.jus.br/atcapi/dje/v1/caderno/pagina/download/site?idCaderno=10&idEdicao=4352&idVolume=4352&pagina=1), 07/01/2026).
+- **Vigência:** exercício de 2026. O percentual e os cargos são fixados a cada ano (art. 28, §§1º e 3º).
+- **Vedado** a: Agente de Serviços, Agente Operacional e Agente Administrativo (portaria, art. 2º).
+- **Outros cargos em extinção** (R-03): a lei diz que o abono é indevido (art. 28, §6º, item 1), mas a portaria só lista três cargos: L-13.
+- **Reflexos:** não entra na base da SPPREV (LC 1.012, art. 8º, §1º, item 9) nem da sexta-parte (J: PUIL 010). Entra na base do 13º, do terço e da licença-prêmio indenizada, segundo o PUIL 033 (J); se a folha administrativa aplica isso, L-09.
+
+### R-27 13º salário (N)
+
+- **Atos:** LC 644/1989 (vale para o TJSP, art. 6º, II); Decreto 70.310/2025, desde 01/01/2026; Portaria TJSP 10.809/2026, arts. 10 e 11 ([DEJESP 4445](https://www.tjsp.jus.br/atcapi/dje/v1/caderno/pagina/download/site?idCaderno=10&idEdicao=4445&idVolume=4445&pagina=1)), em vigor na publicação.
+- **Valor anual:** remuneração integral de dezembro (art. 1º), isto é, as verbas permanentes: vencimento, ATS, sexta-parte, gratificações e vantagens incorporadas (§1º).
+- **Verbas variáveis** (§2º): soma-se a média das parcelas recebidas no ano, com os valores de dezembro. São, entre outras: pro labore, representação não incorporada, serviço extraordinário, trabalho noturno, diferença por cargo vago ou substituição, insalubridade.
+- **O maior entre os dois** (§3º): para cada verba variável, compara-se a média com o que foi recebido em dezembro.
+- **Fora da base** (§4º): indenizações, atrasados de outros anos, terço de férias, diárias, ajuda de custo, auxílio-transporte, salário-família e o que não for remuneração.
+- **Avos** (art. 2º): 1/12 por mês; fração de 15 dias ou mais vale um mês. Na exoneração, usa-se o valor do mês do evento. Afastamento sem vencimento não conta (art. 3º).
+- **Antecipação:** 50% da remuneração integral do **mês anterior** ao pagamento. É paga no mês do aniversário ou, a pedido, no início das férias (com 30 dias de antecedência, irretratável).
+- **Dezembro:** `13º devido − antecipação − descontos legais`. Os descontos incidem sobre o 13º inteiro, só em dezembro.
+- **Descontos:** SPPREV ou INSS, IAMSPE e IRRF (R-18, R-20, R-22, R-24).
+- **Teto:** separado do salário do mês (R-36).
+- **Média, em texto legal:** “1/12 da média quantitativa das parcelas percebidas […] com valores atualizados no mês de dezembro”. Como ler isso: L-14.
+
+### R-28 Férias e terço (N)
+
+- **Direito:** 30 dias por ano (EST, art. 176); 20 dias para quem teve mais de 10 faltas justificadas, injustificadas ou certas licenças no exercício anterior (§3º).
+- **Períodos:** até 3, com mínimo de 10 dias cada, salvo saldo (LC 1.437/2025; Portaria 10.809/2026, art. 5º).
+- **Terço:** `remuneração ÷ 3`, para 30 dias (CF, art. 7º, XVII). Para 20 dias, corresponde “ao total de dias” do exercício (A: Comunicado SGP 39/2026): `remuneração ÷ 3 × 20/30`. O divisor 30 não está escrito (L-07).
+- **Quando paga:** inteiro, no primeiro período (EST, art. 177-A; portaria, art. 9º).
+- **Opção:** proporcional aos dias de cada período, por pedido prévio (portaria, art. 9º, §1º). Cada parcela: `remuneração ÷ 3 × dias do período ÷ 30`. A opção abriu no sistema em 01/09/2026 (Comunicado 39/2026).
+- **Mudança de remuneração** depois do pagamento: recálculo para mais ou para menos (§3º).
+- **Durante as férias,** o servidor recebe todas as vantagens, como se trabalhasse (EST, art. 176, §4º), menos os auxílios por dia trabalhado (R-31 e R-32).
+- **Base do terço** (que verbas entram): L-09.
+
+### R-29 Licença-prêmio e férias em dinheiro (N só em parte, L-07 e L-09)
+
+- **Direito:** 90 dias por 5 anos sem penalidade (EST, art. 209), em gozo inteiro ou em parcelas de pelo menos 15 dias (art. 213).
+- **Férias em dinheiro:** só as indeferidas por necessidade do serviço, ou na aposentadoria ou morte. Não incluem o terço já pago (Portaria 10.809/2026, art. 8º).
+- **Quantidade por mês em 2026** (A: Relatório de Gestão 2026):
+  - janeiro a agosto: 5 dias de licença-prêmio, **ou** 4 de férias, **ou** 5 de compensação, nessa ordem;
+  - setembro a dezembro: 6 dias de licença-prêmio **ou** 5 de férias, **mais** 8 dias de compensação.
+- **Conta:** a norma lida não dá a base nem o divisor. Forma provável: `dias × remuneração ÷ 30`. Ver L-07 e L-09.
+- **Teto:** excluídas (Resolução CNJ 14/2006, art. 4º).
+
+### R-30 Pensão alimentícia (N só na parte do imposto)
+
+- O valor, o percentual e a base vêm da **decisão ou acordo**. Não há regra do TJSP. São dados informados: L-15.
+- A pensão é dedução do IRRF (Lei 9.250, art. 4º, II).
+- Se o percentual for “sobre o líquido”, a pensão depende do IRRF, que depende da pensão. A conta circular deve ser resolvida até fechar no centavo, e o cenário deve dizer que usou essa base.
+
+## 9. Auxílios
+
+Nenhum entra em ATS, sexta-parte, AQ, SPPREV, 13º ou terço.
+
+### R-31 Auxílio-alimentação (N)
+
+- **Conta:** valor diário × dias efetivamente trabalhados. O regulamento não separa dia presencial de remoto.
+- **Valor:** R$ 80,00 desde 01/04/2025; **R$ 95,00 desde 01/06/2026** (Portaria 10.841/2026, [DEJESP 4465](https://www.tjsp.jus.br/atcapi/dje/v1/caderno/pagina/download/site?idCaderno=10&idEdicao=4465&idVolume=4465&pagina=1)).
+- **Regras:** REG, arts. 123 a 127. Não se acumula com diária (art. 135).
+
+### R-32 Auxílio-transporte (N)
+
+- **Conta:** valor diário × dias de trabalho **presencial** com registro de ponto.
+- **Valor:** R$ 14,00 desde 01/01/2025; **R$ 18,80 desde 01/04/2026** (Portaria 10.823/2026, DEJESP 4424).
+- **Regras:** REG, art. 118, redação da Resolução 1.015/2026 ([DEJESP 4427](https://www.tjsp.jus.br/atcapi/dje/v1/caderno/pagina/download/site?idCaderno=10&idEdicao=4427&idVolume=4427&pagina=1)). Sem participação do servidor.
+
+### R-33 Auxílio-saúde (N)
+
+- **Conta:** valor fixo mensal pela idade no mês de competência. **Desde 01/07/2026** (Portaria 10.855/2026, [DEJESP 4488](https://www.tjsp.jus.br/atcapi/dje/v1/caderno/pagina/download/site?idCaderno=10&idEdicao=4488&idVolume=4488&pagina=1)):
+
+| Idade | Valor | Idade | Valor |
+| --- | ---: | --- | ---: |
+| Até 18 | 783,00 | 39 a 43 | 885,00 |
+| 19 a 23 | 815,00 | 44 a 48 | 901,00 |
+| 24 a 28 | 826,00 | 49 a 53 | 1.338,00 |
+| 29 a 33 | 846,00 | 54 a 58 | 1.368,00 |
+| 34 a 38 | 854,00 | 59 ou mais | 1.450,00 |
+
+- Vale para ativo, inativo e pensionista de servidor.
+- Valor por beneficiário (titular). A portaria não prevê valor por dependente.
+- Acréscimo de 50% por doença grave ou deficiência, e valores de antes de 07/2026: L-18.
+
+### R-34 Auxílio-creche e auxílio a filho com deficiência (N)
+
+- **Conta:** valor mensal por filho.
+- **Valor:** 805,00 e 1.207,50 desde 01/04/2025; **855,00 e 1.282,50 desde 01/07/2026** (Portaria 10.854/2026, [DEJESP 4487](https://www.tjsp.jus.br/atcapi/dje/v1/caderno/pagina/download/site?idCaderno=10&idEdicao=4487&idVolume=4487&pagina=1)).
+- Idade limite e acumulação das duas para o mesmo filho: L-18.
+
+### R-34A Diárias (N só no critério, L-18)
+
+- Período de 24 horas. Diária inteira por fração acima de 18 horas; um terço entre 6 e 18 horas (REG, art. 129).
+- Limite: metade da retribuição mensal (art. 130). Não se acumula com auxílio-alimentação (art. 135).
+- Valor vigente: não localizado.
+
+## 10. Diligências do Oficial de Justiça
+
+### R-35 Ressarcimento (N, T)
+
+Ato: Normas de Serviço da Corregedoria, tomo I, arts. 994 a 1.053 (<https://www.tjsp.jus.br/Corregedoria/Comunicados/NSCGJTomoICompilada>). É reembolso de despesa, pago por fora da folha. Não é base de desconto nem de vantagem.
+
+**Mandado pago** (arts. 1.036, 1.037 e 1.040): uma cota por mandado, sem importar o número de idas.
+
+| Tipo | Depósito da parte | Cota do Oficial (95%) |
+| --- | ---: | ---: |
+| Com deslocamento | 3 UFESP = 115,26 | 109,497 |
+| Remoto ou na sede | 1 UFESP = 38,42 | 36,499 |
+
+- UFESP de 2026: R$ 38,42 (Comunicado DICAR 88/2025); de 2027: R$ 40,07 (Comunicado DICAR 89/2026). Os atos estão citados na migration `20261225030000_pm_sp_ufesp_official_acts.sql`; o valor de 2026 confere com a faixa da SPPREV (R-18).
+- A UFESP nova não vale para depósito já feito (art. 1.040, §1º).
+- Arredondamento da cota de 95%: L-16.
+
+**Mandado gratuito** (arts. 1.037, 1.044 e 1.045):
+
+- Com deslocamento: uma cota por mandado.
+- Sem deslocamento: uma cota por **lote de 10** mandados. Fração de lote: L-19.
+- 20% da verba do mês é dividida igualmente entre os Oficiais que cumpriram mandado gratuito no mês anterior (**antecipação**).
+- 80% da verba é dividida pelo número de cotas do Estado (**valor da cota**), limitado à cota paga com deslocamento.
+- Total do Oficial: `antecipação + cotas × valor da cota`.
+
+Mandados cumpridos em **outubro/2026** ([Comunicado CG 960/2026](https://portal.tjsp.jus.br/Corregedoria/Comunicados/Comunicado?codigoComunicado=84100&pagina=3)): cota de **R$ 97,83**; antecipação de **R$ 2.604,81**. Conferência: `43.982.338,11 × 20% ÷ 3.377 = 2.604,817…` e `× 80% ÷ 359.654 = 97,8325…`. A antecipação está truncada.
+
+**Cota adicional** (arts. 1.052 e 1.053), paga pelo valor da cota gratuita:
+
+- Plantão ordinário, especial ou extraordinário, por dia: 1 cota até 5 mandados; 2 cotas de 6 em diante. Não há para plantão de dia útil nem de júri.
+- Acumulação em outra comarca: 1 cota para cada 5 mandados no mês, com a fração arredondada para cima.
+- Só para mandados com deslocamento.
+
+**Agrupamento** (art. 1.036, §§1º e 5º): mandados para o mesmo endereço ou endereços vizinhos contam como um. Não se agrupa pago com gratuito.
+
+## 11. Teto
+
+### R-36 Limite e verbas (N)
+
+- **Limite:** 90,25% do subsídio de Ministro do STF: `46.366,19 × 0,9025 = 41.845,486475`. Centavo final: L-16.
+- **Atos:** CF, art. 37, XI; CE, art. 115, XII; Lei 14.520/2023, art. 1º, III (R$ 46.366,19 desde 01/02/2025).
+- **Sujeitas:** vencimentos, GJ, representação, gratificações, adicionais, ATS, 6P, vantagens pessoais (Resolução CNJ 14/2006, art. 2º).
+- **Limite próprio, sem somar com o mês** (art. 3º): adiantamento de férias, 13º, terço e serviço extraordinário.
+- **Fora do teto** (art. 4º): auxílio-alimentação, transporte e pré-escolar; assistência médico-social; diárias; férias e licença-prêmio em dinheiro; outras indenizações previstas em lei; abono de permanência no valor da contribuição.
+- **Lista fechada:** nenhuma verba fora do art. 4º pode ser excluída do teto (art. 4º, §1º).
+- **Conta:** `excesso = máximo(0, soma das sujeitas − limite)`.
+- **No calculador,** o abate-teto está desligado por decisão do dono do produto. A 11b deve calcular o excesso **como informação**, sem tirar do líquido.
+- Se a contribuição e o IRRF são calculados antes ou depois do corte: L-20.
+
+Resolução: <https://atos.cnj.jus.br/atos/detalhar/178>.
+
+## 12. Ordem e arredondamento
+
+1. Padrão, referência da comissão, décimos e diferença (R-01, R-02, R-17A).
+2. GJ, adicional da tabela, RETEJ, gratificações e insalubridade.
+3. AQ sobre a base escolhida (R-08).
+4. ATS (R-09) e depois 6P (R-10), separados em permanentes e não incorporadas.
+5. SPPREV ou INSS; abono de permanência; SP-PREVCOM.
+6. IAMSPE.
+7. Pensão, se houver, e IRRF.
+8. Auxílios.
+9. `líquido = verbas + abono + auxílios − previdência − SP-PREVCOM − IAMSPE − IRRF − pensão`.
+
+O 13º é uma segunda conta, com base, contribuições e imposto próprios.
+
+**Arredondamento provado por documento oficial:**
+
+| Verba | Regra | Prova |
+| --- | --- | --- |
+| GJ e adicional da tabela | Trunca | A03a e A03b |
+| RETEJ | Arredonda | A03a, 18 graus |
+| Décimos de cargo | Arredonda; a diferença é o resto | TUT, grau H (282,186 → 282,19) |
+| Antecipação de diligências | Trunca | Comunicado CG 960/2026 |
+
+Para todas as outras: L-16.
