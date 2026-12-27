@@ -84,7 +84,12 @@
       "src/services/agency/engine/modules/militaryCeiling.ts",
       "src/services/agency/engine/modules/militaryCeilingParcels.ts",
       "src/services/agency/engine/modules/militaryDelegatedActivity.ts",
-      "src/services/agency/engine/modules/militaryPendencies.ts"
+      "src/services/agency/engine/modules/militaryPendencies.ts",
+      "src/services/agency/engine/modules/stateServiceTime.ts",
+      "src/services/agency/engine/modules/stateFiscalUnits.ts",
+      "src/services/agency/engine/modules/stateRounding.ts",
+      "src/services/agency/engine/modules/stateRuleVersions.ts",
+      "src/services/agency/engine/modules/stateIncomeTax.ts"
     ],
     "entry": "src/services/agency/engine/AgencyCalculationEngine.ts"
   },

@@ -1,15 +1,22 @@
+## Módulos paulistas comuns: base (TJSP, fase 3, entrega 3a) — 27/12/2026
+
+- **Extração:** tempo reconhecido, UFESP e UBV, fechamento em centavos, regra por vigência e IRRF legal ou simplificado saem dos arquivos `military*` para `state*`, que a folha do TJSP também vai usar. Os nomes militares continuam valendo.
+- **Não muda:** nenhum resultado, aviso, texto ou holerite da PMESP, nem os outros órgãos. Sem migration.
+- **Teste:** `tests/pmSpReferencia.test.ts` compara 809 casos com a referência gravada antes da mudança e roda em `npm run test:pm-sp`.
+- **Registro corrigido:** as três migrations do TJSP foram aplicadas em produção em 27/12/2026. O órgão segue em `coming_soon`.
+
 ## TJSP: cargos e regras da folha civil estadual (fase 2, entrega 2b) — 27/12/2026
 
 - Chaves novas `state_civil_positions` e `state_civil_payroll_rules` no poder `JUDICIARIO_SP`: 26 cargos efetivos e 18 em comissão, incidências por parcela, pendências com aviso, SPPREV, IAMSPE, AQ (LC 1.441/2026, desde 06/2026), auxílios e demais parâmetros, cada um com vigência e fonte.
 - Validação administrativa das duas chaves. O órgão continua `coming_soon`; nenhum cálculo foi habilitado e os outros órgãos não mudam.
-- Migration `20261227102000` não aplicada em produção.
+- Migration `20261227102000` aplicada em produção em 27/12/2026, com autorização, como `tjsp_state_civil_payroll_rules` (versão `20261227035314`).
 
 ## TJSP: cadastro do órgão em preparação (fase 2, entrega 2a) — 27/12/2026
 
-- **Catálogo:** o Tribunal de Justiça do Estado de São Paulo (TJSP) entra na aba Estadual como **Em breve**, depois que as migrations forem aplicadas. O simulador não abre.
+- **Catálogo:** o Tribunal de Justiça do Estado de São Paulo (TJSP) entra na aba Estadual como **Em breve**. O simulador não abre.
 - **Configuração:** poder `JUDICIARIO_SP` com os padrões por referência e grau (LC nº 1.217/2013, Anexos I e II) e o subteto de 90,25% (Constituição, art. 37, XI), a partir de 03/2026. Nenhuma gratificação, desconto ou benefício é calculado.
 - **Normas e vigências:** 32 fichas com vínculos do TJSP **A conferir**. Ato já cadastrado para outro órgão só ganha o vínculo novo.
-- **Migrations:** `20261227100000` e `20261227101000`. **Não aplicadas em produção.**
+- **Migrations:** `20261227100000` e `20261227101000`, aplicadas em produção em 27/12/2026, com autorização, como `register_tjsp_power_and_org` (versão `20261227035041`) e `tjsp_normative_catalog` (versão `20261227035148`).
 - **Não muda:** nenhum cálculo nem a configuração dos outros órgãos.
 - **Teste:** `npm run test:tjsp`.
 

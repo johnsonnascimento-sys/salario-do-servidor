@@ -6,6 +6,12 @@ Regras comuns em [PROJECT_RULES.md](../../../PROJECT_RULES.md). Levantamento e f
 
 A folha militar é usada quando a configuração efetiva tem `military_payroll_rules` (camada `power_config`). Nenhuma regra depende do `org_slug`. As regras federais (PSS, Funpresp, benefícios, FC/CJ, AQ) não entram nesse cálculo.
 
+## Módulos paulistas comuns
+
+A parte neutra da conta fica em arquivos `state*`, que a folha civil estadual também vai usar: tempo reconhecido (`stateServiceTime.ts`), UFESP e UBV (`stateFiscalUnits.ts`), fechamento em centavos (`stateRounding.ts`), regra por vigência (`stateRuleVersions.ts`) e IRRF legal ou simplificado (`stateIncomeTax.ts`). Os arquivos `military*` mantêm os nomes antigos e repassam a chamada. Regra só da PM não entra em `state*`.
+
+O teste `tests/pmSpReferencia.test.ts` compara a folha inteira com a referência gravada antes da extração. Quando um resultado da PMESP mudar de propósito, regrave com `node scripts/test-pm-sp-referencia.mjs --gravar` e explique a mudança no PR.
+
 ## Tela
 
 Com `military_payroll_rules`, a rota do simulador mostra a tela militar no lugar do formulário federal. Ela usa a mesma estrutura e os mesmos componentes da folha federal: busca no cabeçalho, navegação por `location.hash`, menu de etapas com marcadores (folha de etapas no celular), uma etapa por vez em cartões com ajuda dinâmica (enquadramento normativo da competência), resumo em tempo real, barra de ações, toast `Desfazer` ao remover lançamentos, calculadora de campo e resultado com detalhamento inline por tributo. São 11 etapas: Competência, Dados básicos (Quadro, Posto/graduação com valor da competência e função Pro labore), Vantagens pessoais (quinquênios), Benefícios (diária de alimentação com mês do serviço e valor por turno), Gratificações e adicionais (insalubridade), Previdência e assistência médica (com accordion consolidado), Imposto de Renda (com accordion de memória mensal, 13º e férias), Créditos Eventuais (catálogo modal com 13º, 1/3 de férias, DEJEM, Atividade Delegada e créditos avulsos), Descontos (catálogo modal com pensão alimentícia, descontos avulsos e card dedicado de abate-teto), Observações/Notas e Resultado. O Adicional de Qualificação não se aplica.
