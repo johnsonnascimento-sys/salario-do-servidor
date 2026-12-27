@@ -1,4 +1,4 @@
-import type { StateCivilDiscount, StateCivilParcel, StateCivilPayrollMemory, StateCivilPendency, StateCivilTitle } from '../types/stateCivilPayroll';
+import type { StateCivilDiscount, StateCivilParcel, StateCivilPayrollMemory, StateCivilPendency, StateCivilSubstitutionSegment, StateCivilTitle } from '../types/stateCivilPayroll';
 import type { PayslipResultRow } from '../types/user';
 import { formatCurrency } from './calculations';
 
@@ -47,8 +47,24 @@ export interface StateCivilMemoryItem {
     source?: string;
 }
 
+const monthLabel = (competence: string) => competence.split('-').reverse().join('/');
+
+/** Cargo, dias e totais de cada mês da substituição. */
+export function stateCivilSubstitutionText(item: StateCivilSubstitutionSegment): string {
+    const day = (date: string) => date.split('-').reverse().join('/');
+    const ranges = item.ranges.map(({ start, end }) => start === end ? day(start) : `${day(start)} a ${day(end)}`).join(', ');
+    return [
+        `${item.position}, nível ${item.step}, ${STATE_CIVIL_WORKPLACE_LABELS[item.workplace].toLowerCase()}, em ${monthLabel(item.competence)}: ${item.days} ${item.days === 1 ? 'dia' : 'dias'}`,
+        ranges ? ` (${ranges})` : '', item.paidDays === item.days ? '' : `, pagos como ${item.paidDays}`,
+        `. Tabela do cargo ${formatCurrency(item.total)} menos a sua ${formatCurrency(item.own)}.`,
+    ].join('');
+}
+
 /** Conta da parcela, como "7,5% de R$ 6.782,54"; ausente quando ela é um valor da tabela. */
-export function stateCivilParcelCalculation({ percent, percentBase, divisor, difference, source }: StateCivilParcel): string | undefined {
+export function stateCivilParcelCalculation({ percent, percentBase, divisor, difference, segments, source }: StateCivilParcel): string | undefined {
+    if (segments) {
+        return segments.map(item => `${formatCurrency(item.difference)} ÷ ${item.divisor} × ${item.paidDays} ${item.paidDays === 1 ? 'dia' : 'dias'} (${monthLabel(item.competence)})`).join(' + ');
+    }
     if (difference) return `Total da classe ${formatCurrency(difference.total)} menos cargo efetivo ${formatCurrency(difference.own)}`;
     if (percentBase !== undefined && divisor !== undefined) return `1/${divisor} de ${formatCurrency(percentBase)}`;
     if (percentBase !== undefined && percent !== undefined) return `${formatPercentValue(percent)} de ${formatCurrency(percentBase)}`;
@@ -97,6 +113,7 @@ export function buildStateCivilMemoryItems(memory: StateCivilPayrollMemory): Sta
     ] as const;
     return [
         ...parcels.map(parcel => ({ label: parcel.label, text: parcelText(parcel), source: parcel.source || undefined })),
+        ...parcels.flatMap(parcel => parcel.segments ?? []).map(item => ({ label: 'Dias de substituição', text: stateCivilSubstitutionText(item) })),
         ...(memory.qualification ? [{ label: 'Título do AQ', text: qualificationText(memory) }] : []),
         ...(memory.serviceTime ? [{ label: 'Tempo de serviço', text: stateCivilServiceTimeText(memory.serviceTime) }] : []),
         {

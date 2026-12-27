@@ -8,6 +8,7 @@ import { calculateStateCivilGratifications, hasFixedAmountInTable } from './stat
 import type { StateCivilAddonBase, StateCivilPendencySource } from './stateCivilPendencies';
 import { calculateStateCivilQualification } from './stateCivilQualification';
 import { calculateStateCivilServiceTime } from './stateCivilServiceTime';
+import { calculateStateCivilSubstitution } from './stateCivilSubstitution';
 
 export interface StateCivilEarnings extends Pick<StateCivilPayrollMemory, 'qualification' | 'serviceTime'> {
     position: StateCivilPosition;
@@ -20,7 +21,7 @@ export interface StateCivilEarnings extends Pick<StateCivilPayrollMemory, 'quali
     notices: StateCivilPendency[];
 }
 
-/** Créditos do mês, na ordem da conta: tabela, gratificações, AQ, quinquênios e sexta-parte. Nada volta para um passo anterior. */
+/** Créditos do mês, na ordem da conta: tabela, gratificações, substituição, AQ, quinquênios e sexta-parte. Nada volta para um passo anterior. */
 export function calculateStateCivilEarnings(
     input: StateCivilPayrollInput, rules: StateCivilPayrollRules, positions: StateCivilPositions, config: CourtConfig, competence: string,
 ): StateCivilEarnings {
@@ -30,7 +31,8 @@ export function calculateStateCivilEarnings(
         position: commission?.position ?? position, workplace: stateCivilExercise(input).workplace,
         hasFixedAmount: hasFixedAmountInTable(position, { workplace: stateCivilOwnWorkplace(input) }),
     }, table.referenceCents, competence);
-    const monthly = [...table.parcels, ...extra.parcels];
+    const substitution = calculateStateCivilSubstitution(input, rules, positions, config, competence);
+    const monthly = [...table.parcels, ...extra.parcels, ...substitution.parcels];
     const qualification = calculateStateCivilQualification(input, rules, competence, {
         positions: commission ? [position, commission.position] : [position],
         initialStep,
@@ -55,7 +57,7 @@ export function calculateStateCivilEarnings(
             ...(paysTime ? ['service_time' as const] : []),
             ...(paysTime && serviceTime!.memory.sixthPart ? ['sixth_part' as const] : []),
         ],
-        pendencies: [...extra.pendencies, ...(qualification?.pendencies ?? []), ...(serviceTime?.pendencies ?? [])],
-        notices: [...table.notices, ...(serviceTime?.notices ?? [])],
+        pendencies: [...extra.pendencies, ...substitution.pendencies, ...(qualification?.pendencies ?? []), ...(serviceTime?.pendencies ?? [])],
+        notices: [...table.notices, ...substitution.notices, ...(serviceTime?.notices ?? [])],
     };
 }

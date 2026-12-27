@@ -17,7 +17,7 @@ const TEXTS: Partial<Record<number, Pick<CalculatorSection, 'description'> & Par
     },
     [STATE_CIVIL_STEP.pension]: { description: 'Responda sobre a previdência e o IAMSPE. As duas respostas mudam o líquido.' },
     [STATE_CIVIL_STEP.incomeTax]: { description: 'Informe quantos dependentes são considerados para o Imposto de Renda. O resumo mostra a dedução e o redutor.' },
-    [STATE_CIVIL_STEP.credits]: { description: '13º, terço de férias, substituição e outros créditos do mês.', hint: 'Férias, 13º e mais' },
+    [STATE_CIVIL_STEP.credits]: { description: 'Substituição de cargo em comissão e outros créditos do mês.', hint: 'Substituição e mais' },
     [STATE_CIVIL_STEP.discounts]: { description: 'Pensão alimentícia, consignações e faltas.' },
 };
 
@@ -29,7 +29,7 @@ export const STATE_CIVIL_SECTIONS: readonly CalculatorSection[] = CALCULATOR_SEC
 export const STATE_CIVIL_UPCOMING: Partial<Record<number, readonly string[]>> = {
     [STATE_CIVIL_STEP.benefits]: ['auxílio-alimentação', 'auxílio-transporte', 'auxílio-saúde', 'auxílio creche-escola'],
     [STATE_CIVIL_STEP.specialCompensation]: ['licença-prêmio em dinheiro'],
-    [STATE_CIVIL_STEP.credits]: ['13º salário', 'terço de férias', 'substituição', 'créditos avulsos'],
+    [STATE_CIVIL_STEP.credits]: ['13º salário', 'terço de férias', 'créditos avulsos'],
     [STATE_CIVIL_STEP.discounts]: ['pensão alimentícia', 'consignações', 'faltas', 'descontos avulsos'],
 };
 
@@ -46,6 +46,7 @@ export const STATE_CIVIL_HASH_STEP_MAP: Record<string, number> = {
     '#previdencia': STATE_CIVIL_STEP.pension,
     '#iamspe': STATE_CIVIL_STEP.pension,
     '#dependentes-ir': STATE_CIVIL_STEP.incomeTax,
+    '#substituicao': STATE_CIVIL_STEP.credits,
     '#observacoes': STATE_CIVIL_STEP.notes,
     '#resultado': STATE_CIVIL_STEP.result,
     '#detalhamento': STATE_CIVIL_STEP.result,
@@ -61,6 +62,7 @@ export const STATE_CIVIL_ANSWER_TARGET: Record<StateCivilAnswerId, { step: numbe
     aq: { step: STATE_CIVIL_STEP.qualification, elementId: 'adicional-qualificacao' },
     tempo: { step: STATE_CIVIL_STEP.personalAdvantages, elementId: 'tempo-servico' },
     insalubridade: { step: STATE_CIVIL_STEP.specialCompensation, elementId: 'insalubridade' },
+    substituicao: { step: STATE_CIVIL_STEP.credits, elementId: 'substituicao' },
 };
 
 /** Índice da busca do cabeçalho: etapas e cartões que já recebem dados. */
@@ -84,6 +86,7 @@ export function buildStateCivilSearchIndex(config: CourtConfig): SearchEntry[] {
         searchElement(STATE_CIVIL_STEP.pension, 'previdencia', 'Previdência', ['SPPREV', 'INSS', 'SP-PREVCOM', 'previdência complementar', 'teto do INSS']),
         searchElement(STATE_CIVIL_STEP.pension, 'iamspe', 'IAMSPE', ['assistência médica', 'plano de saúde', 'beneficiários', 'agregados']),
         searchElement(STATE_CIVIL_STEP.incomeTax, 'dependentes-ir', 'Dependentes para IR', ['dependentes', 'dedução por dependente', 'IRRF']),
+        searchElement(STATE_CIVIL_STEP.credits, 'substituicao', 'Substituição', ['substituto', 'cargo vago', 'diferença por dia']),
     ];
 }
 

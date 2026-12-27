@@ -7,6 +7,7 @@ import type {
     StateCivilPayrollMemory,
     StateCivilPosition,
     StateCivilSituation,
+    StateCivilSubstitutionInput,
     StateCivilWorkplaceId,
 } from '../../../types/stateCivilPayroll';
 import { toReferenceMonthIndex } from '../../../utils/referenceDateUtils';
@@ -121,7 +122,7 @@ export function changeStateCivilSituation(config: CourtConfig, competence: strin
 }
 
 /** Lotação e grau ou nível que existem na tabela do cargo novo; o que não existe sai, com aviso. */
-function fitToPosition(config: CourtConfig, competence: string, inputs: StateCivilCommissionInput, positionId: string) {
+function fitToPosition(config: CourtConfig, competence: string, inputs: Pick<StateCivilCommissionInput, 'workplace' | 'step'>, positionId: string) {
     const position = stateCivilPositionOf(config, competence, { positionId });
     const steps = stateCivilSteps(config, competence, position?.reference).map(([step]) => step);
     const keepsWorkplace = Boolean(position?.workplaces[inputs.workplace]);
@@ -152,6 +153,17 @@ export function changeStateCivilCommission(config: CourtConfig, competence: stri
     const { fitted, removed } = fitToPosition(config, competence, current, current.positionId);
     const next = dropIncompatibleAddons(config, competence, { ...inputs, commission: { ...current, ...fitted } });
     return { inputs: next.inputs, removed: [...removed, ...next.removed] };
+}
+
+/** Mudança em uma substituição. O cargo novo mantém a lotação e o nível que existem na tabela dele. */
+export function changeStateCivilSubstitution(
+    config: CourtConfig, competence: string, items: StateCivilSubstitutionInput[], id: number, patch: Partial<StateCivilSubstitutionInput>,
+): StateCivilSubstitutionInput[] {
+    return items.map(item => {
+        if (item.id !== id) return item;
+        const next = { ...item, ...patch };
+        return { ...next, ...fitToPosition(config, competence, next, next.positionId).fitted };
+    });
 }
 
 /** Troca de lotação: em gabinete, parte das gratificações deixa de valer. */

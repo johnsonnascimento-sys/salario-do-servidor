@@ -4,8 +4,9 @@ import { resolveMonth } from '../../config/monthlyRule';
 import { stateCivilExercise, stateCivilOwnWorkplace } from '../engine/modules/stateCivilCommission';
 import { eligibleStateCivilGratifications, hasFixedAmountInTable } from '../engine/modules/stateCivilGratifications';
 import { isTitleAboveRequirement } from '../engine/modules/stateCivilQualification';
+import { stateCivilSubstitutionProblem, SUBSTITUTION_ID } from '../engine/modules/stateCivilSubstitution';
 
-export type StateCivilAddonAnswerId = 'aq' | 'tempo' | 'insalubridade';
+export type StateCivilAddonAnswerId = 'aq' | 'tempo' | 'insalubridade' | 'substituicao';
 
 /** Cargo escolhido, na tabela da competência. */
 export const stateCivilPositionOf = (config: CourtConfig, competence: string, { positionId }: Pick<StateCivilInputs, 'positionId'>): StateCivilPosition | undefined =>
@@ -23,12 +24,12 @@ export function stateCivilGratificationOptions(config: CourtConfig, competence: 
     return position ? eligibleStateCivilGratifications(config.stateCivilPayroll!.rules, position, exercise, competence) : [];
 }
 
-/** Gratificações recebidas para as quais nenhuma norma lida diz se o AQ incide: a pessoa responde. */
+/** Gratificações e substituição recebidas para as quais nenhuma norma lida diz se o AQ incide: a pessoa responde. */
 export const undecidedQualificationParcels = (config: CourtConfig, competence: string, inputs: StateCivilInputs) => {
     const { rubrics } = config.stateCivilPayroll!.rules;
-    return stateCivilGratificationOptions(config, competence, inputs)
-        .filter(option => inputs.gratifications?.includes(option.id))
-        .filter(option => rubrics.find(item => item.id === option.id)?.bases.qualification === 'undecided');
+    const received = [...(inputs.substitutions?.length ? [SUBSTITUTION_ID] : []),
+        ...stateCivilGratificationOptions(config, competence, inputs).map(option => option.id).filter(id => inputs.gratifications?.includes(id))];
+    return rubrics.filter(item => received.includes(item.id) && item.bases.qualification === 'undecided').map(({ id, label }) => ({ id, label }));
 };
 
 /** O cargo já traz uma parcela em reais na tabela, e a insalubridade pode ser a mesma verba. */
@@ -70,6 +71,8 @@ export function missingStateCivilAddonAnswers(config: CourtConfig, competence: s
     const undecided = qualification
         ? undecidedQualificationParcels(config, competence, inputs).filter(option => qualification.parcels?.[option.id] === undefined) : [];
     const timeOpen = serviceTime && (serviceTime.mode === 'periods' ? typeof serviceTime.periods !== 'number' : !serviceTime.admissionDate);
+    const { rules, positions } = config.stateCivilPayroll!;
+    const substitutionProblem = positions && stateCivilSubstitutionProblem(inputs.substitutions, rules, positions, config, competence);
     return [
         undecided.length > 0 && { id: 'aq' as const, message: `Diga se o AQ incide sobre: ${undecided.map(option => option.label).join(', ')}.` },
         timeOpen && {
@@ -78,12 +81,13 @@ export function missingStateCivilAddonAnswers(config: CourtConfig, competence: s
         },
         hazardPay && !hazardPay.besidesTableParcel && hazardNeedsConfirmation(config, competence, inputs)
             && { id: 'insalubridade' as const, message: 'Confirme se a insalubridade é paga além da parcela da tabela.' },
+        substitutionProblem && { id: 'substituicao' as const, message: substitutionProblem },
     ].filter((item): item is { id: StateCivilAddonAnswerId; message: string } => Boolean(item));
 }
 
 /** Adicionais no formato do motor. Campo em branco fica de fora: quem barra o cálculo são as perguntas acima. */
 export function toEngineAddons(inputs: StateCivilInputs): Partial<StateCivilPayrollInput> {
-    const { qualification, serviceTime, gratifications, hazardPay, incorporatedAmount } = inputs;
+    const { qualification, serviceTime, gratifications, hazardPay, incorporatedAmount, substitutions } = inputs;
     const option = serviceTime?.includesQualification === undefined ? {} : { includesQualification: serviceTime.includesQualification };
     const time: StateCivilPayrollInput['serviceTime'] = serviceTime?.mode === 'admission'
         ? serviceTime.admissionDate
@@ -95,5 +99,6 @@ export function toEngineAddons(inputs: StateCivilInputs): Partial<StateCivilPayr
         ...(gratifications?.length && { gratifications }),
         ...(hazardPay && { hazardPay }),
         ...(incorporatedAmount && { incorporatedAmount }),
+        ...(substitutions?.length && { substitutions }),
     };
 }
