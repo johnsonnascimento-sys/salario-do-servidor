@@ -1,6 +1,6 @@
 /** Cadastro do TJSP em banco limpo (PGlite): só acrescenta, reaplicar não muda e o simulador não abre. */
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
 import { uuid_ossp } from '@electric-sql/pglite/contrib/uuid_ossp';
@@ -37,7 +37,11 @@ const everything = async () => ({
 
 const beforeOthers = await others();
 const beforeActs = await acts();
-for (const [, sql] of pending.slice(firstTjsp - 1)) await database.exec(sql);
+let actsBeforeReview;
+for (const [file, sql] of pending.slice(firstTjsp - 1)) {
+  if (file.includes('tjsp_normative_review')) actsBeforeReview = await acts();
+  await database.exec(sql);
+}
 const afterFirst = await everything();
 
 // Nada muda nos outros órgãos.
@@ -187,13 +191,56 @@ for (const entry of dictionary.rubrics) {
 }
 assert.deepEqual(divergences, []);
 
-// Fichas normativas: escopo 'tjsp' aceito pela RPC e todos os vínculos A conferir.
+// Fichas normativas: escopo 'tjsp' aceito pela RPC, situação conforme a conferência e evidência que existe no repositório.
 const [{ definition }] = await rows("SELECT pg_get_functiondef('public.admin_save_normative_act(uuid,integer,jsonb)'::regprocedure) AS definition");
 assert.match(definition, /'pmesp', 'tjsp'\)/);
 const links = afterFirst.acts.flatMap(act => act.document.applications.filter(item => item.org === 'tjsp'));
-assert.equal(links.length, 39);
+const linkStatus = Object.fromEntries(['implemented', 'review', 'update'].map(status => [status, links.filter(item => item.status === status).length]));
+assert.deepEqual(linkStatus, { implemented: 53, review: 40, update: 9 });
 assert.equal(new Set(links.map(item => item.id)).size, links.length);
-assert.ok(links.every(item => item.status === 'review' && item.evidence === ''));
+const configAt = path => path.split('.').reduce((value, key) => value?.[key], power);
+for (const link of links) {
+  assert.equal(Boolean(link.evidence), link.status === 'implemented', link.subject);
+  // Regra com pendência que muda o valor não é Implementada; a que não está calculada diz o que falta.
+  if (link.status === 'implemented') {
+    const evidence = link.evidence.split('; ');
+    assert.ok(evidence.some(item => item.startsWith('tests/')), link.subject);
+    for (const item of evidence) {
+      if (item.startsWith('power_config ')) assert.ok(configAt(item.slice(13)) !== undefined, `${link.subject}: ${item}`);
+      else assert.ok(existsSync(new URL(`../${item}`, import.meta.url)), `${link.subject}: ${item}`);
+    }
+  }
+  if (link.status === 'update') assert.match(link.impact, /não calcula|só calcula/, link.subject);
+  for (const date of [link.from, link.to]) assert.match(date, /^(\d{4}-\d{2}-\d{2})?$/, link.subject);
+}
+const findAct = (list, kind, number, year) => list.find(({ document }) => document.kind === kind && document.number === number && document.year === year);
+const repealed = findAct(afterFirst.acts, 'Lei', '12.237', '2006');
+assert.equal(repealed.document.validTo, '2018-09-17');
+assert.deepEqual(findAct(afterFirst.acts, 'Lei Complementar', '1.273', '2015').document.relations,
+  [{ kind: 'repeals', targetId: repealed.id, applicationId: '*', provision: 'Art. 4º', from: '2018-09-18' }]);
+
+// Todo ato do TJSP passa pelas travas do painel.
+const withLinks = afterFirst.acts.filter(act => act.document.applications.some(item => item.org === 'tjsp'));
+await database.exec(`BEGIN;
+  CREATE OR REPLACE FUNCTION public.is_admin_user() RETURNS boolean LANGUAGE sql AS 'SELECT true';
+  SELECT set_config('request.jwt.claims', '{"sub": "00000000-0000-4000-8000-000000000001"}', true);`);
+for (const act of withLinks) await database.query('SELECT public.admin_save_normative_act($1, $2, $3::jsonb)', [act.id, act.revision, JSON.stringify(act.document)]);
+await database.exec('ROLLBACK');
+
+// O que foi editado no painel antes da migration da revisão fica; o resto do mesmo ato é corrigido.
+const normativeReview = tjspMigrations.find(([file]) => file.includes('tjsp_normative_review'))[1];
+const restore = act => database.query('UPDATE normative_acts SET document = $2::jsonb, revision = $3 WHERE id = $1', [act.id, JSON.stringify(act.document), act.revision]);
+const edited = structuredClone(findAct(actsBeforeReview, 'Lei Complementar', '1.217', '2013'));
+Object.assign(edited.document, { notes: 'Nota do painel' });
+edited.document.applications[0].rule = 'Regra do painel';
+await restore(edited);
+await database.exec(normativeReview);
+const kept = findAct(await acts(), 'Lei Complementar', '1.217', '2013').document;
+const corrected = findAct(afterFirst.acts, 'Lei Complementar', '1.217', '2013');
+assert.deepEqual(kept.applications, [edited.document.applications[0], ...corrected.document.applications.slice(1)]);
+assert.deepEqual({ ...kept, applications: [] }, { ...corrected.document, notes: 'Nota do painel', applications: [] });
+await restore(corrected);
+assert.deepEqual(await everything(), afterFirst);
 const thirteenthLaw = afterFirst.acts.find(act => act.document.number === '644' && act.document.year === '1989');
 assert.deepEqual([...new Set(thirteenthLaw.document.applications.map(item => item.org))].sort(), ['pmesp', 'tjsp']);
 
@@ -261,4 +308,4 @@ try {
   await server.close();
   await database.close();
 }
-console.log(`Cadastro do TJSP: órgão coming_soon, ${Object.keys(expectedBases).length} referências, ${positions.length} cargos, ${recomposed} totais recompostos, 38 vínculos a conferir e outros órgãos sem mudança.`);
+console.log(`Cadastro do TJSP: órgão coming_soon, ${Object.keys(expectedBases).length} referências, ${positions.length} cargos, ${recomposed} totais recompostos, ${links.length} vínculos (${linkStatus.implemented} implementados, ${linkStatus.review} a conferir e ${linkStatus.update} a atualizar) e outros órgãos sem mudança.`);

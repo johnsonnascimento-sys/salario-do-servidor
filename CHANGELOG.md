@@ -1,3 +1,15 @@
+## TJSP: fichas de normas e relatório da revisão independente (fase 11, entrega 11e) — 27/12/2026
+
+- **Fichas em `/admin/normas`:** 54 atos e 102 vínculos do TJSP, conferidos na fonte oficial, menos o Comunicado SGP nº 94/2024 e o Provimento CG nº 3/2026, não localizados. 53 Implementados, 40 A conferir e 9 que Requerem atualização.
+- **Atos novos para o TJSP:** 21, entre eles a Lei nº 12.237/2006, com a revogação pela LC nº 1.273/2015, art. 4º.
+- **Correções nas fichas:** início do art. 177 do Estatuto (LC nº 1.437/2025), dispositivos do Decreto nº 70.310/2025 e da Portaria nº 10.855/2026, e páginas do DEJESP.
+- **Relatório:** `src/docs/tjsp/REVISAO_INDEPENDENTE.md`, com as causas, as pendências e o quadro do beta. Nenhum holerite real foi conferido.
+- **Comparação final:** 177 cenários, nenhuma diferença sem explicação.
+- **Pendência nova:** T-32, mandados a distância, plantão, acumulação e agrupamento nas diligências (Normas de Serviço, arts. 1.036, 1.037, 1.052 e 1.053). Não muda o líquido.
+- **Migration:** `20261229110000_tjsp_normative_review.sql`. Só fichas. Mantém o que foi editado no painel. Aplicada em produção em 27/12/2026, com autorização, em cinco partes (`tjsp_normative_review_1` a `_5`).
+- **Não muda:** nenhum cálculo, de nenhum órgão. O TJSP continua **Em breve**, e o abate-teto, desligado.
+- **Testes:** `npm run test:tjsp`, com os quatro percentuais do AQ e os quatro comunicados de diligências.
+
 ## TJSP: correções da revisão independente (fase 11, entrega 11d) — 27/12/2026
 
 - **Comissão e substituição:** o salário base é comparado em separado, com piso zero, e os décimos já incorporados são abatidos dele (LC nº 1.111/2010, art. 6º; tutorial da SGP).
