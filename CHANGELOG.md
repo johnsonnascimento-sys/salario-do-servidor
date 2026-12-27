@@ -1,3 +1,9 @@
+## CI: menos minutos do GitHub Actions — 27/12/2026
+
+- **Só no PR:** Módulos da calculadora e Security Checks não repetem mais as checagens no push para `main`.
+- **Supabase:** a instalação local passa para `supabase_baseline.yml` e só roda quando o PR altera `supabase/`, o script de preparo ou o próprio workflow.
+- **Não muda:** nenhum teste sai do PR. O merge continua dependendo de **Padrão dos módulos da calculadora**.
+
 ## TJSP: substituição (fase 6, entrega 6c) — 27/12/2026
 
 - **Conta:** diferença entre a tabela do cargo substituído e a que a pessoa recebe, por dia (LC nº 1.111/2010, arts. 5º e 6º; Regulamento Interno, arts. 48 a 57).
