@@ -18,6 +18,7 @@ export const StateCivilServiceTimeSection: React.FC<StateCivilSectionProps> = ({
     const set = (patch: Partial<ServiceTime>) => serviceTime && onChange({ serviceTime: { ...serviceTime, ...patch } });
     const reflection = rules.service_time.reflects_qualification;
     const notice = memory?.pendencies.find(item => item.id === 'tempo_servico');
+    const comparesSalary = Boolean(inputs.incorporatedAmount) && (inputs.situation === 'efetivo_em_comissao' || Boolean(inputs.substitutions?.length));
     const legalNote = rules.pendencies.find(item => item.id === reflection.pending_id)?.message;
 
     return (
@@ -82,6 +83,16 @@ export const StateCivilServiceTimeSection: React.FC<StateCivilSectionProps> = ({
                         <input type="number" inputMode="decimal" min={0} step="0.01" className={styles.input} value={inputs.incorporatedAmount ?? ''} placeholder="0,00"
                             onChange={event => onChange({ incorporatedAmount: parseStateCivilNumber(event.target.value) })} />
                     </label>
+                    {comparesSalary && (
+                        <label className="block max-w-xs">
+                            <span className={styles.label}>Parte de Gratificação Judiciária (R$)</span>
+                            <input type="number" inputMode="decimal" min={0} step="0.01" className={styles.input} value={inputs.incorporatedJudicialAmount ?? ''} placeholder="0,00"
+                                onChange={event => onChange({ incorporatedJudicialAmount: parseStateCivilNumber(event.target.value) })} />
+                            <span className="mt-1 block text-body-xs text-neutral-600 dark:text-neutral-400">
+                                Os décimos do salário base são abatidos da diferença da comissão ou da substituição. Esta parte não é.
+                            </span>
+                        </label>
+                    )}
                     <StateCivilParcelResult parcels={parcels.filter(parcel => parcel.origin === 'incorporada')} memory={memory} label="Décimos incorporados" />
                 </StateCivilCard>
             )}

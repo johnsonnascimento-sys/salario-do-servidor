@@ -90,7 +90,7 @@ test('o mês inteiro paga a diferença inteira, nunca mais que ela', async () =>
 
 test('mais de um cargo na mesma folha, e cargo que não passa do próprio', async () => {
     const { memory } = await payroll([byDays(5), byDays(3, { id: 2, positionId: 'assistente_judiciario' })]);
-    assert.equal(parcel(memory)!.amount, Math.round(100 * (10011.04 * 5 + 5309.56 * 3) / 30) / 100);
+    assert.equal(parcel(memory)!.amount, Math.round(100 * (10011.04 * 5 + 5330.53 * 3) / 30) / 100);
     const none = (await payroll([byDays(10, { positionId: 'chefe_de_secao_judiciario' })], { positionId: 'oficial_de_justica' })).memory;
     assert.equal(parcel(none), undefined);
     assert.equal(none.gross, 10276.04);
@@ -101,7 +101,8 @@ test('mais de um cargo na mesma folha, e cargo que não passa do próprio', asyn
 test('quem já está em comissão recebe a diferença sobre a tabela que recebe', async () => {
     const commission = { positionId: 'assistente_judiciario', workplace: 'geral' as const, step: '1' };
     const named = { situation: 'efetivo_em_comissao' as const, commission };
-    assert.equal(parcel((await payroll([byDays(30)], named)).memory)!.amount, 4701.48);
+    assert.equal(parcel((await payroll([byDays(30)], named)).memory)!.amount, 4680.51);
+    // No cargo só em comissão não há salário base efetivo, e a diferença é a das tabelas.
     // Com a opção pelo cargo efetivo, a comparação é com o cargo efetivo.
     assert.equal(parcel((await payroll([byDays(30)], { ...named, commission: { ...commission, keepsOwnPay: true } })).memory)!.amount, 10011.04);
     const only = (await payroll([byDays(30)], { ...commission, situation: 'so_comissao', pension: undefined })).memory;

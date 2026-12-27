@@ -7,6 +7,7 @@ import { getCalendarMonthBounds, isCalendarDate, resolveCalendarDays } from '../
 import { resolveMonth } from '../../../config/monthlyRule';
 import { addDecimal, centsToCurrency, dec, divDecimal, mulDecimal } from '../decimalPrecision';
 import { calculateStateCivilTableRemuneration } from './stateCivilCommission';
+import { stateCivilDifference, stateCivilIncorporatedCents } from './stateCivilDifference';
 import { calculateStateCivilFixedRemuneration } from './stateCivilFixedRemuneration';
 import { eligibleStateCivilGratifications } from './stateCivilGratifications';
 import { closeStateCivilCents, makeStateCivilParcel } from './stateCivilParcels';
@@ -93,7 +94,7 @@ export interface StateCivilSubstitutionResult {
 }
 
 /**
- * Substituição: a diferença do mês entre a tabela do cargo substituído e a da pessoa, pelos dias. Cada mês usa a sua
+ * Substituição: o que falta, no mês, entre o que a pessoa recebe e a tabela do cargo substituído, pelos dias. Cada mês usa a sua
  * tabela. O mês inteiro paga a diferença inteira, e nenhum mês paga mais que ela. A rubrica fecha em centavos uma vez.
  */
 export function calculateStateCivilSubstitution(
@@ -103,6 +104,7 @@ export function calculateStateCivilSubstitution(
     const label = rules.rubrics.find(item => item.id === SUBSTITUTION_ID)?.label ?? 'Substituição';
     const notice = (id: string, message: string): StateCivilPendency => ({ id: `${SUBSTITUTION_ID}_${id}`, message, subjects: [label], affectsNet: true });
 
+    const { salaryCents: incorporatedCents } = stateCivilIncorporatedCents(input);
     const paidByMonth = new Map<string, number>();
     const without = new Set<string>();
     const suspended = new Set<string>();
@@ -115,8 +117,8 @@ export function calculateStateCivilSubstitution(
         const replaced = calculateStateCivilFixedRemuneration({
             situation: 'so_comissao', positionId: item.positionId, workplace: item.workplace, step: item.step,
         }, rules, positions, config, month.competence);
-        const differenceCents = replaced.grossCents - own.grossCents;
-        if (differenceCents <= 0) {
+        const { differenceCents, totals } = stateCivilDifference(replaced, own.pay, incorporatedCents);
+        if (differenceCents === 0) {
             without.add(replaced.position.label);
             continue;
         }
@@ -128,7 +130,7 @@ export function calculateStateCivilSubstitution(
         segments.push({
             position: replaced.position.label, workplace: item.workplace, step: item.step, competence: month.competence,
             ranges: month.ranges, days: month.days, paidDays, divisor,
-            total: centsToCurrency(replaced.grossCents), own: centsToCurrency(own.grossCents), difference: centsToCurrency(differenceCents),
+            ...totals, difference: centsToCurrency(differenceCents),
         });
         const eligible = eligibleStateCivilGratifications(rules, replaced.position, { workplace: item.workplace }, month.competence).map(option => option.id);
         for (const id of input.gratifications ?? []) {
@@ -144,7 +146,7 @@ export function calculateStateCivilSubstitution(
         parcels,
         pendencies: parcels.map(parcel => ({ id: rules.cents_rounding.pending_id, subject: parcel.label, affectsNet: true })),
         notices: [
-            ...(without.size > 0 ? [notice('sem_diferenca', `A tabela não passa da sua, e a conta não paga diferença: ${list(without)}.`)] : []),
+            ...(without.size > 0 ? [notice('sem_diferenca', `A tabela não passa do que você já recebe, e a conta não paga diferença: ${list(without)}.`)] : []),
             ...(segments.length > 0 ? [notice('dias',
                 `O Regulamento não diz como contar os dias. A conta divide a diferença do mês por ${[...new Set(segments.map(item => item.divisor))].join(' ou ')}.`)] : []),
             ...(segments.some(item => item.competence !== competence) ? [notice('meses',

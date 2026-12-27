@@ -10,7 +10,7 @@ import { stateCivilPermanenceProblem } from '../engine/modules/stateCivilPermane
 import { isTitleAboveRequirement } from '../engine/modules/stateCivilQualification';
 import { stateCivilSubstitutionProblem, SUBSTITUTION_ID } from '../engine/modules/stateCivilSubstitution';
 
-export type StateCivilAddonAnswerId = 'aq' | 'tempo' | 'insalubridade' | 'substituicao' | 'abono' | 'pensao' | 'auxilios' | 'diligencias';
+export type StateCivilAddonAnswerId = 'aq' | 'tempo' | 'decimos' | 'insalubridade' | 'substituicao' | 'abono' | 'pensao' | 'auxilios' | 'diligencias';
 
 /** Cargo escolhido, na tabela da competência. */
 export const stateCivilPositionOf = (config: CourtConfig, competence: string, { positionId }: Pick<StateCivilInputs, 'positionId'>): StateCivilPosition | undefined =>
@@ -64,6 +64,7 @@ export function dropIncompatibleAddons(config: CourtConfig, competence: string, 
     if (next.hazardPay) next.hazardPay = { degree: next.hazardPay.degree };
     if (onlyCommission && next.incorporatedAmount) {
         delete next.incorporatedAmount;
+        delete next.incorporatedJudicialAmount;
         removed.push('décimos incorporados');
     }
     if (next.permanence && onlyCommission) {
@@ -95,6 +96,9 @@ export function missingStateCivilAddonAnswers(config: CourtConfig, competence: s
     const warrantProblem = stateCivilWarrantProblem(inputs, rules, competence);
     return [
         warrantProblem && { id: 'diligencias' as const, message: warrantProblem },
+        (inputs.incorporatedJudicialAmount ?? 0) > (inputs.incorporatedAmount ?? 0) && {
+            id: 'decimos' as const, message: 'Décimos incorporados: a parte da Gratificação Judiciária não pode passar do valor mensal.',
+        },
         benefitsProblem && { id: 'auxilios' as const, message: benefitsProblem },
         undecided.length > 0 && { id: 'aq' as const, message: `Diga se o AQ incide sobre: ${undecided.map(option => option.label).join(', ')}.` },
         timeOpen && {
@@ -118,7 +122,7 @@ export function engineBenefits(benefits: StateCivilInputs['benefits']): StateCiv
 
 /** Adicionais no formato do motor. Campo em branco fica de fora: quem barra o cálculo são as perguntas acima. */
 export function toEngineAddons(inputs: StateCivilInputs): Partial<StateCivilPayrollInput> {
-    const { qualification, serviceTime, gratifications, hazardPay, incorporatedAmount, substitutions, permanence } = inputs;
+    const { qualification, serviceTime, gratifications, hazardPay, incorporatedAmount, incorporatedJudicialAmount, substitutions, permanence } = inputs;
     const benefits = engineBenefits(inputs.benefits);
     const { warrants } = inputs;
     const option = serviceTime?.includesQualification === undefined ? {} : { includesQualification: serviceTime.includesQualification };
@@ -131,7 +135,7 @@ export function toEngineAddons(inputs: StateCivilInputs): Partial<StateCivilPayr
         ...(time && { serviceTime: time }),
         ...(gratifications?.length && { gratifications }),
         ...(hazardPay && { hazardPay }),
-        ...(incorporatedAmount && { incorporatedAmount }),
+        ...(incorporatedAmount && { incorporatedAmount, ...(incorporatedJudicialAmount && { incorporatedJudicialAmount }) }),
         ...(substitutions?.length && { substitutions }),
         ...(permanence && { permanence }),
         ...(benefits && { benefits }),

@@ -1,6 +1,7 @@
 import type { StateCivilParcel, StateCivilPayrollInput, StateCivilPayrollRules, StateCivilPosition } from '../../../../types/stateCivilPayroll';
 import { resolveMonth } from '../../../config/monthlyRule';
-import { centsToCurrency, roundHalfUpToCents } from '../decimalPrecision';
+import { centsToCurrency } from '../decimalPrecision';
+import { stateCivilIncorporatedCents } from './stateCivilDifference';
 import { closeStateCivilCents, makeStateCivilParcel, percentOfCents } from './stateCivilParcels';
 import type { StateCivilPendencySource } from './stateCivilPendencies';
 import { requireRule } from './stateRuleVersions';
@@ -78,11 +79,10 @@ export function calculateStateCivilGratifications(
         pendencies.push({ id: rules.hazard_pay.pending_id, subject: parcel.label, affectsNet: true });
     }
 
-    const incorporated = input.incorporatedAmount ?? 0;
-    if (!Number.isFinite(incorporated) || incorporated < 0) throw new Error('Décimos incorporados: informe um valor a partir de zero.');
-    if (incorporated > 0) {
+    const { totalCents: incorporatedCents } = stateCivilIncorporatedCents(input);
+    if (incorporatedCents > 0) {
         if (input.situation === 'so_comissao') throw new Error('Décimos incorporados valem só para titular de cargo efetivo.');
-        parcels.push(makeStateCivilParcel(rules, 'decimos', roundHalfUpToCents(incorporated), { source: '', origin: 'incorporada' }));
+        parcels.push(makeStateCivilParcel(rules, 'decimos', incorporatedCents, { source: '', origin: 'incorporada' }));
     }
     return { parcels, pendencies };
 }

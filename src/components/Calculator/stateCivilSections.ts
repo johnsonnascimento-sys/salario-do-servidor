@@ -67,6 +67,7 @@ export const STATE_CIVIL_ANSWER_TARGET: Record<StateCivilAnswerId, { step: numbe
     idades: { step: STATE_CIVIL_STEP.pension, elementId: 'iamspe' },
     aq: { step: STATE_CIVIL_STEP.qualification, elementId: 'adicional-qualificacao' },
     tempo: { step: STATE_CIVIL_STEP.personalAdvantages, elementId: 'tempo-servico' },
+    decimos: { step: STATE_CIVIL_STEP.personalAdvantages, elementId: 'decimos' },
     insalubridade: { step: STATE_CIVIL_STEP.specialCompensation, elementId: 'insalubridade' },
     substituicao: { step: STATE_CIVIL_STEP.credits, elementId: 'substituicao' },
     decimo_terceiro: { step: STATE_CIVIL_STEP.credits, elementId: 'decimo-terceiro' },

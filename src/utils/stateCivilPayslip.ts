@@ -1,5 +1,5 @@
 import type { StateCivilCeilingMemory } from '../types/stateCivilCeiling';
-import type { StateCivilDiscount, StateCivilParcel, StateCivilPayrollMemory, StateCivilPendency, StateCivilSubstitutionSegment, StateCivilTitle } from '../types/stateCivilPayroll';
+import type { StateCivilDifferenceTotals, StateCivilDiscount, StateCivilParcel, StateCivilPayrollMemory, StateCivilPendency, StateCivilSubstitutionSegment, StateCivilTitle } from '../types/stateCivilPayroll';
 import type { PayslipResultRow } from '../types/user';
 import { formatCurrency } from './calculations';
 import { ceilingMemoryText } from './militaryCeilingMemory';
@@ -58,6 +58,13 @@ export interface StateCivilMemoryItem {
 
 const monthLabel = (competence: string) => competence.split('-').reverse().join('/');
 
+/** O que sai da tabela do cargo exercido: a própria, os décimos e o excesso do salário base, que não é descontado. */
+const differenceRest = ({ own, incorporated, salaryExcess }: StateCivilDifferenceTotals) => [
+    formatCurrency(own),
+    incorporated ? `, menos décimos do salário base ${formatCurrency(incorporated)}` : '',
+    salaryExcess ? `, mais ${formatCurrency(salaryExcess)} que o seu salário base${incorporated ? ', com os décimos,' : ''} passa do salário base do cargo` : '',
+].join('');
+
 /** Cargo, dias e totais de cada mês da substituição. */
 export function stateCivilSubstitutionText(item: StateCivilSubstitutionSegment): string {
     const day = (date: string) => date.split('-').reverse().join('/');
@@ -65,7 +72,7 @@ export function stateCivilSubstitutionText(item: StateCivilSubstitutionSegment):
     return [
         `${item.position}, nível ${item.step}, ${STATE_CIVIL_WORKPLACE_LABELS[item.workplace].toLowerCase()}, em ${monthLabel(item.competence)}: ${item.days} ${item.days === 1 ? 'dia' : 'dias'}`,
         ranges ? ` (${ranges})` : '', item.paidDays === item.days ? '' : `, pagos como ${item.paidDays}`,
-        `. Tabela do cargo ${formatCurrency(item.total)} menos a sua ${formatCurrency(item.own)}.`,
+        `. Tabela do cargo ${formatCurrency(item.total)} menos a sua ${differenceRest(item)}.`,
     ].join('');
 }
 
@@ -79,7 +86,7 @@ export function stateCivilParcelCalculation({ percent, percentBase, divisor, dif
     if (segments) {
         return segments.map(item => `${formatCurrency(item.difference)} ÷ ${item.divisor} × ${item.paidDays} ${item.paidDays === 1 ? 'dia' : 'dias'} (${monthLabel(item.competence)})`).join(' + ');
     }
-    if (difference) return `Total da classe ${formatCurrency(difference.total)} menos cargo efetivo ${formatCurrency(difference.own)}`;
+    if (difference) return `Total da classe ${formatCurrency(difference.total)} menos cargo efetivo ${differenceRest(difference)}`;
     if (percentBase !== undefined && divisor !== undefined) return `1/${divisor} de ${formatCurrency(percentBase)}`;
     if (percentBase !== undefined && percent !== undefined) return `${formatPercentValue(percent)} de ${formatCurrency(percentBase)}`;
     return source ? undefined : 'Valor informado por você';

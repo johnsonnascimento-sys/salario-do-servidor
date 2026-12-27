@@ -14,6 +14,7 @@ const published = patched(() => undefined);
 const positions = published.stateCivilPayroll!.positions!.versions[0].positions;
 const classes = positions.filter(item => item.kind === 'comissao');
 
+// O salário base do Escrevente 5A (1.968,34) passa do da classe IV-CC (1.947,37) em 20,97, que não é descontado.
 const nomeado: StateCivilPayrollInput = {
     situation: 'efetivo_em_comissao', positionId: 'escrevente_tecnico_judiciario', workplace: 'geral', step: 'A',
     commission: { positionId: 'assistente_judiciario', workplace: 'geral', step: '1' },
@@ -65,7 +66,7 @@ test('base ampliada inclui a diferença só na SPPREV', async () => {
     const free = { limitedToRgpsCeiling: false };
     const standard = (await payroll({ pension: free })).memory;
     const extended = (await payroll({ pension: { ...free, includeOptionalParcels: true } })).memory;
-    assert.deepEqual([standard.bases.spprev, extended.bases.spprev], [6782.54, 12092.1]);
+    assert.deepEqual([standard.bases.spprev, extended.bases.spprev], [6782.54, 12113.07]);
     assert.deepEqual([extended.bases.irrf, extended.bases.iamspe], [standard.bases.irrf, standard.bases.iamspe]);
     // No teto do INSS, a base ampliada para no limite.
     const limited = (await payroll({ pension: { limitedToRgpsCeiling: true, includeOptionalParcels: true } })).memory;
@@ -80,7 +81,7 @@ test('opção pelo cargo efetivo paga só a tabela dele, com aviso', async () =>
     assert.equal(memory.commission!.keepsOwnPay, true);
     // A lotação do cargo efetivo só pesa com a opção.
     assert.equal((await payroll({ workplace: 'gabinete', ...commissionOf({ keepsOwnPay: true }) })).memory.gross, 8538.63);
-    assert.equal((await payroll({ workplace: 'gabinete' })).memory.gross, 12092.1);
+    assert.equal((await payroll({ workplace: 'gabinete' })).memory.gross, 12113.07);
     // O cargo em comissão continua ocupado: a graduação segue sem gerar AQ.
     await assert.rejects(payroll({ ...commissionOf({ keepsOwnPay: true }), qualification: { title: 'graduacao' } }), /Assistente Judiciário: o cargo já exige curso superior/);
 });
@@ -93,8 +94,8 @@ test('classe com tabela menor que a do cargo efetivo não reduz a remuneração'
 
 test('AQ sobre as duas partes, com título acima dos dois cargos', async () => {
     const { memory } = await payroll({ qualification: { title: 'especializacao' }, serviceTime: { periods: 4 } });
-    assert.deepEqual([amount(memory, 'aq_permanente'), amount(memory, 'aq_nao_incorporado')], [678.25, 530.96]);
-    assert.deepEqual([amount(memory, 'quinquenio_permanente'), amount(memory, 'quinquenio_nao_incorporado')], [1492.16, 1168.1]);
+    assert.deepEqual([amount(memory, 'aq_permanente'), amount(memory, 'aq_nao_incorporado')], [678.25, 533.05]);
+    assert.deepEqual([amount(memory, 'quinquenio_permanente'), amount(memory, 'quinquenio_nao_incorporado')], [1492.16, 1172.72]);
     const permanent = memory.parcels.filter(item => item.nature !== 'nao_incorporada').reduce((total, item) => total + cents(item.amount), 0);
     assert.equal(cents(memory.bases.spprev), permanent);
     assert.ok(pendency(memory, 'T-11')!.subjects.includes('Diferença do cargo em comissão'));
@@ -106,11 +107,11 @@ test('AQ sobre as duas partes, com título acima dos dois cargos', async () => {
         /Oficial de Justiça: o cargo já exige/);
 });
 
-test('AQ pelo grau e nível iniciais: a soma das bases é o total inicial da classe', async () => {
+test('AQ pelo grau e nível iniciais: a base usa o grau A e o nível 1', async () => {
     const bases = (memory: StateCivilPayrollMemory) => memory.parcels.filter(item => item.origin === 'qualificacao').map(item => item.percentBase);
     const specialist = { title: 'especializacao' as const };
     const raised = (await payroll({ step: 'R', ...commissionOf({ step: '2' }), qualification: specialist })).memory;
-    assert.deepEqual(bases(raised), [6782.54, 5309.56]);
+    assert.deepEqual(bases(raised), [6782.54, 5330.53]);
     assert.deepEqual(raised.qualification, { title: 'especializacao', percent: 10, step: 'A', commissionStep: '1' });
     assert.ok(pendency(raised, 'T-01'));
     assert.equal(pendency((await payroll({ qualification: specialist })).memory, 'T-01'), undefined);
@@ -137,7 +138,7 @@ test('a memória guarda os dois cargos, e entrada incoerente é recusada', async
     assert.deepEqual(memory.commission, {
         id: 'assistente_judiciario', label: 'Assistente Judiciário', reference: 'IV-CC', step: '1', workplace: 'geral', keepsOwnPay: false,
     });
-    assert.deepEqual(memory.parcels.at(-1)!.difference, { total: 12092.1, own: 6782.54 });
+    assert.deepEqual(memory.parcels.at(-1)!.difference, { total: 12092.1, own: 6782.54, salaryExcess: 20.97 });
     await assert.rejects(payroll({ commission: undefined }), /Informe o cargo em comissão/);
     await assert.rejects(payroll({ situation: 'efetivo' }), /não admite dois cargos/);
     await assert.rejects(payroll(commissionOf({ positionId: 'oficial_de_justica' })), /não corresponde à situação/);
@@ -153,5 +154,5 @@ test('a divisão e o reflexo da T-11 mudam só pela configuração', async () =>
     });
     const { memory } = await payroll({ serviceTime: { periods: 1 } }, config);
     assert.deepEqual([amount(memory, 'quinquenio_permanente'), amount(memory, 'quinquenio_nao_incorporado')], [339.13, undefined]);
-    assert.equal(memory.bases.spprev, 12431.23);
+    assert.equal(memory.bases.spprev, 12452.2);
 });

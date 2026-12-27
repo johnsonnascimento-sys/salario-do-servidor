@@ -22,6 +22,15 @@ export interface StateCivilEarnings extends Pick<StateCivilPayrollMemory, 'quali
     notices: StateCivilPendency[];
 }
 
+/** Só quando os décimos abatem de uma diferença: a pessoa confere se há Gratificação Judiciária no valor. */
+function incorporatedNotice(input: StateCivilPayrollInput, parcels: StateCivilParcel[]): StateCivilPendency[] {
+    const differences = parcels.filter(parcel => parcel.difference?.incorporated || parcel.segments?.some(item => item.incorporated));
+    return differences.length === 0 || input.incorporatedJudicialAmount ? [] : [{
+        id: 'decimos_na_diferenca', subjects: differences.map(parcel => parcel.label), affectsNet: true,
+        message: 'Os décimos do salário base são abatidos da diferença. Se o valor informado inclui décimos de Gratificação Judiciária, diga quanto em Vantagens pessoais: essa parte não abate.',
+    }];
+}
+
 /** Créditos do mês, na ordem da conta: tabela, gratificações, substituição, AQ, quinquênios, sexta-parte e abono. Nada volta para um passo anterior. */
 export function calculateStateCivilEarnings(
     input: StateCivilPayrollInput, rules: StateCivilPayrollRules, positions: StateCivilPositions, config: CourtConfig, competence: string,
@@ -62,6 +71,6 @@ export function calculateStateCivilEarnings(
             ...(paysTime && serviceTime!.memory.sixthPart ? ['sixth_part' as const] : []),
         ],
         pendencies: [...extra.pendencies, ...substitution.pendencies, ...(qualification?.pendencies ?? []), ...(serviceTime?.pendencies ?? [])],
-        notices: [...table.notices, ...substitution.notices, ...(serviceTime?.notices ?? []), ...permanence.notices],
+        notices: [...table.notices, ...incorporatedNotice(input, monthly), ...substitution.notices, ...(serviceTime?.notices ?? []), ...permanence.notices],
     };
 }

@@ -16,6 +16,8 @@ export interface StateCivilFixedRemuneration {
     position: StateCivilPosition;
     parcels: StateCivilParcel[];
     grossCents: number;
+    /** Salário base do cargo, no grau ou nível informado. */
+    salaryCents: number;
     /** Padrão de referência (1-A) das gratificações. */
     referenceCents: number;
     /** Primeiro grau ou nível da referência do cargo. */
@@ -81,6 +83,7 @@ export function calculateStateCivilFixedRemuneration(
     const present = amounts.filter(([, cents]) => cents > 0);
     return {
         position,
+        salaryCents,
         referenceCents,
         initialStep: Object.keys(salaries[position.reference]).sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }))[0],
         parcels: present.map(([id, cents, detail]) => makeStateCivilParcel(rules, id, cents, { ...detail, source })),

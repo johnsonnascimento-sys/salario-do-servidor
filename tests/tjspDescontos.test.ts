@@ -40,9 +40,9 @@ const pick = (value: { discounts: { id: StateCivilDiscountId; amount: number }[]
 test('líquidos de 12/2026 sem auxílios, em centavos exatos', () => {
     assert.equal(reference.cenariosMensais.length, 9);
     for (const { id, entradas, esperado, intermediarios } of reference.cenariosMensais) {
-        const commissionDifference = entradas.totalTabela + entradas.adicionalQualificacao - entradas.baseSpprevAntesDoTeto;
+        const commissionDifference = entradas.totalTabela + (entradas.excessoDoSalarioBase ?? 0) + entradas.adicionalQualificacao - entradas.baseSpprevAntesDoTeto;
         const result = discountsOf({
-            padrao: entradas.totalTabela - commissionDifference,
+            padrao: entradas.baseSpprevAntesDoTeto - entradas.adicionalQualificacao,
             aq_permanente: entradas.adicionalQualificacao,
             diferenca_comissao: commissionDifference,
         });
