@@ -780,7 +780,7 @@ Leia AGENTS.md, PROJECT_RULES.md, src/docs/PLANO_TJSP_2026-12-26.md e src/docs/t
 | 8b | Concluída | #169 | Diligências do Oficial de Justiça em quadro fora do líquido, com os comunicados de 02, 04, 08 e 10/2026. Migration `20261228130000` ainda **não aplicada** em produção |
 | 9 | Concluída | #170 | Abate-teto com a ativação desligada: só estimativa, líquido igual ao de antes. Matriz pela Resolução CNJ 14/2006 (A-13). Migration `20261228140000` ainda **não aplicada** em produção |
 | 10a | Concluída | #171 | Busca e comparador. O TJSP só entra no comparador em `beta`; hoje não aparece (testado). Sem migration |
-| 10b | Concluída | #PRNUM | Guia e tabela do TJSP, com valores só em blocos vivos, e ajuda dos cartões. Em `coming_soon`, os exemplos mostram só o aviso. Sem migration |
+| 10b | Concluída | #172 | Guia e tabela do TJSP, com valores só em blocos vivos, e ajuda dos cartões. Em `coming_soon`, os exemplos mostram só o aviso. Sem migration |
 | 11 | Não iniciada | | |
 
 **Migrations do TJSP em produção.** Aplicadas em 27/12/2026, com autorização do usuário. O nome é o mesmo do arquivo, mas a versão registrada em produção é outra. O órgão segue em `coming_soon`.
