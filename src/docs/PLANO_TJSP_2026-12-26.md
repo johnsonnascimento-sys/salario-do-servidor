@@ -731,7 +731,7 @@ Dividida em quatro subfases, para caber na cota de uso. Cada uma roda em sessão
 | 11c | Comparação com o motor e causa das divergências | `opus` | `xhigh` |
 | 11d | Correções, fichas e relatório final | `opus` | `high` |
 
-Em cada sessão, envie os dois comandos, um por vez, e depois cole o texto da subfase seguido do bloco comum. A exceção é a 11b, que já vem completa.
+Em cada sessão, envie os dois comandos, um por vez, e depois cole o texto da subfase seguido do bloco comum. As exceções são a 11b e a 11c, que já vêm completas.
 
 **11a: regras**
 
@@ -797,6 +797,8 @@ COMUM
 
 **11c: comparação**
 
+Texto completo, sem o bloco comum.
+
 ```text
 /model opus
 ```
@@ -806,7 +808,57 @@ COMUM
 ```
 
 ```text
-Execute a subfase 11c. Rode os cenários da 11b no motor e compare. Para cada diferença, ache a causa: erro do motor, erro do script, premissa errada do plano ou pendência com código (seção 12.1). Confira, só com leitura, se os valores em produção são os do repositório. Entregue src/docs/tjsp/revisao/DIVERGENCIAS.md. Não corrija o motor.
+Execute a subfase 11c, parte da revisão independente do TJSP. Rode no motor os cenários da 11b, compare rubrica a rubrica e ache a causa de cada diferença. Entregue src/docs/tjsp/revisao/DIVERGENCIAS.md. Não corrija o motor.
+
+LEITURA
+- Leia AGENTS.md, PROJECT_RULES.md, src/docs/regras/REMUNERACAO_CIVIL_ESTADUAL.md e, em src/docs/tjsp/revisao, REGRAS.md e RECALCULO.md inteiros. As entradas estão em cenarios.json e os números, em resultados.json.
+- Do plano src/docs/PLANO_TJSP_2026-12-26.md, leia as seções 5, 6, 9.12, 10, 11 e 12 e o quadro 9.14.
+- Nesta subfase você pode ler o motor, os testes, as migrations, os seeds e os demais arquivos de src/docs/tjsp. Nenhum deles prova uma regra: quem prova é a norma.
+
+RODAR O MOTOR
+- Escreva src/docs/tjsp/revisao/comparar.mjs, que lê cenarios.json, chama o motor oficial com a configuração versionada no repositório, como fazem os scripts de npm run test:tjsp, e grava motor.json. O comparador só traduz entradas e nomes de rubricas: não copie fórmula nem valor para ele.
+- Documente a tradução de cada campo do cenário e de cada rubrica. Dado que o motor não aceita, ou parcela que ele não calcula, é "fora do motor": registre e não force uma entrada que imite o resultado.
+- Antes de comparar tudo, confira a tradução nos cenários com sem_lacuna_de_base. Diferença neles é erro de tradução, de conta ou de premissa, não dúvida da norma.
+
+COMPARAR
+- Tolerância de 1 centavo por rubrica. Compare também bases e totais, e aponte rubrica que só exista de um lado.
+- Compare primeiro com a partida, que é só referência. Depois descubra, para cada lacuna L-nn e D-nn, qual leitura o motor segue, pelos cenários em que só ela muda. Com essa combinação, rode todos de novo: o que sobrar é divergência.
+- resultados.json varia uma lacuna por vez. Para combinar leituras, importe recalculo.py e passe o dicionário de leituras, sem mudar a PARTIDA gravada.
+- Se o motor seguir leituras diferentes em cenários parecidos, isso é divergência.
+- antecipacao_paga, no 13º, é dado do cenário.
+
+CLASSIFICAR
+- Cada diferença tem uma destas causas:
+  1. erro do motor;
+  2. erro do script;
+  3. premissa do script (seção 5 de RECALCULO.md) ou premissa errada do plano;
+  4. pendência com código (seção 12.1);
+  5. leitura de lacuna que o motor adota sem pendência registrada;
+  6. fora do motor;
+  7. só arredondamento (L-16).
+- Para as causas 1 a 3, cite a regra, o ato e o dispositivo e confira na norma. Sem prova, marque "não decidido" e diga o que falta.
+- Erro do script: corrija recalculo.py só com base na norma, nunca para igualar o motor, em commit separado, com o valor antes e depois. Regrave resultados.json e compare de novo.
+
+PRODUÇÃO
+- Confira, só com SELECT, se a configuração do TJSP em produção é a do repositório, e liste as diferenças. Sem acesso, registre. Nenhuma escrita e nenhuma migration.
+
+ENTREGA, em src/docs/tjsp/revisao/
+- comparar.mjs e motor.json.
+- DIVERGENCIAS.md, com:
+  - como rodar e quantos cenários bateram;
+  - as causas, da de maior efeito no líquido para a menor, com os cenários afetados, um exemplo com os dois valores, a classe, a prova e o que a 11d deve fazer;
+  - uma tabela com cada L-nn e D-nn, a leitura que o motor segue e a pendência correspondente;
+  - o que ficou fora do motor e o resultado da conferência em produção;
+  - as perguntas para mim, com as opções e o efeito em reais de cada uma.
+- Aceite: todo cenário bate ou tem cada diferença explicada.
+
+COMUM
+- Você não participou da implementação. Não use subagentes.
+- Faça commit e push a cada etapa concluída.
+- O TJSP continua em coming_soon. Migration em produção só com minha autorização. Não mude resultado da PMESP nem regrave a referência. O abate-teto continua desligado.
+- Rode as checagens do PROJECT_RULES.md. O audit já falha na main por 5 hooks onde espera 4. Se o build parar por falta de VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY, use valores fictícios só naquele comando, declare isso no PR e depois restaure dist/index.html.
+- Marque a 11c como concluída no quadro 9.14, editando só essa linha.
+- Abra um PR. Não faça merge.
 ```
 
 **11d: correções e relatório**
@@ -823,7 +875,7 @@ Execute a subfase 11c. Rode os cenários da 11b no motor e compare. Para cada di
 Execute a subfase 11d. Corrija os erros do motor listados em DIVERGENCIAS.md, cada um com teste que o prove. Se houver dúvida sobre a norma, me pergunte. Revise as fichas do TJSP em /admin/normas. Escreva src/docs/tjsp/REVISAO_INDEPENDENTE.md, atualize o CHANGELOG.md e o quadro 9.14 e diga o que falta para o beta (seção 12.4). Sem holerite enviado por mim, registre que nenhum foi conferido.
 ```
 
-**Bloco comum**, ao fim dos textos da 11a, da 11c e da 11d:
+**Bloco comum**, ao fim dos textos da 11a e da 11d:
 
 ```text
 Leia AGENTS.md, PROJECT_RULES.md e src/docs/PLANO_TJSP_2026-12-26.md (seções 9.12, 10, 11 e 12). Você não participou da implementação. Faça commit e push a cada etapa concluída. Não use subagentes. O TJSP continua em coming_soon. Migration em produção só com minha autorização. Não mude resultado da PMESP nem regrave a referência. O abate-teto continua desligado. Rode as checagens do PROJECT_RULES.md e abra um PR; o audit já falha na main por 5 hooks onde espera 4. Não faça merge.
