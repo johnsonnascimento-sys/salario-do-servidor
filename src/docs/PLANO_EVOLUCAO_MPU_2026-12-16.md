@@ -218,7 +218,7 @@ Em todas as ondas (inclusive ajuste corretivo da Onda 1), executar obrigatoriame
 3. **Banco de dados (Supabase):**
    - Aplicar migration incremental no projeto `govzmfpwrbsmqgzjtfmt` (ou validar em branch/local conforme etapa) e conferir `supabase/tests/baseline_install.sql` / `npm.cmd run test:clean-install`.
 4. **Conferência de CI no GitHub:**
-   - Aguardar todas as verificações obrigatórias do PR (`Padrão dos módulos da calculadora`, `Instalação e reaplicação no Supabase local`, `Varredura de segredos, cabeçalhos e dependências`, `Vercel`).
+   - Aguardar todas as verificações obrigatórias do PR (`Padrão dos módulos da calculadora`, `Instalação e reaplicação no Supabase local` quando o PR altera `supabase/`, `Varredura de segredos, cabeçalhos e dependências`, `Vercel`).
 
 ---
 

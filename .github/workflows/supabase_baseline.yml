@@ -1,0 +1,51 @@
+name: Instalação do Supabase
+# Só quando o PR altera o que o job instala. Fora disso, use o acionamento manual.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'supabase/**'
+      - 'scripts/prepare-supabase-install.mjs'
+      - '.github/workflows/supabase_baseline.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  supabase-baseline:
+    name: Instalação e reaplicação no Supabase local
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '24'
+      - name: Instalar e reaplicar em banco descartável
+        env:
+          INSTALL_WORKDIR: ${{ runner.temp }}/salario-item08
+          PGHOST: 127.0.0.1
+          PGPORT: '54322'
+          PGUSER: postgres
+          PGDATABASE: postgres
+          PGPASSWORD: postgres
+        run: |
+          set -euo pipefail
+          mkdir -p "$INSTALL_WORKDIR"
+          cli=(npx --yes supabase@2.122.1 --workdir "$INSTALL_WORKDIR")
+          "${cli[@]}" init
+          "${cli[@]}" start --exclude studio,edge-runtime,logflare,vector,realtime,imgproxy,supavisor
+          node scripts/prepare-supabase-install.mjs "$INSTALL_WORKDIR"
+          ledger() {
+            psql -XAt -v ON_ERROR_STOP=1 -c 'SELECT version FROM supabase_migrations.schema_migrations ORDER BY version'
+          }
+          time "${cli[@]}" migration up --local
+          ledger > "$INSTALL_WORKDIR/installed"
+          find "$INSTALL_WORKDIR/supabase/migrations" -name '*.sql' -printf '%f\n' | cut -d_ -f1 | sort > "$INSTALL_WORKDIR/expected"
+          diff -u "$INSTALL_WORKDIR/expected" "$INSTALL_WORKDIR/installed"
+          psql -X -v ON_ERROR_STOP=1 -f supabase/tests/baseline_install.sql
+          time "${cli[@]}" migration up --local
+          ledger > "$INSTALL_WORKDIR/reapplied"
+          diff -u "$INSTALL_WORKDIR/installed" "$INSTALL_WORKDIR/reapplied"
+          psql -X -v ON_ERROR_STOP=1 -f supabase/tests/baseline_install.sql

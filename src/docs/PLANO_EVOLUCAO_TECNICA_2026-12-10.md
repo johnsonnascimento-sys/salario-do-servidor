@@ -74,7 +74,7 @@ Revisão de `fa03976`. Os três comandos de aceite passaram em Node `v24.24.0` (
 - [x] Criar runner em `scripts/` para `tests/nightShift.test.ts` e registrá-lo em `package.json` (ex.: `test:night-shift`).
 - [x] Registrar em `package.json` os scripts existentes ainda ausentes (`test-overtime-federal.mjs`, `test-substitution.mjs`, `test-calculator-accordion.mjs`, `test-pension-selection-retro.mjs`, `test-preset-gross-summary.mjs`).
 - [x] Adicionar o script `npm run test:all` executando toda a suíte determinística sem dependência de banco remoto e emitindo um resumo auditável dos arquivos executados.
-- [x] Incluir `npm run test:all` no workflow de PR e push para `main` no GitHub Actions (**Node 24 LTS**).
+- [x] Incluir `npm run test:all` no workflow de PR e push para `main` no GitHub Actions (**Node 24 LTS**). Desde 27/12/2026, só no PR (ver o registro abaixo).
 - [x] Adotar o fluxo de pull request para `main`, com merge condicionado à aprovação da checagem **Padrão dos módulos da calculadora**, conforme a exceção aprovada pelo mantenedor.
 - [x] Estender `scripts/validate-calculator-modules.mjs` para exigir que todo arquivo declarado em `tests` esteja vinculado a um script executável registrado em `package.json`.
 
@@ -86,6 +86,12 @@ Revisão de `fa03976`. Os três comandos de aceite passaram em Node `v24.24.0` (
 Concluído. Em Node `v24.24.0`, `npm run validate:calculator-modules` passou, os 6 testes do validador passaram e `npm run test:all` comprovou a execução de 63/63 arquivos. A suíte contabiliza arquivos depois que cada runner os carrega com sucesso e falha se faltar algum. O Node alvo e seus tipos são da série 24. Em `c86c549`, o GitHub Actions aprovou [Módulos da calculadora](https://github.com/johnsonnascimento-sys/salario-do-servidor/actions/runs/48632717477) e [Security Checks](https://github.com/johnsonnascimento-sys/salario-do-servidor/actions/runs/48632717450).
 
 **Exceção operacional aprovada em 10/12/2026.** O repositório permanece privado e no plano atual do GitHub. Toda integração em `main` deve ocorrer por pull request, somente após a checagem **Padrão dos módulos da calculadora** passar no commit atual do PR. Se houver novo commit, aguardar a aprovação da checagem para esse commit. O GitHub Actions executa a checagem e o responsável pelo merge aplica esse procedimento, pois o plano atual não oferece bloqueio automático neste repositório privado.
+
+**Economia de minutos do Actions, aprovada em 27/12/2026.** O plano gratuito inclui 2.000 minutos por mês, e 1.800 já tinham sido usados.
+
+- **Só no PR:** Módulos da calculadora e Security Checks não rodam mais no push para `main`. Eram cerca de 44% do gasto e repetiam a checagem do PR.
+- **Supabase por alteração:** o job **Instalação e reaplicação no Supabase local** fica em `.github/workflows/supabase_baseline.yml` e só roda quando o PR altera `supabase/`, `scripts/prepare-supabase-install.mjs` ou o próprio workflow. A ausência dele nos outros PRs é esperada.
+- **Cuidado:** sem a checagem na `main`, atualizar o branch com a `main` antes do merge. Os três workflows aceitam acionamento manual.
 
 ---
 
