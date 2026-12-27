@@ -4691,9 +4691,10 @@
    "id": "SP_PREVCOM",
    "descricao": "Previdência complementar",
    "conta": "Até 7,5% do que passa do teto do RGPS.",
-   "deduzIrrf": "Sim, no limite legal (a conferir na fase 4)",
+   "deduzIrrf": "Sim, até a alíquota do patrocinador (7,5%)",
    "fontes": [
     "L09",
+    "L19",
     "E03"
    ],
    "situacao": "Lida",

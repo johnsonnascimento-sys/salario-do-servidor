@@ -10,6 +10,10 @@
       "src/services/agency/engine/modules/stateCivilPayroll.ts",
       "src/services/agency/engine/modules/stateCivilFixedRemuneration.ts",
       "src/services/agency/engine/modules/stateCivilPendencies.ts",
+      "src/services/agency/engine/modules/stateCivilDiscounts.ts",
+      "src/services/agency/engine/modules/stateCivilPension.ts",
+      "src/services/agency/engine/modules/stateCivilHealthContribution.ts",
+      "src/services/agency/engine/modules/stateIncomeTax.ts",
       "src/services/agency/engine/modules/stateRounding.ts",
       "src/services/agency/engine/modules/stateRuleVersions.ts"
     ],
@@ -17,6 +21,7 @@
   },
   "configuration": {
     "layers": [
+      "global",
       "power"
     ],
     "files": [
@@ -36,6 +41,7 @@
   "rule": "src/docs/regras/REMUNERACAO_CIVIL_ESTADUAL.md",
   "tests": [
     "tests/tjspFolhaBasica.test.ts",
+    "tests/tjspDescontos.test.ts",
     "scripts/test-tjsp-folha-basica.mjs",
     "scripts/test-tjsp-config.mjs"
   ]

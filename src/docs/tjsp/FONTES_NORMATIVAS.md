@@ -43,6 +43,7 @@ Na coluna **Conferência**, “26/12 (plano)” é a leitura registrada no plano
 | L16 | Lei federal 15.270/2025 | Redutor mensal do IRRF: até R$ 312,89 para rendimento até R$ 5.000,00; R$ 978,62 − 0,133145 × rendimento até R$ 7.350,00 | [Planalto](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15270.htm) | Efeitos desde 01/01/2026 | 27/12 | Lida |
 | L17 | Constituição Federal | Arts. 7º, XVII (terço de férias), 37, XI e § 11 (teto e parcelas indenizatórias) e 40, § 19 (abono) | [Planalto](https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm) | Texto compilado; § 11 com a EC 135/2024 | 27/12, só esses dispositivos; a regra de transição da EC 135 não foi lida | Lida em parte |
 | L18 | Lei federal 7.713/1988 | Art. 3º, § 4º (tributação independe do nome) e art. 6º, I e II (alimentação, transporte e diárias) | [Câmara dos Deputados](https://www2.camara.leg.br/legin/fed/lei/1988/lei-7713-22-dezembro-1988-372153-normaatualizada-pl.html) | 22/12/1988, texto atualizado | 27/12, só esses dispositivos | Lida em parte |
+| L19 | Lei federal 9.532/1997 | Art. 11, §§ 6º e 7º (redação da Lei 13.043/2014): a contribuição à previdência complementar pública, até a alíquota do patrocinador, fica fora do limite de 12%; o excedente segue o limite | [Câmara dos Deputados](https://www2.camara.leg.br/legin/fed/lei/1997/lei-9532-10-dezembro-1997-372088-normaatualizada-pl.html) | 10/12/1997, texto atualizado; §§ 6º e 7º desde 01/01/2015 | 27/12, só esses dispositivos | Lida em parte |
 
 ## 2. Atos e páginas do TJSP
 
@@ -130,4 +131,4 @@ Limites do método:
 - Regra de transição da EC 135/2024 sobre parcelas indenizatórias no teto (L17).
 - Ato que trate o IRRF dos auxílios pagos em dinheiro (F7).
 - Nome jurídico da parcela fixa (T-08).
-- Subsídio do STF (E06) e tabela progressiva do IRRF: já em uso no projeto, sem releitura nesta frente.
+- Subsídio do STF (E06) e tabela progressiva do IRRF: já em uso no projeto. A releitura prevista na fase 4 não foi possível: em 27/12/2026 o Planalto não respondeu ao acesso automatizado.

@@ -180,7 +180,7 @@ A coluna AQ diz se a parcela entra na base do AQ. Os códigos de folha vêm do t
 | --- | --- | --- | --- | --- | --- |
 | Contribuição ao RPPS/SPPREV | 11%, 12%, 14% e 16% por faixa (R$ 1.621,00; R$ 4.174,58; R$ 8.475,55), arredondada só no total. | Sim | E01, L07, L08 | Lida |  |
 | Comissionado sem cargo efetivo | 7,5%, 9%, 12% e 14% até R$ 8.475,55. | Sim | E02 | Lida |  |
-| Previdência complementar | Até 7,5% do que passa do teto do RGPS. | Sim, no limite legal (a conferir na fase 4) | L09, E03 | Lida | T-16 |
+| Previdência complementar | Até 7,5% do que passa do teto do RGPS. | Sim, até a alíquota do patrocinador (7,5%) | L09, L19, E03 | Lida | T-16 |
 | Assistência médica | Titular 2% ou 3% (59 anos); beneficiário 0,5% ou 1%; agregado 2% ou 3%. | Não | L10 | Lida |  |
 | Imposto de renda na fonte | Tabela mensal de global_config, dedução legal ou simplificada e redutor da Lei 15.270. | — | L16, L18 | Lida |  |
 | Pensão alimentícia | Percentual ou valor fixo (PROJECT_RULES, 4.3). | Sim, com título confirmado | L18 | Lida |  |

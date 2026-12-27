@@ -8,6 +8,7 @@ const server = await createServer({
 
 try {
     await server.ssrLoadModule('/tests/tjspFolhaBasica.test.ts');
+    await server.ssrLoadModule('/tests/tjspDescontos.test.ts');
 } finally {
     await server.close();
 }

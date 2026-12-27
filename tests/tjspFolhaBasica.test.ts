@@ -3,29 +3,30 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { AgencyCalculationEngine } from '../src/services/agency/engine/AgencyCalculationEngine';
 import { collectStateCivilPendencies } from '../src/services/agency/engine/modules/stateCivilPendencies';
-import { mapEffectiveConfigToCourtConfig } from '../src/services/config/mapEffectiveConfig';
 import type { StateCivilPayrollInput, StateCivilPayrollMemory } from '../src/types/stateCivilPayroll';
-import { stateCivilEffectiveConfig } from './fixtures/stateCivilConfig';
+import { stateCivilCourtConfig } from './fixtures/stateCivilConfig';
 
 const read = (path: string) => readFileSync(path, 'utf8');
 const tables = JSON.parse(read('src/docs/tjsp/TABELAS_OFICIAIS.json'));
 const engine = new AgencyCalculationEngine();
 const cents = (value: number) => Math.round(value * 100);
 
-const courtConfig = (patch: (config: any) => void = () => undefined) => {
-    const config: any = stateCivilEffectiveConfig(read);
-    patch(config);
-    return mapEffectiveConfigToCourtConfig(config);
-};
+const courtConfig = (patch?: (config: any) => void) => stateCivilCourtConfig(read, patch);
 const published = courtConfig();
 
 const escrevente: StateCivilPayrollInput = {
     situation: 'efetivo', positionId: 'escrevente_tecnico_judiciario', workplace: 'geral', step: 'A',
+    pension: { limitedToRgpsCeiling: true }, health: { contributes: true, age: 30 },
 };
 async function payroll(input: Partial<StateCivilPayrollInput> = {}, { competencia = '2026-12', config = published, ...params }: any = {}) {
-    const result = await engine.calculateTotal({ agencyConfig: config, competencia, stateCivil: { ...escrevente, ...input }, ...params } as any);
+    const pension = input.situation === 'so_comissao' ? undefined : escrevente.pension;
+    const result = await engine.calculateTotal({
+        agencyConfig: config, competencia, stateCivil: { ...escrevente, pension, ...input }, ...params,
+    } as any);
     return { result, memory: result.breakdown.stateCivilPayrollMemory as StateCivilPayrollMemory };
 }
+/** Avisos das parcelas; os dos descontos ficam em tjspDescontos.test.ts. */
+const parcelPendencies = (memory: StateCivilPayrollMemory) => memory.pendencies.filter(item => !['T-04', 'T-16'].includes(item.id));
 const amountOf = (memory: StateCivilPayrollMemory, id: string) => cents(memory.parcels.find(parcel => parcel.id === id)?.amount ?? 0);
 
 test('todos os totais oficiais saem do motor, parcela por parcela', async () => {
@@ -109,18 +110,18 @@ test('trocar a tabela ou o percentual na configuração muda a conta', async () 
 });
 
 test('pendência usa o padrão da configuração e gera aviso', async () => {
-    assert.deepEqual((await payroll()).memory.pendencies, []);
+    assert.deepEqual(parcelPendencies((await payroll()).memory), []);
     // A RETEJ só tem pendência na base do AQ, que não faz parte desta folha.
-    assert.deepEqual((await payroll({ positionId: 'oficial_de_justica' })).memory.pendencies, []);
-    const [pending, ...rest] = (await payroll({ workplace: 'gabinete' })).memory.pendencies;
+    assert.deepEqual(parcelPendencies((await payroll({ positionId: 'oficial_de_justica' })).memory), []);
+    const [pending, ...rest] = parcelPendencies((await payroll({ workplace: 'gabinete' })).memory);
     assert.deepEqual(rest, []);
     assert.deepEqual(pending, {
         id: 'T-08', message: 'Parcela sem fundamento confirmado. Fecha com a tabela oficial.', subjects: ['Diferença de gabinete'], affectsNet: true,
     });
-    const both = (await payroll({ positionId: 'contador_judiciario', workplace: 'gabinete' })).memory.pendencies;
+    const both = parcelPendencies((await payroll({ positionId: 'contador_judiciario', workplace: 'gabinete' })).memory);
     assert.deepEqual(both.map(item => item.subjects), [['Outras parcelas da tabela', 'Diferença de gabinete']]);
     // Só em comissão contribui ao INSS: a dúvida sobre a SPPREV avisa, mas não muda o líquido.
-    const commission = (await payroll({ situation: 'so_comissao', positionId: 'assistente_judiciario', step: '1' })).memory.pendencies;
+    const commission = parcelPendencies((await payroll({ situation: 'so_comissao', positionId: 'assistente_judiciario', step: '1' })).memory);
     assert.deepEqual(commission.map(item => [item.id, item.affectsNet]), [['T-08', false]]);
     assert.throws(() => collectStateCivilPendencies(published.stateCivilPayroll!.rules, [], [], [{ id: 'T-99', subject: 'x', affectsNet: true }]), /T-99/);
 });

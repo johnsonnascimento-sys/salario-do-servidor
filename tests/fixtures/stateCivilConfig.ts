@@ -1,3 +1,6 @@
+import { mapEffectiveConfigToCourtConfig } from '../../src/services/config/mapEffectiveConfig';
+import { militaryEffectiveConfig } from './militaryConfig';
+
 /** Configuração efetiva do TJSP montada a partir das migrações, sem banco. */
 export function stateCivilEffectiveConfig(read: (path: string) => string) {
     const migration = ['20261227100000_register_tjsp_power_and_org', '20261227102000_tjsp_state_civil_payroll_rules']
@@ -5,4 +8,18 @@ export function stateCivilEffectiveConfig(read: (path: string) => string) {
     const power: Record<string, any> = Object.fromEntries([...migration.matchAll(/\('(\w+)', \$json\$([\s\S]*?)\$json\$::jsonb\)/g)]
         .map(([, key, json]) => [key, JSON.parse(json)]));
     return { ...power, org_slug: 'tjsp', org_name: 'Tribunal de Justiça do Estado de São Paulo', power_name: 'JUDICIARIO_SP' };
+}
+
+/** Tabelas nacionais usadas pela folha: INSS da migração e IRRF, dependente e teto do cadastro global. */
+export function stateCivilNationalConfig(read: (path: string) => string) {
+    const { dependent_deduction, ir_deduction, constitutional_ceiling_reference }: Record<string, any> = militaryEffectiveConfig(read);
+    const [, rgps] = read('supabase/migrations/20261124_commission_profiles.sql').match(/\$rgps\$([\s\S]*?)\$rgps\$/)!;
+    return { dependent_deduction, ir_deduction, constitutional_ceiling_reference, rgps_tables: JSON.parse(rgps) };
+}
+
+/** Configuração pronta para o motor; `patch` altera uma cópia. */
+export function stateCivilCourtConfig(read: (path: string) => string, patch: (config: any) => void = () => undefined) {
+    const config: any = structuredClone({ ...stateCivilNationalConfig(read), ...stateCivilEffectiveConfig(read) });
+    patch(config);
+    return mapEffectiveConfigToCourtConfig(config);
 }

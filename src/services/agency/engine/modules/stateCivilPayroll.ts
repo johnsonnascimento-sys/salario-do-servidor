@@ -1,8 +1,11 @@
-import type { StateCivilPayrollInput, StateCivilPayrollMemory, StateCivilPayrollRules } from '../../../../types/stateCivilPayroll';
+import type {
+    StateCivilDiscountId, StateCivilMonthlyBase, StateCivilPayrollInput, StateCivilPayrollMemory, StateCivilPayrollRules,
+} from '../../../../types/stateCivilPayroll';
 import { validCompetence } from '../../../config/monthlyRule';
 import type { ICalculationResult } from '../../types';
 import { centsToCurrency } from '../decimalPrecision';
 import type { IAgencyCalculationParams } from '../types';
+import { calculateStateCivilDiscounts } from './stateCivilDiscounts';
 import { calculateStateCivilFixedRemuneration } from './stateCivilFixedRemuneration';
 import { collectStateCivilPendencies } from './stateCivilPendencies';
 
@@ -26,7 +29,7 @@ function requireCompetence(rules: StateCivilPayrollRules, competence: string) {
     }
 }
 
-/** Folha mensal de servidor civil estadual: parcelas fixas com natureza, bases e pendências. */
+/** Folha mensal de servidor civil estadual: parcelas fixas, previdência, IAMSPE, IRRF e pendências. */
 export function calculateStateCivilPayroll(params: IAgencyCalculationParams): ICalculationResult {
     const config = params.agencyConfig;
     const { rules, positions } = config?.stateCivilPayroll ?? {};
@@ -39,7 +42,16 @@ export function calculateStateCivilPayroll(params: IAgencyCalculationParams): IC
     assertSupported(params, input);
 
     const { position, parcels, grossCents } = calculateStateCivilFixedRemuneration(input, rules, positions, config, competence);
+    const { totalCents, incomeTaxMemory, pendencies: discountPendencies, ...detail } =
+        calculateStateCivilDiscounts(params, config, rules, input, competence, parcels);
     const gross = centsToCurrency(grossCents);
+    const netBases: StateCivilMonthlyBase[] = [
+        ...(input.situation === 'so_comissao' ? [] : ['spprev' as const]),
+        ...(input.health?.contributes ? ['iamspe' as const] : []),
+        'irrf',
+    ];
+    const pendencies = collectStateCivilPendencies(rules, parcels, netBases, discountPendencies);
+    const amountOf = (id: StateCivilDiscountId) => detail.discounts.find(item => item.id === id)?.amount ?? 0;
 
     const memory: StateCivilPayrollMemory = {
         competence,
@@ -47,16 +59,23 @@ export function calculateStateCivilPayroll(params: IAgencyCalculationParams): IC
         position: { id: position.id, label: position.label, reference: position.reference, step: input.step, workplace: input.workplace },
         parcels,
         gross,
-        pendencies: collectStateCivilPendencies(rules, parcels,
-            input.situation === 'so_comissao' ? ['iamspe', 'irrf'] : ['spprev', 'iamspe', 'irrf']),
-        // Previdência, IAMSPE e IRRF ainda não entram: o líquido devolvido é o bruto.
-        definitive: false,
+        ...detail,
+        pendencies,
+        definitive: !pendencies.some(item => item.affectsNet),
     };
     return {
-        netSalary: gross,
+        netSalary: centsToCurrency(grossCents - totalCents),
         totalGross: gross,
-        totalDeductions: 0,
+        totalDeductions: centsToCurrency(totalCents),
         totalBenefits: 0,
-        breakdown: { vencimento: parcels.find(parcel => parcel.id === 'padrao')?.amount ?? 0, base: gross, stateCivilPayrollMemory: memory },
+        incomeTaxMemory: { mensal: incomeTaxMemory },
+        breakdown: {
+            vencimento: parcels.find(parcel => parcel.id === 'padrao')?.amount ?? 0,
+            base: gross,
+            pss: amountOf('spprev'),
+            inss: amountOf('inss'),
+            irrf: amountOf('irrf'),
+            stateCivilPayrollMemory: memory,
+        },
     };
 }

@@ -100,6 +100,9 @@ export function dec(value: DecimalInput): ExactDecimal {
     throw new RangeError(`Tipo inválido para aritmética decimal exata: ${typeof value}.`);
 }
 
+/** Valor comum para exibição; não use em conta. */
+export const decimalToNumber = ({ num, den }: ExactDecimal): number => Number(num) / Number(den);
+
 export function addDecimal(a: DecimalInput, b: DecimalInput): ExactDecimal {
     const x = dec(a);
     const y = dec(b);

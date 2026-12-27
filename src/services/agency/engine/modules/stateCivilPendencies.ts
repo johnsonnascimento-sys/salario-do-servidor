@@ -1,7 +1,7 @@
-import type { StateCivilBase, StateCivilParcel, StateCivilPayrollRules, StateCivilPendency } from '../../../../types/stateCivilPayroll';
+import type { StateCivilMonthlyBase, StateCivilParcel, StateCivilPayrollRules, StateCivilPendency } from '../../../../types/stateCivilPayroll';
 
 /** Bases da folha do mês. As de AQ, tempo de serviço, 13º, férias e teto só geram aviso quando são usadas. */
-const MONTHLY_BASES: StateCivilBase[] = ['spprev', 'iamspe', 'irrf'];
+const MONTHLY_BASES: StateCivilMonthlyBase[] = ['spprev', 'iamspe', 'irrf'];
 
 /** Pendência que não vem da incidência de uma parcela, como o arredondamento. */
 export interface StateCivilPendencySource {
@@ -17,7 +17,7 @@ export interface StateCivilPendencySource {
 export function collectStateCivilPendencies(
     rules: StateCivilPayrollRules,
     parcels: StateCivilParcel[],
-    netBases: StateCivilBase[],
+    netBases: StateCivilMonthlyBase[],
     others: StateCivilPendencySource[] = [],
 ): StateCivilPendency[] {
     const sources: StateCivilPendencySource[] = [

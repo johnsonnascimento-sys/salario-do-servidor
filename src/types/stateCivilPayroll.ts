@@ -37,6 +37,8 @@ export type StateCivilPositions = StateCivilVersioned<{ commission_source: strin
 export type StateCivilNature = 'permanente' | 'incorporada' | 'nao_incorporada' | 'indenizatoria';
 export type StateCivilBase =
     | 'qualification' | 'service_time' | 'sixth_part' | 'spprev' | 'iamspe' | 'irrf' | 'thirteenth' | 'vacation' | 'ceiling';
+/** Bases da folha do mês. As demais só valem em eventos e adicionais. */
+export type StateCivilMonthlyBase = Extract<StateCivilBase, 'spprev' | 'iamspe' | 'irrf'>;
 /**
  * `option_off`: fora por padrão, com opção de incluir. `average`: entra pela média do ano.
  * `undecided`: sem padrão; a pessoa decide. `pending`: fora da prévia, com aviso.
@@ -116,7 +118,24 @@ export interface StateCivilPayrollInput {
     workplace: StateCivilWorkplaceId;
     /** Grau (A a R) do cargo efetivo ou nível (1 ou 2) do cargo em comissão. */
     step: string;
+    /** Só para titular de cargo efetivo. Quem está só em comissão contribui ao INSS. */
+    pension?: StateCivilPensionInput;
+    health?: StateCivilHealthInput;
 }
+
+export interface StateCivilPensionInput {
+    /** Contribuição ao RPPS limitada ao teto do RGPS. Não há padrão: a pessoa informa. */
+    limitedToRgpsCeiling: boolean;
+    /** Opção de contribuir também sobre as parcelas `option_off`. */
+    includeOptionalParcels?: boolean;
+    /** Percentual da previdência complementar (7,5 = 7,5%), só para quem está limitado ao teto. */
+    complementaryPercent?: number;
+}
+
+/** Assistência médica. Idades completas na competência. */
+export type StateCivilHealthInput =
+    | { contributes: false }
+    | { contributes: true; age: number; beneficiaryAges?: number[]; aggregateAges?: number[] };
 
 /** Parcela do mês com a natureza e as bases em que entra, copiadas da configuração. */
 export interface StateCivilParcel {
@@ -142,13 +161,33 @@ export interface StateCivilPendency {
     affectsNet: boolean;
 }
 
+export type StateCivilDiscountId =
+    | 'spprev' | 'inss' | 'previdencia_complementar' | 'iamspe' | 'iamspe_beneficiarios' | 'iamspe_agregados' | 'irrf';
+
+/** Desconto do mês com a base usada e a conta. */
+export interface StateCivilDiscount {
+    id: StateCivilDiscountId;
+    label: string;
+    base: number;
+    /** Percentual único sobre a base; os descontos por faixa trazem `brackets` ou a memória do IRRF. */
+    percent?: number;
+    brackets?: { upTo: number | null; percent: number; base: number }[];
+    amount: number;
+    source: string;
+}
+
 export interface StateCivilPayrollMemory {
     competence: string;
     situation: StateCivilSituation;
     position: { id: string; label: string; reference: string; step: string; workplace: StateCivilWorkplaceId };
     parcels: StateCivilParcel[];
     gross: number;
+    /** Soma das parcelas de cada base, antes do teto do RGPS e das deduções do IRRF. */
+    bases: Record<StateCivilMonthlyBase, number>;
+    discounts: StateCivilDiscount[];
+    /** Deduções legais, na ordem em que foram somadas, e a que valeu no IRRF. */
+    incomeTaxDeductions: { previdencia: number; previdenciaComplementar: number; dependentes: number; metodo: 'legal' | 'simplificado' };
     pendencies: StateCivilPendency[];
-    /** Falso enquanto faltar desconto ou houver pendência que mude o líquido. */
+    /** Falso enquanto houver pendência que mude o líquido. */
     definitive: boolean;
 }
