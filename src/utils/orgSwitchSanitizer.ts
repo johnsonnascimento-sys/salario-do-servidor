@@ -1,4 +1,4 @@
-import type { CalculatorState, CourtConfig } from '../types';
+import { INITIAL_STATE, type CalculatorState, type CourtConfig } from '../types';
 import { isDangerPayEnabled, isHardshipPayEnabled } from '../services/agency/engine/modules/occupationalPayCalculations';
 import { isDailiesEnabled, normalizeAssistedAuthority, resolveOrgCapabilities } from '../services/config/orgCapabilities';
 
@@ -11,9 +11,21 @@ export function sanitizeStateForOrgSwitch(
   state: CalculatorState,
   nextConfig: CourtConfig
 ): OrgSwitchSanitizeResult {
+  if (nextConfig.stateCivilPayroll) {
+    // Cargo, previdência e verbas da folha civil estadual não têm equivalente nas outras: começa limpa.
+    const { nome, mesRef, anoRef, dependentes, observacoes } = state;
+    return {
+      nextState: { ...INITIAL_STATE, nome, mesRef, anoRef, dependentes, observacoes },
+      adjustments: ['Dados da folha anterior removidos: este órgão tem cargos, previdência e verbas próprios. Competência, dependentes e observações foram mantidos.'],
+    };
+  }
   const nextCaps = resolveOrgCapabilities(nextConfig);
   const adjustments: string[] = [];
   let nextState: CalculatorState = { ...state };
+  if (state.stateCivil) {
+    nextState = { ...nextState, stateCivil: undefined, stateCivilMemory: undefined };
+    adjustments.push('Cargo, previdência e IAMSPE da folha estadual removidos (não existem neste órgão).');
+  }
 
   const hasDailiesData =
     state.diariasQtd > 0 ||

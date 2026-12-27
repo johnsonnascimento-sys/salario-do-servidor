@@ -49,8 +49,8 @@ export default function Calculator() {
         courtConfig, loadingConfig, resultRows, dailiesResultRows, exportError,
         donationModalOpen, setDonationModalOpen, handleDonationComplete,
         initiateExportPDF, initiateExportExcel, navigate, pendingExportType,
-        addRubrica, removeRubrica, updateRubrica, setState, agencyName, activeHub,
-        configError, unavailableStatus, saveCurrentPayslip, savingPayslip, setFrozenMilitarySnapshot,
+        addRubrica, removeRubrica, updateRubrica, setState, agencyName, activeHub, savedNotice, dismissSavedNotice,
+        configError, unavailableStatus, saveCurrentPayslip, savingPayslip, restoreSavedView,
     } = useCalculator();
 
     const location = useLocation();
@@ -60,7 +60,7 @@ export default function Calculator() {
     const restoreSnapshot = navigationState?.restoreSnapshot;
     const preserveRestoredGlobals = Boolean(editPayslipId || restoreSnapshot?.calculatorState);
     const { formKey, restoreReady, restoreError, markCleared } = useCalculatorRestore({
-        editPayslipId, locationKey: location.key, startBlank, restoreSnapshot, setState, onFrozenMilitarySnapshot: setFrozenMilitarySnapshot,
+        editPayslipId, locationKey: location.key, startBlank, restoreSnapshot, setState, onSavedView: restoreSavedView,
     });
 
     const [saveFeedback, setSaveFeedback] = useState('');
@@ -178,7 +178,7 @@ export default function Calculator() {
     const handleClearCalculator = () => {
         if (!window.confirm('Limpar todos os dados preenchidos da calculadora?')) return;
         clearLegacyCalculatorStorage();
-        setState(hydrateCalculatorState(INITIAL_STATE));
+        restoreSavedView(null); setState(hydrateCalculatorState(INITIAL_STATE));
         setSaveFeedback('Os dados da calculadora foram limpos.');
         markCleared();
     };
@@ -238,8 +238,8 @@ export default function Calculator() {
     };
     const feedback = (
         <CalculatorFeedback
-            exportError={exportError} saveFeedback={saveFeedback} switchFeedback={switchFeedback}
-            onDismiss={() => { setSaveFeedback(''); dismissSwitchFeedback(); }}
+            exportError={exportError} saveFeedback={saveFeedback} switchFeedback={switchFeedback ?? savedNotice}
+            onDismiss={() => { setSaveFeedback(''); dismissSwitchFeedback(); dismissSavedNotice(); }}
         />
     );
     const donationModal = (

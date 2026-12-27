@@ -22,7 +22,7 @@ import { withMilitaryDefaults } from '../services/agency/adapters/militaryStateT
 import { INITIAL_STATE } from '../types';
 import { CalculatorNavigationState } from '../types/calculatorRestore';
 import { buildCalculatorSnapshot, hydrateCalculatorState, PERSISTED_CALCULATED_INPUT_KEYS } from '../utils/calculatorState';
-import type { SavedMilitarySnapshotView } from '../utils/militarySnapshot';
+import { isSavedStatePayrollActive, recalculatedNotice, savedStateCivilNotice, type SavedPayslipNotice, type SavedStatePayrollView } from '../utils/stateCivilSnapshot';
 import { clearLegacyCalculatorStorage } from '../utils/privateSessionStorage';
 
 export const useCalculator = () => {
@@ -42,7 +42,17 @@ export const useCalculator = () => {
     const [savingPayslip, setSavingPayslip] = useState(false);
     const [loggedUserName, setLoggedUserName] = useState('');
     const [exportError, setExportError] = useState<string | null>(null);
-    const [frozenMilitarySnapshot, setFrozenMilitarySnapshot] = useState<SavedMilitarySnapshotView | null>(null);
+    const [frozenSnapshot, setFrozenSnapshot] = useState<SavedStatePayrollView | null>(null);
+    const [savedNotice, setSavedNotice] = useState<SavedPayslipNotice | null>(null);
+
+    const restoreSavedView = useCallback((view: SavedStatePayrollView | null) => {
+        setFrozenSnapshot(view);
+        setSavedNotice(savedStateCivilNotice(view));
+    }, []);
+    const releaseSavedView = useCallback(() => {
+        setFrozenSnapshot(null);
+        setSavedNotice(recalculatedNotice);
+    }, []);
 
     const {
         state: formState,
@@ -57,14 +67,14 @@ export const useCalculator = () => {
     } = useCalculatorState();
 
     const update = useCallback((field: Parameters<typeof rawUpdate>[0], value: Parameters<typeof rawUpdate>[1]) => {
-        setFrozenMilitarySnapshot(null);
+        releaseSavedView();
         rawUpdate(field, value);
-    }, [rawUpdate]);
+    }, [rawUpdate, releaseSavedView]);
 
     const updateMany = useCallback((patch: Parameters<typeof rawUpdateMany>[0]) => {
-        setFrozenMilitarySnapshot(null);
+        releaseSavedView();
         rawUpdateMany(patch);
-    }, [rawUpdateMany]);
+    }, [rawUpdateMany, releaseSavedView]);
 
     const {
         agency,
@@ -97,15 +107,21 @@ export const useCalculator = () => {
         courtConfig,
         agency
     );
-    const isFrozenMilitary = Boolean(frozenMilitarySnapshot && state.military && courtConfig?.militaryPayroll);
-    const calculationStatus = isFrozenMilitary ? 'ready' : liveCalculationStatus;
-    const calculationError = isFrozenMilitary ? null : liveCalculationError;
-    const resultRows = isFrozenMilitary ? frozenMilitarySnapshot!.resultRows : liveResultRows;
-    const calculatedState = isFrozenMilitary
-        ? { ...liveCalculatedState, ...frozenMilitarySnapshot!.totals, militaryMemory: frozenMilitarySnapshot!.state.militaryMemory, incomeTaxMemory: frozenMilitarySnapshot!.state.incomeTaxMemory }
+    // Holerite estadual reaberto: valem as linhas, a memória e os totais salvos até a primeira mudança.
+    const savedView = isSavedStatePayrollActive(frozenSnapshot, state, courtConfig) ? frozenSnapshot : null;
+    const calculationStatus = savedView ? 'ready' : liveCalculationStatus;
+    const calculationError = savedView ? null : liveCalculationError;
+    const resultRows = savedView ? savedView.resultRows : liveResultRows;
+    const calculatedState = savedView
+        ? { ...liveCalculatedState, ...savedView.totals, militaryMemory: savedView.state.militaryMemory, stateCivilMemory: savedView.state.stateCivilMemory, incomeTaxMemory: savedView.state.incomeTaxMemory }
         : liveCalculatedState;
-    const resolvedState = isFrozenMilitary
-        ? { ...liveResolvedState, ...frozenMilitarySnapshot!.totals, militaryMemory: frozenMilitarySnapshot!.state.militaryMemory ?? liveResolvedState.militaryMemory, incomeTaxMemory: frozenMilitarySnapshot!.state.incomeTaxMemory ?? liveResolvedState.incomeTaxMemory }
+    const resolvedState = savedView
+        ? {
+            ...liveResolvedState, ...savedView.totals,
+            militaryMemory: savedView.state.militaryMemory ?? liveResolvedState.militaryMemory,
+            stateCivilMemory: savedView.state.stateCivilMemory ?? liveResolvedState.stateCivilMemory,
+            incomeTaxMemory: savedView.state.incomeTaxMemory ?? liveResolvedState.incomeTaxMemory,
+        }
         : liveResolvedState;
     const calculationReady = calculationStatus === 'ready' && !loadingAgency && !loadingConfig && !configError && !agencyError;
     const isCeilingEstimate = calculationReady && Boolean(calculatedState.abateTetoMemory?.substitutionEstimate);
@@ -220,6 +236,7 @@ export const useCalculator = () => {
                     total_bruto: calculatedState.totalBruto,
                     total_descontos: calculatedState.totalDescontos,
                 });
+                setSavedNotice(null);
                 return { success: true, id: updated.id, mode: 'updated' as const };
             }
 
@@ -237,6 +254,7 @@ export const useCalculator = () => {
                 total_bruto: calculatedState.totalBruto,
                 total_descontos: calculatedState.totalDescontos,
             });
+            setSavedNotice(null);
             return { success: true, id: created.id, mode: 'created' as const };
         } finally {
             setSavingPayslip(false);
@@ -284,6 +302,8 @@ export const useCalculator = () => {
         savingPayslip,
         isUserAuthenticated: Boolean(user),
         loggedUserName,
-        setFrozenMilitarySnapshot,
+        restoreSavedView,
+        savedNotice,
+        dismissSavedNotice: () => setSavedNotice(null),
     };
 };

@@ -3,8 +3,8 @@ import {
     formatCompetence,
     stateCivilCompetence,
     stateCivilCompetences,
-    stateCivilFixedRemunerationOf,
     stateCivilInputsOf,
+    stateCivilParcelsOf,
     type StateCivilChange,
 } from '../../services/agency/adapters/stateCivilStateToParams';
 import type { CalculatorState, CourtConfig } from '../../types';
@@ -125,7 +125,7 @@ export const StateCivilStepFields: React.FC<Props> = ({ step, courtConfig, state
         case STATE_CIVIL_STEP.basic:
             return <StateCivilBasicSection courtConfig={courtConfig} state={state} memory={memory} onChange={onChange} />;
         case STATE_CIVIL_STEP.specialCompensation: {
-            const retej = stateCivilFixedRemunerationOf(state, courtConfig)?.parcels.find(parcel => parcel.id === 'retej');
+            const retej = stateCivilParcelsOf(state, courtConfig, memory).find(parcel => parcel.id === 'retej');
             return (
                 <div className="space-y-4">
                     <StateCivilCard id="retej" title="RETEJ" source={retej?.source}

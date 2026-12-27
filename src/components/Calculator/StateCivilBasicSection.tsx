@@ -3,15 +3,15 @@ import {
     changeStateCivilPosition,
     changeStateCivilSituation,
     stateCivilCompetence,
-    stateCivilFixedRemunerationOf,
     stateCivilInputsOf,
+    stateCivilParcelsOf,
     stateCivilPositionOptions,
     stateCivilSteps,
     type StateCivilChange,
 } from '../../services/agency/adapters/stateCivilStateToParams';
 import type { CalculatorState, CourtConfig } from '../../types';
 import type { StateCivilPayrollMemory, StateCivilSituation, StateCivilWorkplaceId } from '../../types/stateCivilPayroll';
-import { centsToCurrency } from '../../services/agency/engine/decimalPrecision';
+import { centsToCurrency, roundHalfUpToCents, sumClosedCents } from '../../services/agency/engine/decimalPrecision';
 import { formatCurrency } from '../../utils/calculations';
 import { formatPercentValue, STATE_CIVIL_SITUATION_LABELS, STATE_CIVIL_WORKPLACE_LABELS, stateCivilStepName } from '../../utils/stateCivilPayslip';
 import { StateCivilAmountList, StateCivilCard, StateCivilPendencyNotes, stateCivilTextClass } from './StateCivilCard';
@@ -39,13 +39,14 @@ export const StateCivilBasicSection: React.FC<Props> = ({ courtConfig, state, me
     // O cargo escolhido continua na lista, para a busca não parecer que o trocou.
     const listed = position && !matches.includes(position) ? [position, ...matches] : matches;
     const steps = stateCivilSteps(courtConfig, competence, position?.reference);
-    const fixed = stateCivilFixedRemunerationOf(state, courtConfig);
+    const parcels = stateCivilParcelsOf(state, courtConfig, memory);
+    const total = centsToCurrency(sumClosedCents(parcels.map(parcel => roundHalfUpToCents(parcel.amount))));
     const stepName = stateCivilStepName(inputs.situation);
     const workplaces = (Object.keys(STATE_CIVIL_WORKPLACE_LABELS) as StateCivilWorkplaceId[]);
     const set = (patch: Partial<typeof inputs>) => onChange({ inputs: { ...inputs, ...patch }, removed: [] });
 
     return (
-        <StateCivilCard id="dados-principais" title="Dados principais" source={fixed?.parcels[0]?.source} help={
+        <StateCivilCard id="dados-principais" title="Dados principais" source={parcels[0]?.source} help={
             <>
                 <p>O cargo define a referência da tabela. O grau (A a R) ou o nível (1 ou 2) define o padrão de vencimento.</p>
                 <p>A Gratificação Judiciária e as outras parcelas são percentuais de um padrão de referência. Em gabinete, o que passa da tabela geral aparece em linha própria.</p>
@@ -114,20 +115,20 @@ export const StateCivilBasicSection: React.FC<Props> = ({ courtConfig, state, me
                 </label>
             </div>
 
-            {fixed ? (
+            {parcels.length > 0 ? (
                 <div aria-live="polite">
                     <StateCivilAmountList label="Parcelas da tabela" lines={[
-                        ...fixed.parcels.map(parcel => ({
+                        ...parcels.map(parcel => ({
                             label: parcel.label,
                             detail: parcel.percent !== undefined && parcel.percentBase !== undefined
                                 ? `${formatPercentValue(parcel.percent)} de ${formatCurrency(parcel.percentBase)}` : undefined,
                             value: formatCurrency(parcel.amount),
                         })),
-                        { label: 'Total da tabela', value: formatCurrency(centsToCurrency(fixed.grossCents)), emphasized: true },
+                        { label: 'Total da tabela', value: formatCurrency(total), emphasized: true },
                     ]} />
                 </div>
             ) : <p className={stateCivilTextClass}>Escolha o cargo para ver as parcelas da tabela.</p>}
-            <StateCivilPendencyNotes memory={memory} subjects={fixed?.parcels.map(parcel => parcel.label) ?? []} />
+            <StateCivilPendencyNotes memory={memory} subjects={parcels.map(parcel => parcel.label)} />
         </StateCivilCard>
     );
 };

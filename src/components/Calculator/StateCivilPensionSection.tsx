@@ -1,5 +1,5 @@
 import React from 'react';
-import { stateCivilCompetence, stateCivilFixedRemunerationOf, stateCivilInputsOf } from '../../services/agency/adapters/stateCivilStateToParams';
+import { stateCivilCompetence, stateCivilInputsOf, stateCivilParcelsOf } from '../../services/agency/adapters/stateCivilStateToParams';
 import { resolveMonth } from '../../services/config/monthlyRule';
 import type { CalculatorState, CourtConfig } from '../../types';
 import type { StateCivilDiscountId, StateCivilInputs, StateCivilPayrollMemory, StateCivilRates } from '../../types/stateCivilPayroll';
@@ -84,7 +84,7 @@ export const StateCivilPensionSection: React.FC<Props> = ({ courtConfig, state, 
     const complementary = resolveMonth(rules.complementary_pension.versions, competence);
     const health = resolveMonth(rules.health_contribution.versions, competence);
     const regimeNote = rules.pendencies.find(item => item.id === rules.complementary_pension.pending_id)?.message;
-    const optional = stateCivilFixedRemunerationOf(state, courtConfig)?.parcels.filter(parcel => parcel.bases.spprev === 'option_off') ?? [];
+    const optional = stateCivilParcelsOf(state, courtConfig, memory).filter(parcel => parcel.bases.spprev === 'option_off');
     const onlyCommission = inputs.situation === 'so_comissao';
 
     return (

@@ -175,6 +175,7 @@ export const buildCalculatorSnapshot = (state: CalculatorState, calculatedState:
     healthPlanMemory: calculatedState.healthPlanMemory,
     housingAllowanceMemory: calculatedState.housingAllowanceMemory,
     ...(calculatedState.militaryMemory && { militaryMemory: calculatedState.militaryMemory }),
+    ...(calculatedState.stateCivilMemory && { stateCivilMemory: calculatedState.stateCivilMemory }),
 });
 
 const cloneCalculatorSnapshot = (snapshot: unknown): Partial<CalculatorState> => {

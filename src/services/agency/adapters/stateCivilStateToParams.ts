@@ -1,7 +1,9 @@
 import type { CalculatorState, CourtConfig } from '../../../types';
 import type {
     StateCivilInputs,
+    StateCivilParcel,
     StateCivilPayrollInput,
+    StateCivilPayrollMemory,
     StateCivilPosition,
     StateCivilSituation,
 } from '../../../types/stateCivilPayroll';
@@ -150,7 +152,7 @@ function toEngineInput(inputs: StateCivilInputs): StateCivilPayrollInput {
 }
 
 /** Parcelas da tabela para o cargo escolhido, pelo próprio motor, antes de a pessoa responder o resto. */
-export function stateCivilFixedRemunerationOf(state: StateInputs & StateCompetence, config: CourtConfig): StateCivilFixedRemuneration | undefined {
+function stateCivilFixedRemunerationOf(state: StateInputs & StateCompetence, config: CourtConfig): StateCivilFixedRemuneration | undefined {
     const { rules, positions } = config.stateCivilPayroll!;
     const inputs = stateCivilInputsOf(state);
     const competence = stateCivilCompetence(state);
@@ -162,6 +164,13 @@ export function stateCivilFixedRemunerationOf(state: StateInputs & StateCompeten
         return undefined;
     }
 }
+
+/**
+ * Parcelas mostradas na tela: as da memória, quando o cálculo está pronto ou o holerite foi reaberto,
+ * e as da tabela enquanto faltam respostas.
+ */
+export const stateCivilParcelsOf = (state: StateInputs & StateCompetence, config: CourtConfig, memory: StateCivilPayrollMemory | undefined): StateCivilParcel[] =>
+    memory?.parcels ?? stateCivilFixedRemunerationOf(state, config)?.parcels ?? [];
 
 /** Converte o estado da folha civil estadual em parâmetros do motor. */
 export function mapStateCivilStateToParams(state: CalculatorState, orgSlug: string, config: CourtConfig): IAgencyCalculationParams {

@@ -88,3 +88,30 @@ export function buildStateCivilMemoryItems(memory: StateCivilPayrollMemory): Sta
 /** Aviso da configuração com as parcelas ou os descontos a que se refere. */
 export const stateCivilPendencyText = ({ message, subjects }: StateCivilPendency) =>
     `${message}${subjects.length > 0 ? ` (${subjects.join(', ')})` : ''}`;
+
+/** Memória com avisos e normas para os arquivos exportados. */
+export function stateCivilAuditRows(memory: StateCivilPayrollMemory | undefined): string[][] {
+    if (!memory) return [];
+    const items = buildStateCivilMemoryItems(memory);
+    return [
+        ['Competência', memory.competence.split('-').reverse().join('/')],
+        ['Líquido', memory.definitive ? 'Sem regra pendente que mude o valor.' : 'Não definitivo: há regra pendente que pode mudar o valor.'],
+        ...memory.pendencies.map(item => ['Aviso', stateCivilPendencyText(item)]),
+        ...items.map(({ label, text }) => [label, text]),
+        ...items.flatMap(({ label, source }) => source ? [[`Fonte: ${label}`, source]] : []),
+    ];
+}
+
+/** Cargo, lotação, previdência e situação do líquido para o cabeçalho do holerite exportado. */
+export function stateCivilHeaderFields(memory: StateCivilPayrollMemory, limitedToRgpsCeiling: boolean | undefined): [string, string][] {
+    const { position, situation, definitive } = memory;
+    const stepName = stateCivilStepName(situation);
+    return [
+        ['Situação', STATE_CIVIL_SITUATION_LABELS[situation]],
+        ['Cargo', position.label],
+        [`Referência e ${stepName}`, `${position.reference}, ${stepName} ${position.step}`],
+        ['Lotação', STATE_CIVIL_WORKPLACE_LABELS[position.workplace]],
+        ['Previdência', situation === 'so_comissao' ? 'INSS' : `SPPREV ${limitedToRgpsCeiling ? 'limitada ao teto do INSS' : 'sem limite no teto do INSS'}`],
+        ...(definitive ? [] : [['Líquido', 'Não definitivo (ver avisos na memória)'] as [string, string]]),
+    ];
+}
