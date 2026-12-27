@@ -153,6 +153,7 @@
     "scripts/test-pm-sp-entrega3.mjs",
     "tests/federalIncomeTaxBaseline.test.ts",
     "tests/pmSpValoresConfig.test.ts", "tests/pmSpProjecaoBr.test.ts",
-    "scripts/test-pm-sp-valores-config.mjs", "scripts/test-pm-sp-projecao-br.mjs"
+    "scripts/test-pm-sp-valores-config.mjs", "scripts/test-pm-sp-projecao-br.mjs",
+    "tests/pmSpReferencia.test.ts", "scripts/test-pm-sp-referencia.mjs"
   ]
 }
