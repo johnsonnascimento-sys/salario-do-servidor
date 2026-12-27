@@ -13,6 +13,6 @@ export const StateCivilEventResult: React.FC<{ event: StateCivilEventMemory; mem
             ...event.discounts.filter(item => item.amount > 0).map(item => ({ label: item.label, detail: stateCivilDiscountText(item), value: `− ${formatCurrency(item.amount)}` })),
             { label: `Líquido: ${event.creditLabel}`, value: formatCurrency(event.net), emphasized: true },
         ]} />
-        <StateCivilPendencyNotes memory={memory} subjects={[...new Set([event.label, event.creditLabel, ...event.discounts.map(item => item.label)])]} />
+        <StateCivilPendencyNotes memory={memory} subjects={[...new Set([event.label, event.creditLabel, ...event.composition.map(row => `${event.label}: ${row.label}`), ...event.discounts.map(item => item.label)])]} />
     </div>
 );

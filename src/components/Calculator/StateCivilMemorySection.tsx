@@ -41,8 +41,8 @@ export function stateCivilRowMemory(label: string, state: Pick<CalculatorState, 
     const discount = (event?.discounts ?? memory.discounts).find(item => item.label === label);
     if (!discount) return null;
     if (event && discount.id === 'irrf') {
-        const tax = state.incomeTaxMemory?.thirteenth;
-        return tax ? <IncomeTaxCalculationMemoryBlock memory={tax} totalLabel="Imposto retido (13º salário)" showHeaderSummary pensionLabel={pensionLabel(event.discounts)} /> : null;
+        const tax = event.id === 'terco_ferias' ? state.incomeTaxMemory?.vacation : state.incomeTaxMemory?.thirteenth;
+        return tax ? <IncomeTaxCalculationMemoryBlock memory={tax} totalLabel={`Imposto retido (${event.label})`} showHeaderSummary pensionLabel={pensionLabel(event.discounts)} /> : null;
     }
     if (discount.id === 'irrf' && state.incomeTaxMemory?.mensal) {
         return (

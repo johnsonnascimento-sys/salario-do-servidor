@@ -103,8 +103,11 @@ export const stateCivilServiceTimeText = ({ periods, sixthPart, admissionDate }:
 ].join('');
 
 /** Conta do desconto: por faixa, por percentual único ou só a base, quando a memória do IRRF traz o resto. */
-export function stateCivilDiscountText({ id, base, percent, brackets, amount }: StateCivilDiscount): string {
+export function stateCivilDiscountText({ id, base, percent, brackets, monthAmount, amount }: StateCivilDiscount): string {
     const steps = brackets?.map(item => `${formatCurrency(item.base)} × ${formatPercentValue(item.percent)}`).join(' + ');
+    if (steps && monthAmount !== undefined) {
+        return `Base do mês com o evento ${formatCurrency(base)}: ${steps}, menos ${formatCurrency(monthAmount)} já descontados no mês = ${formatCurrency(amount)}.`;
+    }
     if (steps) return `Base ${formatCurrency(base)}: ${steps} = ${formatCurrency(amount)}.`;
     if (id === 'antecipacao_13') return `Recebida ${formatCurrency(base)}. Abatida uma vez: ${formatCurrency(amount)}.`;
     if (percent !== undefined) return `${formatCurrency(base)} × ${formatPercentValue(percent)} = ${formatCurrency(amount)}.`;

@@ -149,6 +149,22 @@ test('13º: o salvo reabre com respostas, linhas e imposto próprios, e os arqui
     assert.doesNotMatch(memory, /undefined|NaN/);
 });
 
+test('terço e abono: o salvo reabre com as respostas, e os arquivos trazem a conta', async () => {
+    const { state, resultRows, saved } = await save({
+        ...OFICIAL, permanence: {}, vacation: { option: 'proporcional', entitledDays: 30, period: 2, days: 18, previousDays: 12, pension: true },
+    });
+    const view = reopen(saved);
+    assert.deepEqual(view.resultRows, resultRows);
+    assert.deepEqual(view.state.stateCivilMemory, JSON.parse(JSON.stringify(state.stateCivilMemory)));
+    assert.equal(view.state.stateCivil?.vacation?.previousDays, 12);
+    assert.ok(resultRows.some(row => row.label === 'Terço de férias' && row.type === 'C'));
+    assert.equal(sum(resultRows, 'C') - sum(resultRows, 'D'), cents(state.liquido));
+    const { workbook } = await files(view.state, saved.result_rows, null, 'TJSP');
+    const memory = workbook.Sheets['Memória da folha'].map((cells: any[]) => cells.join(' | ')).join('\n').replace(/\u00a0/g, ' ');
+    for (const text of ['× 18 ÷ 30 dias ÷ 3', 'proporcional ao 2º período', 'já descontados no mês', '100% de R$']) assert.ok(memory.includes(text), text);
+    assert.doesNotMatch(memory, /undefined|NaN/);
+});
+
 test('o congelamento vale só para a folha que gerou o holerite', async () => {
     const { saved } = await save(OFICIAL);
     const view = reopen(saved);

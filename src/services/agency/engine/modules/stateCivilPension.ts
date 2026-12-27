@@ -1,5 +1,6 @@
 import type { CourtConfig } from '../../../../types';
 import type { StateCivilDiscount, StateCivilPayrollInput, StateCivilPayrollRules } from '../../../../types/stateCivilPayroll';
+import { resolveMonth } from '../../../config/monthlyRule';
 import {
     addDecimal, centsToCurrency, dec, decimalToNumber, mulDecimal, roundHalfUpToCents, type DecimalInput, type ExactDecimal,
 } from '../decimalPrecision';
@@ -7,6 +8,10 @@ import { closeStateCivilCents, percentOfCents } from './stateCivilParcels';
 import { requireRule } from './stateRuleVersions';
 
 export type RgpsTable = NonNullable<CourtConfig['rgps']>['versions'][number];
+
+/** Tabela do INSS da competência. */
+export const resolveRgpsTable = (config: CourtConfig, competence: string): RgpsTable | undefined => resolveMonth(config.rgps?.versions.map(version => (
+    { ...version, valid_from: version.validFrom, valid_to: version.validTo ?? null })), competence);
 
 export interface StateCivilPensionContext {
     rules: StateCivilPayrollRules;

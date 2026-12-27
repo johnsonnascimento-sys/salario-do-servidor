@@ -57,3 +57,41 @@ test('13º pela tela: perguntas, acerto, antecipação recebida, Personalizar e 
         assert.equal(stateCivilInputsOf(latest.effectiveState).thirteenth, undefined);
     });
 });
+
+test('terço e abono pela tela: opção, períodos, Personalizar, cargo com restrição e troca de situação', async () => {
+    await mount(async ({ content, goTo, change, button, check, sidebar }) => {
+        await act(async () => patch({ stateCivil: ESCREVENTE }));
+        await goTo(STATE_CIVIL_STEP.pension);
+        const card = (id: string) => textOf(content().findByProps({ id }));
+        await check('Recebo abono de permanência', true);
+        assert.match(card('abono-permanencia'), /100% de/);
+        assert.match(card('abono-permanencia'), money('849,85'));
+        await goTo(STATE_CIVIL_STEP.credits);
+        await change('Terço nesta folha', 'integral');
+        assert.match(card('ferias'), /a quantos dias de férias você tem direito/);
+        assert.match(sidebar(), /Falta 1 resposta/);
+        await change('Dias de férias no exercício', '30');
+        assert.match(card('ferias'), money('2.260,85'));
+        await change('Terço nesta folha', 'proporcional');
+        await change('Período desta folha', '2');
+        await change('Dias deste período', '18');
+        await change('Dias já gozados nos anteriores', '12');
+        assert.match(card('ferias'), money('1.356,51'));
+        assert.match(card('ferias'), /2º período/);
+        await act(async () => button('Personalizar cálculo')!.props.onClick());
+        await check('Abono de permanência', true);
+        await act(async () => button('Aplicar ajustes')!.props.onClick());
+        assert.equal(stateCivilInputsOf(latest.effectiveState).vacation!.included!.abono_permanencia, true);
+        assert.match(card('ferias'), money('1.526,48'));
+        await goTo(STATE_CIVIL_STEP.result);
+        assert.match(textOf(content()), /IAMSPE \(férias\)/);
+        assert.doesNotMatch(textOf(content()), /undefined|NaN/);
+
+        await goTo(STATE_CIVIL_STEP.basic);
+        await act(async () => patch({ stateCivil: { ...stateCivilInputsOf(latest.effectiveState), positionId: 'agente_operacional_judiciario' } }));
+        await goTo(STATE_CIVIL_STEP.pension);
+        assert.match(card('abono-permanencia'), /vedado para este cargo/);
+        await check('Meu direito vem de regra de aposentadoria anterior', true);
+        assert.equal(latest.calculationStatus, 'ready');
+    });
+});

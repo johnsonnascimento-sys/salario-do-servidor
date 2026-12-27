@@ -13,6 +13,7 @@ import {
     stateCivilTextClass,
     type StateCivilSectionProps as Props,
 } from './StateCivilCard';
+import { StateCivilPermanenceSection } from './StateCivilPermanenceSection';
 import { styles } from './styles';
 
 interface DiscountSummaryProps { memory?: StateCivilPayrollMemory; ids: StateCivilDiscountId[]; label: string }
@@ -155,6 +156,7 @@ export const StateCivilPensionSection: React.FC<Props> = ({ courtConfig, state, 
                     <DiscountSummary memory={memory} ids={['iamspe', 'iamspe_beneficiarios', 'iamspe_agregados']} label="Descontos do IAMSPE" />
                 )}
             </StateCivilCard>
+            {!onlyCommission && <StateCivilPermanenceSection courtConfig={courtConfig} state={state} memory={memory} onChange={onChange} />}
         </div>
     );
 };

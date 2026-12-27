@@ -1,7 +1,7 @@
 /** Eventos da folha civil estadual: pagos à parte do mês, com linhas, bases, descontos e imposto próprios. */
 import type { StateCivilDiscount, StateCivilMonthlyBase } from './stateCivilPayroll';
 
-export type StateCivilEventId = 'decimo_terceiro';
+export type StateCivilEventId = 'decimo_terceiro' | 'terco_ferias';
 
 /** Escolhas de "Personalizar". Ausentes, vale o padrão da configuração. */
 export interface StateCivilEventOptions {
@@ -40,6 +40,26 @@ export interface StateCivilThirteenthInput extends StateCivilEventOptions {
     averages?: Record<string, StateCivilAverageInput>;
     /** Troca o padrão da SP-PREVCOM sobre o 13º. */
     complementaryPension?: boolean;
+}
+
+/**
+ * Terço de férias. `integral` paga o terço de todos os dias de direito no primeiro período; `proporcional`, só o dos dias
+ * deste período. Dias de direito e, no proporcional, período e dias não têm padrão: sem resposta, o cálculo é recusado.
+ */
+export interface StateCivilVacationInput extends StateCivilEventOptions {
+    option: 'integral' | 'proporcional';
+    /** Dias de férias do exercício: inteiros ou reduzidos por ausências. */
+    entitledDays?: number;
+    /** Ordem deste período no exercício. */
+    period?: number;
+    /** Dias deste período. */
+    days?: number;
+    /** Dias já gozados nos períodos anteriores do mesmo exercício. */
+    previousDays?: number;
+    /** Início das férias (AAAA-MM-DD). Ausente, vale o mês da folha. */
+    startDate?: string;
+    /** Desconta a previdência do cargo efetivo sobre o terço. */
+    pension?: boolean;
 }
 
 export interface StateCivilEventRow {
@@ -81,6 +101,20 @@ export interface StateCivilThirteenthDetail {
     advanceReceived?: number;
 }
 
+export interface StateCivilVacationDetail {
+    option: StateCivilVacationInput['option'];
+    /** Mês da tabela usada. */
+    referenceCompetence: string;
+    /** Soma das parcelas marcadas, por mês. */
+    monthlyBase: number;
+    entitledDays: number;
+    /** Dias pagos nesta folha. */
+    paidDays: number;
+    period: number;
+    monthDays: number;
+    thirdDivisor: number;
+}
+
 /** Evento calculado. O mês não muda quando ele entra; o líquido da folha soma os dois. */
 export interface StateCivilEventMemory {
     id: StateCivilEventId;
@@ -97,4 +131,5 @@ export interface StateCivilEventMemory {
     net: number;
     source: string;
     thirteenth?: StateCivilThirteenthDetail;
+    vacation?: StateCivilVacationDetail;
 }

@@ -23,3 +23,7 @@ A contribuição progressiva conta cada faixa a partir do limite inferior public
 ## Regras administrativas previdenciárias
 
 No serviço administrativo, configurações previdenciárias publicadas exigem versionamento, preservando conteúdo das regras anteriores. Regra aberta só pode ser encerrada na fronteira mensal da nova vigência com sucessora explícita. Não permitir versão futura ou originada de registro encerrado. Catálogo e histórico são governados em `power_config`; o editor de órgão não pode criar, remover ou reescrever esses arrays locais. Estas validações do serviço não substituem restrições de acesso do banco.
+
+## Folha civil estadual
+
+SPPREV, INSS, SP-PREVCOM e abono de permanência do TJSP seguem regra própria, em [Remuneração de servidor civil estadual](REMUNERACAO_CIVIL_ESTADUAL.md#abono-de-permanência).

@@ -1,6 +1,6 @@
 /** Folha de servidor civil estadual: `power_config.state_civil_positions` e `state_civil_payroll_rules`. */
 import type { CalendarDaySelection } from './rubrics';
-import type { StateCivilEventMemory, StateCivilThirteenthInput } from './stateCivilEvents';
+import type { StateCivilEventMemory, StateCivilThirteenthInput, StateCivilVacationInput } from './stateCivilEvents';
 
 /** Versão declarativa (AAAA-MM-DD) com fonte; `valid_to` nulo indica regra em vigor. */
 export type StateCivilVersion<T = object> = { valid_from: string; valid_to: string | null; source: string } & T;
@@ -97,9 +97,13 @@ export interface StateCivilPayrollRules {
     thirteenth: StateCivilVersioned<{ advance_percent: number; min_days_per_month: number }> & {
         complementary_pension?: StateCivilDefault<boolean>;
     };
-    vacation: StateCivilVersioned<{ third_divisor: number; max_periods: number; min_period_days: number }>;
+    vacation: StateCivilVersioned<{
+        third_divisor: number; max_periods: number; min_period_days: number;
+        /** Ausentes no cadastro anterior ao terço: o evento é recusado. */
+        month_day_divisor?: number; entitlement_days?: number; reduced_entitlement_days?: number;
+    }>;
     substitution: StateCivilVersioned<{ month_day_divisor: number }>;
-    permanence_allowance: StateCivilVersioned<{ restricted_position_ids: string[] }>;
+    permanence_allowance: StateCivilVersioned<{ restricted_position_ids: string[]; contribution_percent?: number }>;
     leave_cash: StateCivilVersioned<{ month_day_divisor: number }> & { pending_id: string };
     warrant_reimbursement: StateCivilVersioned<{
         displacement_units: number; no_displacement_units: number; officer_share: number;
@@ -205,7 +209,19 @@ export interface StateCivilPayrollInput {
     /** Décimos já incorporados, em reais por mês. */
     incorporatedAmount?: number;
     substitutions?: StateCivilSubstitutionInput[];
+    permanence?: StateCivilPermanenceInput;
     thirteenth?: StateCivilThirteenthInput;
+    vacation?: StateCivilVacationInput;
+}
+
+/** Abono de permanência já concedido. O motor não decide o direito. */
+export interface StateCivilPermanenceInput {
+    /** Percentual da contribuição, quando difere do cadastrado. */
+    percent?: number;
+    /** Valor do contracheque. Prevalece sobre o percentual. */
+    informedAmount?: number;
+    /** Direito por regra de aposentadoria anterior à atual, para os cargos com restrição. */
+    earlierRetirementRule?: boolean;
 }
 
 export interface StateCivilPensionInput {
@@ -251,8 +267,12 @@ export interface StateCivilInputs {
     hazardPay?: StateCivilHazardInput;
     incorporatedAmount?: number | null;
     substitutions?: StateCivilSubstitutionInput[];
+    /** Ausente para quem não recebe o abono. */
+    permanence?: StateCivilPermanenceInput;
     /** Ausente quando o 13º não entra nesta folha. */
     thirteenth?: StateCivilThirteenthInput;
+    /** Ausente quando o terço de férias não entra nesta folha. */
+    vacation?: StateCivilVacationInput;
 }
 
 /** Parcela do mês com a natureza e as bases em que entra, copiadas da configuração. */
@@ -273,7 +293,7 @@ export interface StateCivilParcel {
     /** Conta por mês da substituição. */
     segments?: StateCivilSubstitutionSegment[];
     /** Etapa que gerou a parcela; ausente nas parcelas da tabela do cargo. */
-    origin?: 'gratificacao' | 'incorporada' | 'qualificacao' | 'tempo_servico' | 'substituicao';
+    origin?: 'gratificacao' | 'incorporada' | 'qualificacao' | 'tempo_servico' | 'substituicao' | 'abono';
     /** Vazia quando o valor foi informado pela pessoa. */
     source: string;
 }
@@ -300,6 +320,8 @@ export interface StateCivilDiscount {
     /** Percentual único sobre a base; os descontos por faixa trazem `brackets` ou a memória do IRRF. */
     percent?: number;
     brackets?: { upTo: number | null; percent: number; base: number }[];
+    /** Parte já descontada no mês, quando a base do evento soma com a dele. */
+    monthAmount?: number;
     amount: number;
     source: string;
 }

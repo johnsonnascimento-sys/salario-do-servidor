@@ -134,6 +134,16 @@ function validateRules(value: JsonObject) {
   const complementary = (value.thirteenth as JsonObject).complementary_pension;
   ensure(complementary === undefined || (isObject(complementary) && typeof complementary.default === 'boolean' && isText(complementary.pending_id)),
     'thirteenth.complementary_pension: informe o padrão e a pendência.');
+  const optionalPositive = (version: JsonObject, field: string) => version[field] === undefined || Number(version[field]) > 0;
+  for (const version of (value.vacation as JsonObject).versions as JsonObject[]) {
+    ensure(['third_divisor', 'max_periods', 'min_period_days'].every(field => Number(version[field]) > 0)
+      && ['month_day_divisor', 'entitlement_days', 'reduced_entitlement_days'].every(field => optionalPositive(version, field)),
+      'vacation: divisores, períodos e dias devem ser maiores que zero.');
+  }
+  for (const version of (value.permanence_allowance as JsonObject).versions as JsonObject[]) {
+    ensure(Array.isArray(version.restricted_position_ids) && optionalPositive(version, 'contribution_percent') && Number(version.contribution_percent ?? 0) <= 100,
+      'permanence_allowance: informe os cargos com restrição e um percentual de até 100.');
+  }
   for (const version of (value.pension as JsonObject).versions as JsonObject[]) {
     ensure(isList(version.brackets), 'pension: informe as faixas.');
     let previous = 0;

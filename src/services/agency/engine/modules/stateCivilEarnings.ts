@@ -6,6 +6,7 @@ import type {
 import { calculateStateCivilTableRemuneration, stateCivilExercise, stateCivilOwnWorkplace } from './stateCivilCommission';
 import { calculateStateCivilGratifications, hasFixedAmountInTable } from './stateCivilGratifications';
 import type { StateCivilAddonBase, StateCivilPendencySource } from './stateCivilPendencies';
+import { calculateStateCivilPermanence } from './stateCivilPermanence';
 import { calculateStateCivilQualification } from './stateCivilQualification';
 import { calculateStateCivilServiceTime } from './stateCivilServiceTime';
 import { calculateStateCivilSubstitution } from './stateCivilSubstitution';
@@ -21,7 +22,7 @@ export interface StateCivilEarnings extends Pick<StateCivilPayrollMemory, 'quali
     notices: StateCivilPendency[];
 }
 
-/** Créditos do mês, na ordem da conta: tabela, gratificações, substituição, AQ, quinquênios e sexta-parte. Nada volta para um passo anterior. */
+/** Créditos do mês, na ordem da conta: tabela, gratificações, substituição, AQ, quinquênios, sexta-parte e abono. Nada volta para um passo anterior. */
 export function calculateStateCivilEarnings(
     input: StateCivilPayrollInput, rules: StateCivilPayrollRules, positions: StateCivilPositions, config: CourtConfig, competence: string,
 ): StateCivilEarnings {
@@ -45,11 +46,13 @@ export function calculateStateCivilEarnings(
     });
     const qualified = qualification ? [...qualification.parcels, ...qualification.additions] : monthly;
     const serviceTime = calculateStateCivilServiceTime(input, rules, competence, qualified);
+    const earned = serviceTime ? [...serviceTime.parcels, ...serviceTime.additions] : qualified;
+    const permanence = calculateStateCivilPermanence(input, rules, config, competence, earned);
     const paysTime = Boolean(serviceTime?.additions.length);
     return {
         position,
         commissionPosition: commission?.position,
-        parcels: serviceTime ? [...serviceTime.parcels, ...serviceTime.additions] : qualified,
+        parcels: [...earned, ...permanence.parcels],
         qualification: qualification?.memory,
         serviceTime: serviceTime?.memory,
         addonBases: [
@@ -58,6 +61,6 @@ export function calculateStateCivilEarnings(
             ...(paysTime && serviceTime!.memory.sixthPart ? ['sixth_part' as const] : []),
         ],
         pendencies: [...extra.pendencies, ...substitution.pendencies, ...(qualification?.pendencies ?? []), ...(serviceTime?.pendencies ?? [])],
-        notices: [...table.notices, ...substitution.notices, ...(serviceTime?.notices ?? [])],
+        notices: [...table.notices, ...substitution.notices, ...(serviceTime?.notices ?? []), ...permanence.notices],
     };
 }
