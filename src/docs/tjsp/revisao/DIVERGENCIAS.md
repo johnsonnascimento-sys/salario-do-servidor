@@ -2,6 +2,8 @@
 
 Subfase 11c da revisão independente ([plano](../../PLANO_TJSP_2026-12-26.md), seção 9.12). Data: 27/12/2026. O motor não foi alterado.
 
+> As seções 1 a 9 guardam os valores da 11c. A situação depois da 11d está na [seção 10](#10-depois-da-11d).
+
 ## 1. Resultado
 
 - **177 dos 179 cenários foram comparados.** Os outros dois (P07 e P08) são de aposentados, que o motor não calcula.
@@ -320,7 +322,7 @@ Conferida em 27/12/2026, só com `SELECT`. A referência é um banco limpo monta
 | Abate-teto | `abate_teto_activation` idêntico ao do repositório: desligado |
 | Tabelas nacionais de 2026 (IRRF, dependente, INSS e teto) | Mesmos valores usados nos testes. Com os de produção, `motor.json` sai idêntico |
 
-O erro da V-08 também está em produção, porque vem da migration.
+O erro da V-08 também está em produção, porque vem da migration. A 11d a corrigiu em 27/12/2026, com a migration `20261229100000_tjsp_revisao_corrections.sql`, autorizada pelo usuário.
 
 ## 8. Perguntas
 
@@ -348,3 +350,96 @@ Nenhuma trava a 11d: sem resposta, vale a recomendação. Os valores são do lí
 4. V-15: critério único do grau inicial.
 5. Códigos de pendência e avisos para V-01, V-05, V-09, V-10 e L-13.
 6. Corrigir `REGRAS.md` e a matriz.
+
+## 10. Depois da 11d
+
+O motor foi corrigido e comparado de novo. `cenarios.json`, `resultados.json` e as leituras de partida de `recalculo.py` não mudaram.
+
+| Conferência | 11c | 11d |
+| --- | ---: | ---: |
+| Cenários comparados | 177 | 177 |
+| Iguais à partida do recálculo | 101 | 118 |
+| Iguais com as leituras de lacuna do motor | 112 | 128 |
+| Iguais com todas as causas | 177 | 177 |
+| Iguais entre os 50 sem lacuna de base | 42 | 46 |
+| Avulsos iguais com todas as causas | 9 de 9 | 10 de 10 |
+
+As quatro diferenças que restam entre os 50 são da V-18 (N02 e T16) e da V-21 (M01 e M02).
+
+### Situação de cada causa
+
+| Causa | Situação | O que mudou |
+| --- | --- | --- |
+| V-01 | Mantida, com aviso (T-25) | Opção de incluir o abono sobre a SPPREV do 13º. Marcada, o T15 dá 34.355,59, igual ao recálculo |
+| V-02 | **Corrigida** na designação | A tela pergunta o tipo. Na eventual e sem resposta, a diferença fica fora dos adicionais, com aviso. Avulso Z10: 7.536,54, com efeito de −264,74 |
+| V-03 | Mantida, com aviso (T-13) | A antecipação avisa que inclui parcela não incorporada. Dá para retirar |
+| V-04 | Mantida, com aviso (T-11) | D04 e E03 com o mesmo líquido |
+| V-05 | Mantida, com aviso (T-11) | C05 com o mesmo líquido |
+| V-06 | **Corrigida** | Campo para a representação incorporada, com reflexos |
+| V-07 | Mantida (T-29) | A ajuda do cartão já avisa |
+| V-08 | **Corrigida** | Auxiliar e Oficial de Gabinete exigem ensino médio |
+| V-09 | **Corrigida**, com aviso (T-23) | A tela pergunta se o ingresso foi antes da exigência, em vigor desde 18/09/2018 |
+| V-10 | Mantida, com aviso (T-28) | O aviso sai para quem entrou no ano |
+| V-11 | Mantida (T-08) | Nada |
+| V-12 | **Corrigida** | Os décimos abatem do salário base da diferença. A parte de GJ, informada à parte, não abate |
+| V-13 | **Corrigida** | GDAC, Pesquisador e Estenotipista só entram na SPPREV por opção |
+| V-14 | Mantida (T-02 e T-08) | A mesma conta. Aparece também no Q06 e no Z02, que passaram a ter AQ de graduação |
+| V-15 | Mantida (T-01), com critério único | A substituição segue o critério da nomeação, o que muda o Q14. Aparece também no Q06 e no Z03, que passaram a ter AQ de graduação |
+| V-16 | **Corrigida** | Campo para o valor do contracheque. Em branco, vale 100% do 1-A, com aviso |
+| V-17 | **Corrigida** | A diferença compara o salário base em separado, com piso zero |
+| V-18 | Mantida (T-22) | Nada |
+| V-19 | Mantida (T-09 e T-18) | Nada |
+| V-20 | **Corrigida** | A insalubridade entra na SPPREV por opção |
+| V-21 | Mantida, com aviso | Fora do líquido. O quadro das diligências diz o que não entra na conta |
+
+`divergencias.py` deixou de imitar as causas corrigidas. A V-02 continua nele só para a substituição eventual.
+
+### Líquido antes e depois
+
+Todos os outros cenários ficaram com o mesmo líquido, centavo a centavo.
+
+| Cenário | 11c | 11d | Mudança | Causa |
+| --- | ---: | ---: | ---: | --- |
+| B06 | 8.032,33 | 8.221,50 | +189,17 | V-17 |
+| C02 | 9.903,32 | 9.605,40 | −297,92 | V-12 |
+| C03 | 9.881,80 | 9.603,28 | −278,52 | V-12 |
+| C04 | 9.209,35 | 9.224,87 | +15,52 | V-17 |
+| D01 | 8.888,84 | 9.615,54 | +726,70 | V-02 |
+| D02 | 7.980,47 | 8.343,82 | +363,35 | V-02 |
+| D03 | 5.854,45 | 5.877,21 | +22,76 | V-02 |
+| D05 | 15.820,29 | 18.829,81 | +3.009,52 | V-02 |
+| D06 | 11.093,81 | 11.643,70 | +549,89 | V-02 |
+| D07 | 8.618,49 | 10.464,57 | +1.846,08 | V-02 |
+| G01 | 4.815,50 | 4.946,36 | +130,86 | V-13 |
+| G02 | 5.114,02 | 5.255,36 | +141,34 | V-13 |
+| G03 | 6.677,83 | 6.810,82 | +132,99 | V-13 |
+| G04 | 9.266,48 | 9.558,74 | +292,26 | V-13 |
+| G05 | 9.293,48 | 9.087,82 | −205,66 | V-16 |
+| G06 | 7.736,74 | 8.605,37 | +868,63 | V-06 |
+| G08 | 4.217,85 | 4.190,36 | −27,49 | V-20 |
+| Q06 | 9.889,33 | 10.524,85 | +635,52 | V-09 |
+| Q14 | 7.039,27 | 7.126,05 | +86,78 | V-02 e V-15 |
+| T04 | 9.304,90 | 9.395,75 | +90,85 | V-02 |
+| T11 | 7.254,94 | 7.516,66 | +261,72 | V-13 |
+| Z02 | 5.661,97 | 6.007,67 | +345,70 | V-08 |
+| Z03 | 9.652,96 | 10.296,75 | +643,79 | V-08 |
+| Z04 | 9.109,11 | 9.605,40 | +496,29 | V-02 e V-12 |
+| Z05 | 11.145,82 | 11.510,03 | +364,21 | V-02 |
+| Z06 | 9.520,58 | 9.640,00 | +119,42 | V-13 |
+
+### Códigos das leituras sem pendência
+
+As que mudam o líquido ganharam código em [PENDENCIAS_HOMOLOGACAO.md](../PENDENCIAS_HOMOLOGACAO.md): L-04.oj (T-23), L-04.semlinha (T-24), L-09.abono13 (T-25), L-12.terco (T-26), L-13 (T-27), L-14.antecipacao_avos (T-28), L-18.saude (T-29), L-18.creche (T-30) e D-01 (T-31). L-16.cota e L-19 só mudam as diligências, fora do líquido.
+
+### Dados novos na tradução
+
+- `designated`: verdadeiro nos cenários de substituição, que são designação (011.002). No avulso Z10, falso.
+- `joinedBeforeRequirement`, `incorporatedRepresentation` e `representationAmount`: ingresso do Oficial antes da exigência, representação incorporada e valor da representação.
+- `thirteenth.startDate` na antecipação de quem entrou no ano (T10): só gera o aviso.
+- Em `variantes`: o abono sobre a SPPREV do 13º (T07 e T15) e a opção pelas parcelas não incorporáveis na SP-PREVCOM (P03).
+
+### SP-PREVCOM sobre parcelas não incorporáveis
+
+A seção 6 pedia avaliar um campo. **Não foi criado campo novo:** a opção “contribuir também sobre”, que já existia, leva as parcelas à SPPREV, até o teto, e à SP-PREVCOM, no que passar. No P03, com ela, o motor dá 14.731,95, o valor do recálculo para a opção expressa. A tela passou a dizer isso.
+
+Fica **não calculado** o caso de quem fez a opção só na SP-PREVCOM e tem parcelas permanentes abaixo do teto. Faltam o regulamento do plano e um contracheque que mostrem a base da SPPREV.

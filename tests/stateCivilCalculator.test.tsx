@@ -245,7 +245,7 @@ test('efetivo em comissão: dois cargos, diferença em rubrica própria, opçõe
         assert.equal(field('Classe em comissão').findAllByType('option').length, classCount() + 1);
         await change('Classe em comissão', 'assistente_judiciario');
         assert.equal(latest.calculationStatus, 'ready');
-        assert.equal(latest.effectiveState.liquido, 8817.52);
+        assert.equal(latest.effectiveState.liquido, 8832.3);
         const text = textOf(content().findByProps({ id: 'cargo-em-comissao' }));
         assert.match(text, /Diferença do cargo em comissão.*Total da classe.*12\.092,10.*menos cargo efetivo.*6\.782,54/);
         assert.match(text, /A divisão entre as parcelas é estimada/);

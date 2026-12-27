@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compara motor.json com o recálculo independente (subfase 11c).
+"""Compara motor.json com o recálculo independente (subfases 11c e 11d).
 
 Rode antes comparar.mjs. Este arquivo importa recalculo.py e passa a ele a combinação de leituras do motor; não altera
 a PARTIDA nem resultados.json. Tolerância de 1 centavo por rubrica, base e total.
@@ -12,6 +12,9 @@ a PARTIDA nem resultados.json. Tolerância de 1 centavo por rubrica, base e tota
 Cada causa é uma leitura de lacuna, um ajuste no recálculo ou os dois. O ajuste NÃO corrige o script: imita o motor,
 para provar que a causa explica a diferença inteira. Se todas as causas juntas reproduzem o motor em todos os
 cenários, nada ficou sem explicação.
+
+A lista tem só as causas que continuam no motor. As que a 11d corrigiu saíram dela; a imitação de cada uma está no
+histórico deste arquivo, na 11c.
 """
 
 import copy
@@ -28,12 +31,11 @@ import recalculo as R  # noqa: E402
 
 TOL = Decimal("0.01")
 ZERO = Decimal(0)
-P_NAO_INCORPORADAS = ("gdac", "pesquisador", "estenotipista")
 DA_COMISSAO = ("Diferença de cargo em comissão", "Diferença de substituição", "GJ não incorporada",
                "Adicional da tabela (diferença da comissão)")
 
 # ajustes que pedem a diferença da comissão ou da substituição em uma só parcela, como no motor
-DIFERENCA_UNICA = {"substituicao", "retej", "gj_menor", "aq_grau", "gabinete", "decimos", "padrao_maior"}
+DIFERENCA_UNICA = {"substituicao", "retej", "gj_menor", "aq_grau", "gabinete"}
 
 # ---------------------------------------------------------------------------
 # Causas, da de maior efeito no líquido para a menor (V-21 é de fora da folha): (código, resumo, leituras diferentes da partida, ajustes)
@@ -41,25 +43,17 @@ DIFERENCA_UNICA = {"substituicao", "retej", "gj_menor", "aq_grau", "gabinete", "
 
 CAUSAS = [
     ("V-01", "Sem abono sobre a contribuição do 13º", {"L-09.abono13": "b"}, set()),
-    ("V-02", "Diferença de substituição fora dos quinquênios e da sexta-parte", {}, {"substituicao"}),
+    ("V-02", "Substituição eventual fora dos quinquênios e da sexta-parte", {}, {"substituicao"}),
     ("V-03", "Antecipação do 13º com a diferença de comissão na base", {}, {"antecipacao"}),
     ("V-04", "Cargo com GJ de comissão menor: compara o total, não cada parcela", {}, {"gj_menor"}),
     ("V-05", "RETEJ do Oficial em comissão descontada da diferença", {}, {"retej"}),
-    ("V-06", "Representação incorporada sem campo próprio", {}, {"representacao_incorporada"}),
     ("V-07", "Acréscimo de 50% do auxílio-saúde", {"L-18.saude": "b"}, set()),
-    ("V-08", "Escolaridade errada no cadastro: Auxiliar e Oficial de Gabinete", {}, {"escolaridade"}),
-    ("V-09", "Oficial de Justiça anterior à exigência de curso superior sem AQ de graduação", {"L-04.oj": "b"}, set()),
     ("V-10", "Antecipação do 13º de 50% sem proporção", {"L-14.antecipacao_avos": "b"}, set()),
     ("V-11", "Excedente de gabinete não incorporado", {"L-08.gabinete": "b"}, {"gabinete"}),
-    ("V-12", "Décimos somados à diferença inteira da comissão", {}, {"decimos"}),
-    ("V-13", "GDAC, Pesquisador e Estenotipista na base da SPPREV", {}, {"t14"}),
     ("V-14", "RETEJ e adicional da tabela na base do AQ", {"L-01": "a2"}, set()),
     ("V-15", "AQ pelo grau inicial", {"L-01.grau": "b"}, {"aq_grau"}),
-    ("V-16", "Representação em valor fixo do cadastro", {}, {"representacao"}),
-    ("V-17", "Padrão do efetivo maior que a referência da comissão", {}, {"padrao_maior"}),
     ("V-18", "Pensão: IAMSPE e SP-PREVCOM não abatem da base líquida", {}, {"pensao"}),
     ("V-19", "IAMSPE não incide em saúde, creche e verbas em dinheiro", {"L-11": "b"}, {"iamspe_abono"}),
-    ("V-20", "Insalubridade fora da base ampliada da SPPREV", {}, {"insalubridade_ampliada"}),
     ("V-21", "Mandados gratuitos remotos, plantão, acumulação e agrupamento", {}, {"diligencias"}),
 ]
 CODIGOS = [c[0] for c in CAUSAS]
@@ -84,11 +78,7 @@ class Imitador(R.Calculo):
 
     def __init__(self, tabelas, cenario, leituras):
         cenario = copy.deepcopy(cenario)
-        g, d = cenario.get("gratificacoes", {}), cenario.get("diligencias")
-        if "representacao" in self.H and "representacao" in g:
-            g["representacao"] = str(R.P)
-        if "representacao_incorporada" in self.H:
-            g.pop("representacao_incorporada", None)
+        d = cenario.get("diligencias")
         if "diligencias" in self.H and d:
             for campo in ("gratuitos_remotos", "grupos_mesmo_endereco", "plantoes", "mandados_em_acumulacao"):
                 d.pop(campo, None)
@@ -144,29 +134,25 @@ class Imitador(R.Calculo):
         dec = sum((i.valor for i in itens if i.tipo == "decimos"), ZERO)
         ret = sum((i.valor for i in itens if i.tipo == "retej"), ZERO)
         fator = R.D(com["dias"]) / 30 if com.get("dias") else R.D(1)
-        dif = ref - padrao - (ZERO if "decimos" in self.H else dec)
-        dif = dif if "padrao_maior" in self.H else max(ZERO, dif)
         if "gj_menor" in self.H:
             resto = gj_c - gj_e + ad_c - ad_e
         else:
             resto = max(ZERO, gj_c - gj_e) + max(ZERO, ad_c - ad_e)
-        total = dif + resto - (ret if "retej" in self.H else ZERO)
-        valor = R.arred2(max(ZERO, total) * fator)
+
+        def diferenca(referencia, salario, externo):  # piso zero no salário base e, no total, também
+            total = max(ZERO, referencia - salario - dec) + resto - (externo if "retej" in self.H else ZERO)
+            return R.arred2(max(ZERO, total) * fator)
+
+        valor = diferenca(ref, padrao, ret)
         subst = not nomeado
         itens = [i for i in itens if i.nome not in DA_COMISSAO]
         if valor:
             itens.append(R.Item("Diferença de substituição" if subst else "Diferença de cargo em comissão", valor, "R-17A",
-                                natureza="não incorporada", tipo="diferenca", reflete=not (subst and "substituicao" in self.H)))
-            if nomeado:  # na substituição, o motor deixa a diferença no grau atual
-                self.graus = padrao - self.padrao_inicial + t.referencias[linha["ref"]][1] - ref
+                                natureza="não incorporada", tipo="diferenca",
+                                reflete=not (com.get("eventual") and "substituicao" in self.H)))
+        inicial = R.retej(self.padrao_inicial) if ret else ZERO
+        self.graus = diferenca(t.referencias[linha["ref"]][1], self.padrao_inicial, inicial) - valor
         return itens
-
-    def percentual_aq(self):
-        com = self.c.get("comissao")
-        if ("escolaridade" in self.H and self.c["servidor"].get("titulo") == "graduação" and com
-                and com["cargo"] in ("Auxiliar de Gabinete Judiciário", "Oficial de Gabinete Judiciário")):
-            return ZERO, []
-        return super().percentual_aq()
 
     def reflexos(self, itens):
         if "aq_grau" not in self.H or self.L["L-01.grau"] != "b":
@@ -183,14 +169,6 @@ class Imitador(R.Calculo):
         itens.extend(marcas)
         return [i for i in super().reflexos(itens) if i.nome != "marca"]
 
-    def bases_previdencia(self, itens):
-        restrita, ampliada = super().bases_previdencia(itens)
-        if "t14" in self.H:
-            restrita += sum((i.valor for i in itens if i.tipo in P_NAO_INCORPORADAS), ZERO)
-        if "insalubridade_ampliada" in self.H:
-            ampliada -= sum((i.valor for i in itens if i.tipo == "insalubridade"), ZERO)
-        return restrita, ampliada
-
     def pensao_de(self, base_bruta, liquido_sem_pensao):
         if "pensao" not in self.H:
             return super().pensao_de(base_bruta, liquido_sem_pensao)
@@ -204,10 +182,6 @@ class Imitador(R.Calculo):
             itens = [i for i in itens if i.tipo not in ("insalubridade", "representacao")]
             for i in itens:
                 i.natureza = "permanente"
-        elif "t14" in self.H:
-            for i in itens:
-                if i.tipo in P_NAO_INCORPORADAS:
-                    i.natureza = "permanente"
         return super().decimo_terceiro(itens)
 
     def calcular(self):

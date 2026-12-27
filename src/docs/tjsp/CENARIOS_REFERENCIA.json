@@ -231,22 +231,23 @@
       ],
       "entradas": {
         "totalTabela": 12092.1,
+        "excessoDoSalarioBase": 20.97,
         "adicionalQualificacao": 0.0,
         "baseSpprevAntesDoTeto": 6782.54
       },
       "intermediarios": {
         "metodoIr": "legal",
-        "baseIr": 11242.25,
+        "baseIr": 11263.22,
         "redutorLei15270": 0.0
       },
       "esperado": {
-        "tributavel": 12092.1,
+        "tributavel": 12113.07,
         "spprev": 849.85,
-        "irrf": 2182.89,
-        "iamspe": 241.84,
+        "irrf": 2188.66,
+        "iamspe": 242.26,
         "auxilios": 3349.6,
-        "liquidoSemAuxilios": 8817.52,
-        "liquido": 12167.12
+        "liquidoSemAuxilios": 8832.3,
+        "liquido": 12181.9
       }
     },
     {

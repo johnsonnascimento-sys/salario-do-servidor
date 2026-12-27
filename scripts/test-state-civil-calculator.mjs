@@ -13,6 +13,7 @@ try {
     await server.ssrLoadModule('/tests/stateCivilCalculator.test.tsx');
     await server.ssrLoadModule('/tests/stateCivilSubstitution.test.tsx');
     await server.ssrLoadModule('/tests/stateCivilEvents.test.tsx');
+    await server.ssrLoadModule('/tests/tjspRevisaoTela.test.tsx');
 } finally {
     await server.close();
 }

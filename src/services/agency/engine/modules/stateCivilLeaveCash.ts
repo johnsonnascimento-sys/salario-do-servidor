@@ -4,7 +4,7 @@ import { centsToCurrency, divDecimal, mulDecimal, roundHalfUpToCents, sumClosedC
 import { ALIMONY_ID } from './stateCivilAlimony';
 import { calculateStateCivilDiscounts, type StateCivilDiscounts } from './stateCivilDiscounts';
 import {
-    closeStateCivilEvent, requireStateCivilEventRubric, stateCivilEventBases, stateCivilEventCandidate, stateCivilEventNotice,
+    closeStateCivilEvent, designationParcels, requireStateCivilEventRubric, stateCivilEventBases, stateCivilEventCandidate, stateCivilEventNotice,
     type StateCivilEventContext, type StateCivilEventResult,
 } from './stateCivilEvents';
 import { closeStateCivilCents } from './stateCivilParcels';
@@ -23,7 +23,8 @@ type LeaveCashItem = typeof LEAVE_CASH_KINDS[number];
 
 /** Dias indenizados à remuneração do mês, com bases próprias. */
 function calculateItem(context: StateCivilEventContext, { kind, id, label, suffix }: LeaveCashItem, leave: StateCivilLeaveCashInput, shared: StateCivilRubric, month: () => StateCivilDiscounts): StateCivilEventResult {
-    const { rules, input, competence, parcels } = context;
+    const { rules, input, competence } = context;
+    const { others, designation } = designationParcels(context);
     const rule = requireRule(rules.leave_cash.versions, competence, label);
     const optional = rules.leave_cash.optional_rubrics;
     if (!optional) throw new Error(`${label}: composição ainda não cadastrada na configuração.`);
@@ -36,7 +37,7 @@ function calculateItem(context: StateCivilEventContext, { kind, id, label, suffi
     // Isenção depende da resposta: sem ela, o cálculo é recusado.
     if (serviceNeed === undefined) throw new Error(`${label}: diga se os dias não foram gozados por necessidade do serviço.`);
 
-    const composed = composeExtraBase(parcels.filter(parcel => parcel.nature !== 'indenizatoria')
+    const composed = composeExtraBase([...others, ...designation].filter(parcel => parcel.nature !== 'indenizatoria')
         .map(parcel => stateCivilEventCandidate(parcel, input, !optional.includes(parcel.id))), leave, label);
     // O terço só entra nas férias, e se ainda não foi pago (Portaria nº 10.809/2026, art. 8º, § 3º).
     const thirdDivisor = kind === 'ferias' && thirdPaid === false ? requireRule(rules.vacation.versions, competence, label).third_divisor : undefined;

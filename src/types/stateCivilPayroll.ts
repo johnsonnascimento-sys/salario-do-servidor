@@ -1,8 +1,10 @@
 /** Folha de servidor civil estadual: `power_config.state_civil_positions` e `state_civil_payroll_rules`. */
-import type { CalendarDaySelection } from './rubrics';
 import type { StateAlimonyComposition, StateAlimonyInput } from './stateAlimony';
 import type { StateCivilCeilingMemory } from './stateCivilCeiling';
+import type { StateCivilDifferenceTotals, StateCivilSubstitutionInput, StateCivilSubstitutionSegment } from './stateCivilSubstitution';
 import type { StateCivilEventMemory, StateCivilLeaveCashInput, StateCivilLeaveCashKind, StateCivilThirteenthInput, StateCivilVacationInput } from './stateCivilEvents';
+
+export type { StateCivilDifferenceTotals, StateCivilSubstitutionInput, StateCivilSubstitutionSegment } from './stateCivilSubstitution';
 
 /** Versão declarativa (AAAA-MM-DD) com fonte; `valid_to` nulo indica regra em vigor. */
 export type StateCivilVersion<T = object> = { valid_from: string; valid_to: string | null; source: string } & T;
@@ -32,7 +34,11 @@ export interface StateCivilPosition {
     weekly_hours: number;
     /** Nulo quando a lei consultada não descreve a escolaridade do cargo. */
     required_education: StateCivilEducation | null;
+    /** Escolaridade de quem ingressou antes da exigência atual, que vale desde `replaced_on` (AAAA-MM-DD). */
+    prior_requirement?: { education: StateCivilEducation; replaced_on: string; source: string };
     retej_percent?: number;
+    /** Lei que extingue o cargo na vacância. */
+    extinction_source?: string;
     workplaces: Partial<Record<StateCivilWorkplaceId, StateCivilWorkplace>>;
 }
 
@@ -171,36 +177,6 @@ export interface StateCivilCommissionInput {
     keepsOwnPay?: boolean;
 }
 
-/** Substituição de um cargo em comissão, com os seus dias. */
-export interface StateCivilSubstitutionInput {
-    id: number;
-    /** `id` do cargo substituído em `state_civil_positions`; vazio até a pessoa escolher. */
-    positionId: string;
-    workplace: StateCivilWorkplaceId;
-    /** Nível (1 ou 2) em que a diferença é paga. */
-    step: string;
-    /** Em `dias`, vale `quantity`, no mês da folha. As datas podem atravessar meses. */
-    period: CalendarDaySelection;
-    quantity?: number | null;
-}
-
-/** Substituição em um mês, com a tabela dele. */
-export interface StateCivilSubstitutionSegment {
-    position: string;
-    workplace: StateCivilWorkplaceId;
-    step: string;
-    competence: string;
-    /** Vazio quando a pessoa informou a quantidade. */
-    ranges: { start: string; end: string }[];
-    days: number;
-    /** Dias pagos: o mês inteiro vale o divisor, e nenhum mês passa dele. */
-    paidDays: number;
-    divisor: number;
-    total: number;
-    own: number;
-    difference: number;
-}
-
 /** Dados informados pela pessoa. O único valor em reais é o dos décimos, que não têm tabela. */
 export interface StateCivilPayrollInput {
     situation: StateCivilSituation;
@@ -220,8 +196,16 @@ export interface StateCivilPayrollInput {
     /** `id` de `gratifications.items`, ou `representacao`. */
     gratifications?: string[];
     hazardPay?: StateCivilHazardInput;
+    /** Ingressou no cargo efetivo antes da exigência atual de escolaridade (`prior_requirement`). */
+    joinedBeforeRequirement?: boolean;
     /** Décimos já incorporados, em reais por mês. */
     incorporatedAmount?: number;
+    /** Parte dos décimos que é de Gratificação Judiciária: não abate da diferença do salário base. */
+    incorporatedJudicialAmount?: number;
+    /** Representação já incorporada, em reais por mês. */
+    incorporatedRepresentation?: number;
+    /** Representação do contracheque, em reais. Prevalece sobre o percentual cadastrado. */
+    representationAmount?: number;
     substitutions?: StateCivilSubstitutionInput[];
     permanence?: StateCivilPermanenceInput;
     thirteenth?: StateCivilThirteenthInput;
@@ -320,6 +304,8 @@ export interface StateCivilInputs {
     beneficiaryAges?: (number | null)[];
     aggregateAges?: (number | null)[];
     qualification?: StateCivilQualificationInput;
+    /** Só nos cargos com `prior_requirement`. Ausente enquanto a pessoa não responde. */
+    joinedBeforeRequirement?: boolean;
     serviceTime?: {
         mode: 'periods' | 'admission';
         periods?: number | null;
@@ -330,6 +316,9 @@ export interface StateCivilInputs {
     gratifications?: string[];
     hazardPay?: StateCivilHazardInput;
     incorporatedAmount?: number | null;
+    incorporatedJudicialAmount?: number | null;
+    incorporatedRepresentation?: number | null;
+    representationAmount?: number | null;
     substitutions?: StateCivilSubstitutionInput[];
     /** Ausente para quem não recebe o abono. */
     permanence?: StateCivilPermanenceInput;
@@ -361,7 +350,7 @@ export interface StateCivilParcel {
     /** Parte da base, como o 6 da sexta-parte. */
     divisor?: number;
     /** Totais que formam a diferença do cargo em comissão. */
-    difference?: { total: number; own: number };
+    difference?: StateCivilDifferenceTotals;
     /** Conta por mês da substituição. */
     segments?: StateCivilSubstitutionSegment[];
     /** Valor por dia ou por filho e a quantidade. */
@@ -439,6 +428,8 @@ export interface StateCivilPayrollMemory {
         step: string;
         /** Nível da comissão usado na mesma base. */
         commissionStep?: string;
+        /** A base usa a diferença de substituição no nível inicial do cargo substituído. */
+        substitutionAtInitialStep?: boolean;
     };
     serviceTime?: { periods: number; sixthPart: boolean; admissionDate?: string };
     /** Falso enquanto houver pendência que mude o líquido. */

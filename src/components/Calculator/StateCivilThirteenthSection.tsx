@@ -1,7 +1,7 @@
 import React from 'react';
 import { Plus } from 'lucide-react';
 import { missingStateCivilAnswers, stateCivilCompetence, stateCivilInputsOf, stateCivilParcelsOf } from '../../services/agency/adapters/stateCivilStateToParams';
-import { SUBSTITUTION_ID } from '../../services/agency/engine/modules/stateCivilSubstitution';
+import { SUBSTITUTION_IDS } from '../../services/agency/engine/modules/stateCivilSubstitution';
 import { THIRTEENTH_ID } from '../../services/agency/engine/modules/stateCivilThirteenth';
 import { resolveMonth } from '../../services/config/monthlyRule';
 import type { StateCivilAverageInput, StateCivilThirteenthInput } from '../../types/stateCivilEvents';
@@ -53,7 +53,7 @@ const AverageFields: React.FC<FieldsProps & { rubrics: StateCivilRubric[]; recei
     const update = (id: string, patch: StateCivilAverageInput) => set({ averages: { ...thirteenth.averages, [id]: { ...thirteenth.averages?.[id], ...patch } } });
     const fields = ({ id, label }: StateCivilRubric) => (
         <div key={id} className="grid max-w-xl grid-cols-1 gap-4 sm:grid-cols-2">
-            {id === SUBSTITUTION_ID ? (
+            {SUBSTITUTION_IDS.includes(id) ? (
                 <NumberField label={`${label}: total recebido em ${year} (R$)`} step="0.01" value={thirteenth.averages?.[id]?.total} onChange={total => update(id, { total })} />
             ) : (
                 <>
@@ -119,7 +119,14 @@ export const StateCivilThirteenthSection: React.FC<StateCivilSectionProps> = ({ 
                     composition={event?.composition}
                     manualLabel={thirteenth.part === 'antecipacao' ? 'Valor bruto da antecipação no demonstrativo (R$)' : 'Valor bruto do 13º inteiro no demonstrativo (R$)'}
                     rows={event ? [{ label: event.creditLabel, gross: event.gross, net: event.net }] : undefined}
-                    summary={thirteenth.part === 'antecipacao' ? <p className={stateCivilTextClass}>Insalubridade, representação e substituição entram só no acerto. Os descontos também.</p> : (
+                    summary={thirteenth.part === 'antecipacao' ? (
+                        <div className="space-y-4">
+                            <p className={stateCivilTextClass}>Insalubridade, representação e substituição entram só no acerto. Os descontos também.</p>
+                            <div className="max-w-xs">
+                                <TextField type="date" label={`Ingresso, se foi em ${year}`} value={thirteenth.startDate} onChange={startDate => set({ startDate: startDate || undefined })} />
+                            </div>
+                        </div>
+                    ) : (
                         <div className="space-y-4">
                             <StateCivilYesNo name="decimo-terceiro-ano" legend={`Você trabalhou o ano inteiro de ${year}?`} value={thirteenth.fullYear}
                                 hint="Responda não se ingressou, saiu ou teve afastamento sem vencimentos neste ano."

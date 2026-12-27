@@ -37,7 +37,11 @@ Rubricas manuais e outros descontos são **recusados com erro**, nunca ignorados
 | `gratifications` | `id` das gratificações recebidas. A que não vale para o cargo ou a lotação é recusada |
 | `hazardPay` | Grau do laudo. Cargo com parcela em reais na tabela exige `besidesTableParcel` |
 | `incorporatedAmount` | Décimos incorporados, em reais por mês. Só para cargo efetivo |
-| `substitutions` | Um item por cargo substituído: classe, lotação, nível e dias, por quantidade no mês da folha ou por datas |
+| `incorporatedJudicialAmount` | Parte dos décimos que é Gratificação Judiciária. Não passa do total |
+| `incorporatedRepresentation` | Representação já incorporada, em reais por mês. Só para cargo efetivo |
+| `representationAmount` | Valor da representação no contracheque, no lugar do percentual cadastrado |
+| `joinedBeforeRequirement` | Só para cargo com `prior_requirement`: ingresso antes da exigência de curso superior |
+| `substitutions` | Um item por cargo substituído: designação ou eventual, classe, lotação, nível e dias, por quantidade no mês da folha ou por datas |
 
 Quem está só em comissão não informa `pension`. Valor negativo, vazio ou fracionado é recusado.
 
@@ -50,7 +54,7 @@ Quem está só em comissão não informa `pension`. Valor negativo, vazio ou fra
 | Competência | Só meses com todas as tabelas. A tela diz qual é o próximo mês e o que falta cadastrar (T-15) |
 | Dados básicos | Situação, busca de cargo, lotação, grau ou nível e as parcelas da tabela. Para o efetivo em comissão, um segundo cartão com classe, lotação, nível e opção |
 | Adicional de Qualificação | Título, com percentual. As opções das regras não confirmadas ficam em “O valor não bate com o seu contracheque?” |
-| Vantagens pessoais | Quinquênios por quantidade ou data de ingresso, sexta-parte automática, opção sobre o AQ e décimos por valor |
+| Vantagens pessoais | Quinquênios por quantidade ou data de ingresso, sexta-parte automática, opção sobre o AQ, décimos por valor e representação incorporada |
 | Benefícios | Auxílios: dias trabalhados, dias presenciais, auxílio-saúde com a idade e número de filhos |
 | Créditos eventuais | Diligências do Oficial de Justiça, em quadro separado do salário |
 | Gratificações e licenças | Gratificações que o cargo e a lotação admitem, insalubridade e RETEJ só para leitura. Licença-prêmio e férias em dinheiro, cada uma com dias, motivo e “Personalizar” |
@@ -93,10 +97,15 @@ Quem está só em comissão não informa `pension`. Valor negativo, vazio ou fra
 
 ## Efetivo em cargo em comissão
 
-- **Conta:** as rubricas do cargo efetivo saem pela lotação geral e pelo grau da pessoa. A rubrica 004.900 paga a diferença até o total da classe. O bruto da tabela é sempre o total oficial da classe (LC 1.111/2010, Anexo IV; LC 1.217/2013, Anexo II).
+- **Conta:** as rubricas do cargo efetivo saem pela lotação geral e pelo grau da pessoa. A rubrica 004.900 paga a diferença, em duas partes, somadas em `stateCivilDifference.ts` (LC 1.111/2010, art. 6º; tutorial da SGP, “opção de vencimentos”):
+  1. **Salário base:** padrão da classe menos o padrão do cargo efetivo e os décimos, com piso zero. Quem já ganha mais no cargo efetivo mantém o seu.
+  2. **Outras parcelas:** GJ, parcela fixa e RETEJ da classe menos as do cargo efetivo.
+- **Bruto da tabela:** é o total oficial da classe, mais o que o salário base com décimos passar do padrão da classe.
+- **Décimos:** são abatidos porque já pagam parte da diferença. A parte que é Gratificação Judiciária (`incorporatedJudicialAmount`) não abate do salário base. Sem essa resposta, sai aviso (`decimos_na_diferenca`).
 - **SPPREV:** só o cargo efetivo entra na base. A diferença entra com a opção pela base ampliada (Comunicado SGP 87/2025).
 - **Opção pelo cargo efetivo** (LC 1.111/2010, art. 6º): paga só a tabela do cargo efetivo, na lotação informada. Nenhum ato lido diz se a folha paga outra parcela junto, por isso o aviso torna o líquido não definitivo.
 - **Classe com total menor ou igual ao do cargo efetivo:** não há diferença, e a remuneração não cai. A tela avisa.
+- **GJ menor e RETEJ:** a diferença compara o total das tabelas. Se a GJ do cargo exercido é menor, ou se a RETEJ do cargo efetivo é absorvida, sai aviso (`comissao_gj_menor`, `comissao_retej`). Na substituição, o aviso é o mesmo.
 - **AQ:** incide sobre as duas partes e exige título acima da escolaridade dos dois cargos (art. 37-A, § 1º). O critério “inicial” da T-01 usa o grau A e o nível 1.
 - **Gratificações:** valem as do cargo e da lotação em exercício. GDAC e representação saem com a nomeação.
 - **Pendência:** a divisão segue a T-11, com aviso no cartão e no resultado.
@@ -108,15 +117,18 @@ Ordem da conta, sem volta a um passo anterior: tabela, gratificações, substitu
 | Rubrica | Conta | Fonte |
 | --- | --- | --- |
 | GDAC, Pesquisador e Estenotipista | Percentual do 1-A, truncado. Entram nos quinquênios e na sexta-parte | LC 1.111/2010, art. 36; LC 1.217/2013, art. 11 |
-| Representação | Percentual do 1-A. Fora dos quinquênios (T-14) | Relatório de Gestão 2025, sem ato que fixe o percentual |
-| Insalubridade | Valor por grau. Fora do AQ, dos quinquênios, da sexta-parte e da SPPREV (T-12) | Tabela do Estado |
+| Representação | Valor do contracheque. Em branco, percentual do 1-A, com aviso. Fora dos quinquênios (T-14) | Relatório de Gestão 2025, sem ato que fixe o percentual |
+| Representação incorporada | Valor informado. Entra nos quinquênios, na sexta-parte e na SPPREV. Sobre o AQ, a pessoa responde | Contracheque, código 005.001 |
+| Insalubridade | Valor por grau. Fora do AQ, dos quinquênios e da sexta-parte (T-12) | Tabela do Estado |
 | Décimos | Valor informado, parcela incorporada | Contracheque |
 | AQ | Percentual do título sobre a base de cada natureza, em até três rubricas | LC 1.111/2010, arts. 37-A e 37-B |
 | Quinquênios | Percentual por período, com o AQ na base (T-10) | LC 1.111/2010, art. 7º, I |
 | Sexta-parte | Base com AQ e quinquênios, dividida pelo divisor cadastrado | LC 1.111/2010, art. 7º, II |
 
 - **Título:** um só, acima da escolaridade do cargo. Cargo sem escolaridade confirmada aceita qualquer título, e a tela avisa.
-- **Base do AQ:** parcelas da tabela no grau inicial (T-01), com a RETEJ (T-02). O aviso só aparece quando o critério muda o valor.
+- **SPPREV das gratificações:** GDAC, Pesquisador, Estenotipista, representação e insalubridade são não incorporadas. Só entram com a opção da pessoa (LC 1.012/2007, art. 8º, § 2º; Comunicado SGP 87/2025, item 7).
+- **Oficial de Justiça e graduação:** o cargo exige curso superior desde 18/09/2018 (LC 1.273/2015, art. 4º). A tela pergunta se a pessoa entrou antes (`prior_requirement`). Se entrou, a graduação gera AQ, com aviso (T-23). A resposta não vale para a comissão que exige curso superior.
+- **Base do AQ:** parcelas da tabela no grau inicial (T-01), com a RETEJ (T-02). A diferença de comissão e a de substituição seguem o mesmo critério. O aviso só aparece quando o critério muda o valor.
 - **AQ sobre gratificação:** nenhuma norma lida responde. A pessoa responde pelo contracheque, e a T-14 continua no resultado.
 - **Naturezas:** quinquênios e sexta-parte saem em duas rubricas, permanentes com incorporadas e não incorporadas. A segunda só entra na SPPREV com a opção.
 - **Aniversário:** conta o quinquênio completo até o dia 1º. O que se completa depois entra no mês seguinte, com aviso que torna o líquido não definitivo. Nenhum ato lido diz como a folha paga os dias restantes.
@@ -126,11 +138,12 @@ Ordem da conta, sem volta a um passo anterior: tabela, gratificações, substitu
 
 Base: LC 1.111/2010, arts. 5º e 6º; Regulamento Interno, arts. 48 a 57.
 
-- **Conta:** total da tabela do cargo substituído menos o da tabela que a pessoa recebe, dividido pelo divisor cadastrado e multiplicado pelos dias. Adicionais e gratificações ficam fora da diferença.
+- **Conta:** a mesma diferença da nomeação em comissão, com o salário base em separado e os décimos abatidos, dividida pelo divisor cadastrado e multiplicada pelos dias. Adicionais e gratificações ficam fora da diferença.
+- **Designação ou eventual** (`substitutions[].designated`): a tela pergunta. A **designação em substituição ou em cargo vago** (`designacao`, código 011.002) entra nos quinquênios e na sexta-parte, também na média do 13º, como manda o tutorial da SGP. A **substituição eventual** (`substituicao`) fica fora, porque o tutorial não trata dela. Sem resposta, vale a conta da eventual, com aviso.
 - **Divisor:** o Regulamento manda pagar a diferença, mas não diz o divisor nem como contar mês de 31 dias. O divisor é o de `substitution.month_day_divisor`. O mês inteiro paga a diferença inteira, e nenhum mês paga mais que ela. O aviso sempre aparece (A-8).
 - **Meses:** cada mês usa a sua tabela e o cargo atual da pessoa. Mês sem tabela é recusado. Dias de ano anterior também, porque têm cálculo próprio de Imposto de Renda.
-- **Dias:** data repetida ou mais dias que os do mês são recusados. Vários cargos e períodos somam em uma só rubrica, que fecha em centavos uma vez.
-- **Bases:** IAMSPE e IRRF entram. SPPREV só com a opção pela base ampliada. Quinquênios e sexta-parte não (T-11). Sobre o AQ, a pessoa responde.
+- **Dias:** data repetida ou mais dias que os do mês são recusados. Cargos e períodos do mesmo tipo somam em uma só rubrica, que fecha em centavos uma vez.
+- **Bases:** IAMSPE e IRRF entram. SPPREV só com a opção pela base ampliada. Sobre o AQ, a pessoa responde.
 - **Sem diferença:** se a tabela do cargo não passa da que a pessoa recebe, não há rubrica, e a tela avisa.
 - **Gratificação que o cargo substituído não admite:** fica na conta, com aviso de que a folha pode suspendê-la nesses dias.
 - **Cargos:** a tela oferece as 25 classes e cita na ajuda as que o art. 5º lista. A lista não está na configuração.
@@ -146,7 +159,8 @@ Base: LC 1.354/2020, art. 28; Portaria TJSP 10.703/2025.
 - **Cargos com restrição** (`restricted_position_ids`): a portaria veda o abono a quem se aposenta pelas regras da EC 49/2020. O cálculo é recusado até a pessoa confirmar que o direito vem de regra anterior. Trocar de cargo apaga a confirmação.
 - **Direito:** o simulador não confere os requisitos de aposentadoria. Quem está só em comissão não tem abono.
 - **Vigência:** a Portaria 10.703/2025 vale para 2026. O percentual e os cargos de 2027 dependem de novo ato.
-- **SPPREV do 13º:** a portaria fala da contribuição mensal. A conta não devolve a contribuição sobre o 13º.
+- **SPPREV do 13º:** a portaria fala da contribuição mensal, e a lei não diz se o abono cobre a do 13º. A conta não paga e avisa. Em “Personalizar 13º salário”, a pessoa pode marcar o abono sobre a SPPREV do 13º (`abono_sobre_13`). Ele entra no IAMSPE e no IRRF do 13º, e não na SPPREV.
+- **Cargos em extinção** (`extinction_source`): a LC 1.354/2020, art. 28, § 6º, item 1, nega o abono, mas o item está suspenso por medida cautelar (ADI 2302728-33.2025.8.26.0000), e a portaria não cita estes cargos: Auxiliar de Administração Pública, Executivo Público, Auxiliar de Saúde, Enfermeiro e Médico. A conta paga, com aviso.
 
 ## Eventos: 13º
 
@@ -155,11 +169,13 @@ O 13º é pago junto da folha, mas fora dela: tem linhas, bases, descontos e Imp
 Base: LC 644/1989, arts. 1º a 3º; Decreto 70.310/2025; Portaria TJSP 10.809/2026, art. 10; LC 1.012/2007, art. 10; Decreto-Lei 257/1970, art. 20.
 
 - **Antecipação:** `thirteenth.advance_percent` das parcelas permanentes do mês anterior, sem desconto. Sem tabela do mês anterior, vale a do mês da folha, com aviso.
+- **Parcela não incorporada na antecipação:** a diferença de comissão entra, com aviso e opção de retirar. O Decreto 70.310/2025 não deixa claro se ela sai na antecipação ou só no acerto.
+- **Quem entrou no ano:** a antecipação não é proporcional. Com a data de ingresso no ano, sai aviso. O acerto compensa.
 - **Acerto:** sai em dezembro ou no mês da saída. A conta não supõe ano inteiro: a pessoa responde. Quem não trabalhou o ano todo informa ingresso, saída ou afastamentos sem vencimentos.
 - **Avos:** cada mês com `min_days_per_month` dias ou mais de serviço vale 1/12.
 - **Mês de referência:** o último trabalhado no ano. É o da saída ou o anterior ao afastamento.
 - **Parcelas permanentes:** entram as que têm incidência `yes` no 13º. As `option_off`, como o abono, aparecem desmarcadas em “Personalizar”.
-- **Parcelas variáveis (`average`):** insalubridade, representação e substituição entram pela média do ano, dividida por 12. No ano completo, vale o maior entre a média e o valor do mês de referência (art. 1º, § 3º). No incompleto, só a média (art. 2º).
+- **Parcelas variáveis (`average`):** insalubridade, representação e substituição entram pela média do ano, dividida por 12. Na designação, a média leva junto os quinquênios e a sexta-parte. No ano completo, vale o maior entre a média e o valor do mês de referência (art. 1º, § 3º). No incompleto, só a média (art. 2º).
 - **Substituição:** a pessoa informa o total recebido no ano. A lei manda atualizar para os valores de dezembro; a conta não atualiza e avisa. Do mês de referência entram só os dias dele.
 - **Arredondamento:** a soma em doze avos fecha em centavos uma vez, no fim.
 - **Descontos:** SPPREV ou INSS, SP-PREVCOM, IAMSPE e IRRF incidem sobre o 13º inteiro, no acerto, com as tabelas do mês da folha.
@@ -250,7 +266,7 @@ Base: NSCGJ, Tomo I, arts. 1.037, 1.040, 1.045 e 1.046; Provimento CG 3/2026 e C
 - **Cargo:** só Oficial de Justiça fora de cargo em comissão. Trocar de cargo retira as diligências e avisa.
 - **Centavos:** cada linha fecha uma vez, ao mais próximo.
 - **Pendências:** T-19 e a de arredondamento, sem efeito no líquido.
-- **Não calculado:** rateio da antecipação, conversão de mandados remotos gratuitos em cotas, plantão e teto de cotas.
+- **Não calculado:** cotas de mandados gratuitos cumpridos a distância, cota adicional de plantão e de acumulação, agrupamento de mandados pagos no mesmo endereço, rateio da antecipação e teto de cotas. A conta por quantidades sempre mostra o aviso `diligencias_nao_calculadas`; com o valor informado, ele não aparece.
 
 ## Descontos
 
@@ -267,6 +283,7 @@ Cada base é somada em separado, pela incidência de cada parcela. `yes` entra, 
 
 - **Deduções legais do IRRF:** SPPREV ou INSS, SP-PREVCOM, dependentes e pensão alimentícia com título. O IAMSPE não deduz.
 - **SP-PREVCOM no IRRF:** até a alíquota do patrocinador (7,5%), a dedução não se sujeita ao limite de 12% (Lei 9.532/1997, art. 11, § 6º). Alíquota maior é recusada.
+- **Parcelas não incorporáveis na SP-PREVCOM:** a Lei 14.653/2011, art. 29, § 2º, item 2, só as inclui por opção expressa da pessoa. A opção “contribuir também sobre” (`includeOptionalParcels`) serve às duas: leva as parcelas à SPPREV, até o teto, e à SP-PREVCOM, no que passar. **Não calculado:** quem fez a opção só na SP-PREVCOM. O resultado é o mesmo quando as parcelas permanentes já alcançam o teto. Abaixo dele, faltam o regulamento do plano e um contracheque que mostrem a base da SPPREV.
 - **Remuneração até o teto:** a SP-PREVCOM fica em zero. A adesão sem patrocinador (Lei 14.653/2011, art. 29, § 1º) não é calculada.
 - **INSS:** a conta é própria, em aritmética exata. A função federal usa ponto flutuante e erra um centavo em R$ 1.621,00.
 
@@ -333,6 +350,7 @@ O mês só abre com SPPREV, INSS, IRRF e teto constitucional cadastrados. `missi
 | `stateCivilEarnings.ts` | Créditos do mês, na ordem da conta |
 | `stateCivilFixedRemuneration.ts` | Parcelas da tabela de um cargo |
 | `stateCivilCommission.ts` | Efetivo em comissão: dois cargos, diferença e opção |
+| `stateCivilDifference.ts` | Diferença entre dois cargos: salário base em separado, décimos e avisos |
 | `stateCivilBenefits.ts` | Auxílios do mês |
 | `stateCivilWarrantReimbursement.ts` | Diligências do Oficial de Justiça |
 | `stateCivilGratifications.ts` | Gratificações, insalubridade e décimos |
@@ -367,4 +385,4 @@ O mês só abre com SPPREV, INSS, IRRF e teto constitucional cadastrados. `missi
 
 ## Testes
 
-`npm run test:tjsp`. O teste `tests/stateCivilCalculator.test.tsx` percorre as etapas da tela, e o `tests/stateCivilHolerite.test.ts` confere salvar, reabrir, PDF, Excel e troca de órgão. O teste `tests/tjspFolhaBasica.test.ts` recompõe pelo motor os 702 totais do Anexo 03a e os 50 do Anexo 03b, parcela por parcela. O teste `tests/tjspDescontos.test.ts` confere os nove líquidos “sem auxílios” do plano (seção 10.1), as bordas de SPPREV, INSS e IRRF, o IAMSPE por idade e a independência das bases. O teste `tests/tjspAdicionais.test.ts` confere o tutorial da SGP por natureza, os líquidos com AQ, o Oficial 7R, os aniversários de 5 e 20 anos, as gratificações e a troca de padrão só pela configuração. O teste `tests/tjspComissao.test.ts` confere os dois líquidos de comissionado do plano, as 25 classes nos dois níveis, a base ampliada e a opção pelo cargo efetivo. O teste `tests/tjspEventos.test.ts` confere os eventos no motor, e o `tests/stateCivilEvents.test.tsx`, na tela. O teste `tests/tjspAuxilios.test.ts` confere os nove líquidos completos da seção 10.1, a independência das bases, 13 dias, as dez faixas de idade e as entradas recusadas. O teste `tests/tjspAbateTeto.test.ts` confere o limite em centavos, a verba pendente, o 13º e o terço à parte, o líquido igual com e sem a regra e a conta ligada. Os testes `tests/tjspSubstituicao.test.ts` e `tests/stateCivilSubstitution.test.tsx` conferem a substituição no motor e na tela.
+`npm run test:tjsp`. O teste `tests/stateCivilCalculator.test.tsx` percorre as etapas da tela, e o `tests/stateCivilHolerite.test.ts` confere salvar, reabrir, PDF, Excel e troca de órgão. O teste `tests/tjspFolhaBasica.test.ts` recompõe pelo motor os 702 totais do Anexo 03a e os 50 do Anexo 03b, parcela por parcela. O teste `tests/tjspDescontos.test.ts` confere os nove líquidos “sem auxílios” do plano (seção 10.1), as bordas de SPPREV, INSS e IRRF, o IAMSPE por idade e a independência das bases. O teste `tests/tjspAdicionais.test.ts` confere o tutorial da SGP por natureza, os líquidos com AQ, o Oficial 7R, os aniversários de 5 e 20 anos, as gratificações e a troca de padrão só pela configuração. O teste `tests/tjspComissao.test.ts` confere os dois líquidos de comissionado do plano, as 25 classes nos dois níveis, a base ampliada e a opção pelo cargo efetivo. O teste `tests/tjspEventos.test.ts` confere os eventos no motor, e o `tests/stateCivilEvents.test.tsx`, na tela. O teste `tests/tjspAuxilios.test.ts` confere os nove líquidos completos da seção 10.1, a independência das bases, 13 dias, as dez faixas de idade e as entradas recusadas. O teste `tests/tjspAbateTeto.test.ts` confere o limite em centavos, a verba pendente, o 13º e o terço à parte, o líquido igual com e sem a regra e a conta ligada. Os testes `tests/tjspSubstituicao.test.ts` e `tests/stateCivilSubstitution.test.tsx` conferem a substituição no motor e na tela. Os testes `tests/tjspRevisao.test.ts` e `tests/tjspRevisaoTela.test.tsx` conferem as correções da revisão independente, com a causa no nome de cada um.

@@ -22,6 +22,15 @@ export interface StateCivilEarnings extends Pick<StateCivilPayrollMemory, 'quali
     notices: StateCivilPendency[];
 }
 
+/** Só quando os décimos abatem de uma diferença: a pessoa confere se há Gratificação Judiciária no valor. */
+function incorporatedNotice(input: StateCivilPayrollInput, parcels: StateCivilParcel[]): StateCivilPendency[] {
+    const differences = parcels.filter(parcel => parcel.difference?.incorporated || parcel.segments?.some(item => item.incorporated));
+    return differences.length === 0 || input.incorporatedJudicialAmount ? [] : [{
+        id: 'decimos_na_diferenca', subjects: differences.map(parcel => parcel.label), affectsNet: true,
+        message: 'Os décimos do salário base são abatidos da diferença. Se o valor informado inclui décimos de Gratificação Judiciária, diga quanto em Vantagens pessoais: essa parte não abate.',
+    }];
+}
+
 /** Créditos do mês, na ordem da conta: tabela, gratificações, substituição, AQ, quinquênios, sexta-parte e abono. Nada volta para um passo anterior. */
 export function calculateStateCivilEarnings(
     input: StateCivilPayrollInput, rules: StateCivilPayrollRules, positions: StateCivilPositions, config: CourtConfig, competence: string,
@@ -40,15 +49,22 @@ export function calculateStateCivilEarnings(
         initialStep,
         initialCommissionStep: commission?.initialStep,
         parcels: monthly,
-        parcelsAtInitialStep: () => calculateStateCivilTableRemuneration({
-            ...input, step: initialStep,
-            ...(input.commission && commission && { commission: { ...input.commission, step: commission.initialStep } }),
-        }, rules, positions, config, competence).parcels,
+        substitutionsAboveInitial: substitution.atInitialStep.some((item, index) => item.step !== input.substitutions![index].step),
+        parcelsAtInitialStep: () => {
+            const initial = {
+                ...input, step: initialStep, substitutions: substitution.atInitialStep,
+                ...(input.commission && commission && { commission: { ...input.commission, step: commission.initialStep } }),
+            };
+            return [
+                ...calculateStateCivilTableRemuneration(initial, rules, positions, config, competence).parcels,
+                ...calculateStateCivilSubstitution(initial, rules, positions, config, competence).parcels,
+            ];
+        },
     });
     const qualified = qualification ? [...qualification.parcels, ...qualification.additions] : monthly;
     const serviceTime = calculateStateCivilServiceTime(input, rules, competence, qualified);
     const earned = serviceTime ? [...serviceTime.parcels, ...serviceTime.additions] : qualified;
-    const permanence = calculateStateCivilPermanence(input, rules, config, competence, earned, pensionCutCents);
+    const permanence = calculateStateCivilPermanence(input, rules, config, competence, earned, position, pensionCutCents);
     const paysTime = Boolean(serviceTime?.additions.length);
     return {
         position,
@@ -62,6 +78,7 @@ export function calculateStateCivilEarnings(
             ...(paysTime && serviceTime!.memory.sixthPart ? ['sixth_part' as const] : []),
         ],
         pendencies: [...extra.pendencies, ...substitution.pendencies, ...(qualification?.pendencies ?? []), ...(serviceTime?.pendencies ?? [])],
-        notices: [...table.notices, ...substitution.notices, ...(serviceTime?.notices ?? []), ...permanence.notices],
+        notices: [...table.notices, ...extra.notices, ...incorporatedNotice(input, monthly), ...substitution.notices, ...(qualification?.notices ?? []),
+            ...(serviceTime?.notices ?? []), ...permanence.notices],
     };
 }

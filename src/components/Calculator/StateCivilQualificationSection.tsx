@@ -1,5 +1,5 @@
 import React from 'react';
-import { stateCivilTitlePositions, undecidedQualificationParcels } from '../../services/agency/adapters/stateCivilAddons';
+import { priorRequirementOf, stateCivilTitlePositions, undecidedQualificationParcels } from '../../services/agency/adapters/stateCivilAddons';
 import { stateCivilCompetence, stateCivilInputsOf, stateCivilParcelsOf } from '../../services/agency/adapters/stateCivilStateToParams';
 import { isTitleAboveRequirement } from '../../services/agency/engine/modules/stateCivilQualification';
 import { resolveMonth } from '../../services/config/monthlyRule';
@@ -17,6 +17,9 @@ export const StateCivilQualificationSection: React.FC<StateCivilSectionProps> = 
     const competence = stateCivilCompetence(state);
     // O título tem de superar o cargo efetivo e o cargo em comissão.
     const positions = stateCivilTitlePositions(courtConfig, competence, inputs);
+    const prior = priorRequirementOf(courtConfig, competence, inputs);
+    const joinedBefore = inputs.joinedBeforeRequirement;
+    const accepts = (title: StateCivilTitle, before = joinedBefore) => positions.every(position => isTitleAboveRequirement(title, position, before));
     const education = positions.map(item => item.required_education);
     const rule = resolveMonth(rules.qualification.versions, competence);
     const parcels = stateCivilParcelsOf(state, courtConfig, memory);
@@ -36,18 +39,26 @@ export const StateCivilQualificationSection: React.FC<StateCivilSectionProps> = 
         }>
             {positions.length === 0 || !rule ? <p className={stateCivilTextClass}>Escolha o cargo em Dados básicos para ver os títulos que contam.</p> : (
                 <>
+                    {prior && (
+                        <StateCivilYesNo name="ingresso-escolaridade" legend="Você entrou no cargo antes da exigência de curso superior?"
+                            hint={`A regra atual vale desde ${prior.replaced_on.split('-').reverse().join('/')} e não alcança quem já estava no cargo nem os concursos abertos ou válidos naquela data. Confira o edital: ele pode já ter exigido curso superior.`}
+                            value={joinedBefore} options={{ yes: 'Sim, meu concurso exigia ensino médio', no: 'Não, meu concurso exigia curso superior' }}
+                            onChange={answer => onChange({ joinedBeforeRequirement: answer,
+                                ...(qualification && !accepts(qualification.title, answer) && { qualification: undefined }) })} />
+                    )}
                     <label className="block max-w-md">
                         <span className={styles.label}>Título que gera o AQ</span>
                         <select className={styles.input} value={qualification?.title ?? ''} onChange={event => onChange({
                             qualification: event.target.value ? { ...qualification, title: event.target.value as StateCivilTitle } : undefined,
                         })}>
                             <option value="">Não recebo AQ</option>
-                            {TITLES.filter(title => positions.every(position => isTitleAboveRequirement(title, position))).map(title => (
+                            {TITLES.filter(title => accepts(title)).map(title => (
                                 <option key={title} value={title}>{STATE_CIVIL_TITLE_LABELS[title]} - {formatPercentValue(rule.rates[title])}</option>
                             ))}
                         </select>
                         <span className="mt-1 block text-body-xs text-neutral-600 dark:text-neutral-400">
-                            {education.includes('superior') ? 'O cargo exige curso superior, por isso a graduação não conta.'
+                            {education.includes('superior') && accepts('graduacao') ? 'A graduação conta para quem entrou antes da exigência de curso superior.'
+                                : education.includes('superior') ? 'O cargo exige curso superior, por isso a graduação não conta.'
                                 : education.includes(null) ? 'A escolaridade exigida neste cargo não está confirmada. Escolha só título acima dela.'
                                     : 'Escolha só título acima da escolaridade exigida no cargo.'}
                         </span>

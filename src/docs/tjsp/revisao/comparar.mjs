@@ -1,5 +1,5 @@
 /**
- * Roda os cenários da revisão independente no motor oficial (subfase 11c).
+ * Roda os cenários da revisão independente no motor oficial (subfases 11c e 11d).
  *
  * Entradas: cenarios.json e a configuração do TJSP versionada em supabase/migrations, pela mesma montagem dos
  * testes (tests/fixtures/stateCivilConfig.ts). Saída: motor.json. A comparação com o recálculo é de divergencias.py.
@@ -35,7 +35,7 @@ const PARCELAS = {
     'Décimos': { motor: ['decimos'], script: ['Décimos incorporados'] },
     'Representação incorporada': { motor: [], script: ['Representação incorporada'] },
     'Comissão ou substituição': {
-        motor: ['diferenca_comissao', 'substituicao'],
+        motor: ['diferenca_comissao', 'substituicao', 'designacao'],
         script: ['Diferença de cargo em comissão', 'Diferença de substituição', 'GJ não incorporada',
             'Adicional da tabela (diferença da comissão)', 'GJ: diferença negativa da comissão'],
     },
@@ -43,6 +43,7 @@ const PARCELAS = {
     'Pesquisador': { motor: ['pesquisador'], script: ['Gratificação de Pesquisador'] },
     'Estenotipista': { motor: ['estenotipista'], script: ['Gratificação de Estenotipista'] },
     'Representação': { motor: ['representacao'], script: ['Representação não incorporada'] },
+    'Representação incorporada': { motor: ['representacao_incorporada'], script: ['Representação incorporada'] },
     'Insalubridade': { motor: ['insalubridade'], script: ['Insalubridade'] },
     'AQ sobre permanentes': { motor: ['aq_permanente', 'aq_incorporado'], script: ['AQ sobre permanentes'] },
     'AQ sobre não incorporadas': { motor: ['aq_nao_incorporado'], script: ['AQ sobre não incorporadas'] },
@@ -114,19 +115,19 @@ const CAMPOS = {
     'servidor.quinquenios': 'serviceTime.periods',
     'servidor.sexta_parte': 'sem campo: o motor a deduz dos quinquênios. O comparador confere que os dois concordam',
     'servidor.titulo': 'qualification.title, com os padrões do cadastro. Com substituição no mês, o motor exige que a pessoa diga se o AQ incide sobre ela: resposta sim, com o não em `variantes`',
-    'servidor.ingresso_com_nivel_superior': 'fora do motor: não há campo',
+    'servidor.ingresso_com_nivel_superior': 'joinedBeforeRequirement: falso no cenário vira verdadeiro no motor. Campo novo da 11d',
     'servidor.decimos': 'incorporatedAmount. O motor só aceita o valor do contracheque, e não a quantidade: usa o valor da rubrica Décimos de resultados.json. A rubrica em si não é testada; os efeitos dela, sim',
-    'servidor.base_ampliada': 'pension.includeOptionalParcels',
+    'servidor.base_ampliada': 'pension.includeOptionalParcels. Com a base limitada ao teto do INSS, a mesma opção leva as parcelas à SP-PREVCOM: em `variantes` do P03',
     'servidor.sp_prevcom': 'pension.complementaryPercent',
     'servidor.abono_de_permanencia': 'permanence',
     'servidor.proventos': 'fora do motor',
     'comissao (nomeação)': 'commission: positionId, workplace e step (nível)',
-    'comissao (substituição)': 'substitutions: cargo, lotação, nível e dias; sem dias, todos os do mês',
+    'comissao (substituição)': 'substitutions: cargo, lotação, nível e dias; sem dias, todos os do mês. Os cenários são designação (código 011.002): designated verdadeiro. Com comissao.eventual, só no caso avulso Z10, falso',
     'iamspe': 'health: idade do titular, dos beneficiários e dos agregados. Sem o campo, contributes falso',
     'dependentes_irrf': 'dependents',
     'gratificacoes.gdac, pesquisador e estenotipista': 'gratifications',
-    'gratificacoes.representacao': 'gratifications. O motor não aceita o valor informado: paga o do cadastro',
-    'gratificacoes.representacao_incorporada': 'fora do motor: não há campo. Em `variantes`, o valor lançado no campo de décimos incorporados',
+    'gratificacoes.representacao': 'gratifications, com o valor em representationAmount. Campo novo da 11d',
+    'gratificacoes.representacao_incorporada': 'incorporatedRepresentation. Campo novo da 11d',
     'gratificacoes.insalubridade': 'hazardPay.degree',
     'pensao.percentual, valor_fixo e decisao_judicial': 'alimony.mode, percent, amount e hasLegalTitle',
     'pensao.base': 'bruto: alimony.included com todos os abatimentos desligados. líquido: padrão do cadastro; em `variantes`, com todos os descontos legais abatidos',
@@ -139,7 +140,7 @@ const CAMPOS = {
     'eventos.ferias_em_dinheiro': 'leaveCash.ferias, por necessidade do serviço e com o terço já pago (R-29)',
     'eventos.decimo_terceiro': 'thirteenth: antecipação ou acerto, com antecipacao_paga em advanceReceived',
     'variaveis_no_ano (insalubridade)': 'averages.insalubridade: meses e valor mensal, lido do cadastro do motor pelo grau',
-    'variaveis_no_ano (substituição)': 'averages.substituicao.total: o motor pede os reais recebidos no ano, e não os dias. O comparador usa o que o próprio motor paga por esses dias, contados até 30/11',
+    'variaveis_no_ano (substituição)': 'averages.designacao.total, a designação do código 011.002: o motor pede os reais recebidos no ano, e não os dias. O comparador usa o que o próprio motor paga por esses dias, contados até 30/11',
     'insalubridade no mês do 13º': 'averages.insalubridade.months = 1, o mês do cenário',
     'diligencias.pagos': 'warrants.deposits, com depósito no primeiro dia do mês',
     'diligencias.gratuitos_com_deslocamento': 'warrants.freeQuotas: uma cota por mandado',
@@ -185,6 +186,8 @@ const SONDAS = [
         comissao: { ...naComissao('Supervisor de Serviço'), nivel: 2 }, iamspe },
     { id: 'Z09', titulo: 'Graduação de quem só tem comissão de Auxiliar Judiciário Encarregado', competencia: '2026-09',
         servidor: { ...soDeComissao, titulo: 'graduação' }, comissao: naComissao('Auxiliar Judiciário Encarregado'), iamspe },
+    { id: 'Z10', titulo: 'Escrevente em substituição eventual de Chefe de Seção por 10 dias', competencia: '2026-09', servidor: escrevente,
+        comissao: { ...naComissao('Chefe de Seção Judiciário', 'substituição'), dias: 10, eventual: true }, iamspe },
 ];
 
 const diasDoMes = competencia => new Date(Date.UTC(+competencia.slice(0, 4), +competencia.slice(5), 0)).getUTCDate();
@@ -223,7 +226,7 @@ function traduzir(cenario, { idDoCargo, corte, decimosDe, insalubridadeDe }) {
         };
         if (nomeado) entrada.commission = daComissao;
         else if (comissao) {
-            entrada.substitutions = [{ id: 1, ...daComissao, period: { modo: 'dias' }, quantity: comissao.dias ?? diasDoMes(competencia) }];
+            entrada.substitutions = [{ id: 1, ...daComissao, designated: !comissao.eventual, period: { modo: 'dias' }, quantity: comissao.dias ?? diasDoMes(competencia) }];
         }
         if (s.decimos) entrada.incorporatedAmount = decimosDe(cenario.decimos_como ?? cenario.id);
         if (s.abono_de_permanencia) entrada.permanence = {};
@@ -231,19 +234,21 @@ function traduzir(cenario, { idDoCargo, corte, decimosDe, insalubridadeDe }) {
     if (s.titulo) {
         entrada.qualification = { title: NIVEIS[s.titulo] };
         if (entrada.substitutions) {
-            entrada.qualification.parcels = { substituicao: true };
-            variantes.push({ nome: 'AQ não incide sobre a substituição', entrada: { qualification: { title: NIVEIS[s.titulo], parcels: { substituicao: false } } } });
+            const rubrica = comissao.eventual ? 'substituicao' : 'designacao';
+            entrada.qualification.parcels = { [rubrica]: true };
+            variantes.push({ nome: 'AQ não incide sobre a substituição', entrada: { qualification: { title: NIVEIS[s.titulo], parcels: { [rubrica]: false } } } });
         }
     }
-    if ('ingresso_com_nivel_superior' in s) fora.push('servidor.ingresso_com_nivel_superior: não há campo');
+    if ('ingresso_com_nivel_superior' in s) entrada.joinedBeforeRequirement = !s.ingresso_com_nivel_superior;
+
+    if (s.sp_prevcom && !s.base_ampliada && comissao) {
+        variantes.push({ nome: 'opção expressa pelas parcelas não incorporáveis', entrada: { pension: { ...entrada.pension, includeOptionalParcels: true } } });
+    }
 
     const gratificacoes = ['gdac', 'pesquisador', 'estenotipista', 'representacao'].filter(id => g[id]);
     if (gratificacoes.length) entrada.gratifications = gratificacoes;
-    if (g.representacao) fora.push(`gratificacoes.representacao: o motor não aceita o valor informado (${g.representacao})`);
-    if (g.representacao_incorporada) {
-        fora.push('gratificacoes.representacao_incorporada: não há campo');
-        variantes.push({ nome: 'representação incorporada lançada como décimos', entrada: { incorporatedAmount: Number(g.representacao_incorporada) } });
-    }
+    if (g.representacao) entrada.representationAmount = Number(g.representacao);
+    if (g.representacao_incorporada) entrada.incorporatedRepresentation = Number(g.representacao_incorporada);
     if (g.insalubridade) entrada.hazardPay = { degree: GRAUS_INSALUBRIDADE[g.insalubridade] };
 
     if (pensao) {
@@ -276,7 +281,7 @@ function traduzir(cenario, { idDoCargo, corte, decimosDe, insalubridadeDe }) {
         };
     }
     let substituicaoNoAno;
-    if (decimo?.parcela === 'antecipação') entrada.thirteenth = { part: 'antecipacao' };
+    if (decimo?.parcela === 'antecipação') entrada.thirteenth = { part: 'antecipacao', ...(s.ingresso.slice(0, 4) === competencia.slice(0, 4) && { startDate: s.ingresso }) };
     else if (decimo) {
         const anoInteiro = s.ingresso.slice(0, 4) < competencia.slice(0, 4);
         const medias = {};
@@ -285,13 +290,16 @@ function traduzir(cenario, { idDoCargo, corte, decimosDe, insalubridadeDe }) {
             if (v.verba === 'insalubridade') medias.insalubridade = { months: v.meses, monthly: insalubridadeDe(GRAUS_INSALUBRIDADE[v.grau]) };
             else {
                 substituicaoNoAno = { positionId: idDoCargo(v.cargo, 'comissao'), workplace: v.lotacao ?? 'geral', step: String(v.nivel), dias: v.dias };
-                medias.substituicao = {};
+                medias.designacao = {};
             }
         }
         entrada.thirteenth = {
             part: 'acerto', fullYear: anoInteiro, ...(!anoInteiro && { startDate: s.ingresso }),
             advanceReceived: Number(decimo.antecipacao_paga), ...(Object.keys(medias).length && { averages: medias }),
         };
+        if (entrada.permanence) {
+            variantes.push({ nome: 'abono de permanência também sobre a SPPREV do 13º', entrada: { thirteenth: { ...entrada.thirteenth, included: { abono_sobre_13: true } } } });
+        }
     }
     if (d) {
         const pagos = { withDisplacement: d.pagos_com_deslocamento, withoutDisplacement: d.pagos_remotos };
@@ -422,8 +430,8 @@ try {
         const fim = new Date(Date.UTC(2026, 10, 30));
         const inicio = new Date(fim.getTime() - (dias - 1) * 86_400_000);
         const [dataInicio, dataFim] = [inicio, fim].map(data => data.toISOString().slice(0, 10));
-        const resultado = await calcular('2026-11', { ...entrada, substitutions: [{ id: 1, ...cargo, period: { modo: 'datas', dataInicio, dataFim } }] });
-        return resultado.breakdown.stateCivilPayrollMemory.parcels.find(item => item.id === 'substituicao').amount;
+        const resultado = await calcular('2026-11', { ...entrada, substitutions: [{ id: 1, ...cargo, designated: true, period: { modo: 'datas', dataInicio, dataFim } }] });
+        return resultado.breakdown.stateCivilPayrollMemory.parcels.find(item => item.id === 'designacao').amount;
     }
 
     const calcularTodos = async cenarios => {
@@ -436,7 +444,7 @@ try {
         const { entrada, fora, variantes = [], substituicaoNoAno } = traduzir(cenario, contexto);
         const comum = { id, titulo, competencia, fora_do_motor: fora };
         if (!entrada) return comum;
-        if (substituicaoNoAno) entrada.thirteenth.averages.substituicao.total = await totalSubstituido(entrada, substituicaoNoAno);
+        if (substituicaoNoAno) entrada.thirteenth.averages.designacao.total = await totalSubstituido(entrada, substituicaoNoAno);
         const { recusas, ...resultado } = await rodar(competencia, entrada, cenario.dependentes_irrf);
         const calculadas = [];
         for (const { nome, entrada: troca } of variantes) {

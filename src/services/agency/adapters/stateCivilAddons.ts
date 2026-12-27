@@ -2,15 +2,17 @@ import type { CourtConfig } from '../../../types';
 import type { StateCivilInputs, StateCivilPayrollInput, StateCivilPosition } from '../../../types/stateCivilPayroll';
 import { resolveMonth } from '../../config/monthlyRule';
 import { stateCivilExercise, stateCivilOwnWorkplace } from '../engine/modules/stateCivilCommission';
-import { eligibleStateCivilGratifications, hasFixedAmountInTable } from '../engine/modules/stateCivilGratifications';
+import {
+    eligibleStateCivilGratifications, hasFixedAmountInTable, INCORPORATED_REPRESENTATION_ID, REPRESENTATION_ID,
+} from '../engine/modules/stateCivilGratifications';
 import { stateCivilWarrantProblem, isStateCivilWarrantEligible } from '../engine/modules/stateCivilWarrantReimbursement';
 import { stateCivilBenefitsProblem } from '../engine/modules/stateCivilBenefits';
 import { stateCivilAlimonyProblem } from '../engine/modules/stateCivilAlimony';
 import { stateCivilPermanenceProblem } from '../engine/modules/stateCivilPermanence';
 import { isTitleAboveRequirement } from '../engine/modules/stateCivilQualification';
-import { stateCivilSubstitutionProblem, SUBSTITUTION_ID } from '../engine/modules/stateCivilSubstitution';
+import { stateCivilSubstitutionProblem, substitutionRubricOf } from '../engine/modules/stateCivilSubstitution';
 
-export type StateCivilAddonAnswerId = 'aq' | 'tempo' | 'insalubridade' | 'substituicao' | 'abono' | 'pensao' | 'auxilios' | 'diligencias';
+export type StateCivilAddonAnswerId = 'aq' | 'tempo' | 'decimos' | 'insalubridade' | 'substituicao' | 'abono' | 'pensao' | 'auxilios' | 'diligencias';
 
 /** Cargo escolhido, na tabela da competência. */
 export const stateCivilPositionOf = (config: CourtConfig, competence: string, { positionId }: Pick<StateCivilInputs, 'positionId'>): StateCivilPosition | undefined =>
@@ -20,6 +22,10 @@ export const stateCivilPositionOf = (config: CourtConfig, competence: string, { 
 export const stateCivilTitlePositions = (config: CourtConfig, competence: string, inputs: StateCivilInputs) =>
     [inputs, ...(inputs.situation === 'efetivo_em_comissao' && inputs.commission ? [inputs.commission] : [])]
         .map(item => stateCivilPositionOf(config, competence, item)).filter((item): item is StateCivilPosition => Boolean(item));
+
+/** Exigência de escolaridade anterior do cargo efetivo: a tela pergunta se a pessoa entrou antes da mudança. */
+export const priorRequirementOf = (config: CourtConfig, competence: string, inputs: StateCivilInputs) =>
+    inputs.situation === 'so_comissao' ? undefined : stateCivilPositionOf(config, competence, inputs)?.prior_requirement;
 
 /** Gratificações que a tela oferece para o cargo e a lotação em exercício. */
 export function stateCivilGratificationOptions(config: CourtConfig, competence: string, inputs: StateCivilInputs) {
@@ -31,7 +37,7 @@ export function stateCivilGratificationOptions(config: CourtConfig, competence: 
 /** Gratificações e substituição recebidas para as quais nenhuma norma lida diz se o AQ incide: a pessoa responde. */
 export const undecidedQualificationParcels = (config: CourtConfig, competence: string, inputs: StateCivilInputs) => {
     const { rubrics } = config.stateCivilPayroll!.rules;
-    const received = [...(inputs.substitutions?.length ? [SUBSTITUTION_ID] : []),
+    const received = [...(inputs.substitutions ?? []).map(substitutionRubricOf), ...(inputs.incorporatedRepresentation ? [INCORPORATED_REPRESENTATION_ID] : []),
         ...stateCivilGratificationOptions(config, competence, inputs).map(option => option.id).filter(id => inputs.gratifications?.includes(id))];
     return rubrics.filter(item => received.includes(item.id) && item.bases.qualification === 'undecided').map(({ id, label }) => ({ id, label }));
 };
@@ -48,7 +54,9 @@ export function dropIncompatibleAddons(config: CourtConfig, competence: string, 
     const removed: string[] = [];
 
     const { qualification } = next;
-    if (qualification && !stateCivilTitlePositions(config, competence, next).every(item => isTitleAboveRequirement(qualification.title, item))) {
+    if (next.joinedBeforeRequirement !== undefined && !priorRequirementOf(config, competence, next)) delete next.joinedBeforeRequirement;
+    if (qualification && !stateCivilTitlePositions(config, competence, next)
+        .every(item => isTitleAboveRequirement(qualification.title, item, next.joinedBeforeRequirement))) {
         delete next.qualification;
         removed.push('título do AQ');
     }
@@ -64,8 +72,14 @@ export function dropIncompatibleAddons(config: CourtConfig, competence: string, 
     if (next.hazardPay) next.hazardPay = { degree: next.hazardPay.degree };
     if (onlyCommission && next.incorporatedAmount) {
         delete next.incorporatedAmount;
+        delete next.incorporatedJudicialAmount;
         removed.push('décimos incorporados');
     }
+    if (onlyCommission && next.incorporatedRepresentation) {
+        delete next.incorporatedRepresentation;
+        removed.push('representação incorporada');
+    }
+    if (!next.gratifications?.includes(REPRESENTATION_ID)) delete next.representationAmount;
     if (next.permanence && onlyCommission) {
         delete next.permanence;
         removed.push('abono de permanência');
@@ -95,6 +109,9 @@ export function missingStateCivilAddonAnswers(config: CourtConfig, competence: s
     const warrantProblem = stateCivilWarrantProblem(inputs, rules, competence);
     return [
         warrantProblem && { id: 'diligencias' as const, message: warrantProblem },
+        (inputs.incorporatedJudicialAmount ?? 0) > (inputs.incorporatedAmount ?? 0) && {
+            id: 'decimos' as const, message: 'Décimos incorporados: a parte da Gratificação Judiciária não pode passar do valor mensal.',
+        },
         benefitsProblem && { id: 'auxilios' as const, message: benefitsProblem },
         undecided.length > 0 && { id: 'aq' as const, message: `Diga se o AQ incide sobre: ${undecided.map(option => option.label).join(', ')}.` },
         timeOpen && {
@@ -118,7 +135,7 @@ export function engineBenefits(benefits: StateCivilInputs['benefits']): StateCiv
 
 /** Adicionais no formato do motor. Campo em branco fica de fora: quem barra o cálculo são as perguntas acima. */
 export function toEngineAddons(inputs: StateCivilInputs): Partial<StateCivilPayrollInput> {
-    const { qualification, serviceTime, gratifications, hazardPay, incorporatedAmount, substitutions, permanence } = inputs;
+    const { qualification, serviceTime, gratifications, hazardPay, incorporatedAmount, incorporatedJudicialAmount, substitutions, permanence } = inputs;
     const benefits = engineBenefits(inputs.benefits);
     const { warrants } = inputs;
     const option = serviceTime?.includesQualification === undefined ? {} : { includesQualification: serviceTime.includesQualification };
@@ -127,11 +144,13 @@ export function toEngineAddons(inputs: StateCivilInputs): Partial<StateCivilPayr
             ? { admissionDate: serviceTime.admissionDate, interruptionDays: serviceTime.interruptionDays ?? 0, ...option } : undefined
         : typeof serviceTime?.periods === 'number' ? { periods: serviceTime.periods, ...option } : undefined;
     return {
-        ...(qualification && { qualification }),
+        ...(qualification && { qualification, ...(inputs.joinedBeforeRequirement !== undefined && { joinedBeforeRequirement: inputs.joinedBeforeRequirement }) }),
         ...(time && { serviceTime: time }),
         ...(gratifications?.length && { gratifications }),
         ...(hazardPay && { hazardPay }),
-        ...(incorporatedAmount && { incorporatedAmount }),
+        ...(incorporatedAmount && { incorporatedAmount, ...(incorporatedJudicialAmount && { incorporatedJudicialAmount }) }),
+        ...(inputs.incorporatedRepresentation && { incorporatedRepresentation: inputs.incorporatedRepresentation }),
+        ...(inputs.representationAmount && gratifications?.includes(REPRESENTATION_ID) && { representationAmount: inputs.representationAmount }),
         ...(substitutions?.length && { substitutions }),
         ...(permanence && { permanence }),
         ...(benefits && { benefits }),

@@ -1116,15 +1116,21 @@
      "situacao": "Lida"
     },
     "spprev": {
-     "status": "NC",
-     "regra": "Natureza permanente ou não depende da concessão; falta holerite.",
+     "status": "condicional",
+     "regra": "Não incorporada no anexo do tutorial da SGP: fora da base padrão; entra com a opção pela base ampliada.",
      "fontes": [
-      "L07"
+      "L07",
+      "T16",
+      "T25"
      ],
-     "situacao": "A conferir",
-     "evidenciaFaltante": "Natureza permanente ou não depende da concessão; falta holerite.",
-     "pendencia": "T-14",
-     "padraoAdotado": "afirmativa"
+     "situacao": "Lida",
+     "dadoDecisorio": "Opção pela base de contribuição (Comunicado SGP 87/2025).",
+     "resultadoPorHipotese": {
+      "sem_opcao": "Não integra a base da SPPREV.",
+      "com_opcao": "Integra a base, respeitado o teto aplicável."
+     },
+     "ausenciaDado": "Aplicar a base padrão (sem a opção) e mostrar a premissa.",
+     "pendencia": "T-14"
     },
     "iamspe": {
      "status": "afirmativa",
@@ -1267,15 +1273,21 @@
      "situacao": "Lida"
     },
     "spprev": {
-     "status": "NC",
-     "regra": "Natureza permanente ou não depende da concessão; falta holerite.",
+     "status": "condicional",
+     "regra": "Não incorporada no anexo do tutorial da SGP: fora da base padrão; entra com a opção pela base ampliada.",
      "fontes": [
-      "L07"
+      "L07",
+      "T16",
+      "T25"
      ],
-     "situacao": "A conferir",
-     "evidenciaFaltante": "Natureza permanente ou não depende da concessão; falta holerite.",
-     "pendencia": "T-14",
-     "padraoAdotado": "afirmativa"
+     "situacao": "Lida",
+     "dadoDecisorio": "Opção pela base de contribuição (Comunicado SGP 87/2025).",
+     "resultadoPorHipotese": {
+      "sem_opcao": "Não integra a base da SPPREV.",
+      "com_opcao": "Integra a base, respeitado o teto aplicável."
+     },
+     "ausenciaDado": "Aplicar a base padrão (sem a opção) e mostrar a premissa.",
+     "pendencia": "T-14"
     },
     "iamspe": {
      "status": "afirmativa",
@@ -1418,15 +1430,21 @@
      "situacao": "Lida"
     },
     "spprev": {
-     "status": "NC",
-     "regra": "Natureza permanente ou não depende da concessão; falta holerite.",
+     "status": "condicional",
+     "regra": "Não incorporada no anexo do tutorial da SGP: fora da base padrão; entra com a opção pela base ampliada.",
      "fontes": [
-      "L07"
+      "L07",
+      "T16",
+      "T25"
      ],
-     "situacao": "A conferir",
-     "evidenciaFaltante": "Natureza permanente ou não depende da concessão; falta holerite.",
-     "pendencia": "T-14",
-     "padraoAdotado": "afirmativa"
+     "situacao": "Lida",
+     "dadoDecisorio": "Opção pela base de contribuição (Comunicado SGP 87/2025).",
+     "resultadoPorHipotese": {
+      "sem_opcao": "Não integra a base da SPPREV.",
+      "com_opcao": "Integra a base, respeitado o teto aplicável."
+     },
+     "ausenciaDado": "Aplicar a base padrão (sem a opção) e mostrar a premissa.",
+     "pendencia": "T-14"
     },
     "iamspe": {
      "status": "afirmativa",
@@ -1532,7 +1550,7 @@
     "fatoGerador": "Designação para equipe de gabinete ou automatizações do eproc.",
     "elegibilidade": "Escrevente Técnico Judiciário designado.",
     "incompatibilidades": "Vedada com serviço extraordinário e trabalho noturno (Regulamento, art. 139).",
-    "formula": "100% do 1-A (R$ 972,37). O percentual vem do Relatório de Gestão, sem o ato que o fixou.",
+    "formula": "Valor do contracheque. Sem ele, 100% do 1-A (R$ 972,37), percentual do Relatório de Gestão, sem o ato que o fixou.",
     "base": "Padrão 1-A.",
     "dependencias": [],
     "unidade": "R$/mês",
@@ -1650,6 +1668,147 @@
      "T19",
      "T12",
      "T14"
+    ],
+    "situacao": "Lida",
+    "classificacaoProjeto": [
+     "N",
+     "C"
+    ],
+    "alcanceDecisaoJudicial": "Não aplicável.",
+    "situacaoCatalogo": "A conferir",
+    "catalogoNormativoIds": [],
+    "entregaAlvo": "Fase 6",
+    "testeAssociado": "A criar na entrega alvo"
+   }
+  },
+  {
+   "identificacao": {
+    "id": "REPRESENTACAO_INCORPORADA",
+    "familia": "REPRESENTACAO_GABINETE",
+    "codigoOficial": "005.001",
+    "descricao": "Gratificação de representação incorporada (valor informado)",
+    "natureza": "remuneratória",
+    "orgao": "TJSP",
+    "beneficiario": "Servidor ativo do TJSP",
+    "regime": "Estatutário civil do Estado de São Paulo",
+    "fontePagadora": "Tribunal de Justiça de São Paulo"
+   },
+   "periodo": {
+    "vigenciaInicial": "2025-07-01",
+    "vigenciaFinal": null,
+    "efeitosFinanceirosInicio": "2025-07-01",
+    "efeitosFinanceirosFim": null,
+    "competenciaAquisicao": "mensal",
+    "competenciaReferencia": "mês da folha",
+    "competenciaPagamento": "mês da folha"
+   },
+   "calculo": {
+    "fatoGerador": "Representação já incorporada.",
+    "elegibilidade": "Quem incorporou até 12/11/2019 (EC 103/2019).",
+    "incompatibilidades": "Nenhuma registrada.",
+    "formula": "Valor informado pelo servidor.",
+    "base": "Contracheque.",
+    "dependencias": [],
+    "unidade": "R$/mês",
+    "limites": "Teto remuneratório, quando ativado (fase 9).",
+    "arredondamento": "A conferir (T-04)."
+   },
+   "incidencias": {
+    "aq": {
+     "status": "NC",
+     "regra": "Nenhum ato lido trata o AQ sobre a representação incorporada.",
+     "fontes": [
+      "T20"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Nenhum ato lido trata o AQ sobre a representação incorporada.",
+     "pendencia": "T-14",
+     "padraoAdotado": null
+    },
+    "ats": {
+     "status": "afirmativa",
+     "regra": "O tutorial da folha põe as representações incorporadas na base de ATS.",
+     "fontes": [
+      "T25",
+      "L01"
+     ],
+     "situacao": "Lida"
+    },
+    "sextaParte": {
+     "status": "afirmativa",
+     "regra": "O tutorial da folha põe as representações incorporadas na base de sexta-parte.",
+     "fontes": [
+      "T25",
+      "L01"
+     ],
+     "situacao": "Lida"
+    },
+    "spprev": {
+     "status": "afirmativa",
+     "regra": "Vencimento e vantagens permanentes formam a base de contribuição.",
+     "fontes": [
+      "L07"
+     ],
+     "situacao": "Lida"
+    },
+    "iamspe": {
+     "status": "afirmativa",
+     "regra": "Entra na retribuição total mensal: toda parcela percebida a qualquer título.",
+     "fontes": [
+      "L10"
+     ],
+     "situacao": "Lida"
+    },
+    "irrf": {
+     "status": "afirmativa",
+     "regra": "Rendimento tributável: a tributação não depende do nome da parcela.",
+     "fontes": [
+      "L18",
+      "L16"
+     ],
+     "situacao": "Lida"
+    },
+    "decimoTerceiro": {
+     "status": "afirmativa",
+     "regra": "Gratificação incorporada compõe a remuneração integral (art. 1º, § 1º, item 4).",
+     "fontes": [
+      "L11"
+     ],
+     "situacao": "Lida"
+    },
+    "tercoFerias": {
+     "status": "afirmativa",
+     "regra": "Compõe o salário normal das férias, sobre o qual se calcula o terço.",
+     "fontes": [
+      "L17",
+      "T09"
+     ],
+     "situacao": "Lida"
+    },
+    "teto": {
+     "status": "afirmativa",
+     "regra": "Entra no limite: vantagens de qualquer natureza.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "Lida"
+    }
+   },
+   "incorporacao": {
+    "status": "afirmativa",
+    "regra": "Vantagem permanente: integra a remuneração e a base previdenciária.",
+    "fontes": [
+     "L07"
+    ],
+    "situacao": "Lida"
+   },
+   "evidencia": {
+    "ato": "Tutorial da SGP sobre o desmembramento da folha",
+    "dispositivo": "Quadros de incidência do ATS e da sexta-parte e lista de códigos",
+    "url": "https://aojesp.org.br/wp-content/uploads/2025/08/componentes-dos-vencimentos-desmembramento-da-folha.pdf",
+    "fontes": [
+     "T25",
+     "L07"
     ],
     "situacao": "Lida",
     "classificacaoProjeto": [
@@ -2940,16 +3099,21 @@
      "padraoAdotado": "negativa"
     },
     "spprev": {
-     "status": "NC",
-     "regra": "Padrão: fora. Falta holerite ou laudo com valor.",
+     "status": "condicional",
+     "regra": "Parcela de local de trabalho, não incorporada: fora da base padrão; entra com a opção pela base ampliada (LC 1.012, art. 8º, §§ 1º e 2º).",
      "fontes": [
-      "L12",
-      "L07"
+      "L07",
+      "T16",
+      "T25"
      ],
-     "situacao": "A conferir",
-     "evidenciaFaltante": "Padrão: fora. Falta holerite ou laudo com valor.",
-     "pendencia": "T-12",
-     "padraoAdotado": "negativa"
+     "situacao": "Lida",
+     "dadoDecisorio": "Opção pela base de contribuição (Comunicado SGP 87/2025).",
+     "resultadoPorHipotese": {
+      "sem_opcao": "Não integra a base da SPPREV.",
+      "com_opcao": "Integra a base, respeitado o teto aplicável."
+     },
+     "ausenciaDado": "Aplicar a base padrão (sem a opção) e mostrar a premissa.",
+     "pendencia": "T-12"
     },
     "iamspe": {
      "status": "afirmativa",
@@ -3033,8 +3197,8 @@
    "identificacao": {
     "id": "SUBSTITUICAO",
     "familia": "SUBSTITUICAO",
-    "codigoOficial": "011.001 / 011.002",
-    "descricao": "Diferença por substituição ou cargo vago",
+    "codigoOficial": "NC",
+    "descricao": "Diferença por substituição eventual",
     "natureza": "remuneratória",
     "orgao": "TJSP",
     "beneficiario": "Servidor ativo do TJSP",
@@ -3077,23 +3241,25 @@
     },
     "ats": {
      "status": "NC",
-     "regra": "Verba eventual no padrão adotado; falta holerite.",
+     "regra": "O tutorial da folha não trata da substituição eventual. Fica fora no padrão adotado, também quando a pessoa não diz o tipo; falta holerite.",
      "fontes": [
+      "T25",
       "T21"
      ],
      "situacao": "A conferir",
-     "evidenciaFaltante": "Verba eventual no padrão adotado; falta holerite.",
+     "evidenciaFaltante": "O tutorial da folha não trata da substituição eventual. Fica fora no padrão adotado, também quando a pessoa não diz o tipo; falta holerite.",
      "pendencia": "T-11",
      "padraoAdotado": "negativa"
     },
     "sextaParte": {
      "status": "NC",
-     "regra": "Verba eventual no padrão adotado; falta holerite.",
+     "regra": "O tutorial da folha não trata da substituição eventual. Fica fora no padrão adotado, também quando a pessoa não diz o tipo; falta holerite.",
      "fontes": [
+      "T25",
       "T21"
      ],
      "situacao": "A conferir",
-     "evidenciaFaltante": "Verba eventual no padrão adotado; falta holerite.",
+     "evidenciaFaltante": "O tutorial da folha não trata da substituição eventual. Fica fora no padrão adotado, também quando a pessoa não diz o tipo; falta holerite.",
      "pendencia": "T-11",
      "padraoAdotado": "negativa"
     },
@@ -3174,6 +3340,164 @@
     "dispositivo": "Arts. 48 a 57; art. 5º",
     "url": "https://www.tjsp.jus.br/Download/Portal/Biblioteca/Biblioteca/Legislacao/RegulamentoInternoServidoresTJSP.pdf",
     "fontes": [
+     "T17",
+     "L01",
+     "T02"
+    ],
+    "situacao": "Lida",
+    "classificacaoProjeto": [
+     "N",
+     "C"
+    ],
+    "alcanceDecisaoJudicial": "Não aplicável.",
+    "situacaoCatalogo": "A conferir",
+    "catalogoNormativoIds": [],
+    "entregaAlvo": "Fase 6",
+    "testeAssociado": "A criar na entrega alvo"
+   }
+  },
+  {
+   "identificacao": {
+    "id": "DESIGNACAO",
+    "familia": "SUBSTITUICAO",
+    "codigoOficial": "011.001 / 011.002",
+    "descricao": "Designação em substituição ou em cargo vago",
+    "natureza": "remuneratória",
+    "orgao": "TJSP",
+    "beneficiario": "Servidor ativo do TJSP",
+    "regime": "Estatutário civil do Estado de São Paulo",
+    "fontePagadora": "Tribunal de Justiça de São Paulo"
+   },
+   "periodo": {
+    "vigenciaInicial": "2025-07-01",
+    "vigenciaFinal": null,
+    "efeitosFinanceirosInicio": "2025-07-01",
+    "efeitosFinanceirosFim": null,
+    "competenciaAquisicao": "mensal",
+    "competenciaReferencia": "mês da folha",
+    "competenciaPagamento": "mês da folha"
+   },
+   "calculo": {
+    "fatoGerador": "Designação para cargo de direção, chefia ou encarregatura, em substituição ou em cargo vago.",
+    "elegibilidade": "Substituto que preencha os requisitos (art. 48).",
+    "incompatibilidades": "Nenhuma registrada.",
+    "formula": "Diferença diária entre os cargos, pelos dias de substituição.",
+    "base": "Anexo 03b.",
+    "dependencias": [
+     "DIFERENCA_CARGO_COMISSAO"
+    ],
+    "unidade": "R$/mês",
+    "limites": "Teto remuneratório, quando ativado (fase 9).",
+    "arredondamento": "A conferir (T-04)."
+   },
+   "incidencias": {
+    "aq": {
+     "status": "NC",
+     "regra": "Nenhum ato lido trata o AQ sobre a diferença de substituição.",
+     "fontes": [
+      "T20"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Nenhum ato lido trata o AQ sobre a diferença de substituição.",
+     "pendencia": "T-11",
+     "padraoAdotado": null
+    },
+    "ats": {
+     "status": "afirmativa",
+     "regra": "O tutorial da folha põe na base de ATS os códigos de diferença de cargo em comissão iniciados por 011.",
+     "fontes": [
+      "T25",
+      "L01"
+     ],
+     "situacao": "Lida"
+    },
+    "sextaParte": {
+     "status": "afirmativa",
+     "regra": "O tutorial da folha põe na base de sexta-parte os códigos de diferença de cargo em comissão iniciados por 011.",
+     "fontes": [
+      "T25",
+      "L01"
+     ],
+     "situacao": "Lida"
+    },
+    "spprev": {
+     "status": "condicional",
+     "regra": "Diferença por substituição fora da base padrão; entra com a opção pela base ampliada.",
+     "fontes": [
+      "L07",
+      "T16"
+     ],
+     "situacao": "Lida",
+     "dadoDecisorio": "Opção pela base de contribuição (Comunicado SGP 87/2025).",
+     "resultadoPorHipotese": {
+      "sem_opcao": "Não integra a base da SPPREV.",
+      "com_opcao": "Integra a base, respeitado o teto aplicável."
+     },
+     "ausenciaDado": "Aplicar a base padrão (sem a opção) e mostrar a premissa."
+    },
+    "iamspe": {
+     "status": "afirmativa",
+     "regra": "Entra na retribuição total mensal: toda parcela percebida a qualquer título.",
+     "fontes": [
+      "L10"
+     ],
+     "situacao": "Lida"
+    },
+    "irrf": {
+     "status": "afirmativa",
+     "regra": "Rendimento tributável: a tributação não depende do nome da parcela.",
+     "fontes": [
+      "L18",
+      "L16"
+     ],
+     "situacao": "Lida"
+    },
+    "decimoTerceiro": {
+     "status": "afirmativa",
+     "regra": "Entra por 1/12 da média do ano (art. 1º, § 2º, item 11), com os quinquênios e a sexta-parte sobre a média.",
+     "fontes": [
+      "L11"
+     ],
+     "situacao": "Lida",
+     "forma": "1/12"
+    },
+    "tercoFerias": {
+     "status": "condicional",
+     "regra": "Só com mais de um ano de percepção (Regulamento, art. 51).",
+     "fontes": [
+      "T17"
+     ],
+     "situacao": "Lida",
+     "dadoDecisorio": "Tempo de percepção da diferença.",
+     "resultadoPorHipotese": {
+      "mais_de_um_ano": "Integra a remuneração das férias e o terço.",
+      "ate_um_ano": "Não integra."
+     },
+     "ausenciaDado": "Não incluir e avisar."
+    },
+    "teto": {
+     "status": "afirmativa",
+     "regra": "Entra no limite: vantagens de qualquer natureza.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "Lida"
+    }
+   },
+   "incorporacao": {
+    "status": "negativa",
+    "regra": "Diferença temporária não se incorpora.",
+    "fontes": [
+     "L07"
+    ],
+    "situacao": "Lida"
+   },
+   "evidencia": {
+    "ato": "Tutorial da SGP, Regulamento Interno e LC 1.111/2010",
+    "dispositivo": "Arts. 48 a 57; art. 5º",
+    "url": "https://aojesp.org.br/wp-content/uploads/2025/08/componentes-dos-vencimentos-desmembramento-da-folha.pdf",
+    "fontes": [
+     "T25",
      "T17",
      "L01",
      "T02"

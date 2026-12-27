@@ -1,12 +1,14 @@
-import type { StateCivilParcel, StateCivilPayrollInput, StateCivilPayrollRules, StateCivilPosition } from '../../../../types/stateCivilPayroll';
+import type { StateCivilParcel, StateCivilPayrollInput, StateCivilPayrollRules, StateCivilPendency, StateCivilPosition } from '../../../../types/stateCivilPayroll';
 import { resolveMonth } from '../../../config/monthlyRule';
 import { centsToCurrency, roundHalfUpToCents } from '../decimalPrecision';
+import { stateCivilIncorporatedCents } from './stateCivilDifference';
 import { closeStateCivilCents, makeStateCivilParcel, percentOfCents } from './stateCivilParcels';
 import type { StateCivilPendencySource } from './stateCivilPendencies';
 import { requireRule } from './stateRuleVersions';
 
 /** Rubrica da representação, cadastrada em bloco próprio porque o percentual ainda não tem ato confirmado. */
 export const REPRESENTATION_ID = 'representacao';
+export const INCORPORATED_REPRESENTATION_ID = 'representacao_incorporada';
 
 export interface StateCivilGratificationOption {
     id: string;
@@ -40,14 +42,22 @@ export function eligibleStateCivilGratifications(
 export const hasFixedAmountInTable = (position: StateCivilPosition | undefined, { workplace }: Assignment) =>
     position?.workplaces[workplace]?.fixed_amount !== undefined;
 
-/** Gratificações por designação, insalubridade e décimos informados. */
+/** Valor do contracheque em centavos; ausente quando a pessoa não informa. */
+function informed(value: number | undefined, label: string): number | undefined {
+    if (value === undefined) return undefined;
+    if (!Number.isFinite(value) || value <= 0) throw new Error(`${label}: informe um valor maior que zero.`);
+    return roundHalfUpToCents(value);
+}
+
+/** Gratificações por designação, insalubridade, décimos e representação informados. */
 export function calculateStateCivilGratifications(
     input: StateCivilPayrollInput,
     rules: StateCivilPayrollRules,
     { hasFixedAmount, ...exercise }: Exercise & { hasFixedAmount: boolean },
     referenceCents: number,
     competence: string,
-): { parcels: StateCivilParcel[]; pendencies: StateCivilPendencySource[] } {
+): { parcels: StateCivilParcel[]; pendencies: StateCivilPendencySource[]; notices: StateCivilPendency[] } {
+    const notices: StateCivilPendency[] = [];
     const parcels: StateCivilParcel[] = [];
     const pendencies: StateCivilPendencySource[] = [];
     const eligible = eligibleStateCivilGratifications(rules, exercise.position, exercise, competence);
@@ -55,10 +65,16 @@ export function calculateStateCivilGratifications(
     for (const id of new Set(input.gratifications)) {
         const item = eligible.find(option => option.id === id);
         if (!item) throw new Error(`${exercise.position.label}: a gratificação "${id}" não vale para este cargo, esta lotação ou este mês.`);
-        const parcel = makeStateCivilParcel(rules, id, closeStateCivilCents(rules, id, percentOfCents(referenceCents, item.percent)), {
-            percent: item.percent, percentBase: centsToCurrency(referenceCents), source: item.source, origin: 'gratificacao',
-        });
+        const informedCents = id === REPRESENTATION_ID ? informed(input.representationAmount, 'Representação') : undefined;
+        const parcel = informedCents !== undefined ? makeStateCivilParcel(rules, id, informedCents, { source: '', origin: 'gratificacao' })
+            : makeStateCivilParcel(rules, id, closeStateCivilCents(rules, id, percentOfCents(referenceCents, item.percent)), {
+                percent: item.percent, percentBase: centsToCurrency(referenceCents), source: item.source, origin: 'gratificacao',
+            });
         parcels.push(parcel);
+        if (id === REPRESENTATION_ID && informedCents === undefined) notices.push({
+            id: 'representacao_valor', subjects: [parcel.label], affectsNet: true,
+            message: 'Nenhum ato lido fixa o valor da representação. A conta usa o percentual do Relatório de Gestão do Tribunal. Informe o valor do contracheque.',
+        });
         pendencies.push({ id: rules.cents_rounding.pending_id, subject: parcel.label, affectsNet: true });
         if (id === REPRESENTATION_ID) pendencies.push({ id: rules.representation.pending_id, subject: parcel.label, affectsNet: true });
     }
@@ -78,11 +94,15 @@ export function calculateStateCivilGratifications(
         pendencies.push({ id: rules.hazard_pay.pending_id, subject: parcel.label, affectsNet: true });
     }
 
-    const incorporated = input.incorporatedAmount ?? 0;
-    if (!Number.isFinite(incorporated) || incorporated < 0) throw new Error('Décimos incorporados: informe um valor a partir de zero.');
-    if (incorporated > 0) {
+    const { totalCents: incorporatedCents } = stateCivilIncorporatedCents(input);
+    if (incorporatedCents > 0) {
         if (input.situation === 'so_comissao') throw new Error('Décimos incorporados valem só para titular de cargo efetivo.');
-        parcels.push(makeStateCivilParcel(rules, 'decimos', roundHalfUpToCents(incorporated), { source: '', origin: 'incorporada' }));
+        parcels.push(makeStateCivilParcel(rules, 'decimos', incorporatedCents, { source: '', origin: 'incorporada' }));
     }
-    return { parcels, pendencies };
+    const representationCents = informed(input.incorporatedRepresentation, 'Representação incorporada');
+    if (representationCents !== undefined) {
+        if (input.situation === 'so_comissao') throw new Error('Representação incorporada vale só para titular de cargo efetivo.');
+        parcels.push(makeStateCivilParcel(rules, INCORPORATED_REPRESENTATION_ID, representationCents, { source: '', origin: 'incorporada' }));
+    }
+    return { parcels, pendencies, notices };
 }

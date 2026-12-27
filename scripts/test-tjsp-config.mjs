@@ -54,6 +54,27 @@ for (const previous of beforeActs) {
 for (const [, sql] of tjspMigrations) await database.exec(sql);
 assert.deepEqual(await everything(), afterFirst);
 
+// A correção da revisão só troca o valor antigo: o que foi editado no painel fica.
+const revision = tjspMigrations.find(([file]) => file.includes('tjsp_revisao_corrections'))[1];
+const editConfig = (key, from, to) => database.query(
+  "UPDATE power_config SET config_value = replace(config_value::text, $2, $3)::jsonb WHERE power_name = 'JUDICIARIO_SP' AND config_key = $1", [key, from, to]);
+const revised = async () => {
+  const value = Object.fromEntries((await rows("SELECT config_key, config_value FROM power_config WHERE power_name = 'JUDICIARIO_SP'")).map(row => [row.config_key, row.config_value]));
+  return {
+    education: value.state_civil_positions.versions[0].positions.filter(item => /^(auxiliar|oficial)_de_gabinete/.test(item.id)).map(item => item.required_education),
+    spprev: ['gdac', 'pesquisador', 'estenotipista', 'insalubridade'].map(id => value.state_civil_payroll_rules.rubrics.find(item => item.id === id).bases.spprev),
+  };
+};
+assert.deepEqual(await revised(), { education: ['medio', 'medio'], spprev: Array(4).fill('option_off') });
+await editConfig('state_civil_positions', '"required_education": "medio"', '"required_education": "fundamental"');
+await editConfig('state_civil_payroll_rules', '"spprev": "option_off"', '"spprev": "pending"');
+await database.exec(revision);
+assert.deepEqual(await revised(), { education: ['fundamental', 'fundamental'], spprev: Array(4).fill('pending') });
+for (const row of afterFirst.tjspPower) {
+  await database.query("UPDATE power_config SET config_value = $2::jsonb WHERE power_name = 'JUDICIARIO_SP' AND config_key = $1", [row.config_key, JSON.stringify(row.config_value)]);
+}
+assert.deepEqual(await everything(), afterFirst);
+
 // Órgão igual à ficha versionada.
 const [org] = afterFirst.tjspOrg;
 for (const [field, value] of Object.entries(sheet)) assert.deepEqual(org[field], value, `org_config.${field}`);
@@ -138,11 +159,11 @@ const baseNames = { aq: 'qualification', ats: 'service_time', sextaParte: 'sixth
 const rubricFor = {
   PADRAO: 'padrao', GJ_CARGO_EFETIVO: 'gj', PARCELA_FIXA_TABELA: 'parcela_fixa', DIFERENCA_GABINETE: 'diferenca_gabinete',
   RETEJ: 'retej', DECIMOS_INCORPORADOS: 'decimos', DIFERENCA_CARGO_COMISSAO: 'diferenca_comissao', GDAC: 'gdac',
-  PESQUISADOR: 'pesquisador', ESTENOTIPISTA: 'estenotipista', REPRESENTACAO_GABINETE: 'representacao',
+  PESQUISADOR: 'pesquisador', ESTENOTIPISTA: 'estenotipista', REPRESENTACAO_GABINETE: 'representacao', REPRESENTACAO_INCORPORADA: 'representacao_incorporada',
   AQ_PERMANENTE: 'aq_permanente', AQ_NAO_INCORPORADO: 'aq_nao_incorporado', AQ_JUDICIAL_INCORPORADO: 'aq_incorporado',
   AQ_JUDICIAL_NAO_INCORPORADO: 'aq_nao_incorporado', ATS_PERMANENTE: 'quinquenio_permanente',
   ATS_NAO_INCORPORADO: 'quinquenio_nao_incorporado', SEXTA_PARTE_PERMANENTE: 'sexta_permanente',
-  SEXTA_PARTE_NAO_INCORPORADA: 'sexta_nao_incorporada', INSALUBRIDADE: 'insalubridade', SUBSTITUICAO: 'substituicao',
+  SEXTA_PARTE_NAO_INCORPORADA: 'sexta_nao_incorporada', INSALUBRIDADE: 'insalubridade', SUBSTITUICAO: 'substituicao', DESIGNACAO: 'designacao',
   ABONO_PERMANENCIA: 'abono_permanencia', AUXILIO_ALIMENTACAO: 'alimentacao', AUXILIO_TRANSPORTE: 'transporte',
   AUXILIO_SAUDE: 'saude', AUXILIO_CRECHE: 'creche', AUXILIO_FILHO_DEFICIENCIA: 'filho_deficiencia',
   PECUNIA_LICENCA_PREMIO_FERIAS: 'pecunia', DILIGENCIAS_OFICIAL: 'diligencias',
@@ -170,7 +191,7 @@ assert.deepEqual(divergences, []);
 const [{ definition }] = await rows("SELECT pg_get_functiondef('public.admin_save_normative_act(uuid,integer,jsonb)'::regprocedure) AS definition");
 assert.match(definition, /'pmesp', 'tjsp'\)/);
 const links = afterFirst.acts.flatMap(act => act.document.applications.filter(item => item.org === 'tjsp'));
-assert.equal(links.length, 38);
+assert.equal(links.length, 39);
 assert.equal(new Set(links.map(item => item.id)).size, links.length);
 assert.ok(links.every(item => item.status === 'review' && item.evidence === ''));
 const thirteenthLaw = afterFirst.acts.find(act => act.document.number === '644' && act.document.year === '1989');

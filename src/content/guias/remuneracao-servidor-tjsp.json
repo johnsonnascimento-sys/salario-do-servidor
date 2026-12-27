@@ -168,7 +168,7 @@
         "Adicional de Qualificação (AQ): paga um só título, o maior que estiver acima da escolaridade exigida no cargo.",
         "Quinquênios e sexta-parte: um adicional a cada cinco anos de serviço e, aos vinte anos, a sexta-parte.",
         "Gratificações por atividade, representação e insalubridade: dependem de designação, de exercício em unidade específica ou de laudo.",
-        "Décimos incorporados: informe o valor mensal que já aparece no contracheque."
+        "Décimos e representação incorporados: informe o valor mensal que já aparece no contracheque."
       ]
     },
     {
@@ -179,7 +179,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Quem tem cargo efetivo e é nomeado para um cargo em comissão mantém as rubricas do cargo efetivo e recebe, em linha própria, o que falta para o total do cargo em comissão. Há também a opção pelo vencimento do cargo efetivo. A substituição paga a diferença pelos dias substituídos."
+      "text": "Quem tem cargo efetivo e é nomeado para um cargo em comissão mantém as rubricas do cargo efetivo e recebe, em linha própria, o que falta para o total do cargo em comissão. Há também a opção pelo vencimento do cargo efetivo. A substituição paga a diferença pelos dias substituídos. Na designação em substituição ou em cargo vago, essa diferença também entra nos quinquênios e na sexta-parte. O tutorial da folha não trata da substituição eventual: o simulador a deixa fora dos dois adicionais e avisa."
     },
     {
       "type": "heading",

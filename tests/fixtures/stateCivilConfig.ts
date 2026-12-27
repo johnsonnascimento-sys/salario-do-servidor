@@ -18,6 +18,31 @@ function applyRulePatch(rules: any, { version_fields: versionFields = {}, ...pat
     }
 }
 
+/** Correções da revisão: trocam só o valor antigo, como a migração. */
+const REVISION = '20261229100000_tjsp_revisao_corrections';
+
+function applyRevision(power: Record<string, any>, sql: string) {
+    const block = (tag: string) => JSON.parse(sql.match(new RegExp(`\\$${tag}\\$([\\s\\S]*?)\\$${tag}\\$`))![1]);
+    const { required_education: education, position_fields: fields } = block('tjsp_positions');
+    for (const { positions } of power.state_civil_positions.versions) for (const position of positions) {
+        const fix = education.find((item: any) => item.id === position.id);
+        if (fix && position.required_education === fix.from) position.required_education = fix.to;
+        else Object.assign(position, { ...fields[position.id], ...position });
+    }
+    const { corrections, leave_cash_optional_rubrics: optional, ...additions } = block('tjsp_rules');
+    const rules = power.state_civil_payroll_rules;
+    for (const { id, field, from, to } of corrections) {
+        const rubric = rules.rubrics.find((item: any) => item.id === id);
+        const path = field.split('.');
+        const parent = path.slice(0, -1).reduce((value: any, key: string) => value?.[key], rubric);
+        const last = path[path.length - 1];
+        if (JSON.stringify(parent?.[last]) === JSON.stringify(from)) parent[last] = to;
+    }
+    applyRulePatch(rules, additions);
+    rules.leave_cash.optional_rubrics = [...new Set([...rules.leave_cash.optional_rubrics, ...optional])];
+    for (const version of power.abate_teto_rules.versions) version.rubrics = { ...block('tjsp_ceiling'), ...version.rubrics };
+}
+
 /** Configuração efetiva do TJSP montada a partir das migrações, sem banco. */
 export function stateCivilEffectiveConfig(read: (path: string) => string) {
     const migration = ['20261227100000_register_tjsp_power_and_org', '20261227102000_tjsp_state_civil_payroll_rules', '20261228140000_tjsp_abate_teto_rules']
@@ -28,6 +53,7 @@ export function stateCivilEffectiveConfig(read: (path: string) => string) {
         const [, patch] = read(`supabase/migrations/${name}.sql`).match(/\$tjsp_patch\$([\s\S]*?)\$tjsp_patch\$/)!;
         applyRulePatch(power.state_civil_payroll_rules, JSON.parse(patch));
     }
+    applyRevision(power, read(`supabase/migrations/${REVISION}.sql`));
     return { ...power, org_slug: 'tjsp', org_name: 'Tribunal de Justiça do Estado de São Paulo', power_name: 'JUDICIARIO_SP' };
 }
 

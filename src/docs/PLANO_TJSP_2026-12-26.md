@@ -1044,7 +1044,7 @@ Leia AGENTS.md, PROJECT_RULES.md e src/docs/PLANO_TJSP_2026-12-26.md (seções 9
 | 11a | Concluída | #175 | Regras com ato, dispositivo e vigência em [REGRAS.md](tjsp/revisao/REGRAS.md). 752 totais oficiais recompostos a partir dos PDFs. 21 lacunas da norma, com as leituras possíveis. Só documentação |
 | 11b | Concluída | #177 | 179 cenários, com `recalculo.py`, `resultados.json` e `RECALCULO.md` em `src/docs/tjsp/revisao`. Totais oficiais e exemplos do tutorial fecharam. Sem comparação com o motor |
 | 11c | Concluída | #179 | 177 cenários comparados: batem ou têm a diferença explicada em [DIVERGENCIAS.md](tjsp/revisao/DIVERGENCIAS.md). 21 causas, 5 delas erro do motor e uma em parte dos casos, para a 11d. 3 erros do recálculo corrigidos. Produção igual ao repositório. Motor sem alteração |
-| 11d | Não iniciada | | |
+| 11d | Concluída | #181 | 9 causas corrigidas e avisos nas demais. 26 casos com líquido novo; os outros, iguais em centavos. T-23 a T-31 novas. Migration `20261229100000` aplicada em produção |
 | 11e | Não iniciada | | |
 
 **Migrations do TJSP em produção.** Aplicadas em 27/12/2026, com autorização do usuário. O nome é o mesmo do arquivo, mas a versão registrada em produção é outra. O órgão segue em `coming_soon`.
@@ -1059,6 +1059,7 @@ Leia AGENTS.md, PROJECT_RULES.md e src/docs/PLANO_TJSP_2026-12-26.md (seções 9
 | `20261228120000` | `tjsp_leave_cash_alimony_rules` | `20261227184147` |
 | `20261228130000` | `tjsp_warrant_notices` | `20261227184151` |
 | `20261228140000` | `tjsp_abate_teto_rules` | `20261227184202` |
+| `20261229100000` | `tjsp_revisao_corrections` | `20261227223413` |
 
 ---
 

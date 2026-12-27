@@ -29,6 +29,18 @@ test('substituição pela tela: cargo, dias, períodos, segundo cargo e remoçã
         assert.match(card(), /O Regulamento não diz como contar os dias/);
         assert.ok(latest.effectiveState.liquido > before);
 
+        // Sem resposta marcada, a tela avisa. Na designação, a parcela muda de nome e o aviso some.
+        assert.match(card(), /Diga se é designação ou substituição eventual/);
+        const kind = (value: string) => content().findAllByProps({ type: 'radio' })
+            .find(item => /-tipo$/.test(item.props.name) && textOf(item.parent!).includes(value))!;
+        assert.equal(kind('Designação em substituição').props.checked, false);
+        await act(async () => kind('Designação em substituição').props.onChange());
+        assert.equal(stateCivilInputsOf(latest.effectiveState).substitutions?.[0].designated, true);
+        assert.doesNotMatch(card(), /Diga se é designação/);
+        assert.match(card(), money('3.337,01'));
+        await act(async () => kind('Substituição eventual').props.onChange());
+        assert.match(card(), /O tutorial da folha só trata da designação/);
+
         const mode = content().findAllByProps({ type: 'radio' }).find(item => item.props.value === 'datas')!;
         await act(async () => mode.props.onChange());
         assert.match(card(), /informe as datas de início e fim/);

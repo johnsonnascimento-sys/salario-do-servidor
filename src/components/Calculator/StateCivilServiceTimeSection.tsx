@@ -1,5 +1,6 @@
 import React from 'react';
 import { stateCivilCompetence, stateCivilInputsOf, stateCivilParcelsOf } from '../../services/agency/adapters/stateCivilStateToParams';
+import { INCORPORATED_REPRESENTATION_ID } from '../../services/agency/engine/modules/stateCivilGratifications';
 import { resolveMonth } from '../../services/config/monthlyRule';
 import type { StateCivilInputs } from '../../types/stateCivilPayroll';
 import { formatPercentValue, stateCivilServiceTimeText } from '../../utils/stateCivilPayslip';
@@ -18,6 +19,7 @@ export const StateCivilServiceTimeSection: React.FC<StateCivilSectionProps> = ({
     const set = (patch: Partial<ServiceTime>) => serviceTime && onChange({ serviceTime: { ...serviceTime, ...patch } });
     const reflection = rules.service_time.reflects_qualification;
     const notice = memory?.pendencies.find(item => item.id === 'tempo_servico');
+    const comparesSalary = Boolean(inputs.incorporatedAmount) && (inputs.situation === 'efetivo_em_comissao' || Boolean(inputs.substitutions?.length));
     const legalNote = rules.pendencies.find(item => item.id === reflection.pending_id)?.message;
 
     return (
@@ -82,7 +84,29 @@ export const StateCivilServiceTimeSection: React.FC<StateCivilSectionProps> = ({
                         <input type="number" inputMode="decimal" min={0} step="0.01" className={styles.input} value={inputs.incorporatedAmount ?? ''} placeholder="0,00"
                             onChange={event => onChange({ incorporatedAmount: parseStateCivilNumber(event.target.value) })} />
                     </label>
-                    <StateCivilParcelResult parcels={parcels.filter(parcel => parcel.origin === 'incorporada')} memory={memory} label="Décimos incorporados" />
+                    {comparesSalary && (
+                        <label className="block max-w-xs">
+                            <span className={styles.label}>Parte de Gratificação Judiciária (R$)</span>
+                            <input type="number" inputMode="decimal" min={0} step="0.01" className={styles.input} value={inputs.incorporatedJudicialAmount ?? ''} placeholder="0,00"
+                                onChange={event => onChange({ incorporatedJudicialAmount: parseStateCivilNumber(event.target.value) })} />
+                            <span className="mt-1 block text-body-xs text-neutral-600 dark:text-neutral-400">
+                                Os décimos do salário base são abatidos da diferença da comissão ou da substituição. Esta parte não é.
+                            </span>
+                        </label>
+                    )}
+                    <StateCivilParcelResult parcels={parcels.filter(parcel => parcel.id === 'decimos')} memory={memory} label="Décimos incorporados" />
+                </StateCivilCard>
+            )}
+            {inputs.situation !== 'so_comissao' && rules.rubrics.some(item => item.id === INCORPORATED_REPRESENTATION_ID) && (
+                <StateCivilCard id="representacao-incorporada" title="Representação incorporada" help={
+                    <p>Copie do contracheque o valor mensal da gratificação de representação já incorporada, como a do código 005.001. Ela entra nos quinquênios e na sexta-parte. A que depende de designação fica em Compensações especiais.</p>
+                }>
+                    <label className="block max-w-xs">
+                        <span className={styles.label}>Representação incorporada por mês (R$)</span>
+                        <input type="number" inputMode="decimal" min={0} step="0.01" className={styles.input} value={inputs.incorporatedRepresentation ?? ''} placeholder="0,00"
+                            onChange={event => onChange({ incorporatedRepresentation: parseStateCivilNumber(event.target.value) })} />
+                    </label>
+                    <StateCivilParcelResult parcels={parcels.filter(parcel => parcel.id === INCORPORATED_REPRESENTATION_ID)} memory={memory} label="Representação incorporada" />
                 </StateCivilCard>
             )}
         </div>

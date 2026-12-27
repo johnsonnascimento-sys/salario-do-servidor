@@ -7,7 +7,9 @@ import {
     stateCivilContributionParts, stateCivilEventBases, stateCivilEventCandidate, stateCivilEventIncidence, stateCivilEventNotice, stateCivilEventPendencies, type StateCivilEventContext, type StateCivilEventResult,
 } from './stateCivilEvents';
 import { closeStateCivilCents, percentOfCents } from './stateCivilParcels';
-import { SUBSTITUTION_ID } from './stateCivilSubstitution';
+import { stateCivilPermanenceOn } from './stateCivilPermanence';
+import { resolveStateCivilPeriods } from './stateCivilServiceTime';
+import { SUBSTITUTION_IDS } from './stateCivilSubstitution';
 import { composeExtraBase, informedExtraCents, isExtraIncluded, manualExtraCents } from './stateExtraComposition';
 import { requireRule } from './stateRuleVersions';
 import { countThirteenthTwelfths, type ThirteenthTwelfths } from './stateThirteenthTwelfths';
@@ -40,10 +42,23 @@ function resolveService(thirteenth: StateCivilThirteenthInput, competence: strin
 
 /** Valor da parcela variável no mês de referência. Da substituição, só os dias daquele mês. */
 function referenceAmountCents(id: string, context: StateCivilEventContext, parcels: StateCivilParcel[], reference: string): number {
-    if (id !== SUBSTITUTION_ID) return sumClosedCents(parcels.filter(parcel => parcel.id === id).map(parcel => roundHalfUpToCents(parcel.amount)));
+    if (!SUBSTITUTION_IDS.includes(id)) return sumClosedCents(parcels.filter(parcel => parcel.id === id).map(parcel => roundHalfUpToCents(parcel.amount)));
     const days = context.parcels.flatMap(parcel => parcel.id === id ? parcel.segments ?? [] : []).filter(item => item.competence === reference);
     return closeStateCivilCents(context.rules, id, days.reduce(
         (total, item) => addDecimal(total, divDecimal(mulDecimal(item.difference, item.paidDays), item.divisor)), dec(0)));
+}
+
+/**
+ * Quinquênios e sexta-parte sobre a média da parcela que entra nos dois, como a designação em substituição. Usa o tempo do
+ * mês de referência. O valor segue em doze avos de centavo, e o 13º fecha uma vez.
+ */
+function averageAddons(rubric: StateCivilRubric, twelfths: number, { rules, input }: StateCivilEventContext, reference: string): number {
+    if (!input.serviceTime || rubric.bases.service_time !== 'yes') return 0;
+    const rule = requireRule(rules.service_time.versions, reference, 'Tempo de serviço');
+    const { periods, sixthPart } = resolveStateCivilPeriods(input.serviceTime, rule, reference);
+    const quinquennia = divDecimal(mulDecimal(twelfths, mulDecimal(rule.quinquennium_percent, periods)), 100);
+    const sixth = sixthPart && rubric.bases.sixth_part === 'yes' ? divDecimal(addDecimal(twelfths, quinquennia), rule.sixth_part_divisor) : dec(0);
+    return roundHalfUpToCents(divDecimal(addDecimal(quinquennia, sixth), 100));
 }
 
 interface AverageResult {
@@ -60,7 +75,7 @@ function averageOf(
 ): AverageResult[] {
     const { id, label } = rubric;
     const info = thirteenth.averages?.[id] ?? {};
-    const byDay = id === SUBSTITUTION_ID;
+    const byDay = SUBSTITUTION_IDS.includes(id);
     const referenceCents = referenceAmountCents(id, context, parcels, reference);
     const received = referenceCents > 0 || (byDay && context.parcels.some(parcel => parcel.id === id));
     const year = reference.slice(0, 4);
@@ -77,8 +92,10 @@ function averageOf(
         if (months > 0 && monthlyCents === 0) throw new Error(`${TARGET}: informe o valor mensal de ${label}.`);
         totalCents = months * monthlyCents;
     }
-    const twelfths = complete ? Math.max(totalCents, referenceCents * MONTHS) : totalCents;
-    if (twelfths === 0) return [];
+    const baseTwelfths = complete ? Math.max(totalCents, referenceCents * MONTHS) : totalCents;
+    if (baseTwelfths === 0) return [];
+    const addons = averageAddons(rubric, baseTwelfths, context, reference);
+    const twelfths = baseTwelfths + addons;
     const included = isExtraIncluded(thirteenth, id, true);
     const parts = stateCivilContributionParts(rubric, twelfths, context.input);
     const closed = (value: number) => centsToCurrency(closeStateCivilCents(context.rules, THIRTEENTH_ID, twelfthsToReais(value)));
@@ -87,12 +104,16 @@ function averageOf(
             id, label, included, average: closed(totalCents), used: closed(twelfths),
             ...(byDay ? { total: centsToCurrency(totalCents) } : { months: info.months ?? 0, monthly: centsToCurrency(monthlyCents ?? 0) }),
             ...(complete && { reference: centsToCurrency(referenceCents) }),
+            ...(addons > 0 && { addons: closed(addons) }),
         },
         twelfths: included ? twelfths : 0,
         pensionTwelfths: included ? parts.pensionCents : 0,
         medicalTwelfths: included ? parts.medicalCents : 0,
     }];
 }
+
+/** Opção de "Personalizar": abono de permanência sobre a SPPREV do próprio 13º. */
+export const THIRTEENTH_PERMANENCE_ID = 'abono_sobre_13';
 
 const permanentBase = (thirteenth: StateCivilThirteenthInput, input: StateCivilPayrollInput, parcels: StateCivilParcel[]) => composeExtraBase(
     parcels.flatMap(parcel => {
@@ -105,7 +126,13 @@ function calculateAdvance(context: StateCivilEventContext, thirteenth: StateCivi
     const { rules, competence, input } = context;
     const rule = requireRule(rules.thirteenth.versions, competence, TARGET);
     const { reference, missing } = resolveReference(context, previousCompetence(competence));
-    const composed = permanentBase(thirteenth, input, referenceParcels(context, reference));
+    const parcels = referenceParcels(context, reference);
+    const composed = permanentBase(thirteenth, input, parcels);
+    // O AQ e os adicionais acompanham a parcela sobre a qual incidem: basta citar a parcela.
+    const temporary = parcels.filter(parcel => parcel.nature === 'nao_incorporada' && parcel.origin !== 'qualificacao' && parcel.origin !== 'tempo_servico'
+        && composed.composition.some(row => row.key === parcel.id && row.included)).map(parcel => parcel.label);
+    const joinedThisYear = [thirteenth.startDate, input.serviceTime && 'admissionDate' in input.serviceTime ? input.serviceTime.admissionDate : undefined]
+        .some(date => date?.slice(0, 4) === competence.slice(0, 4));
     const manualCents = manualExtraCents(thirteenth, `${TARGET}, antecipação`);
     const creditLabel = `Antecipação do ${rubric.label}`;
     const notice = stateCivilEventNotice(THIRTEENTH_ID, creditLabel);
@@ -125,6 +152,10 @@ function calculateAdvance(context: StateCivilEventContext, thirteenth: StateCivi
         pendencies: [...closed.pendencies, ...stateCivilEventPendencies(context, { ...rubric, pending: undefined }, 'thirteenth', thirteenth, composed.composition, [])],
         notices: [
             ...(missing ? [notice('tabela', missingTableMessage(missing, reference))] : []),
+            ...(temporary.length > 0 && manualCents === undefined ? [notice('nao_incorporadas',
+                `A antecipação inclui parcela não incorporada: ${temporary.join(', ')}. O decreto não deixa claro se ela entra agora ou só no acerto. Se o demonstrativo não trouxer, retire em Personalizar.`)] : []),
+            ...(joinedThisYear && manualCents === undefined ? [notice('proporcao',
+                `Você entrou neste ano. A conta paga ${rule.advance_percent}%, sem proporção pelos meses. O 13º de quem entrou no ano é proporcional, e o acerto compensa a diferença.`)] : []),
             ...(context.alimony?.mode === 'percentual' ? [notice('pensao', 'A antecipação sai sem pensão alimentícia, que é descontada no acerto, sobre o 13º inteiro. Confira a decisão.')] : []),
         ],
     };
@@ -132,7 +163,7 @@ function calculateAdvance(context: StateCivilEventContext, thirteenth: StateCivi
 
 /** Acerto: 13º do ano, com descontos sobre o total, menos a antecipação, abatida uma única vez. */
 function calculateSettlement(context: StateCivilEventContext, thirteenth: StateCivilThirteenthInput, rubric: StateCivilRubric): StateCivilEventResult {
-    const { rules, competence, input } = context;
+    const { rules, competence, input, config } = context;
     const rule = requireRule(rules.thirteenth.versions, competence, TARGET);
     const service = resolveService(thirteenth, competence, rule.min_days_per_month);
     if (thirteenth.advanceReceived === undefined) throw new Error(`${TARGET}: informe quanto você já recebeu de antecipação. Se não recebeu, informe 0.`);
@@ -149,12 +180,17 @@ function calculateSettlement(context: StateCivilEventContext, thirteenth: StateC
     const twelfths = service.countedMonths.length;
     const close = (permanentCents: number, pick: (item: AverageResult) => number) => closeStateCivilCents(rules, THIRTEENTH_ID,
         twelfthsToReais(sumClosedCents([permanentCents * twelfths, ...averages.map(pick)])));
-    const amounts = {
+    const own = {
         computedCents: close(composed.totalCents, item => item.twelfths),
         pensionCents: close(composed.pensionCents, item => item.pensionTwelfths),
         medicalCents: close(composed.medicalCents, item => item.medicalTwelfths),
         manualCents: manualExtraCents(thirteenth, TARGET),
     };
+    // O abono entra no IAMSPE e no imposto do 13º, e fica fora da SPPREV, como no mês.
+    const permanenceCents = stateCivilPermanenceOn(input, rules, config, competence, stateCivilEventBases(rubric, own).spprev)?.cents ?? 0;
+    const paysPermanence = permanenceCents > 0 && isExtraIncluded(thirteenth, THIRTEENTH_PERMANENCE_ID, false);
+    const amounts = !paysPermanence ? own
+        : { ...own, computedCents: own.computedCents + permanenceCents, medicalCents: own.medicalCents + permanenceCents };
     const grossCents = amounts.manualCents ?? amounts.computedCents;
     const deductedCents = Math.min(advanceCents, grossCents);
     const alimonyPaidCents = informedExtraCents(thirteenth.alimonyPaid, `${TARGET}: pensão já descontada`);
@@ -163,7 +199,8 @@ function calculateSettlement(context: StateCivilEventContext, thirteenth: StateC
     const paysComplementary = (input.pension?.complementaryPercent ?? 0) > 0;
     if (paysComplementary && !complementary) throw new Error(`${TARGET}: falta cadastrar se a SP-PREVCOM incide sobre ele.`);
     const withComplementary = thirteenth.complementaryPension ?? complementary?.default ?? false;
-    const composition = [...composed.composition, ...averages.map(({ memory }) => ({ key: memory.id, label: `${memory.label}: média do ano`, amount: memory.used, included: memory.included }))];
+    const composition = [...composed.composition, ...averages.map(({ memory }) => ({ key: memory.id, label: `${memory.label}: média do ano`, amount: memory.used, included: memory.included })),
+        ...(permanenceCents > 0 ? [{ key: THIRTEENTH_PERMANENCE_ID, label: 'Abono de permanência sobre a SPPREV do 13º', amount: centsToCurrency(permanenceCents), included: paysPermanence }] : [])];
     const closed = closeStateCivilEvent(context, THIRTEENTH_ID, {
         rubric, creditLabel: rubric.label, source: rule.source, amounts, composition,
         discount: {
@@ -194,9 +231,13 @@ function calculateSettlement(context: StateCivilEventContext, thirteenth: StateC
         ],
         notices: [
             ...(missing ? [notice('tabela', missingTableMessage(missing, reference))] : []),
+            ...(permanenceCents > 0 && !paysPermanence ? [notice('abono',
+                'A conta não paga abono sobre a SPPREV do 13º. A lei não diz se ele cobre essa contribuição. Se o seu demonstrativo traz, marque em Personalizar.')] : []),
             ...(averages.length > 0 && !service.complete ? [notice('media', 'No ano incompleto, a parcela variável entra só pela média do ano.')] : []),
-            ...(averages.some(item => item.memory.id === SUBSTITUTION_ID) ? [notice('substituicao',
+            ...(averages.some(item => SUBSTITUTION_IDS.includes(item.memory.id)) ? [notice('substituicao',
                 'A média da substituição usa os valores recebidos no ano, sem atualizar para a tabela de dezembro.')] : []),
+            ...(input.qualification && averages.some(item => item.memory.addons !== undefined) ? [notice('substituicao_aq',
+                'O AQ não entra na média da designação. Os quinquênios e a sexta-parte entram.')] : []),
             ...(advanceCents > deductedCents ? [notice('devolucao', `A antecipação passa do 13º devido em ${money(advanceCents - deductedCents)}. A diferença é compensada com a folha.`)] : []),
             ...(advanceCents > 0 && alimonyPaidCents === undefined && closed.event.discounts.some(item => item.id === ALIMONY_ID && item.amount > 0) ? [notice('pensao',
                 'A pensão incide sobre o 13º inteiro. Se parte já saiu na antecipação, informe quanto.')] : []),
