@@ -9,7 +9,7 @@
 
 ## 1. Pendências
 
-Os códigos `T-01` a `T-19` são os do plano. `T-20` é nova nesta entrega.
+Os códigos `T-01` a `T-19` são os do plano. `T-20` é nova nesta entrega, e `T-21` veio na 7a.
 
 | Código | Ponto | Padrão adotado | Aviso na tela | Evidência que libera | O que muda depois |
 | --- | --- | --- | --- | --- | --- |
@@ -33,6 +33,7 @@ Os códigos `T-01` a `T-19` são os do plano. `T-20` é nova nesta entrega.
 | `T-18` | Licença-prêmio e férias em dinheiro | Dias informados × remuneração ÷ 30, ou valor informado. Sem IRRF quando não gozada por necessidade do serviço. Sem IAMSPE, com aviso | “O pagamento depende de programa e saldo.” | Comunicado do programa, súmulas 125 e 136 do STJ e holerite | Base e limites |
 | `T-19` | IRRF das diligências | Ressarcimento, sem IRRF, fora da folha | “O ressarcimento não entra no salário.” | Informe de rendimentos do Oficial | Tratamento fiscal |
 | `T-20` | IRRF sobre auxílios pagos em dinheiro | Sem IRRF, como o plano e o estudo | “Auxílios tratados como indenização, sem imposto.” | Ato que trate o pagamento em dinheiro, ou informe de rendimentos | Incidência dos auxílios |
+| `T-21` | SP-PREVCOM sobre o 13º | Incide, com opção de retirar. A Lei 14.653/2011, art. 29, não cita o 13º na remuneração nem nas exclusões | “A lei não diz se a SP-PREVCOM incide sobre o 13º. Confira o demonstrativo.” | Regulamento do plano ou demonstrativo do 13º | `thirteenth.complementary_pension` |
 
 ## 2. Pontos abertos pelas leituras das entregas 1a e 1b
 
@@ -46,6 +47,7 @@ Os códigos `T-01` a `T-19` são os do plano. `T-20` é nova nesta entrega.
 | A-6 | Nenhum ato lido diz como a folha paga o quinquênio que se completa no meio do mês | Nenhuma | Na 6a, ele entra no mês seguinte, com aviso. Falta holerite do mês do aniversário |
 | A-7 | Nenhum ato lido diz o que a folha paga ao nomeado que opta pelo cargo efetivo (LC 1.111, art. 6º) além da tabela desse cargo | `T-11` | Na 6b, a conta paga só o cargo efetivo, com aviso. Falta holerite de quem optou |
 | A-8 | O Regulamento Interno (arts. 48 a 57) não diz o divisor da substituição, como contar mês de 31 dias, em que nível pagar nem se a GDAC e a representação param nesses dias. A lista de cargos do art. 5º da LC 1.111 não está na configuração | `T-11` | Na 6c, a conta usa o divisor cadastrado (30), o nível escolhido e mantém as gratificações, com aviso. Falta holerite de substituição |
+| A-9 | A LC 644, art. 1º, § 2º, manda atualizar a média para os valores de dezembro, mas nenhum ato lido diz como a folha atualiza a substituição paga por dia | `T-11` | Na 7a, a média usa o total recebido no ano, com aviso. Falta demonstrativo do 13º de quem substituiu |
 
 ## 3. Itens “A conferir” monitorados
 

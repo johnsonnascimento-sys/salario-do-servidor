@@ -12,6 +12,7 @@ const server = await createServer({
 try {
     await server.ssrLoadModule('/tests/stateCivilCalculator.test.tsx');
     await server.ssrLoadModule('/tests/stateCivilSubstitution.test.tsx');
+    await server.ssrLoadModule('/tests/stateCivilEvents.test.tsx');
 } finally {
     await server.close();
 }

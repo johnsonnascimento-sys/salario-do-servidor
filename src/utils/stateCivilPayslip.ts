@@ -1,6 +1,7 @@
 import type { StateCivilDiscount, StateCivilParcel, StateCivilPayrollMemory, StateCivilPendency, StateCivilSubstitutionSegment, StateCivilTitle } from '../types/stateCivilPayroll';
 import type { PayslipResultRow } from '../types/user';
 import { formatCurrency } from './calculations';
+import { stateCivilEventItems } from './stateCivilEventText';
 
 export const STATE_CIVIL_WORKPLACE_LABELS = { geral: 'Lotação geral', gabinete: 'Gabinete' } as const;
 export const STATE_CIVIL_SITUATION_LABELS = {
@@ -33,12 +34,18 @@ export function stateCivilRoleText({ position, situation, commission }: Pick<Sta
     ].join(' · ');
 }
 
-/** Linhas do holerite: parcelas e depois descontos, com os nomes da configuração; as zeradas ficam de fora. */
+/** Linhas do holerite: parcelas, eventos e depois descontos, com os nomes da configuração; as zeradas ficam de fora. */
 export function buildStateCivilPayslipRows(memory: StateCivilPayrollMemory): PayslipResultRow[] {
     const rows = (items: { label: string; amount: number }[], type: 'C' | 'D') => items
         .filter(item => item.amount > 0)
         .map(({ label, amount }): PayslipResultRow => ({ label, value: amount, type }));
-    return [...rows(memory.parcels, 'C'), ...rows(memory.discounts, 'D')];
+    const events = memory.events ?? [];
+    return [
+        ...rows(memory.parcels, 'C'),
+        ...rows(events.map(({ creditLabel, gross }) => ({ label: creditLabel, amount: gross })), 'C'),
+        ...rows(memory.discounts, 'D'),
+        ...rows(events.flatMap(event => event.discounts), 'D'),
+    ];
 }
 
 export interface StateCivilMemoryItem {
@@ -96,9 +103,10 @@ export const stateCivilServiceTimeText = ({ periods, sixthPart, admissionDate }:
 ].join('');
 
 /** Conta do desconto: por faixa, por percentual único ou só a base, quando a memória do IRRF traz o resto. */
-export function stateCivilDiscountText({ base, percent, brackets, amount }: StateCivilDiscount): string {
+export function stateCivilDiscountText({ id, base, percent, brackets, amount }: StateCivilDiscount): string {
     const steps = brackets?.map(item => `${formatCurrency(item.base)} × ${formatPercentValue(item.percent)}`).join(' + ');
     if (steps) return `Base ${formatCurrency(base)}: ${steps} = ${formatCurrency(amount)}.`;
+    if (id === 'antecipacao_13') return `Recebida ${formatCurrency(base)}. Abatida uma vez: ${formatCurrency(amount)}.`;
     if (percent !== undefined) return `${formatCurrency(base)} × ${formatPercentValue(percent)} = ${formatCurrency(amount)}.`;
     return `Base ${formatCurrency(base)}. Valor ${formatCurrency(amount)}.`;
 }
@@ -130,6 +138,10 @@ export function buildStateCivilMemoryItems(memory: StateCivilPayrollMemory): Sta
                 ? 'Desconto simplificado, por ser maior que as deduções legais.'
                 : `Deduções legais: ${legal.filter(([, value]) => value > 0).map(([label, value]) => `${label} ${formatCurrency(value)}`).join(' + ') || 'nenhuma'}.`,
         },
+        ...(memory.events ?? []).flatMap(event => [
+            ...stateCivilEventItems(event, situation === 'so_comissao'),
+            ...event.discounts.map(item => ({ label: item.label, text: stateCivilDiscountText(item), source: item.source || undefined })),
+        ]),
     ];
 }
 

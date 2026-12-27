@@ -1,0 +1,48 @@
+import type { StateCivilAverageMemory, StateCivilEventMemory, StateCivilThirteenthDetail } from '../types/stateCivilEvents';
+import { formatCurrency } from './calculations';
+
+interface EventItem { label: string; text: string; source?: string }
+
+const monthLabel = (competence: string) => competence.split('-').reverse().join('/');
+const percentLabel = (percent: number) => `${percent.toLocaleString('pt-BR', { maximumFractionDigits: 4 })}%`;
+export const twelfthsText = (count: number) => count === 1 ? '1 avo' : `${count} avos`;
+
+/** Média, valor do mês de referência e qual dos dois valeu. */
+export function stateCivilAverageText({ months, monthly, total, average, reference, used }: StateCivilAverageMemory): string {
+    const base = total !== undefined ? `${formatCurrency(total)} ÷ 12` : `${months} × ${formatCurrency(monthly ?? 0)} ÷ 12`;
+    const comparison = reference === undefined ? '' : `. Mês de referência: ${formatCurrency(reference)}. Vale o maior: ${formatCurrency(used)}`;
+    return `${base} = ${formatCurrency(average)}${comparison}.`;
+}
+
+/** Conta do 13º em uma linha. */
+export function stateCivilThirteenthText({ part, permanentBase, referenceCompetence, advancePercent, countedMonths }: StateCivilThirteenthDetail): string {
+    const base = `Parcelas permanentes de ${monthLabel(referenceCompetence)}: ${formatCurrency(permanentBase)}`;
+    return part === 'antecipacao' ? `${base} × ${percentLabel(advancePercent)}. Os descontos saem no acerto.`
+        : `${base} × ${twelfthsText(countedMonths?.length ?? 0)} de 12, mais as médias.`;
+}
+
+/** Memória do evento em texto: bruto, composição, conta e bases. */
+export function stateCivilEventItems(event: StateCivilEventMemory, onlyCommission: boolean): EventItem[] {
+    const { thirteenth, composition, bases, discounts } = event;
+    const included = composition.filter(row => row.included);
+    const left = composition.filter(row => !row.included);
+    const list = (rows: typeof composition) => rows.map(row => `${row.label} ${formatCurrency(row.amount)}`).join('; ');
+    return [
+        {
+            label: event.creditLabel, source: event.source || undefined,
+            text: `${formatCurrency(event.gross)}${event.manual ? ', valor informado por você, que prevalece sobre a composição' : ''}. ${event.code.length > 0 ? `Código de folha ${event.code.join(', ')}.` : 'Código de folha a conferir.'}`,
+        },
+        ...(included.length > 0 ? [{ label: `${event.creditLabel}: composição`, text: `${list(included)}.` }] : []),
+        ...(left.length > 0 ? [{ label: `${event.creditLabel}: fora da composição`, text: `${list(left)}.` }] : []),
+        ...(thirteenth ? [
+            { label: `${event.creditLabel}: conta`, text: stateCivilThirteenthText(thirteenth) },
+            ...(thirteenth.servedDays ? [{ label: `${event.creditLabel}: dias por mês`, text: `${thirteenth.servedDays.map((days, index) => `${String(index + 1).padStart(2, '0')}: ${days}`).join('; ')}.` }] : []),
+            ...thirteenth.averages.filter(item => item.included).map(item => ({ label: `${event.creditLabel}: média de ${item.label}`, text: stateCivilAverageText(item) })),
+        ] : []),
+        ...(discounts.length > 0 ? [{
+            label: `${event.creditLabel}: bases`,
+            text: `${[...(onlyCommission ? [] : [`SPPREV ${formatCurrency(bases.spprev)}`]), `IAMSPE ${formatCurrency(bases.iamspe)}`, `rendimentos tributáveis ${formatCurrency(bases.irrf)}`].join('; ')}. Bases próprias, fora das do mês.`,
+        }] : []),
+        { label: `${event.creditLabel}: líquido`, text: `${formatCurrency(event.net)}.` },
+    ];
+}

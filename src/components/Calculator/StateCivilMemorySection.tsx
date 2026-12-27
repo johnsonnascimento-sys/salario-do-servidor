@@ -1,7 +1,7 @@
 import React from 'react';
 import { ChevronDown } from 'lucide-react';
 import type { CalculatorState } from '../../types';
-import type { StateCivilPayrollMemory } from '../../types/stateCivilPayroll';
+import type { StateCivilDiscount, StateCivilPayrollMemory } from '../../types/stateCivilPayroll';
 import { buildStateCivilMemoryItems, stateCivilDiscountText } from '../../utils/stateCivilPayslip';
 import { IncomeTaxCalculationMemoryBlock } from './taxBreakdownContent';
 
@@ -30,15 +30,24 @@ export const StateCivilMemorySection: React.FC<{ memory: StateCivilPayrollMemory
     </details>
 );
 
+const pensionLabel = (discounts: StateCivilDiscount[]) =>
+    discounts.some(item => item.id === 'previdencia_complementar' && item.amount > 0) ? 'SPPREV e SP-PREVCOM' : 'SPPREV';
+
 /** Conta de um desconto dentro do detalhamento do resultado. */
 export function stateCivilRowMemory(label: string, state: Pick<CalculatorState, 'stateCivilMemory' | 'incomeTaxMemory'>): React.ReactNode {
     const memory = state.stateCivilMemory;
-    const discount = memory?.discounts.find(item => item.label === label);
-    if (!memory || !discount) return null;
+    if (!memory) return null;
+    const event = memory.events?.find(item => item.discounts.some(discount => discount.label === label));
+    const discount = (event?.discounts ?? memory.discounts).find(item => item.label === label);
+    if (!discount) return null;
+    if (event && discount.id === 'irrf') {
+        const tax = state.incomeTaxMemory?.thirteenth;
+        return tax ? <IncomeTaxCalculationMemoryBlock memory={tax} totalLabel="Imposto retido (13º salário)" showHeaderSummary pensionLabel={pensionLabel(event.discounts)} /> : null;
+    }
     if (discount.id === 'irrf' && state.incomeTaxMemory?.mensal) {
         return (
             <IncomeTaxCalculationMemoryBlock memory={state.incomeTaxMemory.mensal} totalLabel="Imposto retido (mensal)" showHeaderSummary
-                pensionLabel={memory.incomeTaxDeductions.previdenciaComplementar > 0 ? 'SPPREV e SP-PREVCOM' : 'SPPREV'} />
+                pensionLabel={pensionLabel(memory.discounts)} />
         );
     }
     return <p className="text-body-xs text-neutral-600 dark:text-neutral-300">{stateCivilDiscountText(discount)}</p>;

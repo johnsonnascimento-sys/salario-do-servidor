@@ -2,6 +2,7 @@ import type { CourtConfig } from '../../../../types';
 import type { IncomeTaxCalculationMemory } from '../../../../types/incomeTax';
 import type {
     StateCivilDiscount,
+    StateCivilMonthlyBase,
     StateCivilParcel,
     StateCivilPayrollInput,
     StateCivilPayrollMemory,
@@ -15,7 +16,7 @@ import { calculateStateCivilHealthContribution } from './stateCivilHealthContrib
 import { stateCivilBaseCents } from './stateCivilParcels';
 import { calculateStateCivilPension } from './stateCivilPension';
 import type { StateCivilPendencySource } from './stateCivilPendencies';
-import { calculateStateMonthlyIncomeTax } from './stateIncomeTax';
+import { calculateStateMonthlyIncomeTax, calculateStateSeparateIncomeTax } from './stateIncomeTax';
 import { requireLimit, resolveStateReferences } from './stateRuleVersions';
 
 function resolveMonthTables(config: CourtConfig, rules: StateCivilPayrollRules, competence: string) {
@@ -43,17 +44,37 @@ export interface StateCivilDiscounts extends Pick<StateCivilPayrollMemory, 'base
     pendencies: StateCivilPendencySource[];
 }
 
+/** Evento pago à parte do mês: imposto próprio e nome no rótulo de cada desconto. */
+export interface StateCivilDiscountEvent {
+    tax: '13' | 'ferias';
+    /** Como em "SPPREV (13º)". */
+    suffix: string;
+}
+
+export type StateCivilBaseCents = Record<StateCivilMonthlyBase, number>;
+
 /**
  * Descontos do mês sobre as parcelas já montadas. Cada base é somada em separado, pela incidência
  * de cada parcela: a opção da SPPREV não altera as bases do IAMSPE e do IRRF.
  */
-export function calculateStateCivilDiscounts(
+export const calculateStateCivilDiscounts = (
+    params: IAgencyCalculationParams, config: CourtConfig, rules: StateCivilPayrollRules, input: StateCivilPayrollInput, competence: string,
+    parcels: StateCivilParcel[],
+): StateCivilDiscounts => calculateStateCivilBaseDiscounts(params, config, rules, input, competence, {
+    spprev: stateCivilBaseCents(parcels, 'spprev', input.pension?.includeOptionalParcels === true),
+    iamspe: stateCivilBaseCents(parcels, 'iamspe'),
+    irrf: stateCivilBaseCents(parcels, 'irrf'),
+});
+
+/** Previdência, IAMSPE e IRRF sobre bases já somadas, do mês ou de um evento. */
+export function calculateStateCivilBaseDiscounts(
     params: IAgencyCalculationParams,
     config: CourtConfig,
     rules: StateCivilPayrollRules,
     input: StateCivilPayrollInput,
     competence: string,
-    parcels: StateCivilParcel[],
+    baseCents: StateCivilBaseCents,
+    event?: StateCivilDiscountEvent,
 ): StateCivilDiscounts {
     const { rgps, tabelaIR, missing } = resolveMonthTables(config, rules, competence);
     if (!rgps || !tabelaIR || missing.length) {
@@ -62,28 +83,30 @@ export function calculateStateCivilDiscounts(
     const dependents = params.dependents ?? 0;
     if (!Number.isInteger(dependents) || dependents < 0) throw new Error('Dependentes: informe um número inteiro, a partir de zero.');
 
-    const spprevCents = stateCivilBaseCents(parcels, 'spprev', input.pension?.includeOptionalParcels === true);
-    const iamspeCents = stateCivilBaseCents(parcels, 'iamspe');
-    const taxableCents = stateCivilBaseCents(parcels, 'irrf');
+    const { spprev: spprevCents, iamspe: iamspeCents, irrf: taxableCents } = baseCents;
+    const named = <T extends { label: string }>(items: T[]) =>
+        event ? items.map(item => ({ ...item, label: `${item.label} (${event.suffix})` })) : items;
 
-    const pension = calculateStateCivilPension({
+    const pension = named(calculateStateCivilPension({
         // A remuneração tributável é o salário de contribuição de quem está só em comissão.
         rules, input, competence, rgps, ownBaseCents: spprevCents, rgpsBaseCents: taxableCents,
-    });
-    const health = calculateStateCivilHealthContribution(rules, input.health, competence, iamspeCents);
+    }));
+    const health = named(calculateStateCivilHealthContribution(rules, input.health, competence, iamspeCents));
 
     const pensionCents = sumClosedCents(pension.map(item => roundHalfUpToCents(item.amount)));
     const dependentsCents = dependents === 0 ? 0
         : roundHalfUpToCents(mulDecimal(dependents, requireLimit(config.values?.deducao_dep, 'Dedução por dependente')));
-    const tax = calculateStateMonthlyIncomeTax({ ...params, tabelaIR }, taxableCents, pensionCents, dependentsCents);
+    const taxParams = { ...params, tabelaIR };
+    const tax = event ? calculateStateSeparateIncomeTax(taxParams, event.tax, taxableCents, pensionCents, dependentsCents)
+        : calculateStateMonthlyIncomeTax(taxParams, taxableCents, pensionCents, dependentsCents);
     const { pss = 0, ...otherDeductions } = tax.memory.deducoes;
     const incomeTaxMemory = input.situation === 'so_comissao'
         ? { ...tax.memory, deducoes: { ...otherDeductions, inss: pss } } : tax.memory;
 
-    const discounts: StateCivilDiscount[] = [...pension, ...health, {
-        id: 'irrf', label: 'IRRF', base: centsToCurrency(roundHalfUpToCents(tax.memory.baseCalculo)), amount: centsToCurrency(tax.taxCents),
+    const discounts: StateCivilDiscount[] = [...pension, ...health, ...named([{
+        id: 'irrf' as const, label: 'IRRF', base: centsToCurrency(roundHalfUpToCents(tax.memory.baseCalculo)), amount: centsToCurrency(tax.taxCents),
         source: config.historico_ir_metadata?.[tabelaIR]?.reference ?? '',
-    }];
+    }])];
     const [main, complementary] = pension;
     // Falta holerite que confirme o fechamento em centavos dos descontos com regra própria do Estado.
     const rounded = [...pension.filter(item => item.id !== 'inss'), ...health].filter(item => item.amount > 0);
@@ -100,7 +123,7 @@ export function calculateStateCivilDiscounts(
         incomeTaxMemory,
         pendencies: [
             ...rounded.map(item => ({ id: rules.cents_rounding.pending_id, subject: item.label, affectsNet: true })),
-            ...(input.situation === 'so_comissao' ? [] : [{
+            ...(input.situation === 'so_comissao' || event ? [] : [{
                 id: rules.complementary_pension.pending_id, subject: 'Previdência limitada ao teto do INSS', affectsNet: false,
             }]),
         ],
