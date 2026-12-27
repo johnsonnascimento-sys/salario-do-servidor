@@ -196,7 +196,7 @@ const [{ definition }] = await rows("SELECT pg_get_functiondef('public.admin_sav
 assert.match(definition, /'pmesp', 'tjsp'\)/);
 const links = afterFirst.acts.flatMap(act => act.document.applications.filter(item => item.org === 'tjsp'));
 const linkStatus = Object.fromEntries(['implemented', 'review', 'update'].map(status => [status, links.filter(item => item.status === status).length]));
-assert.deepEqual(linkStatus, { implemented: 53, review: 40, update: 8 });
+assert.deepEqual(linkStatus, { implemented: 53, review: 40, update: 9 });
 assert.equal(new Set(links.map(item => item.id)).size, links.length);
 const configAt = path => path.split('.').reduce((value, key) => value?.[key], power);
 for (const link of links) {

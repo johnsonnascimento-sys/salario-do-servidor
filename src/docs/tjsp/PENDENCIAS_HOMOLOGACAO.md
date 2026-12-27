@@ -9,7 +9,7 @@
 
 ## 1. Pendências
 
-Os códigos `T-01` a `T-19` são os do plano. `T-20` é nova nesta entrega, `T-21` veio na 7a e `T-22`, na 7c. `T-23` a `T-31` vieram da revisão independente (11d); a correspondência com as lacunas está em [DIVERGENCIAS.md](revisao/DIVERGENCIAS.md), seção 10.
+Os códigos `T-01` a `T-19` são os do plano. `T-20` é nova nesta entrega, `T-21` veio na 7a e `T-22`, na 7c. `T-23` a `T-31` vieram da revisão independente (11d), e a `T-32`, da 11e; a correspondência com as lacunas está em [DIVERGENCIAS.md](revisao/DIVERGENCIAS.md), seção 10.
 
 | Código | Ponto | Padrão adotado | Aviso na tela | Evidência que libera | O que muda depois |
 | --- | --- | --- | --- | --- | --- |
@@ -44,12 +44,13 @@ Os códigos `T-01` a `T-19` são os do plano. `T-20` é nova nesta entrega, `T-2
 | `T-29` | Acréscimo de 50% do auxílio-saúde por deficiência ou doença grave | Fora da conta. A Portaria 10.855/2026 não o cita | “O acréscimo não entra na conta.”, na ajuda do cartão | Ato do TJSP ou holerite depois de 07/2026 | Campo e valor em `benefits.health` |
 | `T-30` | Creche-escola e auxílio por deficiência para o mesmo filho | Soma os dois, conforme a quantidade informada | Nenhum próprio | Ato do TJSP | Conta dos auxílios |
 | `T-31` | Desconto simplificado no IRRF separado do 13º e do terço | Vale a opção mais vantajosa, como no mês | Nenhum próprio | Demonstrativo do 13º ou de férias | Módulo do IRRF dos eventos |
+| `T-32` | Diligências: mandados gratuitos a distância (uma cota por lote de 10), plantão, acumulação e agrupamento por endereço | Fora da conta. A pessoa informa as cotas já contadas ou o valor pago. Não muda o líquido da folha | “Não entram na conta” no quadro das diligências (`diligencias_nao_calculadas`) | Nenhuma: a regra está nas Normas de Serviço, arts. 1.036, 1.037, 1.052 e 1.053. Falta fazer a conta. A fração do lote de 10 pede mapa ou orientação | Campos novos nas diligências |
 
 **T-23, ingresso entre 23/01/2006 e 17/09/2018.** A [Lei nº 12.237/2006](https://www.al.sp.gov.br/repositorio/legislacao/lei/2006/lei-12237-23.01.2006.html), art. 1º, já exigia diploma de nível superior do Oficial de Justiça, ao mudar o art. 2º, I, da Lei nº 9.884/1967. A LC nº 1.273/2015, art. 4º, a revogou com efeito em 18/09/2018. Lida na Alesp em 27/12/2026.
 
 - **O que falta saber:** o que os editais desse período exigiam. Se pediam curso superior, a graduação era requisito do cargo e não gera AQ.
 - **Hoje:** a conta não muda pela data. A tela pede que a pessoa confira o edital e vale a resposta dela.
-- **Na 11e:** conferir se a lei tem ficha em `/admin/normas`. A migration da 11d não a cadastrou.
+- **Na 11e:** a ficha da lei entrou em `/admin/normas` pela migration `20261229110000`, *A conferir*, com a revogação pela LC nº 1.273/2015.
 
 A `T-26`, a `T-30` e a `T-31` ainda não têm aviso próprio. Enquanto a `T-04` estiver aberta, o líquido já sai como não definitivo.
 

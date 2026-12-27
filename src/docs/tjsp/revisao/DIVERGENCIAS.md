@@ -429,7 +429,7 @@ Todos os outros cenários ficaram com o mesmo líquido, centavo a centavo.
 
 ### Códigos das leituras sem pendência
 
-As que mudam o líquido ganharam código em [PENDENCIAS_HOMOLOGACAO.md](../PENDENCIAS_HOMOLOGACAO.md): L-04.oj (T-23), L-04.semlinha (T-24), L-09.abono13 (T-25), L-12.terco (T-26), L-13 (T-27), L-14.antecipacao_avos (T-28), L-18.saude (T-29), L-18.creche (T-30) e D-01 (T-31). L-16.cota e L-19 só mudam as diligências, fora do líquido.
+As que mudam o líquido ganharam código em [PENDENCIAS_HOMOLOGACAO.md](../PENDENCIAS_HOMOLOGACAO.md): L-04.oj (T-23), L-04.semlinha (T-24), L-09.abono13 (T-25), L-12.terco (T-26), L-13 (T-27), L-14.antecipacao_avos (T-28), L-18.saude (T-29), L-18.creche (T-30) e D-01 (T-31). L-16.cota e L-19 só mudam as diligências, fora do líquido. Na 11e, a V-21 ganhou o código T-32.
 
 ### Dados novos na tradução
 
