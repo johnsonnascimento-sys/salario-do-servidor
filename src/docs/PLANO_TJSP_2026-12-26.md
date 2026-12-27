@@ -731,7 +731,7 @@ Dividida em quatro subfases, para caber na cota de uso. Cada uma roda em sessão
 | 11c | Comparação com o motor e causa das divergências | `opus` | `xhigh` |
 | 11d | Correções, fichas e relatório final | `opus` | `high` |
 
-Em cada sessão, envie os dois comandos, um por vez, e depois cole o texto da subfase seguido do bloco comum.
+Em cada sessão, envie os dois comandos, um por vez, e depois cole o texto da subfase seguido do bloco comum. A exceção é a 11b, que já vem completa.
 
 **11a: regras**
 
@@ -749,6 +749,8 @@ Execute a subfase 11a, parte da revisão independente do TJSP. A partir das norm
 
 **11b: recálculo**
 
+Texto completo, sem o bloco comum: as seções 10 e 12 do plano trazem valores esperados e decisões do motor, que esta sessão não pode ver.
+
 ```text
 /model sonnet
 ```
@@ -758,7 +760,39 @@ Execute a subfase 11a, parte da revisão independente do TJSP. A partir das norm
 ```
 
 ```text
-Execute a subfase 11b. Só a partir de src/docs/tjsp/revisao/REGRAS.md e das tabelas oficiais, escreva um script em Python, sem importar o motor, e pelo menos 60 cenários: todos os cargos; graus A, G, M e R; com e sem excesso do teto; comissão, substituição, 13º, férias, abono, licença-prêmio, pensão, auxílios e diligências. Salve entradas e resultados. Não leia o código do motor nem os testes. Se uma regra estiver ambígua, registre, não adivinhe.
+Execute a subfase 11b, parte da revisão independente do TJSP. Só a partir de src/docs/tjsp/revisao/REGRAS.md e das tabelas oficiais, escreva um script em Python, sem importar o motor, e pelo menos 60 cenários: todos os cargos; graus A, G, M e R; com e sem excesso do teto; comissão, substituição, 13º, férias, abono, licença-prêmio, pensão, auxílios e diligências. Salve entradas e resultados. Se uma regra estiver ambígua, registre, não adivinhe.
+
+LEITURA
+- Leia AGENTS.md, PROJECT_RULES.md, REGRAS.md inteiro e, do plano src/docs/PLANO_TJSP_2026-12-26.md, só a seção 9.12.
+- Não leia as seções 5, 6, 10 e 12 do plano nem as observações do quadro 9.14: trazem valores esperados e decisões do motor.
+- Não leia o código do motor, os testes, as migrations e os seeds do TJSP, nem, em src/docs/tjsp: CENARIOS_REFERENCIA.json, MATRIZ_INCIDENCIAS.md, DICIONARIO_RUBRICAS.json, PENDENCIAS_HOMOLOGACAO.md, FONTES_NORMATIVAS.md e o ESTUDO.
+- De TABELAS_OFICIAIS.json, use só os números; ignore as notas do autor.
+- Se algo proibido aparecer por acidente, declare em RECALCULO.md.
+
+ENTREGA, em src/docs/tjsp/revisao/
+- recalculo.py: só biblioteca padrão, com Decimal. Cada função cita a regra (R-nn) que aplica.
+- cenarios.json: entradas em termos do servidor (cargo, lotação, grau, quinquênios, título, dias, dependentes), sem nomes internos do motor.
+- resultados.json: valor de cada rubrica, base e desconto, com a regra e a leitura usada.
+- RECALCULO.md: como rodar, lista dos cenários, conferências feitas e dúvidas novas.
+
+REGRAS DO RECÁLCULO
+- Siga a seção 14 de REGRAS.md: competências de julho a dezembro de 2026; diligências, outubro de 2026.
+- Primeiro, recomponha os totais oficiais de todos os cargos e reproduza os exemplos do tutorial da SGP que estão em REGRAS.md. Se algum não fechar no centavo, pare e investigue antes de seguir.
+- Em cada lacuna (L-01 a L-21) que afete o cenário, calcule todas as leituras, com a letra, ou deixe a parcela fora e registre. Não escolha uma.
+- Não multiplique todas as leituras entre si: varie uma lacuna por vez a partir de uma combinação de partida declarada. Ela serve só de referência, não de resposta certa.
+- Inclua cenários sem lacuna de base, para separar erro de conta de dúvida da norma.
+- Onde não houver regra de arredondamento (L-16), guarde também o valor sem arredondar.
+- O excesso do teto é só informação: não tire do líquido.
+- Se achar erro ou omissão em REGRAS.md, confira na norma citada e registre em RECALCULO.md. Não corrija em silêncio.
+- Não rode o motor nem compare com ele: isso é a 11c.
+
+COMUM
+- Você não participou da implementação. Não use subagentes.
+- Faça commit e push a cada etapa concluída.
+- O TJSP continua em coming_soon. Migration em produção só com minha autorização. Não mude resultado da PMESP nem regrave a referência. O abate-teto continua desligado.
+- Rode as checagens do PROJECT_RULES.md, sem abrir o conteúdo dos testes. O audit já falha na main por 5 hooks onde espera 4. Se o build parar por falta de VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY, use valores fictícios só naquele comando, declare isso no PR e depois restaure dist/index.html.
+- Marque a 11b como concluída no quadro 9.14, editando só essa linha (localize com grep).
+- Abra um PR. Não faça merge.
 ```
 
 **11c: comparação**
@@ -789,7 +823,7 @@ Execute a subfase 11c. Rode os cenários da 11b no motor e compare. Para cada di
 Execute a subfase 11d. Corrija os erros do motor listados em DIVERGENCIAS.md, cada um com teste que o prove. Se houver dúvida sobre a norma, me pergunte. Revise as fichas do TJSP em /admin/normas. Escreva src/docs/tjsp/REVISAO_INDEPENDENTE.md, atualize o CHANGELOG.md e o quadro 9.14 e diga o que falta para o beta (seção 12.4). Sem holerite enviado por mim, registre que nenhum foi conferido.
 ```
 
-**Bloco comum**, ao fim de cada texto:
+**Bloco comum**, ao fim dos textos da 11a, da 11c e da 11d:
 
 ```text
 Leia AGENTS.md, PROJECT_RULES.md e src/docs/PLANO_TJSP_2026-12-26.md (seções 9.12, 10, 11 e 12). Você não participou da implementação. Faça commit e push a cada etapa concluída. Não use subagentes. O TJSP continua em coming_soon. Migration em produção só com minha autorização. Não mude resultado da PMESP nem regrave a referência. O abate-teto continua desligado. Rode as checagens do PROJECT_RULES.md e abra um PR; o audit já falha na main por 5 hooks onde espera 4. Não faça merge.
