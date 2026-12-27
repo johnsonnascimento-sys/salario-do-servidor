@@ -8,7 +8,7 @@ A folha militar é usada quando a configuração efetiva tem `military_payroll_r
 
 ## Módulos paulistas comuns
 
-A parte neutra da conta fica em arquivos `state*`, que a folha civil estadual também vai usar: tempo reconhecido (`stateServiceTime.ts`), UFESP e UBV (`stateFiscalUnits.ts`), fechamento em centavos (`stateRounding.ts`), regra por vigência (`stateRuleVersions.ts`) e IRRF legal ou simplificado (`stateIncomeTax.ts`). Os arquivos `military*` mantêm os nomes antigos e repassam a chamada. Regra só da PM não entra em `state*`.
+A parte neutra da conta fica em arquivos `state*`, que a folha civil estadual também vai usar: tempo reconhecido (`stateServiceTime.ts`), UFESP e UBV (`stateFiscalUnits.ts`), fechamento em centavos (`stateRounding.ts`), regra por vigência (`stateRuleVersions.ts`), IRRF legal ou simplificado (`stateIncomeTax.ts`), avos do 13º (`stateThirteenthTwelfths.ts`), composição do 13º e do terço (`stateExtraComposition.ts`), conta da pensão alimentícia (`stateAlimony.ts`) e corte do teto (`stateCeiling.ts`). Os arquivos `military*` mantêm os nomes antigos e repassam a chamada. Regra só da PM não entra em `state*`.
 
 O teste `tests/pmSpReferencia.test.ts` compara a folha inteira com a referência gravada antes da extração. Quando um resultado da PMESP mudar de propósito, regrave com `node scripts/test-pm-sp-referencia.mjs --gravar` e explique a mudança no PR.
 
