@@ -115,6 +115,11 @@ test('AQ exige título acima da escolaridade do cargo e um só título', async (
     await assert.rejects(payroll({ qualification: { title: 'constructor' as any } }), /não cadastrado/);
 });
 
+test('AQ: os quatro percentuais da LC nº 1.441/2026 sobre 6.782,54', async () => {
+    const amounts = await Promise.all((['graduacao', 'especializacao', 'mestrado', 'doutorado'] as const).map(title => aq({ qualification: { title } })));
+    assert.deepEqual(amounts, [508.69, 678.25, 1017.38, 1356.51]);
+});
+
 test('decisão judicial tira o AQ só da SPPREV', async () => {
     const standard = (await payroll({ qualification: { title: 'graduacao' } })).memory;
     const judicial = await payroll({ qualification: { title: 'graduacao', outOfPension: true } });

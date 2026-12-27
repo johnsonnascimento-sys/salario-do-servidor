@@ -45,6 +45,10 @@ test('cotas e antecipação vêm do comunicado do mês', async () => {
     assert.deepEqual(memory.warrants!.lines.map(line => line.amount), [9783, 2604.81]);
     assert.equal(memory.warrants!.total, 12387.81);
     assert.deepEqual(await amounts({ month: '2026-08', freeQuotas: 2 }), [191.82]);
+    // Comunicados CG nº 243, 407, 774 e 960/2026: uma cota e a antecipação de cada mês.
+    for (const [paid, quota, advance] of [['2026-02', 94.59, 2162.94], ['2026-04', 95.25, 2311.31], ['2026-08', 95.91, 2642.17], ['2026-10', 97.83, 2604.81]] as const) {
+        assert.deepEqual(await amounts({ month: paid, freeQuotas: 1, includesAdvance: true }), [quota, advance], paid);
+    }
 });
 
 test('sem comunicado do mês, só o valor informado', async () => {
