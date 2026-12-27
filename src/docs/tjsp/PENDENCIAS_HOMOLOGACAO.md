@@ -35,7 +35,7 @@ Os códigos `T-01` a `T-19` são os do plano. `T-20` é nova nesta entrega, `T-2
 | `T-20` | IRRF sobre auxílios pagos em dinheiro | Sem IRRF, como o plano e o estudo | “Auxílios tratados como indenização, sem imposto.” | Ato que trate o pagamento em dinheiro, ou informe de rendimentos | Incidência dos auxílios |
 | `T-21` | SP-PREVCOM sobre o 13º | Incide, com opção de retirar. A Lei 14.653/2011, art. 29, não cita o 13º na remuneração nem nas exclusões | “A lei não diz se a SP-PREVCOM incide sobre o 13º. Confira o demonstrativo.” | Regulamento do plano ou demonstrativo do 13º | `thirteenth.complementary_pension` |
 | `T-22` | Base da pensão alimentícia por percentual | Créditos do mês menos SPPREV ou INSS e IRRF. IAMSPE e SP-PREVCOM não abatem. Tudo com opção de trocar | “Confira na decisão ou no acordo o que entra na base da pensão.” | Decisão ou acordo da pessoa. O padrão pode mudar com holerite de quem paga pensão | `alimony.versions[].included_default` |
-| `T-23` | Graduação do Oficial de Justiça que entrou antes da exigência de curso superior | Gera AQ, se a pessoa disser que entrou antes. A exigência da LC 1.273/2015 vale desde 18/09/2018 (art. 4º) | “A lei não diz se ela gera AQ nesse caso. Confira o contracheque.” | Holerite de Oficial antigo com graduação, ou orientação da SGP | `position_fields.oficial_de_justica.prior_requirement` |
+| `T-23` | Graduação do Oficial de Justiça que entrou antes da exigência de curso superior | Gera AQ, se a pessoa disser que entrou antes. A exigência da LC 1.273/2015 vale desde 18/09/2018 (art. 4º). Entre 23/01/2006 e essa data, a Lei 12.237/2006 já pedia nível superior (nota abaixo) | “A lei não diz se ela gera AQ nesse caso. Confira o contracheque.” | Holerite de Oficial antigo com graduação, ou orientação da SGP. Para ingresso de 2006 a 2018, também o edital do concurso | `position_fields.oficial_de_justica.prior_requirement` |
 | `T-24` | Graduação em cargo sem lei de escolaridade localizada: Auxiliar de Administração Pública e Auxiliar Judiciário Chefe, Encarregado e Encarregado Técnico | Gera AQ | “A escolaridade exigida neste cargo não está confirmada.” | Lei do cargo ou edital | `required_education` |
 | `T-25` | Abono de permanência sobre a SPPREV do 13º | Não paga, com opção de incluir. No Advogado do T15: 4.089,86 a menos no 13º | “A lei não diz se ele cobre essa contribuição.” | Demonstrativo de 13º de quem recebe abono | Opção `abono_sobre_13` marcada por padrão |
 | `T-26` | Imposto do terço de férias | Em separado do mês | Nenhum próprio | Demonstrativo de férias | Base do IRRF do terço |
@@ -44,6 +44,12 @@ Os códigos `T-01` a `T-19` são os do plano. `T-20` é nova nesta entrega, `T-2
 | `T-29` | Acréscimo de 50% do auxílio-saúde por deficiência ou doença grave | Fora da conta. A Portaria 10.855/2026 não o cita | “O acréscimo não entra na conta.”, na ajuda do cartão | Ato do TJSP ou holerite depois de 07/2026 | Campo e valor em `benefits.health` |
 | `T-30` | Creche-escola e auxílio por deficiência para o mesmo filho | Soma os dois, conforme a quantidade informada | Nenhum próprio | Ato do TJSP | Conta dos auxílios |
 | `T-31` | Desconto simplificado no IRRF separado do 13º e do terço | Vale a opção mais vantajosa, como no mês | Nenhum próprio | Demonstrativo do 13º ou de férias | Módulo do IRRF dos eventos |
+
+**T-23, ingresso entre 23/01/2006 e 17/09/2018.** A [Lei nº 12.237/2006](https://www.al.sp.gov.br/repositorio/legislacao/lei/2006/lei-12237-23.01.2006.html), art. 1º, já exigia diploma de nível superior do Oficial de Justiça, ao mudar o art. 2º, I, da Lei nº 9.884/1967. A LC nº 1.273/2015, art. 4º, a revogou com efeito em 18/09/2018. Lida na Alesp em 27/12/2026.
+
+- **O que falta saber:** o que os editais desse período exigiam. Se pediam curso superior, a graduação era requisito do cargo e não gera AQ.
+- **Hoje:** a conta não muda pela data. A tela pede que a pessoa confira o edital e vale a resposta dela.
+- **Na 11e:** conferir se a lei tem ficha em `/admin/normas`. A migration da 11d não a cadastrou.
 
 A `T-26`, a `T-30` e a `T-31` ainda não têm aviso próprio. Enquanto a `T-04` estiver aberta, o líquido já sai como não definitivo.
 
