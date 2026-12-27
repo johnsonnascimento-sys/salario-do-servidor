@@ -13,7 +13,7 @@ const TEXTS: Partial<Record<number, Pick<CalculatorSection, 'description'> & Par
     [STATE_CIVIL_STEP.personalAdvantages]: { description: 'Quinquênios, sexta-parte e décimos incorporados.' },
     [STATE_CIVIL_STEP.benefits]: { description: 'Auxílios pagos por dia trabalhado, saúde e creche.' },
     [STATE_CIVIL_STEP.specialCompensation]: {
-        label: 'Gratificações e licenças', description: 'Consulte a RETEJ, quando o cargo a recebe, e as gratificações específicas.',
+        label: 'Gratificações e licenças', description: 'Marque as gratificações e a insalubridade que você recebe. A RETEJ entra sozinha.',
     },
     [STATE_CIVIL_STEP.pension]: { description: 'Responda sobre a previdência e o IAMSPE. As duas respostas mudam o líquido.' },
     [STATE_CIVIL_STEP.incomeTax]: { description: 'Informe quantos dependentes são considerados para o Imposto de Renda. O resumo mostra a dedução e o redutor.' },
@@ -27,10 +27,8 @@ export const STATE_CIVIL_SECTIONS: readonly CalculatorSection[] = CALCULATOR_SEC
 
 /** Verbas que esta versão ainda não calcula, por etapa. A tela avisa que elas ficam fora do líquido. */
 export const STATE_CIVIL_UPCOMING: Partial<Record<number, readonly string[]>> = {
-    [STATE_CIVIL_STEP.qualification]: ['Adicional de Qualificação'],
-    [STATE_CIVIL_STEP.personalAdvantages]: ['quinquênios', 'sexta-parte', 'décimos incorporados'],
     [STATE_CIVIL_STEP.benefits]: ['auxílio-alimentação', 'auxílio-transporte', 'auxílio-saúde', 'auxílio creche-escola'],
-    [STATE_CIVIL_STEP.specialCompensation]: ['gratificações específicas', 'insalubridade', 'licença-prêmio em dinheiro'],
+    [STATE_CIVIL_STEP.specialCompensation]: ['licença-prêmio em dinheiro'],
     [STATE_CIVIL_STEP.credits]: ['13º salário', 'terço de férias', 'substituição', 'créditos avulsos'],
     [STATE_CIVIL_STEP.discounts]: ['pensão alimentícia', 'consignações', 'faltas', 'descontos avulsos'],
 };
@@ -38,7 +36,12 @@ export const STATE_CIVIL_UPCOMING: Partial<Record<number, readonly string[]>> = 
 export const STATE_CIVIL_HASH_STEP_MAP: Record<string, number> = {
     '#competencia': STATE_CIVIL_STEP.competence,
     '#dados-principais': STATE_CIVIL_STEP.basic,
+    '#adicional-qualificacao': STATE_CIVIL_STEP.qualification,
+    '#tempo-servico': STATE_CIVIL_STEP.personalAdvantages,
+    '#decimos': STATE_CIVIL_STEP.personalAdvantages,
     '#retej': STATE_CIVIL_STEP.specialCompensation,
+    '#gratificacoes': STATE_CIVIL_STEP.specialCompensation,
+    '#insalubridade': STATE_CIVIL_STEP.specialCompensation,
     '#previdencia': STATE_CIVIL_STEP.pension,
     '#iamspe': STATE_CIVIL_STEP.pension,
     '#dependentes-ir': STATE_CIVIL_STEP.incomeTax,
@@ -53,6 +56,9 @@ export const STATE_CIVIL_ANSWER_TARGET: Record<StateCivilAnswerId, { step: numbe
     previdencia: { step: STATE_CIVIL_STEP.pension, elementId: 'previdencia' },
     iamspe: { step: STATE_CIVIL_STEP.pension, elementId: 'iamspe' },
     idades: { step: STATE_CIVIL_STEP.pension, elementId: 'iamspe' },
+    aq: { step: STATE_CIVIL_STEP.qualification, elementId: 'adicional-qualificacao' },
+    tempo: { step: STATE_CIVIL_STEP.personalAdvantages, elementId: 'tempo-servico' },
+    insalubridade: { step: STATE_CIVIL_STEP.specialCompensation, elementId: 'insalubridade' },
 };
 
 /** Índice da busca do cabeçalho: etapas e cartões que já recebem dados. */
@@ -66,6 +72,12 @@ export function buildStateCivilSearchIndex(config: CourtConfig): SearchEntry[] {
         searchElement(STATE_CIVIL_STEP.competence, 'competencia', 'Mês e ano da folha', ['mês', 'ano', 'referência']),
         searchElement(STATE_CIVIL_STEP.basic, 'dados-principais', 'Cargo, lotação e grau',
             ['situação', 'gabinete', 'nível', 'padrão', 'Gratificação Judiciária', ...new Set(positions.map(position => position.label))]),
+        searchElement(STATE_CIVIL_STEP.qualification, 'adicional-qualificacao', 'Adicional de Qualificação', ['AQ', 'título', 'graduação', 'especialização', 'mestrado', 'doutorado']),
+        searchElement(STATE_CIVIL_STEP.personalAdvantages, 'tempo-servico', 'Quinquênios e sexta-parte', ['ATS', 'tempo de serviço', 'data de ingresso']),
+        searchElement(STATE_CIVIL_STEP.personalAdvantages, 'decimos', 'Décimos incorporados', ['incorporação']),
+        searchElement(STATE_CIVIL_STEP.specialCompensation, 'gratificacoes', 'Gratificações por atividade',
+            ['GDAC', 'Pesquisador', 'Estenotipista', 'representação', 'eproc']),
+        searchElement(STATE_CIVIL_STEP.specialCompensation, 'insalubridade', 'Insalubridade', ['adicional de insalubridade']),
         searchElement(STATE_CIVIL_STEP.specialCompensation, 'retej', 'RETEJ', ['regime especial', 'trabalho externo']),
         searchElement(STATE_CIVIL_STEP.pension, 'previdencia', 'Previdência', ['SPPREV', 'INSS', 'SP-PREVCOM', 'previdência complementar', 'teto do INSS']),
         searchElement(STATE_CIVIL_STEP.pension, 'iamspe', 'IAMSPE', ['assistência médica', 'plano de saúde', 'beneficiários', 'agregados']),

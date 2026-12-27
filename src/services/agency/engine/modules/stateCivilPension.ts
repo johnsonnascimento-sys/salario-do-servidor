@@ -3,7 +3,7 @@ import type { StateCivilDiscount, StateCivilPayrollInput, StateCivilPayrollRules
 import {
     addDecimal, centsToCurrency, dec, decimalToNumber, mulDecimal, roundHalfUpToCents, type DecimalInput, type ExactDecimal,
 } from '../decimalPrecision';
-import { closeStateCivilCents, percentOfCents } from './stateCivilFixedRemuneration';
+import { closeStateCivilCents, percentOfCents } from './stateCivilParcels';
 import { requireRule } from './stateRuleVersions';
 
 export type RgpsTable = NonNullable<CourtConfig['rgps']>['versions'][number];

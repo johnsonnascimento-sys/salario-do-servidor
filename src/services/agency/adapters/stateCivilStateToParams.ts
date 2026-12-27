@@ -6,14 +6,17 @@ import type {
     StateCivilPayrollMemory,
     StateCivilPosition,
     StateCivilSituation,
+    StateCivilWorkplaceId,
 } from '../../../types/stateCivilPayroll';
 import { toReferenceMonthIndex } from '../../../utils/referenceDateUtils';
 import { resolveMonth } from '../../config/monthlyRule';
 import { getPeriodData } from '../engine/modules/baseCalculations';
 import { missingStateCivilTables } from '../engine/modules/stateCivilDiscounts';
-import { calculateStateCivilFixedRemuneration, type StateCivilFixedRemuneration } from '../engine/modules/stateCivilFixedRemuneration';
+import { calculateStateCivilEarnings } from '../engine/modules/stateCivilEarnings';
+import { calculateStateCivilFixedRemuneration } from '../engine/modules/stateCivilFixedRemuneration';
 import { resolveStateReferences } from '../engine/modules/stateRuleVersions';
 import type { IAgencyCalculationParams } from '../engine/types';
+import { dropIncompatibleAddons, missingStateCivilAddonAnswers, toEngineAddons, type StateCivilAddonAnswerId } from './stateCivilAddons';
 
 type StateInputs = Pick<CalculatorState, 'stateCivil'>;
 type StateCompetence = Pick<CalculatorState, 'mesRef' | 'anoRef'>;
@@ -87,14 +90,16 @@ export interface StateCivilChange {
 }
 
 /** Troca de situação: o cargo é de outra tabela, e a SPPREV não vale para quem está só em comissão. */
-export function changeStateCivilSituation(inputs: StateCivilInputs, situation: StateCivilSituation): StateCivilChange {
+export function changeStateCivilSituation(config: CourtConfig, competence: string, inputs: StateCivilInputs, situation: StateCivilSituation): StateCivilChange {
     if (kindOf(situation) === kindOf(inputs.situation)) return { inputs: { ...inputs, situation }, removed: [] };
     const { limitedToRgpsCeiling, includeOptionalParcels: _optional, complementaryPercent: _percent, ...kept } = inputs;
+    const next = dropIncompatibleAddons(config, competence, { ...kept, situation, positionId: '', workplace: 'geral', step: '' });
     return {
-        inputs: { ...kept, situation, positionId: '', workplace: 'geral', step: '' },
+        inputs: next.inputs,
         removed: [
             ...(inputs.positionId ? ['cargo da situação anterior'] : []),
             ...(limitedToRgpsCeiling === undefined ? [] : ['respostas da previdência']),
+            ...next.removed,
         ],
     };
 }
@@ -105,25 +110,31 @@ export function changeStateCivilPosition(config: CourtConfig, competence: string
     const steps = stateCivilSteps(config, competence, position?.reference).map(([step]) => step);
     const keepsWorkplace = Boolean(position?.workplaces[inputs.workplace]);
     const keepsStep = steps.includes(inputs.step);
+    const next = dropIncompatibleAddons(config, competence, {
+        ...inputs, positionId,
+        workplace: keepsWorkplace ? inputs.workplace : 'geral',
+        step: keepsStep ? inputs.step : steps[0] ?? '',
+    });
     return {
-        inputs: {
-            ...inputs, positionId,
-            workplace: keepsWorkplace ? inputs.workplace : 'geral',
-            step: keepsStep ? inputs.step : steps[0] ?? '',
-        },
+        inputs: next.inputs,
         removed: [
             ...(!keepsWorkplace && inputs.workplace !== 'geral' ? ['lotação em gabinete'] : []),
             ...(!keepsStep && inputs.step ? [`grau ou nível ${inputs.step}`] : []),
+            ...next.removed,
         ],
     };
 }
 
-export type StateCivilAnswerId = 'cargo' | 'previdencia' | 'iamspe' | 'idades';
+/** Troca de lotação: em gabinete, parte das gratificações deixa de valer. */
+export const changeStateCivilWorkplace = (config: CourtConfig, competence: string, inputs: StateCivilInputs, workplace: StateCivilWorkplaceId): StateCivilChange =>
+    dropIncompatibleAddons(config, competence, { ...inputs, workplace });
+
+export type StateCivilAnswerId = 'cargo' | 'previdencia' | 'iamspe' | 'idades' | StateCivilAddonAnswerId;
 
 const isAge = (age: number | null | undefined) => typeof age === 'number';
 
 /** Perguntas sem resposta. O motor não calcula com elas em aberto, porque nenhuma tem padrão seguro. */
-export function missingStateCivilAnswers(inputs: StateCivilInputs): { id: StateCivilAnswerId; message: string }[] {
+export function missingStateCivilAnswers(config: CourtConfig, competence: string, inputs: StateCivilInputs): { id: StateCivilAnswerId; message: string }[] {
     const ages = inputs.healthContributes ? [inputs.age, ...(inputs.beneficiaryAges ?? []), ...(inputs.aggregateAges ?? [])] : [];
     return [
         !inputs.positionId && { id: 'cargo' as const, message: 'Escolha o cargo.' },
@@ -131,6 +142,7 @@ export function missingStateCivilAnswers(inputs: StateCivilInputs): { id: StateC
             && { id: 'previdencia' as const, message: 'Diga se a sua previdência é limitada ao teto do INSS.' },
         inputs.healthContributes === undefined && { id: 'iamspe' as const, message: 'Diga se há desconto do IAMSPE.' },
         !ages.every(isAge) && { id: 'idades' as const, message: 'Informe as idades usadas no IAMSPE.' },
+        ...missingStateCivilAddonAnswers(config, competence, inputs),
     ].filter((item): item is { id: StateCivilAnswerId; message: string } => Boolean(item));
 }
 
@@ -148,29 +160,33 @@ function toEngineInput(inputs: StateCivilInputs): StateCivilPayrollInput {
             // Idade em branco não chega aqui: `missingStateCivilAnswers` barra antes, e o motor recusa o que passar.
             ? { contributes: true, age: inputs.age as number, beneficiaryAges: ages(inputs.beneficiaryAges), aggregateAges: ages(inputs.aggregateAges) }
             : { contributes: false } }),
+        ...toEngineAddons(inputs),
     };
 }
 
-/** Parcelas da tabela para o cargo escolhido, pelo próprio motor, antes de a pessoa responder o resto. */
-function stateCivilFixedRemunerationOf(state: StateInputs & StateCompetence, config: CourtConfig): StateCivilFixedRemuneration | undefined {
+/** Parcelas do cargo e dos adicionais, pelo próprio motor, antes de a pessoa responder o resto. */
+function previewParcels(state: StateInputs & StateCompetence, config: CourtConfig): StateCivilParcel[] {
     const { rules, positions } = config.stateCivilPayroll!;
     const inputs = stateCivilInputsOf(state);
     const competence = stateCivilCompetence(state);
-    if (!positions || !inputs.positionId || stateCivilCompetenceGaps(config, competence).length > 0) return undefined;
-    try {
-        return calculateStateCivilFixedRemuneration(toEngineInput(inputs), rules, positions, config, competence);
-    } catch {
-        // O cálculo completo recusa a mesma entrada e mostra o motivo.
-        return undefined;
+    if (!positions || !inputs.positionId || stateCivilCompetenceGaps(config, competence).length > 0) return [];
+    // Com um adicional em aberto, mostra só a tabela. O cálculo completo recusa a mesma entrada e diz o motivo.
+    for (const calculate of [calculateStateCivilEarnings, calculateStateCivilFixedRemuneration]) {
+        try {
+            return calculate(toEngineInput(inputs), rules, positions, config, competence).parcels;
+        } catch {
+            continue;
+        }
     }
+    return [];
 }
 
 /**
  * Parcelas mostradas na tela: as da memória, quando o cálculo está pronto ou o holerite foi reaberto,
- * e as da tabela enquanto faltam respostas.
+ * e as do motor enquanto faltam respostas.
  */
 export const stateCivilParcelsOf = (state: StateInputs & StateCompetence, config: CourtConfig, memory: StateCivilPayrollMemory | undefined): StateCivilParcel[] =>
-    memory?.parcels ?? stateCivilFixedRemunerationOf(state, config)?.parcels ?? [];
+    memory?.parcels ?? previewParcels(state, config);
 
 /** Converte o estado da folha civil estadual em parâmetros do motor. */
 export function mapStateCivilStateToParams(state: CalculatorState, orgSlug: string, config: CourtConfig): IAgencyCalculationParams {
@@ -180,7 +196,7 @@ export function mapStateCivilStateToParams(state: CalculatorState, orgSlug: stri
     const gaps = stateCivilCompetenceGaps(config, competencia);
     if (gaps.length > 0) throw new Error(`${formatCompetence(competencia)} ainda não está disponível: falta cadastrar ${gaps.join(', ')}.`);
     const inputs = stateCivilInputsOf(state);
-    const missing = missingStateCivilAnswers(inputs);
+    const missing = missingStateCivilAnswers(config, competencia, inputs);
     if (missing.length > 0) throw new Error(missing.map(item => item.message).join(' '));
     const { periodo, tabelaIR } = resolveStateReferences(config, competencia);
     return {

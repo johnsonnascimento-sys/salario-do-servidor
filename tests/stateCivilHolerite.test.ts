@@ -89,6 +89,29 @@ test('reabre com as mesmas linhas, totais e memória mesmo depois de a configura
     assert.notEqual(live.state.liquido, view.totals.liquido);
 });
 
+test('adicionais: o salvo reabre igual, com título, tempo e opções, e os arquivos trazem a conta', async () => {
+    const inputs: StateCivilInputs = {
+        ...OFICIAL, step: 'R', qualification: { title: 'especializacao', includesRetej: false, parcels: { pesquisador: true } },
+        serviceTime: { mode: 'admission', admissionDate: '2006-12-01', interruptionDays: null }, gratifications: ['pesquisador'],
+        hazardPay: { degree: 'maximo' }, incorporatedAmount: 321.09,
+    };
+    const { state, resultRows, saved } = await save(inputs);
+    const view = reopen(saved);
+    assert.deepEqual(view.state.stateCivil, JSON.parse(JSON.stringify(inputs)));
+    assert.deepEqual(view.resultRows, resultRows);
+    assert.deepEqual(view.state.stateCivilMemory, JSON.parse(JSON.stringify(state.stateCivilMemory)));
+    assert.equal(sum(resultRows, 'C') - sum(resultRows, 'D'), cents(state.liquido));
+    // Rubricas com nomes diferentes: nenhuma linha some por ter o mesmo rótulo de outra.
+    assert.equal(new Set(resultRows.map(row => row.label)).size, resultRows.length);
+    const { workbook } = await files(view.state, saved.result_rows, null, 'TJSP');
+    const memory = workbook.Sheets['Memória da folha'].map((cells: any[]) => cells.join(' | ')).join('\n');
+    for (const text of ['Título do AQ | Especialização, 10%. Parcelas da tabela no grau A.', '4 quinquênios completos, com sexta-parte. Ingresso em 01/12/2006.',
+        'Código de folha 009.825', 'Código de folha 009.823', '1/6 de', 'Valor informado por você = ', 'nenhuma vantagem incide']) {
+        assert.ok(memory.includes(text), text);
+    }
+    assert.doesNotMatch(memory, /undefined|NaN|Fonte: Décimos/);
+});
+
 test('o congelamento vale só para a folha que gerou o holerite', async () => {
     const { saved } = await save(OFICIAL);
     const view = reopen(saved);

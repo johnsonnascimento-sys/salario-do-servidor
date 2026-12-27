@@ -7,6 +7,9 @@
       "src/components/Calculator/StateCivilCalculator.tsx",
       "src/components/Calculator/StateCivilStepFields.tsx",
       "src/components/Calculator/StateCivilBasicSection.tsx",
+      "src/components/Calculator/StateCivilQualificationSection.tsx",
+      "src/components/Calculator/StateCivilServiceTimeSection.tsx",
+      "src/components/Calculator/StateCivilGratificationsSection.tsx",
       "src/components/Calculator/StateCivilPensionSection.tsx",
       "src/components/Calculator/StateCivilCard.tsx",
       "src/components/Calculator/StateCivilMemorySection.tsx",
@@ -18,13 +21,19 @@
   "engine": {
     "files": [
       "src/services/agency/engine/modules/stateCivilPayroll.ts",
+      "src/services/agency/engine/modules/stateCivilEarnings.ts",
       "src/services/agency/engine/modules/stateCivilFixedRemuneration.ts",
+      "src/services/agency/engine/modules/stateCivilGratifications.ts",
+      "src/services/agency/engine/modules/stateCivilQualification.ts",
+      "src/services/agency/engine/modules/stateCivilServiceTime.ts",
+      "src/services/agency/engine/modules/stateCivilParcels.ts",
       "src/services/agency/engine/modules/stateCivilPendencies.ts",
       "src/services/agency/engine/modules/stateCivilDiscounts.ts",
       "src/services/agency/engine/modules/stateCivilPension.ts",
       "src/services/agency/engine/modules/stateCivilHealthContribution.ts",
       "src/services/agency/engine/modules/stateIncomeTax.ts",
       "src/services/agency/engine/modules/stateRounding.ts",
+      "src/services/agency/engine/modules/stateServiceTime.ts",
       "src/services/agency/engine/modules/stateRuleVersions.ts"
     ],
     "entry": "src/services/agency/engine/AgencyCalculationEngine.ts"
@@ -46,6 +55,7 @@
     "src/types/calculatorState.ts",
     "src/services/agency/engine/types.ts",
     "src/services/agency/adapters/stateCivilStateToParams.ts",
+    "src/services/agency/adapters/stateCivilAddons.ts",
     "src/services/agency/adapters/stateToParams.ts",
     "src/components/Calculator/stateCivilSections.ts",
     "src/utils/calculatorState.ts",
@@ -68,6 +78,7 @@
   "tests": [
     "tests/tjspFolhaBasica.test.ts",
     "tests/tjspDescontos.test.ts",
+    "tests/tjspAdicionais.test.ts",
     "scripts/test-tjsp-folha-basica.mjs",
     "scripts/test-tjsp-config.mjs",
     "tests/stateCivilCalculator.test.tsx",

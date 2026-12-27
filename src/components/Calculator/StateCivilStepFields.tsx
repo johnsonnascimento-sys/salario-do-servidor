@@ -8,7 +8,7 @@ import {
     type StateCivilChange,
 } from '../../services/agency/adapters/stateCivilStateToParams';
 import type { CalculatorState, CourtConfig } from '../../types';
-import type { StateCivilPayrollMemory } from '../../types/stateCivilPayroll';
+import type { StateCivilInputs, StateCivilPayrollMemory } from '../../types/stateCivilPayroll';
 import { formatCurrency } from '../../utils/calculations';
 import { formatPercentValue } from '../../utils/stateCivilPayslip';
 import { CompetenceCeiling } from './CompetenceCeiling';
@@ -16,7 +16,10 @@ import { toPositiveNumber } from './dynamicPayrollForm.helpers';
 import { ObservationsSection } from './ObservationsSection';
 import { StateCivilBasicSection } from './StateCivilBasicSection';
 import { StateCivilAmountList, StateCivilCard, StateCivilPendencyNotes, stateCivilStepperClass, stateCivilTextClass } from './StateCivilCard';
+import { StateCivilGratificationsSection } from './StateCivilGratificationsSection';
 import { StateCivilPensionSection } from './StateCivilPensionSection';
+import { StateCivilQualificationSection } from './StateCivilQualificationSection';
+import { StateCivilServiceTimeSection } from './StateCivilServiceTimeSection';
 import { STATE_CIVIL_STEP, STATE_CIVIL_UPCOMING } from './stateCivilSections';
 import { styles } from './styles';
 import { IncomeTaxCalculationMemoryBlock } from './taxBreakdownContent';
@@ -37,7 +40,7 @@ const MONTHS = ['JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO', 'JUL
 /** Verbas da etapa que ainda ficam fora da conta. */
 const UpcomingCard: React.FC<{ items: readonly string[] }> = ({ items }: { items: readonly string[] }) => (
     <StateCivilCard id="em-preparacao" title="Ainda não entra na conta">
-        <p className={stateCivilTextClass}>Esta versão calcula só a folha básica. Se você recebe ou paga alguma destas verbas, o líquido será diferente:</p>
+        <p className={stateCivilTextClass}>Se você recebe ou paga alguma destas verbas, o líquido será diferente:</p>
         <ul className={`${stateCivilTextClass} list-disc pl-5`}>{items.map(item => <li key={item}>{item}</li>)}</ul>
     </StateCivilCard>
 );
@@ -119,15 +122,22 @@ const IncomeTaxFields: React.FC<Pick<Props, 'courtConfig' | 'state' | 'memory' |
 /** Campos de cada etapa da folha civil estadual. Valores e avisos vêm do motor e da configuração. */
 export const StateCivilStepFields: React.FC<Props> = ({ step, courtConfig, state, memory, update, updateMany, onChange }: Props) => {
     const upcoming = STATE_CIVIL_UPCOMING[step];
+    const patch = (values: Partial<StateCivilInputs>) => onChange({ inputs: { ...stateCivilInputsOf(state), ...values }, removed: [] });
+    const section = { courtConfig, state, memory, onChange: patch };
     switch (step) {
         case STATE_CIVIL_STEP.competence:
             return <CompetenceFields courtConfig={courtConfig} state={state} update={update} updateMany={updateMany} />;
         case STATE_CIVIL_STEP.basic:
             return <StateCivilBasicSection courtConfig={courtConfig} state={state} memory={memory} onChange={onChange} />;
+        case STATE_CIVIL_STEP.qualification:
+            return <StateCivilQualificationSection {...section} />;
+        case STATE_CIVIL_STEP.personalAdvantages:
+            return <StateCivilServiceTimeSection {...section} />;
         case STATE_CIVIL_STEP.specialCompensation: {
             const retej = stateCivilParcelsOf(state, courtConfig, memory).find(parcel => parcel.id === 'retej');
             return (
                 <div className="space-y-4">
+                    <StateCivilGratificationsSection {...section} />
                     <StateCivilCard id="retej" title="RETEJ" source={retej?.source}
                         help={<p>A RETEJ acompanha o cargo que a tabela oficial indica. Ela entra sozinha no cálculo, sem campo para preencher.</p>}>
                         {retej ? (
@@ -149,10 +159,7 @@ export const StateCivilStepFields: React.FC<Props> = ({ step, courtConfig, state
             );
         }
         case STATE_CIVIL_STEP.pension:
-            return (
-                <StateCivilPensionSection courtConfig={courtConfig} state={state} memory={memory}
-                    onChange={patch => onChange({ inputs: { ...stateCivilInputsOf(state), ...patch }, removed: [] })} />
-            );
+            return <StateCivilPensionSection {...section} />;
         case STATE_CIVIL_STEP.incomeTax:
             return <IncomeTaxFields courtConfig={courtConfig} state={state} memory={memory} update={update} />;
         case STATE_CIVIL_STEP.notes:

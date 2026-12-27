@@ -40,6 +40,9 @@ export interface RecognizedServiceTimeInput {
     interruptionDays?: number;
     /** Informativo: não subtrai nem duplica os 583 dias da pandemia (LC 191/2022 e LC 226/2026). */
     pandemicDaysAlreadyCounted?: boolean;
+    /** Anos de cada quinquênio e da sexta-parte, quando a configuração os traz. */
+    quinquenniumYears?: number;
+    sixthPartYears?: number;
 }
 
 export interface RecognizedServiceTimeResult {
@@ -60,24 +63,24 @@ export interface RecognizedServiceTimeResult {
 export function resolveRecognizedServiceTime(input: RecognizedServiceTimeInput): RecognizedServiceTimeResult {
     const admission = parseUtcDate(input.admissionDate, 'admissionDate');
     const reference = parseUtcDate(input.referenceDate, 'referenceDate');
-    const interruptionDays = input.interruptionDays ?? 0;
+    const { interruptionDays = 0, quinquenniumYears = 5, sixthPartYears = 20 } = input;
     if (!Number.isInteger(interruptionDays) || interruptionDays < 0) {
         throw new Error('Dias de interrupção devem ser um número inteiro não negativo.');
     }
 
-    const fifthYearAcquisitionDate = addDays(addCalendarYears(admission, 5), interruptionDays);
-    const twentiethYearAcquisitionDate = addDays(addCalendarYears(admission, 20), interruptionDays);
+    const fifthYearAcquisitionDate = addDays(addCalendarYears(admission, quinquenniumYears), interruptionDays);
+    const twentiethYearAcquisitionDate = addDays(addCalendarYears(admission, sixthPartYears), interruptionDays);
 
     let periods = 0;
     if (reference.getTime() >= admission.getTime()) {
-        while (addDays(addCalendarYears(admission, (periods + 1) * 5), interruptionDays).getTime() <= reference.getTime()) {
+        while (addDays(addCalendarYears(admission, (periods + 1) * quinquenniumYears), interruptionDays).getTime() <= reference.getTime()) {
             periods += 1;
         }
     }
 
     return {
         periods,
-        hasSixthPart: periods >= 4,
+        hasSixthPart: twentiethYearAcquisitionDate.getTime() <= reference.getTime(),
         fifthYearAcquisitionDate: formatUtcDate(fifthYearAcquisitionDate),
         twentiethYearAcquisitionDate: formatUtcDate(twentiethYearAcquisitionDate),
         interruptionDays,

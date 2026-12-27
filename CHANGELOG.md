@@ -1,3 +1,14 @@
+## TJSP: adicionais e gratificações (fase 6, entrega 6a) — 27/12/2026
+
+- **AQ:** um título acima da escolaridade do cargo, em rubricas separadas por natureza (LC nº 1.111/2010, arts. 37-A e 37-B; percentuais da LC nº 1.441/2026).
+- **Tempo de serviço:** quinquênios por quantidade ou data de ingresso, sexta-parte automática e décimos por valor informado (LC nº 1.111/2010, art. 7º).
+- **Gratificações:** GDAC, Pesquisador, Estenotipista e representação, só para cargo e lotação compatíveis (LC nº 1.111/2010, art. 36; LC nº 1.217/2013, art. 11), e insalubridade por grau.
+- **Pendências:** T-01, T-02, T-03, T-10, T-12 e T-14 usam o padrão da configuração, com aviso no cartão e no resultado e opção para trocar. Sem norma, a tela pergunta: o AQ incide sobre a gratificação? A insalubridade é paga além da parcela da tabela?
+- **Limite:** o quinquênio que se completa durante o mês entra no mês seguinte, com aviso.
+- **Competências:** 07 a 12/2026.
+- **Não muda:** nenhum resultado da PMESP nem dos outros órgãos. O órgão continua **Em breve**. Sem migration.
+- **Teste:** `tests/tjspAdicionais.test.ts`, em `npm run test:tjsp`.
+
 ## TJSP: holerite salvo, PDF e Excel (fase 5, entrega 5b) — 27/12/2026
 
 - **Holerite salvo:** guarda respostas, linhas, memória e pendências do dia. Reabre igual mesmo se a configuração mudar. Ao editar, a tela avisa que recalculou pelas regras atuais e mostra o líquido salvo.

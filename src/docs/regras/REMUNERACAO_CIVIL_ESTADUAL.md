@@ -12,11 +12,11 @@ O TJSP, primeiro órgão desta folha, está em `coming_soon`: o simulador não a
 
 | Situação | Estado |
 | --- | --- |
-| Servidor efetivo, lotação geral ou gabinete | Parcelas da tabela, SPPREV, SP-PREVCOM, IAMSPE e IRRF |
-| Só cargo em comissão, níveis 1 e 2 | Parcelas da tabela, INSS, IAMSPE e IRRF |
-| Efetivo em cargo em comissão | Recusado até a fase 6 |
+| Servidor efetivo, lotação geral ou gabinete | Parcelas da tabela, adicionais, gratificações, SPPREV, SP-PREVCOM, IAMSPE e IRRF |
+| Só cargo em comissão, níveis 1 e 2 | Parcelas da tabela, adicionais, gratificações, INSS, IAMSPE e IRRF |
+| Efetivo em cargo em comissão | Recusado até a entrega 6b |
 
-AQ, rubricas manuais, 13º, férias e outros descontos são **recusados com erro**, nunca ignorados.
+Rubricas manuais, 13º, férias e outros descontos são **recusados com erro**, nunca ignorados.
 
 ## Entradas
 
@@ -29,6 +29,12 @@ AQ, rubricas manuais, 13º, férias e outros descontos são **recusados com erro
 | `pension.complementaryPercent` | De 0 ao máximo cadastrado, só para quem está limitado ao teto |
 | `health` | Obrigatório: “não desconta”, ou a idade do titular e as de beneficiários e agregados |
 | `dependents` | Número inteiro, a partir de zero |
+| `qualification` | Título do AQ. Grau de referência, RETEJ na base e saída da SPPREV por decisão judicial são opcionais: sem eles, vale o padrão da configuração |
+| `qualification.parcels` | Resposta “o AQ incide?” para cada gratificação com incidência `undecided`. Sem resposta, o cálculo é recusado |
+| `serviceTime` | Quantidade de quinquênios, ou data de ingresso com os dias que não contam. `includesQualification` troca o padrão da T-10 |
+| `gratifications` | `id` das gratificações recebidas. A que não vale para o cargo ou a lotação é recusada |
+| `hazardPay` | Grau do laudo. Cargo com parcela em reais na tabela exige `besidesTableParcel` |
+| `incorporatedAmount` | Décimos incorporados, em reais por mês. Só para cargo efetivo |
 
 Quem está só em comissão não informa `pension`. Valor negativo, vazio ou fracionado é recusado.
 
@@ -40,15 +46,17 @@ Quem está só em comissão não informa `pension`. Valor negativo, vazio ou fra
 | --- | --- |
 | Competência | Só meses com todas as tabelas. A tela diz qual é o próximo mês e o que falta cadastrar (T-15) |
 | Dados básicos | Situação, busca de cargo, lotação, grau ou nível e as parcelas da tabela |
-| Gratificações e licenças | RETEJ só para leitura |
+| Adicional de Qualificação | Título, com percentual. As opções das regras não confirmadas ficam em “O valor não bate com o seu contracheque?” |
+| Vantagens pessoais | Quinquênios por quantidade ou data de ingresso, sexta-parte automática, opção sobre o AQ e décimos por valor |
+| Gratificações e licenças | Gratificações que o cargo e a lotação admitem, insalubridade e RETEJ só para leitura |
 | Previdência e abono | SPPREV com ou sem teto, opção sobre as parcelas `option_off`, SP-PREVCOM e IAMSPE por idade. INSS para quem está só em comissão |
 | Imposto de Renda | Dependentes e memória com o redutor |
 | Observações, Resultado | Iguais às da folha federal, com avisos, bases, códigos de folha e normas |
-| AQ, Vantagens pessoais, Benefícios, Créditos, Descontos | Cartão “Ainda não entra na conta”, com as verbas que ficam fora do líquido |
+| Benefícios, Gratificações (licença-prêmio), Créditos, Descontos | Cartão “Ainda não entra na conta”, com as verbas que ficam fora do líquido |
 
 - **Sem suposição:** cargo, limite ao teto do INSS e IAMSPE começam sem resposta. A tela lista o que falta e leva à pergunta. Não é erro, e não há líquido até a última resposta.
 - **Parcelas da tabela:** aparecem ao escolher o cargo, antes das respostas de previdência, pela mesma função do motor.
-- **Trocas:** mudar de cargo mantém lotação e grau que existem na tabela nova. Mudar para só comissão limpa o cargo e as respostas da SPPREV; a idade e o IAMSPE ficam. O aviso diz o que saiu e permite desfazer.
+- **Trocas:** mudar de cargo mantém lotação e grau que existem na tabela nova. Mudar para só comissão limpa o cargo e as respostas da SPPREV; a idade e o IAMSPE ficam. Também saem o título que o cargo novo já exige, a gratificação que não vale para o cargo ou a lotação e, em só comissão, os décimos. O aviso diz o que saiu e permite desfazer.
 - **Avisos:** a pendência aparece no cartão da verba e no resultado. Se muda o valor, o rótulo passa a “Líquido não definitivo”.
 - **Números:** percentuais, faixas de idade e limites mostrados na tela vêm da configuração.
 - **Imagens da entrega 5a:** [1280 px](../tjsp/telas/fase5a-1280.webp), [390 px](../tjsp/telas/fase5a-390.webp) e [360 px](../tjsp/telas/fase5a-360.webp).
@@ -74,7 +82,28 @@ Quem está só em comissão não informa `pension`. Valor negativo, vazio ou fra
 - Nome, códigos, natureza e incidências de cada parcela vêm de `rubrics`. Parcela sem cadastro gera erro.
 - Cada rubrica fecha em centavos uma vez, pelo modo de `cents_rounding`: a GJ e a parcela fixa são truncadas; as demais, arredondadas.
 - `official_total_a` não entra na conta. É conferência de teste.
-- Na área da saúde, a parcela fixa tem o mesmo valor da insalubridade média. Não some insalubridade a esses cargos sem confirmação.
+- Na área da saúde, a parcela fixa tem o mesmo valor da insalubridade média. O motor só soma as duas com a confirmação da pessoa.
+
+## Adicionais e gratificações
+
+Ordem da conta, sem volta a um passo anterior: tabela, gratificações, AQ, quinquênios e sexta-parte.
+
+| Rubrica | Conta | Fonte |
+| --- | --- | --- |
+| GDAC, Pesquisador e Estenotipista | Percentual do 1-A, truncado. Entram nos quinquênios e na sexta-parte | LC 1.111/2010, art. 36; LC 1.217/2013, art. 11 |
+| Representação | Percentual do 1-A. Fora dos quinquênios (T-14) | Relatório de Gestão 2025, sem ato que fixe o percentual |
+| Insalubridade | Valor por grau. Fora do AQ, dos quinquênios, da sexta-parte e da SPPREV (T-12) | Tabela do Estado |
+| Décimos | Valor informado, parcela incorporada | Contracheque |
+| AQ | Percentual do título sobre a base de cada natureza, em até três rubricas | LC 1.111/2010, arts. 37-A e 37-B |
+| Quinquênios | Percentual por período, com o AQ na base (T-10) | LC 1.111/2010, art. 7º, I |
+| Sexta-parte | Base com AQ e quinquênios, dividida pelo divisor cadastrado | LC 1.111/2010, art. 7º, II |
+
+- **Título:** um só, acima da escolaridade do cargo. Cargo sem escolaridade confirmada aceita qualquer título, e a tela avisa.
+- **Base do AQ:** parcelas da tabela no grau inicial (T-01), com a RETEJ (T-02). O aviso só aparece quando o critério muda o valor.
+- **AQ sobre gratificação:** nenhuma norma lida responde. A pessoa responde pelo contracheque, e a T-14 continua no resultado.
+- **Naturezas:** quinquênios e sexta-parte saem em duas rubricas, permanentes com incorporadas e não incorporadas. A segunda só entra na SPPREV com a opção.
+- **Aniversário:** conta o quinquênio completo até o dia 1º. O que se completa depois entra no mês seguinte, com aviso que torna o líquido não definitivo. Nenhum ato lido diz como a folha paga os dias restantes.
+- **Troca de padrão pela pessoa:** o aviso da regra trocada deixa de aparecer, porque ela não foi usada.
 
 ## Descontos
 
@@ -116,16 +145,22 @@ O mês só abre com SPPREV, INSS, IRRF e teto constitucional cadastrados. `missi
 | Arquivo em `engine/modules/` | Papel |
 | --- | --- |
 | `stateCivilPayroll.ts` | Valida as entradas e monta o resultado |
+| `stateCivilEarnings.ts` | Créditos do mês, na ordem da conta |
 | `stateCivilFixedRemuneration.ts` | Parcelas da tabela |
+| `stateCivilGratifications.ts` | Gratificações, insalubridade e décimos |
+| `stateCivilQualification.ts` | AQ por natureza |
+| `stateCivilServiceTime.ts` | Quinquênios e sexta-parte |
+| `stateCivilParcels.ts` | Montagem da parcela, centavos e soma por base |
 | `stateCivilPendencies.ts` | Avisos |
 | `stateCivilDiscounts.ts` | Tabelas do mês, bases, IRRF e soma dos descontos |
 | `stateCivilPension.ts` | SPPREV, INSS e SP-PREVCOM |
 | `stateCivilHealthContribution.ts` | IAMSPE |
-| `stateIncomeTax.ts`, `stateRounding.ts`, `stateRuleVersions.ts` | Comuns à folha militar |
+| `stateIncomeTax.ts`, `stateRounding.ts`, `stateRuleVersions.ts`, `stateServiceTime.ts` | Comuns à folha militar |
 
 | Arquivo da tela e do estado | Papel |
 | --- | --- |
 | `stateCivilStateToParams.ts` | Respostas em aberto, meses disponíveis, trocas e parâmetros do motor |
+| `stateCivilAddons.ts` | Gratificações oferecidas, perguntas dos adicionais e o que sai nas trocas |
 | `stateCivilSections.ts` | Textos das 12 etapas, busca, marcadores e verbas fora da conta |
 | `StateCivil*.tsx` | Etapas, cartões e memória |
 | `stateCivilPayslip.ts` | Linhas do holerite, memória em texto e cabeçalho |
@@ -134,4 +169,4 @@ O mês só abre com SPPREV, INSS, IRRF e teto constitucional cadastrados. `missi
 
 ## Testes
 
-`npm run test:tjsp`. O teste `tests/stateCivilCalculator.test.tsx` percorre as etapas da tela, e o `tests/stateCivilHolerite.test.ts` confere salvar, reabrir, PDF, Excel e troca de órgão. O teste `tests/tjspFolhaBasica.test.ts` recompõe pelo motor os 702 totais do Anexo 03a e os 50 do Anexo 03b, parcela por parcela. O teste `tests/tjspDescontos.test.ts` confere os nove líquidos “sem auxílios” do plano (seção 10.1), as bordas de SPPREV, INSS e IRRF, o IAMSPE por idade e a independência das bases. Os perfis com AQ e com cargo em comissão entram com as parcelas prontas, porque a folha só as monta na fase 6.
+`npm run test:tjsp`. O teste `tests/stateCivilCalculator.test.tsx` percorre as etapas da tela, e o `tests/stateCivilHolerite.test.ts` confere salvar, reabrir, PDF, Excel e troca de órgão. O teste `tests/tjspFolhaBasica.test.ts` recompõe pelo motor os 702 totais do Anexo 03a e os 50 do Anexo 03b, parcela por parcela. O teste `tests/tjspDescontos.test.ts` confere os nove líquidos “sem auxílios” do plano (seção 10.1), as bordas de SPPREV, INSS e IRRF, o IAMSPE por idade e a independência das bases. Os perfis com cargo em comissão entram com as parcelas prontas até a entrega 6b. O teste `tests/tjspAdicionais.test.ts` confere o tutorial da SGP por natureza, os líquidos com AQ, o Oficial 7R, os aniversários de 5 e 20 anos, as gratificações e a troca de padrão só pela configuração.

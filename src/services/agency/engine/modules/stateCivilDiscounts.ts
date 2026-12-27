@@ -2,7 +2,6 @@ import type { CourtConfig } from '../../../../types';
 import type { IncomeTaxCalculationMemory } from '../../../../types/incomeTax';
 import type {
     StateCivilDiscount,
-    StateCivilMonthlyBase,
     StateCivilParcel,
     StateCivilPayrollInput,
     StateCivilPayrollMemory,
@@ -13,6 +12,7 @@ import { resolveMonth } from '../../../config/monthlyRule';
 import { centsToCurrency, mulDecimal, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
 import type { IAgencyCalculationParams } from '../types';
 import { calculateStateCivilHealthContribution } from './stateCivilHealthContribution';
+import { stateCivilBaseCents } from './stateCivilParcels';
 import { calculateStateCivilPension } from './stateCivilPension';
 import type { StateCivilPendencySource } from './stateCivilPendencies';
 import { calculateStateMonthlyIncomeTax } from './stateIncomeTax';
@@ -36,16 +36,6 @@ function resolveMonthTables(config: CourtConfig, rules: StateCivilPayrollRules, 
 /** Tabelas que faltam para oferecer a competência; vazio quando o mês pode ser calculado. */
 export const missingStateCivilTables = (config: CourtConfig, rules: StateCivilPayrollRules, competence: string) =>
     resolveMonthTables(config, rules, competence).missing;
-
-/** Soma das parcelas de uma base. Incidência sem padrão definido é recusada, nunca tratada como zero. */
-function baseCents(parcels: StateCivilParcel[], base: StateCivilMonthlyBase, includeOptional: boolean): number {
-    return sumClosedCents(parcels.map(parcel => {
-        const incidence = parcel.bases[base];
-        if (incidence === 'yes' || (incidence === 'option_off' && includeOptional)) return roundHalfUpToCents(parcel.amount);
-        if (incidence === 'no' || incidence === 'option_off') return 0;
-        throw new Error(`${parcel.label}: incidência sem regra definida para a folha do mês.`);
-    }));
-}
 
 export interface StateCivilDiscounts extends Pick<StateCivilPayrollMemory, 'bases' | 'discounts' | 'incomeTaxDeductions'> {
     totalCents: number;
@@ -72,9 +62,9 @@ export function calculateStateCivilDiscounts(
     const dependents = params.dependents ?? 0;
     if (!Number.isInteger(dependents) || dependents < 0) throw new Error('Dependentes: informe um número inteiro, a partir de zero.');
 
-    const spprevCents = baseCents(parcels, 'spprev', input.pension?.includeOptionalParcels === true);
-    const iamspeCents = baseCents(parcels, 'iamspe', false);
-    const taxableCents = baseCents(parcels, 'irrf', false);
+    const spprevCents = stateCivilBaseCents(parcels, 'spprev', input.pension?.includeOptionalParcels === true);
+    const iamspeCents = stateCivilBaseCents(parcels, 'iamspe');
+    const taxableCents = stateCivilBaseCents(parcels, 'irrf');
 
     const pension = calculateStateCivilPension({
         // A remuneração tributável é o salário de contribuição de quem está só em comissão.

@@ -2,7 +2,7 @@ import type {
     StateCivilDiscount, StateCivilDiscountId, StateCivilHealthInput, StateCivilPayrollRules, StateCivilRates,
 } from '../../../../types/stateCivilPayroll';
 import { addDecimal, centsToCurrency, dec, decimalToNumber } from '../decimalPrecision';
-import { closeStateCivilCents, percentOfCents } from './stateCivilFixedRemuneration';
+import { closeStateCivilCents, percentOfCents } from './stateCivilParcels';
 import { requireRule } from './stateRuleVersions';
 
 /** IAMSPE do titular, dos beneficiários e dos agregados, cada um pela própria idade. */

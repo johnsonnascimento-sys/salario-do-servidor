@@ -43,7 +43,7 @@ export const StateCivilCalculator: React.FC<StatePayrollCalculatorProps> = (prop
         [courtConfig, competence],
     );
     // Sem as respostas não há erro: a tela diz o que falta e onde responder.
-    const missing = unavailable ? [] : missingStateCivilAnswers(inputs);
+    const missing = unavailable ? [] : missingStateCivilAnswers(courtConfig, competence, inputs);
     const missingIds = missing.map(item => item.id).join();
     const { mesRef, anoRef } = state;
     const badges = useMemo(
@@ -111,7 +111,7 @@ export const StateCivilCalculator: React.FC<StatePayrollCalculatorProps> = (prop
             )}
             {(isResult || step === STATE_CIVIL_STEP.competence) && (
                 <p className={stateCivilWarningClass}>
-                    Versão em preparação, que calcula só a folha básica e ainda não foi conferida com holerite. Ficam fora da conta: {upcoming.join(', ')}.
+                    Versão em preparação, ainda não conferida com holerite. Ficam fora da conta: {upcoming.join(', ')}.
                 </p>
             )}
             {isResult && (
