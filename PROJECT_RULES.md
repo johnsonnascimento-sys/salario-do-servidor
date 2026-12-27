@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 26/12/2026 19:00
+Atualizado em: 27/12/2026 01:39
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -73,6 +73,7 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 | Módulo | Leitura obrigatória quando a tarefa afetar |
 | --- | --- |
 | [Remuneração de militar estadual](src/docs/regras/REMUNERACAO_MILITAR.md) | Folha militar estadual: padrão, RETP, insalubridade, previdência, CBPM e IRRF. |
+| [Remuneração de servidor civil estadual](src/docs/regras/REMUNERACAO_CIVIL_ESTADUAL.md) | Folha civil estadual: padrão, Gratificação Judiciária, parcelas da tabela, RETEJ, gabinete, incidências e pendências. |
 | [Adicional de qualificação](src/docs/regras/ADICIONAL_QUALIFICACAO.md) | Cálculo do AQ de treinamento em percentual e seu arredondamento. |
 | [Vantagens pessoais](src/docs/regras/VANTAGENS_PESSOAIS.md) | Cards VPNI/ATS e cálculo do ATS. |
 | [Rubricas manuais](src/docs/regras/RUBRICAS_MANUAIS.md) | Campos, incidências, resumos e créditos/descontos manuais. |
@@ -103,6 +104,7 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 1. A calculadora apresenta 12 etapas, nesta ordem: Competência (mês, ano e enquadramento normativo), Dados básicos, Adicional de Qualificação (AQ), Vantagens pessoais, Benefícios, Gratificações e licenças específicas, Previdência e abono, Imposto de Renda, Créditos Eventuais, Descontos, Observações/Notas e Resultado.
 2. As páginas organizam a coleta dos dados; não duplicam nem alteram os valores e regras do motor oficial.
 3. A folha militar estadual segue a mesma estrutura, com roteiro próprio descrito em [Remuneração de militar estadual](src/docs/regras/REMUNERACAO_MILITAR.md).
+4. A folha civil estadual tem motor próprio, descrito em [Remuneração de servidor civil estadual](src/docs/regras/REMUNERACAO_CIVIL_ESTADUAL.md). A tela usará as mesmas 12 etapas.
 
 ### 4.2 Descontos e entradas
 

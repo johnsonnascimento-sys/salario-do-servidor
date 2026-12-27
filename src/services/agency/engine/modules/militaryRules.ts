@@ -1,7 +1,7 @@
 import type { MilitaryResultsBonusConfig } from '../../../../types/militaryPayroll';
 import { resolveMonth, validCompetence } from '../../../config/monthlyRule';
 
-export { formatPercent, requireLimit, requireRule } from './stateRuleVersions';
+export { formatPercent, requireLimit, requireRule, resolveStateReferences as resolveMilitaryReferences } from './stateRuleVersions';
 
 /**
  * Regra da BR do mês. Sem ato que alcance o mês e com `projection_allowed`, devolve como projeção o último ato

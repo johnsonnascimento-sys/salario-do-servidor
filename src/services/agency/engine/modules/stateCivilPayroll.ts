@@ -1,0 +1,62 @@
+import type { StateCivilPayrollInput, StateCivilPayrollMemory, StateCivilPayrollRules } from '../../../../types/stateCivilPayroll';
+import { validCompetence } from '../../../config/monthlyRule';
+import type { ICalculationResult } from '../../types';
+import { centsToCurrency } from '../decimalPrecision';
+import type { IAgencyCalculationParams } from '../types';
+import { calculateStateCivilFixedRemuneration } from './stateCivilFixedRemuneration';
+import { collectStateCivilPendencies } from './stateCivilPendencies';
+
+/** Entradas que esta folha ainda não calcula: recusadas em vez de ignoradas. */
+function assertSupported(params: IAgencyCalculationParams, input: StateCivilPayrollInput) {
+    const unsupported = [
+        input.situation === 'efetivo_em_comissao' && 'cargo efetivo com cargo em comissão',
+        (params.aqTituloPerc > 0 || params.aqTreinoPerc > 0) && 'adicional de qualificação',
+        params.rubricasExtras?.some(row => Number(row.valor) > 0) && 'rubricas manuais',
+        (params.discounts > 0 || Number(params.otherDeductions) > 0) && 'outros descontos',
+        params.tipoCalculo && params.tipoCalculo !== 'comum' && '13º salário',
+        (params.manualFerias || params.ferias1_3 > 0) && 'férias',
+    ].filter(Boolean);
+    if (unsupported.length) throw new Error(`Ainda não disponível para esta folha: ${unsupported.join(', ')}.`);
+}
+
+function requireCompetence(rules: StateCivilPayrollRules, competence: string) {
+    if (!validCompetence(competence)) throw new Error('Informe a competência no formato AAAA-MM.');
+    if (competence < rules.first_competence) {
+        throw new Error(`Competência ${competence} não disponível: esta folha começa em ${rules.first_competence}.`);
+    }
+}
+
+/** Folha mensal de servidor civil estadual: parcelas fixas com natureza, bases e pendências. */
+export function calculateStateCivilPayroll(params: IAgencyCalculationParams): ICalculationResult {
+    const config = params.agencyConfig;
+    const { rules, positions } = config?.stateCivilPayroll ?? {};
+    if (!config || !rules) throw new Error('state_civil_payroll_rules é obrigatório para esta folha.');
+    if (!positions) throw new Error('state_civil_positions é obrigatório para esta folha.');
+    const input = params.stateCivil;
+    if (!input) throw new Error('Informe a situação, o cargo, a lotação e o grau.');
+    const competence = params.competencia ?? '';
+    requireCompetence(rules, competence);
+    assertSupported(params, input);
+
+    const { position, parcels, grossCents } = calculateStateCivilFixedRemuneration(input, rules, positions, config, competence);
+    const gross = centsToCurrency(grossCents);
+
+    const memory: StateCivilPayrollMemory = {
+        competence,
+        situation: input.situation,
+        position: { id: position.id, label: position.label, reference: position.reference, step: input.step, workplace: input.workplace },
+        parcels,
+        gross,
+        pendencies: collectStateCivilPendencies(rules, parcels,
+            input.situation === 'so_comissao' ? ['iamspe', 'irrf'] : ['spprev', 'iamspe', 'irrf']),
+        // Previdência, IAMSPE e IRRF ainda não entram: o líquido devolvido é o bruto.
+        definitive: false,
+    };
+    return {
+        netSalary: gross,
+        totalGross: gross,
+        totalDeductions: 0,
+        totalBenefits: 0,
+        breakdown: { vencimento: parcels.find(parcel => parcel.id === 'padrao')?.amount ?? 0, base: gross, stateCivilPayrollMemory: memory },
+    };
+}
