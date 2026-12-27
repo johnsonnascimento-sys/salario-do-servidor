@@ -1,3 +1,12 @@
+## TJSP: cadastro do órgão em preparação (fase 2, entrega 2a) — 27/12/2026
+
+- **Catálogo:** o Tribunal de Justiça do Estado de São Paulo (TJSP) entra na aba Estadual como **Em breve**, depois que as migrations forem aplicadas. O simulador não abre.
+- **Configuração:** poder `JUDICIARIO_SP` com os padrões por referência e grau (LC nº 1.217/2013, Anexos I e II) e o subteto de 90,25% (Constituição, art. 37, XI), a partir de 03/2026. Nenhuma gratificação, desconto ou benefício é calculado.
+- **Normas e vigências:** 32 fichas com vínculos do TJSP **A conferir**. Ato já cadastrado para outro órgão só ganha o vínculo novo.
+- **Migrations:** `20261227100000` e `20261227101000`. **Não aplicadas em produção.**
+- **Não muda:** nenhum cálculo nem a configuração dos outros órgãos.
+- **Teste:** `npm run test:tjsp`.
+
 ## Comparador de cargos: qualificação, alimentação e descontos mais claros — 26/12/2026
 
 - **PJU e MPU:** cada opção aceita adicional de qualificação por título e por treinamento, com o valor no cargo e no padrão escolhidos. O auxílio-alimentação entra sempre no bruto e no líquido; a linha **Líquido sem auxílio-alimentação** saiu.
