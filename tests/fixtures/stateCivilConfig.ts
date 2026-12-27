@@ -28,11 +28,18 @@ function applyRevision(power: Record<string, any>, sql: string) {
         const position = positions.find((item: any) => item.id === id);
         if (position?.required_education === from) position.required_education = to;
     }
-    const { spprev } = block('tjsp_rules');
-    for (const { id, from, to } of spprev) {
-        const rubric = power.state_civil_payroll_rules.rubrics.find((item: any) => item.id === id);
-        if (rubric?.bases.spprev === from) rubric.bases.spprev = to;
+    const { corrections, leave_cash_optional_rubrics: optional, ...additions } = block('tjsp_rules');
+    const rules = power.state_civil_payroll_rules;
+    for (const { id, field, from, to } of corrections) {
+        const rubric = rules.rubrics.find((item: any) => item.id === id);
+        const path = field.split('.');
+        const parent = path.slice(0, -1).reduce((value: any, key: string) => value?.[key], rubric);
+        const last = path[path.length - 1];
+        if (JSON.stringify(parent?.[last]) === JSON.stringify(from)) parent[last] = to;
     }
+    applyRulePatch(rules, additions);
+    rules.leave_cash.optional_rubrics = [...new Set([...rules.leave_cash.optional_rubrics, ...optional])];
+    for (const version of power.abate_teto_rules.versions) version.rubrics = { ...block('tjsp_ceiling'), ...version.rubrics };
 }
 
 /** Configuração efetiva do TJSP montada a partir das migrações, sem banco. */

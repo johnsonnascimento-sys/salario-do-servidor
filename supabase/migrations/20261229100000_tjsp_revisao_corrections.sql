@@ -2,7 +2,9 @@
 -- V-08: Auxiliar e Oficial de Gabinete Judiciário exigem ensino médio (LC nº 1.111/2010, Anexo VII, Subanexo 2).
 -- V-13: GDAC, Pesquisador e Estenotipista são não incorporadas e ficam fora da base padrão da SPPREV (Comunicado SGP nº 87/2025, item 7).
 -- V-20: insalubridade entra na SPPREV de quem optou pela base ampliada (LC nº 1.012/2007, art. 8º, § 2º; Comunicado SGP nº 87/2025).
--- Troca só o valor antigo: se o banco tiver outro, ele fica. O órgão continua coming_soon. Reaplicar não muda nada.
+-- V-02: rubrica própria para a designação em substituição ou em cargo vago (011.001 e 011.002), que entra nos quinquênios e na
+--       sexta-parte (tutorial da SGP sobre a folha). A substituição eventual fica como estava, sem esses códigos.
+-- Troca só o valor antigo e só acrescenta o que falta: se o banco tiver outro valor, ele fica. O órgão continua coming_soon. Reaplicar não muda nada.
 
 BEGIN;
 
@@ -29,19 +31,61 @@ UPDATE public.power_config AS cfg
 SET config_value = cfg.config_value || jsonb_build_object(
   'rubrics', (
     SELECT jsonb_agg(CASE
-      WHEN fix.value IS NOT NULL AND rubric.item->'bases'->>'spprev' = fix.value->>'from'
-        THEN jsonb_set(rubric.item, '{bases,spprev}', fix.value->'to')
+      WHEN rubric.item#>fix.path = fix.value->'from' THEN jsonb_set(rubric.item, fix.path, fix.value->'to')
       ELSE rubric.item END ORDER BY rubric.ord)
     FROM jsonb_array_elements(cfg.config_value->'rubrics') WITH ORDINALITY AS rubric(item, ord)
-    LEFT JOIN jsonb_array_elements(patch.value->'spprev') AS fix(value) ON fix.value->>'id' = rubric.item->>'id'))
+    LEFT JOIN LATERAL (
+      SELECT correction.value, string_to_array(correction.value->>'field', '.') AS path
+      FROM jsonb_array_elements(patch.value->'corrections') AS correction(value)
+      WHERE correction.value->>'id' = rubric.item->>'id') AS fix ON true
+  ) || COALESCE((
+    SELECT jsonb_agg(item) FROM jsonb_array_elements(patch.value->'rubrics') AS item
+    WHERE NOT EXISTS (SELECT 1 FROM jsonb_array_elements(cfg.config_value->'rubrics') AS current WHERE current->>'id' = item->>'id')), '[]'::jsonb),
+  'leave_cash', jsonb_set(cfg.config_value->'leave_cash', '{optional_rubrics}', (cfg.config_value#>'{leave_cash,optional_rubrics}') || COALESCE((
+    SELECT jsonb_agg(item) FROM jsonb_array_elements(patch.value->'leave_cash_optional_rubrics') AS item
+    WHERE NOT (cfg.config_value#>'{leave_cash,optional_rubrics}') @> jsonb_build_array(item)), '[]'::jsonb)))
 FROM (SELECT $tjsp_rules${
-  "spprev": [
-    {"id": "gdac", "from": "yes", "to": "option_off"},
-    {"id": "pesquisador", "from": "yes", "to": "option_off"},
-    {"id": "estenotipista", "from": "yes", "to": "option_off"},
-    {"id": "insalubridade", "from": "no", "to": "option_off"}
-  ]
+  "corrections": [
+    {"id": "gdac", "field": "bases.spprev", "from": "yes", "to": "option_off"},
+    {"id": "pesquisador", "field": "bases.spprev", "from": "yes", "to": "option_off"},
+    {"id": "estenotipista", "field": "bases.spprev", "from": "yes", "to": "option_off"},
+    {"id": "insalubridade", "field": "bases.spprev", "from": "no", "to": "option_off"},
+    {"id": "substituicao", "field": "code", "from": ["011.001", "011.002"], "to": []}
+  ],
+  "rubrics": [
+    {
+      "id": "designacao",
+      "label": "Designação em substituição",
+      "code": ["011.001", "011.002"],
+      "nature": "nao_incorporada",
+      "bases": {
+        "qualification": "undecided",
+        "service_time": "yes",
+        "sixth_part": "yes",
+        "spprev": "option_off",
+        "iamspe": "yes",
+        "irrf": "yes",
+        "thirteenth": "average",
+        "vacation": "option_off",
+        "ceiling": "yes"
+      },
+      "pending": {
+        "qualification": "T-11",
+        "vacation": "T-11"
+      }
+    }
+  ],
+  "leave_cash_optional_rubrics": ["designacao"]
 }$tjsp_rules$::jsonb AS value) AS patch
 WHERE cfg.power_name = 'JUDICIARIO_SP' AND cfg.config_key = 'state_civil_payroll_rules' AND cfg.valid_to IS NULL;
+
+UPDATE public.power_config AS cfg
+SET config_value = jsonb_set(cfg.config_value, '{versions}', (
+  SELECT jsonb_agg(jsonb_set(version.item, '{rubrics}', patch.value || (version.item->'rubrics')) ORDER BY version.ord)
+  FROM jsonb_array_elements(cfg.config_value->'versions') WITH ORDINALITY AS version(item, ord)))
+FROM (SELECT $tjsp_ceiling${
+  "designacao": {"kind": "monthly", "provision": "CE/SP, art. 115, XII; Resolução CNJ nº 14/2006, art. 2º, II, c"}
+}$tjsp_ceiling$::jsonb AS value) AS patch
+WHERE cfg.power_name = 'JUDICIARIO_SP' AND cfg.config_key = 'abate_teto_rules' AND cfg.valid_to IS NULL;
 
 COMMIT;

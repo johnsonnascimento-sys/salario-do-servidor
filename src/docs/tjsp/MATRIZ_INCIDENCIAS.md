@@ -36,7 +36,8 @@ A coluna AQ diz se a parcela entra na base do AQ. Os códigos de folha vêm do t
 | Sexta-parte sobre verbas permanentes | 010.812 | N | N | N | S | S | S | S | S | S | S | L01, T21, T25 (Lida) |
 | Sexta-parte sobre verbas não incorporadas | 010.813 | N | N | N | Op | S | S | NC (S)* | NC (S)* | S | NC (N)* | L01, T21, T25 (Lida) |
 | Adicional de insalubridade | 012.081 a 012.083 | N | NC (N)* | NC (N)* | Op | S | S | 1/12 | NC (S)* | S | NC (N)* | L12, L15, E05 (A conferir) |
-| Diferença por substituição ou cargo vago | 011.001 / 011.002 | NC | NC (N)* | NC (N)* | Op | S | S | 1/12 | Op | S | N | T17, L01, T02 (Lida) |
+| Diferença por substituição eventual | NC | NC | NC (N)* | NC (N)* | Op | S | S | 1/12 | Op | S | N | T17, L01, T02 (Lida) |
+| Designação em substituição ou em cargo vago | 011.001 / 011.002 | NC | S | S | Op | S | S | 1/12 | Op | S | N | T25, T17, L01, T02 (Lida) |
 | Abono de permanência | NC | N | N | N | N | S | S | NC (N)* | NC (N)* | NC (N)* | N | T11, L07, L08 (Lida) |
 | 13º salário | NC | N | N | N | S | S | S | N | N | NC (S)* | N | L11, T09 (Lida) |
 | Terço constitucional de férias | NC | N | N | N | NC (N)* | S | S | N | N | NC (S)* | N | L14, T09, L05 (Lida) |
@@ -60,8 +61,10 @@ A coluna AQ diz se a parcela entra na base do AQ. Os códigos de folha vêm do t
 | Quinquênios sobre verbas não incorporadas | SPPREV | Opção pela base de contribuição (Comunicado SGP 87/2025). | Aplicar a base padrão (sem a opção) e mostrar a premissa. |
 | Sexta-parte sobre verbas não incorporadas | SPPREV | Opção pela base de contribuição (Comunicado SGP 87/2025). | Aplicar a base padrão (sem a opção) e mostrar a premissa. |
 | Adicional de insalubridade | SPPREV | Opção pela base de contribuição (Comunicado SGP 87/2025). | Aplicar a base padrão (sem a opção) e mostrar a premissa. |
-| Diferença por substituição ou cargo vago | SPPREV | Opção pela base de contribuição (Comunicado SGP 87/2025). | Aplicar a base padrão (sem a opção) e mostrar a premissa. |
-| Diferença por substituição ou cargo vago | Férias | Tempo de percepção da diferença. | Não incluir e avisar. |
+| Diferença por substituição eventual | SPPREV | Opção pela base de contribuição (Comunicado SGP 87/2025). | Aplicar a base padrão (sem a opção) e mostrar a premissa. |
+| Diferença por substituição eventual | Férias | Tempo de percepção da diferença. | Não incluir e avisar. |
+| Designação em substituição ou em cargo vago | SPPREV | Opção pela base de contribuição (Comunicado SGP 87/2025). | Aplicar a base padrão (sem a opção) e mostrar a premissa. |
+| Designação em substituição ou em cargo vago | Férias | Tempo de percepção da diferença. | Não incluir e avisar. |
 
 ## 3. Não confirmado
 
@@ -118,9 +121,10 @@ A coluna AQ diz se a parcela entra na base do AQ. Os códigos de folha vêm do t
 | T-11 | Quinquênios sobre verbas não incorporadas | 6ª parte | S | O exemplo da SGP inclui; lido só em cópia. |
 | T-11 | Quinquênios sobre verbas não incorporadas | Incorporação | N | Falta o ato sobre a parte não incorporada. |
 | T-11 | Sexta-parte sobre verbas não incorporadas | Incorporação | N | Falta o ato sobre a parte não incorporada. |
-| T-11 | Diferença por substituição ou cargo vago | AQ | — | Nenhum ato lido trata o AQ sobre a diferença de substituição. |
-| T-11 | Diferença por substituição ou cargo vago | ATS | N | Verba eventual no padrão adotado; falta holerite. |
-| T-11 | Diferença por substituição ou cargo vago | 6ª parte | N | Verba eventual no padrão adotado; falta holerite. |
+| T-11 | Diferença por substituição eventual | AQ | — | Nenhum ato lido trata o AQ sobre a diferença de substituição. |
+| T-11 | Diferença por substituição eventual | ATS | N | O tutorial da folha não trata da substituição eventual. Fica fora no padrão adotado, também quando a pessoa não diz o tipo; falta holerite. |
+| T-11 | Diferença por substituição eventual | 6ª parte | N | O tutorial da folha não trata da substituição eventual. Fica fora no padrão adotado, também quando a pessoa não diz o tipo; falta holerite. |
+| T-11 | Designação em substituição ou em cargo vago | AQ | — | Nenhum ato lido trata o AQ sobre a diferença de substituição. |
 | T-12 | Adicional de insalubridade | ATS | N | Padrão: fora. Falta holerite ou laudo com valor. |
 | T-12 | Adicional de insalubridade | 6ª parte | N | Padrão: fora. Falta holerite ou laudo com valor. |
 | T-12 | Adicional de insalubridade | Incorporação | N | Regra de incorporação não confirmada. |
@@ -390,16 +394,26 @@ A coluna AQ diz se a parcela entra na base do AQ. Os códigos de folha vêm do t
 | Adicional de insalubridade | Férias | NC (S)* | Falta demonstrativo de férias. | T09 | A conferir |
 | Adicional de insalubridade | Teto | S | Entra no limite: vantagens de qualquer natureza. | L17 | Lida |
 | Adicional de insalubridade | Incorporação | NC (N)* | Regra de incorporação não confirmada. | L12 | A conferir |
-| Diferença por substituição ou cargo vago | AQ | NC | Nenhum ato lido trata o AQ sobre a diferença de substituição. | T20 | A conferir |
-| Diferença por substituição ou cargo vago | ATS | NC (N)* | Verba eventual no padrão adotado; falta holerite. | T21 | A conferir |
-| Diferença por substituição ou cargo vago | 6ª parte | NC (N)* | Verba eventual no padrão adotado; falta holerite. | T21 | A conferir |
-| Diferença por substituição ou cargo vago | SPPREV | Op | Diferença por substituição fora da base padrão; entra com a opção pela base ampliada. | L07, T16 | Lida |
-| Diferença por substituição ou cargo vago | IAMSPE | S | Entra na retribuição total mensal: toda parcela percebida a qualquer título. | L10 | Lida |
-| Diferença por substituição ou cargo vago | IRRF | S | Rendimento tributável: a tributação não depende do nome da parcela. | L18, L16 | Lida |
-| Diferença por substituição ou cargo vago | 13º | 1/12 | Diferença por substituição entra por 1/12 da média do ano (art. 1º, § 2º, item 11). | L11 | Lida |
-| Diferença por substituição ou cargo vago | Férias | Op | Só com mais de um ano de percepção (Regulamento, art. 51). | T17 | Lida |
-| Diferença por substituição ou cargo vago | Teto | S | Entra no limite: vantagens de qualquer natureza. | L17 | Lida |
-| Diferença por substituição ou cargo vago | Incorporação | N | Diferença temporária não se incorpora. | L07 | Lida |
+| Diferença por substituição eventual | AQ | NC | Nenhum ato lido trata o AQ sobre a diferença de substituição. | T20 | A conferir |
+| Diferença por substituição eventual | ATS | NC (N)* | O tutorial da folha não trata da substituição eventual. Fica fora no padrão adotado, também quando a pessoa não diz o tipo; falta holerite. | T25, T21 | A conferir |
+| Diferença por substituição eventual | 6ª parte | NC (N)* | O tutorial da folha não trata da substituição eventual. Fica fora no padrão adotado, também quando a pessoa não diz o tipo; falta holerite. | T25, T21 | A conferir |
+| Diferença por substituição eventual | SPPREV | Op | Diferença por substituição fora da base padrão; entra com a opção pela base ampliada. | L07, T16 | Lida |
+| Diferença por substituição eventual | IAMSPE | S | Entra na retribuição total mensal: toda parcela percebida a qualquer título. | L10 | Lida |
+| Diferença por substituição eventual | IRRF | S | Rendimento tributável: a tributação não depende do nome da parcela. | L18, L16 | Lida |
+| Diferença por substituição eventual | 13º | 1/12 | Diferença por substituição entra por 1/12 da média do ano (art. 1º, § 2º, item 11). | L11 | Lida |
+| Diferença por substituição eventual | Férias | Op | Só com mais de um ano de percepção (Regulamento, art. 51). | T17 | Lida |
+| Diferença por substituição eventual | Teto | S | Entra no limite: vantagens de qualquer natureza. | L17 | Lida |
+| Diferença por substituição eventual | Incorporação | N | Diferença temporária não se incorpora. | L07 | Lida |
+| Designação em substituição ou em cargo vago | AQ | NC | Nenhum ato lido trata o AQ sobre a diferença de substituição. | T20 | A conferir |
+| Designação em substituição ou em cargo vago | ATS | S | O tutorial da folha põe na base de ATS os códigos de diferença de cargo em comissão iniciados por 011. | T25, L01 | Lida |
+| Designação em substituição ou em cargo vago | 6ª parte | S | O tutorial da folha põe na base de sexta-parte os códigos de diferença de cargo em comissão iniciados por 011. | T25, L01 | Lida |
+| Designação em substituição ou em cargo vago | SPPREV | Op | Diferença por substituição fora da base padrão; entra com a opção pela base ampliada. | L07, T16 | Lida |
+| Designação em substituição ou em cargo vago | IAMSPE | S | Entra na retribuição total mensal: toda parcela percebida a qualquer título. | L10 | Lida |
+| Designação em substituição ou em cargo vago | IRRF | S | Rendimento tributável: a tributação não depende do nome da parcela. | L18, L16 | Lida |
+| Designação em substituição ou em cargo vago | 13º | 1/12 | Entra por 1/12 da média do ano (art. 1º, § 2º, item 11), com os quinquênios e a sexta-parte sobre a média. | L11 | Lida |
+| Designação em substituição ou em cargo vago | Férias | Op | Só com mais de um ano de percepção (Regulamento, art. 51). | T17 | Lida |
+| Designação em substituição ou em cargo vago | Teto | S | Entra no limite: vantagens de qualquer natureza. | L17 | Lida |
+| Designação em substituição ou em cargo vago | Incorporação | N | Diferença temporária não se incorpora. | L07 | Lida |
 | Abono de permanência | AQ | N | Fora do vencimento e dos décimos, que formam a base do AQ. | T20 | Lida |
 | Abono de permanência | ATS | N | Não é vencimento nem verba permanente. | L01, T21 | Lida |
 | Abono de permanência | 6ª parte | N | Não é vencimento nem verba permanente. | L01, T21 | Lida |

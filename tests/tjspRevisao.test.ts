@@ -112,3 +112,57 @@ test('V-20: a insalubridade entra na SPPREV de quem optou pela base ampliada', a
     const extended = (await payroll({ ...hazard, pension: { limitedToRgpsCeiling: false, includeOptionalParcels: true } })).memory;
     assert.equal(cents(extended.bases.spprev) - cents(plain.bases.spprev), cents(parcel(plain, 'insalubridade')!.amount));
 });
+
+const dezDias = { ...mesInteiro, quantity: 10 };
+const quatroQuinquenios = { serviceTime: { periods: 4 } };
+const amountOf = (memory: StateCivilPayrollMemory, id: string) => cents(parcel(memory, id)?.amount ?? 0);
+
+test('V-02: a designação entra nos quinquênios e na sexta-parte; a eventual e a sem resposta, não', async () => {
+    const semResposta = (await payroll({ ...quatroQuinquenios, substitutions: [dezDias] })).memory;
+    const eventual = (await payroll({ ...quatroQuinquenios, substitutions: [{ ...dezDias, designated: false }] })).memory;
+    const designacao = (await payroll({ ...quatroQuinquenios, substitutions: [{ ...dezDias, designated: true }] })).memory;
+    assert.equal(eventual.gross, semResposta.gross);
+    assert.equal(parcel(eventual, 'quinquenio_nao_incorporado'), undefined);
+    assert.match(pendency(semResposta, 'substituicao_tipo')!.message, /Diga se é designação/);
+    assert.match(pendency(eventual, 'substituicao_eventual')!.message, /fora dos quinquênios/);
+    const difference = amountOf(designacao, 'designacao');
+    assert.equal(difference, amountOf(eventual, 'substituicao'));
+    assert.equal(amountOf(designacao, 'quinquenio_nao_incorporado'), Math.round(difference * 0.2));
+    assert.equal(amountOf(designacao, 'sexta_nao_incorporada'), Math.round((difference + amountOf(designacao, 'quinquenio_nao_incorporado')) / 6));
+    assert.equal(designacao.bases.spprev, eventual.bases.spprev);
+    assert.ok(!designacao.pendencies.some(item => ['substituicao_tipo', 'substituicao_eventual'].includes(item.id)));
+    // As duas no mesmo mês saem em rubricas separadas.
+    const both = (await payroll({ ...quatroQuinquenios, substitutions: [{ ...dezDias, designated: true }, { ...dezDias, id: 2 }] })).memory;
+    assert.deepEqual([amountOf(both, 'designacao'), amountOf(both, 'substituicao')], [difference, difference]);
+    assert.equal(amountOf(both, 'quinquenio_nao_incorporado'), amountOf(designacao, 'quinquenio_nao_incorporado'));
+});
+
+test('V-02: a média do 13º inclui os quinquênios e a sexta-parte da designação', async () => {
+    const thirteenth = { part: 'acerto' as const, fullYear: true, advanceReceived: 0 };
+    const of = async (id: string) => {
+        const { memory } = await payroll({ ...quatroQuinquenios, thirteenth: { ...thirteenth, averages: { [id]: { total: 3000 } } } });
+        return memory.events!.find(item => item.id === 'decimo_terceiro')!;
+    };
+    const [eventual, designacao] = await Promise.all([of('substituicao'), of('designacao')]);
+    const average = (event: typeof eventual) => event.thirteenth!.averages[0];
+    assert.deepEqual([average(eventual).used, average(eventual).addons], [250, undefined]);
+    // 3.000 ÷ 12 = 250, mais 20% (50) e 1/6 de 300 (50).
+    assert.deepEqual([average(designacao).average, average(designacao).addons, average(designacao).used], [250, 100, 350]);
+    assert.equal(cents(designacao.gross) - cents(eventual.gross), 10000);
+});
+
+test('V-02: no terço e nas férias em dinheiro, a designação entra ou sai com os adicionais dela', async () => {
+    const designated = { ...quatroQuinquenios, substitutions: [{ ...dezDias, designated: true }] };
+    const eventOf = async (input: Partial<StateCivilPayrollInput>, id: string) => (await payroll(input)).memory.events!.find(item => item.id === id)!;
+    const added = async (input: (included?: Record<string, boolean>) => Partial<StateCivilPayrollInput>, id: string) => {
+        const plain = await eventOf({ ...input(), substitutions: undefined }, id);
+        assert.equal((await eventOf(input(), id)).gross, plain.gross, id);
+        return cents((await eventOf(input({ designacao: true }), id)).gross) - cents(plain.gross);
+    };
+    const { memory } = await payroll(designated);
+    const whole = amountOf(memory, 'designacao') + amountOf(memory, 'quinquenio_nao_incorporado') + amountOf(memory, 'sexta_nao_incorporada');
+    const third = await added(included => ({ ...designated, vacation: { option: 'integral', entitledDays: 30, included } }), 'terco_ferias');
+    assert.ok(Math.abs(third - whole / 3) <= 1);
+    const cash = await added(included => ({ ...designated, leaveCash: { ferias: { days: 30, serviceNeed: true, thirdPaid: true, included } } }), 'pecunia_ferias');
+    assert.equal(cash, whole);
+});

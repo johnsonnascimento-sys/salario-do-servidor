@@ -2,7 +2,7 @@ import type { StateCivilVacationInput } from '../../../../types/stateCivilEvents
 import type { StateCivilPayrollRules, StateCivilRubric, StateCivilVersion } from '../../../../types/stateCivilPayroll';
 import { centsToCurrency, divDecimal, mulDecimal } from '../decimalPrecision';
 import {
-    closeStateCivilEvent, missingTableMessage, referenceParcels, requireStateCivilEventRubric, resolveReference, stateCivilEventBases,
+    closeStateCivilEvent, designationParcels, missingTableMessage, referenceParcels, requireStateCivilEventRubric, resolveReference, stateCivilEventBases,
     stateCivilEventCandidate, stateCivilEventIncidence, stateCivilEventNotice, stateCivilEventPendencies, type StateCivilEventContext, type StateCivilEventResult,
 } from './stateCivilEvents';
 import { stateCivilMonthBases } from './stateCivilDiscounts';
@@ -62,7 +62,8 @@ export function calculateStateCivilVacation(context: StateCivilEventContext): St
     const { reference, missing } = resolveReference(context, vacation.startDate?.slice(0, 7) ?? competence);
 
     // A substituição só segue nas férias depois de um ano: fica disponível, com o valor deste mês, mas desmarcada.
-    const parcels = [...referenceParcels(context, reference), ...monthParcels.filter(parcel => parcel.id === SUBSTITUTION_ID)];
+    const parcels = [...referenceParcels(context, reference), ...monthParcels.filter(parcel => parcel.id === SUBSTITUTION_ID),
+        ...designationParcels(context).designation];
     const composed = composeExtraBase(parcels.flatMap(parcel => {
         const incidence = stateCivilEventIncidence(parcel, 'vacation', TARGET);
         return incidence === 'no' ? [] : [stateCivilEventCandidate(parcel, input, incidence === 'yes')];

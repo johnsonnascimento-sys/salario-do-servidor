@@ -12,6 +12,8 @@ export interface StateCivilSubstitutionInput {
     /** Em `dias`, vale `quantity`, no mês da folha. As datas podem atravessar meses. */
     period: CalendarDaySelection;
     quantity?: number | null;
+    /** Designação em substituição ou em cargo vago (`true`) ou substituição eventual (`false`). Sem resposta, vale a regra da eventual, com aviso. */
+    designated?: boolean;
 }
 
 /** Totais das duas tabelas, em reais. A diferença é total − próprio − décimos + excesso do salário base. */

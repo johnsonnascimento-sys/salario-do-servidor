@@ -8,10 +8,11 @@ const percentLabel = (percent: number) => `${percent.toLocaleString('pt-BR', { m
 export const twelfthsText = (count: number) => count === 1 ? '1 avo' : `${count} avos`;
 
 /** Média, valor do mês de referência e qual dos dois valeu. */
-export function stateCivilAverageText({ months, monthly, total, average, reference, used }: StateCivilAverageMemory): string {
+export function stateCivilAverageText({ months, monthly, total, average, reference, addons }: StateCivilAverageMemory): string {
     const base = total !== undefined ? `${formatCurrency(total)} ÷ 12` : `${months} × ${formatCurrency(monthly ?? 0)} ÷ 12`;
-    const comparison = reference === undefined ? '' : `. Mês de referência: ${formatCurrency(reference)}. Vale o maior: ${formatCurrency(used)}`;
-    return `${base} = ${formatCurrency(average)}${comparison}.`;
+    const comparison = reference === undefined ? '' : `. Mês de referência: ${formatCurrency(reference)}. Vale o maior: ${formatCurrency(Math.max(average, reference))}`;
+    const added = addons ? `. Quinquênios e sexta-parte sobre a média: ${formatCurrency(addons)}` : '';
+    return `${base} = ${formatCurrency(average)}${comparison}${added}.`;
 }
 
 /** Conta do 13º em uma linha. */

@@ -15,6 +15,7 @@ import { eventStateCivilAlimony, isStateCivilEventInAlimony } from './stateCivil
 import { calculateStateCivilBaseDiscounts, missingStateCivilTables, type StateCivilBaseCents, type StateCivilDiscountEvent } from './stateCivilDiscounts';
 import { calculateStateCivilEarnings } from './stateCivilEarnings';
 import type { StateCivilPendencySource } from './stateCivilPendencies';
+import { DESIGNATION_ID } from './stateCivilSubstitution';
 import { contributionBase, isExtraIncluded, type ExtraCandidate } from './stateExtraComposition';
 import { resolveStateReferences } from './stateRuleVersions';
 
@@ -73,6 +74,22 @@ export function resolveReference(context: StateCivilEventContext, wanted: string
 /** Parcelas do mês de referência, sem a substituição, que é eventual e cada evento trata à parte. */
 export const referenceParcels = ({ input, rules, positions, config }: StateCivilEventContext, reference: string) =>
     calculateStateCivilEarnings({ ...input, substitutions: undefined }, rules, positions, config, reference).parcels;
+
+const addonCents = (parcels: StateCivilParcel[]) => sumClosedCents(parcels
+    .filter(parcel => parcel.origin === 'qualificacao' || parcel.origin === 'tempo_servico').map(parcel => roundHalfUpToCents(parcel.amount)));
+
+/**
+ * Designação do mês com o AQ, os quinquênios e a sexta-parte que ela gera, em um item só: o evento inclui ou retira
+ * tudo junto. `others` são as parcelas do mês sem ela.
+ */
+export function designationParcels({ input, rules, positions, config, competence, parcels }: StateCivilEventContext) {
+    const designation = parcels.find(parcel => parcel.id === DESIGNATION_ID);
+    if (!designation) return { others: parcels, designation: [] };
+    const others = calculateStateCivilEarnings({ ...input, substitutions: input.substitutions?.filter(item => !item.designated) },
+        rules, positions, config, competence).parcels;
+    const amount = centsToCurrency(roundHalfUpToCents(designation.amount) + addonCents(parcels) - addonCents(others));
+    return { others, designation: [{ ...designation, label: `${designation.label}, com os adicionais`, amount }] };
+}
 
 export const missingTableMessage = (missing: string, used: string) =>
     `Não há tabela cadastrada para ${formatStateCompetence(missing)}. A conta usa a de ${formatStateCompetence(used)}.`;

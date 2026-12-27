@@ -163,7 +163,7 @@ const rubricFor = {
   AQ_PERMANENTE: 'aq_permanente', AQ_NAO_INCORPORADO: 'aq_nao_incorporado', AQ_JUDICIAL_INCORPORADO: 'aq_incorporado',
   AQ_JUDICIAL_NAO_INCORPORADO: 'aq_nao_incorporado', ATS_PERMANENTE: 'quinquenio_permanente',
   ATS_NAO_INCORPORADO: 'quinquenio_nao_incorporado', SEXTA_PARTE_PERMANENTE: 'sexta_permanente',
-  SEXTA_PARTE_NAO_INCORPORADA: 'sexta_nao_incorporada', INSALUBRIDADE: 'insalubridade', SUBSTITUICAO: 'substituicao',
+  SEXTA_PARTE_NAO_INCORPORADA: 'sexta_nao_incorporada', INSALUBRIDADE: 'insalubridade', SUBSTITUICAO: 'substituicao', DESIGNACAO: 'designacao',
   ABONO_PERMANENCIA: 'abono_permanencia', AUXILIO_ALIMENTACAO: 'alimentacao', AUXILIO_TRANSPORTE: 'transporte',
   AUXILIO_SAUDE: 'saude', AUXILIO_CRECHE: 'creche', AUXILIO_FILHO_DEFICIENCIA: 'filho_deficiencia',
   PECUNIA_LICENCA_PREMIO_FERIAS: 'pecunia', DILIGENCIAS_OFICIAL: 'diligencias',

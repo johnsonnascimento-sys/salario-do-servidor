@@ -10,13 +10,13 @@ import {
     stateCivilPositionOptions,
     stateCivilSteps,
 } from '../../services/agency/adapters/stateCivilStateToParams';
-import { stateCivilSubstitutionProblem, SUBSTITUTION_ID } from '../../services/agency/engine/modules/stateCivilSubstitution';
+import { stateCivilSubstitutionProblem, DESIGNATION_ID, SUBSTITUTION_ID, substitutionRubricOf } from '../../services/agency/engine/modules/stateCivilSubstitution';
 import { resolveMonth } from '../../services/config/monthlyRule';
 import type { StateCivilSubstitutionInput, StateCivilWorkplaceId } from '../../types/stateCivilPayroll';
 import { getCalendarMonthBounds } from '../../utils/calendarDaySelection';
 import { STATE_CIVIL_WORKPLACE_LABELS } from '../../utils/stateCivilPayslip';
 import { CalendarDayEditor, CalendarDayModes } from './cards/CalendarDayEditor';
-import { parseStateCivilNumber, StateCivilCard, StateCivilParcelResult, StateCivilPendencyNotes, type StateCivilSectionProps } from './StateCivilCard';
+import { parseStateCivilNumber, StateCivilCard, StateCivilParcelResult, StateCivilPendencyNotes, StateCivilYesNo, type StateCivilSectionProps } from './StateCivilCard';
 import { styles } from './styles';
 
 /** Diferença por dia de substituição, em um ou mais cargos, períodos e meses. */
@@ -25,7 +25,9 @@ export const StateCivilSubstitutionSection: React.FC<StateCivilSectionProps> = (
     const competence = stateCivilCompetence(state);
     const bounds = getCalendarMonthBounds(competence);
     const items = stateCivilInputsOf(state).substitutions ?? [];
-    const label = rules.rubrics.find(item => item.id === SUBSTITUTION_ID)?.label ?? 'Substituição';
+    const labelOf = (id: string) => rules.rubrics.find(item => item.id === id)?.label ?? 'Substituição';
+    const label = labelOf(SUBSTITUTION_ID);
+    const asksKind = rules.rubrics.some(item => item.id === DESIGNATION_ID);
     const parcels = stateCivilParcelsOf(state, courtConfig, memory).filter(parcel => parcel.origin === 'substituicao');
     const problem = positions && stateCivilSubstitutionProblem(items, rules, positions, courtConfig, competence);
     const update = (id: number, patch: Partial<StateCivilSubstitutionInput>) =>
@@ -39,6 +41,7 @@ export const StateCivilSubstitutionSection: React.FC<StateCivilSectionProps> = (
             <>
                 <p>Paga, por dia, o que falta entre a sua tabela e a do cargo substituído. Quem responde por cargo vago recebe do mesmo jeito.</p>
                 <p>A lei prevê substituição de Secretário, Diretor, Coordenador, Supervisor de Serviço, Chefe de Seção Técnica, Chefe de Seção e Assistente Jurídico.</p>
+                <p>Na designação, a diferença entra nos quinquênios e na sexta-parte. O tutorial da folha não trata da substituição eventual, e a conta a deixa de fora.</p>
                 <p>Nas suas férias, a diferença só continua para quem a recebe há mais de um ano.</p>
             </>
         }>
@@ -75,6 +78,9 @@ export const StateCivilSubstitutionSection: React.FC<StateCivilSectionProps> = (
                                 </select>
                             </label>
                         </div>
+                        {asksKind && <StateCivilYesNo name={`${prefix}-tipo`} legend="Qual é o tipo de substituição?" value={item.designated}
+                            hint="A designação aparece no contracheque com o código 011.001 (cargo vago) ou 011.002 (substituição). Na dúvida, confira a portaria ou pergunte à SGP."
+                            options={{ yes: 'Designação em substituição ou em cargo vago', no: 'Substituição eventual' }} onChange={designated => update(item.id, { designated })} />}
                         <CalendarDayModes name={`${prefix}-modo`} mode={item.period.modo} context={name} styles={styles}
                             onChange={modo => update(item.id, { period: { ...item.period, modo,
                                 ...(modo === 'datas' && !item.period.intervalos?.length && { intervalos: [{ dataInicio: '', dataFim: '' }] }) } })} />
@@ -100,7 +106,7 @@ export const StateCivilSubstitutionSection: React.FC<StateCivilSectionProps> = (
                 {items.length === 0 ? 'Informar substituição' : 'Adicionar outra substituição'}
             </button>
             {parcels.length > 0 ? <StateCivilParcelResult parcels={parcels} memory={memory} label={label} />
-                : items.length > 0 && <StateCivilPendencyNotes memory={memory} subjects={[label]} />}
+                : items.length > 0 && <StateCivilPendencyNotes memory={memory} subjects={[...new Set(items.map(item => labelOf(substitutionRubricOf(item))))]} />}
         </StateCivilCard>
     );
 };

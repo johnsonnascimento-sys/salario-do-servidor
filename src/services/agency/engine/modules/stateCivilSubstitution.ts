@@ -14,7 +14,12 @@ import { closeStateCivilCents, makeStateCivilParcel } from './stateCivilParcels'
 import type { StateCivilPendencySource } from './stateCivilPendencies';
 import { requireRule, resolveStateReferences } from './stateRuleVersions';
 
+/** Substituição eventual ou sem resposta: fora dos quinquênios e da sexta-parte. */
 export const SUBSTITUTION_ID = 'substituicao';
+/** Designação em substituição ou em cargo vago (011.001 e 011.002): entra nos dois adicionais. */
+export const DESIGNATION_ID = 'designacao';
+export const SUBSTITUTION_IDS = [SUBSTITUTION_ID, DESIGNATION_ID];
+export const substitutionRubricOf = ({ designated }: Pick<StateCivilSubstitutionInput, 'designated'>) => designated ? DESIGNATION_ID : SUBSTITUTION_ID;
 
 interface MonthDays { competence: string; days: number; ranges: { start: string; end: string }[] }
 
@@ -101,16 +106,17 @@ export function calculateStateCivilSubstitution(
     input: StateCivilPayrollInput, rules: StateCivilPayrollRules, positions: StateCivilPositions, config: CourtConfig, competence: string,
 ): StateCivilSubstitutionResult {
     if (!input.substitutions?.length) return { parcels: [], pendencies: [], notices: [] };
-    const label = rules.rubrics.find(item => item.id === SUBSTITUTION_ID)?.label ?? 'Substituição';
-    const notice = (id: string, message: string): StateCivilPendency => ({ id: `${SUBSTITUTION_ID}_${id}`, message, subjects: [label], affectsNet: true });
+    const labelOf = (id: string) => rules.rubrics.find(item => item.id === id)?.label ?? 'Substituição';
+    const label = labelOf(SUBSTITUTION_ID);
+    const subjects = [...new Set(input.substitutions.map(item => labelOf(substitutionRubricOf(item))))];
+    const notice = (id: string, message: string, affectsNet = true): StateCivilPendency => ({ id: `${SUBSTITUTION_ID}_${id}`, message, subjects, affectsNet });
 
     const { salaryCents: incorporatedCents } = stateCivilIncorporatedCents(input);
     const paidByMonth = new Map<string, number>();
     const without = new Set<string>();
     const suspended = new Set<string>();
     let source = '';
-    let totalCents = dec(0);
-    const segments: StateCivilSubstitutionSegment[] = [];
+    const paid = SUBSTITUTION_IDS.map(id => ({ id, totalCents: dec(0), segments: [] as StateCivilSubstitutionSegment[] }));
     for (const { item, month } of resolveSchedule(input.substitutions, rules, positions, config, competence)) {
         const { month_day_divisor: divisor, source: ruleSource } = requireRule(rules.substitution.versions, month.competence, label);
         const own = calculateStateCivilTableRemuneration(input, rules, positions, config, month.competence);
@@ -125,9 +131,10 @@ export function calculateStateCivilSubstitution(
         const used = paidByMonth.get(month.competence) ?? 0;
         const paidDays = Math.min(month.days === daysInMonth(month.competence) ? divisor : month.days, divisor - used);
         paidByMonth.set(month.competence, used + paidDays);
-        totalCents = addDecimal(totalCents, divDecimal(mulDecimal(differenceCents, paidDays), divisor));
+        const target = paid.find(({ id }) => id === substitutionRubricOf(item))!;
+        target.totalCents = addDecimal(target.totalCents, divDecimal(mulDecimal(differenceCents, paidDays), divisor));
         source = ruleSource;
-        segments.push({
+        target.segments.push({
             position: replaced.position.label, workplace: item.workplace, step: item.step, competence: month.competence,
             ranges: month.ranges, days: month.days, paidDays, divisor,
             ...totals, difference: centsToCurrency(differenceCents),
@@ -139,14 +146,24 @@ export function calculateStateCivilSubstitution(
     }
 
     // O fechamento recebe reais, com a fração exata de centavo.
-    const amountCents = closeStateCivilCents(rules, SUBSTITUTION_ID, divDecimal(totalCents, 100));
-    const parcels = amountCents > 0 ? [makeStateCivilParcel(rules, SUBSTITUTION_ID, amountCents, { source, origin: 'substituicao', segments })] : [];
+    const parcels = paid.flatMap(({ id, totalCents, segments }) => {
+        const amountCents = closeStateCivilCents(rules, id, divDecimal(totalCents, 100));
+        return amountCents > 0 ? [makeStateCivilParcel(rules, id, amountCents, { source, origin: 'substituicao', segments })] : [];
+    });
+    const segments = paid.flatMap(item => item.segments);
+    // Só pesa no líquido de quem tem quinquênio. Sem diferença a pagar, não há o que classificar.
+    const outside = segments.length > 0 ? input.substitutions.filter(item => !item.designated) : [];
+    const paysTime = input.serviceTime !== undefined;
     const list = (names: Set<string>) => [...names].join(', ');
     return {
         parcels,
         pendencies: parcels.map(parcel => ({ id: rules.cents_rounding.pending_id, subject: parcel.label, affectsNet: true })),
         notices: [
             ...(without.size > 0 ? [notice('sem_diferenca', `A tabela não passa do que você já recebe, e a conta não paga diferença: ${list(without)}.`)] : []),
+            ...(outside.some(item => item.designated === undefined) ? [notice('tipo',
+                'Diga se é designação ou substituição eventual. Na designação, a diferença entra nos quinquênios e na sexta-parte. Sem a resposta, a conta deixa de fora.', paysTime)] : []),
+            ...(outside.some(item => item.designated === false) ? [notice('eventual',
+                'O tutorial da folha só trata da designação. A conta deixa a substituição eventual fora dos quinquênios e da sexta-parte. Confira o contracheque.', paysTime)] : []),
             ...(segments.length > 0 ? [notice('dias',
                 `O Regulamento não diz como contar os dias. A conta divide a diferença do mês por ${[...new Set(segments.map(item => item.divisor))].join(' ou ')}.`)] : []),
             ...(segments.some(item => item.competence !== competence) ? [notice('meses',

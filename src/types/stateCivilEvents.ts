@@ -93,6 +93,8 @@ export interface StateCivilAverageMemory {
     average: number;
     /** Valor do mês de referência, comparado só no ano completo. */
     reference?: number;
+    /** Quinquênios e sexta-parte sobre a média, já somados em `used`. */
+    addons?: number;
     used: number;
     included: boolean;
 }

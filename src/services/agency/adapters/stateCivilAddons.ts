@@ -8,7 +8,7 @@ import { stateCivilBenefitsProblem } from '../engine/modules/stateCivilBenefits'
 import { stateCivilAlimonyProblem } from '../engine/modules/stateCivilAlimony';
 import { stateCivilPermanenceProblem } from '../engine/modules/stateCivilPermanence';
 import { isTitleAboveRequirement } from '../engine/modules/stateCivilQualification';
-import { stateCivilSubstitutionProblem, SUBSTITUTION_ID } from '../engine/modules/stateCivilSubstitution';
+import { stateCivilSubstitutionProblem, substitutionRubricOf } from '../engine/modules/stateCivilSubstitution';
 
 export type StateCivilAddonAnswerId = 'aq' | 'tempo' | 'decimos' | 'insalubridade' | 'substituicao' | 'abono' | 'pensao' | 'auxilios' | 'diligencias';
 
@@ -31,7 +31,7 @@ export function stateCivilGratificationOptions(config: CourtConfig, competence: 
 /** Gratificações e substituição recebidas para as quais nenhuma norma lida diz se o AQ incide: a pessoa responde. */
 export const undecidedQualificationParcels = (config: CourtConfig, competence: string, inputs: StateCivilInputs) => {
     const { rubrics } = config.stateCivilPayroll!.rules;
-    const received = [...(inputs.substitutions?.length ? [SUBSTITUTION_ID] : []),
+    const received = [...(inputs.substitutions ?? []).map(substitutionRubricOf),
         ...stateCivilGratificationOptions(config, competence, inputs).map(option => option.id).filter(id => inputs.gratifications?.includes(id))];
     return rubrics.filter(item => received.includes(item.id) && item.bases.qualification === 'undecided').map(({ id, label }) => ({ id, label }));
 };

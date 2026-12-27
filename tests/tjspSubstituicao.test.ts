@@ -102,9 +102,9 @@ test('quem já está em comissão recebe a diferença sobre a tabela que recebe'
     const commission = { positionId: 'assistente_judiciario', workplace: 'geral' as const, step: '1' };
     const named = { situation: 'efetivo_em_comissao' as const, commission };
     assert.equal(parcel((await payroll([byDays(30)], named)).memory)!.amount, 4680.51);
-    // No cargo só em comissão não há salário base efetivo, e a diferença é a das tabelas.
     // Com a opção pelo cargo efetivo, a comparação é com o cargo efetivo.
     assert.equal(parcel((await payroll([byDays(30)], { ...named, commission: { ...commission, keepsOwnPay: true } })).memory)!.amount, 10011.04);
+    // No cargo só em comissão não há salário base efetivo, e a diferença é a das tabelas.
     const only = (await payroll([byDays(30)], { ...commission, situation: 'so_comissao', pension: undefined })).memory;
     assert.equal(parcel(only)!.amount, 4701.48);
     assert.equal(only.bases.irrf, 16793.58);

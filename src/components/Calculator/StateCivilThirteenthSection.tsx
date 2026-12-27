@@ -1,7 +1,7 @@
 import React from 'react';
 import { Plus } from 'lucide-react';
 import { missingStateCivilAnswers, stateCivilCompetence, stateCivilInputsOf, stateCivilParcelsOf } from '../../services/agency/adapters/stateCivilStateToParams';
-import { SUBSTITUTION_ID } from '../../services/agency/engine/modules/stateCivilSubstitution';
+import { SUBSTITUTION_IDS } from '../../services/agency/engine/modules/stateCivilSubstitution';
 import { THIRTEENTH_ID } from '../../services/agency/engine/modules/stateCivilThirteenth';
 import { resolveMonth } from '../../services/config/monthlyRule';
 import type { StateCivilAverageInput, StateCivilThirteenthInput } from '../../types/stateCivilEvents';
@@ -53,7 +53,7 @@ const AverageFields: React.FC<FieldsProps & { rubrics: StateCivilRubric[]; recei
     const update = (id: string, patch: StateCivilAverageInput) => set({ averages: { ...thirteenth.averages, [id]: { ...thirteenth.averages?.[id], ...patch } } });
     const fields = ({ id, label }: StateCivilRubric) => (
         <div key={id} className="grid max-w-xl grid-cols-1 gap-4 sm:grid-cols-2">
-            {id === SUBSTITUTION_ID ? (
+            {SUBSTITUTION_IDS.includes(id) ? (
                 <NumberField label={`${label}: total recebido em ${year} (R$)`} step="0.01" value={thirteenth.averages?.[id]?.total} onChange={total => update(id, { total })} />
             ) : (
                 <>
