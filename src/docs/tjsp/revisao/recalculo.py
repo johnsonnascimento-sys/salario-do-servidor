@@ -154,11 +154,13 @@ EFETIVO_SUPERIOR = {
     "Assistente Social Judiciário", "Bibliotecário Judiciário", "Cirurgião Dentista Judiciário",
     "Contador Judiciário", "Enfermeiro Judiciário", "Engenheiro Judiciário",
     "Executivo Público Judiciário", "Médico Judiciário", "Psicólogo Judiciário",
+    # fora do Anexo VII, pela lei que criou o cargo: Lei 14.783/2012 e LC 1.235/2014, art. 1º, parágrafo único
+    "Advogado Judiciário", "Estatístico Judiciário",
 }
-EFETIVO_SEM_LINHA = {"Advogado Judiciário", "Estatístico Judiciário", "Auxiliar de Administração Pública Judiciário"}
+EFETIVO_SEM_LINHA = {"Auxiliar de Administração Pública Judiciário"}
 COMISSAO_MEDIO = {"Auxiliar de Gabinete Judiciário", "Oficial de Gabinete Judiciário", "Chefe de Seção Judiciário"}
-COMISSAO_SEM_LINHA = {"Assistente Judiciário", "Auxiliar Judiciário Chefe", "Auxiliar Judiciário Encarregado",
-                      "Auxiliar Judiciário Encarregado Técnico"}
+# Assistente Judiciário exige bacharelado em Direito: LC 1.172/2012, art. 3º, §1º, item 1
+COMISSAO_SEM_LINHA = {"Auxiliar Judiciário Chefe", "Auxiliar Judiciário Encarregado", "Auxiliar Judiciário Encarregado Técnico"}
 SUBSTITUIVEIS = {"Secretário", "Diretor", "Coordenador", "Supervisor de Serviço",
                  "Chefe de Seção Técnica Judiciário", "Chefe de Seção Judiciário", "Assistente Jurídico"}  # R-17C
 SEM_ABONO = {"Agente de Serviços Judiciário", "Agente Operacional Judiciário", "Agente Administrativo Judiciário"}  # R-26
