@@ -842,7 +842,7 @@ Leia AGENTS.md, PROJECT_RULES.md e src/docs/PLANO_TJSP_2026-12-26.md (seções 9
 | 9 | Concluída | #170 | Abate-teto com a ativação desligada: só estimativa, líquido igual ao de antes. Matriz pela Resolução CNJ 14/2006 (A-13). Migration `20261228140000` aplicada em produção em 27/12/2026, com autorização |
 | 10a | Concluída | #171 | Busca e comparador. O TJSP só entra no comparador em `beta`; hoje não aparece (testado). Sem migration |
 | 10b | Concluída | #172 | Guia e tabela do TJSP, com valores só em blocos vivos, e ajuda dos cartões. Em `coming_soon`, os exemplos mostram só o aviso. Sem migration |
-| 11a | Não iniciada | | |
+| 11a | Concluída | #175 | Regras com ato, dispositivo e vigência em [REGRAS.md](tjsp/revisao/REGRAS.md). 752 totais oficiais recompostos a partir dos PDFs. 21 lacunas da norma, com as leituras possíveis. Só documentação |
 | 11b | Não iniciada | | |
 | 11c | Não iniciada | | |
 | 11d | Não iniciada | | |
