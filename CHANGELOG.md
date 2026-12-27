@@ -1,3 +1,9 @@
+## Módulos paulistas comuns: eventos (TJSP, fase 3, entrega 3b) — 27/12/2026
+
+- **Extração:** avos do 13º, composição do 13º e do terço, conta da pensão alimentícia e corte do teto saem dos arquivos `military*` para `state*`. As validações, os abatimentos e os avisos da pensão continuam na folha militar. No teto, a folha informa o nome da assistência médica e a pendência citada no aviso.
+- **Não muda:** nenhum resultado, aviso, texto ou holerite da PMESP, nem os outros órgãos. Sem migration.
+- **Teste:** a mesma referência de 809 casos gravada antes da entrega 3a.
+
 ## Módulos paulistas comuns: base (TJSP, fase 3, entrega 3a) — 27/12/2026
 
 - **Extração:** tempo reconhecido, UFESP e UBV, fechamento em centavos, regra por vigência e IRRF legal ou simplificado saem dos arquivos `military*` para `state*`, que a folha do TJSP também vai usar. Os nomes militares continuam valendo.
