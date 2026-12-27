@@ -30,7 +30,9 @@ export interface StateCivilQualificationContext {
     parcels: StateCivilParcel[];
     initialStep: string;
     initialCommissionStep?: string;
-    /** Parcelas da tabela no grau inicial, para a base do AQ. */
+    /** Algum cargo substituído acima do nível inicial. */
+    substitutionsAboveInitial?: boolean;
+    /** Parcelas da tabela e da substituição no grau inicial, para a base do AQ. */
     parcelsAtInitialStep: () => StateCivilParcel[];
 }
 
@@ -64,11 +66,12 @@ export function calculateStateCivilQualification(
     const parcels = resolve(context.parcels);
     // Com a opção pelo cargo efetivo, o nível da comissão não entra na conta.
     const usesCommission = input.commission !== undefined && !input.commission.keepsOwnPay;
-    const aboveInitial = input.step !== initialStep || (usesCommission && input.commission!.step !== initialCommissionStep);
+    const aboveInitial = input.step !== initialStep || (usesCommission && input.commission!.step !== initialCommissionStep)
+        || context.substitutionsAboveInitial === true;
     const usesInitial = gradeReference === 'initial' && aboveInitial;
-    // Só as parcelas da tabela dependem do grau; gratificações e décimos são os mesmos.
+    // Só a tabela e a substituição dependem do grau; gratificações e décimos são os mesmos.
     const baseParcels = usesInitial
-        ? resolve([...context.parcelsAtInitialStep(), ...context.parcels.filter(parcel => parcel.origin !== undefined)]) : parcels;
+        ? resolve([...context.parcelsAtInitialStep(), ...context.parcels.filter(parcel => parcel.origin !== undefined && parcel.origin !== 'substituicao')]) : parcels;
 
     const additions = RUBRIC_BY_NATURE.flatMap(([nature, id]) => {
         const baseCents = stateCivilBaseCents(baseParcels.filter(parcel => parcel.nature === nature), 'qualification');
@@ -85,7 +88,8 @@ export function calculateStateCivilQualification(
         parcels,
         additions,
         memory: { title: choice.title, percent, step: usesInitial ? initialStep : input.step,
-            ...(usesCommission && { commissionStep: usesInitial ? initialCommissionStep : input.commission!.step }) },
+            ...(usesCommission && { commissionStep: usesInitial ? initialCommissionStep : input.commission!.step }),
+            ...(usesInitial && context.parcels.some(parcel => parcel.origin === 'substituicao') && { substitutionAtInitialStep: true }) },
         pendencies: [
             // No grau inicial, os dois critérios dão o mesmo valor.
             ...(aboveInitial && gradeReference === gradeRule.default ? pending(gradeRule.pending_id) : []),

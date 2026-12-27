@@ -157,9 +157,8 @@ class Imitador(R.Calculo):
             itens.append(R.Item("Diferença de substituição" if subst else "Diferença de cargo em comissão", valor, "R-17A",
                                 natureza="não incorporada", tipo="diferenca",
                                 reflete=not (com.get("eventual") and "substituicao" in self.H)))
-        if nomeado:  # na substituição, o motor deixa a diferença no grau atual
-            inicial = R.retej(self.padrao_inicial) if ret else ZERO
-            self.graus = diferenca(t.referencias[linha["ref"]][1], self.padrao_inicial, inicial) - valor
+        inicial = R.retej(self.padrao_inicial) if ret else ZERO
+        self.graus = diferenca(t.referencias[linha["ref"]][1], self.padrao_inicial, inicial) - valor
         return itens
 
     def reflexos(self, itens):

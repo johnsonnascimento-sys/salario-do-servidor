@@ -49,10 +49,17 @@ export function calculateStateCivilEarnings(
         initialStep,
         initialCommissionStep: commission?.initialStep,
         parcels: monthly,
-        parcelsAtInitialStep: () => calculateStateCivilTableRemuneration({
-            ...input, step: initialStep,
-            ...(input.commission && commission && { commission: { ...input.commission, step: commission.initialStep } }),
-        }, rules, positions, config, competence).parcels,
+        substitutionsAboveInitial: substitution.atInitialStep.some((item, index) => item.step !== input.substitutions![index].step),
+        parcelsAtInitialStep: () => {
+            const initial = {
+                ...input, step: initialStep, substitutions: substitution.atInitialStep,
+                ...(input.commission && commission && { commission: { ...input.commission, step: commission.initialStep } }),
+            };
+            return [
+                ...calculateStateCivilTableRemuneration(initial, rules, positions, config, competence).parcels,
+                ...calculateStateCivilSubstitution(initial, rules, positions, config, competence).parcels,
+            ];
+        },
     });
     const qualified = qualification ? [...qualification.parcels, ...qualification.additions] : monthly;
     const serviceTime = calculateStateCivilServiceTime(input, rules, competence, qualified);

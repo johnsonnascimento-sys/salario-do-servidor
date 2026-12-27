@@ -96,6 +96,8 @@ export interface StateCivilSubstitutionResult {
     parcels: StateCivilParcel[];
     pendencies: StateCivilPendencySource[];
     notices: StateCivilPendency[];
+    /** As mesmas substituições no nível inicial de cada cargo, para a base do AQ. */
+    atInitialStep: StateCivilSubstitutionInput[];
 }
 
 /**
@@ -105,7 +107,7 @@ export interface StateCivilSubstitutionResult {
 export function calculateStateCivilSubstitution(
     input: StateCivilPayrollInput, rules: StateCivilPayrollRules, positions: StateCivilPositions, config: CourtConfig, competence: string,
 ): StateCivilSubstitutionResult {
-    if (!input.substitutions?.length) return { parcels: [], pendencies: [], notices: [] };
+    if (!input.substitutions?.length) return { parcels: [], pendencies: [], notices: [], atInitialStep: [] };
     const labelOf = (id: string) => rules.rubrics.find(item => item.id === id)?.label ?? 'Substituição';
     const label = labelOf(SUBSTITUTION_ID);
     const subjects = [...new Set(input.substitutions.map(item => labelOf(substitutionRubricOf(item))))];
@@ -116,6 +118,7 @@ export function calculateStateCivilSubstitution(
     const without = new Set<string>();
     const suspended = new Set<string>();
     let source = '';
+    const initialSteps = new Map<number, string>();
     const paid = SUBSTITUTION_IDS.map(id => ({ id, totalCents: dec(0), segments: [] as StateCivilSubstitutionSegment[] }));
     for (const { item, month } of resolveSchedule(input.substitutions, rules, positions, config, competence)) {
         const { month_day_divisor: divisor, source: ruleSource } = requireRule(rules.substitution.versions, month.competence, label);
@@ -123,6 +126,7 @@ export function calculateStateCivilSubstitution(
         const replaced = calculateStateCivilFixedRemuneration({
             situation: 'so_comissao', positionId: item.positionId, workplace: item.workplace, step: item.step,
         }, rules, positions, config, month.competence);
+        initialSteps.set(item.id, replaced.initialStep);
         const { differenceCents, totals } = stateCivilDifference(replaced, own.pay, incorporatedCents);
         if (differenceCents === 0) {
             without.add(replaced.position.label);
@@ -157,6 +161,7 @@ export function calculateStateCivilSubstitution(
     const list = (names: Set<string>) => [...names].join(', ');
     return {
         parcels,
+        atInitialStep: input.substitutions.map(item => ({ ...item, step: initialSteps.get(item.id) ?? item.step })),
         pendencies: parcels.map(parcel => ({ id: rules.cents_rounding.pending_id, subject: parcel.label, affectsNet: true })),
         notices: [
             ...(without.size > 0 ? [notice('sem_diferenca', `A tabela não passa do que você já recebe, e a conta não paga diferença: ${list(without)}.`)] : []),

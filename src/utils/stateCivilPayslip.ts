@@ -107,7 +107,7 @@ export const STATE_CIVIL_TITLE_LABELS: Record<StateCivilTitle, string> = {
 };
 
 const qualificationText = ({ qualification, situation }: StateCivilPayrollMemory) => qualification
-    ? `${STATE_CIVIL_TITLE_LABELS[qualification.title]}, ${formatPercentValue(qualification.percent)}. Parcelas da tabela no ${stateCivilStepName(situation)} ${qualification.step}${qualification.commissionStep ? ` e no nível ${qualification.commissionStep} da comissão` : ''}.` : '';
+    ? `${STATE_CIVIL_TITLE_LABELS[qualification.title]}, ${formatPercentValue(qualification.percent)}. Parcelas da tabela no ${stateCivilStepName(situation)} ${qualification.step}${qualification.commissionStep ? ` e no nível ${qualification.commissionStep} da comissão` : ''}${qualification.substitutionAtInitialStep ? ', com a substituição no nível inicial' : ''}.` : '';
 
 /** Quinquênios e sexta-parte em uma linha. */
 export const stateCivilServiceTimeText = ({ periods, sixthPart, admissionDate }: NonNullable<StateCivilPayrollMemory['serviceTime']>) => [

@@ -166,3 +166,21 @@ test('V-02: no terço e nas férias em dinheiro, a designação entra ou sai com
     const cash = await added(included => ({ ...designated, leaveCash: { ferias: { days: 30, serviceNeed: true, thirdPaid: true, included } } }), 'pecunia_ferias');
     assert.equal(cash, whole);
 });
+
+test('V-15: o AQ sobre a substituição usa o grau inicial, como na nomeação', async () => {
+    const qualification = { title: 'especializacao' as const, parcels: { designacao: true } };
+    const nomeacao = (await payroll({ ...nomeado, qualification })).memory;
+    const substituicao = (await payroll({ substitutions: [{ ...mesInteiro, designated: true }], qualification })).memory;
+    // O mês inteiro de substituição paga o mesmo que a nomeação, e o AQ também.
+    assert.equal(parcel(substituicao, 'designacao')!.amount, parcel(nomeacao, 'diferenca_comissao')!.amount);
+    assert.equal(parcel(substituicao, 'aq_nao_incorporado')!.amount, parcel(nomeacao, 'aq_nao_incorporado')!.amount);
+    assert.equal(substituicao.qualification!.substitutionAtInitialStep, true);
+    assert.ok(pendency(substituicao, 'T-01'));
+    // Com a leitura do grau atual, a base é a diferença paga.
+    const atual = (await payroll({ substitutions: [{ ...mesInteiro, designated: true }], qualification: { ...qualification, gradeReference: 'current' } })).memory;
+    assert.equal(parcel(atual, 'aq_nao_incorporado')!.percentBase, parcel(atual, 'designacao')!.amount);
+    assert.equal(atual.qualification!.substitutionAtInitialStep, undefined);
+    // No grau A, só o nível do cargo substituído fica acima do inicial.
+    const nivel = (await payroll({ step: 'A', substitutions: [{ ...mesInteiro, step: '2', designated: true }], qualification })).memory;
+    assert.ok(parcel(nivel, 'aq_nao_incorporado')!.percentBase! < parcel(nivel, 'designacao')!.amount);
+});

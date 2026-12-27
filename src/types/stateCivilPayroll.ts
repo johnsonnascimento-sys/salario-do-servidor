@@ -414,6 +414,8 @@ export interface StateCivilPayrollMemory {
         step: string;
         /** Nível da comissão usado na mesma base. */
         commissionStep?: string;
+        /** A base usa a diferença de substituição no nível inicial do cargo substituído. */
+        substitutionAtInitialStep?: boolean;
     };
     serviceTime?: { periods: number; sixthPart: boolean; admissionDate?: string };
     /** Falso enquanto houver pendência que mude o líquido. */
