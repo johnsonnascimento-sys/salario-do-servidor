@@ -1,3 +1,13 @@
+## TJSP: guia, tabela e textos de ajuda (fase 10, entrega 10b) — 27/12/2026
+
+- **Guia:** `/guias/remuneracao-servidor-tjsp`, com parcelas, adicionais, descontos, auxílios, eventos e teto. Valores só nos blocos vivos.
+- **Tabela:** `/tabelas/tjsp`, com as parcelas por cargo no grau ou nível inicial (lotação geral e gabinete), calculadas pelo motor, e o padrão por referência e grau.
+- **Exemplos:** Escrevente e Oficial de Justiça. Em **Em breve**, a página avisa que o simulador está em desenvolvimento; o cálculo aparece em `beta`.
+- **Ajuda:** os cartões da folha do TJSP levam ao guia; o Imposto de Renda ganhou explicação.
+- **Abate-teto:** os textos dizem que é só uma estimativa e não reduz o líquido.
+- **Não muda:** nenhum cálculo. O órgão continua **Em breve**. Sem migration.
+- **Testes:** `tests/stateCivilContent.test.tsx`, `npm run validate:content` e `npm run test:content`.
+
 ## TJSP: busca e comparador (fase 10, entrega 10a) — 27/12/2026
 
 - **Busca:** cargos do TJSP na Home. “Oficial de Justiça” mostra o cartão federal e o do TJSP. “Escrevente” leva ao TJSP.

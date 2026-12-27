@@ -7,9 +7,10 @@ export type GuideSlug =
   | 'ferias-e-decimo-terceiro-servidor-publico'
   | 'imposto-de-renda-servidor-publico'
   | 'remuneracao-policia-militar-sp-pmesp'
+  | 'remuneracao-servidor-tjsp'
   | 'teto-constitucional-abate-teto';
 
-export type TableSlug = 'irrf' | 'pss' | 'pju' | 'mpu';
+export type TableSlug = 'irrf' | 'pss' | 'pju' | 'mpu' | 'tjsp';
 
 export interface ContentLinkSelection {
   guides?: GuideSlug[];
