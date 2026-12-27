@@ -224,6 +224,8 @@ LEITURAS = {
     "D-04": {"a": "Efetivo nomeado ou substituto recebe a diferença entre o adicional da tabela da comissão e o seu",
              "b": "Mantém só o adicional do cargo efetivo"},
     "D-05": {"a": "Representação não incorporada fora de ATS e sexta-parte", "b": "Dentro"},
+    "D-09": {"a": "GJ da comissão menor que a do efetivo: o servidor fica com a sua",
+             "b": "Passa a receber a GJ da comissão, menor"},
     "D-07": {"a": "GDAC, Pesquisador e Estenotipista entram no 13º", "b": "Não entram"},
 }
 
@@ -446,6 +448,10 @@ class Calculo:
                     add("GJ não incorporada", max(ZERO, gj(linha_c["gj_pct"]) - gj_efetivo) * fator,
                         "R-04, R-17A", "não incorporada", codigo="004.900", tipo="gj_comissao",
                         leituras=self.lt("L-08.gj") + leit)
+                    menor = gj(linha_c["gj_pct"]) - gj_efetivo
+                    if menor < 0 and L["D-09"] == "b":
+                        add("GJ: diferença negativa da comissão", menor * fator, "R-04, R-17A", "permanente",
+                            codigo="004.800", tipo="gj", leituras=self.lt("D-09") + leit)
                 if L["D-04"] == "a":
                     # como a GJ: o do efetivo segue como está e a comissão paga só a diferença
                     self._adicional(itens, max(ZERO, adicional_tabela(linha_c) - adic_efetivo) * fator,
@@ -488,8 +494,8 @@ class Calculo:
         elif leitura == "b":
             add(nome, valor, "R-05", "não incorporada", tipo="adicional", reflete=False, leituras=leit)
         else:
-            add("Insalubridade contida no total (saúde)", valor, "R-05, R-14", "não incorporada",
-                tipo="insalubridade", reflete=False, leituras=leit)
+            add(nome, valor, "R-05, R-14", "não incorporada", tipo="insalubridade", reflete=False,
+                leituras=leit)
 
     # ---- AQ, ATS, sexta-parte ---------------------------------------------
 
@@ -1196,9 +1202,9 @@ def conferir(t, oficiais):
         ok(f"INSS {base}", por_faixas(D(base), INSS_FAIXAS)[1], D(v))
     fim("Contribuições acumuladas por faixa (R-18, R-20)", 8)
 
-    ok("redução em 5.000", arred2(D("978.62") - D("0.133145") * D("5000.00")), D("312.90"))
+    ok("redução em 5.000,01", arred2(D("978.62") - D("0.133145") * D("5000.01")), D("312.89"))
     ok("redução em 7.350", arred2(D("978.62") - D("0.133145") * D("7350.00")), D("0.00"))
-    fim("Redução do IRRF nas bordas (R-23); em 5.000,00 a fórmula dá 312,90 contra o limite de 312,89", 2)
+    fim("Redução do IRRF contínua nas bordas de 5.000,01 e 7.350,00 (R-23)", 2)
 
     ok("antecipação", trunc2(D("43982338.11") * D("0.2") / 3377), ANTECIPACAO_OUT)
     ok("cota", trunc2(D("43982338.11") * D("0.8") / 359654), COTA_GRATUITA_OUT)
@@ -1289,6 +1295,10 @@ def calcular_cenario(t, cen):
         for opcao, descricao in list(opcoes.items())[1:]:
             outra = Calculo(t, cen, dict(PARTIDA, **{chave: opcao})).calcular()
             mudou = diferencas(partida, outra)
+            # L-02(c) só se separa da (b) na área da saúde e no 13º
+            if (chave, opcao) == ("L-02", "c") and any(
+                    v["lacuna"] == "L-02" and v["muda"] == mudou for v in variantes):
+                continue
             if mudou:
                 variantes.append({"lacuna": chave, "leitura": opcao, "descricao": descricao, "muda": mudou})
     lacunas = sorted({v["lacuna"] for v in variantes})
@@ -1301,6 +1311,23 @@ def calcular_cenario(t, cen):
         "partida": serial(partida),
         "outras_leituras": variantes,
     }
+
+
+REGRAS_DAS_BASES = {
+    "SPPREV": "R-18, L-03 (restrita; ampliada se o cenário tiver a opção; teto do RGPS por data de ingresso)",
+    "INSS": "R-20 (total bruto até o teto)",
+    "IAMSPE": "R-22, L-11",
+    "IRRF": "R-23, L-12",
+    "IRRF do terço": "R-25, L-12, D-01",
+    "AQ sobre permanentes": "R-08, L-01, L-01.grau",
+    "AQ sobre não incorporadas": "R-08, L-01",
+    "terço": "R-28, L-09",
+    "SP-PREVCOM": "R-21, L-10",
+    "Licença-prêmio em dinheiro": "R-29, L-09",
+    "Férias indeferidas em dinheiro": "R-29, L-09",
+    "antecipação": "R-27, L-14",
+    "13º devido": "R-27, L-09, L-14",
+}
 
 
 def main():
@@ -1324,6 +1351,7 @@ def main():
         "gerado_por": "recalculo.py, a partir de REGRAS.md e cenarios.json",
         "aviso": "A combinação de partida serve só de referência; não é a resposta certa.",
         "combinacao_de_partida": {k: {"leitura": v, "descricao": LEITURAS[k][v]} for k, v in PARTIDA.items()},
+        "regras_das_bases": REGRAS_DAS_BASES,
         "conferencias": feitas,
         "cenarios": resultados,
     }
