@@ -1,4 +1,4 @@
-import type { StateCivilDiscount, StateCivilParcel, StateCivilPayrollMemory, StateCivilPendency } from '../types/stateCivilPayroll';
+import type { StateCivilDiscount, StateCivilParcel, StateCivilPayrollMemory, StateCivilPendency, StateCivilTitle } from '../types/stateCivilPayroll';
 import type { PayslipResultRow } from '../types/user';
 import { formatCurrency } from './calculations';
 
@@ -41,14 +41,36 @@ export interface StateCivilMemoryItem {
     source?: string;
 }
 
-function parcelText({ code, nature, percent, percentBase, amount }: StateCivilParcel): string {
+/** Conta da parcela, como "7,5% de R$ 6.782,54"; ausente quando ela é um valor da tabela. */
+export function stateCivilParcelCalculation({ percent, percentBase, divisor, source }: StateCivilParcel): string | undefined {
+    if (percentBase !== undefined && divisor !== undefined) return `1/${divisor} de ${formatCurrency(percentBase)}`;
+    if (percentBase !== undefined && percent !== undefined) return `${formatPercentValue(percent)} de ${formatCurrency(percentBase)}`;
+    return source ? undefined : 'Valor informado por você';
+}
+
+function parcelText(parcel: StateCivilParcel): string {
+    const { code, nature, amount } = parcel;
+    const calculation = stateCivilParcelCalculation(parcel);
     return [
-        percent !== undefined && percentBase !== undefined
-            ? `${formatPercentValue(percent)} de ${formatCurrency(percentBase)} = ${formatCurrency(amount)}.` : `${formatCurrency(amount)}.`,
+        calculation ? `${calculation} = ${formatCurrency(amount)}.` : `${formatCurrency(amount)}.`,
         code.length > 0 ? `Código de folha ${code.join(', ')}.` : 'Código de folha a conferir.',
         `Parcela ${NATURE_LABELS[nature]}.`,
     ].join(' ');
 }
+
+export const STATE_CIVIL_TITLE_LABELS: Record<StateCivilTitle, string> = {
+    graduacao: 'Graduação', especializacao: 'Especialização', mestrado: 'Mestrado', doutorado: 'Doutorado',
+};
+
+const qualificationText = ({ qualification, situation }: StateCivilPayrollMemory) => qualification
+    ? `${STATE_CIVIL_TITLE_LABELS[qualification.title]}, ${formatPercentValue(qualification.percent)}. Parcelas da tabela no ${stateCivilStepName(situation)} ${qualification.step}.` : '';
+
+/** Quinquênios e sexta-parte em uma linha. */
+export const stateCivilServiceTimeText = ({ periods, sixthPart, admissionDate }: NonNullable<StateCivilPayrollMemory['serviceTime']>) => [
+    periods === 0 ? 'Nenhum quinquênio completo' : `${periods} ${periods === 1 ? 'quinquênio completo' : 'quinquênios completos'}`,
+    sixthPart ? ', com sexta-parte' : ', sem sexta-parte',
+    admissionDate ? `. Ingresso em ${admissionDate.split('-').reverse().join('/')}.` : '.',
+].join('');
 
 /** Conta do desconto: por faixa, por percentual único ou só a base, quando a memória do IRRF traz o resto. */
 export function stateCivilDiscountText({ base, percent, brackets, amount }: StateCivilDiscount): string {
@@ -67,7 +89,9 @@ export function buildStateCivilMemoryItems(memory: StateCivilPayrollMemory): Sta
         ['dependentes', deductions.dependentes],
     ] as const;
     return [
-        ...parcels.map(parcel => ({ label: parcel.label, text: parcelText(parcel), source: parcel.source })),
+        ...parcels.map(parcel => ({ label: parcel.label, text: parcelText(parcel), source: parcel.source || undefined })),
+        ...(memory.qualification ? [{ label: 'Título do AQ', text: qualificationText(memory) }] : []),
+        ...(memory.serviceTime ? [{ label: 'Tempo de serviço', text: stateCivilServiceTimeText(memory.serviceTime) }] : []),
         {
             label: 'Bases do mês',
             text: [

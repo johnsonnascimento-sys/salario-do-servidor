@@ -1,0 +1,89 @@
+import type {
+    StateCivilNature, StateCivilParcel, StateCivilPayrollInput, StateCivilPayrollMemory, StateCivilPayrollRules, StateCivilPosition, StateCivilTitle,
+} from '../../../../types/stateCivilPayroll';
+import { centsToCurrency } from '../decimalPrecision';
+import { closeStateCivilCents, makeStateCivilParcel, percentOfCents, stateCivilBaseCents } from './stateCivilParcels';
+import type { StateCivilPendencySource } from './stateCivilPendencies';
+import { requireRule } from './stateRuleVersions';
+
+/** O curso não pode ser requisito nem estar no nível de escolaridade do cargo (LC 1.111/2010, art. 37-A, § 1º). */
+export const isTitleAboveRequirement = (title: StateCivilTitle, position: Pick<StateCivilPosition, 'required_education'>) =>
+    title !== 'graduacao' || position.required_education !== 'superior';
+
+const RUBRIC_BY_NATURE: [StateCivilNature, string][] = [
+    ['permanente', 'aq_permanente'], ['incorporada', 'aq_incorporado'], ['nao_incorporada', 'aq_nao_incorporado'],
+];
+
+/** Aplica à parcela as opções da pessoa e os padrões da configuração sobre a base do AQ. */
+function withQualificationBase(parcel: StateCivilParcel, includesRetej: boolean, answers: Record<string, boolean>): StateCivilParcel {
+    const { qualification } = parcel.bases;
+    if (parcel.id === 'retej' && !includesRetej) return { ...parcel, bases: { ...parcel.bases, qualification: 'no' } };
+    if (qualification !== 'undecided') return parcel;
+    if (typeof answers[parcel.id] !== 'boolean') throw new Error(`Diga se o AQ incide sobre: ${parcel.label}.`);
+    return { ...parcel, bases: { ...parcel.bases, qualification: answers[parcel.id] ? 'yes' : 'no' } };
+}
+
+export interface StateCivilQualificationContext {
+    position: StateCivilPosition;
+    /** Parcelas pagas no mês, sem os adicionais. */
+    parcels: StateCivilParcel[];
+    initialStep: string;
+    /** Parcelas da tabela no grau inicial, para a base do AQ. */
+    parcelsAtInitialStep: () => StateCivilParcel[];
+}
+
+export interface StateCivilQualificationResult {
+    /** Parcelas de entrada com a base do AQ resolvida. */
+    parcels: StateCivilParcel[];
+    additions: StateCivilParcel[];
+    memory: NonNullable<StateCivilPayrollMemory['qualification']>;
+    pendencies: StateCivilPendencySource[];
+}
+
+/** Adicional de Qualificação, em uma rubrica por natureza da parcela sobre a qual incide. */
+export function calculateStateCivilQualification(
+    input: StateCivilPayrollInput, rules: StateCivilPayrollRules, competence: string, context: StateCivilQualificationContext,
+): StateCivilQualificationResult | undefined {
+    const choice = input.qualification;
+    if (!choice) return undefined;
+    const { position, initialStep } = context;
+    const rule = requireRule(rules.qualification.versions, competence, 'Adicional de Qualificação');
+    const percent: number | undefined = Object.hasOwn(rule.rates, choice.title) ? rule.rates[choice.title] : undefined;
+    if (percent === undefined) throw new Error(`Adicional de Qualificação: título "${choice.title}" não cadastrado.`);
+    if (!isTitleAboveRequirement(choice.title, position)) {
+        throw new Error(`${position.label}: o cargo já exige curso superior. Só vale título acima da graduação.`);
+    }
+
+    const { grade_reference: gradeRule, includes_retej: retejRule } = rules.qualification;
+    const gradeReference = choice.gradeReference ?? gradeRule.default;
+    const includesRetej = choice.includesRetej ?? retejRule.default;
+    const resolve = (items: StateCivilParcel[]) => items.map(item => withQualificationBase(item, includesRetej, choice.parcels ?? {}));
+    const parcels = resolve(context.parcels);
+    const usesInitial = gradeReference === 'initial' && input.step !== initialStep;
+    // Só as parcelas da tabela dependem do grau; gratificações e décimos são os mesmos.
+    const baseParcels = usesInitial
+        ? resolve([...context.parcelsAtInitialStep(), ...context.parcels.filter(parcel => parcel.origin !== undefined)]) : parcels;
+
+    const additions = RUBRIC_BY_NATURE.flatMap(([nature, id]) => {
+        const baseCents = stateCivilBaseCents(baseParcels.filter(parcel => parcel.nature === nature), 'qualification');
+        const amountCents = closeStateCivilCents(rules, id, percentOfCents(baseCents, percent));
+        if (amountCents <= 0) return [];
+        const parcel = makeStateCivilParcel(rules, id, amountCents, {
+            percent, percentBase: centsToCurrency(baseCents), source: rule.source, origin: 'qualificacao',
+        });
+        return [choice.outOfPension ? { ...parcel, bases: { ...parcel.bases, spprev: 'no' as const } } : parcel];
+    });
+    const labels = additions.map(item => item.label);
+    const pending = (id: string) => labels.map(subject => ({ id, subject, affectsNet: true }));
+    return {
+        parcels,
+        additions,
+        memory: { title: choice.title, percent, step: usesInitial ? initialStep : input.step },
+        pendencies: [
+            // No grau inicial, os dois critérios dão o mesmo valor.
+            ...(input.step !== initialStep && gradeReference === gradeRule.default ? pending(gradeRule.pending_id) : []),
+            ...(parcels.some(item => item.id === 'retej') && includesRetej === retejRule.default ? pending(retejRule.pending_id) : []),
+            ...pending(rules.cents_rounding.pending_id),
+        ],
+    };
+}

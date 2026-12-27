@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
     changeStateCivilPosition,
     changeStateCivilSituation,
+    changeStateCivilWorkplace,
     stateCivilCompetence,
     stateCivilInputsOf,
     stateCivilParcelsOf,
@@ -39,7 +40,8 @@ export const StateCivilBasicSection: React.FC<Props> = ({ courtConfig, state, me
     // O cargo escolhido continua na lista, para a busca não parecer que o trocou.
     const listed = position && !matches.includes(position) ? [position, ...matches] : matches;
     const steps = stateCivilSteps(courtConfig, competence, position?.reference);
-    const parcels = stateCivilParcelsOf(state, courtConfig, memory);
+    // Gratificações e adicionais têm cartão próprio.
+    const parcels = stateCivilParcelsOf(state, courtConfig, memory).filter(parcel => parcel.origin === undefined);
     const total = centsToCurrency(sumClosedCents(parcels.map(parcel => roundHalfUpToCents(parcel.amount))));
     const stepName = stateCivilStepName(inputs.situation);
     const workplaces = (Object.keys(STATE_CIVIL_WORKPLACE_LABELS) as StateCivilWorkplaceId[]);
@@ -56,7 +58,7 @@ export const StateCivilBasicSection: React.FC<Props> = ({ courtConfig, state, me
                 <label className="block md:col-span-2">
                     <span className={styles.label}>Situação</span>
                     <select className={styles.input} value={inputs.situation}
-                        onChange={event => onChange(changeStateCivilSituation(inputs, event.target.value as StateCivilSituation))}>
+                        onChange={event => onChange(changeStateCivilSituation(courtConfig, competence, inputs, event.target.value as StateCivilSituation))}>
                         {SITUATIONS.map(item => (
                             <option key={item} value={item} disabled={item === 'efetivo_em_comissao'}>
                                 {STATE_CIVIL_SITUATION_LABELS[item]}{item === 'efetivo_em_comissao' ? ' (ainda não disponível)' : ''}
@@ -95,7 +97,7 @@ export const StateCivilBasicSection: React.FC<Props> = ({ courtConfig, state, me
                 <label className="block">
                     <span className={styles.label}>Lotação</span>
                     <select className={styles.input} value={inputs.workplace} disabled={!position}
-                        onChange={event => set({ workplace: event.target.value as StateCivilWorkplaceId })}>
+                        onChange={event => onChange(changeStateCivilWorkplace(courtConfig, competence, inputs, event.target.value as StateCivilWorkplaceId))}>
                         {workplaces.map(item => {
                             const offered = !position || Boolean(position.workplaces[item]);
                             return (

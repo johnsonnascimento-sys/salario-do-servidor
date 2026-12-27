@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { AgencyCalculationEngine } from '../src/services/agency/engine/AgencyCalculationEngine';
 import { calculateStateCivilDiscounts, missingStateCivilTables } from '../src/services/agency/engine/modules/stateCivilDiscounts';
-import { makeStateCivilParcel } from '../src/services/agency/engine/modules/stateCivilFixedRemuneration';
+import { makeStateCivilParcel } from '../src/services/agency/engine/modules/stateCivilParcels';
 import { calculateStateMonthlyIncomeTax } from '../src/services/agency/engine/modules/stateIncomeTax';
 import type { StateCivilDiscountId, StateCivilPayrollInput, StateCivilPayrollMemory } from '../src/types/stateCivilPayroll';
 import { stateCivilCourtConfig } from './fixtures/stateCivilConfig';

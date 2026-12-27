@@ -10,6 +10,7 @@ const INCIDENCES = ['yes', 'no', 'option_off', 'average', 'undecided', 'pending'
 const NATURES = ['permanente', 'incorporada', 'nao_incorporada', 'indenizatoria'];
 const EDUCATION = ['fundamental', 'medio', 'superior'];
 const WORKPLACES = ['geral', 'gabinete'];
+const TITLES = ['graduacao', 'especializacao', 'mestrado', 'doutorado'];
 const VERSIONED_BLOCKS = ['qualification', 'service_time', 'gratifications', 'representation', 'hazard_pay', 'pension',
   'complementary_pension', 'health_contribution', 'thirteenth', 'vacation', 'substitution', 'permanence_allowance',
   'leave_cash', 'warrant_reimbursement', 'reference_unit'];
@@ -115,6 +116,14 @@ function validateRules(value: JsonObject) {
     amounts(block, `benefits.${key}`);
   }
 
+  for (const version of (value.qualification as JsonObject).versions as JsonObject[]) {
+    ensure(isObject(version.rates) && TITLES.every(title => isAmount((version.rates as JsonObject)[title])),
+      'qualification: informe o percentual de cada título.');
+  }
+  for (const version of (value.service_time as JsonObject).versions as JsonObject[]) {
+    ensure(['quinquennium_years', 'quinquennium_percent', 'sixth_part_years', 'sixth_part_divisor'].every(field => Number(version[field]) > 0),
+      'service_time: anos, percentual e divisor devem ser maiores que zero.');
+  }
   for (const version of (value.pension as JsonObject).versions as JsonObject[]) {
     ensure(isList(version.brackets), 'pension: informe as faixas.');
     let previous = 0;

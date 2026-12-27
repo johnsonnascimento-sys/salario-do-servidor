@@ -20,6 +20,7 @@ import { useCalculatorState } from '../src/hooks/calculator/useCalculatorState';
 import {
     changeStateCivilPosition,
     changeStateCivilSituation,
+    changeStateCivilWorkplace,
     missingStateCivilAnswers,
     stateCivilCompetences,
     stateCivilInputsOf,
@@ -227,9 +228,9 @@ test('troca de cargo e de situação remove só o incompatível, e desfazer rest
     assert.deepEqual([kept.inputs.step, kept.inputs.age, kept.removed], ['F', 40, []]);
     const cabinet = stateCivilPositionOptions(courtConfig, competence, 'efetivo').find(item => !item.workplaces.gabinete)!;
     assert.deepEqual(changeStateCivilPosition(courtConfig, competence, { ...ESCREVENTE, workplace: 'gabinete' }, cabinet.id).removed, ['lotação em gabinete']);
-    const commission = changeStateCivilSituation(ESCREVENTE, 'so_comissao');
+    const commission = changeStateCivilSituation(courtConfig, competence, ESCREVENTE, 'so_comissao');
     assert.deepEqual(commission.removed, ['cargo da situação anterior', 'respostas da previdência']);
-    assert.deepEqual(missingStateCivilAnswers(commission.inputs).map(item => item.id), ['cargo']);
+    assert.deepEqual(missingStateCivilAnswers(courtConfig, competence, commission.inputs).map(item => item.id), ['cargo']);
 
     await mount(async ({ goTo, change, button }) => {
         await act(async () => patch({ stateCivil: ESCREVENTE }));
@@ -238,6 +239,90 @@ test('troca de cargo e de situação remove só o incompatível, e desfazer rest
         await act(async () => button('Desfazer')!.props.onClick());
         assert.deepEqual(stateCivilInputsOf(latest.effectiveState), ESCREVENTE);
         assert.equal(button('Desfazer'), undefined);
+    });
+});
+
+test('AQ, quinquênios e gratificações entram pela tela e abatem no líquido', async () => {
+    await mount(async ({ content, goTo, change, check, sidebar, field, button, navigation }) => {
+        await act(async () => patch({ stateCivil: { ...ESCREVENTE, limitedToRgpsCeiling: true, step: 'R' } }));
+        await goTo(STATE_CIVIL_STEP.qualification);
+        await change('Título que gera o AQ', 'graduacao');
+        assert.match(textOf(content()), money('508,69'));
+        assert.match(textOf(content()), /AQ estimado pelo grau inicial/);
+        assert.match(textOf(content()), /não cita o AQ pelo nome/);
+        await change('Grau usado na conta do AQ', 'current');
+        assert.match(textOf(content()), money('556,87'));
+        assert.doesNotMatch(textOf(content()), /AQ estimado pelo grau inicial/);
+
+        await goTo(STATE_CIVIL_STEP.personalAdvantages);
+        await change('Como informar o tempo', 'periods');
+        assert.match(sidebar(), /Falta 1 resposta/);
+        await change('Quinquênios completos', '4');
+        assert.equal(latest.calculationStatus, 'ready');
+        assert.match(textOf(content()), /4 quinquênios completos, com sexta-parte/);
+        assert.match(textOf(content()), /1\/6 de/);
+        // A lei contrária fica visível ao lado da opção.
+        assert.match(textOf(content()), /nenhuma vantagem incide sobre ele/);
+        const included = latest.effectiveState.liquido;
+        await check('Incluir o AQ na conta dos quinquênios', false);
+        assert.ok(latest.effectiveState.liquido < included);
+        await change('Valor mensal', '100');
+        assert.match(textOf(content()), /Valor informado por você/);
+        await change('Valor mensal', '-1');
+        assert.equal(latest.calculationStatus, 'error');
+        await change('Valor mensal', '');
+
+        await goTo(STATE_CIVIL_STEP.specialCompensation);
+        assert.doesNotMatch(textOf(content()), /GDAC/);
+        await check('Gratificação de Pesquisador');
+        assert.match(sidebar(), /Falta 1 resposta/);
+        assert.ok(navigation().props.badges[STATE_CIVIL_STEP.qualification]);
+        await goTo(STATE_CIVIL_STEP.qualification);
+        await check('Não inclui');
+        assert.equal(latest.calculationStatus, 'ready');
+        await goTo(STATE_CIVIL_STEP.basic);
+        // As parcelas dos adicionais não entram no total da tabela.
+        assert.doesNotMatch(textOf(content()), /AQ sobre|Quinquênio|Pesquisador/);
+
+        // Oficial exige curso superior: a graduação sai, com aviso, e o resto fica.
+        await change('Cargo', 'oficial_de_justica');
+        assert.ok(button('Desfazer'));
+        const inputs = stateCivilInputsOf(latest.effectiveState);
+        assert.deepEqual([inputs.qualification, inputs.gratifications, inputs.serviceTime?.periods], [undefined, ['pesquisador'], 4]);
+        await goTo(STATE_CIVIL_STEP.qualification);
+        assert.doesNotMatch(field('Título que gera o AQ').findAllByType('option').map(textOf).join(), /Graduação/);
+        await goTo(STATE_CIVIL_STEP.result);
+        assert.doesNotMatch(textOf(content()), /undefined|NaN/);
+    });
+});
+
+test('lotação, cargo e situação tiram só a verba incompatível', () => {
+    const competence = '2026-12';
+    const agent = { ...ESCREVENTE, positionId: 'agente_administrativo_judiciario', gratifications: ['gdac', 'pesquisador'], incorporatedAmount: 50 };
+    const toClerk = changeStateCivilPosition(courtConfig, competence, agent, ESCREVENTE.positionId);
+    assert.deepEqual([toClerk.inputs.gratifications, toClerk.removed.length], [['pesquisador'], 1]);
+    assert.deepEqual(toClerk.removed, ['GDAC']);
+    const office = changeStateCivilWorkplace(courtConfig, competence, agent, 'gabinete');
+    assert.deepEqual([office.inputs.gratifications, office.inputs.workplace], [['pesquisador'], 'gabinete']);
+    const commission = changeStateCivilSituation(courtConfig, competence, { ...agent, serviceTime: { mode: 'periods', periods: 2 } }, 'so_comissao');
+    assert.ok(commission.removed.includes('décimos incorporados'));
+    assert.equal(commission.inputs.serviceTime?.periods, 2);
+    // A GDAC espera o cargo novo para sair, e o motor nunca a recebe sem cargo.
+    const chosen = changeStateCivilPosition(courtConfig, competence, commission.inputs, 'assistente_judiciario');
+    assert.deepEqual(chosen.inputs.gratifications, ['pesquisador']);
+});
+
+test('insalubridade em cargo com parcela em reais pede confirmação', async () => {
+    await mount(async ({ content, goTo, change, check, sidebar }) => {
+        const position = stateCivilPositionOptions(courtConfig, '2026-12', 'efetivo').find(item => item.workplaces.geral?.fixed_amount !== undefined)!;
+        await act(async () => patch({ stateCivil: { ...ESCREVENTE, positionId: position.id } }));
+        await goTo(STATE_CIVIL_STEP.specialCompensation);
+        await change('Grau do laudo', 'medio');
+        assert.match(sidebar(), /Falta 1 resposta/);
+        assert.match(textOf(content()), /pode ser a própria insalubridade/);
+        await check('Meu contracheque paga a insalubridade além');
+        assert.equal(latest.calculationStatus, 'ready');
+        assert.ok(latest.resultRows.some(row => /nsalubridade/.test(row.label) && row.value === 392.81));
     });
 });
 
@@ -259,7 +344,7 @@ test('só o mês com tabela completa é oferecido, e a tela diz o que falta', as
 
 test('verba que a versão não calcula aparece como fora da conta em cada etapa', async () => {
     await mount(async ({ content, goTo }) => {
-        for (const step of [STATE_CIVIL_STEP.qualification, STATE_CIVIL_STEP.personalAdvantages, STATE_CIVIL_STEP.benefits, STATE_CIVIL_STEP.credits, STATE_CIVIL_STEP.discounts]) {
+        for (const step of [STATE_CIVIL_STEP.benefits, STATE_CIVIL_STEP.specialCompensation, STATE_CIVIL_STEP.credits, STATE_CIVIL_STEP.discounts]) {
             await goTo(step);
             assert.match(textOf(content()), /Ainda não entra na conta/);
         }
@@ -268,7 +353,8 @@ test('verba que a versão não calcula aparece como fora da conta em cada etapa'
 
 test('todo campo tem rótulo e a busca leva a um cartão que existe', async () => {
     await mount(async ({ tree, content, goTo }) => {
-        await act(async () => patch({ stateCivil: { ...ESCREVENTE, positionId: 'oficial_de_justica', limitedToRgpsCeiling: true, beneficiaryAges: [null], aggregateAges: [70] } }));
+        await act(async () => patch({ stateCivil: { ...ESCREVENTE, positionId: 'oficial_de_justica', limitedToRgpsCeiling: true, beneficiaryAges: [null], aggregateAges: [70],
+            qualification: { title: 'especializacao' }, serviceTime: { mode: 'admission' }, gratifications: ['pesquisador'], hazardPay: { degree: 'medio' } } }));
         for (let step = 0; step < STATE_CIVIL_STEP.result; step += 1) {
             await goTo(step);
             const form = content().findByType('form');

@@ -7,37 +7,19 @@ import type {
     StateCivilPositions,
     StateCivilWorkplace,
 } from '../../../../types/stateCivilPayroll';
-import { centsToCurrency, divDecimal, mulDecimal, sumClosedCents, truncateToCents, type DecimalInput } from '../decimalPrecision';
+import { centsToCurrency, sumClosedCents } from '../decimalPrecision';
 import { getPeriodData } from './baseCalculations';
-import { closeStateRubricCents } from './stateRounding';
+import { closeStateCivilCents, makeStateCivilParcel, percentOfCents } from './stateCivilParcels';
 import { requireRule, resolveStateReferences } from './stateRuleVersions';
-
-/** Fecha a rubrica em centavos pelo modo cadastrado em `cents_rounding`. */
-export const closeStateCivilCents = (rules: StateCivilPayrollRules, rubric: string, value: DecimalInput) =>
-    rules.cents_rounding.default === 'truncate' ? truncateToCents(value) : closeStateRubricCents(rules.cents_rounding.truncate, rubric, value);
-
-/** Percentual da configuração (7,5 = 7,5%) sobre um valor em centavos. */
-export const percentOfCents = (cents: number, percent: DecimalInput) => divDecimal(mulDecimal(cents, percent), 10_000);
-
-/** Monta a parcela com o nome, os códigos, a natureza e as bases da configuração. */
-export function makeStateCivilParcel(
-    rules: StateCivilPayrollRules,
-    id: string,
-    amountCents: number,
-    detail: Pick<StateCivilParcel, 'source' | 'percent' | 'percentBase'>,
-): StateCivilParcel {
-    const rubric = rules.rubrics.find(item => item.id === id);
-    if (!rubric) throw new Error(`Parcela "${id}": incidências não cadastradas na configuração.`);
-    return {
-        id, label: rubric.label, code: rubric.code, nature: rubric.nature, bases: rubric.bases,
-        amount: centsToCurrency(amountCents), ...detail,
-    };
-}
 
 export interface StateCivilFixedRemuneration {
     position: StateCivilPosition;
     parcels: StateCivilParcel[];
     grossCents: number;
+    /** Padrão de referência (1-A) das gratificações. */
+    referenceCents: number;
+    /** Primeiro grau ou nível da referência do cargo. */
+    initialStep: string;
 }
 
 function resolvePosition(positions: StateCivilPosition[], input: StateCivilPayrollInput): StateCivilPosition {
@@ -99,6 +81,8 @@ export function calculateStateCivilFixedRemuneration(
     const present = amounts.filter(([, cents]) => cents > 0);
     return {
         position,
+        referenceCents,
+        initialStep: Object.keys(salaries[position.reference]).sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }))[0],
         parcels: present.map(([id, cents, detail]) => makeStateCivilParcel(rules, id, cents, { ...detail, source })),
         grossCents: sumClosedCents(present.map(([, cents]) => cents)),
     };

@@ -1,7 +1,9 @@
 import React from 'react';
 import { AlertCircle } from 'lucide-react';
-import type { StateCivilPayrollMemory } from '../../types/stateCivilPayroll';
-import { stateCivilPendencyText } from '../../utils/stateCivilPayslip';
+import type { CalculatorState, CourtConfig } from '../../types';
+import type { StateCivilInputs, StateCivilParcel, StateCivilPayrollMemory } from '../../types/stateCivilPayroll';
+import { formatCurrency } from '../../utils/calculations';
+import { stateCivilParcelCalculation, stateCivilPendencyText } from '../../utils/stateCivilPayslip';
 import { CalculatorCardHeading } from './CalculatorCardHeading';
 import { HelpContentLinks, type GuideSlug } from './HelpContentLinks';
 import { calculatorTargetClass } from './hooks/useCalculatorTargetFocus';
@@ -10,6 +12,18 @@ import { styles } from './styles';
 export const stateCivilWarningClass = 'rounded-xl border border-warning-300 bg-warning-50 p-4 text-body-sm text-warning-800 dark:border-warning-800 dark:bg-warning-900/20 dark:text-warning-200';
 export const stateCivilTextClass = 'text-body-sm text-neutral-600 dark:text-neutral-400';
 export const stateCivilStepperClass = 'min-h-11 min-w-11 rounded-xl border border-neutral-300 bg-white text-h4 font-bold text-brand-ink transition-colors hover:border-brand-blue/50 hover:bg-brand-blue/5 hover:text-brand-blue disabled:opacity-40 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:border-brand-sky/50 dark:hover:text-brand-sky';
+
+/** O que todo cartão da folha civil recebe. */
+export interface StateCivilSectionProps {
+    courtConfig: CourtConfig;
+    state: CalculatorState;
+    /** Só com o cálculo pronto. */
+    memory?: StateCivilPayrollMemory;
+    onChange: (patch: Partial<StateCivilInputs>) => void;
+}
+
+/** Número digitado; em branco ou inválido vira `null`, nunca zero. */
+export const parseStateCivilNumber = (value: string) => value.trim() === '' || !Number.isFinite(Number(value)) ? null : Number(value);
 
 interface CardProps {
     id: string;
@@ -61,19 +75,31 @@ export const StateCivilAmountList: React.FC<{ lines: StateCivilAmountLine[]; lab
 
 /** Avisos das regras sem confirmação que tocam o cartão. */
 export const StateCivilPendencyNotes: React.FC<{ memory?: StateCivilPayrollMemory; subjects: string[] }> = ({ memory, subjects }: { memory?: StateCivilPayrollMemory; subjects: string[] }) => {
-    const notes = (memory?.pendencies ?? []).filter(item => item.subjects.some(subject => subjects.includes(subject)));
+    // O aviso que vale para o cartão inteiro não repete os nomes; o que vale para parte diz qual.
+    const notes = (memory?.pendencies ?? []).filter(item => item.subjects.some(subject => subjects.includes(subject)))
+        .map(item => ({ ...item, subjects: subjects.every(subject => item.subjects.includes(subject)) ? [] : item.subjects.filter(subject => subjects.includes(subject)) }));
     if (notes.length === 0) return null;
     return (
         <ul className="space-y-1 text-body-xs text-warning-800 dark:text-warning-200">
             {notes.map(note => (
                 <li key={note.id} className="flex items-start gap-1.5">
                     <AlertCircle size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
-                    <span><span className="font-semibold">Aviso:</span> {stateCivilPendencyText({ ...note, subjects: note.subjects.filter(subject => subjects.includes(subject)) })}</span>
+                    <span><span className="font-semibold">Aviso:</span> {stateCivilPendencyText(note)}</span>
                 </li>
             ))}
         </ul>
     );
 };
+
+/** Parcelas geradas pelo cartão, com a conta do motor e os avisos de cada uma. */
+export const StateCivilParcelResult: React.FC<{ parcels: StateCivilParcel[]; memory?: StateCivilPayrollMemory; label: string }> = ({ parcels, memory, label }: { parcels: StateCivilParcel[]; memory?: StateCivilPayrollMemory; label: string }) => parcels.length === 0 ? null : (
+    <div aria-live="polite" className="space-y-2">
+        <StateCivilAmountList label={label} lines={parcels.map(parcel => ({
+            label: parcel.label, detail: stateCivilParcelCalculation(parcel), value: formatCurrency(parcel.amount),
+        }))} />
+        <StateCivilPendencyNotes memory={memory} subjects={parcels.map(parcel => parcel.label)} />
+    </div>
+);
 
 interface YesNoProps {
     name: string;

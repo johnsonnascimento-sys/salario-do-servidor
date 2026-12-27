@@ -65,7 +65,7 @@ export interface StateCivilPayrollRules {
     pendencies: { id: string; message: string }[];
     rubrics: StateCivilRubric[];
     cents_rounding: { default: 'half_up' | 'truncate'; truncate: string[]; pending_id: string };
-    qualification: StateCivilVersioned<{ rates: Record<'graduacao' | 'especializacao' | 'mestrado' | 'doutorado', number> }> & {
+    qualification: StateCivilVersioned<{ rates: Record<StateCivilTitle, number> }> & {
         rubrics: { permanente: string; nao_incorporada: string };
         grade_reference: StateCivilDefault<'initial' | 'current'>;
         includes_retej: StateCivilDefault<boolean>;
@@ -110,7 +110,34 @@ export interface StateCivilPayrollConfig {
 /** Situação de quem recebe: decide a previdência (SPPREV ou INSS) e a tabela usada. */
 export type StateCivilSituation = 'efetivo' | 'efetivo_em_comissao' | 'so_comissao';
 
-/** Dados informados pela pessoa. Nenhum valor oficial entra por aqui. */
+export type StateCivilTitle = 'graduacao' | 'especializacao' | 'mestrado' | 'doutorado';
+export type StateCivilHazardDegree = 'minimo' | 'medio' | 'maximo';
+
+/** Título do AQ. As opções só existem para trocar um padrão ainda não confirmado; ausentes, vale o da configuração. */
+export interface StateCivilQualificationInput {
+    title: StateCivilTitle;
+    gradeReference?: 'initial' | 'current';
+    includesRetej?: boolean;
+    /** Resposta por parcela cuja incidência é `undecided`. Sem ela, o cálculo é recusado. */
+    parcels?: Record<string, boolean>;
+    /** Decisão judicial que retira o AQ da base da SPPREV. */
+    outOfPension?: boolean;
+}
+
+/** Quinquênios completos, por quantidade ou pela data de ingresso. */
+export type StateCivilServiceTimeInput = (
+    | { periods: number }
+    /** AAAA-MM-DD, com os dias que não contam. */
+    | { admissionDate: string; interruptionDays?: number }
+) & { includesQualification?: boolean };
+
+export interface StateCivilHazardInput {
+    degree: StateCivilHazardDegree;
+    /** Exigido quando a tabela do cargo já traz uma parcela em reais: a pessoa recebe as duas. */
+    besidesTableParcel?: boolean;
+}
+
+/** Dados informados pela pessoa. O único valor em reais é o dos décimos, que não têm tabela. */
 export interface StateCivilPayrollInput {
     situation: StateCivilSituation;
     /** `id` em `state_civil_positions`. */
@@ -121,6 +148,13 @@ export interface StateCivilPayrollInput {
     /** Só para titular de cargo efetivo. Quem está só em comissão contribui ao INSS. */
     pension?: StateCivilPensionInput;
     health?: StateCivilHealthInput;
+    qualification?: StateCivilQualificationInput;
+    serviceTime?: StateCivilServiceTimeInput;
+    /** `id` de `gratifications.items`, ou `representacao`. */
+    gratifications?: string[];
+    hazardPay?: StateCivilHazardInput;
+    /** Décimos já incorporados, em reais por mês. */
+    incorporatedAmount?: number;
 }
 
 export interface StateCivilPensionInput {
@@ -152,6 +186,17 @@ export interface StateCivilInputs {
     age?: number | null;
     beneficiaryAges?: (number | null)[];
     aggregateAges?: (number | null)[];
+    qualification?: StateCivilQualificationInput;
+    serviceTime?: {
+        mode: 'periods' | 'admission';
+        periods?: number | null;
+        admissionDate?: string;
+        interruptionDays?: number | null;
+        includesQualification?: boolean;
+    };
+    gratifications?: string[];
+    hazardPay?: StateCivilHazardInput;
+    incorporatedAmount?: number | null;
 }
 
 /** Parcela do mês com a natureza e as bases em que entra, copiadas da configuração. */
@@ -165,6 +210,11 @@ export interface StateCivilParcel {
     /** Percentual e valor sobre o qual ele incide, quando a parcela não é fixa em reais. */
     percent?: number;
     percentBase?: number;
+    /** Parte da base, como o 6 da sexta-parte. */
+    divisor?: number;
+    /** Etapa que gerou a parcela; ausente nas parcelas da tabela do cargo. */
+    origin?: 'gratificacao' | 'incorporada' | 'qualificacao' | 'tempo_servico';
+    /** Vazia quando o valor foi informado pela pessoa. */
     source: string;
 }
 
@@ -205,6 +255,13 @@ export interface StateCivilPayrollMemory {
     /** Deduções legais, na ordem em que foram somadas, e a que valeu no IRRF. */
     incomeTaxDeductions: { previdencia: number; previdenciaComplementar: number; dependentes: number; metodo: 'legal' | 'simplificado' };
     pendencies: StateCivilPendency[];
+    qualification?: {
+        title: StateCivilTitle;
+        percent: number;
+        /** Grau usado na base das parcelas da tabela. */
+        step: string;
+    };
+    serviceTime?: { periods: number; sixthPart: boolean; admissionDate?: string };
     /** Falso enquanto houver pendência que mude o líquido. */
     definitive: boolean;
 }

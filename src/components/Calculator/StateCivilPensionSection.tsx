@@ -1,21 +1,19 @@
 import React from 'react';
 import { stateCivilCompetence, stateCivilInputsOf, stateCivilParcelsOf } from '../../services/agency/adapters/stateCivilStateToParams';
 import { resolveMonth } from '../../services/config/monthlyRule';
-import type { CalculatorState, CourtConfig } from '../../types';
-import type { StateCivilDiscountId, StateCivilInputs, StateCivilPayrollMemory, StateCivilRates } from '../../types/stateCivilPayroll';
+import type { StateCivilDiscountId, StateCivilPayrollMemory, StateCivilRates } from '../../types/stateCivilPayroll';
 import { formatCurrency } from '../../utils/calculations';
 import { formatPercentValue, stateCivilDiscountText } from '../../utils/stateCivilPayslip';
-import { StateCivilAmountList, StateCivilCard, StateCivilPendencyNotes, StateCivilYesNo, stateCivilTextClass } from './StateCivilCard';
+import {
+    parseStateCivilNumber as parseNumber,
+    StateCivilAmountList,
+    StateCivilCard,
+    StateCivilPendencyNotes,
+    StateCivilYesNo,
+    stateCivilTextClass,
+    type StateCivilSectionProps as Props,
+} from './StateCivilCard';
 import { styles } from './styles';
-
-interface Props {
-    courtConfig: CourtConfig;
-    state: CalculatorState;
-    memory?: StateCivilPayrollMemory;
-    onChange: (patch: Partial<StateCivilInputs>) => void;
-}
-
-const parseNumber = (value: string) => value.trim() === '' || !Number.isFinite(Number(value)) ? null : Number(value);
 
 interface DiscountSummaryProps { memory?: StateCivilPayrollMemory; ids: StateCivilDiscountId[]; label: string }
 
