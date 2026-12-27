@@ -183,6 +183,8 @@ const SONDAS = [
         comissao: { ...naComissao('Supervisor de Serviço', 'nomeação'), nivel: 2 }, iamspe },
     { id: 'Z08', titulo: 'AQ de quem só tem comissão, no nível 2', competencia: '2026-09', servidor: { ...soDeComissao, titulo: 'especialização' },
         comissao: { ...naComissao('Supervisor de Serviço'), nivel: 2 }, iamspe },
+    { id: 'Z09', titulo: 'Graduação de quem só tem comissão de Auxiliar Judiciário Encarregado', competencia: '2026-09',
+        servidor: { ...soDeComissao, titulo: 'graduação' }, comissao: naComissao('Auxiliar Judiciário Encarregado'), iamspe },
 ];
 
 const diasDoMes = competencia => new Date(Date.UTC(+competencia.slice(0, 4), +competencia.slice(5), 0)).getUTCDate();

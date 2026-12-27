@@ -36,34 +36,31 @@ DA_COMISSAO = ("Diferença de cargo em comissão", "Diferença de substituição
 DIFERENCA_UNICA = {"substituicao", "retej", "gj_menor", "aq_grau", "gabinete", "decimos", "padrao_maior"}
 
 # ---------------------------------------------------------------------------
-# Causas: (código, resumo, leituras diferentes da partida, ajustes)
+# Causas, da de maior efeito no líquido para a menor (V-21 é de fora da folha): (código, resumo, leituras diferentes da partida, ajustes)
 # ---------------------------------------------------------------------------
 
 CAUSAS = [
-    ("V-01", "Diferença de substituição fora dos quinquênios e da sexta-parte", {}, {"substituicao"}),
-    ("V-02", "Mandados gratuitos remotos, plantão, acumulação e agrupamento", {}, {"diligencias"}),
+    ("V-01", "Sem abono sobre a contribuição do 13º", {"L-09.abono13": "b"}, set()),
+    ("V-02", "Diferença de substituição fora dos quinquênios e da sexta-parte", {}, {"substituicao"}),
     ("V-03", "Antecipação do 13º com a diferença de comissão na base", {}, {"antecipacao"}),
-    ("V-04", "RETEJ do Oficial em comissão descontada da diferença", {}, {"retej"}),
-    ("V-05", "Cargo com GJ de comissão menor: compara o total, não cada parcela", {}, {"gj_menor"}),
-    ("V-06", "Oficial de Justiça anterior à exigência de curso superior sem AQ de graduação", {"L-04.oj": "b"}, set()),
-    ("V-07", "Graduação recusada em cargo sem linha no Anexo VII", {"L-04.semlinha": "b"}, set()),
-    ("V-08", "Representação incorporada sem campo próprio", {}, {"representacao_incorporada"}),
-    ("V-09", "Sem abono sobre a contribuição do 13º", {"L-09.abono13": "b"}, set()),
-    ("V-10", "AQ pelo grau inicial", {"L-01.grau": "b"}, {"aq_grau"}),
-    ("V-11", "RETEJ e adicional da tabela na base do AQ", {"L-01": "a2"}, set()),
-    ("V-12", "Excedente de gabinete não incorporado", {"L-08.gabinete": "b"}, {"gabinete"}),
-    ("V-13", "Décimos somados à diferença inteira da comissão", {}, {"decimos"}),
-    ("V-14", "GDAC, Pesquisador e Estenotipista na base da SPPREV", {}, {"t14"}),
-    ("V-15", "Representação em valor fixo do cadastro", {}, {"representacao"}),
-    ("V-16", "Padrão do efetivo maior que a referência da comissão", {}, {"padrao_maior"}),
-    ("V-17", "Pensão: IAMSPE e SP-PREVCOM não abatem da base líquida", {}, {"pensao"}),
-    ("V-18", "Acréscimo de 50% do auxílio-saúde", {"L-18.saude": "b"}, set()),
-    ("V-19", "Antecipação do 13º de 50% sem proporção", {"L-14.antecipacao_avos": "b"}, set()),
-    ("V-20", "IAMSPE não incide em saúde, creche e verbas em dinheiro", {"L-11": "b"}, {"iamspe_abono"}),
-    ("V-21", "Insalubridade fora da base ampliada da SPPREV", {}, {"insalubridade_ampliada"}),
-    # só as sondas mostram as duas seguintes
-    ("V-22", "Escolaridade errada no cadastro: Auxiliar e Oficial de Gabinete", {}, {"escolaridade"}),
-    ("V-23", "INSS sobre o terço de quem só tem comissão", {}, {"inss_terco"}),
+    ("V-04", "Cargo com GJ de comissão menor: compara o total, não cada parcela", {}, {"gj_menor"}),
+    ("V-05", "RETEJ do Oficial em comissão descontada da diferença", {}, {"retej"}),
+    ("V-06", "Representação incorporada sem campo próprio", {}, {"representacao_incorporada"}),
+    ("V-07", "Acréscimo de 50% do auxílio-saúde", {"L-18.saude": "b"}, set()),
+    ("V-08", "Escolaridade errada no cadastro: Auxiliar e Oficial de Gabinete", {}, {"escolaridade"}),
+    ("V-09", "Oficial de Justiça anterior à exigência de curso superior sem AQ de graduação", {"L-04.oj": "b"}, set()),
+    ("V-10", "Antecipação do 13º de 50% sem proporção", {"L-14.antecipacao_avos": "b"}, set()),
+    ("V-11", "Excedente de gabinete não incorporado", {"L-08.gabinete": "b"}, {"gabinete"}),
+    ("V-12", "Décimos somados à diferença inteira da comissão", {}, {"decimos"}),
+    ("V-13", "GDAC, Pesquisador e Estenotipista na base da SPPREV", {}, {"t14"}),
+    ("V-14", "RETEJ e adicional da tabela na base do AQ", {"L-01": "a2"}, set()),
+    ("V-15", "AQ pelo grau inicial", {"L-01.grau": "b"}, {"aq_grau"}),
+    ("V-16", "Representação em valor fixo do cadastro", {}, {"representacao"}),
+    ("V-17", "Padrão do efetivo maior que a referência da comissão", {}, {"padrao_maior"}),
+    ("V-18", "Pensão: IAMSPE e SP-PREVCOM não abatem da base líquida", {}, {"pensao"}),
+    ("V-19", "IAMSPE não incide em saúde, creche e verbas em dinheiro", {"L-11": "b"}, {"iamspe_abono"}),
+    ("V-20", "Insalubridade fora da base ampliada da SPPREV", {}, {"insalubridade_ampliada"}),
+    ("V-21", "Mandados gratuitos remotos, plantão, acumulação e agrupamento", {}, {"diligencias"}),
 ]
 CODIGOS = [c[0] for c in CAUSAS]
 
@@ -96,8 +93,6 @@ class Imitador(R.Calculo):
             for campo in ("gratuitos_remotos", "grupos_mesmo_endereco", "plantoes", "mandados_em_acumulacao"):
                 d.pop(campo, None)
         super().__init__(tabelas, cenario, dict(leituras))
-        if "inss_terco" in self.H and cenario["servidor"]["vinculo"] == "somente comissão":
-            self.L["L-09.terco_prev"] = "b"
 
     def vencimentos(self):
         itens = super().vencimentos()
@@ -384,7 +379,7 @@ def resumo(c):
     linhas = []
     for codigo, nome, _, _ in CAUSAS:
         casos = [i for i in de if codigo in de[i]]
-        chave = "total: diligências" if codigo == "V-02" else "total: líquido"
+        chave = "total: diligências" if codigo == "V-21" else "total: líquido"
         efeitos = {i: c.efeito(i, codigo, chave) for i in casos}
         maior = max(efeitos, key=lambda i: abs(efeitos[i]), default=None)
         linhas.append((abs(efeitos[maior]) if maior else ZERO, codigo, nome, maior, efeitos))
