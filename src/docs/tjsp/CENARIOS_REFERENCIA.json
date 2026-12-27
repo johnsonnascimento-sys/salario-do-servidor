@@ -1,0 +1,621 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedFor": "tjsp",
+  "baseCommit": "dd3b422",
+  "planReferenceCommit": "cddceeb",
+  "governance": "Casos de verificação. São contas fora do motor, não holerites. Não substituem /admin/normas, *_config nem o AgencyCalculationEngine.",
+  "premissasComuns": {
+    "competencia": "2026-12",
+    "dependentes": 0,
+    "sujeitoAoTetoRgps": true,
+    "aliquotaIamspe": 0.02,
+    "diasPresenciais": 22,
+    "diasTrabalhados": 22,
+    "idade": "29 a 33 anos",
+    "auxilioAlimentacaoDia": 95.0,
+    "auxilioTransporteDia": 18.8,
+    "auxilioSaude": 846.0,
+    "deducaoSimplificadaIr": 607.2,
+    "tabelaIr": "2026, como nas migrations do projeto",
+    "redutor": "Lei 15.270/2025",
+    "arredondamento": "SPPREV e INSS só no total; AQ, quinquênios, sexta-parte e IAMSPE em centavos, meio para cima (T-04).",
+    "padroesComPendencia": "AQ pelo grau A (T-01), RETEJ na base (T-02), SPPREV sobre o AQ permanente (T-03); auxílio-saúde fora do IAMSPE (T-09); auxílios sem IRRF (T-20)."
+  },
+  "cenariosMensais": [
+    {
+      "id": "escrevente_5a",
+      "perfil": "Escrevente 5A",
+      "cargo": "escrevente_tecnico_judiciario",
+      "grau": "A",
+      "aliquotaAq": 0,
+      "pendencias": [],
+      "entradas": {
+        "totalTabela": 6782.54,
+        "adicionalQualificacao": 0.0,
+        "baseSpprevAntesDoTeto": 6782.54
+      },
+      "intermediarios": {
+        "metodoIr": "legal",
+        "baseIr": 5932.69,
+        "redutorLei15270": 75.56
+      },
+      "esperado": {
+        "tributavel": 6782.54,
+        "spprev": 849.85,
+        "irrf": 647.2,
+        "iamspe": 135.65,
+        "auxilios": 3349.6,
+        "liquidoSemAuxilios": 5149.84,
+        "liquido": 8499.44
+      }
+    },
+    {
+      "id": "escrevente_5a_graduacao",
+      "perfil": "Escrevente 5A, graduação",
+      "cargo": "escrevente_tecnico_judiciario",
+      "grau": "A",
+      "aliquotaAq": 0.075,
+      "pendencias": [
+        "T-01",
+        "T-03"
+      ],
+      "entradas": {
+        "totalTabela": 6782.54,
+        "adicionalQualificacao": 508.69,
+        "baseSpprevAntesDoTeto": 7291.23
+      },
+      "intermediarios": {
+        "metodoIr": "legal",
+        "baseIr": 6370.16,
+        "redutorLei15270": 7.83
+      },
+      "esperado": {
+        "tributavel": 7291.23,
+        "spprev": 921.07,
+        "irrf": 835.23,
+        "iamspe": 145.82,
+        "auxilios": 3349.6,
+        "liquidoSemAuxilios": 5389.11,
+        "liquido": 8738.71
+      }
+    },
+    {
+      "id": "escrevente_5a_especializacao",
+      "perfil": "Escrevente 5A, especialização",
+      "cargo": "escrevente_tecnico_judiciario",
+      "grau": "A",
+      "aliquotaAq": 0.1,
+      "pendencias": [
+        "T-01",
+        "T-03"
+      ],
+      "entradas": {
+        "totalTabela": 6782.54,
+        "adicionalQualificacao": 678.25,
+        "baseSpprevAntesDoTeto": 7460.79
+      },
+      "intermediarios": {
+        "metodoIr": "legal",
+        "baseIr": 6515.98,
+        "redutorLei15270": 0.0
+      },
+      "esperado": {
+        "tributavel": 7460.79,
+        "spprev": 944.81,
+        "irrf": 883.16,
+        "iamspe": 149.22,
+        "auxilios": 3349.6,
+        "liquidoSemAuxilios": 5483.6,
+        "liquido": 8833.2
+      }
+    },
+    {
+      "id": "administrador_7a",
+      "perfil": "Administrador 7A",
+      "cargo": "administrador_judiciario",
+      "grau": "A",
+      "aliquotaAq": 0,
+      "pendencias": [],
+      "entradas": {
+        "totalTabela": 9098.67,
+        "adicionalQualificacao": 0.0,
+        "baseSpprevAntesDoTeto": 9098.67
+      },
+      "intermediarios": {
+        "metodoIr": "legal",
+        "baseIr": 8011.79,
+        "redutorLei15270": 0.0
+      },
+      "esperado": {
+        "tributavel": 9098.67,
+        "spprev": 1086.88,
+        "irrf": 1294.51,
+        "iamspe": 181.97,
+        "auxilios": 3349.6,
+        "liquidoSemAuxilios": 6535.31,
+        "liquido": 9884.91
+      }
+    },
+    {
+      "id": "oficial_7a",
+      "perfil": "Oficial de Justiça 7A",
+      "cargo": "oficial_de_justica",
+      "grau": "A",
+      "aliquotaAq": 0,
+      "pendencias": [],
+      "entradas": {
+        "totalTabela": 10276.04,
+        "adicionalQualificacao": 0.0,
+        "baseSpprevAntesDoTeto": 10276.04
+      },
+      "intermediarios": {
+        "metodoIr": "legal",
+        "baseIr": 9189.16,
+        "redutorLei15270": 0.0
+      },
+      "esperado": {
+        "tributavel": 10276.04,
+        "spprev": 1086.88,
+        "irrf": 1618.29,
+        "iamspe": 205.52,
+        "auxilios": 3349.6,
+        "liquidoSemAuxilios": 7365.35,
+        "liquido": 10714.95
+      }
+    },
+    {
+      "id": "oficial_7a_especializacao",
+      "perfil": "Oficial de Justiça 7A, especialização",
+      "cargo": "oficial_de_justica",
+      "grau": "A",
+      "aliquotaAq": 0.1,
+      "pendencias": [
+        "T-02",
+        "T-03"
+      ],
+      "entradas": {
+        "totalTabela": 10276.04,
+        "adicionalQualificacao": 1027.6,
+        "baseSpprevAntesDoTeto": 11303.64
+      },
+      "intermediarios": {
+        "metodoIr": "legal",
+        "baseIr": 10216.76,
+        "redutorLei15270": 0.0
+      },
+      "esperado": {
+        "tributavel": 11303.64,
+        "spprev": 1086.88,
+        "irrf": 1900.88,
+        "iamspe": 226.07,
+        "auxilios": 3349.6,
+        "liquidoSemAuxilios": 8089.81,
+        "liquido": 11439.41
+      }
+    },
+    {
+      "id": "assistente_social_8a",
+      "perfil": "Assistente Social 8A, geral",
+      "cargo": "assistente_social_judiciario",
+      "grau": "A",
+      "aliquotaAq": 0,
+      "pendencias": [],
+      "entradas": {
+        "totalTabela": 10570.65,
+        "adicionalQualificacao": 0.0,
+        "baseSpprevAntesDoTeto": 10570.65
+      },
+      "intermediarios": {
+        "metodoIr": "legal",
+        "baseIr": 9483.77,
+        "redutorLei15270": 0.0
+      },
+      "esperado": {
+        "tributavel": 10570.65,
+        "spprev": 1086.88,
+        "irrf": 1699.31,
+        "iamspe": 211.41,
+        "auxilios": 3349.6,
+        "liquidoSemAuxilios": 7573.05,
+        "liquido": 10922.65
+      }
+    },
+    {
+      "id": "assistente_judiciario_n1",
+      "perfil": "Assistente Judiciário N1, origem Escrevente 5A",
+      "cargo": "assistente_judiciario",
+      "grau": null,
+      "aliquotaAq": 0,
+      "pendencias": [
+        "T-11"
+      ],
+      "entradas": {
+        "totalTabela": 12092.1,
+        "adicionalQualificacao": 0.0,
+        "baseSpprevAntesDoTeto": 6782.54
+      },
+      "intermediarios": {
+        "metodoIr": "legal",
+        "baseIr": 11242.25,
+        "redutorLei15270": 0.0
+      },
+      "esperado": {
+        "tributavel": 12092.1,
+        "spprev": 849.85,
+        "irrf": 2182.89,
+        "iamspe": 241.84,
+        "auxilios": 3349.6,
+        "liquidoSemAuxilios": 8817.52,
+        "liquido": 12167.12
+      }
+    },
+    {
+      "id": "assistente_juridico_n1",
+      "perfil": "Assistente Jurídico N1, origem Escrevente 5A",
+      "cargo": "assistente_juridico",
+      "grau": null,
+      "aliquotaAq": 0,
+      "pendencias": [
+        "T-11"
+      ],
+      "entradas": {
+        "totalTabela": 16793.58,
+        "adicionalQualificacao": 0.0,
+        "baseSpprevAntesDoTeto": 6782.54
+      },
+      "intermediarios": {
+        "metodoIr": "legal",
+        "baseIr": 15943.73,
+        "redutorLei15270": 0.0
+      },
+      "esperado": {
+        "tributavel": 16793.58,
+        "spprev": 849.85,
+        "irrf": 3475.8,
+        "iamspe": 335.87,
+        "auxilios": 3349.6,
+        "liquidoSemAuxilios": 12132.06,
+        "liquido": 15481.66
+      }
+    }
+  ],
+  "adicionais": [
+    {
+      "id": "tutorial_sgp",
+      "descricao": "Tutorial da SGP: AQ de 5% e quatro quinquênios. Alíquota anterior a 2026, passada pela configuração de teste.",
+      "fontes": [
+        "T25"
+      ],
+      "situacaoFonte": "A conferir",
+      "pendencias": [
+        "T-10"
+      ],
+      "entradas": {
+        "permanentes": 6000.0,
+        "naoIncorporados": 1500.0,
+        "aliquotaAq": 0.05,
+        "quinquenios": 4
+      },
+      "esperado": {
+        "aq": 375.0,
+        "quinquenios": 1575.0,
+        "sextaParte": 1575.0,
+        "bruto": 11025.0
+      },
+      "porNatureza": {
+        "permanentes": {
+          "aq": 300.0,
+          "quinquenios": 1260.0,
+          "sextaParte": 1260.0,
+          "total": 8820.0
+        },
+        "naoIncorporados": {
+          "aq": 75.0,
+          "quinquenios": 315.0,
+          "sextaParte": 315.0,
+          "total": 2205.0
+        }
+      }
+    },
+    {
+      "id": "oficial_7r_20_anos",
+      "descricao": "Oficial de Justiça 7R, 20 anos, sem AQ.",
+      "pendencias": [],
+      "entradas": {
+        "totalTabela": 11402.02,
+        "quinquenios": 4
+      },
+      "esperado": {
+        "quinquenios": 2280.4,
+        "sextaParte": 2280.4,
+        "bruto": 15962.82
+      }
+    },
+    {
+      "id": "escrevente_5r_graduacao",
+      "descricao": "AQ do Escrevente 5R com graduação.",
+      "pendencias": [
+        "T-01"
+      ],
+      "esperado": {
+        "aqPeloGrauA": 508.69,
+        "aqPeloGrauR": 556.87
+      }
+    },
+    {
+      "id": "oficial_7a_retej",
+      "descricao": "AQ do Oficial 7A com especialização.",
+      "pendencias": [
+        "T-02"
+      ],
+      "esperado": {
+        "comRetej": 1027.6,
+        "semRetej": 944.48
+      }
+    }
+  ],
+  "previdencia": {
+    "spprev": [
+      {
+        "id": "teto_rgps",
+        "base": 8475.55,
+        "comTetoRgps": true,
+        "esperado": 1086.88
+      },
+      {
+        "id": "fim_faixa_1",
+        "base": 1621.0,
+        "comTetoRgps": true,
+        "esperado": 178.31
+      },
+      {
+        "id": "fim_faixa_2",
+        "base": 4174.58,
+        "comTetoRgps": true,
+        "esperado": 484.74
+      },
+      {
+        "id": "sem_teto_8820",
+        "base": 8820.0,
+        "comTetoRgps": false,
+        "esperado": 1141.99
+      },
+      {
+        "id": "sem_teto_11025",
+        "base": 11025.0,
+        "comTetoRgps": false,
+        "esperado": 1494.79
+      },
+      {
+        "id": "sem_teto_15962_82",
+        "base": 15962.82,
+        "comTetoRgps": false,
+        "esperado": 2284.84
+      },
+      {
+        "id": "sem_teto_oficial_7a",
+        "base": 10276.04,
+        "comTetoRgps": false,
+        "esperado": 1374.95
+      }
+    ],
+    "projecaoFaixa2_2027": {
+      "ufesp": 40.07,
+      "quantidade": 108.6563,
+      "valor": 4353.86,
+      "situacao": "A confirmar na tabela oficial"
+    },
+    "spPrevcomOficial7a": {
+      "base": 10276.04,
+      "aliquota": 0.075,
+      "esperado": 135.04
+    },
+    "inssNoTeto": {
+      "base": 8475.55,
+      "esperado": 988.09
+    }
+  },
+  "limites": [
+    {
+      "id": "escrevente_5a_13_dias",
+      "diasPresenciais": 13,
+      "auxilios": 2325.4,
+      "liquidoEsperado": 7475.24
+    },
+    {
+      "id": "subteto_2026",
+      "percentual": 0.9025,
+      "subsidioStf": 46366.19,
+      "esperado": 41845.49
+    },
+    {
+      "id": "diligencia_com_deslocamento_2026",
+      "ufesp": 38.42,
+      "quantidade": 3,
+      "parcelaOficial": 0.95,
+      "esperado": 109.5
+    },
+    {
+      "id": "diligencia_com_deslocamento_2027",
+      "ufesp": 40.07,
+      "quantidade": 3,
+      "parcelaOficial": 0.95,
+      "esperado": 114.2
+    }
+  ],
+  "bordas": {
+    "spprevSemTeto": [
+      {
+        "base": 1620.99,
+        "esperado": 178.31
+      },
+      {
+        "base": 1621.0,
+        "esperado": 178.31
+      },
+      {
+        "base": 1621.01,
+        "esperado": 178.31
+      },
+      {
+        "base": 4174.57,
+        "esperado": 484.74
+      },
+      {
+        "base": 4174.58,
+        "esperado": 484.74
+      },
+      {
+        "base": 4174.59,
+        "esperado": 484.74
+      },
+      {
+        "base": 8475.54,
+        "esperado": 1086.87
+      },
+      {
+        "base": 8475.55,
+        "esperado": 1086.88
+      },
+      {
+        "base": 8475.56,
+        "esperado": 1086.88
+      }
+    ],
+    "inss": [
+      {
+        "base": 1620.99,
+        "esperado": 121.57
+      },
+      {
+        "base": 1621.0,
+        "esperado": 121.58
+      },
+      {
+        "base": 1621.01,
+        "esperado": 121.58
+      },
+      {
+        "base": 2902.83,
+        "esperado": 236.94
+      },
+      {
+        "base": 2902.84,
+        "esperado": 236.94
+      },
+      {
+        "base": 2902.85,
+        "esperado": 236.94
+      },
+      {
+        "base": 4354.26,
+        "esperado": 411.11
+      },
+      {
+        "base": 4354.27,
+        "esperado": 411.11
+      },
+      {
+        "base": 4354.28,
+        "esperado": 411.11
+      },
+      {
+        "base": 8475.54,
+        "esperado": 988.09
+      },
+      {
+        "base": 8475.55,
+        "esperado": 988.09
+      },
+      {
+        "base": 8475.56,
+        "esperado": 988.09
+      }
+    ],
+    "tabelaIr": [
+      {
+        "base": 2428.79,
+        "esperado": 0.0
+      },
+      {
+        "base": 2428.8,
+        "esperado": 0.0
+      },
+      {
+        "base": 2428.81,
+        "esperado": 0.0
+      },
+      {
+        "base": 2826.64,
+        "esperado": 29.84
+      },
+      {
+        "base": 2826.65,
+        "esperado": 29.84
+      },
+      {
+        "base": 2826.66,
+        "esperado": 29.84
+      },
+      {
+        "base": 3751.04,
+        "esperado": 168.5
+      },
+      {
+        "base": 3751.05,
+        "esperado": 168.5
+      },
+      {
+        "base": 3751.06,
+        "esperado": 168.5
+      },
+      {
+        "base": 4664.67,
+        "esperado": 374.06
+      },
+      {
+        "base": 4664.68,
+        "esperado": 374.06
+      },
+      {
+        "base": 4664.69,
+        "esperado": 374.06
+      }
+    ],
+    "redutorIr": [
+      {
+        "rendimento": 5000.0,
+        "redutorMaximo": 312.89
+      },
+      {
+        "rendimento": 5000.01,
+        "redutorMaximo": 312.89
+      },
+      {
+        "rendimento": 7350.0,
+        "redutorMaximo": 0.0
+      },
+      {
+        "rendimento": 7350.01,
+        "redutorMaximo": 0.0
+      }
+    ],
+    "outras": [
+      "Idade de 18, 19, 58 e 59 anos no auxílio-saúde; 58 e 59 no IAMSPE.",
+      "Véspera e dia do quinquênio e da sexta-parte.",
+      "14 e 15 dias no avo do 13º.",
+      "Valor negativo, vazio e dia maior que o do mês são recusados."
+    ]
+  },
+  "vigencias": [
+    "06/2026 e anteriores não são oferecidos na primeira versão.",
+    "07 a 12/2026 usam a mesma tabela de vencimentos.",
+    "01/2027 só abre com SPPREV, INSS, IRRF e teto cadastrados.",
+    "Duas versões no mesmo mês, versão sem fonte ou vigência partida geram erro."
+  ],
+  "holeritesSalvos": [
+    "Holerite antigo de PJU, MPU, JMU, CJF e PMESP reabre sem mudança.",
+    "Holerite do TJSP guarda entradas, linhas, memória e pendências; reabre igual depois de mudar a configuração.",
+    "Editar um holerite antigo do TJSP recalcula e avisa."
+  ]
+}

@@ -760,8 +760,8 @@ Leia AGENTS.md, PROJECT_RULES.md, src/docs/PLANO_TJSP_2026-12-26.md e src/docs/t
 | Entrega | Estado | PR | Observação |
 | --- | --- | --- | --- |
 | 0 | Concluída | #150 | |
-| 1a | Em revisão | #151 | Fontes e tabelas: 702 e 50 totais sem diferença. Achados em [FONTES_NORMATIVAS.md](tjsp/FONTES_NORMATIVAS.md), seção 5 |
-| 1b | Não iniciada | | Começa depois que a 1a entrar na `main` |
+| 1a | Concluída | #151 | Fontes e tabelas: 702 e 50 totais sem diferença. Achados em [FONTES_NORMATIVAS.md](tjsp/FONTES_NORMATIVAS.md), seção 5 |
+| 1b | Em revisão | | Matriz de 31 rubricas. Antes da fase 6, decidir o AQ sobre GDAC e outras ([PENDENCIAS_HOMOLOGACAO.md](tjsp/PENDENCIAS_HOMOLOGACAO.md), seção 2) |
 | 2a, 2b | Não iniciada | | |
 | 3a, 3b | Não iniciada | | |
 | 4a, 4b | Não iniciada | | |

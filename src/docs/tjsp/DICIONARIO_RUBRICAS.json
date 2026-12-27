@@ -1,0 +1,4746 @@
+{
+ "schemaVersion": "1.0.0",
+ "generatedFor": "tjsp",
+ "baseCommit": "dd3b422",
+ "planReferenceCommit": "cddceeb",
+ "governance": "Documentação de revisão e verificação. Não substitui /admin/normas (public.normative_acts), *_config nem o AgencyCalculationEngine. NC nunca equivale a zero, falso ou isenção.",
+ "fontesRef": "src/docs/tjsp/FONTES_NORMATIVAS.md",
+ "codigosDeFolha": {
+  "fonte": "T25",
+  "situacao": "A conferir"
+ },
+ "rubrics": [
+  {
+   "identificacao": {
+    "id": "PADRAO",
+    "familia": "PADRAO",
+    "codigoOficial": "001.001",
+    "descricao": "Padrão de vencimento",
+    "natureza": "remuneratória",
+    "orgao": "TJSP",
+    "beneficiario": "Servidor ativo do TJSP",
+    "regime": "Estatutário civil do Estado de São Paulo",
+    "fontePagadora": "Tribunal de Justiça de São Paulo"
+   },
+   "periodo": {
+    "vigenciaInicial": "2026-03-01",
+    "vigenciaFinal": null,
+    "efeitosFinanceirosInicio": "2026-03-01",
+    "efeitosFinanceirosFim": null,
+    "competenciaAquisicao": "mensal",
+    "competenciaReferencia": "mês da folha",
+    "competenciaPagamento": "mês da folha"
+   },
+   "calculo": {
+    "fatoGerador": "Investidura no cargo efetivo.",
+    "elegibilidade": "Servidor do quadro do TJSP.",
+    "incompatibilidades": "Nenhuma registrada.",
+    "formula": "Valor da escala por referência e grau (TABELAS_OFICIAIS.json).",
+    "base": "Anexos I e II da LC 1.217/2013.",
+    "dependencias": [],
+    "unidade": "R$/mês",
+    "limites": "Teto remuneratório, quando ativado (fase 9).",
+    "arredondamento": "Valor tabelado."
+   },
+   "incidencias": {
+    "aq": {
+     "status": "afirmativa",
+     "regra": "Vencimento (padrão ou salário-base) do cargo exercido.",
+     "fontes": [
+      "L01",
+      "T20"
+     ],
+     "situacao": "Lida"
+    },
+    "ats": {
+     "status": "afirmativa",
+     "regra": "Vencimento e verbas permanentes formam a base do quinquênio.",
+     "fontes": [
+      "L01",
+      "T21"
+     ],
+     "situacao": "Lida"
+    },
+    "sextaParte": {
+     "status": "afirmativa",
+     "regra": "Vencimento e verbas permanentes formam a base da sexta-parte.",
+     "fontes": [
+      "L01",
+      "T21"
+     ],
+     "situacao": "Lida"
+    },
+    "spprev": {
+     "status": "afirmativa",
+     "regra": "Vencimento e vantagens permanentes formam a base de contribuição.",
+     "fontes": [
+      "L07"
+     ],
+     "situacao": "Lida"
+    },
+    "iamspe": {
+     "status": "afirmativa",
+     "regra": "Entra na retribuição total mensal: toda parcela percebida a qualquer título.",
+     "fontes": [
+      "L10"
+     ],
+     "situacao": "Lida"
+    },
+    "irrf": {
+     "status": "afirmativa",
+     "regra": "Rendimento tributável: a tributação não depende do nome da parcela.",
+     "fontes": [
+      "L18",
+      "L16"
+     ],
+     "situacao": "Lida"
+    },
+    "decimoTerceiro": {
+     "status": "afirmativa",
+     "regra": "Parcela percebida em caráter permanente compõe a remuneração integral (art. 1º, § 1º).",
+     "fontes": [
+      "L11"
+     ],
+     "situacao": "Lida"
+    },
+    "tercoFerias": {
+     "status": "afirmativa",
+     "regra": "Compõe o salário normal das férias, sobre o qual se calcula o terço.",
+     "fontes": [
+      "L17",
+      "T09"
+     ],
+     "situacao": "Lida"
+    },
+    "teto": {
+     "status": "afirmativa",
+     "regra": "Entra no limite: vantagens de qualquer natureza.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "Lida"
+    }
+   },
+   "incorporacao": {
+    "status": "afirmativa",
+    "regra": "Vantagem permanente: integra a remuneração e a base previdenciária.",
+    "fontes": [
+     "L07"
+    ],
+    "situacao": "Lida"
+   },
+   "evidencia": {
+    "ato": "LC 1.217/2013",
+    "dispositivo": "Anexos I e II",
+    "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2013/lei.complementar-1217-12.11.2013.html",
+    "fontes": [
+     "L02",
+     "L01"
+    ],
+    "situacao": "Lida",
+    "classificacaoProjeto": [
+     "N",
+     "C"
+    ],
+    "alcanceDecisaoJudicial": "Não aplicável.",
+    "situacaoCatalogo": "A conferir",
+    "catalogoNormativoIds": [],
+    "entregaAlvo": "Fase 4",
+    "testeAssociado": "A criar na entrega alvo"
+   }
+  },
+  {
+   "identificacao": {
+    "id": "GJ_CARGO_EFETIVO",
+    "familia": "GJ_CARGO_EFETIVO",
+    "codigoOficial": "004.800",
+    "descricao": "Gratificação Judiciária do cargo efetivo",
+    "natureza": "remuneratória",
+    "orgao": "TJSP",
+    "beneficiario": "Servidor ativo do TJSP",
+    "regime": "Estatutário civil do Estado de São Paulo",
+    "fontePagadora": "Tribunal de Justiça de São Paulo"
+   },
+   "periodo": {
+    "vigenciaInicial": "2026-03-01",
+    "vigenciaFinal": null,
+    "efeitosFinanceirosInicio": "2026-03-01",
+    "efeitosFinanceirosFim": null,
+    "competenciaAquisicao": "mensal",
+    "competenciaReferencia": "mês da folha",
+    "competenciaPagamento": "mês da folha"
+   },
+   "calculo": {
+    "fatoGerador": "Exercício do cargo efetivo.",
+    "elegibilidade": "Todos os servidores do quadro (Regulamento, art. 140).",
+    "incompatibilidades": "Nenhuma registrada.",
+    "formula": "Percentual do 1-A (R$ 972,37), truncado no centavo.",
+    "base": "Resolução 1.014/2026, anexo.",
+    "dependencias": [
+     "PADRAO"
+    ],
+    "unidade": "R$/mês",
+    "limites": "Teto remuneratório, quando ativado (fase 9).",
+    "arredondamento": "Truncado no centavo (conferido pelos totais oficiais)."
+   },
+   "incidencias": {
+    "aq": {
+     "status": "afirmativa",
+     "regra": "Os vencimentos equivalentes à base previdenciária incluem a GJ (art. 37-B).",
+     "fontes": [
+      "L01",
+      "T20"
+     ],
+     "situacao": "Lida"
+    },
+    "ats": {
+     "status": "afirmativa",
+     "regra": "Vencimento e verbas permanentes formam a base do quinquênio.",
+     "fontes": [
+      "L01",
+      "T21"
+     ],
+     "situacao": "Lida"
+    },
+    "sextaParte": {
+     "status": "afirmativa",
+     "regra": "Vencimento e verbas permanentes formam a base da sexta-parte.",
+     "fontes": [
+      "L01",
+      "T21"
+     ],
+     "situacao": "Lida"
+    },
+    "spprev": {
+     "status": "afirmativa",
+     "regra": "Vencimento e vantagens permanentes formam a base de contribuição.",
+     "fontes": [
+      "L07"
+     ],
+     "situacao": "Lida"
+    },
+    "iamspe": {
+     "status": "afirmativa",
+     "regra": "Entra na retribuição total mensal: toda parcela percebida a qualquer título.",
+     "fontes": [
+      "L10"
+     ],
+     "situacao": "Lida"
+    },
+    "irrf": {
+     "status": "afirmativa",
+     "regra": "Rendimento tributável: a tributação não depende do nome da parcela.",
+     "fontes": [
+      "L18",
+      "L16"
+     ],
+     "situacao": "Lida"
+    },
+    "decimoTerceiro": {
+     "status": "afirmativa",
+     "regra": "Parcela percebida em caráter permanente compõe a remuneração integral (art. 1º, § 1º).",
+     "fontes": [
+      "L11"
+     ],
+     "situacao": "Lida"
+    },
+    "tercoFerias": {
+     "status": "afirmativa",
+     "regra": "Compõe o salário normal das férias, sobre o qual se calcula o terço.",
+     "fontes": [
+      "L17",
+      "T09"
+     ],
+     "situacao": "Lida"
+    },
+    "teto": {
+     "status": "afirmativa",
+     "regra": "Entra no limite: vantagens de qualquer natureza.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "Lida"
+    }
+   },
+   "incorporacao": {
+    "status": "afirmativa",
+    "regra": "Vantagem permanente: integra a remuneração e a base previdenciária.",
+    "fontes": [
+     "L07"
+    ],
+    "situacao": "Lida"
+   },
+   "evidencia": {
+    "ato": "Resolução TJSP 1.014/2026",
+    "dispositivo": "Anexo",
+    "url": "https://www.tjsp.jus.br/atcapi/dje/v1/caderno/pagina/download/site?idCaderno=10&idEdicao=4424&idVolume=4424&pagina=1",
+    "fontes": [
+     "T03",
+     "L01"
+    ],
+    "situacao": "Lida",
+    "classificacaoProjeto": [
+     "N",
+     "C"
+    ],
+    "alcanceDecisaoJudicial": "Não aplicável.",
+    "situacaoCatalogo": "A conferir",
+    "catalogoNormativoIds": [],
+    "entregaAlvo": "Fase 4",
+    "testeAssociado": "A criar na entrega alvo"
+   }
+  },
+  {
+   "identificacao": {
+    "id": "PARCELA_FIXA_TABELA",
+    "familia": "PARCELA_FIXA_TABELA",
+    "codigoOficial": "NC",
+    "descricao": "Outras parcelas da tabela (parcela fixa)",
+    "natureza": "remuneratória",
+    "orgao": "TJSP",
+    "beneficiario": "Servidor ativo do TJSP",
+    "regime": "Estatutário civil do Estado de São Paulo",
+    "fontePagadora": "Tribunal de Justiça de São Paulo"
+   },
+   "periodo": {
+    "vigenciaInicial": "2026-03-01",
+    "vigenciaFinal": null,
+    "efeitosFinanceirosInicio": "2026-03-01",
+    "efeitosFinanceirosFim": null,
+    "competenciaAquisicao": "mensal",
+    "competenciaReferencia": "mês da folha",
+    "competenciaPagamento": "mês da folha"
+   },
+   "calculo": {
+    "fatoGerador": "Cargo cuja tabela oficial excede padrão, GJ e RETEJ.",
+    "elegibilidade": "Conforme o cargo (TABELAS_OFICIAIS.json).",
+    "incompatibilidades": "Nenhuma registrada.",
+    "formula": "Total oficial menos padrão, GJ e RETEJ. Percentual do 1-A truncado; na área da saúde, R$ 392,81.",
+    "base": "Anexo 03a.",
+    "dependencias": [
+     "PADRAO",
+     "GJ_CARGO_EFETIVO"
+    ],
+    "unidade": "R$/mês",
+    "limites": "Teto remuneratório, quando ativado (fase 9).",
+    "arredondamento": "Truncado no centavo (conferido pelos totais oficiais)."
+   },
+   "incidencias": {
+    "aq": {
+     "status": "NC",
+     "regra": "Nome jurídico, natureza e ato da parcela não confirmados.",
+     "fontes": [
+      "T01"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Nome jurídico, natureza e ato da parcela não confirmados.",
+     "pendencia": "T-08",
+     "padraoAdotado": "afirmativa"
+    },
+    "ats": {
+     "status": "NC",
+     "regra": "Nome jurídico, natureza e ato da parcela não confirmados.",
+     "fontes": [
+      "T01"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Nome jurídico, natureza e ato da parcela não confirmados.",
+     "pendencia": "T-08",
+     "padraoAdotado": "afirmativa"
+    },
+    "sextaParte": {
+     "status": "NC",
+     "regra": "Nome jurídico, natureza e ato da parcela não confirmados.",
+     "fontes": [
+      "T01"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Nome jurídico, natureza e ato da parcela não confirmados.",
+     "pendencia": "T-08",
+     "padraoAdotado": "afirmativa"
+    },
+    "spprev": {
+     "status": "NC",
+     "regra": "Nome jurídico, natureza e ato da parcela não confirmados.",
+     "fontes": [
+      "T01"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Nome jurídico, natureza e ato da parcela não confirmados.",
+     "pendencia": "T-08",
+     "padraoAdotado": "afirmativa"
+    },
+    "iamspe": {
+     "status": "afirmativa",
+     "regra": "Entra na retribuição total mensal: toda parcela percebida a qualquer título.",
+     "fontes": [
+      "L10"
+     ],
+     "situacao": "Lida"
+    },
+    "irrf": {
+     "status": "afirmativa",
+     "regra": "Rendimento tributável: a tributação não depende do nome da parcela.",
+     "fontes": [
+      "L18",
+      "L16"
+     ],
+     "situacao": "Lida"
+    },
+    "decimoTerceiro": {
+     "status": "NC",
+     "regra": "Nome jurídico, natureza e ato da parcela não confirmados.",
+     "fontes": [
+      "T01"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Nome jurídico, natureza e ato da parcela não confirmados.",
+     "pendencia": "T-08",
+     "padraoAdotado": "afirmativa"
+    },
+    "tercoFerias": {
+     "status": "NC",
+     "regra": "Nome jurídico, natureza e ato da parcela não confirmados.",
+     "fontes": [
+      "T01"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Nome jurídico, natureza e ato da parcela não confirmados.",
+     "pendencia": "T-08",
+     "padraoAdotado": "afirmativa"
+    },
+    "teto": {
+     "status": "afirmativa",
+     "regra": "Entra no limite: vantagens de qualquer natureza.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "Lida"
+    }
+   },
+   "incorporacao": {
+    "status": "NC",
+    "regra": "Falta o ato que institui a parcela.",
+    "fontes": [
+     "T01"
+    ],
+    "situacao": "A conferir",
+    "evidenciaFaltante": "Falta o ato que institui a parcela.",
+    "pendencia": "T-08",
+    "padraoAdotado": "afirmativa"
+   },
+   "evidencia": {
+    "ato": "Anexo 03a da Resolução CNJ 102",
+    "dispositivo": "Total publicado",
+    "url": "https://www.tjsp.jus.br/Download/Portal/CanaisComunicacao/Transparencia/ResCNJ102_Default/Anexo03a/rescnj215anexo03a202604.pdf",
+    "fontes": [
+     "T01"
+    ],
+    "situacao": "Lida",
+    "classificacaoProjeto": [
+     "N",
+     "C"
+    ],
+    "alcanceDecisaoJudicial": "Não aplicável.",
+    "situacaoCatalogo": "A conferir",
+    "catalogoNormativoIds": [],
+    "entregaAlvo": "Fase 4",
+    "testeAssociado": "A criar na entrega alvo"
+   }
+  },
+  {
+   "identificacao": {
+    "id": "DIFERENCA_GABINETE",
+    "familia": "DIFERENCA_GABINETE",
+    "codigoOficial": "NC",
+    "descricao": "Diferença de lotação em gabinete",
+    "natureza": "remuneratória",
+    "orgao": "TJSP",
+    "beneficiario": "Servidor ativo do TJSP",
+    "regime": "Estatutário civil do Estado de São Paulo",
+    "fontePagadora": "Tribunal de Justiça de São Paulo"
+   },
+   "periodo": {
+    "vigenciaInicial": "2026-03-01",
+    "vigenciaFinal": null,
+    "efeitosFinanceirosInicio": "2026-03-01",
+    "efeitosFinanceirosFim": null,
+    "competenciaAquisicao": "mensal",
+    "competenciaReferencia": "mês da folha",
+    "competenciaPagamento": "mês da folha"
+   },
+   "calculo": {
+    "fatoGerador": "Lotação em gabinete com tabela própria.",
+    "elegibilidade": "Cargo com tabela de gabinete no Anexo 03a.",
+    "incompatibilidades": "Nenhuma registrada.",
+    "formula": "Total de gabinete menos o total geral do mesmo cargo e grau.",
+    "base": "Anexo 03a.",
+    "dependencias": [
+     "PADRAO",
+     "GJ_CARGO_EFETIVO"
+    ],
+    "unidade": "R$/mês",
+    "limites": "Teto remuneratório, quando ativado (fase 9).",
+    "arredondamento": "A conferir (T-04)."
+   },
+   "incidencias": {
+    "aq": {
+     "status": "NC",
+     "regra": "Falta o ato e o código de folha do excedente de gabinete.",
+     "fontes": [
+      "T01",
+      "T19"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Falta o ato e o código de folha do excedente de gabinete.",
+     "pendencia": "T-08",
+     "padraoAdotado": "afirmativa"
+    },
+    "ats": {
+     "status": "NC",
+     "regra": "Falta o ato e o código de folha do excedente de gabinete.",
+     "fontes": [
+      "T01",
+      "T19"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Falta o ato e o código de folha do excedente de gabinete.",
+     "pendencia": "T-08",
+     "padraoAdotado": "afirmativa"
+    },
+    "sextaParte": {
+     "status": "NC",
+     "regra": "Falta o ato e o código de folha do excedente de gabinete.",
+     "fontes": [
+      "T01",
+      "T19"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Falta o ato e o código de folha do excedente de gabinete.",
+     "pendencia": "T-08",
+     "padraoAdotado": "afirmativa"
+    },
+    "spprev": {
+     "status": "NC",
+     "regra": "Padrão: não incorporado, com opção pela base ampliada. Falta holerite de gabinete.",
+     "fontes": [
+      "L07",
+      "T01"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Padrão: não incorporado, com opção pela base ampliada. Falta holerite de gabinete.",
+     "pendencia": "T-08",
+     "padraoAdotado": "negativa"
+    },
+    "iamspe": {
+     "status": "afirmativa",
+     "regra": "Entra na retribuição total mensal: toda parcela percebida a qualquer título.",
+     "fontes": [
+      "L10"
+     ],
+     "situacao": "Lida"
+    },
+    "irrf": {
+     "status": "afirmativa",
+     "regra": "Rendimento tributável: a tributação não depende do nome da parcela.",
+     "fontes": [
+      "L18",
+      "L16"
+     ],
+     "situacao": "Lida"
+    },
+    "decimoTerceiro": {
+     "status": "NC",
+     "regra": "Falta o ato e o código de folha do excedente de gabinete.",
+     "fontes": [
+      "T01",
+      "T19"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Falta o ato e o código de folha do excedente de gabinete.",
+     "pendencia": "T-08",
+     "padraoAdotado": "afirmativa"
+    },
+    "tercoFerias": {
+     "status": "NC",
+     "regra": "Falta o ato e o código de folha do excedente de gabinete.",
+     "fontes": [
+      "T01",
+      "T19"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Falta o ato e o código de folha do excedente de gabinete.",
+     "pendencia": "T-08",
+     "padraoAdotado": "afirmativa"
+    },
+    "teto": {
+     "status": "afirmativa",
+     "regra": "Entra no limite: vantagens de qualquer natureza.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "Lida"
+    }
+   },
+   "incorporacao": {
+    "status": "NC",
+    "regra": "Natureza do excedente não confirmada.",
+    "fontes": [
+     "T01"
+    ],
+    "situacao": "A conferir",
+    "evidenciaFaltante": "Natureza do excedente não confirmada.",
+    "pendencia": "T-08",
+    "padraoAdotado": "negativa"
+   },
+   "evidencia": {
+    "ato": "Anexo 03a da Resolução CNJ 102",
+    "dispositivo": "Totais geral e de gabinete",
+    "url": "https://www.tjsp.jus.br/Download/Portal/CanaisComunicacao/Transparencia/ResCNJ102_Default/Anexo03a/rescnj215anexo03a202604.pdf",
+    "fontes": [
+     "T01"
+    ],
+    "situacao": "Lida",
+    "classificacaoProjeto": [
+     "N",
+     "C"
+    ],
+    "alcanceDecisaoJudicial": "Não aplicável.",
+    "situacaoCatalogo": "A conferir",
+    "catalogoNormativoIds": [],
+    "entregaAlvo": "Fase 4",
+    "testeAssociado": "A criar na entrega alvo"
+   }
+  },
+  {
+   "identificacao": {
+    "id": "RETEJ",
+    "familia": "RETEJ",
+    "codigoOficial": "004.856",
+    "descricao": "Regime Especial de Trabalho Externo Judicial",
+    "natureza": "remuneratória",
+    "orgao": "TJSP",
+    "beneficiario": "Servidor ativo do TJSP",
+    "regime": "Estatutário civil do Estado de São Paulo",
+    "fontePagadora": "Tribunal de Justiça de São Paulo"
+   },
+   "periodo": {
+    "vigenciaInicial": "2018-09-18",
+    "vigenciaFinal": null,
+    "efeitosFinanceirosInicio": "2018-09-18",
+    "efeitosFinanceirosFim": null,
+    "competenciaAquisicao": "mensal",
+    "competenciaReferencia": "mês da folha",
+    "competenciaPagamento": "mês da folha"
+   },
+   "calculo": {
+    "fatoGerador": "Cargo de Oficial de Justiça.",
+    "elegibilidade": "Oficial de Justiça.",
+    "incompatibilidades": "Nenhuma registrada.",
+    "formula": "31,74% do padrão, arredondado no centavo. Já integra o total publicado.",
+    "base": "Padrão.",
+    "dependencias": [
+     "PADRAO"
+    ],
+    "unidade": "R$/mês",
+    "limites": "Teto remuneratório, quando ativado (fase 9).",
+    "arredondamento": "Arredondado no centavo (conferido pelos totais oficiais)."
+   },
+   "incidencias": {
+    "aq": {
+     "status": "NC",
+     "regra": "O art. 37, § 3º, favorece incluir; falta holerite de Oficial com AQ.",
+     "fontes": [
+      "L01"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "O art. 37, § 3º, favorece incluir; falta holerite de Oficial com AQ.",
+     "pendencia": "T-02",
+     "padraoAdotado": "afirmativa"
+    },
+    "ats": {
+     "status": "afirmativa",
+     "regra": "Quinquênio incide sobre a RETEJ (art. 37, § 2º).",
+     "fontes": [
+      "L01",
+      "L03"
+     ],
+     "situacao": "Lida"
+    },
+    "sextaParte": {
+     "status": "afirmativa",
+     "regra": "Sexta-parte incide sobre a RETEJ (art. 37, § 2º).",
+     "fontes": [
+      "L01",
+      "L03"
+     ],
+     "situacao": "Lida"
+    },
+    "spprev": {
+     "status": "afirmativa",
+     "regra": "Vencimento e vantagens permanentes formam a base de contribuição.",
+     "fontes": [
+      "L07"
+     ],
+     "situacao": "Lida"
+    },
+    "iamspe": {
+     "status": "afirmativa",
+     "regra": "Entra na retribuição total mensal: toda parcela percebida a qualquer título.",
+     "fontes": [
+      "L10"
+     ],
+     "situacao": "Lida"
+    },
+    "irrf": {
+     "status": "afirmativa",
+     "regra": "Rendimento tributável: a tributação não depende do nome da parcela.",
+     "fontes": [
+      "L18",
+      "L16"
+     ],
+     "situacao": "Lida"
+    },
+    "decimoTerceiro": {
+     "status": "afirmativa",
+     "regra": "Parcela percebida em caráter permanente compõe a remuneração integral (art. 1º, § 1º).",
+     "fontes": [
+      "L11"
+     ],
+     "situacao": "Lida"
+    },
+    "tercoFerias": {
+     "status": "afirmativa",
+     "regra": "Compõe o salário normal das férias, sobre o qual se calcula o terço.",
+     "fontes": [
+      "L17",
+      "T09"
+     ],
+     "situacao": "Lida"
+    },
+    "teto": {
+     "status": "afirmativa",
+     "regra": "Entra no limite: vantagens de qualquer natureza.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "Lida"
+    }
+   },
+   "incorporacao": {
+    "status": "afirmativa",
+    "regra": "Vantagem permanente: integra a remuneração e a base previdenciária.",
+    "fontes": [
+     "L07"
+    ],
+    "situacao": "Lida"
+   },
+   "evidencia": {
+    "ato": "LC 1.111/2010 e LC 1.273/2015",
+    "dispositivo": "Art. 37",
+    "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2010/compilacao-lei.complementar-1111-25.05.2010.html",
+    "fontes": [
+     "L01",
+     "L03"
+    ],
+    "situacao": "Lida",
+    "classificacaoProjeto": [
+     "N",
+     "C"
+    ],
+    "alcanceDecisaoJudicial": "Não aplicável.",
+    "situacaoCatalogo": "A conferir",
+    "catalogoNormativoIds": [],
+    "entregaAlvo": "Fase 4",
+    "testeAssociado": "A criar na entrega alvo"
+   }
+  },
+  {
+   "identificacao": {
+    "id": "DECIMOS_INCORPORADOS",
+    "familia": "DECIMOS_INCORPORADOS",
+    "codigoOficial": "003.xxx",
+    "descricao": "Décimos de cargo incorporados (valor informado)",
+    "natureza": "remuneratória",
+    "orgao": "TJSP",
+    "beneficiario": "Servidor ativo do TJSP",
+    "regime": "Estatutário civil do Estado de São Paulo",
+    "fontePagadora": "Tribunal de Justiça de São Paulo"
+   },
+   "periodo": {
+    "vigenciaInicial": "2025-07-01",
+    "vigenciaFinal": null,
+    "efeitosFinanceirosInicio": "2025-07-01",
+    "efeitosFinanceirosFim": null,
+    "competenciaAquisicao": "mensal",
+    "competenciaReferencia": "mês da folha",
+    "competenciaPagamento": "mês da folha"
+   },
+   "calculo": {
+    "fatoGerador": "Décimos já publicados.",
+    "elegibilidade": "Quem incorporou antes da EC 103/2019.",
+    "incompatibilidades": "Nenhuma registrada.",
+    "formula": "Valor informado pelo servidor.",
+    "base": "Publicação de incorporação.",
+    "dependencias": [],
+    "unidade": "R$/mês",
+    "limites": "Teto remuneratório, quando ativado (fase 9).",
+    "arredondamento": "A conferir (T-04)."
+   },
+   "incidencias": {
+    "aq": {
+     "status": "afirmativa",
+     "regra": "Tema 40: os décimos constitucionais incorporados compõem a base.",
+     "fontes": [
+      "L01",
+      "T20"
+     ],
+     "situacao": "Lida"
+    },
+    "ats": {
+     "status": "afirmativa",
+     "regra": "Vencimento e verbas permanentes formam a base do quinquênio.",
+     "fontes": [
+      "L01",
+      "T21"
+     ],
+     "situacao": "Lida"
+    },
+    "sextaParte": {
+     "status": "afirmativa",
+     "regra": "Vencimento e verbas permanentes formam a base da sexta-parte.",
+     "fontes": [
+      "L01",
+      "T21"
+     ],
+     "situacao": "Lida"
+    },
+    "spprev": {
+     "status": "afirmativa",
+     "regra": "Vencimento e vantagens permanentes formam a base de contribuição.",
+     "fontes": [
+      "L07"
+     ],
+     "situacao": "Lida"
+    },
+    "iamspe": {
+     "status": "afirmativa",
+     "regra": "Entra na retribuição total mensal: toda parcela percebida a qualquer título.",
+     "fontes": [
+      "L10"
+     ],
+     "situacao": "Lida"
+    },
+    "irrf": {
+     "status": "afirmativa",
+     "regra": "Rendimento tributável: a tributação não depende do nome da parcela.",
+     "fontes": [
+      "L18",
+      "L16"
+     ],
+     "situacao": "Lida"
+    },
+    "decimoTerceiro": {
+     "status": "afirmativa",
+     "regra": "Gratificação incorporada compõe a remuneração integral (art. 1º, § 1º, item 4).",
+     "fontes": [
+      "L11"
+     ],
+     "situacao": "Lida"
+    },
+    "tercoFerias": {
+     "status": "afirmativa",
+     "regra": "Compõe o salário normal das férias, sobre o qual se calcula o terço.",
+     "fontes": [
+      "L17",
+      "T09"
+     ],
+     "situacao": "Lida"
+    },
+    "teto": {
+     "status": "afirmativa",
+     "regra": "Entra no limite: vantagens de qualquer natureza.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "Lida"
+    }
+   },
+   "incorporacao": {
+    "status": "afirmativa",
+    "regra": "Vantagem permanente: integra a remuneração e a base previdenciária.",
+    "fontes": [
+     "L07"
+    ],
+    "situacao": "Lida"
+   },
+   "evidencia": {
+    "ato": "IRDR Tema 40",
+    "dispositivo": "Tese firmada",
+    "url": "https://www.tjsp.jus.br/NugepNac/Irdr/DetalheTema?codigoNoticia=63350&pagina=1",
+    "fontes": [
+     "T20",
+     "L07"
+    ],
+    "situacao": "Lida",
+    "classificacaoProjeto": [
+     "N",
+     "C"
+    ],
+    "alcanceDecisaoJudicial": "Tema 40: fixa a base do AQ.",
+    "situacaoCatalogo": "A conferir",
+    "catalogoNormativoIds": [],
+    "entregaAlvo": "Fase 6",
+    "testeAssociado": "A criar na entrega alvo"
+   }
+  },
+  {
+   "identificacao": {
+    "id": "DIFERENCA_CARGO_COMISSAO",
+    "familia": "DIFERENCA_CARGO_COMISSAO",
+    "codigoOficial": "004.900 / 011.xxx",
+    "descricao": "Diferença de cargo em comissão",
+    "natureza": "remuneratória",
+    "orgao": "TJSP",
+    "beneficiario": "Servidor ativo do TJSP",
+    "regime": "Estatutário civil do Estado de São Paulo",
+    "fontePagadora": "Tribunal de Justiça de São Paulo"
+   },
+   "periodo": {
+    "vigenciaInicial": "2026-03-01",
+    "vigenciaFinal": null,
+    "efeitosFinanceirosInicio": "2026-03-01",
+    "efeitosFinanceirosFim": null,
+    "competenciaAquisicao": "mensal",
+    "competenciaReferencia": "mês da folha",
+    "competenciaPagamento": "mês da folha"
+   },
+   "calculo": {
+    "fatoGerador": "Nomeação para cargo em comissão com origem efetiva.",
+    "elegibilidade": "Servidor efetivo nomeado, com opção pelo cargo efetivo (art. 6º).",
+    "incompatibilidades": "Nenhuma registrada.",
+    "formula": "Total da classe menos o total do cargo efetivo, quando positivo.",
+    "base": "Anexo 03b e Anexo 03a.",
+    "dependencias": [
+     "PADRAO",
+     "GJ_CARGO_EFETIVO"
+    ],
+    "unidade": "R$/mês",
+    "limites": "Teto remuneratório, quando ativado (fase 9).",
+    "arredondamento": "A conferir (T-04)."
+   },
+   "incidencias": {
+    "aq": {
+     "status": "NC",
+     "regra": "Falta holerite de comissionado com origem efetiva.",
+     "fontes": [
+      "T25"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Falta holerite de comissionado com origem efetiva.",
+     "pendencia": "T-11",
+     "padraoAdotado": "afirmativa"
+    },
+    "ats": {
+     "status": "NC",
+     "regra": "Falta holerite de comissionado com origem efetiva.",
+     "fontes": [
+      "T25"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Falta holerite de comissionado com origem efetiva.",
+     "pendencia": "T-11",
+     "padraoAdotado": "afirmativa"
+    },
+    "sextaParte": {
+     "status": "NC",
+     "regra": "Falta holerite de comissionado com origem efetiva.",
+     "fontes": [
+      "T25"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Falta holerite de comissionado com origem efetiva.",
+     "pendencia": "T-11",
+     "padraoAdotado": "afirmativa"
+    },
+    "spprev": {
+     "status": "condicional",
+     "regra": "Parcela de cargo em comissão fora da base padrão; entra com a opção pela base ampliada.",
+     "fontes": [
+      "L07",
+      "T16"
+     ],
+     "situacao": "Lida",
+     "dadoDecisorio": "Opção pela base de contribuição (Comunicado SGP 87/2025).",
+     "resultadoPorHipotese": {
+      "sem_opcao": "Não integra a base da SPPREV.",
+      "com_opcao": "Integra a base, respeitado o teto aplicável."
+     },
+     "ausenciaDado": "Aplicar a base padrão (sem a opção) e mostrar a premissa."
+    },
+    "iamspe": {
+     "status": "afirmativa",
+     "regra": "Entra na retribuição total mensal: toda parcela percebida a qualquer título.",
+     "fontes": [
+      "L10"
+     ],
+     "situacao": "Lida"
+    },
+    "irrf": {
+     "status": "afirmativa",
+     "regra": "Rendimento tributável: a tributação não depende do nome da parcela.",
+     "fontes": [
+      "L18",
+      "L16"
+     ],
+     "situacao": "Lida"
+    },
+    "decimoTerceiro": {
+     "status": "NC",
+     "regra": "Falta holerite de comissionado com origem efetiva.",
+     "fontes": [
+      "T25"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Falta holerite de comissionado com origem efetiva.",
+     "pendencia": "T-11",
+     "padraoAdotado": "afirmativa"
+    },
+    "tercoFerias": {
+     "status": "NC",
+     "regra": "Falta holerite de comissionado com origem efetiva.",
+     "fontes": [
+      "T25"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Falta holerite de comissionado com origem efetiva.",
+     "pendencia": "T-11",
+     "padraoAdotado": "afirmativa"
+    },
+    "teto": {
+     "status": "afirmativa",
+     "regra": "Entra no limite: vantagens de qualquer natureza.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "Lida"
+    }
+   },
+   "incorporacao": {
+    "status": "negativa",
+    "regra": "Parcela de cargo em comissão é opcional na base e não se incorpora.",
+    "fontes": [
+     "L07"
+    ],
+    "situacao": "Lida"
+   },
+   "evidencia": {
+    "ato": "LC 1.111/2010",
+    "dispositivo": "Art. 6º",
+    "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2010/compilacao-lei.complementar-1111-25.05.2010.html",
+    "fontes": [
+     "L01",
+     "T02"
+    ],
+    "situacao": "Lida",
+    "classificacaoProjeto": [
+     "N",
+     "C"
+    ],
+    "alcanceDecisaoJudicial": "Não aplicável.",
+    "situacaoCatalogo": "A conferir",
+    "catalogoNormativoIds": [],
+    "entregaAlvo": "Fase 6",
+    "testeAssociado": "A criar na entrega alvo"
+   }
+  },
+  {
+   "identificacao": {
+    "id": "GDAC",
+    "familia": "GDAC",
+    "codigoOficial": "004.925",
+    "descricao": "Gratificação pelo Desempenho de Atividades Cartorárias",
+    "natureza": "remuneratória",
+    "orgao": "TJSP",
+    "beneficiario": "Servidor ativo do TJSP",
+    "regime": "Estatutário civil do Estado de São Paulo",
+    "fontePagadora": "Tribunal de Justiça de São Paulo"
+   },
+   "periodo": {
+    "vigenciaInicial": "2026-03-01",
+    "vigenciaFinal": null,
+    "efeitosFinanceirosInicio": "2026-03-01",
+    "efeitosFinanceirosFim": null,
+    "competenciaAquisicao": "mensal",
+    "competenciaReferencia": "mês da folha",
+    "competenciaPagamento": "mês da folha"
+   },
+   "calculo": {
+    "fatoGerador": "Designação ou lotação prevista no ato.",
+    "elegibilidade": "Agentes Administrativo, Operacional e de Serviços em unidade judicial.",
+    "incompatibilidades": "Nenhuma registrada.",
+    "formula": "121,0% do 1-A (R$ 972,37).",
+    "base": "Padrão 1-A.",
+    "dependencias": [],
+    "unidade": "R$/mês",
+    "limites": "Teto remuneratório, quando ativado (fase 9).",
+    "arredondamento": "A conferir (T-04)."
+   },
+   "incidencias": {
+    "aq": {
+     "status": "NC",
+     "regra": "O plano não fixa padrão e nenhum ato lido trata o AQ sobre esta gratificação.",
+     "fontes": [
+      "T20",
+      "L01"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "O plano não fixa padrão e nenhum ato lido trata o AQ sobre esta gratificação.",
+     "pendencia": "T-14",
+     "padraoAdotado": null
+    },
+    "ats": {
+     "status": "afirmativa",
+     "regra": "Quinquênio e sexta-parte incidem (LC 1.217, art. 11, § 2º).",
+     "fontes": [
+      "L02"
+     ],
+     "situacao": "Lida"
+    },
+    "sextaParte": {
+     "status": "afirmativa",
+     "regra": "Quinquênio e sexta-parte incidem (LC 1.217, art. 11, § 2º).",
+     "fontes": [
+      "L02"
+     ],
+     "situacao": "Lida"
+    },
+    "spprev": {
+     "status": "NC",
+     "regra": "Natureza permanente ou não depende da concessão; falta holerite.",
+     "fontes": [
+      "L07"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Natureza permanente ou não depende da concessão; falta holerite.",
+     "pendencia": "T-14",
+     "padraoAdotado": "afirmativa"
+    },
+    "iamspe": {
+     "status": "afirmativa",
+     "regra": "Entra na retribuição total mensal: toda parcela percebida a qualquer título.",
+     "fontes": [
+      "L10"
+     ],
+     "situacao": "Lida"
+    },
+    "irrf": {
+     "status": "afirmativa",
+     "regra": "Rendimento tributável: a tributação não depende do nome da parcela.",
+     "fontes": [
+      "L18",
+      "L16"
+     ],
+     "situacao": "Lida"
+    },
+    "decimoTerceiro": {
+     "status": "NC",
+     "regra": "Falta demonstrativo de 13º e de férias.",
+     "fontes": [
+      "L11"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Falta demonstrativo de 13º e de férias.",
+     "pendencia": "T-14",
+     "padraoAdotado": "afirmativa"
+    },
+    "tercoFerias": {
+     "status": "NC",
+     "regra": "Falta demonstrativo de 13º e de férias.",
+     "fontes": [
+      "L11"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Falta demonstrativo de 13º e de férias.",
+     "pendencia": "T-14",
+     "padraoAdotado": "afirmativa"
+    },
+    "teto": {
+     "status": "afirmativa",
+     "regra": "Entra no limite: vantagens de qualquer natureza.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "Lida"
+    }
+   },
+   "incorporacao": {
+    "status": "NC",
+    "regra": "Regra de incorporação não confirmada.",
+    "fontes": [
+     "L07"
+    ],
+    "situacao": "A conferir",
+    "evidenciaFaltante": "Regra de incorporação não confirmada.",
+    "pendencia": "T-14",
+    "padraoAdotado": "negativa"
+   },
+   "evidencia": {
+    "ato": "Resolução TJSP 1.014/2026",
+    "dispositivo": "Art. 2º e LC 1.217, art. 11",
+    "url": "https://www.tjsp.jus.br/atcapi/dje/v1/caderno/pagina/download/site?idCaderno=10&idEdicao=4424&idVolume=4424&pagina=1",
+    "fontes": [
+     "T03",
+     "L02"
+    ],
+    "situacao": "Lida",
+    "classificacaoProjeto": [
+     "N",
+     "C"
+    ],
+    "alcanceDecisaoJudicial": "Não aplicável.",
+    "situacaoCatalogo": "A conferir",
+    "catalogoNormativoIds": [],
+    "entregaAlvo": "Fase 6",
+    "testeAssociado": "A criar na entrega alvo"
+   }
+  },
+  {
+   "identificacao": {
+    "id": "PESQUISADOR",
+    "familia": "PESQUISADOR",
+    "codigoOficial": "004.920",
+    "descricao": "Gratificação de Pesquisador",
+    "natureza": "remuneratória",
+    "orgao": "TJSP",
+    "beneficiario": "Servidor ativo do TJSP",
+    "regime": "Estatutário civil do Estado de São Paulo",
+    "fontePagadora": "Tribunal de Justiça de São Paulo"
+   },
+   "periodo": {
+    "vigenciaInicial": "2026-03-01",
+    "vigenciaFinal": null,
+    "efeitosFinanceirosInicio": "2026-03-01",
+    "efeitosFinanceirosFim": null,
+    "competenciaAquisicao": "mensal",
+    "competenciaReferencia": "mês da folha",
+    "competenciaPagamento": "mês da folha"
+   },
+   "calculo": {
+    "fatoGerador": "Designação ou lotação prevista no ato.",
+    "elegibilidade": "Designado para atividade de pesquisa.",
+    "incompatibilidades": "Nenhuma registrada.",
+    "formula": "123,4% do 1-A (R$ 972,37).",
+    "base": "Padrão 1-A.",
+    "dependencias": [],
+    "unidade": "R$/mês",
+    "limites": "Teto remuneratório, quando ativado (fase 9).",
+    "arredondamento": "A conferir (T-04)."
+   },
+   "incidencias": {
+    "aq": {
+     "status": "NC",
+     "regra": "O plano não fixa padrão e nenhum ato lido trata o AQ sobre esta gratificação.",
+     "fontes": [
+      "T20",
+      "L01"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "O plano não fixa padrão e nenhum ato lido trata o AQ sobre esta gratificação.",
+     "pendencia": "T-14",
+     "padraoAdotado": null
+    },
+    "ats": {
+     "status": "afirmativa",
+     "regra": "Quinquênio e sexta-parte incidem (LC 1.111, art. 36, § 3º).",
+     "fontes": [
+      "L01"
+     ],
+     "situacao": "Lida"
+    },
+    "sextaParte": {
+     "status": "afirmativa",
+     "regra": "Quinquênio e sexta-parte incidem (LC 1.111, art. 36, § 3º).",
+     "fontes": [
+      "L01"
+     ],
+     "situacao": "Lida"
+    },
+    "spprev": {
+     "status": "NC",
+     "regra": "Natureza permanente ou não depende da concessão; falta holerite.",
+     "fontes": [
+      "L07"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Natureza permanente ou não depende da concessão; falta holerite.",
+     "pendencia": "T-14",
+     "padraoAdotado": "afirmativa"
+    },
+    "iamspe": {
+     "status": "afirmativa",
+     "regra": "Entra na retribuição total mensal: toda parcela percebida a qualquer título.",
+     "fontes": [
+      "L10"
+     ],
+     "situacao": "Lida"
+    },
+    "irrf": {
+     "status": "afirmativa",
+     "regra": "Rendimento tributável: a tributação não depende do nome da parcela.",
+     "fontes": [
+      "L18",
+      "L16"
+     ],
+     "situacao": "Lida"
+    },
+    "decimoTerceiro": {
+     "status": "NC",
+     "regra": "Falta demonstrativo de 13º e de férias.",
+     "fontes": [
+      "L11"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Falta demonstrativo de 13º e de férias.",
+     "pendencia": "T-14",
+     "padraoAdotado": "afirmativa"
+    },
+    "tercoFerias": {
+     "status": "NC",
+     "regra": "Falta demonstrativo de 13º e de férias.",
+     "fontes": [
+      "L11"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Falta demonstrativo de 13º e de férias.",
+     "pendencia": "T-14",
+     "padraoAdotado": "afirmativa"
+    },
+    "teto": {
+     "status": "afirmativa",
+     "regra": "Entra no limite: vantagens de qualquer natureza.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "Lida"
+    }
+   },
+   "incorporacao": {
+    "status": "NC",
+    "regra": "Regra de incorporação não confirmada.",
+    "fontes": [
+     "L07"
+    ],
+    "situacao": "A conferir",
+    "evidenciaFaltante": "Regra de incorporação não confirmada.",
+    "pendencia": "T-14",
+    "padraoAdotado": "negativa"
+   },
+   "evidencia": {
+    "ato": "Resolução TJSP 1.014/2026",
+    "dispositivo": "Art. 2º e LC 1.111, art. 36",
+    "url": "https://www.tjsp.jus.br/atcapi/dje/v1/caderno/pagina/download/site?idCaderno=10&idEdicao=4424&idVolume=4424&pagina=1",
+    "fontes": [
+     "T03",
+     "L01"
+    ],
+    "situacao": "Lida",
+    "classificacaoProjeto": [
+     "N",
+     "C"
+    ],
+    "alcanceDecisaoJudicial": "Não aplicável.",
+    "situacaoCatalogo": "A conferir",
+    "catalogoNormativoIds": [],
+    "entregaAlvo": "Fase 6",
+    "testeAssociado": "A criar na entrega alvo"
+   }
+  },
+  {
+   "identificacao": {
+    "id": "ESTENOTIPISTA",
+    "familia": "ESTENOTIPISTA",
+    "codigoOficial": "004.918",
+    "descricao": "Gratificação de Estenotipista",
+    "natureza": "remuneratória",
+    "orgao": "TJSP",
+    "beneficiario": "Servidor ativo do TJSP",
+    "regime": "Estatutário civil do Estado de São Paulo",
+    "fontePagadora": "Tribunal de Justiça de São Paulo"
+   },
+   "periodo": {
+    "vigenciaInicial": "2026-03-01",
+    "vigenciaFinal": null,
+    "efeitosFinanceirosInicio": "2026-03-01",
+    "efeitosFinanceirosFim": null,
+    "competenciaAquisicao": "mensal",
+    "competenciaReferencia": "mês da folha",
+    "competenciaPagamento": "mês da folha"
+   },
+   "calculo": {
+    "fatoGerador": "Designação ou lotação prevista no ato.",
+    "elegibilidade": "Designado para estenotipia.",
+    "incompatibilidades": "Nenhuma registrada.",
+    "formula": "259,1% do 1-A (R$ 972,37).",
+    "base": "Padrão 1-A.",
+    "dependencias": [],
+    "unidade": "R$/mês",
+    "limites": "Teto remuneratório, quando ativado (fase 9).",
+    "arredondamento": "A conferir (T-04)."
+   },
+   "incidencias": {
+    "aq": {
+     "status": "NC",
+     "regra": "O plano não fixa padrão e nenhum ato lido trata o AQ sobre esta gratificação.",
+     "fontes": [
+      "T20",
+      "L01"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "O plano não fixa padrão e nenhum ato lido trata o AQ sobre esta gratificação.",
+     "pendencia": "T-14",
+     "padraoAdotado": null
+    },
+    "ats": {
+     "status": "afirmativa",
+     "regra": "Quinquênio e sexta-parte incidem (LC 1.111, art. 36, § 3º).",
+     "fontes": [
+      "L01"
+     ],
+     "situacao": "Lida"
+    },
+    "sextaParte": {
+     "status": "afirmativa",
+     "regra": "Quinquênio e sexta-parte incidem (LC 1.111, art. 36, § 3º).",
+     "fontes": [
+      "L01"
+     ],
+     "situacao": "Lida"
+    },
+    "spprev": {
+     "status": "NC",
+     "regra": "Natureza permanente ou não depende da concessão; falta holerite.",
+     "fontes": [
+      "L07"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Natureza permanente ou não depende da concessão; falta holerite.",
+     "pendencia": "T-14",
+     "padraoAdotado": "afirmativa"
+    },
+    "iamspe": {
+     "status": "afirmativa",
+     "regra": "Entra na retribuição total mensal: toda parcela percebida a qualquer título.",
+     "fontes": [
+      "L10"
+     ],
+     "situacao": "Lida"
+    },
+    "irrf": {
+     "status": "afirmativa",
+     "regra": "Rendimento tributável: a tributação não depende do nome da parcela.",
+     "fontes": [
+      "L18",
+      "L16"
+     ],
+     "situacao": "Lida"
+    },
+    "decimoTerceiro": {
+     "status": "NC",
+     "regra": "Falta demonstrativo de 13º e de férias.",
+     "fontes": [
+      "L11"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Falta demonstrativo de 13º e de férias.",
+     "pendencia": "T-14",
+     "padraoAdotado": "afirmativa"
+    },
+    "tercoFerias": {
+     "status": "NC",
+     "regra": "Falta demonstrativo de 13º e de férias.",
+     "fontes": [
+      "L11"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Falta demonstrativo de 13º e de férias.",
+     "pendencia": "T-14",
+     "padraoAdotado": "afirmativa"
+    },
+    "teto": {
+     "status": "afirmativa",
+     "regra": "Entra no limite: vantagens de qualquer natureza.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "Lida"
+    }
+   },
+   "incorporacao": {
+    "status": "NC",
+    "regra": "Regra de incorporação não confirmada.",
+    "fontes": [
+     "L07"
+    ],
+    "situacao": "A conferir",
+    "evidenciaFaltante": "Regra de incorporação não confirmada.",
+    "pendencia": "T-14",
+    "padraoAdotado": "negativa"
+   },
+   "evidencia": {
+    "ato": "Resolução TJSP 1.014/2026",
+    "dispositivo": "Art. 2º e LC 1.111, art. 36",
+    "url": "https://www.tjsp.jus.br/atcapi/dje/v1/caderno/pagina/download/site?idCaderno=10&idEdicao=4424&idVolume=4424&pagina=1",
+    "fontes": [
+     "T03",
+     "L01"
+    ],
+    "situacao": "Lida",
+    "classificacaoProjeto": [
+     "N",
+     "C"
+    ],
+    "alcanceDecisaoJudicial": "Não aplicável.",
+    "situacaoCatalogo": "A conferir",
+    "catalogoNormativoIds": [],
+    "entregaAlvo": "Fase 6",
+    "testeAssociado": "A criar na entrega alvo"
+   }
+  },
+  {
+   "identificacao": {
+    "id": "REPRESENTACAO_GABINETE",
+    "familia": "REPRESENTACAO_GABINETE",
+    "codigoOficial": "005.840",
+    "descricao": "Gratificação de representação (gabinete e eproc)",
+    "natureza": "remuneratória",
+    "orgao": "TJSP",
+    "beneficiario": "Servidor ativo do TJSP",
+    "regime": "Estatutário civil do Estado de São Paulo",
+    "fontePagadora": "Tribunal de Justiça de São Paulo"
+   },
+   "periodo": {
+    "vigenciaInicial": "2025-05-09",
+    "vigenciaFinal": null,
+    "efeitosFinanceirosInicio": "2025-05-09",
+    "efeitosFinanceirosFim": null,
+    "competenciaAquisicao": "mensal",
+    "competenciaReferencia": "mês da folha",
+    "competenciaPagamento": "mês da folha"
+   },
+   "calculo": {
+    "fatoGerador": "Designação para equipe de gabinete ou automatizações do eproc.",
+    "elegibilidade": "Escrevente Técnico Judiciário designado.",
+    "incompatibilidades": "Vedada com serviço extraordinário e trabalho noturno (Regulamento, art. 139).",
+    "formula": "100% do 1-A (R$ 972,37). O percentual vem do Relatório de Gestão, sem o ato que o fixou.",
+    "base": "Padrão 1-A.",
+    "dependencias": [],
+    "unidade": "R$/mês",
+    "limites": "Teto remuneratório, quando ativado (fase 9).",
+    "arredondamento": "A conferir (T-04)."
+   },
+   "incidencias": {
+    "aq": {
+     "status": "NC",
+     "regra": "O plano não fixa padrão e nenhum ato lido trata o AQ sobre a representação.",
+     "fontes": [
+      "T20"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "O plano não fixa padrão e nenhum ato lido trata o AQ sobre a representação.",
+     "pendencia": "T-14",
+     "padraoAdotado": null
+    },
+    "ats": {
+     "status": "NC",
+     "regra": "Representação não entra no padrão adotado; falta holerite.",
+     "fontes": [
+      "T21"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Representação não entra no padrão adotado; falta holerite.",
+     "pendencia": "T-14",
+     "padraoAdotado": "negativa"
+    },
+    "sextaParte": {
+     "status": "NC",
+     "regra": "Representação não entra no padrão adotado; falta holerite.",
+     "fontes": [
+      "T21"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Representação não entra no padrão adotado; falta holerite.",
+     "pendencia": "T-14",
+     "padraoAdotado": "negativa"
+    },
+    "spprev": {
+     "status": "condicional",
+     "regra": "Gratificação não incorporada fora da base padrão; entra com a opção pela base ampliada.",
+     "fontes": [
+      "L07",
+      "T16"
+     ],
+     "situacao": "Lida",
+     "dadoDecisorio": "Opção pela base de contribuição (Comunicado SGP 87/2025).",
+     "resultadoPorHipotese": {
+      "sem_opcao": "Não integra a base da SPPREV.",
+      "com_opcao": "Integra a base, respeitado o teto aplicável."
+     },
+     "ausenciaDado": "Aplicar a base padrão (sem a opção) e mostrar a premissa."
+    },
+    "iamspe": {
+     "status": "afirmativa",
+     "regra": "Entra na retribuição total mensal: toda parcela percebida a qualquer título.",
+     "fontes": [
+      "L10"
+     ],
+     "situacao": "Lida"
+    },
+    "irrf": {
+     "status": "afirmativa",
+     "regra": "Rendimento tributável: a tributação não depende do nome da parcela.",
+     "fontes": [
+      "L18",
+      "L16"
+     ],
+     "situacao": "Lida"
+    },
+    "decimoTerceiro": {
+     "status": "afirmativa",
+     "regra": "Entra por 1/12 da média do ano (art. 1º, § 2º, item 3).",
+     "fontes": [
+      "L11"
+     ],
+     "situacao": "Lida",
+     "forma": "1/12"
+    },
+    "tercoFerias": {
+     "status": "NC",
+     "regra": "Falta demonstrativo de férias.",
+     "fontes": [
+      "T09"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Falta demonstrativo de férias.",
+     "pendencia": "T-13",
+     "padraoAdotado": "afirmativa"
+    },
+    "teto": {
+     "status": "afirmativa",
+     "regra": "Entra no limite: vantagens de qualquer natureza.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "Lida"
+    }
+   },
+   "incorporacao": {
+    "status": "negativa",
+    "regra": "Não incorporada: depende de designação e pode cessar.",
+    "fontes": [
+     "L07"
+    ],
+    "situacao": "Lida"
+   },
+   "evidencia": {
+    "ato": "Portarias TJSP 10.579 e 10.592/2025",
+    "dispositivo": "Percentual a definir pela Presidência",
+    "url": "https://www.tjsp.jus.br/download/Portal/RelatorioDeGestao/2025/anexo_sgp-folha_de_pagamento_e_aux%C3%ADlios.pdf?d=638987348001616723",
+    "fontes": [
+     "T19",
+     "T12",
+     "T14"
+    ],
+    "situacao": "Lida",
+    "classificacaoProjeto": [
+     "N",
+     "C"
+    ],
+    "alcanceDecisaoJudicial": "Não aplicável.",
+    "situacaoCatalogo": "A conferir",
+    "catalogoNormativoIds": [],
+    "entregaAlvo": "Fase 6",
+    "testeAssociado": "A criar na entrega alvo"
+   }
+  },
+  {
+   "identificacao": {
+    "id": "AQ_PERMANENTE",
+    "familia": "AQ_PERMANENTE",
+    "codigoOficial": "009.825",
+    "descricao": "AQ sobre parcelas permanentes",
+    "natureza": "remuneratória",
+    "orgao": "TJSP",
+    "beneficiario": "Servidor ativo do TJSP",
+    "regime": "Estatutário civil do Estado de São Paulo",
+    "fontePagadora": "Tribunal de Justiça de São Paulo"
+   },
+   "periodo": {
+    "vigenciaInicial": "2026-05-06",
+    "vigenciaFinal": null,
+    "efeitosFinanceirosInicio": "2026-05-06",
+    "efeitosFinanceirosFim": null,
+    "competenciaAquisicao": "mensal",
+    "competenciaReferencia": "mês da folha",
+    "competenciaPagamento": "mês da folha"
+   },
+   "calculo": {
+    "fatoGerador": "Título de graduação ou pós-graduação acima da escolaridade do cargo.",
+    "elegibilidade": "Servidor com título protocolado (art. 37-A).",
+    "incompatibilidades": "Nenhuma registrada.",
+    "formula": "7,5% (graduação), 10% (especialização), 15% (mestrado) ou 20% (doutorado); só o maior.",
+    "base": "Vencimento e décimos do cargo exercido (Tema 40).",
+    "dependencias": [
+     "PADRAO",
+     "GJ_CARGO_EFETIVO"
+    ],
+    "unidade": "R$/mês",
+    "limites": "Sem acumulação de títulos.",
+    "arredondamento": "A conferir (T-04)."
+   },
+   "incidencias": {
+    "aq": {
+     "status": "negativa",
+     "regra": "O AQ não incide sobre si mesmo (art. 37-A, § 4º).",
+     "fontes": [
+      "L01"
+     ],
+     "situacao": "Lida"
+    },
+    "ats": {
+     "status": "NC",
+     "regra": "A lei veda vantagem sobre o AQ (art. 37-A, § 4º); a inclusão vem do Comunicado 94/2024, lido só em cópia.",
+     "fontes": [
+      "T24",
+      "L01"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "A lei veda vantagem sobre o AQ (art. 37-A, § 4º); a inclusão vem do Comunicado 94/2024, lido só em cópia.",
+     "pendencia": "T-10",
+     "padraoAdotado": "afirmativa"
+    },
+    "sextaParte": {
+     "status": "NC",
+     "regra": "Mesma base do quinquênio: falta o Comunicado 94/2024 na origem.",
+     "fontes": [
+      "T24",
+      "L01"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Mesma base do quinquênio: falta o Comunicado 94/2024 na origem.",
+     "pendencia": "T-10",
+     "padraoAdotado": "afirmativa"
+    },
+    "spprev": {
+     "status": "NC",
+     "regra": "Padrão adotado: incide. O art. 37-A, § 4º (não se incorpora) com a LC 1.012, art. 8º, § 1º, item 8, pesa contra; falta a resposta do TJSP ou holerite.",
+     "fontes": [
+      "L01",
+      "L07",
+      "T16"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Padrão adotado: incide. O art. 37-A, § 4º (não se incorpora) com a LC 1.012, art. 8º, § 1º, item 8, pesa contra; falta a resposta do TJSP ou holerite.",
+     "pendencia": "T-03",
+     "padraoAdotado": "afirmativa"
+    },
+    "iamspe": {
+     "status": "afirmativa",
+     "regra": "Entra na retribuição total mensal: toda parcela percebida a qualquer título.",
+     "fontes": [
+      "L10"
+     ],
+     "situacao": "Lida"
+    },
+    "irrf": {
+     "status": "afirmativa",
+     "regra": "Rendimento tributável: a tributação não depende do nome da parcela.",
+     "fontes": [
+      "L18",
+      "L16"
+     ],
+     "situacao": "Lida"
+    },
+    "decimoTerceiro": {
+     "status": "NC",
+     "regra": "Falta demonstrativo de 13º.",
+     "fontes": [
+      "L11"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Falta demonstrativo de 13º.",
+     "pendencia": "T-13",
+     "padraoAdotado": "afirmativa"
+    },
+    "tercoFerias": {
+     "status": "NC",
+     "regra": "Falta demonstrativo de férias.",
+     "fontes": [
+      "T09"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Falta demonstrativo de férias.",
+     "pendencia": "T-13",
+     "padraoAdotado": "afirmativa"
+    },
+    "teto": {
+     "status": "afirmativa",
+     "regra": "Entra no limite: vantagens de qualquer natureza.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "Lida"
+    }
+   },
+   "incorporacao": {
+    "status": "negativa",
+    "regra": "Não se incorpora para nenhum efeito (art. 37-A, § 4º).",
+    "fontes": [
+     "L01"
+    ],
+    "situacao": "Lida"
+   },
+   "evidencia": {
+    "ato": "LC 1.111/2010, com a LC 1.441/2026",
+    "dispositivo": "Arts. 37-A e 37-B",
+    "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2026/lei.complementar-1441-05.05.2026.html",
+    "fontes": [
+     "L04",
+     "L01",
+     "T25"
+    ],
+    "situacao": "Lida",
+    "classificacaoProjeto": [
+     "N",
+     "C"
+    ],
+    "alcanceDecisaoJudicial": "Tema 40: base do AQ.",
+    "situacaoCatalogo": "A conferir",
+    "catalogoNormativoIds": [],
+    "entregaAlvo": "Fase 6",
+    "testeAssociado": "A criar na entrega alvo"
+   }
+  },
+  {
+   "identificacao": {
+    "id": "AQ_NAO_INCORPORADO",
+    "familia": "AQ_NAO_INCORPORADO",
+    "codigoOficial": "009.826",
+    "descricao": "AQ sobre parcelas não incorporadas",
+    "natureza": "remuneratória",
+    "orgao": "TJSP",
+    "beneficiario": "Servidor ativo do TJSP",
+    "regime": "Estatutário civil do Estado de São Paulo",
+    "fontePagadora": "Tribunal de Justiça de São Paulo"
+   },
+   "periodo": {
+    "vigenciaInicial": "2026-05-06",
+    "vigenciaFinal": null,
+    "efeitosFinanceirosInicio": "2026-05-06",
+    "efeitosFinanceirosFim": null,
+    "competenciaAquisicao": "mensal",
+    "competenciaReferencia": "mês da folha",
+    "competenciaPagamento": "mês da folha"
+   },
+   "calculo": {
+    "fatoGerador": "Título de graduação ou pós-graduação acima da escolaridade do cargo.",
+    "elegibilidade": "Servidor com título protocolado (art. 37-A).",
+    "incompatibilidades": "Nenhuma registrada.",
+    "formula": "7,5% (graduação), 10% (especialização), 15% (mestrado) ou 20% (doutorado); só o maior.",
+    "base": "Parcelas não incorporadas.",
+    "dependencias": [
+     "PADRAO",
+     "GJ_CARGO_EFETIVO"
+    ],
+    "unidade": "R$/mês",
+    "limites": "Sem acumulação de títulos.",
+    "arredondamento": "A conferir (T-04)."
+   },
+   "incidencias": {
+    "aq": {
+     "status": "negativa",
+     "regra": "O AQ não incide sobre si mesmo (art. 37-A, § 4º).",
+     "fontes": [
+      "L01"
+     ],
+     "situacao": "Lida"
+    },
+    "ats": {
+     "status": "NC",
+     "regra": "A lei veda vantagem sobre o AQ (art. 37-A, § 4º); a inclusão vem do Comunicado 94/2024, lido só em cópia.",
+     "fontes": [
+      "T24",
+      "L01"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "A lei veda vantagem sobre o AQ (art. 37-A, § 4º); a inclusão vem do Comunicado 94/2024, lido só em cópia.",
+     "pendencia": "T-10",
+     "padraoAdotado": "afirmativa"
+    },
+    "sextaParte": {
+     "status": "NC",
+     "regra": "Mesma base do quinquênio: falta o Comunicado 94/2024 na origem.",
+     "fontes": [
+      "T24",
+      "L01"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Mesma base do quinquênio: falta o Comunicado 94/2024 na origem.",
+     "pendencia": "T-10",
+     "padraoAdotado": "afirmativa"
+    },
+    "spprev": {
+     "status": "NC",
+     "regra": "Padrão: fora da base, com a opção pela base ampliada. Falta ato ou holerite.",
+     "fontes": [
+      "L07",
+      "T16"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Padrão: fora da base, com a opção pela base ampliada. Falta ato ou holerite.",
+     "pendencia": "T-03",
+     "padraoAdotado": "negativa"
+    },
+    "iamspe": {
+     "status": "afirmativa",
+     "regra": "Entra na retribuição total mensal: toda parcela percebida a qualquer título.",
+     "fontes": [
+      "L10"
+     ],
+     "situacao": "Lida"
+    },
+    "irrf": {
+     "status": "afirmativa",
+     "regra": "Rendimento tributável: a tributação não depende do nome da parcela.",
+     "fontes": [
+      "L18",
+      "L16"
+     ],
+     "situacao": "Lida"
+    },
+    "decimoTerceiro": {
+     "status": "NC",
+     "regra": "Falta demonstrativo de 13º.",
+     "fontes": [
+      "L11"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Falta demonstrativo de 13º.",
+     "pendencia": "T-13",
+     "padraoAdotado": "afirmativa"
+    },
+    "tercoFerias": {
+     "status": "NC",
+     "regra": "Falta demonstrativo de férias.",
+     "fontes": [
+      "T09"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Falta demonstrativo de férias.",
+     "pendencia": "T-13",
+     "padraoAdotado": "afirmativa"
+    },
+    "teto": {
+     "status": "afirmativa",
+     "regra": "Entra no limite: vantagens de qualquer natureza.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "Lida"
+    }
+   },
+   "incorporacao": {
+    "status": "negativa",
+    "regra": "Não se incorpora para nenhum efeito (art. 37-A, § 4º).",
+    "fontes": [
+     "L01"
+    ],
+    "situacao": "Lida"
+   },
+   "evidencia": {
+    "ato": "LC 1.111/2010, com a LC 1.441/2026",
+    "dispositivo": "Arts. 37-A e 37-B",
+    "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2026/lei.complementar-1441-05.05.2026.html",
+    "fontes": [
+     "L04",
+     "L01",
+     "T25"
+    ],
+    "situacao": "Lida",
+    "classificacaoProjeto": [
+     "N",
+     "C"
+    ],
+    "alcanceDecisaoJudicial": "Não aplicável.",
+    "situacaoCatalogo": "A conferir",
+    "catalogoNormativoIds": [],
+    "entregaAlvo": "Fase 6",
+    "testeAssociado": "A criar na entrega alvo"
+   }
+  },
+  {
+   "identificacao": {
+    "id": "AQ_JUDICIAL_INCORPORADO",
+    "familia": "AQ_JUDICIAL_INCORPORADO",
+    "codigoOficial": "009.827",
+    "descricao": "AQ por decisão judicial sobre parcelas incorporadas",
+    "natureza": "remuneratória",
+    "orgao": "TJSP",
+    "beneficiario": "Servidor ativo do TJSP",
+    "regime": "Estatutário civil do Estado de São Paulo",
+    "fontePagadora": "Tribunal de Justiça de São Paulo"
+   },
+   "periodo": {
+    "vigenciaInicial": "2026-05-06",
+    "vigenciaFinal": null,
+    "efeitosFinanceirosInicio": "2026-05-06",
+    "efeitosFinanceirosFim": null,
+    "competenciaAquisicao": "mensal",
+    "competenciaReferencia": "mês da folha",
+    "competenciaPagamento": "mês da folha"
+   },
+   "calculo": {
+    "fatoGerador": "Título de graduação ou pós-graduação acima da escolaridade do cargo.",
+    "elegibilidade": "Servidor com título protocolado (art. 37-A).",
+    "incompatibilidades": "Nenhuma registrada.",
+    "formula": "7,5% (graduação), 10% (especialização), 15% (mestrado) ou 20% (doutorado); só o maior.",
+    "base": "Conforme o título judicial.",
+    "dependencias": [
+     "PADRAO",
+     "GJ_CARGO_EFETIVO"
+    ],
+    "unidade": "R$/mês",
+    "limites": "Sem acumulação de títulos.",
+    "arredondamento": "A conferir (T-04)."
+   },
+   "incidencias": {
+    "aq": {
+     "status": "negativa",
+     "regra": "O AQ não incide sobre si mesmo (art. 37-A, § 4º).",
+     "fontes": [
+      "L01"
+     ],
+     "situacao": "Lida"
+    },
+    "ats": {
+     "status": "NC",
+     "regra": "A lei veda vantagem sobre o AQ (art. 37-A, § 4º); a inclusão vem do Comunicado 94/2024, lido só em cópia.",
+     "fontes": [
+      "T24",
+      "L01"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "A lei veda vantagem sobre o AQ (art. 37-A, § 4º); a inclusão vem do Comunicado 94/2024, lido só em cópia.",
+     "pendencia": "T-10",
+     "padraoAdotado": "afirmativa"
+    },
+    "sextaParte": {
+     "status": "NC",
+     "regra": "Mesma base do quinquênio: falta o Comunicado 94/2024 na origem.",
+     "fontes": [
+      "T24",
+      "L01"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Mesma base do quinquênio: falta o Comunicado 94/2024 na origem.",
+     "pendencia": "T-10",
+     "padraoAdotado": "afirmativa"
+    },
+    "spprev": {
+     "status": "NC",
+     "regra": "Padrão adotado: incide. O art. 37-A, § 4º (não se incorpora) com a LC 1.012, art. 8º, § 1º, item 8, pesa contra; falta a resposta do TJSP ou holerite.",
+     "fontes": [
+      "L07",
+      "T16"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Padrão adotado: incide. O art. 37-A, § 4º (não se incorpora) com a LC 1.012, art. 8º, § 1º, item 8, pesa contra; falta a resposta do TJSP ou holerite.",
+     "pendencia": "T-03",
+     "padraoAdotado": "afirmativa"
+    },
+    "iamspe": {
+     "status": "afirmativa",
+     "regra": "Entra na retribuição total mensal: toda parcela percebida a qualquer título.",
+     "fontes": [
+      "L10"
+     ],
+     "situacao": "Lida"
+    },
+    "irrf": {
+     "status": "afirmativa",
+     "regra": "Rendimento tributável: a tributação não depende do nome da parcela.",
+     "fontes": [
+      "L18",
+      "L16"
+     ],
+     "situacao": "Lida"
+    },
+    "decimoTerceiro": {
+     "status": "NC",
+     "regra": "Falta demonstrativo de 13º.",
+     "fontes": [
+      "L11"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Falta demonstrativo de 13º.",
+     "pendencia": "T-13",
+     "padraoAdotado": "afirmativa"
+    },
+    "tercoFerias": {
+     "status": "NC",
+     "regra": "Falta demonstrativo de férias.",
+     "fontes": [
+      "T09"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Falta demonstrativo de férias.",
+     "pendencia": "T-13",
+     "padraoAdotado": "afirmativa"
+    },
+    "teto": {
+     "status": "afirmativa",
+     "regra": "Entra no limite: vantagens de qualquer natureza.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "Lida"
+    }
+   },
+   "incorporacao": {
+    "status": "negativa",
+    "regra": "Não se incorpora para nenhum efeito (art. 37-A, § 4º).",
+    "fontes": [
+     "L01"
+    ],
+    "situacao": "Lida"
+   },
+   "evidencia": {
+    "ato": "LC 1.111/2010, com a LC 1.441/2026",
+    "dispositivo": "Arts. 37-A e 37-B",
+    "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2026/lei.complementar-1441-05.05.2026.html",
+    "fontes": [
+     "L04",
+     "L01",
+     "T25"
+    ],
+    "situacao": "Lida",
+    "classificacaoProjeto": [
+     "N",
+     "C"
+    ],
+    "alcanceDecisaoJudicial": "Vale a decisão individual do servidor.",
+    "situacaoCatalogo": "A conferir",
+    "catalogoNormativoIds": [],
+    "entregaAlvo": "Fase 6",
+    "testeAssociado": "A criar na entrega alvo"
+   }
+  },
+  {
+   "identificacao": {
+    "id": "AQ_JUDICIAL_NAO_INCORPORADO",
+    "familia": "AQ_JUDICIAL_NAO_INCORPORADO",
+    "codigoOficial": "009.828",
+    "descricao": "AQ por decisão judicial sobre parcelas não incorporadas",
+    "natureza": "remuneratória",
+    "orgao": "TJSP",
+    "beneficiario": "Servidor ativo do TJSP",
+    "regime": "Estatutário civil do Estado de São Paulo",
+    "fontePagadora": "Tribunal de Justiça de São Paulo"
+   },
+   "periodo": {
+    "vigenciaInicial": "2026-05-06",
+    "vigenciaFinal": null,
+    "efeitosFinanceirosInicio": "2026-05-06",
+    "efeitosFinanceirosFim": null,
+    "competenciaAquisicao": "mensal",
+    "competenciaReferencia": "mês da folha",
+    "competenciaPagamento": "mês da folha"
+   },
+   "calculo": {
+    "fatoGerador": "Título de graduação ou pós-graduação acima da escolaridade do cargo.",
+    "elegibilidade": "Servidor com título protocolado (art. 37-A).",
+    "incompatibilidades": "Nenhuma registrada.",
+    "formula": "7,5% (graduação), 10% (especialização), 15% (mestrado) ou 20% (doutorado); só o maior.",
+    "base": "Conforme o título judicial.",
+    "dependencias": [
+     "PADRAO",
+     "GJ_CARGO_EFETIVO"
+    ],
+    "unidade": "R$/mês",
+    "limites": "Sem acumulação de títulos.",
+    "arredondamento": "A conferir (T-04)."
+   },
+   "incidencias": {
+    "aq": {
+     "status": "negativa",
+     "regra": "O AQ não incide sobre si mesmo (art. 37-A, § 4º).",
+     "fontes": [
+      "L01"
+     ],
+     "situacao": "Lida"
+    },
+    "ats": {
+     "status": "NC",
+     "regra": "A lei veda vantagem sobre o AQ (art. 37-A, § 4º); a inclusão vem do Comunicado 94/2024, lido só em cópia.",
+     "fontes": [
+      "T24",
+      "L01"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "A lei veda vantagem sobre o AQ (art. 37-A, § 4º); a inclusão vem do Comunicado 94/2024, lido só em cópia.",
+     "pendencia": "T-10",
+     "padraoAdotado": "afirmativa"
+    },
+    "sextaParte": {
+     "status": "NC",
+     "regra": "Mesma base do quinquênio: falta o Comunicado 94/2024 na origem.",
+     "fontes": [
+      "T24",
+      "L01"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Mesma base do quinquênio: falta o Comunicado 94/2024 na origem.",
+     "pendencia": "T-10",
+     "padraoAdotado": "afirmativa"
+    },
+    "spprev": {
+     "status": "NC",
+     "regra": "Padrão: fora da base, com a opção pela base ampliada. Falta ato ou holerite.",
+     "fontes": [
+      "L07",
+      "T16"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Padrão: fora da base, com a opção pela base ampliada. Falta ato ou holerite.",
+     "pendencia": "T-03",
+     "padraoAdotado": "negativa"
+    },
+    "iamspe": {
+     "status": "afirmativa",
+     "regra": "Entra na retribuição total mensal: toda parcela percebida a qualquer título.",
+     "fontes": [
+      "L10"
+     ],
+     "situacao": "Lida"
+    },
+    "irrf": {
+     "status": "afirmativa",
+     "regra": "Rendimento tributável: a tributação não depende do nome da parcela.",
+     "fontes": [
+      "L18",
+      "L16"
+     ],
+     "situacao": "Lida"
+    },
+    "decimoTerceiro": {
+     "status": "NC",
+     "regra": "Falta demonstrativo de 13º.",
+     "fontes": [
+      "L11"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Falta demonstrativo de 13º.",
+     "pendencia": "T-13",
+     "padraoAdotado": "afirmativa"
+    },
+    "tercoFerias": {
+     "status": "NC",
+     "regra": "Falta demonstrativo de férias.",
+     "fontes": [
+      "T09"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Falta demonstrativo de férias.",
+     "pendencia": "T-13",
+     "padraoAdotado": "afirmativa"
+    },
+    "teto": {
+     "status": "afirmativa",
+     "regra": "Entra no limite: vantagens de qualquer natureza.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "Lida"
+    }
+   },
+   "incorporacao": {
+    "status": "negativa",
+    "regra": "Não se incorpora para nenhum efeito (art. 37-A, § 4º).",
+    "fontes": [
+     "L01"
+    ],
+    "situacao": "Lida"
+   },
+   "evidencia": {
+    "ato": "LC 1.111/2010, com a LC 1.441/2026",
+    "dispositivo": "Arts. 37-A e 37-B",
+    "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2026/lei.complementar-1441-05.05.2026.html",
+    "fontes": [
+     "L04",
+     "L01",
+     "T25"
+    ],
+    "situacao": "Lida",
+    "classificacaoProjeto": [
+     "N",
+     "C"
+    ],
+    "alcanceDecisaoJudicial": "Vale a decisão individual do servidor.",
+    "situacaoCatalogo": "A conferir",
+    "catalogoNormativoIds": [],
+    "entregaAlvo": "Fase 6",
+    "testeAssociado": "A criar na entrega alvo"
+   }
+  },
+  {
+   "identificacao": {
+    "id": "ATS_PERMANENTE",
+    "familia": "ATS_PERMANENTE",
+    "codigoOficial": "009.823",
+    "descricao": "Quinquênios sobre verbas permanentes",
+    "natureza": "remuneratória",
+    "orgao": "TJSP",
+    "beneficiario": "Servidor ativo do TJSP",
+    "regime": "Estatutário civil do Estado de São Paulo",
+    "fontePagadora": "Tribunal de Justiça de São Paulo"
+   },
+   "periodo": {
+    "vigenciaInicial": "2025-07-01",
+    "vigenciaFinal": null,
+    "efeitosFinanceirosInicio": "2025-07-01",
+    "efeitosFinanceirosFim": null,
+    "competenciaAquisicao": "mensal",
+    "competenciaReferencia": "mês da folha",
+    "competenciaPagamento": "mês da folha"
+   },
+   "calculo": {
+    "fatoGerador": "Tempo de serviço computável.",
+    "elegibilidade": "Servidor com o tempo exigido (LC 1.111, art. 7º).",
+    "incompatibilidades": "Nenhuma registrada.",
+    "formula": "5% por quinquênio sobre a base.",
+    "base": "Parcelas permanentes e incorporadas, com o AQ (T-10).",
+    "dependencias": [],
+    "unidade": "R$/mês",
+    "limites": "Teto remuneratório, quando ativado (fase 9).",
+    "arredondamento": "A conferir (T-04)."
+   },
+   "incidencias": {
+    "aq": {
+     "status": "negativa",
+     "regra": "Fora do vencimento e dos décimos, que formam a base do AQ.",
+     "fontes": [
+      "T20"
+     ],
+     "situacao": "Lida"
+    },
+    "ats": {
+     "status": "negativa",
+     "regra": "O quinquênio não incide sobre si nem sobre a sexta-parte.",
+     "fontes": [
+      "L01"
+     ],
+     "situacao": "Lida"
+    },
+    "sextaParte": {
+     "status": "afirmativa",
+     "regra": "O quinquênio permanente compõe a base da sexta-parte.",
+     "fontes": [
+      "L01",
+      "T21"
+     ],
+     "situacao": "Lida"
+    },
+    "spprev": {
+     "status": "afirmativa",
+     "regra": "Vencimento e vantagens permanentes formam a base de contribuição.",
+     "fontes": [
+      "L07"
+     ],
+     "situacao": "Lida"
+    },
+    "iamspe": {
+     "status": "afirmativa",
+     "regra": "Entra na retribuição total mensal: toda parcela percebida a qualquer título.",
+     "fontes": [
+      "L10"
+     ],
+     "situacao": "Lida"
+    },
+    "irrf": {
+     "status": "afirmativa",
+     "regra": "Rendimento tributável: a tributação não depende do nome da parcela.",
+     "fontes": [
+      "L18",
+      "L16"
+     ],
+     "situacao": "Lida"
+    },
+    "decimoTerceiro": {
+     "status": "afirmativa",
+     "regra": "Parcela percebida em caráter permanente compõe a remuneração integral (art. 1º, § 1º).",
+     "fontes": [
+      "L11"
+     ],
+     "situacao": "Lida"
+    },
+    "tercoFerias": {
+     "status": "afirmativa",
+     "regra": "Compõe o salário normal das férias, sobre o qual se calcula o terço.",
+     "fontes": [
+      "L17",
+      "T09"
+     ],
+     "situacao": "Lida"
+    },
+    "teto": {
+     "status": "afirmativa",
+     "regra": "Entra no limite: vantagens de qualquer natureza.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "Lida"
+    }
+   },
+   "incorporacao": {
+    "status": "afirmativa",
+    "regra": "Vantagem permanente: integra a remuneração e a base previdenciária.",
+    "fontes": [
+     "L07"
+    ],
+    "situacao": "Lida"
+   },
+   "evidencia": {
+    "ato": "LC 1.111/2010",
+    "dispositivo": "Art. 7º",
+    "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2010/compilacao-lei.complementar-1111-25.05.2010.html",
+    "fontes": [
+     "L01",
+     "T21",
+     "T25"
+    ],
+    "situacao": "Lida",
+    "classificacaoProjeto": [
+     "N",
+     "C"
+    ],
+    "alcanceDecisaoJudicial": "PUIL 052: verbas permanentes.",
+    "situacaoCatalogo": "A conferir",
+    "catalogoNormativoIds": [],
+    "entregaAlvo": "Fase 6",
+    "testeAssociado": "A criar na entrega alvo"
+   }
+  },
+  {
+   "identificacao": {
+    "id": "ATS_NAO_INCORPORADO",
+    "familia": "ATS_NAO_INCORPORADO",
+    "codigoOficial": "009.824",
+    "descricao": "Quinquênios sobre verbas não incorporadas",
+    "natureza": "remuneratória",
+    "orgao": "TJSP",
+    "beneficiario": "Servidor ativo do TJSP",
+    "regime": "Estatutário civil do Estado de São Paulo",
+    "fontePagadora": "Tribunal de Justiça de São Paulo"
+   },
+   "periodo": {
+    "vigenciaInicial": "2025-07-01",
+    "vigenciaFinal": null,
+    "efeitosFinanceirosInicio": "2025-07-01",
+    "efeitosFinanceirosFim": null,
+    "competenciaAquisicao": "mensal",
+    "competenciaReferencia": "mês da folha",
+    "competenciaPagamento": "mês da folha"
+   },
+   "calculo": {
+    "fatoGerador": "Tempo de serviço computável.",
+    "elegibilidade": "Servidor com o tempo exigido (LC 1.111, art. 7º).",
+    "incompatibilidades": "Nenhuma registrada.",
+    "formula": "5% por quinquênio sobre a base.",
+    "base": "Parcelas não incorporadas, com o AQ (T-10).",
+    "dependencias": [],
+    "unidade": "R$/mês",
+    "limites": "Teto remuneratório, quando ativado (fase 9).",
+    "arredondamento": "A conferir (T-04)."
+   },
+   "incidencias": {
+    "aq": {
+     "status": "negativa",
+     "regra": "Fora do vencimento e dos décimos, que formam a base do AQ.",
+     "fontes": [
+      "T20"
+     ],
+     "situacao": "Lida"
+    },
+    "ats": {
+     "status": "negativa",
+     "regra": "O quinquênio não incide sobre si nem sobre a sexta-parte.",
+     "fontes": [
+      "L01"
+     ],
+     "situacao": "Lida"
+    },
+    "sextaParte": {
+     "status": "NC",
+     "regra": "O exemplo da SGP inclui; lido só em cópia.",
+     "fontes": [
+      "T25"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "O exemplo da SGP inclui; lido só em cópia.",
+     "pendencia": "T-11",
+     "padraoAdotado": "afirmativa"
+    },
+    "spprev": {
+     "status": "condicional",
+     "regra": "Adicional sobre parcela não incorporada fora da base padrão; entra com a opção pela base ampliada.",
+     "fontes": [
+      "L07",
+      "T16"
+     ],
+     "situacao": "Lida",
+     "dadoDecisorio": "Opção pela base de contribuição (Comunicado SGP 87/2025).",
+     "resultadoPorHipotese": {
+      "sem_opcao": "Não integra a base da SPPREV.",
+      "com_opcao": "Integra a base, respeitado o teto aplicável."
+     },
+     "ausenciaDado": "Aplicar a base padrão (sem a opção) e mostrar a premissa."
+    },
+    "iamspe": {
+     "status": "afirmativa",
+     "regra": "Entra na retribuição total mensal: toda parcela percebida a qualquer título.",
+     "fontes": [
+      "L10"
+     ],
+     "situacao": "Lida"
+    },
+    "irrf": {
+     "status": "afirmativa",
+     "regra": "Rendimento tributável: a tributação não depende do nome da parcela.",
+     "fontes": [
+      "L18",
+      "L16"
+     ],
+     "situacao": "Lida"
+    },
+    "decimoTerceiro": {
+     "status": "NC",
+     "regra": "Falta demonstrativo de 13º e de férias.",
+     "fontes": [
+      "L11"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Falta demonstrativo de 13º e de férias.",
+     "pendencia": "T-13",
+     "padraoAdotado": "afirmativa"
+    },
+    "tercoFerias": {
+     "status": "NC",
+     "regra": "Falta demonstrativo de 13º e de férias.",
+     "fontes": [
+      "L11"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Falta demonstrativo de 13º e de férias.",
+     "pendencia": "T-13",
+     "padraoAdotado": "afirmativa"
+    },
+    "teto": {
+     "status": "afirmativa",
+     "regra": "Entra no limite: vantagens de qualquer natureza.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "Lida"
+    }
+   },
+   "incorporacao": {
+    "status": "NC",
+    "regra": "Falta o ato sobre a parte não incorporada.",
+    "fontes": [
+     "T25"
+    ],
+    "situacao": "A conferir",
+    "evidenciaFaltante": "Falta o ato sobre a parte não incorporada.",
+    "pendencia": "T-11",
+    "padraoAdotado": "negativa"
+   },
+   "evidencia": {
+    "ato": "LC 1.111/2010",
+    "dispositivo": "Art. 7º",
+    "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2010/compilacao-lei.complementar-1111-25.05.2010.html",
+    "fontes": [
+     "L01",
+     "T21",
+     "T25"
+    ],
+    "situacao": "Lida",
+    "classificacaoProjeto": [
+     "N",
+     "C"
+    ],
+    "alcanceDecisaoJudicial": "PUIL 052: verbas permanentes.",
+    "situacaoCatalogo": "A conferir",
+    "catalogoNormativoIds": [],
+    "entregaAlvo": "Fase 6",
+    "testeAssociado": "A criar na entrega alvo"
+   }
+  },
+  {
+   "identificacao": {
+    "id": "SEXTA_PARTE_PERMANENTE",
+    "familia": "SEXTA_PARTE_PERMANENTE",
+    "codigoOficial": "010.812",
+    "descricao": "Sexta-parte sobre verbas permanentes",
+    "natureza": "remuneratória",
+    "orgao": "TJSP",
+    "beneficiario": "Servidor ativo do TJSP",
+    "regime": "Estatutário civil do Estado de São Paulo",
+    "fontePagadora": "Tribunal de Justiça de São Paulo"
+   },
+   "periodo": {
+    "vigenciaInicial": "2025-07-01",
+    "vigenciaFinal": null,
+    "efeitosFinanceirosInicio": "2025-07-01",
+    "efeitosFinanceirosFim": null,
+    "competenciaAquisicao": "mensal",
+    "competenciaReferencia": "mês da folha",
+    "competenciaPagamento": "mês da folha"
+   },
+   "calculo": {
+    "fatoGerador": "Tempo de serviço computável.",
+    "elegibilidade": "Servidor com o tempo exigido (LC 1.111, art. 7º).",
+    "incompatibilidades": "Nenhuma registrada.",
+    "formula": "1/6 da base somada aos quinquênios, aos 20 anos.",
+    "base": "Parcelas permanentes e incorporadas, com o AQ (T-10).",
+    "dependencias": [],
+    "unidade": "R$/mês",
+    "limites": "Teto remuneratório, quando ativado (fase 9).",
+    "arredondamento": "A conferir (T-04)."
+   },
+   "incidencias": {
+    "aq": {
+     "status": "negativa",
+     "regra": "Fora do vencimento e dos décimos, que formam a base do AQ.",
+     "fontes": [
+      "T20"
+     ],
+     "situacao": "Lida"
+    },
+    "ats": {
+     "status": "negativa",
+     "regra": "O quinquênio não incide sobre si nem sobre a sexta-parte.",
+     "fontes": [
+      "L01"
+     ],
+     "situacao": "Lida"
+    },
+    "sextaParte": {
+     "status": "negativa",
+     "regra": "A sexta-parte não incide sobre si.",
+     "fontes": [
+      "L01"
+     ],
+     "situacao": "Lida"
+    },
+    "spprev": {
+     "status": "afirmativa",
+     "regra": "Vencimento e vantagens permanentes formam a base de contribuição.",
+     "fontes": [
+      "L07"
+     ],
+     "situacao": "Lida"
+    },
+    "iamspe": {
+     "status": "afirmativa",
+     "regra": "Entra na retribuição total mensal: toda parcela percebida a qualquer título.",
+     "fontes": [
+      "L10"
+     ],
+     "situacao": "Lida"
+    },
+    "irrf": {
+     "status": "afirmativa",
+     "regra": "Rendimento tributável: a tributação não depende do nome da parcela.",
+     "fontes": [
+      "L18",
+      "L16"
+     ],
+     "situacao": "Lida"
+    },
+    "decimoTerceiro": {
+     "status": "afirmativa",
+     "regra": "Parcela percebida em caráter permanente compõe a remuneração integral (art. 1º, § 1º).",
+     "fontes": [
+      "L11"
+     ],
+     "situacao": "Lida"
+    },
+    "tercoFerias": {
+     "status": "afirmativa",
+     "regra": "Compõe o salário normal das férias, sobre o qual se calcula o terço.",
+     "fontes": [
+      "L17",
+      "T09"
+     ],
+     "situacao": "Lida"
+    },
+    "teto": {
+     "status": "afirmativa",
+     "regra": "Entra no limite: vantagens de qualquer natureza.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "Lida"
+    }
+   },
+   "incorporacao": {
+    "status": "afirmativa",
+    "regra": "Vantagem permanente: integra a remuneração e a base previdenciária.",
+    "fontes": [
+     "L07"
+    ],
+    "situacao": "Lida"
+   },
+   "evidencia": {
+    "ato": "LC 1.111/2010",
+    "dispositivo": "Art. 7º",
+    "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2010/compilacao-lei.complementar-1111-25.05.2010.html",
+    "fontes": [
+     "L01",
+     "T21",
+     "T25"
+    ],
+    "situacao": "Lida",
+    "classificacaoProjeto": [
+     "N",
+     "C"
+    ],
+    "alcanceDecisaoJudicial": "PUIL 052: verbas permanentes.",
+    "situacaoCatalogo": "A conferir",
+    "catalogoNormativoIds": [],
+    "entregaAlvo": "Fase 6",
+    "testeAssociado": "A criar na entrega alvo"
+   }
+  },
+  {
+   "identificacao": {
+    "id": "SEXTA_PARTE_NAO_INCORPORADA",
+    "familia": "SEXTA_PARTE_NAO_INCORPORADA",
+    "codigoOficial": "010.813",
+    "descricao": "Sexta-parte sobre verbas não incorporadas",
+    "natureza": "remuneratória",
+    "orgao": "TJSP",
+    "beneficiario": "Servidor ativo do TJSP",
+    "regime": "Estatutário civil do Estado de São Paulo",
+    "fontePagadora": "Tribunal de Justiça de São Paulo"
+   },
+   "periodo": {
+    "vigenciaInicial": "2025-07-01",
+    "vigenciaFinal": null,
+    "efeitosFinanceirosInicio": "2025-07-01",
+    "efeitosFinanceirosFim": null,
+    "competenciaAquisicao": "mensal",
+    "competenciaReferencia": "mês da folha",
+    "competenciaPagamento": "mês da folha"
+   },
+   "calculo": {
+    "fatoGerador": "Tempo de serviço computável.",
+    "elegibilidade": "Servidor com o tempo exigido (LC 1.111, art. 7º).",
+    "incompatibilidades": "Nenhuma registrada.",
+    "formula": "1/6 da base somada aos quinquênios, aos 20 anos.",
+    "base": "Parcelas não incorporadas, com o AQ (T-10).",
+    "dependencias": [],
+    "unidade": "R$/mês",
+    "limites": "Teto remuneratório, quando ativado (fase 9).",
+    "arredondamento": "A conferir (T-04)."
+   },
+   "incidencias": {
+    "aq": {
+     "status": "negativa",
+     "regra": "Fora do vencimento e dos décimos, que formam a base do AQ.",
+     "fontes": [
+      "T20"
+     ],
+     "situacao": "Lida"
+    },
+    "ats": {
+     "status": "negativa",
+     "regra": "O quinquênio não incide sobre si nem sobre a sexta-parte.",
+     "fontes": [
+      "L01"
+     ],
+     "situacao": "Lida"
+    },
+    "sextaParte": {
+     "status": "negativa",
+     "regra": "A sexta-parte não incide sobre si.",
+     "fontes": [
+      "L01"
+     ],
+     "situacao": "Lida"
+    },
+    "spprev": {
+     "status": "condicional",
+     "regra": "Adicional sobre parcela não incorporada fora da base padrão; entra com a opção pela base ampliada.",
+     "fontes": [
+      "L07",
+      "T16"
+     ],
+     "situacao": "Lida",
+     "dadoDecisorio": "Opção pela base de contribuição (Comunicado SGP 87/2025).",
+     "resultadoPorHipotese": {
+      "sem_opcao": "Não integra a base da SPPREV.",
+      "com_opcao": "Integra a base, respeitado o teto aplicável."
+     },
+     "ausenciaDado": "Aplicar a base padrão (sem a opção) e mostrar a premissa."
+    },
+    "iamspe": {
+     "status": "afirmativa",
+     "regra": "Entra na retribuição total mensal: toda parcela percebida a qualquer título.",
+     "fontes": [
+      "L10"
+     ],
+     "situacao": "Lida"
+    },
+    "irrf": {
+     "status": "afirmativa",
+     "regra": "Rendimento tributável: a tributação não depende do nome da parcela.",
+     "fontes": [
+      "L18",
+      "L16"
+     ],
+     "situacao": "Lida"
+    },
+    "decimoTerceiro": {
+     "status": "NC",
+     "regra": "Falta demonstrativo de 13º e de férias.",
+     "fontes": [
+      "L11"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Falta demonstrativo de 13º e de férias.",
+     "pendencia": "T-13",
+     "padraoAdotado": "afirmativa"
+    },
+    "tercoFerias": {
+     "status": "NC",
+     "regra": "Falta demonstrativo de 13º e de férias.",
+     "fontes": [
+      "L11"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Falta demonstrativo de 13º e de férias.",
+     "pendencia": "T-13",
+     "padraoAdotado": "afirmativa"
+    },
+    "teto": {
+     "status": "afirmativa",
+     "regra": "Entra no limite: vantagens de qualquer natureza.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "Lida"
+    }
+   },
+   "incorporacao": {
+    "status": "NC",
+    "regra": "Falta o ato sobre a parte não incorporada.",
+    "fontes": [
+     "T25"
+    ],
+    "situacao": "A conferir",
+    "evidenciaFaltante": "Falta o ato sobre a parte não incorporada.",
+    "pendencia": "T-11",
+    "padraoAdotado": "negativa"
+   },
+   "evidencia": {
+    "ato": "LC 1.111/2010",
+    "dispositivo": "Art. 7º",
+    "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2010/compilacao-lei.complementar-1111-25.05.2010.html",
+    "fontes": [
+     "L01",
+     "T21",
+     "T25"
+    ],
+    "situacao": "Lida",
+    "classificacaoProjeto": [
+     "N",
+     "C"
+    ],
+    "alcanceDecisaoJudicial": "PUIL 052: verbas permanentes.",
+    "situacaoCatalogo": "A conferir",
+    "catalogoNormativoIds": [],
+    "entregaAlvo": "Fase 6",
+    "testeAssociado": "A criar na entrega alvo"
+   }
+  },
+  {
+   "identificacao": {
+    "id": "INSALUBRIDADE",
+    "familia": "INSALUBRIDADE",
+    "codigoOficial": "012.081 a 012.083",
+    "descricao": "Adicional de insalubridade",
+    "natureza": "remuneratória",
+    "orgao": "TJSP",
+    "beneficiario": "Servidor ativo do TJSP",
+    "regime": "Estatutário civil do Estado de São Paulo",
+    "fontePagadora": "Tribunal de Justiça de São Paulo"
+   },
+   "periodo": {
+    "vigenciaInicial": "2026-03-01",
+    "vigenciaFinal": null,
+    "efeitosFinanceirosInicio": "2026-03-01",
+    "efeitosFinanceirosFim": null,
+    "competenciaAquisicao": "mensal",
+    "competenciaReferencia": "mês da folha",
+    "competenciaPagamento": "mês da folha"
+   },
+   "calculo": {
+    "fatoGerador": "Laudo que reconheça a atividade insalubre.",
+    "elegibilidade": "Servidor com laudo.",
+    "incompatibilidades": "Nenhuma registrada.",
+    "formula": "Valor fixo por grau: R$ 196,38, R$ 392,81 ou R$ 785,67 (só a página da SGGD, a conferir).",
+    "base": "Tabela estadual.",
+    "dependencias": [],
+    "unidade": "R$/mês",
+    "limites": "Teto remuneratório, quando ativado (fase 9).",
+    "arredondamento": "Valor tabelado."
+   },
+   "incidencias": {
+    "aq": {
+     "status": "negativa",
+     "regra": "Fora do vencimento e dos décimos, que formam a base do AQ.",
+     "fontes": [
+      "T20"
+     ],
+     "situacao": "Lida"
+    },
+    "ats": {
+     "status": "NC",
+     "regra": "Padrão: fora. Falta holerite ou laudo com valor.",
+     "fontes": [
+      "L12",
+      "L07"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Padrão: fora. Falta holerite ou laudo com valor.",
+     "pendencia": "T-12",
+     "padraoAdotado": "negativa"
+    },
+    "sextaParte": {
+     "status": "NC",
+     "regra": "Padrão: fora. Falta holerite ou laudo com valor.",
+     "fontes": [
+      "L12",
+      "L07"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Padrão: fora. Falta holerite ou laudo com valor.",
+     "pendencia": "T-12",
+     "padraoAdotado": "negativa"
+    },
+    "spprev": {
+     "status": "NC",
+     "regra": "Padrão: fora. Falta holerite ou laudo com valor.",
+     "fontes": [
+      "L12",
+      "L07"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Padrão: fora. Falta holerite ou laudo com valor.",
+     "pendencia": "T-12",
+     "padraoAdotado": "negativa"
+    },
+    "iamspe": {
+     "status": "afirmativa",
+     "regra": "Entra na retribuição total mensal: toda parcela percebida a qualquer título.",
+     "fontes": [
+      "L10"
+     ],
+     "situacao": "Lida"
+    },
+    "irrf": {
+     "status": "afirmativa",
+     "regra": "Rendimento tributável: a tributação não depende do nome da parcela.",
+     "fontes": [
+      "L18",
+      "L16"
+     ],
+     "situacao": "Lida"
+    },
+    "decimoTerceiro": {
+     "status": "afirmativa",
+     "regra": "Entra por 1/12 da média do ano (art. 1º, § 2º, item 12).",
+     "fontes": [
+      "L11"
+     ],
+     "situacao": "Lida",
+     "forma": "1/12"
+    },
+    "tercoFerias": {
+     "status": "NC",
+     "regra": "Falta demonstrativo de férias.",
+     "fontes": [
+      "T09"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Falta demonstrativo de férias.",
+     "pendencia": "T-13",
+     "padraoAdotado": "afirmativa"
+    },
+    "teto": {
+     "status": "afirmativa",
+     "regra": "Entra no limite: vantagens de qualquer natureza.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "Lida"
+    }
+   },
+   "incorporacao": {
+    "status": "NC",
+    "regra": "Regra de incorporação não confirmada.",
+    "fontes": [
+     "L12"
+    ],
+    "situacao": "A conferir",
+    "evidenciaFaltante": "Regra de incorporação não confirmada.",
+    "pendencia": "T-12",
+    "padraoAdotado": "negativa"
+   },
+   "evidencia": {
+    "ato": "LC 432/1985",
+    "dispositivo": "Art. 3º e art. 6º",
+    "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/1985/compilacao-lei.complementar-432-18.12.1985.html",
+    "fontes": [
+     "L12",
+     "L15",
+     "E05"
+    ],
+    "situacao": "A conferir",
+    "classificacaoProjeto": [
+     "N",
+     "P"
+    ],
+    "alcanceDecisaoJudicial": "Não aplicável.",
+    "situacaoCatalogo": "A conferir",
+    "catalogoNormativoIds": [],
+    "entregaAlvo": "Fase 6",
+    "testeAssociado": "A criar na entrega alvo"
+   }
+  },
+  {
+   "identificacao": {
+    "id": "SUBSTITUICAO",
+    "familia": "SUBSTITUICAO",
+    "codigoOficial": "011.001 / 011.002",
+    "descricao": "Diferença por substituição ou cargo vago",
+    "natureza": "remuneratória",
+    "orgao": "TJSP",
+    "beneficiario": "Servidor ativo do TJSP",
+    "regime": "Estatutário civil do Estado de São Paulo",
+    "fontePagadora": "Tribunal de Justiça de São Paulo"
+   },
+   "periodo": {
+    "vigenciaInicial": "2025-07-01",
+    "vigenciaFinal": null,
+    "efeitosFinanceirosInicio": "2025-07-01",
+    "efeitosFinanceirosFim": null,
+    "competenciaAquisicao": "mensal",
+    "competenciaReferencia": "mês da folha",
+    "competenciaPagamento": "mês da folha"
+   },
+   "calculo": {
+    "fatoGerador": "Substituição de cargo de direção, chefia ou encarregatura.",
+    "elegibilidade": "Substituto que preencha os requisitos (art. 48).",
+    "incompatibilidades": "Nenhuma registrada.",
+    "formula": "Diferença diária entre os cargos, pelos dias de substituição.",
+    "base": "Anexo 03b.",
+    "dependencias": [
+     "DIFERENCA_CARGO_COMISSAO"
+    ],
+    "unidade": "R$/mês",
+    "limites": "Teto remuneratório, quando ativado (fase 9).",
+    "arredondamento": "A conferir (T-04)."
+   },
+   "incidencias": {
+    "aq": {
+     "status": "NC",
+     "regra": "Nenhum ato lido trata o AQ sobre a diferença de substituição.",
+     "fontes": [
+      "T20"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Nenhum ato lido trata o AQ sobre a diferença de substituição.",
+     "pendencia": "T-11",
+     "padraoAdotado": null
+    },
+    "ats": {
+     "status": "NC",
+     "regra": "Verba eventual no padrão adotado; falta holerite.",
+     "fontes": [
+      "T21"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Verba eventual no padrão adotado; falta holerite.",
+     "pendencia": "T-11",
+     "padraoAdotado": "negativa"
+    },
+    "sextaParte": {
+     "status": "NC",
+     "regra": "Verba eventual no padrão adotado; falta holerite.",
+     "fontes": [
+      "T21"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Verba eventual no padrão adotado; falta holerite.",
+     "pendencia": "T-11",
+     "padraoAdotado": "negativa"
+    },
+    "spprev": {
+     "status": "condicional",
+     "regra": "Diferença por substituição fora da base padrão; entra com a opção pela base ampliada.",
+     "fontes": [
+      "L07",
+      "T16"
+     ],
+     "situacao": "Lida",
+     "dadoDecisorio": "Opção pela base de contribuição (Comunicado SGP 87/2025).",
+     "resultadoPorHipotese": {
+      "sem_opcao": "Não integra a base da SPPREV.",
+      "com_opcao": "Integra a base, respeitado o teto aplicável."
+     },
+     "ausenciaDado": "Aplicar a base padrão (sem a opção) e mostrar a premissa."
+    },
+    "iamspe": {
+     "status": "afirmativa",
+     "regra": "Entra na retribuição total mensal: toda parcela percebida a qualquer título.",
+     "fontes": [
+      "L10"
+     ],
+     "situacao": "Lida"
+    },
+    "irrf": {
+     "status": "afirmativa",
+     "regra": "Rendimento tributável: a tributação não depende do nome da parcela.",
+     "fontes": [
+      "L18",
+      "L16"
+     ],
+     "situacao": "Lida"
+    },
+    "decimoTerceiro": {
+     "status": "afirmativa",
+     "regra": "Diferença por substituição entra por 1/12 da média do ano (art. 1º, § 2º, item 11).",
+     "fontes": [
+      "L11"
+     ],
+     "situacao": "Lida",
+     "forma": "1/12"
+    },
+    "tercoFerias": {
+     "status": "condicional",
+     "regra": "Só com mais de um ano de percepção (Regulamento, art. 51).",
+     "fontes": [
+      "T17"
+     ],
+     "situacao": "Lida",
+     "dadoDecisorio": "Tempo de percepção da diferença.",
+     "resultadoPorHipotese": {
+      "mais_de_um_ano": "Integra a remuneração das férias e o terço.",
+      "ate_um_ano": "Não integra."
+     },
+     "ausenciaDado": "Não incluir e avisar."
+    },
+    "teto": {
+     "status": "afirmativa",
+     "regra": "Entra no limite: vantagens de qualquer natureza.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "Lida"
+    }
+   },
+   "incorporacao": {
+    "status": "negativa",
+    "regra": "Diferença temporária não se incorpora.",
+    "fontes": [
+     "L07"
+    ],
+    "situacao": "Lida"
+   },
+   "evidencia": {
+    "ato": "Regulamento Interno e LC 1.111/2010",
+    "dispositivo": "Arts. 48 a 57; art. 5º",
+    "url": "https://www.tjsp.jus.br/Download/Portal/Biblioteca/Biblioteca/Legislacao/RegulamentoInternoServidoresTJSP.pdf",
+    "fontes": [
+     "T17",
+     "L01",
+     "T02"
+    ],
+    "situacao": "Lida",
+    "classificacaoProjeto": [
+     "N",
+     "C"
+    ],
+    "alcanceDecisaoJudicial": "Não aplicável.",
+    "situacaoCatalogo": "A conferir",
+    "catalogoNormativoIds": [],
+    "entregaAlvo": "Fase 6",
+    "testeAssociado": "A criar na entrega alvo"
+   }
+  },
+  {
+   "identificacao": {
+    "id": "ABONO_PERMANENCIA",
+    "familia": "ABONO_PERMANENCIA",
+    "codigoOficial": "NC",
+    "descricao": "Abono de permanência",
+    "natureza": "remuneratória",
+    "orgao": "TJSP",
+    "beneficiario": "Servidor ativo do TJSP",
+    "regime": "Estatutário civil do Estado de São Paulo",
+    "fontePagadora": "Tribunal de Justiça de São Paulo"
+   },
+   "periodo": {
+    "vigenciaInicial": "2026-01-01",
+    "vigenciaFinal": null,
+    "efeitosFinanceirosInicio": "2026-01-01",
+    "efeitosFinanceirosFim": null,
+    "competenciaAquisicao": "mensal",
+    "competenciaReferencia": "mês da folha",
+    "competenciaPagamento": "mês da folha"
+   },
+   "calculo": {
+    "fatoGerador": "Requisitos de aposentadoria voluntária, com permanência em atividade.",
+    "elegibilidade": "Vedado a Agente de Serviços, Operacional e Administrativo nas condições da Portaria 10.703, art. 2º.",
+    "incompatibilidades": "Nenhuma registrada.",
+    "formula": "100% da contribuição previdenciária do mês.",
+    "base": "Contribuição à SPPREV.",
+    "dependencias": [],
+    "unidade": "R$/mês",
+    "limites": "Teto remuneratório, quando ativado (fase 9).",
+    "arredondamento": "Igual à contribuição do mês."
+   },
+   "incidencias": {
+    "aq": {
+     "status": "negativa",
+     "regra": "Fora do vencimento e dos décimos, que formam a base do AQ.",
+     "fontes": [
+      "T20"
+     ],
+     "situacao": "Lida"
+    },
+    "ats": {
+     "status": "negativa",
+     "regra": "Não é vencimento nem verba permanente.",
+     "fontes": [
+      "L01",
+      "T21"
+     ],
+     "situacao": "Lida"
+    },
+    "sextaParte": {
+     "status": "negativa",
+     "regra": "Não é vencimento nem verba permanente.",
+     "fontes": [
+      "L01",
+      "T21"
+     ],
+     "situacao": "Lida"
+    },
+    "spprev": {
+     "status": "negativa",
+     "regra": "O abono de permanência está excluído da base (art. 8º, § 1º, item 9).",
+     "fontes": [
+      "L07"
+     ],
+     "situacao": "Lida"
+    },
+    "iamspe": {
+     "status": "afirmativa",
+     "regra": "Entra na retribuição total mensal: toda parcela percebida a qualquer título.",
+     "fontes": [
+      "L10"
+     ],
+     "situacao": "Lida"
+    },
+    "irrf": {
+     "status": "afirmativa",
+     "regra": "Rendimento tributável: a tributação não depende do nome da parcela.",
+     "fontes": [
+      "L18",
+      "L16"
+     ],
+     "situacao": "Lida"
+    },
+    "decimoTerceiro": {
+     "status": "NC",
+     "regra": "Há decisões que mandam incluir; falta ato do TJSP.",
+     "fontes": [
+      "L11",
+      "L07"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Há decisões que mandam incluir; falta ato do TJSP.",
+     "pendencia": "T-17",
+     "padraoAdotado": "negativa"
+    },
+    "tercoFerias": {
+     "status": "NC",
+     "regra": "Há decisões que mandam incluir; falta ato do TJSP.",
+     "fontes": [
+      "L07"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Há decisões que mandam incluir; falta ato do TJSP.",
+     "pendencia": "T-17",
+     "padraoAdotado": "negativa"
+    },
+    "teto": {
+     "status": "NC",
+     "regra": "Pendente: fora da prévia do teto, com aviso.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Pendente: fora da prévia do teto, com aviso.",
+     "pendencia": "T-17",
+     "padraoAdotado": "negativa"
+    }
+   },
+   "incorporacao": {
+    "status": "negativa",
+    "regra": "Não integra o cálculo de benefício previdenciário.",
+    "fontes": [
+     "L07"
+    ],
+    "situacao": "Lida"
+   },
+   "evidencia": {
+    "ato": "Portaria TJSP 10.703/2025",
+    "dispositivo": "Arts. 1º e 2º",
+    "url": "https://www.tjsp.jus.br/atcapi/dje/v1/caderno/pagina/download/site?idCaderno=10&idEdicao=4352&idVolume=4352&pagina=1#page=3",
+    "fontes": [
+     "T11",
+     "L07",
+     "L08"
+    ],
+    "situacao": "Lida",
+    "classificacaoProjeto": [
+     "N",
+     "C"
+    ],
+    "alcanceDecisaoJudicial": "Não aplicável.",
+    "situacaoCatalogo": "A conferir",
+    "catalogoNormativoIds": [],
+    "entregaAlvo": "Fase 7",
+    "testeAssociado": "A criar na entrega alvo"
+   }
+  },
+  {
+   "identificacao": {
+    "id": "DECIMO_TERCEIRO",
+    "familia": "DECIMO_TERCEIRO",
+    "codigoOficial": "NC",
+    "descricao": "13º salário",
+    "natureza": "remuneratória",
+    "orgao": "TJSP",
+    "beneficiario": "Servidor ativo do TJSP",
+    "regime": "Estatutário civil do Estado de São Paulo",
+    "fontePagadora": "Tribunal de Justiça de São Paulo"
+   },
+   "periodo": {
+    "vigenciaInicial": "2026-03-01",
+    "vigenciaFinal": null,
+    "efeitosFinanceirosInicio": "2026-03-01",
+    "efeitosFinanceirosFim": null,
+    "competenciaAquisicao": "mensal",
+    "competenciaReferencia": "mês da folha",
+    "competenciaPagamento": "mês da folha"
+   },
+   "calculo": {
+    "fatoGerador": "Exercício no ano.",
+    "elegibilidade": "Servidor com direito à parcela.",
+    "incompatibilidades": "Nenhuma registrada.",
+    "formula": "Remuneração integral de dezembro mais 1/12 das médias; avos com 15 dias ou mais; antecipação de 50%.",
+    "base": "LC 644/1989, art. 1º.",
+    "dependencias": [],
+    "unidade": "R$/mês",
+    "limites": "Teto remuneratório, quando ativado (fase 9).",
+    "arredondamento": "A conferir (T-04)."
+   },
+   "incidencias": {
+    "aq": {
+     "status": "negativa",
+     "regra": "É calculado a partir do AQ; não compõe a base dele.",
+     "fontes": [
+      "T20"
+     ],
+     "situacao": "Lida"
+    },
+    "ats": {
+     "status": "negativa",
+     "regra": "Parcela eventual: fora da base.",
+     "fontes": [
+      "T21"
+     ],
+     "situacao": "Lida"
+    },
+    "sextaParte": {
+     "status": "negativa",
+     "regra": "Parcela eventual: fora da base.",
+     "fontes": [
+      "T21"
+     ],
+     "situacao": "Lida"
+    },
+    "spprev": {
+     "status": "afirmativa",
+     "regra": "O 13º entra na incidência das contribuições (art. 10).",
+     "fontes": [
+      "L07"
+     ],
+     "situacao": "Lida"
+    },
+    "iamspe": {
+     "status": "afirmativa",
+     "regra": "O 13º integra a retribuição total (art. 20, § 3º).",
+     "fontes": [
+      "L10"
+     ],
+     "situacao": "Lida"
+    },
+    "irrf": {
+     "status": "afirmativa",
+     "regra": "Tributável e calculado em separado.",
+     "fontes": [
+      "L18",
+      "L16"
+     ],
+     "situacao": "Lida"
+    },
+    "decimoTerceiro": {
+     "status": "negativa",
+     "regra": "Não compõe o próprio 13º; o terço de férias fica fora dele (art. 1º, § 4º, item 3).",
+     "fontes": [
+      "L11"
+     ],
+     "situacao": "Lida"
+    },
+    "tercoFerias": {
+     "status": "negativa",
+     "regra": "Não compõe a base do terço.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "Lida"
+    },
+    "teto": {
+     "status": "NC",
+     "regra": "Limite aplicado em separado; falta ato do TJSP.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Limite aplicado em separado; falta ato do TJSP.",
+     "pendencia": "T-07",
+     "padraoAdotado": "afirmativa",
+     "forma": "em separado"
+    }
+   },
+   "incorporacao": {
+    "status": "negativa",
+    "regra": "Parcela anual ou eventual.",
+    "fontes": [
+     "L11"
+    ],
+    "situacao": "Lida"
+   },
+   "evidencia": {
+    "ato": "LC 644/1989",
+    "dispositivo": "Arts. 1º a 3º",
+    "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/1989/compilacao-lei.complementar-644-26.12.1989.html",
+    "fontes": [
+     "L11",
+     "T09"
+    ],
+    "situacao": "Lida",
+    "classificacaoProjeto": [
+     "N",
+     "C"
+    ],
+    "alcanceDecisaoJudicial": "Não aplicável.",
+    "situacaoCatalogo": "A conferir",
+    "catalogoNormativoIds": [],
+    "entregaAlvo": "Fase 7",
+    "testeAssociado": "A criar na entrega alvo"
+   }
+  },
+  {
+   "identificacao": {
+    "id": "TERCO_FERIAS",
+    "familia": "TERCO_FERIAS",
+    "codigoOficial": "NC",
+    "descricao": "Terço constitucional de férias",
+    "natureza": "remuneratória",
+    "orgao": "TJSP",
+    "beneficiario": "Servidor ativo do TJSP",
+    "regime": "Estatutário civil do Estado de São Paulo",
+    "fontePagadora": "Tribunal de Justiça de São Paulo"
+   },
+   "periodo": {
+    "vigenciaInicial": "2026-03-01",
+    "vigenciaFinal": null,
+    "efeitosFinanceirosInicio": "2026-03-01",
+    "efeitosFinanceirosFim": null,
+    "competenciaAquisicao": "mensal",
+    "competenciaReferencia": "mês da folha",
+    "competenciaPagamento": "mês da folha"
+   },
+   "calculo": {
+    "fatoGerador": "Gozo de férias.",
+    "elegibilidade": "Servidor com direito à parcela.",
+    "incompatibilidades": "Nenhuma registrada.",
+    "formula": "1/3 da remuneração das férias; integral no primeiro período ou proporcional, por opção.",
+    "base": "Salário normal das férias.",
+    "dependencias": [],
+    "unidade": "R$/mês",
+    "limites": "Teto remuneratório, quando ativado (fase 9).",
+    "arredondamento": "A conferir (T-04)."
+   },
+   "incidencias": {
+    "aq": {
+     "status": "negativa",
+     "regra": "É calculado a partir do AQ; não compõe a base dele.",
+     "fontes": [
+      "T20"
+     ],
+     "situacao": "Lida"
+    },
+    "ats": {
+     "status": "negativa",
+     "regra": "Parcela eventual: fora da base.",
+     "fontes": [
+      "T21"
+     ],
+     "situacao": "Lida"
+    },
+    "sextaParte": {
+     "status": "negativa",
+     "regra": "Parcela eventual: fora da base.",
+     "fontes": [
+      "T21"
+     ],
+     "situacao": "Lida"
+    },
+    "spprev": {
+     "status": "NC",
+     "regra": "Padrão: sem SPPREV; falta demonstrativo de férias.",
+     "fontes": [
+      "L07"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Padrão: sem SPPREV; falta demonstrativo de férias.",
+     "pendencia": "T-13",
+     "padraoAdotado": "negativa"
+    },
+    "iamspe": {
+     "status": "afirmativa",
+     "regra": "O terço integra a retribuição total (art. 20, § 3º).",
+     "fontes": [
+      "L10"
+     ],
+     "situacao": "Lida"
+    },
+    "irrf": {
+     "status": "afirmativa",
+     "regra": "Tributável e calculado em separado.",
+     "fontes": [
+      "L18",
+      "L16"
+     ],
+     "situacao": "Lida"
+    },
+    "decimoTerceiro": {
+     "status": "negativa",
+     "regra": "Não compõe o próprio 13º; o terço de férias fica fora dele (art. 1º, § 4º, item 3).",
+     "fontes": [
+      "L11"
+     ],
+     "situacao": "Lida"
+    },
+    "tercoFerias": {
+     "status": "negativa",
+     "regra": "Não compõe a base do terço.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "Lida"
+    },
+    "teto": {
+     "status": "NC",
+     "regra": "Limite aplicado em separado; falta ato do TJSP.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Limite aplicado em separado; falta ato do TJSP.",
+     "pendencia": "T-07",
+     "padraoAdotado": "afirmativa",
+     "forma": "em separado"
+    }
+   },
+   "incorporacao": {
+    "status": "negativa",
+    "regra": "Parcela anual ou eventual.",
+    "fontes": [
+     "L11"
+    ],
+    "situacao": "Lida"
+   },
+   "evidencia": {
+    "ato": "Lei 10.261/1968",
+    "dispositivo": "Art. 177-A e Portaria 10.809, art. 9º",
+    "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei/1968/compilacao-lei-10261-28.10.1968.html",
+    "fontes": [
+     "L14",
+     "T09",
+     "L05"
+    ],
+    "situacao": "Lida",
+    "classificacaoProjeto": [
+     "N",
+     "C"
+    ],
+    "alcanceDecisaoJudicial": "Não aplicável.",
+    "situacaoCatalogo": "A conferir",
+    "catalogoNormativoIds": [],
+    "entregaAlvo": "Fase 7",
+    "testeAssociado": "A criar na entrega alvo"
+   }
+  },
+  {
+   "identificacao": {
+    "id": "AUXILIO_ALIMENTACAO",
+    "familia": "AUXILIO_ALIMENTACAO",
+    "codigoOficial": "NC",
+    "descricao": "Auxílio-alimentação",
+    "natureza": "indenizatória",
+    "orgao": "TJSP",
+    "beneficiario": "Servidor ativo do TJSP",
+    "regime": "Estatutário civil do Estado de São Paulo",
+    "fontePagadora": "Tribunal de Justiça de São Paulo"
+   },
+   "periodo": {
+    "vigenciaInicial": "2026-06-01",
+    "vigenciaFinal": null,
+    "efeitosFinanceirosInicio": "2026-06-01",
+    "efeitosFinanceirosFim": null,
+    "competenciaAquisicao": "mensal",
+    "competenciaReferencia": "mês da folha",
+    "competenciaPagamento": "mês da folha"
+   },
+   "calculo": {
+    "fatoGerador": "Dia efetivamente trabalhado.",
+    "elegibilidade": "Servidor ativo.",
+    "incompatibilidades": "Nenhuma registrada.",
+    "formula": "R$ 95,00 por dia trabalhado.",
+    "base": "Portaria 10.841/2026.",
+    "dependencias": [],
+    "unidade": "R$/mês",
+    "limites": "Vedada a acumulação (Regulamento, art. 125).",
+    "arredondamento": "Dias × valor."
+   },
+   "incidencias": {
+    "aq": {
+     "status": "negativa",
+     "regra": "Fora do vencimento e dos décimos, que formam a base do AQ.",
+     "fontes": [
+      "T20"
+     ],
+     "situacao": "Lida"
+    },
+    "ats": {
+     "status": "negativa",
+     "regra": "Não é vencimento nem verba permanente.",
+     "fontes": [
+      "L01",
+      "T21"
+     ],
+     "situacao": "Lida"
+    },
+    "sextaParte": {
+     "status": "negativa",
+     "regra": "Não é vencimento nem verba permanente.",
+     "fontes": [
+      "L01",
+      "T21"
+     ],
+     "situacao": "Lida"
+    },
+    "spprev": {
+     "status": "negativa",
+     "regra": "Excluído da base (art. 8º, § 1º, item 5).",
+     "fontes": [
+      "L07"
+     ],
+     "situacao": "Lida"
+    },
+    "iamspe": {
+     "status": "negativa",
+     "regra": "Excluída a diária ou ajuda de custo de alimentação (art. 20, § 3º).",
+     "fontes": [
+      "L10",
+      "T17"
+     ],
+     "situacao": "Lida"
+    },
+    "irrf": {
+     "status": "NC",
+     "regra": "O art. 6º, I, isenta alimentação e transporte fornecidos gratuitamente; falta o ato que trate o pagamento em dinheiro.",
+     "fontes": [
+      "L18"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "O art. 6º, I, isenta alimentação e transporte fornecidos gratuitamente; falta o ato que trate o pagamento em dinheiro.",
+     "pendencia": "T-20",
+     "padraoAdotado": "negativa"
+    },
+    "decimoTerceiro": {
+     "status": "negativa",
+     "regra": "Indenização e verba estranha à remuneração ficam fora (art. 1º, § 4º).",
+     "fontes": [
+      "L11"
+     ],
+     "situacao": "Lida"
+    },
+    "tercoFerias": {
+     "status": "negativa",
+     "regra": "Só é pago em dia trabalhado.",
+     "fontes": [
+      "T06"
+     ],
+     "situacao": "Lida"
+    },
+    "teto": {
+     "status": "NC",
+     "regra": "A CF, art. 37, § 11 (EC 135/2024), exige lei nacional para excluir parcela indenizatória; falta ler a regra de transição.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "A CF, art. 37, § 11 (EC 135/2024), exige lei nacional para excluir parcela indenizatória; falta ler a regra de transição.",
+     "pendencia": "T-07",
+     "padraoAdotado": "negativa"
+    }
+   },
+   "incorporacao": {
+    "status": "negativa",
+    "regra": "Indenizatório.",
+    "fontes": [
+     "T17"
+    ],
+    "situacao": "Lida"
+   },
+   "evidencia": {
+    "ato": "Portaria TJSP 10.841/2026",
+    "dispositivo": "Art. 1º",
+    "url": "https://www.tjsp.jus.br/atcapi/dje/v1/caderno/pagina/download/site?idCaderno=10&idEdicao=4465&idVolume=4465&pagina=1#page=2",
+    "fontes": [
+     "T06",
+     "T17"
+    ],
+    "situacao": "Lida",
+    "classificacaoProjeto": [
+     "N",
+     "C"
+    ],
+    "alcanceDecisaoJudicial": "Não aplicável.",
+    "situacaoCatalogo": "A conferir",
+    "catalogoNormativoIds": [],
+    "entregaAlvo": "Fase 8",
+    "testeAssociado": "A criar na entrega alvo"
+   }
+  },
+  {
+   "identificacao": {
+    "id": "AUXILIO_TRANSPORTE",
+    "familia": "AUXILIO_TRANSPORTE",
+    "codigoOficial": "NC",
+    "descricao": "Auxílio-transporte",
+    "natureza": "indenizatória",
+    "orgao": "TJSP",
+    "beneficiario": "Servidor ativo do TJSP",
+    "regime": "Estatutário civil do Estado de São Paulo",
+    "fontePagadora": "Tribunal de Justiça de São Paulo"
+   },
+   "periodo": {
+    "vigenciaInicial": "2026-04-01",
+    "vigenciaFinal": null,
+    "efeitosFinanceirosInicio": "2026-04-01",
+    "efeitosFinanceirosFim": null,
+    "competenciaAquisicao": "mensal",
+    "competenciaReferencia": "mês da folha",
+    "competenciaPagamento": "mês da folha"
+   },
+   "calculo": {
+    "fatoGerador": "Dia presencial com registro de ponto.",
+    "elegibilidade": "Servidor ativo.",
+    "incompatibilidades": "Nenhuma registrada.",
+    "formula": "R$ 18,80 por dia presencial.",
+    "base": "Portaria 10.823/2026.",
+    "dependencias": [],
+    "unidade": "R$/mês",
+    "limites": "Teto remuneratório, quando ativado (fase 9).",
+    "arredondamento": "Dias × valor."
+   },
+   "incidencias": {
+    "aq": {
+     "status": "negativa",
+     "regra": "Fora do vencimento e dos décimos, que formam a base do AQ.",
+     "fontes": [
+      "T20"
+     ],
+     "situacao": "Lida"
+    },
+    "ats": {
+     "status": "negativa",
+     "regra": "Não é vencimento nem verba permanente.",
+     "fontes": [
+      "L01",
+      "T21"
+     ],
+     "situacao": "Lida"
+    },
+    "sextaParte": {
+     "status": "negativa",
+     "regra": "Não é vencimento nem verba permanente.",
+     "fontes": [
+      "L01",
+      "T21"
+     ],
+     "situacao": "Lida"
+    },
+    "spprev": {
+     "status": "negativa",
+     "regra": "Excluído da base (art. 8º, § 1º, item 2).",
+     "fontes": [
+      "L07"
+     ],
+     "situacao": "Lida"
+    },
+    "iamspe": {
+     "status": "negativa",
+     "regra": "Excluído (art. 20, § 3º).",
+     "fontes": [
+      "L10",
+      "T17"
+     ],
+     "situacao": "Lida"
+    },
+    "irrf": {
+     "status": "NC",
+     "regra": "O art. 6º, I, isenta alimentação e transporte fornecidos gratuitamente; falta o ato que trate o pagamento em dinheiro.",
+     "fontes": [
+      "L18"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "O art. 6º, I, isenta alimentação e transporte fornecidos gratuitamente; falta o ato que trate o pagamento em dinheiro.",
+     "pendencia": "T-20",
+     "padraoAdotado": "negativa"
+    },
+    "decimoTerceiro": {
+     "status": "negativa",
+     "regra": "Excluído (art. 1º, § 4º, item 6).",
+     "fontes": [
+      "L11"
+     ],
+     "situacao": "Lida"
+    },
+    "tercoFerias": {
+     "status": "negativa",
+     "regra": "Só é pago em dia presencial.",
+     "fontes": [
+      "T04"
+     ],
+     "situacao": "Lida"
+    },
+    "teto": {
+     "status": "NC",
+     "regra": "A CF, art. 37, § 11 (EC 135/2024), exige lei nacional para excluir parcela indenizatória; falta ler a regra de transição.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "A CF, art. 37, § 11 (EC 135/2024), exige lei nacional para excluir parcela indenizatória; falta ler a regra de transição.",
+     "pendencia": "T-07",
+     "padraoAdotado": "negativa"
+    }
+   },
+   "incorporacao": {
+    "status": "negativa",
+    "regra": "Indenizatório.",
+    "fontes": [
+     "T17"
+    ],
+    "situacao": "Lida"
+   },
+   "evidencia": {
+    "ato": "Portaria TJSP 10.823/2026",
+    "dispositivo": "Art. 1º",
+    "url": "https://www.tjsp.jus.br/atcapi/dje/v1/caderno/pagina/download/site?idCaderno=10&idEdicao=4424&idVolume=4424&pagina=1#page=5",
+    "fontes": [
+     "T05",
+     "T04",
+     "T17"
+    ],
+    "situacao": "Lida",
+    "classificacaoProjeto": [
+     "N",
+     "C"
+    ],
+    "alcanceDecisaoJudicial": "Não aplicável.",
+    "situacaoCatalogo": "A conferir",
+    "catalogoNormativoIds": [],
+    "entregaAlvo": "Fase 8",
+    "testeAssociado": "A criar na entrega alvo"
+   }
+  },
+  {
+   "identificacao": {
+    "id": "AUXILIO_SAUDE",
+    "familia": "AUXILIO_SAUDE",
+    "codigoOficial": "NC",
+    "descricao": "Auxílio-saúde",
+    "natureza": "indenizatória",
+    "orgao": "TJSP",
+    "beneficiario": "Servidor ativo do TJSP",
+    "regime": "Estatutário civil do Estado de São Paulo",
+    "fontePagadora": "Tribunal de Justiça de São Paulo"
+   },
+   "periodo": {
+    "vigenciaInicial": "2026-07-01",
+    "vigenciaFinal": null,
+    "efeitosFinanceirosInicio": "2026-07-01",
+    "efeitosFinanceirosFim": null,
+    "competenciaAquisicao": "mensal",
+    "competenciaReferencia": "mês da folha",
+    "competenciaPagamento": "mês da folha"
+   },
+   "calculo": {
+    "fatoGerador": "Concessão do benefício.",
+    "elegibilidade": "Ativos, inativos e pensionistas.",
+    "incompatibilidades": "Nenhuma registrada.",
+    "formula": "Dez faixas por idade: de R$ 783,00 a R$ 1.450,00.",
+    "base": "Portaria TJSP 10.855/2026.",
+    "dependencias": [],
+    "unidade": "R$/mês",
+    "limites": "Conforme a portaria.",
+    "arredondamento": "Valor tabelado."
+   },
+   "incidencias": {
+    "aq": {
+     "status": "negativa",
+     "regra": "Fora do vencimento e dos décimos, que formam a base do AQ.",
+     "fontes": [
+      "T20"
+     ],
+     "situacao": "Lida"
+    },
+    "ats": {
+     "status": "negativa",
+     "regra": "Não é vencimento nem verba permanente.",
+     "fontes": [
+      "L01",
+      "T21"
+     ],
+     "situacao": "Lida"
+    },
+    "sextaParte": {
+     "status": "negativa",
+     "regra": "Não é vencimento nem verba permanente.",
+     "fontes": [
+      "L01",
+      "T21"
+     ],
+     "situacao": "Lida"
+    },
+    "spprev": {
+     "status": "NC",
+     "regra": "Não está nas exclusões do art. 8º, § 1º; falta ato que trate a natureza.",
+     "fontes": [
+      "L07"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Não está nas exclusões do art. 8º, § 1º; falta ato que trate a natureza.",
+     "pendencia": "T-09",
+     "padraoAdotado": "negativa"
+    },
+    "iamspe": {
+     "status": "NC",
+     "regra": "O DL 257/1970, art. 20, § 3º, não lista a verba entre as exclusões.",
+     "fontes": [
+      "L10"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "O DL 257/1970, art. 20, § 3º, não lista a verba entre as exclusões.",
+     "pendencia": "T-09",
+     "padraoAdotado": "negativa"
+    },
+    "irrf": {
+     "status": "NC",
+     "regra": "O art. 6º, I, isenta alimentação e transporte fornecidos gratuitamente; falta o ato que trate o pagamento em dinheiro.",
+     "fontes": [
+      "L18"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "O art. 6º, I, isenta alimentação e transporte fornecidos gratuitamente; falta o ato que trate o pagamento em dinheiro.",
+     "pendencia": "T-20",
+     "padraoAdotado": "negativa"
+    },
+    "decimoTerceiro": {
+     "status": "negativa",
+     "regra": "Indenização e verba estranha à remuneração ficam fora (art. 1º, § 4º).",
+     "fontes": [
+      "L11"
+     ],
+     "situacao": "Lida"
+    },
+    "tercoFerias": {
+     "status": "NC",
+     "regra": "Falta demonstrativo de férias.",
+     "fontes": [
+      "T09"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Falta demonstrativo de férias.",
+     "pendencia": "T-13",
+     "padraoAdotado": "negativa"
+    },
+    "teto": {
+     "status": "NC",
+     "regra": "A CF, art. 37, § 11 (EC 135/2024), exige lei nacional para excluir parcela indenizatória; falta ler a regra de transição.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "A CF, art. 37, § 11 (EC 135/2024), exige lei nacional para excluir parcela indenizatória; falta ler a regra de transição.",
+     "pendencia": "T-07",
+     "padraoAdotado": "negativa"
+    }
+   },
+   "incorporacao": {
+    "status": "NC",
+    "regra": "Falta ato sobre a natureza.",
+    "fontes": [
+     "L07"
+    ],
+    "situacao": "A conferir",
+    "evidenciaFaltante": "Falta ato sobre a natureza.",
+    "pendencia": "T-09",
+    "padraoAdotado": "negativa"
+   },
+   "evidencia": {
+    "ato": "Portaria TJSP 10.855/2026",
+    "dispositivo": "Arts. 1º e 2º",
+    "url": "https://www.tjsp.jus.br/atcapi/dje/v1/caderno/pagina/download/site?idCaderno=10&idEdicao=4488&idVolume=4488&pagina=1#page=2",
+    "fontes": [
+     "T08"
+    ],
+    "situacao": "Lida",
+    "classificacaoProjeto": [
+     "N",
+     "C"
+    ],
+    "alcanceDecisaoJudicial": "Não aplicável.",
+    "situacaoCatalogo": "A conferir",
+    "catalogoNormativoIds": [],
+    "entregaAlvo": "Fase 8",
+    "testeAssociado": "A criar na entrega alvo"
+   }
+  },
+  {
+   "identificacao": {
+    "id": "AUXILIO_CRECHE",
+    "familia": "AUXILIO_CRECHE",
+    "codigoOficial": "NC",
+    "descricao": "Auxílio creche-escola",
+    "natureza": "indenizatória",
+    "orgao": "TJSP",
+    "beneficiario": "Servidor ativo do TJSP",
+    "regime": "Estatutário civil do Estado de São Paulo",
+    "fontePagadora": "Tribunal de Justiça de São Paulo"
+   },
+   "periodo": {
+    "vigenciaInicial": "2026-07-01",
+    "vigenciaFinal": null,
+    "efeitosFinanceirosInicio": "2026-07-01",
+    "efeitosFinanceirosFim": null,
+    "competenciaAquisicao": "mensal",
+    "competenciaReferencia": "mês da folha",
+    "competenciaPagamento": "mês da folha"
+   },
+   "calculo": {
+    "fatoGerador": "Concessão do benefício.",
+    "elegibilidade": "Servidor com filho em educação infantil, nos requisitos do programa.",
+    "incompatibilidades": "Nenhuma registrada.",
+    "formula": "R$ 855,00 por criança elegível.",
+    "base": "Portaria TJSP 10.854/2026.",
+    "dependencias": [],
+    "unidade": "R$/mês",
+    "limites": "Conforme a portaria.",
+    "arredondamento": "Valor tabelado."
+   },
+   "incidencias": {
+    "aq": {
+     "status": "negativa",
+     "regra": "Fora do vencimento e dos décimos, que formam a base do AQ.",
+     "fontes": [
+      "T20"
+     ],
+     "situacao": "Lida"
+    },
+    "ats": {
+     "status": "negativa",
+     "regra": "Não é vencimento nem verba permanente.",
+     "fontes": [
+      "L01",
+      "T21"
+     ],
+     "situacao": "Lida"
+    },
+    "sextaParte": {
+     "status": "negativa",
+     "regra": "Não é vencimento nem verba permanente.",
+     "fontes": [
+      "L01",
+      "T21"
+     ],
+     "situacao": "Lida"
+    },
+    "spprev": {
+     "status": "NC",
+     "regra": "Não está nas exclusões do art. 8º, § 1º; falta ato que trate a natureza.",
+     "fontes": [
+      "L07"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Não está nas exclusões do art. 8º, § 1º; falta ato que trate a natureza.",
+     "pendencia": "T-09",
+     "padraoAdotado": "negativa"
+    },
+    "iamspe": {
+     "status": "NC",
+     "regra": "O DL 257/1970, art. 20, § 3º, não lista a verba entre as exclusões.",
+     "fontes": [
+      "L10"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "O DL 257/1970, art. 20, § 3º, não lista a verba entre as exclusões.",
+     "pendencia": "T-09",
+     "padraoAdotado": "negativa"
+    },
+    "irrf": {
+     "status": "NC",
+     "regra": "O art. 6º, I, isenta alimentação e transporte fornecidos gratuitamente; falta o ato que trate o pagamento em dinheiro.",
+     "fontes": [
+      "L18"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "O art. 6º, I, isenta alimentação e transporte fornecidos gratuitamente; falta o ato que trate o pagamento em dinheiro.",
+     "pendencia": "T-20",
+     "padraoAdotado": "negativa"
+    },
+    "decimoTerceiro": {
+     "status": "negativa",
+     "regra": "Indenização e verba estranha à remuneração ficam fora (art. 1º, § 4º).",
+     "fontes": [
+      "L11"
+     ],
+     "situacao": "Lida"
+    },
+    "tercoFerias": {
+     "status": "NC",
+     "regra": "Falta demonstrativo de férias.",
+     "fontes": [
+      "T09"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Falta demonstrativo de férias.",
+     "pendencia": "T-13",
+     "padraoAdotado": "negativa"
+    },
+    "teto": {
+     "status": "NC",
+     "regra": "A CF, art. 37, § 11 (EC 135/2024), exige lei nacional para excluir parcela indenizatória; falta ler a regra de transição.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "A CF, art. 37, § 11 (EC 135/2024), exige lei nacional para excluir parcela indenizatória; falta ler a regra de transição.",
+     "pendencia": "T-07",
+     "padraoAdotado": "negativa"
+    }
+   },
+   "incorporacao": {
+    "status": "NC",
+    "regra": "Falta ato sobre a natureza.",
+    "fontes": [
+     "L07"
+    ],
+    "situacao": "A conferir",
+    "evidenciaFaltante": "Falta ato sobre a natureza.",
+    "pendencia": "T-09",
+    "padraoAdotado": "negativa"
+   },
+   "evidencia": {
+    "ato": "Portaria TJSP 10.854/2026",
+    "dispositivo": "Art. 1º",
+    "url": "https://www.tjsp.jus.br/atcapi/dje/v1/caderno/pagina/download/site?idCaderno=10&idEdicao=4487&idVolume=4487&pagina=1#page=2",
+    "fontes": [
+     "T07"
+    ],
+    "situacao": "Lida",
+    "classificacaoProjeto": [
+     "N",
+     "C"
+    ],
+    "alcanceDecisaoJudicial": "Não aplicável.",
+    "situacaoCatalogo": "A conferir",
+    "catalogoNormativoIds": [],
+    "entregaAlvo": "Fase 8",
+    "testeAssociado": "A criar na entrega alvo"
+   }
+  },
+  {
+   "identificacao": {
+    "id": "AUXILIO_FILHO_DEFICIENCIA",
+    "familia": "AUXILIO_FILHO_DEFICIENCIA",
+    "codigoOficial": "NC",
+    "descricao": "Auxílio a filho com deficiência",
+    "natureza": "indenizatória",
+    "orgao": "TJSP",
+    "beneficiario": "Servidor ativo do TJSP",
+    "regime": "Estatutário civil do Estado de São Paulo",
+    "fontePagadora": "Tribunal de Justiça de São Paulo"
+   },
+   "periodo": {
+    "vigenciaInicial": "2026-07-01",
+    "vigenciaFinal": null,
+    "efeitosFinanceirosInicio": "2026-07-01",
+    "efeitosFinanceirosFim": null,
+    "competenciaAquisicao": "mensal",
+    "competenciaReferencia": "mês da folha",
+    "competenciaPagamento": "mês da folha"
+   },
+   "calculo": {
+    "fatoGerador": "Concessão do benefício.",
+    "elegibilidade": "Servidor com filho com deficiência, nos requisitos do programa.",
+    "incompatibilidades": "Nenhuma registrada.",
+    "formula": "R$ 1.282,50 por filho elegível.",
+    "base": "Portaria TJSP 10.854/2026 .",
+    "dependencias": [],
+    "unidade": "R$/mês",
+    "limites": "Conforme a portaria.",
+    "arredondamento": "Valor tabelado."
+   },
+   "incidencias": {
+    "aq": {
+     "status": "negativa",
+     "regra": "Fora do vencimento e dos décimos, que formam a base do AQ.",
+     "fontes": [
+      "T20"
+     ],
+     "situacao": "Lida"
+    },
+    "ats": {
+     "status": "negativa",
+     "regra": "Não é vencimento nem verba permanente.",
+     "fontes": [
+      "L01",
+      "T21"
+     ],
+     "situacao": "Lida"
+    },
+    "sextaParte": {
+     "status": "negativa",
+     "regra": "Não é vencimento nem verba permanente.",
+     "fontes": [
+      "L01",
+      "T21"
+     ],
+     "situacao": "Lida"
+    },
+    "spprev": {
+     "status": "NC",
+     "regra": "Não está nas exclusões do art. 8º, § 1º; falta ato que trate a natureza.",
+     "fontes": [
+      "L07"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Não está nas exclusões do art. 8º, § 1º; falta ato que trate a natureza.",
+     "pendencia": "T-09",
+     "padraoAdotado": "negativa"
+    },
+    "iamspe": {
+     "status": "NC",
+     "regra": "O DL 257/1970, art. 20, § 3º, não lista a verba entre as exclusões.",
+     "fontes": [
+      "L10"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "O DL 257/1970, art. 20, § 3º, não lista a verba entre as exclusões.",
+     "pendencia": "T-09",
+     "padraoAdotado": "negativa"
+    },
+    "irrf": {
+     "status": "NC",
+     "regra": "O art. 6º, I, isenta alimentação e transporte fornecidos gratuitamente; falta o ato que trate o pagamento em dinheiro.",
+     "fontes": [
+      "L18"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "O art. 6º, I, isenta alimentação e transporte fornecidos gratuitamente; falta o ato que trate o pagamento em dinheiro.",
+     "pendencia": "T-20",
+     "padraoAdotado": "negativa"
+    },
+    "decimoTerceiro": {
+     "status": "negativa",
+     "regra": "Indenização e verba estranha à remuneração ficam fora (art. 1º, § 4º).",
+     "fontes": [
+      "L11"
+     ],
+     "situacao": "Lida"
+    },
+    "tercoFerias": {
+     "status": "NC",
+     "regra": "Falta demonstrativo de férias.",
+     "fontes": [
+      "T09"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Falta demonstrativo de férias.",
+     "pendencia": "T-13",
+     "padraoAdotado": "negativa"
+    },
+    "teto": {
+     "status": "NC",
+     "regra": "A CF, art. 37, § 11 (EC 135/2024), exige lei nacional para excluir parcela indenizatória; falta ler a regra de transição.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "A CF, art. 37, § 11 (EC 135/2024), exige lei nacional para excluir parcela indenizatória; falta ler a regra de transição.",
+     "pendencia": "T-07",
+     "padraoAdotado": "negativa"
+    }
+   },
+   "incorporacao": {
+    "status": "NC",
+    "regra": "Falta ato sobre a natureza.",
+    "fontes": [
+     "L07"
+    ],
+    "situacao": "A conferir",
+    "evidenciaFaltante": "Falta ato sobre a natureza.",
+    "pendencia": "T-09",
+    "padraoAdotado": "negativa"
+   },
+   "evidencia": {
+    "ato": "Portaria TJSP 10.854/2026 ",
+    "dispositivo": "Art. 1º",
+    "url": "https://www.tjsp.jus.br/atcapi/dje/v1/caderno/pagina/download/site?idCaderno=10&idEdicao=4487&idVolume=4487&pagina=1#page=2",
+    "fontes": [
+     "T07"
+    ],
+    "situacao": "Lida",
+    "classificacaoProjeto": [
+     "N",
+     "C"
+    ],
+    "alcanceDecisaoJudicial": "Não aplicável.",
+    "situacaoCatalogo": "A conferir",
+    "catalogoNormativoIds": [],
+    "entregaAlvo": "Fase 8",
+    "testeAssociado": "A criar na entrega alvo"
+   }
+  },
+  {
+   "identificacao": {
+    "id": "PECUNIA_LICENCA_PREMIO_FERIAS",
+    "familia": "PECUNIA_LICENCA_PREMIO_FERIAS",
+    "codigoOficial": "NC",
+    "descricao": "Licença-prêmio e férias em dinheiro",
+    "natureza": "indenizatória",
+    "orgao": "TJSP",
+    "beneficiario": "Servidor ativo do TJSP",
+    "regime": "Estatutário civil do Estado de São Paulo",
+    "fontePagadora": "Tribunal de Justiça de São Paulo"
+   },
+   "periodo": {
+    "vigenciaInicial": "2026-01-01",
+    "vigenciaFinal": null,
+    "efeitosFinanceirosInicio": "2026-01-01",
+    "efeitosFinanceirosFim": null,
+    "competenciaAquisicao": "mensal",
+    "competenciaReferencia": "mês da folha",
+    "competenciaPagamento": "mês da folha"
+   },
+   "calculo": {
+    "fatoGerador": "Saldo autorizado para pagamento.",
+    "elegibilidade": "Servidor com saldo e programa aberto.",
+    "incompatibilidades": "Nenhuma registrada.",
+    "formula": "Dias informados × remuneração ÷ 30, ou valor informado.",
+    "base": "Remuneração do mês.",
+    "dependencias": [],
+    "unidade": "R$ por evento",
+    "limites": "Teto remuneratório, quando ativado (fase 9).",
+    "arredondamento": "A conferir (T-04)."
+   },
+   "incidencias": {
+    "aq": {
+     "status": "negativa",
+     "regra": "Fora do vencimento e dos décimos, que formam a base do AQ.",
+     "fontes": [
+      "T20"
+     ],
+     "situacao": "Lida"
+    },
+    "ats": {
+     "status": "negativa",
+     "regra": "Não é vencimento nem verba permanente.",
+     "fontes": [
+      "L01",
+      "T21"
+     ],
+     "situacao": "Lida"
+    },
+    "sextaParte": {
+     "status": "negativa",
+     "regra": "Não é vencimento nem verba permanente.",
+     "fontes": [
+      "L01",
+      "T21"
+     ],
+     "situacao": "Lida"
+    },
+    "spprev": {
+     "status": "NC",
+     "regra": "Indenização fora da base no padrão adotado; falta ato.",
+     "fontes": [
+      "L07"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Indenização fora da base no padrão adotado; falta ato.",
+     "pendencia": "T-18",
+     "padraoAdotado": "negativa"
+    },
+    "iamspe": {
+     "status": "NC",
+     "regra": "Sem IAMSPE no padrão adotado, com aviso.",
+     "fontes": [
+      "L10"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Sem IAMSPE no padrão adotado, com aviso.",
+     "pendencia": "T-18",
+     "padraoAdotado": "negativa"
+    },
+    "irrf": {
+     "status": "NC",
+     "regra": "Sem IRRF quando não gozada por necessidade do serviço; falta leitura das súmulas 125 e 136 do STJ.",
+     "fontes": [
+      "L18"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Sem IRRF quando não gozada por necessidade do serviço; falta leitura das súmulas 125 e 136 do STJ.",
+     "pendencia": "T-18",
+     "padraoAdotado": "negativa"
+    },
+    "decimoTerceiro": {
+     "status": "negativa",
+     "regra": "Indenização e verba estranha à remuneração ficam fora (art. 1º, § 4º).",
+     "fontes": [
+      "L11"
+     ],
+     "situacao": "Lida"
+    },
+    "tercoFerias": {
+     "status": "negativa",
+     "regra": "Não é remuneração de férias.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "Lida"
+    },
+    "teto": {
+     "status": "NC",
+     "regra": "Fora da prévia do teto, com aviso.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Fora da prévia do teto, com aviso.",
+     "pendencia": "T-18",
+     "padraoAdotado": "negativa"
+    }
+   },
+   "incorporacao": {
+    "status": "negativa",
+    "regra": "Indenizatório.",
+    "fontes": [
+     "T09"
+    ],
+    "situacao": "Lida"
+   },
+   "evidencia": {
+    "ato": "Lei 10.261/1968 e Portaria TJSP 10.809/2026",
+    "dispositivo": "Licença-prêmio e indenização de férias",
+    "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei/1968/compilacao-lei-10261-28.10.1968.html",
+    "fontes": [
+     "L14",
+     "T09"
+    ],
+    "situacao": "A conferir",
+    "classificacaoProjeto": [
+     "N",
+     "P"
+    ],
+    "alcanceDecisaoJudicial": "Não aplicável.",
+    "situacaoCatalogo": "A conferir",
+    "catalogoNormativoIds": [],
+    "entregaAlvo": "Fase 7",
+    "testeAssociado": "A criar na entrega alvo"
+   }
+  },
+  {
+   "identificacao": {
+    "id": "DILIGENCIAS_OFICIAL",
+    "familia": "DILIGENCIAS_OFICIAL",
+    "codigoOficial": "NC",
+    "descricao": "Ressarcimento de diligências do Oficial de Justiça",
+    "natureza": "indenizatória",
+    "orgao": "TJSP",
+    "beneficiario": "Oficial de Justiça do TJSP",
+    "regime": "Estatutário civil do Estado de São Paulo",
+    "fontePagadora": "Tribunal de Justiça de São Paulo"
+   },
+   "periodo": {
+    "vigenciaInicial": "2026-05-01",
+    "vigenciaFinal": null,
+    "efeitosFinanceirosInicio": "2026-05-01",
+    "efeitosFinanceirosFim": null,
+    "competenciaAquisicao": "mensal",
+    "competenciaReferencia": "mês da folha",
+    "competenciaPagamento": "mês da folha"
+   },
+   "calculo": {
+    "fatoGerador": "Cumprimento de mandado.",
+    "elegibilidade": "Oficial de Justiça.",
+    "incompatibilidades": "Nenhuma registrada.",
+    "formula": "Valor informado, ou cotas × valor do mês. Fora do líquido da folha (D-07).",
+    "base": "NSCGJ, Tomo I, e comunicados mensais.",
+    "dependencias": [],
+    "unidade": "R$ por competência",
+    "limites": "Teto remuneratório, quando ativado (fase 9).",
+    "arredondamento": "A conferir (T-04)."
+   },
+   "incidencias": {
+    "aq": {
+     "status": "negativa",
+     "regra": "Fora do vencimento e dos décimos, que formam a base do AQ.",
+     "fontes": [
+      "T20"
+     ],
+     "situacao": "Lida"
+    },
+    "ats": {
+     "status": "negativa",
+     "regra": "Não é vencimento nem verba permanente.",
+     "fontes": [
+      "L01",
+      "T21"
+     ],
+     "situacao": "Lida"
+    },
+    "sextaParte": {
+     "status": "negativa",
+     "regra": "Não é vencimento nem verba permanente.",
+     "fontes": [
+      "L01",
+      "T21"
+     ],
+     "situacao": "Lida"
+    },
+    "spprev": {
+     "status": "NC",
+     "regra": "Ressarcimento fora da folha no padrão adotado.",
+     "fontes": [
+      "L07"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Ressarcimento fora da folha no padrão adotado.",
+     "pendencia": "T-19",
+     "padraoAdotado": "negativa"
+    },
+    "iamspe": {
+     "status": "NC",
+     "regra": "Ressarcimento fora da folha no padrão adotado.",
+     "fontes": [
+      "L10"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Ressarcimento fora da folha no padrão adotado.",
+     "pendencia": "T-19",
+     "padraoAdotado": "negativa"
+    },
+    "irrf": {
+     "status": "NC",
+     "regra": "Tratado como ressarcimento; falta informe de rendimentos.",
+     "fontes": [
+      "L18"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Tratado como ressarcimento; falta informe de rendimentos.",
+     "pendencia": "T-19",
+     "padraoAdotado": "negativa"
+    },
+    "decimoTerceiro": {
+     "status": "negativa",
+     "regra": "Indenização e verba estranha à remuneração ficam fora (art. 1º, § 4º).",
+     "fontes": [
+      "L11"
+     ],
+     "situacao": "Lida"
+    },
+    "tercoFerias": {
+     "status": "negativa",
+     "regra": "Não é remuneração de férias.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "Lida"
+    },
+    "teto": {
+     "status": "NC",
+     "regra": "Fora do teto no padrão adotado.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Fora do teto no padrão adotado.",
+     "pendencia": "T-19",
+     "padraoAdotado": "negativa"
+    }
+   },
+   "incorporacao": {
+    "status": "negativa",
+    "regra": "Ressarcimento de despesa.",
+    "fontes": [
+     "T22"
+    ],
+    "situacao": "Lida"
+   },
+   "evidencia": {
+    "ato": "NSCGJ, Tomo I",
+    "dispositivo": "Arts. 994 a 1.053",
+    "url": "https://www.tjsp.jus.br/Corregedoria/Comunicados/NSCGJTomoICompilada",
+    "fontes": [
+     "T22",
+     "T23",
+     "E04"
+    ],
+    "situacao": "Lida",
+    "classificacaoProjeto": [
+     "N",
+     "C"
+    ],
+    "alcanceDecisaoJudicial": "Não aplicável.",
+    "situacaoCatalogo": "A conferir",
+    "catalogoNormativoIds": [],
+    "entregaAlvo": "Fase 8",
+    "testeAssociado": "A criar na entrega alvo"
+   }
+  }
+ ],
+ "descontos": [
+  {
+   "id": "SPPREV",
+   "descricao": "Contribuição ao RPPS/SPPREV",
+   "conta": "11%, 12%, 14% e 16% por faixa (R$ 1.621,00; R$ 4.174,58; R$ 8.475,55), arredondada só no total.",
+   "deduzIrrf": "Sim",
+   "fontes": [
+    "E01",
+    "L07",
+    "L08"
+   ],
+   "situacao": "Lida"
+  },
+  {
+   "id": "INSS",
+   "descricao": "Comissionado sem cargo efetivo",
+   "conta": "7,5%, 9%, 12% e 14% até R$ 8.475,55.",
+   "deduzIrrf": "Sim",
+   "fontes": [
+    "E02"
+   ],
+   "situacao": "Lida"
+  },
+  {
+   "id": "SP_PREVCOM",
+   "descricao": "Previdência complementar",
+   "conta": "Até 7,5% do que passa do teto do RGPS.",
+   "deduzIrrf": "Sim, no limite legal (a conferir na fase 4)",
+   "fontes": [
+    "L09",
+    "E03"
+   ],
+   "situacao": "Lida",
+   "pendencia": "T-16"
+  },
+  {
+   "id": "IAMSPE",
+   "descricao": "Assistência médica",
+   "conta": "Titular 2% ou 3% (59 anos); beneficiário 0,5% ou 1%; agregado 2% ou 3%.",
+   "deduzIrrf": "Não",
+   "fontes": [
+    "L10"
+   ],
+   "situacao": "Lida"
+  },
+  {
+   "id": "IRRF",
+   "descricao": "Imposto de renda na fonte",
+   "conta": "Tabela mensal de global_config, dedução legal ou simplificada e redutor da Lei 15.270.",
+   "deduzIrrf": "—",
+   "fontes": [
+    "L16",
+    "L18"
+   ],
+   "situacao": "Lida"
+  },
+  {
+   "id": "PENSAO_ALIMENTICIA",
+   "descricao": "Pensão alimentícia",
+   "conta": "Percentual ou valor fixo (PROJECT_RULES, 4.3).",
+   "deduzIrrf": "Sim, com título confirmado",
+   "fontes": [
+    "L18"
+   ],
+   "situacao": "Lida"
+  },
+  {
+   "id": "ABATE_TETO",
+   "descricao": "Abate-teto",
+   "conta": "Excesso sobre R$ 41.845,49. Só prévia, desligado.",
+   "deduzIrrf": "Reduz as bases",
+   "fontes": [
+    "L17",
+    "E06"
+   ],
+   "situacao": "A conferir",
+   "pendencia": "T-07"
+  }
+ ]
+}
