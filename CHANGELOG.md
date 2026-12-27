@@ -1,3 +1,13 @@
+## TJSP: holerite salvo, PDF e Excel (fase 5, entrega 5b) — 27/12/2026
+
+- **Holerite salvo:** guarda respostas, linhas, memória e pendências do dia. Reabre igual mesmo se a configuração mudar. Ao editar, a tela avisa que recalculou pelas regras atuais e mostra o líquido salvo.
+- **PDF e Excel:** cabeçalho com cargo, referência, grau, lotação e previdência; memória com avisos, códigos de folha e normas. O arquivo diz quando o líquido não é definitivo.
+- **Troca de órgão:** o que não existe na outra folha é removido, com aviso.
+- **Correção em “Limpar”:** depois de reabrir um holerite da PMESP, limpar mantinha o resultado salvo na tela. Agora o resultado também é limpo.
+- **Competências:** 07 a 12/2026. Nenhuma regra de cálculo muda; a base normativa é a das entregas 4a e 4b.
+- **Não muda:** holerites salvos, PDF e Excel do PJU, do MPU, da JMU, do CJF e da PMESP. O órgão continua **Em breve**. Sem migration.
+- **Teste:** `tests/stateCivilHolerite.test.ts`, em `npm run test:tjsp`.
+
 ## TJSP: tela da folha básica (fase 5, entrega 5a) — 27/12/2026
 
 - **Tela:** as mesmas 12 etapas da folha federal, com situação, cargo com busca, lotação, grau, RETEJ, SPPREV ou INSS, SP-PREVCOM, IAMSPE por idade e dependentes. Resumo ao vivo, resultado, avisos e memória com códigos de folha e normas.

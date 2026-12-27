@@ -51,8 +51,15 @@ Quem está só em comissão não informa `pension`. Valor negativo, vazio ou fra
 - **Trocas:** mudar de cargo mantém lotação e grau que existem na tabela nova. Mudar para só comissão limpa o cargo e as respostas da SPPREV; a idade e o IAMSPE ficam. O aviso diz o que saiu e permite desfazer.
 - **Avisos:** a pendência aparece no cartão da verba e no resultado. Se muda o valor, o rótulo passa a “Líquido não definitivo”.
 - **Números:** percentuais, faixas de idade e limites mostrados na tela vêm da configuração.
-- **Salvar, PDF e Excel:** desligados até a entrega 5b.
 - **Imagens da entrega 5a:** [1280 px](../tjsp/telas/fase5a-1280.webp), [390 px](../tjsp/telas/fase5a-390.webp) e [360 px](../tjsp/telas/fase5a-360.webp).
+
+## Holerite salvo, PDF e Excel
+
+- **O que é salvo:** respostas (`stateCivil`), memória com parcelas, bases, descontos e pendências (`stateCivilMemory`), memória do IRRF, linhas e totais.
+- **Reabrir:** mostra as linhas, os totais e os avisos do dia em que foi salvo, mesmo que a configuração tenha mudado ou que o mês não esteja mais disponível. A tela avisa que os valores são os salvos.
+- **Editar:** a primeira mudança recalcula tudo pelas regras atuais. A tela avisa e mostra o líquido que estava salvo. O registro só muda se a pessoa salvar de novo.
+- **PDF e Excel:** cabeçalho com situação, cargo, referência, grau ou nível, lotação e previdência; linhas e totais iguais aos da tela; memória com avisos, códigos de folha e normas. O cabeçalho diz quando o líquido não é definitivo. A folha é reconhecida pelo próprio holerite, sem depender da configuração.
+- **Troca de órgão:** ao entrar nesta folha, os dados da anterior são removidos; ficam nome, competência, dependentes e observações. Ao sair, saem cargo, previdência e IAMSPE. A tela avisa nos dois casos.
 
 ## Composição
 
@@ -121,8 +128,10 @@ O mês só abre com SPPREV, INSS, IRRF e teto constitucional cadastrados. `missi
 | `stateCivilStateToParams.ts` | Respostas em aberto, meses disponíveis, trocas e parâmetros do motor |
 | `stateCivilSections.ts` | Textos das 12 etapas, busca, marcadores e verbas fora da conta |
 | `StateCivil*.tsx` | Etapas, cartões e memória |
-| `stateCivilPayslip.ts` | Linhas do holerite e memória em texto |
+| `stateCivilPayslip.ts` | Linhas do holerite, memória em texto e cabeçalho |
+| `stateCivilSnapshot.ts` | Holerite reaberto e avisos de valor salvo ou recalculado |
+| `statePayrollAuditRows.ts` | Memória da folha estadual, civil ou militar, para PDF e Excel |
 
 ## Testes
 
-`npm run test:tjsp`. O teste `tests/stateCivilCalculator.test.tsx` percorre as etapas da tela. O teste `tests/tjspFolhaBasica.test.ts` recompõe pelo motor os 702 totais do Anexo 03a e os 50 do Anexo 03b, parcela por parcela. O teste `tests/tjspDescontos.test.ts` confere os nove líquidos “sem auxílios” do plano (seção 10.1), as bordas de SPPREV, INSS e IRRF, o IAMSPE por idade e a independência das bases. Os perfis com AQ e com cargo em comissão entram com as parcelas prontas, porque a folha só as monta na fase 6.
+`npm run test:tjsp`. O teste `tests/stateCivilCalculator.test.tsx` percorre as etapas da tela, e o `tests/stateCivilHolerite.test.ts` confere salvar, reabrir, PDF, Excel e troca de órgão. O teste `tests/tjspFolhaBasica.test.ts` recompõe pelo motor os 702 totais do Anexo 03a e os 50 do Anexo 03b, parcela por parcela. O teste `tests/tjspDescontos.test.ts` confere os nove líquidos “sem auxílios” do plano (seção 10.1), as bordas de SPPREV, INSS e IRRF, o IAMSPE por idade e a independência das bases. Os perfis com AQ e com cargo em comissão entram com as parcelas prontas, porque a folha só as monta na fase 6.

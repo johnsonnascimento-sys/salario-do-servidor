@@ -4,7 +4,8 @@ import type { PayslipResultRow } from '../../../types/user';
 import { getPayslipById } from '../../../services/user/payslipService';
 import { hydrateCalculatorState } from '../../../utils/calculatorState';
 import { clearLegacyCalculatorStorage } from '../../../utils/privateSessionStorage';
-import { extractSavedMilitarySnapshotView, type SavedMilitarySnapshotView } from '../../../utils/militarySnapshot';
+import { extractSavedMilitarySnapshotView } from '../../../utils/militarySnapshot';
+import type { SavedStatePayrollView } from '../../../utils/stateCivilSnapshot';
 import type { CalculatorRestoreSnapshot, CalculatorRestoreSource } from '../../../types/calculatorRestore';
 
 interface UseCalculatorRestoreArgs {
@@ -13,7 +14,7 @@ interface UseCalculatorRestoreArgs {
   startBlank: boolean;
   restoreSnapshot?: CalculatorRestoreSnapshot;
   setState: Dispatch<SetStateAction<CalculatorState>>;
-  onFrozenMilitarySnapshot?: (view: SavedMilitarySnapshotView | null) => void;
+  onSavedView?: (view: SavedStatePayrollView | null) => void;
 }
 
 export function useCalculatorRestore({
@@ -22,7 +23,7 @@ export function useCalculatorRestore({
   startBlank,
   restoreSnapshot,
   setState,
-  onFrozenMilitarySnapshot,
+  onSavedView,
 }: UseCalculatorRestoreArgs) {
   const lastRestoreSourceRef = useRef('');
   const [formKey, setFormKey] = useState(0);
@@ -52,12 +53,12 @@ export function useCalculatorRestore({
     ) => {
       if (!active || !snapshot) return;
       const hydrated = hydrateCalculatorState(snapshot, savedRows);
-      if (hydrated.military && savedRows.length > 0 && onFrozenMilitarySnapshot) {
+      if ((hydrated.military || hydrated.stateCivilMemory) && savedRows.length > 0 && onSavedView) {
         const frozen = extractSavedMilitarySnapshotView(snapshot, savedRows, savedTotals);
-        onFrozenMilitarySnapshot(frozen);
+        onSavedView(frozen);
         setState(frozen.state);
       } else {
-        onFrozenMilitarySnapshot?.(null);
+        onSavedView?.(null);
         setState(hydrated);
       }
       setFormKey((prev) => prev + 1);
@@ -75,7 +76,7 @@ export function useCalculatorRestore({
 
     if (startBlank) {
       clearLegacyCalculatorStorage();
-      onFrozenMilitarySnapshot?.(null);
+      onSavedView?.(null);
       setState(hydrateCalculatorState(INITIAL_STATE));
       setFormKey((prev) => prev + 1);
       setRestoreReady(true);

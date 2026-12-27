@@ -6,7 +6,7 @@ import { abateTetoAuditRows } from '../utils/abateTetoPresentation';
 import { occupationalPayAuditRows } from '../utils/occupationalPayPresentation';
 import { commissionAuditRows } from '../utils/commissionPresentation';
 import { healthPlanAuditRows, housingAllowanceAuditRows } from '../utils/healthAndHousingExport';
-import { militaryAuditRows } from '../utils/militaryPayslip';
+import { statePayrollAudit } from '../utils/statePayrollAuditRows';
 import { saveAs } from 'file-saver';
 import { jsPDF } from 'jspdf';
 import { autoTable } from 'jspdf-autotable';
@@ -321,10 +321,10 @@ export const exportToPDF = (
         autoTable(doc, { head: [['Campo', 'Valor']], body: ceilingRows,
             startY: 24, theme: 'grid', styles: { fontSize: 8 }, margin: { bottom: 20 } });
     }
-    const militaryRows = militaryAuditRows(state);
-    if (militaryRows.length) {
-        doc.addPage(); doc.setFontSize(12); doc.setTextColor(0); doc.text('Memória da folha militar', 14, 18);
-        autoTable(doc, { head: [['Campo', 'Valor']], body: militaryRows, startY: 24, theme: 'grid', styles: { fontSize: 8 }, margin: { bottom: 20 } });
+    const stateAudit = statePayrollAudit(state);
+    if (stateAudit) {
+        doc.addPage(); doc.setFontSize(12); doc.setTextColor(0); doc.text(stateAudit.title, 14, 18);
+        autoTable(doc, { head: [['Campo', 'Valor']], body: stateAudit.rows, columnStyles: stateAudit.pdfColumns, startY: 24, theme: 'grid', styles: { fontSize: 8 }, margin: { bottom: 20 } });
     }
     const pdfBlob = doc.output('blob');
     const filename = options?.filename?.trim() || `Holerite_${state.mesRef}_${state.anoRef}`;
@@ -438,8 +438,8 @@ export const exportToExcel = (
     if (ceilingRows.length) {
         sheets.push({ name: 'Memória do abate-teto', rows: [['Campo', 'Valor'], ...ceilingRows], colWidths: [50, 76] });
     }
-    const militaryRows = militaryAuditRows(state);
-    if (militaryRows.length) sheets.push({ name: 'Memória militar', rows: [['Campo', 'Valor'], ...militaryRows], colWidths: [45, 90] });
+    const stateAudit = statePayrollAudit(state);
+    if (stateAudit) sheets.push({ name: stateAudit.sheetName, rows: [['Campo', 'Valor'], ...stateAudit.rows], colWidths: [45, 90] });
     const wbout = buildXlsxBytes(sheets);
     const excelBlob = new Blob([wbout.buffer as ArrayBuffer], {
         type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',

@@ -47,14 +47,22 @@
     "src/services/agency/engine/types.ts",
     "src/services/agency/adapters/stateCivilStateToParams.ts",
     "src/services/agency/adapters/stateToParams.ts",
-    "src/components/Calculator/stateCivilSections.ts"
+    "src/components/Calculator/stateCivilSections.ts",
+    "src/utils/calculatorState.ts",
+    "src/utils/stateCivilSnapshot.ts",
+    "src/utils/orgSwitchSanitizer.ts",
+    "src/hooks/useCalculator.ts",
+    "src/components/Calculator/hooks/useCalculatorRestore.ts"
   ],
   "result": [
     "src/services/agency/engine/modules/stateCivilPayroll.ts",
     "src/utils/stateCivilPayslip.ts",
     "src/utils/calculatorResultRows.ts",
     "src/utils/mapCalculationResult.ts",
-    "src/components/Calculator/StateCivilMemorySection.tsx"
+    "src/components/Calculator/StateCivilMemorySection.tsx",
+    "src/utils/statePayrollAuditRows.ts",
+    "src/utils/exportHeader.ts",
+    "src/services/exportService.ts"
   ],
   "rule": "src/docs/regras/REMUNERACAO_CIVIL_ESTADUAL.md",
   "tests": [
@@ -63,6 +71,8 @@
     "scripts/test-tjsp-folha-basica.mjs",
     "scripts/test-tjsp-config.mjs",
     "tests/stateCivilCalculator.test.tsx",
-    "scripts/test-state-civil-calculator.mjs"
+    "scripts/test-state-civil-calculator.mjs",
+    "tests/stateCivilHolerite.test.ts",
+    "scripts/test-state-civil-holerite.mjs"
   ]
 }

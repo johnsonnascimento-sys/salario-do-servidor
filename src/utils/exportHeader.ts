@@ -1,5 +1,6 @@
 import type { CalculatorState, CourtConfig } from '../types';
 import { resolveOrgCapabilities } from '../services/config/orgCapabilities';
+import { stateCivilHeaderFields } from './stateCivilPayslip';
 
 const DEFAULT_CARGO_LABELS: Record<string, string> = {
   analista: 'Analista Judiciário',
@@ -52,7 +53,10 @@ export const buildPayslipHeaderFields = (
   }
 
   const dependents = String(Math.max(0, Math.trunc(Number(state.dependentes) || 0)));
-  // Holerites salvos são exportados sem a configuração: a folha militar é reconhecida pelo próprio estado.
+  // Holerites salvos são exportados sem a configuração: a folha estadual é reconhecida pelo próprio estado.
+  if (state.stateCivilMemory) {
+    return [...fields, ...stateCivilHeaderFields(state.stateCivilMemory, state.stateCivil?.limitedToRgpsCeiling), ['Dependentes (IR)', dependents]];
+  }
   if (state.military) {
     const rankLabel = state.militaryMemory?.padraoDisplay?.label ?? state.padrao;
     const inactive = state.militaryMemory?.inactive;
