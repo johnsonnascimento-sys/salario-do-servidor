@@ -1,7 +1,7 @@
 import React from 'react';
 import { AlertCircle } from 'lucide-react';
 import type { CalculatorState, CourtConfig } from '../../types';
-import type { StateCivilInputs, StateCivilParcel, StateCivilPayrollMemory } from '../../types/stateCivilPayroll';
+import type { StateCivilInputs, StateCivilParcel, StateCivilPayrollMemory, StateCivilPendency } from '../../types/stateCivilPayroll';
 import { formatCurrency } from '../../utils/calculations';
 import { stateCivilParcelCalculation, stateCivilPendencyText } from '../../utils/stateCivilPayslip';
 import { CalculatorCardHeading } from './CalculatorCardHeading';
@@ -73,22 +73,24 @@ export const StateCivilAmountList: React.FC<{ lines: StateCivilAmountLine[]; lab
     </dl>
 );
 
+/** Lista de avisos dentro de um cartão. */
+export const StateCivilNoteList: React.FC<{ notes: StateCivilPendency[] }> = ({ notes }: { notes: StateCivilPendency[] }) => notes.length === 0 ? null : (
+    <ul className="space-y-1 text-body-xs text-warning-800 dark:text-warning-200">
+        {notes.map(note => (
+            <li key={note.id} className="flex items-start gap-1.5">
+                <AlertCircle size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
+                <span><span className="font-semibold">Aviso:</span> {stateCivilPendencyText(note)}</span>
+            </li>
+        ))}
+    </ul>
+);
+
 /** Avisos das regras sem confirmação que tocam o cartão. */
 export const StateCivilPendencyNotes: React.FC<{ memory?: StateCivilPayrollMemory; subjects: string[] }> = ({ memory, subjects }: { memory?: StateCivilPayrollMemory; subjects: string[] }) => {
     // O aviso que vale para o cartão inteiro não repete os nomes; o que vale para parte diz qual.
     const notes = (memory?.pendencies ?? []).filter(item => item.subjects.some(subject => subjects.includes(subject)))
         .map(item => ({ ...item, subjects: subjects.every(subject => item.subjects.includes(subject)) ? [] : item.subjects.filter(subject => subjects.includes(subject)) }));
-    if (notes.length === 0) return null;
-    return (
-        <ul className="space-y-1 text-body-xs text-warning-800 dark:text-warning-200">
-            {notes.map(note => (
-                <li key={note.id} className="flex items-start gap-1.5">
-                    <AlertCircle size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
-                    <span><span className="font-semibold">Aviso:</span> {stateCivilPendencyText(note)}</span>
-                </li>
-            ))}
-        </ul>
-    );
+    return <StateCivilNoteList notes={notes} />;
 };
 
 /** Parcelas geradas pelo cartão, com a conta do motor e os avisos de cada uma. */

@@ -1,6 +1,7 @@
 /** Folha de servidor civil estadual: `power_config.state_civil_positions` e `state_civil_payroll_rules`. */
 import type { CalendarDaySelection } from './rubrics';
 import type { StateAlimonyComposition, StateAlimonyInput } from './stateAlimony';
+import type { StateCivilCeilingMemory } from './stateCivilCeiling';
 import type { StateCivilEventMemory, StateCivilLeaveCashInput, StateCivilLeaveCashKind, StateCivilThirteenthInput, StateCivilVacationInput } from './stateCivilEvents';
 
 /** Versão declarativa (AAAA-MM-DD) com fonte; `valid_to` nulo indica regra em vigor. */
@@ -385,7 +386,7 @@ export interface StateCivilPendency {
 
 export type StateCivilDiscountId =
     | 'spprev' | 'inss' | 'previdencia_complementar' | 'iamspe' | 'iamspe_beneficiarios' | 'iamspe_agregados' | 'irrf'
-    | 'antecipacao_13' | 'pensao_alimenticia';
+    | 'antecipacao_13' | 'pensao_alimenticia' | 'abate_teto';
 
 /** Desconto do mês com a base usada e a conta. */
 export interface StateCivilDiscount {
@@ -428,6 +429,8 @@ export interface StateCivilPayrollMemory {
     events?: StateCivilEventMemory[];
     alimony?: StateCivilAlimonyMemory;
     warrants?: StateCivilWarrantMemory;
+    /** Conferência do teto. Ausente sem regra cadastrada e em holerites salvos antes dela. */
+    ceiling?: StateCivilCeilingMemory;
     pendencies: StateCivilPendency[];
     qualification?: {
         title: StateCivilTitle;

@@ -1,3 +1,16 @@
+## TJSP: abate-teto desligado (fase 9) — 27/12/2026
+
+- **Estimativa:** novo cartão em Descontos, com soma, limite, excesso, verbas de cada grupo e bases. Diz que nada é descontado. Também na memória, no PDF e no Excel.
+- **Desligado:** `abate_teto_activation` com `enabled: false`. Bases, descontos, linhas e líquido ficam iguais aos de antes.
+- **Limite:** R$ 41.845,49 em 12/2026, da configuração (CE/SP, art. 115, XII).
+- **Verbas:** classificadas pela Resolução CNJ nº 14/2006, arts. 2º a 4º. O 13º e o terço são comparados em separado.
+- **Pendentes:** abono de permanência, auxílio a filho com deficiência e diligências ficam fora da soma, com aviso (T-07, T-17 e A-13, nova).
+- **Conta pronta:** com a ativação ligada em teste, o corte reduz SPPREV, IAMSPE e IRRF uma vez. Ligar exige homologação.
+- **Competências:** 07 a 12/2026.
+- **Migration:** `20261228140000_tjsp_abate_teto_rules.sql`, **não aplicada** em produção, como as quatro das fases 7 e 8. Sem ela, só a estimativa não aparece.
+- **Não muda:** nenhum resultado da PMESP nem dos outros órgãos. O órgão continua **Em breve**.
+- **Testes:** `tests/tjspAbateTeto.test.ts`, `tests/stateCivilCalculator.test.tsx` e `tests/stateCivilHolerite.test.ts`, em `npm run test:tjsp`.
+
 ## TJSP: diligências do Oficial de Justiça (fase 8, entrega 8b) — 27/12/2026
 
 - **Quadro próprio:** valor recebido, ou cotas da justiça gratuita, antecipação e mandados pagos (NSCGJ, Tomo I, arts. 1.040, 1.045 e 1.046; Comunicado CG nº 385/2026).

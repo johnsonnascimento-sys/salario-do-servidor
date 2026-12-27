@@ -51,6 +51,12 @@ export interface StateCeilingParcel {
     taxableCents?: number;
 }
 
+/** `excesso`: abate não ativado. `misto`: descontos diferentes. `pendentes`: parcela não confirmada. `limite`: teto a conferir. */
+export interface StateCeilingNotice {
+    key: 'excesso' | 'misto' | 'pendentes' | 'limite';
+    message: string;
+}
+
 export interface StateCeilingResult {
     /** Composição e excesso. `applied` diz se o abate entrou na folha. */
     ceiling?: StateCeiling;
@@ -60,14 +66,19 @@ export interface StateCeilingResult {
     pending: string[];
 }
 
+/** O mesmo resultado, com os avisos identificados, para a folha que escreve parte deles de outro modo. */
+export interface StateCeilingAssessment extends Omit<StateCeilingResult, 'pending'> {
+    notices: StateCeilingNotice[];
+}
+
 const LABEL = 'Abate-teto constitucional';
 const UNCLASSIFIED = 'Sem enquadramento cadastrado';
-const EMPTY: StateCeilingResult = { cut: { grossCents: 0, pensionCents: 0, medicalCents: 0, taxableCents: 0 }, pending: [] };
+const EMPTY: StateCeilingAssessment = { cut: { grossCents: 0, pensionCents: 0, medicalCents: 0, taxableCents: 0 }, notices: [] };
 
 export const formatCeilingAmount = (cents: number) =>
     centsToCurrency(cents).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
-const listLabels = (labels: string[]) => new Intl.ListFormat('pt-BR', { type: 'conjunction' }).format([...new Set(labels)]);
+export const listCeilingLabels = (labels: string[]) => new Intl.ListFormat('pt-BR', { type: 'conjunction' }).format([...new Set(labels)]);
 
 function isActive(config: CourtConfig, competence: string): boolean {
     // A ativação não tem fonte própria: vale a única versão que cobre o mês.
@@ -84,12 +95,12 @@ function isActive(config: CourtConfig, competence: string): boolean {
  * Quando o excesso envolve parcelas fora de uma das bases (caso misto), a base só cai pelo que é certo:
  * o excesso que essas parcelas não conseguem absorver. O restante vira ressalva.
  */
-export function calculateStateCeiling(
+export function assessStateCeiling(
     config: CourtConfig,
     competence: string,
     parcels: StateCeilingParcel[],
     texts: StateCeilingTexts,
-): StateCeilingResult {
+): StateCeilingAssessment {
     const active = isActive(config, competence);
     const rule = resolveMonth(config.abateTetoRules?.versions, competence);
     const [year, month] = competence.split('-').map(Number);
@@ -130,14 +141,14 @@ export function calculateStateCeiling(
             ? `de ${formatCeilingAmount(item.certain)} a ${formatCeilingAmount(item.possible)}`
             : `até ${formatCeilingAmount(item.possible)}`}`).join('; ')}.`;
 
-    const pending = [
+    const notices: StateCeilingNotice[] = [
         ...(excessCents > 0 && !active
-            ? [`${LABEL}: a remuneração passa do teto em ${formatCeilingAmount(excessCents)}, e o abate ainda não está ativado. O líquido pode ser menor.`] : []),
+            ? [{ key: 'excesso' as const, message: `${LABEL}: a remuneração passa do teto em ${formatCeilingAmount(excessCents)}, e o abate ainda não está ativado. O líquido pode ser menor.` }] : []),
         ...(excessCents > 0 && uncertain.length > 0
-            ? [`${LABEL}: o excesso envolve parcelas com descontos diferentes e falta o critério do órgão pagador (${texts.mixedPendingId}). ${mixedText}`] : []),
+            ? [{ key: 'misto' as const, message: `${LABEL}: o excesso envolve parcelas com descontos diferentes e falta o critério do órgão pagador (${texts.mixedPendingId}). ${mixedText}` }] : []),
         ...(excessWithPendingCents > excessCents
-            ? [`${LABEL}: ${listLabels(unconfirmed.map(item => item.label))} sem enquadramento confirmado, fora da soma. Dentro dela, o excesso seria de ${formatCeilingAmount(excessWithPendingCents)}, e não de ${formatCeilingAmount(excessCents)}.`] : []),
-        ...(excessWithPendingCents > 0 && reference.pendingCheck ? [`${LABEL}: ${reference.pendingCheck}`] : []),
+            ? [{ key: 'pendentes' as const, message: `${LABEL}: ${listCeilingLabels(unconfirmed.map(item => item.label))} sem enquadramento confirmado, fora da soma. Dentro dela, o excesso seria de ${formatCeilingAmount(excessWithPendingCents)}, e não de ${formatCeilingAmount(excessCents)}.` }] : []),
+        ...(excessWithPendingCents > 0 && reference.pendingCheck ? [{ key: 'limite' as const, message: `${LABEL}: ${reference.pendingCheck}` }] : []),
     ];
 
     const components: StateCeilingComponent[] = present.map(parcel => ({
@@ -163,6 +174,12 @@ export function calculateStateCeiling(
         },
         limitCents,
         cut: { grossCents: excessCents, pensionCents: pension.certain, medicalCents: medical.certain, taxableCents: taxable.certain },
-        pending,
+        notices,
     };
+}
+
+/** Teto da folha mensal com os avisos em texto. */
+export function calculateStateCeiling(...args: Parameters<typeof assessStateCeiling>): StateCeilingResult {
+    const { notices, ...result } = assessStateCeiling(...args);
+    return { ...result, pending: notices.map(notice => notice.message) };
 }

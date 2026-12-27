@@ -61,7 +61,7 @@ assert.equal(org.status, 'coming_soon');
 
 // Padrões por referência e grau iguais à transcrição oficial.
 const power = Object.fromEntries(afterFirst.tjspPower.map(row => [row.config_key, row.config_value]));
-assert.deepEqual(Object.keys(power).sort(), ['adjustment_schedule', 'career_catalog', 'constitutional_ceiling_subcap',
+assert.deepEqual(Object.keys(power).sort(), ['abate_teto_activation', 'abate_teto_rules', 'adjustment_schedule', 'career_catalog', 'constitutional_ceiling_subcap',
   'payroll_rules', 'remuneration_model', 'salary_bases', 'state_civil_payroll_rules', 'state_civil_positions']);
 const referenceKey = (scale, reference) => scale === 'efetivos_30h' ? `${reference}J-CE` : `${reference}-${scale === 'comissao' ? 'CC' : 'CE'}`;
 const expectedBases = {};
@@ -123,6 +123,13 @@ for (const id of [...rules.representation.versions[0].eligible_position_ids, ...
   ...rules.permanence_allowance.versions[0].restricted_position_ids,
   ...rules.gratifications.versions[0].items.flatMap(item => item.eligible_position_ids ?? [])]) assert.ok(ids.has(id), id);
 for (const item of rules.gratifications.versions[0].items) assert.ok(rubricIds.has(item.id), item.id);
+
+// Abate-teto: desligado, com todas as verbas na matriz. Só soma ao mês a verba que a rubrica marca como sujeita ao teto.
+const { rubrics: ceiling } = power.abate_teto_rules.versions[0];
+assert.ok(power.abate_teto_activation.versions.every(item => item.enabled === false));
+assert.deepEqual(Object.keys(ceiling).sort(), [...rubricIds].sort());
+for (const { id, bases } of rules.rubrics) assert.equal(ceiling[id].kind === 'monthly', bases.ceiling === 'yes', `abate_teto_rules.${id}`);
+for (const id of ['decimo_terceiro', 'terco_ferias']) assert.equal(ceiling[id].kind, 'separate', id);
 
 // O dicionário prevalece: o afirmado entra, o negado não entra por padrão e o não confirmado leva aviso.
 const dictionary = JSON.parse(read('src/docs/tjsp/DICIONARIO_RUBRICAS.json'));
@@ -201,7 +208,7 @@ try {
   await assert.rejects(new ConfigService().getEffectiveConfig('tjsp'), OrgComingSoonError);
 
   const { validateDeclarativePayrollConfig } = await server.ssrLoadModule('/src/services/admin/remunerationConfigValidation.ts');
-  for (const key of ['remuneration_model', 'constitutional_ceiling_subcap', 'state_civil_positions', 'state_civil_payroll_rules']) {
+  for (const key of ['remuneration_model', 'constitutional_ceiling_subcap', 'abate_teto_rules', 'abate_teto_activation', 'state_civil_positions', 'state_civil_payroll_rules']) {
     validateDeclarativePayrollConfig(key, power[key]);
   }
   const broken = (key, change) => {

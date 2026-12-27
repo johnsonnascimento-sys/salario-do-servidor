@@ -58,7 +58,7 @@ Quem está só em comissão não informa `pension`. Valor negativo, vazio ou fra
 | Imposto de Renda | Dependentes e memória com o redutor |
 | Observações, Resultado | Iguais às da folha federal, com avisos, bases, códigos de folha e normas |
 | Créditos eventuais | Substituição: um bloco por cargo, com lotação, nível e dias por quantidade, períodos ou dias avulsos. 13º: antecipação ou acerto, com as respostas do ano e “Personalizar”. Terço de férias: inteiro ou proporcional, com dias, período e “Personalizar” |
-| Descontos | Pensão alimentícia: percentual ou valor fixo, título e “Personalizar” |
+| Descontos | Pensão alimentícia: percentual ou valor fixo, título e “Personalizar”. Abate-teto: estimativa, só para leitura |
 | Créditos (avulsos), Descontos (consignações, faltas e avulsos) | Cartão “Ainda não entra na conta”, com as verbas que ficam fora do líquido |
 
 - **Sem suposição:** cargo, limite ao teto do INSS e IAMSPE começam sem resposta. A tela lista o que falta e leva à pergunta. Não é erro, e não há líquido até a última resposta.
@@ -274,6 +274,27 @@ Cada base é somada em separado, pela incidência de cada parcela. `yes` entra, 
 
 > Veja no contracheque se a base da SPPREV para no teto do INSS. O regime complementar vale no TJSP desde 23/06/2014. Quem ingressou depois costuma ter o limite. Quem ingressou antes só tem o limite se aderiu ao regime complementar. Quem veio de outro cargo público, sem intervalo, pode ter mantido a regra antiga.
 
+## Abate-teto
+
+Base: CE/SP, art. 115, XII e § 7º; [Resolução CNJ nº 14/2006](https://atos.cnj.jus.br/atos/detalhar/178), arts. 2º a 4º. Limite: 90,25% do subsídio do STF, R$ 41.845,49 em 12/2026, em `constitutional_ceiling_subcap`.
+
+- **Desligado:** `abate_teto_activation` está com `enabled: false`. A folha mostra a estimativa e não muda bases, descontos, linhas nem líquido.
+- **Onde aparece:** no cartão da etapa Descontos, na memória, no PDF e no Excel. No resultado, o cartão só aparece quando há excesso, ou pode haver.
+- **Matriz:** `abate_teto_rules`, por `id` da rubrica. É ela que vale na conta. O campo `bases.ceiling` da rubrica é só referência.
+
+| Enquadramento | Verbas | Efeito |
+| --- | --- | --- |
+| `monthly` | Padrão, GJ, outras parcelas da tabela, RETEJ, gratificações, décimos, comissão, substituição, AQ, quinquênios, sexta-parte e insalubridade | Entram na soma do mês |
+| `separate` | 13º e terço de férias (Resolução, art. 3º, II e III) | Cada um é comparado sozinho com o limite |
+| `excluded` | Auxílios alimentação, transporte, saúde e creche-escola; licença-prêmio e férias em dinheiro (art. 4º, I e III), a conferir | Fora da soma |
+| `pending` | Abono de permanência (T-17), auxílio a filho com deficiência e diligências | Fora da soma, **com aviso** |
+
+- **Verba fora da matriz:** é tratada como pendente.
+- **Aviso da verba pendente:** sai sempre que ela é paga. Se ela pode criar ou aumentar o excesso, o aviso traz o valor e o líquido fica não definitivo.
+- **Excesso com o corte desligado:** sai o aviso T-07, com o nome do evento quando o excesso é do 13º ou do terço.
+- **Quando for ligado:** o excesso vira o desconto “Abate-teto constitucional”, antes de SPPREV, IAMSPE e IRRF, e reduz essas bases. O abono acompanha a SPPREV menor. O 13º e o terço têm corte próprio. Se a verba cortada não entra em todas as bases, a conta usa a maior retenção, com aviso: falta o critério do TJSP. Ligar exige homologação.
+- **Recusa:** com o corte ligado, evento classificado como `monthly` gera erro, porque não há conta definida para ele.
+
 ## Vigência
 
 Cada bloco exige uma única versão, com fonte, que cubra o mês inteiro. Mês sem versão, com versão parcial ou com duas versões gera erro. Falta de regra nunca vira zero.
@@ -322,6 +343,7 @@ O mês só abre com SPPREV, INSS, IRRF e teto constitucional cadastrados. `missi
 | `stateCivilVacation.ts` | Terço de férias: dias, períodos, composição e conta |
 | `stateCivilPermanence.ts` | Abono de permanência: restrição por cargo e valor |
 | `stateCivilLeaveCash.ts` | Licença-prêmio e férias em dinheiro: dias, terço e imposto somado ao do mês |
+| `stateCivilCeilingParcels.ts` | Abate-teto: parcelas, 13º e terço à parte, corte e avisos. O corte sai de `stateCeiling.ts`, comum à folha militar |
 | `stateCivilAlimony.ts` | Pensão alimentícia: validação, eventos alcançados e avisos |
 | `stateCivilEventAnswers.ts` | Perguntas em aberto dos eventos, ditas pelo motor |
 | `stateCivilEventText.ts` | Conta dos eventos em texto, para tela, PDF e Excel |
@@ -329,4 +351,4 @@ O mês só abre com SPPREV, INSS, IRRF e teto constitucional cadastrados. `missi
 
 ## Testes
 
-`npm run test:tjsp`. O teste `tests/stateCivilCalculator.test.tsx` percorre as etapas da tela, e o `tests/stateCivilHolerite.test.ts` confere salvar, reabrir, PDF, Excel e troca de órgão. O teste `tests/tjspFolhaBasica.test.ts` recompõe pelo motor os 702 totais do Anexo 03a e os 50 do Anexo 03b, parcela por parcela. O teste `tests/tjspDescontos.test.ts` confere os nove líquidos “sem auxílios” do plano (seção 10.1), as bordas de SPPREV, INSS e IRRF, o IAMSPE por idade e a independência das bases. O teste `tests/tjspAdicionais.test.ts` confere o tutorial da SGP por natureza, os líquidos com AQ, o Oficial 7R, os aniversários de 5 e 20 anos, as gratificações e a troca de padrão só pela configuração. O teste `tests/tjspComissao.test.ts` confere os dois líquidos de comissionado do plano, as 25 classes nos dois níveis, a base ampliada e a opção pelo cargo efetivo. O teste `tests/tjspEventos.test.ts` confere os eventos no motor, e o `tests/stateCivilEvents.test.tsx`, na tela. O teste `tests/tjspAuxilios.test.ts` confere os nove líquidos completos da seção 10.1, a independência das bases, 13 dias, as dez faixas de idade e as entradas recusadas. Os testes `tests/tjspSubstituicao.test.ts` e `tests/stateCivilSubstitution.test.tsx` conferem a substituição no motor e na tela.
+`npm run test:tjsp`. O teste `tests/stateCivilCalculator.test.tsx` percorre as etapas da tela, e o `tests/stateCivilHolerite.test.ts` confere salvar, reabrir, PDF, Excel e troca de órgão. O teste `tests/tjspFolhaBasica.test.ts` recompõe pelo motor os 702 totais do Anexo 03a e os 50 do Anexo 03b, parcela por parcela. O teste `tests/tjspDescontos.test.ts` confere os nove líquidos “sem auxílios” do plano (seção 10.1), as bordas de SPPREV, INSS e IRRF, o IAMSPE por idade e a independência das bases. O teste `tests/tjspAdicionais.test.ts` confere o tutorial da SGP por natureza, os líquidos com AQ, o Oficial 7R, os aniversários de 5 e 20 anos, as gratificações e a troca de padrão só pela configuração. O teste `tests/tjspComissao.test.ts` confere os dois líquidos de comissionado do plano, as 25 classes nos dois níveis, a base ampliada e a opção pelo cargo efetivo. O teste `tests/tjspEventos.test.ts` confere os eventos no motor, e o `tests/stateCivilEvents.test.tsx`, na tela. O teste `tests/tjspAuxilios.test.ts` confere os nove líquidos completos da seção 10.1, a independência das bases, 13 dias, as dez faixas de idade e as entradas recusadas. O teste `tests/tjspAbateTeto.test.ts` confere o limite em centavos, a verba pendente, o 13º e o terço à parte, o líquido igual com e sem a regra e a conta ligada. Os testes `tests/tjspSubstituicao.test.ts` e `tests/stateCivilSubstitution.test.tsx` conferem a substituição no motor e na tela.

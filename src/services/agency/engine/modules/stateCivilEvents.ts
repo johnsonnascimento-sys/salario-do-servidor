@@ -10,6 +10,7 @@ import { resolveMonth } from '../../../config/monthlyRule';
 import { centsToCurrency, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
 import type { IAgencyCalculationParams } from '../types';
 import type { StateAlimonyPlan } from './stateAlimony';
+import { cutStateCivilEvent, type StateCivilCeilingCut } from './stateCivilCeilingParcels';
 import { eventStateCivilAlimony, isStateCivilEventInAlimony } from './stateCivilAlimony';
 import { calculateStateCivilBaseDiscounts, missingStateCivilTables, type StateCivilBaseCents, type StateCivilDiscountEvent } from './stateCivilDiscounts';
 import { calculateStateCivilEarnings } from './stateCivilEarnings';
@@ -29,6 +30,8 @@ export interface StateCivilEventContext {
     parcels: StateCivilParcel[];
     /** Pensão alimentícia já validada. */
     alimony?: StateAlimonyPlan;
+    /** Abate-teto do mês; ausente quando ele não se aplica. */
+    ceilingCut?: StateCivilCeilingCut;
 }
 
 export interface StateCivilEventResult {
@@ -39,6 +42,8 @@ export interface StateCivilEventResult {
     incomeTaxMemory?: IncomeTaxCalculationMemory;
     /** Linha do evento na base da pensão; ausente quando ele sai sem descontos. */
     alimonyRow?: StateAlimonyRow;
+    /** Abate-teto aplicado a evento com parcelas de descontos diferentes. */
+    ceilingMixed?: boolean;
     pendencies: StateCivilPendencySource[];
     notices: StateCivilPendency[];
 }
@@ -162,9 +167,10 @@ export function closeStateCivilEvent(
 ): Omit<StateCivilEventResult, 'notices'> {
     const grossCents = amounts.manualCents ?? amounts.computedCents;
     const share = eventStateCivilAlimony(alimony, id, rubric.id, creditLabel, grossCents);
-    const result = discount && calculateStateCivilBaseDiscounts(params, config, rules, discount.input, competence, discount.bases, discount.event,
-        share && { ...share, paidCents: alimonyPaidCents });
-    const discounts = [...(result?.discounts ?? []), ...others];
+    const cut = cutStateCivilEvent(config, competence, { code: rubric.id, label: creditLabel, grossCents, bases: discount?.bases });
+    const result = discount && calculateStateCivilBaseDiscounts(params, config, rules, discount.input, competence, cut?.reduced ?? discount.bases, discount.event,
+        share && { ...share, paidCents: alimonyPaidCents }, cut);
+    const discounts = [...(result?.discounts ?? (cut ? [cut.discount] : [])), ...others];
     const discountCents = sumClosedCents(discounts.map(item => roundHalfUpToCents(item.amount)));
     return {
         event: {
@@ -175,6 +181,7 @@ export function closeStateCivilEvent(
         },
         grossCents, discountCents, netCents: grossCents - discountCents,
         incomeTaxMemory: result?.incomeTaxMemory,
+        ...(cut?.mixed && { ceilingMixed: true }),
         ...(alimony && discount && grossCents > 0 && { alimonyRow: {
             key: id, label: creditLabel, amount: centsToCurrency(grossCents), included: isStateCivilEventInAlimony(alimony, id, rubric.id),
         } }),

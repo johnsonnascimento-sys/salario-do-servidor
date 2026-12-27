@@ -5,7 +5,8 @@ import {
     closeStateCivilEvent, missingTableMessage, referenceParcels, requireStateCivilEventRubric, resolveReference, stateCivilEventBases,
     stateCivilEventCandidate, stateCivilEventIncidence, stateCivilEventNotice, stateCivilEventPendencies, type StateCivilEventContext, type StateCivilEventResult,
 } from './stateCivilEvents';
-import { closeStateCivilCents, stateCivilBaseCents } from './stateCivilParcels';
+import { stateCivilMonthBases } from './stateCivilDiscounts';
+import { closeStateCivilCents } from './stateCivilParcels';
 import { SUBSTITUTION_ID } from './stateCivilSubstitution';
 import { composeExtraBase, manualExtraCents } from './stateExtraComposition';
 import { requireRule } from './stateRuleVersions';
@@ -75,13 +76,10 @@ export function calculateStateCivilVacation(context: StateCivilEventContext): St
 
     const onlyCommission = input.situation === 'so_comissao';
     const withPension = !onlyCommission && (vacation.pension ?? rubric.bases.spprev === 'yes');
-    const optional = input.pension?.includeOptionalParcels === true;
     const closed = closeStateCivilEvent(context, VACATION_ID, {
         rubric, creditLabel: rubric.label, source: rule.source, amounts, composition: composed.composition,
         discount: {
-            event: { tax: 'ferias', suffix: 'férias', monthBaseCents: {
-                spprev: stateCivilBaseCents(monthParcels, 'spprev', optional), iamspe: 0, irrf: stateCivilBaseCents(monthParcels, 'irrf'),
-            } },
+            event: { tax: 'ferias', suffix: 'férias', monthBaseCents: { ...stateCivilMonthBases(monthParcels, input, context.ceilingCut), iamspe: 0 } },
             bases: stateCivilEventBases({ ...rubric, bases: { ...rubric.bases, spprev: withPension ? 'yes' : 'no' } }, amounts),
             // A SP-PREVCOM incide sobre vencimento e vantagens permanentes (Lei nº 14.653/2011, art. 29, § 2º): o terço fica fora.
             input: input.pension ? { ...input, pension: { ...input.pension, complementaryPercent: 0 } } : input,

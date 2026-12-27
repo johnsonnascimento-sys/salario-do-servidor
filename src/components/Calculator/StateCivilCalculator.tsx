@@ -12,6 +12,7 @@ import { stateCivilPendencyText } from '../../utils/stateCivilPayslip';
 import { CalculatorResultStep } from './CalculatorResultStep';
 import { calculatorTargetClass } from './hooks/useCalculatorTargetFocus';
 import { stateCivilWarningClass } from './StateCivilCard';
+import { hasStateCivilCeilingExcess, StateCivilCeilingSection } from './StateCivilCeilingSection';
 import { StateCivilMemorySection } from './StateCivilMemorySection';
 import {
     buildStateCivilSearchIndex,
@@ -128,6 +129,7 @@ export const StateCivilCalculator: React.FC<StatePayrollCalculatorProps> = (prop
                         canSaveOrExport={actions.canSaveOrExport} savingPayslip={actions.savingPayslip}
                     />
                     {memory?.warrants && <StateCivilWarrantResult warrants={memory.warrants} memory={memory} />}
+                    {hasStateCivilCeilingExcess(memory?.ceiling) && <StateCivilCeilingSection courtConfig={courtConfig} memory={memory} />}
                     {memory && memory.pendencies.some(item => !item.affectsNet) && (
                         <div className={styles.formSection}>
                             <h3 className="text-body font-bold text-brand-ink dark:text-white">Outros avisos</h3>

@@ -7,7 +7,8 @@ import { centsToCurrency, roundHalfUpToCents, sumClosedCents } from '../decimalP
 import type { IAgencyCalculationParams } from '../types';
 import { describeStateCivilAlimony, resolveStateCivilAlimony } from './stateCivilAlimony';
 import { calculateStateCivilBenefits } from './stateCivilBenefits';
-import { calculateStateCivilDiscounts } from './stateCivilDiscounts';
+import { cutStateCivilMonth, describeStateCivilCeiling } from './stateCivilCeilingParcels';
+import { calculateStateCivilDiscounts, stateCivilMonthBases } from './stateCivilDiscounts';
 import { calculateStateCivilEarnings } from './stateCivilEarnings';
 import { calculateStateCivilLeaveCash } from './stateCivilLeaveCash';
 import { collectStateCivilPendencies } from './stateCivilPendencies';
@@ -46,14 +47,20 @@ export function calculateStateCivilPayroll(params: IAgencyCalculationParams): IC
     requireCompetence(rules, competence);
     assertSupported(params, input);
 
-    const earnings = calculateStateCivilEarnings(input, rules, positions, config, competence);
-    const { position, commissionPosition } = earnings;
     // Os auxílios são créditos isentos: entram no fim e não passam por adicionais nem por bases.
-    const parcels = [...earnings.parcels, ...calculateStateCivilBenefits(input.benefits, rules, competence)];
+    const benefits = calculateStateCivilBenefits(input.benefits, rules, competence);
+    const earn = (pensionCutCents?: number) => calculateStateCivilEarnings(input, rules, positions, config, competence, pensionCutCents);
+    const uncut = earn();
+    // Desligado, o abate-teto não existe para a conta: só a conferência do fim o mostra.
+    const ceilingCut = cutStateCivilMonth(config, competence, [...uncut.parcels, ...benefits], input);
+    // O abono acompanha a SPPREV depois do abate.
+    const earnings = ceilingCut && ceilingCut.bases.spprev > 0 ? earn(ceilingCut.bases.spprev) : uncut;
+    const { position, commissionPosition } = earnings;
+    const parcels = [...earnings.parcels, ...benefits];
     const grossCents = sumClosedCents(parcels.map(parcel => roundHalfUpToCents(parcel.amount)));
     const alimony = resolveStateCivilAlimony(input.alimony, rules, competence);
     const { totalCents, incomeTaxMemory, alimonyComposition, pendencies: discountPendencies, ...detail } =
-        calculateStateCivilDiscounts(params, config, rules, input, competence, parcels, alimony);
+        calculateStateCivilDiscounts(params, config, rules, input, competence, parcels, alimony, ceilingCut);
     const gross = centsToCurrency(grossCents);
     const netBases: StateCivilMonthlyBase[] = [
         ...(input.situation === 'so_comissao' ? [] : ['spprev' as const]),
@@ -61,7 +68,7 @@ export function calculateStateCivilPayroll(params: IAgencyCalculationParams): IC
         'irrf',
     ];
     // Os eventos leem as parcelas do mês, mas não entram no bruto, nas bases nem nos descontos dele.
-    const context = { params, config, rules, positions, input, competence, parcels, alimony };
+    const context = { params, config, rules, positions, input, competence, parcels, alimony, ceilingCut };
     const thirteenth = calculateStateCivilThirteenth(context);
     const vacation = calculateStateCivilVacation(context);
     const events = [thirteenth, vacation, ...calculateStateCivilLeaveCash(context)].filter(item => item !== undefined);
@@ -69,12 +76,16 @@ export function calculateStateCivilPayroll(params: IAgencyCalculationParams): IC
         alimony, input.alimony, rules, alimonyComposition, events.flatMap(item => item.alimonyRow ?? []));
     // As diligências são ressarcimento: ficam em quadro próprio, fora do bruto, das bases e do líquido.
     const warrants = calculateStateCivilWarrantReimbursement(input, rules, competence);
+    const ceiling = describeStateCivilCeiling({
+        config, competence, input, parcels, baseCents: stateCivilMonthBases(parcels, input), events, warrants: warrants?.memory, cut: ceilingCut,
+    });
     const pendencies = [
         ...earnings.notices,
         ...events.flatMap(item => item.notices),
         ...(pension?.notices ?? []),
+        ...ceiling.notices,
         ...collectStateCivilPendencies(rules, parcels, netBases,
-            [...earnings.pendencies, ...discountPendencies, ...events.flatMap(item => item.pendencies), ...(pension?.pendencies ?? []), ...(warrants?.pendencies ?? [])], earnings.addonBases),
+            [...earnings.pendencies, ...discountPendencies, ...events.flatMap(item => item.pendencies), ...(pension?.pendencies ?? []), ...(warrants?.pendencies ?? []), ...ceiling.pendencies], earnings.addonBases),
     ];
     const allGrossCents = sumClosedCents([grossCents, ...events.map(item => item.grossCents)]);
     const allDiscountCents = sumClosedCents([totalCents, ...events.map(item => item.discountCents)]);
@@ -96,6 +107,7 @@ export function calculateStateCivilPayroll(params: IAgencyCalculationParams): IC
         ...(events.length > 0 && { events: events.map(item => item.event) }),
         ...(pension && { alimony: pension.memory }),
         ...(warrants && { warrants: warrants.memory }),
+        ...(ceiling.memory && { ceiling: ceiling.memory }),
         pendencies,
         definitive: !pendencies.some(item => item.affectsNet),
     };

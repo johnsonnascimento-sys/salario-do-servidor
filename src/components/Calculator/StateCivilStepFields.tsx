@@ -18,6 +18,7 @@ import { StateCivilAlimonySection } from './StateCivilAlimonySection';
 import { StateCivilBenefitsSection } from './StateCivilBenefitsSection';
 import { StateCivilBasicSection } from './StateCivilBasicSection';
 import { StateCivilAmountList, StateCivilCard, StateCivilPendencyNotes, stateCivilStepperClass, stateCivilTextClass } from './StateCivilCard';
+import { StateCivilCeilingSection } from './StateCivilCeilingSection';
 import { StateCivilGratificationsSection } from './StateCivilGratificationsSection';
 import { StateCivilLeaveCashSection } from './StateCivilLeaveCashSection';
 import { StateCivilPensionSection } from './StateCivilPensionSection';
@@ -185,6 +186,7 @@ export const StateCivilStepFields: React.FC<Props> = ({ step, courtConfig, state
             return (
                 <div className="space-y-4">
                     <StateCivilAlimonySection {...section} />
+                    <StateCivilCeilingSection {...section} />
                     {upcoming && <UpcomingCard items={upcoming} />}
                 </div>
             );

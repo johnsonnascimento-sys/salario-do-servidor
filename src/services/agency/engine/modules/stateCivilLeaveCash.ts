@@ -86,9 +86,9 @@ function addToMonth(month: StateCivilDiscounts, { event }: StateCivilEventResult
 
 /** Licença-prêmio e férias pagas em dinheiro, fora da folha do mês. */
 export function calculateStateCivilLeaveCash(context: StateCivilEventContext): StateCivilEventResult[] {
-    const { params, config, rules, input, competence, parcels, alimony } = context;
+    const { params, config, rules, input, competence, parcels, alimony, ceilingCut } = context;
     let month: StateCivilDiscounts | undefined;
-    const currentMonth = () => month ??= calculateStateCivilDiscounts(params, config, rules, input, competence, parcels, alimony);
+    const currentMonth = () => month ??= calculateStateCivilDiscounts(params, config, rules, input, competence, parcels, alimony, ceilingCut);
     return LEAVE_CASH_KINDS.flatMap(item => {
         const leave = input.leaveCash?.[item.kind];
         if (!leave) return [];
