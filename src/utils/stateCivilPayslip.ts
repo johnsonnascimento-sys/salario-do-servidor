@@ -19,7 +19,13 @@ export const formatPercentValue = (percent: number) => `${percent.toLocaleString
 export const stateCivilStepName = (situation: StateCivilPayrollMemory['situation']) => situation === 'so_comissao' ? 'nível' : 'grau';
 
 /** Cargo, referência, grau ou nível e lotação em uma linha. */
-export function stateCivilRoleText({ position, situation }: Pick<StateCivilPayrollMemory, 'position' | 'situation'>): string {
+export function stateCivilRoleText({ position, situation, commission }: Pick<StateCivilPayrollMemory, 'position' | 'situation' | 'commission'>): string {
+    if (commission) {
+        return [
+            commission.label, `Ref. ${commission.reference}, nível ${commission.step}`, STATE_CIVIL_WORKPLACE_LABELS[commission.workplace],
+            `Cargo efetivo: ${position.label}, Ref. ${position.reference}, grau ${position.step}`,
+        ].join(' · ');
+    }
     return [
         position.label,
         `Ref. ${position.reference}, ${stateCivilStepName(situation)} ${position.step}`,
@@ -42,7 +48,8 @@ export interface StateCivilMemoryItem {
 }
 
 /** Conta da parcela, como "7,5% de R$ 6.782,54"; ausente quando ela é um valor da tabela. */
-export function stateCivilParcelCalculation({ percent, percentBase, divisor, source }: StateCivilParcel): string | undefined {
+export function stateCivilParcelCalculation({ percent, percentBase, divisor, difference, source }: StateCivilParcel): string | undefined {
+    if (difference) return `Total da classe ${formatCurrency(difference.total)} menos cargo efetivo ${formatCurrency(difference.own)}`;
     if (percentBase !== undefined && divisor !== undefined) return `1/${divisor} de ${formatCurrency(percentBase)}`;
     if (percentBase !== undefined && percent !== undefined) return `${formatPercentValue(percent)} de ${formatCurrency(percentBase)}`;
     return source ? undefined : 'Valor informado por você';
@@ -63,7 +70,7 @@ export const STATE_CIVIL_TITLE_LABELS: Record<StateCivilTitle, string> = {
 };
 
 const qualificationText = ({ qualification, situation }: StateCivilPayrollMemory) => qualification
-    ? `${STATE_CIVIL_TITLE_LABELS[qualification.title]}, ${formatPercentValue(qualification.percent)}. Parcelas da tabela no ${stateCivilStepName(situation)} ${qualification.step}.` : '';
+    ? `${STATE_CIVIL_TITLE_LABELS[qualification.title]}, ${formatPercentValue(qualification.percent)}. Parcelas da tabela no ${stateCivilStepName(situation)} ${qualification.step}${qualification.commissionStep ? ` e no nível ${qualification.commissionStep} da comissão` : ''}.` : '';
 
 /** Quinquênios e sexta-parte em uma linha. */
 export const stateCivilServiceTimeText = ({ periods, sixthPart, admissionDate }: NonNullable<StateCivilPayrollMemory['serviceTime']>) => [
@@ -128,13 +135,18 @@ export function stateCivilAuditRows(memory: StateCivilPayrollMemory | undefined)
 
 /** Cargo, lotação, previdência e situação do líquido para o cabeçalho do holerite exportado. */
 export function stateCivilHeaderFields(memory: StateCivilPayrollMemory, limitedToRgpsCeiling: boolean | undefined): [string, string][] {
-    const { position, situation, definitive } = memory;
+    const { position, situation, commission, definitive } = memory;
     const stepName = stateCivilStepName(situation);
     return [
         ['Situação', STATE_CIVIL_SITUATION_LABELS[situation]],
-        ['Cargo', position.label],
+        [commission ? 'Cargo efetivo' : 'Cargo', position.label],
         [`Referência e ${stepName}`, `${position.reference}, ${stepName} ${position.step}`],
-        ['Lotação', STATE_CIVIL_WORKPLACE_LABELS[position.workplace]],
+        ...(commission ? [
+            ['Cargo em comissão', commission.label],
+            ['Referência e nível', `${commission.reference}, nível ${commission.step}`],
+            ...(commission.keepsOwnPay ? [['Opção', 'Vencimento do cargo efetivo']] : []),
+        ] as [string, string][] : []),
+        ['Lotação', STATE_CIVIL_WORKPLACE_LABELS[(commission ?? position).workplace]],
         ['Previdência', situation === 'so_comissao' ? 'INSS' : `SPPREV ${limitedToRgpsCeiling ? 'limitada ao teto do INSS' : 'sem limite no teto do INSS'}`],
         ...(definitive ? [] : [['Líquido', 'Não definitivo (ver avisos na memória)'] as [string, string]]),
     ];

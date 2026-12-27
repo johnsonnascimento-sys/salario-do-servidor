@@ -10,6 +10,7 @@ try {
     await server.ssrLoadModule('/tests/tjspFolhaBasica.test.ts');
     await server.ssrLoadModule('/tests/tjspDescontos.test.ts');
     await server.ssrLoadModule('/tests/tjspAdicionais.test.ts');
+    await server.ssrLoadModule('/tests/tjspComissao.test.ts');
 } finally {
     await server.close();
 }

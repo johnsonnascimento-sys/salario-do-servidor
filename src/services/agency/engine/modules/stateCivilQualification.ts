@@ -24,10 +24,12 @@ function withQualificationBase(parcel: StateCivilParcel, includesRetej: boolean,
 }
 
 export interface StateCivilQualificationContext {
-    position: StateCivilPosition;
+    /** Cargo efetivo e, para o nomeado, também o cargo em comissão: o título tem de superar os dois. */
+    positions: StateCivilPosition[];
     /** Parcelas pagas no mês, sem os adicionais. */
     parcels: StateCivilParcel[];
     initialStep: string;
+    initialCommissionStep?: string;
     /** Parcelas da tabela no grau inicial, para a base do AQ. */
     parcelsAtInitialStep: () => StateCivilParcel[];
 }
@@ -46,12 +48,13 @@ export function calculateStateCivilQualification(
 ): StateCivilQualificationResult | undefined {
     const choice = input.qualification;
     if (!choice) return undefined;
-    const { position, initialStep } = context;
+    const { initialStep, initialCommissionStep } = context;
     const rule = requireRule(rules.qualification.versions, competence, 'Adicional de Qualificação');
     const percent: number | undefined = Object.hasOwn(rule.rates, choice.title) ? rule.rates[choice.title] : undefined;
     if (percent === undefined) throw new Error(`Adicional de Qualificação: título "${choice.title}" não cadastrado.`);
-    if (!isTitleAboveRequirement(choice.title, position)) {
-        throw new Error(`${position.label}: o cargo já exige curso superior. Só vale título acima da graduação.`);
+    const required = context.positions.find(position => !isTitleAboveRequirement(choice.title, position));
+    if (required) {
+        throw new Error(`${required.label}: o cargo já exige curso superior. Só vale título acima da graduação.`);
     }
 
     const { grade_reference: gradeRule, includes_retej: retejRule } = rules.qualification;
@@ -59,7 +62,10 @@ export function calculateStateCivilQualification(
     const includesRetej = choice.includesRetej ?? retejRule.default;
     const resolve = (items: StateCivilParcel[]) => items.map(item => withQualificationBase(item, includesRetej, choice.parcels ?? {}));
     const parcels = resolve(context.parcels);
-    const usesInitial = gradeReference === 'initial' && input.step !== initialStep;
+    // Com a opção pelo cargo efetivo, o nível da comissão não entra na conta.
+    const usesCommission = input.commission !== undefined && !input.commission.keepsOwnPay;
+    const aboveInitial = input.step !== initialStep || (usesCommission && input.commission!.step !== initialCommissionStep);
+    const usesInitial = gradeReference === 'initial' && aboveInitial;
     // Só as parcelas da tabela dependem do grau; gratificações e décimos são os mesmos.
     const baseParcels = usesInitial
         ? resolve([...context.parcelsAtInitialStep(), ...context.parcels.filter(parcel => parcel.origin !== undefined)]) : parcels;
@@ -78,10 +84,11 @@ export function calculateStateCivilQualification(
     return {
         parcels,
         additions,
-        memory: { title: choice.title, percent, step: usesInitial ? initialStep : input.step },
+        memory: { title: choice.title, percent, step: usesInitial ? initialStep : input.step,
+            ...(usesCommission && { commissionStep: usesInitial ? initialCommissionStep : input.commission!.step }) },
         pendencies: [
             // No grau inicial, os dois critérios dão o mesmo valor.
-            ...(input.step !== initialStep && gradeReference === gradeRule.default ? pending(gradeRule.pending_id) : []),
+            ...(aboveInitial && gradeReference === gradeRule.default ? pending(gradeRule.pending_id) : []),
             ...(parcels.some(item => item.id === 'retej') && includesRetej === retejRule.default ? pending(retejRule.pending_id) : []),
             ...pending(rules.cents_rounding.pending_id),
         ],

@@ -1,5 +1,6 @@
 import type { CalculatorState, CourtConfig } from '../../../types';
 import type {
+    StateCivilCommissionInput,
     StateCivilInputs,
     StateCivilParcel,
     StateCivilPayrollInput,
@@ -11,12 +12,12 @@ import type {
 import { toReferenceMonthIndex } from '../../../utils/referenceDateUtils';
 import { resolveMonth } from '../../config/monthlyRule';
 import { getPeriodData } from '../engine/modules/baseCalculations';
+import { calculateStateCivilTableRemuneration } from '../engine/modules/stateCivilCommission';
 import { missingStateCivilTables } from '../engine/modules/stateCivilDiscounts';
 import { calculateStateCivilEarnings } from '../engine/modules/stateCivilEarnings';
-import { calculateStateCivilFixedRemuneration } from '../engine/modules/stateCivilFixedRemuneration';
 import { resolveStateReferences } from '../engine/modules/stateRuleVersions';
 import type { IAgencyCalculationParams } from '../engine/types';
-import { dropIncompatibleAddons, missingStateCivilAddonAnswers, toEngineAddons, type StateCivilAddonAnswerId } from './stateCivilAddons';
+import { dropIncompatibleAddons, missingStateCivilAddonAnswers, stateCivilPositionOf, toEngineAddons, type StateCivilAddonAnswerId } from './stateCivilAddons';
 
 type StateInputs = Pick<CalculatorState, 'stateCivil'>;
 type StateCompetence = Pick<CalculatorState, 'mesRef' | 'anoRef'>;
@@ -89,47 +90,75 @@ export interface StateCivilChange {
     removed: string[];
 }
 
-/** Troca de situação: o cargo é de outra tabela, e a SPPREV não vale para quem está só em comissão. */
+/** Cargo em comissão ainda por escolher. */
+export const EMPTY_COMMISSION: StateCivilCommissionInput = { positionId: '', workplace: 'geral', step: '' };
+
+/** Troca de situação: aproveita o cargo que continua existindo, e a SPPREV não vale para quem está só em comissão. */
 export function changeStateCivilSituation(config: CourtConfig, competence: string, inputs: StateCivilInputs, situation: StateCivilSituation): StateCivilChange {
-    if (kindOf(situation) === kindOf(inputs.situation)) return { inputs: { ...inputs, situation }, removed: [] };
-    const { limitedToRgpsCeiling, includeOptionalParcels: _optional, complementaryPercent: _percent, ...kept } = inputs;
-    const next = dropIncompatibleAddons(config, competence, { ...kept, situation, positionId: '', workplace: 'geral', step: '' });
+    if (situation === inputs.situation) return { inputs, removed: [] };
+    const { limitedToRgpsCeiling, includeOptionalParcels, complementaryPercent, commission, ...kept } = inputs;
+    const own = { positionId: inputs.positionId, workplace: inputs.workplace, step: inputs.step };
+    const empty = { positionId: '', workplace: 'geral' as const, step: '' };
+    const leavesOwn = situation === 'so_comissao';
+    const comesFromCommission = inputs.situation === 'so_comissao';
+    // De só comissão para efetivo em comissão, e na volta, o cargo em comissão é o mesmo.
+    const held = comesFromCommission ? own : commission;
+    const { positionId, workplace, step } = leavesOwn ? held ?? empty : comesFromCommission ? empty : own;
+    const next = dropIncompatibleAddons(config, competence, {
+        ...kept, situation, positionId, workplace, step,
+        ...(situation === 'efetivo_em_comissao' && { commission: held ?? EMPTY_COMMISSION }),
+        ...(!leavesOwn && { limitedToRgpsCeiling, includeOptionalParcels, complementaryPercent }),
+    });
     return {
         inputs: next.inputs,
         removed: [
-            ...(inputs.positionId ? ['cargo da situação anterior'] : []),
-            ...(limitedToRgpsCeiling === undefined ? [] : ['respostas da previdência']),
+            ...(leavesOwn && own.positionId ? ['cargo efetivo'] : []),
+            ...(situation === 'efetivo' && held?.positionId ? ['cargo em comissão'] : []),
+            ...(leavesOwn && limitedToRgpsCeiling !== undefined ? ['respostas da previdência'] : []),
             ...next.removed,
         ],
     };
 }
 
-/** Troca de cargo: mantém lotação e grau que existem na tabela nova e descarta só o que não existe. */
-export function changeStateCivilPosition(config: CourtConfig, competence: string, inputs: StateCivilInputs, positionId: string): StateCivilChange {
-    const position = stateCivilPositionOptions(config, competence, inputs.situation).find(item => item.id === positionId);
+/** Lotação e grau ou nível que existem na tabela do cargo novo; o que não existe sai, com aviso. */
+function fitToPosition(config: CourtConfig, competence: string, inputs: StateCivilCommissionInput, positionId: string) {
+    const position = stateCivilPositionOf(config, competence, { positionId });
     const steps = stateCivilSteps(config, competence, position?.reference).map(([step]) => step);
     const keepsWorkplace = Boolean(position?.workplaces[inputs.workplace]);
     const keepsStep = steps.includes(inputs.step);
-    const next = dropIncompatibleAddons(config, competence, {
-        ...inputs, positionId,
-        workplace: keepsWorkplace ? inputs.workplace : 'geral',
-        step: keepsStep ? inputs.step : steps[0] ?? '',
-    });
     return {
-        inputs: next.inputs,
+        fitted: {
+            positionId,
+            workplace: keepsWorkplace ? inputs.workplace : 'geral' as const,
+            step: keepsStep ? inputs.step : steps[0] ?? '',
+        },
         removed: [
             ...(!keepsWorkplace && inputs.workplace !== 'geral' ? ['lotação em gabinete'] : []),
             ...(!keepsStep && inputs.step ? [`grau ou nível ${inputs.step}`] : []),
-            ...next.removed,
         ],
     };
+}
+
+/** Troca de cargo: mantém o que a tabela nova admite e descarta só o que não existe nela. */
+export function changeStateCivilPosition(config: CourtConfig, competence: string, inputs: StateCivilInputs, positionId: string): StateCivilChange {
+    const { fitted, removed } = fitToPosition(config, competence, inputs, positionId);
+    const next = dropIncompatibleAddons(config, competence, { ...inputs, ...fitted });
+    return { inputs: next.inputs, removed: [...removed, ...next.removed] };
+}
+
+/** Mudança no cargo em comissão do servidor efetivo: cargo, lotação, nível ou opção. */
+export function changeStateCivilCommission(config: CourtConfig, competence: string, inputs: StateCivilInputs, patch: Partial<StateCivilCommissionInput>): StateCivilChange {
+    const current = { ...(inputs.commission ?? EMPTY_COMMISSION), ...patch };
+    const { fitted, removed } = fitToPosition(config, competence, current, current.positionId);
+    const next = dropIncompatibleAddons(config, competence, { ...inputs, commission: { ...current, ...fitted } });
+    return { inputs: next.inputs, removed: [...removed, ...next.removed] };
 }
 
 /** Troca de lotação: em gabinete, parte das gratificações deixa de valer. */
 export const changeStateCivilWorkplace = (config: CourtConfig, competence: string, inputs: StateCivilInputs, workplace: StateCivilWorkplaceId): StateCivilChange =>
     dropIncompatibleAddons(config, competence, { ...inputs, workplace });
 
-export type StateCivilAnswerId = 'cargo' | 'previdencia' | 'iamspe' | 'idades' | StateCivilAddonAnswerId;
+export type StateCivilAnswerId = 'cargo' | 'comissao' | 'previdencia' | 'iamspe' | 'idades' | StateCivilAddonAnswerId;
 
 const isAge = (age: number | null | undefined) => typeof age === 'number';
 
@@ -137,7 +166,8 @@ const isAge = (age: number | null | undefined) => typeof age === 'number';
 export function missingStateCivilAnswers(config: CourtConfig, competence: string, inputs: StateCivilInputs): { id: StateCivilAnswerId; message: string }[] {
     const ages = inputs.healthContributes ? [inputs.age, ...(inputs.beneficiaryAges ?? []), ...(inputs.aggregateAges ?? [])] : [];
     return [
-        !inputs.positionId && { id: 'cargo' as const, message: 'Escolha o cargo.' },
+        !inputs.positionId && { id: 'cargo' as const, message: inputs.situation === 'efetivo_em_comissao' ? 'Escolha o cargo efetivo.' : 'Escolha o cargo.' },
+        inputs.situation === 'efetivo_em_comissao' && !inputs.commission?.positionId && { id: 'comissao' as const, message: 'Escolha o cargo em comissão.' },
         inputs.situation !== 'so_comissao' && inputs.limitedToRgpsCeiling === undefined
             && { id: 'previdencia' as const, message: 'Diga se a sua previdência é limitada ao teto do INSS.' },
         inputs.healthContributes === undefined && { id: 'iamspe' as const, message: 'Diga se há desconto do IAMSPE.' },
@@ -147,10 +177,11 @@ export function missingStateCivilAnswers(config: CourtConfig, competence: string
 }
 
 function toEngineInput(inputs: StateCivilInputs): StateCivilPayrollInput {
-    const { situation, positionId, workplace, step } = inputs;
+    const { situation, positionId, workplace, step, commission } = inputs;
     const ages = (values: (number | null)[] | undefined) => (values ?? []).filter((age): age is number => isAge(age));
     return {
         situation, positionId, workplace, step,
+        ...(situation === 'efetivo_em_comissao' && commission?.positionId && { commission }),
         ...(situation !== 'so_comissao' && inputs.limitedToRgpsCeiling !== undefined && { pension: {
             limitedToRgpsCeiling: inputs.limitedToRgpsCeiling,
             includeOptionalParcels: inputs.includeOptionalParcels === true,
@@ -171,7 +202,7 @@ function previewParcels(state: StateInputs & StateCompetence, config: CourtConfi
     const competence = stateCivilCompetence(state);
     if (!positions || !inputs.positionId || stateCivilCompetenceGaps(config, competence).length > 0) return [];
     // Com um adicional em aberto, mostra só a tabela. O cálculo completo recusa a mesma entrada e diz o motivo.
-    for (const calculate of [calculateStateCivilEarnings, calculateStateCivilFixedRemuneration]) {
+    for (const calculate of [calculateStateCivilEarnings, calculateStateCivilTableRemuneration]) {
         try {
             return calculate(toEngineInput(inputs), rules, positions, config, competence).parcels;
         } catch {

@@ -36,6 +36,7 @@ export const STATE_CIVIL_UPCOMING: Partial<Record<number, readonly string[]>> = 
 export const STATE_CIVIL_HASH_STEP_MAP: Record<string, number> = {
     '#competencia': STATE_CIVIL_STEP.competence,
     '#dados-principais': STATE_CIVIL_STEP.basic,
+    '#cargo-em-comissao': STATE_CIVIL_STEP.basic,
     '#adicional-qualificacao': STATE_CIVIL_STEP.qualification,
     '#tempo-servico': STATE_CIVIL_STEP.personalAdvantages,
     '#decimos': STATE_CIVIL_STEP.personalAdvantages,
@@ -53,6 +54,7 @@ export const STATE_CIVIL_HASH_STEP_MAP: Record<string, number> = {
 /** Onde cada pergunta em aberto é respondida. */
 export const STATE_CIVIL_ANSWER_TARGET: Record<StateCivilAnswerId, { step: number; elementId: string }> = {
     cargo: { step: STATE_CIVIL_STEP.basic, elementId: 'dados-principais' },
+    comissao: { step: STATE_CIVIL_STEP.basic, elementId: 'cargo-em-comissao' },
     previdencia: { step: STATE_CIVIL_STEP.pension, elementId: 'previdencia' },
     iamspe: { step: STATE_CIVIL_STEP.pension, elementId: 'iamspe' },
     idades: { step: STATE_CIVIL_STEP.pension, elementId: 'iamspe' },
@@ -71,7 +73,7 @@ export function buildStateCivilSearchIndex(config: CourtConfig): SearchEntry[] {
         })),
         searchElement(STATE_CIVIL_STEP.competence, 'competencia', 'Mês e ano da folha', ['mês', 'ano', 'referência']),
         searchElement(STATE_CIVIL_STEP.basic, 'dados-principais', 'Cargo, lotação e grau',
-            ['situação', 'gabinete', 'nível', 'padrão', 'Gratificação Judiciária', ...new Set(positions.map(position => position.label))]),
+            ['situação', 'cargo em comissão', 'opção pelo cargo efetivo', 'gabinete', 'nível', 'padrão', 'Gratificação Judiciária', ...new Set(positions.map(position => position.label))]),
         searchElement(STATE_CIVIL_STEP.qualification, 'adicional-qualificacao', 'Adicional de Qualificação', ['AQ', 'título', 'graduação', 'especialização', 'mestrado', 'doutorado']),
         searchElement(STATE_CIVIL_STEP.personalAdvantages, 'tempo-servico', 'Quinquênios e sexta-parte', ['ATS', 'tempo de serviço', 'data de ingresso']),
         searchElement(STATE_CIVIL_STEP.personalAdvantages, 'decimos', 'Décimos incorporados', ['incorporação']),

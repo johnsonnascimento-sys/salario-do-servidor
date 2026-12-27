@@ -137,14 +137,28 @@ export interface StateCivilHazardInput {
     besidesTableParcel?: boolean;
 }
 
+/** Cargo em comissão ocupado por titular de cargo efetivo. */
+export interface StateCivilCommissionInput {
+    /** `id` de um cargo em comissão em `state_civil_positions`. */
+    positionId: string;
+    workplace: StateCivilWorkplaceId;
+    /** Nível (1 ou 2). */
+    step: string;
+    /** Opção pelo vencimento do cargo efetivo (LC 1.111/2010, art. 6º). */
+    keepsOwnPay?: boolean;
+}
+
 /** Dados informados pela pessoa. O único valor em reais é o dos décimos, que não têm tabela. */
 export interface StateCivilPayrollInput {
     situation: StateCivilSituation;
     /** `id` em `state_civil_positions`. */
     positionId: string;
+    /** Do efetivo em comissão, só vale com a opção pelo cargo efetivo. */
     workplace: StateCivilWorkplaceId;
     /** Grau (A a R) do cargo efetivo ou nível (1 ou 2) do cargo em comissão. */
     step: string;
+    /** Só para o efetivo em cargo em comissão. */
+    commission?: StateCivilCommissionInput;
     /** Só para titular de cargo efetivo. Quem está só em comissão contribui ao INSS. */
     pension?: StateCivilPensionInput;
     health?: StateCivilHealthInput;
@@ -178,6 +192,8 @@ export interface StateCivilInputs {
     positionId: string;
     workplace: StateCivilWorkplaceId;
     step: string;
+    /** `positionId` vazio até a pessoa escolher o cargo em comissão. */
+    commission?: StateCivilCommissionInput;
     limitedToRgpsCeiling?: boolean;
     includeOptionalParcels?: boolean;
     complementaryPercent?: number;
@@ -212,6 +228,8 @@ export interface StateCivilParcel {
     percentBase?: number;
     /** Parte da base, como o 6 da sexta-parte. */
     divisor?: number;
+    /** Totais que formam a diferença do cargo em comissão. */
+    difference?: { total: number; own: number };
     /** Etapa que gerou a parcela; ausente nas parcelas da tabela do cargo. */
     origin?: 'gratificacao' | 'incorporada' | 'qualificacao' | 'tempo_servico';
     /** Vazia quando o valor foi informado pela pessoa. */
@@ -247,6 +265,8 @@ export interface StateCivilPayrollMemory {
     competence: string;
     situation: StateCivilSituation;
     position: { id: string; label: string; reference: string; step: string; workplace: StateCivilWorkplaceId };
+    /** Cargo em comissão do servidor efetivo; `position` é o cargo efetivo. */
+    commission?: { id: string; label: string; reference: string; step: string; workplace: StateCivilWorkplaceId; keepsOwnPay: boolean };
     parcels: StateCivilParcel[];
     gross: number;
     /** Soma das parcelas de cada base, antes do teto do RGPS e das deduções do IRRF. */
@@ -260,6 +280,8 @@ export interface StateCivilPayrollMemory {
         percent: number;
         /** Grau usado na base das parcelas da tabela. */
         step: string;
+        /** Nível da comissão usado na mesma base. */
+        commissionStep?: string;
     };
     serviceTime?: { periods: number; sixthPart: boolean; admissionDate?: string };
     /** Falso enquanto houver pendência que mude o líquido. */

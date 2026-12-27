@@ -18,6 +18,7 @@ import { StatePayrollCalculator } from '../src/components/Calculator/StatePayrol
 import { useCalculatorResults } from '../src/hooks/calculator/useCalculatorResults';
 import { useCalculatorState } from '../src/hooks/calculator/useCalculatorState';
 import {
+    changeStateCivilCommission,
     changeStateCivilPosition,
     changeStateCivilSituation,
     changeStateCivilWorkplace,
@@ -68,6 +69,7 @@ function installBrowserStubs() {
     return () => { Object.assign(globalThis, previous); };
 }
 
+const classCount = () => stateCivilPositionOptions(courtConfig, '2026-12', 'so_comissao').length;
 const textOf = (node: ReactTestInstance): string => node.children.map(child => typeof child === 'string' ? child : textOf(child)).join('');
 const money = (value: string) => new RegExp(value.replace(/[.]/g, '\\.'));
 
@@ -229,7 +231,7 @@ test('troca de cargo e de situação remove só o incompatível, e desfazer rest
     const cabinet = stateCivilPositionOptions(courtConfig, competence, 'efetivo').find(item => !item.workplaces.gabinete)!;
     assert.deepEqual(changeStateCivilPosition(courtConfig, competence, { ...ESCREVENTE, workplace: 'gabinete' }, cabinet.id).removed, ['lotação em gabinete']);
     const commission = changeStateCivilSituation(courtConfig, competence, ESCREVENTE, 'so_comissao');
-    assert.deepEqual(commission.removed, ['cargo da situação anterior', 'respostas da previdência']);
+    assert.deepEqual(commission.removed, ['cargo efetivo', 'respostas da previdência']);
     assert.deepEqual(missingStateCivilAnswers(courtConfig, competence, commission.inputs).map(item => item.id), ['cargo']);
 
     await mount(async ({ goTo, change, button }) => {
@@ -312,6 +314,60 @@ test('lotação, cargo e situação tiram só a verba incompatível', () => {
     assert.deepEqual(chosen.inputs.gratifications, ['pesquisador']);
 });
 
+test('efetivo em comissão: dois cargos, diferença em rubrica própria, opções e volta', async () => {
+    await mount(async ({ content, goTo, change, check, sidebar, field, button }) => {
+        await act(async () => patch({ stateCivil: { ...ESCREVENTE, limitedToRgpsCeiling: true } }));
+        await goTo(STATE_CIVIL_STEP.basic);
+        await change('Situação', 'efetivo_em_comissao');
+        assert.match(sidebar(), /Falta 1 resposta/);
+        assert.equal(field('Cargo efetivo').props.value, ESCREVENTE.positionId);
+        assert.equal(field('Classe em comissão').findAllByType('option').length, classCount() + 1);
+        await change('Classe em comissão', 'assistente_judiciario');
+        assert.equal(latest.calculationStatus, 'ready');
+        assert.equal(latest.effectiveState.liquido, 8817.52);
+        const text = textOf(content().findByProps({ id: 'cargo-em-comissao' }));
+        assert.match(text, /Diferença do cargo em comissão.*Total da classe.*12\.092,10.*menos cargo efetivo.*6\.782,54/);
+        assert.match(text, /A divisão entre as parcelas é estimada/);
+        assert.match(sidebar(), /Assistente Judiciário · Ref\. IV-CC, nível 1.*Cargo efetivo: Escrevente/);
+
+        await goTo(STATE_CIVIL_STEP.pension);
+        assert.match(textOf(content()), money('849,85'));
+        await check('Optei por contribuir também sobre: Diferença do cargo em comissão');
+        assert.match(textOf(content()), money('1.086,88'));
+
+        await goTo(STATE_CIVIL_STEP.basic);
+        await check('Optei pelo vencimento do meu cargo efetivo');
+        assert.match(textOf(content()), /a conta paga só esse cargo/);
+        assert.equal(latest.effectiveState.totalBruto, 6782.54);
+        assert.ok(field('Lotação'));
+        await check('Optei pelo vencimento do meu cargo efetivo', false);
+        await goTo(STATE_CIVIL_STEP.result);
+        assert.doesNotMatch(textOf(content()), /undefined|NaN/);
+
+        await goTo(STATE_CIVIL_STEP.basic);
+        await change('Situação', 'so_comissao');
+        assert.equal(stateCivilInputsOf(latest.effectiveState).positionId, 'assistente_judiciario');
+        assert.ok(button('Desfazer'));
+    });
+});
+
+test('trocas do efetivo em comissão aproveitam o cargo que continua e tiram o incompatível', () => {
+    const competence = '2026-12';
+    const start: StateCivilInputs = { ...ESCREVENTE, gratifications: ['representacao', 'pesquisador'], qualification: { title: 'graduacao' } };
+    const named = changeStateCivilSituation(courtConfig, competence, start, 'efetivo_em_comissao');
+    assert.deepEqual([named.removed, named.inputs.limitedToRgpsCeiling], [[], false]);
+    const chosen = changeStateCivilCommission(courtConfig, competence, named.inputs, { positionId: 'assistente_judiciario' });
+    assert.deepEqual([chosen.inputs.commission?.step, chosen.inputs.qualification, chosen.inputs.gratifications], ['1', undefined, ['pesquisador']]);
+    assert.equal(chosen.removed.length, 2);
+    const back = changeStateCivilSituation(courtConfig, competence, chosen.inputs, 'efetivo');
+    assert.deepEqual([back.inputs.commission, back.inputs.positionId, back.removed], [undefined, ESCREVENTE.positionId, ['cargo em comissão']]);
+    const only = changeStateCivilSituation(courtConfig, competence, chosen.inputs, 'so_comissao');
+    assert.deepEqual([only.inputs.positionId, only.inputs.step, only.inputs.commission], ['assistente_judiciario', '1', undefined]);
+    const again = changeStateCivilSituation(courtConfig, competence, only.inputs, 'efetivo_em_comissao');
+    assert.deepEqual([again.inputs.positionId, again.inputs.commission?.positionId, again.removed], ['', 'assistente_judiciario', []]);
+    assert.deepEqual(missingStateCivilAnswers(courtConfig, competence, again.inputs).map(item => item.id), ['cargo', 'previdencia']);
+});
+
 test('insalubridade em cargo com parcela em reais pede confirmação', async () => {
     await mount(async ({ content, goTo, change, check, sidebar }) => {
         const position = stateCivilPositionOptions(courtConfig, '2026-12', 'efetivo').find(item => item.workplaces.geral?.fixed_amount !== undefined)!;
@@ -375,6 +431,7 @@ test('todo campo tem rótulo e a busca leva a um cartão que existe', async () =
         for (const target of targets) {
             if (target.kind !== 'element') continue;
             await goTo(target.step);
+            if (target.elementId === 'cargo-em-comissao') await act(async () => patch({ stateCivil: { ...ESCREVENTE, situation: 'efetivo_em_comissao' } }));
             assert.ok(tree.root.findAllByProps({ id: target.elementId }).length > 0, target.elementId);
         }
     });

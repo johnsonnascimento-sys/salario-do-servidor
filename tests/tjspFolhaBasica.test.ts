@@ -146,7 +146,7 @@ test('mês sem regra, dado ausente e entrada não calculada geram erro, nunca ze
     await refused(/lotação sem tabela oficial/, { positionId: 'oficial_de_justica', workplace: 'gabinete' });
     await refused(/não corresponde à situação/, { situation: 'so_comissao' });
     await refused(/não corresponde à situação/, { positionId: 'diretor', step: '1' });
-    await refused(/cargo efetivo com cargo em comissão/, { situation: 'efetivo_em_comissao' });
+    await refused(/Informe o cargo em comissão/, { situation: 'efetivo_em_comissao' });
     await refused(/adicional de qualificação, rubricas manuais, outros descontos, 13º salário, férias/, {},
         { aqTituloPerc: 0.1, rubricasExtras: [{ valor: 10 }], discounts: 5, tipoCalculo: 'nov', manualFerias: true });
     await assert.rejects(engine.calculateTotal({ agencyConfig: published, competencia: '2026-12' } as any), /Informe a situação/);

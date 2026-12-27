@@ -12,7 +12,6 @@ import { collectStateCivilPendencies } from './stateCivilPendencies';
 /** Entradas que esta folha ainda não calcula: recusadas em vez de ignoradas. */
 function assertSupported(params: IAgencyCalculationParams, input: StateCivilPayrollInput) {
     const unsupported = [
-        input.situation === 'efetivo_em_comissao' && 'cargo efetivo com cargo em comissão',
         (params.aqTituloPerc > 0 || params.aqTreinoPerc > 0) && 'adicional de qualificação',
         params.rubricasExtras?.some(row => Number(row.valor) > 0) && 'rubricas manuais',
         (params.discounts > 0 || Number(params.otherDeductions) > 0) && 'outros descontos',
@@ -42,7 +41,7 @@ export function calculateStateCivilPayroll(params: IAgencyCalculationParams): IC
     assertSupported(params, input);
 
     const earnings = calculateStateCivilEarnings(input, rules, positions, config, competence);
-    const { position, parcels } = earnings;
+    const { position, commissionPosition, parcels } = earnings;
     const grossCents = sumClosedCents(parcels.map(parcel => roundHalfUpToCents(parcel.amount)));
     const { totalCents, incomeTaxMemory, pendencies: discountPendencies, ...detail } =
         calculateStateCivilDiscounts(params, config, rules, input, competence, parcels);
@@ -62,6 +61,10 @@ export function calculateStateCivilPayroll(params: IAgencyCalculationParams): IC
         competence,
         situation: input.situation,
         position: { id: position.id, label: position.label, reference: position.reference, step: input.step, workplace: input.workplace },
+        ...(commissionPosition && input.commission && { commission: {
+            id: commissionPosition.id, label: commissionPosition.label, reference: commissionPosition.reference,
+            step: input.commission.step, workplace: input.commission.workplace, keepsOwnPay: input.commission.keepsOwnPay === true,
+        } }),
         parcels,
         ...(earnings.qualification && { qualification: earnings.qualification }),
         ...(earnings.serviceTime && { serviceTime: earnings.serviceTime }),

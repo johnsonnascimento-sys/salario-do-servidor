@@ -1,5 +1,5 @@
 import React from 'react';
-import { stateCivilPositionOf, undecidedQualificationParcels } from '../../services/agency/adapters/stateCivilAddons';
+import { stateCivilTitlePositions, undecidedQualificationParcels } from '../../services/agency/adapters/stateCivilAddons';
 import { stateCivilCompetence, stateCivilInputsOf, stateCivilParcelsOf } from '../../services/agency/adapters/stateCivilStateToParams';
 import { isTitleAboveRequirement } from '../../services/agency/engine/modules/stateCivilQualification';
 import { resolveMonth } from '../../services/config/monthlyRule';
@@ -15,7 +15,9 @@ export const StateCivilQualificationSection: React.FC<StateCivilSectionProps> = 
     const { rules } = courtConfig.stateCivilPayroll!;
     const inputs = stateCivilInputsOf(state);
     const competence = stateCivilCompetence(state);
-    const position = stateCivilPositionOf(courtConfig, competence, inputs);
+    // O título tem de superar o cargo efetivo e o cargo em comissão.
+    const positions = stateCivilTitlePositions(courtConfig, competence, inputs);
+    const education = positions.map(item => item.required_education);
     const rule = resolveMonth(rules.qualification.versions, competence);
     const parcels = stateCivilParcelsOf(state, courtConfig, memory);
     const { qualification } = inputs;
@@ -32,7 +34,7 @@ export const StateCivilQualificationSection: React.FC<StateCivilSectionProps> = 
                 <p>A folha separa o AQ em rubricas: uma sobre as parcelas permanentes, outra sobre as incorporadas e outra sobre as não incorporadas.</p>
             </>
         }>
-            {!position || !rule ? <p className={stateCivilTextClass}>Escolha o cargo em Dados básicos para ver os títulos que contam.</p> : (
+            {positions.length === 0 || !rule ? <p className={stateCivilTextClass}>Escolha o cargo em Dados básicos para ver os títulos que contam.</p> : (
                 <>
                     <label className="block max-w-md">
                         <span className={styles.label}>Título que gera o AQ</span>
@@ -40,13 +42,13 @@ export const StateCivilQualificationSection: React.FC<StateCivilSectionProps> = 
                             qualification: event.target.value ? { ...qualification, title: event.target.value as StateCivilTitle } : undefined,
                         })}>
                             <option value="">Não recebo AQ</option>
-                            {TITLES.filter(title => isTitleAboveRequirement(title, position)).map(title => (
+                            {TITLES.filter(title => positions.every(position => isTitleAboveRequirement(title, position))).map(title => (
                                 <option key={title} value={title}>{STATE_CIVIL_TITLE_LABELS[title]} - {formatPercentValue(rule.rates[title])}</option>
                             ))}
                         </select>
                         <span className="mt-1 block text-body-xs text-neutral-600 dark:text-neutral-400">
-                            {position.required_education === 'superior' ? 'O cargo exige curso superior, por isso a graduação não conta.'
-                                : position.required_education === null ? 'A escolaridade exigida neste cargo não está confirmada. Escolha só título acima dela.'
+                            {education.includes('superior') ? 'O cargo exige curso superior, por isso a graduação não conta.'
+                                : education.includes(null) ? 'A escolaridade exigida neste cargo não está confirmada. Escolha só título acima dela.'
                                     : 'Escolha só título acima da escolaridade exigida no cargo.'}
                         </span>
                     </label>

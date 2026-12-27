@@ -3,14 +3,16 @@ import type {
     StateCivilParcel, StateCivilPayrollInput, StateCivilPayrollMemory, StateCivilPayrollRules, StateCivilPendency, StateCivilPosition,
     StateCivilPositions,
 } from '../../../../types/stateCivilPayroll';
-import { calculateStateCivilFixedRemuneration } from './stateCivilFixedRemuneration';
-import { calculateStateCivilGratifications } from './stateCivilGratifications';
+import { calculateStateCivilTableRemuneration, stateCivilExercise, stateCivilOwnWorkplace } from './stateCivilCommission';
+import { calculateStateCivilGratifications, hasFixedAmountInTable } from './stateCivilGratifications';
 import type { StateCivilAddonBase, StateCivilPendencySource } from './stateCivilPendencies';
 import { calculateStateCivilQualification } from './stateCivilQualification';
 import { calculateStateCivilServiceTime } from './stateCivilServiceTime';
 
 export interface StateCivilEarnings extends Pick<StateCivilPayrollMemory, 'qualification' | 'serviceTime'> {
     position: StateCivilPosition;
+    /** Cargo em comissão do servidor efetivo. */
+    commissionPosition?: StateCivilPosition;
     parcels: StateCivilParcel[];
     /** Bases dos adicionais pagos, para os avisos. */
     addonBases: StateCivilAddonBase[];
@@ -22,19 +24,29 @@ export interface StateCivilEarnings extends Pick<StateCivilPayrollMemory, 'quali
 export function calculateStateCivilEarnings(
     input: StateCivilPayrollInput, rules: StateCivilPayrollRules, positions: StateCivilPositions, config: CourtConfig, competence: string,
 ): StateCivilEarnings {
-    const table = calculateStateCivilFixedRemuneration(input, rules, positions, config, competence);
-    const { position, initialStep } = table;
-    const extra = calculateStateCivilGratifications(input, rules, position, table.referenceCents, competence);
+    const table = calculateStateCivilTableRemuneration(input, rules, positions, config, competence);
+    const { position, initialStep, commission } = table;
+    const extra = calculateStateCivilGratifications(input, rules, {
+        position: commission?.position ?? position, workplace: stateCivilExercise(input).workplace,
+        hasFixedAmount: hasFixedAmountInTable(position, { workplace: stateCivilOwnWorkplace(input) }),
+    }, table.referenceCents, competence);
     const monthly = [...table.parcels, ...extra.parcels];
     const qualification = calculateStateCivilQualification(input, rules, competence, {
-        position, initialStep, parcels: monthly,
-        parcelsAtInitialStep: () => calculateStateCivilFixedRemuneration({ ...input, step: initialStep }, rules, positions, config, competence).parcels,
+        positions: commission ? [position, commission.position] : [position],
+        initialStep,
+        initialCommissionStep: commission?.initialStep,
+        parcels: monthly,
+        parcelsAtInitialStep: () => calculateStateCivilTableRemuneration({
+            ...input, step: initialStep,
+            ...(input.commission && commission && { commission: { ...input.commission, step: commission.initialStep } }),
+        }, rules, positions, config, competence).parcels,
     });
     const qualified = qualification ? [...qualification.parcels, ...qualification.additions] : monthly;
     const serviceTime = calculateStateCivilServiceTime(input, rules, competence, qualified);
     const paysTime = Boolean(serviceTime?.additions.length);
     return {
         position,
+        commissionPosition: commission?.position,
         parcels: serviceTime ? [...serviceTime.parcels, ...serviceTime.additions] : qualified,
         qualification: qualification?.memory,
         serviceTime: serviceTime?.memory,
@@ -44,6 +56,6 @@ export function calculateStateCivilEarnings(
             ...(paysTime && serviceTime!.memory.sixthPart ? ['sixth_part' as const] : []),
         ],
         pendencies: [...extra.pendencies, ...(qualification?.pendencies ?? []), ...(serviceTime?.pendencies ?? [])],
-        notices: serviceTime?.notices ?? [],
+        notices: [...table.notices, ...(serviceTime?.notices ?? [])],
     };
 }

@@ -146,6 +146,15 @@ test('cabeçalho traz cargo, referência, grau e lotação sem depender da confi
     const header = Object.fromEntries(buildPayslipHeaderFields(commission.saved.calculator_state, null));
     assert.equal(header['Previdência'], 'INSS');
     assert.match(header['Referência e nível'], /nível 1$/);
+    const named = await save({
+        ...OFICIAL, positionId: 'escrevente_tecnico_judiciario', situation: 'efetivo_em_comissao', step: 'C',
+        commission: { positionId: 'diretor', workplace: 'gabinete', step: '2' },
+    });
+    const both = Object.fromEntries(buildPayslipHeaderFields(named.saved.calculator_state, null));
+    assert.deepEqual([both['Cargo efetivo'], both['Referência e grau'], both['Cargo em comissão'], both['Lotação']],
+        ['Escrevente Técnico Judiciário', '5-CE, grau C', 'Diretor', 'Gabinete']);
+    assert.match(both['Referência e nível'], /nível 2$/);
+    assert.deepEqual(reopen(named.saved).resultRows, named.resultRows);
 });
 
 test('PDF e Excel fecham com a tela, na simulação e no holerite salvo', async () => {

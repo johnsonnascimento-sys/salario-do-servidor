@@ -44,6 +44,7 @@ Os códigos `T-01` a `T-19` são os do plano. `T-20` é nova nesta entrega.
 | A-4 | Nas tabelas da área da saúde a parcela fixa é R$ 392,81, valor igual ao da insalubridade média. Não somar insalubridade de novo sem confirmação | `T-08`, `T-12` | Na 6a, o motor só soma as duas com a confirmação da pessoa |
 | A-5 | A LC 644, art. 1º, § 2º, confirma a média de 1/12 no 13º para representação, substituição e insalubridade | Nenhuma | Não |
 | A-6 | Nenhum ato lido diz como a folha paga o quinquênio que se completa no meio do mês | Nenhuma | Na 6a, ele entra no mês seguinte, com aviso. Falta holerite do mês do aniversário |
+| A-7 | Nenhum ato lido diz o que a folha paga ao nomeado que opta pelo cargo efetivo (LC 1.111, art. 6º) além da tabela desse cargo | `T-11` | Na 6b, a conta paga só o cargo efetivo, com aviso. Falta holerite de quem optou |
 
 ## 3. Itens “A conferir” monitorados
 
