@@ -1,3 +1,14 @@
+## TJSP: tela da folha básica (fase 5, entrega 5a) — 27/12/2026
+
+- **Tela:** as mesmas 12 etapas da folha federal, com situação, cargo com busca, lotação, grau, RETEJ, SPPREV ou INSS, SP-PREVCOM, IAMSPE por idade e dependentes. Resumo ao vivo, resultado, avisos e memória com códigos de folha e normas.
+- **Competências:** 07 a 12/2026. O mês sem tabela completa não é oferecido, e a tela diz o que falta.
+- **Sem suposição:** cargo, limite ao teto do INSS e IAMSPE começam em aberto. Sem as respostas não há líquido.
+- **Limites:** AQ, quinquênios, auxílios, 13º, férias, pensão alimentícia e outras verbas aparecem como fora da conta. Salvar, PDF e Excel ficam para a 5b.
+- **Base normativa:** a mesma das entregas 4a e 4b (LC nº 1.111/2010; LC nº 1.012/2007, art. 8º; Lei nº 14.653/2011, arts. 29 e 30; Decreto-Lei nº 257/1970, art. 20; Lei nº 15.270/2025). Nenhuma regra de cálculo muda.
+- **Folha militar:** a casca da tela foi para `StatePayrollShell.tsx`, comum às duas folhas. Nenhum resultado, texto ou etapa da PMESP muda.
+- **Não muda:** o órgão continua **Em breve** e não abre pelo endereço normal. Sem migration.
+- **Teste:** `tests/stateCivilCalculator.test.tsx`, em `npm run test:tjsp`.
+
 ## TJSP: descontos da folha básica no motor (fase 4, entrega 4b) — 27/12/2026
 
 - **Previdência:** SPPREV por faixa, com ou sem o teto do RGPS (LC nº 1.012/2007, art. 8º; LC nº 1.354/2020); INSS de quem está só em comissão (Portaria Interministerial MPS/MF nº 13/2026); SP-PREVCOM até 7,5% do que passa do teto (Lei nº 14.653/2011, arts. 29 e 30).

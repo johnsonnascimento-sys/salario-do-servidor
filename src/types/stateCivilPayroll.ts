@@ -137,6 +137,23 @@ export type StateCivilHealthInput =
     | { contributes: false }
     | { contributes: true; age: number; beneficiaryAges?: number[]; aggregateAges?: number[] };
 
+/** Respostas da tela, guardadas no estado. O que falta responder fica ausente e impede o cálculo. */
+export interface StateCivilInputs {
+    situation: StateCivilSituation;
+    /** Vazio até a pessoa escolher o cargo. */
+    positionId: string;
+    workplace: StateCivilWorkplaceId;
+    step: string;
+    limitedToRgpsCeiling?: boolean;
+    includeOptionalParcels?: boolean;
+    complementaryPercent?: number;
+    healthContributes?: boolean;
+    /** Idades: nulo indica campo ainda em branco. */
+    age?: number | null;
+    beneficiaryAges?: (number | null)[];
+    aggregateAges?: (number | null)[];
+}
+
 /** Parcela do mês com a natureza e as bases em que entra, copiadas da configuração. */
 export interface StateCivilParcel {
     id: string;

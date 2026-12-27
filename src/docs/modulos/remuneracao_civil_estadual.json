@@ -3,7 +3,17 @@
   "presets": [],
   "steps": [],
   "card": {
-    "notApplicable": "A tela da folha civil estadual entra na fase 5 do plano do TJSP; o órgão está em coming_soon."
+    "files": [
+      "src/components/Calculator/StateCivilCalculator.tsx",
+      "src/components/Calculator/StateCivilStepFields.tsx",
+      "src/components/Calculator/StateCivilBasicSection.tsx",
+      "src/components/Calculator/StateCivilPensionSection.tsx",
+      "src/components/Calculator/StateCivilCard.tsx",
+      "src/components/Calculator/StateCivilMemorySection.tsx",
+      "src/components/Calculator/StatePayrollCalculator.tsx",
+      "src/components/Calculator/StatePayrollShell.tsx"
+    ],
+    "entry": "src/pages/Calculator.tsx"
   },
   "engine": {
     "files": [
@@ -33,16 +43,26 @@
   },
   "state": [
     "src/types/stateCivilPayroll.ts",
-    "src/services/agency/engine/types.ts"
+    "src/types/calculatorState.ts",
+    "src/services/agency/engine/types.ts",
+    "src/services/agency/adapters/stateCivilStateToParams.ts",
+    "src/services/agency/adapters/stateToParams.ts",
+    "src/components/Calculator/stateCivilSections.ts"
   ],
   "result": [
-    "src/services/agency/engine/modules/stateCivilPayroll.ts"
+    "src/services/agency/engine/modules/stateCivilPayroll.ts",
+    "src/utils/stateCivilPayslip.ts",
+    "src/utils/calculatorResultRows.ts",
+    "src/utils/mapCalculationResult.ts",
+    "src/components/Calculator/StateCivilMemorySection.tsx"
   ],
   "rule": "src/docs/regras/REMUNERACAO_CIVIL_ESTADUAL.md",
   "tests": [
     "tests/tjspFolhaBasica.test.ts",
     "tests/tjspDescontos.test.ts",
     "scripts/test-tjsp-folha-basica.mjs",
-    "scripts/test-tjsp-config.mjs"
+    "scripts/test-tjsp-config.mjs",
+    "tests/stateCivilCalculator.test.tsx",
+    "scripts/test-state-civil-calculator.mjs"
   ]
 }

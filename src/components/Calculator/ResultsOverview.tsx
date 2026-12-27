@@ -14,6 +14,7 @@ import {
 import type { CalculatorState, CourtConfig } from '../../types';
 import type { PayslipResultRow } from '../../types/user';
 import { militaryRoleText } from '../../utils/militaryPayslip';
+import { stateCivilRoleText } from '../../utils/stateCivilPayslip';
 import { formatCurrency } from '../../utils/calculations';
 import { getPayrollPresentation } from '../../utils/payrollPresentation';
 
@@ -67,6 +68,7 @@ export const ResultsOverview: React.FC<ResultsOverviewProps> = ({
   const actionsDisabled = !canSaveOrExport;
 
   const roleSummary = useMemo(() => {
+    if (courtConfig?.stateCivilPayroll || state.stateCivilMemory) return state.stateCivilMemory ? stateCivilRoleText(state.stateCivilMemory) : '';
     const noFunctionCode = courtConfig?.careerCatalog?.noFunctionCode ?? '';
     const cargoLabel = courtConfig?.careerCatalog?.cargoLabels?.[state.cargo] || state.cargo;
     const parts: string[] = [];
@@ -83,7 +85,7 @@ export const ResultsOverview: React.FC<ResultsOverviewProps> = ({
       parts.push(state.militaryMemory.proLabore.functionLabel);
     }
     return parts.join(' · ');
-  }, [courtConfig?.careerCatalog, state.cargo, state.padrao, state.funcao, state.commissionProfile, state.militaryMemory?.proLabore?.functionLabel, state.militaryMemory?.inactive]);
+  }, [courtConfig?.careerCatalog, state.cargo, state.padrao, state.funcao, state.commissionProfile, state.militaryMemory?.proLabore?.functionLabel, state.militaryMemory?.inactive, state.stateCivilMemory, courtConfig?.stateCivilPayroll]);
 
   return (
     <section
@@ -130,7 +132,7 @@ export const ResultsOverview: React.FC<ResultsOverviewProps> = ({
             )}
 
             <div>
-              <p className="text-overline text-brand-sky">Líquido do holerite</p>
+              <p className="text-overline text-brand-sky">{state.stateCivilMemory?.definitive === false ? 'Líquido não definitivo' : 'Líquido do holerite'}</p>
               <p
                 className="mt-1 break-words font-mono text-h2 font-extrabold tabular-nums tracking-tight text-white sm:text-h1"
                 role="status"

@@ -5,6 +5,8 @@
   "card": {
     "files": [
       "src/components/Calculator/MilitaryCalculator.tsx",
+      "src/components/Calculator/StatePayrollCalculator.tsx",
+      "src/components/Calculator/StatePayrollShell.tsx",
       "src/components/Calculator/MilitaryStepFields.tsx",
       "src/components/Calculator/MilitaryBasicSection.tsx",
       "src/components/Calculator/MilitaryStatusCard.tsx",

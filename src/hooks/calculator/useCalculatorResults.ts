@@ -112,8 +112,8 @@ export const useCalculatorResults = (
                 if (!params) throw new Error(inputError ?? undefined);
                 if (params.atsCalculationError) throw new Error(params.atsCalculationError);
                 // Historical participation cannot be inferred from today's selection.
-                // A folha militar tem previdência própria e não usa os contextos do RPPS federal.
-                if (!params.commissionProfile && !params.agencyConfig?.militaryPayroll) {
+                // As folhas estaduais têm previdência própria e não usam os contextos do RPPS federal.
+                if (!params.commissionProfile && !params.agencyConfig?.militaryPayroll && !params.agencyConfig?.stateCivilPayroll) {
                     assertPensionRubricsReady(params);
                     pensionContexts = await resolvePensionSelectionContexts(params);
                     if (cancelled || currentTokenRef.current !== inputToken) return;

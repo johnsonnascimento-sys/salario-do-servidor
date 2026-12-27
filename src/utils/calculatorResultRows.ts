@@ -5,6 +5,7 @@ import { mapStateToAgencyParams } from '../services/agency/adapters/stateToParam
 import { isVrAqPeriod, resolveOrgCapabilities } from '../services/config/orgCapabilities';
 import { getSpecificGratificationPayslipLabel } from './gratificationSelection';
 import { buildMilitaryPayslipRows } from './militaryPayslip';
+import { buildStateCivilPayslipRows } from './stateCivilPayslip';
 import { buildBasicPayRows } from './remunerationPresentation';
 import { resolveDailiesEmbarkationAdditional } from './dailiesRules';
 import { thirteenthPaymentRows } from './thirteenthPresentation';
@@ -14,6 +15,10 @@ import { resolveCommissionGasSelection } from '../services/agency/engine/modules
 export function buildCalculatorResultRows(effectiveState: CalculatorState, courtConfig: CourtConfig, orgSlug?: string) {
     if (courtConfig.militaryPayroll && effectiveState.militaryMemory) {
         return { resultRows: buildMilitaryPayslipRows(effectiveState, courtConfig.militaryPayroll), dailiesResultRows: [] };
+    }
+    if (courtConfig.stateCivilPayroll) {
+        const memory = effectiveState.stateCivilMemory;
+        return { resultRows: memory ? buildStateCivilPayslipRows(memory) : [], dailiesResultRows: [] };
     }
     const rows = buildBasicPayRows(effectiveState);
     const isNovoAQ = isVrAqPeriod(effectiveState.periodo, courtConfig);

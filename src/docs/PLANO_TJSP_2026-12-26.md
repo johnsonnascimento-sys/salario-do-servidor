@@ -1,6 +1,6 @@
 # Plano: servidores do Tribunal de Justiça do Estado de São Paulo (TJSP)
 
-Data: 26/12/2026. Estado: **plano aprovado em 26/12/2026, com as recomendações das decisões D-01 a D-11** (seção 12.3). Fases 1, 2 e 3 concluídas. Fase 4 em andamento (4a concluída, 4b em revisão), com o órgão em `coming_soon`. O andamento está na seção 9.14. Sem magistrados. Regras comuns em [PROJECT_RULES.md](../../PROJECT_RULES.md). Documento de apoio: [estudo do TJSP](tjsp/ESTUDO_TJSP_2026-12-26.md), que não é fonte primária.
+Data: 26/12/2026. Estado: **plano aprovado em 26/12/2026, com as recomendações das decisões D-01 a D-11** (seção 12.3). Fases 1, 2, 3 e 4 concluídas. Fase 5 em andamento (5a em revisão), com o órgão em `coming_soon`. O andamento está na seção 9.14. Sem magistrados. Regras comuns em [PROJECT_RULES.md](../../PROJECT_RULES.md). Documento de apoio: [estudo do TJSP](tjsp/ESTUDO_TJSP_2026-12-26.md), que não é fonte primária.
 
 Convenções deste documento:
 
@@ -767,8 +767,9 @@ Leia AGENTS.md, PROJECT_RULES.md, src/docs/PLANO_TJSP_2026-12-26.md e src/docs/t
 | 3a | Concluída | #155 | Tempo reconhecido, unidades fiscais, centavos, vigências e IRRF em arquivos `state*`. PMESP igual à referência de 809 casos |
 | 3b | Concluída | #156 | Avos do 13º, composição, conta da pensão e corte do teto em arquivos `state*`. Mesma referência da 3a, sem diferença |
 | 4a | Concluída | #157 | Motor `stateCivil*` com as parcelas da tabela e os avisos de pendência: 752 totais oficiais recompostos. Ainda sem descontos |
-| 4b | Em revisão | #158 | SPPREV, INSS, SP-PREVCOM, IAMSPE e IRRF. Os nove líquidos “sem auxílios” em centavos exatos |
-| 5a, 5b | Não iniciada | | |
+| 4b | Concluída | #158 | SPPREV, INSS, SP-PREVCOM, IAMSPE e IRRF. Os nove líquidos “sem auxílios” em centavos exatos |
+| 5a | Em revisão | #159 | Tela com as 12 etapas da folha básica e casca comum à PMESP. As linhas do holerite (`stateCivilPayslip.ts`) vieram da 5b, porque o resumo e o resultado dependem delas. Salvar, PDF e Excel desligados |
+| 5b | Não iniciada | | |
 | 6a, 6b, 6c | Não iniciada | | |
 | 7a, 7b, 7c | Não iniciada | | |
 | 8a, 8b | Não iniciada | | |

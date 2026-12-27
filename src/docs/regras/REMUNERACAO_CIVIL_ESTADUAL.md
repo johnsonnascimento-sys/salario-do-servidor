@@ -32,6 +32,28 @@ AQ, rubricas manuais, 13º, férias e outros descontos são **recusados com erro
 
 Quem está só em comissão não informa `pension`. Valor negativo, vazio ou fracionado é recusado.
 
+## Tela
+
+`StatePayrollCalculator.tsx` escolhe a folha militar ou a civil pela configuração. As duas usam a mesma casca, `StatePayrollShell.tsx`: cabeçalho, etapas, resumo lateral, barra do celular e rodapé.
+
+| Etapa | O que há hoje |
+| --- | --- |
+| Competência | Só meses com todas as tabelas. A tela diz qual é o próximo mês e o que falta cadastrar (T-15) |
+| Dados básicos | Situação, busca de cargo, lotação, grau ou nível e as parcelas da tabela |
+| Gratificações e licenças | RETEJ só para leitura |
+| Previdência e abono | SPPREV com ou sem teto, opção sobre as parcelas `option_off`, SP-PREVCOM e IAMSPE por idade. INSS para quem está só em comissão |
+| Imposto de Renda | Dependentes e memória com o redutor |
+| Observações, Resultado | Iguais às da folha federal, com avisos, bases, códigos de folha e normas |
+| AQ, Vantagens pessoais, Benefícios, Créditos, Descontos | Cartão “Ainda não entra na conta”, com as verbas que ficam fora do líquido |
+
+- **Sem suposição:** cargo, limite ao teto do INSS e IAMSPE começam sem resposta. A tela lista o que falta e leva à pergunta. Não é erro, e não há líquido até a última resposta.
+- **Parcelas da tabela:** aparecem ao escolher o cargo, antes das respostas de previdência, pela mesma função do motor.
+- **Trocas:** mudar de cargo mantém lotação e grau que existem na tabela nova. Mudar para só comissão limpa o cargo e as respostas da SPPREV; a idade e o IAMSPE ficam. O aviso diz o que saiu e permite desfazer.
+- **Avisos:** a pendência aparece no cartão da verba e no resultado. Se muda o valor, o rótulo passa a “Líquido não definitivo”.
+- **Números:** percentuais, faixas de idade e limites mostrados na tela vêm da configuração.
+- **Salvar, PDF e Excel:** desligados até a entrega 5b.
+- **Imagens da entrega 5a:** [1280 px](../tjsp/telas/fase5a-1280.webp), [390 px](../tjsp/telas/fase5a-390.webp) e [360 px](../tjsp/telas/fase5a-360.webp).
+
 ## Composição
 
 | Rubrica | Conta | Natureza |
@@ -94,6 +116,13 @@ O mês só abre com SPPREV, INSS, IRRF e teto constitucional cadastrados. `missi
 | `stateCivilHealthContribution.ts` | IAMSPE |
 | `stateIncomeTax.ts`, `stateRounding.ts`, `stateRuleVersions.ts` | Comuns à folha militar |
 
+| Arquivo da tela e do estado | Papel |
+| --- | --- |
+| `stateCivilStateToParams.ts` | Respostas em aberto, meses disponíveis, trocas e parâmetros do motor |
+| `stateCivilSections.ts` | Textos das 12 etapas, busca, marcadores e verbas fora da conta |
+| `StateCivil*.tsx` | Etapas, cartões e memória |
+| `stateCivilPayslip.ts` | Linhas do holerite e memória em texto |
+
 ## Testes
 
-`npm run test:tjsp`. O teste `tests/tjspFolhaBasica.test.ts` recompõe pelo motor os 702 totais do Anexo 03a e os 50 do Anexo 03b, parcela por parcela. O teste `tests/tjspDescontos.test.ts` confere os nove líquidos “sem auxílios” do plano (seção 10.1), as bordas de SPPREV, INSS e IRRF, o IAMSPE por idade e a independência das bases. Os perfis com AQ e com cargo em comissão entram com as parcelas prontas, porque a folha só as monta na fase 6.
+`npm run test:tjsp`. O teste `tests/stateCivilCalculator.test.tsx` percorre as etapas da tela. O teste `tests/tjspFolhaBasica.test.ts` recompõe pelo motor os 702 totais do Anexo 03a e os 50 do Anexo 03b, parcela por parcela. O teste `tests/tjspDescontos.test.ts` confere os nove líquidos “sem auxílios” do plano (seção 10.1), as bordas de SPPREV, INSS e IRRF, o IAMSPE por idade e a independência das bases. Os perfis com AQ e com cargo em comissão entram com as parcelas prontas, porque a folha só as monta na fase 6.
