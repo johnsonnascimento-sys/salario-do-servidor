@@ -27,6 +27,7 @@ A coluna AQ diz se a parcela entra na base do AQ. Os códigos de folha vêm do t
 | Gratificação de Pesquisador | 004.920 | NC | S | S | Op | S | S | NC (S)* | NC (S)* | S | NC (N)* | T03, L01 (Lida) |
 | Gratificação de Estenotipista | 004.918 | NC | S | S | Op | S | S | NC (S)* | NC (S)* | S | NC (N)* | T03, L01 (Lida) |
 | Gratificação de representação (gabinete e eproc) | 005.840 | NC | NC (N)* | NC (N)* | Op | S | S | 1/12 | NC (S)* | S | N | T19, T12, T14 (Lida) |
+| Gratificação de representação incorporada (valor informado) | 005.001 | NC | S | S | S | S | S | S | S | S | S | T25, L07 (Lida) |
 | AQ sobre parcelas permanentes | 009.825 | N | NC (S)* | NC (S)* | NC (S)* | S | S | NC (S)* | NC (S)* | S | N | L04, L01, T25 (Lida) |
 | AQ sobre parcelas não incorporadas | 009.826 | N | NC (S)* | NC (S)* | NC (N)* | S | S | NC (S)* | NC (S)* | S | N | L04, L01, T25 (Lida) |
 | AQ por decisão judicial sobre parcelas incorporadas | 009.827 | N | NC (S)* | NC (S)* | NC (S)* | S | S | NC (S)* | NC (S)* | S | N | L04, L01, T25 (Lida) |
@@ -161,6 +162,7 @@ A coluna AQ diz se a parcela entra na base do AQ. Os códigos de folha vêm do t
 | T-14 | Gratificação de representação (gabinete e eproc) | AQ | — | O plano não fixa padrão e nenhum ato lido trata o AQ sobre a representação. |
 | T-14 | Gratificação de representação (gabinete e eproc) | ATS | N | Representação não entra no padrão adotado; falta holerite. |
 | T-14 | Gratificação de representação (gabinete e eproc) | 6ª parte | N | Representação não entra no padrão adotado; falta holerite. |
+| T-14 | Gratificação de representação incorporada (valor informado) | AQ | — | Nenhum ato lido trata o AQ sobre a representação incorporada. |
 | T-17 | Abono de permanência | 13º | N | Há decisões que mandam incluir; falta ato do TJSP. |
 | T-17 | Abono de permanência | Férias | N | Há decisões que mandam incluir; falta ato do TJSP. |
 | T-17 | Abono de permanência | Teto | N | Pendente: fora da prévia do teto, com aviso. |
@@ -304,6 +306,16 @@ A coluna AQ diz se a parcela entra na base do AQ. Os códigos de folha vêm do t
 | Gratificação de representação (gabinete e eproc) | Férias | NC (S)* | Falta demonstrativo de férias. | T09 | A conferir |
 | Gratificação de representação (gabinete e eproc) | Teto | S | Entra no limite: vantagens de qualquer natureza. | L17 | Lida |
 | Gratificação de representação (gabinete e eproc) | Incorporação | N | Não incorporada: depende de designação e pode cessar. | L07 | Lida |
+| Gratificação de representação incorporada (valor informado) | AQ | NC | Nenhum ato lido trata o AQ sobre a representação incorporada. | T20 | A conferir |
+| Gratificação de representação incorporada (valor informado) | ATS | S | O tutorial da folha põe as representações incorporadas na base de ATS. | T25, L01 | Lida |
+| Gratificação de representação incorporada (valor informado) | 6ª parte | S | O tutorial da folha põe as representações incorporadas na base de sexta-parte. | T25, L01 | Lida |
+| Gratificação de representação incorporada (valor informado) | SPPREV | S | Vencimento e vantagens permanentes formam a base de contribuição. | L07 | Lida |
+| Gratificação de representação incorporada (valor informado) | IAMSPE | S | Entra na retribuição total mensal: toda parcela percebida a qualquer título. | L10 | Lida |
+| Gratificação de representação incorporada (valor informado) | IRRF | S | Rendimento tributável: a tributação não depende do nome da parcela. | L18, L16 | Lida |
+| Gratificação de representação incorporada (valor informado) | 13º | S | Gratificação incorporada compõe a remuneração integral (art. 1º, § 1º, item 4). | L11 | Lida |
+| Gratificação de representação incorporada (valor informado) | Férias | S | Compõe o salário normal das férias, sobre o qual se calcula o terço. | L17, T09 | Lida |
+| Gratificação de representação incorporada (valor informado) | Teto | S | Entra no limite: vantagens de qualquer natureza. | L17 | Lida |
+| Gratificação de representação incorporada (valor informado) | Incorporação | S | Vantagem permanente: integra a remuneração e a base previdenciária. | L07 | Lida |
 | AQ sobre parcelas permanentes | AQ | N | O AQ não incide sobre si mesmo (art. 37-A, § 4º). | L01 | Lida |
 | AQ sobre parcelas permanentes | ATS | NC (S)* | A lei veda vantagem sobre o AQ (art. 37-A, § 4º); a inclusão vem do Comunicado 94/2024, lido só em cópia. | T24, L01 | A conferir |
 | AQ sobre parcelas permanentes | 6ª parte | NC (S)* | Mesma base do quinquênio: falta o Comunicado 94/2024 na origem. | T24, L01 | A conferir |

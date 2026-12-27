@@ -1,11 +1,12 @@
 import React from 'react';
 import { hazardNeedsConfirmation, stateCivilGratificationOptions } from '../../services/agency/adapters/stateCivilAddons';
 import { stateCivilCompetence, stateCivilInputsOf, stateCivilParcelsOf } from '../../services/agency/adapters/stateCivilStateToParams';
+import { REPRESENTATION_ID } from '../../services/agency/engine/modules/stateCivilGratifications';
 import { resolveMonth } from '../../services/config/monthlyRule';
 import type { StateCivilHazardDegree } from '../../types/stateCivilPayroll';
 import { formatCurrency } from '../../utils/calculations';
 import { formatPercentValue } from '../../utils/stateCivilPayslip';
-import { StateCivilCard, StateCivilParcelResult, stateCivilTextClass, type StateCivilSectionProps } from './StateCivilCard';
+import { parseStateCivilNumber, StateCivilCard, StateCivilParcelResult, stateCivilTextClass, type StateCivilSectionProps } from './StateCivilCard';
 import { styles } from './styles';
 
 const DEGREES: [StateCivilHazardDegree, string][] = [['minimo', 'Mínimo'], ['medio', 'Médio'], ['maximo', 'Máximo']];
@@ -37,11 +38,22 @@ export const StateCivilGratificationsSection: React.FC<StateCivilSectionProps> =
                             <label key={option.id} className={styles.checkboxLabel}>
                                 <input type="checkbox" className={styles.checkbox} checked={chosen.includes(option.id)} onChange={event => onChange({
                                     gratifications: event.target.checked ? [...chosen, option.id] : chosen.filter(id => id !== option.id),
+                                    ...(option.id === REPRESENTATION_ID && !event.target.checked && { representationAmount: undefined }),
                                 })} />
                                 <span>{option.label} ({formatPercentValue(option.percent)} do 1‑A)</span>
                             </label>
                         ))}
                     </fieldset>
+                )}
+                {chosen.includes(REPRESENTATION_ID) && options.some(option => option.id === REPRESENTATION_ID) && (
+                    <label className="block max-w-xs">
+                        <span className={styles.label}>Valor da representação no contracheque (R$)</span>
+                        <input type="number" inputMode="decimal" min={0} step="0.01" className={styles.input} value={inputs.representationAmount ?? ''} placeholder="0,00"
+                            onChange={event => onChange({ representationAmount: parseStateCivilNumber(event.target.value) })} />
+                        <span className="mt-1 block text-body-xs text-neutral-600 dark:text-neutral-400">
+                            O valor muda conforme a função. Em branco, a conta usa o percentual acima.
+                        </span>
+                    </label>
                 )}
                 <StateCivilParcelResult parcels={parcels.filter(parcel => parcel.id !== 'insalubridade')} memory={memory} label="Gratificações por atividade" />
             </StateCivilCard>

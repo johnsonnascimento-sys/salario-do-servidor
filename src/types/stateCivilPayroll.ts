@@ -200,6 +200,10 @@ export interface StateCivilPayrollInput {
     incorporatedAmount?: number;
     /** Parte dos décimos que é de Gratificação Judiciária: não abate da diferença do salário base. */
     incorporatedJudicialAmount?: number;
+    /** Representação já incorporada, em reais por mês. */
+    incorporatedRepresentation?: number;
+    /** Representação do contracheque, em reais. Prevalece sobre o percentual cadastrado. */
+    representationAmount?: number;
     substitutions?: StateCivilSubstitutionInput[];
     permanence?: StateCivilPermanenceInput;
     thirteenth?: StateCivilThirteenthInput;
@@ -311,6 +315,8 @@ export interface StateCivilInputs {
     hazardPay?: StateCivilHazardInput;
     incorporatedAmount?: number | null;
     incorporatedJudicialAmount?: number | null;
+    incorporatedRepresentation?: number | null;
+    representationAmount?: number | null;
     substitutions?: StateCivilSubstitutionInput[];
     /** Ausente para quem não recebe o abono. */
     permanence?: StateCivilPermanenceInput;

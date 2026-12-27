@@ -2,7 +2,9 @@ import type { CourtConfig } from '../../../types';
 import type { StateCivilInputs, StateCivilPayrollInput, StateCivilPosition } from '../../../types/stateCivilPayroll';
 import { resolveMonth } from '../../config/monthlyRule';
 import { stateCivilExercise, stateCivilOwnWorkplace } from '../engine/modules/stateCivilCommission';
-import { eligibleStateCivilGratifications, hasFixedAmountInTable } from '../engine/modules/stateCivilGratifications';
+import {
+    eligibleStateCivilGratifications, hasFixedAmountInTable, INCORPORATED_REPRESENTATION_ID, REPRESENTATION_ID,
+} from '../engine/modules/stateCivilGratifications';
 import { stateCivilWarrantProblem, isStateCivilWarrantEligible } from '../engine/modules/stateCivilWarrantReimbursement';
 import { stateCivilBenefitsProblem } from '../engine/modules/stateCivilBenefits';
 import { stateCivilAlimonyProblem } from '../engine/modules/stateCivilAlimony';
@@ -35,7 +37,7 @@ export function stateCivilGratificationOptions(config: CourtConfig, competence: 
 /** Gratificações e substituição recebidas para as quais nenhuma norma lida diz se o AQ incide: a pessoa responde. */
 export const undecidedQualificationParcels = (config: CourtConfig, competence: string, inputs: StateCivilInputs) => {
     const { rubrics } = config.stateCivilPayroll!.rules;
-    const received = [...(inputs.substitutions ?? []).map(substitutionRubricOf),
+    const received = [...(inputs.substitutions ?? []).map(substitutionRubricOf), ...(inputs.incorporatedRepresentation ? [INCORPORATED_REPRESENTATION_ID] : []),
         ...stateCivilGratificationOptions(config, competence, inputs).map(option => option.id).filter(id => inputs.gratifications?.includes(id))];
     return rubrics.filter(item => received.includes(item.id) && item.bases.qualification === 'undecided').map(({ id, label }) => ({ id, label }));
 };
@@ -73,6 +75,11 @@ export function dropIncompatibleAddons(config: CourtConfig, competence: string, 
         delete next.incorporatedJudicialAmount;
         removed.push('décimos incorporados');
     }
+    if (onlyCommission && next.incorporatedRepresentation) {
+        delete next.incorporatedRepresentation;
+        removed.push('representação incorporada');
+    }
+    if (!next.gratifications?.includes(REPRESENTATION_ID)) delete next.representationAmount;
     if (next.permanence && onlyCommission) {
         delete next.permanence;
         removed.push('abono de permanência');
@@ -142,6 +149,8 @@ export function toEngineAddons(inputs: StateCivilInputs): Partial<StateCivilPayr
         ...(gratifications?.length && { gratifications }),
         ...(hazardPay && { hazardPay }),
         ...(incorporatedAmount && { incorporatedAmount, ...(incorporatedJudicialAmount && { incorporatedJudicialAmount }) }),
+        ...(inputs.incorporatedRepresentation && { incorporatedRepresentation: inputs.incorporatedRepresentation }),
+        ...(inputs.representationAmount && gratifications?.includes(REPRESENTATION_ID) && { representationAmount: inputs.representationAmount }),
         ...(substitutions?.length && { substitutions }),
         ...(permanence && { permanence }),
         ...(benefits && { benefits }),

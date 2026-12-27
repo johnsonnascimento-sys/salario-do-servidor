@@ -47,13 +47,11 @@ CAUSAS = [
     ("V-03", "Antecipação do 13º com a diferença de comissão na base", {}, {"antecipacao"}),
     ("V-04", "Cargo com GJ de comissão menor: compara o total, não cada parcela", {}, {"gj_menor"}),
     ("V-05", "RETEJ do Oficial em comissão descontada da diferença", {}, {"retej"}),
-    ("V-06", "Representação incorporada sem campo próprio", {}, {"representacao_incorporada"}),
     ("V-07", "Acréscimo de 50% do auxílio-saúde", {"L-18.saude": "b"}, set()),
     ("V-10", "Antecipação do 13º de 50% sem proporção", {"L-14.antecipacao_avos": "b"}, set()),
     ("V-11", "Excedente de gabinete não incorporado", {"L-08.gabinete": "b"}, {"gabinete"}),
     ("V-14", "RETEJ e adicional da tabela na base do AQ", {"L-01": "a2"}, set()),
     ("V-15", "AQ pelo grau inicial", {"L-01.grau": "b"}, {"aq_grau"}),
-    ("V-16", "Representação em valor fixo do cadastro", {}, {"representacao"}),
     ("V-18", "Pensão: IAMSPE e SP-PREVCOM não abatem da base líquida", {}, {"pensao"}),
     ("V-19", "IAMSPE não incide em saúde, creche e verbas em dinheiro", {"L-11": "b"}, {"iamspe_abono"}),
     ("V-21", "Mandados gratuitos remotos, plantão, acumulação e agrupamento", {}, {"diligencias"}),
@@ -80,11 +78,7 @@ class Imitador(R.Calculo):
 
     def __init__(self, tabelas, cenario, leituras):
         cenario = copy.deepcopy(cenario)
-        g, d = cenario.get("gratificacoes", {}), cenario.get("diligencias")
-        if "representacao" in self.H and "representacao" in g:
-            g["representacao"] = str(R.P)
-        if "representacao_incorporada" in self.H:
-            g.pop("representacao_incorporada", None)
+        d = cenario.get("diligencias")
         if "diligencias" in self.H and d:
             for campo in ("gratuitos_remotos", "grupos_mesmo_endereco", "plantoes", "mandados_em_acumulacao"):
                 d.pop(campo, None)

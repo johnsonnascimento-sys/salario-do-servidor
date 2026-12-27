@@ -78,7 +78,7 @@ export function calculateStateCivilEarnings(
             ...(paysTime && serviceTime!.memory.sixthPart ? ['sixth_part' as const] : []),
         ],
         pendencies: [...extra.pendencies, ...substitution.pendencies, ...(qualification?.pendencies ?? []), ...(serviceTime?.pendencies ?? [])],
-        notices: [...table.notices, ...incorporatedNotice(input, monthly), ...substitution.notices, ...(qualification?.notices ?? []),
+        notices: [...table.notices, ...extra.notices, ...incorporatedNotice(input, monthly), ...substitution.notices, ...(qualification?.notices ?? []),
             ...(serviceTime?.notices ?? []), ...permanence.notices],
     };
 }

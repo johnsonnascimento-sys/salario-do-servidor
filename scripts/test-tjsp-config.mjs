@@ -159,7 +159,7 @@ const baseNames = { aq: 'qualification', ats: 'service_time', sextaParte: 'sixth
 const rubricFor = {
   PADRAO: 'padrao', GJ_CARGO_EFETIVO: 'gj', PARCELA_FIXA_TABELA: 'parcela_fixa', DIFERENCA_GABINETE: 'diferenca_gabinete',
   RETEJ: 'retej', DECIMOS_INCORPORADOS: 'decimos', DIFERENCA_CARGO_COMISSAO: 'diferenca_comissao', GDAC: 'gdac',
-  PESQUISADOR: 'pesquisador', ESTENOTIPISTA: 'estenotipista', REPRESENTACAO_GABINETE: 'representacao',
+  PESQUISADOR: 'pesquisador', ESTENOTIPISTA: 'estenotipista', REPRESENTACAO_GABINETE: 'representacao', REPRESENTACAO_INCORPORADA: 'representacao_incorporada',
   AQ_PERMANENTE: 'aq_permanente', AQ_NAO_INCORPORADO: 'aq_nao_incorporado', AQ_JUDICIAL_INCORPORADO: 'aq_incorporado',
   AQ_JUDICIAL_NAO_INCORPORADO: 'aq_nao_incorporado', ATS_PERMANENTE: 'quinquenio_permanente',
   ATS_NAO_INCORPORADO: 'quinquenio_nao_incorporado', SEXTA_PARTE_PERMANENTE: 'sexta_permanente',

@@ -1,5 +1,6 @@
 import React from 'react';
 import { stateCivilCompetence, stateCivilInputsOf, stateCivilParcelsOf } from '../../services/agency/adapters/stateCivilStateToParams';
+import { INCORPORATED_REPRESENTATION_ID } from '../../services/agency/engine/modules/stateCivilGratifications';
 import { resolveMonth } from '../../services/config/monthlyRule';
 import type { StateCivilInputs } from '../../types/stateCivilPayroll';
 import { formatPercentValue, stateCivilServiceTimeText } from '../../utils/stateCivilPayslip';
@@ -93,7 +94,19 @@ export const StateCivilServiceTimeSection: React.FC<StateCivilSectionProps> = ({
                             </span>
                         </label>
                     )}
-                    <StateCivilParcelResult parcels={parcels.filter(parcel => parcel.origin === 'incorporada')} memory={memory} label="Décimos incorporados" />
+                    <StateCivilParcelResult parcels={parcels.filter(parcel => parcel.id === 'decimos')} memory={memory} label="Décimos incorporados" />
+                </StateCivilCard>
+            )}
+            {inputs.situation !== 'so_comissao' && rules.rubrics.some(item => item.id === INCORPORATED_REPRESENTATION_ID) && (
+                <StateCivilCard id="representacao-incorporada" title="Representação incorporada" help={
+                    <p>Copie do contracheque o valor mensal da gratificação de representação já incorporada, como a do código 005.001. Ela entra nos quinquênios e na sexta-parte. A que depende de designação fica em Compensações especiais.</p>
+                }>
+                    <label className="block max-w-xs">
+                        <span className={styles.label}>Representação incorporada por mês (R$)</span>
+                        <input type="number" inputMode="decimal" min={0} step="0.01" className={styles.input} value={inputs.incorporatedRepresentation ?? ''} placeholder="0,00"
+                            onChange={event => onChange({ incorporatedRepresentation: parseStateCivilNumber(event.target.value) })} />
+                    </label>
+                    <StateCivilParcelResult parcels={parcels.filter(parcel => parcel.id === INCORPORATED_REPRESENTATION_ID)} memory={memory} label="Representação incorporada" />
                 </StateCivilCard>
             )}
         </div>

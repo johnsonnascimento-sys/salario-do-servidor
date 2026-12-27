@@ -198,3 +198,27 @@ test('V-09: o Oficial de Justiça que entrou antes da exigência de curso superi
     await assert.rejects(payroll({ ...oficial, joinedBeforeRequirement: true, situation: 'efetivo_em_comissao',
         commission: { positionId: 'assistente_juridico', workplace: 'geral', step: '1' } }), /curso superior/);
 });
+
+test('V-06: a representação incorporada tem rubrica própria e entra nos quinquênios, na sexta-parte e na SPPREV', async () => {
+    const plain = (await payroll(quatroQuinquenios)).memory;
+    const { memory } = await payroll({ ...quatroQuinquenios, incorporatedRepresentation: 600 });
+    assert.deepEqual(parcel(memory, 'representacao_incorporada')!.code, ['005.001']);
+    assert.equal(amountOf(memory, 'quinquenio_permanente') - amountOf(plain, 'quinquenio_permanente'), 12000);
+    assert.equal(amountOf(memory, 'sexta_permanente') - amountOf(plain, 'sexta_permanente'), 12000);
+    assert.equal(cents(memory.bases.spprev) - cents(plain.bases.spprev), 84000);
+    // Nenhum ato lido trata o AQ sobre ela: a pessoa responde.
+    await assert.rejects(payroll({ incorporatedRepresentation: 600, qualification: { title: 'graduacao' } }), /Diga se o AQ incide sobre: Representação incorporada/);
+    await assert.rejects(payroll({ incorporatedRepresentation: -1 }), /maior que zero/);
+    await assert.rejects(payroll({ situation: 'so_comissao', ...chefeDeSecao, pension: undefined, incorporatedRepresentation: 600 }), /titular de cargo efetivo/);
+});
+
+test('V-16: o valor da representação no contracheque prevalece sobre o do cadastro', async () => {
+    const padrao = (await payroll({ gratifications: ['representacao'] })).memory;
+    assert.equal(parcel(padrao, 'representacao')!.amount, 972.37);
+    assert.ok(pendency(padrao, 'representacao_valor'));
+    const { memory } = await payroll({ gratifications: ['representacao'], representationAmount: 680.65 });
+    assert.equal(parcel(memory, 'representacao')!.amount, 680.65);
+    assert.equal(parcel(memory, 'representacao')!.percent, undefined);
+    assert.equal(pendency(memory, 'representacao_valor'), undefined);
+    assert.equal(cents(padrao.gross) - cents(memory.gross), 97237 - 68065);
+});

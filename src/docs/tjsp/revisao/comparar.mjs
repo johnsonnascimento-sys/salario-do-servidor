@@ -43,6 +43,7 @@ const PARCELAS = {
     'Pesquisador': { motor: ['pesquisador'], script: ['Gratificação de Pesquisador'] },
     'Estenotipista': { motor: ['estenotipista'], script: ['Gratificação de Estenotipista'] },
     'Representação': { motor: ['representacao'], script: ['Representação não incorporada'] },
+    'Representação incorporada': { motor: ['representacao_incorporada'], script: ['Representação incorporada'] },
     'Insalubridade': { motor: ['insalubridade'], script: ['Insalubridade'] },
     'AQ sobre permanentes': { motor: ['aq_permanente', 'aq_incorporado'], script: ['AQ sobre permanentes'] },
     'AQ sobre não incorporadas': { motor: ['aq_nao_incorporado'], script: ['AQ sobre não incorporadas'] },
@@ -125,8 +126,8 @@ const CAMPOS = {
     'iamspe': 'health: idade do titular, dos beneficiários e dos agregados. Sem o campo, contributes falso',
     'dependentes_irrf': 'dependents',
     'gratificacoes.gdac, pesquisador e estenotipista': 'gratifications',
-    'gratificacoes.representacao': 'gratifications. O motor não aceita o valor informado: paga o do cadastro',
-    'gratificacoes.representacao_incorporada': 'fora do motor: não há campo. Em `variantes`, o valor lançado no campo de décimos incorporados',
+    'gratificacoes.representacao': 'gratifications, com o valor em representationAmount. Campo novo da 11d',
+    'gratificacoes.representacao_incorporada': 'incorporatedRepresentation. Campo novo da 11d',
     'gratificacoes.insalubridade': 'hazardPay.degree',
     'pensao.percentual, valor_fixo e decisao_judicial': 'alimony.mode, percent, amount e hasLegalTitle',
     'pensao.base': 'bruto: alimony.included com todos os abatimentos desligados. líquido: padrão do cadastro; em `variantes`, com todos os descontos legais abatidos',
@@ -242,11 +243,8 @@ function traduzir(cenario, { idDoCargo, corte, decimosDe, insalubridadeDe }) {
 
     const gratificacoes = ['gdac', 'pesquisador', 'estenotipista', 'representacao'].filter(id => g[id]);
     if (gratificacoes.length) entrada.gratifications = gratificacoes;
-    if (g.representacao) fora.push(`gratificacoes.representacao: o motor não aceita o valor informado (${g.representacao})`);
-    if (g.representacao_incorporada) {
-        fora.push('gratificacoes.representacao_incorporada: não há campo');
-        variantes.push({ nome: 'representação incorporada lançada como décimos', entrada: { incorporatedAmount: Number(g.representacao_incorporada) } });
-    }
+    if (g.representacao) entrada.representationAmount = Number(g.representacao);
+    if (g.representacao_incorporada) entrada.incorporatedRepresentation = Number(g.representacao_incorporada);
     if (g.insalubridade) entrada.hazardPay = { degree: GRAUS_INSALUBRIDADE[g.insalubridade] };
 
     if (pensao) {

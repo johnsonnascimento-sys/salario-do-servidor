@@ -6,6 +6,7 @@
 --       sexta-parte (tutorial da SGP sobre a folha). A substituição eventual fica como estava, sem esses códigos.
 -- V-09: Oficial de Justiça que entrou antes da exigência de curso superior (LC nº 1.273/2015, arts. 1º e 4º e disposição transitória):
 --       a exigência anterior fica no cargo, e a tela pergunta. A lei entrou em vigor três anos após a publicação, em 18/09/2018.
+-- V-06: rubrica da representação já incorporada (005.001), nos quinquênios e na sexta-parte (tutorial da SGP sobre a folha).
 -- Troca só o valor antigo e só acrescenta o que falta: se o banco tiver outro valor, ele fica. O órgão continua coming_soon. Reaplicar não muda nada.
 
 BEGIN;
@@ -85,6 +86,26 @@ FROM (SELECT $tjsp_rules${
         "qualification": "T-11",
         "vacation": "T-11"
       }
+    },
+    {
+      "id": "representacao_incorporada",
+      "label": "Representação incorporada",
+      "code": ["005.001"],
+      "nature": "incorporada",
+      "bases": {
+        "qualification": "undecided",
+        "service_time": "yes",
+        "sixth_part": "yes",
+        "spprev": "yes",
+        "iamspe": "yes",
+        "irrf": "yes",
+        "thirteenth": "yes",
+        "vacation": "yes",
+        "ceiling": "yes"
+      },
+      "pending": {
+        "qualification": "T-14"
+      }
     }
   ],
   "leave_cash_optional_rubrics": ["designacao"]
@@ -96,7 +117,8 @@ SET config_value = jsonb_set(cfg.config_value, '{versions}', (
   SELECT jsonb_agg(jsonb_set(version.item, '{rubrics}', patch.value || (version.item->'rubrics')) ORDER BY version.ord)
   FROM jsonb_array_elements(cfg.config_value->'versions') WITH ORDINALITY AS version(item, ord)))
 FROM (SELECT $tjsp_ceiling${
-  "designacao": {"kind": "monthly", "provision": "CE/SP, art. 115, XII; Resolução CNJ nº 14/2006, art. 2º, II, c"}
+  "designacao": {"kind": "monthly", "provision": "CE/SP, art. 115, XII; Resolução CNJ nº 14/2006, art. 2º, II, c"},
+  "representacao_incorporada": {"kind": "monthly", "provision": "CE/SP, art. 115, XII; Resolução CNJ nº 14/2006, art. 2º, I"}
 }$tjsp_ceiling$::jsonb AS value) AS patch
 WHERE cfg.power_name = 'JUDICIARIO_SP' AND cfg.config_key = 'abate_teto_rules' AND cfg.valid_to IS NULL;
 

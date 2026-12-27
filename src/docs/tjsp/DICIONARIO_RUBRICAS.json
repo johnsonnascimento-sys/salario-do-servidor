@@ -1550,7 +1550,7 @@
     "fatoGerador": "Designação para equipe de gabinete ou automatizações do eproc.",
     "elegibilidade": "Escrevente Técnico Judiciário designado.",
     "incompatibilidades": "Vedada com serviço extraordinário e trabalho noturno (Regulamento, art. 139).",
-    "formula": "100% do 1-A (R$ 972,37). O percentual vem do Relatório de Gestão, sem o ato que o fixou.",
+    "formula": "Valor do contracheque. Sem ele, 100% do 1-A (R$ 972,37), percentual do Relatório de Gestão, sem o ato que o fixou.",
     "base": "Padrão 1-A.",
     "dependencias": [],
     "unidade": "R$/mês",
@@ -1668,6 +1668,147 @@
      "T19",
      "T12",
      "T14"
+    ],
+    "situacao": "Lida",
+    "classificacaoProjeto": [
+     "N",
+     "C"
+    ],
+    "alcanceDecisaoJudicial": "Não aplicável.",
+    "situacaoCatalogo": "A conferir",
+    "catalogoNormativoIds": [],
+    "entregaAlvo": "Fase 6",
+    "testeAssociado": "A criar na entrega alvo"
+   }
+  },
+  {
+   "identificacao": {
+    "id": "REPRESENTACAO_INCORPORADA",
+    "familia": "REPRESENTACAO_GABINETE",
+    "codigoOficial": "005.001",
+    "descricao": "Gratificação de representação incorporada (valor informado)",
+    "natureza": "remuneratória",
+    "orgao": "TJSP",
+    "beneficiario": "Servidor ativo do TJSP",
+    "regime": "Estatutário civil do Estado de São Paulo",
+    "fontePagadora": "Tribunal de Justiça de São Paulo"
+   },
+   "periodo": {
+    "vigenciaInicial": "2025-07-01",
+    "vigenciaFinal": null,
+    "efeitosFinanceirosInicio": "2025-07-01",
+    "efeitosFinanceirosFim": null,
+    "competenciaAquisicao": "mensal",
+    "competenciaReferencia": "mês da folha",
+    "competenciaPagamento": "mês da folha"
+   },
+   "calculo": {
+    "fatoGerador": "Representação já incorporada.",
+    "elegibilidade": "Quem incorporou até 12/11/2019 (EC 103/2019).",
+    "incompatibilidades": "Nenhuma registrada.",
+    "formula": "Valor informado pelo servidor.",
+    "base": "Contracheque.",
+    "dependencias": [],
+    "unidade": "R$/mês",
+    "limites": "Teto remuneratório, quando ativado (fase 9).",
+    "arredondamento": "A conferir (T-04)."
+   },
+   "incidencias": {
+    "aq": {
+     "status": "NC",
+     "regra": "Nenhum ato lido trata o AQ sobre a representação incorporada.",
+     "fontes": [
+      "T20"
+     ],
+     "situacao": "A conferir",
+     "evidenciaFaltante": "Nenhum ato lido trata o AQ sobre a representação incorporada.",
+     "pendencia": "T-14",
+     "padraoAdotado": null
+    },
+    "ats": {
+     "status": "afirmativa",
+     "regra": "O tutorial da folha põe as representações incorporadas na base de ATS.",
+     "fontes": [
+      "T25",
+      "L01"
+     ],
+     "situacao": "Lida"
+    },
+    "sextaParte": {
+     "status": "afirmativa",
+     "regra": "O tutorial da folha põe as representações incorporadas na base de sexta-parte.",
+     "fontes": [
+      "T25",
+      "L01"
+     ],
+     "situacao": "Lida"
+    },
+    "spprev": {
+     "status": "afirmativa",
+     "regra": "Vencimento e vantagens permanentes formam a base de contribuição.",
+     "fontes": [
+      "L07"
+     ],
+     "situacao": "Lida"
+    },
+    "iamspe": {
+     "status": "afirmativa",
+     "regra": "Entra na retribuição total mensal: toda parcela percebida a qualquer título.",
+     "fontes": [
+      "L10"
+     ],
+     "situacao": "Lida"
+    },
+    "irrf": {
+     "status": "afirmativa",
+     "regra": "Rendimento tributável: a tributação não depende do nome da parcela.",
+     "fontes": [
+      "L18",
+      "L16"
+     ],
+     "situacao": "Lida"
+    },
+    "decimoTerceiro": {
+     "status": "afirmativa",
+     "regra": "Gratificação incorporada compõe a remuneração integral (art. 1º, § 1º, item 4).",
+     "fontes": [
+      "L11"
+     ],
+     "situacao": "Lida"
+    },
+    "tercoFerias": {
+     "status": "afirmativa",
+     "regra": "Compõe o salário normal das férias, sobre o qual se calcula o terço.",
+     "fontes": [
+      "L17",
+      "T09"
+     ],
+     "situacao": "Lida"
+    },
+    "teto": {
+     "status": "afirmativa",
+     "regra": "Entra no limite: vantagens de qualquer natureza.",
+     "fontes": [
+      "L17"
+     ],
+     "situacao": "Lida"
+    }
+   },
+   "incorporacao": {
+    "status": "afirmativa",
+    "regra": "Vantagem permanente: integra a remuneração e a base previdenciária.",
+    "fontes": [
+     "L07"
+    ],
+    "situacao": "Lida"
+   },
+   "evidencia": {
+    "ato": "Tutorial da SGP sobre o desmembramento da folha",
+    "dispositivo": "Quadros de incidência do ATS e da sexta-parte e lista de códigos",
+    "url": "https://aojesp.org.br/wp-content/uploads/2025/08/componentes-dos-vencimentos-desmembramento-da-folha.pdf",
+    "fontes": [
+     "T25",
+     "L07"
     ],
     "situacao": "Lida",
     "classificacaoProjeto": [
@@ -3352,9 +3493,9 @@
     "situacao": "Lida"
    },
    "evidencia": {
-    "ato": "Regulamento Interno e LC 1.111/2010",
+    "ato": "Tutorial da SGP, Regulamento Interno e LC 1.111/2010",
     "dispositivo": "Arts. 48 a 57; art. 5º",
-    "url": "https://www.tjsp.jus.br/Download/Portal/Biblioteca/Biblioteca/Legislacao/RegulamentoInternoServidoresTJSP.pdf",
+    "url": "https://aojesp.org.br/wp-content/uploads/2025/08/componentes-dos-vencimentos-desmembramento-da-folha.pdf",
     "fontes": [
      "T25",
      "T17",
