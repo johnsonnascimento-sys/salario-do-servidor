@@ -22,6 +22,7 @@ import { StateCivilQualificationSection } from './StateCivilQualificationSection
 import { StateCivilServiceTimeSection } from './StateCivilServiceTimeSection';
 import { StateCivilSubstitutionSection } from './StateCivilSubstitutionSection';
 import { StateCivilThirteenthSection } from './StateCivilThirteenthSection';
+import { StateCivilVacationSection } from './StateCivilVacationSection';
 import { STATE_CIVIL_STEP, STATE_CIVIL_UPCOMING } from './stateCivilSections';
 import { styles } from './styles';
 import { IncomeTaxCalculationMemoryBlock } from './taxBreakdownContent';
@@ -169,6 +170,7 @@ export const StateCivilStepFields: React.FC<Props> = ({ step, courtConfig, state
                 <div className="space-y-4">
                     <StateCivilSubstitutionSection {...section} />
                     <StateCivilThirteenthSection {...section} />
+                    <StateCivilVacationSection {...section} />
                     {upcoming && <UpcomingCard items={upcoming} />}
                 </div>
             );

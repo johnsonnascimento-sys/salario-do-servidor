@@ -14,15 +14,14 @@ import { centsToCurrency, mulDecimal, roundHalfUpToCents, sumClosedCents } from 
 import type { IAgencyCalculationParams } from '../types';
 import { calculateStateCivilHealthContribution } from './stateCivilHealthContribution';
 import { stateCivilBaseCents } from './stateCivilParcels';
-import { calculateStateCivilPension } from './stateCivilPension';
+import { calculateStateCivilPension, resolveRgpsTable } from './stateCivilPension';
 import type { StateCivilPendencySource } from './stateCivilPendencies';
 import { calculateStateMonthlyIncomeTax, calculateStateSeparateIncomeTax } from './stateIncomeTax';
 import { requireLimit, resolveStateReferences } from './stateRuleVersions';
 
 function resolveMonthTables(config: CourtConfig, rules: StateCivilPayrollRules, competence: string) {
     const [year, month] = competence.split('-').map(Number);
-    const rgps = resolveMonth(config.rgps?.versions.map(version => (
-        { ...version, valid_from: version.validFrom, valid_to: version.validTo ?? null })), competence);
+    const rgps = resolveRgpsTable(config, competence);
     const { tabelaIR } = resolveStateReferences(config, competence);
     const missing = [
         !resolveMonth(rules.pension.versions, competence) && 'SPPREV',
@@ -49,6 +48,8 @@ export interface StateCivilDiscountEvent {
     tax: '13' | 'ferias';
     /** Como em "SPPREV (13º)". */
     suffix: string;
+    /** Bases do mês, quando a previdência do evento soma com a dele: o evento paga só a diferença. */
+    monthBaseCents?: StateCivilBaseCents;
 }
 
 export type StateCivilBaseCents = Record<StateCivilMonthlyBase, number>;
@@ -87,10 +88,16 @@ export function calculateStateCivilBaseDiscounts(
     const named = <T extends { label: string }>(items: T[]) =>
         event ? items.map(item => ({ ...item, label: `${item.label} (${event.suffix})` })) : items;
 
-    const pension = named(calculateStateCivilPension({
-        // A remuneração tributável é o salário de contribuição de quem está só em comissão.
-        rules, input, competence, rgps, ownBaseCents: spprevCents, rgpsBaseCents: taxableCents,
-    }));
+    // A remuneração tributável é o salário de contribuição de quem está só em comissão.
+    const contributionOf = (ownBaseCents: number, rgpsBaseCents: number) =>
+        calculateStateCivilPension({ rules, input, competence, rgps, ownBaseCents, rgpsBaseCents });
+    const month = event?.monthBaseCents;
+    const sumsWithMonth = month && (input.situation === 'so_comissao' ? taxableCents : spprevCents) > 0;
+    const pension = named(!sumsWithMonth ? contributionOf(spprevCents, taxableCents)
+        : contributionOf(sumClosedCents([spprevCents, month.spprev]), sumClosedCents([taxableCents, month.irrf])).map((item, index) => {
+            const monthAmount = contributionOf(month.spprev, month.irrf)[index]?.amount ?? 0;
+            return { ...item, monthAmount, amount: centsToCurrency(roundHalfUpToCents(item.amount) - roundHalfUpToCents(monthAmount)) };
+        }));
     const health = named(calculateStateCivilHealthContribution(rules, input.health, competence, iamspeCents));
 
     const pensionCents = sumClosedCents(pension.map(item => roundHalfUpToCents(item.amount)));

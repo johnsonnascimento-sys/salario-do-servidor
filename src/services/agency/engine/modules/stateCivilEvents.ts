@@ -8,7 +8,8 @@ import type {
 import { resolveMonth } from '../../../config/monthlyRule';
 import { centsToCurrency, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
 import type { IAgencyCalculationParams } from '../types';
-import { calculateStateCivilBaseDiscounts, type StateCivilBaseCents, type StateCivilDiscountEvent } from './stateCivilDiscounts';
+import { calculateStateCivilBaseDiscounts, missingStateCivilTables, type StateCivilBaseCents, type StateCivilDiscountEvent } from './stateCivilDiscounts';
+import { calculateStateCivilEarnings } from './stateCivilEarnings';
 import type { StateCivilPendencySource } from './stateCivilPendencies';
 import { contributionBase, isExtraIncluded, type ExtraCandidate } from './stateExtraComposition';
 import { resolveStateReferences } from './stateRuleVersions';
@@ -46,10 +47,23 @@ export function requireStateCivilEventRubric(rules: StateCivilPayrollRules, id: 
 
 export const formatStateCompetence = (competence: string) => `${competence.slice(5)}/${competence.slice(0, 4)}`;
 
-/** O mês tem cargos e padrões cadastrados e faz parte desta folha. */
-export const hasStateCivilTables = ({ rules, positions, config }: StateCivilEventContext, competence: string) =>
+/** O mês faz parte desta folha e tem todas as tabelas. A de vencimentos não tem fim previsto, mas pode mudar com o ano. */
+const hasStateCivilTables = ({ rules, positions, config }: StateCivilEventContext, competence: string) =>
     competence >= rules.first_competence && resolveMonth(positions.versions, competence) !== undefined
-    && resolveStateReferences(config, competence).periodo !== undefined;
+    && resolveStateReferences(config, competence).periodo !== undefined && missingStateCivilTables(config, rules, competence).length === 0;
+
+/** Mês da tabela do evento; sem tabela cadastrada, vale o da folha, com aviso. */
+export function resolveReference(context: StateCivilEventContext, wanted: string) {
+    const available = wanted === context.competence || hasStateCivilTables(context, wanted);
+    return { reference: available ? wanted : context.competence, missing: available ? undefined : wanted };
+}
+
+/** Parcelas do mês de referência, sem a substituição, que é eventual e cada evento trata à parte. */
+export const referenceParcels = ({ input, rules, positions, config }: StateCivilEventContext, reference: string) =>
+    calculateStateCivilEarnings({ ...input, substitutions: undefined }, rules, positions, config, reference).parcels;
+
+export const missingTableMessage = (missing: string, used: string) =>
+    `Não há tabela cadastrada para ${formatStateCompetence(missing)}. A conta usa a de ${formatStateCompetence(used)}.`;
 
 const offered: StateCivilIncidence[] = ['yes', 'average', 'option_off'];
 
@@ -78,14 +92,14 @@ export const stateCivilEventCandidate = (parcel: StateCivilParcel, input: StateC
 /** Avisos das parcelas da composição e das bases do evento. O padrão que a pessoa trocou deixa de avisar. */
 export function stateCivilEventPendencies(
     { rules }: StateCivilEventContext, rubric: StateCivilRubric, base: Extract<StateCivilBase, 'thirteenth' | 'vacation'>,
-    options: StateCivilEventOptions, composition: { key: string; included: boolean }[], netBases: StateCivilMonthlyBase[],
+    options: StateCivilEventOptions, composition: StateCivilEventMemory['composition'], netBases: StateCivilMonthlyBase[],
 ): StateCivilPendencySource[] {
     return [
         ...composition.flatMap(row => {
             const parcel = rules.rubrics.find(item => item.id === row.key);
             const id = parcel?.pending?.[base];
             const byDefault = ['yes', 'average'].includes(parcel?.bases[base] ?? 'no');
-            return id && isExtraIncluded(options, row.key, byDefault) === byDefault ? [{ id, subject: rubric.label, affectsNet: true }] : [];
+            return id && isExtraIncluded(options, row.key, byDefault) === byDefault ? [{ id, subject: `${rubric.label}: ${row.label}`, affectsNet: true }] : [];
         }),
         ...MONTHLY_BASES.flatMap(item => {
             const id = rubric.pending?.[item];
@@ -129,7 +143,7 @@ interface CloseEventOptions {
     discount?: { event: StateCivilDiscountEvent; bases: StateCivilBaseCents; input: StateCivilPayrollInput };
     /** Descontos que não são tributo, como a antecipação já paga. */
     others?: StateCivilDiscount[];
-    detail?: Pick<StateCivilEventMemory, 'thirteenth'>;
+    detail?: Pick<StateCivilEventMemory, 'thirteenth' | 'vacation'>;
 }
 
 /** Fecha o evento: descontos próprios, líquido e memória. Nada daqui entra nas bases do mês. */

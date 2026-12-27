@@ -9,6 +9,7 @@ import { calculateStateCivilDiscounts } from './stateCivilDiscounts';
 import { calculateStateCivilEarnings } from './stateCivilEarnings';
 import { collectStateCivilPendencies } from './stateCivilPendencies';
 import { calculateStateCivilThirteenth } from './stateCivilThirteenth';
+import { calculateStateCivilVacation } from './stateCivilVacation';
 
 /** Entradas que esta folha ainda não calcula: recusadas em vez de ignoradas. */
 function assertSupported(params: IAgencyCalculationParams, input: StateCivilPayrollInput) {
@@ -55,7 +56,8 @@ export function calculateStateCivilPayroll(params: IAgencyCalculationParams): IC
     // Os eventos leem as parcelas do mês, mas não entram no bruto, nas bases nem nos descontos dele.
     const context = { params, config, rules, positions, input, competence, parcels };
     const thirteenth = calculateStateCivilThirteenth(context);
-    const events = [thirteenth].filter(item => item !== undefined);
+    const vacation = calculateStateCivilVacation(context);
+    const events = [thirteenth, vacation].filter(item => item !== undefined);
     const pendencies = [
         ...earnings.notices,
         ...events.flatMap(item => item.notices),
@@ -88,7 +90,11 @@ export function calculateStateCivilPayroll(params: IAgencyCalculationParams): IC
         totalGross: centsToCurrency(allGrossCents),
         totalDeductions: centsToCurrency(allDiscountCents),
         totalBenefits: 0,
-        incomeTaxMemory: { mensal: incomeTaxMemory, ...(thirteenth?.incomeTaxMemory && { thirteenth: thirteenth.incomeTaxMemory }) },
+        incomeTaxMemory: {
+            mensal: incomeTaxMemory,
+            ...(thirteenth?.incomeTaxMemory && { thirteenth: thirteenth.incomeTaxMemory }),
+            ...(vacation?.incomeTaxMemory && { vacation: vacation.incomeTaxMemory }),
+        },
         breakdown: {
             vencimento: parcels.find(parcel => parcel.id === 'padrao')?.amount ?? 0,
             base: gross,

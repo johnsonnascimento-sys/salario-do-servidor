@@ -16,7 +16,7 @@ O TJSP, primeiro órgão desta folha, está em `coming_soon`: o simulador não a
 | Só cargo em comissão, níveis 1 e 2 | Parcelas da tabela, adicionais, gratificações, INSS, IAMSPE e IRRF |
 | Efetivo em cargo em comissão | As mesmas do efetivo, mais a diferença do cargo em comissão |
 
-Rubricas manuais, férias e outros descontos são **recusados com erro**, nunca ignorados.
+Rubricas manuais e outros descontos são **recusados com erro**, nunca ignorados.
 
 ## Entradas
 
@@ -51,11 +51,11 @@ Quem está só em comissão não informa `pension`. Valor negativo, vazio ou fra
 | Adicional de Qualificação | Título, com percentual. As opções das regras não confirmadas ficam em “O valor não bate com o seu contracheque?” |
 | Vantagens pessoais | Quinquênios por quantidade ou data de ingresso, sexta-parte automática, opção sobre o AQ e décimos por valor |
 | Gratificações e licenças | Gratificações que o cargo e a lotação admitem, insalubridade e RETEJ só para leitura |
-| Previdência e abono | SPPREV com ou sem teto, opção sobre as parcelas `option_off`, SP-PREVCOM e IAMSPE por idade. INSS para quem está só em comissão |
+| Previdência e abono | SPPREV com ou sem teto, opção sobre as parcelas `option_off`, SP-PREVCOM e IAMSPE por idade. INSS para quem está só em comissão. Abono de permanência para titular de cargo efetivo |
 | Imposto de Renda | Dependentes e memória com o redutor |
 | Observações, Resultado | Iguais às da folha federal, com avisos, bases, códigos de folha e normas |
-| Créditos eventuais | Substituição: um bloco por cargo, com lotação, nível e dias por quantidade, períodos ou dias avulsos. 13º: antecipação ou acerto, com as respostas do ano e “Personalizar” |
-| Benefícios, Gratificações (licença-prêmio), Créditos (férias e avulsos), Descontos | Cartão “Ainda não entra na conta”, com as verbas que ficam fora do líquido |
+| Créditos eventuais | Substituição: um bloco por cargo, com lotação, nível e dias por quantidade, períodos ou dias avulsos. 13º: antecipação ou acerto, com as respostas do ano e “Personalizar”. Terço de férias: inteiro ou proporcional, com dias, período e “Personalizar” |
+| Benefícios, Gratificações (licença-prêmio), Créditos (avulsos), Descontos | Cartão “Ainda não entra na conta”, com as verbas que ficam fora do líquido |
 
 - **Sem suposição:** cargo, limite ao teto do INSS e IAMSPE começam sem resposta. A tela lista o que falta e leva à pergunta. Não é erro, e não há líquido até a última resposta.
 - **Parcelas da tabela:** aparecem ao escolher o cargo, antes das respostas de previdência, pela mesma função do motor.
@@ -131,6 +131,19 @@ Base: LC 1.111/2010, arts. 5º e 6º; Regulamento Interno, arts. 48 a 57.
 - **Gratificação que o cargo substituído não admite:** fica na conta, com aviso de que a folha pode suspendê-la nesses dias.
 - **Cargos:** a tela oferece as 25 classes e cita na ajuda as que o art. 5º lista. A lista não está na configuração.
 
+## Abono de permanência
+
+Base: LC 1.354/2020, art. 28; Portaria TJSP 10.703/2025.
+
+- **Conta:** `permanence_allowance.contribution_percent` da SPPREV do mês, já apurada sobre as outras parcelas. A SP-PREVCOM não conta.
+- **Ordem:** é a última parcela do mês. Não entra na SPPREV, no AQ, nos quinquênios nem na sexta-parte.
+- **Bases:** entra no IAMSPE e no IRRF do mês. No 13º e no terço, fica fora, com opção de incluir (T-17).
+- **Valor diferente:** a pessoa pode informar outro percentual, até 100%, ou o valor do contracheque. Acima da SPPREV do mês, que é o limite da lei, sai um aviso.
+- **Cargos com restrição** (`restricted_position_ids`): a portaria veda o abono a quem se aposenta pelas regras da EC 49/2020. O cálculo é recusado até a pessoa confirmar que o direito vem de regra anterior. Trocar de cargo apaga a confirmação.
+- **Direito:** o simulador não confere os requisitos de aposentadoria. Quem está só em comissão não tem abono.
+- **Vigência:** a Portaria 10.703/2025 vale para 2026. O percentual e os cargos de 2027 dependem de novo ato.
+- **SPPREV do 13º:** a portaria fala da contribuição mensal. A conta não devolve a contribuição sobre o 13º.
+
 ## Eventos: 13º
 
 O 13º é pago junto da folha, mas fora dela: tem linhas, bases, descontos e Imposto de Renda próprios. Incluir o evento não muda bruto, bases, descontos nem imposto do mês. O líquido e os totais do holerite somam o mês e os eventos.
@@ -150,6 +163,25 @@ Base: LC 644/1989, arts. 1º a 3º; Decreto 70.310/2025; Portaria TJSP 10.809/20
 - **SP-PREVCOM (T-21):** a Lei 14.653/2011, art. 29, não diz se incide sobre o 13º. O padrão é incidir, com aviso e opção de retirar.
 - **Bruto do demonstrativo:** prevalece sobre a composição. As bases seguem a proporção das parcelas marcadas.
 - **Falta de regra:** parcela sem incidência definida ou rubrica do evento sem cadastro gera erro, nunca zero.
+
+## Eventos: terço de férias
+
+Mesmas regras de separação do 13º: linhas, bases, descontos e Imposto de Renda próprios, sem mudar a folha do mês.
+
+Base: Lei 10.261/1968, arts. 177 e 177-A (LC 1.437/2025); Portaria TJSP 10.809/2026, arts. 4º, 5º e 9º; Comunicado SGP 39/2026.
+
+- **Conta:** parcelas marcadas × dias ÷ `month_day_divisor` ÷ `third_divisor`, fechada em centavos uma vez.
+- **Dias de direito:** resposta obrigatória. São `entitlement_days` ou, com mais de 10 ausências no ano anterior, `reduced_entitlement_days`.
+- **Inteiro:** é a regra. O terço de todos os dias de direito sai no primeiro período.
+- **Proporcional:** depende de opção feita antes das férias. Paga o terço dos dias deste período.
+- **Fracionamento:** até `max_periods` períodos, com ao menos `min_period_days` dias cada um. Menos que isso, só o saldo que completa as férias. Soma acima dos dias de direito é recusada.
+- **Mês de referência:** o do início das férias. Mês sem todas as tabelas, como 01/2027, usa a do mês da folha, com aviso.
+- **Composição:** entram as parcelas com incidência `yes` em `vacation`. Substituição e abono aparecem desmarcados: a substituição só segue nas férias depois de um ano.
+- **SPPREV:** não incide por padrão (T-13), com opção de descontar. Com a opção, a contribuição é a diferença entre a do mês com o terço e a do mês.
+- **INSS de quem está só em comissão:** incide, pela mesma diferença e com um só teto. Nenhum ato lido diz como a folha mostra o valor; sai aviso.
+- **SP-PREVCOM:** não incide. A Lei 14.653/2011, art. 29, § 2º, limita a base a vencimento e vantagens permanentes.
+- **IAMSPE e IRRF:** incidem. O IRRF é calculado à parte.
+- **Recálculo:** se a remuneração ou os dias de direito mudarem depois, o Tribunal acerta a diferença (art. 9º, § 3º). A conta não faz esse acerto.
 
 ## Descontos
 
@@ -215,6 +247,9 @@ O mês só abre com SPPREV, INSS, IRRF e teto constitucional cadastrados. `missi
 | `stateCivilSnapshot.ts` | Holerite reaberto e avisos de valor salvo ou recalculado |
 | `stateCivilEvents.ts` | Peças comuns dos eventos: incidência, bases, descontos próprios, líquido e avisos |
 | `stateCivilThirteenth.ts` | 13º: antecipação, avos, médias, acerto e abatimento |
+| `stateCivilVacation.ts` | Terço de férias: dias, períodos, composição e conta |
+| `stateCivilPermanence.ts` | Abono de permanência: restrição por cargo e valor |
+| `stateCivilEventAnswers.ts` | Perguntas em aberto dos eventos, ditas pelo motor |
 | `stateCivilEventText.ts` | Conta dos eventos em texto, para tela, PDF e Excel |
 | `statePayrollAuditRows.ts` | Memória da folha estadual, civil ou militar, para PDF e Excel |
 

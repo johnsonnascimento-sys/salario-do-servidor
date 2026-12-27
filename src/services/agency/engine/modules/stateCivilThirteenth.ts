@@ -1,10 +1,9 @@
 import type { StateCivilAverageMemory, StateCivilThirteenthInput } from '../../../../types/stateCivilEvents';
 import type { StateCivilParcel, StateCivilPayrollInput, StateCivilRubric } from '../../../../types/stateCivilPayroll';
 import { addDecimal, centsToCurrency, dec, divDecimal, mulDecimal, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
-import { calculateStateCivilEarnings } from './stateCivilEarnings';
 import {
-    closeStateCivilEvent, formatStateCompetence, hasStateCivilTables, requireStateCivilEventRubric, stateCivilContributionParts, stateCivilEventBases,
-    stateCivilEventCandidate, stateCivilEventIncidence, stateCivilEventNotice, stateCivilEventPendencies, type StateCivilEventContext, type StateCivilEventResult,
+    closeStateCivilEvent, formatStateCompetence, missingTableMessage, referenceParcels, requireStateCivilEventRubric, resolveReference,
+    stateCivilContributionParts, stateCivilEventBases, stateCivilEventCandidate, stateCivilEventIncidence, stateCivilEventNotice, stateCivilEventPendencies, type StateCivilEventContext, type StateCivilEventResult,
 } from './stateCivilEvents';
 import { closeStateCivilCents, percentOfCents } from './stateCivilParcels';
 import { SUBSTITUTION_ID } from './stateCivilSubstitution';
@@ -37,16 +36,6 @@ function resolveService(thirteenth: StateCivilThirteenthInput, competence: strin
     if (service.lastServedMonth === 0) throw new Error(`${TARGET}: não há dias de serviço em ${year} com os dados informados.`);
     return service;
 }
-
-/** Mês da tabela do 13º; sem tabela cadastrada, vale o da folha, com aviso. */
-function resolveReference(context: StateCivilEventContext, wanted: string) {
-    const available = wanted === context.competence || hasStateCivilTables(context, wanted);
-    return { reference: available ? wanted : context.competence, missing: available ? undefined : wanted };
-}
-
-/** Parcelas do mês de referência, sem a substituição, que é eventual e entra pela média. */
-const referenceParcels = ({ input, rules, positions, config }: StateCivilEventContext, reference: string) =>
-    calculateStateCivilEarnings({ ...input, substitutions: undefined }, rules, positions, config, reference).parcels;
 
 /** Valor da parcela variável no mês de referência. Da substituição, só os dias daquele mês. */
 function referenceAmountCents(id: string, context: StateCivilEventContext, parcels: StateCivilParcel[], reference: string): number {
@@ -109,9 +98,6 @@ const permanentBase = (thirteenth: StateCivilThirteenthInput, input: StateCivilP
         const incidence = stateCivilEventIncidence(parcel, 'thirteenth', TARGET);
         return incidence === 'no' || incidence === 'average' ? [] : [stateCivilEventCandidate(parcel, input, incidence === 'yes')];
     }), thirteenth, TARGET);
-
-const missingTableMessage = (missing: string, used: string) =>
-    `Não há tabela cadastrada para ${formatStateCompetence(missing)}. A conta usa a de ${formatStateCompetence(used)}.`;
 
 /** Antecipação: percentual das parcelas permanentes do mês anterior, sem desconto (Decreto nº 70.310/2025, art. 1º, I). */
 function calculateAdvance(context: StateCivilEventContext, thirteenth: StateCivilThirteenthInput, rubric: StateCivilRubric): StateCivilEventResult {

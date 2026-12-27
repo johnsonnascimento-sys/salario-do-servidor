@@ -1,3 +1,16 @@
+## TJSP: terço de férias e abono de permanência (fase 7, entrega 7b) — 27/12/2026
+
+- **Terço:** evento separado, com linhas, bases e Imposto de Renda próprios. A folha do mês não muda.
+- **Períodos:** até três, com ao menos 10 dias. O terço sai inteiro no primeiro período ou proporcional a cada um, por opção (Lei nº 10.261/1968, art. 177-A; Portaria TJSP nº 10.809/2026, arts. 4º, 5º e 9º).
+- **Abono:** 100% da SPPREV do mês em 2026, dentro do IAMSPE e do IRRF (LC nº 1.354/2020, art. 28; Portaria TJSP nº 10.703/2025).
+- **Restrição por cargo:** os três cargos de agente só recebem com direito por regra anterior à EC nº 49/2020. A tela pede a confirmação.
+- **Pendências:** terço sem SPPREV (T-13) e abono fora do 13º e do terço (T-17), com aviso e opção de trocar. A-10, nova, para o INSS sobre o terço de quem está só em comissão.
+- **Avisos dos eventos:** passam a dizer a parcela a que se referem.
+- **Competências:** 07 a 12/2026.
+- **Migration:** `20261228110000_tjsp_vacation_permanence_rules.sql`, **não aplicada** em produção. Sem ela, só o terço e o abono são recusados, com mensagem.
+- **Não muda:** nenhum resultado da PMESP nem dos outros órgãos. O órgão continua **Em breve**.
+- **Testes:** `tests/tjspEventos.test.ts` e `tests/stateCivilEvents.test.tsx`, em `npm run test:tjsp`.
+
 ## TJSP: 13º salário (fase 7, entrega 7a) — 27/12/2026
 
 - **Evento separado:** o 13º tem linhas, bases e Imposto de Renda próprios. A folha do mês não muda.

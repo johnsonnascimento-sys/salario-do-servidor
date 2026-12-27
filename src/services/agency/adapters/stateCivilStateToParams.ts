@@ -16,10 +16,10 @@ import { getPeriodData } from '../engine/modules/baseCalculations';
 import { calculateStateCivilTableRemuneration } from '../engine/modules/stateCivilCommission';
 import { missingStateCivilTables } from '../engine/modules/stateCivilDiscounts';
 import { calculateStateCivilEarnings } from '../engine/modules/stateCivilEarnings';
-import { calculateStateCivilThirteenth } from '../engine/modules/stateCivilThirteenth';
 import { resolveStateReferences } from '../engine/modules/stateRuleVersions';
 import type { IAgencyCalculationParams } from '../engine/types';
 import { dropIncompatibleAddons, missingStateCivilAddonAnswers, stateCivilPositionOf, toEngineAddons, type StateCivilAddonAnswerId } from './stateCivilAddons';
+import { missingStateCivilEventAnswers, type StateCivilEventAnswerId } from './stateCivilEventAnswers';
 
 type StateInputs = Pick<CalculatorState, 'stateCivil'>;
 type StateCompetence = Pick<CalculatorState, 'mesRef' | 'anoRef'>;
@@ -172,7 +172,7 @@ export const changeStateCivilWorkplace = (config: CourtConfig, competence: strin
     dropIncompatibleAddons(config, competence, { ...inputs, workplace });
 
 type MonthAnswerId = 'cargo' | 'comissao' | 'previdencia' | 'iamspe' | 'idades' | StateCivilAddonAnswerId;
-export type StateCivilAnswerId = MonthAnswerId | 'decimo_terceiro';
+export type StateCivilAnswerId = MonthAnswerId | StateCivilEventAnswerId;
 
 const isAge = (age: number | null | undefined) => typeof age === 'number';
 
@@ -190,28 +190,7 @@ export function missingStateCivilAnswers(config: CourtConfig, competence: string
     ].filter((item): item is { id: MonthAnswerId; message: string } => Boolean(item));
     // Os eventos dependem das parcelas do mês: só há o que perguntar depois das respostas dele.
     if (month.length > 0) return month;
-    const problem = thirteenthProblem(config, competence, inputs);
-    return problem ? [{ id: 'decimo_terceiro', message: problem }] : [];
-}
-
-/** Primeira pergunta do 13º em aberto, dita pelo próprio motor. */
-function thirteenthProblem(config: CourtConfig, competence: string, inputs: StateCivilInputs): string | undefined {
-    const { rules, positions } = config.stateCivilPayroll!;
-    if (!inputs.thirteenth || !positions) return undefined;
-    const input = toEngineInput(inputs);
-    let parcels: StateCivilParcel[];
-    try {
-        ({ parcels } = calculateStateCivilEarnings(input, rules, positions, config, competence));
-    } catch {
-        return undefined; // Erro da folha do mês: o cálculo completo diz o motivo.
-    }
-    try {
-        const params = { agencyConfig: config, competencia: competence, dependents: 0 } as unknown as IAgencyCalculationParams;
-        calculateStateCivilThirteenth({ params, config, rules, positions, input, competence, parcels });
-        return undefined;
-    } catch (error) {
-        return error instanceof Error ? error.message : '13º: revise os dados.';
-    }
+    return missingStateCivilEventAnswers(config, competence, toEngineInput(inputs));
 }
 
 function toEngineInput(inputs: StateCivilInputs): StateCivilPayrollInput {
@@ -231,6 +210,7 @@ function toEngineInput(inputs: StateCivilInputs): StateCivilPayrollInput {
             : { contributes: false } }),
         ...toEngineAddons(inputs),
         ...(inputs.thirteenth && { thirteenth: inputs.thirteenth }),
+        ...(inputs.vacation && { vacation: inputs.vacation }),
     };
 }
 

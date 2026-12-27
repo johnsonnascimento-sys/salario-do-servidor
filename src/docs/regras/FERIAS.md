@@ -10,4 +10,6 @@ Regras funcionais canônicas do módulo. Leia também [PROJECT_RULES.md](../../.
 4. Suporte a férias antecipadas (`feriasAntecipadas` e `feriasDescManual`) para dedução integral ou personalizada no contracheque posterior.
 5. O IRRF incidente sobre o adicional de 1/3 de férias é apurado em separado pela tabela progressiva mensal vigente, utilizando as deduções legais aplicáveis (dependentes, sem substituição automática pelo desconto simplificado para servidores efetivos de carreira, conforme prática confirmada em contracheque real da JMU) e aplicando, a partir da competência 01/2026, o redutor mensal instituído pela Lei nº 15.270/2025 (art. 3º-A da Lei nº 9.250/1995 c/c IN RFB nº 2.299/2025).
 
+O terço da folha civil estadual tem conta própria, em [Remuneração de servidor civil estadual](REMUNERACAO_CIVIL_ESTADUAL.md#eventos-terço-de-férias).
+
 A personalização da base oferece a [seleção individual de GAACTA e das duas licenças compensatórias para simulação](GAACTA_E_LICENCA_COMPENSATORIA.md#uso-em-bases-personalizadas-de-créditos-eventuais).

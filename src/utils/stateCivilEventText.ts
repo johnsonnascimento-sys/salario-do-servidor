@@ -1,4 +1,4 @@
-import type { StateCivilAverageMemory, StateCivilEventMemory, StateCivilThirteenthDetail } from '../types/stateCivilEvents';
+import type { StateCivilAverageMemory, StateCivilEventMemory, StateCivilThirteenthDetail, StateCivilVacationDetail } from '../types/stateCivilEvents';
 import { formatCurrency } from './calculations';
 
 interface EventItem { label: string; text: string; source?: string }
@@ -21,9 +21,14 @@ export function stateCivilThirteenthText({ part, permanentBase, referenceCompete
         : `${base} × ${twelfthsText(countedMonths?.length ?? 0)} de 12, mais as médias.`;
 }
 
+/** Conta do terço em uma linha. */
+export const stateCivilVacationText = ({ option, referenceCompetence, monthlyBase, paidDays, period, monthDays, thirdDivisor }: StateCivilVacationDetail) =>
+    `Parcelas marcadas de ${monthLabel(referenceCompetence)}: ${formatCurrency(monthlyBase)} × ${paidDays} ÷ ${monthDays} dias ÷ ${thirdDivisor}. ${option === 'integral'
+        ? 'Terço inteiro, pago no primeiro período.' : `Terço proporcional ao ${period}º período.`}`;
+
 /** Memória do evento em texto: bruto, composição, conta e bases. */
 export function stateCivilEventItems(event: StateCivilEventMemory, onlyCommission: boolean): EventItem[] {
-    const { thirteenth, composition, bases, discounts } = event;
+    const { thirteenth, vacation, composition, bases, discounts } = event;
     const included = composition.filter(row => row.included);
     const left = composition.filter(row => !row.included);
     const list = (rows: typeof composition) => rows.map(row => `${row.label} ${formatCurrency(row.amount)}`).join('; ');
@@ -39,6 +44,7 @@ export function stateCivilEventItems(event: StateCivilEventMemory, onlyCommissio
             ...(thirteenth.servedDays ? [{ label: `${event.creditLabel}: dias por mês`, text: `${thirteenth.servedDays.map((days, index) => `${String(index + 1).padStart(2, '0')}: ${days}`).join('; ')}.` }] : []),
             ...thirteenth.averages.filter(item => item.included).map(item => ({ label: `${event.creditLabel}: média de ${item.label}`, text: stateCivilAverageText(item) })),
         ] : []),
+        ...(vacation ? [{ label: `${event.creditLabel}: conta`, text: stateCivilVacationText(vacation) }] : []),
         ...(discounts.length > 0 ? [{
             label: `${event.creditLabel}: bases`,
             text: `${[...(onlyCommission ? [] : [`SPPREV ${formatCurrency(bases.spprev)}`]), `IAMSPE ${formatCurrency(bases.iamspe)}`, `rendimentos tributáveis ${formatCurrency(bases.irrf)}`].join('; ')}. Bases próprias, fora das do mês.`,

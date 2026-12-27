@@ -3,10 +3,11 @@ import type { StateCivilInputs, StateCivilPayrollInput, StateCivilPosition } fro
 import { resolveMonth } from '../../config/monthlyRule';
 import { stateCivilExercise, stateCivilOwnWorkplace } from '../engine/modules/stateCivilCommission';
 import { eligibleStateCivilGratifications, hasFixedAmountInTable } from '../engine/modules/stateCivilGratifications';
+import { stateCivilPermanenceProblem } from '../engine/modules/stateCivilPermanence';
 import { isTitleAboveRequirement } from '../engine/modules/stateCivilQualification';
 import { stateCivilSubstitutionProblem, SUBSTITUTION_ID } from '../engine/modules/stateCivilSubstitution';
 
-export type StateCivilAddonAnswerId = 'aq' | 'tempo' | 'insalubridade' | 'substituicao';
+export type StateCivilAddonAnswerId = 'aq' | 'tempo' | 'insalubridade' | 'substituicao' | 'abono';
 
 /** Cargo escolhido, na tabela da competência. */
 export const stateCivilPositionOf = (config: CourtConfig, competence: string, { positionId }: Pick<StateCivilInputs, 'positionId'>): StateCivilPosition | undefined =>
@@ -62,6 +63,12 @@ export function dropIncompatibleAddons(config: CourtConfig, competence: string, 
         delete next.incorporatedAmount;
         removed.push('décimos incorporados');
     }
+    if (next.permanence && onlyCommission) {
+        delete next.permanence;
+        removed.push('abono de permanência');
+    }
+    // A confirmação da regra anterior vale para o cargo em que foi dada.
+    if (next.permanence) next.permanence = { ...next.permanence, earlierRetirementRule: undefined };
     return { inputs: next, removed };
 }
 
@@ -72,6 +79,7 @@ export function missingStateCivilAddonAnswers(config: CourtConfig, competence: s
         ? undecidedQualificationParcels(config, competence, inputs).filter(option => qualification.parcels?.[option.id] === undefined) : [];
     const timeOpen = serviceTime && (serviceTime.mode === 'periods' ? typeof serviceTime.periods !== 'number' : !serviceTime.admissionDate);
     const { rules, positions } = config.stateCivilPayroll!;
+    const permanenceProblem = stateCivilPermanenceProblem(inputs, rules, competence);
     const substitutionProblem = positions && stateCivilSubstitutionProblem(inputs.substitutions, rules, positions, config, competence);
     return [
         undecided.length > 0 && { id: 'aq' as const, message: `Diga se o AQ incide sobre: ${undecided.map(option => option.label).join(', ')}.` },
@@ -82,12 +90,13 @@ export function missingStateCivilAddonAnswers(config: CourtConfig, competence: s
         hazardPay && !hazardPay.besidesTableParcel && hazardNeedsConfirmation(config, competence, inputs)
             && { id: 'insalubridade' as const, message: 'Confirme se a insalubridade é paga além da parcela da tabela.' },
         substitutionProblem && { id: 'substituicao' as const, message: substitutionProblem },
+        permanenceProblem && { id: 'abono' as const, message: permanenceProblem },
     ].filter((item): item is { id: StateCivilAddonAnswerId; message: string } => Boolean(item));
 }
 
 /** Adicionais no formato do motor. Campo em branco fica de fora: quem barra o cálculo são as perguntas acima. */
 export function toEngineAddons(inputs: StateCivilInputs): Partial<StateCivilPayrollInput> {
-    const { qualification, serviceTime, gratifications, hazardPay, incorporatedAmount, substitutions } = inputs;
+    const { qualification, serviceTime, gratifications, hazardPay, incorporatedAmount, substitutions, permanence } = inputs;
     const option = serviceTime?.includesQualification === undefined ? {} : { includesQualification: serviceTime.includesQualification };
     const time: StateCivilPayrollInput['serviceTime'] = serviceTime?.mode === 'admission'
         ? serviceTime.admissionDate
@@ -100,5 +109,6 @@ export function toEngineAddons(inputs: StateCivilInputs): Partial<StateCivilPayr
         ...(hazardPay && { hazardPay }),
         ...(incorporatedAmount && { incorporatedAmount }),
         ...(substitutions?.length && { substitutions }),
+        ...(permanence && { permanence }),
     };
 }
