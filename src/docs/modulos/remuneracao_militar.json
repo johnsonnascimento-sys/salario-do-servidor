@@ -19,6 +19,7 @@
       "src/components/Calculator/MilitaryConsignableMarginCard.tsx",
       "src/components/Calculator/MilitaryPromotionNotice.tsx",
       "src/components/Calculator/MilitaryAlimonyEditor.tsx",
+      "src/components/Calculator/alimony/StateAlimonyEditor.tsx",
       "src/components/Calculator/alimony/AlimonyModeFields.tsx",
       "src/components/Calculator/alimony/AlimonyTitleField.tsx",
       "src/components/Calculator/alimony/AlimonyCompositionEditor.tsx",
@@ -95,6 +96,7 @@
       "src/services/agency/engine/modules/stateThirteenthTwelfths.ts",
       "src/services/agency/engine/modules/stateExtraComposition.ts",
       "src/services/agency/engine/modules/stateAlimony.ts",
+      "src/services/agency/engine/modules/stateAlimonyMonth.ts",
       "src/services/agency/engine/modules/stateCeiling.ts"
     ],
     "entry": "src/services/agency/engine/AgencyCalculationEngine.ts"
@@ -130,7 +132,7 @@
       "supabase/migrations/20261226120000_pmesp_travel_daily_fractions.sql", "supabase/migrations/20261226130000_pmesp_results_bonus_projection.sql"
     ]
   },
-  "state": ["src/hooks/useCalculator.ts", "src/services/agency/adapters/militaryStateToParams.ts", "src/services/agency/adapters/stateToParams.ts", "src/components/Calculator/militarySections.ts", "src/components/Calculator/militaryRuleTexts.ts", "src/services/agency/engine/types.ts", "src/types/militaryCeiling.ts", "src/types/militaryAlimony.ts", "src/types/militaryActiveCredits.ts", "src/types/militaryStandaloneBenefits.ts", "src/components/Calculator/alimony/useAlimonyEditor.ts", "src/components/Calculator/alimony/alimonyStyles.ts", "src/components/Calculator/alimony/militaryAlimonySummary.ts", "src/utils/militarySnapshot.ts"],
+  "state": ["src/hooks/useCalculator.ts", "src/services/agency/adapters/militaryStateToParams.ts", "src/services/agency/adapters/stateToParams.ts", "src/components/Calculator/militarySections.ts", "src/components/Calculator/militaryRuleTexts.ts", "src/services/agency/engine/types.ts", "src/types/militaryCeiling.ts", "src/types/militaryAlimony.ts", "src/types/stateAlimony.ts", "src/types/militaryActiveCredits.ts", "src/types/militaryStandaloneBenefits.ts", "src/components/Calculator/alimony/useAlimonyEditor.ts", "src/components/Calculator/alimony/alimonyStyles.ts", "src/components/Calculator/alimony/militaryAlimonySummary.ts", "src/utils/militarySnapshot.ts"],
   "result": ["src/utils/militaryPayslip.ts", "src/utils/militaryCeilingMemory.ts", "src/components/Calculator/MilitaryCeilingCard.tsx", "src/utils/calculatorResultRows.ts", "src/services/exportService.ts", "src/utils/exportHeader.ts", "src/components/Calculator/MilitaryMemorySection.tsx"],
   "rule": "src/docs/regras/REMUNERACAO_MILITAR.md",
   "tests": [

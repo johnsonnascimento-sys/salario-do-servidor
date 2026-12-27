@@ -16,6 +16,9 @@
       "src/components/Calculator/StateCivilThirteenthSection.tsx",
       "src/components/Calculator/StateCivilVacationSection.tsx",
       "src/components/Calculator/StateCivilPermanenceSection.tsx",
+      "src/components/Calculator/StateCivilLeaveCashSection.tsx",
+      "src/components/Calculator/StateCivilAlimonySection.tsx",
+      "src/components/Calculator/alimony/StateAlimonyEditor.tsx",
       "src/components/Calculator/StateCivilEventResult.tsx",
       "src/components/Calculator/StateCivilPensionSection.tsx",
       "src/components/Calculator/StateCivilCard.tsx",
@@ -37,6 +40,10 @@
       "src/services/agency/engine/modules/stateCivilThirteenth.ts",
       "src/services/agency/engine/modules/stateCivilVacation.ts",
       "src/services/agency/engine/modules/stateCivilPermanence.ts",
+      "src/services/agency/engine/modules/stateCivilLeaveCash.ts",
+      "src/services/agency/engine/modules/stateCivilAlimony.ts",
+      "src/services/agency/engine/modules/stateAlimony.ts",
+      "src/services/agency/engine/modules/stateAlimonyMonth.ts",
       "src/services/agency/engine/modules/stateCivilQualification.ts",
       "src/services/agency/engine/modules/stateCivilServiceTime.ts",
       "src/services/agency/engine/modules/stateCivilParcels.ts",
@@ -64,12 +71,14 @@
       "supabase/migrations/20261227100000_register_tjsp_power_and_org.sql",
       "supabase/migrations/20261227102000_tjsp_state_civil_payroll_rules.sql",
       "supabase/migrations/20261228100000_tjsp_thirteenth_rules.sql",
-      "supabase/migrations/20261228110000_tjsp_vacation_permanence_rules.sql"
+      "supabase/migrations/20261228110000_tjsp_vacation_permanence_rules.sql",
+      "supabase/migrations/20261228120000_tjsp_leave_cash_alimony_rules.sql"
     ]
   },
   "state": [
     "src/types/stateCivilPayroll.ts",
     "src/types/stateCivilEvents.ts",
+    "src/types/stateAlimony.ts",
     "src/types/calculatorState.ts",
     "src/services/agency/engine/types.ts",
     "src/services/agency/adapters/stateCivilStateToParams.ts",

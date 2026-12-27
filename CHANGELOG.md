@@ -1,3 +1,16 @@
+## TJSP: licença-prêmio e férias em dinheiro e pensão alimentícia (fase 7, entrega 7c) — 27/12/2026
+
+- **Verbas em dinheiro:** licença-prêmio e férias são eventos separados: dias × remuneração do mês ÷ 30. O terço entra nas férias se ainda não foi pago (Portaria TJSP nº 10.809/2026, art. 8º).
+- **Imposto delas:** nenhum quando os dias não foram gozados por necessidade do serviço. Nos outros casos, a verba soma com o mês e paga só a diferença. A pessoa responde, e sem resposta não há cálculo.
+- **Pensão alimentícia:** percentual ou valor fixo, com a base em “Personalizar”. Só reduz o Imposto de Renda com decisão judicial, acordo homologado ou escritura (Lei nº 9.250/1995, art. 4º, II).
+- **Pensão no 13º e no terço:** linha própria, deduzida no imposto de cada um. A antecipação do 13º sai sem pensão, e o que já foi descontado nela é abatido uma vez.
+- **Pendências:** T-18 com aviso. T-22, nova, para a base da pensão. A-11 e A-12, novas, para o imposto da verba tributada e a pensão na antecipação.
+- **Módulo comum:** a pensão do mês e o editor da base passam a servir às folhas militar e civil (`stateAlimonyMonth.ts`, `StateAlimonyEditor.tsx`).
+- **Competências:** 07 a 12/2026.
+- **Migration:** `20261228120000_tjsp_leave_cash_alimony_rules.sql`, **não aplicada** em produção. Sem ela, só as verbas em dinheiro e a pensão são recusadas, com mensagem.
+- **Não muda:** nenhum resultado da PMESP nem dos outros órgãos. O órgão continua **Em breve**.
+- **Testes:** `tests/tjspEventos.test.ts`, `tests/stateCivilEvents.test.tsx` e `tests/stateCivilHolerite.test.ts`, em `npm run test:tjsp`.
+
 ## TJSP: terço de férias e abono de permanência (fase 7, entrega 7b) — 27/12/2026
 
 - **Terço:** evento separado, com linhas, bases e Imposto de Renda próprios. A folha do mês não muda.

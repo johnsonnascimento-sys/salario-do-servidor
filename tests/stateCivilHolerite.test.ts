@@ -165,6 +165,25 @@ test('terço e abono: o salvo reabre com as respostas, e os arquivos trazem a co
     assert.doesNotMatch(memory, /undefined|NaN/);
 });
 
+test('pensão e licença-prêmio: o salvo reabre com as respostas, e os arquivos trazem a base', async () => {
+    const { state, resultRows, saved } = await save({
+        ...OFICIAL, alimony: { mode: 'percentual', percent: 20, amount: 0, hasLegalTitle: true, included: { iamspe: true } },
+        leaveCash: { licenca_premio: { days: 6, serviceNeed: false } },
+    });
+    const view = reopen(saved);
+    assert.deepEqual(view.resultRows, resultRows);
+    assert.deepEqual(view.state.stateCivilMemory, JSON.parse(JSON.stringify(state.stateCivilMemory)));
+    assert.equal(view.state.stateCivil?.alimony?.included?.iamspe, true);
+    for (const [label, type] of [['Licença-prêmio em dinheiro', 'C'], ['IRRF (licença-prêmio)', 'D'], ['Pensão alimentícia', 'D']]) {
+        assert.ok(resultRows.some(row => row.label === label && row.type === type), label);
+    }
+    assert.equal(sum(resultRows, 'C') - sum(resultRows, 'D'), cents(state.liquido));
+    const { workbook } = await files(view.state, saved.result_rows, null, 'TJSP');
+    const memory = workbook.Sheets['Memória da folha'].map((cells: any[]) => cells.join(' | ')).join('\n').replace(/\u00a0/g, ' ');
+    for (const text of ['× 6 ÷ 30 dias', 'Abatimentos: ', '× 20% =', 'já descontados no mês', 'Entra nas deduções legais']) assert.ok(memory.includes(text), text);
+    assert.doesNotMatch(memory, /undefined|NaN/);
+});
+
 test('o congelamento vale só para a folha que gerou o holerite', async () => {
     const { saved } = await save(OFICIAL);
     const view = reopen(saved);

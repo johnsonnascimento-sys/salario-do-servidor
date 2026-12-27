@@ -50,12 +50,13 @@ Quem está só em comissão não informa `pension`. Valor negativo, vazio ou fra
 | Dados básicos | Situação, busca de cargo, lotação, grau ou nível e as parcelas da tabela. Para o efetivo em comissão, um segundo cartão com classe, lotação, nível e opção |
 | Adicional de Qualificação | Título, com percentual. As opções das regras não confirmadas ficam em “O valor não bate com o seu contracheque?” |
 | Vantagens pessoais | Quinquênios por quantidade ou data de ingresso, sexta-parte automática, opção sobre o AQ e décimos por valor |
-| Gratificações e licenças | Gratificações que o cargo e a lotação admitem, insalubridade e RETEJ só para leitura |
+| Gratificações e licenças | Gratificações que o cargo e a lotação admitem, insalubridade e RETEJ só para leitura. Licença-prêmio e férias em dinheiro, cada uma com dias, motivo e “Personalizar” |
 | Previdência e abono | SPPREV com ou sem teto, opção sobre as parcelas `option_off`, SP-PREVCOM e IAMSPE por idade. INSS para quem está só em comissão. Abono de permanência para titular de cargo efetivo |
 | Imposto de Renda | Dependentes e memória com o redutor |
 | Observações, Resultado | Iguais às da folha federal, com avisos, bases, códigos de folha e normas |
 | Créditos eventuais | Substituição: um bloco por cargo, com lotação, nível e dias por quantidade, períodos ou dias avulsos. 13º: antecipação ou acerto, com as respostas do ano e “Personalizar”. Terço de férias: inteiro ou proporcional, com dias, período e “Personalizar” |
-| Benefícios, Gratificações (licença-prêmio), Créditos (avulsos), Descontos | Cartão “Ainda não entra na conta”, com as verbas que ficam fora do líquido |
+| Descontos | Pensão alimentícia: percentual ou valor fixo, título e “Personalizar” |
+| Benefícios, Créditos (avulsos), Descontos (consignações, faltas e avulsos) | Cartão “Ainda não entra na conta”, com as verbas que ficam fora do líquido |
 
 - **Sem suposição:** cargo, limite ao teto do INSS e IAMSPE começam sem resposta. A tela lista o que falta e leva à pergunta. Não é erro, e não há líquido até a última resposta.
 - **Parcelas da tabela:** aparecem ao escolher o cargo, antes das respostas de previdência, pela mesma função do motor.
@@ -183,6 +184,34 @@ Base: Lei 10.261/1968, arts. 177 e 177-A (LC 1.437/2025); Portaria TJSP 10.809/2
 - **IAMSPE e IRRF:** incidem. O IRRF é calculado à parte.
 - **Recálculo:** se a remuneração ou os dias de direito mudarem depois, o Tribunal acerta a diferença (art. 9º, § 3º). A conta não faz esse acerto.
 
+## Eventos: licença-prêmio e férias em dinheiro
+
+Cada verba é um evento, com as mesmas regras de separação do 13º. As duas usam a rubrica `pecunia`.
+
+Base: Portaria TJSP 10.809/2026, art. 8º, para as férias. Base e limites da conta seguem pendentes (T-18).
+
+- **Conta:** parcelas marcadas do mês × dias ÷ `leave_cash.month_day_divisor`, fechada em centavos uma vez. O valor do demonstrativo prevalece.
+- **Composição:** entram as parcelas do mês que não são indenizatórias. As de `leave_cash.optional_rubrics` (substituição e abono) aparecem desmarcadas.
+- **Terço:** só nas férias, e só se ainda não foi pago (art. 8º, § 3º). A pessoa responde.
+- **Imposto de Renda:** a pessoa diz se os dias não foram gozados por necessidade do serviço. Com “Sim”, não há imposto. Com “Não”, a verba soma com os rendimentos do mês e o evento paga só a diferença do imposto, com aviso. Duas verbas tributadas somam entre si.
+- **SPPREV, INSS, SP-PREVCOM e IAMSPE:** não incidem. Quem contribui ao IAMSPE recebe aviso.
+- **Limites:** o simulador não confere programa, saldo nem o máximo de dias.
+- **Sem resposta:** dias, motivo ou terço em aberto impedem o cálculo.
+
+## Pensão alimentícia
+
+Segue a seção 4.3 de `PROJECT_RULES.md` e usa a conta comum à folha militar (`stateAlimony.ts` e `stateAlimonyMonth.ts`).
+
+- **Título:** a pensão só reduz o IRRF com decisão judicial, acordo homologado ou escritura pública. Sem resposta, é só desconto, com aviso.
+- **Percentual:** incide sobre os créditos marcados menos os abatimentos marcados. Pensão e imposto dependem um do outro, e a apuração se repete até o centavo estabilizar.
+- **Padrão da base (T-22):** `alimony.versions[].included_default`. Começam abatidos SPPREV ou INSS e IRRF; IAMSPE e SP-PREVCOM começam fora. Quem define a base é a decisão. O aviso some quando a pessoa aplica “Personalizar”.
+- **13º e terço:** cada um tem a sua linha de pensão, deduzida no IRRF dele. A pessoa pode retirar.
+- **Verbas em dinheiro:** ficam fora da base, com opção de incluir. Sobre verba isenta, a pensão não reduz imposto.
+- **Antecipação do 13º:** sai sem pensão, com aviso. O acerto calcula a pensão sobre o 13º inteiro. O que já foi descontado na antecipação é informado e abatido uma vez.
+- **Valor fixo:** sai só na folha do mês. Havendo evento na folha, sai aviso.
+- **Em branco:** percentual ou valor vazio, zero ou negativo é recusado.
+- A pensão não muda SPPREV, INSS, SP-PREVCOM nem IAMSPE.
+
 ## Descontos
 
 Cada base é somada em separado, pela incidência de cada parcela. `yes` entra, `no` não entra e `option_off` entra só com a opção, que vale apenas para a SPPREV. Qualquer outra incidência em uma base do mês gera erro.
@@ -194,8 +223,9 @@ Cada base é somada em separado, pela incidência de cada parcela. `yes` entra, 
 | SP-PREVCOM | O que passa do teto do RGPS na base da SPPREV | Percentual informado | Lei 14.653/2011, arts. 29 e 30 |
 | IAMSPE | Parcelas do IAMSPE | Titular, beneficiários e agregados, cada um pela própria idade e em linha separada | Decreto-Lei 257/1970, art. 20 |
 | IRRF | Parcelas do IRRF menos a dedução mais vantajosa | Módulo comum `stateIncomeTax.ts`: legal ou simplificada, tabela e redutor | Lei 15.270/2025 |
+| Pensão alimentícia | Créditos marcados menos abatimentos marcados, ou nenhuma no valor fixo | Percentual ou valor informado, no módulo comum `stateAlimony.ts` | Lei 9.250/1995, art. 4º, II |
 
-- **Deduções legais do IRRF:** SPPREV ou INSS, SP-PREVCOM e dependentes. O IAMSPE não deduz.
+- **Deduções legais do IRRF:** SPPREV ou INSS, SP-PREVCOM, dependentes e pensão alimentícia com título. O IAMSPE não deduz.
 - **SP-PREVCOM no IRRF:** até a alíquota do patrocinador (7,5%), a dedução não se sujeita ao limite de 12% (Lei 9.532/1997, art. 11, § 6º). Alíquota maior é recusada.
 - **Remuneração até o teto:** a SP-PREVCOM fica em zero. A adesão sem patrocinador (Lei 14.653/2011, art. 29, § 1º) não é calculada.
 - **INSS:** a conta é própria, em aritmética exata. A função federal usa ponto flutuante e erra um centavo em R$ 1.621,00.
@@ -235,7 +265,7 @@ O mês só abre com SPPREV, INSS, IRRF e teto constitucional cadastrados. `missi
 | `stateCivilDiscounts.ts` | Tabelas do mês, bases, IRRF e soma dos descontos |
 | `stateCivilPension.ts` | SPPREV, INSS e SP-PREVCOM |
 | `stateCivilHealthContribution.ts` | IAMSPE |
-| `stateIncomeTax.ts`, `stateRounding.ts`, `stateRuleVersions.ts`, `stateServiceTime.ts` | Comuns à folha militar |
+| `stateIncomeTax.ts`, `stateAlimony.ts`, `stateAlimonyMonth.ts`, `stateRounding.ts`, `stateRuleVersions.ts`, `stateServiceTime.ts` | Comuns à folha militar |
 
 | Arquivo da tela e do estado | Papel |
 | --- | --- |
@@ -249,6 +279,8 @@ O mês só abre com SPPREV, INSS, IRRF e teto constitucional cadastrados. `missi
 | `stateCivilThirteenth.ts` | 13º: antecipação, avos, médias, acerto e abatimento |
 | `stateCivilVacation.ts` | Terço de férias: dias, períodos, composição e conta |
 | `stateCivilPermanence.ts` | Abono de permanência: restrição por cargo e valor |
+| `stateCivilLeaveCash.ts` | Licença-prêmio e férias em dinheiro: dias, terço e imposto somado ao do mês |
+| `stateCivilAlimony.ts` | Pensão alimentícia: validação, eventos alcançados e avisos |
 | `stateCivilEventAnswers.ts` | Perguntas em aberto dos eventos, ditas pelo motor |
 | `stateCivilEventText.ts` | Conta dos eventos em texto, para tela, PDF e Excel |
 | `statePayrollAuditRows.ts` | Memória da folha estadual, civil ou militar, para PDF e Excel |

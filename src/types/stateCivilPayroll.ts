@@ -1,6 +1,7 @@
 /** Folha de servidor civil estadual: `power_config.state_civil_positions` e `state_civil_payroll_rules`. */
 import type { CalendarDaySelection } from './rubrics';
-import type { StateCivilEventMemory, StateCivilThirteenthInput, StateCivilVacationInput } from './stateCivilEvents';
+import type { StateAlimonyComposition, StateAlimonyInput } from './stateAlimony';
+import type { StateCivilEventMemory, StateCivilLeaveCashInput, StateCivilLeaveCashKind, StateCivilThirteenthInput, StateCivilVacationInput } from './stateCivilEvents';
 
 /** Versão declarativa (AAAA-MM-DD) com fonte; `valid_to` nulo indica regra em vigor. */
 export type StateCivilVersion<T = object> = { valid_from: string; valid_to: string | null; source: string } & T;
@@ -104,7 +105,13 @@ export interface StateCivilPayrollRules {
     }>;
     substitution: StateCivilVersioned<{ month_day_divisor: number }>;
     permanence_allowance: StateCivilVersioned<{ restricted_position_ids: string[]; contribution_percent?: number }>;
-    leave_cash: StateCivilVersioned<{ month_day_divisor: number }> & { pending_id: string };
+    leave_cash: StateCivilVersioned<{ month_day_divisor: number }> & {
+        pending_id?: string;
+        /** Parcelas que começam fora da base. Ausente em cadastro anterior ao evento, que é recusado. */
+        optional_rubrics?: string[];
+    };
+    /** Ausente em cadastro anterior à pensão. `included_default` diz, por desconto ou evento, o que começa marcado. */
+    alimony?: StateCivilVersioned<{ included_default: Record<string, boolean> }> & { label: string; pending_id?: string };
     warrant_reimbursement: StateCivilVersioned<{
         displacement_units: number; no_displacement_units: number; officer_share: number;
     }> & { pending_id: string; eligible_position_ids: string[] };
@@ -212,7 +219,11 @@ export interface StateCivilPayrollInput {
     permanence?: StateCivilPermanenceInput;
     thirteenth?: StateCivilThirteenthInput;
     vacation?: StateCivilVacationInput;
+    leaveCash?: StateCivilLeaveCashInputs;
+    alimony?: StateAlimonyInput;
 }
+
+export type StateCivilLeaveCashInputs = Partial<Record<StateCivilLeaveCashKind, StateCivilLeaveCashInput>>;
 
 /** Abono de permanência já concedido. O motor não decide o direito. */
 export interface StateCivilPermanenceInput {
@@ -273,6 +284,10 @@ export interface StateCivilInputs {
     thirteenth?: StateCivilThirteenthInput;
     /** Ausente quando o terço de férias não entra nesta folha. */
     vacation?: StateCivilVacationInput;
+    /** Só as verbas pagas nesta folha. */
+    leaveCash?: StateCivilLeaveCashInputs;
+    /** Ausente para quem não paga pensão. */
+    alimony?: StateAlimonyInput;
 }
 
 /** Parcela do mês com a natureza e as bases em que entra, copiadas da configuração. */
@@ -310,7 +325,7 @@ export interface StateCivilPendency {
 
 export type StateCivilDiscountId =
     | 'spprev' | 'inss' | 'previdencia_complementar' | 'iamspe' | 'iamspe_beneficiarios' | 'iamspe_agregados' | 'irrf'
-    | 'antecipacao_13';
+    | 'antecipacao_13' | 'pensao_alimenticia';
 
 /** Desconto do mês com a base usada e a conta. */
 export interface StateCivilDiscount {
@@ -320,10 +335,20 @@ export interface StateCivilDiscount {
     /** Percentual único sobre a base; os descontos por faixa trazem `brackets` ou a memória do IRRF. */
     percent?: number;
     brackets?: { upTo: number | null; percent: number; base: number }[];
-    /** Parte já descontada no mês, quando a base do evento soma com a dele. */
+    /** Parte já descontada: no mês, quando a base do evento soma com a dele, ou na antecipação, no caso da pensão. */
     monthAmount?: number;
     amount: number;
     source: string;
+}
+
+/** Pensão alimentícia da folha. Os valores estão nos descontos do mês e de cada evento. */
+export interface StateCivilAlimonyMemory {
+    mode: 'percentual' | 'fixo';
+    percent?: number;
+    fixedAmount?: number;
+    /** Reduziu a base do Imposto de Renda. */
+    deductible: boolean;
+    composition?: StateAlimonyComposition;
 }
 
 export interface StateCivilPayrollMemory {
@@ -338,9 +363,10 @@ export interface StateCivilPayrollMemory {
     bases: Record<StateCivilMonthlyBase, number>;
     discounts: StateCivilDiscount[];
     /** Deduções legais, na ordem em que foram somadas, e a que valeu no IRRF. */
-    incomeTaxDeductions: { previdencia: number; previdenciaComplementar: number; dependentes: number; metodo: 'legal' | 'simplificado' };
+    incomeTaxDeductions: { previdencia: number; previdenciaComplementar: number; dependentes: number; pensaoAlimenticia?: number; metodo: 'legal' | 'simplificado' };
     /** Eventos pagos nesta folha, fora do bruto, das bases e dos descontos do mês. */
     events?: StateCivilEventMemory[];
+    alimony?: StateCivilAlimonyMemory;
     pendencies: StateCivilPendency[];
     qualification?: {
         title: StateCivilTitle;

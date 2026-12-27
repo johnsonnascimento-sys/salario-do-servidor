@@ -144,6 +144,17 @@ function validateRules(value: JsonObject) {
     ensure(Array.isArray(version.restricted_position_ids) && optionalPositive(version, 'contribution_percent') && Number(version.contribution_percent ?? 0) <= 100,
       'permanence_allowance: informe os cargos com restrição e um percentual de até 100.');
   }
+  const rubricIds = new Set((value.rubrics as JsonObject[]).map(rubric => rubric.id));
+  const leaveCash = value.leave_cash as JsonObject;
+  ensure((leaveCash.versions as JsonObject[]).every(version => Number(version.month_day_divisor) > 0), 'leave_cash: o divisor deve ser maior que zero.');
+  ensure(leaveCash.optional_rubrics === undefined || (Array.isArray(leaveCash.optional_rubrics) && leaveCash.optional_rubrics.every(id => rubricIds.has(id))),
+    'leave_cash.optional_rubrics: informe só parcelas cadastradas.');
+  const { alimony } = value;
+  if (alimony !== undefined) {
+    ensure(isObject(alimony) && isText(alimony.label), 'alimony: informe o nome do desconto.');
+    ensure(versions(alimony.versions, 'alimony').every(version => isObject(version.included_default)
+      && Object.values(version.included_default).every(item => typeof item === 'boolean')), 'alimony: informe o que começa na base, com verdadeiro ou falso.');
+  }
   for (const version of (value.pension as JsonObject).versions as JsonObject[]) {
     ensure(isList(version.brackets), 'pension: informe as faixas.');
     let previous = 0;

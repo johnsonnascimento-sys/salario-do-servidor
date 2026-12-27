@@ -5,8 +5,10 @@ import { validCompetence } from '../../../config/monthlyRule';
 import type { ICalculationResult } from '../../types';
 import { centsToCurrency, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
 import type { IAgencyCalculationParams } from '../types';
+import { describeStateCivilAlimony, resolveStateCivilAlimony } from './stateCivilAlimony';
 import { calculateStateCivilDiscounts } from './stateCivilDiscounts';
 import { calculateStateCivilEarnings } from './stateCivilEarnings';
+import { calculateStateCivilLeaveCash } from './stateCivilLeaveCash';
 import { collectStateCivilPendencies } from './stateCivilPendencies';
 import { calculateStateCivilThirteenth } from './stateCivilThirteenth';
 import { calculateStateCivilVacation } from './stateCivilVacation';
@@ -45,8 +47,9 @@ export function calculateStateCivilPayroll(params: IAgencyCalculationParams): IC
     const earnings = calculateStateCivilEarnings(input, rules, positions, config, competence);
     const { position, commissionPosition, parcels } = earnings;
     const grossCents = sumClosedCents(parcels.map(parcel => roundHalfUpToCents(parcel.amount)));
-    const { totalCents, incomeTaxMemory, pendencies: discountPendencies, ...detail } =
-        calculateStateCivilDiscounts(params, config, rules, input, competence, parcels);
+    const alimony = resolveStateCivilAlimony(input.alimony, rules, competence);
+    const { totalCents, incomeTaxMemory, alimonyComposition, pendencies: discountPendencies, ...detail } =
+        calculateStateCivilDiscounts(params, config, rules, input, competence, parcels, alimony);
     const gross = centsToCurrency(grossCents);
     const netBases: StateCivilMonthlyBase[] = [
         ...(input.situation === 'so_comissao' ? [] : ['spprev' as const]),
@@ -54,15 +57,18 @@ export function calculateStateCivilPayroll(params: IAgencyCalculationParams): IC
         'irrf',
     ];
     // Os eventos leem as parcelas do mês, mas não entram no bruto, nas bases nem nos descontos dele.
-    const context = { params, config, rules, positions, input, competence, parcels };
+    const context = { params, config, rules, positions, input, competence, parcels, alimony };
     const thirteenth = calculateStateCivilThirteenth(context);
     const vacation = calculateStateCivilVacation(context);
-    const events = [thirteenth, vacation].filter(item => item !== undefined);
+    const events = [thirteenth, vacation, ...calculateStateCivilLeaveCash(context)].filter(item => item !== undefined);
+    const pension = alimony && input.alimony && describeStateCivilAlimony(
+        alimony, input.alimony, rules, alimonyComposition, events.flatMap(item => item.alimonyRow ?? []));
     const pendencies = [
         ...earnings.notices,
         ...events.flatMap(item => item.notices),
+        ...(pension?.notices ?? []),
         ...collectStateCivilPendencies(rules, parcels, netBases,
-            [...earnings.pendencies, ...discountPendencies, ...events.flatMap(item => item.pendencies)], earnings.addonBases),
+            [...earnings.pendencies, ...discountPendencies, ...events.flatMap(item => item.pendencies), ...(pension?.pendencies ?? [])], earnings.addonBases),
     ];
     const allGrossCents = sumClosedCents([grossCents, ...events.map(item => item.grossCents)]);
     const allDiscountCents = sumClosedCents([totalCents, ...events.map(item => item.discountCents)]);
@@ -82,6 +88,7 @@ export function calculateStateCivilPayroll(params: IAgencyCalculationParams): IC
         gross,
         ...detail,
         ...(events.length > 0 && { events: events.map(item => item.event) }),
+        ...(pension && { alimony: pension.memory }),
         pendencies,
         definitive: !pendencies.some(item => item.affectsNet),
     };

@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { AgencyCalculationEngine } from '../src/services/agency/engine/AgencyCalculationEngine';
+import { calculateStateMonthlyIncomeTax } from '../src/services/agency/engine/modules/stateIncomeTax';
+import { resolveStateReferences } from '../src/services/agency/engine/modules/stateRuleVersions';
 import { validateStateCivilConfig } from '../src/services/admin/stateCivilConfigValidation';
-import type { StateCivilThirteenthInput, StateCivilVacationInput } from '../src/types/stateCivilEvents';
+import type { StateCivilLeaveCashInput, StateCivilThirteenthInput, StateCivilVacationInput } from '../src/types/stateCivilEvents';
 import type { StateCivilPayrollInput, StateCivilPayrollMemory } from '../src/types/stateCivilPayroll';
 import { buildStateCivilMemoryItems, buildStateCivilPayslipRows } from '../src/utils/stateCivilPayslip';
 import { stateCivilCourtConfig } from './fixtures/stateCivilConfig';
@@ -314,4 +316,164 @@ test('cadastro de férias e abono: sem os campos novos, só o evento é recusado
         Object.assign(rules[block].versions[0], change);
         assert.throws(() => validateStateCivilConfig('state_civil_payroll_rules', rules), new RegExp(block));
     }
+});
+
+type LeaveCash = NonNullable<StateCivilPayrollInput['leaveCash']>;
+const leave = (patch: StateCivilLeaveCashInput = {}): StateCivilLeaveCashInput => ({ days: 6, serviceNeed: true, ...patch });
+async function leaveCash(items: LeaveCash, input: Partial<StateCivilPayrollInput> = {}, config = published) {
+    const calculated = await payroll({ ...input, leaveCash: items }, config);
+    return { ...calculated, events: calculated.memory.events! };
+}
+const MONTH = ['gross', 'bases', 'discounts', 'parcels', 'incomeTaxDeductions'] as const;
+
+test('licença-prêmio e férias em dinheiro: dias, terço e nenhum desconto quando faltou gozo por necessidade do serviço', async () => {
+    const alone = await payroll({});
+    const { memory, result, events } = await leaveCash({ licenca_premio: leave(), ferias: leave({ days: 5, thirdPaid: false }) });
+    assert.deepEqual(events.map(item => [item.label, item.gross, item.net]), [['Licença-prêmio em dinheiro', 1356.51, 1356.51], ['Férias em dinheiro', 1507.23, 1507.23]]);
+    assert.ok(events.every(item => item.discounts.every(row => row.amount === 0)));
+    for (const key of MONTH) assert.deepEqual(memory[key], alone.memory[key], key);
+    assert.equal(cents(result.netSalary), cents(alone.result.netSalary) + 135651 + 150723);
+    assert.equal((await leaveCash({ ferias: leave({ days: 5, thirdPaid: true }) })).events[0].gross, 1130.42);
+    assert.deepEqual(pendency(memory, 'T-18')!.subjects, ['Licença-prêmio em dinheiro', 'Férias em dinheiro']);
+    assert.equal(memory.definitive, false);
+    assert.match(pendency(memory, 'pecunia_licenca_iamspe')!.message, /não desconta IAMSPE/);
+    // Substituição e abono começam fora da base, com opção de incluir.
+    const { events: [withAllowance] } = await leaveCash({ licenca_premio: leave() }, { permanence: {} });
+    assert.equal(withAllowance.gross, 1356.51);
+    const { events: [chosen] } = await leaveCash({ licenca_premio: leave({ included: { abono_permanencia: true } }) }, { permanence: {} });
+    assert.equal(chosen.gross, 1526.48);
+});
+
+test('verba em dinheiro sem necessidade do serviço: imposto somado ao do mês, sem mudar o mês', async () => {
+    const alone = await payroll({});
+    const { memory, events } = await leaveCash({ licenca_premio: leave({ serviceNeed: false }), ferias: leave({ days: 6, thirdPaid: true, serviceNeed: false }) });
+    const tax = (item: Event) => item.discounts.find(row => row.id === 'irrf')!;
+    // (6.782,54 + 1.356,51 − 849,85) × 27,5% − 908,73 = 1.095,80; menos 647,20 do mês.
+    assert.deepEqual([tax(events[0]).amount, tax(events[0]).monthAmount], [448.6, 647.2]);
+    // A segunda verba soma com o mês e com a primeira.
+    assert.deepEqual([tax(events[1]).amount, tax(events[1]).monthAmount], [373.04, 1095.8]);
+    for (const key of MONTH) assert.deepEqual(memory[key], alone.memory[key], key);
+    assert.match(buildStateCivilMemoryItems(memory).map(item => item.text).join(' ').replace(/\u00a0/g, ' '), /imposto R\$ 1\.095,80, menos R\$ 647,20 já descontados no mês/);
+    // Quem está só em comissão não paga INSS sobre a verba indenizada.
+    const only = { situation: 'so_comissao' as const, positionId: 'assistente_judiciario', step: '1', pension: undefined };
+    assert.equal(discount((await leaveCash({ licenca_premio: leave({ serviceNeed: false }) }, only)).events[0], 'inss'), 0);
+});
+
+test('verba em dinheiro: valor informado e respostas que faltam', async () => {
+    const { events: [manual] } = await leaveCash({ licenca_premio: { manualGross: 2000, serviceNeed: true } });
+    assert.deepEqual([manual.gross, manual.manual, manual.leaveCash], [2000, true, undefined]);
+    for (const days of [undefined, 0, -1, 2.5]) await assert.rejects(leaveCash({ licenca_premio: leave({ days }) }), /quantos dias serão pagos/);
+    await assert.rejects(leaveCash({ licenca_premio: leave({ serviceNeed: undefined }) }), /necessidade do serviço/);
+    await assert.rejects(leaveCash({ ferias: leave() }), /terço destas férias já foi pago/);
+    await assert.rejects(leaveCash({ licenca_premio: leave({ manualGross: -1 }) }), /inválido/);
+});
+
+const percentual = (patch: Partial<NonNullable<StateCivilPayrollInput['alimony']>> = {}) => ({ mode: 'percentual' as const, percent: 30, amount: 0, ...patch });
+const monthly = (memory: StateCivilPayrollMemory, id: string) => memory.discounts.find(item => item.id === id)?.amount ?? 0;
+
+test('pensão sem título é só desconto; com título, reduz o imposto', async () => {
+    const without = await payroll({ alimony: percentual({ hasLegalTitle: false }) });
+    // (6.782,54 − 849,85 − 647,20) × 30%
+    assert.equal(monthly(without.memory, 'pensao_alimenticia'), 1585.65);
+    assert.equal(monthly(without.memory, 'irrf'), 647.2);
+    assert.equal(without.memory.incomeTaxDeductions.pensaoAlimenticia, undefined);
+    assert.equal(cents(without.result.netSalary), 514984 - 158565);
+
+    const { memory, result } = await payroll({ alimony: percentual({ hasLegalTitle: true }) });
+    const [amount, tax] = [monthly(memory, 'pensao_alimenticia'), monthly(memory, 'irrf')];
+    assert.ok(tax < 647.2 && amount > 1585.65);
+    assert.equal(cents(amount), Math.round((678254 - 84985 - cents(tax)) * 0.3));
+    assert.equal(memory.incomeTaxDeductions.pensaoAlimenticia, amount);
+    assert.equal(result.incomeTaxMemory!.mensal!.deducoes.pensaoAlimenticia, amount);
+    assert.equal(monthly(memory, 'spprev'), 849.85);
+    // O mesmo valor, fixo e com título, dá o mesmo imposto.
+    const fixed = await payroll({ alimony: { mode: 'fixo', amount, hasLegalTitle: true } });
+    assert.equal(monthly(fixed.memory, 'irrf'), tax);
+    const open = await payroll({ alimony: percentual() });
+    assert.equal(monthly(open.memory, 'irrf'), 647.2);
+    assert.match(pendency(open.memory, 'pensao_alimenticia_titulo')!.message, /reduz o Imposto de Renda/);
+    assert.equal(open.memory.definitive, false);
+});
+
+test('base da pensão: padrão da configuração, com aviso até a pessoa revisar', async () => {
+    const alimony = percentual({ hasLegalTitle: false });
+    const { memory } = await payroll({ alimony });
+    assert.deepEqual(pendency(memory, 'T-22')!.subjects, ['Pensão alimentícia']);
+    assert.deepEqual(memory.alimony!.composition!.deductions.map(row => [row.key, row.included]), [['irrf', true], ['spprev', true], ['iamspe', false]]);
+    const reviewed = await payroll({ alimony: { ...alimony, included: { irrf: false, iamspe: true }, otherBase: 100, otherDeductions: 50 } });
+    assert.equal(monthly(reviewed.memory, 'pensao_alimenticia'), Math.round((678254 - 84985 - 13565 + 5000) * 0.3) / 100);
+    assert.equal(pendency(reviewed.memory, 'T-22'), undefined);
+    const byConfig = await payroll({ alimony }, patched(value => { value.state_civil_payroll_rules.alimony.versions[0].included_default.irrf = false; }));
+    assert.equal(monthly(byConfig.memory, 'pensao_alimenticia'), 1779.81);
+});
+
+test('pensão no 13º, no terço e na verba em dinheiro: cada uma na sua linha e no imposto do evento', async () => {
+    const input = { thirteenth: settlement({ advanceReceived: 3391.27 }), vacation: full(), leaveCash: { licenca_premio: leave() } };
+    const alone = await payroll({ alimony: percentual({ hasLegalTitle: true }) });
+    const { memory, result } = await payroll({ ...input, alimony: percentual({ hasLegalTitle: true }) });
+    for (const key of MONTH) assert.deepEqual(memory[key], alone.memory[key], key);
+    const [year, third, cash] = memory.events!;
+    // O 13º inteiro tem a mesma base do mês, e a antecipação não reduz a pensão nem sai duas vezes.
+    assert.equal(discount(year, 'pensao_alimenticia'), monthly(alone.memory, 'pensao_alimenticia'));
+    assert.equal(discount(year, 'irrf'), monthly(alone.memory, 'irrf'));
+    assert.equal(discount(year, 'antecipacao_13'), 3391.27);
+    assert.match(pendency(memory, 'decimo_terceiro_pensao')!.message, /13º inteiro/);
+    assert.equal(discount(third, 'pensao_alimenticia'), Math.round((226085 - cents(discount(third, 'irrf')!)) * 0.3) / 100);
+    assert.equal(discount(cash, 'pensao_alimenticia'), undefined);
+    assert.deepEqual(memory.alimony!.composition!.extraPays.map(row => [row.key, row.included]), [['decimo_terceiro', true], ['terco_ferias', true], ['pecunia_licenca', false]]);
+    const rows = buildStateCivilPayslipRows(memory);
+    assert.equal(new Set(rows.map(row => row.label)).size, rows.length);
+    assert.equal(rows.reduce((total, row) => total + (row.type === 'C' ? 1 : -1) * cents(row.value), 0), cents(result.netSalary));
+
+    const included = { terco_ferias: false, pecunia_licenca: true };
+    const chosen = await payroll({ ...input, alimony: percentual({ hasLegalTitle: true, included }) });
+    assert.equal(discount(chosen.memory.events![1], 'pensao_alimenticia'), undefined);
+    assert.equal(discount(chosen.memory.events![2], 'pensao_alimenticia'), 406.95);
+    // Parte já descontada na antecipação sai uma vez, e o imposto não muda.
+    const paid = await payroll({ alimony: percentual({ hasLegalTitle: true }), thirteenth: settlement({ advanceReceived: 3391.27, alimonyPaid: 500 }) });
+    assert.equal(cents(discount(paid.memory.events![0], 'pensao_alimenticia')!), cents(discount(year, 'pensao_alimenticia')!) - 50000);
+    assert.equal(discount(paid.memory.events![0], 'irrf'), discount(year, 'irrf'));
+    assert.equal(pendency(paid.memory, 'decimo_terceiro_pensao'), undefined);
+    await assert.rejects(payroll({ alimony: percentual(), thirteenth: settlement({ advanceReceived: 3391.27, alimonyPaid: 5000 }) }), /passa da pensão sobre o 13º inteiro/);
+});
+
+test('pensão sobre verba tributada em dinheiro: imposto do conjunto, com a pensão dos dois', async () => {
+    const alimony = percentual({ hasLegalTitle: true, included: { pecunia_licenca: true } });
+    const { memory, events: [event] } = await leaveCash({ licenca_premio: leave({ serviceNeed: false }) }, { alimony });
+    const [amount, tax] = [discount(event, 'pensao_alimenticia')!, discount(event, 'irrf')!];
+    assert.equal(cents(amount), Math.round((135651 - cents(tax)) * 0.3));
+    const { tabelaIR } = resolveStateReferences(published, '2026-12');
+    const pension = cents(monthly(memory, 'pensao_alimenticia')) + cents(amount);
+    const whole = calculateStateMonthlyIncomeTax({ agencyConfig: published, tabelaIR } as any, 678254 + 135651, 84985, 0, { alimonyDeductionCents: pension });
+    assert.equal(cents(monthly(memory, 'irrf')) + cents(tax), whole.taxCents);
+    assert.ok(tax > 0 && tax < 448.6);
+});
+
+test('pensão: valor fixo só no mês, respostas em branco e cadastro sem os campos novos', async () => {
+    const { memory } = await payroll({ alimony: { mode: 'fixo', amount: 900, hasLegalTitle: false }, vacation: full() });
+    assert.equal(monthly(memory, 'pensao_alimenticia'), 900);
+    assert.equal(discount(memory.events![0], 'pensao_alimenticia'), undefined);
+    assert.match(pendency(memory, 'pensao_alimenticia_eventos')!.message, /só na folha do mês/);
+    const advance = await payroll({ alimony: percentual(), thirteenth: { part: 'antecipacao' } }, published, '2026-10');
+    assert.deepEqual(advance.memory.events![0].discounts, []);
+    assert.match(pendency(advance.memory, 'decimo_terceiro_pensao')!.message, /descontada no acerto/);
+    for (const percent of [undefined, 0, -5, 101]) await assert.rejects(payroll({ alimony: percentual({ percent }) }), /maior que 0 e até 100/);
+    await assert.rejects(payroll({ alimony: { mode: 'fixo', amount: 0 } }), /informe o valor mensal/);
+    await assert.rejects(payroll({ alimony: { mode: 'fixo', amount: -10 } }), /inválido/);
+
+    const old = patched(value => {
+        delete value.state_civil_payroll_rules.alimony;
+        delete value.state_civil_payroll_rules.leave_cash.optional_rubrics;
+    });
+    assert.equal((await payroll({}, old)).result.netSalary, 5149.84);
+    await assert.rejects(payroll({ alimony: percentual() }, old), /regra ainda não cadastrada/);
+    await assert.rejects(leaveCash({ licenca_premio: leave() }, {}, old), /composição ainda não cadastrada/);
+    const broken = (patch: (rules: any) => void) => {
+        const rules = structuredClone(published.stateCivilPayroll!.rules);
+        patch(rules);
+        return () => validateStateCivilConfig('state_civil_payroll_rules', rules);
+    };
+    assert.throws(broken(rules => { rules.leave_cash.optional_rubrics = ['nao_existe']; }), /leave_cash/);
+    assert.throws(broken(rules => { rules.leave_cash.versions[0].month_day_divisor = 0; }), /leave_cash/);
+    assert.throws(broken(rules => { rules.alimony.versions[0].included_default.irrf = 'sim'; }), /alimony/);
 });

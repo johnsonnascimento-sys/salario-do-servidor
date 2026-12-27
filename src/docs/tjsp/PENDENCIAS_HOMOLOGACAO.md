@@ -9,7 +9,7 @@
 
 ## 1. Pendências
 
-Os códigos `T-01` a `T-19` são os do plano. `T-20` é nova nesta entrega, e `T-21` veio na 7a.
+Os códigos `T-01` a `T-19` são os do plano. `T-20` é nova nesta entrega, `T-21` veio na 7a e `T-22`, na 7c.
 
 | Código | Ponto | Padrão adotado | Aviso na tela | Evidência que libera | O que muda depois |
 | --- | --- | --- | --- | --- | --- |
@@ -34,6 +34,7 @@ Os códigos `T-01` a `T-19` são os do plano. `T-20` é nova nesta entrega, e `T
 | `T-19` | IRRF das diligências | Ressarcimento, sem IRRF, fora da folha | “O ressarcimento não entra no salário.” | Informe de rendimentos do Oficial | Tratamento fiscal |
 | `T-20` | IRRF sobre auxílios pagos em dinheiro | Sem IRRF, como o plano e o estudo | “Auxílios tratados como indenização, sem imposto.” | Ato que trate o pagamento em dinheiro, ou informe de rendimentos | Incidência dos auxílios |
 | `T-21` | SP-PREVCOM sobre o 13º | Incide, com opção de retirar. A Lei 14.653/2011, art. 29, não cita o 13º na remuneração nem nas exclusões | “A lei não diz se a SP-PREVCOM incide sobre o 13º. Confira o demonstrativo.” | Regulamento do plano ou demonstrativo do 13º | `thirteenth.complementary_pension` |
+| `T-22` | Base da pensão alimentícia por percentual | Créditos do mês menos SPPREV ou INSS e IRRF. IAMSPE e SP-PREVCOM não abatem. Tudo com opção de trocar | “Confira na decisão ou no acordo o que entra na base da pensão.” | Decisão ou acordo da pessoa. O padrão pode mudar com holerite de quem paga pensão | `alimony.versions[].included_default` |
 
 ## 2. Pontos abertos pelas leituras das entregas 1a e 1b
 
@@ -49,6 +50,8 @@ Os códigos `T-01` a `T-19` são os do plano. `T-20` é nova nesta entrega, e `T
 | A-8 | O Regulamento Interno (arts. 48 a 57) não diz o divisor da substituição, como contar mês de 31 dias, em que nível pagar nem se a GDAC e a representação param nesses dias. A lista de cargos do art. 5º da LC 1.111 não está na configuração | `T-11` | Na 6c, a conta usa o divisor cadastrado (30), o nível escolhido e mantém as gratificações, com aviso. Falta holerite de substituição |
 | A-9 | A LC 644, art. 1º, § 2º, manda atualizar a média para os valores de dezembro, mas nenhum ato lido diz como a folha atualiza a substituição paga por dia | `T-11` | Na 7a, a média usa o total recebido no ano, com aviso. Falta demonstrativo do 13º de quem substituiu |
 | A-10 | Nenhum ato lido diz como a folha mostra o INSS sobre o terço de quem está só em comissão | Nenhuma | Na 7b, a conta soma o terço à base do mês, com um só teto, e cobra a diferença no terço, com aviso. Falta demonstrativo de férias |
+| A-11 | Nenhum ato lido diz como a folha tributa a licença-prêmio e as férias em dinheiro quando o gozo não foi negado por necessidade do serviço | `T-18` | Na 7c, a verba soma com o mês e paga só a diferença do imposto, com aviso. Falta demonstrativo |
+| A-12 | O Decreto 70.310/2025 manda fazer os descontos legais no acerto do 13º, mas não cita a pensão alimentícia na antecipação | Nenhuma | Na 7c, a antecipação sai sem pensão, e a pessoa informa o que já foi descontado, com aviso. Falta demonstrativo |
 
 ## 3. Itens “A conferir” monitorados
 
