@@ -764,7 +764,7 @@ Leia AGENTS.md, PROJECT_RULES.md, src/docs/PLANO_TJSP_2026-12-26.md e src/docs/t
 | 1b | Concluída | #152 | Matriz de 31 rubricas. Antes da fase 6, decidir o AQ sobre GDAC e outras ([PENDENCIAS_HOMOLOGACAO.md](tjsp/PENDENCIAS_HOMOLOGACAO.md), seção 2) |
 | 2a | Concluída | #153 | Cadastro com o órgão em `coming_soon` e 32 fichas com 38 vínculos *A conferir*. Migrations aplicadas em produção em 27/12/2026, com autorização |
 | 2b | Concluída | #154 | Cargos, regras, tipos e validação; 752 totais oficiais recompostos. Migrations aplicadas em produção em 27/12/2026, com autorização |
-| 3a | Em revisão | | Tempo reconhecido, unidades fiscais, centavos, vigências e IRRF em arquivos `state*`. PMESP igual à referência de 809 casos |
+| 3a | Em revisão | #155 | Tempo reconhecido, unidades fiscais, centavos, vigências e IRRF em arquivos `state*`. PMESP igual à referência de 809 casos |
 | 3b | Não iniciada | | |
 | 4a, 4b | Não iniciada | | |
 | 5a, 5b | Não iniciada | | |
