@@ -1,3 +1,13 @@
+## TJSP: descontos da folha básica no motor (fase 4, entrega 4b) — 27/12/2026
+
+- **Previdência:** SPPREV por faixa, com ou sem o teto do RGPS (LC nº 1.012/2007, art. 8º; LC nº 1.354/2020); INSS de quem está só em comissão (Portaria Interministerial MPS/MF nº 13/2026); SP-PREVCOM até 7,5% do que passa do teto (Lei nº 14.653/2011, arts. 29 e 30).
+- **IAMSPE:** titular, beneficiários e agregados pela idade, com a opção de não descontar (Decreto-Lei nº 257/1970, art. 20).
+- **IRRF:** módulo paulista comum, com redutor (Lei nº 15.270/2025). A SP-PREVCOM deduz por inteiro até a alíquota do patrocinador (Lei nº 9.532/1997, art. 11, § 6º).
+- **Competências:** 07 a 12/2026. O mês só abre com SPPREV, INSS, IRRF e teto cadastrados; em 01/2027 o motor diz que faltam a SPPREV e o INSS.
+- **Pendências:** T-04 (centavos) mantém o líquido como não definitivo; T-16 orienta sobre o regime complementar.
+- **Teste:** os nove líquidos “sem auxílios” do plano em centavos exatos (`npm run test:tjsp`).
+- **Não muda:** nenhum resultado da PMESP nem dos outros órgãos. O órgão continua **Em breve**, sem tela. Sem migration.
+
 ## TJSP: composição da folha básica no motor (fase 4, entrega 4a) — 27/12/2026
 
 - **Motor:** a folha civil estadual calcula padrão, Gratificação Judiciária, parcela fixa, RETEJ e diferença de gabinete (LC nº 1.111/2010, arts. 35 e 37; LC nº 1.217/2013; LC nº 1.273/2015; Resolução TJSP nº 1.014/2026), das competências 07/2026 em diante. Todo número vem de `state_civil_positions`, `state_civil_payroll_rules` e `salary_bases`.

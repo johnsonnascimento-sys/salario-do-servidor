@@ -28,7 +28,7 @@ Os códigos `T-01` a `T-19` são os do plano. `T-20` é nova nesta entrega.
 | `T-13` | Base do 13º e do terço | AQ e parcelas da tabela incluídos; terço sem SPPREV | “Confira a composição em Personalizar.” | Demonstrativo de 13º e de férias | Padrão de cada item |
 | `T-14` | GDAC, Pesquisador, Estenotipista e representação | As três primeiras entram nos quinquênios e na sexta-parte, por lei. A representação não entra. SPPREV conforme a matriz. **AQ sem padrão** (seção 2) | “Reflexos estimados.” | Holerite de cada caso | Incidências |
 | `T-15` | Tabelas de 2027 | Mês não oferecido enquanto faltar tabela | “Aguardando a tabela oficial de 2027.” | Portarias de janeiro/2027 | Novas versões |
-| `T-16` | Regime complementar | A pessoa informa se está limitada ao teto | “O ingresso até 23/06/2014 e a continuidade de vínculo mudam a resposta.” | A Instrução SP-PREVCOM/TJ 01/2017 já foi lida (E03); falta o texto de ajuda, na fase 4 | Texto de ajuda |
+| `T-16` | Regime complementar | A pessoa informa se está limitada ao teto | “O ingresso até 23/06/2014 e a continuidade de vínculo mudam a resposta.” | A Instrução SP-PREVCOM/TJ 01/2017 já foi lida (E03). O texto de ajuda está em [Remuneração de servidor civil estadual](../regras/REMUNERACAO_CIVIL_ESTADUAL.md) e vai à tela na fase 5 | Texto de ajuda |
 | `T-17` | Abono no 13º, no terço e no teto | Fora do 13º e do terço, com opção de incluir. Pendente no teto | “Há decisões que mandam incluir.” | Ato do TJSP ou decisão do servidor | Padrão da composição |
 | `T-18` | Licença-prêmio e férias em dinheiro | Dias informados × remuneração ÷ 30, ou valor informado. Sem IRRF quando não gozada por necessidade do serviço. Sem IAMSPE, com aviso | “O pagamento depende de programa e saldo.” | Comunicado do programa, súmulas 125 e 136 do STJ e holerite | Base e limites |
 | `T-19` | IRRF das diligências | Ressarcimento, sem IRRF, fora da folha | “O ressarcimento não entra no salário.” | Informe de rendimentos do Oficial | Tratamento fiscal |
@@ -51,7 +51,7 @@ Os códigos `T-01` a `T-19` são os do plano. `T-20` é nova nesta entrega.
 | Comunicado SGP 94/2024 (T24) | Original no portal do TJSP |
 | Tutorial da SGP e códigos de folha (T25) | Original no portal do TJSP |
 | Valores de insalubridade (E05) | Ato oficial com os três graus |
-| Subsídio do STF (E06) e tabela do IRRF de `global_config` | Releitura na fase 4 |
+| Subsídio do STF (E06) e tabela do IRRF de `global_config` | Releitura pendente: o Planalto não respondeu na fase 4 |
 | Transição da EC 135/2024 para parcelas indenizatórias | Texto da emenda |
 
 ## 4. Liberação

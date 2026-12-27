@@ -1,6 +1,6 @@
 # Plano: servidores do Tribunal de Justiça do Estado de São Paulo (TJSP)
 
-Data: 26/12/2026. Estado: **plano aprovado em 26/12/2026, com as recomendações das decisões D-01 a D-11** (seção 12.3). Fases 1, 2 e 3 concluídas. Fase 4 em andamento, com o órgão em `coming_soon`. O andamento está na seção 9.14. Sem magistrados. Regras comuns em [PROJECT_RULES.md](../../PROJECT_RULES.md). Documento de apoio: [estudo do TJSP](tjsp/ESTUDO_TJSP_2026-12-26.md), que não é fonte primária.
+Data: 26/12/2026. Estado: **plano aprovado em 26/12/2026, com as recomendações das decisões D-01 a D-11** (seção 12.3). Fases 1, 2 e 3 concluídas. Fase 4 em andamento (4a concluída, 4b em revisão), com o órgão em `coming_soon`. O andamento está na seção 9.14. Sem magistrados. Regras comuns em [PROJECT_RULES.md](../../PROJECT_RULES.md). Documento de apoio: [estudo do TJSP](tjsp/ESTUDO_TJSP_2026-12-26.md), que não é fonte primária.
 
 Convenções deste documento:
 
@@ -198,7 +198,7 @@ Diferenças que impedem uma regra única: o quinquênio da PMESP incide sobre pa
 | --- | --- | --- | --- |
 | Aritmética decimal | `src/services/agency/engine/decimalPrecision.ts` | Usar | Já arredonda e trunca em centavos |
 | IRRF de carreira | `payrollIncomeTax.ts` (`calculateCareerIncomeTax`) | Usar | Tabela, redutor e memória |
-| INSS do comissionado sem vínculo | `modules/commissionCalculations.ts` (`calculateCommissionInss`) | Usar | Lê `rgps_tables`; sem perfil federal, considera um só vínculo |
+| INSS do comissionado sem vínculo | `modules/commissionCalculations.ts` (`calculateCommissionInss`) | Adaptar | A 4b usa a mesma `rgps_tables` com aritmética exata: em R$ 1.621,00 a função federal dá 121,57, e o caso de borda exige 121,58 |
 | Perfis de comissão federais | `modules/commissionContext.ts`, `src/types/commissionProfile.ts` | Não usar no motor | CJ com opção de 65% não existe no TJSP |
 | Substituição federal | `modules/substitutionCalculations.ts` | Adaptar | Aproveitar períodos, divisor e isolamento por card; não a tabela de FC/CJ |
 | AQ percentual | `config/orgCapabilities.ts` (`aq.mode: 'percentage'`, `titleOptions`) | Adaptar | Serve à tela; no motor, a base e as naturezas são outras |
@@ -283,7 +283,7 @@ O 13º mostra se a parcela compõe a base. **1/12** = entra pela média do ano. 
 | --- | --- | --- | --- |
 | SPPREV | 11%, 12%, 14% e 16%, por faixa, arredondada só no total | S | Lei lida; faixas de 2026 a conferir |
 | INSS | Comissionado sem cargo efetivo | S | Tabela já em `global_config` |
-| SP-PREVCOM | Até 7,5% do que passa do teto do RGPS | S, no limite legal | Lei lida; dedução a conferir na fase 4 |
+| SP-PREVCOM | Até 7,5% do que passa do teto do RGPS | S, até a alíquota do patrocinador | Lei lida; dedução pela Lei 9.532, art. 11, § 6º |
 | IAMSPE | Titular 2% ou 3%; beneficiário 0,5% ou 1%; agregado 2% ou 3% | N | Lei lida. Com opção “não desconta” |
 | IRRF | Tabela, dedução legal ou simplificada, redutor | — | Já em `global_config` |
 | Pensão alimentícia | Percentual ou valor fixo | S, com título confirmado | Regra 4.3 de `PROJECT_RULES.md` |
@@ -766,8 +766,8 @@ Leia AGENTS.md, PROJECT_RULES.md, src/docs/PLANO_TJSP_2026-12-26.md e src/docs/t
 | 2b | Concluída | #154 | Cargos, regras, tipos e validação; 752 totais oficiais recompostos. Migrations aplicadas em produção em 27/12/2026, com autorização |
 | 3a | Concluída | #155 | Tempo reconhecido, unidades fiscais, centavos, vigências e IRRF em arquivos `state*`. PMESP igual à referência de 809 casos |
 | 3b | Concluída | #156 | Avos do 13º, composição, conta da pensão e corte do teto em arquivos `state*`. Mesma referência da 3a, sem diferença |
-| 4a | Em revisão | #157 | Motor `stateCivil*` com as parcelas da tabela e os avisos de pendência: 752 totais oficiais recompostos. Ainda sem descontos |
-| 4b | Não iniciada | | |
+| 4a | Concluída | #157 | Motor `stateCivil*` com as parcelas da tabela e os avisos de pendência: 752 totais oficiais recompostos. Ainda sem descontos |
+| 4b | Em revisão | #158 | SPPREV, INSS, SP-PREVCOM, IAMSPE e IRRF. Os nove líquidos “sem auxílios” em centavos exatos |
 | 5a, 5b | Não iniciada | | |
 | 6a, 6b, 6c | Não iniciada | | |
 | 7a, 7b, 7c | Não iniciada | | |

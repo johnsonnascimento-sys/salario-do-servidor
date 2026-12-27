@@ -12,16 +12,25 @@ O TJSP, primeiro órgão desta folha, está em `coming_soon`: o simulador não a
 
 | Situação | Estado |
 | --- | --- |
-| Servidor efetivo, lotação geral ou gabinete | Parcelas da tabela |
-| Só cargo em comissão, níveis 1 e 2 | Parcelas da tabela |
+| Servidor efetivo, lotação geral ou gabinete | Parcelas da tabela, SPPREV, SP-PREVCOM, IAMSPE e IRRF |
+| Só cargo em comissão, níveis 1 e 2 | Parcelas da tabela, INSS, IAMSPE e IRRF |
 | Efetivo em cargo em comissão | Recusado até a fase 6 |
-| Previdência, IAMSPE e IRRF | Ainda não entram. O líquido devolvido é o bruto, e a memória diz `definitive: false` |
 
 AQ, rubricas manuais, 13º, férias e outros descontos são **recusados com erro**, nunca ignorados.
 
 ## Entradas
 
-`stateCivil` nos parâmetros do motor: situação, cargo (`id` de `state_civil_positions`), lotação e grau (A a R) ou nível (1 ou 2). A competência vai de `first_competence` em diante. A tabela de padrões sai da competência, e não de um período enviado por quem chama.
+`stateCivil` nos parâmetros do motor: situação, cargo (`id` de `state_civil_positions`), lotação e grau (A a R) ou nível (1 ou 2). A competência vai de `first_competence` em diante. A tabela de padrões e a do IRRF saem da competência, e não de um período enviado por quem chama.
+
+| Campo | Regra |
+| --- | --- |
+| `pension.limitedToRgpsCeiling` | Obrigatório para cargo efetivo. Sem resposta, o cálculo é recusado |
+| `pension.includeOptionalParcels` | Opção de contribuir também sobre as parcelas `option_off` |
+| `pension.complementaryPercent` | De 0 ao máximo cadastrado, só para quem está limitado ao teto |
+| `health` | Obrigatório: “não desconta”, ou a idade do titular e as de beneficiários e agregados |
+| `dependents` | Número inteiro, a partir de zero |
+
+Quem está só em comissão não informa `pension`. Valor negativo, vazio ou fracionado é recusado.
 
 ## Composição
 
@@ -38,14 +47,39 @@ AQ, rubricas manuais, 13º, férias e outros descontos são **recusados com erro
 - `official_total_a` não entra na conta. É conferência de teste.
 - Na área da saúde, a parcela fixa tem o mesmo valor da insalubridade média. Não some insalubridade a esses cargos sem confirmação.
 
+## Descontos
+
+Cada base é somada em separado, pela incidência de cada parcela. `yes` entra, `no` não entra e `option_off` entra só com a opção, que vale apenas para a SPPREV. Qualquer outra incidência em uma base do mês gera erro.
+
+| Desconto | Base | Conta | Fonte |
+| --- | --- | --- | --- |
+| SPPREV | Parcelas da SPPREV, até o teto do RGPS para quem está limitado | Por faixa, arredondada só no total | LC 1.012/2007, art. 8º; LC 1.354/2020 |
+| INSS | Parcelas tributáveis, até o teto do RGPS | Por faixa de `rgps_tables`, um só vínculo | Portaria Interministerial MPS/MF 13/2026 |
+| SP-PREVCOM | O que passa do teto do RGPS na base da SPPREV | Percentual informado | Lei 14.653/2011, arts. 29 e 30 |
+| IAMSPE | Parcelas do IAMSPE | Titular, beneficiários e agregados, cada um pela própria idade e em linha separada | Decreto-Lei 257/1970, art. 20 |
+| IRRF | Parcelas do IRRF menos a dedução mais vantajosa | Módulo comum `stateIncomeTax.ts`: legal ou simplificada, tabela e redutor | Lei 15.270/2025 |
+
+- **Deduções legais do IRRF:** SPPREV ou INSS, SP-PREVCOM e dependentes. O IAMSPE não deduz.
+- **SP-PREVCOM no IRRF:** até a alíquota do patrocinador (7,5%), a dedução não se sujeita ao limite de 12% (Lei 9.532/1997, art. 11, § 6º). Alíquota maior é recusada.
+- **Remuneração até o teto:** a SP-PREVCOM fica em zero. A adesão sem patrocinador (Lei 14.653/2011, art. 29, § 1º) não é calculada.
+- **INSS:** a conta é própria, em aritmética exata. A função federal usa ponto flutuante e erra um centavo em R$ 1.621,00.
+
+### Ajuda para “previdência limitada ao teto do INSS” (T-16)
+
+> Veja no contracheque se a base da SPPREV para no teto do INSS. O regime complementar vale no TJSP desde 23/06/2014. Quem ingressou depois costuma ter o limite. Quem ingressou antes só tem o limite se aderiu ao regime complementar. Quem veio de outro cargo público, sem intervalo, pode ter mantido a regra antiga.
+
 ## Vigência
 
 Cada bloco exige uma única versão, com fonte, que cubra o mês inteiro. Mês sem versão, com versão parcial ou com duas versões gera erro. Falta de regra nunca vira zero.
+
+O mês só abre com SPPREV, INSS, IRRF e teto constitucional cadastrados. `missingStateCivilTables` diz o que falta. Em 01/2027 faltam a SPPREV e o INSS.
 
 ## Pendências
 
 - O padrão adotado e o aviso ficam na configuração (`pending` na parcela e `pending_id` na regra). Resolver uma pendência é mudar a configuração.
 - A memória traz um aviso por código, com as parcelas envolvidas e se a confirmação pode mudar o líquido (`affectsNet`).
+- Os descontos trazem dois avisos: **T-04** (centavos da SPPREV, da SP-PREVCOM e do IAMSPE, ainda sem holerite que confirme) e **T-16** (regime complementar, que só orienta a resposta).
+- `definitive` só é verdadeiro sem pendência que mude o líquido. Enquanto a T-04 estiver aberta, o líquido do caso comum não é definitivo.
 - Pendência de uma base só aparece quando essa base é usada. A dúvida sobre a RETEJ no AQ, por exemplo, não aparece em quem não tem AQ.
 
 ## Módulos
@@ -55,8 +89,11 @@ Cada bloco exige uma única versão, com fonte, que cubra o mês inteiro. Mês s
 | `stateCivilPayroll.ts` | Valida as entradas e monta o resultado |
 | `stateCivilFixedRemuneration.ts` | Parcelas da tabela |
 | `stateCivilPendencies.ts` | Avisos |
-| `stateRounding.ts`, `stateRuleVersions.ts` | Comuns à folha militar |
+| `stateCivilDiscounts.ts` | Tabelas do mês, bases, IRRF e soma dos descontos |
+| `stateCivilPension.ts` | SPPREV, INSS e SP-PREVCOM |
+| `stateCivilHealthContribution.ts` | IAMSPE |
+| `stateIncomeTax.ts`, `stateRounding.ts`, `stateRuleVersions.ts` | Comuns à folha militar |
 
 ## Testes
 
-`npm run test:tjsp`. O teste `tests/tjspFolhaBasica.test.ts` recompõe pelo motor os 702 totais do Anexo 03a e os 50 do Anexo 03b, parcela por parcela.
+`npm run test:tjsp`. O teste `tests/tjspFolhaBasica.test.ts` recompõe pelo motor os 702 totais do Anexo 03a e os 50 do Anexo 03b, parcela por parcela. O teste `tests/tjspDescontos.test.ts` confere os nove líquidos “sem auxílios” do plano (seção 10.1), as bordas de SPPREV, INSS e IRRF, o IAMSPE por idade e a independência das bases. Os perfis com AQ e com cargo em comissão entram com as parcelas prontas, porque a folha só as monta na fase 6.
