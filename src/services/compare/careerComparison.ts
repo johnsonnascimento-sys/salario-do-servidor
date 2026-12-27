@@ -19,6 +19,8 @@ import {
   type MilitaryFoodOptions, type QualificationOptions,
 } from './comparisonExtras';
 import { functionLabel, spellOut, standardLabel } from './comparisonLabels';
+import { buildStateCivilComparisonState, calculateStateCivilComparison, resolveStateCivilSelection } from './stateCivilComparison';
+import type { StateCivilTitle, StateCivilWorkplaceId } from '../../types/stateCivilPayroll';
 
 export interface ComparisonSelection {
   cargo: string;
@@ -32,6 +34,12 @@ export interface ComparisonSelection {
   hazardDegree?: MilitaryHazardDegree;
   foodDays?: number;
   mealShifts?: MilitaryMealShiftCounts;
+  /** Só na folha civil estadual: lotação, título do adicional, idade e dias do mês. Em branco, o auxílio não entra. */
+  lotacao?: StateCivilWorkplaceId;
+  title?: StateCivilTitle;
+  age?: number;
+  workedDays?: number;
+  presentialDays?: number;
 }
 
 /** Premissas comuns a todas as colunas, para que a comparação seja homogênea. */
@@ -45,8 +53,8 @@ export interface ComparisonPremises {
 export interface ComparisonOption {
   value: string;
   label: string;
-  /** Valor na vigência escolhida. */
-  amount: number;
+  /** Valor na vigência escolhida; ausente quando a opção não tem um valor próprio. */
+  amount?: number;
 }
 
 export interface ComparisonOptions {
@@ -64,6 +72,13 @@ export interface ComparisonOptions {
     hazardDegrees: Array<{ value: MilitaryHazardDegree; label: string; amount: number }>;
     food: MilitaryFoodOptions;
   };
+  /** Presente só na folha civil estadual. */
+  stateCivil?: {
+    workplaces: Array<{ value: StateCivilWorkplaceId; label: string }>;
+    titles: Array<{ value: StateCivilTitle; label: string }>;
+    hasServiceTime: boolean;
+    maxDays: number;
+  };
 }
 
 export interface ComparisonFigures {
@@ -75,9 +90,15 @@ export interface ComparisonFigures {
   aqTitulo: number;
   aqTreino: number;
   funcao: number;
-  /** `null` na folha militar enquanto os dias ou turnos não são informados. */
+  /** `null` na folha militar e na civil estadual enquanto os dias ou turnos não são informados. */
   alimentacao: number | null;
   diariaAlimentacao: number;
+  /** Linhas da folha civil estadual. */
+  parcelaFixa?: number;
+  diferencaGabinete?: number;
+  retej?: number;
+  auxilioTransporte?: number | null;
+  auxilioSaude?: number | null;
   /** Créditos do motor sem linha própria; mantém a soma das linhas igual ao bruto. */
   outrosCreditos: number;
   bruto: number;
@@ -100,7 +121,8 @@ const SCENARIO = { title: '', subtitle: '', stateOverrides: {} };
 
 /** Reajustes futuros não vetados, na ordem em que passam a produzir efeitos. */
 const futureAdjustments = (config: CourtConfig, today: string) =>
-  (config.adjustment_schedule ?? []).filter(
+  // A folha civil estadual segue a competência, sem reajuste programado.
+  (config.stateCivilPayroll ? [] : config.adjustment_schedule ?? []).filter(
     (entry) => entry.date > today && entry.percentage !== 0 && !entry.vetoed && entry.status !== 'vetoed'
   );
 
@@ -192,6 +214,7 @@ export function resolveComparisonSelection(
   today?: string,
   vigencia?: string
 ): { options: ComparisonOptions; selection: ComparisonSelection } {
+  if (config.stateCivilPayroll) return resolveStateCivilSelection(config, wanted, today);
   const state = baseState(config, today, vigencia);
   if (config.militaryPayroll) return resolveMilitarySelection(config, state, wanted);
 
@@ -234,6 +257,7 @@ export function buildComparisonState(
   premises: ComparisonPremises,
   today?: string
 ): CalculatorState {
+  if (config.stateCivilPayroll) return buildStateCivilComparisonState(config, selection, premises, today);
   const { vigencia, ...common } = premises;
   const { cargo, padrao, funcao, servicePeriods = 0, hazardDegree, foodDays = 0, mealShifts = {} } = selection;
   const state = { ...baseState(config, today, vigencia), cargo, padrao, ...common };
@@ -266,6 +290,7 @@ export async function calculateComparison(
   premises: ComparisonPremises,
   today?: string
 ): Promise<ComparisonFigures | null> {
+  if (config.stateCivilPayroll) return calculateStateCivilComparison(orgSlug, config, selection, premises, today);
   const state = buildComparisonState(config, selection, premises, today);
   const params = mapStateToAgencyParams(state, orgSlug, config);
   // Informar dias declara a renda anterior dentro do limite; o simulador, aberto depois, pede o valor.

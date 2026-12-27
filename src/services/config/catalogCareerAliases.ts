@@ -71,6 +71,26 @@ export const ORG_CAREER_ALIASES: Record<string, string[]> = {
     'Cel PM',
     'Cmt G PM',
   ],
+  tjsp: [
+    // Nomes curtos de uso comum
+    'Escrevente',
+    'Oficial de Justiça',
+    'Assistente Social',
+    // Cargos efetivos e em comissão da tabela
+    'Administrador Judiciário', 'Advogado Judiciário', 'Analista de Sistemas Judiciário',
+    'Analista em Comunicação e Processamento de Dados Judiciário', 'Arquiteto Judiciário', 'Assistente Social Judiciário',
+    'Auxiliar de Administração Pública Judiciário', 'Bibliotecário Judiciário', 'Cirurgião Dentista Judiciário',
+    'Contador Judiciário', 'Enfermeiro Judiciário', 'Engenheiro Judiciário', 'Estatístico Judiciário',
+    'Executivo Público Judiciário', 'Médico Judiciário', 'Psicólogo Judiciário', 'Agente de Fiscalização Judiciário',
+    'Auxiliar de Saúde Judiciário', 'Escrevente Técnico Judiciário', 'Técnico em Comunicação e Processamento de Dados Judiciário',
+    'Técnico em Informática Judiciário', 'Agente Administrativo Judiciário', 'Agente de Segurança Judiciário',
+    'Agente de Serviços Judiciário', 'Agente Operacional Judiciário', 'Auxiliar Judiciário Encarregado',
+    'Auxiliar Judiciário Chefe', 'Auxiliar Judiciário Encarregado Técnico', 'Assistente Judiciário',
+    'Auxiliar de Gabinete Judiciário', 'Oficial de Gabinete Judiciário', 'Analista Técnico Judiciário',
+    'Chefe de Seção Judiciário', 'Chefe de Seção Técnica Judiciário', 'Supervisor de Serviço',
+    'Assistente Técnico de Gabinete Judiciário', 'Assistente Jurídico', 'Coordenador', 'Assistente Técnico Judiciário', 'Diretor',
+    'Assessor Técnico de Gabinete Judiciário', 'Secretário', 'Chefe de Gabinete Judiciário',
+  ],
   camara: [
     'Analista Legislativo',
     'Técnico Legislativo',

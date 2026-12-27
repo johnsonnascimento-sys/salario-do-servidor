@@ -11,6 +11,8 @@ import { functionLabel, spellOut } from '../src/services/compare/comparisonLabel
 import { listComparableOrgs, resolveComparableSlug } from '../src/services/compare/comparisonOrgs';
 import { FALLBACK_PUBLIC_ORG_CATALOG } from '../src/services/config/orgCatalogService';
 import { militaryEffectiveConfig } from './fixtures/militaryConfig';
+import { stateCivilCourtConfig } from './fixtures/stateCivilConfig';
+import type { PublicOrgCatalogItem } from '../src/types';
 
 const cents = (value: number) => Math.round(value * 100);
 
@@ -225,5 +227,92 @@ assert.equal(resolveComparableSlug('stf', FALLBACK_PUBLIC_ORG_CATALOG), undefine
 assert.equal(resolveComparableSlug('', FALLBACK_PUBLIC_ORG_CATALOG), undefined);
 // Sem a regra geral disponível, os órgãos do grupo continuam na lista.
 assert.ok(listComparableOrgs(FALLBACK_PUBLIC_ORG_CATALOG.filter((item) => item.org_slug !== 'pju-geral')).some((org) => org.slug === 'jmu'));
+
+// Folha civil estadual: o TJSP está em preparação e hoje não aparece; só entra depois de beta.
+const tjspCard = JSON.parse(readFileSync('supabase/catalogs/estadual/tjsp.json', 'utf8')) as PublicOrgCatalogItem;
+assert.equal(tjspCard.status, 'coming_soon');
+const today_catalog = [...FALLBACK_PUBLIC_ORG_CATALOG, tjspCard];
+assert.ok(!listComparableOrgs(today_catalog).some((org) => org.slug === 'tjsp'));
+assert.equal(resolveComparableSlug('tjsp', today_catalog), undefined);
+assert.deepEqual(parseComparisonUrl(new URLSearchParams('orgao1=tjsp'), (slug) => resolveComparableSlug(slug, today_catalog), 3).columns, []);
+const beta = [...FALLBACK_PUBLIC_ORG_CATALOG, { ...tjspCard, status: 'beta' as const }];
+assert.ok(listComparableOrgs(beta).some((org) => org.slug === 'tjsp' && org.beta && org.name === 'Tribunal de Justiça do Estado de São Paulo'));
+assert.equal(resolveComparableSlug('tjsp', beta), 'tjsp');
+
+const sp = stateCivilCourtConfig((path) => readFileSync(path, 'utf8'));
+const spToday = '2026-12-27';
+const spSelect = (wanted: Partial<ComparisonSelection>) => resolveComparisonSelection(sp, wanted, spToday);
+const spFigures = (wanted: Partial<ComparisonSelection>, extra = {}) =>
+  calculateComparison('tjsp', sp, spSelect(wanted).selection, { ...premises, regimePrev: 'rpc', ...extra }, spToday);
+
+/** Como `assertCloses`, com as linhas da folha civil estadual. */
+function assertStateCivilCloses(figures: ComparisonFigures | null, context: string): asserts figures is ComparisonFigures {
+  assertCloses(figures && {
+    ...figures,
+    vencimento: figures.vencimento + (figures.parcelaFixa ?? 0) + (figures.diferencaGabinete ?? 0) + (figures.retej ?? 0)
+      + (figures.auxilioTransporte ?? 0) + (figures.auxilioSaude ?? 0),
+  }, context);
+}
+
+const escrevente = { cargo: 'escrevente_tecnico_judiciario', padrao: 'A' };
+const oficial = { cargo: 'oficial_de_justica', padrao: 'A' };
+const spOptions = spSelect(escrevente).options;
+assert.equal(spOptions.cargos.length, 44);
+assert.equal(spOptions.military, undefined);
+assert.equal(spOptions.qualification, undefined);
+assert.deepEqual(spOptions.stateCivil?.titles.map((item) => item.value), ['graduacao', 'especializacao', 'mestrado', 'doutorado']);
+// Graduação não supera a escolaridade de cargo superior.
+assert.ok(!spSelect(oficial).options.stateCivil?.titles.some((item) => item.value === 'graduacao'));
+assert.equal(spSelect({ ...oficial, title: 'graduacao' }).selection.title, undefined);
+assert.equal(spSelect({ ...oficial, lotacao: 'gabinete' }).selection.lotacao, 'geral');
+
+// Sem idade e sem dias, os auxílios ficam como "Não informado", nunca zero.
+const semDados = await spFigures(escrevente);
+assertStateCivilCloses(semDados, 'escrevente sem dados');
+assert.equal(semDados.bruto, 6782.54);
+assert.deepEqual([semDados.alimentacao, semDados.auxilioTransporte, semDados.auxilioSaude], [null, null, null]);
+assert.ok(semDados.previdencia > 0 && semDados.assistenciaMedica > 0 && semDados.irrf > 0);
+assert.match(semDados.alert ?? '', /estimativa/);
+
+// Caso do plano (seção 10.1): Escrevente 5A, 22 dias presenciais, saúde de 29 a 33 anos.
+const completo = await spFigures({ ...escrevente, age: 30, workedDays: 22, presentialDays: 22 });
+assertStateCivilCloses(completo, 'escrevente completo');
+assert.equal(completo.liquido, 8499.44);
+const oficialCompleto = await spFigures({ ...oficial, age: 30, workedDays: 22, presentialDays: 22 });
+assertStateCivilCloses(oficialCompleto, 'oficial completo');
+assert.equal(oficialCompleto.liquido, 10714.95);
+assert.ok((oficialCompleto.retej ?? 0) > 0);
+assert.ok((await spFigures({ ...escrevente, age: 59 }))!.assistenciaMedica > semDados.assistenciaMedica);
+assert.ok((await spFigures(escrevente, { regimePrev: 'antigo' }))!.previdencia >= semDados.previdencia);
+
+// Todos os cargos, sem e com comissão, título, tempo de serviço e gabinete: nada sobra em "outros".
+for (const { value: cargo } of spOptions.cargos) {
+  const options = spSelect({ cargo }).options;
+  const commission = options.funcoes[options.funcoes.length - 1]?.value;
+  for (const wanted of [
+    { cargo },
+    { cargo, title: 'doutorado' as const, servicePeriods: 4, workedDays: 20, presentialDays: 10, age: 40 },
+    ...(commission ? [{ cargo, funcao: commission }, { cargo, funcao: 'diretor:2', lotacao: 'gabinete' as const, title: 'mestrado' as const, servicePeriods: 4 }] : []),
+  ]) assertStateCivilCloses(await spFigures(wanted), JSON.stringify(wanted));
+}
+const gabinete = await spFigures({ ...escrevente, lotacao: 'gabinete' });
+assert.ok((gabinete?.diferencaGabinete ?? 0) > 0);
+const diretor = await spFigures({ ...escrevente, funcao: 'diretor:1' });
+assert.ok((diretor?.funcao ?? 0) > 0);
+
+// O simulador abre com as mesmas escolhas e sem idade presumida.
+const spState = buildComparisonState(sp, spSelect({ ...escrevente, workedDays: 22 }).selection, premises, spToday);
+assert.equal(spState.stateCivil?.age, null);
+assert.deepEqual(spState.stateCivil?.benefits, { workedDays: 22 });
+assert.equal(spState.mesRef, 'DEZEMBRO');
+
+// A idade fica fora do endereço; o resto volta igual.
+const spWanted = { ...spSelect({ ...escrevente, lotacao: 'gabinete', title: 'mestrado', age: 44, workedDays: 22, presentialDays: 0 }).selection };
+const spUrl = buildComparisonUrl([{ orgSlug: 'tjsp', wanted: spWanted }], premises);
+assert.ok(!spUrl.toString().includes('44'));
+const spBack = parseComparisonUrl(spUrl, (slug) => resolveComparableSlug(slug, beta), 3).columns[0].wanted;
+assert.deepEqual([spBack.lotacao, spBack.title, spBack.workedDays, spBack.presentialDays, spBack.age], ['gabinete', 'mestrado', 22, 0, undefined]);
+assert.deepEqual(listComparisonVigencias([sp], spToday), []);
+[spellOut('SPPREV'), spellOut('INSS'), spellOut('IAMSPE')].forEach((label) => assert.match(label, /\(\w+\)$/));
 
 console.log('careerComparison tests passed');

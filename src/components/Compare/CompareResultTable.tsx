@@ -26,6 +26,9 @@ const SECTIONS: Array<{ title: string; discount?: boolean; rows: Row[] }> = [
     rows: [
       { key: 'vencimento', label: 'Vencimento básico' },
       { key: 'gratificacao', label: 'Gratificação da carreira' },
+      { key: 'parcelaFixa', label: 'Parcela fixa da tabela' },
+      { key: 'diferencaGabinete', label: 'Diferença de gabinete' },
+      { key: 'retej', label: 'Regime Especial de Trabalho Externo Judicial (RETEJ)' },
       { key: 'aqTitulo', label: 'Adicional de qualificação por título' },
       { key: 'aqTreino', label: 'Adicional de qualificação por treinamento' },
       { key: 'quinquenios', label: 'Quinquênios' },
@@ -34,6 +37,8 @@ const SECTIONS: Array<{ title: string; discount?: boolean; rows: Row[] }> = [
       { key: 'funcao', label: 'Função ou cargo em comissão' },
       { key: 'alimentacao', label: 'Auxílio-alimentação' },
       { key: 'diariaAlimentacao', label: 'Diária de alimentação' },
+      { key: 'auxilioTransporte', label: 'Auxílio-transporte' },
+      { key: 'auxilioSaude', label: 'Auxílio-saúde' },
       { key: 'outrosCreditos', label: 'Outros créditos' },
       { key: 'bruto', label: 'Total bruto', strong: true },
     ],
@@ -70,10 +75,15 @@ function describeDifference(value: number | null | undefined, reference: number 
   };
 }
 
+/** Linha que só existe em outro tipo de folha vale zero nesta; `null` continua "Não informado". */
+const valueOf = (figures: ComparisonFigures | null | undefined, key: FigureKey) =>
+  figures ? (figures[key] === undefined ? 0 : figures[key]) : undefined;
+
 export const CompareResultTable: React.FC<{ columns: CompareResultColumn[] }> = ({ columns }) => {
   const reference = columns[0]?.figures;
   const sections = SECTIONS.map((section) => ({
-    ...section, rows: section.rows.filter((row) => columns.some((column) => column.figures?.[row.key])),
+    // Parcela ainda não informada (`null`) também aparece, como "Não informado".
+    ...section, rows: section.rows.filter((row) => columns.some((column) => column.figures && valueOf(column.figures, row.key) !== 0)),
   })).filter((section) => section.rows.length > 0);
   const rowGrid = `grid ${GRID[columns.length] ?? 'grid-cols-3'} sm:table-row`;
 
@@ -118,9 +128,9 @@ export const CompareResultTable: React.FC<{ columns: CompareResultColumn[] }> = 
               <tr role="row" key={row.key} className={`${rowGrid} ${row.strong ? 'bg-neutral-50/70 font-bold dark:bg-neutral-950/50' : ''}`}>
                 <th role="rowheader" scope="row" className="col-span-full px-3 pt-3 text-body-sm font-semibold text-neutral-900 sm:px-5 sm:py-3 sm:text-body dark:text-neutral-100">{row.label}</th>
                 {columns.map((column, index) => {
-                  const value = column.figures?.[row.key];
+                  const value = valueOf(column.figures, row.key);
                   const note = column.figures && value ? (column.figures.labels as Partial<Record<FigureKey, string>>)[row.key] : undefined;
-                  const difference = index > 0 ? describeDifference(value, reference?.[row.key], row, section.discount) : undefined;
+                  const difference = index > 0 ? describeDifference(value, valueOf(reference, row.key), row, section.discount) : undefined;
                   return (
                     <td role="cell" key={column.id} className={`${NUMBER_CELL} pb-3 pt-1 text-body-sm tabular-nums text-neutral-800 sm:text-body dark:text-neutral-200`}>
                       {value === null

@@ -1,4 +1,5 @@
 import type { MilitaryHazardDegree, MilitaryMealShiftCode, MilitaryMealShiftCounts } from '../../types/militaryPayroll';
+import type { StateCivilTitle, StateCivilWorkplaceId } from '../../types/stateCivilPayroll';
 import type { ComparisonPremises, ComparisonSelection } from './careerComparison';
 
 export interface ComparisonUrlColumn {
@@ -7,6 +8,9 @@ export interface ComparisonUrlColumn {
 }
 
 const HAZARD_DEGREES: MilitaryHazardDegree[] = ['none', 'minimo', 'medio', 'maximo'];
+
+const WORKPLACES: StateCivilWorkplaceId[] = ['geral', 'gabinete'];
+const TITLES: StateCivilTitle[] = ['graduacao', 'especializacao', 'mestrado', 'doutorado'];
 
 const wholeNumber = (raw: string | null) => (raw && /^\d{1,3}$/.test(raw) ? Number(raw) : undefined);
 
@@ -42,6 +46,10 @@ export function parseComparisonUrl(params: URLSearchParams, resolveOrg: (slug: s
         aqTraining: fraction(params.get(`treinamento${n}`)),
         foodDays: wholeNumber(params.get(`alimentacao${n}`)),
         mealShifts: parseMealShifts(params.get(`turnos${n}`)),
+        lotacao: WORKPLACES.find((value) => value === params.get(`lotacao${n}`)),
+        title: TITLES.find((value) => value === params.get(`qualificacao${n}`)),
+        workedDays: wholeNumber(params.get(`dias${n}`)),
+        presentialDays: wholeNumber(params.get(`presenciais${n}`)),
       },
     }];
   });
@@ -72,6 +80,11 @@ export function buildComparisonUrl(columns: ComparisonUrlColumn[], premises: Com
     if (wanted.foodDays) params.set(`alimentacao${n}`, String(wanted.foodDays));
     const shifts = MEAL_TIERS.map((code) => wanted.mealShifts?.[code] ?? 0);
     if (shifts.some(Boolean)) params.set(`turnos${n}`, shifts.join('-'));
+    // A idade é dado pessoal: fica só na tela, fora do endereço.
+    if (wanted.lotacao === 'gabinete') params.set(`lotacao${n}`, wanted.lotacao);
+    if (wanted.title) params.set(`qualificacao${n}`, wanted.title);
+    if (wanted.workedDays !== undefined) params.set(`dias${n}`, String(wanted.workedDays));
+    if (wanted.presentialDays !== undefined) params.set(`presenciais${n}`, String(wanted.presentialDays));
   });
   if (premises.vigencia) params.set('vigencia', premises.vigencia);
   if (premises.regimePrev === 'rpc') params.set('regime', 'rpc');

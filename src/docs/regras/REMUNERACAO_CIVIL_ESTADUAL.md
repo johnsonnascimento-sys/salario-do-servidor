@@ -295,6 +295,15 @@ Base: CE/SP, art. 115, XII e § 7º; [Resolução CNJ nº 14/2006](https://atos.
 - **Quando for ligado:** o excesso vira o desconto “Abate-teto constitucional”, antes de SPPREV, IAMSPE e IRRF, e reduz essas bases. O abono acompanha a SPPREV menor. O 13º e o terço têm corte próprio. Se a verba cortada não entra em todas as bases, a conta usa a maior retenção, com aviso: falta o critério do TJSP. Ligar exige homologação.
 - **Recusa:** com o corte ligado, evento classificado como `monthly` gera erro, porque não há conta definida para ele.
 
+## Busca e comparador
+
+1. A busca da Home encontra o órgão pelos cargos da tabela e pelos nomes curtos “Escrevente” e “Assistente Social” (`catalogCareerAliases.ts`). O mesmo nome escolhe o cargo da folha do órgão aberto: “Oficial de Justiça” é cargo federal no PJU e cargo do TJSP aqui.
+2. O órgão só aparece no comparador em `beta` ou `active`. Em `coming_soon`, o endereço com ele é ignorado.
+3. A conta é a do motor (`stateCivilComparison.ts`), no mês atual ou no último com todas as tabelas, com aviso. Não há vigência futura.
+4. Cada opção escolhe cargo, grau ou nível, cargo em comissão, lotação, título do AQ, quinquênios, idade, dias trabalhados e dias presenciais. A opção pelo vencimento do cargo efetivo, gratificações, insalubridade, substituição, eventos, auxílios por filho, diligências, previdência complementar e descontos pessoais ficam fora.
+5. Auxílio que depende de dado em branco aparece como “Não informado”. Sem a idade, o IAMSPE usa a alíquota de quem não chegou à idade maior, e o simulador, aberto a partir da opção, pede a idade.
+6. A idade não vai para o endereço da página.
+
 ## Vigência
 
 Cada bloco exige uma única versão, com fonte, que cubra o mês inteiro. Mês sem versão, com versão parcial ou com duas versões gera erro. Falta de regra nunca vira zero.
