@@ -296,3 +296,15 @@ test('V-21: as diligências calculadas avisam o que fica fora da conta', async (
     assert.equal(notice.affectsNet, false);
     assert.equal(pendency((await payroll({ ...oficial, warrants: { informedAmount: 900 } })).memory, 'diligencias_nao_calculadas'), undefined);
 });
+
+test('SP-PREVCOM: as parcelas não incorporáveis só entram com a opção expressa (Lei 14.653/2011, art. 29, § 2º, item 2)', async () => {
+    const limited = { ...nomeado, positionId: 'escrevente_tecnico_judiciario', ...quatroQuinquenios };
+    const pension = { limitedToRgpsCeiling: true, complementaryPercent: 7.5 };
+    const discount = (memory: StateCivilPayrollMemory, id: string) => memory.discounts.find(item => item.id === id);
+    const plain = (await payroll({ ...limited, pension })).memory;
+    const { memory } = await payroll({ ...limited, pension: { ...pension, includeOptionalParcels: true } });
+    const ceiling = published.rgps!.versions[published.rgps!.versions.length - 1].teto;
+    assert.equal(cents(discount(memory, 'previdencia_complementar')!.base), cents(memory.gross) - cents(ceiling));
+    assert.ok(discount(memory, 'previdencia_complementar')!.base > (discount(plain, 'previdencia_complementar')?.base ?? 0));
+    assert.equal(discount(memory, 'spprev')!.base, ceiling);
+});

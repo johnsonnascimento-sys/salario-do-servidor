@@ -114,6 +114,11 @@ export const StateCivilPensionSection: React.FC<Props> = ({ courtConfig, state, 
                             <span>Optei por contribuir também sobre: {optional.map(parcel => parcel.label).join(', ')}</span>
                         </label>
                     )}
+                    {optional.length > 0 && inputs.limitedToRgpsCeiling && (
+                        <p className="text-body-xs text-neutral-600 dark:text-neutral-400">
+                            A opção leva essas parcelas à SPPREV, até o teto do INSS, e à SP-PREVCOM, no que passar dele.
+                        </p>
+                    )}
                     {inputs.limitedToRgpsCeiling && complementary && (
                         <label className="block max-w-xs">
                             <span className={styles.label}>SP-PREVCOM: sua contribuição (%)</span>

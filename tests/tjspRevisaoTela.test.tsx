@@ -71,3 +71,15 @@ test('13º: a antecipação pergunta a data de ingresso, e o acerto traz o abono
         assert.doesNotMatch(textOf(card()), /não paga abono sobre a SPPREV do 13º/);
     });
 });
+
+test('previdência limitada ao teto: a opção pelas parcelas não incorporáveis explica que vale também para a SP-PREVCOM', async () => {
+    await mount(async ({ content, goTo }) => {
+        const commission = { positionId: 'chefe_de_secao_judiciario', workplace: 'geral' as const, step: '1' };
+        const text = () => textOf(content().findByProps({ id: 'previdencia' }));
+        await act(async () => patch({ stateCivil: { ...ESCREVENTE, situation: 'efetivo_em_comissao', commission, limitedToRgpsCeiling: true, complementaryPercent: 7.5 } }));
+        await goTo(STATE_CIVIL_STEP.pension);
+        assert.match(text(), /à SP-PREVCOM, no que passar dele/);
+        await act(async () => patch({ stateCivil: { ...ESCREVENTE, situation: 'efetivo_em_comissao', commission, limitedToRgpsCeiling: false } }));
+        assert.doesNotMatch(text(), /no que passar dele/);
+    });
+});

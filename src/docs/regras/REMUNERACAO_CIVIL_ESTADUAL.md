@@ -271,6 +271,7 @@ Cada base é somada em separado, pela incidência de cada parcela. `yes` entra, 
 
 - **Deduções legais do IRRF:** SPPREV ou INSS, SP-PREVCOM, dependentes e pensão alimentícia com título. O IAMSPE não deduz.
 - **SP-PREVCOM no IRRF:** até a alíquota do patrocinador (7,5%), a dedução não se sujeita ao limite de 12% (Lei 9.532/1997, art. 11, § 6º). Alíquota maior é recusada.
+- **Parcelas não incorporáveis na SP-PREVCOM:** a Lei 14.653/2011, art. 29, § 2º, item 2, só as inclui por opção expressa da pessoa. A opção “contribuir também sobre” (`includeOptionalParcels`) serve às duas: leva as parcelas à SPPREV, até o teto, e à SP-PREVCOM, no que passar. **Não calculado:** quem fez a opção só na SP-PREVCOM. O resultado é o mesmo quando as parcelas permanentes já alcançam o teto. Abaixo dele, faltam o regulamento do plano e um contracheque que mostrem a base da SPPREV.
 - **Remuneração até o teto:** a SP-PREVCOM fica em zero. A adesão sem patrocinador (Lei 14.653/2011, art. 29, § 1º) não é calculada.
 - **INSS:** a conta é própria, em aritmética exata. A função federal usa ponto flutuante e erra um centavo em R$ 1.621,00.
 
