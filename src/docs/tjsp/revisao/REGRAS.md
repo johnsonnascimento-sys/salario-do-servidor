@@ -37,6 +37,7 @@ Houve exposição parcial, que a 11c deve levar em conta:
 - **Seção 10 do plano (cenários):** lida com os valores mascarados.
 - **Seção 12.1 do plano (pendências):** lida inteira. Traz os comportamentos adotados pelo motor e quatro valores de AQ (T-01 e T-02).
 - **Seção 9.14 do plano (andamento):** lida; resume decisões da implementação, como a diferença de substituição por dia.
+- **Seções 6 e 10 do plano:** trazem o fator de 108,6563 UFESP, usado em R-18 só como conferência.
 - **`TABELAS_OFICIAIS.json`:** usado só depois da extração própria dos PDFs, para comparar. Traz notas do autor, como a que associa R$ 392,81 à insalubridade.
 
 Nenhuma regra abaixo foi tirada desses trechos. Onde o único apoio é o plano, está dito.
@@ -434,7 +435,7 @@ Caso sem diferença, pelas escalas: Escrevente grau A (1.968,34) em Assistente J
 
 ## 7. Descontos
 
-### R-18 SPPREV, servidor efetivo ativo (N, T)
+### R-18 SPPREV, servidor efetivo ativo (N, A)
 
 - **Conta:** progressiva por faixa. Cada alíquota incide só sobre o pedaço da base que cai na faixa.
 - **Ato:** LC 1.012, art. 8º e §§7º e 8º (redação da LC 1.354, art. 30). Valores: Portaria SPPREV-PRES 25, de 14/01/2026, Anexo I.
@@ -447,7 +448,7 @@ Caso sem diferença, pelas escalas: Escrevente grau A (1.968,34) em Assistente J
 | De 4.174,59 a 8.475,55 | 14% | 1.086,8754 |
 | Acima de 8.475,55 | 16% | |
 
-Conferência: 108,6563 UFESP × 38,42 = 4.174,575, que dá os 4.174,58 da portaria.
+Coerência com o §8º: a segunda faixa é R$ 3.000,00 corrigidos pela UFESP. O plano dá o fator de 108,6563 UFESP; com 38,42, resulta 4.174,575, igual aos 4.174,58 da portaria. O fator não foi conferido em ato.
 
 **Base** (LC 1.012, art. 8º, §1º): vencimento do cargo efetivo e vantagens permanentes, **sem** diárias, auxílio-transporte, salário-família, salário-esposa, auxílio-alimentação, parcelas por local de trabalho, parcela por cargo em comissão ou função de confiança, demais vantagens não incorporáveis por lei e abono de permanência.
 
