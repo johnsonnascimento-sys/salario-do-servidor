@@ -1,3 +1,17 @@
+## TJSP: 13º salário (fase 7, entrega 7a) — 27/12/2026
+
+- **Evento separado:** o 13º tem linhas, bases e Imposto de Renda próprios. A folha do mês não muda.
+- **Antecipação:** 50% das parcelas permanentes do mês anterior, sem desconto (Decreto nº 70.310/2025, art. 1º, I; Portaria TJSP nº 10.809/2026, art. 10).
+- **Acerto:** avos por mês com 15 dias ou mais, média das parcelas variáveis e, no ano completo, o maior entre a média e dezembro (LC nº 644/1989, arts. 1º a 3º).
+- **Descontos:** sobre o 13º inteiro, no acerto. A antecipação já recebida é abatida uma única vez.
+- **Sem suposição:** ano inteiro, meses de insalubridade e antecipação recebida são perguntas.
+- **Pendências:** T-21, nova, para a SP-PREVCOM sobre o 13º (Lei nº 14.653/2011, art. 29). A-9 para a média da substituição, sem atualização para dezembro.
+- **Personalizar:** composição por parcela, outras parcelas, SP-PREVCOM e bruto do demonstrativo.
+- **Competências:** antecipação em 07 a 12/2026; acerto em 12/2026 ou no mês da saída.
+- **Migration:** `20261228100000_tjsp_thirteenth_rules.sql`, **não aplicada** em produção. Sem ela, o 13º é recusado com mensagem e o mês continua calculando.
+- **Não muda:** nenhum resultado da PMESP nem dos outros órgãos. O órgão continua **Em breve**.
+- **Testes:** `tests/tjspEventos.test.ts` e `tests/stateCivilEvents.test.tsx`, em `npm run test:tjsp`.
+
 ## CI: menos minutos do GitHub Actions — 27/12/2026
 
 - **Só no PR:** Módulos da calculadora e Security Checks não repetem mais as checagens no push para `main`.

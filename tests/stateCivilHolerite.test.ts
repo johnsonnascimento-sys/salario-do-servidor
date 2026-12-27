@@ -129,6 +129,26 @@ test('substituição: o salvo reabre com os períodos, e os arquivos trazem a co
     assert.doesNotMatch(memory, /undefined|NaN/);
 });
 
+test('13º: o salvo reabre com respostas, linhas e imposto próprios, e os arquivos trazem a conta', async () => {
+    const { state, resultRows, saved } = await save({
+        ...OFICIAL, hazardPay: { degree: 'medio' },
+        thirteenth: { part: 'acerto', fullYear: false, startDate: '2026-03-10', advanceReceived: 1000, averages: { insalubridade: { months: 4 } } },
+    });
+    const view = reopen(saved);
+    assert.deepEqual(view.resultRows, resultRows);
+    assert.deepEqual(view.state.stateCivilMemory, JSON.parse(JSON.stringify(state.stateCivilMemory)));
+    assert.equal(view.state.stateCivil?.thirteenth?.startDate, '2026-03-10');
+    assert.equal(view.state.incomeTaxMemory?.thirteenth?.impostoRetido, resultRows.find(row => row.label === 'IRRF (13º)')!.value);
+    assert.equal(new Set(resultRows.map(row => row.label)).size, resultRows.length);
+    assert.equal(sum(resultRows, 'C') - sum(resultRows, 'D'), cents(state.liquido));
+    const { workbook } = await files(view.state, saved.result_rows, null, 'TJSP');
+    const memory = workbook.Sheets['Memória da folha'].map((cells: any[]) => cells.join(' | ')).join('\n');
+    for (const text of ['10 avos de 12', '4 × R$ 392,81 ÷ 12', 'Bases próprias, fora das do mês', 'Abatida uma vez', 'SP-PREVCOM incide sobre o 13º']) {
+        assert.ok(memory.replace(/\u00a0/g, ' ').includes(text), text);
+    }
+    assert.doesNotMatch(memory, /undefined|NaN/);
+});
+
 test('o congelamento vale só para a folha que gerou o holerite', async () => {
     const { saved } = await save(OFICIAL);
     const view = reopen(saved);

@@ -16,7 +16,7 @@ O TJSP, primeiro órgão desta folha, está em `coming_soon`: o simulador não a
 | Só cargo em comissão, níveis 1 e 2 | Parcelas da tabela, adicionais, gratificações, INSS, IAMSPE e IRRF |
 | Efetivo em cargo em comissão | As mesmas do efetivo, mais a diferença do cargo em comissão |
 
-Rubricas manuais, 13º, férias e outros descontos são **recusados com erro**, nunca ignorados.
+Rubricas manuais, férias e outros descontos são **recusados com erro**, nunca ignorados.
 
 ## Entradas
 
@@ -54,8 +54,8 @@ Quem está só em comissão não informa `pension`. Valor negativo, vazio ou fra
 | Previdência e abono | SPPREV com ou sem teto, opção sobre as parcelas `option_off`, SP-PREVCOM e IAMSPE por idade. INSS para quem está só em comissão |
 | Imposto de Renda | Dependentes e memória com o redutor |
 | Observações, Resultado | Iguais às da folha federal, com avisos, bases, códigos de folha e normas |
-| Créditos eventuais | Substituição: um bloco por cargo, com lotação, nível e dias por quantidade, períodos ou dias avulsos |
-| Benefícios, Gratificações (licença-prêmio), Créditos (13º, férias e avulsos), Descontos | Cartão “Ainda não entra na conta”, com as verbas que ficam fora do líquido |
+| Créditos eventuais | Substituição: um bloco por cargo, com lotação, nível e dias por quantidade, períodos ou dias avulsos. 13º: antecipação ou acerto, com as respostas do ano e “Personalizar” |
+| Benefícios, Gratificações (licença-prêmio), Créditos (férias e avulsos), Descontos | Cartão “Ainda não entra na conta”, com as verbas que ficam fora do líquido |
 
 - **Sem suposição:** cargo, limite ao teto do INSS e IAMSPE começam sem resposta. A tela lista o que falta e leva à pergunta. Não é erro, e não há líquido até a última resposta.
 - **Parcelas da tabela:** aparecem ao escolher o cargo, antes das respostas de previdência, pela mesma função do motor.
@@ -131,6 +131,26 @@ Base: LC 1.111/2010, arts. 5º e 6º; Regulamento Interno, arts. 48 a 57.
 - **Gratificação que o cargo substituído não admite:** fica na conta, com aviso de que a folha pode suspendê-la nesses dias.
 - **Cargos:** a tela oferece as 25 classes e cita na ajuda as que o art. 5º lista. A lista não está na configuração.
 
+## Eventos: 13º
+
+O 13º é pago junto da folha, mas fora dela: tem linhas, bases, descontos e Imposto de Renda próprios. Incluir o evento não muda bruto, bases, descontos nem imposto do mês. O líquido e os totais do holerite somam o mês e os eventos.
+
+Base: LC 644/1989, arts. 1º a 3º; Decreto 70.310/2025; Portaria TJSP 10.809/2026, art. 10; LC 1.012/2007, art. 10; Decreto-Lei 257/1970, art. 20.
+
+- **Antecipação:** `thirteenth.advance_percent` das parcelas permanentes do mês anterior, sem desconto. Sem tabela do mês anterior, vale a do mês da folha, com aviso.
+- **Acerto:** sai em dezembro ou no mês da saída. A conta não supõe ano inteiro: a pessoa responde. Quem não trabalhou o ano todo informa ingresso, saída ou afastamentos sem vencimentos.
+- **Avos:** cada mês com `min_days_per_month` dias ou mais de serviço vale 1/12.
+- **Mês de referência:** o último trabalhado no ano. É o da saída ou o anterior ao afastamento.
+- **Parcelas permanentes:** entram as que têm incidência `yes` no 13º. As `option_off`, como o abono, aparecem desmarcadas em “Personalizar”.
+- **Parcelas variáveis (`average`):** insalubridade, representação e substituição entram pela média do ano, dividida por 12. No ano completo, vale o maior entre a média e o valor do mês de referência (art. 1º, § 3º). No incompleto, só a média (art. 2º).
+- **Substituição:** a pessoa informa o total recebido no ano. A lei manda atualizar para os valores de dezembro; a conta não atualiza e avisa. Do mês de referência entram só os dias dele.
+- **Arredondamento:** a soma em doze avos fecha em centavos uma vez, no fim.
+- **Descontos:** SPPREV ou INSS, SP-PREVCOM, IAMSPE e IRRF incidem sobre o 13º inteiro, no acerto, com as tabelas do mês da folha.
+- **Antecipação já recebida:** resposta obrigatória, com 0 permitido. É abatida uma vez, como desconto, sem reduzir base nem imposto. O que passa do 13º vira aviso, não valor negativo.
+- **SP-PREVCOM (T-21):** a Lei 14.653/2011, art. 29, não diz se incide sobre o 13º. O padrão é incidir, com aviso e opção de retirar.
+- **Bruto do demonstrativo:** prevalece sobre a composição. As bases seguem a proporção das parcelas marcadas.
+- **Falta de regra:** parcela sem incidência definida ou rubrica do evento sem cadastro gera erro, nunca zero.
+
 ## Descontos
 
 Cada base é somada em separado, pela incidência de cada parcela. `yes` entra, `no` não entra e `option_off` entra só com a opção, que vale apenas para a SPPREV. Qualquer outra incidência em uma base do mês gera erro.
@@ -193,8 +213,11 @@ O mês só abre com SPPREV, INSS, IRRF e teto constitucional cadastrados. `missi
 | `StateCivil*.tsx` | Etapas, cartões e memória |
 | `stateCivilPayslip.ts` | Linhas do holerite, memória em texto e cabeçalho |
 | `stateCivilSnapshot.ts` | Holerite reaberto e avisos de valor salvo ou recalculado |
+| `stateCivilEvents.ts` | Peças comuns dos eventos: incidência, bases, descontos próprios, líquido e avisos |
+| `stateCivilThirteenth.ts` | 13º: antecipação, avos, médias, acerto e abatimento |
+| `stateCivilEventText.ts` | Conta dos eventos em texto, para tela, PDF e Excel |
 | `statePayrollAuditRows.ts` | Memória da folha estadual, civil ou militar, para PDF e Excel |
 
 ## Testes
 
-`npm run test:tjsp`. O teste `tests/stateCivilCalculator.test.tsx` percorre as etapas da tela, e o `tests/stateCivilHolerite.test.ts` confere salvar, reabrir, PDF, Excel e troca de órgão. O teste `tests/tjspFolhaBasica.test.ts` recompõe pelo motor os 702 totais do Anexo 03a e os 50 do Anexo 03b, parcela por parcela. O teste `tests/tjspDescontos.test.ts` confere os nove líquidos “sem auxílios” do plano (seção 10.1), as bordas de SPPREV, INSS e IRRF, o IAMSPE por idade e a independência das bases. O teste `tests/tjspAdicionais.test.ts` confere o tutorial da SGP por natureza, os líquidos com AQ, o Oficial 7R, os aniversários de 5 e 20 anos, as gratificações e a troca de padrão só pela configuração. O teste `tests/tjspComissao.test.ts` confere os dois líquidos de comissionado do plano, as 25 classes nos dois níveis, a base ampliada e a opção pelo cargo efetivo. Os testes `tests/tjspSubstituicao.test.ts` e `tests/stateCivilSubstitution.test.tsx` conferem a substituição no motor e na tela.
+`npm run test:tjsp`. O teste `tests/stateCivilCalculator.test.tsx` percorre as etapas da tela, e o `tests/stateCivilHolerite.test.ts` confere salvar, reabrir, PDF, Excel e troca de órgão. O teste `tests/tjspFolhaBasica.test.ts` recompõe pelo motor os 702 totais do Anexo 03a e os 50 do Anexo 03b, parcela por parcela. O teste `tests/tjspDescontos.test.ts` confere os nove líquidos “sem auxílios” do plano (seção 10.1), as bordas de SPPREV, INSS e IRRF, o IAMSPE por idade e a independência das bases. O teste `tests/tjspAdicionais.test.ts` confere o tutorial da SGP por natureza, os líquidos com AQ, o Oficial 7R, os aniversários de 5 e 20 anos, as gratificações e a troca de padrão só pela configuração. O teste `tests/tjspComissao.test.ts` confere os dois líquidos de comissionado do plano, as 25 classes nos dois níveis, a base ampliada e a opção pelo cargo efetivo. O teste `tests/tjspEventos.test.ts` confere os eventos no motor, e o `tests/stateCivilEvents.test.tsx`, na tela. Os testes `tests/tjspSubstituicao.test.ts` e `tests/stateCivilSubstitution.test.tsx` conferem a substituição no motor e na tela.

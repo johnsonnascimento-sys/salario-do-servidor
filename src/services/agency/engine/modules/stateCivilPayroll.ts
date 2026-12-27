@@ -8,6 +8,7 @@ import type { IAgencyCalculationParams } from '../types';
 import { calculateStateCivilDiscounts } from './stateCivilDiscounts';
 import { calculateStateCivilEarnings } from './stateCivilEarnings';
 import { collectStateCivilPendencies } from './stateCivilPendencies';
+import { calculateStateCivilThirteenth } from './stateCivilThirteenth';
 
 /** Entradas que esta folha ainda não calcula: recusadas em vez de ignoradas. */
 function assertSupported(params: IAgencyCalculationParams, input: StateCivilPayrollInput) {
@@ -28,7 +29,7 @@ function requireCompetence(rules: StateCivilPayrollRules, competence: string) {
     }
 }
 
-/** Folha mensal de servidor civil estadual: parcelas da tabela, gratificações, adicionais, previdência, IAMSPE, IRRF e pendências. */
+/** Folha mensal de servidor civil estadual, com pendências, e os eventos pagos junto com ela. */
 export function calculateStateCivilPayroll(params: IAgencyCalculationParams): ICalculationResult {
     const config = params.agencyConfig;
     const { rules, positions } = config?.stateCivilPayroll ?? {};
@@ -51,10 +52,18 @@ export function calculateStateCivilPayroll(params: IAgencyCalculationParams): IC
         ...(input.health?.contributes ? ['iamspe' as const] : []),
         'irrf',
     ];
+    // Os eventos leem as parcelas do mês, mas não entram no bruto, nas bases nem nos descontos dele.
+    const context = { params, config, rules, positions, input, competence, parcels };
+    const thirteenth = calculateStateCivilThirteenth(context);
+    const events = [thirteenth].filter(item => item !== undefined);
     const pendencies = [
         ...earnings.notices,
-        ...collectStateCivilPendencies(rules, parcels, netBases, [...earnings.pendencies, ...discountPendencies], earnings.addonBases),
+        ...events.flatMap(item => item.notices),
+        ...collectStateCivilPendencies(rules, parcels, netBases,
+            [...earnings.pendencies, ...discountPendencies, ...events.flatMap(item => item.pendencies)], earnings.addonBases),
     ];
+    const allGrossCents = sumClosedCents([grossCents, ...events.map(item => item.grossCents)]);
+    const allDiscountCents = sumClosedCents([totalCents, ...events.map(item => item.discountCents)]);
     const amountOf = (id: StateCivilDiscountId) => detail.discounts.find(item => item.id === id)?.amount ?? 0;
 
     const memory: StateCivilPayrollMemory = {
@@ -70,15 +79,16 @@ export function calculateStateCivilPayroll(params: IAgencyCalculationParams): IC
         ...(earnings.serviceTime && { serviceTime: earnings.serviceTime }),
         gross,
         ...detail,
+        ...(events.length > 0 && { events: events.map(item => item.event) }),
         pendencies,
         definitive: !pendencies.some(item => item.affectsNet),
     };
     return {
-        netSalary: centsToCurrency(grossCents - totalCents),
-        totalGross: gross,
-        totalDeductions: centsToCurrency(totalCents),
+        netSalary: centsToCurrency(allGrossCents - allDiscountCents),
+        totalGross: centsToCurrency(allGrossCents),
+        totalDeductions: centsToCurrency(allDiscountCents),
         totalBenefits: 0,
-        incomeTaxMemory: { mensal: incomeTaxMemory },
+        incomeTaxMemory: { mensal: incomeTaxMemory, ...(thirteenth?.incomeTaxMemory && { thirteenth: thirteenth.incomeTaxMemory }) },
         breakdown: {
             vencimento: parcels.find(parcel => parcel.id === 'padrao')?.amount ?? 0,
             base: gross,

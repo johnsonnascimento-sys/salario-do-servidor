@@ -1,12 +1,27 @@
 import { mapEffectiveConfigToCourtConfig } from '../../src/services/config/mapEffectiveConfig';
 import { militaryEffectiveConfig } from './militaryConfig';
 
+/** Acréscimos posteriores às regras, na ordem das migrações. Como no banco, o que já está cadastrado prevalece. */
+const RULE_PATCHES = ['20261228100000_tjsp_thirteenth_rules'];
+
+function applyRulePatch(rules: any, patch: any) {
+    for (const [key, value] of Object.entries<any>(patch)) {
+        rules[key] = Array.isArray(value)
+            ? [...rules[key], ...value.filter(item => !rules[key].some((current: any) => current.id === item.id))]
+            : { ...value, ...rules[key] };
+    }
+}
+
 /** Configuração efetiva do TJSP montada a partir das migrações, sem banco. */
 export function stateCivilEffectiveConfig(read: (path: string) => string) {
     const migration = ['20261227100000_register_tjsp_power_and_org', '20261227102000_tjsp_state_civil_payroll_rules']
         .map(name => read(`supabase/migrations/${name}.sql`)).join('\n');
     const power: Record<string, any> = Object.fromEntries([...migration.matchAll(/\('(\w+)', \$json\$([\s\S]*?)\$json\$::jsonb\)/g)]
         .map(([, key, json]) => [key, JSON.parse(json)]));
+    for (const name of RULE_PATCHES) {
+        const [, patch] = read(`supabase/migrations/${name}.sql`).match(/\$tjsp_patch\$([\s\S]*?)\$tjsp_patch\$/)!;
+        applyRulePatch(power.state_civil_payroll_rules, JSON.parse(patch));
+    }
     return { ...power, org_slug: 'tjsp', org_name: 'Tribunal de Justiça do Estado de São Paulo', power_name: 'JUDICIARIO_SP' };
 }
 

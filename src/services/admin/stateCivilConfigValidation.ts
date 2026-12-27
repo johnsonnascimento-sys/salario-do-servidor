@@ -127,6 +127,13 @@ function validateRules(value: JsonObject) {
   for (const version of (value.substitution as JsonObject).versions as JsonObject[]) {
     ensure(Number(version.month_day_divisor) > 0, 'substitution: o divisor deve ser maior que zero.');
   }
+  for (const version of (value.thirteenth as JsonObject).versions as JsonObject[]) {
+    ensure(Number(version.advance_percent) > 0 && Number(version.advance_percent) <= 100 && Number(version.min_days_per_month) > 0,
+      'thirteenth: informe o percentual da antecipação e o mínimo de dias por mês.');
+  }
+  const complementary = (value.thirteenth as JsonObject).complementary_pension;
+  ensure(complementary === undefined || (isObject(complementary) && typeof complementary.default === 'boolean' && isText(complementary.pending_id)),
+    'thirteenth.complementary_pension: informe o padrão e a pendência.');
   for (const version of (value.pension as JsonObject).versions as JsonObject[]) {
     ensure(isList(version.brackets), 'pension: informe as faixas.');
     let previous = 0;

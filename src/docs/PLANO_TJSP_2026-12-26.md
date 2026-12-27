@@ -773,7 +773,8 @@ Leia AGENTS.md, PROJECT_RULES.md, src/docs/PLANO_TJSP_2026-12-26.md e src/docs/t
 | 6a | Concluída | #161 | AQ, quinquênios, sexta-parte, décimos, gratificações e insalubridade. O AQ sobre gratificação sem regra é pergunta à pessoa, não suposição |
 | 6b | Concluída | #162 | Efetivo em cargo em comissão: 25 classes, dois níveis, diferença, opção e base ampliada. O INSS de quem está só em comissão já vinha da 4b |
 | 6c | Concluída | #163 | Substituição: diferença por dia, vários cargos, períodos e meses. O Regulamento não traz o divisor (A-8) |
-| 7a, 7b, 7c | Não iniciada | | |
+| 7a | Em revisão | | 13º: antecipação, avos, médias e acerto, com bases e imposto próprios. Nova pendência T-21 (SP-PREVCOM sobre o 13º). Migration `20261228100000` ainda **não aplicada** em produção |
+| 7b, 7c | Não iniciada | | |
 | 8a, 8b | Não iniciada | | |
 | 9 | Não iniciada | | |
 | 10a, 10b | Não iniciada | | |

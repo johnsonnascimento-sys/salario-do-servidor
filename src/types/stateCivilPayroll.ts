@@ -1,5 +1,6 @@
 /** Folha de servidor civil estadual: `power_config.state_civil_positions` e `state_civil_payroll_rules`. */
 import type { CalendarDaySelection } from './rubrics';
+import type { StateCivilEventMemory, StateCivilThirteenthInput } from './stateCivilEvents';
 
 /** Versão declarativa (AAAA-MM-DD) com fonte; `valid_to` nulo indica regra em vigor. */
 export type StateCivilVersion<T = object> = { valid_from: string; valid_to: string | null; source: string } & T;
@@ -92,7 +93,10 @@ export interface StateCivilPayrollRules {
         health: StateCivilVersioned<{ age_bands: { max_age: number | null; amount: number }[] }>;
         childcare: StateCivilVersioned<{ amount: number; disability_amount: number }>;
     };
-    thirteenth: StateCivilVersioned<{ advance_percent: number; min_days_per_month: number }>;
+    /** `complementary_pension`: a SP-PREVCOM incide sobre o 13º. Ausente em cadastro anterior ao evento. */
+    thirteenth: StateCivilVersioned<{ advance_percent: number; min_days_per_month: number }> & {
+        complementary_pension?: StateCivilDefault<boolean>;
+    };
     vacation: StateCivilVersioned<{ third_divisor: number; max_periods: number; min_period_days: number }>;
     substitution: StateCivilVersioned<{ month_day_divisor: number }>;
     permanence_allowance: StateCivilVersioned<{ restricted_position_ids: string[] }>;
@@ -201,6 +205,7 @@ export interface StateCivilPayrollInput {
     /** Décimos já incorporados, em reais por mês. */
     incorporatedAmount?: number;
     substitutions?: StateCivilSubstitutionInput[];
+    thirteenth?: StateCivilThirteenthInput;
 }
 
 export interface StateCivilPensionInput {
@@ -246,6 +251,8 @@ export interface StateCivilInputs {
     hazardPay?: StateCivilHazardInput;
     incorporatedAmount?: number | null;
     substitutions?: StateCivilSubstitutionInput[];
+    /** Ausente quando o 13º não entra nesta folha. */
+    thirteenth?: StateCivilThirteenthInput;
 }
 
 /** Parcela do mês com a natureza e as bases em que entra, copiadas da configuração. */
@@ -282,7 +289,8 @@ export interface StateCivilPendency {
 }
 
 export type StateCivilDiscountId =
-    | 'spprev' | 'inss' | 'previdencia_complementar' | 'iamspe' | 'iamspe_beneficiarios' | 'iamspe_agregados' | 'irrf';
+    | 'spprev' | 'inss' | 'previdencia_complementar' | 'iamspe' | 'iamspe_beneficiarios' | 'iamspe_agregados' | 'irrf'
+    | 'antecipacao_13';
 
 /** Desconto do mês com a base usada e a conta. */
 export interface StateCivilDiscount {
@@ -309,6 +317,8 @@ export interface StateCivilPayrollMemory {
     discounts: StateCivilDiscount[];
     /** Deduções legais, na ordem em que foram somadas, e a que valeu no IRRF. */
     incomeTaxDeductions: { previdencia: number; previdenciaComplementar: number; dependentes: number; metodo: 'legal' | 'simplificado' };
+    /** Eventos pagos nesta folha, fora do bruto, das bases e dos descontos do mês. */
+    events?: StateCivilEventMemory[];
     pendencies: StateCivilPendency[];
     qualification?: {
         title: StateCivilTitle;

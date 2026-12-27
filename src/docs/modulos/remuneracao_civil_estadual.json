@@ -13,6 +13,8 @@
       "src/components/Calculator/StateCivilServiceTimeSection.tsx",
       "src/components/Calculator/StateCivilGratificationsSection.tsx",
       "src/components/Calculator/StateCivilSubstitutionSection.tsx",
+      "src/components/Calculator/StateCivilThirteenthSection.tsx",
+      "src/components/Calculator/StateCivilEventResult.tsx",
       "src/components/Calculator/StateCivilPensionSection.tsx",
       "src/components/Calculator/StateCivilCard.tsx",
       "src/components/Calculator/StateCivilMemorySection.tsx",
@@ -29,6 +31,8 @@
       "src/services/agency/engine/modules/stateCivilCommission.ts",
       "src/services/agency/engine/modules/stateCivilGratifications.ts",
       "src/services/agency/engine/modules/stateCivilSubstitution.ts",
+      "src/services/agency/engine/modules/stateCivilEvents.ts",
+      "src/services/agency/engine/modules/stateCivilThirteenth.ts",
       "src/services/agency/engine/modules/stateCivilQualification.ts",
       "src/services/agency/engine/modules/stateCivilServiceTime.ts",
       "src/services/agency/engine/modules/stateCivilParcels.ts",
@@ -38,6 +42,8 @@
       "src/services/agency/engine/modules/stateCivilHealthContribution.ts",
       "src/services/agency/engine/modules/stateIncomeTax.ts",
       "src/services/agency/engine/modules/stateRounding.ts",
+      "src/services/agency/engine/modules/stateThirteenthTwelfths.ts",
+      "src/services/agency/engine/modules/stateExtraComposition.ts",
       "src/services/agency/engine/modules/stateServiceTime.ts",
       "src/services/agency/engine/modules/stateRuleVersions.ts"
     ],
@@ -52,11 +58,13 @@
       "src/services/config/mapEffectiveConfig.ts",
       "src/services/admin/stateCivilConfigValidation.ts",
       "supabase/migrations/20261227100000_register_tjsp_power_and_org.sql",
-      "supabase/migrations/20261227102000_tjsp_state_civil_payroll_rules.sql"
+      "supabase/migrations/20261227102000_tjsp_state_civil_payroll_rules.sql",
+      "supabase/migrations/20261228100000_tjsp_thirteenth_rules.sql"
     ]
   },
   "state": [
     "src/types/stateCivilPayroll.ts",
+    "src/types/stateCivilEvents.ts",
     "src/types/calculatorState.ts",
     "src/services/agency/engine/types.ts",
     "src/services/agency/adapters/stateCivilStateToParams.ts",
@@ -72,6 +80,7 @@
   "result": [
     "src/services/agency/engine/modules/stateCivilPayroll.ts",
     "src/utils/stateCivilPayslip.ts",
+    "src/utils/stateCivilEventText.ts",
     "src/utils/calculatorResultRows.ts",
     "src/utils/mapCalculationResult.ts",
     "src/components/Calculator/StateCivilMemorySection.tsx",
@@ -86,10 +95,12 @@
     "tests/tjspAdicionais.test.ts",
     "tests/tjspComissao.test.ts",
     "tests/tjspSubstituicao.test.ts",
+    "tests/tjspEventos.test.ts",
     "scripts/test-tjsp-folha-basica.mjs",
     "scripts/test-tjsp-config.mjs",
     "tests/stateCivilCalculator.test.tsx",
     "tests/stateCivilSubstitution.test.tsx",
+    "tests/stateCivilEvents.test.tsx",
     "scripts/test-state-civil-calculator.mjs",
     "tests/stateCivilHolerite.test.ts",
     "scripts/test-state-civil-holerite.mjs"
