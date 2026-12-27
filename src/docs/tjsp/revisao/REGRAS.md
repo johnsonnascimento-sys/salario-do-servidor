@@ -742,3 +742,168 @@ O 13º é uma segunda conta, com base, contribuições e imposto próprios.
 | Antecipação de diligências | Trunca | Comunicado CG 960/2026 |
 
 Para todas as outras: L-16.
+
+## 13. O que a norma não responde
+
+Cada lacuna traz as leituras possíveis. Nenhuma foi escolhida. “Efeito” diz onde a dúvida muda o resultado.
+
+### L-01 Base do AQ
+
+- **Textos em conflito:** LC 1.111, art. 37-B (“vencimentos brutos equivalentes à base de contribuição previdenciária do cargo em que o servidor estiver em exercício”); IRDR 40 (“vencimento (padrão ou salário-base), incluindo-se os décimos constitucionais incorporados, do cargo exercido”); TUT (salário base **e GJ**, permanentes e não incorporadas).
+- **(a) Prática da folha (TUT):** padrão + décimos + diferença de comissão + GJ.
+- **(b) IRDR 40:** só padrão do cargo exercido + décimos incorporados.
+- **(c) Letra da lei:** a base de contribuição da SPPREV, isto é, todas as permanentes, com RETEJ e as demais.
+- **Também sem resposta:**
+  - se o padrão é o do **grau atual** ou o inicial da carreira. Os exemplos do TUT usam “salário base” sem tratar de grau;
+  - se RETEJ, GDAC, Pesquisador, Estenotipista, representação e adicional da tabela entram na leitura (a). O TUT só mostra salário base e GJ;
+  - se o IRDR restringe o que a folha paga ou só garante os décimos a quem litigou.
+- **Efeito:** AQ, ATS, 6P e todos os descontos. É a lacuna de maior valor.
+
+### L-02 Natureza do adicional da tabela (R-05)
+
+- A norma lida não dá nome, fundamento nem percentual. A RES 1.014 não o menciona.
+- Não se sabe se ele entra em AQ, ATS, 6P, 13º e SPPREV, nem se é representação, parcela por local de trabalho ou parcela própria do cargo.
+- **(a)** Tratar como permanente, com reflexos. **(b)** Tratar como não incorporada, sem reflexos.
+- **Indícios, não prova:** aparece em quase todo cargo de gabinete e de comissão, onde o REG, art. 137, admite representação; mas também em cargos sem lotação de gabinete (Advogado, Contador, Técnicos, Agente de Segurança, Executivo Público, Estatístico).
+- **Efeito:** 24 das 39 tabelas de efetivos (com as quatro da saúde) e 22 das 25 classes de comissão.
+
+### L-03 AQ em ATS, sexta-parte e SPPREV
+
+- A lei proíbe incorporação e incidência de vantagem (art. 37-A, §4º). O COM 94 inclui o AQ no ATS e na 6P. O TUT chama de “permanente” o AQ sobre verbas permanentes, e com isso ele entra na SPPREV restrita.
+- **(a)** Prática: entra em ATS, 6P e SPPREV. **(b)** Lei literal: não entra em nenhum. A base “equivalente à contribuição” (art. 37-B) não ajuda, porque trata da base do AQ, não do AQ na base.
+- Também não está escrito o que recebe quem tem ação com “efeito cascata”.
+
+### L-04 Escolaridade do AQ
+
+- **Oficial de Justiça** que já estava no cargo: a exigência de nível superior não se aplica a ele (LC 1.273, disposição transitória). Se a graduação gera AQ, a norma não diz; o texto do art. 37-A leva a crer que sim, porque seu ingresso exigia nível médio.
+- **Sem linha no Anexo VII:** Advogado, Estatístico, Auxiliar de Administração Pública, Assistente Judiciário, Auxiliar Judiciário Chefe, Encarregado e Encarregado Técnico.
+- **Efetivo de nível médio em comissão de nível superior:** o §1º fala em “cargo efetivo ou em comissão”. Pela letra, perde o AQ de graduação enquanto estiver na comissão. O COM 94 e o TUT não tratam do caso.
+
+### L-05 Representação
+
+- Falta ato com a tabela de percentuais por função, a data de cada reajuste e a base. Os valores de R$ 680,65 e de 100% de `P` são os únicos localizados.
+- Não se sabe se R$ 680,65 segue em 2026 nem se quem recebe GJ de “gabinete” recebe também essa gratificação.
+- Trate como **valor informado**.
+
+### L-06 Valor atual da insalubridade
+
+- O último valor em lei é de 2012. Os reajustes até 2021 saíram em atos que não consegui abrir.
+- O grau médio (392,81) tem prova indireta no A03a. Máximo (785,67) e mínimo (196,38) vêm só do plano.
+
+### L-07 Divisores por dia e por hora
+
+- Sem divisor escrito: substituição de menos de um mês, licença-prêmio e férias em dinheiro, terço proporcional, falta e mês incompleto, hora extra.
+- **(a)** 30 dias fixos. **(b)** Dias do mês civil. Para hora extra, os divisores 240, 180 e 120 são da LC 506 e só valem, no texto, para o trabalho noturno.
+- As férias “de 30 dias” sustentam o divisor 30 no terço, mas isso é inferência.
+
+### L-08 Efetivo em comissão e substituto: GJ, nível e adicional
+
+- **GJ:** a soma deve ser a do cargo em comissão, mas o TUT não mostra se 004.900 é a **diferença** entre as duas GJ ou o valor cheio. **(a)** 004.800 = GJ do efetivo; 004.900 = GJ da comissão − GJ do efetivo. **(b)** Outra divisão. O total bruto não muda em (a); muda a base restrita da SPPREV.
+- **GJ de gabinete** do cargo efetivo: se é permanente ou parcela por local de trabalho.
+- **Opção pelo vencimento do efetivo:** se quem opta recebe a GJ do efetivo ou a da comissão. A coluna “opção pelo cargo efetivo” do A03b está zerada.
+- **GJ incorporada em décimos:** o REG, art. 142, remete à LC 406/1985, não lida.
+- **Substituto:** nível da referência (o do substituído ou o que o substituto teria) e se o adicional da tabela é “inerente ao cargo”.
+- **RETEJ** do Oficial de Justiça que ocupa comissão: se continua sendo pago.
+
+### L-09 Bases do 13º, do terço e das verbas em dinheiro
+
+- **AQ, RETEJ e GJ no 13º:** a LC 644, §1º, lista “gratificações incorporadas” e “outras vantagens incorporadas”. RETEJ e GJ cabem aí; o AQ, que por lei não se incorpora, é duvidoso.
+- **Diferença de comissão no 13º:** o §2º, item 11, trata como variável a diferença por cargo vago ou substituição. Não menciona a nomeação em comissão.
+- **Abono de permanência no 13º, no terço e na licença-prêmio:** o PUIL 033 manda incluir. Não achei ato que estenda isso a toda a folha.
+- **Terço:** se inclui verbas não incorporadas. O EST, art. 176, §4º, assegura todas as vantagens nas férias, o que aponta para a remuneração inteira.
+- **SPPREV e INSS sobre o terço:** nenhuma das normas lidas exclui o terço por nome. LC 1.012, art. 8º, §1º, exclui as “demais vantagens não incorporáveis”, onde ele pode caber. **(a)** Não incide. **(b)** Incide.
+- **SPPREV sobre o 13º:** está certo que incide; não está dito se o abono acompanha a contribuição do 13º.
+
+### L-10 SP-PREVCOM
+
+- Percentuais mínimo e máximo do participante, base com ou sem verbas não incorporadas e contribuição sobre o 13º: dependem do regulamento do plano, não lido.
+
+### L-11 IAMSPE sobre verbas não listadas
+
+- A lei manda contar “todas as parcelas a qualquer título” e só exclui as da lista. Pela letra, entrariam auxílio-saúde, auxílio-creche, abono de permanência, licença-prêmio e férias em dinheiro.
+- **(a)** Letra da lei: incide. **(b)** Não incide sobre verbas indenizatórias.
+- Diligências ficam fora da folha.
+- Também não achei como se conta a mudança de faixa no mês em que a pessoa faz 59 anos.
+
+### L-12 Imposto de renda sobre verbas específicas
+
+- **Auxílios em dinheiro:** a isenção escrita é para alimentação e transporte “fornecidos gratuitamente”. As regras do Decreto 9.580/2018, art. 35, para auxílio em dinheiro falam em servidor **federal**. Saúde e creche não aparecem.
+- **Licença-prêmio e férias em dinheiro:** o art. 36, III, tributa “licença especial ou licença-prêmio”, sem separar a indenizada. Há jurisprudência sobre o tema, não lida nesta subfase.
+- **Terço:** se é tributado em separado (R-25) ou somado ao mês.
+- **(a)** Isento ou separado. **(b)** Tributado ou somado.
+
+### L-13 Abono de permanência em cargos em extinção
+
+- A LC 1.354, art. 28, §6º, item 1, diz que o abono é indevido em cargo em extinção na vacância. A compilação registra, riscada, uma nota de suspensão desse item por medida cautelar (ADI 2302728-33.2025.8.26.0000). Não verifiquei a situação atual da ação.
+- A portaria de 2026 mantém 100% e só veda três cargos. Um deles, Agente Administrativo, não está na lista de extintos que li.
+- Dúvida para: Auxiliar de Administração Pública, Executivo Público, Auxiliar de Saúde, Enfermeiro e Médico.
+- Se há direito adquirido de quem já recebia o abono antes de outubro/2021.
+
+### L-14 Média das variáveis no 13º
+
+- “1/12 da média quantitativa” é texto obscuro.
+- **(a)** Soma das quantidades do ano (meses, dias, horas ou cotas) ÷ 12 × valor unitário de dezembro. **(b)** Média já dividida por 12 e de novo por 12, na letra. A leitura (b) torna quase nula a parcela e esvazia o §3º.
+- Na antecipação: se a base do mês anterior inclui as variáveis e se quem entrou no ano recebe 50% proporcional.
+
+### L-15 Pensão
+
+- Base (bruto, líquido, com ou sem 13º, terço e auxílios), piso e teto vêm do título judicial. Nada na norma do TJSP.
+- Margem para consignações: o EST, art. 116, remete a regulamento, não lido.
+
+### L-16 Arredondamento
+
+- Sem regra escrita para: AQ, ATS, 6P, SPPREV, INSS, IAMSPE, IRRF, SP-PREVCOM, terço, 13º, GDAC, cota de 95% das diligências e teto.
+- Também não está dito se a SPPREV arredonda por faixa ou só no fim.
+- **Sugestão para o recálculo:** guardar o valor exato, comparar com tolerância de 1 centavo por rubrica e anotar quando a diferença vier só disso.
+
+### L-17 Mês com duas regras
+
+- Maio de 2026: AQ antigo até dia 5 e novo desde o dia 6. Se o divisor é 31 ou 30 (L-07).
+- Vale o mesmo para admissão, progressão de grau e mudança de cargo no meio do mês.
+
+### L-18 Auxílios e diárias
+
+- **Auxílio-saúde:** a Portaria 10.855/2026 revogou o cálculo por percentual e não cita o acréscimo de 50% por doença grave ou deficiência (Portarias 10.258/2023 e 10.430/2024). **(a)** Acréscimo mantido sobre o valor novo. **(b)** Acréscimo extinto.
+- **Auxílio-saúde antes de 07/2026:** o COM 94 dá R$ 624,00 de referência em 01/2025; o anexo da SGP dá R$ 718,00 como “valor atual” no fim de 2025, com a mesma portaria. Falta a data da mudança.
+- **Creche:** idade limite, comprovação de gasto e acumulação com o auxílio a filho com deficiência.
+- **Diárias:** valor vigente e quem pode receber.
+
+### L-19 Diligências
+
+- Cota gratuita remota para menos de 10 mandados ou para a sobra do lote.
+- Cotas e antecipações de outros meses: há um comunicado por mês. Só o de outubro/2026 foi lido.
+- Data que define a UFESP: depósito (texto) ou cumprimento.
+
+### L-20 Ordem do teto
+
+- Se SPPREV, IAMSPE e IRRF incidem sobre a remuneração antes ou depois do corte.
+- Em qual limite entra o abono de permanência acima do valor da contribuição.
+- Se as cotas de diligência contam como “indenização de transporte”. A insalubridade não está na lista de exclusões, que é fechada.
+- Não calcule líquido com corte.
+
+### L-21 Tabelas de 2027
+
+- UFESP conhecida (R$ 40,07). Faltam SPPREV, INSS, IRRF, GJ e subsídio do STF. Cenários devem ficar em 2026.
+
+## 14. Orientação para a subfase 11b
+
+**Competência sugerida:** julho a dezembro de 2026, quando todas as tabelas acima valem ao mesmo tempo. Para diligências, outubro de 2026.
+
+| Assunto | O que dá para afirmar | O que sai em leituras |
+| --- | --- | --- |
+| Total da tabela, todos os cargos, graus A, G, M e R | Tudo (R-07) | |
+| ATS e 6P sem AQ, em cargo sem adicional da tabela | Tudo, menos o último centavo | |
+| ATS e 6P em cargo com adicional da tabela | | L-02 |
+| AQ | Percentuais e vedações | L-01, L-03, L-04 |
+| Comissão | Vencimento, décimos, diferença e total bruto | Divisão da GJ (L-08) |
+| Substituição no mês inteiro | Diferença de vencimento e de GJ | Nível (L-08); dias (L-07) |
+| SPPREV, INSS, IAMSPE e IRRF do mês | Conta por faixa, dada a base | Verbas duvidosas (L-02, L-03, L-11, L-12) |
+| 13º e terço | Avos, antecipação, imposto do 13º | L-09, L-14, terço no IRRF (L-12) |
+| Abono de permanência | 100% da contribuição e três cargos vedados | L-13 |
+| Licença-prêmio e férias em dinheiro | Quantidade mensal de dias | L-07, L-09, L-11, L-12 |
+| Pensão | Efeito no IRRF, dada a base | L-15 |
+| Auxílios | Valores | L-18 |
+| Diligências | Cotas pagas e outubro/2026 | L-19 |
+| Teto | Limite e excesso do mês, como informação | L-20 |
+
+**Cenário sem nenhuma lacuna de base,** útil para separar erro de conta de dúvida de norma: cargo sem adicional da tabela (Escrevente, Administrador, Oficial de Justiça, Assistente Social), sem AQ, com ATS e 6P, SPPREV na base restrita, IAMSPE e IRRF.
