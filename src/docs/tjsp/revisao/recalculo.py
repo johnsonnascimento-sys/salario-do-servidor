@@ -1217,6 +1217,46 @@ def conferir(t, oficiais):
     return feitas, falhas
 
 
+def conferir_cenarios(t, oficiais, cenarios):
+    """Cruza cada cenário com o total oficial e fecha o líquido, na combinação de partida."""
+    falhas, tabela, liquidos = [], 0, 0
+    totais = {(x["cargo"], x["lotacao"]): x for x in oficiais["cargos_efetivos"]}
+    totais_c = {(x["cargo"], x["lotacao"]): x for x in oficiais["cargos_comissao"]}
+    for cen in cenarios:
+        r = Calculo(t, cen, PARTIDA).calcular()
+        s, com = cen["servidor"], cen.get("comissao")
+        if s["vinculo"] == "aposentado":
+            continue
+        soma_desc = sum((i.valor for i in r["descontos"]), ZERO)
+        soma = sum((i.valor for b in ("rubricas", "creditos", "auxilios") for i in r[b]), ZERO)
+        if soma - soma_desc != r["totais"]["liquido"]:
+            falhas.append(f"{cen['id']}: líquido não fecha")
+        liquidos += 1
+
+        parcelas = sum((i.valor for i in r["rubricas"]
+                        if i.tipo in ("padrao", "decimos", "diferenca", "gj", "gj_comissao", "adicional", "retej")), ZERO)
+        if s["vinculo"] == "somente comissão":
+            linha = totais_c[(com["cargo"], com["lotacao"])]
+            esperado = D(linha["niveis"][str(com["nivel"])]["total_oficial"])
+        elif not com and not s.get("decimos"):
+            esperado = D(totais[(s["cargo"], s["lotacao"])]["graus"][s["grau"]]["total_oficial"])
+        elif com and not com.get("dias"):
+            ef = totais[(s["cargo"], s["lotacao"])]["graus"][s["grau"]]
+            cm = totais_c[(com["cargo"], com["lotacao"])]["niveis"][str(com["nivel"])]
+            esperado = (max(D(ef["padrao"]), D(cm["padrao"])) + max(D(ef["gj"]), D(cm["gj"]))
+                        + max(D(ef["parcela_fixa"]), D(cm["parcela_fixa"])) + D(ef["retej"]))
+        else:
+            continue
+        if parcelas != arred2(esperado):
+            falhas.append(f"{cen['id']}: parcelas de tabela {parcelas}, oficial {esperado}")
+        tabela += 1
+    feitas = [
+        {"conferencia": "Parcelas de tabela de cada cenário somam o total oficial (mês inteiro)", "itens": tabela},
+        {"conferencia": "Líquido de cada cenário fecha com créditos e descontos", "itens": liquidos},
+    ]
+    return feitas, falhas
+
+
 # ---------------------------------------------------------------------------
 # Saída
 # ---------------------------------------------------------------------------
@@ -1346,6 +1386,13 @@ def main():
     cenarios = json.loads((AQUI / "cenarios.json").read_text(encoding="utf-8"))["cenarios"]
     ids = [c["id"] for c in cenarios]
     assert len(ids) == len(set(ids)), "id de cenário repetido"
+    feitas_c, falhas = conferir_cenarios(t, oficiais, cenarios)
+    for f in feitas_c:
+        print(f"conferido ({f['itens']}): {f['conferencia']}")
+    if falhas:
+        print(f"\n{len(falhas)} conferência(s) não fecharam:", *falhas[:40], sep="\n  ")
+        return 1
+    feitas += feitas_c
     resultados = [calcular_cenario(t, c) for c in cenarios]
     saida = {
         "gerado_por": "recalculo.py, a partir de REGRAS.md e cenarios.json",
