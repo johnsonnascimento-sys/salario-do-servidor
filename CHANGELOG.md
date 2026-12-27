@@ -1,3 +1,20 @@
+## TJSP: correções da revisão independente (fase 11, entrega 11d) — 27/12/2026
+
+- **Comissão e substituição:** o salário base é comparado em separado, com piso zero, e os décimos já incorporados são abatidos dele (LC nº 1.111/2010, art. 6º; tutorial da SGP).
+- **Designação em substituição:** a diferença entra nos quinquênios e na sexta-parte, também na média do 13º (LC nº 1.111/2010, art. 7º; tutorial da SGP, códigos 011). A tela pergunta se é designação ou substituição eventual. Na eventual, a conta não muda.
+- **AQ:** Auxiliar e Oficial de Gabinete Judiciário exigem ensino médio (LC nº 1.111/2010, Anexo VII, Subanexo 2). O Oficial de Justiça que entrou antes da exigência de curso superior pode informar graduação, com aviso (LC nº 1.273/2015, arts. 1º e 4º). A substituição segue o grau inicial, como a nomeação.
+- **SPPREV:** GDAC, Pesquisador, Estenotipista e insalubridade só entram por opção (LC nº 1.012/2007, art. 8º, §§ 1º e 2º; Comunicado SGP nº 87/2025, item 7).
+- **Representação:** campo para a parte incorporada e para o valor do contracheque.
+- **Avisos novos, sem mudar a conta:** abono sobre a SPPREV do 13º, com opção de incluir (LC nº 1.354/2020, art. 28; Portaria TJSP nº 10.703/2025, art. 1º); antecipação do 13º com diferença de comissão ou de quem entrou no ano (Decreto nº 70.310/2025, art. 1º, I; LC nº 644/1989, art. 2º); GJ menor e RETEJ na comissão (LC nº 1.111/2010, art. 37, § 3º); abono em cargo em extinção (LC nº 1.354/2020, art. 28, § 6º, item 1; Lei nº 18.373/2025); mandados fora das diligências.
+- **SP-PREVCOM:** a tela diz que a opção pelas parcelas não incorporáveis vale também para ela (Lei nº 14.653/2011, art. 29, § 2º, item 2).
+- **Líquido:** mudou em 26 casos da revisão. Antes e depois em `src/docs/tjsp/revisao/DIVERGENCIAS.md`, seção 10.
+- **Cenário de referência do TJSP:** Escrevente em Assistente Judiciário passa de 8.817,52 para 8.832,30.
+- **Pendências:** T-23 a T-31, novas.
+- **Competências:** 07 a 12/2026.
+- **Migration:** `20261229100000_tjsp_revisao_corrections.sql`, **ainda não aplicada em produção**. Troca só o valor antigo e cadastra a ficha da Lei nº 18.373/2025, A conferir.
+- **Não muda:** nenhum resultado da PMESP nem dos outros órgãos. O órgão continua **Em breve**, e o abate-teto, desligado.
+- **Testes:** `tests/tjspRevisao.test.ts` e `tests/tjspRevisaoTela.test.tsx`, em `npm run test:tjsp`.
+
 ## TJSP: guia, tabela e textos de ajuda (fase 10, entrega 10b) — 27/12/2026
 
 - **Guia:** `/guias/remuneracao-servidor-tjsp`, com parcelas, adicionais, descontos, auxílios, eventos e teto. Valores só nos blocos vivos.

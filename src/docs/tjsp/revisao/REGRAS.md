@@ -286,8 +286,9 @@ O total do Oficial de Justiça inclui o RETEJ: R$ 831,21 no grau A e R$ 1.102,49
 | Comissão, médio | Auxiliar de Gabinete, Oficial de Gabinete, Chefe de Seção | Sim |
 | Comissão, superior | Demais cargos do anexo | Não |
 
-- Oficial de Justiça que já ocupava o cargo quando a exigência subiu para nível superior: L-04.
-- Cargos sem linha no Anexo VII, como Advogado, Estatístico e Assistente Judiciário: L-04.
+- Oficial de Justiça que já ocupava o cargo quando a exigência subiu para nível superior: L-04. A LC 1.273/2015, art. 4º, põe a exigência em vigor três anos depois da publicação, em 18/09/2018.
+- Advogado, Estatístico e Assistente Judiciário não têm linha no Anexo VII, mas as leis que criaram os cargos exigem curso superior. A graduação não gera AQ: [LC 1.235/2014](https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2014/lei.complementar-1235-20.03.2014.html) e [Lei 14.783/2012](https://www.al.sp.gov.br/repositorio/legislacao/lei/2012/lei-14783-21.05.2012.html), art. 1º, parágrafo único; [LC 1.172/2012](https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2012/lei.complementar-1172-10.04.2012.html), art. 3º, §1º, item 1.
+- Auxiliar de Administração Pública e Auxiliar Judiciário Chefe, Encarregado e Encarregado Técnico: sem lei localizada (L-04).
 
 **Base.** A lei manda usar “os vencimentos brutos equivalentes à base de contribuição previdenciária do cargo em que o servidor estiver em exercício” (art. 37-B). As fontes divergem sobre o que isso inclui; ver L-01, com as leituras (a), (b) e (c).
 
@@ -429,6 +430,7 @@ Caso sem diferença, pelas escalas: Escrevente grau A (1.968,34) em Assistente J
 - **Cargos que admitem:** Secretário, Diretor, Coordenador, Supervisor, Chefe de Seção Técnica, Chefe de Seção e Assistente Jurídico (LC 1.111, art. 5º).
 - **Conta no mês inteiro:** diferença de vencimento de R-17A, mais a diferença entre as GJ dos dois cargos.
 - **Substituição de um dia** é admitida (REG, art. 54). O divisor não está escrito: L-07.
+- **Dois casos (TUT):** os adicionais incluem os “códigos de diferença de cargo em comissão (iniciados por 011)”, entre eles o 011.002, “DESIGNACAO EM SUBSTITUICAO”. O tutorial avisa para “não confundir com a substituição eventual” e não trata dela. Os reflexos em ATS e 6P valem para a **designação**. Na **eventual** (LC 1.111, art. 5º), nenhuma norma lida responde: falta holerite.
 - **Afastamento do substituto:** perde a diferença no que passar de 30 dias, salvo efetivo exercício e licença para tratamento de saúde (REG, art. 50).
 - **Férias do substituto:** só recebe a diferença se já a recebia há mais de 1 ano (REG, art. 51).
 - **Nível** (1 ou 2) da referência do substituído a usar: L-08.
@@ -507,7 +509,7 @@ Endereços: [edição do DOE com a portaria](https://do-api-publication-pdf.doe.
 - **Conta:** `percentual do participante × (remuneração − 8.475,55)`, se positiva.
 - **Ato:** Lei 14.653/2011, art. 29. O patrocinador iguala a contribuição, até 7,5% dessa parcela (art. 30, redação da Lei 16.391/2017).
 - **Quem:** adesão por opção. O percentual do participante é **dado informado**; o mínimo e o máximo estão no regulamento do plano, não lido (L-10).
-- **Base:** a lei fala em “parcela da remuneração que exceder o limite”; não diz se inclui verbas não incorporadas nem o 13º (L-10).
+- **Base:** a parcela da remuneração que passa do limite. Remuneração é o vencimento com as vantagens permanentes, incorporadas ou incorporáveis. As parcelas não incorporáveis só entram “mediante opção expressa do servidor” (art. 29, §2º, item 2), sem contrapartida do patrocinador (§3º). Fora: diárias, auxílio-transporte, salário-família, salário-esposa, auxílio-alimentação e abono de permanência. A lei não cita o 13º (L-10).
 - **Desconto:** só a parte do participante sai do líquido.
 
 Lei: <https://www.al.sp.gov.br/repositorio/legislacao/lei/2011/lei-14653-22.12.2011.html>.
@@ -777,7 +779,7 @@ Cada lacuna traz as leituras possíveis. Nenhuma foi escolhida. “Efeito” diz
 ### L-04 Escolaridade do AQ
 
 - **Oficial de Justiça** que já estava no cargo: a exigência de nível superior não se aplica a ele (LC 1.273, disposição transitória). Se a graduação gera AQ, a norma não diz; o texto do art. 37-A leva a crer que sim, porque seu ingresso exigia nível médio.
-- **Sem linha no Anexo VII:** Advogado, Estatístico, Auxiliar de Administração Pública, Assistente Judiciário, Auxiliar Judiciário Chefe, Encarregado e Encarregado Técnico.
+- **Sem linha no Anexo VII e sem lei localizada:** Auxiliar de Administração Pública, Auxiliar Judiciário Chefe, Encarregado e Encarregado Técnico. Advogado, Estatístico e Assistente Judiciário saíram desta lacuna: a lei exige curso superior (R-08).
 - **Efetivo de nível médio em comissão de nível superior:** o §1º fala em “cargo efetivo ou em comissão”. Pela letra, perde o AQ de graduação enquanto estiver na comissão. O COM 94 e o TUT não tratam do caso.
 
 ### L-05 Representação
@@ -812,12 +814,14 @@ Cada lacuna traz as leituras possíveis. Nenhuma foi escolhida. “Efeito” diz
 - **Diferença de comissão no 13º:** o §2º, item 11, trata como variável a diferença por cargo vago ou substituição. Não menciona a nomeação em comissão.
 - **Abono de permanência no 13º, no terço e na licença-prêmio:** o PUIL 033 manda incluir. Não achei ato que estenda isso a toda a folha.
 - **Terço:** se inclui verbas não incorporadas. O EST, art. 176, §4º, assegura todas as vantagens nas férias, o que aponta para a remuneração inteira.
-- **SPPREV e INSS sobre o terço:** nenhuma das normas lidas exclui o terço por nome. LC 1.012, art. 8º, §1º, exclui as “demais vantagens não incorporáveis”, onde ele pode caber. **(a)** Não incide. **(b)** Incide.
+- **SPPREV sobre o terço:** nenhuma das normas lidas exclui o terço por nome. LC 1.012, art. 8º, §1º, exclui as “demais vantagens não incorporáveis”, onde ele pode caber. **(a)** Não incide. **(b)** Incide.
+- **INSS sobre o terço, resolvido:** incide para quem só tem comissão. A [Lei 8.212/1991](https://www2.camara.leg.br/legin/fed/lei/1991/lei-8212-24-julho-1991-363647-normaatualizada-pl.html), art. 28, §9º, “d”, só exclui o terço de férias indenizadas.
 - **SPPREV sobre o 13º:** está certo que incide; não está dito se o abono acompanha a contribuição do 13º.
 
 ### L-10 SP-PREVCOM
 
-- Percentuais mínimo e máximo do participante, base com ou sem verbas não incorporadas e contribuição sobre o 13º: dependem do regulamento do plano, não lido.
+- Percentuais mínimo e máximo do participante e contribuição sobre o 13º: dependem do regulamento do plano, não lido.
+- **Base, resolvida:** só vencimento e vantagens permanentes. As não incorporáveis entram por opção expressa (Lei 14.653, art. 29, §2º, item 2; R-21).
 
 ### L-11 IAMSPE sobre verbas não listadas
 
