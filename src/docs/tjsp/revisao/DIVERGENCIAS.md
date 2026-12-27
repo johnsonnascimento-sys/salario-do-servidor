@@ -322,7 +322,7 @@ Conferida em 27/12/2026, só com `SELECT`. A referência é um banco limpo monta
 | Abate-teto | `abate_teto_activation` idêntico ao do repositório: desligado |
 | Tabelas nacionais de 2026 (IRRF, dependente, INSS e teto) | Mesmos valores usados nos testes. Com os de produção, `motor.json` sai idêntico |
 
-O erro da V-08 também está em produção, porque vem da migration.
+O erro da V-08 também está em produção, porque vem da migration. A 11d a corrigiu em 27/12/2026, com a migration `20261229100000_tjsp_revisao_corrections.sql`, autorizada pelo usuário.
 
 ## 8. Perguntas
 

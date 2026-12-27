@@ -11,7 +11,7 @@
 - **Cenário de referência do TJSP:** Escrevente em Assistente Judiciário passa de 8.817,52 para 8.832,30.
 - **Pendências:** T-23 a T-31, novas.
 - **Competências:** 07 a 12/2026.
-- **Migration:** `20261229100000_tjsp_revisao_corrections.sql`, **ainda não aplicada em produção**. Troca só o valor antigo e cadastra a ficha da Lei nº 18.373/2025, A conferir.
+- **Migration:** `20261229100000_tjsp_revisao_corrections.sql`, aplicada em produção em 27/12/2026 com autorização do usuário. Troca só o valor antigo e cadastra a ficha da Lei nº 18.373/2025, A conferir.
 - **Não muda:** nenhum resultado da PMESP nem dos outros órgãos. O órgão continua **Em breve**, e o abate-teto, desligado.
 - **Testes:** `tests/tjspRevisao.test.ts` e `tests/tjspRevisaoTela.test.tsx`, em `npm run test:tjsp`.
 
