@@ -6,7 +6,7 @@
 - **Relatório:** `src/docs/tjsp/REVISAO_INDEPENDENTE.md`, com as causas, as pendências e o quadro do beta. Nenhum holerite real foi conferido.
 - **Comparação final:** 177 cenários, nenhuma diferença sem explicação.
 - **Pendência nova:** T-32, mandados a distância, plantão, acumulação e agrupamento nas diligências (Normas de Serviço, arts. 1.036, 1.037, 1.052 e 1.053). Não muda o líquido.
-- **Migration:** `20261229110000_tjsp_normative_review.sql`. Só fichas. Mantém o que foi editado no painel. **Ainda não aplicada em produção.**
+- **Migration:** `20261229110000_tjsp_normative_review.sql`. Só fichas. Mantém o que foi editado no painel. Aplicada em produção em 27/12/2026, com autorização, em cinco partes (`tjsp_normative_review_1` a `_5`).
 - **Não muda:** nenhum cálculo, de nenhum órgão. O TJSP continua **Em breve**, e o abate-teto, desligado.
 - **Testes:** `npm run test:tjsp`, com os quatro percentuais do AQ e os quatro comunicados de diligências.
 

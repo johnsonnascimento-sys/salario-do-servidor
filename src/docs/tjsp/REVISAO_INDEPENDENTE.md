@@ -8,7 +8,7 @@
 
 - **A conta segue as normas lidas.** Dos 177 cenários comparados, nenhum tem diferença sem explicação. Toda diferença que resta tem pendência com código.
 - **Nenhum holerite real foi conferido.** Até agora, nenhum foi enviado. Este é o principal critério que falta para o beta.
-- **As fichas foram conferidas na fonte oficial:** 54 atos e 102 vínculos, sendo 53 Implementados, 40 A conferir e 9 que Requerem atualização. Só dois atos não foram localizados: o Comunicado SGP 94/2024 e o Provimento CG 3/2026. A migration delas ainda **não foi aplicada em produção**.
+- **As fichas foram conferidas na fonte oficial:** 54 atos e 102 vínculos, sendo 53 Implementados, 40 A conferir e 9 que Requerem atualização. Só dois atos não foram localizados: o Comunicado SGP 94/2024 e o Provimento CG 3/2026. A migration delas foi aplicada em produção em 27/12/2026, com autorização.
 - **O TJSP continua em `coming_soon`**, com o abate-teto desligado. A 11e não mudou nenhum cálculo.
 
 ## 2. Como a revisão foi feita
@@ -97,7 +97,7 @@ O motor já estava certo nos três. Foram corrigidos na 11c (PR #179).
 
 ## 4. Fichas de normas
 
-Migration `20261229110000_tjsp_normative_review.sql`, testada em banco limpo, aplicada duas vezes e com edição feita no painel, que fica preservada. **Falta autorização para produção.** Até lá, `/admin/normas` mostra 33 atos e 39 vínculos do TJSP, todos A conferir.
+Migration `20261229110000_tjsp_normative_review.sql`, testada em banco limpo, aplicada duas vezes e com edição feita no painel, que fica preservada. Aplicada em produção em 27/12/2026, com autorização do usuário, em cinco partes seguidas por causa do tamanho. No banco limpo, as partes dão o mesmo resultado do arquivo inteiro.
 
 - **O que mudou:** os 39 vínculos antigos foram corrigidos. Os que tinham só parte pendente foram separados. 21 atos ganharam vínculo do TJSP.
 - **Lei 12.237/2006:** cadastrada, com a revogação pela LC 1.273/2015.
@@ -290,11 +290,11 @@ A tela foi conferida em ambiente local, com o órgão aberto só ali. O status n
 
 | Item | Resultado |
 | --- | --- |
-| Migrations do TJSP | As 9 anteriores estão registradas, inclusive a da 11d |
+| Migrations do TJSP | Todas registradas. A da 11e entrou em cinco partes, `tjsp_normative_review_1` a `_5` |
 | Órgão | `coming_soon` |
 | Configuração | As 10 chaves têm os mesmos valores do repositório. `salary_bases` grava 1197.2 em vez de 1197.20 |
 | Abate-teto | Desligado |
-| Fichas | 33 atos e 39 vínculos, com os mesmos vínculos do repositório antes da migration da 11e. Nenhuma edição pelo painel nos atos que são só do TJSP |
+| Fichas | 54 atos e 102 vínculos (53, 40 e 9), iguais aos do repositório. Antes da migration não havia edição pelo painel nos atos que são só do TJSP. Os vínculos dos outros órgãos não mudaram |
 
 **Instalação nova:** um banco criado só com as migrations não tem a tabela do IRRF, a dedução por dependente nem o teto constitucional. Em produção, eles existem. Sem eles, o TJSP não abre nenhum mês e diz o que falta. Não é problema do TJSP nem afeta o beta.
 
@@ -319,4 +319,4 @@ Critérios da seção 12.4 do plano.
 
 O plano prevê uma alternativa na D-09: abrir em beta sem holerite, com aviso mais forte. **Recomendo esperar o holerite.** As pendências mais comuns, como AQ e auxílio-saúde, mudam o líquido de quase todo servidor que as recebe.
 
-Antes da mudança, também é preciso aplicar a migration das fichas em produção. Ela não altera a conta, mas deixa `/admin/normas` igual ao repositório.
+As fichas já estão em produção, iguais às do repositório.
