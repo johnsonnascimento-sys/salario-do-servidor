@@ -38,7 +38,7 @@ function makeValidSheet(overrides = {}) {
 test('Lote real PJU, MPU, Legislativo, Executivo e Estadual em supabase/catalogs/ passa integralmente na validacao', () => {
   const result = validateCatalogDirectory(DEFAULT_CATALOGS_DIR);
   assert.equal(result.valid, true, `Erros inesperados: ${result.errors.join(' | ')}`);
-  assert.equal(result.total, 107);
+  assert.equal(result.total, 108);
 
   const bySlug = new Map(result.entries.map((entry) => [entry.sheet.org_slug, entry.sheet]));
 
@@ -61,7 +61,7 @@ test('Lote real PJU, MPU, Legislativo, Executivo e Estadual em supabase/catalogs
   assert.equal(legCount, 3);
   assert.equal(execCount, 30);
   assert.equal(bySlug.get('pmesp')?.branch, 'estadual');
-  assert.equal(comingSoonCount, 102);
+  assert.equal(comingSoonCount, 103);
   assert.equal(bySlug.get('pmesp')?.status, 'beta');
   assert.equal(bySlug.has('pm-sp'), false);
   const { redirects } = JSON.parse(fs.readFileSync('vercel.json', 'utf8'));
@@ -244,7 +244,7 @@ test('CLI validate-catalog e push-catalog --dry-run executam com sucesso', () =>
     [path.join(PROJECT_ROOT, 'scripts/catalog/validate-catalog.mjs')],
     { encoding: 'utf8' }
   );
-  assert.match(validateOutput, /Catalogo valido: 107 ficha\(s\)/);
+  assert.match(validateOutput, /Catalogo valido: 108 ficha\(s\)/);
 
   const dryRunOutput = execFileSync(
     process.execPath,
