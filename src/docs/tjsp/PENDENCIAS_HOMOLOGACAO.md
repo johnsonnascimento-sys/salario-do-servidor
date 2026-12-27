@@ -19,7 +19,7 @@ Os códigos `T-01` a `T-19` são os do plano. `T-20` é nova nesta entrega, `T-2
 | `T-04` | Arredondamento | GJ e parcela fixa truncadas; RETEJ e demais rubricas arredondadas | “Pode haver diferença de centavos.” | Dois ou três holerites | `cents_rounding`, por rubrica |
 | `T-05` | Padrões dos graus B a Q | **Resolvida na entrega 1a:** 702 totais do Anexo 03a recompostos | Nenhum | Cumprida: `scripts/check-tjsp-tables.mjs` | Só a transcrição |
 | `T-06` | Diárias e margem consignável | Diária por valor informado. Margem fora da primeira versão | “Informe o valor pago. O TJSP não divulgou tabela confirmada.” | Ato do TJSP | Card com cálculo |
-| `T-07` | Abate-teto | Desligado. Só prévia | “O valor passa do limite. O corte não foi aplicado.” | Homologação, classificação das verbas e leitura da transição da EC 135/2024 | `abate_teto_activation` |
+| `T-07` | Abate-teto | Desligado. Só prévia | “O valor passa do limite. O corte não foi aplicado.” | Homologação, verbas ainda pendentes (A-13) e leitura da transição da EC 135/2024 | `abate_teto_activation` e `abate_teto_rules` |
 | `T-08` | Parcela fixa e diferença de gabinete | Fixa da tabela geral como permanente. Excedente de gabinete como não incorporado, com opção na SPPREV | “Parcela sem fundamento confirmado. Fecha com a tabela oficial.” | Ato que institui a parcela e holerite de gabinete | Rótulo, natureza e base |
 | `T-09` | IAMSPE e SPPREV sobre saúde e creche | Não incidem | “O auxílio-saúde não foi incluído na base do IAMSPE. Confira o holerite.” | Qualquer holerite com auxílio-saúde | Base do IAMSPE |
 | `T-10` | Quinquênio e sexta-parte sobre o AQ | Incluir, com opção de retirar | “A folha inclui o AQ por orientação administrativa. A lei diz que nenhuma vantagem incide sobre ele.” | Comunicado 94/2024 na origem e holerite | Base dos adicionais |
@@ -52,6 +52,7 @@ Os códigos `T-01` a `T-19` são os do plano. `T-20` é nova nesta entrega, `T-2
 | A-10 | Nenhum ato lido diz como a folha mostra o INSS sobre o terço de quem está só em comissão | Nenhuma | Na 7b, a conta soma o terço à base do mês, com um só teto, e cobra a diferença no terço, com aviso. Falta demonstrativo de férias |
 | A-11 | Nenhum ato lido diz como a folha tributa a licença-prêmio e as férias em dinheiro quando o gozo não foi negado por necessidade do serviço | `T-18` | Na 7c, a verba soma com o mês e paga só a diferença do imposto, com aviso. Falta demonstrativo |
 | A-12 | O Decreto 70.310/2025 manda fazer os descontos legais no acerto do 13º, mas não cita a pensão alimentícia na antecipação | Nenhuma | Na 7c, a antecipação sai sem pensão, e a pessoa informa o que já foi descontado, com aviso. Falta demonstrativo |
+| A-13 | A Resolução CNJ 14/2006 (L21) classifica quase todas as verbas do teto. Não cita o auxílio a filho com deficiência nem as diligências, e exige que a verba indenizatória esteja prevista em lei. O art. 1º hoje fala dos servidores da União, e o parágrafo dos Tribunais de Justiça perdeu a eficácia; a ementa e o art. 5º alcançam os Estados | `T-07`, `T-17` | Na 9, as verbas citadas no art. 4º ficam fora da soma, a conferir. O abono segue pendente, pela T-17, embora o art. 4º, IV, o exclua. As não citadas ficam pendentes, com aviso. Falta ato ou resposta do TJSP |
 
 ## 3. Itens “A conferir” monitorados
 

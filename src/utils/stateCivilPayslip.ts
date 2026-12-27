@@ -1,6 +1,8 @@
+import type { StateCivilCeilingMemory } from '../types/stateCivilCeiling';
 import type { StateCivilDiscount, StateCivilParcel, StateCivilPayrollMemory, StateCivilPendency, StateCivilSubstitutionSegment, StateCivilTitle } from '../types/stateCivilPayroll';
 import type { PayslipResultRow } from '../types/user';
 import { formatCurrency } from './calculations';
+import { ceilingMemoryText } from './militaryCeilingMemory';
 import { stateCivilEventItems } from './stateCivilEventText';
 
 export const STATE_CIVIL_WORKPLACE_LABELS = { geral: 'Lotação geral', gabinete: 'Gabinete' } as const;
@@ -114,6 +116,7 @@ export function stateCivilDiscountText({ id, base, percent, brackets, monthAmoun
         return `Base do mês com o evento ${formatCurrency(base)}: ${steps}, menos ${formatCurrency(monthAmount)} já descontados no mês = ${formatCurrency(amount)}.`;
     }
     if (steps) return `Base ${formatCurrency(base)}: ${steps} = ${formatCurrency(amount)}.`;
+    if (id === 'abate_teto') return `Remuneração sujeita ao teto ${formatCurrency(base)}, menos o limite de ${formatCurrency(Math.round((base - amount) * 100) / 100)} = ${formatCurrency(amount)}.`;
     if (id === 'antecipacao_13') return `Recebida ${formatCurrency(base)}. Abatida uma vez: ${formatCurrency(amount)}.`;
     if (id === 'pensao_alimenticia' && percent === undefined) return `Valor fixo mensal: ${formatCurrency(amount)}.`;
     if (id === 'pensao_alimenticia' && monthAmount !== undefined) {
@@ -147,6 +150,36 @@ function warrantItems({ warrants }: StateCivilPayrollMemory): StateCivilMemoryIt
     return [
         ...warrants.lines.map(line => ({ label: `${warrants.label}: ${line.label}`, text: `${line.detail} = ${formatCurrency(line.amount)}.`, source: line.source || undefined })),
         { label: warrants.label, text: `Total ${formatCurrency(warrants.total)}. Fora do líquido da folha.` },
+    ];
+}
+
+export const STATE_CIVIL_CEILING_NOTICE = 'É uma estimativa. Nada é descontado do líquido.';
+
+/** Bases do mês com e sem o abate; vazio sem excesso. */
+export function stateCivilCeilingBaseRows({ bases }: StateCivilCeilingMemory): { label: string; before: number; after: number }[] {
+    if (!bases) return [];
+    return ([['Previdência', 'spprev'], ['IAMSPE', 'iamspe'], ['IRRF', 'irrf']] as const)
+        .map(([label, id]) => ({ label, before: bases.before[id], after: bases.after[id] })).filter(row => row.before > 0);
+}
+
+/** Resultado do 13º ou do terço comparado sozinho com o limite. */
+export const stateCivilCeilingSeparateText = ({ base, amount }: StateCivilCeilingMemory['separate'][number], limit: number) =>
+    `${formatCurrency(base)} contra o limite de ${formatCurrency(limit)}: ${amount > 0 ? `excesso de ${formatCurrency(amount)}` : 'sem excesso'}`;
+
+/** Teto do mês: composição, excesso, pagamentos à parte e bases. */
+function ceilingItems({ ceiling }: StateCivilPayrollMemory): StateCivilMemoryItem[] {
+    if (!ceiling) return [];
+    const { bases: _bases, separate, applied, label, limit, limitSource, source, ...detail } = ceiling;
+    const name = applied ? label : `${label} (estimativa)`;
+    const bases = stateCivilCeilingBaseRows(ceiling);
+    return [
+        { label: name, text: `${applied ? '' : `${STATE_CIVIL_CEILING_NOTICE} `}${ceilingMemoryText({ ...detail, label, limit, source, applied, excluded: [] })}`, source },
+        ...separate.map(item => ({ label: `${name}: ${item.label}`, text: `Conferido à parte. ${stateCivilCeilingSeparateText(item, limit)}.` })),
+        ...(bases.length ? [{
+            label: `${name}: bases`,
+            text: `${applied ? 'Antes e depois do abate' : 'Se o abate fosse aplicado'}: ${bases.map(row => `${row.label} ${formatCurrency(row.before)} → ${formatCurrency(row.after)}`).join('; ')}.`,
+        }] : []),
+        ...(limitSource ? [{ label: `${name}: limite`, text: `${formatCurrency(limit)}${detail.limitLabel ? `, ${detail.limitLabel}` : ''}.`, source: limitSource }] : []),
     ];
 }
 
@@ -184,6 +217,7 @@ export function buildStateCivilMemoryItems(memory: StateCivilPayrollMemory): Sta
             ...stateCivilEventItems(event, situation === 'so_comissao'),
             ...event.discounts.map(item => ({ label: item.label, text: stateCivilDiscountText(item), source: item.source || undefined })),
         ]),
+        ...ceilingItems(memory),
     ];
 }
 

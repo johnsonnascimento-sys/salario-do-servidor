@@ -56,6 +56,10 @@ Na etapa **Descontos**, o card **Abate-teto constitucional** oferece a opção *
 
 A folha militar tem apuração própria, com matriz no poder e ativação no órgão, descrita em [Remuneração militar](REMUNERACAO_MILITAR.md). A ativação segue desligada até a homologação. O piloto da JMU e do CJF não muda.
 
+## Servidores civis estaduais
+
+A folha civil estadual tem matriz e ativação próprias em `power_config` (`JUDICIARIO_SP`), descritas em [Remuneração de servidor civil estadual](REMUNERACAO_CIVIL_ESTADUAL.md#abate-teto). A ativação está desligada: a tela mostra a estimativa e o líquido não muda. O corte usa o mesmo módulo da folha militar (`stateCeiling.ts`), e os resultados da PMESP não mudam. O piloto da JMU e do CJF também não.
+
 ## Conferência normativa por órgão
 
 A Resolução CNJ nº 14/2006 tem publicação indicada no DJ nº 62/2006, de 30/03/2006, páginas 145–146. Suas alterações relevantes devem ser examinadas no texto compilado. A Resolução nº 607/2024 trata da aferição por vínculo na acumulação constitucionalmente admitida. O piloto cobre um vínculo, com extensão futura condicionada à modelagem própria das acumulações. [CNJ nº 14/2006](https://atos.cnj.jus.br/atos/detalhar/178) · [CNJ nº 607/2024](https://atos.cnj.jus.br/atos/detalhar/5926)

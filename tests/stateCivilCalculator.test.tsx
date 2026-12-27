@@ -397,3 +397,26 @@ test('todo campo tem rótulo e a busca leva a um cartão que existe', async () =
     const [first] = searchCalculator(buildStateCivilSearchIndex(courtConfig), 'iamspe');
     assert.equal(first.destination.step, STATE_CIVIL_STEP.pension);
 });
+
+test('abate-teto: a etapa Descontos mostra a estimativa e o resultado só a repete quando há excesso', async () => {
+    await mount(async ({ content, goTo }) => {
+        await goTo(STATE_CIVIL_STEP.discounts);
+        const card = () => textOf(content().findAll(node => node.type === 'section' && node.props.id === 'abate-teto')[0]);
+        assert.match(card(), /depois de responder às perguntas em aberto/);
+        await act(async () => patch({ stateCivil: { ...ESCREVENTE } }));
+        const net = latest.effectiveState.liquido;
+        assert.match(card(), /É uma estimativa\. Nada é descontado do líquido\./);
+        assert.match(card(), money('41.845,49'));
+        assert.match(card(), /Excesso estimado\s*R\$\s0,00/);
+        await goTo(STATE_CIVIL_STEP.result);
+        assert.equal(content().findAll(node => node.type === 'section' && node.props.id === 'abate-teto').length, 0);
+
+        await act(async () => patch({ stateCivil: { ...ESCREVENTE, incorporatedAmount: 43217.46 } }));
+        assert.ok(latest.effectiveState.liquido > net);
+        assert.match(card(), money('8.154,51'));
+        assert.match(card(), /Aviso:\s*O valor passa do limite\. O corte não foi aplicado\./);
+        assert.equal(latest.resultRows.some(row => /teto/i.test(row.label)), false);
+    });
+    assert.equal(STATE_CIVIL_HASH_STEP_MAP['#abate-teto'], STATE_CIVIL_STEP.discounts);
+    assert.ok(searchCalculator(buildStateCivilSearchIndex(courtConfig), 'subteto').length > 0);
+});

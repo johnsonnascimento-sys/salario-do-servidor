@@ -286,3 +286,18 @@ test('holerite federal salvo continua reabrindo sem os campos da folha estadual'
     assert.equal(state.stateCivil, undefined);
     assert.equal(state.stateCivilMemory, undefined);
 });
+
+test('abate-teto: o PDF e o Excel trazem a estimativa na memória, sem linha de desconto', async () => {
+    const { state, resultRows, saved } = await save({ ...OFICIAL, incorporatedAmount: 45000, benefits: { workedDays: 20 } });
+    assert.equal(resultRows.some(row => /teto/i.test(row.label)), false);
+    assert.equal(sum(resultRows, 'C') - sum(resultRows, 'D'), cents(state.liquido));
+    const view = reopen(saved);
+    assert.deepEqual(view.state.stateCivilMemory!.ceiling, JSON.parse(JSON.stringify(state.stateCivilMemory!.ceiling)));
+    const { pdf, workbook } = await files(view.state, saved.result_rows, null, 'TJSP');
+    const memory = workbook.Sheets['Memória da folha'].map((cells: any[]) => cells.join(' | ')).join('\n');
+    for (const text of ['Abate-teto constitucional (estimativa) | É uma estimativa. Nada é descontado do líquido.', '41.845,49', 'Se o abate fosse aplicado', 'O corte não foi aplicado']) {
+        assert.ok(memory.includes(text), text);
+    }
+    assert.match(pdf, /estimativa/);
+    assert.doesNotMatch(memory, /undefined|NaN|CBPM/);
+});

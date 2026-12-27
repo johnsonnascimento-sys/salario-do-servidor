@@ -15,6 +15,7 @@ try {
     await server.ssrLoadModule('/tests/tjspEventos.test.ts');
     await server.ssrLoadModule('/tests/tjspAuxilios.test.ts');
     await server.ssrLoadModule('/tests/tjspDiligencias.test.ts');
+    await server.ssrLoadModule('/tests/tjspAbateTeto.test.ts');
 } finally {
     await server.close();
 }

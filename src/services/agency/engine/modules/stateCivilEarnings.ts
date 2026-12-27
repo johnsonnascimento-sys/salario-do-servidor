@@ -25,6 +25,7 @@ export interface StateCivilEarnings extends Pick<StateCivilPayrollMemory, 'quali
 /** Créditos do mês, na ordem da conta: tabela, gratificações, substituição, AQ, quinquênios, sexta-parte e abono. Nada volta para um passo anterior. */
 export function calculateStateCivilEarnings(
     input: StateCivilPayrollInput, rules: StateCivilPayrollRules, positions: StateCivilPositions, config: CourtConfig, competence: string,
+    pensionCutCents = 0,
 ): StateCivilEarnings {
     const table = calculateStateCivilTableRemuneration(input, rules, positions, config, competence);
     const { position, initialStep, commission } = table;
@@ -47,7 +48,7 @@ export function calculateStateCivilEarnings(
     const qualified = qualification ? [...qualification.parcels, ...qualification.additions] : monthly;
     const serviceTime = calculateStateCivilServiceTime(input, rules, competence, qualified);
     const earned = serviceTime ? [...serviceTime.parcels, ...serviceTime.additions] : qualified;
-    const permanence = calculateStateCivilPermanence(input, rules, config, competence, earned);
+    const permanence = calculateStateCivilPermanence(input, rules, config, competence, earned, pensionCutCents);
     const paysTime = Boolean(serviceTime?.additions.length);
     return {
         position,

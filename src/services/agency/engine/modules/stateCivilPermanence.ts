@@ -27,10 +27,10 @@ export function stateCivilPermanenceProblem(
 
 /**
  * Abono do mês: percentual da contribuição à SPPREV já apurada sobre as outras parcelas. Vem por último
- * porque não entra na própria base. Sem a resposta da previdência, espera: os descontos recusam o cálculo.
+ * porque não entra na própria base. `pensionCutCents` é o abate-teto na base da SPPREV. Sem a resposta da previdência, espera: os descontos recusam o cálculo.
  */
 export function calculateStateCivilPermanence(
-    input: StateCivilPayrollInput, rules: StateCivilPayrollRules, config: CourtConfig, competence: string, parcels: StateCivilParcel[],
+    input: StateCivilPayrollInput, rules: StateCivilPayrollRules, config: CourtConfig, competence: string, parcels: StateCivilParcel[], pensionCutCents = 0,
 ): { parcels: StateCivilParcel[]; notices: StateCivilPendency[] } {
     const { permanence, pension } = input;
     if (!permanence) return { parcels: [], notices: [] };
@@ -45,7 +45,7 @@ export function calculateStateCivilPermanence(
     if (!Number.isFinite(percent) || percent <= 0 || percent > 100) throw new Error(`${LABEL}: informe um percentual maior que 0 e até 100.`);
     const [contribution] = calculateStateCivilPension({
         rules, input: { ...input, pension: { ...pension, complementaryPercent: 0 } }, competence, rgps, rgpsBaseCents: 0,
-        ownBaseCents: stateCivilBaseCents(parcels, 'spprev', pension.includeOptionalParcels === true),
+        ownBaseCents: stateCivilBaseCents(parcels, 'spprev', pension.includeOptionalParcels === true) - pensionCutCents,
     });
     const contributionCents = roundHalfUpToCents(contribution.amount);
     const informedCents = informedExtraCents(permanence.informedAmount, LABEL);
