@@ -1,6 +1,6 @@
 # Fontes normativas e rastreabilidade: TJSP (fase 1, entrega 1a)
 
-**Commit base do repositório:** `cddceeb`.  
+**Commit base do repositório:** `cddceeb` (entrega 1a); `dd3b422` (entrega 1b).  
 **Conferido em:** 27/12/2026.  
 **Plano diretor:** [PLANO_TJSP_2026-12-26.md](../PLANO_TJSP_2026-12-26.md).  
 **Documento de apoio:** [estudo do TJSP](ESTUDO_TJSP_2026-12-26.md). Não é fonte primária.  
@@ -35,12 +35,14 @@ Na coluna **Conferência**, “26/12 (plano)” é a leitura registrada no plano
 | L08 | LC 1.354/2020 | Alíquotas progressivas e abono de permanência (art. 28) | [Alesp](https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2020/lei.complementar-1354-06.03.2020.html) | 06/03/2020 | 26/12 (plano) | Lida |
 | L09 | Lei 14.653/2011 | Regime complementar; patrocínio até 7,5% (art. 30) | [Alesp](https://www.al.sp.gov.br/repositorio/legislacao/lei/2011/lei-14653-22.12.2011.html) | 22/12/2011 | 26/12 (plano) | Lida |
 | L10 | Decreto-Lei 257/1970 (compilado) | IAMSPE: art. 20 e § 3º; permanência de 24 meses (art. 7º, § 8º) | [Alesp](https://www.al.sp.gov.br/repositorio/legislacao/decreto.lei/1970/compilacao-decreto.lei-257-29.05.1970.html) | 29/05/1970 | 26/12 (plano) | Lida |
-| L11 | LC 644/1989 e Decreto 70.310/2025 | 13º, avos, médias e antecipação de 50% | [LC 644](https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/1989/compilacao-lei.complementar-644-26.12.1989.html), [Decreto 70.310](https://www.al.sp.gov.br/repositorio/legislacao/decreto/2025/decreto-70310-29.12.2025.html) | 26/12/1989 e 29/12/2025 | 26/12 (plano) | Lida |
+| L11 | LC 644/1989 e Decreto 70.310/2025 | 13º, avos, médias e antecipação de 50% | [LC 644](https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/1989/compilacao-lei.complementar-644-26.12.1989.html), [Decreto 70.310](https://www.al.sp.gov.br/repositorio/legislacao/decreto/2025/decreto-70310-29.12.2025.html) | 26/12/1989 e 29/12/2025 | 26/12 (plano); 27/12, LC 644, arts. 1º a 4º | Lida |
 | L12 | LC 432/1985 (compilada) | Insalubridade; o texto traz valores até 2012 | [Alesp](https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/1985/compilacao-lei.complementar-432-18.12.1985.html) | 18/12/1985 | 26/12 (plano) | Lida |
 | L13 | LC 506/1987 (compilada) | Trabalho noturno | [Alesp](https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/1987/compilacao-lei.complementar-506-27.01.1987.html) | 27/01/1987 | 26/12 (plano) | Lida |
 | L14 | Lei 10.261/1968 (compilada) | Estatuto: férias, licença-prêmio e diárias | [Alesp](https://www.al.sp.gov.br/repositorio/legislacao/lei/1968/compilacao-lei-10261-28.10.1968.html) | 28/10/1968 | 26/12 (plano) | Lida em parte |
 | L15 | LC 1.361/2021 (compilada) | Fim do reajuste automático da insalubridade | [Alesp](https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2021/compilacao-lei.complementar-1361-21.10.2021.html) | 21/10/2021 | 26/12 (plano) | Lida em parte |
 | L16 | Lei federal 15.270/2025 | Redutor mensal do IRRF: até R$ 312,89 para rendimento até R$ 5.000,00; R$ 978,62 − 0,133145 × rendimento até R$ 7.350,00 | [Planalto](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15270.htm) | Efeitos desde 01/01/2026 | 27/12 | Lida |
+| L17 | Constituição Federal | Arts. 7º, XVII (terço de férias), 37, XI e § 11 (teto e parcelas indenizatórias) e 40, § 19 (abono) | [Planalto](https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm) | Texto compilado; § 11 com a EC 135/2024 | 27/12, só esses dispositivos; a regra de transição da EC 135 não foi lida | Lida em parte |
+| L18 | Lei federal 7.713/1988 | Art. 3º, § 4º (tributação independe do nome) e art. 6º, I e II (alimentação, transporte e diárias) | [Câmara dos Deputados](https://www2.camara.leg.br/legin/fed/lei/1988/lei-7713-22-dezembro-1988-372153-normaatualizada-pl.html) | 22/12/1988, texto atualizado | 27/12, só esses dispositivos | Lida em parte |
 
 ## 2. Atos e páginas do TJSP
 
@@ -115,6 +117,9 @@ Limites do método:
 | F2 | As Portarias 10.579 e 10.592/2025 não fixam o percentual da representação. Os 100% do 1-A vêm do Relatório de Gestão 2025 (T19). A cópia do Comunicado 94/2024 traz R$ 680,65 para as equipes das UPJs, valor que corresponde a 70% do 1-A | Tratar como gratificações distintas e pedir o ato ao TJSP (rubricas, entrega 1b) |
 | F3 | Nas cinco tabelas da área da saúde a parcela fixa é R$ 392,81, e não percentual do 1-A. O valor é igual ao da insalubridade de grau médio | Na fase 4, não somar insalubridade de novo a esses cargos sem confirmação |
 | F4 | A Portaria SPPREV 25/2026 isenta aposentados e pensionistas até o teto do RGPS e cobra 16% acima | Regra própria para inativos, fora da folha de ativos |
+| F5 | O art. 37-A, § 4º, da LC 1.111 diz que o AQ não se incorpora, e a LC 1.012, art. 8º, § 1º, item 8, exclui da base as vantagens não incorporáveis instituídas em lei. O plano adota SPPREV sobre o AQ permanente | O padrão continua o do plano (T-03), com o argumento contrário registrado. Se não incidir, o líquido sobe |
+| F6 | A LC 644, art. 1º, § 2º, confirma a média de 1/12 no 13º para representação (item 3), substituição (item 11) e insalubridade (item 12) | Base legal da fase 7 |
+| F7 | A Lei 7.713, art. 6º, I, fala em alimentação e transporte fornecidos pelo empregador, não no pagamento em dinheiro | IRRF dos auxílios fica `NC`, com o padrão sem imposto (T-20) |
 
 ## 6. O que continua A conferir
 
@@ -122,5 +127,7 @@ Limites do método:
 - Tutorial da SGP com os códigos de rubrica (T25): só cópia de associação.
 - Ato que fixa o percentual da representação de gabinete (F2).
 - Valores de insalubridade no TJSP (E05).
+- Regra de transição da EC 135/2024 sobre parcelas indenizatórias no teto (L17).
+- Ato que trate o IRRF dos auxílios pagos em dinheiro (F7).
 - Nome jurídico da parcela fixa (T-08).
 - Subsídio do STF (E06) e tabela progressiva do IRRF: já em uso no projeto, sem releitura nesta frente.
