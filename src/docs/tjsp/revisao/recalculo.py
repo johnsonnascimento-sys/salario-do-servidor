@@ -198,7 +198,7 @@ LEITURAS = {
     "L-08.retej": {"a": "RETEJ mantido na comissão", "b": "RETEJ não é pago na comissão"},
     "L-09.aq13": {"a": "AQ entra no 13º", "b": "AQ não entra no 13º"},
     "L-09.terco": {"a": "Terço sobre a remuneração inteira", "b": "Terço só sobre parcelas permanentes"},
-    "L-09.terco_prev": {"a": "SPPREV/INSS não incide sobre o terço", "b": "Incide, somado à base do mês"},
+    "L-09.terco_prev": {"a": "SPPREV não incide sobre o terço", "b": "Incide, somado à base do mês"},
     "L-09.abono_bases": {"a": "Abono não entra nas bases do 13º, terço, licença-prêmio e férias em dinheiro", "b": "Entra (PUIL 033)"},
     "L-09.abono13": {"a": "Há abono sobre a contribuição do 13º", "b": "Não há"},
     "L-09.dinheiro": {"a": "Licença-prêmio e férias em dinheiro sobre a remuneração inteira", "b": "Só parcelas permanentes"},
@@ -809,7 +809,8 @@ class Calculo:
             terco = arred2(terco_x)
             creditos.append(Item("Terço de férias", terco, "R-28", exato=terco_x, leituras=leit, tipo="terco"))
             bases["terço"] = base_t
-            if L["L-09.terco_prev"] == "b":
+            # INSS: Lei 8.212, art. 28, §9º, "d", só exclui o terço de férias indenizadas
+            if L["L-09.terco_prev"] == "b" or s["vinculo"] == "somente comissão":
                 total, total_x, _, _, _ = self.previdencia(base_prev + terco)
                 prev_terco = total - prev
 
@@ -910,7 +911,8 @@ class Calculo:
                 descontos.append(Item(nome, valor, regra, exato=exato, leituras=leit))
 
         desc(nome_prev, prev, prev_x, regra_prev, self.lt("L-16.faixa"))
-        desc(f"{nome_prev} sobre o terço", prev_terco, prev_terco, regra_prev, self.lt("L-09.terco_prev"))
+        desc(f"{nome_prev} sobre o terço", prev_terco, prev_terco, regra_prev,
+             () if s["vinculo"] == "somente comissão" else self.lt("L-09.terco_prev"))
         desc("SP-PREVCOM", prevcom, prevcom_x, "R-21", self.lt("L-10.base"))
         desc("IAMSPE", iamspe, iamspe_x, "R-22", self.lt("L-11"))
         desc("IRRF", ir, ir_x, "R-23", self.lt("L-12.auxilios", "L-12.dinheiro", "L-12.terco"))

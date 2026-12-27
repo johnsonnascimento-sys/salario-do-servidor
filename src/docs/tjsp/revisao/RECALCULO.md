@@ -86,20 +86,21 @@ O script precisou decidir o que segue, e `REGRAS.md` não diz. **Não foram vari
 
 ## 6. Erros e omissões em `REGRAS.md`
 
-Na 11b, nenhum erro que mude um valor foi achado. A 11c achou um, na base da SP-PREVCOM (R-21 e L-10). `REGRAS.md` não foi alterado.
+Na 11b, nenhum erro que mude um valor foi achado. A 11c achou dois: a base da SP-PREVCOM (R-21 e L-10) e o INSS sobre o terço (R-20 e L-09). `REGRAS.md` não foi alterado.
 
 | Regra | Observação | Conferência na norma |
 | --- | --- | --- |
 | R-03 | A lista de extintos omite **Técnico em Eletrônica Judiciário**, que está no art. 38 da LC 1.111. Sem efeito: o cargo não está no A03a | [LC 1.111 compilada](https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2010/compilacao-lei.complementar-1111-25.05.2010.html), art. 38 |
 | R-21, L-10 | Dizem que a lei não define se a base inclui verbas não incorporadas. **Ela define:** vencimento e vantagens permanentes, incorporadas ou incorporáveis; as não incorporáveis entram só “mediante opção expressa do servidor”. Sobre o 13º a lei segue calada | [Lei 14.653/2011](https://www.al.sp.gov.br/repositorio/legislacao/lei/2011/lei-14653-22.12.2011.html), art. 29, §2º, item 2, e §3º |
+| R-20, L-09 | A L-09 trata SPPREV e INSS sobre o terço como a mesma dúvida. **No INSS não há dúvida:** a lista de exclusões vale “exclusivamente” e só traz o terço de férias indenizadas. O das férias gozadas entra | [Lei 8.212/1991](https://www2.camara.leg.br/legin/fed/lei/1991/lei-8212-24-julho-1991-363647-normaatualizada-pl.html), art. 28, I e §9º, “d” |
 | R-17A, L-08 | Não tratam do adicional da tabela do nomeado nem da GJ menor na comissão | Ver D-04 e D-09 |
 | R-24, R-25 | Não dizem se o desconto simplificado vale no cálculo separado | Ver D-01. A Lei 9.250 não foi relida: o Planalto não respondeu |
 
 Relidos sem divergência: LC 1.012, arts. 8º a 11; LC 644, arts. 1º a 4º; DL 257, art. 20; LC 1.111, arts. 5º a 7º e 37 a 38.
 
-### Correção feita na 11c
+### Correções feitas na 11c
 
-A partida de `L-10.base` era a leitura (a), sobre toda a remuneração do mês. Passou a ser a (b), só parcelas permanentes, pela Lei 14.653, art. 29, §2º. A leitura (a) fica como opção expressa do servidor. Só o P03 muda na partida:
+**SP-PREVCOM.** A partida de `L-10.base` era a leitura (a), sobre toda a remuneração do mês. Passou a ser a (b), só parcelas permanentes, pela Lei 14.653, art. 29, §2º. A leitura (a) fica como opção expressa do servidor. Só o P03 muda na partida:
 
 | P03 | Antes | Depois |
 | --- | ---: | ---: |
@@ -109,6 +110,13 @@ A partida de `L-10.base` era a leitura (a), sobre toda a remuneração do mês. 
 | Líquido | 14.731,95 | 15.390,92 |
 
 Em P02 e T12 a partida é igual. Muda só a leitura L-02 (b), em que o adicional da tabela sai da base: a SP-PREVCOM vai de 1.332,40 para 1.235,77.
+
+**INSS sobre o terço.** Para quem só tem comissão, o terço agora soma à base do mês, até o teto do INSS. Nenhum dos 179 cenários muda: o único com terço e INSS, o F06, já está no teto só com o mês. O efeito aparece no caso avulso Z01, de `comparar.mjs` (Auxiliar Judiciário Encarregado, nível 1):
+
+| Z01 | Antes | Depois |
+| --- | ---: | ---: |
+| INSS sobre o terço | 0,00 | 224,54 |
+| Líquido com o terço | 5.812,02 | 5.587,48 |
 
 ## 7. O que ficou fora
 
