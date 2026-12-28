@@ -59,17 +59,12 @@ export const NightShiftCard: React.FC<NightShiftCardProps> = ({
     const defaultJornada = overtimeCaps.defaultWeeklyHours;
     const defaultDivisor = overtimeCaps.defaultDivisor;
     const currentDivisor = entry.divisor && entry.divisor > 0 ? entry.divisor : defaultDivisor;
-    const nightShiftPresets = React.useMemo(() => {
-        const list = overtimeCaps.weeklyHoursPresets.map((preset) => ({
-            hours: preset.hours,
-            divisor: preset.divisor,
-            label: preset.shortLabel ?? preset.label,
-        }));
-        if (defaultJornada !== 40 && !list.some((item) => item.hours === 40)) {
-            list.splice(1, 0, { hours: 40, divisor: 200, label: '40h semanais (Divisor 200)' });
-        }
-        return list;
-    }, [overtimeCaps.weeklyHoursPresets, defaultJornada]);
+    // Sem lista própria do adicional noturno, valem as jornadas da hora extra.
+    const nightShiftPresets = (nightConfig?.weeklyHoursPresets ?? overtimeCaps.weeklyHoursPresets).map((preset) => ({
+        hours: preset.hours,
+        divisor: preset.divisor,
+        label: preset.shortLabel ?? preset.label,
+    }));
 
     const baseItems = calculated?.composicaoBase ?? [];
     const grossTotal = calculated?.valorBruto ?? 0;

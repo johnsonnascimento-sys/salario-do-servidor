@@ -9,7 +9,7 @@ import type { IrTableMetadata } from '../../types/irEa';
 import type { TransportIndemnityConfig } from '../../types/transportIndemnity';
 import type { GaactaRulesConfig } from '../../types/gaacta';
 import type { AbateTetoActivation, AbateTetoRules, ConstitutionalCeilingReference, ConstitutionalCeilingSubcapConfig } from '../../types/constitutionalCeiling';
-import type { OrgCapabilities } from '../../types/orgCapabilities';
+import type { OrgCapabilities, OvertimeWeeklyPreset } from '../../types/orgCapabilities';
 import type { OrgCatalogStatus, OrgSphere } from '../../types/orgCatalog';
 import type { RemunerationModelType } from '../../types/remunerationModel';
 import type { CommissionGasConfig } from '../../types/commissionConfig';
@@ -147,6 +147,7 @@ export interface PowerConfig {
         enabled: boolean;
         rate: number;
         reduced_hour_minutes: number;
+        weekly_hours_presets?: OvertimeWeeklyPreset[];
         block_for_commissioned?: boolean;
         apply_to_overtime?: boolean;
         norm_reference?: string;

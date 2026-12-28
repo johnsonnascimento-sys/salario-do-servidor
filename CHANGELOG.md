@@ -1,3 +1,9 @@
+## Jornadas do adicional noturno da JMU no banco — 28/12/2026
+
+- **Opção de 40h:** a jornada de 40h semanais (divisor 200) do adicional noturno saiu do código e foi para `org_config.adicional_noturno.weekly_hours_presets` da JMU, pela migration `20261230140000_jmu_night_shift_presets.sql`. Aplicar antes da publicação do código.
+- **Não muda:** as opções exibidas, a lista da hora extra e os valores calculados.
+- **Teste:** `tests/nightShiftCard.test.tsx`.
+
 ## Sem valores de reserva no código federal — 28/12/2026
 
 - **Aviso em vez de número presumido:** se faltar um parâmetro usado na folha, a calculadora diz qual é, em vez de usar um valor fixo ou zero. Vale para vencimento, função, GAJ, AQ em valor de referência, GAE/GAS, divisor da hora, adicional noturno, diárias, alimentação proporcional, transporte, moradia, faixas do IR e dedução por dependente (esta, também na PM-SP).
