@@ -1,3 +1,4 @@
+import { formatNightShiftRule } from '../../../utils/nightShiftLabels';
 import React from 'react';
 import { AlertTriangle, Clock, Moon, SlidersHorizontal, ChevronDown } from 'lucide-react';
 import { IrEaCompetencias, getDefaultEaCompetencia } from '../IrEaCompetencias';
@@ -52,8 +53,8 @@ export const NightShiftCard: React.FC<NightShiftCardProps> = ({
     };
 
     const nightConfig = courtConfig?.nightShift;
-    const ratePercent = ((nightConfig?.rate ?? 0.25) * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
-    const reducedMinutes = nightConfig?.reducedHourMinutes ?? 52.5;
+    const reducedMinutes = nightConfig?.reducedHourMinutes || 0;
+    const nightRule = formatNightShiftRule(nightConfig);
     const { overtime: overtimeCaps, nightShiftHelp } = resolveOrgCapabilities(courtConfig);
     const defaultJornada = overtimeCaps.defaultWeeklyHours;
     const defaultDivisor = overtimeCaps.defaultDivisor;
@@ -76,7 +77,7 @@ export const NightShiftCard: React.FC<NightShiftCardProps> = ({
     const horasComputadas = calculated?.horasComputadas ?? (
         entry.horasJaConvertidas
             ? (Number(entry.horasRelogio) || 0)
-            : (Number(entry.horasRelogio) || 0) * (60 / reducedMinutes)
+            : (Number(entry.horasRelogio) || 0) * (reducedMinutes > 0 ? 60 / reducedMinutes : 0)
     );
 
     const isStandardPreset = (hours?: number, div?: number): string | null => {
@@ -127,7 +128,7 @@ export const NightShiftCard: React.FC<NightShiftCardProps> = ({
                         <div className="flex flex-wrap items-center justify-between gap-2 text-body-xs text-neutral-600 dark:text-neutral-400">
                             <span className="inline-flex items-center gap-1.5 font-medium text-neutral-700 dark:text-neutral-300">
                                 <Moon className="h-3.5 w-3.5 text-secondary" aria-hidden="true" />
-                                Horário noturno (22h às 5h) · +{ratePercent}% · Hora reduzida de 52m30s
+                                Horário noturno (22h às 5h) · {nightRule.rate} · Hora reduzida de {nightRule.hour}
                             </span>
                             <span>Divisor: {currentDivisor}</span>
                         </div>
@@ -252,7 +253,7 @@ export const NightShiftCard: React.FC<NightShiftCardProps> = ({
                                         className={styles.input}
                                         value={currentDivisor}
                                         onChange={e => updateEntry(entry.id, {
-                                            divisor: Math.max(1, Number(e.target.value) || defaultDivisor),
+                                            divisor: Math.max(1, Number(e.target.value) || defaultDivisor || 1),
                                             jornadaPersonalizada: true
                                         })}
                                     />

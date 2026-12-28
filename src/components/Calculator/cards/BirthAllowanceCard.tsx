@@ -108,7 +108,7 @@ export const BirthAllowanceCard: React.FC<Props> = ({
         {count > 1 && (
           <div className="flex flex-wrap items-center justify-between gap-2">
             <dt className="text-neutral-600 dark:text-neutral-300">
-              Acréscimo parto/adoção múltipla ({additionalPercent ?? 50}% × {count - 1})
+              Acréscimo parto/adoção múltipla ({additionalPercent === undefined ? 'percentual não cadastrado' : `${additionalPercent}%`} × {count - 1})
             </dt>
             <dd className="font-mono font-semibold">
               {extraAmount === undefined ? '—' : formatCurrency(extraAmount)}

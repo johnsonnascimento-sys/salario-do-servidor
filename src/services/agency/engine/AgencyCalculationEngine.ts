@@ -46,6 +46,7 @@ import { calculateOccupationalPayEntries } from './modules/occupationalPayCalcul
 import { calculateGecc } from './modules/geccCalculations';
 import { calculateBirthAllowance } from './modules/birthAllowanceCalculations';
 import { calculateHealthPlan } from './modules/healthPlanCalculations';
+import { assertFederalPayrollParameters } from './modules/requiredParameters';
 import { calculateHousingAllowance } from './modules/housingAllowanceCalculations';
 import { toCurrencyCents } from '../../../utils/calculations';
 
@@ -124,6 +125,7 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
         if (params.agencyConfig?.militaryPayroll) return calculateMilitaryPayroll(params);
         if (params.agencyConfig?.stateCivilPayroll) return calculateStateCivilPayroll(params);
         const inputs = this.withResolvedAts(params);
+        assertFederalPayrollParameters(inputs);
         let basePromise: Promise<BaseComponents> | undefined;
         const resolveBase = () => basePromise ??= calculateBaseComponents(inputs);
         params = await prepareSpecificCreditAmounts(inputs, resolveBase);

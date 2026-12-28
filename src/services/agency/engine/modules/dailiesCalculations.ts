@@ -88,7 +88,7 @@ export async function calculateDailies(params: IAgencyCalculationParams): Promis
     const manualDailiesQty = Math.max(0, Number(params.diariasQtd) || 0);
     const discountRules = resolveDailiesDiscountRules(
         dailiesConfig,
-        Number(payrollRules.transportWorkdays || 22)
+        Number(payrollRules.transportWorkdays || 0)
     );
     const manualHolidays = Array.isArray(params.diariasFeriados) ? params.diariasFeriados : null;
     const effectiveHolidays = manualHolidays !== null
@@ -136,7 +136,7 @@ export async function calculateDailies(params: IAgencyCalculationParams): Promis
         equipeTrabalhoMaiorCargo: params.diariasEquipeTrabalhoMaiorCargo
     });
     if (params.diariasAssessoramentoMagistrado && dailiesQty > 0 && valorDiaria <= 0) {
-        throw new Error('Diárias pendentes: o percentual de assessoramento não está cadastrado para este órgão.');
+        throw new Error('Diárias pendentes: a diária da autoridade assistida ou o percentual de assessoramento não está cadastrado para este órgão.');
     }
     if (params.commissionProfile && dailiesQty > 0 && valorDiaria <= 0) {
         throw new Error('Diárias pendentes: indique o valor unitário documentado ou use uma regra de diária configurada para este vínculo.');
@@ -205,9 +205,14 @@ export async function calculateDailies(params: IAgencyCalculationParams): Promis
             rules: effectiveDiscountRules,
         });
 
-    const deducaoAlimentacao = (benefits.auxAlimentacao / discountRules.foodDivisor) * discountDays.foodDays;
+    if ((discountDays.foodDays > 0 && benefits.auxAlimentacao > 0 && !(discountRules.foodDivisor > 0)) ||
+        (applyTransportDiscount && (discountDays.transportDays > 0 || periodSummary?.halfDiscountApplied) && benefits.auxTransporte > 0 && !(discountRules.transportDivisor > 0))) {
+        throw new Error('Diárias pendentes: o divisor do desconto dos auxílios não está cadastrado para este órgão.');
+    }
+    const deducaoAlimentacao = discountDays.foodDays > 0 && discountRules.foodDivisor > 0
+        ? (benefits.auxAlimentacao / discountRules.foodDivisor) * discountDays.foodDays : 0;
     const auxTransporteLiquido = round2(benefits.auxTransporte - benefits.auxTransporteDebito);
-    const auxTransportePorDia = auxTransporteLiquido / discountRules.transportDivisor;
+    const auxTransportePorDia = discountRules.transportDivisor > 0 ? auxTransporteLiquido / discountRules.transportDivisor : 0;
     const deducaoTransporte = auxTransportePorDia * discountDays.transportDays;
     const deducaoTransporteRetorno = periodSummary?.halfDiscountApplied && applyTransportDiscount
         ? auxTransportePorDia * 0.5

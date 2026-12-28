@@ -55,7 +55,7 @@ const buildEmptyMemory = (competence: string): HousingAllowanceMemory => ({
   effectiveMonthlyCap: 0,
   confirmedExpense: 0,
   presencialDays: 0,
-  businessDays: 22,
+  businessDays: 0,
   amount: 0,
   limitedByExpense: false,
   excessExpenseOverCap: 0,
@@ -68,7 +68,6 @@ const DEFAULT_INPUT: HousingAllowanceInput = {
   cargoReferencia: '',
   despesaComprovada: 0,
   diasPresenciais: 0,
-  diasUteisMes: 22,
   semImovelOuAcumulacao: true,
 };
 
@@ -130,7 +129,7 @@ export function calculateHousingAllowance(params: IAgencyCalculationParams): Hou
   }
   const confirmedExpense = round(rawExpense);
 
-  const businessDays = input.diasUteisMes ?? rule.defaultBusinessDays ?? 22;
+  const businessDays = input.diasUteisMes ?? rule.defaultBusinessDays ?? 0;
   const presencialDays = input.diasPresenciais ?? 0;
   if (input.modalidade === 'hibrido') {
     if (!Number.isInteger(businessDays) || businessDays < 1 || businessDays > 31) {

@@ -208,7 +208,7 @@ export const exportToPDF = (
             ...(transportMemory.months?.length ? transportMonthlyRows(transportMemory.months) : [
                 ...(isDual && transportMemory.serviceCompetence ? [['Mês de execução do serviço', transportMemory.serviceCompetence.split('-').reverse().join('/')]] : []),
                 ['Valor integral de referência', formatCurrency(transportMemory.fullAmount)],
-                ['Divisor aplicável', String(transportMemory.divisor || 20)],
+                ['Divisor aplicável', String(transportMemory.divisor || 'não informado')],
                 ['Dias de serviço externo informados', String(transportMemory.days || 0)],
                 ...(transportMemory.selectedRanges?.length ? [['Datas de serviço externo', formatCalendarRanges(transportMemory.selectedRanges)]] : []),
                 ['Dias elegíveis computados', String(transportMemory.eligibleDays || 0)],
@@ -372,7 +372,7 @@ export const exportToExcel = (
                 wsData.push(['Mês de execução do serviço:', transportMemory.serviceCompetence.split('-').reverse().join('/')]);
             }
             wsData.push(['Valor integral de referência:', transportMemory.fullAmount]);
-            wsData.push(['Dias informados / Divisor:', `${transportMemory.days} / ${transportMemory.divisor || 20}`]);
+            wsData.push(['Dias informados / Divisor:', `${transportMemory.days} / ${transportMemory.divisor || 'não informado'}`]);
             if (transportMemory.selectedRanges?.length) {
                 wsData.push(['Datas de serviço externo:', formatCalendarRanges(transportMemory.selectedRanges)]);
             }

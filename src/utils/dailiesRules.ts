@@ -134,7 +134,7 @@ export const resolveAssistedAuthorityDailyRate = (
     acompanhamentoIntegral?: boolean
 ): { authorityRate: number; serverRate: number; authorityLabel: string; percentage: number } => {
     const derived = dailiesConfig?.derivedFromMinister;
-    const ministerPerDiem = Math.max(0, Number(derived?.ministerPerDiem || 1466.95));
+    const ministerPerDiem = Math.max(0, Number(derived?.ministerPerDiem || 0));
     const assistRatio = acompanhamentoIntegral
         ? Number(derived?.fullTimeAccompanimentPercentage ?? 0)
         : Number(derived?.assistancePercentage ?? 0);
@@ -166,12 +166,7 @@ export const resolveAssistedAuthorityDailyRate = (
                 : effectiveMpuAuthority === 'procurador_regional' ? 'procurador_regional'
                     : 'procurador_republica'
         );
-        const defaultPct = configuredAuthority?.defaultPercentage ?? (
-            effectiveMpuAuthority === 'pgr_subprocurador' ? 1
-                : effectiveMpuAuthority === 'procurador_regional' ? 0.95
-                    : 0.9025
-        );
-        const pct = Number(derived?.ratesPercentages?.[rateKey] ?? defaultPct);
+        const pct = Number(derived?.ratesPercentages?.[rateKey] ?? configuredAuthority?.defaultPercentage ?? 0);
         const nominal = dailiesConfig?.rates?.[rateKey];
         authorityRate = typeof nominal === 'number' && Number.isFinite(nominal) && nominal > 0
             ? round2(nominal)
@@ -188,7 +183,7 @@ export const resolveAssistedAuthorityDailyRate = (
         authorityRate = ministerPerDiem;
         authorityLabel = 'Ministro / Membro do CJF';
     } else if (autoridade === 'desembargador_trf') {
-        const desembargadorPct = Number(derived?.ratesPercentages?.desembargador ?? 0.95);
+        const desembargadorPct = Number(derived?.ratesPercentages?.desembargador ?? 0);
         authorityRate = round2(ministerPerDiem * desembargadorPct);
         authorityLabel = 'Desembargador Federal / Membro do TRF';
     } else if (autoridade === 'juiz_militar' || (autoridade === 'juiz_federal' && usesStmProfile)) {
@@ -196,7 +191,7 @@ export const resolveAssistedAuthorityDailyRate = (
             ? Number(derived.ratesPercentages.juiz_titular)
             : derived?.ratesPercentages?.juiz !== undefined
                 ? Number(derived.ratesPercentages.juiz)
-                : 0.95;
+                : 0;
         authorityRate = round2(ministerPerDiem * juizPct);
         authorityLabel = 'Juiz Federal da Justiça Militar / Substituto';
     } else if (autoridade === 'juiz_federal') {
@@ -204,14 +199,14 @@ export const resolveAssistedAuthorityDailyRate = (
             ? Number(derived.ratesPercentages.juiz_titular)
             : derived?.ratesPercentages?.juiz !== undefined
                 ? Number(derived.ratesPercentages.juiz)
-                : 0.9025;
+                : 0;
         authorityRate = round2(ministerPerDiem * juizPct);
         authorityLabel = 'Juiz Federal / Juiz Federal Substituto';
     } else if (usesStmProfile) {
         authorityRate = ministerPerDiem;
         authorityLabel = 'Ministro do STM';
     } else {
-        const desembargadorPct = Number(derived?.ratesPercentages?.desembargador ?? 0.95);
+        const desembargadorPct = Number(derived?.ratesPercentages?.desembargador ?? 0);
         authorityRate = round2(ministerPerDiem * desembargadorPct);
         authorityLabel = 'Desembargador Federal / Membro do TRF';
     }
@@ -322,7 +317,8 @@ export const resolveDailiesDiscountRules = (
     dailiesConfig: DailiesConfig | undefined,
     fallbackDivisor: number
 ): DailiesDiscountRules => {
-    const fallback = Math.max(1, Number.isFinite(fallbackDivisor) ? fallbackDivisor : 22);
+    // Zero indica divisor não cadastrado: o motor avisa e a tela não estima o desconto.
+    const fallback = Number.isFinite(fallbackDivisor) && fallbackDivisor > 0 ? fallbackDivisor : 0;
     const rules = dailiesConfig?.discountRules;
     const foodDivisorRaw = Number(rules?.foodDivisor);
     const transportDivisorRaw = Number(rules?.transportDivisor);

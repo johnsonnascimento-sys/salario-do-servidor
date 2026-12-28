@@ -149,10 +149,10 @@ export const HousingAllowanceCard: React.FC<Props> = ({
                 step={1}
                 inputMode="numeric"
                 className={styles.input}
-                value={input.diasUteisMes}
+                value={input.diasUteisMes ?? rule?.defaultBusinessDays ?? ''}
                 onChange={(event) => {
-                  const parsed = Math.max(1, Math.trunc(Number(event.target.value) || 22));
-                  patchInput({ diasUteisMes: parsed });
+                  const parsed = Math.trunc(Number(event.target.value) || 0);
+                  patchInput({ diasUteisMes: parsed >= 1 ? parsed : undefined });
                 }}
               />
             </div>

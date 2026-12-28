@@ -31,7 +31,8 @@ export interface HousingAllowanceInput {
   cargoReferencia?: string;
   despesaComprovada: number;
   diasPresenciais: number;
-  diasUteisMes: number;
+  /** Sem valor informado, vale o padrão cadastrado na regra. */
+  diasUteisMes?: number;
   semImovelOuAcumulacao: boolean;
 }
 

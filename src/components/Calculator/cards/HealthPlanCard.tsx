@@ -96,11 +96,11 @@ export const HealthPlanCard: React.FC<Props> = ({
     state.rubricasExtras,
   ).net;
   const displayNetBase = isManualNetBase ? input.remuneracaoLiquidaTitular! : (memory.referenceSalaryAmount || estimatedNetBase);
-  const capRate = rule?.monthlyPayrollCap?.rate ?? 0.085;
+  const capRate = rule?.monthlyPayrollCap?.rate;
   const displayCapAmount =
     memory.monthlyPayrollCap > 0
       ? memory.monthlyPayrollCap
-      : Math.round((displayNetBase * capRate + Number.EPSILON) * 100) / 100;
+      : capRate === undefined ? undefined : Math.round((displayNetBase * capRate + Number.EPSILON) * 100) / 100;
 
   if (isEditingNetBase) {
     return (
@@ -263,8 +263,8 @@ export const HealthPlanCard: React.FC<Props> = ({
                     </span>
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-2 text-neutral-600 dark:text-neutral-300">
-                    <span>Limite mensal de consignação ({(capRate * 100).toLocaleString('pt-BR')}%)</span>
-                    <span className="font-mono font-semibold">{formatCurrency(displayCapAmount)}</span>
+                    <span>Limite mensal de consignação {capRate === undefined ? '' : ` (${(capRate * 100).toLocaleString('pt-BR')}%)`}</span>
+                    <span className="font-mono font-semibold">{displayCapAmount === undefined ? 'não cadastrado' : formatCurrency(displayCapAmount)}</span>
                   </div>
                   <p className="text-neutral-600 dark:text-neutral-400">
                     Considera vencimentos/gratificações da folha menos IRRF, previdência e pensão alimentícia ativa. Use <strong>Personalizar cálculo</strong> para escolher parcelas, incluir pensão/remuneração externa ou informar outro valor.

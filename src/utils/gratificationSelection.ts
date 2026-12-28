@@ -25,10 +25,12 @@ export const getGasPesquisaRate = (config?: CourtConfig | null): number => {
 };
 
 export const getSpecificGratificationRate = (tipo?: string | null, config?: CourtConfig): number =>
-    tipo === 'gas_pesquisa' ? getGasPesquisaRate(config) : config?.payrollRules?.specificGratificationRate ?? 0.35;
+    tipo === 'gas_pesquisa' ? getGasPesquisaRate(config) : config?.payrollRules?.specificGratificationRate ?? 0;
 
-export const formatSpecificGratificationRate = (tipo: string, config?: CourtConfig): string =>
-    getSpecificGratificationRate(tipo, config).toLocaleString('pt-BR', { style: 'percent', maximumFractionDigits: 2 });
+export const formatSpecificGratificationRate = (tipo: string, config?: CourtConfig): string => {
+    const rate = getSpecificGratificationRate(tipo, config);
+    return rate > 0 ? rate.toLocaleString('pt-BR', { style: 'percent', maximumFractionDigits: 2 }) : 'percentual não cadastrado';
+};
 
 export const isGasGratification = (tipo?: string | null): boolean =>
     tipo === 'gas' || tipo === 'gas_pesquisa';

@@ -513,7 +513,7 @@ export const ResultsSummary: React.FC<ResultsSummaryProps> = ({
                   : undefined
               }
               dependentes={Number(state.dependentes) || 0}
-              deducaoDependente={courtConfig?.values?.deducao_dep || 189.59}
+              deducaoDependente={courtConfig?.values?.deducao_dep}
             />
           </div>
         )}

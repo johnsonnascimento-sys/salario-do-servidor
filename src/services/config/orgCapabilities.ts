@@ -4,13 +4,9 @@ import type {
   CourtConfig,
   DailiesConfig,
   DiariasAutoridadeAssistida,
-  OvertimeWeeklyPreset,
   ResolvedOrgCapabilities,
 } from '../../types';
 import {
-  DEFAULT_AQ_TITLE_OPTIONS,
-  DEFAULT_MPU_AQ_TRAINING_OPTIONS,
-  DEFAULT_PJU_AQ_TRAINING_OPTIONS,
   DEFAULT_SPECIFIC_GRATIFICATION_OPTIONS,
   MPU_2026_ADJUSTMENT_LAW_URL,
   MPU_CAREER_LAW_URL,
@@ -30,16 +26,9 @@ const CJF_AUTHORITIES: AssistedAuthorityOption[] = [
 ];
 
 const MPU_AUTHORITIES: AssistedAuthorityOption[] = [
-  { id: 'pgr_subprocurador', label: 'PGR / PG de Ramo / Subprocurador-Geral (100% PGR)', rateKey: 'pgr', defaultPercentage: 1 },
-  { id: 'procurador_regional', label: 'Procurador Regional / Procurador de Justiça (95% PGR)', rateKey: 'procurador_regional', defaultPercentage: 0.95 },
-  { id: 'procurador_republica', label: 'Procurador da República / Trabalho / Promotor (90,25% PGR)', rateKey: 'procurador_republica', defaultPercentage: 0.9025 },
-];
-
-const GENERIC_OVERTIME_PRESETS: OvertimeWeeklyPreset[] = [
-  { hours: 40, divisor: 200, label: '40h semanais (Divisor 200) — Padrão', shortLabel: '40h semanais (Divisor 200) — Padrão' },
-  { hours: 35, divisor: 175, label: '35h semanais (Divisor 175)' },
-  { hours: 30, divisor: 150, label: '30h semanais (Divisor 150)' },
-  { hours: 20, divisor: 100, label: '20h semanais (Divisor 100)' },
+  { id: 'pgr_subprocurador', label: 'PGR / PG de Ramo / Subprocurador-Geral', rateKey: 'pgr' },
+  { id: 'procurador_regional', label: 'Procurador Regional / Procurador de Justiça', rateKey: 'procurador_regional' },
+  { id: 'procurador_republica', label: 'Procurador da República / Trabalho / Promotor', rateKey: 'procurador_republica' },
 ];
 
 export const resolveDailiesCapabilities = (
@@ -151,14 +140,12 @@ export const resolveOrgCapabilities = (
   const configuredDivisor = config?.payrollRules?.overtimeMonthHours;
   const inferredWeeklyHours = caps?.overtime?.defaultWeeklyHours
     ?? (configuredDivisor && configuredDivisor > 0 ? Math.round((configuredDivisor / 30) * 6) : undefined)
-    ?? 40;
+    ?? 0;
   const defaultDivisor = caps?.overtime?.defaultDivisor
     ?? (configuredDivisor && configuredDivisor > 0 ? configuredDivisor : undefined)
-    ?? 200;
-  const monthlyHourCap = caps?.overtime?.monthlyHourCap ?? 44;
-  const weeklyHoursPresets = caps?.overtime?.weeklyHoursPresets?.length
-    ? caps.overtime.weeklyHoursPresets
-    : GENERIC_OVERTIME_PRESETS;
+    ?? 0;
+  const monthlyHourCap = caps?.overtime?.monthlyHourCap;
+  const weeklyHoursPresets = caps?.overtime?.weeklyHoursPresets ?? [];
   const nightNormProfile = caps?.nightShiftHelp?.normProfile ?? 'generic';
   const commissionBlockTitle = caps?.nightShiftHelp?.commissionBlockTitle
     ?? (nightNormProfile === 'cjf'
@@ -211,12 +198,10 @@ export const resolveOrgCapabilities = (
 
   const aqNormProfile = caps?.aq?.normativeProfile ?? (powerName === 'MPU' ? 'mpu' : 'pju');
   const aqMode = caps?.aq?.mode ?? config?.aqRules?.mode ?? (aqNormProfile === 'mpu' ? 'percentage' : 'pju_vr_transition');
-  const aqTitleOptions = caps?.aq?.titleOptions?.length ? caps.aq.titleOptions : DEFAULT_AQ_TITLE_OPTIONS;
+  const aqTitleOptions = caps?.aq?.titleOptions?.length ? caps.aq.titleOptions : config?.aqRules?.percentOptions?.titles ?? [];
   const aqTrainingOptions = caps?.aq?.trainingOptions?.length
     ? caps.aq.trainingOptions
-    : aqNormProfile === 'mpu'
-      ? DEFAULT_MPU_AQ_TRAINING_OPTIONS
-      : DEFAULT_PJU_AQ_TRAINING_OPTIONS;
+    : config?.aqRules?.percentOptions?.training ?? [];
 
   const specificGratProfile = caps?.specificGratification?.normativeProfile ?? (powerName === 'MPU' ? 'mpu' : 'pju');
   const baseSpecificGratOptions = caps?.specificGratification?.options?.length

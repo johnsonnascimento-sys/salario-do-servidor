@@ -110,7 +110,6 @@ export function buildOccupationalComposicaoBase(
         { cargo, padrao: params.padrao ?? '', performancePoints: params.performancePoints },
         baseVencimento,
         config,
-        { fallbackGajRate: 1.4 },
     );
     const gaj = secondary.amount;
     // Sem vínculo de carreira, a retribuição depende da opção do vínculo e chega apurada.

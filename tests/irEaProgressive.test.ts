@@ -255,7 +255,7 @@ test('mês de pagamento segue cabeçalho futuro e preserva competências e docum
     const config: CourtConfig = { ...mockConfig, historico_ir_metadata: { future: {
         validFrom: '2027-01-01', reference: 'Synthetic future fixture',
         rra: { reductionApplicable: false, deductDependents: false, deductComplementaryPension: false } } },
-        historico_ir_brackets: { future: irBrackets2024_2025 } };
+        historico_ir_brackets: { future: irBrackets2024_2025, '2025_jan': [{ min: 0, max: Infinity, rate: .275, deduction: 896 }] } };
     const params = mapStateToAgencyParams(state, 'cjf', config);
     assert.equal(params.irEaContext?.mesPagamento, '2027-01');
     assert.equal(params.irEaContext?.referenciaMeses, 'Documento preservado');

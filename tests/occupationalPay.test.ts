@@ -306,7 +306,7 @@ test('insalubridade com férias só exige confirmação se houver parcela de 13�
 test('holerite reaberto troca tabela de IR vencida pela única tabela confirmada para a competência', async () => {
     const current = config.historico_ir_metadata!.teste;
     const expired = { ...current, validFrom: '2025-05-01', validTo: '2025-12-31' };
-    const baseTaxConfig = { ...config, historico_ir: { '2025_maio': 100, '2026_jan': 100 },
+    const baseTaxConfig = { ...config, historico_ir: { '2025_maio': 100, '2026_jan': 100 }, historico_ir_brackets: { '2025_maio': [{ min: 0, max: Infinity, rate: .2, deduction: 100 }], '2026_jan': [{ min: 0, max: Infinity, rate: .2, deduction: 100 }] },
         historico_ir_metadata: { '2025_maio': expired, '2026_jan': current } };
     const agency = { slug: 'jmu', name: 'JMU', type: 'judiciary' };
     const scenarios = [
@@ -317,6 +317,8 @@ test('holerite reaberto troca tabela de IR vencida pela única tabela confirmada
     for (const { saved, extra, expected, status } of scenarios) {
         const activeConfig = { ...baseTaxConfig,
             historico_ir: { ...baseTaxConfig.historico_ir, ...Object.fromEntries(Object.keys(extra).map(key => [key, 100])) },
+            historico_ir_brackets: { ...baseTaxConfig.historico_ir_brackets,
+                ...Object.fromEntries(Object.keys(extra).map(key => [key, baseTaxConfig.historico_ir_brackets['2026_jan']])) },
             historico_ir_metadata: { ...baseTaxConfig.historico_ir_metadata, ...extra },
         } as CourtConfig;
         let selected: string | undefined;

@@ -287,6 +287,12 @@ export interface AQRulesConfig {
     mode?: 'pju_vr_transition' | 'percentage';
     /** Fração por conjunto de ações de treinamento; sem ela, o percentual é aplicado de uma vez. */
     treinamento_coef?: number;
+    /** Opções de AQ em percentual do vencimento básico. */
+    percent_options?: {
+        source?: string;
+        titles: Array<{ value: number; label: string }>;
+        training: Array<{ value: number; label: string }>;
+    };
     /** Opções de AQ em múltiplos do valor de referência (VR). */
     vr_multiples?: {
         source?: string;

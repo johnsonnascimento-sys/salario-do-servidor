@@ -60,7 +60,7 @@ export const getPresetHeaderInfo = (
       const divisor = entry?.divisor && entry.divisor > 0 ? entry.divisor : defaultDivisor;
       return {
         title: 'Serviço Extraordinário (HE)',
-        normBadge: `${caps.overtime.normBadgePrefix} • Divisor ${divisor}`,
+        normBadge: `${caps.overtime.normBadgePrefix} • Divisor ${divisor || 'não cadastrado'}`,
       };
     }
     case 'adicional_noturno': {
@@ -70,7 +70,7 @@ export const getPresetHeaderInfo = (
       const divisor = entry?.divisor && entry.divisor > 0 ? entry.divisor : defaultDivisor;
       return {
         title: 'Adicional Noturno',
-        normBadge: `${courtConfig?.nightShift?.normReference ?? 'Res. CJF Nº 4/2008, arts. 51 e 52'} • Divisor ${divisor}`,
+        normBadge: `${courtConfig?.nightShift?.normReference ?? 'Res. CJF Nº 4/2008, arts. 51 e 52'} • Divisor ${divisor || 'não cadastrado'}`,
       };
     }
     case 'ferias':
@@ -287,7 +287,7 @@ export const buildPresetHelpContent = (
             </>
           ) : (
             <>
-              <span className="mt-2 block">A GAE e a GAS correspondem a 35% do vencimento básico, conforme os arts. 16, § 1º, e 17, § 1º, da Lei nº 11.416/2006.</span>
+              <span className="mt-2 block">A GAE e a GAS correspondem a {formatSpecificGratificationRate('gas', courtConfig)} do vencimento básico, conforme os arts. 16, § 1º, e 17, § 1º, da Lei nº 11.416/2006.</span>
               <span className="mt-2 block"><strong>Vedação legal (Lei nº 11.416/2006, art. 16, § 2º):</strong> é vedada a percepção da GAE pelo servidor designado para o exercício de função comissionada (FC) ou nomeado para cargo em comissão (CJ).</span>
               <span className="mt-2 block"><strong>Vedação legal (Lei nº 11.416/2006, art. 17, § 2º — Lei nº 15.285/2025):</strong> é vedada a percepção da GAS pelo servidor designado para o exercício de função comissionada (FC) ou nomeado para cargo em comissão (CJ), salvo aqueles que estejam exercendo atribuições de segurança institucional e com lotação nas unidades de segurança do Poder Judiciário.</span>
               <span className="mt-2 block">Use Personalizar cálculo para conferir a composição da base e os ajustes aplicados.</span>

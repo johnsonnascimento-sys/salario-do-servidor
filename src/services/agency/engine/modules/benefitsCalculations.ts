@@ -52,6 +52,9 @@ export async function calculateBenefits(params: IAgencyCalculationParams): Promi
     if (params.commissionProfile?.receivesFoodAllowance && foodMode === 'auto' && !(foodAllowance > 0)) {
         throw new Error('Auxílio-alimentação pendente: informe o valor devido na folha do Judiciário.');
     }
+    if (receivesFood && foodMode === 'auto' && reference.missingWorkdays) {
+        throw new Error('Auxílio-alimentação pendente: os dias do mês usados no valor proporcional não estão cadastrados para este órgão.');
+    }
     const preschoolMode = resolveBenefitValueMode(params.cotaPreEscolarModo, params.cotaPreEscolar);
     const cotaPreEscolar = preschoolMode === 'manual'
         ? validateBenefitAmount(params.cotaPreEscolar, 'Auxílio pré-escolar') : reference.preschool;

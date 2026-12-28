@@ -17,7 +17,7 @@ const config: CourtConfig = {
     bases: { salario: { tecnico: { A1: 6000 } }, funcoes: {} },
     values: { food_allowance: 900, pre_school: 250 },
     historico_pss: { teste: { teto_rgps: 5000, faixas: [{ min: 0, max: 100000, rate: 0.1 }], validFrom: '2026-01-01', validTo: '2026-12-31' } },
-    historico_ir: { teste: 100 },
+    historico_ir: { teste: 100 }, historico_ir_brackets: { teste: [{ min: 0, max: Infinity, rate: 0.2, deduction: 100 }] },
     historico_ir_metadata: { teste: { validFrom: '2026-01-01', reference: 'sintética', rra: {} as any } },
     rgps: { versions: [{ validFrom: '2026-01-01', validTo: '2026-12-31', teto: 5000, faixas: [{ ate: 5000, aliq: 0.1 }], source: 'sintética' }] },
     payrollRules: {

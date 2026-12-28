@@ -1,3 +1,4 @@
+import { formatNightShiftRule } from '../../utils/nightShiftLabels';
 import { formatCurrency } from '../../utils/calculations';
 import { unifiedThirteenthLines } from '../../utils/thirteenthPresentation';
 import { resolveSecondThirteenthMode } from '../../services/agency/engine/modules/thirteenthModes';
@@ -189,7 +190,7 @@ export const buildPresetGrossLines = ({
                     { label: `Adicional Noturno unitário (+${rateLabel})`, value: entry.valorAdicionalHora },
                 ] : []),
                 {
-                    label: 'Horas noturnas computadas (52m30s)',
+                    label: `Horas noturnas computadas (${formatNightShiftRule({ ...courtConfig.nightShift!, reducedHourMinutes: entry.minutosHoraNoturna }).hour})`,
                     value: entry.horasComputadas,
                     displayValue: `${entry.horasComputadas.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} h`
                 },

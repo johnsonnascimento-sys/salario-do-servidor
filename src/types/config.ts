@@ -294,6 +294,11 @@ export interface CourtConfig {
     newSystem?: Record<string, number>;
     /** Fração do vencimento por conjunto de ações de treinamento, arredondada em separado. */
     trainingSetRate?: number;
+    /** Opções de AQ em percentual do vencimento básico. */
+    percentOptions?: {
+      titles: Array<{ value: number; label: string }>;
+      training: Array<{ value: number; label: string }>;
+    };
     /** Opções de AQ em múltiplos do valor de referência (VR). */
     vrMultiples?: {
       titles: Array<{ value: number; label: string }>;
