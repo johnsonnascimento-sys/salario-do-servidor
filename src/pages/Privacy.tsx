@@ -252,6 +252,9 @@ export default function Privacy() {
                 Não utilizamos cookies de publicidade ou rastreamento comportamental entre sites.
               </p>
               <p>
+                Medimos os acessos às páginas públicas com o Vercel Web Analytics, que não usa cookies. São registrados dados agregados, como página visitada, site de origem, país, navegador e tipo de aparelho. Não enviamos os valores da simulação, e a Minha Área fica fora da medição.
+              </p>
+              <p>
                 O armazenamento local do navegador (<code>localStorage</code>) é empregado exclusivamente de forma funcional para preservar sua preferência de tema (claro ou escuro) e manter sua sessão autenticada caso você acesse a Minha Área.
               </p>
             </div>
