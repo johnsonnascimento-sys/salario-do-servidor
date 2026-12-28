@@ -376,7 +376,7 @@ export const hasPresetValue = (presetId: PredefinedRubricId, state: CalculatorSt
             return state.diariasQtd > 0 || state.diariasEmbarque !== 'nenhum' ||
                 Boolean(state.diariasDataInicio || state.diariasDataFim) ||
                 (Array.isArray(state.diariasTrechosTransporte) && state.diariasTrechosTransporte.length > 0) ||
-                (state.diariasVeiculoProprioKm ?? 0) > 0;
+                (state.diariasVeiculoProprioKm ?? 0) > 0 || Boolean(state.diariasExterior?.ativo);
         case 'pensao':
             return Boolean(state.pensaoAlimenticiaAtiva || (state.pensao && state.pensao > 0));
         default:

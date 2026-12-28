@@ -97,6 +97,7 @@ export const mapCalculationResult = (
         diariasDiasDescontoTransporteCalc: bd.diariasDiasDescTransp || 0,
         diariasVeiculoProprioKmConsiderado: bd.diariasVeiculoProprioKmConsiderado || 0,
         diariasVeiculoProprioValor: bd.diariasVeiculoProprioValor || 0,
+        diariasExteriorMemory: bd.diariasExteriorMemory,
         licencaValor: bd.licencaCompensatoria || 0,
         licencaBageValor: bd.licencaCompensatoriaBage || 0,
         transporteIndenizacaoValor: bd.transporteIndenizacaoValor || 0,

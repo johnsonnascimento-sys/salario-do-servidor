@@ -90,6 +90,37 @@
           "O limite de R$ 1.153,37 é conferido em cada dia, já com o adicional e depois dos descontos dos auxílios. No dia de meia diária, vale metade do limite (art. 25-A).",
           "Hospedagem fornecida pela Administração reduz a diária à metade (art. 2º, II, b). Alimentação e transporte fornecidos não têm redução prevista na Resolução."
         ]
+      },
+      "abroad": {
+        "source": "Resolução CSJT nº 124/2013, arts. 17 a 20 e Anexo I, sobre a diária de Ministro do STF no exterior, US$ 959,40 (Portaria CJF nº 315/2026)",
+        "minister_per_diem": 959.4,
+        "rates": {
+          "ministro": 959.4,
+          "desembargador": 911.43,
+          "juiz": 863.46,
+          "juiz_titular": 863.46,
+          "juiz_substituto": 863.46,
+          "cj": 527.67,
+          "analista": 527.67,
+          "tecnico": 431.73,
+          "auxiliar": 431.73,
+          "fc1": 431.73,
+          "fc2": 431.73,
+          "fc3": 431.73,
+          "fc4": 431.73,
+          "fc5": 431.73,
+          "fc6": 431.73
+        },
+        "external_gloss": {
+          "hospedagem": 0.5
+        },
+        "reduction_ids": [
+          "mais_de_7_dias"
+        ],
+        "notices": [
+          "O adicional de deslocamento só é pago em viagem no território nacional (art. 3º).",
+          "O limite da LDO vale só para viagem no território nacional."
+        ]
       }
     },
     "transport_indemnity": {

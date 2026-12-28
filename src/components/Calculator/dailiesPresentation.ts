@@ -10,6 +10,8 @@ import {
   resolveDailiesEmbarkationAdditional,
   summarizeDailiesPeriodMode,
 } from '../../utils/dailiesRules';
+import { formatUsd, getAbroadDailiesConfig, isDailiesAbroad, resolveAbroadDailyRate } from '../../utils/dailiesAbroad';
+import { formatCurrency } from '../../utils/calculations';
 
 export const transportLegs = [
   { id: 'afastamento_origem', label: 'Ida: residência ou trabalho → embarque' },
@@ -27,15 +29,19 @@ export const getDailiesPresentation = (state: CalculatorState, config?: CourtCon
   const dailiesCap = resolveOrgCapabilities(config).dailies;
   const isMagistrate = /juiz|desembargador|magistrado/i.test(state.cargo || '');
   const rules = resolveDailiesDiscountRules(config?.dailies, config?.payrollRules?.transportWorkdays || 0);
-  const period = state.diariasModoDesconto === 'periodo'
+  const abroad = isDailiesAbroad(state.diariasExterior, config?.dailies);
+  /** Tabela usada nas condições da viagem: em dólar quando é ao exterior. */
+  const rateConfig = abroad ? getAbroadDailiesConfig(config!.dailies!) : config?.dailies;
+  const embarkationCurrency = abroad ? config!.dailies!.abroad!.embarkationCurrency : 'BRL';
+  const embarkationConfig = embarkationCurrency === 'BRL' ? config?.dailies : rateConfig;
+  const period = !abroad && state.diariasModoDesconto === 'periodo'
     ? summarizeDailiesPeriodMode(state.diariasDataInicio, state.diariasDataFim, {
         ...rules,
         excludeWeekendsAndHolidays: true,
         holidays: state.diariasFeriados || [],
       })
     : null;
-  const dailyRate = resolveDailiesDailyRate({
-    dailiesConfig: config?.dailies,
+  const rateInput = {
     cargo: state.cargo,
     funcao: state.funcao,
     hasCommissionRole: Boolean(state.funcao && /^(cj|cc|cne)/i.test(state.funcao)),
@@ -46,17 +52,19 @@ export const getDailiesPresentation = (state: CalculatorState, config?: CourtCon
     reducoes: state.diariasReducoes,
     equipeTrabalho: state.diariasEquipeTrabalho,
     equipeTrabalhoMaiorCargo: state.diariasEquipeTrabalhoMaiorCargo,
-  });
+  };
+  const dailyRate = resolveDailiesDailyRate({ ...rateInput, dailiesConfig: config?.dailies });
+  const abroadRate = abroad ? resolveAbroadDailyRate(config!.dailies!, rateInput) : 0;
   const additional = resolveDailiesEmbarkationAdditional({
-    dailiesConfig: config?.dailies,
+    dailiesConfig: embarkationConfig,
     embarkationType: params.diariasEmbarque,
     trechosTransporte: params.diariasTrechosTransporte,
   });
-  const full = resolveDailiesEmbarkationAdditional({ dailiesConfig: config?.dailies, embarkationType: 'completo' });
-  const half = resolveDailiesEmbarkationAdditional({ dailiesConfig: config?.dailies, embarkationType: 'metade' });
+  const full = resolveDailiesEmbarkationAdditional({ dailiesConfig: embarkationConfig, embarkationType: 'completo' });
+  const half = resolveDailiesEmbarkationAdditional({ dailiesConfig: embarkationConfig, embarkationType: 'metade' });
   const assisted = !isMagistrate && state.diariasAssessoramentoMagistrado
     ? resolveAssistedAuthorityDailyRate(
-        config?.dailies,
+        rateConfig,
         params.diariasAutoridadeAssistida!,
         Boolean(state.diariasAcompanhamentoIntegral)
       )
@@ -72,6 +80,12 @@ export const getDailiesPresentation = (state: CalculatorState, config?: CourtCon
     isMagistrate,
     rules,
     period,
+    abroad,
+    abroadRate,
+    rateConfig,
+    rateMoney: abroad ? formatUsd : formatCurrency,
+    embarkationCurrency,
+    embarkationMoney: embarkationCurrency === 'USD' ? formatUsd : formatCurrency,
     dailyRate,
     additional,
     full,

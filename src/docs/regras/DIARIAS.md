@@ -113,3 +113,25 @@ Base: [Resolução CSJT nº 124/2013](https://juslaboris.tst.jus.br/handle/20.50
 5. **Lançamento por quantidade.** Os dias de desconto ocupam os primeiros dias da viagem. O lançamento por datas usa os dias úteis reais.
 6. **Autoridade assistida** com `rateKey` usa a diária da tabela do órgão.
 7. **Fora do cálculo, com aviso:** tabela do TST ([Ato GDGSET.GP nº 400/2026](https://juslaboris.tst.jus.br/handle/20.500.12178/268126)) e valores menores que o TRT fixe dentro da própria região (art. 6º, § 2º).
+
+## Viagem internacional
+
+A pessoa escolhe **Nacional** ou **Internacional** no card. A opção só aparece quando o órgão tem `dailies_rules.abroad` em `org_config`: JMU, Justiça Federal, Justiça do Trabalho e MPU. A Regra geral do PJU não tem.
+
+| Órgão | Norma | Analista | Técnico | CJ / CC | Adicional |
+| --- | --- | --- | --- | --- | --- |
+| JMU | Ato Normativo STM nº 799/2024, art. 11 e Anexo II | US$ 527,67 | US$ 431,73 | US$ 575,64 | US$ 383,76 (ida e volta) |
+| Justiça Federal | Resolução CJF nº 340/2015, arts. 7º a 9º, e Portaria CJF nº 315/2026 | US$ 527,67 | US$ 431,73 | US$ 527,67 | R$ 680,00, em reais |
+| Justiça do Trabalho | Resolução CSJT nº 124/2013, arts. 17 a 20 e Anexo I | US$ 527,67 | US$ 431,73 | US$ 527,67 | Só em viagem nacional (art. 3º) |
+| MPU | Portaria PGR/MPU nº 41/2014, arts. 17 a 19 e Anexo I | US$ 527,67 | US$ 431,73 | CC-1 a CC-4: US$ 527,67; CC-5 em diante: US$ 911,43 | Fora do cálculo, com aviso |
+
+1. **Origem dos valores.** JMU e Justiça Federal têm tabela publicada em dólar. Nos TRTs e no MPU, o valor é o percentual da norma sobre a diária de Ministro do STF no exterior, US$ 959,40.
+2. **Dias.** São lançados por quantidade, inteiros, sem meia diária na volta. Na JMU, contam as datas do evento (art. 11, §§ 1º e 2º).
+3. **Câmbio.** A pessoa informa a cotação. Sem ela, o card mostra só o dólar e nada entra em reais.
+4. **Dias no Brasil.** O pernoite em território nacional, na ida ou na volta, é lançado à parte e segue a regra nacional, sem o adicional.
+5. **Limite da LDO.** Não reduz os dias no exterior. O limite é da diária nacional (Portaria CJF nº 315/2026, art. 1º, parágrafo único, e Portaria PGR/MPU nº 41/2014, art. 6º, § 7º). Na JMU, a coluna do limite só existe no Anexo I. Nos dias no Brasil, o limite continua valendo.
+6. **Descontos dos auxílios.** A pessoa informa os dias úteis no exterior. O Ato do STM só prevê o desconto ao tratar da diária nacional, e o card avisa.
+7. **Benefícios fornecidos.** JMU: 55%, 25% e 20%. Justiça Federal e do Trabalho: hospedagem reduz à metade. MPU: hospedagem ou alimentação reduz à metade, sem somar as duas.
+8. **Reduções.** Nos TRTs, a de mais de 7 dias vale no exterior; a de destino no país, não.
+9. **Quem vem de fora da carreira com FC** usa o valor da função na tabela. Se a norma não traz esse valor, como na JMU, o motor avisa que as diárias estão pendentes.
+10. **Pendência do MPU.** A Portaria não diz se os 15% por trecho são calculados em dólar ou em reais na viagem ao exterior.

@@ -4,6 +4,7 @@ import { CalculatorState, CalculatedPayrollState, INITIAL_STATE, OvertimeEntry }
 import type { PayslipResultRow } from '../types/user';
 import { resolveBenefitValueMode } from '../services/config/benefitReference';
 import { restoreLegacyBenefits } from './calculatorLegacyHydration';
+import { normalizeDailiesAbroad } from './dailiesAbroad';
 import { hydrateHealthPlanInput, hydrateHousingAllowanceInput } from './healthAndHousingState';
 
 /** Freeze legacy historical fallbacks before a deliberate change to the monthly selection. */
@@ -116,6 +117,7 @@ export const CALCULATED_STATE_KEYS: Array<keyof CalculatedPayrollState> = [
     'diariasDiasDescontoTransporteCalc',
     'diariasVeiculoProprioKmConsiderado',
     'diariasVeiculoProprioValor',
+    'diariasExteriorMemory',
     'licencaValor',
     'licencaBageValor',
     'transporteIndenizacaoValor',
@@ -427,6 +429,7 @@ export const hydrateCalculatorState = (snapshot: unknown, savedRows: PayslipResu
         diariasEquipeTrabalho: Boolean(merged.diariasEquipeTrabalho),
         diariasEquipeTrabalhoMaiorCargo: String(merged.diariasEquipeTrabalhoMaiorCargo || '').trim(),
         diariasVeiculoProprioKm: Math.max(0, Number(merged.diariasVeiculoProprioKm) || 0),
+        diariasExterior: normalizeDailiesAbroad(merged.diariasExterior),
     };
 };
 

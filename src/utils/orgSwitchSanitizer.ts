@@ -36,7 +36,8 @@ export function sanitizeStateForOrgSwitch(
     state.diariasModoDesconto === 'periodo' ||
     state.diariasEmbarque !== 'nenhum' ||
     (state.diariasTrechosTransporte?.length ?? 0) > 0 ||
-    (state.diariasVeiculoProprioKm ?? 0) > 0;
+    (state.diariasVeiculoProprioKm ?? 0) > 0 ||
+    Boolean(state.diariasExterior?.ativo);
 
   if (!isDailiesEnabled(nextConfig)) {
     if (hasDailiesData) {
@@ -69,6 +70,8 @@ export function sanitizeStateForOrgSwitch(
       diariasComparacaoAerea: undefined,
       diariasVeiculoProprioKmConsiderado: 0,
       diariasVeiculoProprioValor: 0,
+      diariasExterior: undefined,
+      diariasExteriorMemory: undefined,
     };
   } else {
     if (!nextConfig.dailies?.ldoCap?.allocateEmbarkationByDay) nextState.diariasEmbarqueSentido = undefined;
@@ -89,6 +92,11 @@ export function sanitizeStateForOrgSwitch(
     if (nextReductions.length !== reductions.length) {
       nextState.diariasReducoes = nextReductions;
       adjustments.push('Reduções da diária removidas (não previstas para este órgão).');
+    }
+    if (state.diariasExterior?.ativo && !nextConfig.dailies?.abroad) {
+      nextState.diariasExterior = undefined;
+      nextState.diariasExteriorMemory = undefined;
+      adjustments.push('Viagem ao exterior removida das diárias (sem tabela cadastrada para este órgão).');
     }
     if (!nextConfig.dailies?.ownVehicle?.enabled && (state.diariasVeiculoProprioKm ?? 0) > 0) {
       nextState.diariasVeiculoProprioKm = 0;

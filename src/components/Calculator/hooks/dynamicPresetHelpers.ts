@@ -298,6 +298,7 @@ export const clearPresetFields = (
             update('diariasComparacaoAerea', undefined);
             update('diariasVeiculoProprioKmConsiderado', 0);
             update('diariasVeiculoProprioValor', 0);
+            update('diariasExterior', undefined);
             break;
         case 'pensao':
             update('pensaoAlimenticiaAtiva', false);

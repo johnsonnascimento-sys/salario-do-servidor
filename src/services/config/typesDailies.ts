@@ -62,6 +62,18 @@ export interface DailiesRulesConfig {
     };
     rate_reductions?: Array<{ id: string; label: string; factor: number; reference?: string; server_only?: boolean }>;
     normative_info?: DailiesNormativeInfoConfig;
+    /** Tabela em dólar para viagem ao exterior. */
+    abroad?: {
+        source: string;
+        minister_per_diem: number;
+        rates: Record<string, number>;
+        embarkation_currency?: 'USD' | 'BRL';
+        embarkation_additional?: { completo: number; metade: number };
+        external_gloss?: { hospedagem?: number; alimentacao?: number; transporte?: number };
+        external_gloss_limit?: number;
+        reduction_ids?: string[];
+        notices?: string[];
+    };
     own_vehicle?: {
         require_air_cost_comparison?: boolean;
         enabled: boolean;

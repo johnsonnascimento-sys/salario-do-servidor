@@ -251,6 +251,7 @@ export interface IAgencyCalculationParams extends ICalculationParams {
     diariasEquipeTrabalho?: boolean;
     diariasEquipeTrabalhoMaiorCargo?: string;
     diariasVeiculoProprioKm?: number;
+    diariasExterior?: import('../../../types/dailiesAbroad').DailiesAbroadInput;
     diariasComparacaoAerea?: { vooRegular?: boolean; custoVeiculo?: number; custoAereo?: number };
     licencaModalidade?: string;
     licencaDiasElegiveis?: number;

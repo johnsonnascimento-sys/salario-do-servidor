@@ -16,6 +16,7 @@ import { sanitizeStateForOrgSwitch } from '../src/utils/orgSwitchSanitizer';
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const sheet = JSON.parse(read('supabase/catalogs/pju/tst.json'));
 const migration = read('supabase/migrations/20261230220000_labor_courts_beta.sql');
+const abroadMigration = read('supabase/migrations/20261230230000_dailies_abroad.sql');
 const baseline = JSON.parse(read('tests/fixtures/federal-irrf-baseline-2026.json'));
 
 /** Regras do PJU que a ficha herda, com os valores da JMU que ela precisa trocar. */
@@ -141,17 +142,21 @@ test('Troca de órgão: a redução da diária não segue para quem não tem a r
 test('Justiça do Trabalho: ficha, lista de reserva e migration iguais; a migration só grava sobre a ficha vazia', async () => {
     const fallback = FALLBACK_PUBLIC_ORG_CATALOG.find(item => item.org_slug === 'tst')!;
     for (const key of ['org_name', 'short_name', 'status', 'description', 'display_order'] as const) assert.equal(fallback[key], sheet[key], key);
-    assert.deepEqual(JSON.parse(migration.split('$jt_config$')[1]), configuration);
+    // A tabela do exterior entrou depois, em migration própria.
+    const { abroad: _abroad, ...nationalDailies } = configuration.dailies_rules;
+    assert.deepEqual(JSON.parse(migration.split('$jt_config$')[1]), { ...configuration, dailies_rules: nationalDailies });
 
     const db = new PGlite();
     try {
         await db.exec(`CREATE TABLE public.org_config (org_slug text PRIMARY KEY, org_name text, short_name text, power_name text, sphere text,
             branch text, status text, description text, display_order int, configuration jsonb);
-            CREATE TABLE public.normative_acts (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), document jsonb);
+            CREATE TABLE public.normative_acts (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), revision int NOT NULL DEFAULT 1, updated_at timestamptz NOT NULL DEFAULT now(), document jsonb);
             INSERT INTO org_config (org_slug, power_name, sphere, branch, status, configuration)
                 VALUES ('tst', 'PJU', 'federal', 'pju', 'coming_soon', '{}'), ('trt2', 'PJU', 'federal', 'pju', 'coming_soon', '{}');`);
         const rows = async () => (await db.query<any>('SELECT * FROM org_config ORDER BY org_slug')).rows;
         await db.exec(migration);
+        const beforeAbroad = await rows();
+        await db.exec(abroadMigration);
         const first = await rows();
         assert.equal(first.find(row => row.org_slug === 'trt2').status, 'coming_soon');
         assert.deepEqual(first.find(row => row.org_slug === 'tst'), sheet);
@@ -161,8 +166,11 @@ test('Justiça do Trabalho: ficha, lista de reserva e migration iguais; a migrat
             assert.match(act.source, /^https:/);
             for (const item of act.applications) assert.ok(['implemented', 'review', 'update'].includes(item.status), act.number);
         }
-        await db.exec(migration);
+        await db.exec(abroadMigration);
         assert.deepEqual(await rows(), first);
+        await db.exec(`UPDATE org_config SET configuration = configuration #- '{dailies_rules,abroad}'`);
+        await db.exec(migration);
+        assert.deepEqual(await rows(), beforeAbroad);
         assert.equal((await db.query('SELECT 1 FROM normative_acts')).rows.length, acts.length);
 
         await db.exec(`UPDATE org_config SET configuration = '{"payroll_rules": {}}' WHERE org_slug = 'tst'`);

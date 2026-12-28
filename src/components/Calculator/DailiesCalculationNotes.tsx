@@ -1,6 +1,7 @@
 import React from 'react';
 import { CalculatorState, CourtConfig } from '../../types';
 import { formatCurrency } from '../../utils/calculations';
+import { formatUsd } from '../../utils/dailiesAbroad';
 import { formatTravelDate, formatTravelDates, getDailiesPresentation } from './dailiesPresentation';
 
 export const DailiesHelp: React.FC<{ config: CourtConfig }> = ({ config }) => {
@@ -13,15 +14,23 @@ export const DailiesHelp: React.FC<{ config: CourtConfig }> = ({ config }) => {
         <span className="mt-2 block">Use Personalizar cálculo para ajustar o adicional, feriados, condições da viagem, descontos de auxílios e benefícios fornecidos. Sábados, domingos e feriados indicados são excluídos dos descontos automáticos de auxílios, sem excluir as diárias da viagem.</span>
         <span className="mt-2 block">O desconto de auxílio-transporte é proporcional ao valor do benefício após a cota-parte.</span>
         {config.dailies?.embarkationDescription && <span className="mt-2 block">{config.dailies.embarkationDescription}</span>}
+        {config.dailies?.abroad && <span className="mt-2 block">Viagem internacional: {config.dailies.abroad.source}. O valor em reais usa a cotação que você informar.</span>}
         {info?.notes?.map((note, index) => <span key={index} className="mt-2 block">{note}</span>)}
     </>;
 };
 
 export const DailiesCalculationNotes: React.FC<{ state: CalculatorState; config: CourtConfig }> = ({ state, config }) => {
-    const { normProfile, rules, period, dailyRate, assisted, ownVehicle, ownVehicleConfig } = getDailiesPresentation(state, config);
+    const { normProfile, rules, period, dailyRate, assisted, ownVehicle, ownVehicleConfig, abroad, rateMoney } = getDailiesPresentation(state, config);
+    const trip = abroad ? state.diariasExteriorMemory : undefined;
     return <div className="space-y-2 pt-3 text-body-xs text-neutral-600 dark:text-neutral-300" aria-label="Memória da viagem">
-        <p>Diária unitária: {formatCurrency(dailyRate)}.</p>
-        {assisted && <p>Autoridade assistida: {assisted.authorityLabel}. Referência: {formatCurrency(assisted.authorityRate)}; percentual aplicado: {((assisted.percentage || 0) * 100).toLocaleString('pt-BR')}%.</p>}
+        {trip && <>
+            <p>Exterior: {trip.dias.toLocaleString('pt-BR')} {trip.dias === 1 ? 'dia' : 'dias'} × {formatUsd(trip.valorUnitarioUsd)} = {formatUsd(trip.diariasUsd)}, sem meia diária no retorno.</p>
+            <p>{trip.cotacao ? `Cotação informada: R$ ${trip.cotacao.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 4 })} por dólar.` : 'Sem cotação: a parte em dólar não foi somada em reais.'}</p>
+            <p>O limite da LDO vale para viagem no território nacional e não reduz os dias no exterior.</p>
+            <p>Fonte: {config.dailies?.abroad?.source}.</p>
+        </>}
+        <p>{trip ? 'Diária nacional unitária' : 'Diária unitária'}: {formatCurrency(dailyRate)}.</p>
+        {assisted && <p>Autoridade assistida: {assisted.authorityLabel}. Referência: {rateMoney(assisted.authorityRate)}; percentual aplicado: {((assisted.percentage || 0) * 100).toLocaleString('pt-BR')}%.</p>}
         {ownVehicleConfig?.enabled && (state.diariasVeiculoProprioKm ?? 0) > 0 && (
             <p>Veículo próprio: {(state.diariasVeiculoProprioKm ?? 0).toLocaleString('pt-BR')} km informados; {ownVehicle.kmConsiderado.toLocaleString('pt-BR')} km considerados{ownVehicleConfig.maxKmPerTrip ? ` (limite de ${ownVehicleConfig.maxKmPerTrip.toLocaleString('pt-BR')} km por viagem)` : ''} × {formatCurrency(ownVehicle.ratePerKm)}/km = {formatCurrency(ownVehicle.valor)}.</p>
         )}

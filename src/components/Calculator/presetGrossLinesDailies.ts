@@ -7,6 +7,7 @@ import {
   resolveDailiesEmbarkationAdditional,
   summarizeDailiesPeriodMode,
 } from '../../utils/dailiesRules';
+import { formatUsd, isDailiesAbroad } from '../../utils/dailiesAbroad';
 import { PresetGrossLine, roundCurrency } from './dynamicPayrollForm.helpers';
 
 export const buildDailiesGrossLines = (
@@ -46,13 +47,14 @@ export const buildDailiesGrossLines = (
   }));
 
   const dailiesParams = mapStateToAgencyParams(state, courtConfig?.orgSlug || '', courtConfig);
-  const adicionalEmbarque = roundCurrency(resolveDailiesEmbarkationAdditional({
+  const exterior = isDailiesAbroad(state.diariasExterior, courtConfig?.dailies) ? state.diariasExteriorMemory : undefined;
+  const adicionalEmbarque = exterior ? exterior.embarqueBrl : roundCurrency(resolveDailiesEmbarkationAdditional({
     dailiesConfig: courtConfig?.dailies,
     embarkationType: dailiesParams.diariasEmbarque,
     trechosTransporte: dailiesParams.diariasTrechosTransporte,
   }));
   const veiculoProprioValor = roundCurrency(state.diariasVeiculoProprioValor || 0);
-  const diariasSemEmbarque = roundCurrency(Math.max(0, (state.diariasBruto || 0) - adicionalEmbarque - veiculoProprioValor));
+  const diariasSemEmbarque = roundCurrency(Math.max(0, (state.diariasBruto || 0) - adicionalEmbarque - veiculoProprioValor - (exterior?.diariasBrl ?? 0)));
   const meiaDiariaRetorno = periodSummary?.halfDailyApplied ? roundCurrency(dailyRate * 0.5) : 0;
   const meioDescAuxAlimRetorno = periodSummary?.halfDiscountApplied && state.diariasDescontarAlimentacao && discountRules.foodDivisor > 0
     ? roundCurrency(((state.auxAlimentacaoValor ?? state.auxAlimentacao) / discountRules.foodDivisor) * 0.5)
@@ -65,7 +67,8 @@ export const buildDailiesGrossLines = (
   const embarkationLabel = courtConfig?.dailies?.embarkationLabel?.trim() || 'Adicional de embarque';
 
   const lines: PresetGrossLine[] = [
-    { label: `Diárias sem ${embarkationLabel.toLowerCase()}`, value: diariasSemEmbarque },
+    { label: exterior ? 'Diárias nacionais' : `Diárias sem ${embarkationLabel.toLowerCase()}`, value: diariasSemEmbarque },
+    ...(exterior ? [{ label: `Diárias no exterior (${formatUsd(exterior.diariasUsd)})`, value: exterior.diariasBrl }] : []),
     { label: embarkationLabel, value: adicionalEmbarque },
     ...(veiculoProprioValor > 0 ? [{ label: 'Indenização veículo próprio', value: veiculoProprioValor }] : []),
     { label: 'Diárias brutas', value: roundCurrency(state.diariasBruto || 0) },
@@ -77,7 +80,8 @@ export const buildDailiesGrossLines = (
 
   const ldoEnabled = Boolean(courtConfig?.dailies?.ldoCap?.enabled);
   const ldoLimit = roundCurrency(Number(courtConfig?.dailies?.ldoCap?.perDiemLimit || 0));
-  if (ldoEnabled && ldoLimit > 0) {
+  // Com viagem ao exterior, o bruto mistura dias fora do alcance do limite; o corte nacional segue abaixo.
+  if (ldoEnabled && ldoLimit > 0 && !exterior) {
     lines.push({ label: 'Limite LDO vigente (por diária)', value: ldoLimit });
     lines.push({
       label: 'Valor enquadrado no limite LDO',

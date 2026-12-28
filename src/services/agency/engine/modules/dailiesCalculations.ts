@@ -9,7 +9,10 @@
  * - Deducoes internas (auxilio-alimentacao/transporte)
  */
 
+import type { DailiesAbroadMemory } from '../../../../types';
+import { isDailiesAbroad } from '../../../../utils/dailiesAbroad';
 import { IAgencyCalculationParams } from '../types';
+import { calculateAbroadDailies } from './dailiesAbroadCalculations';
 import {
     applyLdoCapToDailiesGross,
     calculateOwnVehicleIndemnity,
@@ -41,6 +44,7 @@ export interface DailiesResult {
     diasDescontoTransp: number;
     veiculoProprioKmConsiderado: number;
     veiculoProprioValor: number;
+    exterior?: DailiesAbroadMemory;
 }
 
 const round2 = (value: number) => Math.round(value * 100) / 100;
@@ -58,6 +62,39 @@ function validateAirCostComparison(comparison: IAgencyCalculationParams['diarias
     if (round2(custoVeiculo) > round2(custoAereo)) {
         throw new Error('Veículo próprio: o custo total do deslocamento supera o custo por transporte aéreo.');
     }
+}
+
+/** Dias no Brasil pela regra nacional, sem o adicional, mais os dias no exterior pela tabela em dólar. */
+async function calculateTripAbroad(params: IAgencyCalculationParams): Promise<DailiesResult> {
+    const national = await calculateDailies({
+        ...params,
+        diariasExterior: undefined,
+        diariasModoDesconto: 'manual',
+        diariasEmbarque: 'nenhum',
+        diariasEmbarqueSentido: undefined,
+        diariasTrechosTransporte: undefined,
+    });
+    const abroad = await calculateAbroadDailies(params);
+    const sum = (...values: number[]) => round2(values.reduce((total, value) => total + value, 0));
+    const counted = abroad.cotacao ? params.diariasExterior : undefined;
+    const bruto = sum(national.bruto, abroad.diariasBrl, abroad.embarqueBrl);
+    const glosa = sum(national.glosa, abroad.glosaBrl);
+    const deducoes = sum(national.deducoes, abroad.descAlim, abroad.descTransp);
+    const parts = sum(national.valor, abroad.totalBrl);
+    const byLines = sum(bruto, -glosa, -national.corteLdo, -deducoes);
+    return {
+        ...national,
+        // O total fecha com as linhas exibidas. Só difere quando um desconto zera uma das partes.
+        valor: Math.abs(parts - byLines) < 0.05 ? byLines : parts,
+        bruto,
+        glosa,
+        deducoes,
+        descAlim: sum(national.descAlim, abroad.descAlim),
+        descTransp: sum(national.descTransp, abroad.descTransp),
+        diasDescontoAlim: sum(national.diasDescontoAlim, abroad.descAlim > 0 ? Number(counted?.diasDescAlimentacao) || 0 : 0),
+        diasDescontoTransp: sum(national.diasDescontoTransp, abroad.descTransp > 0 ? Number(counted?.diasDescTransporte) || 0 : 0),
+        exterior: abroad,
+    };
 }
 
 /**
@@ -86,6 +123,7 @@ export async function calculateDailies(params: IAgencyCalculationParams): Promis
             veiculoProprioValor: 0,
         };
     }
+    if (isDailiesAbroad(params.diariasExterior, dailiesConfig)) return calculateTripAbroad(params);
     const payrollRules = getPayrollRules(params.agencyConfig);
     const manualDailiesQty = Math.max(0, Number(params.diariasQtd) || 0);
     const discountRules = resolveDailiesDiscountRules(
