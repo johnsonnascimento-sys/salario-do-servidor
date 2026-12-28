@@ -6,6 +6,7 @@ import { calculateBase, calculateBaseComponents } from '../src/services/agency/e
 import { calculateDeductions } from '../src/services/agency/engine/modules/deductionsCalculations';
 import { calculateCommissionIncomeTax, calculateCommissionInss, resolveCommissionPay } from '../src/services/agency/engine/modules/commissionCalculations';
 import { AgencyCalculationEngine } from '../src/services/agency/engine/AgencyCalculationEngine';
+import { calculateThirteenth } from '../src/services/agency/engine/modules/thirteenthCalculations';
 import { calculateGaacta } from '../src/services/agency/engine/modules/gaactaCalculations';
 import { mapStateToAgencyParams } from '../src/services/agency/adapters/stateToParams';
 import { hydrateCalculatorState, stripCalculatedFieldsFromCalculatorState } from '../src/utils/calculatorState';
@@ -363,3 +364,19 @@ test('GAACTA com hora extra: o cálculo só trava onde a norma do órgão veda o
     assert.equal(cjf.breakdown.heTotal, recess.breakdown.heTotal);
     assert.equal(cjf.breakdown.gaacta, recess.breakdown.gaacta);
 });
+
+for (const versioned of [true, false]) {
+    test(`CJF: CJ sem vínculo efetivo não paga INSS nem IR sobre a GAACTA do 13º (${versioned ? 'fluxo versionado' : 'snapshot antigo'})`, async () => {
+        const run = (profile: 'cjf' | 'stm', gaacta: number) => calculateThirteenth(params({ tipoCalculo: 'nov', funcao: 'cj1',
+            agencyConfig: { ...config, capabilities: { specialCompensation: { normativeProfile: profile } } },
+            specificCreditAmounts: { gaacta }, decimoRubricasInclusas: { 'specific-credit:gaacta': true },
+            ...(versioned ? { thirteenthPayroll: { version: 1 as const, firstSelected: true, secondSelected: true,
+                firstMode: 'automatico' as const, secondMode: 'automatico' as const, advances: [], secondEntries: [] } } : {}) }));
+        for (const profile of ['cjf', 'stm'] as const) {
+            const [base, result] = [await run(profile, 0), await run(profile, 1500)];
+            assert.equal(result.gratNatalinaTotal, base.gratNatalinaTotal + 1500);
+            assert.equal(result.ir13 === base.ir13, profile === 'cjf');
+            assert.equal(result.rgpsMemory?.base === base.rgpsMemory?.base, profile === 'cjf');
+        }
+    });
+}

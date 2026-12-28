@@ -243,3 +243,21 @@ test('card recolhido mostra o saldo do 13º nesta folha após o abatimento do ad
     assert.deepEqual(amounts(), ['R$ 3.000,27', 'R$ 3.000,27']);
     act(() => tree.unmount());
 });
+
+for (const profile of ['cjf', 'stm'] as const) {
+    test(`orientação da GAACTA no 13º ${profile === 'cjf' ? 'aparece no CJF para quem ocupa CJ' : 'não aparece na JMU'}`, async () => {
+        const gaactaConfig: CourtConfig = { ...config, capabilities: { specialCompensation: { normativeProfile: profile } },
+            gaactaRules: { enabled: true, versions: [{ validFrom: '2026-06', percentage: 0.15, reference: 'Synthetic fixture' }] } };
+        for (const funcao of ['cj3', 'fc1']) {
+            let tree!: ReturnType<typeof create>;
+            act(() => { tree = create(<ThirteenthCard state={{ ...input, funcao }} update={() => {}} styles={styles}
+                courtConfig={gaactaConfig} competenciaReferencia="12/2026" />); });
+            const visible = profile === 'cjf' && funcao === 'cj3';
+            assert.equal(/Resoluções CJF nº 1\.001\/2026/.test(textOf(tree.root)), visible);
+            act(() => button(tree, 'Personalizar cálculo').props.onClick());
+            await flush();
+            assert.equal(/sem Imposto de Renda e sem previdência/.test(textOf(tree.root)), visible);
+            act(() => tree.unmount());
+        }
+    });
+}
