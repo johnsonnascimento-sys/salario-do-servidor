@@ -11,6 +11,7 @@
  */
 
 import { resolvePeriodicSpecificCredits } from '../specificCreditComposition';
+import { isThirteenthGaactaExempt } from './gaactaCalculations';
 import { calculateThirteenthLedger } from './thirteenthLedger';
 import type { ThirteenthCalculationMemory } from '../../../../types/thirteenth';
 import { automaticSecondThirteenthAmount, resolveSecondThirteenthMode } from './thirteenthModes';
@@ -129,6 +130,9 @@ export async function calculateThirteenth(params: IAgencyCalculationParams, retr
         ? await resolvePeriodicSpecificCredits(params, params.decimoRubricasInclusas) : [];
     baseSemFC += specificCredits.reduce((sum, part) => sum + part.valor, 0);
 
+    const exemptGaacta = isThirteenthGaactaExempt(config)
+        ? specificCredits.find(part => part.key === 'gaacta')?.valor ?? 0 : 0;
+
     const metadeVencimento13 = baseSemFC / 2;
     const metadeFC13 = funcaoValor / 2;
 
@@ -220,7 +224,11 @@ export async function calculateThirteenth(params: IAgencyCalculationParams, retr
 
         const baseVencTributavel13 = primeiraVencParaTributo + segunda13Venc;
         const baseFCTributavel13 = primeiraFCParaTributo + segunda13FC;
-        const base13Tributavel = baseVencTributavel13 + baseFCTributavel13;
+        const fatorVenc =
+            baseSemFC > 0
+                ? Math.min(1, Math.max(0, baseVencTributavel13 / baseSemFC))
+                : 0;
+        const base13Tributavel = baseVencTributavel13 + baseFCTributavel13 - exemptGaacta * fatorVenc;
 
         if (params.commissionProfile) {
             if (params.commissionProfile.kind === 'exclusive_cj') {
@@ -250,11 +258,6 @@ export async function calculateThirteenth(params: IAgencyCalculationParams, retr
                 incomeTaxMemory,
             );
         } else {
-
-        const fatorVenc =
-            baseSemFC > 0
-                ? Math.min(1, Math.max(0, baseVencTributavel13 / baseSemFC))
-                : 0;
 
         // AQ treinamento e FC/CJ nao integram base de PSS do 13o.
         let baseParaPSS13 = base13Tributavel - (aqTreinoVal * fatorVenc);

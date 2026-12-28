@@ -1,3 +1,10 @@
+## GAACTA no 13º da Justiça Federal sem descontos — 28/12/2026
+
+- **CJF:** a GAACTA marcada na composição do 13º deixa de pagar IR e previdência. O bruto não muda e o líquido sobe. É interpretação da natureza indenizatória da verba, ainda sem conferência em contracheque.
+- **Card do 13º:** explica que a GAACTA entra na base (Resoluções CJF nº 1.001 e 1.006/2026), como incluí-la e o que confirmar com o órgão pagador.
+- **Não muda:** a JMU, o valor informado do contracheque e as linhas dos holerites salvos. Uma simulação do CJF com essa opção, se recalculada, usa a regra nova.
+- **Testes:** `tests/thirteenthLedger.test.ts`, `tests/commissionEngine.test.ts`, `tests/thirteenthCard.test.tsx`.
+
 ## GAACTA com hora extra no CJF sem bloqueio — 28/12/2026
 
 - **CJF:** o cálculo deixa de travar quando um ocupante de CJ sem carreira do PJU soma GAACTA e hora extra. As Resoluções CJF nº 986 e 987/2026 não vedam o acúmulo. O aviso neutro continua, e a opção de recesso, que só servia para a trava, sai.

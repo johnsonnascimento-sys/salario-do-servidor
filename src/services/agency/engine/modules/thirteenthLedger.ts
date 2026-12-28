@@ -14,7 +14,7 @@ import { buildComplementaryBase, calculateComplementaryPension, hasPensionCeilin
 import { assessPensionRubric } from './pensionCatalog';
 import { calculateCommissionIncomeTax, calculateCommissionInss, resolveCommissionPay, resolveCommissionWithholding } from './commissionCalculations';
 import { requireCommissionOriginIncluded } from './commissionContext';
-import { isGaactaCommission, resolveGaactaRule } from './gaactaCalculations';
+import { isGaactaCommission, isThirteenthGaactaExempt, resolveGaactaRule } from './gaactaCalculations';
 
 export class ThirteenthPendingError extends Error {
     constructor(message: string) { super(`13º salário pendente: ${message}`); this.name = 'ThirteenthPendingError'; }
@@ -81,7 +81,8 @@ const buildComponents = async (params: IAgencyCalculationParams, paymentSelected
     }
     for (const part of await resolvePeriodicSpecificCredits(params, params.decimoRubricasInclusas)) {
         if (part.key === 'gaacta' && documentedGaacta(params) > 0) continue;
-        add(specificCreditReferenceId(part.key), part.label, part.valor, true);
+        const taxed = part.key !== 'gaacta' || !isThirteenthGaactaExempt(config);
+        add(specificCreditReferenceId(part.key), part.label, part.valor, true, taxed, taxed);
     }
     if ((params.decimoOutrasParcelas || 0) > 0) output.push({ id: 'outras', label: 'Outras parcelas / ajustes',
         amount: params.decimoOutrasParcelas!, ir: null, pss: null });
@@ -253,12 +254,13 @@ export const calculateThirteenthLedger = async (params: IAgencyCalculationParams
     for (const part of parts) assess(part, paid.get(part.id) || 0);
     if (groupedCargoPaid > 0) {
         const cargoParts = parts.filter(part => part.id !== 'funcao');
-        if (cargoParts.some(part => part.ir !== true || part.pss === null || part.rubric?.isEA || part.rubric?.pssCompetenciaSeparada || part.rubric?.funprespCompetenciaSeparada || part.rubric?.incideFunpresp || (part.rubric && !part.pss))) {
+        const exemptGaactaId = specificCreditReferenceId('gaacta');
+        if (cargoParts.some(part => (part.ir !== true && part.id !== exemptGaactaId) || part.pss === null || part.rubric?.isEA || part.rubric?.pssCompetenciaSeparada || part.rubric?.funprespCompetenciaSeparada || part.rubric?.incideFunpresp || (part.rubric && !part.pss))) {
             pending('o agrupamento mistura incidências distintas ou desconhecidas; discrimine suas verbas para concluir o cálculo.');
         }
         // Same grouped-cargo treatment used by the legacy engine; no fictional per-rubric amounts are shown in memory.
         const factor = reference.cargoTotal > 0 ? Math.min(1, groupedCargoPaid / reference.cargoTotal) : 0;
-        irIncome += groupedCargoPaid;
+        irIncome += groupedCargoPaid - cargoParts.filter(part => part.ir === false).reduce((total, part) => total + part.amount * factor, 0);
         pssBase += groupedCargoPaid - cargoParts.filter(part => part.pss === false).reduce((total, part) => total + part.amount * factor, 0);
         for (const part of cargoParts.filter(part => !part.rubric)) regularPaid[part.id] = (regularPaid[part.id] || 0) + part.amount * factor;
     }

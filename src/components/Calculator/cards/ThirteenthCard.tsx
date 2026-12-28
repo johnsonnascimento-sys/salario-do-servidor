@@ -7,7 +7,8 @@ import { formatCurrency, getTablesForPeriod } from '../../../utils/calculations'
 import { createThirteenthPayroll, thirteenthSelection, ParcelSelection } from '../../../utils/thirteenthPayroll';
 import { useThirteenthPreview } from '../hooks/useThirteenthPreview';
 import { ThirteenthPaymentsEditor } from './ThirteenthPaymentsEditor';
-import { isGaactaCommission, resolveGaactaRule } from '../../../services/agency/engine/modules/gaactaCalculations';
+import { GAACTA_THIRTEENTH_CJF, GAACTA_THIRTEENTH_CJF_LIMITS } from '../../../utils/gaactaTexts';
+import { isGaactaCommission, isThirteenthGaactaExempt, resolveGaactaRule } from '../../../services/agency/engine/modules/gaactaCalculations';
 
 interface ThirteenthCardProps {
     state: CalculatorState;
@@ -76,6 +77,8 @@ export const ThirteenthCard: React.FC<ThirteenthCardProps> = ({
     const [referenceMonth, referenceYear] = competenciaReferencia.split('/');
     const canRecordGaacta = isGaactaCommission(state.funcao) &&
         Boolean(resolveGaactaRule(courtConfig, `${referenceYear}-${referenceMonth}`));
+    const gaactaNote = canRecordGaacta && isThirteenthGaactaExempt(courtConfig) &&
+        <div className="space-y-1 text-body-xs text-neutral-500 dark:text-neutral-400"><p>{GAACTA_THIRTEENTH_CJF}</p><p>{GAACTA_THIRTEENTH_CJF_LIMITS}</p></div>;
     const hasAnnualGaacta = canRecordGaacta && (state.thirteenthPayroll?.gaactaIndemnity ?? 0) > 0;
     const specificCredits = specificCreditParts(specificCreditAmountsFromState(state))
         .filter(part => part.key !== 'gaacta' || !hasAnnualGaacta)
@@ -138,6 +141,7 @@ export const ThirteenthCard: React.FC<ThirteenthCardProps> = ({
             {selection.second !== false && <p className="text-body-xs text-neutral-500 dark:text-neutral-400">O adiantamento será considerado e abatido no fechamento; não será pago novamente.</p>}
             {partial && <p role="status" className="text-body-xs text-warning-700 dark:text-warning-300">Seleção parcial de uma simulação anterior. Revise em Personalizar cálculo antes de confirmar o recebimento unificado.</p>}
             {inputs.thirteenthPayroll && <p className="text-body-xs text-neutral-500 dark:text-neutral-400">Adiantamento: {inputs.thirteenthPayroll.firstMode === 'automatico' ? 'automático' : 'valores informados'}. Fechamento: {inputs.thirteenthPayroll.secondMode === 'automatico' ? 'automático' : 'valores manuais'}.</p>}
+            {gaactaNote}
             {overview}
             <div className="flex justify-end border-t border-neutral-200 pt-4 dark:border-neutral-700">
                 <button ref={buttonRef} type="button" className={actionClass} onClick={openEditor}><SlidersHorizontal size={16} aria-hidden="true" />Personalizar cálculo</button>
@@ -148,6 +152,7 @@ export const ThirteenthCard: React.FC<ThirteenthCardProps> = ({
             <section aria-labelledby={`${fieldId}-composition`} className="space-y-3">
                 <h5 id={`${fieldId}-composition`} className="text-body font-semibold">Composição da remuneração de referência</h5>
                 <p className="text-body-xs text-neutral-500 dark:text-neutral-400">Selecione as parcelas que integram o cálculo. O abono mensal desta composição é distinto do abono próprio do 13º apurado pelo motor.</p>
+                {gaactaNote}
                 <div className="flex flex-col divide-y divide-neutral-200 dark:divide-neutral-700 [&>label]:py-3">
                     {/* Vencimento Básico */}
                     <label className={styles.checkboxLabel}>

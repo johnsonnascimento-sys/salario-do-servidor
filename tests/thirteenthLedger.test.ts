@@ -235,3 +235,39 @@ test('13º: GAS de pesquisa e análise usa a alíquota configurada nos dois flux
     const result = await calculateThirteenth({ ...params, thirteenthPayroll: input() });
     assert.equal(result.thirteenthMemory?.referenceTotal, 11500);
 });
+
+for (const [org, exempt] of [['cjf', true], ['jmu', false]] as const) {
+    test(`${org}: GAACTA na composição do 13º ${exempt ? 'soma sem IR nem previdência' : 'mantém as incidências atuais'}`, async () => {
+        const scenario = (patch: object = {}) => {
+            const params = parameters(org);
+            params.funcao = 'cj3';
+            params.competencia = '2026-12';
+            params.agencyConfig!.bases.funcoes.cj3 = 1000;
+            params.agencyConfig!.capabilities = { specialCompensation: { normativeProfile: org === 'cjf' ? 'cjf' : 'stm' } };
+            return { ...params, ...patch };
+        };
+        const gaacta = 1500;
+        const selected = { specificCreditAmounts: { gaacta }, decimoRubricasInclusas: { 'specific-credit:gaacta': true } };
+        const cargo = 9000 + gaacta;
+        const payrolls = [
+            undefined,
+            input(),
+            input({ firstMode: 'informado', advances: [row('grupo:cargo', 3500), row('grupo:funcao', 400)] }),
+            input({ firstMode: 'informado', secondMode: 'manual', advances: [row('grupo:cargo', 3500), row('grupo:funcao', 400)],
+                secondEntries: [row('grupo:cargo', cargo - 3500), row('grupo:funcao', 600)] }),
+        ];
+        for (const thirteenthPayroll of payrolls) {
+            const base = await calculateThirteenth(scenario({ thirteenthPayroll: thirteenthPayroll && input() }));
+            const result = await calculateThirteenth(scenario({ ...selected, thirteenthPayroll }));
+            assert.equal(result.gratNatalinaTotal, base.gratNatalinaTotal + gaacta);
+            assert.equal(result.pss13 === base.pss13, exempt);
+            assert.equal(result.ir13 === base.ir13, exempt);
+        }
+        // Agrupamento parcial: metade do cargo pago leva metade da GAACTA isenta.
+        const half = (patch: object, amount: number) => calculateThirteenth(scenario({ ...patch, thirteenthPayroll: input({
+            firstMode: 'informado', secondMode: 'manual', advances: [row('grupo:cargo', amount / 4)], secondEntries: [row('grupo:cargo', amount / 4)] }) }));
+        const [partialBase, partial] = [await half({}, 9000), await half(selected, cargo)];
+        assert.equal(partial.pss13 === partialBase.pss13, exempt);
+        assert.equal(partial.ir13 === partialBase.ir13, exempt);
+    });
+}
