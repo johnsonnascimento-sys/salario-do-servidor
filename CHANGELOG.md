@@ -4,7 +4,7 @@
 - **Tela:** quando a origem paga a remuneração, o card de horas extras pede o valor. Ele entra só na base das horas extras.
 - **Holerites salvos:** mantêm o resultado. Ao recalcular um holerite de cedido com horas extras desde 09/2026, falta informar esse valor.
 - **Falta confirmar:** o caso do cedido que recebe o CJ integral. O cálculo segue só com o CJ.
-- **Banco:** `20261230280000_jmu_ceded_overtime_base.sql` cadastra a regra na JMU e atualiza a ficha da Resolução STM nº 399/2026. Ainda não aplicada em produção.
+- **Banco:** `20261230280000_jmu_ceded_overtime_base.sql` cadastra a regra na JMU e atualiza a ficha da Resolução STM nº 399/2026. Aplicada em produção em 28/12/2026 e conferida no site.
 - **Não muda:** servidor de carreira, cedido com origem paga pelo Judiciário e outros órgãos.
 - **Testes:** `tests/overtimeFederal.test.ts` e `tests/gaacta.test.ts`.
 

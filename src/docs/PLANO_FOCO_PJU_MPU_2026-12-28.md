@@ -215,6 +215,8 @@ Verba que dependa de norma de um único regional fica com valor informado pela p
 
 **Situação da entrega 4b em 28/12/2026:** no ar em beta, com a migration `20261230250000_electoral_courts_beta.sql` aplicada em produção (versão 20261228192643). Falta conferir com contracheques. Ver [justica-eleitoral/LEVANTAMENTO.md](justica-eleitoral/LEVANTAMENTO.md).
 
+**Situação da entrega 4c em 28/12/2026:** começou pelo TJDFT. Levantamento das normas pronto, sem código. Faltam três normas e as decisões do usuário. Ver [tjdft/LEVANTAMENTO.md](tjdft/LEVANTAMENTO.md).
+
 **Fontes a liberar no ambiente:** `www.csjt.jus.br`, `juslaboris.tst.jus.br`, `www.tst.jus.br`, `www.tse.jus.br`, `www.tjdft.jus.br`, `biblioteca.mpf.mp.br` e `planassiste.mpu.mp.br`. Confirmar os endereços no início de cada estudo.
 
 ### 7.3 Pendências atuais do PJU
