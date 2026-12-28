@@ -262,6 +262,8 @@ export const OvertimeCard: React.FC<OvertimeCardProps> = ({
             )}
           </div>
 
+          {overtimeCaps.notice && <p className="text-body-xs text-neutral-500 dark:text-neutral-400">{overtimeCaps.notice}</p>}
+
           <div className="flex items-center gap-3 mb-2 flex-wrap">
             <div className="flex flex-col gap-1">
               <label className={styles.checkboxLabel}>

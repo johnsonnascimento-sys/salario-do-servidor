@@ -53,3 +53,18 @@ export const applyPotentialDayCap = ({
     }
     return { cut, gloss };
 };
+
+/**
+ * Limite da LDO sobre uma diária cheia mais o adicional, antes dos descontos. A diária para no limite e o
+ * adicional completa o que faltar, sem depender do dia, do sentido ou da duração da viagem.
+ */
+export const applyAdditionalUpToLimit = ({
+    dailiesQty, dailiesRate, embarkationAdditional, perDiemLimit, lodgingGloss,
+}: Omit<PotentialDayCapInput, 'embarkationDay' | 'dayDeductions'>): { cut: number; gloss: number } => {
+    const rate = perDiemLimit > 0 ? Math.min(dailiesRate, perDiemLimit) : dailiesRate;
+    const additional = perDiemLimit > 0 ? Math.min(embarkationAdditional, round2(perDiemLimit - rate)) : embarkationAdditional;
+    const gross = round2(dailiesQty * dailiesRate + embarkationAdditional);
+    const allowed = round2(dailiesQty * rate + additional);
+    const gloss = splitTravelDays(dailiesQty).reduce((sum, fraction) => sum + Math.max(0, fraction - (1 - lodgingGloss)) * rate, 0);
+    return { cut: round2(Math.max(0, gross - allowed)), gloss: round2(gloss) };
+};

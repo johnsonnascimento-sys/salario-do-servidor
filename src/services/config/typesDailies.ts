@@ -47,6 +47,7 @@ export interface DailiesRulesConfig {
         per_diem_limit: number;
         allocate_embarkation_by_day?: boolean;
         after_discounts_by_day?: boolean;
+        additional_up_to_limit?: boolean;
     };
     discount_rules?: {
         mandatory_benefit_discounts?: boolean;
@@ -60,7 +61,8 @@ export interface DailiesRulesConfig {
         holiday_calendar_reference?: string;
         holiday_calendar_version?: string;
     };
-    rate_reductions?: Array<{ id: string; label: string; factor: number; reference?: string; server_only?: boolean }>;
+    rate_reductions?: Array<{ id: string; label: string; factor: number; rates?: Record<string, number>;
+        embarkation_additional?: { completo: number; metade: number }; reference?: string; server_only?: boolean }>;
     normative_info?: DailiesNormativeInfoConfig;
     /** Tabela em dólar para viagem ao exterior. */
     abroad?: {

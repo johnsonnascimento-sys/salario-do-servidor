@@ -1,6 +1,6 @@
 # Justiça Eleitoral: normas e pendências
 
-Data: 28/12/2026. Entrega 4b do [plano](../PLANO_FOCO_PJU_MPU_2026-12-28.md), etapa 1 (levantamento). Ficha: `supabase/catalogs/pju/tse.json`, ainda sem regra própria. Vai atender TSE e 27 TREs.
+Data: 28/12/2026. Entrega 4b do [plano](../PLANO_FOCO_PJU_MPU_2026-12-28.md), etapas 1 (levantamento) e 2 (programação). Ficha: `supabase/catalogs/pju/tse.json`, com migration `20261230250000_electoral_courts_beta.sql`, ainda não aplicada em produção. Atende TSE e 27 TREs.
 
 **Como a fonte foi lida.** Os sites do TSE e dos TREs recusam acesso automático. As normas foram lidas no Diário da Justiça Eletrônico oficial. O texto compilado das Resoluções nº 20.703/2000, 22.901/2008, 23.323/2010, 23.773/2026 e 23.785/2026 foi lido em PDF do site do TSE, enviado pelo usuário em 28/12/2026. O que só apareceu em resultado de busca está marcado com "(só busca)" e precisa ser conferido antes de entrar no cálculo.
 
@@ -71,7 +71,7 @@ As demais verbas seguem a Regra geral ou não têm norma do ramo encontrada.
 - Natureza indenizatória: fora da previdência, do imposto e da base de adicionais (art. 4º). Entra no 13º (art. 5º, redação publicada em 18/12/2026; o texto de agosto não tratava do 13º).
 - Continua nas férias e nos afastamentos de efetivo exercício, menos na licença para capacitação (art. 5º).
 - FC não recebe. Nada foi encontrado que proíba horas extras para quem recebe.
-- O simulador guarda hoje um percentual único por período. O TSE exige percentual por CJ e a escolha entre TSE e TRE.
+- O card pergunta onde a pessoa ocupa o cargo e usa o percentual do CJ.
 
 ## GECC
 
@@ -106,13 +106,22 @@ O facilitador não recebe horas a mais pelo material didático.
 | Previdência da GAS | Começa desmarcada, como na Regra geral |
 | Licença compensatória de servidor e penosidade | Desligadas |
 
-## Decisões pendentes do usuário
+## Decisões do usuário, em 28/12/2026
 
-1. **GAACTA.** Perguntar "TSE ou TRE?" no card, ou calcular só os 15% e avisar quem é do TSE? Recomendação: perguntar.
-2. **Limite da LDO.** Usar R$ 1.153,37 antes do desconto dos auxílios, como o TRE-BA? O valor consta da Portaria TRE-AP nº 11/2026, e a conta do TRE-BA confirma. Recomendação: usar, com aviso.
-3. **Adicional noturno.** Abrir com a lei federal e aviso, ou deixar desligado? Recomendação: abrir com aviso.
-4. **Adicional em cidade de até 200 mil habitantes.** Usar R$ 593,47, como na conta do TRE-AP? Recomendação: usar, com aviso.
-5. **Substituição.** Manter a divisão por 30 com aviso de que cada tribunal tem regra própria? Recomendação: manter.
+1. **GAACTA:** o card pergunta "TSE ou TRE".
+2. **Limite da LDO:** R$ 1.153,37, antes do desconto dos auxílios, com aviso.
+3. **Adicional noturno:** aberto com a lei federal, com aviso.
+4. **Adicional em cidade de até 200 mil habitantes:** R$ 593,47, com aviso.
+5. **Substituição:** dividida por 30, com aviso.
+
+## Conferência com pagamentos publicados pelo TSE em 2026
+
+Fontes: DJE-TSE [147](https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=TSE&anoDiario=2026&numDiario=147), [171](https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=TSE&anoDiario=2026&numDiario=171), [194](https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=TSE&anoDiario=2026&numDiario=194), [215](https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=TSE&anoDiario=2026&numDiario=215) e [230/2026](https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=TSE&anoDiario=2026&numDiario=230). O simulador chega aos mesmos totais, com diferença de até 2 centavos.
+
+1. **Limite.** O adicional pago é o que falta para R$ 1.153,37: R$ 226,06, ou R$ 411,53 em cidade de até 200 mil habitantes.
+2. **Viagem de um dia.** Meia diária e adicional inteiro: R$ 463,66 + R$ 226,06 − R$ 84,57 = R$ 605,15.
+3. **Exterior.** Diária inteira na ida e na volta, com desconto dos auxílios.
+4. **Vários destinos.** O adicional se repete por trecho, como 3 × R$ 226,06. Fica fora do cálculo, com aviso.
 
 ## Falta confirmar
 
@@ -120,6 +129,7 @@ O facilitador não recebe horas a mais pelo material didático.
 2. **Adicional em cidade de até 200 mil habitantes:** 80% de R$ 741,84 (TRE-AP) ou de R$ 927,31. O art. 16 fala só em "diária de nível superior".
 3. **Meia diária e limite da LDO:** TRE-BA e TRE-GO usam metade do limite para juízes; um ato do TRE-RS usa o limite inteiro ([DJE TRE-RS 12/2026](https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=RS&anoDiario=2026&numDiario=12)). Não muda o valor comum do servidor.
 4. **Limite da LDO de 2027.**
+5. **Viagem de um dia de quem não é servidor:** o TSE pagou meia diária com adicional de R$ 576,69 a colaboradores, em setembro e outubro de 2026. Não muda a conta do servidor.
 
 A GECC fica fora da previdência (Lei nº 10.887/2004, art. 4º, § 1º, XVII).
 

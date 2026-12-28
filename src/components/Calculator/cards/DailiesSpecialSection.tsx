@@ -52,7 +52,7 @@ export const DailiesSpecialSection: React.FC<Props> = ({ title, state, info, con
     return <DailiesDisclosure title={title} summary={active || 'nenhuma'}>
         {!info.isMagistrate && <>
             <SegmentedChoice legend="Condição da viagem" value={role} onChange={chooseRole}
-                options={[{ value: 'nenhuma', label: 'Nenhuma' }, { value: 'equipe', label: 'Equipe de trabalho' }, { value: 'assistencia', label: assistance }]} />
+                options={[{ value: 'nenhuma', label: 'Nenhuma' }, ...(info.teamRate ? [{ value: 'equipe', label: 'Equipe de trabalho' }] : []), { value: 'assistencia', label: assistance }]} />
             {role === 'equipe' && <div>
                 <label htmlFor={`${id}-team`} className={styles.label}>Maior diária entre os membros da equipe</label>
                 <select id={`${id}-team`} className={styles.input} value={state.diariasEquipeTrabalhoMaiorCargo || defaultTeam} onChange={event => update('diariasEquipeTrabalhoMaiorCargo', event.target.value)}>
@@ -67,8 +67,8 @@ export const DailiesSpecialSection: React.FC<Props> = ({ title, state, info, con
                         {info.authorityOptions.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
                     </select>
                 </div>
-                <CheckField styles={styles} checked={Boolean(state.diariasAcompanhamentoIntegral)} onChange={checked => update('diariasAcompanhamentoIntegral', checked)}
-                    label={`${isMpu ? 'Assessoramento técnico especial, em tempo integral e na mesma hospedagem' : 'Acompanhamento em tempo integral, na mesma hospedagem'}${derived?.fullTimeAccompanimentPercentage ? ` (${formatPercent(derived.fullTimeAccompanimentPercentage)})` : ''}`} />
+                {derived?.fullTimeAccompanimentPercentage !== 0 && <CheckField styles={styles} checked={Boolean(state.diariasAcompanhamentoIntegral)} onChange={checked => update('diariasAcompanhamentoIntegral', checked)}
+                    label={`${isMpu ? 'Assessoramento técnico especial, em tempo integral e na mesma hospedagem' : 'Acompanhamento em tempo integral, na mesma hospedagem'}${derived?.fullTimeAccompanimentPercentage ? ` (${formatPercent(derived.fullTimeAccompanimentPercentage)})` : ''}`} />}
                 {info.assisted && <p className={hintClass}>Diária aplicada: {info.rateMoney(info.assisted.serverRate)} ({formatPercent(info.assisted.percentage)} da diária da autoridade).</p>}
             </div>}
         </>}

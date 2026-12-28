@@ -25,3 +25,7 @@ Na JMU e na Justiça Federal, o card aceita quantidade, períodos ou dias avulso
 ## Indenização de Transporte na Justiça do Trabalho
 
 [Resolução CSJT nº 11/2005](https://juslaboris.tst.jus.br/handle/20.500.12178/5350): integral a partir de 20 dias, 1/20 por dia abaixo disso, paga no mês seguinte ao serviço. Valores: R$ 2.289,21 desde 01/03/2025 ([Ato nº 39/2025](https://juslaboris.tst.jus.br/handle/20.500.12178/249176)) e R$ 2.391,30 desde 29/05/2026 ([Ato nº 65/2026](https://juslaboris.tst.jus.br/handle/20.500.12178/267349)). O valor mudou no meio de maio de 2026: o motor não divide o mês e pede a conferência com o tribunal.
+
+## Mandados na Justiça Eleitoral
+
+A Resolução TSE nº 23.527/2017 (arts. 6º e 8º) paga um valor por mandado, fixado por cada tribunal. O card de indenização não aparece. A pessoa lança o valor em **Adicionar crédito avulso**.

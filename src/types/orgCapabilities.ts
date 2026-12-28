@@ -6,6 +6,7 @@ export type DiariasAutoridadeAssistida =
   | 'juiz_militar'
   | 'desembargador_trt'
   | 'juiz_trabalho'
+  | 'ministro_tse'
   | 'pgr_subprocurador'
   | 'procurador_regional'
   | 'procurador_republica';
@@ -66,6 +67,8 @@ export interface OvertimeWeeklyPreset {
 }
 
 export interface DailiesCapabilitiesConfig {
+  /** `false` quando todo servidor tem a mesma diária: a opção de equipe de trabalho some do card. */
+  teamRate?: boolean;
   enabled?: boolean;
   embarkationMode?: DailiesEmbarkationMode;
   assistedAuthorities?: AssistedAuthorityOption[];
@@ -89,12 +92,21 @@ export interface OvertimeCapabilitiesConfig {
   /** Regra do órgão sobre receber GAACTA e horas extras no mesmo mês. */
   gaactaCumulationNote?: string;
   customWeeklyHoursLabel?: string;
+  /** Aviso curto mostrado no card. */
+  notice?: string;
 }
 
 export interface NightShiftHelpCapabilitiesConfig {
   normProfile?: NightShiftNormProfileId;
   commissionBlockTitle?: string;
   commissionBlockMessage?: string;
+  /** Aviso curto mostrado no card. */
+  notice?: string;
+}
+
+export interface SubstitutionCapabilitiesConfig {
+  /** Aviso curto mostrado no card. */
+  notice?: string;
 }
 
 export interface TransportIndemnityCapabilitiesConfig {
@@ -170,6 +182,7 @@ export interface OrgCapabilities {
   dailies?: DailiesCapabilitiesConfig;
   overtime?: OvertimeCapabilitiesConfig;
   nightShiftHelp?: NightShiftHelpCapabilitiesConfig;
+  substitution?: SubstitutionCapabilitiesConfig;
   transportIndemnity?: TransportIndemnityCapabilitiesConfig;
   specialCompensation?: SpecialCompensationCapabilitiesConfig;
   occupationalPay?: OccupationalPayCapabilitiesConfig;
@@ -192,6 +205,7 @@ export interface ResolvedOrgCapabilities {
     assistedAuthorities: AssistedAuthorityOption[];
     defaultAssistedAuthority: DiariasAutoridadeAssistida;
     normProfile: DailiesNormProfileId;
+    teamRate?: boolean;
   };
   overtime: {
     defaultWeeklyHours: number;
@@ -209,12 +223,15 @@ export interface ResolvedOrgCapabilities {
     gaactaIncompatibilityReference?: string;
     gaactaCumulationNote?: string;
     customWeeklyHoursLabel: string;
+    notice?: string;
   };
   nightShiftHelp: {
     normProfile: NightShiftNormProfileId;
     commissionBlockTitle: string;
     commissionBlockMessage: string;
+    notice?: string;
   };
+  substitution: { notice?: string };
   transportIndemnity: {
     allowCommissionedAdHoc: boolean;
     eligibilityHelpText: string;

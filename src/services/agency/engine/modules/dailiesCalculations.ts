@@ -25,7 +25,7 @@ import {
     resolveDailiesEmbarkationAdditional,
     summarizeDailiesPeriodMode
 } from '../../../../utils/dailiesRules';
-import { applyPotentialDayCap, splitTravelDays, spreadDiscountDays } from '../../../../utils/dailiesDayCap';
+import { applyAdditionalUpToLimit, applyPotentialDayCap, splitTravelDays, spreadDiscountDays } from '../../../../utils/dailiesDayCap';
 import { calculateBenefits } from './benefitsCalculations';
 import { getPayrollRules } from './configRules';
 import { transportAttendanceMaxDays } from '../../../config/benefitReference';
@@ -189,7 +189,8 @@ export async function calculateDailies(params: IAgencyCalculationParams): Promis
     const adicionalEmbarque = resolveDailiesEmbarkationAdditional({
         dailiesConfig,
         embarkationType: params.diariasEmbarque,
-        trechosTransporte: params.diariasTrechosTransporte
+        trechosTransporte: params.diariasTrechosTransporte,
+        reducoes: params.diariasReducoes
     });
 
     // 3. Bruto + corte por teto LDO
@@ -207,6 +208,13 @@ export async function calculateDailies(params: IAgencyCalculationParams): Promis
     });
     const diariasBruto = cappedGross.gross;
     let corteLdo = cappedGross.cut;
+    const upToLimit = dailiesConfig?.ldoCap?.enabled && dailiesConfig.ldoCap.additionalUpToLimit
+        ? applyAdditionalUpToLimit({
+            dailiesQty, dailiesRate: valorDiaria, embarkationAdditional: adicionalEmbarque,
+            perDiemLimit: Number(dailiesConfig.ldoCap.perDiemLimit) || 0,
+            lodgingGloss: params.diariasExtHospedagem ? dailiesConfig.externalGloss?.hospedagem ?? 0 : 0,
+        }) : null;
+    if (upToLimit) corteLdo = upToLimit.cut;
 
     // 4. Glosa Externa (reducoes percentuais)
     let percentGlosa = 0;
@@ -214,6 +222,7 @@ export async function calculateDailies(params: IAgencyCalculationParams): Promis
     if (params.diariasExtAlimentacao) percentGlosa += dailiesConfig?.externalGloss?.alimentacao ?? 0;
     if (params.diariasExtTransporte) percentGlosa += dailiesConfig?.externalGloss?.transporte ?? 0;
     let glosaExterno = (dailiesQty * valorDiaria) * percentGlosa;
+    if (upToLimit && params.diariasExtHospedagem) glosaExterno = upToLimit.gloss;
 
     // 5. Deducoes Internas
     const benefits = await calculateBenefits(params);

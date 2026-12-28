@@ -204,7 +204,8 @@ export function buildCalculatorResultRows(effectiveState: CalculatorState, court
     const diariasAdicionalEmbarque = exterior ? exterior.embarqueBrl : resolveDailiesEmbarkationAdditional({
         dailiesConfig: courtConfig?.dailies,
         embarkationType: dailiesParams.diariasEmbarque,
-        trechosTransporte: dailiesParams.diariasTrechosTransporte
+        trechosTransporte: dailiesParams.diariasTrechosTransporte,
+        reducoes: dailiesParams.diariasReducoes
     });
     const veiculoProprioValor = effectiveState.diariasVeiculoProprioValor || 0;
     const diariasSemAdicionalEmbarque = Math.max(0, effectiveState.diariasBruto - diariasAdicionalEmbarque - veiculoProprioValor - (exterior?.diariasBrl ?? 0));

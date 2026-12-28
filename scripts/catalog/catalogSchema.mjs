@@ -57,6 +57,7 @@ export const ALLOWED_ORG_CAPABILITY_SECTIONS = [
   'dailies',
   'overtime',
   'nightShiftHelp',
+  'substitution',
   'transportIndemnity',
   'specialCompensation',
   'occupationalPay',
@@ -92,6 +93,7 @@ const ALLOWED_ASSISTED_AUTHORITY_IDS = [
   'juiz_militar',
   'desembargador_trt',
   'juiz_trabalho',
+  'ministro_tse',
   'pgr_subprocurador',
   'procurador_regional',
   'procurador_republica',
@@ -133,6 +135,7 @@ function validateDailiesCapabilities(dailies, label, errors) {
   }
   validateEnumField(dailies, 'embarkationMode', ALLOWED_EMBARKATION_MODES, `${label}.dailies`, errors);
   validateBooleanField(dailies, 'enabled', `${label}.dailies`, errors);
+  validateBooleanField(dailies, 'teamRate', `${label}.dailies`, errors);
   validateEnumField(dailies, 'normProfile', ALLOWED_DAILIES_NORM_PROFILES, `${label}.dailies`, errors);
   validateEnumField(
     dailies,

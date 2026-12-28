@@ -42,3 +42,7 @@ A [Portaria PGR/MPU nº 652/2012 consolidada](https://biblioteca.mpf.mp.br/serve
 ## Justiça do Trabalho
 
 [Ato Conjunto CSJT.ENAMAT.GP nº 69/2026](https://juslaboris.tst.jus.br/handle/20.500.12178/273604), publicado em 18/11/2026, com os percentuais da Portaria CNJ nº 351/2025. O cadastro começa em 01/12/2026, primeiro mês completo. São percentuais máximos por hora sobre o maior vencimento básico federal. Quem não tem nível superior recebe 80% do percentual de nível superior. Limite: 120 horas por ano e mais 120 com autorização.
+
+## Justiça Eleitoral
+
+[Resolução TSE nº 23.545/2017](https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=TSE&anoDiario=2017&numDiario=245), Anexo II, desde 19/12/2017. Sete atividades, com percentual por formação. Limite de 120 horas por ano, mais 120 com autorização. Tem IR e não tem previdência (Lei nº 10.887/2004, art. 4º, § 1º, XVII). O facilitador não recebe horas a mais pelo material didático.

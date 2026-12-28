@@ -124,15 +124,30 @@ Base: [Resolução CSJT nº 124/2013](https://juslaboris.tst.jus.br/handle/20.50
 6. **Autoridade assistida** com `rateKey` usa a diária da tabela do órgão.
 7. **Fora do cálculo, com aviso:** tabela do TST ([Ato GDGSET.GP nº 400/2026](https://juslaboris.tst.jus.br/handle/20.500.12178/268126)) e valores menores que o TRT fixe dentro da própria região (art. 6º, § 2º).
 
+## Regras de Diárias na Justiça Eleitoral
+
+Base: [Resolução TSE nº 23.323/2010](https://www.tse.jus.br/legislacao/compilada/res/2010/resolucao-no-23-323-de-19-de-agosto-de-2010) e [Portaria TSE nº 392/2026](https://www.tse.jus.br/legislacao/compilada/prt/2026/portaria-no-392-de-1o-de-julho-de-2026). Valores em `org_config(tse).dailies_rules`.
+
+1. **Valor único.** Todo servidor recebe R$ 927,31, com ou sem CJ ou FC. Por isso a opção "Equipe de trabalho" não aparece (`org_capabilities.dailies.teamRate: false`).
+2. **Cidade de até 200 mil habitantes.** R$ 741,84. A tabela própria fica em `rate_reductions[].rates`, porque 80% de R$ 927,31 dá um centavo a mais. O adicional é R$ 593,47, pela conta do TRE-AP, com aviso.
+3. **Adicional de deslocamento.** 80% da diária de nível superior, R$ 741,85, só em trecho nacional.
+4. **Limite da LDO** (`ldo_cap.additional_up_to_limit`). Uma diária cheia mais o adicional para em R$ 1.153,37, antes do desconto dos auxílios. O adicional pago fica em R$ 226,06, ou R$ 411,53 em cidade menor. Não depende do sentido nem da duração. O card mostra o valor pago e o valor sem o limite.
+5. **Metade da diária** (art. 14). Sem pernoite, na volta ou com hospedagem fornecida. Alimentação e transporte não reduzem. O dia que já tem meia diária não cai de novo.
+6. **Desconto dos auxílios** (art. 15). Por dia útil, com divisor 22 e desconto inteiro na volta, como fazem o TSE, o TRE-BA e o TRE-RN.
+7. **Autoridade assistida** (art. 12). 80% da diária de ministro do TSE ou membro de TRE. Não há percentual maior em tempo integral (`full_time_accompaniment_percentage: 0` esconde a opção).
+8. **Fora do cálculo, com aviso:** mais 40% por destino a mais (art. 16, § 1º). A pessoa usa um crédito avulso.
+9. **Prova.** `tests/electoralCourtCalculator.test.ts` repete pagamentos publicados pelo TSE em 2026, com diferença de até 2 centavos.
+
 ## Viagem internacional
 
-A pessoa escolhe **Nacional** ou **Internacional** no card. A opção só aparece quando o órgão tem `dailies_rules.abroad` em `org_config`: JMU, Justiça Federal, Justiça do Trabalho e MPU. A Regra geral do PJU não tem.
+A pessoa escolhe **Nacional** ou **Internacional** no card. A opção só aparece quando o órgão tem `dailies_rules.abroad` em `org_config`: JMU, Justiça Federal, Justiça do Trabalho, Justiça Eleitoral e MPU. A Regra geral do PJU não tem.
 
 | Órgão | Norma | Analista | Técnico | CJ / CC | Adicional |
 | --- | --- | --- | --- | --- | --- |
 | JMU | Ato Normativo STM nº 799/2024, art. 11 e Anexo II | US$ 527,67 | US$ 431,73 | US$ 575,64 | US$ 383,76 (ida e volta) |
 | Justiça Federal | Resolução CJF nº 340/2015, arts. 7º a 9º, e Portaria CJF nº 315/2026 | US$ 527,67 | US$ 431,73 | US$ 527,67 | R$ 680,00, em reais |
 | Justiça do Trabalho | Resolução CSJT nº 124/2013, arts. 17 a 20 e Anexo I | US$ 527,67 | US$ 431,73 | US$ 527,67 | Só em viagem nacional (art. 3º) |
+| Justiça Eleitoral | Resolução TSE nº 23.323/2010, arts. 6º a 8º, e Portaria TSE nº 392/2026 | US$ 575,64 | US$ 575,64 | US$ 575,64 | Só em trecho nacional (art. 16) |
 | MPU | Portaria PGR/MPU nº 41/2014, arts. 17 a 19 e Anexo I | US$ 527,67 | US$ 431,73 | CC-1 a CC-4: US$ 527,67; CC-5 em diante: US$ 911,43 | Fora do cálculo, com aviso |
 
 1. **Origem dos valores.** JMU e Justiça Federal têm tabela publicada em dólar. Nos TRTs e no MPU, o valor é o percentual da norma sobre a diária de Ministro do STF no exterior, US$ 959,40.
@@ -141,7 +156,7 @@ A pessoa escolhe **Nacional** ou **Internacional** no card. A opção só aparec
 4. **Dias no Brasil.** O pernoite em território nacional, na ida ou na volta, é lançado à parte e segue a regra nacional, sem o adicional.
 5. **Limite da LDO.** Não reduz os dias no exterior. O limite é da diária nacional (Portaria CJF nº 315/2026, art. 1º, parágrafo único, e Portaria PGR/MPU nº 41/2014, art. 6º, § 7º). Na JMU, a coluna do limite só existe no Anexo I. Nos dias no Brasil, o limite continua valendo.
 6. **Descontos dos auxílios.** A pessoa informa os dias úteis no exterior. O Ato do STM só prevê o desconto ao tratar da diária nacional, e o card avisa.
-7. **Benefícios fornecidos.** JMU: 55%, 25% e 20%. Justiça Federal e do Trabalho: hospedagem reduz à metade. MPU: hospedagem ou alimentação reduz à metade, sem somar as duas.
+7. **Benefícios fornecidos.** JMU: 55%, 25% e 20%. Justiça Federal, do Trabalho e Eleitoral: hospedagem reduz à metade. MPU: hospedagem ou alimentação reduz à metade, sem somar as duas.
 8. **Reduções.** Nos TRTs, a de mais de 7 dias vale no exterior; a de destino no país, não.
 9. **Quem vem de fora da carreira com FC** usa o valor da função na tabela. Se a norma não traz esse valor, como na JMU, o motor avisa que as diárias estão pendentes.
 10. **Pendência do MPU.** A Portaria não diz se os 15% por trecho são calculados em dólar ou em reais na viagem ao exterior.

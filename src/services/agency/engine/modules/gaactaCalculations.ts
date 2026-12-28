@@ -24,18 +24,35 @@ export interface IGaactaResult {
     isElegivel: boolean;
 }
 
-export const resolveGaactaRule = (config: CourtConfig | undefined, competence: string) => {
-    if (!config?.gaactaRules?.enabled || !/^\d{4}-(0[1-9]|1[0-2])$/.test(competence)) return null;
+const isPercentage = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value > 0 && value <= 1;
+const roleKey = (funcao?: string) => (funcao ?? '').toLowerCase().replace(/[^a-z0-9]/g, '').replace(/^cj0/, 'cj');
+
+/** Versões da GAACTA em vigor na competência, sem olhar a opção marcada pela pessoa. */
+export const getGaactaVersions = (config: CourtConfig | undefined, competence: string) => {
+    if (!config?.gaactaRules?.enabled || !/^\d{4}-(0[1-9]|1[0-2])$/.test(competence)) return [];
     const versions = config.gaactaRules.versions;
-    if (!Array.isArray(versions)) return null;
-    const matches = versions.filter(version => version && typeof version === 'object' &&
+    if (!Array.isArray(versions)) return [];
+    return versions.filter(version => version && typeof version === 'object' &&
         /^\d{4}-(0[1-9]|1[0-2])$/.test(version.validFrom) &&
         (version.validTo == null || /^\d{4}-(0[1-9]|1[0-2])$/.test(version.validTo)) &&
         version.validFrom <= competence && (version.validTo == null || competence < version.validTo) &&
-        Number.isFinite(version.percentage) && version.percentage > 0 && version.percentage <= 1 &&
+        isPercentage(version.percentage) &&
         typeof version.reference === 'string' && version.reference.trim().length > 0
     );
-    return matches.length === 1 ? matches[0] : null;
+};
+
+/** Opções do card para a função informada. Vazio quando o órgão tem uma regra só. */
+export const getGaactaChoices = (config: CourtConfig | undefined, funcao?: string) =>
+    (config?.gaactaRules?.choices ?? []).filter(choice => !choice.roles?.length || choice.roles.includes(roleKey(funcao)));
+
+/** Regra da competência, já com o percentual do CJ. Com opções no cadastro, só existe depois que a pessoa escolhe. */
+export const resolveGaactaRule = (config: CourtConfig | undefined, competence: string, funcao?: string, lotacao?: string) => {
+    const hasChoices = Boolean(config?.gaactaRules?.choices?.length);
+    if (hasChoices && !getGaactaChoices(config, funcao).some(choice => choice.id === lotacao)) return null;
+    const matches = getGaactaVersions(config, competence).filter(version => !hasChoices || version.choices?.includes(lotacao!));
+    if (matches.length !== 1) return null;
+    const own = matches[0].percentages?.[roleKey(funcao)];
+    return isPercentage(own) ? { ...matches[0], percentage: own } : matches[0];
 };
 
 const requireAgencyConfig = (params: IAgencyCalculationParams): CourtConfig => {
@@ -73,7 +90,7 @@ export async function calculateGaacta(params: IAgencyCalculationParams): Promise
     if (params.commissionProfile && !config.commission?.gaactaSource?.url) {
         throw new Error('GAACTA pendente: falta fonte normativa cadastrada para o órgão.');
     }
-    const rule = resolveGaactaRule(config, params.competencia || '');
+    const rule = resolveGaactaRule(config, params.competencia || '', params.funcao, params.gaactaLotacao);
     if (!rule) {
         if (params.commissionProfile) throw new Error('GAACTA pendente: falta regra vigente cadastrada para o órgão.');
         return { baseCalculo: 0, percentual: 0, valor: 0, isElegivel };

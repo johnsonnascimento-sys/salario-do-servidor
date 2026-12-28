@@ -127,6 +127,7 @@ export const NightShiftCard: React.FC<NightShiftCardProps> = ({
                             </span>
                             <span>Divisor: {currentDivisor}</span>
                         </div>
+                        {nightShiftHelp.notice && <p className="text-body-xs text-neutral-500 dark:text-neutral-400">{nightShiftHelp.notice}</p>}
 
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div>

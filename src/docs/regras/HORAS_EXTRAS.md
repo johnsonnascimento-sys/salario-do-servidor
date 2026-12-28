@@ -26,3 +26,9 @@ Regras funcionais canônicas do módulo. Leia também [PROJECT_RULES.md](../../.
 ## Justiça do Trabalho
 
 [Resolução CSJT nº 101/2012](https://juslaboris.tst.jus.br/handle/20.500.12178/22417): divisor 200 (art. 7º), 50% em dia útil e sábado e 100% em domingo, feriado e recesso. No TST e no CSJT, o [Ato Conjunto nº 63/2024](https://juslaboris.tst.jus.br/handle/20.500.12178/240215) usa 150 e 100 nas jornadas legais especiais de 30h e 20h. Quem ocupa CJ só recebe em sábado, domingo, feriado e recesso (art. 4º, § 2º): o card avisa e o motor não bloqueia. O limite é de 50 horas trabalhadas por semana (art. 8º). O simulador não controla esse limite.
+
+## Justiça Eleitoral
+
+[Resolução TSE nº 22.901/2008](https://www.tse.jus.br/legislacao/compilada/res/2008/resolucao-no-22-901-de-12-de-agosto-de-2008): divisor 200, ou 150 (30h com redução de salário e Odontologia) e 100 (Medicina); 50% em dia útil e sábado e 100% em domingo e feriado (art. 9º). O card avisa quando passa de 60 horas no mês (art. 4º). CJ e FC podem receber (art. 5º).
+
+O pagamento só existe nos períodos do art. 2º. O card avisa, sem conferir a data (`org_capabilities.overtime.notice`). Nenhuma norma encontrada proíbe acumular com a GAACTA.

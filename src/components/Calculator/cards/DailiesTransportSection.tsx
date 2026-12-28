@@ -48,10 +48,13 @@ export const DailiesTransportSection: React.FC<Props> = ({ title, state, info, d
     const partial = !selector && route === null;
     const askDirection = directionMatters && !info.abroad && state.diariasEmbarque === 'metade' && !state.diariasEmbarqueSentido;
 
+    const shown = info.additional > 0 ? info.additional : info.full;
+    const paid = info.paidAdditional(shown);
+
     return <DailiesSection title={title}>
         {!info.embarkationCurrency ? <p className={hintClass}>{embarkationNotice ?? 'Não entra no cálculo da viagem internacional. Veja o motivo em Ver detalhamento do cálculo.'}</p> : <>
             <SegmentedChoice legend={info.label} value={route} options={options} onChange={chooseRoute} />
-            <p className={hintClass}>{info.additional > 0 ? `Valor: ${info.embarkationMoney(info.additional)}.` : `Ida e volta: ${info.embarkationMoney(info.full)}.`}{selector ? '' : ' Não é pago no trecho feito em veículo oficial.'}</p>
+            <p className={hintClass}>{info.additional > 0 ? 'Valor' : 'Ida e volta'}: {info.embarkationMoney(paid)}.{paid < shown && ` Sem o limite por diária, seriam ${info.embarkationMoney(shown)}.`}{selector ? '' : ' Não é pago no trecho feito em veículo oficial.'}</p>
             {!selector && <>
                 {!partial && <button type="button" className={linkClass} aria-expanded={legsOpen} onClick={() => setLegsOpen(!legsOpen)}>Usei veículo oficial em parte do caminho</button>}
                 {(legsOpen || partial) && <fieldset>

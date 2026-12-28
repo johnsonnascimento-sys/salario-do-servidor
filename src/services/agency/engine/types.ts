@@ -284,6 +284,7 @@ export interface IAgencyCalculationParams extends ICalculationParams {
     gaactaValor?: number;
     gaactaPercentual?: number;
     gaactaRecesso?: boolean;
+    gaactaLotacao?: string;
     gaactaIncideVencimento?: boolean;
     gaactaIncideGAJ?: boolean;
     gaactaIncideFuncao?: boolean;

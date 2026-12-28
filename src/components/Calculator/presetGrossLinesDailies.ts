@@ -52,6 +52,7 @@ export const buildDailiesGrossLines = (
     dailiesConfig: courtConfig?.dailies,
     embarkationType: dailiesParams.diariasEmbarque,
     trechosTransporte: dailiesParams.diariasTrechosTransporte,
+    reducoes: dailiesParams.diariasReducoes,
   }));
   const veiculoProprioValor = roundCurrency(state.diariasVeiculoProprioValor || 0);
   const diariasSemEmbarque = roundCurrency(Math.max(0, (state.diariasBruto || 0) - adicionalEmbarque - veiculoProprioValor - (exterior?.diariasBrl ?? 0)));

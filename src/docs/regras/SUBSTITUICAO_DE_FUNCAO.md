@@ -12,3 +12,5 @@ Se a alteração afetar a remuneração de horas por função substituída, cons
 4. Quando GAE ou GAS estiver marcada na simulação, o card de substituição exibe alerta sobre a vedação legal de acumulação com FC/CJ (Lei nº 11.416/2006, art. 16, § 2º para GAE; art. 17, § 2º com redação da Lei nº 15.285/2025 para GAS) e habilita por padrão a opção por card de descontar proporcionalmente a gratificação na base de abatimento da substituição (`descontarGratEspecifica !== false`). Quando desmarcada (como na exceção legal da GAS em unidades de segurança), o cálculo deixa de abater a gratificação na diferença de substituição.
 
 **Justiça do Trabalho:** a [Resolução CSJT nº 165/2016](https://juslaboris.tst.jus.br/handle/20.500.12178/83793), art. 8º, § 3º, manda dividir pelos dias do mês, de 28 a 31. O motor divide por `month_day_divisor` (30). A diferença aparece só em meses que não têm 30 dias. Pendência em [LEVANTAMENTO.md](../justica-do-trabalho/LEVANTAMENTO.md).
+
+**Justiça Eleitoral:** a Resolução TSE nº 20.703/2000 vale só para o TSE e não diz o divisor. Cada TRE tem regra própria. O motor divide por 30 e o card avisa (`org_capabilities.substitution.notice`).

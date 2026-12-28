@@ -61,6 +61,7 @@ interface ResolveEmbarkationInput {
     dailiesConfig: DailiesConfig | undefined;
     embarkationType: 'nenhum' | 'metade' | 'completo';
     trechosTransporte?: string[];
+    reducoes?: string[];
 }
 
 const round2 = (value: number) => Math.round(value * 100) / 100;
@@ -135,14 +136,28 @@ export const resolveRateKeyCandidates = (
     return Array.from(new Set(candidates));
 };
 
+/** Troca a tabela do órgão pela do destino marcado (ex.: cidade de até 200 mil habitantes). */
+const withDestinationTable = (config: DailiesConfig | undefined, reducoes?: string[]): DailiesConfig | undefined => {
+    const table = config?.rateReductions?.find(item => item.rates && reducoes?.includes(item.id));
+    return !config || !table ? config : {
+        ...config,
+        rates: table.rates!,
+        embarkationAdditional: table.embarkationAdditional ?? config.embarkationAdditional,
+        rateReductions: config.rateReductions!.filter(item => item !== table),
+    };
+};
+
 export const resolveAssistedAuthorityDailyRate = (
     dailiesConfig: DailiesConfig | undefined,
     autoridade?: DiariasAutoridadeAssistida,
-    acompanhamentoIntegral?: boolean
+    acompanhamentoIntegral?: boolean,
+    reducoes?: string[]
 ): { authorityRate: number; serverRate: number; authorityLabel: string; percentage: number } => {
+    if (reducoes) return resolveAssistedAuthorityDailyRate(withDestinationTable(dailiesConfig, reducoes), autoridade, acompanhamentoIntegral);
     const derived = dailiesConfig?.derivedFromMinister;
     const ministerPerDiem = Math.max(0, Number(derived?.ministerPerDiem || 0));
-    const assistRatio = acompanhamentoIntegral
+    // Zero no cadastro: o órgão não tem percentual maior para o acompanhamento integral.
+    const assistRatio = acompanhamentoIntegral && derived?.fullTimeAccompanimentPercentage !== 0
         ? Number(derived?.fullTimeAccompanimentPercentage ?? 0)
         : Number(derived?.assistancePercentage ?? 0);
 
@@ -232,7 +247,7 @@ export const resolveAssistedAuthorityDailyRate = (
 };
 
 export const resolveDailiesDailyRate = ({
-    dailiesConfig,
+    dailiesConfig: baseConfig,
     cargo,
     funcao,
     hasCommissionRole,
@@ -246,6 +261,7 @@ export const resolveDailiesDailyRate = ({
     documentedRegularRate,
     documentedRateFromTable
 }: ResolveDailyRateInput): number => {
+    const dailiesConfig = withDestinationTable(baseConfig, reducoes);
     const cleanFuncao = normalizeKey(funcao || '').replace(/[\s\-_]/g, '');
     const isCommission = hasCommissionRole ?? Boolean(cleanFuncao && (cleanFuncao.startsWith('cj') || cleanFuncao.startsWith('cc') || cleanFuncao === 'cne'));
     const fallbackCandidates = resolveRateKeyCandidates(cargo, funcao, isCommission, foraDaCarreira);
@@ -296,10 +312,12 @@ export const resolveDailiesDailyRate = ({
 };
 
 export const resolveDailiesEmbarkationAdditional = ({
-    dailiesConfig,
+    dailiesConfig: baseConfig,
     embarkationType,
-    trechosTransporte
+    trechosTransporte,
+    reducoes
 }: ResolveEmbarkationInput): number => {
+    const dailiesConfig = withDestinationTable(baseConfig, reducoes);
     const fallbackCompleto = Number(dailiesConfig?.embarkationAdditional?.completo ?? 0);
     const fallbackMetade = Number(dailiesConfig?.embarkationAdditional?.metade ?? 0);
 

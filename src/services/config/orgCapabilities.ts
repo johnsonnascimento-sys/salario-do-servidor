@@ -219,7 +219,7 @@ export const resolveOrgCapabilities = (
   const isMpuCareer = careerProfile === 'mpu';
 
   return {
-    dailies,
+    dailies: { ...dailies, teamRate: caps?.dailies?.teamRate !== false },
     overtime: {
       defaultWeeklyHours: inferredWeeklyHours,
       defaultDivisor,
@@ -236,12 +236,15 @@ export const resolveOrgCapabilities = (
         ?? (scNormProfile === 'stm' ? 'Res. STM nº 397/2026, art. 6º' : undefined),
       gaactaCumulationNote: caps?.overtime?.gaactaCumulationNote,
       customWeeklyHoursLabel: caps?.overtime?.customWeeklyHoursLabel ?? 'Outra jornada personalizada...',
+      notice: caps?.overtime?.notice,
     },
     nightShiftHelp: {
       normProfile: nightNormProfile,
       commissionBlockTitle,
       commissionBlockMessage,
+      notice: caps?.nightShiftHelp?.notice,
     },
+    substitution: { notice: caps?.substitution?.notice },
     transportIndemnity: {
       allowCommissionedAdHoc: caps?.transportIndemnity?.allowCommissionedAdHoc ?? false,
       eligibilityHelpText: caps?.transportIndemnity?.eligibilityHelpText

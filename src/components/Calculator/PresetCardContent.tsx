@@ -20,6 +20,7 @@ import { SimplePresetFields } from './SimplePresetFields';
 import { resolveOvertimeEntry, resolveSubstitutionEntry } from './presetEntryResolvers';
 import { UnlinkedPresetEntryNotice } from './UnlinkedPresetEntryNotice';
 import { PresetInstance } from './dynamicPayrollForm.helpers';
+import { resolveOrgCapabilities } from '../../services/config/orgCapabilities';
 
 interface PresetCardContentProps {
     instance: PresetInstance;
@@ -203,6 +204,7 @@ export const PresetCardContent: React.FC<PresetCardContentProps> = ({
                 functionKeys={functionKeys}
                 gratEspecificaTipo={state.gratEspecificaTipo}
                 competenciaReferencia={competenciaReferencia}
+                notice={resolveOrgCapabilities(courtConfig).substitution.notice}
                 styles={styles}
             />
         );
