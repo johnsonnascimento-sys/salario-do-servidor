@@ -9,6 +9,7 @@ import tjspTable from './tabelas/tjsp.json';
 import irGuide from './guias/imposto-de-renda-servidor-publico.json';
 import pssGuide from './guias/contribuicao-previdenciaria-pss-funpresp.json';
 import pjuGuide from './guias/como-e-calculado-salario-pju.json';
+import mpuGuide from './guias/como-e-calculado-salario-mpu.json';
 import tetoGuide from './guias/teto-constitucional-abate-teto.json';
 import ferias13Guide from './guias/ferias-e-decimo-terceiro-servidor-publico.json';
 import pmespGuide from './guias/remuneracao-policia-militar-sp-pmesp.json';
@@ -26,6 +27,7 @@ export const GUIDES: GuideEntry[] = [
   irGuide,
   pssGuide,
   pjuGuide,
+  mpuGuide,
   tetoGuide,
   ferias13Guide,
   pmespGuide,

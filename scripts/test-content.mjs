@@ -13,6 +13,18 @@ test('validateContent aprova o acervo real de guias e tabelas sem hardcode', () 
   assert.equal(result.counts.tables >= 4, true);
 });
 
+test('todo guia e toda tabela do acervo estão no registro usado pelas páginas', () => {
+  const registry = readFileSync('src/content/registry.ts', 'utf8');
+  for (const folder of ['guias', 'tabelas']) {
+    const list = registry.match(folder === 'guias' ? /GUIDES: GuideEntry\[\] = \[([^]*?)\]/ : /TABLES: TableEntry\[\] = \[([^]*?)\]/)[1];
+    for (const fileName of readdirSync(`src/content/${folder}`).filter((name) => name.endsWith('.json'))) {
+      const imported = registry.match(new RegExp(`import (\\w+) from '\\./${folder}/${fileName.replace('.', '\\.')}'`))?.[1];
+      assert.ok(imported, `${folder}/${fileName}: falta importar em src/content/registry.ts`);
+      assert.match(list, new RegExp(`\\b${imported}\\b`), `${folder}/${fileName}: falta incluir na lista do registro`);
+    }
+  }
+});
+
 test('validateContent rejeita valor monetário hardcoded, alíquota hardcoded e link quebrado', () => {
   const tempRoot = mkdtempSync(join(tmpdir(), 'sds-content-val-'));
   try {
