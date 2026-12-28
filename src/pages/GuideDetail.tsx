@@ -89,7 +89,7 @@ export default function GuideDetail() {
             </span>
           </div>
 
-          <h1 className="mt-4 text-display-sm font-extrabold tracking-tight sm:text-display-md">
+          <h1 className="mt-4 text-h1 font-extrabold tracking-tight">
             {guide.title}
           </h1>
           <p className="mt-4 text-body-lg text-neutral-300">{guide.description}</p>

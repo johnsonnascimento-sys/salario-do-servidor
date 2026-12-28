@@ -11,7 +11,7 @@ export interface ComparableOrg {
   generalRule: boolean;
 }
 
-const isAvailable = (item: PublicOrgCatalogItem) => item.status !== 'coming_soon';
+const isAvailable = (item: PublicOrgCatalogItem) => item.status === 'active' || item.status === 'beta';
 
 /** Regra geral disponível no grupo do órgão, se o grupo tiver uma. */
 const generalSlugOf = (item: PublicOrgCatalogItem, items: PublicOrgCatalogItem[]) => {

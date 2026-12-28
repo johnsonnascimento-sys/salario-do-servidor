@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Loader2, Mail, Scale } from 'lucide-react';
 import type { PowerHubDefinition, PublicOrgCatalogItem } from '../../types';
-import { buildOrgPriorityMailto } from '../Home/OrgCatalogCard';
+import { buildOrgPriorityMailto } from '../orgContact';
 
 interface HubOrgSelectorViewProps {
   header: React.ReactNode;
@@ -44,11 +44,11 @@ export const HubOrgSelectorView: React.FC<HubOrgSelectorViewProps> = ({
             </p>
           </div>
           <Link
-            to="/#simulators"
+            to="/"
             className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-neutral-300 bg-white px-4 py-2 text-body-sm font-semibold text-neutral-700 transition-colors hover:border-brand-blue hover:text-brand-blue dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:border-brand-sky dark:hover:text-brand-sky"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>Ver outros poderes</span>
+            <span>Voltar ao início</span>
           </Link>
         </div>
 

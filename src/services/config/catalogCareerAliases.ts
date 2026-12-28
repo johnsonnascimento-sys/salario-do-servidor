@@ -344,41 +344,43 @@ function getTokenVariants(token: string): string[] {
   if (token.length > 3 && token.endsWith('ns')) {
     variants.add(`${token.slice(0, -2)}m`);
   }
-  if (token.length > 2 && token.endsWith('s')) {
+  if (token.length > 2 && token.endsWith('s') && !token.endsWith('ss')) {
     variants.add(token.slice(0, -1));
   }
 
   return [...variants];
 }
 
+const WORD_SEPARATORS = /[\s/.,;:()–—-]+/;
+
+/** Compara com o início de cada palavra: "PF" não encontra "MPF". */
+const startsAnyWord = (words: string[], token: string) =>
+  getTokenVariants(token).some((variant) => words.some((word) => word.startsWith(variant)));
+
 export function matchesCatalogSearch(haystack: string, rawQuery: string): boolean {
   const normalizedQuery = normalizeCatalogSearchText(rawQuery);
   if (!normalizedQuery) return true;
 
-  const normalizedHaystack = normalizeCatalogSearchText(haystack);
-  if (normalizedHaystack.includes(normalizedQuery)) return true;
-
-  const rawTokens = normalizedQuery.split(/[\s/.,;:-]+/).filter(Boolean);
+  const words = normalizeCatalogSearchText(haystack).split(WORD_SEPARATORS);
+  const rawTokens = normalizedQuery.split(WORD_SEPARATORS).filter(Boolean);
   if (rawTokens.length === 0) return true;
 
   const meaningfulTokens = rawTokens.filter((token) => !STOP_WORDS.has(token));
   const tokens = meaningfulTokens.length > 0 ? meaningfulTokens : rawTokens;
 
-  return tokens.every((token) =>
-    getTokenVariants(token).some((variant) => normalizedHaystack.includes(variant))
-  );
+  return tokens.every((token) => startsAnyWord(words, token));
 }
 
 function getMeaningfulTokens(rawQuery: string): string[] {
   const normalizedQuery = normalizeCatalogSearchText(rawQuery);
   if (!normalizedQuery) return [];
-  const rawTokens = normalizedQuery.split(/[\s/.,;:-]+/).filter(Boolean);
+  const rawTokens = normalizedQuery.split(WORD_SEPARATORS).filter(Boolean);
   const meaningful = rawTokens.filter((token) => !STOP_WORDS.has(token));
   return meaningful.length > 0 ? meaningful : rawTokens;
 }
 
 function matchesToken(normalizedText: string, token: string): boolean {
-  return getTokenVariants(token).some((variant) => normalizedText.includes(variant));
+  return startsAnyWord(normalizedText.split(WORD_SEPARATORS), token);
 }
 
 export function getMatchedCareerAliases(

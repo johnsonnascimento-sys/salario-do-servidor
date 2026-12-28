@@ -208,7 +208,7 @@ export default function Calculator() {
     } = useCalculatorHub({ routeHub: activeHub, courtConfig, state, setState, navigate, locationSearch: location.search });
     const loading = loadingConfig || loadingAgency;
     const unavailable = Boolean(agencyError || configError || !courtConfig);
-    const resolvedAgencyName = activeHub ? activeHub.org_name : loadingAgency || agencyError ? undefined : agencyName;
+    const resolvedAgencyName = activeHub ? activeHub.org_name : loadingAgency || agencyError || configError ? undefined : agencyName;
     const header = (
         <CalculatorHeader
             agencyName={resolvedAgencyName} courtConfig={courtConfig ?? undefined} onSelectSearchResult={selectSearchResult}

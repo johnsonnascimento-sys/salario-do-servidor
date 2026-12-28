@@ -45,6 +45,14 @@ export class OrgComingSoonError extends Error {
   }
 }
 
+export class OrgArchivedError extends Error {
+  readonly code = 'ORG_ARCHIVED';
+  constructor(public readonly orgSlug: string) {
+    super('Este simulador foi encerrado. O site passou a atender só servidores do PJU e do MPU.');
+    this.name = 'OrgArchivedError';
+  }
+}
+
 export class ConfigService {
   /**
    * Cache de configurações para evitar múltiplas consultas ao banco
@@ -83,6 +91,10 @@ export class ConfigService {
 
     if (orgConfig.status === 'coming_soon') {
       throw new OrgComingSoonError(orgConfig.org_slug, orgConfig.org_name);
+    }
+
+    if (orgConfig.status === 'archived') {
+      throw new OrgArchivedError(orgConfig.org_slug);
     }
 
     const [globalConfig, powerConfig] = await Promise.all([

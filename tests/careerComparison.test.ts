@@ -237,9 +237,11 @@ assert.equal(resolveComparableSlug('', FALLBACK_PUBLIC_ORG_CATALOG), undefined);
 // Sem a regra geral disponível, os órgãos do grupo continuam na lista.
 assert.ok(listComparableOrgs(FALLBACK_PUBLIC_ORG_CATALOG.filter((item) => item.org_slug !== 'pju-geral')).some((org) => org.slug === 'jmu'));
 
-// Folha civil estadual: o TJSP aparece por estar em beta; em preparação, não apareceria.
-const tjspCard = JSON.parse(readFileSync('supabase/catalogs/estadual/tjsp.json', 'utf8')) as PublicOrgCatalogItem;
-assert.equal(tjspCard.status, 'beta');
+// Folha civil estadual: o TJSP aparece se estiver em beta; em preparação ou arquivado, não.
+const archivedCard = JSON.parse(readFileSync('supabase/catalogs/estadual/tjsp.json', 'utf8')) as PublicOrgCatalogItem;
+assert.equal(archivedCard.status, 'archived');
+assert.equal(resolveComparableSlug('tjsp', [...FALLBACK_PUBLIC_ORG_CATALOG, archivedCard]), undefined);
+const tjspCard = { ...archivedCard, status: 'beta' as const };
 const upcoming_catalog = [...FALLBACK_PUBLIC_ORG_CATALOG, { ...tjspCard, status: 'coming_soon' as const }];
 assert.ok(!listComparableOrgs(upcoming_catalog).some((org) => org.slug === 'tjsp'));
 assert.equal(resolveComparableSlug('tjsp', upcoming_catalog), undefined);

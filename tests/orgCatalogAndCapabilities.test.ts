@@ -5,17 +5,16 @@ import React from 'react';
 import { act, create } from 'react-test-renderer';
 import {
   ConfigService,
+  OrgArchivedError,
   OrgComingSoonError,
   configService,
 } from '../src/services/config/ConfigService';
 import { resolveOrgCapabilities } from '../src/services/config/orgCapabilities';
 import {
-  BRANCH_TABS,
   filterOrgCatalogItems,
   getPublicOrgCatalogItem,
   listPublicOrgCatalog,
   listRawPublicOrgCatalog,
-  resolveHubSearchShortcut,
   sortOrgCatalogItems,
 } from '../src/services/config/orgCatalogService';
 import { getCareerSearchAliases, getMatchedCareerAliases } from '../src/services/config/catalogCareerAliases';
@@ -23,8 +22,10 @@ import { careerSearchSuffix, resolveCareerSelection } from '../src/services/conf
 import { mapEffectiveConfigToCourtConfig } from '../src/services/config/mapEffectiveConfig';
 import { militaryEffectiveConfig } from './fixtures/militaryConfig';
 import { stateCivilCourtConfig } from './fixtures/stateCivilConfig';
+import { CalculatorStatusView } from '../src/components/Calculator/CalculatorStatusView';
+import { listComparableOrgs, resolveComparableSlug } from '../src/services/compare/comparisonOrgs';
+import { validateCatalogSheet } from '../scripts/catalog/catalogSchema.mjs';
 import { useCalculatorConfig } from '../src/hooks/calculator/useCalculatorConfig';
-import { OrgCatalogSection } from '../src/components/Home/OrgCatalogSection';
 import type { CourtConfig, PublicOrgCatalogItem } from '../src/types';
 
 type MockQueryArgs = {
@@ -152,12 +153,12 @@ test('listPublicOrgCatalog consome public_org_catalog sem selecionar configurati
 
   tableHandlers.public_org_catalog = () => ({ data: null, error: { message: 'view unavailable' } });
   const fallbackCatalog = await listPublicOrgCatalog();
-  assert.ok(fallbackCatalog.some((item) => item.org_slug === 'executivo-federal'));
+  assert.ok(fallbackCatalog.every((item) => ['pju', 'mpu'].includes(item.branch)));
   assert.deepEqual(filterOrgCatalogItems(fallbackCatalog, { query: 'TRF-6' }).map((item) => item.org_slug), ['pju']);
   assert.ok(recordedQueries.every(({ table }) => table === 'public_org_catalog'));
 });
 
-test('catálogo da Home unifica o PJU em Hub, preserva lista bruta e expõe atalhos na busca', async () => {
+test('catálogo unifica o PJU em Hub e preserva a lista bruta', async () => {
   const rows = ['pju', 'mpu', 'legislativo', 'executivo'].flatMap((branch) => {
     const directory = new URL(`../supabase/catalogs/${branch}/`, import.meta.url);
     return readdirSync(directory).map((file) =>
@@ -194,53 +195,9 @@ test('catálogo da Home unifica o PJU em Hub, preserva lista bruta e expõe atal
   }
   assert.equal((await getPublicOrgCatalogItem('trf6'))?.status, 'coming_soon');
 
-  assert.equal(resolveHubSearchShortcut(pjuHub!, 'PJU'), null);
-  assert.deepEqual(resolveHubSearchShortcut(pjuHub!, 'TRF-6'), {
-    org_slug: 'cjf',
-    label: 'Ir direto para CJF / TRFs',
-  });
-  assert.deepEqual(resolveHubSearchShortcut(pjuHub!, 'JMU'), {
-    org_slug: 'jmu',
-    label: 'Ir direto para JMU',
-  });
-  const trtShortcut = resolveHubSearchShortcut(pjuHub!, 'TRT-24');
-  assert.equal(trtShortcut?.org_slug, 'pju-geral');
-  assert.equal(trtShortcut?.is_general_fallback, true);
-  assert.match(trtShortcut?.upcoming_label ?? '', /normas locais em breve/);
-
-  let tree!: ReturnType<typeof create>;
-  await act(async () => {
-    tree = create(React.createElement(OrgCatalogSection, { items }));
-  });
-
-  const tabs = tree.root.findAllByProps({ role: 'tab' });
-  assert.deepEqual(tabs.slice(0, 3).map((tab) => tab.findAllByType('span').map((span) => span.children[0])), [
-    ['Todos', '33'], ['Legislativo', '3'], ['Executivo Federal', '30'],
-  ]);
-  const search = tree.root.findByProps({ id: 'org-catalog-search' });
-  for (const [query, label] of [
-    ['CNMP', 'MPU (MPM, MPF, MPT, MPDFT e CNMP)'],
-    ['MPDFT', 'MPU (MPM, MPF, MPT, MPDFT e CNMP)'],
-  ]) {
-    await act(async () => { search.props.onChange({ target: { value: query } }); });
-    const simulatorLinks = tree.root.findAllByType('a').filter((link) => link.props.href === '/simulador/mpu');
-    assert.equal(simulatorLinks.length, 1);
-    assert.ok(tree.root.findAll((node) => node.children?.includes(label)).length > 0);
-  }
-
-  await act(async () => { search.props.onChange({ target: { value: 'TRT-24' } }); });
-  assert.ok(tree.root.findAllByProps({ href: '/simulador/pju' }).length >= 1);
-  assert.ok(tree.root.findByProps({ href: '/simulador/pju-geral' }));
-  assert.equal(tree.root.findAllByType('a').filter((link) => link.props.href.startsWith('mailto:')).length, 0);
-
-  await act(async () => { search.props.onChange({ target: { value: 'TRF-6' } }); });
-  assert.ok(tree.root.findAllByProps({ href: '/simulador/pju' }).length >= 1);
-  assert.ok(tree.root.findByProps({ href: '/simulador/cjf' }));
-  assert.equal(tree.root.findAllByType('a').filter((link) => link.props.href.startsWith('mailto:')).length, 0);
-  await act(async () => { tree.unmount(); });
 });
 
-test('ordenação, busca sem acento e abas por Poder/Ramo escalam para 300 órgãos', () => {
+test('ordenação, busca sem acento e filtro por Poder/Ramo escalam para 300 órgãos', () => {
   const bulk: PublicOrgCatalogItem[] = [
     {
       org_slug: 'jmu',
@@ -296,9 +253,6 @@ test('ordenação, busca sem acento e abas por Poder/Ramo escalam para 300 órg�
   const execMatches = filterOrgCatalogItems(sorted, { branch: 'executivo', query: 'orgao federal numero 250' });
   assert.equal(execMatches.length, 1);
   assert.equal(execMatches[0].org_slug, 'orgao-250');
-
-  const tabIds = BRANCH_TABS.map((t) => t.id);
-  assert.deepEqual(tabIds, ['all', 'pju', 'mpu', 'legislativo', 'executivo']);
 });
 
 test('resolveOrgCapabilities prioriza capacidades declarativas sem depender de slug e preserva JMU/CJF', () => {
@@ -356,6 +310,9 @@ test('ConfigService lança OrgComingSoonError para status coming_soon e useCalcu
       return { data: null, error: null };
     },
     org_config: ({ eqFilters }) => {
+      if (eqFilters.some((f) => f.column === 'status' && f.value === 'archived')) {
+        return { data: [{ org_slug: 'tjsp', org_name: 'TJSP', status: 'archived' }], error: null };
+      }
       const slug = eqFilters.find((f) => f.column === 'org_slug')?.value;
       if (slug === 'stf') {
         return {
@@ -449,6 +406,7 @@ test('ConfigService lança OrgComingSoonError para status coming_soon e useCalcu
   for (const [slug, status, message] of [
     ['senado', 'coming_soon', /em desenvolvimento/i],
     ['rfb', 'coming_soon', /em desenvolvimento/i],
+    ['tjsp', 'archived', /foi encerrado.*PJU e do MPU/i],
     ['unknown-org', 'not_found', /não encontrado/i],
     ['operational-error', 'error', /tente novamente/i],
   ] as const) {
@@ -457,7 +415,8 @@ test('ConfigService lança OrgComingSoonError para status coming_soon e useCalcu
     assert.equal(latest.unavailableStatus, status);
     assert.match(latest.agencyError ?? latest.configError ?? '', message);
     assert.equal(latest.loadingConfig, false);
-    assert.deepEqual(recordedQueries.map(({ table }) => table), ['public_org_catalog']);
+    const askedArchive = status === 'archived' || status === 'not_found';
+    assert.deepEqual(recordedQueries.map(({ table }) => table), askedArchive ? ['public_org_catalog', 'org_config'] : ['public_org_catalog']);
     assert.deepEqual(recordedQueries[0].eqFilters, [{ column: 'org_slug', value: slug }]);
     assert.equal(recordedQueries[0].method, 'maybeSingle');
     assert.doesNotMatch(recordedQueries[0].selectedColumns, /\bconfiguration\b/);
@@ -466,127 +425,16 @@ test('ConfigService lança OrgComingSoonError para status coming_soon e useCalcu
   await act(async () => { tree.unmount(); });
 });
 
-test('OrgCatalogSection exibe estado de carregamento sem mensagem de lista vazia e renderiza os cards ao concluir', async () => {
-  let resolveCatalog!: (result: { data: any; error: any }) => void;
-  tableHandlers = {
-    public_org_catalog: () => new Promise((resolve) => {
-      resolveCatalog = resolve;
-    }),
-  };
-
-  let tree!: ReturnType<typeof create>;
-  await act(async () => {
-    tree = create(React.createElement(OrgCatalogSection));
-  });
-
-  const loadingText = JSON.stringify(tree.toJSON());
-  assert.match(loadingText, /Atualizando catálogo de órgãos/);
-  assert.doesNotMatch(loadingText, /Nenhum órgão encontrado/);
-
-  await act(async () => {
-    resolveCatalog({
-      data: [
-        {
-          org_slug: 'jmu',
-          org_name: 'Justiça Militar da União',
-          short_name: 'JMU',
-          power_name: 'PJU',
-          sphere: 'federal',
-          branch: 'pju',
-          status: 'active',
-          description: 'Simulador JMU',
-          display_order: 10,
-        },
-      ],
-      error: null,
-    });
-    await new Promise((resolve) => setTimeout(resolve, 10));
-  });
-
-  const loadedText = JSON.stringify(tree.toJSON());
-  assert.match(loadedText, /Poder Judiciário da União/);
-  assert.doesNotMatch(loadedText, /Nenhum órgão encontrado/);
-
-  await act(async () => { tree.unmount(); });
-});
-
-test('OrgCatalogSection separa disponíveis e próximos órgãos, faz busca unificada e expõe CTA mailto de prioridade', async () => {
-  const sampleItems: PublicOrgCatalogItem[] = [
-    {
-      org_slug: 'jmu',
-      org_name: 'Justiça Militar da União',
-      short_name: 'JMU',
-      power_name: 'PJU',
-      sphere: 'federal',
-      branch: 'pju',
-      status: 'active',
-      description: 'Simulador JMU',
-      display_order: 10,
-    },
-    {
-      org_slug: 'mpf',
-      org_name: 'Ministério Público Federal',
-      short_name: 'MPF',
-      power_name: 'MPU',
-      sphere: 'federal',
-      branch: 'mpu',
-      status: 'coming_soon',
-      description: 'Carreira MPU',
-      display_order: 210,
-    },
-    {
-      org_slug: 'tjsp',
-      org_name: 'Tribunal de Justiça de São Paulo',
-      short_name: 'TJSP',
-      power_name: 'ESTADUAL',
-      sphere: 'estadual',
-      branch: 'estadual',
-      status: 'coming_soon',
-      description: 'Judiciário estadual',
-      display_order: 500,
-    },
-  ];
-
-  let tree!: ReturnType<typeof create>;
-  await act(async () => {
-    tree = create(React.createElement(OrgCatalogSection, { items: sampleItems, loading: false }));
-  });
-
-  const initialJson = JSON.stringify(tree.toJSON());
-  assert.match(initialJson, /Disponíveis agora/);
-  assert.match(initialJson, /Próximos órgãos \(Em breve\)/);
-  assert.match(initialJson, /Estadual/);
-  assert.match(initialJson, /mailto:contato@salariodoservidor\.com\.br/);
-
-  const searchInput = tree.root.findByProps({ id: 'org-catalog-search' });
-
-  // Busca por órgão em breve: não exibe estado vazio total e mostra aviso + item em preparação
-  await act(async () => {
-    searchInput.props.onChange({ target: { value: 'mpf' } });
-  });
-  const upcomingMatchJson = JSON.stringify(tree.toJSON());
-  assert.match(upcomingMatchJson, /Ministério Público Federal/);
-  assert.match(upcomingMatchJson, /Ainda não há simulador ativo/);
-  assert.doesNotMatch(upcomingMatchJson, /Nenhum órgão encontrado para/);
-
-  // Busca sem correspondências em nenhum bloco: exibe estado vazio + sugestão mailto
-  await act(async () => {
-    searchInput.props.onChange({ target: { value: 'orgao-inexistente-xyz' } });
-  });
-  const emptyJson = JSON.stringify(tree.toJSON());
-  assert.match(emptyJson, /Nenhum órgão encontrado para/);
-  assert.match(emptyJson, /Sugerir inclusão deste órgão/);
-  assert.match(emptyJson, /mailto:contato@salariodoservidor\.com\.br/);
-
-  await act(async () => { tree.unmount(); });
-});
-
-test('busca inicial encontra cargos no singular e plural, combinações cargo+órgão e preserva atalhos do Hub', async () => {
+test('busca do catálogo encontra cargos no singular e plural e combinações cargo+órgão', async () => {
   const rows = ['pju', 'mpu', 'legislativo', 'executivo', 'estadual'].flatMap((branch) => {
     const directory = new URL(`../supabase/catalogs/${branch}/`, import.meta.url);
     return readdirSync(directory).map((file) =>
       JSON.parse(readFileSync(new URL(file, directory), 'utf8')) as PublicOrgCatalogItem
     );
+  }).map((row) => {
+    // As fichas estão arquivadas; aqui, com o estado anterior, para a busca funcionar se o arquivamento for desfeito.
+    if (row.status !== 'archived') return row;
+    return { ...row, status: row.branch === 'estadual' ? 'beta' as const : 'coming_soon' as const };
   });
   tableHandlers.public_org_catalog = () => ({ data: rows, error: null });
 
@@ -657,18 +505,6 @@ test('busca inicial encontra cargos no singular e plural, combinações cargo+ó
   assert.ok(allSlugsFor('diplomata').includes('mre'));
   assert.ok(allSlugsFor('técnico do seguro social').includes('inss'));
 
-  // Atalhos do Hub: cargo genérico não redireciona para um tribunal específico
-  assert.equal(resolveHubSearchShortcut(pjuHub!, 'analista'), null);
-  assert.equal(resolveHubSearchShortcut(pjuHub!, 'técnico'), null);
-  assert.deepEqual(resolveHubSearchShortcut(pjuHub!, 'analista jmu'), {
-    org_slug: 'jmu',
-    label: 'Ir direto para JMU',
-  });
-  assert.deepEqual(resolveHubSearchShortcut(pjuHub!, 'técnico trf-6'), {
-    org_slug: 'cjf',
-    label: 'Ir direto para CJF / TRFs',
-  });
-
   const mpuItem = items.find((item) => item.org_slug === 'mpu')!;
   const rfbItem = items.find((item) => item.org_slug === 'rfb')!;
 
@@ -683,53 +519,6 @@ test('busca inicial encontra cargos no singular e plural, combinações cargo+ó
   assert.deepEqual(getMatchedCareerAliases(pjuHub!, 'PJU'), []);
   assert.deepEqual(getMatchedCareerAliases(mpuItem, 'MPU'), []);
   assert.deepEqual(getMatchedCareerAliases(pjuHub!, ''), []);
-
-  // Renderização na OrgCatalogSection
-  let tree!: ReturnType<typeof create>;
-  await act(async () => {
-    tree = create(React.createElement(OrgCatalogSection, { items, loading: false }));
-  });
-  const searchInput = tree.root.findByProps({ id: 'org-catalog-search' });
-  assert.match(searchInput.props.placeholder, /cargo/i);
-
-  await act(async () => {
-    searchInput.props.onChange({ target: { value: 'analistas' } });
-  });
-  assert.ok(tree.root.findAllByProps({ href: '/simulador/pju?cargo=Analista%20Judici%C3%A1rio' }).length >= 1);
-  assert.ok(tree.root.findAllByProps({ href: '/simulador/mpu?cargo=Analista%20do%20MPU' }).length >= 1);
-  const analistasJson = JSON.stringify(tree.toJSON());
-  assert.match(analistasJson, /Analista Judiciário/);
-  assert.match(analistasJson, /Analista do MPU/);
-
-  await act(async () => {
-    searchInput.props.onChange({ target: { value: 'técnico' } });
-  });
-  const tecnicosJson = JSON.stringify(tree.toJSON());
-  assert.match(tecnicosJson, /Técnico Judiciário/);
-  assert.match(tecnicosJson, /Técnico do MPU/);
-
-  await act(async () => {
-    searchInput.props.onChange({ target: { value: 'oficial de justiça' } });
-  });
-  const oficialJson = JSON.stringify(tree.toJSON());
-  assert.match(oficialJson, /Poder Judiciário da União/);
-  assert.match(oficialJson, /Tribunal de Justiça do Estado de São Paulo/);
-  assert.ok(tree.root.findAllByProps({ href: '/simulador/pju?cargo=Oficial%20de%20Justi%C3%A7a' }).length >= 1);
-  assert.ok(tree.root.findAllByProps({ href: '/simulador/tjsp?cargo=Oficial%20de%20Justi%C3%A7a' }).length >= 1);
-
-  await act(async () => {
-    searchInput.props.onChange({ target: { value: 'auditor fiscal' } });
-  });
-  const auditorJson = JSON.stringify(tree.toJSON());
-  assert.match(auditorJson, /Auditor Fiscal/);
-
-  await act(async () => {
-    searchInput.props.onChange({ target: { value: 'PJU' } });
-  });
-  const pjuOnlyJson = JSON.stringify(tree.toJSON());
-  assert.doesNotMatch(pjuOnlyJson, /Cargos encontrados na busca/);
-
-  await act(async () => { tree.unmount(); });
 });
 
 test('cargo da busca vira a seleção do simulador', () => {
@@ -770,4 +559,48 @@ test('cargo do TJSP vira a seleção do simulador estadual, sem mudar a do feder
   const federal = { bases: { salario: { analista: {} } } } as any;
   assert.deepEqual(resolveCareerSelection('Oficial de Justiça', federal), { cargo: 'analista' });
   assert.equal(resolveCareerSelection('Escrevente', federal), null);
+});
+
+test('órgão arquivado sai do público, não calcula e mostra o aviso de encerramento', async () => {
+  const org = (org_slug: string, status: string) => ({
+    org_slug, org_name: org_slug.toUpperCase(), short_name: org_slug, power_name: 'JUDICIARIO_SP',
+    sphere: 'estadual', branch: 'estadual', status, display_order: 1, configuration: {},
+  });
+  tableHandlers = {
+    public_org_catalog: () => ({ data: [org('tjsp', 'archived'), org('outro', 'beta')], error: null }),
+    org_config: () => ({ data: org('tjsp', 'archived'), error: null }),
+  };
+
+  // Vale mesmo que a view ainda traga o arquivado.
+  assert.deepEqual((await listRawPublicOrgCatalog()).map((item) => item.org_slug), ['outro']);
+  assert.deepEqual((await listPublicOrgCatalog()).map((item) => item.org_slug), ['outro']);
+
+  recordedQueries.length = 0;
+  await assert.rejects(
+    new ConfigService().getEffectiveConfig('tjsp'),
+    (error: any) => error instanceof OrgArchivedError && error.code === 'ORG_ARCHIVED'
+  );
+  assert.deepEqual(recordedQueries.map(({ table }) => table), ['org_config'], 'não carrega as regras de cálculo');
+
+  const archived = org('tjsp', 'archived') as unknown as PublicOrgCatalogItem;
+  assert.deepEqual(listComparableOrgs([archived]), []);
+  assert.equal(resolveComparableSlug('tjsp', [archived]), undefined);
+
+  const sheet = JSON.parse(readFileSync(new URL('../supabase/catalogs/estadual/tjsp.json', import.meta.url), 'utf8'));
+  const options = { fileName: 'tjsp.json', branchDir: 'estadual', relativePath: 'estadual/tjsp.json' };
+  const statusErrors = (status: string) => JSON.stringify(validateCatalogSheet({ ...sheet, status }, options)).includes('status invalido');
+  assert.equal(statusErrors('archived'), false);
+  assert.equal(statusErrors('fechado'), true);
+
+  let tree!: ReturnType<typeof create>;
+  await act(async () => {
+    tree = create(React.createElement(CalculatorStatusView, {
+      header: null, loading: false, unavailable: true, unavailableStatus: 'archived',
+      message: new OrgArchivedError('tjsp').message,
+    }));
+  });
+  assert.equal(tree.root.findByType('p').props.role, 'status');
+  assert.match(JSON.stringify(tree.toJSON()), /Este simulador foi encerrado.*Ir para o início/s);
+  assert.equal(tree.root.findByType('a').props.href, '/');
+  await act(async () => { tree.unmount(); });
 });

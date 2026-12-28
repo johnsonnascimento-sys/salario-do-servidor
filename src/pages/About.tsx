@@ -63,7 +63,7 @@ const CORE_VALUES: ValueItem[] = [
   {
     title: 'Acessibilidade',
     description:
-      'Interface direta, gratuita e responsiva para que qualquer servidor público consiga simular e planejar sua remuneração com autonomia.',
+      'Interface direta, gratuita e responsiva para que qualquer servidor do PJU ou do MPU consiga simular e planejar sua remuneração com autonomia.',
     icon: Layers,
     badgeClass: 'border border-brand-green/20 bg-brand-green/10 text-success-700 dark:border-brand-green/30 dark:bg-brand-green/10 dark:text-brand-green',
   },
@@ -97,7 +97,7 @@ export default function About() {
           </h1>
 
           <p className="mt-4 max-w-3xl text-body-xl leading-relaxed text-neutral-300">
-            O Salário do Servidor é um projeto independente especializado em holerites do serviço público brasileiro, criado para transformar regras complexas em simulações claras, auditáveis e acessíveis.
+            O Salário do Servidor é um projeto independente para servidores do Poder Judiciário da União e do Ministério Público da União. Ele transforma as regras da folha em simulações claras, que você pode conferir item por item.
           </p>
         </div>
         <div
@@ -185,7 +185,7 @@ export default function About() {
                 </h3>
               </div>
               <p className="mt-4 text-body-lg leading-relaxed text-neutral-600 dark:text-neutral-300">
-                Facilitar o entendimento das remunerações dos servidores públicos brasileiros, oferecendo simulações detalhadas, atualizadas por competência e fiéis às regras de cada órgão.
+                Facilitar o entendimento da remuneração dos servidores do PJU e do MPU, com simulações detalhadas, atualizadas por competência e fiéis às regras de cada órgão.
               </p>
             </article>
 
@@ -199,7 +199,7 @@ export default function About() {
                 </h3>
               </div>
               <p className="mt-4 text-body-lg leading-relaxed text-neutral-600 dark:text-neutral-300">
-                Ser a principal referência independente em simulação de holerites e conferência remuneratória para servidores públicos das esferas federal e estadual no Brasil.
+                Ser a principal referência independente em simulação de holerites e conferência remuneratória para servidores do PJU e do MPU, com as normas de cada ramo.
               </p>
             </article>
           </div>

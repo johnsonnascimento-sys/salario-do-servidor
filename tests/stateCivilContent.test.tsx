@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-import guide from '../src/content/guias/remuneracao-servidor-tjsp.json';
-import table from '../src/content/tabelas/tjsp.json';
+import guide from '../src/content/arquivo/guias/remuneracao-servidor-tjsp.json';
+import table from '../src/content/arquivo/tabelas/tjsp.json';
 import { getGuideBySlug, getTableBySlug } from '../src/content/registry';
 import { stateCivilPositionRows } from '../src/services/content/stateCivilPositionRows';
 import { AgencyCalculationEngine } from '../src/services/agency/engine/AgencyCalculationEngine';
@@ -15,9 +15,9 @@ import { stateCivilCourtConfig, stateCivilEffectiveConfig } from './fixtures/sta
 const read = (path: string) => readFileSync(path, 'utf8');
 const TODAY = '2026-12-27';
 
-test('TJSP tem um guia e uma tabela, sem valores fora dos blocos vivos', () => {
-  assert.ok(getGuideBySlug('remuneracao-servidor-tjsp'));
-  assert.ok(getTableBySlug('tjsp'));
+test('guia e tabela do TJSP ficam arquivados, sem valores fora dos blocos vivos', () => {
+  assert.equal(getGuideBySlug('remuneracao-servidor-tjsp'), undefined);
+  assert.equal(getTableBySlug('tjsp'), undefined);
   for (const entry of [guide, table]) {
     assert.doesNotMatch(JSON.stringify(entry), /R\$|\d+(,\d+)?%/);
     assert.match(JSON.stringify(entry), /abate-teto é só uma estimativa e não reduz o líquido/);

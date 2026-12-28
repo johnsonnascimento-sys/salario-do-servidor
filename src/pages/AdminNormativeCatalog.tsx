@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import NormativeActForm, { action, CatalogInput, CatalogSelect } from '../components/Admin/NormativeActForm';
-import { listPublicOrgCatalog } from '../services/config/orgCatalogService';
+import { listArchivedOrgs, listPublicOrgCatalog } from '../services/config/orgCatalogService';
 import type { PublicOrgCatalogItem } from '../types';
 import {
   actTitle, applicationOnDate, catalogOrgScopes, filterCatalog, implementationLabels, listActRevisions, listNormativeActs, organs, saveNormativeAct,
@@ -101,8 +101,12 @@ export default function AdminNormativeCatalog() {
 
   useEffect(() => {
     let cancelled = false;
-    void listPublicOrgCatalog().then(rows => {
-      if (!cancelled) setOrgCatalog(rows);
+    // As fichas de órgãos arquivados continuam no painel; sem essa consulta, elas perdem o nome do órgão.
+    const archived = listArchivedOrgs()
+      .then(rows => rows.map(org => ({ ...org, org_name: `${org.org_name} (arquivado)` })))
+      .catch(() => []);
+    void Promise.all([listPublicOrgCatalog(), archived]).then(([current, old]) => {
+      if (!cancelled) setOrgCatalog([...current, ...old]);
     });
     return () => { cancelled = true; };
   }, []);

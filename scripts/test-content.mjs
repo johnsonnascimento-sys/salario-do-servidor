@@ -13,6 +13,40 @@ test('validateContent aprova o acervo real de guias e tabelas sem hardcode', () 
   assert.equal(result.counts.tables >= 4, true);
 });
 
+test('todo guia e toda tabela do acervo estão no registro usado pelas páginas', () => {
+  const registry = readFileSync('src/content/registry.ts', 'utf8');
+  for (const folder of ['guias', 'tabelas']) {
+    const list = registry.match(folder === 'guias' ? /GUIDES: GuideEntry\[\] = \[([^]*?)\]/ : /TABLES: TableEntry\[\] = \[([^]*?)\]/)[1];
+    for (const fileName of readdirSync(`src/content/${folder}`).filter((name) => name.endsWith('.json'))) {
+      const imported = registry.match(new RegExp(`import (\\w+) from '\\./${folder}/${fileName.replace('.', '\\.')}'`))?.[1];
+      assert.ok(imported, `${folder}/${fileName}: falta importar em src/content/registry.ts`);
+      assert.match(list, new RegExp(`\\b${imported}\\b`), `${folder}/${fileName}: falta incluir na lista do registro`);
+    }
+  }
+});
+
+test('conteúdo arquivado fica fora do site e o endereço antigo redireciona', async () => {
+  const { redirects } = JSON.parse(readFileSync('vercel.json', 'utf8'));
+  const app = readFileSync('src/App.tsx', 'utf8');
+  const tempDist = mkdtempSync(join(tmpdir(), 'sds-arquivo-'));
+  try {
+    writeFileSync(join(tempDist, 'index.html'), '<html><head><title>x</title></head><body><div id="root"></div></body></html>');
+    await prerenderContent({ distDir: tempDist, skipNetwork: true });
+    const sitemap = readFileSync(join(tempDist, 'sitemap.xml'), 'utf8');
+    for (const folder of ['guias', 'tabelas']) {
+      for (const fileName of readdirSync(`src/content/arquivo/${folder}`)) {
+        const source = `/${folder}/${fileName.replace('.json', '')}`;
+        assert.deepEqual(redirects.find((item) => item.source === source), { source, destination: `/${folder}`, permanent: false });
+        assert.ok(app.includes(`<Route path="${source}" element={<Navigate to="/${folder}" replace />} />`), source);
+        assert.equal(sitemap.includes(source), false, source);
+        assert.equal(existsSync(join(tempDist, source)), false, source);
+      }
+    }
+  } finally {
+    rmSync(tempDist, { recursive: true, force: true });
+  }
+});
+
 test('validateContent rejeita valor monetário hardcoded, alíquota hardcoded e link quebrado', () => {
   const tempRoot = mkdtempSync(join(tmpdir(), 'sds-content-val-'));
   try {

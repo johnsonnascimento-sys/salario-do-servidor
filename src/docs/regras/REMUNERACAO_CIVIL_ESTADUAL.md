@@ -327,6 +327,8 @@ Base: CE/SP, art. 115, XII e § 7º; [Resolução CNJ nº 14/2006](https://atos.
 
 ## Guia e tabela
 
+Desde 28/12/2026, os dois ficam em `src/content/arquivo`, fora do site. As regras abaixo valem se voltarem.
+
 1. O guia `remuneracao-servidor-tjsp` e a tabela `tjsp` não trazem valores nem alíquotas no texto (regra 7.1).
 2. A tabela por cargo usa `stateCivilPositionRows.ts`, que chama a conta das parcelas do motor, no grau ou nível inicial.
 3. Os exemplos calculados aparecem com o órgão em `beta` ou `active`. Em `coming_soon`, mostram só o aviso de simulador em desenvolvimento. A tabela aparece sempre, porque lê a configuração do poder.

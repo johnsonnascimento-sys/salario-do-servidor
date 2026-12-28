@@ -1,5 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { Analytics } from '@vercel/analytics/react';
+import { publicAnalyticsUrl } from './utils/analyticsPrivacy';
 import { AuthProvider } from './contexts/AuthContext';
 import MainLayout from './components/MainLayout';
 import Home from './pages/Home';
@@ -98,6 +100,10 @@ function App() {
           <Route element={<MainLayout />}>
             <Route path="/" element={<Home />} />
             <Route path="/guias" element={<GuidesIndex />} />
+            {/* Conteúdo dos órgãos arquivados, guardado em src/content/arquivo */}
+            <Route path="/guias/remuneracao-servidor-tjsp" element={<Navigate to="/guias" replace />} />
+            <Route path="/guias/remuneracao-policia-militar-sp-pmesp" element={<Navigate to="/guias" replace />} />
+            <Route path="/tabelas/tjsp" element={<Navigate to="/tabelas" replace />} />
             <Route path="/guias/:slug" element={<GuideDetail />} />
             <Route path="/tabelas" element={<TablesIndex />} />
             <Route path="/tabelas/:slug" element={<TableDetail />} />
@@ -129,6 +135,14 @@ function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AuthProvider>
+      {import.meta.env.PROD && (
+        <Analytics
+          beforeSend={(event) => {
+            const url = publicAnalyticsUrl(event.url);
+            return url ? { ...event, url } : null;
+          }}
+        />
+      )}
     </BrowserRouter>
   );
 }

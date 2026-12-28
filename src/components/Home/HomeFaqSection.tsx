@@ -1,6 +1,6 @@
 import React from 'react';
 import { ChevronDown, HelpCircle, Mail } from 'lucide-react';
-import { CONTACT_EMAIL } from './OrgCatalogCard';
+import { CONTACT_EMAIL } from '../orgContact';
 
 interface FaqItem {
   question: string;
@@ -9,9 +9,14 @@ interface FaqItem {
 
 const FAQ_ITEMS: FaqItem[] = [
   {
+    question: 'Quem pode usar o simulador?',
+    answer:
+      'Servidores do Poder Judiciário da União e do Ministério Público da União, inclusive do CNMP. O simulador não calcula o subsídio de magistrados e de membros do Ministério Público.',
+  },
+  {
     question: 'Quais adicionais, descontos e eventos posso simular no salário?',
     answer:
-      'Você pode compor o salário com vencimento ou subsídio, gratificações, adicional de qualificação, VPNI/ATS, auxílios, previdência (PSS e Funpresp), IRRF e abate-teto, além de eventos sazonais e verbas extraordinárias como 13º salário, terço de férias, horas extras, adicional noturno, diárias e substituição de função.',
+      'Vencimento, GAJ ou GAMPU, adicional de qualificação, FC, CJ ou CC, VPNI/ATS, auxílios, PSS, Funpresp e Imposto de Renda. Também 13º, férias, horas extras, adicional noturno, diárias e substituição de função. Verbas que dependem de norma local só aparecem nos órgãos em que essa norma já foi incluída.',
   },
   {
     question: 'A simulação substitui o contracheque emitido pelo meu órgão?',
@@ -29,9 +34,9 @@ const FAQ_ITEMS: FaqItem[] = [
       'A Minha Área permite salvar simulações completas por competência (mês/ano) para comparar salários de meses diferentes e consultar seu histórico. Nesta fase, a criação de novas contas opera em beta controlado para validar a experiência com os primeiros grupos de servidores.',
   },
   {
-    question: 'Por que o meu órgão ainda aparece como "Em breve"?',
+    question: 'Meu tribunal usa a Regra geral. O que fica de fora?',
     answer:
-      'Cada órgão passa por revisão das tabelas salariais, gratificações, benefícios e normas locais antes de ser liberado. Você pode clicar em "Priorizar" no catálogo para nos avisar qual órgão gostaria de ver liberado primeiro.',
+      'A Regra geral calcula o que é comum a todo o PJU: carreira, funções, adicional de qualificação, benefícios, férias, 13º, previdência e Imposto de Renda. Ficam de fora as verbas que dependem de regulamento do próprio tribunal, como as diárias. Na lista de órgãos, use “Pedir prioridade” para indicar qual norma deve entrar primeiro.',
   },
   {
     question: 'O uso é gratuito? Como o projeto se mantém?',
@@ -56,7 +61,7 @@ export const HomeFaqSection: React.FC = () => (
             Perguntas sobre o salário e o simulador
           </h2>
           <p className="mt-3 text-body-lg leading-relaxed text-neutral-600 dark:text-neutral-300">
-            Respostas diretas sobre a composição do salário, precisão das normas, privacidade, Minha Área e inclusão de novos órgãos.
+            Respostas diretas sobre a composição do salário, precisão das normas, privacidade e Minha Área.
           </p>
 
           <a

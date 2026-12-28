@@ -2,9 +2,11 @@ import { createServer } from 'vite';
 
 // Isolate configuration I/O; real hooks, adapters and row building run unchanged.
 const mocks = {
-    '../../services/config/orgCatalogService': `export const getPublicOrgCatalogItem = slug => globalThis.__calculatorIO.catalog(slug);`,
+    '../../services/config/orgCatalogService': `export const getPublicOrgCatalogItem = slug => globalThis.__calculatorIO.catalog(slug);
+        export const listArchivedOrgs = async () => [];`,
     '../../services/config': `
         export class OrgComingSoonError extends Error {}
+        export class OrgArchivedError extends Error {}
         export const configService = { getEffectiveConfig: slug => globalThis.__calculatorIO.config(slug) };
     `,
     '../../services/config/mapEffectiveConfig': `export const mapEffectiveConfigToCourtConfig = value => value;`,

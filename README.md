@@ -1,6 +1,6 @@
 # Simulador de Salario do Servidor
 
-Calculadora web para simulacao de holerite com regras da JMU e componentes parametrizados por configuracao.
+Calculadora web para simulacao de holerite de servidores do Poder Judiciario da Uniao (PJU) e do Ministerio Publico da Uniao (MPU), com regras parametrizadas por configuracao.
 
 ## Quick Start
 

@@ -35,6 +35,7 @@ const server = await createServer({
 
 try {
   await server.ssrLoadModule('/tests/orgCatalogAndCapabilities.test.ts');
+  await server.ssrLoadModule('/tests/homeWorkplaces.test.tsx');
 } finally {
   await server.close();
 }

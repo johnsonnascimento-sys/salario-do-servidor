@@ -1,9 +1,4 @@
-import type { CatalogSearchShortcut, PowerHubDefinition, PublicOrgCatalogItem } from '../../types';
-import {
-  getCareerSearchAliases,
-  matchesCatalogSearch,
-  normalizeCatalogSearchText,
-} from './catalogCareerAliases';
+import type { PowerHubDefinition } from '../../types';
 
 // Relação entre as fichas do catálogo e os simuladores exibidos na Home.
 export const catalogCalculatorGroups = [
@@ -68,72 +63,3 @@ export const getPowerHubByBranch = (branch?: string): PowerHubDefinition | undef
   if (!normalized) return undefined;
   return calculatorPowerHubs.find((hub) => hub.branch === normalized);
 };
-
-export function resolveHubSearchShortcut(
-  item: PublicOrgCatalogItem,
-  query: string
-): CatalogSearchShortcut | null {
-  if (!item.is_hub || !item.hub_members?.length) return null;
-  const normalizedQuery = normalizeCatalogSearchText(query);
-  if (!normalizedQuery) return null;
-
-  const hubIdentity = normalizeCatalogSearchText(`${item.short_name} ${item.org_name} ${item.org_slug}`);
-  if (hubIdentity.includes(normalizedQuery)) return null;
-
-  const nonGeneralMatches = item.hub_members.filter((member) => {
-    if (member.org_slug === item.general_slug) return false;
-    const text = [
-      member.short_name,
-      member.org_name,
-      member.org_slug,
-      ...(member.search_aliases ?? []),
-      ...getCareerSearchAliases(member),
-    ]
-      .filter(Boolean)
-      .join(' ');
-    return matchesCatalogSearch(text, query);
-  });
-  const activeMatches = nonGeneralMatches.filter((member) => member.status === 'active' || member.status === 'beta');
-  const upcomingMatches = nonGeneralMatches.filter((member) => member.status === 'coming_soon');
-
-  if (activeMatches.length === 1 && upcomingMatches.length === 0) {
-    return {
-      org_slug: activeMatches[0].org_slug,
-      label: `Ir direto para ${activeMatches[0].short_name}`,
-    };
-  }
-
-  const hasActiveGeneral = item.hub_members.some(
-    (member) => member.org_slug === item.general_slug && (member.status === 'active' || member.status === 'beta')
-  );
-  if (!hasActiveGeneral || !item.general_slug) return null;
-
-  if (activeMatches.length === 0 && upcomingMatches.length > 0) {
-    return {
-      org_slug: item.general_slug,
-      label: 'Simular na Regra geral do PJU',
-      is_general_fallback: true,
-      upcoming_label:
-        upcomingMatches.length === 1
-          ? `${upcomingMatches[0].short_name} · normas locais em breve`
-          : 'Normas locais em breve',
-    };
-  }
-
-  const generalMember = item.hub_members.find((member) => {
-    if (member.org_slug !== item.general_slug) return false;
-    if (member.status !== 'active' && member.status !== 'beta') return false;
-    const text = [member.short_name, member.org_name, member.org_slug, member.description, ...(member.search_aliases ?? [])]
-      .filter(Boolean)
-      .join(' ');
-    return normalizeCatalogSearchText(text).includes(normalizedQuery);
-  });
-  if (generalMember) {
-    return {
-      org_slug: generalMember.org_slug,
-      label: 'Ir direto para Regra geral do PJU',
-    };
-  }
-
-  return null;
-}

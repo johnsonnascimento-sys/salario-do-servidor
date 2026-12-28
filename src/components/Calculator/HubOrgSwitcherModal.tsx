@@ -2,7 +2,7 @@ import React, { useEffect, useId, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check, Clock, Mail, Scale, X } from 'lucide-react';
 import type { PowerHubDefinition, PublicOrgCatalogItem } from '../../types';
-import { buildOrgPriorityMailto } from '../Home/OrgCatalogCard';
+import { buildOrgPriorityMailto } from '../orgContact';
 
 interface HubOrgSwitcherModalProps {
   open: boolean;

@@ -1,6 +1,6 @@
 export type OrgSphere = 'federal' | 'estadual' | 'distrital' | 'municipal';
 
-export type OrgCatalogStatus = 'active' | 'beta' | 'coming_soon';
+export type OrgCatalogStatus = 'active' | 'beta' | 'coming_soon' | 'archived';
 
 export type OrgBranchTabId = 'all' | 'pju' | 'mpu' | 'legislativo' | 'executivo' | 'estadual';
 
@@ -13,13 +13,6 @@ export interface PowerHubDefinition {
   description: string;
   general_slug: string;
   display_order: number;
-}
-
-export interface CatalogSearchShortcut {
-  org_slug: string;
-  label: string;
-  is_general_fallback?: boolean;
-  upcoming_label?: string;
 }
 
 export interface PublicOrgCatalogItem {

@@ -8,7 +8,7 @@
   "seoDescription": "Entenda o que é o teto constitucional, o que são subtetos, quais parcelas entram no limite e como funciona o desconto de abate-teto.",
   "category": "remuneracao",
   "readingTimeMinutes": 7,
-  "updatedAt": "2026-12-23",
+  "updatedAt": "2026-12-28",
   "configKeys": [
     "global.constitutional_ceiling_reference",
     "power.PJU.abate_teto_rules"
@@ -52,10 +52,6 @@
     {
       "question": "O abate-teto reduz a base de cálculo do Imposto de Renda?",
       "answer": "Sim. Segundo o Tema 639 do STF, primeiro se retira o que excede o teto ou subteto. Sobre o montante resultante são apurados o imposto de renda e a contribuição previdenciária conforme as respectivas regras."
-    },
-    {
-      "question": "Órgãos estaduais podem ter subteto diferente do federal?",
-      "answer": "Sim. A Constituição prevê subtetos específicos nas esferas estadual, distrital e municipal, sempre respeitando o limite máximo federal."
     }
   ],
   "relatedGuides": [
@@ -79,7 +75,7 @@
     },
     {
       "type": "paragraph",
-      "text": "No plano nacional, o teto geral corresponde ao subsídio mensal dos Ministros do Supremo Tribunal Federal (STF), fixado por lei federal (Lei nº 14.520/2023). Nos Estados, no Distrito Federal e nos Municípios, a Constituição estabelece subtetos específicos por Poder ou esfera — como o subsídio do governador, dos deputados ou dos desembargadores, conforme o caso —, sempre limitados ao teto máximo federal."
+      "text": "O teto geral corresponde ao subsídio mensal dos Ministros do Supremo Tribunal Federal (STF), fixado por lei federal (Lei nº 14.520/2023). É esse o limite aplicado aos servidores do PJU e do MPU. Estados, Distrito Federal e Municípios têm subtetos próprios, que este guia não trata."
     },
     {
       "type": "heading",

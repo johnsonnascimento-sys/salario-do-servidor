@@ -25,7 +25,7 @@ export default function TablesIndex() {
             <Table2 className="h-3.5 w-3.5" aria-hidden="true" />
             Consulta ao contracheque
           </span>
-          <h1 className="mt-4 max-w-3xl text-display-md font-extrabold tracking-tight sm:text-display-lg">
+          <h1 className="mt-4 max-w-3xl text-h1 font-extrabold tracking-tight sm:text-display-lg">
             Tabelas de remuneração e descontos
           </h1>
           <p className="mt-4 max-w-2xl text-body-lg text-neutral-300">

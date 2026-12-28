@@ -29,7 +29,7 @@ export const HomeClosingCta: React.FC<HomeClosingCtaProps> = ({ onChooseOrg }) =
                 Pronto para simular e conferir seu salário?
               </h2>
               <p className="mt-3 text-body-lg leading-relaxed text-neutral-300">
-                Selecione seu órgão e veja seu salário detalhado item por item em poucos minutos — sem cadastro e sem custo.
+                Escolha onde você trabalha e veja seu salário item por item, sem cadastro e sem custo.
               </p>
             </div>
 

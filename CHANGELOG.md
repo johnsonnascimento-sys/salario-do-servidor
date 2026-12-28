@@ -1,3 +1,36 @@
+## Migration que arquiva os órgãos fora do PJU e do MPU — 28/12/2026
+
+- **Banco:** `20261230190000_archive_orgs_outside_pju_mpu.sql` aceita o estado `archived`, tira os arquivados do catálogo público e arquiva 35 órgãos. **Ainda não aplicada em produção.** Aplicar só depois de publicar o código.
+- **Fichas:** as 35 fichas em `supabase/catalogs` passam para `archived`. Não rodar `catalog:push` antes da migration.
+- **Volta:** o comando fica no início da migration e é testado.
+- **Teste do cadastro do TJSP:** voltou a passar. Ele falhava desde as migrations do PJU de 28/12, porque comparava também órgãos alterados depois.
+- **Não muda:** nenhum cálculo, configuração ou ficha normativa.
+- **Testes:** `scripts/test-clean-migrations.mjs`, `supabase/tests/baseline_install.sql`, `scripts/test-catalog-pipeline.mjs`, `scripts/test-tjsp-config.mjs`, `tests/careerComparison.test.ts`.
+
+## Estado `archived` e textos do PJU e do MPU — 28/12/2026
+
+- **Arquivamento:** o código passa a entender o estado `archived`. O órgão sai do catálogo e do comparador, o cálculo é recusado e o endereço do simulador avisa que ele foi encerrado. O painel mantém o órgão, com o rótulo "Arquivado". Nenhum órgão muda de estado nesta entrega: isso depende da migration da entrega 2a.
+- **Guias e tabelas:** saem do site e do sitemap os guias do TJSP e da PMESP e a tabela do TJSP, guardados em `src/content/arquivo`. Os endereços redirecionam para `/guias` e `/tabelas`. O guia do teto trata só do limite federal.
+- **Textos:** "Quem somos", Comparar, Guias, `metadata.json` e README citam o PJU e o MPU. O menu e o rodapé ganham "Tabelas". Abaixo de 1280 px, o menu fica no botão, porque o novo item não cabe na barra.
+- **Celular:** os títulos de Guias, Tabelas e Comparar apareciam em tamanho de texto comum.
+- **Não muda:** nenhum cálculo e nada no banco.
+- **Testes:** `tests/orgCatalogAndCapabilities.test.ts`, `tests/stateCivilContent.test.tsx`, `tests/listings.test.ts`, `scripts/test-content.mjs`.
+
+## Nova home do PJU e do MPU — 28/12/2026
+
+- **Home:** a busca "Onde você trabalha?" e a lista por ramo levam ao simulador que atende cada órgão, com a situação vinda do catálogo. TJSP, PMESP e os órgãos "em breve" do Executivo e do Legislativo saem da página; os endereços dos simuladores continuam funcionando.
+- **Busca:** compara com o início das palavras. "INSS" não traz mais "Inspetor".
+- **Guia do MPU:** o endereço existia no sitemap, mas abria "Guia não encontrado". Agora abre, e um teste confere o registro de guias e tabelas.
+- **Medição de acesso:** Vercel Web Analytics nas páginas públicas, sem cookies e sem os parâmetros do endereço. Minha Área e painel ficam fora. A página de Privacidade explica.
+- **Regra:** `PROJECT_RULES.md` registra o escopo PJU e MPU.
+- **Não muda:** nenhum cálculo e nada no banco.
+- **Testes:** `tests/homeWorkplaces.test.tsx`, `tests/orgCatalogAndCapabilities.test.ts`, `scripts/test-content.mjs`.
+
+## Plano de foco no PJU e no MPU — 28/12/2026
+
+- **Proposta:** [plano](src/docs/PLANO_FOCO_PJU_MPU_2026-12-28.md) para atender só o PJU e o MPU, com nova home, arquivamento dos demais órgãos e ordem de evolução.
+- **Não muda:** nada no site nem nos cálculos até a aprovação.
+
 ## IR por verba no card de férias — 28/12/2026
 
 - **Personalizar cálculo:** nos órgãos do Judiciário, cada verba do terço mostra o IR, já no padrão do órgão, com marca "alterado", aviso no card fechado e botão "Restaurar IR padrão".
