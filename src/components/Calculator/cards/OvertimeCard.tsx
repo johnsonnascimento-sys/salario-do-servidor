@@ -217,7 +217,7 @@ export const OvertimeCard: React.FC<OvertimeCardProps> = ({
       {!draft && (
         <>
           <div className="space-y-4">
-            {gaactaAtivo && !gaactaRecesso && !overtimeCaps.gaactaIncompatibilityReference && (
+            {gaactaAtivo && !overtimeCaps.gaactaIncompatibilityReference && (
               <p className="rounded-xl border border-neutral-200 bg-neutral-50 p-3 text-body-xs text-neutral-700 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300">
                 {GAACTA_OVERTIME_NO_RULE}
               </p>

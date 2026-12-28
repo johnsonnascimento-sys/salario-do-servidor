@@ -1,3 +1,9 @@
+## GAACTA com hora extra no CJF sem bloqueio — 28/12/2026
+
+- **CJF:** o cálculo deixa de travar quando um ocupante de CJ sem carreira do PJU soma GAACTA e hora extra. As Resoluções CJF nº 986 e 987/2026 não vedam o acúmulo. O aviso neutro continua, e a opção de recesso, que só servia para a trava, sai.
+- **JMU:** nada muda. A trava segue o art. 6º da Resolução STM nº 397/2026.
+- **Teste:** `tests/commissionEngine.test.ts`.
+
 ## Textos da GAACTA na Justiça Federal — 28/12/2026
 
 - **Normas:** o cadastro do CJF passa a citar as Resoluções CJF nº 986/2026 (Conselho) e nº 987/2026 (1º e 2º graus), no lugar da resolução do STM.

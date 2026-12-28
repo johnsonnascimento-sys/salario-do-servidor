@@ -296,7 +296,7 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
                         </button>
                     </div>
                 </div>}
-                {mode === 'gaacta' && hasOvertime && !state.gaactaRecesso && <p role="status" className={overtimeCaps.gaactaIncompatibilityReference ? 'text-body-xs font-semibold text-error-700 dark:text-error-300' : inputLabel}>
+                {mode === 'gaacta' && hasOvertime && !(overtimeCaps.gaactaIncompatibilityReference && state.gaactaRecesso) && <p role="status" className={overtimeCaps.gaactaIncompatibilityReference ? 'text-body-xs font-semibold text-error-700 dark:text-error-300' : inputLabel}>
                     {overtimeNotice}
                 </p>}
                 {mode && mode !== 'none' && <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 pt-3 dark:border-neutral-700">
@@ -359,9 +359,9 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
                         </div>
                     </div>}
                 </section>
-                {mode === 'gaacta' && (hasOvertime || form.gaactaRecesso) && <div className="space-y-2">
+                {mode === 'gaacta' && (hasOvertime || (overtimeCaps.gaactaIncompatibilityReference && form.gaactaRecesso)) && <div className="space-y-2">
                     <p className={inputLabel}>{overtimeNotice}</p>
-                    {check('Período de recesso judiciário', form.gaactaRecesso, checked => edit({ gaactaRecesso: checked }))}
+                    {overtimeCaps.gaactaIncompatibilityReference && check('Período de recesso judiciário', form.gaactaRecesso, checked => edit({ gaactaRecesso: checked }))}
                 </div>}
                 <div className="flex flex-wrap justify-end gap-2 border-t border-neutral-200 pt-4 dark:border-neutral-700">
                     <button type="button" className={button} onClick={() => closeEditor(false)}>Cancelar</button>

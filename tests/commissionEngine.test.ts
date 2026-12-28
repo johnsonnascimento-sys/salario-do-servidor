@@ -347,3 +347,19 @@ test('2025 RGPS table and historical payroll IR tables resolve without reduction
     assert.equal(irMai2025.reduction, 0);
     assert.equal(irMai2025.amount, 312.89);
 });
+
+test('GAACTA com hora extra: o cálculo só trava onde a norma do órgão veda o acúmulo', async () => {
+    const run = (normativeProfile: 'stm' | 'cjf', extra = {}) => new AgencyCalculationEngine().calculateTotal(params({
+        agencyConfig: { ...config, payrollRules: { ...config.payrollRules!, overtimeMultipliers: { he50: 1.5, he100: 2 } },
+            capabilities: { ...config.capabilities, specialCompensation: { normativeProfile, gaactaAvailable: true } },
+            commission: { ...config.commission!, gaactaSource: { label: 'Ato do órgão', url: 'https://example.org/gaacta' } },
+            gaactaRules: { enabled: true, versions: [{ validFrom: '2026-06', percentage: 0.15, reference: 'Ato do órgão' }] } },
+        commissionProfile: { kind: 'exclusive_cj' }, gaactaAtivo: true,
+        overtimeEntries: [{ id: 'h', qtd50: 10, qtd100: 0, isEA: false, excluirIR: false }], ...extra }));
+    await assert.rejects(() => run('stm'), /acumulação com a GAACTA/);
+    const recess = await run('stm', { gaactaRecesso: true });
+    const cjf = await run('cjf');
+    assert.ok(cjf.breakdown.heTotal > 0 && cjf.breakdown.gaacta > 0);
+    assert.equal(cjf.breakdown.heTotal, recess.breakdown.heTotal);
+    assert.equal(cjf.breakdown.gaacta, recess.breakdown.gaacta);
+});
