@@ -61,7 +61,8 @@ test('Lote real PJU, MPU, Legislativo, Executivo e Estadual em supabase/catalogs
   assert.equal(legCount, 3);
   assert.equal(execCount, 30);
   assert.equal(bySlug.get('pmesp')?.branch, 'estadual');
-  assert.equal(comingSoonCount, 69);
+  assert.equal(comingSoonCount, 68);
+  assert.equal(bySlug.get('tst')?.status, 'beta');
   // Fora do PJU e do MPU, tudo arquivado, com a mesma lista da migration.
   const archived = result.entries.filter((e) => e.sheet.status === 'archived').map((e) => e.sheet.org_slug).sort();
   assert.deepEqual(archived, result.entries.filter((e) => !['pju', 'mpu'].includes(e.sheet.branch)).map((e) => e.sheet.org_slug).sort());

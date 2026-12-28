@@ -7,7 +7,6 @@ import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { CalculatorState, CourtConfig } from '../../../types';
 import { formatCurrency } from '../../../utils/calculations';
 import { getRemunerationLabels } from '../../../utils/remunerationPresentation';
-import { GAACTA_VACATION_NOTES } from '../../../utils/gaactaTexts';
 import type { IncidenceCreditId } from '../../../types/creditIncidence';
 import { resolveOrgCapabilities } from '../../../services/config/orgCapabilities';
 import { getSpecificGratificationGroupLabel } from '../../../utils/gratificationSelection';
@@ -127,7 +126,7 @@ export const VacationCard: React.FC<VacationCardProps> = ({ state: savedState, i
     const [referenceMonth, referenceYear] = competenciaReferencia.split('/');
     const competence = `${referenceYear}-${referenceMonth}`;
     const gaactaNote = isGaactaCommission(state.funcao) && resolveGaactaRule(courtConfig, competence)
-        ? GAACTA_VACATION_NOTES[orgCaps.specialCompensation.normativeProfile] : undefined;
+        ? orgCaps.specialCompensation.gaactaVacationNote : undefined;
     const hasIncidence = Boolean(courtConfig?.creditIncidenceRules?.vacation);
     // O valor manual não tem composição: as escolhas ficam guardadas, sem efeito.
     const incidenceApplies = hasIncidence && !state.manualFerias;

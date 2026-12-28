@@ -247,6 +247,7 @@ export interface IAgencyCalculationParams extends ICalculationParams {
     diariasAssessoramentoMagistrado?: boolean;
     diariasAcompanhamentoIntegral?: boolean;
     diariasAutoridadeAssistida?: DiariasAutoridadeAssistida;
+    diariasReducoes?: string[];
     diariasEquipeTrabalho?: boolean;
     diariasEquipeTrabalhoMaiorCargo?: string;
     diariasVeiculoProprioKm?: number;

@@ -23,3 +23,5 @@ A personalização da base oferece a [seleção individual de GAACTA e das duas 
 **Sem o cadastro:** se faltarem `rate`, `reduced_hour_minutes` (quando houver horas a converter) ou o divisor mensal, o motor avisa que a verba está pendente. O código não presume 25%, 52m30s nem 200h.
 
 **Jornadas do card:** vêm de `adicional_noturno.weekly_hours_presets`. Sem essa lista, valem as da hora extra (`org_capabilities.overtime.weeklyHoursPresets`). A JMU usa lista própria porque oferece 40h (divisor 200) só no adicional noturno.
+
+**Justiça do Trabalho:** [Resolução CSJT nº 211/2017](https://juslaboris.tst.jus.br/handle/20.500.12178/121170), art. 4º: mesma base e mesmo divisor das horas extras. Nenhuma norma encontrada veda o adicional a FC e CJ. Por isso o cálculo não bloqueia (`block_for_commissioned: false`). Falta confirmar com contracheque.

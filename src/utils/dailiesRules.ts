@@ -48,6 +48,9 @@ export interface ResolveDailyRateInput {
     assessoramentoMagistrado?: boolean;
     acompanhamentoIntegral?: boolean;
     autoridadeAssistida?: DiariasAutoridadeAssistida;
+    reducoes?: string[];
+    /** O valor documentado veio da tabela do órgão, e não do contracheque: aceita as reduções da viagem. */
+    documentedRateFromTable?: boolean;
     equipeTrabalho?: boolean;
     equipeTrabalhoMaiorCargo?: string;
 }
@@ -176,6 +179,11 @@ export const resolveAssistedAuthorityDailyRate = (
                 : effectiveMpuAuthority === 'procurador_regional' ? 'Procurador Regional / Procurador de Justiça'
                     : 'Procurador da República / Trabalho / Promotor'
         );
+    } else if (configuredAuthority?.rateKey) {
+        const nominal = Number(dailiesConfig?.rates?.[configuredAuthority.rateKey] ?? 0);
+        const pct = Number(derived?.ratesPercentages?.[configuredAuthority.rateKey] ?? 0);
+        authorityRate = nominal > 0 ? round2(nominal) : round2(ministerPerDiem * pct);
+        authorityLabel = configuredAuthority.label;
     } else if (autoridade === 'ministro_stm') {
         authorityRate = ministerPerDiem;
         authorityLabel = 'Ministro do STM';
@@ -227,9 +235,11 @@ export const resolveDailiesDailyRate = ({
     assessoramentoMagistrado,
     acompanhamentoIntegral,
     autoridadeAssistida,
+    reducoes,
     equipeTrabalho,
     equipeTrabalhoMaiorCargo,
-    documentedRegularRate
+    documentedRegularRate,
+    documentedRateFromTable
 }: ResolveDailyRateInput): number => {
     const cleanFuncao = normalizeKey(funcao || '').replace(/[\s\-_]/g, '');
     const isCommission = hasCommissionRole ?? Boolean(cleanFuncao && (cleanFuncao.startsWith('cj') || cleanFuncao.startsWith('cc') || cleanFuncao === 'cne'));
@@ -256,21 +266,28 @@ export const resolveDailiesDailyRate = ({
         ['desembargador', 'juiz_titular', 'juiz_substituto', 'juiz', 'magistrado'].includes(c)
     );
 
+    const reductionFactor = (dailiesConfig?.rateReductions ?? [])
+        .filter(item => reducoes?.includes(item.id) && !(item.serverOnly && isMagistrate) && item.factor > 0 && item.factor <= 1)
+        .reduce((factor, item) => factor * item.factor, 1);
+    const keepsDocumented = documentedRegularRate !== undefined && !documentedRateFromTable;
+    const reduce = (rate: number) => reductionFactor === 1 ? rate : round2(rate * reductionFactor);
+
     if (!isMagistrate && assessoramentoMagistrado) {
-        return resolveAssistedAuthorityDailyRate(
+        return reduce(resolveAssistedAuthorityDailyRate(
             dailiesConfig,
             autoridadeAssistida,
             acompanhamentoIntegral
-        ).serverRate;
+        ).serverRate);
     }
 
     if (!isMagistrate && equipeTrabalho && equipeTrabalhoMaiorCargo) {
         const teamCandidates = resolveRateKeyCandidates(equipeTrabalhoMaiorCargo, equipeTrabalhoMaiorCargo);
         const teamRate = calculateRateForCandidates(teamCandidates);
-        return Math.max(regularRate, teamRate);
+        return keepsDocumented
+            ? Math.max(regularRate, reduce(teamRate)) : reduce(Math.max(regularRate, teamRate));
     }
 
-    return regularRate;
+    return keepsDocumented ? regularRate : reduce(regularRate);
 };
 
 export const resolveDailiesEmbarkationAdditional = ({

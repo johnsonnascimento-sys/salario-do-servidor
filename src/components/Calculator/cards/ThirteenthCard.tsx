@@ -10,7 +10,6 @@ import { CreditCompositionRows, type IncidenceStandards, type CreditCompositionR
 import { mapStateToAgencyParams } from '../../../services/agency/adapters/stateToParams';
 import { resolveThirteenthIncidence } from '../../../services/agency/engine/modules/creditIncidence';
 import { ThirteenthPaymentsEditor } from './ThirteenthPaymentsEditor';
-import { GAACTA_THIRTEENTH_NOTES } from '../../../utils/gaactaTexts';
 import { resolveOrgCapabilities } from '../../../services/config/orgCapabilities';
 import { getSpecificGratificationGroupLabel } from '../../../utils/gratificationSelection';
 import type { IncidenceCreditId } from '../../../types/creditIncidence';
@@ -84,7 +83,7 @@ export const ThirteenthCard: React.FC<ThirteenthCardProps> = ({
     const canRecordGaacta = isGaactaCommission(state.funcao) &&
         Boolean(resolveGaactaRule(courtConfig, `${referenceYear}-${referenceMonth}`));
     const orgCaps = resolveOrgCapabilities(courtConfig);
-    const gaactaNotes = canRecordGaacta ? GAACTA_THIRTEENTH_NOTES[orgCaps.specialCompensation.normativeProfile] : undefined;
+    const gaactaNotes = canRecordGaacta ? orgCaps.specialCompensation.gaactaThirteenthNotes : undefined;
     const gaactaNote = gaactaNotes &&
         <div className="space-y-1 text-body-xs text-neutral-500 dark:text-neutral-400">{gaactaNotes.map(note => <p key={note}>{note}</p>)}</div>;
     const hasAnnualGaacta = canRecordGaacta && (state.thirteenthPayroll?.gaactaIndemnity ?? 0) > 0;

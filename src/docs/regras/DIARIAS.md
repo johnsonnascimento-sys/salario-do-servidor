@@ -100,3 +100,15 @@ Disciplinadas pela [Portaria PGR/MPU nº 41/2014 consolidada](https://biblioteca
 7. **Deslocamento em veículo próprio.** O art. 6º, § 3º, o art. 15, §§ 1º e 2º, e o Anexo I preveem **`R$ 1,53/km`**, limitados a **`1.000 km` por viagem**, contando ida e volta na rota rodoviária de menor percurso. Informe se há voo regular na sede. Se houver, informe os dois custos totais documentados para a mesma viagem, incluindo a indenização no custo rodoviário. A simulação exige que o custo em veículo próprio seja igual ou inferior ao do transporte aéreo. A indenização fica no bloco de Diárias e é isenta de IR, PSS/INSS e Funpresp. Teto remuneratório, corte do § 7º, glosa e descontos de auxílios ficam fora dessa parcela.
 
 **Sem o cadastro:** se faltarem a diária de Ministro (ou do PGR), o percentual da autoridade assistida ou o divisor do desconto dos auxílios, o motor avisa que as diárias estão pendentes. O código não presume valores.
+
+## Regras de Diárias na Justiça do Trabalho
+
+Base: [Resolução CSJT nº 124/2013](https://juslaboris.tst.jus.br/handle/20.500.12178/29159). Valores em `org_config(tst).dailies_rules`.
+
+1. **Valor.** Percentual da diária de Ministro do STF (R$ 1.545,53): desembargador 95%, juiz 90%, analista e CJ 55%, técnico e auxiliar 45%. A FC não muda a diária de quem tem cargo do Judiciário; quem é de fora e ocupa FC recebe 45% (`commission_rules.dailies_fc`). Adicional de deslocamento: 80% da diária básica de analista.
+2. **Reduções marcadas pela pessoa** (`rate_reductions`): destino no país que não é sede de TRT, 80%; mais de 7 dias na mesma localidade e finalidade, 60%, só para servidor. As duas se multiplicam. O adicional não muda. Nenhuma se aplica a valor diário documentado.
+3. **Limite por dia** (`ldo_cap.after_discounts_by_day`, art. 25-A). O motor soma a diária do dia e a parte do adicional, tira os descontos dos auxílios e compara com R$ 1.153,37. A meia diária usa metade do limite. O corte é a soma dos excessos (`src/utils/dailiesDayCap.ts`). Sem essa chave, os outros órgãos mantêm o cálculo anterior.
+4. **Hospedagem fornecida** reduz o dia à metade. O dia que já tem meia diária não cai de novo.
+5. **Lançamento por quantidade.** Os dias de desconto ocupam os primeiros dias da viagem. O lançamento por datas usa os dias úteis reais.
+6. **Autoridade assistida** com `rateKey` usa a diária da tabela do órgão.
+7. **Fora do cálculo, com aviso:** tabela do TST ([Ato GDGSET.GP nº 400/2026](https://juslaboris.tst.jus.br/handle/20.500.12178/268126)) e valores menores que o TRT fixe dentro da própria região (art. 6º, § 2º).

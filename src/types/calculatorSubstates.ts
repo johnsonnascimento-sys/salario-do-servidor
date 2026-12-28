@@ -94,6 +94,7 @@ export interface DailiesCalculatorState {
   diariasAssessoramentoMagistrado: boolean;
   diariasAcompanhamentoIntegral: boolean;
   diariasAutoridadeAssistida: DiariasAutoridadeAssistida;
+  diariasReducoes?: string[];
   diariasEquipeTrabalho: boolean;
   diariasEquipeTrabalhoMaiorCargo: string;
   diariasVeiculoProprioKm?: number;

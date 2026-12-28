@@ -111,7 +111,7 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
 
     const { specialCompensation: scCaps, overtime: overtimeCaps } = resolveOrgCapabilities(courtConfig);
     const overtimeNotice = overtimeCaps.gaactaIncompatibilityReference
-        ? 'A GAACTA e as horas extras só podem ser acumuladas no recesso judiciário.' : GAACTA_OVERTIME_NO_RULE;
+        ? 'A GAACTA e as horas extras só podem ser acumuladas no recesso judiciário.' : overtimeCaps.gaactaCumulationNote ?? GAACTA_OVERTIME_NO_RULE;
     const gaactaAvailable = Boolean(state.gaactaAtivo || courtConfig.gaactaRules?.enabled || scCaps.gaactaAvailable);
     const isGaacta = variant === 'gaacta';
     const mode = isGaacta ? (state.gaactaAtivo ? 'gaacta' : 'none') : (state.licencaDias > 0 || licenseSelected ? 'licenca' : 'none');
@@ -136,6 +136,7 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
             ? scCaps.gaactaBeforeStartWarning
             : 'Não há regra de GAACTA cadastrada e vigente para esta competência no órgão selecionado.';
     }
+    if (mode === 'gaacta' && rule?.notice) validityWarning = rule.notice;
     if (mode === 'licenca' && localLicense) {
         validityWarning = !localRule ? 'Não há regra cadastrada para esta modalidade e competência.' : '';
     }
@@ -233,6 +234,7 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
                     <p><strong>CJ-1 nos TRFs, de junho a dezembro de 2026:</strong> a simulação aceita a GAACTA, mas o pagamento depende dessa antecipação. Confirme com o órgão.</p>
                     <p>O art. 6º da Resolução nº 986/2026 revogou a <a className="underline" href="https://www.cjf.jus.br/publico/biblioteca/Res_965-2025.pdf" target="_blank" rel="noopener noreferrer">Resolução CJF nº 965/2025</a>, que disciplinava as funções relevantes singulares e fundamentava a licença compensatória para ocupantes de CJ-2 a CJ-4 no Conselho. O art. 6º da Resolução nº 987/2026 revogou a Resolução CJF nº 971/2025, que tratava da Justiça Federal de 1º e 2º graus.</p>
                 </> : <p>{rule?.reference || 'A vigência da GAACTA segue a regra cadastrada para o órgão e a competência selecionados.'}</p>}
+                {isGaacta && scCaps.gaactaNotes.map(note => <p key={note}>{note}</p>)}
                 <HelpContentLinks
                     guides={['como-e-calculado-salario-pju', 'teto-constitucional-abate-teto']}
                     tables={['pju']}

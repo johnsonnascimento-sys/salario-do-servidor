@@ -4,6 +4,8 @@ export type DiariasAutoridadeAssistida =
   | 'desembargador_trf'
   | 'juiz_federal'
   | 'juiz_militar'
+  | 'desembargador_trt'
+  | 'juiz_trabalho'
   | 'pgr_subprocurador'
   | 'procurador_regional'
   | 'procurador_republica';
@@ -84,6 +86,8 @@ export interface OvertimeCapabilitiesConfig {
   helpNormReference?: string;
   nightOvertimeNormReference?: string;
   gaactaIncompatibilityReference?: string;
+  /** Regra do órgão sobre receber GAACTA e horas extras no mesmo mês. */
+  gaactaCumulationNote?: string;
   customWeeklyHoursLabel?: string;
 }
 
@@ -112,6 +116,10 @@ export interface SpecialCompensationCapabilitiesConfig {
   historicalStartWarning?: string;
   historicalEndWarning?: string;
   gaactaBeforeStartWarning?: string;
+  /** Textos do órgão sobre a GAACTA: ajuda do card, férias e 13º. */
+  gaactaNotes?: string[];
+  gaactaVacationNote?: string;
+  gaactaThirteenthNotes?: string[];
 }
 
 export interface OccupationalPayCapabilitiesConfig {
@@ -199,6 +207,7 @@ export interface ResolvedOrgCapabilities {
     nightOvertimeNormReference: string;
     /** Norma que veda acumular GAACTA e serviço extraordinário. Ausente quando o órgão não tem essa regra. */
     gaactaIncompatibilityReference?: string;
+    gaactaCumulationNote?: string;
     customWeeklyHoursLabel: string;
   };
   nightShiftHelp: {
@@ -224,6 +233,9 @@ export interface ResolvedOrgCapabilities {
     historicalStartWarning?: string;
     historicalEndWarning?: string;
     gaactaBeforeStartWarning?: string;
+    gaactaNotes: string[];
+    gaactaVacationNote?: string;
+    gaactaThirteenthNotes?: readonly string[];
   };
   occupationalPay: {
     usesCjfCommissionReference: boolean;

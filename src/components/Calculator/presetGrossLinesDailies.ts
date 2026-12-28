@@ -39,6 +39,7 @@ export const buildDailiesGrossLines = (
     assessoramentoMagistrado: Boolean(state.diariasAssessoramentoMagistrado),
     acompanhamentoIntegral: Boolean(state.diariasAcompanhamentoIntegral),
     autoridadeAssistida,
+    reducoes: state.diariasReducoes,
     equipeTrabalho: Boolean(state.diariasEquipeTrabalho),
     equipeTrabalhoMaiorCargo: state.diariasEquipeTrabalhoMaiorCargo,
   }));

@@ -2,6 +2,7 @@
  * Regras de Diárias de Viagem (extraídas de types.ts para manutenibilidade)
  */
 export interface DailiesNormativeInfoConfig {
+    card_notice?: string;
     general_rule_label?: string;
     branch_rule_label?: string;
     local_rule_label?: string;
@@ -45,6 +46,7 @@ export interface DailiesRulesConfig {
         enabled: boolean;
         per_diem_limit: number;
         allocate_embarkation_by_day?: boolean;
+        after_discounts_by_day?: boolean;
     };
     discount_rules?: {
         mandatory_benefit_discounts?: boolean;
@@ -58,6 +60,7 @@ export interface DailiesRulesConfig {
         holiday_calendar_reference?: string;
         holiday_calendar_version?: string;
     };
+    rate_reductions?: Array<{ id: string; label: string; factor: number; reference?: string; server_only?: boolean }>;
     normative_info?: DailiesNormativeInfoConfig;
     own_vehicle?: {
         require_air_cost_comparison?: boolean;

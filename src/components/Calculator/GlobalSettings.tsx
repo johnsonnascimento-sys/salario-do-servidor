@@ -264,7 +264,7 @@ export const GlobalSettings: React.FC<GlobalSettingsProps> = ({
                                     {courtConfig.orgName || courtConfig.orgShortName || courtConfig.orgSlug}
                                 </span>
                                 <span className="rounded-full border border-brand-blue/25 bg-brand-blue/10 px-2.5 py-0.5 text-caption font-semibold text-brand-blue dark:border-brand-sky/30 dark:bg-brand-sky/15 dark:text-brand-sky">
-                                    {isGeneralHubProfile ? 'Regra geral' : 'Regras validadas'}
+                                    {isGeneralHubProfile ? 'Regra geral' : courtConfig.orgStatus === 'beta' ? 'Regras próprias, em beta' : 'Regras validadas'}
                                 </span>
                             </div>
                         </div>

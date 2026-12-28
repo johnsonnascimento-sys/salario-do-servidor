@@ -48,10 +48,22 @@ export interface IRBracket {
 }
 
 export interface DailiesNormativeInfo {
+  /** Aviso curto mostrado no card, fora da ajuda. */
+  cardNotice?: string;
   generalRuleLabel?: string;
   branchRuleLabel?: string;
   localRuleLabel?: string;
   notes?: string[];
+}
+
+export interface DailiesRateReduction {
+  id: string;
+  label: string;
+  /** Fração da diária que permanece (0,8 = 80%). */
+  factor: number;
+  reference?: string;
+  /** Não vale para magistrado. */
+  serverOnly?: boolean;
 }
 
 export interface DailiesConfig {
@@ -87,6 +99,8 @@ export interface DailiesConfig {
     enabled: boolean;
     perDiemLimit: number;
     allocateEmbarkationByDay?: boolean;
+    /** Confere o limite em cada dia, depois dos descontos; a meia diária usa metade do limite. */
+    afterDiscountsByDay?: boolean;
   };
   discountRules?: {
     mandatoryBenefitDiscounts?: boolean;
@@ -100,6 +114,8 @@ export interface DailiesConfig {
     holidayCalendarReference?: string;
     holidayCalendarVersion?: string;
   };
+  /** Reduções da diária que dependem da viagem, marcadas por quem simula. */
+  rateReductions?: DailiesRateReduction[];
   normativeInfo?: DailiesNormativeInfo;
   ownVehicle?: {
     requireAirCostComparison?: boolean;

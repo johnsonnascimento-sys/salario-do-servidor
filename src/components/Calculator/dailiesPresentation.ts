@@ -42,6 +42,7 @@ export const getDailiesPresentation = (state: CalculatorState, config?: CourtCon
     assessoramentoMagistrado: state.diariasAssessoramentoMagistrado,
     acompanhamentoIntegral: state.diariasAcompanhamentoIntegral,
     autoridadeAssistida: params.diariasAutoridadeAssistida,
+    reducoes: state.diariasReducoes,
     equipeTrabalho: state.diariasEquipeTrabalho,
     equipeTrabalhoMaiorCargo: state.diariasEquipeTrabalhoMaiorCargo,
   });

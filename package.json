@@ -48,6 +48,7 @@
     "tjsp:matrix": "node scripts/generate-tjsp-matrix.mjs",
     "tjsp:matrix:check": "node scripts/generate-tjsp-matrix.mjs --check",
     "test:mpu": "node scripts/test-mpu-calculator.mjs",
+    "test:labor-court": "node scripts/test-labor-court.mjs",
     "test:military": "node scripts/test-military-calculator.mjs",
     "test:payroll-tables": "node scripts/test-payroll-tables.mjs",
     "test:compare": "node scripts/test-career-comparison.mjs",

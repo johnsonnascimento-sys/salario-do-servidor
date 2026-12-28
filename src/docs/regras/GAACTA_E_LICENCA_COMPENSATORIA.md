@@ -39,3 +39,12 @@ Regras funcionais canônicas do módulo. Leia também [PROJECT_RULES.md](../../.
 Em **Personalizar cálculo**, 13º salário, férias, horas extras, adicional noturno, insalubridade, periculosidade e penosidade oferecem GAACTA, licença por cumulação de acervo e licença por lotação e residência em Bagé como parcelas separadas de simulação. Cada opção começa desmarcada e usa o valor apurado pelo motor para a competência da folha. Uma verba sem valor apurado contribui com zero. A seleção é própria do card ou lançamento e fica gravada com os ajustes da base.
 
 A seleção afeta a base do crédito simulado, que segue as incidências do próprio card. Exceção: no 13º da JMU e do CJF / Justiça Federal, a parte da GAACTA fica sem IR e previdência ([regras 11 e 12 do 13º](DECIMO_TERCEIRO.md)). Ela preserva o pagamento e as incidências da verba de origem e não representa reconhecimento de incidência legal. Diárias, substituição de função, GECC e indenização de transporte usam parâmetros próprios.
+
+## Justiça do Trabalho
+
+1. **TST, CSJT e Enamat:** [Resolução Administrativa TST nº 2.921/2026](https://juslaboris.tst.jus.br/handle/20.500.12178/265606), 15% desde 01/06/2026.
+2. **TRTs:** [Resolução CSJT nº 458/2026](https://juslaboris.tst.jus.br/handle/20.500.12178/272035), 15% desde 01/09/2026. CJ-4: só três por tribunal (art. 3º, parágrafo único). CJ sem vínculo efetivo ou de fora do Judiciário: 15% só sobre o CJ (art. 4º).
+3. **Junho a agosto de 2026:** o card avisa que a verba existia só no TST, no CSJT e na Enamat (`gaacta_rules.versions[].notice`).
+4. **13º e férias:** entra no 13º e fica fora do terço (art. 5º). No 13º, a parte da GAACTA fica sem IR e previdência.
+5. **Horas extras:** acúmulo permitido no TST e no CSJT ([Resolução Administrativa nº 2.940/2026](https://juslaboris.tst.jus.br/handle/20.500.12178/267270)). A norma dos TRTs não trata do assunto. O card avisa.
+6. **Textos:** vêm de `org_capabilities.specialCompensation` (`gaactaNotes`, `gaactaVacationNote`, `gaactaThirteenthNotes`) e de `overtime.gaactaCumulationNote`. Sem eles, valem os textos por perfil de `src/utils/gaactaTexts.ts`.
