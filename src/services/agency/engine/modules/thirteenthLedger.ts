@@ -16,7 +16,7 @@ import { calculateCommissionIncomeTax, calculateCommissionInss, resolveCommissio
 import { requireCommissionOriginIncluded } from './commissionContext';
 import { resolveThirteenthIncidence } from './creditIncidence';
 import type { IncidenceCreditId } from '../../../../types/creditIncidence';
-import { getGaactaVersions, isGaactaCommission } from './gaactaCalculations';
+import { getGaactaVersions, isGaactaEligible } from './gaactaCalculations';
 
 export class ThirteenthPendingError extends Error {
     constructor(message: string) { super(`13º salário pendente: ${message}`); this.name = 'ThirteenthPendingError'; }
@@ -28,7 +28,7 @@ const sum = (entries: ThirteenthEntry[]) => round(entries.reduce((total, entry) 
 const isFunction = (target: string) => target === 'funcao' || target === 'grupo:funcao';
 const groupId = (target: string) => isFunction(target) ? 'grupo:funcao' : 'grupo:cargo';
 const documentedGaacta = (params: IAgencyCalculationParams) =>
-    isGaactaCommission(params.funcao) && getGaactaVersions(params.agencyConfig, params.competencia || '').length
+    isGaactaEligible(params.agencyConfig, params.funcao) && getGaactaVersions(params.agencyConfig, params.competencia || '').length
         ? params.thirteenthPayroll?.gaactaIndemnity ?? 0 : 0;
 
 interface Component extends ThirteenthReferenceItem {

@@ -13,7 +13,7 @@ import { ThirteenthPaymentsEditor } from './ThirteenthPaymentsEditor';
 import { resolveOrgCapabilities } from '../../../services/config/orgCapabilities';
 import { getSpecificGratificationGroupLabel } from '../../../utils/gratificationSelection';
 import type { IncidenceCreditId } from '../../../types/creditIncidence';
-import { getGaactaVersions, isGaactaCommission } from '../../../services/agency/engine/modules/gaactaCalculations';
+import { getGaactaVersions, isGaactaEligible } from '../../../services/agency/engine/modules/gaactaCalculations';
 
 interface ThirteenthCardProps {
     state: CalculatorState;
@@ -80,7 +80,7 @@ export const ThirteenthCard: React.FC<ThirteenthCardProps> = ({
     const valorAbono = temAbonoAtivo ? (Number(state.abonoPermanencia) || Number(state.pssMensal) || 0) : 0;
     const creditRubricas = (state.rubricasExtras || []).filter(r => r.tipo === 'C');
     const [referenceMonth, referenceYear] = competenciaReferencia.split('/');
-    const canRecordGaacta = isGaactaCommission(state.funcao) &&
+    const canRecordGaacta = isGaactaEligible(courtConfig, state.funcao) &&
         getGaactaVersions(courtConfig, `${referenceYear}-${referenceMonth}`).length > 0;
     const orgCaps = resolveOrgCapabilities(courtConfig);
     const gaactaNotes = canRecordGaacta ? orgCaps.specialCompensation.gaactaThirteenthNotes : undefined;

@@ -32,7 +32,7 @@ export async function calculateAbroadDailies(params: IAgencyCalculationParams): 
     const mandatory = config.discountRules?.mandatoryBenefitDiscounts === true;
     const transportProrated = Boolean(params.auxTransportePresencial
         && transportAttendanceMaxDays(params.agencyConfig, params.competencia));
-    const discountDays = (enabled: boolean, days?: number) => enabled ? Math.min(dias, Math.max(0, Number(days) || 0)) : 0;
+    const discountDays = (enabled: boolean, days?: number) => enabled && config.abroad!.benefitDiscounts !== false ? Math.min(dias, Math.max(0, Number(days) || 0)) : 0;
     const foodDays = discountDays(mandatory || params.diariasDescontarAlimentacao, input.diasDescAlimentacao);
     const transportDays = discountDays(mandatory ? !transportProrated : params.diariasDescontarTransporte, input.diasDescTransporte);
     const benefits = await calculateBenefits(params);

@@ -20,5 +20,6 @@ export const mapDailiesAbroad = (rules: DailiesRulesConfig['abroad']): DailiesAb
         notices: rules.notices,
         embarkationNotice: rules.embarkation_notice,
         discountNotice: rules.discount_notice,
+        ...(rules.benefit_discounts === false ? { benefitDiscounts: false } : {}),
     };
 };

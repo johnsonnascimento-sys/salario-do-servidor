@@ -1,6 +1,6 @@
 # TJDFT: normas e pendências
 
-Data: 28/12/2026. Entrega 4c do [plano](../PLANO_FOCO_PJU_MPU_2026-12-28.md), etapa 1 (só levantamento, sem código). Ficha: `supabase/catalogs/pju/tjdft.json`, ainda em preparação e sem configuração própria.
+Data: 28/12/2026. Entrega 4c do [plano](../PLANO_FOCO_PJU_MPU_2026-12-28.md), etapas 1 (levantamento) e 2 (programação). Ficha em beta: `supabase/catalogs/pju/tjdft.json`. A migration `20261230290000_tjdft_beta.sql` ainda não foi aplicada em produção.
 
 **Como a fonte foi lida.** As normas até setembro de 2025 foram lidas no site do TJDFT. As posteriores saem no Diário Administrativo (`diarioadministrativo.tjdft.jus.br`), que recusou a conexão em todas as tentativas. A Resolução nº 7/2026 e as Portarias Conjuntas nº 84/2025 e 75/2026 foram lidas em PDF enviado pelo usuário em 28/12/2026. O que só apareceu em resultado de busca está marcado com "(só busca)" e precisa ser conferido antes de entrar no cálculo.
 
@@ -131,7 +131,7 @@ O valor de R$ 384,07 é o que está no site. Não foi encontrada atualização.
 
 ## Outras verbas
 
-1. **Indenização de transporte.** R$ 2.289,21 por mês desde 01/05/2025 e **R$ 2.391,30** em 2026, valor informado pelo usuário e citado pelo [escritório que representa a Fenassojaf](https://servidor.adv.br/indenizacao-transporte-oficiais-justica-reajuste-2027/), em 23/09/2026. A Portaria Conjunta nº 84/2025 manda corrigir pelo IPCA em janeiro de cada ano, desde 01/01/2026.
+1. **Indenização de transporte.** R$ 2.289,21 por mês desde 01/05/2025 e **R$ 2.391,30** em 2026, valor informado pelo usuário e citado pelo [escritório que representa a Fenassojaf](https://servidor.adv.br/indenizacao-transporte-oficiais-justica-reajuste-2027/), em 23/09/2026. A Portaria Conjunta nº 84/2025 manda corrigir pelo IPCA em janeiro de cada ano, desde 01/01/2026. O valor cai 1/30 por dia de licença, férias ou falta, seja qual for o tamanho do mês (Resolução nº 5/1992, art. 3º, com a [Resolução nº 7/2001](https://www.tjdft.jus.br/publicacoes/publicacoes-oficiais/resolucoes-do-conselho-especial/2001/00007.html)). O Conselho Especial Administrativo ainda aplicava essa resolução em 11/11/2025 (Acórdão nº 2064239).
 2. **Insalubridade e periculosidade.** 5%, 10% ou 20%, e 10% para periculosidade, sobre o vencimento básico. Cedido: vencimento de origem, até o C13 de analista. Sem vínculo: C13 de analista. Em geral, igual à Justiça Federal.
 3. **Substituição.** Nos primeiros 30 dias, a remuneração mais vantajosa; depois, e na vacância desde o início, a da substituição. O afastamento do substituto não é pago (Portaria nº 718/2000, arts. 2º e 3º).
 4. **Saúde.** Reembolso do que foi pago, até 10% do subsídio de juiz substituto. O teto sobe 50% para maiores de 50 anos ou em caso de deficiência ou doença grave. O valor depende do plano. Fica para uma etapa futura, junto com os planos de autogestão de cada tribunal.
@@ -154,15 +154,10 @@ O valor de R$ 384,07 é o que está no site. Não foi encontrada atualização.
 4. **Indenização de transporte:** R$ 2.391,30 em 2026, com correção anual pelo IPCA.
 5. **Diária no exterior:** tabela em dólar do Anexo da Portaria GPR nº 2.452/2019.
 6. **Saúde:** fica para depois.
-
-## Decisões em aberto
-
-| Nº | Dúvida | Recomendação |
-| --- | --- | --- |
-| 1 | Percentual da GAACTA: a norma só diz "até 10%" | 10% já preenchido, que a pessoa pode reduzir, com aviso |
-| 2 | GAACTA para quem não tem CJ | Abrir a todos no TJDFT. A pessoa marca se recebe, e o card lista quem tem direito |
-| 3 | Divisor da substituição | 30, com aviso, como na Justiça Eleitoral |
-| 4 | Licença compensatória de servidor, de 10/2025 a 03/2026 | Deixar desligada |
+7. **Percentual da GAACTA:** 10% já preenchido, que a pessoa pode reduzir, com aviso.
+8. **GAACTA sem CJ:** aberta a todos no TJDFT. A pessoa marca se recebe.
+9. **Divisor da substituição:** 30, com aviso.
+10. **Licença compensatória de servidor, de 10/2025 a 03/2026:** desligada.
 
 ## Falta confirmar
 
@@ -172,6 +167,7 @@ O valor de R$ 384,07 é o que está no site. Não foi encontrada atualização.
 4. GAACTA no 13º.
 5. Atualização da GECC depois de 2019.
 6. Mudanças posteriores a setembro de 2025 nas normas lidas no site.
+7. Folha em que a indenização de transporte de cada mês é paga.
 
 ## Para sair do beta
 

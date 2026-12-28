@@ -1,5 +1,6 @@
 import { INITIAL_STATE, type CalculatorState, type CourtConfig } from '../types';
 import { isDangerPayEnabled, isHardshipPayEnabled } from '../services/agency/engine/modules/occupationalPayCalculations';
+import { resolveDailiesEmbarkationAdditional } from './dailiesRules';
 import { getGasPesquisaRate } from './gratificationSelection';
 import { isDailiesEnabled, normalizeAssistedAuthority, resolveOrgCapabilities } from '../services/config/orgCapabilities';
 
@@ -75,6 +76,11 @@ export function sanitizeStateForOrgSwitch(
     };
   } else {
     if (!nextConfig.dailies?.ldoCap?.allocateEmbarkationByDay) nextState.diariasEmbarqueSentido = undefined;
+    if (state.diariasEmbarque === 'metade' && nextCaps.dailies.embarkationMode === 'selector'
+      && resolveDailiesEmbarkationAdditional({ dailiesConfig: nextConfig.dailies, embarkationType: 'metade' }) <= 0) {
+      nextState.diariasEmbarque = 'nenhum';
+      adjustments.push('Adicional de um só trecho removido das diárias (este órgão só tem o valor de ida e volta).');
+    }
     if (!nextConfig.dailies?.ownVehicle?.requireAirCostComparison) nextState.diariasComparacaoAerea = undefined;
     const normalizedAuthority = normalizeAssistedAuthority(state.diariasAutoridadeAssistida, nextCaps.dailies);
     if (normalizedAuthority !== state.diariasAutoridadeAssistida) {
@@ -146,7 +152,16 @@ export function sanitizeStateForOrgSwitch(
     }
     nextState.transporteIndenizacaoAtivo = false;
     nextState.transporteIndenizacaoDias = 0;
-  } else if (!nextCaps.transportIndemnity.allowCommissionedAdHoc && state.commissionProfile?.transportIndemnityAdHoc) {
+  } else {
+    // Nos dois modos o número de dias tem sentido oposto: trabalhados ou não trabalhados.
+    const mode = nextConfig.transportIndemnity.dayCount ?? 'service';
+    if (state.transporteIndenizacaoAtivo && (state.transporteIndenizacaoMemory?.dayCount ?? 'service') !== mode) {
+      nextState.transporteIndenizacaoDias = 0;
+      nextState.transporteIndenizacaoSelecao = undefined;
+      adjustments.push('Dias da indenização de transporte zerados (este órgão conta os dias de outra forma).');
+    }
+  }
+  if (nextConfig.transportIndemnity?.enabled && !nextCaps.transportIndemnity.allowCommissionedAdHoc && state.commissionProfile?.transportIndemnityAdHoc) {
     nextState.commissionProfile = { ...state.commissionProfile, transportIndemnityAdHoc: false };
     adjustments.push('Designação ad hoc na indenização de transporte desmarcada para este tribunal.');
   }
@@ -208,6 +223,8 @@ export function sanitizeStateForOrgSwitch(
   if (state.gaactaLotacao && !nextConfig.gaactaRules?.choices?.some(choice => choice.id === state.gaactaLotacao)) {
     nextState.gaactaLotacao = undefined;
   }
+
+  if (!nextConfig.gaactaRules?.percentageEditable) nextState.gaactaPercentualInformado = undefined;
 
   if (!nextCaps.specialCompensation.historicalLicenseAvailable && state.licencaDias > 0) {
     nextState.licencaDias = 0;

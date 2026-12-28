@@ -11,7 +11,7 @@ import type { IncidenceCreditId } from '../../../types/creditIncidence';
 import { resolveOrgCapabilities } from '../../../services/config/orgCapabilities';
 import { getSpecificGratificationGroupLabel } from '../../../utils/gratificationSelection';
 import { resolveCreditIncidence } from '../../../services/agency/engine/modules/creditIncidence';
-import { getGaactaVersions, isGaactaCommission } from '../../../services/agency/engine/modules/gaactaCalculations';
+import { getGaactaVersions, isGaactaEligible } from '../../../services/agency/engine/modules/gaactaCalculations';
 
 interface VacationCardProps {
     state: CalculatorState;
@@ -125,7 +125,7 @@ export const VacationCard: React.FC<VacationCardProps> = ({ state: savedState, i
     ];
     const [referenceMonth, referenceYear] = competenciaReferencia.split('/');
     const competence = `${referenceYear}-${referenceMonth}`;
-    const gaactaNote = isGaactaCommission(state.funcao) && getGaactaVersions(courtConfig, competence).length
+    const gaactaNote = isGaactaEligible(courtConfig, state.funcao) && getGaactaVersions(courtConfig, competence).length
         ? orgCaps.specialCompensation.gaactaVacationNote : undefined;
     const hasIncidence = Boolean(courtConfig?.creditIncidenceRules?.vacation);
     // O valor manual não tem composição: as escolhas ficam guardadas, sem efeito.

@@ -14,3 +14,5 @@ Se a alteração afetar a remuneração de horas por função substituída, cons
 **Justiça do Trabalho:** a [Resolução CSJT nº 165/2016](https://juslaboris.tst.jus.br/handle/20.500.12178/83793), art. 8º, § 3º, manda dividir pelos dias do mês, de 28 a 31. O motor divide por `month_day_divisor` (30). A diferença aparece só em meses que não têm 30 dias. Pendência em [LEVANTAMENTO.md](../justica-do-trabalho/LEVANTAMENTO.md).
 
 **Justiça Eleitoral:** a Resolução TSE nº 20.703/2000 vale só para o TSE e não diz o divisor. Cada TRE tem regra própria. O motor divide por 30 e o card avisa (`org_capabilities.substitution.notice`).
+
+**TJDFT:** a [Portaria GPR nº 718/2000](https://www.tjdft.jus.br/publicacoes/publicacoes-oficiais/portarias-gpr/2000/00718.html) paga a remuneração mais vantajosa nos primeiros 30 dias e, depois ou na vacância, a da substituição. Não diz o divisor. O motor divide por 30 e o card avisa.

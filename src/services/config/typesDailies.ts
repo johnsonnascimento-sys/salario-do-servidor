@@ -36,6 +36,7 @@ export interface DailiesRulesConfig {
         embarkation_percentage_half?: number;
         assistance_percentage?: number;
         full_time_accompaniment_percentage?: number;
+        reference_label?: string;
     };
     external_gloss: {
         hospedagem: number;
@@ -48,6 +49,7 @@ export interface DailiesRulesConfig {
         allocate_embarkation_by_day?: boolean;
         after_discounts_by_day?: boolean;
         additional_up_to_limit?: boolean;
+        after_discounts_total?: boolean;
     };
     discount_rules?: {
         mandatory_benefit_discounts?: boolean;
@@ -77,6 +79,7 @@ export interface DailiesRulesConfig {
         notices?: string[];
         embarkation_notice?: string;
         discount_notice?: string;
+        benefit_discounts?: boolean;
     };
     own_vehicle?: {
         require_air_cost_comparison?: boolean;

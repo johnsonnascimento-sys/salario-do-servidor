@@ -127,7 +127,7 @@ export const HubOrgSelectorView: React.FC<HubOrgSelectorViewProps> = ({
                       </span>
                     </div>
                     <p className="text-body-sm text-neutral-700 dark:text-neutral-200">
-                      Ideal para servidores de STF, STJ, TSE/TREs, TJDFT e CNJ simularem vencimento, GAJ, FC/CJ, AQ, benefícios PJU, férias, 13º, PSS/Funpresp-Jud, IR e horas extras padrão (40h/200). Verbas dependentes de regulamento local ficam desabilitadas.
+                      Ideal para servidores de STF, STJ e CNJ simularem vencimento, GAJ, FC/CJ, AQ, benefícios PJU, férias, 13º, PSS/Funpresp-Jud, IR e horas extras padrão (40h/200). Verbas dependentes de regulamento local ficam desabilitadas.
                     </p>
                   </div>
                   <span className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-ink px-5 py-2.5 text-body-sm font-bold text-white transition-colors group-hover:bg-brand-blue dark:bg-brand-blue dark:group-hover:bg-brand-blue-dark">

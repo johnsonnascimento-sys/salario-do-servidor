@@ -46,3 +46,9 @@ A [Portaria PGR/MPU nº 652/2012 consolidada](https://biblioteca.mpf.mp.br/serve
 ## Justiça Eleitoral
 
 [Resolução TSE nº 23.545/2017](https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=TSE&anoDiario=2017&numDiario=245), Anexo II, desde 19/12/2017. Sete atividades, com percentual por formação. Limite de 120 horas por ano, mais 120 com autorização. Tem IR e não tem previdência (Lei nº 10.887/2004, art. 4º, § 1º, XVII). O facilitador não recebe horas a mais pelo material didático.
+
+## TJDFT
+
+[Portaria GPR nº 2.313/2018](https://www.tjdft.jus.br/publicacoes/publicacoes-oficiais/portarias-gpr/2018/portaria-gpr-2313-de-20-11-2018), com a nº 843/2019. O Anexo traz o valor da hora em reais, por atividade e formação, a partir de R$ 384,07. A ficha guarda esses valores em `activities[].hourValues`, no lugar de `rates`. Nesse caso, o maior vencimento básico federal não entra na conta.
+
+Resenhas e questões são lançadas por unidade: `hoursPerUnit` (1/4, 1/3 ou 1/2 hora) multiplica o valor da hora e conta no limite anual. O limite é de 120 horas por ano, mais 120 com autorização (art. 13, § 2º).

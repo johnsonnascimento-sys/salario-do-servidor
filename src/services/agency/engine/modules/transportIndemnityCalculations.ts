@@ -41,6 +41,7 @@ function resolveTransportIndemnityMonth(
     competence, status: 'unavailable', days: 0, eligibleDays: 0, maxDays: 0,
     divisor: 0, fullAmount: 0, amount: 0,
   };
+  if (config?.dayCount === 'absence') memory.dayCount = 'absence';
   if (!config?.enabled) return { ...memory, reason: 'Indenização de transporte não configurada ou desabilitada para este órgão.' };
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(competence)) {
     return { ...memory, reason: 'Informe uma competência válida para a folha.' };
@@ -163,12 +164,13 @@ function calculateMonth(memory: TransportIndemnityMemory, days: number, ranges?:
   if (typeof days !== 'number' || !Number.isFinite(days) || !Number.isInteger(days) || days < 0 || days > memory.maxDays) {
     return { ...memory, status: 'invalid', reason: `Informe dias inteiros entre 0 e ${memory.maxDays}.` };
   }
-  const eligibleDays = Math.min(days, memory.divisor);
+  const absence = memory.dayCount === 'absence';
+  const eligibleDays = absence ? Math.max(0, memory.divisor - days) : Math.min(days, memory.divisor);
   // Keep the daily fraction unrounded. Round only the final payable amount.
   const amount = Math.round((memory.fullAmount * eligibleDays / memory.divisor + Number.EPSILON) * 100) / 100;
   return { ...memory, days, eligibleDays, amount,
     ...(ranges && { selectedRanges: ranges }),
-    status: days === 0 ? 'zero' : days >= memory.divisor ? 'full' : 'proportional' };
+    status: eligibleDays === 0 ? 'zero' : eligibleDays >= memory.divisor ? 'full' : 'proportional' };
 }
 
 /** Counts days supplied by the user, independently of trips, meal benefits or the number of writs. */
@@ -185,7 +187,7 @@ export function calculateTransportIndemnity(params: IAgencyCalculationParams): T
     return { ...memory, status: 'invalid', amount: 0, reason: transportCap.adHocConfirmationReason };
   }
 
-  const input = params.transporteIndenizacaoSelecao;
+  const input = memory.dayCount === 'absence' ? undefined : params.transporteIndenizacaoSelecao;
   if (input?.modo === 'avulsos' && memory.serviceCompetence) {
     const selected = resolveTransportDates(input, memory.serviceCompetence);
     if (selected.error !== undefined) return { ...memory, status: 'invalid', reason: selected.error };

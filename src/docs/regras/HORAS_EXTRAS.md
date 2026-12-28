@@ -34,3 +34,9 @@ Regras funcionais canônicas do módulo. Leia também [PROJECT_RULES.md](../../.
 [Resolução TSE nº 22.901/2008](https://www.tse.jus.br/legislacao/compilada/res/2008/resolucao-no-22-901-de-12-de-agosto-de-2008): divisor 200, ou 150 (30h com redução de salário e Odontologia) e 100 (Medicina); 50% em dia útil e sábado e 100% em domingo e feriado (art. 9º). O card avisa quando passa de 60 horas no mês (art. 4º). CJ e FC podem receber (art. 5º).
 
 O pagamento só existe nos períodos do art. 2º. O card avisa, sem conferir a data (`org_capabilities.overtime.notice`). Nenhuma norma encontrada proíbe acumular com a GAACTA.
+
+## TJDFT
+
+[Portaria GPR nº 3.010/2022](https://www.tjdft.jus.br/publicacoes/publicacoes-oficiais/portarias-gpr/2022/portaria-gpr-3010-de-16-12-2022): divisor 200, ou 150 (Odontologia, Fisioterapia e Assistência Social) e 100 (Medicina); 50% em dia útil e sábado e 100% em domingo e feriado (art. 8º). O card avisa quando passa de 44 horas no mês (art. 3º, II).
+
+**Recesso** (Portaria Conjunta nº 75/2026, art. 14): divisor 175 para quem não tem FC nem CJ e 200 para quem tem, com 100%. A pessoa escolhe a jornada "Recesso forense" em Personalizar cálculo. O motor não confere a data. As horas do recesso ficam fora do limite mensal (art. 16). O cedido usa a remuneração de origem (art. 14, § 4º), e o card avisa.

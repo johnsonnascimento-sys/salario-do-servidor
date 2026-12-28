@@ -19,6 +19,8 @@ export interface TransportIndemnityConfig {
    * - 'previous_month' (CJF / JF, art. 56 Res. CJF 4/2008): external service was executed in the month preceding payment.
    */
   competenceMode?: TransportIndemnityCompetenceMode;
+  /** O que a pessoa informa: dias de serviço externo (padrão) ou dias não trabalhados, que reduzem o valor integral. */
+  dayCount?: 'service' | 'absence';
   /** @deprecated Read only for an entirely legacy configuration. New rules belong to each version. */
   divisor?: number;
   versions: Array<{
@@ -46,6 +48,7 @@ export interface TransportIndemnityMemory {
   status: 'inactive' | 'unavailable' | 'invalid' | 'zero' | 'proportional' | 'full';
   reason?: string;
   days: number;
+  dayCount?: 'absence';
   selectedRanges?: CalendarDayRange[];
   /** Multiple service months have separate values and divisors. */
   months?: Omit<TransportIndemnityMemory, 'months'>[];

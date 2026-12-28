@@ -65,7 +65,7 @@ for (const { sheet } of validateCatalogDirectory(DEFAULT_CATALOGS_DIR).entries) 
 }
 const before = await orgRows();
 const states = await database.query('SELECT status, count(*)::int AS n FROM public.org_config GROUP BY 1 ORDER BY 1');
-if (JSON.stringify(states.rows.map(row => [row.status, row.n])) !== '[["active",3],["beta",5],["coming_soon",100]]') {
+if (JSON.stringify(states.rows.map(row => [row.status, row.n])) !== '[["active",3],["beta",6],["coming_soon",99]]') {
   throw new Error(`Unexpected statuses before archiving: ${JSON.stringify(states.rows)}`);
 }
 await database.exec(archiveSql);

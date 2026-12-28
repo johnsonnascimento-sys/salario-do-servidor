@@ -50,8 +50,10 @@ export function calculateGecc(params: IAgencyCalculationParams): GeccMemory {
     const levels = rule.educationLevels.filter(level => level.id === entry.educationLevelId);
     if (activities.length !== 1 || levels.length !== 1) return pending('Selecione uma atividade e uma formação cadastradas para esta competência.');
     const activity = activities[0];
-    const percent = activity.rates?.[entry.educationLevelId];
-    if (!finiteNonnegative(percent) || percent === 0) return pending('Percentual não cadastrado para a atividade e a formação selecionadas.');
+    const tableValue = activity.hourValues?.[entry.educationLevelId];
+    if (activity.hourValues && (!finiteNonnegative(tableValue) || tableValue === 0)) return pending('Valor da hora não cadastrado para a atividade e a formação selecionadas.');
+    const percent = tableValue === undefined ? activity.rates?.[entry.educationLevelId] : 0;
+    if (tableValue === undefined && (!finiteNonnegative(percent) || percent === 0)) return pending('Percentual não cadastrado para a atividade e a formação selecionadas.');
     if (entry.planningPercent > rule.planningMaxPercent) return pending(`O adicional de planejamento excede o limite configurado de ${rule.planningMaxPercent}%.`);
     if (entry.planningPercent > 0 && (activity.kind !== 'course' || !activity.allowPlanning)) return pending('Esta atividade não admite adicional de planejamento.');
     const simultaneousPercent = activity.simultaneousHourPercent;
@@ -74,13 +76,13 @@ export function calculateGecc(params: IAgencyCalculationParams): GeccMemory {
       contestUnits.set(key, units);
     }
     const reference = resolveFederalMaxBasicSalary(params.agencyConfig?.federalMaxBasicSalaryReference, competence);
-    if (!reference) return pending('Não há maior vencimento básico federal confirmado e único que cubra toda a competência da folha.');
+    if (!reference && tableValue === undefined) return pending('Não há maior vencimento básico federal confirmado e único que cubra toda a competência da folha.');
     const planningHours = entry.hours * entry.planningPercent / 100;
     const payableHours = entry.hours + planningHours;
     const hoursPerUnit = typeof activity.hoursPerUnit === 'number' && Number.isFinite(activity.hoursPerUnit) && activity.hoursPerUnit > 0 ? activity.hoursPerUnit : 1;
     const annualLimitHours = payableHours * hoursPerUnit;
     const hourValuePercent = entry.simultaneousInstruction === true ? simultaneousPercent : undefined;
-    const hourValue = (reference.amount * percent / 100) * ((hourValuePercent ?? 100) / 100);
+    const hourValue = (tableValue !== undefined ? tableValue * hoursPerUnit : reference!.amount * (percent ?? 0) / 100) * ((hourValuePercent ?? 100) / 100);
     const rawAmount = hourValue * payableHours;
     if (!Number.isFinite(rawAmount)) return pending('O valor calculado excede o intervalo numérico permitido.');
     const years = entry.isEA ? [...new Set(entry.competenciasEA!.map(month => month.slice(0, 4)))] : [competence.slice(0, 4)];
@@ -98,8 +100,8 @@ export function calculateGecc(params: IAgencyCalculationParams): GeccMemory {
       warnings.add(`A atividade ${activity.label} abrange mais de um exercício. Confira a distribuição das horas e o limite anual em cada ano com o órgão responsável.`);
     }
     return { ...memory, status: 'ready' as const, activityLabel: activity.label, educationLevelLabel: levels[0].label,
-      planningHours, payableHours, percent, hourValue, hourValuePercent, amount: round(rawAmount), referenceAmount: reference.amount,
-      ruleSource: rule.source, referenceSource: reference.source,
+      planningHours, payableHours, percent: percent ?? 0, hourValue, hourValuePercent, amount: round(rawAmount), referenceAmount: tableValue === undefined ? reference!.amount : 0,
+      ruleSource: rule.source, referenceSource: tableValue === undefined ? reference!.source : rule.source,
       ...(activity.unitLabel ? { unitLabel: activity.unitLabel } : {}),
       annualLimitHours };
   });

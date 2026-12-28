@@ -93,6 +93,8 @@ export interface DailiesConfig {
     embarkationPercentageHalf?: number;
     assistancePercentage?: number;
     fullTimeAccompanimentPercentage?: number;
+    /** Nome da diária de referência nas notas da conta. */
+    referenceLabel?: string;
   };
   externalGloss: {
     hospedagem: number;
@@ -107,6 +109,8 @@ export interface DailiesConfig {
     afterDiscountsByDay?: boolean;
     /** O limite vale para uma diária cheia mais o adicional. O adicional pago é o que falta para chegar ao limite, em qualquer viagem. */
     additionalUpToLimit?: boolean;
+    /** Confere a viagem inteira: diárias mais adicional, menos os descontos, até o limite vezes o número de diárias. */
+    afterDiscountsTotal?: boolean;
   };
   discountRules?: {
     mandatoryBenefitDiscounts?: boolean;

@@ -22,7 +22,10 @@ export const TransportIndemnityCard: React.FC<Props> = ({ state, update, styles,
     const maxDays = Number(bounds?.max.slice(-2)) || memory?.maxDays || 31;
     const period: CalendarDaySelection = state.transporteIndenizacaoSelecao ?? { modo: 'dias', dataInicio: '', dataFim: '' };
     const updatePeriod = (patch: Partial<CalendarDaySelection>) => update('transporteIndenizacaoSelecao', { ...period, ...patch });
-    const selected = period.modo !== 'dias' ? resolveTransportDates(period, service) : null;
+    const selected = period.modo !== 'dias' && courtConfig?.transportIndemnity?.dayCount !== 'absence' ? resolveTransportDates(period, service) : null;
+    /** O órgão paga o valor integral e desconta os dias não trabalhados. */
+    const absence = courtConfig?.transportIndemnity?.dayCount === 'absence';
+    const dayName = absence ? 'dias não trabalhados' : 'dias de serviço externo';
     const isCalendar = period.modo === 'avulsos';
 
     return (
@@ -42,7 +45,7 @@ export const TransportIndemnityCard: React.FC<Props> = ({ state, update, styles,
                 </p>
             )}
 
-            <CalendarDayModes name={`${fieldId}-modo`} mode={period.modo} onChange={modo => updatePeriod({ modo })} styles={styles} />
+            {!absence && <CalendarDayModes name={`${fieldId}-modo`} mode={period.modo} onChange={modo => updatePeriod({ modo })} styles={styles} />}
             {selected ? <div className="space-y-2">
                 {service && <p className="text-body-xs font-semibold text-neutral-700 dark:text-neutral-200">
                     {isCalendar ? 'Selecione datas até' : 'Mês de serviço:'} {service.split('-').reverse().join('/')}
@@ -61,10 +64,10 @@ export const TransportIndemnityCard: React.FC<Props> = ({ state, update, styles,
                 </ul>}
             </div> : <div className="max-w-xs">
                 <label htmlFor="transporte-indenizacao-dias" className={styles.label}>
-                    Dias de serviço externo no mês
+                    {absence ? 'Dias não trabalhados no mês' : 'Dias de serviço externo no mês'}
                 </label>
                 <div className="flex items-center gap-2">
-                <button type="button" aria-label="Diminuir dias de serviço externo" disabled={(state.transporteIndenizacaoDias || 0) <= 0} onClick={() => update('transporteIndenizacaoDias', Math.max(0, (state.transporteIndenizacaoDias || 0) - 1))} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-neutral-300 text-neutral-600 disabled:opacity-40 dark:border-neutral-600 dark:text-neutral-300"><Minus className="h-4 w-4" /></button>
+                <button type="button" aria-label={`Diminuir ${dayName}`} disabled={(state.transporteIndenizacaoDias || 0) <= 0} onClick={() => update('transporteIndenizacaoDias', Math.max(0, (state.transporteIndenizacaoDias || 0) - 1))} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-neutral-300 text-neutral-600 disabled:opacity-40 dark:border-neutral-600 dark:text-neutral-300"><Minus className="h-4 w-4" /></button>
                 <input
                     id="transporte-indenizacao-dias"
                     type="number"
@@ -83,12 +86,13 @@ export const TransportIndemnityCard: React.FC<Props> = ({ state, update, styles,
                         if (Number.isSafeInteger(value) && value <= maxDays) update('transporteIndenizacaoDias', value);
                     }}
                 />
-                <button type="button" aria-label="Aumentar dias de serviço externo" disabled={(state.transporteIndenizacaoDias || 0) >= maxDays} onClick={() => update('transporteIndenizacaoDias', Math.min(maxDays, (state.transporteIndenizacaoDias || 0) + 1))} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-neutral-300 text-neutral-600 disabled:opacity-40 dark:border-neutral-600 dark:text-neutral-300"><Plus className="h-4 w-4" /></button>
+                <button type="button" aria-label={`Aumentar ${dayName}`} disabled={(state.transporteIndenizacaoDias || 0) >= maxDays} onClick={() => update('transporteIndenizacaoDias', Math.min(maxDays, (state.transporteIndenizacaoDias || 0) + 1))} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-neutral-300 text-neutral-600 disabled:opacity-40 dark:border-neutral-600 dark:text-neutral-300"><Plus className="h-4 w-4" /></button>
                 </div>
             </div>}
 
             <p className="text-body-xs text-neutral-600 dark:text-neutral-300">
-                Conte os dias em que houve diligência externa, e não a quantidade de mandados. Várias diligências na mesma data contam como um dia.
+                {absence ? 'Conte os dias de licença, férias ou falta. Sem nenhum, o valor é integral.'
+                    : 'Conte os dias em que houve diligência externa, e não a quantidade de mandados. Várias diligências na mesma data contam como um dia.'}
             </p>
 
         </div>

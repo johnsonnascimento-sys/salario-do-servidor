@@ -27,7 +27,9 @@ export interface GeccRuleVersion {
     hoursBasisNote?: string;
     simultaneousHourPercent?: number;
     /** Human-readable percentage: 1.6 means 1.6%, not a factor of 1.6. */
-    rates: Record<string, number>;
+    rates?: Record<string, number>;
+    /** Valor da hora por formação, quando a norma traz tabela em reais no lugar do percentual. Na atividade por unidade, multiplica `hoursPerUnit`. */
+    hourValues?: Record<string, number>;
     unitLabel?: string;
     unitSingularLabel?: string;
     hoursPerUnit?: number;

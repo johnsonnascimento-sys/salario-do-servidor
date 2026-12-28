@@ -29,3 +29,11 @@ Na JMU e na Justiça Federal, o card aceita quantidade, períodos ou dias avulso
 ## Mandados na Justiça Eleitoral
 
 A Resolução TSE nº 23.527/2017 (arts. 6º e 8º) paga um valor por mandado, fixado por cada tribunal. O card de indenização não aparece. A pessoa lança o valor em **Adicionar crédito avulso**.
+
+## Indenização de Transporte no TJDFT
+
+1. **Regra.** Valor mensal fixo, com menos 1/30 por dia de licença, férias ou falta, seja qual for o tamanho do mês (Resolução nº 5/1992, art. 3º, com a [Resolução nº 7/2001](https://www.tjdft.jus.br/publicacoes/publicacoes-oficiais/resolucoes-do-conselho-especial/2001/00007.html)).
+2. **Cadastro.** `transport_indemnity.dayCount: 'absence'`. A pessoa informa os dias **não trabalhados**, só por quantidade. Zero dias dá o valor integral. Nos demais órgãos, o campo segue com dias de serviço externo.
+3. **Troca de órgão.** Os dias voltam a zero quando o sentido da contagem muda.
+4. **Valores.** R$ 2.289,21 de 05/2025 a 12/2025 ([Portaria Conjunta nº 41/2025](https://www.tjdft.jus.br/publicacoes/publicacoes-oficiais/portarias-conjuntas-gpr-e-cg/2025/portaria-conjunta-41-de-14-05-2025)) e R$ 2.391,30 em 2026, com a correção pelo IPCA da Portaria Conjunta nº 84/2025. Folhas de 2027 ficam indisponíveis até sair o novo ato.
+5. **Falta confirmar** em que folha o mês é pago. O motor usa o mês da folha.
