@@ -36,6 +36,7 @@ export const buildDailiesGrossLines = (
     cargo: state.cargo,
     funcao: state.funcao,
     hasCommissionRole: Boolean(state.funcao && /^(cj|cc|cne)/i.test(state.funcao)),
+    foraDaCarreira: state.commissionProfile?.kind === 'external',
     assessoramentoMagistrado: Boolean(state.diariasAssessoramentoMagistrado),
     acompanhamentoIntegral: Boolean(state.diariasAcompanhamentoIntegral),
     autoridadeAssistida,

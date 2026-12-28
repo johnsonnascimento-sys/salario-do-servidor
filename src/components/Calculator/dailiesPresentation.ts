@@ -39,6 +39,7 @@ export const getDailiesPresentation = (state: CalculatorState, config?: CourtCon
     cargo: state.cargo,
     funcao: state.funcao,
     hasCommissionRole: Boolean(state.funcao && /^(cj|cc|cne)/i.test(state.funcao)),
+    foraDaCarreira: state.commissionProfile?.kind === 'external',
     assessoramentoMagistrado: state.diariasAssessoramentoMagistrado,
     acompanhamentoIntegral: state.diariasAcompanhamentoIntegral,
     autoridadeAssistida: params.diariasAutoridadeAssistida,

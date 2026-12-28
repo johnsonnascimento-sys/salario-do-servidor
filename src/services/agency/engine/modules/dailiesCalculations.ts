@@ -130,6 +130,7 @@ export async function calculateDailies(params: IAgencyCalculationParams): Promis
         cargo: params.cargo,
         funcao: params.funcao,
         hasCommissionRole: Boolean(fnLower.startsWith('cj') || fnLower.startsWith('cc') || fnLower === 'cne'),
+        foraDaCarreira: params.commissionProfile?.kind === 'external',
         documentedRegularRate,
         documentedRateFromTable: params.commissionProfile?.kind === 'external' && params.commissionProfile.documentedDailyRate === undefined,
         assessoramentoMagistrado: Boolean(params.diariasAssessoramentoMagistrado),
