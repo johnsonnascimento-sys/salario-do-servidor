@@ -1,3 +1,10 @@
+## Página inicial: destaque do comparador e contador de cargos — 28/12/2026
+
+- **Destaque:** abaixo de **Simular meu salário**, um cartão leva ao comparador de cargos (`/comparar`).
+- **Contador:** junto da busca do catálogo, o número de cargos cadastrados nos simuladores disponíveis. Cada cargo de carreira conta uma vez, mesmo que vários órgãos usem a mesma tabela; na PM, conta cada posto ou graduação. Se a consulta falhar, o contador não aparece.
+- **Não muda:** nenhum cálculo nem configuração.
+- **Testes:** `tests/careerCount.test.ts`.
+
 ## TJSP: previdência e IAMSPE já vêm marcados — 28/12/2026
 
 - **Tela:** a simulação nova começa com a SPPREV sobre toda a base (sem o teto do INSS) e com **Não desconta** no IAMSPE. O líquido aparece assim que o cargo é escolhido, e a etapa **Previdência e abono** diz o que veio marcado.

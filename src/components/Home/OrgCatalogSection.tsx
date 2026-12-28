@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Clock, Mail, Search, X } from 'lucide-react';
+import { Briefcase, Clock, Mail, Search, X } from 'lucide-react';
 import type { PublicOrgCatalogItem } from '../../types';
 import {
   filterOrgCatalogItems,
   listPublicOrgCatalog,
 } from '../../services/config/orgCatalogService';
+import { fetchCareerCount } from '../../services/config/careerCountService';
+import { brazilianDate } from '../Content/formatters';
 import { OrgCatalogCard, buildOrgPriorityMailto } from './OrgCatalogCard';
 import { UpcomingOrgsPanel } from './UpcomingOrgsPanel';
 
@@ -21,6 +23,7 @@ export const OrgCatalogSection: React.FC<OrgCatalogSectionProps> = ({
   const [internalItems, setInternalItems] = useState<PublicOrgCatalogItem[]>([]);
   const [internalLoading, setInternalLoading] = useState(!hasControlledItems);
   const [query, setQuery] = useState('');
+  const [careerCount, setCareerCount] = useState<number | null>(null);
 
   useEffect(() => {
     if (hasControlledItems) return;
@@ -39,6 +42,16 @@ export const OrgCatalogSection: React.FC<OrgCatalogSectionProps> = ({
 
   const items = hasControlledItems ? controlledItems : internalItems;
   const loading = hasControlledItems ? (controlledLoading ?? false) : internalLoading;
+
+  useEffect(() => {
+    let active = true;
+    fetchCareerCount(items, brazilianDate()).then((count) => {
+      if (active) setCareerCount(count);
+    });
+    return () => {
+      active = false;
+    };
+  }, [items]);
 
   const isSearching = query.trim().length > 0;
 
@@ -71,7 +84,7 @@ export const OrgCatalogSection: React.FC<OrgCatalogSectionProps> = ({
       className="scroll-mt-20 border-b border-neutral-200 bg-white py-16 dark:border-neutral-800 dark:bg-neutral-900 sm:py-20"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-8 flex flex-col gap-6 border-b border-neutral-200 pb-8 dark:border-neutral-800 md:flex-row md:items-end md:justify-between">
+        <div className="mb-8 flex flex-col gap-6 border-b border-neutral-200 pb-8 dark:border-neutral-800 xl:flex-row xl:items-end xl:justify-between">
           <div className="max-w-2xl text-left">
             <p className="text-label uppercase tracking-wider text-brand-blue dark:text-brand-sky">
               Catálogo de órgãos
@@ -84,7 +97,21 @@ export const OrgCatalogSection: React.FC<OrgCatalogSectionProps> = ({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-stretch gap-3 shrink-0 md:flex-nowrap md:justify-end">
+          <div className="flex flex-wrap items-stretch gap-3 shrink-0 xl:flex-nowrap xl:justify-end">
+            {careerCount !== null && (
+              <div className="flex items-center gap-3 rounded-2xl border border-neutral-200 bg-neutral-50 px-4 py-3 dark:border-neutral-800 dark:bg-neutral-950">
+                <Briefcase className="h-4 w-4 shrink-0 text-brand-blue dark:text-brand-sky" aria-hidden="true" />
+                <div className="flex items-baseline gap-2 md:flex-col md:items-start md:gap-0">
+                  <span className="font-mono text-h2 font-extrabold leading-none tabular-nums text-brand-ink dark:text-white">
+                    {careerCount}
+                  </span>
+                  <span className="whitespace-nowrap text-caption text-neutral-500 dark:text-neutral-400">
+                    {careerCount === 1 ? 'cargo cadastrado' : 'cargos cadastrados'}
+                  </span>
+                </div>
+              </div>
+            )}
+
             <div className="flex items-center gap-3 rounded-2xl border border-neutral-200 bg-neutral-50 px-4 py-3 dark:border-neutral-800 dark:bg-neutral-950">
               <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full bg-success-500" />
               <div className="flex items-baseline gap-2 md:flex-col md:items-start md:gap-0">
