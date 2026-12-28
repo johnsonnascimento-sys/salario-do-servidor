@@ -1,7 +1,6 @@
 import React from 'react';
 import { Clock, ChevronDown } from 'lucide-react';
 import type { OvertimeEntry, ResolvedOrgCapabilities } from '../../types';
-import { BaseCompositionRows, MANUAL_GROSS_REASON, UNTAXED_ENTRY_REASON } from './cards/BaseCompositionRows';
 
 interface OvertimeCustomizePanelProps {
   fieldId: string;
@@ -15,7 +14,6 @@ interface OvertimeCustomizePanelProps {
   handleDivisorChange: (raw: string) => void;
   handleCustomJornadaChange: (valStr: string) => void;
   onToggleBasePart: (key: string, checked: boolean) => void;
-  onIncomeTaxChange: (choices: OvertimeEntry['irPorVerba']) => void;
   onCancel: () => void;
   onApply: () => void;
   styles: any;
@@ -33,7 +31,6 @@ export const OvertimeCustomizePanel: React.FC<OvertimeCustomizePanelProps> = ({
   handleDivisorChange,
   handleCustomJornadaChange,
   onToggleBasePart,
-  onIncomeTaxChange,
   onCancel,
   onApply,
   styles,
@@ -120,18 +117,25 @@ export const OvertimeCustomizePanel: React.FC<OvertimeCustomizePanelProps> = ({
       <p className="mt-3 text-body-xs text-neutral-500 dark:text-neutral-400">
         Selecione as parcelas que compõem a remuneração para fins de cálculo da hora extra:
       </p>
-      <BaseCompositionRows
-        items={baseItems}
-        composition={draft.composicaoBase}
-        choices={draft.irPorVerba}
-        baseName="de HE"
-        untaxedReason={draft.excluirIR ? UNTAXED_ENTRY_REASON
-          : draft.valorBrutoManual !== undefined && !draft.usarSubstituicaoFuncao ? MANUAL_GROSS_REASON : undefined}
-        alwaysTaxable={draft.usarSubstituicaoFuncao ? ['funcao'] : []}
-        styles={styles}
-        onToggle={onToggleBasePart}
-        onChoicesChange={onIncomeTaxChange}
-      />
+      <div className="flex flex-col divide-y divide-neutral-200 dark:divide-neutral-700 [&>label]:py-3">
+        {baseItems.map((part) => (
+          <label key={part.key} className={styles.checkboxLabel}>
+            <input
+              type="checkbox"
+              className={styles.checkbox}
+              checked={draft.composicaoBase?.[part.key] ?? part.selecionado}
+              aria-label={`Incluir ${part.label} na base de HE`}
+              onChange={(e) => onToggleBasePart(part.key, e.target.checked)}
+            />
+            <span className="flex flex-1 justify-between gap-2 text-body-xs">
+              <span>{part.label}</span>
+              <span className="shrink-0 font-mono font-semibold text-neutral-600 dark:text-neutral-400">
+                {part.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+              </span>
+            </span>
+          </label>
+        ))}
+      </div>
       <p className="mt-3 text-body-xs text-neutral-500 dark:text-neutral-400">
         GAACTA e créditos dinâmicos entram somente quando selecionados. A seleção é uma opção da simulação e deve refletir as parcelas admitidas na sua folha.
       </p>

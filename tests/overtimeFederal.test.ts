@@ -312,8 +312,7 @@ test('OvertimeCard atualiza composição somente na instância selecionada e man
     open();
     const editor = tree.root.findByProps({ 'aria-label': 'Personalizar cálculo de Serviço Extraordinário' });
     assert.equal(editor.findAllByType('details').length, 1, 'Jornada avançada está disponível na personalização');
-    assert.deepEqual(editor.findAllByType('input').filter(input => input.props.type === 'checkbox').map(input => input.props['aria-label']),
-        ['Incluir Abono de Permanência na base de HE', 'IR: Abono de Permanência']);
+    assert.equal(editor.findAllByType('input').filter(input => input.props.type === 'checkbox').length, 1);
     assert.equal(JSON.stringify(tree.toJSON()).includes('Qtd. Horas (50%)'), false);
     assert.equal(JSON.stringify(tree.toJSON()).includes('Opções Tributárias'), false);
     assert.equal(JSON.stringify(tree.toJSON()).includes('Prestado no recesso forense'), false);
@@ -897,4 +896,7 @@ test('HE usa os acréscimos do banco e avisa quando faltam', async () => {
     assert.deepEqual([other.heVal50, other.heVal100], [72.42, 99.58]);
     await assert.rejects(run(undefined), /acréscimos de 50% e 100% não estão cadastrados/);
     assert.equal((await run(undefined, [])).heTotal, 0, 'sem hora extra, a folha não depende da regra');
+    const saved = { id: 'he', qtd50: 1, qtd100: 1, divisor: 200, isEA: false, excluirIR: false };
+    const { entries: [entry] } = await run({ he50: 1.5, he100: 2 }, [{ ...saved, irPorVerba: { gaj: false } }]);
+    assert.equal('valorSemIR' in entry, false, 'IR por verba de simulação antiga não reduz mais a base do imposto');
 });

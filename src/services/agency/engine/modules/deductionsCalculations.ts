@@ -13,7 +13,6 @@ import { hasConfirmedMonthlyIncomeTaxTable } from '../../../config/monthlyIncome
 import { calculateOccupationalPayEntries, occupationalRraKey } from './occupationalPayCalculations';
 import type { OccupationalPayMemory } from '../../../../types/occupationalPay';
 import { calculateGecc } from './geccCalculations';
-import { taxableAmount } from '../../../../utils/baseIncomeTax';
 import type { GeccMemory } from '../../../../types/gecc';
 import type { RubricaTaxDetail } from '../../../../types';
 import { calculatePss } from '../../../../core/calculations/taxUtils';
@@ -81,9 +80,7 @@ export async function calculateDeductions(
         tax: currentEaKeys.has(occupationalRraKey(pay.entryId)) ? 'mensal' as const : pay.tax,
     }));
     const occupationalMonthlyPays = occupationalTaxes.filter(item => item.tax === 'mensal').map(item => item.pay);
-    // O ajuste por verba só reduz a base do IR; a contribuição ao INSS segue o valor inteiro.
-    const occupationalMensalGross = occupationalMonthlyPays.reduce((sum, pay) => sum + pay.amount, 0);
-    const occupationalMensalBase = occupationalMonthlyPays.reduce((sum, pay) => sum + taxableAmount(pay.amount, pay.valorSemIR), 0);
+    const occupationalMensalBase = occupationalMonthlyPays.reduce((sum, pay) => sum + pay.amount, 0);
     if (occupationalMensalBase > 0 && !hasConfirmedMonthlyIncomeTaxTable(config, params.tabelaIR, params.competencia ?? '')) {
         throw new Error('Insalubridade e raios X: não foi possível confirmar a vigência da tabela de IR mensal. Confira o mês e o ano na etapa Competência.');
     }
@@ -97,10 +94,10 @@ export async function calculateDeductions(
     const hasOvertimeEntries = (params.overtimeEntries?.length || 0) > 0;
     const overtimeMensalBase = overtime.entries
         .filter((entry) => !entry.isEA && !entry.excluirIR)
-        .reduce((acc, entry) => acc + taxableAmount(entry.heTotal, entry.valorSemIR), 0);
+        .reduce((acc, entry) => acc + entry.heTotal, 0);
     const nightShiftMensalBase = nightShift.entries
         .filter((entry) => !entry.isEA && !entry.excluirIR)
-        .reduce((acc, entry) => acc + taxableAmount(entry.valorBruto, entry.valorSemIR), 0);
+        .reduce((acc, entry) => acc + entry.valorBruto, 0);
     const hasSubstitutionEntries = (params.substitutionEntries?.length || 0) > 0;
     const substitutionMensalBase = substitution.entries
         .filter((entry) => !entry.isEA && !entry.excluirIR)
@@ -198,9 +195,9 @@ export async function calculateDeductions(
         const remainingBase = monthlyBase + occupationalInssBase - vacationPrincipal;
         const monthlyInss = calculateCommissionInss(params, Math.max(0, remainingBase)).amount;
         vacationInss = roundPension(inss - monthlyInss);
-        if (occupationalMensalGross > 0) {
+        if (occupationalMensalBase > 0) {
             monthlyOccupationalInss = roundPension(monthlyInss -
-                calculateCommissionInss(params, Math.max(0, remainingBase - occupationalMensalGross)).amount);
+                calculateCommissionInss(params, Math.max(0, remainingBase - occupationalMensalBase)).amount);
         }
     } else if (commission) {
         const documented = resolveCommissionWithholding(params);
@@ -355,7 +352,7 @@ export async function calculateDeductions(
     };
 
     const occupationalMonthlyIrAllocation = allocateIrEaCents(occupationalIrMensal, occupationalMonthlyPays.map(pay => ({
-        key: occupationalRraKey(pay.entryId), value: taxableAmount(pay.amount, pay.valorSemIR),
+        key: occupationalRraKey(pay.entryId), value: pay.amount,
     })));
     const occupationalInssAllocation = allocateIrEaCents(occupationalInss, occupationalPays.map(pay => ({
         key: occupationalRraKey(pay.entryId), value: pay.amount,

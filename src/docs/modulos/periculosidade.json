@@ -3,7 +3,7 @@
   "presets": ["periculosidade"],
   "steps": [],
   "card": {
-    "files": ["src/components/Calculator/cards/DangerPayCard.tsx", "src/components/Calculator/cards/BaseCompositionRows.tsx"],
+    "files": ["src/components/Calculator/cards/DangerPayCard.tsx"],
     "entry": "src/components/Calculator/PresetCardContent.tsx"
   },
   "engine": {
@@ -30,5 +30,5 @@
     "src/services/exportService.ts"
   ],
   "rule": "src/docs/regras/PERICULOSIDADE.md",
-  "tests": ["tests/dangerPay.test.tsx", "tests/baseIncomeTax.test.tsx"]
+  "tests": ["tests/dangerPay.test.tsx"]
 }

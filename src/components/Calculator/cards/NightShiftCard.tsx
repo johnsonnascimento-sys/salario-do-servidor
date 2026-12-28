@@ -5,7 +5,6 @@ import { IrEaCompetencias, getDefaultEaCompetencia } from '../IrEaCompetencias';
 import { IR_OPTIONS, IR_SUMMARY, TaxAdjustmentPanel, TaxChoices } from '../TaxAdjustmentPanel';
 import { CourtConfig } from '../../../types';
 import type { CalculatedNightShiftEntry, NightShiftEntry } from '../../../types/nightShift';
-import { BaseCompositionRows, BaseIncomeTaxNotice, MANUAL_GROSS_REASON, UNTAXED_ENTRY_REASON } from './BaseCompositionRows';
 import { resolveOrgCapabilities } from '../../../services/config/orgCapabilities';
 
 interface NightShiftCardProps {
@@ -201,7 +200,6 @@ export const NightShiftCard: React.FC<NightShiftCardProps> = ({
                             />
                         )}
                     </TaxAdjustmentPanel>
-                    {!entry.excluirIR && entry.valorBrutoManual === undefined && <BaseIncomeTaxNotice items={baseItems} choices={entry.irPorVerba} />}
 
                     <div className="flex justify-end border-t border-neutral-200 pt-4 dark:border-neutral-700">
                         <button
@@ -264,19 +262,33 @@ export const NightShiftCard: React.FC<NightShiftCardProps> = ({
                             <p className="mt-3 text-body-xs text-neutral-500 dark:text-neutral-400">
                                 Selecione as parcelas que compõem a remuneração para fins de cálculo do adicional noturno:
                             </p>
-                            <BaseCompositionRows
-                                items={baseItems}
-                                composition={draft.composicaoBase}
-                                choices={draft.irPorVerba}
-                                baseName="do adicional noturno"
-                                untaxedReason={draft.excluirIR ? UNTAXED_ENTRY_REASON
-                                    : draft.valorBrutoManual !== undefined ? MANUAL_GROSS_REASON : undefined}
-                                styles={styles}
-                                onToggle={(key, checked) => updateEntry(entry.id, {
-                                    composicaoBase: { ...(entry.composicaoBase || {}), [key]: checked }
+                            <div className="flex flex-col divide-y divide-neutral-200 dark:divide-neutral-700 [&>label]:py-3">
+                                {baseItems.map(part => {
+                                    const checked = draft.composicaoBase?.[part.key] ?? part.selecionado;
+                                    return (
+                                        <label key={part.key} className={styles.checkboxLabel}>
+                                            <input
+                                                type="checkbox"
+                                                className={styles.checkbox}
+                                                checked={checked}
+                                                aria-label={`Incluir ${part.label} na base do adicional noturno`}
+                                                onChange={e => updateEntry(entry.id, {
+                                                    composicaoBase: {
+                                                        ...(entry.composicaoBase || {}),
+                                                        [part.key]: e.target.checked
+                                                    }
+                                                })}
+                                            />
+                                            <span className="flex flex-1 justify-between gap-2 text-body-xs">
+                                                <span>{part.label}</span>
+                                                <span className="shrink-0 font-mono font-semibold text-neutral-600 dark:text-neutral-400">
+                                                    {part.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                                                </span>
+                                            </span>
+                                        </label>
+                                    );
                                 })}
-                                onChoicesChange={irPorVerba => updateEntry(entry.id, { irPorVerba })}
-                            />
+                            </div>
                             <p className="mt-3 text-body-xs text-neutral-500 dark:text-neutral-400">
                                 Créditos dinâmicos entram somente quando selecionados. A seleção é uma opção da simulação e deve refletir as parcelas admitidas na sua folha.
                             </p>

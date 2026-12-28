@@ -39,5 +39,3 @@ No piloto de [abate-teto](TETO_REMUNERATORIO.md), o crédito da competência ent
 Holerite, PDF e Excel apresentam cada lançamento e guardam sua memória por competência. Snapshots antigos com um único adicional são migrados para um cartão sem alterar seus dados.
 
 A personalização da base oferece a [seleção individual de GAACTA e das duas licenças compensatórias para simulação](GAACTA_E_LICENCA_COMPENSATORIA.md#uso-em-bases-personalizadas-de-créditos-eventuais).
-
-O IR de cada verba da base pode ser retirado na simulação, conforme [IR por verba da base](HORAS_EXTRAS.md#ir-por-verba-da-base).

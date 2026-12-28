@@ -286,12 +286,6 @@ export function calculateOccupationalPay(params: IAgencyCalculationParams): Occu
         .filter(item => item.key !== 'vencimento' && item.selecionado)
         .reduce((sum, item) => sum + item.valor, 0);
 
-    const untaxed = (key: string) => input.irPorVerba?.[key] === false;
-    const untaxedExtraBase = composicaoBase
-        .filter(item => item.key !== 'vencimento' && item.selecionado && untaxed(item.key))
-        .reduce((sum, item) => sum + item.valor, 0);
-    let valorSemIR = 0;
-
     const months: OccupationalPayMonth[] = [];
     for (const month of originalMonths ? [...originalMonths].sort() : [competence]) {
         const federal = lookupRule(month);
@@ -310,9 +304,6 @@ export function calculateOccupationalPay(params: IAgencyCalculationParams): Occu
         const base = (vencimentoSelected ? vencimentoMonth : 0) + extraBase;
         const amount = round(base * percentage / 100);
         if (!positive(amount)) return pending('O valor do adicional precisa ser maior que zero após o arredondamento.');
-        // O vencimento muda conforme o mês de origem; a parte sem IR acompanha cada mês.
-        const untaxedBase = (vencimentoSelected && untaxed('vencimento') ? vencimentoMonth : 0) + untaxedExtraBase;
-        valorSemIR = round(valorSemIR + round(untaxedBase * percentage / 100));
         months.push({ competence: month, base, percentage, amount,
             federalSource: ionizing && federal.ionizingSource ? federal.ionizingSource : federal.source,
             cjfSource: cjfRule?.source,
@@ -327,7 +318,7 @@ export function calculateOccupationalPay(params: IAgencyCalculationParams): Occu
         label: danger ? OCCUPATIONAL_LABELS.danger : hardship ? OCCUPATIONAL_LABELS.hardship : code === 'raiosX'
             ? 'Gratificação por trabalhos com raios X ou substâncias radioativas'
             : code === 'irradiacaoIonizante' ? 'Adicional de irradiação ionizante' : 'Adicional de insalubridade',
-        amount, tax, ...(valorSemIR > 0 ? { valorSemIR } : {}),
+        amount, tax,
         incomeTaxSource: paymentRule.incomeTaxSource, funprespSource: funpresp ? paymentRule.funprespSource : undefined,
         funprespOption,
         rgpsSource, exclusionReference: tax === 'excluir' ? input.exclusionReference?.trim() : undefined,

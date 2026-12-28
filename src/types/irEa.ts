@@ -88,8 +88,6 @@ export interface CalculatedOvertimeEntry {
     heVal50Noturna?: number;
     heVal100Noturna?: number;
     heTotal: number;
-    /** Parte do valor fora do IR pelo ajuste por verba. */
-    valorSemIR?: number;
     isEA: boolean;
     excluirIR: boolean;
     divisor?: number;
