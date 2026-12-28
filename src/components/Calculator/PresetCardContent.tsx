@@ -159,6 +159,9 @@ export const PresetCardContent: React.FC<PresetCardContentProps> = ({
                 gratEspecificaTipo={state.gratEspecificaTipo}
                 gaactaAtivo={Boolean(state.gaactaAtivo)}
                 gaactaRecesso={Boolean(state.gaactaRecesso)}
+                commissionProfile={(inputState ?? state).commissionProfile}
+                funcao={(inputState ?? state).funcao}
+                updateCommissionProfile={profile => update('commissionProfile', profile)}
             />
         );
     }

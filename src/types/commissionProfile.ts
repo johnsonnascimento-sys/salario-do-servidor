@@ -17,6 +17,8 @@ export type ExternalCommissionProfile = { gasDesignation?: CommissionGasDesignat
     cjOption?: 'full' | 'effective_plus_65';
     originRemuneration?: number;
     compensatoryLeaveOriginRemuneration?: number;
+    /** Remuneração paga pela origem, usada só na base das horas extras. */
+    overtimeOriginRemuneration?: number;
     originBasicSalary?: number;
     receivesFoodAllowance?: boolean;
     transportIndemnityAdHoc?: boolean;

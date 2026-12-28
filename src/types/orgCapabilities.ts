@@ -94,6 +94,13 @@ export interface OvertimeCapabilitiesConfig {
   customWeeklyHoursLabel?: string;
   /** Aviso curto mostrado no card. */
   notice?: string;
+  cededOriginBase?: CededOvertimeOriginBase;
+}
+
+/** Norma que põe a remuneração do órgão de origem na base de horas extras do cedido, desde a competência AAAA-MM. */
+export interface CededOvertimeOriginBase {
+  validFrom: string;
+  reference: string;
 }
 
 export interface NightShiftHelpCapabilitiesConfig {
@@ -224,6 +231,7 @@ export interface ResolvedOrgCapabilities {
     gaactaCumulationNote?: string;
     customWeeklyHoursLabel: string;
     notice?: string;
+    cededOriginBase?: CededOvertimeOriginBase;
   };
   nightShiftHelp: {
     normProfile: NightShiftNormProfileId;

@@ -10,6 +10,7 @@
 import { specificCreditParts } from '../../../../utils/specificCredits';
 import { CourtConfig, OvertimeEntry } from '../../../../types';
 import type { OvertimeFunctionDetail } from '../../../../types/irEa';
+import type { ExternalCommissionProfile } from '../../../../types/commissionProfile';
 import { resolveSpecificCreditAmounts } from '../specificCreditComposition';
 import { calculateMonthlyPensionContext } from './pensionContext';
 import { hasPensionCeiling, roundPension } from './pensionCalculations';
@@ -18,7 +19,7 @@ import { IAgencyCalculationParams } from '../types';
 import { getDataForPeriod, calculateTrainingAq, normalizeAQPercent, resolveSecondaryGratificationForParams,
     specificGratificationFromBase, substitutionReferenceGratification, type BaseComponents } from './baseCalculations';
 import { getOvertimeMultipliers, isNoFunction } from './configRules';
-import { resolveCommissionPay } from './commissionCalculations';
+import { isCommissionCargoCode, resolveCommissionPay } from './commissionCalculations';
 import { resolveCommissionAlternativePay } from './commissionContext';
 import { convertToNightHours, isNightShiftBlockedByCommission } from './nightShiftCalculations';
 import { resolveOrgCapabilities, isVrAqPeriod, isAqTitleAllowedForCareer } from '../../../config/orgCapabilities';
@@ -59,6 +60,20 @@ const requireAgencyConfig = (params: IAgencyCalculationParams): CourtConfig => {
     }
     return params.agencyConfig;
 };
+
+/**
+ * Norma do cedido, quando a origem paga a remuneração e a pessoa a mantém junto com a FC ou os 65% do CJ.
+ * Quem recebe o CJ integral fica fora: a norma não esclarece se a remuneração de origem entra.
+ */
+export function cededOvertimeRule(
+    config: CourtConfig | undefined, profile: ExternalCommissionProfile | undefined, funcao: string,
+    competence: string | undefined, entry?: Pick<OvertimeEntry, 'isEA' | 'competenciasEA'>,
+) {
+    const rule = resolveOrgCapabilities(config).overtime.cededOriginBase;
+    const reference = (entry?.isEA && [...(entry.competenciasEA ?? [])].sort().at(-1)) || competence;
+    if (!rule || !reference || reference < rule.validFrom || profile?.kind !== 'external' || profile.payment !== 'origin') return undefined;
+    return isCommissionCargoCode(funcao, config?.commission?.versions) && profile.cjOption !== 'effective_plus_65' ? undefined : rule;
+}
 
 const roundCurrency = (value: number) => Math.round(value * 100) / 100;
 const sumCurrency = (values: number[]) => values.reduce((cents, value) => cents + Math.round(value * 100), 0) / 100;
@@ -135,14 +150,18 @@ export async function calculateOvertime(params: IAgencyCalculationParams, base?:
             : calculatePss(context.baseRppsIntegral, pssTable);
     }
     const specificCredits = params.specificCreditAmounts ?? await resolveSpecificCreditAmounts(params, abonoMensal);
+    const profile = params.commissionProfile;
+    const cededOrigin = profile?.kind === 'external' ? profile.overtimeOriginRemuneration : undefined;
     const buildBase = (funcKey: string, entry?: OvertimeEntry) => {
+        const ceded = cededOvertimeRule(config, profile, params.funcao, params.competencia, entry);
         const item = (key: string, label: string, valor: number, padrao = true) => ({
             key, label, valor: Number.isFinite(valor) ? Math.max(0, valor) : 0,
             selecionado: entry?.composicaoBase?.[key] ?? padrao
         });
         const items = [
-            item('vencimento', commission.allowCareer ? secondary.model.baseLabel : 'Remuneração de origem paga pelo Judiciário',
-                baseVencimento + commission.originRemuneration),
+            item('vencimento', commission.allowCareer ? secondary.model.baseLabel
+                : ceded ? 'Remuneração do órgão de origem' : 'Remuneração de origem paga pelo Judiciário',
+                baseVencimento + commission.originRemuneration + (ceded ? cededOrigin ?? 0 : 0)),
             ...(secondary.model.hasSecondaryGratification
                 ? [item('gaj', secondary.model.gratificationLabel || 'GAJ', gaj)]
                 : []),
@@ -177,6 +196,15 @@ export async function calculateOvertime(params: IAgencyCalculationParams, base?:
     const checkGaactaIncompatibility = (heTotal: number) => {
         if (gaactaIncompatibilityReference && params.commissionProfile && (specificCredits.gaacta ?? 0) > 0 && heTotal > 0 && !params.gaactaRecesso) {
             throw new Error('Serviço extraordinário pendente: reveja a acumulação com a GAACTA fora do recesso.');
+        }
+    };
+
+    // Sem a remuneração de origem, a base sairia menor que a prevista na norma do cedido.
+    const checkCededOrigin = (heTotal: number, entry?: OvertimeEntry) => {
+        const documentedGross = entry?.valorBrutoManual !== undefined && !entry.usarSubstituicaoFuncao;
+        if (heTotal <= 0 || documentedGross || entry?.composicaoBase?.vencimento === false || (cededOrigin ?? 0) > 0) return;
+        if (cededOvertimeRule(config, profile, params.funcao, params.competencia, entry)) {
+            throw new Error('Hora extra pendente: informe a remuneração do órgão de origem no lançamento de horas extras.');
         }
     };
 
@@ -309,6 +337,7 @@ export async function calculateOvertime(params: IAgencyCalculationParams, base?:
                 heTotal = sumCurrency([heTotal, heVal50Noturna, heVal100Noturna]);
             }
 
+            checkCededOrigin(heTotal, entry);
             horas50NoturnasComputadas = Math.round(horas50NoturnasComputadas * 10000) / 10000;
             horas100NoturnasComputadas = Math.round(horas100NoturnasComputadas * 10000) / 10000;
 
@@ -358,6 +387,7 @@ export async function calculateOvertime(params: IAgencyCalculationParams, base?:
     const heVal100 = roundCurrency(legacyHE.v100);
     const heTotal = sumCurrency([heVal50, heVal100]);
     checkGaactaIncompatibility(heTotal);
+    checkCededOrigin(heTotal);
     const valorHoraNormal = roundCurrency(legacyHE.valorHora);
 
     return {

@@ -237,6 +237,7 @@ export const resolveOrgCapabilities = (
       gaactaCumulationNote: caps?.overtime?.gaactaCumulationNote,
       customWeeklyHoursLabel: caps?.overtime?.customWeeklyHoursLabel ?? 'Outra jornada personalizada...',
       notice: caps?.overtime?.notice,
+      cededOriginBase: caps?.overtime?.cededOriginBase,
     },
     nightShiftHelp: {
       normProfile: nightNormProfile,
