@@ -75,7 +75,7 @@ WITH changes AS (
   "applications": {
    "382e1643-37ef-4dbc-9a33-000000000504": {
     "status": "implemented",
-    "evidence": "org_config(cjf).commission_rules.compensatory_leave; leaveCalculations.ts limita a 4 dias inteiros em todos os vínculos. Para servidor de carreira fora de CJ-2 a CJ-4, o card só avisa, por decisão do responsável em 28/12/2026. tests/commissionEngine.test.ts; tests/gaacta.test.ts."
+    "evidence": "org_config(cjf).commission_rules.compensatory_leave; leaveCalculations.ts limita a 4 dias inteiros em todos os vínculos. Para servidor de carreira fora de CJ-2 a CJ-4, o card só avisa, por decisão do responsável em 28/12/2026. tests/compensatoryLeave.test.ts; tests/commissionEngine.test.ts; tests/gaacta.test.ts."
    }
   }
  },
