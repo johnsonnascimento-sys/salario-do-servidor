@@ -1,3 +1,8 @@
+## Levantamento das normas da Justiça Eleitoral — 28/12/2026
+
+- **Documento:** [normas e pendências do TSE e dos TREs](src/docs/justica-eleitoral/LEVANTAMENTO.md), etapa 1 da entrega 4b.
+- **Não muda:** cálculo, telas, banco e holerites salvos. A programação espera a aprovação do levantamento.
+
 ## Visual do card de Diárias no padrão dos demais — 28/12/2026
 
 - **Resultado:** "Como chegamos ao valor" e "Você recebe" dão lugar à linha "Total das diárias" e a "Ver detalhamento do cálculo", como nos demais cards. As normas ficam no detalhamento.
