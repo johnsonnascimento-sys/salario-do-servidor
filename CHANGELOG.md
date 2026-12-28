@@ -1,3 +1,9 @@
+## Contador de cargos sem os cargos em comissão do TJSP — 28/12/2026
+
+- **Página inicial:** o contador de cargos cadastrados passa a contar só os cargos efetivos do TJSP. Os cargos em comissão continuam no simulador e no comparador.
+- **Não muda:** nenhum cálculo nem configuração.
+- **Testes:** `tests/careerCount.test.ts`.
+
 ## Página inicial: destaque do comparador e contador de cargos — 28/12/2026
 
 - **Destaque:** abaixo de **Simular meu salário**, um cartão leva ao comparador de cargos (`/comparar`).
