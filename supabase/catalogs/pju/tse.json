@@ -1,12 +1,478 @@
 {
   "org_slug": "tse",
-  "org_name": "Tribunal Superior Eleitoral",
-  "short_name": "TSE",
+  "org_name": "Justiça Eleitoral (TSE e TREs)",
+  "short_name": "TSE / TREs",
   "power_name": "PJU",
   "sphere": "federal",
   "branch": "pju",
-  "status": "coming_soon",
-  "description": "Justiça Eleitoral — Tribunal Superior em preparação",
-  "display_order": 150,
-  "configuration": {}
+  "status": "beta",
+  "description": "Simulador para servidores do TSE e dos 27 TREs, com as normas do TSE. Em beta: falta conferir com contracheques reais.",
+  "display_order": 40,
+  "configuration": {
+    "payroll_rules": {
+      "overtime_month_hours": 200
+    },
+    "adicional_noturno": {
+      "enabled": true,
+      "rate": 0.25,
+      "reduced_hour_minutes": 52.5,
+      "block_for_commissioned": false,
+      "apply_to_overtime": true,
+      "norm_reference": "Lei nº 8.112/1990, art. 75"
+    },
+    "dailies_rules": {
+      "embarkation_label": "Adicional de deslocamento",
+      "tariff_versions": [
+        {
+          "valid_from": "2026-07-14",
+          "valid_to": null,
+          "source": "Portaria TSE nº 392/2026, sobre a diária de Ministro do STF de R$ 1.545,53; limite de R$ 1.153,37 da LDO de 2026",
+          "minister_per_diem": 1545.53,
+          "rates": {
+            "ministro": 1545.53,
+            "desembargador": 1545.53,
+            "juiz": 1468.25,
+            "juiz_titular": 1468.25,
+            "juiz_substituto": 1468.25,
+            "cj": 927.31,
+            "analista": 927.31,
+            "tecnico": 927.31,
+            "auxiliar": 927.31,
+            "fc1": 927.31,
+            "fc2": 927.31,
+            "fc3": 927.31,
+            "fc4": 927.31,
+            "fc5": 927.31,
+            "fc6": 927.31
+          },
+          "embarkation_additional": {
+            "completo": 741.85,
+            "metade": 370.93
+          },
+          "per_diem_limit": 1153.37,
+          "embarkation_description": "O adicional de deslocamento é de 80% da diária de nível superior e só existe em viagem nacional (art. 16 da Resolução TSE nº 23.323/2010). Não é devido em transporte próprio ou oficial."
+        }
+      ],
+      "rate_reductions": [
+        {
+          "id": "ate_200_mil_habitantes",
+          "label": "Cidade de até 200 mil habitantes",
+          "factor": 0.8,
+          "rates": {
+            "ministro": 1236.42,
+            "desembargador": 1236.42,
+            "juiz": 1174.6,
+            "juiz_titular": 1174.6,
+            "juiz_substituto": 1174.6,
+            "cj": 741.84,
+            "analista": 741.84,
+            "tecnico": 741.84,
+            "auxiliar": 741.84,
+            "fc1": 741.84,
+            "fc2": 741.84,
+            "fc3": 741.84,
+            "fc4": 741.84,
+            "fc5": 741.84,
+            "fc6": 741.84
+          },
+          "embarkation_additional": {
+            "completo": 593.47,
+            "metade": 296.74
+          },
+          "reference": "Portaria TSE nº 392/2026. Não vale para capital, Distrito Federal e localidade especial, que têm a diária cheia. O adicional de R$ 593,47 segue a conta do TRE-AP: confira com o seu tribunal."
+        }
+      ],
+      "ldo_cap": {
+        "enabled": true,
+        "per_diem_limit": 1153.37,
+        "allocate_embarkation_by_day": false,
+        "after_discounts_by_day": false,
+        "additional_up_to_limit": true
+      },
+      "derived_from_minister": {
+        "assistance_percentage": 0.8,
+        "full_time_accompaniment_percentage": 0
+      },
+      "external_gloss": {
+        "hospedagem": 0.5,
+        "alimentacao": 0,
+        "transporte": 0
+      },
+      "discount_rules": {
+        "mandatory_benefit_discounts": true,
+        "food_divisor": 22,
+        "transport_divisor": 22,
+        "exclude_weekends_and_holidays": true,
+        "return_day_half_diem_business_day": true,
+        "return_day_half_discount_business_day": false,
+        "holidays": []
+      },
+      "normative_info": {
+        "general_rule_label": "Resolução CNJ nº 73/2009",
+        "branch_rule_label": "Resolução TSE nº 23.323/2010",
+        "card_notice": "Todo servidor recebe a mesma diária, com ou sem CJ ou FC.",
+        "notes": [
+          "O limite da LDO, de R$ 1.153,37, soma uma diária cheia e o adicional, antes do desconto dos auxílios. Por isso o adicional pago é de R$ 226,06 nas capitais e de R$ 411,53 em cidade de até 200 mil habitantes. A conta foi conferida com os pagamentos que o TSE publicou em 2026.",
+          "Em cidade de até 200 mil habitantes, o adicional segue a conta do TRE-AP: 80% da diária menor, ou R$ 593,47. A Resolução não detalha esse ponto: confira com o seu tribunal.",
+          "Na viagem de um dia, sem pernoite, a diária cai pela metade e o adicional continua igual, como em pagamento publicado pelo TSE em 2026. O seu tribunal pode fazer outra conta.",
+          "A diária é paga pela metade sem pernoite, no dia da volta, dentro da própria jurisdição ou com hospedagem fornecida ou custeada por órgão ou entidade (art. 14). Alimentação e transporte fornecidos não reduzem a diária.",
+          "Quem acompanha ministro do TSE ou membro de TRE recebe 80% da diária da autoridade (art. 12).",
+          "Quando a viagem passa por mais de uma cidade, há mais 40% da diária por destino (art. 16, § 1º). A calculadora não soma essa parte: use um crédito avulso.",
+          "Os auxílios são descontados nos dias de diária, menos em fins de semana e feriados (art. 15). O dia da volta tem desconto inteiro, como fazem o TSE, o TRE-BA e o TRE-RN."
+        ]
+      },
+      "abroad": {
+        "source": "Resolução TSE nº 23.323/2010, arts. 6º a 8º, e Portaria TSE nº 392/2026",
+        "minister_per_diem": 959.4,
+        "rates": {
+          "ministro": 959.4,
+          "desembargador": 959.4,
+          "juiz": 911.43,
+          "juiz_titular": 911.43,
+          "juiz_substituto": 911.43,
+          "cj": 575.64,
+          "analista": 575.64,
+          "tecnico": 575.64,
+          "auxiliar": 575.64,
+          "fc1": 575.64,
+          "fc2": 575.64,
+          "fc3": 575.64,
+          "fc4": 575.64,
+          "fc5": 575.64,
+          "fc6": 575.64
+        },
+        "external_gloss": {
+          "hospedagem": 0.5
+        },
+        "reduction_ids": [],
+        "notices": [
+          "No exterior, a diária é inteira também no dia da partida e no da chegada. Se houver pernoite obrigatório no Brasil, conte esse dia como diária nacional.",
+          "O limite da LDO vale só para viagem no território nacional."
+        ],
+        "embarkation_notice": "O adicional de deslocamento só é pago nos trechos nacionais (art. 16)."
+      }
+    },
+    "gaacta_rules": {
+      "enabled": true,
+      "choiceLabel": "Onde você ocupa o cargo em comissão?",
+      "choices": [
+        {
+          "id": "tre",
+          "label": "TRE"
+        },
+        {
+          "id": "tse",
+          "label": "TSE"
+        },
+        {
+          "id": "tse_assessor_chefe",
+          "label": "TSE, Assessor-Chefe de Gabinete",
+          "roles": [
+            "cj3"
+          ]
+        }
+      ],
+      "versions": [
+        {
+          "validFrom": "2026-08",
+          "validTo": null,
+          "choices": [
+            "tre"
+          ],
+          "percentage": 0.15,
+          "reference": "Nos TREs, a Resolução TSE nº 23.773/2026 instituiu a GAACTA, com efeitos desde 01/08/2026."
+        },
+        {
+          "validFrom": "2026-08",
+          "validTo": "2026-09",
+          "choices": [
+            "tse",
+            "tse_assessor_chefe"
+          ],
+          "percentage": 0.15,
+          "reference": "No TSE, a Resolução TSE nº 23.773/2026 instituiu a GAACTA, com efeitos desde 01/08/2026.",
+          "notice": "De 1º a 23 de agosto de 2026, o TSE pagava 15% para todos os CJ. Desde 24 de agosto, CJ-2, CJ-3 e CJ-4 têm percentual maior. A calculadora usa 15% no mês inteiro e não divide agosto: confira com o contracheque."
+        },
+        {
+          "validFrom": "2026-09",
+          "validTo": null,
+          "choices": [
+            "tse"
+          ],
+          "percentage": 0.15,
+          "percentages": {
+            "cj1": 0.15,
+            "cj2": 0.17,
+            "cj3": 0.2,
+            "cj4": 0.225
+          },
+          "reference": "No TSE, o percentual varia por CJ desde 24/08/2026 (Resolução TSE nº 23.773/2026, art. 3º, com a Resolução TSE nº 23.785/2026)."
+        },
+        {
+          "validFrom": "2026-09",
+          "validTo": null,
+          "choices": [
+            "tse_assessor_chefe"
+          ],
+          "percentage": 0.225,
+          "reference": "No TSE, o CJ-3 de Assessor-Chefe do Gabinete da Presidência ou de Gabinete de Ministro tem o percentual do CJ-4 desde 24/08/2026 (Resolução TSE nº 23.773/2026, art. 3º, com a Resolução TSE nº 23.785/2026)."
+        }
+      ]
+    },
+    "commission_rules": {
+      "enabled": true,
+      "gaacta_source": {
+        "label": "Resolução TSE nº 23.773/2026, art. 3º, com a Resolução TSE nº 23.785/2026",
+        "url": "https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=TSE&anoDiario=2026&numDiario=230"
+      }
+    },
+    "credit_incidence_rules": {
+      "thirteenth": {
+        "gaacta": [
+          {
+            "ir": false,
+            "pss": false,
+            "reference": "Resolução TSE nº 23.773/2026, arts. 4º e 5º"
+          }
+        ]
+      }
+    },
+    "birth_allowance_rules": {
+      "enabled": true,
+      "versions": [
+        {
+          "valid_from": "2023-05-01",
+          "valid_to": null,
+          "additionalChildPercent": 50,
+          "source": "Lei nº 8.112/1990, art. 196",
+          "incidences": {
+            "ir": false,
+            "pss": false,
+            "funpresp": false,
+            "ceiling": false
+          }
+        }
+      ]
+    },
+    "gecc_rules": {
+      "enabled": true,
+      "versions": [
+        {
+          "valid_from": "2017-12-19",
+          "valid_to": null,
+          "source": "https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=TSE&anoDiario=2017&numDiario=245",
+          "hoursMode": "certified",
+          "minutesPerHour": 60,
+          "planningMaxPercent": 0,
+          "annualHoursLimit": 120,
+          "exceptionalHoursLimit": 120,
+          "incidences": {
+            "ir": true,
+            "pss": false,
+            "ceiling": false,
+            "funpresp": false
+          },
+          "educationLevels": [
+            {
+              "id": "superior",
+              "label": "Nível superior"
+            },
+            {
+              "id": "especializacao",
+              "label": "Especialização"
+            },
+            {
+              "id": "mestrado",
+              "label": "Mestrado"
+            },
+            {
+              "id": "doutorado",
+              "label": "Doutorado"
+            }
+          ],
+          "activities": [
+            {
+              "id": "je_facilitador",
+              "kind": "course",
+              "label": "Facilitador de aprendizagem em curso presencial",
+              "rates": {
+                "superior": 1.6,
+                "especializacao": 1.7,
+                "mestrado": 1.8,
+                "doutorado": 1.9
+              },
+              "allowPlanning": false,
+              "hoursBasisNote": "O facilitador não recebe horas a mais por elaborar o material didático."
+            },
+            {
+              "id": "je_tutoria",
+              "kind": "course",
+              "label": "Tutoria em curso a distância",
+              "rates": {
+                "superior": 0.9,
+                "especializacao": 1.0,
+                "mestrado": 1.1,
+                "doutorado": 1.2
+              },
+              "allowPlanning": false
+            },
+            {
+              "id": "je_material_presencial",
+              "kind": "course",
+              "label": "Elaboração de material didático de curso presencial",
+              "rates": {
+                "superior": 1.15,
+                "especializacao": 1.15,
+                "mestrado": 1.25,
+                "doutorado": 1.35
+              },
+              "allowPlanning": false
+            },
+            {
+              "id": "je_conteudo_ead",
+              "kind": "course",
+              "label": "Elaboração de conteúdo de curso a distância",
+              "rates": {
+                "superior": 1.3,
+                "especializacao": 1.4,
+                "mestrado": 1.5,
+                "doutorado": 1.6
+              },
+              "allowPlanning": false
+            },
+            {
+              "id": "je_banca",
+              "kind": "exam",
+              "label": "Banca examinadora ou comissão de concurso",
+              "rates": {
+                "superior": 0.6,
+                "especializacao": 0.65,
+                "mestrado": 0.7,
+                "doutorado": 0.75
+              },
+              "allowPlanning": false
+            },
+            {
+              "id": "je_logistica",
+              "kind": "exam",
+              "label": "Logística de concurso",
+              "rates": {
+                "superior": 0.8,
+                "especializacao": 0.9,
+                "mestrado": 1.0,
+                "doutorado": 1.1
+              },
+              "allowPlanning": false
+            },
+            {
+              "id": "je_aplicacao",
+              "kind": "exam",
+              "label": "Aplicação e fiscalização de provas",
+              "rates": {
+                "superior": 0.9,
+                "especializacao": 0.9,
+                "mestrado": 0.9,
+                "doutorado": 0.9
+              },
+              "allowPlanning": false
+            }
+          ]
+        }
+      ]
+    },
+    "org_capabilities": {
+      "dailies": {
+        "normProfile": "generic",
+        "embarkationMode": "selector",
+        "teamRate": false,
+        "defaultAssistedAuthority": "ministro_tse",
+        "assistedAuthorities": [
+          {
+            "id": "ministro_tse",
+            "label": "Ministro do TSE ou membro de TRE",
+            "rateKey": "ministro"
+          }
+        ]
+      },
+      "overtime": {
+        "defaultWeeklyHours": 40,
+        "defaultDivisor": 200,
+        "monthlyHourCap": 60,
+        "normBadgePrefix": "Res. TSE nº 22.901/2008",
+        "formulaLabel": "Res. TSE nº 22.901/2008, art. 9º: divisor 200",
+        "capNoticeRegular": "no art. 4º da Resolução TSE nº 22.901/2008. O que passa disso, até 30 horas, vai para compensação",
+        "helpNormReference": "arts. 2º a 11 da Resolução TSE nº 22.901/2008",
+        "nightOvertimeNormReference": "art. 75 da Lei nº 8.112/1990",
+        "notice": "O pagamento só existe nos períodos autorizados, como o das eleições e o recesso. Fora deles, a hora extra vira compensação. O domingo e o feriado só são pagos nos casos do art. 4º da Resolução TSE nº 22.901/2008.",
+        "gaactaCumulationNote": "As Resoluções TSE nº 22.901/2008 e nº 23.773/2026 não proíbem receber a GAACTA e as horas extras no mesmo mês. Confirme com o tribunal.",
+        "weeklyHoursPresets": [
+          {
+            "hours": 40,
+            "divisor": 200,
+            "label": "40h semanais (Divisor 200) — Regra da Justiça Eleitoral",
+            "shortLabel": "40h semanais (Divisor 200)"
+          },
+          {
+            "hours": 30,
+            "divisor": 150,
+            "label": "30h semanais (Divisor 150) — Jornada reduzida com redução de salário e Odontologia"
+          },
+          {
+            "hours": 20,
+            "divisor": 100,
+            "label": "20h semanais (Divisor 100) — Medicina"
+          }
+        ],
+        "customWeeklyHoursLabel": "Outra jornada personalizada..."
+      },
+      "nightShiftHelp": {
+        "normProfile": "generic",
+        "notice": "A Justiça Eleitoral não tem norma própria sobre o adicional noturno. O cálculo segue a Lei nº 8.112/1990, art. 75: confira com o seu tribunal."
+      },
+      "substitution": {
+        "notice": "A calculadora divide a diferença por 30. Cada tribunal eleitoral tem regra própria sobre os dias que contam: confira com o seu."
+      },
+      "transportIndemnity": {
+        "allowCommissionedAdHoc": false
+      },
+      "specialCompensation": {
+        "gaactaAvailable": true,
+        "historicalLicenseAvailable": false,
+        "normativeProfile": "generic",
+        "gaactaStart": "2026-08",
+        "gaactaBeforeStartWarning": "A GAACTA começa em agosto de 2026 na Justiça Eleitoral.",
+        "gaactaNotes": [
+          "Vale para CJ-1 a CJ-4. Nos TREs, são 15% para todos. No TSE, são 15% no CJ-1, 17% no CJ-2, 20% no CJ-3 e 22,5% no CJ-4 e no CJ-3 de Assessor-Chefe do Gabinete da Presidência ou de Ministro.",
+          "Não vale para quem é de carreira jurídica e foi cedido à Justiça Eleitoral (art. 2º, parágrafo único).",
+          "Continua nas férias e nos afastamentos contados como efetivo exercício, menos na licença para capacitação (art. 5º)."
+        ],
+        "gaactaVacationNote": "O art. 4º da Resolução TSE nº 23.773/2026 deixa a GAACTA fora da base de adicionais e gratificações, como o terço de férias. A opção GAACTA abaixo serve só para simulação.",
+        "gaactaThirteenthNotes": [
+          "A GAACTA entra na base do 13º (Resolução TSE nº 23.773/2026, art. 5º, com o texto de dezembro de 2026). Ela não é somada automaticamente: em Personalizar cálculo, marque GAACTA na composição ou informe o valor do contracheque.",
+          "Nesta simulação, a parte da GAACTA fica sem Imposto de Renda e sem previdência, por ser indenizatória. A opção da composição usa o valor mensal inteiro. Confirme com o tribunal a proporção de meses."
+        ]
+      },
+      "occupationalPay": {
+        "usesCjfCommissionReference": false,
+        "insalubridadeNormBadge": "Lei nº 8.270/1991, art. 12",
+        "dangerPayNormativeProfile": "generic"
+      },
+      "gecc": {
+        "normativeProfile": "generic",
+        "normBadge": "Resolução TSE nº 23.545/2017"
+      },
+      "birthAllowance": {
+        "normativeProfile": "generic",
+        "normBadge": "Lei nº 8.112/1990, art. 196"
+      },
+      "benefits": {
+        "normativeProfile": "pju_generic",
+        "showPjuJointOrdinances": true,
+        "proportionalFoodLabelTag": "PJU"
+      },
+      "abateTeto": {
+        "allowSubstitutionEstimate": false
+      }
+    }
+  }
 }

@@ -93,6 +93,11 @@ export function sanitizeStateForOrgSwitch(
       nextState.diariasReducoes = nextReductions;
       adjustments.push('Reduções da diária removidas (não previstas para este órgão).');
     }
+    if (nextCaps.dailies.teamRate === false && state.diariasEquipeTrabalho) {
+      nextState.diariasEquipeTrabalho = false;
+      adjustments.push('Equipe de trabalho desmarcada nas diárias (todo servidor recebe o mesmo valor neste órgão).');
+    }
+    if (nextConfig.dailies?.derivedFromMinister?.fullTimeAccompanimentPercentage === 0) nextState.diariasAcompanhamentoIntegral = false;
     if (state.diariasExterior?.ativo && !nextConfig.dailies?.abroad) {
       nextState.diariasExterior = undefined;
       nextState.diariasExteriorMemory = undefined;
@@ -198,6 +203,10 @@ export function sanitizeStateForOrgSwitch(
     nextState.gaactaAtivo = false;
     nextState.gaactaValor = 0;
     adjustments.push('GAACTA desativada (regra específica de tribunal).');
+  }
+
+  if (state.gaactaLotacao && !nextConfig.gaactaRules?.choices?.some(choice => choice.id === state.gaactaLotacao)) {
+    nextState.gaactaLotacao = undefined;
   }
 
   if (!nextCaps.specialCompensation.historicalLicenseAvailable && state.licencaDias > 0) {

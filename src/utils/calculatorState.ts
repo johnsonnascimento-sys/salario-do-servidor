@@ -362,6 +362,7 @@ export const hydrateCalculatorState = (snapshot: unknown, savedRows: PayslipResu
         auxilioMoradiaInput: merged.auxilioMoradiaAtivo ? hydrateHousingAllowanceInput(merged.auxilioMoradiaInput) : undefined,
         gaactaAtivo: Boolean(merged.gaactaAtivo),
         gaactaRecesso: Boolean(merged.gaactaRecesso),
+        gaactaLotacao: typeof merged.gaactaLotacao === 'string' ? merged.gaactaLotacao : undefined,
         gaactaPercentual: Math.max(0, Number(merged.gaactaPercentual) || 0),
         gaactaIncideVencimento: merged.gaactaIncideVencimento !== false,
         gaactaIncideGAJ: merged.gaactaIncideGAJ !== false,
@@ -419,6 +420,7 @@ export const hydrateCalculatorState = (snapshot: unknown, savedRows: PayslipResu
             merged.diariasAutoridadeAssistida === 'juiz_militar' ||
             merged.diariasAutoridadeAssistida === 'desembargador_trt' ||
             merged.diariasAutoridadeAssistida === 'juiz_trabalho' ||
+            merged.diariasAutoridadeAssistida === 'ministro_tse' ||
             merged.diariasAutoridadeAssistida === 'pgr_subprocurador' ||
             merged.diariasAutoridadeAssistida === 'procurador_regional' ||
             merged.diariasAutoridadeAssistida === 'procurador_republica'

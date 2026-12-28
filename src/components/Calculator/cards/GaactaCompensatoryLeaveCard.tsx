@@ -7,11 +7,12 @@ import { AlertTriangle, Minus, Plus, SlidersHorizontal } from 'lucide-react';
 import type { CalculatorState, CourtConfig } from '../../../types';
 import type { LicencaBaseComponent } from '../../../types/licenca';
 import { resolveCompensatoryLeaveRule } from '../../../services/agency/engine/modules/leaveCalculations';
-import { resolveGaactaRule } from '../../../services/agency/engine/modules/gaactaCalculations';
+import { getGaactaChoices, getGaactaVersions, resolveGaactaRule } from '../../../services/agency/engine/modules/gaactaCalculations';
 import { resolveOrgCapabilities } from '../../../services/config/orgCapabilities';
 import { formatCurrency } from '../../../utils/calculations';
 import { PresetGrossSummary } from '../PresetGrossSummary';
 import { toReferenceMonthIndex } from '../referenceDateUtils';
+import { SegmentedChoice } from './DailiesControls';
 
 type Variant = 'gaacta' | 'historica' | 'bage';
 
@@ -119,7 +120,10 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
         : scCaps.historicalLicenseTitle;
     const month = toReferenceMonthIndex(state.mesRef);
     const competence = month ? `${state.anoRef}-${String(month).padStart(2, '0')}` : '';
-    const rule = resolveGaactaRule(courtConfig, competence);
+    const rule = resolveGaactaRule(courtConfig, competence, state.funcao, state.gaactaLotacao);
+    const gaactaChoices = isGaacta && getGaactaVersions(courtConfig, competence).length > 0 ? getGaactaChoices(courtConfig, state.funcao) : [];
+    const gaactaChoice = gaactaChoices.find(choice => choice.id === state.gaactaLotacao)?.id ?? null;
+    const choicePending = mode === 'gaacta' && gaactaChoices.length > 0 && !gaactaChoice;
     const localLicense = variant === 'bage';
     const localRule = resolveCompensatoryLeaveRule(courtConfig, state.licencaModalidade, competence);
     const licenseDivisor = courtConfig.payrollRules?.monthDayDivisor;
@@ -131,7 +135,7 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
             validityWarning = scCaps.historicalEndWarning || 'Esta competência é posterior ao período do regime histórico de licença compensatória.';
         }
     }
-    if (competence && mode === 'gaacta' && !rule) {
+    if (competence && mode === 'gaacta' && !rule && !choicePending) {
         validityWarning = scCaps.gaactaStart && competence < scCaps.gaactaStart && scCaps.gaactaBeforeStartWarning
             ? scCaps.gaactaBeforeStartWarning
             : 'Não há regra de GAACTA cadastrada e vigente para esta competência no órgão selecionado.';
@@ -221,6 +225,7 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
                 <p className="font-semibold">Cálculo, normas e vigência</p>
                 {isGaacta && <p><strong>GAACTA.</strong> Gratificação por Atuação de Alta Complexidade, Técnica e Administrativa para ocupantes de cargos em comissão nas condições da norma aplicável. {rule
                     ? <>Na competência selecionada, o percentual é de <strong>{formatGaactaPercentage(rule.percentage)} sobre a remuneração</strong>.</>
+                    : gaactaChoices.length > 0 ? 'O percentual depende de onde você ocupa o cargo em comissão.'
                     : 'Não há percentual de GAACTA cadastrado e vigente para este órgão na competência selecionada.'}</p>}
                 <p>Em <strong>Personalizar cálculo</strong>, você pode conferir as parcelas da base da simulação, como {labels.base.toLowerCase()}{labels.hasGratification && ', ' + labels.gratification}, cargo em comissão e adicional de qualificação.{isGaacta && ' A GAACTA também permite informar uma base manual.'}</p>
                 {!isGaacta && <p><strong>Licença Compensatória.</strong> A indenização é proporcional aos dias informados. A simulação usa <strong>base selecionada ÷ divisor mensal{licenseDivisor ? ` (${licenseDivisor})` : ''} × dias a indenizar</strong>. A base é composta pelas parcelas marcadas em <strong>Personalizar cálculo</strong>, com abono de permanência estimado se essa opção estiver marcada.</p>}
@@ -253,6 +258,13 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
                         disabled={isGaacta && !gaactaAvailable} onChange={event => setEnabled(event.target.checked)} />
                     <span>{isGaacta ? 'Incluir GAACTA' : localLicense ? 'Incluir licença de Bagé' : scCaps.historicalLicenseToggleLabel}</span>
                 </label>
+                {mode === 'gaacta' && gaactaChoices.length > 0 && <div>
+                    <p className={styles.label} aria-hidden="true">{courtConfig.gaactaRules?.choiceLabel}</p>
+                    <SegmentedChoice legend={courtConfig.gaactaRules?.choiceLabel ?? ''} value={gaactaChoice}
+                        options={gaactaChoices.map(choice => ({ value: choice.id, label: choice.label }))}
+                        onChange={value => updateMany({ gaactaLotacao: value })} />
+                    {choicePending && <p role="status" className={`mt-1 ${inputLabel}`}>Escolha uma opção para calcular a GAACTA.</p>}
+                </div>}
                 {mode === 'licenca' && localLicense && <div className="space-y-3">
                         <p className={inputLabel}>{localRule?.reference}</p>
                         <p className={inputLabel}>A indenização não sofre IR nem PSS nesta simulação. Seus dias, base e valor são independentes das demais verbas.</p>

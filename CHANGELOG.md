@@ -1,3 +1,20 @@
+## Simulador da Justiça Eleitoral em beta — 28/12/2026
+
+- **Alcance:** TSE e 27 TREs, com as normas do TSE. Em beta: falta conferir com contracheques reais.
+- **Diárias:** valor único para todo servidor, redução em cidade de até 200 mil habitantes, viagem ao exterior e adicional que completa o limite de R$ 1.153,37. As contas batem com pagamentos publicados pelo TSE em 2026.
+- **GAACTA:** o card pergunta onde a pessoa ocupa o cargo. São 15% nos TREs e de 15% a 22,5% no TSE, conforme o CJ.
+- **Outras verbas:** horas extras com divisor 200 e aviso de 60 horas por mês, GECC com tabela própria, adicional noturno pela Lei nº 8.112/1990 e substituição por 30, com avisos.
+- **Fora do cálculo:** reembolso por mandado e adicional por destino a mais. Entram como crédito avulso.
+- **Banco:** `20261230250000_electoral_courts_beta.sql` abre a ficha `tse` e registra as normas em `/admin/normas`. Ainda não aplicada em produção.
+- **Não muda:** cálculo dos outros órgãos e holerites salvos.
+- **Normas e pendências:** [levantamento](src/docs/justica-eleitoral/LEVANTAMENTO.md).
+- **Testes:** `tests/electoralCourtCalculator.test.ts`.
+
+## Levantamento das normas da Justiça Eleitoral — 28/12/2026
+
+- **Documento:** [normas e pendências do TSE e dos TREs](src/docs/justica-eleitoral/LEVANTAMENTO.md), etapa 1 da entrega 4b.
+- **Não muda:** cálculo, telas, banco e holerites salvos. A programação espera a aprovação do levantamento.
+
 ## Visual do card de Diárias no padrão dos demais — 28/12/2026
 
 - **Resultado:** "Como chegamos ao valor" e "Você recebe" dão lugar à linha "Total das diárias" e a "Ver detalhamento do cálculo", como nos demais cards. As normas ficam no detalhamento.

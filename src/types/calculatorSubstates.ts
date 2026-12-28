@@ -7,6 +7,8 @@ export interface GaactaCalculatorState {
   gaactaBaseCalculo: number;
   gaactaPercentual: number;
   gaactaRecesso: boolean;
+  /** Opção do card quando o órgão tem mais de um regime (ex.: TSE ou TRE). */
+  gaactaLotacao?: string;
   gaactaIncideVencimento: boolean;
   gaactaIncideGAJ: boolean;
   gaactaIncideFuncao: boolean;

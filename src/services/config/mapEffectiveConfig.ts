@@ -348,6 +348,7 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
                 ldoCap: {
                     allocateEmbarkationByDay: effective.dailies_rules.ldo_cap?.allocate_embarkation_by_day === true,
                     afterDiscountsByDay: effective.dailies_rules.ldo_cap?.after_discounts_by_day === true,
+                    ...(effective.dailies_rules.ldo_cap?.additional_up_to_limit === true ? { additionalUpToLimit: true } : {}),
                     enabled: Boolean(activeDailiesTariff || effective.dailies_rules.ldo_cap?.enabled),
                     perDiemLimit: activeDailiesTariff?.per_diem_limit ??
                         Number(effective.dailies_rules.ldo_cap?.per_diem_limit ?? 0),
@@ -368,7 +369,9 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
                     holidayCalendarReference: effective.dailies_rules.discount_rules?.holiday_calendar_reference,
                     holidayCalendarVersion: effective.dailies_rules.discount_rules?.holiday_calendar_version,
                 },
-                rateReductions: effective.dailies_rules.rate_reductions?.map(({ server_only, ...item }) => ({ ...item, serverOnly: server_only === true })),
+                rateReductions: effective.dailies_rules.rate_reductions?.map(({ server_only, embarkation_additional, ...item }) => ({
+                    ...item, serverOnly: server_only === true, ...(embarkation_additional ? { embarkationAdditional: embarkation_additional } : {}),
+                })),
                 normativeInfo: effective.dailies_rules.normative_info || activeDailiesTariff
                     ? {
                         cardNotice: effective.dailies_rules.normative_info?.card_notice,

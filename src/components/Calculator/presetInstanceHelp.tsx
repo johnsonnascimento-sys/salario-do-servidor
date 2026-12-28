@@ -298,7 +298,7 @@ export const buildPresetHelpContent = (
             <p className="mt-2">O serviço extraordinário é remunerado com acréscimo de 50% em relação à hora normal de trabalho, ou de 100% quando prestado em domingos, feriados e dias não úteis, apurado pelo divisor correspondente à jornada semanal (art. 73 da Lei nº 8.112/1990; {caps.overtime.helpNormReference}).</p>
             {courtConfig?.nightShift?.enabled && courtConfig.nightShift.applyToOvertime && (
               <>
-                <p className="mt-2">Para horas extras prestadas em horário noturno (22h às 5h), cada hora é computada como 52 minutos e 30 segundos (consideradas as frações) e o acréscimo noturno de 25% incide sobre o valor da hora extraordinária de 50% ou 100% (art. 75, caput e parágrafo único, da Lei nº 8.112/1990; {caps.overtime.nightOvertimeNormReference}).</p>
+                <p className="mt-2">Para horas extras prestadas em horário noturno (22h às 5h), cada hora é computada como 52 minutos e 30 segundos (consideradas as frações) e o acréscimo noturno de 25% incide sobre o valor da hora extraordinária de 50% ou 100% (art. 75, caput e parágrafo único, da Lei nº 8.112/1990{caps.overtime.nightOvertimeNormReference === 'art. 75 da Lei nº 8.112/1990' ? '' : `; ${caps.overtime.nightOvertimeNormReference}`}).</p>
                 {courtConfig.nightShift.blockForCommissioned && (
                   <p className="mt-2">Não é permitido o pagamento de adicional noturno a servidor que exerça cargo em comissão ou função comissionada, mantendo-se apenas as horas extras diurnas.</p>
                 )}

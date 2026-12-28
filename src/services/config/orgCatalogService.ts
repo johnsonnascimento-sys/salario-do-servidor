@@ -76,14 +76,14 @@ export const FALLBACK_PUBLIC_ORG_CATALOG: PublicOrgCatalogItem[] = [
   },
   {
     org_slug: 'tse',
-    org_name: 'Tribunal Superior Eleitoral e TREs',
+    org_name: 'Justiça Eleitoral (TSE e TREs)',
     short_name: 'TSE / TREs',
     power_name: 'PJU',
     sphere: 'federal',
     branch: 'pju',
-    status: 'coming_soon',
-    description: 'Justiça Eleitoral — em preparação no catálogo federal',
-    display_order: 140,
+    status: 'beta',
+    description: 'Simulador para servidores do TSE e dos 27 TREs, com as normas do TSE. Em beta: falta conferir com contracheques reais.',
+    display_order: 40,
   },
   {
     org_slug: 'tjdft',

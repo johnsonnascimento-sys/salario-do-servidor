@@ -20,12 +20,14 @@ interface SubstitutionCardProps {
     calculationReady?: boolean;
     calculationPending?: boolean;
     competenciaReferencia: string;
+    /** Aviso do órgão sobre a própria regra de substituição. */
+    notice?: string;
     styles: any;
 }
 
 export const SubstitutionCard: React.FC<SubstitutionCardProps> = ({
     entry, updateEntry, functionKeys, eligibleFunctionKeys = [], functionDetails = [],
-    gratEspecificaTipo, calculationReady = true, calculationPending = false, competenciaReferencia, styles
+    gratEspecificaTipo, calculationReady = true, calculationPending = false, competenciaReferencia, notice, styles
 }) => {
     const fieldId = React.useId();
     const irRegime = entry.excluirIR ? 'excluir' : entry.isEA ? 'rra' : 'mensal';
@@ -150,6 +152,7 @@ export const SubstitutionCard: React.FC<SubstitutionCardProps> = ({
                             : !canAdd ? 'Todas as funções elegíveis já foram adicionadas.'
                             : selectedFunctions.length === 0 ? 'Adicione uma função para informar a quantidade de dias ou as datas.' : 'Você pode adicionar outra função, se necessário.'}
                     </p>
+                    {notice && <p className="text-body-xs text-neutral-500 dark:text-neutral-400">{notice}</p>}
                     {hasManualGross && <p className="text-body-xs text-warning-700 dark:text-warning-300">
                         O valor bruto documentado substitui o cálculo por dias. Os subtotais por função são apenas referência. Para usar o cálculo por dias, limpe o valor documentado em Ajustar tributação.
                     </p>}

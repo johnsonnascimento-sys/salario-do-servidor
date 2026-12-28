@@ -246,6 +246,7 @@ export function mapStateToAgencyParams(
         gaactaValor: state.gaactaValor || 0,
         gaactaPercentual: state.gaactaPercentual || 0,
         gaactaRecesso: Boolean(state.gaactaRecesso),
+        gaactaLotacao: state.gaactaLotacao,
         gaactaIncideVencimento: state.gaactaIncideVencimento !== false,
         gaactaIncideGAJ: state.gaactaIncideGAJ !== false,
         gaactaIncideFuncao: state.gaactaIncideFuncao !== false,

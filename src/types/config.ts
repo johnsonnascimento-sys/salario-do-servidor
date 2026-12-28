@@ -62,6 +62,9 @@ export interface DailiesRateReduction {
   label: string;
   /** Fração da diária que permanece (0,8 = 80%). */
   factor: number;
+  /** Tabela própria do destino. Quando existe, substitui a tabela do órgão e `factor` serve só para o texto. */
+  rates?: Record<string, number>;
+  embarkationAdditional?: { completo: number; metade: number };
   reference?: string;
   /** Não vale para magistrado. */
   serverOnly?: boolean;
@@ -102,6 +105,8 @@ export interface DailiesConfig {
     allocateEmbarkationByDay?: boolean;
     /** Confere o limite em cada dia, depois dos descontos; a meia diária usa metade do limite. */
     afterDiscountsByDay?: boolean;
+    /** O limite vale para uma diária cheia mais o adicional. O adicional pago é o que falta para chegar ao limite, em qualquer viagem. */
+    additionalUpToLimit?: boolean;
   };
   discountRules?: {
     mandatoryBenefitDiscounts?: boolean;

@@ -48,3 +48,16 @@ A seleção afeta a base do crédito simulado, que segue as incidências do pró
 4. **13º e férias:** entra no 13º e fica fora do terço (art. 5º). No 13º, a parte da GAACTA fica sem IR e previdência.
 5. **Horas extras:** acúmulo permitido no TST e no CSJT ([Resolução Administrativa nº 2.940/2026](https://juslaboris.tst.jus.br/handle/20.500.12178/267270)). A norma dos TRTs não trata do assunto. O card avisa.
 6. **Textos:** vêm de `org_capabilities.specialCompensation` (`gaactaNotes`, `gaactaVacationNote`, `gaactaThirteenthNotes`) e de `overtime.gaactaCumulationNote`. Sem eles, valem os textos por perfil de `src/utils/gaactaTexts.ts`.
+
+## Justiça Eleitoral
+
+Base: [Resolução TSE nº 23.773/2026](https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=TSE&anoDiario=2026&numDiario=143), alterada pela [nº 23.785/2026](https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=TSE&anoDiario=2026&numDiario=230).
+
+1. **Onde a pessoa trabalha.** O card pergunta "TRE", "TSE" ou, para CJ-3, "TSE, Assessor-Chefe de Gabinete" (`gaacta_rules.choices`, campo `gaactaLotacao`). Sem resposta, a verba fica em R$ 0,00.
+2. **TREs:** 15% para CJ-1 a CJ-4, desde 01/08/2026.
+3. **TSE:** 15% no CJ-1, 17% no CJ-2, 20% no CJ-3 e 22,5% no CJ-4 e no CJ-3 de Assessor-Chefe, desde 24/08/2026 (`versions[].percentages`).
+4. **Agosto de 2026 no TSE:** o motor usa 15% no mês inteiro e avisa que os percentuais mudaram no dia 24.
+5. **13º e férias:** entra no 13º, sem IR e previdência, e fica fora do terço (arts. 4º e 5º).
+6. **Não vale** para carreira jurídica cedida à Justiça Eleitoral (art. 2º, parágrafo único) nem na licença para capacitação (art. 5º).
+
+Órgão sem `choices` continua com percentual único e sem pergunta.

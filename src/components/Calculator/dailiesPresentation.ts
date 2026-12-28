@@ -59,16 +59,23 @@ export const getDailiesPresentation = (state: CalculatorState, config?: CourtCon
     dailiesConfig: embarkationConfig,
     embarkationType: params.diariasEmbarque,
     trechosTransporte: params.diariasTrechosTransporte,
+    reducoes: params.diariasReducoes,
   });
-  const full = resolveDailiesEmbarkationAdditional({ dailiesConfig: embarkationConfig, embarkationType: 'completo' });
-  const half = resolveDailiesEmbarkationAdditional({ dailiesConfig: embarkationConfig, embarkationType: 'metade' });
+  const full = resolveDailiesEmbarkationAdditional({ dailiesConfig: embarkationConfig, embarkationType: 'completo', reducoes: params.diariasReducoes });
+  const half = resolveDailiesEmbarkationAdditional({ dailiesConfig: embarkationConfig, embarkationType: 'metade', reducoes: params.diariasReducoes });
   const assisted = !isMagistrate && state.diariasAssessoramentoMagistrado
     ? resolveAssistedAuthorityDailyRate(
         rateConfig,
         params.diariasAutoridadeAssistida!,
-        Boolean(state.diariasAcompanhamentoIntegral)
+        Boolean(state.diariasAcompanhamentoIntegral),
+        params.diariasReducoes
       )
     : null;
+
+  // Quando o adicional só completa o limite da LDO, a tela mostra o valor que entra na conta.
+  const ldoCap = config?.dailies?.ldoCap;
+  const capped = !abroad && ldoCap?.enabled && ldoCap.additionalUpToLimit && ldoCap.perDiemLimit > 0;
+  const paidAdditional = (value: number) => capped ? Math.min(value, Math.max(0, ldoCap.perDiemLimit - dailyRate)) : value;
 
   const ownVehicle = calculateOwnVehicleIndemnity(state.diariasVeiculoProprioKm ?? 0, config?.dailies?.ownVehicle);
 
@@ -77,6 +84,7 @@ export const getDailiesPresentation = (state: CalculatorState, config?: CourtCon
     normProfile: dailiesCap.normProfile,
     embarkationMode: dailiesCap.embarkationMode,
     authorityOptions: dailiesCap.assistedAuthorities,
+    teamRate: dailiesCap.teamRate !== false,
     isMagistrate,
     rules,
     period,
@@ -88,6 +96,7 @@ export const getDailiesPresentation = (state: CalculatorState, config?: CourtCon
     embarkationMoney: embarkationCurrency === 'USD' ? formatUsd : formatCurrency,
     dailyRate,
     additional,
+    paidAdditional,
     full,
     half,
     assisted,

@@ -25,3 +25,5 @@ A personalização da base oferece a [seleção individual de GAACTA e das duas 
 **Jornadas do card:** vêm de `adicional_noturno.weekly_hours_presets`. Sem essa lista, valem as da hora extra (`org_capabilities.overtime.weeklyHoursPresets`). A JMU usa lista própria porque oferece 40h (divisor 200) só no adicional noturno.
 
 **Justiça do Trabalho:** [Resolução CSJT nº 211/2017](https://juslaboris.tst.jus.br/handle/20.500.12178/121170), art. 4º: mesma base e mesmo divisor das horas extras. Nenhuma norma encontrada veda o adicional a FC e CJ. Por isso o cálculo não bloqueia (`block_for_commissioned: false`). Falta confirmar com contracheque.
+
+**Justiça Eleitoral:** nenhuma norma própria encontrada. O cálculo segue a Lei nº 8.112/1990, art. 75, com divisor 200 e sem bloqueio para FC e CJ, e o card avisa (`org_capabilities.nightShiftHelp.notice`). O TRE-RO usa a mesma conta (Resolução nº 44/2026, art. 12).
