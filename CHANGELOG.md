@@ -6,7 +6,7 @@
 - **Horas extras e recesso** (Portaria GPR nº 3.010/2022, art. 8º; Portaria Conjunta nº 75/2026, art. 14): divisor 200 e opção de 175 no recesso para quem não tem função.
 - **Indenização de transporte** (Resolução nº 5/1992, art. 3º; Portarias Conjuntas nº 41 e 84/2025): valor mensal menos 1/30 por dia não trabalhado, de 05/2025 a 12/2026.
 - **Outras verbas:** GECC com tabela em reais (Portaria GPR nº 2.313/2018), insalubridade e periculosidade (Portaria GPR nº 1.783/2014), substituição por 30 e adicional noturno, com avisos.
-- **Banco:** `20261230290000_tjdft_beta.sql` abre a ficha `tjdft` e registra 11 normas em `/admin/normas`. Ainda não aplicada em produção.
+- **Banco:** `20261230290000_tjdft_beta.sql` abre a ficha `tjdft` e registra 11 normas em `/admin/normas`. Aplicada em produção em 28/12/2026 e conferida no site, no computador e no celular.
 - **Não muda:** cálculo dos outros órgãos e holerites salvos.
 - **Normas e pendências:** [levantamento](src/docs/tjdft/LEVANTAMENTO.md).
 - **Testes:** `tests/tjdftCalculator.test.ts`.
