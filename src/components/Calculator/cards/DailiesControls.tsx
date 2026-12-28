@@ -1,17 +1,32 @@
 import React from 'react';
+import { ChevronDown } from 'lucide-react';
 
 export const hintClass = 'text-body-xs text-neutral-500 dark:text-neutral-400';
-export const linkClass = 'inline-flex min-h-11 items-center text-body-xs font-semibold text-brand-blue underline underline-offset-2 focus-visible:outline focus-visible:outline-2 dark:text-brand-sky';
+export const linkClass = 'inline-flex min-h-11 items-center text-body-xs font-semibold text-secondary-800 hover:underline focus-visible:outline focus-visible:outline-2 dark:text-secondary-300';
 export const nonNegative = (value: string) => Math.max(0, Number(value) || 0);
 export const formatPercent = (value: number) => `${(value * 100).toLocaleString('pt-BR')}%`;
+
+const titleClass = 'text-body font-semibold';
+const optionColumns: Record<number, string> = { 2: 'grid-cols-2', 4: 'grid-cols-2 sm:grid-cols-4' };
 
 export const DailiesSection: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => {
     const id = React.useId();
     return <section aria-labelledby={id} className="space-y-3 border-b border-neutral-200 pb-5 dark:border-neutral-700">
-        <h4 id={id} className="text-body-lg font-bold">{title}</h4>
+        <h4 id={id} className={titleClass}>{title}</h4>
         {children}
     </section>;
 };
+
+/** Seção recolhida, com o resumo à direita, como em "Ajustar tributação". */
+export const DailiesDisclosure: React.FC<{ title: string; summary: string; children: React.ReactNode }> = ({ title, summary, children }) =>
+    <details className="group border-b border-neutral-200 pb-3 dark:border-neutral-700">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 rounded py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary-700 [&::-webkit-details-marker]:hidden">
+            <h4 className={titleClass}>{title}</h4>
+            <span className="ml-auto text-right text-body-xs text-neutral-500 dark:text-neutral-400">{summary}</span>
+            <ChevronDown className="h-4 w-4 shrink-0 text-neutral-400 group-open:rotate-180" aria-hidden="true" />
+        </summary>
+        <div className="space-y-4 pt-2">{children}</div>
+    </details>;
 
 export function SegmentedChoice<T extends string>({ legend, value, options, onChange }: {
     legend: string; value: T | null; options: ReadonlyArray<{ value: T; label: string }>; onChange: (value: T) => void;
@@ -19,10 +34,12 @@ export function SegmentedChoice<T extends string>({ legend, value, options, onCh
     const name = React.useId();
     return <fieldset className="min-w-0">
         <legend className="sr-only">{legend}</legend>
-        <div className={`flex divide-neutral-300 overflow-hidden rounded-xl border border-neutral-300 dark:divide-neutral-600 dark:border-neutral-600 ${options.length > 2 ? 'flex-col divide-y sm:flex-row sm:divide-x sm:divide-y-0' : 'divide-x'}`}>
-            {options.map(option => <label key={option.value} className="relative flex min-w-0 flex-1 cursor-pointer">
-                <input type="radio" name={name} className="peer sr-only" checked={value === option.value} onChange={() => { if (value !== option.value) onChange(option.value); }} />
-                <span className="flex min-h-11 w-full items-center justify-center px-3 py-2 text-center text-body peer-checked:bg-brand-ink peer-checked:font-semibold peer-checked:text-white peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-4 peer-focus-visible:outline-brand-sky dark:peer-checked:bg-neutral-200 dark:peer-checked:text-neutral-900">{option.label}</span>
+        <div className={`grid gap-2 ${optionColumns[options.length] ?? 'sm:grid-cols-3'}`}>
+            {options.map(option => <label key={option.value}
+                className="flex min-h-11 min-w-0 cursor-pointer items-center gap-2 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-body-xs text-neutral-700 has-[:checked]:border-secondary-600 has-[:checked]:bg-secondary-50 has-[:checked]:font-semibold dark:border-neutral-600 dark:bg-neutral-900 dark:text-neutral-200 dark:has-[:checked]:bg-secondary-950">
+                <input type="radio" name={name} className="h-4 w-4 shrink-0 accent-secondary-800 dark:accent-secondary-400" checked={value === option.value}
+                    onChange={() => { if (value !== option.value) onChange(option.value); }} />
+                {option.label}
             </label>)}
         </div>
     </fieldset>;

@@ -1,3 +1,10 @@
+## Visual do card de Diárias no padrão dos demais — 28/12/2026
+
+- **Resultado:** "Como chegamos ao valor" e "Você recebe" dão lugar à linha "Total das diárias" e a "Ver detalhamento do cálculo", como nos demais cards. As normas ficam no detalhamento.
+- **Tipografia:** títulos, opções e links usam os mesmos tamanhos, pesos e cores dos demais cards.
+- **Auxílios:** o desconto vira a seção recolhida "Desconto dos auxílios".
+- **Não muda:** cálculo, dados e holerites salvos.
+
 ## Card de Diárias em uma tela — 28/12/2026
 
 - **Tela única:** o card de Diárias deixa de ter "Personalizar cálculo". Viagem, adicional, benefícios fornecidos, situações especiais e a conta aparecem na mesma tela, na viagem nacional e na internacional, sem pergunta repetida.

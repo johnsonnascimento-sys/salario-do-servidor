@@ -49,7 +49,7 @@ export const DailiesTransportSection: React.FC<Props> = ({ title, state, info, d
     const askDirection = directionMatters && !info.abroad && state.diariasEmbarque === 'metade' && !state.diariasEmbarqueSentido;
 
     return <DailiesSection title={title}>
-        {!info.embarkationCurrency ? <p className={hintClass}>{embarkationNotice ?? 'Não entra no cálculo da viagem internacional. Veja o motivo em Regras e fonte.'}</p> : <>
+        {!info.embarkationCurrency ? <p className={hintClass}>{embarkationNotice ?? 'Não entra no cálculo da viagem internacional. Veja o motivo em Ver detalhamento do cálculo.'}</p> : <>
             <SegmentedChoice legend={info.label} value={route} options={options} onChange={chooseRoute} />
             <p className={hintClass}>{info.additional > 0 ? `Valor: ${info.embarkationMoney(info.additional)}.` : `Ida e volta: ${info.embarkationMoney(info.full)}.`}{selector ? '' : ' Não é pago no trecho feito em veículo oficial.'}</p>
             {!selector && <>
