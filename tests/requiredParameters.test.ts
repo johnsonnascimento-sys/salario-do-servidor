@@ -113,6 +113,18 @@ test('auxílio-moradia usa os dias úteis cadastrados e avisa sem eles', () => {
     assert.equal(run(undefined).status, 'pending');
 });
 
+test('graduação do AQ só paga ao cargo cadastrado, inclusive em simulação salva', async () => {
+    const config = structuredClone(complete) as any;
+    config.bases.salario.analista = { A1: 5000 };
+    config.adjustment_schedule = [{ period: 0, percentage: 0 }, { period: 1, percentage: 0 }];
+    config.aqRules = { percentOptions: { training: [], titles: [{ value: 0.05, label: 'Graduação (5%)', careers: ['tecnico'] }, { value: 0.1, label: 'Mestrado (10%)' }] } };
+    const title = async (cargo: string, aqTituloPerc: number) =>
+        (await total(config, { cargo, aqTituloPerc, periodo: 0, anoRef: 2025 })).breakdown.aqTitulo;
+    assert.deepEqual([await title('tecnico', 0.05), await title('tecnico', 5)], [250, 250]);
+    assert.deepEqual([await title('analista', 0.05), await title('analista', 5)], [0, 0]);
+    assert.equal(await title('analista', 0.1), 500);
+});
+
 test('capacidades e textos não presumem números', () => {
     const caps = resolveOrgCapabilities({} as CourtConfig);
     assert.deepEqual([caps.aq.titleOptions, caps.aq.trainingOptions, caps.overtime.weeklyHoursPresets], [[], [], []]);

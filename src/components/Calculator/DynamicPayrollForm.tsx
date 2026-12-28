@@ -214,7 +214,7 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
         irOptions,
         irConfig: courtConfig,
         salaryTable: currentTables.salario || {},
-        aqNormativeProfile: orgCaps.aq.normativeProfile,
+        aqTitleOptions: orgCaps.aq.titleOptions,
         specificGratNormativeProfile: orgCaps.specificGratification.normativeProfile,
         preserveRestoredGlobals
     });

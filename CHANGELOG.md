@@ -1,3 +1,11 @@
+## AQ de graduação só para Técnico no Judiciário — 28/12/2026
+
+- **Correção:** até 12/2025, a opção de graduação (5%) deixa de aparecer para Analista e Auxiliar Judiciário, e o motor não paga a parcela nesses cargos. A lei só a prevê para Técnico (Lei nº 11.416/2006, art. 15, VI, incluído pela Lei nº 13.317/2016).
+- **Banco:** a migration `20261230150000_aq_graduation_technicians.sql` grava o limite em cada opção (`careers`) e completa a fonte. No MPU, o mesmo limite saiu do código e foi para o cadastro. Aplicar antes da publicação do código.
+- **Ajuda do card:** explica que a parcela do Técnico é paga como VPNI desde 22/12/2023 (Lei nº 14.687/2023).
+- **Não muda:** os demais percentuais, conferidos com a lei, os valores do MPU e as linhas dos holerites salvos. Uma simulação salva de Analista ou Auxiliar com 5%, se recalculada, perde a parcela.
+- **Testes:** `tests/requiredParameters.test.ts`, `tests/fixedRulesMigration.test.ts`.
+
 ## Jornadas do adicional noturno da JMU no banco — 28/12/2026
 
 - **Opção de 40h:** a jornada de 40h semanais (divisor 200) do adicional noturno saiu do código e foi para `org_config.adicional_noturno.weekly_hours_presets` da JMU, pela migration `20261230140000_jmu_night_shift_presets.sql`. Aplicar antes da publicação do código.

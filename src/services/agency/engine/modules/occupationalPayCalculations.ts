@@ -116,7 +116,7 @@ export function buildOccupationalComposicaoBase(
     const funcaoValor = params.funcaoValor ?? (params.commissionProfile ? 0 : periodData?.funcoes[params.funcao] ?? 0);
     const valorVR = params.commissionProfile ? 0 : periodData?.valorVR ?? 0;
     const aqVR = isVrAqPeriod(periodo, config);
-    const aqTituloAllowed = isAqTitleAllowedForCareer(caps.aq.normativeProfile, cargo, params.aqTituloPerc);
+    const aqTituloAllowed = isAqTitleAllowedForCareer(caps.aq.titleOptions, cargo, params.aqTituloPerc);
     const aqTituloVal = aqVR
         ? valorVR * (params.aqTituloVR ?? 0)
         : (aqTituloAllowed ? baseVencimento * normalizeAQPercent(params.aqTituloPerc ?? 0) : 0);

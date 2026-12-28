@@ -33,10 +33,10 @@ VALUES (
     "treinamento_coef": 0.01,
     "treinamento_max": 0.03,
     "percent_options": {
-      "source": "Lei nº 11.416/2006, arts. 14 e 15",
+      "source": "Lei nº 11.416/2006, art. 15, na redação vigente até 12/2025 (inciso VI incluído pela Lei nº 13.317/2016; pago ao Técnico como VPNI desde a Lei nº 14.687/2023)",
       "titles": [
         {"value": 0, "label": "Nenhum"},
-        {"value": 0.05, "label": "Graduação (5%)"},
+        {"value": 0.05, "label": "Graduação (5%)", "careers": ["tecnico"]},
         {"value": 0.075, "label": "Especialização (7,5%)"},
         {"value": 0.1, "label": "Mestrado (10%)"},
         {"value": 0.125, "label": "Doutorado (12,5%)"}

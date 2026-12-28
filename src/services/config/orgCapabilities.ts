@@ -72,12 +72,14 @@ export const isVrAqPeriod = (periodo: number, config?: CourtConfig | null): bool
 
 // Portaria PGR/MPU nº 52/2024, art. 6º. Saved simulations may store 5% as 5 or 0.05.
 export const isAqTitleAllowedForCareer = (
-  profile: ResolvedOrgCapabilities['aq']['normativeProfile'] | undefined,
+  titleOptions: ResolvedOrgCapabilities['aq']['titleOptions'] | undefined,
   cargo: string,
   value?: number,
 ): boolean => {
   const percent = Number(value);
-  return profile !== 'mpu' || (percent !== 0.05 && percent !== 5) || cargo === 'tecnico';
+  // Simulações antigas guardam o percentual inteiro (5) em vez da fração (0,05).
+  const option = titleOptions?.find((item) => item.value > 0 && (item.value === percent || item.value * 100 === percent));
+  return !option?.careers?.length || option.careers.includes(cargo);
 };
 
 // Portaria PGR/MPU nº 90/2019: Gratificação de Perícia é privativa de Analista do MPU.

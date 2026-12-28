@@ -80,10 +80,28 @@ test('valores de reserva: AQ em percentual e jornadas entram uma vez, sem trocar
         await db.exec(reserve);
         assert.deepEqual(await all(), [power, orgs]);
 
+        // Graduação só para Técnico, no PJU e no MPU.
+        const graduation = read('supabase/migrations/20261230150000_aq_graduation_technicians.sql');
+        const mpuTitles = [{ value: 0, label: 'Nenhum' }, { value: 0.05, label: 'Graduação (5%)' }, { value: 0.1, label: 'Mestrado (10%)' }];
+        await db.query("INSERT INTO org_config VALUES ('mpu', $1)", [{ org_capabilities: { aq: { mode: 'percentage', titleOptions: mpuTitles } } }]);
+        await db.exec(graduation);
+        const [limited, limitedOrgs] = await all();
+        assert.deepEqual(limited.map((row: any) => [row.f, row.t]), [['2026-12-28', '2026-12-28'], ['2026-12-29', '2026-12-29'], ['2026-12-30', null]]);
+        const current = limited[2].value.percent_options;
+        assert.deepEqual(current.titles, titles.map((item: any) => item.value === 0.05 ? { ...item, careers: ['tecnico'] } : item));
+        assert.deepEqual(current.training, training);
+        assert.match(current.source, /13\.317\/2016/);
+        assert.deepEqual(limitedOrgs.find((row: any) => row.org_slug === 'mpu').c.org_capabilities.aq,
+            { mode: 'percentage', titleOptions: [mpuTitles[0], { ...mpuTitles[1], careers: ['tecnico'] }, mpuTitles[2]] });
+        assert.deepEqual(limitedOrgs.filter((row: any) => row.org_slug !== 'mpu'), orgs);
+        await db.exec(graduation);
+        assert.deepEqual(await all(), [limited, limitedOrgs]);
+
         await db.exec('DELETE FROM power_config');
+        await db.exec(graduation);
         await db.exec(read('supabase/seeds/002_update_pju_aq_rules.sql'));
         const seeded = (await db.query<any>('SELECT config_value AS value FROM power_config WHERE valid_to IS NULL')).rows[0];
-        assert.deepEqual(seeded.value.percent_options, power[1].value.percent_options, 'semente e migration iguais');
+        assert.deepEqual(seeded.value.percent_options, current, 'semente e migration iguais');
     } finally {
         await db.close();
     }

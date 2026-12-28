@@ -7,7 +7,7 @@ import { usePayrollFormNormalization } from '../src/components/Calculator/hooks/
 import { INITIAL_STATE, type CalculatorState, type CourtConfig } from '../src/types';
 
 const config = { powerName: 'MPU', aqRules: { percentOptions: {
-    titles: [{ value: 0, label: 'Nenhum' }, { value: 0.05, label: 'Graduação (5%)' }, { value: 0.075, label: 'Especialização (7,5%)' },
+    titles: [{ value: 0, label: 'Nenhum' }, { value: 0.05, label: 'Graduação (5%)', careers: ['tecnico'] }, { value: 0.075, label: 'Especialização (7,5%)' },
       { value: 0.1, label: 'Mestrado (10%)' }, { value: 0.125, label: 'Doutorado (12,5%)' }],
     training: [{ value: 0, label: 'Nenhum' }, { value: 0.025, label: '120h (2,5%)' }, { value: 0.05, label: '240h (5%)' }],
   } } } as unknown as CourtConfig;
@@ -25,7 +25,7 @@ function Harness({ cargo }: { cargo: string }) {
     }, []);
     const { handleCargoChange } = usePayrollFormNormalization({
         state, update, cargoOptions: options, padroes, salaryTable, functionKeys: empty,
-        noFunctionCode: '0', pssOptions: empty, irOptions: empty, aqNormativeProfile: 'mpu',
+        noFunctionCode: '0', pssOptions: empty, irOptions: empty, aqTitleOptions: config.aqRules!.percentOptions!.titles,
     });
     return <>
         <SimplePresetFields presetId="aq" state={state} update={update} styles={{}} isNovoAQ={false} courtConfig={config} />
