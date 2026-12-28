@@ -100,8 +100,7 @@ export async function calculateSubstitution(params: IAgencyCalculationParams): P
     const noFunction = isNoFunction(params.funcao, config);
     const getBaseAbatimento = ({ funcoes, salario }: PeriodTables, deductGratification: boolean) => {
         const gratification = deductGratification
-            ? substitutionReferenceGratification(params, salario[params.cargo]?.[params.padrao] || 0,
-                specificGratificationRate)
+            ? substitutionReferenceGratification(params, salario[params.cargo]?.[params.padrao] || 0)
             : 0;
         const functionValue = noFunction ? 0 : roundCurrency(funcoes[params.funcao] || 0);
         return roundCurrency(functionValue + gratification);

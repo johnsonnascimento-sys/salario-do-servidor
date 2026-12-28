@@ -17,7 +17,7 @@ import { calculatePss } from '../../../../core/calculations/taxUtils';
 import { IAgencyCalculationParams } from '../types';
 import { getDataForPeriod, calculateTrainingAq, normalizeAQPercent, resolveSecondaryGratificationForParams,
     specificGratificationFromBase, substitutionReferenceGratification, type BaseComponents } from './baseCalculations';
-import { getPayrollRules, isNoFunction } from './configRules';
+import { isNoFunction } from './configRules';
 import { resolveCommissionPay } from './commissionCalculations';
 import { resolveCommissionAlternativePay } from './commissionContext';
 import { convertToNightHours, isNightShiftBlockedByCommission } from './nightShiftCalculations';
@@ -89,7 +89,6 @@ const distributeDetailCents = (
  */
 export async function calculateOvertime(params: IAgencyCalculationParams, base?: BaseComponents): Promise<OvertimeResult> {
     const config = requireAgencyConfig(params);
-    const payrollRules = getPayrollRules(config);
     const { salario, funcoes, valorVR } = await getDataForPeriod(params.periodo, config);
     const commission = resolveCommissionPay(params, { funcoes });
     const baseVencimento = commission.allowCareer ? (salario[params.cargo]?.[params.padrao] || 0) : 0;
@@ -119,7 +118,7 @@ export async function calculateOvertime(params: IAgencyCalculationParams, base?:
     const eligibleFunctionsFor = (deductGratification: boolean) => {
         const baseAbatimentoSubstituicao = commission.funcaoValor +
             (deductGratification
-                ? substitutionReferenceGratification(params, baseVencimento, payrollRules.specificGratificationRate)
+                ? substitutionReferenceGratification(params, baseVencimento)
                 : 0);
         return Object.keys(funcoes).filter(key =>
             !isNoFunction(key, config) && functionPay(key) > baseAbatimentoSubstituicao
