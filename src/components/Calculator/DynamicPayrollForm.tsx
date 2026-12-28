@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { getSpecificGratificationRate } from '../../utils/gratificationSelection';
+import { getSpecificGratificationRate, isGratificationOutsideBases } from '../../utils/gratificationSelection';
 import { resolveRemunerationModel } from '../../services/agency/engine/remunerationModel';
 import { resolveSecondaryGratificationForParams } from '../../services/agency/engine/modules/baseCalculations';
 import { mapStateToAgencyParams } from '../../services/agency/adapters/stateToParams';
@@ -158,7 +158,8 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
         geccEnabled,
         dangerPayEnabled: !state.commissionProfile && isDangerPayEnabled(courtConfig),
         hardshipPayEnabled: isHardshipPayEnabled(courtConfig),
-        nightShiftEnabled: Boolean(courtConfig.nightShift?.enabled)
+        nightShiftEnabled: Boolean(courtConfig.nightShift?.enabled),
+        gratificationOutsideBases: isGratificationOutsideBases(state.gratEspecificaTipo, courtConfig),
     });
 
     const currentInputs = inputState ?? state;

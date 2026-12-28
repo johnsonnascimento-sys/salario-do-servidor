@@ -13,6 +13,7 @@ import {
     getSpecificGratificationRate,
     getSpecificGratificationShortLabel,
     isActiveSpecificGratification,
+    isGratificationOutsideBases,
 } from '../../../utils/gratificationSelection';
 
 interface GratificationCardProps {
@@ -137,6 +138,7 @@ export const GratificationCard: React.FC<GratificationCardProps> = ({ state: sav
     ];
     const isGratAtiva = isActiveSpecificGratification(state.gratEspecificaTipo);
     const hasActiveFunction = funcaoValorBruta > 0 || (Boolean(state.funcao) && state.funcao !== noFunctionCode && state.funcao !== '0');
+    const outsideBases = isGratificationOutsideBases(state.gratEspecificaTipo, courtConfig);
     const pssDefault = isGratAtiva
         ? courtConfig?.payrollRules?.specificGratificationPssDefaults?.[(state.gratEspecificaTipo === 'gas_pesquisa' ? 'gas' : state.gratEspecificaTipo) as ActiveSpecificGratificationType]
         : undefined;
@@ -375,15 +377,16 @@ export const GratificationCard: React.FC<GratificationCardProps> = ({ state: sav
                             type="checkbox"
                             className={styles.checkbox}
                             checked={state.incidirPSSGrat}
+                            disabled={outsideBases && !state.incidirPSSGrat}
                             onChange={e => update('incidirPSSGrat', e.target.checked)}
                         />
                         <span className="text-body-xs text-neutral-700 dark:text-neutral-300">
                             Incluir a gratificação no cálculo da contribuição previdenciária (PSS)
                         </span>
                     </label>
-                    <p className="text-body-xs text-neutral-600 dark:text-neutral-300">Confira se essa inclusão se aplica ao seu caso.</p>
+                    {!outsideBases && <p className="text-body-xs text-neutral-600 dark:text-neutral-300">Confira se essa inclusão se aplica ao seu caso.</p>}
                     <p className="text-body-xs text-neutral-600 dark:text-neutral-300">{isMpuNorm
-                        ? 'No MPU, GAS, Gratificação de Perícia e Gratificação de Projeto ficam fora da base do PSS por padrão, ressalvada a opção de inclusão do art. 4º, § 2º, da Lei nº 10.887/2004.'
+                        ? 'No MPU, a GAS só entra na base do PSS por opção do servidor (Portaria PGR/MPU nº 61/2016, art. 25). A escolha vale também para o 13º. Perícia e Projeto não entram na base do PSS nem servem de base para outras vantagens (Portarias PGR/MPU nº 90/2019, art. 13, e nº 346/2025, art. 17). Por isso começam desmarcadas no 13º e nas férias.'
                         : <>A GAE compõe a base do PSS. A GAS fica fora dessa base por padrão, ressalvados a opção de inclusão e o enquadramento previdenciário aplicável. Consulte <a className="underline" href="https://scon.stj.jus.br/SCON/GetInteiroTeorDoAcordao?dt_publicacao=24%2F09%2F2020&num_registro=201903436453" target="_blank" rel="noopener noreferrer">STJ</a> e <a className="underline" href="https://www.cjf.jus.br/cjf/noticias/2020/11-novembro/gratificacao-de-atividade-de-seguranca-nao-incorpora-aos-proventos-de-aposentadoria-do-servidor-publico" target="_blank" rel="noopener noreferrer">TNU, Tema 257</a>.</>}</p>
                     {typeof pssDefault !== 'boolean' && (
                         <p role="status" className="text-body-xs text-amber-700 dark:text-amber-300">

@@ -1,5 +1,6 @@
 import { INITIAL_STATE, type CalculatorState, type CourtConfig } from '../types';
 import { isDangerPayEnabled, isHardshipPayEnabled } from '../services/agency/engine/modules/occupationalPayCalculations';
+import { getGasPesquisaRate } from './gratificationSelection';
 import { isDailiesEnabled, normalizeAssistedAuthority, resolveOrgCapabilities } from '../services/config/orgCapabilities';
 
 export interface OrgSwitchSanitizeResult {
@@ -168,6 +169,13 @@ export function sanitizeStateForOrgSwitch(
   if (!nextConfig.creditIncidenceRules?.vacation && Object.keys(state.feriasIncidencias ?? {}).length > 0) {
     nextState.feriasIncidencias = {};
     adjustments.push('Alterações de IR nas férias removidas (não disponíveis neste perfil).');
+  }
+
+  const { gratEspecificaTipo } = state;
+  if (['pericia', 'projeto', 'gas_pesquisa'].includes(gratEspecificaTipo) &&
+    (gratEspecificaTipo === 'gas_pesquisa' ? !getGasPesquisaRate(nextConfig) : !nextCaps.specificGratification.options.some(option => option === gratEspecificaTipo))) {
+    Object.assign(nextState, { gratEspecificaTipo: '0', gratEspecificaValor: 0, decimoIncideGrat: true, feriasIncideGrat: true });
+    adjustments.push('Gratificação específica removida (não existe neste órgão).');
   }
 
   const allowGaacta = nextCaps.specialCompensation.gaactaAvailable || Boolean(nextConfig.gaactaRules?.enabled);

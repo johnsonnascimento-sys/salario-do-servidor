@@ -118,3 +118,25 @@ test('GratificationCard MPU: oculta Perícia para Técnico e exibe para Analista
     assert.match(text(tree!.root), /Gratificação de Perícia/);
     act(() => tree!.unmount());
 });
+
+test('GratificationCard MPU: Perícia e Projeto bloqueiam a opção de previdência; a GAS mantém', () => {
+    const config: CourtConfig = {
+        ...mockConfig,
+        powerName: 'MPU',
+        capabilities: { specificGratification: { options: ['gas', 'pericia', 'projeto'], normativeProfile: 'mpu' } },
+        creditIncidenceRules: { gratificationsOutsideBases: ['pericia', 'projeto'] },
+    };
+    const locked = (patch: Partial<CalculatorState>) => {
+        let tree: ReturnType<typeof create>;
+        act(() => { tree = create(<GratificationCard state={{ ...INITIAL_STATE, ...patch }} update={() => {}} styles={styles} courtConfig={config} />); });
+        const open = tree!.root.findAllByType('button').find(button => text(button).includes('Personalizar cálculo'))!;
+        act(() => open.props.onClick());
+        const option = tree!.root.findAllByType('label').find(label => text(label).includes('contribuição previdenciária (PSS)'))!;
+        const { disabled } = option.findByType('input').props;
+        act(() => tree!.unmount());
+        return disabled;
+    };
+    assert.equal(locked({ gratEspecificaTipo: 'projeto', incidirPSSGrat: false }), true);
+    assert.equal(locked({ gratEspecificaTipo: 'projeto', incidirPSSGrat: true }), false, 'simulação antiga pode desmarcar');
+    assert.equal(locked({ gratEspecificaTipo: 'gas', incidirPSSGrat: false }), false);
+});

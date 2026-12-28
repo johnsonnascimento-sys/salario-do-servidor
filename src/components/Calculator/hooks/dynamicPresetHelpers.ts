@@ -172,7 +172,8 @@ export const areSubstitutionEntriesEqual = (
 
 export const clearPresetFields = (
     presetId: PredefinedRubricId,
-    update: (field: keyof CalculatorState, value: any) => void
+    update: (field: keyof CalculatorState, value: any) => void,
+    gratificationOutsideBases = false,
 ) => {
     switch (presetId) {
         case 'aq':
@@ -217,7 +218,7 @@ export const clearPresetFields = (
             update('feriasIncideATS', true);
             update('feriasIncideVPNI', true);
             update('feriasIncideAbono', true);
-            update('feriasIncideGrat', true);
+            update('feriasIncideGrat', !gratificationOutsideBases);
             update('feriasOutrasParcelas', 0);
             update('feriasRubricasInclusas', {});
             update('feriasIncidencias', {});

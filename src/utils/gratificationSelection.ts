@@ -84,6 +84,10 @@ export const getSpecificGratificationPayslipLabel = (tipo?: string | null): stri
     }
 };
 
+/** A norma do órgão exclui a gratificação da previdência, do 13º e do terço de férias. */
+export const isGratificationOutsideBases = (tipo?: string | null, config?: CourtConfig | null): boolean =>
+    Boolean(tipo && config?.creditIncidenceRules?.gratificationsOutsideBases?.includes(tipo));
+
 /** Defaults apply only to an explicit selection, never when restoring a snapshot. */
 export const getGratificationSelectionPatch = (
     tipo: string,
@@ -95,6 +99,12 @@ export const getGratificationSelectionPatch = (
     if (isActiveSpecificGratification(tipo)) {
         const configured = config?.payrollRules?.specificGratificationPssDefaults?.[tipo === 'gas_pesquisa' ? 'gas' : tipo];
         if (typeof configured === 'boolean') patch.incidirPSSGrat = configured;
+        if (config?.creditIncidenceRules?.gratificationsOutsideBases) {
+            const outside = isGratificationOutsideBases(tipo, config);
+            patch.decimoIncideGrat = !outside;
+            patch.feriasIncideGrat = !outside;
+            if (outside) patch.incidirPSSGrat = false;
+        }
     }
     return patch;
 };

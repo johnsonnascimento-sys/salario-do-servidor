@@ -37,6 +37,7 @@ interface UseDynamicPresetInstancesParams {
     dangerPayEnabled?: boolean;
     hardshipPayEnabled?: boolean;
     nightShiftEnabled?: boolean;
+    gratificationOutsideBases?: boolean;
 }
 
 export const useDynamicPresetInstances = ({
@@ -53,7 +54,8 @@ export const useDynamicPresetInstances = ({
     geccEnabled = true,
     dangerPayEnabled = false,
     hardshipPayEnabled = false,
-    nightShiftEnabled = false
+    nightShiftEnabled = false,
+    gratificationOutsideBases = false,
 }: UseDynamicPresetInstancesParams) => {
     const initialPresetInstances = useMemo<PresetInstance[]>(
         () => buildInitialPresetInstances(state, initialState),
@@ -240,7 +242,7 @@ export const useDynamicPresetInstances = ({
                     previousFields.set(field, initialState[field]);
                 }
                 update(field, value);
-            });
+            }, gratificationOutsideBases);
             if (instance.presetId === 'substituicao') {
                 previousFields.set('substDias', initialState.substDias);
                 functionKeys.forEach(key => updateSubstDays(key, 0));
