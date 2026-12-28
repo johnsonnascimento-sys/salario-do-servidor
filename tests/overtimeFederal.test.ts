@@ -896,4 +896,7 @@ test('HE usa os acréscimos do banco e avisa quando faltam', async () => {
     assert.deepEqual([other.heVal50, other.heVal100], [72.42, 99.58]);
     await assert.rejects(run(undefined), /acréscimos de 50% e 100% não estão cadastrados/);
     assert.equal((await run(undefined, [])).heTotal, 0, 'sem hora extra, a folha não depende da regra');
+    const saved = { id: 'he', qtd50: 1, qtd100: 1, divisor: 200, isEA: false, excluirIR: false };
+    const { entries: [entry] } = await run({ he50: 1.5, he100: 2 }, [{ ...saved, irPorVerba: { gaj: false } }]);
+    assert.equal('valorSemIR' in entry, false, 'IR por verba de simulação antiga não reduz mais a base do imposto');
 });

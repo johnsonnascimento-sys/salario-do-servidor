@@ -81,6 +81,15 @@ assert(
   vercelConfig.rewrites?.some((r) => r.source === '/(.*)' && r.destination === '/index.html'),
   'vercel.json deve preservar o rewrite SPA.'
 );
+assert.deepEqual(
+  vercelConfig.git?.deploymentEnabled,
+  { '**': false, main: true },
+  'vercel.json deve publicar só a main: a conta tem limite diário de publicações.'
+);
+assert(
+  fs.readFileSync(path.join(ROOT, '.github/workflows/calculator_modules.yml'), 'utf8').includes('run: npm run build'),
+  'Sem prévia da Vercel, o PR deve montar o site no GitHub.'
+);
 const headerRule = vercelConfig.headers?.find((h) => h.source === '/(.*)');
 assert(headerRule, 'vercel.json deve definir headers globais.');
 const headerMap = new Map(headerRule.headers.map((h) => [h.key, h.value]));

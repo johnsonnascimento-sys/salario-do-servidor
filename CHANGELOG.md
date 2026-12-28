@@ -8,6 +8,31 @@
 - **Não muda:** cálculo da JMU, da Justiça Federal, da Regra geral e do MPU.
 - **A conferir:** contracheques de dois TRTs e os pontos de `src/docs/justica-do-trabalho/LEVANTAMENTO.md`.
 - **Testes:** `tests/laborCourtCalculator.test.ts`, `tests/homeWorkplaces.test.tsx`, `tests/orgCatalogAndCapabilities.test.ts`.
+## Vercel publica só a main — 28/12/2026
+
+- **Vercel:** branches e PRs deixam de gerar prévia. A conta atingiu o limite de 100 publicações por dia, e a maior parte eram prévias sem uso.
+- **Checagem:** "Padrão dos módulos da calculadora" passa a montar o site, o que antes só a prévia fazia antes do merge.
+- **Não muda:** cada merge na `main` continua publicando o site.
+- **Regra:** seção 15 do [PROJECT_RULES.md](PROJECT_RULES.md).
+- **Testes:** `scripts/test-p2-security.mjs`.
+
+## Tributação em um só lugar nos cinco cards — 28/12/2026
+
+- **Tela:** "Personalizar cálculo" de horas extras, adicional noturno, insalubridade, periculosidade e penosidade volta a escolher só as verbas da base. IR, PSS e Funpresp ficam apenas em "Ajustar tributação".
+- **Motivo:** a caixa de IR por verba, incluída no mesmo dia, repetia a decisão em dois lugares. O adicional pago é uma parcela única.
+- **Cálculo:** simulação salva com IR retirado de alguma verba nesses cards volta a ter IR sobre o valor inteiro. As demais não mudam. Sem mudança no banco.
+- **Não muda:** 13º e férias continuam com IR e previdência por verba.
+- **Regra:** [Composição da base](src/docs/regras/HORAS_EXTRAS.md#composição-da-base).
+- **Testes:** `tests/overtimeFederal.test.ts`.
+
+## IR por verba nos demais cards — 28/12/2026
+
+- **Tela:** "Personalizar cálculo" de horas extras, adicional noturno, insalubridade, periculosidade e penosidade mostra a caixa de IR em cada verba da base, com a marca "alterado" e o botão "Restaurar IR padrão". O card fechado avisa quais verbas estão sem IR.
+- **Cálculo:** a parte da verba no valor pago sai da base do IR, mensal ou de RRA. O bruto, o INSS e a Funpresp não mudam.
+- **Previdência:** sem caixa por verba, porque essas parcelas ficam fora do PSS.
+- **Fora desta entrega:** cards sem composição por verba, como substituição, GECC, diárias e auxílios, e as licenças compensatórias, já pagas sem IR e sem previdência.
+- **Não muda:** simulações sem ajuste. Sem mudança no banco.
+- **Situação:** retirado no mesmo dia, conforme a entrada acima.
 
 ## Previdência da GAE/GAS no 13º do PJU — 28/12/2026
 
