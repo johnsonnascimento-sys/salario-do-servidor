@@ -73,6 +73,8 @@ export interface DailiesRulesConfig {
         external_gloss_limit?: number;
         reduction_ids?: string[];
         notices?: string[];
+        embarkation_notice?: string;
+        discount_notice?: string;
     };
     own_vehicle?: {
         require_air_cost_comparison?: boolean;

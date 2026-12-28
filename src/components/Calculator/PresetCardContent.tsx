@@ -39,7 +39,6 @@ interface PresetCardContentProps {
     inputState?: CalculatorState;
     onVacationEditingChange?: (editing: boolean) => void;
     onThirteenthEditingChange?: (editing: boolean) => void;
-    onDailiesEditingChange?: (editing: boolean) => void;
     vacationOverview?: React.ReactNode;
     thirteenthOverview?: React.ReactNode;
 }
@@ -62,7 +61,6 @@ export const PresetCardContent: React.FC<PresetCardContentProps> = ({
     inputState,
     onVacationEditingChange,
     onThirteenthEditingChange,
-    onDailiesEditingChange,
     vacationOverview,
     thirteenthOverview
 }) => {
@@ -215,7 +213,7 @@ export const PresetCardContent: React.FC<PresetCardContentProps> = ({
             <DailiesCard
                 inputState={inputState}
                 calculationReady={calculationReady}
-                onEditingChange={onDailiesEditingChange}
+                calculationPending={calculationPending}
                 state={state}
                 update={update}
                 styles={styles}

@@ -16,7 +16,12 @@ import { hydrateCalculatorState, stripCalculatedFieldsFromCalculatorState } from
 import { sanitizeStateForOrgSwitch } from '../src/utils/orgSwitchSanitizer';
 
 const migration = readFileSync(new URL('../supabase/migrations/20261230230000_dailies_abroad.sql', import.meta.url), 'utf8');
-const rules = JSON.parse(migration.split('$json$')[1]);
+const cardMigration = readFileSync(new URL('../supabase/migrations/20261230240000_dailies_card.sql', import.meta.url), 'utf8');
+const seeded = JSON.parse(migration.split('$json$')[1]);
+const moves = JSON.parse(cardMigration.split('$json$')[1]);
+/** Tabela do exterior depois das duas migrations. */
+const rules = Object.fromEntries(Object.entries<any>(seeded).map(([org, value]) => [org, { ...value,
+    notices: value.notices.filter((notice: string) => notice !== moves[org].from), [moves[org].key]: moves[org].text }]));
 const money = (value: number) => Math.round(value * 100) / 100;
 
 /** Regras nacionais de cada órgão, no que interessa à viagem. */
@@ -182,10 +187,12 @@ test('card: viagem internacional pede dias e cotação e mostra dólar e avisos'
     const memory = (await run('mpu', patch)).exterior;
     const { root, patches } = render('mpu', patch, court('mpu'), memory);
     const shown = textOf(root);
-    for (const label of ['Dias no exterior', 'Cotação do dólar (R$)', 'Dias com diária nacional']) assert.ok(labels(root).includes(label), label);
-    assert.ok(!labels(root).includes('Lançar por datas'));
+    for (const label of ['Dias no exterior', 'Cotação do dólar (R$)', 'Dias úteis no exterior', 'Dormi no Brasil, fora da sede, na ida ou na volta']) assert.ok(labels(root).includes(label), label);
+    assert.ok(!labels(root).includes('Saída'));
+    assert.ok(!labels(root).includes('Diárias no Brasil'), 'só aparece quando a pessoa dormiu no Brasil');
     assert.match(shown, /Informe a cotação/);
-    assert.match(shown, /Total em dólarUS\$\s*1\.055,34/);
+    assert.match(shown, /2 dias no exterior × US\$\s*527,67US\$\s*1\.055,34/);
+    assert.match(shown, /Você recebeUS\$\s*1\.055,34$/);
     assert.match(shown, /não diz se, na viagem ao exterior/);
     const id = root.findAllByType('label').find(node => textOf(node) === 'Cotação do dólar (R$)')!.props.htmlFor;
     act(() => root.findByProps({ id }).props.onChange({ target: { value: '5.43' } }));
@@ -202,7 +209,7 @@ test('migration: só acrescenta a tabela do exterior, repete sem efeito e recusa
         await db.exec(migration);
         const rows = async () => Object.fromEntries((await db.query<any>('SELECT * FROM org_config')).rows.map(row => [row.org_slug, row.configuration]));
         const first = await rows();
-        for (const org of ['jmu', 'cjf', 'mpu']) assert.deepEqual(first[org], { x: 1, dailies_rules: { enabled: true, abroad: rules[org] } }, org);
+        for (const org of ['jmu', 'cjf', 'mpu']) assert.deepEqual(first[org], { x: 1, dailies_rules: { enabled: true, abroad: seeded[org] } }, org);
         assert.deepEqual(first['pju-geral'], { x: 1, dailies_rules: { enabled: true } });
         const acts = async () => (await db.query<any>('SELECT revision, document FROM normative_acts ORDER BY id')).rows;
         const registered = await acts();
@@ -217,6 +224,53 @@ test('migration: só acrescenta a tabela do exterior, repete sem efeito e recusa
         await assert.rejects(db.exec(migration), /diferente do esperado/);
         await db.exec('ROLLBACK');
         assert.equal((await rows()).cjf.dailies_rules.abroad.minister_per_diem, 1);
+    } finally {
+        await db.close();
+    }
+});
+
+test('card: cada pergunta aparece uma vez, no Brasil e no exterior', () => {
+    for (const org of ['jmu', 'cjf', 'tst', 'mpu']) for (const patch of [
+        { diariasExterior: { ...trip(3, 5), diasDescAlimentacao: 2 }, diariasQtd: 1 }, { diariasQtd: 2 },
+        { diariasModoDesconto: 'periodo' as const, diariasDataInicio: '2026-12-14', diariasDataFim: '2026-12-16' }]) {
+        const all = labels(render(org, patch).root);
+        assert.deepEqual(all.filter((label, index) => all.indexOf(label) !== index), [], org);
+    }
+});
+
+test('card: na JMU, o desconto no exterior só entra a pedido, com o aviso da norma', () => {
+    const { root, patches } = render('jmu', { diariasExterior: trip(3, 5) });
+    assert.ok(!labels(root).includes('Dias úteis no exterior'));
+    assert.match(textOf(root), /Confirme com o STM antes de marcar/);
+    act(() => root.findAllByType('label').find(node => textOf(node) === 'Descontar também nos dias no exterior')!.findByType('input').props.onChange({ target: { checked: true } }));
+    const id = root.findAllByType('label').find(node => textOf(node) === 'Dias úteis no exterior')!.props.htmlFor;
+    act(() => root.findByProps({ id }).props.onChange({ target: { value: '2' } }));
+    assert.deepEqual(patches.at(-1), ['diariasExterior', { ativo: true, dias: 3, cotacao: 5, diasDescAlimentacao: 2, diasDescTransporte: 2 }]);
+});
+
+test('migration do card: CJF reduz só por hospedagem; avisos mudam de lugar; repete sem efeito e recusa valor diferente', async () => {
+    const db = new PGlite();
+    try {
+        await db.exec(`CREATE TABLE public.org_config (org_slug text PRIMARY KEY, configuration jsonb);
+            CREATE TABLE public.normative_acts (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), revision int NOT NULL DEFAULT 1, updated_at timestamptz NOT NULL DEFAULT now(), document jsonb);
+            INSERT INTO org_config SELECT slug, '{"dailies_rules": {"external_gloss": {"hospedagem": 0.5, "transporte": 0.25}}}' FROM unnest(ARRAY['jmu', 'cjf', 'tst', 'mpu', 'pju-geral']) slug;`);
+        await db.exec(migration);
+        await db.exec(cardMigration);
+        const rows = async () => Object.fromEntries((await db.query<any>('SELECT * FROM org_config')).rows.map(row => [row.org_slug, row.configuration.dailies_rules]));
+        const first = await rows();
+        assert.deepEqual(first.cjf.external_gloss, { hospedagem: 0.5, alimentacao: 0, transporte: 0 });
+        assert.deepEqual(first['pju-geral'], { external_gloss: { hospedagem: 0.5, transporte: 0.25 } });
+        for (const org of ['jmu', 'cjf', 'tst', 'mpu']) assert.deepEqual(first[org].abroad, rules[org], org);
+        const act340 = async () => (await db.query<any>(`SELECT revision, document FROM normative_acts WHERE document->>'number' = '340'`)).rows[0];
+        const registered = await act340();
+        assert.equal(registered.revision, 2);
+        assert.equal(registered.document.applications.length, 2);
+        await db.exec(cardMigration);
+        assert.deepEqual(await rows(), first);
+        assert.deepEqual(await act340(), registered);
+        await db.exec(`UPDATE org_config SET configuration = jsonb_set(configuration, '{dailies_rules,external_gloss,hospedagem}', '0.4') WHERE org_slug = 'cjf'`);
+        await assert.rejects(db.exec(cardMigration), /external_gloss diferente do esperado/);
+        await db.exec('ROLLBACK');
     } finally {
         await db.close();
     }

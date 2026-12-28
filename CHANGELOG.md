@@ -1,3 +1,12 @@
+## Card de Diárias em uma tela — 28/12/2026
+
+- **Tela única:** o card de Diárias deixa de ter "Personalizar cálculo". Viagem, adicional, benefícios fornecidos, situações especiais e a conta aparecem na mesma tela, na viagem nacional e na internacional, sem pergunta repetida.
+- **Lançamento por quantidade:** os dias úteis ficam ao lado da quantidade. Antes ficavam em "Personalizar cálculo", e o total saía maior, sem o desconto dos auxílios.
+- **Benefícios fornecidos:** só aparece o que reduz a diária no órgão, com o percentual.
+- **Justiça Federal:** só a hospedagem fornecida reduz a diária (Resolução CJF nº 340/2015, art. 6º, II, "c"). O cadastro reduzia 25% por alimentação e 25% por transporte, sem previsão na norma. Vale para qualquer competência. Quem marcou essas opções em holerite salvo verá a diária maior ao recalcular.
+- **Banco:** `20261230240000_dailies_card.sql` corrige os percentuais da Justiça Federal, coloca dois avisos do exterior junto do campo e atualiza a ficha da Resolução em `/admin/normas`. Ainda não aplicada em produção.
+- **Não muda:** o motor de cálculo e os dados dos holerites salvos.
+
 ## Diárias internacionais — 28/12/2026
 
 - **Tela:** o card de Diárias ganha a escolha entre viagem nacional e internacional na JMU, na Justiça Federal, na Justiça do Trabalho e no MPU. A Regra geral do PJU não tem a opção.

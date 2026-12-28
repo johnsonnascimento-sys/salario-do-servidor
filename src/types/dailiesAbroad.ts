@@ -23,6 +23,10 @@ export interface DailiesAbroadConfig {
   /** Reduções da diária que também valem no exterior. */
   reductionIds?: string[];
   notices?: string[];
+  /** Aviso mostrado junto do adicional (ex.: moeda não definida na norma). */
+  embarkationNotice?: string;
+  /** Dúvida da norma sobre descontar os auxílios no exterior. Com o aviso, os dias só entram se a pessoa pedir. */
+  discountNotice?: string;
 }
 
 export interface DailiesAbroadMemory {

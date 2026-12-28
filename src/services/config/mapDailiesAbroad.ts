@@ -18,5 +18,7 @@ export const mapDailiesAbroad = (rules: DailiesRulesConfig['abroad']): DailiesAb
         externalGlossLimit: rules.external_gloss_limit,
         reductionIds: rules.reduction_ids,
         notices: rules.notices,
+        embarkationNotice: rules.embarkation_notice,
+        discountNotice: rules.discount_notice,
     };
 };

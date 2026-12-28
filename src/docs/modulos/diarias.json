@@ -5,7 +5,10 @@
   "card": {
     "files": [
       "src/components/Calculator/cards/DailiesCard.tsx",
-      "src/components/Calculator/cards/DailiesAbroadFields.tsx"
+      "src/components/Calculator/cards/DailiesControls.tsx",
+      "src/components/Calculator/cards/DailiesTripSection.tsx",
+      "src/components/Calculator/cards/DailiesTransportSection.tsx",
+      "src/components/Calculator/cards/DailiesSpecialSection.tsx"
     ],
     "entry": "src/components/Calculator/cards/DailiesCard.tsx"
   },
