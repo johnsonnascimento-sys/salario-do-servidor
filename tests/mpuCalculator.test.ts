@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { PGlite } from '@electric-sql/pglite';
 import fs from 'node:fs';
 import path from 'node:path';
 import { mapEffectiveConfigToCourtConfig } from '../src/services/config/mapEffectiveConfig';
@@ -1276,5 +1277,40 @@ const jmuWithoutOwnVehicle: CourtConfig = {
 const switchedToJmu = sanitizeStateForOrgSwitch(roundTripMpu, jmuWithoutOwnVehicle);
 assert.equal(switchedToJmu.nextState.diariasVeiculoProprioKm, 0);
 assert.equal(switchedToJmu.nextState.diariasVeiculoProprioValor, 0);
+
+// Incidência por verba (migration 20261230200000): o cadastro repete o padrão do motor e não muda nenhum resultado.
+const incidenceDb = new PGlite();
+await incidenceDb.exec('CREATE TABLE public.power_config (power_name text, config_key text, config_value jsonb, valid_from date, valid_to date)');
+const incidenceMigration = fs.readFileSync(path.resolve(process.cwd(), 'supabase/migrations/20261230200000_mpu_credit_incidence_rules.sql'), 'utf8');
+await incidenceDb.exec(incidenceMigration);
+await incidenceDb.exec(incidenceMigration);
+const incidenceRows = (await incidenceDb.query<any>('SELECT power_name, config_key, config_value FROM power_config')).rows;
+await incidenceDb.close();
+assert.equal(incidenceRows.length, 1);
+assert.deepEqual([incidenceRows[0].power_name, incidenceRows[0].config_key], ['MPU', 'credit_incidence_rules']);
+const mpuIncidence = incidenceRows[0].config_value;
+assert.equal(Object.keys(mpuIncidence.thirteenth).length, 11);
+assert.deepEqual(Object.keys(mpuIncidence.vacation), Object.keys(mpuIncidence.thirteenth));
+for (const absent of ['gaacta', 'licencaAcervo', 'licencaBage']) assert.equal(absent in mpuIncidence.thirteenth, false);
+const registeredMpu: CourtConfig = { ...mpuConfig, creditIncidenceRules: mpuIncidence };
+const versionedThirteenth = { version: 1 as const, firstSelected: true, secondSelected: true, firstMode: 'automatico' as const,
+  secondMode: 'automatico' as const, advances: [], secondEntries: [] };
+for (const regimePrev of ['antigo', 'migrado'] as const) {
+  for (const thirteenthPayroll of [undefined, versionedThirteenth]) {
+    for (const gratEspecificaTipo of ['0', 'gas', 'pericia'] as const) {
+      const state = hydrateCalculatorState({
+        ...INITIAL_STATE, cargo: 'analista', padrao: 'C13', funcao: 'fc2', mesRef: 'NOVEMBRO', anoRef: 2026, periodo: 1,
+        tabelaPSS: '2026', tabelaIR: '2025_maio', regimePrev, gratEspecificaTipo, incidirPSSGrat: false, recebeAbono: true,
+        aqTituloPerc: 0.1, aqTreinoPerc: 0.05, vpni_lei: 500, vpni_decisao: 200, ats: 100, tipoCalculo: 'nov', ferias1_3: 1, thirteenthPayroll,
+      } as Partial<typeof INITIAL_STATE>);
+      const [plain, registered] = await Promise.all([mpuConfig, registeredMpu]
+        .map(config => engine.calculateTotal(mapStateToAgencyParams(state, 'mpu', config))));
+      const { gratificacaoNatalina, pss13, imposto13, impostoFerias } = plain.breakdown;
+      assert.ok([gratificacaoNatalina, pss13, imposto13, impostoFerias].every(value => (value ?? 0) > 0));
+      assert.deepEqual(registered, plain, `${regimePrev} ${gratEspecificaTipo}`);
+      if (process.env.MEDIR) console.log(regimePrev, Boolean(thirteenthPayroll), gratEspecificaTipo, JSON.stringify({ g: plain.breakdown.gratEspecifica, pssMes: plain.pss, pssMes2: plain.breakdown.pssMensal, gratificacaoNatalina, pss13, imposto13, impostoFerias }));
+    }
+  }
+}
 
 console.log('MPU calculator tests passed.');

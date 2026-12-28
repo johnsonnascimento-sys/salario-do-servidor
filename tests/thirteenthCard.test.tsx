@@ -276,10 +276,10 @@ test('IR e previdência por verba: vêm no padrão, só gravam ao aplicar e o ca
     const patches: any[] = [];
     const tree = renderIncidence(input, incidenceConfig, patches);
     act(() => button(tree, 'Personalizar cálculo').props.onClick()); await flush();
-    assert.equal(tax(tree, 'IR: FC / CJ')!.props.checked, true);
-    assert.equal(tax(tree, 'Previdência: FC / CJ')!.props.checked, false);
+    assert.equal(tax(tree, 'IR: FC/CJ')!.props.checked, true);
+    assert.equal(tax(tree, 'Previdência: FC/CJ')!.props.checked, false);
     assert.equal(button(tree, 'Restaurar IR e previdência padrão').props.disabled, true);
-    act(() => tax(tree, 'Previdência: FC / CJ')!.props.onChange({ target: { checked: true } })); await flush();
+    act(() => tax(tree, 'Previdência: FC/CJ')!.props.onChange({ target: { checked: true } })); await flush();
     assert.match(textOf(tree.root), /alterado/);
     assert.deepEqual(patches, []);
     act(() => button(tree, 'Aplicar ajustes').props.onClick());
@@ -288,7 +288,7 @@ test('IR e previdência por verba: vêm no padrão, só gravam ao aplicar e o ca
     act(() => tree.unmount());
 
     const closed = renderIncidence({ ...input, ...applied });
-    assert.match(textOf(closed.root), /alterados por você no 13º: FC \/ CJ\./);
+    assert.match(textOf(closed.root), /alterados por você no 13º: FC\/CJ\./);
     act(() => closed.unmount());
 });
 
@@ -312,12 +312,22 @@ test('IR e previdência por verba: restaurar não mexe nas verbas escolhidas nem
 test('IR e previdência por verba: ocultos sem cadastro e previdência bloqueada no vínculo externo', async () => {
     const plain = renderIncidence(input, config);
     act(() => button(plain, 'Personalizar cálculo').props.onClick()); await flush();
-    assert.equal(tax(plain, 'IR: FC / CJ'), undefined);
+    assert.equal(tax(plain, 'IR: FC/CJ'), undefined);
     assert.equal(button(plain, 'Restaurar IR e previdência padrão'), undefined);
     act(() => plain.unmount());
     const external = renderIncidence({ ...input, funcaoValor: 1000, commissionProfile: { kind: 'external', originLink: 'statutory', payment: 'judiciary' } });
     act(() => button(external, 'Personalizar cálculo').props.onClick()); await flush();
-    assert.equal(tax(external, 'Previdência: FC / CJ')!.props.disabled, true);
-    assert.equal(tax(external, 'IR: FC / CJ')!.props.disabled, false);
+    assert.equal(tax(external, 'Previdência: FC/CJ')!.props.disabled, true);
+    assert.equal(tax(external, 'IR: FC/CJ')!.props.disabled, false);
     act(() => external.unmount());
+});
+
+test('rótulos da composição seguem o órgão: FC/CC e GAS/Perícia/Projeto no MPU', async () => {
+    const mpu = renderIncidence({ ...input, funcaoValor: 1000, gratEspecificaTipo: 'gas', gratEspecificaValor: 3500 }, { ...incidenceConfig, powerName: 'MPU',
+        capabilities: { ...incidenceConfig.capabilities, career: { functionShortLabel: 'FC/CC' }, specificGratification: { options: ['gas', 'pericia', 'projeto'], normativeProfile: 'mpu' } } } as CourtConfig);
+    act(() => button(mpu, 'Personalizar cálculo').props.onClick()); await flush();
+    assert.ok(tax(mpu, 'IR: FC/CC'));
+    assert.match(textOf(mpu.root), /Gratificação Específica \(GAS\/Perícia\/Projeto\)/);
+    assert.doesNotMatch(textOf(mpu.root), /GAE|FC\/CJ/);
+    act(() => mpu.unmount());
 });

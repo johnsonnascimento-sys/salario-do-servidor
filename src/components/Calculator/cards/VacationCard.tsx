@@ -10,6 +10,7 @@ import { getRemunerationLabels } from '../../../utils/remunerationPresentation';
 import { GAACTA_VACATION_NOTES } from '../../../utils/gaactaTexts';
 import type { IncidenceCreditId } from '../../../types/creditIncidence';
 import { resolveOrgCapabilities } from '../../../services/config/orgCapabilities';
+import { getSpecificGratificationGroupLabel } from '../../../utils/gratificationSelection';
 import { resolveCreditIncidence } from '../../../services/agency/engine/modules/creditIncidence';
 import { isGaactaCommission, resolveGaactaRule } from '../../../services/agency/engine/modules/gaactaCalculations';
 
@@ -96,11 +97,12 @@ export const VacationCard: React.FC<VacationCardProps> = ({ state: savedState, i
         ({ key: field, label, amount, checked: state[field] !== false, onChange: value => update(field, value), credits: [{ id: credit, label }] });
     const vpniLei = state.vpni_lei || 0;
     const vpniDecisao = state.vpni_decisao || 0;
+    const orgCaps = resolveOrgCapabilities(courtConfig);
     const rows: CreditCompositionRow[] = [
         career ? simpleRow('vencimento', 'feriasIncideVencimento', labels.base, state.vencimento)
             : simpleRow('origem', 'feriasIncideVencimento', 'Remuneração de origem', origemNasFerias),
         ...(career && labels.hasGratification ? [simpleRow('gaj', 'feriasIncideGAJ', labels.gratification, state.gaj)] : []),
-        ...(funcaoValorBruta > 0 ? [simpleRow('funcao', 'feriasIncideFuncao', 'FC / CJ', funcaoValorBruta)] : []),
+        ...(funcaoValorBruta > 0 ? [simpleRow('funcao', 'feriasIncideFuncao', orgCaps.career.functionShortLabel, funcaoValorBruta)] : []),
         ...(career && (state.aqTituloValor || 0) > 0 ? [simpleRow('aqTitulo', 'feriasIncideAQTitulo', 'AQ Títulos', state.aqTituloValor || 0)] : []),
         ...(career && (state.aqTreinoValor || 0) > 0 ? [simpleRow('aqTreino', 'feriasIncideAQTreino', 'AQ Treinamento', state.aqTreinoValor || 0)] : []),
         ...(career && (vpniLei > 0 || vpniDecisao > 0) ? [{
@@ -112,7 +114,7 @@ export const VacationCard: React.FC<VacationCardProps> = ({ state: savedState, i
         }] : []),
         ...(career && (state.ats || 0) > 0 ? [simpleRow('ats', 'feriasIncideATS', 'ATS (Anuênios)', state.ats)] : []),
         ...((state.gratEspecificaValor || 0) > 0
-            ? [simpleRow('gratificacao', 'feriasIncideGrat', 'Gratificação Específica (GAE/GAS)', state.gratEspecificaValor)] : []),
+            ? [simpleRow('gratificacao', 'feriasIncideGrat', getSpecificGratificationGroupLabel(orgCaps), state.gratEspecificaValor)] : []),
         { ...simpleRow('abono', 'feriasIncideAbono', 'Abono de Permanência', valorAbono), disabled: !temAbonoAtivo,
             note: temAbonoAtivo ? undefined : '(Requer módulo de abono de permanência ativo)' },
         ...[...creditRubricas, ...specificCredits].map((credit, index): CreditCompositionRow => {
@@ -125,7 +127,7 @@ export const VacationCard: React.FC<VacationCardProps> = ({ state: savedState, i
     const [referenceMonth, referenceYear] = competenciaReferencia.split('/');
     const competence = `${referenceYear}-${referenceMonth}`;
     const gaactaNote = isGaactaCommission(state.funcao) && resolveGaactaRule(courtConfig, competence)
-        ? GAACTA_VACATION_NOTES[resolveOrgCapabilities(courtConfig).specialCompensation.normativeProfile] : undefined;
+        ? GAACTA_VACATION_NOTES[orgCaps.specialCompensation.normativeProfile] : undefined;
     const hasIncidence = Boolean(courtConfig?.creditIncidenceRules?.vacation);
     // O valor manual não tem composição: as escolhas ficam guardadas, sem efeito.
     const incidenceApplies = hasIncidence && !state.manualFerias;

@@ -1,3 +1,12 @@
+## IR e previdência por verba no 13º e nas férias do MPU — 28/12/2026
+
+- **Banco:** `20261230200000_mpu_credit_incidence_rules.sql` cadastra em `power_config` do MPU a incidência de 11 verbas. **Ainda não aplicada em produção.** O código funciona com e sem ela.
+- **Tela:** com o cadastro, "Personalizar cálculo" do 13º e das férias mostra IR e previdência por verba também no MPU.
+- **Rótulos:** o 13º, as férias e a pensão alimentícia usam os nomes do órgão. No MPU, FC/CC e GAS/Perícia/Projeto, no lugar de FC/CJ e GAE/GAS.
+- **Não muda:** nenhum resultado de cálculo. O teste compara o cálculo com e sem o cadastro, em dois regimes, nos dois fluxos do 13º e com e sem gratificação.
+- **Pendências para o MPU sair do beta:** `src/docs/mpu/PENDENCIAS_HOMOLOGACAO.md`.
+- **Testes:** `tests/mpuCalculator.test.ts`, `tests/thirteenthCard.test.tsx`, `supabase/tests/baseline_install.sql`.
+
 ## Migration que arquiva os órgãos fora do PJU e do MPU — 28/12/2026
 
 - **Banco:** `20261230190000_archive_orgs_outside_pju_mpu.sql` aceita o estado `archived`, tira os arquivados do catálogo público e arquiva 35 órgãos. Aplicada em produção em 28/12/2026 (versão 20261228141216), depois de publicar o código.

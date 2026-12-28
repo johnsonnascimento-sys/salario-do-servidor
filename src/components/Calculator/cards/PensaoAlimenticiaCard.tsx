@@ -1,4 +1,6 @@
 import { getRemunerationLabels } from '../../../utils/remunerationPresentation';
+import { resolveOrgCapabilities } from '../../../services/config/orgCapabilities';
+import { getSpecificGratificationGroupLabel } from '../../../utils/gratificationSelection';
 import React, { useMemo, useEffect } from 'react';
 import { CalculatorState, CourtConfig } from '../../../types';
 import { AlimonyCompositionEditor, type AlimonyCompositionChanges, type AlimonyRow } from '../alimony/AlimonyCompositionEditor';
@@ -36,6 +38,7 @@ export const PensaoAlimenticiaCard: React.FC<PensaoAlimenticiaCardProps> = ({
     calculationReady
 }) => {
     const editor = useAlimonyEditor();
+    const orgCaps = resolveOrgCapabilities(courtConfig);
     const noFunctionCode = courtConfig?.careerCatalog?.noFunctionCode;
     const funcaoValorBruta = useMemo(() => {
         if (!state.funcao || state.funcao === noFunctionCode || !courtConfig?.bases?.funcoes) {
@@ -218,10 +221,10 @@ export const PensaoAlimenticiaCard: React.FC<PensaoAlimenticiaCardProps> = ({
     const credits: AlimonyRow[] = [
         row('pensaoIncideVencimento', labels.base, state.vencimento, incideVenc),
         ...(labels.hasGratification ? [row('pensaoIncideGAJ', labels.gratification === 'GAJ' ? 'GAJ (Grat. Atividade Judiciária)' : labels.gratification, state.gaj, incideGAJ)] : []),
-        ...(funcaoValorBruta > 0 ? [row('pensaoIncideFuncao', 'Função / Cargo (FC/CJ)', funcaoValorBruta, incideFuncao)] : []),
+        ...(funcaoValorBruta > 0 ? [row('pensaoIncideFuncao', orgCaps.career.functionFieldLabel, funcaoValorBruta, incideFuncao)] : []),
         ...(state.aqTituloValor > 0 ? [row('pensaoIncideAQTitulo', 'AQ Título', state.aqTituloValor, incideAQTitulo)] : []),
         ...(state.aqTreinoValor > 0 ? [row('pensaoIncideAQTreino', 'AQ Treinamento', state.aqTreinoValor, incideAQTreino)] : []),
-        ...(state.gratEspecificaValor > 0 ? [row('pensaoIncideGrat', 'Gratificação Específica (GAE/GAS)', state.gratEspecificaValor, incideGrat)] : []),
+        ...(state.gratEspecificaValor > 0 ? [row('pensaoIncideGrat', getSpecificGratificationGroupLabel(orgCaps), state.gratEspecificaValor, incideGrat)] : []),
         ...(valorGAACTA > 0 ? [row('pensaoIncideGAACTA', 'GAACTA (Alta Complexidade)', valorGAACTA, incideGAACTA)] : []),
         ...(state.vpni_lei > 0 || state.vpni_decisao > 0 ? [row('pensaoIncideVPNI', 'VPNI (Quintos/Incorporação)', (state.vpni_lei || 0) + (state.vpni_decisao || 0), incideVPNI)] : []),
         ...(state.ats > 0 ? [row('pensaoIncideATS', 'ATS (Anuênios)', state.ats, incideATS)] : []),

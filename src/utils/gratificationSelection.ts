@@ -1,4 +1,4 @@
-import type { CalculatorState, CourtConfig } from '../types';
+import type { CalculatorState, CourtConfig, ResolvedOrgCapabilities } from '../types';
 import type { ActiveSpecificGratificationType, SpecificGratificationType } from '../types/calculatorState';
 
 const ACTIVE_SPECIFIC_GRATIFICATIONS = new Set<ActiveSpecificGratificationType>([
@@ -98,3 +98,8 @@ export const getGratificationSelectionPatch = (
     }
     return patch;
 };
+
+/** Rótulo da gratificação específica na composição das bases, com as opções que o órgão tem. */
+export function getSpecificGratificationGroupLabel({ specificGratification }: Pick<ResolvedOrgCapabilities, 'specificGratification'>): string {
+    return `Gratificação Específica (${specificGratification.options.includes('gae') ? 'GAE/GAS' : 'GAS/Perícia/Projeto'})`;
+}
