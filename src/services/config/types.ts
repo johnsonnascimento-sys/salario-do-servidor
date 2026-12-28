@@ -181,6 +181,7 @@ export interface PowerConfig {
     transport_indemnity?: TransportIndemnityConfig;
     compensatory_leave_rules?: import('../../types/licenca').CompensatoryLeaveRules;
     gaacta_rules?: GaactaRulesConfig;
+    credit_incidence_rules?: import('../../types/creditIncidence').CreditIncidenceRules;
     org_capabilities?: OrgCapabilities;
 }
 

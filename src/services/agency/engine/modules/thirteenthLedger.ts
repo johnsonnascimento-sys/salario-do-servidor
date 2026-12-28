@@ -14,7 +14,9 @@ import { buildComplementaryBase, calculateComplementaryPension, hasPensionCeilin
 import { assessPensionRubric } from './pensionCatalog';
 import { calculateCommissionIncomeTax, calculateCommissionInss, resolveCommissionPay, resolveCommissionWithholding } from './commissionCalculations';
 import { requireCommissionOriginIncluded } from './commissionContext';
-import { isGaactaCommission, isThirteenthGaactaExempt, resolveGaactaRule } from './gaactaCalculations';
+import { resolveCreditIncidence } from './creditIncidence';
+import type { IncidenceCreditId } from '../../../../types/creditIncidence';
+import { isGaactaCommission, resolveGaactaRule } from './gaactaCalculations';
 
 export class ThirteenthPendingError extends Error {
     constructor(message: string) { super(`13º salário pendente: ${message}`); this.name = 'ThirteenthPendingError'; }
@@ -49,8 +51,12 @@ const buildComponents = async (params: IAgencyCalculationParams, paymentSelected
     const aqTreino = useVrAq ? valorVR * params.aqTreinoVR : calculateTrainingAq(vencimento, params.aqTreinoPerc, config);
     const gratificacao = resolveGratificationValue(params, vencimento, gaj, funcao, aqTitulo, aqTreino);
     const output: Component[] = [];
-    const add = (id: string, label: string, amount: number, selected: boolean, pss = true, ir = true) => {
-        if (selected && amount > 0) output.push({ id, label, amount, pss, ir });
+    // `pssApplies` traz as condições do regime ou do modelo; o padrão de cada verba vem do cadastro.
+    const add = (credit: IncidenceCreditId, label: string, amount: number, selected: boolean, pssApplies = true, id: string = credit) => {
+        if (!selected || !(amount > 0)) return;
+        const incidence = resolveCreditIncidence(config, 'thirteenth', credit, params.competencia);
+        const inssOnCommission = credit === 'funcao' && params.commissionProfile?.kind === 'exclusive_cj';
+        output.push({ id, label, amount, pss: inssOnCommission || (incidence.pss && pssApplies), ir: incidence.ir });
     };
     add('vencimento', secondary.model.baseLabel, vencimento, params.decimoIncideVencimento !== false);
     const careerCap = resolveOrgCapabilities(params.agencyConfig).career;
@@ -61,9 +67,9 @@ const buildComponents = async (params: IAgencyCalculationParams, paymentSelected
         add('origem', isMpu ? 'Remuneração de origem paga pelo MPU' : 'Remuneração de origem paga pelo Judiciário', commission.originRemuneration, true);
     }
     add('gaj', secondary.model.gratificationLabel || 'GAJ', gaj, params.decimoIncideGAJ !== false, secondary.model.secondaryIncidesOnPss);
-    add('funcao', careerCap.functionShortLabel || 'FC/CJ', funcao, params.decimoIncideFuncao !== false, params.commissionProfile?.kind === 'exclusive_cj');
+    add('funcao', careerCap.functionShortLabel || 'FC/CJ', funcao, params.decimoIncideFuncao !== false);
     add('aqTitulo', 'AQ títulos', aqTitulo, params.decimoIncideAQTitulo !== false);
-    add('aqTreino', 'AQ treinamento', aqTreino, params.decimoIncideAQTreino !== false, false);
+    add('aqTreino', 'AQ treinamento', aqTreino, params.decimoIncideAQTreino !== false);
     add('vpniLei', 'VPNI — Lei', params.vpni_lei || 0, params.decimoIncideVPNI !== false);
     add('vpniDecisao', 'VPNI — Decisão', params.vpni_decisao || 0, params.decimoIncideVPNI !== false);
     add('ats', 'ATS', params.ats || 0, params.decimoIncideATS !== false);
@@ -81,8 +87,7 @@ const buildComponents = async (params: IAgencyCalculationParams, paymentSelected
     }
     for (const part of await resolvePeriodicSpecificCredits(params, params.decimoRubricasInclusas)) {
         if (part.key === 'gaacta' && documentedGaacta(params) > 0) continue;
-        const taxed = part.key !== 'gaacta' || !isThirteenthGaactaExempt(config);
-        add(specificCreditReferenceId(part.key), part.label, part.valor, true, taxed, taxed);
+        add(part.key, part.label, part.valor, true, true, specificCreditReferenceId(part.key));
     }
     if ((params.decimoOutrasParcelas || 0) > 0) output.push({ id: 'outras', label: 'Outras parcelas / ajustes',
         amount: params.decimoOutrasParcelas!, ir: null, pss: null });
@@ -254,8 +259,8 @@ export const calculateThirteenthLedger = async (params: IAgencyCalculationParams
     for (const part of parts) assess(part, paid.get(part.id) || 0);
     if (groupedCargoPaid > 0) {
         const cargoParts = parts.filter(part => part.id !== 'funcao');
-        const exemptGaactaId = specificCreditReferenceId('gaacta');
-        if (cargoParts.some(part => (part.ir !== true && part.id !== exemptGaactaId) || part.pss === null || part.rubric?.isEA || part.rubric?.pssCompetenciaSeparada || part.rubric?.funprespCompetenciaSeparada || part.rubric?.incideFunpresp || (part.rubric && !part.pss))) {
+        const unclearIr = (part: Component) => part.ir === null || (part.ir === false && Boolean(part.rubric));
+        if (cargoParts.some(part => unclearIr(part) || part.pss === null || part.rubric?.isEA || part.rubric?.pssCompetenciaSeparada || part.rubric?.funprespCompetenciaSeparada || part.rubric?.incideFunpresp || (part.rubric && !part.pss))) {
             pending('o agrupamento mistura incidências distintas ou desconhecidas; discrimine suas verbas para concluir o cálculo.');
         }
         // Same grouped-cargo treatment used by the legacy engine; no fictional per-rubric amounts are shown in memory.

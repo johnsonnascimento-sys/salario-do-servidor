@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { INITIAL_STATE, type CourtConfig } from '../src/types';
 import type { ThirteenthPayrollInput, ThirteenthEntry } from '../src/types/thirteenth';
+import { calculateVacation } from '../src/services/agency/engine/modules/vacationCalculations';
+import { resolveCreditIncidence } from '../src/services/agency/engine/modules/creditIncidence';
+import type { CreditIncidenceRules } from '../src/types/creditIncidence';
 import { mapStateToAgencyParams } from '../src/services/agency/adapters/stateToParams';
 import { calculateThirteenth } from '../src/services/agency/engine/modules/thirteenthCalculations';
 import { buildThirteenthReference, ThirteenthPendingError } from '../src/services/agency/engine/modules/thirteenthLedger';
@@ -236,14 +239,14 @@ test('13º: GAS de pesquisa e análise usa a alíquota configurada nos dois flux
     assert.equal(result.thirteenthMemory?.referenceTotal, 11500);
 });
 
-for (const [org, profile, exempt] of [['cjf', 'cjf', true], ['jmu', 'stm', true], ['pju-geral', 'generic', false]] as const) {
+for (const [org, exempt] of [['cjf', true], ['jmu', true], ['pju-geral', false]] as const) {
     test(`${org}: GAACTA na composição do 13º ${exempt ? 'soma sem IR nem previdência' : 'mantém as incidências atuais'}`, async () => {
         const scenario = (patch: object = {}) => {
             const params = parameters(org);
             params.funcao = 'cj3';
             params.competencia = '2026-12';
             params.agencyConfig!.bases.funcoes.cj3 = 1000;
-            params.agencyConfig!.capabilities = { specialCompensation: { normativeProfile: profile } };
+            params.agencyConfig!.creditIncidenceRules = { thirteenth: { gaacta: [{ ir: !exempt, pss: !exempt, reference: 'Synthetic fixture' }] } };
             return { ...params, ...patch };
         };
         const gaacta = 1500;
@@ -271,3 +274,48 @@ for (const [org, profile, exempt] of [['cjf', 'cjf', true], ['jmu', 'stm', true]
         assert.equal(partial.ir13 === partialBase.ir13, exempt);
     });
 }
+
+test('incidência por verba: o cadastro define IR e previdência no 13º, nos dois fluxos', async () => {
+    const run = (thirteenth: CreditIncidenceRules['thirteenth'], payroll?: ThirteenthPayrollInput) => {
+        const params = parameters();
+        params.agencyConfig!.creditIncidenceRules = { thirteenth };
+        return calculateThirteenth({ ...params, thirteenthPayroll: payroll });
+    };
+    const version = (ir: boolean, pss: boolean) => [{ ir, pss, reference: 'Synthetic fixture' }];
+    for (const payroll of [undefined, input()]) {
+        const base = await run(undefined, payroll);
+        // GAJ de 3000 fora das duas bases; FC de 1000 dentro da previdência. Alíquotas sintéticas de 10%.
+        const gaj = await run({ gaj: version(false, false) }, payroll);
+        assert.equal(gaj.gratNatalinaTotal, base.gratNatalinaTotal);
+        assert.equal(gaj.pss13, base.pss13 - 300);
+        assert.equal(gaj.irMemory?.rendimentosTributaveis, base.irMemory!.rendimentosTributaveis - 3000);
+        const funcao = await run({ funcao: version(false, true) }, payroll);
+        assert.equal(funcao.pss13, base.pss13 + 100);
+        assert.equal(funcao.irMemory?.rendimentosTributaveis, base.irMemory!.rendimentosTributaveis - 1000);
+    }
+});
+
+test('incidência por verba: férias retiram do IR só um terço da verba isenta', async () => {
+    const params = { ...parameters(), ferias1_3: 1 };
+    const base = await calculateVacation(params);
+    params.agencyConfig!.creditIncidenceRules = { vacation: { gaj: [{ ir: false, reference: 'Synthetic fixture' }] } };
+    const result = await calculateVacation(params);
+    assert.equal(result.value, base.value);
+    assert.equal(result.irMemory?.rendimentosTributaveis, base.irMemory!.rendimentosTributaveis - 1000);
+});
+
+test('incidência por verba: vigência por competência, padrão sem cadastro e cadastro inválido', () => {
+    const config = configuration();
+    const resolve = (competence?: string) => resolveCreditIncidence(config, 'thirteenth', 'gaacta', competence);
+    assert.deepEqual(resolve('2026-12'), { ir: true, pss: true });
+    assert.deepEqual(resolveCreditIncidence(config, 'thirteenth', 'funcao', '2026-12'), { ir: true, pss: false });
+    config.creditIncidenceRules = { thirteenth: { gaacta: [
+        { validTo: '2026-06', ir: true, pss: true, reference: 'a' }, { validFrom: '2026-06', ir: false, pss: false, reference: 'b' }] } };
+    assert.deepEqual(resolve('2026-05'), { ir: true, pss: true });
+    assert.deepEqual(resolve('2026-06'), { ir: false, pss: false });
+    assert.deepEqual(resolve(), { ir: false, pss: false });
+    config.creditIncidenceRules = { thirteenth: { gaacta: [{ validFrom: '2026-06', ir: false, pss: false, reference: 'b' }] } };
+    assert.throws(() => resolve('2026-05'), /sem versão única/);
+    config.creditIncidenceRules = { thirteenth: { gaacta: [{ ir: false, reference: 'b' }] } };
+    assert.throws(() => resolve('2026-06'), /inválido/);
+});
