@@ -131,7 +131,7 @@ O valor de R$ 384,07 é o que está no site. Não foi encontrada atualização.
 
 ## Outras verbas
 
-1. **Indenização de transporte.** R$ 2.289,21 por mês desde 01/05/2025 e **R$ 2.391,30** em 2026, valor informado pelo usuário. A Portaria Conjunta nº 84/2025 manda corrigir pelo IPCA em janeiro de cada ano, desde 01/01/2026.
+1. **Indenização de transporte.** R$ 2.289,21 por mês desde 01/05/2025 e **R$ 2.391,30** em 2026, valor informado pelo usuário e citado pelo [escritório que representa a Fenassojaf](https://servidor.adv.br/indenizacao-transporte-oficiais-justica-reajuste-2027/), em 23/09/2026. A Portaria Conjunta nº 84/2025 manda corrigir pelo IPCA em janeiro de cada ano, desde 01/01/2026.
 2. **Insalubridade e periculosidade.** 5%, 10% ou 20%, e 10% para periculosidade, sobre o vencimento básico. Cedido: vencimento de origem, até o C13 de analista. Sem vínculo: C13 de analista. Em geral, igual à Justiça Federal.
 3. **Substituição.** Nos primeiros 30 dias, a remuneração mais vantajosa; depois, e na vacância desde o início, a da substituição. O afastamento do substituto não é pago (Portaria nº 718/2000, arts. 2º e 3º).
 4. **Saúde.** Reembolso do que foi pago, até 10% do subsídio de juiz substituto. O teto sobe 50% para maiores de 50 anos ou em caso de deficiência ou doença grave. O valor depende do plano. Fica para uma etapa futura, junto com os planos de autogestão de cada tribunal.
