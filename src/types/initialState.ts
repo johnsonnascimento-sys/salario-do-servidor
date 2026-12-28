@@ -195,6 +195,7 @@ export const INITIAL_STATE: CalculatorState = {
   decimoIncideGrat: true,
   decimoOutrasParcelas: 0,
   decimoRubricasInclusas: {},
+  decimoIncidencias: {},
 
   pensaoAlimenticiaAtiva: false,
   pensaoTipo: 'percentual',

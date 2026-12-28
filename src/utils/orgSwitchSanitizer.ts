@@ -160,6 +160,11 @@ export function sanitizeStateForOrgSwitch(
     adjustments.push('Auxílio-moradia desmarcado (não habilitado neste perfil).');
   }
 
+  if (!nextConfig.creditIncidenceRules?.thirteenth && Object.keys(state.decimoIncidencias ?? {}).length > 0) {
+    nextState.decimoIncidencias = {};
+    adjustments.push('Alterações de IR e previdência no 13º removidas (não disponíveis neste perfil).');
+  }
+
   const allowGaacta = nextCaps.specialCompensation.gaactaAvailable || Boolean(nextConfig.gaactaRules?.enabled);
   if (!allowGaacta && state.gaactaAtivo) {
     nextState.gaactaAtivo = false;

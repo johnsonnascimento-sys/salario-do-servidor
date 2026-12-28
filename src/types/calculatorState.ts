@@ -271,6 +271,8 @@ export interface CalculatorState extends GaactaCalculatorState, AlimonyCalculato
   decimoIncideGrat?: boolean;
   decimoOutrasParcelas?: number;
   decimoRubricasInclusas?: Record<string, boolean>;
+  /** IR e previdência alterados pela pessoa em "Personalizar cálculo" do 13º. */
+  decimoIncidencias?: import('./creditIncidence').CreditIncidenceChoices;
 
   // Specific for November Override (Debit Correction)
   manualDecimoTerceiroNov: boolean;

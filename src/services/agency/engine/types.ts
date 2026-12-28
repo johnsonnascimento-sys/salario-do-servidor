@@ -212,6 +212,7 @@ export interface IAgencyCalculationParams extends ICalculationParams {
     decimoIncideGrat?: boolean;
     decimoOutrasParcelas?: number;
     decimoRubricasInclusas?: Record<string, boolean>;
+    decimoIncidencias?: import('../../../types/creditIncidence').CreditIncidenceChoices;
     tabelaIR: string;
 
     // Hora Extra e Substituicao

@@ -6,9 +6,13 @@ import { CalculatorState, CourtConfig } from '../../../types';
 import { formatCurrency, getTablesForPeriod } from '../../../utils/calculations';
 import { createThirteenthPayroll, thirteenthSelection, ParcelSelection } from '../../../utils/thirteenthPayroll';
 import { useThirteenthPreview } from '../hooks/useThirteenthPreview';
+import { ThirteenthCompositionFields, type IncidenceStandards, type ThirteenthCompositionRow } from './ThirteenthCompositionFields';
+import { mapStateToAgencyParams } from '../../../services/agency/adapters/stateToParams';
+import { resolveThirteenthIncidence } from '../../../services/agency/engine/modules/creditIncidence';
 import { ThirteenthPaymentsEditor } from './ThirteenthPaymentsEditor';
 import { GAACTA_THIRTEENTH_NOTES } from '../../../utils/gaactaTexts';
 import { resolveOrgCapabilities } from '../../../services/config/orgCapabilities';
+import type { IncidenceCreditId } from '../../../types/creditIncidence';
 import { isGaactaCommission, resolveGaactaRule } from '../../../services/agency/engine/modules/gaactaCalculations';
 
 interface ThirteenthCardProps {
@@ -25,7 +29,7 @@ const editableFields = [
     'decimoIncideVencimento', 'decimoIncideGAJ', 'decimoIncideFuncao',
     'decimoIncideAQTitulo', 'decimoIncideAQTreino', 'decimoIncideVPNI',
     'decimoIncideATS', 'decimoIncideGrat', 'decimoIncideAbono',
-    'decimoRubricasInclusas', 'decimoOutrasParcelas', 'thirteenthPayroll'
+    'decimoRubricasInclusas', 'decimoIncidencias', 'decimoOutrasParcelas', 'thirteenthPayroll'
 ] as const satisfies readonly (keyof CalculatorState)[];
 type ThirteenthDraft = Pick<CalculatorState, typeof editableFields[number]>;
 const pickInputs = (state: CalculatorState): ThirteenthDraft =>
@@ -84,7 +88,7 @@ export const ThirteenthCard: React.FC<ThirteenthCardProps> = ({
     const hasAnnualGaacta = canRecordGaacta && (state.thirteenthPayroll?.gaactaIndemnity ?? 0) > 0;
     const specificCredits = specificCreditParts(specificCreditAmountsFromState(state))
         .filter(part => part.key !== 'gaacta' || !hasAnnualGaacta)
-        .map(part => ({ id: specificCreditReferenceId(part.key), descricao: part.label, valor: part.valor }));
+        .map(part => ({ id: specificCreditReferenceId(part.key), credit: part.key, descricao: part.label, valor: part.valor }));
     const labels = getRemunerationLabels(state.remunerationModel);
     const incideVenc = state.decimoIncideVencimento !== false;
     const incideGAJ = state.decimoIncideGAJ !== false;
@@ -96,6 +100,47 @@ export const ThirteenthCard: React.FC<ThirteenthCardProps> = ({
     const incideGrat = state.decimoIncideGrat !== false;
     const incideAbono = state.decimoIncideAbono !== false;
     const funcaoValor = incideFuncao ? funcaoValorBruta : 0;
+    const career = !state.commissionProfile;
+    const simpleRow = (credit: IncidenceCreditId, field: keyof CalculatorState, label: string, amount: number, checked: boolean): ThirteenthCompositionRow =>
+        ({ key: field, label, amount, checked, onChange: value => update(field, value), credits: [{ id: credit, label }] });
+    const compositionRows: ThirteenthCompositionRow[] = [
+        career ? simpleRow('vencimento', 'decimoIncideVencimento', labels.base, state.vencimento, incideVenc)
+            : simpleRow('origem', 'decimoIncideVencimento', 'Remuneração de origem', origemNoDecimo, incideVenc),
+        ...(career && labels.hasGratification ? [simpleRow('gaj', 'decimoIncideGAJ', labels.gratification, state.gaj, incideGAJ)] : []),
+        ...(funcaoValorBruta > 0 ? [simpleRow('funcao', 'decimoIncideFuncao', 'FC / CJ', funcaoValorBruta, incideFuncao)] : []),
+        ...(career && (state.aqTituloValor || 0) > 0 ? [simpleRow('aqTitulo', 'decimoIncideAQTitulo', 'AQ Títulos', state.aqTituloValor || 0, incideAQTitulo)] : []),
+        ...(career && (state.aqTreinoValor || 0) > 0 ? [simpleRow('aqTreino', 'decimoIncideAQTreino', 'AQ Treinamento', state.aqTreinoValor || 0, incideAQTreino)] : []),
+        ...(career && ((state.vpni_lei || 0) > 0 || (state.vpni_decisao || 0) > 0) ? [{
+            ...simpleRow('vpniLei', 'decimoIncideVPNI', 'VPNI (Quintos/Graduação)', (state.vpni_lei || 0) + (state.vpni_decisao || 0), incideVPNI),
+            credits: [
+                ...((state.vpni_lei || 0) > 0 ? [{ id: 'vpniLei' as const, label: 'VPNI (Lei)' }] : []),
+                ...((state.vpni_decisao || 0) > 0 ? [{ id: 'vpniDecisao' as const, label: 'VPNI (Decisão)' }] : []),
+            ],
+        }] : []),
+        ...(career && (state.ats || 0) > 0 ? [simpleRow('ats', 'decimoIncideATS', 'ATS (Anuênios)', state.ats, incideATS)] : []),
+        ...((state.gratEspecificaValor || 0) > 0
+            ? [simpleRow('gratificacao', 'decimoIncideGrat', 'Gratificação Específica (GAE/GAS)', state.gratEspecificaValor, incideGrat)] : []),
+        { ...simpleRow('abono', 'decimoIncideAbono', 'Abono de Permanência', valorAbono, incideAbono), disabled: !temAbonoAtivo,
+            note: temAbonoAtivo ? undefined : '(Requer módulo de abono de permanência ativo)' },
+        ...[...creditRubricas, ...specificCredits].map((credit, index): ThirteenthCompositionRow => {
+            const label = credit.descricao.trim() || `Crédito Dinâmico #${index + 1}`;
+            return { key: credit.id, label, amount: credit.valor || 0, checked: Boolean(state.decimoRubricasInclusas?.[credit.id]),
+                onChange: checked => update('decimoRubricasInclusas', { ...state.decimoRubricasInclusas, [credit.id]: checked }),
+                credits: 'credit' in credit ? [{ id: credit.credit, label }] : [] };
+        }),
+    ];
+    const choices = state.decimoIncidencias ?? {};
+    const changedCredits = compositionRows.filter(row => row.checked && !row.disabled && row.amount > 0)
+        .flatMap(row => row.credits).filter(credit => choices[credit.id]);
+    const standards = useMemo<IncidenceStandards | undefined>(() => {
+        if (!draft || !courtConfig?.creditIncidenceRules?.thirteenth) return undefined;
+        try {
+            const params = mapStateToAgencyParams(previewState, courtConfig.orgSlug || '', courtConfig);
+            return Object.fromEntries(compositionRows.flatMap(row => row.credits).map(({ id }) => [id, resolveThirteenthIncidence(params, id)]));
+        } catch {
+            return undefined; // A prévia informa o erro de cadastro.
+        }
+    }, [previewState, savedState, courtConfig, Boolean(draft)]);
     // Preview of the editable composition, never a substitute for engine totals/taxes.
     const baseSemFC = roundCurrency(
         (incideVenc ? state.commissionProfile ? origemNoDecimo : state.vencimento || 0 : 0) +
@@ -143,6 +188,7 @@ export const ThirteenthCard: React.FC<ThirteenthCardProps> = ({
             {selection.second !== false && <p className="text-body-xs text-neutral-500 dark:text-neutral-400">O adiantamento será considerado e abatido no fechamento; não será pago novamente.</p>}
             {partial && <p role="status" className="text-body-xs text-warning-700 dark:text-warning-300">Seleção parcial de uma simulação anterior. Revise em Personalizar cálculo antes de confirmar o recebimento unificado.</p>}
             {inputs.thirteenthPayroll && <p className="text-body-xs text-neutral-500 dark:text-neutral-400">Adiantamento: {inputs.thirteenthPayroll.firstMode === 'automatico' ? 'automático' : 'valores informados'}. Fechamento: {inputs.thirteenthPayroll.secondMode === 'automatico' ? 'automático' : 'valores manuais'}.</p>}
+            {changedCredits.length > 0 && <p role="status" className="text-body-xs text-warning-700 dark:text-warning-300">IR ou previdência alterados por você no 13º: {changedCredits.map(credit => credit.label).join(', ')}.</p>}
             {gaactaNote}
             {overview}
             <div className="flex justify-end border-t border-neutral-200 pt-4 dark:border-neutral-700">
@@ -155,181 +201,10 @@ export const ThirteenthCard: React.FC<ThirteenthCardProps> = ({
                 <h5 id={`${fieldId}-composition`} className="text-body font-semibold">Composição da remuneração de referência</h5>
                 <p className="text-body-xs text-neutral-500 dark:text-neutral-400">Selecione as parcelas que integram o cálculo. O abono mensal desta composição é distinto do abono próprio do 13º apurado pelo motor.</p>
                 {gaactaNote}
-                <div className="flex flex-col divide-y divide-neutral-200 dark:divide-neutral-700 [&>label]:py-3">
-                    {/* Vencimento Básico */}
-                    <label className={styles.checkboxLabel}>
-                        <input
-                            type="checkbox"
-                            className={styles.checkbox}
-                            checked={incideVenc}
-                            onChange={e => update('decimoIncideVencimento', e.target.checked)}
-                        />
-                        <span className="flex-1 flex items-center justify-between gap-2">
-                            <span className="text-body-xs text-neutral-700 dark:text-neutral-300">{state.commissionProfile ? 'Remuneração de origem' : labels.base}</span>
-                            <span className="font-mono text-body-xs text-neutral-600 dark:text-neutral-400 font-semibold">{formatCurrency(state.commissionProfile ? origemNoDecimo : state.vencimento)}</span>
-                        </span>
-                    </label>
-
-                    {!state.commissionProfile && labels.hasGratification && <label className={styles.checkboxLabel}>
-                        <input
-                            type="checkbox"
-                            className={styles.checkbox}
-                            checked={incideGAJ}
-                            onChange={e => update('decimoIncideGAJ', e.target.checked)}
-                        />
-                        <span className="flex-1 flex items-center justify-between gap-2">
-                            <span className="text-body-xs text-neutral-700 dark:text-neutral-300">{labels.gratification}</span>
-                            <span className="font-mono text-body-xs text-neutral-600 dark:text-neutral-400 font-semibold">{formatCurrency(state.gaj)}</span>
-                        </span>
-                    </label>}
-
-                    {/* FC / CJ */}
-                    {funcaoValorBruta > 0 && (
-                        <label className={styles.checkboxLabel}>
-                            <input
-                                type="checkbox"
-                                className={styles.checkbox}
-                                checked={incideFuncao}
-                                onChange={e => update('decimoIncideFuncao', e.target.checked)}
-                            />
-                            <span className="flex-1 flex items-center justify-between gap-2">
-                                <span className="text-body-xs text-neutral-700 dark:text-neutral-300">FC / CJ</span>
-                                <span className="font-mono text-body-xs text-neutral-600 dark:text-neutral-400 font-semibold">{formatCurrency(funcaoValorBruta)}</span>
-                            </span>
-                        </label>
-                    )}
-
-                    {/* AQ Títulos */}
-                    {!state.commissionProfile && (state.aqTituloValor || 0) > 0 && (
-                        <label className={styles.checkboxLabel}>
-                            <input
-                                type="checkbox"
-                                className={styles.checkbox}
-                                checked={incideAQTitulo}
-                                onChange={e => update('decimoIncideAQTitulo', e.target.checked)}
-                            />
-                            <span className="flex-1 flex items-center justify-between gap-2">
-                                <span className="text-body-xs text-neutral-700 dark:text-neutral-300">AQ Títulos</span>
-                                <span className="font-mono text-body-xs text-neutral-600 dark:text-neutral-400 font-semibold">{formatCurrency(state.aqTituloValor || 0)}</span>
-                            </span>
-                        </label>
-                    )}
-
-                    {/* AQ Treinamento */}
-                    {!state.commissionProfile && (state.aqTreinoValor || 0) > 0 && (
-                        <label className={styles.checkboxLabel}>
-                            <input
-                                type="checkbox"
-                                className={styles.checkbox}
-                                checked={incideAQTreino}
-                                onChange={e => update('decimoIncideAQTreino', e.target.checked)}
-                            />
-                            <span className="flex-1 flex items-center justify-between gap-2">
-                                <span className="text-body-xs text-neutral-700 dark:text-neutral-300">AQ Treinamento</span>
-                                <span className="font-mono text-body-xs text-neutral-600 dark:text-neutral-400 font-semibold">{formatCurrency(state.aqTreinoValor || 0)}</span>
-                            </span>
-                        </label>
-                    )}
-
-                    {/* VPNI (Lei e Decisão Judicial) */}
-                    {!state.commissionProfile && ((state.vpni_lei || 0) > 0 || (state.vpni_decisao || 0) > 0) && (
-                        <label className={styles.checkboxLabel}>
-                            <input
-                                type="checkbox"
-                                className={styles.checkbox}
-                                checked={incideVPNI}
-                                onChange={e => update('decimoIncideVPNI', e.target.checked)}
-                            />
-                            <span className="flex-1 flex items-center justify-between gap-2">
-                                <span className="text-body-xs text-neutral-700 dark:text-neutral-300">VPNI (Quintos/Graduação)</span>
-                                <span className="font-mono text-body-xs text-neutral-600 dark:text-neutral-400 font-semibold">{formatCurrency((state.vpni_lei || 0) + (state.vpni_decisao || 0))}</span>
-                            </span>
-                        </label>
-                    )}
-
-                    {/* ATS (Anuênios) */}
-                    {!state.commissionProfile && (state.ats || 0) > 0 && (
-                        <label className={styles.checkboxLabel}>
-                            <input
-                                type="checkbox"
-                                className={styles.checkbox}
-                                checked={incideATS}
-                                onChange={e => update('decimoIncideATS', e.target.checked)}
-                            />
-                            <span className="flex-1 flex items-center justify-between gap-2">
-                                <span className="text-body-xs text-neutral-700 dark:text-neutral-300">ATS (Anuênios)</span>
-                                <span className="font-mono text-body-xs text-neutral-600 dark:text-neutral-400 font-semibold">{formatCurrency(state.ats)}</span>
-                            </span>
-                        </label>
-                    )}
-
-                    {/* Gratificação Específica (GAE / GAS) */}
-                    {(state.gratEspecificaValor || 0) > 0 && (
-                        <label className={styles.checkboxLabel}>
-                            <input
-                                type="checkbox"
-                                className={styles.checkbox}
-                                checked={incideGrat}
-                                onChange={e => update('decimoIncideGrat', e.target.checked)}
-                            />
-                            <span className="flex-1 flex items-center justify-between gap-2">
-                                <span className="text-body-xs text-neutral-700 dark:text-neutral-300">Gratificação Específica (GAE/GAS)</span>
-                                <span className="font-mono text-body-xs text-neutral-600 dark:text-neutral-400 font-semibold">{formatCurrency(state.gratEspecificaValor)}</span>
-                            </span>
-                        </label>
-                    )}
-
-                    {/* Abono de Permanência */}
-                    <label className={`${styles.checkboxLabel} ${!temAbonoAtivo ? 'opacity-50 cursor-not-allowed' : ''}`}>
-                        <input
-                            type="checkbox"
-                            className={styles.checkbox}
-                            disabled={!temAbonoAtivo}
-                            checked={incideAbono}
-                            onChange={e => update('decimoIncideAbono', e.target.checked)}
-                        />
-                        <span className="flex-1 flex flex-col">
-                            <span className="flex items-center justify-between gap-2">
-                                <span className="text-body-xs text-neutral-700 dark:text-neutral-300">Abono de Permanência</span>
-                                <span className="font-mono text-body-xs text-neutral-600 dark:text-neutral-400 font-semibold">{formatCurrency(valorAbono)}</span>
-                            </span>
-                            {!temAbonoAtivo && (
-                                <span className="text-body-xs text-neutral-400 dark:text-neutral-500 font-normal">
-                                    (Requer módulo de abono de permanência ativo)
-                                </span>
-                            )}
-                        </span>
-                    </label>
-
-                    {[...creditRubricas, ...specificCredits].map((rubrica, idx) => {
-                        const isChecked = Boolean(state.decimoRubricasInclusas?.[rubrica.id]);
-                        const label = rubrica.descricao.trim() || `Crédito Dinâmico #${idx + 1}`;
-                        return (
-                            <label key={rubrica.id} className={styles.checkboxLabel}>
-                                <input
-                                    type="checkbox"
-                                    className={styles.checkbox}
-                                    checked={isChecked}
-                                    onChange={e => {
-                                        const current = state.decimoRubricasInclusas || {};
-                                        update('decimoRubricasInclusas', {
-                                            ...current,
-                                            [rubrica.id]: e.target.checked
-                                        });
-                                    }}
-                                />
-                                <span className="flex-1 flex items-center justify-between gap-2 min-w-0">
-                                    <span className="text-body-xs text-neutral-700 dark:text-neutral-300 min-w-0 break-words" title={label}>
-                                        {label}
-                                    </span>
-                                    <span className="font-mono text-body-xs text-neutral-600 dark:text-neutral-400 font-semibold shrink-0">
-                                        {formatCurrency(rubrica.valor || 0)}
-                                    </span>
-                                </span>
-                            </label>
-                        );
-                    })}
-                </div>
+                <ThirteenthCompositionFields rows={compositionRows} styles={styles} standards={standards} choices={choices}
+                    pensionLabel={state.commissionProfile?.kind === 'exclusive_cj' ? 'INSS' : 'Previdência'}
+                    pensionInformed={state.commissionProfile?.kind === 'external'}
+                    onChoicesChange={next => update('decimoIncidencias', next)} />
 
                 {/* Outras parcelas / Ajustes na base */}
                 <div className="pt-3 border-t border-neutral-200 dark:border-neutral-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2">

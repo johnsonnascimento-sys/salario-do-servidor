@@ -4,7 +4,8 @@ import { INITIAL_STATE, type CourtConfig } from '../src/types';
 import type { ThirteenthPayrollInput, ThirteenthEntry } from '../src/types/thirteenth';
 import { calculateVacation } from '../src/services/agency/engine/modules/vacationCalculations';
 import { resolveCreditIncidence } from '../src/services/agency/engine/modules/creditIncidence';
-import type { CreditIncidenceRules } from '../src/types/creditIncidence';
+import { normalizeIncidenceChoices, setIncidenceChoice } from '../src/utils/creditIncidenceChoices';
+import type { CreditIncidenceChoices, CreditIncidenceRules } from '../src/types/creditIncidence';
 import { mapStateToAgencyParams } from '../src/services/agency/adapters/stateToParams';
 import { calculateThirteenth } from '../src/services/agency/engine/modules/thirteenthCalculations';
 import { buildThirteenthReference, ThirteenthPendingError } from '../src/services/agency/engine/modules/thirteenthLedger';
@@ -318,4 +319,30 @@ test('incidência por verba: vigência por competência, padrão sem cadastro e 
     assert.throws(() => resolve('2026-05'), /sem versão única/);
     config.creditIncidenceRules = { thirteenth: { gaacta: [{ ir: false, reference: 'b' }] } };
     assert.throws(() => resolve('2026-06'), /inválido/);
+});
+
+test('escolha da pessoa por verba vence o cadastro e entra proporcional no fechamento agrupado', async () => {
+    const run = (decimoIncidencias: CreditIncidenceChoices, payroll = input()) =>
+        calculateThirteenth({ ...parameters(), decimoIncidencias, thirteenthPayroll: payroll });
+    const base = await run({});
+    const changed = await run({ gaj: { ir: false, pss: false }, funcao: { pss: true } });
+    assert.equal(changed.gratNatalinaTotal, base.gratNatalinaTotal);
+    // GAJ de 3000 fora e FC de 1000 dentro da previdência; alíquota sintética de 10%.
+    assert.equal(changed.pss13, base.pss13 - 200);
+    assert.equal(changed.irMemory?.rendimentosTributaveis, base.irMemory!.rendimentosTributaveis - 3000);
+
+    // Metade do cargo paga em um só lançamento agrupado: metade da GAJ sai das bases.
+    const half = input({ secondMode: 'manual', firstMode: 'informado', advances: [],
+        secondEntries: [{ id: 'g', target: 'grupo:cargo', description: 'Cargo', amount: base.thirteenthMemory!.cargoTotal / 2 }] });
+    const groupedBase = await run({}, half);
+    const grouped = await run({ gaj: { ir: false } }, half);
+    assert.equal(grouped.irMemory?.rendimentosTributaveis, groupedBase.irMemory!.rendimentosTributaveis - 1500);
+});
+
+test('escolhas salvas: descarta conteúdo desconhecido e voltar ao padrão apaga o registro', () => {
+    assert.deepEqual(normalizeIncidenceChoices({ gaj: { ir: false, pss: 'x' }, outra: { ir: true }, funcao: null, ats: {} }), { gaj: { ir: false } });
+    assert.deepEqual(normalizeIncidenceChoices(null), {});
+    const changed = setIncidenceChoice({}, 'gaj', 'ir', false, true);
+    assert.deepEqual(changed, { gaj: { ir: false } });
+    assert.deepEqual(setIncidenceChoice(changed, 'gaj', 'ir', true, true), {});
 });

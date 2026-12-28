@@ -1,0 +1,43 @@
+{
+  "id": "decimo_terceiro",
+  "presets": [
+    "decimo"
+  ],
+  "steps": [],
+  "card": {
+    "files": [
+      "src/components/Calculator/cards/ThirteenthCompositionFields.tsx"
+    ],
+    "entry": "src/components/Calculator/cards/ThirteenthCard.tsx"
+  },
+  "engine": {
+    "files": [
+      "src/services/agency/engine/modules/creditIncidence.ts"
+    ],
+    "entry": "src/services/agency/engine/modules/thirteenthLedger.ts"
+  },
+  "configuration": {
+    "layers": [
+      "power",
+      "org"
+    ],
+    "files": [
+      "src/services/config/mapEffectiveConfig.ts",
+      "supabase/migrations/20261230180000_pju_credit_incidence_rules.sql"
+    ]
+  },
+  "state": [
+    "src/utils/creditIncidenceChoices.ts",
+    "src/services/agency/adapters/stateToParams.ts",
+    "src/utils/calculatorState.ts"
+  ],
+  "result": [
+    "src/utils/calculatorResultRows.ts",
+    "src/services/exportService.ts"
+  ],
+  "rule": "src/docs/regras/DECIMO_TERCEIRO.md",
+  "tests": [
+    "tests/thirteenthCard.test.tsx",
+    "tests/thirteenthLedger.test.ts"
+  ]
+}

@@ -178,6 +178,7 @@ export function mapStateToAgencyParams(
         decimoIncideGrat: state.decimoIncideGrat !== false,
         decimoOutrasParcelas: state.decimoOutrasParcelas || 0,
         decimoRubricasInclusas: state.decimoRubricasInclusas || {},
+        decimoIncidencias: state.decimoIncidencias || {},
 
         // Hora Extra e Substituição (Fase 8)
         heQtd50: state.heQtd50 || 0,
