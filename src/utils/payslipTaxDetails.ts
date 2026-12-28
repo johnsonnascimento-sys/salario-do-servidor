@@ -1,3 +1,4 @@
+import { taxableAmount } from './baseIncomeTax';
 import { CalculatorState } from '../types';
 import type { PayslipResultRow } from '../types/user';
 import { getRemunerationLabels } from './remunerationPresentation';
@@ -119,6 +120,8 @@ export const buildIrrfDetails = (
     normalizeLabel(row.label).includes('ADICIONALQUALIFICACAO') ||
     normalizeLabel(row.label).includes('ADICIONALDEQUALIFICACAO1XVRJANEIROAJUNHO')
   );
+  // Mesmo lançamento da linha de hora extra abaixo: o primeiro que não é RRA.
+  const heMonthlyEntry = (state.overtimeCalculatedEntries ?? []).find(entry => entry.heTotal > 0 && (entry.excluirIR || !entry.isEA));
   const heMonthlyRow = findCreditRow(
     rows,
     (row) => normalizeLabel(row.label).includes('SERVICOEXTRAORDINARIO') && !normalizeLabel(row.label).includes('IREA')
@@ -144,7 +147,7 @@ export const buildIrrfDetails = (
         { label: 'VPNI - DECISÃO JUDICIAL', base: state.vpni_decisao || 0 },
         { label: 'ADICIONAL TEMPO DE SERVIÇO', base: state.ats || 0 },
         { label: 'ABONO DE PERMANÊNCIA', base: state.abonoPermanencia || 0 },
-        { label: 'HORA EXTRA (IR MENSAL)', base: heMonthlyRow?.value || 0 },
+        { label: 'HORA EXTRA (IR MENSAL)', base: taxableAmount(heMonthlyRow?.value || 0, heMonthlyEntry?.valorSemIR) },
         { label: 'SUBSTITUIÇÃO (IR MENSAL)', base: substMonthlyRow?.value || 0 },
         ...(state.rubricasExtras || [])
           .filter((rubrica) => (rubrica.incideIR && !rubrica.isEA || state.irEaCurrentYearKeys?.includes(`rubrica:${rubrica.id}`)) && Number(rubrica.valor) > 0 && rubrica.tipo !== 'D')

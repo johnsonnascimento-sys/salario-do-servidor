@@ -34,6 +34,8 @@ export interface Rubrica {
 
 export interface OvertimeEntry {
   composicaoBase?: Record<string, boolean>;
+  /** Verbas da base tiradas do IR neste lançamento (`false`). */
+  irPorVerba?: Record<string, boolean>;
   competenciasEA?: string[];
   id: string;
   qtd50: number;

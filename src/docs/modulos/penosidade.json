@@ -3,7 +3,7 @@
   "presets": ["penosidade"],
   "steps": [],
   "card": {
-    "files": ["src/components/Calculator/cards/HardshipPayCard.tsx"],
+    "files": ["src/components/Calculator/cards/HardshipPayCard.tsx", "src/components/Calculator/cards/BaseCompositionRows.tsx"],
     "entry": "src/components/Calculator/PresetCardContent.tsx"
   },
   "engine": {
@@ -29,5 +29,5 @@
     "src/services/exportService.ts"
   ],
   "rule": "src/docs/regras/PENOSIDADE.md",
-  "tests": ["tests/hardshipPay.test.tsx"]
+  "tests": ["tests/hardshipPay.test.tsx", "tests/baseIncomeTax.test.tsx"]
 }

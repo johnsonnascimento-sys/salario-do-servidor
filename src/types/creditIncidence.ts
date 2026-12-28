@@ -25,4 +25,5 @@ export interface CreditIncidenceRules {
 }
 
 /** Escolhas da pessoa na simulação. Guarda só o que difere do padrão. */
-export type CreditIncidenceChoices = Partial<Record<IncidenceCreditId, { ir?: boolean; pss?: boolean }>>;
+export type IncidenceChoicesOf<Id extends string> = Partial<Record<Id, { ir?: boolean; pss?: boolean }>>;
+export type CreditIncidenceChoices = IncidenceChoicesOf<IncidenceCreditId>;
