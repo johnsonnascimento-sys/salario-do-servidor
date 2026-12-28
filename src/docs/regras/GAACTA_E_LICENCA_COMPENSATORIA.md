@@ -42,12 +42,13 @@ A seleção afeta a base do crédito simulado, que segue as incidências do pró
 
 ## Justiça do Trabalho
 
-1. **TST, CSJT e Enamat:** [Resolução Administrativa TST nº 2.921/2026](https://juslaboris.tst.jus.br/handle/20.500.12178/265606), 15% desde 01/06/2026.
-2. **TRTs:** [Resolução CSJT nº 458/2026](https://juslaboris.tst.jus.br/handle/20.500.12178/272035), 15% desde 01/09/2026. CJ-4: só três por tribunal (art. 3º, parágrafo único). CJ sem vínculo efetivo ou de fora do Judiciário: 15% só sobre o CJ (art. 4º).
+1. **TST, CSJT e Enamat:** [Resolução Administrativa TST nº 2.921/2026](https://juslaboris.tst.jus.br/handle/20.500.12178/265606), 15% desde 01/06/2026, nos gabinetes e unidades do art. 2º. O [Ato nº 661/2026](https://juslaboris.tst.jus.br/handle/20.500.12178/272995) não mudou o percentual: incluiu a verba no 13º, tratou dos afastamentos e revogou a exclusão de cedidos.
+2. **TRTs:** [Resolução CSJT nº 458/2026](https://juslaboris.tst.jus.br/handle/20.500.12178/272035), 15% desde 01/09/2026. CJ-4: só três por tribunal (art. 3º, parágrafo único). CJ sem vínculo efetivo ou de fora do Judiciário: 15% só sobre o CJ (art. 4º). Trabalho presencial exigido ([Ato CSJT nº 154/2026](https://juslaboris.tst.jus.br/handle/20.500.12178/273657)). Essas três regras não valem para o TST.
 3. **Junho a agosto de 2026:** o card avisa que a verba existia só no TST, no CSJT e na Enamat (`gaacta_rules.versions[].notice`).
-4. **13º e férias:** entra no 13º e fica fora do terço (art. 5º). No 13º, a parte da GAACTA fica sem IR e previdência.
+4. **13º e férias:** entra no 13º e fica fora do terço (arts. 5º da Resolução nº 458 e 4º e 5º da nº 2.921). No 13º, a parte da GAACTA fica sem IR e previdência.
 5. **Horas extras:** acúmulo permitido no TST e no CSJT ([Resolução Administrativa nº 2.940/2026](https://juslaboris.tst.jus.br/handle/20.500.12178/267270)). A norma dos TRTs não trata do assunto. O card avisa.
-6. **Textos:** vêm de `org_capabilities.specialCompensation` (`gaactaNotes`, `gaactaVacationNote`, `gaactaThirteenthNotes`) e de `overtime.gaactaCumulationNote`. Sem eles, valem os textos por perfil de `src/utils/gaactaTexts.ts`.
+6. **Textos:** vêm de `org_capabilities.specialCompensation` (`gaactaNotes`, `gaactaVacationNote`, `gaactaThirteenthNotes`) e de `overtime.gaactaCumulationNote`. Sem eles, valem os textos por perfil de `src/utils/gaactaTexts.ts`. Cada nota diz se vale para o TST ou para os TRTs.
+7. **Servidor sem CJ:** os Atos CSJT [nº 151](https://juslaboris.tst.jus.br/handle/20.500.12178/273622) e [nº 153/2026](https://juslaboris.tst.jus.br/handle/20.500.12178/273635) autorizam a verba, de 01/12/2026 a 31/05/2027, para dois a quatro servidores de folha por TRT. Fica fora do cálculo e entra como crédito avulso.
 
 ## Justiça Eleitoral
 

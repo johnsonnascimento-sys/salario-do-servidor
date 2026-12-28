@@ -1,3 +1,12 @@
+## Notas da GAACTA na Justiça do Trabalho — 28/12/2026
+
+- **Percentual conferido:** segue em 15% para CJ-1 a CJ-4. O Ato TST nº 661/2026 tratou de 13º, afastamentos e cedidos (arts. 4º e 5º da Resolução Administrativa nº 2.921/2026).
+- **Notas do card:** passam a dizer o que vale no TST e o que vale nos TRTs. Trabalho presencial e 15% só sobre o CJ são regras dos TRTs.
+- **Banco:** `20261230260000_labor_court_gaacta_notes.sql` troca as notas e registra em `/admin/normas` os Atos TST nº 661 e CSJT nº 151, 153 e 154, e a Resolução Administrativa nº 3.032. Ainda não aplicada em produção.
+- **Fora do cálculo:** GAACTA de servidor de folha dos TRTs sem CJ, de 01/12/2026 a 31/05/2027 (Atos CSJT nº 151 e 153). Entra como crédito avulso.
+- **Não muda:** cálculo e holerites salvos.
+- **Testes:** `tests/laborCourtCalculator.test.ts`.
+
 ## Simulador da Justiça Eleitoral em beta — 28/12/2026
 
 - **Alcance:** TSE e 27 TREs, com as normas do TSE. Em beta: falta conferir com contracheques reais.

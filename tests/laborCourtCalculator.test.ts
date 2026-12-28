@@ -18,6 +18,7 @@ const sheet = JSON.parse(read('supabase/catalogs/pju/tst.json'));
 const migration = read('supabase/migrations/20261230220000_labor_courts_beta.sql');
 const abroadMigration = read('supabase/migrations/20261230230000_dailies_abroad.sql');
 const cardMigration = read('supabase/migrations/20261230240000_dailies_card.sql');
+const notesMigration = read('supabase/migrations/20261230260000_labor_court_gaacta_notes.sql');
 const baseline = JSON.parse(read('tests/fixtures/federal-irrf-baseline-2026.json'));
 
 /** Regras do PJU que a ficha herda, com os valores da JMU que ela precisa trocar. */
@@ -109,7 +110,12 @@ test('Justiça do Trabalho: textos, jornada e adicionais vêm da configuração'
     assert.deepEqual(caps.overtime.weeklyHoursPresets.map(({ hours, divisor }) => [hours, divisor]), [[40, 200], [30, 150], [20, 100]]);
     assert.equal(caps.overtime.gaactaIncompatibilityReference, undefined);
     assert.match(caps.overtime.gaactaCumulationNote!, /2\.940\/2026/);
-    assert.equal(caps.specialCompensation.gaactaNotes.length, 3);
+    // Presença, base só do CJ e limite de CJ-4 são regras dos TRTs; o TST tem lista própria de unidades.
+    const gaactaNotes = caps.specialCompensation.gaactaNotes;
+    assert.deepEqual(gaactaNotes.map(note => note.split(',')[0]), ['No TST', 'Nos TRTs', 'Nos TRTs', 'Nos TRTs', 'Continua nos afastamentos contados como efetivo exercício']);
+    assert.match(gaactaNotes[0], /4\.500 processos.*2\.921\/2026/);
+    assert.match(gaactaNotes[3], /trabalho presencial.*154\/2026/);
+    assert.match(caps.specialCompensation.gaactaThirteenthNotes![0], /661\/2026/);
     assert.match(caps.specialCompensation.gaactaVacationNote!, /458\/2026/);
     assert.equal(caps.specialCompensation.gaactaThirteenthNotes?.length, 2);
     assert.equal(config.nightShift?.blockForCommissioned, false);
@@ -143,9 +149,11 @@ test('Troca de órgão: a redução da diária não segue para quem não tem a r
 test('Justiça do Trabalho: ficha, lista de reserva e migration iguais; a migration só grava sobre a ficha vazia', async () => {
     const fallback = FALLBACK_PUBLIC_ORG_CATALOG.find(item => item.org_slug === 'tst')!;
     for (const key of ['org_name', 'short_name', 'status', 'description', 'display_order'] as const) assert.equal(fallback[key], sheet[key], key);
-    // A tabela do exterior entrou depois, em migration própria.
+    // A tabela do exterior e as notas atuais da GAACTA entraram depois, em migrations próprias.
     const { abroad: _abroad, ...nationalDailies } = configuration.dailies_rules;
-    assert.deepEqual(JSON.parse(migration.split('$jt_config$')[1]), { ...configuration, dailies_rules: nationalDailies });
+    const { org_capabilities: capabilities } = configuration;
+    assert.deepEqual(JSON.parse(migration.split('$jt_config$')[1]), { ...configuration, dailies_rules: nationalDailies,
+        org_capabilities: { ...capabilities, specialCompensation: { ...capabilities.specialCompensation, ...JSON.parse(notesMigration.split('$old$')[1]) } } });
 
     const db = new PGlite();
     try {
@@ -159,6 +167,8 @@ test('Justiça do Trabalho: ficha, lista de reserva e migration iguais; a migrat
         const beforeAbroad = await rows();
         await db.exec(abroadMigration);
         await db.exec(cardMigration);
+        const beforeNotes = await rows();
+        await db.exec(notesMigration);
         const first = await rows();
         assert.equal(first.find(row => row.org_slug === 'trt2').status, 'coming_soon');
         assert.deepEqual(first.find(row => row.org_slug === 'tst'), sheet);
@@ -168,8 +178,19 @@ test('Justiça do Trabalho: ficha, lista de reserva e migration iguais; a migrat
             assert.match(act.source, /^https:/);
             for (const item of act.applications) assert.ok(['implemented', 'review', 'update'].includes(item.status), act.number);
         }
+        const catalog = async () => (await db.query<any>('SELECT * FROM normative_acts ORDER BY id')).rows;
+        const saved = await catalog();
+        const find = (number: string) => saved.find(row => row.document.number === number && ['TST', 'CSJT'].includes(row.document.issuer));
+        assert.equal(acts.length, new Set(acts.map(act => [act.issuer, act.kind, act.number, act.year].join())).size);
+        for (const [amending, amended] of [['661', '2921'], ['154', '458']]) {
+            assert.deepEqual(find(amending).document.relations.map((item: any) => [item.kind, item.targetId]), [['amends', find(amended).id]]);
+        }
+        for (const number of ['3032', '151', '153']) assert.deepEqual(find(number).document.relations, []);
         await db.exec(cardMigration);
+        await db.exec(notesMigration);
         assert.deepEqual(await rows(), first);
+        assert.deepEqual(await catalog(), saved);
+        await db.query('UPDATE org_config SET configuration = $1 WHERE org_slug = $2', [beforeNotes.find(row => row.org_slug === 'tst').configuration, 'tst']);
         await db.exec(`UPDATE org_config SET configuration = configuration #- '{dailies_rules,abroad}'`);
         await db.exec(migration);
         assert.deepEqual(await rows(), beforeAbroad);
@@ -179,6 +200,10 @@ test('Justiça do Trabalho: ficha, lista de reserva e migration iguais; a migrat
         await assert.rejects(db.exec(migration), /diferente do esperado/);
         await db.exec('ROLLBACK');
         assert.deepEqual((await rows()).find(row => row.org_slug === 'tst').configuration, { payroll_rules: {} });
+
+        await db.exec(`UPDATE org_config SET configuration = '{"org_capabilities": {"specialCompensation": {"gaactaNotes": ["outra"]}}}' WHERE org_slug = 'tst'`);
+        await assert.rejects(db.exec(notesMigration), /diferentes do esperado/);
+        await db.exec('ROLLBACK');
     } finally {
         await db.close();
     }
