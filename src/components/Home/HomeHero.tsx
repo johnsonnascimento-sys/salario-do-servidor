@@ -6,6 +6,7 @@ import {
   Calculator,
   CalendarRange,
   FileSpreadsheet,
+  Scale,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { PublicOrgCatalogItem } from '../../types';
@@ -108,6 +109,28 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
                 <ArrowDown className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
+
+            <Link
+              to="/comparar"
+              className="group mt-4 flex max-w-xl items-center gap-3.5 rounded-2xl border border-brand-teal/40 bg-brand-teal/10 p-4 transition-colors hover:border-brand-teal hover:bg-brand-teal/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sky"
+            >
+              <span
+                aria-hidden="true"
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-teal/20 text-brand-teal"
+              >
+                <Scale className="h-5 w-5" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-body-lg font-bold text-white">Compare cargos lado a lado</span>
+                <span className="mt-0.5 block text-body text-neutral-300">
+                  Até três opções, do mesmo órgão ou de órgãos diferentes, com bruto, descontos e líquido.
+                </span>
+              </span>
+              <ArrowRight
+                className="h-5 w-5 shrink-0 text-brand-teal transition-transform group-hover:translate-x-1 motion-reduce:transform-none"
+                aria-hidden="true"
+              />
+            </Link>
 
             <div className="mt-8 border-t border-white/10 pt-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
