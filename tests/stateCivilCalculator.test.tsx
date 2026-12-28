@@ -30,37 +30,42 @@ test('a folha civil usa as mesmas 12 etapas da folha federal', () => {
     assert.ok(STATE_CIVIL_SECTIONS.every(section => section.label && section.description));
 });
 
-test('a simulação nova só pede o cargo: previdência e IAMSPE já vêm marcados, sem erro', async () => {
-    await mount(async ({ content, navigation, goTo, sidebar, tree }) => {
+test('a simulação nova já vem com o Escrevente, a previdência e o IAMSPE marcados, e o líquido', async () => {
+    await mount(async ({ content, navigation, goTo, sidebar, field, tree }) => {
         assert.equal(navigation().props.sections.length, 12);
         assert.match(textOf(content()), /deseja simular\.Versão beta: cálculo ainda não conferido com holerite real/);
         assert.doesNotMatch(textOf(content()), /Para calcular, responda|Escolha o cargo\./);
-        assert.equal(content().findAllByProps({ id: 'calculator-error' }).length, 0);
-        assert.match(sidebar(), /Falta 1 resposta/);
-        assert.deepEqual(Object.keys(navigation().props.badges).map(Number), [STATE_CIVIL_STEP.competence, STATE_CIVIL_STEP.basic]);
+        assert.equal(latest.calculationStatus, 'ready');
+        assert.doesNotMatch(sidebar(), /Falta/);
+        assert.deepEqual(Object.keys(navigation().props.badges).map(Number), [STATE_CIVIL_STEP.competence]);
+        const { positionId, step, limitedToRgpsCeiling, healthContributes } = latest.effectiveState.stateCivil!;
+        assert.deepEqual([positionId, step, limitedToRgpsCeiling, healthContributes], [ESCREVENTE.positionId, 'A', false, false]);
+        const labels = latest.resultRows.map(row => row.label).join();
+        assert.match(labels, /SPPREV/);
+        assert.doesNotMatch(labels, /IAMSPE/);
 
+        await goTo(STATE_CIVIL_STEP.basic);
+        assert.equal(field('Cargo').props.value, ESCREVENTE.positionId);
         await goTo(STATE_CIVIL_STEP.pension);
         const checked = content().findAllByProps({ type: 'radio' }).filter(item => item.props.checked);
         assert.deepEqual(checked.map(item => textOf(item.parent!)), ['Não, contribuo sobre toda a base', 'Não desconta']);
         assert.match(textOf(content()), /Já vem marcado “Não”.*Já vem marcado “Não desconta”/);
-
-        await goTo(STATE_CIVIL_STEP.result);
-        assert.match(textOf(content()), /Falta 1 resposta/);
         assert.equal(tree.root.findAllByProps({ role: 'alert' }).length, 0);
     });
 });
 
-test('com o cargo escolhido o líquido sai com as respostas já marcadas', async () => {
-    await mount(async ({ goTo, change, sidebar }) => {
+test('o cargo efetivo vazio volta a ser o Escrevente, e o só em comissão escolhe a classe', async () => {
+    await mount(async ({ goTo, change, sidebar, field }) => {
         await goTo(STATE_CIVIL_STEP.basic);
-        await change('Cargo', ESCREVENTE.positionId);
+        await change('Situação', 'so_comissao');
+        assert.equal(latest.effectiveState.stateCivil?.positionId, '');
+        assert.match(sidebar(), /Falta 1 resposta/);
+        await change('Situação', 'efetivo');
+        assert.equal(field('Cargo').props.value, ESCREVENTE.positionId);
         assert.equal(latest.calculationStatus, 'ready');
-        assert.doesNotMatch(sidebar(), /Falta/);
-        const labels = latest.resultRows.map(row => row.label).join();
-        assert.match(labels, /SPPREV/);
-        assert.doesNotMatch(labels, /IAMSPE/);
-        assert.equal(latest.effectiveState.stateCivil?.limitedToRgpsCeiling, false);
-        assert.equal(latest.effectiveState.stateCivil?.healthContributes, false);
+        // Limpar volta ao começo, com o cargo escolhido.
+        await act(async () => patch({ stateCivil: undefined }));
+        assert.equal(latest.effectiveState.stateCivil?.positionId, ESCREVENTE.positionId);
     });
 });
 
@@ -68,7 +73,7 @@ test('a pessoa preenche a folha básica e chega ao líquido do motor', async () 
     await mount(async ({ content, navigation, goTo, change, check, sidebar, field, button }) => {
         await goTo(STATE_CIVIL_STEP.basic);
         const options = () => field('Cargo').findAllByType('option').map(textOf);
-        assert.equal(options().length, 27);
+        assert.equal(options().length, 26);
         await change('Buscar cargo', 'escrevente tecnico');
         assert.match(textOf(content()), /1 cargo encontrado/);
         await change('Cargo', ESCREVENTE.positionId);
@@ -423,6 +428,7 @@ test('abate-teto: a etapa Descontos mostra a estimativa e o resultado só a repe
     await mount(async ({ content, goTo }) => {
         await goTo(STATE_CIVIL_STEP.discounts);
         const card = () => textOf(content().findAll(node => node.type === 'section' && node.props.id === 'abate-teto')[0]);
+        await act(async () => patch({ stateCivil: { ...ESCREVENTE, age: null } }));
         assert.match(card(), /depois de responder às perguntas em aberto/);
         await act(async () => patch({ stateCivil: { ...ESCREVENTE } }));
         const net = latest.effectiveState.liquido;

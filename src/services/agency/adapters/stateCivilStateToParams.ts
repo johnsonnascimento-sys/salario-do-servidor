@@ -32,8 +32,8 @@ export const stateCivilCompetence = (state: StateCompetence) =>
 export const formatCompetence = (competence: string) => `${competence.slice(5)}/${competence.slice(0, 4)}`;
 
 /**
- * Respostas da tela. A simulação nova começa sem cargo, com a SPPREV sobre toda a base e sem desconto do IAMSPE,
- * para o líquido aparecer assim que o cargo for escolhido. A pessoa troca na etapa Previdência.
+ * Respostas da tela. A simulação nova começa com a SPPREV sobre toda a base e sem desconto do IAMSPE, e a tela
+ * escolhe o cargo com `withDefaultStateCivilPosition`. A pessoa troca nas etapas Dados básicos e Previdência.
  */
 export const stateCivilInputsOf = (state: StateInputs): StateCivilInputs => {
     const inputs: StateCivilInputs = state.stateCivil ?? { situation: 'efetivo', positionId: '', workplace: 'geral', step: '' };
@@ -94,6 +94,18 @@ export function stateCivilSteps(config: CourtConfig, competence: string, referen
     return Object.entries(getPeriodData(periodo, config).salario[reference] ?? {})
         .map(([step, value]): [string, number] => [step, Number(value)])
         .sort(([a], [b]) => a.localeCompare(b, 'pt-BR', { numeric: true }));
+}
+
+/** Cargo efetivo que já vem escolhido, como nas folhas do PJU e do MPU. */
+export const DEFAULT_STATE_CIVIL_POSITION = 'escrevente_tecnico_judiciario';
+
+/** Respostas com o cargo padrão quando o cargo efetivo está vazio; `null` quando não há o que preencher. */
+export function withDefaultStateCivilPosition(config: CourtConfig, competence: string, inputs: StateCivilInputs): StateCivilInputs | null {
+    if (inputs.situation === 'so_comissao' || inputs.positionId) return null;
+    const position = stateCivilPositionOptions(config, competence, inputs.situation).find(item => item.id === DEFAULT_STATE_CIVIL_POSITION);
+    // Em mês sem tabela não há grau para escolher: o preenchimento espera um mês disponível.
+    if (!position || stateCivilSteps(config, competence, position.reference).length === 0) return null;
+    return changeStateCivilPosition(config, competence, inputs, position.id).inputs;
 }
 
 export interface StateCivilChange {

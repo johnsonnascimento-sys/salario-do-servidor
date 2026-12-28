@@ -1,5 +1,11 @@
+## Página inicial mais curta — 28/12/2026
+
+- **Página inicial:** saem as seções **Tudo o que compõe o seu salário, em um só lugar** e **Como seu salário é calculado**, além do botão **Como o cálculo é feito**, que levava à segunda.
+- **Não muda:** nenhum cálculo nem configuração.
+
 ## TJSP: sem o quadro "Para calcular, responda" — 28/12/2026
 
+- **Cargo:** a simulação nova já vem com o **Escrevente Técnico Judiciário**, grau A, e mostra o líquido ao abrir. A pessoa troca em **Dados básicos**.
 - **Tela:** o quadro amarelo sai das etapas **Competência** e **Resultado**. A barra continua dizendo quantas respostas faltam, o resumo lateral (no computador) diz quais, e o menu marca as etapas.
 - **Não muda:** nenhum cálculo nem holerite salvo.
 - **Testes:** `npm run test:tjsp`.

@@ -1,10 +1,11 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, AlertTriangle } from 'lucide-react';
 import {
     missingStateCivilAnswers,
     stateCivilCompetence,
     stateCivilCompetenceGaps,
     stateCivilInputsOf,
+    withDefaultStateCivilPosition,
     type StateCivilChange,
 } from '../../services/agency/adapters/stateCivilStateToParams';
 import type { StateCivilInputs } from '../../types/stateCivilPayroll';
@@ -43,6 +44,12 @@ export const StateCivilCalculator: React.FC<StatePayrollCalculatorProps> = (prop
         () => competence < courtConfig.stateCivilPayroll!.rules.first_competence || stateCivilCompetenceGaps(courtConfig, competence).length > 0,
         [courtConfig, competence],
     );
+    // Sem lista de dependências: a troca de órgão pode limpar as respostas na mesma passada em que o cargo é preenchido.
+    useEffect(() => {
+        const next = withDefaultStateCivilPosition(courtConfig, competence, inputs);
+        if (next) update('stateCivil', next);
+    });
+
     // Sem as respostas não há erro: a barra diz quantas faltam, o resumo lateral diz quais e o menu marca as etapas.
     const missing = unavailable ? [] : missingStateCivilAnswers(courtConfig, competence, inputs);
     const missingIds = missing.map(item => item.id).join();

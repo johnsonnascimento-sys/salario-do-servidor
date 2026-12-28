@@ -1,7 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowDown,
   ArrowRight,
   Calculator,
   CalendarRange,
@@ -15,7 +14,6 @@ import './home-hero.css';
 
 export interface HomeHeroProps {
   onChooseOrg: () => void;
-  onHowItWorks: () => void;
   catalogItems: PublicOrgCatalogItem[];
   catalogLoading: boolean;
 }
@@ -53,7 +51,6 @@ const HERO_PILLARS: HeroPillar[] = [
 
 export const HomeHero: React.FC<HomeHeroProps> = ({
   onChooseOrg,
-  onHowItWorks,
   catalogItems,
   catalogLoading,
 }) => {
@@ -90,7 +87,7 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
               Feito para servidores públicos simularem cada adicional, desconto e o valor líquido pelas regras vigentes do órgão no mês e ano escolhidos.
             </p>
 
-            <div className="mt-7 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
+            <div className="mt-7">
               <button
                 type="button"
                 onClick={onChooseOrg}
@@ -98,15 +95,6 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
               >
                 <span>Simular meu salário</span>
                 <ArrowRight className="h-5 w-5" aria-hidden="true" />
-              </button>
-
-              <button
-                type="button"
-                onClick={onHowItWorks}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 py-3 text-body-lg font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sky dark:border-white/20 dark:bg-neutral-800/50 dark:hover:bg-neutral-800/80"
-              >
-                <span>Como o cálculo é feito</span>
-                <ArrowDown className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
