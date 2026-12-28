@@ -31,9 +31,18 @@ export const stateCivilCompetence = (state: StateCompetence) =>
 
 export const formatCompetence = (competence: string) => `${competence.slice(5)}/${competence.slice(0, 4)}`;
 
-/** Respostas da tela. A simulação nova começa sem cargo, sem previdência e sem IAMSPE: nada é suposto. */
-export const stateCivilInputsOf = (state: StateInputs): StateCivilInputs =>
-    state.stateCivil ?? { situation: 'efetivo', positionId: '', workplace: 'geral', step: '' };
+/**
+ * Respostas da tela. A simulação nova começa sem cargo, com a SPPREV sobre toda a base e sem desconto do IAMSPE,
+ * para o líquido aparecer assim que o cargo for escolhido. A pessoa troca na etapa Previdência.
+ */
+export const stateCivilInputsOf = (state: StateInputs): StateCivilInputs => {
+    const inputs: StateCivilInputs = state.stateCivil ?? { situation: 'efetivo', positionId: '', workplace: 'geral', step: '' };
+    return {
+        ...inputs,
+        limitedToRgpsCeiling: inputs.limitedToRgpsCeiling ?? false,
+        healthContributes: inputs.healthContributes ?? false,
+    };
+};
 
 /** O que falta cadastrar para oferecer o mês; vazio quando ele pode ser calculado. */
 export function stateCivilCompetenceGaps(config: CourtConfig, competence: string): string[] {
@@ -117,7 +126,8 @@ export function changeStateCivilSituation(config: CourtConfig, competence: strin
         removed: [
             ...(leavesOwn && own.positionId ? ['cargo efetivo'] : []),
             ...(situation === 'efetivo' && held?.positionId ? ['cargo em comissão'] : []),
-            ...(leavesOwn && limitedToRgpsCeiling !== undefined ? ['respostas da previdência'] : []),
+            // A resposta que já vem marcada não é perda: só avisa o que a pessoa mudou.
+            ...(leavesOwn && (limitedToRgpsCeiling || includeOptionalParcels) ? ['respostas da previdência'] : []),
             ...next.removed,
         ],
     };
@@ -177,7 +187,7 @@ export type StateCivilAnswerId = MonthAnswerId | StateCivilEventAnswerId;
 
 const isAge = (age: number | null | undefined) => typeof age === 'number';
 
-/** Perguntas sem resposta. O motor não calcula com elas em aberto, porque nenhuma tem padrão seguro. */
+/** Perguntas sem resposta. O motor não calcula com elas em aberto; o padrão da tela vem de `stateCivilInputsOf`. */
 export function missingStateCivilAnswers(config: CourtConfig, competence: string, inputs: StateCivilInputs): { id: StateCivilAnswerId; message: string }[] {
     const ages = inputs.healthContributes ? [inputs.age, ...(inputs.beneficiaryAges ?? []), ...(inputs.aggregateAges ?? [])] : [];
     const month = [

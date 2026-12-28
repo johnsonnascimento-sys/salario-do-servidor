@@ -31,23 +31,40 @@ test('a folha civil usa as mesmas 12 etapas da folha federal', () => {
     assert.ok(STATE_CIVIL_SECTIONS.every(section => section.label && section.description));
 });
 
-test('sem respostas a tela diz o que falta e onde responder, sem erro e sem líquido', async () => {
+test('a simulação nova só pede o cargo: previdência e IAMSPE já vêm marcados, sem erro', async () => {
     await mount(async ({ content, navigation, button, goTo, sidebar, tree }) => {
         assert.equal(navigation().props.sections.length, 12);
         assert.match(textOf(content()), /Para calcular, responda/);
         assert.match(textOf(content()), /deseja simular\.Versão beta: cálculo ainda não conferido com holerite real.*Para calcular, responda/);
         assert.equal(content().findAllByProps({ id: 'calculator-error' }).length, 0);
-        assert.match(sidebar(), /Faltam 3 respostas/);
-        assert.deepEqual(Object.keys(navigation().props.badges).map(Number), [STATE_CIVIL_STEP.competence, STATE_CIVIL_STEP.basic, STATE_CIVIL_STEP.pension]);
+        assert.match(sidebar(), /Falta 1 resposta/);
+        assert.deepEqual(Object.keys(navigation().props.badges).map(Number), [STATE_CIVIL_STEP.competence, STATE_CIVIL_STEP.basic]);
 
         // O aviso leva à etapa da pergunta.
-        await act(async () => button('Diga se há desconto do IAMSPE.')!.props.onClick());
-        assert.equal(navigation().props.step, STATE_CIVIL_STEP.pension);
-        assert.equal(content().findAllByProps({ type: 'radio' }).filter(item => item.props.checked).length, 0);
+        await act(async () => button('Escolha o cargo.')!.props.onClick());
+        assert.equal(navigation().props.step, STATE_CIVIL_STEP.basic);
+        await goTo(STATE_CIVIL_STEP.pension);
+        const checked = content().findAllByProps({ type: 'radio' }).filter(item => item.props.checked);
+        assert.deepEqual(checked.map(item => textOf(item.parent!)), ['Não, contribuo sobre toda a base', 'Não desconta']);
+        assert.match(textOf(content()), /Já vem marcado “Não”.*Já vem marcado “Não desconta”/);
 
         await goTo(STATE_CIVIL_STEP.result);
-        assert.match(textOf(content()), /Faltam 3 respostas/);
+        assert.match(textOf(content()), /Falta 1 resposta/);
         assert.equal(tree.root.findAllByProps({ role: 'alert' }).length, 0);
+    });
+});
+
+test('com o cargo escolhido o líquido sai com as respostas já marcadas', async () => {
+    await mount(async ({ goTo, change, sidebar }) => {
+        await goTo(STATE_CIVIL_STEP.basic);
+        await change('Cargo', ESCREVENTE.positionId);
+        assert.equal(latest.calculationStatus, 'ready');
+        assert.doesNotMatch(sidebar(), /Falta/);
+        const labels = latest.resultRows.map(row => row.label).join();
+        assert.match(labels, /SPPREV/);
+        assert.doesNotMatch(labels, /IAMSPE/);
+        assert.equal(latest.effectiveState.stateCivil?.limitedToRgpsCeiling, false);
+        assert.equal(latest.effectiveState.stateCivil?.healthContributes, false);
     });
 });
 
@@ -154,7 +171,10 @@ test('troca de cargo e de situação remove só o incompatível, e desfazer rest
     const cabinet = stateCivilPositionOptions(courtConfig, competence, 'efetivo').find(item => !item.workplaces.gabinete)!;
     assert.deepEqual(changeStateCivilPosition(courtConfig, competence, { ...ESCREVENTE, workplace: 'gabinete' }, cabinet.id).removed, ['lotação em gabinete']);
     const commission = changeStateCivilSituation(courtConfig, competence, ESCREVENTE, 'so_comissao');
-    assert.deepEqual(commission.removed, ['cargo efetivo', 'respostas da previdência']);
+    assert.deepEqual(commission.removed, ['cargo efetivo']);
+    // Só a resposta que difere do padrão da tela se perde com a troca.
+    const limited = changeStateCivilSituation(courtConfig, competence, { ...ESCREVENTE, limitedToRgpsCeiling: true }, 'so_comissao');
+    assert.deepEqual(limited.removed, ['cargo efetivo', 'respostas da previdência']);
     assert.deepEqual(missingStateCivilAnswers(courtConfig, competence, commission.inputs).map(item => item.id), ['cargo']);
 
     await mount(async ({ goTo, change, button }) => {
@@ -289,6 +309,10 @@ test('trocas do efetivo em comissão aproveitam o cargo que continua e tiram o i
     const again = changeStateCivilSituation(courtConfig, competence, only.inputs, 'efetivo_em_comissao');
     assert.deepEqual([again.inputs.positionId, again.inputs.commission?.positionId, again.removed], ['', 'assistente_judiciario', []]);
     assert.deepEqual(missingStateCivilAnswers(courtConfig, competence, again.inputs).map(item => item.id), ['cargo', 'previdencia']);
+    // Na tela, a previdência volta marcada, e o que a pessoa não mudou não vira aviso de perda.
+    assert.equal(stateCivilInputsOf({ stateCivil: again.inputs }).limitedToRgpsCeiling, false);
+    const untouched = changeStateCivilSituation(courtConfig, competence, stateCivilInputsOf({}), 'so_comissao');
+    assert.deepEqual(untouched.removed, []);
 });
 
 test('insalubridade em cargo com parcela em reais pede confirmação', async () => {

@@ -102,7 +102,8 @@ export const StateCivilPensionSection: React.FC<Props> = ({ courtConfig, state, 
                             <p>Quem ingressou depois do início do regime complementar costuma ter o limite. Quem ingressou antes só tem o limite se aderiu a ele. Quem veio de outro cargo público, sem intervalo, pode ter mantido a regra antiga.</p>
                         </>
                     }>
-                    <StateCivilYesNo name="teto-inss" legend="Sua previdência é limitada ao teto do INSS?" hint={regimeNote}
+                    <StateCivilYesNo name="teto-inss" legend="Sua previdência é limitada ao teto do INSS?"
+                        hint={['Já vem marcado “Não”. Confira no contracheque e troque, se for o seu caso.', regimeNote].filter(Boolean).join(' ')}
                         value={inputs.limitedToRgpsCeiling} options={{ yes: 'Sim, a base para no teto', no: 'Não, contribuo sobre toda a base' }}
                         onChange={limitedToRgpsCeiling => onChange({
                             limitedToRgpsCeiling, ...(!limitedToRgpsCeiling && { complementaryPercent: undefined }),
@@ -147,6 +148,7 @@ export const StateCivilPensionSection: React.FC<Props> = ({ courtConfig, state, 
                 </>
             }>
                 <StateCivilYesNo name="iamspe-desconto" legend="Há desconto do IAMSPE no seu contracheque?" value={inputs.healthContributes}
+                    hint="IAMSPE é a assistência médica do servidor estadual. Já vem marcado “Não desconta”: se o desconto aparece no seu contracheque, marque “Sim”."
                     options={{ yes: 'Sim, há desconto', no: 'Não desconta' }} onChange={healthContributes => onChange({ healthContributes })} />
                 {inputs.healthContributes && (
                     <div className="space-y-4">
