@@ -157,3 +157,66 @@ test('desconto manual de férias antecipadas funciona diretamente na frente do c
     assert.ok(manual.patches.some(([key, value]) => key === 'feriasDesc' && value === 2000));
     act(() => manual.tree.unmount());
 });
+
+const incidenceConfig: CourtConfig = { ...config,
+    creditIncidenceRules: { vacation: Object.fromEntries(['vencimento', 'gaj', 'funcao', 'abono', 'gaacta', 'licencaAcervo', 'licencaBage']
+        .map(credit => [credit, [{ ir: true, reference: 'Synthetic fixture' }]])) } };
+const renderIncidence = (raw: CalculatorState, courtConfig: CourtConfig = incidenceConfig) => {
+    const patches: any[] = [];
+    let tree!: ReturnType<typeof create>;
+    act(() => { tree = create(<VacationCard state={{ ...raw, vencimento: 6000, gaj: 3000 }} inputState={raw} update={(...patch) => patches.push(patch)}
+        styles={styles} courtConfig={courtConfig} competenciaReferencia="11/2026" calculationReady />); });
+    return { tree, patches };
+};
+const irOf = (tree: ReturnType<typeof create>, label: string) => tree.root.findAllByType('input').find(node => node.props['aria-label'] === `IR: ${label}`);
+
+test('IR por verba nas férias: padrão, prévia do motor, gravação ao aplicar e aviso no card fechado', async () => {
+    const { tree, patches } = renderIncidence(input);
+    act(() => button(tree, 'Personalizar cálculo').props.onClick()); await flush();
+    assert.equal(irOf(tree, 'GAJ')!.props.checked, true);
+    assert.match(textOf(tree.root), /IR: R\$\s333,33/);
+    assert.ok(!tree.root.findAllByType('input').some(node => String(node.props['aria-label']).startsWith('Previdência')));
+    act(() => irOf(tree, 'GAJ')!.props.onChange({ target: { checked: false } })); await flush();
+    assert.match(textOf(tree.root), /Adicional: R\$\s3.333,33IR: R\$\s233,33/);
+    assert.deepEqual(patches, []);
+    act(() => button(tree, 'Aplicar ajustes').props.onClick());
+    assert.deepEqual(patches, [['feriasIncidencias', { gaj: { ir: false } }]]);
+    act(() => tree.unmount());
+
+    const changed = { ...input, feriasIncidencias: { gaj: { ir: false } } };
+    const closed = renderIncidence(changed);
+    assert.match(textOf(closed.tree.root), /IR alterado por você nas férias: GAJ\./);
+    act(() => button(closed.tree, 'Personalizar cálculo').props.onClick()); await flush();
+    act(() => button(closed.tree, 'Restaurar IR padrão').props.onClick()); await flush();
+    act(() => button(closed.tree, 'Aplicar ajustes').props.onClick());
+    assert.deepEqual(closed.patches, [['feriasIncidencias', {}]]);
+    act(() => closed.tree.unmount());
+});
+
+test('IR por verba nas férias: oculto com valor manual e sem cadastro', async () => {
+    const manual = renderIncidence({ ...input, manualFerias: true, ferias1_3: 5000, feriasIncidencias: { gaj: { ir: false } } });
+    assert.doesNotMatch(textOf(manual.tree.root), /IR alterado/);
+    act(() => button(manual.tree, 'Personalizar cálculo').props.onClick()); await flush();
+    assert.equal(irOf(manual.tree, 'GAJ'), undefined);
+    assert.match(textOf(manual.tree.root), /Com valor manual, o IR incide sobre o adicional inteiro/);
+    assert.match(textOf(manual.tree.root), /IR: R\$\s500,00/);
+    act(() => manual.tree.unmount());
+    const plain = renderIncidence(input, config);
+    act(() => button(plain.tree, 'Personalizar cálculo').props.onClick()); await flush();
+    assert.equal(irOf(plain.tree, 'GAJ'), undefined);
+    act(() => plain.tree.unmount());
+});
+
+test('JMU e CJF avisam que a norma deixa a GAACTA fora do terço; regra geral não', async () => {
+    for (const [normativeProfile, pattern] of [['stm', /Resolução STM nº 397\/2026/], ['cjf', /Resoluções CJF nº 986 e 987\/2026/], ['generic', null]] as const) {
+        const { tree } = renderIncidence({ ...input, funcao: 'cj3' }, { ...incidenceConfig,
+            bases: { ...config.bases, funcoes: { fc1: 1000, cj3: 2000 } },
+            capabilities: { specialCompensation: { normativeProfile } },
+            gaactaRules: { enabled: true, versions: [{ validFrom: '2026-06', percentage: 0.15, reference: 'Synthetic fixture' }] } });
+        act(() => button(tree, 'Personalizar cálculo').props.onClick()); await flush();
+        const text = textOf(tree.root);
+        if (pattern) { assert.match(text, pattern); assert.match(text, /só para simulação/); }
+        else assert.doesNotMatch(text, /só para simulação/);
+        act(() => tree.unmount());
+    }
+});

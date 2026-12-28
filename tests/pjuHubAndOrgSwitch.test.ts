@@ -260,3 +260,14 @@ test('AgencyCalculationEngine calcula pju-geral com carreira comum, HE 40h/200, 
   assert.equal(result.breakdown.auxilioNatalidade, 718.58);
   assert.ok((result.breakdown.heTotal ?? 0) > 0);
 });
+
+test('troca de órgão mantém IR e previdência por verba onde há cadastro e remove onde não há', () => {
+  const state = { ...INITIAL_STATE, decimoIncidencias: { gaj: { ir: false } }, feriasIncidencias: { gaj: { ir: false } } };
+  const rule = [{ ir: true, pss: true, reference: 'Synthetic fixture' }];
+  const base = { bases: { salario: {}, funcoes: {} } } as unknown as CourtConfig;
+  const kept = sanitizeStateForOrgSwitch(state, { ...base, creditIncidenceRules: { thirteenth: { gaj: rule }, vacation: { gaj: rule } } });
+  assert.deepEqual([kept.nextState.decimoIncidencias, kept.nextState.feriasIncidencias], [state.decimoIncidencias, state.feriasIncidencias]);
+  const removed = sanitizeStateForOrgSwitch(state, base);
+  assert.deepEqual([removed.nextState.decimoIncidencias, removed.nextState.feriasIncidencias], [{}, {}]);
+  assert.equal(removed.adjustments.filter(text => /^Alterações de IR/.test(text)).length, 2);
+});

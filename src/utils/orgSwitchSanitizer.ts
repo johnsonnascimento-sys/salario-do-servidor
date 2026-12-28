@@ -165,6 +165,11 @@ export function sanitizeStateForOrgSwitch(
     adjustments.push('Alterações de IR e previdência no 13º removidas (não disponíveis neste perfil).');
   }
 
+  if (!nextConfig.creditIncidenceRules?.vacation && Object.keys(state.feriasIncidencias ?? {}).length > 0) {
+    nextState.feriasIncidencias = {};
+    adjustments.push('Alterações de IR nas férias removidas (não disponíveis neste perfil).');
+  }
+
   const allowGaacta = nextCaps.specialCompensation.gaactaAvailable || Boolean(nextConfig.gaactaRules?.enabled);
   if (!allowGaacta && state.gaactaAtivo) {
     nextState.gaactaAtivo = false;

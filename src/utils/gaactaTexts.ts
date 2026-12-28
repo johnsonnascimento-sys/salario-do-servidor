@@ -1,6 +1,12 @@
 /** Aviso dos órgãos cuja norma da GAACTA não trata do acúmulo com horas extras. */
 export const GAACTA_OVERTIME_NO_RULE = 'A norma da GAACTA deste órgão não traz regra sobre o acúmulo com horas extras. Confirme com o órgão antes de lançar as duas.';
 
+/** Aviso do card de férias, por norma do órgão. */
+export const GAACTA_VACATION_NOTES: Partial<Record<string, string>> = {
+    cjf: 'O art. 4º das Resoluções CJF nº 986 e 987/2026 deixa a GAACTA fora da base de adicionais e gratificações, como o terço de férias. A opção GAACTA abaixo serve só para simulação.',
+    stm: 'O art. 4º da Resolução STM nº 397/2026 deixa a GAACTA fora da base de adicionais e gratificações, como o terço de férias. A opção GAACTA abaixo serve só para simulação.',
+};
+
 /** Orientação do card do 13º, por norma do órgão. */
 export const GAACTA_THIRTEENTH_NOTES: Partial<Record<string, readonly string[]>> = {
     cjf: [

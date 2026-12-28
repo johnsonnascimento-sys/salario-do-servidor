@@ -6,7 +6,7 @@
   "steps": [],
   "card": {
     "files": [
-      "src/components/Calculator/cards/ThirteenthCompositionFields.tsx"
+      "src/components/Calculator/cards/CreditCompositionRows.tsx"
     ],
     "entry": "src/components/Calculator/cards/ThirteenthCard.tsx"
   },

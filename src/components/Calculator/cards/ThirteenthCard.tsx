@@ -6,7 +6,7 @@ import { CalculatorState, CourtConfig } from '../../../types';
 import { formatCurrency, getTablesForPeriod } from '../../../utils/calculations';
 import { createThirteenthPayroll, thirteenthSelection, ParcelSelection } from '../../../utils/thirteenthPayroll';
 import { useThirteenthPreview } from '../hooks/useThirteenthPreview';
-import { ThirteenthCompositionFields, type IncidenceStandards, type ThirteenthCompositionRow } from './ThirteenthCompositionFields';
+import { CreditCompositionRows, type IncidenceStandards, type CreditCompositionRow } from './CreditCompositionRows';
 import { mapStateToAgencyParams } from '../../../services/agency/adapters/stateToParams';
 import { resolveThirteenthIncidence } from '../../../services/agency/engine/modules/creditIncidence';
 import { ThirteenthPaymentsEditor } from './ThirteenthPaymentsEditor';
@@ -101,9 +101,9 @@ export const ThirteenthCard: React.FC<ThirteenthCardProps> = ({
     const incideAbono = state.decimoIncideAbono !== false;
     const funcaoValor = incideFuncao ? funcaoValorBruta : 0;
     const career = !state.commissionProfile;
-    const simpleRow = (credit: IncidenceCreditId, field: keyof CalculatorState, label: string, amount: number, checked: boolean): ThirteenthCompositionRow =>
+    const simpleRow = (credit: IncidenceCreditId, field: keyof CalculatorState, label: string, amount: number, checked: boolean): CreditCompositionRow =>
         ({ key: field, label, amount, checked, onChange: value => update(field, value), credits: [{ id: credit, label }] });
-    const compositionRows: ThirteenthCompositionRow[] = [
+    const compositionRows: CreditCompositionRow[] = [
         career ? simpleRow('vencimento', 'decimoIncideVencimento', labels.base, state.vencimento, incideVenc)
             : simpleRow('origem', 'decimoIncideVencimento', 'Remuneração de origem', origemNoDecimo, incideVenc),
         ...(career && labels.hasGratification ? [simpleRow('gaj', 'decimoIncideGAJ', labels.gratification, state.gaj, incideGAJ)] : []),
@@ -122,7 +122,7 @@ export const ThirteenthCard: React.FC<ThirteenthCardProps> = ({
             ? [simpleRow('gratificacao', 'decimoIncideGrat', 'Gratificação Específica (GAE/GAS)', state.gratEspecificaValor, incideGrat)] : []),
         { ...simpleRow('abono', 'decimoIncideAbono', 'Abono de Permanência', valorAbono, incideAbono), disabled: !temAbonoAtivo,
             note: temAbonoAtivo ? undefined : '(Requer módulo de abono de permanência ativo)' },
-        ...[...creditRubricas, ...specificCredits].map((credit, index): ThirteenthCompositionRow => {
+        ...[...creditRubricas, ...specificCredits].map((credit, index): CreditCompositionRow => {
             const label = credit.descricao.trim() || `Crédito Dinâmico #${index + 1}`;
             return { key: credit.id, label, amount: credit.valor || 0, checked: Boolean(state.decimoRubricasInclusas?.[credit.id]),
                 onChange: checked => update('decimoRubricasInclusas', { ...state.decimoRubricasInclusas, [credit.id]: checked }),
@@ -201,9 +201,12 @@ export const ThirteenthCard: React.FC<ThirteenthCardProps> = ({
                 <h5 id={`${fieldId}-composition`} className="text-body font-semibold">Composição da remuneração de referência</h5>
                 <p className="text-body-xs text-neutral-500 dark:text-neutral-400">Selecione as parcelas que integram o cálculo. O abono mensal desta composição é distinto do abono próprio do 13º apurado pelo motor.</p>
                 {gaactaNote}
-                <ThirteenthCompositionFields rows={compositionRows} styles={styles} standards={standards} choices={choices}
+                <CreditCompositionRows rows={compositionRows} styles={styles} standards={standards} choices={choices}
                     pensionLabel={state.commissionProfile?.kind === 'exclusive_cj' ? 'INSS' : 'Previdência'}
                     pensionInformed={state.commissionProfile?.kind === 'external'}
+                    rubricNote="IR e previdência seguem o que foi marcado em Créditos."
+                    helpText="IR e previdência já vêm no padrão do órgão. Altere só para simular ou reproduzir o contracheque. A previdência complementar mantém as próprias regras."
+                    restoreLabel="Restaurar IR e previdência padrão"
                     onChoicesChange={next => update('decimoIncidencias', next)} />
 
                 {/* Outras parcelas / Ajustes na base */}

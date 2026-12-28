@@ -1,3 +1,4 @@
+import type { CreditCompositionRow, IncidenceStandards } from './CreditCompositionRows';
 import { VacationCompositionFields } from './VacationCompositionFields';
 import { SlidersHorizontal } from 'lucide-react';
 import { useVacationComposition } from '../hooks/useVacationComposition';
@@ -5,6 +6,12 @@ import { useVacationPreview } from '../hooks/useVacationPreview';
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { CalculatorState, CourtConfig } from '../../../types';
 import { formatCurrency } from '../../../utils/calculations';
+import { getRemunerationLabels } from '../../../utils/remunerationPresentation';
+import { GAACTA_VACATION_NOTES } from '../../../utils/gaactaTexts';
+import type { IncidenceCreditId } from '../../../types/creditIncidence';
+import { resolveOrgCapabilities } from '../../../services/config/orgCapabilities';
+import { resolveCreditIncidence } from '../../../services/agency/engine/modules/creditIncidence';
+import { isGaactaCommission, resolveGaactaRule } from '../../../services/agency/engine/modules/gaactaCalculations';
 
 interface VacationCardProps {
     state: CalculatorState;
@@ -27,7 +34,7 @@ const editableFields = [
     'feriasIncideVencimento', 'feriasIncideGAJ', 'feriasIncideFuncao',
     'feriasIncideAQTitulo', 'feriasIncideAQTreino', 'feriasIncideVPNI',
     'feriasIncideATS', 'feriasIncideGrat', 'feriasIncideAbono',
-    'feriasRubricasInclusas', 'feriasOutrasParcelas', 'manualFerias',
+    'feriasRubricasInclusas', 'feriasIncidencias', 'feriasOutrasParcelas', 'manualFerias',
     'ferias1_3', 'feriasAntecipadas', 'feriasDescManual', 'feriasDesc',
     'commissionProfile'
 ] as const satisfies readonly (keyof CalculatorState)[];
@@ -36,7 +43,7 @@ const pickInputs = (state: CalculatorState): VacationDraft =>
     Object.fromEntries(editableFields.map(field => [field, state[field]])) as VacationDraft;
 const actionClass = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-neutral-300 px-4 py-2 text-body font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary-700 dark:border-neutral-600';
 
-export const VacationCard: React.FC<VacationCardProps> = ({ state: savedState, inputState, update: saveField, styles, courtConfig, onEditingChange, calculationReady = false, overview }) => {
+export const VacationCard: React.FC<VacationCardProps> = ({ state: savedState, inputState, update: saveField, styles, courtConfig, onEditingChange, calculationReady = false, overview, competenciaReferencia }) => {
     const fieldId = React.useId();
     const inputs = inputState ?? savedState;
     const [draft, setDraft] = useState<VacationDraft | null>(null);
@@ -83,6 +90,57 @@ export const VacationCard: React.FC<VacationCardProps> = ({ state: savedState, i
     };
     const { origemNasFerias, funcaoValorBruta, temAbonoAtivo, valorAbono,
         creditRubricas, specificCredits, totalBaseApurada, tercoCalculado } = useVacationComposition(state, courtConfig);
+    const career = !state.commissionProfile;
+    const labels = getRemunerationLabels(state.remunerationModel);
+    const simpleRow = (credit: IncidenceCreditId, field: keyof CalculatorState, label: string, amount: number): CreditCompositionRow =>
+        ({ key: field, label, amount, checked: state[field] !== false, onChange: value => update(field, value), credits: [{ id: credit, label }] });
+    const vpniLei = state.vpni_lei || 0;
+    const vpniDecisao = state.vpni_decisao || 0;
+    const rows: CreditCompositionRow[] = [
+        career ? simpleRow('vencimento', 'feriasIncideVencimento', labels.base, state.vencimento)
+            : simpleRow('origem', 'feriasIncideVencimento', 'Remuneração de origem', origemNasFerias),
+        ...(career && labels.hasGratification ? [simpleRow('gaj', 'feriasIncideGAJ', labels.gratification, state.gaj)] : []),
+        ...(funcaoValorBruta > 0 ? [simpleRow('funcao', 'feriasIncideFuncao', 'FC / CJ', funcaoValorBruta)] : []),
+        ...(career && (state.aqTituloValor || 0) > 0 ? [simpleRow('aqTitulo', 'feriasIncideAQTitulo', 'AQ Títulos', state.aqTituloValor || 0)] : []),
+        ...(career && (state.aqTreinoValor || 0) > 0 ? [simpleRow('aqTreino', 'feriasIncideAQTreino', 'AQ Treinamento', state.aqTreinoValor || 0)] : []),
+        ...(career && (vpniLei > 0 || vpniDecisao > 0) ? [{
+            ...simpleRow('vpniLei', 'feriasIncideVPNI', 'VPNI (Quintos/Graduação)', vpniLei + vpniDecisao),
+            credits: [
+                ...(vpniLei > 0 ? [{ id: 'vpniLei' as const, label: 'VPNI (Lei)' }] : []),
+                ...(vpniDecisao > 0 ? [{ id: 'vpniDecisao' as const, label: 'VPNI (Decisão)' }] : []),
+            ],
+        }] : []),
+        ...(career && (state.ats || 0) > 0 ? [simpleRow('ats', 'feriasIncideATS', 'ATS (Anuênios)', state.ats)] : []),
+        ...((state.gratEspecificaValor || 0) > 0
+            ? [simpleRow('gratificacao', 'feriasIncideGrat', 'Gratificação Específica (GAE/GAS)', state.gratEspecificaValor)] : []),
+        { ...simpleRow('abono', 'feriasIncideAbono', 'Abono de Permanência', valorAbono), disabled: !temAbonoAtivo,
+            note: temAbonoAtivo ? undefined : '(Requer módulo de abono de permanência ativo)' },
+        ...[...creditRubricas, ...specificCredits].map((credit, index): CreditCompositionRow => {
+            const label = credit.descricao.trim() || `Crédito Dinâmico #${index + 1}`;
+            return { key: credit.id, label, amount: credit.valor || 0, checked: Boolean(state.feriasRubricasInclusas?.[credit.id]),
+                onChange: checked => update('feriasRubricasInclusas', { ...state.feriasRubricasInclusas, [credit.id]: checked }),
+                credits: 'credit' in credit ? [{ id: credit.credit, label }] : [] };
+        }),
+    ];
+    const [referenceMonth, referenceYear] = competenciaReferencia.split('/');
+    const competence = `${referenceYear}-${referenceMonth}`;
+    const gaactaNote = isGaactaCommission(state.funcao) && resolveGaactaRule(courtConfig, competence)
+        ? GAACTA_VACATION_NOTES[resolveOrgCapabilities(courtConfig).specialCompensation.normativeProfile] : undefined;
+    const hasIncidence = Boolean(courtConfig?.creditIncidenceRules?.vacation);
+    // O valor manual não tem composição: as escolhas ficam guardadas, sem efeito.
+    const incidenceApplies = hasIncidence && !state.manualFerias;
+    const changedCredits = incidenceApplies && !state.feriasAntecipadas
+        ? rows.filter(row => row.checked && !row.disabled && row.amount > 0).flatMap(row => row.credits)
+            .filter(credit => state.feriasIncidencias?.[credit.id]) : [];
+    const standards = useMemo<IncidenceStandards | undefined>(() => {
+        if (!draft || !incidenceApplies) return undefined;
+        try {
+            return Object.fromEntries(rows.flatMap(row => row.credits)
+                .map(({ id }) => [id, resolveCreditIncidence(courtConfig, 'vacation', id, competence)]));
+        } catch {
+            return undefined; // A prévia informa o erro de cadastro.
+        }
+    }, [Boolean(draft), incidenceApplies, courtConfig, competence, rows.flatMap(row => row.credits).map(credit => credit.id).join()]);
 
     const handleFeriasAntecipadasChange = (checked: boolean) => {
         update('feriasAntecipadas', checked);
@@ -207,6 +265,7 @@ export const VacationCard: React.FC<VacationCardProps> = ({ state: savedState, i
                         Parcela tributável de férias informada para o IR: {formatCurrency(inputs.commissionProfile.vacationTaxableRemuneration || 0)}
                     </p>
                 )}
+                {feriasAtivo && changedCredits.length > 0 && <p role="status" className="text-body-xs text-warning-700 dark:text-warning-300">IR alterado por você nas férias: {changedCredits.map(credit => credit.label).join(', ')}.</p>}
                 {overview}
                 <div className="flex justify-end border-t border-neutral-200 pt-4 dark:border-neutral-700">
                     <button ref={buttonRef} type="button" className={actionClass} onClick={openEditor}><SlidersHorizontal size={16} aria-hidden="true" />Personalizar cálculo</button>
@@ -215,9 +274,7 @@ export const VacationCard: React.FC<VacationCardProps> = ({ state: savedState, i
                 <h4 ref={headingRef} tabIndex={-1} id={`${fieldId}-title`} className="text-h5 focus-visible:outline focus-visible:outline-2">Personalizar férias</h4>
                 <VacationCompositionFields
                     state={state} fieldId={fieldId} styles={styles} update={update}
-                    origemNasFerias={origemNasFerias} funcaoValorBruta={funcaoValorBruta}
-                    temAbonoAtivo={temAbonoAtivo} valorAbono={valorAbono}
-                    credits={[...creditRubricas, ...specificCredits]}
+                    rows={rows} standards={standards} hasIncidence={hasIncidence} gaactaNote={gaactaNote}
                     previewUnavailable={preview.loading || Boolean(preview.error)}
                     totalBaseApurada={totalBaseApurada} tercoCalculado={tercoCalculado}
                 />

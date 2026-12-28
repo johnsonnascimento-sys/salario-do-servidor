@@ -82,7 +82,9 @@ export async function calculateVacation(params: IAgencyCalculationParams, prepar
 
             let baseFerias = 0;
             const track = (credit: IncidenceCreditId, amount: number) => {
-                if (amount && !resolveCreditIncidence(config, 'vacation', credit, params.competencia).ir) baseSemIR += amount;
+                if (!amount) return;
+                const taxed = params.feriasIncidencias?.[credit]?.ir ?? resolveCreditIncidence(config, 'vacation', credit, params.competencia).ir;
+                if (!taxed) baseSemIR += amount;
             };
             const include = (credit: IncidenceCreditId, amount: number) => {
                 baseFerias += amount;

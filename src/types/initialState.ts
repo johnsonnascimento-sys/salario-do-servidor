@@ -183,6 +183,7 @@ export const INITIAL_STATE: CalculatorState = {
   feriasIncideGrat: true,
   feriasOutrasParcelas: 0,
   feriasRubricasInclusas: {},
+  feriasIncidencias: {},
 
   decimoIncideVencimento: true,
   decimoIncideGAJ: true,
