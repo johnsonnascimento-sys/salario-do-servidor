@@ -172,9 +172,10 @@ export async function calculateOvertime(params: IAgencyCalculationParams, base?:
         };
     };
 
-    const fallbackDivisor = resolveOrgCapabilities(config).overtime.defaultDivisor;
+    const { defaultDivisor: fallbackDivisor, gaactaIncompatibilityReference } = resolveOrgCapabilities(config).overtime;
+    // Só trava onde a norma do órgão veda o acúmulo.
     const checkGaactaIncompatibility = (heTotal: number) => {
-        if (params.commissionProfile && (specificCredits.gaacta ?? 0) > 0 && heTotal > 0 && !params.gaactaRecesso) {
+        if (gaactaIncompatibilityReference && params.commissionProfile && (specificCredits.gaacta ?? 0) > 0 && heTotal > 0 && !params.gaactaRecesso) {
             throw new Error('Serviço extraordinário pendente: reveja a acumulação com a GAACTA fora do recesso.');
         }
     };
