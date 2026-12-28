@@ -8,7 +8,7 @@ Data: 28/12/2026. Entrega 4a do [plano](../PLANO_FOCO_PJU_MPU_2026-12-28.md). Fi
 | --- | --- | --- | --- |
 | Horas extras | [Resolução CSJT nº 101/2012; Ato Conjunto TST.CSJT.GP nº 63/2024](https://juslaboris.tst.jus.br/handle/20.500.12178/22417) | Ramo todo | Calcula |
 | Adicional noturno | [Resolução CSJT nº 211/2017](https://juslaboris.tst.jus.br/handle/20.500.12178/121170) | Ramo todo | Calcula |
-| GAACTA | [Resolução CSJT nº 458/2026; RA TST nº 2.921/2026](https://juslaboris.tst.jus.br/handle/20.500.12178/272035) | Datas diferentes no TST e nos TRTs | Calcula, com aviso |
+| GAACTA | [Resolução CSJT nº 458/2026; RA TST nº 2.921/2026](https://juslaboris.tst.jus.br/handle/20.500.12178/272035) | 15% em todos. Datas e condições diferentes no TST e nos TRTs | Calcula, com aviso |
 | Indenização de transporte | [Resolução CSJT nº 11/2005; Atos nº 39/2025 e nº 65/2026](https://juslaboris.tst.jus.br/handle/20.500.12178/5350) | Ramo todo | Calcula |
 | Diárias | [Resolução CSJT nº 124/2013](https://juslaboris.tst.jus.br/handle/20.500.12178/29159) | TRTs. O TST tem tabela própria | Calcula para os TRTs, com aviso |
 | GECC | [Ato Conjunto CSJT.ENAMAT.GP nº 69/2026](https://juslaboris.tst.jus.br/handle/20.500.12178/273604) | Ramo todo. O tribunal pode pagar menos | Calcula o máximo |
@@ -39,3 +39,4 @@ Contracheques sem dados pessoais de pelo menos dois TRTs, de preferência com:
 5. **Não encontrados para o ramo todo:** auxílio-natalidade, insalubridade, periculosidade, auxílio-moradia e licença compensatória de servidor. Natalidade e adicionais usam a lei federal, como na Regra geral. Os outros ficam desligados.
 6. **Tabelas do Ato CSJT nº 13/2026** (vencimentos): não conferidas.
 7. **Sites não acessíveis no levantamento:** TRT4 e TRT9.
+8. **GAACTA e teto nos TRTs.** A Resolução CSJT nº 458/2026 (art. 4º, § 1º) conta a verba no teto constitucional. O simulador não calcula abate-teto com GAACTA.

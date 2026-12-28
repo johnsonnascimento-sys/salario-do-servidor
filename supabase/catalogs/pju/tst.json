@@ -487,13 +487,15 @@
         "gaactaStart": "2026-06",
         "gaactaBeforeStartWarning": "A GAACTA começa em junho de 2026 no TST, no CSJT e na Enamat e em setembro de 2026 nos TRTs.",
         "gaactaNotes": [
-          "Vale para CJ-1 a CJ-4. Nos TRTs, só três CJ-4 por tribunal recebem: Secretário-Geral da Presidência, Secretário-Geral Judiciário e Diretor-Geral (art. 3º, parágrafo único).",
-          "Quem é servidor do Judiciário tem 15% sobre a remuneração. Quem ocupa CJ sem vínculo efetivo, ou veio de fora do Judiciário, tem 15% só sobre o valor do CJ (art. 4º).",
-          "A GAACTA depende de trabalho presencial. O Ato CSJT.GP.SG.SEJUR nº 154/2026 detalhou a exigência nos TRTs. Confira a sua situação com o tribunal."
+          "No TST, no CSJT e na Enamat, vale para CJ-1 e CJ-3 de gabinete que recebe 4.500 processos novos por ano. Vale também para CJ-1 a CJ-4 das unidades listadas no art. 2º da Resolução Administrativa nº 2.921/2026, como as ligadas à Presidência, à Vice-Presidência, à Corregedoria-Geral, ao CSJT, à Enamat e à Ouvidoria.",
+          "Nos TRTs, vale para CJ-1 a CJ-3 e para três CJ-4 por tribunal: Secretário-Geral da Presidência, Secretário-Geral Judiciário e Diretor-Geral (Resolução CSJT nº 458/2026, art. 3º, parágrafo único).",
+          "Nos TRTs, quem ocupa CJ sem vínculo efetivo, ou veio de fora do Judiciário, tem 15% só sobre o valor do CJ (art. 4º). Quem é de carreira jurídica e foi cedido ao tribunal não recebe (art. 2º, parágrafo único).",
+          "Nos TRTs, a GAACTA depende de trabalho presencial. CJ-2 a CJ-4 do 2º grau e Diretor de Secretaria do 1º grau perdem a verba com qualquer trabalho remoto. Os demais só podem trabalhar a distância com autorização (art. 6º, com o Ato CSJT.GP.SG.SEJUR nº 154/2026).",
+          "Continua nos afastamentos contados como efetivo exercício, menos na licença para capacitação."
         ],
-        "gaactaVacationNote": "O art. 5º da Resolução CSJT nº 458/2026 deixa a GAACTA fora da base de adicionais e gratificações, como o terço de férias. A opção GAACTA abaixo serve só para simulação.",
+        "gaactaVacationNote": "A GAACTA fica fora da base de adicionais e gratificações, como o terço de férias (Resolução CSJT nº 458/2026, art. 5º; no TST, Resolução Administrativa nº 2.921/2026, art. 4º). A opção GAACTA abaixo serve só para simulação.",
         "gaactaThirteenthNotes": [
-          "A GAACTA entra na base do 13º (Resolução CSJT nº 458/2026, art. 5º, parágrafo único, e, no TST, Resolução Administrativa nº 2.921/2026). Ela não é somada automaticamente: em Personalizar cálculo, marque GAACTA na composição ou informe o valor do contracheque.",
+          "A GAACTA entra na base do 13º (Resolução CSJT nº 458/2026, art. 5º, parágrafo único, e, no TST, Resolução Administrativa nº 2.921/2026, art. 5º, com o texto do Ato nº 661/2026). Ela não é somada automaticamente: em Personalizar cálculo, marque GAACTA na composição ou informe o valor do contracheque.",
           "Nesta simulação, a parte da GAACTA fica sem Imposto de Renda e sem previdência, por ser indenizatória. A opção da composição usa o valor mensal inteiro. Confirme com o tribunal a proporção de meses."
         ]
       },

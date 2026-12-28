@@ -137,6 +137,6 @@ A GECC fica fora da previdência (Lei nº 10.887/2004, art. 4º, § 1º, XVII).
 
 Contracheques sem dados pessoais do TSE e de pelo menos dois TREs, de preferência com horas extras do período eleitoral, GAACTA de agosto de 2026 em diante e no 13º, diárias com adicional, substituição e GAS.
 
-## Achado em outro ramo
+## GAACTA no TST: conferida
 
-O voto da Resolução TSE nº 23.785/2026 cita o Ato TST nº 661, de 05/11/2026, que teria criado percentuais de 15% a 22,5% da GAACTA no TST. O simulador da Justiça do Trabalho usa 15% para todos. O ato não foi lido. Nada foi alterado.
+O voto da Resolução TSE nº 23.785/2026 cita o Ato TST nº 661/2026 só como exemplo de alinhamento entre os tribunais. A escala de 15% a 22,5% é atribuída ao STF. O [Ato nº 661](https://juslaboris.tst.jus.br/handle/20.500.12178/272995) não mudou o percentual: a Justiça do Trabalho segue com 15%.
