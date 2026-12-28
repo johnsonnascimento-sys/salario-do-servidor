@@ -366,5 +366,9 @@ BEGIN
   THEN
     RAISE EXCEPTION 'O MPU deve ter a incidência das 11 verbas do 13º cadastrada';
   END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.power_config WHERE power_name = 'PJU' AND config_key = 'credit_incidence_rules' AND valid_to IS NULL
+      AND config_value #> '{thirteenth,gratificacao,0,pssByOption}' = 'true') THEN
+    RAISE EXCEPTION 'No PJU, a previdência da GAE/GAS no 13º deve seguir a opção da folha mensal';
+  END IF;
 END;
 $mpu_incidence_assert$;

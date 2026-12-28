@@ -51,7 +51,7 @@ Exemplo: Analista C13, novembro de 2026, regime antigo, GAS de 35% sem a opção
 
 As correções valem em produção desde 28/12/2026. Falta confirmar em contracheque.
 
-O PJU cobra a GAS no 13º do mesmo jeito, sem olhar a opção. Nada mudou lá: falta conferir a norma do PJU.
+No PJU, a norma foi conferida em 28/12/2026 e o 13º também passa a seguir a opção, com a migration `20261230210000_pju_gratification_pension_option.sql`, ainda não aplicada ([regra 8](../regras/GAE_GAS.md)).
 
 ## Ponto de cálculo a decidir
 

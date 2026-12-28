@@ -1,3 +1,14 @@
+## Previdência da GAE/GAS no 13º do PJU — 28/12/2026
+
+- **Banco:** `20261230210000_pju_gratification_pension_option.sql` troca só a verba GAE/GAS do cadastro do PJU. Ainda não aplicada. Aplicar depois de publicar o código.
+- **Cálculo:** no regime sem teto, o 13º cobrava previdência sobre a GAE/GAS mesmo com a opção desmarcada. Passa a seguir a opção da folha mensal.
+- **Exemplo:** Técnico C13, GAS de 35%, sem adicional de qualificação, 2026. A previdência do 13º cai R$ 308,63.
+- **GAE:** continua cobrada, porque a opção já vem marcada.
+- **Tela:** o card avisa que a escolha vale para o 13º e que, na Justiça do Trabalho, a GAS entra na base de quem ingressou depois de 31/12/2003 (Resolução CSJT nº 315/2021, art. 48).
+- **Não muda:** regime com teto, comissionado sem vínculo efetivo, férias e MPU.
+- **A conferir:** acórdão do CJF de 14/12/2026 sobre a GAS, conhecido só por notícias sindicais, e norma vigente da JMU.
+- **Testes:** `tests/fixedRulesMigration.test.ts`, `tests/thirteenthLedger.test.ts`, `supabase/tests/baseline_install.sql`.
+
 ## IR e previdência por verba no 13º e nas férias do MPU — 28/12/2026
 
 - **Banco:** `20261230200000_mpu_credit_incidence_rules.sql` cadastra em `power_config` do MPU a incidência de 11 verbas. Aplicada em produção em 28/12/2026 (versão 20261228143823), depois de publicar o código.

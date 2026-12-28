@@ -346,3 +346,19 @@ test('escolhas salvas: descarta conteúdo desconhecido e voltar ao padrão apaga
     assert.deepEqual(changed, { gaj: { ir: false } });
     assert.deepEqual(setIncidenceChoice(changed, 'gaj', 'ir', true, true), {});
 });
+
+test('GAE/GAS no PJU: com pssByOption, a previdência do 13º segue a opção da folha mensal', async () => {
+    const rule = (pssByOption: boolean) => ({ thirteenth: { gratificacao: [{ ir: true, pss: true, reference: 'Synthetic fixture', ...(pssByOption ? { pssByOption } : {}) }] } });
+    for (const gratEspecificaTipo of ['gae', 'gas'] as const) for (const thirteenthPayroll of [undefined, input()]) {
+        const pss = async (regimePrev: 'antigo' | 'migrado', incidirPSSGrat: boolean, byOption: boolean) => {
+            const params = parameters();
+            params.agencyConfig!.creditIncidenceRules = rule(byOption);
+            return (await calculateThirteenth({ ...params, regimePrev, gratEspecificaTipo, incidirPSSGrat, thirteenthPayroll })).pss13;
+        };
+        const charged = await pss('antigo', true, false);
+        assert.equal(await pss('antigo', false, false), charged, 'antes: cobrava mesmo sem a opção');
+        assert.equal(await pss('antigo', true, true), charged);
+        assert.equal(Math.round((charged - await pss('antigo', false, true)) * 100) / 100, 60);
+        for (const option of [true, false]) assert.equal(await pss('migrado', option, true), await pss('migrado', option, false));
+    }
+});

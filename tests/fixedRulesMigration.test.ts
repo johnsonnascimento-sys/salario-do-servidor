@@ -153,6 +153,23 @@ test('incidência por verba: poder completo, GAACTA própria na JMU e no CJF, se
         assert.deepEqual(first.orgs['pju-geral'], {});
         await db.exec(incidence);
         assert.deepEqual(await state(), first);
+
+        // A GAE/GAS do 13º passa a seguir a opção da folha mensal; o resto do cadastro fica igual.
+        const option = read('supabase/migrations/20261230210000_pju_gratification_pension_option.sql');
+        await db.exec(option);
+        const second = await state();
+        const { pssByOption, reference, ...rest } = second.power[0].v.thirteenth.gratificacao[0];
+        assert.equal(pssByOption, true);
+        assert.match(reference, /315\/2021, art\. 48/);
+        assert.deepEqual(rest, { ir: true, pss: true });
+        const { gratificacao: _before, ...othersBefore } = thirteenth;
+        const { gratificacao: _after, ...othersAfter } = second.power[0].v.thirteenth;
+        assert.deepEqual(othersAfter, othersBefore);
+        assert.deepEqual([second.power.length, second.power[0].v.vacation, second.orgs], [1, vacation, first.orgs]);
+        await db.exec(option);
+        assert.deepEqual(await state(), second);
+        await db.exec(`UPDATE power_config SET config_value = jsonb_set(config_value, '{thirteenth,gratificacao}', '[{"ir": true, "pss": false}]')`);
+        await assert.rejects(() => db.exec(option), /diferente do esperado/);
     } finally {
         await db.close();
     }
