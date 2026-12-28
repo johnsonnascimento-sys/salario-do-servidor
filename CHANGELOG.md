@@ -1,3 +1,12 @@
+## TJSP: simulador em beta, sem holerite real conferido — 27/12/2026
+
+- **Status:** o TJSP passa de **Em breve** para **Beta**, por decisão do usuário (D-09, alternativa). Passa a abrir no catálogo, na busca, no comparador e nos exemplos do guia.
+- **Aviso mais forte:** o cálculo ainda não foi conferido com holerite real. Aparece no topo da competência e do resultado, no PDF, no Excel, no comparador, no cartão do catálogo e no guia.
+- **Migration:** `20261230100000_tjsp_publish_beta.sql`. Só muda o status e a descrição de quem está em preparação. **Ainda não aplicada em produção:** entra depois do código, para o simulador não abrir sem o aviso.
+- **Não muda:** nenhum cálculo, de nenhum órgão. O abate-teto continua desligado.
+- **Pendente:** holerite real, exigido para o status ativo.
+- **Testes:** `npm run test:tjsp`, `test:org-catalog`, `test:catalog-pipeline` e `test:compare`.
+
 ## TJSP: fichas de normas e relatório da revisão independente (fase 11, entrega 11e) — 27/12/2026
 
 - **Fichas em `/admin/normas`:** 54 atos e 102 vínculos do TJSP, conferidos na fonte oficial, menos o Comunicado SGP nº 94/2024 e o Provimento CG nº 3/2026, não localizados. 53 Implementados, 40 A conferir e 9 que Requerem atualização.

@@ -228,14 +228,14 @@ assert.equal(resolveComparableSlug('', FALLBACK_PUBLIC_ORG_CATALOG), undefined);
 // Sem a regra geral disponível, os órgãos do grupo continuam na lista.
 assert.ok(listComparableOrgs(FALLBACK_PUBLIC_ORG_CATALOG.filter((item) => item.org_slug !== 'pju-geral')).some((org) => org.slug === 'jmu'));
 
-// Folha civil estadual: o TJSP está em preparação e hoje não aparece; só entra depois de beta.
+// Folha civil estadual: o TJSP aparece por estar em beta; em preparação, não apareceria.
 const tjspCard = JSON.parse(readFileSync('supabase/catalogs/estadual/tjsp.json', 'utf8')) as PublicOrgCatalogItem;
-assert.equal(tjspCard.status, 'coming_soon');
-const today_catalog = [...FALLBACK_PUBLIC_ORG_CATALOG, tjspCard];
-assert.ok(!listComparableOrgs(today_catalog).some((org) => org.slug === 'tjsp'));
-assert.equal(resolveComparableSlug('tjsp', today_catalog), undefined);
-assert.deepEqual(parseComparisonUrl(new URLSearchParams('orgao1=tjsp'), (slug) => resolveComparableSlug(slug, today_catalog), 3).columns, []);
-const beta = [...FALLBACK_PUBLIC_ORG_CATALOG, { ...tjspCard, status: 'beta' as const }];
+assert.equal(tjspCard.status, 'beta');
+const upcoming_catalog = [...FALLBACK_PUBLIC_ORG_CATALOG, { ...tjspCard, status: 'coming_soon' as const }];
+assert.ok(!listComparableOrgs(upcoming_catalog).some((org) => org.slug === 'tjsp'));
+assert.equal(resolveComparableSlug('tjsp', upcoming_catalog), undefined);
+assert.deepEqual(parseComparisonUrl(new URLSearchParams('orgao1=tjsp'), (slug) => resolveComparableSlug(slug, upcoming_catalog), 3).columns, []);
+const beta = [...FALLBACK_PUBLIC_ORG_CATALOG, tjspCard];
 assert.ok(listComparableOrgs(beta).some((org) => org.slug === 'tjsp' && org.beta && org.name === 'Tribunal de Justiça do Estado de São Paulo'));
 assert.equal(resolveComparableSlug('tjsp', beta), 'tjsp');
 
@@ -272,7 +272,7 @@ assertStateCivilCloses(semDados, 'escrevente sem dados');
 assert.equal(semDados.bruto, 6782.54);
 assert.deepEqual([semDados.alimentacao, semDados.auxilioTransporte, semDados.auxilioSaude], [null, null, null]);
 assert.ok(semDados.previdencia > 0 && semDados.assistenciaMedica > 0 && semDados.irrf > 0);
-assert.match(semDados.alert ?? '', /estimativa/);
+assert.match(semDados.alert ?? '', /^Versão beta\. Ainda não conferida com holerite real.*estimativa/);
 
 // Caso do plano (seção 10.1): Escrevente 5A, 22 dias presenciais, saúde de 29 a 33 anos.
 const completo = await spFigures({ ...escrevente, age: 30, workedDays: 22, presentialDays: 22 });

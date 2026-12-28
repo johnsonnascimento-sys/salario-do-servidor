@@ -236,9 +236,9 @@
     },
     {
       "type": "callout",
-      "tone": "info",
-      "title": "Confira com o seu contracheque",
-      "text": "Algumas regras ainda não foram confirmadas em norma ou contracheque oficial. O simulador avisa quando isso muda o valor, e o líquido é uma estimativa."
+      "tone": "warning",
+      "title": "Versão beta: confira com o seu contracheque",
+      "text": "O cálculo segue as normas e as tabelas oficiais, mas ainda não foi comparado com nenhum contracheque real. Algumas regras ainda não foram confirmadas em norma ou contracheque oficial. O simulador avisa quando isso muda o valor, e o líquido é uma estimativa."
     },
     {
       "type": "legal_basis",

@@ -14,6 +14,7 @@ import { brazilianDate } from '../../components/Content/formatters';
 import { buildExampleCalculatorState } from '../../components/Content/liveExampleState';
 import type { ComparisonFigures, ComparisonOptions, ComparisonPremises, ComparisonSelection } from './careerComparison';
 import { spellOut } from './comparisonLabels';
+import { STATE_CIVIL_BETA_NOTICE } from '../../utils/stateCivilPayslip';
 
 /** Folha civil estadual no comparador: cargos, escolhas e linhas próprias, sempre pelo motor. */
 
@@ -206,6 +207,7 @@ export async function calculateStateCivilComparison(
 
   const { competence, current } = comparisonCompetence(config, today);
   const alerts = [
+    `Versão beta. ${STATE_CIVIL_BETA_NOTICE.short}: confira com o seu.`,
     competence !== current && `Sem tabela completa de ${formatCompetence(current)}: valores de ${formatCompetence(competence)}.`,
     !memory.definitive && 'Há regras ainda não confirmadas: o líquido é uma estimativa. Veja os avisos no simulador.',
     memory.ceiling && (memory.ceiling.amount > 0 || memory.ceiling.separate.some((item) => item.amount > 0))

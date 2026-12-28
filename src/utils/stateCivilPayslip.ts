@@ -232,11 +232,19 @@ export function buildStateCivilMemoryItems(memory: StateCivilPayrollMemory): Sta
 export const stateCivilPendencyText = ({ message, subjects }: StateCivilPendency) =>
     `${message}${subjects.length > 0 ? ` (${subjects.join(', ')})` : ''}`;
 
+/** Aviso do beta sem holerite real conferido: tela, PDF, Excel e comparador. Sai quando houver conferência em centavos. */
+export const STATE_CIVIL_BETA_NOTICE = {
+    title: 'Versão beta: cálculo ainda não conferido com holerite real',
+    text: 'A conta segue as normas e as tabelas oficiais, mas nunca foi comparada com um holerite. O líquido pode sair diferente do seu, principalmente se você recebe Adicional de Qualificação ou auxílio-saúde. Use só como estimativa e confira com o seu holerite.',
+    short: 'Ainda não conferida com holerite real',
+} as const;
+
 /** Memória com avisos e normas para os arquivos exportados. */
 export function stateCivilAuditRows(memory: StateCivilPayrollMemory | undefined): string[][] {
     if (!memory) return [];
     const items = buildStateCivilMemoryItems(memory);
     return [
+        ['Versão beta', `${STATE_CIVIL_BETA_NOTICE.short}. ${STATE_CIVIL_BETA_NOTICE.text}`],
         ['Competência', memory.competence.split('-').reverse().join('/')],
         ['Líquido', memory.definitive ? 'Sem regra pendente que mude o valor.' : 'Não definitivo: há regra pendente que pode mudar o valor.'],
         ...memory.pendencies.map(item => ['Aviso', stateCivilPendencyText(item)]),
@@ -261,5 +269,6 @@ export function stateCivilHeaderFields(memory: StateCivilPayrollMemory, limitedT
         ['Lotação', STATE_CIVIL_WORKPLACE_LABELS[(commission ?? position).workplace]],
         ['Previdência', situation === 'so_comissao' ? 'INSS' : `SPPREV ${limitedToRgpsCeiling ? 'limitada ao teto do INSS' : 'sem limite no teto do INSS'}`],
         ...(definitive ? [] : [['Líquido', 'Não definitivo (ver avisos na memória)'] as [string, string]]),
+        ['Versão beta', STATE_CIVIL_BETA_NOTICE.short],
     ];
 }

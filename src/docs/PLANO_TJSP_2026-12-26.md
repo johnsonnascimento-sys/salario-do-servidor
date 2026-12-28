@@ -1,6 +1,6 @@
 # Plano: servidores do Tribunal de Justiça do Estado de São Paulo (TJSP)
 
-Data: 26/12/2026. Estado: **plano aprovado em 26/12/2026, com as recomendações das decisões D-01 a D-11** (seção 12.3). Fases 1 a 10 concluídas, com o órgão em `coming_soon`. O andamento está na seção 9.14. Sem magistrados. Regras comuns em [PROJECT_RULES.md](../../PROJECT_RULES.md). Documento de apoio: [estudo do TJSP](tjsp/ESTUDO_TJSP_2026-12-26.md), que não é fonte primária.
+Data: 26/12/2026. Estado: **plano aprovado em 26/12/2026, com as recomendações das decisões D-01 a D-11** (seção 12.3). Fases 1 a 11 concluídas. Abertura em `beta` autorizada em 27/12/2026, sem holerite real, com aviso mais forte (D-09). O andamento está na seção 9.14. Sem magistrados. Regras comuns em [PROJECT_RULES.md](../../PROJECT_RULES.md). Documento de apoio: [estudo do TJSP](tjsp/ESTUDO_TJSP_2026-12-26.md), que não é fonte primária.
 
 Convenções deste documento:
 
@@ -1046,6 +1046,7 @@ Leia AGENTS.md, PROJECT_RULES.md e src/docs/PLANO_TJSP_2026-12-26.md (seções 9
 | 11c | Concluída | #179 | 177 cenários comparados: batem ou têm a diferença explicada em [DIVERGENCIAS.md](tjsp/revisao/DIVERGENCIAS.md). 21 causas, 5 delas erro do motor e uma em parte dos casos, para a 11d. 3 erros do recálculo corrigidos. Produção igual ao repositório. Motor sem alteração |
 | 11d | Concluída | #181 | 9 causas corrigidas e avisos nas demais. 26 casos com líquido novo; os outros, iguais em centavos. T-23 a T-31 novas. Migration `20261229100000` aplicada em produção |
 | 11e | Concluída | #183 | 54 atos e 102 vínculos: 53 Implementados, 40 A conferir e 9 que Requerem atualização. Relatório e quadro do beta em [REVISAO_INDEPENDENTE.md](tjsp/REVISAO_INDEPENDENTE.md). Falta um holerite real. T-32 nova. Migration `20261229110000` aplicada em produção |
+| Beta | Em PR | #184 | Alternativa da D-09, escolhida pelo usuário em 27/12/2026: beta sem holerite real, com aviso mais forte na tela, no PDF, no Excel, no comparador e no guia. Nenhum cálculo muda. Migration `20261230100000`, a aplicar depois do merge |
 
 **Migrations do TJSP em produção.** Aplicadas em 27/12/2026, com autorização do usuário. O nome é o mesmo do arquivo, mas a versão registrada em produção é outra. A `20261229110000` entrou em cinco partes, por causa do tamanho. O órgão segue em `coming_soon`.
 
@@ -1230,7 +1231,7 @@ Sobre os três pontos do AQ:
 | D-06 | Saúde e creche no IAMSPE | Fora da base, com aviso | Incluir reduz o líquido em 2% do auxílio |
 | D-07 | Diligências | Quadro separado, fora do líquido da folha | Somar ao líquido confunde salário e ressarcimento |
 | D-08 | Aposentados e pensionistas | Segunda etapa, após `active` ou com holerite | Incluir agora soma pelo menos duas entregas |
-| D-09 | Publicação em `beta` | Só com um holerite real conferido, de qualquer cargo | Sem holerite, `beta` com aviso mais forte |
+| D-09 | Publicação em `beta` | Só com um holerite real conferido, de qualquer cargo | Sem holerite, `beta` com aviso mais forte. **Escolhida pelo usuário em 27/12/2026** |
 | D-10 | Pedido ao TJSP | Enviar já, antes da fase 6 | As pendências do AQ seguem como estimativa |
 | D-11 | Rede do ambiente | Liberar os endereços da seção 2.4 | Você anexa os PDFs à sessão da fase 1 |
 
