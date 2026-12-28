@@ -40,13 +40,7 @@
             "cj": 850.04,
             "analista": 850.04,
             "tecnico": 695.49,
-            "auxiliar": 695.49,
-            "fc1": 695.49,
-            "fc2": 695.49,
-            "fc3": 695.49,
-            "fc4": 695.49,
-            "fc5": 695.49,
-            "fc6": 695.49
+            "auxiliar": 695.49
           },
           "embarkation_additional": {
             "completo": 680.03,
@@ -165,6 +159,11 @@
     },
     "commission_rules": {
       "enabled": true,
+      "dailies_fc": {
+        "valid_from": "2026-01-01",
+        "amount": 695.49,
+        "source": "https://juslaboris.tst.jus.br/handle/20.500.12178/29159"
+      },
       "gaacta_source": {
         "label": "Resolução CSJT nº 458/2026, arts. 2º a 4º, e Resolução Administrativa TST nº 2.921/2026",
         "url": "https://juslaboris.tst.jus.br/handle/20.500.12178/272035"

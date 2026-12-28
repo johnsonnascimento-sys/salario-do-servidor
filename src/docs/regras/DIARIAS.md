@@ -105,7 +105,7 @@ Disciplinadas pela [Portaria PGR/MPU nº 41/2014 consolidada](https://biblioteca
 
 Base: [Resolução CSJT nº 124/2013](https://juslaboris.tst.jus.br/handle/20.500.12178/29159). Valores em `org_config(tst).dailies_rules`.
 
-1. **Valor.** Percentual da diária de Ministro do STF (R$ 1.545,53): desembargador 95%, juiz 90%, analista e CJ 55%, técnico, auxiliar e FC 45%. Adicional de deslocamento: 80% da diária básica de analista.
+1. **Valor.** Percentual da diária de Ministro do STF (R$ 1.545,53): desembargador 95%, juiz 90%, analista e CJ 55%, técnico e auxiliar 45%. A FC não muda a diária de quem tem cargo do Judiciário; quem é de fora e ocupa FC recebe 45% (`commission_rules.dailies_fc`). Adicional de deslocamento: 80% da diária básica de analista.
 2. **Reduções marcadas pela pessoa** (`rate_reductions`): destino no país que não é sede de TRT, 80%; mais de 7 dias na mesma localidade e finalidade, 60%, só para servidor. As duas se multiplicam. O adicional não muda. Nenhuma se aplica a valor diário documentado.
 3. **Limite por dia** (`ldo_cap.after_discounts_by_day`, art. 25-A). O motor soma a diária do dia e a parte do adicional, tira os descontos dos auxílios e compara com R$ 1.153,37. A meia diária usa metade do limite. O corte é a soma dos excessos (`src/utils/dailiesDayCap.ts`). Sem essa chave, os outros órgãos mantêm o cálculo anterior.
 4. **Hospedagem fornecida** reduz o dia à metade. O dia que já tem meia diária não cai de novo.

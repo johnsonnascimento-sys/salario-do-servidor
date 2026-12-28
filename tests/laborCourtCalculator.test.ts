@@ -65,6 +65,9 @@ test('Justiça do Trabalho: diária por cargo, destino e duração', async () =>
     for (const [cargo, funcao, expected] of [['analista', 'fc5', 850.04], ['tecnico', 'fc5', 695.49], ['tecnico', 'cj3', 850.04]] as const) {
         assert.equal(resolveDailiesDailyRate({ dailiesConfig: config.dailies, cargo, funcao, hasCommissionRole: funcao.startsWith('cj') }), expected, `${cargo} ${funcao}`);
     }
+    const external = { dailiesConfig: config.dailies, cargo: '', funcao: 'fc5', reducoes: ['outras_localidades'], documentedRegularRate: config.commission!.dailiesFc!.amount };
+    assert.equal(resolveDailiesDailyRate({ ...external, documentedRateFromTable: true }), 556.39, 'FC de fora do Judiciário: valor da tabela');
+    assert.equal(resolveDailiesDailyRate(external), 695.49, 'valor do contracheque não é reduzido');
     assert.equal(resolveDailiesEmbarkationAdditional({ dailiesConfig: config.dailies, embarkationType: 'completo' }), 680.03);
     assert.equal(resolveAssistedAuthorityDailyRate(config.dailies, 'desembargador_trt', false).serverRate, cents(1468.25 * 0.8));
     assert.equal(resolveAssistedAuthorityDailyRate(config.dailies, 'juiz_trabalho', true).serverRate, cents(1390.98 * 0.9));

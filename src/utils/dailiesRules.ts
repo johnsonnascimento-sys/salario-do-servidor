@@ -49,6 +49,8 @@ export interface ResolveDailyRateInput {
     acompanhamentoIntegral?: boolean;
     autoridadeAssistida?: DiariasAutoridadeAssistida;
     reducoes?: string[];
+    /** O valor documentado veio da tabela do órgão, e não do contracheque: aceita as reduções da viagem. */
+    documentedRateFromTable?: boolean;
     equipeTrabalho?: boolean;
     equipeTrabalhoMaiorCargo?: string;
 }
@@ -236,7 +238,8 @@ export const resolveDailiesDailyRate = ({
     reducoes,
     equipeTrabalho,
     equipeTrabalhoMaiorCargo,
-    documentedRegularRate
+    documentedRegularRate,
+    documentedRateFromTable
 }: ResolveDailyRateInput): number => {
     const cleanFuncao = normalizeKey(funcao || '').replace(/[\s\-_]/g, '');
     const isCommission = hasCommissionRole ?? Boolean(cleanFuncao && (cleanFuncao.startsWith('cj') || cleanFuncao.startsWith('cc') || cleanFuncao === 'cne'));
@@ -266,6 +269,7 @@ export const resolveDailiesDailyRate = ({
     const reductionFactor = (dailiesConfig?.rateReductions ?? [])
         .filter(item => reducoes?.includes(item.id) && !(item.serverOnly && isMagistrate) && item.factor > 0 && item.factor <= 1)
         .reduce((factor, item) => factor * item.factor, 1);
+    const keepsDocumented = documentedRegularRate !== undefined && !documentedRateFromTable;
     const reduce = (rate: number) => reductionFactor === 1 ? rate : round2(rate * reductionFactor);
 
     if (!isMagistrate && assessoramentoMagistrado) {
@@ -279,11 +283,11 @@ export const resolveDailiesDailyRate = ({
     if (!isMagistrate && equipeTrabalho && equipeTrabalhoMaiorCargo) {
         const teamCandidates = resolveRateKeyCandidates(equipeTrabalhoMaiorCargo, equipeTrabalhoMaiorCargo);
         const teamRate = calculateRateForCandidates(teamCandidates);
-        return documentedRegularRate !== undefined
+        return keepsDocumented
             ? Math.max(regularRate, reduce(teamRate)) : reduce(Math.max(regularRate, teamRate));
     }
 
-    return documentedRegularRate !== undefined ? regularRate : reduce(regularRate);
+    return keepsDocumented ? regularRate : reduce(regularRate);
 };
 
 export const resolveDailiesEmbarkationAdditional = ({
