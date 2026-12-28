@@ -1,6 +1,6 @@
 # Plano: foco no Poder Judiciário da União e no Ministério Público da União
 
-Data: 28/12/2026. Estado: **aprovado em 28/12/2026, com as recomendações da [seção 9](#9-decisões)**. Prontas no código, ainda não publicadas: fases 0 e 1. A migration da 2a, `20261230190000_archive_orgs_outside_pju_mpu.sql`, está pronta e testada em banco limpo, mas não aplicada: exige autorização. Commit base: `c892007`. Regras comuns em [PROJECT_RULES.md](../../PROJECT_RULES.md).
+Data: 28/12/2026. Estado: **aprovado em 28/12/2026, com as recomendações da [seção 9](#9-decisões)**. Publicadas em 28/12/2026: fases 0 e 1 (PR 208) e a entrega 2a, com a migration `20261230190000_archive_orgs_outside_pju_mpu.sql` aplicada em produção (versão 20261228141216). Da 2b, o site no ar está conferido; falta pedir ao Google a nova leitura do sitemap. Commit base: `c892007`. Regras comuns em [PROJECT_RULES.md](../../PROJECT_RULES.md).
 
 **(novo)** marca arquivo, tela ou valor que ainda não existe.
 
@@ -134,7 +134,7 @@ A tela `/simulador/pju` continua, porque há links para ela. O botão "Ver outro
 - a lista de reserva em `orgCatalogService.ts` perde Executivo e Legislativo;
 - o catálogo de normas do painel hoje lê a view pública. Passa a ler também os arquivados, para as fichas do TJSP e da PMESP não perderem o órgão.
 
-As 35 fichas do Git já estão em `archived`. Até a migration ser aplicada, não rodar `catalog:push`: o banco atual recusa o novo estado.
+As 35 fichas do Git e o banco estão em `archived`.
 
 Nenhuma linha de configuração, tabela salarial ou ficha normativa é apagada do banco.
 
@@ -232,7 +232,7 @@ Só depois da observação (D-03) e de nova conferência de que ninguém tem hol
 | --- | --- | --- |
 | D-01 | O que fazer com TJSP e PMESP | Encerrar para o público, com aviso no endereço antigo |
 | D-02 | Aprovar a home da seção 3 | Aprovar estrutura e textos |
-| D-03 | Quando remover o código estadual | 60 dias depois da entrega 2a |
+| D-03 | Quando remover o código estadual | 60 dias depois da entrega 2a: a partir de 26/02/2027 |
 | D-04 | Primeiro ramo novo | Justiça do Trabalho |
 | D-05 | Ligar o Web Analytics | Sim, já, para medir antes e depois da mudança |
 
