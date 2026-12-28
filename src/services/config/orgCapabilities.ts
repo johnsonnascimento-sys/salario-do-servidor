@@ -70,7 +70,7 @@ export const isVrAqPeriod = (periodo: number, config?: CourtConfig | null): bool
   return periodo >= 1;
 };
 
-// Portaria PGR/MPU nº 52/2024, art. 6º. Saved simulations may store 5% as 5 or 0.05.
+/** Título em percentual permitido ao cargo, conforme `careers` no cadastro da opção. */
 export const isAqTitleAllowedForCareer = (
   titleOptions: ResolvedOrgCapabilities['aq']['titleOptions'] | undefined,
   cargo: string,

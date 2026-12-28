@@ -1,5 +1,7 @@
 # Regularização do cadastro CJF — 06/11/2026
 
+> **Atualização de 28/12/2026:** a taxa de 5% do valor de referência, preservada por esta correção, contrariava o Anexo X da Lei nº 11.416/2006 (6,5%). A migration `20261230160000_pju_aq_vr_options_and_cjf_rate.sql` a retirou.
+
 ## Problema e escopo
 
 A consulta administrativa confirmou ausência de `org_config.cjf` no projeto

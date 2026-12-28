@@ -15,4 +15,11 @@ Regras funcionais canônicas do módulo. Leia também [PROJECT_RULES.md](../../.
 - **Judiciário, até 12/2025:** [Lei nº 13.317/2016](https://www2.camara.leg.br/legin/fed/lei/2016/lei-13317-20-julho-2016-783390-publicacaooriginal-150815-pl.html), que incluiu o inciso VI no art. 15 da Lei nº 11.416/2006. Desde 22/12/2023, a parcela é paga como VPNI de mesmo percentual, absorvida pelo AQ de pós-graduação ([Lei nº 14.687/2023](https://www2.camara.leg.br/legin/fed/lei/2023/lei-14687-20-setembro-2023-794727-promulgacaodevetos-170575-pl.html)). O simulador mostra o valor como AQ.
 - **MPU:** art. 6º da Portaria PGR/MPU nº 52/2024.
 
+**Múltiplos do VR (Judiciário, desde 2026):** [Lei nº 15.292/2025](https://www2.camara.leg.br/legin/fed/lei/2025/lei-15292-19-dezembro-2025-798504-publicacaooriginal-177463-pl.html), que alterou o art. 15 da Lei nº 11.416/2006.
+
+- **VR:** 6,5% do valor integral da CJ-1 (Anexo X), em `payroll_rules.vr_rate_on_cj1` do poder. Nenhum órgão do Judiciário tem taxa própria: a lei é uma só.
+- **Títulos:** doutorado 5 VR e mestrado 3,5 VR, sem somar entre si nem com os menores. Especialização 1 VR (até duas), graduação 1 VR (uma) e certificação profissional 0,5 VR (até duas), com soma máxima de 2 VR. O card oferece a soma pronta.
+- **Graduação:** vale a segunda. Para o Técnico nomeado com exigência de nível médio, vale também a primeira, que substitui a VPNI de 5% (§§ 5º e 6º).
+- **Capacitação:** 0,2 VR a cada 120 horas, até três conjuntos. Soma com qualquer título.
+
 **Opções em percentual:** no Judiciário, vêm de `power_config.aq_rules.percent_options`. No MPU, de `org_capabilities.aq`. Sem elas, a tela avisa que as opções não estão cadastradas. Sem a base do VR, o motor avisa que o adicional está pendente.

@@ -39,11 +39,31 @@ test('regras fixas: nova versão preserva o cadastro, é idempotente e aceita in
         await db.exec(migration);
         assert.deepEqual(await all(), rows);
 
+        // Graduação, certificação e somas até 2 VR; CJF com o valor de referência do poder.
+        const vrOptions = read('supabase/migrations/20261230160000_pju_aq_vr_options_and_cjf_rate.sql');
+        const cjf = { payroll_rules: { vr_rate_on_cj1: 0.05, overtime_month_hours: 200 } };
+        await db.exec('CREATE TABLE public.org_config (org_slug text PRIMARY KEY, configuration jsonb)');
+        await db.query("INSERT INTO org_config VALUES ('cjf', $1), ('jmu', '{}')", [cjf]);
+        const orgs = async () => (await db.query<any>('SELECT configuration AS c FROM org_config ORDER BY org_slug')).rows.map(row => row.c);
+        await db.exec(vrOptions);
+        assert.equal((await orgs())[0].payroll_rules.vr_rate_on_cj1, 0.065, 'sem a taxa do poder, grava a da lei');
+        await db.query("UPDATE org_config SET configuration = $1 WHERE org_slug = 'cjf'", [cjf]);
+        await db.exec("UPDATE power_config SET config_value = config_value || '{\"vr_rate_on_cj1\": 0.065}' WHERE power_name = 'PJU' AND config_key = 'payroll_rules' AND valid_to IS NULL");
+        await db.exec(vrOptions);
+        assert.deepEqual(await orgs(), [{ payroll_rules: { overtime_month_hours: 200 } }, {}], 'com a taxa do poder, herda');
+        const current = (await all()).filter(row => row.key === 'PJU.aq_rules' && !row.valid_to);
+        assert.equal(current.length, 1);
+        assert.deepEqual(current[0].value.vr_multiples.titles.map((item: any) => item.value), [0, 0.5, 1, 1.5, 2, 3.5, 5]);
+        assert.deepEqual(current[0].value.vr_multiples.training, training);
+        const settled = [await all(), await orgs()];
+        await db.exec(vrOptions);
+        assert.deepEqual([await all(), await orgs()], settled);
+
         // A semente e a migration trazem as mesmas opções.
         await db.exec('DELETE FROM power_config');
         await db.exec(read('supabase/seeds/002_update_pju_aq_rules.sql'));
         const seeded = (await all()).find(row => !row.valid_to);
-        assert.deepEqual(seeded.value.vr_multiples, active['PJU.aq_rules'].value.vr_multiples);
+        assert.deepEqual(seeded.value.vr_multiples, current[0].value.vr_multiples);
     } finally {
         await db.close();
     }
