@@ -162,60 +162,17 @@ export const FALLBACK_PUBLIC_ORG_CATALOG: PublicOrgCatalogItem[] = [
     description: 'Controle administrativo e financeiro do Ministério Público',
     display_order: 250,
   },
-  {
-    org_slug: 'camara',
-    org_name: 'Câmara dos Deputados',
-    short_name: 'Câmara',
-    power_name: 'LEGISLATIVO',
-    sphere: 'federal',
-    branch: 'legislativo',
-    status: 'coming_soon',
-    description: 'Poder Legislativo Federal — carreiras da Câmara dos Deputados',
-    display_order: 310,
-  },
-  {
-    org_slug: 'senado',
-    org_name: 'Senado Federal',
-    short_name: 'Senado',
-    power_name: 'LEGISLATIVO',
-    sphere: 'federal',
-    branch: 'legislativo',
-    status: 'coming_soon',
-    description: 'Poder Legislativo Federal — carreiras do Senado Federal',
-    display_order: 320,
-  },
-  {
-    org_slug: 'tcu',
-    org_name: 'Tribunal de Contas da União',
-    short_name: 'TCU',
-    power_name: 'LEGISLATIVO',
-    sphere: 'federal',
-    branch: 'legislativo',
-    status: 'coming_soon',
-    description: 'Controle Externo da União — em preparação',
-    display_order: 330,
-  },
-  {
-    org_slug: 'executivo-federal',
-    org_name: 'Ministérios e Autarquias Federais',
-    short_name: 'Executivo Federal',
-    power_name: 'EXECUTIVO',
-    sphere: 'federal',
-    branch: 'executivo',
-    status: 'coming_soon',
-    description: 'Carreiras e órgãos da Administração Direta, Autárquica e Fundacional',
-    display_order: 410,
-  },
 ];
 
 const STATUS_RANK: Record<OrgCatalogStatus, number> = {
   active: 0,
   beta: 1,
   coming_soon: 2,
+  archived: 3,
 };
 
 const normalizeStatus = (status: unknown): OrgCatalogStatus => {
-  if (status === 'beta' || status === 'coming_soon' || status === 'active') {
+  if (status === 'beta' || status === 'coming_soon' || status === 'active' || status === 'archived') {
     return status;
   }
   return 'active';
@@ -363,13 +320,17 @@ export const filterOrgCatalogItems = (
   });
 };
 
+/** Órgão arquivado nunca aparece ao público, mesmo que a consulta o traga. */
+const toPublicItems = (rows: Array<Partial<PublicOrgCatalogItem> & { org_slug: string }>) =>
+  rows.map(normalizeCatalogItem).filter((item) => item.status !== 'archived');
+
 const CATALOG_COLUMNS = 'org_slug, org_name, short_name, power_name, sphere, branch, status, description, display_order';
 
 export async function listRawPublicOrgCatalog(): Promise<PublicOrgCatalogItem[]> {
   try {
     const { data, error } = await supabase.from('public_org_catalog').select(CATALOG_COLUMNS);
     if (!error && Array.isArray(data)) {
-      return groupBranchCalculators(data.map(normalizeCatalogItem));
+      return groupBranchCalculators(toPublicItems(data));
     }
   } catch {
     // A consulta falhou. O catálogo estático mantém a Home disponível.
@@ -382,7 +343,7 @@ export async function listPublicOrgCatalog(): Promise<PublicOrgCatalogItem[]> {
   try {
     const { data, error } = await supabase.from('public_org_catalog').select(CATALOG_COLUMNS);
     if (!error && Array.isArray(data)) {
-      return groupCatalogByCalculator(data.map(normalizeCatalogItem));
+      return groupCatalogByCalculator(toPublicItems(data));
     }
   } catch {
     // A consulta falhou. O catálogo estático mantém a Home disponível.
@@ -404,4 +365,11 @@ export async function getPublicOrgCatalogItem(slug: string): Promise<PublicOrgCa
   } catch {
     throw new Error('Não foi possível consultar o catálogo de órgãos. Tente novamente.');
   }
+}
+
+/** Órgãos fora do catálogo público, lidos do cadastro. Servem ao aviso de encerramento e ao painel. */
+export async function listArchivedOrgs(): Promise<PublicOrgCatalogItem[]> {
+  const { data, error } = await supabase.from('org_config').select(CATALOG_COLUMNS).eq('status', 'archived');
+  if (error) throw new Error('Não foi possível consultar os órgãos arquivados. Tente novamente.');
+  return (data ?? []).map(normalizeCatalogItem);
 }

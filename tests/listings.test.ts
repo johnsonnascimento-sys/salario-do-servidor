@@ -98,7 +98,7 @@ test('órgãos filtram antes da paginação e só solicitam o JSON ao abrir o ed
       assert.equal(params.get('id'), 'eq.org-26');
       return json({ id: 'org-26', configuration: { ensaio: true } });
     }
-    assert.equal(params.get('select'), 'id,org_slug,org_name,power_name');
+    assert.equal(params.get('select'), 'id,org_slug,org_name,power_name,status');
     assert.equal(params.get('offset'), '25');
     assert.equal(params.get('limit'), '25');
     assert.equal(params.get('order'), 'org_slug.asc');

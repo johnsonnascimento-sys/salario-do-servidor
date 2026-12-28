@@ -44,7 +44,7 @@ Campos obrigatórios na raiz do JSON:
 | `power_name` | `string` | Nome da carreira/poder em `power_config` (`PJU`, `MPU`, `LEGISLATIVO`, `EXECUTIVO`, `MILITAR_SP`, `JUDICIARIO_SP`) |
 | `sphere` | `string` | `'federal' \| 'estadual' \| 'distrital' \| 'municipal'` |
 | `branch` | `string` | Igual à pasta pai (`pju`, `mpu`, `legislativo`, `executivo`, `estadual`, `distrital`, `municipal`) |
-| `status` | `string` | `'active' \| 'beta' \| 'coming_soon'` |
+| `status` | `string` | `'active' \| 'beta' \| 'coming_soon' \| 'archived'` |
 | `description` | `string \| null` | Descrição curta para o catálogo público |
 | `display_order` | `number` | Inteiro `>= 0` para ordenação dentro de cada status |
 | `configuration` | `object` | Overrides locais mínimos e `org_capabilities` |

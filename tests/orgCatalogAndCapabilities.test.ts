@@ -5,6 +5,7 @@ import React from 'react';
 import { act, create } from 'react-test-renderer';
 import {
   ConfigService,
+  OrgArchivedError,
   OrgComingSoonError,
   configService,
 } from '../src/services/config/ConfigService';
@@ -21,6 +22,9 @@ import { careerSearchSuffix, resolveCareerSelection } from '../src/services/conf
 import { mapEffectiveConfigToCourtConfig } from '../src/services/config/mapEffectiveConfig';
 import { militaryEffectiveConfig } from './fixtures/militaryConfig';
 import { stateCivilCourtConfig } from './fixtures/stateCivilConfig';
+import { CalculatorStatusView } from '../src/components/Calculator/CalculatorStatusView';
+import { listComparableOrgs, resolveComparableSlug } from '../src/services/compare/comparisonOrgs';
+import { validateCatalogSheet } from '../scripts/catalog/catalogSchema.mjs';
 import { useCalculatorConfig } from '../src/hooks/calculator/useCalculatorConfig';
 import type { CourtConfig, PublicOrgCatalogItem } from '../src/types';
 
@@ -149,7 +153,7 @@ test('listPublicOrgCatalog consome public_org_catalog sem selecionar configurati
 
   tableHandlers.public_org_catalog = () => ({ data: null, error: { message: 'view unavailable' } });
   const fallbackCatalog = await listPublicOrgCatalog();
-  assert.ok(fallbackCatalog.some((item) => item.org_slug === 'executivo-federal'));
+  assert.ok(fallbackCatalog.every((item) => ['pju', 'mpu'].includes(item.branch)));
   assert.deepEqual(filterOrgCatalogItems(fallbackCatalog, { query: 'TRF-6' }).map((item) => item.org_slug), ['pju']);
   assert.ok(recordedQueries.every(({ table }) => table === 'public_org_catalog'));
 });
@@ -306,6 +310,9 @@ test('ConfigService lança OrgComingSoonError para status coming_soon e useCalcu
       return { data: null, error: null };
     },
     org_config: ({ eqFilters }) => {
+      if (eqFilters.some((f) => f.column === 'status' && f.value === 'archived')) {
+        return { data: [{ org_slug: 'tjsp', org_name: 'TJSP', status: 'archived' }], error: null };
+      }
       const slug = eqFilters.find((f) => f.column === 'org_slug')?.value;
       if (slug === 'stf') {
         return {
@@ -399,6 +406,7 @@ test('ConfigService lança OrgComingSoonError para status coming_soon e useCalcu
   for (const [slug, status, message] of [
     ['senado', 'coming_soon', /em desenvolvimento/i],
     ['rfb', 'coming_soon', /em desenvolvimento/i],
+    ['tjsp', 'archived', /foi encerrado.*PJU e do MPU/i],
     ['unknown-org', 'not_found', /não encontrado/i],
     ['operational-error', 'error', /tente novamente/i],
   ] as const) {
@@ -407,7 +415,8 @@ test('ConfigService lança OrgComingSoonError para status coming_soon e useCalcu
     assert.equal(latest.unavailableStatus, status);
     assert.match(latest.agencyError ?? latest.configError ?? '', message);
     assert.equal(latest.loadingConfig, false);
-    assert.deepEqual(recordedQueries.map(({ table }) => table), ['public_org_catalog']);
+    const askedArchive = status === 'archived' || status === 'not_found';
+    assert.deepEqual(recordedQueries.map(({ table }) => table), askedArchive ? ['public_org_catalog', 'org_config'] : ['public_org_catalog']);
     assert.deepEqual(recordedQueries[0].eqFilters, [{ column: 'org_slug', value: slug }]);
     assert.equal(recordedQueries[0].method, 'maybeSingle');
     assert.doesNotMatch(recordedQueries[0].selectedColumns, /\bconfiguration\b/);
@@ -546,4 +555,48 @@ test('cargo do TJSP vira a seleção do simulador estadual, sem mudar a do feder
   const federal = { bases: { salario: { analista: {} } } } as any;
   assert.deepEqual(resolveCareerSelection('Oficial de Justiça', federal), { cargo: 'analista' });
   assert.equal(resolveCareerSelection('Escrevente', federal), null);
+});
+
+test('órgão arquivado sai do público, não calcula e mostra o aviso de encerramento', async () => {
+  const org = (org_slug: string, status: string) => ({
+    org_slug, org_name: org_slug.toUpperCase(), short_name: org_slug, power_name: 'JUDICIARIO_SP',
+    sphere: 'estadual', branch: 'estadual', status, display_order: 1, configuration: {},
+  });
+  tableHandlers = {
+    public_org_catalog: () => ({ data: [org('tjsp', 'archived'), org('outro', 'beta')], error: null }),
+    org_config: () => ({ data: org('tjsp', 'archived'), error: null }),
+  };
+
+  // Vale mesmo que a view ainda traga o arquivado.
+  assert.deepEqual((await listRawPublicOrgCatalog()).map((item) => item.org_slug), ['outro']);
+  assert.deepEqual((await listPublicOrgCatalog()).map((item) => item.org_slug), ['outro']);
+
+  recordedQueries.length = 0;
+  await assert.rejects(
+    new ConfigService().getEffectiveConfig('tjsp'),
+    (error: any) => error instanceof OrgArchivedError && error.code === 'ORG_ARCHIVED'
+  );
+  assert.deepEqual(recordedQueries.map(({ table }) => table), ['org_config'], 'não carrega as regras de cálculo');
+
+  const archived = org('tjsp', 'archived') as unknown as PublicOrgCatalogItem;
+  assert.deepEqual(listComparableOrgs([archived]), []);
+  assert.equal(resolveComparableSlug('tjsp', [archived]), undefined);
+
+  const sheet = JSON.parse(readFileSync(new URL('../supabase/catalogs/estadual/tjsp.json', import.meta.url), 'utf8'));
+  const options = { fileName: 'tjsp.json', branchDir: 'estadual', relativePath: 'estadual/tjsp.json' };
+  const statusErrors = (status: string) => JSON.stringify(validateCatalogSheet({ ...sheet, status }, options)).includes('status invalido');
+  assert.equal(statusErrors('archived'), false);
+  assert.equal(statusErrors('fechado'), true);
+
+  let tree!: ReturnType<typeof create>;
+  await act(async () => {
+    tree = create(React.createElement(CalculatorStatusView, {
+      header: null, loading: false, unavailable: true, unavailableStatus: 'archived',
+      message: new OrgArchivedError('tjsp').message,
+    }));
+  });
+  assert.equal(tree.root.findByType('p').props.role, 'status');
+  assert.match(JSON.stringify(tree.toJSON()), /Este simulador foi encerrado.*Ir para o início/s);
+  assert.equal(tree.root.findByType('a').props.href, '/');
+  await act(async () => { tree.unmount(); });
 });

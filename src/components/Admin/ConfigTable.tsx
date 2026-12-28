@@ -52,6 +52,11 @@ export default function ConfigTable({ kind, rows, onEdit }: ConfigTableProps) {
                 <td className="px-6 py-4 whitespace-nowrap text-body text-gray-500 font-mono">{shortId(row.id)}</td>
                 <td className="px-6 py-4 whitespace-nowrap text-body font-bold text-gray-900">
                   {getKeyLabel(kind, row)}
+                  {kind === 'org' && (row as OrgConfigSummary).status === 'archived' && (
+                    <span className="ml-2 rounded bg-gray-100 px-2 py-0.5 text-body-xs font-medium text-gray-600 dark:bg-neutral-800 dark:text-neutral-300">
+                      Arquivado
+                    </span>
+                  )}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-body text-gray-500">
                   {getValidity(row)}

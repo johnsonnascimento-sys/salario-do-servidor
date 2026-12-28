@@ -1,13 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { CourtConfig, PowerHubDefinition } from '../../types';
-import { configService, OrgComingSoonError } from '../../services/config';
+import { configService, OrgArchivedError, OrgComingSoonError } from '../../services/config';
 import { getPowerHubBySlug } from '../../services/config/catalogCalculatorGroups';
 import { mapEffectiveConfigToCourtConfig } from '../../services/config/mapEffectiveConfig';
-import { getPublicOrgCatalogItem } from '../../services/config/orgCatalogService';
+import { getPublicOrgCatalogItem, listArchivedOrgs } from '../../services/config/orgCatalogService';
 import { AgencyCalculationEngine } from '../../services/agency/engine/AgencyCalculationEngine';
 
-export type CalculatorUnavailableStatus = 'coming_soon' | 'not_found' | 'error' | null;
+export type CalculatorUnavailableStatus = 'coming_soon' | 'archived' | 'not_found' | 'error' | null;
 
 type LoadedConfig = {
   slug: string | undefined;
@@ -63,6 +63,11 @@ export const useCalculatorConfig = (slug: string | undefined) => {
         const org = await getPublicOrgCatalogItem(resolvedSlug);
         if (cancelled) return;
 
+        // O catálogo público não lista arquivados: a consulta extra só ocorre quando o órgão falta nele.
+        const archived = org ? org.status === 'archived' : (await listArchivedOrgs()).some((item) => item.org_slug === resolvedSlug);
+        if (cancelled) return;
+        if (archived) throw new OrgArchivedError(resolvedSlug);
+
         if (!org) {
           finish({
             agencyError: 'Órgão não encontrado no catálogo de simuladores.',
@@ -86,7 +91,9 @@ export const useCalculatorConfig = (slug: string | undefined) => {
       } catch (error) {
         finish({
           configError: error instanceof Error ? error.message : 'Não foi possível carregar o simulador. Tente novamente.',
-          unavailableStatus: error instanceof OrgComingSoonError ? 'coming_soon' : 'error',
+          unavailableStatus: error instanceof OrgComingSoonError
+            ? 'coming_soon'
+            : error instanceof OrgArchivedError ? 'archived' : 'error',
         });
       }
     })();

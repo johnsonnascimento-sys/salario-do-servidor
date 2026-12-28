@@ -246,7 +246,7 @@ export class AdminService {
 
   private static orgSummaryQuery(count?: 'exact') {
     return supabase.from('org_config')
-      .select('id,org_slug,org_name,power_name', { count })
+      .select('id,org_slug,org_name,power_name,status', { count })
       .order('org_slug', { ascending: true });
   }
 

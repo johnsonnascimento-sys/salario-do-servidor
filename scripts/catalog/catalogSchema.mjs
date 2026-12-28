@@ -1,6 +1,6 @@
 export const ALLOWED_SPHERES = ['federal', 'estadual', 'distrital', 'municipal'];
 
-export const ALLOWED_STATUSES = ['active', 'beta', 'coming_soon'];
+export const ALLOWED_STATUSES = ['active', 'beta', 'coming_soon', 'archived'];
 
 export const ALLOWED_REMUNERATION_MODEL_TYPES = [
   'activity_gratification',

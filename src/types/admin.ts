@@ -1,3 +1,4 @@
+import type { OrgCatalogStatus } from './orgCatalog';
 export type JsonObject = Record<string, unknown>;
 
 export interface GlobalConfig {
@@ -25,7 +26,7 @@ export interface OrgConfig {
   configuration: JsonObject;
 }
 
-export type OrgConfigSummary = Omit<OrgConfig, 'configuration'>;
+export type OrgConfigSummary = Omit<OrgConfig, 'configuration'> & { status?: OrgCatalogStatus };
 
 export type CreateGlobalConfigDTO = Omit<GlobalConfig, 'id'>;
 export type UpdateGlobalConfigDTO = Partial<CreateGlobalConfigDTO> & { id: string };

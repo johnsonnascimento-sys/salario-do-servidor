@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { AlertCircle, ArrowLeft, Clock, Loader2 } from 'lucide-react';
+import { AlertCircle, Archive, ArrowLeft, Clock, Loader2 } from 'lucide-react';
 import type { CalculatorUnavailableStatus } from '../../hooks/calculator/useCalculatorConfig';
 
 interface CalculatorStatusViewProps {
@@ -21,7 +21,8 @@ export const CalculatorStatusView: React.FC<CalculatorStatusViewProps> = ({
     message,
 }) => {
     const isComingSoon = !loading && unavailable && unavailableStatus === 'coming_soon';
-    const isAlert = !loading && (unavailable || Boolean(restoreError)) && !isComingSoon;
+    const isArchived = !loading && unavailable && unavailableStatus === 'archived';
+    const isAlert = !loading && (unavailable || Boolean(restoreError)) && !isComingSoon && !isArchived;
 
     return (
         <div className="calculator-workspace calculator-shell flex flex-col">
@@ -39,6 +40,11 @@ export const CalculatorStatusView: React.FC<CalculatorStatusViewProps> = ({
                             Em breve
                         </div>
                     )}
+                    {isArchived && (
+                        <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
+                            <Archive className="h-6 w-6" aria-hidden="true" />
+                        </div>
+                    )}
                     {isAlert && (
                         <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-error-50 text-error-600 dark:bg-error-900/30 dark:text-error-400">
                             <AlertCircle className="h-6 w-6" aria-hidden="true" />
@@ -53,11 +59,11 @@ export const CalculatorStatusView: React.FC<CalculatorStatusViewProps> = ({
                     {!loading && (unavailable || Boolean(restoreError)) && (
                         <div className="pt-2">
                             <Link
-                                to="/#simulators"
+                                to={isArchived ? '/' : '/#simulators'}
                                 className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand-ink px-5 py-2.5 text-body-sm font-semibold text-white transition-colors hover:bg-brand-blue dark:bg-brand-blue dark:hover:bg-brand-blue-dark"
                             >
                                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                                Voltar ao catálogo de órgãos
+                                {isArchived ? 'Ir para o início' : 'Voltar à lista de órgãos'}
                             </Link>
                         </div>
                     )}

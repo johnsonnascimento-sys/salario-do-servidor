@@ -87,7 +87,8 @@ test('validateCatalogSheet rejeita campos ausentes, enums invalidos, chaves proi
   const invalidSphere = makeValidSheet({ sphere: 'planetaria' });
   assert.ok(validateCatalogSheet(invalidSphere).some((e) => e.includes('sphere invalida')));
 
-  const invalidStatus = makeValidSheet({ status: 'archived' });
+  const invalidStatus = makeValidSheet({ status: 'fechado' });
+  assert.deepEqual(validateCatalogSheet(makeValidSheet({ status: 'archived' })), []);
   assert.ok(validateCatalogSheet(invalidStatus).some((e) => e.includes('status invalido')));
 
   const branchMismatch = makeValidSheet({ branch: 'mpu', power_name: 'MPU' });
