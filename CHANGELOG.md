@@ -2,7 +2,7 @@
 
 - **Status:** o TJSP passa de **Em breve** para **Beta**, por decisão do usuário (D-09, alternativa). Passa a abrir no catálogo, na busca, no comparador e nos exemplos do guia.
 - **Aviso mais forte:** o cálculo ainda não foi conferido com holerite real. Aparece no topo da competência e do resultado, no PDF, no Excel, no comparador, no cartão do catálogo e no guia.
-- **Migration:** `20261230100000_tjsp_publish_beta.sql`. Só muda o status e a descrição de quem está em preparação. **Ainda não aplicada em produção:** entra depois do código, para o simulador não abrir sem o aviso.
+- **Migration:** `20261230100000_tjsp_publish_beta.sql`. Só muda o status e a descrição de quem está em preparação. Aplicada em produção com autorização do usuário, depois do código publicado (versão `20261228000628`).
 - **Não muda:** nenhum cálculo, de nenhum órgão. O abate-teto continua desligado.
 - **Pendente:** holerite real, exigido para o status ativo.
 - **Testes:** `npm run test:tjsp`, `test:org-catalog`, `test:catalog-pipeline` e `test:compare`.

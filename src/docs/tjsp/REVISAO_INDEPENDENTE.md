@@ -309,14 +309,14 @@ Critérios da seção 12.4 do plano.
 
 | Critério | Situação | O que falta | Quem faz |
 | --- | --- | --- | --- |
-| Fases 1 a 11 na `main` | **Falta** | Merge deste PR | Você |
+| Fases 1 a 11 na `main` | Atendido depois | PR #183, em 27/12/2026 | — |
 | `test:all` e `build` passando | Atendido | Nada | |
 | Totais oficiais recompostos | Atendido | Nada | |
 | Casos da seção 10 exatos | Atendido | Nada. O valor do Assistente Judiciário N1 mudou na 11d, com motivo registrado | |
 | Pendências visíveis | Atendido, com ressalva | T-26, T-30 e T-31 não têm aviso próprio. O líquido já aparece como não definitivo, por causa da T-04 | Claude, em outro PR, se você quiser |
-| Um holerite real conferido (D-09) | **Não atendido** | Um holerite de qualquer cargo, sem dados pessoais | Você envia; Claude compara |
-| Tela no computador e no celular | Atendido em ambiente local | Conferir de novo no site quando abrir | Você |
-| Sua autorização | **Falta** | Decidir a mudança para beta, em outro PR | Você |
+| Um holerite real conferido (D-09) | **Não atendido** | Um holerite de qualquer cargo, sem dados pessoais | Você envia; Claude compara. Dispensado para o beta, exigido para `active` |
+| Tela no computador e no celular | Atendido | Conferida também no site, já em beta | — |
+| Sua autorização | Atendido depois | Dada em 27/12/2026, sem o holerite real (D-09, alternativa). PR #184, migration aplicada em produção | — |
 
 O plano prevê uma alternativa na D-09: abrir em beta sem holerite, com aviso mais forte. **Recomendo esperar o holerite.** As pendências mais comuns, como AQ e auxílio-saúde, mudam o líquido de quase todo servidor que as recebe.
 

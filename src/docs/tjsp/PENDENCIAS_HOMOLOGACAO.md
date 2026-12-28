@@ -90,6 +90,6 @@ A `T-26`, a `T-30` e a `T-31` ainda não têm aviso próprio. Enquanto a `T-04` 
 | `beta` | Fases 1 a 11 na `main`; `test:all` e `build` passando; todos os totais oficiais recompostos; casos de [CENARIOS_REFERENCIA.json](CENARIOS_REFERENCIA.json) exatos; pendências visíveis; um holerite real conferido (D-09); tela conferida no computador e no celular; autorização do responsável |
 | `active` | Holerites de Escrevente acima do grau A com AQ e de Oficial de Justiça com AQ conferidos em centavos; mais um de comissionado; `T-01`, `T-02`, `T-03`, `T-04` e `T-08` a `T-11` resolvidas; valores das portarias lidos na origem; nenhuma pendência que mude o líquido do caso comum; um ciclo de folha sem divergência aberta; autorização do responsável |
 
-**Situação em 27/12/2026:** `beta` autorizado pelo responsável sem o holerite real (D-09, alternativa), com aviso mais forte. A conferência em centavos continua pendente e é exigida para `active`.
+**Situação em 27/12/2026:** `beta` publicado, com autorização do responsável, sem o holerite real (D-09, alternativa), com aviso mais forte. A conferência em centavos continua pendente e é exigida para `active`.
 
 O abate-teto tem ativação própria. Os holerites entram no projeto **sem nome, CPF, matrícula ou dados bancários**.
