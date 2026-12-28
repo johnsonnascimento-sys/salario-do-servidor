@@ -70,7 +70,7 @@ export const calculateMonthlyPensionContext = async (
     // The form needs the eligible base even before the participant selects a modality.
     const previewOccupationalOption = !occupationalMemories && params.funprespParticipacao === 'nao' &&
         (params.occupationalPayEntries ?? (params.occupationalPay ? [params.occupationalPay] : []))
-            .some(entry => (entry.modality === 'danger' || entry.modality === 'hardship') && entry.noFunprespOption === false);
+            .some(entry => entry.noFunprespOption === false);
     const occupational = occupationalMemories ?? calculateOccupationalPayEntries(previewOccupationalOption
         ? { ...params, funprespParticipacao: 'patrocinado' } : params);
     const periculosidade = occupational.reduce((sum, pay) =>

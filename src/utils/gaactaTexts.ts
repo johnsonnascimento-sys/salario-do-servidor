@@ -11,7 +11,7 @@ export const GAACTA_VACATION_NOTES: Partial<Record<string, string>> = {
 export const GAACTA_THIRTEENTH_NOTES: Partial<Record<string, readonly string[]>> = {
     cjf: [
         'Desde dezembro de 2026, a GAACTA entra na base do 13º (Resoluções CJF nº 1.001/2026, no Conselho, e nº 1.006/2026, no 1º e 2º graus). Ela não é somada automaticamente: em Personalizar cálculo, marque GAACTA na composição ou informe o valor do contracheque.',
-        'Nesta simulação, a parte da GAACTA fica sem Imposto de Renda e sem previdência, por ser indenizatória. A opção da composição usa o valor mensal inteiro. Confirme com o órgão pagador os descontos e a proporção de meses.',
+        'Nesta simulação, a parte da GAACTA fica sem Imposto de Renda e sem previdência, por ser indenizatória (art. 4º). As resoluções não dizem como contar os meses de 2026: a opção da composição usa o valor mensal inteiro. Confirme com o órgão pagador os descontos e a proporção de meses.',
     ],
     stm: [
         'A folha da JMU de novembro de 2026 pagou GAACTA no 13º, em rubrica própria, mas a Resolução STM nº 397/2026 não prevê isso expressamente. Ela não é somada automaticamente: em Personalizar cálculo, prefira informar o valor do contracheque.',

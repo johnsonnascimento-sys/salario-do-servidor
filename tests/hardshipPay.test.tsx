@@ -131,6 +131,15 @@ test('Personalizar cálculo altera base e Funpresp soma na base complementar', a
     assert.equal(full.breakdown.occupationalPayMemory.amount, 1800);
     assert.equal(full.pensionMemory?.mensal.componentes.penosidade, 1800);
     assert.equal(full.pensionMemory?.mensal.descontoFolha, baseline.pensionMemory!.mensal.descontoFolha + 153);
+
+    // Insalubridade e raios X seguem a mesma opção: 20% e 10% de 6000, com alíquota de 8,5%.
+    for (const [modality, amount, share] of [['maximum', 1200, 102], ['xray', 600, 51]] as const) {
+        const option: OccupationalPayEntry = { id: modality, modality, noFunprespOption: false };
+        const without = await calculate([{ ...option, noFunprespOption: true }], payroll, court);
+        const included = await calculate([option], payroll, court);
+        assert.equal(included.breakdown.occupationalPayMemory.amount, amount);
+        assert.equal(Math.round((included.pensionMemory!.mensal.descontoFolha - without.pensionMemory!.mensal.descontoFolha) * 100), share * 100);
+    }
 });
 
 test('configuração habilita penosidade apenas no CJF e não na JMU', () => {

@@ -1,8 +1,18 @@
+## Pendências de normas do PJU — 28/12/2026
+
+- **Licença compensatória do CJF, de 01/2026 a 05/2026:** o limite de quatro dias inteiros por mês passa a valer também para servidor de carreira (Resoluções CJF nº 965 e 971/2025, art. 3º). Fora de CJ-2 a CJ-4, o card só avisa. Holerite salvo com mais de quatro dias mantém o resultado, mas pede ajuste ao recalcular.
+- **Ajuda dos cards:** a licença de Bagé conta os afastamentos com remuneração mantida (Resolução STM nº 366/2025, art. 7º). A GAACTA do CJF segue nos afastamentos de efetivo exercício, menos na licença para capacitação (Resoluções CJF nº 1.001 e 1.006/2026, art. 5º).
+- **Horas extras da JMU:** o limite de 50 horas no recesso está no § 3º do art. 6º da Resolução STM nº 374/2025, e não no § 1º. O limite não muda.
+- **Funpresp:** a prévia da contribuição passa a considerar insalubridade e raios X quando a pessoa marca a inclusão.
+- **Banco:** `20261230270000_pju_normative_followups.sql` corrige a citação do recesso, atualiza 13 fichas de `/admin/normas` e cadastra a Resolução STM nº 399/2026. Ainda não aplicada em produção.
+- **Pendente:** base de horas extras do servidor cedido à JMU (Resolução STM nº 374/2025, art. 7º, § 5º).
+- **Testes:** `tests/compensatoryLeave.test.ts`, `tests/gaacta.test.ts` e `tests/hardshipPay.test.tsx`.
+
 ## Notas da GAACTA na Justiça do Trabalho — 28/12/2026
 
 - **Percentual conferido:** segue em 15% para CJ-1 a CJ-4. O Ato TST nº 661/2026 tratou de 13º, afastamentos e cedidos (arts. 4º e 5º da Resolução Administrativa nº 2.921/2026).
 - **Notas do card:** passam a dizer o que vale no TST e o que vale nos TRTs. Trabalho presencial e 15% só sobre o CJ são regras dos TRTs.
-- **Banco:** `20261230260000_labor_court_gaacta_notes.sql` troca as notas e registra em `/admin/normas` os Atos TST nº 661 e CSJT nº 151, 153 e 154, e a Resolução Administrativa nº 3.032. Ainda não aplicada em produção.
+- **Banco:** `20261230260000_labor_court_gaacta_notes.sql` troca as notas e registra em `/admin/normas` os Atos TST nº 661 e CSJT nº 151, 153 e 154, e a Resolução Administrativa nº 3.032. Aplicada em produção em 28/12/2026 e conferida no site.
 - **Fora do cálculo:** GAACTA de servidor de folha dos TRTs sem CJ, de 01/12/2026 a 31/05/2027 (Atos CSJT nº 151 e 153). Entra como crédito avulso.
 - **Não muda:** cálculo e holerites salvos.
 - **Testes:** `tests/laborCourtCalculator.test.ts`.

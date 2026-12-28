@@ -35,6 +35,13 @@ export function resolveCompensatoryLeaveRule(config: CourtConfig, id: string | u
         .sort((a, b) => b.validFrom.localeCompare(a.validFrom))[0];
 }
 
+/** Regra do regime histórico do órgão, só dentro da vigência. */
+export function historicalLeaveRule(config: CourtConfig, competence: string | undefined) {
+    const rule = config.commission?.compensatoryLeave;
+    const date = `${competence}-01`;
+    return rule && competence && date >= rule.validFrom && date < rule.validTo ? rule : undefined;
+}
+
 export function acquiredLeaveDays(days: number, rule: import('../../../../types/licenca').CompensatoryLeaveRule) {
     if (!Number.isFinite(days) || days < 0 || !Number.isInteger(days) || days > 31 ||
         !(rule.acquisitionDays > 0) || !(rule.maxDaysPerMonth > 0)) return 0;
@@ -76,6 +83,12 @@ export async function calculateCompensatoryLeaves(source: IAgencyCalculationPara
 async function calculateCompensatoryLeaveGross(params: IAgencyCalculationParams, local = false): Promise<number> {
     if (!(params.licencaDias > 0)) return 0;
     const config = requireAgencyConfig(params);
+    if (!params.commissionProfile && !local) {
+        const maxDays = historicalLeaveRule(config, params.competencia)?.maxDays;
+        if (maxDays !== undefined && (!Number.isInteger(params.licencaDias) || params.licencaDias > maxDays)) {
+            throw new Error(`Licença compensatória pendente: informe até ${maxDays} dias inteiros.`);
+        }
+    }
     if (params.commissionProfile && !local) {
         if (!(params.licencaDias > 0)) return 0;
         const rule = config.commission?.compensatoryLeave;

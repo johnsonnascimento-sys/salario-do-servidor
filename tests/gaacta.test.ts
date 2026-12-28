@@ -488,3 +488,49 @@ test('GAACTA: a migration troca só as referências do CJF e é idempotente', as
         await db.close();
     }
 });
+
+test('licença histórica do CJF avisa sobre o nível do CJ e a ajuda segue o texto das normas', () => {
+    const card = (orgSlug: string, funcao: string, extra = {}) => renderToStaticMarkup(createElement(GaactaCompensatoryLeaveCard, {
+        state: { ...INITIAL_STATE, anoRef: 2026, mesRef: 'MARÇO', funcao, licencaDias: 4 }, updateMany: () => {}, calculationReady: false,
+        functionValues: {}, styles: {} as any,
+        courtConfig: { ...mockJmuConfig, orgSlug, ...extra, commission: { compensatoryLeave: {
+            validFrom: '2026-01-01', validTo: '2026-06-01', source: 'Res.', maxDays: 4, eligibleFunctions: ['cj2', 'cj3', 'cj4'] } } },
+    } as any));
+    const cjf = { capabilities: { specialCompensation: { normativeProfile: 'cjf' } } };
+    assert.match(card('cjf', 'cj1', cjf), /só para CJ-2, CJ-3 e CJ-4/);
+    assert.doesNotMatch(card('cjf', 'cj3', cjf), /só para CJ-2/);
+});
+
+test('migration das pendências do PJU troca só os campos conferidos e é reaplicável', async () => {
+    const migration = readFileSync(new URL('../supabase/migrations/20261230270000_pju_normative_followups.sql', import.meta.url), 'utf8');
+    const db = new PGlite();
+    try {
+        const old = 'no art. 6º, § 1º da Resolução STM Nº 374/2025 para período de recesso forense';
+        await db.exec(`CREATE TABLE org_config (org_slug text, configuration jsonb);
+            CREATE TABLE normative_acts (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), revision integer DEFAULT 1, document jsonb, updated_at timestamptz DEFAULT now());`);
+        for (const slug of ['jmu', 'outro']) await db.query('INSERT INTO org_config VALUES ($1, $2)', [slug,
+            { org_capabilities: { overtime: { capNoticeRecess: old, capNoticeRegular: 'x' } } }]);
+        const act = (issuer: string, kind: string, number: string, year: string, applications: object[]) =>
+            db.query('INSERT INTO normative_acts (document) VALUES ($1)', [{ issuer, kind, number, year, summary: 'mantém', relations: [], applications }]);
+        await act('STM', 'Resolução', '374', '2025', [{ id: 'c92c7e33-3d83-4ae7-bcb8-0c31701267e2', org: 'jmu', status: 'review', rule: 'mantém' }]);
+        await act('União', 'Lei', '12.618', '2012', [
+            { id: 'a', org: 'cjf', subject: 'Penosidade', status: 'update' }, { id: 'b', org: 'jmu', subject: 'Penosidade', status: 'update' },
+            { id: 'c', org: 'pju', subject: 'Insalubridade e raios X', status: 'update' }]);
+        await act('STM', 'Resolução', '313', '2022', [{ id: 'd', status: 'review' }]);
+        const acts = async () => (await db.query<any>("SELECT id, revision, document FROM normative_acts ORDER BY document->>'number'")).rows;
+        await db.exec(migration);
+        const saved = await acts();
+        const find = (number: string) => saved.find(row => row.document.number === number);
+        assert.deepEqual(find('12.618').document.applications.map((item: any) => item.status), ['implemented', 'update', 'implemented']);
+        assert.deepEqual([find('313').revision, find('313').document.applications[0].status], [1, 'review']);
+        const stm374 = find('374').document;
+        assert.deepEqual([stm374.publication, stm374.summary, stm374.applications[0].rule, stm374.applications[0].status], ['2025-08-15', 'mantém', 'mantém', 'implemented']);
+        assert.deepEqual(find('399').document.relations.map((item: any) => [item.kind, item.targetId]), [['amends', find('374').id]]);
+        const notices = (await db.query<any>("SELECT org_slug, configuration #>> '{org_capabilities,overtime,capNoticeRecess}' AS text FROM org_config ORDER BY 1")).rows;
+        assert.deepEqual(notices.map(row => row.text), [old.replace('§ 1º', '§ 3º'), old]);
+        await db.exec(migration);
+        assert.deepEqual(await acts(), saved);
+    } finally {
+        await db.close();
+    }
+});
