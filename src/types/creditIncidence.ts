@@ -9,6 +9,8 @@ export interface CreditIncidenceVersion {
   ir: boolean;
   /** Previdência do servidor. Não se aplica ao terço de férias. */
   pss?: boolean;
+  /** No 13º, a gratificação específica só entra na previdência se a pessoa marcou a opção na folha mensal. */
+  pssByOption?: boolean;
   reference: string;
 }
 
@@ -18,6 +20,8 @@ type IncidenceByCredit = Partial<Record<IncidenceCreditId, CreditIncidenceVersio
 export interface CreditIncidenceRules {
   thirteenth?: IncidenceByCredit;
   vacation?: IncidenceByCredit;
+  /** Gratificações que a norma exclui da previdência e da base de outras vantagens, como 13º e terço de férias. */
+  gratificationsOutsideBases?: string[];
 }
 
 /** Escolhas da pessoa na simulação. Guarda só o que difere do padrão. */

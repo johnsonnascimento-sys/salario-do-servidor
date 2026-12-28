@@ -356,3 +356,15 @@ BEGIN
   END IF;
 END;
 $archived_orgs_assert$;
+
+DO $mpu_incidence_assert$
+BEGIN
+  IF (SELECT count(*) FROM public.power_config, jsonb_object_keys(config_value->'thirteenth')
+      WHERE power_name = 'MPU' AND config_key = 'credit_incidence_rules' AND valid_to IS NULL) <> 11
+    OR NOT EXISTS (SELECT 1 FROM public.power_config WHERE power_name = 'MPU' AND config_key = 'credit_incidence_rules'
+      AND config_value #> '{thirteenth,gratificacao,0,pssByOption}' = 'true' AND config_value->'gratificationsOutsideBases' = '["pericia", "projeto"]')
+  THEN
+    RAISE EXCEPTION 'O MPU deve ter a incidência das 11 verbas do 13º cadastrada';
+  END IF;
+END;
+$mpu_incidence_assert$;

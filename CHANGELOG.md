@@ -1,3 +1,16 @@
+## IR e previdência por verba no 13º e nas férias do MPU — 28/12/2026
+
+- **Banco:** `20261230200000_mpu_credit_incidence_rules.sql` cadastra em `power_config` do MPU a incidência de 11 verbas. **Ainda não aplicada em produção.** O código funciona com e sem ela.
+- **Tela:** com o cadastro, "Personalizar cálculo" do 13º e das férias mostra IR e previdência por verba também no MPU.
+- **Rótulos:** o 13º, as férias e a pensão alimentícia usam os nomes do órgão. No MPU, FC/CC e GAS/Perícia/Projeto, no lugar de FC/CJ e GAE/GAS.
+- **13º com GAS no MPU:** a previdência passa a seguir a opção da folha mensal, como manda a Portaria PGR/MPU nº 61/2016, art. 25. Antes o 13º cobrava sempre no regime sem teto.
+- **Perícia e Projeto:** não entram na previdência e começam desmarcadas no 13º e no terço de férias (Portarias PGR/MPU nº 90/2019, art. 13, e nº 346/2025, art. 17).
+- **Troca de órgão:** Perícia, Projeto e GAS de pesquisa saem, com aviso, quando o novo órgão não tem essas gratificações.
+- **Normas do MPU:** Plan-Assiste, auxílio-moradia, GECC e diárias conferem com os textos em vigor. O guia do MPU e as regras apontam para a versão compilada da Portaria nº 61/2016; o link antigo estava quebrado.
+- **Não muda:** o cálculo do PJU e as demais verbas do MPU. O teste compara o cálculo com e sem o cadastro, em dois regimes e nos dois fluxos do 13º.
+- **Pendências para o MPU sair do beta:** `src/docs/mpu/PENDENCIAS_HOMOLOGACAO.md`.
+- **Testes:** `tests/mpuCalculator.test.ts`, `tests/gratificationCard.test.tsx`, `tests/thirteenthCard.test.tsx`, `supabase/tests/baseline_install.sql`.
+
 ## Migration que arquiva os órgãos fora do PJU e do MPU — 28/12/2026
 
 - **Banco:** `20261230190000_archive_orgs_outside_pju_mpu.sql` aceita o estado `archived`, tira os arquivados do catálogo público e arquiva 35 órgãos. Aplicada em produção em 28/12/2026 (versão 20261228141216), depois de publicar o código.

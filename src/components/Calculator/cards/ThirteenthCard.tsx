@@ -12,6 +12,7 @@ import { resolveThirteenthIncidence } from '../../../services/agency/engine/modu
 import { ThirteenthPaymentsEditor } from './ThirteenthPaymentsEditor';
 import { GAACTA_THIRTEENTH_NOTES } from '../../../utils/gaactaTexts';
 import { resolveOrgCapabilities } from '../../../services/config/orgCapabilities';
+import { getSpecificGratificationGroupLabel } from '../../../utils/gratificationSelection';
 import type { IncidenceCreditId } from '../../../types/creditIncidence';
 import { isGaactaCommission, resolveGaactaRule } from '../../../services/agency/engine/modules/gaactaCalculations';
 
@@ -82,7 +83,8 @@ export const ThirteenthCard: React.FC<ThirteenthCardProps> = ({
     const [referenceMonth, referenceYear] = competenciaReferencia.split('/');
     const canRecordGaacta = isGaactaCommission(state.funcao) &&
         Boolean(resolveGaactaRule(courtConfig, `${referenceYear}-${referenceMonth}`));
-    const gaactaNotes = canRecordGaacta ? GAACTA_THIRTEENTH_NOTES[resolveOrgCapabilities(courtConfig).specialCompensation.normativeProfile] : undefined;
+    const orgCaps = resolveOrgCapabilities(courtConfig);
+    const gaactaNotes = canRecordGaacta ? GAACTA_THIRTEENTH_NOTES[orgCaps.specialCompensation.normativeProfile] : undefined;
     const gaactaNote = gaactaNotes &&
         <div className="space-y-1 text-body-xs text-neutral-500 dark:text-neutral-400">{gaactaNotes.map(note => <p key={note}>{note}</p>)}</div>;
     const hasAnnualGaacta = canRecordGaacta && (state.thirteenthPayroll?.gaactaIndemnity ?? 0) > 0;
@@ -107,7 +109,7 @@ export const ThirteenthCard: React.FC<ThirteenthCardProps> = ({
         career ? simpleRow('vencimento', 'decimoIncideVencimento', labels.base, state.vencimento, incideVenc)
             : simpleRow('origem', 'decimoIncideVencimento', 'Remuneração de origem', origemNoDecimo, incideVenc),
         ...(career && labels.hasGratification ? [simpleRow('gaj', 'decimoIncideGAJ', labels.gratification, state.gaj, incideGAJ)] : []),
-        ...(funcaoValorBruta > 0 ? [simpleRow('funcao', 'decimoIncideFuncao', 'FC / CJ', funcaoValorBruta, incideFuncao)] : []),
+        ...(funcaoValorBruta > 0 ? [simpleRow('funcao', 'decimoIncideFuncao', orgCaps.career.functionShortLabel, funcaoValorBruta, incideFuncao)] : []),
         ...(career && (state.aqTituloValor || 0) > 0 ? [simpleRow('aqTitulo', 'decimoIncideAQTitulo', 'AQ Títulos', state.aqTituloValor || 0, incideAQTitulo)] : []),
         ...(career && (state.aqTreinoValor || 0) > 0 ? [simpleRow('aqTreino', 'decimoIncideAQTreino', 'AQ Treinamento', state.aqTreinoValor || 0, incideAQTreino)] : []),
         ...(career && ((state.vpni_lei || 0) > 0 || (state.vpni_decisao || 0) > 0) ? [{
@@ -119,7 +121,7 @@ export const ThirteenthCard: React.FC<ThirteenthCardProps> = ({
         }] : []),
         ...(career && (state.ats || 0) > 0 ? [simpleRow('ats', 'decimoIncideATS', 'ATS (Anuênios)', state.ats, incideATS)] : []),
         ...((state.gratEspecificaValor || 0) > 0
-            ? [simpleRow('gratificacao', 'decimoIncideGrat', 'Gratificação Específica (GAE/GAS)', state.gratEspecificaValor, incideGrat)] : []),
+            ? [simpleRow('gratificacao', 'decimoIncideGrat', getSpecificGratificationGroupLabel(orgCaps), state.gratEspecificaValor, incideGrat)] : []),
         { ...simpleRow('abono', 'decimoIncideAbono', 'Abono de Permanência', valorAbono, incideAbono), disabled: !temAbonoAtivo,
             note: temAbonoAtivo ? undefined : '(Requer módulo de abono de permanência ativo)' },
         ...[...creditRubricas, ...specificCredits].map((credit, index): CreditCompositionRow => {

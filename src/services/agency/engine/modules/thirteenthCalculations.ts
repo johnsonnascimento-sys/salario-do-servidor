@@ -11,7 +11,7 @@
  */
 
 import { resolvePeriodicSpecificCredits } from '../specificCreditComposition';
-import { resolveCreditIncidence } from './creditIncidence';
+import { resolveCreditIncidence, resolveThirteenthIncidence } from './creditIncidence';
 import type { IncidenceCreditId } from '../../../../types/creditIncidence';
 import { calculateThirteenthLedger } from './thirteenthLedger';
 import type { ThirteenthCalculationMemory } from '../../../../types/thirteenth';
@@ -285,7 +285,7 @@ export async function calculateThirteenth(params: IAgencyCalculationParams, retr
         if (!secondary.model.secondaryIncidesOnPss && gaj > 0 && incideGAJ && incidence('gaj').pss) {
             baseParaPSS13 -= gaj * fatorVenc;
         }
-        if ((usaTeto && !params.incidirPSSGrat) || !incidence('gratificacao').pss) baseParaPSS13 -= gratVal * fatorVenc;
+        if (!resolveThirteenthIncidence(params, 'gratificacao').pss) baseParaPSS13 -= gratVal * fatorVenc;
         baseParaPSS13 = Math.max(0, baseParaPSS13);
 
         if (params.recebeAbono && pssTable) {

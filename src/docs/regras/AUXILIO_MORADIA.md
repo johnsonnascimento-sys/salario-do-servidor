@@ -7,8 +7,8 @@ As regras comuns estão em [PROJECT_RULES.md](../../../PROJECT_RULES.md).
 O módulo implementa o **Auxílio-Moradia** de forma 100% data-driven a partir de `power_config.housing_allowance_rules`, `org_config.configuration.housing_allowance_rules` e `org_capabilities.housingAllowance`, habilitado para o **MPU**:
 
 - **Lei nº 8.112/1990, arts. 60-A a 60-E:** requisitos gerais de deslocamento, comprovação de despesa, teto de 25% do cargo em comissão ocupado e vedações de acumulação.
-- **Portaria PGR/MPU nº 653, de 18 de setembro de 2013:** disciplina o auxílio-moradia aos servidores do MPU ocupantes de cargos em comissão elegíveis (`CC-4` a `CC-7` e `CNE`).
-- **[Portaria PGR/MPU nº 7, de 3 de fevereiro de 2025 (Anexo I)](https://basedeconhecimento.cgu.gov.br/bitstreams/af94fdb5-2a24-4426-abab-78135f985574/download):** regulamenta o pagamento parcial do auxílio-moradia aos servidores do MPU em regime híbrido de trabalho.
+- **[Portaria PGR/MPU nº 653, de 18 de setembro de 2013, compilada](https://biblioteca.mpf.mp.br/server/api/core/bitstreams/2c93e860-fd21-4164-a51d-8f648fde18eb/content):** disciplina o auxílio-moradia aos servidores do MPU ocupantes de cargos em comissão elegíveis (`CC-4` a `CC-7` e `CNE`).
+- **[Portaria PGR/MPU nº 7, de 3 de fevereiro de 2025 (Anexo I)](https://biblioteca.mpf.mp.br/server/api/core/bitstreams/d16c5694-6b24-43ad-a263-faba76793b02/content):** regulamenta o pagamento parcial do auxílio-moradia aos servidores do MPU em regime híbrido de trabalho.
 
 ## Entradas e comportamento na calculadora
 

@@ -188,6 +188,8 @@ As entregas 0b e 0c podem sair já. A 3a não depende da 2. As entregas 1b, 1c e
 
 ### 7.1 MPU fora do beta
 
+Andamento em [PENDENCIAS_HOMOLOGACAO.md](mpu/PENDENCIAS_HOMOLOGACAO.md). O item 1 está pronto no código, com a migration `20261230200000_mpu_credit_incidence_rules.sql` ainda não aplicada. O item 3 foi conferido em 28/12/2026. Falta o item 2, que depende dos contracheques.
+
 1. Cadastrar as incidências de IR e previdência por verba no 13º e nas férias (`credit_incidence_rules`). O PJU já tem; o MPU usa o padrão do motor.
 2. Conferir com contracheques reais, sem dados pessoais: Analista e Técnico, com e sem função, em mês comum, férias e 13º.
 3. Confirmar que Plan-Assiste, auxílio-moradia, GECC e diárias batem com as normas em vigor.

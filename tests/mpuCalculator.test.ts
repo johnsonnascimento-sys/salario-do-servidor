@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { PGlite } from '@electric-sql/pglite';
 import fs from 'node:fs';
 import path from 'node:path';
 import { mapEffectiveConfigToCourtConfig } from '../src/services/config/mapEffectiveConfig';
@@ -12,6 +13,7 @@ import { buildPayslipHeaderFields } from '../src/utils/exportHeader';
 import { buildIrrfDetails, buildPssDetails, getBasicPayTaxDetails } from '../src/utils/payslipTaxDetails';
 import { hydrateCalculatorState } from '../src/utils/calculatorState';
 import { INITIAL_STATE, type CourtConfig } from '../src/types';
+import { clearPresetFields } from '../src/components/Calculator/hooks/dynamicPresetHelpers';
 import { getGratificationSelectionPatch } from '../src/utils/gratificationSelection';
 import { FALLBACK_PUBLIC_ORG_CATALOG, listPublicOrgCatalog } from '../src/services/config/orgCatalogService';
 import { pickPeriodFromScheduleByReference } from '../src/components/Calculator/referenceDateUtils';
@@ -1276,5 +1278,72 @@ const jmuWithoutOwnVehicle: CourtConfig = {
 const switchedToJmu = sanitizeStateForOrgSwitch(roundTripMpu, jmuWithoutOwnVehicle);
 assert.equal(switchedToJmu.nextState.diariasVeiculoProprioKm, 0);
 assert.equal(switchedToJmu.nextState.diariasVeiculoProprioValor, 0);
+
+// Incidência por verba (migration 20261230200000): o cadastro repete o padrão do motor, menos a previdência da gratificação no 13º.
+const incidenceDb = new PGlite();
+await incidenceDb.exec('CREATE TABLE public.power_config (power_name text, config_key text, config_value jsonb, valid_from date, valid_to date)');
+const incidenceMigration = fs.readFileSync(path.resolve(process.cwd(), 'supabase/migrations/20261230200000_mpu_credit_incidence_rules.sql'), 'utf8');
+await incidenceDb.exec(incidenceMigration);
+await incidenceDb.exec(incidenceMigration);
+const incidenceRows = (await incidenceDb.query<any>('SELECT power_name, config_key, config_value FROM power_config')).rows;
+await incidenceDb.close();
+assert.equal(incidenceRows.length, 1);
+assert.deepEqual([incidenceRows[0].power_name, incidenceRows[0].config_key], ['MPU', 'credit_incidence_rules']);
+const mpuIncidence = incidenceRows[0].config_value;
+assert.equal(Object.keys(mpuIncidence.thirteenth).length, 11);
+assert.deepEqual(mpuIncidence.gratificationsOutsideBases, ['pericia', 'projeto']);
+assert.deepEqual(Object.keys(mpuIncidence.vacation), Object.keys(mpuIncidence.thirteenth));
+for (const absent of ['gaacta', 'licencaAcervo', 'licencaBage']) assert.equal(absent in mpuIncidence.thirteenth, false);
+const registeredMpu: CourtConfig = { ...mpuConfig, creditIncidenceRules: mpuIncidence };
+const versionedThirteenth = { version: 1 as const, firstSelected: true, secondSelected: true, firstMode: 'automatico' as const,
+  secondMode: 'automatico' as const, advances: [], secondEntries: [] };
+for (const regimePrev of ['antigo', 'migrado'] as const) {
+  for (const thirteenthPayroll of [undefined, versionedThirteenth]) {
+    for (const gratEspecificaTipo of ['0', 'gas', 'pericia'] as const) {
+      const state = hydrateCalculatorState({
+        ...INITIAL_STATE, cargo: 'analista', padrao: 'C13', funcao: 'fc2', mesRef: 'NOVEMBRO', anoRef: 2026, periodo: 1,
+        tabelaPSS: '2026', tabelaIR: '2025_maio', regimePrev, gratEspecificaTipo, incidirPSSGrat: false, recebeAbono: true,
+        aqTituloPerc: 0.1, aqTreinoPerc: 0.05, vpni_lei: 500, vpni_decisao: 200, ats: 100, tipoCalculo: 'nov', ferias1_3: 1, thirteenthPayroll,
+      } as Partial<typeof INITIAL_STATE>);
+      const [plain, registered] = await Promise.all([mpuConfig, registeredMpu]
+        .map(config => engine.calculateTotal(mapStateToAgencyParams(state, 'mpu', config))));
+      const { gratificacaoNatalina, pss13, imposto13, impostoFerias } = plain.breakdown;
+      assert.ok([gratificacaoNatalina, pss13, imposto13, impostoFerias].every(value => (value ?? 0) > 0));
+      if (regimePrev === 'migrado' || gratEspecificaTipo === '0') assert.deepEqual(registered, plain, `${regimePrev} ${gratEspecificaTipo}`);
+      else {
+        // Portaria PGR/MPU nº 61/2016, art. 25: sem a opção, a gratificação fica fora da previdência do 13º, como na folha mensal.
+        assert.equal(registered.breakdown.gratificacaoNatalina! < gratificacaoNatalina!, true); // o abono do 13º acompanha a previdência
+        const reduction = Math.round((pss13! - registered.breakdown.pss13!) * 100) / 100;
+        if (gratEspecificaTipo === 'gas') assert.equal(reduction, 667.36);
+        const optedState = { ...state, incidirPSSGrat: true };
+        const [optedPlain, optedRegistered] = await Promise.all([mpuConfig, registeredMpu]
+          .map(config => engine.calculateTotal(mapStateToAgencyParams(optedState, 'mpu', config))));
+        assert.deepEqual(optedRegistered, optedPlain);
+        assert.ok(optedRegistered.breakdown.pss13! > registered.breakdown.pss13!);
+      }
+      if (process.env.MEDIR) console.log(regimePrev, Boolean(thirteenthPayroll), gratEspecificaTipo, JSON.stringify({ g: plain.breakdown.gratEspecifica, pssMes: plain.pss, pssMes2: plain.breakdown.pssMensal, gratificacaoNatalina, pss13, imposto13, impostoFerias }));
+    }
+  }
+}
+
+// Perícia e Projeto não servem de base para outras vantagens (Portarias nº 90/2019, art. 13, e nº 346/2025, art. 17).
+for (const tipo of ['pericia', 'projeto']) {
+  assert.deepEqual(getGratificationSelectionPatch(tipo, registeredMpu),
+    { gratEspecificaTipo: tipo, incidirPSSGrat: false, decimoIncideGrat: false, feriasIncideGrat: false });
+}
+const gasPatch = { gratEspecificaTipo: 'gas', incidirPSSGrat: false, decimoIncideGrat: true, feriasIncideGrat: true };
+assert.deepEqual(getGratificationSelectionPatch('gas', registeredMpu), gasPatch);
+const leaveMpu = sanitizeStateForOrgSwitch({ ...INITIAL_STATE, ...getGratificationSelectionPatch('projeto', registeredMpu) }, pjuConfig);
+assert.deepEqual([leaveMpu.nextState.gratEspecificaTipo, leaveMpu.nextState.decimoIncideGrat, leaveMpu.nextState.feriasIncideGrat], ['0', true, true]);
+assert.ok(leaveMpu.adjustments.some(text => text.includes('Gratificação específica removida')));
+assert.equal(sanitizeStateForOrgSwitch({ ...INITIAL_STATE, gratEspecificaTipo: 'projeto' }, registeredMpu).nextState.gratEspecificaTipo, 'projeto');
+const vacationReset: Record<string, unknown> = {};
+clearPresetFields('ferias', (field, value) => { vacationReset[field] = value; }, true);
+assert.equal(vacationReset.feriasIncideGrat, false);
+// Comissionado sem vínculo efetivo: não há opção, o INSS continua sobre a GAS.
+const { resolveThirteenthIncidence } = await import('../src/services/agency/engine/modules/creditIncidence');
+const commissioned = { ...mapStateToAgencyParams({ ...INITIAL_STATE, regimePrev: 'antigo' }, 'mpu', registeredMpu), incidirPSSGrat: false };
+assert.equal(resolveThirteenthIncidence(commissioned, 'gratificacao').pss, false);
+assert.equal(resolveThirteenthIncidence({ ...commissioned, commissionProfile: { kind: 'exclusive_cj' } as never }, 'gratificacao').pss, true);
 
 console.log('MPU calculator tests passed.');

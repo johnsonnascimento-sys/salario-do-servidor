@@ -12,6 +12,7 @@ Regras funcionais canônicas do módulo. Leia também [PROJECT_RULES.md](../../.
 6. O IR padrão de cada verba do terço vem de `credit_incidence_rules.vacation`, no mesmo formato da [regra 13 do 13º](DECIMO_TERCEIRO.md). Verba sem IR soma ao terço e sai só da base do imposto. O valor manual do adicional é tributado por inteiro. A previdência não se aplica ao terço nesse cadastro.
 7. Nos órgãos com `credit_incidence_rules.vacation`, "Personalizar cálculo" mostra o IR em cada verba marcada, já no padrão. A escolha da pessoa vence o cadastro. `feriasIncidencias` guarda só o que difere do padrão. Nada muda até "Aplicar ajustes". A verba alterada recebe a marca "alterado", e o card fechado avisa quais são. "Restaurar IR padrão" não mexe nas verbas escolhidas nem nos valores. Com valor manual, as caixas ficam ocultas e o IR incide sobre o adicional inteiro. O terço de crédito avulso é sempre tributado. A troca para órgão sem o cadastro remove as alterações e avisa.
 8. Na JMU e no CJF, a norma deixa a GAACTA fora da base de adicionais e gratificações (art. 4º da Resolução STM nº 397/2026 e das Resoluções CJF nº 986 e 987/2026). Ela começa desmarcada no terço. Para CJ alcançado pela regra na competência, "Personalizar cálculo" avisa que a opção serve só para simulação.
+9. No MPU, Perícia e Projeto começam desmarcadas no terço, porque a norma as exclui da base de outras vantagens ([regra 4 do MPU](GAE_GAS.md)).
 
 O terço da folha civil estadual tem conta própria, em [Remuneração de servidor civil estadual](REMUNERACAO_CIVIL_ESTADUAL.md#eventos-terço-de-férias).
 

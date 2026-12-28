@@ -23,7 +23,8 @@
     ],
     "files": [
       "src/services/config/mapEffectiveConfig.ts",
-      "supabase/migrations/20261230180000_pju_credit_incidence_rules.sql"
+      "supabase/migrations/20261230180000_pju_credit_incidence_rules.sql",
+      "supabase/migrations/20261230200000_mpu_credit_incidence_rules.sql"
     ]
   },
   "state": [

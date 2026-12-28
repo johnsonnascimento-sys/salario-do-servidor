@@ -179,7 +179,7 @@ A revisão separa as referências normativas das informações declaradas para e
 | Portaria PGR/MPU nº 32/2019 | Opção remuneratória de CC/CNE (65% ou integral) e substituição | [mpf.mp.br](https://www.mpf.mp.br/pgr/transparencia) |
 | Veto nº 17/2026 | Tramitação legislativa de dispositivos vetados | [congressonacional.leg.br](https://www.congressonacional.leg.br/propostas-legislativas/vetos/-/veto/detalhe/18129) |
 | Portaria PGR/MPU nº 131/2025 | PGDC (arts. 30–34) | [biblioteca.mpf.mp.br](https://biblioteca.mpf.mp.br/server/api/core/bitstreams/31d0806f-feda-421c-97a7-3095523ed551/content) |
-| Portaria PGR/MPU nº 61/2016 | GAS (arts. 10–13 e 25) | [biblioteca.mpf.mp.br](https://biblioteca.mpf.mp.br/server/api/core/bitstreams/ab71c2c9-fadb-4bb5-a336-52f542ed869f/content) |
+| Portaria PGR/MPU nº 61/2016 | GAS (arts. 10–13 e 25) | [biblioteca.mpf.mp.br](https://biblioteca.mpf.mp.br/server/api/core/bitstreams/e0717d65-ac19-4726-83ef-f399171bd90e/content) |
 | Portaria PGR/MPU nº 64/2026 | GAS — atualização / capacitação anual 40h | [biblioteca.mpf.mp.br](https://biblioteca.mpf.mp.br/repositorio/bitstreams/fe5bf2a3-dca4-4f23-84d1-7fe47b14105c/download) |
 | Portaria PGR/MPU nº 52/2024 | AQ (arts. 14 e 17 — não cômputo de curso anual da GAS) | [biblioteca.mpf.mp.br](https://biblioteca.mpf.mp.br/repositorio/bitstreams/d6bd3d69-a893-4bc9-bcad-22da5d42f5fd/download) |
 | Portaria PGR/MPU nº 346/2025 | Gratificação de Projeto (art. 12, § 1º — limite 365 dias) | [biblioteca.mpf.mp.br](https://biblioteca.mpf.mp.br/repositorio/bitstreams/8e9b62e7-1f4e-4fea-8bf2-b36ffee73251/download) |
