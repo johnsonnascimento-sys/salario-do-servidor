@@ -1,3 +1,12 @@
+## IR e previdência por verba no cadastro (13º e férias) — 28/12/2026
+
+- **Cadastro:** o IR e a previdência padrão de cada verba do 13º, e o IR de cada verba do terço de férias, saem do código e vão para `credit_incidence_rules`. O Judiciário tem o padrão geral; a JMU e o CJF têm a própria regra da GAACTA no 13º.
+- **Mudança de norma:** passa a ser feita no cadastro, por órgão, verba e competência.
+- **Não muda:** nenhum resultado. A comparação de 77.088 cenários com a configuração de produção deu zero diferença. O MPU segue o padrão do motor até ter cadastro.
+- **Banco:** migration `20261230180000_pju_credit_incidence_rules.sql`. Aplicar antes da publicação do código.
+- **Próxima etapa:** controles de IR e previdência por verba no "Personalizar cálculo".
+- **Testes:** `tests/thirteenthLedger.test.ts`, `tests/commissionEngine.test.ts`, `tests/fixedRulesMigration.test.ts`.
+
 ## GAACTA no 13º da JMU sem descontos — 28/12/2026
 
 - **JMU:** a GAACTA marcada na composição do 13º deixa de pagar IR e previdência. O bruto não muda e o líquido sobe. A previdência segue o art. 4º da Resolução STM nº 397/2026; o IR é interpretação da natureza indenizatória, ainda sem conferência em contracheque.

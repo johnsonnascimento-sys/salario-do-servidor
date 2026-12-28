@@ -15,6 +15,8 @@ import { getDataForPeriod, calculateTrainingAq, normalizeAQPercent, resolveGrati
 import { isVrAqPeriod } from '../../../config/orgCapabilities';
 import { calculateCommissionIncomeTax, resolveCommissionPay, type CommissionIncomeTaxMemory } from './commissionCalculations';
 import { requireCommissionOriginIncluded } from './commissionContext';
+import { resolveCreditIncidence } from './creditIncidence';
+import type { IncidenceCreditId } from '../../../../types/creditIncidence';
 
 export interface VacationResult {
     value: number;
@@ -39,6 +41,7 @@ const requireAgencyConfig = (params: IAgencyCalculationParams): CourtConfig => {
 export async function calculateVacation(params: IAgencyCalculationParams, prepareOnly = false): Promise<VacationResult> {
     const config = requireAgencyConfig(params);
     let ferias1_3 = params.ferias1_3 || 0;
+    let baseSemIR = 0;
 
     if (!params.manualFerias) {
         if (params.tipoCalculo === 'jan' || ferias1_3 > 0) {
@@ -78,20 +81,31 @@ export async function calculateVacation(params: IAgencyCalculationParams, prepar
             const incideAbono = params.feriasIncideAbono !== false;
 
             let baseFerias = 0;
-            if (incideVenc) baseFerias += baseVencimento;
+            const track = (credit: IncidenceCreditId, amount: number) => {
+                if (amount && !resolveCreditIncidence(config, 'vacation', credit, params.competencia).ir) baseSemIR += amount;
+            };
+            const include = (credit: IncidenceCreditId, amount: number) => {
+                baseFerias += amount;
+                track(credit, amount);
+            };
+            if (incideVenc) include('vencimento', baseVencimento);
             if (incideVenc && !commission.allowCareer && requireCommissionOriginIncluded(params, 'vacation')) {
-                baseFerias += commission.originRemuneration;
+                include('origem', commission.originRemuneration);
             }
-            if (incideGAJ) baseFerias += gaj;
-            if (incideFuncao) baseFerias += funcaoValor;
-            if (incideAQTitulo) baseFerias += aqTituloVal;
-            if (incideAQTreino) baseFerias += aqTreinoVal;
-            if (incideGrat) baseFerias += gratVal;
-            if (incideVPNI) baseFerias += ((params.vpni_lei || 0) + (params.vpni_decisao || 0));
-            if (incideATS) baseFerias += (params.ats || 0);
+            if (incideGAJ) include('gaj', gaj);
+            if (incideFuncao) include('funcao', funcaoValor);
+            if (incideAQTitulo) include('aqTitulo', aqTituloVal);
+            if (incideAQTreino) include('aqTreino', aqTreinoVal);
+            if (incideGrat) include('gratificacao', gratVal);
+            if (incideVPNI) {
+                baseFerias += (params.vpni_lei || 0) + (params.vpni_decisao || 0);
+                track('vpniLei', params.vpni_lei || 0);
+                track('vpniDecisao', params.vpni_decisao || 0);
+            }
+            if (incideATS) include('ats', params.ats || 0);
 
             if (incideAbono && params.recebeAbono) {
-                baseFerias += (params.abonoPermanencia || params.pssMensal || 0);
+                include('abono', params.abonoPermanencia || params.pssMensal || 0);
             }
 
             if (params.feriasRubricasInclusas && Array.isArray(params.rubricasExtras)) {
@@ -107,11 +121,12 @@ export async function calculateVacation(params: IAgencyCalculationParams, prepar
             }
 
             const specificCredits = await resolvePeriodicSpecificCredits(params, params.feriasRubricasInclusas);
-            baseFerias += specificCredits.reduce((sum, part) => sum + part.valor, 0);
+            specificCredits.forEach(part => include(part.key, part.valor));
             ferias1_3 = baseFerias / 3;
         }
     }
     ferias1_3 = Math.round(ferias1_3 * 100) / 100;
+    const feriasTributaveis = Math.round((ferias1_3 - baseSemIR / 3) * 100) / 100;
     const descontoAntecipacao = params.feriasAntecipadas
         ? Math.round(((params.feriasDescManual ? params.feriasDesc : ferias1_3) || 0) * 100) / 100
         : 0;
@@ -144,12 +159,12 @@ export async function calculateVacation(params: IAgencyCalculationParams, prepar
             if (params.commissionProfile) {
                 const vacationInss = params.commissionVacationInss ?? 0;
                 const legalDeductions = dependents + originWithholding + vacationInss + pensaoAlimenticia;
-                incomeTaxMemory = calculateCommissionIncomeTax(params, ferias1_3 + taxableRemunerationInMonthly,
+                incomeTaxMemory = calculateCommissionIncomeTax(params, feriasTributaveis + taxableRemunerationInMonthly,
                     legalDeductions, 'ferias');
                 irFerias = incomeTaxMemory.amount;
                 irMemory = buildIncomeTaxCalculationMemory(
                     'ferias',
-                    ferias1_3 + taxableRemunerationInMonthly,
+                    feriasTributaveis + taxableRemunerationInMonthly,
                     {
                         inss: vacationInss,
                         pss: originWithholding,
@@ -161,11 +176,11 @@ export async function calculateVacation(params: IAgencyCalculationParams, prepar
                     incomeTaxMemory,
                 );
             } else {
-                const careerIrFerias = calculateCareerIncomeTax(params, ferias1_3, dependents + pensaoAlimenticia);
+                const careerIrFerias = calculateCareerIncomeTax(params, feriasTributaveis, dependents + pensaoAlimenticia);
                 irFerias = careerIrFerias.amount;
                 irMemory = buildIncomeTaxCalculationMemory(
                     'ferias',
-                    ferias1_3,
+                    feriasTributaveis,
                     {
                         dependentes: dependents,
                         ...alimony,

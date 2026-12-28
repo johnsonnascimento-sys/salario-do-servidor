@@ -9,6 +9,7 @@ Regras funcionais canônicas do módulo. Leia também [PROJECT_RULES.md](../../.
 3. O Abono de Permanência permanece selecionado por padrão (`feriasIncideAbono: true`), incidindo na composição quando o servidor tiver abono ativo (`recebeAbono`), e sendo marcado automaticamente no card de Férias sempre que o usuário adicionar o abono.
 4. Suporte a férias antecipadas (`feriasAntecipadas` e `feriasDescManual`) para dedução integral ou personalizada no contracheque posterior.
 5. O IRRF incidente sobre o adicional de 1/3 de férias é apurado em separado pela tabela progressiva mensal vigente, utilizando as deduções legais aplicáveis (dependentes, sem substituição automática pelo desconto simplificado para servidores efetivos de carreira, conforme prática confirmada em contracheque real da JMU) e aplicando, a partir da competência 01/2026, o redutor mensal instituído pela Lei nº 15.270/2025 (art. 3º-A da Lei nº 9.250/1995 c/c IN RFB nº 2.299/2025).
+6. O IR padrão de cada verba do terço vem de `credit_incidence_rules.vacation`, no mesmo formato da [regra 13 do 13º](DECIMO_TERCEIRO.md). Verba sem IR soma ao terço e sai só da base do imposto. O valor manual do adicional é tributado por inteiro. A previdência não se aplica ao terço nesse cadastro.
 
 O terço da folha civil estadual tem conta própria, em [Remuneração de servidor civil estadual](REMUNERACAO_CIVIL_ESTADUAL.md#eventos-terço-de-férias).
 

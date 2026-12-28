@@ -126,3 +126,34 @@ test('valores de reserva: AQ em percentual e jornadas entram uma vez, sem trocar
         await db.close();
     }
 });
+
+test('incidência por verba: poder completo, GAACTA própria na JMU e no CJF, sem trocar o que já existe', async () => {
+    const incidence = read('supabase/migrations/20261230180000_pju_credit_incidence_rules.sql');
+    const db = new PGlite();
+    try {
+        await db.exec(`CREATE TABLE public.power_config (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), power_name text, config_key text,
+            config_value jsonb, valid_from date, valid_to date, UNIQUE (power_name, config_key, valid_from));
+            CREATE TABLE public.org_config (org_slug text PRIMARY KEY, configuration jsonb);
+            INSERT INTO org_config VALUES ('jmu', '{"a": 1}'), ('cjf', '{}'), ('pju-geral', '{}');`);
+        await db.exec(incidence);
+        const state = async () => ({ power: (await db.query<any>('SELECT power_name, config_key, config_value AS v FROM power_config')).rows,
+            orgs: Object.fromEntries((await db.query<any>('SELECT * FROM org_config')).rows.map(row => [row.org_slug, row.configuration])) });
+        const first = await state();
+        assert.equal(first.power.length, 1);
+        const { thirteenth, vacation } = first.power[0].v;
+        assert.equal(Object.keys(thirteenth).length, 14);
+        assert.deepEqual(Object.keys(vacation), Object.keys(thirteenth));
+        assert.deepEqual(Object.keys(thirteenth).filter(credit => !thirteenth[credit][0].pss).sort(), ['aqTreino', 'funcao']);
+        assert.ok([...Object.values<any>(thirteenth), ...Object.values<any>(vacation)].every(([item]) => item.ir === true && item.reference));
+        assert.equal(first.orgs.jmu.a, 1);
+        for (const slug of ['jmu', 'cjf']) {
+            const { ir, pss } = first.orgs[slug].credit_incidence_rules.thirteenth.gaacta[0];
+            assert.deepEqual([ir, pss], [false, false]);
+        }
+        assert.deepEqual(first.orgs['pju-geral'], {});
+        await db.exec(incidence);
+        assert.deepEqual(await state(), first);
+    } finally {
+        await db.close();
+    }
+});

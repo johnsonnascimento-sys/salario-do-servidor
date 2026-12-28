@@ -7,6 +7,7 @@ import type { HealthPlanConfig } from './healthPlan';
 import type { HousingAllowanceConfig } from './housingAllowance';
 import type { NightShiftConfig } from './nightShift';
 import type { GaactaRulesConfig } from './gaacta';
+import type { CreditIncidenceRules } from './creditIncidence';
 import type { AbateTetoActivation, AbateTetoRules, ConstitutionalCeilingReference, ConstitutionalCeilingSubcapConfig } from './constitutionalCeiling';
 import type { RemunerationModelConfig } from './remunerationModel';
 import type { CompensatoryLeaveRules } from './licenca';
@@ -287,6 +288,8 @@ export interface CourtConfig {
   federalMinBasicSalaryReference?: FederalMinBasicSalaryReference;
   compensatoryLeaveRules?: CompensatoryLeaveRules;
   gaactaRules?: GaactaRulesConfig;
+  /** IR e previdência padrão de cada verba no 13º e nas férias. */
+  creditIncidenceRules?: CreditIncidenceRules;
   payrollRules?: PayrollRulesConfig;
   aqRules?: {
     mode?: 'pju_vr_transition' | 'percentage';

@@ -11,7 +11,8 @@
  */
 
 import { resolvePeriodicSpecificCredits } from '../specificCreditComposition';
-import { isThirteenthGaactaExempt } from './gaactaCalculations';
+import { resolveCreditIncidence } from './creditIncidence';
+import type { IncidenceCreditId } from '../../../../types/creditIncidence';
 import { calculateThirteenthLedger } from './thirteenthLedger';
 import type { ThirteenthCalculationMemory } from '../../../../types/thirteenth';
 import { automaticSecondThirteenthAmount, resolveSecondThirteenthMode } from './thirteenthModes';
@@ -98,20 +99,38 @@ export async function calculateThirteenth(params: IAgencyCalculationParams, retr
     const incideATS = params.decimoIncideATS !== false;
     const incideAbono = params.decimoIncideAbono !== false;
 
+    const incidence = (credit: IncidenceCreditId) => resolveCreditIncidence(config, 'thirteenth', credit, params.competencia);
     let baseSemFC = 0;
+    let baseSemIR = 0;
+    let baseSemPSS = 0;
+    const track = (credit: IncidenceCreditId, amount: number) => {
+        if (!amount) return;
+        const { ir, pss } = incidence(credit);
+        if (!ir) baseSemIR += amount;
+        // AQ treinamento e gratificação específica têm dedução própria, abaixo.
+        if (!pss && credit !== 'aqTreino' && credit !== 'gratificacao') baseSemPSS += amount;
+    };
+    const include = (credit: IncidenceCreditId, amount: number) => {
+        baseSemFC += amount;
+        track(credit, amount);
+    };
     const legacyThirteenthSelected = params.tipoCalculo !== 'comum' || [params.adiant13Venc, params.adiant13FC, params.segunda13Venc, params.segunda13FC].some(value => value > 0) ||
         [params.segunda13ModoVenc, params.segunda13ModoFC].some(mode => mode !== undefined && mode !== 'excluir');
-    if (incideVenc && legacyThirteenthSelected && requireCommissionOriginIncluded(params, 'thirteenth')) baseSemFC += commission.originRemuneration;
-    if (incideVenc) baseSemFC += baseVencimento;
-    if (incideGAJ) baseSemFC += gaj;
-    if (incideAQTitulo) baseSemFC += aqTituloVal;
-    if (incideAQTreino) baseSemFC += aqTreinoVal;
-    if (incideGrat) baseSemFC += gratVal;
-    if (incideVPNI) baseSemFC += ((params.vpni_lei || 0) + (params.vpni_decisao || 0));
-    if (incideATS) baseSemFC += (params.ats || 0);
+    if (incideVenc && legacyThirteenthSelected && requireCommissionOriginIncluded(params, 'thirteenth')) include('origem', commission.originRemuneration);
+    if (incideVenc) include('vencimento', baseVencimento);
+    if (incideGAJ) include('gaj', gaj);
+    if (incideAQTitulo) include('aqTitulo', aqTituloVal);
+    if (incideAQTreino) include('aqTreino', aqTreinoVal);
+    if (incideGrat) include('gratificacao', gratVal);
+    if (incideVPNI) {
+        baseSemFC += (params.vpni_lei || 0) + (params.vpni_decisao || 0);
+        track('vpniLei', params.vpni_lei || 0);
+        track('vpniDecisao', params.vpni_decisao || 0);
+    }
+    if (incideATS) include('ats', params.ats || 0);
 
     if (incideAbono && params.recebeAbono) {
-        baseSemFC += (params.abonoPermanencia || params.pssMensal || 0);
+        include('abono', params.abonoPermanencia || params.pssMensal || 0);
     }
 
     if (params.decimoRubricasInclusas && Array.isArray(params.rubricasExtras)) {
@@ -128,10 +147,9 @@ export async function calculateThirteenth(params: IAgencyCalculationParams, retr
 
     const specificCredits = legacyThirteenthSelected
         ? await resolvePeriodicSpecificCredits(params, params.decimoRubricasInclusas) : [];
-    baseSemFC += specificCredits.reduce((sum, part) => sum + part.valor, 0);
-
-    const exemptGaacta = isThirteenthGaactaExempt(config)
-        ? specificCredits.find(part => part.key === 'gaacta')?.valor ?? 0 : 0;
+    const regularSemPSS = baseSemPSS;
+    specificCredits.forEach(part => include(part.key, part.valor));
+    const specificSemPSS = baseSemPSS - regularSemPSS;
 
     const metadeVencimento13 = baseSemFC / 2;
     const metadeFC13 = funcaoValor / 2;
@@ -228,11 +246,12 @@ export async function calculateThirteenth(params: IAgencyCalculationParams, retr
             baseSemFC > 0
                 ? Math.min(1, Math.max(0, baseVencTributavel13 / baseSemFC))
                 : 0;
-        const base13Tributavel = baseVencTributavel13 + baseFCTributavel13 - exemptGaacta * fatorVenc;
+        const base13Tributavel = baseVencTributavel13 + baseFCTributavel13;
+        const baseIR13 = base13Tributavel - baseSemIR * fatorVenc - (incidence('funcao').ir ? 0 : baseFCTributavel13);
 
         if (params.commissionProfile) {
             if (params.commissionProfile.kind === 'exclusive_cj') {
-                rgpsMemory = calculateCommissionInss(params, base13Tributavel, '13');
+                rgpsMemory = calculateCommissionInss(params, base13Tributavel - specificSemPSS * fatorVenc, '13');
                 inss13 = rgpsMemory.amount;
             } else {
                 const withholding = resolveCommissionWithholding(params, '13');
@@ -242,11 +261,11 @@ export async function calculateThirteenth(params: IAgencyCalculationParams, retr
             const deducaoDep = config.values?.deducao_dep || 0;
             const alimony13 = params.pensaoDedutivelIr?.decimo ?? 0;
             const legalDeductions = pss13 + inss13 + params.dependents * deducaoDep + alimony13;
-            incomeTaxMemory = calculateCommissionIncomeTax(params, base13Tributavel, legalDeductions, '13');
+            incomeTaxMemory = calculateCommissionIncomeTax(params, baseIR13, legalDeductions, '13');
             ir13 = incomeTaxMemory.amount;
             irMemory = buildIncomeTaxCalculationMemory(
                 '13',
-                base13Tributavel,
+                baseIR13,
                 {
                     pss: pss13,
                     inss: inss13,
@@ -259,13 +278,14 @@ export async function calculateThirteenth(params: IAgencyCalculationParams, retr
             );
         } else {
 
-        // AQ treinamento e FC/CJ nao integram base de PSS do 13o.
-        let baseParaPSS13 = base13Tributavel - (aqTreinoVal * fatorVenc);
-        baseParaPSS13 -= baseFCTributavel13;
-        if (!secondary.model.secondaryIncidesOnPss && gaj > 0 && incideGAJ) {
+        // Padrao do cadastro: AQ treinamento e FC/CJ nao integram base de PSS do 13o.
+        let baseParaPSS13 = base13Tributavel - baseSemPSS * fatorVenc;
+        if (!incidence('aqTreino').pss) baseParaPSS13 -= aqTreinoVal * fatorVenc;
+        if (!incidence('funcao').pss) baseParaPSS13 -= baseFCTributavel13;
+        if (!secondary.model.secondaryIncidesOnPss && gaj > 0 && incideGAJ && incidence('gaj').pss) {
             baseParaPSS13 -= gaj * fatorVenc;
         }
-        if (usaTeto && !params.incidirPSSGrat) baseParaPSS13 -= gratVal * fatorVenc;
+        if ((usaTeto && !params.incidirPSSGrat) || !incidence('gratificacao').pss) baseParaPSS13 -= gratVal * fatorVenc;
         baseParaPSS13 = Math.max(0, baseParaPSS13);
 
         if (params.recebeAbono && pssTable) {
@@ -300,11 +320,11 @@ export async function calculateThirteenth(params: IAgencyCalculationParams, retr
         const retro13 = retroativos.filter(entry => entry.destinoIR === '13').reduce((sum, entry) => sum + entry.rpps + entry.complementar, 0);
         const alimony13 = params.pensaoDedutivelIr?.decimo ?? 0;
         const legalDeductions13 = pss13 + funpresp13 + (params.dependents * deducaoDep) + retro13 + alimony13;
-        const careerIr13 = calculateCareerIncomeTax(params, base13Tributavel + abono13, legalDeductions13);
+        const careerIr13 = calculateCareerIncomeTax(params, baseIR13 + abono13, legalDeductions13);
         ir13 = careerIr13.amount;
         irMemory = buildIncomeTaxCalculationMemory(
             '13',
-            base13Tributavel + abono13,
+            baseIR13 + abono13,
             {
                 pss: pss13,
                 funpresp: funpresp13,

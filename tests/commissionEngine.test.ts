@@ -367,16 +367,16 @@ test('GAACTA com hora extra: o cálculo só trava onde a norma do órgão veda o
 
 for (const versioned of [true, false]) {
     test(`JMU e CJF: CJ sem vínculo efetivo não paga INSS nem IR sobre a GAACTA do 13º (${versioned ? 'fluxo versionado' : 'snapshot antigo'})`, async () => {
-        const run = (profile: 'cjf' | 'stm' | 'generic', gaacta: number) => calculateThirteenth(params({ tipoCalculo: 'nov', funcao: 'cj1',
-            agencyConfig: { ...config, capabilities: { specialCompensation: { normativeProfile: profile } } },
+        const run = (exempt: boolean, gaacta: number) => calculateThirteenth(params({ tipoCalculo: 'nov', funcao: 'cj1',
+            agencyConfig: { ...config, creditIncidenceRules: { thirteenth: { gaacta: [{ ir: !exempt, pss: !exempt, reference: 'Synthetic fixture' }] } } },
             specificCreditAmounts: { gaacta }, decimoRubricasInclusas: { 'specific-credit:gaacta': true },
             ...(versioned ? { thirteenthPayroll: { version: 1 as const, firstSelected: true, secondSelected: true,
                 firstMode: 'automatico' as const, secondMode: 'automatico' as const, advances: [], secondEntries: [] } } : {}) }));
-        for (const profile of ['cjf', 'stm', 'generic'] as const) {
-            const [base, result] = [await run(profile, 0), await run(profile, 1500)];
+        for (const exempt of [true, false]) {
+            const [base, result] = [await run(exempt, 0), await run(exempt, 1500)];
             assert.equal(result.gratNatalinaTotal, base.gratNatalinaTotal + 1500);
-            assert.equal(result.ir13 === base.ir13, profile !== 'generic');
-            assert.equal(result.rgpsMemory?.base === base.rgpsMemory?.base, profile !== 'generic');
+            assert.equal(result.ir13 === base.ir13, exempt);
+            assert.equal(result.rgpsMemory?.base === base.rgpsMemory?.base, exempt);
         }
     });
 }

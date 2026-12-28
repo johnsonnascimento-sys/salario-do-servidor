@@ -280,6 +280,7 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
         transportIndemnity: effective.transport_indemnity,
         compensatoryLeaveRules: effective.compensatory_leave_rules,
         gaactaRules: effective.gaacta_rules,
+        creditIncidenceRules: effective.credit_incidence_rules,
         adjustment_schedule: toAdjustmentSchedule(effective.adjustment_schedule),
         bases: {
             salario: salaryBasesNormalized,

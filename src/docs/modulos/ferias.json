@@ -12,7 +12,8 @@
   },
   "engine": {
     "files": [
-      "src/services/agency/engine/modules/vacationCalculations.ts"
+      "src/services/agency/engine/modules/vacationCalculations.ts",
+      "src/services/agency/engine/modules/creditIncidence.ts"
     ],
     "entry": "src/services/agency/engine/AgencyCalculationEngine.ts"
   },
