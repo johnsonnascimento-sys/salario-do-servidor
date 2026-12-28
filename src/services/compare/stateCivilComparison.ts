@@ -6,6 +6,7 @@ import type {
 import {
   formatCompetence, mapStateCivilStateToParams, stateCivilCompetence, stateCivilCompetences, stateCivilPositionOptions, stateCivilSteps,
 } from '../agency/adapters/stateCivilStateToParams';
+import { stateCivilEstimatedTables } from '../agency/engine/modules/stateCivilDiscounts';
 import { AgencyCalculationEngine } from '../agency/engine/AgencyCalculationEngine';
 import { isTitleAboveRequirement } from '../agency/engine/modules/stateCivilQualification';
 import { resolveStateReferences } from '../agency/engine/modules/stateRuleVersions';
@@ -38,7 +39,9 @@ const daysIn = (competence: string) => {
 function comparisonCompetence(config: CourtConfig, today: string) {
   const current = today.slice(0, 7);
   const { available } = stateCivilCompetences(config, Number(today.slice(0, 4)));
-  const competence = [...available].reverse().find((item) => item <= current) ?? available[0] ?? current;
+  // O comparador não usa tabela estimada: os órgãos são comparados com o que está publicado.
+  const published = available.filter((item) => stateCivilEstimatedTables(config, config.stateCivilPayroll!.rules, item).length === 0);
+  const competence = [...published].reverse().find((item) => item <= current) ?? published[0] ?? current;
   return { competence, current };
 }
 

@@ -1,6 +1,7 @@
 import React from 'react';
 import { stateCivilCompetence, stateCivilInputsOf, stateCivilParcelsOf } from '../../services/agency/adapters/stateCivilStateToParams';
 import { resolveMonth } from '../../services/config/monthlyRule';
+import { resolveMonthOrLatest } from '../../services/agency/engine/modules/stateRuleVersions';
 import type { StateCivilDiscountId, StateCivilPayrollMemory, StateCivilRates } from '../../types/stateCivilPayroll';
 import { formatCurrency } from '../../utils/calculations';
 import { formatPercentValue, stateCivilDiscountText } from '../../utils/stateCivilPayslip';
@@ -95,7 +96,7 @@ export const StateCivilPensionSection: React.FC<Props> = ({ courtConfig, state, 
                     <DiscountSummary memory={memory} ids={['inss']} label="Desconto do INSS" />
                 </StateCivilCard>
             ) : (
-                <StateCivilCard id="previdencia" title="SPPREV" source={resolveMonth(rules.pension.versions, competence)?.source}
+                <StateCivilCard id="previdencia" title="SPPREV" source={resolveMonthOrLatest(rules.pension.versions, competence)?.version.source}
                     guides={['contribuicao-previdenciaria-pss-funpresp']} help={
                         <>
                             <p>Veja no contracheque se a base da SPPREV para no teto do INSS.</p>

@@ -213,7 +213,8 @@ test('cabeçalho traz cargo, referência, grau e lotação sem depender da confi
     assert.deepEqual(fields, {
         'Órgão': 'TJSP', 'Situação': 'Servidor efetivo', 'Cargo': 'Oficial de Justiça', 'Referência e grau': '7-CE, grau A',
         'Lotação': 'Lotação geral', 'Previdência': 'SPPREV limitada ao teto do INSS',
-        'Líquido': 'Não definitivo (ver avisos na memória)', 'Versão beta': 'Ainda não conferida com holerite real', 'Dependentes (IR)': '1',
+        'Tabela: SPPREV': 'vigência de 01/2026 a 12/2026', 'Tabela: Teto do INSS': 'vigência de 01/2026 a 12/2026',
+        'Tabela: Imposto de Renda': 'vigência desde 01/2026', 'Versão beta': 'Ainda não conferida com holerite real', 'Dependentes (IR)': '1',
     });
     const commission = await save({ situation: 'so_comissao', positionId: 'assistente_judiciario', workplace: 'geral', step: '1', healthContributes: false });
     const header = Object.fromEntries(buildPayslipHeaderFields(commission.saved.calculator_state, null));
@@ -245,7 +246,7 @@ test('PDF e Excel fecham com a tela, na simulação e no holerite salvo', async 
         assert.deepEqual([total[2], total[3]], [state.totalBruto, state.totalDescontos]);
         assert.equal(sheet.find((cells: any[]) => cells[1] === 'LÍQUIDO')![3], state.liquido);
         const memory = workbook.Sheets['Memória da folha'].map((cells: any[]) => cells.join(' | ')).join('\n');
-        for (const text of ['Versão beta | Ainda não conferida com holerite real', 'Competência | 12/2026', 'Não definitivo', 'Aviso | ', 'Código de folha 004.856', 'Fonte: SPPREV | ', 'SP-PREVCOM']) {
+        for (const text of ['Versão beta | Ainda não conferida com holerite real', 'Competência | 12/2026', 'Tabela: SPPREV | vigência de 01/2026 a 12/2026', 'Aviso | ', 'Código de folha 004.856', 'Fonte: SPPREV | ', 'SP-PREVCOM']) {
             assert.ok(memory.includes(text), text);
         }
         assert.equal((pdf.match(/\/Type \/Page\b/g) ?? []).length >= 2, true);

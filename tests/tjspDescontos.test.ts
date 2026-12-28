@@ -204,15 +204,37 @@ test('avisos dos descontos: centavos mudam o líquido; regime complementar só o
     assert.equal(exempt.definitive, true);
 });
 
+test('mês futuro sem SPPREV e INSS usa as últimas e informa a vigência', async () => {
+    const unlimited = { pension: { limitedToRgpsCeiling: false } };
+    const current = await payroll(unlimited, { competencia: '2026-12' });
+    const next = await payroll(unlimited, { competencia: '2027-12' });
+    assert.equal(next.result.netSalary, current.result.netSalary);
+    const spprev = { label: 'SPPREV', validFrom: '2026-01-01', validTo: '2026-12-31' };
+    const incomeTax = { label: 'Imposto de Renda', validFrom: '2026-01-01', validTo: null };
+    assert.deepEqual(current.memory.tables, [spprev, incomeTax]);
+    assert.deepEqual(next.memory.tables, [{ ...spprev, estimated: true }, incomeTax]);
+    const limited = await payroll({ pension: { limitedToRgpsCeiling: true } }, { competencia: '2027-01' });
+    assert.deepEqual(limited.memory.tables!.map(item => item.label), ['SPPREV', 'Teto do INSS', 'Imposto de Renda']);
+    const onlyCommission = await payroll(commission, { competencia: '2027-01' });
+    assert.deepEqual(onlyCommission.memory.tables!.map(item => item.label), ['INSS', 'Imposto de Renda']);
+    // Buraco antes de uma versão nova não vira estimativa.
+    const gap = stateCivilCourtConfig(read, value => {
+        const versions = value.state_civil_payroll_rules.pension.versions;
+        versions.push({ ...versions[0], valid_from: '2027-03-01', valid_to: '2027-12-31' });
+    });
+    assert.deepEqual(missingStateCivilTables(gap, gap.stateCivilPayroll!.rules, '2027-02'), ['SPPREV']);
+});
+
 test('mês só abre com SPPREV, INSS, IRRF e teto; dado ausente gera erro', async () => {
     assert.deepEqual(missingStateCivilTables(published, rules, '2026-12'), []);
-    assert.deepEqual(missingStateCivilTables(published, rules, '2027-01'), ['SPPREV', 'INSS']);
+    // Mês depois do fim das tabelas usa a última, como estimativa.
+    assert.deepEqual(missingStateCivilTables(published, rules, '2027-01'), []);
     const config = stateCivilCourtConfig(read, value => {
         value.ir_deduction['2026'].valid_to = '2026-12-31';
         value.constitutional_ceiling_reference.versions[0].valid_to = '2026-12-31';
     });
     await assert.rejects(payroll({}, { config, competencia: '2027-01' }),
-        /Competência 2027-01 não disponível: falta cadastrar SPPREV, INSS, IRRF, teto constitucional\./);
+        /Competência 2027-01 não disponível: falta cadastrar IRRF, teto constitucional\./);
     for (const key of ['rgps_tables', 'ir_deduction', 'constitutional_ceiling_reference']) {
         await assert.rejects(payroll({}, { config: stateCivilCourtConfig(read, value => { delete value[key]; }) }), /falta cadastrar/, key);
     }

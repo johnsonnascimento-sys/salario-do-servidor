@@ -119,17 +119,18 @@ test('a pessoa preenche a folha básica e chega ao líquido do motor', async () 
     });
 });
 
-test('pendência que muda o líquido aparece no cartão, no rótulo e no resultado', async () => {
+test('pendência aparece no cartão e nos avisos, sem rótulo de líquido não definitivo', async () => {
     await mount(async ({ content, goTo, sidebar }) => {
         // Limitada ao teto: a regra do regime complementar tem pendência aberta.
         await act(async () => patch({ stateCivil: { ...ESCREVENTE, positionId: 'oficial_de_justica', limitedToRgpsCeiling: true, complementaryPercent: 7.5 } }));
         const memory = latest.effectiveState.stateCivilMemory!;
         await goTo(STATE_CIVIL_STEP.specialCompensation);
         assert.match(textOf(content()), /31,74% do padrão/);
-        assert.equal(/Líquido não definitivo/.test(sidebar()), !memory.definitive);
+        assert.doesNotMatch(sidebar(), /não definitivo/i);
         await goTo(STATE_CIVIL_STEP.result);
         for (const pendency of memory.pendencies) assert.ok(textOf(content()).includes(pendency.message), pendency.id);
-        assert.equal(/Líquido não definitivo/.test(textOf(content())), !memory.definitive);
+        assert.doesNotMatch(textOf(content()), /não definitivo/i);
+        assert.match(textOf(content()), /Tabelas usadasSPPREV:vigência de 01\/2026 a 12\/2026Teto do INSS:.*Imposto de Renda:vigência desde 01\/2026/);
         assert.ok(memory.pendencies.length > 0);
     });
 });
@@ -330,19 +331,24 @@ test('insalubridade em cargo com parcela em reais pede confirmação', async () 
     });
 });
 
-test('só o mês com tabela completa é oferecido, e a tela diz o que falta', async () => {
+test('meses futuros abrem sem as tabelas da previdência, e o resultado mostra a vigência', async () => {
     const { available, next } = stateCivilCompetences(courtConfig, 2026);
-    assert.deepEqual([available[0], available.at(-1), next?.competence], ['2026-07', '2026-12', '2027-01']);
-    assert.ok(next!.missing.includes('SPPREV') && next!.missing.includes('INSS'));
+    assert.deepEqual([available[0], available.at(-1), next], ['2026-07', '2027-12', undefined]);
     await mount(async ({ content, goTo }) => {
         await act(async () => patch({ stateCivil: ESCREVENTE }));
-        assert.match(textOf(content()), /01\/2027 ainda não está na lista porque falta cadastrar/);
+        const net = latest.effectiveState.liquido;
         await act(async () => patch({ anoRef: 2027, mesRef: 'JANEIRO' }));
-        assert.match(textOf(content().findByProps({ id: 'calculator-error' })), /01\/2027 ainda não está disponível/);
+        assert.equal(latest.calculationStatus, 'ready');
+        assert.equal(latest.effectiveState.liquido, net);
         const month = content().findByProps({ 'aria-label': 'Mês da folha' });
-        assert.ok(month.findAllByType('option').find(option => option.props.value === 'JANEIRO')!.props.disabled);
+        assert.ok(month.findAllByType('option').every(option => !option.props.disabled));
         await goTo(STATE_CIVIL_STEP.result);
-        assert.equal(latest.resultRows.length, 0);
+        assert.match(textOf(content()), /SPPREV:vigência de 01\/2026 a 12\/2026.*Ainda não há tabela de previdência para 01\/2027: a conta usa a última publicada/);
+        assert.doesNotMatch(textOf(content()), /não definitivo/i);
+        // Antes do começo da folha continua sem cálculo.
+        await goTo(STATE_CIVIL_STEP.competence);
+        await act(async () => patch({ anoRef: 2026, mesRef: 'MARÇO' }));
+        assert.match(textOf(content().findByProps({ id: 'calculator-error' })), /começa em 07\/2026/);
     });
 });
 

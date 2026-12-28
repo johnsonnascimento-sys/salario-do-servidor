@@ -9,7 +9,6 @@ import { HelpContentLinks, type GuideSlug } from './HelpContentLinks';
 import { calculatorTargetClass } from './hooks/useCalculatorTargetFocus';
 import { styles } from './styles';
 
-export const stateCivilWarningClass = 'rounded-xl border border-warning-300 bg-warning-50 p-4 text-body-sm text-warning-800 dark:border-warning-800 dark:bg-warning-900/20 dark:text-warning-200';
 export const stateCivilTextClass = 'text-body-sm text-neutral-600 dark:text-neutral-400';
 export const stateCivilStepperClass = 'min-h-11 min-w-11 rounded-xl border border-neutral-300 bg-white text-h4 font-bold text-brand-ink transition-colors hover:border-brand-blue/50 hover:bg-brand-blue/5 hover:text-brand-blue disabled:opacity-40 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:border-brand-sky/50 dark:hover:text-brand-sky';
 

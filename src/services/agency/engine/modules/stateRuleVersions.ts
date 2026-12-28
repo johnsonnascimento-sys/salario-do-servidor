@@ -1,6 +1,6 @@
 import type { CourtConfig } from '../../../../types';
 import { hasConfirmedMonthlyIncomeTaxTable } from '../../../config/monthlyIncomeTaxTable';
-import { resolveMonth } from '../../../config/monthlyRule';
+import { resolveMonth, validCompetence } from '../../../config/monthlyRule';
 
 /** Vigência declarativa (AAAA-MM-DD) com fonte; `valid_to` nulo indica regra em vigor. */
 export interface StateRuleVersion {
@@ -13,6 +13,23 @@ export function requireRule<T extends StateRuleVersion>(versions: T[] | undefine
     const rule = resolveMonth(versions, competence);
     if (!rule) throw new Error(`${label}: não há regra cadastrada para a competência ${competence || 'informada'}.`);
     return rule;
+}
+
+/**
+ * Versão do mês ou, para mês depois do fim de todas, a última cadastrada, como estimativa (`estimatedFrom` é o ano dela).
+ * Buraco no meio, período repetido ou parcial seguem sem regra.
+ */
+export function resolveMonthOrLatest<T extends StateRuleVersion>(
+    versions: T[] | undefined, competence: string,
+): { version: T; estimatedFrom?: number } | undefined {
+    const exact = resolveMonth(versions, competence);
+    if (exact) return { version: exact };
+    if (!validCompetence(competence) || !versions?.length) return undefined;
+    const ends = versions.map(item => item?.valid_to ?? '');
+    if (ends.some(end => !end || end >= `${competence}-01`)) return undefined;
+    const last = [...ends].sort()[ends.length - 1];
+    const version = resolveMonth(versions, last.slice(0, 7));
+    return version && { version, estimatedFrom: Number(last.slice(0, 4)) };
 }
 
 /** Limite que vem só da configuração: sem ele, o cálculo é recusado em vez de supor um número. */

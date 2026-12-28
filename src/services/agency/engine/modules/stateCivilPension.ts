@@ -1,17 +1,18 @@
 import type { CourtConfig } from '../../../../types';
 import type { StateCivilDiscount, StateCivilPayrollInput, StateCivilPayrollRules } from '../../../../types/stateCivilPayroll';
-import { resolveMonth } from '../../../config/monthlyRule';
 import {
     addDecimal, centsToCurrency, dec, decimalToNumber, mulDecimal, roundHalfUpToCents, type DecimalInput, type ExactDecimal,
 } from '../decimalPrecision';
 import { closeStateCivilCents, percentOfCents } from './stateCivilParcels';
-import { requireRule } from './stateRuleVersions';
+import { requireRule, resolveMonthOrLatest } from './stateRuleVersions';
 
 export type RgpsTable = NonNullable<CourtConfig['rgps']>['versions'][number];
 
-/** Tabela do INSS da competência. */
-export const resolveRgpsTable = (config: CourtConfig, competence: string): RgpsTable | undefined => resolveMonth(config.rgps?.versions.map(version => (
+/** Tabela do INSS da competência ou, em mês futuro sem ela, a última, com o ano em `estimatedFrom`. */
+export const resolveRgpsVersion = (config: CourtConfig, competence: string) => resolveMonthOrLatest(config.rgps?.versions.map(version => (
     { ...version, valid_from: version.validFrom, valid_to: version.validTo ?? null })), competence);
+
+export const resolveRgpsTable = (config: CourtConfig, competence: string): RgpsTable | undefined => resolveRgpsVersion(config, competence)?.version;
 
 export interface StateCivilPensionContext {
     rules: StateCivilPayrollRules;
@@ -86,7 +87,8 @@ export function calculateStateCivilPension(context: StateCivilPensionContext): S
         throw new Error('Informe se a contribuição à SPPREV é limitada ao teto do INSS.');
     }
     const ceilingCents = roundHalfUpToCents(rgps.teto);
-    const { brackets, source } = requireRule(rules.pension.versions, competence, 'SPPREV');
+    const { brackets, source } = resolveMonthOrLatest(rules.pension.versions, competence)?.version
+        ?? requireRule(rules.pension.versions, competence, 'SPPREV');
     return [
         progressiveContribution(rules, { id: 'spprev', label: 'SPPREV', source },
             brackets.map(({ up_to: upTo, rate }) => ({ upTo, percent: rate })),
