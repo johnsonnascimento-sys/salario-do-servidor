@@ -12,7 +12,7 @@ export default function GuidesIndex() {
   const [category, setCategory] = useState<ContentCategory | typeof ALL_CATEGORIES>(ALL_CATEGORIES);
 
   useDocumentSeo({
-    title: 'Guias para Servidores Públicos | Salário do Servidor',
+    title: 'Guias para servidores do PJU e do MPU | Salário do Servidor',
     description:
       'Guias para entender o contracheque, com exemplos e fontes oficiais sobre remuneração, previdência, imposto de renda, férias e décimo terceiro.',
     path: '/guias',
@@ -49,7 +49,7 @@ export default function GuidesIndex() {
             <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
             Guias para servidores
           </span>
-          <h1 className="mt-4 max-w-3xl text-display-md font-extrabold tracking-tight sm:text-display-lg">
+          <h1 className="mt-4 max-w-3xl text-h1 font-extrabold tracking-tight sm:text-display-lg">
             Entenda cada item do seu <span className="text-primary-300">contracheque</span>
           </h1>
           <p className="mt-4 max-w-2xl text-body-lg text-neutral-300">

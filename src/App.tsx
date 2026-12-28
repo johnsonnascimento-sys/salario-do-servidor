@@ -100,6 +100,10 @@ function App() {
           <Route element={<MainLayout />}>
             <Route path="/" element={<Home />} />
             <Route path="/guias" element={<GuidesIndex />} />
+            {/* Conteúdo dos órgãos arquivados, guardado em src/content/arquivo */}
+            <Route path="/guias/remuneracao-servidor-tjsp" element={<Navigate to="/guias" replace />} />
+            <Route path="/guias/remuneracao-policia-militar-sp-pmesp" element={<Navigate to="/guias" replace />} />
+            <Route path="/tabelas/tjsp" element={<Navigate to="/tabelas" replace />} />
             <Route path="/guias/:slug" element={<GuideDetail />} />
             <Route path="/tabelas" element={<TablesIndex />} />
             <Route path="/tabelas/:slug" element={<TableDetail />} />

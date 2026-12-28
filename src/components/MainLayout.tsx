@@ -32,6 +32,7 @@ const NAV_ITEMS = [
   { label: 'Simuladores', to: '/#simulators', matchPath: '/', matchHash: '#simulators' },
   { label: 'Comparar', to: '/comparar', matchPath: '/comparar', matchHash: '' },
   { label: 'Guias', to: '/guias', matchPath: '/guias', matchHash: '' },
+  { label: 'Tabelas', to: '/tabelas', matchPath: '/tabelas', matchHash: '' },
   { label: 'Quem Somos', to: '/quem-somos', matchPath: '/quem-somos', matchHash: '' },
 ] as const;
 
@@ -127,7 +128,7 @@ const MainLayout: React.FC = () => {
     if (item.matchPath === '/') {
       return location.pathname === '/' && location.hash !== '#simulators';
     }
-    if (item.matchPath === '/guias') {
+    if (item.matchPath === '/guias' || item.matchPath === '/tabelas') {
       return location.pathname === item.matchPath || location.pathname.startsWith(`${item.matchPath}/`);
     }
     return location.pathname === item.matchPath;
@@ -138,7 +139,7 @@ const MainLayout: React.FC = () => {
       {!isCalculator && (
         <header className={`sticky top-0 z-50 transition-colors ${headerTheme.header}`}>
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="hidden h-20 lg:flex lg:items-center lg:justify-between">
+            <div className="hidden h-20 xl:flex xl:items-center xl:justify-between">
               <div className="flex min-w-0 items-center gap-8">
                 <Link
                   to="/"
@@ -202,7 +203,7 @@ const MainLayout: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex min-h-16 items-center justify-between gap-2 py-2 lg:hidden">
+            <div className="flex min-h-16 items-center justify-between gap-2 py-2 xl:hidden">
               <Link
                 to="/"
                 className={`flex min-w-0 items-center gap-2.5 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${headerTheme.focusOutline}`}
@@ -243,7 +244,7 @@ const MainLayout: React.FC = () => {
           </div>
 
           {mobileMenuOpen && (
-            <div id="mobile-site-nav" className={`border-t px-4 pt-3 pb-5 lg:hidden ${headerTheme.mobileDrawer}`}>
+            <div id="mobile-site-nav" className={`border-t px-4 pt-3 pb-5 xl:hidden ${headerTheme.mobileDrawer}`}>
               <nav aria-label="Navegação principal mobile" className="flex flex-col gap-1">
                 {NAV_ITEMS.map((item) => {
                   const active = isNavItemActive(item);
@@ -313,6 +314,11 @@ const MainLayout: React.FC = () => {
                 <li>
                   <Link to="/guias" className="transition-colors hover:text-brand-sky">
                     Guias
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/tabelas" className="transition-colors hover:text-brand-sky">
+                    Tabelas
                   </Link>
                 </li>
                 <li>

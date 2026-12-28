@@ -1,6 +1,6 @@
 # Plano: foco no Poder Judiciário da União e no Ministério Público da União
 
-Data: 28/12/2026. Estado: **aprovado em 28/12/2026, com as recomendações da [seção 9](#9-decisões)**. Prontas no código: fase 0 e nova home (1b), ainda não publicadas. Commit base: `c892007`. Regras comuns em [PROJECT_RULES.md](../../PROJECT_RULES.md).
+Data: 28/12/2026. Estado: **aprovado em 28/12/2026, com as recomendações da [seção 9](#9-decisões)**. Prontas no código, ainda não publicadas: fases 0 e 1. Falta a 2a, que exige autorização para o banco. Commit base: `c892007`. Regras comuns em [PROJECT_RULES.md](../../PROJECT_RULES.md).
 
 **(novo)** marca arquivo, tela ou valor que ainda não existe.
 
@@ -134,6 +134,8 @@ A tela `/simulador/pju` continua, porque há links para ela. O botão "Ver outro
 - a lista de reserva em `orgCatalogService.ts` perde Executivo e Legislativo;
 - o catálogo de normas do painel hoje lê a view pública. Passa a ler também os arquivados, para as fichas do TJSP e da PMESP não perderem o órgão.
 
+As 35 fichas mudam para `archived` na 2a, junto com a migration, para o Git e o banco não divergirem.
+
 Nenhuma linha de configuração, tabela salarial ou ficha normativa é apagada do banco.
 
 ### 5.2 Ordem de publicação
@@ -154,7 +156,7 @@ A ordem importa: o código atual trata estado desconhecido como `active` e reabr
 | `/guias/remuneracao-servidor-tjsp`, `/guias/remuneracao-policia-militar-sp-pmesp` | Redirecionamento temporário para `/guias` | Permanente |
 | `/tabelas/tjsp` | Redirecionamento temporário para `/tabelas` | Permanente |
 
-O redirecionamento fica em `vercel.json` e em `src/App.tsx`. Os três endereços saem do `sitemap.xml`. Para isso, o conteúdo muda para uma pasta fora de `src/content/guias` e `src/content/tabelas`, porque a pré-renderização publica todo JSON dessas pastas.
+O redirecionamento fica em `vercel.json` e em `src/App.tsx`. Os três endereços saem do `sitemap.xml`. Para isso, o conteúdo fica em `src/content/arquivo`, porque a pré-renderização publica todo JSON dessas pastas.
 
 **Texto do aviso:** "Este simulador foi encerrado. O site passou a atender só servidores do PJU e do MPU." Com o botão "Ir para o início".
 

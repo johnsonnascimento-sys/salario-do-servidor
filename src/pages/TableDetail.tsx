@@ -78,7 +78,7 @@ export default function TableDetail() {
             </span>
           </div>
 
-          <h1 className="mt-4 text-display-sm font-extrabold tracking-tight sm:text-display-md">
+          <h1 className="mt-4 text-h1 font-extrabold tracking-tight">
             {table.title}
           </h1>
           <p className="mt-4 max-w-3xl text-body-lg text-neutral-300">{table.description}</p>

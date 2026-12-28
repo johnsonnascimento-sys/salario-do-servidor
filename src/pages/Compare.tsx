@@ -39,7 +39,7 @@ interface Computed {
 export default function Compare() {
   useDocumentSeo({
     title: 'Comparar cargos | Salário do Servidor',
-    description: 'Compare a remuneração estimada de cargos do mesmo órgão ou de órgãos diferentes.',
+    description: 'Compare a remuneração estimada de cargos do PJU e do MPU.',
     path: '/comparar',
   });
 
@@ -150,9 +150,9 @@ export default function Compare() {
             <Scale className="h-3.5 w-3.5" aria-hidden="true" />
             Comparador
           </span>
-          <h1 className="mt-4 text-display-md font-extrabold tracking-tight sm:text-display-lg">Comparar cargos</h1>
+          <h1 className="mt-4 text-h1 font-extrabold tracking-tight sm:text-display-lg">Comparar cargos</h1>
           <p className="mt-3 max-w-2xl text-body-lg text-neutral-300">
-            Coloque lado a lado cargos do mesmo órgão ou de órgãos diferentes e veja a diferença no bruto e no líquido.
+            Coloque lado a lado cargos do PJU e do MPU e veja a diferença no bruto e no líquido.
           </p>
         </div>
       </section>

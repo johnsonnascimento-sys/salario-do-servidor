@@ -25,6 +25,28 @@ test('todo guia e toda tabela do acervo estão no registro usado pelas páginas'
   }
 });
 
+test('conteúdo arquivado fica fora do site e o endereço antigo redireciona', async () => {
+  const { redirects } = JSON.parse(readFileSync('vercel.json', 'utf8'));
+  const app = readFileSync('src/App.tsx', 'utf8');
+  const tempDist = mkdtempSync(join(tmpdir(), 'sds-arquivo-'));
+  try {
+    writeFileSync(join(tempDist, 'index.html'), '<html><head><title>x</title></head><body><div id="root"></div></body></html>');
+    await prerenderContent({ distDir: tempDist, skipNetwork: true });
+    const sitemap = readFileSync(join(tempDist, 'sitemap.xml'), 'utf8');
+    for (const folder of ['guias', 'tabelas']) {
+      for (const fileName of readdirSync(`src/content/arquivo/${folder}`)) {
+        const source = `/${folder}/${fileName.replace('.json', '')}`;
+        assert.deepEqual(redirects.find((item) => item.source === source), { source, destination: `/${folder}`, permanent: false });
+        assert.ok(app.includes(`<Route path="${source}" element={<Navigate to="/${folder}" replace />} />`), source);
+        assert.equal(sitemap.includes(source), false, source);
+        assert.equal(existsSync(join(tempDist, source)), false, source);
+      }
+    }
+  } finally {
+    rmSync(tempDist, { recursive: true, force: true });
+  }
+});
+
 test('validateContent rejeita valor monetário hardcoded, alíquota hardcoded e link quebrado', () => {
   const tempRoot = mkdtempSync(join(tmpdir(), 'sds-content-val-'));
   try {

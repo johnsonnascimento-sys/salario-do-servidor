@@ -1,3 +1,12 @@
+## Estado `archived` e textos do PJU e do MPU — 28/12/2026
+
+- **Arquivamento:** o código passa a entender o estado `archived`. O órgão sai do catálogo e do comparador, o cálculo é recusado e o endereço do simulador avisa que ele foi encerrado. O painel mantém o órgão, com o rótulo "Arquivado". Nenhum órgão muda de estado nesta entrega: isso depende da migration da entrega 2a.
+- **Guias e tabelas:** saem do site e do sitemap os guias do TJSP e da PMESP e a tabela do TJSP, guardados em `src/content/arquivo`. Os endereços redirecionam para `/guias` e `/tabelas`. O guia do teto trata só do limite federal.
+- **Textos:** "Quem somos", Comparar, Guias, `metadata.json` e README citam o PJU e o MPU. O menu e o rodapé ganham "Tabelas". Abaixo de 1280 px, o menu fica no botão, porque o novo item não cabe na barra.
+- **Celular:** os títulos de Guias, Tabelas e Comparar apareciam em tamanho de texto comum.
+- **Não muda:** nenhum cálculo e nada no banco.
+- **Testes:** `tests/orgCatalogAndCapabilities.test.ts`, `tests/stateCivilContent.test.tsx`, `tests/listings.test.ts`, `scripts/test-content.mjs`.
+
 ## Nova home do PJU e do MPU — 28/12/2026
 
 - **Home:** a busca "Onde você trabalha?" e a lista por ramo levam ao simulador que atende cada órgão, com a situação vinda do catálogo. TJSP, PMESP e os órgãos "em breve" do Executivo e do Legislativo saem da página; os endereços dos simuladores continuam funcionando.
