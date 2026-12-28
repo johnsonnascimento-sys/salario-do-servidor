@@ -431,6 +431,10 @@ test('busca do catálogo encontra cargos no singular e plural e combinações ca
     return readdirSync(directory).map((file) =>
       JSON.parse(readFileSync(new URL(file, directory), 'utf8')) as PublicOrgCatalogItem
     );
+  }).map((row) => {
+    // As fichas estão arquivadas; aqui, com o estado anterior, para a busca funcionar se o arquivamento for desfeito.
+    if (row.status !== 'archived') return row;
+    return { ...row, status: row.branch === 'estadual' ? 'beta' as const : 'coming_soon' as const };
   });
   tableHandlers.public_org_catalog = () => ({ data: rows, error: null });
 

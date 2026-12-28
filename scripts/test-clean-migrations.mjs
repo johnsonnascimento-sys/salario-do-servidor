@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { DEFAULT_CATALOGS_DIR, validateCatalogDirectory } from './catalog/catalogIo.mjs';
 import { installationMigrations } from './prepare-supabase-install.mjs';
 
 // Clean-install rehearsal: test bootstrap (auth/storage/roles) + public schema baseline
@@ -51,6 +52,32 @@ for (const [file, sql] of pending) {
 }
 await database.exec(read('supabase/tests/baseline_install.sql'));
 console.log(`Clean install: baseline (${tables} tables) + ${pending.length} newer migration(s) applied.`);
+// Arquivamento, com os 108 órgãos de produção: a instalação limpa não traz os que vêm do catalog:push.
+const archiveSql = pending.find(([file]) => file.includes('archive_orgs_outside_pju_mpu'))[1];
+const rollbackSql = archiveSql.match(/^-- {3}(?:UPDATE|SET|WHERE).*$/gm).map(line => line.slice(3)).join('\n');
+const orgRows = async () => JSON.stringify((await database.query('SELECT * FROM public.org_config ORDER BY org_slug')).rows);
+await database.exec(rollbackSql);
+for (const { sheet } of validateCatalogDirectory(DEFAULT_CATALOGS_DIR).entries) {
+  await database.query(`INSERT INTO public.org_config (org_slug, org_name, short_name, power_name, sphere, branch, status, display_order, configuration)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) ON CONFLICT (org_slug) DO NOTHING`,
+  [sheet.org_slug, sheet.org_name, sheet.short_name, sheet.power_name, sheet.sphere, sheet.branch,
+    sheet.status === 'archived' ? 'coming_soon' : sheet.status, sheet.display_order, JSON.stringify(sheet.configuration)]);
+}
+const before = await orgRows();
+const states = await database.query('SELECT status, count(*)::int AS n FROM public.org_config GROUP BY 1 ORDER BY 1');
+if (JSON.stringify(states.rows.map(row => [row.status, row.n])) !== '[["active",3],["beta",3],["coming_soon",102]]') {
+  throw new Error(`Unexpected statuses before archiving: ${JSON.stringify(states.rows)}`);
+}
+await database.exec(archiveSql);
+const archived = await orgRows();
+const changed = JSON.parse(archived).filter((row, index) => JSON.stringify(row) !== JSON.stringify(JSON.parse(before)[index]));
+if (changed.length !== 35 || changed.some(row => row.status !== 'archived')) throw new Error(`Expected 35 archived orgs, got ${changed.length}.`);
+if (await count('SELECT count(*)::int AS n FROM public.public_org_catalog') !== 73) throw new Error('The public catalog must list the 73 PJU and MPU orgs.');
+await database.exec(archiveSql);
+if (await orgRows() !== archived) throw new Error('Reapplying the archive migration changed org_config.');
+await database.exec(rollbackSql);
+if (await orgRows() !== before) throw new Error('The documented rollback did not restore org_config.');
+console.log('Archived orgs: reapply and documented rollback verified.');
 await database.exec(read('supabase/tests/config_versioning.sql'));
 console.log('Config versioning: indexes, RPC guards and rollback verified.');
 await database.close();

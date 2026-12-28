@@ -1,3 +1,12 @@
+## Migration que arquiva os órgãos fora do PJU e do MPU — 28/12/2026
+
+- **Banco:** `20261230190000_archive_orgs_outside_pju_mpu.sql` aceita o estado `archived`, tira os arquivados do catálogo público e arquiva 35 órgãos. **Ainda não aplicada em produção.** Aplicar só depois de publicar o código.
+- **Fichas:** as 35 fichas em `supabase/catalogs` passam para `archived`. Não rodar `catalog:push` antes da migration.
+- **Volta:** o comando fica no início da migration e é testado.
+- **Teste do cadastro do TJSP:** voltou a passar. Ele falhava desde as migrations do PJU de 28/12, porque comparava também órgãos alterados depois.
+- **Não muda:** nenhum cálculo, configuração ou ficha normativa.
+- **Testes:** `scripts/test-clean-migrations.mjs`, `supabase/tests/baseline_install.sql`, `scripts/test-catalog-pipeline.mjs`, `scripts/test-tjsp-config.mjs`, `tests/careerComparison.test.ts`.
+
 ## Estado `archived` e textos do PJU e do MPU — 28/12/2026
 
 - **Arquivamento:** o código passa a entender o estado `archived`. O órgão sai do catálogo e do comparador, o cálculo é recusado e o endereço do simulador avisa que ele foi encerrado. O painel mantém o órgão, com o rótulo "Arquivado". Nenhum órgão muda de estado nesta entrega: isso depende da migration da entrega 2a.

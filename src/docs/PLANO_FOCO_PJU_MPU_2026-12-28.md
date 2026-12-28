@@ -1,6 +1,6 @@
 # Plano: foco no Poder Judiciário da União e no Ministério Público da União
 
-Data: 28/12/2026. Estado: **aprovado em 28/12/2026, com as recomendações da [seção 9](#9-decisões)**. Prontas no código, ainda não publicadas: fases 0 e 1. Falta a 2a, que exige autorização para o banco. Commit base: `c892007`. Regras comuns em [PROJECT_RULES.md](../../PROJECT_RULES.md).
+Data: 28/12/2026. Estado: **aprovado em 28/12/2026, com as recomendações da [seção 9](#9-decisões)**. Prontas no código, ainda não publicadas: fases 0 e 1. A migration da 2a, `20261230190000_archive_orgs_outside_pju_mpu.sql`, está pronta e testada em banco limpo, mas não aplicada: exige autorização. Commit base: `c892007`. Regras comuns em [PROJECT_RULES.md](../../PROJECT_RULES.md).
 
 **(novo)** marca arquivo, tela ou valor que ainda não existe.
 
@@ -134,7 +134,7 @@ A tela `/simulador/pju` continua, porque há links para ela. O botão "Ver outro
 - a lista de reserva em `orgCatalogService.ts` perde Executivo e Legislativo;
 - o catálogo de normas do painel hoje lê a view pública. Passa a ler também os arquivados, para as fichas do TJSP e da PMESP não perderem o órgão.
 
-As 35 fichas mudam para `archived` na 2a, junto com a migration, para o Git e o banco não divergirem.
+As 35 fichas do Git já estão em `archived`. Até a migration ser aplicada, não rodar `catalog:push`: o banco atual recusa o novo estado.
 
 Nenhuma linha de configuração, tabela salarial ou ficha normativa é apagada do banco.
 
@@ -146,7 +146,7 @@ Nenhuma linha de configuração, tabela salarial ou ficha normativa é apagada d
 
 A ordem importa: o código atual trata estado desconhecido como `active` e reabriria os simuladores, se a view os listasse.
 
-**Volta:** nova migration com o estado anterior. Os textos e os guias voltam pelo Git.
+**Volta:** o comando está no início da migration e é testado em `test:clean-install`. Os textos e os guias voltam pelo Git.
 
 ### 5.3 Endereços antigos
 

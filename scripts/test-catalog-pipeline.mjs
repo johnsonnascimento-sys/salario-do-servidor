@@ -61,9 +61,13 @@ test('Lote real PJU, MPU, Legislativo, Executivo e Estadual em supabase/catalogs
   assert.equal(legCount, 3);
   assert.equal(execCount, 30);
   assert.equal(bySlug.get('pmesp')?.branch, 'estadual');
-  assert.equal(comingSoonCount, 102);
-  assert.equal(bySlug.get('tjsp')?.status, 'beta');
-  assert.equal(bySlug.get('pmesp')?.status, 'beta');
+  assert.equal(comingSoonCount, 69);
+  // Fora do PJU e do MPU, tudo arquivado, com a mesma lista da migration.
+  const archived = result.entries.filter((e) => e.sheet.status === 'archived').map((e) => e.sheet.org_slug).sort();
+  assert.deepEqual(archived, result.entries.filter((e) => !['pju', 'mpu'].includes(e.sheet.branch)).map((e) => e.sheet.org_slug).sort());
+  const archiveSql = fs.readFileSync('supabase/migrations/20261230190000_archive_orgs_outside_pju_mpu.sql', 'utf8');
+  const archiveList = archiveSql.match(/AND org_slug IN \(([^)]*)\)/)[1];
+  assert.deepEqual([...archiveList.matchAll(/'([^']+)'/g)].map((match) => match[1]).sort(), archived);
   assert.equal(bySlug.has('pm-sp'), false);
   const { redirects } = JSON.parse(fs.readFileSync('vercel.json', 'utf8'));
   assert.equal(redirects.find((r) => r.source === '/simulador/pm-sp')?.destination, '/simulador/pmesp');

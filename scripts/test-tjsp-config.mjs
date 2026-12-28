@@ -10,7 +10,9 @@ import { installationMigrations } from './prepare-supabase-install.mjs';
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8').replace(/^\uFEFF/, '');
 const sheet = JSON.parse(read('supabase/catalogs/estadual/tjsp.json'));
 const tables = JSON.parse(read('src/docs/tjsp/TABELAS_OFICIAIS.json'));
-const migrations = [...installationMigrations()];
+// Só até a última migration do TJSP: as seguintes mudam outros órgãos e, depois, arquivam o TJSP.
+const installed = [...installationMigrations()];
+const migrations = installed.slice(0, installed.findLastIndex(([file]) => file.includes('tjsp')) + 1);
 const firstTjsp = migrations.findIndex(([file]) => file.includes('tjsp'));
 assert.ok(firstTjsp > 0, 'Migrations do TJSP ausentes.');
 const tjspMigrations = migrations.slice(firstTjsp).filter(([file]) => file.includes('tjsp'));
@@ -79,9 +81,10 @@ for (const row of afterFirst.tjspPower) {
 }
 assert.deepEqual(await everything(), afterFirst);
 
-// Órgão igual à ficha versionada.
+// Órgão igual à ficha versionada, menos o estado: a ficha já está arquivada.
 const [org] = afterFirst.tjspOrg;
-for (const [field, value] of Object.entries(sheet)) assert.deepEqual(org[field], value, `org_config.${field}`);
+for (const [field, value] of Object.entries(sheet)) if (field !== 'status') assert.deepEqual(org[field], value, `org_config.${field}`);
+assert.equal(sheet.status, 'archived');
 assert.equal(org.status, 'beta');
 
 // Abrir em beta não troca a descrição editada no painel nem rebaixa quem já passou de beta.

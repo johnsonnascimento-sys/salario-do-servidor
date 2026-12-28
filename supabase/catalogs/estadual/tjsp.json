@@ -5,7 +5,7 @@
   "power_name": "JUDICIARIO_SP",
   "sphere": "estadual",
   "branch": "estadual",
-  "status": "beta",
+  "status": "archived",
   "description": "Servidores do Tribunal de Justiça do Estado de São Paulo. Versão beta, ainda não conferida com holerite real.",
   "display_order": 1010,
   "configuration": {}

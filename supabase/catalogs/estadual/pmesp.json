@@ -5,7 +5,7 @@
   "power_name": "MILITAR_SP",
   "sphere": "estadual",
   "branch": "estadual",
-  "status": "beta",
+  "status": "archived",
   "description": "Militares da ativa da Polícia Militar do Estado de São Paulo (LC nº 731/1993 e Lei nº 18.441/2026). Versão beta, a conferir com o holerite.",
   "display_order": 1000,
   "configuration": {}

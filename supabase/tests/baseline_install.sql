@@ -342,3 +342,17 @@ BEGIN
   END IF;
 END;
 $fixed_rules_assert$;
+
+DO $archived_orgs_assert$
+BEGIN
+  IF (SELECT count(*) FROM public.org_config WHERE org_slug IN ('pmesp', 'tjsp') AND status = 'archived') <> 2
+    OR EXISTS (SELECT 1 FROM public.public_org_catalog WHERE branch NOT IN ('pju', 'mpu'))
+    OR (SELECT count(*) FROM public.public_org_catalog)
+       <> (SELECT count(*) FROM public.org_config WHERE branch IN ('pju', 'mpu'))
+    OR NOT has_table_privilege('anon', 'public.public_org_catalog', 'SELECT')
+    OR has_table_privilege('anon', 'public.public_org_catalog', 'INSERT,UPDATE,DELETE')
+  THEN
+    RAISE EXCEPTION 'O catálogo público deve listar só o PJU e o MPU, com os demais órgãos arquivados';
+  END IF;
+END;
+$archived_orgs_assert$;
