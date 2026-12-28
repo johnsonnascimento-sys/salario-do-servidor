@@ -250,7 +250,7 @@ export default function About() {
 
               <div className="flex flex-wrap items-center gap-3">
                 <Link
-                  to="/beta-access#simulators"
+                  to="/#simulators"
                   className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand-blue px-6 py-3 text-body-lg font-bold text-white transition-colors hover:bg-brand-blue-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sky"
                 >
                   <span>Explorar simuladores de holerite</span>

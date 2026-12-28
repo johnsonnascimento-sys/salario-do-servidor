@@ -279,7 +279,7 @@ export default function Donate() {
 
           <div className="flex flex-wrap items-center gap-3">
             <Link
-              to="/beta-access#simulators"
+              to="/#simulators"
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand-blue px-5 py-2.5 text-body font-bold text-white transition-colors hover:bg-brand-blue-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
             >
               <span>Explorar simuladores</span>

@@ -288,7 +288,7 @@ export default function Privacy() {
               </div>
 
               <Link
-                to="/beta-access"
+                to="/"
                 className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-brand-blue px-6 py-3 text-body font-bold text-white transition-colors hover:bg-brand-blue-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
               >
                 <span>Voltar para a página inicial</span>

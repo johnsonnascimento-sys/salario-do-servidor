@@ -28,8 +28,8 @@ function getInitialTheme(): boolean {
 }
 
 const NAV_ITEMS = [
-  { label: 'Início', to: '/beta-access', matchPath: '/beta-access', matchHash: '' },
-  { label: 'Simuladores', to: '/beta-access#simulators', matchPath: '/beta-access', matchHash: '#simulators' },
+  { label: 'Início', to: '/', matchPath: '/', matchHash: '' },
+  { label: 'Simuladores', to: '/#simulators', matchPath: '/', matchHash: '#simulators' },
   { label: 'Comparar', to: '/comparar', matchPath: '/comparar', matchHash: '' },
   { label: 'Guias', to: '/guias', matchPath: '/guias', matchHash: '' },
   { label: 'Quem Somos', to: '/quem-somos', matchPath: '/quem-somos', matchHash: '' },
@@ -78,7 +78,7 @@ const MainLayout: React.FC = () => {
   const isCalculator = useMatch('/simulador/:slug');
   const location = useLocation();
   const hasDarkHero =
-    location.pathname === '/beta-access' ||
+    location.pathname === '/' ||
     location.pathname === '/quem-somos' ||
     location.pathname === '/apoiar' ||
     location.pathname === '/comparar' ||
@@ -124,8 +124,8 @@ const MainLayout: React.FC = () => {
     if (item.matchHash) {
       return location.pathname === item.matchPath && location.hash === item.matchHash;
     }
-    if (item.matchPath === '/beta-access') {
-      return location.pathname === '/beta-access' && location.hash !== '#simulators';
+    if (item.matchPath === '/') {
+      return location.pathname === '/' && location.hash !== '#simulators';
     }
     if (item.matchPath === '/guias') {
       return location.pathname === item.matchPath || location.pathname.startsWith(`${item.matchPath}/`);
@@ -141,7 +141,7 @@ const MainLayout: React.FC = () => {
             <div className="hidden h-20 lg:flex lg:items-center lg:justify-between">
               <div className="flex min-w-0 items-center gap-8">
                 <Link
-                  to="/beta-access"
+                  to="/"
                   className={`flex min-w-0 shrink-0 items-center gap-3 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${headerTheme.focusOutline}`}
                 >
                   <img src={logo} alt="Salário do Servidor" className="h-10 w-10 shrink-0 object-contain" />
@@ -204,7 +204,7 @@ const MainLayout: React.FC = () => {
 
             <div className="flex min-h-16 items-center justify-between gap-2 py-2 lg:hidden">
               <Link
-                to="/beta-access"
+                to="/"
                 className={`flex min-w-0 items-center gap-2.5 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${headerTheme.focusOutline}`}
               >
                 <img src={logo} alt="Salário do Servidor" className="h-9 w-9 shrink-0 object-contain" />

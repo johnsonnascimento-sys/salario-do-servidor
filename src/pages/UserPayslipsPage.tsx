@@ -204,7 +204,7 @@ export default function UserPayslipsPage() {
             </div>
 
             <Link
-              to="/beta-access#simulators"
+              to="/#simulators"
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-blue via-brand-sky to-brand-teal px-5 py-3 text-body font-bold text-white shadow-lg shadow-brand-blue/25 transition-all hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky shrink-0"
             >
               <Plus size={16} aria-hidden="true" />

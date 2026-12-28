@@ -191,7 +191,7 @@ export const HubOrgSwitcherModal: React.FC<HubOrgSwitcherModalProps> = ({
 
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 bg-neutral-50 px-5 py-3.5 dark:border-neutral-800 dark:bg-neutral-950 lg:px-6">
           <Link
-            to="/beta-access#simulators"
+            to="/#simulators"
             onClick={onClose}
             className="text-body-sm font-semibold text-brand-blue hover:underline dark:text-brand-sky"
           >

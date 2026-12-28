@@ -2,7 +2,6 @@ import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import MainLayout from './components/MainLayout';
-import ComingSoon from './pages/ComingSoon';
 import Home from './pages/Home';
 import Calculator from './pages/Calculator';
 import Login from './pages/Login';
@@ -28,7 +27,8 @@ import UserDashboard from './pages/UserDashboard';
 import UserPayslipsPage from './pages/UserPayslipsPage';
 import UserPayslipDetailPage from './pages/UserPayslipDetailPage';
 
-function LegacySimulatorRedirect({ to }: { to: string }) {
+/** Endereço antigo: mantém parâmetros, âncora e estado. */
+function LegacyRedirect({ to }: { to: string }) {
   const { search, hash, state } = useLocation();
   return <Navigate to={{ pathname: to, search, hash }} state={state} replace />;
 }
@@ -46,11 +46,9 @@ function App() {
     <BrowserRouter>
       <AuthProvider>
         <Routes>
-          {/* Coming Soon Page (Default Landing) */}
-          <Route path="/" element={<ComingSoon />} />
-
-          {/* Redirect /home to /beta-access */}
-          <Route path="/home" element={<Navigate to="/beta-access" replace />} />
+          {/* Endereços antigos da página inicial */}
+          <Route path="/home" element={<LegacyRedirect to="/" />} />
+          <Route path="/beta-access" element={<LegacyRedirect to="/" />} />
 
           {/* Rotas de Login/Admin */}
           <Route path="/login" element={<Login />} />
@@ -98,14 +96,14 @@ function App() {
 
           {/* Rotas que USAM o MainLayout */}
           <Route element={<MainLayout />}>
-            <Route path="/beta-access" element={<Home />} />
+            <Route path="/" element={<Home />} />
             <Route path="/guias" element={<GuidesIndex />} />
             <Route path="/guias/:slug" element={<GuideDetail />} />
             <Route path="/tabelas" element={<TablesIndex />} />
             <Route path="/tabelas/:slug" element={<TableDetail />} />
             <Route path="/comparar" element={<Compare />} />
-            <Route path="/simulador/stm" element={<LegacySimulatorRedirect to="/simulador/jmu" />} />
-            <Route path="/simulador/pm-sp" element={<LegacySimulatorRedirect to="/simulador/pmesp" />} />
+            <Route path="/simulador/stm" element={<LegacyRedirect to="/simulador/jmu" />} />
+            <Route path="/simulador/pm-sp" element={<LegacyRedirect to="/simulador/pmesp" />} />
             <Route path="/simulador/:slug" element={<Calculator />} />
             <Route path="/apoiar" element={<Donate />} />
             <Route path="/quem-somos" element={<About />} />

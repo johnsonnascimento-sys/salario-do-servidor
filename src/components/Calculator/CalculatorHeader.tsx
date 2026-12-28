@@ -9,8 +9,8 @@ import { CalculatorSearch } from './CalculatorSearch';
 import logo from '../../assets/logo.png';
 
 const SITE_LINKS = [
-    { to: '/beta-access', label: 'Início' },
-    { to: '/beta-access#simulators', label: 'Simuladores' },
+    { to: '/', label: 'Início' },
+    { to: '/#simulators', label: 'Simuladores' },
     { to: '/comparar', label: 'Comparar' },
     { to: '/guias', label: 'Guias' },
     { to: '/quem-somos', label: 'Quem Somos' },
@@ -64,7 +64,7 @@ export function CalculatorHeader({ agencyName, courtConfig, onSelectSearchResult
             <div className="calculator-header-bar gap-y-1.5 px-4 py-2 sm:px-5">
                 <div className="calculator-header-top">
                     <Link
-                        to="/beta-access"
+                        to="/"
                         className="flex min-h-11 min-w-0 items-center gap-2.5 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-sky"
                     >
                         <img src={logo} alt="" className="h-8 w-8 shrink-0 object-contain" />
@@ -154,7 +154,7 @@ export function CalculatorHeader({ agencyName, courtConfig, onSelectSearchResult
                     </button>
                 ) : (
                     <Link
-                        to="/beta-access#simulators"
+                        to="/#simulators"
                         aria-label={agencyName ? `Trocar órgão: ${agencyName}` : 'Selecionar órgão'}
                         className="calculator-header-agency group flex min-h-11 min-w-0 items-center gap-2 border-t border-white/10 pt-1.5 text-body-sm font-semibold text-neutral-100 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-sky"
                     >

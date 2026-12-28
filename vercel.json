@@ -1,6 +1,11 @@
 {
   "redirects": [
     {
+      "source": "/beta-access",
+      "destination": "/",
+      "permanent": false
+    },
+    {
       "source": "/simulador/stm",
       "destination": "/simulador/jmu",
       "permanent": true

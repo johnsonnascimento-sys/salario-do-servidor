@@ -53,7 +53,7 @@ export const CalculatorStatusView: React.FC<CalculatorStatusViewProps> = ({
                     {!loading && (unavailable || Boolean(restoreError)) && (
                         <div className="pt-2">
                             <Link
-                                to="/beta-access#simulators"
+                                to="/#simulators"
                                 className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand-ink px-5 py-2.5 text-body-sm font-semibold text-white transition-colors hover:bg-brand-blue dark:bg-brand-blue dark:hover:bg-brand-blue-dark"
                             >
                                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />

@@ -144,7 +144,7 @@ export default function UserDashboard() {
 
               <div className="mt-6 border-t border-neutral-200 pt-4 dark:border-neutral-800">
                 <Link
-                  to="/beta-access#simulators"
+                  to="/#simulators"
                   className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand-blue px-5 py-2.5 text-body font-bold text-white transition-colors hover:bg-brand-blue-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue dark:focus-visible:outline-brand-sky"
                 >
                   <span>Escolher órgão e simular</span>
@@ -190,7 +190,7 @@ export default function UserDashboard() {
                   Selecione um órgão, preencha os dados da sua simulação e salve o demonstrativo para acompanhar seu histórico aqui.
                 </p>
                 <Link
-                  to="/beta-access#simulators"
+                  to="/#simulators"
                   className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full bg-brand-blue px-5 py-2.5 text-body font-bold text-white transition-colors hover:bg-brand-blue-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue dark:focus-visible:outline-brand-sky"
                 >
                   <span>Escolher órgão e simular</span>

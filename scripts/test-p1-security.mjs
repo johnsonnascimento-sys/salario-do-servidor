@@ -27,6 +27,8 @@ try {
     sanitizeInternalRedirect('/simulador/jmu?editPayslipId=abc#topo'),
     '/simulador/jmu?editPayslipId=abc#topo'
   );
+  assert.equal(sanitizeInternalRedirect('/'), '/');
+  assert.equal(sanitizeInternalRedirect('/#simulators'), '/#simulators');
   assert.equal(sanitizeInternalRedirect('/beta-access'), '/beta-access');
   assert.equal(sanitizeInternalRedirect('/apoiar'), '/apoiar');
 
