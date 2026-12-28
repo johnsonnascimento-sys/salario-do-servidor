@@ -1,3 +1,10 @@
+## GAACTA no 13º da JMU sem descontos — 28/12/2026
+
+- **JMU:** a GAACTA marcada na composição do 13º deixa de pagar IR e previdência. O bruto não muda e o líquido sobe. A previdência segue o art. 4º da Resolução STM nº 397/2026; o IR é interpretação da natureza indenizatória, ainda sem conferência em contracheque.
+- **Card do 13º:** explica que a folha pagou a verba em novembro de 2026, que a norma não prevê isso expressamente e que é melhor informar o valor do contracheque.
+- **Não muda:** o CJF, os demais órgãos, o valor informado do contracheque e as linhas dos holerites salvos. Uma simulação da JMU com essa opção, se recalculada, usa a regra nova.
+- **Testes:** `tests/thirteenthLedger.test.ts`, `tests/commissionEngine.test.ts`, `tests/thirteenthCard.test.tsx`.
+
 ## GAACTA no 13º da Justiça Federal sem descontos — 28/12/2026
 
 - **CJF:** a GAACTA marcada na composição do 13º deixa de pagar IR e previdência. O bruto não muda e o líquido sobe. É interpretação da natureza indenizatória da verba, ainda sem conferência em contracheque.

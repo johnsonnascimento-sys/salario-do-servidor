@@ -7,8 +7,9 @@ import { formatCurrency, getTablesForPeriod } from '../../../utils/calculations'
 import { createThirteenthPayroll, thirteenthSelection, ParcelSelection } from '../../../utils/thirteenthPayroll';
 import { useThirteenthPreview } from '../hooks/useThirteenthPreview';
 import { ThirteenthPaymentsEditor } from './ThirteenthPaymentsEditor';
-import { GAACTA_THIRTEENTH_CJF, GAACTA_THIRTEENTH_CJF_LIMITS } from '../../../utils/gaactaTexts';
-import { isGaactaCommission, isThirteenthGaactaExempt, resolveGaactaRule } from '../../../services/agency/engine/modules/gaactaCalculations';
+import { GAACTA_THIRTEENTH_NOTES } from '../../../utils/gaactaTexts';
+import { resolveOrgCapabilities } from '../../../services/config/orgCapabilities';
+import { isGaactaCommission, resolveGaactaRule } from '../../../services/agency/engine/modules/gaactaCalculations';
 
 interface ThirteenthCardProps {
     state: CalculatorState;
@@ -77,8 +78,9 @@ export const ThirteenthCard: React.FC<ThirteenthCardProps> = ({
     const [referenceMonth, referenceYear] = competenciaReferencia.split('/');
     const canRecordGaacta = isGaactaCommission(state.funcao) &&
         Boolean(resolveGaactaRule(courtConfig, `${referenceYear}-${referenceMonth}`));
-    const gaactaNote = canRecordGaacta && isThirteenthGaactaExempt(courtConfig) &&
-        <div className="space-y-1 text-body-xs text-neutral-500 dark:text-neutral-400"><p>{GAACTA_THIRTEENTH_CJF}</p><p>{GAACTA_THIRTEENTH_CJF_LIMITS}</p></div>;
+    const gaactaNotes = canRecordGaacta ? GAACTA_THIRTEENTH_NOTES[resolveOrgCapabilities(courtConfig).specialCompensation.normativeProfile] : undefined;
+    const gaactaNote = gaactaNotes &&
+        <div className="space-y-1 text-body-xs text-neutral-500 dark:text-neutral-400">{gaactaNotes.map(note => <p key={note}>{note}</p>)}</div>;
     const hasAnnualGaacta = canRecordGaacta && (state.thirteenthPayroll?.gaactaIndemnity ?? 0) > 0;
     const specificCredits = specificCreditParts(specificCreditAmountsFromState(state))
         .filter(part => part.key !== 'gaacta' || !hasAnnualGaacta)
