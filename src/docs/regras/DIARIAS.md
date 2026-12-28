@@ -55,6 +55,7 @@ Quando a mudança afetar os dias elegíveis de diligência externa, consulte [In
         - Desembargador Federal / Membro de TRF (95% STF) -> 90% de R$ 1.468,25 = **R$ 1.321,43**.
         - Juiz Federal / Substituto (95% do TRF) -> 90% de R$ 1.394,84 = **R$ 1.255,36**.
         - Ministro / Membro do CJF (100% STF) -> 90% de R$ 1.545,53 = **R$ 1.390,98**.
+   - Os dois percentuais vêm de `dailies_rules.derived_from_minister` (`assistance_percentage` e `full_time_accompaniment_percentage`): do poder no PJU e no MPU, com ajuste do órgão quando houver. Sem o cadastro, a diária de assessoramento fica pendente.
 5. Adicional de Transporte / Embarque no PJU:
    - **Na Justiça Militar da União (JMU / STM - Ato Normativo STM Nº 799/2024, art. 8º):** Denominado "Adicional de embarque e desembarque", correspondente a 40% da diária de Ministro do STM para ida e volta (R$ 586,78) e 20% para ida ou volta (R$ 293,39).
    - **Na Justiça Federal (CJF e TRFs, Resolução CJF nº 340/2015, art. 17 e Anexo / art. 19):** O “Adicional de transporte” cobre as despesas de deslocamento até os locais de embarque e desembarque. O valor do percurso integral é o nominal da Portaria CJF nº 315/2026, **R$ 680,00**.

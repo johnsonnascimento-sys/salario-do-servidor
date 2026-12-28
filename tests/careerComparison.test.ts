@@ -153,6 +153,11 @@ assert.ok(caboFuture.vencimento > caboFigures.vencimento);
 const vrConfig = {
   ...config, adjustment_schedule: [{ period: 1, percentage: 0, date: '2026-01-01' }],
   payrollRules: { ...config.payrollRules!, vrRateOnCj1: 0.065 }, values: { ...config.values, cj1_integral_base: 10000 },
+  aqRules: { vrMultiples: {
+    titles: [{ value: 0, label: 'Nenhum' }, { value: 1, label: 'Especialização (1,0x VR)' }, { value: 2, label: '2 especializações (2,0x VR)' },
+      { value: 3.5, label: 'Mestrado (3,5x VR)' }, { value: 5, label: 'Doutorado (5,0x VR)' }],
+    training: [{ value: 0, label: 'Nenhum' }, { value: 0.2, label: '120h (0,2x VR)' }, { value: 0.4, label: '240h (0,4x VR)' }],
+  } },
 };
 const vrOptions = resolveComparisonSelection(vrConfig, { cargo: 'analista', aqTitle: 3.5, aqTraining: 0.2 }, today);
 assert.deepEqual(vrOptions.options.qualification?.titles.map((item) => [item.label, item.amount]),

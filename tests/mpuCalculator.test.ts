@@ -325,7 +325,7 @@ const buildMpuCourtConfig = (): CourtConfig => {
       specific_gratification_rate: 0.35,
       vr_rate_on_cj1: 0,
       month_day_divisor: 30,
-      overtime_month_hours: 200,
+      overtime_month_hours: 200, overtime_multipliers: { he50: 1.5, he100: 2 },
       transport_workdays: 22,
       transport_discount_rate: 0.06,
       irrf_top_rate: 0.275,

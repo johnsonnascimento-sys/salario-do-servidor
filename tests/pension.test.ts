@@ -23,7 +23,7 @@ const configuration = (): CourtConfig => ({
         rra: { reductionApplicable: false, deductDependents: false, deductComplementaryPension: false } } },
     values: { deducao_dep: 100 },
     payrollRules: { gajRate: 0.5, specificGratificationRate: 0.1, vrRateOnCj1: 0.1,
-        monthDayDivisor: 30, overtimeMonthHours: 200, transportWorkdays: 22,
+        monthDayDivisor: 30, overtimeMonthHours: 200, overtimeMultipliers: { he50: 1.5, he100: 2 }, transportWorkdays: 22,
         transportDiscountRate: 0.06, irrfTopRate: 0.2 },
     careerCatalog: { noFunctionCode: '0', noFunctionLabel: 'Sem função', cargoLabels: {} },
     previdenciaComplementar: {

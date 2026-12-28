@@ -35,7 +35,7 @@ const mockConfig: CourtConfig = {
         specificGratificationRate: 0.35, // Lei 11.416/06: 35%
         vrRateOnCj1: 0,
         monthDayDivisor: 30,
-        overtimeMonthHours: 200,
+        overtimeMonthHours: 200, overtimeMultipliers: { he50: 1.5, he100: 2 },
         transportWorkdays: 22,
         transportDiscountRate: 0.06,
         irrfTopRate: 0.1

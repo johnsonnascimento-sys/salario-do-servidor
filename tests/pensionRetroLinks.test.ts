@@ -25,7 +25,7 @@ const configuration = (): CourtConfig => ({
         rra: { reductionApplicable: false, deductDependents: false, deductComplementaryPension: true } } },
     careerCatalog: { noFunctionCode: '0', noFunctionLabel: 'Sem função', cargoLabels: {} },
     payrollRules: { gajRate: .5, specificGratificationRate: .1, vrRateOnCj1: .1, monthDayDivisor: 30,
-        overtimeMonthHours: 200, transportWorkdays: 22, transportDiscountRate: .06, irrfTopRate: .2 },
+        overtimeMonthHours: 200, overtimeMultipliers: { he50: 1.5, he100: 2 }, transportWorkdays: 22, transportDiscountRate: .06, irrfTopRate: .2 },
     previdenciaComplementar: { ...historical, sponsoredRate: { min: .065, max: .085, step: .005, defaultRpc: .085 },
         historicalRules: [{ id: 'regra-antiga', validFrom: '2026-01', validTo: '2026-07', source: 'fonte histórica sintética',
             tabelaPSS: 'antiga', configuration: structuredClone(historical) }] },

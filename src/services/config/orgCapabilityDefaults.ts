@@ -24,22 +24,6 @@ export const DEFAULT_MPU_AQ_TRAINING_OPTIONS: AqSelectOption[] = [
   { value: 0.05, label: '240h (5%)' },
 ];
 
-/** Múltiplos do valor de referência no Judiciário, desde 2026 (Lei nº 15.292/2025). */
-export const AQ_VR_TITLE_OPTIONS: AqSelectOption[] = [
-  { value: 0, label: 'Nenhum' },
-  { value: 1, label: 'Especialização (1,0x VR)' },
-  { value: 2, label: '2 especializações (2,0x VR)' },
-  { value: 3.5, label: 'Mestrado (3,5x VR)' },
-  { value: 5, label: 'Doutorado (5,0x VR)' },
-];
-
-export const AQ_VR_TRAINING_OPTIONS: AqSelectOption[] = [
-  { value: 0, label: 'Nenhum' },
-  { value: 0.2, label: '120h (0,2x VR)' },
-  { value: 0.4, label: '240h (0,4x VR)' },
-  { value: 0.6, label: '360h (0,6x VR)' },
-];
-
 export const DEFAULT_SPECIFIC_GRATIFICATION_OPTIONS: SpecificGratificationOptionId[] = ['gae', 'gas'];
 
 export const PJU_CAREER_LAW_URL = 'https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/lei/l11416.htm';

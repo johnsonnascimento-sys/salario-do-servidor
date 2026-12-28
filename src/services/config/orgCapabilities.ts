@@ -334,6 +334,8 @@ export const resolveOrgCapabilities = (
       mode: aqMode,
       normativeProfile: aqNormProfile,
       titleOptions: aqTitleOptions,
+      vrTitleOptions: config?.aqRules?.vrMultiples?.titles ?? [],
+      vrTrainingOptions: config?.aqRules?.vrMultiples?.training ?? [],
       trainingOptions: aqTrainingOptions,
     },
     specificGratification: {

@@ -30,7 +30,7 @@ const mockConfig: CourtConfig = {
     payrollRules: {
         gajRate: 1.4,
         specificGratificationRate: 0.35,
-        overtimeMonthHours: 175,
+        overtimeMonthHours: 175, overtimeMultipliers: { he50: 1.5, he100: 2 },
         irrfTopRate: 0.275,
         monthDayDivisor: 30,
         vrRateOnCj1: 0.05,
@@ -276,7 +276,7 @@ test('reprodução CJF janeiro/2027: outubro e novembro calculam RRA NM=2 com re
     const courtConfig = mapEffectiveConfigToCourtConfig({
         org_slug: 'cjf', org_name: 'CJF', power_name: 'PJU',
         career_catalog: { cargo_labels: { tecnico: 'Técnico Judiciário' }, no_function_code: '0' },
-        payroll_rules: { gaj_rate: 1.4, specific_gratification_rate: 0.35, overtime_month_hours: 175,
+        payroll_rules: { gaj_rate: 1.4, specific_gratification_rate: 0.35, overtime_month_hours: 175, overtime_multipliers: { he50: 1.5, he100: 2 },
             irrf_top_rate: 0.275, month_day_divisor: 30, vr_rate_on_cj1: 0.05, transport_workdays: 22,
             transport_discount_rate: 0.06 },
         dependent_deduction: 189.59,
@@ -333,7 +333,7 @@ test('revisão de inconsistência: crédito manual mensal distingue rateio propo
     const courtConfig = mapEffectiveConfigToCourtConfig({
         org_slug: 'cjf', org_name: 'CJF', power_name: 'PJU',
         career_catalog: { cargo_labels: { tecnico: 'Técnico Judiciário' }, no_function_code: '0' },
-        payroll_rules: { gaj_rate: 1.4, specific_gratification_rate: 0.35, overtime_month_hours: 175,
+        payroll_rules: { gaj_rate: 1.4, specific_gratification_rate: 0.35, overtime_month_hours: 175, overtime_multipliers: { he50: 1.5, he100: 2 },
             irrf_top_rate: 0.275, month_day_divisor: 30, vr_rate_on_cj1: 0.05, transport_workdays: 22,
             transport_discount_rate: 0.06 },
         dependent_deduction: 189.59,

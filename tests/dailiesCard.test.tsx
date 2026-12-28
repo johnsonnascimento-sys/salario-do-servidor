@@ -18,7 +18,7 @@ import { hydrateCalculatorState, stripCalculatedFieldsFromCalculatorState } from
 const config: CourtConfig = { orgSlug: 'jmu', bases: { salario: { analista: { A1: 6000 } }, funcoes: {} },
     values: {}, historico_pss: { teste: { teto_rgps: 5000, faixas: [{ min: 0, max: 100000, rate: 0.1 }] } },
     historico_ir: { teste: 0 },
-    payrollRules: { gajRate: .5, specificGratificationRate: 0, vrRateOnCj1: 0, monthDayDivisor: 30, overtimeMonthHours: 200, transportWorkdays: 20, transportDiscountRate: .06, irrfTopRate: .1 },
+    payrollRules: { gajRate: .5, specificGratificationRate: 0, vrRateOnCj1: 0, monthDayDivisor: 30, overtimeMonthHours: 200, overtimeMultipliers: { he50: 1.5, he100: 2 }, transportWorkdays: 20, transportDiscountRate: .06, irrfTopRate: .1 },
     dailies: { normProfile: 'stm', rates: { analista: 100, tecnico: 80, cj: 120, juiz: 180 }, embarkationAdditional: { completo: 80, metade: 40 },
         embarkationLabel: 'Adicional de teste', externalGloss: { hospedagem: .2, alimentacao: .1, transporte: .1 },
         discountRules: { foodDivisor: 20, transportDivisor: 20, excludeWeekendsAndHolidays: true, holidays: [], halfDailyOnBusinessReturnDay: true, halfDiscountOnBusinessReturnDay: true },
@@ -255,6 +255,10 @@ test('perfil MPU exibe veículo próprio com limite de 1.000 km e opções norma
             ],
             defaultAssistedAuthority: 'pgr_subprocurador',
             ownVehicle: { enabled: true, ratePerKm: 1.53, maxKmPerTrip: 1000 },
+            derivedFromMinister: {
+                enabled: false, ministerPerDiem: 1545.53, ratesPercentages: {}, embarkationPercentageFull: 0.3,
+                assistancePercentage: 0.6, fullTimeAccompanimentPercentage: 0.8,
+            },
         },
     };
     const { tree, patches } = setup(input({ cargo: 'Analista do MPU', diariasVeiculoProprioKm: 1200 }), mpuDailiesConfig);
@@ -266,6 +270,6 @@ test('perfil MPU exibe veículo próprio com limite de 1.000 km e opções norma
     act(() => button(tree, 'Personalizar cálculo').props.onClick());
     act(() => check(tree, 'Assessoramento técnico direto a Membro do MPU (60%)').props.onChange({ target: { checked: true } }));
     assert.match(textOf(tree.root), /PGR \/ PG de Ramo \/ Subprocurador-Geral/);
-    assert.match(textOf(tree.root), /Assessoramento técnico especial/);
+    assert.match(textOf(tree.root), /Assessoramento técnico especial \(tempo integral e mesma hospedagem — 80%\)/);
     act(() => tree.unmount());
 });

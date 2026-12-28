@@ -118,6 +118,8 @@ export interface PayrollRulesConfig {
   vrRateOnCj1: number;
   monthDayDivisor: number;
   overtimeMonthHours: number;
+  /** Fatores sobre a hora normal, já com o acréscimo de 50% ou de 100%. */
+  overtimeMultipliers?: { he50: number; he100: number };
   transportWorkdays: number;
   transportDiscountRate: number;
   irrfTopRate: number;
@@ -292,6 +294,11 @@ export interface CourtConfig {
     newSystem?: Record<string, number>;
     /** Fração do vencimento por conjunto de ações de treinamento, arredondada em separado. */
     trainingSetRate?: number;
+    /** Opções de AQ em múltiplos do valor de referência (VR). */
+    vrMultiples?: {
+      titles: Array<{ value: number; label: string }>;
+      training: Array<{ value: number; label: string }>;
+    };
   };
   previdenciaComplementar?: PrevidenciaComplementarConfig;
   careerCatalog?: CareerCatalogConfig;

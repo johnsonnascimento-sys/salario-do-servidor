@@ -36,7 +36,7 @@ const config: CourtConfig = {
         rra: { reductionApplicable: false, deductDependents: false, deductComplementaryPension: false },
         payroll: { simplifiedDeduction: 0, reductionApplicable: false } } },
     payrollRules: { gajRate: .5, specificGratificationRate: .1, vrRateOnCj1: .1, monthDayDivisor: 30,
-        overtimeMonthHours: 200, transportWorkdays: 22, transportDiscountRate: .06, irrfTopRate: .2 },
+        overtimeMonthHours: 200, overtimeMultipliers: { he50: 1.5, he100: 2 }, transportWorkdays: 22, transportDiscountRate: .06, irrfTopRate: .2 },
     careerCatalog: { noFunctionCode: '0', noFunctionLabel: 'Sem função', cargoLabels: {} },
 };
 const cjf: CourtConfig = {

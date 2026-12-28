@@ -287,6 +287,12 @@ export interface AQRulesConfig {
     mode?: 'pju_vr_transition' | 'percentage';
     /** Fração por conjunto de ações de treinamento; sem ela, o percentual é aplicado de uma vez. */
     treinamento_coef?: number;
+    /** Opções de AQ em múltiplos do valor de referência (VR). */
+    vr_multiples?: {
+        source?: string;
+        titles: Array<{ value: number; label: string }>;
+        training: Array<{ value: number; label: string }>;
+    };
     old_system: {
         [qualification: string]: number;
     };
@@ -318,6 +324,8 @@ export interface PayrollRulesConfig {
     vr_rate_on_cj1: number;
     month_day_divisor: number;
     overtime_month_hours: number;
+    /** Fatores sobre a hora normal, já com o acréscimo de 50% ou de 100%. */
+    overtime_multipliers?: { he50: number; he100: number };
     transport_workdays: number;
     transport_discount_rate: number;
     irrf_top_rate: number;

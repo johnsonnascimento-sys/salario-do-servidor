@@ -136,8 +136,8 @@ export const resolveAssistedAuthorityDailyRate = (
     const derived = dailiesConfig?.derivedFromMinister;
     const ministerPerDiem = Math.max(0, Number(derived?.ministerPerDiem || 1466.95));
     const assistRatio = acompanhamentoIntegral
-        ? Number(derived?.fullTimeAccompanimentPercentage ?? 0.90)
-        : Number(derived?.assistancePercentage ?? 0.80);
+        ? Number(derived?.fullTimeAccompanimentPercentage ?? 0)
+        : Number(derived?.assistancePercentage ?? 0);
 
     const dailiesCap = resolveDailiesCapabilities(dailiesConfig);
     const usesStmProfile = dailiesCap.normProfile === 'stm' ||

@@ -1,7 +1,6 @@
 import React from 'react';
 import { CalculatorState, CourtConfig } from '../../types';
 import { isAqTitleAllowedForCareer, resolveOrgCapabilities } from '../../services/config/orgCapabilities';
-import { AQ_VR_TITLE_OPTIONS, AQ_VR_TRAINING_OPTIONS } from '../../services/config/orgCapabilityDefaults';
 import { transportAttendanceMaxDays } from '../../services/config/benefitReference';
 import { toReferenceMonthIndex } from '../../utils/referenceDateUtils';
 import { PredefinedRubricId, toPositiveNumber } from './dynamicPayrollForm.helpers';
@@ -27,9 +26,12 @@ export const SimplePresetFields: React.FC<SimplePresetFieldsProps> = ({
     if (presetId === 'aq') {
         const aqCap = resolveOrgCapabilities(courtConfig).aq;
         const allowedTitle = (value: number) => isAqTitleAllowedForCareer(aqCap.normativeProfile, state.cargo, value);
+        if (isNovoAQ && (!aqCap.vrTitleOptions.length || !aqCap.vrTrainingOptions.length)) {
+            return <p role="alert" className="text-body text-neutral-600 dark:text-neutral-300">As opções do adicional de qualificação não estão cadastradas para este órgão. O adicional não pode ser alterado aqui.</p>;
+        }
         const groups = isNovoAQ ? [
-            { label: 'Títulos (VR)', field: 'aqTituloVR' as const, options: AQ_VR_TITLE_OPTIONS.map(opt => [opt.value, opt.label] as const) },
-            { label: 'Treinamento (VR)', field: 'aqTreinoVR' as const, options: AQ_VR_TRAINING_OPTIONS.map(opt => [opt.value, opt.label] as const) }
+            { label: 'Títulos (VR)', field: 'aqTituloVR' as const, options: aqCap.vrTitleOptions.map(opt => [opt.value, opt.label] as const) },
+            { label: 'Treinamento (VR)', field: 'aqTreinoVR' as const, options: aqCap.vrTrainingOptions.map(opt => [opt.value, opt.label] as const) }
         ] : [
             { label: 'Títulos (%)', field: 'aqTituloPerc' as const, options: aqCap.titleOptions.filter(opt => allowedTitle(opt.value)).map(opt => [opt.value, opt.label] as const) },
             { label: 'Treinamento (%)', field: 'aqTreinoPerc' as const, options: aqCap.trainingOptions.map(opt => [opt.value, opt.label] as const) }
