@@ -60,8 +60,7 @@ for (const [field, value] of [['regimePrev', 'antigo'], ['funprespParticipacao',
 const config: CourtConfig = {
     bases: { salario: { teste: { A1: 6000 } }, funcoes: { fc1: 1000, cj1: 2000 } },
     historico_pss: { teste: { teto_rgps: 5000, faixas: [{ min: 0, max: 100000, rate: 0.1 }] } },
-    historico_ir: { teste: 100 },
-    historico_ir_brackets: {},
+    historico_ir: { teste: 100 }, historico_ir_brackets: { teste: [{ min: 0, max: Infinity, rate: 0.2, deduction: 100 }] },
     values: { deducao_dep: 100 },
     payrollRules: {
         gajRate: 0.5, specificGratificationRate: 0.1, vrRateOnCj1: 0.1,
@@ -220,7 +219,7 @@ test('configurações globais mantêm competência antiga e auxílios salvos na 
         adjustment_schedule: [{ period: 1, percentage: 0, date: '2026-01-01' }],
         menus: { food_allowance: [{ label: '2026', value: 1100 }], preschool_allowance: [] },
         historico_pss: { '2026': config.historico_pss.teste },
-        historico_ir: { '2026': 100 },
+        historico_ir: { '2026': 100 }, historico_ir_brackets: { '2026': [{ min: 0, max: Infinity, rate: 0.2, deduction: 100 }] },
     };
     function Harness() {
         const [state, setState] = useState({ ...baseState(), anoRef: 2025, auxAlimentacao: 800 });
@@ -276,7 +275,7 @@ test('GlobalSettings aplica parcela sancionada em 2027 e alterna com simularDerr
         adjustment_schedule: scheduleWithVeto,
         menus: { food_allowance: [{ label: '2026', value: 1100 }], preschool_allowance: [] },
         historico_pss: { '2026': config.historico_pss.teste, '2027': config.historico_pss.teste },
-        historico_ir: { '2026': 100, '2027': 100 },
+        historico_ir: { '2026': 100, '2027': 100 }, historico_ir_brackets: { '2026': [{ min: 0, max: Infinity, rate: 0.2, deduction: 100 }], '2027': [{ min: 0, max: Infinity, rate: 0.2, deduction: 100 }] },
     };
 
     function Harness() {

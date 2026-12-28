@@ -186,7 +186,7 @@ export interface ResolvedOrgCapabilities {
   overtime: {
     defaultWeeklyHours: number;
     defaultDivisor: number;
-    monthlyHourCap: number;
+    monthlyHourCap?: number;
     recessMonthlyHourCap?: number;
     weeklyHoursPresets: OvertimeWeeklyPreset[];
     normBadgePrefix: string;

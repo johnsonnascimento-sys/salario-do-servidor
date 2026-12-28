@@ -11,12 +11,12 @@ interface Props {
     deducaoDependente?: number;
 }
 
-export const IrEaContextSection: React.FC<Props> = ({ value: providedValue, onChange, styles, error, mesFolha, dependentes = 0, deducaoDependente = 189.59 }: Props) => {
+export const IrEaContextSection: React.FC<Props> = ({ value: providedValue, onChange, styles, error, mesFolha, dependentes = 0, deducaoDependente }: Props) => {
     const value: IrEaContext = providedValue ?? {};
     const patch = (change: Partial<IrEaContext>) => onChange({ ...value, ...change });
     const adjustments = value.ajustesBaseDocumentados ?? [];
     const isDeduzirDeps = value.deduzirDependentes ?? true;
-    const valorTotalDeps = dependentes * deducaoDependente;
+    const valorTotalDeps = deducaoDependente ? new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(dependentes * deducaoDependente) : 'dedução não cadastrada';
     const hasOverrides = value.mesesRraInformados !== undefined || adjustments.length > 0 || value.deduzirDependentes === false;
     const isOpen = hasOverrides || Boolean(error?.includes('IR-EA'));
 
@@ -108,7 +108,7 @@ export const IrEaContextSection: React.FC<Props> = ({ value: providedValue, onCh
                             onChange={event => patch({ deduzirDependentes: event.target.checked })}
                             className="rounded border-neutral-300 dark:border-dark-border h-4 w-4 text-secondary-600 focus:ring-secondary-500"
                         />
-                        Deduzir dependentes na base do IR-EA ({dependentes} {dependentes === 1 ? 'dependente' : 'dependentes'} = {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valorTotalDeps)})
+                        Deduzir dependentes na base do IR-EA ({dependentes} {dependentes === 1 ? 'dependente' : 'dependentes'} = {valorTotalDeps})
                     </label>
                     <p className="text-body-xs text-neutral-500 dark:text-neutral-400 pl-6">
                         Aplica automaticamente a dedução dos dependentes informados no cabeçalho na base de cálculo dos atrasados (RRA). Desmarque caso o órgão pagador não tenha abatido dependentes na competência de origem.

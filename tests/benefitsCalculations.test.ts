@@ -23,7 +23,7 @@ const config: CourtConfig = {
         preschool_allowance: [{ label: '2026_jan', value: 300 }, { label: '2026_nov', value: 400 }],
     },
     historico_pss: { teste: { teto_rgps: 5000, faixas: [{ min: 0, max: 100000, rate: 0.1 }] } },
-    historico_ir: { teste: 100 },
+    historico_ir: { teste: 100 }, historico_ir_brackets: { teste: [{ min: 0, max: Infinity, rate: 0.2, deduction: 100 }] },
     payrollRules: {
         gajRate: 0.5, specificGratificationRate: 0, vrRateOnCj1: 0.05, monthDayDivisor: 30,
         overtimeMonthHours: 200, transportWorkdays: 22, transportDiscountRate: 0.06, irrfTopRate: 0.2,

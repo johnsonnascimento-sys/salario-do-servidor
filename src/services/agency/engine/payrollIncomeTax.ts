@@ -1,9 +1,8 @@
 import { isDateWithinValidity } from '../../config/validity';
 import type { IrTableMetadata } from '../../../types/irEa';
 import type { IncomeTaxCalculationMemory, IncomeTaxDeductionBreakdown } from '../../../types/incomeTax';
-import { calculateIrrf, calculateIrrfProgressive, calculateIrrfReduction, calculateUnroundedIrrf, roundIncomeTaxBase } from '../../../core/calculations/taxUtils';
+import { calculateIrrfProgressive, calculateIrrfReduction, calculateUnroundedIrrf, roundIncomeTaxBase } from '../../../core/calculations/taxUtils';
 import type { IAgencyCalculationParams } from './types';
-import { getPayrollRules } from './modules/configRules';
 
 export interface CareerIncomeTaxOptions {
     preserveUnroundedWhenTopBracketWithoutReduction?: boolean;
@@ -94,8 +93,8 @@ export function isIrTableValidForCompetence(
 
 /**
  * Calculates IRRF for career civil servants using the configured progressive table
- * and the 2026 tax reduction (Law 15.270/2025), falling back to the legacy top-rate
- * calculation when synthetic configs omit progressive brackets.
+ * and the 2026 tax reduction (Law 15.270/2025). A table without brackets is
+ * reported as pending: the top rate is never presumed.
  */
 export function calculateCareerIncomeTax(
     params: IAgencyCalculationParams,
@@ -108,7 +107,6 @@ export function calculateCareerIncomeTax(
         throw new Error('agencyConfig is required for career income tax calculations.');
     }
 
-    const payrollRules = getPayrollRules(config);
     const safeGross = Math.max(0, Number.isFinite(gross) ? gross : 0);
     const safeDeductions = Math.max(0, Number.isFinite(legalDeductions) ? legalDeductions : 0);
     const base = options?.baseOverride !== undefined && Number.isFinite(options.baseOverride)
@@ -117,18 +115,8 @@ export function calculateCareerIncomeTax(
     const brackets = config.historico_ir_brackets?.[params.tabelaIR];
 
     if (!Array.isArray(brackets) || brackets.length === 0) {
-        const deductionVal = config.historico_ir?.[params.tabelaIR] || 0;
-        const amount = calculateIrrf(base, payrollRules.irrfTopRate, deductionVal);
-        return {
-            amount,
-            base,
-            beforeReduction: amount,
-            reduction: 0,
-            appliedProgressive: false,
-            rate: payrollRules.irrfTopRate,
-            bracketDeduction: deductionVal,
-            reductionApplicable: false,
-        };
+        if (base > 0) throw new Error('Imposto de renda pendente: a tabela escolhida não tem faixas cadastradas.');
+        return { amount: 0, base, beforeReduction: 0, reduction: 0, appliedProgressive: false, rate: 0, bracketDeduction: 0, reductionApplicable: false };
     }
 
     const sorted = [...brackets].sort((a, b) => a.min - b.min);

@@ -32,6 +32,22 @@ VALUES (
     "graduacao": 0.0,
     "treinamento_coef": 0.01,
     "treinamento_max": 0.03,
+    "percent_options": {
+      "source": "Lei nº 11.416/2006, arts. 14 e 15",
+      "titles": [
+        {"value": 0, "label": "Nenhum"},
+        {"value": 0.05, "label": "Graduação (5%)"},
+        {"value": 0.075, "label": "Especialização (7,5%)"},
+        {"value": 0.1, "label": "Mestrado (10%)"},
+        {"value": 0.125, "label": "Doutorado (12,5%)"}
+      ],
+      "training": [
+        {"value": 0, "label": "Nenhum"},
+        {"value": 0.01, "label": "120h (1%)"},
+        {"value": 0.02, "label": "240h (2%)"},
+        {"value": 0.03, "label": "360h (3%)"}
+      ]
+    },
     "vr_multiples": {
       "source": "Lei nº 15.292/2025",
       "titles": [

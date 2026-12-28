@@ -286,7 +286,10 @@ test('the payslip posts RRA withheld on night work and counts overlapping monthl
             rra: { deductDependents: false, deductComplementaryPension: false, reductionApplicable: false },
         },
     };
-    config.historico_ir_brackets = { synthetic: [{ min: 0, max: Infinity, rate: .275, deduction: 908.73 }] };
+    config.historico_ir_brackets = {
+        synthetic: [{ min: 0, max: Infinity, rate: .275, deduction: 908.73 }],
+        '2025_maio': [{ min: 0, max: Infinity, rate: .275, deduction: 908.73 }],
+    };
     const engine = new AgencyCalculationEngine();
     const calculate = async (input: CalculatorState, activeConfig = config) => {
         const result = await engine.calculateTotal(mapStateToAgencyParams(input, 'jmu', activeConfig));

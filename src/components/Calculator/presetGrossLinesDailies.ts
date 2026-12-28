@@ -13,7 +13,7 @@ export const buildDailiesGrossLines = (
   state: CalculatorState,
   courtConfig: CourtConfig
 ): PresetGrossLine[] => {
-  const transportWorkdays = Number(courtConfig?.payrollRules?.transportWorkdays || 22);
+  const transportWorkdays = Number(courtConfig?.payrollRules?.transportWorkdays || 0);
   const discountRules = resolveDailiesDiscountRules(courtConfig?.dailies, transportWorkdays);
   const manualHolidays = Array.isArray(state.diariasFeriados) ? state.diariasFeriados : null;
   const effectiveHolidays = manualHolidays !== null
@@ -52,7 +52,7 @@ export const buildDailiesGrossLines = (
   const veiculoProprioValor = roundCurrency(state.diariasVeiculoProprioValor || 0);
   const diariasSemEmbarque = roundCurrency(Math.max(0, (state.diariasBruto || 0) - adicionalEmbarque - veiculoProprioValor));
   const meiaDiariaRetorno = periodSummary?.halfDailyApplied ? roundCurrency(dailyRate * 0.5) : 0;
-  const meioDescAuxAlimRetorno = periodSummary?.halfDiscountApplied && state.diariasDescontarAlimentacao
+  const meioDescAuxAlimRetorno = periodSummary?.halfDiscountApplied && state.diariasDescontarAlimentacao && discountRules.foodDivisor > 0
     ? roundCurrency(((state.auxAlimentacaoValor ?? state.auxAlimentacao) / discountRules.foodDivisor) * 0.5)
     : 0;
   const meioDescAuxTranspRetorno = state.diariasDescTranspRetorno || 0;

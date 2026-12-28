@@ -10,7 +10,8 @@
   },
   "engine": {
     "files": [
-      "src/services/agency/engine/remunerationModel.ts"
+      "src/services/agency/engine/remunerationModel.ts",
+      "src/services/agency/engine/modules/requiredParameters.ts"
     ],
     "entry": "src/services/agency/engine/modules/baseCalculations.ts"
   },
@@ -37,6 +38,7 @@
   "tests": [
     "tests/remunerationModels.test.ts",
     "tests/remunerationPresentation.test.tsx",
-    "tests/remunerationAdmin.test.ts"
+    "tests/remunerationAdmin.test.ts",
+    "tests/requiredParameters.test.ts"
   ]
 }

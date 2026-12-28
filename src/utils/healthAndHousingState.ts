@@ -112,7 +112,6 @@ export const DEFAULT_HOUSING_ALLOWANCE_INPUT: HousingAllowanceInput = {
   cargoReferencia: '',
   despesaComprovada: 0,
   diasPresenciais: 0,
-  diasUteisMes: 22,
   semImovelOuAcumulacao: true,
 };
 
@@ -199,7 +198,7 @@ export function hydrateHousingAllowanceInput(raw: unknown): HousingAllowanceInpu
     cargoReferencia: typeof obj.cargoReferencia === 'string' ? obj.cargoReferencia.trim().toLowerCase() : '',
     despesaComprovada: Number.isFinite(despesa) && despesa >= 0 ? despesa : 0,
     diasPresenciais: Number.isInteger(diasPresenciais) && diasPresenciais >= 0 ? diasPresenciais : 0,
-    diasUteisMes: Number.isInteger(diasUteisMes) && diasUteisMes >= 1 ? diasUteisMes : 22,
+    diasUteisMes: Number.isInteger(diasUteisMes) && diasUteisMes >= 1 ? diasUteisMes : undefined,
     semImovelOuAcumulacao: obj.semImovelOuAcumulacao !== false,
   };
 }

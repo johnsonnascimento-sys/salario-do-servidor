@@ -38,7 +38,7 @@ const court = (slug: string, salary: number): CourtConfig => ({
         monthDayDivisor: 30, overtimeMonthHours: 200, overtimeMultipliers: { he50: 1.5, he100: 2 }, transportWorkdays: 22,
         transportDiscountRate: 0.06, irrfTopRate: 0.2 },
     historico_pss: { synthetic: { teto_rgps: 8000, faixas: [{ min: 0, max: 100000, rate: 0.1 }] } },
-    historico_ir: { synthetic: 100 }, historico_ir_brackets: {}, values: { deducao_dep: 100 },
+    historico_ir: { synthetic: 100 }, historico_ir_brackets: { synthetic: [{ min: 0, max: Infinity, rate: 0.2, deduction: 100 }] }, values: { deducao_dep: 100 },
     constitutionalCeilingReference: {
         versions: [{ valid_from: '2025-02-01', valid_to: null, amount: limit, source: officialCeiling }],
     },

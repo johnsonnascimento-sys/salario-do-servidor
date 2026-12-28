@@ -197,7 +197,7 @@ export async function calculateOvertime(params: IAgencyCalculationParams, base?:
             const nightRate = nightOvertimeEnabled && Number.isFinite(config.nightShift?.rate) ? Math.max(0, config.nightShift!.rate) : 0;
             const nightReducedMinutes = nightOvertimeEnabled && Number.isFinite(config.nightShift?.reducedHourMinutes) && config.nightShift!.reducedHourMinutes > 0
                 ? config.nightShift!.reducedHourMinutes
-                : 52.5;
+                : 0;
             const noturnoBloqueadoPorFuncao = nightOvertimeEnabled
                 ? (
                     isNightShiftBlockedByCommission(params, config, commission.funcaoValor) ||

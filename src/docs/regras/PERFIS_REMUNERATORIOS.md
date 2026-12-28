@@ -9,3 +9,5 @@ As regras comuns estão em [PROJECT_RULES.md](../../../PROJECT_RULES.md). O moto
 Os holerites salvos guardam a entrada de pontos, o perfil resolvido e as linhas exibidas. Ao reabrir no simulador, os pontos informados são preservados e uma nova apuração usa a configuração aplicável. Holerites antigos continuam exibindo as linhas gravadas.
 
 Em **Regras por Poder**, o painel permite cadastrar as chaves declarativas ausentes e versionar as existentes. Em **Órgãos**, o editor permite declarar substituições locais; a omissão preserva a herança. A gravação passa pela validação administrativa e pela confirmação de impacto. Consulte [Teto remuneratório](TETO_REMUNERATORIO.md) para as regras de subteto.
+
+**Parâmetros obrigatórios:** antes de calcular a folha federal, `requiredParameters.ts` confere os parâmetros que ela usa. Se faltar algum no cadastro, o cálculo fica pendente e o aviso diz qual é. O código não presume valores.

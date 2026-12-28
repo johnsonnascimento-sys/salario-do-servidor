@@ -90,7 +90,6 @@ export function calculateSecondaryGratification(
   baseVencimento: number,
   config?: CourtConfig,
   options?: {
-    fallbackGajRate?: number;
     applyCorrections?: (value: number) => number;
   },
 ): SecondaryGratificationCalculation {
@@ -134,7 +133,6 @@ export function calculateSecondaryGratification(
   const rate =
     model.activityGratificationRate ??
     config?.payrollRules?.gajRate ??
-    options?.fallbackGajRate ??
     0;
   const rawAmount = baseVencimento * rate;
   return {

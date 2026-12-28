@@ -6,7 +6,11 @@ import { SimplePresetFields } from '../src/components/Calculator/SimplePresetFie
 import { usePayrollFormNormalization } from '../src/components/Calculator/hooks/usePayrollFormNormalization';
 import { INITIAL_STATE, type CalculatorState, type CourtConfig } from '../src/types';
 
-const config = { powerName: 'MPU' } as CourtConfig;
+const config = { powerName: 'MPU', aqRules: { percentOptions: {
+    titles: [{ value: 0, label: 'Nenhum' }, { value: 0.05, label: 'Graduação (5%)' }, { value: 0.075, label: 'Especialização (7,5%)' },
+      { value: 0.1, label: 'Mestrado (10%)' }, { value: 0.125, label: 'Doutorado (12,5%)' }],
+    training: [{ value: 0, label: 'Nenhum' }, { value: 0.025, label: '120h (2,5%)' }, { value: 0.05, label: '240h (5%)' }],
+  } } } as unknown as CourtConfig;
 const salaryTable = { tecnico: { A1: 4073.63 }, analista: { A1: 6683.70 } };
 const options = Object.keys(salaryTable);
 const padroes = ['A1'];

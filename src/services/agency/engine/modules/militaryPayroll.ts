@@ -31,6 +31,7 @@ import { collectMilitaryPendingWarnings, MUNICIPAL_TAX_LABEL } from './militaryP
 import { calculateDesignationVacation } from './militaryReserveDesignation';
 import { closeRubricCents } from './militaryRounding';
 import { requireRule, resolveMilitaryReferences } from './militaryRules';
+import { assertDependentDeduction } from './requiredParameters';
 import { incomeTaxTableUse, tableUse } from './payrollTables';
 import { calculateMilitaryStandaloneBenefits } from './militaryStandaloneBenefits';
 import { calculateMilitaryThirteenth } from './militaryThirteenth';
@@ -150,6 +151,7 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
         ? closeRubricCents(rules, 'cbpm', mulDecimal(divDecimal(medicalBaseCents, 100), medicalRule.rate))
         : 0;
     const dependentsCount = Math.max(0, Math.floor(params.dependents || 0));
+    assertDependentDeduction(dependentsCount, config);
     const dependentsCents = roundHalfUpToCents(mulDecimal(dependentsCount, config.values?.deducao_dep || 0));
     const dependents = centsToCurrency(dependentsCents);
 

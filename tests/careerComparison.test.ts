@@ -167,7 +167,11 @@ const mestre = await calculateComparison('exemplo', vrConfig, vrOptions.selectio
 assertCloses(mestre, 'mestrado em valor de referência');
 assert.deepEqual([mestre.aqTitulo, mestre.aqTreino, mestre.bruto], [2275, 130, analista.bruto + 2405]);
 
-const mpuConfig = { ...config, capabilities: { aq: { mode: 'percentage' as const, normativeProfile: 'mpu' as const } } };
+const mpuConfig = { ...config, aqRules: { percentOptions: {
+    titles: [{ value: 0, label: 'Nenhum' }, { value: 0.05, label: 'Graduação (5%)' }, { value: 0.075, label: 'Especialização (7,5%)' },
+      { value: 0.1, label: 'Mestrado (10%)' }, { value: 0.125, label: 'Doutorado (12,5%)' }],
+    training: [{ value: 0, label: 'Nenhum' }, { value: 0.025, label: '120h (2,5%)' }, { value: 0.05, label: '240h (5%)' }],
+  } }, capabilities: { aq: { mode: 'percentage' as const, normativeProfile: 'mpu' as const } } };
 const mpuSelection = resolveComparisonSelection(mpuConfig, { cargo: 'analista', aqTitle: 0.1, aqTraining: 0.05 }, today);
 const mpuFigures = await calculateComparison('exemplo', mpuConfig, mpuSelection.selection, premises, today);
 assertCloses(mpuFigures, 'mestrado em percentual');

@@ -79,7 +79,7 @@ export async function calculateNightShift(params: IAgencyCalculationParams, base
     const rate = Number.isFinite(nightConfig.rate) ? Math.max(0, nightConfig.rate) : 0;
     const reducedHourMinutes = Number.isFinite(nightConfig.reducedHourMinutes) && nightConfig.reducedHourMinutes > 0
         ? nightConfig.reducedHourMinutes
-        : 52.5;
+        : 0;
 
     const { salario, funcoes, valorVR } = await getDataForPeriod(params.periodo, config);
     const commission = resolveCommissionPay(params, { funcoes });

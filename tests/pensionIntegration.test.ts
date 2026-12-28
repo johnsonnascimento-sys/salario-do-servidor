@@ -12,7 +12,7 @@ import { buildPresetGrossLines } from '../src/components/Calculator/presetGrossL
 const config: CourtConfig = {
  bases: { salario: { teste: { A1: 6000 } }, funcoes: { fc1: 1000 } },
  historico_pss: { teste: { teto_rgps: 5000, faixas: [{ min: 0, max: 100000, rate: 0.1 }] } },
- historico_ir: { teste: 100 }, historico_ir_brackets: {}, values: {},
+ historico_ir: { teste: 100 }, historico_ir_brackets: { teste: [{ min: 0, max: Infinity, rate: 0.2, deduction: 100 }] }, values: {},
  payrollRules: { gajRate: 0.5, specificGratificationRate: 0.1, vrRateOnCj1: 0.1, monthDayDivisor: 30,
  overtimeMonthHours: 200, transportWorkdays: 22, transportDiscountRate: 0.06, irrfTopRate: 0.2 },
  careerCatalog: { noFunctionCode: '0', noFunctionLabel: 'Sem função', cargoLabels: {} },

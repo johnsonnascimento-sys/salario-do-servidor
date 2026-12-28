@@ -19,3 +19,5 @@ Regras funcionais canônicas do módulo. Leia também [PROJECT_RULES.md](../../.
 7. **Incidências tributárias e previdenciárias:** o Adicional Noturno integra a base do Imposto de Renda (com opções de IR mensal, IR-EA/RRA ou exclusão de IR) e **não** incide PSS.
 
 A personalização da base oferece a [seleção individual de GAACTA e das duas licenças compensatórias para simulação](GAACTA_E_LICENCA_COMPENSATORIA.md#uso-em-bases-personalizadas-de-créditos-eventuais).
+
+**Sem o cadastro:** se faltarem `rate`, `reduced_hour_minutes` (quando houver horas a converter) ou o divisor mensal, o motor avisa que a verba está pendente. O código não presume 25%, 52m30s nem 200h.

@@ -9,3 +9,5 @@ Regras funcionais canônicas do módulo. Leia também [PROJECT_RULES.md](../../.
 3. A fração por conjunto vem de `power_config.aq_rules.treinamento_coef`. Sem ela, o percentual é aplicado de uma vez: é o caso do MPU, até haver holerite que mostre como a folha arredonda.
 4. `calculateTrainingAq` é a única fonte dessa conta para a folha mensal e para as bases que incluem o AQ.
 5. Desde 2026, o AQ do Judiciário é um múltiplo do valor de referência, sem esta regra. As opções e os múltiplos vêm de `power_config.aq_rules.vr_multiples` (Lei nº 15.292/2025). Sem o cadastro, o card avisa e não oferece opções.
+
+**Opções em percentual:** no Judiciário, vêm de `power_config.aq_rules.percent_options`. No MPU, de `org_capabilities.aq`. Sem elas, a tela avisa que as opções não estão cadastradas. Sem a base do VR, o motor avisa que o adicional está pendente.

@@ -13,7 +13,7 @@ interface Props {
   components: HealthPlanNetBaseComponents;
   initialComposition?: HealthPlanNetBaseComposition;
   initialManualNetBase?: number;
-  capRate: number;
+  capRate?: number;
   calculationReady: boolean;
   planName?: string;
   normativeProfile?: string;
@@ -75,7 +75,7 @@ export const HealthPlanNetBaseCustomizer: React.FC<Props> = ({
     typeof manualNetBase === 'number' && Number.isFinite(manualNetBase) && manualNetBase >= 0
       ? manualNetBase
       : preview.net;
-  const previewCap = Math.round((effectiveNet * capRate + Number.EPSILON) * 100) / 100;
+  const previewCap = capRate === undefined ? undefined : Math.round((effectiveNet * capRate + Number.EPSILON) * 100) / 100;
 
   const setFlag = (key: FlagKey, value: boolean) => {
     setComposition((current) => ({ ...current, [key]: value }));
@@ -275,9 +275,9 @@ export const HealthPlanNetBaseCustomizer: React.FC<Props> = ({
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <dt className="text-neutral-600 dark:text-neutral-300">
-            Teto mensal da coparticipação ({(capRate * 100).toLocaleString('pt-BR')}%)
+            Teto mensal da coparticipação {capRate === undefined ? '' : ` (${(capRate * 100).toLocaleString('pt-BR')}%)`}
           </dt>
-          <dd className="font-mono font-semibold">{formatCurrency(previewCap)}</dd>
+          <dd className="font-mono font-semibold">{previewCap === undefined ? 'não cadastrado' : formatCurrency(previewCap)}</dd>
         </div>
       </dl>
 

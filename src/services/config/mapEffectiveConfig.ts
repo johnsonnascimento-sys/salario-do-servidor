@@ -227,7 +227,7 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
         nightShift: effective.adicional_noturno ? {
             enabled: effective.adicional_noturno.enabled === true,
             rate: Number(effective.adicional_noturno.rate ?? 0),
-            reducedHourMinutes: Number(effective.adicional_noturno.reduced_hour_minutes ?? 52.5),
+            reducedHourMinutes: Number(effective.adicional_noturno.reduced_hour_minutes ?? 0),
             blockForCommissioned: effective.adicional_noturno.block_for_commissioned !== false,
             applyToOvertime: effective.adicional_noturno.apply_to_overtime === true,
             normReference: effective.adicional_noturno.norm_reference,
@@ -408,6 +408,7 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
                 newSystem: effective.aq_rules.new_system,
                 trainingSetRate: effective.aq_rules.treinamento_coef,
                 vrMultiples: effective.aq_rules.vr_multiples,
+                percentOptions: effective.aq_rules.percent_options,
             }
             : undefined,
         previdenciaComplementar: effective.previdencia_complementar ? {

@@ -29,7 +29,7 @@ const mockConfig: CourtConfig = {
     },
     historico_ir: {
         teste: 0
-    },
+    }, historico_ir_brackets: { teste: [{ min: 0, max: Infinity, rate: 0.1, deduction: 0 }] },
     payrollRules: {
         gajRate: 0.5, // 6000 + 3000 = 9000 total vencimento
         specificGratificationRate: 0.35, // Lei 11.416/06: 35%

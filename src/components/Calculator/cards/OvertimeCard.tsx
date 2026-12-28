@@ -4,6 +4,7 @@ import { AlertTriangle, SlidersHorizontal } from 'lucide-react';
 import { IR_OPTIONS, IR_SUMMARY, TaxAdjustmentPanel, TaxChoices } from '../TaxAdjustmentPanel';
 import { CourtConfig, OvertimeEntry } from '../../../types';
 import type { OvertimeFunctionDetail } from '../../../types/irEa';
+import { formatNightShiftRule } from '../../../utils/nightShiftLabels';
 import { resolveOrgCapabilities } from '../../../services/config/orgCapabilities';
 import { OvertimeSubstitutionSection } from '../OvertimeSubstitutionSection';
 import { OvertimeCustomizePanel } from '../OvertimeCustomizePanel';
@@ -124,6 +125,7 @@ export const OvertimeCard: React.FC<OvertimeCardProps> = ({
       entry={entry}
       usarSubstituicaoFuncao={usarSubstituicaoFuncao}
       isNightBlocked={isNightBlocked}
+      nightRule={formatNightShiftRule(courtConfig?.nightShift)}
       commissionBlockTitle={nightShiftHelp.commissionBlockTitle}
       horas50NoturnasComputadas={horas50NoturnasComputadas}
       horas100NoturnasComputadas={horas100NoturnasComputadas}
@@ -151,7 +153,7 @@ export const OvertimeCard: React.FC<OvertimeCardProps> = ({
   const tetoHoras = entry.emRecesso && overtimeCaps.recessMonthlyHourCap
     ? overtimeCaps.recessMonthlyHourCap
     : overtimeCaps.monthlyHourCap;
-  const isExcedido = totalHoras > tetoHoras;
+  const isExcedido = tetoHoras !== undefined && totalHoras > tetoHoras;
   const capNotice = entry.emRecesso && overtimeCaps.capNoticeRecess
     ? overtimeCaps.capNoticeRecess
     : overtimeCaps.capNoticeRegular;
@@ -182,8 +184,8 @@ export const OvertimeCard: React.FC<OvertimeCardProps> = ({
     if (matched) {
       updateEntry(entry.id, { jornadaPersonalizada: false, jornadaSemanal: matched.hours, divisor: matched.divisor });
     } else if (val === 'custom') {
-      const j = entry.jornadaSemanal || defaultJornada;
-      const d = entry.divisor || Math.round((j / 6) * 30 * 100) / 100;
+      const j = entry.jornadaSemanal || defaultJornada || undefined;
+      const d = entry.divisor || (j ? Math.round((j / 6) * 30 * 100) / 100 : undefined);
       updateEntry(entry.id, { jornadaPersonalizada: true, jornadaSemanal: j, divisor: d });
     }
   };

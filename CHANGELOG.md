@@ -1,3 +1,12 @@
+## Sem valores de reserva no código federal — 28/12/2026
+
+- **Aviso em vez de número presumido:** se faltar um parâmetro usado na folha, a calculadora diz qual é, em vez de usar um valor fixo ou zero. Vale para vencimento, função, GAJ, AQ em valor de referência, GAE/GAS, divisor da hora, adicional noturno, diárias, alimentação proporcional, transporte, moradia, faixas do IR e dedução por dependente (esta, também na PM-SP).
+- **Banco:** a migration `20261230130000_pju_reserve_values.sql` cadastra as opções de AQ em percentual do PJU (Lei nº 11.416/2006, arts. 14 e 15, competências até 12/2025) em `power_config.aq_rules.percent_options` e as jornadas da hora extra em `org_config` do `pju-geral`. Aplicar antes da publicação do código.
+- **Auxílio-moradia (MPU):** os dias úteis iniciais passam a vir do cadastro, hoje 22.
+- **Telas e arquivos:** percentuais, limites e divisores exibidos vêm do cadastro. Sem ele, aparece “não cadastrado” ou “não informado”.
+- **Não muda:** nenhum valor com o cadastro atual, em nenhuma competência, nem holerites salvos.
+- **Testes:** `tests/requiredParameters.test.ts`, `tests/fixedRulesMigration.test.ts`. Na referência da PM-SP, só o caso sem tabela de IR mudou: de imposto zero para aviso.
+
 ## AQ, assessoramento e hora extra lidos do banco — 28/12/2026
 
 - **AQ em valor de referência (PJU):** as opções e os múltiplos saem do código e passam a `power_config.aq_rules.vr_multiples` (Lei nº 15.292/2025, competências desde 01/2026).

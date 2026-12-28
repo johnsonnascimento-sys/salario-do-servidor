@@ -2,6 +2,7 @@ import React from 'react';
 import { CalculatorState, CourtConfig } from '../../types';
 import { isAqTitleAllowedForCareer, resolveOrgCapabilities } from '../../services/config/orgCapabilities';
 import { transportAttendanceMaxDays } from '../../services/config/benefitReference';
+import { formatSpecificGratificationRate } from '../../utils/gratificationSelection';
 import { toReferenceMonthIndex } from '../../utils/referenceDateUtils';
 import { PredefinedRubricId, toPositiveNumber } from './dynamicPayrollForm.helpers';
 
@@ -26,7 +27,7 @@ export const SimplePresetFields: React.FC<SimplePresetFieldsProps> = ({
     if (presetId === 'aq') {
         const aqCap = resolveOrgCapabilities(courtConfig).aq;
         const allowedTitle = (value: number) => isAqTitleAllowedForCareer(aqCap.normativeProfile, state.cargo, value);
-        if (isNovoAQ && (!aqCap.vrTitleOptions.length || !aqCap.vrTrainingOptions.length)) {
+        if (isNovoAQ ? !aqCap.vrTitleOptions.length || !aqCap.vrTrainingOptions.length : !aqCap.titleOptions.length || !aqCap.trainingOptions.length) {
             return <p role="alert" className="text-body text-neutral-600 dark:text-neutral-300">As opções do adicional de qualificação não estão cadastradas para este órgão. O adicional não pode ser alterado aqui.</p>;
         }
         const groups = isNovoAQ ? [
@@ -58,8 +59,8 @@ export const SimplePresetFields: React.FC<SimplePresetFieldsProps> = ({
                         <label htmlFor={`${fieldId}-field-5`} className={styles.label}>Tipo</label>
                         <select id={`${fieldId}-field-5`} className={styles.input} value={state.gratEspecificaTipo} onChange={e => update('gratEspecificaTipo', e.target.value)}>
                             <option value="0">Nenhuma</option>
-                            <option value="gae">GAE (35%)</option>
-                            <option value="gas">GAS (35%)</option>
+                            <option value="gae">GAE ({formatSpecificGratificationRate('gae', courtConfig)})</option>
+                            <option value="gas">GAS ({formatSpecificGratificationRate('gas', courtConfig)})</option>
                         </select>
                     </div>
                     <label className={`${styles.checkboxLabel} md:mt-8`}>

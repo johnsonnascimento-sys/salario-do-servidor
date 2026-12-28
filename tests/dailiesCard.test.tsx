@@ -17,7 +17,7 @@ import { hydrateCalculatorState, stripCalculatedFieldsFromCalculatorState } from
 // Synthetic configuration; exercises the real module without live data or official amounts.
 const config: CourtConfig = { orgSlug: 'jmu', bases: { salario: { analista: { A1: 6000 } }, funcoes: {} },
     values: {}, historico_pss: { teste: { teto_rgps: 5000, faixas: [{ min: 0, max: 100000, rate: 0.1 }] } },
-    historico_ir: { teste: 0 },
+    historico_ir: { teste: 0 }, historico_ir_brackets: { teste: [{ min: 0, max: Infinity, rate: .1, deduction: 0 }] },
     payrollRules: { gajRate: .5, specificGratificationRate: 0, vrRateOnCj1: 0, monthDayDivisor: 30, overtimeMonthHours: 200, overtimeMultipliers: { he50: 1.5, he100: 2 }, transportWorkdays: 20, transportDiscountRate: .06, irrfTopRate: .1 },
     dailies: { normProfile: 'stm', rates: { analista: 100, tecnico: 80, cj: 120, juiz: 180 }, embarkationAdditional: { completo: 80, metade: 40 },
         embarkationLabel: 'Adicional de teste', externalGloss: { hospedagem: .2, alimentacao: .1, transporte: .1 },

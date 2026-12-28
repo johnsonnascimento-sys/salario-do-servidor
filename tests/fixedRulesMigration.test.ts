@@ -20,7 +20,7 @@ test('regras fixas: nova versão preserva o cadastro, é idempotente e aceita in
             ('PJU', 'payroll_rules', '{"gaj_rate": 1.4}', '2026-11-18'),
             ('MPU', 'payroll_rules', '{"overtime_multipliers": {"he50": 1.7, "he100": 2.1}}', '2025-02-01'),
             ('PJU', 'dailies_rules', '{"enabled": true, "derived_from_minister": {"minister_per_diem": 1466.95}}', '2026-12-23');`);
-        await db.exec(read('supabase/seeds/002_update_pju_aq_rules.sql').replace(/"vr_multiples": \{[\s\S]*?\n    \}\n/, '"x": 1\n'));
+        await db.exec(read('supabase/seeds/002_update_pju_aq_rules.sql').replace(/"percent_options": \{[\s\S]*?\n    \},\n/, '').replace(/"vr_multiples": \{[\s\S]*?\n    \}\n/, '"x": 1\n'));
         await db.exec(migration);
         const rows = await all();
         const active = Object.fromEntries(rows.filter(row => !row.valid_to).map(row => [row.key, row]));
@@ -44,6 +44,46 @@ test('regras fixas: nova versão preserva o cadastro, é idempotente e aceita in
         await db.exec(read('supabase/seeds/002_update_pju_aq_rules.sql'));
         const seeded = (await all()).find(row => !row.valid_to);
         assert.deepEqual(seeded.value.vr_multiples, active['PJU.aq_rules'].value.vr_multiples);
+    } finally {
+        await db.close();
+    }
+});
+
+test('valores de reserva: AQ em percentual e jornadas entram uma vez, sem trocar o que já existe', async () => {
+    const reserve = read('supabase/migrations/20261230130000_pju_reserve_values.sql');
+    const db = new PGlite();
+    try {
+        await db.exec(`CREATE TABLE public.power_config (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), power_name text, config_key text,
+            config_value jsonb, valid_from date, valid_to date, UNIQUE (power_name, config_key, valid_from));
+            CREATE TABLE public.org_config (org_slug text PRIMARY KEY, configuration jsonb);`);
+        await db.exec(reserve);
+        await db.exec(`INSERT INTO power_config (power_name, config_key, config_value, valid_from) VALUES
+                ('PJU', 'aq_rules', '{"treinamento_coef": 0.01}', '2026-12-28');
+            INSERT INTO org_config VALUES
+                ('pju-geral', '{"org_capabilities": {"overtime": {"defaultDivisor": 200}}}'),
+                ('jmu', '{"org_capabilities": {"overtime": {"defaultDivisor": 175}}}');`);
+        await db.exec(reserve);
+        const all = async () => [
+            (await db.query<any>('SELECT config_value AS value, valid_from::text AS f, valid_to::text AS t FROM power_config ORDER BY valid_from')).rows,
+            (await db.query<any>('SELECT org_slug, configuration AS c FROM org_config ORDER BY 1')).rows,
+        ];
+        const [power, orgs] = await all();
+        assert.deepEqual(power.map((row: any) => [row.f, row.t]), [['2026-12-28', '2026-12-28'], ['2026-12-29', null]]);
+        assert.equal(power[1].value.treinamento_coef, 0.01);
+        const { titles, training } = power[1].value.percent_options;
+        assert.deepEqual(titles.map((item: any) => item.value), [0, 0.05, 0.075, 0.1, 0.125]);
+        assert.deepEqual(training.map((item: any) => item.value), [0, 0.01, 0.02, 0.03]);
+        assert.deepEqual(orgs[0].c.org_capabilities.overtime, { defaultDivisor: 175 }, 'só o pju-geral muda');
+        const overtime = orgs[1].c.org_capabilities.overtime;
+        assert.equal(overtime.defaultDivisor, 200);
+        assert.deepEqual(overtime.weeklyHoursPresets.map((item: any) => [item.hours, item.divisor]), [[40, 200], [35, 175], [30, 150], [20, 100]]);
+        await db.exec(reserve);
+        assert.deepEqual(await all(), [power, orgs]);
+
+        await db.exec('DELETE FROM power_config');
+        await db.exec(read('supabase/seeds/002_update_pju_aq_rules.sql'));
+        const seeded = (await db.query<any>('SELECT config_value AS value FROM power_config WHERE valid_to IS NULL')).rows[0];
+        assert.deepEqual(seeded.value.percent_options, power[1].value.percent_options, 'semente e migration iguais');
     } finally {
         await db.close();
     }

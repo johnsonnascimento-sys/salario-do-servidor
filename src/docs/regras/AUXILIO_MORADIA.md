@@ -13,7 +13,7 @@ O módulo implementa o **Auxílio-Moradia** de forma 100% data-driven a partir d
 ## Entradas e comportamento na calculadora
 
 - Disponível na etapa **Créditos Eventuais** (categoria *Indenizações e viagens*) quando `housingAllowance.enabled === true`.
-- O usuário escolhe a modalidade (`Regime híbrido` ou `Regime presencial integral`), o cargo em comissão de referência (herdando o cargo de *Dados básicos* ou selecionando explicitamente `CC-4` a `CC-7` ou `CNE`), informa a despesa comprovada (aluguel ou nota fiscal de hospedagem), confirma a ausência de imóvel funcional/próprio e de acumulação com cônjuge/companheiro e, no regime híbrido, informa os **dias presenciais** e os **dias úteis no mês** (padrão `22`).
+- O usuário escolhe a modalidade (`Regime híbrido` ou `Regime presencial integral`), o cargo em comissão de referência (herdando o cargo de *Dados básicos* ou selecionando explicitamente `CC-4` a `CC-7` ou `CNE`), informa a despesa comprovada (aluguel ou nota fiscal de hospedagem), confirma a ausência de imóvel funcional/próprio e de acumulação com cônjuge/companheiro e, no regime híbrido, informa os **dias presenciais** e os **dias úteis no mês** (padrão em `housing_allowance_rules.versions[].defaultBusinessDays`, hoje `22`; sem esse cadastro nem valor informado, o cálculo fica pendente).
 - Cargos fora do rol elegível (`CC-1` a `CC-3`, `FC-1` a `FC-3` ou ausência de cargo em comissão) resultam em `valor = R$ 0,00` com aviso informativo explícito.
 
 ## Fórmula e incidências

@@ -26,7 +26,7 @@ export const getDailiesPresentation = (state: CalculatorState, config?: CourtCon
   const params = mapStateToAgencyParams(state, config?.orgSlug || '', config ?? undefined);
   const dailiesCap = resolveOrgCapabilities(config).dailies;
   const isMagistrate = /juiz|desembargador|magistrado/i.test(state.cargo || '');
-  const rules = resolveDailiesDiscountRules(config?.dailies, config?.payrollRules?.transportWorkdays || 22);
+  const rules = resolveDailiesDiscountRules(config?.dailies, config?.payrollRules?.transportWorkdays || 0);
   const period = state.diariasModoDesconto === 'periodo'
     ? summarizeDailiesPeriodMode(state.diariasDataInicio, state.diariasDataFim, {
         ...rules,

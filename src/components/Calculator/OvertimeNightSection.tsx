@@ -7,6 +7,7 @@ interface OvertimeNightSectionProps {
   entry: OvertimeEntry;
   usarSubstituicaoFuncao: boolean;
   isNightBlocked: boolean;
+  nightRule: { rate: string; hour: string };
   commissionBlockTitle: string;
   horas50NoturnasComputadas?: number;
   horas100NoturnasComputadas?: number;
@@ -19,6 +20,7 @@ export const OvertimeNightSection: React.FC<OvertimeNightSectionProps> = ({
   entry,
   usarSubstituicaoFuncao,
   isNightBlocked,
+  nightRule,
   commissionBlockTitle,
   horas50NoturnasComputadas,
   horas100NoturnasComputadas,
@@ -34,7 +36,7 @@ export const OvertimeNightSection: React.FC<OvertimeNightSectionProps> = ({
         className="rounded text-secondary focus:ring-secondary w-4 h-4"
       />
       <Moon className="h-3.5 w-3.5 text-secondary" aria-hidden="true" />
-      <span>Incluir horas extras noturnas (22h–5h · +25% sobre a HE · 52m30s)</span>
+      <span>Incluir horas extras noturnas (22h–5h · {nightRule.rate} sobre a HE · {nightRule.hour})</span>
     </label>
 
     {entry.incluirNoturno && (
@@ -100,7 +102,7 @@ export const OvertimeNightSection: React.FC<OvertimeNightSectionProps> = ({
             onChange={(e) => updateEntry(entry.id, { horasNoturnasJaConvertidas: e.target.checked })}
             className="rounded text-secondary focus:ring-secondary w-4 h-4"
           />
-          <span>Horas noturnas já convertidas (52m30s)</span>
+          <span>Horas noturnas já convertidas ({nightRule.hour})</span>
         </label>
       </div>
     )}

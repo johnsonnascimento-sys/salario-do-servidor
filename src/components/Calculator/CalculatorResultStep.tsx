@@ -233,7 +233,7 @@ export const CalculatorResultStep: React.FC<CalculatorResultStepProps> = ({
               : undefined
           }
           dependentes={Number(effectiveState.dependentes) || 0}
-          deducaoDependente={courtConfig?.values?.deducao_dep || 189.59}
+          deducaoDependente={courtConfig?.values?.deducao_dep}
         />
       </div>
     )}

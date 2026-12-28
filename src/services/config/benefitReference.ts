@@ -25,7 +25,7 @@ const parseTransition = (label: string) => {
 
 /** Uses the same tables and transition convention previously applied in the competence form. */
 export function resolveBenefitReference(config: CourtConfig, competence?: string): {
-    food: number; preschool: number; foodLabel?: string;
+    food: number; preschool: number; foodLabel?: string; missingWorkdays?: boolean;
 } {
     const fallback = { food: config.values?.food_allowance ?? 0, preschool: config.values?.pre_school ?? 0 };
     if (!competence || !/^\d{4}-(0[1-9]|1[0-2])$/.test(competence)) return fallback;
@@ -42,10 +42,12 @@ export function resolveBenefitReference(config: CourtConfig, competence?: string
     if (index <= 0) return { food, preschool };
     const previous = transitions[index - 1].value;
     const current = transitions[index];
-    const payrollDays = Math.max(1, Number(config.payrollRules?.transportWorkdays || 22));
+    const payrollDays = Number(config.payrollRules?.transportWorkdays) || 0;
     const oldDays = current.day + 1;
     const newDays = payrollDays - oldDays;
-    if (oldDays <= 0 || newDays <= 0 || Math.abs(previous - current.value) <= .009) return { food, preschool };
+    if (Math.abs(previous - current.value) <= .009) return { food, preschool };
+    if (!payrollDays) return { food, preschool, missingWorkdays: true };
+    if (oldDays <= 0 || newDays <= 0) return { food, preschool };
     const tag = resolveOrgCapabilities(config).benefits.proportionalFoodLabelTag;
     return { food: Math.round(((previous * oldDays + current.value * newDays) / payrollDays) * 100) / 100, preschool,
         foodLabel: `AUXILIO-ALIMENTACAO PROPORCIONAL ${tag} (${oldDays}/${payrollDays} ANTIGO + ${newDays}/${payrollDays} NOVO)` };
