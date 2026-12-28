@@ -1,3 +1,9 @@
+## TJSP: licença-prêmio e férias em dinheiro em Créditos Eventuais — 28/12/2026
+
+- **Tela:** o cartão **Licença-prêmio e férias em dinheiro** sai de **Gratificações e licenças** e passa para **Créditos Eventuais**, junto do 13º e do terço de férias. A busca, o link `#licenca-premio` e o aviso de pergunta em aberto levam à nova etapa.
+- **Não muda:** nenhum cálculo nem holerite salvo.
+- **Testes:** `npm run test:tjsp`.
+
 ## Catálogo na página inicial — 28/12/2026
 
 - **Página inicial (`/`):** mostra o catálogo com os simuladores disponíveis. A página "Plataforma em desenvolvimento" foi removida.
