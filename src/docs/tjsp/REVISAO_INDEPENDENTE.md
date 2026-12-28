@@ -9,7 +9,8 @@
 - **A conta segue as normas lidas.** Dos 177 cenários comparados, nenhum tem diferença sem explicação. Toda diferença que resta tem pendência com código.
 - **Nenhum holerite real foi conferido.** Até agora, nenhum foi enviado. Este é o principal critério que falta para o beta.
 - **As fichas foram conferidas na fonte oficial:** 54 atos e 102 vínculos, sendo 53 Implementados, 40 A conferir e 9 que Requerem atualização. Só dois atos não foram localizados: o Comunicado SGP 94/2024 e o Provimento CG 3/2026. A migration delas foi aplicada em produção em 27/12/2026, com autorização.
-- **O TJSP continua em `coming_soon`**, com o abate-teto desligado. A 11e não mudou nenhum cálculo.
+- **O TJSP estava em `coming_soon` nesta revisão**, com o abate-teto desligado. A 11e não mudou nenhum cálculo.
+- **Depois da revisão:** em 27/12/2026, o usuário autorizou o `beta` sem holerite real, com aviso mais forte (D-09, alternativa). O critério do holerite continua não atendido.
 
 ## 2. Como a revisão foi feita
 

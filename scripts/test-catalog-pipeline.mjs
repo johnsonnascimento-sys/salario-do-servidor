@@ -61,7 +61,8 @@ test('Lote real PJU, MPU, Legislativo, Executivo e Estadual em supabase/catalogs
   assert.equal(legCount, 3);
   assert.equal(execCount, 30);
   assert.equal(bySlug.get('pmesp')?.branch, 'estadual');
-  assert.equal(comingSoonCount, 103);
+  assert.equal(comingSoonCount, 102);
+  assert.equal(bySlug.get('tjsp')?.status, 'beta');
   assert.equal(bySlug.get('pmesp')?.status, 'beta');
   assert.equal(bySlug.has('pm-sp'), false);
   const { redirects } = JSON.parse(fs.readFileSync('vercel.json', 'utf8'));

@@ -35,6 +35,7 @@ test('sem respostas a tela diz o que falta e onde responder, sem erro e sem líq
     await mount(async ({ content, navigation, button, goTo, sidebar, tree }) => {
         assert.equal(navigation().props.sections.length, 12);
         assert.match(textOf(content()), /Para calcular, responda/);
+        assert.match(textOf(content()), /deseja simular\.Versão beta: cálculo ainda não conferido com holerite real.*Para calcular, responda/);
         assert.equal(content().findAllByProps({ id: 'calculator-error' }).length, 0);
         assert.match(sidebar(), /Faltam 3 respostas/);
         assert.deepEqual(Object.keys(navigation().props.badges).map(Number), [STATE_CIVIL_STEP.competence, STATE_CIVIL_STEP.basic, STATE_CIVIL_STEP.pension]);
@@ -88,6 +89,7 @@ test('a pessoa preenche a folha básica e chega ao líquido do motor', async () 
 
         await goTo(STATE_CIVIL_STEP.result);
         const result = textOf(content());
+        assert.match(result, /da simulação\.Versão beta: cálculo ainda não conferido com holerite real.*só como estimativa.*5\.149,84/);
         for (const text of ['5.149,84', '849,85', '647,20', '135,65', 'Memória de cálculo e fontes', '001.001', '004.800', 'Bases do mês']) {
             assert.match(result, new RegExp(text.replace(/[.]/g, '\\.')));
         }

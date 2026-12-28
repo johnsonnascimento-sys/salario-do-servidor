@@ -6,7 +6,10 @@ Regras comuns em [PROJECT_RULES.md](../../../PROJECT_RULES.md). Fontes, decisõe
 
 A folha é usada quando a configuração efetiva tem `state_civil_payroll_rules` (camada `power_config`). Nenhuma regra depende do `org_slug`. As regras federais (GAJ, FC/CJ, PSS, Funpresp) e as militares (RETP, CBPM) não entram.
 
-O TJSP, primeiro órgão desta folha, está em `coming_soon`: o simulador não abre.
+O TJSP, primeiro órgão desta folha, está em `beta`, **sem conferência com holerite real** (decisão D-09 do plano, alternativa escolhida em 27/12/2026).
+
+- **Aviso obrigatório:** `STATE_CIVIL_BETA_NOTICE` (`stateCivilPayslip.ts`) aparece no topo da competência e do resultado, no PDF, no Excel e no comparador. A descrição do catálogo e o guia dizem o mesmo.
+- **Quando sai:** só depois de um holerite real conferido em centavos.
 
 ## O que o motor calcula hoje
 
@@ -325,7 +328,7 @@ Base: CE/SP, art. 115, XII e § 7º; [Resolução CNJ nº 14/2006](https://atos.
 
 1. O guia `remuneracao-servidor-tjsp` e a tabela `tjsp` não trazem valores nem alíquotas no texto (regra 7.1).
 2. A tabela por cargo usa `stateCivilPositionRows.ts`, que chama a conta das parcelas do motor, no grau ou nível inicial.
-3. Com o órgão em `coming_soon`, os exemplos calculados mostram só o aviso de simulador em desenvolvimento. A tabela aparece, porque lê a configuração do poder.
+3. Os exemplos calculados aparecem com o órgão em `beta` ou `active`. Em `coming_soon`, mostram só o aviso de simulador em desenvolvimento. A tabela aparece sempre, porque lê a configuração do poder.
 4. Os textos dizem que o abate-teto é só uma estimativa e não reduz o líquido. Ligar o corte exige revisar esses textos.
 
 ## Vigência

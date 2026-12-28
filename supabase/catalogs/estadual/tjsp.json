@@ -5,8 +5,8 @@
   "power_name": "JUDICIARIO_SP",
   "sphere": "estadual",
   "branch": "estadual",
-  "status": "coming_soon",
-  "description": "Servidores do Tribunal de Justiça do Estado de São Paulo. Simulador em preparação.",
+  "status": "beta",
+  "description": "Servidores do Tribunal de Justiça do Estado de São Paulo. Versão beta, ainda não conferida com holerite real.",
   "display_order": 1010,
   "configuration": {}
 }

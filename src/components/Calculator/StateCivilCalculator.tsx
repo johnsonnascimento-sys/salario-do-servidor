@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, AlertTriangle } from 'lucide-react';
 import {
     missingStateCivilAnswers,
     stateCivilCompetence,
@@ -8,7 +8,7 @@ import {
     type StateCivilChange,
 } from '../../services/agency/adapters/stateCivilStateToParams';
 import type { StateCivilInputs } from '../../types/stateCivilPayroll';
-import { stateCivilPendencyText } from '../../utils/stateCivilPayslip';
+import { STATE_CIVIL_BETA_NOTICE, stateCivilPendencyText } from '../../utils/stateCivilPayslip';
 import { CalculatorResultStep } from './CalculatorResultStep';
 import { calculatorTargetClass } from './hooks/useCalculatorTargetFocus';
 import { stateCivilWarningClass } from './StateCivilCard';
@@ -69,6 +69,16 @@ export const StateCivilCalculator: React.FC<StatePayrollCalculatorProps> = (prop
 
     const renderStep = ({ step, section, isResult, goTo }: StatePayrollStepView) => (
         <>
+            {(isResult || step === STATE_CIVIL_STEP.competence) && (
+                <section aria-labelledby="aviso-beta" className="rounded-xl border-2 border-warning-500 bg-warning-50 p-5 text-warning-800 dark:border-warning-500 dark:bg-warning-900/20 dark:text-warning-200">
+                    <h3 id="aviso-beta" className="flex items-start gap-2 text-body-lg font-bold">
+                        <AlertTriangle size={22} className="mt-0.5 shrink-0" aria-hidden="true" />
+                        {STATE_CIVIL_BETA_NOTICE.title}
+                    </h3>
+                    <p className="mt-2 text-body">{STATE_CIVIL_BETA_NOTICE.text}</p>
+                    <p className="mt-2 text-body-sm">Ficam fora da conta: {upcoming.join(', ')}.</p>
+                </section>
+            )}
             {calculationStatus === 'error' && missing.length === 0 && !isResult && (
                 <div id="calculator-error" role="alert" className="rounded-xl border border-error-300 bg-error-50 p-4 text-body text-error-700 dark:border-error-800 dark:bg-error-900/20 dark:text-error-300">
                     <p className="font-semibold">Não foi possível calcular esta simulação</p>
@@ -110,11 +120,6 @@ export const StateCivilCalculator: React.FC<StatePayrollCalculatorProps> = (prop
                     <StateCivilStepFields step={step} courtConfig={courtConfig} state={state} memory={memory}
                         update={update} updateMany={updateMany} onChange={change} />
                 </form>
-            )}
-            {(isResult || step === STATE_CIVIL_STEP.competence) && (
-                <p className={stateCivilWarningClass}>
-                    Versão em preparação, ainda não conferida com holerite. Ficam fora da conta: {upcoming.join(', ')}.
-                </p>
             )}
             {isResult && (
                 <>

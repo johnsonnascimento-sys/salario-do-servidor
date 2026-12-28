@@ -610,16 +610,17 @@ test('busca inicial encontra cargos no singular e plural, combinações cargo+ó
   }
 
   // Cargos específicos do PJU
-  for (const query of ['auxiliar judiciário', 'oficial de justiça', 'policial judicial']) {
-    assert.deepEqual(readySlugsFor(query), ['pju']);
-  }
+  assert.deepEqual(readySlugsFor('policial judicial'), ['pju']);
+  // O TJSP também tem o cargo de Auxiliar Judiciário
+  assert.deepEqual(readySlugsFor('auxiliar judiciário').sort(), ['pju', 'tjsp']);
 
-  // "Oficial de Justiça" mostra os dois cartões: o federal, disponível, e o do TJSP, em preparação
-  assert.deepEqual(allSlugsFor('oficial de justiça').sort(), ['pju', 'tjsp']);
-  assert.deepEqual(allSlugsFor('escrevente'), ['tjsp']);
-  assert.ok(allSlugsFor('assistente social').includes('tjsp'));
+  // "Oficial de Justiça" mostra os dois cartões: o federal e o do TJSP, em beta
+  assert.deepEqual(readySlugsFor('oficial de justiça').sort(), ['pju', 'tjsp']);
+  assert.deepEqual(readySlugsFor('escrevente'), ['tjsp']);
+  assert.ok(readySlugsFor('assistente social').includes('tjsp'));
   const tjspItem = items.find((item) => item.org_slug === 'tjsp')!;
-  assert.equal(tjspItem.status, 'coming_soon');
+  assert.equal(tjspItem.status, 'beta');
+  assert.match(tjspItem.description ?? '', /ainda não conferida com holerite real/);
   assert.deepEqual(getMatchedCareerAliases(tjspItem, 'oficial de justiça'), ['Oficial de Justiça']);
   assert.ok(getMatchedCareerAliases(tjspItem, 'escrevente').includes('Escrevente'));
 
@@ -714,7 +715,7 @@ test('busca inicial encontra cargos no singular e plural, combinações cargo+ó
   assert.match(oficialJson, /Poder Judiciário da União/);
   assert.match(oficialJson, /Tribunal de Justiça do Estado de São Paulo/);
   assert.ok(tree.root.findAllByProps({ href: '/simulador/pju?cargo=Oficial%20de%20Justi%C3%A7a' }).length >= 1);
-  assert.equal(tree.root.findAll((node) => String(node.props.href ?? '').startsWith('/simulador/tjsp')).length, 0);
+  assert.ok(tree.root.findAllByProps({ href: '/simulador/tjsp?cargo=Oficial%20de%20Justi%C3%A7a' }).length >= 1);
 
   await act(async () => {
     searchInput.props.onChange({ target: { value: 'auditor fiscal' } });

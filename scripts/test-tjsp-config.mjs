@@ -1,4 +1,4 @@
-/** Cadastro do TJSP em banco limpo (PGlite): só acrescenta, reaplicar não muda e o simulador não abre. */
+/** Cadastro do TJSP em banco limpo (PGlite): só acrescenta, reaplicar não muda e o simulador abre em beta. */
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
@@ -82,7 +82,18 @@ assert.deepEqual(await everything(), afterFirst);
 // Órgão igual à ficha versionada.
 const [org] = afterFirst.tjspOrg;
 for (const [field, value] of Object.entries(sheet)) assert.deepEqual(org[field], value, `org_config.${field}`);
-assert.equal(org.status, 'coming_soon');
+assert.equal(org.status, 'beta');
+
+// Abrir em beta não troca a descrição editada no painel nem rebaixa quem já passou de beta.
+const publish = tjspMigrations.find(([file]) => file.includes('tjsp_publish_beta'))[1];
+const orgAfter = async (status, description) => {
+  await database.query("UPDATE org_config SET status = $1, description = $2 WHERE org_slug = 'tjsp'", [status, description]);
+  await database.exec(publish);
+  return (await rows("SELECT status, description FROM org_config WHERE org_slug = 'tjsp'"))[0];
+};
+assert.deepEqual(await orgAfter('coming_soon', 'Texto do painel'), { status: 'beta', description: 'Texto do painel' });
+assert.deepEqual(await orgAfter('active', 'Texto do painel'), { status: 'active', description: 'Texto do painel' });
+await database.query("UPDATE org_config SET status = $1, description = $2, updated_at = $3 WHERE org_slug = 'tjsp'", [org.status, org.description, org.updated_at]);
 
 // Padrões por referência e grau iguais à transcrição oficial.
 const power = Object.fromEntries(afterFirst.tjspPower.map(row => [row.config_key, row.config_value]));
@@ -273,6 +284,12 @@ const server = await createServer({
 });
 try {
   const { ConfigService, OrgComingSoonError } = await server.ssrLoadModule('/src/services/config/ConfigService.ts');
+  // Em beta, o simulador abre com o abate-teto desligado. Em preparação, não abria.
+  const opened = await new ConfigService().getEffectiveConfig('tjsp');
+  assert.equal(opened.org_slug, 'tjsp');
+  assert.deepEqual(opened.state_civil_payroll_rules, power.state_civil_payroll_rules);
+  assert.deepEqual(opened.abate_teto_activation.versions.map(version => version.enabled), [false]);
+  tableRows.org_config = tableRows.org_config.map(row => row.org_slug === 'tjsp' ? { ...row, status: 'coming_soon' } : row);
   await assert.rejects(new ConfigService().getEffectiveConfig('tjsp'), OrgComingSoonError);
 
   const { validateDeclarativePayrollConfig } = await server.ssrLoadModule('/src/services/admin/remunerationConfigValidation.ts');
@@ -308,4 +325,4 @@ try {
   await server.close();
   await database.close();
 }
-console.log(`Cadastro do TJSP: órgão coming_soon, ${Object.keys(expectedBases).length} referências, ${positions.length} cargos, ${recomposed} totais recompostos, ${links.length} vínculos (${linkStatus.implemented} implementados, ${linkStatus.review} a conferir e ${linkStatus.update} a atualizar) e outros órgãos sem mudança.`);
+console.log(`Cadastro do TJSP: órgão ${org.status}, ${Object.keys(expectedBases).length} referências, ${positions.length} cargos, ${recomposed} totais recompostos, ${links.length} vínculos (${linkStatus.implemented} implementados, ${linkStatus.review} a conferir e ${linkStatus.update} a atualizar) e outros órgãos sem mudança.`);
