@@ -24,3 +24,5 @@ A verba integra a base mensal do Imposto de Renda (art. 36 do [Decreto nº 9.580
 O crédito entra na base mensal do [abate-teto](TETO_REMUNERATORIO.md) conforme art. 2º, I, da [Resolução CNJ nº 14/2006](https://atos.cnj.jus.br/atos/detalhar/178). **Ver detalhamento do cálculo**, holerite, PDF e Excel apresentam a penosidade em separado usando a memória do motor.
 
 A personalização da base oferece a [seleção individual de GAACTA e das duas licenças compensatórias para simulação](GAACTA_E_LICENCA_COMPENSATORIA.md#uso-em-bases-personalizadas-de-créditos-eventuais).
+
+O IR de cada verba da base pode ser retirado na simulação, conforme [IR por verba da base](HORAS_EXTRAS.md#ir-por-verba-da-base).

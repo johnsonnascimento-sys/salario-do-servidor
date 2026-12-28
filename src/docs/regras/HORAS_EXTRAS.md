@@ -21,4 +21,14 @@ Regras funcionais canônicas do módulo. Leia também [PROJECT_RULES.md](../../.
 3. Em horas extras, não exibir opção de incidência de PSS que não se aplica.
 4. **Hora extra noturna (Lei nº 8.112/1990, art. 75, parágrafo único; Resolução CJF nº 4/2008, arts. 51, § 2º, e 52; Ato Normativo STM nº 683/2023, art. 10, redação do Ato Normativo nº 737/2024):** quando habilitada pela configuração do órgão (`adicional_noturno.apply_to_overtime`), o card oferece seção opcional para horas extras noturnas (22h–5h), aplicando hora reduzida de 52m30s (com frações) e acréscimo de 25% incidente **sobre** o valor da hora extraordinária (50% ou 100%), tanto no modo comum quanto no modo de substituição de função. Na JF (`block_for_commissioned: true`), se o servidor exercer FC ou CJ (art. 52 da Resolução CJF nº 4/2008) ou estiver no modo de substituição de função, é exibido aviso informativo sobre a vedação regulamentar, sem travar ou zerar a simulação das horas extras noturnas nem afetar as diurnas. Na JMU (`block_for_commissioned: false`), não há vedação expressa para ocupantes de FC ou CJ, realizando-se o cálculo sem aviso impeditivo. Consulte também [Adicional noturno](ADICIONAL_NOTURNO.md).
 
+## IR por verba da base
+
+Vale para horas extras, adicional noturno, insalubridade, raios X, irradiação ionizante, periculosidade e penosidade.
+
+1. Em **Personalizar cálculo**, cada verba selecionada mostra a caixa de IR, marcada por padrão. O padrão é o regime escolhido em **Ajustar tributação**, porque o lançamento é uma parcela única. Desmarcar é opção da simulação ou serve para reproduzir o contracheque; não indica isenção prevista em norma.
+2. A parte sem IR é proporcional ao peso da verba na base: valor pago × verbas sem IR ÷ base selecionada, arredondada em centavos por lançamento. Nos adicionais ocupacionais, a conta é feita por competência de origem. Na hora extra por função substituída, é feita por função, porque a base muda.
+3. O ajuste reduz só a base do IR, mensal ou de RRA. Não muda o valor bruto, o INSS nem a Funpresp. Essas parcelas ficam fora do PSS, por isso não há caixa de previdência.
+4. Com o lançamento **Sem incidência** ou com valor bruto informado, o ajuste por verba não se aplica, e a tela explica o motivo.
+5. O lançamento guarda só as verbas sem IR, em `irPorVerba`. O card fechado avisa quais são, e **Restaurar IR padrão** desfaz o ajuste sem mexer na composição da base.
+
 **Sem o cadastro:** jornadas, divisores e limite mensal vêm de `org_capabilities.overtime`, e o divisor também de `payroll_rules.overtime_month_hours`. Sem divisor cadastrado nem informado, o motor avisa que a verba está pendente. Sem limite cadastrado, a tela não mostra o aviso de excesso.

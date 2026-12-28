@@ -5,7 +5,8 @@ import type { FederalIonizingModality, OccupationalPayEntry, OccupationalPayInpu
 import { buildOccupationalComposicaoBase, hasActiveOccupationalThirteenthReference, OCCUPATIONAL_LABELS, occupationalConfirmationKey, occupationalPeriodicReferenceKey, occupationalRraKey, usesCjfOccupationalRule } from '../../../services/agency/engine/modules/occupationalPayCalculations';
 import { resolveOrgCapabilities } from '../../../services/config/orgCapabilities';
 import { resolveMonth } from '../../../services/config/monthlyRule';
-import { OccupationalBaseCustomizer, OccupationalBaseCustomizerButton } from './OccupationalBaseCustomizer';
+import { OccupationalBaseCustomizer, OccupationalBaseCustomizerButton, type OccupationalBaseDraft } from './OccupationalBaseCustomizer';
+import { BaseIncomeTaxNotice } from './BaseCompositionRows';
 import { toReferenceMonthIndex } from '../referenceDateUtils';
 import { IrEaCompetencias } from '../IrEaCompetencias';
 import { FunprespClassification } from '../PensionRubricFields';
@@ -37,7 +38,7 @@ export function OccupationalPayCard({ state, inputState = state, update, entryId
     const tax = input.tax ?? 'mensal';
     const id = React.useId();
     const [open, setOpen] = React.useState(tax !== 'mensal');
-    const [draft, setDraft] = React.useState<Record<string, boolean> | null>(null);
+    const [draft, setDraft] = React.useState<OccupationalBaseDraft | null>(null);
     const cjf = usesCjfOccupationalRule(courtConfig);
     const { occupationalPay: occCaps } = resolveOrgCapabilities(courtConfig);
     const profile = state.commissionProfile;
@@ -185,17 +186,19 @@ export function OccupationalPayCard({ state, inputState = state, update, entryId
                     </button>}
             </FunprespAdjustment>
         </TaxAdjustmentPanel>
-        <OccupationalBaseCustomizerButton onOpen={() => setDraft({ ...(input.composicaoBase ?? {}) })} />
+        {tax !== 'excluir' && <BaseIncomeTaxNotice items={baseItems} choices={input.irPorVerba} />}
+        <OccupationalBaseCustomizerButton onOpen={() => setDraft({ composicaoBase: input.composicaoBase, irPorVerba: input.irPorVerba })} />
         </>}
         <OccupationalBaseCustomizer
             title="Personalizar insalubridade"
             ariaLabel="Personalizar cálculo de Insalubridade"
             items={baseItems}
             draft={draft}
+            untaxed={tax === 'excluir'}
             onChangeDraft={setDraft}
             onCancel={() => setDraft(null)}
             onApply={() => {
-                edit({ composicaoBase: draft ?? undefined });
+                if (draft) edit(draft);
                 setDraft(null);
             }}
             styles={styles}

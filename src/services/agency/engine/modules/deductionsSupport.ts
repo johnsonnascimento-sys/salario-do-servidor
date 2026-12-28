@@ -7,6 +7,7 @@ import type { CalculatedNightShiftEntry } from '../../../../types/nightShift';
 import type { PensionCalculationMemory, PensionRetroMemory } from '../../../../types/pension';
 import type { IncomeTaxCalculationMemory } from '../../../../types/incomeTax';
 import type { CommissionPayMemory, CommissionInssMemory, CommissionIncomeTaxMemory } from './commissionCalculations';
+import { taxableAmount } from '../../../../utils/baseIncomeTax';
 import { occupationalRraKey } from './occupationalPayCalculations';
 import type { IrEaSource } from './irEaCalculations';
 import type { calculateGecc } from './geccCalculations';
@@ -114,17 +115,17 @@ export const buildDeductionEaSources = (
 ): IrEaSource[] => {
     return [
         ...occupationalPays.filter(pay => pay.tax === 'rra').map(pay => ({
-            key: occupationalRraKey(pay.entryId), value: pay.amount, competencias: pay.competenciasEA,
+            key: occupationalRraKey(pay.entryId), value: taxableAmount(pay.amount, pay.valorSemIR), competencias: pay.competenciasEA,
         })),
         ...gecc.entries.filter(entry => entry.isEA).map(entry => ({
             key: `gecc:${entry.id}`, value: entry.amount, competencias: entry.competenciasEA
         })),
         ...overtime.entries.filter(entry => entry.isEA && !entry.excluirIR).map(entry => ({
-            key: `he:${entry.id}`, value: entry.heTotal,
+            key: `he:${entry.id}`, value: taxableAmount(entry.heTotal, entry.valorSemIR),
             competencias: params.overtimeEntries?.find(input => input.id === entry.id)?.competenciasEA ?? params.heCompetenciasEA
         })),
         ...nightShift.entries.filter(entry => entry.isEA && !entry.excluirIR && entry.valorBruto > 0).map(entry => ({
-            key: `noturno:${entry.id}`, value: entry.valorBruto,
+            key: `noturno:${entry.id}`, value: taxableAmount(entry.valorBruto, entry.valorSemIR),
             competencias: params.nightShiftEntries?.find(input => input.id === entry.id)?.competenciasEA
         })),
         ...substitution.entries.filter(entry => entry.isEA && !entry.excluirIR).map(entry => ({

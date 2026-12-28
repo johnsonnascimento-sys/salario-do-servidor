@@ -1,3 +1,4 @@
+import { taxableAmount } from '../../utils/baseIncomeTax';
 import { formatNightShiftRule } from '../../utils/nightShiftLabels';
 import { formatCurrency } from '../../utils/calculations';
 import { unifiedThirteenthLines } from '../../utils/thirteenthPresentation';
@@ -173,10 +174,10 @@ export const buildPresetGrossLines = ({
             const entry = instance.nightShiftEntryId ? entries.find(item => item.id === instance.nightShiftEntryId) : entries[0];
             if (!entry) return [];
             const bruto = entry.valorBruto;
-            const mensalBase = entries.filter(item => !item.isEA && !item.excluirIR).reduce((sum, item) => sum + item.valorBruto, 0);
+            const mensalBase = entries.filter(item => !item.isEA && !item.excluirIR).reduce((sum, item) => sum + taxableAmount(item.valorBruto, item.valorSemIR), 0);
             const ir = entry.excluirIR ? 0 : entry.isEA
                 ? (state.irEaEntryTax?.[`noturno:${entry.id}`] ?? 0)
-                : roundCurrency(mensalBase > 0 ? (state.adicionalNoturnoIrMensal || 0) * bruto / mensalBase : 0);
+                : roundCurrency(mensalBase > 0 ? (state.adicionalNoturnoIrMensal || 0) * taxableAmount(bruto, entry.valorSemIR) / mensalBase : 0);
             const isCurrentYearEa = state.irEaCurrentYearKeys?.includes(`noturno:${entry.id}`);
             const irLabel = entry.isEA
                 ? 'Desconto IR-EA (Adicional noturno)'
@@ -194,6 +195,7 @@ export const buildPresetGrossLines = ({
                     value: entry.horasComputadas,
                     displayValue: `${entry.horasComputadas.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} h`
                 },
+                ...(entry.valorSemIR && !entry.excluirIR ? [{ label: 'Parte sem IR (ajuste por verba)', value: entry.valorSemIR }] : []),
                 { label: irLabel, value: ir, isDiscount: true },
                 { label: 'Desconto PSS (Adicional noturno)', value: 0, isDiscount: true },
                 { label: 'Total adicional noturno Bruto', value: bruto, cardAmount: 'gross' },
@@ -302,6 +304,7 @@ export const buildPresetGrossLines = ({
                 value: month.amount,
             }));
             lines.push({ label: 'Total bruto', value: memory.amount, cardAmount: 'gross' });
+            if (memory.valorSemIR && memory.tax !== 'excluir') lines.push({ label: 'Parte sem IR (ajuste por verba)', value: memory.valorSemIR });
             if (memory.irMensal) lines.push({ label: 'IR mensal', value: memory.irMensal, isDiscount: true });
             if (memory.irEA) lines.push({ label: 'IR de exercícios anteriores', value: memory.irEA, isDiscount: true });
             if (memory.inss) lines.push({ label: 'INSS atribuído à parcela', value: memory.inss, isDiscount: true });

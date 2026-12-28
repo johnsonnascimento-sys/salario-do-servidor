@@ -312,7 +312,8 @@ test('OvertimeCard atualiza composição somente na instância selecionada e man
     open();
     const editor = tree.root.findByProps({ 'aria-label': 'Personalizar cálculo de Serviço Extraordinário' });
     assert.equal(editor.findAllByType('details').length, 1, 'Jornada avançada está disponível na personalização');
-    assert.equal(editor.findAllByType('input').filter(input => input.props.type === 'checkbox').length, 1);
+    assert.deepEqual(editor.findAllByType('input').filter(input => input.props.type === 'checkbox').map(input => input.props['aria-label']),
+        ['Incluir Abono de Permanência na base de HE', 'IR: Abono de Permanência']);
     assert.equal(JSON.stringify(tree.toJSON()).includes('Qtd. Horas (50%)'), false);
     assert.equal(JSON.stringify(tree.toJSON()).includes('Opções Tributárias'), false);
     assert.equal(JSON.stringify(tree.toJSON()).includes('Prestado no recesso forense'), false);

@@ -20,6 +20,8 @@ Regras funcionais canônicas do módulo. Leia também [PROJECT_RULES.md](../../.
 
 A personalização da base oferece a [seleção individual de GAACTA e das duas licenças compensatórias para simulação](GAACTA_E_LICENCA_COMPENSATORIA.md#uso-em-bases-personalizadas-de-créditos-eventuais).
 
+O IR de cada verba da base pode ser retirado na simulação, conforme [IR por verba da base](HORAS_EXTRAS.md#ir-por-verba-da-base).
+
 **Sem o cadastro:** se faltarem `rate`, `reduced_hour_minutes` (quando houver horas a converter) ou o divisor mensal, o motor avisa que a verba está pendente. O código não presume 25%, 52m30s nem 200h.
 
 **Jornadas do card:** vêm de `adicional_noturno.weekly_hours_presets`. Sem essa lista, valem as da hora extra (`org_capabilities.overtime.weeklyHoursPresets`). A JMU usa lista própria porque oferece 40h (divisor 200) só no adicional noturno.

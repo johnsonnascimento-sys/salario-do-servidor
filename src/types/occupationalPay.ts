@@ -19,6 +19,8 @@ export interface OccupationalPayInput {
     externalRgpsConfirmation?: string;
     periodicReferenceExclusions?: { thirteenth?: string };
     composicaoBase?: Record<string, boolean>;
+    /** Verbas da base tiradas do IR neste lançamento (`false`). */
+    irPorVerba?: Record<string, boolean>;
 }
 
 export interface OccupationalCompositionItem {
@@ -76,6 +78,8 @@ export type OccupationalPayMemory = { status: 'pending'; entryId?: string; reaso
         link: OccupationalLink;
         inputBase?: number;
         amount: number;
+        /** Parte do valor fora do IR pelo ajuste por verba. */
+        valorSemIR?: number;
         tax: OccupationalTax;
         incomeTaxSource: string;
         funprespSource?: string;

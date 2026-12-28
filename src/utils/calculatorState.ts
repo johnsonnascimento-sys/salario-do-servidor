@@ -1,4 +1,5 @@
 import { normalizeIncidenceChoices } from './creditIncidenceChoices';
+import { normalizeBaseIncomeTax } from './baseIncomeTax';
 import { splitCompensatoryLeaveInputs } from '../types/licenca';
 import { CalculatorState, CalculatedPayrollState, INITIAL_STATE, OvertimeEntry } from '../types';
 import type { PayslipResultRow } from '../types/user';
@@ -285,6 +286,7 @@ export const hydrateCalculatorState = (snapshot: unknown, savedRows: PayslipResu
                     qtd100: Math.max(0, Number(entry?.qtd100 || 0)),
                     isEA: Boolean(entry?.isEA),
                     excluirIR: Boolean(entry?.excluirIR),
+                    ...(entry?.irPorVerba !== undefined ? { irPorVerba: normalizeBaseIncomeTax(entry.irPorVerba) } : {}),
                 };
                 if (entry?.divisor !== undefined) {
                     nextEntry.divisor = Math.max(1, Number(entry.divisor) || 0);
@@ -321,6 +323,7 @@ export const hydrateCalculatorState = (snapshot: unknown, savedRows: PayslipResu
                 horasJaConvertidas: Boolean(entry?.horasJaConvertidas),
                 isEA: Boolean(entry?.isEA),
                 excluirIR: Boolean(entry?.excluirIR),
+                ...(entry?.irPorVerba !== undefined ? { irPorVerba: normalizeBaseIncomeTax(entry.irPorVerba) } : {}),
                 ...(entry?.divisor !== undefined ? { divisor: Math.max(1, Number(entry.divisor) || 0) } : {}),
                 ...(entry?.jornadaSemanal !== undefined ? { jornadaSemanal: Math.max(1, Number(entry.jornadaSemanal) || 0) } : {}),
                 ...(entry?.jornadaPersonalizada !== undefined ? { jornadaPersonalizada: Boolean(entry.jornadaPersonalizada) } : {}),
@@ -345,7 +348,8 @@ export const hydrateCalculatorState = (snapshot: unknown, savedRows: PayslipResu
         licencaDias: Math.max(0, merged.licencaModalidade && merged.licencaModalidade !== 'historica' ? Number(merged.licencaDias) || 0 : Math.floor(Number(merged.licencaDias) || 0)),
         geccEntries: Array.isArray(merged.geccEntries) ? merged.geccEntries.map(entry => ({ ...entry, id: entry.id || createEntryId('gecc') })) : [],
         occupationalPayEntries: Array.isArray(safeSnapshot.occupationalPayEntries)
-            ? safeSnapshot.occupationalPayEntries.map(entry => ({ ...entry, id: entry?.id || createEntryId('occupational') }))
+            ? safeSnapshot.occupationalPayEntries.map(entry => ({ ...entry, id: entry?.id || createEntryId('occupational'),
+                ...(entry?.irPorVerba !== undefined ? { irPorVerba: normalizeBaseIncomeTax(entry.irPorVerba) } : {}), }))
             : safeSnapshot.occupationalPay ? [{ ...safeSnapshot.occupationalPay, id: createEntryId('occupational') }] : [],
         transporteIndenizacaoAtivo: merged.transporteIndenizacaoAtivo === true,
         // Keep invalid days visible for validation; never silently truncate a decimal into a payable day.

@@ -72,6 +72,7 @@
     "test:transport-indemnity": "node scripts/test-transport-indemnity.mjs",
     "test:cjf-transport-migration": "node scripts/test-cjf-transport-migration.mjs",
     "test:night-shift": "node scripts/test-night-shift.mjs",
+    "test:base-income-tax": "node scripts/test-base-income-tax.mjs",
     "test:overtime-federal": "node scripts/test-overtime-federal.mjs",
     "test:substitution": "node scripts/test-substitution.mjs",
     "test:calculator-accordion": "node scripts/test-calculator-accordion.mjs",

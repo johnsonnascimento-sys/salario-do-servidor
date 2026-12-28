@@ -1,3 +1,4 @@
+import { taxableAmount } from '../../utils/baseIncomeTax';
 import { CalculatorState, CourtConfig } from '../../types';
 import { resolveOrgCapabilities } from '../../services/config/orgCapabilities';
 import { PresetGrossLine, PresetInstance, roundCurrency } from './dynamicPayrollForm.helpers';
@@ -19,10 +20,10 @@ export const buildOvertimeGrossLines = (
   const defaultDivisor = resolveOrgCapabilities(courtConfig).overtime.defaultDivisor;
   const divisor = entry.divisor && entry.divisor > 0 ? entry.divisor : defaultDivisor;
 
-  const mensalBase = entries.filter((item) => !item.isEA && !item.excluirIR).reduce((sum, item) => sum + item.heTotal, 0);
+  const mensalBase = entries.filter((item) => !item.isEA && !item.excluirIR).reduce((sum, item) => sum + taxableAmount(item.heTotal, item.valorSemIR), 0);
   const heIr = entry.excluirIR ? 0 : entry.isEA
     ? (state.irEaEntryTax?.[`he:${entry.id}`] ?? 0)
-    : roundCurrency(mensalBase > 0 ? (state.heIrMensal || 0) * heTotalBruto / mensalBase : 0);
+    : roundCurrency(mensalBase > 0 ? (state.heIrMensal || 0) * taxableAmount(heTotalBruto, entry.valorSemIR) / mensalBase : 0);
   const isCurrentYearEa = state.irEaCurrentYearKeys?.includes(`he:${entry.id}`);
   const irLabel = entry.isEA
     ? 'Desconto IR-EA (Hora extra)'
@@ -68,6 +69,7 @@ export const buildOvertimeGrossLines = (
     { label: 'Hora extra 50% Bruto', value: he50Bruto },
     { label: 'Hora extra 100% Bruto', value: he100Bruto },
     ...nightLines,
+    ...(entry.valorSemIR && !entry.excluirIR ? [{ label: 'Parte sem IR (ajuste por verba)', value: entry.valorSemIR }] : []),
     { label: irLabel, value: heIr, isDiscount: true },
     { label: 'Desconto PSS (Hora extra)', value: 0, isDiscount: true },
     ...(nightLines.length === 0 ? [

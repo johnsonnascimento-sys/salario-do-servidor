@@ -1,3 +1,13 @@
+## IR por verba nos demais cards — 28/12/2026
+
+- **Tela:** "Personalizar cálculo" de horas extras, adicional noturno, insalubridade, periculosidade e penosidade mostra a caixa de IR em cada verba da base, com a marca "alterado" e o botão "Restaurar IR padrão". O card fechado avisa quais verbas estão sem IR.
+- **Cálculo:** a parte da verba no valor pago sai da base do IR, mensal ou de RRA. O bruto, o INSS e a Funpresp não mudam.
+- **Previdência:** sem caixa por verba, porque essas parcelas ficam fora do PSS.
+- **Fora desta entrega:** cards sem composição por verba, como substituição, GECC, diárias e auxílios, e as licenças compensatórias, já pagas sem IR e sem previdência.
+- **Não muda:** simulações sem ajuste. Sem mudança no banco.
+- **Regra:** [IR por verba da base](src/docs/regras/HORAS_EXTRAS.md#ir-por-verba-da-base).
+- **Testes:** `tests/baseIncomeTax.test.tsx`.
+
 ## Previdência da GAE/GAS no 13º do PJU — 28/12/2026
 
 - **Banco:** `20261230210000_pju_gratification_pension_option.sql` troca só a verba GAE/GAS do cadastro do PJU. Aplicada em produção em 28/12/2026 (versão 20261228145140), depois de publicar o código.

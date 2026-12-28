@@ -1,14 +1,19 @@
 import React from 'react';
 import { SlidersHorizontal } from 'lucide-react';
-import type { OccupationalCompositionItem } from '../../../types/occupationalPay';
+import type { OccupationalCompositionItem, OccupationalPayInput } from '../../../types/occupationalPay';
+import { BaseCompositionRows, UNTAXED_ENTRY_REASON } from './BaseCompositionRows';
+
+export type OccupationalBaseDraft = Pick<OccupationalPayInput, 'composicaoBase' | 'irPorVerba'>;
 
 interface Props {
     title: string;
     ariaLabel: string;
     items: OccupationalCompositionItem[];
-    draft: Record<string, boolean> | null;
+    draft: OccupationalBaseDraft | null;
+    /** Lançamento sem IR em Ajustar tributação. */
+    untaxed?: boolean;
     onOpen: () => void;
-    onChangeDraft: React.Dispatch<React.SetStateAction<Record<string, boolean> | null>>;
+    onChangeDraft: React.Dispatch<React.SetStateAction<OccupationalBaseDraft | null>>;
     onCancel: () => void;
     onApply: () => void;
     styles: { checkboxLabel: string; checkbox?: string };
@@ -34,6 +39,7 @@ export function OccupationalBaseCustomizer({
     ariaLabel,
     items,
     draft,
+    untaxed,
     onChangeDraft,
     onCancel,
     onApply,
@@ -48,28 +54,17 @@ export function OccupationalBaseCustomizer({
                 <p className="mt-3 text-body-xs text-neutral-500 dark:text-neutral-400">
                     Selecione as parcelas que compõem a base de cálculo:
                 </p>
-                <div className="flex flex-col divide-y divide-neutral-200 dark:divide-neutral-700 [&>label]:py-3">
-                    {items.map(part => (
-                        <label key={part.key} className={styles.checkboxLabel}>
-                            <input
-                                type="checkbox"
-                                className={styles.checkbox ?? 'h-4 w-4 rounded border-neutral-300 text-secondary focus:ring-secondary'}
-                                checked={draft[part.key] ?? part.selecionado}
-                                aria-label={`Incluir ${part.label} na base de cálculo`}
-                                onChange={e => {
-                                    const checked = e.target.checked;
-                                    onChangeDraft(current => (current ? { ...current, [part.key]: checked } : current));
-                                }}
-                            />
-                            <span className="flex flex-1 justify-between gap-2 text-body-xs">
-                                <span>{part.label}</span>
-                                <span className="shrink-0 font-mono font-semibold text-neutral-600 dark:text-neutral-400">
-                                    {part.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
-                                </span>
-                            </span>
-                        </label>
-                    ))}
-                </div>
+                <BaseCompositionRows
+                    items={items}
+                    composition={draft.composicaoBase}
+                    choices={draft.irPorVerba}
+                    baseName="de cálculo"
+                    untaxedReason={untaxed ? UNTAXED_ENTRY_REASON : undefined}
+                    styles={styles}
+                    onToggle={(key, checked) => onChangeDraft(current => (current
+                        ? { ...current, composicaoBase: { ...current.composicaoBase, [key]: checked } } : current))}
+                    onChoicesChange={irPorVerba => onChangeDraft(current => (current ? { ...current, irPorVerba } : current))}
+                />
                 <p className="mt-3 text-body-xs text-neutral-500 dark:text-neutral-400">
                     Por padrão, apenas o Vencimento Básico é selecionado. A seleção é uma opção da simulação e deve refletir as parcelas admitidas na sua folha.
                 </p>
