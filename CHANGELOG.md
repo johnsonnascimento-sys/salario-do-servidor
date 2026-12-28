@@ -1,3 +1,10 @@
+## TJSP: previdência e IAMSPE já vêm marcados — 28/12/2026
+
+- **Tela:** a simulação nova começa com a SPPREV sobre toda a base (sem o teto do INSS) e com **Não desconta** no IAMSPE. O líquido aparece assim que o cargo é escolhido, e a etapa **Previdência e abono** diz o que veio marcado.
+- **Atenção:** quem tem o limite do teto ou o desconto do IAMSPE precisa trocar a resposta. Antes, a tela esperava as duas.
+- **Não muda:** as fórmulas, o motor, o comparador e os holerites salvos.
+- **Testes:** `npm run test:tjsp`.
+
 ## TJSP: licença-prêmio e férias em dinheiro em Créditos Eventuais — 28/12/2026
 
 - **Tela:** o cartão **Licença-prêmio e férias em dinheiro** sai de **Gratificações e licenças** e passa para **Créditos Eventuais**, junto do 13º e do terço de férias. A busca, o link `#licenca-premio` e o aviso de pergunta em aberto levam à nova etapa.
