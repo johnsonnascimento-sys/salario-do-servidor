@@ -16,7 +16,8 @@
       "src/services/config/mapEffectiveConfig.ts",
       "supabase/migrations/20261203180500_adicional_noturno_cjf.sql",
       "supabase/migrations/20261203191500_adicional_noturno_jmu.sql",
-      "supabase/migrations/20261216200000_mpu_wave2_occupational_and_night_shift.sql"
+      "supabase/migrations/20261216200000_mpu_wave2_occupational_and_night_shift.sql",
+      "supabase/migrations/20261230140000_jmu_night_shift_presets.sql"
     ]
   },
   "state": [
@@ -31,5 +32,5 @@
     "src/utils/payslipRows.ts"
   ],
   "rule": "src/docs/regras/ADICIONAL_NOTURNO.md",
-  "tests": ["tests/nightShift.test.ts"]
+  "tests": ["tests/nightShift.test.ts", "tests/nightShiftCard.test.tsx"]
 }

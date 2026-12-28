@@ -1,7 +1,11 @@
+import type { OvertimeWeeklyPreset } from './orgCapabilities';
+
 export interface NightShiftConfig {
     enabled: boolean;
     rate: number;
     reducedHourMinutes: number;
+    /** Jornadas do card, quando diferem das cadastradas para a hora extra. */
+    weeklyHoursPresets?: OvertimeWeeklyPreset[];
     blockForCommissioned: boolean;
     applyToOvertime: boolean;
     normReference?: string;

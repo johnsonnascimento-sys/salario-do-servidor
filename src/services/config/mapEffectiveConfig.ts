@@ -228,6 +228,7 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
             enabled: effective.adicional_noturno.enabled === true,
             rate: Number(effective.adicional_noturno.rate ?? 0),
             reducedHourMinutes: Number(effective.adicional_noturno.reduced_hour_minutes ?? 0),
+            weeklyHoursPresets: effective.adicional_noturno.weekly_hours_presets,
             blockForCommissioned: effective.adicional_noturno.block_for_commissioned !== false,
             applyToOvertime: effective.adicional_noturno.apply_to_overtime === true,
             normReference: effective.adicional_noturno.norm_reference,
