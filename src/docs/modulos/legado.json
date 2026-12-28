@@ -39,7 +39,6 @@
     "src/services/agency/engine/modules/commissionCalculations.ts",
     "src/services/agency/engine/modules/commissionContext.ts",
     "src/services/agency/engine/modules/configRules.ts",
-    "src/services/agency/engine/modules/requiredParameters.ts",
     "src/services/agency/engine/modules/dailiesCalculations.ts",
     "src/services/agency/engine/modules/deductionsCalculations.ts",
     "src/services/agency/engine/modules/gaactaCalculations.ts",
