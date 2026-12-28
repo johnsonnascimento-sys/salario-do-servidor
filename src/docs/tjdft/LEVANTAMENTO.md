@@ -1,6 +1,6 @@
 # TJDFT: normas e pendências
 
-Data: 28/12/2026. Entrega 4c do [plano](../PLANO_FOCO_PJU_MPU_2026-12-28.md), etapas 1 (levantamento) e 2 (programação). Ficha em beta: `supabase/catalogs/pju/tjdft.json`. A migration `20261230290000_tjdft_beta.sql` ainda não foi aplicada em produção.
+Data: 28/12/2026. Entrega 4c do [plano](../PLANO_FOCO_PJU_MPU_2026-12-28.md), etapas 1 (levantamento) e 2 (programação). Ficha em beta: `supabase/catalogs/pju/tjdft.json`. A migration `20261230290000_tjdft_beta.sql` foi aplicada em produção em 28/12/2026.
 
 **Como a fonte foi lida.** As normas até setembro de 2025 foram lidas no site do TJDFT. As posteriores saem no Diário Administrativo (`diarioadministrativo.tjdft.jus.br`), que recusou a conexão em todas as tentativas. A Resolução nº 7/2026 e as Portarias Conjuntas nº 84/2025 e 75/2026 foram lidas em PDF enviado pelo usuário em 28/12/2026. O que só apareceu em resultado de busca está marcado com "(só busca)" e precisa ser conferido antes de entrar no cálculo.
 
