@@ -21,9 +21,9 @@ const isFunctionTable = (key: string) => key.startsWith('funcoes');
 const asRecord = (value: unknown): Record<string, unknown> =>
   value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
 
-type PositionVersion = { valid_from?: string; valid_to?: string | null; positions?: unknown[] };
+type PositionVersion = { valid_from?: string; valid_to?: string | null; positions?: Array<{ kind?: string }> };
 
-/** Versão que vale na data; sem nenhuma, a de início mais recente. */
+/** Cargos efetivos da versão que vale na data; sem nenhuma, da versão de início mais recente. */
 function currentPositions(value: unknown, today: string): number {
   const versions = asRecord(value).versions;
   if (!Array.isArray(versions) || versions.length === 0) return 0;
@@ -32,11 +32,11 @@ function currentPositions(value: unknown, today: string): number {
     .sort((a, b) => String(b.valid_from ?? '').localeCompare(String(a.valid_from ?? '')));
   const version = sorted.find((item) =>
     String(item.valid_from ?? '') <= today && (!item.valid_to || item.valid_to >= today)) ?? sorted[0];
-  return version.positions?.length ?? 0;
+  return version.positions?.filter((position) => position.kind !== 'comissao').length ?? 0;
 }
 
 /**
- * Cargos de uma carreira: os cargos da folha civil estadual; na militar, cada posto ou graduação;
+ * Cargos de uma carreira: os efetivos da folha civil estadual; na militar, cada posto ou graduação;
  * nas demais, cada cargo com tabela de vencimentos.
  */
 function countPowerCareers(entries: Record<string, unknown>, today: string): number {

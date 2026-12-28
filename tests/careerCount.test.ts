@@ -13,12 +13,12 @@ const rows: CareerConfigRow[] = [
   // Militar: cada posto ou graduação é um cargo.
   row('MILITAR', 'salary_bases', { praca: { Soldado: 1, Cabo: 1 }, oficial: { Major: 1 } }),
   row('MILITAR', 'career_catalog', { rank_versions: [] }),
-  // Civil estadual: vale a versão da data, e as referências salariais não contam.
+  // Civil estadual: vale a versão da data; cargos em comissão e referências salariais não contam.
   row('ESTADUAL', 'salary_bases', { '1-CE': { A: 1 }, '2-CE': { A: 1 } }),
   row('ESTADUAL', 'state_civil_positions', {
     versions: [
       { valid_from: '2025-01-01', valid_to: '2025-12-31', positions: [{}] },
-      { valid_from: '2026-01-01', valid_to: null, positions: [{}, {}, {}, {}] },
+      { valid_from: '2026-01-01', valid_to: null, positions: [{}, {}, {}, {}, { kind: 'comissao' }] },
     ],
   }),
 ];
