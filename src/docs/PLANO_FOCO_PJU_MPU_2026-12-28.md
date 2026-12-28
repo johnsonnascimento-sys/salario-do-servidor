@@ -1,6 +1,6 @@
 # Plano: foco no Poder Judiciário da União e no Ministério Público da União
 
-Data: 28/12/2026. Estado: **proposta, aguardando aprovação das decisões da [seção 9](#9-decisões)**. Commit base: `c892007`. Regras comuns em [PROJECT_RULES.md](../../PROJECT_RULES.md).
+Data: 28/12/2026. Estado: **aprovado em 28/12/2026, com as recomendações da [seção 9](#9-decisões)**. Prontas no código: fase 0 e nova home (1b), ainda não publicadas. Commit base: `c892007`. Regras comuns em [PROJECT_RULES.md](../../PROJECT_RULES.md).
 
 **(novo)** marca arquivo, tela ou valor que ainda não existe.
 

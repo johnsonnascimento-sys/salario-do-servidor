@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 28/12/2026 02:31
+Atualizado em: 28/12/2026 10:33
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -23,6 +23,8 @@ Este documento é o ponto de entrada para as regras do projeto. As páginas do �
 4. O cadastro versionado em Git segue o modelo híbrido `supabase/catalogs/<branch>/<org_slug>.json` (documentado em `supabase/catalogs/README.md`), com validacao via `npm run catalog:validate`, envio protegido e idempotente via `npm run catalog:push` (sem sobrescrever `configuration`/`status` de órgãos `active` sem `--force-active`) e exportacao bidirecional a partir do Painel Admin via `npm run catalog:pull`.
 5. Perfis de composicao remuneratória da carreira devem ser declarados via `power_config.remuneration_model` (ou override em `org_config.configuration.remuneration_model`) com um dos 3 perfis suportados (`activity_gratification` padrão retrocompatível, `subsidy` em parcela única e `performance_points` por pontos configuráveis), resolvidos uniformemente por `src/services/agency/engine/remunerationModel.ts`.
 6. Orgaos da esfera estadual (`sphere: 'estadual'`, `branch: 'estadual'`) utilizam o mesmo catálogo público (aba `Estadual`), o validador `catalog:validate` e o gancho declarativo `constitutional_ceiling_subcap` (resolvido via `resolveEffectiveConstitutionalCeiling` sem exceder o teto federal constitucional e sem alterar o teto federal de JMU/CJF/PJU).
+
+7. O site atende servidores do Poder Judiciario da Uniao e do Ministerio Publico da Uniao (decisao de 28/12/2026, em [PLANO_FOCO_PJU_MPU_2026-12-28.md](./src/docs/PLANO_FOCO_PJU_MPU_2026-12-28.md)). A Home lista so os ramos do PJU e do MPU, montados por `src/services/config/workplaceDirectory.ts` com a situacao vinda do catalogo. O codigo e os cadastros dos demais orgaos ficam guardados ate a fase 4 do plano; nao incluir orgao novo fora do PJU e do MPU.
 
 ### 2.1 Hierarquia de configuracao
 
