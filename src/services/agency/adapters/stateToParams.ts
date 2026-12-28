@@ -215,6 +215,7 @@ export function mapStateToAgencyParams(
         diariasAssessoramentoMagistrado: Boolean(state.diariasAssessoramentoMagistrado),
         diariasAcompanhamentoIntegral: Boolean(state.diariasAcompanhamentoIntegral),
         diariasAutoridadeAssistida: normalizeAssistedAuthority(state.diariasAutoridadeAssistida, dailiesCap),
+        diariasReducoes: state.diariasReducoes,
         diariasEquipeTrabalho: Boolean(state.diariasEquipeTrabalho),
         diariasEquipeTrabalhoMaiorCargo: state.diariasEquipeTrabalhoMaiorCargo,
         diariasVeiculoProprioKm: Math.max(0, Number(state.diariasVeiculoProprioKm) || 0),

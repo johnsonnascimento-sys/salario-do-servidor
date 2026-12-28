@@ -28,7 +28,7 @@ const summary = (items: PublicOrgCatalogItem[]) => buildWorkplaces(items).map(({
 const EXPECTED = [
   ['justica-militar', 'own', 'jmu'],
   ['justica-federal', 'own', 'cjf'],
-  ['justica-do-trabalho', 'general', 'pju-geral'],
+  ['justica-do-trabalho', 'own_beta', 'tst'],
   ['justica-eleitoral', 'general', 'pju-geral'],
   ['demais-tribunais', 'general', 'pju-geral'],
   ['mpu', 'own_beta', 'mpu'],
@@ -44,8 +44,8 @@ test('a situação muda pelo cadastro', async () => {
   const withStatus = (slugs: string[], status: PublicOrgCatalogItem['status']) =>
     rows.map((row) => (slugs.includes(row.org_slug) ? { ...row, status } : row));
 
-  const labor = buildWorkplaces(await catalog(withStatus(['tst'], 'beta'))).find((item) => item.id === 'justica-do-trabalho')!;
-  assert.deepEqual([labor.level, labor.target], ['own_beta', 'tst']);
+  const electoral = buildWorkplaces(await catalog(withStatus(['tse'], 'beta'))).find((item) => item.id === 'justica-eleitoral')!;
+  assert.deepEqual([electoral.level, electoral.target], ['own_beta', 'tse']);
 
   const split = buildWorkplaces(await catalog(withStatus(['stj'], 'active')));
   assert.deepEqual(split.find((item) => item.id === 'stj')?.target, 'stj');
@@ -67,7 +67,7 @@ test('todas as fichas do PJU e do MPU são encontradas e levam a um simulador', 
   }
   const pathsFor = (query: string) => searchWorkplaces(workplaces, query).map((match) => [match.workplace.id, match.path]);
   for (const query of ['TRT 2', 'trt2', 'TRT-2', 'trt 24']) {
-    assert.deepEqual(pathsFor(query), [['justica-do-trabalho', '/simulador/pju-geral']], query);
+    assert.deepEqual(pathsFor(query), [['justica-do-trabalho', '/simulador/tst']], query);
   }
   for (const query of ['TRE-SP', 'tre sp', 'Tribunal Regional Eleitoral do Acre']) {
     assert.deepEqual(pathsFor(query), [['justica-eleitoral', '/simulador/pju-geral']], query);
@@ -78,7 +78,7 @@ test('todas as fichas do PJU e do MPU são encontradas e levam a um simulador', 
   assert.deepEqual(pathsFor('TJDFT'), [['demais-tribunais', '/simulador/pju-geral']]);
   assert.deepEqual(pathsFor('analista trf-6'), [['justica-federal', '/simulador/cjf?cargo=Analista%20Judici%C3%A1rio']]);
   assert.equal(pathsFor('analista').length, 6, 'cargo comum pede a escolha do órgão');
-  assert.equal(pathsFor('regra geral').length, 3);
+  assert.equal(pathsFor('regra geral').length, 2);
   for (const query of ['TJSP', 'Escrevente', 'Soldado', 'INSS', 'PF', 'PM', 'Senado', 'TCU', 'Receita Federal', 'PMESP']) {
     assert.deepEqual(pathsFor(query), [], query);
   }
@@ -92,8 +92,8 @@ test('a lista mostra a situação de cada ramo e o atalho para simular', async (
   await act(async () => { tree = create(<OrgBranchList workplaces={workplaces} />); });
   const hrefs = tree.root.findAllByType('a').map((link) => String(link.props.href));
   assert.deepEqual(hrefs.filter((href) => href.startsWith('/')), EXPECTED.map(([, , target]) => `/simulador/${target}`));
-  assert.equal(hrefs.filter((href) => href.startsWith('mailto:')).length, 3);
-  assert.match(text(tree), /Normas do CSJT em preparação/);
+  assert.equal(hrefs.filter((href) => href.startsWith('mailto:')).length, 2);
+  assert.match(text(tree), /Normas do TSE em preparação/);
   assert.doesNotMatch(text(tree), /TJSP|PMESP|Executivo|Legislativo|Em breve/);
   assert.match(workplaceLevelText({ level: 'general' }).note, /norma local/);
   await act(async () => { tree.unmount(); });
@@ -116,7 +116,7 @@ test('a busca abre o simulador pelo botão, pelo teclado e avisa quando o órgã
 
   await type('TRT 2');
   await submit();
-  assert.deepEqual(visited, ['/simulador/pju-geral']);
+  assert.deepEqual(visited, ['/simulador/tst']);
 
   await type('analista');
   assert.equal(input().props['aria-expanded'], true);

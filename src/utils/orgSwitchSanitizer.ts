@@ -64,6 +64,7 @@ export function sanitizeStateForOrgSwitch(
       diariasDescAlim: 0,
       diariasDescTransp: 0,
       diariasDescTranspRetorno: 0,
+      diariasReducoes: [],
       diariasVeiculoProprioKm: 0,
       diariasComparacaoAerea: undefined,
       diariasVeiculoProprioKmConsiderado: 0,
@@ -82,6 +83,12 @@ export function sanitizeStateForOrgSwitch(
     if (nextCaps.dailies.embarkationMode === 'selector' && (state.diariasTrechosTransporte?.length ?? 0) > 0) {
       nextState.diariasTrechosTransporte = [];
       adjustments.push('Trechos de embarque ajustados para o seletor de adicional do novo tribunal.');
+    }
+    const reductions = state.diariasReducoes ?? [];
+    const nextReductions = reductions.filter(id => nextConfig.dailies?.rateReductions?.some(item => item.id === id));
+    if (nextReductions.length !== reductions.length) {
+      nextState.diariasReducoes = nextReductions;
+      adjustments.push('Reduções da diária removidas (não previstas para este órgão).');
     }
     if (!nextConfig.dailies?.ownVehicle?.enabled && (state.diariasVeiculoProprioKm ?? 0) > 0) {
       nextState.diariasVeiculoProprioKm = 0;

@@ -415,12 +415,15 @@ export const hydrateCalculatorState = (snapshot: unknown, savedRows: PayslipResu
             merged.diariasAutoridadeAssistida === 'ministro_stm' ||
             merged.diariasAutoridadeAssistida === 'juiz_federal' ||
             merged.diariasAutoridadeAssistida === 'juiz_militar' ||
+            merged.diariasAutoridadeAssistida === 'desembargador_trt' ||
+            merged.diariasAutoridadeAssistida === 'juiz_trabalho' ||
             merged.diariasAutoridadeAssistida === 'pgr_subprocurador' ||
             merged.diariasAutoridadeAssistida === 'procurador_regional' ||
             merged.diariasAutoridadeAssistida === 'procurador_republica'
         )
             ? merged.diariasAutoridadeAssistida
             : 'desembargador_trf',
+        diariasReducoes: Array.isArray(merged.diariasReducoes) ? merged.diariasReducoes.filter(id => typeof id === 'string') : [],
         diariasEquipeTrabalho: Boolean(merged.diariasEquipeTrabalho),
         diariasEquipeTrabalhoMaiorCargo: String(merged.diariasEquipeTrabalhoMaiorCargo || '').trim(),
         diariasVeiculoProprioKm: Math.max(0, Number(merged.diariasVeiculoProprioKm) || 0),

@@ -1,12 +1,493 @@
 {
   "org_slug": "tst",
-  "org_name": "Tribunal Superior do Trabalho",
-  "short_name": "TST",
+  "org_name": "Justiça do Trabalho (TST, CSJT e TRTs)",
+  "short_name": "TST / CSJT / TRTs",
   "power_name": "PJU",
   "sphere": "federal",
   "branch": "pju",
-  "status": "coming_soon",
-  "description": "Justiça do Trabalho — Tribunal Superior em preparação",
-  "display_order": 130,
-  "configuration": {}
+  "status": "beta",
+  "description": "Simulador para servidores do TST, do CSJT e dos TRTs, com as normas do CSJT. Em beta: falta conferir com contracheques reais.",
+  "display_order": 30,
+  "configuration": {
+    "payroll_rules": {
+      "overtime_month_hours": 200,
+      "specific_gratification_pss_defaults": {
+        "gas": true
+      }
+    },
+    "adicional_noturno": {
+      "enabled": true,
+      "rate": 0.25,
+      "reduced_hour_minutes": 52.5,
+      "block_for_commissioned": false,
+      "apply_to_overtime": true,
+      "norm_reference": "Lei nº 8.112/1990, art. 75, e Resolução CSJT nº 211/2017, art. 4º"
+    },
+    "dailies_rules": {
+      "embarkation_label": "Adicional de deslocamento",
+      "tariff_versions": [
+        {
+          "valid_from": "2026-01-01",
+          "valid_to": null,
+          "source": "Resolução CSJT nº 124/2013, Anexo I, sobre a diária de Ministro do STF de R$ 1.545,53; limite do Ato Conjunto TST/CSJT/GP nº 1/2026",
+          "minister_per_diem": 1545.53,
+          "rates": {
+            "ministro": 1545.53,
+            "desembargador": 1468.25,
+            "juiz": 1390.98,
+            "juiz_titular": 1390.98,
+            "juiz_substituto": 1390.98,
+            "cj": 850.04,
+            "analista": 850.04,
+            "tecnico": 695.49,
+            "auxiliar": 695.49,
+            "fc1": 695.49,
+            "fc2": 695.49,
+            "fc3": 695.49,
+            "fc4": 695.49,
+            "fc5": 695.49,
+            "fc6": 695.49
+          },
+          "embarkation_additional": {
+            "completo": 680.03,
+            "metade": 340.02
+          },
+          "per_diem_limit": 1153.37,
+          "embarkation_description": "O adicional de deslocamento é de 80% da diária básica de Analista Judiciário (art. 3º da Resolução CSJT nº 124/2013). Não é devido quando há veículo oficial. Em viagem de ida e volta, metade entra no dia da chegada ao destino e metade no dia da saída."
+        }
+      ],
+      "rate_reductions": [
+        {
+          "id": "outras_localidades",
+          "label": "Destino no país que não é sede de TRT",
+          "factor": 0.8,
+          "reference": "Anexo I da Resolução CSJT nº 124/2013. O valor cheio vale para cidade sede de TRT e para o exterior."
+        },
+        {
+          "id": "mais_de_7_dias",
+          "label": "Mais de 7 dias na mesma localidade e com a mesma finalidade",
+          "factor": 0.6,
+          "server_only": true,
+          "reference": "Art. 6º, §§ 3º a 5º, da Resolução CSJT nº 124/2013."
+        }
+      ],
+      "ldo_cap": {
+        "enabled": true,
+        "per_diem_limit": 1153.37,
+        "allocate_embarkation_by_day": true,
+        "after_discounts_by_day": true
+      },
+      "external_gloss": {
+        "hospedagem": 0.5,
+        "alimentacao": 0,
+        "transporte": 0
+      },
+      "discount_rules": {
+        "mandatory_benefit_discounts": true,
+        "holidays": []
+      },
+      "normative_info": {
+        "general_rule_label": "Resolução CNJ nº 73/2009",
+        "card_notice": "Valores da Resolução CSJT nº 124/2013, para os TRTs. O TST tem tabela própria (Ato GDGSET.GP nº 400/2026): se você é do TST, confira o valor com o órgão.",
+        "branch_rule_label": "Resolução CSJT nº 124/2013, com as alterações até a Resolução CSJT nº 385/2024",
+        "notes": [
+          "Os valores valem para os TRTs. No TST, o Ato GDGSET.GP nº 400/2026 paga ao servidor 60% da diária de Ministro do STF e tem outro adicional de deslocamento. Se você é do TST ou do CSJT, confira o valor com o órgão.",
+          "O TRT pode fixar diárias menores para viagens dentro da própria região (art. 6º, § 2º). Nesse caso, use o valor do seu tribunal em um crédito avulso.",
+          "O limite de R$ 1.153,37 é conferido em cada dia, já com o adicional e depois dos descontos dos auxílios. No dia de meia diária, vale metade do limite (art. 25-A).",
+          "Hospedagem fornecida pela Administração reduz a diária à metade (art. 2º, II, b). Alimentação e transporte fornecidos não têm redução prevista na Resolução."
+        ]
+      }
+    },
+    "transport_indemnity": {
+      "enabled": true,
+      "competenceMode": "previous_month",
+      "divisor": 20,
+      "incidences": {
+        "ir": false,
+        "pss": false,
+        "funpresp": false
+      },
+      "normativeLabel": "Res. CSJT nº 11/2005 • Ato CSJT nº 65/2026",
+      "info": "Ressarcimento de quem usa veículo próprio em serviço externo por força das atribuições do cargo. É pago no mês seguinte: valor integral a partir de 20 dias e 1/20 por dia abaixo disso.",
+      "notes": [
+        "O pagamento é feito no mês seguinte ao do serviço (art. 3º da Resolução CSJT nº 11/2005). Os dias informados são os do mês de serviço.",
+        "Valor integral a partir de 20 dias de serviço externo no mês; abaixo disso, 1/20 por dia (art. 2º).",
+        "Não acumula com passagens, auxílio-transporte ou outra vantagem paga pelo mesmo motivo, nem com o uso de veículo oficial.",
+        "Valor integral: R$ 2.391,30 desde 29/05/2026 (Ato CSJT nº 65/2026) e R$ 2.289,21 desde 01/03/2025 (Ato CSJT nº 39/2025). O pagamento depende de disponibilidade orçamentária do tribunal.",
+        "Para serviço de maio de 2026, o valor mudou no dia 29. A calculadora não divide o mês: confira com o tribunal."
+      ],
+      "versions": [
+        {
+          "validFrom": "2025-03-01",
+          "validTo": "2026-05-28",
+          "fullAmount": 2289.21,
+          "divisor": 20,
+          "incidences": {
+            "ir": false,
+            "pss": false,
+            "funpresp": false
+          },
+          "normativeLabel": "Res. CSJT nº 11/2005 • Ato CSJT nº 39/2025",
+          "reference": "Ato CSJT nº 39, de 29/04/2025, com efeitos desde 01/03/2025"
+        },
+        {
+          "validFrom": "2026-05-29",
+          "validTo": null,
+          "fullAmount": 2391.3,
+          "divisor": 20,
+          "incidences": {
+            "ir": false,
+            "pss": false,
+            "funpresp": false
+          },
+          "normativeLabel": "Res. CSJT nº 11/2005 • Ato CSJT nº 65/2026",
+          "reference": "Ato CSJT nº 65/2026, com efeitos desde 29/05/2026"
+        }
+      ]
+    },
+    "gaacta_rules": {
+      "enabled": true,
+      "versions": [
+        {
+          "validFrom": "2026-06",
+          "validTo": "2026-09",
+          "percentage": 0.15,
+          "reference": "No TST, no CSJT e na Enamat, a Resolução Administrativa TST nº 2.921/2026 instituiu a GAACTA, com efeitos desde 01/06/2026.",
+          "notice": "De junho a agosto de 2026, a GAACTA existia só no TST, no CSJT e na Enamat. Nos TRTs, ela começa em setembro de 2026."
+        },
+        {
+          "validFrom": "2026-09",
+          "validTo": null,
+          "percentage": 0.15,
+          "reference": "Nos TRTs, a Resolução CSJT nº 458/2026 instituiu a GAACTA, com efeitos desde 01/09/2026. No TST, no CSJT e na Enamat vale a Resolução Administrativa TST nº 2.921/2026."
+        }
+      ]
+    },
+    "commission_rules": {
+      "enabled": true,
+      "gaacta_source": {
+        "label": "Resolução CSJT nº 458/2026, arts. 2º a 4º, e Resolução Administrativa TST nº 2.921/2026",
+        "url": "https://juslaboris.tst.jus.br/handle/20.500.12178/272035"
+      }
+    },
+    "credit_incidence_rules": {
+      "thirteenth": {
+        "gaacta": [
+          {
+            "ir": false,
+            "pss": false,
+            "reference": "Resolução CSJT nº 458/2026, art. 5º"
+          }
+        ]
+      }
+    },
+    "birth_allowance_rules": {
+      "enabled": true,
+      "versions": [
+        {
+          "valid_from": "2023-05-01",
+          "valid_to": null,
+          "additionalChildPercent": 50,
+          "source": "Lei nº 8.112/1990, art. 196",
+          "incidences": {
+            "ir": false,
+            "pss": false,
+            "funpresp": false,
+            "ceiling": false
+          }
+        }
+      ]
+    },
+    "gecc_rules": {
+      "enabled": true,
+      "versions": [
+        {
+          "valid_from": "2026-12-01",
+          "valid_to": null,
+          "source": "https://juslaboris.tst.jus.br/handle/20.500.12178/273604",
+          "hoursMode": "certified",
+          "minutesPerHour": 60,
+          "planningMaxPercent": 0,
+          "annualHoursLimit": 120,
+          "exceptionalHoursLimit": 120,
+          "incidences": {
+            "ir": true,
+            "pss": false,
+            "ceiling": false,
+            "funpresp": false
+          },
+          "educationLevels": [
+            {
+              "id": "medio",
+              "label": "Sem nível superior"
+            },
+            {
+              "id": "superior",
+              "label": "Nível superior"
+            },
+            {
+              "id": "especializacao",
+              "label": "Especialização"
+            },
+            {
+              "id": "especializacao_area",
+              "label": "Especialização na área do curso"
+            },
+            {
+              "id": "mestrado",
+              "label": "Mestrado"
+            },
+            {
+              "id": "doutorado",
+              "label": "Doutorado"
+            }
+          ],
+          "activities": [
+            {
+              "id": "jt_instrutoria",
+              "kind": "course",
+              "label": "Instrutoria presencial ou a distância",
+              "rates": {
+                "medio": 1.28,
+                "superior": 1.6,
+                "especializacao": 1.7,
+                "especializacao_area": 1.75,
+                "mestrado": 1.8,
+                "doutorado": 1.9
+              },
+              "allowPlanning": false,
+              "hoursBasisNote": "O percentual do ato é o máximo por hora. O tribunal pode pagar menos."
+            },
+            {
+              "id": "jt_conteudo_ead",
+              "kind": "course",
+              "label": "Elaboração de conteúdo para curso a distância",
+              "rates": {
+                "medio": 1.28,
+                "superior": 1.6,
+                "especializacao": 1.7,
+                "especializacao_area": 1.75,
+                "mestrado": 1.8,
+                "doutorado": 1.9
+              },
+              "allowPlanning": false,
+              "hoursBasisNote": "O percentual do ato é o máximo por hora. O tribunal pode pagar menos."
+            },
+            {
+              "id": "jt_coordenacao_pedagogica",
+              "kind": "course",
+              "label": "Coordenação técnica ou pedagógica",
+              "rates": {
+                "medio": 1.28,
+                "superior": 1.6,
+                "especializacao": 1.7,
+                "especializacao_area": 1.75,
+                "mestrado": 1.8,
+                "doutorado": 1.9
+              },
+              "allowPlanning": false,
+              "hoursBasisNote": "O percentual do ato é o máximo por hora. O tribunal pode pagar menos."
+            },
+            {
+              "id": "jt_material_didatico",
+              "kind": "course",
+              "label": "Elaboração de material didático",
+              "rates": {
+                "medio": 0.8,
+                "superior": 1.0,
+                "especializacao": 1.05,
+                "especializacao_area": 1.05,
+                "mestrado": 1.1,
+                "doutorado": 1.15
+              },
+              "allowPlanning": false,
+              "hoursBasisNote": "O percentual do ato é o máximo por hora. O tribunal pode pagar menos."
+            },
+            {
+              "id": "jt_monitoria",
+              "kind": "course",
+              "label": "Monitoria",
+              "rates": {
+                "medio": 0.72,
+                "superior": 0.9,
+                "especializacao": 0.95,
+                "especializacao_area": 1.0,
+                "mestrado": 1.05,
+                "doutorado": 1.1
+              },
+              "allowPlanning": false,
+              "hoursBasisNote": "O percentual do ato é o máximo por hora. O tribunal pode pagar menos."
+            },
+            {
+              "id": "jt_banca",
+              "kind": "exam",
+              "label": "Banca examinadora ou comissão de concurso",
+              "rates": {
+                "medio": 1.28,
+                "superior": 1.6,
+                "especializacao": 1.7,
+                "especializacao_area": 1.75,
+                "mestrado": 1.8,
+                "doutorado": 1.9
+              },
+              "allowPlanning": false,
+              "hoursBasisNote": "O percentual do ato é o máximo por hora. O tribunal pode pagar menos."
+            },
+            {
+              "id": "jt_logistica_planejamento",
+              "kind": "exam",
+              "label": "Planejamento e coordenação da logística de concurso",
+              "rates": {
+                "medio": 0.72,
+                "superior": 0.9,
+                "especializacao": 0.95,
+                "especializacao_area": 1.0,
+                "mestrado": 1.05,
+                "doutorado": 1.1
+              },
+              "allowPlanning": false,
+              "hoursBasisNote": "O percentual do ato é o máximo por hora. O tribunal pode pagar menos."
+            },
+            {
+              "id": "jt_supervisao",
+              "kind": "exam",
+              "label": "Supervisão de concurso",
+              "rates": {
+                "medio": 0.72,
+                "superior": 0.9,
+                "especializacao": 0.95,
+                "especializacao_area": 1.0,
+                "mestrado": 1.05,
+                "doutorado": 1.1
+              },
+              "allowPlanning": false,
+              "hoursBasisNote": "O percentual do ato é o máximo por hora. O tribunal pode pagar menos."
+            },
+            {
+              "id": "jt_logistica_execucao",
+              "kind": "exam",
+              "label": "Execução da logística de concurso",
+              "rates": {
+                "medio": 0.64,
+                "superior": 0.8,
+                "especializacao": 0.85,
+                "especializacao_area": 0.85,
+                "mestrado": 0.9,
+                "doutorado": 0.95
+              },
+              "allowPlanning": false,
+              "hoursBasisNote": "O percentual do ato é o máximo por hora. O tribunal pode pagar menos."
+            },
+            {
+              "id": "jt_avaliacao_resultados",
+              "kind": "exam",
+              "label": "Avaliação de resultados",
+              "rates": {
+                "medio": 0.56,
+                "superior": 0.7,
+                "especializacao": 0.75,
+                "especializacao_area": 0.75,
+                "mestrado": 0.8,
+                "doutorado": 0.85
+              },
+              "allowPlanning": false,
+              "hoursBasisNote": "O percentual do ato é o máximo por hora. O tribunal pode pagar menos."
+            }
+          ]
+        }
+      ]
+    },
+    "org_capabilities": {
+      "dailies": {
+        "normProfile": "generic",
+        "embarkationMode": "selector",
+        "defaultAssistedAuthority": "desembargador_trt",
+        "assistedAuthorities": [
+          {
+            "id": "desembargador_trt",
+            "label": "Desembargador do Trabalho ou Juiz Auxiliar",
+            "rateKey": "desembargador"
+          },
+          {
+            "id": "juiz_trabalho",
+            "label": "Juiz do Trabalho titular ou substituto",
+            "rateKey": "juiz_titular"
+          }
+        ]
+      },
+      "overtime": {
+        "defaultWeeklyHours": 40,
+        "defaultDivisor": 200,
+        "normBadgePrefix": "Res. CSJT nº 101/2012",
+        "formulaLabel": "Res. CSJT nº 101/2012, art. 7º: divisor 200",
+        "helpNormReference": "arts. 4º a 8º da Resolução CSJT nº 101/2012 e, no TST e no CSJT, arts. 21 a 23 do Ato Conjunto TST.CSJT.GP nº 63/2024",
+        "nightOvertimeNormReference": "Resolução CSJT nº 211/2017, art. 4º",
+        "gaactaCumulationNote": "No TST e no CSJT, a Resolução Administrativa TST nº 2.940/2026 permite receber a GAACTA e as horas extras juntas. A norma dos TRTs não trata do assunto: confirme com o tribunal. Quem ocupa CJ só recebe hora extra em sábado, domingo, feriado ou recesso.",
+        "weeklyHoursPresets": [
+          {
+            "hours": 40,
+            "divisor": 200,
+            "label": "40h semanais (Divisor 200) — Regra da Justiça do Trabalho",
+            "shortLabel": "40h semanais (Divisor 200)"
+          },
+          {
+            "hours": 30,
+            "divisor": 150,
+            "label": "30h semanais (Divisor 150) — Jornada legal especial, no TST e no CSJT"
+          },
+          {
+            "hours": 20,
+            "divisor": 100,
+            "label": "20h semanais (Divisor 100) — Jornada legal especial, no TST e no CSJT"
+          }
+        ],
+        "customWeeklyHoursLabel": "Outra jornada personalizada..."
+      },
+      "nightShiftHelp": {
+        "normProfile": "generic"
+      },
+      "transportIndemnity": {
+        "allowCommissionedAdHoc": false,
+        "eligibilityHelpText": "Destinada a quem faz serviço externo com meio próprio de locomoção por força das atribuições do cargo, como o Oficial de Justiça Avaliador Federal. Conte só os dias de serviço externo efetivo."
+      },
+      "specialCompensation": {
+        "gaactaAvailable": true,
+        "historicalLicenseAvailable": false,
+        "normativeProfile": "generic",
+        "gaactaStart": "2026-06",
+        "gaactaBeforeStartWarning": "A GAACTA começa em junho de 2026 no TST, no CSJT e na Enamat e em setembro de 2026 nos TRTs.",
+        "gaactaNotes": [
+          "Vale para CJ-1 a CJ-4. Nos TRTs, só três CJ-4 por tribunal recebem: Secretário-Geral da Presidência, Secretário-Geral Judiciário e Diretor-Geral (art. 3º, parágrafo único).",
+          "Quem é servidor do Judiciário tem 15% sobre a remuneração. Quem ocupa CJ sem vínculo efetivo, ou veio de fora do Judiciário, tem 15% só sobre o valor do CJ (art. 4º).",
+          "A GAACTA depende de trabalho presencial. O Ato CSJT.GP.SG.SEJUR nº 154/2026 detalhou a exigência nos TRTs. Confira a sua situação com o tribunal."
+        ],
+        "gaactaVacationNote": "O art. 5º da Resolução CSJT nº 458/2026 deixa a GAACTA fora da base de adicionais e gratificações, como o terço de férias. A opção GAACTA abaixo serve só para simulação.",
+        "gaactaThirteenthNotes": [
+          "A GAACTA entra na base do 13º (Resolução CSJT nº 458/2026, art. 5º, parágrafo único, e, no TST, Resolução Administrativa nº 2.921/2026). Ela não é somada automaticamente: em Personalizar cálculo, marque GAACTA na composição ou informe o valor do contracheque.",
+          "Nesta simulação, a parte da GAACTA fica sem Imposto de Renda e sem previdência, por ser indenizatória. A opção da composição usa o valor mensal inteiro. Confirme com o tribunal a proporção de meses."
+        ]
+      },
+      "occupationalPay": {
+        "usesCjfCommissionReference": false,
+        "insalubridadeNormBadge": "Lei nº 8.270/1991, art. 12",
+        "dangerPayNormativeProfile": "generic"
+      },
+      "gecc": {
+        "normativeProfile": "generic",
+        "normBadge": "Ato Conjunto CSJT.ENAMAT.GP nº 69/2026 · Portaria CNJ nº 351/2025"
+      },
+      "birthAllowance": {
+        "normativeProfile": "generic",
+        "normBadge": "Lei nº 8.112/1990, art. 196"
+      },
+      "benefits": {
+        "normativeProfile": "pju_generic",
+        "showPjuJointOrdinances": true,
+        "proportionalFoodLabelTag": "PJU"
+      },
+      "abateTeto": {
+        "allowSubstitutionEstimate": false
+      }
+    }
+  }
 }

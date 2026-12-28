@@ -346,6 +346,7 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
                 },
                 ldoCap: {
                     allocateEmbarkationByDay: effective.dailies_rules.ldo_cap?.allocate_embarkation_by_day === true,
+                    afterDiscountsByDay: effective.dailies_rules.ldo_cap?.after_discounts_by_day === true,
                     enabled: Boolean(activeDailiesTariff || effective.dailies_rules.ldo_cap?.enabled),
                     perDiemLimit: activeDailiesTariff?.per_diem_limit ??
                         Number(effective.dailies_rules.ldo_cap?.per_diem_limit ?? 0),
@@ -366,8 +367,10 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
                     holidayCalendarReference: effective.dailies_rules.discount_rules?.holiday_calendar_reference,
                     holidayCalendarVersion: effective.dailies_rules.discount_rules?.holiday_calendar_version,
                 },
+                rateReductions: effective.dailies_rules.rate_reductions?.map(({ server_only, ...item }) => ({ ...item, serverOnly: server_only === true })),
                 normativeInfo: effective.dailies_rules.normative_info || activeDailiesTariff
                     ? {
+                        cardNotice: effective.dailies_rules.normative_info?.card_notice,
                         generalRuleLabel: effective.dailies_rules.normative_info?.general_rule_label,
                         branchRuleLabel: effective.dailies_rules.normative_info?.branch_rule_label,
                         localRuleLabel: activeDailiesTariff?.source ?? effective.dailies_rules.normative_info?.local_rule_label,

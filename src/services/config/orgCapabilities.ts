@@ -1,4 +1,5 @@
 import { getGasPesquisaRate } from '../../utils/gratificationSelection';
+import { GAACTA_THIRTEENTH_NOTES, GAACTA_VACATION_NOTES } from '../../utils/gaactaTexts';
 import type {
   AssistedAuthorityOption,
   CourtConfig,
@@ -233,6 +234,7 @@ export const resolveOrgCapabilities = (
       nightOvertimeNormReference: caps?.overtime?.nightOvertimeNormReference ?? 'art. 75 da Lei nº 8.112/1990',
       gaactaIncompatibilityReference: caps?.overtime?.gaactaIncompatibilityReference
         ?? (scNormProfile === 'stm' ? 'Res. STM nº 397/2026, art. 6º' : undefined),
+      gaactaCumulationNote: caps?.overtime?.gaactaCumulationNote,
       customWeeklyHoursLabel: caps?.overtime?.customWeeklyHoursLabel ?? 'Outra jornada personalizada...',
     },
     nightShiftHelp: {
@@ -280,6 +282,9 @@ export const resolveOrgCapabilities = (
             : undefined),
       gaactaBeforeStartWarning: caps?.specialCompensation?.gaactaBeforeStartWarning
         ?? (scNormProfile === 'stm' ? 'A GAACTA tem efeitos financeiros na JMU a partir de junho de 2026.' : undefined),
+      gaactaNotes: caps?.specialCompensation?.gaactaNotes ?? [],
+      gaactaVacationNote: caps?.specialCompensation?.gaactaVacationNote ?? GAACTA_VACATION_NOTES[scNormProfile],
+      gaactaThirteenthNotes: caps?.specialCompensation?.gaactaThirteenthNotes ?? GAACTA_THIRTEENTH_NOTES[scNormProfile],
     },
     occupationalPay: {
       usesCjfCommissionReference: caps?.occupationalPay?.usesCjfCommissionReference ?? false,

@@ -149,7 +149,11 @@ export const DailiesCard: React.FC<DailiesCardProps> = ({ state: savedState, inp
         { id: 'analista', label: 'Analista Judiciário', cargo: 'Analista Judiciário', funcao: '' },
         ...(/auxiliar/i.test(state.cargo) ? [{ id: 'tecnico', label: 'Técnico Judiciário', cargo: 'Técnico Judiciário', funcao: '' }] : [])
     ];
+    const reductions = (courtConfig?.dailies?.rateReductions ?? []).filter(item => !(item.serverOnly && isMagistrate));
+    const toggleReduction = (reductionId: string, checked: boolean) => update('diariasReducoes', checked
+        ? [...(state.diariasReducoes ?? []), reductionId] : (state.diariasReducoes ?? []).filter(item => item !== reductionId));
     const conditions = [
+        ...reductions.filter(item => state.diariasReducoes?.includes(item.id)).map(item => `${item.label}: diária a ${(item.factor * 100).toLocaleString('pt-BR')}%`),
         !isMagistrate && state.diariasEquipeTrabalho && `Equipe: ${teamOptions.find(option => option.id === state.diariasEquipeTrabalhoMaiorCargo)?.label || 'maior diária da equipe'}`,
         !isMagistrate && state.diariasAssessoramentoMagistrado && `Assessoramento: ${info.assisted?.authorityLabel || 'autoridade selecionada'}${state.diariasAcompanhamentoIntegral ? (isMpuDailies ? ' · assessoramento especial' : ' · acompanhamento integral') : ''}`,
         info.ownVehicleConfig?.enabled && (state.diariasVeiculoProprioKm ?? 0) > 0 && `Veículo próprio: ${(state.diariasVeiculoProprioKm ?? 0).toLocaleString('pt-BR')} km informados${info.ownVehicle.capped ? ` (limitado a ${info.ownVehicle.kmConsiderado.toLocaleString('pt-BR')} km)` : ''}`,
@@ -161,6 +165,17 @@ export const DailiesCard: React.FC<DailiesCardProps> = ({ state: savedState, inp
     return <div className="space-y-4 text-neutral-700 dark:text-neutral-200">
         {!draft ? <>
             {travelFields}
+            {courtConfig?.dailies?.normativeInfo?.cardNotice && <p className={hintClass}>{courtConfig.dailies.normativeInfo.cardNotice}</p>}
+            {reductions.length > 0 && <fieldset className="space-y-2">
+                <legend className={styles.label}>Destino e duração</legend>
+                {reductions.map(item => <div key={item.id}>
+                    <label className={styles.checkboxLabel}>
+                        <input type="checkbox" className={styles.checkbox} checked={Boolean(state.diariasReducoes?.includes(item.id))} onChange={event => toggleReduction(item.id, event.target.checked)} />
+                        <span>{item.label} ({(item.factor * 100).toLocaleString('pt-BR')}% da diária)</span>
+                    </label>
+                    {item.reference && <p className={hintClass}>{item.reference}</p>}
+                </div>)}
+            </fieldset>}
             {info.ownVehicleConfig?.enabled && <div>
                 <label htmlFor={`${id}-own-vehicle-km`} className={styles.label}>Deslocamento em veículo próprio (km ida e volta)</label>
                 <input id={`${id}-own-vehicle-km`} type="number" min="0" step="1" className={styles.input} value={state.diariasVeiculoProprioKm || ''} onChange={e => update('diariasVeiculoProprioKm', nonNegative(e.target.value))} placeholder="0" data-calculator="true" />

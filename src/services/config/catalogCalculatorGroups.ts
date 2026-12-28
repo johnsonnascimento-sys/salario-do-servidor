@@ -46,7 +46,7 @@ export const calculatorPowerHubs: PowerHubDefinition[] = [
     power_name: 'PJU',
     org_name: 'Poder Judiciário da União',
     short_name: 'PJU',
-    description: 'Simulador unificado do PJU com regras validadas (JMU, CJF/TRFs) e Regra geral da Lei nº 11.416/2006.',
+    description: 'Simulador unificado do PJU com regras próprias da JMU, da Justiça Federal e da Justiça do Trabalho e com a Regra geral da Lei nº 11.416/2006.',
     general_slug: 'pju-geral',
     display_order: 10,
   },

@@ -15,12 +15,14 @@ import {
     calculateOwnVehicleIndemnity,
     countDeductibleDaysInRange,
     countCalendarDaysInRange,
+    enumerateDaysInRange,
     resolveDailiesDailyRate,
     resolveDailiesDiscountDays,
     resolveDailiesDiscountRules,
     resolveDailiesEmbarkationAdditional,
     summarizeDailiesPeriodMode
 } from '../../../../utils/dailiesRules';
+import { applyPotentialDayCap, splitTravelDays, spreadDiscountDays } from '../../../../utils/dailiesDayCap';
 import { calculateBenefits } from './benefitsCalculations';
 import { getPayrollRules } from './configRules';
 import { transportAttendanceMaxDays } from '../../../config/benefitReference';
@@ -132,6 +134,7 @@ export async function calculateDailies(params: IAgencyCalculationParams): Promis
         assessoramentoMagistrado: Boolean(params.diariasAssessoramentoMagistrado),
         acompanhamentoIntegral: Boolean(params.diariasAcompanhamentoIntegral),
         autoridadeAssistida: params.diariasAutoridadeAssistida,
+        reducoes: params.diariasReducoes,
         equipeTrabalho: Boolean(params.diariasEquipeTrabalho),
         equipeTrabalhoMaiorCargo: params.diariasEquipeTrabalhoMaiorCargo
     });
@@ -150,26 +153,27 @@ export async function calculateDailies(params: IAgencyCalculationParams): Promis
     });
 
     // 3. Bruto + corte por teto LDO
+    const capAfterDiscounts = dailiesConfig?.ldoCap?.afterDiscountsByDay === true;
+    const embarkationDay = dailiesConfig?.ldoCap?.allocateEmbarkationByDay
+        ? params.diariasEmbarque === 'completo' ? 'ida_e_volta' as const : params.diariasEmbarqueSentido ?? 'indefinido' as const
+        : undefined;
     const cappedGross = applyLdoCapToDailiesGross({
         dailiesQty,
         dailiesRate: valorDiaria,
         embarkationAdditional: adicionalEmbarque,
-        enabled: Boolean(dailiesConfig?.ldoCap?.enabled),
+        enabled: Boolean(dailiesConfig?.ldoCap?.enabled) && !capAfterDiscounts,
         perDiemLimit: Number(dailiesConfig?.ldoCap?.perDiemLimit ?? 0),
-        embarkationDay: dailiesConfig?.ldoCap?.allocateEmbarkationByDay
-            ? params.diariasEmbarque === 'completo' ? 'ida_e_volta' : params.diariasEmbarqueSentido ?? 'indefinido'
-            : undefined,
+        embarkationDay,
     });
     const diariasBruto = cappedGross.gross;
-    const corteLdo = cappedGross.cut;
-    const diariasAposCorte = Math.max(0, diariasBruto - corteLdo);
+    let corteLdo = cappedGross.cut;
 
     // 4. Glosa Externa (reducoes percentuais)
     let percentGlosa = 0;
     if (params.diariasExtHospedagem) percentGlosa += dailiesConfig?.externalGloss?.hospedagem ?? 0;
     if (params.diariasExtAlimentacao) percentGlosa += dailiesConfig?.externalGloss?.alimentacao ?? 0;
     if (params.diariasExtTransporte) percentGlosa += dailiesConfig?.externalGloss?.transporte ?? 0;
-    const glosaExterno = (dailiesQty * valorDiaria) * percentGlosa;
+    let glosaExterno = (dailiesQty * valorDiaria) * percentGlosa;
 
     // 5. Deducoes Internas
     const benefits = await calculateBenefits(params);
@@ -218,13 +222,31 @@ export async function calculateDailies(params: IAgencyCalculationParams): Promis
         ? auxTransportePorDia * 0.5
         : 0;
     const totalDeducoes = deducaoAlimentacao + deducaoTransporte;
+    if (capAfterDiscounts && dailiesQty > 0) {
+        const travelDays = splitTravelDays(dailiesQty).length;
+        const periodShares = periodSummary ? enumerateDaysInRange(params.diariasDataInicio, params.diariasDataFim)
+            .map(day => day.isWeekend || effectiveHolidays.includes(day.isoDate) ? 0
+                : day.isoDate === periodSummary.returnDate && periodSummary.halfDiscountApplied ? 0.5 : 1) : null;
+        const foodShares = periodShares ?? spreadDiscountDays(discountDays.foodDays, travelDays);
+        const transportShares = periodShares ?? spreadDiscountDays(discountDays.transportDays, travelDays);
+        const foodPerDay = discountDays.foodDays > 0 ? deducaoAlimentacao / discountDays.foodDays : 0;
+        const transportPerDay = discountDays.transportDays > 0 ? auxTransportePorDia : 0;
+        const capped = applyPotentialDayCap({
+            dailiesQty, dailiesRate: valorDiaria, embarkationAdditional: adicionalEmbarque, embarkationDay,
+            perDiemLimit: dailiesConfig.ldoCap?.enabled ? Number(dailiesConfig.ldoCap.perDiemLimit) || 0 : 0,
+            lodgingGloss: params.diariasExtHospedagem ? percentGlosa : 0,
+            dayDeductions: foodShares.map((share, index) => share * foodPerDay + (transportShares[index] ?? 0) * transportPerDay),
+        });
+        corteLdo = capped.cut;
+        if (params.diariasExtHospedagem) glosaExterno = capped.gloss;
+    }
 
     // 6. Veiculo proprio e Liquido (minimo zero nas diarias antes do ressarcimento por km)
     const ownVehicle = calculateOwnVehicleIndemnity(params.diariasVeiculoProprioKm ?? 0, dailiesConfig.ownVehicle);
     if (ownVehicle.valor > 0 && dailiesConfig.ownVehicle?.requireAirCostComparison) {
         validateAirCostComparison(params.diariasComparacaoAerea, ownVehicle.valor);
     }
-    const diariasLiquido = Math.max(0, diariasAposCorte - glosaExterno - totalDeducoes);
+    const diariasLiquido = Math.max(0, diariasBruto - corteLdo - glosaExterno - totalDeducoes);
     const brutoTotal = diariasBruto + ownVehicle.valor;
     const valorTotal = diariasLiquido + ownVehicle.valor;
 
