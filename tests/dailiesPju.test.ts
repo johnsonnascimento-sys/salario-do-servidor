@@ -405,7 +405,8 @@ test('tabela nominal ativa do CJF substitui valores derivados e mantém os parâ
     } } as EffectiveConfig);
     assert.equal(resolveDailiesDailyRate({ dailiesConfig: dailies, cargo: 'tecnico' }), 695.49);
     assert.equal(resolveDailiesDailyRate({ dailiesConfig: dailies, cargo: 'tecnico', funcao: 'CJ-4' }), 850.04);
-    assert.equal(resolveDailiesDailyRate({ dailiesConfig: dailies, cargo: 'analista', funcao: 'FC-1' }), 695.49);
+    assert.equal(resolveDailiesDailyRate({ dailiesConfig: dailies, cargo: 'analista', funcao: 'FC-1' }), 850.04, 'a FC não reduz a diária do cargo');
+    assert.equal(resolveDailiesDailyRate({ dailiesConfig: dailies, cargo: 'analista', funcao: 'FC-1', foraDaCarreira: true }), 695.49);
     assert.equal(resolveAssistedAuthorityDailyRate(dailies, 'ministro_cjf').serverRate, 1236.42);
     assert.equal(resolveDailiesEmbarkationAdditional({ dailiesConfig: dailies, embarkationType: 'completo' }), 680);
     assert.equal(dailies?.ldoCap?.perDiemLimit, 1165.27);

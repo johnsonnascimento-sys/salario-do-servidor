@@ -1,3 +1,11 @@
+## Diária do analista com função comissionada na Justiça Federal — 28/12/2026
+
+- **Correção:** o analista com FC passa a receber a diária do cargo, R$ 850,04. Antes o site usava a da função, R$ 695,49.
+- **Regra:** na carreira, a FC não muda a diária do cargo. O cargo em comissão continua com R$ 850,04. Quem vem de fora da carreira com FC continua com R$ 695,49.
+- **Não muda:** técnico, auxiliar e os outros órgãos. Sem migration.
+- **Norma:** Portaria CJF nº 315/2026, art. 1º, e Resolução CJF nº 340/2015, art. 10. Elas não tratam do analista com FC. Ver [Diárias](src/docs/regras/DIARIAS.md).
+- **Testes:** `tests/cjfDailiesByCareer.test.ts`, `tests/dailiesPju.test.ts`.
+
 ## Simulador da Justiça do Trabalho, em beta — 28/12/2026
 
 - **Banco:** `20261230220000_labor_courts_beta.sql` cadastra as normas do CSJT na ficha `tst`, abre o simulador em beta e registra os atos em `/admin/normas`. Aplicada em produção em 28/12/2026 (versão 20261228162237).

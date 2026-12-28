@@ -25,7 +25,8 @@ Quando a mudança afetar os dias elegíveis de diligência externa, consulte [In
    - Membro de TRF (Desembargador Federal): 95% da diária de Ministro do STF (R$ 1.468,25).
    - Juiz Federal ou Juiz Federal Substituto: 95% da diária do membro do TRF (R$ 1.394,84).
    - Analista Judiciário ou Cargo em Comissão (CJ-1 a CJ-4): 55% da diária de Ministro do STF (R$ 850,04).
-   - Técnico Judiciário ou Função Comissionada (FC-1 a FC-6): 45% da diária de Ministro do STF (R$ 695,49).
+   - Técnico Judiciário: 45% da diária de Ministro do STF (R$ 695,49).
+   - Função Comissionada (FC-1 a FC-6): só define a diária de quem vem de fora da carreira (45%, R$ 695,49). Na carreira vale o cargo efetivo: o analista com FC recebe R$ 850,04. A Portaria CJF nº 315/2026 não trata do acúmulo; a leitura foi adotada em 28/12/2026, com base em tabela de valores da Justiça Federal organizada só por cargo efetivo.
    - Auxiliar Judiciário: equipara-se ao Técnico Judiciário (45%, conforme art. 10, § 7º).
 3. Escalonamento no Superior Tribunal Militar (Ato Normativo STM Nº 799/2024):
    - Ministro do STM: 100% da diária de Ministro do STF (R$ 1.466,95).

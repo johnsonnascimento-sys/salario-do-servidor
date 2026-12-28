@@ -45,6 +45,8 @@ export interface ResolveDailyRateInput {
     cargo: string;
     funcao?: string;
     hasCommissionRole?: boolean;
+    /** Quem vem de fora da carreira recebe pela FC. Na carreira, a FC não muda a diária do cargo. */
+    foraDaCarreira?: boolean;
     assessoramentoMagistrado?: boolean;
     acompanhamentoIntegral?: boolean;
     autoridadeAssistida?: DiariasAutoridadeAssistida;
@@ -90,7 +92,8 @@ const pickCaseInsensitive = (values: Record<string, number> | undefined, keyCand
 export const resolveRateKeyCandidates = (
     cargo: string,
     funcao?: string,
-    hasCommissionRole?: boolean
+    hasCommissionRole?: boolean,
+    foraDaCarreira?: boolean
 ): string[] => {
     const candidates: string[] = [];
     const rawFuncao = normalizeKey(funcao || '');
@@ -107,7 +110,7 @@ export const resolveRateKeyCandidates = (
             candidates.push(cleanFuncao);
         }
         candidates.push('cj', 'cc', 'cargo_comissao', 'comissao');
-    } else if (cleanFuncao) {
+    } else if (cleanFuncao && foraDaCarreira) {
         candidates.push(cleanFuncao);
     }
 
@@ -127,6 +130,7 @@ export const resolveRateKeyCandidates = (
     } else if (normalizedCargo) {
         candidates.push(normalizedCargo);
     }
+    if (cleanFuncao) candidates.push(cleanFuncao);
 
     return Array.from(new Set(candidates));
 };
@@ -232,6 +236,7 @@ export const resolveDailiesDailyRate = ({
     cargo,
     funcao,
     hasCommissionRole,
+    foraDaCarreira,
     assessoramentoMagistrado,
     acompanhamentoIntegral,
     autoridadeAssistida,
@@ -243,7 +248,7 @@ export const resolveDailiesDailyRate = ({
 }: ResolveDailyRateInput): number => {
     const cleanFuncao = normalizeKey(funcao || '').replace(/[\s\-_]/g, '');
     const isCommission = hasCommissionRole ?? Boolean(cleanFuncao && (cleanFuncao.startsWith('cj') || cleanFuncao.startsWith('cc') || cleanFuncao === 'cne'));
-    const fallbackCandidates = resolveRateKeyCandidates(cargo, funcao, isCommission);
+    const fallbackCandidates = resolveRateKeyCandidates(cargo, funcao, isCommission, foraDaCarreira);
 
     const derived = dailiesConfig?.derivedFromMinister;
     const ministerPerDiem = derived?.enabled ? Math.max(0, Number(derived.ministerPerDiem || 0)) : 0;
