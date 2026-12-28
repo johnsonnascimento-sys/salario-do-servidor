@@ -1,4 +1,5 @@
 const ALLOWED_EXACT_ROUTES = new Set([
+  '/',
   '/minha-area',
   '/minha-area/holerites',
   '/beta-access',

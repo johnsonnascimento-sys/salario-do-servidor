@@ -246,7 +246,7 @@ export default function UserAccess() {
     <div className="min-h-screen bg-brand-ink font-sans text-white dark:bg-neutral-950">
       <header className="border-b border-white/10 bg-brand-ink/95 backdrop-blur-md dark:border-neutral-800 dark:bg-neutral-950/95">
         <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <Link to="/beta-access" className="flex min-w-0 items-center gap-3 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sky">
+          <Link to="/" className="flex min-w-0 items-center gap-3 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sky">
             <img src={logo} alt="Salário do Servidor" className="h-10 w-10 shrink-0 object-contain" />
             <span className="flex min-w-0 flex-col">
               <span className="truncate text-h4 font-extrabold leading-tight tracking-tight text-white">
@@ -255,7 +255,7 @@ export default function UserAccess() {
               <span className="truncate text-overline leading-tight text-neutral-300 dark:text-neutral-400">Simulador de Holerites</span>
             </span>
           </Link>
-          <Link to="/beta-access" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-body font-semibold text-white transition-colors hover:border-brand-sky hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sky dark:border-neutral-700 dark:bg-neutral-900">
+          <Link to="/" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-body font-semibold text-white transition-colors hover:border-brand-sky hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sky dark:border-neutral-700 dark:bg-neutral-900">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>Voltar ao início</span>
           </Link>

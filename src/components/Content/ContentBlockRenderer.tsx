@@ -197,7 +197,7 @@ export const ContentBlockRenderer: React.FC<ContentBlockRendererProps> = ({
             );
 
           case 'simulator_cta': {
-            const target = block.orgSlug ? `/simulador/${block.orgSlug}` : '/beta-access#simulators';
+            const target = block.orgSlug ? `/simulador/${block.orgSlug}` : '/#simulators';
             return (
               <section
                 key={`${block.type}-${index}`}

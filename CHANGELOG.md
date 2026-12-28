@@ -1,3 +1,11 @@
+## Catálogo na página inicial — 28/12/2026
+
+- **Página inicial (`/`):** mostra o catálogo com os simuladores disponíveis. A página "Plataforma em desenvolvimento" foi removida.
+- **Endereços antigos:** `/beta-access` e `/home` levam a `/`, com parâmetros e âncora. Em `vercel.json`, o redirecionamento é temporário, para permitir voltar atrás.
+- **Links internos:** menu, simulador, guias, Minha Área, Quem Somos, Privacidade e Apoiar apontam para `/` e `/#simulators`.
+- **Não muda:** nenhum cálculo, status de órgão ou configuração. O cadastro de novas contas segue em beta fechado.
+- **Testes:** `scripts/test-p1-security.mjs` e `npm run test:catalog-pipeline`.
+
 ## TJSP: simulador em beta, sem holerite real conferido — 27/12/2026
 
 - **Status:** o TJSP passa de **Em breve** para **Beta**, por decisão do usuário (D-09, alternativa). Passa a abrir no catálogo, na busca, no comparador e nos exemplos do guia.
