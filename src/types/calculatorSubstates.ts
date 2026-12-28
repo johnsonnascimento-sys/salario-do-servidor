@@ -98,6 +98,9 @@ export interface DailiesCalculatorState {
   diariasEquipeTrabalho: boolean;
   diariasEquipeTrabalhoMaiorCargo: string;
   diariasVeiculoProprioKm?: number;
+  /** Viagem ao exterior. Presente só quando a pessoa escolhe viagem internacional. */
+  diariasExterior?: import('./dailiesAbroad').DailiesAbroadInput;
+  diariasExteriorMemory?: import('./dailiesAbroad').DailiesAbroadMemory;
   diariasComparacaoAerea?: { vooRegular?: boolean; custoVeiculo?: number; custoAereo?: number };
   diariasVeiculoProprioKmConsiderado?: number;
   diariasVeiculoProprioValor?: number;

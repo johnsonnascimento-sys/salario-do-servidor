@@ -1,6 +1,7 @@
 import { AdjustmentScheduleConfig, EffectiveConfig, PrevidenciaComplementarPowerConfig, RemunerationModelPowerConfig } from './types';
 import { CourtConfig, TaxTable, AdjustmentScheduleEntry, PrevidenciaComplementarConfig, RemunerationModelConfig } from '../../types';
 import type { IrTableMetadata } from '../../types/irEa';
+import { mapDailiesAbroad } from './mapDailiesAbroad';
 
 const mapComplementaryConfig = (config: Omit<PrevidenciaComplementarPowerConfig, 'historical_rules'>): PrevidenciaComplementarConfig => ({
     enabled: Boolean(config.enabled),
@@ -377,6 +378,7 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
                         notes: effective.dailies_rules.normative_info?.notes,
                     }
                     : undefined,
+                abroad: mapDailiesAbroad(effective.dailies_rules.abroad),
                 ownVehicle: effective.dailies_rules.own_vehicle
                     ? {
                         requireAirCostComparison: effective.dailies_rules.own_vehicle.require_air_cost_comparison === true,

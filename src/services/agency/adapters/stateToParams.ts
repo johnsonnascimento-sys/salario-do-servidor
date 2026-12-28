@@ -220,6 +220,7 @@ export function mapStateToAgencyParams(
         diariasEquipeTrabalhoMaiorCargo: state.diariasEquipeTrabalhoMaiorCargo,
         diariasVeiculoProprioKm: Math.max(0, Number(state.diariasVeiculoProprioKm) || 0),
         diariasComparacaoAerea: state.diariasComparacaoAerea,
+        diariasExterior: state.diariasExterior,
         licencaDias: Math.max(0, state.licencaModalidade && state.licencaModalidade !== 'historica' ? Number(state.licencaDias) || 0 : Math.floor(Number(state.licencaDias) || 0)),
         transporteIndenizacaoAtivo: state.transporteIndenizacaoAtivo === true,
         transporteIndenizacaoDias: state.transporteIndenizacaoDias ?? 0,

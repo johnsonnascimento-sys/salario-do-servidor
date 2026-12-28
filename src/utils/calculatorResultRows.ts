@@ -8,6 +8,7 @@ import { buildMilitaryPayslipRows } from './militaryPayslip';
 import { buildStateCivilPayslipRows } from './stateCivilPayslip';
 import { buildBasicPayRows } from './remunerationPresentation';
 import { resolveDailiesEmbarkationAdditional } from './dailiesRules';
+import { formatUsd, isDailiesAbroad } from './dailiesAbroad';
 import { thirteenthPaymentRows } from './thirteenthPresentation';
 import { toCurrencyCents } from './calculations';
 import { resolveCommissionGasSelection } from '../services/agency/engine/modules/commissionGas';
@@ -199,16 +200,20 @@ export function buildCalculatorResultRows(effectiveState: CalculatorState, court
     const embarkationLabel = (courtConfig?.dailies?.embarkationLabel?.trim() || 'Adicional de embarque');
     const embarkationLabelUpper = embarkationLabel.toUpperCase();
     const dailiesParams = mapStateToAgencyParams(effectiveState, orgSlug || courtConfig.orgSlug || '', courtConfig);
-    const diariasAdicionalEmbarque = resolveDailiesEmbarkationAdditional({
+    const exterior = isDailiesAbroad(effectiveState.diariasExterior, courtConfig?.dailies) ? effectiveState.diariasExteriorMemory : undefined;
+    const diariasAdicionalEmbarque = exterior ? exterior.embarqueBrl : resolveDailiesEmbarkationAdditional({
         dailiesConfig: courtConfig?.dailies,
         embarkationType: dailiesParams.diariasEmbarque,
         trechosTransporte: dailiesParams.diariasTrechosTransporte
     });
     const veiculoProprioValor = effectiveState.diariasVeiculoProprioValor || 0;
-    const diariasSemAdicionalEmbarque = Math.max(0, effectiveState.diariasBruto - diariasAdicionalEmbarque - veiculoProprioValor);
+    const diariasSemAdicionalEmbarque = Math.max(0, effectiveState.diariasBruto - diariasAdicionalEmbarque - veiculoProprioValor - (exterior?.diariasBrl ?? 0));
 
     if (diariasSemAdicionalEmbarque > 0) {
         rows.push({ label: `DIÁRIAS (SEM ${embarkationLabelUpper})`, value: diariasSemAdicionalEmbarque, type: 'C' });
+    }
+    if (exterior && exterior.diariasBrl > 0) {
+        rows.push({ label: `DIÁRIAS NO EXTERIOR (${formatUsd(exterior.diariasUsd)})`, value: exterior.diariasBrl, type: 'C' });
     }
     if (diariasAdicionalEmbarque > 0) {
         rows.push({ label: `${embarkationLabelUpper} (DIÁRIAS)`, value: diariasAdicionalEmbarque, type: 'C' });
@@ -216,7 +221,7 @@ export function buildCalculatorResultRows(effectiveState: CalculatorState, court
     if (veiculoProprioValor > 0) {
         rows.push({ label: 'INDENIZAÇÃO VEÍCULO PRÓPRIO (DIÁRIAS)', value: veiculoProprioValor, type: 'C' });
     }
-    if (effectiveState.diariasBruto > 0 && diariasSemAdicionalEmbarque <= 0 && diariasAdicionalEmbarque <= 0 && veiculoProprioValor <= 0) {
+    if (effectiveState.diariasBruto > 0 && diariasSemAdicionalEmbarque <= 0 && diariasAdicionalEmbarque <= 0 && veiculoProprioValor <= 0 && !exterior) {
         rows.push({ label: 'DIÁRIAS', value: effectiveState.diariasBruto, type: 'C' });
     }
     if (effectiveState.diariasCorteLdo > 0) rows.push({ label: 'CORTE TETO LDO (DIÁRIAS)', value: effectiveState.diariasCorteLdo, type: 'D' });

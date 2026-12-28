@@ -1,0 +1,46 @@
+{
+  "id": "diarias",
+  "presets": ["diarias"],
+  "steps": [],
+  "card": {
+    "files": [
+      "src/components/Calculator/cards/DailiesCard.tsx",
+      "src/components/Calculator/cards/DailiesAbroadFields.tsx"
+    ],
+    "entry": "src/components/Calculator/cards/DailiesCard.tsx"
+  },
+  "engine": {
+    "files": [
+      "src/services/agency/engine/modules/dailiesCalculations.ts",
+      "src/services/agency/engine/modules/dailiesAbroadCalculations.ts"
+    ],
+    "entry": "src/services/agency/engine/modules/dailiesCalculations.ts"
+  },
+  "configuration": {
+    "layers": ["power", "org"],
+    "files": [
+      "src/services/config/typesDailies.ts",
+      "src/services/config/mapDailiesAbroad.ts",
+      "src/services/config/mapEffectiveConfig.ts",
+      "supabase/migrations/20261230230000_dailies_abroad.sql"
+    ]
+  },
+  "state": [
+    "src/types/calculatorSubstates.ts",
+    "src/types/dailiesAbroad.ts",
+    "src/services/agency/adapters/stateToParams.ts",
+    "src/utils/calculatorState.ts",
+    "src/utils/orgSwitchSanitizer.ts"
+  ],
+  "result": [
+    "src/components/Calculator/presetGrossLinesDailies.ts",
+    "src/utils/calculatorResultRows.ts",
+    "src/utils/mapCalculationResult.ts"
+  ],
+  "rule": "src/docs/regras/DIARIAS.md",
+  "tests": [
+    "tests/dailiesAbroad.test.tsx",
+    "tests/dailiesCard.test.tsx",
+    "tests/dailiesPju.test.ts"
+  ]
+}

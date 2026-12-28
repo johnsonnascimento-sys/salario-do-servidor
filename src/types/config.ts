@@ -6,6 +6,7 @@ import type { BirthAllowanceConfig, FederalMinBasicSalaryReference } from './bir
 import type { HealthPlanConfig } from './healthPlan';
 import type { HousingAllowanceConfig } from './housingAllowance';
 import type { NightShiftConfig } from './nightShift';
+import type { DailiesAbroadConfig } from './dailiesAbroad';
 import type { GaactaRulesConfig } from './gaacta';
 import type { CreditIncidenceRules } from './creditIncidence';
 import type { AbateTetoActivation, AbateTetoRules, ConstitutionalCeilingReference, ConstitutionalCeilingSubcapConfig } from './constitutionalCeiling';
@@ -117,6 +118,8 @@ export interface DailiesConfig {
   /** Reduções da diária que dependem da viagem, marcadas por quem simula. */
   rateReductions?: DailiesRateReduction[];
   normativeInfo?: DailiesNormativeInfo;
+  /** Diárias no exterior. Ausente quando o órgão não tem norma cadastrada. */
+  abroad?: DailiesAbroadConfig;
   ownVehicle?: {
     requireAirCostComparison?: boolean;
     enabled: boolean;

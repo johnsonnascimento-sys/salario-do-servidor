@@ -45,4 +45,5 @@ export type {
   HousingAllowanceInput,
   HousingAllowanceMemory
 } from './types/housingAllowance';
+export type { DailiesAbroadConfig, DailiesAbroadInput, DailiesAbroadMemory } from './types/dailiesAbroad';
 export type { TransportIndemnityConfig, TransportIndemnityMemory } from './types/transportIndemnity';
