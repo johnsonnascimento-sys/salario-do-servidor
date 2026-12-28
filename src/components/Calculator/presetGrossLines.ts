@@ -356,7 +356,7 @@ export const buildPresetGrossLines = ({
                 lines.push({ label: 'Datas de serviço externo', value: 0, displayValue: formatCalendarRanges(memory.selectedRanges) });
             }
             lines.push(
-                { label: 'Dias informados', value: memory.days, displayValue: String(memory.days) },
+                { label: memory.dayCount === 'absence' ? 'Dias não trabalhados' : 'Dias informados', value: memory.days, displayValue: String(memory.days) },
                 { label: 'Divisor', value: memory.divisor, displayValue: String(memory.divisor) },
                 { label: `Cálculo: valor integral × ${memory.eligibleDays} ÷ ${memory.divisor}`, value: memory.amount },
                 { label: 'Valor a receber', value: memory.amount, cardAmount: 'net' }

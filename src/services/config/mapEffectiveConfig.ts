@@ -328,6 +328,8 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
                     enabled: !activeDailiesTariff && Boolean(effective.dailies_rules.derived_from_minister?.enabled),
                     ministerPerDiem: activeDailiesTariff?.minister_per_diem ??
                         Number(effective.dailies_rules.derived_from_minister?.minister_per_diem ?? 0),
+                    ...(effective.dailies_rules.derived_from_minister?.reference_label
+                        ? { referenceLabel: effective.dailies_rules.derived_from_minister.reference_label } : {}),
                     ratesPercentages: effective.dailies_rules.derived_from_minister?.rates_percentages ?? {},
                     embarkationPercentageFull: Number(effective.dailies_rules.derived_from_minister?.embarkation_percentage_full ?? 0),
                     embarkationPercentageHalf: effective.dailies_rules.derived_from_minister?.embarkation_percentage_half !== undefined
@@ -349,6 +351,7 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
                     allocateEmbarkationByDay: effective.dailies_rules.ldo_cap?.allocate_embarkation_by_day === true,
                     afterDiscountsByDay: effective.dailies_rules.ldo_cap?.after_discounts_by_day === true,
                     ...(effective.dailies_rules.ldo_cap?.additional_up_to_limit === true ? { additionalUpToLimit: true } : {}),
+                    ...(effective.dailies_rules.ldo_cap?.after_discounts_total === true ? { afterDiscountsTotal: true } : {}),
                     enabled: Boolean(activeDailiesTariff || effective.dailies_rules.ldo_cap?.enabled),
                     perDiemLimit: activeDailiesTariff?.per_diem_limit ??
                         Number(effective.dailies_rules.ldo_cap?.per_diem_limit ?? 0),

@@ -40,7 +40,10 @@ export const DailiesCard: React.FC<DailiesCardProps> = ({ state: result, inputSt
     const foodEnabled = mandatory || state.diariasDescontarAlimentacao;
     const transportEnabled = mandatory || state.diariasDescontarTransporte;
     const discountNotice = abroad ? dailies?.abroad?.discountNotice : undefined;
-    const abroadDiscount = !discountNotice || askAbroadDiscount || Boolean(trip?.diasDescAlimentacao || trip?.diasDescTransporte);
+    const abroadDiscount = dailies?.abroad?.benefitDiscounts !== false
+        && (!discountNotice || askAbroadDiscount || Boolean(trip?.diasDescAlimentacao || trip?.diasDescTransporte));
+    // Sem dia de diária nacional, não há o que descontar quando o órgão poupa os dias no exterior.
+    const hasDiscounts = !abroad || dailies?.abroad?.benefitDiscounts !== false || state.diariasQtd > 0;
     const daysDiffer = (state.diariasDiasDescontoAlimentacao || 0) !== (state.diariasDiasDescontoTransporte || 0)
         || (trip?.diasDescAlimentacao ?? 0) !== (trip?.diasDescTransporte ?? 0);
     const datesMode = !abroad && state.diariasModoDesconto === 'periodo';
@@ -79,7 +82,7 @@ export const DailiesCard: React.FC<DailiesCardProps> = ({ state: result, inputSt
         </DailiesSection>}
         {showSpecial && <DailiesSpecialSection title={title('Situações especiais')} state={state} info={info} config={courtConfig} update={update} styles={styles} />}
 
-        <DailiesDisclosure title={title('Desconto dos auxílios')} summary={discounted || 'nenhum'}>
+        {hasDiscounts && <DailiesDisclosure title={title('Desconto dos auxílios')} summary={discounted || 'nenhum'}>
             {mandatory ? <p className={hintClass}>A norma manda descontar os auxílios nos dias úteis com diária.</p> : <>
                 <CheckField styles={styles} label="Descontar auxílio-alimentação" checked={state.diariasDescontarAlimentacao} onChange={checked => update('diariasDescontarAlimentacao', checked)} />
                 <CheckField styles={styles} label="Descontar auxílio-transporte" checked={state.diariasDescontarTransporte} onChange={checked => update('diariasDescontarTransporte', checked)} />
@@ -97,7 +100,7 @@ export const DailiesCard: React.FC<DailiesCardProps> = ({ state: result, inputSt
                 }} />
                 <p className={hintClass}>{discountNotice}</p>
             </>}
-        </DailiesDisclosure>
+        </DailiesDisclosure>}
         <div className="space-y-2">
             {!account && <p role="status" className={failure.error ? 'text-body-xs text-error-600 dark:text-error-400' : hintClass}>
                 {!filled ? 'Preencha a viagem para calcular.' : failure.error ?? 'Atualizando cálculo…'}

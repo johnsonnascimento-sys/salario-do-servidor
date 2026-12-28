@@ -46,13 +46,15 @@ export const getGaactaChoices = (config: CourtConfig | undefined, funcao?: strin
     (config?.gaactaRules?.choices ?? []).filter(choice => !choice.roles?.length || choice.roles.includes(roleKey(funcao)));
 
 /** Regra da competência, já com o percentual do CJ. Com opções no cadastro, só existe depois que a pessoa escolhe. */
-export const resolveGaactaRule = (config: CourtConfig | undefined, competence: string, funcao?: string, lotacao?: string) => {
+export const resolveGaactaRule = (config: CourtConfig | undefined, competence: string, funcao?: string, lotacao?: string, percentualInformado?: number) => {
     const hasChoices = Boolean(config?.gaactaRules?.choices?.length);
     if (hasChoices && !getGaactaChoices(config, funcao).some(choice => choice.id === lotacao)) return null;
     const matches = getGaactaVersions(config, competence).filter(version => !hasChoices || version.choices?.includes(lotacao!));
     if (matches.length !== 1) return null;
     const own = matches[0].percentages?.[roleKey(funcao)];
-    return isPercentage(own) ? { ...matches[0], percentage: own } : matches[0];
+    const rule = isPercentage(own) ? { ...matches[0], percentage: own } : matches[0];
+    if (!config?.gaactaRules?.percentageEditable || percentualInformado === undefined) return rule;
+    return { ...rule, percentage: Math.min(rule.percentage, Math.max(0, percentualInformado) / 100) };
 };
 
 const requireAgencyConfig = (params: IAgencyCalculationParams): CourtConfig => {
@@ -64,10 +66,18 @@ const requireAgencyConfig = (params: IAgencyCalculationParams): CourtConfig => {
 
 export const isGaactaCommission = (funcao?: string) => /^cj[-\s]?0?[1-4]$/i.test(funcao?.trim() ?? '');
 
-export async function calculateGaacta(params: IAgencyCalculationParams): Promise<IGaactaResult> {
-    const isElegivel = isGaactaCommission(params.funcao);
+/** CJ-1 a CJ-4, ou qualquer servidor quando a norma do órgão alcança quem não tem CJ. */
+export const isGaactaEligible = (config: CourtConfig | undefined, funcao?: string) =>
+    config?.gaactaRules?.openToAll === true || isGaactaCommission(funcao);
 
-    // Se nao for elegivel (nao for CJ), nao faz jus a GAACTA conf. arts. 2º e 3º
+/** Cedido ao órgão cuja norma limita a base ao valor do CJ ou da FC. */
+export const usesGaactaFunctionBase = (config: CourtConfig | undefined, profileKind?: string) =>
+    config?.gaactaRules?.cededFunctionOnly === true && profileKind === 'external';
+
+export async function calculateGaacta(params: IAgencyCalculationParams): Promise<IGaactaResult> {
+    const isElegivel = isGaactaEligible(params.agencyConfig, params.funcao);
+
+    // Se nao for elegivel, nao faz jus a GAACTA conf. arts. 2º e 3º
     if (!isElegivel) {
         return {
             baseCalculo: 0,
@@ -90,20 +100,21 @@ export async function calculateGaacta(params: IAgencyCalculationParams): Promise
     if (params.commissionProfile && !config.commission?.gaactaSource?.url) {
         throw new Error('GAACTA pendente: falta fonte normativa cadastrada para o órgão.');
     }
-    const rule = resolveGaactaRule(config, params.competencia || '', params.funcao, params.gaactaLotacao);
+    const rule = resolveGaactaRule(config, params.competencia || '', params.funcao, params.gaactaLotacao, params.gaactaPercentualInformado);
     if (!rule) {
         if (params.commissionProfile) throw new Error('GAACTA pendente: falta regra vigente cadastrada para o órgão.');
         return { baseCalculo: 0, percentual: 0, valor: 0, isElegivel };
     }
     const percentual = rule.percentage;
 
-    if (params.commissionProfile?.kind === 'external' && params.commissionProfile.cjOption === 'effective_plus_65' &&
+    const functionOnly = usesGaactaFunctionBase(config, params.commissionProfile?.kind);
+    if (!functionOnly && params.commissionProfile?.kind === 'external' && params.commissionProfile.cjOption === 'effective_plus_65' &&
         params.commissionProfile.payment === 'origin' && (!params.gaactaManualBase || !(Number(params.gaactaBaseManualValor) > 0))) {
         throw new Error('GAACTA pendente: informe a base documentada para a gratificação quando a remuneração de origem for paga em outra folha.');
     }
 
     // Se o usuario travou uma base manual
-    if (params.gaactaManualBase && Number(params.gaactaBaseManualValor) > 0) {
+    if (!functionOnly && params.gaactaManualBase && Number(params.gaactaBaseManualValor) > 0) {
         const baseManual = Math.max(0, Number(params.gaactaBaseManualValor) || 0);
         const valorManual = Math.round(baseManual * percentual * 100) / 100;
         return {
@@ -119,6 +130,10 @@ export async function calculateGaacta(params: IAgencyCalculationParams): Promise
 
     // 1. Vencimento e GAJ
     const commission = resolveCommissionPay(params, { funcoes });
+    if (functionOnly) {
+        const baseCalculo = Math.max(0, Math.round(commission.funcaoValor * 100) / 100);
+        return { baseCalculo, percentual, valor: Math.round(baseCalculo * percentual * 100) / 100, isElegivel };
+    }
     const baseVencimento = commission.allowCareer ? (salario[params.cargo]?.[params.padrao] || 0) : 0;
     const gaj = resolveSecondaryGratificationForParams(params, baseVencimento, config).amount;
 

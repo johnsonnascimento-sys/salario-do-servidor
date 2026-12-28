@@ -41,9 +41,9 @@ export const DailiesCalculationNotes: React.FC<{ state: CalculatorState; config:
             <p>Fins de semana excluídos dos descontos: {formatTravelDates(period.weekendExcludedDates)}.</p>
             <p>Feriados excluídos dos descontos: {formatTravelDates(period.holidayExcludedDates)}.</p>
         </>}
-        {Boolean(config.dailies?.ldoCap?.enabled && config.dailies.ldoCap.perDiemLimit) && <p>Limite da LDO por diária nacional: {formatCurrency(Number(config.dailies!.ldoCap!.perDiemLimit))}.</p>}
+        {Boolean(config.dailies?.ldoCap?.enabled && config.dailies.ldoCap.perDiemLimit) && <p>Limite da LDO por diária nacional{config.dailies.ldoCap.afterDiscountsTotal ? ', conferido no total da viagem, depois dos descontos' : ''}: {formatCurrency(Number(config.dailies!.ldoCap!.perDiemLimit))}.</p>}
         <p>Divisores: auxílio-alimentação {rules.foodDivisor} dias; auxílio-transporte {rules.transportDivisor} dias.</p>
-        <p>{normProfile === 'mpu' ? 'Diária de referência do PGR (equivalente a Ministro do STF)' : 'Diária de referência do Ministro do STF'}: {config.dailies?.derivedFromMinister?.ministerPerDiem ? formatCurrency(config.dailies.derivedFromMinister.ministerPerDiem) : 'não configurada'}.</p>
+        <p>{config.dailies?.derivedFromMinister?.referenceLabel ?? (normProfile === 'mpu' ? 'Diária de referência do PGR (equivalente a Ministro do STF)' : 'Diária de referência do Ministro do STF')}: {config.dailies?.derivedFromMinister?.ministerPerDiem ? formatCurrency(config.dailies.derivedFromMinister.ministerPerDiem) : 'não configurada'}.</p>
         <p>Os valores seguem a tabela vigente de diárias, independentemente da competência da folha.</p>
     </div>;
 };

@@ -84,7 +84,8 @@ export const buildDailiesGrossLines = (
   // Com viagem ao exterior, o bruto mistura dias fora do alcance do limite; o corte nacional segue abaixo.
   if (ldoEnabled && ldoLimit > 0 && !exterior) {
     lines.push({ label: 'Limite LDO vigente (por diária)', value: ldoLimit });
-    lines.push({
+    // Quando o limite é conferido depois dos descontos, este subtotal não existe na conta.
+    if (!courtConfig?.dailies?.ldoCap?.afterDiscountsTotal) lines.push({
       label: 'Valor enquadrado no limite LDO',
       value: roundCurrency(Math.max(0, (state.diariasBruto || 0) - (state.diariasCorteLdo || 0))),
     });

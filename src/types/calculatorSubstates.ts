@@ -9,6 +9,8 @@ export interface GaactaCalculatorState {
   gaactaRecesso: boolean;
   /** Opção do card quando o órgão tem mais de um regime (ex.: TSE ou TRE). */
   gaactaLotacao?: string;
+  /** Percentual menor que o máximo da norma, em pontos (8 = 8%). */
+  gaactaPercentualInformado?: number;
   gaactaIncideVencimento: boolean;
   gaactaIncideGAJ: boolean;
   gaactaIncideFuncao: boolean;

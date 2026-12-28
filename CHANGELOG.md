@@ -1,10 +1,23 @@
+## Simulador do TJDFT em beta — 28/12/2026
+
+- **Alcance:** servidores do TJDFT, com linha própria na página inicial. Em beta: falta conferir com contracheques reais.
+- **Diárias** (Portaria GPR nº 2.452/2019): limite de R$ 1.153,71 no total da viagem, já com os descontos, e viagem ao exterior em dólar. A regra fechou com 89 dos 91 pagamentos publicados em 2025 e 2026.
+- **GAACTA** (Resolução do Pleno nº 7/2026, arts. 2º a 5º, desde 04/2026): 10%, que a pessoa pode reduzir. Vale também sem CJ. Para cedido, só sobre o CJ ou a FC.
+- **Horas extras e recesso** (Portaria GPR nº 3.010/2022, art. 8º; Portaria Conjunta nº 75/2026, art. 14): divisor 200 e opção de 175 no recesso para quem não tem função.
+- **Indenização de transporte** (Resolução nº 5/1992, art. 3º; Portarias Conjuntas nº 41 e 84/2025): valor mensal menos 1/30 por dia não trabalhado, de 05/2025 a 12/2026.
+- **Outras verbas:** GECC com tabela em reais (Portaria GPR nº 2.313/2018), insalubridade e periculosidade (Portaria GPR nº 1.783/2014), substituição por 30 e adicional noturno, com avisos.
+- **Banco:** `20261230290000_tjdft_beta.sql` abre a ficha `tjdft` e registra 11 normas em `/admin/normas`. Ainda não aplicada em produção.
+- **Não muda:** cálculo dos outros órgãos e holerites salvos.
+- **Normas e pendências:** [levantamento](src/docs/tjdft/LEVANTAMENTO.md).
+- **Testes:** `tests/tjdftCalculator.test.ts`.
+
 ## Hora extra do servidor cedido à JMU — 28/12/2026
 
 - **Base:** desde 09/2026, soma a remuneração do órgão de origem à FC ou aos 65% do CJ (Resolução STM nº 374/2025, art. 7º, § 5º, incluído pela Resolução STM nº 399/2026).
 - **Tela:** quando a origem paga a remuneração, o card de horas extras pede o valor. Ele entra só na base das horas extras.
 - **Holerites salvos:** mantêm o resultado. Ao recalcular um holerite de cedido com horas extras desde 09/2026, falta informar esse valor.
 - **Falta confirmar:** o caso do cedido que recebe o CJ integral. O cálculo segue só com o CJ.
-- **Banco:** `20261230280000_jmu_ceded_overtime_base.sql` cadastra a regra na JMU e atualiza a ficha da Resolução STM nº 399/2026. Ainda não aplicada em produção.
+- **Banco:** `20261230280000_jmu_ceded_overtime_base.sql` cadastra a regra na JMU e atualiza a ficha da Resolução STM nº 399/2026. Aplicada em produção em 28/12/2026 e conferida no site.
 - **Não muda:** servidor de carreira, cedido com origem paga pelo Judiciário e outros órgãos.
 - **Testes:** `tests/overtimeFederal.test.ts` e `tests/gaacta.test.ts`.
 

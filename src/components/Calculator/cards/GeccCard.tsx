@@ -90,7 +90,7 @@ export function GeccCard({ state, update, styles, courtConfig, competenciaRefere
                         <span className="block text-body-xs">Até {rule?.planningMaxPercent}% das horas do evento, conforme atribuído.</span>
                     </label>}
                 </div>
-                {memory?.status === 'ready' && <p className="text-body-sm">{memory.payableHours} {memory.unitLabel ?? 'h'} × {formatCurrency(memory.hourValue)} = <strong>{formatCurrency(memory.amount)}</strong> · referência {formatCurrency(memory.referenceAmount)} · {memory.percent}%</p>}
+                {memory?.status === 'ready' && <p className="text-body-sm">{memory.payableHours} {memory.unitLabel ?? 'h'} × {formatCurrency(memory.hourValue)} = <strong>{formatCurrency(memory.amount)}</strong>{memory.referenceAmount > 0 && <> · referência {formatCurrency(memory.referenceAmount)} · {memory.percent}%</>}</p>}
                 {memory?.status === 'pending' && <p role="status" className="text-body-sm text-warning-700">{memory.reason}</p>}
                 <GeccTaxAdjustment entry={entry} edit={patch => edit(entry.id, patch)} styles={styles}
                     competenciaReferencia={competenciaReferencia} currentYear={Boolean(state.irEaCurrentYearKeys?.includes(`gecc:${entry.id}`))} />

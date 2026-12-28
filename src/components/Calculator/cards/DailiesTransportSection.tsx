@@ -43,7 +43,7 @@ export const DailiesTransportSection: React.FC<Props> = ({ title, state, info, d
         setDirection(next === 'ida' || next === 'volta' ? next : undefined);
     };
     const options: Array<{ value: Route; label: string }> = selector && !directionMatters
-        ? [{ value: 'nenhum', label: 'Nenhum' }, { value: 'metade', label: 'Só ida ou só volta' }, { value: 'completo', label: 'Ida e volta' }]
+        ? [{ value: 'nenhum', label: 'Nenhum' }, ...(info.half > 0 ? [{ value: 'metade' as const, label: 'Só ida ou só volta' }] : []), { value: 'completo', label: 'Ida e volta' }]
         : [{ value: 'nenhum', label: 'Nenhum' }, { value: 'ida', label: 'Só ida' }, { value: 'volta', label: 'Só volta' }, { value: 'completo', label: 'Ida e volta' }];
     const partial = !selector && route === null;
     const askDirection = directionMatters && !info.abroad && state.diariasEmbarque === 'metade' && !state.diariasEmbarqueSentido;

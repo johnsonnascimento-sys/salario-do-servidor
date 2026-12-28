@@ -64,3 +64,15 @@ Base: [Resolução TSE nº 23.773/2026](https://dje-rest.tse.jus.br/dje/rest/dow
 6. **Não vale** para carreira jurídica cedida à Justiça Eleitoral (art. 2º, parágrafo único) nem na licença para capacitação (art. 5º).
 
 Órgão sem `choices` continua com percentual único e sem pergunta.
+
+## TJDFT
+
+Base: Resolução do Pleno nº 7/2026, com a nº 9/2026, com efeitos desde 01/04/2026.
+
+1. **Quem recebe** (art. 2º). Também alcança servidor sem CJ. Com `gaacta_rules.openToAll`, o card abre para todos, a pessoa marca se recebe e a ajuda lista quem tem direito.
+2. **Percentual** (art. 3º, § 1º). Até 10%, fixado por ato do Presidente, ainda não encontrado. Com `percentageEditable`, o card traz 10% e aceita menos (`gaactaPercentualInformado`, em pontos). O motor nunca passa do máximo.
+3. **Cedido ao TJDFT** (art. 3º, § 4º). Com `cededFunctionOnly`, a base é só o CJ ou a FC, sem composição nem base manual.
+4. **13º e férias.** Fica fora do terço (art. 4º). A resolução não trata do 13º: o motor não soma, e a pessoa pode marcar. Nesse caso, a parte fica sem IR e previdência.
+5. **Licença compensatória de servidor**, de 10/2025 a 03/2026: desligada, por decisão do responsável pelo projeto em 28/12/2026.
+
+Órgão sem essas três opções segue com GAACTA só para CJ e percentual fixo.

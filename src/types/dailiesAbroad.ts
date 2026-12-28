@@ -27,6 +27,8 @@ export interface DailiesAbroadConfig {
   embarkationNotice?: string;
   /** Dúvida da norma sobre descontar os auxílios no exterior. Com o aviso, os dias só entram se a pessoa pedir. */
   discountNotice?: string;
+  /** `false` quando os auxílios não são descontados nos dias no exterior. */
+  benefitDiscounts?: boolean;
 }
 
 export interface DailiesAbroadMemory {

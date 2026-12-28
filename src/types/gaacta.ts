@@ -12,6 +12,12 @@ export interface GaactaRulesConfig {
   /** Pergunta e opções do card. Ausentes quando o órgão tem uma regra só. */
   choiceLabel?: string;
   choices?: GaactaChoice[];
+  /** A norma alcança também quem não tem CJ. A pessoa marca se recebe. */
+  openToAll?: boolean;
+  /** `percentage` é o máximo da norma, e a pessoa pode informar um percentual menor. */
+  percentageEditable?: boolean;
+  /** Para quem foi cedido ao órgão, a base é só o valor do CJ ou da FC. */
+  cededFunctionOnly?: boolean;
   versions: Array<{
     validFrom: string;
     validTo?: string | null;

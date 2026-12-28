@@ -55,6 +55,19 @@ export const applyPotentialDayCap = ({
 };
 
 /**
+ * Limite da LDO conferido no total da viagem: diárias mais adicional, menos os descontos, até o limite vezes o
+ * número de diárias. A hospedagem fornecida reduz o dia à metade, sem reduzir de novo a meia diária.
+ */
+export const applyTripTotalCap = ({
+    dailiesQty, dailiesRate, embarkationAdditional, perDiemLimit, lodgingGloss, deductions,
+}: Omit<PotentialDayCapInput, 'embarkationDay' | 'dayDeductions'> & { deductions: number }): { cut: number; gloss: number } => {
+    const payable = splitTravelDays(dailiesQty).reduce((sum, fraction) => sum + Math.min(fraction, Math.max(0, 1 - lodgingGloss)), 0);
+    const gloss = round2((dailiesQty - payable) * dailiesRate);
+    const net = payable * dailiesRate + embarkationAdditional - deductions;
+    return { cut: perDiemLimit > 0 ? Math.max(0, round2(net - perDiemLimit * payable)) : 0, gloss };
+};
+
+/**
  * Limite da LDO sobre uma diária cheia mais o adicional, antes dos descontos. A diária para no limite e o
  * adicional completa o que faltar, sem depender do dia, do sentido ou da duração da viagem.
  */

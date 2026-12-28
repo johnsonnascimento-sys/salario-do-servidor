@@ -7,7 +7,7 @@ import { AlertTriangle, Minus, Plus, SlidersHorizontal } from 'lucide-react';
 import type { CalculatorState, CourtConfig } from '../../../types';
 import type { LicencaBaseComponent } from '../../../types/licenca';
 import { historicalLeaveRule, resolveCompensatoryLeaveRule } from '../../../services/agency/engine/modules/leaveCalculations';
-import { getGaactaChoices, getGaactaVersions, resolveGaactaRule } from '../../../services/agency/engine/modules/gaactaCalculations';
+import { getGaactaChoices, getGaactaVersions, resolveGaactaRule, usesGaactaFunctionBase } from '../../../services/agency/engine/modules/gaactaCalculations';
 import { resolveOrgCapabilities } from '../../../services/config/orgCapabilities';
 import { formatCurrency } from '../../../utils/calculations';
 import { PresetGrossSummary } from '../PresetGrossSummary';
@@ -37,6 +37,7 @@ const baseOptions = [
 ] as const;
 
 const nonNegative = (value: string) => Math.max(0, Number(value) || 0);
+const toPoints = (percentage: number) => Math.round(percentage * 10000) / 100;
 const formatGaactaPercentage = (percentage: number) =>
     percentage.toLocaleString('pt-BR', { style: 'percent', maximumFractionDigits: 2 });
 
@@ -120,7 +121,10 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
         : scCaps.historicalLicenseTitle;
     const month = toReferenceMonthIndex(state.mesRef);
     const competence = month ? `${state.anoRef}-${String(month).padStart(2, '0')}` : '';
-    const rule = resolveGaactaRule(courtConfig, competence, state.funcao, state.gaactaLotacao);
+    const rule = resolveGaactaRule(courtConfig, competence, state.funcao, state.gaactaLotacao, state.gaactaPercentualInformado);
+    const maxPercentage = isGaacta && courtConfig.gaactaRules?.percentageEditable
+        ? resolveGaactaRule(courtConfig, competence, state.funcao, state.gaactaLotacao)?.percentage : undefined;
+    const functionOnlyBase = isGaacta && usesGaactaFunctionBase(courtConfig, state.commissionProfile?.kind);
     const gaactaChoices = isGaacta && getGaactaVersions(courtConfig, competence).length > 0 ? getGaactaChoices(courtConfig, state.funcao) : [];
     const gaactaChoice = gaactaChoices.find(choice => choice.id === state.gaactaLotacao)?.id ?? null;
     const choicePending = mode === 'gaacta' && gaactaChoices.length > 0 && !gaactaChoice;
@@ -180,7 +184,7 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
     const lines = calculationReady ? [
         ...(isGaacta && state.gaactaAtivo ? [
             { label: 'Base apurada da GAACTA', value: state.gaactaBaseCalculo },
-            ...(rule ? [{ label: 'Percentual da GAACTA', value: 0, displayValue: formatGaactaPercentage(state.gaactaPercentual || rule.percentage) }] : []),
+            ...(rule ? [{ label: 'Percentual da GAACTA', value: 0, displayValue: formatGaactaPercentage(maxPercentage === undefined ? state.gaactaPercentual || rule.percentage : rule.percentage) }] : []),
             { label: 'Total da GAACTA', value: state.gaactaValor }
         ] : []),
         ...(mode === 'licenca' ? [
@@ -194,7 +198,7 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
     const button = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-neutral-300 px-4 py-2 text-body font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary-700 dark:border-neutral-600';
 
     const baseFunction = mode === 'licenca' && form.baseLicenca !== 'auto' ? form.baseLicenca : state.funcao;
-    const manualBaseEnabled = form.gaactaManualBase;
+    const manualBaseEnabled = form.gaactaManualBase && !functionOnlyBase;
     const manualBaseValue = form.gaactaBaseManualValor;
     const otherBaseParts = form.gaactaOutrasParcelas;
     const editManualBase = (enabled: boolean) => edit({ gaactaManualBase: enabled });
@@ -227,7 +231,7 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
         <section id={isGaacta ? 'gaacta-card' : localLicense ? 'licenca-bage-card' : 'licenca-historica-card'} tabIndex={-1} className={`${styles.formSection} space-y-4`} aria-labelledby={`${id}-title`}>
             <CalculatorCardHeading help={{ label: `Cálculo, normas e vigência: ${title}`, content: <>
                 <p className="font-semibold">Cálculo, normas e vigência</p>
-                {isGaacta && <p><strong>GAACTA.</strong> Gratificação por Atuação de Alta Complexidade, Técnica e Administrativa para ocupantes de cargos em comissão nas condições da norma aplicável. {rule
+                {isGaacta && <p><strong>GAACTA.</strong> Gratificação por Atuação de Alta Complexidade, Técnica e Administrativa {courtConfig.gaactaRules?.openToAll ? 'para quem exerce as atividades previstas na norma' : 'para ocupantes de cargos em comissão nas condições da norma aplicável'}. {rule
                     ? <>Na competência selecionada, o percentual é de <strong>{formatGaactaPercentage(rule.percentage)} sobre a remuneração</strong>.</>
                     : gaactaChoices.length > 0 ? 'O percentual depende de onde você ocupa o cargo em comissão.'
                     : 'Não há percentual de GAACTA cadastrado e vigente para este órgão na competência selecionada.'}</p>}
@@ -269,6 +273,13 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
                         options={gaactaChoices.map(choice => ({ value: choice.id, label: choice.label }))}
                         onChange={value => updateMany({ gaactaLotacao: value })} />
                     {choicePending && <p role="status" className={`mt-1 ${inputLabel}`}>Escolha uma opção para calcular a GAACTA.</p>}
+                </div>}
+                {mode === 'gaacta' && maxPercentage !== undefined && <div className="max-w-xs">
+                    <label htmlFor={`${id}-percentual`} className={styles.label}>Percentual da GAACTA (%)</label>
+                    <input id={`${id}-percentual`} type="number" min="0" max={toPoints(maxPercentage)} step="0.01" inputMode="decimal" className={styles.input}
+                        value={state.gaactaPercentualInformado ?? toPoints(maxPercentage)}
+                        onChange={event => updateMany({ gaactaPercentualInformado: event.target.value === '' ? undefined
+                            : Math.min(toPoints(maxPercentage), nonNegative(event.target.value)) })} />
                 </div>}
                 {mode === 'licenca' && localLicense && <div className="space-y-3">
                         <p className={inputLabel}>{localRule?.reference}</p>
@@ -338,12 +349,13 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
                     <h6 id={`${id}-composition`} className="text-body font-semibold">Composição da base ({modeLabel})</h6>
                     <p className="text-body-xs text-neutral-500 dark:text-neutral-400">A base é dinâmica. Os créditos que você adicionar em outras páginas podem influenciar o cálculo conforme as parcelas selecionadas aqui.</p>
                     {mode === 'licenca' && <p className="text-body-xs text-neutral-500 dark:text-neutral-400">Marque os créditos avulsos que deseja incluir na base da licença para esta simulação.</p>}
-                    {(mode === 'gaacta' || localLicense) && check('Informar valor fixo para a base', manualBaseEnabled, editManualBase)}
+                    {(mode === 'gaacta' || localLicense) && !functionOnlyBase && check('Informar valor fixo para a base', manualBaseEnabled, editManualBase)}
                     {(mode === 'gaacta' || localLicense) && manualBaseEnabled ? <div>
                         <label htmlFor={`${id}-base-manual`} className={styles.label}>Base manual (R$)</label>
                         <input id={`${id}-base-manual`} type="number" min="0" step="0.01" className={styles.input}
                             value={manualBaseValue || ''} onChange={event => editManualBaseValue(nonNegative(event.target.value))} />
-                    </div> : <div className="flex flex-col divide-y divide-neutral-200 dark:divide-neutral-700 [&>label]:py-3">
+                    </div> : functionOnlyBase ? <p className="text-body-xs text-neutral-700 dark:text-neutral-300">Para quem foi cedido ao órgão, a base é só o valor do CJ ou da FC{calculationReady ? `: ${formatCurrency(state.gaactaBaseCalculo)}` : ''}.</p>
+                    : <div className="flex flex-col divide-y divide-neutral-200 dark:divide-neutral-700 [&>label]:py-3">
                         {baseOptions.map(({ license, gaacta, label: defaultLabel }) => {
                             if (license === 'gaj' && !labels.hasGratification) return null;
                             const label = license === 'gaj' && labels.gratification !== 'GAJ' ? labels.gratification
@@ -369,7 +381,7 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
                             }, rubrica.valor, `credit-${rubrica.id}`);
                         })}
                     </div>}
-                    {(mode === 'gaacta' || localLicense) && !manualBaseEnabled && <div className="flex flex-col justify-between gap-2 border-t border-neutral-200 pt-3 dark:border-neutral-700 sm:flex-row sm:items-center">
+                    {(mode === 'gaacta' || localLicense) && !manualBaseEnabled && !functionOnlyBase && <div className="flex flex-col justify-between gap-2 border-t border-neutral-200 pt-3 dark:border-neutral-700 sm:flex-row sm:items-center">
                         <label htmlFor={`${id}-ajustes`} className={inputLabel}>Outras parcelas da base</label>
                         <div className="relative w-full sm:w-44">
                             <span className="absolute left-3 top-2.5 font-mono text-body-xs text-neutral-500" aria-hidden="true">R$</span>

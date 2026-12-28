@@ -92,9 +92,9 @@ export const FALLBACK_PUBLIC_ORG_CATALOG: PublicOrgCatalogItem[] = [
     power_name: 'PJU',
     sphere: 'federal',
     branch: 'pju',
-    status: 'coming_soon',
-    description: 'Tribunal mantido pela União — em preparação',
-    display_order: 150,
+    status: 'beta',
+    description: 'Simulador para servidores do TJDFT, com as normas do tribunal. Em beta: falta conferir com contracheques reais.',
+    display_order: 50,
   },
   {
     org_slug: 'mpu',

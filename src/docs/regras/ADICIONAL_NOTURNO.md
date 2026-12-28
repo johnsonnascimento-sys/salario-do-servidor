@@ -27,3 +27,5 @@ A personalização da base oferece a [seleção individual de GAACTA e das duas 
 **Justiça do Trabalho:** [Resolução CSJT nº 211/2017](https://juslaboris.tst.jus.br/handle/20.500.12178/121170), art. 4º: mesma base e mesmo divisor das horas extras. Nenhuma norma encontrada veda o adicional a FC e CJ. Por isso o cálculo não bloqueia (`block_for_commissioned: false`). Falta confirmar com contracheque.
 
 **Justiça Eleitoral:** nenhuma norma própria encontrada. O cálculo segue a Lei nº 8.112/1990, art. 75, com divisor 200 e sem bloqueio para FC e CJ, e o card avisa (`org_capabilities.nightShiftHelp.notice`). O TRE-RO usa a mesma conta (Resolução nº 44/2026, art. 12).
+
+**TJDFT:** a [Portaria Conjunta nº 47/2009](https://www.tjdft.jus.br/publicacoes/publicacoes-oficiais/portarias-conjuntas-gpr-e-cg/2009/00047.html), art. 4º, repete a Lei nº 8.112/1990 e não diz a base nem o divisor. O motor usa a remuneração e o divisor 200, sem bloqueio para FC e CJ, e o card avisa. A lista de jornadas é própria, porque o divisor 175 vale só no recesso.

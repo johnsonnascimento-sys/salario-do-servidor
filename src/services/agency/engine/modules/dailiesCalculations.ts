@@ -25,7 +25,7 @@ import {
     resolveDailiesEmbarkationAdditional,
     summarizeDailiesPeriodMode
 } from '../../../../utils/dailiesRules';
-import { applyAdditionalUpToLimit, applyPotentialDayCap, splitTravelDays, spreadDiscountDays } from '../../../../utils/dailiesDayCap';
+import { applyAdditionalUpToLimit, applyPotentialDayCap, applyTripTotalCap, splitTravelDays, spreadDiscountDays } from '../../../../utils/dailiesDayCap';
 import { calculateBenefits } from './benefitsCalculations';
 import { getPayrollRules } from './configRules';
 import { transportAttendanceMaxDays } from '../../../config/benefitReference';
@@ -195,6 +195,7 @@ export async function calculateDailies(params: IAgencyCalculationParams): Promis
 
     // 3. Bruto + corte por teto LDO
     const capAfterDiscounts = dailiesConfig?.ldoCap?.afterDiscountsByDay === true;
+    const capOnTripTotal = dailiesConfig?.ldoCap?.afterDiscountsTotal === true;
     const embarkationDay = dailiesConfig?.ldoCap?.allocateEmbarkationByDay
         ? params.diariasEmbarque === 'completo' ? 'ida_e_volta' as const : params.diariasEmbarqueSentido ?? 'indefinido' as const
         : undefined;
@@ -202,7 +203,7 @@ export async function calculateDailies(params: IAgencyCalculationParams): Promis
         dailiesQty,
         dailiesRate: valorDiaria,
         embarkationAdditional: adicionalEmbarque,
-        enabled: Boolean(dailiesConfig?.ldoCap?.enabled) && !capAfterDiscounts,
+        enabled: Boolean(dailiesConfig?.ldoCap?.enabled) && !capAfterDiscounts && !capOnTripTotal,
         perDiemLimit: Number(dailiesConfig?.ldoCap?.perDiemLimit ?? 0),
         embarkationDay,
     });
@@ -285,6 +286,15 @@ export async function calculateDailies(params: IAgencyCalculationParams): Promis
             perDiemLimit: dailiesConfig.ldoCap?.enabled ? Number(dailiesConfig.ldoCap.perDiemLimit) || 0 : 0,
             lodgingGloss: params.diariasExtHospedagem ? percentGlosa : 0,
             dayDeductions: foodShares.map((share, index) => share * foodPerDay + (transportShares[index] ?? 0) * transportPerDay),
+        });
+        corteLdo = capped.cut;
+        if (params.diariasExtHospedagem) glosaExterno = capped.gloss;
+    }
+    if (capOnTripTotal && dailiesQty > 0) {
+        const capped = applyTripTotalCap({
+            dailiesQty, dailiesRate: valorDiaria, embarkationAdditional: adicionalEmbarque, deductions: totalDeducoes,
+            perDiemLimit: dailiesConfig.ldoCap?.enabled ? Number(dailiesConfig.ldoCap.perDiemLimit) || 0 : 0,
+            lodgingGloss: params.diariasExtHospedagem ? percentGlosa : 0,
         });
         corteLdo = capped.cut;
         if (params.diariasExtHospedagem) glosaExterno = capped.gloss;
