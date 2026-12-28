@@ -236,14 +236,14 @@ test('13º: GAS de pesquisa e análise usa a alíquota configurada nos dois flux
     assert.equal(result.thirteenthMemory?.referenceTotal, 11500);
 });
 
-for (const [org, exempt] of [['cjf', true], ['jmu', false]] as const) {
+for (const [org, profile, exempt] of [['cjf', 'cjf', true], ['jmu', 'stm', true], ['pju-geral', 'generic', false]] as const) {
     test(`${org}: GAACTA na composição do 13º ${exempt ? 'soma sem IR nem previdência' : 'mantém as incidências atuais'}`, async () => {
         const scenario = (patch: object = {}) => {
             const params = parameters(org);
             params.funcao = 'cj3';
             params.competencia = '2026-12';
             params.agencyConfig!.bases.funcoes.cj3 = 1000;
-            params.agencyConfig!.capabilities = { specialCompensation: { normativeProfile: org === 'cjf' ? 'cjf' : 'stm' } };
+            params.agencyConfig!.capabilities = { specialCompensation: { normativeProfile: profile } };
             return { ...params, ...patch };
         };
         const gaacta = 1500;

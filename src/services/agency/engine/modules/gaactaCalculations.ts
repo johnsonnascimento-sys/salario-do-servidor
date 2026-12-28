@@ -47,9 +47,9 @@ const requireAgencyConfig = (params: IAgencyCalculationParams): CourtConfig => {
 
 export const isGaactaCommission = (funcao?: string) => /^cj[-\s]?0?[1-4]$/i.test(funcao?.trim() ?? '');
 
-/** Na Justiça Federal, a GAACTA mantém a natureza indenizatória também quando compõe o 13º. */
+/** Na JMU e na Justiça Federal, a GAACTA mantém a natureza indenizatória também quando compõe o 13º. */
 export const isThirteenthGaactaExempt = (config: CourtConfig | undefined) =>
-    resolveOrgCapabilities(config).specialCompensation.normativeProfile === 'cjf';
+    ['stm', 'cjf'].includes(resolveOrgCapabilities(config).specialCompensation.normativeProfile);
 
 export async function calculateGaacta(params: IAgencyCalculationParams): Promise<IGaactaResult> {
     const isElegivel = isGaactaCommission(params.funcao);
