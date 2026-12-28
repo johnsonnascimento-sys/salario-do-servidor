@@ -54,7 +54,7 @@ Quem está só em comissão não informa `pension`. Valor negativo, vazio ou fra
 
 | Etapa | O que há hoje |
 | --- | --- |
-| Competência | Só meses com todas as tabelas. A tela diz qual é o próximo mês e o que falta cadastrar (T-15) |
+| Competência | Meses com todas as tabelas e meses futuros, com SPPREV e INSS estimados (seção **Vigência**). Se faltar outra tabela, a tela diz qual é o mês e o que falta cadastrar (T-15) |
 | Dados básicos | Situação, busca de cargo, lotação, grau ou nível e as parcelas da tabela. Para o efetivo em comissão, um segundo cartão com classe, lotação, nível e opção |
 | Adicional de Qualificação | Título, com percentual. As opções das regras não confirmadas ficam em “O valor não bate com o seu contracheque?” |
 | Vantagens pessoais | Quinquênios por quantidade ou data de ingresso, sexta-parte automática, opção sobre o AQ, décimos por valor e representação incorporada |
@@ -71,7 +71,8 @@ Quem está só em comissão não informa `pension`. Valor negativo, vazio ou fra
 - **Respostas iniciais:** o Escrevente Técnico Judiciário já vem escolhido, no primeiro grau, como nas folhas do PJU e do MPU, por decisão do usuário (28/12/2026). Vale também quando o cargo efetivo fica vazio numa troca de situação; quem está só em comissão escolhe a classe. Já vêm marcados a SPPREV sobre toda a base (sem o teto do INSS) e “Não desconta” no IAMSPE, por decisão do usuário (28/12/2026), para o líquido aparecer ao abrir; a etapa Previdência diz isso e deixa trocar. São padrões só da tela: o motor continua recusando a entrada sem essas respostas. Com pergunta em aberto, a tela não mostra quadro de perguntas, por decisão do usuário (28/12/2026): a barra diz quantas respostas faltam, o resumo lateral diz quais e o menu marca as etapas. Não é erro, e não há líquido até a última resposta.
 - **Parcelas da tabela:** aparecem ao escolher o cargo, antes das respostas de previdência, pela mesma função do motor.
 - **Trocas:** mudar de cargo mantém lotação e grau que existem na tabela nova. Mudar de situação aproveita o cargo que continua existindo: o efetivo nomeado mantém o cargo efetivo, e a classe em comissão passa de uma situação para a outra. Mudar para só comissão tira o cargo efetivo e as respostas da SPPREV; a idade e o IAMSPE ficam. Também saem o título que o cargo novo já exige, a gratificação que não vale para o cargo ou a lotação e, em só comissão, os décimos. O aviso diz o que saiu e permite desfazer.
-- **Avisos:** a pendência aparece no cartão da verba e no resultado. Se muda o valor, o rótulo passa a “Líquido não definitivo”.
+- **Avisos:** a pendência aparece no cartão da verba e no resultado, na lista **Avisos**. A tela e as exportações não usam o rótulo “Líquido não definitivo” (decisão do usuário, 28/12/2026).
+- **Tabelas usadas:** o resultado, o PDF e o Excel informam a vigência da SPPREV ou do INSS e da tabela do Imposto de Renda (`memory.tables`).
 - **Números:** percentuais, faixas de idade e limites mostrados na tela vêm da configuração.
 - **Imagens da entrega 5a:** [1280 px](../tjsp/telas/fase5a-1280.webp), [390 px](../tjsp/telas/fase5a-390.webp) e [360 px](../tjsp/telas/fase5a-360.webp).
 
@@ -335,7 +336,15 @@ Base: CE/SP, art. 115, XII e § 7º; [Resolução CNJ nº 14/2006](https://atos.
 
 Cada bloco exige uma única versão, com fonte, que cubra o mês inteiro. Mês sem versão, com versão parcial ou com duas versões gera erro. Falta de regra nunca vira zero.
 
-O mês só abre com SPPREV, INSS, IRRF e teto constitucional cadastrados. `missingStateCivilTables` diz o que falta. Em 01/2027 faltam a SPPREV e o INSS.
+O mês só abre com SPPREV, INSS, IRRF e teto constitucional. `missingStateCivilTables` diz o que falta.
+
+**Meses futuros** (decisão do usuário, 28/12/2026): quando todas as versões da SPPREV ou do INSS terminam antes do mês, a conta usa a última, para a pessoa simular salários futuros. Vale só para essas duas tabelas (`resolveMonthOrLatest`). Um buraco antes de uma versão nova, um período repetido ou parcial continuam sem regra.
+
+- O resultado mostra a vigência da tabela usada e diz que ainda não há tabela de previdência para o mês.
+- Cadastrada a tabela do ano, o mês passa a usá-la. Holerite salvo não muda.
+- Evento de uma folha até 12/2026 com referência em mês estimado continua usando o mês da folha, com aviso.
+- O comparador e os exemplos dos guias usam só tabelas publicadas.
+- Hoje a SPPREV e o INSS acabam em 12/2026. A lista vai até o fim do ano seguinte.
 
 ## Pendências
 

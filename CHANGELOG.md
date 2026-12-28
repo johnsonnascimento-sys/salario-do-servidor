@@ -1,3 +1,12 @@
+## TJSP: meses futuros abrem e o resultado mostra a vigência das tabelas — 28/12/2026
+
+- **Tela:** os meses de 2027 entram na lista. Sem as tabelas de 2027, a conta usa a **SPPREV** (LC 1.012/2007, art. 8º; LC 1.354/2020) e o **INSS** (Portaria Interministerial MPS/MF 13/2026) de 2026.
+- **Resultado:** o quadro **Tabelas usadas** informa a vigência da previdência e do Imposto de Renda, também no PDF e no Excel. Em mês sem tabela, diz que a conta usa a última publicada.
+- **Rótulo:** sai o “Líquido não definitivo” do TJSP. Os avisos de regra pendente continuam na lista **Avisos** do resultado.
+- **Competências afetadas:** de 01/2027 em diante. Até 12/2026, nada muda.
+- **Não muda:** holerites salvos, comparador e exemplos dos guias. A vigência das normas no catálogo é a mesma.
+- **Testes:** `npm run test:tjsp`, `tests/tjspDescontos.test.ts`.
+
 ## Página inicial mais curta — 28/12/2026
 
 - **Página inicial:** saem as seções **Tudo o que compõe o seu salário, em um só lugar** e **Como seu salário é calculado**, além do botão **Como o cálculo é feito**, que levava à segunda.

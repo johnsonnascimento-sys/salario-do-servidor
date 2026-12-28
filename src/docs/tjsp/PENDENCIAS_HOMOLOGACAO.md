@@ -5,7 +5,7 @@
 **Plano diretor:** [PLANO_TJSP_2026-12-26.md](../PLANO_TJSP_2026-12-26.md), seção 12.  
 **Matriz:** [MATRIZ_INCIDENCIAS.md](MATRIZ_INCIDENCIAS.md). **Fontes:** [FONTES_NORMATIVAS.md](FONTES_NORMATIVAS.md). **Pedido oficial:** [PEDIDO_INFORMACAO_TJSP.md](PEDIDO_INFORMACAO_TJSP.md).
 
-> **Regra de ouro:** o padrão vale até chegar a evidência. Pendência nunca vira zero nem isenção. Todo aviso aparece no card e no resultado, e marca o líquido como não definitivo quando altera o valor. O abate-teto fica desligado.
+> **Regra de ouro:** o padrão vale até chegar a evidência. Pendência nunca vira zero nem isenção. Todo aviso aparece no card e no resultado; o que altera o valor marca a memória como não definitiva, sem rótulo na tela. O abate-teto fica desligado.
 
 ## 1. Pendências
 
@@ -52,7 +52,7 @@ Os códigos `T-01` a `T-19` são os do plano. `T-20` é nova nesta entrega, `T-2
 - **Hoje:** a conta não muda pela data. A tela pede que a pessoa confira o edital e vale a resposta dela.
 - **Na 11e:** a ficha da lei entrou em `/admin/normas` pela migration `20261229110000`, *A conferir*, com a revogação pela LC nº 1.273/2015.
 
-A `T-26`, a `T-30` e a `T-31` ainda não têm aviso próprio. Enquanto a `T-04` estiver aberta, o líquido já sai como não definitivo.
+A `T-26`, a `T-30` e a `T-31` ainda não têm aviso próprio. Enquanto a `T-04` estiver aberta, a memória já sai como não definitiva.
 
 ## 2. Pontos abertos pelas leituras das entregas 1a e 1b
 

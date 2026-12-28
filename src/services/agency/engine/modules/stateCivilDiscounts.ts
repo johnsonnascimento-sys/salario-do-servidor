@@ -8,9 +8,9 @@ import type {
     StateCivilPayrollInput,
     StateCivilPayrollMemory,
     StateCivilPayrollRules,
+    StateCivilTableUse,
 } from '../../../../types/stateCivilPayroll';
 import { resolveEffectiveConstitutionalCeiling } from '../../../config/constitutionalCeiling';
-import { resolveMonth } from '../../../config/monthlyRule';
 import { centsToCurrency, mulDecimal, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
 import type { IAgencyCalculationParams } from '../types';
 import type { StateAlimonyPlan } from './stateAlimony';
@@ -19,17 +19,17 @@ import type { StateCivilCeilingCut } from './stateCivilCeilingParcels';
 import { ALIMONY_ID, monthlyStateCivilAlimony, type StateCivilAlimonyShare } from './stateCivilAlimony';
 import { calculateStateCivilHealthContribution } from './stateCivilHealthContribution';
 import { stateCivilBaseCents } from './stateCivilParcels';
-import { calculateStateCivilPension, resolveRgpsTable } from './stateCivilPension';
+import { calculateStateCivilPension, resolveRgpsTable, resolveRgpsVersion } from './stateCivilPension';
 import type { StateCivilPendencySource } from './stateCivilPendencies';
 import { calculateStateMonthlyIncomeTax, calculateStateSeparateIncomeTax } from './stateIncomeTax';
-import { requireLimit, resolveStateReferences } from './stateRuleVersions';
+import { requireLimit, resolveMonthOrLatest, resolveStateReferences } from './stateRuleVersions';
 
 function resolveMonthTables(config: CourtConfig, rules: StateCivilPayrollRules, competence: string) {
     const [year, month] = competence.split('-').map(Number);
     const rgps = resolveRgpsTable(config, competence);
     const { tabelaIR } = resolveStateReferences(config, competence);
     const missing = [
-        !resolveMonth(rules.pension.versions, competence) && 'SPPREV',
+        !resolveMonthOrLatest(rules.pension.versions, competence) && 'SPPREV',
         !rgps && 'INSS',
         !tabelaIR && 'IRRF',
         !resolveEffectiveConstitutionalCeiling(config.constitutionalCeilingReference, config.constitutionalCeilingSubcap, year, month)
@@ -41,6 +41,32 @@ function resolveMonthTables(config: CourtConfig, rules: StateCivilPayrollRules, 
 /** Tabelas que faltam para oferecer a competência; vazio quando o mês pode ser calculado. */
 export const missingStateCivilTables = (config: CourtConfig, rules: StateCivilPayrollRules, competence: string) =>
     resolveMonthTables(config, rules, competence).missing;
+
+/** Tabelas da previdência que, no mês, ainda não saíram e são substituídas pela última, com o ano dela. */
+export function stateCivilEstimatedTables(config: CourtConfig, rules: StateCivilPayrollRules, competence: string) {
+    return [
+        { table: 'SPPREV' as const, year: resolveMonthOrLatest(rules.pension.versions, competence)?.estimatedFrom },
+        { table: 'INSS' as const, year: resolveRgpsVersion(config, competence)?.estimatedFrom },
+    ].filter((item): item is { table: 'SPPREV' | 'INSS'; year: number } => item.year !== undefined);
+}
+
+/** Tabelas que mudam os descontos desta pessoa, com a vigência de cada uma. */
+export function stateCivilTablesUsed(
+    config: CourtConfig, rules: StateCivilPayrollRules, input: StateCivilPayrollInput, competence: string,
+): StateCivilTableUse[] {
+    const onlyCommission = input.situation === 'so_comissao';
+    const use = (label: StateCivilTableUse['label'], from: string, to: string | null | undefined, estimatedFrom?: number): StateCivilTableUse =>
+        ({ label, validFrom: from, validTo: to ?? null, ...(estimatedFrom !== undefined && { estimated: true }) });
+    const spprev = onlyCommission ? undefined : resolveMonthOrLatest(rules.pension.versions, competence);
+    const rgps = onlyCommission || input.pension?.limitedToRgpsCeiling ? resolveRgpsVersion(config, competence) : undefined;
+    const { tabelaIR } = resolveStateReferences(config, competence);
+    const incomeTax = tabelaIR ? config.historico_ir_metadata?.[tabelaIR] : undefined;
+    return [
+        ...(spprev ? [use('SPPREV', spprev.version.valid_from, spprev.version.valid_to, spprev.estimatedFrom)] : []),
+        ...(rgps ? [use(onlyCommission ? 'INSS' : 'Teto do INSS', rgps.version.valid_from, rgps.version.valid_to, rgps.estimatedFrom)] : []),
+        ...(incomeTax ? [use('Imposto de Renda', incomeTax.validFrom, incomeTax.validTo)] : []),
+    ];
+}
 
 export interface StateCivilDiscounts extends Pick<StateCivilPayrollMemory, 'bases' | 'discounts' | 'incomeTaxDeductions'> {
     totalCents: number;

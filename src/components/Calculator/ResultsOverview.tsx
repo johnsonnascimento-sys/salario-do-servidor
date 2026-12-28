@@ -132,7 +132,7 @@ export const ResultsOverview: React.FC<ResultsOverviewProps> = ({
             )}
 
             <div>
-              <p className="text-overline text-brand-sky">{state.stateCivilMemory?.definitive === false ? 'Líquido não definitivo' : 'Líquido do holerite'}</p>
+              <p className="text-overline text-brand-sky">Líquido do holerite</p>
               <p
                 className="mt-1 break-words font-mono text-h2 font-extrabold tabular-nums tracking-tight text-white sm:text-h1"
                 role="status"

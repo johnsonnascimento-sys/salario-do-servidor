@@ -12,7 +12,7 @@ import type { IAgencyCalculationParams } from '../types';
 import type { StateAlimonyPlan } from './stateAlimony';
 import { cutStateCivilEvent, type StateCivilCeilingCut } from './stateCivilCeilingParcels';
 import { eventStateCivilAlimony, isStateCivilEventInAlimony } from './stateCivilAlimony';
-import { calculateStateCivilBaseDiscounts, missingStateCivilTables, type StateCivilBaseCents, type StateCivilDiscountEvent } from './stateCivilDiscounts';
+import { calculateStateCivilBaseDiscounts, missingStateCivilTables, stateCivilEstimatedTables, type StateCivilBaseCents, type StateCivilDiscountEvent } from './stateCivilDiscounts';
 import { calculateStateCivilEarnings } from './stateCivilEarnings';
 import type { StateCivilPendencySource } from './stateCivilPendencies';
 import { DESIGNATION_ID } from './stateCivilSubstitution';
@@ -60,10 +60,14 @@ export function requireStateCivilEventRubric(rules: StateCivilPayrollRules, id: 
 
 export const formatStateCompetence = (competence: string) => `${competence.slice(5)}/${competence.slice(0, 4)}`;
 
-/** O mês faz parte desta folha e tem todas as tabelas. A de vencimentos não tem fim previsto, mas pode mudar com o ano. */
-const hasStateCivilTables = ({ rules, positions, config }: StateCivilEventContext, competence: string) =>
+/**
+ * O mês faz parte desta folha e tem todas as tabelas. A de vencimentos não tem fim previsto, mas pode mudar com o ano.
+ * Mês com tabela estimada só serve de referência para uma folha que também é estimativa.
+ */
+const hasStateCivilTables = ({ rules, positions, config, competence: payroll }: StateCivilEventContext, competence: string) =>
     competence >= rules.first_competence && resolveMonth(positions.versions, competence) !== undefined
-    && resolveStateReferences(config, competence).periodo !== undefined && missingStateCivilTables(config, rules, competence).length === 0;
+    && resolveStateReferences(config, competence).periodo !== undefined && missingStateCivilTables(config, rules, competence).length === 0
+    && (stateCivilEstimatedTables(config, rules, competence).length === 0 || stateCivilEstimatedTables(config, rules, payroll).length > 0);
 
 /** Mês da tabela do evento; sem tabela cadastrada, vale o da folha, com aviso. */
 export function resolveReference(context: StateCivilEventContext, wanted: string) {

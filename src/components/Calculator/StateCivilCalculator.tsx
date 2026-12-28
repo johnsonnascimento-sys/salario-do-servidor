@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertCircle, AlertTriangle } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import {
     missingStateCivilAnswers,
     stateCivilCompetence,
@@ -9,10 +9,9 @@ import {
     type StateCivilChange,
 } from '../../services/agency/adapters/stateCivilStateToParams';
 import type { StateCivilInputs } from '../../types/stateCivilPayroll';
-import { STATE_CIVIL_BETA_NOTICE, stateCivilPendencyText } from '../../utils/stateCivilPayslip';
+import { STATE_CIVIL_BETA_NOTICE, stateCivilEstimateText, stateCivilPendencyText, stateCivilTableValidity } from '../../utils/stateCivilPayslip';
 import { CalculatorResultStep } from './CalculatorResultStep';
 import { calculatorTargetClass } from './hooks/useCalculatorTargetFocus';
-import { stateCivilWarningClass } from './StateCivilCard';
 import { hasStateCivilCeilingExcess, StateCivilCeilingSection } from './StateCivilCeilingSection';
 import { StateCivilMemorySection } from './StateCivilMemorySection';
 import {
@@ -91,17 +90,19 @@ export const StateCivilCalculator: React.FC<StatePayrollCalculatorProps> = (prop
                     <p className="mt-1">{calculationError}</p>
                 </div>
             )}
-            {isResult && memory && !memory.definitive && (
-                <div role="status" className={stateCivilWarningClass}>
-                    <p className="flex items-center gap-2 font-bold">
-                        <AlertCircle size={18} className="shrink-0" aria-hidden="true" />
-                        Líquido não definitivo
-                    </p>
-                    <p className="mt-1">Estas regras ainda não foram confirmadas e podem mudar o valor:</p>
-                    <ul className="mt-2 list-disc space-y-1 pl-5">
-                        {memory.pendencies.filter(item => item.affectsNet).map(item => <li key={item.id}>{stateCivilPendencyText(item)}</li>)}
-                    </ul>
-                </div>
+            {isResult && memory?.tables && memory.tables.length > 0 && (
+                <section aria-labelledby="tabelas-usadas" className={styles.formSection}>
+                    <h3 id="tabelas-usadas" className="text-body font-bold text-brand-ink dark:text-white">Tabelas usadas</h3>
+                    <dl className="mt-2 space-y-1 text-body-sm text-neutral-700 dark:text-neutral-200">
+                        {memory.tables.map(item => (
+                            <div key={item.label} className="flex flex-wrap gap-x-1.5">
+                                <dt className="font-semibold">{item.label}:</dt>
+                                <dd>{stateCivilTableValidity(item)}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                    {stateCivilEstimateText(memory) && <p className="mt-2 text-body-sm font-semibold text-neutral-800 dark:text-neutral-100">{stateCivilEstimateText(memory)}</p>}
+                </section>
             )}
             {!isResult && (
                 <form className={`${calculatorTargetClass} space-y-5`} onSubmit={event => event.preventDefault()} aria-label={section.label}>
@@ -123,11 +124,11 @@ export const StateCivilCalculator: React.FC<StatePayrollCalculatorProps> = (prop
                     />
                     {memory?.warrants && <StateCivilWarrantResult warrants={memory.warrants} memory={memory} />}
                     {hasStateCivilCeilingExcess(memory?.ceiling) && <StateCivilCeilingSection courtConfig={courtConfig} memory={memory} />}
-                    {memory && memory.pendencies.some(item => !item.affectsNet) && (
+                    {memory && memory.pendencies.length > 0 && (
                         <div className={styles.formSection}>
-                            <h3 className="text-body font-bold text-brand-ink dark:text-white">Outros avisos</h3>
+                            <h3 className="text-body font-bold text-brand-ink dark:text-white">Avisos</h3>
                             <ul className="mt-2 list-disc space-y-1 pl-5 text-body-sm text-neutral-700 dark:text-neutral-200">
-                                {memory.pendencies.filter(item => !item.affectsNet).map(item => <li key={item.id}>{stateCivilPendencyText(item)}</li>)}
+                                {memory.pendencies.map(item => <li key={item.id}>{stateCivilPendencyText(item)}</li>)}
                             </ul>
                         </div>
                     )}
@@ -142,7 +143,7 @@ export const StateCivilCalculator: React.FC<StatePayrollCalculatorProps> = (prop
             courtConfig={courtConfig} agencyName={agencyName} state={state} resultRows={resultRows} resultMessage={resultMessage}
             actions={actions} barHeight={barHeight} feedback={feedback} calculationReady={calculationReady}
             errorDetail={missing.length > 0 ? null : calculationError} pendingDetail={missing.map(item => item.message).join(' ') || null}
-            resultLabel={memory && !memory.definitive ? 'Líquido não definitivo' : 'Líquido do holerite'}
+            resultLabel="Líquido do holerite"
             sections={STATE_CIVIL_SECTIONS} hashSteps={STATE_CIVIL_HASH_STEP_MAP} searchEntries={searchEntries} badges={badges}
             removed={removed} undoButtonRef={undoButtonRef} onUndoRemoved={undo} onDismissRemoved={() => setRemoved(null)}
         >

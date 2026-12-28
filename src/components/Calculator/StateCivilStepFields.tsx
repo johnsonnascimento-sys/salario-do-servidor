@@ -71,7 +71,7 @@ const CompetenceFields: React.FC<Pick<Props, 'courtConfig' | 'state' | 'update' 
 
     return (
         <StateCivilCard id="competencia" title="Competência do holerite" guides={['imposto-de-renda-servidor-publico']}
-            help={<p>O mês escolhido define a tabela de vencimentos, a previdência, o IAMSPE, o Imposto de Renda e o teto. Só aparece o mês com todas essas tabelas cadastradas.</p>}>
+            help={<p>O mês escolhido define a tabela de vencimentos, a previdência, o IAMSPE, o Imposto de Renda e o teto. Em mês futuro sem a tabela da previdência, a conta usa a última publicada. O resultado mostra a vigência das tabelas.</p>}>
             <div>
                 <div className="flex max-w-md gap-2.5">
                     <select aria-label="Mês da folha" className={`${styles.input} min-w-0 flex-1`} value={MONTHS[month - 1]} onChange={event => update('mesRef', event.target.value)}>

@@ -8,7 +8,7 @@ import type { IAgencyCalculationParams } from '../types';
 import { describeStateCivilAlimony, resolveStateCivilAlimony } from './stateCivilAlimony';
 import { calculateStateCivilBenefits } from './stateCivilBenefits';
 import { cutStateCivilMonth, describeStateCivilCeiling } from './stateCivilCeilingParcels';
-import { calculateStateCivilDiscounts, stateCivilMonthBases } from './stateCivilDiscounts';
+import { calculateStateCivilDiscounts, stateCivilMonthBases, stateCivilTablesUsed } from './stateCivilDiscounts';
 import { calculateStateCivilEarnings } from './stateCivilEarnings';
 import { calculateStateCivilLeaveCash } from './stateCivilLeaveCash';
 import { collectStateCivilPendencies } from './stateCivilPendencies';
@@ -110,6 +110,7 @@ export function calculateStateCivilPayroll(params: IAgencyCalculationParams): IC
         ...(warrants && { warrants: warrants.memory }),
         ...(ceiling.memory && { ceiling: ceiling.memory }),
         pendencies,
+        tables: stateCivilTablesUsed(config, rules, input, competence),
         definitive: !pendencies.some(item => item.affectsNet),
     };
     return {
