@@ -5,7 +5,7 @@
 - **GAACTA:** o card pergunta onde a pessoa ocupa o cargo. São 15% nos TREs e de 15% a 22,5% no TSE, conforme o CJ.
 - **Outras verbas:** horas extras com divisor 200 e aviso de 60 horas por mês, GECC com tabela própria, adicional noturno pela Lei nº 8.112/1990 e substituição por 30, com avisos.
 - **Fora do cálculo:** reembolso por mandado e adicional por destino a mais. Entram como crédito avulso.
-- **Banco:** `20261230250000_electoral_courts_beta.sql` abre a ficha `tse` e registra as normas em `/admin/normas`. Ainda não aplicada em produção.
+- **Banco:** `20261230250000_electoral_courts_beta.sql` abre a ficha `tse` e registra 12 normas em `/admin/normas`. Aplicada em produção em 28/12/2026 e conferida no site, no computador e no celular.
 - **Não muda:** cálculo dos outros órgãos e holerites salvos.
 - **Normas e pendências:** [levantamento](src/docs/justica-eleitoral/LEVANTAMENTO.md).
 - **Testes:** `tests/electoralCourtCalculator.test.ts`.
