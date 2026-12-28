@@ -1,3 +1,11 @@
+## Textos da GAACTA na Justiça Federal — 28/12/2026
+
+- **Normas:** o cadastro do CJF passa a citar as Resoluções CJF nº 986/2026 (Conselho) e nº 987/2026 (1º e 2º graus), no lugar da resolução do STM.
+- **Horas extras:** no CJF, sai o aviso de vedação baseado na norma do STM. Entra um aviso neutro, porque as resoluções do CJF não tratam desse acúmulo. Na JMU nada muda.
+- **Ajuda do card:** inclui a Resolução nº 987/2026 e informa que, nos TRFs, a data da norma para CJ-1 é janeiro de 2027, com antecipação possível.
+- **Não muda:** percentual, vigência simulada e valores.
+- **Banco:** migration `20261230170000_cjf_gaacta_references.sql`. **Teste:** `tests/gaacta.test.ts`.
+
 ## AQ de 2026 no Judiciário conforme a Lei nº 15.292/2025 — 28/12/2026
 
 - **Valor de referência na Justiça Federal:** passa de 5% para 6,5% da CJ-1, como manda o Anexo X da Lei nº 11.416/2006. O VR vai de R$ 549,54 para R$ 714,40 (janeiro a junho de 2026) e de R$ 593,50 para R$ 771,55 (desde julho de 2026). Muda também as verbas que usam o AQ na base.

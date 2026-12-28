@@ -1,4 +1,5 @@
 import { IrEaCompetencias, getDefaultEaCompetencia } from '../IrEaCompetencias';
+import { GAACTA_OVERTIME_NO_RULE } from '../../../utils/gaactaTexts';
 import React from 'react';
 import { AlertTriangle, SlidersHorizontal } from 'lucide-react';
 import { IR_OPTIONS, IR_SUMMARY, TaxAdjustmentPanel, TaxChoices } from '../TaxAdjustmentPanel';
@@ -216,7 +217,12 @@ export const OvertimeCard: React.FC<OvertimeCardProps> = ({
       {!draft && (
         <>
           <div className="space-y-4">
-            {gaactaAtivo && !gaactaRecesso && !dismissedGaactaWarning && (
+            {gaactaAtivo && !gaactaRecesso && !overtimeCaps.gaactaIncompatibilityReference && (
+              <p className="rounded-xl border border-neutral-200 bg-neutral-50 p-3 text-body-xs text-neutral-700 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300">
+                {GAACTA_OVERTIME_NO_RULE}
+              </p>
+            )}
+            {gaactaAtivo && !gaactaRecesso && overtimeCaps.gaactaIncompatibilityReference && !dismissedGaactaWarning && (
               <div className="p-3 rounded-xl bg-error-50 dark:bg-error-950/30 border border-error-200 dark:border-error-800/60 text-body-xs text-error-800 dark:text-error-300 flex items-start gap-2.5">
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-error-600 dark:text-error-400" />
                 <div className="flex-1 space-y-0.5">

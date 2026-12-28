@@ -1,5 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { PGlite } from '@electric-sql/pglite';
+import { GaactaCompensatoryLeaveCard } from '../src/components/Calculator/cards/GaactaCompensatoryLeaveCard';
+import { resolveOrgCapabilities } from '../src/services/config/orgCapabilities';
 
 import { buildCalculatorSearchIndex, searchCalculator } from '../src/components/Calculator/calculatorSearchIndex';
 import { CALCULATOR_STEP } from '../src/components/Calculator/calculatorSections';
@@ -338,7 +344,7 @@ test('GAACTA: resolveGaactaRule resolve regra de 15% para JMU e CJF a partir de 
                     validFrom: '2026-06',
                     validTo: null,
                     percentage: 0.15,
-                    reference: 'Resolução STM nº 397/2026 / JF (CJ-1 a CJ-4); efeitos a partir de 01/06/2026'
+                    reference: 'Resoluções CJF nº 986/2026 (Conselho) e nº 987/2026 (1º e 2º graus), arts. 2º, 3º e 7º'
                 }
             ]
         }
@@ -440,4 +446,45 @@ test('GAACTA e as duas licenças somam uma vez, com bases independentes e IR/PSS
     assert.equal(changed.breakdown.gaacta, all.breakdown.gaacta);
     assert.equal(changed.breakdown.licencaCompensatoria, all.breakdown.licencaCompensatoria);
     assert.notEqual(changed.breakdown.licencaCompensatoriaBage, all.breakdown.licencaCompensatoriaBage);
+});
+
+test('GAACTA: a vedação com horas extras só cita a norma do STM na JMU', () => {
+    const reference = (normativeProfile: 'stm' | 'cjf') => resolveOrgCapabilities({
+        capabilities: { specialCompensation: { normativeProfile, gaactaAvailable: true } } } as any).overtime.gaactaIncompatibilityReference;
+    assert.equal(reference('stm'), 'Res. STM nº 397/2026, art. 6º');
+    assert.equal(reference('cjf'), undefined);
+    const card = (normativeProfile: 'stm' | 'cjf') => renderToStaticMarkup(createElement(GaactaCompensatoryLeaveCard, {
+        state: { ...INITIAL_STATE, mesRef: 'NOVEMBRO', anoRef: 2026, funcao: 'cj1', gaactaAtivo: true,
+            overtimeEntries: [{ id: 'h', qtd50: 2, qtd100: 0, isEA: false, excluirIR: false }] },
+        courtConfig: { ...mockJmuConfig, capabilities: { specialCompensation: { normativeProfile, gaactaAvailable: true, historicalLicenseAvailable: false } } },
+        updateMany: () => undefined, calculationReady: true, functionValues: {}, styles: {} } as any));
+    assert.match(card('stm'), /só podem ser acumuladas no recesso/);
+    assert.doesNotMatch(card('cjf'), /só podem ser acumuladas no recesso/);
+    assert.match(card('cjf'), /não traz regra sobre o acúmulo com horas extras/);
+});
+
+test('GAACTA: a migration troca só as referências do CJF e é idempotente', async () => {
+    const db = new PGlite();
+    try {
+        const sql = readFileSync(new URL('../supabase/migrations/20261230170000_cjf_gaacta_references.sql', import.meta.url), 'utf8');
+        await db.exec('CREATE TABLE public.org_config (org_slug text PRIMARY KEY, configuration jsonb)');
+        await db.exec(sql);
+        const jmu = { org_capabilities: { overtime: { gaactaIncompatibilityReference: 'Res. STM nº 397/2026, art. 6º' } } };
+        const cjf = { gaacta_rules: { enabled: true, versions: [{ validTo: null, validFrom: '2026-06', percentage: 0.15,
+                reference: 'Resolução STM nº 397/2026 / JF (CJ-1 a CJ-4); efeitos a partir de 01/06/2026' }] },
+            commission_rules: { enabled: true, gaacta_source: { url: 'u', label: 'Resolução CJF nº 986/2026, arts. 2º e 3º; limitada às estruturas do Conselho da Justiça Federal' } },
+            org_capabilities: { overtime: { defaultDivisor: 200, ...jmu.org_capabilities.overtime } } };
+        await db.query("INSERT INTO org_config VALUES ('cjf', $1), ('jmu', $2)", [cjf, jmu]);
+        const read = async () => (await db.query<any>('SELECT configuration AS c FROM org_config ORDER BY org_slug')).rows.map(row => row.c);
+        await db.exec(sql);
+        const expected = structuredClone(cjf) as any;
+        expected.gaacta_rules.versions[0].reference = 'Resoluções CJF nº 986/2026 (Conselho) e nº 987/2026 (1º e 2º graus), arts. 2º, 3º e 7º';
+        expected.commission_rules.gaacta_source.label = 'Resoluções CJF nº 986/2026 (Conselho) e nº 987/2026 (1º e 2º graus), arts. 2º e 3º';
+        delete expected.org_capabilities.overtime.gaactaIncompatibilityReference;
+        assert.deepEqual(await read(), [expected, jmu]);
+        await db.exec(sql);
+        assert.deepEqual(await read(), [expected, jmu]);
+    } finally {
+        await db.close();
+    }
 });
