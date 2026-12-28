@@ -1,6 +1,6 @@
 ## Previdência da GAE/GAS no 13º do PJU — 28/12/2026
 
-- **Banco:** `20261230210000_pju_gratification_pension_option.sql` troca só a verba GAE/GAS do cadastro do PJU. Ainda não aplicada. Aplicar depois de publicar o código.
+- **Banco:** `20261230210000_pju_gratification_pension_option.sql` troca só a verba GAE/GAS do cadastro do PJU. Aplicada em produção em 28/12/2026 (versão 20261228145140), depois de publicar o código.
 - **Cálculo:** no regime sem teto, o 13º cobrava previdência sobre a GAE/GAS mesmo com a opção desmarcada. Passa a seguir a opção da folha mensal.
 - **Exemplo:** Técnico C13, GAS de 35%, sem adicional de qualificação, 2026. A previdência do 13º cai R$ 308,63.
 - **GAE:** continua cobrada, porque a opção já vem marcada.
