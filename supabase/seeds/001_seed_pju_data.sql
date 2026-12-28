@@ -26,6 +26,9 @@ VALUES (
   'pss_tables',
   '{
     "2026": {
+      "valid_from": "2026-01-01",
+      "valid_to": "2026-12-31",
+      "reference": "Portaria Interministerial MPS/MF nº 13/2026",
       "ceiling": 8475.55,
       "rates": [
         {"min": 0.00, "max": 1621.00, "rate": 0.075},
@@ -39,6 +42,9 @@ VALUES (
       ]
     },
     "2025": {
+      "valid_from": "2025-01-01",
+      "valid_to": "2025-12-31",
+      "reference": "Portaria Interministerial MPS/MF nº 6/2025",
       "ceiling": 8157.41,
       "rates": [
         {"min": 0.00, "max": 1518.00, "rate": 0.075},

@@ -14,6 +14,11 @@ DECLARE
 BEGIN
   LOCK TABLE public.global_config IN SHARE ROW EXCLUSIVE MODE;
 
+  -- Instalação nova: as tabelas entram depois, pela semente, já com a vigência.
+  IF NOT EXISTS (SELECT 1 FROM public.global_config WHERE config_key = 'pss_tables') THEN
+    RETURN;
+  END IF;
+
   IF (SELECT count(*) FROM public.global_config WHERE config_key = 'pss_tables' AND valid_to IS NULL) <> 1 THEN
     RAISE EXCEPTION 'Esperada uma configuração global ativa de pss_tables';
   END IF;
