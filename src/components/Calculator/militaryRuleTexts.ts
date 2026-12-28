@@ -84,7 +84,7 @@ export function militaryEventHelp(rules: MilitaryPayrollRules, competence: strin
     const substitution = resolveMonth(rules.substitution?.versions, competence);
     const lines = (...items: string[]) => items.join('\n');
     const advanceExcluded = [thirteenth?.advance_excludes_hazard && 'insalubridade', thirteenth?.advance_excludes_pro_labore && 'pro labore'].filter(Boolean).join(' e ');
-    const extraRules = 'Entra no Imposto de Renda do mês (Lei nº 7.713/1988, art. 3º, § 4º), sem quinquênio, sexta-parte ou incorporação. O líquido fica marcado como não definitivo, porque as demais incidências não estão confirmadas.';
+    const extraRules = 'Entra no Imposto de Renda do mês (Lei nº 7.713/1988, art. 3º, § 4º), sem quinquênio, sexta-parte ou incorporação. A folha avisa, porque as demais incidências não estão confirmadas.';
     const dejemUnits = duty?.units_by_cargo
         ? ` Cada turno vale ${decimal(duty.units_by_cargo.praca)} UFESPs para praças e ${decimal(duty.units_by_cargo.oficial)} UFESPs para oficiais${duty.max_shifts ? `, até ${duty.max_shifts} por mês` : ''}.`
         : '';

@@ -115,6 +115,7 @@ export const mapCalculationResult = (
         rubricasTax: bd.rubricasTax || {},
         militaryMemory: bd.militaryPayrollMemory,
         stateCivilMemory: bd.stateCivilPayrollMemory,
+        tablesUsed: bd.tablesUsed,
         totalBruto: result.totalGross ?? result.netSalary + result.totalDeductions,
         totalDescontos: result.totalDeductions,
         liquido: result.netSalary,

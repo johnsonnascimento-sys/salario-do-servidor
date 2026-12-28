@@ -246,9 +246,10 @@ test('PDF e Excel fecham com a tela, na simulação e no holerite salvo', async 
         assert.deepEqual([total[2], total[3]], [state.totalBruto, state.totalDescontos]);
         assert.equal(sheet.find((cells: any[]) => cells[1] === 'LÍQUIDO')![3], state.liquido);
         const memory = workbook.Sheets['Memória da folha'].map((cells: any[]) => cells.join(' | ')).join('\n');
-        for (const text of ['Versão beta | Ainda não conferida com holerite real', 'Competência | 12/2026', 'Tabela: SPPREV | vigência de 01/2026 a 12/2026', 'Aviso | ', 'Código de folha 004.856', 'Fonte: SPPREV | ', 'SP-PREVCOM']) {
+        for (const text of ['Versão beta | Ainda não conferida com holerite real', 'Competência | 12/2026', 'Aviso | ', 'Código de folha 004.856', 'Fonte: SPPREV | ', 'SP-PREVCOM']) {
             assert.ok(memory.includes(text), text);
         }
+        assert.ok(sheet.some((cells: any[]) => cells.join(' | ').includes('Tabela: SPPREV | vigência de 01/2026 a 12/2026')));
         assert.equal((pdf.match(/\/Type \/Page\b/g) ?? []).length >= 2, true);
         const money = (value: number) => formatCurrency(value).replace(/^R\$\s*/, '');
         for (const text of [money(state.liquido), money(state.totalBruto), money(state.totalDescontos), 'Oficial de Justi', '7-CE', 'folha estadual', 'conferida com holerite real']) {

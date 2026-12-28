@@ -401,15 +401,6 @@ export interface StateCivilAlimonyMemory {
     composition?: StateAlimonyComposition;
 }
 
-/** Tabela da previdência ou do Imposto de Renda usada na folha, com a vigência dela. */
-export interface StateCivilTableUse {
-    label: 'SPPREV' | 'INSS' | 'Teto do INSS' | 'Imposto de Renda';
-    validFrom: string;
-    validTo: string | null;
-    /** Mês futuro sem tabela publicada: vale a última. */
-    estimated?: boolean;
-}
-
 export interface StateCivilPayrollMemory {
     competence: string;
     situation: StateCivilSituation;
@@ -430,8 +421,6 @@ export interface StateCivilPayrollMemory {
     /** Conferência do teto. Ausente sem regra cadastrada e em holerites salvos antes dela. */
     ceiling?: StateCivilCeilingMemory;
     pendencies: StateCivilPendency[];
-    /** Ausente em holerites salvos antes dele. */
-    tables?: StateCivilTableUse[];
     qualification?: {
         title: StateCivilTitle;
         percent: number;

@@ -8,6 +8,7 @@ export type CalculatedPayrollState = Pick<
   | 'funcaoValor'
   | 'commissionMemory'
   | 'rgpsMemory'
+  | 'tablesUsed'
   | 'rgpsThirteenthMemory'
   | 'commissionIncomeTax'
   | 'originRemuneration'

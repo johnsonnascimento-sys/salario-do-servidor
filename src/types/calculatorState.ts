@@ -11,6 +11,7 @@ import type { HousingAllowanceInput, HousingAllowanceMemory } from './housingAll
 import type { CalculatedNightShiftEntry, NightShiftEntry } from './nightShift';
 import type { MilitaryInputs, MilitaryPayrollMemory } from './militaryPayroll';
 import type { StateCivilInputs, StateCivilPayrollMemory } from './stateCivilPayroll';
+import type { PayrollTableUse } from './payrollTables';
 import type { AbateTetoMemory } from './constitutionalCeiling';
 import type { LicencaBageState, LicencaComposicaoBase } from './licenca';
 import type { CommissionPayMemory, ExternalCommissionProfile, RgpsCalculationMemory } from './commissionProfile';
@@ -27,6 +28,8 @@ export interface CalculatorState extends GaactaCalculatorState, AlimonyCalculato
   /** Só na folha militar: escolhas e memória do cálculo. */
   military?: MilitaryInputs;
   militaryMemory?: MilitaryPayrollMemory;
+  /** Tabelas de previdência e de IR usadas no cálculo, com a vigência; vale para todas as folhas. */
+  tablesUsed?: PayrollTableUse[];
   /** Só na folha de servidor civil estadual: respostas e memória do cálculo. */
   stateCivil?: StateCivilInputs;
   stateCivilMemory?: StateCivilPayrollMemory;

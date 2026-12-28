@@ -69,6 +69,10 @@ export interface MilitaryInactivePlan {
     memory: Omit<MilitaryInactiveMemory, 'contributionTotal'>;
     pensionRate: number;
     pensionSource: string;
+    /** Vigência da regra de contribuição e do teto do INSS usados. */
+    valid_from: string;
+    valid_to: string | null;
+    ceilingValidity: { valid_from: string; valid_to: string | null };
     medicalRate?: number;
     medicalSource?: string;
     accumulation?: BenefitAccumulationPlan;
@@ -135,6 +139,9 @@ export function resolveMilitaryInactive(
         ...(accumulation ? { accumulation } : {}),
         pensionRate: rule.pension_rate,
         pensionSource: rule.source,
+        valid_from: rule.valid_from,
+        valid_to: rule.valid_to,
+        ceilingValidity: { valid_from: ceiling.valid_from, valid_to: ceiling.valid_to },
         ...(status.medical_rate !== undefined ? { medicalRate: status.medical_rate, medicalSource: status.medical_source } : {}),
         excessOf: cents => Math.max(0, cents - limitHereCents),
         exemptOf: cents => inputs.taxExemptIllness ? Math.max(0, cents) : Math.min(Math.max(0, cents), seniorCents),

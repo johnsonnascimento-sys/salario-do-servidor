@@ -113,7 +113,7 @@ export const useCalculator = () => {
     const calculationError = savedView ? null : liveCalculationError;
     const resultRows = savedView ? savedView.resultRows : liveResultRows;
     const calculatedState = savedView
-        ? { ...liveCalculatedState, ...savedView.totals, militaryMemory: savedView.state.militaryMemory, stateCivilMemory: savedView.state.stateCivilMemory, incomeTaxMemory: savedView.state.incomeTaxMemory }
+        ? { ...liveCalculatedState, ...savedView.totals, militaryMemory: savedView.state.militaryMemory, stateCivilMemory: savedView.state.stateCivilMemory, tablesUsed: savedView.state.tablesUsed, incomeTaxMemory: savedView.state.incomeTaxMemory }
         : liveCalculatedState;
     const resolvedState = savedView
         ? {
@@ -121,6 +121,8 @@ export const useCalculator = () => {
             militaryMemory: savedView.state.militaryMemory ?? liveResolvedState.militaryMemory,
             stateCivilMemory: savedView.state.stateCivilMemory ?? liveResolvedState.stateCivilMemory,
             incomeTaxMemory: savedView.state.incomeTaxMemory ?? liveResolvedState.incomeTaxMemory,
+            // Holerite salvo sem as tabelas não mostra as de hoje, que podem não ser as da conta gravada.
+            tablesUsed: savedView.state.tablesUsed,
         }
         : liveResolvedState;
     const calculationReady = calculationStatus === 'ready' && !loadingAgency && !loadingConfig && !configError && !agencyError;

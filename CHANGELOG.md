@@ -1,3 +1,11 @@
+## Todas as calculadoras mostram a vigência das tabelas — 28/12/2026
+
+- **Resultado, PDF e Excel:** PJU/MPU e demais folhas federais, PM-SP e TJSP informam a vigência da previdência e da tabela do Imposto de Renda usadas, e dizem quando não há tabela do mês.
+- **PM-SP:** sai o “Líquido não definitivo”. Os avisos passam para a lista **Avisos** do resultado.
+- **Dados:** `global_config.pss_tables` ganha a vigência das faixas do RPPS da União: 01/2025 a 12/2025 (Portaria Interministerial MPS/MF nº 6/2025) e 01/2026 a 12/2026 (nº 13/2026). Migração `20261230110000_pss_tables_validity.sql`. Faixas, alíquotas e teto não mudam.
+- **Cálculo:** nenhum valor muda.
+- **Testes:** `tests/payrollTables.test.ts`; referência da PMESP regravada (muda só o campo das tabelas e o título do aviso na memória).
+
 ## TJSP: meses futuros abrem e o resultado mostra a vigência das tabelas — 28/12/2026
 
 - **Tela:** os meses de 2027 entram na lista. Sem as tabelas de 2027, a conta usa a **SPPREV** (LC 1.012/2007, art. 8º; LC 1.354/2020) e o **INSS** (Portaria Interministerial MPS/MF 13/2026) de 2026.

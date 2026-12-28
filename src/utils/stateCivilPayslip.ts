@@ -1,5 +1,5 @@
 import type { StateCivilCeilingMemory } from '../types/stateCivilCeiling';
-import type { StateCivilDifferenceTotals, StateCivilDiscount, StateCivilParcel, StateCivilPayrollMemory, StateCivilPendency, StateCivilSubstitutionSegment, StateCivilTableUse, StateCivilTitle } from '../types/stateCivilPayroll';
+import type { StateCivilDifferenceTotals, StateCivilDiscount, StateCivilParcel, StateCivilPayrollMemory, StateCivilPendency, StateCivilSubstitutionSegment, StateCivilTitle } from '../types/stateCivilPayroll';
 import type { PayslipResultRow } from '../types/user';
 import { formatCurrency } from './calculations';
 import { ceilingMemoryText } from './militaryCeilingMemory';
@@ -232,16 +232,6 @@ export function buildStateCivilMemoryItems(memory: StateCivilPayrollMemory): Sta
 export const stateCivilPendencyText = ({ message, subjects }: StateCivilPendency) =>
     `${message}${subjects.length > 0 ? ` (${subjects.join(', ')})` : ''}`;
 
-const tableMonth = (date: string) => `${date.slice(5, 7)}/${date.slice(0, 4)}`;
-
-/** Vigência de uma tabela, como em "de 01/2026 a 12/2026". */
-export const stateCivilTableValidity = ({ validFrom, validTo }: StateCivilTableUse) =>
-    validTo ? `vigência de ${tableMonth(validFrom)} a ${tableMonth(validTo)}` : `vigência desde ${tableMonth(validFrom)}`;
-
-/** Frase do mês futuro, quando a previdência usa a tabela anterior. */
-export const stateCivilEstimateText = ({ tables, competence }: StateCivilPayrollMemory) => tables?.some(item => item.estimated)
-    ? `Ainda não há tabela de previdência para ${tableMonth(`${competence}-01`)}: a conta usa a última publicada.` : undefined;
-
 /** Aviso do beta sem holerite real conferido: tela, PDF, Excel e comparador. Sai quando houver conferência em centavos. */
 export const STATE_CIVIL_BETA_NOTICE = {
     title: 'Versão beta: cálculo ainda não conferido com holerite real',
@@ -256,17 +246,15 @@ export function stateCivilAuditRows(memory: StateCivilPayrollMemory | undefined)
     return [
         ['Versão beta', `${STATE_CIVIL_BETA_NOTICE.short}. ${STATE_CIVIL_BETA_NOTICE.text}`],
         ['Competência', memory.competence.split('-').reverse().join('/')],
-        ...(memory.tables ?? []).map(item => [`Tabela: ${item.label}`, stateCivilTableValidity(item)]),
-        ...(stateCivilEstimateText(memory) ? [['Tabelas', stateCivilEstimateText(memory)!]] : []),
         ...memory.pendencies.map(item => ['Aviso', stateCivilPendencyText(item)]),
         ...items.map(({ label, text }) => [label, text]),
         ...items.flatMap(({ label, source }) => source ? [[`Fonte: ${label}`, source]] : []),
     ];
 }
 
-/** Cargo, lotação, previdência e situação do líquido para o cabeçalho do holerite exportado. */
+/** Cargo, lotação e previdência para o cabeçalho do holerite exportado. */
 export function stateCivilHeaderFields(memory: StateCivilPayrollMemory, limitedToRgpsCeiling: boolean | undefined): [string, string][] {
-    const { position, situation, commission, tables } = memory;
+    const { position, situation, commission } = memory;
     const stepName = stateCivilStepName(situation);
     return [
         ['Situação', STATE_CIVIL_SITUATION_LABELS[situation]],
@@ -279,7 +267,6 @@ export function stateCivilHeaderFields(memory: StateCivilPayrollMemory, limitedT
         ] as [string, string][] : []),
         ['Lotação', STATE_CIVIL_WORKPLACE_LABELS[(commission ?? position).workplace]],
         ['Previdência', situation === 'so_comissao' ? 'INSS' : `SPPREV ${limitedToRgpsCeiling ? 'limitada ao teto do INSS' : 'sem limite no teto do INSS'}`],
-        ...(tables ?? []).map(item => [`Tabela: ${item.label}`, stateCivilTableValidity(item)] as [string, string]),
         ['Versão beta', STATE_CIVIL_BETA_NOTICE.short],
     ];
 }

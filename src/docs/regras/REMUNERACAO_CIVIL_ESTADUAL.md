@@ -72,7 +72,7 @@ Quem está só em comissão não informa `pension`. Valor negativo, vazio ou fra
 - **Parcelas da tabela:** aparecem ao escolher o cargo, antes das respostas de previdência, pela mesma função do motor.
 - **Trocas:** mudar de cargo mantém lotação e grau que existem na tabela nova. Mudar de situação aproveita o cargo que continua existindo: o efetivo nomeado mantém o cargo efetivo, e a classe em comissão passa de uma situação para a outra. Mudar para só comissão tira o cargo efetivo e as respostas da SPPREV; a idade e o IAMSPE ficam. Também saem o título que o cargo novo já exige, a gratificação que não vale para o cargo ou a lotação e, em só comissão, os décimos. O aviso diz o que saiu e permite desfazer.
 - **Avisos:** a pendência aparece no cartão da verba e no resultado, na lista **Avisos**. A tela e as exportações não usam o rótulo “Líquido não definitivo” (decisão do usuário, 28/12/2026).
-- **Tabelas usadas:** o resultado, o PDF e o Excel informam a vigência da SPPREV ou do INSS e da tabela do Imposto de Renda (`memory.tables`).
+- **Tabelas usadas:** o resultado, o PDF e o Excel informam a vigência da SPPREV ou do INSS e da tabela do Imposto de Renda (`tablesUsed`, comum a todas as calculadoras).
 - **Números:** percentuais, faixas de idade e limites mostrados na tela vêm da configuração.
 - **Imagens da entrega 5a:** [1280 px](../tjsp/telas/fase5a-1280.webp), [390 px](../tjsp/telas/fase5a-390.webp) e [360 px](../tjsp/telas/fase5a-360.webp).
 

@@ -34,6 +34,9 @@ export interface FuncoesTable {
 export interface TaxTable {
   teto_rgps: number;
   faixas: { min: number; max: number; rate: number }[];
+  /** Vigência das faixas; ausente enquanto não cadastrada. */
+  validFrom?: string;
+  validTo?: string;
 }
 
 export interface IRBracket {

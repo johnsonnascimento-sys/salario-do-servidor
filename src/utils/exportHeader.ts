@@ -1,6 +1,8 @@
 import type { CalculatorState, CourtConfig } from '../types';
 import { resolveOrgCapabilities } from '../services/config/orgCapabilities';
 import { stateCivilHeaderFields } from './stateCivilPayslip';
+import { payrollTableRows } from './payrollTables';
+import { toReferenceMonthIndex } from './referenceDateUtils';
 
 const DEFAULT_CARGO_LABELS: Record<string, string> = {
   analista: 'Analista Judiciário',
@@ -53,9 +55,10 @@ export const buildPayslipHeaderFields = (
   }
 
   const dependents = String(Math.max(0, Math.trunc(Number(state.dependentes) || 0)));
+  const tables = payrollTableRows(state.tablesUsed, `${state.anoRef}-${String(toReferenceMonthIndex(state.mesRef)).padStart(2, '0')}`);
   // Holerites salvos são exportados sem a configuração: a folha estadual é reconhecida pelo próprio estado.
   if (state.stateCivilMemory) {
-    return [...fields, ...stateCivilHeaderFields(state.stateCivilMemory, state.stateCivil?.limitedToRgpsCeiling), ['Dependentes (IR)', dependents]];
+    return [...fields, ...stateCivilHeaderFields(state.stateCivilMemory, state.stateCivil?.limitedToRgpsCeiling), ['Dependentes (IR)', dependents], ...tables];
   }
   if (state.military) {
     const rankLabel = state.militaryMemory?.padraoDisplay?.label ?? state.padrao;
@@ -64,7 +67,7 @@ export const buildPayslipHeaderFields = (
     if (rankLabel && !inactive?.informed) fields.push(['Posto / Graduação', rankLabel]);
     if (state.militaryMemory) fields.push(['Previdência', state.militaryMemory.pension.label]);
     fields.push(['Dependentes (IR)', dependents]);
-    return fields;
+    return [...fields, ...tables];
   }
 
   const careerCap = resolveOrgCapabilities(courtConfig).career;
@@ -94,7 +97,7 @@ export const buildPayslipHeaderFields = (
   fields.push(['Regime previdenciário', resolveRegimeLabel(state)]);
   fields.push(['Dependentes (IR)', dependents]);
 
-  return fields;
+  return [...fields, ...tables];
 };
 
 /** Pair header fields into two-column rows for the compact PDF metadata box. */

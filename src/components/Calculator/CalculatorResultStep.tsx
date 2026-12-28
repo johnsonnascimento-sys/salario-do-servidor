@@ -4,6 +4,7 @@ import { ResultsOverview } from './ResultsOverview';
 import { ResultsSummary } from './ResultsSummary';
 import { IrEaContextSection } from './IrEaContextSection';
 import { toReferenceMonthIndex } from './referenceDateUtils';
+import { PayrollTablesCard } from './PayrollTablesCard';
 import { commissionAuditRows } from '../../utils/commissionPresentation';
 import type { CalculatorState, CourtConfig } from '../../types';
 import type { PayslipResultRow } from '../../types/user';
@@ -70,6 +71,13 @@ export const CalculatorResultStep: React.FC<CalculatorResultStepProps> = ({
     className="scroll-mt-28 space-y-5"
     hidden={hidden}
   >
+    {calculationReady && !calculationPending && (
+      <PayrollTablesCard
+        tables={effectiveState.tablesUsed} className={styles.formSection}
+        competence={`${effectiveState.anoRef}-${String(toReferenceMonthIndex(effectiveState.mesRef)).padStart(2, '0')}`}
+      />
+    )}
+
     {calculationPending ? (
       <div
         id="calculator-pension-pending"

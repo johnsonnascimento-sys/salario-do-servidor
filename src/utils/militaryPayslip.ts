@@ -266,7 +266,7 @@ export function buildMilitaryMemoryItems(state: Partial<CalculatorState>): Milit
     ];
 
     return [
-        ...(memory.pendingWarnings?.length ? [item('Líquido não definitivo', memory.pendingWarnings.join(' '))] : []),
+        ...(memory.pendingWarnings?.length ? [item('Avisos', memory.pendingWarnings.join(' '))] : []),
         ...(inactive ? [{ label: inactive.label, text: `${inactive.informed ? `${inactive.benefitLabel}: valor informado.` : 'Proventos pela tabela do posto e pelas parcelas informadas.'} A previdência incide sobre o que passa de ${formatCurrency(inactive.accumulation?.limitHere ?? inactive.exemptLimit)}, ${inactive.accumulation?.limitPlacement === 'outro' ? 'o que sobra do teto do INSS depois do outro benefício' : 'teto do INSS'}, em ${formatCurrency(inactive.contributionTotal)}.`,
             sources: [{ label: 'Teto do INSS', url: inactive.exemptLimitSource }] }] : []),
         ...accumulationItem(inactive?.accumulation),

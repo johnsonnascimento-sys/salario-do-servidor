@@ -1,0 +1,40 @@
+{
+  "id": "tabelas_usadas",
+  "card": {
+    "files": [
+      "src/components/Calculator/PayrollTablesCard.tsx"
+    ],
+    "entry": "src/components/Calculator/CalculatorResultStep.tsx"
+  },
+  "engine": {
+    "files": [
+      "src/services/agency/engine/modules/payrollTables.ts"
+    ],
+    "entry": "src/services/agency/engine/AgencyCalculationEngine.ts"
+  },
+  "presets": [],
+  "steps": [],
+  "configuration": {
+    "layers": [
+      "global",
+      "power"
+    ],
+    "files": [
+      "src/services/config/mapEffectiveConfig.ts",
+      "supabase/migrations/20261230110000_pss_tables_validity.sql"
+    ]
+  },
+  "state": [
+    "src/types/payrollTables.ts",
+    "src/types/calculatorState.ts",
+    "src/utils/mapCalculationResult.ts"
+  ],
+  "result": [
+    "src/utils/payrollTables.ts",
+    "src/utils/exportHeader.ts"
+  ],
+  "tests": [
+    "tests/payrollTables.test.ts"
+  ],
+  "rule": "src/docs/regras/PREVIDENCIA.md"
+}
