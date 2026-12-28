@@ -18,6 +18,8 @@ Na Justiça Federal, os arts. 32 a 41 da [Resolução CJF nº 4/2008](https://ww
 
 Para servidor de carreira, em qualquer órgão, a base é obtida dos Dados Básicos pelo cargo, padrão e competência selecionados; o card apenas a exibe e não oferece campo manual. Se a tabela não fornecer uma base positiva, a apuração fica pendente até corrigir os Dados Básicos. Na Justiça Federal, para comissionado sem vínculo, a referência C13 é aplicada pelo motor; para requisitado, o vencimento básico de origem é obtido dos Dados Básicos do vínculo e limitado pelo C13.
 
+Em **Personalizar cálculo**, só o vencimento vem marcado. A função e o AQ, quando marcados, usam a tabela do período da folha, inclusive o AQ em múltiplos do valor de referência. Para vínculo sem carreira no órgão, a função é a retribuição apurada para a opção informada e o AQ não entra. O mesmo vale para [Periculosidade](PERICULOSIDADE.md) e [Penosidade](PENOSIDADE.md).
+
 A cobertura inicial começa em 02/2025. A série salarial muda em 07/2026, conforme o Anexo I da Lei nº 15.293/2025. Vigência legal e cobertura do simulador são registradas separadamente. Lacuna, sobreposição ou regra que cobre só parte do mês deixa a apuração pendente.
 
 ## Incidências e memória

@@ -38,7 +38,6 @@ interface Component extends ThirteenthReferenceItem {
 const buildComponents = async (params: IAgencyCalculationParams, paymentSelected = false): Promise<Component[]> => {
     const config = params.agencyConfig;
     if (!config) return pending('configuração do órgão indisponível.');
-    const rules = getPayrollRules(config);
     const { salario, funcoes, valorVR } = await getDataForPeriod(params.periodo, config);
     const commission = resolveCommissionPay(params, { funcoes });
     const vencimento = commission.allowCareer ? (salario[params.cargo]?.[params.padrao] || 0) : 0;
@@ -48,7 +47,7 @@ const buildComponents = async (params: IAgencyCalculationParams, paymentSelected
     const useVrAq = isVrAqPeriod(params.periodo, config);
     const aqTitulo = useVrAq ? valorVR * params.aqTituloVR : vencimento * normalizeAQPercent(params.aqTituloPerc);
     const aqTreino = useVrAq ? valorVR * params.aqTreinoVR : calculateTrainingAq(vencimento, params.aqTreinoPerc, config);
-    const gratificacao = resolveGratificationValue(params, vencimento, gaj, funcao, aqTitulo, aqTreino, rules.specificGratificationRate);
+    const gratificacao = resolveGratificationValue(params, vencimento, gaj, funcao, aqTitulo, aqTreino);
     const output: Component[] = [];
     const add = (id: string, label: string, amount: number, selected: boolean, pss = true, ir = true) => {
         if (selected && amount > 0) output.push({ id, label, amount, pss, ir });

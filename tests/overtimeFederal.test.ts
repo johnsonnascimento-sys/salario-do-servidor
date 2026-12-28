@@ -863,3 +863,16 @@ test('OvertimeCard: exibe alerta e checkbox de desconto de GAE/GAS apenas no mod
 
     tree.unmount();
 });
+
+test('HE por função substituída: limite da GAS de pesquisa usa a alíquota configurada', async () => {
+    const config: CourtConfig = { ...makeMockConfig(), powerName: 'MPU', specificGratificationRates: { gas_pesquisa: 0.25 } };
+    const eligible = async (gratEspecificaTipo: 'gas' | 'gas_pesquisa') => (await calculateOvertime({
+        agencyConfig: config, periodo: 0, cargo: 'tecnico', padrao: 'C13', funcao: 'sem_funcao', gratEspecificaTipo,
+        aqTituloPerc: 0, aqTreinoPerc: 0, aqTituloVR: 0, aqTreinoVR: 0,
+        overtimeEntries: [{ id: 'gas', qtd50: 0, qtd100: 0, divisor: 200, isEA: false, excluirIR: false,
+            usarSubstituicaoFuncao: true, horasPorFuncao: { fc5: { qtd50: 1, qtd100: 0 } } }],
+    } as any)).entries[0].detalhamentoPorFuncao?.[0].elegivel;
+    // Vencimento 9.052,83: 25% = 2.263,21 e 35% = 3.168,49; a FC-5 paga 2.662,06.
+    assert.equal(await eligible('gas_pesquisa'), true);
+    assert.equal(await eligible('gas'), false);
+});

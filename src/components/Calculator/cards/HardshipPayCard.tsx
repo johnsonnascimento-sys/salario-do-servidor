@@ -62,6 +62,12 @@ export function HardshipPayCard({ state, update, entryId, courtConfig, careerBas
         : buildOccupationalComposicaoBase(
             {
                 agencyConfig: courtConfig,
+                cargo: state.cargo,
+                padrao: state.padrao,
+                periodo: state.periodo,
+                performancePoints: state.performancePoints,
+                commissionProfile: state.commissionProfile,
+                funcaoValor: state.commissionProfile ? state.funcaoValor : undefined,
                 funcao: state.funcao,
                 aqTituloPerc: state.aqTituloPerc,
                 aqTituloVR: state.aqTituloVR,

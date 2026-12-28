@@ -194,7 +194,6 @@ export function resolveGratificationValue(
     funcaoValor: number,
     aqTituloVal: number,
     aqTreinoVal: number,
-    rate: number
 ): number {
     if (params.commissionProfile) return calculateCommissionGas(params);
     if (!isActiveSpecificGratification(params.gratEspecificaTipo)) {
@@ -241,12 +240,13 @@ export function resolveGratificationValue(
         baseGrat += params.gratOutrasParcelas;
     }
 
+    const rate = getSpecificGratificationRate(params.gratEspecificaTipo, params.agencyConfig);
     return Math.round(baseGrat * rate * 100) / 100;
 }
 
 /** The function substitution comparison uses the standard gratification on basic salary. */
 export function substitutionReferenceGratification(
-    params: IAgencyCalculationParams, basicSalary: number, rate: number,
+    params: IAgencyCalculationParams, basicSalary: number,
 ): number {
     if (params.commissionProfile || !isActiveSpecificGratification(params.gratEspecificaTipo)) return 0;
     if (!isSpecificGratificationAllowedForCareer(
@@ -256,7 +256,7 @@ export function substitutionReferenceGratification(
     )) {
         return 0;
     }
-    return Math.round(basicSalary * rate * 100) / 100;
+    return Math.round(basicSalary * getSpecificGratificationRate(params.gratEspecificaTipo, params.agencyConfig) * 100) / 100;
 }
 
 export type BaseComponents = Awaited<ReturnType<typeof calculateBaseComponents>>;
@@ -320,7 +320,6 @@ export async function calculateBaseComponents(params: IAgencyCalculationParams) 
         funcaoValor,
         aqTituloVal,
         aqTreinoVal,
-        getSpecificGratificationRate(params.gratEspecificaTipo, config)
     );
 
     return {

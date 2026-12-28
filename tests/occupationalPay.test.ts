@@ -340,3 +340,39 @@ test('holerite reaberto troca tabela de IR vencida pela única tabela confirmada
         await act(async () => tree.unmount());
     }
 });
+
+test('base personalizada usa a função e o AQ em VR da tabela do período', () => {
+    const court: CourtConfig = { ...config, values: { cj1_integral_base: 10000 },
+        adjustment_schedule: [{ period: 0, percentage: 0 }, { period: 1, percentage: 0 }, { period: 2, percentage: 0.08 }] };
+    const amountFor = (patch: Partial<CalculatorState>, composicaoBase?: Record<string, boolean>) =>
+        ready(params({ funcao: 'cj1', aqTituloVR: 5, aqTreinoVR: 0.6, ...patch,
+            occupationalPay: { ...input, basicSalary: 6000, composicaoBase } }, court));
+    const valueOf = (memory: ReturnType<typeof amountFor>, key: string) =>
+        memory.composicaoBase?.find(item => item.key === key)?.valor;
+
+    const standard = amountFor({ periodo: 2 });
+    const standardBase = valueOf(standard, 'vencimento')!;
+    assert.equal(standard.amount, Math.round(standardBase * 10) / 100, 'sem personalização, só o vencimento');
+    assert.equal(valueOf(standard, 'funcao'), 5400);
+    // VR = 10% de 10.800
+    assert.equal(valueOf(standard, 'aqTitulo'), 5400);
+    assert.equal(valueOf(standard, 'aqTreino'), 648);
+
+    const custom = amountFor({ periodo: 2 }, { funcao: true, aqTitulo: true, aqTreino: true });
+    assert.equal(custom.amount, Math.round((standardBase + 11448) * 10) / 100);
+
+    // Percentual antigo guardado no estado não vale no período em VR.
+    assert.equal(valueOf(amountFor({ periodo: 1, aqTituloVR: 0, aqTituloPerc: 0.1 }), 'aqTitulo'), 0);
+    // Antes da mudança, vale o percentual.
+    assert.equal(valueOf(amountFor({ periodo: 0, aqTituloPerc: 0.1 }), 'aqTitulo'), 600);
+});
+
+test('base personalizada do comissionado usa a retribuição da opção e não soma AQ de carreira', () => {
+    const memory = ready(params({ funcao: 'cj1', periodo: 1, aqTituloVR: 5,
+        commissionProfile: { kind: 'exclusive_cj' }, occupationalPay: { modality: 'medium', composicaoBase: { funcao: true } },
+    }, { ...cjf, values: { cj1_integral_base: 10000 } }));
+    const valueOf = (key: string) => memory.composicaoBase?.find(item => item.key === key)?.valor;
+    assert.equal(valueOf('funcao'), 5000);
+    assert.equal(valueOf('aqTitulo'), 0);
+    assert.equal(memory.amount, 1503.55); // 10% de 10.035,51 + 5.000
+});
