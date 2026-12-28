@@ -118,9 +118,9 @@
           "mais_de_7_dias"
         ],
         "notices": [
-          "O adicional de deslocamento só é pago em viagem no território nacional (art. 3º).",
           "O limite da LDO vale só para viagem no território nacional."
-        ]
+        ],
+        "embarkation_notice": "O adicional de deslocamento só é pago em viagem no território nacional (art. 3º)."
       }
     },
     "transport_indemnity": {

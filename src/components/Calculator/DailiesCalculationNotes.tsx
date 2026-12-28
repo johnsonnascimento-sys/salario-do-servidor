@@ -11,7 +11,7 @@ export const DailiesHelp: React.FC<{ config: CourtConfig }> = ({ config }) => {
         {norms.map(norm => <span key={norm} className="mt-2 block">{norm}</span>)}
         {!norms.length && <span className="mt-2 block">Regulamentação do órgão selecionado.</span>}
         <span className="mt-2 block">Os valores seguem a tabela vigente de diárias e não acompanham o mês/ano selecionado na folha.</span>
-        <span className="mt-2 block">Use Personalizar cálculo para ajustar o adicional, feriados, condições da viagem, descontos de auxílios e benefícios fornecidos. Sábados, domingos e feriados indicados são excluídos dos descontos automáticos de auxílios, sem excluir as diárias da viagem.</span>
+        <span className="mt-2 block">Informe as datas da viagem sempre que puder: fins de semana e os feriados que você marcar saem do desconto dos auxílios, e a diária desses dias continua sendo paga. Sem as datas, informe a quantidade de diárias e os dias úteis.</span>
         <span className="mt-2 block">O desconto de auxílio-transporte é proporcional ao valor do benefício após a cota-parte.</span>
         {config.dailies?.embarkationDescription && <span className="mt-2 block">{config.dailies.embarkationDescription}</span>}
         {config.dailies?.abroad && <span className="mt-2 block">Viagem internacional: {config.dailies.abroad.source}. O valor em reais usa a cotação que você informar.</span>}
@@ -41,7 +41,7 @@ export const DailiesCalculationNotes: React.FC<{ state: CalculatorState; config:
             <p>Fins de semana excluídos dos descontos: {formatTravelDates(period.weekendExcludedDates)}.</p>
             <p>Feriados excluídos dos descontos: {formatTravelDates(period.holidayExcludedDates)}.</p>
         </>}
-        <p>Feriados e pontos facultativos indicados: {formatTravelDates(state.diariasFeriados || [])}.</p>
+        {Boolean(config.dailies?.ldoCap?.enabled && config.dailies.ldoCap.perDiemLimit) && <p>Limite da LDO por diária nacional: {formatCurrency(Number(config.dailies!.ldoCap!.perDiemLimit))}.</p>}
         <p>Divisores: auxílio-alimentação {rules.foodDivisor} dias; auxílio-transporte {rules.transportDivisor} dias.</p>
         <p>{normProfile === 'mpu' ? 'Diária de referência do PGR (equivalente a Ministro do STF)' : 'Diária de referência do Ministro do STF'}: {config.dailies?.derivedFromMinister?.ministerPerDiem ? formatCurrency(config.dailies.derivedFromMinister.ministerPerDiem) : 'não configurada'}.</p>
         <p>Os valores seguem a tabela vigente de diárias, independentemente da competência da folha.</p>

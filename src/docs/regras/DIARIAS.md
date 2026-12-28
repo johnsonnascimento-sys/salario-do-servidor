@@ -15,6 +15,15 @@ Quando a mudança afetar os dias elegíveis de diligência externa, consulte [In
 7. Para servidores do PJU, disponibilizar opcao de viagem em assessoramento direto a magistrado com diaria a 80% do Ministro do STF (art. 6º, § 1º, da Res. CNJ 73/2009 c/c Res. CNJ 564/2024), mantendo a diaria comum no percentual regular do cargo/funcao (como CJ-4 a 60%).
 8. Na JMU e na Justiça Federal, descontar das diárias o auxílio-transporte devido após a cota-parte, proporcionalmente aos dias de desconto e ao divisor configurado (art. 10, § 3º, do Ato Normativo STM nº 799/2024 e art. 9º da Resolução CJF nº 4/2008). Se o gasto informado for igual ou inferior à cota-parte em centavos, zerar o crédito e o débito do benefício. Quando configurado o meio desconto no retorno, o motor fornece seu valor ao detalhamento.
 
+## Tela do card
+
+1. O card tem uma tela só, na ordem da viagem: Viagem, adicional do órgão, O que foi fornecido a você, Situações especiais e Como chegamos ao valor. Não há "Personalizar cálculo": cada escolha aparece em um único lugar e vale na hora.
+2. Lançamento novo começa pelas datas. "Não sei as datas" abre a quantidade de diárias com os dias úteis ao lado. Lançamento salvo por quantidade continua por quantidade.
+3. Um campo de dias úteis serve para os dois auxílios. Ele se divide quando a pessoa pede ou quando os valores salvos são diferentes. Com diária e sem dias úteis, o card avisa que nenhum auxílio é descontado.
+4. "O que foi fornecido a você" mostra só o que reduz a diária no órgão (`external_gloss`, e `abroad.external_gloss` no exterior), com o percentual.
+5. Durante o recálculo, o valor anterior fica oculto. Se o motor recusar o cálculo, o card mostra o motivo.
+6. `abroad.embarkation_notice` aparece junto do adicional. `abroad.discount_notice` indica dúvida da norma: os dias úteis no exterior só entram se a pessoa pedir.
+
 ## Regras de Diárias no Poder Judiciário da União (PJU)
 
 > As regras gerais acima e o item de assessoramento abaixo preservam duas formulações existentes para a referência de 80%. A divergência está registrada para conferência normativa.
@@ -28,6 +37,7 @@ Quando a mudança afetar os dias elegíveis de diligência externa, consulte [In
    - Técnico Judiciário: 45% da diária de Ministro do STF (R$ 695,49).
    - Função Comissionada (FC-1 a FC-6): só define a diária de quem vem de fora da carreira (45%, R$ 695,49). Na carreira vale o cargo efetivo: o analista com FC recebe R$ 850,04. A Portaria CJF nº 315/2026 não trata do acúmulo; a leitura foi adotada em 28/12/2026, com base em tabela de valores da Justiça Federal organizada só por cargo efetivo.
    - Auxiliar Judiciário: equipara-se ao Técnico Judiciário (45%, conforme art. 10, § 7º).
+   - Benefício fornecido: só a hospedagem reduz a diária, à metade (art. 6º, II, "c"). Alimentação e transporte fornecidos não reduzem.
 3. Escalonamento no Superior Tribunal Militar (Ato Normativo STM Nº 799/2024):
    - Ministro do STM: 100% da diária de Ministro do STF (R$ 1.466,95).
    - Juiz Federal da JMU / Diretor-Geral e Secretário-Geral: 95% do Ministro do STM (R$ 1.393,60).

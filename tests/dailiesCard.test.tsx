@@ -44,116 +44,131 @@ function setup(raw = input(), court: CourtConfig | null = config) {
     return { tree, patches, raw, props };
 }
 
-test('card mantém só campos essenciais; abrir/cancelar preserva snapshot e escolhas', async () => {
-    const { tree, patches } = setup(input({ diariasTrechosTransporte: ['residual'] }));
-    assert.equal(tree.root.findAllByType('select').length, 0);
-    assert.equal(tree.root.findAllByProps({ type: 'checkbox' }).length, 0);
-    assert.match(textOf(tree.root), /Total diárias líquidasR\$\s*280,00/);
-    act(() => button(tree, 'Personalizar cálculo').props.onClick());
-    assert.equal(tree.root.findAllByProps({ type: 'radio' }).length, 0);
-    assert.doesNotMatch(textOf(tree.root), /Quantidade de diárias|Data de início|Data de fim/);
-    await flush();
-    act(() => check(tree, 'Hospedagem fornecida').props.onChange({ target: { checked: true } }));
-    await flush();
-    assert.match(textOf(tree.root), /Total diárias líquidasR\$\s*240,00/);
-    assert.deepEqual(patches, []);
-    act(() => button(tree, 'Cancelar').props.onClick());
-    assert.equal(tree.root.findAllByProps({ type: 'radio' }).length, 2);
-    act(() => button(tree, 'Personalizar cálculo').props.onClick());
-    assert.equal(check(tree, 'Hospedagem fornecida').props.checked, false);
-    act(() => button(tree, 'Aplicar ajustes').props.onClick());
-    assert.deepEqual(patches, []);
+const shownLabels = (tree: ReturnType<typeof create>) => tree.root.findAllByType('label').map(textOf);
+const field = (tree: ReturnType<typeof create>, name: string) => tree.root.findByProps({ id: tree.root.findAllByType('label').find(node => textOf(node) === name)!.props.htmlFor });
+const choose = (tree: ReturnType<typeof create>, name: string) => act(() => check(tree, name).props.onChange({ target: { checked: true } }));
+/** Card com estado vivo: cada escolha volta para a tela, como no simulador. */
+function live(raw = input(), court: CourtConfig = config) {
+    let current = raw;
+    let tree!: ReturnType<typeof create>;
+    function Harness() {
+        const [state, setState] = React.useState(raw);
+        current = state;
+        return <DailiesCard state={state} inputState={state} update={(key, value) => setState(old => ({ ...old, [key]: value }))}
+            styles={styles} courtConfig={court} calculationReady competenciaReferencia="12/2026" />;
+    }
+    act(() => { tree = create(<Harness />); });
+    return { tree, state: () => current };
+}
+
+test('tela única: tudo no lugar, sem editor, e cada escolha vale na hora', () => {
+    const { tree, patches } = setup();
+    for (const label of ['Quantidade de diárias', 'Nenhum', 'Só ida ou só volta', 'Ida e volta', 'Hospedagem (reduz 20%)', 'Alimentação (reduz 10%)', 'Equipe de trabalho'])
+        assert.ok(shownLabels(tree).includes(label), label);
+    assert.doesNotMatch(textOf(tree.root), /Personalizar cálculo|Aplicar ajustes/);
+    assert.match(textOf(tree.root), /1\. Viagem.*2\. Adicional de teste.*3\. O que foi fornecido a você.*4\. Situações especiais.*Como chegamos ao valor/);
+    assert.match(textOf(tree.root), /2 diárias × R\$\s*100,00R\$\s*200,00Adicional de testeR\$\s*80,00/);
+    assert.match(textOf(tree.root), /Você recebeR\$\s*280,00$/);
+    choose(tree, 'Hospedagem (reduz 20%)');
+    assert.deepEqual(patches, [['diariasExtHospedagem', true]]);
     act(() => tree.unmount());
 });
 
-test('aplicar grava só entradas alteradas, sem resultados ou campos externos', async () => {
-    const { tree, patches } = setup();
-    act(() => button(tree, 'Personalizar cálculo').props.onClick());
-    act(() => check(tree, 'Alimentação fornecida').props.onChange({ target: { checked: true } }));
-    await flush();
-    assert.match(textOf(tree.root), /Total diárias líquidasR\$\s*260,00/);
-    act(() => button(tree, 'Aplicar ajustes').props.onClick());
-    assert.deepEqual(patches, [['diariasExtAlimentacao', true]]);
+test('só oferece o que reduz a diária no órgão', () => {
+    const { tree } = setup(input(), { ...config, dailies: { ...config.dailies!, externalGloss: { hospedagem: .5, alimentacao: 0, transporte: 0 } } });
+    assert.deepEqual(shownLabels(tree).filter(label => label.includes('reduz')), ['Hospedagem (reduz 50%)']);
     act(() => tree.unmount());
 });
 
-test('equipe e assessoramento são exclusivos; magistrado não oferece essas condições', () => {
-    const { tree, patches } = setup();
-    act(() => button(tree, 'Personalizar cálculo').props.onClick());
-    act(() => check(tree, 'Deslocamento em equipe de trabalho').props.onChange({ target: { checked: true } }));
-    assert.equal(check(tree, 'Assessoramento direto / segurança a magistrado').props.checked, false);
-    act(() => check(tree, 'Assessoramento direto / segurança a magistrado').props.onChange({ target: { checked: true } }));
-    assert.equal(check(tree, 'Deslocamento em equipe de trabalho').props.checked, false);
+test('por quantidade, os dias úteis ficam ao lado e a falta deles é avisada', async () => {
+    const on = { diariasDescontarAlimentacao: true, diariasDescontarTransporte: true };
+    const { tree, state } = live(input(on));
+    assert.match(textOf(tree.root), /Sem os dias úteis, nenhum auxílio é descontado/);
+    act(() => field(tree, 'Dias úteis da viagem').props.onChange({ target: { value: '1.5' } }));
+    assert.deepEqual([state().diariasDiasDescontoAlimentacao, state().diariasDiasDescontoTransporte], [1.5, 1.5]);
+    assert.doesNotMatch(textOf(tree.root), /Sem os dias úteis/);
+    choose(tree, 'Informar dias diferentes para cada auxílio');
+    act(() => field(tree, 'Dias úteis da viagem: auxílio-transporte').props.onChange({ target: { value: '-2' } }));
+    assert.deepEqual([state().diariasDiasDescontoAlimentacao, state().diariasDiasDescontoTransporte], [1.5, 0]);
+    act(() => check(tree, 'Informar dias diferentes para cada auxílio').props.onChange({ target: { checked: false } }));
+    assert.equal(state().diariasDiasDescontoTransporte, 1.5);
+    assert.ok(shownLabels(tree).includes('Dias úteis da viagem'));
+    act(() => tree.unmount());
+    const off = setup();
+    assert.doesNotMatch(textOf(off.tree.root), /Sem os dias úteis|Dias úteis da viagem/);
+    act(() => off.tree.unmount());
+
+    // A mesma viagem dá o mesmo valor por datas e por quantidade.
+    const benefits = { ...on, auxAlimentacao: 200 };
+    const byDates = await calculateDailies(mapStateToAgencyParams(input({ ...benefits, diariasModoDesconto: 'periodo', diariasDataInicio: '2026-12-14', diariasDataFim: '2026-12-16' }), 'jmu', config));
+    const byQuantity = await calculateDailies(mapStateToAgencyParams(input({ ...benefits, diariasQtd: 2.5, diariasDiasDescontoAlimentacao: 2.5, diariasDiasDescontoTransporte: 2.5 }), 'jmu', config));
+    assert.equal(byDates.valor, byQuantity.valor);
+    assert.ok(byDates.descAlim > 0);
+});
+
+test('lançamento novo começa pelas datas; dá para trocar para quantidade e voltar', () => {
+    const { tree, state } = live(input({ diariasQtd: 0 }));
+    assert.match(textOf(tree.root), /Preencha a viagem para ver a conta/);
+    act(() => field(tree, 'Saída').props.onChange({ target: { value: '2026-11-13' } }));
+    act(() => field(tree, 'Volta').props.onChange({ target: { value: '2026-11-16' } }));
+    assert.equal(state().diariasModoDesconto, 'periodo');
+    assert.match(textOf(tree.root), /3,5 diárias, com meia na volta/);
+    act(() => button(tree, 'Marcar feriado').props.onClick());
+    act(() => tree.root.findAllByType('button').find(node => textOf(node).includes('16/11/2026'))!.props.onClick());
+    assert.deepEqual(state().diariasFeriados, ['2026-11-16']);
+    act(() => field(tree, 'Saída').props.onChange({ target: { value: '2026-11-20' } }));
+    assert.deepEqual([state().diariasDataFim, state().diariasFeriados], ['2026-11-20', []]);
+    act(() => button(tree, 'Não sei as datas').props.onClick());
+    assert.deepEqual([state().diariasModoDesconto, state().diariasDataInicio, state().diariasDataFim], ['manual', '', '']);
+    assert.ok(shownLabels(tree).includes('Quantidade de diárias'));
+    act(() => button(tree, 'Usar as datas da viagem').props.onClick());
+    assert.ok(shownLabels(tree).includes('Saída'));
+    act(() => tree.unmount());
+});
+
+test('equipe e assistência são exclusivas; magistrado não oferece essas condições', () => {
+    const { tree, state } = live();
+    choose(tree, 'Equipe de trabalho');
+    assert.deepEqual([state().diariasEquipeTrabalho, state().diariasEquipeTrabalhoMaiorCargo], [true, 'cj']);
+    assert.match(textOf(tree.root), /4\. Situações especiaisequipe de trabalho/);
+    choose(tree, 'Assistência a magistrado');
+    assert.deepEqual([state().diariasEquipeTrabalho, state().diariasAssessoramentoMagistrado], [false, true]);
     assert.doesNotMatch(textOf(tree.root), /Membro de TRF|Membro do CJF/);
-    act(() => check(tree, 'Acompanhamento em tempo integral e hospedagem no mesmo local').props.onChange({ target: { checked: true } }));
-    act(() => button(tree, 'Aplicar ajustes').props.onClick());
-    assert.ok(patches.some(([field, value]) => field === 'diariasAcompanhamentoIntegral' && value === true));
+    choose(tree, 'Acompanhamento em tempo integral, na mesma hospedagem');
+    assert.equal(state().diariasAcompanhamentoIntegral, true);
+    choose(tree, 'Nenhuma');
+    assert.deepEqual([state().diariasAssessoramentoMagistrado, state().diariasAcompanhamentoIntegral], [false, false]);
     act(() => tree.unmount());
     const magistrate = setup(input({ cargo: 'Juiz Federal' }));
-    act(() => button(magistrate.tree, 'Personalizar cálculo').props.onClick());
-    assert.doesNotMatch(textOf(magistrate.tree.root), /Condições da viagem/);
+    assert.doesNotMatch(textOf(magistrate.tree.root), /Situações especiais/);
     act(() => magistrate.tree.unmount());
 });
 
-test('datas, meia diária, feriado e dias manuais preservam cálculo e validações', async () => {
-    const raw = input({ diariasModoDesconto: 'periodo', diariasDataInicio: '2026-11-13', diariasDataFim: '2026-11-16', diariasDescontarAlimentacao: true, auxAlimentacao: 200 });
-    const { tree, patches } = setup(raw);
-    assert.match(textOf(tree.root), /4 dias no calendário · 3,5 diárias pagas · meia diária no retorno/);
-    act(() => button(tree, 'Personalizar cálculo').props.onClick());
-    assert.equal(tree.root.findAllByProps({ type: 'date' }).length, 0);
-    const holiday = tree.root.findAllByType('button').find(node => textOf(node).includes('16/11/2026'))!;
-    act(() => holiday.props.onClick());
-    await flush();
-    assert.match(textOf(tree.root), /Dias usados no desconto: 1\./);
-    act(() => button(tree, 'Aplicar ajustes').props.onClick());
-    assert.equal(tree.root.findAllByProps({ type: 'date' }).length, 2);
-    assert.deepEqual(patches, [['diariasFeriados', ['2026-11-16']]]);
-    const start = tree.root.findAllByProps({ type: 'date' })[0];
-    act(() => start.props.onChange({ target: { value: '2026-11-20' } }));
-    assert.ok(patches.some(([field, value]) => field === 'diariasDataFim' && value === '2026-11-20'));
-    act(() => tree.unmount());
-    const manual = setup(input({ diariasQtd: .5, diariasDescontarAlimentacao: true, diariasDiasDescontoAlimentacao: .5 }));
-    act(() => button(manual.tree, 'Personalizar cálculo').props.onClick());
-    const numbers = manual.tree.root.findAllByProps({ type: 'number' });
-    assert.ok(numbers.every(node => node.props.min === '0' && node.props.step === '0.5'));
-    act(() => numbers[0].props.onChange({ target: { value: '-2' } }));
-    act(() => button(manual.tree, 'Aplicar ajustes').props.onClick());
-    assert.deepEqual(manual.patches, [['diariasDiasDescontoAlimentacao', 0]]);
-    act(() => manual.tree.unmount());
-});
-
-test('prévia invalida valor anterior ao editar ou perder configuração', async () => {
+test('recálculo esconde o valor anterior; cálculo recusado mostra o motivo', async () => {
     const { tree, props } = setup();
-    act(() => button(tree, 'Personalizar cálculo').props.onClick());
-    await flush();
-    assert.match(textOf(tree.root), /280,00/);
-    act(() => tree.root.findByType('select').props.onChange({ target: { value: 'metade' } }));
+    act(() => tree.update(<DailiesCard {...props} calculationReady={false} calculationPending />));
     assert.doesNotMatch(textOf(tree.root), /280,00/);
+    assert.match(textOf(tree.root), /Calculando….*Você recebe—$/);
+    const refused = { ...config, dailies: { ...config.dailies!, rates: {} } };
+    const raw = input({ diariasAssessoramentoMagistrado: true });
+    act(() => tree.update(<DailiesCard {...props} inputState={raw} courtConfig={refused} calculationReady={false} />));
     await flush();
-    assert.match(textOf(tree.root), /240,00/);
-    act(() => tree.update(<DailiesCard {...props} courtConfig={null} />));
-    assert.doesNotMatch(textOf(tree.root), /240,00/);
-    assert.match(textOf(tree.root), /Aguarde o carregamento/);
+    assert.match(textOf(tree.root), /Diárias pendentes: a diária da autoridade assistida/);
     act(() => tree.unmount());
 });
 
-test('wrapper recolhe detalhe, transfere normas ao ?, e oculta resultados durante edição/recálculo', () => {
+test('painel mostra a conta uma vez só e leva as normas à Ajuda', () => {
     const raw = input({ diariasBruto: 280, diariasValorTotal: 280 });
     const props: any = { instance: { key: 'diarias', presetId: 'diarias' }, presetLabel: 'Diárias', reorderMode: false, draggingPreset: null,
         handlePresetDragStart() {}, handlePresetDragOver() {}, handlePresetDrop() {}, handlePresetDragEnd() {}, removePreset() {},
         state: raw, inputState: raw, update() {}, styles, courtConfig: config, lines: linesFor(raw), calculationReady: true, functionKeys: [], updateOvertimeEntry() {}, updateSubstitutionEntry() {} };
     let tree!: ReturnType<typeof create>;
     act(() => { tree = create(<PresetInstanceCard {...props} />); });
-    assert.doesNotMatch(textOf(tree.root), /Resumo calculado|Memória e fundamentos|Norma local de teste/);
-    assert.match(textOf(tree.root), /Ver detalhamento do cálculo/);
-    assert.equal(tree.root.findByType('details').props.open, false);
+    assert.doesNotMatch(textOf(tree.root), /Resumo calculado|Ver detalhamento do cálculo|Norma local de teste/);
+    assert.equal(textOf(tree.root).match(/Como chegamos ao valor/g)?.length, 1);
     act(() => tree.root.findByProps({ 'aria-label': 'Informações sobre Diárias de Viagem' }).props.onClick());
     assert.match(textOf(tree.root), /Norma local de teste.*Norma geral de teste.*Observação de teste/);
-    act(() => button(tree, 'Personalizar cálculo').props.onClick());
-    assert.equal(tree.root.findAllByType('details').length, 0);
-    act(() => button(tree, 'Cancelar').props.onClick());
-    act(() => tree.update(<PresetInstanceCard {...props} calculationReady={false} />));
-    assert.equal(tree.root.findAllByType('details').length, 0);
+    act(() => tree.update(<PresetInstanceCard {...props} calculationReady={false} calculationPending />));
     assert.doesNotMatch(textOf(tree.root), /280,00/);
     act(() => tree.unmount());
 });
@@ -228,18 +243,32 @@ test('ausência legada de trechos na JF preserva seletor; [] explícito signific
     }
 });
 
-test('editor JF mantém trechos independentes e autoridades do ramo', async () => {
-    const { tree, patches } = setup(input(), { ...config, orgSlug: 'cjf', dailies: { ...config.dailies!, normProfile: 'cjf' } as const });
-    act(() => button(tree, 'Personalizar cálculo').props.onClick());
-    act(() => check(tree, 'Ida: residência ou trabalho → embarque').props.onChange({ target: { checked: true } }));
-    await flush();
-    assert.match(textOf(tree.root), /Adicional de teste: R\$\s*20,00/);
-    act(() => check(tree, 'Assessoramento direto / segurança a magistrado').props.onChange({ target: { checked: true } }));
+test('trechos: JF escolhe o caminho ou cada trecho; limite por dia guarda o sentido', () => {
+    const cjf = { ...config, orgSlug: 'cjf', dailies: { ...config.dailies!, normProfile: 'cjf' } as const };
+    const { tree, state } = live(input({ diariasTrechosTransporte: [], diariasEmbarque: 'nenhum' }), cjf);
+    choose(tree, 'Só ida');
+    assert.deepEqual([state().diariasEmbarque, state().diariasTrechosTransporte, state().diariasEmbarqueSentido], ['metade', ['afastamento_origem', 'afastamento_destino'], undefined]);
+    act(() => button(tree, 'Usei veículo oficial em parte do caminho').props.onClick());
+    act(() => check(tree, 'Ida: desembarque → trabalho ou hospedagem').props.onChange({ target: { checked: false } }));
+    assert.deepEqual(state().diariasTrechosTransporte, ['afastamento_origem']);
+    assert.match(textOf(tree.root), /Valor: R\$\s*20,00/);
+    choose(tree, 'Assistência a magistrado');
     assert.match(textOf(tree.root), /Membro de TRF|Membro do CJF/);
     assert.doesNotMatch(textOf(tree.root), /Ministro do STM/);
-    act(() => button(tree, 'Aplicar ajustes').props.onClick());
-    assert.ok(patches.some(([field, value]) => field === 'diariasTrechosTransporte' && value.length === 1));
     act(() => tree.unmount());
+
+    const byDay = { ...config.dailies!, ldoCap: { enabled: true, perDiemLimit: 1000, allocateEmbarkationByDay: true } };
+    for (const court of [{ ...cjf, dailies: { ...byDay, normProfile: 'cjf' } }, { ...config, dailies: byDay }] as CourtConfig[]) {
+        const card = live(input({ diariasTrechosTransporte: [], diariasEmbarque: 'nenhum' }), court);
+        choose(card.tree, 'Só volta');
+        assert.deepEqual([card.state().diariasEmbarque, card.state().diariasEmbarqueSentido], ['metade', 'volta']);
+        choose(card.tree, 'Ida e volta');
+        assert.deepEqual([card.state().diariasEmbarque, card.state().diariasEmbarqueSentido], ['completo', undefined]);
+        act(() => card.tree.unmount());
+    }
+    const saved = setup(input({ diariasEmbarque: 'metade' }), { ...config, dailies: byDay });
+    assert.match(textOf(saved.tree.root), /Sentido do trecho indenizado/);
+    act(() => saved.tree.unmount());
 });
 
 test('perfil MPU exibe veículo próprio com limite de 1.000 km e opções normativas do MPU', async () => {
@@ -264,12 +293,13 @@ test('perfil MPU exibe veículo próprio com limite de 1.000 km e opções norma
     const { tree, patches } = setup(input({ cargo: 'Analista do MPU', diariasVeiculoProprioKm: 1200 }), mpuDailiesConfig);
     assert.match(textOf(tree.root), /Deslocamento em veículo próprio \(km ida e volta\)/);
     assert.match(textOf(tree.root), /Aplicado o limite máximo de 1\.000 km \(R\$\s*1\.530,00\)/);
-    const kmInput = tree.root.findAllByProps({ type: 'number' }).find(node => node.props.id?.includes('own-vehicle-km'))!;
-    act(() => kmInput.props.onChange({ target: { value: '250' } }));
-    assert.ok(patches.some(([field, value]) => field === 'diariasVeiculoProprioKm' && value === 250));
-    act(() => button(tree, 'Personalizar cálculo').props.onClick());
-    act(() => check(tree, 'Assessoramento técnico direto a Membro do MPU (60%)').props.onChange({ target: { checked: true } }));
-    assert.match(textOf(tree.root), /PGR \/ PG de Ramo \/ Subprocurador-Geral/);
-    assert.match(textOf(tree.root), /Assessoramento técnico especial \(tempo integral e mesma hospedagem — 80%\)/);
+    act(() => field(tree, 'Deslocamento em veículo próprio (km ida e volta)').props.onChange({ target: { value: '250' } }));
+    assert.ok(patches.some(([key, value]) => key === 'diariasVeiculoProprioKm' && value === 250));
     act(() => tree.unmount());
+    const assisted = live(input({ cargo: 'Analista do MPU' }), mpuDailiesConfig);
+    choose(assisted.tree, 'Assessoramento a membro');
+    assert.match(textOf(assisted.tree.root), /PGR \/ PG de Ramo \/ Subprocurador-Geral/);
+    assert.match(textOf(assisted.tree.root), /60% da diária da autoridade/);
+    assert.match(textOf(assisted.tree.root), /Assessoramento técnico especial, em tempo integral e na mesma hospedagem \(80%\)/);
+    act(() => assisted.tree.unmount());
 });

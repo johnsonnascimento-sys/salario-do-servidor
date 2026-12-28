@@ -3,7 +3,6 @@ import { ArrowUp, ArrowDown } from 'lucide-react';
 import { PresetGrossSummary } from './PresetGrossSummary';
 import { VacationOverview } from './VacationOverview';
 import { ThirteenthOverview } from './ThirteenthOverview';
-import { DailiesCalculationNotes } from './DailiesCalculationNotes';
 import { getDailiesPresentation } from './dailiesPresentation';
 import { SharedPensionSummary } from './SharedPensionSummary';
 import { PresetCardContent } from './PresetCardContent';
@@ -113,7 +112,6 @@ export const PresetInstanceCard: React.FC<PresetInstanceCardProps> = ({
 
     const [vacationEditing, setVacationEditing] = useState(false);
     const [thirteenthEditing, setThirteenthEditing] = useState(false);
-    const [dailiesEditing, setDailiesEditing] = useState(false);
     const dailiesPeriodReady = instance.presetId !== 'diarias' || (inputState ?? state).diariasModoDesconto !== 'periodo'
         || Boolean(getDailiesPresentation(inputState ?? state, courtConfig).period);
     const panelId = `preset-editor-${instance.key}`;
@@ -150,7 +148,6 @@ export const PresetInstanceCard: React.FC<PresetInstanceCardProps> = ({
                 inputState={inputState}
                 onVacationEditingChange={setVacationEditing}
                 onThirteenthEditingChange={setThirteenthEditing}
-                onDailiesEditingChange={setDailiesEditing}
                 vacationOverview={instance.presetId === 'ferias' ? <VacationOverview lines={lines} calculationReady={calculationReady} /> : undefined}
                 thirteenthOverview={instance.presetId === 'decimo' ? <ThirteenthOverview lines={lines} calculationReady={calculationReady} /> : undefined}
                 state={state}
@@ -166,8 +163,7 @@ export const PresetInstanceCard: React.FC<PresetInstanceCardProps> = ({
                 careerBasicSalary={careerBasicSalary}
             />
 
-            {!thirteenthEditing && !vacationEditing && !dailiesEditing && instance.presetId !== 'auxilio_natalidade' && instance.presetId !== 'plano_saude' && instance.presetId !== 'auxilio_moradia' && <PresetGrossSummary compact={Boolean(editor) || occupational || ['hora_extra', 'indenizacao_transporte', 'decimo', 'substituicao', 'ferias', 'diarias'].includes(instance.presetId)} lines={summaryLines}>
-                {calculationReady && dailiesPeriodReady && instance.presetId === 'diarias' && <DailiesCalculationNotes state={state} config={courtConfig} />}
+            {!thirteenthEditing && !vacationEditing && instance.presetId !== 'diarias' && instance.presetId !== 'auxilio_natalidade' && instance.presetId !== 'plano_saude' && instance.presetId !== 'auxilio_moradia' && <PresetGrossSummary compact={Boolean(editor) || occupational || ['hora_extra', 'indenizacao_transporte', 'decimo', 'substituicao', 'ferias'].includes(instance.presetId)} lines={summaryLines}>
                 {calculationReady && instance.presetId === 'decimo' && state.pensionMemory?.thirteenth && <SharedPensionSummary memory={state.pensionMemory} rubricas={state.rubricasExtras} scope="thirteenth" embedded />}
             </PresetGrossSummary>}
         </div>

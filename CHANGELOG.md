@@ -1,9 +1,18 @@
+## Card de Diárias em uma tela — 28/12/2026
+
+- **Tela única:** o card de Diárias deixa de ter "Personalizar cálculo". Viagem, adicional, benefícios fornecidos, situações especiais e a conta aparecem na mesma tela, na viagem nacional e na internacional, sem pergunta repetida.
+- **Lançamento por quantidade:** os dias úteis ficam ao lado da quantidade. Antes ficavam em "Personalizar cálculo", e o total saía maior, sem o desconto dos auxílios.
+- **Benefícios fornecidos:** só aparece o que reduz a diária no órgão, com o percentual.
+- **Justiça Federal:** só a hospedagem fornecida reduz a diária (Resolução CJF nº 340/2015, art. 6º, II, "c"). O cadastro reduzia 25% por alimentação e 25% por transporte, sem previsão na norma. Vale para qualquer competência. Quem marcou essas opções em holerite salvo verá a diária maior ao recalcular.
+- **Banco:** `20261230240000_dailies_card.sql` corrige os percentuais da Justiça Federal, coloca dois avisos do exterior junto do campo e atualiza a ficha da Resolução em `/admin/normas`. Ainda não aplicada em produção.
+- **Não muda:** o motor de cálculo e os dados dos holerites salvos.
+
 ## Diárias internacionais — 28/12/2026
 
 - **Tela:** o card de Diárias ganha a escolha entre viagem nacional e internacional na JMU, na Justiça Federal, na Justiça do Trabalho e no MPU. A Regra geral do PJU não tem a opção.
 - **Cálculo:** dias no exterior pela tabela em dólar do órgão, com a cotação que a pessoa informar. Sem cotação, só aparece o dólar. O pernoite no Brasil é somado pela regra nacional.
 - **Regras:** diária inteira na volta e sem o limite da LDO, que vale no território nacional. O adicional é em dólar na JMU e em reais na Justiça Federal; na Justiça do Trabalho e no MPU não entra, com aviso.
-- **Banco:** `20261230230000_dailies_abroad.sql` acrescenta `dailies_rules.abroad` em quatro órgãos e registra as normas em `/admin/normas`. Ainda não aplicada em produção; até lá, a opção não aparece.
+- **Banco:** `20261230230000_dailies_abroad.sql` acrescenta `dailies_rules.abroad` em quatro órgãos e registra as normas em `/admin/normas`. Aplicada em produção em 28/12/2026 e conferida no site nos quatro órgãos.
 - **Normas:** Ato Normativo STM nº 799/2024 (art. 11 e Anexo II), Resolução CJF nº 340/2015 (arts. 7º e 8º), Portaria CJF nº 315/2026, Resolução CSJT nº 124/2013 (arts. 17 a 20) e Portaria PGR/MPU nº 41/2014 (arts. 17 a 19). Vale para qualquer competência da folha, como nas diárias nacionais.
 - **Não muda:** diárias nacionais e holerites salvos.
 - **A conferir:** moeda da indenização por trecho do MPU e desconto dos auxílios no exterior na JMU. Ver [Diárias](src/docs/regras/DIARIAS.md#viagem-internacional).

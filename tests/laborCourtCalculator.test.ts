@@ -17,6 +17,7 @@ const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.ur
 const sheet = JSON.parse(read('supabase/catalogs/pju/tst.json'));
 const migration = read('supabase/migrations/20261230220000_labor_courts_beta.sql');
 const abroadMigration = read('supabase/migrations/20261230230000_dailies_abroad.sql');
+const cardMigration = read('supabase/migrations/20261230240000_dailies_card.sql');
 const baseline = JSON.parse(read('tests/fixtures/federal-irrf-baseline-2026.json'));
 
 /** Regras do PJU que a ficha herda, com os valores da JMU que ela precisa trocar. */
@@ -157,6 +158,7 @@ test('Justiça do Trabalho: ficha, lista de reserva e migration iguais; a migrat
         await db.exec(migration);
         const beforeAbroad = await rows();
         await db.exec(abroadMigration);
+        await db.exec(cardMigration);
         const first = await rows();
         assert.equal(first.find(row => row.org_slug === 'trt2').status, 'coming_soon');
         assert.deepEqual(first.find(row => row.org_slug === 'tst'), sheet);
@@ -166,7 +168,7 @@ test('Justiça do Trabalho: ficha, lista de reserva e migration iguais; a migrat
             assert.match(act.source, /^https:/);
             for (const item of act.applications) assert.ok(['implemented', 'review', 'update'].includes(item.status), act.number);
         }
-        await db.exec(abroadMigration);
+        await db.exec(cardMigration);
         assert.deepEqual(await rows(), first);
         await db.exec(`UPDATE org_config SET configuration = configuration #- '{dailies_rules,abroad}'`);
         await db.exec(migration);
