@@ -4,7 +4,7 @@ Atualizado em 28/12/2026. Entrega 3a do [plano de foco](../PLANO_FOCO_PJU_MPU_20
 
 | Item | Situação |
 | --- | --- |
-| 1. Incidência de IR e previdência por verba no 13º e nas férias | Pronto no código. Falta aplicar a migration |
+| 1. Incidência de IR e previdência por verba no 13º e nas férias | Concluído. Migration aplicada em produção em 28/12/2026 (versão 20261228143823) |
 | 2. Conferência com contracheques reais | Falta receber os contracheques |
 | 3. Plan-Assiste, auxílio-moradia, GECC e diárias conforme as normas em vigor | Conferido em 28/12/2026. Ver a tabela abaixo |
 | 4. Registro em `/admin/normas` e mudança para `active` | Depende do item 2 |
@@ -49,7 +49,7 @@ O 13º cobrava previdência sobre essas gratificações mesmo sem a opção da p
 
 Exemplo: Analista C13, novembro de 2026, regime antigo, GAS de 35% sem a opção. A previdência do 13º cai R$ 667,36.
 
-As correções dependem da migration `20261230200000_mpu_credit_incidence_rules.sql`. Falta confirmar em contracheque.
+As correções valem em produção desde 28/12/2026. Falta confirmar em contracheque.
 
 O PJU cobra a GAS no 13º do mesmo jeito, sem olhar a opção. Nada mudou lá: falta conferir a norma do PJU.
 

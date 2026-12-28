@@ -1,6 +1,6 @@
 ## IR e previdência por verba no 13º e nas férias do MPU — 28/12/2026
 
-- **Banco:** `20261230200000_mpu_credit_incidence_rules.sql` cadastra em `power_config` do MPU a incidência de 11 verbas. **Ainda não aplicada em produção.** O código funciona com e sem ela.
+- **Banco:** `20261230200000_mpu_credit_incidence_rules.sql` cadastra em `power_config` do MPU a incidência de 11 verbas. Aplicada em produção em 28/12/2026 (versão 20261228143823), depois de publicar o código.
 - **Tela:** com o cadastro, "Personalizar cálculo" do 13º e das férias mostra IR e previdência por verba também no MPU.
 - **Rótulos:** o 13º, as férias e a pensão alimentícia usam os nomes do órgão. No MPU, FC/CC e GAS/Perícia/Projeto, no lugar de FC/CJ e GAE/GAS.
 - **13º com GAS no MPU:** a previdência passa a seguir a opção da folha mensal, como manda a Portaria PGR/MPU nº 61/2016, art. 25. Antes o 13º cobrava sempre no regime sem teto.
