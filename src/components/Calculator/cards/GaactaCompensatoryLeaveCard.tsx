@@ -1,3 +1,4 @@
+import { GAACTA_OVERTIME_NO_RULE } from '../../../utils/gaactaTexts';
 import { getRemunerationLabels } from '../../../utils/remunerationPresentation';
 import { CalculatorCardHeading } from '../CalculatorCardHeading';
 import { HelpContentLinks } from '../HelpContentLinks';
@@ -108,7 +109,9 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
         }
     }, [editing]);
 
-    const scCaps = resolveOrgCapabilities(courtConfig).specialCompensation;
+    const { specialCompensation: scCaps, overtime: overtimeCaps } = resolveOrgCapabilities(courtConfig);
+    const overtimeNotice = overtimeCaps.gaactaIncompatibilityReference
+        ? 'A GAACTA e as horas extras só podem ser acumuladas no recesso judiciário.' : GAACTA_OVERTIME_NO_RULE;
     const gaactaAvailable = Boolean(state.gaactaAtivo || courtConfig.gaactaRules?.enabled || scCaps.gaactaAvailable);
     const isGaacta = variant === 'gaacta';
     const mode = isGaacta ? (state.gaactaAtivo ? 'gaacta' : 'none') : (state.licencaDias > 0 || licenseSelected ? 'licenca' : 'none');
@@ -226,7 +229,9 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
                     {!localLicense && <p>A Resolução STM nº 397, de 19 de junho de 2026, revogou a Resolução STM nº 376/2025 e instituiu a GAACTA, com efeitos financeiros a partir de 1º de junho de 2026.</p>}
                 </> : scCaps.normativeProfile === 'cjf' ? <>
                     <p>A <a className="underline" href="https://www.cjf.jus.br/publico/biblioteca/Res_986-2026.pdf" target="_blank" rel="noopener noreferrer">Resolução CJF nº 986/2026</a> instituiu a GAACTA nas estruturas do Conselho da Justiça Federal, com efeitos financeiros desde 1º de junho de 2026 (art. 7º).</p>
-                    <p>O art. 6º revogou a <a className="underline" href="https://www.cjf.jus.br/publico/biblioteca/Res_965-2025.pdf" target="_blank" rel="noopener noreferrer">Resolução CJF nº 965/2025</a>, que disciplinava as funções relevantes singulares e fundamentava a licença compensatória para ocupantes de CJ-2 a CJ-4 no Conselho.</p>
+                    <p>A <a className="underline" href="https://www.cjf.jus.br/publico/biblioteca/Res_987-2026.pdf" target="_blank" rel="noopener noreferrer">Resolução CJF nº 987/2026</a> instituiu a GAACTA na Justiça Federal de 1º e 2º graus (TRFs e seções judiciárias). Os efeitos financeiros começam em 1º de junho de 2026 para CJ-2 a CJ-4 e em 1º de janeiro de 2027 para CJ-1, com antecipação possível se houver orçamento (art. 7º).</p>
+                    <p><strong>CJ-1 nos TRFs, de junho a dezembro de 2026:</strong> a simulação aceita a GAACTA, mas o pagamento depende dessa antecipação. Confirme com o órgão.</p>
+                    <p>O art. 6º da Resolução nº 986/2026 revogou a <a className="underline" href="https://www.cjf.jus.br/publico/biblioteca/Res_965-2025.pdf" target="_blank" rel="noopener noreferrer">Resolução CJF nº 965/2025</a>, que disciplinava as funções relevantes singulares e fundamentava a licença compensatória para ocupantes de CJ-2 a CJ-4 no Conselho. O art. 6º da Resolução nº 987/2026 revogou a Resolução CJF nº 971/2025, que tratava da Justiça Federal de 1º e 2º graus.</p>
                 </> : <p>{rule?.reference || 'A vigência da GAACTA segue a regra cadastrada para o órgão e a competência selecionados.'}</p>}
                 <HelpContentLinks
                     guides={['como-e-calculado-salario-pju', 'teto-constitucional-abate-teto']}
@@ -291,8 +296,8 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
                         </button>
                     </div>
                 </div>}
-                {mode === 'gaacta' && hasOvertime && !state.gaactaRecesso && <p role="status" className="text-body-xs font-semibold text-error-700 dark:text-error-300">
-                    A GAACTA e as horas extras só podem ser acumuladas no recesso judiciário.
+                {mode === 'gaacta' && hasOvertime && !state.gaactaRecesso && <p role="status" className={overtimeCaps.gaactaIncompatibilityReference ? 'text-body-xs font-semibold text-error-700 dark:text-error-300' : inputLabel}>
+                    {overtimeNotice}
                 </p>}
                 {mode && mode !== 'none' && <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 pt-3 dark:border-neutral-700">
                     <p className="text-body font-semibold">{calculationReady ? formatCurrency(mode === 'gaacta' ? state.gaactaValor : state.licencaValor) : 'Total aguardando cálculo'}</p>
@@ -355,7 +360,7 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
                     </div>}
                 </section>
                 {mode === 'gaacta' && (hasOvertime || form.gaactaRecesso) && <div className="space-y-2">
-                    <p className={inputLabel}>A GAACTA e as horas extras só podem ser acumuladas no recesso judiciário.</p>
+                    <p className={inputLabel}>{overtimeNotice}</p>
                     {check('Período de recesso judiciário', form.gaactaRecesso, checked => edit({ gaactaRecesso: checked }))}
                 </div>}
                 <div className="flex flex-wrap justify-end gap-2 border-t border-neutral-200 pt-4 dark:border-neutral-700">

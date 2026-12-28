@@ -197,7 +197,8 @@ export interface ResolvedOrgCapabilities {
     capNoticeRecess?: string;
     helpNormReference: string;
     nightOvertimeNormReference: string;
-    gaactaIncompatibilityReference: string;
+    /** Norma que veda acumular GAACTA e serviço extraordinário. Ausente quando o órgão não tem essa regra. */
+    gaactaIncompatibilityReference?: string;
     customWeeklyHoursLabel: string;
   };
   nightShiftHelp: {

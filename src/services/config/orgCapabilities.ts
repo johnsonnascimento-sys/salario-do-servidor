@@ -231,7 +231,8 @@ export const resolveOrgCapabilities = (
       capNoticeRecess: caps?.overtime?.capNoticeRecess,
       helpNormReference: caps?.overtime?.helpNormReference ?? 'regulamentação aplicável do órgão',
       nightOvertimeNormReference: caps?.overtime?.nightOvertimeNormReference ?? 'art. 75 da Lei nº 8.112/1990',
-      gaactaIncompatibilityReference: caps?.overtime?.gaactaIncompatibilityReference ?? 'Res. STM nº 397/2026, art. 6º',
+      gaactaIncompatibilityReference: caps?.overtime?.gaactaIncompatibilityReference
+        ?? (scNormProfile === 'stm' ? 'Res. STM nº 397/2026, art. 6º' : undefined),
       customWeeklyHoursLabel: caps?.overtime?.customWeeklyHoursLabel ?? 'Outra jornada personalizada...',
     },
     nightShiftHelp: {
