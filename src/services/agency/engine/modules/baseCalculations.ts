@@ -194,7 +194,6 @@ export function resolveGratificationValue(
     funcaoValor: number,
     aqTituloVal: number,
     aqTreinoVal: number,
-    rate: number
 ): number {
     if (params.commissionProfile) return calculateCommissionGas(params);
     if (!isActiveSpecificGratification(params.gratEspecificaTipo)) {
@@ -241,6 +240,7 @@ export function resolveGratificationValue(
         baseGrat += params.gratOutrasParcelas;
     }
 
+    const rate = getSpecificGratificationRate(params.gratEspecificaTipo, params.agencyConfig);
     return Math.round(baseGrat * rate * 100) / 100;
 }
 
@@ -320,7 +320,6 @@ export async function calculateBaseComponents(params: IAgencyCalculationParams) 
         funcaoValor,
         aqTituloVal,
         aqTreinoVal,
-        getSpecificGratificationRate(params.gratEspecificaTipo, config)
     );
 
     return {

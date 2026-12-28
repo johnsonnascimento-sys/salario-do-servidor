@@ -20,7 +20,6 @@ import { buildIncomeTaxCalculationMemory, calculateCareerIncomeTax } from '../pa
 import type { IncomeTaxCalculationMemory } from '../../../../types/incomeTax';
 import { IAgencyCalculationParams } from '../types';
 import { getDataForPeriod, calculateTrainingAq, normalizeAQPercent, resolveGratificationValue, resolveSecondaryGratificationForParams } from './baseCalculations';
-import { getPayrollRules } from './configRules';
 import { isVrAqPeriod } from '../../../config/orgCapabilities';
 import { buildComplementaryBase, calculateComplementaryPension } from './pensionCalculations';
 import type { PensionCalculationMemory, PensionRetroMemory } from '../../../../types/pension';
@@ -62,7 +61,6 @@ const roundCurrency = (value: number) => Math.round(value * 100) / 100;
 export async function calculateThirteenth(params: IAgencyCalculationParams, retroativos: PensionRetroMemory[] = []): Promise<ThirteenthResult> {
     if (params.thirteenthPayroll !== undefined) return calculateThirteenthLedger(params, retroativos);
     const config = requireAgencyConfig(params);
-    const payrollRules = getPayrollRules(config);
     const { salario, funcoes, valorVR } = await getDataForPeriod(params.periodo, config);
     const commission = resolveCommissionPay(params, { funcoes });
     const baseVencimento = commission.allowCareer ? (salario[params.cargo]?.[params.padrao] || 0) : 0;
@@ -88,7 +86,6 @@ export async function calculateThirteenth(params: IAgencyCalculationParams, retr
         funcaoValorBruta,
         aqTituloVal,
         aqTreinoVal,
-        payrollRules.specificGratificationRate
     );
 
     const incideVenc = params.decimoIncideVencimento !== false;

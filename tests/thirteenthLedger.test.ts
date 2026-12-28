@@ -225,3 +225,13 @@ test('function removed or excluded cannot receive a residual function ledger ent
         assert.equal(result.segunda13FC, 0);
     }
 });
+
+test('13º: GAS de pesquisa e análise usa a alíquota configurada nos dois fluxos', async () => {
+    const params = parameters('mpu');
+    params.agencyConfig = { ...configuration(), powerName: 'MPU', specificGratificationRates: { gas_pesquisa: 0.25 } };
+    params.gratEspecificaTipo = 'gas_pesquisa';
+    // Referência de 10.000 mais 25% de 6.000; a GAS de segurança desta tabela sintética seria 10%.
+    assert.equal((await calculateThirteenth(params)).gratNatalinaTotal, 11500);
+    const result = await calculateThirteenth({ ...params, thirteenthPayroll: input() });
+    assert.equal(result.thirteenthMemory?.referenceTotal, 11500);
+});

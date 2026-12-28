@@ -12,7 +12,6 @@ import { buildIncomeTaxCalculationMemory, calculateCareerIncomeTax } from '../pa
 import type { IncomeTaxCalculationMemory } from '../../../../types/incomeTax';
 import { IAgencyCalculationParams } from '../types';
 import { getDataForPeriod, calculateTrainingAq, normalizeAQPercent, resolveGratificationValue, resolveSecondaryGratificationForParams } from './baseCalculations';
-import { getPayrollRules } from './configRules';
 import { isVrAqPeriod } from '../../../config/orgCapabilities';
 import { calculateCommissionIncomeTax, resolveCommissionPay, type CommissionIncomeTaxMemory } from './commissionCalculations';
 import { requireCommissionOriginIncluded } from './commissionContext';
@@ -39,7 +38,6 @@ const requireAgencyConfig = (params: IAgencyCalculationParams): CourtConfig => {
  */
 export async function calculateVacation(params: IAgencyCalculationParams, prepareOnly = false): Promise<VacationResult> {
     const config = requireAgencyConfig(params);
-    const payrollRules = getPayrollRules(config);
     let ferias1_3 = params.ferias1_3 || 0;
 
     if (!params.manualFerias) {
@@ -67,7 +65,6 @@ export async function calculateVacation(params: IAgencyCalculationParams, prepar
                 funcaoValor,
                 aqTituloVal,
                 aqTreinoVal,
-                payrollRules.specificGratificationRate
             );
 
             const incideVenc = params.feriasIncideVencimento !== false;

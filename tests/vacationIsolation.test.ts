@@ -284,3 +284,15 @@ test('Férias: aplica tabela progressiva e redução da Lei 15.270/2025 com dedu
 });
 
 
+
+test('Férias: GAS de pesquisa e análise usa a alíquota configurada, não a da GAS de segurança', async () => {
+    const mpu: CourtConfig = {
+        ...mockConfig, powerName: 'MPU', specificGratificationRates: { gas_pesquisa: 0.25 },
+        payrollRules: { ...mockConfig.payrollRules!, specificGratificationRate: 0.35 },
+    };
+    const run = (gratEspecificaTipo: 'gas' | 'gas_pesquisa') =>
+        calculateVacation(createBaseParams({ agencyConfig: mpu, ferias1_3: 1, gratEspecificaTipo }), true);
+    // 6.000 + 3.000 + 1.000 = 10.000, mais 25% ou 35% de 6.000
+    assert.equal((await run('gas_pesquisa')).value, 3833.33);
+    assert.equal((await run('gas')).value, 4033.33);
+});

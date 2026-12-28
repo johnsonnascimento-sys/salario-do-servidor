@@ -45,6 +45,8 @@ export function DangerPayCard({ state, update, entryId, courtConfig, careerBasic
                 padrao: state.padrao,
                 periodo: state.periodo,
                 performancePoints: state.performancePoints,
+                commissionProfile: state.commissionProfile,
+                funcaoValor: state.commissionProfile ? state.funcaoValor : undefined,
                 funcao: state.funcao,
                 aqTituloPerc: state.aqTituloPerc,
                 aqTituloVR: state.aqTituloVR,

@@ -5,7 +5,9 @@ import type { OccupationalCompositionItem, OccupationalModality, OccupationalPay
 import type { IAgencyCalculationParams } from '../types';
 import { resolveMonth, validCompetence } from '../../../config/monthlyRule';
 import { resolveOrgCapabilities, isVrAqPeriod, isAqTitleAllowedForCareer, isSpecificGratificationAllowedForCareer } from '../../../config/orgCapabilities';
-import { calculateTrainingAq, normalizeAQPercent } from './baseCalculations';
+import { calculateTrainingAq, getPeriodData, normalizeAQPercent } from './baseCalculations';
+import { isNoFunction } from './configRules';
+import { resolveCommissionPay } from './commissionCalculations';
 import { calculateSecondaryGratification } from '../remunerationModel';
 import { getSpecificGratificationRate, isActiveSpecificGratification } from '../../../../utils/gratificationSelection';
 
@@ -88,11 +90,13 @@ export function occupationalPeriodicReferenceKey(competence: string, orgSlug: st
 }
 
 export function buildOccupationalComposicaoBase(
-    params: Pick<IAgencyCalculationParams, 'agencyConfig' | 'funcao' | 'aqTituloPerc' | 'aqTituloVR' | 'aqTreinoPerc' | 'aqTreinoVR' | 'gratEspecificaTipo' | 'abonoPermanencia' | 'rubricasExtras' | 'specificCreditAmounts'> & Partial<Pick<IAgencyCalculationParams, 'cargo' | 'padrao' | 'periodo' | 'performancePoints'>>,
+    params: Pick<IAgencyCalculationParams, 'agencyConfig' | 'funcao' | 'aqTituloPerc' | 'aqTituloVR' | 'aqTreinoPerc' | 'aqTreinoVR' | 'gratEspecificaTipo' | 'abonoPermanencia' | 'rubricasExtras' | 'specificCreditAmounts'> & Partial<Pick<IAgencyCalculationParams, 'cargo' | 'padrao' | 'periodo' | 'performancePoints' | 'commissionProfile'>> & { funcaoValor?: number },
     basicSalary: number,
     composicaoBase?: Record<string, boolean>,
 ): OccupationalCompositionItem[] {
-    const config = params.agencyConfig as (CourtConfig & { funcoes?: Record<string, number>; aq_rules?: { valor_vr?: number }; payrollRules?: { gajRate?: number; specificGratificationRate?: number } }) | undefined;
+    const config = params.agencyConfig;
+    const periodo = params.periodo ?? 0;
+    const periodData = config?.payrollRules ? getPeriodData(periodo, config) : undefined;
     const caps = resolveOrgCapabilities(config);
     const cargo = params.cargo ?? '';
     const specificGratificationAllowed = isSpecificGratificationAllowedForCareer(
@@ -109,11 +113,10 @@ export function buildOccupationalComposicaoBase(
         { fallbackGajRate: 1.4 },
     );
     const gaj = secondary.amount;
-    const funcoes = config?.funcoes || {};
-    const funcaoValor = params.funcao && params.funcao !== 'sem' && params.funcao !== 'none' ? (funcoes[params.funcao] || 0) : 0;
-    const valorVR = config?.aq_rules?.valor_vr || 0;
-    const useVrAq = isVrAqPeriod(params.periodo ?? 0, config);
-    const aqVR = useVrAq && valorVR > 0 && ((params.aqTituloVR ?? 0) > 0 || (params.aqTreinoVR ?? 0) > 0);
+    // Sem vínculo de carreira, a retribuição depende da opção do vínculo e chega apurada.
+    const funcaoValor = params.funcaoValor ?? (params.commissionProfile ? 0 : periodData?.funcoes[params.funcao] ?? 0);
+    const valorVR = params.commissionProfile ? 0 : periodData?.valorVR ?? 0;
+    const aqVR = isVrAqPeriod(periodo, config);
     const aqTituloAllowed = isAqTitleAllowedForCareer(caps.aq.normativeProfile, cargo, params.aqTituloPerc);
     const aqTituloVal = aqVR
         ? valorVR * (params.aqTituloVR ?? 0)
@@ -273,7 +276,9 @@ export function calculateOccupationalPay(params: IAgencyCalculationParams): Occu
 
     const currentReference = link !== 'effective' ? resolveMonth(config?.analystC13Salary?.versions, competence) : undefined;
     const composicaoBase = buildOccupationalComposicaoBase(
-        params,
+        params.commissionProfile
+            ? { ...params, funcaoValor: isNoFunction(params.funcao, config) ? 0 : resolveCommissionPay(params).funcaoValor }
+            : params,
         link === 'exclusive_cj' ? (currentReference?.amount ?? 0) : (inputBase ?? 0),
         input.composicaoBase,
     );

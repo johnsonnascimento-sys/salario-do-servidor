@@ -1,3 +1,11 @@
+## GAS de pesquisa nas férias e no 13º, e base personalizada da insalubridade — 28/12/2026
+
+- **GAS de pesquisa e análise (MPU):** o terço de férias e o 13º usavam os 35% da GAS de segurança. Passam a usar os 25% configurados em `power_config.specific_gratification_rates`, como a folha mensal.
+- **Insalubridade, periculosidade e penosidade:** em **Personalizar cálculo**, a função e o AQ em valor de referência entravam como R$ 0,00. Agora usam a tabela do período. Sem personalizar, o adicional não muda.
+- **Norma e competências:** Lei nº 13.316/2016, art. 17, § 2º, e Portaria PGR/MPU nº 61/2016, art. 11, em todas as competências cobertas pelo simulador do MPU. O AQ em valor de referência vale desde 01/2026 (Lei nº 15.292/2025). Nenhuma norma nem configuração muda.
+- **Não muda:** holerites salvos.
+- **Testes:** `npm run test:vacation`, `npm run test:thirteenth`, `npm run test:occupational-pay`.
+
 ## Meses de 2027 para comissionado sem vínculo e militar inativo — 28/12/2026
 
 - **O que muda:** o comissionado federal sem vínculo efetivo e a reserva, reforma e pensão da PM-SP passam a calcular meses posteriores à última tabela do INSS, com a última publicada, como no TJSP. O resultado diz que é a tabela anterior.
