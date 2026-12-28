@@ -6,7 +6,8 @@
   "steps": [],
   "card": {
     "files": [
-      "src/components/Calculator/cards/VacationCompositionFields.tsx"
+      "src/components/Calculator/cards/VacationCompositionFields.tsx",
+      "src/components/Calculator/cards/CreditCompositionRows.tsx"
     ],
     "entry": "src/components/Calculator/cards/VacationCard.tsx"
   },
@@ -29,7 +30,8 @@
   "state": [
     "src/components/Calculator/hooks/useVacationComposition.ts",
     "src/services/agency/adapters/stateToParams.ts",
-    "src/utils/calculatorState.ts"
+    "src/utils/calculatorState.ts",
+    "src/utils/creditIncidenceChoices.ts"
   ],
   "result": [
     "src/utils/calculatorResultRows.ts",
@@ -37,6 +39,7 @@
   ],
   "rule": "src/docs/regras/FERIAS.md",
   "tests": [
-    "scripts/test-vacation-isolation.mjs"
+    "scripts/test-vacation-isolation.mjs",
+    "tests/vacationCard.test.tsx"
   ]
 }

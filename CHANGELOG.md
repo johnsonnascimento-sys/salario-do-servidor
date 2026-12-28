@@ -1,3 +1,11 @@
+## IR por verba no card de férias — 28/12/2026
+
+- **Personalizar cálculo:** nos órgãos do Judiciário, cada verba do terço mostra o IR, já no padrão do órgão, com marca "alterado", aviso no card fechado e botão "Restaurar IR padrão".
+- **GAACTA:** na JMU e no CJF, o card avisa que a norma deixa a verba fora do terço e que a opção serve só para simulação.
+- **Valor manual:** o IR continua sobre o adicional inteiro; as caixas por verba ficam ocultas.
+- **Não muda:** simulações sem alteração mantêm o resultado. O MPU entra quando tiver cadastro.
+- **Testes:** `tests/vacationCard.test.tsx`, `tests/thirteenthLedger.test.ts`, `tests/pjuHubAndOrgSwitch.test.ts`.
+
 ## IR e previdência por verba no card do 13º — 28/12/2026
 
 - **Personalizar cálculo:** nos órgãos do Judiciário, cada verba do 13º mostra IR e previdência, já no padrão do órgão. Dá para alterar só na simulação.

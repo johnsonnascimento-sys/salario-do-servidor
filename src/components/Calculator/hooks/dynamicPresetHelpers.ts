@@ -220,6 +220,7 @@ export const clearPresetFields = (
             update('feriasIncideGrat', true);
             update('feriasOutrasParcelas', 0);
             update('feriasRubricasInclusas', {});
+            update('feriasIncidencias', {});
             break;
         case 'decimo':
             update('thirteenthPayroll', undefined);

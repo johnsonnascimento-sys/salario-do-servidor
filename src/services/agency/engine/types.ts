@@ -193,6 +193,7 @@ export interface IAgencyCalculationParams extends ICalculationParams {
     feriasIncideGrat?: boolean;
     feriasOutrasParcelas?: number;
     feriasRubricasInclusas?: Record<string, boolean>;
+    feriasIncidencias?: import('../../../types/creditIncidence').CreditIncidenceChoices;
     thirteenthPayroll?: ThirteenthPayrollInput;
     manualAdiant13: boolean;
     adiant13Venc: number;

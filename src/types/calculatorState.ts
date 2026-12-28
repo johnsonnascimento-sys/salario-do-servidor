@@ -258,6 +258,8 @@ export interface CalculatorState extends GaactaCalculatorState, AlimonyCalculato
   feriasIncideGrat?: boolean;
   feriasOutrasParcelas?: number;
   feriasRubricasInclusas?: Record<string, boolean>;
+  /** IR alterado pela pessoa em "Personalizar cálculo" das férias. */
+  feriasIncidencias?: import('./creditIncidence').CreditIncidenceChoices;
 
   // Composição da Base do 13º Salário (seleção dinâmica de parcelas)
   decimoIncideVencimento?: boolean;
