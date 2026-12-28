@@ -1,3 +1,12 @@
+## IR e previdência por verba no card do 13º — 28/12/2026
+
+- **Personalizar cálculo:** nos órgãos do Judiciário, cada verba do 13º mostra IR e previdência, já no padrão do órgão. Dá para alterar só na simulação.
+- **Avisos:** a verba alterada recebe a marca "alterado", e o card fechado lista as verbas alteradas.
+- **Restaurar:** um botão volta IR e previdência ao padrão, sem mexer nas verbas escolhidas nem nos valores.
+- **Vínculo externo:** a previdência continua sendo a informada pela pessoa.
+- **Não muda:** simulações sem alteração mantêm o resultado. A previdência complementar segue as próprias regras. O MPU entra quando tiver cadastro.
+- **Testes:** `tests/thirteenthCard.test.tsx`, `tests/thirteenthLedger.test.ts`.
+
 ## IR e previdência por verba no cadastro (13º e férias) — 28/12/2026
 
 - **Cadastro:** o IR e a previdência padrão de cada verba do 13º, e o IR de cada verba do terço de férias, saem do código e vão para `credit_incidence_rules`. O Judiciário tem o padrão geral; a JMU e o CJF têm a própria regra da GAACTA no 13º.

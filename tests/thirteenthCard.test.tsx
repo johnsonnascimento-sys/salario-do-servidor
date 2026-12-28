@@ -261,3 +261,63 @@ for (const [profile, norm] of [['cjf', /Resoluções CJF nº 1\.001\/2026/], ['s
         }
     });
 }
+
+const incidenceConfig: CourtConfig = { ...config, creditIncidenceRules: { thirteenth: Object.fromEntries(
+    ['vencimento', 'origem', 'gaj', 'funcao', 'abono'].map(credit => [credit, [{ ir: true, pss: credit !== 'funcao', reference: 'Synthetic fixture' }]])) } };
+const renderIncidence = (raw: CalculatorState, courtConfig = incidenceConfig, patches: any[] = []) => {
+    let tree!: ReturnType<typeof create>;
+    act(() => { tree = create(<ThirteenthCard state={raw} inputState={raw} update={(...patch) => patches.push(patch)} styles={styles}
+        courtConfig={courtConfig} competenciaReferencia="11/2026" />); });
+    return tree;
+};
+const tax = (tree: ReturnType<typeof create>, label: string) => tree.root.findAllByType('input').find(node => node.props['aria-label'] === label);
+
+test('IR e previdência por verba: vêm no padrão, só gravam ao aplicar e o card fechado avisa', async () => {
+    const patches: any[] = [];
+    const tree = renderIncidence(input, incidenceConfig, patches);
+    act(() => button(tree, 'Personalizar cálculo').props.onClick()); await flush();
+    assert.equal(tax(tree, 'IR: FC / CJ')!.props.checked, true);
+    assert.equal(tax(tree, 'Previdência: FC / CJ')!.props.checked, false);
+    assert.equal(button(tree, 'Restaurar IR e previdência padrão').props.disabled, true);
+    act(() => tax(tree, 'Previdência: FC / CJ')!.props.onChange({ target: { checked: true } })); await flush();
+    assert.match(textOf(tree.root), /alterado/);
+    assert.deepEqual(patches, []);
+    act(() => button(tree, 'Aplicar ajustes').props.onClick());
+    const applied = Object.fromEntries(patches);
+    assert.deepEqual(applied.decimoIncidencias, { funcao: { pss: true } });
+    act(() => tree.unmount());
+
+    const closed = renderIncidence({ ...input, ...applied });
+    assert.match(textOf(closed.root), /alterados por você no 13º: FC \/ CJ\./);
+    act(() => closed.unmount());
+});
+
+test('IR e previdência por verba: restaurar não mexe nas verbas escolhidas nem nos valores', async () => {
+    const patches: any[] = [];
+    const raw = { ...input, decimoIncidencias: { vencimento: { ir: false } }, thirteenthPayroll: createThirteenthPayroll(input, calculated, true) };
+    const tree = renderIncidence(raw, incidenceConfig, patches);
+    act(() => button(tree, 'Personalizar cálculo').props.onClick()); await flush();
+    act(() => checkbox(tree, 'GAJ').props.onChange({ target: { checked: false } })); await flush();
+    assert.equal(tax(tree, 'IR: GAJ'), undefined);
+    act(() => button(tree, 'Restaurar IR e previdência padrão').props.onClick()); await flush();
+    assert.equal(tax(tree, 'IR: Vencimento Básico')!.props.checked, true);
+    act(() => button(tree, 'Aplicar ajustes').props.onClick());
+    const applied = Object.fromEntries(patches);
+    assert.deepEqual(applied.decimoIncidencias, {});
+    assert.equal(applied.decimoIncideGAJ, false);
+    assert.deepEqual(applied.thirteenthPayroll, raw.thirteenthPayroll);
+    act(() => tree.unmount());
+});
+
+test('IR e previdência por verba: ocultos sem cadastro e previdência bloqueada no vínculo externo', async () => {
+    const plain = renderIncidence(input, config);
+    act(() => button(plain, 'Personalizar cálculo').props.onClick()); await flush();
+    assert.equal(tax(plain, 'IR: FC / CJ'), undefined);
+    assert.equal(button(plain, 'Restaurar IR e previdência padrão'), undefined);
+    act(() => plain.unmount());
+    const external = renderIncidence({ ...input, funcaoValor: 1000, commissionProfile: { kind: 'external', originLink: 'statutory', payment: 'judiciary' } });
+    act(() => button(external, 'Personalizar cálculo').props.onClick()); await flush();
+    assert.equal(tax(external, 'Previdência: FC / CJ')!.props.disabled, true);
+    assert.equal(tax(external, 'IR: FC / CJ')!.props.disabled, false);
+    act(() => external.unmount());
+});

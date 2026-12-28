@@ -1,4 +1,7 @@
 import type { CourtConfig } from '../../../../types';
+import type { IAgencyCalculationParams } from '../types';
+import { resolveRemunerationModel } from '../remunerationModel';
+import { hasPensionCeiling } from './pensionCalculations';
 import type { CreditIncidenceVersion, IncidenceCreditId } from '../../../../types/creditIncidence';
 
 const COMPETENCE = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -31,4 +34,14 @@ export function resolveCreditIncidence(
         : version.validTo == null);
     if (matches.length !== 1) throw new Error(`Cadastro de incidência sem versão única para a verba ${credit}.`);
     return { ir: matches[0].ir, pss: event === 'thirteenth' && matches[0].pss === true };
+}
+
+/** Padrão da verba no 13º versionado: cadastro mais as condições de regime, vínculo e modelo remuneratório. */
+export function resolveThirteenthIncidence(params: IAgencyCalculationParams, credit: IncidenceCreditId): { ir: boolean; pss: boolean } {
+    const { ir, pss } = resolveCreditIncidence(params.agencyConfig, 'thirteenth', credit, params.competencia);
+    // CJ sem vínculo efetivo contribui para o INSS sobre a função.
+    if (credit === 'funcao' && params.commissionProfile?.kind === 'exclusive_cj') return { ir, pss: true };
+    if (credit === 'gaj') return { ir, pss: pss && resolveRemunerationModel(params.agencyConfig).secondaryIncidesOnPss };
+    if (credit === 'gratificacao') return { ir, pss: pss && (!hasPensionCeiling(params.regimePrev) || Boolean(params.incidirPSSGrat)) };
+    return { ir, pss };
 }

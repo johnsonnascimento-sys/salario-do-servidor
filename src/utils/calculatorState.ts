@@ -1,3 +1,4 @@
+import { normalizeIncidenceChoices } from './creditIncidenceChoices';
 import { splitCompensatoryLeaveInputs } from '../types/licenca';
 import { CalculatorState, CalculatedPayrollState, INITIAL_STATE, OvertimeEntry } from '../types';
 import type { PayslipResultRow } from '../types/user';
@@ -405,6 +406,7 @@ export const hydrateCalculatorState = (snapshot: unknown, savedRows: PayslipResu
         decimoIncideGrat: merged.decimoIncideGrat !== false,
         decimoOutrasParcelas: Math.max(0, Number(merged.decimoOutrasParcelas) || 0),
         decimoRubricasInclusas: typeof merged.decimoRubricasInclusas === 'object' && merged.decimoRubricasInclusas !== null ? { ...merged.decimoRubricasInclusas } : {},
+        decimoIncidencias: normalizeIncidenceChoices(merged.decimoIncidencias),
         diariasAssessoramentoMagistrado: Boolean(merged.diariasAssessoramentoMagistrado),
         diariasAcompanhamentoIntegral: Boolean(merged.diariasAcompanhamentoIntegral),
         diariasAutoridadeAssistida: (

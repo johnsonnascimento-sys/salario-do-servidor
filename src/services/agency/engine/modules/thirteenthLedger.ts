@@ -14,7 +14,7 @@ import { buildComplementaryBase, calculateComplementaryPension, hasPensionCeilin
 import { assessPensionRubric } from './pensionCatalog';
 import { calculateCommissionIncomeTax, calculateCommissionInss, resolveCommissionPay, resolveCommissionWithholding } from './commissionCalculations';
 import { requireCommissionOriginIncluded } from './commissionContext';
-import { resolveCreditIncidence } from './creditIncidence';
+import { resolveThirteenthIncidence } from './creditIncidence';
 import type { IncidenceCreditId } from '../../../../types/creditIncidence';
 import { isGaactaCommission, resolveGaactaRule } from './gaactaCalculations';
 
@@ -51,12 +51,10 @@ const buildComponents = async (params: IAgencyCalculationParams, paymentSelected
     const aqTreino = useVrAq ? valorVR * params.aqTreinoVR : calculateTrainingAq(vencimento, params.aqTreinoPerc, config);
     const gratificacao = resolveGratificationValue(params, vencimento, gaj, funcao, aqTitulo, aqTreino);
     const output: Component[] = [];
-    // `pssApplies` traz as condições do regime ou do modelo; o padrão de cada verba vem do cadastro.
-    const add = (credit: IncidenceCreditId, label: string, amount: number, selected: boolean, pssApplies = true, id: string = credit) => {
+    // Ordem: escolha da pessoa, cadastro do órgão, cadastro do poder.
+    const add = (credit: IncidenceCreditId, label: string, amount: number, selected: boolean, id: string = credit) => {
         if (!selected || !(amount > 0)) return;
-        const incidence = resolveCreditIncidence(config, 'thirteenth', credit, params.competencia);
-        const inssOnCommission = credit === 'funcao' && params.commissionProfile?.kind === 'exclusive_cj';
-        output.push({ id, label, amount, pss: inssOnCommission || (incidence.pss && pssApplies), ir: incidence.ir });
+        output.push({ id, label, amount, ...resolveThirteenthIncidence(params, credit), ...params.decimoIncidencias?.[credit] });
     };
     add('vencimento', secondary.model.baseLabel, vencimento, params.decimoIncideVencimento !== false);
     const careerCap = resolveOrgCapabilities(params.agencyConfig).career;
@@ -66,15 +64,14 @@ const buildComponents = async (params: IAgencyCalculationParams, paymentSelected
         ? requireCommissionOriginIncluded(params, 'thirteenth') : external?.thirteenthPaysOriginRemuneration === true)) {
         add('origem', isMpu ? 'Remuneração de origem paga pelo MPU' : 'Remuneração de origem paga pelo Judiciário', commission.originRemuneration, true);
     }
-    add('gaj', secondary.model.gratificationLabel || 'GAJ', gaj, params.decimoIncideGAJ !== false, secondary.model.secondaryIncidesOnPss);
+    add('gaj', secondary.model.gratificationLabel || 'GAJ', gaj, params.decimoIncideGAJ !== false);
     add('funcao', careerCap.functionShortLabel || 'FC/CJ', funcao, params.decimoIncideFuncao !== false);
     add('aqTitulo', 'AQ títulos', aqTitulo, params.decimoIncideAQTitulo !== false);
     add('aqTreino', 'AQ treinamento', aqTreino, params.decimoIncideAQTreino !== false);
     add('vpniLei', 'VPNI — Lei', params.vpni_lei || 0, params.decimoIncideVPNI !== false);
     add('vpniDecisao', 'VPNI — Decisão', params.vpni_decisao || 0, params.decimoIncideVPNI !== false);
     add('ats', 'ATS', params.ats || 0, params.decimoIncideATS !== false);
-    add('gratificacao', 'Gratificação específica', gratificacao, params.decimoIncideGrat !== false,
-        !hasPensionCeiling(params.regimePrev) || Boolean(params.incidirPSSGrat));
+    add('gratificacao', 'Gratificação específica', gratificacao, params.decimoIncideGrat !== false);
     add('abono', 'Abono de permanência mensal', params.recebeAbono ? params.abonoPermanencia || params.pssMensal || 0 : 0,
         params.decimoIncideAbono !== false);
     for (const rubric of params.rubricasExtras || []) {
@@ -87,7 +84,7 @@ const buildComponents = async (params: IAgencyCalculationParams, paymentSelected
     }
     for (const part of await resolvePeriodicSpecificCredits(params, params.decimoRubricasInclusas)) {
         if (part.key === 'gaacta' && documentedGaacta(params) > 0) continue;
-        add(part.key, part.label, part.valor, true, true, specificCreditReferenceId(part.key));
+        add(part.key, part.label, part.valor, true, specificCreditReferenceId(part.key));
     }
     if ((params.decimoOutrasParcelas || 0) > 0) output.push({ id: 'outras', label: 'Outras parcelas / ajustes',
         amount: params.decimoOutrasParcelas!, ir: null, pss: null });

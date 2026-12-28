@@ -231,6 +231,7 @@ export const clearPresetFields = (
             update('segunda13Venc', 0);
             update('segunda13FC', 0);
             update('decimoIncideAbono', true);
+            update('decimoIncidencias', {});
             break;
         case 'hora_extra':
             update('heQtd50', 0);
