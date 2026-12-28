@@ -1,10 +1,10 @@
 ## Simulador da Justiça do Trabalho, em beta — 28/12/2026
 
-- **Banco:** `20261230220000_labor_courts_beta.sql` cadastra as normas do CSJT na ficha `tst`, abre o simulador em beta e registra os atos em `/admin/normas`. **Ainda não aplicada em produção.** Aplicar depois de publicar o código.
+- **Banco:** `20261230220000_labor_courts_beta.sql` cadastra as normas do CSJT na ficha `tst`, abre o simulador em beta e registra os atos em `/admin/normas`. Aplicada em produção em 28/12/2026 (versão 20261228162237).
 - **Alcance:** TST, CSJT e os 24 TRTs. A linha da home passa de "Regra geral do PJU" para "Regras próprias, em beta".
 - **Cálculo:** horas extras (divisor 200), adicional noturno, GAACTA, indenização de transporte, diárias, GECC e GAS na previdência.
 - **Diárias:** reduções por destino e por duração, limite conferido por dia, com metade na meia diária, e autoridade assistida pela tabela do órgão. Tudo por cadastro.
-- **Tela:** avisos do TST nas diárias e dos TRTs na GAACTA. Nas etapas do simulador, órgão em beta mostra "Regras próprias, em beta" no lugar de "Regras validadas"; vale também para o MPU.
+- **Tela:** avisos do TST nas diárias e dos TRTs na GAACTA. Nas etapas do simulador, órgão em beta mostra "Regras próprias, em beta" no lugar de "Regras validadas". O MPU não mostra esse quadro.
 - **Não muda:** cálculo da JMU, da Justiça Federal, da Regra geral e do MPU.
 - **A conferir:** contracheques de dois TRTs e os pontos de `src/docs/justica-do-trabalho/LEVANTAMENTO.md`.
 - **Testes:** `tests/laborCourtCalculator.test.ts`, `tests/homeWorkplaces.test.tsx`, `tests/orgCatalogAndCapabilities.test.ts`.
