@@ -213,7 +213,7 @@ Verba que dependa de norma de um único regional fica com valor informado pela p
 
 **Situação da entrega 4a em 28/12/2026:** no ar em beta, com a migration `20261230220000_labor_courts_beta.sql` aplicada em produção (versão 20261228162237). Falta conferir com contracheques. Ver [justica-do-trabalho/LEVANTAMENTO.md](justica-do-trabalho/LEVANTAMENTO.md).
 
-**Situação da entrega 4b em 28/12/2026:** programada em beta. Falta publicar, aplicar a migration `20261230250000_electoral_courts_beta.sql` em produção e conferir com contracheques. Ver [justica-eleitoral/LEVANTAMENTO.md](justica-eleitoral/LEVANTAMENTO.md).
+**Situação da entrega 4b em 28/12/2026:** no ar em beta, com a migration `20261230250000_electoral_courts_beta.sql` aplicada em produção (versão 20261228192643). Falta conferir com contracheques. Ver [justica-eleitoral/LEVANTAMENTO.md](justica-eleitoral/LEVANTAMENTO.md).
 
 **Fontes a liberar no ambiente:** `www.csjt.jus.br`, `juslaboris.tst.jus.br`, `www.tst.jus.br`, `www.tse.jus.br`, `www.tjdft.jus.br`, `biblioteca.mpf.mp.br` e `planassiste.mpu.mp.br`. Confirmar os endereços no início de cada estudo.
 

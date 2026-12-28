@@ -1,6 +1,6 @@
 # Justiça Eleitoral: normas e pendências
 
-Data: 28/12/2026. Entrega 4b do [plano](../PLANO_FOCO_PJU_MPU_2026-12-28.md), etapas 1 (levantamento) e 2 (programação). Ficha: `supabase/catalogs/pju/tse.json`, com migration `20261230250000_electoral_courts_beta.sql`, ainda não aplicada em produção. Atende TSE e 27 TREs.
+Data: 28/12/2026. Entrega 4b do [plano](../PLANO_FOCO_PJU_MPU_2026-12-28.md), etapas 1 (levantamento) e 2 (programação). Ficha: `supabase/catalogs/pju/tse.json`, com migration `20261230250000_electoral_courts_beta.sql`, aplicada em produção em 28/12/2026 (versão 20261228192643). Atende TSE e 27 TREs.
 
 **Como a fonte foi lida.** Os sites do TSE e dos TREs recusam acesso automático. As normas foram lidas no Diário da Justiça Eletrônico oficial. O texto compilado das Resoluções nº 20.703/2000, 22.901/2008, 23.323/2010, 23.773/2026 e 23.785/2026 foi lido em PDF do site do TSE, enviado pelo usuário em 28/12/2026. O que só apareceu em resultado de busca está marcado com "(só busca)" e precisa ser conferido antes de entrar no cálculo.
 
