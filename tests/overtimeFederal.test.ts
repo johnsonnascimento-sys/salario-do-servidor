@@ -900,3 +900,65 @@ test('HE usa os acréscimos do banco e avisa quando faltam', async () => {
     const { entries: [entry] } = await run({ he50: 1.5, he100: 2 }, [{ ...saved, irPorVerba: { gaj: false } }]);
     assert.equal('valorSemIR' in entry, false, 'IR por verba de simulação antiga não reduz mais a base do imposto');
 });
+
+// =========================================================================
+// Cedido à JMU: remuneração do órgão de origem na base (Res. STM 374/2025, art. 7º, § 5º)
+// =========================================================================
+const cededConfig = (cededOriginBase: { validFrom: string; reference: string } | undefined = { validFrom: '2026-09', reference: 'art. 7º, § 5º' }) => {
+    const base = makeMockConfig(175);
+    return { ...base, orgSlug: 'jmu', powerName: 'PJU',
+        capabilities: { ...base.capabilities, overtime: { ...base.capabilities?.overtime, cededOriginBase } },
+        commission: { enabled: true, versions: [{ validFrom: '2026-01-01', validTo: '2027-01-01', cjIntegral: { cj2: 10000 },
+            fc: { fc5: 3000 }, cjOptionRate: 0.65, source: 'Tabela' }] } } as CourtConfig;
+};
+const cededProfile = { kind: 'external', originLink: 'statutory', pensionRegime: 'rpps', payment: 'origin', withholdingMonthly: 0,
+    overtimeOriginRemuneration: 14500 } as const;
+const cededOvertime = (profile: object, funcao = 'fc5', entry: object = {}, competencia = '2026-09', agencyConfig = cededConfig()) => calculateOvertime({
+    periodo: 0, cargo: '', padrao: '', funcao, competencia, aqTituloVR: 0, aqTreinoVR: 0, aqTituloPerc: 0, aqTreinoPerc: 0,
+    gratEspecificaTipo: '0', recebeAbono: false, agencyConfig, commissionProfile: { ...cededProfile, ...profile },
+    overtimeEntries: [{ id: 'he', qtd50: 10, qtd100: 0, isEA: false, excluirIR: false, ...entry }],
+} as any);
+
+test('Cedido à JMU soma a remuneração do órgão de origem à FC ou aos 65% do CJ', async () => {
+    const fc = await cededOvertime({});
+    assert.equal(fc.entries[0].baseRemuneracao, 17500); // 14.500 + FC-5 de 3.000.
+    assert.equal(fc.heTotal, 1500); // 17.500 / 175 × 1,5 × 10.
+    assert.equal(fc.entries[0].composicaoBase?.[0].label, 'Remuneração do órgão de origem');
+    assert.equal((await cededOvertime({ cjOption: 'effective_plus_65' }, 'cj2')).entries[0].baseRemuneracao, 21000); // 14.500 + 6.500.
+});
+
+test('Cedido à JMU: sem a remuneração de origem o cálculo fica pendente, salvo escolha expressa', async () => {
+    const missing = { overtimeOriginRemuneration: undefined };
+    await assert.rejects(cededOvertime(missing), /remuneração do órgão de origem/);
+    assert.equal((await cededOvertime(missing, 'fc5', { composicaoBase: { vencimento: false } })).entries[0].baseRemuneracao, 3000);
+    assert.equal((await cededOvertime(missing, 'fc5', { valorBrutoManual: 900 })).heTotal, 900);
+    assert.equal((await cededOvertime(missing, 'fc5', { qtd50: 0 })).heTotal, 0);
+});
+
+test('Regra do cedido respeita competência, pagador, CJ integral e órgão', async () => {
+    const base = async (...args: Parameters<typeof cededOvertime>) => (await cededOvertime(...args)).entries[0].baseRemuneracao;
+    assert.equal(await base({}, 'fc5', {}, '2026-08'), 3000);
+    assert.equal(await base({}, 'fc5', { isEA: true, competenciasEA: ['2025-12'] }), 3000);
+    assert.equal(await base({ payment: 'judiciary', originRemuneration: 9000 }), 12000); // Usa só o valor pago nesta folha.
+    assert.equal(await base({ cjOption: 'full' }, 'cj2'), 10000); // Norma não esclarece; mantém só o CJ.
+    const other = cededConfig();
+    delete other.capabilities!.overtime!.cededOriginBase;
+    assert.equal(await base({}, 'fc5', {}, '2026-09', other), 3000);
+});
+
+test('Card de horas extras pede a remuneração de origem só ao cedido abrangido', () => {
+    let saved: any;
+    const render = (commissionProfile: any, competenciaReferencia = '09/2026') => create(React.createElement(OvertimeCard, {
+        entry: { id: 'he', qtd50: 0, qtd100: 0, isEA: false, excluirIR: false }, updateEntry: () => {}, functionKeys: [],
+        competenciaReferencia, styles: { input: '', label: '', checkboxLabel: '' }, courtConfig: cededConfig(),
+        funcao: 'fc5', commissionProfile, updateCommissionProfile: (value: any) => { saved = value; },
+    }));
+    const field = (tree: ReturnType<typeof create>) => tree.root.findAll(node => node.type === 'input' && String(node.props.id).endsWith('-ceded-origin'));
+    const [input] = field(render(cededProfile));
+    assert.equal(input.props.value, 14500);
+    act(() => input.props.onChange({ target: { value: '15000.5' } }));
+    assert.deepEqual(saved, { ...cededProfile, overtimeOriginRemuneration: 15000.5 });
+    act(() => input.props.onChange({ target: { value: '' } }));
+    assert.equal(saved.overtimeOriginRemuneration, undefined);
+    for (const tree of [render(cededProfile, '08/2026'), render({ ...cededProfile, payment: 'judiciary' }), render(undefined)]) assert.equal(field(tree).length, 0);
+});

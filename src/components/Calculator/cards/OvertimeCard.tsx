@@ -3,9 +3,10 @@ import { GAACTA_OVERTIME_NO_RULE } from '../../../utils/gaactaTexts';
 import React from 'react';
 import { AlertTriangle, SlidersHorizontal } from 'lucide-react';
 import { IR_OPTIONS, IR_SUMMARY, TaxAdjustmentPanel, TaxChoices } from '../TaxAdjustmentPanel';
-import { CourtConfig, OvertimeEntry } from '../../../types';
+import { CalculatorState, CourtConfig, OvertimeEntry } from '../../../types';
 import type { OvertimeFunctionDetail } from '../../../types/irEa';
 import { formatNightShiftRule } from '../../../utils/nightShiftLabels';
+import { cededOvertimeRule } from '../../../services/agency/engine/modules/overtimeCalculations';
 import { resolveOrgCapabilities } from '../../../services/config/orgCapabilities';
 import { OvertimeSubstitutionSection } from '../OvertimeSubstitutionSection';
 import { OvertimeCustomizePanel } from '../OvertimeCustomizePanel';
@@ -30,6 +31,9 @@ interface OvertimeCardProps {
   noturnoBloqueadoPorFuncao?: boolean;
   horas50NoturnasComputadas?: number;
   horas100NoturnasComputadas?: number;
+  commissionProfile?: CalculatorState['commissionProfile'];
+  funcao?: string;
+  updateCommissionProfile?: (profile: CalculatorState['commissionProfile']) => void;
 }
 
 export const OvertimeCard: React.FC<OvertimeCardProps> = ({
@@ -50,6 +54,9 @@ export const OvertimeCard: React.FC<OvertimeCardProps> = ({
   noturnoBloqueadoPorFuncao = false,
   horas50NoturnasComputadas,
   horas100NoturnasComputadas,
+  commissionProfile,
+  funcao = '',
+  updateCommissionProfile,
 }) => {
   const fieldId = React.useId();
   const [taxOpen, setTaxOpen] = React.useState(Boolean(savedEntry.isEA || savedEntry.excluirIR));
@@ -117,6 +124,9 @@ export const OvertimeCard: React.FC<OvertimeCardProps> = ({
   const defaultDivisor = overtimeCaps.defaultDivisor;
   const defaultJornada = overtimeCaps.defaultWeeklyHours;
   const currentDivisor = entry.divisor && entry.divisor > 0 ? entry.divisor : defaultDivisor;
+
+  const [referenceMonth, referenceYear] = competenciaReferencia.split('/');
+  const cededRule = cededOvertimeRule(courtConfig, commissionProfile, funcao, `${referenceYear}-${referenceMonth}`, entry);
 
   const nightOvertimeEnabled = Boolean(courtConfig?.nightShift?.enabled && courtConfig.nightShift.applyToOvertime);
   const isNightBlocked = noturnoBloqueadoPorFuncao || (usarSubstituicaoFuncao && courtConfig?.nightShift?.blockForCommissioned !== false);
@@ -263,6 +273,28 @@ export const OvertimeCard: React.FC<OvertimeCardProps> = ({
           </div>
 
           {overtimeCaps.notice && <p className="text-body-xs text-neutral-500 dark:text-neutral-400">{overtimeCaps.notice}</p>}
+
+          {cededRule && commissionProfile?.kind === 'external' && (
+            <div>
+              <label htmlFor={`${fieldId}-ceded-origin`} className={styles.label}>Remuneração do órgão de origem</label>
+              <input
+                id={`${fieldId}-ceded-origin`}
+                type="number"
+                min="0"
+                step="0.01"
+                inputMode="decimal"
+                className={styles.input}
+                value={commissionProfile.overtimeOriginRemuneration ?? ''}
+                onChange={(e) => updateCommissionProfile?.({
+                  ...commissionProfile,
+                  overtimeOriginRemuneration: e.target.value === '' ? undefined : Number(e.target.value),
+                })}
+              />
+              <p className="mt-1 text-body-xs text-neutral-600 dark:text-neutral-300">
+                Informe o valor do contracheque de origem, sem férias e 13º. Ele entra só na base das horas extras ({cededRule.reference}).
+              </p>
+            </div>
+          )}
 
           <div className="flex items-center gap-3 mb-2 flex-wrap">
             <div className="flex flex-col gap-1">

@@ -221,7 +221,7 @@ Verba que dependa de norma de um único regional fica com valor informado pela p
 
 O catálogo de normas tem itens "A conferir" ou "Requer atualização" na JMU, no CJF e no PJU: GAACTA nos TRFs, penosidade, indenização de transporte e opção de inclusão na Funpresp. Resolver antes da fase 4, porque os novos ramos reaproveitam essas regras.
 
-**Conferido em 28/12/2026:** os itens acima foram validados no site e nas normas. A atualização das fichas está em `20261230270000_pju_normative_followups.sql`. Continua pendente a base de horas extras do servidor cedido à JMU (Resolução STM nº 374/2025, art. 7º, § 5º).
+**Conferido em 28/12/2026:** os itens acima foram validados no site e nas normas. As fichas foram atualizadas por `20261230270000_pju_normative_followups.sql`. A base de horas extras do cedido à JMU está em `20261230280000_jmu_ceded_overtime_base.sql`. Falta confirmar o caso do CJ integral (Resolução STM nº 374/2025, art. 7º, § 5º).
 
 ## 8. Remoção do código estadual
 

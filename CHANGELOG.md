@@ -1,11 +1,20 @@
+## Hora extra do servidor cedido à JMU — 28/12/2026
+
+- **Base:** desde 09/2026, soma a remuneração do órgão de origem à FC ou aos 65% do CJ (Resolução STM nº 374/2025, art. 7º, § 5º, incluído pela Resolução STM nº 399/2026).
+- **Tela:** quando a origem paga a remuneração, o card de horas extras pede o valor. Ele entra só na base das horas extras.
+- **Holerites salvos:** mantêm o resultado. Ao recalcular um holerite de cedido com horas extras desde 09/2026, falta informar esse valor.
+- **Falta confirmar:** o caso do cedido que recebe o CJ integral. O cálculo segue só com o CJ.
+- **Banco:** `20261230280000_jmu_ceded_overtime_base.sql` cadastra a regra na JMU e atualiza a ficha da Resolução STM nº 399/2026. Ainda não aplicada em produção.
+- **Não muda:** servidor de carreira, cedido com origem paga pelo Judiciário e outros órgãos.
+- **Testes:** `tests/overtimeFederal.test.ts` e `tests/gaacta.test.ts`.
+
 ## Pendências de normas do PJU — 28/12/2026
 
 - **Licença compensatória do CJF, de 01/2026 a 05/2026:** o limite de quatro dias inteiros por mês passa a valer também para servidor de carreira (Resoluções CJF nº 965 e 971/2025, art. 3º). Fora de CJ-2 a CJ-4, o card só avisa. Holerite salvo com mais de quatro dias mantém o resultado, mas pede ajuste ao recalcular.
 - **Ajuda dos cards:** a licença de Bagé conta os afastamentos com remuneração mantida (Resolução STM nº 366/2025, art. 7º). A GAACTA do CJF segue nos afastamentos de efetivo exercício, menos na licença para capacitação (Resoluções CJF nº 1.001 e 1.006/2026, art. 5º).
 - **Horas extras da JMU:** o limite de 50 horas no recesso está no § 3º do art. 6º da Resolução STM nº 374/2025, e não no § 1º. O limite não muda.
 - **Funpresp:** a prévia da contribuição passa a considerar insalubridade e raios X quando a pessoa marca a inclusão.
-- **Banco:** `20261230270000_pju_normative_followups.sql` corrige a citação do recesso, atualiza 13 fichas de `/admin/normas` e cadastra a Resolução STM nº 399/2026. Ainda não aplicada em produção.
-- **Pendente:** base de horas extras do servidor cedido à JMU (Resolução STM nº 374/2025, art. 7º, § 5º).
+- **Banco:** `20261230270000_pju_normative_followups.sql` corrige a citação do recesso, atualiza 13 fichas de `/admin/normas` e cadastra a Resolução STM nº 399/2026. Aplicada em produção em 28/12/2026.
 - **Testes:** `tests/compensatoryLeave.test.ts`, `tests/gaacta.test.ts` e `tests/hardshipPay.test.tsx`.
 
 ## Notas da GAACTA na Justiça do Trabalho — 28/12/2026

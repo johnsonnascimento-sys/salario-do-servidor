@@ -530,6 +530,16 @@ test('migration das pendências do PJU troca só os campos conferidos e é reapl
         assert.deepEqual(notices.map(row => row.text), [old.replace('§ 1º', '§ 3º'), old]);
         await db.exec(migration);
         assert.deepEqual(await acts(), saved);
+
+        const ceded = readFileSync(new URL('../supabase/migrations/20261230280000_jmu_ceded_overtime_base.sql', import.meta.url), 'utf8');
+        await db.exec(ceded);
+        const rules = (await db.query<any>("SELECT configuration #> '{org_capabilities,overtime,cededOriginBase}' AS rule FROM org_config ORDER BY org_slug")).rows;
+        assert.deepEqual(rules.map(row => row.rule?.validFrom ?? null), ['2026-09', null]);
+        const after = await acts();
+        assert.deepEqual(after.find(row => row.document.number === '399').document.applications.map((item: any) => item.status), ['implemented', 'implemented', 'review']);
+        assert.deepEqual(after.filter(row => row.document.number !== '399'), saved.filter(row => row.document.number !== '399'));
+        await db.exec(ceded);
+        assert.deepEqual(await acts(), after);
     } finally {
         await db.close();
     }
