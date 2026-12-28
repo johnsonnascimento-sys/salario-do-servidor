@@ -24,7 +24,7 @@ DECLARE
           {"hours": 20, "divisor": 100, "label": "20h semanais (Divisor 100) — Jornada especial (art. 7º, § 1º, III)"}
         ],
         "capNoticeRegular": "no art. 6º, caput da Resolução STM Nº 374/2025 (redação da Resolução STM nº 399/2026; limite de 50h no recesso forense)",
-        "capNoticeRecess": "no art. 6º, § 1º da Resolução STM Nº 374/2025 para período de recesso forense"
+        "capNoticeRecess": "no art. 6º, § 3º da Resolução STM Nº 374/2025 para período de recesso forense"
       }
     }
   }'::jsonb;

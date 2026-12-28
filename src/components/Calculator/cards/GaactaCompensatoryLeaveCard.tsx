@@ -6,7 +6,7 @@ import React, { useId, useLayoutEffect, useRef, useState } from 'react';
 import { AlertTriangle, Minus, Plus, SlidersHorizontal } from 'lucide-react';
 import type { CalculatorState, CourtConfig } from '../../../types';
 import type { LicencaBaseComponent } from '../../../types/licenca';
-import { resolveCompensatoryLeaveRule } from '../../../services/agency/engine/modules/leaveCalculations';
+import { historicalLeaveRule, resolveCompensatoryLeaveRule } from '../../../services/agency/engine/modules/leaveCalculations';
 import { getGaactaChoices, getGaactaVersions, resolveGaactaRule } from '../../../services/agency/engine/modules/gaactaCalculations';
 import { resolveOrgCapabilities } from '../../../services/config/orgCapabilities';
 import { formatCurrency } from '../../../utils/calculations';
@@ -127,12 +127,16 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
     const localLicense = variant === 'bage';
     const localRule = resolveCompensatoryLeaveRule(courtConfig, state.licencaModalidade, competence);
     const licenseDivisor = courtConfig.payrollRules?.monthDayDivisor;
+    const historicalRule = variant === 'historica' ? historicalLeaveRule(courtConfig, competence) : undefined;
     let validityWarning = '';
     if (competence && mode === 'licenca' && !localLicense) {
         if (scCaps.historicalLicenseStart && competence < scCaps.historicalLicenseStart) {
             validityWarning = scCaps.historicalStartWarning || 'A licença compensatória histórica ainda não estava vigente nesta competência.';
         } else if (scCaps.historicalLicenseEnd && competence >= scCaps.historicalLicenseEnd) {
             validityWarning = scCaps.historicalEndWarning || 'Esta competência é posterior ao período do regime histórico de licença compensatória.';
+        } else if (historicalRule?.eligibleFunctions && !state.commissionProfile && !historicalRule.eligibleFunctions.includes(state.funcao.toLowerCase())) {
+            const levels = historicalRule.eligibleFunctions.map(code => code.toUpperCase().replace(/^CJ/, 'CJ-'));
+            validityWarning = `A norma prevê esta licença só para ${levels.slice(0, -1).join(', ')} e ${levels.at(-1)}. A simulação continua, mas confirme o direito com o órgão.`;
         }
     }
     if (competence && mode === 'gaacta' && !rule && !choicePending) {
@@ -230,13 +234,14 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
                 <p>Em <strong>Personalizar cálculo</strong>, você pode conferir as parcelas da base da simulação, como {labels.base.toLowerCase()}{labels.hasGratification && ', ' + labels.gratification}, cargo em comissão e adicional de qualificação.{isGaacta && ' A GAACTA também permite informar uma base manual.'}</p>
                 {!isGaacta && <p><strong>Licença Compensatória.</strong> A indenização é proporcional aos dias informados. A simulação usa <strong>base selecionada ÷ divisor mensal{licenseDivisor ? ` (${licenseDivisor})` : ''} × dias a indenizar</strong>. A base é composta pelas parcelas marcadas em <strong>Personalizar cálculo</strong>, com abono de permanência estimado se essa opção estiver marcada.</p>}
                 {scCaps.normativeProfile === 'stm' ? <>
-                    {localLicense && <p>A licença por lotação e residência em Bagé (Resolução STM nº 366/2025, arts. 6º a 8º e 12) tem efeitos financeiros desde janeiro de 2025. Férias, recesso e feriados contam; licenças e demais afastamentos remunerados não contam. Conversão sujeita a homologação e disponibilidade orçamentária. A base exclui férias e 13º.</p>}
+                    {localLicense && <p>A licença por lotação e residência em Bagé (Resolução STM nº 366/2025, arts. 6º a 8º e 12) tem efeitos financeiros desde janeiro de 2025. Férias, recesso, feriados e afastamentos com a remuneração mantida contam. Conversão sujeita a homologação e disponibilidade orçamentária. A base exclui férias e 13º.</p>}
                     {!localLicense && <p>A Resolução STM nº 376, de 6 de agosto de 2025, previu a licença por cumulação de acervo, com efeitos a partir de 1º de julho de 2025.</p>}
                     {!localLicense && <p>A Resolução STM nº 397, de 19 de junho de 2026, revogou a Resolução STM nº 376/2025 e instituiu a GAACTA, com efeitos financeiros a partir de 1º de junho de 2026.</p>}
                 </> : scCaps.normativeProfile === 'cjf' ? <>
                     <p>A <a className="underline" href="https://www.cjf.jus.br/publico/biblioteca/Res_986-2026.pdf" target="_blank" rel="noopener noreferrer">Resolução CJF nº 986/2026</a> instituiu a GAACTA nas estruturas do Conselho da Justiça Federal, com efeitos financeiros desde 1º de junho de 2026 (art. 7º).</p>
                     <p>A <a className="underline" href="https://www.cjf.jus.br/publico/biblioteca/Res_987-2026.pdf" target="_blank" rel="noopener noreferrer">Resolução CJF nº 987/2026</a> instituiu a GAACTA na Justiça Federal de 1º e 2º graus (TRFs e seções judiciárias). Os efeitos financeiros começam em 1º de junho de 2026 para CJ-2 a CJ-4 e em 1º de janeiro de 2027 para CJ-1, com antecipação possível se houver orçamento (art. 7º).</p>
                     <p><strong>CJ-1 nos TRFs, de junho a dezembro de 2026:</strong> a simulação aceita a GAACTA, mas o pagamento depende dessa antecipação. Confirme com o órgão.</p>
+                    {isGaacta && <p>As Resoluções CJF nº <a className="underline" href="https://www.stj.jus.br/internet_docs/biblioteca/clippinglegislacao/Res_1.001_2026_CJF.pdf" target="_blank" rel="noopener noreferrer">1.001/2026</a> (Conselho) e nº <a className="underline" href="https://www.stj.jus.br/internet_docs/biblioteca/clippinglegislacao/Res_1.006_2026_CJF.pdf" target="_blank" rel="noopener noreferrer">1.006/2026</a> (1º e 2º graus) mantêm a GAACTA nos afastamentos contados como efetivo exercício, menos na licença para capacitação, e a incluem na base do 13º.</p>}
                     <p>O art. 6º da Resolução nº 986/2026 revogou a <a className="underline" href="https://www.cjf.jus.br/publico/biblioteca/Res_965-2025.pdf" target="_blank" rel="noopener noreferrer">Resolução CJF nº 965/2025</a>, que disciplinava as funções relevantes singulares e fundamentava a licença compensatória para ocupantes de CJ-2 a CJ-4 no Conselho. O art. 6º da Resolução nº 987/2026 revogou a Resolução CJF nº 971/2025, que tratava da Justiça Federal de 1º e 2º graus.</p>
                 </> : <p>{rule?.reference || 'A vigência da GAACTA segue a regra cadastrada para o órgão e a competência selecionados.'}</p>}
                 {isGaacta && scCaps.gaactaNotes.map(note => <p key={note}>{note}</p>)}
@@ -305,7 +310,8 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
                             className={`${styles.input} min-w-0 text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none`}
                             onChange={event => setLicenseDays(nonNegative(event.target.value))} />
                         <button type="button" aria-label="Aumentar dias a indenizar"
-                            className={`${button} w-11 shrink-0 px-0`} onClick={() => setLicenseDays(licenseDays + 1)}>
+                            disabled={historicalRule?.maxDays !== undefined && licenseDays >= historicalRule.maxDays}
+                            className={`${button} w-11 shrink-0 px-0 disabled:opacity-40`} onClick={() => setLicenseDays(licenseDays + 1)}>
                             <Plus size={16} aria-hidden="true" />
                         </button>
                     </div>
