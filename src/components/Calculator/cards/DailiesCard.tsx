@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import { CalculatorState, CourtConfig } from '../../../types';
 import { buildDailiesAccount } from '../dailiesAccount';
 import { DailiesCalculationNotes } from '../DailiesCalculationNotes';
+import { PresetGrossSummary } from '../PresetGrossSummary';
 import { getDailiesPresentation } from '../dailiesPresentation';
 import { useDailiesPreview } from '../hooks/useDailiesPreview';
-import { CheckField, DailiesSection, formatPercent, hintClass, NumberField } from './DailiesControls';
+import { CheckField, DailiesDisclosure, DailiesSection, formatPercent, hintClass, NumberField } from './DailiesControls';
 import { DailiesSpecialSection, getTripReductions } from './DailiesSpecialSection';
 import { DailiesTransportSection } from './DailiesTransportSection';
 import { DailiesTripSection } from './DailiesTripSection';
@@ -25,7 +26,6 @@ const benefits = [
     { key: 'alimentacao', field: 'diariasExtAlimentacao', label: 'Alimentação' },
     { key: 'transporte', field: 'diariasExtTransporte', label: 'Transporte' },
 ] as const;
-const summaryClass = 'flex min-h-11 cursor-pointer flex-wrap items-center gap-x-2 text-body-xs focus-visible:outline focus-visible:outline-2';
 
 /** Uma tela só, na ordem da viagem. Cada escolha aparece em um único lugar e vale na hora. */
 export const DailiesCard: React.FC<DailiesCardProps> = ({ state: result, inputState, update, styles, courtConfig, calculationReady = false, calculationPending = false }) => {
@@ -79,47 +79,37 @@ export const DailiesCard: React.FC<DailiesCardProps> = ({ state: result, inputSt
         </DailiesSection>}
         {showSpecial && <DailiesSpecialSection title={title('Situações especiais')} state={state} info={info} config={courtConfig} update={update} styles={styles} />}
 
-        <section aria-label="Como chegamos ao valor" className="space-y-2">
-            <h4 className="text-body-lg font-bold">Como chegamos ao valor</h4>
-            {account ? <dl aria-label="Conta das diárias" className="divide-y divide-neutral-200 dark:divide-neutral-700">
-                {account.rows.map(row => <div key={row.id} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2.5 text-body-xs">
-                    <dt className="min-w-0">{row.label}</dt>
-                    <dd className={`font-mono font-semibold ${row.discount ? 'text-error-600 dark:text-error-400' : ''}`}>{row.value}</dd>
-                </div>)}
-            </dl> : <p role="status" className={failure.error ? 'text-body-xs text-error-600 dark:text-error-400' : hintClass}>
-                {!filled ? 'Preencha a viagem para ver a conta.' : failure.error ?? 'Calculando…'}
+        <DailiesDisclosure title={title('Desconto dos auxílios')} summary={discounted || 'nenhum'}>
+            {mandatory ? <p className={hintClass}>A norma manda descontar os auxílios nos dias úteis com diária.</p> : <>
+                <CheckField styles={styles} label="Descontar auxílio-alimentação" checked={state.diariasDescontarAlimentacao} onChange={checked => update('diariasDescontarAlimentacao', checked)} />
+                <CheckField styles={styles} label="Descontar auxílio-transporte" checked={state.diariasDescontarTransporte} onChange={checked => update('diariasDescontarTransporte', checked)} />
+            </>}
+            {!datesMode && foodEnabled && transportEnabled && <CheckField styles={styles} label="Informar dias diferentes para cada auxílio" checked={splitDays || daysDiffer} onChange={checked => {
+                setSplitDays(checked);
+                if (checked || !daysDiffer) return;
+                update('diariasDiasDescontoTransporte', state.diariasDiasDescontoAlimentacao);
+                if (trip) update('diariasExterior', { ...trip, diasDescTransporte: trip.diasDescAlimentacao });
+            }} />}
+            {discountNotice && discounted && <>
+                <CheckField styles={styles} label="Descontar também nos dias no exterior" checked={abroadDiscount} onChange={checked => {
+                    setAskAbroadDiscount(checked);
+                    if (!checked && trip) update('diariasExterior', { ...trip, diasDescAlimentacao: undefined, diasDescTransporte: undefined });
+                }} />
+                <p className={hintClass}>{discountNotice}</p>
+            </>}
+        </DailiesDisclosure>
+        <div className="space-y-2">
+            {!account && <p role="status" className={failure.error ? 'text-body-xs text-error-600 dark:text-error-400' : hintClass}>
+                {!filled ? 'Preencha a viagem para calcular.' : failure.error ?? 'Atualizando cálculo…'}
             </p>}
-            <details>
-                <summary className={summaryClass}><span>Auxílios descontados: {discounted || 'nenhum'}.</span> <span className="font-semibold text-brand-blue underline underline-offset-2 dark:text-brand-sky">Alterar</span></summary>
-                <div className="space-y-2 pb-3">
-                    {mandatory ? <p className={hintClass}>A norma manda descontar os auxílios nos dias úteis com diária.</p> : <>
-                        <CheckField styles={styles} label="Descontar auxílio-alimentação" checked={state.diariasDescontarAlimentacao} onChange={checked => update('diariasDescontarAlimentacao', checked)} />
-                        <CheckField styles={styles} label="Descontar auxílio-transporte" checked={state.diariasDescontarTransporte} onChange={checked => update('diariasDescontarTransporte', checked)} />
-                    </>}
-                    {!datesMode && foodEnabled && transportEnabled && <CheckField styles={styles} label="Informar dias diferentes para cada auxílio" checked={splitDays || daysDiffer} onChange={checked => {
-                        setSplitDays(checked);
-                        if (checked || !daysDiffer) return;
-                        update('diariasDiasDescontoTransporte', state.diariasDiasDescontoAlimentacao);
-                        if (trip) update('diariasExterior', { ...trip, diasDescTransporte: trip.diasDescAlimentacao });
-                    }} />}
-                    {discountNotice && discounted && <>
-                        <CheckField styles={styles} label="Descontar também nos dias no exterior" checked={abroadDiscount} onChange={checked => {
-                            setAskAbroadDiscount(checked);
-                            if (!checked && trip) update('diariasExterior', { ...trip, diasDescAlimentacao: undefined, diasDescTransporte: undefined });
-                        }} />
-                        <p className={hintClass}>{discountNotice}</p>
-                    </>}
-                </div>
-            </details>
-            {courtConfig && <details>
-                <summary className={summaryClass}><span className="font-semibold text-brand-blue underline underline-offset-2 dark:text-brand-sky">Regras e fonte</span></summary>
-                {abroad && dailies?.abroad?.notices?.map(notice => <p key={notice} className={`pt-2 ${hintClass}`}>{notice}</p>)}
-                {ready ? <DailiesCalculationNotes state={result} config={courtConfig} /> : <p className={`pt-2 ${hintClass}`}>Os detalhes aparecem depois do cálculo.</p>}
-            </details>}
-        </section>
-        <div className="sticky bottom-0 z-10 flex flex-wrap items-baseline justify-between gap-2 rounded-xl border border-brand-blue/20 bg-neutral-50 px-4 py-3 dark:border-neutral-700 dark:bg-neutral-800" aria-live="polite">
-            <span className="text-body-lg font-bold">Você recebe</span>
-            <span className="font-mono text-body-lg font-bold">{account?.total ?? '—'}</span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-body-xs text-neutral-600 dark:text-neutral-400">Total das diárias</span>
+                <output aria-label="Total das diárias" className="font-mono text-body font-semibold text-neutral-900 dark:text-neutral-100">{account?.total ?? '—'}</output>
+            </div>
         </div>
+        {account && <PresetGrossSummary compact lines={account.rows.map(row => ({ label: row.label, value: 0, displayValue: row.value, isDiscount: Boolean(row.discount) }))}>
+            {abroad && dailies?.abroad?.notices?.map(notice => <p key={notice} className={`pt-2 ${hintClass}`}>{notice}</p>)}
+            {courtConfig && <DailiesCalculationNotes state={result} config={courtConfig} />}
+        </PresetGrossSummary>}
     </div>;
 };

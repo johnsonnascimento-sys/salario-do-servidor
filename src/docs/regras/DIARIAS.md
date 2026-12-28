@@ -17,7 +17,7 @@ Quando a mudança afetar os dias elegíveis de diligência externa, consulte [In
 
 ## Tela do card
 
-1. O card tem uma tela só, na ordem da viagem: Viagem, adicional do órgão, O que foi fornecido a você, Situações especiais e Como chegamos ao valor. Não há "Personalizar cálculo": cada escolha aparece em um único lugar e vale na hora.
+1. O card tem uma tela só, na ordem da viagem: Viagem, adicional do órgão, O que foi fornecido a você, Situações especiais e Desconto dos auxílios. O total fica no fim, e a conta e as normas ficam em "Ver detalhamento do cálculo". Títulos, opções e total seguem os componentes e estilos dos demais cards. Não há "Personalizar cálculo": cada escolha aparece em um único lugar e vale na hora.
 2. Lançamento novo começa pelas datas. "Não sei as datas" abre a quantidade de diárias com os dias úteis ao lado. Lançamento salvo por quantidade continua por quantidade.
 3. Um campo de dias úteis serve para os dois auxílios. Ele se divide quando a pessoa pede ou quando os valores salvos são diferentes. Com diária e sem dias úteis, o card avisa que nenhum auxílio é descontado.
 4. "O que foi fornecido a você" mostra só o que reduz a diária no órgão (`external_gloss`, e `abroad.external_gloss` no exterior), com o percentual.

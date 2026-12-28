@@ -66,9 +66,9 @@ test('tela única: tudo no lugar, sem editor, e cada escolha vale na hora', () =
     for (const label of ['Quantidade de diárias', 'Nenhum', 'Só ida ou só volta', 'Ida e volta', 'Hospedagem (reduz 20%)', 'Alimentação (reduz 10%)', 'Equipe de trabalho'])
         assert.ok(shownLabels(tree).includes(label), label);
     assert.doesNotMatch(textOf(tree.root), /Personalizar cálculo|Aplicar ajustes/);
-    assert.match(textOf(tree.root), /1\. Viagem.*2\. Adicional de teste.*3\. O que foi fornecido a você.*4\. Situações especiais.*Como chegamos ao valor/);
+    assert.match(textOf(tree.root), /1\. Viagem.*2\. Adicional de teste.*3\. O que foi fornecido a você.*4\. Situações especiais.*5\. Desconto dos auxílios.*Total das diárias.*Ver detalhamento do cálculo/);
     assert.match(textOf(tree.root), /2 diárias × R\$\s*100,00R\$\s*200,00Adicional de testeR\$\s*80,00/);
-    assert.match(textOf(tree.root), /Você recebeR\$\s*280,00$/);
+    assert.match(textOf(tree.root), /Total das diáriasR\$\s*280,00Ver detalhamento/);
     choose(tree, 'Hospedagem (reduz 20%)');
     assert.deepEqual(patches, [['diariasExtHospedagem', true]]);
     act(() => tree.unmount());
@@ -108,7 +108,7 @@ test('por quantidade, os dias úteis ficam ao lado e a falta deles é avisada', 
 
 test('lançamento novo começa pelas datas; dá para trocar para quantidade e voltar', () => {
     const { tree, state } = live(input({ diariasQtd: 0 }));
-    assert.match(textOf(tree.root), /Preencha a viagem para ver a conta/);
+    assert.match(textOf(tree.root), /Preencha a viagem para calcular/);
     act(() => field(tree, 'Saída').props.onChange({ target: { value: '2026-11-13' } }));
     act(() => field(tree, 'Volta').props.onChange({ target: { value: '2026-11-16' } }));
     assert.equal(state().diariasModoDesconto, 'periodo');
@@ -148,7 +148,7 @@ test('recálculo esconde o valor anterior; cálculo recusado mostra o motivo', a
     const { tree, props } = setup();
     act(() => tree.update(<DailiesCard {...props} calculationReady={false} calculationPending />));
     assert.doesNotMatch(textOf(tree.root), /280,00/);
-    assert.match(textOf(tree.root), /Calculando….*Você recebe—$/);
+    assert.match(textOf(tree.root), /Atualizando cálculo….*Total das diárias—$/);
     const refused = { ...config, dailies: { ...config.dailies!, rates: {} } };
     const raw = input({ diariasAssessoramentoMagistrado: true });
     act(() => tree.update(<DailiesCard {...props} inputState={raw} courtConfig={refused} calculationReady={false} />));
@@ -164,8 +164,8 @@ test('painel mostra a conta uma vez só e leva as normas à Ajuda', () => {
         state: raw, inputState: raw, update() {}, styles, courtConfig: config, lines: linesFor(raw), calculationReady: true, functionKeys: [], updateOvertimeEntry() {}, updateSubstitutionEntry() {} };
     let tree!: ReturnType<typeof create>;
     act(() => { tree = create(<PresetInstanceCard {...props} />); });
-    assert.doesNotMatch(textOf(tree.root), /Resumo calculado|Ver detalhamento do cálculo|Norma local de teste/);
-    assert.equal(textOf(tree.root).match(/Como chegamos ao valor/g)?.length, 1);
+    assert.doesNotMatch(textOf(tree.root), /Resumo calculado|Norma local de teste/);
+    assert.equal(textOf(tree.root).match(/Ver detalhamento do cálculo/g)?.length, 1);
     act(() => tree.root.findByProps({ 'aria-label': 'Informações sobre Diárias de Viagem' }).props.onClick());
     assert.match(textOf(tree.root), /Norma local de teste.*Norma geral de teste.*Observação de teste/);
     act(() => tree.update(<PresetInstanceCard {...props} calculationReady={false} calculationPending />));

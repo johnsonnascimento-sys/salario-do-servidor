@@ -192,7 +192,7 @@ test('card: viagem internacional pede dias e cotação e mostra dólar e avisos'
     assert.ok(!labels(root).includes('Diárias no Brasil'), 'só aparece quando a pessoa dormiu no Brasil');
     assert.match(shown, /Informe a cotação/);
     assert.match(shown, /2 dias no exterior × US\$\s*527,67US\$\s*1\.055,34/);
-    assert.match(shown, /Você recebeUS\$\s*1\.055,34$/);
+    assert.match(shown, /Total das diáriasUS\$\s*1\.055,34/);
     assert.match(shown, /não diz se, na viagem ao exterior/);
     const id = root.findAllByType('label').find(node => textOf(node) === 'Cotação do dólar (R$)')!.props.htmlFor;
     act(() => root.findByProps({ id }).props.onChange({ target: { value: '5.43' } }));

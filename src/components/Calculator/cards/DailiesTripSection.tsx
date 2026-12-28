@@ -19,7 +19,7 @@ interface Props {
 
 const optional = (value: string) => { const number = Number(value); return Number.isFinite(number) && number > 0 ? number : undefined; };
 const missingDays = 'Sem os dias úteis, nenhum auxílio é descontado. Se foi tudo em fim de semana ou feriado, deixe 0.';
-const warningClass = 'text-body-xs font-semibold text-warning-700 dark:text-warning-300';
+const warningClass = 'text-body-xs text-warning-700 dark:text-warning-300';
 
 export const DailiesTripSection: React.FC<Props> = ({ title, state, info, config, update, styles, foodEnabled, transportEnabled, splitDays, abroadDiscount }) => {
     const id = React.useId();
@@ -115,7 +115,7 @@ export const DailiesTripSection: React.FC<Props> = ({ title, state, info, config
             {holidaysOpen && period && <div className="space-y-2">
                 <p className={hintClass}>Marque os feriados e pontos facultativos. A diária continua sendo paga e o auxílio desse dia não é descontado.</p>
                 <div className="flex flex-wrap gap-2">{info.weekdays.map(day => <button key={day.isoDate} type="button" aria-pressed={holidays.includes(day.isoDate)} onClick={() => toggleHoliday(day.isoDate)}
-                    className={`min-h-11 rounded-lg border border-neutral-300 px-3 text-body-xs font-semibold focus-visible:outline focus-visible:outline-2 dark:border-neutral-600 ${holidays.includes(day.isoDate) ? 'bg-brand-ink text-white dark:bg-neutral-200 dark:text-neutral-900' : ''}`}>{day.weekdayLabel}, {formatTravelDate(day.isoDate)}{day.isoDate === period.returnDate ? ' (volta)' : ''}</button>)}</div>
+                    className={`min-h-11 rounded-lg border border-neutral-300 px-3 text-body-xs font-semibold focus-visible:outline focus-visible:outline-2 dark:border-neutral-600 ${holidays.includes(day.isoDate) ? 'border-secondary-600 bg-secondary-50 dark:bg-secondary-950' : ''}`}>{day.weekdayLabel}, {formatTravelDate(day.isoDate)}{day.isoDate === period.returnDate ? ' (volta)' : ''}</button>)}</div>
             </div>}
         </> : <>
             <div className="grid gap-4 sm:grid-cols-2">
