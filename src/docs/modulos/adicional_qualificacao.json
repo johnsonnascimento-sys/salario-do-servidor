@@ -19,7 +19,8 @@
     "files": [
       "src/services/config/mapEffectiveConfig.ts",
       "src/services/config/orgCapabilityDefaults.ts",
-      "supabase/migrations/20261230120000_pju_mpu_fixed_rules.sql"
+      "supabase/migrations/20261230120000_pju_mpu_fixed_rules.sql",
+      "supabase/migrations/20261230150000_aq_graduation_technicians.sql"
     ]
   },
   "state": [

@@ -10,4 +10,9 @@ Regras funcionais canônicas do módulo. Leia também [PROJECT_RULES.md](../../.
 4. `calculateTrainingAq` é a única fonte dessa conta para a folha mensal e para as bases que incluem o AQ.
 5. Desde 2026, o AQ do Judiciário é um múltiplo do valor de referência, sem esta regra. As opções e os múltiplos vêm de `power_config.aq_rules.vr_multiples` (Lei nº 15.292/2025). Sem o cadastro, o card avisa e não oferece opções.
 
+**Graduação (5%):** só para Técnico. O cadastro limita a opção com `careers: ["tecnico"]`; opção sem essa lista vale para todos os cargos. O motor zera a parcela quando o cargo não pode receber, inclusive em simulação salva que seja recalculada.
+
+- **Judiciário, até 12/2025:** [Lei nº 13.317/2016](https://www2.camara.leg.br/legin/fed/lei/2016/lei-13317-20-julho-2016-783390-publicacaooriginal-150815-pl.html), que incluiu o inciso VI no art. 15 da Lei nº 11.416/2006. Desde 22/12/2023, a parcela é paga como VPNI de mesmo percentual, absorvida pelo AQ de pós-graduação ([Lei nº 14.687/2023](https://www2.camara.leg.br/legin/fed/lei/2023/lei-14687-20-setembro-2023-794727-promulgacaodevetos-170575-pl.html)). O simulador mostra o valor como AQ.
+- **MPU:** art. 6º da Portaria PGR/MPU nº 52/2024.
+
 **Opções em percentual:** no Judiciário, vêm de `power_config.aq_rules.percent_options`. No MPU, de `org_capabilities.aq`. Sem elas, a tela avisa que as opções não estão cadastradas. Sem a base do VR, o motor avisa que o adicional está pendente.

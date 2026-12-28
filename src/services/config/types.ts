@@ -291,7 +291,7 @@ export interface AQRulesConfig {
     /** Opções de AQ em percentual do vencimento básico. */
     percent_options?: {
         source?: string;
-        titles: Array<{ value: number; label: string }>;
+        titles: Array<{ value: number; label: string; careers?: string[] }>;
         training: Array<{ value: number; label: string }>;
     };
     /** Opções de AQ em múltiplos do valor de referência (VR). */

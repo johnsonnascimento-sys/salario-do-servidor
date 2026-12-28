@@ -61,7 +61,7 @@
         "normativeProfile": "mpu",
         "titleOptions": [
           { "value": 0, "label": "Nenhum" },
-          { "value": 0.05, "label": "Graduação (5%)" },
+          { "value": 0.05, "label": "Graduação (5%)", "careers": ["tecnico"] },
           { "value": 0.075, "label": "Especialização (7,5%)" },
           { "value": 0.1, "label": "Mestrado (10%)" },
           { "value": 0.125, "label": "Doutorado (12,5%)" }

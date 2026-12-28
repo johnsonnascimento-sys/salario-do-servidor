@@ -26,7 +26,7 @@ export const SimplePresetFields: React.FC<SimplePresetFieldsProps> = ({
     const fieldId = React.useId();
     if (presetId === 'aq') {
         const aqCap = resolveOrgCapabilities(courtConfig).aq;
-        const allowedTitle = (value: number) => isAqTitleAllowedForCareer(aqCap.normativeProfile, state.cargo, value);
+        const allowedTitle = (value: number) => isAqTitleAllowedForCareer(aqCap.titleOptions, state.cargo, value);
         if (isNovoAQ ? !aqCap.vrTitleOptions.length || !aqCap.vrTrainingOptions.length : !aqCap.titleOptions.length || !aqCap.trainingOptions.length) {
             return <p role="alert" className="text-body text-neutral-600 dark:text-neutral-300">As opções do adicional de qualificação não estão cadastradas para este órgão. O adicional não pode ser alterado aqui.</p>;
         }

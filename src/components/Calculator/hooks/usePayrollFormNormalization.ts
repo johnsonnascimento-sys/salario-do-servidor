@@ -19,7 +19,7 @@ interface UsePayrollFormNormalizationParams {
     irMetadata?: Record<string, IrTableMetadata>;
     salaryTable: Record<string, Record<string, number>>;
     preserveRestoredGlobals?: boolean;
-    aqNormativeProfile?: ResolvedOrgCapabilities['aq']['normativeProfile'];
+    aqTitleOptions?: ResolvedOrgCapabilities['aq']['titleOptions'];
     specificGratNormativeProfile?: ResolvedOrgCapabilities['specificGratification']['normativeProfile'];
 }
 
@@ -40,7 +40,7 @@ export const usePayrollFormNormalization = ({
     irMetadata,
     salaryTable,
     preserveRestoredGlobals = false,
-    aqNormativeProfile,
+    aqTitleOptions,
     specificGratNormativeProfile
 }: UsePayrollFormNormalizationParams): UsePayrollFormNormalizationResult => {
     const restoredReference = useRef(`${state.anoRef}:${state.mesRef}`);
@@ -52,7 +52,7 @@ export const usePayrollFormNormalization = ({
 
         update('cargo', nextCargo);
         update('padrao', fallbackPadrao);
-        if (!isAqTitleAllowedForCareer(aqNormativeProfile, nextCargo, state.aqTituloPerc)) {
+        if (!isAqTitleAllowedForCareer(aqTitleOptions, nextCargo, state.aqTituloPerc)) {
             update('aqTituloPerc', 0);
         }
         if (!isSpecificGratificationAllowedForCareer(specificGratNormativeProfile, nextCargo, state.gratEspecificaTipo)) {
@@ -61,10 +61,10 @@ export const usePayrollFormNormalization = ({
     };
 
     useEffect(() => {
-        if (!isAqTitleAllowedForCareer(aqNormativeProfile, state.cargo, state.aqTituloPerc)) {
+        if (!isAqTitleAllowedForCareer(aqTitleOptions, state.cargo, state.aqTituloPerc)) {
             update('aqTituloPerc', 0);
         }
-    }, [aqNormativeProfile, state.cargo, state.aqTituloPerc, update]);
+    }, [aqTitleOptions, state.cargo, state.aqTituloPerc, update]);
 
     useEffect(() => {
         if (!isSpecificGratificationAllowedForCareer(specificGratNormativeProfile, state.cargo, state.gratEspecificaTipo)) {

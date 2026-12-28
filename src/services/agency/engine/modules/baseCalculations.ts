@@ -306,8 +306,8 @@ export async function calculateBaseComponents(params: IAgencyCalculationParams) 
         aqTituloVal = valorVR * params.aqTituloVR;
         aqTreinoVal = valorVR * params.aqTreinoVR;
     } else {
-        const aqProfile = resolveOrgCapabilities(config).aq.normativeProfile;
-        if (isAqTitleAllowedForCareer(aqProfile, params.cargo, params.aqTituloPerc)) {
+        const { titleOptions } = resolveOrgCapabilities(config).aq;
+        if (isAqTitleAllowedForCareer(titleOptions, params.cargo, params.aqTituloPerc)) {
             aqTituloVal = baseVencimento * normalizeAQPercent(params.aqTituloPerc);
         }
         aqTreinoVal = calculateTrainingAq(baseVencimento, params.aqTreinoPerc, config);

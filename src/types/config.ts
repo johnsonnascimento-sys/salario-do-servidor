@@ -296,7 +296,7 @@ export interface CourtConfig {
     trainingSetRate?: number;
     /** Opções de AQ em percentual do vencimento básico. */
     percentOptions?: {
-      titles: Array<{ value: number; label: string }>;
+      titles: Array<{ value: number; label: string; careers?: string[] }>;
       training: Array<{ value: number; label: string }>;
     };
     /** Opções de AQ em múltiplos do valor de referência (VR). */

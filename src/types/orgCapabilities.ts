@@ -23,6 +23,8 @@ export type CareerNormativeProfileId = 'pju' | 'mpu' | 'generic';
 export interface AqSelectOption {
   value: number;
   label: string;
+  /** Cargos que podem receber. Sem a lista, vale para todos. */
+  careers?: string[];
 }
 
 export interface AqCapabilitiesConfig {

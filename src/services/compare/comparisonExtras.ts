@@ -41,7 +41,7 @@ const wholeUpTo = (value: number | undefined, max: number) => Math.min(max, Math
 export function resolveQualificationOptions(config: CourtConfig, periodo: number, cargo: string, padrao: string): QualificationOptions {
   const { salario, valorVR } = getPeriodData(periodo, config);
   const base = Number(salario[cargo]?.[padrao] ?? 0);
-  const { normativeProfile, titleOptions, trainingOptions, vrTitleOptions, vrTrainingOptions } = resolveOrgCapabilities(config).aq;
+  const { titleOptions, trainingOptions, vrTitleOptions, vrTrainingOptions } = resolveOrgCapabilities(config).aq;
   const usesVr = isVrAqPeriod(periodo, config);
   const describe = (amount: (value: number) => number) => ({ value, label }: { value: number; label: string }) =>
     ({ value, label: value === 0 ? 'Não recebe' : qualificationLabel(label), amount: roundCents(amount(value)) });
@@ -49,7 +49,7 @@ export function resolveQualificationOptions(config: CourtConfig, periodo: number
   return usesVr
     ? { titles: vrTitleOptions.map(describe((value) => valorVR * value)), training: vrTrainingOptions.map(describe((value) => valorVR * value)) }
     : {
-        titles: titleOptions.filter(({ value }) => isAqTitleAllowedForCareer(normativeProfile, cargo, value)).map(describe((value) => base * value)),
+        titles: titleOptions.filter(({ value }) => isAqTitleAllowedForCareer(titleOptions, cargo, value)).map(describe((value) => base * value)),
         training: trainingOptions.map(describe((value) => calculateTrainingAq(base, value, config))),
       };
 }

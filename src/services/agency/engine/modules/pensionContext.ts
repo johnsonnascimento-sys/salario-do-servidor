@@ -48,10 +48,10 @@ export const calculateMonthlyPensionContext = async (
     const secondary = resolveSecondaryGratificationForParams(params, vencimento, config);
     const gaj = secondary.amount;
     const useVrAq = isVrAqPeriod(params.periodo, config);
-    const aqProfile = resolveOrgCapabilities(config).aq.normativeProfile;
+    const { titleOptions } = resolveOrgCapabilities(config).aq;
     const aqTitulo = useVrAq
         ? valorVR * params.aqTituloVR
-        : (isAqTitleAllowedForCareer(aqProfile, params.cargo, params.aqTituloPerc)
+        : (isAqTitleAllowedForCareer(titleOptions, params.cargo, params.aqTituloPerc)
             ? vencimento * normalizeAQPercent(params.aqTituloPerc)
             : 0);
     const aqTreino = useVrAq ? valorVR * params.aqTreinoVR : calculateTrainingAq(vencimento, params.aqTreinoPerc, config);
