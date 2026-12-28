@@ -160,7 +160,7 @@ Situação em **Dados básicos** (`military.functionalStatus`, regra `inactive`,
 
 - **Proventos:** pela tabela do posto, com quinquênios, sexta-parte, insalubridade e décimos incorporados, ou pelo valor bruto do holerite. A pensão é sempre a quota informada.
 - **Insalubridade:** 1/60 por mês com o adicional (LC nº 432/1985, art. 6º). Sem os meses, entra inteira, com aviso. No 13º, é parcela permanente.
-- **Previdência:** 11% só sobre o que passa do teto do RGPS (`global_config.rgps_tables`), no mês e no 13º (LC nº 1.013/2007, arts. 8º e 9º). Sem teto cadastrado para o ano, o cálculo é recusado. Falta holerite para conferir, e a folha avisa.
+- **Previdência:** 11% só sobre o que passa do teto do RGPS (`global_config.rgps_tables`), no mês e no 13º (LC nº 1.013/2007, arts. 8º e 9º). Em mês posterior à última versão do teto, vale a última publicada, e o resultado diz isso. Sem teto para um mês anterior ou em lacuna, o cálculo é recusado. Falta holerite para conferir, e a folha avisa.
 - **CBPM:** 2% dos proventos e 1% da pensão (Lei nº 452/1974, arts. 31, § 1º, e 32, IV).
 - **IRRF:** parcela mensal a partir de 65 anos (`global_config.retirement_tax_exemption`) ou isenção total por doença grave, no mês e no 13º, só sobre proventos e pensão (Lei nº 7.713/1988, art. 6º, XIV, XV e XXI). Na reserva, a doença grave sai com aviso, porque o inciso XIV fala em reforma.
 - **13º:** supõe a mesma situação o ano inteiro (LC nº 644/1989, art. 7º).
@@ -225,7 +225,7 @@ O resultado, o PDF e o Excel informam a vigência da regra de previdência milit
 
 ## Vigência e limites
 
-Cada regra é resolvida pela competência; sem vigência que cubra o mês, o cálculo é recusado, com exceção da projeção da BR (3D). As vigências começam em 07/2025 e o IRRF depende da tabela global cadastrada para o mês.
+Cada regra é resolvida pela competência; sem vigência que cubra o mês, o cálculo é recusado, com exceção da projeção da BR (3D) e do teto do INSS da inatividade em mês futuro. As vigências começam em 07/2025 e o IRRF depende da tabela global cadastrada para o mês.
 
 Rubricas avulsas militares (`military.manualRubrics`) permitem lançar múltiplos créditos (com incidências configuráveis em IRRF, Previdência militar e CBPM, sem alterar quinquênio, sexta-parte, pro labore, 13º, férias nem a soma do abate-teto) e múltiplos descontos (sem dedução tributária). O campo legado `otherDiscounts` continua suportado para compatibilidade com holerites já salvos. Rubricas manuais federais (`rubricasExtras`) e campos federais de 13º/férias seguem recusados pelo motor militar.
 

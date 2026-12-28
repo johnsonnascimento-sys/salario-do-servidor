@@ -3,6 +3,7 @@ import type { PensionCalculationMemory } from '../../../../types/pension';
 import type { CommissionPayMemory, RgpsCalculationMemory } from '../../../../types/commissionProfile';
 import { isNoFunction } from './configRules';
 import { calculateIrrfProgressive, calculateIrrfReduction } from '../../../../core/calculations/taxUtils';
+import { resolveRgpsVersion } from './stateRuleVersions';
 
 export type { CommissionPayMemory } from '../../../../types/commissionProfile';
 
@@ -122,7 +123,9 @@ export function resolveCommissionPay(
 export function calculateCommissionInss(
     params: IAgencyCalculationParams, base: number, tipo: 'mensal' | '13' = 'mensal',
 ): CommissionInssMemory {
-    const version = versionForCompetence(params.agencyConfig?.rgps?.versions, params.competencia, 'tabela de INSS');
+    // Mês futuro sem tabela publicada usa a última; o resultado informa a vigência.
+    const version = resolveRgpsVersion(params.agencyConfig, params.competencia ?? '')?.version;
+    if (!version) fail('tabela de INSS sem regra e fonte inequívocas para a competência.');
     const teto = nonnegative(version.teto, 'teto do INSS');
     if (teto <= 0 || !version.faixas?.length) fail('tabela de INSS inválida.');
     let previous = 0;

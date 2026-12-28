@@ -32,6 +32,10 @@ export function resolveMonthOrLatest<T extends StateRuleVersion>(
     return version && { version, estimatedFrom: Number(last.slice(0, 4)) };
 }
 
+/** Tabela do INSS da competência ou, em mês futuro sem ela, a última, com o ano em `estimatedFrom`. */
+export const resolveRgpsVersion = (config: CourtConfig | undefined, competence: string) => resolveMonthOrLatest(config?.rgps?.versions.map(version => (
+    { ...version, valid_from: version.validFrom, valid_to: version.validTo ?? null })), competence);
+
 /** Limite que vem só da configuração: sem ele, o cálculo é recusado em vez de supor um número. */
 export function requireLimit(value: number | undefined, label: string): number {
     if (typeof value !== 'number' || !Number.isFinite(value)) throw new Error(`${label}: limite não cadastrado na configuração.`);

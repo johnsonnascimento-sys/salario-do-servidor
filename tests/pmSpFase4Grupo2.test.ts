@@ -144,8 +144,9 @@ test('redutor em 2027: faixas pelo salário mínimo de R$ 1.743,00', async () =>
     // 1.743,00 + 1.045,80 + 697,20 + 348,60 + 10% de 3.028,00.
     assert.equal((await reduced(2027)).memory.inactive?.accumulation?.reduction?.after, 4137.40);
     assert.equal((await reduced(2026)).memory.inactive?.accumulation?.reduction?.after, 3917.80);
-    // Sem o teto do INSS de 2027, a folha de pensionista continua recusada.
-    await assert.rejects(reduced(2027, config), /teto do INSS de 2027 ainda não está cadastrado/);
+    // Sem o teto do INSS de 2027, vale o último publicado.
+    const estimated = await reduced(2027, config);
+    assert.equal(estimated.memory.inactive?.exemptLimit, (await reduced(2026, config)).memory.inactive?.exemptLimit);
 });
 
 test('redutor recusa o ano sem salário mínimo cadastrado', async () => {

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { mapStateToAgencyParams } from '../src/services/agency/adapters/stateToParams';
 import { AgencyCalculationEngine } from '../src/services/agency/engine/AgencyCalculationEngine';
+import { calculateCommissionInss } from '../src/services/agency/engine/modules/commissionCalculations';
 import { federalTablesUsed } from '../src/services/agency/engine/modules/payrollTables';
 import { mapEffectiveConfigToCourtConfig } from '../src/services/config/mapEffectiveConfig';
 import { INITIAL_STATE, type CalculatorState, type CourtConfig } from '../src/types';
@@ -47,6 +48,15 @@ test('sem vínculo efetivo vale a tabela do INSS; cedido informa o desconto da o
     assert.deepEqual(federalTablesUsed({ ...params, commissionProfile: { kind: 'exclusive_cj' } as any }),
         [{ ...pss, label: 'INSS' }, incomeTax]);
     assert.deepEqual(federalTablesUsed({ ...params, commissionProfile: { kind: 'external' } as any }), [incomeTax]);
+});
+
+test('comissionado sem vínculo em mês futuro usa o último INSS publicado; antes da primeira tabela recusa', () => {
+    const at = (competencia: string) => ({
+        ...mapStateToAgencyParams(state, 'jmu', config), competencia, commissionProfile: { kind: 'exclusive_cj' } as any,
+    });
+    assert.equal(calculateCommissionInss(at('2027-01'), 4000).amount, calculateCommissionInss(at('2026-12'), 4000).amount);
+    assert.deepEqual(federalTablesUsed(at('2027-01'))[0], { ...pss, label: 'INSS' });
+    assert.throws(() => calculateCommissionInss(at('2025-12'), 4000), /tabela de INSS/);
 });
 
 test('mês fora da vigência é dito por extenso', () => {
