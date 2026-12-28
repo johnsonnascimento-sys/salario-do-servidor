@@ -4,13 +4,9 @@ import {
     addDecimal, centsToCurrency, dec, decimalToNumber, mulDecimal, roundHalfUpToCents, type DecimalInput, type ExactDecimal,
 } from '../decimalPrecision';
 import { closeStateCivilCents, percentOfCents } from './stateCivilParcels';
-import { requireRule, resolveMonthOrLatest } from './stateRuleVersions';
+import { requireRule, resolveMonthOrLatest, resolveRgpsVersion } from './stateRuleVersions';
 
 export type RgpsTable = NonNullable<CourtConfig['rgps']>['versions'][number];
-
-/** Tabela do INSS da competência ou, em mês futuro sem ela, a última, com o ano em `estimatedFrom`. */
-export const resolveRgpsVersion = (config: CourtConfig, competence: string) => resolveMonthOrLatest(config.rgps?.versions.map(version => (
-    { ...version, valid_from: version.validFrom, valid_to: version.validTo ?? null })), competence);
 
 export const resolveRgpsTable = (config: CourtConfig, competence: string): RgpsTable | undefined => resolveRgpsVersion(config, competence)?.version;
 

@@ -1,3 +1,9 @@
+## Meses de 2027 para comissionado sem vínculo e militar inativo — 28/12/2026
+
+- **O que muda:** o comissionado federal sem vínculo efetivo e a reserva, reforma e pensão da PM-SP passam a calcular meses posteriores à última tabela do INSS, com a última publicada, como no TJSP. O resultado diz que é a tabela anterior.
+- **Norma e competências:** a Portaria Interministerial MPS/MF nº 13/2026 vale de 01/2026 a 12/2026. A partir de 01/2027, o uso dela é estimativa do simulador, até a portaria de 2027 ser cadastrada em `global_config.rgps_tables`. A vigência do ato no catálogo não muda.
+- **Sem mudança:** meses de 2025 e 2026, folha do cedido ou requisitado e apurações históricas.
+
 ## Todas as calculadoras mostram a vigência das tabelas — 28/12/2026
 
 - **Resultado, PDF e Excel:** PJU/MPU e demais folhas federais, PM-SP e TJSP informam a vigência da previdência e da tabela do Imposto de Renda usadas, e dizem quando não há tabela do mês.

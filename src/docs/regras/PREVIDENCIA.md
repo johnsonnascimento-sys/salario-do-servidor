@@ -12,6 +12,8 @@ A contribuição progressiva conta cada faixa a partir do limite inferior public
 
 Cada tabela de `global_config.pss_tables` informa a vigência (`valid_from`, `valid_to` e `reference`): 2025 pela Portaria Interministerial MPS/MF nº 6/2025, e 2026 pela nº 13/2026. O resultado mostra essa vigência; para quem é só comissionado, a do INSS (`rgps_tables`). Cedido ou requisitado informa o desconto da origem, sem tabela. A vigência não escolhe a tabela nem muda o cálculo.
 
+Em mês posterior a todas as versões de `rgps_tables`, o INSS do comissionado sem vínculo efetivo e o teto do INSS da inatividade militar usam a última publicada, e o resultado diz isso, como na folha civil estadual. Mês anterior à primeira versão, ou em lacuna entre elas, continua recusado. A regra não vale para as apurações históricas por competência original.
+
 ## Rubricas e competências originais
 
 1. Rubricas com valor positivo, inclusão na Funpresp e competência original exigem distribuição integral em vínculos históricos verificáveis. No novo fluxo, a distribuição também deve cobrir as rubricas com PSS por competência original; cada incidência permanece independente. Ajustes legados sem vínculo não resolvem essa pendência. A marcação de competência original sozinha não cria incidência complementar.

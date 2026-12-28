@@ -1,8 +1,8 @@
 import type { CourtConfig } from '../../../../types';
 import type { PayrollTableUse } from '../../../../types/payrollTables';
-import { resolveMonth } from '../../../config/monthlyRule';
 import { INCOME_TAX_TABLE_LABEL } from '../../../../utils/payrollTables';
 import type { IAgencyCalculationParams } from '../types';
+import { resolveRgpsVersion } from './stateRuleVersions';
 
 export const tableUse = (label: string, validFrom: string, validTo: string | null | undefined): PayrollTableUse =>
     ({ label, validFrom, validTo: validTo ?? null });
@@ -23,9 +23,8 @@ export function federalTablesUsed(params: IAgencyCalculationParams): PayrollTabl
         const profile = params.commissionProfile;
         if (profile?.kind === 'external') return [];
         if (profile) {
-            const version = resolveMonth(config?.rgps?.versions.map(item => (
-                { ...item, valid_from: item.validFrom, valid_to: item.validTo ?? null })), params.competencia ?? '');
-            return version ? [tableUse('INSS', version.valid_from, version.valid_to)] : [];
+            const version = resolveRgpsVersion(config, params.competencia ?? '')?.version;
+            return version ? [tableUse('INSS', version.validFrom, version.validTo)] : [];
         }
         const table = config?.historico_pss?.[params.tabelaPSS];
         return table?.validFrom ? [tableUse('PSS', table.validFrom, table.validTo)] : [];

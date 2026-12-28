@@ -20,10 +20,10 @@ import type { StateCivilCeilingCut } from './stateCivilCeilingParcels';
 import { ALIMONY_ID, monthlyStateCivilAlimony, type StateCivilAlimonyShare } from './stateCivilAlimony';
 import { calculateStateCivilHealthContribution } from './stateCivilHealthContribution';
 import { stateCivilBaseCents } from './stateCivilParcels';
-import { calculateStateCivilPension, resolveRgpsTable, resolveRgpsVersion } from './stateCivilPension';
+import { calculateStateCivilPension, resolveRgpsTable } from './stateCivilPension';
 import type { StateCivilPendencySource } from './stateCivilPendencies';
 import { calculateStateMonthlyIncomeTax, calculateStateSeparateIncomeTax } from './stateIncomeTax';
-import { requireLimit, resolveMonthOrLatest, resolveStateReferences } from './stateRuleVersions';
+import { requireLimit, resolveMonthOrLatest, resolveStateReferences, resolveRgpsVersion } from './stateRuleVersions';
 
 function resolveMonthTables(config: CourtConfig, rules: StateCivilPayrollRules, competence: string) {
     const [year, month] = competence.split('-').map(Number);

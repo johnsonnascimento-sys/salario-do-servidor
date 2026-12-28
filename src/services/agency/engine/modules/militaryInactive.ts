@@ -8,6 +8,7 @@ import { centsToCurrency, divDecimal, mulDecimal, roundHalfUpToCents } from '../
 import type { IAgencyCalculationParams } from '../types';
 import { describeAccumulation, resolveBenefitAccumulation, type BenefitAccumulationPlan } from './militaryAccumulation';
 import { requireRule } from './militaryRules';
+import { resolveRgpsVersion } from './stateRuleVersions';
 
 type StatusInputs = Pick<MilitaryInactiveInputs, 'functionalStatus' | 'benefitMode'>;
 
@@ -100,9 +101,8 @@ export function resolveMilitaryInactive(
     if (blocked.length) throw new Error(`${status.label}: não recebe ${blocked.join(', ')} nesta folha.`);
 
     const rule = requireRule(rules.inactive.versions, competence, rules.inactive.label);
-    const ceiling = resolveMonth((config.rgps?.versions ?? []).map(item => ({
-        valid_from: item.validFrom, valid_to: item.validTo ?? null, source: item.source, teto: item.teto,
-    })), competence);
+    // Mês futuro sem teto publicado usa o último; o resultado informa a vigência.
+    const ceiling = resolveRgpsVersion(config, competence)?.version;
     if (!ceiling || !(ceiling.teto > 0)) {
         throw new Error(`${status.label}: o teto do INSS de ${competence.slice(0, 4)} ainda não está cadastrado, e a previdência depende dele.`);
     }
