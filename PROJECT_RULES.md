@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 28/12/2026 10:40
+Atualizado em: 28/12/2026 11:14
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -18,7 +18,7 @@ Este documento é o ponto de entrada para as regras do projeto. As páginas do �
 ### 2.0 Catalogo publico leve e capacidades declarativas (`public_org_catalog` e `org_capabilities`)
 
 1. A descoberta de orgaos na Home e no roteamento consome a view leve `public_org_catalog` (colunas `org_slug`, `org_name`, `short_name`, `power_name`, `sphere`, `branch`, `status`, `description`, `display_order`), sem trafegar o JSONB `configuration`.
-2. O campo `status` em `org_config` aceita `'active' | 'beta' | 'coming_soon'` e, depois da migration da entrega 2a do plano de foco, `'archived'`; orgaos `'coming_soon'` exibem selo discreto "Em breve" no catalogo e bloqueiam o carregamento do simulador com `OrgComingSoonError`. Orgao `'archived'` nao aparece no catalogo publico nem no comparador, e o calculo e recusado com `OrgArchivedError`; `/simulador/<slug>` mostra o aviso de encerramento, e o painel continua listando o orgao com o rotulo. Guias e tabelas de orgao arquivado ficam em `src/content/arquivo`, fora do site e do sitemap, com redirecionamento temporario em `vercel.json` e `src/App.tsx`.
+2. O campo `status` em `org_config` aceita `'active' | 'beta' | 'coming_soon' | 'archived'`; orgaos `'coming_soon'` exibem selo discreto "Em breve" no catalogo e bloqueiam o carregamento do simulador com `OrgComingSoonError`. Orgao `'archived'` nao aparece no catalogo publico nem no comparador, e o calculo e recusado com `OrgArchivedError`; `/simulador/<slug>` mostra o aviso de encerramento, e o painel continua listando o orgao com o rotulo. Guias e tabelas de orgao arquivado ficam em `src/content/arquivo`, fora do site e do sitemap, com redirecionamento temporario em `vercel.json` e `src/App.tsx`.
 3. Nenhuma trava hardcoded de slugs (`ALLOWED_ORGS`, `isJmu`, `isCjf`, `['jmu', 'stm']`, etc.) pode ser adicionada em rotas, UI, adaptadores ou modulos do motor: variacoes normativas ou de interface devem ser resolvidas exclusivamente via `org_capabilities` e `resolveOrgCapabilities()` em `src/services/config/orgCapabilities.ts`.
 4. O cadastro versionado em Git segue o modelo híbrido `supabase/catalogs/<branch>/<org_slug>.json` (documentado em `supabase/catalogs/README.md`), com validacao via `npm run catalog:validate`, envio protegido e idempotente via `npm run catalog:push` (sem sobrescrever `configuration`/`status` de órgãos `active` sem `--force-active`) e exportacao bidirecional a partir do Painel Admin via `npm run catalog:pull`.
 5. Perfis de composicao remuneratória da carreira devem ser declarados via `power_config.remuneration_model` (ou override em `org_config.configuration.remuneration_model`) com um dos 3 perfis suportados (`activity_gratification` padrão retrocompatível, `subsidy` em parcela única e `performance_points` por pontos configuráveis), resolvidos uniformemente por `src/services/agency/engine/remunerationModel.ts`.
