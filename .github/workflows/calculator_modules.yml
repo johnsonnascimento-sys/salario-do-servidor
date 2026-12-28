@@ -38,5 +38,11 @@ jobs:
       - run: npm run test:sorting
       - run: npm run test:cjf-transport-migration
       - run: npm run typecheck
+      # Sem prévia da Vercel nos branches, esta é a única montagem do site antes do merge.
+      - name: Montar o site
+        env:
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_ANON_KEY: sb_publishable_test_fixture
+        run: npm run build
       - run: npm run test:all
       - run: npm run test:clean-install
