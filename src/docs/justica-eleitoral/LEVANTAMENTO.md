@@ -2,7 +2,7 @@
 
 Data: 28/12/2026. Entrega 4b do [plano](../PLANO_FOCO_PJU_MPU_2026-12-28.md), etapa 1 (levantamento). Ficha: `supabase/catalogs/pju/tse.json`, ainda sem regra própria. Vai atender TSE e 27 TREs.
 
-**Como a fonte foi lida.** Os sites do TSE e dos TREs recusam acesso automático. As normas foram lidas no Diário da Justiça Eletrônico oficial. O texto compilado das Resoluções nº 20.703/2000 e nº 22.901/2008 foi lido em PDF do site do TSE, enviado pelo usuário em 28/12/2026. O que só apareceu em resultado de busca está marcado com "(só busca)" e precisa ser conferido antes de entrar no cálculo.
+**Como a fonte foi lida.** Os sites do TSE e dos TREs recusam acesso automático. As normas foram lidas no Diário da Justiça Eletrônico oficial. O texto compilado das Resoluções nº 20.703/2000, 22.901/2008, 23.323/2010, 23.773/2026 e 23.785/2026 foi lido em PDF do site do TSE, enviado pelo usuário em 28/12/2026. O que só apareceu em resultado de busca está marcado com "(só busca)" e precisa ser conferido antes de entrar no cálculo.
 
 ## Diferenças em relação à Regra geral do PJU
 
@@ -23,7 +23,7 @@ As demais verbas seguem a Regra geral ou não têm norma do ramo encontrada.
 | --- | --- | --- | --- |
 | Horas extras | Resolução TSE nº 22.901/2008, arts. 2º, 4º a 7º, 9º a 11, com as Resoluções nº 23.477/2016, 23.497/2016, 23.516/2017, 23.582/2018 e 23.629/2020 | Em vigor. O divisor 200 vem da Resolução nº 23.629/2020, publicada em 01/09/2020 | [DJE-TSE 133/2008](https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=TSE&anoDiario=2008&numDiario=133); [DJE-TSE 175/2020](https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=TSE&anoDiario=2020&numDiario=175) |
 | Horas extras no TSE em 2026 | Portaria TSE nº 380/2026 | Publicada em 02/07/2026 | [DJE-TSE 109/2026](https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=TSE&anoDiario=2026&numDiario=109) |
-| Diárias | Resolução TSE nº 23.323/2010, com as Resoluções nº 23.534/2017 e 23.707/2022 | Em vigor. A alteração de 2022 trata de passagens e não muda valor | [DJE-TSE 173/2010](https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=TSE&anoDiario=2010&numDiario=173); [DJE-TSE 175/2022](https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=TSE&anoDiario=2022&numDiario=175) |
+| Diárias | Resolução TSE nº 23.323/2010, com as Resoluções nº 23.534/2017 e 23.707/2022 | Em vigor. Os arts. 5º a 16 continuam com o texto original; as alterações tratam de passagens. [Compilada](https://www.tse.jus.br/legislacao/compilada/res/2010/resolucao-no-23-323-de-19-de-agosto-de-2010) | [DJE-TSE 173/2010](https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=TSE&anoDiario=2010&numDiario=173); [DJE-TSE 175/2022](https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=TSE&anoDiario=2022&numDiario=175) |
 | Valores das diárias | Portaria TSE nº 392/2026, que revogou a nº 54/2024 | Desde 14/07/2026; republicada com o anexo em 16/07/2026 | [DJE-TSE 117/2026](https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=TSE&anoDiario=2026&numDiario=117) |
 | GAACTA | Resolução TSE nº 23.773/2026, alterada pela nº 23.785/2026 | 01/08/2026; percentuais do TSE desde 24/08/2026 | [DJE-TSE 143/2026](https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=TSE&anoDiario=2026&numDiario=143); [DJE-TSE 230/2026](https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=TSE&anoDiario=2026&numDiario=230) |
 | GECC | Resolução TSE nº 23.545/2017, art. 1º e Anexo II | Desde 19/12/2017. Nenhuma alteração encontrada | [DJE-TSE 245/2017](https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=TSE&anoDiario=2017&numDiario=245) |
@@ -56,7 +56,7 @@ As demais verbas seguem a Regra geral ou não têm norma do ramo encontrada.
 3. **Acompanhar autoridade (art. 12).** 80% da diária da autoridade.
 4. **Desconto dos auxílios (art. 15).** Alimentação e transporte, menos em fins de semana e feriados. A resolução não diz o divisor. TRE-BA e TRE-RN descontam R$ 84,57 por dia útil, ou R$ 1.860,51 ÷ 22.
 5. **Limite da LDO.** Lei nº 15.321/2025, art. 18, XII e § 5º: inclui o deslocamento. A Portaria nº 392/2026 manda aplicar, sem dizer o valor. O TRE-AP, na Portaria nº 11/2026, usa R$ 1.153,37 e cita o Ofício-Circular GAB-DG TSE nº 07/2026, não lido. O TRE-BA paga R$ 226,06 de adicional, que é R$ 1.153,37 menos R$ 927,31. Ou seja, o limite vale **no dia da viagem, antes do desconto dos auxílios** ([DJE TRE-BA 144/2026](https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=BA&anoDiario=2026&numDiario=144)). Na Justiça do Trabalho a conta é depois do desconto.
-6. **Exterior (arts. 6º a 8º).** Diária inteira também na partida e na chegada, sem adicional, com o câmbio do dia da ordem bancária. Pernoite obrigatório no Brasil paga a diária nacional inteira.
+6. **Exterior (arts. 6º a 8º).** Diária inteira também na partida e na chegada, sem adicional, com o câmbio do dia da ordem bancária. Pernoite obrigatório no Brasil paga a diária nacional inteira. A metade por hospedagem (art. 14) e o desconto dos auxílios (art. 15) não fazem exceção para o exterior.
 
 ## GAACTA
 
@@ -68,7 +68,8 @@ As demais verbas seguem a Regra geral ou não têm norma do ramo encontrada.
 | CJ-4 e CJ-3 Assessor-Chefe do Gabinete da Presidência ou de Ministro | 15% | 22,5% |
 
 - No TSE, de 01/08 a 23/08/2026, eram 15% para todos. Agosto fica dividido.
-- Natureza indenizatória: fora da previdência, do imposto e da base de adicionais (art. 4º). Entra no 13º (art. 5º).
+- Natureza indenizatória: fora da previdência, do imposto e da base de adicionais (art. 4º). Entra no 13º (art. 5º, redação publicada em 18/12/2026; o texto de agosto não tratava do 13º).
+- Continua nas férias e nos afastamentos de efetivo exercício, menos na licença para capacitação (art. 5º).
 - FC não recebe. Nada foi encontrado que proíba horas extras para quem recebe.
 - O simulador guarda hoje um percentual único por período. O TSE exige percentual por CJ e a escolha entre TSE e TRE.
 
@@ -110,15 +111,15 @@ O facilitador não recebe horas a mais pelo material didático.
 1. **GAACTA.** Perguntar "TSE ou TRE?" no card, ou calcular só os 15% e avisar quem é do TSE? Recomendação: perguntar.
 2. **Limite da LDO.** Usar R$ 1.153,37 antes do desconto dos auxílios, como o TRE-BA? O valor consta da Portaria TRE-AP nº 11/2026, e a conta do TRE-BA confirma. Recomendação: usar, com aviso.
 3. **Adicional noturno.** Abrir com a lei federal e aviso, ou deixar desligado? Recomendação: abrir com aviso.
-4. **Substituição.** Manter a divisão por 30 com aviso de que cada tribunal tem regra própria? Recomendação: manter.
+4. **Adicional em cidade de até 200 mil habitantes.** Usar R$ 593,47, como na conta do TRE-AP? Recomendação: usar, com aviso.
+5. **Substituição.** Manter a divisão por 30 com aviso de que cada tribunal tem regra própria? Recomendação: manter.
 
 ## Falta confirmar
 
 1. **Ofício-Circular GAB-DG TSE nº 07/2026:** deve trazer o limite da LDO e a forma de aplicar. É documento interno.
-2. **Resolução nº 23.323/2010 compilada:** o texto original foi lido. Falta conferir se os arts. 11 a 16 mudaram.
-3. **Adicional em cidade de até 200 mil habitantes:** 80% de R$ 741,84 (TRE-AP) ou de R$ 927,31. O art. 16 fala só em "diária de nível superior".
-4. **Meia diária e limite da LDO:** TRE-BA e TRE-GO usam metade do limite para juízes; um ato do TRE-RS usa o limite inteiro ([DJE TRE-RS 12/2026](https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=RS&anoDiario=2026&numDiario=12)). Não muda o valor comum do servidor.
-5. **Limite da LDO de 2027.**
+2. **Adicional em cidade de até 200 mil habitantes:** 80% de R$ 741,84 (TRE-AP) ou de R$ 927,31. O art. 16 fala só em "diária de nível superior".
+3. **Meia diária e limite da LDO:** TRE-BA e TRE-GO usam metade do limite para juízes; um ato do TRE-RS usa o limite inteiro ([DJE TRE-RS 12/2026](https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=RS&anoDiario=2026&numDiario=12)). Não muda o valor comum do servidor.
+4. **Limite da LDO de 2027.**
 
 A GECC fica fora da previdência (Lei nº 10.887/2004, art. 4º, § 1º, XVII).
 
