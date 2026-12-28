@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 27/12/2026 18:10
+Atualizado em: 28/12/2026 02:31
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -121,6 +121,8 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 
 1. Ordem de exibicao em cada bloco: creditos antes, debitos depois.
 2. Totais de cada bloco devem refletir apenas o proprio bloco.
+3. Toda calculadora informa no resultado, no PDF e no Excel a vigencia das tabelas de previdencia e de Imposto de Renda usadas (`tablesUsed`, lido da configuracao), e diz quando nao ha tabela do mes. Tabela nova precisa de `valid_from` e, quando houver fim, `valid_to`.
+4. A tela e os arquivos nao usam o rotulo “Liquido nao definitivo”. Regra pendente aparece na lista **Avisos**.
 
 ### 4.6 Mobile
 

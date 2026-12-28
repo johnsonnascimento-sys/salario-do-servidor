@@ -22,6 +22,7 @@ import { IAgencyCalculator, ICalculationResult, ICalculationParams } from '../ty
 import { IAgencyCalculationParams } from './types';
 
 // Importar mÃ³dulos de cÃ¡lculo
+import { federalTablesUsed } from './modules/payrollTables';
 import { calculateMilitaryPayroll } from './modules/militaryPayroll';
 import { calculateStateCivilPayroll } from './modules/stateCivilPayroll';
 import { calculateBase, calculateBaseComponents, sumBaseComponents, type BaseComponents } from './modules/baseCalculations';
@@ -317,6 +318,7 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
                 vacation: vacation.irMemory,
             },
             breakdown: {
+                tablesUsed: federalTablesUsed(params),
                 occupationalPayMemory: deductions.occupationalPayMemory,
                 occupationalPayMemories: deductions.occupationalPayMemories,
                 geccValor: gecc.amount,

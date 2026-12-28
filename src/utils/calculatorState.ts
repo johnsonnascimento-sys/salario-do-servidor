@@ -131,6 +131,7 @@ export const CALCULATED_STATE_KEYS: Array<keyof CalculatedPayrollState> = [
     'rubricasTax',
     'militaryMemory',
     'stateCivilMemory',
+    'tablesUsed',
     'totalBruto',
     'totalDescontos',
     'liquido',
@@ -176,6 +177,7 @@ export const buildCalculatorSnapshot = (state: CalculatorState, calculatedState:
     housingAllowanceMemory: calculatedState.housingAllowanceMemory,
     ...(calculatedState.militaryMemory && { militaryMemory: calculatedState.militaryMemory }),
     ...(calculatedState.stateCivilMemory && { stateCivilMemory: calculatedState.stateCivilMemory }),
+    ...(calculatedState.tablesUsed && { tablesUsed: calculatedState.tablesUsed }),
 });
 
 const cloneCalculatorSnapshot = (snapshot: unknown): Partial<CalculatorState> => {

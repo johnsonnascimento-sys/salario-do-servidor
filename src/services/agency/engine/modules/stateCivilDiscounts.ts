@@ -1,6 +1,7 @@
 import type { CourtConfig } from '../../../../types';
 import type { IncomeTaxCalculationMemory } from '../../../../types/incomeTax';
 import type { StateAlimonyComposition } from '../../../../types/stateAlimony';
+import type { PayrollTableUse } from '../../../../types/payrollTables';
 import type {
     StateCivilDiscount,
     StateCivilMonthlyBase,
@@ -8,13 +9,13 @@ import type {
     StateCivilPayrollInput,
     StateCivilPayrollMemory,
     StateCivilPayrollRules,
-    StateCivilTableUse,
 } from '../../../../types/stateCivilPayroll';
 import { resolveEffectiveConstitutionalCeiling } from '../../../config/constitutionalCeiling';
 import { centsToCurrency, mulDecimal, roundHalfUpToCents, sumClosedCents } from '../decimalPrecision';
 import type { IAgencyCalculationParams } from '../types';
 import type { StateAlimonyPlan } from './stateAlimony';
 import { calculateStateAlimony } from './stateAlimonyMonth';
+import { incomeTaxTableUse, tableUse } from './payrollTables';
 import type { StateCivilCeilingCut } from './stateCivilCeilingParcels';
 import { ALIMONY_ID, monthlyStateCivilAlimony, type StateCivilAlimonyShare } from './stateCivilAlimony';
 import { calculateStateCivilHealthContribution } from './stateCivilHealthContribution';
@@ -53,18 +54,14 @@ export function stateCivilEstimatedTables(config: CourtConfig, rules: StateCivil
 /** Tabelas que mudam os descontos desta pessoa, com a vigência de cada uma. */
 export function stateCivilTablesUsed(
     config: CourtConfig, rules: StateCivilPayrollRules, input: StateCivilPayrollInput, competence: string,
-): StateCivilTableUse[] {
+): PayrollTableUse[] {
     const onlyCommission = input.situation === 'so_comissao';
-    const use = (label: StateCivilTableUse['label'], from: string, to: string | null | undefined, estimatedFrom?: number): StateCivilTableUse =>
-        ({ label, validFrom: from, validTo: to ?? null, ...(estimatedFrom !== undefined && { estimated: true }) });
-    const spprev = onlyCommission ? undefined : resolveMonthOrLatest(rules.pension.versions, competence);
-    const rgps = onlyCommission || input.pension?.limitedToRgpsCeiling ? resolveRgpsVersion(config, competence) : undefined;
-    const { tabelaIR } = resolveStateReferences(config, competence);
-    const incomeTax = tabelaIR ? config.historico_ir_metadata?.[tabelaIR] : undefined;
+    const spprev = onlyCommission ? undefined : resolveMonthOrLatest(rules.pension.versions, competence)?.version;
+    const rgps = onlyCommission || input.pension?.limitedToRgpsCeiling ? resolveRgpsTable(config, competence) : undefined;
     return [
-        ...(spprev ? [use('SPPREV', spprev.version.valid_from, spprev.version.valid_to, spprev.estimatedFrom)] : []),
-        ...(rgps ? [use(onlyCommission ? 'INSS' : 'Teto do INSS', rgps.version.valid_from, rgps.version.valid_to, rgps.estimatedFrom)] : []),
-        ...(incomeTax ? [use('Imposto de Renda', incomeTax.validFrom, incomeTax.validTo)] : []),
+        ...(spprev ? [tableUse('SPPREV', spprev.valid_from, spprev.valid_to)] : []),
+        ...(rgps ? [tableUse(onlyCommission ? 'INSS' : 'Teto do INSS', rgps.validFrom, rgps.validTo)] : []),
+        ...incomeTaxTableUse(config, resolveStateReferences(config, competence).tabelaIR),
     ];
 }
 

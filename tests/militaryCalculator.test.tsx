@@ -186,7 +186,7 @@ test('a folha militar segue as etapas, o resumo e o resultado da folha federal',
     assert.deepEqual(withMilitaryDefaults(restored, courtConfig).military, JSON.parse(JSON.stringify(effectiveState.military)));
     assert.deepEqual([restored.cargo, restored.padrao, restored.observacoes], ['praca', 'Soldado', 'conferir holerite']);
     const labels = buildPayslipHeaderFields({ ...restored, ...snapshot }, null, { orgName: agency.name }).map(([label]) => label);
-    assert.deepEqual(labels, ['Órgão', 'Posto / Graduação', 'Previdência', 'Dependentes (IR)']);
+    assert.deepEqual(labels, ['Órgão', 'Posto / Graduação', 'Previdência', 'Dependentes (IR)', 'Tabela: Previdência militar', 'Tabela: Imposto de Renda']);
     assert.ok(militaryAuditRows(snapshot).length > 5);
 
     act(() => tree.unmount());

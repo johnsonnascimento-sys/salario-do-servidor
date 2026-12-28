@@ -31,6 +31,7 @@ import { collectMilitaryPendingWarnings, MUNICIPAL_TAX_LABEL } from './militaryP
 import { calculateDesignationVacation } from './militaryReserveDesignation';
 import { closeRubricCents } from './militaryRounding';
 import { requireRule, resolveMilitaryReferences } from './militaryRules';
+import { incomeTaxTableUse, tableUse } from './payrollTables';
 import { calculateMilitaryStandaloneBenefits } from './militaryStandaloneBenefits';
 import { calculateMilitaryThirteenth } from './militaryThirteenth';
 import { calculateMilitaryVacation } from './militaryVacation';
@@ -403,6 +404,11 @@ export function calculateMilitaryPayroll(params: IAgencyCalculationParams): ICal
             cbpm: centsToCurrency(medicalCents),
             irrf: centsToCurrency(taxCents),
             militaryPayrollMemory: memory,
+            tablesUsed: [
+                tableUse(rules.pension.label, (inactive ?? activePensionRule).valid_from, (inactive ?? activePensionRule).valid_to),
+                ...(inactive ? [tableUse('Teto do INSS', inactive.ceilingValidity.valid_from, inactive.ceilingValidity.valid_to)] : []),
+                ...incomeTaxTableUse(config, params.tabelaIR),
+            ],
         },
     };
 }

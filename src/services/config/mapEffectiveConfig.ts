@@ -136,6 +136,8 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
         Object.entries(effective.pss_tables).forEach(([key, table]) => {
             historico_pss[key] = {
                 teto_rgps: table.ceiling,
+                ...(table.valid_from ? { validFrom: table.valid_from } : {}),
+                ...(table.valid_to ? { validTo: table.valid_to } : {}),
                 faixas: table.rates.map((rate) => ({
                     min: rate.min,
                     max: rate.max ?? Infinity,

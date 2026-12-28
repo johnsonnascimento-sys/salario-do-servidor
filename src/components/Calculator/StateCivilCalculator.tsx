@@ -9,7 +9,7 @@ import {
     type StateCivilChange,
 } from '../../services/agency/adapters/stateCivilStateToParams';
 import type { StateCivilInputs } from '../../types/stateCivilPayroll';
-import { STATE_CIVIL_BETA_NOTICE, stateCivilEstimateText, stateCivilPendencyText, stateCivilTableValidity } from '../../utils/stateCivilPayslip';
+import { STATE_CIVIL_BETA_NOTICE, stateCivilPendencyText } from '../../utils/stateCivilPayslip';
 import { CalculatorResultStep } from './CalculatorResultStep';
 import { calculatorTargetClass } from './hooks/useCalculatorTargetFocus';
 import { hasStateCivilCeilingExcess, StateCivilCeilingSection } from './StateCivilCeilingSection';
@@ -89,20 +89,6 @@ export const StateCivilCalculator: React.FC<StatePayrollCalculatorProps> = (prop
                     <p className="font-semibold">Não foi possível calcular esta simulação</p>
                     <p className="mt-1">{calculationError}</p>
                 </div>
-            )}
-            {isResult && memory?.tables && memory.tables.length > 0 && (
-                <section aria-labelledby="tabelas-usadas" className={styles.formSection}>
-                    <h3 id="tabelas-usadas" className="text-body font-bold text-brand-ink dark:text-white">Tabelas usadas</h3>
-                    <dl className="mt-2 space-y-1 text-body-sm text-neutral-700 dark:text-neutral-200">
-                        {memory.tables.map(item => (
-                            <div key={item.label} className="flex flex-wrap gap-x-1.5">
-                                <dt className="font-semibold">{item.label}:</dt>
-                                <dd>{stateCivilTableValidity(item)}</dd>
-                            </div>
-                        ))}
-                    </dl>
-                    {stateCivilEstimateText(memory) && <p className="mt-2 text-body-sm font-semibold text-neutral-800 dark:text-neutral-100">{stateCivilEstimateText(memory)}</p>}
-                </section>
             )}
             {!isResult && (
                 <form className={`${calculatorTargetClass} space-y-5`} onSubmit={event => event.preventDefault()} aria-label={section.label}>

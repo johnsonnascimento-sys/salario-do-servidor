@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertCircle } from 'lucide-react';
 import { resolveEffectiveConstitutionalCeiling } from '../../services/config/constitutionalCeiling';
 import type { MilitaryPayrollRules } from '../../types/militaryPayroll';
 import { formatCurrency } from '../../utils/calculations';
@@ -70,22 +69,6 @@ export const MilitaryCalculator: React.FC<StatePayrollCalculatorProps> = (props:
                         <p className="mt-1">{calculationError}</p>
                     </div>
                 )}
-                {Boolean(memory?.pendingWarnings?.length) && (
-                    <div role="status" className={warningClass}>
-                        <p className="flex items-center gap-2 font-bold">
-                            <AlertCircle size={18} className="shrink-0" aria-hidden="true" />
-                            Líquido não definitivo
-                        </p>
-                        <ul className="mt-2 list-disc space-y-1 pl-5">
-                            {memory!.pendingWarnings!.map(warning => <li key={warning}>{warning}</li>)}
-                        </ul>
-                        {isResult && aboveCeiling && (
-                            <button type="button" onClick={reviewCeiling} className="mt-2 min-h-11 font-semibold underline underline-offset-4">
-                                Revisar em Descontos
-                            </button>
-                        )}
-                    </div>
-                )}
                 {!isResult && (
                     <form className={`${calculatorTargetClass} space-y-5`} onSubmit={event => event.preventDefault()} aria-label={section.label}>
                         <MilitaryStepFields
@@ -124,6 +107,19 @@ export const MilitaryCalculator: React.FC<StatePayrollCalculatorProps> = (props:
                             onExportPDF={actions.onExportPDF} onExportExcel={actions.onExportExcel} onSavePayslip={actions.onSavePayslip}
                             canSaveOrExport={actions.canSaveOrExport} savingPayslip={actions.savingPayslip}
                         />
+                        {Boolean(memory?.pendingWarnings?.length) && (
+                            <div className={styles.formSection}>
+                                <h3 className="text-body font-bold text-brand-ink dark:text-white">Avisos</h3>
+                                <ul className="mt-2 list-disc space-y-1 pl-5 text-body-sm text-neutral-700 dark:text-neutral-200">
+                                    {memory!.pendingWarnings!.map(warning => <li key={warning}>{warning}</li>)}
+                                </ul>
+                                {aboveCeiling && (
+                                    <button type="button" onClick={reviewCeiling} className="mt-2 min-h-11 font-semibold underline underline-offset-4">
+                                        Revisar em Descontos
+                                    </button>
+                                )}
+                            </div>
+                        )}
                         {calculationReady && <MilitaryMemorySection state={state} ceiling={ceiling} />}
                     </>
                 )}

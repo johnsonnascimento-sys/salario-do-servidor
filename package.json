@@ -49,6 +49,7 @@
     "tjsp:matrix:check": "node scripts/generate-tjsp-matrix.mjs --check",
     "test:mpu": "node scripts/test-mpu-calculator.mjs",
     "test:military": "node scripts/test-military-calculator.mjs",
+    "test:payroll-tables": "node scripts/test-payroll-tables.mjs",
     "test:compare": "node scripts/test-career-comparison.mjs",
     "test:tjsp": "node scripts/check-tjsp-tables.mjs && node scripts/test-tjsp-matrix.mjs && node scripts/test-tjsp-config.mjs && node scripts/test-tjsp-folha-basica.mjs && node scripts/test-state-civil-calculator.mjs && node scripts/test-state-civil-holerite.mjs",
     "catalog:validate": "node scripts/catalog/validate-catalog.mjs",

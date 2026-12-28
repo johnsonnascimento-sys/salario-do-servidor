@@ -110,7 +110,6 @@ export function calculateStateCivilPayroll(params: IAgencyCalculationParams): IC
         ...(warrants && { warrants: warrants.memory }),
         ...(ceiling.memory && { ceiling: ceiling.memory }),
         pendencies,
-        tables: stateCivilTablesUsed(config, rules, input, competence),
         definitive: !pendencies.some(item => item.affectsNet),
     };
     return {
@@ -130,6 +129,7 @@ export function calculateStateCivilPayroll(params: IAgencyCalculationParams): IC
             inss: amountOf('inss'),
             irrf: amountOf('irrf'),
             stateCivilPayrollMemory: memory,
+            tablesUsed: stateCivilTablesUsed(config, rules, input, competence),
         },
     };
 }

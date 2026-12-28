@@ -10,6 +10,8 @@ A Funpresp deve ser apresentada em resumo compartilhado por folha mensal, 13º e
 
 A contribuição progressiva conta cada faixa a partir do limite inferior publicado no Anexo III da portaria anual, um centavo acima do fim da anterior, e arredonda só o total. É o que a folha paga: holerites da JMU de 10/2025 (base de R$ 14.017,09, contribuição de R$ 1.802,23) e de 10/2026 (base de R$ 16.222,82, contribuição de R$ 2.145,61). CJF, PJU e MPU usam a mesma tabela, ainda sem holerite que confirme. `calculatePssBreakdown` é a única fonte dessa conta.
 
+Cada tabela de `global_config.pss_tables` informa a vigência (`valid_from`, `valid_to` e `reference`): 2025 pela Portaria Interministerial MPS/MF nº 6/2025, e 2026 pela nº 13/2026. O resultado mostra essa vigência; para quem é só comissionado, a do INSS (`rgps_tables`). Cedido ou requisitado informa o desconto da origem, sem tabela. A vigência não escolhe a tabela nem muda o cálculo.
+
 ## Rubricas e competências originais
 
 1. Rubricas com valor positivo, inclusão na Funpresp e competência original exigem distribuição integral em vínculos históricos verificáveis. No novo fluxo, a distribuição também deve cobrir as rubricas com PSS por competência original; cada incidência permanece independente. Ajustes legados sem vínculo não resolvem essa pendência. A marcação de competência original sozinha não cria incidência complementar.

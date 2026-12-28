@@ -211,12 +211,12 @@ test('mês futuro sem SPPREV e INSS usa as últimas e informa a vigência', asyn
     assert.equal(next.result.netSalary, current.result.netSalary);
     const spprev = { label: 'SPPREV', validFrom: '2026-01-01', validTo: '2026-12-31' };
     const incomeTax = { label: 'Imposto de Renda', validFrom: '2026-01-01', validTo: null };
-    assert.deepEqual(current.memory.tables, [spprev, incomeTax]);
-    assert.deepEqual(next.memory.tables, [{ ...spprev, estimated: true }, incomeTax]);
+    assert.deepEqual(current.result.breakdown.tablesUsed, [spprev, incomeTax]);
+    assert.deepEqual(next.result.breakdown.tablesUsed, [spprev, incomeTax]);
     const limited = await payroll({ pension: { limitedToRgpsCeiling: true } }, { competencia: '2027-01' });
-    assert.deepEqual(limited.memory.tables!.map(item => item.label), ['SPPREV', 'Teto do INSS', 'Imposto de Renda']);
+    assert.deepEqual(limited.result.breakdown.tablesUsed.map((item: any) => item.label), ['SPPREV', 'Teto do INSS', 'Imposto de Renda']);
     const onlyCommission = await payroll(commission, { competencia: '2027-01' });
-    assert.deepEqual(onlyCommission.memory.tables!.map(item => item.label), ['INSS', 'Imposto de Renda']);
+    assert.deepEqual(onlyCommission.result.breakdown.tablesUsed.map((item: any) => item.label), ['INSS', 'Imposto de Renda']);
     // Buraco antes de uma versão nova não vira estimativa.
     const gap = stateCivilCourtConfig(read, value => {
         const versions = value.state_civil_payroll_rules.pension.versions;

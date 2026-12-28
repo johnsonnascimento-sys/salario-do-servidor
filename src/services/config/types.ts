@@ -102,6 +102,9 @@ export interface IRDeductionConfig {
 export interface PSSTablesConfig {
     [year: string]: {
         ceiling: number;
+        valid_from?: string;
+        valid_to?: string;
+        reference?: string;
         rates: Array<{
             min: number;
             max: number | null;
