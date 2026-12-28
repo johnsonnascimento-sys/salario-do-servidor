@@ -59,25 +59,25 @@ export const STATE_CIVIL_HASH_STEP_MAP: Record<string, number> = {
     '#detalhamento': STATE_CIVIL_STEP.result,
 };
 
-/** Onde cada pergunta em aberto é respondida. */
-export const STATE_CIVIL_ANSWER_TARGET: Record<StateCivilAnswerId, { step: number; elementId: string }> = {
-    cargo: { step: STATE_CIVIL_STEP.basic, elementId: 'dados-principais' },
-    comissao: { step: STATE_CIVIL_STEP.basic, elementId: 'cargo-em-comissao' },
-    previdencia: { step: STATE_CIVIL_STEP.pension, elementId: 'previdencia' },
-    iamspe: { step: STATE_CIVIL_STEP.pension, elementId: 'iamspe' },
-    idades: { step: STATE_CIVIL_STEP.pension, elementId: 'iamspe' },
-    aq: { step: STATE_CIVIL_STEP.qualification, elementId: 'adicional-qualificacao' },
-    tempo: { step: STATE_CIVIL_STEP.personalAdvantages, elementId: 'tempo-servico' },
-    decimos: { step: STATE_CIVIL_STEP.personalAdvantages, elementId: 'decimos' },
-    insalubridade: { step: STATE_CIVIL_STEP.specialCompensation, elementId: 'insalubridade' },
-    substituicao: { step: STATE_CIVIL_STEP.credits, elementId: 'substituicao' },
-    decimo_terceiro: { step: STATE_CIVIL_STEP.credits, elementId: 'decimo-terceiro' },
-    ferias: { step: STATE_CIVIL_STEP.credits, elementId: 'ferias' },
-    abono: { step: STATE_CIVIL_STEP.pension, elementId: 'abono-permanencia' },
-    pecunia: { step: STATE_CIVIL_STEP.credits, elementId: 'licenca-premio' },
-    pensao: { step: STATE_CIVIL_STEP.discounts, elementId: 'pensao-alimenticia' },
-    diligencias: { step: STATE_CIVIL_STEP.credits, elementId: 'diligencias' },
-    auxilios: { step: STATE_CIVIL_STEP.benefits, elementId: 'auxilios' },
+/** Etapa em que cada pergunta em aberto é respondida. */
+export const STATE_CIVIL_ANSWER_STEP: Record<StateCivilAnswerId, number> = {
+    cargo: STATE_CIVIL_STEP.basic,
+    comissao: STATE_CIVIL_STEP.basic,
+    previdencia: STATE_CIVIL_STEP.pension,
+    iamspe: STATE_CIVIL_STEP.pension,
+    idades: STATE_CIVIL_STEP.pension,
+    aq: STATE_CIVIL_STEP.qualification,
+    tempo: STATE_CIVIL_STEP.personalAdvantages,
+    decimos: STATE_CIVIL_STEP.personalAdvantages,
+    insalubridade: STATE_CIVIL_STEP.specialCompensation,
+    substituicao: STATE_CIVIL_STEP.credits,
+    decimo_terceiro: STATE_CIVIL_STEP.credits,
+    ferias: STATE_CIVIL_STEP.credits,
+    abono: STATE_CIVIL_STEP.pension,
+    pecunia: STATE_CIVIL_STEP.credits,
+    pensao: STATE_CIVIL_STEP.discounts,
+    diligencias: STATE_CIVIL_STEP.credits,
+    auxilios: STATE_CIVIL_STEP.benefits,
 };
 
 /** Índice da busca do cabeçalho: etapas e cartões que já recebem dados. */
@@ -121,7 +121,7 @@ export function stateCivilStepBadges(
     missing: StateCivilAnswerId[],
 ): Partial<Record<number, CalculatorStepBadge>> {
     const competence = formatCompetenceTag(state.mesRef, state.anoRef);
-    const open = new Set(missing.map(id => STATE_CIVIL_ANSWER_TARGET[id].step));
+    const open = new Set(missing.map(id => STATE_CIVIL_ANSWER_STEP[id]));
     return {
         ...(competence && { [STATE_CIVIL_STEP.competence]: { label: competence, tone: 'info', ariaLabel: `Competência ${competence}` } }),
         ...Object.fromEntries([...open].map(step => [step, { label: '!', tone: 'warning', ariaLabel: 'Falta responder' }])),
