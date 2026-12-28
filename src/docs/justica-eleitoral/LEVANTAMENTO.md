@@ -2,7 +2,7 @@
 
 Data: 28/12/2026. Entrega 4b do [plano](../PLANO_FOCO_PJU_MPU_2026-12-28.md), etapa 1 (levantamento). Ficha: `supabase/catalogs/pju/tse.json`, ainda sem regra própria. Vai atender TSE e 27 TREs.
 
-**Como a fonte foi lida.** Os sites do TSE e dos TREs recusam acesso automático. As normas foram lidas no Diário da Justiça Eletrônico oficial. O que só apareceu em resultado de busca está marcado com "(só busca)" e precisa ser conferido antes de entrar no cálculo.
+**Como a fonte foi lida.** Os sites do TSE e dos TREs recusam acesso automático. As normas foram lidas no Diário da Justiça Eletrônico oficial. O texto compilado das Resoluções nº 20.703/2000 e nº 22.901/2008 foi lido em PDF do site do TSE, enviado pelo usuário em 28/12/2026. O que só apareceu em resultado de busca está marcado com "(só busca)" e precisa ser conferido antes de entrar no cálculo.
 
 ## Diferenças em relação à Regra geral do PJU
 
@@ -28,7 +28,7 @@ As demais verbas seguem a Regra geral ou não têm norma do ramo encontrada.
 | GAACTA | Resolução TSE nº 23.773/2026, alterada pela nº 23.785/2026 | 01/08/2026; percentuais do TSE desde 24/08/2026 | [DJE-TSE 143/2026](https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=TSE&anoDiario=2026&numDiario=143); [DJE-TSE 230/2026](https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=TSE&anoDiario=2026&numDiario=230) |
 | GECC | Resolução TSE nº 23.545/2017, art. 1º e Anexo II | Desde 19/12/2017. Nenhuma alteração encontrada | [DJE-TSE 245/2017](https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=TSE&anoDiario=2017&numDiario=245) |
 | Mandados | Resolução TSE nº 23.527/2017, arts. 6º e 8º | Desde 02/10/2017; revogou a nº 20.843/2001 | [DJE-TSE 190/2017](https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=TSE&anoDiario=2017&numDiario=190) |
-| Substituição | Resolução TSE nº 20.703/2000, alterada pela nº 23.782/2026 | Em vigor, no âmbito do TSE | [DJE-TSE 218/2026](https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=TSE&anoDiario=2026&numDiario=218) (só a alteração) |
+| Substituição | Resolução TSE nº 20.703/2000, arts. 4º e 5º, alterada pela nº 23.782/2026 | Em vigor, no âmbito do TSE. A alteração trata só da designação | [Compilada](https://www.tse.jus.br/legislacao/compilada/res/2000); [DJE-TSE 218/2026](https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=TSE&anoDiario=2026&numDiario=218) |
 | Adicional de qualificação | Portaria Conjunta nº 1, de 08/01/2026 | Igual ao PJU | Regra comum |
 | Alimentação e pré-escolar | Portaria Conjunta nº 1, de 03/02/2026 (R$ 1.860,51 e R$ 1.288,47) | Igual ao PJU | Regra comum |
 | GAS | Lei nº 11.416/2006, art. 17; Resolução TSE nº 22.595/2007 (só busca) | 35% do vencimento básico, igual ao PJU | Regra comum |
@@ -38,7 +38,7 @@ As demais verbas seguem a Regra geral ou não têm norma do ramo encontrada.
 1. **Cálculo (art. 9º).** Remuneração mensal dividida por 200, com 50% em dia útil e sábado e 100% em domingo e feriado. Quem optou por 30 h semanais com redução de salário usa 150; Medicina, 100; Odontologia, 150.
 2. **Limites (art. 4º).** 60 h por mês. O que passar, até 30 h, vai para compensação. O pagamento de domingo e feriado é vedado, salvo plantão eleitoral, dias de votação, plebiscito e referendo.
 3. **Quem pode (art. 5º).** Também quem tem FC ou CJ. Na substituição, a base é a remuneração da substituição.
-4. **Quando pode (art. 2º).** Das convenções partidárias até a diplomação (só busca, redação da nº 23.582/2018); eleição suplementar, plebiscito e referendo; até 30 dias antes do fechamento do cadastro eleitoral; recesso de 20/12 a 06/01, até 5 h por dia, com convocação; e situações excepcionais justificadas. Fora disso, só compensação.
+4. **Quando pode (art. 2º).** Do início das convenções partidárias até a diplomação (redação da nº 23.582/2018); 30 dias antes de eleição suplementar municipal, plebiscito ou referendo municipal, ou 60 dias antes dos estaduais e nacionais, até a proclamação; até 30 dias antes do fechamento do cadastro eleitoral; recesso de 20/12 a 06/01, até 5 h por dia, com convocação; e situações excepcionais justificadas. Fora disso, só compensação.
 5. **Cada TRE detalha.** Exemplo: a Resolução TRE-RO nº 44/2026 ([DJE TRE-RO 191/2026](https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=RO&anoDiario=2026&numDiario=191)) mantém as 60 h e o divisor do TSE, mas permite 14 h na véspera e no dia da eleição.
 
 ## Diárias
@@ -52,10 +52,10 @@ As demais verbas seguem a Regra geral ou não têm norma do ramo encontrada.
 | **Servidor, com ou sem CJ ou FC** | **R$ 927,31** | **R$ 741,84** | **US$ 575,64** |
 
 1. **Metade da diária (art. 14).** Sem pernoite, no dia da volta, dentro da própria jurisdição ou com hospedagem custeada ou fornecida por órgão ou entidade. Alimentação e transporte fornecidos não reduzem. No cadastro: hospedagem 0,5, alimentação 0 e transporte 0.
-2. **Adicional de deslocamento (art. 16).** 80% da diária de nível superior: R$ 741,85. Só em viagem nacional. Mais 40% por destino adicional. Metade quando um dos trechos usa transporte próprio ou oficial.
+2. **Adicional de deslocamento (art. 16).** 80% da diária de nível superior: R$ 741,85. Só em viagem nacional. Para cidade de até 200 mil habitantes, o TRE-AP aplica os 80% sobre a diária menor (Portaria nº 11/2026, [DJE TRE-AP 16/2026](https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=AP&anoDiario=2026&numDiario=16)). Pela tabela atual, seriam R$ 593,47. Mais 40% por destino adicional. Metade quando um dos trechos usa transporte próprio ou oficial.
 3. **Acompanhar autoridade (art. 12).** 80% da diária da autoridade.
 4. **Desconto dos auxílios (art. 15).** Alimentação e transporte, menos em fins de semana e feriados. A resolução não diz o divisor. TRE-BA e TRE-RN descontam R$ 84,57 por dia útil, ou R$ 1.860,51 ÷ 22.
-5. **Limite da LDO.** Lei nº 15.321/2025, art. 18, XII e § 5º: inclui o deslocamento. A Portaria nº 392/2026 manda aplicar, sem dizer o valor. O TRE-BA paga R$ 226,06 de adicional, que é R$ 1.153,37 menos R$ 927,31. Ou seja, o limite vale **no dia da viagem, antes do desconto dos auxílios** ([DJE TRE-BA 144/2026](https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=BA&anoDiario=2026&numDiario=144)). Na Justiça do Trabalho a conta é depois do desconto.
+5. **Limite da LDO.** Lei nº 15.321/2025, art. 18, XII e § 5º: inclui o deslocamento. A Portaria nº 392/2026 manda aplicar, sem dizer o valor. O TRE-AP, na Portaria nº 11/2026, usa R$ 1.153,37 e cita o Ofício-Circular GAB-DG TSE nº 07/2026, não lido. O TRE-BA paga R$ 226,06 de adicional, que é R$ 1.153,37 menos R$ 927,31. Ou seja, o limite vale **no dia da viagem, antes do desconto dos auxílios** ([DJE TRE-BA 144/2026](https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=BA&anoDiario=2026&numDiario=144)). Na Justiça do Trabalho a conta é depois do desconto.
 6. **Exterior (arts. 6º a 8º).** Diária inteira também na partida e na chegada, sem adicional, com o câmbio do dia da ordem bancária. Pernoite obrigatório no Brasil paga a diária nacional inteira.
 
 ## GAACTA
@@ -91,7 +91,7 @@ O facilitador não recebe horas a mais pelo material didático.
 ## O que cada tribunal define (valor informado pela pessoa, com aviso)
 
 1. **Mandados.** Reembolso por mandado, com valor e limite mensal do tribunal. Não acumula com diária. Oficial ad hoc recebe até 80%. Exemplo: Portaria TRE-MA nº 3/2026 ([DJE TRE-MA 49/2026](https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=MA&anoDiario=2026&numDiario=49)).
-2. **Substituição.** A resolução do TSE vale para o próprio TSE. TRE-AM tem regra própria (só busca).
+2. **Substituição.** No TSE, vale a remuneração mais vantajosa nos primeiros 30 dias e, depois, a da substituição. Não contam os dias não úteis antes ou depois do impedimento do titular, nem o afastamento do substituto. A resolução não diz o divisor. Vale só para o TSE; TRE-AM tem regra própria (só busca).
 3. **Assistência à saúde e auxílio-moradia.** No TSE, moradia de 25% do CJ até R$ 1.800,00 (só busca).
 4. **Hora extra noturna.** O TRE-RO conta 52min30s por hora, com 25% (Resolução nº 44/2026, art. 12). O TRE-MT veda hora extra das 22h às 5h, salvo no pleito.
 
@@ -108,17 +108,19 @@ O facilitador não recebe horas a mais pelo material didático.
 ## Decisões pendentes do usuário
 
 1. **GAACTA.** Perguntar "TSE ou TRE?" no card, ou calcular só os 15% e avisar quem é do TSE? Recomendação: perguntar.
-2. **Limite da LDO.** Usar R$ 1.153,37 antes do desconto dos auxílios, como o TRE-BA? O valor vem do Ato Conjunto TST/CSJT/GP nº 1/2026, e a conta do TRE-BA confirma. Recomendação: usar, com aviso.
+2. **Limite da LDO.** Usar R$ 1.153,37 antes do desconto dos auxílios, como o TRE-BA? O valor consta da Portaria TRE-AP nº 11/2026, e a conta do TRE-BA confirma. Recomendação: usar, com aviso.
 3. **Adicional noturno.** Abrir com a lei federal e aviso, ou deixar desligado? Recomendação: abrir com aviso.
 4. **Substituição.** Manter a divisão por 30 com aviso de que cada tribunal tem regra própria? Recomendação: manter.
 
 ## Falta confirmar
 
-1. Texto compilado da Resolução nº 22.901/2008, art. 2º, I, e da nº 20.703/2000, art. 4º. Pede abrir a página do TSE em um navegador comum.
-2. Meia diária e limite da LDO: um ato do TRE-RS compara a meia diária com o limite inteiro ([DJE TRE-RS 12/2026](https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=RS&anoDiario=2026&numDiario=12)). Na Justiça do Trabalho é metade do limite. Não muda o valor comum do servidor.
-3. Adicional em cidade de até 200 mil habitantes: a base de R$ 927,31 vem da leitura do art. 16. Nenhum pagamento real encontrado.
-4. Limite da LDO de 2027.
-5. Imposto e previdência da GECC: a resolução só diz que não se incorpora nem serve de base para outras vantagens.
+1. **Ofício-Circular GAB-DG TSE nº 07/2026:** deve trazer o limite da LDO e a forma de aplicar. É documento interno.
+2. **Resolução nº 23.323/2010 compilada:** o texto original foi lido. Falta conferir se os arts. 11 a 16 mudaram.
+3. **Adicional em cidade de até 200 mil habitantes:** 80% de R$ 741,84 (TRE-AP) ou de R$ 927,31. O art. 16 fala só em "diária de nível superior".
+4. **Meia diária e limite da LDO:** TRE-BA e TRE-GO usam metade do limite para juízes; um ato do TRE-RS usa o limite inteiro ([DJE TRE-RS 12/2026](https://dje-rest.tse.jus.br/dje/rest/downloadDiario?tribunal=RS&anoDiario=2026&numDiario=12)). Não muda o valor comum do servidor.
+5. **Limite da LDO de 2027.**
+
+A GECC fica fora da previdência (Lei nº 10.887/2004, art. 4º, § 1º, XVII).
 
 ## Para sair do beta
 
