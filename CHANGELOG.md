@@ -1,3 +1,8 @@
+## Plano de foco no PJU e no MPU — 28/12/2026
+
+- **Proposta:** [plano](src/docs/PLANO_FOCO_PJU_MPU_2026-12-28.md) para atender só o PJU e o MPU, com nova home, arquivamento dos demais órgãos e ordem de evolução.
+- **Não muda:** nada no site nem nos cálculos até a aprovação.
+
 ## IR por verba no card de férias — 28/12/2026
 
 - **Personalizar cálculo:** nos órgãos do Judiciário, cada verba do terço mostra o IR, já no padrão do órgão, com marca "alterado", aviso no card fechado e botão "Restaurar IR padrão".
