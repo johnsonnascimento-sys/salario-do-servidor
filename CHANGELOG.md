@@ -1,3 +1,11 @@
+## AQ de 2026 no Judiciário conforme a Lei nº 15.292/2025 — 28/12/2026
+
+- **Valor de referência na Justiça Federal:** passa de 5% para 6,5% da CJ-1, como manda o Anexo X da Lei nº 11.416/2006. O VR vai de R$ 549,54 para R$ 714,40 (janeiro a junho de 2026) e de R$ 593,50 para R$ 771,55 (desde julho de 2026). Muda também as verbas que usam o AQ na base.
+- **Opções novas:** graduação, certificação profissional e as somas de 0,5 a 2 VR. A ajuda do card explica quem pode usar cada uma.
+- **Banco:** migration `20261230160000_pju_aq_vr_options_and_cjf_rate.sql`. O CJF deixa de ter taxa própria e herda a do Judiciário.
+- **Não muda:** os demais múltiplos, conferidos com a lei, os outros órgãos e as linhas dos holerites salvos. Uma simulação do CJF recalculada passa a usar o VR correto.
+- **Teste:** `tests/fixedRulesMigration.test.ts`.
+
 ## AQ de graduação só para Técnico no Judiciário — 28/12/2026
 
 - **Correção:** até 12/2025, a opção de graduação (5%) deixa de aparecer para Analista e Auxiliar Judiciário, e o motor não paga a parcela nesses cargos. A lei só a prevê para Técnico (Lei nº 11.416/2006, art. 15, VI, incluído pela Lei nº 13.317/2016).

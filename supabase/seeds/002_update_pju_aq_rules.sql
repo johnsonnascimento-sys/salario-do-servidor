@@ -52,8 +52,10 @@ VALUES (
       "source": "Lei nº 15.292/2025",
       "titles": [
         {"value": 0, "label": "Nenhum"},
-        {"value": 1, "label": "Especialização (1,0x VR)"},
-        {"value": 2, "label": "2 especializações (2,0x VR)"},
+        {"value": 0.5, "label": "1 certificação profissional (0,5x VR)"},
+        {"value": 1, "label": "Especialização, graduação ou 2 certificações (1,0x VR)"},
+        {"value": 1.5, "label": "Especialização ou graduação, mais 1 certificação (1,5x VR)"},
+        {"value": 2, "label": "2 especializações ou outra soma no limite (2,0x VR)"},
         {"value": 3.5, "label": "Mestrado (3,5x VR)"},
         {"value": 5, "label": "Doutorado (5,0x VR)"}
       ],
