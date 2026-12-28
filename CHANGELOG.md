@@ -1,3 +1,9 @@
+## TJSP: sem o quadro "Para calcular, responda" — 28/12/2026
+
+- **Tela:** o quadro amarelo sai das etapas **Competência** e **Resultado**. A barra continua dizendo quantas respostas faltam, o resumo lateral (no computador) diz quais, e o menu marca as etapas.
+- **Não muda:** nenhum cálculo nem holerite salvo.
+- **Testes:** `npm run test:tjsp`.
+
 ## Contador de cargos sem os cargos em comissão do TJSP — 28/12/2026
 
 - **Página inicial:** o contador de cargos cadastrados passa a contar só os cargos efetivos do TJSP. Os cargos em comissão continuam no simulador e no comparador.

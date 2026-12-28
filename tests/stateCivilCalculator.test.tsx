@@ -5,7 +5,6 @@ import { searchCalculator } from '../src/components/Calculator/calculatorSearchI
 import { CALCULATOR_SECTIONS } from '../src/components/Calculator/calculatorSections';
 import {
     buildStateCivilSearchIndex,
-    STATE_CIVIL_ANSWER_TARGET,
     STATE_CIVIL_HASH_STEP_MAP,
     STATE_CIVIL_SECTIONS,
     STATE_CIVIL_STEP,
@@ -32,17 +31,14 @@ test('a folha civil usa as mesmas 12 etapas da folha federal', () => {
 });
 
 test('a simulação nova só pede o cargo: previdência e IAMSPE já vêm marcados, sem erro', async () => {
-    await mount(async ({ content, navigation, button, goTo, sidebar, tree }) => {
+    await mount(async ({ content, navigation, goTo, sidebar, tree }) => {
         assert.equal(navigation().props.sections.length, 12);
-        assert.match(textOf(content()), /Para calcular, responda/);
-        assert.match(textOf(content()), /deseja simular\.Versão beta: cálculo ainda não conferido com holerite real.*Para calcular, responda/);
+        assert.match(textOf(content()), /deseja simular\.Versão beta: cálculo ainda não conferido com holerite real/);
+        assert.doesNotMatch(textOf(content()), /Para calcular, responda|Escolha o cargo\./);
         assert.equal(content().findAllByProps({ id: 'calculator-error' }).length, 0);
         assert.match(sidebar(), /Falta 1 resposta/);
         assert.deepEqual(Object.keys(navigation().props.badges).map(Number), [STATE_CIVIL_STEP.competence, STATE_CIVIL_STEP.basic]);
 
-        // O aviso leva à etapa da pergunta.
-        await act(async () => button('Escolha o cargo.')!.props.onClick());
-        assert.equal(navigation().props.step, STATE_CIVIL_STEP.basic);
         await goTo(STATE_CIVIL_STEP.pension);
         const checked = content().findAllByProps({ type: 'radio' }).filter(item => item.props.checked);
         assert.deepEqual(checked.map(item => textOf(item.parent!)), ['Não, contribuo sobre toda a base', 'Não desconta']);
@@ -409,7 +405,6 @@ test('todo campo tem rótulo e a busca leva a um cartão que existe', async () =
         }
         const targets = [
             ...buildStateCivilSearchIndex(courtConfig).map(entry => entry.destination),
-            ...Object.values(STATE_CIVIL_ANSWER_TARGET).map(target => ({ kind: 'element' as const, ...target })),
             ...Object.entries(STATE_CIVIL_HASH_STEP_MAP).filter(([, step]) => step !== STATE_CIVIL_STEP.result)
                 .map(([hash, step]) => ({ kind: 'element' as const, step, elementId: hash.slice(1) })),
         ];

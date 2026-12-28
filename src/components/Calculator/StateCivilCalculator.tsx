@@ -16,7 +16,6 @@ import { hasStateCivilCeilingExcess, StateCivilCeilingSection } from './StateCiv
 import { StateCivilMemorySection } from './StateCivilMemorySection';
 import {
     buildStateCivilSearchIndex,
-    STATE_CIVIL_ANSWER_TARGET,
     STATE_CIVIL_HASH_STEP_MAP,
     STATE_CIVIL_SECTIONS,
     STATE_CIVIL_STEP,
@@ -44,7 +43,7 @@ export const StateCivilCalculator: React.FC<StatePayrollCalculatorProps> = (prop
         () => competence < courtConfig.stateCivilPayroll!.rules.first_competence || stateCivilCompetenceGaps(courtConfig, competence).length > 0,
         [courtConfig, competence],
     );
-    // Sem as respostas não há erro: a tela diz o que falta e onde responder.
+    // Sem as respostas não há erro: a barra diz quantas faltam, o resumo lateral diz quais e o menu marca as etapas.
     const missing = unavailable ? [] : missingStateCivilAnswers(courtConfig, competence, inputs);
     const missingIds = missing.map(item => item.id).join();
     const { mesRef, anoRef } = state;
@@ -67,7 +66,7 @@ export const StateCivilCalculator: React.FC<StatePayrollCalculatorProps> = (prop
         window.requestAnimationFrame(() => document.getElementById(removed.cardId)?.focus());
     };
 
-    const renderStep = ({ step, section, isResult, goTo }: StatePayrollStepView) => (
+    const renderStep = ({ step, section, isResult }: StatePayrollStepView) => (
         <>
             {(isResult || step === STATE_CIVIL_STEP.competence) && (
                 <section aria-labelledby="aviso-beta" className="rounded-xl border-2 border-warning-500 bg-warning-50 p-5 text-warning-800 dark:border-warning-500 dark:bg-warning-900/20 dark:text-warning-200">
@@ -83,24 +82,6 @@ export const StateCivilCalculator: React.FC<StatePayrollCalculatorProps> = (prop
                 <div id="calculator-error" role="alert" className="rounded-xl border border-error-300 bg-error-50 p-4 text-body text-error-700 dark:border-error-800 dark:bg-error-900/20 dark:text-error-300">
                     <p className="font-semibold">Não foi possível calcular esta simulação</p>
                     <p className="mt-1">{calculationError}</p>
-                </div>
-            )}
-            {missing.length > 0 && (isResult || step === STATE_CIVIL_STEP.competence) && (
-                <div role="status" className={stateCivilWarningClass}>
-                    <p className="flex items-center gap-2 font-bold">
-                        <AlertCircle size={18} className="shrink-0" aria-hidden="true" />
-                        Para calcular, responda:
-                    </p>
-                    <ul className="mt-1">
-                        {missing.map(({ id, message }) => (
-                            <li key={id}>
-                                <button type="button" className="min-h-11 text-left font-semibold underline underline-offset-4"
-                                    onClick={() => goTo({ kind: 'element', ...STATE_CIVIL_ANSWER_TARGET[id] })}>
-                                    {message}
-                                </button>
-                            </li>
-                        ))}
-                    </ul>
                 </div>
             )}
             {isResult && memory && !memory.definitive && (
