@@ -165,7 +165,6 @@ export const StateCivilStepFields: React.FC<Props> = ({ step, courtConfig, state
                             </p>
                         )}
                     </StateCivilCard>
-                    <StateCivilLeaveCashSection {...section} />
                 </div>
             );
         }
@@ -179,6 +178,7 @@ export const StateCivilStepFields: React.FC<Props> = ({ step, courtConfig, state
                     <StateCivilSubstitutionSection {...section} />
                     <StateCivilThirteenthSection {...section} />
                     <StateCivilVacationSection {...section} />
+                    <StateCivilLeaveCashSection {...section} />
                     <StateCivilWarrantSection {...section} />
                     {upcoming && <UpcomingCard items={upcoming} />}
                 </div>

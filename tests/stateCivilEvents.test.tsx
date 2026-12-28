@@ -120,7 +120,7 @@ test('pensão e verbas em dinheiro pela tela: perguntas, base personalizada, 13�
         assert.match(card('pensao-alimenticia'), money('1.779,81'));
         assert.doesNotMatch(card('pensao-alimenticia'), /Confira na decisão ou no acordo/);
 
-        await goTo(STATE_CIVIL_STEP.specialCompensation);
+        await goTo(STATE_CIVIL_STEP.credits);
         await check('Férias em dinheiro', true);
         assert.match(card('licenca-premio'), /informe quantos dias serão pagos/);
         await change('Dias pagos em dinheiro', '5');
@@ -140,7 +140,7 @@ test('pensão e verbas em dinheiro pela tela: perguntas, base personalizada, 13�
 
         await goTo(STATE_CIVIL_STEP.credits);
         await change('Terço nesta folha', '');
-        await goTo(STATE_CIVIL_STEP.specialCompensation);
+        await goTo(STATE_CIVIL_STEP.credits);
         await check('Férias em dinheiro', false);
         assert.equal(stateCivilInputsOf(latest.effectiveState).leaveCash, undefined);
         await goTo(STATE_CIVIL_STEP.discounts);

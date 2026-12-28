@@ -60,11 +60,11 @@ Quem está só em comissão não informa `pension`. Valor negativo, vazio ou fra
 | Vantagens pessoais | Quinquênios por quantidade ou data de ingresso, sexta-parte automática, opção sobre o AQ, décimos por valor e representação incorporada |
 | Benefícios | Auxílios: dias trabalhados, dias presenciais, auxílio-saúde com a idade e número de filhos |
 | Créditos eventuais | Diligências do Oficial de Justiça, em quadro separado do salário |
-| Gratificações e licenças | Gratificações que o cargo e a lotação admitem, insalubridade e RETEJ só para leitura. Licença-prêmio e férias em dinheiro, cada uma com dias, motivo e “Personalizar” |
+| Gratificações e licenças | Gratificações que o cargo e a lotação admitem, insalubridade e RETEJ só para leitura. |
 | Previdência e abono | SPPREV com ou sem teto, opção sobre as parcelas `option_off`, SP-PREVCOM e IAMSPE por idade. INSS para quem está só em comissão. Abono de permanência para titular de cargo efetivo |
 | Imposto de Renda | Dependentes e memória com o redutor |
 | Observações, Resultado | Iguais às da folha federal, com avisos, bases, códigos de folha e normas |
-| Créditos eventuais | Substituição: um bloco por cargo, com lotação, nível e dias por quantidade, períodos ou dias avulsos. 13º: antecipação ou acerto, com as respostas do ano e “Personalizar”. Terço de férias: inteiro ou proporcional, com dias, período e “Personalizar” |
+| Créditos eventuais | Substituição: um bloco por cargo, com lotação, nível e dias por quantidade, períodos ou dias avulsos. 13º: antecipação ou acerto, com as respostas do ano e “Personalizar”. Terço de férias: inteiro ou proporcional, com dias, período e “Personalizar”. Licença-prêmio e férias em dinheiro, cada uma com dias, motivo e “Personalizar” |
 | Descontos | Pensão alimentícia: percentual ou valor fixo, título e “Personalizar”. Abate-teto: estimativa, só para leitura |
 | Créditos (avulsos), Descontos (consignações, faltas e avulsos) | Cartão “Ainda não entra na conta”, com as verbas que ficam fora do líquido |
 

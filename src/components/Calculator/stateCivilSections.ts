@@ -13,11 +13,11 @@ const TEXTS: Partial<Record<number, Pick<CalculatorSection, 'description'> & Par
     [STATE_CIVIL_STEP.personalAdvantages]: { description: 'Quinquênios, sexta-parte e décimos incorporados.' },
     [STATE_CIVIL_STEP.benefits]: { description: 'Auxílios pagos por dia trabalhado, saúde e creche.' },
     [STATE_CIVIL_STEP.specialCompensation]: {
-        label: 'Gratificações e licenças', description: 'Marque as gratificações e a insalubridade que você recebe. A RETEJ entra sozinha. Licença-prêmio e férias em dinheiro também ficam aqui.',
+        label: 'Gratificações e licenças', description: 'Marque as gratificações e a insalubridade que você recebe. A RETEJ entra sozinha.',
     },
     [STATE_CIVIL_STEP.pension]: { description: 'Responda sobre a previdência e o IAMSPE. As duas respostas mudam o líquido. O abono de permanência também entra aqui.' },
     [STATE_CIVIL_STEP.incomeTax]: { description: 'Informe quantos dependentes são considerados para o Imposto de Renda. O resumo mostra a dedução e o redutor.' },
-    [STATE_CIVIL_STEP.credits]: { description: 'Substituição de cargo em comissão, 13º, terço de férias e, para o Oficial de Justiça, diligências.', hint: 'Substituição, 13º e férias' },
+    [STATE_CIVIL_STEP.credits]: { description: 'Substituição de cargo em comissão, 13º, terço de férias, licença-prêmio e férias em dinheiro e, para o Oficial de Justiça, diligências.', hint: 'Substituição, 13º e férias' },
     [STATE_CIVIL_STEP.discounts]: { description: 'Pensão alimentícia e conferência do teto. O abate-teto é só uma estimativa.' },
 };
 
@@ -43,7 +43,7 @@ export const STATE_CIVIL_HASH_STEP_MAP: Record<string, number> = {
     '#retej': STATE_CIVIL_STEP.specialCompensation,
     '#gratificacoes': STATE_CIVIL_STEP.specialCompensation,
     '#insalubridade': STATE_CIVIL_STEP.specialCompensation,
-    '#licenca-premio': STATE_CIVIL_STEP.specialCompensation,
+    '#licenca-premio': STATE_CIVIL_STEP.credits,
     '#pensao-alimenticia': STATE_CIVIL_STEP.discounts,
     '#abate-teto': STATE_CIVIL_STEP.discounts,
     '#previdencia': STATE_CIVIL_STEP.pension,
@@ -74,7 +74,7 @@ export const STATE_CIVIL_ANSWER_TARGET: Record<StateCivilAnswerId, { step: numbe
     decimo_terceiro: { step: STATE_CIVIL_STEP.credits, elementId: 'decimo-terceiro' },
     ferias: { step: STATE_CIVIL_STEP.credits, elementId: 'ferias' },
     abono: { step: STATE_CIVIL_STEP.pension, elementId: 'abono-permanencia' },
-    pecunia: { step: STATE_CIVIL_STEP.specialCompensation, elementId: 'licenca-premio' },
+    pecunia: { step: STATE_CIVIL_STEP.credits, elementId: 'licenca-premio' },
     pensao: { step: STATE_CIVIL_STEP.discounts, elementId: 'pensao-alimenticia' },
     diligencias: { step: STATE_CIVIL_STEP.credits, elementId: 'diligencias' },
     auxilios: { step: STATE_CIVIL_STEP.benefits, elementId: 'auxilios' },
@@ -109,7 +109,7 @@ export function buildStateCivilSearchIndex(config: CourtConfig): SearchEntry[] {
         searchElement(STATE_CIVIL_STEP.credits, 'diligencias', 'Diligências do Oficial de Justiça', ['mandados', 'ressarcimento', 'GRD', 'UFESP', 'cotas']),
         searchElement(STATE_CIVIL_STEP.credits, 'decimo-terceiro', '13º salário', ['gratificação natalina', 'antecipação', 'décimo terceiro', 'avos']),
         searchElement(STATE_CIVIL_STEP.credits, 'ferias', 'Terço de férias', ['1/3 de férias', 'terço constitucional', 'períodos de férias']),
-        searchElement(STATE_CIVIL_STEP.specialCompensation, 'licenca-premio', 'Licença-prêmio e férias em dinheiro', ['pecúnia', 'conversão em pecúnia', 'indenização de férias']),
+        searchElement(STATE_CIVIL_STEP.credits, 'licenca-premio', 'Licença-prêmio e férias em dinheiro', ['pecúnia', 'conversão em pecúnia', 'indenização de férias']),
         searchElement(STATE_CIVIL_STEP.discounts, 'pensao-alimenticia', 'Pensão alimentícia', ['alimentos', 'decisão judicial']),
         searchElement(STATE_CIVIL_STEP.discounts, 'abate-teto', 'Abate-teto constitucional', ['teto', 'subteto', 'limite da remuneração', 'corte']),
     ];
