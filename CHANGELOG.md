@@ -1,3 +1,11 @@
+## Vercel publica só a main — 28/12/2026
+
+- **Vercel:** branches e PRs deixam de gerar prévia. A conta atingiu o limite de 100 publicações por dia, e a maior parte eram prévias sem uso.
+- **Checagem:** "Padrão dos módulos da calculadora" passa a montar o site, o que antes só a prévia fazia antes do merge.
+- **Não muda:** cada merge na `main` continua publicando o site.
+- **Regra:** seção 15 do [PROJECT_RULES.md](PROJECT_RULES.md).
+- **Testes:** `scripts/test-p2-security.mjs`.
+
 ## Tributação em um só lugar nos cinco cards — 28/12/2026
 
 - **Tela:** "Personalizar cálculo" de horas extras, adicional noturno, insalubridade, periculosidade e penosidade volta a escolher só as verbas da base. IR, PSS e Funpresp ficam apenas em "Ajustar tributação".
