@@ -9,7 +9,6 @@
 
 import { resolveSpecificCreditAmounts } from '../specificCreditComposition';
 import { specificCreditParts } from '../../../../utils/specificCredits';
-import { untaxedAmount, untaxedShare } from '../../../../utils/baseIncomeTax';
 import { CourtConfig } from '../../../../types';
 import type { CalculatedNightShiftEntry, NightShiftEntry, NightShiftResult } from '../../../../types/nightShift';
 import { IAgencyCalculationParams } from '../types';
@@ -162,17 +161,12 @@ export async function calculateNightShift(params: IAgencyCalculationParams, base
             valorBruto = roundCurrency(rawValorAdicionalHora * horasComputadas);
         }
 
-        // O bruto informado não tem composição: o IR incide sobre o valor inteiro.
-        const valorSemIR = entry.valorBrutoManual !== undefined ? 0
-            : untaxedAmount(valorBruto, untaxedShare(base.items, entry.irPorVerba));
-
         return {
             id: entry.id || `noturno-${index}`,
             horasRelogio,
             horasComputadas: Math.round(horasComputadas * 10000) / 10000,
             horasJaConvertidas,
             valorBruto,
-            ...(valorSemIR > 0 ? { valorSemIR } : {}),
             isEA: Boolean(entry.isEA),
             excluirIR: Boolean(entry.excluirIR),
             inelegivelPorFuncao,

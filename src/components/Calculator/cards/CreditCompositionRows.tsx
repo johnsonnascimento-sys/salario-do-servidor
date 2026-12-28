@@ -1,45 +1,41 @@
 import React from 'react';
-import type { IncidenceChoicesOf, IncidenceCreditId } from '../../../types/creditIncidence';
+import type { CreditIncidenceChoices, IncidenceCreditId } from '../../../types/creditIncidence';
 import { formatCurrency } from '../../../utils/calculations';
 import { setIncidenceChoice } from '../../../utils/creditIncidenceChoices';
 
-export interface CreditCompositionRow<Id extends string = IncidenceCreditId> {
+export interface CreditCompositionRow {
     key: string;
     label: string;
-    /** Nome acessível da caixa, quando o rótulo sozinho não basta. */
-    ariaLabel?: string;
     amount: number;
     checked: boolean;
     disabled?: boolean;
     note?: string;
     onChange: (checked: boolean) => void;
     /** Verbas com incidência própria nesta linha; vazio para créditos avulsos. */
-    credits: Array<{ id: Id; label: string }>;
-    /** Mostra os descontos mesmo sem valor na linha, quando o valor depende de cada lançamento. */
-    alwaysTaxable?: boolean;
+    credits: Array<{ id: IncidenceCreditId; label: string }>;
 }
-export type IncidenceStandards<Id extends string = IncidenceCreditId> = Partial<Record<Id, { ir: boolean; pss: boolean }>>;
+export type IncidenceStandards = Partial<Record<IncidenceCreditId, { ir: boolean; pss: boolean }>>;
 
-interface Props<Id extends string> {
-    rows: CreditCompositionRow<Id>[];
+interface Props {
+    rows: CreditCompositionRow[];
     styles: Record<string, string>;
     /** Ausente quando o órgão não tem o cadastro de incidência. */
-    standards?: IncidenceStandards<Id>;
-    choices: IncidenceChoicesOf<Id>;
+    standards?: IncidenceStandards;
+    choices: CreditIncidenceChoices;
     /** Ausente quando a previdência não se aplica à verba, como no terço de férias. */
     pensionLabel?: string;
     /** Previdência digitada pela pessoa no vínculo de origem. */
     pensionInformed?: boolean;
     /** Explica a incidência dos créditos avulsos. */
-    rubricNote?: string;
+    rubricNote: string;
     helpText: string;
     restoreLabel: string;
-    onChoicesChange: (choices: IncidenceChoicesOf<Id>) => void;
+    onChoicesChange: (choices: CreditIncidenceChoices) => void;
 }
 
-export function CreditCompositionRows<Id extends string = IncidenceCreditId>({ rows, styles, standards, choices, pensionLabel, pensionInformed = false,
-    rubricNote, helpText, restoreLabel, onChoicesChange }: Props<Id>) {
-    const toggle = (credit: { id: Id; label: string }, tax: 'ir' | 'pss', text: string) => {
+export function CreditCompositionRows({ rows, styles, standards, choices, pensionLabel, pensionInformed = false,
+    rubricNote, helpText, restoreLabel, onChoicesChange }: Props) {
+    const toggle = (credit: { id: IncidenceCreditId; label: string }, tax: 'ir' | 'pss', text: string) => {
         const standard = standards![credit.id]![tax];
         const blocked = tax === 'pss' && pensionInformed;
         return <label className={`${styles.checkboxLabel} ${blocked ? 'cursor-not-allowed opacity-50' : ''}`}>
@@ -53,7 +49,7 @@ export function CreditCompositionRows<Id extends string = IncidenceCreditId>({ r
         <div className="flex flex-col divide-y divide-neutral-200 dark:divide-neutral-700">
             {rows.map(row => <div key={row.key} className="py-3">
                 <label className={`${styles.checkboxLabel} ${row.disabled ? 'opacity-50 cursor-not-allowed' : ''}`}>
-                    <input type="checkbox" className={styles.checkbox} disabled={row.disabled} checked={row.checked} aria-label={row.ariaLabel}
+                    <input type="checkbox" className={styles.checkbox} disabled={row.disabled} checked={row.checked}
                         onChange={event => row.onChange(event.target.checked)} />
                     <span className="flex-1 flex flex-col min-w-0">
                         <span className="flex items-center justify-between gap-2 min-w-0">
@@ -63,7 +59,7 @@ export function CreditCompositionRows<Id extends string = IncidenceCreditId>({ r
                         {row.note && <span className="text-body-xs text-neutral-400 dark:text-neutral-500 font-normal">{row.note}</span>}
                     </span>
                 </label>
-                {standards && row.checked && !row.disabled && (row.amount > 0 || row.alwaysTaxable) && (row.credits.length === 0
+                {standards && row.checked && !row.disabled && row.amount > 0 && (row.credits.length === 0
                     ? <p className="pl-7 text-body-xs text-neutral-500 dark:text-neutral-400">{rubricNote}</p>
                     : row.credits.filter(credit => standards[credit.id]).map(credit =>
                         <div key={credit.id} role="group" aria-label={`Descontos sobre ${credit.label}`} className="flex flex-wrap items-center gap-x-5 pl-7">

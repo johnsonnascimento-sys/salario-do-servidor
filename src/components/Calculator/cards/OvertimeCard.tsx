@@ -10,7 +10,6 @@ import { resolveOrgCapabilities } from '../../../services/config/orgCapabilities
 import { OvertimeSubstitutionSection } from '../OvertimeSubstitutionSection';
 import { OvertimeCustomizePanel } from '../OvertimeCustomizePanel';
 import { OvertimeNightSection } from '../OvertimeNightSection';
-import { BaseIncomeTaxNotice } from './BaseCompositionRows';
 
 interface OvertimeCardProps {
   entry: OvertimeEntry;
@@ -377,9 +376,6 @@ export const OvertimeCard: React.FC<OvertimeCardProps> = ({
               />
             )}
           </TaxAdjustmentPanel>
-          {!entry.excluirIR && (entry.valorBrutoManual === undefined || usarSubstituicaoFuncao) && (
-            <BaseIncomeTaxNotice items={baseItems} choices={entry.irPorVerba} alwaysTaxable={usarSubstituicaoFuncao ? ['funcao'] : []} />
-          )}
           <div className="flex justify-end border-t border-neutral-200 pt-4 dark:border-neutral-700">
             <button
               type="button"
@@ -409,12 +405,10 @@ export const OvertimeCard: React.FC<OvertimeCardProps> = ({
               current ? { ...current, composicaoBase: { ...current.composicaoBase, [key]: checked } } : current
             )
           }
-          onIncomeTaxChange={(irPorVerba) => setDraft((current) => (current ? { ...current, irPorVerba } : current))}
           onCancel={() => setDraft(null)}
           onApply={() => {
             saveEntry(savedEntry.id, {
               composicaoBase: draft.composicaoBase,
-              irPorVerba: draft.irPorVerba,
               jornadaPersonalizada: draft.jornadaPersonalizada,
               jornadaSemanal: draft.jornadaSemanal,
               divisor: draft.divisor,

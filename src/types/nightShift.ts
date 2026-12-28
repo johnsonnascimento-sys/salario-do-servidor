@@ -19,8 +19,6 @@ export interface NightShiftEntry {
     jornadaSemanal?: number;
     jornadaPersonalizada?: boolean;
     composicaoBase?: Record<string, boolean>;
-    /** Verbas da base tiradas do IR neste lançamento (`false`). */
-    irPorVerba?: Record<string, boolean>;
     valorBrutoManual?: number;
     isEA: boolean;
     excluirIR: boolean;
@@ -33,8 +31,6 @@ export interface CalculatedNightShiftEntry {
     horasComputadas: number;
     horasJaConvertidas: boolean;
     valorBruto: number;
-    /** Parte do valor fora do IR pelo ajuste por verba. */
-    valorSemIR?: number;
     isEA: boolean;
     excluirIR: boolean;
     inelegivelPorFuncao: boolean;

@@ -27,7 +27,6 @@ export const occupationalPayAuditRows = (memory: OccupationalPayMemory | undefin
         ...months,
         ['Total bruto', formatCurrency(memory.amount)],
         ['Tributação', regime[memory.tax]],
-        ...(memory.valorSemIR && memory.tax !== 'excluir' ? [['Parte sem IR (ajuste por verba)', formatCurrency(memory.valorSemIR)]] : []),
         ['Fonte da tributação padrão', memory.incomeTaxSource],
         ...(memory.exclusionReference ? [['Documento da exclusão de IR', memory.exclusionReference]] : []),
         ...(memory.funprespOption ? [

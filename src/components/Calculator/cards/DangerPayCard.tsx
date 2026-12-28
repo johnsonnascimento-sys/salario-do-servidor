@@ -3,8 +3,7 @@ import React from 'react';
 import type { CalculatorState, CourtConfig } from '../../../types';
 import type { OccupationalPayInput } from '../../../types/occupationalPay';
 import { buildOccupationalComposicaoBase, OCCUPATIONAL_LABELS } from '../../../services/agency/engine/modules/occupationalPayCalculations';
-import { OccupationalBaseCustomizer, OccupationalBaseCustomizerButton, type OccupationalBaseDraft } from './OccupationalBaseCustomizer';
-import { BaseIncomeTaxNotice } from './BaseCompositionRows';
+import { OccupationalBaseCustomizer, OccupationalBaseCustomizerButton } from './OccupationalBaseCustomizer';
 import { FunprespClassification } from '../PensionRubricFields';
 import { funprespCheckboxClass, FunprespAdjustment, IR_OPTIONS, IR_SUMMARY, PSS_OPTIONS, TaxAdjustmentPanel, TaxChoices } from '../TaxAdjustmentPanel';
 
@@ -22,7 +21,7 @@ interface Props {
 
 export function DangerPayCard({ state, update, entryId, courtConfig, careerBasicSalary, styles }: Props) {
     const [taxOpen, setTaxOpen] = React.useState(false);
-    const [draft, setDraft] = React.useState<OccupationalBaseDraft | null>(null);
+    const [draft, setDraft] = React.useState<Record<string, boolean> | null>(null);
     const entries = state.occupationalPayEntries ?? [];
     const entry = entries.find(item => item.id === entryId && item.modality === 'danger');
     const memory = state.occupationalPayMemories?.find(item => item.entryId === entryId);
@@ -106,19 +105,17 @@ export function DangerPayCard({ state, update, entryId, courtConfig, careerBasic
                     </button>}
             </FunprespAdjustment>
         </TaxAdjustmentPanel>
-        {irRegime !== 'excluir' && <BaseIncomeTaxNotice items={baseItems} choices={entry.irPorVerba} />}
-        <OccupationalBaseCustomizerButton onOpen={() => setDraft({ composicaoBase: entry.composicaoBase, irPorVerba: entry.irPorVerba })} />
+        <OccupationalBaseCustomizerButton onOpen={() => setDraft({ ...(entry.composicaoBase ?? {}) })} />
         </>}
         <OccupationalBaseCustomizer
             title="Personalizar periculosidade"
             ariaLabel="Personalizar cálculo de Periculosidade"
             items={baseItems}
             draft={draft}
-            untaxed={irRegime === 'excluir'}
             onChangeDraft={setDraft}
             onCancel={() => setDraft(null)}
             onApply={() => {
-                if (draft) edit(draft);
+                edit({ composicaoBase: draft ?? undefined });
                 setDraft(null);
             }}
             styles={styles}

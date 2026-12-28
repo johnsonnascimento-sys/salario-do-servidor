@@ -3,7 +3,7 @@
   "presets": ["adicional_noturno"],
   "steps": [],
   "card": {
-    "files": ["src/components/Calculator/cards/NightShiftCard.tsx", "src/components/Calculator/cards/BaseCompositionRows.tsx"],
+    "files": ["src/components/Calculator/cards/NightShiftCard.tsx"],
     "entry": "src/components/Calculator/PresetCardContent.tsx"
   },
   "engine": {
@@ -32,5 +32,5 @@
     "src/utils/payslipRows.ts"
   ],
   "rule": "src/docs/regras/ADICIONAL_NOTURNO.md",
-  "tests": ["tests/nightShift.test.ts", "tests/nightShiftCard.test.tsx", "tests/baseIncomeTax.test.tsx"]
+  "tests": ["tests/nightShift.test.ts", "tests/nightShiftCard.test.tsx"]
 }

@@ -1,3 +1,12 @@
+## Tributação em um só lugar nos cinco cards — 28/12/2026
+
+- **Tela:** "Personalizar cálculo" de horas extras, adicional noturno, insalubridade, periculosidade e penosidade volta a escolher só as verbas da base. IR, PSS e Funpresp ficam apenas em "Ajustar tributação".
+- **Motivo:** a caixa de IR por verba, incluída no mesmo dia, repetia a decisão em dois lugares. O adicional pago é uma parcela única.
+- **Cálculo:** simulação salva com IR retirado de alguma verba nesses cards volta a ter IR sobre o valor inteiro. As demais não mudam. Sem mudança no banco.
+- **Não muda:** 13º e férias continuam com IR e previdência por verba.
+- **Regra:** [Composição da base](src/docs/regras/HORAS_EXTRAS.md#composição-da-base).
+- **Testes:** `tests/overtimeFederal.test.ts`.
+
 ## IR por verba nos demais cards — 28/12/2026
 
 - **Tela:** "Personalizar cálculo" de horas extras, adicional noturno, insalubridade, periculosidade e penosidade mostra a caixa de IR em cada verba da base, com a marca "alterado" e o botão "Restaurar IR padrão". O card fechado avisa quais verbas estão sem IR.
@@ -5,8 +14,7 @@
 - **Previdência:** sem caixa por verba, porque essas parcelas ficam fora do PSS.
 - **Fora desta entrega:** cards sem composição por verba, como substituição, GECC, diárias e auxílios, e as licenças compensatórias, já pagas sem IR e sem previdência.
 - **Não muda:** simulações sem ajuste. Sem mudança no banco.
-- **Regra:** [IR por verba da base](src/docs/regras/HORAS_EXTRAS.md#ir-por-verba-da-base).
-- **Testes:** `tests/baseIncomeTax.test.tsx`.
+- **Situação:** retirado no mesmo dia, conforme a entrada acima.
 
 ## Previdência da GAE/GAS no 13º do PJU — 28/12/2026
 

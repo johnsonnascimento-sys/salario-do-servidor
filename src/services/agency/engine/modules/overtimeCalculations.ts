@@ -8,7 +8,6 @@
  */
 
 import { specificCreditParts } from '../../../../utils/specificCredits';
-import { untaxedAmount, untaxedShare } from '../../../../utils/baseIncomeTax';
 import { CourtConfig, OvertimeEntry } from '../../../../types';
 import type { OvertimeFunctionDetail } from '../../../../types/irEa';
 import { resolveSpecificCreditAmounts } from '../specificCreditComposition';
@@ -35,7 +34,6 @@ export interface OvertimeResult {
         heVal50Noturna?: number;
         heVal100Noturna?: number;
         heTotal: number;
-        valorSemIR?: number;
         isEA: boolean;
         excluirIR: boolean;
         usarSubstituicaoFuncao: boolean;
@@ -188,9 +186,6 @@ export async function calculateOvertime(params: IAgencyCalculationParams, base?:
             let heVal100 = 0;
             let heVal50Noturna = 0;
             let heVal100Noturna = 0;
-            // Por função substituída, a base e a parte sem IR mudam a cada função.
-            let functionGross = 0;
-            let functionUntaxed = 0;
             let horas50NoturnasComputadas = 0;
             let horas100NoturnasComputadas = 0;
             const detalhamentoPorFuncao: OvertimeFunctionDetail[] | undefined = entry.usarSubstituicaoFuncao ? [] : undefined;
@@ -249,7 +244,6 @@ export async function calculateOvertime(params: IAgencyCalculationParams, base?:
                         heVal100 += res.v100;
                         detail.heVal50 = res.v50;
                         detail.heVal100 = res.v100;
-                        let functionTotal = res.v50 + res.v100;
                         if (nightOvertimeEnabled && entry.incluirNoturno && (h50Not > 0 || h100Not > 0)) {
                             const exactH50Not = convertToNightHours(h50Not, nightReducedMinutes, alreadyConv);
                             const exactH100Not = convertToNightHours(h100Not, nightReducedMinutes, alreadyConv);
@@ -261,10 +255,7 @@ export async function calculateOvertime(params: IAgencyCalculationParams, base?:
                             heVal100Noturna += v100Not;
                             detail.heVal50Noturna = v50Not;
                             detail.heVal100Noturna = v100Not;
-                            functionTotal += v50Not + v100Not;
                         }
-                        functionGross += functionTotal;
-                        functionUntaxed += functionTotal * untaxedShare(res.base.items, entry.irPorVerba);
                     }
                     detalhamentoPorFuncao!.push(detail);
                 }
@@ -321,12 +312,6 @@ export async function calculateOvertime(params: IAgencyCalculationParams, base?:
             horas50NoturnasComputadas = Math.round(horas50NoturnasComputadas * 10000) / 10000;
             horas100NoturnasComputadas = Math.round(horas100NoturnasComputadas * 10000) / 10000;
 
-            // O bruto informado não tem composição: o IR incide sobre o valor inteiro.
-            const semIR = entry.valorBrutoManual !== undefined && !entry.usarSubstituicaoFuncao ? 0
-                : entry.usarSubstituicaoFuncao ? (functionGross > 0 ? functionUntaxed / functionGross : 0)
-                    : untaxedShare(unitRes.base.items, entry.irPorVerba);
-            const valorSemIR = untaxedAmount(heTotal, semIR);
-
             const valorHora50Noturna = nightOvertimeEnabled ? roundCurrency(valorHoraNormal * he50 * (1 + nightRate)) : undefined;
             const valorHora100Noturna = nightOvertimeEnabled ? roundCurrency(valorHoraNormal * he100 * (1 + nightRate)) : undefined;
 
@@ -344,7 +329,6 @@ export async function calculateOvertime(params: IAgencyCalculationParams, base?:
                     noturnoBloqueadoPorFuncao,
                 } : {}),
                 heTotal,
-                ...(valorSemIR > 0 ? { valorSemIR } : {}),
                 isEA: Boolean(entry.isEA),
                 excluirIR: Boolean(entry.excluirIR),
                 usarSubstituicaoFuncao: Boolean(entry.usarSubstituicaoFuncao),
