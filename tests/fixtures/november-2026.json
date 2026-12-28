@@ -458,7 +458,50 @@
     "aq_rules": {
       "graduacao": 0.0,
       "treinamento_max": 0.03,
-      "treinamento_coef": 0.01
+      "treinamento_coef": 0.01,
+      "vr_multiples": {
+        "source": "Lei nº 15.292/2025",
+        "titles": [
+          {
+            "value": 0,
+            "label": "Nenhum"
+          },
+          {
+            "value": 1,
+            "label": "Especialização (1,0x VR)"
+          },
+          {
+            "value": 2,
+            "label": "2 especializações (2,0x VR)"
+          },
+          {
+            "value": 3.5,
+            "label": "Mestrado (3,5x VR)"
+          },
+          {
+            "value": 5,
+            "label": "Doutorado (5,0x VR)"
+          }
+        ],
+        "training": [
+          {
+            "value": 0,
+            "label": "Nenhum"
+          },
+          {
+            "value": 0.2,
+            "label": "120h (0,2x VR)"
+          },
+          {
+            "value": 0.4,
+            "label": "240h (0,4x VR)"
+          },
+          {
+            "value": 0.6,
+            "label": "360h (0,6x VR)"
+          }
+        ]
+      }
     },
     "dailies_rules": {
       "embarkation_label": "Adicional de embarque e desembarque",
@@ -523,7 +566,9 @@
           "analista": 0.55
         },
         "embarkation_percentage_full": 0.4,
-        "embarkation_percentage_half": 0.2
+        "embarkation_percentage_half": 0.2,
+        "assistance_percentage": 0.8,
+        "full_time_accompaniment_percentage": 0.9
       },
       "embarkation_additional": {
         "metade": 293.39,
@@ -537,6 +582,7 @@
       "month_day_divisor": 30,
       "transport_workdays": 22,
       "overtime_month_hours": 175,
+      "overtime_multipliers": { "he50": 1.5, "he100": 2 },
       "transport_discount_rate": 0.06,
       "specific_gratification_rate": 0.35
     },

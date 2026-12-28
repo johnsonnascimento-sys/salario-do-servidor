@@ -41,12 +41,10 @@ export const buildOvertimeGrossLines = (
   const unitLines: PresetGrossLine[] = [];
   if (entry.valorHoraNormal !== undefined && entry.valorHoraNormal > 0) {
     const vNormal = entry.valorHoraNormal;
-    const v50 = entry.valorHora50 || roundCurrency(vNormal * 1.5);
-    const v100 = entry.valorHora100 || roundCurrency(vNormal * 2.0);
     unitLines.push(
       { label: `Valor da Hora Normal (divisor ${divisor})`, value: vNormal },
-      { label: 'Valor unitário da Hora (+50%)', value: v50 },
-      { label: 'Valor unitário da Hora (+100%)', value: v100 }
+      { label: 'Valor unitário da Hora (+50%)', value: entry.valorHora50 ?? 0 },
+      { label: 'Valor unitário da Hora (+100%)', value: entry.valorHora100 ?? 0 }
     );
     if (entry.valorHora50Noturna !== undefined && entry.valorHora100Noturna !== undefined) {
       unitLines.push(

@@ -29,6 +29,7 @@ const pickInputs = (state: CalculatorState): Draft => Object.fromEntries(editabl
 const actionClass = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-neutral-300 px-4 py-2 text-body font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary-700 dark:border-neutral-600';
 const sectionClass = 'space-y-3 border-t border-neutral-200 pt-4 dark:border-neutral-700';
 const hintClass = 'text-body-xs text-neutral-500 dark:text-neutral-400';
+const percentLabel = (rate: number | undefined, before: string, after = '') => rate ? `${before}${(rate * 100).toLocaleString('pt-BR')}%${after}` : '';
 const nonNegative = (value: string) => Math.max(0, Number(value) || 0);
 
 const Totals: React.FC<{ bruto: number; discounts: number; net: number; label?: string }> = ({ bruto, discounts, net, label }) => <dl aria-label={label || 'Totais de diárias'} className="divide-y divide-neutral-200 dark:divide-neutral-700">
@@ -50,6 +51,7 @@ export const DailiesCard: React.FC<DailiesCardProps> = ({ state: savedState, inp
     const state = useMemo(() => draft ? { ...inputs, ...draft } : inputs, [inputs, draft]);
     const info = getDailiesPresentation(state, courtConfig);
     const mandatoryDiscounts = courtConfig?.dailies?.discountRules?.mandatoryBenefitDiscounts === true;
+    const derived = courtConfig?.dailies?.derivedFromMinister;
     const { embarkationMode, authorityOptions, isMagistrate, period, label: additionalLabel } = info;
     const usesEmbarkationSelector = embarkationMode === 'selector';
     const isPeriod = state.diariasModoDesconto === 'periodo';
@@ -227,14 +229,14 @@ export const DailiesCard: React.FC<DailiesCardProps> = ({ state: savedState, inp
                     if (checked) { if (!state.diariasEquipeTrabalhoMaiorCargo) update('diariasEquipeTrabalhoMaiorCargo', defaultTeam); update('diariasAssessoramentoMagistrado', false); update('diariasAcompanhamentoIntegral', false); }
                 })}
                 {state.diariasEquipeTrabalho && <><label htmlFor={`${id}-team`} className={styles.label}>Maior diária entre os membros da equipe</label><select id={`${id}-team`} className={styles.input} value={state.diariasEquipeTrabalhoMaiorCargo || defaultTeam} onChange={e => update('diariasEquipeTrabalhoMaiorCargo', e.target.value)}>{teamOptions.map(option => <option key={option.id} value={option.id}>{option.label} — {formatCurrency(resolveDailiesDailyRate({ dailiesConfig: courtConfig?.dailies, cargo: option.cargo, funcao: option.funcao, hasCommissionRole: Boolean(option.funcao) }))}</option>)}</select><p className={hintClass}>Aplica-se o maior valor entre a diária do próprio servidor e a diária informada da equipe.</p></>}
-                {check('diariasAssessoramentoMagistrado', isMpuDailies ? 'Assessoramento técnico direto a Membro do MPU (60%)' : 'Assessoramento direto / segurança a magistrado', checked => {
+                {check('diariasAssessoramentoMagistrado', isMpuDailies ? `Assessoramento técnico direto a Membro do MPU${percentLabel(derived?.assistancePercentage, ' (', ')')}` : 'Assessoramento direto / segurança a magistrado', checked => {
                     update('diariasAssessoramentoMagistrado', checked);
                     if (checked) update('diariasEquipeTrabalho', false); else update('diariasAcompanhamentoIntegral', false);
                 })}
                 {state.diariasAssessoramentoMagistrado && <>
                     <label htmlFor={`${id}-authority`} className={styles.label}>Autoridade assistida</label>
                     <select id={`${id}-authority`} className={styles.input} value={info.params.diariasAutoridadeAssistida} onChange={e => update('diariasAutoridadeAssistida', e.target.value)}>{authorityOptions.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}</select>
-                    {check('diariasAcompanhamentoIntegral', isMpuDailies ? 'Assessoramento técnico especial (tempo integral e mesma hospedagem — 80%)' : 'Acompanhamento em tempo integral e hospedagem no mesmo local')}
+                    {check('diariasAcompanhamentoIntegral', isMpuDailies ? `Assessoramento técnico especial (tempo integral e mesma hospedagem${percentLabel(derived?.fullTimeAccompanimentPercentage, ' — ')})` : 'Acompanhamento em tempo integral e hospedagem no mesmo local')}
                     {info.assisted && <p className={hintClass}>Diária aplicada: {formatCurrency(info.assisted.serverRate)} ({(info.assisted.percentage * 100).toLocaleString('pt-BR')}% da diária da autoridade assistida).</p>}
                 </>}
             </section>}

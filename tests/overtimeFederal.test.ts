@@ -30,7 +30,7 @@ const mockDb = {
                 specific_gratification_rate: 0.35,
                 vr_rate_on_cj1: 0.05,
                 month_day_divisor: 30,
-                overtime_month_hours: 200,
+                overtime_month_hours: 200, overtime_multipliers: { he50: 1.5, he100: 2 },
                 transport_workdays: 22,
                 transport_discount_rate: 0.06,
                 irrf_top_rate: 0.275
@@ -82,7 +82,7 @@ const makeMockConfig = (overtimeMonthHours = 200): CourtConfig => ({
         specificGratificationRate: 0.35,
         vrRateOnCj1: 0.05,
         monthDayDivisor: 30,
-        overtimeMonthHours,
+        overtimeMonthHours, overtimeMultipliers: { he50: 1.5, he100: 2 },
         transportWorkdays: 22,
         transportDiscountRate: 0.06,
         irrfTopRate: 0.275
@@ -875,4 +875,25 @@ test('HE por função substituída: limite da GAS de pesquisa usa a alíquota co
     // Vencimento 9.052,83: 25% = 2.263,21 e 35% = 3.168,49; a FC-5 paga 2.662,06.
     assert.equal(await eligible('gas_pesquisa'), true);
     assert.equal(await eligible('gas'), false);
+});
+
+test('HE usa os acréscimos do banco e avisa quando faltam', async () => {
+    const config = makeMockConfig(200);
+    const run = (overtimeMultipliers?: { he50: number; he100: number }, overtimeEntries: any[] = [
+        { id: 'he', qtd50: 1, qtd100: 1, divisor: 200, isEA: false, excluirIR: false, composicaoBase: { gaj: false } }
+    ]) => calculateOvertime({
+        agencyConfig: { ...config, payrollRules: { ...config.payrollRules!, overtimeMultipliers } },
+        periodo: 0, cargo: 'tecnico', padrao: 'C13', funcao: 'sem_funcao', gratEspecificaTipo: '0',
+        aqTituloPerc: 0, aqTreinoPerc: 0, aqTituloVR: 0, aqTreinoVR: 0, overtimeEntries,
+    } as any);
+    const { mapEffectiveConfigToCourtConfig: map } = await import('../src/services/config/mapEffectiveConfig');
+    assert.deepEqual(map({ payroll_rules: { overtime_multipliers: { he50: 1.6, he100: 2.2 } } } as any).payrollRules?.overtimeMultipliers,
+        { he50: 1.6, he100: 2.2 });
+    // 9.052,83 ÷ 200 = 45,26415
+    const usual = await run({ he50: 1.5, he100: 2 });
+    assert.deepEqual([usual.heVal50, usual.heVal100], [67.9, 90.53]);
+    const other = await run({ he50: 1.6, he100: 2.2 });
+    assert.deepEqual([other.heVal50, other.heVal100], [72.42, 99.58]);
+    await assert.rejects(run(undefined), /acréscimos de 50% e 100% não estão cadastrados/);
+    assert.equal((await run(undefined, [])).heTotal, 0, 'sem hora extra, a folha não depende da regra');
 });

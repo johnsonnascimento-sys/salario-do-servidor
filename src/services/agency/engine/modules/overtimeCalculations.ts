@@ -17,7 +17,7 @@ import { calculatePss } from '../../../../core/calculations/taxUtils';
 import { IAgencyCalculationParams } from '../types';
 import { getDataForPeriod, calculateTrainingAq, normalizeAQPercent, resolveSecondaryGratificationForParams,
     specificGratificationFromBase, substitutionReferenceGratification, type BaseComponents } from './baseCalculations';
-import { isNoFunction } from './configRules';
+import { getOvertimeMultipliers, isNoFunction } from './configRules';
 import { resolveCommissionPay } from './commissionCalculations';
 import { resolveCommissionAlternativePay } from './commissionContext';
 import { convertToNightHours, isNightShiftBlockedByCommission } from './nightShiftCalculations';
@@ -158,18 +158,20 @@ export async function calculateOvertime(params: IAgencyCalculationParams, base?:
         ];
         return { items, total: items.reduce((sum, part) => sum + (part.selecionado ? part.valor : 0), 0) };
     };
+    const overtimeEntries = params.overtimeEntries || [];
+    const hasOvertime = overtimeEntries.length > 0 || Boolean(params.heQtd50) || Boolean(params.heQtd100);
+    const { he50, he100 } = hasOvertime ? getOvertimeMultipliers(config) : { he50: 0, he100: 0 };
     const calcHEForFunction = (funcKey: string, q50: number, q100: number, divisor: number, entry?: OvertimeEntry) => {
         const base = buildBase(funcKey, entry);
         const paramValorHora = divisor > 0 ? base.total / divisor : 0;
         return {
             base,
-            v50: paramValorHora * 1.5 * q50,
-            v100: paramValorHora * 2.0 * q100,
+            v50: paramValorHora * he50 * q50,
+            v100: paramValorHora * he100 * q100,
             valorHora: paramValorHora
         };
     };
 
-    const overtimeEntries = params.overtimeEntries || [];
     const fallbackDivisor = resolveOrgCapabilities(config).overtime.defaultDivisor;
     const checkGaactaIncompatibility = (heTotal: number) => {
         if (params.commissionProfile && (specificCredits.gaacta ?? 0) > 0 && heTotal > 0 && !params.gaactaRecesso) {
@@ -246,8 +248,8 @@ export async function calculateOvertime(params: IAgencyCalculationParams, base?:
                             const exactH100Not = convertToNightHours(h100Not, nightReducedMinutes, alreadyConv);
                             horas50NoturnasComputadas += exactH50Not;
                             horas100NoturnasComputadas += exactH100Not;
-                            const v50Not = res.valorHora * 1.5 * (1 + nightRate) * exactH50Not;
-                            const v100Not = res.valorHora * 2.0 * (1 + nightRate) * exactH100Not;
+                            const v50Not = res.valorHora * he50 * (1 + nightRate) * exactH50Not;
+                            const v100Not = res.valorHora * he100 * (1 + nightRate) * exactH100Not;
                             heVal50Noturna += v50Not;
                             heVal100Noturna += v100Not;
                             detail.heVal50Noturna = v50Not;
@@ -291,8 +293,8 @@ export async function calculateOvertime(params: IAgencyCalculationParams, base?:
 
             const unitRes = calcHEForFunction(params.funcao, 1, 0, entryDivisor, entry);
             const valorHoraNormal = roundCurrency(unitRes.valorHora);
-            const valorHora50 = roundCurrency(valorHoraNormal * 1.5);
-            const valorHora100 = roundCurrency(valorHoraNormal * 2.0);
+            const valorHora50 = roundCurrency(valorHoraNormal * he50);
+            const valorHora100 = roundCurrency(valorHoraNormal * he100);
 
             if (nightOvertimeEnabled && entry.incluirNoturno && !entry.usarSubstituicaoFuncao && entry.valorBrutoManual === undefined) {
                 const q50Not = Math.max(0, Number(entry.qtd50Noturna || 0));
@@ -301,16 +303,16 @@ export async function calculateOvertime(params: IAgencyCalculationParams, base?:
                 const exactH100 = convertToNightHours(q100Not, nightReducedMinutes, alreadyConv);
                 horas50NoturnasComputadas = exactH50;
                 horas100NoturnasComputadas = exactH100;
-                heVal50Noturna = roundCurrency(unitRes.valorHora * 1.5 * (1 + nightRate) * exactH50);
-                heVal100Noturna = roundCurrency(unitRes.valorHora * 2.0 * (1 + nightRate) * exactH100);
+                heVal50Noturna = roundCurrency(unitRes.valorHora * he50 * (1 + nightRate) * exactH50);
+                heVal100Noturna = roundCurrency(unitRes.valorHora * he100 * (1 + nightRate) * exactH100);
                 heTotal = sumCurrency([heTotal, heVal50Noturna, heVal100Noturna]);
             }
 
             horas50NoturnasComputadas = Math.round(horas50NoturnasComputadas * 10000) / 10000;
             horas100NoturnasComputadas = Math.round(horas100NoturnasComputadas * 10000) / 10000;
 
-            const valorHora50Noturna = nightOvertimeEnabled ? roundCurrency(valorHoraNormal * 1.5 * (1 + nightRate)) : undefined;
-            const valorHora100Noturna = nightOvertimeEnabled ? roundCurrency(valorHoraNormal * 2.0 * (1 + nightRate)) : undefined;
+            const valorHora50Noturna = nightOvertimeEnabled ? roundCurrency(valorHoraNormal * he50 * (1 + nightRate)) : undefined;
+            const valorHora100Noturna = nightOvertimeEnabled ? roundCurrency(valorHoraNormal * he100 * (1 + nightRate)) : undefined;
 
             return {
                 id: entry.id || `he-${index}`,
@@ -372,8 +374,8 @@ export async function calculateOvertime(params: IAgencyCalculationParams, base?:
                 usarSubstituicaoFuncao: false,
                 divisor: legacyDivisor,
                 valorHoraNormal,
-                valorHora50: roundCurrency(valorHoraNormal * 1.5),
-                valorHora100: roundCurrency(valorHoraNormal * 2.0)
+                valorHora50: roundCurrency(valorHoraNormal * he50),
+                valorHora100: roundCurrency(valorHoraNormal * he100)
             }
         ]
     };

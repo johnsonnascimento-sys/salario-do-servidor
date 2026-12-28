@@ -31,7 +31,23 @@ VALUES (
   '{
     "graduacao": 0.0,
     "treinamento_coef": 0.01,
-    "treinamento_max": 0.03
+    "treinamento_max": 0.03,
+    "vr_multiples": {
+      "source": "Lei nº 15.292/2025",
+      "titles": [
+        {"value": 0, "label": "Nenhum"},
+        {"value": 1, "label": "Especialização (1,0x VR)"},
+        {"value": 2, "label": "2 especializações (2,0x VR)"},
+        {"value": 3.5, "label": "Mestrado (3,5x VR)"},
+        {"value": 5, "label": "Doutorado (5,0x VR)"}
+      ],
+      "training": [
+        {"value": 0, "label": "Nenhum"},
+        {"value": 0.2, "label": "120h (0,2x VR)"},
+        {"value": 0.4, "label": "240h (0,4x VR)"},
+        {"value": 0.6, "label": "360h (0,6x VR)"}
+      ]
+    }
   }'::jsonb,
   '2026-01-01',
   NULL

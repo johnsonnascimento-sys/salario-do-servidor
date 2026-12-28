@@ -27,7 +27,7 @@ const courtConfig = mapEffectiveConfigToCourtConfig({
     ...baseline.globalTables, salary_bases: baseline.salaryBasesByPower.PJU,
     payroll_rules: {
         gaj_rate: 1.4, vr_rate_on_cj1: 0.065, specific_gratification_rate: 0.35, transport_workdays: 22,
-        transport_discount_rate: 0.06, overtime_month_hours: 175, month_day_divisor: 30, irrf_top_rate: 0.275,
+        transport_discount_rate: 0.06, overtime_month_hours: 175, overtime_multipliers: { he50: 1.5, he100: 2 }, month_day_divisor: 30, irrf_top_rate: 0.275,
     },
     adjustment_schedule: baseline.adjustmentSchedule,
     career_catalog: {

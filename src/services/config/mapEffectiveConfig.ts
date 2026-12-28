@@ -395,6 +395,7 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
                 vrRateOnCj1: effective.payroll_rules.vr_rate_on_cj1,
                 monthDayDivisor: effective.payroll_rules.month_day_divisor,
                 overtimeMonthHours: effective.payroll_rules.overtime_month_hours,
+                overtimeMultipliers: effective.payroll_rules.overtime_multipliers,
                 transportWorkdays: effective.payroll_rules.transport_workdays,
                 transportDiscountRate: effective.payroll_rules.transport_discount_rate,
                 irrfTopRate: effective.payroll_rules.irrf_top_rate,
@@ -406,6 +407,7 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
                 oldSystem: effective.aq_rules.old_system,
                 newSystem: effective.aq_rules.new_system,
                 trainingSetRate: effective.aq_rules.treinamento_coef,
+                vrMultiples: effective.aq_rules.vr_multiples,
             }
             : undefined,
         previdenciaComplementar: effective.previdencia_complementar ? {

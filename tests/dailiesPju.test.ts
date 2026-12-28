@@ -25,7 +25,7 @@ test('JMU e CJF usam o auxílio-transporte após a cota-parte nas diárias e no 
             payrollRules: {
                 monthDayDivisor: 30, transportWorkdays: 22, transportDiscountRate: 0.06,
                 gajRate: 1.4, specificGratificationRate: 0.35, vrRateOnCj1: 0.05,
-                overtimeMonthHours: 200, irrfTopRate: 0.275
+                overtimeMonthHours: 200, overtimeMultipliers: { he50: 1.5, he100: 2 }, irrfTopRate: 0.275
             },
             dailies: {
                 rates: { tecnico: 660.13 },
@@ -399,7 +399,7 @@ test('tabela nominal ativa do CJF substitui valores derivados e mantém os parâ
     const { dailies } = mapEffectiveConfigToCourtConfig({ org_slug: 'cjf', dailies_rules: {
         rates: previous.rates, embarkation_additional: previous.embarkation_additional,
         derived_from_minister: { enabled: true, minister_per_diem: 1466.95,
-            rates_percentages: { tecnico: 0.45 }, embarkation_percentage_full: 0.44 },
+            rates_percentages: { tecnico: 0.45 }, assistance_percentage: 0.8, embarkation_percentage_full: 0.44 },
         tariff_versions: [previous, active],
         discount_rules: { transport_divisor: 22, return_day_half_discount_business_day: true }
     } } as EffectiveConfig);
@@ -1138,4 +1138,16 @@ test('resolveDailiesDailyRate e calculateDailies para Justiça Federal (CJF / TR
     // Diária = R$ 806,82 * 2 = 1.613,64 + Adicional de transporte (50% = 322,73) = 1.936,37
     assert.equal(resultJfEquipe.bruto, 1936.37);
     assert.equal(resultJfEquipe.valor, 1936.37);
+});
+
+test('assessoramento sem percentual cadastrado avisa em vez de presumir 80% ou 90%', async () => {
+    const dailies = { enabled: true, rates: { tecnico: 660.13 }, embarkationAdditional: { completo: 0, metade: 0 },
+        externalGloss: { hospedagem: 0, alimentacao: 0, transporte: 0 }, normProfile: 'stm',
+        derivedFromMinister: { enabled: true, ministerPerDiem: 1466.95, ratesPercentages: { juiz: 0.95 }, embarkationPercentageFull: 0.4 } } as any;
+    const { calculateDailies: calculate } = await import('../src/services/agency/engine/modules/dailiesCalculations');
+    const params = (derived: object) => ({ cargo: 'tecnico', funcao: '0', competencia: '2026-12', diariasQtd: 1, diariasModoDesconto: 'manual',
+        diariasEmbarque: 'nenhum', diariasAssessoramentoMagistrado: true, diariasAutoridadeAssistida: 'ministro_stm',
+        agencyConfig: { payrollRules: { transportWorkdays: 22, monthDayDivisor: 30 }, benefits: {},
+            dailies: { ...dailies, derivedFromMinister: { ...dailies.derivedFromMinister, ...derived } } } }) as any;
+    await assert.rejects(calculate(params({})), /percentual de assessoramento não está cadastrado/);
 });

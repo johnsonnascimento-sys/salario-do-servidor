@@ -1,3 +1,13 @@
+## AQ, assessoramento e hora extra lidos do banco — 28/12/2026
+
+- **AQ em valor de referência (PJU):** as opções e os múltiplos saem do código e passam a `power_config.aq_rules.vr_multiples` (Lei nº 15.292/2025, competências desde 01/2026).
+- **Diárias em assessoramento (PJU):** os 80% e os 90% passam a `power_config.dailies_rules` (Resolução CNJ nº 73/2009, art. 6º, §§ 4º e 5º). A JMU dependia do valor fixo no código; CJF e MPU já tinham os próprios.
+- **Hora extra (PJU e MPU):** os acréscimos de 50% e 100% passam a `power_config.payroll_rules.overtime_multipliers` (Lei nº 8.112/1990, art. 73, e regulamento de cada órgão).
+- **Sem o cadastro:** a calculadora avisa que a verba está pendente, em vez de presumir o valor.
+- **Não muda:** nenhum valor, em nenhuma competência, nem holerites salvos.
+- **Banco:** migration `20261230120000_pju_mpu_fixed_rules.sql`, a aplicar antes da publicação do código.
+- **Testes:** `tests/fixedRulesMigration.test.ts`, `npm run test:overtime-federal`, `npm run test:clean-install`.
+
 ## GAS de pesquisa nas férias, no 13º e na hora extra, e base personalizada da insalubridade — 28/12/2026
 
 - **GAS de pesquisa e análise (MPU):** o terço de férias e o 13º usavam os 35% da GAS de segurança. Passam a usar os 25% configurados em `power_config.specific_gratification_rates`, como a folha mensal.

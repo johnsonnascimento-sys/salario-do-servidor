@@ -135,6 +135,9 @@ export async function calculateDailies(params: IAgencyCalculationParams): Promis
         equipeTrabalho: Boolean(params.diariasEquipeTrabalho),
         equipeTrabalhoMaiorCargo: params.diariasEquipeTrabalhoMaiorCargo
     });
+    if (params.diariasAssessoramentoMagistrado && dailiesQty > 0 && valorDiaria <= 0) {
+        throw new Error('Diárias pendentes: o percentual de assessoramento não está cadastrado para este órgão.');
+    }
     if (params.commissionProfile && dailiesQty > 0 && valorDiaria <= 0) {
         throw new Error('Diárias pendentes: indique o valor unitário documentado ou use uma regra de diária configurada para este vínculo.');
     }

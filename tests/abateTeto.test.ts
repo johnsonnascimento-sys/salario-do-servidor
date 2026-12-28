@@ -35,7 +35,7 @@ const court = (slug: string, salary: number): CourtConfig => ({
     bases: { salario: { teste: { A1: salary } }, funcoes: { fc1: 2000 } },
     careerCatalog: { noFunctionCode: '0', noFunctionLabel: 'Sem função', cargoLabels: {} },
     payrollRules: { gajRate: 1.4, specificGratificationRate: 0.35, vrRateOnCj1: 0.065,
-        monthDayDivisor: 30, overtimeMonthHours: 200, transportWorkdays: 22,
+        monthDayDivisor: 30, overtimeMonthHours: 200, overtimeMultipliers: { he50: 1.5, he100: 2 }, transportWorkdays: 22,
         transportDiscountRate: 0.06, irrfTopRate: 0.2 },
     historico_pss: { synthetic: { teto_rgps: 8000, faixas: [{ min: 0, max: 100000, rate: 0.1 }] } },
     historico_ir: { synthetic: 100 }, historico_ir_brackets: {}, values: { deducao_dep: 100 },

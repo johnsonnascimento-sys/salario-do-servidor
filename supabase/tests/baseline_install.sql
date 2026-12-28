@@ -330,3 +330,15 @@ BEGIN
 END;
 $$;
 ROLLBACK;
+
+DO $fixed_rules_assert$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM public.power_config
+    WHERE power_name = 'MPU' AND config_key = 'payroll_rules' AND valid_to IS NULL
+      AND config_value->'overtime_multipliers' = '{"he50": 1.5, "he100": 2}'::jsonb
+  ) THEN
+    RAISE EXCEPTION 'Os fatores da hora extra devem estar cadastrados para o MPU';
+  END IF;
+END;
+$fixed_rules_assert$;
