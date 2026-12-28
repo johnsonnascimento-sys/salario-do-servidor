@@ -1,3 +1,13 @@
+## Nova home do PJU e do MPU — 28/12/2026
+
+- **Home:** a busca "Onde você trabalha?" e a lista por ramo levam ao simulador que atende cada órgão, com a situação vinda do catálogo. TJSP, PMESP e os órgãos "em breve" do Executivo e do Legislativo saem da página; os endereços dos simuladores continuam funcionando.
+- **Busca:** compara com o início das palavras. "INSS" não traz mais "Inspetor".
+- **Guia do MPU:** o endereço existia no sitemap, mas abria "Guia não encontrado". Agora abre, e um teste confere o registro de guias e tabelas.
+- **Medição de acesso:** Vercel Web Analytics nas páginas públicas, sem cookies e sem os parâmetros do endereço. Minha Área e painel ficam fora. A página de Privacidade explica.
+- **Regra:** `PROJECT_RULES.md` registra o escopo PJU e MPU.
+- **Não muda:** nenhum cálculo e nada no banco.
+- **Testes:** `tests/homeWorkplaces.test.tsx`, `tests/orgCatalogAndCapabilities.test.ts`, `scripts/test-content.mjs`.
+
 ## Plano de foco no PJU e no MPU — 28/12/2026
 
 - **Proposta:** [plano](src/docs/PLANO_FOCO_PJU_MPU_2026-12-28.md) para atender só o PJU e o MPU, com nova home, arquivamento dos demais órgãos e ordem de evolução.

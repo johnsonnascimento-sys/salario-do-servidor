@@ -15,13 +15,6 @@ export interface PowerHubDefinition {
   display_order: number;
 }
 
-export interface CatalogSearchShortcut {
-  org_slug: string;
-  label: string;
-  is_general_fallback?: boolean;
-  upcoming_label?: string;
-}
-
 export interface PublicOrgCatalogItem {
   org_slug: string;
   org_name: string;

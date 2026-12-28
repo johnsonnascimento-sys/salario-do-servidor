@@ -93,6 +93,16 @@ const SCENARIOS: Record<SpecimenScenarioId, SpecimenScenario> = {
   },
 };
 
+/** Os valores são os mesmos: só mudam os nomes de cada carreira. */
+const CAREERS = {
+  pju: { label: 'PJU', position: 'Analista Judiciário', gratification: 'Gratificação de atividade (GAJ)' },
+  mpu: { label: 'MPU', position: 'Analista do MPU', gratification: 'Gratificação de atividade (GAMPU)' },
+} as const;
+
+type SpecimenCareerId = keyof typeof CAREERS;
+
+const GRATIFICATION_CODE = '014';
+
 const SCENARIO_ORDER: SpecimenScenarioId[] = [
   'monthly',
   'vacation',
@@ -114,7 +124,11 @@ const formatAmount = (value: number) => brlFormatter.format(value);
 
 export const PayslipSpecimen: React.FC = () => {
   const [scenarioId, setScenarioId] = useState<SpecimenScenarioId>('monthly');
+  const [careerId, setCareerId] = useState<SpecimenCareerId>('pju');
+  const career = CAREERS[careerId];
   const scenario = SCENARIOS[scenarioId];
+  const credits = scenario.credits.map((row) =>
+    row.code === GRATIFICATION_CODE ? { ...row, label: career.gratification } : row);
 
   const totalCredits = scenario.credits.reduce((sum, row) => sum + row.amount, 0);
   const totalDebits = scenario.debits.reduce((sum, row) => sum + row.amount, 0);
@@ -179,14 +193,26 @@ export const PayslipSpecimen: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-white/10 bg-neutral-950/60 px-4 py-2 pl-5 text-caption text-neutral-300 dark:border-neutral-800 dark:bg-neutral-900/70 sm:px-6 sm:pl-7">
-          <span>
-            <strong className="font-semibold text-white">Órgão:</strong> Exemplo PJU
+          <span role="group" aria-label="Carreira do exemplo" className="inline-flex gap-1">
+            {(Object.keys(CAREERS) as SpecimenCareerId[]).map((id) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={careerId === id}
+                onClick={() => setCareerId(id)}
+                className={`min-h-8 rounded-lg px-2.5 text-label transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-sky ${
+                  careerId === id ? 'bg-white text-brand-ink dark:bg-neutral-100' : 'text-neutral-200 hover:bg-white/10'
+                }`}
+              >
+                {CAREERS[id].label}
+              </button>
+            ))}
           </span>
           <span aria-hidden="true" className="hidden text-neutral-500 sm:inline">
             |
           </span>
           <span>
-            <strong className="font-semibold text-white">Cargo:</strong> Analista · A5
+            <strong className="font-semibold text-white">Cargo:</strong> {career.position}
           </span>
           <span aria-hidden="true" className="hidden text-neutral-500 sm:inline">
             |
@@ -229,7 +255,7 @@ export const PayslipSpecimen: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
-              {scenario.credits.map((row) => (
+              {credits.map((row) => (
                 <tr key={row.code}>
                   <td className="hidden whitespace-nowrap py-2 pr-2.5 font-mono text-caption tabular-nums text-neutral-500 dark:text-neutral-400 sm:table-cell">
                     {row.code}

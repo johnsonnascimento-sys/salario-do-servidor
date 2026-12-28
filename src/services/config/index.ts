@@ -7,8 +7,6 @@ export { deepMerge, deepMergeMultiple } from './mergeConfig';
 export { mapEffectiveConfigToCourtConfig } from './mapEffectiveConfig';
 export { resolveOrgCapabilities, resolveDailiesCapabilities, normalizeAssistedAuthority } from './orgCapabilities';
 export {
-    BRANCH_TABS,
-    STATE_BRANCH_TAB,
     FALLBACK_PUBLIC_ORG_CATALOG,
     listPublicOrgCatalog,
     sortOrgCatalogItems,

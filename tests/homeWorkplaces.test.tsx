@@ -1,0 +1,147 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readdirSync, readFileSync } from 'node:fs';
+import React from 'react';
+import { act, create, type ReactTestRenderer } from 'react-test-renderer';
+import { FALLBACK_PUBLIC_ORG_CATALOG, listRawPublicOrgCatalog } from '../src/services/config/orgCatalogService';
+import { buildWorkplaces, searchWorkplaces, workplaceLevelText } from '../src/services/config/workplaceDirectory';
+import { OrgBranchList } from '../src/components/Home/OrgBranchList';
+import { OrgFinder } from '../src/components/Home/OrgFinder';
+import { publicAnalyticsUrl } from '../src/utils/analyticsPrivacy';
+import type { PublicOrgCatalogItem } from '../src/types';
+
+const rows = ['pju', 'mpu', 'legislativo', 'executivo', 'estadual'].flatMap((branch) => {
+  const directory = new URL(`../supabase/catalogs/${branch}/`, import.meta.url);
+  return readdirSync(directory).map((file) =>
+    JSON.parse(readFileSync(new URL(file, directory), 'utf8')) as PublicOrgCatalogItem);
+});
+
+async function catalog(data: PublicOrgCatalogItem[] | null) {
+  (globalThis as any).__supabaseMock = {
+    from: () => ({ select: async () => (data ? { data, error: null } : { data: null, error: new Error('fora do ar') }) }),
+  };
+  return listRawPublicOrgCatalog();
+}
+
+const summary = (items: PublicOrgCatalogItem[]) => buildWorkplaces(items).map(({ id, level, target }) => [id, level, target]);
+
+const EXPECTED = [
+  ['justica-militar', 'own', 'jmu'],
+  ['justica-federal', 'own', 'cjf'],
+  ['justica-do-trabalho', 'general', 'pju-geral'],
+  ['justica-eleitoral', 'general', 'pju-geral'],
+  ['demais-tribunais', 'general', 'pju-geral'],
+  ['mpu', 'own_beta', 'mpu'],
+];
+
+test('a lista traz só PJU e MPU, e a lista de reserva mostra as mesmas linhas', async () => {
+  assert.deepEqual(summary(await catalog(rows)), EXPECTED);
+  assert.deepEqual(summary(await catalog(null)), EXPECTED);
+  assert.deepEqual(summary(FALLBACK_PUBLIC_ORG_CATALOG), EXPECTED);
+});
+
+test('a situação muda pelo cadastro', async () => {
+  const withStatus = (slugs: string[], status: PublicOrgCatalogItem['status']) =>
+    rows.map((row) => (slugs.includes(row.org_slug) ? { ...row, status } : row));
+
+  const labor = buildWorkplaces(await catalog(withStatus(['tst'], 'beta'))).find((item) => item.id === 'justica-do-trabalho')!;
+  assert.deepEqual([labor.level, labor.target], ['own_beta', 'tst']);
+
+  const split = buildWorkplaces(await catalog(withStatus(['stj'], 'active')));
+  assert.deepEqual(split.find((item) => item.id === 'stj')?.target, 'stj');
+  const others = split.find((item) => item.id === 'demais-tribunais')!;
+  assert.equal(others.target, 'pju-geral');
+  assert.doesNotMatch(others.name, /STJ/);
+
+  const offline = buildWorkplaces(await catalog(withStatus(['pju-geral'], 'coming_soon')));
+  assert.equal(offline.find((item) => item.id === 'justica-eleitoral')?.target, null);
+});
+
+test('todas as fichas do PJU e do MPU são encontradas e levam a um simulador', async () => {
+  const workplaces = buildWorkplaces(await catalog(rows));
+  for (const row of rows.filter((item) => ['pju', 'mpu'].includes(item.branch) && item.org_slug !== 'pju-geral')) {
+    for (const query of [row.short_name, row.org_name]) {
+      const matches = searchWorkplaces(workplaces, query);
+      assert.ok(matches.length > 0 && matches.every((match) => match.path), `${row.org_slug}: "${query}"`);
+    }
+  }
+  const pathsFor = (query: string) => searchWorkplaces(workplaces, query).map((match) => [match.workplace.id, match.path]);
+  for (const query of ['TRT 2', 'trt2', 'TRT-2', 'trt 24']) {
+    assert.deepEqual(pathsFor(query), [['justica-do-trabalho', '/simulador/pju-geral']], query);
+  }
+  for (const query of ['TRE-SP', 'tre sp', 'Tribunal Regional Eleitoral do Acre']) {
+    assert.deepEqual(pathsFor(query), [['justica-eleitoral', '/simulador/pju-geral']], query);
+  }
+  for (const query of ['TRF-6', 'trf 3']) assert.deepEqual(pathsFor(query), [['justica-federal', '/simulador/cjf']], query);
+  assert.deepEqual(pathsFor('STM'), [['justica-militar', '/simulador/jmu']]);
+  assert.deepEqual(pathsFor('MPF'), [['mpu', '/simulador/mpu']]);
+  assert.deepEqual(pathsFor('TJDFT'), [['demais-tribunais', '/simulador/pju-geral']]);
+  assert.deepEqual(pathsFor('analista trf-6'), [['justica-federal', '/simulador/cjf?cargo=Analista%20Judici%C3%A1rio']]);
+  assert.equal(pathsFor('analista').length, 6, 'cargo comum pede a escolha do órgão');
+  assert.equal(pathsFor('regra geral').length, 3);
+  for (const query of ['TJSP', 'Escrevente', 'Soldado', 'INSS', 'PF', 'PM', 'Senado', 'TCU', 'Receita Federal', 'PMESP']) {
+    assert.deepEqual(pathsFor(query), [], query);
+  }
+});
+
+const text = (tree: ReactTestRenderer) => JSON.stringify(tree.toJSON());
+
+test('a lista mostra a situação de cada ramo e o atalho para simular', async () => {
+  const workplaces = buildWorkplaces(await catalog(rows));
+  let tree!: ReactTestRenderer;
+  await act(async () => { tree = create(<OrgBranchList workplaces={workplaces} />); });
+  const hrefs = tree.root.findAllByType('a').map((link) => String(link.props.href));
+  assert.deepEqual(hrefs.filter((href) => href.startsWith('/')), EXPECTED.map(([, , target]) => `/simulador/${target}`));
+  assert.equal(hrefs.filter((href) => href.startsWith('mailto:')).length, 3);
+  assert.match(text(tree), /Normas do CSJT em preparação/);
+  assert.doesNotMatch(text(tree), /TJSP|PMESP|Executivo|Legislativo|Em breve/);
+  assert.match(workplaceLevelText({ level: 'general' }).note, /norma local/);
+  await act(async () => { tree.unmount(); });
+});
+
+test('a busca abre o simulador pelo botão, pelo teclado e avisa quando o órgão está fora do escopo', async () => {
+  const visited: string[] = [];
+  let shownAll = 0;
+  (globalThis as any).__routerMock = { navigate: (path: string) => visited.push(path) };
+  const workplaces = buildWorkplaces(await catalog(rows));
+  let tree!: ReactTestRenderer;
+  await act(async () => { tree = create(<OrgFinder workplaces={workplaces} onShowAll={() => { shownAll += 1; }} />); });
+  const input = () => tree.root.findByType('input');
+  const type = (value: string) => act(async () => { input().props.onChange({ target: { value } }); });
+  const submit = () => act(async () => { tree.root.findByType('form').props.onSubmit({ preventDefault() {} }); });
+  const press = (key: string) => act(async () => { input().props.onKeyDown({ key, preventDefault() {} }); });
+
+  await submit();
+  assert.equal(shownAll, 1);
+
+  await type('TRT 2');
+  await submit();
+  assert.deepEqual(visited, ['/simulador/pju-geral']);
+
+  await type('analista');
+  assert.equal(input().props['aria-expanded'], true);
+  await submit();
+  assert.equal(visited.length, 1, 'com várias opções, a pessoa escolhe');
+  await press('ArrowUp');
+  const active = input().props['aria-activedescendant'];
+  assert.equal(tree.root.findByProps({ id: active }).props['aria-selected'], true);
+  await submit();
+  assert.match(visited[1], /^\/simulador\/mpu\?cargo=/);
+
+  await press('Escape');
+  assert.equal(input().props['aria-expanded'], false);
+
+  await type('INSS');
+  await submit();
+  assert.equal(visited.length, 2);
+  assert.match(text(tree), /O site atende só o PJU e o MPU/);
+  await act(async () => { tree.unmount(); });
+});
+
+test('a medição de acesso não leva parâmetros nem mede áreas pessoais', () => {
+  const site = 'https://www.salariodoservidor.com.br';
+  assert.equal(publicAnalyticsUrl(`${site}/comparar?a=1#token=x`), `${site}/comparar`);
+  for (const path of ['/minha-area/holerites/1', '/admin/hub', '/acesso', '/login']) {
+    assert.equal(publicAnalyticsUrl(`${site}${path}`), null);
+  }
+});

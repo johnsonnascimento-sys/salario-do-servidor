@@ -303,7 +303,7 @@ const MainLayout: React.FC = () => {
                 </span>
               </div>
               <p className="max-w-xs text-body leading-relaxed text-neutral-300">
-                Simulador de salários do serviço público brasileiro, com adicionais, descontos e valor líquido detalhados item por item.
+                Simulador de salário para servidores do PJU e do MPU, com adicionais, descontos e valor líquido item por item.
               </p>
             </div>
 

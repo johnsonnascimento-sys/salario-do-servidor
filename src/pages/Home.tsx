@@ -1,18 +1,20 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import type { PublicOrgCatalogItem } from '../types';
-import { listPublicOrgCatalog } from '../services/config/orgCatalogService';
+import { FALLBACK_PUBLIC_ORG_CATALOG, listRawPublicOrgCatalog } from '../services/config/orgCatalogService';
+import { buildWorkplaces } from '../services/config/workplaceDirectory';
 import { HomeHero } from '../components/Home/HomeHero';
-import { OrgCatalogSection } from '../components/Home/OrgCatalogSection';
+import { OrgBranchList } from '../components/Home/OrgBranchList';
+import { HomeOverview } from '../components/Home/HomeOverview';
 import { HomeFaqSection } from '../components/Home/HomeFaqSection';
 import { HomeClosingCta } from '../components/Home/HomeClosingCta';
 
-const HOME_PAGE_TITLE = 'Salário do Servidor — Simulador de Salários';
+const HOME_PAGE_TITLE = 'Simulador de salário do PJU e do MPU | Salário do Servidor';
 
 export default function Home() {
   const location = useLocation();
-  const [catalogItems, setCatalogItems] = useState<PublicOrgCatalogItem[]>([]);
-  const [catalogLoading, setCatalogLoading] = useState(true);
+  // A lista de reserva abre a página completa; o catálogo do banco a substitui em seguida.
+  const [catalogItems, setCatalogItems] = useState(FALLBACK_PUBLIC_ORG_CATALOG);
+  const workplaces = useMemo(() => buildWorkplaces(catalogItems), [catalogItems]);
 
   const scrollToSection = (sectionId: string) => {
     const element = document.getElementById(sectionId);
@@ -31,13 +33,9 @@ export default function Home() {
 
   useEffect(() => {
     let active = true;
-    listPublicOrgCatalog()
-      .then((catalog) => {
-        if (active) setCatalogItems(catalog);
-      })
-      .finally(() => {
-        if (active) setCatalogLoading(false);
-      });
+    listRawPublicOrgCatalog().then((catalog) => {
+      if (active) setCatalogItems(catalog);
+    });
     return () => {
       active = false;
     };
@@ -54,13 +52,11 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-white font-sans text-neutral-900 selection:bg-brand-blue/20 dark:bg-neutral-900 dark:text-white">
-      <HomeHero
-        onChooseOrg={() => scrollToSection('simulators-section')}
-        catalogItems={catalogItems}
-        catalogLoading={catalogLoading}
-      />
+      <HomeHero workplaces={workplaces} onShowAll={() => scrollToSection('simulators-section')} />
 
-      <OrgCatalogSection items={catalogItems} loading={catalogLoading} />
+      <OrgBranchList workplaces={workplaces} />
+
+      <HomeOverview />
 
       <HomeFaqSection />
 

@@ -6,25 +6,6 @@ import {
   matchesCatalogSearch,
   normalizeCatalogSearchText,
 } from './catalogCareerAliases';
-export { resolveHubSearchShortcut } from './catalogCalculatorGroups';
-
-export interface BranchTabDefinition {
-  id: OrgBranchTabId;
-  label: string;
-}
-
-export const BRANCH_TABS: BranchTabDefinition[] = [
-  { id: 'all', label: 'Todos' },
-  { id: 'pju', label: 'Judiciário (PJU)' },
-  { id: 'mpu', label: 'Ministério Público (MPU)' },
-  { id: 'legislativo', label: 'Legislativo' },
-  { id: 'executivo', label: 'Executivo Federal' },
-];
-
-export const STATE_BRANCH_TAB: BranchTabDefinition = {
-  id: 'estadual',
-  label: 'Estadual',
-};
 
 export const FALLBACK_PUBLIC_ORG_CATALOG: PublicOrgCatalogItem[] = [
   {
