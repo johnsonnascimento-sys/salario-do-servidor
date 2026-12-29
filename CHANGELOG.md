@@ -1,3 +1,19 @@
+## Celular e rascunho da simulação — 29/12/2026
+
+- **Rascunho:** o preenchimento e a etapa ficam guardados só na aba aberta. Voltam ao recarregar, ao usar o “voltar” do navegador e depois do login iniciado no simulador.
+- **O que o rascunho não guarda:** nome, lotação, observações, dados bancários, justificativas, números de processo ou documento e resultados.
+- **Apagar:** botão “Apagar rascunho”. Sair da conta, sessão expirada e troca de conta também apagam.
+- **Navegador que bloqueia o rascunho:** a simulação segue, com aviso.
+- **Login:** “Salvar” e “Holerites” avisam antes que o cadastro está em beta fechado.
+- **“Etapas” no celular:** saiu de cima de “Avançar” e do botão de Excel e foi para o fim da etapa.
+- **Busca da página inicial:** no celular, as sugestões não cobrem mais “Simular”.
+- **Meus Holerites:** em telas menores, cartões com todos os botões à vista, sem rolagem lateral.
+- **Regime no celular:** texto curto na barra e na lista, com “Confirmar” na mesma linha.
+- **Privacidade:** nova seção sobre o rascunho.
+- **Não muda:** fórmulas, alíquotas, normas, banco, catálogo e holerites salvos.
+- **Registro:** entrega 3 do [plano de usabilidade](src/docs/PLANO_EVOLUCAO_USABILIDADE_PJU_MPU.md#entrega-3-celular-e-rascunho).
+- **Testes:** `tests/calculatorDraft.test.ts`, `tests/navegador/rascunho.spec.ts` e `tests/navegador/celular.spec.ts`.
+
 ## Regime previdenciário confirmado — 29/12/2026
 
 - **Pergunta em Dados básicos:** “Sem limite do teto do INSS”, “Limitada ao teto do INSS” ou “Não sei”. A etapa de Previdência mostra a mesma resposta.

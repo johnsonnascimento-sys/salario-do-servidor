@@ -20,7 +20,7 @@ const SITE_LINKS = [
 
 const headerAction = 'grid h-11 w-11 shrink-0 place-items-center rounded-xl text-neutral-200 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-sky';
 
-export function CalculatorHeader({ agencyName, courtConfig, onSelectSearchResult, onOpenOrgSwitcher, orgSwitcherLabel, searchEntries, searchSections }: {
+export function CalculatorHeader({ agencyName, courtConfig, onSelectSearchResult, onOpenOrgSwitcher, orgSwitcherLabel, searchEntries, searchSections, onOpenAccount }: {
     agencyName?: string;
     courtConfig?: CourtConfig;
     onSelectSearchResult?: (destination: CalculatorSearchDestination) => void;
@@ -28,6 +28,8 @@ export function CalculatorHeader({ agencyName, courtConfig, onSelectSearchResult
     orgSwitcherLabel?: string;
     searchEntries?: SearchEntry[];
     searchSections?: readonly CalculatorSection[];
+    /** Antes de abrir a Minha Área, que pode pedir login. */
+    onOpenAccount?: () => void;
 }) {
     const theme = useOutletContext<SiteTheme | undefined>();
     const menuRef = useRef<HTMLDetailsElement>(null);
@@ -124,6 +126,7 @@ export function CalculatorHeader({ agencyName, courtConfig, onSelectSearchResult
                                     <Link
                                         key={link.to}
                                         to={link.to}
+                                        onClick={link.to === '/acesso' ? onOpenAccount : undefined}
                                         className="flex min-h-11 items-center rounded-lg px-3 text-body-sm font-semibold text-neutral-800 transition-colors hover:bg-neutral-100 dark:bg-transparent dark:text-neutral-100 dark:hover:bg-neutral-800"
                                     >
                                         {link.label}

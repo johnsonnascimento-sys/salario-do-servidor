@@ -11,6 +11,8 @@ export type PensionRegimeSource = Partial<Pick<CalculatorState,
 export interface PensionRegimeStatus {
     /** Nome usado na tela. */
     label: string;
+    /** Nome curto, para a lista de holerites e a barra do celular. */
+    shortLabel: string;
     /** Nome usado no PDF e no Excel. */
     formalLabel: string;
     /** `nao_se_aplica`: o vínculo já define o regime, sem o que confirmar. */
@@ -24,6 +26,11 @@ export interface PensionRegimeStatus {
 export const PENSION_REGIME_LABEL: Record<PensionRegimeGroup, string> = {
     antigo: 'sem limite do teto do INSS',
     rpc: 'limitado ao teto do INSS',
+};
+
+const SHORT_LABEL: Record<PensionRegimeGroup, string> = {
+    antigo: 'Sem teto do INSS',
+    rpc: 'Com teto do INSS',
 };
 
 const FORMAL_LABEL: Record<PensionRegimeGroup, string> = {
@@ -40,7 +47,7 @@ export const readRegimeConfirmation = (value: unknown): CalculatorState['regimeP
     value === 'confirmado' || value === 'nao_sei' ? value : undefined;
 
 const fixed = (label: string, formalLabel: string): PensionRegimeStatus =>
-    ({ label, formalLabel, confirmation: 'nao_se_aplica', unknown: false, funprespExcluded: false });
+    ({ label, shortLabel: label, formalLabel, confirmation: 'nao_se_aplica', unknown: false, funprespExcluded: false });
 
 /** Regime usado no cálculo e se foi confirmado. Devolve `null` nas folhas estaduais, que têm previdência própria. */
 export const describePensionRegime = (source: PensionRegimeSource): PensionRegimeStatus | null => {
@@ -57,6 +64,7 @@ export const describePensionRegime = (source: PensionRegimeSource): PensionRegim
     const confirmation = readRegimeConfirmation(source.regimePrevConfirmacao);
     return {
         label: PENSION_REGIME_LABEL[group],
+        shortLabel: SHORT_LABEL[group],
         formalLabel: FORMAL_LABEL[group],
         confirmation: confirmation === 'confirmado' ? 'confirmado' : 'nao_confirmado',
         unknown: confirmation === 'nao_sei',
@@ -74,6 +82,9 @@ export const FUNPRESP_EXCLUDED_TEXT = 'Funpresp não incluída';
 /** Uma linha para a tela: "Regime: limitado ao teto do INSS (não confirmado). Funpresp não incluída." */
 export const pensionRegimeText = (status: PensionRegimeStatus): string =>
     `Regime: ${withConfirmation(status.label, status)}${status.funprespExcluded ? `. ${FUNPRESP_EXCLUDED_TEXT}.` : ''}`;
+
+/** Cabe em uma linha do celular: "Sem teto do INSS (não confirmado)". */
+export const pensionRegimeShortText = (status: PensionRegimeStatus): string => withConfirmation(status.shortLabel, status);
 
 /** Regime de um exemplo ou de uma comparação, em que a escolha é da simulação, e não da pessoa. */
 export const pensionRegimeAssumption = (source: PensionRegimeSource): string => {

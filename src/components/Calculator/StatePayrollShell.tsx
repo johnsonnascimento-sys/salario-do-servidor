@@ -1,6 +1,5 @@
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, ChevronDown, List } from 'lucide-react';
 import type { CalculatorState, CourtConfig } from '../../types';
 import type { PayslipResultRow } from '../../types/user';
 import { getPayrollTotals } from '../../utils/payrollPresentation';
@@ -15,6 +14,7 @@ import { FieldCalculator } from './FieldCalculator';
 import { useCalculatorTargetFocus } from './hooks/useCalculatorTargetFocus';
 import { LivePayslipSidebar } from './LivePayslipSidebar';
 import { MobileResultsBar } from './MobileResultsBar';
+import { MobileStepsButton, StepActions, useMobileSteps } from './MobileSteps';
 import { RemovedCardToast } from './RemovedCardToast';
 import { focusInvalidEntry } from './invalidEntry';
 
@@ -39,10 +39,14 @@ export interface StatePayrollCalculatorProps {
         onSavePayslip: () => void;
         onOpenPayslips: () => void;
         onClearCalculator: () => void;
+        onOpenAccount?: () => void;
     };
     barHeight: number;
     /** Aviso de salvamento ou exportação. */
     feedback?: React.ReactNode;
+    /** Etapa recuperada do rascunho da aba: vale mais que a do endereço. */
+    restoredStep?: number;
+    onStepChange?: (step: number) => void;
 }
 
 export interface StatePayrollStepView {
@@ -54,7 +58,7 @@ export interface StatePayrollStepView {
 }
 
 interface Props extends Pick<StatePayrollCalculatorProps,
-    'courtConfig' | 'agencyName' | 'state' | 'resultRows' | 'resultMessage' | 'actions' | 'barHeight' | 'feedback'> {
+    'courtConfig' | 'agencyName' | 'state' | 'resultRows' | 'resultMessage' | 'actions' | 'barHeight' | 'feedback' | 'restoredStep' | 'onStepChange'> {
     calculationReady: boolean;
     errorDetail: string | null;
     /** O que falta responder: aparece no resumo lateral, sem tom de erro. */
@@ -79,15 +83,17 @@ export const StatePayrollShell: React.FC<Props> = (props: Props) => {
     const {
         courtConfig, agencyName, state, resultRows, resultMessage, actions, barHeight, feedback, calculationReady, errorDetail, pendingDetail,
         resultLabel, sections, hashSteps, searchEntries, badges, removed, undoButtonRef, onUndoRemoved, onDismissRemoved, children,
+        restoredStep, onStepChange,
     } = props;
     const resultStep = sections.length - 1;
     const location = useLocation();
     const [step, setStep] = useState<number>(() => (
-        location.hash && Object.hasOwn(hashSteps, location.hash) ? hashSteps[location.hash] : 0
+        restoredStep !== undefined ? Math.min(restoredStep, resultStep)
+            : location.hash && Object.hasOwn(hashSteps, location.hash) ? hashSteps[location.hash] : 0
     ));
+    const openedHash = useRef(restoredStep !== undefined ? location.hash : null);
     const [searchDestination, setSearchDestination] = useState<CalculatorSearchDestination | null>(null);
-    const [mobileStepsOpen, setMobileStepsOpen] = useState(false);
-    const mobileStepsTrigger = useRef<HTMLButtonElement | null>(null);
+    const mobileSteps = useMobileSteps();
     const stepHeadingRef = useRef<HTMLHeadingElement>(null);
     const focusTarget = useCalculatorTargetFocus();
     const totals = getPayrollTotals(state, resultRows, NO_DAILIES);
@@ -108,8 +114,11 @@ export const StatePayrollShell: React.FC<Props> = (props: Props) => {
         setSearchDestination({ ...destination });
     };
 
+    useEffect(() => { onStepChange?.(step); }, [step, onStepChange]);
+
     useEffect(() => {
-        if (!location.hash) return;
+        if (!location.hash || location.hash === openedHash.current) return;
+        openedHash.current = null;
         setSearchDestination(null);
         if (Object.hasOwn(hashSteps, location.hash)) setStep(hashSteps[location.hash]);
     }, [location.hash, hashSteps]);
@@ -127,20 +136,6 @@ export const StatePayrollShell: React.FC<Props> = (props: Props) => {
         setSearchDestination(null);
     }, [searchDestination, step, focusTarget]);
 
-    const closeMobileSteps = useCallback((restoreFocus = true) => {
-        setMobileStepsOpen(false);
-        if (restoreFocus) mobileStepsTrigger.current?.focus({ preventScroll: true });
-    }, []);
-    const mobileStepsTriggerProps = {
-        'aria-haspopup': 'dialog' as const,
-        'aria-expanded': mobileStepsOpen,
-        'aria-controls': mobileStepsOpen ? 'calculator-mobile-navigation' : undefined,
-        onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
-            mobileStepsTrigger.current = event.currentTarget;
-            setMobileStepsOpen(true);
-        },
-    };
-
     const section = sections[step];
     const group = CALCULATOR_SECTION_GROUPS.find(item => item.id === section.groupId);
     const isResult = step === resultStep;
@@ -154,45 +149,25 @@ export const StatePayrollShell: React.FC<Props> = (props: Props) => {
             <div className="calculator-workspace calculator-shell flex flex-col" style={{ '--calculator-bar-height': `${barHeight}px` } as React.CSSProperties}>
                 <CalculatorHeader
                     agencyName={agencyName} courtConfig={courtConfig} onSelectSearchResult={goTo}
-                    searchEntries={searchEntries} searchSections={sections}
+                    searchEntries={searchEntries} searchSections={sections} onOpenAccount={actions.onOpenAccount}
                 />
                 <div className="calculator-layout">
                     <CalculatorNavigation
                         sections={sections} step={step} onChange={changeStep} badges={badges}
-                        mobileOpen={mobileStepsOpen} onCloseMobile={closeMobileSteps}
+                        mobileOpen={mobileSteps.open} onCloseMobile={mobileSteps.close}
                     />
                     <div data-calculator-content className="calculator-content">
                         <CalculatorStepHeader
                             title={section.label} description={section.description} headingRef={stepHeadingRef}
                             groupLabel={group?.label} stepIndex={step} totalSteps={sections.length}
                             mobileStep={`Etapa ${step + 1} de ${sections.length}`}
-                            mobileAction={
-                                <button
-                                    type="button" aria-label="Abrir etapas da simulação" {...mobileStepsTriggerProps}
-                                    className="calculator-mobile-grid h-11 w-11 shrink-0 place-items-center rounded-full border border-brand-blue/20 bg-brand-blue/10 text-brand-blue transition-colors hover:bg-brand-blue/15 dark:border-brand-sky/30 dark:bg-brand-sky/15 dark:text-brand-sky"
-                                >
-                                    <ChevronDown size={20} aria-hidden="true" />
-                                </button>
-                            }
+                            mobileAction={<MobileStepsButton triggerProps={mobileSteps.triggerProps} />}
                         />
                         {feedback}
 
                         <div className="space-y-5">{children({ step, section, isResult, goTo })}</div>
 
-                        <div className="mt-8 flex items-center justify-between gap-3 border-t border-neutral-200 pt-5 dark:border-neutral-800">
-                            {step > 0 ? (
-                                <button type="button" onClick={() => changeStep(step - 1)} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-neutral-300 bg-white px-5 py-2.5 text-body-sm font-semibold text-neutral-700 transition-colors hover:border-brand-blue/40 hover:bg-neutral-50 hover:text-brand-ink dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:border-brand-sky/50 dark:hover:bg-neutral-800 dark:hover:text-white">
-                                    <ArrowLeft size={16} aria-hidden="true" />
-                                    <span>Voltar</span>
-                                </button>
-                            ) : <span />}
-                            {!isResult && (
-                                <button type="button" onClick={() => changeStep(step + 1)} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand-ink px-5 py-2.5 text-body-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-blue dark:bg-brand-blue dark:hover:bg-brand-blue-dark">
-                                    <span>{step === resultStep - 1 ? 'Ver resultado' : 'Avançar'}</span>
-                                    <ArrowRight size={16} aria-hidden="true" />
-                                </button>
-                            )}
-                        </div>
+                        <StepActions step={step} lastStep={resultStep} onChange={changeStep} triggerProps={mobileSteps.triggerProps} />
                     </div>
 
                     {!isResult && (
@@ -204,11 +179,6 @@ export const StatePayrollShell: React.FC<Props> = (props: Props) => {
                         />
                     )}
                 </div>
-
-                <button type="button" {...mobileStepsTriggerProps} className="calculator-mobile-fab inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 bg-brand-ink px-4 text-body-sm font-semibold text-white shadow-xl transition-colors hover:bg-brand-blue dark:border-brand-sky/40 dark:bg-brand-blue dark:hover:bg-brand-blue-dark">
-                    <List size={18} aria-hidden="true" />
-                    <span>Etapas</span>
-                </button>
 
                 <ActionFooter
                     {...actions} state={state} resultLabel={resultLabel} errorDetail={errorDetail}

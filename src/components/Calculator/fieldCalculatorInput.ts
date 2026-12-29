@@ -78,6 +78,8 @@ export const getAnchorPosition = (input: HTMLInputElement) => {
     if (panelTop < 12) panelTop = 12;
 
     return {
+        /** Campo fora da área visível: o botão flutuante ficaria por cima de outros. */
+        offscreen: rect.bottom <= 0 || rect.top >= window.innerHeight,
         buttonTop,
         buttonLeft,
         panelTop,

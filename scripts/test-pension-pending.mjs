@@ -2,7 +2,7 @@ import { createServer } from 'vite';
 
 // Mock only external I/O. State, calculation, persistence guards and row generation are real.
 const mocks = {
-    'react-router-dom': `export const useParams=()=>({slug:'jmu'}); export const useNavigate=()=>()=>{}; export const useLocation=()=>globalThis.__pensionPendingIO.location;`,
+    'react-router-dom': `export const useParams=()=>({slug:'jmu'}); export const useNavigate=()=>()=>{}; export const useLocation=()=>globalThis.__pensionPendingIO.location; export const useNavigationType=()=>'POP';`,
     './calculator/useCalculatorConfig': `export const useCalculatorConfig=()=>globalThis.__pensionPendingIO.configuration;`,
     './user/useUserAuth': `export const useUserAuth=()=>({user:globalThis.__pensionPendingIO.user});`,
     './calculator/useCalculatorExport': `export const useCalculatorExport=()=>({donationModalOpen:false,setDonationModalOpen:()=>{},pendingExportType:'pdf',

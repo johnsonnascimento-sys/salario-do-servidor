@@ -24,7 +24,8 @@ import { INITIAL_STATE } from '../types';
 import { CalculatorNavigationState } from '../types/calculatorRestore';
 import { buildCalculatorSnapshot, hydrateCalculatorState, PERSISTED_CALCULATED_INPUT_KEYS } from '../utils/calculatorState';
 import { isSavedStatePayrollActive, recalculatedNotice, savedStateCivilNotice, type SavedPayslipNotice, type SavedStatePayrollView } from '../utils/stateCivilSnapshot';
-import { clearLegacyCalculatorStorage } from '../utils/privateSessionStorage';
+import { clearLegacyCalculatorStorage, draftAccountMark } from '../utils/privateSessionStorage';
+import { useDraftToRestore } from '../components/Calculator/hooks/useCalculatorDraft';
 
 export const useCalculator = () => {
     const { slug } = useParams<{ slug: string }>();
@@ -35,7 +36,13 @@ export const useCalculator = () => {
     const queryEditPayslipId = new URLSearchParams(location.search).get('editPayslipId') || undefined;
     const editPayslipId = stateEditPayslipId || queryEditPayslipId;
     const isRestoringSavedSnapshot = Boolean(editPayslipId || navigationState?.restoreSnapshot?.calculatorState);
-    const { user, sessionEpoch = 0 } = useUserAuth();
+    const { user, loading: authLoading, sessionEpoch = 0 } = useUserAuth();
+    const account = draftAccountMark(user?.id);
+    const draftToRestore = useDraftToRestore({
+        slug, account, accountKnown: Boolean(user) || !authLoading, locationKey: location.key,
+        savedPayslip: Boolean(editPayslipId), startBlank: Boolean(navigationState?.startBlank),
+        hasSnapshot: Boolean(navigationState?.restoreSnapshot?.calculatorState),
+    });
     const prevAuthSessionRef = useRef<{ userId: string | null; epoch: number }>({
         userId: user?.id ?? null,
         epoch: sessionEpoch,
@@ -91,7 +98,7 @@ export const useCalculator = () => {
 
     const state = useMemo(() => withMilitaryDefaults(formState, courtConfig), [formState, courtConfig]);
 
-    useCareerFromSearch({ locationSearch: location.search, slug, courtConfig, skip: isRestoringSavedSnapshot, updateMany: rawUpdateMany });
+    useCareerFromSearch({ locationSearch: location.search, slug, courtConfig, skip: isRestoringSavedSnapshot || draftToRestore.status !== 'none', updateMany: rawUpdateMany });
 
     const {
         donationModalOpen,
@@ -216,7 +223,6 @@ export const useCalculator = () => {
             return { success: false, reason: 'calculation' as const };
         }
         if (!user) {
-            navigate(`/acesso?redirect=${encodeURIComponent(window.location.pathname)}`);
             return { success: false, reason: 'auth' as const };
         }
 
@@ -263,7 +269,7 @@ export const useCalculator = () => {
         } finally {
             setSavingPayslip(false);
         }
-    }, [user, navigate, state, slug, agency?.name, resultRows, editPayslipId, calculatedState, canSaveOrExport]);
+    }, [user, state, slug, agency?.name, resultRows, editPayslipId, calculatedState, canSaveOrExport]);
 
     return {
         state,
@@ -306,6 +312,10 @@ export const useCalculator = () => {
         saveCurrentPayslip,
         savingPayslip,
         isUserAuthenticated: Boolean(user),
+        slug,
+        account,
+        sessionEpoch,
+        draftToRestore,
         loggedUserName,
         restoreSavedView,
         savedNotice,

@@ -153,21 +153,27 @@ test('Table headers expose accessible sorting and reset the page on every click'
   let loading = false;
   let error = null;
   const requests = [];
+  const router = {
+    useNavigate: () => () => {},
+    Link: ({ to, children, ...props }) => React.createElement('a', { ...props, href: to }, children),
+  };
+  const pensionRegimeText = loadSource('src/components/PensionRegimeText.tsx', {
+    react: React, 'react/jsx-runtime': require('react/jsx-runtime'),
+    '../utils/pensionRegimeStatus': loadSource('src/utils/pensionRegimeStatus.ts', {}),
+  });
   const { default: Page } = loadSource('src/pages/UserPayslipsPage.tsx', {
     react: { ...React, useMemo: (fn) => fn(), useState: (initial) => [initial, () => {}], useRef: (initial) => ({ current: initial }) },
     'react/jsx-runtime': require('react/jsx-runtime'),
-    'react-router-dom': {
-      useNavigate: () => () => {},
-      Link: ({ to, children, ...props }) => React.createElement('a', { ...props, href: to }, children),
-    },
+    'react-router-dom': router,
     'lucide-react': require('lucide-react'),
     '../hooks/user/useUserPayslips': { useUserPayslips: () => ({
       filters, loading, error, yearOptions: [2026], result: { data: [], page: 2, pageSize: 10, count: 24 },
       reload: async (next) => { requests.push(next); },
     }) },
-    '../components/PensionRegimeText': loadSource('src/components/PensionRegimeText.tsx', {
-      react: React, 'react/jsx-runtime': require('react/jsx-runtime'),
-      '../utils/pensionRegimeStatus': loadSource('src/utils/pensionRegimeStatus.ts', {}),
+    '../components/PensionRegimeText': pensionRegimeText,
+    '../components/Payslips/PayslipCards': loadSource('src/components/Payslips/PayslipCards.tsx', {
+      react: React, 'react/jsx-runtime': require('react/jsx-runtime'), 'react-router-dom': router,
+      '../PensionRegimeText': pensionRegimeText, '../../utils/calculations': { formatCurrency: String },
     }),
     '../utils/calculations': { formatCurrency: String },
     '../services/exportService': {},

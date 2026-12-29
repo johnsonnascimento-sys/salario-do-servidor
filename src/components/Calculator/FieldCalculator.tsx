@@ -216,7 +216,7 @@ export const FieldCalculator: React.FC = () => {
         setIsOpen(false);
     };
 
-    if (!hasTarget || !anchor) {
+    if (!hasTarget || !anchor || (anchor.offscreen && !isOpen)) {
         return null;
     }
 

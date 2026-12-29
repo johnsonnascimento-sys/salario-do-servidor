@@ -1,7 +1,7 @@
 # Plano de evolução da usabilidade: PJU e MPU
 
 **Data:** 29/12/2026  
-**Status:** entregas 0 ([PR 235](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/235)), 1 ([PR 236](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/236)) e 2 ([PR 237](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/237)) concluídas, com merge em 29/12/2026. As demais não começaram.  
+**Status:** entregas 0 ([PR 235](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/235)), 1 ([PR 236](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/236)), 2 ([PR 237](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/237)) e 3 ([PR 238](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/238)) concluídas, com merge em 29/12/2026. As demais não começaram.  
 **Base da análise:** avaliações independentes realizadas pelo Codex e pelo Claude.  
 **Referências:** [regras do projeto](../../PROJECT_RULES.md), [plano de segurança](PLANO_SEGURANCA.md) (item 09) e [plano de foco PJU/MPU](PLANO_FOCO_PJU_MPU_2026-12-28.md).
 
@@ -100,29 +100,44 @@ Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem depend
 - **Só comissionado, e cedido ou requisitado de fora:** a tela informa o INSS ou o regime de origem, sem a pergunta.
 - **Holerites salvos:** abrem com o mesmo regime e os mesmos valores, como não confirmados. A resposta passa a ser guardada quando a pessoa salva de novo.
 - **Testes:** `tests/pensionRegimeConfirmation.test.tsx` confere os dois líquidos com a tabela da entrega 0. `tests/navegador/regimePrevidenciario.spec.ts` confere as telas no computador e no celular, com um holerite gerado pelo código anterior à mudança.
-- **Pendências:** os dois líquidos do "Não sei" aparecem só na tela; PDF e Excel trazem o regime em uso. O exemplo fixo da página inicial é ilustrativo e ficou sem regime. Falta abrir um holerite real, com login, depois da publicação.
+- **Pendências:** os dois líquidos do "Não sei" aparecem só na tela; PDF e Excel trazem o regime em uso. O exemplo fixo da página inicial é ilustrativo e ficou sem regime.
+- **Conferido depois da publicação:** holerites reais abertos com login, no celular, em 29/12/2026.
 
 ## Entrega 3: Celular e rascunho
 
 ### Celular
 
-- [ ] Tirar "Etapas" de cima de "Avançar" e do botão de Excel, levando-o para a navegação.
-- [ ] Impedir que as sugestões da busca cubram "Simular".
-- [ ] Conferir em 320, 360, 390, 412 e 768 pixels, com teclado aberto e tela deitada.
-- [ ] Garantir o uso por teclado e leitor de tela.
+- [x] Tirar "Etapas" de cima de "Avançar" e do botão de Excel, levando-o para a navegação.
+- [x] Impedir que as sugestões da busca cubram "Simular".
+- [x] Conferir em 320, 360, 390, 412 e 768 pixels, com teclado aberto e tela deitada.
+- [x] Garantir o uso por teclado e leitor de tela.
+- [x] Mostrar Meus Holerites em cartões, sem rolagem lateral e com todos os botões à vista.
+- [x] Usar o texto curto do regime na lista e na barra de baixo, com "Confirmar" na mesma linha.
 
 ### Rascunho
 
-- [ ] Guardar o preenchimento e a etapa só na aba aberta (`sessionStorage`).
-- [ ] Recuperar ao recarregar e ao voltar do login.
-- [ ] Deixar de fora notas, resultados e dados que identifiquem a pessoa.
-- [ ] Oferecer "Apagar rascunho" e limpar na saída, na expiração e na troca de conta.
-- [ ] Dar prioridade a holerite salvo e a nova simulação.
-- [ ] Se o navegador bloquear o rascunho, seguir sem ele e avisar.
-- [ ] Avisar, antes do login, que o cadastro está em beta fechado.
-- [ ] Atualizar a página de Privacidade.
+- [x] Guardar o preenchimento e a etapa só na aba aberta (`sessionStorage`).
+- [x] Recuperar ao recarregar e ao voltar do login.
+- [x] Deixar de fora notas, resultados e dados que identifiquem a pessoa.
+- [x] Oferecer "Apagar rascunho" e limpar na saída, na expiração e na troca de conta.
+- [x] Dar prioridade a holerite salvo e a nova simulação.
+- [x] Se o navegador bloquear o rascunho, seguir sem ele e avisar.
+- [x] Avisar, antes do login, que o cadastro está em beta fechado.
+- [x] Atualizar a página de Privacidade.
 
 **Pronto quando:** nenhum botão ficar coberto e nenhum dado de uma conta aparecer em outra.
+
+**Registro:** 29/12/2026, [PR 238](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/238), com merge no mesmo dia.
+
+- **Etapas:** o botão flutuante saiu. No celular, "Etapas" fica logo abaixo de "Voltar" e "Avançar", e continua no alto de cada etapa.
+- **Avisos e calculadora de campo:** "Desfazer" fica acima da barra, com espaço reservado no fim da página. O botão da calculadora some quando o campo sai da tela.
+- **Meus Holerites:** cartões em telas de até 1.023 pixels, com seis botões e a escolha da ordem. A tabela continua nas maiores.
+- **Rascunho, quando volta:** ao recarregar, ao usar o "voltar" do navegador e depois do login iniciado no simulador, em até 30 minutos. Um link para o simulador abre uma simulação nova e apaga o rascunho do mesmo órgão.
+- **Rascunho, o que não guarda:** nome, lotação, observações, dados bancários, justificativas, números de processo ou documento e resultados. Holerite salvo aberto para edição não vira rascunho.
+- **Login:** "Salvar" e "Holerites", sem conta aberta, mostram antes o aviso de beta fechado.
+- **Folhas estaduais:** usam o mesmo rascunho e o mesmo botão de etapas.
+- **Testes:** `tests/calculatorDraft.test.ts`, `tests/navegador/rascunho.spec.ts` e `tests/navegador/celular.spec.ts`, em 320, 360, 390, 412 e 768 pixels, com tela deitada e com a altura que sobra com o teclado aberto.
+- **Pendências:** falta conferir em aparelho real o teclado virtual e o leitor de tela; os testes simulam a altura menor e conferem nomes, foco e uso por teclado. Entrar na conta por outra aba ainda zera a simulação desta.
 
 ## Entrega 4: Menos atrito
 

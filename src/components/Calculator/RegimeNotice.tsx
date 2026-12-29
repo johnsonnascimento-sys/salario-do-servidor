@@ -1,7 +1,7 @@
 import React from 'react';
 import type { RegimeNet } from '../../hooks/calculator/useRegimeNets';
 import { formatCurrency } from '../../utils/calculations';
-import { FUNPRESP_EXCLUDED_TEXT, PENSION_REGIME_LABEL, pensionRegimeText, type PensionRegimeStatus } from '../../utils/pensionRegimeStatus';
+import { FUNPRESP_EXCLUDED_TEXT, PENSION_REGIME_LABEL, pensionRegimeShortText, pensionRegimeText, type PensionRegimeStatus } from '../../utils/pensionRegimeStatus';
 
 export interface RegimeNoticeData {
     status: PensionRegimeStatus;
@@ -44,14 +44,18 @@ export const RegimeNotice: React.FC<{
     notice?: RegimeNoticeData | null;
     tone: keyof typeof TONES;
     showNets?: boolean;
+    /** Texto curto, com "Confirmar" sempre ao lado: barra do celular. */
+    compact?: boolean;
     className?: string;
-}> = ({ notice, tone, showNets = false, className = '' }) => {
+}> = ({ notice, tone, showNets = false, compact = false, className = '' }) => {
     if (!notice) return null;
     const pending = notice.status.confirmation === 'nao_confirmado';
     return (
         <div data-regime-previdenciario className={`space-y-2 ${className}`}>
-            <div className="flex flex-wrap items-center gap-x-3">
-                <p className={`min-w-0 text-body-xs ${pending ? TONES[tone].pending : TONES[tone].text}`}>{pensionRegimeText(notice.status)}</p>
+            <div className={`flex items-center ${compact ? 'justify-between gap-x-2' : 'flex-wrap gap-x-3'}`}>
+                <p className={`min-w-0 text-body-xs ${pending ? TONES[tone].pending : TONES[tone].text}`}>
+                    {compact ? <><span className="sr-only">Regime: </span>{pensionRegimeShortText(notice.status)}</> : pensionRegimeText(notice.status)}
+                </p>
                 {pending && (
                     <button type="button" aria-label="Confirmar regime previdenciário" onClick={notice.onConfirm}
                         className={`-my-2 inline-flex min-h-11 shrink-0 items-center text-body-xs font-bold underline underline-offset-4 focus-visible:outline focus-visible:outline-2 ${TONES[tone].button}`}>

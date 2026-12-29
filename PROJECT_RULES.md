@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 29/12/2026 16:45
+Atualizado em: 29/12/2026 18:10
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -132,6 +132,16 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 
 1. No rodapé mobile (`MobileResultsBar`), o valor líquido permanece fixo e visível, com CTA `Exportar` e seta colapsável (accordion) para expandir as ações (Limpar, Holerites, PDF, Excel e Salvar), mantendo a tela compacta e sem transbordo horizontal.
 2. A versão (`VersionBadge`) pode aparecer no layout interno do rodapé, mas não no texto do CTA.
+3. Nenhum botão flutua sobre outro. A lista de etapas abre pelo alto da etapa e por “Etapas”, abaixo de “Voltar” e “Avançar”. Aviso preso à tela fica acima da barra e reserva espaço no fim da página.
+4. A barra usa o texto curto do regime, com “Confirmar” ao lado.
+5. Meus Holerites usa cartões abaixo de 1.024 pixels, com as mesmas ações da tabela.
+
+### 4.6.1 Rascunho da calculadora
+
+1. O rascunho fica só em `sessionStorage`, em uma chave (`src/utils/calculatorDraft.ts`). Não guarda resultado nem os campos de `DRAFT_PRIVATE_FIELDS`. Campo novo de texto livre que possa identificar a pessoa, processo ou documento entra nessa lista.
+2. Holerite salvo e simulação nova vêm antes do rascunho. Holerite aberto para edição não vira rascunho.
+3. Saída, expiração e troca de conta apagam o rascunho em todas as abas. O de uma conta nunca abre em outra nem para visitante. O de visitante só passa para a conta quando o login partiu do simulador.
+4. Se mudar o que é guardado, atualize também a página de Privacidade.
 
 ### 4.7 Regra de compatibilidade
 

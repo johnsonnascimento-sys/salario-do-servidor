@@ -23,7 +23,7 @@ const RESULT_LABEL = 'Líquido do holerite';
 const warningClass = 'rounded-xl border border-warning-300 bg-warning-50 p-4 text-body-sm text-warning-800 dark:border-warning-800 dark:bg-warning-900/20 dark:text-warning-200';
 
 export const MilitaryCalculator: React.FC<StatePayrollCalculatorProps> = (props: StatePayrollCalculatorProps) => {
-    const { courtConfig, agencyName, state, resultRows, calculationStatus, calculationError, resultMessage, update, updateMany, actions, barHeight, feedback } = props;
+    const { courtConfig, agencyName, state, resultRows, calculationStatus, calculationError, resultMessage, update, updateMany, actions, barHeight, feedback, restoredStep, onStepChange } = props;
     const rules: MilitaryPayrollRules = courtConfig.militaryPayroll!;
     const calculationReady = calculationStatus === 'ready';
     const [removedNotice, setRemovedNotice] = useState<MilitaryRemovedNotice | null>(null);
@@ -130,6 +130,7 @@ export const MilitaryCalculator: React.FC<StatePayrollCalculatorProps> = (props:
     return (
         <StatePayrollShell
             courtConfig={courtConfig} agencyName={agencyName} state={state} resultRows={resultRows} resultMessage={resultMessage}
+            restoredStep={restoredStep} onStepChange={onStepChange}
             actions={actions} barHeight={barHeight} feedback={feedback} calculationReady={calculationReady} errorDetail={calculationError}
             resultLabel={RESULT_LABEL} sections={MILITARY_SECTIONS} hashSteps={MILITARY_HASH_STEP_MAP}
             searchEntries={searchEntries} badges={badges} removed={removedNotice} undoButtonRef={undoButtonRef}

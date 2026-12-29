@@ -331,9 +331,11 @@ export default function UserAccess() {
                   </button>
                 </div>
 
-                {mode === 'signup' && (
+                {(mode === 'signup' || mode === 'login') && (
                   <div className="mb-5 rounded-xl border border-warning-200 bg-warning-50 p-3.5 text-body text-warning-800 dark:border-warning-700/50 dark:bg-warning-900/20 dark:text-warning-200">
-                    Cadastro em desenvolvimento: acesso liberado somente para beta fechado no momento.
+                    {mode === 'login'
+                      ? 'Só para quem já tem conta. O cadastro está em beta fechado: novas contas, só com CPF e e-mail autorizados.'
+                      : 'Cadastro em desenvolvimento: acesso liberado somente para beta fechado no momento.'}
                   </div>
                 )}
 

@@ -3,7 +3,9 @@ import { Session, User } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import {
   broadcastAuthSessionReset,
+  clearCalculatorDraftFromOtherAccount,
   clearLegacyCalculatorStorage,
+  clearPrivateCalculatorData,
   subscribeAuthSessionReset,
 } from '../utils/privateSessionStorage';
 
@@ -35,8 +37,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         event === 'SIGNED_OUT' || (hadSessionRef.current && !nextSession);
       const accountChanged = Boolean(prevUserId && nextUserId && prevUserId !== nextUserId);
 
+      clearCalculatorDraftFromOtherAccount(nextUserId);
       if (sessionExpiredOrSignedOut || accountChanged) {
-        clearLegacyCalculatorStorage();
+        clearPrivateCalculatorData();
         broadcastAuthSessionReset(
           accountChanged ? 'account_change' : event === 'SIGNED_OUT' ? 'logout' : 'expired'
         );
@@ -61,7 +64,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
 
     const unsubscribeCrossTab = subscribeAuthSessionReset(() => {
-      clearLegacyCalculatorStorage();
+      clearPrivateCalculatorData();
       setSessionEpoch((prev) => prev + 1);
       supabase.auth.getSession().then(({ data: { session: syncedSession } }) => {
         lastUserIdRef.current = syncedSession?.user?.id ?? null;
@@ -80,7 +83,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = async () => {
     lastUserIdRef.current = null;
     hadSessionRef.current = false;
-    clearLegacyCalculatorStorage();
+    clearPrivateCalculatorData();
     broadcastAuthSessionReset('logout');
     setSessionEpoch((prev) => prev + 1);
     await supabase.auth.signOut();

@@ -1,5 +1,6 @@
 import {
   CALCULATOR_DRAFT_STORAGE_KEY,
+  CALCULATOR_TAB_DRAFT_STORAGE_KEY,
   USER_AREA_LAST_CALCULATOR_STATE_KEY,
   USER_AREA_LAST_RESULT_ROWS_KEY,
 } from '../constants/storage';
@@ -24,6 +25,43 @@ export function clearLegacyCalculatorStorage(): void {
   } catch {
     // Ignora falhas de localStorage em modo privado ou restrito.
   }
+}
+
+/** Apaga o rascunho da calculadora guardado nesta aba. */
+export function clearCalculatorDraft(): void {
+  try {
+    window.sessionStorage.removeItem(CALCULATOR_TAB_DRAFT_STORAGE_KEY);
+  } catch {
+    // Sem acesso ao armazenamento, não há rascunho para apagar.
+  }
+}
+
+/** Resumo curto do código da conta: diz só se o rascunho é da mesma conta. `null` para visitante. */
+export function draftAccountMark(userId: string | null | undefined): string | null {
+  if (!userId) return null;
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < userId.length; index += 1) {
+    hash = Math.imul(hash ^ userId.charCodeAt(index), 0x01000193);
+  }
+  return (hash >>> 0).toString(16).padStart(8, '0');
+}
+
+/** A sessão pode terminar com a aba fechada: ao reabrir, o rascunho de outra conta sai. O de visitante fica. */
+export function clearCalculatorDraftFromOtherAccount(userId: string | null): void {
+  try {
+    const stored = window.sessionStorage.getItem(CALCULATOR_TAB_DRAFT_STORAGE_KEY);
+    if (!stored) return;
+    const account = (JSON.parse(stored) as { account?: string | null } | null)?.account ?? null;
+    if (account !== null && account !== draftAccountMark(userId)) clearCalculatorDraft();
+  } catch {
+    clearCalculatorDraft();
+  }
+}
+
+/** Saída, expiração e troca de conta: apaga o rascunho da aba e as chaves antigas. Holerites salvos ficam no banco. */
+export function clearPrivateCalculatorData(): void {
+  clearLegacyCalculatorStorage();
+  clearCalculatorDraft();
 }
 
 export function broadcastAuthSessionReset(reason: SessionResetReason): void {

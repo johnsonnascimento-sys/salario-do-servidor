@@ -6,6 +6,7 @@ import { hydrateCalculatorState } from '../../../utils/calculatorState';
 import { clearLegacyCalculatorStorage } from '../../../utils/privateSessionStorage';
 import { extractSavedMilitarySnapshotView } from '../../../utils/militarySnapshot';
 import type { SavedStatePayrollView } from '../../../utils/stateCivilSnapshot';
+import type { DraftToRestore } from './useCalculatorDraft';
 import type { CalculatorRestoreSnapshot, CalculatorRestoreSource } from '../../../types/calculatorRestore';
 
 interface UseCalculatorRestoreArgs {
@@ -13,7 +14,10 @@ interface UseCalculatorRestoreArgs {
   locationKey: string;
   startBlank: boolean;
   restoreSnapshot?: CalculatorRestoreSnapshot;
+  /** Rascunho desta aba. Holerite salvo e simulação nova vêm antes dele. */
+  draft: DraftToRestore;
   setState: Dispatch<SetStateAction<CalculatorState>>;
+  onDraftRestored: (step: number) => void;
   onSavedView?: (view: SavedStatePayrollView | null) => void;
 }
 
@@ -22,15 +26,18 @@ export function useCalculatorRestore({
   locationKey,
   startBlank,
   restoreSnapshot,
+  draft,
   setState,
+  onDraftRestored,
   onSavedView,
 }: UseCalculatorRestoreArgs) {
   const lastRestoreSourceRef = useRef('');
   const [formKey, setFormKey] = useState(0);
-  const [restoreReady, setRestoreReady] = useState(!(editPayslipId || restoreSnapshot?.calculatorState));
+  const [restoreReady, setRestoreReady] = useState(!(editPayslipId || restoreSnapshot?.calculatorState || draft.status !== 'none'));
   const [restoreError, setRestoreError] = useState('');
 
   useEffect(() => {
+    if (draft.status === 'waiting') return;
     let active = true;
 
     const restoreKind: CalculatorRestoreSource = startBlank
@@ -99,6 +106,9 @@ export function useCalculatorRestore({
             setRestoreError((error as Error).message || 'Falha ao carregar o holerite salvo.');
           }
         });
+    } else if (draft.status === 'ready' && draft.locationKey === locationKey) {
+      applyHydratedState(draft.value.state);
+      onDraftRestored(draft.value.step);
     } else if (restoreSnapshot?.calculatorState) {
       applyHydratedState(restoreSnapshot.calculatorState, restoreSnapshot.resultRows || [], restoreSnapshot.savedTotals);
     } else {
@@ -110,7 +120,7 @@ export function useCalculatorRestore({
     return () => {
       active = false;
     };
-  }, [editPayslipId, locationKey, restoreSnapshot, setState, startBlank]);
+  }, [draft, editPayslipId, locationKey, restoreSnapshot, setState, startBlank]);
 
   const markCleared = () => {
     setFormKey((prev) => prev + 1);
