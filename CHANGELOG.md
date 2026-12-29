@@ -7,7 +7,7 @@
 - **Outras verbas:** GECC (nº 254/2021), insalubridade do cedido sem o limite do C13 (nº 306/2024), periculosidade, substituição por 30 e adicional noturno com divisor 200, com avisos. O alerta de GAS com periculosidade diz “pode ser vedada”, e os cards avisam da proporção no trabalho híbrido.
 - **Desligadas:** indenização de transporte, licença compensatória e penosidade.
 - **Página inicial:** o CNJ fica em linha própria, na Regra geral, e entrou na lista usada quando o banco está fora do ar.
-- **Banco:** `20261230310000_stf_beta.sql` abre a ficha `stf` e registra 10 normas em `/admin/normas`. Ainda não aplicada em produção.
+- **Banco:** `20261230310000_stf_beta.sql` abre a ficha `stf` e registra 10 normas em `/admin/normas`. Aplicada em produção em 29/12/2026 (versão 20261229042237) e conferida no site, no computador e no celular.
 - **Não muda:** cálculo dos outros órgãos e holerites salvos.
 - **Normas e pendências:** [levantamento](src/docs/stf/LEVANTAMENTO.md).
 - **Testes:** `tests/stfCalculator.test.ts` e `tests/occupationalPay.test.ts`.
