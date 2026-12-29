@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import React from 'react';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { FALLBACK_PUBLIC_ORG_CATALOG, listRawPublicOrgCatalog } from '../src/services/config/orgCatalogService';
-import { buildWorkplaces, searchWorkplaces, workplaceLevelText } from '../src/services/config/workplaceDirectory';
+import { buildWorkplaces, searchWorkplaces, workplaceLevelText, workplaceSearchNotice } from '../src/services/config/workplaceDirectory';
 import { OrgBranchList } from '../src/components/Home/OrgBranchList';
 import { OrgFinder } from '../src/components/Home/OrgFinder';
 import { publicAnalyticsUrl } from '../src/utils/analyticsPrivacy';
@@ -85,6 +85,15 @@ test('todas as fichas do PJU e do MPU são encontradas e levam a um simulador', 
   assert.equal(pathsFor('regra geral').length, 1);
   for (const query of ['TJSP', 'Escrevente', 'Soldado', 'INSS', 'PF', 'PM', 'Senado', 'TCU', 'Receita Federal', 'PMESP']) {
     assert.deepEqual(pathsFor(query), [], query);
+  }
+});
+
+test('o aviso de cobertura vale para os cargos, não para a cidade de Juiz de Fora', () => {
+  for (const query of ['juiz', 'Juíza', 'juízes', 'juiz do trabalho', 'magistrado', 'magistradas', 'desembargadora', 'procurador', 'promotor', 'Promotora de Justiça']) {
+    assert.match(workplaceSearchNotice(query) ?? '', /ficam fora da cobertura/, query);
+  }
+  for (const query of ['Juiz de Fora', 'juiz de fora MG', 'Juizado', 'Procuradoria da República', 'Promotoria']) {
+    assert.equal(workplaceSearchNotice(query), undefined, query);
   }
 });
 
