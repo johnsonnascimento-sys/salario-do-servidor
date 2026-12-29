@@ -34,6 +34,11 @@ const FAQ_ITEMS: FaqItem[] = [
       'A Minha Área permite salvar simulações completas por competência (mês/ano) para comparar salários de meses diferentes e consultar seu histórico. Nesta fase, a criação de novas contas opera em beta controlado para validar a experiência com os primeiros grupos de servidores.',
   },
   {
+    question: 'Por que preciso escolher meu órgão se a tabela salarial é a mesma?',
+    answer:
+      'A tabela salarial é comum a todo o PJU (Lei nº 11.416/2006), mas algumas verbas seguem regulamento de cada ramo. A jornada usada na hora extra e os valores de diária, por exemplo, mudam de um órgão para outro. Ao escolher o seu, o cálculo usa as normas dele que já estão no simulador. O MPU tem carreira própria (Lei nº 13.316/2016).',
+  },
+  {
     question: 'Meu tribunal usa a Regra geral. O que fica de fora?',
     answer:
       'A Regra geral calcula o que é comum a todo o PJU: carreira, funções, adicional de qualificação, benefícios, férias, 13º, previdência e Imposto de Renda. Ficam de fora as verbas que dependem de regulamento do próprio tribunal, como as diárias. Na lista de órgãos, use “Pedir prioridade” para indicar qual norma deve entrar primeiro.',
