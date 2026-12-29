@@ -1,6 +1,6 @@
 # STF: normas e pendências
 
-Data: 29/12/2026. Entrega 4c do [plano](../PLANO_FOCO_PJU_MPU_2026-12-28.md), etapas 1 (levantamento) e 2 (programação). O simulador está programado em beta, com as decisões do fim deste arquivo. A migration `20261230310000_stf_beta.sql` ainda não foi aplicada em produção: até lá, o STF usa a Regra geral.
+Data: 29/12/2026. Entrega 4c do [plano](../PLANO_FOCO_PJU_MPU_2026-12-28.md), etapas 1 (levantamento) e 2 (programação). O simulador está no ar em beta, com as decisões do fim deste arquivo. A migration `20261230310000_stf_beta.sql` foi aplicada em produção em 29/12/2026 (versão 20261229042237).
 
 **Como a fonte foi lida.** Os textos vêm do [portal de atos normativos do STF](https://atosnormativos.stf.jus.br/), que mostra se cada ato está vigente, alterado ou revogado. A busca por atos novos foi até 14/12/2026, data da última publicação no portal. As páginas de transparência do STF recusam a leitura automática (erro 403): a lista de diárias pagas e a série histórica de valores foram baixadas pelo usuário em 29/12/2026.
 
