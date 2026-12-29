@@ -96,6 +96,8 @@ const ALLOWED_ASSISTED_AUTHORITY_IDS = [
   'ministro_tse',
   'desembargador_tjdft',
   'juiz_tjdft',
+  'ministro_stj',
+  'juiz_stj',
   'pgr_subprocurador',
   'procurador_regional',
   'procurador_republica',

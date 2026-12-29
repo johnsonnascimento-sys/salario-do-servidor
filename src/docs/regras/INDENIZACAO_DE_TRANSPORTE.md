@@ -37,3 +37,7 @@ A Resolução TSE nº 23.527/2017 (arts. 6º e 8º) paga um valor por mandado, f
 3. **Troca de órgão.** Os dias voltam a zero quando o sentido da contagem muda.
 4. **Valores.** R$ 2.289,21 de 05/2025 a 12/2025 ([Portaria Conjunta nº 41/2025](https://www.tjdft.jus.br/publicacoes/publicacoes-oficiais/portarias-conjuntas-gpr-e-cg/2025/portaria-conjunta-41-de-14-05-2025)) e R$ 2.391,30 em 2026, com a correção pelo IPCA da Portaria Conjunta nº 84/2025. Folhas de 2027 ficam indisponíveis até sair o novo ato.
 5. **Falta confirmar** em que folha o mês é pago. O motor usa o mês da folha.
+
+## Indenização de Transporte no STJ
+
+Desligada, por decisão do responsável pelo projeto em 28/12/2026. A [Resolução nº 3/1999](https://bdjur.stj.jus.br/handle/2011/8063) prevê a verba, mas o último valor encontrado é de 2002 (R$ 500,55).

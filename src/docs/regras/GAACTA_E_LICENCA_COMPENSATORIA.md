@@ -76,3 +76,15 @@ Base: Resolução do Pleno nº 7/2026, com a nº 9/2026, com efeitos desde 01/04
 5. **Licença compensatória de servidor**, de 10/2025 a 03/2026: desligada, por decisão do responsável pelo projeto em 28/12/2026.
 
 Órgão sem essas três opções segue com GAACTA só para CJ e percentual fixo.
+
+## STJ
+
+Base: [Resolução STJ/GP nº 30/2026](https://bdjur.stj.jus.br/handle/2011/213601), com as nº 61, 69 e [81/2026](https://bdjur.stj.jus.br/handle/2011/218375).
+
+1. **Percentual** (art. 3º). 15% para CJ-1 a CJ-4 desde 01/06/2026. Desde 24/08/2026: 15% no CJ-1, 17% no CJ-2, 20% no CJ-3 e 22,5% no CJ-4 e no CJ-3 que chefia gabinete ou é Assessor-Chefe Especial da Presidência.
+2. **Agosto de 2026:** 15% no mês inteiro, com aviso.
+3. **Pergunta só para o CJ-3**, e só desde setembro de 2026. Com uma única opção em vigor para a função, o motor a aplica e o card não pergunta (`resolveGaactaChoice`).
+4. **Quem recebe** (art. 2º). Depende da unidade. O card lista as unidades e não bloqueia.
+5. **Teto** (art. 3º, § 2º). Com `gaacta_rules.baseCeiling`, a base para no teto do funcionalismo de `constitutional_ceiling_reference`. Sem teto cadastrado, a verba fica pendente.
+6. **13º e férias** (arts. 4º e 5º). Entra no 13º, sem IR e previdência, e fica fora do terço. A pessoa marca na composição.
+7. **Licença compensatória de servidor**, de 07/2025 a 05/2026: desligada, por decisão do responsável pelo projeto em 28/12/2026.

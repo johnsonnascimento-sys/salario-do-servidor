@@ -29,3 +29,5 @@ A personalização da base oferece a [seleção individual de GAACTA e das duas 
 **Justiça Eleitoral:** nenhuma norma própria encontrada. O cálculo segue a Lei nº 8.112/1990, art. 75, com divisor 200 e sem bloqueio para FC e CJ, e o card avisa (`org_capabilities.nightShiftHelp.notice`). O TRE-RO usa a mesma conta (Resolução nº 44/2026, art. 12).
 
 **TJDFT:** a [Portaria Conjunta nº 47/2009](https://www.tjdft.jus.br/publicacoes/publicacoes-oficiais/portarias-conjuntas-gpr-e-cg/2009/00047.html), art. 4º, repete a Lei nº 8.112/1990 e não diz a base nem o divisor. O motor usa a remuneração e o divisor 200, sem bloqueio para FC e CJ, e o card avisa. A lista de jornadas é própria, porque o divisor 175 vale só no recesso.
+
+**STJ:** a [Instrução Normativa STJ/GDG nº 2/2016](https://bdjur.stj.jus.br/handle/2011/97884) repete a Lei nº 8.112/1990 e não diz a base nem o divisor. O motor usa a remuneração e o divisor 175, o mesmo da hora extra, sem bloqueio para FC e CJ, e o card avisa.

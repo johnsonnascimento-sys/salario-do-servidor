@@ -1,3 +1,16 @@
+## Simulador do STJ em beta — 29/12/2026
+
+- **Alcance:** servidores do STJ, com linha própria na página inicial. Em beta: falta conferir com contracheques reais.
+- **GAACTA** (Resolução STJ/GP nº 30/2026, com a nº 81/2026): 15% de junho a agosto de 2026. Desde setembro, 15%, 17%, 20% ou 22,5%, conforme o CJ. Só o CJ-3 responde se chefia gabinete. A base para no teto do funcionalismo.
+- **Diárias** (Resolução STJ nº 1/2015; Portaria STJ/GDG nº 358/2025): R$ 927,32 para todo servidor, adicional de R$ 102,00 e limite de R$ 1.153,37 por diária no total da viagem. A regra fechou com 214 dos 218 pagamentos conferidos.
+- **Horas extras** (Resolução STJ nº 41/2012, art. 13): divisor 175 e aviso de 44 horas por mês. O recesso entra com 100%, com aviso.
+- **Outras verbas:** GECC (Resolução STJ/GP nº 22/2022), insalubridade e periculosidade (Instrução Normativa STJ/GP nº 6/2026), substituição por 30 e adicional noturno com divisor 175, com avisos.
+- **Desligadas:** indenização de transporte, sem valor atual encontrado, e licença compensatória de 07/2025 a 05/2026.
+- **Banco:** `20261230300000_stj_beta.sql` abre a ficha `stj` e registra 12 normas em `/admin/normas`. Ainda não aplicada em produção.
+- **Não muda:** cálculo dos outros órgãos e holerites salvos.
+- **Normas e pendências:** [levantamento](src/docs/stj/LEVANTAMENTO.md).
+- **Testes:** `tests/stjCalculator.test.ts`.
+
 ## Simulador do TJDFT em beta — 28/12/2026
 
 - **Alcance:** servidores do TJDFT, com linha própria na página inicial. Em beta: falta conferir com contracheques reais.

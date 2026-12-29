@@ -43,3 +43,7 @@ A personalização da base oferece a [seleção individual de GAACTA e das duas 
 ## TJDFT
 
 [Portaria GPR nº 1.783/2014](https://www.tjdft.jus.br/publicacoes/publicacoes-oficiais/portarias-gpr/2014/portaria-gpr-1783-de-30-10-2014), art. 8º: 5%, 10% ou 20%, e 10% para raios X. O cedido usa o vencimento de origem, até o C13 de analista. É a mesma regra da Justiça Federal, ligada por `org_capabilities.occupationalPay.usesCjfCommissionReference`.
+
+## STJ
+
+[Instrução Normativa STJ/GP nº 6/2026](https://bdjur.stj.jus.br/handle/2011/215018), art. 9º: 5%, 10% ou 20%, e 10% para raios X. O cedido usa o vencimento de origem, até o C13 de analista (`org_capabilities.occupationalPay.usesCjfCommissionReference`).

@@ -4,7 +4,7 @@ As regras comuns estão em [PROJECT_RULES.md](../../../PROJECT_RULES.md).
 
 ## Folha mensal
 
-O recorte inicial abrange a folha mensal integral de servidores efetivos da JMU, da CJF, do TJDFT e do **MPU**, com cobertura a partir de 02/2025 e habilitação por órgão. A inclusão do card lança o adicional na competência da folha. A cobertura do simulador é distinta dos efeitos legais gerais da Lei nº 8.270/1991, da Resolução CJF nº 4/2008 e da [Resolução CNMP nº 10/2006](https://www.cnmp.mp.br/atos-e-normas/norma/317/) (art. 4º). Apuração proporcional, retroativos, vínculos externos e cargos em comissão sem vínculo exigem apuração própria.
+O recorte inicial abrange a folha mensal integral de servidores efetivos da JMU, da CJF, do TJDFT, do STJ e do **MPU**, com cobertura a partir de 02/2025 e habilitação por órgão. A inclusão do card lança o adicional na competência da folha. A cobertura do simulador é distinta dos efeitos legais gerais da Lei nº 8.270/1991, da Resolução CJF nº 4/2008 e da [Resolução CNMP nº 10/2006](https://www.cnmp.mp.br/atos-e-normas/norma/317/) (art. 4º). Apuração proporcional, retroativos, vínculos externos e cargos em comissão sem vínculo exigem apuração própria.
 
 O motor aplica 10% sobre o vencimento do cargo efetivo em Dados básicos, conforme o art. 12, II e § 3º, da [Lei nº 8.270/1991](https://www.planalto.gov.br/ccivil_03/leis/l8270.htm). O percentual e as fontes vêm de `global_config.periculosidade_pay` por competência e a referência de teto vem de `power_config.occupational_ceiling` (ou `pju_occupational_ceiling`). A chave `periculosidade_activation` em `org_config.configuration` habilita o card. Sem habilitação, vencimento ou regra válida, o motor mantém a apuração pendente.
 
@@ -25,3 +25,7 @@ A personalização da base oferece a [seleção individual de GAACTA e das duas 
 ## TJDFT
 
 [Portaria GPR nº 1.783/2014](https://www.tjdft.jus.br/publicacoes/publicacoes-oficiais/portarias-gpr/2014/portaria-gpr-1783-de-30-10-2014), art. 8º, II: 10% sobre o vencimento do cargo efetivo. O card fica ligado para servidor efetivo (`periculosidade_activation`).
+
+## STJ
+
+[Instrução Normativa STJ/GP nº 6/2026](https://bdjur.stj.jus.br/handle/2011/215018), art. 9º: 10% sobre o vencimento do cargo efetivo. Agente ou inspetor da polícia judicial recebe só a GAS (§ 4º). O motor não bloqueia quem marca as duas verbas.

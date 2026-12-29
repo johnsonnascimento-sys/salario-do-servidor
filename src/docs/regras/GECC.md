@@ -52,3 +52,9 @@ A [Portaria PGR/MPU nº 652/2012 consolidada](https://biblioteca.mpf.mp.br/serve
 [Portaria GPR nº 2.313/2018](https://www.tjdft.jus.br/publicacoes/publicacoes-oficiais/portarias-gpr/2018/portaria-gpr-2313-de-20-11-2018), com a nº 843/2019. O Anexo traz o valor da hora em reais, por atividade e formação, a partir de R$ 384,07. A ficha guarda esses valores em `activities[].hourValues`, no lugar de `rates`. Nesse caso, o maior vencimento básico federal não entra na conta.
 
 Resenhas e questões são lançadas por unidade: `hoursPerUnit` (1/4, 1/3 ou 1/2 hora) multiplica o valor da hora e conta no limite anual. O limite é de 120 horas por ano, mais 120 com autorização (art. 13, § 2º).
+
+## STJ
+
+[Resolução STJ/GP nº 22/2022](https://bdjur.stj.jus.br/handle/2011/169164), Anexos I e II, na republicação de 19/05/2023. Dezessete atividades, de 0,60% a 1,75% do maior vencimento básico federal por hora. Limite de 120 horas por ano, mais 120 com autorização (art. 3º).
+
+Laudas e trilhas são informadas já em horas: o card mostra a conversão (`hoursBasisNote`). Com `rates`, o motor não multiplica por `hoursPerUnit`.

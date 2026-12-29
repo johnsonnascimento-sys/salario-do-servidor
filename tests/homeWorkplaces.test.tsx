@@ -31,6 +31,7 @@ const EXPECTED = [
   ['justica-do-trabalho', 'own_beta', 'tst'],
   ['justica-eleitoral', 'own_beta', 'tse'],
   ['tjdft', 'own_beta', 'tjdft'],
+  ['stj', 'own_beta', 'stj'],
   ['demais-tribunais', 'general', 'pju-geral'],
   ['mpu', 'own_beta', 'mpu'],
 ];
@@ -48,11 +49,11 @@ test('a situação muda pelo cadastro', async () => {
   const electoral = buildWorkplaces(await catalog(withStatus(['tse'], 'coming_soon'))).find((item) => item.id === 'justica-eleitoral')!;
   assert.deepEqual([electoral.level, electoral.target], ['general', 'pju-geral']);
 
-  const split = buildWorkplaces(await catalog(withStatus(['stj'], 'active')));
-  assert.deepEqual(split.find((item) => item.id === 'stj')?.target, 'stj');
+  const split = buildWorkplaces(await catalog(withStatus(['cnj'], 'active')));
+  assert.deepEqual(split.find((item) => item.id === 'cnj')?.target, 'cnj');
   const others = split.find((item) => item.id === 'demais-tribunais')!;
   assert.equal(others.target, 'pju-geral');
-  assert.doesNotMatch(others.name, /STJ/);
+  assert.doesNotMatch(others.name, /CNJ/);
 
   const offline = buildWorkplaces(await catalog(withStatus(['pju-geral'], 'coming_soon')));
   assert.equal(offline.find((item) => item.id === 'demais-tribunais')?.target, null);
@@ -77,9 +78,10 @@ test('todas as fichas do PJU e do MPU são encontradas e levam a um simulador', 
   assert.deepEqual(pathsFor('STM'), [['justica-militar', '/simulador/jmu']]);
   assert.deepEqual(pathsFor('MPF'), [['mpu', '/simulador/mpu']]);
   assert.deepEqual(pathsFor('TJDFT'), [['tjdft', '/simulador/tjdft']]);
-  assert.deepEqual(pathsFor('STJ'), [['demais-tribunais', '/simulador/pju-geral']]);
+  assert.deepEqual(pathsFor('STJ'), [['stj', '/simulador/stj']]);
+  assert.deepEqual(pathsFor('STF'), [['demais-tribunais', '/simulador/pju-geral']]);
   assert.deepEqual(pathsFor('analista trf-6'), [['justica-federal', '/simulador/cjf?cargo=Analista%20Judici%C3%A1rio']]);
-  assert.equal(pathsFor('analista').length, 7, 'cargo comum pede a escolha do órgão');
+  assert.equal(pathsFor('analista').length, 8, 'cargo comum pede a escolha do órgão');
   assert.equal(pathsFor('regra geral').length, 1);
   for (const query of ['TJSP', 'Escrevente', 'Soldado', 'INSS', 'PF', 'PM', 'Senado', 'TCU', 'Receita Federal', 'PMESP']) {
     assert.deepEqual(pathsFor(query), [], query);

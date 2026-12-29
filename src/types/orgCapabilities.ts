@@ -9,6 +9,8 @@ export type DiariasAutoridadeAssistida =
   | 'ministro_tse'
   | 'desembargador_tjdft'
   | 'juiz_tjdft'
+  | 'ministro_stj'
+  | 'juiz_stj'
   | 'pgr_subprocurador'
   | 'procurador_regional'
   | 'procurador_republica';

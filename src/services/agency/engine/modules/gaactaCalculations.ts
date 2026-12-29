@@ -14,6 +14,7 @@ import { IAgencyCalculationParams } from '../types';
 import { getDataForPeriod, calculateTrainingAq, normalizeAQPercent, resolveSecondaryGratificationForParams } from './baseCalculations';
 import { getPayrollRules } from './configRules';
 import { resolveCommissionPay } from './commissionCalculations';
+import { resolveConstitutionalCeiling } from '../../../config/constitutionalCeiling';
 import { isVrAqPeriod } from '../../../config/orgCapabilities';
 import { isActiveSpecificGratification } from '../../../../utils/gratificationSelection';
 
@@ -41,15 +42,23 @@ export const getGaactaVersions = (config: CourtConfig | undefined, competence: s
     );
 };
 
-/** Opções do card para a função informada. Vazio quando o órgão tem uma regra só. */
-export const getGaactaChoices = (config: CourtConfig | undefined, funcao?: string) =>
-    (config?.gaactaRules?.choices ?? []).filter(choice => !choice.roles?.length || choice.roles.includes(roleKey(funcao)));
+/** Opções para a função informada e, com a competência, só as que têm regra em vigor. Vazio quando o órgão tem uma regra só. */
+export const getGaactaChoices = (config: CourtConfig | undefined, funcao?: string, competence?: string) => {
+    const versions = competence === undefined ? undefined : getGaactaVersions(config, competence);
+    return (config?.gaactaRules?.choices ?? []).filter(choice => (!choice.roles?.length || choice.roles.includes(roleKey(funcao)))
+        && (!versions || versions.some(version => version.choices?.includes(choice.id))));
+};
+
+/** Opção marcada pela pessoa. Quando só existe uma, ela vale sem pergunta no card. */
+export const resolveGaactaChoice = (choices: ReturnType<typeof getGaactaChoices>, lotacao?: string): string | null =>
+    choices.length === 1 ? choices[0].id : choices.find(choice => choice.id === lotacao)?.id ?? null;
 
 /** Regra da competência, já com o percentual do CJ. Com opções no cadastro, só existe depois que a pessoa escolhe. */
 export const resolveGaactaRule = (config: CourtConfig | undefined, competence: string, funcao?: string, lotacao?: string, percentualInformado?: number) => {
     const hasChoices = Boolean(config?.gaactaRules?.choices?.length);
-    if (hasChoices && !getGaactaChoices(config, funcao).some(choice => choice.id === lotacao)) return null;
-    const matches = getGaactaVersions(config, competence).filter(version => !hasChoices || version.choices?.includes(lotacao!));
+    const choice = hasChoices ? resolveGaactaChoice(getGaactaChoices(config, funcao, competence), lotacao) : undefined;
+    if (choice === null) return null;
+    const matches = getGaactaVersions(config, competence).filter(version => choice === undefined || version.choices?.includes(choice));
     if (matches.length !== 1) return null;
     const own = matches[0].percentages?.[roleKey(funcao)];
     const rule = isPercentage(own) ? { ...matches[0], percentage: own } : matches[0];
@@ -69,6 +78,15 @@ export const isGaactaCommission = (funcao?: string) => /^cj[-\s]?0?[1-4]$/i.test
 /** CJ-1 a CJ-4, ou qualquer servidor quando a norma do órgão alcança quem não tem CJ. */
 export const isGaactaEligible = (config: CourtConfig | undefined, funcao?: string) =>
     config?.gaactaRules?.openToAll === true || isGaactaCommission(funcao);
+
+/** Base da GAACTA, limitada ao teto do funcionalismo quando a norma do órgão manda. */
+const limitGaactaBase = (base: number, config: CourtConfig, competence: string): number => {
+    if (config.gaactaRules?.baseCeiling !== true) return base;
+    const [year, month] = competence.split('-').map(Number);
+    const ceiling = resolveConstitutionalCeiling(config.constitutionalCeilingReference, year, month);
+    if (!ceiling) throw new Error('GAACTA pendente: falta o teto do funcionalismo cadastrado para a competência.');
+    return Math.min(base, ceiling.amount);
+};
 
 /** Cedido ao órgão cuja norma limita a base ao valor do CJ ou da FC. */
 export const usesGaactaFunctionBase = (config: CourtConfig | undefined, profileKind?: string) =>
@@ -115,7 +133,7 @@ export async function calculateGaacta(params: IAgencyCalculationParams): Promise
 
     // Se o usuario travou uma base manual
     if (!functionOnly && params.gaactaManualBase && Number(params.gaactaBaseManualValor) > 0) {
-        const baseManual = Math.max(0, Number(params.gaactaBaseManualValor) || 0);
+        const baseManual = limitGaactaBase(Math.max(0, Number(params.gaactaBaseManualValor) || 0), config, params.competencia || '');
         const valorManual = Math.round(baseManual * percentual * 100) / 100;
         return {
             baseCalculo: baseManual,
@@ -200,7 +218,7 @@ export async function calculateGaacta(params: IAgencyCalculationParams): Promise
         base += Number(params.gaactaOutrasParcelas);
     }
 
-    const baseFinal = Math.max(0, Math.round(base * 100) / 100);
+    const baseFinal = limitGaactaBase(Math.max(0, Math.round(base * 100) / 100), config, params.competencia || '');
     const valor = Math.max(0, Math.round(baseFinal * percentual * 100) / 100);
 
     return {

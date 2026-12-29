@@ -1,5 +1,7 @@
 # Levantamento para ativação do STJ
 
+> Atualizado em 28/12/2026 por [src/docs/stj/LEVANTAMENTO.md](../../src/docs/stj/LEVANTAMENTO.md), que resolve os itens "A conferir" abaixo sobre adicional noturno, insalubridade e periculosidade.
+
 Consulta realizada em 06/12/2026. Escopo: servidores do quadro do Superior Tribunal de Justiça. O levantamento não homologa o cálculo nem altera o status da ficha `stj`.
 
 ## Regras e fontes
