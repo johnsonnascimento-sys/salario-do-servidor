@@ -1,420 +1,172 @@
-# Plano de evolução da experiência do usuário — Salário do Servidor
+# Plano de evolução da usabilidade: PJU e MPU
 
 **Data:** 29/12/2026  
-**Status:** proposta para implementação. Nenhuma fase iniciada.  
+**Status:** aprovado para registro. Nenhuma entrega iniciada.  
 **Base da análise:** avaliações independentes realizadas pelo Codex e pelo Claude.  
 **Referências:** [regras do projeto](../../PROJECT_RULES.md), [plano de segurança](PLANO_SEGURANCA.md) (item 09) e [plano de foco PJU/MPU](PLANO_FOCO_PJU_MPU_2026-12-28.md).
 
-## 1. Objetivo e princípios
+**Meta:** ninguém sair do site com um número errado sem perceber.
 
-Facilitar a utilização do site por concurseiros, servidores recém-ingressos e servidores experientes, preservando a precisão dos cálculos, a identidade visual e a capacidade de personalização existente.
+## Princípios
 
-O plano contempla a página inicial, as calculadoras, o comparador, a navegação móvel, a pesquisa, a recuperação de simulações e a exportação de demonstrativos.
+- Usar o motor de cálculo atual, sem fórmulas duplicadas.
+- Manter a simulação gratuita, sem cadastro e com as funções avançadas.
+- Mostrar as premissas usadas em cada resultado.
+- Nunca incluir vantagem nem mudar enquadramento sem confirmação.
+- Separar mudança de tela de mudança de regra de cálculo.
+- Fazer entregas pequenas, um PR para cada, que possam ser revertidas sozinhas.
 
-### Princípios obrigatórios
+## Visão geral
 
-- Preservar o mecanismo de cálculo compartilhado.
-- Manter a simulação gratuita e acessível sem cadastro.
-- Preservar as funcionalidades avançadas.
-- Priorizar a prevenção de erros que alterem resultados financeiros.
-- Apresentar as premissas utilizadas na simulação.
-- Manter o foco nos servidores do PJU e do MPU.
-- Respeitar as regras de segurança, privacidade, identidade visual e documentação do projeto.
-- Validar os problemas relatados exclusivamente pelo Claude antes de implementar suas correções.
-- Separar alterações de interface das alterações de regras remuneratórias.
+| Entrega | Conteúdo | Esforço |
+|---|---|---|
+| 0 | Preparação | Pequeno |
+| 1 | Campos de reais e de horas | Médio |
+| 2 | Regime previdenciário | Médio |
+| 3 | Celular e rascunho | Médio |
+| 4 | Menos atrito | Médio |
+| 5 | Google, medição e teste com colegas | Pequeno |
+| 6 | Simulação rápida | Médio |
+| 7 | Comparar com o contracheque | Grande |
+| 8 | Atalhos e melhorias do comparador | Médio |
 
-## 2. Cronograma de implementação
+## Entrega 0: Preparação
 
-| Fase | Objetivo | Prioridade | Esforço relativo |
-|---|---|---|---|
-| 0 | Diagnóstico e testes de referência | Imediata | Pequeno |
-| 1 | Correções críticas | Máxima | Médio |
-| 2 | Prevenção de erros de preenchimento | Máxima | Médio |
-| 3 | Busca, navegação e linguagem | Alta | Médio |
-| 4 | Simulação rápida | Alta | Grande |
-| 5 | Calculadoras específicas | Alta | Grande |
-| 6 | Comparação, resultados e exportação | Alta | Médio |
-| 7 | Funcionalidades avançadas | Evolutiva | Grande |
-| 8 | Validação com usuários reais | Contínua | Médio |
+- [ ] Registrar o resultado atual de Técnico A1 e C13 e Analista A1 e C13, nos dois regimes.
+- [ ] Criar um teste pequeno em navegador, em português, no computador e no celular.
 
-Cada fase deverá ser dividida em entregas independentes, com critérios de aceite, testes e registro de conclusão.
+**Pronto quando:** qualquer mudança nesses valores fizer um teste falhar.
 
-## 3. Plano detalhado
+## Entrega 1: Campos de reais e de horas
 
-### Fase 0 — Diagnóstico e testes de referência
+- [ ] Criar um campo único para reais e outro para horas.
+- [ ] Trocar primeiro VPNI, ATS, descontos e créditos avulsos, transporte e horas extras; depois, os demais.
+- [ ] Mostrar como o valor foi entendido, como "1h30".
+- [ ] Avisar quando a entrada for inválida, sem descartar nada em silêncio.
+- [ ] Manter os limites de horas de cada órgão.
 
-**Objetivo:** estabelecer uma referência reproduzível antes das alterações.
+| Campo | Digitado | Esperado |
+|---|---|---|
+| Reais | `1.234,56`, `1234,56` ou `1234.56` | R$ 1.234,56 |
+| Reais | `1.234` | R$ 1.234,00 |
+| Horas | `1:30`, `1,5` ou `1.5` | 1h30 |
+| Horas | `02:45` | 2h45 |
+| Horas | `1:75` | Pedir correção |
+| Horas | `130` | 130 horas, com alerta |
 
-- [ ] Registrar a versão do código e dos catálogos utilizados.
-- [ ] Reproduzir os problemas das duas avaliações.
-- [ ] Registrar capturas das telas problemáticas.
-- [ ] Criar cenários de referência para Técnico A1, Técnico C13, Analista A1 e Analista C13.
-- [ ] Registrar os resultados dos cenários com diferentes regimes previdenciários.
-- [ ] Mapear os componentes compartilhados entre órgãos.
-- [ ] Identificar problemas já corrigidos em versões posteriores às avaliações.
-- [ ] Criar testes de regressão para os problemas confirmados.
+**Pronto quando:** a tabela passar com o navegador em português e em inglês.
 
-**Critério de aceite:** cada problema deverá estar classificado como confirmado, corrigido anteriormente, não reproduzido ou dependente de análise normativa.
+## Entrega 2: Regime previdenciário
 
-### Fase 1 — Correções críticas
+- [ ] Perguntar o regime em "Dados básicos" e manter o detalhe na etapa de Previdência, com os dois sincronizados.
+- [ ] Oferecer "Não sei", com orientação sobre ingresso, vínculo anterior e migração.
+- [ ] Avisar ao lado do líquido enquanto o regime não for confirmado.
+- [ ] Com "Não sei", mostrar o líquido nos dois regimes.
+- [ ] Lembrar que a Funpresp não está incluída, quando for o caso.
+- [ ] Informar o regime e se ele foi confirmado no resultado, no PDF e no Excel.
 
-#### 1.1. Navegação no celular
+**Pronto quando:** nenhum líquido aparecer sem indicar o regime usado, e os holerites salvos continuarem iguais.
 
-- [ ] Eliminar a sobreposição do botão Etapas sobre Avançar, Excel e outros controles.
-- [ ] Integrar o acesso às etapas à navegação móvel.
-- [ ] Preservar a barra fixa com líquido e exportação.
-- [ ] Reservar espaço para a altura efetiva dos componentes fixos.
-- [ ] Considerar teclado virtual, orientação horizontal e áreas de segurança do dispositivo.
-- [ ] Garantir acesso por teclado e leitores de tela.
+## Entrega 3: Celular e rascunho
 
-**Aceite:** todos os controles devem permanecer visíveis e acionáveis em larguras de 320, 360, 390, 412 e 768 pixels.
+### Celular
 
-#### 1.2. Horas extras e campos numéricos
+- [ ] Tirar "Etapas" de cima de "Avançar" e do botão de Excel, levando-o para a navegação.
+- [ ] Impedir que as sugestões da busca cubram "Simular".
+- [ ] Conferir em 320, 360, 390, 412 e 768 pixels, com teclado aberto e tela deitada.
+- [ ] Garantir o uso por teclado e leitor de tela.
 
-- [ ] Revisar os campos de horas extras diurnas, noturnas e durante substituição.
-- [ ] Aceitar horas decimais com vírgula ou ponto.
-- [ ] Aceitar duração no formato `HH:MM`.
-- [ ] Exibir a duração interpretada antes da conclusão.
-- [ ] Impedir o descarte silencioso de separadores.
-- [ ] Revisar campos semelhantes nas demais calculadoras.
-- [ ] Preservar os limites e alertas regulamentares de cada órgão.
+### Rascunho
 
-| Entrada | Resultado esperado |
-|---|---|
-| `1:30` | 1 hora e 30 minutos |
-| `1,5` | 1 hora e 30 minutos |
-| `1.5` | 1 hora e 30 minutos |
-| `02:45` | 2 horas e 45 minutos |
-| `1:75` | Solicitar correção |
-| `15` | 15 horas |
-| `130` | 130 horas, com o alerta aplicável |
+- [ ] Guardar o preenchimento e a etapa só na aba aberta (`sessionStorage`).
+- [ ] Recuperar ao recarregar e ao voltar do login.
+- [ ] Deixar de fora notas, resultados e dados que identifiquem a pessoa.
+- [ ] Oferecer "Apagar rascunho" e limpar na saída, na expiração e na troca de conta.
+- [ ] Dar prioridade a holerite salvo e a nova simulação.
+- [ ] Se o navegador bloquear o rascunho, seguir sem ele e avisar.
+- [ ] Avisar, antes do login, que o cadastro está em beta fechado.
+- [ ] Atualizar a página de Privacidade.
 
-**Aceite:** entradas equivalentes devem produzir o mesmo valor financeiro. Entradas inválidas devem apresentar orientação explícita.
+**Pronto quando:** nenhum botão ficar coberto e nenhum dado de uma conta aparecer em outra.
 
-#### 1.3. Recuperação da simulação
+## Entrega 4: Menos atrito
 
-- [ ] Preservar o preenchimento ao recarregar a página.
-- [ ] Preservar dados ao acessar a autenticação e retornar.
-- [ ] Informar previamente as limitações do cadastro em beta fechado.
-- [ ] Disponibilizar a opção de apagar o rascunho.
-- [ ] Restaurar a etapa anteriormente aberta.
-- [ ] Manter a prioridade de abertura de holerites salvos e de novas simulações solicitadas explicitamente.
+### Verbas
 
-**Decisão técnica proposta:** utilizar armazenamento temporário por aba, com `sessionStorage`, aviso de privacidade e possibilidade de exclusão. Excluir campos identificáveis, notas livres, resultados e demonstrativos do rascunho automático.
+- [ ] Férias: já marcar o recebimento ao adicionar, com a opção "já recebi antes".
+- [ ] 13º: separar "já recebido" de "a receber neste mês" e mostrar o adiantamento.
+- [ ] Explicar os resultados zerados.
+- [ ] Sugerir GAE a oficial de justiça e GAS a segurança, sempre com confirmação.
 
-Integrar a recuperação ao fluxo existente de `useCalculatorRestore` e `hydrateCalculatorState`. Preservar a separação entre usuários anônimos e autenticados, com limpeza na saída, expiração e troca de conta.
+### Buscas
 
-Caso o navegador bloqueie o armazenamento, manter a simulação em memória e informar a limitação.
+- [ ] Home: "São Paulo", "TRT15 Campinas" e "agente de segurança" devem levar aos órgãos certos.
+- [ ] Juiz e procurador: explicar que o site atende servidores. "Polícia Federal": dizer que está fora da cobertura.
+- [ ] Calculadora: incluir décimo terceiro, plano de saúde, consignado, sindicato, quintos, pós-graduação e INSS.
+- [ ] Links como `/simulador/trt2` e `/simulador/cnj`: abrir o simulador que já atende o órgão.
 
-**Aceite:** nenhuma simulação de uma conta poderá aparecer para outra. O recurso deverá respeitar o item 09 do plano de segurança existente.
+### Textos
 
-### Fase 2 — Prevenção de erros financeiros
+- [ ] Usar linguagem comum junto do termo oficial, com siglas explicadas e nomes inteiros.
+- [ ] Marcar as etapas opcionais e recolher casos raros, como a licença de Bagé.
+- [ ] Mostrar a mesma situação (validado, beta ou regra geral) em todas as telas.
 
-#### 2.1. Regime previdenciário
+### Exportação
 
-- [ ] Apresentar o regime já na etapa Dados básicos.
-- [ ] Manter as configurações detalhadas na etapa de Previdência.
-- [ ] Sincronizar os dois pontos de edição.
-- [ ] Disponibilizar a opção “Não sei identificar meu regime”.
-- [ ] Reaproveitar e tornar visível a ajuda previdenciária existente.
-- [ ] Criar orientação baseada em ingresso, continuidade de vínculo, migração e previdência complementar.
-- [ ] Exibir aviso enquanto o regime estiver sem confirmação.
-- [ ] Informar a premissa previdenciária no resultado e nas exportações.
+- [ ] Baixar PDF e Excel na hora e mostrar o pedido de Pix depois, uma vez por sessão.
+- [ ] Avisar se a geração falhar e permitir tentar de novo.
 
-A data de ingresso deverá orientar a identificação do regime, respeitando as exceções previstas nas regras aplicáveis.
+**Pronto quando:** todas as buscas listadas funcionarem e o download começar em um clique.
 
-**Aceite:** o usuário deverá conseguir identificar a configuração aplicada antes de interpretar o líquido como seu salário estimado.
+## Entrega 5: Google, medição e colegas
 
-#### 2.2. Férias
-
-- [ ] Apresentar claramente as opções de recebimento.
-- [ ] Selecionar o recebimento no mês quando o usuário iniciar explicitamente uma nova simulação de adicional de férias.
-- [ ] Disponibilizar a opção de adicional já recebido anteriormente.
-- [ ] Explicar resultados zerados.
-- [ ] Preservar lançamentos existentes e configurações manuais.
-
-#### 2.3. Décimo terceiro
-
-- [ ] Revisar os rótulos referentes à primeira e à segunda parcela.
-- [ ] Distinguir valores recebidos anteriormente dos valores a receber.
-- [ ] Exibir o adiantamento considerado no cálculo.
-- [ ] Mostrar o valor líquido efetivamente pago na competência.
-
-#### 2.4. Cargos e gratificações
-
-- [ ] Transportar o contexto da pesquisa para a calculadora.
-- [ ] Sugerir GAE quando a pesquisa identificar oficial de justiça.
-- [ ] Sugerir GAS quando a pesquisa identificar atividade de segurança elegível.
-- [ ] Solicitar confirmação antes de incluir gratificações.
-- [ ] Respeitar compatibilidades, impedimentos e regras específicas dos órgãos.
-
-**Aceite da fase:** nenhuma sugestão deverá conceder automaticamente uma vantagem sem confirmação ou alterar silenciosamente o enquadramento funcional.
-
-### Fase 3 — Busca, navegação e linguagem
-
-#### 3.1. Pesquisa da página inicial
-
-Ampliar o diretório existente de órgãos e os aliases de carreiras.
-
-| Pesquisa | Comportamento esperado |
-|---|---|
-| TRT 2 | Justiça do Trabalho |
-| TRT15 Campinas | Justiça do Trabalho |
-| São Paulo | Apresentar os ramos federais correspondentes |
-| TRF3 | Justiça Federal |
-| TRE-SP | Justiça Eleitoral |
-| Oficial de justiça | Analista e orientação sobre GAE |
-| Agente de segurança | Orientação sobre a carreira e GAS |
-| Polícia Federal | Informar que o órgão está fora da cobertura |
-| Juiz | Explicar a limitação às carreiras de servidores |
-| Procurador | Explicar a limitação às carreiras de servidores |
-
-- [ ] Corrigir a sobreposição das sugestões sobre o botão Simular no celular.
-- [ ] Garantir navegação com setas, Enter e Esc.
-- [ ] Evitar resultados baseados exclusivamente em palavras genéricas.
-- [ ] Tratar links diretos de tribunais atendidos por simuladores compartilhados.
-- [ ] Apresentar a regra geral disponível quando o órgão ainda não possuir regras próprias.
-
-#### 3.2. Pesquisa interna da calculadora
-
-Ampliar os aliases do índice existente de pesquisa.
-
-| Termo pesquisado | Destino |
-|---|---|
-| Décimo terceiro | 13º salário |
-| Plano de saúde | Benefícios de saúde |
-| Consignado | Descontos |
-| Sindicato | Descontos |
-| Quintos | Vantagens pessoais |
-| Pós-graduação | Adicional de qualificação |
-| INSS | Previdência |
-| Hora extra | Serviço extraordinário |
-
-Respeitar as funcionalidades disponíveis para cada órgão e direcionar o usuário ao campo correspondente.
-
-#### 3.3. Linguagem e organização
-
-- [ ] Substituir termos internos de programação.
-- [ ] Apresentar linguagem cotidiana acompanhada da terminologia oficial.
-- [ ] Disponibilizar explicações para siglas.
-- [ ] Permitir visualizar integralmente os nomes das rubricas.
-- [ ] Recolher configurações raramente utilizadas.
-- [ ] Manter todos os campos acessíveis pela pesquisa.
-- [ ] Identificar as etapas opcionais.
-- [ ] Diferenciar valores iniciais de valores personalizados.
-
-#### 3.4. Situação dos simuladores
-
-Utilizar o catálogo como fonte única da situação de cada órgão, aproveitando a classificação existente de `WorkplaceLevel`.
-
-- [ ] Regras próprias validadas.
-- [ ] Regras próprias em validação.
-- [ ] Regra geral.
-- [ ] Indisponível.
-
-Aplicar os mesmos critérios e textos na página inicial, busca, seleção de órgãos, calculadora e demonstrativos.
-
-### Fase 4 — Simulação rápida
-
-**Objetivo:** permitir que um visitante obtenha uma estimativa compreensível em uma única tela.
-
-#### 4.1. Formulário simplificado
-
-| Campo | Comportamento |
-|---|---|
-| Órgão | Herdado da pesquisa, com possibilidade de alteração |
-| Competência | Mês e ano |
-| Cargo | Conforme catálogo |
-| Classe e padrão | Opção de início de carreira |
-| Função | Sem função ou função selecionada |
-| Qualificação | Títulos e treinamentos elegíveis |
-| Previdência | Escolha explícita ou orientação |
-| Dependentes | Quantidade para IR |
-
-Apresentar os benefícios incluídos automaticamente e as premissas aplicadas.
-
-#### 4.2. Integração técnica
-
-- [ ] Criar os modos `quick` e `complete` de apresentação.
-- [ ] Utilizar o mesmo `CalculatorState`.
-- [ ] Reutilizar o mecanismo de cálculo existente.
-- [ ] Permitir alternância sem reinicializar campos.
-- [ ] Preservar lançamentos avançados mesmo quando ocultos no modo rápido.
-- [ ] Informar quando existirem configurações adicionais ativas.
-- [ ] Preservar os links existentes da calculadora completa.
-- [ ] Disponibilizar o modo rápido por parâmetro de navegação `modo=rapido`.
-
-**Aceite:** os dois modos devem produzir resultados idênticos para o mesmo estado de cálculo, inclusive após alternâncias sucessivas.
-
-### Fase 5 — Calculadoras específicas e página inicial
-
-#### 5.1. Primeira entrega
-
-- [ ] Horas extras.
-- [ ] Férias.
-- [ ] Décimo terceiro.
-- [ ] Função comissionada.
-- [ ] Adicional de qualificação.
-- [ ] Progressão funcional.
-
-#### 5.2. Segunda entrega
-
-- [ ] Substituição de função.
-- [ ] Previdência.
-- [ ] Funpresp.
-- [ ] Diárias.
-- [ ] Reajustes salariais.
-
-Cada calculadora deverá abrir diretamente o conjunto de campos necessários, utilizando as regras e componentes existentes. O usuário poderá continuar no holerite completo com os dados preservados.
-
-Utilizar o parâmetro `foco` para identificar a funcionalidade solicitada, validando sua disponibilidade no órgão selecionado.
-
-#### 5.3. Reorganização da página inicial
-
-Apresentar três caminhos principais.
-
-1. **Simulação rápida** — descobrir o salário líquido.
-2. **Simulação completa** — reproduzir o contracheque.
-3. **Calculadoras específicas** — calcular uma verba ou alteração.
-
-Preservar a pesquisa por órgão, o comparador e a identidade visual. Compactar o exemplo ilustrativo em telas pequenas.
-
-**Aceite:** as principais funcionalidades deverão estar acessíveis diretamente pela página inicial.
-
-### Fase 6 — Resultados, comparação e exportação
-
-#### 6.1. Impacto financeiro das alterações
-
-- [ ] Mostrar o líquido anterior.
-- [ ] Mostrar o novo líquido.
-- [ ] Informar a diferença em reais.
-- [ ] Detalhar os descontos adicionais.
-- [ ] Permitir definir um cenário de referência para comparação.
-
-Calcular a diferença executando o mesmo mecanismo sobre os dois estados completos, considerando os efeitos tributários e previdenciários.
-
-#### 6.2. Comparador
-
-- [ ] Manter os nomes dos cenários visíveis durante a rolagem.
-- [ ] Disponibilizar acesso direto ao resultado.
-- [ ] Permitir recolher as configurações.
-- [ ] Permitir nomear os cenários.
-- [ ] Destacar a diferença líquida mensal.
-- [ ] Preservar os avisos sobre as limitações da comparação.
-
-#### 6.3. Exportação e apoio ao projeto
-
-- [ ] Iniciar a geração do PDF e do Excel imediatamente.
-- [ ] Remover a contagem regressiva obrigatória.
-- [ ] Apresentar o pedido de apoio após iniciar o download com sucesso.
-- [ ] Manter a contribuição voluntária via Pix.
-- [ ] Evitar solicitações repetitivas durante a mesma sessão.
-- [ ] Informar falhas de geração e permitir nova tentativa.
-- [ ] Preservar vigências, avisos e demonstrativos das exportações.
-
-**Aceite:** o visitante deverá conseguir baixar os arquivos gratuitamente, em um único acionamento, sem necessidade de interagir com o pedido de contribuição.
-
-### Fase 7 — Funcionalidades avançadas
-
-Manter como melhorias futuras, posteriores à estabilização das fases anteriores.
-
-| Funcionalidade | Primeira versão prevista |
-|---|---|
-| Conferência de contracheque | Digitação manual dos valores reais e comparação por rubrica |
-| Projeção de carreira | Evolução por classe e padrão com tabelas disponíveis |
-| Projeção anual | Consolidação de competências, férias e 13º |
-| Cenários personalizados | Comparação entre estados completos da calculadora |
-| Importação e exportação de simulações | Arquivo estruturado, versionado e validado |
-| Histórico local opcional | Armazenamento mediante autorização específica |
-
-Cada funcionalidade deverá receber especificação própria antes do desenvolvimento, principalmente quando envolver armazenamento de dados salariais ou novas premissas remuneratórias.
-
-### Fase 8 — Validação com usuários reais
-
-Realizar uma rodada de testes com cinco a oito participantes, contemplando diferentes experiências profissionais e dispositivos.
+- [ ] Dar título e descrição próprios a cada simulador e ao comparador, e incluí-los no mapa do site.
+- [ ] Contar, sem identificação nem valores, quem começa, chega ao resultado e exporta. Antes, conferir se o plano da Vercel permite.
+- [ ] Informar essa contagem na página de Privacidade.
+- [ ] Testar com três a cinco colegas, com dados fictícios.
 
 | Perfil | Tarefa |
 |---|---|
-| Concurseiro | Descobrir o salário inicial |
-| Servidor recém-ingresso | Identificar a previdência aplicável |
-| Servidor experiente | Reproduzir o contracheque |
-| Oficial de justiça | Localizar e configurar a GAE |
-| Servidor com horas extras | Calcular 1h30 de serviço extraordinário |
-| Servidor em férias | Identificar o adicional líquido |
-| Usuário de celular | Preencher e exportar a simulação |
-| Interessado em concursos | Comparar dois cargos |
+| Recém-ingresso, no celular | Descobrir o líquido |
+| Servidor experiente | Reproduzir um contracheque |
+| Oficial de justiça | Incluir a GAE |
+| Quem fez hora extra | Calcular 1h30 |
+| Concurseiro | Comparar dois cargos |
 
-Utilizar dados fictícios e registrar dificuldades sem coletar informações salariais pessoais.
+**Pronto quando:** as dificuldades estiverem anotadas e a entrega 6 ajustada a elas.
 
-## 4. Testes e critérios de conclusão
+## Entrega 6: Simulação rápida
 
-### Testes automatizados
+- [ ] Criar uma tela única com base no comparador, em vez de dois modos na calculadora.
+- [ ] Pedir órgão, mês, cargo, padrão, função, qualificação, regime e dependentes.
+- [ ] Deixar o líquido sempre visível no celular.
+- [ ] Mostrar o que entrou sozinho, como o auxílio-alimentação.
+- [ ] Oferecer "Adicionar mais itens", que abre a calculadora completa já preenchida.
 
-Executar as verificações aplicáveis a cada entrega, incluindo as suítes existentes.
+**Pronto quando:** a tela rápida e a completa derem o mesmo valor para os mesmos dados, e pelo menos 80% dos testadores terminarem sem ajuda, em até 2 minutos (mediana).
 
-- `npm run typecheck`
-- `npm run validate:calculator-modules`
-- `npm run test:calculator-modules`
-- `npm run test:payslip`
-- `npm run test:mpu`
-- `npm run test:overtime-federal`
-- `npm run test:vacation`
-- `npm run test:thirteenth`
-- `npm run test:compare`
-- `npm run test:exports`
-- `npm run build`
+## Entrega 7: Comparar com o contracheque
 
-Adicionar testes específicos para busca, navegação móvel, recuperação de rascunho, isolamento entre contas e equivalência dos modos rápido e completo.
+- [ ] Digitar os valores reais ao lado dos simulados, item por item.
+- [ ] Destacar as diferenças e as causas prováveis.
+- [ ] Permitir envio opcional das diferenças, sem nome, CPF ou matrícula.
+- [ ] Usar os casos recebidos para tirar os simuladores do beta.
 
-### Indicadores de sucesso propostos
+**Pronto quando:** houver especificação de privacidade aprovada antes do código e ao menos um órgão conferido por esse caminho.
 
-| Indicador | Meta |
-|---|---:|
-| Controles sobrepostos nas telas testadas | Zero |
-| Conversões incorretas de horas nos casos previstos | Zero |
-| Divergências entre modos com o mesmo estado | Zero |
-| Vazamento de dados entre contas | Zero |
-| Perda de preenchimento nos fluxos cobertos | Zero |
-| Sucesso nas pesquisas prioritárias | 100% |
-| Espera artificial para exportação | Zero |
-| Conclusão da simulação rápida sem ajuda | Pelo menos 80% |
-| Tempo mediano da simulação rápida nos testes | Até 2 minutos |
+## Entrega 8: Atalhos e comparador
 
-As metas de experiência são propostas iniciais e deverão ser revisadas após a primeira rodada de testes reais.
+- [ ] Criar links diretos para horas extras, férias, 13º, função, qualificação, substituição, diárias e Funpresp.
+- [ ] Mostrar o efeito de cada mudança: líquido antes, depois e diferença.
+- [ ] Comparador: manter nomes visíveis, dar acesso direto ao resultado e destacar a diferença mensal.
+- [ ] Simular progressão e reajustes já cadastrados.
 
-## 5. Governança e acompanhamento
+## Para depois
 
-O arquivo Markdown deverá funcionar como documento permanente de acompanhamento, com caixas de seleção e registro de progresso.
+Projeção anual, histórico local, importação de simulações, nomes de cenários e Home em três caminhos. Só entram se a medição ou os testes mostrarem necessidade.
 
-Cada implementação deverá registrar:
+## Testes e acompanhamento
 
-- Identificador da tarefa.
-- Situação.
-- Data da conclusão.
-- Componentes afetados.
-- Testes realizados.
-- Evidências de validação.
-- Commit e pull request.
-- Pendências identificadas.
-
-### Decisões e premissas
-
-- Adotar o planejamento completo em fases.
-- Priorizar correções financeiras e de navegação antes das novas funcionalidades.
-- Utilizar rascunho temporário por aba como proposta inicial, respeitando a política de segurança.
-- Preservar o banco de dados e as interfaces públicas existentes nas primeiras entregas.
-- Evitar duplicação de fórmulas ou criação de mecanismos independentes de cálculo.
-- Manter alterações normativas sujeitas às regras específicas de cada módulo.
-- Publicar mudanças gradualmente, conforme o fluxo de versionamento do projeto.
-- Permitir reversão independente das entregas.
-
-### Entrega documental
-
-Criar o arquivo `src/docs/PLANO_EVOLUCAO_USABILIDADE_PJU_MPU.md`, seguindo o padrão dos demais planos do repositório, com referências às regras do projeto, ao plano de segurança e ao plano de foco PJU/MPU.
-
-A primeira entrega será exclusivamente documental, sem alterações funcionais no site.
-
-**Relatório de agentes**
-
-- Agente principal — Codex, análise e planejamento. Modelo e esforço de raciocínio não informados pelo runtime.
-- Subagentes: nenhum.
+- Em cada entrega: `typecheck`, `validate:calculator-modules`, `build` e os testes das áreas afetadas.
+- Registrar data, PR, testes e pendências de cada entrega neste documento.
+- Mudança de cálculo exige consulta às normas e registro no `CHANGELOG.md`.
