@@ -1,6 +1,6 @@
 # STF: normas e pendências
 
-Data: 29/12/2026. Entrega 4c do [plano](../PLANO_FOCO_PJU_MPU_2026-12-28.md), etapa 1 (levantamento). **Nada foi programado:** a ficha `supabase/catalogs/pju/stf.json` segue "em breve" e o STF usa a Regra geral. As decisões do fim deste arquivo aguardam o usuário.
+Data: 29/12/2026. Entrega 4c do [plano](../PLANO_FOCO_PJU_MPU_2026-12-28.md), etapas 1 (levantamento) e 2 (programação). O simulador está programado em beta, com as decisões do fim deste arquivo. A migration `20261230310000_stf_beta.sql` ainda não foi aplicada em produção: até lá, o STF usa a Regra geral.
 
 **Como a fonte foi lida.** Os textos vêm do [portal de atos normativos do STF](https://atosnormativos.stf.jus.br/), que mostra se cada ato está vigente, alterado ou revogado. A busca por atos novos foi até 14/12/2026, data da última publicação no portal. As páginas de transparência do STF recusam a leitura automática (erro 403): a lista de diárias pagas e a série histórica de valores foram baixadas pelo usuário em 29/12/2026.
 
@@ -158,19 +158,21 @@ Percentual por hora sobre o maior vencimento básico federal. Os outros ramos us
 | Auxílio-moradia | Só ressarcimento para CJ, até 25% da remuneração do cargo (Resolução nº 787/2022): desligado |
 | Auxílio-saúde e autogestão | Ficam para depois, por decisão do usuário |
 
-## O que os cards já atendem e o que mudaria
+## O que mudou nos cards
 
-| Card | Já atende | Precisaria mudar |
+| Card | Já atendia | Mudou |
 | --- | --- | --- |
-| GAACTA | Percentual por CJ, pergunta só para o CJ-3 e base só do CJ para quem vem de fora da carreira | **Cálculo:** limitar a GAACTA ao que falta para o teto. Hoje só existe o limite na base, usado pelo STJ |
-| Diárias | Valor único, 80% e 90%, 60% em evento longo, descontos, limite no total da viagem, com valor por vigência, e exterior em dólar | **Campo novo**, se aprovado: número de cidades de destino, para o adicional de R$ 95,00. **Cálculo**, se aprovado: limite por dia para quem acompanha ministro |
+| GAACTA | Percentual por CJ, pergunta só para o CJ-3 e base só do CJ para quem vem de fora da carreira | **Cálculo:** a GAACTA para no que falta para o teto, e o card mostra o corte |
+| Diárias | Valor único, 80% e 90%, 60% em evento longo, descontos, limite no total da viagem, com valor por vigência, e exterior em dólar | **Campo novo:** cidades de destino, para o adicional de R$ 95,00. **Cálculo:** limite por dia para quem acompanha ministro, limite conforme o mês da folha e corte dos centavos |
 | Horas extras | Divisores 200, 150 e 100, percentuais e ausência de limite mensal | Só cadastro e avisos |
-| Insalubridade e periculosidade | Percentuais e base do servidor de carreira e do CJ sem vínculo | **Cálculo:** retirar, só no STF, o limite do C13 para o cedido |
+| Insalubridade e periculosidade | Percentuais e base do servidor de carreira e do CJ sem vínculo | **Cálculo:** só no STF, a insalubridade do cedido não tem o limite do C13 |
 | GECC, substituição, adicional noturno, 13º e férias | Tudo | Só cadastro e avisos |
 
-## Decisões em aberto
+## Decisões
 
-| Nº | Assunto | Recomendação |
+Aprovadas pelo responsável pelo projeto em 29/12/2026.
+
+| Nº | Assunto | Decisão |
 | --- | --- | --- |
 | 1 | GAACTA em agosto de 2026, com só 8 dias de vigência e sem regra de mês parcial | Começar em setembro. Em agosto, avisar que a verba começou no dia 24 e que o valor está no contracheque |
 | 2 | GAACTA no teto | Limitar a verba ao que falta para o teto, com o corte explicado no card |

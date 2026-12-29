@@ -181,10 +181,12 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
         setDraft(null);
     };
     const creditOptions = state.rubricasExtras.filter(rubrica => rubrica.tipo === 'C');
+    const ceilingCut = isGaacta && calculationReady && courtConfig.gaactaRules?.valueCeiling ? state.gaactaCorteTeto ?? 0 : 0;
     const lines = calculationReady ? [
         ...(isGaacta && state.gaactaAtivo ? [
             { label: 'Base apurada da GAACTA', value: state.gaactaBaseCalculo },
             ...(rule ? [{ label: 'Percentual da GAACTA', value: 0, displayValue: formatGaactaPercentage(maxPercentage === undefined ? state.gaactaPercentual || rule.percentage : rule.percentage) }] : []),
+            ...(ceilingCut > 0 ? [{ label: 'Corte pelo teto do funcionalismo', value: ceilingCut, isDiscount: true }] : []),
             { label: 'Total da GAACTA', value: state.gaactaValor }
         ] : []),
         ...(mode === 'licenca' ? [
@@ -329,6 +331,9 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
                 </div>}
                 {mode === 'gaacta' && hasOvertime && !(overtimeCaps.gaactaIncompatibilityReference && state.gaactaRecesso) && <p role="status" className={overtimeCaps.gaactaIncompatibilityReference ? 'text-body-xs font-semibold text-error-700 dark:text-error-300' : inputLabel}>
                     {overtimeNotice}
+                </p>}
+                {mode === 'gaacta' && ceilingCut > 0 && <p role="status" className={inputLabel}>
+                    A GAACTA conta no teto do funcionalismo. O valor cheio seria {formatCurrency(state.gaactaValor + ceilingCut)}, {state.gaactaValor > 0 ? `mas só ${formatCurrency(state.gaactaValor)} cabem até o teto.` : 'mas a remuneração já chegou ao teto.'}
                 </p>}
                 {mode && mode !== 'none' && <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 pt-3 dark:border-neutral-700">
                     <p className="text-body font-semibold">{calculationReady ? formatCurrency(mode === 'gaacta' ? state.gaactaValor : state.licencaValor) : 'Total aguardando cálculo'}</p>

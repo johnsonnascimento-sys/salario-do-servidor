@@ -88,3 +88,15 @@ Base: [Resolução STJ/GP nº 30/2026](https://bdjur.stj.jus.br/handle/2011/2136
 5. **Teto** (art. 3º, § 2º). Com `gaacta_rules.baseCeiling`, a base para no teto do funcionalismo de `constitutional_ceiling_reference`. Sem teto cadastrado, a verba fica pendente.
 6. **13º e férias** (arts. 4º e 5º). Entra no 13º, sem IR e previdência, e fica fora do terço. A pessoa marca na composição.
 7. **Licença compensatória de servidor**, de 07/2025 a 05/2026: desligada, por decisão do responsável pelo projeto em 28/12/2026.
+
+## STF
+
+Base: [Resolução nº 919/2026](https://atosnormativos-api.stf.jus.br/api/normativo/apresentacao/W0XBOqABUnTwO_PpmEDp), em vigor desde 24/08/2026.
+
+1. **Percentual** (art. 2º). 15% no CJ-1, 17% no CJ-2, 20% no CJ-3 e 22,5% no CJ-4 e no CJ-3 em chefia de gabinete. Pergunta só para o CJ-3.
+2. **Agosto de 2026:** a norma não trata do mês parcial. O cálculo começa em setembro, e o card manda usar o valor do contracheque em agosto.
+3. **Quem recebe** (art. 1º). CJ-1 a CJ-4 de qualquer unidade, inclusive cedidos.
+4. **De fora da carreira do Judiciário** (art. 3º, II). Com `cededFunctionOnly`, a base é só o CJ.
+5. **Teto** (art. 3º, § 1º). Com `gaacta_rules.valueCeiling`, a verba soma na remuneração e para no que falta para o teto. O card mostra o corte. Contam o vencimento, a GAJ, o CJ, o AQ, a GAE ou GAS, a VPNI, o ATS e as parcelas marcadas na base, mesmo quando a pessoa tira alguma das primeiras da base. O abono de permanência não conta. Com base manual, vale o valor informado. Sem teto cadastrado, a verba fica pendente.
+6. **13º e férias** (arts. 4º e 5º). Entra no 13º, sem IR e previdência, e fica fora do terço. A pessoa marca na composição.
+7. **Licença compensatória de servidor:** desligada. Nenhuma norma do STF foi encontrada.

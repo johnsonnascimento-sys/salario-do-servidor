@@ -32,6 +32,7 @@ const EXPECTED = [
   ['justica-eleitoral', 'own_beta', 'tse'],
   ['tjdft', 'own_beta', 'tjdft'],
   ['stj', 'own_beta', 'stj'],
+  ['stf', 'own_beta', 'stf'],
   ['demais-tribunais', 'general', 'pju-geral'],
   ['mpu', 'own_beta', 'mpu'],
 ];
@@ -50,10 +51,8 @@ test('a situação muda pelo cadastro', async () => {
   assert.deepEqual([electoral.level, electoral.target], ['general', 'pju-geral']);
 
   const split = buildWorkplaces(await catalog(withStatus(['cnj'], 'active')));
-  assert.deepEqual(split.find((item) => item.id === 'cnj')?.target, 'cnj');
-  const others = split.find((item) => item.id === 'demais-tribunais')!;
-  assert.equal(others.target, 'pju-geral');
-  assert.doesNotMatch(others.name, /CNJ/);
+  const council = split.filter((item) => item.items.some((entry) => entry.org_slug === 'cnj'));
+  assert.deepEqual(council.map(({ name, level, target }) => [name, level, target]), [['CNJ', 'own', 'cnj']]);
 
   const offline = buildWorkplaces(await catalog(withStatus(['pju-geral'], 'coming_soon')));
   assert.equal(offline.find((item) => item.id === 'demais-tribunais')?.target, null);
@@ -79,9 +78,10 @@ test('todas as fichas do PJU e do MPU são encontradas e levam a um simulador', 
   assert.deepEqual(pathsFor('MPF'), [['mpu', '/simulador/mpu']]);
   assert.deepEqual(pathsFor('TJDFT'), [['tjdft', '/simulador/tjdft']]);
   assert.deepEqual(pathsFor('STJ'), [['stj', '/simulador/stj']]);
-  assert.deepEqual(pathsFor('STF'), [['demais-tribunais', '/simulador/pju-geral']]);
+  assert.deepEqual(pathsFor('STF'), [['stf', '/simulador/stf']]);
+  assert.deepEqual(pathsFor('CNJ'), [['demais-tribunais', '/simulador/pju-geral']]);
   assert.deepEqual(pathsFor('analista trf-6'), [['justica-federal', '/simulador/cjf?cargo=Analista%20Judici%C3%A1rio']]);
-  assert.equal(pathsFor('analista').length, 8, 'cargo comum pede a escolha do órgão');
+  assert.equal(pathsFor('analista').length, 9, 'cargo comum pede a escolha do órgão');
   assert.equal(pathsFor('regra geral').length, 1);
   for (const query of ['TJSP', 'Escrevente', 'Soldado', 'INSS', 'PF', 'PM', 'Senado', 'TCU', 'Receita Federal', 'PMESP']) {
     assert.deepEqual(pathsFor(query), [], query);

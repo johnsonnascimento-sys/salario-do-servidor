@@ -150,6 +150,11 @@ test('vencimento C13 por competência limita a origem e é a base do CJ exclusiv
     assert.equal(below.amount, 600);
     assert.equal(ready(params({ commissionProfile: external, occupationalPay: high, mesRef: 'JUNHO' }, cjf)).amount, 1858.43);
     assert.equal(ready(params({ commissionProfile: external, occupationalPay: high, mesRef: 'JULHO' }, cjf)).amount, 2007.10);
+    // STF: o cedido usa o vencimento de origem inteiro, sem depender da tabela C13. O CJ exclusivo continua nela.
+    const uncapped: CourtConfig = { ...cjf, capabilities: { occupationalPay: { usesCjfCommissionReference: true, externalBaseWithoutLimit: true } } };
+    assert.equal(ready(params({ commissionProfile: external, occupationalPay: high }, uncapped)).amount, 4000);
+    assert.equal(ready(params({ commissionProfile: external, occupationalPay: high }, { ...uncapped, analystC13Salary: undefined })).amount, 4000);
+    assert.equal(ready(params({ commissionProfile: { kind: 'exclusive_cj' }, funcao: 'cj1', occupationalPay: high }, uncapped)).amount, 2007.10);
     const exclusive = { commissionProfile: { kind: 'exclusive_cj' as const }, funcao: 'cj1' };
     const before = await engine.calculateTotal(params({ ...exclusive, occupationalPay: undefined }, cjf));
     const after = await engine.calculateTotal(params({ ...exclusive, occupationalPay: { modality: 'xray', basicSalary: 10 } }, cjf));

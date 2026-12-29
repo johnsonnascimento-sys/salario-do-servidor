@@ -131,6 +131,7 @@ export const CALCULATED_STATE_KEYS: Array<keyof CalculatedPayrollState> = [
     'geccValor', 'geccMemory', 'occupationalPayMemory', 'occupationalPayMemories',
     'gaactaValor',
     'gaactaBaseCalculo',
+    'gaactaCorteTeto',
     'rubricasTax',
     'militaryMemory',
     'stateCivilMemory',
@@ -425,6 +426,7 @@ export const hydrateCalculatorState = (snapshot: unknown, savedRows: PayslipResu
             merged.diariasAutoridadeAssistida === 'ministro_tse' ||
             merged.diariasAutoridadeAssistida === 'desembargador_tjdft' ||
             merged.diariasAutoridadeAssistida === 'juiz_tjdft' ||
+            merged.diariasAutoridadeAssistida === 'ministro_stf' ||
             merged.diariasAutoridadeAssistida === 'ministro_stj' ||
             merged.diariasAutoridadeAssistida === 'juiz_stj' ||
             merged.diariasAutoridadeAssistida === 'pgr_subprocurador' ||
@@ -437,6 +439,7 @@ export const hydrateCalculatorState = (snapshot: unknown, savedRows: PayslipResu
         diariasEquipeTrabalho: Boolean(merged.diariasEquipeTrabalho),
         diariasEquipeTrabalhoMaiorCargo: String(merged.diariasEquipeTrabalhoMaiorCargo || '').trim(),
         diariasVeiculoProprioKm: Math.max(0, Number(merged.diariasVeiculoProprioKm) || 0),
+        ...(Number(merged.diariasCidadesDestino) >= 1 ? { diariasCidadesDestino: Math.floor(Number(merged.diariasCidadesDestino)) } : { diariasCidadesDestino: undefined }),
         diariasExterior: normalizeDailiesAbroad(merged.diariasExterior),
     };
 };

@@ -278,6 +278,7 @@ export const clearPresetFields = (
             update('diariasEmbarque', 'nenhum');
             update('diariasEmbarqueSentido', undefined);
             update('diariasTrechosTransporte', []);
+            update('diariasCidadesDestino', undefined);
             update('diariasModoDesconto', 'manual');
             update('diariasDataInicio', '');
             update('diariasDataFim', '');

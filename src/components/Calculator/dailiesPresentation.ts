@@ -8,6 +8,7 @@ import {
   resolveDailiesDailyRate,
   resolveDailiesDiscountRules,
   resolveDailiesEmbarkationAdditional,
+  resolveDailiesPerDiemLimit,
   summarizeDailiesPeriodMode,
 } from '../../utils/dailiesRules';
 import { formatUsd, getAbroadDailiesConfig, isDailiesAbroad, resolveAbroadDailyRate } from '../../utils/dailiesAbroad';
@@ -59,6 +60,7 @@ export const getDailiesPresentation = (state: CalculatorState, config?: CourtCon
     dailiesConfig: embarkationConfig,
     embarkationType: params.diariasEmbarque,
     trechosTransporte: params.diariasTrechosTransporte,
+    cidades: params.diariasCidadesDestino,
     reducoes: params.diariasReducoes,
   });
   const full = resolveDailiesEmbarkationAdditional({ dailiesConfig: embarkationConfig, embarkationType: 'completo', reducoes: params.diariasReducoes });
@@ -102,6 +104,10 @@ export const getDailiesPresentation = (state: CalculatorState, config?: CourtCon
     assisted,
     ownVehicle,
     ownVehicleConfig: config?.dailies?.ownVehicle,
+    /** Valor que muda com a competência da folha só onde há limite anterior cadastrado. */
+    perDiemLimit: resolveDailiesPerDiemLimit(config?.dailies, params.competencia),
+    /** Pergunta quantas cidades: só com adicional por cidade, em viagem nacional. */
+    askCities: Boolean(config?.dailies?.embarkationPerCity) && !abroad,
     label: config?.dailies?.embarkationLabel?.trim() || 'Adicional de embarque',
     weekdays: period ? enumerateDaysInRange(state.diariasDataInicio, state.diariasDataFim).filter((day) => !day.isWeekend) : [],
   };

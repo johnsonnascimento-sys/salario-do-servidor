@@ -13,6 +13,7 @@ import { isDiscountPreset, PresetGrossLine, PresetInstance, MULTI_INSTANCE_PRESE
 import { buildPresetHelpContent, getPresetHeaderInfo } from './presetInstanceHelp';
 import { CalculatorState, CourtConfig, NightShiftEntry, OvertimeEntry, SubstitutionEntry } from '../../types';
 import { usesCjfOccupationalRule } from '../../services/agency/engine/modules/occupationalPayCalculations';
+import { resolveOrgCapabilities } from '../../services/config/orgCapabilities';
 import { resolveMonth } from '../../services/config/monthlyRule';
 import { toReferenceMonthIndex } from './referenceDateUtils';
 
@@ -39,8 +40,9 @@ function occupationalSalaryDetails(state: CalculatorState, config: CourtConfig, 
     const referenceLine = salaryLine(`${referenceLabel} · ${month}/${state.anoRef}`, reference?.amount, 'Indisponível nesta competência');
     if (profile.kind !== 'external') return [referenceLine];
 
-    return [salaryLine('Vencimento básico do cargo ou emprego de origem', profile.originBasicSalary,
-        'Preencha o vencimento de origem do vínculo'), referenceLine];
+    const originLine = salaryLine('Vencimento básico do cargo ou emprego de origem', profile.originBasicSalary,
+        'Preencha o vencimento de origem do vínculo');
+    return resolveOrgCapabilities(config).occupationalPay.externalBaseWithoutLimit ? [originLine] : [originLine, referenceLine];
 }
 
 interface PresetInstanceCardProps {

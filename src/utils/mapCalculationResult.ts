@@ -113,6 +113,7 @@ export const mapCalculationResult = (
         geccValor: bd.geccValor || 0, geccMemory: bd.geccMemory,
         gaactaValor: bd.gaacta || 0,
         gaactaBaseCalculo: bd.gaactaBase || 0,
+        gaactaCorteTeto: bd.gaactaCorteTeto || 0,
         rubricasTax: bd.rubricasTax || {},
         militaryMemory: bd.militaryPayrollMemory,
         stateCivilMemory: bd.stateCivilPayrollMemory,

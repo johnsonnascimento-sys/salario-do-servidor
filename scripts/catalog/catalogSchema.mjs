@@ -96,6 +96,7 @@ const ALLOWED_ASSISTED_AUTHORITY_IDS = [
   'ministro_tse',
   'desembargador_tjdft',
   'juiz_tjdft',
+  'ministro_stf',
   'ministro_stj',
   'juiz_stj',
   'pgr_subprocurador',
@@ -275,6 +276,12 @@ export function validateOrgCapabilities(capabilities, label = 'configuration.org
       validateBooleanField(
         capabilities.occupationalPay,
         'usesCjfCommissionReference',
+        `${label}.occupationalPay`,
+        errors
+      );
+      validateBooleanField(
+        capabilities.occupationalPay,
+        'externalBaseWithoutLimit',
         `${label}.occupationalPay`,
         errors
       );

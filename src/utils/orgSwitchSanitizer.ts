@@ -51,6 +51,7 @@ export function sanitizeStateForOrgSwitch(
       diariasEmbarque: 'nenhum',
       diariasEmbarqueSentido: undefined,
       diariasTrechosTransporte: [],
+      diariasCidadesDestino: undefined,
       diariasModoDesconto: 'manual',
       diariasDataInicio: '',
       diariasDataFim: '',
@@ -76,6 +77,7 @@ export function sanitizeStateForOrgSwitch(
     };
   } else {
     if (!nextConfig.dailies?.ldoCap?.allocateEmbarkationByDay) nextState.diariasEmbarqueSentido = undefined;
+    if (!nextConfig.dailies?.embarkationPerCity) nextState.diariasCidadesDestino = undefined;
     if (state.diariasEmbarque === 'metade' && nextCaps.dailies.embarkationMode === 'selector'
       && resolveDailiesEmbarkationAdditional({ dailiesConfig: nextConfig.dailies, embarkationType: 'metade' }) <= 0) {
       nextState.diariasEmbarque = 'nenhum';

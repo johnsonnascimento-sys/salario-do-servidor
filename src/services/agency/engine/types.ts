@@ -233,6 +233,7 @@ export interface IAgencyCalculationParams extends ICalculationParams {
     diariasEmbarque: 'nenhum' | 'metade' | 'completo';
     diariasEmbarqueSentido?: 'ida' | 'volta';
     diariasTrechosTransporte?: string[];
+    diariasCidadesDestino?: number;
     diariasModoDesconto: 'periodo' | 'manual';
     diariasDataInicio: string;
     diariasDataFim: string;

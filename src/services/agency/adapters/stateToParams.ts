@@ -201,6 +201,9 @@ export function mapStateToAgencyParams(
         // Órgãos com seletor completo/metade ignoram lista residual de trechos.
         diariasTrechosTransporte: dailiesCap.embarkationMode === 'selector'
             ? undefined : state.diariasTrechosTransporte,
+        // Só multiplica o adicional nos órgãos que pagam por cidade.
+        diariasCidadesDestino: agencyConfig?.dailies?.embarkationPerCity
+            ? Math.max(1, Math.floor(Number(state.diariasCidadesDestino) || 1)) : undefined,
         diariasModoDesconto: state.diariasModoDesconto,
         diariasDataInicio: state.diariasDataInicio,
         diariasDataFim: state.diariasDataFim,

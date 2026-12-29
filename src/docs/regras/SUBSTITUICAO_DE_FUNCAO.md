@@ -18,3 +18,5 @@ Se a alteração afetar a remuneração de horas por função substituída, cons
 **TJDFT:** a [Portaria GPR nº 718/2000](https://www.tjdft.jus.br/publicacoes/publicacoes-oficiais/portarias-gpr/2000/00718.html) paga a remuneração mais vantajosa nos primeiros 30 dias e, depois ou na vacância, a da substituição. Não diz o divisor. O motor divide por 30 e o card avisa.
 
 **STJ:** a [Resolução STJ/GP nº 1/2017](https://bdjur.stj.jus.br/handle/2011/107341), art. 10, paga a remuneração mais vantajosa nos primeiros 30 dias e, depois ou na vacância, a da substituição. Não diz o divisor. O motor divide por 30 e o card avisa.
+
+**STF:** o [Regulamento da Secretaria](https://atosnormativos-api.stf.jus.br/api/normativo/apresentacao/consolidado/3319), arts. 83 e 84, tem a mesma regra dos 30 primeiros dias e da vacância. Só recebe quem foi designado adjunto ou substituto. Não diz o divisor: o motor divide por 30 e o card avisa.

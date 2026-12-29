@@ -378,7 +378,7 @@ export const buildPresetHelpContent = (
             {usesCjfOccupationalRule(courtConfig) ? (
               <>
                 <p>Informe o grau ou a modalidade de Raios X/substâncias radioativas reconhecida em laudo e ato de concessão. Os percentuais são 5%, 10% ou 20% para os graus mínimo, médio ou máximo; para Raios X ou substâncias radioativas, 10%.</p>
-                <p>A base é o vencimento básico do cargo efetivo, mesmo durante FC/CJ. Para requisitado, considera-se o vencimento básico do cargo ou emprego de origem, limitado ao vencimento básico de referência do Analista Judiciário C13; para ocupante exclusivamente de cargo em comissão, usa-se essa referência C13.</p>
+                <p>A base é o vencimento básico do cargo efetivo, mesmo durante FC/CJ. Para requisitado, considera-se o vencimento básico do cargo ou emprego de origem{caps.occupationalPay.externalBaseWithoutLimit ? ', sem limite' : ', limitado ao vencimento básico de referência do Analista Judiciário C13'}; para ocupante exclusivamente de cargo em comissão, usa-se {caps.occupationalPay.externalBaseWithoutLimit ? 'o vencimento básico do Analista Judiciário C13' : 'essa referência C13'}.</p>
                 <p>A concessão depende do exercício e de laudo pericial e ato pertinentes. A parcela cessa ou pode ser revista quando mudarem os riscos ou as condições de trabalho. Insalubridade e periculosidade não podem ser acumuladas: se houver direito a ambas, escolha uma. A insalubridade não se incorpora aos proventos de aposentadoria.</p>
               </>
             ) : caps.occupationalPay.ionizingRadiationEnabled ? (

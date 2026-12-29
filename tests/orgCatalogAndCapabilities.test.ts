@@ -181,9 +181,9 @@ test('catálogo unifica o PJU em Hub e preserva a lista bruta', async () => {
 
   const rawItems = await listRawPublicOrgCatalog();
   assert.deepEqual(rawItems.filter((item) => item.status === 'active').map((item) => item.org_slug), ['pju-geral', 'jmu', 'cjf']);
-  assert.deepEqual(rawItems.filter((item) => item.status === 'beta').map((item) => item.org_slug), ['tst', 'tse', 'tjdft', 'stj', 'mpu']);
+  assert.deepEqual(rawItems.filter((item) => item.status === 'beta').map((item) => item.org_slug), ['tst', 'tse', 'tjdft', 'stj', 'stf', 'mpu']);
   assert.deepEqual(rawItems.filter((item) => item.status === 'coming_soon' && ['pju', 'mpu'].includes(item.branch)).map((item) => item.org_slug), [
-    'stf', 'cnj',
+    'cnj',
   ]);
 
   for (const [query, slug] of [

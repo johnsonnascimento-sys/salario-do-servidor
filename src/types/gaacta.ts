@@ -20,6 +20,8 @@ export interface GaactaRulesConfig {
   cededFunctionOnly?: boolean;
   /** A base para no teto do funcionalismo (art. 37, XI, da Constituição). */
   baseCeiling?: boolean;
+  /** A GAACTA soma na remuneração e, com ela, para no teto do funcionalismo. */
+  valueCeiling?: boolean;
   versions: Array<{
     validFrom: string;
     validTo?: string | null;

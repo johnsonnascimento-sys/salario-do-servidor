@@ -83,6 +83,8 @@ export interface DailiesConfig {
     completo: number;
     metade: number;
   };
+  /** O adicional é pago uma vez por cidade de destino, e o card pergunta quantas foram. */
+  embarkationPerCity?: boolean;
   embarkationLabel?: string;
   embarkationDescription?: string;
   derivedFromMinister?: {
@@ -93,6 +95,8 @@ export interface DailiesConfig {
     embarkationPercentageHalf?: number;
     assistancePercentage?: number;
     fullTimeAccompanimentPercentage?: number;
+    /** O órgão corta os centavos da diária de quem acompanha autoridade, em vez de arredondar. */
+    truncateCents?: boolean;
     /** Nome da diária de referência nas notas da conta. */
     referenceLabel?: string;
   };
@@ -111,6 +115,10 @@ export interface DailiesConfig {
     additionalUpToLimit?: boolean;
     /** Confere a viagem inteira: diárias mais adicional, menos os descontos, até o limite vezes o número de diárias. */
     afterDiscountsTotal?: boolean;
+    /** Quem acompanha autoridade também tem o limite conferido em cada dia, sem o adicional, antes do limite do total. */
+    assistedByDay?: boolean;
+    /** Limites que valeram até a competência indicada (AAAA-MM), inclusive. */
+    earlierLimits?: Array<{ validTo: string; perDiemLimit: number }>;
   };
   discountRules?: {
     mandatoryBenefitDiscounts?: boolean;

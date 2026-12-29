@@ -5,6 +5,8 @@ export interface GaactaCalculatorState {
   gaactaAtivo: boolean;
   gaactaValor: number;
   gaactaBaseCalculo: number;
+  /** Parte da GAACTA que passou do teto do funcionalismo e não é paga. */
+  gaactaCorteTeto?: number;
   gaactaPercentual: number;
   gaactaRecesso: boolean;
   /** Opção do card quando o órgão tem mais de um regime (ex.: TSE ou TRE). */
@@ -74,6 +76,8 @@ export interface DailiesCalculatorState {
   diariasEmbarque: 'nenhum' | 'metade' | 'completo';
   diariasEmbarqueSentido?: 'ida' | 'volta';
   diariasTrechosTransporte?: string[];
+  /** Cidades de destino, nos órgãos que pagam o adicional por cidade. Ausente vale 1. */
+  diariasCidadesDestino?: number;
   diariasModoDesconto: 'periodo' | 'manual';
   diariasDataInicio: string;
   diariasDataFim: string;
