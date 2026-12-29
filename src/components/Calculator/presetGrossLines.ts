@@ -390,6 +390,7 @@ export const buildPresetGrossLines = ({
         case 'gaacta': {
             return [
                 { label: 'Base apurada da GAACTA', value: roundCurrency(state.gaactaBaseCalculo || 0) },
+                ...((state.gaactaCorteTeto ?? 0) > 0 ? [{ label: 'Corte pelo teto do funcionalismo', value: roundCurrency(state.gaactaCorteTeto ?? 0), isDiscount: true }] : []),
                 { label: 'GAACTA (indenizatória)', value: roundCurrency(state.gaactaValor || 0) }
             ];
         }

@@ -91,11 +91,19 @@ const WORKPLACES: WorkplaceDefinition[] = [
     rules: 'Normas do STJ',
   },
   {
+    id: 'stf',
+    branch: 'pju',
+    name: 'STF',
+    scope: 'Supremo Tribunal Federal',
+    members: ['stf'],
+    rules: 'Normas do STF',
+  },
+  {
     id: 'demais-tribunais',
     branch: 'pju',
-    name: 'STF e CNJ',
-    scope: 'Tribunal superior e conselho',
-    members: ['stf', 'cnj'],
+    name: 'CNJ',
+    scope: 'Conselho Nacional de Justiça',
+    members: ['cnj'],
   },
   {
     id: 'mpu',

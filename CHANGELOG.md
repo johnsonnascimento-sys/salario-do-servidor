@@ -1,3 +1,17 @@
+## Simulador do STF em beta — 29/12/2026
+
+- **Alcance:** servidores do STF, com linha própria na página inicial. Em beta: falta conferir com contracheques reais.
+- **GAACTA** (Resolução STF nº 919/2026): 15%, 17%, 20% ou 22,5%, conforme o CJ, desde setembro de 2026. Só o CJ-3 responde se chefia gabinete. A verba conta no teto do funcionalismo, junto com periculosidade, insalubridade e substituição, e o card mostra o corte. Horas extras e adicional noturno ficam fora dessa conta, com aviso. Agosto só tem aviso.
+- **Diárias** (Instruções Normativas STF nº 291/2024 e 314/2025): R$ 1.081,87 para todo servidor, adicional de R$ 95,00 por cidade de destino, com campo próprio, e viagem ao exterior em dólar. O limite por diária é de R$ 1.164,45 desde 02/2026 e de R$ 1.116,82 antes, visto nos pagamentos. Para quem acompanha ministro, vale também em cada dia.
+- **Horas extras** (Instrução Normativa STF nº 292/2024): divisor 200, com opções de 150 e 100, e recesso com 100%.
+- **Outras verbas:** GECC (nº 254/2021), insalubridade do cedido sem o limite do C13 (nº 306/2024), periculosidade, substituição por 30 e adicional noturno com divisor 200, com avisos. O alerta de GAS com periculosidade diz “pode ser vedada”, e os cards avisam da proporção no trabalho híbrido.
+- **Desligadas:** indenização de transporte, licença compensatória e penosidade.
+- **Página inicial:** o CNJ fica em linha própria, na Regra geral, e entrou na lista usada quando o banco está fora do ar.
+- **Banco:** `20261230310000_stf_beta.sql` abre a ficha `stf` e registra 10 normas em `/admin/normas`. Ainda não aplicada em produção.
+- **Não muda:** cálculo dos outros órgãos e holerites salvos.
+- **Normas e pendências:** [levantamento](src/docs/stf/LEVANTAMENTO.md).
+- **Testes:** `tests/stfCalculator.test.ts` e `tests/occupationalPay.test.ts`.
+
 ## Alerta de GAE ou GAS com periculosidade — 29/12/2026
 
 - **Alerta nos dois cards**, em todas as calculadoras com GAE ou GAS. Vale para o card de Periculosidade e para rubrica manual com esse nome. Não bloqueia nem muda o cálculo.

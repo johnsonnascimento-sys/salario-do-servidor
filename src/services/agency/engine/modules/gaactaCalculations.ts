@@ -14,6 +14,8 @@ import { IAgencyCalculationParams } from '../types';
 import { getDataForPeriod, calculateTrainingAq, normalizeAQPercent, resolveSecondaryGratificationForParams } from './baseCalculations';
 import { getPayrollRules } from './configRules';
 import { resolveCommissionPay } from './commissionCalculations';
+import { calculateOccupationalPayEntries } from './occupationalPayCalculations';
+import { calculateSubstitution } from './substitutionCalculations';
 import { resolveConstitutionalCeiling } from '../../../config/constitutionalCeiling';
 import { isVrAqPeriod } from '../../../config/orgCapabilities';
 import { isActiveSpecificGratification } from '../../../../utils/gratificationSelection';
@@ -23,6 +25,8 @@ export interface IGaactaResult {
     percentual: number;
     valor: number;
     isElegivel: boolean;
+    /** Parte que passou do teto do funcionalismo. Só nos órgãos em que a verba conta no teto. */
+    corteTeto?: number;
 }
 
 const isPercentage = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value > 0 && value <= 1;
@@ -79,13 +83,38 @@ export const isGaactaCommission = (funcao?: string) => /^cj[-\s]?0?[1-4]$/i.test
 export const isGaactaEligible = (config: CourtConfig | undefined, funcao?: string) =>
     config?.gaactaRules?.openToAll === true || isGaactaCommission(funcao);
 
-/** Base da GAACTA, limitada ao teto do funcionalismo quando a norma do órgão manda. */
-const limitGaactaBase = (base: number, config: CourtConfig, competence: string): number => {
-    if (config.gaactaRules?.baseCeiling !== true) return base;
+const requireCeiling = (config: CourtConfig, competence: string): number => {
     const [year, month] = competence.split('-').map(Number);
     const ceiling = resolveConstitutionalCeiling(config.constitutionalCeilingReference, year, month);
     if (!ceiling) throw new Error('GAACTA pendente: falta o teto do funcionalismo cadastrado para a competência.');
-    return Math.min(base, ceiling.amount);
+    return ceiling.amount;
+};
+
+/** Base da GAACTA, limitada ao teto do funcionalismo quando a norma do órgão manda. */
+const limitGaactaBase = (base: number, config: CourtConfig, competence: string): number =>
+    config.gaactaRules?.baseCeiling === true ? Math.min(base, requireCeiling(config, competence)) : base;
+
+/** Valor da GAACTA, limitado ao que falta para o teto quando ela soma na remuneração. */
+const limitGaactaValue = (value: number, remuneration: number, config: CourtConfig, competence: string) => {
+    if (config.gaactaRules?.valueCeiling !== true) return { valor: value };
+    const room = Math.max(0, Math.round((requireCeiling(config, competence) - remuneration) * 100) / 100);
+    const valor = Math.min(value, room);
+    return { valor, corteTeto: Math.round((value - valor) * 100) / 100 };
+};
+
+/**
+ * Periculosidade, insalubridade e substituição do próprio mês, que contam no teto fora da base da GAACTA.
+ * Hora extra e adicional noturno ficam fora: a norma não os trata, e o card avisa.
+ */
+const resolveCeilingExtras = async (params: IAgencyCalculationParams): Promise<number> => {
+    if (params.agencyConfig?.gaactaRules?.valueCeiling !== true) return 0;
+    const occupational = calculateOccupationalPayEntries(params).reduce((sum, pay) => pay.status !== 'ready' ? sum
+        : sum + pay.months.filter(month => month.competence === params.competencia).reduce((total, month) => total + month.amount, 0), 0);
+    const substitution = (await calculateSubstitution(params)).entries.filter(entry => !entry.isEA).reduce((sum, entry) =>
+        sum + (entry.origemValor === 'manual' || !entry.detalhamentoPorFuncao ? entry.total
+            : entry.detalhamentoPorFuncao.filter(detail => (detail.competenciaExercicio ?? params.competencia) === params.competencia)
+                .reduce((total, detail) => total + detail.subtotal, 0)), 0);
+    return occupational + substitution;
 };
 
 /** Cedido ao órgão cuja norma limita a base ao valor do CJ ou da FC. */
@@ -131,6 +160,8 @@ export async function calculateGaacta(params: IAgencyCalculationParams): Promise
         throw new Error('GAACTA pendente: informe a base documentada para a gratificação quando a remuneração de origem for paga em outra folha.');
     }
 
+    const ceilingExtras = await resolveCeilingExtras(params);
+
     // Se o usuario travou uma base manual
     if (!functionOnly && params.gaactaManualBase && Number(params.gaactaBaseManualValor) > 0) {
         const baseManual = limitGaactaBase(Math.max(0, Number(params.gaactaBaseManualValor) || 0), config, params.competencia || '');
@@ -138,7 +169,7 @@ export async function calculateGaacta(params: IAgencyCalculationParams): Promise
         return {
             baseCalculo: baseManual,
             percentual,
-            valor: valorManual,
+            ...limitGaactaValue(valorManual, baseManual + ceilingExtras, config, params.competencia || ''),
             isElegivel
         };
     }
@@ -150,7 +181,8 @@ export async function calculateGaacta(params: IAgencyCalculationParams): Promise
     const commission = resolveCommissionPay(params, { funcoes });
     if (functionOnly) {
         const baseCalculo = Math.max(0, Math.round(commission.funcaoValor * 100) / 100);
-        return { baseCalculo, percentual, valor: Math.round(baseCalculo * percentual * 100) / 100, isElegivel };
+        return { baseCalculo, percentual, isElegivel, ...limitGaactaValue(Math.round(baseCalculo * percentual * 100) / 100,
+            baseCalculo + commission.originRemuneration + ceilingExtras, config, params.competencia || '') };
     }
     const baseVencimento = commission.allowCareer ? (salario[params.cargo]?.[params.padrao] || 0) : 0;
     const gaj = resolveSecondaryGratificationForParams(params, baseVencimento, config).amount;
@@ -177,6 +209,9 @@ export async function calculateGaacta(params: IAgencyCalculationParams): Promise
 
     // 5. Composicao da Base com base nos checkboxes
     let base = 0;
+    // Tudo o que conta no teto entra aqui, mesmo desmarcado da base. O abono de permanencia fica fora do teto.
+    let remuneration = baseVencimento + commission.originRemuneration + gaj + funcaoValor + aqTituloVal + aqTreinoVal + gratVal
+        + (params.vpni_lei || 0) + (params.vpni_decisao || 0) + (params.ats || 0) + Math.max(0, Number(params.gaactaOutrasParcelas) || 0);
 
     if (params.gaactaIncideVencimento !== false) {
         base += baseVencimento + commission.originRemuneration;
@@ -203,6 +238,7 @@ export async function calculateGaacta(params: IAgencyCalculationParams): Promise
                 if (isChecked) {
                     base += Number(rubrica.valor) || 0;
                 }
+                if (isChecked || rubrica.vantagemPessoal) remuneration += Number(rubrica.valor) || 0;
             }
         }
     }
@@ -224,7 +260,7 @@ export async function calculateGaacta(params: IAgencyCalculationParams): Promise
     return {
         baseCalculo: baseFinal,
         percentual,
-        valor,
+        ...limitGaactaValue(valor, remuneration + ceilingExtras, config, params.competencia || ''),
         isElegivel
     };
 }

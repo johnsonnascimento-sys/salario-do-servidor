@@ -205,6 +205,7 @@ export function buildCalculatorResultRows(effectiveState: CalculatorState, court
         dailiesConfig: courtConfig?.dailies,
         embarkationType: dailiesParams.diariasEmbarque,
         trechosTransporte: dailiesParams.diariasTrechosTransporte,
+        cidades: dailiesParams.diariasCidadesDestino,
         reducoes: dailiesParams.diariasReducoes
     });
     const veiculoProprioValor = effectiveState.diariasVeiculoProprioValor || 0;

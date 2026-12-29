@@ -23,6 +23,7 @@ import {
     resolveDailiesDiscountDays,
     resolveDailiesDiscountRules,
     resolveDailiesEmbarkationAdditional,
+    resolveDailiesPerDiemLimit,
     summarizeDailiesPeriodMode
 } from '../../../../utils/dailiesRules';
 import { applyAdditionalUpToLimit, applyPotentialDayCap, applyTripTotalCap, splitTravelDays, spreadDiscountDays } from '../../../../utils/dailiesDayCap';
@@ -190,8 +191,10 @@ export async function calculateDailies(params: IAgencyCalculationParams): Promis
         dailiesConfig,
         embarkationType: params.diariasEmbarque,
         trechosTransporte: params.diariasTrechosTransporte,
-        reducoes: params.diariasReducoes
+        reducoes: params.diariasReducoes,
+        cidades: params.diariasCidadesDestino
     });
+    const perDiemLimit = resolveDailiesPerDiemLimit(dailiesConfig, params.competencia);
 
     // 3. Bruto + corte por teto LDO
     const capAfterDiscounts = dailiesConfig?.ldoCap?.afterDiscountsByDay === true;
@@ -204,7 +207,7 @@ export async function calculateDailies(params: IAgencyCalculationParams): Promis
         dailiesRate: valorDiaria,
         embarkationAdditional: adicionalEmbarque,
         enabled: Boolean(dailiesConfig?.ldoCap?.enabled) && !capAfterDiscounts && !capOnTripTotal,
-        perDiemLimit: Number(dailiesConfig?.ldoCap?.perDiemLimit ?? 0),
+        perDiemLimit,
         embarkationDay,
     });
     const diariasBruto = cappedGross.gross;
@@ -212,7 +215,7 @@ export async function calculateDailies(params: IAgencyCalculationParams): Promis
     const upToLimit = dailiesConfig?.ldoCap?.enabled && dailiesConfig.ldoCap.additionalUpToLimit
         ? applyAdditionalUpToLimit({
             dailiesQty, dailiesRate: valorDiaria, embarkationAdditional: adicionalEmbarque,
-            perDiemLimit: Number(dailiesConfig.ldoCap.perDiemLimit) || 0,
+            perDiemLimit,
             lodgingGloss: params.diariasExtHospedagem ? dailiesConfig.externalGloss?.hospedagem ?? 0 : 0,
         }) : null;
     if (upToLimit) corteLdo = upToLimit.cut;
@@ -272,7 +275,8 @@ export async function calculateDailies(params: IAgencyCalculationParams): Promis
         ? auxTransportePorDia * 0.5
         : 0;
     const totalDeducoes = deducaoAlimentacao + deducaoTransporte;
-    if (capAfterDiscounts && dailiesQty > 0) {
+    /** Desconto dos auxílios em cada dia da viagem, na ordem das datas. */
+    const resolveDayDeductions = () => {
         const travelDays = splitTravelDays(dailiesQty).length;
         const periodShares = periodSummary ? enumerateDaysInRange(params.diariasDataInicio, params.diariasDataFim)
             .map(day => day.isWeekend || effectiveHolidays.includes(day.isoDate) ? 0
@@ -281,11 +285,14 @@ export async function calculateDailies(params: IAgencyCalculationParams): Promis
         const transportShares = periodShares ?? spreadDiscountDays(discountDays.transportDays, travelDays);
         const foodPerDay = discountDays.foodDays > 0 ? deducaoAlimentacao / discountDays.foodDays : 0;
         const transportPerDay = discountDays.transportDays > 0 ? auxTransportePorDia : 0;
+        return foodShares.map((share, index) => share * foodPerDay + (transportShares[index] ?? 0) * transportPerDay);
+    };
+    if (capAfterDiscounts && dailiesQty > 0) {
         const capped = applyPotentialDayCap({
             dailiesQty, dailiesRate: valorDiaria, embarkationAdditional: adicionalEmbarque, embarkationDay,
-            perDiemLimit: dailiesConfig.ldoCap?.enabled ? Number(dailiesConfig.ldoCap.perDiemLimit) || 0 : 0,
+            perDiemLimit: dailiesConfig.ldoCap?.enabled ? perDiemLimit : 0,
             lodgingGloss: params.diariasExtHospedagem ? percentGlosa : 0,
-            dayDeductions: foodShares.map((share, index) => share * foodPerDay + (transportShares[index] ?? 0) * transportPerDay),
+            dayDeductions: resolveDayDeductions(),
         });
         corteLdo = capped.cut;
         if (params.diariasExtHospedagem) glosaExterno = capped.gloss;
@@ -293,8 +300,9 @@ export async function calculateDailies(params: IAgencyCalculationParams): Promis
     if (capOnTripTotal && dailiesQty > 0) {
         const capped = applyTripTotalCap({
             dailiesQty, dailiesRate: valorDiaria, embarkationAdditional: adicionalEmbarque, deductions: totalDeducoes,
-            perDiemLimit: dailiesConfig.ldoCap?.enabled ? Number(dailiesConfig.ldoCap.perDiemLimit) || 0 : 0,
+            perDiemLimit: dailiesConfig.ldoCap?.enabled ? perDiemLimit : 0,
             lodgingGloss: params.diariasExtHospedagem ? percentGlosa : 0,
+            dayDeductions: dailiesConfig.ldoCap?.assistedByDay && params.diariasAssessoramentoMagistrado ? resolveDayDeductions() : undefined,
         });
         corteLdo = capped.cut;
         if (params.diariasExtHospedagem) glosaExterno = capped.gloss;

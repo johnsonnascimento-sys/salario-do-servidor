@@ -109,6 +109,7 @@ export type CalculatedPayrollState = Pick<
   | 'occupationalPayMemories'
   | 'gaactaValor'
   | 'gaactaBaseCalculo'
+  | 'gaactaCorteTeto'
   | 'rubricasTax'
   | 'militaryMemory'
   | 'stateCivilMemory'

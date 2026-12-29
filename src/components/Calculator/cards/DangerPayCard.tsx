@@ -3,6 +3,7 @@ import React from 'react';
 import type { CalculatorState, CourtConfig } from '../../../types';
 import type { OccupationalPayInput } from '../../../types/occupationalPay';
 import { buildOccupationalComposicaoBase, OCCUPATIONAL_LABELS } from '../../../services/agency/engine/modules/occupationalPayCalculations';
+import { resolveOrgCapabilities } from '../../../services/config/orgCapabilities';
 import { OccupationalBaseCustomizer, OccupationalBaseCustomizerButton } from './OccupationalBaseCustomizer';
 import { DangerPayCumulationNotice } from './DangerPayCumulationNotice';
 import { FunprespClassification } from '../PensionRubricFields';
@@ -27,6 +28,7 @@ export function DangerPayCard({ state, update, entryId, courtConfig, careerBasic
     const entry = entries.find(item => item.id === entryId && item.modality === 'danger');
     const memory = state.occupationalPayMemories?.find(item => item.entryId === entryId);
     if (!entry) return <p role="status">Lançamento de periculosidade não vinculado. Remova e adicione o cartão novamente.</p>;
+    const occupationalNotice = resolveOrgCapabilities(courtConfig).occupationalPay.notice;
     const edit = (patch: Partial<OccupationalPayInput>) =>
         update('occupationalPayEntries', entries.map(item => item.id === entryId ? { ...item, ...patch } : item));
     const participates = (state.funprespParticipacao ?? 'nao') !== 'nao' ||
@@ -65,6 +67,7 @@ export function DangerPayCard({ state, update, entryId, courtConfig, careerBasic
     return <div className="space-y-3">
         {!draft && <>
         <DangerPayCumulationNotice state={state} courtConfig={courtConfig} />
+        {occupationalNotice && <p className="text-body-xs text-neutral-500 dark:text-neutral-400">{occupationalNotice}</p>}
         <TaxAdjustmentPanel open={taxOpen} onToggle={setTaxOpen}
             summary={`${IR_SUMMARY[irRegime]} · ${entry.dangerNoPssOption ? 'Sem PSS' : 'PSS a confirmar'}`}>
             <TaxChoices title="Imposto de Renda (IR)" name={`danger-tax-${entryId}`} value={irRegime}

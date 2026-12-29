@@ -166,9 +166,23 @@ Base: [Resolução STJ nº 1/2015](https://bdjur.stj.jus.br/handle/2011/85892) e
 8. **Exterior** (art. 13). Máximo de cinco diárias, ou sete na Ásia: aviso, sem bloqueio.
 9. **Prova.** A regra fechou com 214 dos 218 pagamentos nacionais conferidos, de oito meses de 2026. `tests/stjCalculator.test.ts` guarda casos sem dados pessoais.
 
+## Regras de Diárias no STF
+
+Base: [IN nº 291/2024, consolidada](https://atosnormativos-api.stf.jus.br/api/normativo/apresentacao/consolidado/3324), com os valores da [nº 314/2025](https://atosnormativos-api.stf.jus.br/api/normativo/apresentacao/irX-_5QBMi2vwso7QAPI). Valores em `org_config(stf).dailies_rules`.
+
+1. **Valor único.** R$ 1.081,87 para todo servidor, com ou sem CJ ou FC. O diretor-geral, o secretário-geral da Presidência e o chefe de gabinete da Presidência recebem R$ 1.468,25: só aviso, sem opção no card.
+2. **Adicional de embarque e desembarque** (art. 16, § 6º). R$ 95,00 por cidade de destino, só em viagem nacional. Com `embarkation_per_city`, o card pergunta as cidades de destino, com 1 já preenchido.
+3. **Limite da LDO** (art. 15, parágrafo único). Diárias mais adicional, menos os auxílios, param em limite × número de diárias. São R$ 1.164,45 desde 02/2026 e R$ 1.116,82 antes (`ldo_cap.earlier_limits`), conforme o mês da folha. Os valores vêm dos pagamentos: falta o ato do STF.
+4. **Quem acompanha ministro** (art. 17). 80% da diária dele, ou 90% em tempo integral, com os centavos cortados (`truncate_cents`). Com `ldo_cap.assisted_by_day`, cada dia, já sem os auxílios e sem o adicional, para no limite antes da soma.
+5. **Metade da diária** (art. 16, § 1º). Sem pernoite, na volta ou com hospedagem paga pelo STF ou por outro órgão.
+6. **Desconto dos auxílios** (art. 24). Por dia útil, com divisor 22 e desconto inteiro na meia diária.
+7. **Evento nacional de mais de 30 dias** (art. 18). 60% da diária.
+8. **Exterior** (arts. 27 e 28). Diária inteira do dia da partida ao dia da volta. O desconto de alimentação só entra se a pessoa informar os dias úteis.
+9. **Prova.** De 1.921 pagamentos nacionais, 1.619 fecham com uma diária só na viagem. `tests/stfCalculator.test.ts` guarda casos sem dados pessoais.
+
 ## Viagem internacional
 
-A pessoa escolhe **Nacional** ou **Internacional** no card. A opção só aparece quando o órgão tem `dailies_rules.abroad` em `org_config`: JMU, Justiça Federal, Justiça do Trabalho, Justiça Eleitoral, TJDFT, STJ e MPU. A Regra geral do PJU não tem.
+A pessoa escolhe **Nacional** ou **Internacional** no card. A opção só aparece quando o órgão tem `dailies_rules.abroad` em `org_config`: JMU, Justiça Federal, Justiça do Trabalho, Justiça Eleitoral, TJDFT, STJ, STF e MPU. A Regra geral do PJU não tem.
 
 | Órgão | Norma | Analista | Técnico | CJ / CC | Adicional |
 | --- | --- | --- | --- | --- | --- |
@@ -178,6 +192,7 @@ A pessoa escolhe **Nacional** ou **Internacional** no card. A opção só aparec
 | Justiça Eleitoral | Resolução TSE nº 23.323/2010, arts. 6º a 8º, e Portaria TSE nº 392/2026 | US$ 575,64 | US$ 575,64 | US$ 575,64 | Só em trecho nacional (art. 16) |
 | TJDFT | Portaria GPR nº 2.452/2019, arts. 22 e 23 e Anexo | US$ 400,00 | US$ 327,00 | US$ 400,00 | Não foi pago nas viagens publicadas |
 | STJ | Resolução STJ nº 1/2015, art. 13, e Portaria STJ/GDG nº 358/2025 | US$ 575,64 | US$ 575,64 | US$ 575,64 | Só em viagem nacional (art. 10) |
+| STF | IN STF nº 291/2024, arts. 27 e 28, e nº 314/2025 | US$ 671,58 | US$ 671,58 | US$ 671,58 | Só em viagem nacional (art. 16, § 6º) |
 | MPU | Portaria PGR/MPU nº 41/2014, arts. 17 a 19 e Anexo I | US$ 527,67 | US$ 431,73 | CC-1 a CC-4: US$ 527,67; CC-5 em diante: US$ 911,43 | Fora do cálculo, com aviso |
 
 1. **Origem dos valores.** JMU e Justiça Federal têm tabela publicada em dólar. Nos TRTs e no MPU, o valor é o percentual da norma sobre a diária de Ministro do STF no exterior, US$ 959,40.
@@ -186,7 +201,7 @@ A pessoa escolhe **Nacional** ou **Internacional** no card. A opção só aparec
 4. **Dias no Brasil.** O pernoite em território nacional, na ida ou na volta, é lançado à parte e segue a regra nacional, sem o adicional.
 5. **Limite da LDO.** Não reduz os dias no exterior. O limite é da diária nacional (Portaria CJF nº 315/2026, art. 1º, parágrafo único, e Portaria PGR/MPU nº 41/2014, art. 6º, § 7º). Na JMU, a coluna do limite só existe no Anexo I. Nos dias no Brasil, o limite continua valendo.
 6. **Descontos dos auxílios.** A pessoa informa os dias úteis no exterior. O Ato do STM só prevê o desconto ao tratar da diária nacional, e o card avisa. No TJDFT, os pagamentos publicados não têm esse desconto: `abroad.benefit_discounts: false` tira a pergunta.
-7. **Benefícios fornecidos.** JMU: 55%, 25% e 20%. Justiça Federal, do Trabalho, Eleitoral, TJDFT e STJ: hospedagem reduz à metade. MPU: hospedagem ou alimentação reduz à metade, sem somar as duas.
+7. **Benefícios fornecidos.** JMU: 55%, 25% e 20%. Justiça Federal, do Trabalho, Eleitoral, TJDFT, STJ e STF: hospedagem reduz à metade. MPU: hospedagem ou alimentação reduz à metade, sem somar as duas.
 8. **Reduções.** Nos TRTs, a de mais de 7 dias vale no exterior; a de destino no país, não.
 9. **Quem vem de fora da carreira com FC** usa o valor da função na tabela. Se a norma não traz esse valor, como na JMU, o motor avisa que as diárias estão pendentes.
 10. **Pendência do MPU.** A Portaria não diz se os 15% por trecho são calculados em dólar ou em reais na viagem ao exterior.

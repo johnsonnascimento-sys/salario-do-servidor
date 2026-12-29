@@ -62,6 +62,8 @@ interface ResolveEmbarkationInput {
     embarkationType: 'nenhum' | 'metade' | 'completo';
     trechosTransporte?: string[];
     reducoes?: string[];
+    /** Cidades de destino, só nos órgãos que pagam o adicional por cidade. */
+    cidades?: number;
 }
 
 const round2 = (value: number) => Math.round(value * 100) / 100;
@@ -240,7 +242,7 @@ export const resolveAssistedAuthorityDailyRate = (
 
     return {
         authorityRate,
-        serverRate: round2(authorityRate * assistRatio),
+        serverRate: derived?.truncateCents ? Math.floor(authorityRate * assistRatio * 100 + 1e-6) / 100 : round2(authorityRate * assistRatio),
         authorityLabel,
         percentage: assistRatio
     };
@@ -311,13 +313,23 @@ export const resolveDailiesDailyRate = ({
     return keepsDocumented ? regularRate : reduce(regularRate);
 };
 
+/** Limite da LDO por diária na competência da folha. Sem limite anterior cadastrado, vale sempre o atual. */
+export const resolveDailiesPerDiemLimit = (dailiesConfig: DailiesConfig | undefined, competencia?: string): number => {
+    const cap = dailiesConfig?.ldoCap;
+    const earlier = competencia ? (cap?.earlierLimits ?? []).filter(item => competencia <= item.validTo)
+        .sort((a, b) => a.validTo.localeCompare(b.validTo))[0] : undefined;
+    return Math.max(0, Number(earlier?.perDiemLimit ?? cap?.perDiemLimit) || 0);
+};
+
 export const resolveDailiesEmbarkationAdditional = ({
     dailiesConfig: baseConfig,
     embarkationType,
     trechosTransporte,
-    reducoes
+    reducoes,
+    cidades
 }: ResolveEmbarkationInput): number => {
     const dailiesConfig = withDestinationTable(baseConfig, reducoes);
+    const times = dailiesConfig?.embarkationPerCity ? Math.max(1, Math.floor(Number(cidades) || 1)) : 1;
     const fallbackCompleto = Number(dailiesConfig?.embarkationAdditional?.completo ?? 0);
     const fallbackMetade = Number(dailiesConfig?.embarkationAdditional?.metade ?? 0);
 
@@ -347,8 +359,8 @@ export const resolveDailiesEmbarkationAdditional = ({
     }
 
     if (embarkationType === 'nenhum') return 0;
-    if (embarkationType === 'metade') return halfValue;
-    if (embarkationType === 'completo') return fullValue;
+    if (embarkationType === 'metade') return round2(halfValue * times);
+    if (embarkationType === 'completo') return round2(fullValue * times);
 
     return 0;
 };

@@ -157,6 +157,8 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
     const hasOvertime = state.heTotal > 0 || state.heQtd50 > 0 || state.heQtd100 > 0 ||
         state.overtimeEntries.some(entry => entry.qtd50 > 0 || entry.qtd100 > 0 || Number(entry.valorBrutoManual) > 0);
 
+    const outsideCeiling = isGaacta && Boolean(courtConfig.gaactaRules?.valueCeiling) && (hasOvertime || (state.adicionalNoturnoTotal ?? 0) > 0);
+
     const setEnabled = (enabled: boolean) => {
         if (isGaacta) {
             updateMany({ gaactaAtivo: enabled });
@@ -181,10 +183,12 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
         setDraft(null);
     };
     const creditOptions = state.rubricasExtras.filter(rubrica => rubrica.tipo === 'C');
+    const ceilingCut = isGaacta && calculationReady && courtConfig.gaactaRules?.valueCeiling ? state.gaactaCorteTeto ?? 0 : 0;
     const lines = calculationReady ? [
         ...(isGaacta && state.gaactaAtivo ? [
             { label: 'Base apurada da GAACTA', value: state.gaactaBaseCalculo },
             ...(rule ? [{ label: 'Percentual da GAACTA', value: 0, displayValue: formatGaactaPercentage(maxPercentage === undefined ? state.gaactaPercentual || rule.percentage : rule.percentage) }] : []),
+            ...(ceilingCut > 0 ? [{ label: 'Corte pelo teto do funcionalismo', value: ceilingCut, isDiscount: true }] : []),
             { label: 'Total da GAACTA', value: state.gaactaValor }
         ] : []),
         ...(mode === 'licenca' ? [
@@ -329,6 +333,12 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
                 </div>}
                 {mode === 'gaacta' && hasOvertime && !(overtimeCaps.gaactaIncompatibilityReference && state.gaactaRecesso) && <p role="status" className={overtimeCaps.gaactaIncompatibilityReference ? 'text-body-xs font-semibold text-error-700 dark:text-error-300' : inputLabel}>
                     {overtimeNotice}
+                </p>}
+                {mode === 'gaacta' && ceilingCut > 0 && <p role="status" className={inputLabel}>
+                    A GAACTA conta no teto do funcionalismo. O valor cheio seria {formatCurrency(state.gaactaValor + ceilingCut)}, {state.gaactaValor > 0 ? `mas só ${formatCurrency(state.gaactaValor)} cabem até o teto.` : 'mas a remuneração já chegou ao teto.'}
+                </p>}
+                {mode === 'gaacta' && outsideCeiling && <p role="status" className={inputLabel}>
+                    Horas extras e adicional noturno não entram nesta conta do teto, porque a norma não diz se contam. Confira com o tribunal.
                 </p>}
                 {mode && mode !== 'none' && <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 pt-3 dark:border-neutral-700">
                     <p className="text-body font-semibold">{calculationReady ? formatCurrency(mode === 'gaacta' ? state.gaactaValor : state.licencaValor) : 'Total aguardando cálculo'}</p>

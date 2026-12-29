@@ -47,3 +47,7 @@ A personalização da base oferece a [seleção individual de GAACTA e das duas 
 ## STJ
 
 [Instrução Normativa STJ/GP nº 6/2026](https://bdjur.stj.jus.br/handle/2011/215018), art. 9º: 5%, 10% ou 20%, e 10% para raios X. O cedido usa o vencimento de origem, até o C13 de analista (`org_capabilities.occupationalPay.usesCjfCommissionReference`).
+
+## STF
+
+[IN nº 306/2024](https://atosnormativos-api.stf.jus.br/api/normativo/apresentacao/ULUJoJIBMi2vwso7IQPE), art. 7º: 5%, 10% ou 20%, e 10% para raios X. O cedido usa o vencimento de origem inteiro, **sem** o limite do C13 (`org_capabilities.occupationalPay.externalBaseWithoutLimit`). O CJ sem vínculo usa o C13 de analista. No trabalho híbrido, o adicional é proporcional às horas presenciais (art. 3º, §§ 4º e 5º): a calculadora mostra o valor inteiro e o card avisa (`org_capabilities.occupationalPay.notice`).

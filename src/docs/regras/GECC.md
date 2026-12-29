@@ -58,3 +58,9 @@ Resenhas e questões são lançadas por unidade: `hoursPerUnit` (1/4, 1/3 ou 1/2
 [Resolução STJ/GP nº 22/2022](https://bdjur.stj.jus.br/handle/2011/169164), Anexos I e II, na republicação de 19/05/2023. Dezessete atividades, de 0,60% a 1,75% do maior vencimento básico federal por hora. Limite de 120 horas por ano, mais 120 com autorização (art. 3º).
 
 Laudas e trilhas são informadas já em horas: o card mostra a conversão (`hoursBasisNote`). Com `rates`, o motor não multiplica por `hoursPerUnit`.
+
+## STF
+
+[IN nº 254/2021](https://atosnormativos-api.stf.jus.br/api/normativo/apresentacao/2996), art. 7º e Anexo II. Nove atividades, de 0,50% a 1,90% do maior vencimento básico federal por hora. Limite de 120 horas por ano, com a exceção do art. 76-A da Lei nº 8.112/1990.
+
+A norma traz "1,80%/1,90%" na coluna "Mestrado/ Doutorado". A leitura é o primeiro para mestrado e o segundo para doutorado. O card mostra a conversão de vídeos e trilhas em horas.

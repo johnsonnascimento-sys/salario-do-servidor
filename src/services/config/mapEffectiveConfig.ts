@@ -330,6 +330,7 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
                         Number(effective.dailies_rules.derived_from_minister?.minister_per_diem ?? 0),
                     ...(effective.dailies_rules.derived_from_minister?.reference_label
                         ? { referenceLabel: effective.dailies_rules.derived_from_minister.reference_label } : {}),
+                    ...(effective.dailies_rules.derived_from_minister?.truncate_cents === true ? { truncateCents: true } : {}),
                     ratesPercentages: effective.dailies_rules.derived_from_minister?.rates_percentages ?? {},
                     embarkationPercentageFull: Number(effective.dailies_rules.derived_from_minister?.embarkation_percentage_full ?? 0),
                     embarkationPercentageHalf: effective.dailies_rules.derived_from_minister?.embarkation_percentage_half !== undefined
@@ -352,10 +353,14 @@ export const mapEffectiveConfigToCourtConfig = (effective: EffectiveConfig): Cou
                     afterDiscountsByDay: effective.dailies_rules.ldo_cap?.after_discounts_by_day === true,
                     ...(effective.dailies_rules.ldo_cap?.additional_up_to_limit === true ? { additionalUpToLimit: true } : {}),
                     ...(effective.dailies_rules.ldo_cap?.after_discounts_total === true ? { afterDiscountsTotal: true } : {}),
+                    ...(effective.dailies_rules.ldo_cap?.assisted_by_day === true ? { assistedByDay: true } : {}),
+                    ...(effective.dailies_rules.ldo_cap?.earlier_limits?.length ? { earlierLimits: effective.dailies_rules.ldo_cap.earlier_limits
+                        .map(item => ({ validTo: item.valid_to, perDiemLimit: Number(item.per_diem_limit) })) } : {}),
                     enabled: Boolean(activeDailiesTariff || effective.dailies_rules.ldo_cap?.enabled),
                     perDiemLimit: activeDailiesTariff?.per_diem_limit ??
                         Number(effective.dailies_rules.ldo_cap?.per_diem_limit ?? 0),
                 },
+                ...(effective.dailies_rules.embarkation_per_city === true ? { embarkationPerCity: true } : {}),
                 embarkationLabel: effective.dailies_rules.embarkation_label,
                 embarkationDescription: activeDailiesTariff?.embarkation_description ?? effective.dailies_rules.embarkation_description,
                 discountRules: {

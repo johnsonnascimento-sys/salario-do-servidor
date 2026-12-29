@@ -57,14 +57,18 @@ export const applyPotentialDayCap = ({
 /**
  * Limite da LDO conferido no total da viagem: diárias mais adicional, menos os descontos, até o limite vezes o
  * número de diárias. A hospedagem fornecida reduz o dia à metade, sem reduzir de novo a meia diária.
+ * Com `dayDeductions`, cada dia sem o adicional para antes no próprio limite.
  */
 export const applyTripTotalCap = ({
-    dailiesQty, dailiesRate, embarkationAdditional, perDiemLimit, lodgingGloss, deductions,
-}: Omit<PotentialDayCapInput, 'embarkationDay' | 'dayDeductions'> & { deductions: number }): { cut: number; gloss: number } => {
-    const payable = splitTravelDays(dailiesQty).reduce((sum, fraction) => sum + Math.min(fraction, Math.max(0, 1 - lodgingGloss)), 0);
+    dailiesQty, dailiesRate, embarkationAdditional, perDiemLimit, lodgingGloss, deductions, dayDeductions,
+}: Omit<PotentialDayCapInput, 'embarkationDay' | 'dayDeductions'> & { deductions: number; dayDeductions?: number[] }): { cut: number; gloss: number } => {
+    const days = splitTravelDays(dailiesQty).map(fraction => Math.min(fraction, Math.max(0, 1 - lodgingGloss)));
+    const payable = days.reduce((sum, fraction) => sum + fraction, 0);
+    const dayCut = dayDeductions && perDiemLimit > 0 ? days.reduce((sum, fraction, index) =>
+        sum + Math.max(0, fraction * dailiesRate - (dayDeductions[index] ?? 0) - perDiemLimit * fraction), 0) : 0;
     const gloss = round2((dailiesQty - payable) * dailiesRate);
-    const net = payable * dailiesRate + embarkationAdditional - deductions;
-    return { cut: perDiemLimit > 0 ? Math.max(0, round2(net - perDiemLimit * payable)) : 0, gloss };
+    const net = payable * dailiesRate + embarkationAdditional - deductions - dayCut;
+    return { cut: perDiemLimit > 0 ? round2(dayCut + Math.max(0, round2(net - perDiemLimit * payable))) : 0, gloss };
 };
 
 /**

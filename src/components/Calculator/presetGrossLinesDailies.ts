@@ -5,6 +5,7 @@ import {
   resolveDailiesDailyRate,
   resolveDailiesDiscountRules,
   resolveDailiesEmbarkationAdditional,
+  resolveDailiesPerDiemLimit,
   summarizeDailiesPeriodMode,
 } from '../../utils/dailiesRules';
 import { formatUsd, isDailiesAbroad } from '../../utils/dailiesAbroad';
@@ -52,6 +53,7 @@ export const buildDailiesGrossLines = (
     dailiesConfig: courtConfig?.dailies,
     embarkationType: dailiesParams.diariasEmbarque,
     trechosTransporte: dailiesParams.diariasTrechosTransporte,
+    cidades: dailiesParams.diariasCidadesDestino,
     reducoes: dailiesParams.diariasReducoes,
   }));
   const veiculoProprioValor = roundCurrency(state.diariasVeiculoProprioValor || 0);
@@ -80,7 +82,7 @@ export const buildDailiesGrossLines = (
   }
 
   const ldoEnabled = Boolean(courtConfig?.dailies?.ldoCap?.enabled);
-  const ldoLimit = roundCurrency(Number(courtConfig?.dailies?.ldoCap?.perDiemLimit || 0));
+  const ldoLimit = roundCurrency(resolveDailiesPerDiemLimit(courtConfig?.dailies, dailiesParams.competencia));
   // Com viagem ao exterior, o bruto mistura dias fora do alcance do limite; o corte nacional segue abaixo.
   if (ldoEnabled && ldoLimit > 0 && !exterior) {
     lines.push({ label: 'Limite LDO vigente (por diária)', value: ldoLimit });

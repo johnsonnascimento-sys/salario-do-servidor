@@ -273,7 +273,9 @@ export function calculateOccupationalPay(params: IAgencyCalculationParams): Occu
         if (!rgpsSource?.trim()) return pending('Falta fonte da contribuição ao RGPS para este vínculo.');
     }
 
-    const currentReference = link !== 'effective' ? resolveMonth(config?.analystC13Salary?.versions, competence) : undefined;
+    // A norma do órgão pode usar o vencimento de origem do cedido inteiro. Nesse caso, a tabela C13 não entra na conta.
+    const usesC13 = link === 'exclusive_cj' || (link === 'external' && !occCaps.externalBaseWithoutLimit);
+    const currentReference = usesC13 ? resolveMonth(config?.analystC13Salary?.versions, competence) : undefined;
     const composicaoBase = buildOccupationalComposicaoBase(
         params.commissionProfile
             ? { ...params, funcaoValor: isNoFunction(params.funcao, config) ? 0 : resolveCommissionPay(params).funcaoValor }
@@ -298,8 +300,8 @@ export function calculateOccupationalPay(params: IAgencyCalculationParams): Occu
         if (cjf && (!cjfRule || cjfRule.externalBase !== 'limited_origin' || cjfRule.exclusiveBase !== 'reference')) {
             return pending(`Falta a regra do CJF vigente em ${month}.`);
         }
-        const reference = link !== 'effective' ? resolveMonth(config?.analystC13Salary?.versions, month) : undefined;
-        if (link !== 'effective' && !positive(reference?.amount)) return pending(`Falta a tabela vigente do Analista Judiciário C13 para ${month}.`);
+        const reference = usesC13 ? resolveMonth(config?.analystC13Salary?.versions, month) : undefined;
+        if (usesC13 && !positive(reference?.amount)) return pending(`Falta a tabela vigente do Analista Judiciário C13 para ${month}.`);
         const vencimentoMonth = link === 'exclusive_cj' ? reference!.amount : Math.min(inputBase!, reference?.amount ?? Infinity);
         const base = (vencimentoSelected ? vencimentoMonth : 0) + extraBase;
         const amount = round(base * percentage / 100);

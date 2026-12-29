@@ -26,6 +26,7 @@ export interface DailiesRulesConfig {
         completo: number;
         metade: number;
     };
+    embarkation_per_city?: boolean;
     embarkation_label?: string;
     embarkation_description?: string;
     derived_from_minister?: {
@@ -36,6 +37,7 @@ export interface DailiesRulesConfig {
         embarkation_percentage_half?: number;
         assistance_percentage?: number;
         full_time_accompaniment_percentage?: number;
+        truncate_cents?: boolean;
         reference_label?: string;
     };
     external_gloss: {
@@ -50,6 +52,8 @@ export interface DailiesRulesConfig {
         after_discounts_by_day?: boolean;
         additional_up_to_limit?: boolean;
         after_discounts_total?: boolean;
+        assisted_by_day?: boolean;
+        earlier_limits?: Array<{ valid_to: string; per_diem_limit: number }>;
     };
     discount_rules?: {
         mandatory_benefit_discounts?: boolean;

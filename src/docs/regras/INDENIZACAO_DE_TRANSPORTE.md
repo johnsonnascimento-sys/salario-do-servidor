@@ -41,3 +41,7 @@ A Resolução TSE nº 23.527/2017 (arts. 6º e 8º) paga um valor por mandado, f
 ## Indenização de Transporte no STJ
 
 Desligada, por decisão do responsável pelo projeto em 28/12/2026. A [Resolução nº 3/1999](https://bdjur.stj.jus.br/handle/2011/8063) prevê a verba, mas o último valor encontrado é de 2002 (R$ 500,55).
+
+## Indenização de Transporte no STF
+
+Desligada, por decisão do responsável pelo projeto em 29/12/2026. A [IN nº 96/2009](https://atosnormativos-api.stf.jus.br/api/normativo/apresentacao/1814) prevê a verba, mas o ato com o valor não foi encontrado.

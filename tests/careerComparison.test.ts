@@ -232,7 +232,8 @@ assert.ok(comparable.some((org) => org.name === 'Ministério Público da União'
 assert.ok(!comparable.some((org) => ['jmu', 'cjf'].includes(org.slug)));
 assert.equal(resolveComparableSlug('jmu', FALLBACK_PUBLIC_ORG_CATALOG), 'pju-geral');
 assert.equal(resolveComparableSlug('mpu', FALLBACK_PUBLIC_ORG_CATALOG), 'mpu');
-assert.equal(resolveComparableSlug('stf', FALLBACK_PUBLIC_ORG_CATALOG), undefined);
+assert.equal(resolveComparableSlug('stf', FALLBACK_PUBLIC_ORG_CATALOG), 'pju-geral');
+assert.equal(resolveComparableSlug('cnj', FALLBACK_PUBLIC_ORG_CATALOG), undefined);
 assert.equal(resolveComparableSlug('', FALLBACK_PUBLIC_ORG_CATALOG), undefined);
 // Sem a regra geral disponível, os órgãos do grupo continuam na lista.
 assert.ok(listComparableOrgs(FALLBACK_PUBLIC_ORG_CATALOG.filter((item) => item.org_slug !== 'pju-geral')).some((org) => org.slug === 'jmu'));

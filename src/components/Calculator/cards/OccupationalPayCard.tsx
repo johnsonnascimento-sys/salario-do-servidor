@@ -117,6 +117,7 @@ export function OccupationalPayCard({ state, inputState = state, update, entryId
                 <option value="xray">{OCCUPATIONAL_LABELS.xray}</option>
             </select>
         </div>
+        {occCaps.notice && <p className="text-body-xs text-neutral-500 dark:text-neutral-400">{occCaps.notice}</p>}
         {input.modality && hasThirteenth && <fieldset className="space-y-2">
             <legend className={styles.label}>Referência do 13º salário</legend>
             <p className="text-body-xs">Confira a composição do 13º no seu demonstrativo antes de confirmar.</p>

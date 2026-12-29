@@ -90,6 +90,7 @@ export const INITIAL_STATE: CalculatorState = {
   gaactaAtivo: false,
   gaactaValor: 0,
   gaactaBaseCalculo: 0,
+  gaactaCorteTeto: 0,
   gaactaPercentual: 0,
   gaactaRecesso: false,
   gaactaIncideVencimento: true,

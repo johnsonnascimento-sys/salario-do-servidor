@@ -46,3 +46,11 @@ O pagamento só existe nos períodos do art. 2º. O card avisa, sem conferir a d
 [Resolução STJ nº 41/2012](https://bdjur.stj.jus.br/handle/2011/51747): divisor 175, 50% em dia útil e sábado e 100% em domingo e feriado (art. 13). O card avisa quando passa de 44 horas no mês (art. 9º) e lembra os outros limites, sem bloquear.
 
 **Recesso, de 20/12 a 06/01.** É feriado pelo Regimento Interno (art. 81, § 2º, I). A pessoa lança as horas em 100%, dentro das 44 horas do mês. O card avisa que a compensação em dobro é a alternativa ([Portaria GDG nº 774/2012](https://bdjur.stj.jus.br/handle/2011/51589)) e que nenhum ato traz o percentual do recesso.
+
+## STF
+
+[IN nº 292/2024, consolidada](https://atosnormativos-api.stf.jus.br/api/normativo/apresentacao/consolidado/3328): divisor 200, 50% de segunda a sábado e 100% em domingo, feriado e recesso (art. 11). Medicina usa o divisor 100; Odontologia, Fisioterapia e Assistência Social, o 150. São até 2 horas em dia útil e 9 em fim de semana ou feriado (art. 3º). Não há limite mensal. O card avisa, sem bloquear.
+
+**Recesso.** Paga 100% desde 19/12/2025 ([IN nº 328/2025](https://digital.stf.jus.br/publico/publicacao/802446)). Antes, pagava 50% de segunda a sábado. A pessoa lança as horas no percentual certo.
+
+**Diária.** Não se paga hora extra junto com diária (art. 10): só aviso.

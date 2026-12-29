@@ -20,7 +20,7 @@ export const DailiesHelp: React.FC<{ config: CourtConfig }> = ({ config }) => {
 };
 
 export const DailiesCalculationNotes: React.FC<{ state: CalculatorState; config: CourtConfig }> = ({ state, config }) => {
-    const { normProfile, rules, period, dailyRate, assisted, ownVehicle, ownVehicleConfig, abroad, rateMoney } = getDailiesPresentation(state, config);
+    const { normProfile, rules, period, dailyRate, assisted, ownVehicle, ownVehicleConfig, abroad, rateMoney, perDiemLimit } = getDailiesPresentation(state, config);
     const trip = abroad ? state.diariasExteriorMemory : undefined;
     return <div className="space-y-2 pt-3 text-body-xs text-neutral-600 dark:text-neutral-300" aria-label="Memória da viagem">
         {trip && <>
@@ -41,7 +41,7 @@ export const DailiesCalculationNotes: React.FC<{ state: CalculatorState; config:
             <p>Fins de semana excluídos dos descontos: {formatTravelDates(period.weekendExcludedDates)}.</p>
             <p>Feriados excluídos dos descontos: {formatTravelDates(period.holidayExcludedDates)}.</p>
         </>}
-        {Boolean(config.dailies?.ldoCap?.enabled && config.dailies.ldoCap.perDiemLimit) && <p>Limite da LDO por diária nacional{config.dailies.ldoCap.afterDiscountsTotal ? ', conferido no total da viagem, depois dos descontos' : ''}: {formatCurrency(Number(config.dailies!.ldoCap!.perDiemLimit))}.</p>}
+        {Boolean(config.dailies?.ldoCap?.enabled && perDiemLimit) && <p>Limite da LDO por diária nacional{config.dailies?.ldoCap?.afterDiscountsTotal ? `, conferido no total da viagem, depois dos descontos${config.dailies.ldoCap.assistedByDay && assisted ? ', e também em cada dia' : ''}` : ''}: {formatCurrency(perDiemLimit)}.{config.dailies?.ldoCap?.earlierLimits?.length ? ' É o limite do mês da folha.' : ''}</p>}
         <p>Divisores: auxílio-alimentação {rules.foodDivisor} dias; auxílio-transporte {rules.transportDivisor} dias.</p>
         <p>{config.dailies?.derivedFromMinister?.referenceLabel ?? (normProfile === 'mpu' ? 'Diária de referência do PGR (equivalente a Ministro do STF)' : 'Diária de referência do Ministro do STF')}: {config.dailies?.derivedFromMinister?.ministerPerDiem ? formatCurrency(config.dailies.derivedFromMinister.ministerPerDiem) : 'não configurada'}.</p>
         <p>Os valores seguem a tabela vigente de diárias, independentemente da competência da folha.</p>

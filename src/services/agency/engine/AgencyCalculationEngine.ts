@@ -438,6 +438,7 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
                 licencaCompensatoriaBage: leaves.bage,
                 gaacta: gaactaResult.valor,
                 gaactaBase: gaactaResult.baseCalculo,
+                gaactaCorteTeto: gaactaResult.corteTeto ?? 0,
                 transporteIndenizacaoValor: transportIndemnity.amount,
                 transporteIndenizacaoMemory: transportIndemnity,
 
