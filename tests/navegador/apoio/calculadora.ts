@@ -1,0 +1,55 @@
+import { expect, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+
+const read = (path: string) => JSON.parse(readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8'));
+const frozen = read('tests/fixtures/pju-config-2026-12-29.json');
+const asRows = (config: Record<string, unknown>) =>
+    Object.entries(config).map(([config_key, config_value]) => ({ config_key, config_value, valid_to: null }));
+
+/** Responde às consultas do site com a configuração congelada. Qualquer outra chamada ao banco falha. */
+async function mockDatabase(page: Page, slug: string) {
+    const sheet = read(`supabase/catalogs/pju/${slug}.json`);
+    const catalogRow = { ...sheet, configuration: undefined };
+    await page.route('https://example.supabase.co/**', route => {
+        const url = new URL(route.request().url());
+        const single = route.request().headers().accept?.includes('vnd.pgrst.object');
+        const reply = (rows: unknown[]) => route.fulfill({ json: single ? rows[0] ?? null : rows });
+        switch (url.pathname) {
+            case '/rest/v1/public_org_catalog': return reply([catalogRow]);
+            case '/rest/v1/org_config': return reply(url.searchParams.get('status') ? [] : [sheet]);
+            case '/rest/v1/global_config': return reply(asRows(frozen.global_config));
+            case '/rest/v1/power_config': return reply(asRows(frozen.power_config));
+            default: return route.abort();
+        }
+    });
+}
+
+/** Abre a calculadora com o relógio em 29/12/2026, para a competência inicial ser dezembro de 2026. */
+export async function abrirCalculadora(page: Page, slug = 'tst') {
+    if (!process.env.E2E_BASE_URL) await mockDatabase(page, slug);
+    await page.clock.setFixedTime(new Date('2026-12-29T12:00:00-03:00'));
+    await page.goto(`/simulador/${slug}`);
+    await expect(page.getByLabel('Mês da folha')).toHaveValue('DEZEMBRO');
+    await expect(page.getByLabel('Ano da folha')).toHaveValue('2026');
+}
+
+export async function irPara(page: Page, etapa: string) {
+    const abrirEtapas = page.getByRole('button', { name: 'Abrir etapas da simulação' });
+    const noCelular = await abrirEtapas.isVisible();
+    if (noCelular) await abrirEtapas.click();
+    const etapas = noCelular ? page.getByRole('dialog') : page.getByRole('navigation', { name: 'Etapas da simulação' });
+    await etapas.getByRole('button', { name: etapa }).click();
+    await expect(page.getByRole('heading', { name: etapa, level: 2, exact: true })).toBeVisible();
+}
+
+const semEspacoRigido = (texto: string) => texto.replace(/\u00a0/g, ' ');
+
+/** O líquido visível: barra inferior no celular, resumo ao lado no computador. */
+export async function esperarLiquido(page: Page, valor: number) {
+    const esperado = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor);
+    await expect(async () => {
+        const visivel = await page.getByText('Líquido do holerite', { exact: true }).filter({ visible: true }).first()
+            .locator('xpath=following-sibling::*[1]').innerText();
+        expect(semEspacoRigido(visivel)).toBe(semEspacoRigido(esperado));
+    }).toPass({ timeout: 15_000 });
+}

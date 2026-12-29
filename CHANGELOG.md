@@ -1,3 +1,11 @@
+## Testes dos líquidos de referência e em navegador — 29/12/2026
+
+- **Líquidos fixados:** Técnico A1 e C13 e Analista A1 e C13 na Justiça do Trabalho, dezembro de 2026, nos dois regimes previdenciários.
+- **Navegador:** primeiro teste do tipo no projeto, em português, no computador e no celular. Roda em cada PR.
+- **Não muda:** cálculo, telas, banco e holerites salvos.
+- **Registro:** entrega 0 do [plano de usabilidade](src/docs/PLANO_EVOLUCAO_USABILIDADE_PJU_MPU.md#entrega-0-preparação).
+- **Testes:** `tests/tstNetBaseline.test.ts` e `tests/navegador/liquidoReferencia.spec.ts`.
+
 ## Página inicial explica a escolha do órgão — 29/12/2026
 
 - **Lista de órgãos:** o texto de apoio diz que a tabela salarial do PJU é uma só e que algumas verbas seguem regras de cada ramo.
