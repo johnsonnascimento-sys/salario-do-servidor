@@ -7,6 +7,8 @@ import {
   computeHealthPlanNetBase,
   isHealthPlanNetBaseFlagEnabled,
 } from '../../../services/agency/engine/modules/healthPlanNetBase';
+import { unlessInvalidEntry } from '../invalidEntry';
+import { MoneyField } from '../NumericTextField';
 
 interface Props {
   state: CalculatorState;
@@ -180,18 +182,12 @@ export const HealthPlanNetBaseCustomizer: React.FC<Props> = ({
         <label htmlFor={`${fieldId}-manual-net`} className={styles.label}>
           Remuneração líquida informada manualmente (opcional, R$)
         </label>
-        <input
+        <MoneyField
           id={`${fieldId}-manual-net`}
-          type="number"
-          min={0}
-          step="0.01"
           className={`${styles.input} max-w-xs`}
-          value={manualNetBase ?? ''}
+          value={manualNetBase}
           placeholder="Calculada automaticamente abaixo"
-          onChange={(event) => {
-            const value = event.target.valueAsNumber;
-            setManualNetBase(Number.isFinite(value) && value >= 0 ? value : undefined);
-          }}
+          onValue={setManualNetBase}
         />
         <p className="mt-1 text-body-xs text-neutral-600 dark:text-neutral-400">
           Deixe em branco para usar a composição automática pela folha. Preencha apenas se quiser sobrescrever a base (ex.: remuneração integral de órgão de origem).
@@ -211,18 +207,11 @@ export const HealthPlanNetBaseCustomizer: React.FC<Props> = ({
           <label htmlFor={`${fieldId}-outras-parcelas`} className={styles.label}>
             Outras parcelas / remuneração de origem ou destino (R$)
           </label>
-          <input
+          <MoneyField
             id={`${fieldId}-outras-parcelas`}
-            type="number"
-            min={0}
-            step="0.01"
             className={`${styles.input} max-w-xs`}
-            value={composition.outrasParcelas || ''}
-            placeholder="0,00"
-            onChange={(event) => {
-              const amount = Math.max(0, parseFloat(event.target.value) || 0);
-              setComposition((current) => ({ ...current, outrasParcelas: amount > 0 ? amount : undefined }));
-            }}
+            value={composition.outrasParcelas || undefined}
+            onValue={value => setComposition((current) => ({ ...current, outrasParcelas: value || undefined }))}
           />
         </div>
       </fieldset>
@@ -240,18 +229,11 @@ export const HealthPlanNetBaseCustomizer: React.FC<Props> = ({
           <label htmlFor={`${fieldId}-outros-abatimentos`} className={styles.label}>
             Outros abatimentos da base (R$)
           </label>
-          <input
+          <MoneyField
             id={`${fieldId}-outros-abatimentos`}
-            type="number"
-            min={0}
-            step="0.01"
             className={`${styles.input} max-w-xs`}
-            value={composition.outrosAbatimentos || ''}
-            placeholder="0,00"
-            onChange={(event) => {
-              const amount = Math.max(0, parseFloat(event.target.value) || 0);
-              setComposition((current) => ({ ...current, outrosAbatimentos: amount > 0 ? amount : undefined }));
-            }}
+            value={composition.outrosAbatimentos || undefined}
+            onValue={value => setComposition((current) => ({ ...current, outrosAbatimentos: value || undefined }))}
           />
         </div>
       </fieldset>
@@ -299,14 +281,14 @@ export const HealthPlanNetBaseCustomizer: React.FC<Props> = ({
           <button
             type="button"
             className="min-h-11 rounded-lg bg-neutral-800 px-4 py-2 font-semibold text-white dark:bg-neutral-200 dark:text-neutral-900"
-            onClick={() => {
+            onClick={unlessInvalidEntry(() => {
               const hasKeys = Object.keys(composition).some((k) => {
                 const v = (composition as Record<string, unknown>)[k];
                 if (typeof v === 'object' && v !== null) return Object.values(v).some(Boolean);
                 return v !== undefined;
               });
               onApply(hasKeys ? composition : undefined, manualNetBase);
-            }}
+            })}
           >
             Aplicar ajustes
           </button>

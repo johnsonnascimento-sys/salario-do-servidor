@@ -2,6 +2,8 @@ import React, { useId, useLayoutEffect, useRef, useState } from 'react';
 import { formatCurrency } from '../../../utils/calculations';
 import { styles } from '../styles';
 import { checkboxList, hint, secondaryButton, sectionHeading } from './alimonyStyles';
+import { MoneyField } from '../NumericTextField';
+import { unlessInvalidEntry } from '../invalidEntry';
 
 export interface AlimonyRow {
     id: string;
@@ -65,18 +67,11 @@ export const AlimonyCompositionEditor: React.FC<Props> = ({
     const amountField = (field: 'otherBase' | 'otherDeductions', saved: number, label: string) => (
         <div className="pt-3">
             <label htmlFor={`${fieldId}-${field}`} className={styles.label}>{label}</label>
-            <input
+            <MoneyField
                 id={`${fieldId}-${field}`}
-                type="number"
-                min="0"
-                step="0.01"
                 className={`${styles.input} max-w-xs`}
-                value={(draft[field] ?? saved) || ''}
-                onChange={event => {
-                    const amount = Math.max(0, parseFloat(event.target.value) || 0);
-                    setDraft(current => ({ ...current, [field]: amount }));
-                }}
-                placeholder="0,00"
+                value={(draft[field] ?? saved) || undefined}
+                onValue={amount => setDraft(current => ({ ...current, [field]: amount ?? 0 }))}
             />
         </div>
     );
@@ -118,7 +113,7 @@ export const AlimonyCompositionEditor: React.FC<Props> = ({
                 <button
                     type="button"
                     className="min-h-11 rounded-lg bg-neutral-800 px-4 py-2 font-semibold text-white dark:bg-neutral-200 dark:text-neutral-900"
-                    onClick={() => onApply(draft)}
+                    onClick={unlessInvalidEntry(() => onApply(draft))}
                 >
                     Aplicar ajustes
                 </button>

@@ -25,7 +25,6 @@ import {
     isDiscountPreset,
     PresetGrossLine,
     PresetInstance,
-    toPositiveNumber,
     formatReferenciaMesAno
 } from './dynamicPayrollForm.helpers';
 import {
@@ -300,8 +299,7 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
         irEaCurrentYearKeys: state.irEaCurrentYearKeys,
         competenciaReferencia,
         styles,
-        removeRubrica: removeManualCard,
-        toPositiveNumber
+        removeRubrica: removeManualCard
     };
 
     return (

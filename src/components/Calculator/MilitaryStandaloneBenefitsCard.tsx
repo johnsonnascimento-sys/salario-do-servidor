@@ -49,11 +49,11 @@ export const MilitaryStandaloneBenefitsCard: React.FC<Props> = ({ rules, inputs,
                 <NumberField label={`${settings.family_allowance.label}: filhos com menos de ${settings.family_allowance.max_age} anos ou inválidos`}
                     value={input.familyChildren} onChange={familyChildren => patch({ familyChildren })} />
                 {input.indemnity?.event === 'invalidez_parcial' && (
-                    <NumberField label="Grau de invalidez apurado (%)" step="0.01" max={100} value={input.indemnity.percent}
+                    <NumberField label="Grau de invalidez apurado (%)" kind="decimal" value={input.indemnity.percent}
                         onChange={percent => patch({ indemnity: { ...input.indemnity!, percent } })} />
                 )}
                 {input.indemnity && (
-                    <NumberField label="Seguro do Estado já recebido (R$)" step="0.01" value={input.indemnity.insurancePaid}
+                    <NumberField label="Seguro do Estado já recebido (R$)" kind="money" value={input.indemnity.insurancePaid}
                         onChange={insurancePaid => patch({ indemnity: { ...input.indemnity!, insurancePaid } })} />
                 )}
             </div>

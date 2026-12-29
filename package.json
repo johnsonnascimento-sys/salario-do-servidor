@@ -59,6 +59,7 @@
     "test:payroll-tables": "node scripts/test-payroll-tables.mjs",
     "test:compare": "node scripts/test-career-comparison.mjs",
     "test:net-baseline": "node scripts/test-tst-net-baseline.mjs",
+    "test:localized-number": "node scripts/test-localized-number.mjs",
     "test:browser": "playwright test",
     "test:tjsp": "node scripts/check-tjsp-tables.mjs && node scripts/test-tjsp-matrix.mjs && node scripts/test-tjsp-config.mjs && node scripts/test-tjsp-folha-basica.mjs && node scripts/test-state-civil-calculator.mjs && node scripts/test-state-civil-holerite.mjs",
     "catalog:validate": "node scripts/catalog/validate-catalog.mjs",

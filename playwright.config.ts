@@ -16,6 +16,11 @@ const browserIn = (language: 'pt-BR' | 'en-US') => ({
     },
 });
 
+const computador = { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 900 } };
+const celular = { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
+/** O que depende do idioma do navegador roda também em inglês. */
+const emIngles = '**/camposDeReaisEHoras.spec.ts';
+
 export default defineConfig({
     testDir: 'tests/navegador',
     forbidOnly: Boolean(process.env.CI),
@@ -26,8 +31,10 @@ export default defineConfig({
     reporter: [['list']],
     use: { baseURL: liveUrl || localUrl, trace: 'off', timezoneId: 'America/Sao_Paulo' },
     projects: [
-        { name: 'computador', use: { ...devices['Desktop Chrome'], ...browserIn('pt-BR'), viewport: { width: 1280, height: 900 } } },
-        { name: 'celular', use: { ...devices['Desktop Chrome'], ...browserIn('pt-BR'), viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
+        { name: 'computador', use: { ...computador, ...browserIn('pt-BR') } },
+        { name: 'celular', use: { ...celular, ...browserIn('pt-BR') } },
+        { name: 'computador-ingles', testMatch: emIngles, use: { ...computador, ...browserIn('en-US') } },
+        { name: 'celular-ingles', testMatch: emIngles, use: { ...celular, ...browserIn('en-US') } },
     ],
     webServer: liveUrl ? undefined : {
         command: 'npx vite --port 4173 --strictPort --host localhost',

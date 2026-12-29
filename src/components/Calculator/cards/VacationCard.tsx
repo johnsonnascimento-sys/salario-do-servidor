@@ -12,6 +12,8 @@ import { resolveOrgCapabilities } from '../../../services/config/orgCapabilities
 import { getSpecificGratificationGroupLabel } from '../../../utils/gratificationSelection';
 import { resolveCreditIncidence } from '../../../services/agency/engine/modules/creditIncidence';
 import { getGaactaVersions, isGaactaEligible } from '../../../services/agency/engine/modules/gaactaCalculations';
+import { MoneyField } from '../NumericTextField';
+import { unlessInvalidEntry } from '../invalidEntry';
 
 interface VacationCardProps {
     state: CalculatorState;
@@ -24,11 +26,6 @@ interface VacationCardProps {
     calculationReady?: boolean;
     overview?: React.ReactNode;
 }
-
-const parseCurrencyInput = (value: string) => {
-    const raw = value.replace(/\D/g, '');
-    return Number(raw) / 100;
-};
 
 const editableFields = [
     'feriasIncideVencimento', 'feriasIncideGAJ', 'feriasIncideFuncao',
@@ -246,15 +243,12 @@ export const VacationCard: React.FC<VacationCardProps> = ({ state: savedState, i
                                     </span>
                                 </div>
                                 {inputs.feriasDescManual && (
-                                    <input
-                                        type="text"
+                                    <MoneyField
                                         id={`${fieldId}-closed-desconto`}
                                         aria-label="Valor manual do desconto de férias antecipadas"
                                         className={styles.input}
-                                        data-calculator="true"
-                                        value={inputs.feriasDesc ? inputs.feriasDesc.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : ''}
-                                        onChange={e => saveField('feriasDesc', parseCurrencyInput(e.target.value))}
-                                        placeholder="0,00"
+                                        value={inputs.feriasDesc || undefined}
+                                        onValue={value => saveField('feriasDesc', value ?? 0)}
                                     />
                                 )}
                             </div>
@@ -289,9 +283,9 @@ export const VacationCard: React.FC<VacationCardProps> = ({ state: savedState, i
                 </label>
                 {state.manualFerias && <>
                     <label htmlFor={`${fieldId}-adicional`} className={styles.label}>Valor manual do adicional de férias</label>
-                    <input type="text" id={`${fieldId}-adicional`} aria-label="Valor manual do adicional de férias" className={styles.input} data-calculator="true"
-                        value={state.ferias1_3 ? state.ferias1_3.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : ''}
-                        onChange={e => update('ferias1_3', parseCurrencyInput(e.target.value))} placeholder="0,00" />
+                    <MoneyField id={`${fieldId}-adicional`} aria-label="Valor manual do adicional de férias" className={styles.input}
+                        value={state.ferias1_3 || undefined}
+                        onValue={value => update('ferias1_3', value ?? 0)} />
                     <p className="text-body-xs text-neutral-500 dark:text-neutral-400">O valor manual prevalece sobre a composição, que será preservada para o cálculo automático.</p>
                 </>}
             </section>
@@ -330,15 +324,12 @@ export const VacationCard: React.FC<VacationCardProps> = ({ state: savedState, i
                             </span>
                         </div>
                         {state.feriasDescManual && (
-                            <input
-                                type="text"
+                            <MoneyField
                                 id={`${fieldId}-desconto`}
                                 aria-label="Valor manual do desconto de férias antecipadas"
                                 className={styles.input}
-                                data-calculator="true"
-                                value={state.feriasDesc ? state.feriasDesc.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : ''}
-                                onChange={e => update('feriasDesc', parseCurrencyInput(e.target.value))}
-                                placeholder="0,00"
+                                value={state.feriasDesc || undefined}
+                                onValue={value => update('feriasDesc', value ?? 0)}
                             />
                         )}
                     </div>
@@ -370,19 +361,11 @@ export const VacationCard: React.FC<VacationCardProps> = ({ state: savedState, i
                             </label>
                             <div className="relative w-full sm:w-52">
                                 <span className="absolute left-3 top-2.5 text-body-xs font-mono text-neutral-400">R$</span>
-                                <input
+                                <MoneyField
                                     id={`${fieldId}-taxable-vacation`}
                                     className={`${styles.input} pl-9`}
-                                    type="number"
-                                    min="0"
-                                    step="0.01"
-                                    inputMode="decimal"
-                                    value={state.commissionProfile.vacationTaxableRemuneration || ''}
-                                    onChange={event => {
-                                        const parsed = event.target.value === '' ? 0 : Math.max(0, Number(event.target.value) || 0);
-                                        update('commissionProfile', { ...state.commissionProfile, vacationTaxableRemuneration: parsed });
-                                    }}
-                                    placeholder="0,00"
+                                    value={state.commissionProfile.vacationTaxableRemuneration || undefined}
+                                    onValue={value => update('commissionProfile', { ...state.commissionProfile, vacationTaxableRemuneration: value ?? 0 })}
                                 />
                             </div>
                             <p className="text-body-xs text-neutral-500 dark:text-neutral-400">
@@ -402,7 +385,7 @@ export const VacationCard: React.FC<VacationCardProps> = ({ state: savedState, i
             </div>
             <div className="flex flex-wrap justify-end gap-2 border-t border-neutral-200 pt-4 dark:border-neutral-700">
                 <button type="button" className={actionClass} onClick={() => closeEditor(false)}>Cancelar</button>
-                <button type="button" className={`${actionClass} bg-neutral-800 text-white dark:bg-neutral-200 dark:text-neutral-900`} onClick={() => closeEditor(true)}>Aplicar ajustes</button>
+                <button type="button" className={`${actionClass} bg-neutral-800 text-white dark:bg-neutral-200 dark:text-neutral-900`} onClick={unlessInvalidEntry(() => closeEditor(true))}>Aplicar ajustes</button>
             </div>
             </section>}
         </div>

@@ -13,6 +13,8 @@ import { formatCurrency } from '../../../utils/calculations';
 import { PresetGrossSummary } from '../PresetGrossSummary';
 import { toReferenceMonthIndex } from '../referenceDateUtils';
 import { SegmentedChoice } from './DailiesControls';
+import { DecimalField, MoneyField } from '../NumericTextField';
+import { unlessInvalidEntry } from '../invalidEntry';
 
 type Variant = 'gaacta' | 'historica' | 'bage';
 
@@ -36,7 +38,6 @@ const baseOptions = [
     { license: 'ats', gaacta: null, label: 'Adicional por tempo de serviço (ATS)' }
 ] as const;
 
-const nonNegative = (value: string) => Math.max(0, Number(value) || 0);
 const toPoints = (percentage: number) => Math.round(percentage * 10000) / 100;
 const formatGaactaPercentage = (percentage: number) =>
     percentage.toLocaleString('pt-BR', { style: 'percent', maximumFractionDigits: 2 });
@@ -280,10 +281,10 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
                 </div>}
                 {mode === 'gaacta' && maxPercentage !== undefined && <div className="max-w-xs">
                     <label htmlFor={`${id}-percentual`} className={styles.label}>Percentual da GAACTA (%)</label>
-                    <input id={`${id}-percentual`} type="number" min="0" max={toPoints(maxPercentage)} step="0.01" inputMode="decimal" className={styles.input}
+                    <DecimalField id={`${id}-percentual`} className={styles.input}
                         value={state.gaactaPercentualInformado ?? toPoints(maxPercentage)}
-                        onChange={event => updateMany({ gaactaPercentualInformado: event.target.value === '' ? undefined
-                            : Math.min(toPoints(maxPercentage), nonNegative(event.target.value)) })} />
+                        onValue={value => updateMany({ gaactaPercentualInformado: value === undefined ? undefined
+                            : Math.min(toPoints(maxPercentage), value) })} />
                 </div>}
                 {mode === 'licenca' && localLicense && <div className="space-y-3">
                         <p className={inputLabel}>{localRule?.reference}</p>
@@ -296,21 +297,19 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
                 </label>}
                 {mode === 'licenca' && !localLicense && state.commissionProfile && courtConfig.commission?.compensatoryLeave?.documentedGross && <div>
                     <label htmlFor={`${id}-gross-license`} className={styles.label}>Valor bruto documentado da licença na folha do Judiciário</label>
-                    <input id={`${id}-gross-license`} type="number" min="0" step="0.01" inputMode="decimal" className={styles.input}
-                        value={state.commissionProfile.compensatoryLeaveDocumentedGross ?? ''}
-                        onChange={event => {
-                            if (state.commissionProfile) updateMany({ commissionProfile: { ...state.commissionProfile,
-                                compensatoryLeaveDocumentedGross: event.target.value === '' ? undefined : Number(event.target.value) } });
+                    <MoneyField id={`${id}-gross-license`} className={styles.input}
+                        value={state.commissionProfile.compensatoryLeaveDocumentedGross}
+                        onValue={value => {
+                            if (state.commissionProfile) updateMany({ commissionProfile: { ...state.commissionProfile, compensatoryLeaveDocumentedGross: value } });
                         }} />
                 </div>}
                 {mode === 'licenca' && (localLicense || !courtConfig.commission?.compensatoryLeave?.documentedGross) && state.commissionProfile?.kind === 'external' &&
                     (state.commissionProfile.payment !== 'judiciary' || state.commissionProfile.cjOption === 'full') && <div>
                     <label htmlFor={`${id}-origin-license`} className={styles.label}>Remuneração permanente de origem para a base da licença</label>
-                    <input id={`${id}-origin-license`} type="number" min="0" step="0.01" inputMode="decimal" className={styles.input}
-                        value={state.commissionProfile.compensatoryLeaveOriginRemuneration ?? ''}
-                        onChange={event => {
-                            if (state.commissionProfile?.kind === 'external') updateMany({ commissionProfile: { ...state.commissionProfile,
-                                compensatoryLeaveOriginRemuneration: event.target.value === '' ? undefined : Number(event.target.value) } });
+                    <MoneyField id={`${id}-origin-license`} className={styles.input}
+                        value={state.commissionProfile.compensatoryLeaveOriginRemuneration}
+                        onValue={value => {
+                            if (state.commissionProfile?.kind === 'external') updateMany({ commissionProfile: { ...state.commissionProfile, compensatoryLeaveOriginRemuneration: value } });
                         }} />
                     <p className={inputLabel}>Informe o valor documentado. A parcela será considerada somente na base desta licença.</p>
                 </div>}
@@ -321,9 +320,11 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
                             className={`${button} w-11 shrink-0 px-0 disabled:opacity-40`} onClick={() => setLicenseDays(licenseDays - 1)}>
                             <Minus size={16} aria-hidden="true" />
                         </button>
-                        <input id={`${id}-dias`} type="number" min="0" step={localLicense ? '0.25' : '1'} inputMode={localLicense ? 'decimal' : 'numeric'} value={licenseDays || ''} placeholder="0"
-                            className={`${styles.input} min-w-0 text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none`}
-                            onChange={event => setLicenseDays(nonNegative(event.target.value))} />
+                        <div className="min-w-0 flex-1">
+                            <DecimalField id={`${id}-dias`} value={licenseDays || undefined} placeholder="0"
+                                className={`${styles.input} min-w-0 text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none`}
+                                onValue={value => setLicenseDays(value ?? 0)} />
+                        </div>
                         <button type="button" aria-label="Aumentar dias a indenizar"
                             disabled={historicalRule?.maxDays !== undefined && licenseDays >= historicalRule.maxDays}
                             className={`${button} w-11 shrink-0 px-0 disabled:opacity-40`} onClick={() => setLicenseDays(licenseDays + 1)}>
@@ -362,8 +363,8 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
                     {(mode === 'gaacta' || localLicense) && !functionOnlyBase && check('Informar valor fixo para a base', manualBaseEnabled, editManualBase)}
                     {(mode === 'gaacta' || localLicense) && manualBaseEnabled ? <div>
                         <label htmlFor={`${id}-base-manual`} className={styles.label}>Base manual (R$)</label>
-                        <input id={`${id}-base-manual`} type="number" min="0" step="0.01" className={styles.input}
-                            value={manualBaseValue || ''} onChange={event => editManualBaseValue(nonNegative(event.target.value))} />
+                        <MoneyField id={`${id}-base-manual`} className={styles.input}
+                            value={manualBaseValue || undefined} onValue={value => editManualBaseValue(value ?? 0)} />
                     </div> : functionOnlyBase ? <p className="text-body-xs text-neutral-700 dark:text-neutral-300">Para quem foi cedido ao órgão, a base é só o valor do CJ ou da FC{calculationReady ? `: ${formatCurrency(state.gaactaBaseCalculo)}` : ''}.</p>
                     : <div className="flex flex-col divide-y divide-neutral-200 dark:divide-neutral-700 [&>label]:py-3">
                         {baseOptions.map(({ license, gaacta, label: defaultLabel }) => {
@@ -395,9 +396,9 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
                         <label htmlFor={`${id}-ajustes`} className={inputLabel}>Outras parcelas da base</label>
                         <div className="relative w-full sm:w-44">
                             <span className="absolute left-3 top-2.5 font-mono text-body-xs text-neutral-500" aria-hidden="true">R$</span>
-                            <input id={`${id}-ajustes`} type="number" min="0" step="0.01"
-                                className={`${styles.input} pl-9 py-1.5 text-right font-mono text-body-xs`} placeholder="0,00"
-                                value={otherBaseParts || ''} onChange={event => editOtherBaseParts(nonNegative(event.target.value))} />
+                            <MoneyField id={`${id}-ajustes`}
+                                className={`${styles.input} pl-9 py-1.5 text-right font-mono text-body-xs`}
+                                value={otherBaseParts || undefined} onValue={value => editOtherBaseParts(value ?? 0)} />
                         </div>
                     </div>}
                 </section>
@@ -408,7 +409,7 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
                 <div className="flex flex-wrap justify-end gap-2 border-t border-neutral-200 pt-4 dark:border-neutral-700">
                     <button type="button" className={button} onClick={() => closeEditor(false)}>Cancelar</button>
                     <button type="button" className={`${button} bg-neutral-800 text-white dark:bg-neutral-200 dark:text-neutral-900`}
-                        onClick={() => closeEditor(true)}>Aplicar ajustes</button>
+                        onClick={unlessInvalidEntry(() => closeEditor(true))}>Aplicar ajustes</button>
                 </div>
             </section>}
         </section>

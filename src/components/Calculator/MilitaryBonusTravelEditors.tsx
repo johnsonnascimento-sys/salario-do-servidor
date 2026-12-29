@@ -45,13 +45,13 @@ export const MilitaryResultsBonusEditor: React.FC<EditorProps> = ({ rules, compe
                                 <option value="indexes">Índice de cumprimento de metas</option>
                             </select>
                         </Field>
-                        {item.mode === 'ubvs' && <NumberField label="UBVs" step="0.01" value={item.informedUbvs} onChange={informedUbvs => patch(idx, { informedUbvs })} />}
-                        {item.mode === 'reais' && <NumberField label="Valor (R$)" step="0.01" value={item.informedReais} onChange={informedReais => patch(idx, { informedReais })} />}
+                        {item.mode === 'ubvs' && <NumberField label="UBVs" kind="decimal" value={item.informedUbvs} onChange={informedUbvs => patch(idx, { informedUbvs })} />}
+                        {item.mode === 'reais' && <NumberField label="Valor (R$)" kind="money" value={item.informedReais} onChange={informedReais => patch(idx, { informedReais })} />}
                         {item.mode !== 'ubvs' && item.mode !== 'reais' && (
-                            <NumberField label="Índice de metas (0 a 1)" step="0.01" value={item.goalAchievementIndex} onChange={goalAchievementIndex => patch(idx, { goalAchievementIndex })} />
+                            <NumberField label="Índice de metas (0 a 1)" kind="decimal" value={item.goalAchievementIndex} onChange={goalAchievementIndex => patch(idx, { goalAchievementIndex })} />
                         )}
-                        <NumberField label="Participação no período (0 a 1)" step="0.01" max={1} value={item.effectiveDaysRatio} onChange={ratio => patch(idx, { effectiveDaysRatio: ratio ?? 0 })} />
-                        <NumberField label="UBVs já recebidas deste exercício, fora desta folha" step="0.01" value={item.previousAnnualUbvs} onChange={previousAnnualUbvs => patch(idx, { previousAnnualUbvs })} />
+                        <NumberField label="Participação no período (0 a 1)" kind="decimal" value={item.effectiveDaysRatio} onChange={ratio => patch(idx, { effectiveDaysRatio: ratio ?? 0 })} />
+                        <NumberField label="UBVs já recebidas deste exercício, fora desta folha" kind="decimal" value={item.previousAnnualUbvs} onChange={previousAnnualUbvs => patch(idx, { previousAnnualUbvs })} />
                     </div>
                     <CheckField label={`Regime adicional comprovado${rule ? ` (${rule.additional_bimester_ubv} UBVs por bimestre, ${rule.additional_annual_ubv} no ano)` : ''}`} checked={item.additionalRegimeConfirmed} onChange={additionalRegimeConfirmed => patch(idx, { additionalRegimeConfirmed })} />
                     <CheckField label="Licença-saúde ligada à atividade policial" checked={item.policeActivityHealthLeave} onChange={policeActivityHealthLeave => patch(idx, { policeActivityHealthLeave })} />
@@ -117,7 +117,7 @@ export const MilitaryTravelDailiesEditor: React.FC<EditorProps> = ({ rules, comp
                                 <TextField label="Duração sem pernoite (hh:mm)" type="time" value={toTime(item.durationMinutesNoOvernight)} onChange={value => patch(idx, { durationMinutesNoOvernight: toMinutes(value) })} />
                             )}
                             <NumberField label="Diárias antecipadas" value={item.anticipatedDailiesCount} onChange={anticipatedDailiesCount => patch(idx, { anticipatedDailiesCount })} />
-                            <NumberField label="UFESPs do posto, só se pendente [P]" step="0.1" value={item.pendingRankUfespConfirmed} onChange={pendingRankUfespConfirmed => patch(idx, { pendingRankUfespConfirmed })} />
+                            <NumberField label="UFESPs do posto, só se pendente [P]" kind="decimal" value={item.pendingRankUfespConfirmed} onChange={pendingRankUfespConfirmed => patch(idx, { pendingRankUfespConfirmed })} />
                         </div>
                         <CheckField label="Alojamento público" checked={item.publicLodging} onChange={publicLodging => patch(idx, { publicLodging })} />
                         <CheckField label="Alimentação pública" checked={item.publicMeals} onChange={publicMeals => patch(idx, { publicMeals })} />

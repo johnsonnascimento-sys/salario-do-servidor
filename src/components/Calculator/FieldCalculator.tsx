@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Calculator, X } from 'lucide-react';
-import { evaluateExpression, formatDisplayResult, parseInputValue } from './fieldCalculatorExpression';
-import { formatValueForInput, getAnchorPosition, isEligibleInput, setNativeInputValue } from './fieldCalculatorInput';
+import { evaluateExpression, formatDisplayResult } from './fieldCalculatorExpression';
+import { formatValueForInput, getAnchorPosition, isEligibleInput, readInputValue, setNativeInputValue } from './fieldCalculatorInput';
 
 export { evaluateExpression, formatDisplayResult, parseInputValue } from './fieldCalculatorExpression';
 export { formatValueForInput, setNativeInputValue } from './fieldCalculatorInput';
@@ -144,7 +144,7 @@ export const FieldCalculator: React.FC = () => {
 
         if (lastTargetRef.current !== targetInput) {
             lastTargetRef.current = targetInput;
-            const initialResult = parseInputValue(targetInput.value, targetInput.type === 'number');
+            const initialResult = readInputValue(targetInput);
             setExpression(initialResult !== null ? formatDisplayResult(initialResult) : '');
             setLastResult(initialResult);
             setHasError(false);
@@ -156,7 +156,7 @@ export const FieldCalculator: React.FC = () => {
             return;
         }
 
-        const initialResult = parseInputValue(targetInput.value, targetInput.type === 'number');
+        const initialResult = readInputValue(targetInput);
         lastTargetRef.current = targetInput;
         setExpression(initialResult !== null ? formatDisplayResult(initialResult) : '');
         setLastResult(initialResult);

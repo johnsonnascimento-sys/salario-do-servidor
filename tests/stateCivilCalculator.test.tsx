@@ -216,7 +216,8 @@ test('AQ, quinquênios e gratificações entram pela tela e abatem no líquido',
         await change('Valor mensal', '100');
         assert.match(textOf(content()), /Valor informado por você/);
         await change('Valor mensal', '-1');
-        assert.equal(latest.calculationStatus, 'error');
+        assert.match(textOf(content()), /sem o sinal de menos\. Corrija para entrar no cálculo/);
+        assert.equal(latest.effectiveState.stateCivil?.incorporatedAmount, null);
         await change('Valor mensal', '');
 
         await goTo(STATE_CIVIL_STEP.specialCompensation);

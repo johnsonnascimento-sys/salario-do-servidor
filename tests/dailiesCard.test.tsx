@@ -45,7 +45,10 @@ function setup(raw = input(), court: CourtConfig | null = config) {
 }
 
 const shownLabels = (tree: ReturnType<typeof create>) => tree.root.findAllByType('label').map(textOf);
-const field = (tree: ReturnType<typeof create>, name: string) => tree.root.findByProps({ id: tree.root.findAllByType('label').find(node => textOf(node) === name)!.props.htmlFor });
+const field = (tree: ReturnType<typeof create>, name: string) => {
+    const id = tree.root.findAllByType('label').find(node => textOf(node) === name)!.props.htmlFor;
+    return tree.root.find(node => typeof node.type === 'string' && node.props.id === id);
+};
 const choose = (tree: ReturnType<typeof create>, name: string) => act(() => check(tree, name).props.onChange({ target: { checked: true } }));
 /** Card com estado vivo: cada escolha volta para a tela, como no simulador. */
 function live(raw = input(), court: CourtConfig = config) {

@@ -7,6 +7,7 @@ import type { SubstitutionFunctionDetail } from '../../../types/irEa';
 import { getCalendarMonthBounds, resolveCalendarDays } from '../../../utils/calendarDaySelection';
 import { getSpecificGratificationShortLabel, isActiveSpecificGratification } from '../../../utils/gratificationSelection';
 import { CalendarDayEditor, CalendarDayModes } from './CalendarDayEditor';
+import { DecimalField, MoneyField } from '../NumericTextField';
 
 const DAY_STEP_BUTTON = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-neutral-300 text-neutral-600 disabled:opacity-40 dark:border-neutral-600 dark:text-neutral-300';
 
@@ -210,10 +211,11 @@ export const SubstitutionCard: React.FC<SubstitutionCardProps> = ({
                                             disabled={disableDays || daysReadOnly || quantity <= 0} onClick={() => stepQuantity(-1)}>
                                             <Minus className="h-4 w-4" aria-hidden="true" />
                                         </button>
-                                        <input id={`${fieldPrefix}-dias`} ref={node => { daysRefs.current[key] = node; }} type="number" min="0" step="any"
-                                            inputMode="decimal" className={`${styles.input} text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none`}
-                                            value={quantity || ''} placeholder="0" aria-label={`${key.toUpperCase()} — Dias de substituição`}
-                                            disabled={disableDays} readOnly={daysReadOnly} onChange={event => updateQuantity(Number(event.target.value))} />
+                                        <div className="min-w-0 flex-1">
+                                            <DecimalField id={`${fieldPrefix}-dias`} ref={node => { daysRefs.current[key] = node; }} className={`${styles.input} text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none`}
+                                                value={quantity || undefined} placeholder="0" aria-label={`${key.toUpperCase()} — Dias de substituição`}
+                                                disabled={disableDays} readOnly={daysReadOnly} onValue={value => updateQuantity(value ?? 0)} />
+                                        </div>
                                         <button type="button" className={DAY_STEP_BUTTON} aria-label={`${key.toUpperCase()} — Aumentar dias de substituição`}
                                             disabled={disableDays || daysReadOnly} onClick={() => stepQuantity(1)}>
                                             <Plus className="h-4 w-4" aria-hidden="true" />
@@ -248,10 +250,8 @@ export const SubstitutionCard: React.FC<SubstitutionCardProps> = ({
                 )}
                 <div className="space-y-2">
                     <label htmlFor={`${fieldId}-manual-gross`} className={styles.label}>Valor bruto documentado da substituição (R$, opcional)</label>
-                    <input id={`${fieldId}-manual-gross`} type="number" min="0" step="0.01" className={styles.input}
-                        value={entry.valorBrutoManual ?? ''} placeholder="0,00" onChange={event => updateEntry(entry.id, {
-                            valorBrutoManual: event.target.value === '' ? undefined : Math.max(0, Number(event.target.value) || 0)
-                        })} />
+                    <MoneyField id={`${fieldId}-manual-gross`} className={styles.input}
+                        value={entry.valorBrutoManual} onValue={value => updateEntry(entry.id, { valorBrutoManual: value })} />
                     {hasManualGross && <button type="button" className="min-h-11 text-body-xs font-semibold text-secondary-800 hover:underline dark:text-secondary-300"
                         onClick={() => updateEntry(entry.id, { valorBrutoManual: undefined })}>Usar cálculo por dias</button>}
                 </div>

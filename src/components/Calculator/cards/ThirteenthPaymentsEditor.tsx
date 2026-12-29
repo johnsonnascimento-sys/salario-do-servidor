@@ -2,6 +2,7 @@ import React, { useId } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import type { ThirteenthPayrollInput, ThirteenthEntry, ThirteenthReference, ThirteenthCalculationMemory } from '../../../types/thirteenth';
 import { formatCurrency } from '../../../utils/calculations';
+import { MoneyField } from '../NumericTextField';
 
 interface Props {
     value: ThirteenthPayrollInput;
@@ -46,7 +47,7 @@ export const ThirteenthPaymentsEditor: React.FC<Props> = ({ value, onChange, ref
                         <div className="space-y-1"><label htmlFor={`${rowId}-description`} className={styles.label}>Descrição no contracheque</label>
                             <input id={`${rowId}-description`} className={styles.input} value={row.description} onChange={event => updateRow(row.id, { description: event.target.value })} /></div>
                         <div className="space-y-1"><label htmlFor={`${rowId}-amount`} className={styles.label}>Valor bruto (R$)</label>
-                            <input id={`${rowId}-amount`} inputMode="decimal" type="text" className={styles.input} data-calculator="true" value={row.amount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} onChange={event => updateRow(row.id, { amount: Number(event.target.value.replace(/\D/g, '')) / 100 })} /></div>
+                            <MoneyField id={`${rowId}-amount`} className={styles.input} value={row.amount} onValue={value => updateRow(row.id, { amount: value ?? 0 })} /></div>
                     </div>
                     {row.origin === 'legacy' && <p className="text-body-xs text-neutral-500 dark:text-neutral-400">Lançamento recuperado da configuração anterior.</p>}
                 </div>;
@@ -80,9 +81,9 @@ export const ThirteenthPaymentsEditor: React.FC<Props> = ({ value, onChange, ref
             </div>}
             {canRecordGaacta && <div className="space-y-1">
                 <label htmlFor={`${id}-gaacta`} className={styles.label}>GAACTA indenizatória do 13º (R$)</label>
-                <input id={`${id}-gaacta`} inputMode="decimal" type="text" className={styles.input}
-                    value={(value.gaactaIndemnity ?? 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-                    onChange={event => patch({ gaactaIndemnity: Number(event.target.value.replace(/\D/g, '')) / 100 })} />
+                <MoneyField id={`${id}-gaacta`} className={styles.input}
+                    value={value.gaactaIndemnity ?? 0}
+                    onValue={value => patch({ gaactaIndemnity: value ?? 0 })} />
                 <p className="text-body-xs text-neutral-500 dark:text-neutral-400">Informe o valor da rubrica indenizatória do 13º no contracheque. O valor entra no fechamento da segunda parcela como crédito separado.</p>
             </div>}
             <p className="text-body-xs text-neutral-500 dark:text-neutral-400">Os valores desta seção são brutos. IR, previdência e eventual abono do próprio 13º aparecem no detalhamento após aplicar os ajustes.</p>

@@ -97,7 +97,7 @@ export const MilitaryRepresentationEditor: React.FC<{
                             <TextField label="Grupo (I a XVII)" value={item.executiveGroup} onChange={executiveGroup => patch(idx, { executiveGroup })} />
                         )}
                         {(item.mode === 'informed' || informedOnly(item)) && (
-                            <NumberField label="Valor informado (R$)" step="0.01" value={item.informedAmount} onChange={informedAmount => patch(idx, { mode: 'informed', informedAmount })} />
+                            <NumberField label="Valor informado (R$)" kind="money" value={item.informedAmount} onChange={informedAmount => patch(idx, { mode: 'informed', informedAmount })} />
                         )}
                         {item.kind === 'decimos_incorporados' && (
                             <>
@@ -106,7 +106,7 @@ export const MilitaryRepresentationEditor: React.FC<{
                             </>
                         )}
                         {item.organ === 'gam_pmsp' ? (
-                            <NumberField label="IRRF retido pela Prefeitura (R$)" step="0.01" value={item.withheldIncomeTax} onChange={withheldIncomeTax => patch(idx, { withheldIncomeTax })} />
+                            <NumberField label="IRRF retido pela Prefeitura (R$)" kind="money" value={item.withheldIncomeTax} onChange={withheldIncomeTax => patch(idx, { withheldIncomeTax })} />
                         ) : <Field label="Base da SPPREV">
                             <select
                                 className={styles.input}
@@ -159,7 +159,7 @@ export const MilitaryTeachingClassesEditor: React.FC<{
                             {levels.map(level => <option key={level.value} value={level.value}>{level.label}</option>)}
                         </select>
                     </Field>
-                    <NumberField label="Horas-aula" value={item.hours} onChange={hours => patch(idx, { hours: hours ?? 0 })} />
+                    <NumberField label="Horas-aula" kind="hours" value={item.hours} onChange={hours => patch(idx, { hours: hours ?? 0 })} />
                     <TextField label="Ato de designação" value={item.designationAct} onChange={designationAct => patch(idx, { designationAct })} />
                     <CheckField label="Fora da base da SPPREV (regime ou título próprio)" checked={item.spprevIncluded === false} onChange={excluded => patch(idx, { spprevIncluded: excluded ? false : undefined })} />
                     <button type="button" className={removeBtn} onClick={() => onChange({ teachingClasses: items.filter((_, i) => i !== idx) })}>Remover</button>
@@ -221,7 +221,7 @@ export const MilitaryExamsEditor: React.FC<{
                             </select>
                         </Field>
                     )}
-                    <NumberField label="Horas-aula" value={item.hours} onChange={hours => edit(idx, { hours: hours ?? 0 })} />
+                    <NumberField label="Horas-aula" kind="hours" value={item.hours} onChange={hours => edit(idx, { hours: hours ?? 0 })} />
                     <TextField label="Turno ou atividade (evita contar horas em dobro)" value={item.activitySlotKey} onChange={activitySlotKey => edit(idx, { activitySlotKey })} />
                     <button type="button" className={removeBtn} onClick={() => updateList(items.filter((_, i) => i !== idx))}>Remover</button>
                 </div>

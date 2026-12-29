@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 28/12/2026 11:14
+Atualizado em: 29/12/2026 16:45
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -112,6 +112,8 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 
 1. Descontos devem ter estilo visual proprio (sem prefixo textual `(-)`).
 2. Campos numericos nao aceitam valor negativo.
+3. Valor em reais usa `MoneyField`, quantidade de horas usa `HoursField` e percentual ou quantidade com casas decimais usa `DecimalField` (`src/components/Calculator/NumericTextField.tsx`). `type="number"` fica só para números inteiros, porque lê a vírgula e o ponto conforme o idioma do navegador.
+4. Texto não reconhecido fica no campo, com mensagem, e fora do cálculo. Botão que fecha painel, troca de etapa, salva ou exporta passa por `focusInvalidEntry` ou `unlessInvalidEntry` (`invalidEntry.ts`).
 
 ### 4.3 Pensão alimentícia (servidores)
 

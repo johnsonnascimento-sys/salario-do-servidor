@@ -57,7 +57,7 @@ test('duas substituições mantêm identificadores únicos para todas as funçõ
     assert.equal(ids.length, 6);
     assert.equal(new Set(ids).size, 6);
     for (const label of tree.root.findAllByType('label').filter(label => label.props.htmlFor)) {
-        assert.ok(['input', 'select'].includes(String(tree.root.findByProps({ id: label.props.htmlFor }).type)));
+        assert.ok(['input', 'select'].includes(String(tree.root.findAllByProps({ id: label.props.htmlFor }).at(-1)!.type)));
     }
     act(() => tree.unmount());
 });

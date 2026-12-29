@@ -67,7 +67,7 @@ export const MilitarySubstitutionEditor: React.FC<RankEditorProps> = ({ inputs, 
                                 {functions.map(option => <option key={option.code} value={option.code}>{option.label}</option>)}
                             </select>
                         </Field>
-                        <NumberField label="Já incorporado por mês (R$)" step="0.01" value={item.incorporatedAmount} onChange={incorporatedAmount => patch(index, { incorporatedAmount })} />
+                        <NumberField label="Já incorporado por mês (R$)" kind="money" value={item.incorporatedAmount} onChange={incorporatedAmount => patch(index, { incorporatedAmount })} />
                         <ChoiceField label="Contribui para a previdência sobre a diferença?" value={item.pensionIncluded}
                             onChange={pensionIncluded => patch(index, { pensionIncluded })} options={['Não informado (sem desconto)', 'Sim', 'Não']} />
                     </div>
@@ -105,7 +105,7 @@ export const MilitaryRelocationEditor: React.FC<RankEditorProps> = ({ inputs, ru
                                     {rule?.resort.cargos.includes(rank.cargo) && <option value={MILITARY_RESORT_REASON}>{rule.resort.label}</option>}
                                 </select>
                             </Field>
-                            {!resort && <NumberField label="Distância entre os municípios (km)" step="0.1" value={item.distanceKm} onChange={distanceKm => patch(index, { distanceKm })} />}
+                            {!resort && <NumberField label="Distância entre os municípios (km)" kind="decimal" value={item.distanceKm} onChange={distanceKm => patch(index, { distanceKm })} />}
                             {minDays !== undefined && <NumberField label={`Duração em dias (mínimo de ${minDays})`} value={item.days} onChange={days => patch(index, { days })} />}
                         </div>
                         {!resort && <CheckField label="Foi por conveniência própria" checked={item.ownConvenience} onChange={ownConvenience => patch(index, { ownConvenience })} />}
@@ -130,7 +130,7 @@ export const MilitaryLeaveCashEditor: React.FC<EditorProps & { rules: MilitaryPa
     return (
         <div className="space-y-3">
             <div className="grid gap-2 sm:grid-cols-2">
-                <NumberField label="Valor do holerite (R$), se tiver" step="0.01" value={item.informedAmount} onChange={informedAmount => patch({ informedAmount })} />
+                <NumberField label="Valor do holerite (R$), se tiver" kind="money" value={item.informedAmount} onChange={informedAmount => patch({ informedAmount })} />
                 <ChoiceField label="Esta é a folha do mês do seu aniversário?" value={item.birthdayMonth}
                     onChange={birthdayMonth => patch({ birthdayMonth })} options={['Não informado', 'Sim', 'Não']} />
             </div>

@@ -118,12 +118,12 @@ test('auxílio-transporte permite alternar de gasto mensal para o cálculo pelos
     act(() => fields()[0].props.onChange({ target: { checked: true } }));
     act(() => fields()[1].props.onChange({ target: { value: '30.25' } }));
     act(() => fields()[2].props.onChange({ target: { value: '10' } }));
-    assert.deepEqual(fields().slice(1).map(field => field.props.value), [30.25, 10]);
+    assert.deepEqual(fields().slice(1).map(field => field.props.value), ['30.25', 10]);
     act(() => fields()[0].props.onChange({ target: { checked: false } }));
-    assert.equal(fields()[1].props.value, 500);
+    assert.equal(fields()[1].props.value, '500,00');
     act(() => tree.update(React.createElement(Harness, { courtConfig: config })));
     assert.equal(fields().length, 1);
-    assert.equal(fields()[0].props.value, 500);
+    assert.equal(fields()[0].props.value, '500,00');
     act(() => tree.unmount());
 });
 

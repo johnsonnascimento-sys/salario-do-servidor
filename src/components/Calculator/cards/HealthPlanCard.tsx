@@ -18,6 +18,7 @@ import { EMPTY_COPARTICIPATION_ENTRY, hydrateHealthPlanInput } from '../../../ut
 import { formatCurrency } from '../../../utils/calculations';
 import { HealthPlanDependentsSection } from './HealthPlanDependentsSection';
 import { HealthPlanNetBaseCustomizer } from './HealthPlanNetBaseCustomizer';
+import { MoneyField } from '../NumericTextField';
 
 interface Props {
   state: CalculatorState;
@@ -237,14 +238,11 @@ export const HealthPlanCard: React.FC<Props> = ({
               </label>
               <label className={styles.label}>
                 {usesStatement ? 'Desconto de coparticipação apurado em folha (R$)' : 'Saldo de coparticipação já apurado (R$)'}
-                <input type="number" min={0} step="0.01" className={styles.input}
-                  value={usesStatement ? input.descontoCoparticipacaoExtrato ?? '' : input.coparticipacaoMensal || ''}
-                  onChange={(event) => {
-                    const value = event.target.valueAsNumber;
-                    patchInput(usesStatement
-                      ? { descontoCoparticipacaoExtrato: Number.isFinite(value) ? value : undefined }
-                      : { coparticipacaoMensal: value || 0 });
-                  }} />
+                <MoneyField className={styles.input}
+                  value={usesStatement ? input.descontoCoparticipacaoExtrato : input.coparticipacaoMensal || undefined}
+                  onValue={value => patchInput(usesStatement
+                    ? { descontoCoparticipacaoExtrato: value } : { coparticipacaoMensal: value ?? 0 })}
+                  aria-label={usesStatement ? 'Desconto de coparticipação apurado em folha (R$)' : 'Saldo de coparticipação já apurado (R$)'} />
               </label>
             </div>
             {!usesStatement && (
@@ -304,8 +302,8 @@ export const HealthPlanCard: React.FC<Props> = ({
                           ['valorForaDoLimite', 'Coparticipação excluída do limite bimestral (R$)'],
                         ] as const).map(([key, label]) => (
                           <label key={key} className={styles.label}>{label}
-                            <input type="number" min={0} step="0.01" className={styles.input} value={entry[key] || ''}
-                              onChange={(event) => updateCopartEntry(index, { [key]: event.target.valueAsNumber || 0 })} />
+                            <MoneyField className={styles.input} value={entry[key] || undefined}
+                              onValue={value => updateCopartEntry(index, { [key]: value ?? 0 })} aria-label={label} />
                           </label>
                         ))}
                         <button type="button" className="text-left text-body-xs underline"

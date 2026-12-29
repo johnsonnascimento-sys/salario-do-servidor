@@ -5,10 +5,10 @@ import type { IAgencyCalculationParams } from '../../services/agency/engine/type
 import type { PensionSelectionContexts } from '../../services/agency/engine/modules/pensionSelectionContext';
 import { deriveLinkedPensionBases, getPensionRubricDistribution } from '../../services/agency/engine/modules/pensionPending';
 import { PensionRetroEntry } from '../../types/pension';
-import { toPositiveNumber, toDecimalRateFromPercentInput } from './dynamicPayrollForm.helpers';
 import { formatCurrency } from '../../utils/calculations';
 import type { PensionMemory } from '../../types/pension';
 import { SharedPensionSummary } from './SharedPensionSummary';
+import { DecimalField, MoneyField } from './NumericTextField';
 
 interface Props {
     state: CalculatorState;
@@ -40,12 +40,12 @@ export const PensionRetroForm: React.FC<Props> = ({ state, pensionMemory, update
         update('pensionRetroEntries', entries.map(entry => entry.id === id ? { ...entry, ...changes } : entry));
     };
     const currency = (entry: PensionRetroEntry, key: keyof PensionRetroEntry, label: string) => <label className={styles.label} key={key}>{label} (R$)
-        <input type="number" min={0} step="0.01" className={styles.input} value={entry[key] === undefined ? '' : String(entry[key])}
-            onChange={e => replace(entry.id, { [key]: e.target.value === '' ? undefined : toPositiveNumber(e.target.value) })} />
+        <MoneyField className={styles.input} value={entry[key] as number | undefined}
+            onValue={value => replace(entry.id, { [key]: value })} aria-label={`${label} (R$)`} />
     </label>;
     const rate = (entry: PensionRetroEntry, key: 'aliquotaNormal' | 'aliquotaFacultativa', label: string) => <label className={styles.label} key={key}>{label} (%)
-        <input type="number" min={0} step="any" className={styles.input} value={entry[key] === undefined ? '' : Number((entry[key]! * 100).toFixed(6))}
-            onChange={e => replace(entry.id, { [key]: e.target.value === '' ? undefined : toDecimalRateFromPercentInput(e.target.value) })} />
+        <DecimalField className={styles.input} value={entry[key] === undefined ? undefined : Number((entry[key]! * 100).toFixed(6))}
+            onValue={value => replace(entry.id, { [key]: value === undefined ? undefined : value / 100 })} aria-label={`${label} (%)`} />
     </label>;
     const addEntry = () => update('pensionRetroEntries', [...entries, {
         id: newRetroId(), competencia: '', modo: 'completo', tipo: 'mensal', vinculos: [],
@@ -120,8 +120,8 @@ export const PensionRetroForm: React.FC<Props> = ({ state, pensionMemory, update
                                 </select>
                             </label>
                             <label className={styles.label}>Valor na competência (R$)
-                                <input aria-label={`Valor do vínculo ${linkIndex + 1} da competência ${index + 1}`} type="number" min={0} step="0.01" className={styles.input} value={link.valor || ''}
-                                    onChange={e => updateLink(linkIndex, { valor: toPositiveNumber(e.target.value) })} />
+                                <MoneyField aria-label={`Valor do vínculo ${linkIndex + 1} da competência ${index + 1}`} className={styles.input} value={link.valor || undefined}
+                                    onValue={valor => updateLink(linkIndex, { valor: valor ?? 0 })} />
                             </label>
                             <button type="button" className="self-end text-error-600 underline" onClick={() => replace(entry.id, { vinculos: (entry.vinculos ?? []).filter((_, i) => i !== linkIndex) })}>Remover vínculo {linkIndex + 1}</button>
                         </div>)}

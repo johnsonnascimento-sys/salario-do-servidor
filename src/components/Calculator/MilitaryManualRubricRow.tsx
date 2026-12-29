@@ -1,12 +1,12 @@
 import React from 'react';
 import { FileSpreadsheet } from 'lucide-react';
 import type { MilitaryManualRubric, MilitaryPayrollRules } from '../../types/militaryPayroll';
-import { toPositiveNumber } from './dynamicPayrollForm.helpers';
 import { calculatorTargetClass } from './hooks/useCalculatorTargetFocus';
 import { PresetGrossSummary } from './PresetGrossSummary';
 import { RubricCardHeading } from './RubricCardHeading';
 import { RubricEditorDialog } from './RubricEditorDialog';
 import { styles } from './styles';
+import { MoneyField } from './NumericTextField';
 
 interface MilitaryManualRubricRowProps {
     entry: MilitaryManualRubric;
@@ -92,15 +92,11 @@ export const MilitaryManualRubricRow: React.FC<MilitaryManualRubricRowProps> = (
 
                     <label className="block">
                         <span className={styles.label}>Valor (R$)</span>
-                        <input
-                            type="number"
-                            min={0}
-                            step="0.01"
-                            inputMode="decimal"
+                        <MoneyField
                             className={styles.input}
-                            placeholder="0,00"
-                            value={entry.valor || ''}
-                            onChange={ev => onUpdate({ valor: toPositiveNumber(ev.target.value) })}
+                            value={entry.valor || undefined}
+                            onValue={valor => onUpdate({ valor: valor ?? 0 })}
+                            aria-label="Valor (R$)"
                         />
                     </label>
 

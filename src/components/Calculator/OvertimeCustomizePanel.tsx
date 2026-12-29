@@ -1,6 +1,8 @@
 import React from 'react';
 import { Clock, ChevronDown } from 'lucide-react';
 import type { OvertimeEntry, ResolvedOrgCapabilities } from '../../types';
+import { DecimalField, HoursField } from './NumericTextField';
+import { unlessInvalidEntry } from './invalidEntry';
 
 interface OvertimeCustomizePanelProps {
   fieldId: string;
@@ -76,15 +78,12 @@ export const OvertimeCustomizePanel: React.FC<OvertimeCustomizePanelProps> = ({
 
             <div>
               <label htmlFor={`${fieldId}-field-2`} className={styles.label}>Divisor mensal</label>
-              <input
+              <DecimalField
                 id={`${fieldId}-field-2`}
-                type="number"
-                min="1"
-                step="any"
                 className={styles.input}
-                value={draft.divisor !== undefined ? draft.divisor : (draft.jornadaPersonalizada ? '' : defaultDivisor)}
+                value={draft.divisor ?? (draft.jornadaPersonalizada ? undefined : defaultDivisor)}
                 placeholder={String(defaultDivisor)}
-                onChange={(e) => handleDivisorChange(e.target.value)}
+                onValue={value => handleDivisorChange(value === undefined ? '' : String(value))}
                 title="Divisor mensal correspondente à jornada para cálculo da hora normal"
               />
             </div>
@@ -93,17 +92,15 @@ export const OvertimeCustomizePanel: React.FC<OvertimeCustomizePanelProps> = ({
           {selectedOption === 'custom' && (
             <div className="pt-2 border-t border-neutral-100 dark:border-neutral-700/60 flex items-center gap-3 flex-wrap">
               <label htmlFor={`${fieldId}-field-3`} className={`${styles.label} mb-0 shrink-0`}>Jornada semanal (h):</label>
-              <input
-                id={`${fieldId}-field-3`}
-                type="number"
-                min="1"
-                max="80"
-                step="0.5"
-                className={`${styles.input} max-w-[120px] py-1.5 h-9`}
-                value={draft.jornadaSemanal ?? ''}
-                placeholder="Ex: 25"
-                onChange={(e) => handleCustomJornadaChange(e.target.value)}
-              />
+              <div className="min-w-0">
+                  <HoursField
+                    id={`${fieldId}-field-3`}
+                    className={`${styles.input} max-w-[120px] py-1.5 h-9`}
+                    value={draft.jornadaSemanal}
+                    placeholder="Ex: 25"
+                    onValue={value => handleCustomJornadaChange(value === undefined ? '' : String(value))}
+                  />
+              </div>
               <span className="text-body-xs text-neutral-500 dark:text-neutral-400">
                 Fórmula: ({draft.jornadaSemanal ?? 0} ÷ 6) × 30 = <strong>{currentDivisor}</strong>
               </span>
@@ -148,7 +145,7 @@ export const OvertimeCustomizePanel: React.FC<OvertimeCustomizePanelProps> = ({
       <button
         type="button"
         className="min-h-11 rounded-lg bg-neutral-800 px-4 py-2 font-semibold text-white dark:bg-neutral-200 dark:text-neutral-900"
-        onClick={onApply}
+        onClick={unlessInvalidEntry(onApply)}
       >
         Aplicar ajustes
       </button>

@@ -29,6 +29,7 @@ test('card começa com IR mensal e usa as três opções da tributação sem alt
     assert.equal(options[0].props.checked, true);
     act(() => tree.root.findByType('select').props.onChange({ target: { value: 'xray' } }));
     assert.equal(input('number').length, 0);
+    assert(!tree.root.findAllByType('input').some(node => node.props['data-numeric-value'] !== undefined));
     act(() => options[1].props.onChange());
     assert.deepEqual(state().occupationalPay, { id: 'occupational-legacy', modality: 'xray', basicSalary: 5000, tax: 'rra', competenciasEA: [], noFunprespOption: undefined });
     const add = tree.root.findAllByType('button').find(node => node.findAllByType('span').some(span => span.children.includes('Adicionar competência')));

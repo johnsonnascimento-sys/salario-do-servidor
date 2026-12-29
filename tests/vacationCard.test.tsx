@@ -63,9 +63,9 @@ test('valor manual usa o resultado calculado, e desconto automático acompanha a
     await flush();
     act(() => checkbox(tree, 'Informar valor manual').props.onChange({ target: { checked: true } }));
     await flush();
-    const manual = () => tree.root.findByProps({ 'aria-label': 'Valor manual do adicional de férias' });
+    const manual = () => tree.root.find(node => node.type === 'input' && node.props['aria-label'] === 'Valor manual do adicional de férias');
     assert.equal(manual().props.value, '3.333,33');
-    act(() => manual().props.onChange({ target: { value: '150000' } }));
+    act(() => manual().props.onChange({ target: { value: '1.500,00' } }));
     await flush();
     act(() => checkbox(tree, 'Recebido 1/3').props.onChange({ target: { checked: true } }));
     await flush();
@@ -80,7 +80,7 @@ test('abrir/aplicar snapshot manual sem editar preserva o valor e as entradas', 
     const { tree, patches } = setup({ manualFerias: true, ferias1_3: 0.5, feriasDescManual: true, feriasDesc: 40, feriasAntecipadas: true });
     act(() => button(tree, 'Personalizar cálculo').props.onClick());
     await flush();
-    assert.equal(tree.root.findByProps({ 'aria-label': 'Valor manual do adicional de férias' }).props.value, '0,50');
+    assert.equal(tree.root.find(node => node.type === 'input' && node.props['aria-label'] === 'Valor manual do adicional de férias').props.value, '0,50');
     act(() => button(tree, 'Aplicar ajustes').props.onClick());
     assert.deepEqual(patches, []);
     act(() => tree.unmount());
@@ -134,7 +134,7 @@ test('perfil comissionado oculta campo técnico no card fechado e permite config
     act(() => button(tree, 'Personalizar cálculo').props.onClick());
     await flush();
     act(() => checkbox(tree, 'A folha inclui outra parcela tributável de férias além do 1/3').props.onChange({ target: { checked: true } }));
-    const taxableInput = tree.root.findByProps({ type: 'number', inputMode: 'decimal' });
+    const taxableInput = tree.root.find(node => node.type === 'input' && String(node.props.id).endsWith('-taxable-vacation'));
     act(() => taxableInput.props.onChange({ target: { value: '2500.5' } }));
     act(() => button(tree, 'Aplicar ajustes').props.onClick());
     const commissionPatch = patches.find(([key]) => key === 'commissionProfile');
@@ -151,9 +151,9 @@ test('desconto manual de férias antecipadas funciona diretamente na frente do c
     act(() => tree.unmount());
 
     const manual = setup({ feriasAntecipadas: true, feriasDescManual: true, feriasDesc: 1500 });
-    const input = manual.tree.root.findByProps({ 'aria-label': 'Valor manual do desconto de férias antecipadas' });
+    const input = manual.tree.root.find(node => node.type === 'input' && node.props['aria-label'] === 'Valor manual do desconto de férias antecipadas');
     assert.equal(input.props.value, '1.500,00');
-    act(() => input.props.onChange({ target: { value: '200000' } }));
+    act(() => input.props.onChange({ target: { value: '2.000,00' } }));
     assert.ok(manual.patches.some(([key, value]) => key === 'feriasDesc' && value === 2000));
     act(() => manual.tree.unmount());
 });

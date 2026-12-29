@@ -6,8 +6,9 @@ import { resolveMonth } from '../../services/config/monthlyRule';
 import type { StateCivilHazardDegree } from '../../types/stateCivilPayroll';
 import { formatCurrency } from '../../utils/calculations';
 import { formatPercentValue } from '../../utils/stateCivilPayslip';
-import { parseStateCivilNumber, StateCivilCard, StateCivilParcelResult, stateCivilTextClass, type StateCivilSectionProps } from './StateCivilCard';
+import { StateCivilCard, StateCivilParcelResult, stateCivilTextClass, type StateCivilSectionProps } from './StateCivilCard';
 import { styles } from './styles';
+import { MoneyField } from './NumericTextField';
 
 const DEGREES: [StateCivilHazardDegree, string][] = [['minimo', 'Mínimo'], ['medio', 'Médio'], ['maximo', 'Máximo']];
 
@@ -48,8 +49,9 @@ export const StateCivilGratificationsSection: React.FC<StateCivilSectionProps> =
                 {chosen.includes(REPRESENTATION_ID) && options.some(option => option.id === REPRESENTATION_ID) && (
                     <label className="block max-w-xs">
                         <span className={styles.label}>Valor da representação no contracheque (R$)</span>
-                        <input type="number" inputMode="decimal" min={0} step="0.01" className={styles.input} value={inputs.representationAmount ?? ''} placeholder="0,00"
-                            onChange={event => onChange({ representationAmount: parseStateCivilNumber(event.target.value) })} />
+                        <MoneyField className={styles.input} value={inputs.representationAmount ?? undefined}
+                            onValue={value => onChange({ representationAmount: value ?? null })}
+                            aria-label="Valor da representação no contracheque (R$)" />
                         <span className="mt-1 block text-body-xs text-neutral-600 dark:text-neutral-400">
                             O valor muda conforme a função. Em branco, a conta usa o percentual acima.
                         </span>

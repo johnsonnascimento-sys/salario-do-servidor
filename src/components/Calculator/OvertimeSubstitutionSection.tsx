@@ -3,6 +3,7 @@ import { AlertTriangle } from 'lucide-react';
 import { OvertimeEntry } from '../../types';
 import type { OvertimeFunctionDetail } from '../../types/irEa';
 import { getSpecificGratificationShortLabel, isActiveSpecificGratification } from '../../utils/gratificationSelection';
+import { HoursField } from './NumericTextField';
 
 interface OvertimeSubstitutionSectionProps {
   fieldId: string;
@@ -140,7 +141,7 @@ export const OvertimeSubstitutionSection: React.FC<OvertimeSubstitutionSectionPr
             const detail = functionDetails.find((item) => item.funcao === func);
             return (
               <div key={func} className="p-3 space-y-3">
-                <div className="grid grid-cols-2 gap-3 items-end sm:grid-cols-[minmax(0,0.7fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
+                <div className="grid grid-cols-2 gap-3 items-start sm:grid-cols-[minmax(0,0.7fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
                   <div className="min-w-0 text-body-xs text-neutral-600 dark:text-neutral-400">
                     <span className="block">Função</span>
                     <span className="block py-3 font-semibold text-neutral-700 dark:text-neutral-300 break-words">{func.toUpperCase()}</span>
@@ -148,27 +149,17 @@ export const OvertimeSubstitutionSection: React.FC<OvertimeSubstitutionSectionPr
                   {(['qtd50', 'qtd100'] as const).map((kind, index) => (
                     <div key={kind} className="order-3 min-w-0 sm:order-none">
                       <label htmlFor={`${fieldId}-${func}-${kind}`} className={styles.label}>Horas ({index === 0 ? '50%' : '100%'})</label>
-                      <input
+                      <HoursField
                         id={`${fieldId}-${func}-${kind}`}
                         ref={index === 0 ? (node) => { firstHoursRefs.current[func] = node; } : undefined}
-                        type="number"
-                        min="0"
-                        step="any"
-                        value={hours[kind] || ''}
+                        value={hours[kind] || undefined}
                         disabled={!inCatalog || (calculationReady && !eligible)}
                         readOnly={!calculationReady}
                         aria-label={`${func.toUpperCase()} — Horas (${index === 0 ? '50%' : '100%'})`}
-                        onChange={(e) => {
-                          const value = Number(e.target.value);
-                          updateEntry(entry.id, {
-                            horasPorFuncao: {
-                              ...entry.horasPorFuncao,
-                              [func]: { ...hours, [kind]: Number.isFinite(value) ? Math.max(0, value) : 0 },
-                            },
-                          });
-                        }}
+                        onValue={value => updateEntry(entry.id, {
+                            horasPorFuncao: { ...entry.horasPorFuncao, [func]: { ...hours, [kind]: value ?? 0 } },
+                          })}
                         className={`${styles.input} min-h-11 disabled:opacity-40 disabled:cursor-not-allowed`}
-                        placeholder="0"
                       />
                     </div>
                   ))}
@@ -184,7 +175,7 @@ export const OvertimeSubstitutionSection: React.FC<OvertimeSubstitutionSectionPr
                     type="button"
                     aria-label={`Remover ${func.toUpperCase()}`}
                     onClick={() => removeFunction(func)}
-                    className="order-2 min-h-11 justify-self-end rounded-lg px-3 text-body-xs font-semibold text-error-700 hover:bg-error-50 dark:text-error-300 dark:hover:bg-error-950/30 sm:order-none sm:justify-self-start"
+                    className="order-2 min-h-11 justify-self-end rounded-lg sm:mt-7 px-3 text-body-xs font-semibold text-error-700 hover:bg-error-50 dark:text-error-300 dark:hover:bg-error-950/30 sm:order-none sm:justify-self-start"
                   >
                     Remover
                   </button>
@@ -196,26 +187,16 @@ export const OvertimeSubstitutionSection: React.FC<OvertimeSubstitutionSectionPr
                         <label htmlFor={`${fieldId}-${func}-${kind}`} className={styles.label}>
                           {index === 0 ? 'HE 50% Noturna' : 'HE 100% Noturna'}
                         </label>
-                        <input
+                        <HoursField
                           id={`${fieldId}-${func}-${kind}`}
-                          type="number"
-                          min="0"
-                          step="any"
-                          value={hours[kind] || ''}
+                          value={hours[kind] || undefined}
                           disabled={!inCatalog || (calculationReady && !eligible)}
                           readOnly={!calculationReady}
                           aria-label={`${func.toUpperCase()} — ${index === 0 ? 'HE 50% Noturna' : 'HE 100% Noturna'}`}
-                          onChange={(e) => {
-                            const value = Number(e.target.value);
-                            updateEntry(entry.id, {
-                              horasPorFuncao: {
-                                ...entry.horasPorFuncao,
-                                [func]: { ...hours, [kind]: Number.isFinite(value) ? Math.max(0, value) : 0 },
-                              },
-                            });
-                          }}
+                          onValue={value => updateEntry(entry.id, {
+                            horasPorFuncao: { ...entry.horasPorFuncao, [func]: { ...hours, [kind]: value ?? 0 } },
+                          })}
                           className={`${styles.input} min-h-11 disabled:opacity-40 disabled:cursor-not-allowed`}
-                          placeholder="0"
                         />
                       </div>
                     ))}

@@ -1,3 +1,5 @@
+import { parseInputValue } from './fieldCalculatorExpression';
+
 export const isEligibleInput = (element: EventTarget | null): element is HTMLInputElement => {
     if (!(element instanceof HTMLInputElement)) {
         return false;
@@ -13,6 +15,12 @@ export const isEligibleInput = (element: EventTarget | null): element is HTMLInp
 
     return element.dataset.calculator === 'true';
 };
+
+/** O campo de reais ou de horas informa o número já lido; o texto dele pode ser "1.234" ou "1:30". */
+export const readInputValue = (input: HTMLInputElement): number | null =>
+    input.dataset.numericValue === undefined
+        ? parseInputValue(input.value, input.type === 'number')
+        : parseInputValue(input.dataset.numericValue, true);
 
 export const formatValueForInput = (value: number, input: HTMLInputElement): string => {
     if (input.type === 'number') {

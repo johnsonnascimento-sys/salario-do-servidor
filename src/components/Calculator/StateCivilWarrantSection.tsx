@@ -43,7 +43,7 @@ export const StateCivilWarrantSection: React.FC<StateCivilSectionProps> = ({ cou
                 <>
                     <div className="grid max-w-xl grid-cols-1 gap-4 sm:grid-cols-2">
                         <TextField label="Mês de cumprimento" type="month" value={warrants.month} onChange={month => set({ month: month || undefined })} />
-                        <NumberField label="Valor recebido (R$)" step="0.01" value={warrants.informedAmount} onChange={informedAmount => set({ informedAmount })} />
+                        <NumberField label="Valor recebido (R$)" kind="money" value={warrants.informedAmount} onChange={informedAmount => set({ informedAmount })} />
                     </div>
                     {warrants.informedAmount ? <p className={stateCivilTextClass}>Vale o valor recebido. Apague-o para calcular pelas quantidades.</p>
                         : warrants.month && !notice ? <p className={stateCivilTextClass}>Sem comunicado deste mês no cadastro: informe o valor recebido.</p>

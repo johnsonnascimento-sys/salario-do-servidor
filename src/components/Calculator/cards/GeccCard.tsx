@@ -6,6 +6,7 @@ import { formatCurrency } from '../../../utils/calculations';
 import { resolveGeccRule } from '../../../services/agency/engine/modules/geccCalculations';
 import { IrEaCompetencias } from '../IrEaCompetencias';
 import { IR_OPTIONS, IR_SUMMARY, TaxAdjustmentPanel, TaxChoices } from '../TaxAdjustmentPanel';
+import { DecimalField, HoursField } from '../NumericTextField';
 
 const GECC_IR_OPTIONS = IR_OPTIONS.filter(option => option.value !== 'excluir');
 
@@ -50,6 +51,8 @@ export function GeccCard({ state, update, styles, courtConfig, competenciaRefere
             : 'Informe cada atividade, formação e horas realizadas. A hora-aula corresponde ao tempo previsto na regra aplicável à competência da folha.'}</p>
         {entries.map((entry, index) => {
             const activity = rule?.activities.find(item => item.id === entry.activityId);
+            const quantityLabel = activity?.unitLabel ? `Quantidade (${activity.unitLabel})` : certifiedHours ? 'Horas remuneráveis' : 'Horas realizadas';
+            const QuantityField = activity?.unitLabel ? DecimalField : HoursField;
             const memory = state.geccMemory?.entries.find(item => item.id === entry.id);
             return <fieldset key={entry.id} className="space-y-3 rounded-lg border border-neutral-200 p-3 dark:border-neutral-700">
                 <div className="flex items-center justify-between gap-2 border-b border-neutral-200 pb-2 dark:border-neutral-700">
@@ -71,8 +74,8 @@ export function GeccCard({ state, update, styles, courtConfig, competenciaRefere
                             {rule?.educationLevels.map(item => <option value={item.id} key={item.id}>{item.label}</option>)}
                         </select>
                     </label>
-                    <label className={styles.label}>{activity?.unitLabel ? `Quantidade (${activity.unitLabel})` : certifiedHours ? 'Horas remuneráveis' : 'Horas realizadas'}
-                        <input className={styles.input} type="number" min="0" max={activity?.maxUnitsPerContest ?? activity?.maxUnitsPerEntry} step={activity?.wholeUnits ? 1 : 'any'} value={entry.hours || ''} onChange={e => edit(entry.id, { hours: Math.max(0, Number(e.target.value) || 0) })} />
+                    <label className={styles.label}>{quantityLabel}
+                        <QuantityField className={styles.input} value={entry.hours || undefined} aria-label={quantityLabel} onValue={value => edit(entry.id, { hours: value ?? 0 })} />
                         {activity?.hoursBasisNote && <span className="block text-body-xs">{activity.hoursBasisNote}</span>}
                     </label>
                     {activity?.maxUnitsPerContest !== undefined && <label className={styles.label}>Referência do concurso ou da seleção
@@ -86,7 +89,7 @@ export function GeccCard({ state, update, styles, courtConfig, competenciaRefere
                         </select>
                     </label>}
                     {activity?.allowPlanning && <label className={styles.label}>Adicional de planejamento atribuído (%)
-                        <input className={styles.input} type="number" min="0" max={rule?.planningMaxPercent} step="any" value={entry.planningPercent || ''} onChange={e => edit(entry.id, { planningPercent: Math.max(0, Number(e.target.value) || 0) })} />
+                        <DecimalField className={styles.input} value={entry.planningPercent || undefined} onValue={value => edit(entry.id, { planningPercent: value ?? 0 })} aria-label="Adicional de planejamento atribuído (%)" />
                         <span className="block text-body-xs">Até {rule?.planningMaxPercent}% das horas do evento, conforme atribuído.</span>
                     </label>}
                 </div>

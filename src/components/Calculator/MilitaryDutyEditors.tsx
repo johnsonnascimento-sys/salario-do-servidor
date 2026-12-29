@@ -160,16 +160,16 @@ export const MilitaryDelegatedEditor: React.FC<DelegatedEditorProps> = ({ config
                             <TextField label="Fonte pagadora" value={item.sourcePayer} onChange={sourcePayer => update(idx, { sourcePayer })} />
                             {item.mode === 'informed' ? (
                                 <>
-                                    <NumberField label="Total no mês (R$)" step="0.01" value={item.informedAmount || undefined} onChange={informedAmount => update(idx, { informedAmount })} />
-                                    <NumberField label="Horas no mês" value={item.monthlyHours} onChange={monthlyHours => update(idx, { monthlyHours })} />
+                                    <NumberField label="Total no mês (R$)" kind="money" value={item.informedAmount || undefined} onChange={informedAmount => update(idx, { informedAmount })} />
+                                    <NumberField label="Horas no mês" kind="hours" value={item.monthlyHours} onChange={monthlyHours => update(idx, { monthlyHours })} />
                                 </>
                             ) : (
                                 hourTypes.map(([key, label]) => (
-                                    <NumberField key={key} label={label} max={config?.extended_max_monthly_hours} value={hours[key]} onChange={value => update(idx, { capitalHours: { ...hours, [key]: value ?? 0 } })} />
+                                    <NumberField key={key} label={label} kind="hours" value={hours[key]} onChange={value => update(idx, { capitalHours: { ...hours, [key]: value ?? 0 } })} />
                                 ))
                             )}
-                            <NumberField label="Maior jornada em um dia (h)" value={item.dailyHours} onChange={dailyHours => update(idx, { dailyHours })} />
-                            <NumberField label="IR retido pelo município (R$)" step="0.01" value={item.withheldIncomeTax} onChange={withheldIncomeTax => update(idx, { withheldIncomeTax })} />
+                            <NumberField label="Maior jornada em um dia (h)" kind="hours" value={item.dailyHours} onChange={dailyHours => update(idx, { dailyHours })} />
+                            <NumberField label="IR retido pelo município (R$)" kind="money" value={item.withheldIncomeTax} onChange={withheldIncomeTax => update(idx, { withheldIncomeTax })} />
                         </div>
                         <CheckField
                             label={`Regra local comprovada autorizando ${config ? `até ${config.extended_max_daily_hours} h/dia e ${config.extended_max_monthly_hours} h/mês` : 'jornada maior'}`}

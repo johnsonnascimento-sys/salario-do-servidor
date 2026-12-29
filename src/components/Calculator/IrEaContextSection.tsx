@@ -1,5 +1,6 @@
 import React from 'react';
 import type { IrEaContext } from '../../types/irEa';
+import { DecimalField, MoneyField } from './NumericTextField';
 
 interface Props {
     value?: IrEaContext;
@@ -53,14 +54,12 @@ export const IrEaContextSection: React.FC<Props> = ({ value: providedValue, onCh
                     <input type="month" readOnly className={styles.input} value={mesFolha ?? ''} />
                 </label>
                 <label className={styles.label}>Número de meses (NM) do demonstrativo, se houver
-                    <input
-                        type="number"
-                        min="0.1"
-                        step="0.1"
+                    <DecimalField
                         className={styles.input}
-                        value={value.mesesRraInformados ?? ''}
+                        value={value.mesesRraInformados}
                         placeholder="Deixe em branco p/ contagem automática"
-                        onChange={event => patch({ mesesRraInformados: event.target.value === '' ? undefined : Math.max(0, Math.round(Number(event.target.value) * 10) / 10) })}
+                        onValue={value => patch({ mesesRraInformados: value === undefined ? undefined : Math.round(value * 10) / 10 })}
+                        aria-label="Número de meses (NM) do demonstrativo, se houver"
                     />
                 </label>
             </div>
@@ -123,7 +122,7 @@ export const IrEaContextSection: React.FC<Props> = ({ value: providedValue, onCh
                     const update = (change: Partial<typeof item>) => patch({ ajustesBaseDocumentados: adjustments.map((current, i) => i === index ? { ...current, ...change } : current) });
                     return <fieldset key={index} className="space-y-2 border rounded-xl p-3">
                         <legend className={styles.label}>Dedução documentada {index + 1}</legend>
-                        <label className={styles.label}>Valor (R$)<input type="number" min="0.01" step="0.01" required className={styles.input} value={item.valor || ''} onChange={event => update({ valor: Math.max(0, Number(event.target.value) || 0) })} /></label>
+                        <label className={styles.label}>Valor (R$)<MoneyField required className={styles.input} value={item.valor || undefined} onValue={valor => update({ valor: valor ?? 0 })} aria-label="Valor (R$)" /></label>
                         <label className={styles.label}>Descrição<input required className={styles.input} value={item.descricao} onChange={event => update({ descricao: event.target.value })} /></label>
                         <label className={styles.label}>Fundamento e referência documental<input required className={styles.input} value={item.fundamento} onChange={event => update({ fundamento: event.target.value })} /></label>
                         <button type="button" className="text-body-xs underline" onClick={() => patch({ ajustesBaseDocumentados: adjustments.filter((_, i) => i !== index) })}>Remover dedução {index + 1}</button>

@@ -2,6 +2,7 @@ import React from 'react';
 import type { CalculatorState, CourtConfig } from '../../types';
 import { resolveOrgCapabilities } from '../../services/config/orgCapabilities';
 import { isCommissionCargoCode } from '../../services/agency/engine/modules/commissionCalculations';
+import { MoneyField } from './NumericTextField';
 
 interface CommissionProfileFieldsProps {
     state: CalculatorState;
@@ -17,11 +18,10 @@ export const CommissionProfileFields: React.FC<CommissionProfileFieldsProps> = (
     if (!profile) return null;
 
     const setProfile = (changes: Record<string, unknown>) => update('commissionProfile', { ...profile, ...changes });
-    const numberValue = (value: string) => value === '' ? undefined : Number(value);
     const inputNumber = (id: string, label: string, value: number | undefined, onChange: (value: number | undefined) => void) => <div>
         <label htmlFor={`${fieldId}-${id}`} className={styles.label}>{label}</label>
-        <input id={`${fieldId}-${id}`} className={styles.input} type="number" min="0" step="0.01" inputMode="decimal"
-            value={value ?? ''} onChange={event => onChange(numberValue(event.target.value))} />
+        <MoneyField id={`${fieldId}-${id}`} className={styles.input}
+            value={value} onValue={onChange} />
     </div>;
 
     if (section === 'basic' && profile.kind === 'exclusive_cj') return null;

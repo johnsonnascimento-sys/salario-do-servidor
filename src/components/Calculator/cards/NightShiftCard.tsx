@@ -6,6 +6,8 @@ import { IR_OPTIONS, IR_SUMMARY, TaxAdjustmentPanel, TaxChoices } from '../TaxAd
 import { CourtConfig } from '../../../types';
 import type { CalculatedNightShiftEntry, NightShiftEntry } from '../../../types/nightShift';
 import { resolveOrgCapabilities } from '../../../services/config/orgCapabilities';
+import { DecimalField, HoursField } from '../NumericTextField';
+import { unlessInvalidEntry } from '../invalidEntry';
 
 interface NightShiftCardProps {
     entry: NightShiftEntry;
@@ -134,18 +136,12 @@ export const NightShiftCard: React.FC<NightShiftCardProps> = ({
                                 <label htmlFor={`${fieldId}-horas`} className={styles.label}>
                                     {entry.horasJaConvertidas ? 'Horas noturnas computadas' : 'Horas trabalhadas (22h–5h)'}
                                 </label>
-                                <input
+                                <HoursField
                                     id={`${fieldId}-horas`}
-                                    type="number"
-                                    min={0}
-                                    step="any"
                                     className={styles.input}
-                                    value={entry.horasRelogio || ''}
+                                    value={entry.horasRelogio || undefined}
                                     placeholder="Ex.: 7 ou 7,5"
-                                    onChange={e => {
-                                        const val = Number(e.target.value);
-                                        updateEntry(entry.id, { horasRelogio: Number.isFinite(val) ? Math.max(0, val) : 0 });
-                                    }}
+                                    onValue={value => updateEntry(entry.id, { horasRelogio: value ?? 0 })}
                                 />
                             </div>
                             <div className="flex flex-col justify-end">
@@ -242,14 +238,12 @@ export const NightShiftCard: React.FC<NightShiftCardProps> = ({
                                 </div>
                                 <div>
                                     <label htmlFor={`${fieldId}-divisor`} className={styles.label}>Divisor mensal</label>
-                                    <input
+                                    <DecimalField
                                         id={`${fieldId}-divisor`}
-                                        type="number"
-                                        min={1}
                                         className={styles.input}
                                         value={currentDivisor}
-                                        onChange={e => updateEntry(entry.id, {
-                                            divisor: Math.max(1, Number(e.target.value) || defaultDivisor || 1),
+                                        onValue={value => updateEntry(entry.id, {
+                                            divisor: Math.max(1, value || defaultDivisor || 1),
                                             jornadaPersonalizada: true
                                         })}
                                     />
@@ -307,10 +301,10 @@ export const NightShiftCard: React.FC<NightShiftCardProps> = ({
                         <button
                             type="button"
                             className="min-h-11 rounded-lg bg-secondary px-4 py-2 text-body font-semibold text-white hover:bg-secondary/90"
-                            onClick={() => {
+                            onClick={unlessInvalidEntry(() => {
                                 saveEntry(savedEntry.id, draft);
                                 setDraft(null);
-                            }}
+                            })}
                         >
                             Aplicar alterações
                         </button>

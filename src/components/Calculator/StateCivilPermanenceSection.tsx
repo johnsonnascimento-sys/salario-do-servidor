@@ -42,8 +42,8 @@ export const StateCivilPermanenceSection: React.FC<StateCivilSectionProps> = ({ 
                 <details className="rounded-xl border border-neutral-200 px-4 py-2 dark:border-neutral-800">
                     <summary className="min-h-11 cursor-pointer py-2.5 text-body-sm font-semibold text-neutral-800 dark:text-neutral-100">O valor não bate com o seu contracheque?</summary>
                     <div className="grid max-w-xl grid-cols-1 gap-4 pb-2 sm:grid-cols-2">
-                        <NumberField label="Percentual da SPPREV (%)" step="0.01" max={100} value={permanence.percent} onChange={percent => set({ percent })} />
-                        <NumberField label="Ou o valor do contracheque (R$)" step="0.01" value={permanence.informedAmount} onChange={informedAmount => set({ informedAmount })} />
+                        <NumberField label="Percentual da SPPREV (%)" kind="decimal" value={permanence.percent} onChange={percent => set({ percent })} />
+                        <NumberField label="Ou o valor do contracheque (R$)" kind="money" value={permanence.informedAmount} onChange={informedAmount => set({ informedAmount })} />
                     </div>
                 </details>
             )}

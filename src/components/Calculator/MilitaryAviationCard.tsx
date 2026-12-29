@@ -13,6 +13,7 @@ import { militaryCardHelp } from './militaryCardHelp';
 import { PresetGrossSummary } from './PresetGrossSummary';
 import { styles } from './styles';
 import { toPositiveNumber } from './dynamicPayrollForm.helpers';
+import { HoursField } from './NumericTextField';
 
 interface Props {
     rules: MilitaryPayrollRules;
@@ -139,24 +140,22 @@ export const MilitaryAviationCard: React.FC<Props> = ({ rules, inputs, competenc
                     </label>
                     <label className="block">
                         <span className={styles.label}>Horas no ciclo atual</span>
-                        <input
-                            type="number"
-                            min={0}
-                            step={1}
+                        <HoursField
                             className={styles.input}
                             value={current.currentCycleHours ?? 0}
-                            onChange={ev => patch({ currentCycleHours: toPositiveNumber(ev.target.value) })}
+                            onValue={value => patch({ currentCycleHours: value ?? 0 })}
+                            aria-label="Horas no ciclo atual"
+                            alertFrom={Infinity}
                         />
                     </label>
                     <label className="block">
                         <span className={styles.label}>Horas no ciclo antecedente</span>
-                        <input
-                            type="number"
-                            min={0}
-                            step={1}
+                        <HoursField
                             className={styles.input}
                             value={current.previousCycleHours ?? 0}
-                            onChange={ev => patch({ previousCycleHours: toPositiveNumber(ev.target.value) })}
+                            onValue={value => patch({ previousCycleHours: value ?? 0 })}
+                            aria-label="Horas no ciclo antecedente"
+                            alertFrom={Infinity}
                         />
                     </label>
                     {current.phase === 'cessacao' && (

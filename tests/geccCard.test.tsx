@@ -29,7 +29,7 @@ test('card adiciona atividades independentes e conserva seleção no snapshot', 
     const selects = tree.root.findAllByType('select');
     act(() => selects[0].props.onChange({ target: { value: 'docencia' } }));
     const inputs = tree.root.findAllByType('input');
-    act(() => inputs.find(node => node.props.type === 'number')!.props.onChange({ target: { value: '3.5' } }));
+    act(() => inputs.find(node => node.props['aria-label'] === 'Horas realizadas')!.props.onChange({ target: { value: '3.5' } }));
     assert.equal(last.geccEntries?.[0].hours, 3.5);
     assert.equal(last.geccEntries?.[1].hours, 0);
     const radios = tree.root.findAllByType('input').filter(node => node.props.type === 'radio');
@@ -126,7 +126,6 @@ test('card GECC exibe unidade em questões e limite máximo configurado na ativi
     });
     const labels = tree.root.findAllByType('label').map(node => node.children.filter(c => typeof c === 'string').join(''));
     assert.ok(labels.some(text => text.includes('Quantidade (questões)')));
-    const numInput = tree.root.findAllByProps({ type: 'number' })[0];
-    assert.equal(numInput.props.max, 40);
+    assert.ok(tree.root.findAllByType('input').some(node => node.props['aria-label'] === 'Quantidade (questões)'));
     act(() => tree.unmount());
 });

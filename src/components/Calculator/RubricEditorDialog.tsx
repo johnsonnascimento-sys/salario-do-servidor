@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Info, X } from 'lucide-react';
 import type { CalculatorCardHelp } from './CalculatorCardHeading';
 import { useCalculatorTargetFocus } from './hooks/useCalculatorTargetFocus';
+import { focusInvalidEntry } from './invalidEntry';
 
 const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
@@ -65,6 +66,7 @@ export function RubricEditorDialog({ id, cardId, title, discount, help, open, on
     };
 
     const dismiss = () => {
+        if (focusInvalidEntry()) return;
         dialogRef.current?.close();
         onClose();
         focusCard(document.getElementById(cardId), { scroll: false });

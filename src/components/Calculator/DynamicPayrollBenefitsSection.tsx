@@ -9,6 +9,7 @@ import { PresetGrossSummary } from './PresetGrossSummary';
 import { PresetGrossLine, PresetInstance } from './dynamicPayrollForm.helpers';
 import { calculatorTargetClass } from './hooks/useCalculatorTargetFocus';
 import { resolveBenefitReference, resolveBenefitValueMode } from '../../services/config/benefitReference';
+import { MoneyField } from './NumericTextField';
 
 const FIXED_BENEFITS: Array<PresetInstance & { title: string; helpKind: BenefitHelpKind }> = [
     { key: 'aux-transporte-fixed', presetId: 'aux_transporte', title: 'Auxílio-transporte', helpKind: 'transport' },
@@ -35,14 +36,9 @@ function BenefitAmountInput({ id, label, value, onChange, styles }: {
     return (
         <div className="w-full max-w-xs">
             <label htmlFor={id} className={styles.label}>{label}</label>
-            <input id={id} type="number" min="0" step="0.01" inputMode="decimal"
-                className={styles.input} value={value ?? ''}
-                aria-describedby={`${id}-ajuda`} onChange={event => {
-                    if (event.currentTarget.value === '') onChange(undefined);
-                    else if (Number.isFinite(event.currentTarget.valueAsNumber) && event.currentTarget.valueAsNumber >= 0) {
-                        onChange(event.currentTarget.valueAsNumber);
-                    }
-                }}
+            <MoneyField id={id}
+                className={styles.input} value={value}
+                aria-describedby={`${id}-ajuda`} onValue={onChange}
             />
             <p id={`${id}-ajuda`} className="mt-1 text-body-xs text-neutral-600 dark:text-neutral-400">
                 Informe o valor devido nesta folha.
@@ -75,18 +71,11 @@ export const DynamicPayrollBenefitsSection: React.FC<DynamicPayrollBenefitsSecti
                 <label htmlFor="commission-origin-basic-salary" className={styles.label}>
                     Vencimento básico de origem para auxílio-transporte
                 </label>
-                <input
+                <MoneyField
                     id="commission-origin-basic-salary"
                     className={styles.input}
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    inputMode="decimal"
-                    value={state.commissionProfile.originBasicSalary ?? ''}
-                    onChange={event => update('commissionProfile', {
-                        ...state.commissionProfile,
-                        originBasicSalary: event.target.value === '' ? undefined : Number(event.target.value)
-                    })}
+                    value={state.commissionProfile.originBasicSalary}
+                    onValue={value => update('commissionProfile', { ...state.commissionProfile, originBasicSalary: value })}
                 />
                 <p className="mt-1.5 text-body-xs text-neutral-600 dark:text-neutral-400">Informe o valor documentado quando houver gasto com transporte.</p>
             </div>

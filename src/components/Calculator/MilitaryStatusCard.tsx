@@ -51,7 +51,7 @@ export const MilitaryStatusCard: React.FC<CardProps> = ({ rules, inputs, compete
                     </Field>
                 )}
                 {status && informed && (
-                    <NumberField label={`${status.benefit_label}, valor bruto (R$)`} step="0.01" value={inputs.benefitAmount}
+                    <NumberField label={`${status.benefit_label}, valor bruto (R$)`} kind="money" value={inputs.benefitAmount}
                         onChange={benefitAmount => onChange({ benefitAmount })} />
                 )}
             </div>
