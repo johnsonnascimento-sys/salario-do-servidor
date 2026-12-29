@@ -6,7 +6,7 @@
 - **Horas extras** (Resolução STJ nº 41/2012, art. 13): divisor 175 e aviso de 44 horas por mês. O recesso entra com 100%, com aviso.
 - **Outras verbas:** GECC (Resolução STJ/GP nº 22/2022), insalubridade e periculosidade (Instrução Normativa STJ/GP nº 6/2026), substituição por 30 e adicional noturno com divisor 175, com avisos.
 - **Desligadas:** indenização de transporte, sem valor atual encontrado, e licença compensatória de 07/2025 a 05/2026.
-- **Banco:** `20261230300000_stj_beta.sql` abre a ficha `stj` e registra 12 normas em `/admin/normas`. Ainda não aplicada em produção.
+- **Banco:** `20261230300000_stj_beta.sql` abre a ficha `stj` e registra 12 normas em `/admin/normas`. Aplicada em produção em 29/12/2026 (versão 20261229014228).
 - **Não muda:** cálculo dos outros órgãos e holerites salvos.
 - **Normas e pendências:** [levantamento](src/docs/stj/LEVANTAMENTO.md).
 - **Testes:** `tests/stjCalculator.test.ts`.
