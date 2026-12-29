@@ -56,23 +56,21 @@ for (const { model, base, secondary, uiBase } of profiles) {
             assert.equal(result.calculationStatus, 'ready');
             const output = () => JSON.stringify(tree.toJSON());
             assert.ok(output().includes(uiBase));
-            const findPoints = () => tree.root.findAllByType('input').filter(node => node.props.type === 'number');
+            const findPoints = () => tree.root.findAllByType('input').filter(node => node.props['data-numeric-value'] !== undefined);
             if (model.type === 'performance_points') {
                 assert.equal(result.effectiveState.remunerationModel?.pointsApplied, 80);
                 const [field] = findPoints();
                 assert.equal(field.props.value, '');
                 assert.equal(field.props.placeholder, '80');
-                assert.equal(field.props.min, 0);
-                assert.equal(field.props.max, 100);
-                await act(async () => {
-                    field.props.onChange({ target: { valueAsNumber: 110 } });
-                    field.props.onBlur({ target: { valueAsNumber: 110 } });
-                    tree.update(<Probe />);
-                });
+                // As pontuações mínima e máxima da carreira são aplicadas ao sair do campo.
+                for (const step of [() => field.props.onChange({ target: { value: '110' } }), () => field.props.onBlur({})]) {
+                    await act(async () => { step(); });
+                    await act(async () => { tree.update(<Probe />); });
+                }
                 assert.equal(input.performancePoints, 100);
                 assert.equal(result.effectiveState.gaj, 2500);
                 await act(async () => {
-                    field.props.onChange({ target: { valueAsNumber: -1 } });
+                    field.props.onChange({ target: { value: '0' } });
                     tree.update(<Probe />);
                 });
                 assert.equal(input.performancePoints, 0);
@@ -81,12 +79,12 @@ for (const { model, base, secondary, uiBase } of profiles) {
                     buildCalculatorSnapshot(input, result.calculatedState),
                 ))), agency.slug, config).performancePoints, 0);
                 await act(async () => {
-                    field.props.onChange({ target: { valueAsNumber: NaN } });
+                    field.props.onChange({ target: { value: '' } });
                     tree.update(<Probe />);
                 });
                 assert.equal(result.effectiveState.remunerationModel?.pointsApplied, 80);
                 await act(async () => {
-                    field.props.onChange({ target: { valueAsNumber: 37.5 } });
+                    field.props.onChange({ target: { value: '37,5' } });
                     tree.update(<Probe />);
                 });
                 assert.equal(result.effectiveState.gaj, 937.5);

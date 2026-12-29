@@ -1,5 +1,6 @@
 import React from 'react';
 import { ChevronDown } from 'lucide-react';
+import { DecimalField, MoneyField } from '../NumericTextField';
 
 export const hintClass = 'text-body-xs text-neutral-500 dark:text-neutral-400';
 export const linkClass = 'inline-flex min-h-11 items-center text-body-xs font-semibold text-secondary-800 hover:underline focus-visible:outline focus-visible:outline-2 dark:text-secondary-300';
@@ -47,10 +48,15 @@ export function SegmentedChoice<T extends string>({ legend, value, options, onCh
 
 export const NumberField: React.FC<{ label: string; value?: number; onChange: (value: string) => void; styles: any; step?: string; max?: number; hint?: string }> = ({ label, value, onChange, styles, step = '0.5', max, hint }) => {
     const id = React.useId();
+    const shared = { id, className: styles.input, 'aria-describedby': hint ? `${id}-hint` : undefined };
+    // Passo de um centavo é valor em reais; as demais frações (meia diária, cotação) são quantidades.
+    const FractionField = step === '0.01' ? MoneyField : DecimalField;
     return <div>
         <label htmlFor={id} className={styles.label}>{label}</label>
-        <input id={id} type="number" min="0" max={max} step={step} inputMode="decimal" className={styles.input} value={value || ''} placeholder="0"
-            aria-describedby={hint ? `${id}-hint` : undefined} onChange={event => onChange(event.target.value)} data-calculator="true" />
+        {step === '1' ? <input {...shared} type="number" min="0" max={max} step={step} inputMode="numeric" value={value || ''} placeholder="0"
+            onChange={event => onChange(event.target.value)} data-calculator="true" />
+            : <FractionField {...shared} value={value || undefined} placeholder={step === '0.01' ? '0,00' : '0'}
+                onValue={next => onChange(next === undefined ? '' : String(next))} />}
         {hint && <p id={`${id}-hint`} className={`mt-1 ${hintClass}`}>{hint}</p>}
     </div>;
 };

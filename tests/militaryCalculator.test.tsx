@@ -259,7 +259,7 @@ test('pensão alimentícia em Descontos e mês do serviço em Benefícios', asyn
     // Nasce em percentual, como o card da JMU; o holerite pode ser lançado como valor fixo.
     assert.equal(latest.effectiveState.military?.alimony?.percent, 30);
     await act(async () => editor().findByProps({ type: 'radio', value: 'fixo' }).props.onChange());
-    await change(editor().findByProps({ type: 'number' }), '900');
+    await change(editor().findByProps({ inputMode: 'decimal' }), '900');
     assert.equal(latest.effectiveState.irMensal, before);
     assert.ok(latest.effectiveState.militaryMemory?.pendingWarnings?.some(text => /Pensão alimentícia: informe se ela deve ser deduzida/.test(text)));
     await change(editor().findByType('select'), 'sim');

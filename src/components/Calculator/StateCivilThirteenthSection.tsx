@@ -54,12 +54,12 @@ const AverageFields: React.FC<FieldsProps & { rubrics: StateCivilRubric[]; recei
     const fields = ({ id, label }: StateCivilRubric) => (
         <div key={id} className="grid max-w-xl grid-cols-1 gap-4 sm:grid-cols-2">
             {SUBSTITUTION_IDS.includes(id) ? (
-                <NumberField label={`${label}: total recebido em ${year} (R$)`} step="0.01" value={thirteenth.averages?.[id]?.total} onChange={total => update(id, { total })} />
+                <NumberField label={`${label}: total recebido em ${year} (R$)`} kind="money" value={thirteenth.averages?.[id]?.total} onChange={total => update(id, { total })} />
             ) : (
                 <>
                     <NumberField label={`${label}: meses recebidos em ${year}`} max={12} value={thirteenth.averages?.[id]?.months} onChange={months => update(id, { months })} />
                     {!received.includes(id) && (
-                        <NumberField label={`${label}: valor mensal (R$)`} step="0.01" value={thirteenth.averages?.[id]?.monthly} onChange={monthly => update(id, { monthly })} />
+                        <NumberField label={`${label}: valor mensal (R$)`} kind="money" value={thirteenth.averages?.[id]?.monthly} onChange={monthly => update(id, { monthly })} />
                     )}
                 </>
             )}
@@ -133,10 +133,10 @@ export const StateCivilThirteenthSection: React.FC<StateCivilSectionProps> = ({ 
                                 options={{ yes: 'Sim, o ano inteiro', no: 'Não, só parte do ano' }} onChange={fullYear => set({ fullYear })} />
                             {thirteenth.fullYear === false && <PartialYearFields thirteenth={thirteenth} year={year} set={set} />}
                             <div className="max-w-xs space-y-2">
-                                <NumberField label={`Antecipação já recebida em ${year}, valor bruto (R$)`} step="0.01" value={thirteenth.advanceReceived} onChange={advanceReceived => set({ advanceReceived })} />
+                                <NumberField label={`Antecipação já recebida em ${year}, valor bruto (R$)`} kind="money" value={thirteenth.advanceReceived} onChange={advanceReceived => set({ advanceReceived })} />
                                 <p className={hintClass}>Se não recebeu, informe 0.</p>
                                 {inputs.alimony?.mode === 'percentual' && (thirteenth.advanceReceived ?? 0) > 0 && (
-                                    <NumberField label="Pensão alimentícia já descontada na antecipação (R$)" step="0.01" value={thirteenth.alimonyPaid} onChange={alimonyPaid => set({ alimonyPaid })} />
+                                    <NumberField label="Pensão alimentícia já descontada na antecipação (R$)" kind="money" value={thirteenth.alimonyPaid} onChange={alimonyPaid => set({ alimonyPaid })} />
                                 )}
                             </div>
                             <AverageFields thirteenth={thirteenth} year={year} set={set} rubrics={averages} received={received} />

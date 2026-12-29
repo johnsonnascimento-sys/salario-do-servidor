@@ -61,10 +61,10 @@ test('cadastro e distribuição compartilham os valores sem herdar o regime atua
     set(labelControl(root, 'Remuneração integral elegível Funpresp já paga'), '4000');
     click(root, 'Vincular rubrica');
     set(root.findByProps({ 'aria-label': 'Rubrica 1 da competência 1' }), 'r1');
-    set(root.findByProps({ 'aria-label': 'Valor do vínculo 1 da competência 1' }), '600');
+    set(root.find(node => node.type === 'input' && node.props['aria-label'] === 'Valor do vínculo 1 da competência 1'), '600');
     click(root, 'Vincular rubrica');
     set(root.findByProps({ 'aria-label': 'Rubrica 2 da competência 1' }), 'r2');
-    set(root.findByProps({ 'aria-label': 'Valor do vínculo 2 da competência 1' }), '400');
+    set(root.find(node => node.type === 'input' && node.props['aria-label'] === 'Valor do vínculo 2 da competência 1'), '400');
     assert.match(root.findByProps({ 'aria-label': 'Base RPPS corrigida total' }).props.value, /4\.000,00/);
     assert.match(root.findByProps({ 'aria-label': 'Remuneração integral elegível Funpresp corrigida total' }).props.value, /4\.600,00/);
     assert.equal(probe.state.pensionRetroEntries![0].baseRppsDevida, undefined);
@@ -73,7 +73,7 @@ test('cadastro e distribuição compartilham os valores sem herdar o regime atua
     assert.equal(probe.state.pensionRetroEntries!.length, 2);
     click(root, 'Vincular rubrica', 1);
     set(root.findByProps({ 'aria-label': 'Rubrica 1 da competência 2' }), 'r1');
-    set(root.findByProps({ 'aria-label': 'Valor do vínculo 1 da competência 2' }), '400');
+    set(root.find(node => node.type === 'input' && node.props['aria-label'] === 'Valor do vínculo 1 da competência 2'), '400');
     assert.match(JSON.stringify(probe.tree.toJSON()), /1\.000,00.*1\.000,00/);
     assert.equal(probe.state.pensionRetroEntries![0].vinculos![0].valor, 600);
     click(root, 'Remover vínculo 1', 1);

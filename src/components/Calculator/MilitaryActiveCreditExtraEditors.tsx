@@ -49,8 +49,8 @@ export const MilitaryPermanenceEditor: React.FC<EditorProps> = ({ inputs, memory
                 onChange={hasTitle => patch({ hasTitle })} options={['Não informado (sem abono)', 'Sim', 'Não']} />
             {item.hasTitle && (
                 <div className="grid gap-2 sm:grid-cols-2">
-                    <NumberField label="Parte da previdência devolvida (%)" step="0.01" max={100} value={item.percent ?? 100} onChange={percent => patch({ percent: percent || undefined })} />
-                    <NumberField label="Valor do holerite (R$), se tiver" step="0.01" value={item.informedAmount} onChange={informedAmount => patch({ informedAmount })} />
+                    <NumberField label="Parte da previdência devolvida (%)" kind="decimal" value={item.percent ?? 100} onChange={percent => patch({ percent: percent || undefined })} />
+                    <NumberField label="Valor do holerite (R$), se tiver" kind="money" value={item.informedAmount} onChange={informedAmount => patch({ informedAmount })} />
                 </div>
             )}
             <Notes memory={memory} />
@@ -69,7 +69,7 @@ export const MilitaryInternationalTravelEditor: React.FC<EditorProps> = ({ input
                 <div key={item.id} className={card}>
                     <div className="grid gap-2 sm:grid-cols-2">
                         <TextField label="Destino" value={item.destination} onChange={destination => patch(index, { destination })} />
-                        <NumberField label="Valor recebido (R$)" step="0.01" value={item.amount} onChange={amount => patch(index, { amount })} />
+                        <NumberField label="Valor recebido (R$)" kind="money" value={item.amount} onChange={amount => patch(index, { amount })} />
                     </div>
                     <button type="button" className={removeBtn} onClick={() => onChange({ internationalTravels: items.filter((_, i) => i !== index) })}>Remover</button>
                 </div>

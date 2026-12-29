@@ -195,7 +195,7 @@ test('card: viagem internacional pede dias e cotação e mostra dólar e avisos'
     assert.match(shown, /Total das diáriasUS\$\s*1\.055,34/);
     assert.match(shown, /não diz se, na viagem ao exterior/);
     const id = root.findAllByType('label').find(node => textOf(node) === 'Cotação do dólar (R$)')!.props.htmlFor;
-    act(() => root.findByProps({ id }).props.onChange({ target: { value: '5.43' } }));
+    act(() => root.find(node => typeof node.type === 'string' && node.props.id === id).props.onChange({ target: { value: '5.43' } }));
     assert.deepEqual(patches.at(-1), ['diariasExterior', { ativo: true, dias: 2, cotacao: 5.43 }]);
 });
 
@@ -244,7 +244,7 @@ test('card: na JMU, o desconto no exterior só entra a pedido, com o aviso da no
     assert.match(textOf(root), /Confirme com o STM antes de marcar/);
     act(() => root.findAllByType('label').find(node => textOf(node) === 'Descontar também nos dias no exterior')!.findByType('input').props.onChange({ target: { checked: true } }));
     const id = root.findAllByType('label').find(node => textOf(node) === 'Dias úteis no exterior')!.props.htmlFor;
-    act(() => root.findByProps({ id }).props.onChange({ target: { value: '2' } }));
+    act(() => root.find(node => typeof node.type === 'string' && node.props.id === id).props.onChange({ target: { value: '2' } }));
     assert.deepEqual(patches.at(-1), ['diariasExterior', { ativo: true, dias: 3, cotacao: 5, diasDescAlimentacao: 2, diasDescTransporte: 2 }]);
 });
 

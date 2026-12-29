@@ -11,6 +11,8 @@ import { resolveOrgCapabilities } from '../../../services/config/orgCapabilities
 import { OvertimeSubstitutionSection } from '../OvertimeSubstitutionSection';
 import { OvertimeCustomizePanel } from '../OvertimeCustomizePanel';
 import { OvertimeNightSection } from '../OvertimeNightSection';
+import { HoursField, MoneyField } from '../NumericTextField';
+import { formatHoursReading } from '../../../utils/localizedNumber';
 
 interface OvertimeCardProps {
   entry: OvertimeEntry;
@@ -265,7 +267,7 @@ export const OvertimeCard: React.FC<OvertimeCardProps> = ({
                 <div className="space-y-0.5">
                   <span className="font-bold text-body-xs block text-warning-900 dark:text-warning-200">Atenção ao limite regulamentar:</span>
                   <p className="text-body-xs text-warning-800 dark:text-warning-300">
-                    O total lançado ({totalHoras}h) excede o teto mensal de <strong>{tetoHoras} horas</strong> estabelecido {capNotice}. O cálculo é realizado integralmente para acomodar passivos e acertos retroativos.
+                    O total lançado ({formatHoursReading(totalHoras)}) excede o teto mensal de <strong>{tetoHoras} horas</strong> estabelecido {capNotice}. O cálculo é realizado integralmente para acomodar passivos e acertos retroativos.
                   </p>
                 </div>
               </div>
@@ -277,18 +279,11 @@ export const OvertimeCard: React.FC<OvertimeCardProps> = ({
           {cededRule && commissionProfile?.kind === 'external' && (
             <div>
               <label htmlFor={`${fieldId}-ceded-origin`} className={styles.label}>Remuneração do órgão de origem</label>
-              <input
+              <MoneyField
                 id={`${fieldId}-ceded-origin`}
-                type="number"
-                min="0"
-                step="0.01"
-                inputMode="decimal"
                 className={styles.input}
-                value={commissionProfile.overtimeOriginRemuneration ?? ''}
-                onChange={(e) => updateCommissionProfile?.({
-                  ...commissionProfile,
-                  overtimeOriginRemuneration: e.target.value === '' ? undefined : Number(e.target.value),
-                })}
+                value={commissionProfile.overtimeOriginRemuneration}
+                onValue={value => updateCommissionProfile?.({ ...commissionProfile, overtimeOriginRemuneration: value })}
               />
               <p className="mt-1 text-body-xs text-neutral-600 dark:text-neutral-300">
                 Informe o valor do contracheque de origem, sem férias e 13º. Ele entra só na base das horas extras ({cededRule.reference}).
@@ -328,24 +323,20 @@ export const OvertimeCard: React.FC<OvertimeCardProps> = ({
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label htmlFor={`${fieldId}-field-4`} className={styles.label}>Qtd. Horas (50%)</label>
-                  <input
+                  <HoursField
                     id={`${fieldId}-field-4`}
-                    type="number"
                     className={styles.input}
-                    min={0}
-                    value={entry.qtd50 || ''}
-                    onChange={(e) => updateEntry(entry.id, { qtd50: Math.max(0, Number(e.target.value) || 0) })}
+                    value={entry.qtd50 || undefined}
+                    onValue={value => updateEntry(entry.id, { qtd50: value ?? 0 })}
                   />
                 </div>
                 <div>
                   <label htmlFor={`${fieldId}-field-5`} className={styles.label}>Qtd. Horas (100%)</label>
-                  <input
+                  <HoursField
                     id={`${fieldId}-field-5`}
-                    type="number"
                     className={styles.input}
-                    min={0}
-                    value={entry.qtd100 || ''}
-                    onChange={(e) => updateEntry(entry.id, { qtd100: Math.max(0, Number(e.target.value) || 0) })}
+                    value={entry.qtd100 || undefined}
+                    onValue={value => updateEntry(entry.id, { qtd100: value ?? 0 })}
                   />
                 </div>
               </div>

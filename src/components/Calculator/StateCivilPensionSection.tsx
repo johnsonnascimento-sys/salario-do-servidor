@@ -16,6 +16,7 @@ import {
 } from './StateCivilCard';
 import { StateCivilPermanenceSection } from './StateCivilPermanenceSection';
 import { styles } from './styles';
+import { DecimalField } from './NumericTextField';
 
 interface DiscountSummaryProps { memory?: StateCivilPayrollMemory; ids: StateCivilDiscountId[]; label: string }
 
@@ -124,9 +125,9 @@ export const StateCivilPensionSection: React.FC<Props> = ({ courtConfig, state, 
                     {inputs.limitedToRgpsCeiling && complementary && (
                         <label className="block max-w-xs">
                             <span className={styles.label}>SP-PREVCOM: sua contribuição (%)</span>
-                            <input type="number" inputMode="decimal" min={0} max={complementary.max_rate_percent} step={0.5} className={styles.input}
-                                value={inputs.complementaryPercent ?? ''} placeholder="0"
-                                onChange={event => onChange({ complementaryPercent: parseNumber(event.target.value) ?? undefined })} />
+                            <DecimalField className={styles.input}
+                                value={inputs.complementaryPercent ?? undefined} placeholder="0"
+                                onValue={value => onChange({ complementaryPercent: value })} aria-label="SP-PREVCOM: sua contribuição (%)" />
                             <span className="mt-1 block text-body-xs text-neutral-600 dark:text-neutral-400">
                                 De 0 a {formatPercentValue(complementary.max_rate_percent)}, sobre o que passa do teto do INSS. Deixe em branco se não participa.
                             </span>

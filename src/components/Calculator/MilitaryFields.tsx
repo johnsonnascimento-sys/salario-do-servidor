@@ -1,5 +1,6 @@
 import React from 'react';
 import { toPositiveNumber } from './dynamicPayrollForm.helpers';
+import { DecimalField, HoursField, MoneyField } from './NumericTextField';
 import { styles } from './styles';
 
 export const Field: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
@@ -20,25 +21,31 @@ export const TextField: React.FC<{
     </Field>
 );
 
+const KIND_FIELDS = { money: MoneyField, hours: HoursField, decimal: DecimalField };
+
+/** Sem `kind`, o campo é uma quantidade inteira. Reais, horas e casas decimais usam a leitura própria. */
 export const NumberField: React.FC<{
     label: string;
     value?: number;
-    step?: string;
+    kind?: keyof typeof KIND_FIELDS;
     max?: number;
     onChange: (value: number | undefined) => void;
-}> = ({ label, value, step = '1', max, onChange }) => (
-    <Field label={label}>
-        <input
-            type="number"
-            min={0}
-            max={max}
-            step={step}
-            className={styles.input}
-            value={value ?? ''}
-            onChange={event => onChange(event.target.value === '' ? undefined : toPositiveNumber(event.target.value))}
-        />
-    </Field>
-);
+}> = ({ label, value, kind, max, onChange }) => {
+    const KindField = kind && KIND_FIELDS[kind];
+    return (
+        <Field label={label}>
+            {KindField ? <KindField aria-label={label} className={styles.input} value={value} onValue={onChange} /> : <input
+                type="number"
+                min={0}
+                max={max}
+                step={1}
+                className={styles.input}
+                value={value ?? ''}
+                onChange={event => onChange(event.target.value === '' ? undefined : toPositiveNumber(event.target.value))}
+            />}
+        </Field>
+    );
+};
 
 export const CheckField: React.FC<{ label: string; checked?: boolean; onChange: (checked: boolean) => void }> = ({ label, checked, onChange }) => (
     <label className={styles.checkboxLabel}>

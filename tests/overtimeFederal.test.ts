@@ -955,7 +955,7 @@ test('Card de horas extras pede a remuneração de origem só ao cedido abrangid
     }));
     const field = (tree: ReturnType<typeof create>) => tree.root.findAll(node => node.type === 'input' && String(node.props.id).endsWith('-ceded-origin'));
     const [input] = field(render(cededProfile));
-    assert.equal(input.props.value, 14500);
+    assert.equal(input.props.value, '14.500,00');
     act(() => input.props.onChange({ target: { value: '15000.5' } }));
     assert.deepEqual(saved, { ...cededProfile, overtimeOriginRemuneration: 15000.5 });
     act(() => input.props.onChange({ target: { value: '' } }));

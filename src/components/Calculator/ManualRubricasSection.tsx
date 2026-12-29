@@ -16,6 +16,7 @@ import { RubricEditorDialog } from './RubricEditorDialog';
 import { calculatorTargetClass } from './hooks/useCalculatorTargetFocus';
 import { ManualRubricTaxOptions } from './ManualRubricTaxOptions';
 import { getManualRubricLines, ManualRubricNotices } from './ManualRubricSummary';
+import { MoneyField } from './NumericTextField';
 
 const VPNI_DESCRIPTIONS = ['VPNI — Lei nº 9.527/1997', 'VPNI — decisão judicial'];
 
@@ -68,7 +69,6 @@ interface ManualRubricasSectionProps {
     competenciaReferencia?: string;
     removeRubrica: (id: string) => void;
     updateRubrica: (id: string, field: keyof Rubrica, value: any) => void;
-    toPositiveNumber: (value: string) => number;
     editor?: { activeId: string | null; open: (id: string) => void; close: () => void };
 }
 
@@ -94,7 +94,6 @@ export const ManualRubricasSection: React.FC<ManualRubricasSectionProps> = ({
     competencia = '',
     removeRubrica,
     updateRubrica,
-    toPositiveNumber,
     editor
 }: ManualRubricasSectionProps) => {
     const vpniId = useId();
@@ -228,15 +227,11 @@ export const ManualRubricasSection: React.FC<ManualRubricasSectionProps> = ({
                 const valueField = (
                     <div>
                         <label htmlFor={`manual-value-${rubrica.id}`} className={styles.label}>Valor (R$)</label>
-                        <input
+                        <MoneyField
                             id={`manual-value-${rubrica.id}`}
-                            type="number"
-                            min="0"
-                            step="0.01"
                             className={styles.input}
-                            value={rubrica.valor || (fixedTitle ? 0 : '')}
-                            placeholder="0,00"
-                            onChange={e => updateRubrica(rubrica.id, 'valor', toPositiveNumber(e.target.value))}
+                            value={rubrica.valor || (fixedTitle ? 0 : undefined)}
+                            onValue={value => updateRubrica(rubrica.id, 'valor', value ?? 0)}
                         />
                     </div>
                 );
@@ -273,7 +268,7 @@ export const ManualRubricasSection: React.FC<ManualRubricasSectionProps> = ({
                                     } : undefined}>
                                         <h4 className="font-bold text-brand-ink dark:text-white">Lançamento de VPNI {index + 1}</h4>
                                     </CalculatorCardHeading>
-                                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:items-end">
+                                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:items-start">
                                         <div className="sm:col-span-2">
                                             <label htmlFor={`manual-description-${rubrica.id}`} className={styles.label}>Descrição no holerite</label>
                                             <input id={`manual-description-${rubrica.id}`} type="text" list={`${vpniId}-descricoes`}

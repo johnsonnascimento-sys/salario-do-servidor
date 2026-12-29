@@ -1,3 +1,16 @@
+## Campos de reais e de horas — 29/12/2026
+
+- **Reais:** `1.234,56`, `1234,56` e `1234.56` valem R$ 1.234,56, e `1.234` vale R$ 1.234,00, em qualquer idioma do navegador. Antes, `1.234,56` podia virar R$ 1,23.
+- **Horas:** `1:30`, `1h30`, `1,5` e `1.5` valem 1h30. `130` continua 130 horas, com pedido de conferência.
+- **Leitura visível:** o campo mostra “Entendido: 1h30” ou “Entendido: R$ 1.234,56”.
+- **Entrada inválida:** `1:75` fica no campo com pedido de correção, fora do cálculo. Fechar o painel, trocar de etapa, salvar ou exportar leva de volta ao campo.
+- **Percentuais e quantidades com casas decimais:** `12,5` não vira mais 125 em navegador em inglês.
+- **Férias e 13º, valores manuais:** o campo não preenche mais a partir dos centavos. `150000` passa a valer R$ 150.000,00.
+- **Horas em substituição de função:** o recálculo não engole mais teclas.
+- **Não muda:** fórmulas, alíquotas, normas, banco, limites de horas de cada órgão e holerites salvos.
+- **Registro:** entrega 1 do [plano de usabilidade](src/docs/PLANO_EVOLUCAO_USABILIDADE_PJU_MPU.md#entrega-1-campos-de-reais-e-de-horas).
+- **Testes:** `tests/localizedNumber.test.tsx` e `tests/navegador/camposDeReaisEHoras.spec.ts`.
+
 ## Testes dos líquidos de referência e em navegador — 29/12/2026
 
 - **Líquidos fixados:** Técnico A1 e C13 e Analista A1 e C13 na Justiça do Trabalho, dezembro de 2026, nos dois regimes previdenciários.

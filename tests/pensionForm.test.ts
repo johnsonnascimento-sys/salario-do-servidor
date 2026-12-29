@@ -316,7 +316,7 @@ test('URP orienta o mínimo e máximo sem substituir valores nem restaurar resum
         calculationReady: false };
     const tree = create(renderTaxSection(props));
     const amount = tree.root.findAllByType('input').find(input => input.props['aria-describedby'] === 'funpresp-urp-reference')!;
-    assert.equal(amount.props.value, 20);
+    assert.equal(amount.props.value, '20,00');
     assert.equal(amount.props['aria-invalid'], true);
     assert.ok(JSON.stringify(tree.toJSON()).includes('2026-06'));
     assert.match(tree.root.findByProps({ role: 'alert' }).children.join(''), /mínimo.*24,00/);
@@ -342,7 +342,7 @@ test('falta de tabela é apresentada como atualização do site, sem invalidar a
     assert.equal(tree.root.findAllByType('button').some(button => button.children.join('') === 'Usar menor base permitida'), false);
     const amount = tree.root.findAllByType('input').find(input => input.props['aria-describedby'] === 'funpresp-urp-reference')!;
     assert.equal(amount.props['aria-invalid'], false);
-    assert.equal(amount.props.value, 3000);
+    assert.equal(amount.props.value, '3.000,00');
     const extras = tree.root.findAllByType('details').find(details => details.props.onToggle)!;
     assert.equal(extras.props.open, false);
     assert.deepEqual(calls, []);

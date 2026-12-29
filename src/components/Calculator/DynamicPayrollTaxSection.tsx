@@ -12,13 +12,14 @@ import { ChevronDown } from 'lucide-react';
 import { CalculatorState, CourtConfig } from '../../types';
 import type { PensionCalculationMemory, PensionParticipation, PssBracketBreakdownItem } from '../../types/pension';
 import type { IncomeTaxCalculationMemory } from '../../types/incomeTax';
-import { toDecimalRateFromPercentInput, toPercentLabel, toPositiveNumber } from './dynamicPayrollForm.helpers';
+import { toPercentLabel, toPositiveNumber } from './dynamicPayrollForm.helpers';
 import { PresetGrossSummary } from './PresetGrossSummary';
 import { PresetGrossLine } from './dynamicPayrollForm.helpers';
 import { getPensionErrorFeedback } from '../../utils/pensionFeedback';
 import { groupPayslipRowsForDisplay } from '../../utils/payslipRows';
 import type { PayslipResultRow } from '../../types/user';
 import { calculatorTargetClass } from './hooks/useCalculatorTargetFocus';
+import { DecimalField, MoneyField } from './NumericTextField';
 
 const formatEffectiveRate = (rate: number): string =>
     `${(rate * 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
@@ -327,7 +328,7 @@ export const DynamicPayrollTaxSection: React.FC<DynamicPayrollTaxSectionProps> =
                     {!funprespNormalOptions.includes(state.funprespAliq) && <span id={`${fieldId}-rate-help`} className="block mt-1 text-body-xs text-error-600 dark:text-error-400">Selecione o percentual da sua adesão entre as alíquotas permitidas.</span>}
                 </label>}
                 {state.funprespParticipacao === 'vinculado' && <label className={styles.label}>Base de contribuição escolhida no plano (R$)
-                    <input id={`${fieldId}-funprespBaseIntegral`} type="number" className={styles.input} min={0} step="0.01" aria-describedby="funpresp-urp-reference" aria-invalid={Boolean(linkedError && !linkedFeedback?.configuration)} value={state.funprespBaseIntegral ?? ''} onChange={e => update('funprespBaseIntegral', toPositiveNumber(e.target.value))} />
+                    <MoneyField id={`${fieldId}-funprespBaseIntegral`} className={styles.input} aria-describedby="funpresp-urp-reference" aria-invalid={Boolean(linkedError && !linkedFeedback?.configuration)} value={state.funprespBaseIntegral} onValue={value => update('funprespBaseIntegral', value ?? 0)} aria-label="Base de contribuição escolhida no plano (R$)" />
                     <span className={PENSION_HELP_CLASS}>É o valor sobre o qual a alíquota será aplicada. Não informe aqui o desconto mensal do contracheque.</span>
                 </label>}
                 {state.funprespParticipacao === 'vinculado' && <label className={styles.label}>Mês e ano da inscrição ou alteração da base
@@ -378,10 +379,10 @@ export const DynamicPayrollTaxSection: React.FC<DynamicPayrollTaxSectionProps> =
                 </fieldset>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <label className={styles.label}>Facultativa regular (%)
-                        <input id={`${fieldId}-funprespFacul`} type="number" className={styles.input} min={0} max={config.facultativeRate.max === undefined ? undefined : config.facultativeRate.max * 100} step={config.facultativeRate.step === undefined ? 'any' : config.facultativeRate.step * 100} value={Number((state.funprespFacul * 100).toFixed(6))} onChange={e => update('funprespFacul', toDecimalRateFromPercentInput(e.target.value))} />
+                        <DecimalField id={`${fieldId}-funprespFacul`} className={styles.input} value={Number((state.funprespFacul * 100).toFixed(6))} onValue={value => update('funprespFacul', (value ?? 0) / 100)} aria-label="Facultativa regular (%)" />
                     </label>
                     <label className={styles.label}>Aporte esporádico (R$)
-                        <input id={`${fieldId}-funprespFaculValor`} type="number" className={styles.input} min={0} step="0.01" value={state.funprespFaculValor ?? 0} onChange={e => update('funprespFaculValor', toPositiveNumber(e.target.value))} />
+                        <MoneyField id={`${fieldId}-funprespFaculValor`} className={styles.input} value={state.funprespFaculValor ?? 0} onValue={value => update('funprespFaculValor', value ?? 0)} aria-label="Aporte esporádico (R$)" />
                     </label>
                     <label className={styles.label}>Pagamento das facultativas e do aporte
                         <select id={`${fieldId}-funprespFaculForma`} className={styles.input} value={state.funprespFaculForma ?? 'folha'} onChange={e => update('funprespFaculForma', e.target.value)}>

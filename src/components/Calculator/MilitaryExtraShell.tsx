@@ -4,6 +4,7 @@ import type { MilitaryExtraCustomization, MilitaryExtraRow } from '../../types/m
 import { formatCurrency } from '../../utils/calculations';
 import { NumberField } from './MilitaryFields';
 import { styles } from './styles';
+import { unlessInvalidEntry } from './invalidEntry';
 
 const actionClass = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-neutral-300 px-4 py-2 text-body font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary-700 dark:border-neutral-600';
 const hint = 'text-body-xs text-neutral-600 dark:text-neutral-400';
@@ -109,7 +110,7 @@ export function MilitaryExtraShell<T extends MilitaryExtraCustomization>({
                             </label>
                         ))}
                     </div>
-                    <NumberField label="Outras parcelas na base (R$)" step="0.01" value={draft.otherBase}
+                    <NumberField label="Outras parcelas na base (R$)" kind="money" value={draft.otherBase}
                         onChange={otherBase => set({ otherBase } as Partial<T>)} />
                     <div className={styles.internalTotalWrapper}>
                         <span className={styles.internalTotalLabel}>Soma das parcelas marcadas</span>
@@ -121,14 +122,14 @@ export function MilitaryExtraShell<T extends MilitaryExtraCustomization>({
             {children(draft, set)}
 
             <section className="space-y-2">
-                <NumberField label={manualLabel} step="0.01" value={draft.manualGross}
+                <NumberField label={manualLabel} kind="money" value={draft.manualGross}
                     onChange={manualGross => set({ manualGross } as Partial<T>)} />
                 <p className={hint}>Opcional. Em branco, vale o cálculo automático. Preenchido, substitui o bruto, e os descontos são apurados sobre ele.</p>
             </section>
 
             <div className="flex flex-wrap justify-end gap-2 border-t border-neutral-200 pt-4 dark:border-neutral-700">
                 <button type="button" className={actionClass} onClick={() => close(false)}>Cancelar</button>
-                <button type="button" className={`${actionClass} bg-neutral-800 text-white dark:bg-neutral-200 dark:text-neutral-900`} onClick={() => close(true)}>Aplicar ajustes</button>
+                <button type="button" className={`${actionClass} bg-neutral-800 text-white dark:bg-neutral-200 dark:text-neutral-900`} onClick={unlessInvalidEntry(() => close(true))}>Aplicar ajustes</button>
             </div>
         </section>
     );

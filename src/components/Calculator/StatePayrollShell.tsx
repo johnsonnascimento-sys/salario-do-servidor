@@ -16,6 +16,7 @@ import { useCalculatorTargetFocus } from './hooks/useCalculatorTargetFocus';
 import { LivePayslipSidebar } from './LivePayslipSidebar';
 import { MobileResultsBar } from './MobileResultsBar';
 import { RemovedCardToast } from './RemovedCardToast';
+import { focusInvalidEntry } from './invalidEntry';
 
 /** O que a página entrega às folhas estaduais, militar e civil. */
 export interface StatePayrollCalculatorProps {
@@ -92,6 +93,7 @@ export const StatePayrollShell: React.FC<Props> = (props: Props) => {
     const totals = getPayrollTotals(state, resultRows, NO_DAILIES);
 
     const changeStep = (nextStep: number) => {
+        if (focusInvalidEntry()) return;
         setSearchDestination(null);
         setStep(nextStep);
         window.requestAnimationFrame(() => {
@@ -101,6 +103,7 @@ export const StatePayrollShell: React.FC<Props> = (props: Props) => {
     };
 
     const goTo = (destination: CalculatorSearchDestination) => {
+        if (focusInvalidEntry()) return;
         setStep(destination.step);
         setSearchDestination({ ...destination });
     };

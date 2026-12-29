@@ -5,6 +5,7 @@ import { transportAttendanceMaxDays } from '../../services/config/benefitReferen
 import { formatSpecificGratificationRate } from '../../utils/gratificationSelection';
 import { toReferenceMonthIndex } from '../../utils/referenceDateUtils';
 import { PredefinedRubricId, toPositiveNumber } from './dynamicPayrollForm.helpers';
+import { MoneyField } from './NumericTextField';
 
 interface SimplePresetFieldsProps {
     presetId: PredefinedRubricId;
@@ -83,15 +84,15 @@ export const SimplePresetFields: React.FC<SimplePresetFieldsProps> = ({
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
                         <label htmlFor={`${fieldId}-field-6`} className={styles.label}>VPNI (Lei)</label>
-                        <input id={`${fieldId}-field-6`} type="number" className={styles.input} value={state.vpni_lei} onChange={e => update('vpni_lei', toPositiveNumber(e.target.value))} />
+                        <MoneyField id={`${fieldId}-field-6`} className={styles.input} value={state.vpni_lei} onValue={value => update('vpni_lei', value ?? 0)} />
                     </div>
                     <div>
                         <label htmlFor={`${fieldId}-field-7`} className={styles.label}>VPNI (Decisao)</label>
-                        <input id={`${fieldId}-field-7`} type="number" className={styles.input} value={state.vpni_decisao} onChange={e => update('vpni_decisao', toPositiveNumber(e.target.value))} />
+                        <MoneyField id={`${fieldId}-field-7`} className={styles.input} value={state.vpni_decisao} onValue={value => update('vpni_decisao', value ?? 0)} />
                     </div>
                     <div>
                         <label htmlFor={`${fieldId}-field-8`} className={styles.label}>ATS</label>
-                        <input id={`${fieldId}-field-8`} type="number" className={styles.input} value={state.ats} onChange={e => update('ats', toPositiveNumber(e.target.value))} />
+                        <MoneyField id={`${fieldId}-field-8`} className={styles.input} value={state.ats} onValue={value => update('ats', value ?? 0)} />
                     </div>
                 </div>
             </div>
@@ -138,8 +139,8 @@ export const SimplePresetFields: React.FC<SimplePresetFieldsProps> = ({
                     <div className="grid gap-3 sm:grid-cols-2">
                         <label className={styles.label}>
                             Gasto diário de ida e volta (R$)
-                            <input type="number" min="0" step="0.01" className={styles.input} value={attendance.gastoDiario}
-                                onChange={e => update('auxTransportePresencial', { ...attendance, gastoDiario: toPositiveNumber(e.target.value) })} />
+                            <MoneyField className={styles.input} value={attendance.gastoDiario}
+                                onValue={value => update('auxTransportePresencial', { ...attendance, gastoDiario: value ?? 0 })} aria-label="Gasto diário de ida e volta (R$)" />
                         </label>
                         <label className={styles.label}>
                             Dias de deslocamento presencial
@@ -153,7 +154,7 @@ export const SimplePresetFields: React.FC<SimplePresetFieldsProps> = ({
                     </div>
                 ) : <div>
                     <label htmlFor={`${fieldId}-field-11`} className={styles.label}>Gasto mensal de transporte (R$)</label>
-                    <input id={`${fieldId}-field-11`} type="number" min="0" step="0.01" className={styles.input} value={state.auxTransporteGasto} onChange={e => update('auxTransporteGasto', toPositiveNumber(e.target.value))} />
+                    <MoneyField id={`${fieldId}-field-11`} className={styles.input} value={state.auxTransporteGasto} onValue={value => update('auxTransporteGasto', value ?? 0)} />
                 </div>}
             </div>
         );

@@ -14,6 +14,8 @@ import { resolveOrgCapabilities } from '../../../services/config/orgCapabilities
 import { getSpecificGratificationGroupLabel } from '../../../utils/gratificationSelection';
 import type { IncidenceCreditId } from '../../../types/creditIncidence';
 import { getGaactaVersions, isGaactaEligible } from '../../../services/agency/engine/modules/gaactaCalculations';
+import { MoneyField } from '../NumericTextField';
+import { unlessInvalidEntry } from '../invalidEntry';
 
 interface ThirteenthCardProps {
     state: CalculatorState;
@@ -217,14 +219,10 @@ export const ThirteenthCard: React.FC<ThirteenthCardProps> = ({
                     </label>
                     <div className="relative w-full sm:w-44">
                         <span className="absolute left-3 top-2.5 text-body-xs font-mono text-neutral-400">R$</span>
-                        <input id={`${fieldId}-decimoOutrasParcelas`} aria-label="Outras parcelas da base do 13º salário"
-                            type="number"
-                            step="0.01"
-                            min="0"
+                        <MoneyField id={`${fieldId}-decimoOutrasParcelas`} aria-label="Outras parcelas da base do 13º salário"
                             className={`${styles.input} pl-9 py-1.5 text-right font-mono text-body-xs`}
-                            value={state.decimoOutrasParcelas || ''}
-                            onChange={e => update('decimoOutrasParcelas', Math.max(0, parseFloat(e.target.value) || 0))}
-                            placeholder="0,00"
+                            value={state.decimoOutrasParcelas || undefined}
+                            onValue={value => update('decimoOutrasParcelas', value ?? 0)}
                         />
                     </div>
                 </div>
@@ -240,7 +238,7 @@ export const ThirteenthCard: React.FC<ThirteenthCardProps> = ({
             {draft.thirteenthPayroll && <ThirteenthPaymentsEditor value={draft.thirteenthPayroll} onChange={next => update('thirteenthPayroll', next)} reference={preview.reference} memory={preview.memory} loading={preview.loading} error={preview.error} styles={styles} canRecordGaacta={canRecordGaacta} />}
             <div className="flex flex-wrap justify-end gap-2 border-t border-neutral-200 pt-4 dark:border-neutral-700">
                 <button type="button" className={actionClass} onClick={() => closeEditor(false)}>Cancelar</button>
-                <button type="button" className={`${actionClass} bg-neutral-800 text-white dark:bg-neutral-200 dark:text-neutral-900`} onClick={() => closeEditor(true)}>Aplicar ajustes</button>
+                <button type="button" className={`${actionClass} bg-neutral-800 text-white dark:bg-neutral-200 dark:text-neutral-900`} onClick={unlessInvalidEntry(() => closeEditor(true))}>Aplicar ajustes</button>
             </div>
         </section>}
     </div>;

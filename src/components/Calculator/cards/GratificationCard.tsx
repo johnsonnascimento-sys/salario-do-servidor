@@ -16,6 +16,8 @@ import {
     isActiveSpecificGratification,
     isGratificationOutsideBases,
 } from '../../../utils/gratificationSelection';
+import { MoneyField } from '../NumericTextField';
+import { unlessInvalidEntry } from '../invalidEntry';
 
 interface GratificationCardProps {
     state: CalculatorState;
@@ -359,14 +361,10 @@ export const GratificationCard: React.FC<GratificationCardProps> = ({ state: sav
                     </label>
                     <div className="relative w-full sm:w-44">
                         <span className="absolute left-3 top-2.5 text-body-xs font-mono text-neutral-400">R$</span>
-                        <input id={`${fieldId}-gratOutrasParcelas`} aria-label="Outras parcelas da base da GAE / GAS"
-                            type="number"
-                            step="0.01"
-                            min="0"
+                        <MoneyField id={`${fieldId}-gratOutrasParcelas`} aria-label="Outras parcelas da base da GAE / GAS"
                             className={`${styles.input} pl-9 py-1.5 text-right font-mono text-body-xs`}
-                            value={state.gratOutrasParcelas || ''}
-                            onChange={e => update('gratOutrasParcelas', Math.max(0, parseFloat(e.target.value) || 0))}
-                            placeholder="0,00"
+                            value={state.gratOutrasParcelas || undefined}
+                            onValue={value => update('gratOutrasParcelas', value ?? 0)}
                         />
                     </div>
                 </div>
@@ -414,11 +412,11 @@ export const GratificationCard: React.FC<GratificationCardProps> = ({ state: sav
             </div>
             <div className="flex justify-end gap-2">
                 <button type="button" className="rounded-lg border border-neutral-300 px-4 py-2 dark:border-neutral-600" onClick={() => setDraft(null)}>Cancelar</button>
-                <button type="button" className="rounded-lg bg-neutral-800 px-4 py-2 font-semibold text-white dark:bg-neutral-200 dark:text-neutral-900" onClick={() => {
+                <button type="button" className="rounded-lg bg-neutral-800 px-4 py-2 font-semibold text-white dark:bg-neutral-200 dark:text-neutral-900" onClick={unlessInvalidEntry(() => {
                     const fields: (keyof CalculatorState)[] = ['incidirPSSGrat', 'gratIncideVencimento', 'gratIncideGAJ', 'gratIncideFuncao', 'gratIncideAQTitulo', 'gratIncideAQTreino', 'gratIncideVPNI', 'gratIncideATS', 'gratIncideAbono', 'gratRubricasInclusas', 'gratOutrasParcelas'];
                     fields.forEach(field => { if (draft[field] !== savedState[field]) saveField(field, draft[field]); });
                     setDraft(null);
-                }}>Aplicar ajustes</button>
+                })}>Aplicar ajustes</button>
             </div>
             </section>}
 

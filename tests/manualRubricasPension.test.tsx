@@ -35,7 +35,7 @@ test('VPNI, ATS e crédito avulso compartilham o painel tributário e preservam 
         const [rubricas, setRubricas] = useState([vpni, ats, credito]);
         return <ManualRubricasSection rubricas={rubricas} fixedTitles={fixedTitles}
             calculationReady funprespParticipacao="nao" competenciaReferencia="11/2026" styles={{}}
-            removeRubrica={() => {}} toPositiveNumber={Number}
+            removeRubrica={() => {}}
             updateRubrica={(id, field, value) => setRubricas(previous =>
                 previous.map(item => item.id === id ? { ...item, [field]: value } : item))} />;
     };
@@ -111,7 +111,7 @@ test('desconto avulso separa ajustes de base do total e permite revisar a deduç
         return <ManualRubricasSection mode="D" rubricas={[current]} calculationReady={ready}
             funprespParticipacao="nao" competenciaReferencia="11/2026" styles={{}}
             editor={{ activeId: 'manual-rubrica-desconto', open() {}, close() {} }}
-            removeRubrica={() => {}} toPositiveNumber={Number}
+            removeRubrica={() => {}}
             updateRubrica={(_id, field, value) => setCurrent(previous => ({ ...previous, [field]: value }))} />;
     };
     let tree!: ReturnType<typeof create>;
@@ -231,7 +231,7 @@ test('card de VPNI adiciona lançamentos independentes e preserva a VPNI antiga 
 
     act(add);
     const second = calculator.state.rubricasExtras[1].id;
-    const field = (id: string, name: string) => tree.root.findByProps({ id: `manual-${name}-${id}` });
+    const field = (id: string, name: string) => tree.root.find(node => typeof node.type === 'string' && node.props.id === `manual-${name}-${id}`);
     act(() => field(saved.id, 'description').props.onChange({ target: { value: 'VPNI — Lei nº 9.527/1997' } }));
     act(() => field(saved.id, 'value').props.onChange({ target: { value: '2171.59' } }));
     act(() => field(second, 'description').props.onChange({ target: { value: 'Decisão judicial' } }));
@@ -257,7 +257,7 @@ const render = ({ current = rubric, ready = true, participation = 'patrocinado',
         totalDescontos={0} rubricasTax={taxes} calculationReady={ready} funprespParticipacao={participation}
         pensionMemory={withMemory ? dataMemory : undefined} editor={compact ? { activeId: null, open() {}, close() {} } : undefined}
         addRubrica={() => {}} removeRubrica={() => {}}
-        updateRubrica={() => {}} toPositiveNumber={Number} />).replace(/\s|&nbsp;/g, ' ');
+        updateRubrica={() => {}} />).replace(/\s|&nbsp;/g, ' ');
 
 test('não apresenta resumo antigo nem líquido enquanto a apuração está pendente', () => {
     const html = render({ ready: false });

@@ -42,7 +42,7 @@ export const MilitaryAccumulationCard: React.FC<CardProps> = ({ rules, inputs, c
             {input && (
                 <>
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                        <NumberField label="Valor bruto do outro benefício (R$)" step="0.01" value={input.otherBenefit}
+                        <NumberField label="Valor bruto do outro benefício (R$)" kind="money" value={input.otherBenefit}
                             onChange={otherBenefit => patch({ otherBenefit })} />
                         <Field label="Onde o limite sem previdência é usado primeiro">
                             <select className={styles.input} value={input.limitPlacement ?? 'aqui'}

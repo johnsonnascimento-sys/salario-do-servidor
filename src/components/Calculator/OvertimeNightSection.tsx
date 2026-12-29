@@ -1,6 +1,7 @@
 import React from 'react';
 import { AlertTriangle, Moon } from 'lucide-react';
 import type { OvertimeEntry } from '../../types';
+import { HoursField } from './NumericTextField';
 
 interface OvertimeNightSectionProps {
   fieldId: string;
@@ -53,18 +54,11 @@ export const OvertimeNightSection: React.FC<OvertimeNightSectionProps> = ({
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label htmlFor={`${fieldId}-not-50`} className={styles.label}>HE 50% Noturna</label>
-              <input
+              <HoursField
                 id={`${fieldId}-not-50`}
-                type="number"
-                min={0}
-                step="any"
                 className={styles.input}
-                value={entry.qtd50Noturna || ''}
-                placeholder="0"
-                onChange={(e) => {
-                  const val = Number(e.target.value);
-                  updateEntry(entry.id, { qtd50Noturna: Number.isFinite(val) ? Math.max(0, val) : 0 });
-                }}
+                value={entry.qtd50Noturna || undefined}
+                onValue={value => updateEntry(entry.id, { qtd50Noturna: value ?? 0 })}
               />
               {Boolean(entry.qtd50Noturna) && horas50NoturnasComputadas !== undefined && (
                 <p className="mt-1 text-label text-neutral-500 dark:text-neutral-400">
@@ -74,18 +68,11 @@ export const OvertimeNightSection: React.FC<OvertimeNightSectionProps> = ({
             </div>
             <div>
               <label htmlFor={`${fieldId}-not-100`} className={styles.label}>HE 100% Noturna</label>
-              <input
+              <HoursField
                 id={`${fieldId}-not-100`}
-                type="number"
-                min={0}
-                step="any"
                 className={styles.input}
-                value={entry.qtd100Noturna || ''}
-                placeholder="0"
-                onChange={(e) => {
-                  const val = Number(e.target.value);
-                  updateEntry(entry.id, { qtd100Noturna: Number.isFinite(val) ? Math.max(0, val) : 0 });
-                }}
+                value={entry.qtd100Noturna || undefined}
+                onValue={value => updateEntry(entry.id, { qtd100Noturna: value ?? 0 })}
               />
               {Boolean(entry.qtd100Noturna) && horas100NoturnasComputadas !== undefined && (
                 <p className="mt-1 text-label text-neutral-500 dark:text-neutral-400">

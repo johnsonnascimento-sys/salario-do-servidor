@@ -2,6 +2,7 @@ import React from 'react';
 import type { CalculatorState } from '../../../types';
 import { formatCurrency } from '../../../utils/calculations';
 import { CreditCompositionRows, type CreditCompositionRow, type IncidenceStandards } from './CreditCompositionRows';
+import { MoneyField } from '../NumericTextField';
 
 interface VacationCompositionFieldsProps {
     state: CalculatorState;
@@ -41,14 +42,10 @@ export function VacationCompositionFields({
             </label>
             <div className="relative w-full sm:w-44">
                 <span className="absolute left-3 top-2.5 text-body-xs font-mono text-neutral-400">R$</span>
-                <input id={`${fieldId}-feriasOutrasParcelas`} aria-label="Outras parcelas da base de férias"
-                    type="number"
-                    step="0.01"
-                    min="0"
+                <MoneyField id={`${fieldId}-feriasOutrasParcelas`} aria-label="Outras parcelas da base de férias"
                     className={`${styles.input} pl-9 py-1.5 text-right font-mono text-body-xs`}
-                    value={state.feriasOutrasParcelas || ''}
-                    onChange={e => update('feriasOutrasParcelas', Math.max(0, parseFloat(e.target.value) || 0))}
-                    placeholder="0,00"
+                    value={state.feriasOutrasParcelas || undefined}
+                    onValue={value => update('feriasOutrasParcelas', value ?? 0)}
                 />
             </div>
         </div>

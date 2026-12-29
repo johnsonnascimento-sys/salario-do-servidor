@@ -71,13 +71,13 @@ const VariableFields: React.FC<{
                     </select>
                 </Field>
             )}
-            <NumberField label={item.code === 'aulas' ? 'Horas-aula no ano' : 'Meses recebidos no ano'} step={item.code === 'aulas' ? '0.5' : '1'}
+            <NumberField label={item.code === 'aulas' ? 'Horas-aula no ano' : 'Meses recebidos no ano'} kind={item.code === 'aulas' ? 'hours' : undefined}
                 max={item.code === 'aulas' ? undefined : 12} value={item.annualQuantity} onChange={annualQuantity => onPatch({ annualQuantity: annualQuantity ?? 0 })} />
             {item.code !== 'aulas' && (
-                <NumberField label="Valor mensal atualizado, se não está nesta folha (R$)" step="0.01" value={item.unitValue} onChange={unitValue => onPatch({ unitValue })} />
+                <NumberField label="Valor mensal atualizado, se não está nesta folha (R$)" kind="money" value={item.unitValue} onChange={unitValue => onPatch({ unitValue })} />
             )}
             {item.code === 'substituicao' && (
-                <NumberField label="Valor recebido no mês do acerto (R$)" step="0.01" value={item.referenceAmount} onChange={referenceAmount => onPatch({ referenceAmount })} />
+                <NumberField label="Valor recebido no mês do acerto (R$)" kind="money" value={item.referenceAmount} onChange={referenceAmount => onPatch({ referenceAmount })} />
             )}
         </div>
         {(item.code === 'substituicao' || item.code === 'representacao') && (
@@ -190,18 +190,18 @@ const ThirteenthDetails: React.FC<{
             {medical && <MedicalChoice label="Descontar a CBPM sobre o 13º" norm="LC nº 644/1989, art. 10" value={thirteenth.medicalIncluded} onChange={medicalIncluded => set({ medicalIncluded })} />}
             {thirteenth.part === 'adiantamento' ? (
                 <>
-                    <NumberField label="Parcelas permanentes do mês anterior (R$)" step="0.01" value={thirteenth.previousMonthBase} onChange={previousMonthBase => set({ previousMonthBase })} />
+                    <NumberField label="Parcelas permanentes do mês anterior (R$)" kind="money" value={thirteenth.previousMonthBase} onChange={previousMonthBase => set({ previousMonthBase })} />
                     <p className={hint}>Opcional. Some {inactive ? 'os proventos ou a pensão' : 'padrão, RETP, quinquênios, sexta-parte e gratificações incorporadas'} do holerite anterior. Em branco, o simulador calcula com as mesmas escolhas desta folha.</p>
-                    <NumberField label={`1ª parte já recebida em ${year} (R$)`} step="0.01" value={thirteenth.advanceReceived} onChange={advanceReceived => set({ advanceReceived })} />
+                    <NumberField label={`1ª parte já recebida em ${year} (R$)`} kind="money" value={thirteenth.advanceReceived} onChange={advanceReceived => set({ advanceReceived })} />
                     <p className={hint}>A 1ª parte é única no ano. Se você já recebeu nas férias, o aniversário não gera outra.</p>
                 </>
             ) : (
                 <>
                     <div className="grid gap-2 sm:grid-cols-2">
-                        <NumberField label="1ª parte recebida, valor bruto (R$)" step="0.01" value={thirteenth.advanceReceived} onChange={advanceReceived => set({ advanceReceived })} />
-                        <NumberField label="Previdência descontada na 1ª parte (R$)" step="0.01" value={thirteenth.advancePensionWithheld} onChange={advancePensionWithheld => set({ advancePensionWithheld })} />
+                        <NumberField label="1ª parte recebida, valor bruto (R$)" kind="money" value={thirteenth.advanceReceived} onChange={advanceReceived => set({ advanceReceived })} />
+                        <NumberField label="Previdência descontada na 1ª parte (R$)" kind="money" value={thirteenth.advancePensionWithheld} onChange={advancePensionWithheld => set({ advancePensionWithheld })} />
                         {medical && thirteenth.medicalIncluded !== false && (
-                            <NumberField label="CBPM descontada na 1ª parte (R$)" step="0.01" value={thirteenth.advanceMedicalWithheld} onChange={advanceMedicalWithheld => set({ advanceMedicalWithheld })} />
+                            <NumberField label="CBPM descontada na 1ª parte (R$)" kind="money" value={thirteenth.advanceMedicalWithheld} onChange={advanceMedicalWithheld => set({ advanceMedicalWithheld })} />
                         )}
                     </div>
                     <p className={hint}>Em branco, a 1ª parte é estimada em metade das parcelas permanentes. Se não recebeu, informe 0. Previdência e CBPM em branco: o resultado avisa o que foi suposto.</p>

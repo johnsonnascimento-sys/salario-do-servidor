@@ -9,6 +9,7 @@ import {
 import { mapStateToAgencyParams } from '../../../services/agency/adapters/stateToParams';
 import { hydrateHousingAllowanceInput } from '../../../utils/healthAndHousingState';
 import { formatCurrency } from '../../../utils/calculations';
+import { MoneyField } from '../NumericTextField';
 
 interface Props {
   state: CalculatorState;
@@ -96,19 +97,11 @@ export const HousingAllowanceCard: React.FC<Props> = ({
           <label htmlFor={`${fieldId}-despesa`} className={styles.label}>
             Despesa comprovada (R$)
           </label>
-          <input
+          <MoneyField
             id={`${fieldId}-despesa`}
-            type="number"
-            min={0}
-            step="0.01"
-            inputMode="decimal"
             className={styles.input}
-            value={input.despesaComprovada || ''}
-            placeholder="0,00"
-            onChange={(event) => {
-              const val = event.target.value === '' ? 0 : Math.max(0, Number(event.target.value));
-              patchInput({ despesaComprovada: Number.isFinite(val) ? val : 0 });
-            }}
+            value={input.despesaComprovada || undefined}
+            onValue={value => patchInput({ despesaComprovada: value ?? 0 })}
           />
           <p className="mt-1 text-body-xs text-neutral-600 dark:text-neutral-400">
             Aluguel ou nota fiscal de hospedagem.

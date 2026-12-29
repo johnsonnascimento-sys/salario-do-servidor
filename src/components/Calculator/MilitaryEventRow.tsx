@@ -3,7 +3,6 @@ import { inactiveStatusOf } from '../../services/agency/engine/modules/militaryI
 import { resolveMonth } from '../../services/config/monthlyRule';
 import type { Clock } from 'lucide-react';
 import type { MilitaryActiveCreditMemory, MilitaryAlimonyMemory, MilitaryExtraDuty, MilitaryInputs, MilitaryPayrollRules, MilitaryThirteenthMemory, MilitaryVacationMemory, MilitaryVacationRuleVersion } from '../../types/militaryPayroll';
-import { toPositiveNumber } from './dynamicPayrollForm.helpers';
 import { MilitaryLeaveCashEditor, MilitaryRelocationEditor, MilitarySubstitutionEditor } from './MilitaryActiveCreditEditors';
 import { MilitaryInternationalTravelEditor, MilitaryPermanenceEditor, MilitarySessionFeeEditor } from './MilitaryActiveCreditExtraEditors';
 import { MilitaryDesignationEditor } from './MilitaryAccumulationCard';
@@ -23,6 +22,7 @@ import { PresetGrossSummary } from './PresetGrossSummary';
 import { RubricCardHeading } from './RubricCardHeading';
 import { RubricEditorDialog } from './RubricEditorDialog';
 import { styles } from './styles';
+import { MoneyField } from './NumericTextField';
 
 interface MilitaryEventRowProps {
     event: MilitaryEvent;
@@ -90,15 +90,11 @@ export const MilitaryEventRow: React.FC<MilitaryEventRowProps> = ({
     const moneyField = (label: string, value: number, change: (value: number) => void) => (
         <label className="block">
             <span className={styles.label}>{label}</span>
-            <input
-                type="number"
-                min={0}
-                step="0.01"
-                inputMode="decimal"
+            <MoneyField
                 className={styles.input}
-                placeholder="0,00"
-                value={value || ''}
-                onChange={ev => change(toPositiveNumber(ev.target.value))}
+                value={value || undefined}
+                onValue={next => change(next ?? 0)}
+                aria-label={label}
             />
         </label>
     );

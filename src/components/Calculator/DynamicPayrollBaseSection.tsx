@@ -11,6 +11,7 @@ import { CalculatorCardHeading } from './CalculatorCardHeading';
 import { HelpContentLinks } from './HelpContentLinks';
 import { PresetGrossSummary } from './PresetGrossSummary';
 import { calculatorTargetClass } from './hooks/useCalculatorTargetFocus';
+import { DecimalField } from './NumericTextField';
 
 interface DynamicPayrollBaseSectionProps {
     styles: Record<string, string>;
@@ -158,26 +159,18 @@ export const DynamicPayrollBaseSection: React.FC<DynamicPayrollBaseSectionProps>
 
             {!profile && remunerationModel?.type === 'performance_points' && points && <div className="mt-4">
                 <label htmlFor={`${fieldId}-pontos`} className={styles.label}>Pontuação de desempenho ({labels.gratification})</label>
-                <input
+                <DecimalField
                     id={`${fieldId}-pontos`}
                     aria-describedby={`${fieldId}-pontos-ajuda`}
                     className={styles.input}
-                    type="number"
-                    min={minPoints}
-                    max={points.maxPoints}
-                    step="any"
                     placeholder={String(points.defaultPoints)}
-                    value={state.performancePoints ?? ''}
-                    onChange={event => {
-                        const value = event.target.valueAsNumber;
-                        update('performancePoints', Number.isFinite(value) ? Math.max(0, value) : undefined);
-                    }}
-                    onBlur={event => {
-                        const value = event.target.valueAsNumber;
-                        if (Number.isFinite(value)) {
-                            const bounded = Math.min(points.maxPoints, Math.max(minPoints, value));
-                            if (bounded !== value) update('performancePoints', bounded);
-                        }
+                    value={state.performancePoints}
+                    onValue={value => update('performancePoints', value)}
+                    onBlur={() => {
+                        const value = state.performancePoints;
+                        if (value === undefined) return;
+                        const bounded = Math.min(points.maxPoints, Math.max(minPoints, value));
+                        if (bounded !== value) update('performancePoints', bounded);
                     }}
                 />
                 <p id={`${fieldId}-pontos-ajuda`} className="mt-1.5 text-body-xs text-neutral-600 dark:text-neutral-400">

@@ -30,6 +30,7 @@ import { useCalculatorRestore } from '../components/Calculator/hooks/useCalculat
 import { ActionFooter } from '../components/Calculator/ActionFooter';
 import { MobileResultsBar } from '../components/Calculator/MobileResultsBar';
 import { FieldCalculator } from '../components/Calculator/FieldCalculator';
+import { unlessInvalidEntry } from '../components/Calculator/invalidEntry';
 import { HubOrgSelectorView } from '../components/Calculator/HubOrgSelectorView';
 import { HubOrgSwitcherModal } from '../components/Calculator/HubOrgSwitcherModal';
 import { useCalculatorHub } from '../components/Calculator/hooks/useCalculatorHub';
@@ -102,19 +103,19 @@ export default function Calculator() {
         return () => window.cancelAnimationFrame(frame);
     }, [loadingConfig, loadingAgency, restoreReady]);
 
-    const changeStep = (nextStep: number) => {
+    const changeStep = unlessInvalidEntry((nextStep: number) => {
         setSearchDestination(null);
         setStep(nextStep);
         window.requestAnimationFrame(() => {
             stepHeadingRef.current?.focus({ preventScroll: true });
             window.scrollTo({ top: 0, behavior: 'instant' });
         });
-    };
+    });
 
-    const selectSearchResult = (destination: CalculatorSearchDestination) => {
+    const selectSearchResult = unlessInvalidEntry((destination: CalculatorSearchDestination) => {
         setStep(destination.step);
         setSearchDestination({ ...destination });
-    };
+    });
 
     const focusSearchFallback = useCallback(() => {
         focusSearchTarget(stepHeadingRef.current);
@@ -233,8 +234,8 @@ export default function Calculator() {
     }
 
     const payslipActions = {
-        canSaveOrExport, savingPayslip, onExportPDF: initiateExportPDF, onExportExcel: initiateExportExcel,
-        onSavePayslip: handleSavePayslip, onOpenPayslips: openMyPayslips, onClearCalculator: handleClearCalculator,
+        canSaveOrExport, savingPayslip, onExportPDF: unlessInvalidEntry(initiateExportPDF), onExportExcel: unlessInvalidEntry(initiateExportExcel),
+        onSavePayslip: unlessInvalidEntry(handleSavePayslip), onOpenPayslips: openMyPayslips, onClearCalculator: handleClearCalculator,
     };
     const feedback = (
         <CalculatorFeedback

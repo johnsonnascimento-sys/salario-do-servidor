@@ -2,6 +2,7 @@ import React, { useId } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
 import { styles } from '../styles';
 import { secondaryButton } from './alimonyStyles';
+import { DecimalField, MoneyField } from '../NumericTextField';
 
 const amountModes = [
     { value: 'percentual', label: 'Percentual' },
@@ -21,8 +22,6 @@ interface Props {
     onCustomize: () => void;
     customizeRef?: React.Ref<HTMLButtonElement>;
 }
-
-const positive = (value: string) => Math.max(0, parseFloat(value) || 0);
 
 /** Modalidade, percentual (com atalhos e botão de personalizar) ou valor fixo da pensão alimentícia. */
 export const AlimonyModeFields: React.FC<Props> = ({
@@ -58,15 +57,11 @@ export const AlimonyModeFields: React.FC<Props> = ({
                     <div className="space-y-3">
                         <div>
                             <label htmlFor={`${fieldId}-pensaoPercentual`} className={styles.label}>Percentual da pensão alimentícia (%)</label>
-                            <input
+                            <DecimalField
                                 id={`${fieldId}-pensaoPercentual`}
-                                type="number"
-                                step="0.01"
-                                min="0"
-                                max="100"
                                 className={`${styles.input} max-w-xs`}
-                                value={percent}
-                                onChange={event => onPercentChange(positive(event.target.value))}
+                                value={percent || undefined}
+                                onValue={value => onPercentChange(value ?? 0)}
                                 placeholder="30,00"
                             />
                         </div>
@@ -100,15 +95,11 @@ export const AlimonyModeFields: React.FC<Props> = ({
             ) : (
                 <div>
                     <label htmlFor={`${fieldId}-pensaoValorFixo`} className={styles.label}>Valor mensal fixo da pensão alimentícia (R$)</label>
-                    <input
+                    <MoneyField
                         id={`${fieldId}-pensaoValorFixo`}
-                        type="number"
-                        step="0.01"
-                        min="0"
                         className={`${styles.input} max-w-xs`}
-                        value={fixedAmount || ''}
-                        onChange={event => onFixedAmountChange(positive(event.target.value))}
-                        placeholder="0,00"
+                        value={fixedAmount || undefined}
+                        onValue={value => onFixedAmountChange(value ?? 0)}
                     />
                 </div>
             )}

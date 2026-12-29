@@ -9,6 +9,7 @@ import { militaryCardHelp } from './militaryCardHelp';
 import { MilitaryShiftRecordsCard } from './MilitaryShiftRecordsCard';
 import { PresetGrossSummary } from './PresetGrossSummary';
 import { styles } from './styles';
+import { MoneyField } from './NumericTextField';
 
 interface Props {
     rules: MilitaryPayrollRules;
@@ -187,18 +188,12 @@ export const MilitaryBenefitsSection: React.FC<Props> = ({
                         </label>
                         <label className="block">
                             <span className={styles.label}>Retribuição global do mês anterior (R$)</span>
-                            <input
-                                type="number"
-                                min={0}
-                                step="0.01"
-                                inputMode="decimal"
+                            <MoneyField
                                 placeholder="Deixe vazio se desconhecida"
                                 className={styles.input}
-                                value={inputs.foodAllowancePriorMonthGross ?? ''}
-                                onChange={event => {
-                                    const raw = event.target.value.trim();
-                                    onChange({ foodAllowancePriorMonthGross: raw === '' ? null : toPositiveNumber(raw) });
-                                }}
+                                value={inputs.foodAllowancePriorMonthGross ?? undefined}
+                                onValue={value => onChange({ foodAllowancePriorMonthGross: value ?? null })}
+                                aria-label="Retribuição global do mês anterior (R$)"
                             />
                             <span className="mt-1 block text-body-xs text-neutral-500 dark:text-neutral-400">
                                 Limite {foodRule.income_limit_ufesp} UFESPs{foodLimit !== undefined ? `: ${formatCurrency(foodLimit)}` : ''}. Não é estimado pela folha atual nem bloqueado pelo posto.

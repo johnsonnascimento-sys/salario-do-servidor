@@ -6,6 +6,7 @@ import type { StateCivilInputs } from '../../types/stateCivilPayroll';
 import { formatPercentValue, stateCivilServiceTimeText } from '../../utils/stateCivilPayslip';
 import { parseStateCivilNumber, StateCivilCard, StateCivilParcelResult, stateCivilTextClass, type StateCivilSectionProps } from './StateCivilCard';
 import { styles } from './styles';
+import { MoneyField } from './NumericTextField';
 
 type ServiceTime = NonNullable<StateCivilInputs['serviceTime']>;
 
@@ -81,14 +82,14 @@ export const StateCivilServiceTimeSection: React.FC<StateCivilSectionProps> = ({
                 }>
                     <label className="block max-w-xs">
                         <span className={styles.label}>Valor mensal (R$)</span>
-                        <input type="number" inputMode="decimal" min={0} step="0.01" className={styles.input} value={inputs.incorporatedAmount ?? ''} placeholder="0,00"
-                            onChange={event => onChange({ incorporatedAmount: parseStateCivilNumber(event.target.value) })} />
+                        <MoneyField className={styles.input} value={inputs.incorporatedAmount ?? undefined}
+                            onValue={value => onChange({ incorporatedAmount: value ?? null })} aria-label="Valor mensal (R$)" />
                     </label>
                     {comparesSalary && (
                         <label className="block max-w-xs">
                             <span className={styles.label}>Parte de Gratificação Judiciária (R$)</span>
-                            <input type="number" inputMode="decimal" min={0} step="0.01" className={styles.input} value={inputs.incorporatedJudicialAmount ?? ''} placeholder="0,00"
-                                onChange={event => onChange({ incorporatedJudicialAmount: parseStateCivilNumber(event.target.value) })} />
+                            <MoneyField className={styles.input} value={inputs.incorporatedJudicialAmount ?? undefined}
+                                onValue={value => onChange({ incorporatedJudicialAmount: value ?? null })} aria-label="Parte de Gratificação Judiciária (R$)" />
                             <span className="mt-1 block text-body-xs text-neutral-600 dark:text-neutral-400">
                                 Os décimos do salário base são abatidos da diferença da comissão ou da substituição. Esta parte não é.
                             </span>
@@ -103,8 +104,8 @@ export const StateCivilServiceTimeSection: React.FC<StateCivilSectionProps> = ({
                 }>
                     <label className="block max-w-xs">
                         <span className={styles.label}>Representação incorporada por mês (R$)</span>
-                        <input type="number" inputMode="decimal" min={0} step="0.01" className={styles.input} value={inputs.incorporatedRepresentation ?? ''} placeholder="0,00"
-                            onChange={event => onChange({ incorporatedRepresentation: parseStateCivilNumber(event.target.value) })} />
+                        <MoneyField className={styles.input} value={inputs.incorporatedRepresentation ?? undefined}
+                            onValue={value => onChange({ incorporatedRepresentation: value ?? null })} aria-label="Representação incorporada por mês (R$)" />
                     </label>
                     <StateCivilParcelResult parcels={parcels.filter(parcel => parcel.id === INCORPORATED_REPRESENTATION_ID)} memory={memory} label="Representação incorporada" />
                 </StateCivilCard>
