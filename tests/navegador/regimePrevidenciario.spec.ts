@@ -1,0 +1,106 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { NET_BASELINE } from '../fixtures/tstNetBaseline';
+import { abrirCalculadora, abrirComHolerites, esperarLiquido, irPara } from './apoio/calculadora';
+
+const { cargo, padrao, liquido } = NET_BASELINE[3];
+const reais = (valor: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor);
+
+/** O aviso que está à vista: barra inferior no celular, resumo ao lado no computador. */
+const aviso = (page: Page) => page.locator('[data-calculator-results-bar], aside').locator('[data-regime-previdenciario]').filter({ visible: true }).first();
+const pergunta = (page: Page) => page.getByRole('group', { name: /Como é a sua contribuição para a previdência/ });
+const campoPrevidencia = (page: Page) => page.getByRole('combobox', { name: 'Base de cálculo da contribuição' });
+const doisLiquidos = (area: Page | Locator) => area.getByLabel('Líquido do holerite nos dois regimes').filter({ visible: true }).first();
+
+async function semRolagemLateral(page: Page) {
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+}
+
+async function escolherAnalista(page: Page) {
+    await irPara(page, 'Dados básicos');
+    await page.getByLabel('Cargo', { exact: true }).selectOption(cargo);
+    await page.getByLabel('Classe/Padrão').selectOption(padrao);
+    await esperarLiquido(page, liquido.antigo);
+}
+
+test('o líquido avisa que o regime não foi confirmado, e "Confirmar" leva à pergunta', async ({ page }) => {
+    await abrirCalculadora(page);
+    await expect(aviso(page)).toContainText('Regime: sem limite do teto do INSS (não confirmado)');
+    await semRolagemLateral(page);
+    await aviso(page).getByRole('button', { name: 'Confirmar regime previdenciário' }).click();
+    await expect(page.getByRole('heading', { name: 'Dados básicos', level: 2, exact: true })).toBeVisible();
+    await expect(pergunta(page)).toBeInViewport();
+    for (const opcao of await pergunta(page).getByRole('radio').all()) await expect(opcao).not.toBeChecked();
+
+    await pergunta(page).getByRole('radio', { name: 'Sem limite do teto do INSS' }).check();
+    await expect(aviso(page)).toContainText('Regime: sem limite do teto do INSS (confirmado)');
+    await expect(aviso(page).getByRole('button')).toHaveCount(0);
+});
+
+test('Dados básicos e Previdência guardam a mesma resposta', async ({ page }) => {
+    await abrirCalculadora(page);
+    await escolherAnalista(page);
+    await pergunta(page).getByRole('radio', { name: 'Limitada ao teto do INSS' }).check();
+    await esperarLiquido(page, liquido.rpc);
+    await expect(aviso(page)).toContainText('limitado ao teto do INSS (confirmado). Funpresp não incluída.');
+
+    await irPara(page, 'Previdência e abono');
+    await expect(campoPrevidencia(page)).toHaveValue('rpc');
+    await campoPrevidencia(page).selectOption('nao_sei');
+    await esperarLiquido(page, liquido.rpc);
+    await expect(aviso(page)).toContainText('(não confirmado)');
+    await campoPrevidencia(page).selectOption('antigo');
+    await esperarLiquido(page, liquido.antigo);
+    await expect(aviso(page)).toContainText('sem limite do teto do INSS (confirmado)');
+
+    await irPara(page, 'Dados básicos');
+    await expect(pergunta(page).getByRole('radio', { name: 'Sem limite do teto do INSS' })).toBeChecked();
+});
+
+test('"Não sei" orienta e mostra os dois líquidos, na pergunta e no resultado', async ({ page }) => {
+    await abrirCalculadora(page);
+    await escolherAnalista(page);
+    await pergunta(page).getByRole('radio', { name: 'Não sei' }).check();
+    for (const orientacao of ['Ingresso:', 'Vínculo anterior:', 'Migração:']) await expect(page.getByText(orientacao).filter({ visible: true })).toBeVisible();
+    await expect(doisLiquidos(page)).toContainText(reais(liquido.antigo));
+    await expect(doisLiquidos(page)).toContainText(reais(liquido.rpc));
+    await esperarLiquido(page, liquido.antigo);
+
+    await irPara(page, 'Resultado');
+    const resultado = page.getByRole('region', { name: 'Resultado estimado' });
+    await expect(resultado).toContainText('sem limite do teto do INSS (não confirmado)');
+    await expect(doisLiquidos(resultado)).toContainText(reais(liquido.rpc));
+    await expect(doisLiquidos(resultado)).toContainText('Funpresp não incluída');
+    await semRolagemLateral(page);
+});
+
+test('quem é só comissionado vê o INSS, sem pergunta sobre o teto', async ({ page }) => {
+    await abrirCalculadora(page);
+    await irPara(page, 'Dados básicos');
+    await expect(pergunta(page)).toBeVisible();
+    await page.getByLabel('Vínculo funcional').selectOption('exclusive_cj');
+    await expect(pergunta(page)).toBeHidden();
+});
+
+const salvo = JSON.parse(readFileSync(new URL('../fixtures/holerite-sem-confirmacao.json', import.meta.url), 'utf8'));
+
+test('holerite salvo antes da pergunta abre com os mesmos valores e o regime não confirmado', async ({ page }) => {
+    test.skip(Boolean(process.env.E2E_BASE_URL), 'usa um holerite fictício, que não existe no site publicado');
+    expect(salvo.calculator_state).not.toHaveProperty('regimePrevConfirmacao');
+
+    await abrirComHolerites(page, '/minha-area/holerites', [salvo]);
+    const linha = page.getByRole('row').filter({ hasText: salvo.title });
+    await expect(linha).toContainText(reais(salvo.liquido));
+    await expect(linha).toContainText('limitado ao teto do INSS (não confirmado)');
+
+    await page.goto(`/minha-area/holerites/${salvo.id}`);
+    await expect(page.locator('[data-regime-previdenciario]')).toContainText('limitado ao teto do INSS (não confirmado). Funpresp não incluída.');
+
+    await page.goto(`/simulador/tst?editPayslipId=${salvo.id}`);
+    await esperarLiquido(page, salvo.liquido);
+    await expect(aviso(page)).toContainText('limitado ao teto do INSS (não confirmado)');
+    await irPara(page, 'Dados básicos');
+    for (const opcao of await pergunta(page).getByRole('radio').all()) await expect(opcao).not.toBeChecked();
+    await irPara(page, 'Resultado');
+    for (const { value } of salvo.result_rows) await expect(page.locator('#detalhamento')).toContainText(reais(value));
+});

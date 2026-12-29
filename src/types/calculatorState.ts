@@ -188,6 +188,8 @@ export interface CalculatorState extends GaactaCalculatorState, AlimonyCalculato
   tabelaIR: string;
   dependentes: number;
   regimePrev: 'antigo' | 'migrado' | 'novo_antigo' | 'rpc';
+  /** Resposta sobre o regime. Ausente: não confirmado, como nos holerites salvos antes da pergunta. Não entra no cálculo. */
+  regimePrevConfirmacao?: 'confirmado' | 'nao_sei';
   funprespParticipacao: PensionParticipation;
   funprespRevisarOpcoes?: boolean;
   funprespBaseIntegral?: number;

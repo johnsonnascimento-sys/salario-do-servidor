@@ -2,6 +2,7 @@ import React, { useId, useState } from 'react';
 import { ChevronDown, ChevronUp, FileText, RotateCcw, Save, Table as TableIcon, User } from 'lucide-react';
 import { VersionBadge } from '../ui/VersionBadge';
 import { formatCurrency } from '../../utils/calculations';
+import { RegimeNotice, type RegimeNoticeData } from './RegimeNotice';
 
 interface MobileResultsBarProps {
     liquido: number;
@@ -17,6 +18,7 @@ interface MobileResultsBarProps {
     resultMessage?: string;
     resultLabel?: string;
     savingPayslip?: boolean;
+    regimeNotice?: RegimeNoticeData | null;
 }
 
 export const MobileResultsBar: React.FC<MobileResultsBarProps> = ({
@@ -33,6 +35,7 @@ export const MobileResultsBar: React.FC<MobileResultsBarProps> = ({
     resultMessage = 'Calculando...',
     resultLabel = 'Líquido do holerite',
     savingPayslip = false,
+    regimeNotice,
 }) => {
     const [isAccordionOpen, setIsAccordionOpen] = useState(false);
     const panelId = useId();
@@ -69,6 +72,7 @@ export const MobileResultsBar: React.FC<MobileResultsBarProps> = ({
                         {isAccordionOpen ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
                     </button>
                 </div>
+                {calculationReady && <RegimeNotice notice={regimeNotice} tone="dark" className="mt-1" />}
 
                 <div
                     id={panelId}

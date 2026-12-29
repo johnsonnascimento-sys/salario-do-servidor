@@ -15,6 +15,7 @@ import type { PayslipResultRow } from '../../types/user';
 import { militaryRoleText } from '../../utils/militaryPayslip';
 import { stateCivilRoleText } from '../../utils/stateCivilPayslip';
 import { formatCurrency } from '../../utils/calculations';
+import { RegimeNotice, type RegimeNoticeData } from './RegimeNotice';
 import { getPayrollPresentation } from '../../utils/payrollPresentation';
 import type { PayslipDisplayRow } from '../../utils/payslipRows';
 
@@ -36,6 +37,7 @@ interface LivePayslipSidebarProps {
     onExportExcel: () => void;
     onOpenPayslips: () => void;
     onClearCalculator: () => void;
+    regimeNotice?: RegimeNoticeData | null;
 }
 
 const MAX_PREVIEW_ROWS = 6;
@@ -71,6 +73,7 @@ export const LivePayslipSidebar: React.FC<LivePayslipSidebarProps> = ({
     onExportExcel,
     onOpenPayslips,
     onClearCalculator,
+    regimeNotice,
 }) => {
     const summary = useMemo(
         () => getPayrollPresentation(state, resultRows, dailiesResultRows),
@@ -160,6 +163,7 @@ export const LivePayslipSidebar: React.FC<LivePayslipSidebarProps> = ({
                                 </div>
                             )}
                         </div>
+                        {calculationReady && <RegimeNotice notice={regimeNotice} tone="dark" showNets />}
 
                         {calculationReady && (
                             <>

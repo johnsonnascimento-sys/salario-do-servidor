@@ -3,6 +3,7 @@ import {
   CreatePayslipDTO,
   PayslipListFilters,
   PayslipListResult,
+  PayslipSummary,
   UpdatePayslipDTO,
   UserPayslip,
 } from '../../types/user';
@@ -12,6 +13,12 @@ const sanitizeTags = (tags: string[] | undefined) =>
     .map((tag) => tag.trim())
     .filter(Boolean)
     .slice(0, 20);
+
+/** O líquido da lista vem com o regime usado: só os campos do holerite que dizem isso, sem o resto do preenchimento. */
+const SUMMARY_COLUMNS = 'id,title,agency_slug,agency_name,month_ref,year_ref,notes,liquido,' +
+  'regimePrev:calculator_state->>regimePrev,regimePrevConfirmacao:calculator_state->>regimePrevConfirmacao,' +
+  'funprespParticipacao:calculator_state->>funprespParticipacao,commissionProfile:calculator_state->commissionProfile,' +
+  'military:calculator_state->military,stateCivil:calculator_state->stateCivil';
 
 /**
  * Builds the PostgREST `.or()` filter for free-text search without letting the term
@@ -67,7 +74,7 @@ export const listPayslips = async (filters: PayslipListFilters = {}): Promise<Pa
 
   let query = supabase
     .from('user_payslips')
-    .select('id,title,agency_slug,agency_name,month_ref,year_ref,notes,liquido', { count: 'exact' });
+    .select<string, PayslipSummary>(SUMMARY_COLUMNS, { count: 'exact' });
 
   const sortBy = filters.sortBy || 'updated_at';
   const ascending = filters.sortDirection ? filters.sortDirection === 'asc' : sortBy !== 'updated_at';

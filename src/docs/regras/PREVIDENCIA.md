@@ -6,6 +6,16 @@ Regras funcionais canônicas do módulo. Leia também [PROJECT_RULES.md](../../.
 
 A Funpresp deve ser apresentada em resumo compartilhado por folha mensal, 13º e competência histórica, usando a memória do motor, sem rateio individual. O PSS por competência original também deve aparecer no grupo histórico, sem estimativa individual pela taxa mensal. Quando a rubrica participar dessas apurações compartilhadas, não apresentar líquido individual definitivo.
 
+## Regime previdenciário: confirmação e indicação
+
+1. Todo líquido calculado de PJU e MPU informa o regime usado, na tela, no PDF e no Excel. Na calculadora, nos holerites salvos e nas exportações, informa também se ele foi confirmado. O texto vem de `pensionRegimeStatus.ts`.
+2. A resposta fica em `regimePrevConfirmacao` (`confirmado` ou `nao_sei`), separada de `regimePrev`. Não entra nos parâmetros do motor e não muda valor. Campo ausente ou inválido é regime não confirmado: nunca deduzir a confirmação do regime salvo, da data de ingresso ou da participação na Funpresp.
+3. Holerite salvo sem a resposta abre com o mesmo código de regime (`antigo`, `novo_antigo`, `migrado` ou `rpc`) e os mesmos valores.
+4. Dados básicos e a etapa de Previdência gravam a resposta pelo mesmo caminho, `handleRegimeAnswer`, que muda o regime e a confirmação juntos. “Não sei” mantém o regime em uso.
+5. Com “Não sei”, o líquido do outro regime sai do mesmo motor, sem fórmula própria. Participação na Funpresp incompatível com o outro regime conta como não participação, como na troca feita pela pessoa. Sem cálculo possível, o valor não aparece.
+6. “Funpresp não incluída” aparece no regime limitado ao teto, sem participação informada.
+7. Só comissionado e cedido ou requisitado de fora veem o INSS ou o regime de origem, sem pergunta. A regra não vale para as folhas estaduais.
+
 ## Faixas da contribuição ao RPPS da União
 
 A contribuição progressiva conta cada faixa a partir do limite inferior publicado no Anexo III da portaria anual, um centavo acima do fim da anterior, e arredonda só o total. É o que a folha paga: holerites da JMU de 10/2025 (base de R$ 14.017,09, contribuição de R$ 1.802,23) e de 10/2026 (base de R$ 16.222,82, contribuição de R$ 2.145,61). CJF, PJU e MPU usam a mesma tabela, ainda sem holerite que confirme. `calculatePssBreakdown` é a única fonte dessa conta.

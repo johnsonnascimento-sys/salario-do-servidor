@@ -3,6 +3,7 @@ import { resolveOrgCapabilities } from '../services/config/orgCapabilities';
 import { stateCivilHeaderFields } from './stateCivilPayslip';
 import { payrollTableRows } from './payrollTables';
 import { toReferenceMonthIndex } from './referenceDateUtils';
+import { describePensionRegime, FUNPRESP_EXCLUDED_TEXT, pensionRegimeFormalText } from './pensionRegimeStatus';
 
 const DEFAULT_CARGO_LABELS: Record<string, string> = {
   analista: 'Analista Judiciário',
@@ -16,24 +17,11 @@ const resolveCargoLabel = (cargo: string | undefined, courtConfig: CourtConfig |
   return courtConfig?.careerCatalog?.cargoLabels?.[raw] || DEFAULT_CARGO_LABELS[raw] || raw.toUpperCase();
 };
 
-const resolveRegimeLabel = (state: CalculatorState): string => {
-  const profile = state.commissionProfile;
-  if (
-    profile?.kind === 'exclusive_cj' ||
-    state.commissionMemory?.regime === 'rgps' ||
-    (profile?.kind === 'external' && profile.pensionRegime === 'rgps')
-  ) {
-    return 'RGPS (INSS)';
-  }
-  if (
-    profile?.kind === 'external' &&
-    (profile.pensionRegime === 'rpps' || state.commissionMemory?.regime === 'rpps')
-  ) {
-    return 'RPPS';
-  }
-  return state.regimePrev === 'migrado' || state.regimePrev === 'rpc'
-    ? 'RPPS limitado ao teto do RGPS'
-    : 'RPPS sem teto do RGPS';
+/** Frase impressa junto do líquido no PDF e no Excel. Vazia nas folhas estaduais. */
+export const netRegimeText = (state: CalculatorState): string => {
+  const status = describePensionRegime(state);
+  if (!status) return '';
+  return `Regime previdenciário: ${pensionRegimeFormalText(status)}.${status.funprespExcluded ? ` ${FUNPRESP_EXCLUDED_TEXT}.` : ''}`;
 };
 
 /** Build ordered functional header [label, value] pairs for exported payslips. */
@@ -94,7 +82,9 @@ export const buildPayslipHeaderFields = (
   const funcaoLabel = !funcaoRaw || funcaoRaw === noFunctionCode ? noFunctionLabel : funcaoRaw.toUpperCase();
   fields.push([isMpu ? 'Função / CC' : 'Função / CJ', funcaoLabel]);
 
-  fields.push(['Regime previdenciário', resolveRegimeLabel(state)]);
+  const regime = describePensionRegime(state);
+  if (regime) fields.push(['Regime previdenciário', pensionRegimeFormalText(regime)]);
+  if (regime?.funprespExcluded) fields.push(['Funpresp', 'Não incluída']);
   fields.push(['Dependentes (IR)', dependents]);
 
   return [...fields, ...tables];

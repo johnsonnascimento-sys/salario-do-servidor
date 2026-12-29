@@ -12,6 +12,9 @@ import { CommissionProfileFields } from './CommissionProfileFields';
 import { CommissionGasField } from './CommissionGasField';
 import { DynamicPayrollAQSection } from './DynamicPayrollAQSection';
 import { DynamicPayrollBaseSection } from './DynamicPayrollBaseSection';
+import { PensionRegimeQuestion } from './PensionRegimeQuestion';
+import type { RegimeNet } from '../../hooks/calculator/useRegimeNets';
+import type { PensionRegimeAnswer } from '../../utils/pensionRegimeStatus';
 import { DynamicPayrollTaxSection } from './DynamicPayrollTaxSection';
 import { PensionRetroForm } from './PensionRetroForm';
 import { PresetGrossSummary } from './PresetGrossSummary';
@@ -49,6 +52,8 @@ interface DynamicPayrollRemunerationSectionProps {
     pensionContexts?: PensionSelectionContexts | null;
     pensionSelectionIncompatible: boolean;
     handleRegimePrevChange: (regime: CalculatorState['regimePrev']) => void;
+    handleRegimeAnswer: (answer: PensionRegimeAnswer) => void;
+    regimeNets?: RegimeNet[] | null;
     handleFunprespParticipacaoChange: (participation: CalculatorState['funprespParticipacao']) => void;
     handleCargoChange: (cargo: string) => void;
     update: (field: keyof CalculatorState, value: any) => void;
@@ -85,6 +90,8 @@ export const DynamicPayrollRemunerationSection: React.FC<DynamicPayrollRemunerat
     pensionContexts,
     pensionSelectionIncompatible,
     handleRegimePrevChange,
+    handleRegimeAnswer,
+    regimeNets = null,
     handleFunprespParticipacaoChange,
     handleCargoChange,
     update,
@@ -104,6 +111,7 @@ export const DynamicPayrollRemunerationSection: React.FC<DynamicPayrollRemunerat
         state,
         update,
         handleRegimePrevChange,
+        handleRegimeAnswer,
         showFunprespSection,
         previdenciaComplementar,
         funprespNormalOptions,
@@ -148,6 +156,7 @@ export const DynamicPayrollRemunerationSection: React.FC<DynamicPayrollRemunerat
                     update={update}
                     updateMany={updateMany}
                 />
+                <PensionRegimeQuestion state={state} nets={regimeNets} onAnswer={handleRegimeAnswer} styles={styles} />
                 <CommissionProfileFields section="basic" state={state} courtConfig={courtConfig} update={update} styles={styles} />
             </div>
 

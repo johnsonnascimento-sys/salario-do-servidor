@@ -6,6 +6,7 @@ import { resolveBenefitValueMode } from '../services/config/benefitReference';
 import { restoreLegacyBenefits } from './calculatorLegacyHydration';
 import { normalizeDailiesAbroad } from './dailiesAbroad';
 import { hydrateHealthPlanInput, hydrateHousingAllowanceInput } from './healthAndHousingState';
+import { readRegimeConfirmation } from './pensionRegimeStatus';
 
 /** Freeze legacy historical fallbacks before a deliberate change to the monthly selection. */
 export const applyCalculatorPatch = (previous: CalculatorState, patch: Partial<CalculatorState>): CalculatorState => {
@@ -272,6 +273,7 @@ export const hydrateCalculatorState = (snapshot: unknown, savedRows: PayslipResu
 
     return {
         ...merged,
+        regimePrevConfirmacao: readRegimeConfirmation(merged.regimePrevConfirmacao),
         funcao: resolvedFuncao,
         funprespRevisarOpcoes: safeSnapshot.funprespRevisarOpcoes ?? (
             safeSnapshot.funprespParticipacao === 'patrocinado' &&
@@ -444,6 +446,4 @@ export const hydrateCalculatorState = (snapshot: unknown, savedRows: PayslipResu
     };
 };
 
-export const loadCalculatorDraftState = (): CalculatorState => {
-    return INITIAL_STATE;
-};
+export const loadCalculatorDraftState = (): CalculatorState => INITIAL_STATE;

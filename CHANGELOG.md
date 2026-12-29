@@ -1,3 +1,15 @@
+## Regime previdenciário confirmado — 29/12/2026
+
+- **Pergunta em Dados básicos:** “Sem limite do teto do INSS”, “Limitada ao teto do INSS” ou “Não sei”. A etapa de Previdência mostra a mesma resposta.
+- **Aviso:** o líquido indica o regime usado e se ele foi confirmado, com o botão “Confirmar”.
+- **“Não sei”:** orienta sobre ingresso, vínculo anterior e migração, e mostra o líquido nos dois regimes.
+- **Funpresp:** o resultado lembra quando ela não está incluída.
+- **Também informam o regime:** PDF, Excel, Meus Holerites, Minha Área, comparador e exemplos dos guias.
+- **Holerites salvos:** abrem com os mesmos valores e o regime como não confirmado.
+- **Não muda:** fórmulas, alíquotas, normas, banco e catálogo.
+- **Registro:** entrega 2 do [plano de usabilidade](src/docs/PLANO_EVOLUCAO_USABILIDADE_PJU_MPU.md#entrega-2-regime-previdenciário).
+- **Testes:** `tests/pensionRegimeConfirmation.test.tsx` e `tests/navegador/regimePrevidenciario.spec.ts`.
+
 ## Campos de reais e de horas — 29/12/2026
 
 - **Reais:** `1.234,56`, `1234,56` e `1234.56` valem R$ 1.234,56, e `1.234` vale R$ 1.234,00, em qualquer idioma do navegador. Antes, `1.234,56` podia virar R$ 1,23.

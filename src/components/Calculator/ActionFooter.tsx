@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { ChevronDown, Download, FileText, RotateCcw, Save, Table as TableIcon, User } from 'lucide-react';
 import { CalculatorState } from '../../types';
 import { formatCurrency } from '../../utils/calculations';
+import { RegimeNotice, type RegimeNoticeData } from './RegimeNotice';
 
 interface ActionFooterProps {
     state: CalculatorState;
@@ -19,6 +20,7 @@ interface ActionFooterProps {
     totalBruto?: number;
     totalDescontos?: number;
     alwaysShowOnXl?: boolean;
+    regimeNotice?: RegimeNoticeData | null;
 }
 
 export const ActionFooter: React.FC<ActionFooterProps> = ({
@@ -37,6 +39,7 @@ export const ActionFooter: React.FC<ActionFooterProps> = ({
     totalBruto,
     totalDescontos,
     alwaysShowOnXl = false,
+    regimeNotice,
 }) => {
     const exportMenu = useRef<HTMLDetailsElement>(null);
     const exportFile = (action: () => void) => {
@@ -161,6 +164,7 @@ export const ActionFooter: React.FC<ActionFooterProps> = ({
                     </details>
                 </div>
             </div>
+            {calculationReady && <RegimeNotice notice={regimeNotice} tone="light" />}
         </div>
     );
 };

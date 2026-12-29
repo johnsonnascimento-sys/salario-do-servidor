@@ -15,6 +15,7 @@ import {
   MILITARY_VACATION_TAX_LABEL,
   militaryExtraPays,
 } from '../../utils/militaryPayslip';
+import { PensionRegimeText } from '../PensionRegimeText';
 import { getPayrollPresentation } from '../../utils/payrollPresentation';
 import type { PayslipResultRow } from '../../types/user';
 import { stateCivilRowMemory } from './StateCivilMemorySection';
@@ -436,6 +437,7 @@ export const ResultsSummary: React.FC<ResultsSummaryProps> = ({
           <Calendar size={13} aria-hidden="true" className="shrink-0 text-brand-teal" />
           Ref: {state.mesRef}/{state.anoRef}
         </span>
+        <PensionRegimeText source={state} className="w-full text-body-xs text-neutral-200" />
       </div>
 
       <div className="space-y-6 p-4 sm:p-6">

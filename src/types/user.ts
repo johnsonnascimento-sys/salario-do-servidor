@@ -1,4 +1,5 @@
 ﻿import { CalculatorState } from '../types';
+import type { PensionRegimeSource } from '../utils/pensionRegimeStatus';
 
 export interface UserProfile {
   id: string;
@@ -82,7 +83,7 @@ export interface PayslipListFilters {
 
 export type PayslipSummary = Pick<UserPayslip,
   'id' | 'title' | 'agency_slug' | 'agency_name' | 'month_ref' | 'year_ref' | 'notes' | 'liquido'
->;
+> & PensionRegimeSource;
 
 export interface PayslipListResult {
   data: PayslipSummary[];

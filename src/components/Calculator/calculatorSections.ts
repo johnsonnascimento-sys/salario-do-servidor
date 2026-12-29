@@ -80,7 +80,7 @@ export const CALCULATOR_SECTIONS: CalculatorSection[] = [
         label: 'Dados básicos',
         Icon: UserRound,
         groupId: 'base',
-        description: 'Informe seu cargo, classe, padrão e função.',
+        description: 'Informe seu cargo, classe, padrão, função e regime previdenciário.',
     },
     {
         label: 'Adicional de Qualificação (AQ)',

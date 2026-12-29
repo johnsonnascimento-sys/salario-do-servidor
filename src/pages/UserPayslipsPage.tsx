@@ -1,9 +1,7 @@
 ﻿import React, { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  ArrowDown,
-  ArrowUp,
-  ArrowUpDown,
+  ArrowDown, ArrowUp, ArrowUpDown,
   Building2,
   Calendar,
   ChevronLeft,
@@ -21,6 +19,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useUserPayslips } from '../hooks/user/useUserPayslips';
+import { PensionRegimeText } from '../components/PensionRegimeText';
 import { formatCurrency } from '../utils/calculations';
 import { exportToExcel, exportToPDF } from '../services/exportService';
 import type { CalculatorState } from '../types';
@@ -388,6 +387,7 @@ export default function UserPayslipsPage() {
                         <span className="font-mono tabular-nums text-body font-bold text-neutral-900 dark:text-white">
                           {formatCurrency(item.liquido)}
                         </span>
+                        <PensionRegimeText source={item} className="ml-auto mt-0.5 max-w-48 whitespace-normal text-body-xs text-neutral-600 dark:text-neutral-400" />
                       </td>
                       <td className="px-4 py-3.5 align-middle">
                         <div className="flex items-center justify-end gap-1.5">

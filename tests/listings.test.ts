@@ -39,8 +39,15 @@ test('holerites enviam somente o resumo e mantêm filtros e ordenação por comp
     assert.equal(params.get('year_ref'), 'eq.2018');
     assert.equal(params.get('month_ref'), 'eq.JANEIRO');
     assert.match(params.get('or') ?? '', /notes\.ilike/);
-    const columns = params.get('select')?.split(',') ?? [];
+    const [columns, regimeColumns] = [false, true].map(fromJson =>
+      (params.get('select')?.split(',') ?? []).filter(column => column.includes('calculator_state') === fromJson));
     assert.deepEqual(columns, ['id', 'title', 'agency_slug', 'agency_name', 'month_ref', 'year_ref', 'notes', 'liquido']);
+    // Do preenchimento vem só o que diz o regime usado no líquido.
+    assert.deepEqual(regimeColumns, [
+      'regimePrev:calculator_state->>regimePrev', 'regimePrevConfirmacao:calculator_state->>regimePrevConfirmacao',
+      'funprespParticipacao:calculator_state->>funprespParticipacao', 'commissionProfile:calculator_state->commissionProfile',
+      'military:calculator_state->military', 'stateCivil:calculator_state->stateCivil',
+    ]);
     const values: Record<string, unknown> = historical;
     return json([Object.fromEntries(columns.map(column => [column, values[column]]))], { 'content-range': '10-10/11' });
   });

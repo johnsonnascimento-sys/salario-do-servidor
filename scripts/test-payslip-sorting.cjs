@@ -165,6 +165,10 @@ test('Table headers expose accessible sorting and reset the page on every click'
       filters, loading, error, yearOptions: [2026], result: { data: [], page: 2, pageSize: 10, count: 24 },
       reload: async (next) => { requests.push(next); },
     }) },
+    '../components/PensionRegimeText': loadSource('src/components/PensionRegimeText.tsx', {
+      react: React, 'react/jsx-runtime': require('react/jsx-runtime'),
+      '../utils/pensionRegimeStatus': loadSource('src/utils/pensionRegimeStatus.ts', {}),
+    }),
     '../utils/calculations': { formatCurrency: String },
     '../services/exportService': {},
   });
