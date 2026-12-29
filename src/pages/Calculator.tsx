@@ -25,7 +25,7 @@ import {
 } from '../components/Calculator/calculatorStepBadges';
 import type { CalculatorSearchDestination } from '../components/Calculator/calculatorSearchIndex';
 import { calculatorTargetClass, useCalculatorTargetFocus } from '../components/Calculator/hooks/useCalculatorTargetFocus';
-import { CalculatorFeedback } from '../components/Calculator/CalculatorFeedback';
+import { CalculatorFeedback, CareerGratificationSuggestion } from '../components/Calculator/CalculatorFeedback';
 import { CalculatorStatusView } from '../components/Calculator/CalculatorStatusView';
 import { CalculatorResultStep } from '../components/Calculator/CalculatorResultStep';
 import { LivePayslipSidebar } from '../components/Calculator/LivePayslipSidebar';
@@ -40,8 +40,6 @@ import { HubOrgSwitcherModal } from '../components/Calculator/HubOrgSwitcherModa
 import { useCalculatorHub } from '../components/Calculator/hooks/useCalculatorHub';
 import { StatePayrollCalculator } from '../components/Calculator/StatePayrollCalculator';
 import { resolveOrgCapabilities } from '../services/config/orgCapabilities';
-import { CAREER_PARAM, suggestedCareerGratification } from '../services/config/catalogCareerSelection';
-import { getSpecificGratificationOptionLabel, isActiveSpecificGratification } from '../utils/gratificationSelection';
 import DonationModal from '../components/DonationModal';
 import { INITIAL_STATE } from '../types';
 import { clearLegacyCalculatorStorage } from '../utils/privateSessionStorage';
@@ -248,10 +246,6 @@ export default function Calculator() {
         );
     }
 
-    const gratification = step === CALCULATOR_STEP.basic && !preserveRestoredGlobals && !state.commissionProfile
-        && !isActiveSpecificGratification(state.gratEspecificaTipo)
-        ? suggestedCareerGratification(new URLSearchParams(location.search).get(CAREER_PARAM), state.cargo, courtConfig) : undefined;
-    const showGratification = gratification && resolveOrgCapabilities(courtConfig).specificGratification.options.includes(gratification);
     const regimeStatus = describePensionRegime(effectiveState);
     const regimeNotice = regimeStatus && { status: regimeStatus, nets: regimeNets, onConfirm: () => selectSearchResult({ kind: 'element', step: CALCULATOR_STEP.basic, elementId: PENSION_REGIME_QUESTION_ID }) };
     const onExportPDF = unlessInvalidEntry(() => exportPayslip('pdf'));
@@ -393,14 +387,9 @@ export default function Calculator() {
                                 </div>
                             )}
 
-                            {showGratification && <div className="flex flex-wrap items-center justify-between gap-x-4 rounded-xl border border-brand-blue/25 bg-brand-blue/5 px-4 py-2 text-body-sm dark:border-brand-sky/30 dark:bg-brand-sky/10">
-                                <p>Recebe {getSpecificGratificationOptionLabel(gratification)}? Confira se ela aparece no seu contracheque.</p>
-                                <button type="button" className="min-h-11 font-semibold text-brand-blue underline dark:text-brand-sky"
-                                    onClick={() => selectSearchResult({ kind: 'element', step: CALCULATOR_STEP.specialCompensation, elementId: 'gratificacao-especifica' })}>
-                                    Conferir gratificação
-                                </button>
-                            </div>}
-
+                            {step === CALCULATOR_STEP.basic && !preserveRestoredGlobals && (
+                                <CareerGratificationSuggestion state={state} search={location.search} config={courtConfig} onSelect={selectSearchResult} />
+                            )}
                             <DynamicPayrollForm
                                 step={step}
                                 presetSearchDestination={searchDestination?.kind === 'preset' && searchDestination.step === step ? searchDestination : null}

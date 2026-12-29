@@ -52,7 +52,9 @@ test('falha ao gerar arquivo mostra uma nova tentativa, sem perder os valores', 
         };
     });
     await resultado(page).getByRole('button', { name: 'PDF', exact: true }).click();
-    await expect(page.getByText('Não foi possível gerar o arquivo em PDF. Seus dados foram mantidos.')).toBeVisible();
+    const aviso = page.getByRole('status').filter({ hasText: 'Não foi possível gerar o arquivo em PDF. Seus dados foram mantidos.' });
+    await expect(aviso).toBeInViewport();
+    await expect(aviso).toBeFocused();
     await expect(pedidoPix(page)).toHaveCount(0);
     await esperarLiquido(page, 9004.21);
     const [arquivo] = await Promise.all([
