@@ -150,6 +150,10 @@ export interface OccupationalPayCapabilitiesConfig {
   usesCjfCommissionReference?: boolean;
   /** `true` quando a norma do órgão usa o vencimento de origem do cedido sem o limite do C13 de analista. */
   externalBaseWithoutLimit?: boolean;
+  /** Aviso do órgão nos cards de insalubridade e periculosidade. */
+  notice?: string;
+  /** Sigla do órgão sem norma própria sobre GAS com periculosidade: o alerta diz "pode ser vedada". */
+  gasCumulationUnsettledOrgan?: string;
   insalubridadeNormBadge?: string;
   dangerPayNormativeProfile?: 'cjf' | 'mpu' | 'generic';
   ionizingRadiationEnabled?: boolean;
@@ -272,6 +276,8 @@ export interface ResolvedOrgCapabilities {
   occupationalPay: {
     usesCjfCommissionReference: boolean;
     externalBaseWithoutLimit: boolean;
+    notice?: string;
+    gasCumulationUnsettledOrgan?: string;
     insalubridadeNormBadge: string;
     dangerPayNormativeProfile: 'cjf' | 'mpu' | 'generic';
     ionizingRadiationEnabled: boolean;

@@ -5,6 +5,8 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { PGlite } from '@electric-sql/pglite';
 import { DailiesCard } from '../src/components/Calculator/cards/DailiesCard';
+import { DangerPayCard } from '../src/components/Calculator/cards/DangerPayCard';
+import { OccupationalPayCard } from '../src/components/Calculator/cards/OccupationalPayCard';
 import { GaactaCompensatoryLeaveCard } from '../src/components/Calculator/cards/GaactaCompensatoryLeaveCard';
 import { mapStateToAgencyParams } from '../src/services/agency/adapters/stateToParams';
 import { AgencyCalculationEngine } from '../src/services/agency/engine/AgencyCalculationEngine';
@@ -223,5 +225,47 @@ test('STF: ficha, lista de reserva e migration iguais; a migration só grava sob
         assert.deepEqual((await rows()).find(row => row.org_slug === 'stf').configuration, { payroll_rules: {} });
     } finally {
         await db.close();
+    }
+});
+
+test('STF: periculosidade, insalubridade e substituição contam no teto; hora extra e noturno só têm aviso', async () => {
+    const period = { valid_from: '2025-02-01', valid_to: null, source: 'Fonte de teste' };
+    const taxes = { pss: false as const, pssSource: 'PSS', incomeTaxSource: 'IR', funprespSource: 'Funpresp' };
+    const cjf = { ...period, externalBase: 'limited_origin' as const, exclusiveBase: 'reference' as const, rgpsSource: 'INSS' };
+    const full = { ...config, dangerPayEnabled: true, cjfOccupationalPay: { versions: [cjf] }, pjuOccupationalCeiling: { versions: [period] },
+        federalDangerPay: { versions: [{ ...period, ...taxes, rates: { danger: 10 } }] } } as typeof config;
+    const total = async (patch: Partial<CalculatorState>, base = 'manual') => (await engine.calculateTotal(mapStateToAgencyParams(stateOf({ funcao: 'cj1', gaactaAtivo: true,
+        ...(base === 'manual' ? { gaactaManualBase: true, gaactaBaseManualValor: 40171.37 } : { gaactaOutrasParcelas: 12000 }), ...patch }), 'stf', full))).breakdown as any;
+    const danger = { occupationalPayEntries: [{ id: 'd', modality: 'danger' as const, dangerNoPssOption: true }] };
+    const substitution = { substitutionEntries: [{ id: 's', dias: { cj4: 10 }, isEA: false }] } as unknown as Partial<CalculatorState>;
+    for (const base of ['manual', 'composta']) {
+        const plain = await total({}, base);
+        for (const patch of [danger, substitution]) {
+            const other = await total(patch, base);
+            const extra = patch === danger ? other.occupationalPayMemories[0].amount : other.substituicao;
+            assert.ok(extra > 0, 'verba calculada');
+            const cheio = plain.gaacta + plain.gaactaCorteTeto;
+            near(other.gaacta + other.gaactaCorteTeto, cheio, 'a base não muda');
+            const folga = plain.gaactaCorteTeto > 0 ? plain.gaacta : 46366.19 - (base === 'manual' ? 40171.37 : plain.gaactaBase);
+            near(other.gaacta, Math.min(cheio, Math.max(0, folga - extra)), base);
+        }
+    }
+    const notice = /Horas extras e adicional noturno não entram nesta conta do teto/;
+    assert.match(gaactaCard({ adicionalNoturnoTotal: 100 }), notice);
+    assert.match(gaactaCard({ heTotal: 100 }), notice);
+    assert.doesNotMatch(gaactaCard(), notice);
+    assert.doesNotMatch(gaactaCard({ heTotal: 100 }, electoral), notice);
+});
+
+test('STF: alerta de GAS sem afirmar vedação e aviso do trabalho híbrido nos dois cards', () => {
+    const state = stateOf({ gratEspecificaTipo: 'gas', occupationalPayEntries: [{ id: 'd', modality: 'danger', dangerNoPssOption: true }] });
+    const danger = (courtConfig: typeof config) => renderToStaticMarkup(createElement(DangerPayCard, { state, update: () => undefined, entryId: 'd', courtConfig, styles: {} as any }));
+    const unhealthy = (courtConfig: typeof config) => renderToStaticMarkup(createElement(OccupationalPayCard, { state: stateOf({}), update: () => undefined, courtConfig, styles: {}, competenciaReferencia: '2026-11' }));
+    assert.match(danger(config), /pode ser vedada.*Não encontramos norma do STF/);
+    assert.doesNotMatch(danger(config), /Vedação:/);
+    assert.match(danger(electoral), /Vedação:/);
+    for (const render of [danger, unhealthy]) {
+        assert.match(render(config), /No trabalho híbrido, o STF paga o adicional na proporção das horas presenciais/);
+        assert.doesNotMatch(render(electoral), /trabalho híbrido/);
     }
 });

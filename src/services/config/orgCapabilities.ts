@@ -293,6 +293,8 @@ export const resolveOrgCapabilities = (
     occupationalPay: {
       usesCjfCommissionReference: caps?.occupationalPay?.usesCjfCommissionReference ?? false,
       externalBaseWithoutLimit: caps?.occupationalPay?.externalBaseWithoutLimit ?? false,
+      notice: caps?.occupationalPay?.notice,
+      gasCumulationUnsettledOrgan: caps?.occupationalPay?.gasCumulationUnsettledOrgan,
       insalubridadeNormBadge: caps?.occupationalPay?.insalubridadeNormBadge ?? 'Lei nº 8.270/1991, art. 12',
       dangerPayNormativeProfile: caps?.occupationalPay?.dangerPayNormativeProfile ?? 'generic',
       ionizingRadiationEnabled: caps?.occupationalPay?.ionizingRadiationEnabled ?? false,

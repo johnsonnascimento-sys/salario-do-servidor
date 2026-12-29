@@ -368,7 +368,7 @@ export const buildPresetHelpContent = (
               </>
             )}
             {caps.specificGratification.options.some(option => option === 'gae' || option === 'gas') && (
-              <p>{caps.specificGratification.options.includes('gae') ? 'Quem recebe GAS não acumula a periculosidade, segundo decisões do CJF e norma do STJ. Com a GAE, a soma pode ser negada.' : 'Com a GAS, a soma pode ser negada.'} O card avisa e não bloqueia o cálculo.</p>
+              <p>{caps.occupationalPay.gasCumulationUnsettledOrgan ? `Com a GAS, a soma pode ser negada: o CJF já a vedou, mas não encontramos norma do ${caps.occupationalPay.gasCumulationUnsettledOrgan}. Com a GAE, também pode ser negada.` : caps.specificGratification.options.includes('gae') ? 'Quem recebe GAS não acumula a periculosidade, segundo decisões do CJF e norma do STJ. Com a GAE, a soma pode ser negada.' : 'Com a GAS, a soma pode ser negada.'} O card avisa e não bloqueia o cálculo.</p>
             )}
             <p>A apuração usa IR mensal e fica fora do PSS na ausência de opção de inclusão.</p>
           </>

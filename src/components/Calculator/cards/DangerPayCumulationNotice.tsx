@@ -7,8 +7,9 @@ import { getDangerPayCumulationNotice, hasDangerPay } from '../../../utils/dange
 /** Aviso sem bloqueio, nos cards de GAE/GAS e de Periculosidade. */
 export function DangerPayCumulationNotice({ state, courtConfig }: { state: CalculatorState; courtConfig?: CourtConfig }) {
     if (!hasDangerPay(state)) return null;
-    const isMpuNorm = resolveOrgCapabilities(courtConfig).specificGratification.normativeProfile === 'mpu';
-    const notice = getDangerPayCumulationNotice(state.gratEspecificaTipo, isMpuNorm);
+    const caps = resolveOrgCapabilities(courtConfig);
+    const isMpuNorm = caps.specificGratification.normativeProfile === 'mpu';
+    const notice = getDangerPayCumulationNotice(state.gratEspecificaTipo, isMpuNorm, caps.occupationalPay.gasCumulationUnsettledOrgan);
     if (!notice) return null;
     return (
         <div role="alert" className="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-3 text-body-xs leading-relaxed text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/30 dark:text-amber-200">

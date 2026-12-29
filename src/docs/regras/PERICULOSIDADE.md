@@ -44,4 +44,4 @@ A personalização da base oferece a [seleção individual de GAACTA e das duas 
 
 ## STF
 
-[IN nº 306/2024](https://atosnormativos-api.stf.jus.br/api/normativo/apresentacao/ULUJoJIBMi2vwso7IQPE), art. 7º: 10% sobre o vencimento do cargo efetivo. Nenhuma vedação própria de somar com a GAS foi encontrada: vale o alerta geral.
+[IN nº 306/2024](https://atosnormativos-api.stf.jus.br/api/normativo/apresentacao/ULUJoJIBMi2vwso7IQPE), art. 7º: 10% sobre o vencimento do cargo efetivo. Nenhuma vedação própria de somar com a GAS foi encontrada: o alerta diz “pode ser vedada” e cita a decisão do CJF (`org_capabilities.occupationalPay.gasCumulationUnsettledOrgan`). No trabalho híbrido, vale o mesmo aviso da [insalubridade](INSALUBRIDADE.md#stf).

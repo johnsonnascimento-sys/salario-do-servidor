@@ -138,8 +138,8 @@ Percentual por hora sobre o maior vencimento básico federal. Os outros ramos us
 1. **Adicional noturno.** Não há norma geral do STF. A IN nº 336/2026 repete a Lei nº 8.112/1990: das 22h às 5h, no plantão da Polícia Judicial. Não diz a base nem o divisor.
 2. **Substituição (art. 84).** Proporcional aos dias. Nos primeiros 30, a remuneração mais vantajosa; depois, e na vacância desde o início, a da substituição. Igual ao STJ. Só para quem foi designado adjunto ou substituto.
 3. **Indenização de transporte.** Só para o Analista da área de Execução de Mandados. Inteira com 20 dias de serviço externo, ou 1/20 por dia, paga no mês seguinte e nunca junto com diária. O valor é fixado pelo Diretor-Geral, em ato não encontrado.
-4. **Insalubridade e periculosidade.** 5%, 10% ou 20%, e 10% para periculosidade e raios X, sobre o vencimento básico. Cedido: vencimento de origem, sem o limite do C13 que existe no STJ, na Justiça Federal e no TJDFT. CJ sem vínculo: C13 de analista. No trabalho híbrido, é proporcional aos dias presenciais.
-5. **GAS com periculosidade.** Nenhuma vedação própria do STF foi encontrada. A IN nº 306/2024 e a [Portaria Conjunta nº 1/2007](https://atosnormativos-api.stf.jus.br/api/normativo/apresentacao/1214) não tratam do assunto. O alerta atual, que diz "pode ser vedada" e não bloqueia, serve sem mudança.
+4. **Insalubridade e periculosidade.** 5%, 10% ou 20%, e 10% para periculosidade e raios X, sobre o vencimento básico. Cedido: vencimento de origem, sem o limite do C13 que existe no STJ, na Justiça Federal e no TJDFT. CJ sem vínculo: C13 de analista. No trabalho híbrido, é proporcional às horas presenciais (art. 3º, §§ 4º e 5º): o card avisa, sem fazer a conta.
+5. **GAS com periculosidade.** Nenhuma vedação própria do STF foi encontrada. A IN nº 306/2024 e a [Portaria Conjunta nº 1/2007](https://atosnormativos-api.stf.jus.br/api/normativo/apresentacao/1214) não tratam do assunto. O alerta do STF diz "pode ser vedada", cita a decisão do CJF e não bloqueia.
 6. **13º.** 1/12 da remuneração de dezembro por mês, proporcional a cada FC ou CJ, inclusive em substituição. Metade é antecipada em janeiro, ou em junho para quem tomou posse de 2/1 a 10/6. Cálculo igual ao da Regra geral.
 7. **Férias.** Terço pago inteiro no primeiro período, em até três parcelas de férias. A antecipação é opcional e devolvida em uma ou duas parcelas.
 8. **Vencimentos, CJ e FC.** A tabela da Resolução nº 912/2026 é a que o simulador já usa.
@@ -184,6 +184,7 @@ Aprovadas pelo responsável pelo projeto em 29/12/2026.
 | 8 | Divisor da substituição | 30, com aviso, como no STJ e no TJDFT |
 | 9 | Base da insalubridade do cedido | Seguir a norma do STF, sem o limite do C13 |
 | 10 | Indenização de transporte, licença compensatória e penosidade | Desligadas |
+| 11 | Horas extras e adicional noturno no limite da GAACTA | Fora da conta, com aviso no card |
 
 ## Falta confirmar
 
@@ -194,7 +195,8 @@ Aprovadas pelo responsável pelo projeto em 29/12/2026.
 5. Acúmulo da GAACTA com horas extras.
 6. Base e divisor do adicional noturno e divisor da substituição.
 7. GAS com periculosidade no STF.
-8. Alcance da hora extra para FC, CJ e cedido.
+8. Se horas extras e adicional noturno contam no limite da GAACTA.
+9. Alcance da hora extra para FC, CJ e cedido.
 
 ## Para sair do beta
 

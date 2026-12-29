@@ -429,7 +429,7 @@
           "CJ-1 a CJ-4 recebem em qualquer unidade, inclusive cedidos. Magistrado não recebe (art. 1º).",
           "São 15% no CJ-1, 17% no CJ-2, 20% no CJ-3 e 22,5% no CJ-4. O CJ-3 em chefia de gabinete recebe 22,5% se o cargo tiver, formalmente, a direção da unidade, a coordenação de equipe e a supervisão do trabalho (art. 2º).",
           "Para quem não é da carreira do Judiciário, a base é só o valor do CJ (art. 3º, II).",
-          "A GAACTA conta no teto do funcionalismo: a calculadora paga só o que cabe até ele (art. 3º, § 1º). Quem recebe salário de outro órgão precisa conferir o corte com o tribunal.",
+          "A GAACTA conta no teto do funcionalismo: a calculadora paga só o que cabe até ele (art. 3º, § 1º). Contam no limite: vencimento, GAJ, CJ, AQ, GAE ou GAS, VPNI, ATS, periculosidade, insalubridade, substituição e os outros créditos marcados na base. Horas extras e adicional noturno ficam fora da conta, porque a norma não diz se contam. Quem recebe salário de outro órgão precisa conferir o corte com o tribunal.",
           "Exige trabalho presencial, salvo autorização da chefia (art. 6º). Continua nos afastamentos contados como efetivo exercício, menos na licença para capacitação (art. 5º)."
         ],
         "gaactaVacationNote": "O art. 4º da Resolução STF nº 919/2026 deixa a GAACTA fora da base de adicionais e gratificações, como o terço de férias. A opção GAACTA abaixo serve só para simulação.",
@@ -442,7 +442,9 @@
         "usesCjfCommissionReference": true,
         "externalBaseWithoutLimit": true,
         "insalubridadeNormBadge": "Instrução Normativa STF nº 306/2024",
-        "dangerPayNormativeProfile": "generic"
+        "dangerPayNormativeProfile": "generic",
+        "gasCumulationUnsettledOrgan": "STF",
+        "notice": "No trabalho híbrido, o STF paga o adicional na proporção das horas presenciais (Instrução Normativa STF nº 306/2024, art. 3º, §§ 4º e 5º). A calculadora mostra o valor inteiro."
       },
       "gecc": {
         "normativeProfile": "generic",

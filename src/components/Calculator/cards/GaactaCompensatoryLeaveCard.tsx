@@ -157,6 +157,8 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
     const hasOvertime = state.heTotal > 0 || state.heQtd50 > 0 || state.heQtd100 > 0 ||
         state.overtimeEntries.some(entry => entry.qtd50 > 0 || entry.qtd100 > 0 || Number(entry.valorBrutoManual) > 0);
 
+    const outsideCeiling = isGaacta && Boolean(courtConfig.gaactaRules?.valueCeiling) && (hasOvertime || (state.adicionalNoturnoTotal ?? 0) > 0);
+
     const setEnabled = (enabled: boolean) => {
         if (isGaacta) {
             updateMany({ gaactaAtivo: enabled });
@@ -334,6 +336,9 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
                 </p>}
                 {mode === 'gaacta' && ceilingCut > 0 && <p role="status" className={inputLabel}>
                     A GAACTA conta no teto do funcionalismo. O valor cheio seria {formatCurrency(state.gaactaValor + ceilingCut)}, {state.gaactaValor > 0 ? `mas só ${formatCurrency(state.gaactaValor)} cabem até o teto.` : 'mas a remuneração já chegou ao teto.'}
+                </p>}
+                {mode === 'gaacta' && outsideCeiling && <p role="status" className={inputLabel}>
+                    Horas extras e adicional noturno não entram nesta conta do teto, porque a norma não diz se contam. Confira com o tribunal.
                 </p>}
                 {mode && mode !== 'none' && <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 pt-3 dark:border-neutral-700">
                     <p className="text-body font-semibold">{calculationReady ? formatCurrency(mode === 'gaacta' ? state.gaactaValor : state.licencaValor) : 'Total aguardando cálculo'}</p>
