@@ -204,7 +204,7 @@ export const VacationCard: React.FC<VacationCardProps> = ({ state: savedState, i
                             if (e.target.checked && inputs.manualFerias) openEditor();
                             else saveField('ferias1_3', e.target.checked ? 1 : 0);
                         }} />
-                    Receber adicional no mês
+                    {inputs.feriasAntecipadas ? 'Incluir adicional para conferir o abatimento' : 'Receber adicional no mês'}
                 </label>
                 <p className="text-body-xs text-neutral-500 dark:text-neutral-400">
                     {inputs.manualFerias ? 'Valor manual' : 'Cálculo automático'}
@@ -218,10 +218,10 @@ export const VacationCard: React.FC<VacationCardProps> = ({ state: savedState, i
                                 checked={Boolean(inputs.feriasAntecipadas)}
                                 onChange={e => handleClosedFeriasAntecipadasChange(e.target.checked)}
                             />
-                            Já recebi o 1/3 de férias em mês anterior
+                            Já recebi o adicional de férias antes
                         </label>
                         <p className="ml-6 text-body-xs text-neutral-500 dark:text-neutral-400">
-                            Marque se recebeu em contracheque anterior (ex.: pago em dezembro e descontado em janeiro, sem novo IR).
+                            Se o adicional veio em outro contracheque, a folha deste mês abate o valor antecipado, sem cobrar Imposto de Renda sobre ele de novo.
                         </p>
                         {inputs.feriasAntecipadas && (
                             <div className="mt-3 ml-6 space-y-2">
@@ -261,6 +261,18 @@ export const VacationCard: React.FC<VacationCardProps> = ({ state: savedState, i
                     </p>
                 )}
                 {feriasAtivo && changedCredits.length > 0 && <p role="status" className="text-body-xs text-warning-700 dark:text-warning-300">IR alterado por você nas férias: {changedCredits.map(credit => credit.label).join(', ')}.</p>}
+                {calculationReady && !feriasAtivo && !inputs.feriasAntecipadas &&
+                    <p className="text-body-xs text-neutral-500 dark:text-neutral-400">
+                        O adicional está zerado. Marque o recebimento neste mês ou informe o valor em Personalizar cálculo.
+                    </p>}
+                {calculationReady && feriasAtivo && !inputs.feriasAntecipadas && !savedState.ferias1_3 &&
+                    <p className="text-body-xs text-neutral-500 dark:text-neutral-400">
+                        A base do adicional está zerada. Confira as parcelas ou o valor informado em Personalizar cálculo.
+                    </p>}
+                {calculationReady && inputs.feriasAntecipadas && savedState.ferias1_3 > 0 && savedState.feriasDesc === savedState.ferias1_3 &&
+                    <p className="text-body-xs text-neutral-500 dark:text-neutral-400">
+                        O líquido do adicional está zerado porque já foi pago e abatido por inteiro nesta folha.
+                    </p>}
                 {overview}
                 <div className="flex justify-end border-t border-neutral-200 pt-4 dark:border-neutral-700">
                     <button ref={buttonRef} type="button" className={actionClass} onClick={openEditor}><SlidersHorizontal size={16} aria-hidden="true" />Personalizar cálculo</button>

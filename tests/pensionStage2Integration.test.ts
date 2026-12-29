@@ -134,7 +134,7 @@ test('completed linked history can be saved and exported; subsequent incomplete 
     } });
     const io = (globalThis as any).__pensionPendingIO = {
         location: { state: null, search: '?editPayslipId=saved', pathname: '/calculadora/jmu' },
-        user: { id: 'teste', user_metadata: {} }, exports: 0, downloads: 0, writes: 0, saved: null,
+        user: { id: 'teste', user_metadata: {} }, downloads: [] as string[], writes: 0, saved: null,
         configuration: { agency, agencyService: new AgencyCalculationEngine(), courtConfig: configuration(),
             loadingAgency: false, loadingConfig: false, configError: null, agencyError: null },
     };
@@ -156,14 +156,14 @@ test('completed linked history can be saved and exported; subsequent incomplete 
         assert.equal(io.writes, 1);
         assert.deepEqual(io.saved.calculator_state.pensionRetroEntries[0].vinculos, [{ rubricaId: 'historica', valor: 1000 }]);
         assert.equal(io.saved.calculator_state.pensionMemory.retroativos[0].fonteHistorica, 'https://example.test/historical-rule');
-        latest.initiateExportPDF(); latest.handleDonationComplete();
-        assert.equal(io.exports, 1); assert.equal(io.downloads, 1);
+        latest.exportPayslip('pdf');
+        assert.deepEqual(io.downloads, ['pdf']);
         const saved = JSON.stringify(io.saved);
         await act(async () => { latest.updateRubrica('historica', 'valor', 1001); });
         assert.equal(latest.calculationStatus, 'pension_pending');
-        latest.initiateExportExcel(); latest.handleDonationComplete();
+        latest.exportPayslip('excel');
         assert.deepEqual(await latest.saveCurrentPayslip(), { success: false, reason: 'calculation' });
-        assert.equal(io.writes, 1); assert.equal(io.exports, 1); assert.equal(io.downloads, 1);
+        assert.equal(io.writes, 1); assert.deepEqual(io.downloads, ['pdf']);
         assert.equal(JSON.stringify(io.saved), saved);
         assert.equal(storage.has(CALCULATOR_DRAFT_STORAGE_KEY), false);
         assert.equal(latest.state.rubricasExtras[0].valor, 1001);

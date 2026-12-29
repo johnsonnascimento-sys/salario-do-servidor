@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 29/12/2026 18:10
+Atualizado em: 29/12/2026 21:57
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -153,6 +153,12 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 2. Cada chip informa claramente o estado da verba: se não adicionada, inclusão em 1 clique; se já adicionada, rolagem suave (*scroll into view*) com destaque visual temporário até o card na tela.
 3. Cards que permitem repetição (como Hora Extra e Substituição de Função) informam a quantidade ativa no chip e oferecem botão rápido para inclusão de nova instância, mantendo configurações e cálculos estritamente isolados.
 4. No detalhamento final, rubricas repetidas devem ser apresentadas sem consolidar incidências distintas de forma ambígua.
+
+### 4.9 Exportação na calculadora
+
+1. Escolher PDF ou Excel inicia o download com um clique. Entrada inválida continua impedindo a exportação, conforme a seção 4.2.
+2. Após o primeiro arquivo gerado e enviado para download, a tela oferece apoio via Pix uma vez por sessão da aba. A oferta fica em uma chave de sessão separada do rascunho, sem dados do holerite.
+3. Se a geração falhar, a tela informa o formato e oferece nova tentativa com os dados da simulação.
 
 ## 5. Admin e seguranca operacional
 

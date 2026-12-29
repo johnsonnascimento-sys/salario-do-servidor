@@ -14,7 +14,7 @@ import { PresetGrossSummary } from '../PresetGrossSummary';
 import { toReferenceMonthIndex } from '../referenceDateUtils';
 import { SegmentedChoice } from './DailiesControls';
 import { DecimalField, MoneyField } from '../NumericTextField';
-import { unlessInvalidEntry } from '../invalidEntry';
+import { focusInvalidEntry, unlessInvalidEntry } from '../invalidEntry';
 
 type Variant = 'gaacta' | 'historica' | 'bage';
 
@@ -82,7 +82,7 @@ export function GaactaCompensatoryLeaveCard(props: Props) {
                     A GAACTA e as licenças compensatórias (como cumulação de acervo ou lotação específica) dependem de regulamento próprio de cada tribunal e não estão ativas na Regra geral do PJU.
                 </p>
                 <p className="mt-2 text-body-xs text-neutral-500 dark:text-neutral-400">
-                    Para simular regras locais, troque para um tribunal validado (como JMU ou CJF/TRFs) no seletor do topo, ou lance uma verba manual em Créditos Eventuais → Adicionar crédito avulso.
+                    Para simular regras locais, escolha o seu tribunal no seletor do topo, ou lance uma verba manual em Créditos Eventuais → Adicionar crédito avulso.
                 </p>
             </section>
         );
@@ -90,7 +90,16 @@ export function GaactaCompensatoryLeaveCard(props: Props) {
     return <div className="space-y-4">
         {showGaacta && <IndependentBenefitCard {...props} variant="gaacta" />}
         {showHistoricalLicense && <IndependentBenefitCard {...props} variant="historica" state={{ ...state, licencaModalidade: 'historica' }} />}
-        {showBage && <IndependentBenefitCard {...props} variant="bage" state={bageState} updateMany={updateBage} />}
+        {showBage && <details id="licenca-bage-card" tabIndex={-1} open={Boolean(bage?.dias)} className="scroll-mt-24">
+            <summary className="min-h-11 cursor-pointer rounded-lg border border-neutral-200 p-3 text-body font-semibold dark:border-neutral-700"
+                onClick={event => {
+                    const details = event.currentTarget.parentElement as HTMLDetailsElement;
+                    if (details.open && focusInvalidEntry()) event.preventDefault();
+                }}>
+                Licença por lotação e residência em Bagé
+            </summary>
+            <IndependentBenefitCard {...props} variant="bage" state={bageState} updateMany={updateBage} />
+        </details>}
     </div>;
 }
 
@@ -233,7 +242,7 @@ function IndependentBenefitCard({ state, updateMany, courtConfig, calculationRea
     );
 
     return (
-        <section id={isGaacta ? 'gaacta-card' : localLicense ? 'licenca-bage-card' : 'licenca-historica-card'} tabIndex={-1} className={`${styles.formSection} space-y-4`} aria-labelledby={`${id}-title`}>
+        <section id={isGaacta ? 'gaacta-card' : localLicense ? undefined : 'licenca-historica-card'} tabIndex={-1} className={`${styles.formSection} space-y-4`} aria-labelledby={`${id}-title`}>
             <CalculatorCardHeading help={{ label: `Cálculo, normas e vigência: ${title}`, content: <>
                 <p className="font-semibold">Cálculo, normas e vigência</p>
                 {isGaacta && <p><strong>GAACTA.</strong> Gratificação por Atuação de Alta Complexidade, Técnica e Administrativa {courtConfig.gaactaRules?.openToAll ? 'para quem exerce as atividades previstas na norma' : 'para ocupantes de cargos em comissão nas condições da norma aplicável'}. {rule

@@ -96,7 +96,7 @@ test('real calculator blocks save, export and download while keeping draft input
     } });
     const io = (globalThis as any).__pensionPendingIO = {
         location: { state: null, search: '?editPayslipId=saved', pathname: '/calculadora/jmu' },
-        user: { id: 'teste', user_metadata: {} }, exports: 0, downloads: 0, writes: 0, saved: null,
+        user: { id: 'teste', user_metadata: {} }, downloads: [] as string[], writes: 0, saved: null,
         configuration: { agency, agencyService: new AgencyCalculationEngine(), courtConfig: config,
             loadingAgency: false, loadingConfig: false, configError: null, agencyError: null },
     };
@@ -107,18 +107,18 @@ test('real calculator blocks save, export and download while keeping draft input
         await act(async () => { tree = create(React.createElement(Probe)); });
         await act(async () => { latest.setState(initial()); });
         assert.equal(latest.calculationReady, true);
-        latest.initiateExportPDF(); latest.initiateExportExcel(); latest.handleDonationComplete();
+        latest.exportPayslip('pdf'); latest.exportPayslip('excel');
         let saved: Awaited<ReturnType<typeof latest.saveCurrentPayslip>>;
         await act(async () => { saved = await latest.saveCurrentPayslip(); });
         assert.equal(saved!.success, true);
-        assert.equal(io.exports, 2); assert.equal(io.downloads, 1); assert.equal(io.writes, 1);
+        assert.deepEqual(io.downloads, ['pdf', 'excel']); assert.equal(io.writes, 1);
         const originalSaved = JSON.stringify(io.saved);
         await act(async () => { latest.setState(prev => ({ ...prev, rubricasExtras: [rubric] })); });
         assert.equal(latest.calculationStatus, 'pension_pending');
         assert.equal(latest.calculationReady, false);
-        latest.initiateExportPDF(); latest.initiateExportExcel(); latest.handleDonationComplete();
+        latest.exportPayslip('pdf'); latest.exportPayslip('excel');
         assert.deepEqual(await latest.saveCurrentPayslip(), { success: false, reason: 'calculation' });
-        assert.equal(io.exports, 2); assert.equal(io.downloads, 1); assert.equal(io.writes, 1);
+        assert.deepEqual(io.downloads, ['pdf', 'excel']); assert.equal(io.writes, 1);
         assert.equal(JSON.stringify(io.saved), originalSaved);
         assert.deepEqual(latest.resultRows, []);
         assert.deepEqual(latest.state.rubricasExtras, [rubric]);

@@ -305,7 +305,7 @@ test('ConfigService lança OrgComingSoonError para status coming_soon e useCalcu
       if (slug === 'operational-error') return { data: null, error: { message: 'offline' } };
       if (slug === 'stj') return { data: { org_slug: slug, org_name: 'Nome no catálogo', status: 'beta' }, error: null };
       if (slug === 'senado' || slug === 'rfb') return {
-        data: { org_slug: slug, org_name: slug.toUpperCase(), status: 'coming_soon' }, error: null,
+        data: { org_slug: slug, org_name: slug.toUpperCase(), status: 'coming_soon', branch: slug === 'senado' ? 'legislativo' : 'executivo' }, error: null,
       };
       return { data: null, error: null };
     },

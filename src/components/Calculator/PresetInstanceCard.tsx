@@ -151,7 +151,7 @@ export const PresetInstanceCard: React.FC<PresetInstanceCardProps> = ({
                 onVacationEditingChange={setVacationEditing}
                 onThirteenthEditingChange={setThirteenthEditing}
                 vacationOverview={instance.presetId === 'ferias' ? <VacationOverview lines={lines} calculationReady={calculationReady} /> : undefined}
-                thirteenthOverview={instance.presetId === 'decimo' ? <ThirteenthOverview lines={lines} calculationReady={calculationReady} /> : undefined}
+                thirteenthOverview={instance.presetId === 'decimo' ? <ThirteenthOverview lines={lines} calculationReady={calculationReady} advanceDebit={advanceDebit} /> : undefined}
                 state={state}
                 update={update}
                 styles={styles}

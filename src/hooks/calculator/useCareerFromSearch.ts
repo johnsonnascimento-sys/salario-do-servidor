@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import type { CalculatorState, CourtConfig } from '../../types';
 import { CAREER_PARAM, resolveCareerSelection } from '../../services/config/catalogCareerSelection';
 
@@ -14,13 +14,16 @@ interface UseCareerFromSearchArgs {
 
 /** Abre o simulador com o cargo encontrado na busca, uma única vez: depois vale a escolha da pessoa. */
 export function useCareerFromSearch({ locationSearch, slug, courtConfig, skip, updateMany }: UseCareerFromSearchArgs) {
-    const appliedRef = useRef(false);
+    const [applied, setApplied] = useState(false);
+    const career = new URLSearchParams(locationSearch).get(CAREER_PARAM);
 
     useEffect(() => {
-        if (appliedRef.current || skip || !courtConfig || courtConfig.orgSlug !== slug?.toLowerCase()) return;
-        appliedRef.current = true;
-        const career = new URLSearchParams(locationSearch).get(CAREER_PARAM);
-        const selection = career ? resolveCareerSelection(career, courtConfig) : null;
+        if (!career || applied || skip || !courtConfig || courtConfig.orgSlug !== slug?.trim().toLowerCase()) return;
+        const selection = resolveCareerSelection(career, courtConfig);
         if (selection) updateMany(selection);
-    }, [locationSearch, slug, courtConfig, skip, updateMany]);
+        setApplied(true);
+    }, [career, applied, slug, courtConfig, skip, updateMany]);
+
+    // A tela espera a escolha do link antes de iniciar seus próprios valores padrão.
+    return Boolean(career && !applied && !skip && courtConfig);
 }

@@ -52,7 +52,7 @@ test('a situação muda pelo cadastro', async () => {
 
   const split = buildWorkplaces(await catalog(withStatus(['cnj'], 'active')));
   const council = split.filter((item) => item.items.some((entry) => entry.org_slug === 'cnj'));
-  assert.deepEqual(council.map(({ name, level, target }) => [name, level, target]), [['CNJ', 'own', 'cnj']]);
+  assert.deepEqual(council.map(({ name, level, target }) => [name, level, target]), [['Conselho Nacional de Justiça', 'own', 'cnj']]);
 
   const offline = buildWorkplaces(await catalog(withStatus(['pju-geral'], 'coming_soon')));
   assert.equal(offline.find((item) => item.id === 'demais-tribunais')?.target, null);
@@ -97,7 +97,7 @@ test('a lista mostra a situação de cada ramo e o atalho para simular', async (
   const hrefs = tree.root.findAllByType('a').map((link) => String(link.props.href));
   assert.deepEqual(hrefs.filter((href) => href.startsWith('/')), EXPECTED.map(([, , target]) => `/simulador/${target}`));
   assert.equal(hrefs.filter((href) => href.startsWith('mailto:')).length, 1);
-  assert.match(text(tree), /Regras próprias, em beta/);
+  assert.match(text(tree), /Em beta/);
   assert.match(workplaceLevelText({ level: 'general', rules: 'Normas do TSE' }).note, /Normas do TSE em preparação/);
   assert.doesNotMatch(text(tree), /TJSP|PMESP|Executivo|Legislativo|Em breve/);
   assert.match(workplaceLevelText({ level: 'general' }).note, /norma local/);
@@ -139,7 +139,7 @@ test('a busca abre o simulador pelo botão, pelo teclado e avisa quando o órgã
   await type('INSS');
   await submit();
   assert.equal(visited.length, 2);
-  assert.match(text(tree), /O site atende só o PJU e o MPU/);
+  assert.match(text(tree), /Busque um órgão do Poder Judiciário da União ou do Ministério Público da União/);
   await act(async () => { tree.unmount(); });
 });
 

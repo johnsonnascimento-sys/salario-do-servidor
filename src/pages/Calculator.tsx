@@ -40,6 +40,8 @@ import { HubOrgSwitcherModal } from '../components/Calculator/HubOrgSwitcherModa
 import { useCalculatorHub } from '../components/Calculator/hooks/useCalculatorHub';
 import { StatePayrollCalculator } from '../components/Calculator/StatePayrollCalculator';
 import { resolveOrgCapabilities } from '../services/config/orgCapabilities';
+import { CAREER_PARAM, suggestedCareerGratification } from '../services/config/catalogCareerSelection';
+import { getSpecificGratificationOptionLabel, isActiveSpecificGratification } from '../utils/gratificationSelection';
 import DonationModal from '../components/DonationModal';
 import { INITIAL_STATE } from '../types';
 import { clearLegacyCalculatorStorage } from '../utils/privateSessionStorage';
@@ -53,12 +55,11 @@ export default function Calculator() {
         state, effectiveState, calculationStatus, calculationError, calculationPending,
         pensionContexts, regimeNets, calculationReady, isCeilingEstimate, canSaveOrExport,
         loadingAgency, agencyError, update, updateMany, updateSubstDays,
-        courtConfig, loadingConfig, resultRows, dailiesResultRows, exportError,
-        donationModalOpen, setDonationModalOpen, handleDonationComplete,
-        initiateExportPDF, initiateExportExcel, navigate, pendingExportType,
+        courtConfig, loadingConfig, resultRows, dailiesResultRows, failedExport,
+        donationModalOpen, setDonationModalOpen, exportPayslip, navigate,
         addRubrica, removeRubrica, updateRubrica, setState, agencyName, activeHub, savedNotice, dismissSavedNotice,
         configError, unavailableStatus, saveCurrentPayslip, savingPayslip, restoreSavedView,
-        slug, account, sessionEpoch, draftToRestore,
+        slug, account, sessionEpoch, draftToRestore, selectingCareer,
     } = useCalculator();
 
     const location = useLocation();
@@ -221,7 +222,7 @@ export default function Calculator() {
         hub, hubMembers, loadingHubMembers, switcherOpen, openSwitcher, closeSwitcher,
         selectHubOrg, switchFeedback, dismissSwitchFeedback, isGeneralHubProfile,
     } = useCalculatorHub({ routeHub: activeHub, courtConfig, state, setState, navigate, locationSearch: location.search });
-    const loading = loadingConfig || loadingAgency || draftToRestore.status === 'waiting';
+    const loading = loadingConfig || loadingAgency || selectingCareer || draftToRestore.status === 'waiting';
     const unavailable = Boolean(agencyError || configError || !courtConfig);
     const resolvedAgencyName = activeHub ? activeHub.org_name : loadingAgency || agencyError || configError ? undefined : agencyName;
     const header = (
@@ -247,17 +248,23 @@ export default function Calculator() {
         );
     }
 
+    const gratification = step === CALCULATOR_STEP.basic && !preserveRestoredGlobals && !state.commissionProfile
+        && !isActiveSpecificGratification(state.gratEspecificaTipo)
+        ? suggestedCareerGratification(new URLSearchParams(location.search).get(CAREER_PARAM), state.cargo, courtConfig) : undefined;
+    const showGratification = gratification && resolveOrgCapabilities(courtConfig).specificGratification.options.includes(gratification);
     const regimeStatus = describePensionRegime(effectiveState);
     const regimeNotice = regimeStatus && { status: regimeStatus, nets: regimeNets, onConfirm: () => selectSearchResult({ kind: 'element', step: CALCULATOR_STEP.basic, elementId: PENSION_REGIME_QUESTION_ID }) };
+    const onExportPDF = unlessInvalidEntry(() => exportPayslip('pdf'));
+    const onExportExcel = unlessInvalidEntry(() => exportPayslip('excel'));
     const payslipActions = {
-        regimeNotice, canSaveOrExport, savingPayslip, onExportPDF: unlessInvalidEntry(initiateExportPDF), onExportExcel: unlessInvalidEntry(initiateExportExcel),
+        regimeNotice, canSaveOrExport, savingPayslip, onExportPDF, onExportExcel,
         onSavePayslip: unlessInvalidEntry(handleSavePayslip), onOpenPayslips: openMyPayslips, onOpenAccount: draft.keepForLogin, onClearCalculator: handleClearCalculator,
     };
     const feedback = (
         <>
             <DraftNotice restored={restoredDraft?.session === draft.session} blocked={draft.blocked} onDiscard={discardDraft} />
             <CalculatorFeedback
-                exportError={exportError} saveFeedback={saveFeedback} switchFeedback={switchFeedback ?? savedNotice}
+                failedExport={failedExport} onRetryExport={canSaveOrExport ? (failedExport === 'pdf' ? onExportPDF : onExportExcel) : undefined} saveFeedback={saveFeedback} switchFeedback={switchFeedback ?? savedNotice}
                 onDismiss={() => { setSaveFeedback(''); dismissSwitchFeedback(); dismissSavedNotice(); }}
             />
         </>
@@ -265,8 +272,7 @@ export default function Calculator() {
     const dialogs = (
         <>
             <DonationModal
-                isOpen={donationModalOpen && canSaveOrExport} onClose={() => setDonationModalOpen(false)}
-                onDownloadReady={handleDonationComplete} exportType={pendingExportType} countdownSeconds={10}
+                isOpen={donationModalOpen} onClose={() => setDonationModalOpen(false)}
             />
             <LoginNoticeDialog
                 open={Boolean(loginTarget)} draftKept={Boolean(loginTarget?.draftKept)}
@@ -342,7 +348,7 @@ export default function Calculator() {
                     <div data-calculator-content className="calculator-content">
                         <CalculatorStepHeader
                             title={currentSection.label} description={stepDescription} headingRef={stepHeadingRef}
-                            groupLabel={currentGroup.label} stepIndex={step} totalSteps={CALCULATOR_SECTIONS.length}
+                            groupLabel={currentGroup.label} optional={currentSection.optional} stepIndex={step} totalSteps={CALCULATOR_SECTIONS.length}
                             mobileStep={`Etapa ${step + 1} de ${CALCULATOR_SECTIONS.length}`}
                             mobileAction={<MobileStepsButton triggerProps={mobileSteps.triggerProps} />}
                         />
@@ -387,6 +393,14 @@ export default function Calculator() {
                                 </div>
                             )}
 
+                            {showGratification && <div className="flex flex-wrap items-center justify-between gap-x-4 rounded-xl border border-brand-blue/25 bg-brand-blue/5 px-4 py-2 text-body-sm dark:border-brand-sky/30 dark:bg-brand-sky/10">
+                                <p>Recebe {getSpecificGratificationOptionLabel(gratification)}? Confira se ela aparece no seu contracheque.</p>
+                                <button type="button" className="min-h-11 font-semibold text-brand-blue underline dark:text-brand-sky"
+                                    onClick={() => selectSearchResult({ kind: 'element', step: CALCULATOR_STEP.specialCompensation, elementId: 'gratificacao-especifica' })}>
+                                    Conferir gratificação
+                                </button>
+                            </div>}
+
                             <DynamicPayrollForm
                                 step={step}
                                 presetSearchDestination={searchDestination?.kind === 'preset' && searchDestination.step === step ? searchDestination : null}
@@ -412,8 +426,8 @@ export default function Calculator() {
                                 pensionConfigurationPending={Boolean(pensionFeedback?.configuration)}
                                 resultMessage={resultMessage} isCeilingPending={isCeilingPending}
                                 courtConfig={courtConfig} agencyName={resolvedAgencyName} styles={styles} update={update}
-                                onReviewCeiling={reviewCeilingAssessment} onExportPDF={initiateExportPDF}
-                                onExportExcel={initiateExportExcel} onSavePayslip={handleSavePayslip}
+                                onReviewCeiling={reviewCeilingAssessment} onExportPDF={onExportPDF}
+                                onExportExcel={onExportExcel} onSavePayslip={handleSavePayslip}
                                 canSaveOrExport={canSaveOrExport} savingPayslip={savingPayslip}
                             />
                         </div>

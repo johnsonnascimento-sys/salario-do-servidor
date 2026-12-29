@@ -94,7 +94,7 @@ test('GratificationCard MPU/CNMP: oferece as duas modalidades de GAS no mesmo ca
     let tree: ReturnType<typeof create>;
     act(() => { tree = create(<GratificationCard state={INITIAL_STATE} update={() => {}} styles={styles} courtConfig={config} />); });
     const content = text(tree!.root);
-    assert.match(content, /GAS — Atividade de segurança \(35%\)/);
+    assert.match(content, /Gratificação de Atividade de Segurança \(GAS\) \(35%\)/);
     assert.match(content, /GAS — Pesquisa e análise \(25%\)/);
     const header = getPresetHeaderInfo('gratificacao', config, 'Gratificação Específica');
     const help = buildPresetHelpContent('gratificacao', header, config, INITIAL_STATE);

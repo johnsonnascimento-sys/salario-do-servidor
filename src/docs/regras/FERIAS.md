@@ -14,6 +14,8 @@ Regras funcionais canônicas do módulo. Leia também [PROJECT_RULES.md](../../.
 8. Na JMU e no CJF, a norma deixa a GAACTA fora da base de adicionais e gratificações (art. 4º da Resolução STM nº 397/2026 e das Resoluções CJF nº 986 e 987/2026). Ela começa desmarcada no terço. Para CJ alcançado pela regra na competência, "Personalizar cálculo" avisa que a opção serve só para simulação.
 9. No MPU, Perícia e Projeto começam desmarcadas no terço, porque a norma as exclui da base de outras vantagens ([regra 4 do MPU](GAE_GAS.md)).
 
+Na folha federal, adicionar o card de férias marca o recebimento do adicional neste mês. “Já recebi o adicional de férias antes” usa as opções de abatimento integral ou valor informado já disponíveis. Abrir um holerite só mostra a escolha gravada.
+
 O terço da folha civil estadual tem conta própria, em [Remuneração de servidor civil estadual](REMUNERACAO_CIVIL_ESTADUAL.md#eventos-terço-de-férias).
 
 A personalização da base oferece a [seleção individual de GAACTA e das duas licenças compensatórias para simulação](GAACTA_E_LICENCA_COMPENSATORIA.md#uso-em-bases-personalizadas-de-créditos-eventuais).

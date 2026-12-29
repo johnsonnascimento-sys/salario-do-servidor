@@ -25,7 +25,7 @@ const normalizeSearch = (value: string) => value.normalize('NFKD')
     .trim();
 
 const sectionAliases: Record<number, string[]> = {
-    [CALCULATOR_STEP.qualification]: ['AQ', 'títulos', 'treinamento', 'AQ títulos', 'AQ treinamento'],
+    [CALCULATOR_STEP.qualification]: ['AQ', 'títulos', 'treinamento', 'AQ títulos', 'AQ treinamento', 'pós-graduação'],
     [CALCULATOR_STEP.incomeTax]: ['IR', 'IRRF'],
     [CALCULATOR_STEP.notes]: ['anotações'],
     [CALCULATOR_STEP.result]: ['holerite', 'contracheque', 'resultado da simulação']
@@ -37,17 +37,18 @@ export const searchElement = (step: number, elementId: string, label: string, al
 
 const staticEntries = [
     searchElement(CALCULATOR_STEP.competence, 'competencia', 'Mês e ano da folha', ['mês', 'ano', 'referência', 'enquadramento normativo']),
-    searchElement(CALCULATOR_STEP.specialCompensation, 'gaacta-card', 'GAACTA', ['gratificação de alta complexidade']),
+    searchElement(CALCULATOR_STEP.specialCompensation, 'gaacta-card', 'Gratificação por Atuação de Alta Complexidade, Técnica e Administrativa (GAACTA)', ['gratificação de alta complexidade']),
     searchElement(CALCULATOR_STEP.specialCompensation, 'licenca-historica-card', 'Licença compensatória por cumulação de acervo', ['licença histórica', 'Resolução 376']),
     searchElement(CALCULATOR_STEP.specialCompensation, 'licenca-bage-card', 'Licença compensatória de Bagé', ['lotação e residência', 'Resolução 366']),
-    searchElement(CALCULATOR_STEP.personalAdvantages, 'vantagem-vpni', 'VPNI', ['vantagem pessoal nominalmente identificada']),
-    searchElement(CALCULATOR_STEP.personalAdvantages, 'vantagem-ats', 'ATS', ['adicional por tempo de serviço', 'anuênio']),
+    searchElement(CALCULATOR_STEP.personalAdvantages, 'vantagem-vpni', 'Vantagem Pessoal Nominalmente Identificada (VPNI)', ['quintos']),
+    searchElement(CALCULATOR_STEP.personalAdvantages, 'vantagem-ats', 'Adicional por Tempo de Serviço (ATS)', ['anuênio']),
     searchElement(CALCULATOR_STEP.benefits, 'aux-transporte-fixed', 'Auxílio-transporte'),
     searchElement(CALCULATOR_STEP.benefits, 'pre-escolar-fixed', 'Auxílio pré-escolar', ['creche', 'auxílio creche']),
     searchElement(CALCULATOR_STEP.benefits, 'aux-alimentacao-fixed', 'Auxílio-alimentação', ['alimentação', 'vale alimentação']),
-    searchElement(CALCULATOR_STEP.pension, 'regime-previdenciario', 'Regime previdenciário', ['RPPS', 'PSS', 'previdência']),
+    searchElement(CALCULATOR_STEP.pension, 'regime-previdenciario', 'Regime de previdência', ['regime previdenciário', 'RPPS', 'PSS', 'previdência', 'INSS', 'Instituto Nacional do Seguro Social']),
     searchElement(CALCULATOR_STEP.pension, 'abono-permanencia', 'Abono de permanência', ['abono']),
     searchElement(CALCULATOR_STEP.incomeTax, 'dependentes-ir', 'Dependentes para IR', ['dependentes', 'dedução por dependente']),
+    searchElement(CALCULATOR_STEP.discounts, 'add-payroll-discount', 'Adicionar desconto avulso', ['consignado', 'empréstimo consignado', 'sindicato', 'contribuição sindical']),
     searchElement(CALCULATOR_STEP.discounts, 'abate-teto-card', 'Abate-teto constitucional', ['abate teto', 'teto remuneratório', 'personalizar abate-teto'])
 ];
 
@@ -75,7 +76,7 @@ export const buildCalculatorSearchIndex = (config: Pick<CourtConfig, 'dailies' |
         (item.id !== 'penosidade' || isHardshipPayEnabled(config)) &&
         (item.id !== 'adicional_noturno' || config.nightShift?.enabled))
         .map(({ id, label, description, tags, category }): SearchEntry => {
-            const resolvedLabel = id === 'plano_saude' && caps.healthPlan.planName ? caps.healthPlan.planName : label;
+            const resolvedLabel = id === 'plano_saude' && caps.healthPlan.planName ? `${label} (${caps.healthPlan.planName})` : label;
             return {
                 id, label: resolvedLabel, aliases: [description, ...tags], destination: { kind: 'preset', step: category === 'descontos' ? CALCULATOR_STEP.discounts : CALCULATOR_STEP.credits, presetId: id }
             };

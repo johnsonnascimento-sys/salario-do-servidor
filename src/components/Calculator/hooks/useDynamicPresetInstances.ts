@@ -214,6 +214,12 @@ export const useDynamicPresetInstances = ({
             if (!state.pensaoPercentual) update('pensaoPercentual', 30);
         }
         if (enabledPresetIds.has(preset)) return;
+        if (preset === 'ferias' && !initialState.manualFerias && !initialState.ferias1_3 && !initialState.feriasAntecipadas) {
+            if (initialState.commissionProfile && initialState.commissionProfile.vacationTaxableRemuneration === undefined) {
+                update('commissionProfile', { ...initialState.commissionProfile, vacationTaxableRemuneration: 0 });
+            }
+            update('ferias1_3', 1);
+        }
         const key = createUniqueId(`preset-${preset}`);
         setEnabledPresets(prev => [{ key, presetId: preset }, ...prev]);
         return key;

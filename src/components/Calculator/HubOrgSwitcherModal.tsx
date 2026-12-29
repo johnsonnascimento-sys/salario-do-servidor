@@ -1,3 +1,4 @@
+import { orgStatusLabel } from '../../services/config/orgStatusLabel';
 import React, { useEffect, useId, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check, Clock, Mail, Scale, X } from 'lucide-react';
@@ -118,6 +119,7 @@ export const HubOrgSwitcherModal: React.FC<HubOrgSwitcherModalProps> = ({
                       <p className="mt-1 text-body-sm font-semibold text-neutral-800 dark:text-neutral-100">
                         {item.org_name}
                       </p>
+                      <p className="text-body-xs text-neutral-600 dark:text-neutral-300">{orgStatusLabel(item.status)}</p>
                     </div>
                   </button>
                 );

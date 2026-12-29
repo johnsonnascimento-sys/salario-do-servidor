@@ -103,8 +103,8 @@ export const DynamicPayrollRemunerationSection: React.FC<DynamicPayrollRemunerat
     const orgCaps = resolveOrgCapabilities(courtConfig);
     const isMpu = orgCaps.specificGratification.normativeProfile === 'mpu';
     const gratHeading = isMpu
-        ? 'Gratificação específica (GAS / Perícia / Projeto)'
-        : 'Gratificação específica (GAE / GAS)';
+        ? 'Gratificações de segurança, perícia e projeto'
+        : 'Gratificações de atividade externa e segurança';
     const sharedTaxProps = {
         resultRows,
         styles,

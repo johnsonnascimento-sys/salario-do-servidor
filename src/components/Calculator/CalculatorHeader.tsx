@@ -1,3 +1,5 @@
+import { getPowerHubByBranch } from '../../services/config/catalogCalculatorGroups';
+import { orgStatusLabel } from '../../services/config/orgStatusLabel';
 import { useRef, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { ArrowLeftRight, Landmark, Menu, Moon, Search, Sun, X } from 'lucide-react';
@@ -37,6 +39,9 @@ export function CalculatorHeader({ agencyName, courtConfig, onSelectSearchResult
     const mobileSearchToggleRef = useRef<HTMLButtonElement>(null);
     const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
+    const generalSlug = getPowerHubByBranch(courtConfig?.orgBranch)?.general_slug;
+    const status = courtConfig?.orgStatus && orgStatusLabel(courtConfig.orgStatus,
+        Boolean(generalSlug && courtConfig.orgSlug === generalSlug));
     const hasSearch = Boolean(courtConfig && onSelectSearchResult);
 
     const toggleMobileSearch = () => {
@@ -146,8 +151,9 @@ export function CalculatorHeader({ agencyName, courtConfig, onSelectSearchResult
                     >
                         <Landmark className="h-4 w-4 shrink-0 text-brand-sky" aria-hidden="true" />
                         {agencyName && (
-                            <span className="min-w-0 truncate text-neutral-100 group-hover:text-white">
-                                {agencyName}
+                            <span className="min-w-0 text-neutral-100 group-hover:text-white">
+                                <span className="block truncate" title={agencyName}>{agencyName}</span>
+                                {status && <span className="block text-caption text-neutral-300">{status}</span>}
                             </span>
                         )}
                         <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-body-xs font-semibold text-white transition-colors group-hover:border-brand-sky/60 group-hover:bg-white/15 dark:bg-neutral-900">
@@ -163,8 +169,9 @@ export function CalculatorHeader({ agencyName, courtConfig, onSelectSearchResult
                     >
                         <Landmark className="h-4 w-4 shrink-0 text-brand-sky" aria-hidden="true" />
                         {agencyName && (
-                            <span className="min-w-0 truncate text-neutral-100 group-hover:text-white">
-                                {agencyName}
+                            <span className="min-w-0 text-neutral-100 group-hover:text-white">
+                                <span className="block truncate" title={agencyName}>{agencyName}</span>
+                                {status && <span className="block text-caption text-neutral-300">{status}</span>}
                             </span>
                         )}
                         <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-body-xs font-semibold text-white transition-colors group-hover:border-brand-sky/60 group-hover:bg-white/15 dark:bg-neutral-900">

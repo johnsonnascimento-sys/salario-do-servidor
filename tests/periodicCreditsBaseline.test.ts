@@ -6,7 +6,8 @@ import { mapStateToAgencyParams } from '../src/services/agency/adapters/stateToP
 import { AgencyCalculationEngine } from '../src/services/agency/engine/AgencyCalculationEngine';
 import { deepMergeMultiple } from '../src/services/config/mergeConfig';
 import { mapEffectiveConfigToCourtConfig } from '../src/services/config/mapEffectiveConfig';
-import type { CalculatorState, EffectiveConfig } from '../src/types';
+import type { CalculatorState } from '../src/types';
+import type { EffectiveConfig } from '../src/services/config/types';
 import { hydrateCalculatorState } from '../src/utils/calculatorState';
 
 const read = (path: string) => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'));

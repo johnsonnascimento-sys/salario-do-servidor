@@ -1,3 +1,11 @@
+## Menos atrito para simular e exportar — 29/12/2026
+
+- Adicionar férias marca o terço para este mês. Se ele já foi pago, a tela explica o abatimento antecipado. O card do décimo terceiro distingue o adiantamento abatido do saldo a receber.
+- Gratificações de atividade externa (GAE) e de segurança (GAS) só entram após escolha explícita. A licença de Bagé começa recolhida e pode ser aberta pela busca.
+- A busca aceita nomes comuns de verbas e descontos. Endereços de órgãos atendidos por outro simulador usam o grupo do catálogo e mantêm a etapa indicada no endereço.
+- Na calculadora, PDF e Excel começam a baixar em um clique. A oferta de Pix aparece depois do primeiro download da sessão. Se a geração falhar, a tela oferece nova tentativa.
+- Registro e testes da [entrega 4 do plano de usabilidade](src/docs/PLANO_EVOLUCAO_USABILIDADE_PJU_MPU.md#entrega-4-menos-atrito).
+
 ## Celular e rascunho da simulação — 29/12/2026
 
 - **Rascunho:** o preenchimento e a etapa ficam guardados só na aba aberta. Voltam ao recarregar, ao usar o “voltar” do navegador e depois do login iniciado no simulador.

@@ -33,7 +33,7 @@ const RANKS: Record<string, string[]> = {
 // Inspetor e Agente de Polícia Judicial seguem a Resolução CNJ nº 344/2020.
 const CARGOS: Record<string, string[]> = {
   analista: ['Analista Judiciário', 'Oficial de Justiça', 'Oficial de Justiça Avaliador Federal', 'Inspetor de Polícia Judicial', 'Analista do MPU', 'Perito do MPU'],
-  tecnico: ['Técnico Judiciário', 'Agente de Polícia Judicial', 'Técnico do MPU'],
+  tecnico: ['Técnico Judiciário', 'Agente de Polícia Judicial', 'Agente de Polícia Institucional', 'Técnico do MPU'],
   auxiliar: ['Auxiliar Judiciário'],
 };
 
@@ -86,4 +86,18 @@ export function resolveCareerSelection(
   if (!config.militaryPayroll) return null;
   const group = militaryRankGroups(config).find(item => item.padroes.some(([name]) => name === selection.padrao));
   return group ? { cargo: group.cargo, padrao: selection.padrao } : null;
+}
+
+const CAREER_GRATIFICATION = new Map<string, 'gae' | 'gas'>([
+  ['Oficial de Justiça', 'gae'],
+  ['Oficial de Justiça Avaliador Federal', 'gae'],
+  ['Agente de Polícia Judicial', 'gas'],
+  ['Inspetor de Polícia Judicial', 'gas'],
+  ['Agente de Polícia Institucional', 'gas'],
+]);
+
+/** A sugestão se refere ao cargo encontrado na busca, sem alterar as entradas do holerite. */
+export function suggestedCareerGratification(career: string | null, cargo: string, config: CourtConfig) {
+  if (!career || resolveCareerSelection(career, config)?.cargo !== cargo) return undefined;
+  return CAREER_GRATIFICATION.get(career);
 }
