@@ -1,6 +1,6 @@
 # STJ: normas e pendências
 
-Data: 28/12/2026. Entrega 4c do [plano](../PLANO_FOCO_PJU_MPU_2026-12-28.md), etapas 1 (levantamento) e 2 (programação). Ficha em beta: `supabase/catalogs/pju/stj.json`. A migration `20261230300000_stj_beta.sql` ainda não foi aplicada em produção. Este levantamento atualiza o de [06/12/2026](../../../docs/referencias-normativas/STJ.md).
+Data: 28/12/2026. Entrega 4c do [plano](../PLANO_FOCO_PJU_MPU_2026-12-28.md), etapas 1 (levantamento) e 2 (programação). Ficha em beta: `supabase/catalogs/pju/stj.json`. A migration `20261230300000_stj_beta.sql` foi aplicada em produção em 29/12/2026. Este levantamento atualiza o de [06/12/2026](../../../docs/referencias-normativas/STJ.md).
 
 **Como a fonte foi lida.** As normas da tabela foram lidas no BDJur, a biblioteca digital do STJ, que informa se cada ato foi alterado ou revogado. A busca por atos novos usou o [ementário](https://stj.jus.br/webstj/RH/ementario/) e os informativos mensais de legislação do STJ, de 2016 a dezembro de 2026. Os de julho de 2022 e maio de 2024 vieram vazios.
 
