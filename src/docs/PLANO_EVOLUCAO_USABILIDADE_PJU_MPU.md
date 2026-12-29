@@ -1,7 +1,7 @@
 # Plano de evolução da usabilidade: PJU e MPU
 
 **Data:** 29/12/2026  
-**Status:** entrega 0 em revisão ([PR 235](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/235)). As demais não começaram.  
+**Status:** entrega 0 em revisão ([PR 235](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/235)). Entrega 1 em revisão ([PR 236](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/236)). As demais não começaram.  
 **Base da análise:** avaliações independentes realizadas pelo Codex e pelo Claude.  
 **Referências:** [regras do projeto](../../PROJECT_RULES.md), [plano de segurança](PLANO_SEGURANCA.md) (item 09) e [plano de foco PJU/MPU](PLANO_FOCO_PJU_MPU_2026-12-28.md).
 
@@ -55,11 +55,11 @@ Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem depend
 
 ## Entrega 1: Campos de reais e de horas
 
-- [ ] Criar um campo único para reais e outro para horas.
-- [ ] Trocar primeiro VPNI, ATS, descontos e créditos avulsos, transporte e horas extras; depois, os demais.
-- [ ] Mostrar como o valor foi entendido, como "1h30".
-- [ ] Avisar quando a entrada for inválida, sem descartar nada em silêncio.
-- [ ] Manter os limites de horas de cada órgão.
+- [x] Criar um campo único para reais e outro para horas.
+- [x] Trocar primeiro VPNI, ATS, descontos e créditos avulsos, transporte e horas extras; depois, os demais.
+- [x] Mostrar como o valor foi entendido, como "1h30".
+- [x] Avisar quando a entrada for inválida, sem descartar nada em silêncio.
+- [x] Manter os limites de horas de cada órgão.
 
 | Campo | Digitado | Esperado |
 |---|---|---|
@@ -71,6 +71,15 @@ Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem depend
 | Horas | `130` | 130 horas, com alerta |
 
 **Pronto quando:** a tabela passar com o navegador em português e em inglês.
+
+**Registro:** 29/12/2026, [PR 236](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/236).
+
+- **Campos:** todos os de reais e de horas da calculadora, também nas folhas estaduais. Percentuais, meia diária, meses do RRA e outras quantidades com casas decimais tinham o mesmo erro em inglês ("12,5" virava 125) e também mudaram. Números inteiros ficaram como estavam.
+- **Entrada inválida:** o texto fica no campo, com a mensagem, e não entra no cálculo. Fechar o painel, trocar de etapa, salvar ou exportar leva de volta ao campo.
+- **Muda para quem usa:** nos valores manuais de férias e do 13º, `150000` valia R$ 1.500,00, porque o campo preenchia a partir dos centavos. Agora vale R$ 150.000,00, como nos outros campos.
+- **Holerites salvos:** abrir, focar e sair de um campo não altera o valor guardado.
+- **Testes:** `npm run test:localized-number` e `npm run test:browser`, tecla por tecla, em português e em inglês, no computador e no celular.
+- **Pendência:** o botão Voltar do navegador e a troca de órgão saem da etapa sem esse aviso.
 
 ## Entrega 2: Regime previdenciário
 
