@@ -176,7 +176,7 @@ Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem depend
 - O build, `typecheck`, `test:all`, `test:sorting` e `test:browser` passaram antes do PR. O navegador passou em 162 cenários da suíte completa, com os cenários exclusivos de celular no perfil correspondente. No build local, 16 cenários focados também passaram no computador e no celular. [Módulos da calculadora](https://github.com/johnsonnascimento-sys/salario-do-servidor/actions/runs/52626106764)
 - A varredura de segurança, a auditoria de dependências e `test:exports` passaram. [Security Checks](https://github.com/johnsonnascimento-sys/salario-do-servidor/actions/runs/52626107159)
 - **Banco descartável:** a [instalação e reaplicação no Supabase](https://github.com/johnsonnascimento-sys/salario-do-servidor/actions/runs/52623831753) passou na `main`. A rotina manual de seed foi conferida com Node 20 em um PostgreSQL descartável, com TLS e o host esperado.
-- **Correções depois do merge:** a busca por "Juiz de Fora" não mostra mais o aviso sobre juízes. "Magistrado", "desembargador" e "promotor" passaram a mostrá-lo. A lista de tribunais com simuladores em beta deixou de ter o título "validadas".
+- **Correções depois do merge, no [PR 240](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/240):** a busca por "Juiz de Fora" não mostra mais o aviso sobre juízes. "Magistrado", "desembargador" e "promotor" passaram a mostrá-lo. A lista de tribunais com simuladores em beta deixou de ter o título "validadas".
 - **Pendência:** as fichas dos tribunais trabalhistas e federais não informam as cidades ou os estados atendidos. A busca "São Paulo" precisará desses dados para incluir os demais ramos.
 
 ## Entrega 5: Google, medição e colegas
