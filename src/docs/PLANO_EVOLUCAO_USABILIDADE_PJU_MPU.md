@@ -1,0 +1,172 @@
+# Plano de evolução da usabilidade: PJU e MPU
+
+**Data:** 29/12/2026  
+**Status:** aprovado para registro. Nenhuma entrega iniciada.  
+**Base da análise:** avaliações independentes realizadas pelo Codex e pelo Claude.  
+**Referências:** [regras do projeto](../../PROJECT_RULES.md), [plano de segurança](PLANO_SEGURANCA.md) (item 09) e [plano de foco PJU/MPU](PLANO_FOCO_PJU_MPU_2026-12-28.md).
+
+**Meta:** ninguém sair do site com um número errado sem perceber.
+
+## Princípios
+
+- Usar o motor de cálculo atual, sem fórmulas duplicadas.
+- Manter a simulação gratuita, sem cadastro e com as funções avançadas.
+- Mostrar as premissas usadas em cada resultado.
+- Nunca incluir vantagem nem mudar enquadramento sem confirmação.
+- Separar mudança de tela de mudança de regra de cálculo.
+- Fazer entregas pequenas, um PR para cada, que possam ser revertidas sozinhas.
+
+## Visão geral
+
+| Entrega | Conteúdo | Esforço |
+|---|---|---|
+| 0 | Preparação | Pequeno |
+| 1 | Campos de reais e de horas | Médio |
+| 2 | Regime previdenciário | Médio |
+| 3 | Celular e rascunho | Médio |
+| 4 | Menos atrito | Médio |
+| 5 | Google, medição e teste com colegas | Pequeno |
+| 6 | Simulação rápida | Médio |
+| 7 | Comparar com o contracheque | Grande |
+| 8 | Atalhos e melhorias do comparador | Médio |
+
+## Entrega 0: Preparação
+
+- [ ] Registrar o resultado atual de Técnico A1 e C13 e Analista A1 e C13, nos dois regimes.
+- [ ] Criar um teste pequeno em navegador, em português, no computador e no celular.
+
+**Pronto quando:** qualquer mudança nesses valores fizer um teste falhar.
+
+## Entrega 1: Campos de reais e de horas
+
+- [ ] Criar um campo único para reais e outro para horas.
+- [ ] Trocar primeiro VPNI, ATS, descontos e créditos avulsos, transporte e horas extras; depois, os demais.
+- [ ] Mostrar como o valor foi entendido, como "1h30".
+- [ ] Avisar quando a entrada for inválida, sem descartar nada em silêncio.
+- [ ] Manter os limites de horas de cada órgão.
+
+| Campo | Digitado | Esperado |
+|---|---|---|
+| Reais | `1.234,56`, `1234,56` ou `1234.56` | R$ 1.234,56 |
+| Reais | `1.234` | R$ 1.234,00 |
+| Horas | `1:30`, `1,5` ou `1.5` | 1h30 |
+| Horas | `02:45` | 2h45 |
+| Horas | `1:75` | Pedir correção |
+| Horas | `130` | 130 horas, com alerta |
+
+**Pronto quando:** a tabela passar com o navegador em português e em inglês.
+
+## Entrega 2: Regime previdenciário
+
+- [ ] Perguntar o regime em "Dados básicos" e manter o detalhe na etapa de Previdência, com os dois sincronizados.
+- [ ] Oferecer "Não sei", com orientação sobre ingresso, vínculo anterior e migração.
+- [ ] Avisar ao lado do líquido enquanto o regime não for confirmado.
+- [ ] Com "Não sei", mostrar o líquido nos dois regimes.
+- [ ] Lembrar que a Funpresp não está incluída, quando for o caso.
+- [ ] Informar o regime e se ele foi confirmado no resultado, no PDF e no Excel.
+
+**Pronto quando:** nenhum líquido aparecer sem indicar o regime usado, e os holerites salvos continuarem iguais.
+
+## Entrega 3: Celular e rascunho
+
+### Celular
+
+- [ ] Tirar "Etapas" de cima de "Avançar" e do botão de Excel, levando-o para a navegação.
+- [ ] Impedir que as sugestões da busca cubram "Simular".
+- [ ] Conferir em 320, 360, 390, 412 e 768 pixels, com teclado aberto e tela deitada.
+- [ ] Garantir o uso por teclado e leitor de tela.
+
+### Rascunho
+
+- [ ] Guardar o preenchimento e a etapa só na aba aberta (`sessionStorage`).
+- [ ] Recuperar ao recarregar e ao voltar do login.
+- [ ] Deixar de fora notas, resultados e dados que identifiquem a pessoa.
+- [ ] Oferecer "Apagar rascunho" e limpar na saída, na expiração e na troca de conta.
+- [ ] Dar prioridade a holerite salvo e a nova simulação.
+- [ ] Se o navegador bloquear o rascunho, seguir sem ele e avisar.
+- [ ] Avisar, antes do login, que o cadastro está em beta fechado.
+- [ ] Atualizar a página de Privacidade.
+
+**Pronto quando:** nenhum botão ficar coberto e nenhum dado de uma conta aparecer em outra.
+
+## Entrega 4: Menos atrito
+
+### Verbas
+
+- [ ] Férias: já marcar o recebimento ao adicionar, com a opção "já recebi antes".
+- [ ] 13º: separar "já recebido" de "a receber neste mês" e mostrar o adiantamento.
+- [ ] Explicar os resultados zerados.
+- [ ] Sugerir GAE a oficial de justiça e GAS a segurança, sempre com confirmação.
+
+### Buscas
+
+- [ ] Home: "São Paulo", "TRT15 Campinas" e "agente de segurança" devem levar aos órgãos certos.
+- [ ] Juiz e procurador: explicar que o site atende servidores. "Polícia Federal": dizer que está fora da cobertura.
+- [ ] Calculadora: incluir décimo terceiro, plano de saúde, consignado, sindicato, quintos, pós-graduação e INSS.
+- [ ] Links como `/simulador/trt2` e `/simulador/cnj`: abrir o simulador que já atende o órgão.
+
+### Textos
+
+- [ ] Usar linguagem comum junto do termo oficial, com siglas explicadas e nomes inteiros.
+- [ ] Marcar as etapas opcionais e recolher casos raros, como a licença de Bagé.
+- [ ] Mostrar a mesma situação (validado, beta ou regra geral) em todas as telas.
+
+### Exportação
+
+- [ ] Baixar PDF e Excel na hora e mostrar o pedido de Pix depois, uma vez por sessão.
+- [ ] Avisar se a geração falhar e permitir tentar de novo.
+
+**Pronto quando:** todas as buscas listadas funcionarem e o download começar em um clique.
+
+## Entrega 5: Google, medição e colegas
+
+- [ ] Dar título e descrição próprios a cada simulador e ao comparador, e incluí-los no mapa do site.
+- [ ] Contar, sem identificação nem valores, quem começa, chega ao resultado e exporta. Antes, conferir se o plano da Vercel permite.
+- [ ] Informar essa contagem na página de Privacidade.
+- [ ] Testar com três a cinco colegas, com dados fictícios.
+
+| Perfil | Tarefa |
+|---|---|
+| Recém-ingresso, no celular | Descobrir o líquido |
+| Servidor experiente | Reproduzir um contracheque |
+| Oficial de justiça | Incluir a GAE |
+| Quem fez hora extra | Calcular 1h30 |
+| Concurseiro | Comparar dois cargos |
+
+**Pronto quando:** as dificuldades estiverem anotadas e a entrega 6 ajustada a elas.
+
+## Entrega 6: Simulação rápida
+
+- [ ] Criar uma tela única com base no comparador, em vez de dois modos na calculadora.
+- [ ] Pedir órgão, mês, cargo, padrão, função, qualificação, regime e dependentes.
+- [ ] Deixar o líquido sempre visível no celular.
+- [ ] Mostrar o que entrou sozinho, como o auxílio-alimentação.
+- [ ] Oferecer "Adicionar mais itens", que abre a calculadora completa já preenchida.
+
+**Pronto quando:** a tela rápida e a completa derem o mesmo valor para os mesmos dados, e pelo menos 80% dos testadores terminarem sem ajuda, em até 2 minutos (mediana).
+
+## Entrega 7: Comparar com o contracheque
+
+- [ ] Digitar os valores reais ao lado dos simulados, item por item.
+- [ ] Destacar as diferenças e as causas prováveis.
+- [ ] Permitir envio opcional das diferenças, sem nome, CPF ou matrícula.
+- [ ] Usar os casos recebidos para tirar os simuladores do beta.
+
+**Pronto quando:** houver especificação de privacidade aprovada antes do código e ao menos um órgão conferido por esse caminho.
+
+## Entrega 8: Atalhos e comparador
+
+- [ ] Criar links diretos para horas extras, férias, 13º, função, qualificação, substituição, diárias e Funpresp.
+- [ ] Mostrar o efeito de cada mudança: líquido antes, depois e diferença.
+- [ ] Comparador: manter nomes visíveis, dar acesso direto ao resultado e destacar a diferença mensal.
+- [ ] Simular progressão e reajustes já cadastrados.
+
+## Para depois
+
+Projeção anual, histórico local, importação de simulações, nomes de cenários e Home em três caminhos. Só entram se a medição ou os testes mostrarem necessidade.
+
+## Testes e acompanhamento
+
+- Em cada entrega: `typecheck`, `validate:calculator-modules`, `build` e os testes das áreas afetadas.
+- Registrar data, PR, testes e pendências de cada entrega neste documento.
+- Mudança de cálculo exige consulta às normas e registro no `CHANGELOG.md`.
