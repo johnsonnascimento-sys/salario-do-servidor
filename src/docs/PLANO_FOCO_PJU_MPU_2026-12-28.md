@@ -54,7 +54,7 @@ Pontos que influenciam o plano:
 - **Apoio:** "Para servidores do Poder Judiciário da União e do Ministério Público da União. Do bruto ao líquido, com as regras do mês escolhido."
 - **Busca:** "Onde você trabalha? Ex.: TRT 2, TRE-SP, MPF"
 - **Título da lista:** "Escolha onde você trabalha"
-- **Apoio da lista:** "Todos os órgãos do PJU e do MPU já podem simular. O que muda é quanto das normas locais já entra na conta."
+- **Apoio da lista:** "Todos os órgãos do PJU e do MPU já podem simular. O que muda é quanto das normas locais já entra na conta." Substituído em 29/12/2026 pelo texto de `OrgBranchList.tsx`, que explica a escolha do órgão.
 
 ### 3.3 Lista de órgãos
 

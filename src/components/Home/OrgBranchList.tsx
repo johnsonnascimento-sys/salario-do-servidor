@@ -39,10 +39,10 @@ const WorkplaceRow: React.FC<{ workplace: Workplace }> = ({ workplace }) => {
         <div className="md:col-span-3 md:text-right">
           <Link
             to={`/simulador/${workplace.target}`}
-            aria-label={`Simular salário: ${workplace.name}`}
+            aria-label={`Escolher: ${workplace.name}`}
             className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-neutral-300 px-4 py-2 text-body font-bold text-brand-blue transition-colors hover:border-brand-blue hover:bg-brand-blue/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-blue dark:border-neutral-700 dark:text-brand-sky dark:hover:border-brand-sky dark:hover:bg-brand-sky/10"
           >
-            Simular salário
+            Escolher
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
@@ -61,7 +61,7 @@ export const OrgBranchList: React.FC<{ workplaces: Workplace[] }> = ({ workplace
         Escolha onde você trabalha
       </h2>
       <p className="mt-2.5 max-w-3xl text-body-lg leading-relaxed text-neutral-600 dark:text-neutral-300">
-        Servidores de todos os órgãos do PJU e do MPU já podem simular. O que muda é quanto das normas locais já entra na conta.
+        No PJU, a tabela salarial é a mesma para todos. Algumas verbas, como hora extra, diárias e plano de saúde, seguem regras de cada ramo. Escolha o seu para o cálculo usar as regras certas. O MPU tem carreira própria.
       </p>
 
       {WORKPLACE_BRANCHES.map((branch) => (

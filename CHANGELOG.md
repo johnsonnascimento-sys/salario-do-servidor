@@ -1,3 +1,10 @@
+## Página inicial explica a escolha do órgão — 29/12/2026
+
+- **Lista de órgãos:** o texto de apoio diz que a tabela salarial do PJU é uma só e que algumas verbas seguem regras de cada ramo.
+- **Botão:** “Simular salário” passa a “Escolher” em cada linha.
+- **Dúvidas frequentes:** nova pergunta sobre por que escolher o órgão.
+- **Não muda:** cálculo, endereços e holerites salvos.
+
 ## Simulador do STF em beta — 29/12/2026
 
 - **Alcance:** servidores do STF, com linha própria na página inicial. Em beta: falta conferir com contracheques reais.
