@@ -1,7 +1,7 @@
 # Plano de evolução da usabilidade: PJU e MPU
 
 **Data:** 29/12/2026  
-**Status:** aprovado para registro. Nenhuma entrega iniciada.  
+**Status:** entrega 0 em revisão ([PR 235](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/235)). As demais não começaram.  
 **Base da análise:** avaliações independentes realizadas pelo Codex e pelo Claude.  
 **Referências:** [regras do projeto](../../PROJECT_RULES.md), [plano de segurança](PLANO_SEGURANCA.md) (item 09) e [plano de foco PJU/MPU](PLANO_FOCO_PJU_MPU_2026-12-28.md).
 
@@ -32,10 +32,26 @@
 
 ## Entrega 0: Preparação
 
-- [ ] Registrar o resultado atual de Técnico A1 e C13 e Analista A1 e C13, nos dois regimes.
-- [ ] Criar um teste pequeno em navegador, em português, no computador e no celular.
+- [x] Registrar o resultado atual de Técnico A1 e C13 e Analista A1 e C13, nos dois regimes.
+- [x] Criar um teste pequeno em navegador, em português, no computador e no celular.
 
 **Pronto quando:** qualquer mudança nesses valores fizer um teste falhar.
+
+**Registro:** 29/12/2026, [PR 235](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/235).
+
+Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem dependentes e sem Funpresp:
+
+| Perfil | Sem limite do INSS | Com teto do INSS |
+|---|---|---|
+| Técnico A1 | R$ 9.004,21 | R$ 9.140,99 |
+| Técnico C13 | R$ 12.041,06 | R$ 12.695,67 |
+| Analista A1 | R$ 12.865,08 | R$ 13.682,51 |
+| Analista C13 | R$ 17.734,91 | R$ 19.514,66 |
+
+- **Testes:** `npm run test:net-baseline` confere os valores no motor. `npm run test:browser` confere os mesmos valores na tela, no computador (1280x900) e no celular (390x844), e roda em cada PR.
+- **Site publicado:** `E2E_BASE_URL=https://www.salariodoservidor.com.br npm run test:browser` roda os mesmos testes em produção, só com leitura. Os 12 passaram em 29/12/2026.
+- **Configuração usada:** ficha do `tst` no Git e cópia das tabelas públicas de produção, em `tests/fixtures/pju-config-2026-12-29.json`.
+- **Pendência:** o teste do PR não percebe tabela alterada só no banco. Para isso, rodar contra o site publicado.
 
 ## Entrega 1: Campos de reais e de horas
 

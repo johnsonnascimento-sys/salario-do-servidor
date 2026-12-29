@@ -1,0 +1,1565 @@
+{
+ "origem": "Configuração pública de produção (global_config e power_config do PJU ativos), lida em 29/12/2026. A ficha do órgão vem de supabase/catalogs/pju/tst.json.",
+ "global_config": {
+  "constitutional_ceiling_reference": {
+   "versions": [
+    {
+     "amount": 41650.92,
+     "source": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14520.htm",
+     "valid_to": "2024-01-31",
+     "valid_from": "2023-04-01"
+    },
+    {
+     "amount": 44008.52,
+     "source": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14520.htm",
+     "valid_to": "2025-01-31",
+     "valid_from": "2024-02-01"
+    },
+    {
+     "amount": 46366.19,
+     "source": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14520.htm",
+     "valid_to": null,
+     "valid_from": "2025-02-01"
+    }
+   ]
+  },
+  "dependent_deduction": 189.59,
+  "federal_max_basic_salary_reference": {
+   "versions": [
+    {
+     "amount": 32504.91,
+     "source": "https://in.gov.br/web/dou/-/portaria-sgp/mgi-n-3.887-de-6-de-maio-de-2026-704094312",
+     "valid_to": null,
+     "valid_from": "2026-04-01",
+     "publication_date": "2026-05-08"
+    }
+   ]
+  },
+  "federal_min_basic_salary_reference": {
+   "versions": [
+    {
+     "amount": 718.58,
+     "source": "https://www.in.gov.br/en/web/dou/-/portaria-sgprt/mgi-n-2.100-de-10-de-maio-de-2023-482422548",
+     "valid_to": "2026-03-31",
+     "valid_from": "2023-05-01",
+     "publication_date": "2023-05-11"
+    },
+    {
+     "amount": 718.58,
+     "source": "https://in.gov.br/web/dou/-/portaria-sgp/mgi-n-3.887-de-6-de-maio-de-2026-704094312",
+     "valid_to": null,
+     "valid_from": "2026-04-01",
+     "publication_date": "2026-05-08"
+    }
+   ]
+  },
+  "ir_deduction": {
+   "2024_fev": {
+    "rra": {
+     "deductDependents": false,
+     "reductionApplicable": false,
+     "deductComplementaryPension": false
+    },
+    "payroll": {
+     "reductionApplicable": false,
+     "simplifiedDeduction": 564.8
+    },
+    "brackets": [
+     {
+      "max": 2259.2,
+      "min": 0,
+      "rate": 0,
+      "deduction": 0
+     },
+     {
+      "max": 2826.65,
+      "min": 2259.21,
+      "rate": 0.075,
+      "deduction": 169.44
+     },
+     {
+      "max": 3751.05,
+      "min": 2826.66,
+      "rate": 0.15,
+      "deduction": 381.44
+     },
+     {
+      "max": 4664.68,
+      "min": 3751.06,
+      "rate": 0.225,
+      "deduction": 662.77
+     },
+     {
+      "max": null,
+      "min": 4664.69,
+      "rate": 0.275,
+      "deduction": 896
+     }
+    ],
+    "revision": "ir-global-20261210-v1",
+    "valid_to": "2024-12-31",
+    "deduction": 896,
+    "reference": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/copy_of_2024; IN RFB 1500/2014 arts. 37-39: https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/57670",
+    "valid_from": "2024-02-01"
+   },
+   "2025_jan": {
+    "rra": {
+     "deductDependents": false,
+     "reductionApplicable": false,
+     "deductComplementaryPension": false
+    },
+    "payroll": {
+     "reductionApplicable": false,
+     "simplifiedDeduction": 564.8
+    },
+    "brackets": [
+     {
+      "max": 2259.2,
+      "min": 0,
+      "rate": 0,
+      "deduction": 0
+     },
+     {
+      "max": 2826.65,
+      "min": 2259.21,
+      "rate": 0.075,
+      "deduction": 169.44
+     },
+     {
+      "max": 3751.05,
+      "min": 2826.66,
+      "rate": 0.15,
+      "deduction": 381.44
+     },
+     {
+      "max": 4664.68,
+      "min": 3751.06,
+      "rate": 0.225,
+      "deduction": 662.77
+     },
+     {
+      "max": null,
+      "min": 4664.69,
+      "rate": 0.275,
+      "deduction": 896
+     }
+    ],
+    "revision": "ir-global-20261210-v1",
+    "valid_to": "2025-04-30",
+    "deduction": 896,
+    "reference": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2025; IN RFB 1500/2014 arts. 37-39: https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/57670",
+    "valid_from": "2025-01-01"
+   },
+   "2026_jan": {
+    "rra": {
+     "reduction": {
+      "mode": "total",
+      "slope": 0.133145,
+      "status": "verified",
+      "intercept": 978.62,
+      "reference": "IN RFB 1500/2014 art. 37 e Anexo X, redação IN 2299/2025 c/c art. 3º-A da Lei 9.250/1995 (Lei 15.270/2025); https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/148383; apuração da redução sobre o montante tributável recebido no mês (até R$ 5.000,00 redução até R$ 312,89; R$ 5.000,01 a R$ 7.350,00 redução linear decrescente; superior a R$ 7.350,00 redução zero), sem multiplicação dos limites por NM, aplicável a qualquer NM >= 1",
+      "exemptIncome": 5000,
+      "maxReduction": 312.89,
+      "partialIncome": 7350
+     },
+     "deductDependents": false,
+     "reductionApplicable": true,
+     "deductComplementaryPension": false
+    },
+    "payroll": {
+     "reduction": {
+      "mode": "total",
+      "slope": 0.133145,
+      "status": "verified",
+      "intercept": 978.62,
+      "reference": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026",
+      "exemptIncome": 5000,
+      "maxReduction": 312.89,
+      "partialIncome": 7350
+     },
+     "reductionApplicable": true,
+     "simplifiedDeduction": 607.2
+    },
+    "brackets": [
+     {
+      "max": 2428.8,
+      "min": 0,
+      "rate": 0,
+      "deduction": 0
+     },
+     {
+      "max": 2826.65,
+      "min": 2428.81,
+      "rate": 0.075,
+      "deduction": 182.16
+     },
+     {
+      "max": 3751.05,
+      "min": 2826.66,
+      "rate": 0.15,
+      "deduction": 394.16
+     },
+     {
+      "max": 4664.68,
+      "min": 3751.06,
+      "rate": 0.225,
+      "deduction": 675.49
+     },
+     {
+      "max": null,
+      "min": 4664.69,
+      "rate": 0.275,
+      "deduction": 908.73
+     }
+    ],
+    "revision": "ir-global-20261210-v1",
+    "deduction": 908.73,
+    "reference": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026; IN RFB 1500/2014 arts. 37-39 e Anexo X (IN 2299/2025)",
+    "valid_from": "2026-01-01"
+   },
+   "2025_maio": {
+    "rra": {
+     "deductDependents": false,
+     "reductionApplicable": false,
+     "deductComplementaryPension": false
+    },
+    "payroll": {
+     "reductionApplicable": false,
+     "simplifiedDeduction": 607.2
+    },
+    "brackets": [
+     {
+      "max": 2428.8,
+      "min": 0,
+      "rate": 0,
+      "deduction": 0
+     },
+     {
+      "max": 2826.65,
+      "min": 2428.81,
+      "rate": 0.075,
+      "deduction": 182.16
+     },
+     {
+      "max": 3751.05,
+      "min": 2826.66,
+      "rate": 0.15,
+      "deduction": 394.16
+     },
+     {
+      "max": 4664.68,
+      "min": 3751.06,
+      "rate": 0.225,
+      "deduction": 675.49
+     },
+     {
+      "max": null,
+      "min": 4664.69,
+      "rate": 0.275,
+      "deduction": 908.73
+     }
+    ],
+    "revision": "ir-global-20261210-v1",
+    "valid_to": "2025-12-31",
+    "deduction": 908.73,
+    "reference": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2025; IN RFB 1500/2014 arts. 37-39: https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/57670",
+    "valid_from": "2025-05-01"
+   }
+  },
+  "minimum_wage": {
+   "versions": [
+    {
+     "amount": 1518,
+     "source": "https://www2.camara.leg.br/legin/fed/decret/2024/decreto-12342-30-dezembro-2024-796842-publicacaooriginal-173987-pe.html",
+     "valid_to": "2025-12-31",
+     "valid_from": "2025-01-01"
+    },
+    {
+     "amount": 1621,
+     "source": "https://www2.camara.leg.br/legin/fed/decret/2025/decreto-12797-23-dezembro-2025-798569-publicacaooriginal-177587-pe.html",
+     "valid_to": "2026-12-31",
+     "valid_from": "2026-01-01"
+    },
+    {
+     "amount": 1743,
+     "source": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/decreto/d13219.htm",
+     "valid_to": "2027-12-31",
+     "valid_from": "2027-01-01"
+    }
+   ]
+  },
+  "occupational_pay": {
+   "versions": [
+    {
+     "pss": false,
+     "rates": {
+      "xray": 10,
+      "medium": 10,
+      "maximum": 20,
+      "minimum": 5,
+      "ionizing_max": 20,
+      "ionizing_med": 10,
+      "ionizing_min": 5
+     },
+     "source": "Lei nº 8.270/1991, art. 12, I e §§ 2º e 3º. https://www.planalto.gov.br/ccivil_03/leis/l8270.htm",
+     "valid_to": null,
+     "pssSource": "Lei nº 10.887/2004, art. 4º, § 1º, VII e XXII. https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l10.887.htm",
+     "valid_from": "2025-02-01",
+     "funprespSource": "Lei nº 12.618/2012, art. 16, § 1º. https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12618.htm",
+     "ionizingSource": "Lei nº 8.270/1991, art. 12, § 1º; Decreto nº 877/1993. https://www.planalto.gov.br/ccivil_03/decreto/1990-1994/d0877.htm",
+     "incomeTaxSource": "Decreto nº 9.580/2018, art. 36; Lei nº 7.713/1988, art. 12-A. https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/decreto/d9580.htm · https://www.planalto.gov.br/ccivil_03/leis/l7713compilada.htm"
+    }
+   ]
+  },
+  "penosidade_pay": {
+   "versions": [
+    {
+     "pss": false,
+     "rates": {
+      "hardship": 20
+     },
+     "source": "Lei nº 8.112/1990, art. 71; Resolução CJF nº 954/2025. https://www.cjf.jus.br/publico/biblioteca/Res%20954-2025.pdf",
+     "valid_to": null,
+     "pssSource": "Resolução CJF nº 954/2025, art. 4º (não se incorpora aos proventos de aposentadoria ou disponibilidade e não serve de base de cálculo para contribuição previdenciária).",
+     "valid_from": "2025-02-01",
+     "funprespSource": "Lei nº 12.618/2012, art. 16, § 1º. https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12618.htm",
+     "incomeTaxSource": "Decreto nº 9.580/2018, art. 36. https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/decreto/d9580.htm"
+    }
+   ]
+  },
+  "periculosidade_pay": {
+   "versions": [
+    {
+     "pss": false,
+     "rates": {
+      "danger": 10
+     },
+     "source": "Lei nº 8.270/1991, art. 12, II e § 3º. https://www.planalto.gov.br/ccivil_03/leis/l8270.htm",
+     "valid_to": null,
+     "pssSource": "Lei nº 10.887/2004, art. 4º, § 1º, VII e § 2º, I. https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l10.887.htm",
+     "valid_from": "2025-02-01",
+     "funprespSource": "Lei nº 12.618/2012, art. 16, § 1º. https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12618.htm",
+     "incomeTaxSource": "Decreto nº 9.580/2018, art. 36. https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/decreto/d9580.htm"
+    }
+   ]
+  },
+  "pss_tables": {
+   "2025": {
+    "rates": [
+     {
+      "max": 1518,
+      "min": 0,
+      "rate": 0.075
+     },
+     {
+      "max": 2793.88,
+      "min": 1518.01,
+      "rate": 0.09
+     },
+     {
+      "max": 4190.83,
+      "min": 2793.89,
+      "rate": 0.12
+     },
+     {
+      "max": 8157.41,
+      "min": 4190.84,
+      "rate": 0.14
+     },
+     {
+      "max": 13969.49,
+      "min": 8157.42,
+      "rate": 0.145
+     },
+     {
+      "max": 27938.96,
+      "min": 13969.5,
+      "rate": 0.165
+     },
+     {
+      "max": 54480.97,
+      "min": 27938.97,
+      "rate": 0.19
+     },
+     {
+      "max": 999999999,
+      "min": 54480.98,
+      "rate": 0.22
+     }
+    ],
+    "ceiling": 8157.41,
+    "valid_to": "2025-12-31",
+    "reference": "Portaria Interministerial MPS/MF nº 6/2025",
+    "valid_from": "2025-01-01"
+   },
+   "2026": {
+    "rates": [
+     {
+      "max": 1621,
+      "min": 0,
+      "rate": 0.075
+     },
+     {
+      "max": 2902.84,
+      "min": 1621.01,
+      "rate": 0.09
+     },
+     {
+      "max": 4354.27,
+      "min": 2902.85,
+      "rate": 0.12
+     },
+     {
+      "max": 8475.55,
+      "min": 4354.28,
+      "rate": 0.14
+     },
+     {
+      "max": 14514.3,
+      "min": 8475.56,
+      "rate": 0.145
+     },
+     {
+      "max": 29028.57,
+      "min": 14514.31,
+      "rate": 0.165
+     },
+     {
+      "max": 56605.73,
+      "min": 29028.58,
+      "rate": 0.19
+     },
+     {
+      "max": 999999999,
+      "min": 56605.74,
+      "rate": 0.22
+     }
+    ],
+    "ceiling": 8475.55,
+    "valid_to": "2026-12-31",
+    "reference": "Portaria Interministerial MPS/MF nº 13/2026",
+    "valid_from": "2026-01-01"
+   }
+  },
+  "retirement_tax_exemption": {
+   "versions": [
+    {
+     "source": "https://www.planalto.gov.br/ccivil_03/leis/l7713compilada.htm",
+     "min_age": 65,
+     "valid_to": null,
+     "valid_from": "2015-04-01",
+     "monthly_amount": 1903.98
+    }
+   ]
+  },
+  "rgps_tables": {
+   "versions": [
+    {
+     "teto": 8157.41,
+     "faixas": [
+      {
+       "ate": 1518,
+       "aliq": 0.075
+      },
+      {
+       "ate": 2793.88,
+       "aliq": 0.09
+      },
+      {
+       "ate": 4190.83,
+       "aliq": 0.12
+      },
+      {
+       "ate": 8157.41,
+       "aliq": 0.14
+      }
+     ],
+     "source": "https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal",
+     "valid_to": "2025-12-31",
+     "valid_from": "2025-01-01"
+    },
+    {
+     "teto": 8475.55,
+     "faixas": [
+      {
+       "ate": 1621,
+       "aliq": 0.075
+      },
+      {
+       "ate": 2902.84,
+       "aliq": 0.09
+      },
+      {
+       "ate": 4354.27,
+       "aliq": 0.12
+      },
+      {
+       "ate": 8475.55,
+       "aliq": 0.14
+      }
+     ],
+     "source": "https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal",
+     "valid_to": "2026-12-31",
+     "valid_from": "2026-01-01"
+    }
+   ]
+  }
+ },
+ "power_config": {
+  "abate_teto_rules": {
+   "versions": [
+    {
+     "source": "https://atos.cnj.jus.br/atos/detalhar/178",
+     "rubrics": {
+      "fc": {
+       "kind": "monthly",
+       "provision": "Art. 2º, II, f"
+      },
+      "ats": {
+       "kind": "monthly",
+       "provision": "Art. 2º, I, f"
+      },
+      "gaj": {
+       "kind": "monthly",
+       "provision": "Art. 2º, I, g"
+      },
+      "vpni": {
+       "kind": "monthly",
+       "provision": "Art. 2º, I, h, 5"
+      },
+      "abono": {
+       "kind": "excluded",
+       "provision": "Art. 4º, IV"
+      },
+      "ferias": {
+       "kind": "separate",
+       "provision": "Art. 3º, I e III"
+      },
+      "diarias": {
+       "kind": "excluded",
+       "provision": "Art. 4º, I, d"
+      },
+      "aqTitulo": {
+       "kind": "monthly",
+       "provision": "Art. 2º, I, f e g"
+      },
+      "aqTreino": {
+       "kind": "monthly",
+       "provision": "Art. 2º, I, f e g"
+      },
+      "vencimento": {
+       "kind": "monthly",
+       "provision": "Art. 2º, I, a"
+      },
+      "horasExtras": {
+       "kind": "separate",
+       "provision": "Art. 3º, IV"
+      },
+      "gratificacao": {
+       "kind": "monthly",
+       "provision": "Art. 2º, I, g"
+      },
+      "substituicao": {
+       "kind": "monthly",
+       "provision": "Art. 2º, II, c"
+      },
+      "auxPreEscolar": {
+       "kind": "excluded",
+       "provision": "Art. 4º, III, a"
+      },
+      "auxTransporte": {
+       "kind": "excluded",
+       "provision": "Art. 4º, I, g"
+      },
+      "auxAlimentacao": {
+       "kind": "excluded",
+       "provision": "Art. 4º, I, b"
+      },
+      "decimoTerceiro": {
+       "kind": "separate",
+       "provision": "Art. 3º, II"
+      },
+      "indenizacaoTransporte": {
+       "kind": "excluded",
+       "provision": "Art. 4º, I, i"
+      }
+     },
+     "valid_to": null,
+     "valid_from": "2026-11-01"
+    }
+   ]
+  },
+  "adjustment_schedule": {
+   "0": {
+    "date": "2025-02-01",
+    "label": "Fev/2025 a Dez/2025",
+    "status": "promulgated",
+    "vetoed": false,
+    "percentage": 0,
+    "status_source": "Referência existente preservada, sem parcela de reajuste salarial",
+    "reviewRequired": false,
+    "status_review_version": "2026-10-29-status-v1"
+   },
+   "1": {
+    "date": "2026-01-01",
+    "label": "Jan/2026 a Jun/2026 (Novo AQ)",
+    "status": "promulgated",
+    "vetoed": false,
+    "percentage": 0,
+    "status_source": "Referência existente preservada, sem parcela de reajuste salarial",
+    "reviewRequired": false,
+    "status_review_version": "2026-10-29-status-v1"
+   },
+   "2": {
+    "date": "2026-07-01",
+    "label": "Jul/2026 a Jun/2027 (+8%)",
+    "status": "promulgated",
+    "vetoed": false,
+    "percentage": 0.08,
+    "status_source": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15293.htm",
+    "reviewRequired": false,
+    "status_review_version": "2026-10-29-status-v1"
+   },
+   "3": {
+    "date": "2027-07-01",
+    "label": "Jul/2027 a Jun/2028 (+8% Acum.)",
+    "status": "promulgated",
+    "vetoed": false,
+    "percentage": 0.08,
+    "status_source": "https://legis.senado.gov.br/sdleg-getter/documento/download/8bc0d0f5-133c-4ac3-9a20-e7674db741ef?ts=1797968044108&rendition_principal=S&disposition=inline",
+    "reviewRequired": false,
+    "status_review_version": "2026-12-23-veto45-promulgated"
+   },
+   "4": {
+    "date": "2028-07-01",
+    "label": "Jul/2028 em diante (+8% Acum.)",
+    "status": "promulgated",
+    "vetoed": false,
+    "percentage": 0.08,
+    "status_source": "https://legis.senado.gov.br/sdleg-getter/documento/download/8bc0d0f5-133c-4ac3-9a20-e7674db741ef?ts=1797968044108&rendition_principal=S&disposition=inline",
+    "reviewRequired": false,
+    "status_review_version": "2026-12-23-veto45-promulgated"
+   }
+  },
+  "analyst_c13_salary": {
+   "versions": [
+    {
+     "amount": 9292.14,
+     "source": "Lei nº 14.523/2023, art. 1º, III; tabela oficial do CJF, Analista Judiciário C13. https://www.cjf.jus.br/cjf/unidades/gestao-de-pessoas/tabelas-de-remuneracao/servidores/2025/tabela-de-remuneracao-de-servidores-1/%40%40download/arquivo",
+     "valid_to": "2026-06-30",
+     "valid_from": "2025-02-01"
+    },
+    {
+     "amount": 10035.51,
+     "source": "Lei nº 15.293/2025, Anexo I (Anexo II da Lei nº 11.416/2006). https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15293.htm",
+     "valid_to": "2027-06-30",
+     "valid_from": "2026-07-01"
+    },
+    {
+     "amount": 10838.35,
+     "source": "Lei nº 15.293/2025, partes vetadas rejeitadas (Veto Parcial nº 45/2025), promulgado em 21/12/2026. https://legis.senado.gov.br/sdleg-getter/documento/download/8bc0d0f5-133c-4ac3-9a20-e7674db741ef?ts=1797968044108&rendition_principal=S&disposition=inline",
+     "valid_to": "2028-06-30",
+     "valid_from": "2027-07-01"
+    },
+    {
+     "amount": 11705.42,
+     "source": "Lei nº 15.293/2025, partes vetadas rejeitadas (Veto Parcial nº 45/2025), promulgado em 21/12/2026. https://legis.senado.gov.br/sdleg-getter/documento/download/8bc0d0f5-133c-4ac3-9a20-e7674db741ef?ts=1797968044108&rendition_principal=S&disposition=inline",
+     "valid_to": null,
+     "valid_from": "2028-07-01"
+    }
+   ]
+  },
+  "aq_rules": {
+   "graduacao": 0,
+   "vr_multiples": {
+    "source": "Lei nº 15.292/2025",
+    "titles": [
+     {
+      "label": "Nenhum",
+      "value": 0
+     },
+     {
+      "label": "1 certificação profissional (0,5x VR)",
+      "value": 0.5
+     },
+     {
+      "label": "Especialização, graduação ou 2 certificações (1,0x VR)",
+      "value": 1
+     },
+     {
+      "label": "Especialização ou graduação, mais 1 certificação (1,5x VR)",
+      "value": 1.5
+     },
+     {
+      "label": "2 especializações ou outra soma no limite (2,0x VR)",
+      "value": 2
+     },
+     {
+      "label": "Mestrado (3,5x VR)",
+      "value": 3.5
+     },
+     {
+      "label": "Doutorado (5,0x VR)",
+      "value": 5
+     }
+    ],
+    "training": [
+     {
+      "label": "Nenhum",
+      "value": 0
+     },
+     {
+      "label": "120h (0,2x VR)",
+      "value": 0.2
+     },
+     {
+      "label": "240h (0,4x VR)",
+      "value": 0.4
+     },
+     {
+      "label": "360h (0,6x VR)",
+      "value": 0.6
+     }
+    ]
+   },
+   "percent_options": {
+    "source": "Lei nº 11.416/2006, art. 15, na redação vigente até 12/2025 (inciso VI incluído pela Lei nº 13.317/2016; pago ao Técnico como VPNI desde a Lei nº 14.687/2023)",
+    "titles": [
+     {
+      "label": "Nenhum",
+      "value": 0
+     },
+     {
+      "label": "Graduação (5%)",
+      "value": 0.05,
+      "careers": [
+       "tecnico"
+      ]
+     },
+     {
+      "label": "Especialização (7,5%)",
+      "value": 0.075
+     },
+     {
+      "label": "Mestrado (10%)",
+      "value": 0.1
+     },
+     {
+      "label": "Doutorado (12,5%)",
+      "value": 0.125
+     }
+    ],
+    "training": [
+     {
+      "label": "Nenhum",
+      "value": 0
+     },
+     {
+      "label": "120h (1%)",
+      "value": 0.01
+     },
+     {
+      "label": "240h (2%)",
+      "value": 0.02
+     },
+     {
+      "label": "360h (3%)",
+      "value": 0.03
+     }
+    ]
+   },
+   "treinamento_max": 0.03,
+   "treinamento_coef": 0.01
+  },
+  "benefits": {
+   "auxilio_preescolar": {
+    "2024_jan26": 1178.82,
+    "2025_jan29": 1235.77,
+    "2026_fev03": 1288.47
+   },
+   "auxilio_alimentacao": {
+    "2024_jan26": 1393.1,
+    "2025_jan29": 1460.4,
+    "2025_mar17": 1784.42,
+    "2026_fev03": 1860.51
+   }
+  },
+  "career_catalog": {
+   "cargo_labels": {
+    "tecnico": "Técnico",
+    "analista": "Analista",
+    "auxiliar": "Auxiliar"
+   },
+   "no_function_code": "0",
+   "no_function_label": "Sem função"
+  },
+  "cj1_integral_base": 10990.74,
+  "cjf_occupational_pay": {
+   "versions": [
+    {
+     "source": "Resolução CJF nº 4/2008, arts. 32 a 41. https://www.cjf.jus.br/publico/biblioteca/Res%20004-2008.pdf",
+     "valid_to": null,
+     "rgpsSource": "Lei nº 8.212/1991, art. 28, I. https://www.planalto.gov.br/ccivil_03/leis/l8212cons.htm",
+     "valid_from": "2025-02-01",
+     "externalBase": "limited_origin",
+     "exclusiveBase": "reference"
+    }
+   ]
+  },
+  "commission_rules": {
+   "enabled": false,
+   "versions": [
+    {
+     "fc": {
+      "fc1": 1215.34,
+      "fc2": 1413.14,
+      "fc3": 1644.51,
+      "fc4": 2313.27,
+      "fc5": 2662.06,
+      "fc6": 3663.71
+     },
+     "source": "https://www.cjf.jus.br/cjf/unidades/gestao-de-pessoas/tabelas-de-remuneracao/servidores/2026-7/tabela-de-remuneracao-de-servidores/view/%2B%2Bwidget%2B%2Bform.widgets.arquivo/%40%40download/TABELA_REMUNERAT%C3%93RIA_SERVIDORES_%2BJANEIRO%2B2026.pdf",
+     "valid_to": "2026-06-30",
+     "valid_from": "2026-01-01",
+     "cj_integral": {
+      "cj1": 10990.74,
+      "cj2": 13573.81,
+      "cj3": 15430.68,
+      "cj4": 17419.38
+     },
+     "cj_option_rate": 0.65
+    },
+    {
+     "fc": {
+      "fc1": 1312.57,
+      "fc2": 1526.19,
+      "fc3": 1776.07,
+      "fc4": 2498.33,
+      "fc5": 2875.02,
+      "fc6": 3956.81
+     },
+     "source": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15293.htm",
+     "valid_to": "2027-06-30",
+     "valid_from": "2026-07-01",
+     "cj_integral": {
+      "cj1": 11870,
+      "cj2": 14659.71,
+      "cj3": 16665.13,
+      "cj4": 18812.93
+     },
+     "cj_option_rate": 0.65
+    },
+    {
+     "fc": {
+      "fc1": 1417.57,
+      "fc2": 1648.29,
+      "fc3": 1918.16,
+      "fc4": 2698.2,
+      "fc5": 3105.03,
+      "fc6": 4273.35
+     },
+     "source": "https://legis.senado.gov.br/sdleg-getter/documento/download/8bc0d0f5-133c-4ac3-9a20-e7674db741ef?ts=1797968044108&rendition_principal=S&disposition=inline",
+     "valid_to": "2028-06-30",
+     "valid_from": "2027-07-01",
+     "cj_integral": {
+      "cj1": 12819.6,
+      "cj2": 15832.49,
+      "cj3": 17998.35,
+      "cj4": 20317.96
+     },
+     "cj_option_rate": 0.65
+    },
+    {
+     "fc": {
+      "fc1": 1530.98,
+      "fc2": 1780.15,
+      "fc3": 2071.61,
+      "fc4": 2914.05,
+      "fc5": 3353.43,
+      "fc6": 4615.22
+     },
+     "source": "https://legis.senado.gov.br/sdleg-getter/documento/download/8bc0d0f5-133c-4ac3-9a20-e7674db741ef?ts=1797968044108&rendition_principal=S&disposition=inline",
+     "valid_to": null,
+     "valid_from": "2028-07-01",
+     "cj_integral": {
+      "cj1": 13845.17,
+      "cj2": 17099.09,
+      "cj3": 19438.21,
+      "cj4": 21943.4
+     },
+     "cj_option_rate": 0.65
+    }
+   ]
+  },
+  "credit_incidence_rules": {
+   "vacation": {
+    "ats": [
+     {
+      "ir": true,
+      "reference": "Lei nº 7.713/1988, art. 3º"
+     }
+    ],
+    "gaj": [
+     {
+      "ir": true,
+      "reference": "Lei nº 7.713/1988, art. 3º"
+     }
+    ],
+    "abono": [
+     {
+      "ir": true,
+      "reference": "Lei nº 7.713/1988, art. 3º"
+     }
+    ],
+    "funcao": [
+     {
+      "ir": true,
+      "reference": "Lei nº 7.713/1988, art. 3º"
+     }
+    ],
+    "gaacta": [
+     {
+      "ir": true,
+      "reference": "Padrão de simulação da calculadora; sem norma específica cadastrada"
+     }
+    ],
+    "origem": [
+     {
+      "ir": true,
+      "reference": "Lei nº 7.713/1988, art. 3º"
+     }
+    ],
+    "vpniLei": [
+     {
+      "ir": true,
+      "reference": "Lei nº 7.713/1988, art. 3º"
+     }
+    ],
+    "aqTitulo": [
+     {
+      "ir": true,
+      "reference": "Lei nº 7.713/1988, art. 3º"
+     }
+    ],
+    "aqTreino": [
+     {
+      "ir": true,
+      "reference": "Lei nº 7.713/1988, art. 3º"
+     }
+    ],
+    "vencimento": [
+     {
+      "ir": true,
+      "reference": "Lei nº 7.713/1988, art. 3º"
+     }
+    ],
+    "licencaBage": [
+     {
+      "ir": true,
+      "reference": "Padrão de simulação da calculadora; sem norma específica cadastrada"
+     }
+    ],
+    "vpniDecisao": [
+     {
+      "ir": true,
+      "reference": "Lei nº 7.713/1988, art. 3º"
+     }
+    ],
+    "gratificacao": [
+     {
+      "ir": true,
+      "reference": "Lei nº 7.713/1988, art. 3º"
+     }
+    ],
+    "licencaAcervo": [
+     {
+      "ir": true,
+      "reference": "Padrão de simulação da calculadora; sem norma específica cadastrada"
+     }
+    ]
+   },
+   "thirteenth": {
+    "ats": [
+     {
+      "ir": true,
+      "pss": true,
+      "reference": "Lei nº 10.887/2004, art. 4º; Lei nº 7.713/1988, art. 3º"
+     }
+    ],
+    "gaj": [
+     {
+      "ir": true,
+      "pss": true,
+      "reference": "Lei nº 10.887/2004, art. 4º; Lei nº 7.713/1988, art. 3º"
+     }
+    ],
+    "abono": [
+     {
+      "ir": true,
+      "pss": true,
+      "reference": "Padrão de simulação da calculadora; sem norma específica cadastrada"
+     }
+    ],
+    "funcao": [
+     {
+      "ir": true,
+      "pss": false,
+      "reference": "Lei nº 10.887/2004, art. 4º, § 1º; Lei nº 7.713/1988, art. 3º"
+     }
+    ],
+    "gaacta": [
+     {
+      "ir": true,
+      "pss": true,
+      "reference": "Padrão de simulação da calculadora; sem norma específica cadastrada"
+     }
+    ],
+    "origem": [
+     {
+      "ir": true,
+      "pss": true,
+      "reference": "Lei nº 10.887/2004, art. 4º; Lei nº 7.713/1988, art. 3º"
+     }
+    ],
+    "vpniLei": [
+     {
+      "ir": true,
+      "pss": true,
+      "reference": "Lei nº 10.887/2004, art. 4º; Lei nº 7.713/1988, art. 3º"
+     }
+    ],
+    "aqTitulo": [
+     {
+      "ir": true,
+      "pss": true,
+      "reference": "Lei nº 10.887/2004, art. 4º; Lei nº 7.713/1988, art. 3º"
+     }
+    ],
+    "aqTreino": [
+     {
+      "ir": true,
+      "pss": false,
+      "reference": "Lei nº 10.887/2004, art. 4º, § 1º; Lei nº 7.713/1988, art. 3º"
+     }
+    ],
+    "vencimento": [
+     {
+      "ir": true,
+      "pss": true,
+      "reference": "Lei nº 10.887/2004, art. 4º; Lei nº 7.713/1988, art. 3º"
+     }
+    ],
+    "licencaBage": [
+     {
+      "ir": true,
+      "pss": true,
+      "reference": "Padrão de simulação da calculadora; sem norma específica cadastrada"
+     }
+    ],
+    "vpniDecisao": [
+     {
+      "ir": true,
+      "pss": true,
+      "reference": "Lei nº 10.887/2004, art. 4º; Lei nº 7.713/1988, art. 3º"
+     }
+    ],
+    "gratificacao": [
+     {
+      "ir": true,
+      "pss": true,
+      "reference": "Lei nº 10.887/2004, art. 4º; Portaria Conjunta nº 1/2007; Resolução CSJT nº 315/2021, art. 48; TNU, Tema 257",
+      "pssByOption": true
+     }
+    ],
+    "licencaAcervo": [
+     {
+      "ir": true,
+      "pss": true,
+      "reference": "Padrão de simulação da calculadora; sem norma específica cadastrada"
+     }
+    ]
+   }
+  },
+  "dailies_rules": {
+   "rates": {
+    "cj": 880.17,
+    "tecnico": 660.13,
+    "analista": 806.82,
+    "auxiliar": 660.13
+   },
+   "ldo_cap": {
+    "enabled": true,
+    "per_diem_limit": 1153.37
+   },
+   "discount_rules": {
+    "holidays": [
+     "2026-01-01",
+     "2026-02-16",
+     "2026-02-17",
+     "2026-04-01",
+     "2026-04-02",
+     "2026-04-03",
+     "2026-04-21",
+     "2026-05-01",
+     "2026-08-11",
+     "2026-09-07",
+     "2026-10-12",
+     "2026-11-01",
+     "2026-11-02",
+     "2026-11-15",
+     "2026-11-20",
+     "2026-12-08",
+     "2026-12-25"
+    ],
+    "food_divisor": 22,
+    "transport_divisor": 22,
+    "holiday_calendar_label": "Calendário oficial do STM de 2026",
+    "holiday_calendar_version": "versão de 06/11/2025",
+    "holiday_calendar_reference": "calendario_2026_STM.pdf",
+    "exclude_weekends_and_holidays": true,
+    "return_day_half_diem_business_day": true,
+    "return_day_half_discount_business_day": true
+   },
+   "external_gloss": {
+    "hospedagem": 0.55,
+    "transporte": 0.2,
+    "alimentacao": 0.25
+   },
+   "derived_from_minister": {
+    "enabled": true,
+    "minister_per_diem": 1466.95,
+    "rates_percentages": {
+     "cj": 0.6,
+     "juiz": 0.95,
+     "tecnico": 0.45,
+     "analista": 0.55,
+     "auxiliar": 0.45
+    },
+    "assistance_percentage": 0.8,
+    "embarkation_percentage_full": 0.4,
+    "embarkation_percentage_half": 0.2,
+    "full_time_accompaniment_percentage": 0.9
+   },
+   "embarkation_additional": {
+    "metade": 293.39,
+    "completo": 586.78
+   }
+  },
+  "gratification_percentages": {
+   "gae": 0.35,
+   "gaj": 1.4,
+   "gas": 0.35
+  },
+  "payroll_rules": {
+   "gaj_rate": 1.4,
+   "irrf_top_rate": 0.275,
+   "vr_rate_on_cj1": 0.065,
+   "month_day_divisor": 30,
+   "transport_workdays": 22,
+   "ats_percentage_limit": 35,
+   "overtime_month_hours": 175,
+   "overtime_multipliers": {
+    "he50": 1.5,
+    "he100": 2
+   },
+   "ats_percentage_source": "https://www.planalto.gov.br/ccivil_03/leis/l8112cons.htm#art67",
+   "transport_discount_rate": 0.06,
+   "specific_gratification_rate": 0.35,
+   "specific_gratification_pss_sources": {
+    "gae": "https://scon.stj.jus.br/SCON/GetInteiroTeorDoAcordao?dt_publicacao=24%2F09%2F2020&num_registro=201903436453",
+    "gas": "https://www.cjf.jus.br/cjf/noticias/2020/11-novembro/gratificacao-de-atividade-de-seguranca-nao-incorpora-aos-proventos-de-aposentadoria-do-servidor-publico"
+   },
+   "specific_gratification_pss_defaults": {
+    "gae": true,
+    "gas": false
+   }
+  },
+  "pju_occupational_ceiling": {
+   "versions": [
+    {
+     "source": "Resolução CNJ nº 14/2006, art. 2º, I, e art. 4º, § 1º. https://atos.cnj.jus.br/files/compilado2002322024122867705958b54a8.pdf",
+     "valid_to": null,
+     "valid_from": "2025-02-01"
+    }
+   ]
+  },
+  "previdencia_complementar": {
+   "scope": "patrocinado_vinculado",
+   "enabled": true,
+   "base_rule": "excedente_teto_rgps",
+   "references": {
+    "seed_id": "pju-funpresp-catalog-2026-11-05",
+    "reviewed_at": "2026-11-05",
+    "base_legal_url": "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12618.htm",
+    "regulamento_url": "https://www.funprespjud.com.br/wp-content/uploads/2021/09/Plano-de-Beneficios-FunprespJud_2018.pdf",
+    "plano_custeio_ref": "2026; vigência 01/04/2026 a 31/03/2027",
+    "plano_custeio_url": "https://www.funprespjud.com.br/wp-content/uploads/2026/03/parecer-atuarial-2025-130226.pdf",
+    "minimum_annual_url": "https://www.trt2.jus.br/geral/tribunal2/Trib_Sup/STF/Resol/1_15.html",
+    "regulamento_version": "2018; arts. 14 e 15"
+   },
+   "linked_rate": {
+    "max": 0.22,
+    "min": 0.065,
+    "step": 0.005
+   },
+   "rubric_catalog": [
+    {
+     "id": "vencimento_basico",
+     "label": "Vencimento básico",
+     "source": "https://www2.camara.leg.br/legin/fed/lei/2004/lei-10887-18-junho-2004-532688-normaatualizada-pl.html",
+     "valid_to": "2027-01",
+     "valid_from": "2026-01",
+     "classification": "obrigatoria"
+    },
+    {
+     "id": "gaj",
+     "label": "Gratificação Judiciária (GAJ)",
+     "source": "https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/lei/l11416.htm",
+     "valid_to": "2027-01",
+     "valid_from": "2026-01",
+     "classification": "obrigatoria"
+    },
+    {
+     "id": "fc_cj",
+     "label": "Função de confiança / cargo em comissão (FC/CJ)",
+     "source": "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12618.htm",
+     "valid_to": "2027-01",
+     "valid_from": "2026-01",
+     "classification": "facultativa"
+    },
+    {
+     "id": "local_trabalho",
+     "label": "Parcela remuneratória decorrente do local de trabalho",
+     "source": "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12618.htm",
+     "valid_to": "2027-01",
+     "valid_from": "2026-01",
+     "classification": "facultativa"
+    },
+    {
+     "id": "auxilio_alimentacao",
+     "label": "Auxílio-alimentação",
+     "source": "https://www2.camara.leg.br/legin/fed/lei/2004/lei-10887-18-junho-2004-532688-normaatualizada-pl.html",
+     "valid_to": "2027-01",
+     "valid_from": "2026-01",
+     "classification": "excluida"
+    },
+    {
+     "id": "diarias",
+     "label": "Diárias de viagem",
+     "source": "https://www2.camara.leg.br/legin/fed/lei/2004/lei-10887-18-junho-2004-532688-normaatualizada-pl.html",
+     "valid_to": "2027-01",
+     "valid_from": "2026-01",
+     "classification": "excluida"
+    },
+    {
+     "id": "gas",
+     "label": "GAS — exige enquadramento específico",
+     "source": "https://www.trt2.jus.br/geral/tribunal2/Trib_Sup/STF/Resol/1_15.html",
+     "valid_to": "2027-01",
+     "valid_from": "2026-01",
+     "classification": "pendente"
+    },
+    {
+     "id": "gae",
+     "label": "GAE — exige enquadramento específico",
+     "source": "https://www.trt2.jus.br/geral/tribunal2/Trib_Sup/STF/Resol/1_15.html",
+     "valid_to": "2027-01",
+     "valid_from": "2026-01",
+     "classification": "pendente"
+    },
+    {
+     "id": "aq_treinamento",
+     "label": "AQ de treinamento — exige enquadramento específico",
+     "source": "https://www.trt2.jus.br/geral/tribunal2/Trib_Sup/STF/Resol/1_15.html",
+     "valid_to": "2027-01",
+     "valid_from": "2026-01",
+     "classification": "pendente"
+    },
+    {
+     "id": "outra_nao_classificada",
+     "label": "Outra verba — enquadramento ainda não cadastrado",
+     "source": "https://www.trt2.jus.br/geral/tribunal2/Trib_Sup/STF/Resol/1_15.html",
+     "valid_to": "2027-01",
+     "valid_from": "2026-01",
+     "classification": "pendente"
+    }
+   ],
+   "sponsored_rate": {
+    "max": 0.085,
+    "min": 0.065,
+    "step": 0.005,
+    "default_rpc": 0.085
+   },
+   "incidence_rules": {
+    "fc": true,
+    "gae": true,
+    "gas": true,
+    "aqTreino": true
+   },
+   "facultative_rate": {
+    "default": 0,
+    "min_if_positive": 0.025
+   },
+   "historical_rules": [
+    {
+     "id": "pju-jud-2026-04",
+     "source": "https://www.funprespjud.com.br/wp-content/uploads/2026/03/parecer-atuarial-2025-130226.pdf",
+     "valid_to": "2027-01",
+     "tabela_pss": "2026",
+     "valid_from": "2026-04",
+     "configuration": {
+      "scope": "patrocinado_vinculado",
+      "enabled": true,
+      "base_rule": "excedente_teto_rgps",
+      "references": {
+       "seed_id": "pju-funpresp-catalog-2026-11-05",
+       "reviewed_at": "2026-11-05",
+       "base_legal_url": "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12618.htm",
+       "regulamento_url": "https://www.funprespjud.com.br/wp-content/uploads/2021/09/Plano-de-Beneficios-FunprespJud_2018.pdf",
+       "plano_custeio_ref": "2026; vigência 01/04/2026 a 31/03/2027",
+       "plano_custeio_url": "https://www.funprespjud.com.br/wp-content/uploads/2026/03/parecer-atuarial-2025-130226.pdf",
+       "minimum_annual_url": "https://www.trt2.jus.br/geral/tribunal2/Trib_Sup/STF/Resol/1_15.html",
+       "regulamento_version": "2018; arts. 14 e 15"
+      },
+      "linked_rate": {
+       "max": 0.22,
+       "min": 0.065,
+       "step": 0.005
+      },
+      "rubric_catalog": [
+       {
+        "id": "vencimento_basico",
+        "label": "Vencimento básico",
+        "source": "https://www2.camara.leg.br/legin/fed/lei/2004/lei-10887-18-junho-2004-532688-normaatualizada-pl.html",
+        "valid_to": "2027-01",
+        "valid_from": "2026-01",
+        "classification": "obrigatoria"
+       },
+       {
+        "id": "gaj",
+        "label": "Gratificação Judiciária (GAJ)",
+        "source": "https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/lei/l11416.htm",
+        "valid_to": "2027-01",
+        "valid_from": "2026-01",
+        "classification": "obrigatoria"
+       },
+       {
+        "id": "fc_cj",
+        "label": "Função de confiança / cargo em comissão (FC/CJ)",
+        "source": "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12618.htm",
+        "valid_to": "2027-01",
+        "valid_from": "2026-01",
+        "classification": "facultativa"
+       },
+       {
+        "id": "local_trabalho",
+        "label": "Parcela remuneratória decorrente do local de trabalho",
+        "source": "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12618.htm",
+        "valid_to": "2027-01",
+        "valid_from": "2026-01",
+        "classification": "facultativa"
+       },
+       {
+        "id": "auxilio_alimentacao",
+        "label": "Auxílio-alimentação",
+        "source": "https://www2.camara.leg.br/legin/fed/lei/2004/lei-10887-18-junho-2004-532688-normaatualizada-pl.html",
+        "valid_to": "2027-01",
+        "valid_from": "2026-01",
+        "classification": "excluida"
+       },
+       {
+        "id": "diarias",
+        "label": "Diárias de viagem",
+        "source": "https://www2.camara.leg.br/legin/fed/lei/2004/lei-10887-18-junho-2004-532688-normaatualizada-pl.html",
+        "valid_to": "2027-01",
+        "valid_from": "2026-01",
+        "classification": "excluida"
+       },
+       {
+        "id": "gas",
+        "label": "GAS — exige enquadramento específico",
+        "source": "https://www.trt2.jus.br/geral/tribunal2/Trib_Sup/STF/Resol/1_15.html",
+        "valid_to": "2027-01",
+        "valid_from": "2026-01",
+        "classification": "pendente"
+       },
+       {
+        "id": "gae",
+        "label": "GAE — exige enquadramento específico",
+        "source": "https://www.trt2.jus.br/geral/tribunal2/Trib_Sup/STF/Resol/1_15.html",
+        "valid_to": "2027-01",
+        "valid_from": "2026-01",
+        "classification": "pendente"
+       },
+       {
+        "id": "aq_treinamento",
+        "label": "AQ de treinamento — exige enquadramento específico",
+        "source": "https://www.trt2.jus.br/geral/tribunal2/Trib_Sup/STF/Resol/1_15.html",
+        "valid_to": "2027-01",
+        "valid_from": "2026-01",
+        "classification": "pendente"
+       },
+       {
+        "id": "outra_nao_classificada",
+        "label": "Outra verba — enquadramento ainda não cadastrado",
+        "source": "https://www.trt2.jus.br/geral/tribunal2/Trib_Sup/STF/Resol/1_15.html",
+        "valid_to": "2027-01",
+        "valid_from": "2026-01",
+        "classification": "pendente"
+       }
+      ],
+      "sponsored_rate": {
+       "max": 0.085,
+       "min": 0.065,
+       "step": 0.005,
+       "default_rpc": 0.085
+      },
+      "incidence_rules": {
+       "fc": true,
+       "gae": false,
+       "gas": false,
+       "aqTreino": false
+      },
+      "facultative_rate": {
+       "default": 0,
+       "min_if_positive": 0.025
+      },
+      "minimum_urp_units": 10,
+      "urp_by_competence": {
+       "2024-11": 188.19,
+       "2025-11": 197,
+       "2026-01": 198,
+       "2026-02": 198.66,
+       "2026-03": 200.05,
+       "2026-04": 201.81,
+       "2026-05": 203.16,
+       "2026-06": 204.34,
+       "2026-07": 204.66,
+       "2026-08": 204.81,
+       "2026-09": 204.15,
+       "2026-10": 205.83
+      },
+      "costing_disclosure": {
+       "effective_from": "2026-04-01",
+       "loading_normal": 0.0325,
+       "loading_facultative": 0,
+       "fcbe_share_of_normal": 0.1348,
+       "admin_remido_assistido": 0.0028
+      },
+      "include_thirteenth": true,
+      "urp_sources_by_competence": {
+       "2024-11": "https://www.funprespjud.com.br/urp/index.php",
+       "2025-11": "https://www.funprespjud.com.br/urp/index.php",
+       "2026-01": "https://www.funprespjud.com.br/urp/index.php",
+       "2026-02": "https://www.funprespjud.com.br/urp/index.php",
+       "2026-03": "https://www.funprespjud.com.br/urp/index.php",
+       "2026-04": "https://www.funprespjud.com.br/urp/index.php",
+       "2026-05": "https://www.funprespjud.com.br/urp/index.php",
+       "2026-06": "https://www.funprespjud.com.br/urp/index.php",
+       "2026-07": "https://www.funprespjud.com.br/urp/index.php",
+       "2026-08": "https://www.funprespjud.com.br/urp/index.php",
+       "2026-09": "https://www.funprespjud.com.br/urp/index.php",
+       "2026-10": "https://www.funprespjud.com.br/urp/index.php"
+      }
+     }
+    }
+   ],
+   "minimum_urp_units": 10,
+   "urp_by_competence": {
+    "2024-11": 188.19,
+    "2025-11": 197,
+    "2026-01": 198,
+    "2026-02": 198.66,
+    "2026-03": 200.05,
+    "2026-04": 201.81,
+    "2026-05": 203.16,
+    "2026-06": 204.34,
+    "2026-07": 204.66,
+    "2026-08": 204.81,
+    "2026-09": 204.15,
+    "2026-10": 205.83
+   },
+   "costing_disclosure": {
+    "effective_from": "2026-04-01",
+    "loading_normal": 0.0325,
+    "loading_facultative": 0,
+    "fcbe_share_of_normal": 0.1348,
+    "admin_remido_assistido": 0.0028
+   },
+   "include_thirteenth": true,
+   "urp_sources_by_competence": {
+    "2024-11": "https://www.funprespjud.com.br/urp/index.php",
+    "2025-11": "https://www.funprespjud.com.br/urp/index.php",
+    "2026-01": "https://www.funprespjud.com.br/urp/index.php",
+    "2026-02": "https://www.funprespjud.com.br/urp/index.php",
+    "2026-03": "https://www.funprespjud.com.br/urp/index.php",
+    "2026-04": "https://www.funprespjud.com.br/urp/index.php",
+    "2026-05": "https://www.funprespjud.com.br/urp/index.php",
+    "2026-06": "https://www.funprespjud.com.br/urp/index.php",
+    "2026-07": "https://www.funprespjud.com.br/urp/index.php",
+    "2026-08": "https://www.funprespjud.com.br/urp/index.php",
+    "2026-09": "https://www.funprespjud.com.br/urp/index.php",
+    "2026-10": "https://www.funprespjud.com.br/urp/index.php"
+   }
+  },
+  "salary_bases": {
+   "funcoes": {
+    "cj1": 7143.98,
+    "cj2": 8822.98,
+    "cj3": 10029.94,
+    "cj4": 11322.6,
+    "fc1": 1215.34,
+    "fc2": 1413.14,
+    "fc3": 1644.51,
+    "fc4": 2313.27,
+    "fc5": 2662.06,
+    "fc6": 3663.71
+   },
+   "tecnico": {
+    "A1": 3771.88,
+    "A2": 3885.06,
+    "A3": 4001.6,
+    "A4": 4229.69,
+    "A5": 4356.59,
+    "B6": 4487.29,
+    "B7": 4621.9,
+    "B8": 4760.56,
+    "B9": 5031.9,
+    "B10": 5182.88,
+    "C11": 5338.36,
+    "C12": 5498.51,
+    "C13": 5663.47
+   },
+   "analista": {
+    "A1": 6188.61,
+    "A2": 6374.26,
+    "A3": 6565.5,
+    "A4": 6939.75,
+    "A5": 7147.92,
+    "B6": 7362.37,
+    "B7": 7583.23,
+    "B8": 7810.73,
+    "B9": 8255.95,
+    "B10": 8503.62,
+    "C11": 8758.73,
+    "C12": 9021.5,
+    "C13": 9292.14
+   },
+   "auxiliar": {
+    "A1": 1933.15,
+    "A2": 2020.14,
+    "A3": 2111.05,
+    "A4": 2231.38,
+    "A5": 2331.8,
+    "B6": 2436.73,
+    "B7": 2546.38,
+    "B8": 2660.96,
+    "B9": 2812.64,
+    "B10": 2939.22,
+    "C11": 3071.48,
+    "C12": 3209.7,
+    "C13": 3354.11
+   }
+  }
+ }
+}

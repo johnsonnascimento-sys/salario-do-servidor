@@ -27,3 +27,7 @@ dist-ssr
 .vercel
 .env*.local
 public/version.json
+
+# Testes em navegador
+test-results
+playwright-report

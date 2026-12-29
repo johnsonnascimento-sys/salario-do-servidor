@@ -58,6 +58,8 @@
     "test:military": "node scripts/test-military-calculator.mjs",
     "test:payroll-tables": "node scripts/test-payroll-tables.mjs",
     "test:compare": "node scripts/test-career-comparison.mjs",
+    "test:net-baseline": "node scripts/test-tst-net-baseline.mjs",
+    "test:browser": "playwright test",
     "test:tjsp": "node scripts/check-tjsp-tables.mjs && node scripts/test-tjsp-matrix.mjs && node scripts/test-tjsp-config.mjs && node scripts/test-tjsp-folha-basica.mjs && node scripts/test-state-civil-calculator.mjs && node scripts/test-state-civil-holerite.mjs",
     "catalog:validate": "node scripts/catalog/validate-catalog.mjs",
     "catalog:push": "node scripts/catalog/push-catalog.mjs",
@@ -106,6 +108,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.2",
+    "@playwright/test": "1.63.0",
     "@types/file-saver": "^2.0.7",
     "@types/node": "^24.19.5",
     "@types/pg": "^8.16.0",
