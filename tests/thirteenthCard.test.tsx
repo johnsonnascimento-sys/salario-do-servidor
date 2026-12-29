@@ -144,7 +144,8 @@ test('Novembro preserva inclusão imposta e desligar primeira no modo comum desl
     act(() => tree.unmount());
     const patches: any[] = [];
     tree = renderCard({ ...input, thirteenthPayroll: configInput }, calculated, (...patch) => patches.push(patch));
-    act(() => checkbox(tree, 'Receber 1ª parcela neste mês').props.onChange({ target: { checked: false } }));
+    assert.equal(checkbox(tree, 'Receber 2ª parcela neste mês').props.checked, true);
+    act(() => checkbox(tree, 'Considerar 1ª parcela já recebida').props.onChange({ target: { checked: false } }));
     assert.equal(patches[0][1].firstSelected, false);
     assert.equal(patches[0][1].secondSelected, false);
     assert.equal(thirteenthSelection({ ...raw, funcao: '0' }, false).second, true);
