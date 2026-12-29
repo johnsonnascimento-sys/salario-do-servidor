@@ -83,11 +83,19 @@ const WORKPLACES: WorkplaceDefinition[] = [
     rules: 'Normas do TJDFT',
   },
   {
+    id: 'stj',
+    branch: 'pju',
+    name: 'STJ',
+    scope: 'Superior Tribunal de Justiça',
+    members: ['stj'],
+    rules: 'Normas do STJ',
+  },
+  {
     id: 'demais-tribunais',
     branch: 'pju',
-    name: 'STF, STJ e CNJ',
-    scope: 'Tribunais superiores e conselho',
-    members: ['stf', 'stj', 'cnj'],
+    name: 'STF e CNJ',
+    scope: 'Tribunal superior e conselho',
+    members: ['stf', 'cnj'],
   },
   {
     id: 'mpu',

@@ -18,6 +18,8 @@ export interface GaactaRulesConfig {
   percentageEditable?: boolean;
   /** Para quem foi cedido ao órgão, a base é só o valor do CJ ou da FC. */
   cededFunctionOnly?: boolean;
+  /** A base para no teto do funcionalismo (art. 37, XI, da Constituição). */
+  baseCeiling?: boolean;
   versions: Array<{
     validFrom: string;
     validTo?: string | null;

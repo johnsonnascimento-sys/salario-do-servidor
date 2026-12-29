@@ -59,9 +59,9 @@ export const FALLBACK_PUBLIC_ORG_CATALOG: PublicOrgCatalogItem[] = [
     power_name: 'PJU',
     sphere: 'federal',
     branch: 'pju',
-    status: 'coming_soon',
-    description: 'Em preparação para a esfera federal do Judiciário',
-    display_order: 120,
+    status: 'beta',
+    description: 'Simulador para servidores do STJ, com as normas do tribunal. Em beta: falta conferir com contracheques reais.',
+    display_order: 60,
   },
   {
     org_slug: 'tst',

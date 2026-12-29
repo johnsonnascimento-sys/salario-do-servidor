@@ -1,6 +1,6 @@
 # STJ: normas e pendências
 
-Data: 28/12/2026. Entrega 4c do [plano](../PLANO_FOCO_PJU_MPU_2026-12-28.md), etapa 1 (levantamento). A programação ainda não começou: a ficha `supabase/catalogs/pju/stj.json` segue "em breve". Este levantamento atualiza o de [06/12/2026](../../../docs/referencias-normativas/STJ.md).
+Data: 28/12/2026. Entrega 4c do [plano](../PLANO_FOCO_PJU_MPU_2026-12-28.md), etapas 1 (levantamento) e 2 (programação). Ficha em beta: `supabase/catalogs/pju/stj.json`. A migration `20261230300000_stj_beta.sql` ainda não foi aplicada em produção. Este levantamento atualiza o de [06/12/2026](../../../docs/referencias-normativas/STJ.md).
 
 **Como a fonte foi lida.** As normas da tabela foram lidas no BDJur, a biblioteca digital do STJ, que informa se cada ato foi alterado ou revogado. A busca por atos novos usou o [ementário](https://stj.jus.br/webstj/RH/ementario/) e os informativos mensais de legislação do STJ, de 2016 a dezembro de 2026. Os de julho de 2022 e maio de 2024 vieram vazios.
 
@@ -147,24 +147,14 @@ Percentual por hora sobre o maior vencimento básico federal. Os outros ramos us
 | Auxílio-moradia | Só ressarcimento para CJ, até 25% da remuneração do cargo (IN nº 12/2023): desligado |
 | Auxílio-saúde e autogestão | Ficam para depois, por decisão do usuário |
 
-## O que os cards atuais já atendem
+## O que mudou nos cards
 
-| Card | Já atende | O que mudaria |
-| --- | --- | --- |
-| GAACTA | Percentual por CJ, troca de percentual por mês e caso especial de CJ-3, como no TSE | Cadastro e textos. A pergunta deve aparecer só para CJ-3: conferir no card. O limite da base pelo teto precisa de teste |
-| Diárias no país | Percentuais, adicional, equipe, acompanhamento de 80% e 90%, mais de 45 dias e limite no total, como no TJDFT | Cadastro. Autoridade acompanhada: Ministro ou juiz auxiliar |
-| Diárias no exterior | Tabela em dólar e hospedagem paga | Aviso do máximo de cinco ou sete. Testar o desconto dos auxílios em dólar |
-| Horas extras | Divisor 175, 50% e 100%, limite de 44 h e avisos | Cadastro e aviso do recesso |
-| Adicional noturno | Percentual, hora reduzida e hora extra noturna | Cadastro do divisor |
-| GECC | Percentual por atividade e formação | Cadastro. As horas por lauda seriam informadas já convertidas |
-| Substituição, insalubridade, 13º e férias | Cálculo atual | Cadastro de avisos |
-| Indenização de transporte | Regra de 20 dias | Nada, se ficar desligada |
+- **GAACTA:** a pergunta aparece só para o CJ-3 e só desde setembro de 2026. A base para no teto do funcionalismo.
+- **Diárias, horas extras, adicional noturno, GECC, substituição, insalubridade e periculosidade:** só cadastro e avisos.
 
-A previsão é de cadastro, textos e testes, sem card novo.
+## Decisões do usuário, em 28/12/2026
 
-## Decisões em aberto
-
-| Nº | Decisão | Recomendação |
+| Nº | Assunto | Decisão |
 | --- | --- | --- |
 | 1 | GAACTA em agosto de 2026, mês com dois percentuais | Usar 15% no mês inteiro, com aviso, e os novos percentuais desde setembro, como no TSE |
 | 2 | GAACTA depende da unidade | Avisar quem recebe, sem bloquear. Só o CJ-3 responde se chefia gabinete ou é Assessor-Chefe Especial |

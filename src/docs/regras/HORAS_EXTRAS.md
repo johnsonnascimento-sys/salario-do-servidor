@@ -40,3 +40,9 @@ O pagamento só existe nos períodos do art. 2º. O card avisa, sem conferir a d
 [Portaria GPR nº 3.010/2022](https://www.tjdft.jus.br/publicacoes/publicacoes-oficiais/portarias-gpr/2022/portaria-gpr-3010-de-16-12-2022): divisor 200, ou 150 (Odontologia, Fisioterapia e Assistência Social) e 100 (Medicina); 50% em dia útil e sábado e 100% em domingo e feriado (art. 8º). O card avisa quando passa de 44 horas no mês (art. 3º, II).
 
 **Recesso** (Portaria Conjunta nº 75/2026, art. 14): divisor 175 para quem não tem FC nem CJ e 200 para quem tem, com 100%. A pessoa escolhe a jornada "Recesso forense" em Personalizar cálculo. O motor não confere a data. As horas do recesso ficam fora do limite mensal (art. 16). O cedido usa a remuneração de origem (art. 14, § 4º), e o card avisa.
+
+## STJ
+
+[Resolução STJ nº 41/2012](https://bdjur.stj.jus.br/handle/2011/51747): divisor 175, 50% em dia útil e sábado e 100% em domingo e feriado (art. 13). O card avisa quando passa de 44 horas no mês (art. 9º) e lembra os outros limites, sem bloquear.
+
+**Recesso, de 20/12 a 06/01.** É feriado pelo Regimento Interno (art. 81, § 2º, I). A pessoa lança as horas em 100%, dentro das 44 horas do mês. O card avisa que a compensação em dobro é a alternativa ([Portaria GDG nº 774/2012](https://bdjur.stj.jus.br/handle/2011/51589)) e que nenhum ato traz o percentual do recesso.

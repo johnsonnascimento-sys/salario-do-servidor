@@ -425,6 +425,8 @@ export const hydrateCalculatorState = (snapshot: unknown, savedRows: PayslipResu
             merged.diariasAutoridadeAssistida === 'ministro_tse' ||
             merged.diariasAutoridadeAssistida === 'desembargador_tjdft' ||
             merged.diariasAutoridadeAssistida === 'juiz_tjdft' ||
+            merged.diariasAutoridadeAssistida === 'ministro_stj' ||
+            merged.diariasAutoridadeAssistida === 'juiz_stj' ||
             merged.diariasAutoridadeAssistida === 'pgr_subprocurador' ||
             merged.diariasAutoridadeAssistida === 'procurador_regional' ||
             merged.diariasAutoridadeAssistida === 'procurador_republica'
