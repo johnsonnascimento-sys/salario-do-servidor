@@ -1,7 +1,8 @@
 # Plano de evolução da usabilidade: PJU e MPU
 
 **Data:** 29/12/2026  
-**Status:** entregas 0 ([PR 235](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/235)), 1 ([PR 236](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/236)), 2 ([PR 237](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/237)) e 3 ([PR 238](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/238)) concluídas, com merge em 29/12/2026. Entrega 4 em revisão. As entregas 5 a 8 não começaram.
+**Status:** entregas 0 ([PR 235](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/235)), 1 ([PR 236](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/236)), 2 ([PR 237](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/237)) e 3 ([PR 238](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/238)) concluídas, com merge em 29/12/2026. Entrega 4 em revisão no [PR 239](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/239), com uma pendência de busca por região. As entregas 5 a 8 não começaram.
+
 **Base da análise:** avaliações independentes realizadas pelo Codex e pelo Claude.  
 **Referências:** [regras do projeto](../../PROJECT_RULES.md), [plano de segurança](PLANO_SEGURANCA.md) (item 09) e [plano de foco PJU/MPU](PLANO_FOCO_PJU_MPU_2026-12-28.md).
 
@@ -169,9 +170,11 @@ Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem depend
 
 **Pronto quando:** todas as buscas listadas funcionarem e o download começar em um clique.
 
-**Registro:** 29/12/2026, [PR da entrega 4](https://github.com/johnsonnascimento-sys/salario-do-servidor/compare/main...entrega-4-menos-atrito).
+**Registro:** 29/12/2026, [PR 239](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/239).
 
 - **Testes:** `tests/periodicCreditsBaseline.test.ts` fixa os valores de férias e 13º antes das mudanças de interface. `tests/navegador/menosAtrito.spec.ts` e `tests/navegador/exportacaoDireta.spec.ts` cobrem os fluxos novos no computador e no celular.
+- O build, `typecheck`, `test:all`, `test:sorting` e `test:browser` passaram antes do PR. O navegador passou em 162 cenários da suíte completa, com os cenários exclusivos de celular no perfil correspondente. No build local, 16 cenários focados também passaram no computador e no celular. [Módulos da calculadora](https://github.com/johnsonnascimento-sys/salario-do-servidor/actions/runs/52626106764)
+- A varredura de segurança, a auditoria de dependências e `test:exports` passaram. [Security Checks](https://github.com/johnsonnascimento-sys/salario-do-servidor/actions/runs/52626107159)
 - **Banco descartável:** a [instalação e reaplicação no Supabase](https://github.com/johnsonnascimento-sys/salario-do-servidor/actions/runs/52623831753) passou na `main`. A rotina manual de seed foi conferida com Node 20 em um PostgreSQL descartável, com TLS e o host esperado.
 - **Pendência:** as fichas dos tribunais trabalhistas e federais não informam as cidades ou os estados atendidos. A busca "São Paulo" precisará desses dados para incluir os demais ramos.
 
