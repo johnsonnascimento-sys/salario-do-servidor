@@ -20,6 +20,8 @@ async function buscarNaCalculadora(page: Page, texto: string) {
 
 for (const [query, target, result] of [
     ['São Paulo', 'tse', 'Justiça Eleitoral'],
+    ['2ª CJM', 'jmu', '2ª Circunscrição Judiciária Militar (CJM): São Paulo'],
+    ['Juiz de Fora', 'jmu', '4ª Circunscrição Judiciária Militar (CJM)'],
     ['TRT15 Campinas', 'tst', 'Justiça do Trabalho'],
     ['agente de segurança', 'tst', 'Agente de Polícia Judicial'],
 ]) {
@@ -30,13 +32,18 @@ for (const [query, target, result] of [
         await buscaHome(page).fill(query);
         const list = page.getByRole('listbox', { name: 'Opções encontradas' });
         await expect(list).toContainText(result);
+        if (query === 'São Paulo') {
+            for (const regiao of ['2ª Circunscrição Judiciária Militar (CJM)', 'TRF-3', 'TRT-2 e TRT-15', 'TRE-SP', 'Ministério Público da União']) {
+                await expect(list).toContainText(regiao);
+            }
+        }
         if (query === 'agente de segurança') {
             await expect(list).toContainText('Agente de Polícia Institucional');
             await expect(list).toContainText('Ministério Público da União');
         }
         await semRolagemLateral(page);
         expect(await botoesCobertos(page, 'form[role="search"]')).toEqual([]);
-        if (query === 'TRT15 Campinas') await capturar(page, 'busca');
+        if (query === 'São Paulo') await capturar(page, 'busca');
         await list.getByRole('option').filter({ hasText: query === 'agente de segurança' ? 'Justiça do Trabalho' : result }).click();
         await expect(page).toHaveURL(new RegExp(`/simulador/${target}(?:\\?|$)`));
         await expect(page.getByLabel('Mês da folha')).toBeVisible();
@@ -55,7 +62,7 @@ for (const [query, notice] of [
     ['procurador', 'O site simula salários de servidores'],
     ['promotor', 'O site simula salários de servidores'],
     ['magistrado', 'O site simula salários de servidores'],
-    ['Juiz de Fora', 'Nenhum resultado. Busque um órgão'],
+    ['Sorocaba', 'Se buscou uma cidade, tente o estado.'],
     ['Polícia Federal', 'A Polícia Federal está fora da cobertura'],
 ]) {
     test(`Home explica a cobertura para ${query}`, async ({ page }) => {

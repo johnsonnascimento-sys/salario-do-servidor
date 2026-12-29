@@ -1,3 +1,12 @@
+## Busca por estado, cidade e circunscrição militar — 29/12/2026
+
+- Na página inicial, buscar um estado ou a capital mostra todos os ramos que atendem o lugar. “São Paulo” traz a 2ª Circunscrição Judiciária Militar (CJM), o TRF-3, o TRT-2, o TRT-15, o TRE-SP e o Ministério Público da União.
+- As 12 CJMs são encontradas pelo número, como “2ª CJM” ou “Auditoria da 2ª CJM”, e a opção mostra os estados atendidos.
+- Bagé, Campinas, Juiz de Fora e Santa Maria também são reconhecidas. Para outras cidades, a tela sugere buscar pelo estado.
+- O lugar pode vir com o órgão ou o cargo, como “oficial de justiça São Paulo”. “Justiça Federal” passa a mostrar só a Justiça Federal.
+- **Fontes das áreas:** Lei nº 8.457/1992, arts. 2º e 102, com a Lei nº 8.719/1993 (CJMs); mapa do CJF e Lei nº 14.226/2021 (TRFs); CLT, art. 674 (TRTs).
+- **Não muda:** cálculo, normas, banco e catálogo.
+
 ## Ajustes na busca e na lista de tribunais — 29/12/2026
 
 - “Juiz de Fora” na busca da página inicial não mostra mais o aviso de que juízes ficam fora da cobertura. A busca por cidade continua pendente.
