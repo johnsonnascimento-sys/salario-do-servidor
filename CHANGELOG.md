@@ -1,3 +1,11 @@
+## Alerta de GAE ou GAS com periculosidade — 29/12/2026
+
+- **Alerta nos dois cards**, em todas as calculadoras com GAE ou GAS. Vale para o card de Periculosidade e para rubrica manual com esse nome. Não bloqueia nem muda o cálculo.
+- **GAS no Judiciário:** vedação, conforme decisão do CJF (Processo nº 0000881-13.2019.4.90.8000, de 05/08/2019) e, no STJ, a Instrução Normativa STJ/GP nº 6/2026, art. 9º, § 4º.
+- **GAE e GAS do MPU:** o alerta diz que a soma “pode ser vedada”, porque nenhuma norma expressa foi encontrada.
+- **Fontes e pendências:** [Periculosidade](src/docs/regras/PERICULOSIDADE.md#com-gae-ou-gas).
+- **Testes:** `tests/dangerPayCumulation.test.tsx`.
+
 ## Simulador do STJ em beta — 29/12/2026
 
 - **Alcance:** servidores do STJ, com linha própria na página inicial. Em beta: falta conferir com contracheques reais.

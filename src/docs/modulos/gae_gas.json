@@ -6,6 +6,7 @@
     "files": [
       "src/components/Calculator/cards/GratificationCard.tsx",
       "src/components/Calculator/cards/GratificationEligibilityNotices.tsx",
+      "src/components/Calculator/cards/DangerPayCumulationNotice.tsx",
       "src/components/Calculator/CommissionGasField.tsx"
     ],
     "entry": "src/components/Calculator/cards/GratificationCard.tsx"
@@ -35,6 +36,7 @@
   "tests": [
     "tests/commissionEngine.test.ts",
     "tests/commissionUi.test.tsx",
+    "tests/dangerPayCumulation.test.tsx",
     "tests/gratificationCard.test.tsx"
   ]
 }

@@ -15,6 +15,7 @@ Regras funcionais canônicas do módulo. Leia também [PROJECT_RULES.md](../../.
    - **Justiça do Trabalho:** a GAS entra na base, exceto para quem ingressou em cargo efetivo até 31/12/2003 ([Resolução CSJT nº 315/2021, art. 48](https://juslaboris.tst.jus.br/bitstream/handle/20.500.12178/195974/2021_res0315_csjt_multivigente.pdf?sequence=6&isAllowed=y), republicada em 25/03/2026). Não é facultativa para os demais, segundo a consulta CSJT-Cons-56-76.2021.5.90.0000, resumida em [boletim do TRT-2](https://ww2.trt2.jus.br/fileadmin/nugep/Informativo_Olhar_Adm/2021/olhar_adm2_2021.pdf). No simulador da Justiça do Trabalho, a GAS começa marcada na previdência (`specific_gratification_pss_defaults.gas`) e o card orienta quem ingressou até 31/12/2003 a desmarcar. Nos demais, ela começa desmarcada.
    - **Justiça Federal:** segundo a Fenajufe e o Sintrajusc, o CJF decidiu em 14/12/2026 que o servidor sem integralidade e paridade escolhe se contribui. O acórdão ainda não foi lido.
    - **Geral:** a [Portaria Conjunta nº 1/2007](https://trf1.jus.br/sjba/conteudo/files/Portaria%20Conjunta%20n.%201%20-%20STF_%20de%207%20de%20mar_o%20de%202007.pdf) põe a GAE (Anexo II, art. 4º) e a GAS (Anexo III, art. 5º) na remuneração contributiva. Para a GAS, a TNU decidiu depois o contrário (Tema 257).
+9. GAE ou GAS com periculosidade gera alerta sem bloqueio nos dois cards. Fontes e textos em [Periculosidade](PERICULOSIDADE.md#com-gae-ou-gas).
 
 ### 4.3.3 Gratificações Específicas no MPU (GAS, Perícia e Projeto — Lei nº 13.316/2016)
 
