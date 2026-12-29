@@ -4,9 +4,10 @@
  * Reúne os órgãos do PJU e do MPU por ramo e indica o simulador de cada um. A situação sai do
  * catálogo: quando um ramo ganha simulador próprio, a linha deixa de usar a regra geral sozinha.
  */
+import { orgStatusLabel } from './orgStatusLabel';
 import type { PublicOrgCatalogItem } from '../../types';
-import { getPowerHubByBranch } from './catalogCalculatorGroups';
-import { getMatchedCareerAliases } from './catalogCareerAliases';
+import { catalogCalculatorGroups, getPowerHubByBranch } from './catalogCalculatorGroups';
+import { getMatchedCareerAliases, normalizeCatalogSearchText } from './catalogCareerAliases';
 import { careerSearchSuffix } from './catalogCareerSelection';
 import { filterOrgCatalogItems } from './orgCatalogService';
 
@@ -46,7 +47,7 @@ const WORKPLACES: WorkplaceDefinition[] = [
     id: 'justica-militar',
     branch: 'pju',
     name: 'Justiça Militar da União',
-    scope: 'STM e Auditorias',
+    scope: 'Superior Tribunal Militar (STM) e auditorias',
     members: ['jmu'],
     rules: 'Normas do STM',
   },
@@ -54,7 +55,7 @@ const WORKPLACES: WorkplaceDefinition[] = [
     id: 'justica-federal',
     branch: 'pju',
     name: 'Justiça Federal',
-    scope: 'CJF, TRF1 a TRF6 e seções judiciárias',
+    scope: 'Conselho da Justiça Federal (CJF), tribunais regionais federais (TRFs) e seções judiciárias',
     members: ['cjf'],
     rules: 'Normas do CJF',
   },
@@ -62,7 +63,7 @@ const WORKPLACES: WorkplaceDefinition[] = [
     id: 'justica-do-trabalho',
     branch: 'pju',
     name: 'Justiça do Trabalho',
-    scope: 'TST, CSJT e TRT1 a TRT24',
+    scope: 'Tribunal Superior do Trabalho (TST), Conselho Superior da Justiça do Trabalho (CSJT) e tribunais regionais do trabalho (TRTs)',
     members: ['tst'],
     rules: 'Normas do CSJT',
   },
@@ -70,46 +71,46 @@ const WORKPLACES: WorkplaceDefinition[] = [
     id: 'justica-eleitoral',
     branch: 'pju',
     name: 'Justiça Eleitoral',
-    scope: 'TSE e 27 TREs',
+    scope: 'Tribunal Superior Eleitoral (TSE) e tribunais regionais eleitorais (TREs)',
     members: ['tse'],
     rules: 'Normas do TSE',
   },
   {
     id: 'tjdft',
     branch: 'pju',
-    name: 'TJDFT',
-    scope: 'Justiça do Distrito Federal e dos Territórios',
+    name: 'Tribunal de Justiça do Distrito Federal e dos Territórios',
+    scope: 'TJDFT',
     members: ['tjdft'],
     rules: 'Normas do TJDFT',
   },
   {
     id: 'stj',
     branch: 'pju',
-    name: 'STJ',
-    scope: 'Superior Tribunal de Justiça',
+    name: 'Superior Tribunal de Justiça',
+    scope: 'STJ',
     members: ['stj'],
     rules: 'Normas do STJ',
   },
   {
     id: 'stf',
     branch: 'pju',
-    name: 'STF',
-    scope: 'Supremo Tribunal Federal',
+    name: 'Supremo Tribunal Federal',
+    scope: 'STF',
     members: ['stf'],
     rules: 'Normas do STF',
   },
   {
     id: 'demais-tribunais',
     branch: 'pju',
-    name: 'CNJ',
-    scope: 'Conselho Nacional de Justiça',
+    name: 'Conselho Nacional de Justiça',
+    scope: 'CNJ',
     members: ['cnj'],
   },
   {
     id: 'mpu',
     branch: 'mpu',
-    name: 'MPF, MPT, MPM, MPDFT e CNMP',
-    scope: 'Carreira e normas comuns',
+    name: 'Ministério Público da União',
+    scope: 'Carreira comum do MPU e do Conselho Nacional do Ministério Público (CNMP)',
     members: ['mpu'],
   },
 ];
@@ -166,13 +167,32 @@ export function buildWorkplaces(items: PublicOrgCatalogItem[]): Workplace[] {
   });
 }
 
-/** Busca por órgão, sigla ou cargo. O cargo encontrado segue no endereço do simulador. */
+export function workplaceSearchNotice(query: string): string | undefined {
+  const text = normalizeCatalogSearchText(query);
+  if (/^(?:juiz(?:a|es|as)?|procurador(?:a|es|as)?)(?:\s|$)/.test(text)) {
+    return 'O site simula salários de servidores do Poder Judiciário da União e do Ministério Público da União. Magistrados e membros do Ministério Público ficam fora da cobertura.';
+  }
+  if (/\b(?:policia|policial) federal\b/.test(text)) {
+    return 'A Polícia Federal está fora da cobertura. Use a busca para encontrar seu órgão no Poder Judiciário da União ou no Ministério Público da União.';
+  }
+}
+
+/** Busca por órgão, localidade cadastrada, sigla ou cargo. */
 export function searchWorkplaces(workplaces: Workplace[], query: string): WorkplaceMatch[] {
-  if (!query.trim()) return [];
+  const text = normalizeCatalogSearchText(query);
+  if (!text || workplaceSearchNotice(query)) return [];
+  const securitySearch = /^agentes? (?:de )?seguranca$/.test(text);
+  // Um código regional exato identifica o ramo mesmo quando vem seguido do nome da cidade.
+  const regionCode = text.match(/^([a-z]+)[ -]?(\d+)(?:\s|$)/);
+  const groupSlug = regionCode && catalogCalculatorGroups.find(({ members }) =>
+    members.includes(regionCode[1] + regionCode[2]))?.org_slug;
+
   return workplaces.flatMap((workplace) => {
-    const matches = filterOrgCatalogItems(workplace.items, { query });
-    if (matches.length === 0) return [];
-    const careers = getMatchedCareerAliases(matches[0], query);
+    const lookup = securitySearch ? 'agente de polícia' : query;
+    const matches = filterOrgCatalogItems(workplace.items, { query: lookup });
+    const item = matches[0] ?? (groupSlug ? workplace.items.find(item => item.org_slug === groupSlug) : undefined);
+    if (!item) return [];
+    const careers = getMatchedCareerAliases(item, lookup);
     return [{
       workplace,
       careers,
@@ -184,12 +204,12 @@ export function searchWorkplaces(workplaces: Workplace[], query: string): Workpl
 export function workplaceLevelText({ level, rules }: Pick<Workplace, 'level' | 'rules'>): { title: string; note: string } {
   switch (level) {
     case 'own':
-      return { title: 'Regras próprias', note: rules ? `${rules} já incluídas` : 'Normas locais já incluídas' };
+      return { title: orgStatusLabel('active'), note: rules ? `${rules} já incluídas` : 'Normas locais já incluídas' };
     case 'own_beta':
-      return { title: 'Regras próprias, em beta', note: 'Confira com o seu contracheque' };
+      return { title: orgStatusLabel('beta'), note: 'Confira com o seu contracheque' };
     case 'general':
       return {
-        title: 'Regra geral do PJU',
+        title: orgStatusLabel('active', true),
         note: rules ? `Sem as verbas de norma local. ${rules} em preparação` : 'Sem as verbas de norma local',
       };
     default:

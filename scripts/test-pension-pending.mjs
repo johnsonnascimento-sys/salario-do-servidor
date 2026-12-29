@@ -5,9 +5,9 @@ const mocks = {
     'react-router-dom': `export const useParams=()=>({slug:'jmu'}); export const useNavigate=()=>()=>{}; export const useLocation=()=>globalThis.__pensionPendingIO.location; export const useNavigationType=()=>'POP';`,
     './calculator/useCalculatorConfig': `export const useCalculatorConfig=()=>globalThis.__pensionPendingIO.configuration;`,
     './user/useUserAuth': `export const useUserAuth=()=>({user:globalThis.__pensionPendingIO.user});`,
-    './calculator/useCalculatorExport': `export const useCalculatorExport=()=>({donationModalOpen:false,setDonationModalOpen:()=>{},pendingExportType:'pdf',
-        initiateExportPDF:()=>globalThis.__pensionPendingIO.exports++,initiateExportExcel:()=>globalThis.__pensionPendingIO.exports++,
-        handleDonationComplete:async()=>{globalThis.__pensionPendingIO.downloads++;}});`,
+    './calculator/useCalculatorExport': `export const useCalculatorExport=()=>({
+        donationModalOpen:false,setDonationModalOpen:()=>{},failedExport:null,
+        download:format=>globalThis.__pensionPendingIO.downloads.push(format)});`,
     '../services/user/payslipService': `export const createPayslip=async data=>{globalThis.__pensionPendingIO.writes++;return {id:'new',...data};};
         export const updatePayslip=async(id,data)=>{globalThis.__pensionPendingIO.writes++;globalThis.__pensionPendingIO.saved={id,...data};return {id,...data};};`,
     '../services/user/profileService': `export const getMyProfile=async()=>null;`,

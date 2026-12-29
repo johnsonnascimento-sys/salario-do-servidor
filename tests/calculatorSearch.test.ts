@@ -60,6 +60,13 @@ test('índice cobre as etapas e o catálogo e respeita a disponibilidade por ór
     });
     assert.equal(enabled.filter(entry => entry.destination.kind === 'step').length, CALCULATOR_SECTIONS.length);
     assert.deepEqual(enabled.filter(entry => entry.destination.kind === 'preset').map(entry => entry.id), PRESET_CATALOG.map(item => item.id));
+    for (const [query, id] of Object.entries({
+        'décimo terceiro': 'decimo', 'plano de saúde': 'plano_saude', consignado: 'add-payroll-discount',
+        sindicato: 'add-payroll-discount', quintos: 'vantagem-vpni',
+        'pós-graduação': `step-${CALCULATOR_STEP.qualification}`, INSS: 'regime-previdenciario',
+    })) {
+        assert.equal(searchCalculator(enabled, query)[0]?.id, id, query);
+    }
     assert.equal(searchCalculator(enabled, 'gecc')[0]?.id, 'gecc');
     assert.equal(searchCalculator(enabled, 'raio x')[0]?.id, 'insalubridade');
     assert.equal(searchCalculator(enabled, 'atividade perigosa')[0]?.id, 'periculosidade');

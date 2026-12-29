@@ -16,6 +16,7 @@ export interface CalculatorSection {
     description: string;
     descriptionMpu?: string;
     hint?: string;
+    optional?: boolean;
     descriptionWithTransportIndemnity?: string;
 }
 
@@ -84,34 +85,38 @@ export const CALCULATOR_SECTIONS: CalculatorSection[] = [
     },
     {
         label: 'Adicional de Qualificação (AQ)',
+        optional: true,
         Icon: Award,
         groupId: 'career',
-        description: 'Selecione os títulos reconhecidos e a carga de treinamento registrada para a competência.',
+        description: 'Informe títulos e horas de cursos que seu órgão reconheceu para este mês.',
     },
     {
         label: 'Vantagens pessoais',
+        optional: true,
         Icon: Coins,
         groupId: 'career',
-        description: 'Revise as vantagens pessoais e adicionais lançados na sua remuneração.',
+        description: 'Confira as vantagens da sua folha, como quintos e adicional por tempo de serviço.',
     },
     {
         label: 'Benefícios',
+        optional: true,
         Icon: HandCoins,
         groupId: 'career',
         description: 'Preencha os auxílios que se aplicam a esta competência.',
     },
     {
         label: 'Gratificações e licenças específicas',
+        optional: true,
         Icon: Briefcase,
         groupId: 'career',
-        description: 'Revise GAE/GAS, GAACTA e licenças compensatórias quando aplicáveis.',
-        descriptionMpu: 'Revise GAS, Gratificação de Perícia e Gratificação de Projeto quando aplicáveis.',
+        description: 'Inclua as gratificações e licenças que aparecem na sua folha.',
+        descriptionMpu: 'Inclua a gratificação de segurança, perícia ou projeto se você a recebe.',
     },
     {
         label: 'Previdência e abono',
         Icon: Shield,
         groupId: 'taxes',
-        description: 'Informe seu regime previdenciário, o abono de permanência e sua participação na Funpresp, quando aplicável.',
+        description: 'Confira o regime de previdência. Se for o seu caso, informe o abono de permanência e a previdência complementar (Funpresp).',
     },
     {
         label: 'Imposto de Renda',
@@ -121,6 +126,7 @@ export const CALCULATOR_SECTIONS: CalculatorSection[] = [
     },
     {
         label: 'Créditos Eventuais',
+        optional: true,
         Icon: PlusCircle,
         groupId: 'closing',
         hint: 'Horas extras, férias, 13º e mais',
@@ -129,12 +135,14 @@ export const CALCULATOR_SECTIONS: CalculatorSection[] = [
     },
     {
         label: 'Descontos',
+        optional: true,
         Icon: MinusCircle,
         groupId: 'closing',
         description: 'Inclua os descontos que aparecem na sua folha.',
     },
     {
         label: 'Observações/Notas',
+        optional: true,
         Icon: StickyNote,
         groupId: 'closing',
         description: 'Registre observações que deverão acompanhar a impressão da simulação.',

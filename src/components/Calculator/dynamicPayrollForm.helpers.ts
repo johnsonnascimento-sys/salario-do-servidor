@@ -110,9 +110,9 @@ export const PRESET_CATALOG: PresetCatalogItem[] = [
     {
         id: 'adicional_noturno',
         label: 'Adicional noturno',
-        description: 'Serviço noturno (22h às 5h · +25% · 52m30s)',
+        description: 'Trabalho no horário noturno',
         category: 'trabalho',
-        tags: ['adicional noturno', 'noturno', '22h', '5h', 'revezamento', '52m30s', 'cjf']
+        tags: ['adicional noturno', 'noturno', 'revezamento']
     },
     {
         id: 'substituicao',
@@ -131,9 +131,9 @@ export const PRESET_CATALOG: PresetCatalogItem[] = [
     {
         id: 'decimo',
         label: '13º salário',
-        description: 'Gratificação natalina',
+        description: 'Décimo terceiro salário (gratificação natalina)',
         category: 'direitos',
-        tags: ['13', 'decimo', 'terceiro', 'natalina', 'adiantamento', 'segunda']
+        tags: ['13', 'décimo terceiro', 'natalina', 'adiantamento', 'segunda']
     },
     {
         id: 'diarias',

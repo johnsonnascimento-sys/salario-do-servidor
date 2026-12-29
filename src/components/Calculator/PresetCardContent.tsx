@@ -128,7 +128,7 @@ export const PresetCardContent: React.FC<PresetCardContentProps> = ({
     }
 
     if (presetId === 'decimo') {
-        return <ThirteenthCard inputState={inputState} onEditingChange={onThirteenthEditingChange} overview={thirteenthOverview} state={state} update={update} competenciaReferencia={competenciaReferencia} styles={styles} courtConfig={courtConfig} />;
+        return <ThirteenthCard calculationReady={calculationReady} inputState={inputState} onEditingChange={onThirteenthEditingChange} overview={thirteenthOverview} state={state} update={update} competenciaReferencia={competenciaReferencia} styles={styles} courtConfig={courtConfig} />;
     }
 
     if (presetId === 'hora_extra') {

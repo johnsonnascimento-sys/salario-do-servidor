@@ -1,7 +1,8 @@
 # Plano de evolução da usabilidade: PJU e MPU
 
 **Data:** 29/12/2026  
-**Status:** entregas 0 ([PR 235](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/235)), 1 ([PR 236](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/236)), 2 ([PR 237](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/237)) e 3 ([PR 238](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/238)) concluídas, com merge em 29/12/2026. As demais não começaram.  
+**Status:** entregas 0 ([PR 235](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/235)), 1 ([PR 236](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/236)), 2 ([PR 237](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/237)) e 3 ([PR 238](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/238)) concluídas, com merge em 29/12/2026. Entrega 4 em revisão no [PR 239](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/239), com uma pendência de busca por região. As entregas 5 a 8 não começaram.
+
 **Base da análise:** avaliações independentes realizadas pelo Codex e pelo Claude.  
 **Referências:** [regras do projeto](../../PROJECT_RULES.md), [plano de segurança](PLANO_SEGURANCA.md) (item 09) e [plano de foco PJU/MPU](PLANO_FOCO_PJU_MPU_2026-12-28.md).
 
@@ -143,30 +144,39 @@ Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem depend
 
 ### Verbas
 
-- [ ] Férias: já marcar o recebimento ao adicionar, com a opção "já recebi antes".
-- [ ] 13º: separar "já recebido" de "a receber neste mês" e mostrar o adiantamento.
-- [ ] Explicar os resultados zerados.
-- [ ] Sugerir GAE a oficial de justiça e GAS a segurança, sempre com confirmação.
+- [x] Férias: já marcar o recebimento ao adicionar, com a opção "já recebi antes".
+- [x] 13º: separar "já recebido" de "a receber neste mês" e mostrar o adiantamento.
+- [x] Explicar os resultados zerados.
+- [x] Sugerir GAE a oficial de justiça e GAS a segurança, sempre com confirmação.
 
 ### Buscas
 
-- [ ] Home: "São Paulo", "TRT15 Campinas" e "agente de segurança" devem levar aos órgãos certos.
-- [ ] Juiz e procurador: explicar que o site atende servidores. "Polícia Federal": dizer que está fora da cobertura.
-- [ ] Calculadora: incluir décimo terceiro, plano de saúde, consignado, sindicato, quintos, pós-graduação e INSS.
-- [ ] Links como `/simulador/trt2` e `/simulador/cnj`: abrir o simulador que já atende o órgão.
+- [x] Página inicial: "TRT15 Campinas" encontra a Justiça do Trabalho, e "agente de segurança" permite escolher entre os ramos do Judiciário ou do Ministério Público.
+- [ ] Ampliar "São Paulo" para todos os órgãos da região. Hoje encontra a Justiça Eleitoral pelo nome no catálogo.
+- [x] Juiz e procurador: explicar que o site atende servidores. "Polícia Federal": dizer que está fora da cobertura.
+- [x] Calculadora: incluir décimo terceiro, plano de saúde, consignado, sindicato, quintos, pós-graduação e INSS.
+- [x] Links como `/simulador/trt2` e `/simulador/cnj`: abrir o simulador que já atende o órgão.
 
 ### Textos
 
-- [ ] Usar linguagem comum junto do termo oficial, com siglas explicadas e nomes inteiros.
-- [ ] Marcar as etapas opcionais e recolher casos raros, como a licença de Bagé.
-- [ ] Mostrar a mesma situação (validado, beta ou regra geral) em todas as telas.
+- [x] Usar linguagem comum junto do termo oficial, com siglas explicadas e nomes inteiros.
+- [x] Marcar as etapas opcionais e recolher casos raros, como a licença de Bagé.
+- [x] Mostrar a mesma situação (validado, beta ou regra geral) em todas as telas.
 
 ### Exportação
 
-- [ ] Baixar PDF e Excel na hora e mostrar o pedido de Pix depois, uma vez por sessão.
-- [ ] Avisar se a geração falhar e permitir tentar de novo.
+- [x] Baixar PDF e Excel na hora e mostrar o pedido de Pix depois, uma vez por sessão.
+- [x] Avisar se a geração falhar e permitir tentar de novo.
 
 **Pronto quando:** todas as buscas listadas funcionarem e o download começar em um clique.
+
+**Registro:** 29/12/2026, [PR 239](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/239).
+
+- **Testes:** `tests/periodicCreditsBaseline.test.ts` fixa os valores de férias e 13º antes das mudanças de interface. `tests/navegador/menosAtrito.spec.ts` e `tests/navegador/exportacaoDireta.spec.ts` cobrem os fluxos novos no computador e no celular.
+- O build, `typecheck`, `test:all`, `test:sorting` e `test:browser` passaram antes do PR. O navegador passou em 162 cenários da suíte completa, com os cenários exclusivos de celular no perfil correspondente. No build local, 16 cenários focados também passaram no computador e no celular. [Módulos da calculadora](https://github.com/johnsonnascimento-sys/salario-do-servidor/actions/runs/52626106764)
+- A varredura de segurança, a auditoria de dependências e `test:exports` passaram. [Security Checks](https://github.com/johnsonnascimento-sys/salario-do-servidor/actions/runs/52626107159)
+- **Banco descartável:** a [instalação e reaplicação no Supabase](https://github.com/johnsonnascimento-sys/salario-do-servidor/actions/runs/52623831753) passou na `main`. A rotina manual de seed foi conferida com Node 20 em um PostgreSQL descartável, com TLS e o host esperado.
+- **Pendência:** as fichas dos tribunais trabalhistas e federais não informam as cidades ou os estados atendidos. A busca "São Paulo" precisará desses dados para incluir os demais ramos.
 
 ## Entrega 5: Google, medição e colegas
 

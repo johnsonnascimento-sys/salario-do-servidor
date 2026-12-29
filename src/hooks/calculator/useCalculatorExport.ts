@@ -1,49 +1,45 @@
-/**
- * Hook de Exportação - Calculadora
- * 
- * Responsável por:
- * - Modal de doação
- * - Exportação para PDF
- * - Exportação para Excel
- * - Gerenciamento de tipo de exportação pendente
- */
-
 import { useState } from 'react';
-import { CalculatorState, CourtConfig } from '../../types';
+import { exportToPDF, exportToExcel } from '../../services/exportService';
+import type { CalculatorState, CourtConfig } from '../../types';
+import type { PayslipResultRow } from '../../types/user';
 
-export const useCalculatorExport = () => {
+const PIX_SESSION_KEY = 'payslip-export-pix-shown';
+let showedPixInPage = false;
+
+function firstExportOfSession() {
+    if (showedPixInPage) return false;
+    showedPixInPage = true;
+    try {
+        if (sessionStorage.getItem(PIX_SESSION_KEY)) return false;
+        sessionStorage.setItem(PIX_SESSION_KEY, '1');
+    } catch {
+        // Com o armazenamento bloqueado, a página ainda lembra que já ofereceu o Pix.
+    }
+    return true;
+}
+
+export type ExportFormat = 'pdf' | 'excel';
+
+export function useCalculatorExport() {
     const [donationModalOpen, setDonationModalOpen] = useState(false);
-    const [pendingExportType, setPendingExportType] = useState<'pdf' | 'excel'>('pdf');
+    const [failedExport, setFailedExport] = useState<ExportFormat | null>(null);
 
-    const initiateExportPDF = () => {
-        setPendingExportType('pdf');
-        setDonationModalOpen(true);
-    };
-
-    const initiateExportExcel = () => {
-        setPendingExportType('excel');
-        setDonationModalOpen(true);
-    };
-
-    const handleDonationComplete = async (
+    const download = (
+        format: ExportFormat,
         state: CalculatorState,
-        resultRows: Array<{ label: string; value: number; type: 'C' | 'D' }>,
-        courtConfig: CourtConfig | null
+        resultRows: PayslipResultRow[],
+        courtConfig: CourtConfig | null,
     ) => {
-        const { exportToPDF, exportToExcel } = await import('../../services/exportService');
-        if (pendingExportType === 'pdf') {
-            exportToPDF(state, resultRows, courtConfig);
-        } else {
-            exportToExcel(state, resultRows, courtConfig);
+        setFailedExport(null);
+        try {
+            const exportFile = format === 'pdf' ? exportToPDF : exportToExcel;
+            exportFile(state, resultRows, courtConfig);
+            // A rotina de exportação dispara o download antes da oferta de apoio.
+            if (firstExportOfSession()) window.setTimeout(() => setDonationModalOpen(true), 0);
+        } catch {
+            setFailedExport(format);
         }
     };
 
-    return {
-        donationModalOpen,
-        setDonationModalOpen,
-        pendingExportType,
-        initiateExportPDF,
-        initiateExportExcel,
-        handleDonationComplete
-    };
-};
+    return { donationModalOpen, setDonationModalOpen, failedExport, download };
+}

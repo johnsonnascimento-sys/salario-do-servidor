@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 
 const read = (path: string) => JSON.parse(readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8'));
 const frozen = read('tests/fixtures/pju-config-2026-12-29.json');
@@ -19,16 +19,26 @@ function sessaoDe(usuario: { id: string }) {
 }
 
 /** Responde às consultas do site com a configuração congelada. Qualquer outra chamada ao banco falha. */
-export async function mockDatabase(page: Page, slug: string, holerites: Array<Record<string, unknown>> = []) {
+export async function mockDatabase(
+    page: Page, slug: string, holerites: Array<Record<string, unknown>> = [],
+    opcoes: { catalogoCompleto?: boolean; regrasDoOrgao?: Record<string, unknown> } = {},
+) {
     let conectado = holerites.length ? conta(USUARIO.email) : null;
     const sheet = read(`supabase/catalogs/pju/${slug}.json`);
-    const catalogRow = { ...sheet, configuration: undefined };
+    if (opcoes.regrasDoOrgao) Object.assign(sheet.configuration, opcoes.regrasDoOrgao);
+    const rows = (opcoes.catalogoCompleto ? ['pju', 'mpu'].flatMap(branch =>
+        readdirSync(new URL(`../../../supabase/catalogs/${branch}`, import.meta.url))
+            .filter(name => name.endsWith('.json')).map(name => read(`supabase/catalogs/${branch}/${name}`))
+    ) : [sheet]).map(({ configuration, ...item }) => item);
     await page.route('https://example.supabase.co/**', route => {
         const url = new URL(route.request().url());
         const single = route.request().headers().accept?.includes('vnd.pgrst.object');
         const reply = (rows: unknown[]) => route.fulfill({ json: single ? rows[0] ?? null : rows });
         switch (url.pathname) {
-            case '/rest/v1/public_org_catalog': return reply([catalogRow]);
+            case '/rest/v1/public_org_catalog': {
+                const requested = url.searchParams.get('org_slug')?.replace('eq.', '');
+                return reply(rows.filter(item => !requested || item.org_slug === requested));
+            }
             case '/rest/v1/org_config': return reply(url.searchParams.get('status') ? [] : [sheet]);
             case '/rest/v1/global_config': return reply(asRows(frozen.global_config));
             case '/rest/v1/power_config': return reply(asRows(frozen.power_config));

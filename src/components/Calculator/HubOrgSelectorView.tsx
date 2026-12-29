@@ -1,3 +1,4 @@
+import { orgStatusLabel } from '../../services/config/orgStatusLabel';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Loader2, Mail, Scale } from 'lucide-react';
@@ -83,7 +84,7 @@ export const HubOrgSelectorView: React.FC<HubOrgSelectorViewProps> = ({
                         </span>
                         <span className="inline-flex items-center gap-1.5 rounded-full border border-success-200 bg-success-50 px-2.5 py-0.5 text-caption font-semibold text-success-700 dark:border-success-800/60 dark:bg-success-900/40 dark:text-success-300">
                           <span className="h-2 w-2 rounded-full bg-success-500" aria-hidden="true" />
-                          {item.status === 'beta' ? 'Beta' : 'Validado'}
+                          {orgStatusLabel(item.status)}
                         </span>
                       </div>
                       <p className="mt-2 text-body-lg font-semibold text-neutral-900 group-hover:text-brand-blue dark:text-white dark:group-hover:text-brand-sky">

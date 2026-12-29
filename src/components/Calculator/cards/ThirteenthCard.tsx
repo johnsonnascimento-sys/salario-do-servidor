@@ -26,6 +26,7 @@ interface ThirteenthCardProps {
     courtConfig?: CourtConfig;
     onEditingChange?: (editing: boolean) => void;
     overview?: React.ReactNode;
+    calculationReady?: boolean;
 }
 const editableFields = [
     'decimoIncideVencimento', 'decimoIncideGAJ', 'decimoIncideFuncao',
@@ -50,7 +51,7 @@ const ParcelToggle: React.FC<{ value: ParcelSelection; disabled: boolean; label:
 };
 
 export const ThirteenthCard: React.FC<ThirteenthCardProps> = ({
-    state: savedState, inputState, update: saveField, styles, courtConfig, onEditingChange, overview, competenciaReferencia
+    state: savedState, inputState, update: saveField, styles, courtConfig, onEditingChange, overview, competenciaReferencia, calculationReady
 }) => {
     const fieldId = React.useId();
     const [draft, setDraft] = useState<ThirteenthDraft | null>(null);
@@ -185,10 +186,14 @@ export const ThirteenthCard: React.FC<ThirteenthCardProps> = ({
     return <div className="space-y-4 text-neutral-700 dark:text-neutral-200">
         {!draft ? <>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <ParcelToggle value={selection.first} disabled={['jan', 'jun', 'nov'].includes(inputs.tipoCalculo)} label="Receber 1ª parcela" styles={styles} onChange={checked => toggleParcel(false, checked)} />
-                <ParcelToggle value={selection.second} disabled={inputs.tipoCalculo === 'nov'} label="Receber 2ª parcela" styles={styles} onChange={checked => toggleParcel(true, checked)} />
+                <ParcelToggle value={selection.first} disabled={['jan', 'jun', 'nov'].includes(inputs.tipoCalculo)} label={selection.second === false ? "Receber 1ª parcela neste mês" : "Considerar 1ª parcela já recebida"} styles={styles} onChange={checked => toggleParcel(false, checked)} />
+                <ParcelToggle value={selection.second} disabled={inputs.tipoCalculo === 'nov'} label="Receber 2ª parcela neste mês" styles={styles} onChange={checked => toggleParcel(true, checked)} />
             </div>
-            {selection.second !== false && <p className="text-body-xs text-neutral-500 dark:text-neutral-400">O adiantamento será considerado e abatido no fechamento; não será pago novamente.</p>}
+            {selection.second !== false && <p className="text-body-xs text-neutral-500 dark:text-neutral-400">A segunda parcela usa a primeira como adiantamento e abate o valor no fechamento. Para informar quanto você já recebeu, abra Personalizar cálculo.</p>}
+            {selection.first === false && selection.second === false &&
+                <p className="text-body-xs text-neutral-500 dark:text-neutral-400">O 13º está zerado porque nenhuma parcela foi marcada para este mês.</p>}
+            {calculationReady && selection.first !== false && !savedState.adiant13Venc && !savedState.adiant13FC && !savedState.segunda13Venc && !savedState.segunda13FC &&
+                <p className="text-body-xs text-neutral-500 dark:text-neutral-400">A parcela ficou zerada. Em Personalizar cálculo, confira a base e os valores informados.</p>}
             {partial && <p role="status" className="text-body-xs text-warning-700 dark:text-warning-300">Seleção parcial de uma simulação anterior. Revise em Personalizar cálculo antes de confirmar o recebimento unificado.</p>}
             {inputs.thirteenthPayroll && <p className="text-body-xs text-neutral-500 dark:text-neutral-400">Adiantamento: {inputs.thirteenthPayroll.firstMode === 'automatico' ? 'automático' : 'valores informados'}. Fechamento: {inputs.thirteenthPayroll.secondMode === 'automatico' ? 'automático' : 'valores manuais'}.</p>}
             {changedCredits.length > 0 && <p role="status" className="text-body-xs text-warning-700 dark:text-warning-300">IR ou previdência alterados por você no 13º: {changedCredits.map(credit => credit.label).join(', ')}.</p>}

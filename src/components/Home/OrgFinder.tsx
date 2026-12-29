@@ -1,7 +1,7 @@
 import React, { useId, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search } from 'lucide-react';
-import { searchWorkplaces, workplaceLevelText, type Workplace, type WorkplaceMatch } from '../../services/config/workplaceDirectory';
+import { searchWorkplaces, workplaceLevelText, workplaceSearchNotice, type Workplace, type WorkplaceMatch } from '../../services/config/workplaceDirectory';
 
 interface OrgFinderProps {
   workplaces: Workplace[];
@@ -49,7 +49,7 @@ export const OrgFinder: React.FC<OrgFinderProps> = ({ workplaces, onShowAll }) =
   const statusText = !isSearching
     ? ''
     : matches.length === 0
-      ? 'Nenhum resultado. O site atende só o PJU e o MPU.'
+      ? workplaceSearchNotice(query) ?? 'Nenhum resultado. Busque um órgão do Poder Judiciário da União ou do Ministério Público da União.'
       : matches.length === 1
         ? '1 opção encontrada'
         : `${matches.length} opções. Escolha onde você trabalha.`;

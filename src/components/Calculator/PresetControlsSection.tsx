@@ -162,22 +162,27 @@ export const PresetControlsSection: React.FC<PresetControlsSectionProps> = ({
                 <h3 className="text-h5 font-bold tracking-tight text-brand-ink dark:text-white">
                     {credit ? 'Créditos adicionados' : 'Descontos adicionados'} ({instanceCount})
                 </h3>
-                <button ref={triggerRef} type="button" aria-expanded={open} aria-controls={`${id}-catalog`}
-                    onClick={() => {
-                        if (open) {
-                            close();
-                            return;
-                        }
-                        setSearch('');
-                        setCategory('todos');
-                        setExactSearch(null);
-                        setOpenMode(mode);
-                    }}
-                    className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-body-sm font-semibold text-white shadow-sm transition-colors ${credit
-                        ? 'bg-brand-ink hover:bg-brand-blue dark:bg-brand-blue dark:hover:bg-brand-sky dark:hover:text-brand-ink'
-                        : 'bg-brand-ink hover:bg-error-700 dark:bg-error-700 dark:hover:bg-error-600'}`}>
-                    <Plus className="h-4 w-4" aria-hidden="true" />{addLabel}
-                </button>
+                <div className="flex flex-wrap gap-2">
+                    {!credit && <button id="add-payroll-discount" type="button" className={secondaryActionClass} onClick={addManual}>
+                        <Plus className="h-4 w-4" aria-hidden="true" /> Adicionar desconto avulso
+                    </button>}
+                    <button ref={triggerRef} type="button" aria-expanded={open} aria-controls={`${id}-catalog`}
+                        onClick={() => {
+                            if (open) {
+                                close();
+                                return;
+                            }
+                            setSearch('');
+                            setCategory('todos');
+                            setExactSearch(null);
+                            setOpenMode(mode);
+                        }}
+                        className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-body-sm font-semibold text-white shadow-sm transition-colors ${credit
+                            ? 'bg-brand-ink hover:bg-brand-blue dark:bg-brand-blue dark:hover:bg-brand-sky dark:hover:text-brand-ink'
+                            : 'bg-brand-ink hover:bg-error-700 dark:bg-error-700 dark:hover:bg-error-600'}`}>
+                        <Plus className="h-4 w-4" aria-hidden="true" />{addLabel}
+                    </button>
+                </div>
             </div>}
             {mode && instanceCount === 0 && (
                 <div className="rounded-2xl border border-dashed border-neutral-300 bg-neutral-50/80 p-5 dark:border-neutral-700 dark:bg-neutral-900/50">
@@ -205,14 +210,14 @@ export const PresetControlsSection: React.FC<PresetControlsSectionProps> = ({
                                 </button>
                             );
                         })}
-                        <button
+                        {credit && <button
                             type="button"
                             onClick={addManual}
                             className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-dashed border-brand-blue/40 bg-brand-blue/5 px-3.5 py-2 text-body-xs font-semibold text-brand-blue transition-colors hover:bg-brand-blue hover:text-white dark:border-brand-sky/40 dark:bg-brand-sky/10 dark:text-brand-sky dark:hover:bg-brand-sky dark:hover:text-brand-ink"
                         >
                             <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
                             <span>{addLabel} avulso</span>
-                        </button>
+                        </button>}
                     </div>
                 </div>
             )}

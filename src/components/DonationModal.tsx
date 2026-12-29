@@ -1,24 +1,13 @@
 import React, { useState, useEffect, useRef, useId } from 'react';
-import { Heart, X, Clock, FileText, QrCode, Table } from 'lucide-react';
+import { Heart, X, QrCode } from 'lucide-react';
 import { getPixKey, getPixQrCode } from '../services/settingsService';
 
 interface DonationModalProps {
     isOpen: boolean;
     onClose: () => void;
-    onDownloadReady: () => void;
-    exportType: 'pdf' | 'excel';
-    countdownSeconds?: number;
 }
 
-export default function DonationModal({
-    isOpen,
-    onClose,
-    onDownloadReady,
-    exportType,
-    countdownSeconds = 10
-}: DonationModalProps) {
-    const [countdown, setCountdown] = useState(countdownSeconds);
-    const [isReady, setIsReady] = useState(false);
+export default function DonationModal({ isOpen, onClose }: DonationModalProps) {
     const [pixKey, setPixKey] = useState<string | null>(null);
     const [pixLoading, setPixLoading] = useState(true);
     const [qrCodeUrl, setQrCodeUrl] = useState<string | null>(null);
@@ -40,12 +29,9 @@ export default function DonationModal({
         };
     }, [isOpen]);
 
-    // Load Pix data on open
     useEffect(() => {
         if (isOpen) {
             let active = true;
-            setCountdown(countdownSeconds);
-            setIsReady(false);
             setQrLoadError(false);
             setPixError('');
             setPixLoading(true);
@@ -62,27 +48,11 @@ export default function DonationModal({
                 setPixKey(null);
                 setQrCodeUrl(null);
                 setPixLoading(false);
-                setPixError('Os dados de apoio estão indisponíveis. Seu download será liberado normalmente.');
+                setPixError('Os dados de apoio estão indisponíveis.');
             });
             return () => { active = false; };
         }
-    }, [isOpen, countdownSeconds]);
-
-    // Countdown timer
-    useEffect(() => {
-        if (!isOpen || isReady) return;
-
-        if (countdown <= 0) {
-            setIsReady(true);
-            return;
-        }
-
-        const timer = setInterval(() => {
-            setCountdown(prev => prev - 1);
-        }, 1000);
-
-        return () => clearInterval(timer);
-    }, [isOpen, countdown, isReady]);
+    }, [isOpen]);
 
     const handleCopyPix = async () => {
         if (!pixKey) return;
@@ -94,11 +64,6 @@ export default function DonationModal({
             console.error('Erro ao copiar:', err);
             setPixError('Não foi possível copiar a chave. Selecione e copie o texto exibido.');
         }
-    };
-
-    const handleDownload = () => {
-        onDownloadReady();
-        onClose();
     };
 
     if (!isOpen) return null;
@@ -124,7 +89,7 @@ export default function DonationModal({
                 <div className="bg-gradient-to-r from-error-500 to-error-600 p-6 text-white relative">
                     <button
                         type="button"
-                        aria-label="Fechar exportação"
+                        aria-label="Fechar pedido de apoio"
                         onClick={onClose}
                         className="absolute top-4 right-4 p-1 rounded-full hover:bg-white/20 dark:bg-transparent dark:hover:bg-neutral-900/40 transition-colors"
                     >
@@ -135,9 +100,9 @@ export default function DonationModal({
                             <Heart className="w-6 h-6" />
                         </div>
                         <div>
-                            <h2 id={titleId} className="text-h4 font-bold">Apoie o Projeto!</h2>
+                            <h2 id={titleId} className="text-h4 font-bold">Apoie o projeto via Pix</h2>
                             <p className="text-body text-white/80">
-                                Seu download será liberado em instantes
+                                Seu arquivo já foi enviado para download.
                             </p>
                         </div>
                     </div>
@@ -189,62 +154,15 @@ export default function DonationModal({
                     ) : (
                         !pixError && (
                             <p role="status" className="text-body-xs text-neutral-500 dark:text-neutral-400 text-center">
-                                Os dados de contribuição via Pix estão temporariamente indisponíveis. Seu download será liberado normalmente.
+                                Os dados de contribuição via Pix estão temporariamente indisponíveis.
                             </p>
                         )
                     )}
 
-                    {/* Countdown / Download Button */}
-                    <div className="flex flex-col items-center gap-3">
-                        {!isReady ? (
-                            <div className="flex items-center gap-3 text-neutral-500 dark:text-neutral-400">
-                                <Clock className="w-5 h-5" />
-                                <span className="text-body">
-                                    Download disponível em <strong className="text-secondary text-body-xl">{countdown}s</strong>
-                                </span>
-                            </div>
-                        ) : (
-                            <button
-                                onClick={handleDownload}
-                                className={`btn btn-lg w-full ${exportType === 'pdf'
-                                        ? 'bg-error-500 hover:bg-error-600 text-white'
-                                        : 'bg-success-500 hover:bg-success-600 text-white'
-                                    }`}
-                            >
-                                {exportType === 'pdf' ? (
-                                    <>
-                                        <FileText className="w-5 h-5" />
-                                        Baixar PDF Agora
-                                    </>
-                                ) : (
-                                    <>
-                                        <Table className="w-5 h-5" />
-                                        Baixar Excel Agora
-                                    </>
-                                )}
-                            </button>
-                        )}
-                    </div>
-
-                    {/* Progress Bar */}
-                    {!isReady && (
-                        <div className="w-full bg-neutral-200 dark:bg-neutral-700 rounded-full h-1.5 overflow-hidden">
-                            <div
-                                className="h-full bg-gradient-to-r from-secondary to-primary transition-all duration-1000 ease-linear"
-                                style={{ width: `${((countdownSeconds - countdown) / countdownSeconds) * 100}%` }}
-                            />
-                        </div>
-                    )}
-                </div>
-
-                {/* Footer */}
-                <div className="px-6 pb-6">
-                    <p className="text-body-xs text-center text-neutral-400">
-                        {isReady
-                            ? 'Obrigado por considerar apoiar o projeto! ❤️'
-                            : 'Enquanto aguarda, considere fazer uma contribuição via Pix'
-                        }
-                    </p>
+                    <button type="button" onClick={onClose}
+                        className="btn btn-lg w-full bg-brand-blue text-white hover:bg-brand-blue-dark">
+                        Concluir
+                    </button>
                 </div>
             </div>
         </div>

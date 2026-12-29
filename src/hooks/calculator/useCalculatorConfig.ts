@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect, useRef } from 'react';
+import { useNavigate, type Location } from 'react-router-dom';
 import type { CourtConfig, PowerHubDefinition } from '../../types';
 import { configService, OrgArchivedError, OrgComingSoonError } from '../../services/config';
-import { getPowerHubBySlug } from '../../services/config/catalogCalculatorGroups';
+import { catalogCalculatorGroups, getPowerHubByBranch, getPowerHubBySlug } from '../../services/config/catalogCalculatorGroups';
 import { mapEffectiveConfigToCourtConfig } from '../../services/config/mapEffectiveConfig';
 import { getPublicOrgCatalogItem, listArchivedOrgs } from '../../services/config/orgCatalogService';
 import { AgencyCalculationEngine } from '../../services/agency/engine/AgencyCalculationEngine';
@@ -33,8 +33,10 @@ const emptyConfig = (slug: string | undefined): LoadedConfig => ({
   unavailableStatus: null,
 });
 
-export const useCalculatorConfig = (slug: string | undefined) => {
+export const useCalculatorConfig = (slug: string | undefined, location?: Location) => {
   const navigate = useNavigate();
+  const latestLocation = useRef(location);
+  latestLocation.current = location;
   const resolvedSlug = slug?.trim().toLowerCase();
   const [loaded, setLoaded] = useState<LoadedConfig>(() => emptyConfig(resolvedSlug));
 
@@ -67,6 +69,21 @@ export const useCalculatorConfig = (slug: string | undefined) => {
         const archived = org ? org.status === 'archived' : (await listArchivedOrgs()).some((item) => item.org_slug === resolvedSlug);
         if (cancelled) return;
         if (archived) throw new OrgArchivedError(resolvedSlug);
+
+        if (!org || org.status === 'coming_soon') {
+          const group = catalogCalculatorGroups.find(({ members }) => members.includes(resolvedSlug));
+          const generalSlug = org && getPowerHubByBranch(org.branch)?.general_slug;
+          for (const target of [group?.org_slug, generalSlug]) {
+            if (!target || target === resolvedSlug) continue;
+            const available = await getPublicOrgCatalogItem(target);
+            if (cancelled) return;
+            if (available?.status === 'active' || available?.status === 'beta') {
+              const { search, hash, state: navigationState } = latestLocation.current ?? {};
+              navigate({ pathname: `/simulador/${available.org_slug}`, search, hash }, { replace: true, state: navigationState });
+              return;
+            }
+          }
+        }
 
         if (!org) {
           finish({

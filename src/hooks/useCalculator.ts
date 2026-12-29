@@ -12,7 +12,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useCalculatorState } from './calculator/useCalculatorState';
 import { useCalculatorConfig } from './calculator/useCalculatorConfig';
-import { useCalculatorExport } from './calculator/useCalculatorExport';
+import { useCalculatorExport, type ExportFormat } from './calculator/useCalculatorExport';
 import { useCalculatorResults } from './calculator/useCalculatorResults';
 import { useCareerFromSearch } from './calculator/useCareerFromSearch';
 import { useRegimeNets } from './calculator/useRegimeNets';
@@ -49,7 +49,6 @@ export const useCalculator = () => {
     });
     const [savingPayslip, setSavingPayslip] = useState(false);
     const [loggedUserName, setLoggedUserName] = useState('');
-    const [exportError, setExportError] = useState<string | null>(null);
     const [frozenSnapshot, setFrozenSnapshot] = useState<SavedStatePayrollView | null>(null);
     const [savedNotice, setSavedNotice] = useState<SavedPayslipNotice | null>(null);
 
@@ -94,20 +93,13 @@ export const useCalculator = () => {
         loadingConfig,
         configError,
         unavailableStatus
-    } = useCalculatorConfig(slug);
+    } = useCalculatorConfig(slug, location);
 
     const state = useMemo(() => withMilitaryDefaults(formState, courtConfig), [formState, courtConfig]);
 
-    useCareerFromSearch({ locationSearch: location.search, slug, courtConfig, skip: isRestoringSavedSnapshot || draftToRestore.status !== 'none', updateMany: rawUpdateMany });
+    const selectingCareer = useCareerFromSearch({ locationSearch: location.search, slug, courtConfig, skip: isRestoringSavedSnapshot || draftToRestore.status !== 'none', updateMany: rawUpdateMany });
 
-    const {
-        donationModalOpen,
-        setDonationModalOpen,
-        pendingExportType,
-        initiateExportPDF: initiateExportPDFBase,
-        initiateExportExcel: initiateExportExcelBase,
-        handleDonationComplete: handleDonationCompleteBase
-    } = useCalculatorExport();
+    const { donationModalOpen, setDonationModalOpen, failedExport, download } = useCalculatorExport();
 
     const { effectiveState: liveResolvedState, calculatedState: liveCalculatedState, resultRows: liveResultRows, dailiesResultRows, calculationStatus: liveCalculationStatus, calculationError: liveCalculationError, calculationPending, pensionContexts } = useCalculatorResults(
         state,
@@ -142,25 +134,8 @@ export const useCalculator = () => {
         PERSISTED_CALCULATED_INPUT_KEYS.forEach((key) => { effectiveState[key] = state[key]; });
     }
     const regimeNets = useRegimeNets({ state, pensionContexts, agencyService, courtConfig, orgSlug: agency?.slug, calculationReady, effectiveState, resultRows, dailiesResultRows });
-    const initiateExportPDF = () => {
-        if (canSaveOrExport) {
-            setExportError(null);
-            initiateExportPDFBase();
-        }
-    };
-    const initiateExportExcel = () => {
-        if (canSaveOrExport) {
-            setExportError(null);
-            initiateExportExcelBase();
-        }
-    };
-
-    const handleDonationComplete = () => {
-        if (!canSaveOrExport) return;
-        handleDonationCompleteBase(effectiveState, resultRows, courtConfig).catch((error) => {
-            setExportError('Não foi possível gerar o arquivo. Seus dados foram mantidos. Selecione PDF ou Excel para tentar novamente.');
-            console.error('Falha ao exportar arquivo:', error);
-        });
+    const exportPayslip = (format: ExportFormat) => {
+        if (canSaveOrExport) download(format, effectiveState, resultRows, courtConfig);
     };
 
     useEffect(() => {
@@ -289,19 +264,16 @@ export const useCalculator = () => {
         loadingConfig,
         resultRows,
         dailiesResultRows,
-        exportError,
+        failedExport,
         donationModalOpen,
         setDonationModalOpen,
-        handleDonationComplete,
-        initiateExportPDF,
-        initiateExportExcel,
+        exportPayslip,
         updateSubstDays,
         addRubrica,
         removeRubrica,
         updateRubrica,
         handleTipoCalculoChange,
         navigate,
-        pendingExportType,
         setState,
         agencyName: agency?.name || 'Carregando...',
         activeHub,
@@ -313,6 +285,7 @@ export const useCalculator = () => {
         savingPayslip,
         isUserAuthenticated: Boolean(user),
         slug,
+        selectingCareer,
         account,
         sessionEpoch,
         draftToRestore,

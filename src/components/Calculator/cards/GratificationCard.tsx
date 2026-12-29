@@ -152,7 +152,7 @@ export const GratificationCard: React.FC<GratificationCardProps> = ({ state: sav
     }, [isGratAtiva, totalBaseApurada, specificGratRate]);
     return (
         <div ref={cardContentRef} className="space-y-4 scroll-mt-4">
-            {!draft && <p className="text-body text-neutral-600 dark:text-neutral-300">Qual gratificação se aplica ao seu cargo?</p>}
+            {!draft && <p className="text-body text-neutral-600 dark:text-neutral-300">Marque a gratificação se ela aparece no seu contracheque.</p>}
             {!draft && <>
             <fieldset>
                 <legend className="sr-only">Tipo de gratificação</legend>
@@ -165,7 +165,11 @@ export const GratificationCard: React.FC<GratificationCardProps> = ({ state: sav
                                     const patch = getGratificationSelectionPatch(e.target.value, courtConfig);
                                     Object.entries(patch).forEach(([field, value]) => update(field as keyof CalculatorState, value));
                                 }} />
-                            <span>{option.label}</span>
+                            <span>
+                                {option.label}
+                                {!isGratAtiva && option.value === 'gae' && <span className="block text-body-xs font-normal">Para oficial de justiça que recebe essa gratificação.</span>}
+                                {!isGratAtiva && option.value === 'gas' && <span className="block text-body-xs font-normal">Para quem atua na segurança e recebe essa gratificação.</span>}
+                            </span>
                         </label>;
                     })}
                 </div>

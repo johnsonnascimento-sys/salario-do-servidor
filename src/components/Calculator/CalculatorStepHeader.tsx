@@ -9,6 +9,7 @@ interface CalculatorStepHeaderProps {
     mobileStep: string;
     mobileAction: React.ReactNode;
     groupLabel?: string;
+    optional?: boolean;
     stepIndex?: number;
     totalSteps?: number;
 }
@@ -20,6 +21,7 @@ export function CalculatorStepHeader({
     mobileStep,
     mobileAction,
     groupLabel,
+    optional,
     stepIndex = 0,
     totalSteps = 12,
 }: CalculatorStepHeaderProps) {
@@ -41,7 +43,7 @@ export function CalculatorStepHeader({
                             </span>
                         )}
                         <p className="text-overline text-neutral-500 tabular-nums dark:text-neutral-400">
-                            {mobileStep}
+                            {mobileStep}{optional && ' · Opcional'}
                         </p>
                     </div>
                     <h2

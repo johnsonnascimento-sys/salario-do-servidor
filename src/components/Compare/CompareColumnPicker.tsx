@@ -1,3 +1,4 @@
+import { orgStatusLabel } from '../../services/config/orgStatusLabel';
 import React, { useId } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, X } from 'lucide-react';
@@ -56,7 +57,7 @@ export const CompareColumnPicker: React.FC<CompareColumnPickerProps> = ({
       <select id={`${id}-org`} className={FIELD} value={orgSlug} onChange={(e) => onOrgChange(e.target.value)}>
         {orgs.map((org) => (
           <option key={org.slug} value={org.slug}>
-            {org.name}{org.beta ? ' (Beta)' : ''}
+            {org.name} · {orgStatusLabel(org.beta ? 'beta' : 'active', org.generalRule)}
           </option>
         ))}
       </select>

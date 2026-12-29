@@ -1,29 +1,38 @@
 import React from 'react';
-import { PresetGrossLine } from './dynamicPayrollForm.helpers';
+import type { PresetGrossLine } from './dynamicPayrollForm.helpers';
 import { formatCurrency } from '../../utils/calculations';
 
 interface ThirteenthOverviewProps {
     lines: PresetGrossLine[];
     calculationReady: boolean;
+    advanceDebit: number;
 }
 
-/** Read the existing summary, so the overview and detail always share totals. */
-export const ThirteenthOverview: React.FC<ThirteenthOverviewProps> = ({ lines, calculationReady }) => {
+/** Apresenta os valores já apurados para cada parcela e o adiantamento abatido. */
+export const ThirteenthOverview: React.FC<ThirteenthOverviewProps> = ({ lines, calculationReady, advanceDebit }) => {
     if (!calculationReady || lines.length === 0) {
-        return <p role="status" className="text-body-xs text-neutral-500 dark:text-neutral-400">Aguardando cálculo. Os totais serão exibidos após a conclusão da simulação e a resolução de eventuais pendências.</p>;
+        return <p role="status" className="text-body-xs text-neutral-500 dark:text-neutral-400">Os valores aparecem quando a simulação terminar e as pendências forem resolvidas.</p>;
     }
     return <div className="divide-y divide-neutral-200 dark:divide-neutral-700" aria-label="Totais do 13º por parcela">
-        {[1, 2].map(parcel => <div key={parcel} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
-            <span className="text-body font-semibold">{parcel}ª parcela</span>
-            <dl className="flex flex-wrap gap-x-6 gap-y-2 text-body-xs">
-                {['Bruto', 'Líquido'].map(kind => {
-                    const line = lines.find(item => item.label === `Total 13º salário ${kind} ${parcel}ª Parcela`);
-                    return <div key={kind} className="flex flex-wrap items-baseline gap-2">
-                        <dt className="text-neutral-500 dark:text-neutral-400">{kind}</dt>
-                        <dd className="font-mono font-semibold text-neutral-800 dark:text-neutral-100">{line ? formatCurrency(line.value || 0) : '—'}</dd>
-                    </div>;
-                })}
-            </dl>
-        </div>)}
+        {advanceDebit > 0 && <div className="flex flex-wrap justify-between gap-2 py-3 text-body">
+            <span>Já recebido e abatido nesta folha</span>
+            <strong className="font-mono">{formatCurrency(advanceDebit)}</strong>
+        </div>}
+        {[1, 2].map(parcel => {
+            const gross = lines.find(item => item.label === `Total 13º salário Bruto ${parcel}ª Parcela`)?.value;
+            const net = lines.find(item => item.label === `Total 13º salário Líquido ${parcel}ª Parcela`)?.value;
+            const advance = parcel === 1 ? advanceDebit : 0;
+            if (gross === undefined || net === undefined || (gross === advance && net === advance)) return null;
+            return <div key={parcel} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
+                <span className="text-body font-semibold">{parcel}ª parcela a receber neste mês</span>
+                <dl className="flex flex-wrap gap-x-6 gap-y-2 text-body-xs">
+                    <div className="flex gap-2"><dt>Bruto</dt><dd className="font-mono font-semibold">{formatCurrency(gross - advance)}</dd></div>
+                    <div className="flex gap-2"><dt>Líquido</dt><dd className="font-mono font-semibold">{formatCurrency(net - advance)}</dd></div>
+                </dl>
+                {net === advance && <p className="basis-full text-body-xs text-neutral-500 dark:text-neutral-400">
+                    Os descontos consumiram o valor desta parcela.
+                </p>}
+            </div>;
+        })}
     </div>;
 };

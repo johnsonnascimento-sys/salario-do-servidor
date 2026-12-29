@@ -122,7 +122,7 @@ test('resumo de férias concilia bruto, IR e desconto anterior, sem ocultar sald
 
 test('checkbox de 1/3 recebido em mês anterior aparece no card fechado e grava antecipação', () => {
     const { tree, patches } = setup();
-    act(() => checkbox(tree, 'Já recebi o 1/3 de férias em mês anterior').props.onChange({ target: { checked: true } }));
+    act(() => checkbox(tree, 'Já recebi o adicional de férias antes').props.onChange({ target: { checked: true } }));
     assert.ok(patches.some(([key, value]) => key === 'feriasAntecipadas' && value === true));
     assert.ok(patches.some(([key, value]) => key === 'feriasDesc' && value === 3333.33));
     act(() => tree.unmount());

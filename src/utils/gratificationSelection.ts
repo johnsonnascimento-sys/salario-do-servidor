@@ -55,9 +55,9 @@ export const getSpecificGratificationShortLabel = (tipo?: string | null): string
 export const getSpecificGratificationOptionLabel = (tipo: ActiveSpecificGratificationType): string => {
     switch (tipo) {
         case 'gae':
-            return 'GAE — Atividade externa';
+            return 'Gratificação de Atividade Externa (GAE)';
         case 'gas':
-            return 'GAS — Atividade de segurança';
+            return 'Gratificação de Atividade de Segurança (GAS)';
         case 'gas_pesquisa':
             return 'GAS — Pesquisa e análise';
         case 'pericia':

@@ -106,6 +106,10 @@ export const buildPresetGrossLines = ({
                     { label: 'Desconto IR (Total 13º salário)', value: ir, isDiscount: true },
                     { label: 'Desconto INSS (Total 13º salário)', value: inss, isDiscount: true },
                     { label: 'Desconto PSS (Total 13º salário)', value: pss, isDiscount: true },
+                    { label: 'Total 13º salário Bruto 1ª Parcela', value: first },
+                    { label: 'Total 13º salário Líquido 1ª Parcela', value: first },
+                    { label: 'Total 13º salário Bruto 2ª Parcela', value: second },
+                    { label: 'Total 13º salário Líquido 2ª Parcela', value: roundCurrency(second - ir - inss - pss) },
                     { label: 'Total 13º salário Bruto', value: roundCurrency(first + second), cardAmount: 'gross' },
                     { label: 'Total 13º salário Líquido', value: roundCurrency(first + second - ir - inss - pss), cardAmount: 'net' }
                 ];
