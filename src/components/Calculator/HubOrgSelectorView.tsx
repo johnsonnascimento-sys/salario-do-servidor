@@ -62,11 +62,11 @@ export const HubOrgSelectorView: React.FC<HubOrgSelectorViewProps> = ({
           </div>
         ) : (
           <div className="space-y-8">
-            <section aria-labelledby="hub-validated-title" className="space-y-4">
+            <section aria-labelledby="hub-own-rules-title" className="space-y-4">
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="h-5 w-5 text-success-600 dark:text-success-400" aria-hidden="true" />
-                <h2 id="hub-validated-title" className="text-h4 font-bold text-brand-ink dark:text-white">
-                  Tribunais com regras próprias validadas
+                <h2 id="hub-own-rules-title" className="text-h4 font-bold text-brand-ink dark:text-white">
+                  Tribunais com regras próprias
                 </h2>
               </div>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

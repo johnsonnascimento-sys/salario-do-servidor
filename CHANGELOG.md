@@ -1,3 +1,9 @@
+## Ajustes na busca e na lista de tribunais — 29/12/2026
+
+- “Juiz de Fora” na busca da página inicial não mostra mais o aviso de que juízes ficam fora da cobertura. A busca por cidade continua pendente.
+- “Magistrado”, “desembargador” e “promotor” passam a mostrar esse aviso, como “juiz” e “procurador”.
+- A escolha e a troca de tribunal usam o título “Tribunais com regras próprias”, porque a lista também traz simuladores em beta.
+
 ## Menos atrito para simular e exportar — 29/12/2026
 
 - Adicionar férias marca o terço para este mês. Se ele já foi pago, a tela explica o abatimento antecipado. O card do décimo terceiro distingue o adiantamento abatido do saldo a receber.

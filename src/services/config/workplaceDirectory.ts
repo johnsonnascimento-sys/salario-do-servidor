@@ -169,7 +169,8 @@ export function buildWorkplaces(items: PublicOrgCatalogItem[]): Workplace[] {
 
 export function workplaceSearchNotice(query: string): string | undefined {
   const text = normalizeCatalogSearchText(query);
-  if (/^(?:juiz(?:a|es|as)?|procurador(?:a|es|as)?)(?:\s|$)/.test(text)) {
+  // Juiz de Fora é cidade, não cargo.
+  if (/^(?!juiz\s+de\s+fora\b)(?:juiz(?:a|es|as)?|magistrad[oa]s?|(?:desembargador|procurador|promotor)(?:a|es|as)?)(?:\s|$)/.test(text)) {
     return 'O site simula salários de servidores do Poder Judiciário da União e do Ministério Público da União. Magistrados e membros do Ministério Público ficam fora da cobertura.';
   }
   if (/\b(?:policia|policial) federal\b/.test(text)) {

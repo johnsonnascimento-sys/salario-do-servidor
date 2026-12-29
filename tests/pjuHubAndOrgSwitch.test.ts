@@ -79,7 +79,8 @@ test('HubOrgSelectorView renderiza tribunais validados, Regra geral e tribunais 
   });
 
   const text = JSON.stringify(tree.toJSON());
-  assert.match(text, /Tribunais com regras próprias validadas/);
+  assert.match(text, /Tribunais com regras próprias/);
+  assert.doesNotMatch(text, /regras próprias validadas/, 'a lista também traz simuladores em beta');
   assert.match(text, /Regra geral do.*PJU/);
   assert.match(text, /Tribunais com normas locais em breve/);
   assert.match(text, /Justiça Militar da União/);

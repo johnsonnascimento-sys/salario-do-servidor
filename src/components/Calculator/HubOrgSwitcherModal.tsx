@@ -89,7 +89,7 @@ export const HubOrgSwitcherModal: React.FC<HubOrgSwitcherModalProps> = ({
         <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain p-5 lg:p-6">
           <section className="space-y-2.5">
             <h3 className="text-overline uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-              Tribunais com regras próprias validadas
+              Tribunais com regras próprias
             </h3>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {readySpecific.map((item) => {

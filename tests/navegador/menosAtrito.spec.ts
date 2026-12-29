@@ -53,6 +53,9 @@ for (const [query, target, result] of [
 for (const [query, notice] of [
     ['juiz', 'O site simula salários de servidores'],
     ['procurador', 'O site simula salários de servidores'],
+    ['promotor', 'O site simula salários de servidores'],
+    ['magistrado', 'O site simula salários de servidores'],
+    ['Juiz de Fora', 'Nenhum resultado. Busque um órgão'],
     ['Polícia Federal', 'A Polícia Federal está fora da cobertura'],
 ]) {
     test(`Home explica a cobertura para ${query}`, async ({ page }) => {
