@@ -86,7 +86,7 @@ Os percentuais foram calculados: a norma traz só os valores. A [página de diá
 
 ### Conferência com pagamentos publicados
 
-A lista do STF traz o cargo, a quantidade de diárias e o valor total. Não mostra a diária unitária, os descontos, o destino nem as datas. Por isso, a conta testou as combinações possíveis das regras acima. Entraram os pagamentos nacionais a servidores, de abril de 2025 a agosto de 2026. Nove ficaram fora, por terem quantidade quebrada ou maior que 12,5.
+A lista do STF traz o cargo, a quantidade de diárias e o valor total. Não mostra a diária unitária, os descontos, o destino nem as datas. Por isso, a conta testou as combinações possíveis das regras acima. Entraram os pagamentos nacionais a servidores, de abril de 2025 a agosto de 2026. Oito ficaram fora, por terem quantidade quebrada ou maior que 12,5.
 
 | Resultado | 04/2025 a 01/2026 | 02 a 08/2026 | Total |
 | --- | --- | --- | --- |
@@ -100,8 +100,8 @@ A lista do STF traz o cargo, a quantidade de diárias e o valor total. Não most
 - **Alcance da conta:** 1.619 pagamentos (84%) fecham com uma diária só na viagem. Os 213 seguintes são prova mais fraca, porque a conta aceita muitas combinações.
 - **Adicional:** entra no limite. Nenhuma viagem de meia diária passou de R$ 582,23, metade de R$ 1.164,45, embora diária e adicional somassem R$ 635,94.
 - **Mais de uma cidade:** só quatro pagamentos pedem dois adicionais. A lista não traz o destino.
-- **Quem acompanha ministro:** em parte das viagens, cada dia para no limite antes da soma. A diferença só aparece com 80%, no dia da volta: por exemplo, R$ 1.698,09 em vez de R$ 1.746,68, em 1,5 diária de 2026.
-- **Exterior:** 107 dos 109 pagamentos a servidores fecham com US$ 671,58, US$ 767,52 ou US$ 863,46 por dia. Não aparece desconto de alimentação em dólar.
+- **Quem acompanha ministro:** em parte das viagens, cada dia para no limite antes da soma. A diferença só aparece com 80%: por exemplo, R$ 1.698,09 em vez de R$ 1.746,68, em 1,5 diária de 2026.
+- **Exterior:** 107 dos 109 pagamentos a servidores em 2025 e 2026 fecham com US$ 671,58, US$ 767,52 ou US$ 863,46 por dia. Não aparece desconto de alimentação em dólar.
 - **Pagamentos acima do limite:** 20, sem explicação na lista.
 
 ## Horas extras (IN nº 292/2024)
