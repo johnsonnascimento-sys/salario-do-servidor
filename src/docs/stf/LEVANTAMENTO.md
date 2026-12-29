@@ -2,14 +2,14 @@
 
 Data: 29/12/2026. Entrega 4c do [plano](../PLANO_FOCO_PJU_MPU_2026-12-28.md), etapa 1 (levantamento). **Nada foi programado:** a ficha `supabase/catalogs/pju/stf.json` segue "em breve" e o STF usa a Regra geral. As decisões do fim deste arquivo aguardam o usuário.
 
-**Como a fonte foi lida.** Os textos vêm do [portal de atos normativos do STF](https://atosnormativos.stf.jus.br/), que mostra se cada ato está vigente, alterado ou revogado. A busca por atos novos foi até 14/12/2026, data da última publicação no portal. As páginas de transparência do STF recusam a leitura automática (erro 403): **a regra das diárias não foi conferida com pagamentos**.
+**Como a fonte foi lida.** Os textos vêm do [portal de atos normativos do STF](https://atosnormativos.stf.jus.br/), que mostra se cada ato está vigente, alterado ou revogado. A busca por atos novos foi até 14/12/2026, data da última publicação no portal. As páginas de transparência do STF recusam a leitura automática (erro 403): a lista de diárias pagas e a série histórica de valores foram baixadas pelo usuário em 29/12/2026.
 
 ## Diferenças em relação à Regra geral do PJU
 
 | Verba | Regra geral hoje | STF |
 | --- | --- | --- |
 | GAACTA | Não tem | **15%** no CJ-1, **17%** no CJ-2, **20%** no CJ-3 e **22,5%** no CJ-4 e no CJ-3 que chefia gabinete. Vale em todas as unidades e **conta no teto** |
-| Diárias | Desligadas | **R$ 1.081,87** para todo servidor, adicional de R$ 95,00 por cidade de destino |
+| Diárias | Desligadas | **R$ 1.081,87** para todo servidor, adicional de R$ 95,00 por cidade de destino e limite de **R$ 1.164,45** por diária |
 | Horas extras | Divisor 200, 50% e 100% | Igual. Limites de 2 h em dia útil e 9 h em fim de semana ou feriado, sem limite mensal na norma |
 | Recesso | Sem regra própria | **100%**, em norma expressa, desde 19/12/2025 |
 | GECC | Sem tabela própria | 0,50% a 1,90% do maior vencimento básico federal por hora |
@@ -73,18 +73,36 @@ Diária do servidor: 70% da diária de Ministro, com ou sem função.
 | Diretor-geral, secretário-geral da Presidência e chefe de gabinete da Presidência | 95% | R$ 1.468,25 | US$ 911,43 |
 | **Demais servidores** | 70% | **R$ 1.081,87** | **US$ 671,58** |
 
-Os percentuais foram calculados: a norma traz só os valores.
+Os percentuais foram calculados: a norma traz só os valores. A [página de diárias do STF](https://portal.stf.jus.br/textos/verTexto.asp?servico=transparenciaAuxiliosIndenizacoes) confirma a tabela e diz que ela segue vigente.
 
 1. **Metade da diária (art. 16, § 1º).** Sem pernoite, no dia da volta de viagem nacional ou com hospedagem paga pelo STF ou por outro órgão.
 2. **Adicional de embarque e desembarque (art. 16, § 6º).** **R$ 95,00 por cidade de destino**, só em viagem nacional.
-3. **Acompanhar ministro (art. 17).** 80% da diária dele (R$ 1.236,42), na assistência direta, ou 90% (R$ 1.390,98), em tempo integral e no mesmo hotel. Vale também no exterior.
+3. **Acompanhar ministro (art. 17).** 80% da diária dele (R$ 1.236,42), na assistência direta, ou 90% (R$ 1.390,97), em tempo integral e no mesmo hotel. No exterior, US$ 767,52 ou US$ 863,46. O STF corta os centavos: arredondando, os 90% dariam R$ 1.390,98.
 4. **Evento nacional de mais de 30 dias (art. 18).** 60% da diária: R$ 649,12.
 5. **Desconto dos auxílios.** Alimentação: R$ 1.860,51 ÷ 22 = R$ 84,57 por dia útil, inteira também na meia diária, menos em fim de semana e feriado (art. 24; [IN nº 64/2008](https://atosnormativos-api.stf.jus.br/api/normativo/apresentacao/consolidado/1576), arts. 4º e 5º, V). Transporte: dias úteis com diária, sobre 22 ([IN nº 196/2015](https://atosnormativos-api.stf.jus.br/api/normativo/apresentacao/2467)).
-6. **Limite da LDO (art. 15, parágrafo único).** Vale se a LDO da data da viagem fixar um. A norma não traz o valor. Na Justiça do Trabalho, na Eleitoral e no STJ, é R$ 1.153,37. A diária comum fica abaixo disso; quem acompanha ministro passa.
+6. **Limite da LDO (art. 15, parágrafo único).** A norma manda respeitar o limite, sem dizer o valor. Nos pagamentos, ele é de **R$ 1.164,45 por diária** desde fevereiro de 2026 e foi de R$ 1.116,82 em 2025 e janeiro de 2026. É diferente do valor do STJ e das Justiças do Trabalho e Eleitoral (R$ 1.153,37). Diárias mais adicional, menos os auxílios, param em limite × número de diárias. A diária comum só chega nele em viagem de até um dia sem desconto de alimentação.
 7. **Exterior (arts. 27 e 28).** Diária inteira em dólar, do dia da partida **até o dia da volta, inclusive**. Pernoite no Brasil fora do DF dá uma diária nacional inteira.
 8. **Equipe.** A norma atual não manda igualar a diária da equipe.
 
-**Conferência com pagamentos: falta fazer.** O extrato das diárias sai no [portal da transparência do STF](https://portal.stf.jus.br/textos/verTexto.asp?servico=transparenciaAuxiliosIndenizacoes) (art. 38 da IN), mas o site recusa a leitura automática.
+### Conferência com pagamentos publicados
+
+A lista do STF traz o cargo, a quantidade de diárias e o valor total. Não mostra a diária unitária, os descontos, o destino nem as datas. Por isso, a conta testou as combinações possíveis das regras acima. Entraram os pagamentos nacionais a servidores, de abril de 2025 a agosto de 2026. Nove ficaram fora, por terem quantidade quebrada ou maior que 12,5.
+
+| Resultado | 04/2025 a 01/2026 | 02 a 08/2026 | Total |
+| --- | --- | --- | --- |
+| Fecham com a diária comum | 412 | 278 | 690 |
+| Param exatamente no limite | 581 | 310 | 891 |
+| Fecham com 80% da diária de ministro | 19 | 19 | 38 |
+| Só fecham com dias de valores diferentes na mesma viagem | 163 | 50 | 213 |
+| Não fecham | 47 | 42 | 89 |
+| **Total** | **1.222** | **699** | **1.921** |
+
+- **Alcance da conta:** 1.619 pagamentos (84%) fecham com uma diária só na viagem. Os 213 seguintes são prova mais fraca, porque a conta aceita muitas combinações.
+- **Adicional:** entra no limite. Nenhuma viagem de meia diária passou de R$ 582,23, metade de R$ 1.164,45, embora diária e adicional somassem R$ 635,94.
+- **Mais de uma cidade:** só quatro pagamentos pedem dois adicionais. A lista não traz o destino.
+- **Quem acompanha ministro:** em parte das viagens, cada dia para no limite antes da soma. A diferença só aparece com 80%, no dia da volta: por exemplo, R$ 1.698,09 em vez de R$ 1.746,68, em 1,5 diária de 2026.
+- **Exterior:** 107 dos 109 pagamentos a servidores fecham com US$ 671,58, US$ 767,52 ou US$ 863,46 por dia. Não aparece desconto de alimentação em dólar.
+- **Pagamentos acima do limite:** 20, sem explicação na lista.
 
 ## Horas extras (IN nº 292/2024)
 
@@ -145,7 +163,7 @@ Percentual por hora sobre o maior vencimento básico federal. Os outros ramos us
 | Card | Já atende | Precisaria mudar |
 | --- | --- | --- |
 | GAACTA | Percentual por CJ, pergunta só para o CJ-3 e base só do CJ para quem vem de fora da carreira | **Cálculo:** limitar a GAACTA ao que falta para o teto. Hoje só existe o limite na base, usado pelo STJ |
-| Diárias | Valor único, 80% e 90%, 60% em evento longo, descontos, limite da LDO e exterior em dólar | **Campo novo**, se aprovado: número de cidades de destino, para o adicional de R$ 95,00 |
+| Diárias | Valor único, 80% e 90%, 60% em evento longo, descontos, limite no total da viagem, com valor por vigência, e exterior em dólar | **Campo novo**, se aprovado: número de cidades de destino, para o adicional de R$ 95,00. **Cálculo**, se aprovado: limite por dia para quem acompanha ministro |
 | Horas extras | Divisores 200, 150 e 100, percentuais e ausência de limite mensal | Só cadastro e avisos |
 | Insalubridade e periculosidade | Percentuais e base do servidor de carreira e do CJ sem vínculo | **Cálculo:** retirar, só no STF, o limite do C13 para o cedido |
 | GECC, substituição, adicional noturno, 13º e férias | Tudo | Só cadastro e avisos |
@@ -157,7 +175,7 @@ Percentual por hora sobre o maior vencimento básico federal. Os outros ramos us
 | 1 | GAACTA em agosto de 2026, com só 8 dias de vigência e sem regra de mês parcial | Começar em setembro. Em agosto, avisar que a verba começou no dia 24 e que o valor está no contracheque |
 | 2 | GAACTA no teto | Limitar a verba ao que falta para o teto, com o corte explicado no card |
 | 3 | GAACTA no 13º | Não somar sozinha: a pessoa marca na composição, como no TSE e no STJ |
-| 4 | Limite da LDO sem valor confirmado no STF | Usar R$ 1.153,37 no total da viagem, como no STJ, com aviso de que falta confirmar |
+| 4 | Limite da LDO, visto só nos pagamentos | Usar R$ 1.164,45 desde 02/2026 e R$ 1.116,82 antes, com o adicional dentro. Para quem acompanha ministro, aplicar também em cada dia |
 | 5 | Adicional de R$ 95,00 por cidade | Criar o campo de cidades de destino, só no STF, com 1 já preenchido |
 | 6 | Três cargos de CJ-4 com diária de 95% | Usar R$ 1.081,87 para todos e avisar os três cargos |
 | 7 | Divisor do adicional noturno | 200, o mesmo da hora extra, com aviso |
@@ -167,7 +185,7 @@ Percentual por hora sobre o maior vencimento básico federal. Os outros ramos us
 
 ## Falta confirmar
 
-1. A regra das diárias com pagamentos reais, o valor do limite da LDO no STF e se o adicional entra nele.
+1. Ato que fixa o limite da LDO no STF, o dia exato em que ele mudou em 2026 e como o STF desconta a alimentação nas viagens ao exterior.
 2. Valor atual da indenização de transporte e se o STF ainda a paga.
 3. Como o STF pagou a GAACTA de agosto de 2026.
 4. Proporção de meses da GAACTA no 13º.
