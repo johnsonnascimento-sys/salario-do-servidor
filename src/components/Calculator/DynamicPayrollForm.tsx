@@ -8,6 +8,7 @@ import { isDangerPayEnabled, isHardshipPayEnabled } from '../../services/agency/
 import { isDailiesEnabled, isVrAqPeriod, resolveOrgCapabilities } from '../../services/config/orgCapabilities';
 import type { PensionSelectionContexts } from '../../services/agency/engine/modules/pensionSelectionContext';
 import { usePensionSelection } from './hooks/usePensionSelection';
+import type { RegimeNet } from '../../hooks/calculator/useRegimeNets';
 import { CalculatorState, CourtConfig, NightShiftEntry, OvertimeEntry, Rubrica, SubstitutionEntry } from '../../types';
 import { getTablesForPeriod } from '../../utils/calculations';
 import { ManualRubricasSection } from './ManualRubricasSection';
@@ -45,6 +46,7 @@ interface DynamicPayrollFormProps {
     inputState?: CalculatorState;
     updateMany: (patch: Partial<CalculatorState>) => void;
     pensionContexts?: PensionSelectionContexts | null;
+    regimeNets?: RegimeNet[] | null;
     preserveRestoredGlobals?: boolean;
     calculationError?: string | null;
     calculationReady?: boolean;
@@ -67,6 +69,7 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
     inputState,
     updateMany,
     pensionContexts,
+    regimeNets,
     preserveRestoredGlobals = false,
     calculationError,
     calculationReady = false,
@@ -337,6 +340,8 @@ export const DynamicPayrollForm: React.FC<DynamicPayrollFormProps> = ({
                 pensionContexts={pensionContexts}
                 pensionSelectionIncompatible={pensionSelection.incompatible}
                 handleRegimePrevChange={pensionSelection.handleRegimeChange}
+                handleRegimeAnswer={pensionSelection.handleRegimeAnswer}
+                regimeNets={regimeNets}
                 handleFunprespParticipacaoChange={pensionSelection.handleParticipationChange}
                 handleCargoChange={handleCargoChange}
                 update={update}

@@ -2,11 +2,14 @@ import { useEffect } from 'react';
 import type { IAgencyCalculationParams } from '../../../services/agency/engine/types';
 import type { PensionParticipation } from '../../../types/pension';
 import { buildPensionContext, type PensionContext } from '../../../services/agency/engine/modules/pensionContext';
+import type { CalculatorState } from '../../../types';
+import type { PensionRegimeAnswer } from '../../../utils/pensionRegimeStatus';
 import { selectPensionRegime } from '../PensionRegimeSelect';
 import { buildRateOptions } from '../dynamicPayrollForm.helpers';
 
 export type PensionSelectionPatch = Partial<Pick<IAgencyCalculationParams,
-    'regimePrev' | 'funprespParticipacao' | 'funprespAliq' | 'funprespBaseIntegral' | 'funprespVinculadaInicio'>>;
+    'regimePrev' | 'funprespParticipacao' | 'funprespAliq' | 'funprespBaseIntegral' | 'funprespVinculadaInicio'>> &
+    Pick<CalculatorState, 'regimePrevConfirmacao'>;
 
 export const usePensionSelection = ({ params, context, onApply, tipo = 'mensal', normalize = true }: {
     params: IAgencyCalculationParams;
@@ -21,16 +24,24 @@ export const usePensionSelection = ({ params, context, onApply, tipo = 'mensal',
         // Clear only the simulated participation; never enroll in another modality.
         if (normalize && incompatible) onApply({ funprespParticipacao: 'nao' });
     }, [normalize, incompatible, onApply]);
+    const regimePatch = (value: string): PensionSelectionPatch | null => {
+        const regimePrev = selectPensionRegime(params.regimePrev, value);
+        if (regimePrev === params.regimePrev) return null;
+        // Sem contexto, a participação é revista pelo efeito acima, assim que o cálculo terminar.
+        if (!context) return { regimePrev };
+        const next = buildPensionContext({ ...params, regimePrev }, context.base, context.componentes, tipo);
+        return next.allowed.includes(params.funprespParticipacao)
+            ? { regimePrev } : { regimePrev, funprespParticipacao: 'nao' };
+    };
     return {
         incompatible,
         handleRegimeChange: (value: string) => {
-            if (!context) return;
-            const regimePrev = selectPensionRegime(params.regimePrev, value);
-            if (regimePrev === params.regimePrev) return;
-            const next = buildPensionContext({ ...params, regimePrev }, context.base, context.componentes, tipo);
-            onApply(next.allowed.includes(params.funprespParticipacao)
-                ? { regimePrev } : { regimePrev, funprespParticipacao: 'nao' });
+            const patch = context && regimePatch(value);
+            if (patch) onApply(patch);
         },
+        /** Escolher um regime também o confirma, mesmo que ele já estivesse em uso. "Não sei" não muda o cálculo. */
+        handleRegimeAnswer: (answer: PensionRegimeAnswer) => onApply(answer === 'nao_sei'
+            ? { regimePrevConfirmacao: 'nao_sei' } : { ...regimePatch(answer), regimePrevConfirmacao: 'confirmado' }),
         handleParticipationChange: (value: PensionParticipation) => {
             if (!context || !context.allowed.includes(value)) return;
             const patch: PensionSelectionPatch = { funprespParticipacao: value };

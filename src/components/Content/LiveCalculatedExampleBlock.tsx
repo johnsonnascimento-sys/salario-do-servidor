@@ -13,6 +13,7 @@ import type { StateCivilPayrollMemory } from '../../types/stateCivilPayroll';
 import { brazilianDate, formatBRL, formatPercentRate, formatValidityDate } from './formatters';
 import { formatCompetence } from '../../services/agency/adapters/stateCivilStateToParams';
 import { buildExampleCalculatorState } from './liveExampleState';
+import { pensionRegimeAssumption } from '../../utils/pensionRegimeStatus';
 
 interface LiveCalculatedExampleBlockProps {
   scenario: LiveExampleScenario;
@@ -168,6 +169,7 @@ export const LiveCalculatedExampleBlock: React.FC<LiveCalculatedExampleBlockProp
 
   // Na folha civil estadual os auxílios são parcelas, e a previdência e o IAMSPE vêm dos descontos.
   const civil = summary.stateCivil;
+  const regimeText = pensionRegimeAssumption(summary.calculatorState);
   const discountOf = (...ids: string[]) =>
     (civil?.discounts ?? []).filter((item) => ids.includes(item.id)).reduce((total, item) => total + Math.round(item.amount * 100), 0) / 100;
   const civilAid = (civil?.parcels ?? [])
@@ -269,6 +271,7 @@ export const LiveCalculatedExampleBlock: React.FC<LiveCalculatedExampleBlockProp
           >
             <p className="text-caption font-semibold text-neutral-500 dark:text-neutral-400">{metric.label}</p>
             <p className={`mt-1 font-mono text-body-lg font-extrabold ${metric.tone}`}>{metric.value}</p>
+            {metric.highlight && regimeText && <p className="mt-1 text-caption text-neutral-600 dark:text-neutral-400">{regimeText}</p>}
           </div>
         ))}
       </div>

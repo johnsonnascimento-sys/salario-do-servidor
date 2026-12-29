@@ -22,6 +22,7 @@ import {
 import { buildComparisonUrl, parseComparisonUrl } from '../services/compare/comparisonUrl';
 import { listComparableOrgs, resolveComparableSlug, type ComparableOrg } from '../services/compare/comparisonOrgs';
 import type { CourtConfig } from '../types';
+import { pensionRegimeAssumption } from '../utils/pensionRegimeStatus';
 
 const MAX_COLUMNS = 3;
 
@@ -214,6 +215,7 @@ export default function Compare() {
                     ].filter(Boolean).join(' · ')
                   : '',
                 figures: results[column.id]?.figures ?? null,
+                regime: config?.militaryPayroll || config?.stateCivilPayroll ? undefined : pensionRegimeAssumption(premises),
                 message: columnMessage(column.id, config),
               }))}
             />

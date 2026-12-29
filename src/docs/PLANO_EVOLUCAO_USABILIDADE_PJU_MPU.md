@@ -1,7 +1,7 @@
 # Plano de evolução da usabilidade: PJU e MPU
 
 **Data:** 29/12/2026  
-**Status:** entrega 0 em revisão ([PR 235](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/235)). Entrega 1 em revisão ([PR 236](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/236)). As demais não começaram.  
+**Status:** entregas 0 ([PR 235](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/235)) e 1 ([PR 236](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/236)) concluídas, com merge em 29/12/2026. Entrega 2 em revisão. As demais não começaram.  
 **Base da análise:** avaliações independentes realizadas pelo Codex e pelo Claude.  
 **Referências:** [regras do projeto](../../PROJECT_RULES.md), [plano de segurança](PLANO_SEGURANCA.md) (item 09) e [plano de foco PJU/MPU](PLANO_FOCO_PJU_MPU_2026-12-28.md).
 
@@ -37,7 +37,7 @@
 
 **Pronto quando:** qualquer mudança nesses valores fizer um teste falhar.
 
-**Registro:** 29/12/2026, [PR 235](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/235).
+**Registro:** 29/12/2026, [PR 235](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/235), com merge no mesmo dia.
 
 Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem dependentes e sem Funpresp:
 
@@ -72,7 +72,7 @@ Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem depend
 
 **Pronto quando:** a tabela passar com o navegador em português e em inglês.
 
-**Registro:** 29/12/2026, [PR 236](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/236).
+**Registro:** 29/12/2026, [PR 236](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/236), com merge no mesmo dia.
 
 - **Campos:** todos os de reais e de horas da calculadora, também nas folhas estaduais. Percentuais, meia diária, meses do RRA e outras quantidades com casas decimais tinham o mesmo erro em inglês ("12,5" virava 125) e também mudaram. Números inteiros ficaram como estavam.
 - **Entrada inválida:** o texto fica no campo, com a mensagem, e não entra no cálculo. Fechar o painel, trocar de etapa, salvar ou exportar leva de volta ao campo.
@@ -83,14 +83,24 @@ Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem depend
 
 ## Entrega 2: Regime previdenciário
 
-- [ ] Perguntar o regime em "Dados básicos" e manter o detalhe na etapa de Previdência, com os dois sincronizados.
-- [ ] Oferecer "Não sei", com orientação sobre ingresso, vínculo anterior e migração.
-- [ ] Avisar ao lado do líquido enquanto o regime não for confirmado.
-- [ ] Com "Não sei", mostrar o líquido nos dois regimes.
-- [ ] Lembrar que a Funpresp não está incluída, quando for o caso.
-- [ ] Informar o regime e se ele foi confirmado no resultado, no PDF e no Excel.
+- [x] Perguntar o regime em "Dados básicos" e manter o detalhe na etapa de Previdência, com os dois sincronizados.
+- [x] Oferecer "Não sei", com orientação sobre ingresso, vínculo anterior e migração.
+- [x] Avisar ao lado do líquido enquanto o regime não for confirmado.
+- [x] Com "Não sei", mostrar o líquido nos dois regimes.
+- [x] Lembrar que a Funpresp não está incluída, quando for o caso.
+- [x] Informar o regime e se ele foi confirmado no resultado, no PDF e no Excel.
 
 **Pronto quando:** nenhum líquido aparecer sem indicar o regime usado, e os holerites salvos continuarem iguais.
+
+**Registro:** 29/12/2026, em revisão.
+
+- **Pergunta:** três respostas, "Sem limite do teto do INSS", "Limitada ao teto do INSS" e "Não sei". Escolher um dos regimes já confirma. "Não sei" mantém o regime em uso e mostra o líquido nos dois.
+- **Sem resposta:** o cálculo segue como antes, sem limite do teto, com o aviso "não confirmado" e o botão "Confirmar" ao lado do líquido.
+- **Onde o regime aparece:** calculadora, resultado, PDF, Excel, Meus Holerites, Minha Área, comparador e exemplos calculados dos guias.
+- **Só comissionado, e cedido ou requisitado de fora:** a tela informa o INSS ou o regime de origem, sem a pergunta.
+- **Holerites salvos:** abrem com o mesmo regime e os mesmos valores, como não confirmados. A resposta passa a ser guardada quando a pessoa salva de novo.
+- **Testes:** `tests/pensionRegimeConfirmation.test.tsx` confere os dois líquidos com a tabela da entrega 0. `tests/navegador/regimePrevidenciario.spec.ts` confere as telas no computador e no celular, com um holerite gerado pelo código anterior à mudança.
+- **Pendências:** os dois líquidos do "Não sei" aparecem só na tela; PDF e Excel trazem o regime em uso. O exemplo fixo da página inicial é ilustrativo e ficou sem regime. Falta abrir um holerite real, com login, depois da publicação.
 
 ## Entrega 3: Celular e rascunho
 

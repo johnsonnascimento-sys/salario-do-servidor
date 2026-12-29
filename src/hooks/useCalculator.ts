@@ -15,6 +15,7 @@ import { useCalculatorConfig } from './calculator/useCalculatorConfig';
 import { useCalculatorExport } from './calculator/useCalculatorExport';
 import { useCalculatorResults } from './calculator/useCalculatorResults';
 import { useCareerFromSearch } from './calculator/useCareerFromSearch';
+import { useRegimeNets } from './calculator/useRegimeNets';
 import { useUserAuth } from './user/useUserAuth';
 import { createPayslip, updatePayslip } from '../services/user/payslipService';
 import { getMyProfile } from '../services/user/profileService';
@@ -133,6 +134,7 @@ export const useCalculator = () => {
     if (!calculationReady) {
         PERSISTED_CALCULATED_INPUT_KEYS.forEach((key) => { effectiveState[key] = state[key]; });
     }
+    const regimeNets = useRegimeNets({ state, pensionContexts, agencyService, courtConfig, orgSlug: agency?.slug, calculationReady, effectiveState, resultRows, dailiesResultRows });
     const initiateExportPDF = () => {
         if (canSaveOrExport) {
             setExportError(null);
@@ -270,6 +272,7 @@ export const useCalculator = () => {
         calculationError,
         calculationPending,
         pensionContexts,
+        regimeNets,
         calculationReady,
         isCeilingEstimate,
         canSaveOrExport,

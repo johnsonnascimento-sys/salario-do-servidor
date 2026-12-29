@@ -8,6 +8,8 @@ export interface CompareResultColumn {
   orgName: string;
   subtitle: string;
   figures: ComparisonFigures | null;
+  /** Regime usado no líquido; ausente nas folhas estaduais. */
+  regime?: string;
   message?: string;
 }
 
@@ -138,6 +140,9 @@ export const CompareResultTable: React.FC<{ columns: CompareResultColumn[] }> = 
                         : <span className="sm:font-mono">{section.discount && value ? '−' : ''}{formatBRL(value)}</span>}
                       {note && note.toLowerCase() !== row.label.toLowerCase() && (
                         <span className="block text-caption font-normal text-neutral-500 dark:text-neutral-400">{note}</span>
+                      )}
+                      {row.key === 'liquido' && column.figures && column.regime && (
+                        <span className="block text-caption font-normal text-neutral-600 dark:text-neutral-400">{column.regime}</span>
                       )}
                       {difference && (
                         <span className="block text-caption font-normal text-neutral-500 dark:text-neutral-400">

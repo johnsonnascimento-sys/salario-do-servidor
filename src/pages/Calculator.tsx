@@ -40,12 +40,14 @@ import DonationModal from '../components/DonationModal';
 import { INITIAL_STATE } from '../types';
 import { clearLegacyCalculatorStorage } from '../utils/privateSessionStorage';
 import { hydrateCalculatorState } from '../utils/calculatorState';
+import { describePensionRegime } from '../utils/pensionRegimeStatus';
+import { PENSION_REGIME_QUESTION_ID } from '../components/Calculator/PensionRegimeQuestion';
 import { CalculatorNavigationState } from '../types/calculatorRestore';
 
 export default function Calculator() {
     const {
         state, effectiveState, calculationStatus, calculationError, calculationPending,
-        pensionContexts, calculationReady, isCeilingEstimate, canSaveOrExport,
+        pensionContexts, regimeNets, calculationReady, isCeilingEstimate, canSaveOrExport,
         loadingAgency, agencyError, update, updateMany, updateSubstDays,
         courtConfig, loadingConfig, resultRows, dailiesResultRows, exportError,
         donationModalOpen, setDonationModalOpen, handleDonationComplete,
@@ -233,8 +235,10 @@ export default function Calculator() {
         );
     }
 
+    const regimeStatus = describePensionRegime(effectiveState);
+    const regimeNotice = regimeStatus && { status: regimeStatus, nets: regimeNets, onConfirm: () => selectSearchResult({ kind: 'element', step: CALCULATOR_STEP.basic, elementId: PENSION_REGIME_QUESTION_ID }) };
     const payslipActions = {
-        canSaveOrExport, savingPayslip, onExportPDF: unlessInvalidEntry(initiateExportPDF), onExportExcel: unlessInvalidEntry(initiateExportExcel),
+        regimeNotice, canSaveOrExport, savingPayslip, onExportPDF: unlessInvalidEntry(initiateExportPDF), onExportExcel: unlessInvalidEntry(initiateExportExcel),
         onSavePayslip: unlessInvalidEntry(handleSavePayslip), onOpenPayslips: openMyPayslips, onClearCalculator: handleClearCalculator,
     };
     const feedback = (
@@ -295,9 +299,7 @@ export default function Calculator() {
             Revisar apuração
         </button>
     );
-    const pendingRubrics = calculationPending
-        ? state.rubricasExtras.filter(rubrica => calculationPending.rubricaIds.includes(rubrica.id))
-        : [];
+    const pendingRubrics = calculationPending ? state.rubricasExtras.filter(rubrica => calculationPending.rubricaIds.includes(rubrica.id)) : [];
 
     return (
         <>
@@ -330,7 +332,6 @@ export default function Calculator() {
                         />
 
                         {feedback}
-
                         <div className="space-y-5">
                             <section id="competencia" tabIndex={-1} aria-label="Competência" className={calculatorTargetClass} hidden={step !== CALCULATOR_STEP.competence}>
                                 <GlobalSettings
@@ -375,7 +376,7 @@ export default function Calculator() {
                                 presetSearchDestination={searchDestination?.kind === 'preset' && searchDestination.step === step ? searchDestination : null}
                                 onSearchFallback={focusSearchFallback} calculationReady={calculationReady}
                                 pensionPending={Boolean(calculationPending)} updateMany={updateMany}
-                                pensionContexts={pensionContexts} calculationError={calculationError}
+                                pensionContexts={pensionContexts} regimeNets={regimeNets} calculationError={calculationError}
                                 key={`dynamic-payroll-form-${formKey}`} inputState={state}
                                 preserveRestoredGlobals={preserveRestoredGlobals} resultRows={resultRows}
                                 state={effectiveState} update={update} updateSubstDays={updateSubstDays}
@@ -383,12 +384,10 @@ export default function Calculator() {
                                 updateRubrica={updateRubrica} styles={styles}
                             />
 
-                            {step === CALCULATOR_STEP.notes && (
-                                <ObservationsSection state={effectiveState} update={update} styles={styles} />
-                            )}
+                            {step === CALCULATOR_STEP.notes && <ObservationsSection state={effectiveState} update={update} styles={styles} />}
 
                             <CalculatorResultStep
-                                hidden={!isResultStep} calculationPending={calculationPending}
+                                hidden={!isResultStep} regimeNotice={regimeNotice} calculationPending={calculationPending}
                                 onlyEmptyRetroDrafts={onlyEmptyRetroDrafts} pendingRubrics={pendingRubrics}
                                 pendingAction={pendingAction} effectiveState={effectiveState}
                                 resultRows={resultRows} dailiesResultRows={dailiesResultRows}

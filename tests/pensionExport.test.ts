@@ -128,7 +128,8 @@ test('export header builds functional metadata for career, saved payslips, and c
   ['Órgão', 'Justiça Militar da União'],
   ['Cargo / Padrão', 'Analista Judiciário — C13'],
   ['Função / CJ', 'Sem função'],
-  ['Regime previdenciário', 'RPPS limitado ao teto do RGPS'],
+  ['Regime previdenciário', 'RPPS limitado ao teto do RGPS (não confirmado)'],
+  ['Funpresp', 'Não incluída'],
   ['Dependentes (IR)', '0'],
  ]);
 
@@ -149,7 +150,20 @@ test('export header builds functional metadata for career, saved payslips, and c
  assert.ok(holerite.some(([k, v]) => k === 'Servidor' && v === 'Maria Silva'));
  assert.ok(holerite.some(([k, v]) => k === 'Cargo / Padrão' && v === 'Técnico Judiciário — B8'));
  assert.ok(holerite.some(([k, v]) => k === 'Função / CJ' && v === 'FC5'));
- assert.ok(holerite.some(([k, v]) => k === 'Regime previdenciário' && v === 'RPPS sem teto do RGPS'));
+ assert.ok(holerite.some(([k, v]) => k === 'Regime previdenciário' && v === 'RPPS sem teto do RGPS (não confirmado)'));
+ const netRow = holerite.findIndex(([, label]) => label === 'LÍQUIDO');
+ assert.equal(holerite[netRow + 1][1], 'Regime previdenciário: RPPS sem teto do RGPS (não confirmado).');
+
+ (globalThis as any).__pensionFiles = [];
+ const confirmed = { ...namedSavedState, regimePrev: 'migrado' as const, regimePrevConfirmacao: 'confirmado' as const, funprespParticipacao: 'nao' as const };
+ exportToExcel(confirmed, rows, null);
+ exportToPDF(confirmed, rows, null);
+ const [xlsx, pdf] = await Promise.all((globalThis as any).__pensionFiles.map((file: any) => file.blob.arrayBuffer()));
+ const confirmedSheet = readXlsxWorkbook(xlsx).Sheets.Holerite;
+ assert.ok(confirmedSheet.some(([k, v]) => k === 'Regime previdenciário' && v === 'RPPS limitado ao teto do RGPS (confirmado)'));
+ assert.ok(confirmedSheet.some(([, v]) => v === 'Regime previdenciário: RPPS limitado ao teto do RGPS (confirmado). Funpresp não incluída.'));
+ const confirmedPdf = new TextDecoder('latin1').decode(pdf);
+ assert.equal(confirmedPdf.match(/RPPS limitado ao teto do RGPS \\\(confirmado\\\)/g)?.length, 2, 'cabeçalho e linha do líquido');
  assert.ok(holerite.some(([k, v]) => k === 'Dependentes (IR)' && v === '2'));
 
  (globalThis as any).__pensionFiles = [];

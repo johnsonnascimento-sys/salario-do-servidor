@@ -11,6 +11,7 @@ import {
 import { useUserAuth } from '../hooks/user/useUserAuth';
 import { getMyProfile } from '../services/user/profileService';
 import { listPayslips } from '../services/user/payslipService';
+import { PensionRegimeText } from '../components/PensionRegimeText';
 import { formatCurrency } from '../utils/calculations';
 import { PayslipSummary, UserProfile } from '../types/user';
 
@@ -227,6 +228,7 @@ export default function UserDashboard() {
                         <p className="font-mono text-h5 font-extrabold tabular-nums text-neutral-900 dark:text-white">
                           {formatCurrency(item.liquido)}
                         </p>
+                        <PensionRegimeText source={item} className="text-body-xs text-neutral-600 sm:max-w-48 dark:text-neutral-400" />
                       </div>
                       <ArrowRight
                         className="h-4 w-4 shrink-0 text-neutral-400 transition-transform group-hover:translate-x-0.5 group-hover:text-brand-blue dark:group-hover:text-brand-sky"

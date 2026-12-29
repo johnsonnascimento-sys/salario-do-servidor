@@ -16,6 +16,7 @@ import type { PayslipResultRow } from '../../types/user';
 import { militaryRoleText } from '../../utils/militaryPayslip';
 import { stateCivilRoleText } from '../../utils/stateCivilPayslip';
 import { formatCurrency } from '../../utils/calculations';
+import { RegimeNotice, type RegimeNoticeData } from './RegimeNotice';
 import { getPayrollPresentation } from '../../utils/payrollPresentation';
 
 interface ResultsOverviewProps {
@@ -32,6 +33,7 @@ interface ResultsOverviewProps {
   onSavePayslip?: () => void;
   canSaveOrExport?: boolean;
   savingPayslip?: boolean;
+  regimeNotice?: RegimeNoticeData | null;
 }
 
 const formatPercent = (value: number) => value.toFixed(1).replace('.', ',');
@@ -50,6 +52,7 @@ export const ResultsOverview: React.FC<ResultsOverviewProps> = ({
   onSavePayslip,
   canSaveOrExport = true,
   savingPayslip = false,
+  regimeNotice,
 }) => {
   const summary = getPayrollPresentation(state, resultRows, dailiesResultRows);
 
@@ -140,6 +143,7 @@ export const ResultsOverview: React.FC<ResultsOverviewProps> = ({
                 {calculationReady ? formatCurrency(summary.payrollNet) : resultMessage}
               </p>
             </div>
+            {calculationReady && <RegimeNotice notice={regimeNotice} tone="dark" showNets />}
 
             {calculationReady &&
               (state.abateTetoMemory?.substitutionEstimate ? (

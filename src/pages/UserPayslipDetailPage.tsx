@@ -18,6 +18,7 @@ import { getPayslipById, deletePayslip, updatePayslip } from '../services/user/p
 import { UpdatePayslipDTO, UserPayslip } from '../types/user';
 import { exportToExcel, exportToPDF } from '../services/exportService';
 import { CalculatorState } from '../types';
+import { PensionRegimeText } from '../components/PensionRegimeText';
 import { formatCurrency } from '../utils/calculations';
 import { getPayrollTotals } from '../utils/payrollPresentation';
 import { groupPayslipRowsForDisplay, PayslipDisplayRow } from '../utils/payslipRows';
@@ -284,6 +285,7 @@ export default function UserPayslipDetailPage() {
               <p className="mt-1.5 font-mono tabular-nums text-h3 font-extrabold text-white">
                 {formatCurrency(item.liquido)}
               </p>
+              <PensionRegimeText source={item.calculator_state} className="mt-1.5 text-body-xs text-neutral-200" />
             </div>
           </div>
 

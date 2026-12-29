@@ -14,7 +14,7 @@ import { buildXlsxBytes, type XlsxCellValue, type XlsxSheetInput } from '../util
 import { CalculatorState, CourtConfig, type TransportIndemnityMemory } from '../types';
 import { formatCurrency } from '../utils/calculations';
 import { formatCalendarRanges } from '../utils/calendarDaySelection';
-import { buildPayslipHeaderFields, pairHeaderFieldsForPdf } from '../utils/exportHeader';
+import { buildPayslipHeaderFields, netRegimeText, pairHeaderFieldsForPdf } from '../utils/exportHeader';
 import { getPayrollTotals } from '../utils/payrollPresentation';
 import type { PayslipResultRow } from '../types/user';
 
@@ -183,10 +183,9 @@ export const exportToPDF = (
     doc.setFontSize(12);
     doc.setFont('helvetica', 'bold');
     doc.text(`LÍQUIDO A RECEBER: ${formatCurrency(state.liquido)}`, 195, finalY, { align: 'right' });
+    doc.setFontSize(8).setFont('helvetica', 'normal').text(netRegimeText(state), 195, finalY + 5, { align: 'right' });
 
     if (state.observacoes) {
-        doc.setFontSize(8);
-        doc.setFont('helvetica', 'normal');
         const splitObs = doc.splitTextToSize(`OBS: ${state.observacoes}`, 180);
         doc.text(splitObs, 14, finalY + 10);
     }
@@ -352,6 +351,7 @@ export const exportToExcel = (
 
     wsData.push(...paymentTableRows(state, resultRows));
     wsData.push(['', 'LÍQUIDO', '', state.liquido]);
+    if (netRegimeText(state)) wsData.push(['', netRegimeText(state)]);
 
     if (state.observacoes) {
         wsData.push(['']);

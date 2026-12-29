@@ -16,6 +16,7 @@ import { toPercentLabel, toPositiveNumber } from './dynamicPayrollForm.helpers';
 import { PresetGrossSummary } from './PresetGrossSummary';
 import { PresetGrossLine } from './dynamicPayrollForm.helpers';
 import { getPensionErrorFeedback } from '../../utils/pensionFeedback';
+import { describePensionRegime, type PensionRegimeAnswer } from '../../utils/pensionRegimeStatus';
 import { groupPayslipRowsForDisplay } from '../../utils/payslipRows';
 import type { PayslipResultRow } from '../../types/user';
 import { calculatorTargetClass } from './hooks/useCalculatorTargetFocus';
@@ -182,6 +183,8 @@ interface DynamicPayrollTaxSectionProps {
     state: CalculatorState;
     update: (field: keyof CalculatorState, value: any) => void;
     handleRegimePrevChange: (value: string) => void;
+    /** Resposta compartilhada com a pergunta de Dados básicos. */
+    handleRegimeAnswer?: (answer: PensionRegimeAnswer) => void;
     showFunprespSection: boolean;
     previdenciaComplementar: CourtConfig['previdenciaComplementar'];
     funprespNormalOptions: number[];
@@ -197,7 +200,7 @@ interface DynamicPayrollTaxSectionProps {
 }
 
 export const DynamicPayrollTaxSection: React.FC<DynamicPayrollTaxSectionProps> = ({
-    activeSection, resultRows, styles, state, update, handleRegimePrevChange, showFunprespSection,
+    activeSection, resultRows, styles, state, update, handleRegimePrevChange, handleRegimeAnswer, showFunprespSection,
     previdenciaComplementar: config, funprespNormalOptions, handleFunprespParticipacaoChange,
     funprespValidationError, funprespAdditionalValidationError, calculationError, pensionContext, selectionRequired, calculationReady, deducaoPorDependente, abonoGrossLines
 }) => {
@@ -242,6 +245,7 @@ export const DynamicPayrollTaxSection: React.FC<DynamicPayrollTaxSectionProps> =
             </label>)}
         </fieldset>
     );
+    const regimeStatus = describePensionRegime(state);
     return <div className="space-y-4">
         {activeSection === 'pension' && <>
         <section id="regime-previdenciario" tabIndex={-1} aria-labelledby={`${fieldId}-regime-titulo`} className={`${styles.formSection} ${calculatorTargetClass} space-y-3`}>
@@ -268,7 +272,11 @@ export const DynamicPayrollTaxSection: React.FC<DynamicPayrollTaxSectionProps> =
             </CalculatorCardHeading>
             <PensionRegimeSelect className={styles.input} labelClassName={styles.label} compact
                 label="Base de cálculo da contribuição"
-                value={state.regimePrev} onChange={handleRegimePrevChange} disabled={!pensionContext} />
+                value={state.regimePrev} onChange={handleRegimePrevChange} disabled={!pensionContext}
+                answer={handleRegimeAnswer && { confirmation: state.regimePrevConfirmacao, onAnswer: handleRegimeAnswer }} />
+            {handleRegimeAnswer && regimeStatus?.confirmation === 'nao_confirmado' && <p className={PENSION_HELP_CLASS}>
+                Regime não confirmado. O cálculo usa o regime {regimeStatus.label}. Esta é a mesma resposta da etapa Dados básicos.
+            </p>}
         </section>
         <section id="abono-permanencia" tabIndex={-1} aria-labelledby={`${fieldId}-abono-titulo`} className={`${styles.formSection} ${calculatorTargetClass} space-y-3`}>
             <CalculatorCardHeading help={{ label: 'Explicação sobre abono de permanência', content: <>
