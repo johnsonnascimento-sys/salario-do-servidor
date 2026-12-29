@@ -54,7 +54,12 @@
 
     .calculator-content {
         @apply min-w-0 flex-1 px-4 pt-4 sm:px-6;
-        padding-bottom: calc(var(--calculator-bar-height, 120px) + 4.5rem);
+        padding-bottom: calc(var(--calculator-bar-height, 120px) + 1.5rem);
+    }
+
+    /* O aviso de cartão removido fica por cima do fim da etapa: abre espaço para "Avançar" seguir à vista. */
+    .calculator-shell:has([data-removed-card]) .calculator-content {
+        padding-bottom: calc(var(--calculator-bar-height, 120px) + 6rem);
     }
 
     .calculator-nav {
@@ -91,13 +96,6 @@
 
     .calculator-desktop-inline {
         display: none;
-    }
-
-    .calculator-mobile-fab {
-        position: fixed;
-        right: 1rem;
-        bottom: calc(var(--calculator-bar-height, 120px) + 0.75rem);
-        z-index: 40;
     }
 
     .calculator-header-bar {
@@ -171,8 +169,7 @@
         .calculator-nav-mobile,
         .calculator-mobile-only,
         .calculator-mobile-flex,
-        .calculator-mobile-grid,
-        .calculator-mobile-fab {
+        .calculator-mobile-grid {
             display: none !important;
         }
 

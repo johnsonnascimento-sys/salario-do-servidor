@@ -18,7 +18,7 @@ export const RemovedCardToast: React.FC<RemovedCardToastProps> = ({
     if (!removedCard) return null;
 
     return (
-        <div className="fixed inset-x-4 bottom-[calc(var(--calculator-bar-height,100px)_+_4.5rem)] z-40 mx-auto flex max-w-md items-center gap-2 rounded-xl border border-neutral-200 bg-white p-2 pl-3 shadow-xl min-[960px]:bottom-[calc(var(--calculator-bar-height,100px)_+_1rem)] dark:border-neutral-700 dark:bg-neutral-900">
+        <div data-removed-card className="fixed inset-x-4 bottom-[calc(var(--calculator-bar-height,100px)_+_1rem)] z-40 mx-auto flex max-w-md items-center gap-2 rounded-xl border border-neutral-200 bg-white p-2 pl-3 shadow-xl dark:border-neutral-700 dark:bg-neutral-900">
             <p role="status" className="min-w-0 flex-1 truncate text-body-sm">Removido: {removedCard.name}</p>
             <button
                 ref={undoButtonRef}

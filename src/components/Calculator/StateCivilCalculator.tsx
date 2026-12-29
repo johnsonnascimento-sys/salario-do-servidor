@@ -31,7 +31,7 @@ const upcoming = Object.values(STATE_CIVIL_UPCOMING).flatMap(items => items ?? [
 
 /** Folha de servidor civil estadual: as 12 etapas da folha federal, com os dados e avisos do Estado. */
 export const StateCivilCalculator: React.FC<StatePayrollCalculatorProps> = (props: StatePayrollCalculatorProps) => {
-    const { courtConfig, agencyName, state, resultRows, calculationStatus, calculationError, update, updateMany, actions, barHeight, feedback } = props;
+    const { courtConfig, agencyName, state, resultRows, calculationStatus, calculationError, update, updateMany, actions, barHeight, feedback, restoredStep, onStepChange } = props;
     const inputs = stateCivilInputsOf(state);
     const competence = stateCivilCompetence(state);
     const memory = calculationStatus === 'ready' ? state.stateCivilMemory : undefined;
@@ -127,6 +127,7 @@ export const StateCivilCalculator: React.FC<StatePayrollCalculatorProps> = (prop
     return (
         <StatePayrollShell
             courtConfig={courtConfig} agencyName={agencyName} state={state} resultRows={resultRows} resultMessage={resultMessage}
+            restoredStep={restoredStep} onStepChange={onStepChange}
             actions={actions} barHeight={barHeight} feedback={feedback} calculationReady={calculationReady}
             errorDetail={missing.length > 0 ? null : calculationError} pendingDetail={missing.map(item => item.message).join(' ') || null}
             resultLabel="Líquido do holerite"

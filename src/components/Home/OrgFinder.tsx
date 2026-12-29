@@ -61,37 +61,40 @@ export const OrgFinder: React.FC<OrgFinderProps> = ({ workplaces, onShowAll }) =
       </label>
       <div className="flex flex-col gap-2 sm:flex-row">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-neutral-500 dark:text-neutral-400" aria-hidden="true" />
-          <input
-            id={`${id}-input`}
-            type="text"
-            inputMode="search"
-            enterKeyHint="go"
-            autoComplete="off"
-            role="combobox"
-            aria-autocomplete="list"
-            aria-expanded={showList}
-            aria-controls={`${id}-list`}
-            aria-activedescendant={showList && activeIndex >= 0 ? optionId(activeIndex) : undefined}
-            aria-describedby={`${id}-status`}
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-              setActiveIndex(-1);
-              setOpen(true);
-            }}
-            onFocus={() => setOpen(true)}
-            onBlur={() => setOpen(false)}
-            onKeyDown={handleKeyDown}
-            placeholder="Ex.: TRT 2, TRE-SP, MPF ou seu cargo"
-            className="min-h-12 w-full rounded-xl border border-white/20 bg-white py-3 pl-12 pr-4 text-body-lg text-neutral-900 placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-brand-sky dark:border-neutral-700 dark:bg-neutral-900 dark:text-white dark:placeholder:text-neutral-400"
-          />
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-neutral-500 dark:text-neutral-400" aria-hidden="true" />
+            <input
+              id={`${id}-input`}
+              type="text"
+              inputMode="search"
+              enterKeyHint="go"
+              autoComplete="off"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded={showList}
+              aria-controls={`${id}-list`}
+              aria-activedescendant={showList && activeIndex >= 0 ? optionId(activeIndex) : undefined}
+              aria-describedby={`${id}-status`}
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setActiveIndex(-1);
+                setOpen(true);
+              }}
+              onFocus={() => setOpen(true)}
+              onBlur={() => setOpen(false)}
+              onKeyDown={handleKeyDown}
+              placeholder="Ex.: TRT 2, TRE-SP, MPF ou seu cargo"
+              className="min-h-12 w-full rounded-xl border border-white/20 bg-white py-3 pl-12 pr-4 text-body-lg text-neutral-900 placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-brand-sky dark:border-neutral-700 dark:bg-neutral-900 dark:text-white dark:placeholder:text-neutral-400"
+            />
+          </div>
+          {/* No celular a lista empurra o botão para baixo, em vez de cobri-lo. */}
           {showList && (
             <ul
               id={`${id}-list`}
               role="listbox"
               aria-label="Opções encontradas"
-              className="absolute inset-x-0 top-full z-30 mt-2 max-h-96 overflow-y-auto rounded-xl border border-neutral-200 bg-white p-1.5 text-neutral-900 shadow-floating dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
+              className="mt-2 max-h-60 overflow-y-auto rounded-xl border border-neutral-200 bg-white p-1.5 text-neutral-900 shadow-floating sm:absolute sm:inset-x-0 sm:top-full sm:z-30 sm:max-h-96 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
             >
               {matches.map((match, index) => (
                 <li

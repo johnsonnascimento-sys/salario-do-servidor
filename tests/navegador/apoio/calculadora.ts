@@ -6,10 +6,21 @@ const frozen = read('tests/fixtures/pju-config-2026-12-29.json');
 const asRows = (config: Record<string, unknown>) =>
     Object.entries(config).map(([config_key, config_value]) => ({ config_key, config_value, valid_to: null }));
 
+/** Pessoa fictícia de um e-mail; cada e-mail é uma conta. */
+export const conta = (email: string) => ({ ...USUARIO, id: email === USUARIO.email ? USUARIO.id : '14000000-0000-4000-8000-000000000002', email });
+
 const USUARIO = { id: '14000000-0000-4000-8000-000000000001', aud: 'authenticated', role: 'authenticated', email: 'pessoa@example.invalid', user_metadata: {}, app_metadata: {}, factors: [] };
 
+function sessaoDe(usuario: { id: string }) {
+    const expira = Math.floor(Date.parse('2026-12-30T12:00:00-03:00') / 1000);
+    const parte = (valor: unknown) => Buffer.from(JSON.stringify(valor)).toString('base64url');
+    const token = `${parte({ alg: 'HS256', typ: 'JWT' })}.${parte({ sub: usuario.id, role: 'authenticated', aal: 'aal1', exp: expira })}.${parte('teste')}`;
+    return { access_token: token, refresh_token: 'teste', token_type: 'bearer', expires_in: 86400, expires_at: expira, user: usuario };
+}
+
 /** Responde às consultas do site com a configuração congelada. Qualquer outra chamada ao banco falha. */
-async function mockDatabase(page: Page, slug: string, holerites: Array<Record<string, unknown>> = []) {
+export async function mockDatabase(page: Page, slug: string, holerites: Array<Record<string, unknown>> = []) {
+    let conectado = holerites.length ? conta(USUARIO.email) : null;
     const sheet = read(`supabase/catalogs/pju/${slug}.json`);
     const catalogRow = { ...sheet, configuration: undefined };
     await page.route('https://example.supabase.co/**', route => {
@@ -33,7 +44,12 @@ async function mockDatabase(page: Page, slug: string, holerites: Array<Record<st
                 }) : found;
                 return route.fulfill({ json: single ? rows[0] ?? null : rows, headers: { 'content-range': `0-${rows.length - 1}/${rows.length}`, 'access-control-expose-headers': 'content-range' } });
             }
-            case '/auth/v1/user': return holerites.length ? route.fulfill({ json: USUARIO }) : route.abort();
+            case '/auth/v1/user': return conectado ? route.fulfill({ json: conectado }) : route.abort();
+            case '/auth/v1/token': {
+                conectado = conta(route.request().postDataJSON().email);
+                return route.fulfill({ json: sessaoDe(conectado) });
+            }
+            case '/auth/v1/logout': conectado = null; return route.fulfill({ status: 204 });
             default: return route.abort();
         }
     });
@@ -52,12 +68,7 @@ export async function abrirCalculadora(page: Page, slug = 'tst') {
 export async function abrirComHolerites(page: Page, caminho: string, holerites: Array<Record<string, unknown>>, slug = 'tst') {
     await mockDatabase(page, slug, holerites);
     await page.clock.setFixedTime(new Date('2026-12-29T12:00:00-03:00'));
-    const expira = Math.floor(Date.parse('2026-12-30T12:00:00-03:00') / 1000);
-    const parte = (valor: unknown) => Buffer.from(JSON.stringify(valor)).toString('base64url');
-    const token = `${parte({ alg: 'HS256', typ: 'JWT' })}.${parte({ sub: USUARIO.id, role: 'authenticated', aal: 'aal1', exp: expira })}.${parte('teste')}`;
-    await page.addInitScript(([sessao]) => localStorage.setItem('sb-example-auth-token', sessao), [JSON.stringify({
-        access_token: token, refresh_token: 'teste', token_type: 'bearer', expires_in: 86400, expires_at: expira, user: USUARIO,
-    })]);
+    await page.addInitScript(([sessao]) => localStorage.setItem('sb-example-auth-token', sessao), [JSON.stringify(sessaoDe(USUARIO))]);
     await page.goto(caminho);
 }
 
@@ -81,3 +92,24 @@ export async function esperarLiquido(page: Page, valor: number) {
         expect(semEspacoRigido(visivel)).toBe(semEspacoRigido(esperado));
     }).toPass({ timeout: 15_000 });
 }
+
+export async function semRolagemLateral(page: Page) {
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+}
+
+/** Rola a página até cada botão e confere se o toque no centro chega a ele. Devolve os que nenhuma rolagem descobre. */
+export const botoesCobertos = (page: Page, area = 'body') => page.locator(area).first().evaluate(raiz => {
+    const visiveis = Array.from(raiz.querySelectorAll<HTMLElement>('button, summary'))
+        .filter(botao => botao.checkVisibility({ visibilityProperty: true }) && !botao.closest('details:not([open]) > :not(summary)'));
+    return visiveis.flatMap(botao => {
+        let porCima: Element | null = null;
+        for (const posicao of ['centro', 'alto da tela'] as const) {
+            botao.scrollIntoView({ block: 'center', behavior: 'instant' });
+            if (posicao === 'alto da tela') window.scrollBy({ top: botao.getBoundingClientRect().top - 4, behavior: 'instant' });
+            const { left, top, width, height } = botao.getBoundingClientRect();
+            porCima = document.elementFromPoint(left + width / 2, top + height / 2);
+            if (porCima && botao.contains(porCima)) return [];
+        }
+        return [`${botao.getAttribute('aria-label') || botao.textContent?.trim()} coberto por ${porCima?.outerHTML.slice(0, 80)}`];
+    });
+});

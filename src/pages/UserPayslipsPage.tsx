@@ -19,14 +19,18 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useUserPayslips } from '../hooks/user/useUserPayslips';
+import { PayslipCards, type PayslipAction } from '../components/Payslips/PayslipCards';
 import { PensionRegimeText } from '../components/PensionRegimeText';
 import { formatCurrency } from '../utils/calculations';
 import { exportToExcel, exportToPDF } from '../services/exportService';
 import type { CalculatorState } from '../types';
-import type { PayslipListFilters, PayslipSortField, UserPayslip } from '../types/user';
+import type { PayslipListFilters, PayslipSortDirection, PayslipSortField, PayslipSummary, UserPayslip } from '../types/user';
 
 const ROW_ACTION_BTN_CLASS =
   'p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white hover:bg-neutral-100 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary-500';
+
+const ROW_DELETE_BTN_CLASS =
+  'p-2 rounded-lg border border-error-200 dark:border-error-800 bg-white dark:bg-neutral-800 text-error-600 dark:text-error-400 hover:bg-error-50 dark:hover:bg-error-900/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error-500';
 
 export default function UserPayslipsPage() {
   const navigate = useNavigate();
@@ -95,13 +99,10 @@ export default function UserPayslipsPage() {
     await reloadList({ page: Math.max(1, page) });
   };
 
-  const handleSort = async (sortBy: PayslipSortField) => {
-    await reloadList({
-      page: 1,
-      sortBy,
-      sortDirection: filters.sortBy === sortBy && filters.sortDirection === 'asc' ? 'desc' : 'asc',
-    });
-  };
+  const sortList = (sortBy: PayslipSortField, sortDirection: PayslipSortDirection) => reloadList({ page: 1, sortBy, sortDirection });
+
+  const handleSort = (sortBy: PayslipSortField) =>
+    sortList(sortBy, filters.sortBy === sortBy && filters.sortDirection === 'asc' ? 'desc' : 'asc');
 
   const renderSortHeader = (label: string, field: PayslipSortField, right = false) => {
     const active = filters.sortBy === field;
@@ -169,6 +170,20 @@ export default function UserPayslipsPage() {
       total_descontos: item.total_descontos,
     });
   });
+
+  const actionsFor = ({ id, title, agency_slug }: PayslipSummary): PayslipAction[] => [
+    { label: `Ver detalhes de ${title}`, title: 'Detalhes', Icon: Eye, onClick: () => navigate(`/minha-area/holerites/${id}`) },
+    { label: `Exportar ${title} em PDF`, title: 'PDF', Icon: FileDown, onClick: () => handleExport(id, 'pdf') },
+    { label: `Exportar ${title} em Excel`, title: 'Excel', Icon: FileSpreadsheet, onClick: () => handleExport(id, 'excel') },
+    { label: `Duplicar ${title}`, title: 'Duplicar', Icon: Copy, onClick: () => handleDuplicate(id) },
+    {
+      label: `Editar ${title} na calculadora`,
+      title: 'Editar',
+      Icon: Edit3,
+      onClick: () => navigate(`/simulador/${agency_slug}?editPayslipId=${id}`, { state: { editPayslipId: id } }),
+    },
+    { label: `Excluir ${title}`, title: 'Excluir', Icon: Trash2, onClick: () => handleDelete(id), danger: true },
+  ];
 
   return (
     <div className="min-h-screen bg-neutral-50 dark:bg-neutral-950 pb-16">
@@ -307,7 +322,10 @@ export default function UserPayslipsPage() {
         )}
 
         <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-card overflow-hidden">
-          <div className="overflow-x-auto">
+          <div className="lg:hidden">
+            <PayslipCards items={result.data} filters={filters} loading={loading} busy={snapshotLoading} actionsFor={actionsFor} onSort={sortList} />
+          </div>
+          <div className="hidden lg:block">
             <table className="min-w-full border-collapse">
               <thead className="bg-neutral-50 dark:bg-neutral-800 border-b border-neutral-200 dark:border-neutral-800">
                 <tr>
@@ -339,21 +357,7 @@ export default function UserPayslipsPage() {
                       </div>
                     </td>
                   </tr>
-                ) : result.data.map((item) => {
-                  const rowActions = [
-                    { label: `Ver detalhes de ${item.title}`, title: 'Detalhes', Icon: Eye, onClick: () => navigate(`/minha-area/holerites/${item.id}`) },
-                    { label: `Exportar ${item.title} em PDF`, title: 'Exportar PDF', Icon: FileDown, onClick: () => handleExport(item.id, 'pdf') },
-                    { label: `Exportar ${item.title} em Excel`, title: 'Exportar Excel', Icon: FileSpreadsheet, onClick: () => handleExport(item.id, 'excel') },
-                    { label: `Duplicar ${item.title}`, title: 'Duplicar', Icon: Copy, onClick: () => handleDuplicate(item.id) },
-                    {
-                      label: `Editar ${item.title} na calculadora`,
-                      title: 'Editar',
-                      Icon: Edit3,
-                      onClick: () => navigate(`/simulador/${item.agency_slug}?editPayslipId=${item.id}`, { state: { editPayslipId: item.id } }),
-                    },
-                  ];
-
-                  return (
+                ) : result.data.map((item) => (
                     <tr
                       key={item.id}
                       className="bg-white hover:bg-neutral-50 dark:bg-neutral-900 dark:hover:bg-neutral-800/60 transition-colors"
@@ -387,30 +391,19 @@ export default function UserPayslipsPage() {
                         <span className="font-mono tabular-nums text-body font-bold text-neutral-900 dark:text-white">
                           {formatCurrency(item.liquido)}
                         </span>
-                        <PensionRegimeText source={item} className="ml-auto mt-0.5 max-w-48 whitespace-normal text-body-xs text-neutral-600 dark:text-neutral-400" />
+                        <PensionRegimeText source={item} short className="mt-0.5 text-body-xs text-neutral-600 dark:text-neutral-400" />
                       </td>
                       <td className="px-4 py-3.5 align-middle">
                         <div className="flex items-center justify-end gap-1.5">
-                          {rowActions.map(({ label, title: actionTitle, Icon, onClick }) => (
-                            <button key={actionTitle} type="button" onClick={onClick} disabled={snapshotLoading} aria-label={label} title={actionTitle} className={ROW_ACTION_BTN_CLASS}>
+                          {actionsFor(item).map(({ label, title: actionTitle, Icon, onClick, danger }) => (
+                            <button key={actionTitle} type="button" onClick={onClick} disabled={snapshotLoading} aria-label={label} title={actionTitle} className={danger ? ROW_DELETE_BTN_CLASS : ROW_ACTION_BTN_CLASS}>
                               <Icon size={14} aria-hidden="true" />
                             </button>
                           ))}
-                          <button
-                            type="button"
-                            disabled={snapshotLoading}
-                            onClick={() => handleDelete(item.id)}
-                            aria-label={`Excluir ${item.title}`}
-                            title="Excluir"
-                            className="p-2 rounded-lg border border-error-200 dark:border-error-800 bg-white dark:bg-neutral-800 text-error-600 dark:text-error-400 hover:bg-error-50 dark:hover:bg-error-900/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error-500"
-                          >
-                            <Trash2 size={14} aria-hidden="true" />
-                          </button>
                         </div>
                       </td>
                     </tr>
-                  );
-                })}
+                ))}
               </tbody>
             </table>
           </div>

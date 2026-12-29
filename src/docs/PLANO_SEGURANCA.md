@@ -104,6 +104,8 @@ Antes de cada implantação, conferir o projeto e o ambiente, comparar as polít
 - [x] Remover as três chaves legadas na atualização do aplicativo antes da restauração. Avisar sobre rascunhos locais não salvos antes da implantação. Impedir que o efeito de salvamento recrie os dados após limpeza.
 - [x] Limpar estado, rascunhos privados e dados em memória na saída, expiração, troca de conta e nas demais abas. Isolar o rascunho anônimo do autenticado. Não apagar holerites salvos nem limpar indiscriminadamente todo o armazenamento do domínio.
 
+**Atualização de 29/12/2026.** A calculadora voltou a ter rascunho, agora só na aba (`sessionStorage`), sem resultados, notas, documentos nem identificação. Ele leva uma marca da conta, some na saída, na expiração e na troca de conta, em todas as abas, e não abre em outra conta nem para visitante. Regras no `PROJECT_RULES.md`, seção 4.6.1. O teste `tests/navegador/rascunho.spec.ts` confere o aceite abaixo no navegador.
+
 **Aceite.** No mesmo navegador, A abre um holerite e sai. Visitante e B não recuperam os dados de A ao voltar, recarregar, abrir outra aba ou iniciar o simulador. A consegue reabrir seu holerite salvo após novo login.
 
 **Recuperação de P1.** Em caso de bloqueio administrativo, usar o acesso independente para corrigir o vínculo ou recuperar o segundo fator. Se uma política interromper um fluxo legítimo, suspender apenas esse fluxo e aplicar uma correção mínima. Manter negadas as operações indevidas. Se a restauração local falhar, iniciar a calculadora vazia.

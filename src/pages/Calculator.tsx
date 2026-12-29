@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { AlertCircle, ArrowLeft, ArrowRight, ChevronDown, List } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { getPayrollTotals } from '../utils/payrollPresentation';
 import { useCalculator } from '../hooks/useCalculator';
 import { styles } from '../components/Calculator/styles';
@@ -10,6 +10,9 @@ import { CalculatorStepHeader } from '../components/Calculator/CalculatorStepHea
 import { DynamicPayrollForm } from '../components/Calculator/DynamicPayrollForm';
 import { ObservationsSection } from '../components/Calculator/ObservationsSection';
 import { CalculatorNavigation } from '../components/Calculator/CalculatorNavigation';
+import { MobileStepsButton, StepActions, useMobileSteps } from '../components/Calculator/MobileSteps';
+import { DraftNotice } from '../components/Calculator/DraftNotice';
+import { LoginNoticeDialog } from '../components/Calculator/LoginNoticeDialog';
 import {
     CALCULATOR_HASH_STEP_MAP,
     CALCULATOR_SECTIONS,
@@ -27,6 +30,7 @@ import { CalculatorStatusView } from '../components/Calculator/CalculatorStatusV
 import { CalculatorResultStep } from '../components/Calculator/CalculatorResultStep';
 import { LivePayslipSidebar } from '../components/Calculator/LivePayslipSidebar';
 import { useCalculatorRestore } from '../components/Calculator/hooks/useCalculatorRestore';
+import { useCalculatorDraftAutosave } from '../components/Calculator/hooks/useCalculatorDraft';
 import { ActionFooter } from '../components/Calculator/ActionFooter';
 import { MobileResultsBar } from '../components/Calculator/MobileResultsBar';
 import { FieldCalculator } from '../components/Calculator/FieldCalculator';
@@ -54,6 +58,7 @@ export default function Calculator() {
         initiateExportPDF, initiateExportExcel, navigate, pendingExportType,
         addRubrica, removeRubrica, updateRubrica, setState, agencyName, activeHub, savedNotice, dismissSavedNotice,
         configError, unavailableStatus, saveCurrentPayslip, savingPayslip, restoreSavedView,
+        slug, account, sessionEpoch, draftToRestore,
     } = useCalculator();
 
     const location = useLocation();
@@ -62,34 +67,30 @@ export default function Calculator() {
     const startBlank = Boolean(navigationState?.startBlank);
     const restoreSnapshot = navigationState?.restoreSnapshot;
     const preserveRestoredGlobals = Boolean(editPayslipId || restoreSnapshot?.calculatorState);
+    const [step, setStep] = useState<number>(CALCULATOR_STEP.competence);
+    const [restoredDraft, setRestoredDraft] = useState<{ step: number; session: string } | null>(null);
     const { formKey, restoreReady, restoreError, markCleared } = useCalculatorRestore({
         editPayslipId, locationKey: location.key, startBlank, restoreSnapshot, setState, onSavedView: restoreSavedView,
+        draft: draftToRestore,
+        onDraftRestored: savedStep => {
+            const nextStep = Math.min(savedStep, CALCULATOR_STEP.result);
+            setStep(nextStep);
+            setRestoredDraft({ step: nextStep, session: draft.session });
+        },
+    });
+    const draft = useCalculatorDraftAutosave({
+        enabled: restoreReady && !editPayslipId && courtConfig?.orgSlug === slug?.toLowerCase(),
+        state, step, slug, account, sessionEpoch, entryKey: location.key,
     });
 
     const [saveFeedback, setSaveFeedback] = useState('');
+    const [loginTarget, setLoginTarget] = useState<{ path: string; draftKept: boolean } | null>(null);
     const [barHeight, setBarHeight] = useState(120);
-    const [step, setStep] = useState<number>(CALCULATOR_STEP.competence);
-    const [mobileStepsOpen, setMobileStepsOpen] = useState(false);
-    const mobileStepsTrigger = useRef<HTMLButtonElement | null>(null);
+    const mobileSteps = useMobileSteps();
     const [searchDestination, setSearchDestination] = useState<CalculatorSearchDestination | null>(null);
     const stepHeadingRef = useRef<HTMLHeadingElement>(null);
     const focusSearchTarget = useCalculatorTargetFocus();
     const initialScrollDone = useRef(false);
-
-    const mobileStepsTriggerProps = {
-        'aria-haspopup': 'dialog' as const,
-        'aria-expanded': mobileStepsOpen,
-        'aria-controls': mobileStepsOpen ? 'calculator-mobile-navigation' : undefined,
-        onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
-            mobileStepsTrigger.current = event.currentTarget;
-            setMobileStepsOpen(true);
-        },
-    };
-
-    const closeMobileSteps = useCallback((restoreFocus = true) => {
-        setMobileStepsOpen(false);
-        if (restoreFocus) mobileStepsTrigger.current?.focus({ preventScroll: true });
-    }, []);
 
     useLayoutEffect(() => {
         const previousScrollRestoration = window.history.scrollRestoration;
@@ -159,6 +160,8 @@ export default function Calculator() {
         return () => observer.disconnect();
     }, [loadingAgency, loadingConfig, restoreReady, restoreError, agencyError, configError, step, formKey]);
 
+    const askForLogin = (path: string) => setLoginTarget({ path, draftKept: draft.saveNow() });
+
     const handleSavePayslip = async () => {
         try {
             const result = await saveCurrentPayslip();
@@ -167,7 +170,7 @@ export default function Calculator() {
                     ? 'Holerite atualizado com sucesso na sua área.'
                     : 'Holerite salvo com sucesso na sua área.');
             } else if (result.reason === 'auth') {
-                setSaveFeedback('Faça login para salvar holerites na sua área.');
+                askForLogin(`/acesso?redirect=${encodeURIComponent(location.pathname)}`);
             } else {
                 setSaveFeedback('Aguarde a conclusão do cálculo antes de salvar.');
             }
@@ -176,15 +179,24 @@ export default function Calculator() {
         }
     };
 
-    const openMyPayslips = () => navigate('/minha-area/holerites');
+    const openMyPayslips = () => {
+        if (account) navigate('/minha-area/holerites');
+        else askForLogin('/minha-area/holerites');
+    };
 
-    const handleClearCalculator = () => {
-        if (!window.confirm('Limpar todos os dados preenchidos da calculadora?')) return;
+    const clearCalculator = (question: string, feedback: string) => {
+        if (!window.confirm(question)) return;
         clearLegacyCalculatorStorage();
+        draft.forget();
+        setRestoredDraft(null);
         restoreSavedView(null); setState(hydrateCalculatorState(INITIAL_STATE));
-        setSaveFeedback('Os dados da calculadora foram limpos.');
+        setSaveFeedback(feedback);
         markCleared();
     };
+    const handleClearCalculator = () =>
+        clearCalculator('Limpar todos os dados preenchidos da calculadora?', 'Os dados da calculadora foram limpos.');
+    const discardDraft = () =>
+        clearCalculator('Apagar o rascunho e limpar os dados preenchidos?', 'Rascunho apagado. Os dados da calculadora foram limpos.');
 
     const isCeilingPending = calculationStatus === 'ceiling_pending';
     const stepBadges = useMemo(
@@ -209,14 +221,14 @@ export default function Calculator() {
         hub, hubMembers, loadingHubMembers, switcherOpen, openSwitcher, closeSwitcher,
         selectHubOrg, switchFeedback, dismissSwitchFeedback, isGeneralHubProfile,
     } = useCalculatorHub({ routeHub: activeHub, courtConfig, state, setState, navigate, locationSearch: location.search });
-    const loading = loadingConfig || loadingAgency;
+    const loading = loadingConfig || loadingAgency || draftToRestore.status === 'waiting';
     const unavailable = Boolean(agencyError || configError || !courtConfig);
     const resolvedAgencyName = activeHub ? activeHub.org_name : loadingAgency || agencyError || configError ? undefined : agencyName;
     const header = (
         <CalculatorHeader
             agencyName={resolvedAgencyName} courtConfig={courtConfig ?? undefined} onSelectSearchResult={selectSearchResult}
             onOpenOrgSwitcher={hub && !activeHub ? openSwitcher : undefined}
-            orgSwitcherLabel={hub && !activeHub ? 'Trocar tribunal' : undefined}
+            orgSwitcherLabel={hub && !activeHub ? 'Trocar tribunal' : undefined} onOpenAccount={draft.keepForLogin}
         />
     );
     if (activeHub) return <HubOrgSelectorView header={header} hub={activeHub} members={hubMembers} loading={loadingHubMembers} onSelectOrg={selectHubOrg} />;
@@ -239,19 +251,29 @@ export default function Calculator() {
     const regimeNotice = regimeStatus && { status: regimeStatus, nets: regimeNets, onConfirm: () => selectSearchResult({ kind: 'element', step: CALCULATOR_STEP.basic, elementId: PENSION_REGIME_QUESTION_ID }) };
     const payslipActions = {
         regimeNotice, canSaveOrExport, savingPayslip, onExportPDF: unlessInvalidEntry(initiateExportPDF), onExportExcel: unlessInvalidEntry(initiateExportExcel),
-        onSavePayslip: unlessInvalidEntry(handleSavePayslip), onOpenPayslips: openMyPayslips, onClearCalculator: handleClearCalculator,
+        onSavePayslip: unlessInvalidEntry(handleSavePayslip), onOpenPayslips: openMyPayslips, onOpenAccount: draft.keepForLogin, onClearCalculator: handleClearCalculator,
     };
     const feedback = (
-        <CalculatorFeedback
-            exportError={exportError} saveFeedback={saveFeedback} switchFeedback={switchFeedback ?? savedNotice}
-            onDismiss={() => { setSaveFeedback(''); dismissSwitchFeedback(); dismissSavedNotice(); }}
-        />
+        <>
+            <DraftNotice restored={restoredDraft?.session === draft.session} blocked={draft.blocked} onDiscard={discardDraft} />
+            <CalculatorFeedback
+                exportError={exportError} saveFeedback={saveFeedback} switchFeedback={switchFeedback ?? savedNotice}
+                onDismiss={() => { setSaveFeedback(''); dismissSwitchFeedback(); dismissSavedNotice(); }}
+            />
+        </>
     );
-    const donationModal = (
-        <DonationModal
-            isOpen={donationModalOpen && canSaveOrExport} onClose={() => setDonationModalOpen(false)}
-            onDownloadReady={handleDonationComplete} exportType={pendingExportType} countdownSeconds={10}
-        />
+    const dialogs = (
+        <>
+            <DonationModal
+                isOpen={donationModalOpen && canSaveOrExport} onClose={() => setDonationModalOpen(false)}
+                onDownloadReady={handleDonationComplete} exportType={pendingExportType} countdownSeconds={10}
+            />
+            <LoginNoticeDialog
+                open={Boolean(loginTarget)} draftKept={Boolean(loginTarget?.draftKept)}
+                onClose={() => setLoginTarget(null)}
+                onLogin={() => { if (loginTarget) { draft.keepForLogin(); navigate(loginTarget.path); } }}
+            />
+        </>
     );
 
     // Folhas estaduais, militar e civil: etapas próprias, com o mesmo estado, resumo e ações da folha federal.
@@ -262,8 +284,9 @@ export default function Calculator() {
                     key={formKey} courtConfig={courtConfig} agencyName={resolvedAgencyName} state={effectiveState}
                     resultRows={resultRows} calculationStatus={calculationStatus} calculationError={calculationError} resultMessage={resultMessage}
                     update={update} updateMany={updateMany} actions={payslipActions} barHeight={barHeight} feedback={feedback}
+                    restoredStep={restoredDraft?.step} onStepChange={setStep}
                 />
-                {donationModal}
+                {dialogs}
             </React.Fragment>
         );
     }
@@ -313,22 +336,15 @@ export default function Calculator() {
                 {header}
                 <div className="calculator-layout">
                     <CalculatorNavigation
-                        step={step} onChange={changeStep} mobileOpen={mobileStepsOpen}
-                        onCloseMobile={closeMobileSteps} badges={stepBadges}
+                        step={step} onChange={changeStep} mobileOpen={mobileSteps.open}
+                        onCloseMobile={mobileSteps.close} badges={stepBadges}
                     />
                     <div data-calculator-content className="calculator-content">
                         <CalculatorStepHeader
                             title={currentSection.label} description={stepDescription} headingRef={stepHeadingRef}
                             groupLabel={currentGroup.label} stepIndex={step} totalSteps={CALCULATOR_SECTIONS.length}
                             mobileStep={`Etapa ${step + 1} de ${CALCULATOR_SECTIONS.length}`}
-                            mobileAction={
-                                <button
-                                    type="button" aria-label="Abrir etapas da simulação" {...mobileStepsTriggerProps}
-                                    className="calculator-mobile-grid h-11 w-11 shrink-0 place-items-center rounded-full border border-brand-blue/20 bg-brand-blue/10 text-brand-blue transition-colors hover:bg-brand-blue/15 dark:border-brand-sky/30 dark:bg-brand-sky/15 dark:text-brand-sky"
-                                >
-                                    <ChevronDown size={20} aria-hidden="true" />
-                                </button>
-                            }
+                            mobileAction={<MobileStepsButton triggerProps={mobileSteps.triggerProps} />}
                         />
 
                         {feedback}
@@ -402,20 +418,7 @@ export default function Calculator() {
                             />
                         </div>
 
-                        <div className="mt-8 flex items-center justify-between gap-3 border-t border-neutral-200 pt-5 dark:border-neutral-800">
-                            {step > CALCULATOR_STEP.competence ? (
-                                <button type="button" onClick={() => changeStep(step - 1)} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-neutral-300 bg-white px-5 py-2.5 text-body-sm font-semibold text-neutral-700 transition-colors hover:border-brand-blue/40 hover:bg-neutral-50 hover:text-brand-ink dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:border-brand-sky/50 dark:hover:bg-neutral-800 dark:hover:text-white">
-                                    <ArrowLeft size={16} aria-hidden="true" />
-                                    <span>Voltar</span>
-                                </button>
-                            ) : <span />}
-                            {!isResultStep && (
-                                <button type="button" onClick={() => changeStep(step + 1)} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand-ink px-5 py-2.5 text-body-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-blue dark:bg-brand-blue dark:hover:bg-brand-blue-dark">
-                                    <span>{step === CALCULATOR_STEP.notes ? 'Ver resultado' : 'Avançar'}</span>
-                                    <ArrowRight size={16} aria-hidden="true" />
-                                </button>
-                            )}
-                        </div>
+                        <StepActions step={step} lastStep={CALCULATOR_STEP.result} onChange={changeStep} triggerProps={mobileSteps.triggerProps} />
                     </div>
 
                     {!isResultStep && (
@@ -428,11 +431,6 @@ export default function Calculator() {
                     )}
                 </div>
 
-                <button type="button" {...mobileStepsTriggerProps} className="calculator-mobile-fab inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 bg-brand-ink px-4 text-body-sm font-semibold text-white shadow-xl transition-colors hover:bg-brand-blue dark:border-brand-sky/40 dark:bg-brand-blue dark:hover:bg-brand-blue-dark">
-                    <List size={18} aria-hidden="true" />
-                    <span>Etapas</span>
-                </button>
-
                 <ActionFooter
                     {...payslipActions} resultLabel={resultLabel} errorDetail={errorDetail} calculationReady={calculationReady}
                     resultMessage={resultMessage} state={effectiveState}
@@ -440,7 +438,7 @@ export default function Calculator() {
                     alwaysShowOnXl={isResultStep}
                 />
 
-                {donationModal}
+                {dialogs}
                 <FieldCalculator />
                 {hub && <HubOrgSwitcherModal open={switcherOpen} onClose={closeSwitcher} hub={hub} members={hubMembers} currentOrgSlug={courtConfig.orgSlug} onSelectOrg={selectHubOrg} />}
             </div>

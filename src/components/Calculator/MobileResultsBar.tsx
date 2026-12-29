@@ -72,7 +72,7 @@ export const MobileResultsBar: React.FC<MobileResultsBarProps> = ({
                         {isAccordionOpen ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
                     </button>
                 </div>
-                {calculationReady && <RegimeNotice notice={regimeNotice} tone="dark" className="mt-1" />}
+                {calculationReady && <RegimeNotice notice={regimeNotice} tone="dark" compact className="mt-1" />}
 
                 <div
                     id={panelId}

@@ -161,6 +161,7 @@ export default function Privacy() {
                 <ul className="mt-3 list-disc space-y-2 pl-5 text-body leading-relaxed text-neutral-600 dark:text-neutral-300">
                   <li>Não exigimos cadastro, login, nome ou CPF para simular sua remuneração.</li>
                   <li>Os parâmetros preenchidos são processados localmente no navegador para gerar o demonstrativo.</li>
+                  <li>O rascunho da simulação fica só na aba aberta do seu navegador e não é enviado a nós. <a href="#rascunho" className="font-semibold text-brand-blue underline-offset-4 hover:underline dark:text-brand-sky">Veja o que ele guarda</a>.</li>
                   <li>Não coletamos dados pessoais identificáveis durante simulações anônimas.</li>
                 </ul>
               </div>
@@ -243,7 +244,7 @@ export default function Privacy() {
                 <Database className="h-5 w-5" aria-hidden="true" />
               </div>
               <h2 className="text-h2 font-extrabold tracking-tight text-brand-ink dark:text-white">
-                Cookies e Armazenamento Local
+                Cookies e Armazenamento no Navegador
               </h2>
             </div>
 
@@ -257,6 +258,15 @@ export default function Privacy() {
               <p>
                 O armazenamento local do navegador (<code>localStorage</code>) é empregado exclusivamente de forma funcional para preservar sua preferência de tema (claro ou escuro) e manter sua sessão autenticada caso você acesse a Minha Área.
               </p>
+              <h3 id="rascunho" className="scroll-mt-24 pt-2 text-h4 font-bold text-neutral-900 dark:text-white">Rascunho da simulação</h3>
+              <p>
+                Para você não perder o preenchimento ao recarregar a página ou ao entrar na conta, o simulador guarda um rascunho no armazenamento da aba (<code>sessionStorage</code>). Ele não é enviado a nós.
+              </p>
+              <ul className="list-disc space-y-2 pl-5">
+                <li><strong>Guarda:</strong> órgão, etapa, valores e opções preenchidos, inclusive o nome das rubricas que você cria. Com a conta aberta, guarda também um código curto, que só diz se o rascunho é da mesma conta.</li>
+                <li><strong>Não guarda:</strong> nome, observações, dados bancários, justificativas, números de processo ou documento e resultados do cálculo.</li>
+                <li><strong>É apagado:</strong> ao fechar a aba, ao usar “Apagar rascunho” ou “Limpar”, ao sair da conta, quando a sessão expira e quando a conta muda. Se o navegador reabrir uma aba fechada, o rascunho pode voltar com ela.</li>
+              </ul>
             </div>
           </div>
         </div>
