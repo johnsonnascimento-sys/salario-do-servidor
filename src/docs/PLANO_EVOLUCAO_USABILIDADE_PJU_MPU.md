@@ -1,7 +1,7 @@
 # Plano de evolução da usabilidade: PJU e MPU
 
 **Data:** 29/12/2026  
-**Status:** entregas 0 ([PR 235](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/235)) e 1 ([PR 236](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/236)) concluídas, com merge em 29/12/2026. Entrega 2 em revisão. As demais não começaram.  
+**Status:** entregas 0 ([PR 235](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/235)) e 1 ([PR 236](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/236)) concluídas, com merge em 29/12/2026. Entrega 2 em revisão ([PR 237](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/237)). As demais não começaram.  
 **Base da análise:** avaliações independentes realizadas pelo Codex e pelo Claude.  
 **Referências:** [regras do projeto](../../PROJECT_RULES.md), [plano de segurança](PLANO_SEGURANCA.md) (item 09) e [plano de foco PJU/MPU](PLANO_FOCO_PJU_MPU_2026-12-28.md).
 
@@ -92,7 +92,7 @@ Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem depend
 
 **Pronto quando:** nenhum líquido aparecer sem indicar o regime usado, e os holerites salvos continuarem iguais.
 
-**Registro:** 29/12/2026, em revisão.
+**Registro:** 29/12/2026, [PR 237](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/237), em revisão.
 
 - **Pergunta:** três respostas, "Sem limite do teto do INSS", "Limitada ao teto do INSS" e "Não sei". Escolher um dos regimes já confirma. "Não sei" mantém o regime em uso e mostra o líquido nos dois.
 - **Sem resposta:** o cálculo segue como antes, sem limite do teto, com o aviso "não confirmado" e o botão "Confirmar" ao lado do líquido.
