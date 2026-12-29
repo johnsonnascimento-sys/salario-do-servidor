@@ -10,6 +10,18 @@ O motor aplica 10% sobre o vencimento do cargo efetivo em Dados básicos, confor
 
 Cada folha aceita um lançamento. Se houver periculosidade e [insalubridade](INSALUBRIDADE.md) na mesma competência de origem, o servidor precisa manter apenas o adicional escolhido, conforme o art. 68, § 1º, da [Lei nº 8.112/1990](https://www.planalto.gov.br/ccivil_03/leis/l8112cons.htm). No MPU, a simulação também fica pendente se for combinada com irradiação ionizante ou raios X e `inaccumulableOccupationalModalities` estiver ativo. O motor também sinaliza rubricas manuais identificadas como insalubridade, periculosidade, irradiação ionizante ou raios X para revisão.
 
+## Com GAE ou GAS
+
+Quem marca GAE ou GAS com periculosidade vê um alerta nos dois cards (`DangerPayCumulationNotice`). O alerta não bloqueia: o motor soma as duas verbas, por decisão do responsável pelo projeto em 29/12/2026. Rubrica manual de crédito com “periculosidade” no nome também conta, para alcançar os órgãos sem o card.
+
+Pesquisa de 29/12/2026:
+
+1. **GAS no Judiciário.** O CJF decidiu em 05/08/2019 que a GAS e a periculosidade recompensam “situações excepcionais semelhantes de labor” ([Processo nº 0000881-13.2019.4.90.8000](https://www.cjf.jus.br/cjf/noticias/2019/08-agosto/negado-adicional-de-periculosidade-para-servidores-das-areas-de-seguranca-e-transporte), que cita o PA 2016/00029-CJF). No STJ, a vedação é expressa ([Instrução Normativa STJ/GP nº 6/2026](https://bdjur.stj.jus.br/handle/2011/215018), art. 9º, § 4º).
+2. **GAE.** Nenhuma vedação expressa encontrada. O Conselho Especial do TJDFT negou **insalubridade** a oficiais de justiça e registrou que a GAE já compensa a atividade externa ([PAD nº 01266/2014](https://www.tjdft.jus.br/consultas/jurisprudencia/jurisprudencia-em-temas/jurisprudencia-administrativa-interna/adicional-de-insalubridade-por-atuacao-no-sistema-penitenciario-2013-oficiais-de-justica), 28/11/2014). O motivo principal foi a falta de laudo. Por isso o alerta diz “pode ser vedada”.
+3. **GAS no MPU.** Nenhuma norma encontrada na Lei nº 13.316/2016 nem na Portaria PGR/MPU nº 61/2016. O alerta cita a decisão do CJF como referência do Judiciário.
+4. **Lei.** A Lei nº 11.416/2006 não trata do tema.
+5. **Falta conferir.** Um agravo no STJ, vindo do Espírito Santo, discute a soma de GAS e periculosidade. Só o resumo foi lido ([Jusbrasil](https://www.jusbrasil.com.br/jurisprudencia/stj/1221845012)): o tribunal regional negou, e o resultado no STJ não aparece. Não entra no alerta.
+
 ## Incidências e memória
 
 Para novos lançamentos, o painel **Ajustar tributação** inicia o PSS em **Sem incidência**. Ao abrir um lançamento anterior, o painel respeita a seleção salva.
@@ -28,4 +40,4 @@ A personalização da base oferece a [seleção individual de GAACTA e das duas 
 
 ## STJ
 
-[Instrução Normativa STJ/GP nº 6/2026](https://bdjur.stj.jus.br/handle/2011/215018), art. 9º: 10% sobre o vencimento do cargo efetivo. Agente ou inspetor da polícia judicial recebe só a GAS (§ 4º). O motor não bloqueia quem marca as duas verbas.
+[Instrução Normativa STJ/GP nº 6/2026](https://bdjur.stj.jus.br/handle/2011/215018), art. 9º: 10% sobre o vencimento do cargo efetivo. Agente ou inspetor da polícia judicial recebe só a GAS (§ 4º). O card avisa e não bloqueia.

@@ -367,6 +367,9 @@ export const buildPresetHelpContent = (
                 <p>A base é o vencimento do cargo efetivo em Dados básicos (10%, art. 12, II e § 3º, da Lei nº 8.270/1991).</p>
               </>
             )}
+            {caps.specificGratification.options.some(option => option === 'gae' || option === 'gas') && (
+              <p>{caps.specificGratification.options.includes('gae') ? 'Quem recebe GAS não acumula a periculosidade, segundo decisões do CJF e norma do STJ. Com a GAE, a soma pode ser negada.' : 'Com a GAS, a soma pode ser negada.'} O card avisa e não bloqueia o cálculo.</p>
+            )}
             <p>A apuração usa IR mensal e fica fora do PSS na ausência de opção de inclusão.</p>
           </>
         )}

@@ -4,6 +4,7 @@ import type { CalculatorState, CourtConfig } from '../../../types';
 import type { OccupationalPayInput } from '../../../types/occupationalPay';
 import { buildOccupationalComposicaoBase, OCCUPATIONAL_LABELS } from '../../../services/agency/engine/modules/occupationalPayCalculations';
 import { OccupationalBaseCustomizer, OccupationalBaseCustomizerButton } from './OccupationalBaseCustomizer';
+import { DangerPayCumulationNotice } from './DangerPayCumulationNotice';
 import { FunprespClassification } from '../PensionRubricFields';
 import { funprespCheckboxClass, FunprespAdjustment, IR_OPTIONS, IR_SUMMARY, PSS_OPTIONS, TaxAdjustmentPanel, TaxChoices } from '../TaxAdjustmentPanel';
 
@@ -63,6 +64,7 @@ export function DangerPayCard({ state, update, entryId, courtConfig, careerBasic
 
     return <div className="space-y-3">
         {!draft && <>
+        <DangerPayCumulationNotice state={state} courtConfig={courtConfig} />
         <TaxAdjustmentPanel open={taxOpen} onToggle={setTaxOpen}
             summary={`${IR_SUMMARY[irRegime]} · ${entry.dangerNoPssOption ? 'Sem PSS' : 'PSS a confirmar'}`}>
             <TaxChoices title="Imposto de Renda (IR)" name={`danger-tax-${entryId}`} value={irRegime}

@@ -1,5 +1,6 @@
 import { getRemunerationLabels } from '../../../utils/remunerationPresentation';
 import { GratificationEligibilityNotices } from './GratificationEligibilityNotices';
+import { DangerPayCumulationNotice } from './DangerPayCumulationNotice';
 import React, { useMemo } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
 import { CalculatorState, CourtConfig } from '../../../types';
@@ -169,6 +170,7 @@ export const GratificationCard: React.FC<GratificationCardProps> = ({ state: sav
             </fieldset>
             {isGratAtiva && <GratificationEligibilityNotices type={state.gratEspecificaTipo} funcao={state.funcao}
                 hasActiveFunction={hasActiveFunction} isMpuNorm={isMpuNorm} />}
+            <DangerPayCumulationNotice state={state} courtConfig={courtConfig} />
             {isGratAtiva && <div className="flex flex-wrap items-center justify-end gap-3 border-t border-neutral-200 pt-4 dark:border-neutral-700">
                 <button type="button" className="inline-flex items-center gap-2 rounded-lg border border-neutral-300 px-4 py-2 text-body font-semibold dark:border-neutral-600" onClick={() => setDraft(savedState)}><SlidersHorizontal size={16} aria-hidden="true" />Personalizar cálculo</button>
             </div>}
