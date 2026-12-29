@@ -49,7 +49,7 @@ export const OrgFinder: React.FC<OrgFinderProps> = ({ workplaces, onShowAll }) =
   const statusText = !isSearching
     ? ''
     : matches.length === 0
-      ? workplaceSearchNotice(query) ?? 'Nenhum resultado. Busque um órgão do Poder Judiciário da União ou do Ministério Público da União.'
+      ? workplaceSearchNotice(query) ?? 'Nenhum resultado. Busque um órgão do Poder Judiciário da União ou do Ministério Público da União. Se buscou uma cidade, tente o estado.'
       : matches.length === 1
         ? '1 opção encontrada'
         : `${matches.length} opções. Escolha onde você trabalha.`;
@@ -84,7 +84,7 @@ export const OrgFinder: React.FC<OrgFinderProps> = ({ workplaces, onShowAll }) =
               onFocus={() => setOpen(true)}
               onBlur={() => setOpen(false)}
               onKeyDown={handleKeyDown}
-              placeholder="Ex.: TRT 2, TRE-SP, MPF ou seu cargo"
+              placeholder="Ex.: TRT 2, 2ª CJM, estado ou cargo"
               className="min-h-12 w-full rounded-xl border border-white/20 bg-white py-3 pl-12 pr-4 text-body-lg text-neutral-900 placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-brand-sky dark:border-neutral-700 dark:bg-neutral-900 dark:text-white dark:placeholder:text-neutral-400"
             />
           </div>
@@ -111,7 +111,7 @@ export const OrgFinder: React.FC<OrgFinderProps> = ({ workplaces, onShowAll }) =
                 >
                   <span className="block text-body-lg font-semibold">{match.workplace.name}</span>
                   <span className="block text-body text-neutral-600 dark:text-neutral-300">
-                    {match.workplace.scope} · {workplaceLevelText(match.workplace).title}
+                    {match.region ?? match.workplace.scope} · {workplaceLevelText(match.workplace).title}
                     {match.careers.length > 0 && ` · ${match.careers.join(', ')}`}
                   </span>
                 </li>

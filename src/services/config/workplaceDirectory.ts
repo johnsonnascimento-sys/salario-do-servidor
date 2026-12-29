@@ -10,6 +10,7 @@ import { catalogCalculatorGroups, getPowerHubByBranch } from './catalogCalculato
 import { getMatchedCareerAliases, normalizeCatalogSearchText } from './catalogCareerAliases';
 import { careerSearchSuffix } from './catalogCareerSelection';
 import { filterOrgCatalogItems } from './orgCatalogService';
+import { CJM_SEARCH_TERMS, describeRegion, findSearchPlace, normalizeOrdinals, servesPlace, toKeywords } from './workplaceRegions';
 
 export type WorkplaceLevel = 'own' | 'own_beta' | 'general' | 'unavailable';
 
@@ -22,9 +23,11 @@ interface WorkplaceDefinition {
   members: string[];
   /** Norma do ramo: já incluída ou em preparação, conforme a situação. */
   rules?: string;
+  /** Outros nomes que a busca reconhece. */
+  searchTerms?: string[];
 }
 
-export interface Workplace extends Omit<WorkplaceDefinition, 'members'> {
+export interface Workplace extends Omit<WorkplaceDefinition, 'members' | 'searchTerms'> {
   level: WorkplaceLevel;
   /** Simulador que atende a linha; `null` quando nenhum está no ar. */
   target: string | null;
@@ -34,6 +37,8 @@ export interface Workplace extends Omit<WorkplaceDefinition, 'members'> {
 export interface WorkplaceMatch {
   workplace: Workplace;
   careers: string[];
+  /** Região que atende o estado, a cidade ou a circunscrição da busca. */
+  region?: string;
   path: string | null;
 }
 
@@ -50,6 +55,7 @@ const WORKPLACES: WorkplaceDefinition[] = [
     scope: 'Superior Tribunal Militar (STM) e auditorias',
     members: ['jmu'],
     rules: 'Normas do STM',
+    searchTerms: CJM_SEARCH_TERMS,
   },
   {
     id: 'justica-federal',
@@ -123,7 +129,7 @@ const ownLevel = (item: PublicOrgCatalogItem): WorkplaceLevel => (item.status ==
 export function buildWorkplaces(items: PublicOrgCatalogItem[]): Workplace[] {
   const bySlug = new Map(items.map((item) => [item.org_slug, item]));
 
-  return WORKPLACES.flatMap(({ members, ...definition }): Workplace[] => {
+  return WORKPLACES.flatMap(({ members, searchTerms = [], ...definition }): Workplace[] => {
     const generalSlug = getPowerHubByBranch(definition.branch)?.general_slug;
     const general = generalSlug && isReady(bySlug.get(generalSlug)) ? generalSlug : null;
     const found = members.map((slug) => bySlug.get(slug)).filter((item): item is PublicOrgCatalogItem => Boolean(item));
@@ -137,7 +143,7 @@ export function buildWorkplaces(items: PublicOrgCatalogItem[]): Workplace[] {
         ...definition,
         level: ownLevel(found[0]),
         target: found[0].org_slug,
-        items: [searchable(found[0], [definition.name, definition.scope])],
+        items: [searchable(found[0], [definition.name, definition.scope, ...searchTerms])],
       }];
     }
 
@@ -161,7 +167,7 @@ export function buildWorkplaces(items: PublicOrgCatalogItem[]): Workplace[] {
       level: general ? 'general' : 'unavailable',
       target: general,
       items: pending.map((item) => searchable(item, members.length === 1
-        ? ['Regra geral', definition.name, definition.scope]
+        ? ['Regra geral', definition.name, definition.scope, ...searchTerms]
         : ['Regra geral'])),
     }];
   });
@@ -178,17 +184,35 @@ export function workplaceSearchNotice(query: string): string | undefined {
   }
 }
 
-/** Busca por órgão, localidade cadastrada, sigla ou cargo. */
-export function searchWorkplaces(workplaces: Workplace[], query: string): WorkplaceMatch[] {
+/** Busca por órgão, estado, cidade sede, circunscrição militar, sigla ou cargo. */
+export function searchWorkplaces(workplaces: Workplace[], rawQuery: string): WorkplaceMatch[] {
+  if (!rawQuery.trim() || workplaceSearchNotice(rawQuery)) return [];
+  const query = normalizeOrdinals(rawQuery);
+  const place = findSearchPlace(query);
+  const direct = place && !place.partial ? [] : matchWorkplaces(workplaces, query);
+  const inPlace = place
+    ? matchWorkplaces(workplaces.filter(({ id }) => servesPlace(id, place)), place.rest)
+    : [];
+
+  return workplaces.flatMap((workplace) => {
+    const match = inPlace.find((item) => item.workplace === workplace) ?? direct.find((item) => item.workplace === workplace);
+    return match ? [{ ...match, region: describeRegion(workplace.id, query, place) }] : [];
+  });
+}
+
+function matchWorkplaces(workplaces: Workplace[], query: string): WorkplaceMatch[] {
   const text = normalizeCatalogSearchText(query);
-  if (!text || workplaceSearchNotice(query)) return [];
   const securitySearch = /^agentes? (?:de )?seguranca$/.test(text);
   // Um código regional exato identifica o ramo mesmo quando vem seguido do nome da cidade.
   const regionCode = text.match(/^([a-z]+)[ -]?(\d+)(?:\s|$)/);
   const groupSlug = regionCode && catalogCalculatorGroups.find(({ members }) =>
     members.includes(regionCode[1] + regionCode[2]))?.org_slug;
 
-  return workplaces.flatMap((workplace) => {
+  // O nome do ramo por inteiro vence: "Justiça Federal" não é "Oficial de Justiça Avaliador Federal".
+  const keywords = toKeywords(query);
+  const named = workplaces.filter(({ name }) => keywords && toKeywords(name) === keywords);
+
+  return (named.length > 0 ? named : workplaces).flatMap((workplace) => {
     const lookup = securitySearch ? 'agente de polícia' : query;
     const matches = filterOrgCatalogItems(workplace.items, { query: lookup });
     const item = matches[0] ?? (groupSlug ? workplace.items.find(item => item.org_slug === groupSlug) : undefined);

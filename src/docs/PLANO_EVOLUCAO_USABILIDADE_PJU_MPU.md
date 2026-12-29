@@ -1,7 +1,7 @@
 # Plano de evolução da usabilidade: PJU e MPU
 
 **Data:** 29/12/2026  
-**Status:** entregas 0 ([PR 235](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/235)), 1 ([PR 236](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/236)), 2 ([PR 237](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/237)) e 3 ([PR 238](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/238)) concluídas, com merge em 29/12/2026. Entrega 4 ([PR 239](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/239)) com merge em 29/12/2026 e uma pendência, a busca por região. As entregas 5 a 8 não começaram.
+**Status:** entregas 0 ([PR 235](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/235)), 1 ([PR 236](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/236)), 2 ([PR 237](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/237)) e 3 ([PR 238](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/238)) concluídas, com merge em 29/12/2026. Entrega 4 ([PR 239](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/239)) com merge em 29/12/2026 e busca por região concluída depois. As entregas 5 a 8 não começaram.
 
 **Base da análise:** avaliações independentes realizadas pelo Codex e pelo Claude.  
 **Referências:** [regras do projeto](../../PROJECT_RULES.md), [plano de segurança](PLANO_SEGURANCA.md) (item 09) e [plano de foco PJU/MPU](PLANO_FOCO_PJU_MPU_2026-12-28.md).
@@ -152,7 +152,7 @@ Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem depend
 ### Buscas
 
 - [x] Página inicial: "TRT15 Campinas" encontra a Justiça do Trabalho, e "agente de segurança" permite escolher entre os ramos do Judiciário ou do Ministério Público.
-- [ ] Ampliar "São Paulo" para todos os órgãos da região. Hoje encontra a Justiça Eleitoral pelo nome no catálogo.
+- [x] "São Paulo" encontra todos os órgãos da região, inclusive a 2ª Circunscrição Judiciária Militar.
 - [x] Juiz e procurador: explicar que o site atende servidores. "Polícia Federal": dizer que está fora da cobertura.
 - [x] Calculadora: incluir décimo terceiro, plano de saúde, consignado, sindicato, quintos, pós-graduação e INSS.
 - [x] Links como `/simulador/trt2` e `/simulador/cnj`: abrir o simulador que já atende o órgão.
@@ -177,7 +177,7 @@ Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem depend
 - A varredura de segurança, a auditoria de dependências e `test:exports` passaram. [Security Checks](https://github.com/johnsonnascimento-sys/salario-do-servidor/actions/runs/52626107159)
 - **Banco descartável:** a [instalação e reaplicação no Supabase](https://github.com/johnsonnascimento-sys/salario-do-servidor/actions/runs/52623831753) passou na `main`. A rotina manual de seed foi conferida com Node 20 em um PostgreSQL descartável, com TLS e o host esperado.
 - **Correções depois do merge, no [PR 240](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/240):** a busca por "Juiz de Fora" não mostra mais o aviso sobre juízes. "Magistrado", "desembargador" e "promotor" passaram a mostrá-lo. A lista de tribunais com simuladores em beta deixou de ter o título "validadas".
-- **Pendência:** as fichas dos tribunais trabalhistas e federais não informam as cidades ou os estados atendidos. A busca "São Paulo" precisará desses dados para incluir os demais ramos.
+- **Busca por região, no [PR 241](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/241):** estados, capitais, Bagé, Campinas, Juiz de Fora e Santa Maria trazem os ramos que atendem o lugar, com a região de cada um. As 12 Circunscrições Judiciárias Militares também são encontradas pelo número. As áreas ficam em `src/services/config/workplaceRegions.ts`, com as fontes, sem mudança no banco. Outras cidades ainda não são reconhecidas, e a tela sugere buscar pelo estado.
 
 ## Entrega 5: Google, medição e colegas
 

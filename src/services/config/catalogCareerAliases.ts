@@ -289,7 +289,7 @@ export const ORG_CAREER_ALIASES: Record<string, string[]> = {
   ],
 };
 
-const STOP_WORDS = new Set([
+export const STOP_WORDS = new Set([
   'de',
   'da',
   'do',

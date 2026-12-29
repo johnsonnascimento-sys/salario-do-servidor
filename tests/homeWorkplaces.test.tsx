@@ -97,6 +97,77 @@ test('o aviso de cobertura vale para os cargos, não para a cidade de Juiz de Fo
   }
 });
 
+test('a busca por estado ou cidade sede traz todos os ramos da região', async () => {
+  const workplaces = buildWorkplaces(await catalog(rows));
+  const regionsFor = (query: string) => searchWorkplaces(workplaces, query).map((match) => [match.workplace.id, match.region]);
+  const inState = (cjm: number, trf: number, trt: string, uf: string) => [
+    ['justica-militar', `${cjm}ª Circunscrição Judiciária Militar (CJM)`], ['justica-federal', `TRF-${trf}`],
+    ['justica-do-trabalho', trt], ['justica-eleitoral', `TRE-${uf}`], ['mpu', undefined],
+  ];
+  // Estado, capital, CJM (Lei nº 8.457/1992), TRF (CJF), TRT (CLT, art. 674) e TRE.
+  const states: Array<[string, string, number, number, string, string]> = [
+    ['Acre', 'Rio Branco', 12, 1, 'TRT-14', 'AC'], ['Alagoas', 'Maceió', 7, 5, 'TRT-19', 'AL'],
+    ['Amazonas', 'Manaus', 12, 1, 'TRT-11', 'AM'], ['Amapá', 'Macapá', 8, 1, 'TRT-8', 'AP'],
+    ['Bahia', 'Salvador', 6, 1, 'TRT-5', 'BA'], ['Ceará', 'Fortaleza', 10, 5, 'TRT-7', 'CE'],
+    ['Espírito Santo', 'Vitória', 1, 2, 'TRT-17', 'ES'], ['Goiás', 'Goiânia', 11, 1, 'TRT-18', 'GO'],
+    ['Maranhão', 'São Luís', 8, 1, 'TRT-16', 'MA'], ['Minas Gerais', 'Belo Horizonte', 4, 6, 'TRT-3', 'MG'],
+    ['Mato Grosso do Sul', 'Campo Grande', 9, 3, 'TRT-24', 'MS'], ['Mato Grosso', 'Cuiabá', 9, 1, 'TRT-23', 'MT'],
+    ['Pará', 'Belém', 8, 1, 'TRT-8', 'PA'], ['Paraíba', 'João Pessoa', 7, 5, 'TRT-13', 'PB'],
+    ['Pernambuco', 'Recife', 7, 5, 'TRT-6', 'PE'], ['Piauí', 'Teresina', 10, 1, 'TRT-22', 'PI'],
+    ['Paraná', 'Curitiba', 5, 4, 'TRT-9', 'PR'], ['Rio de Janeiro', 'rio de janeiro', 1, 2, 'TRT-1', 'RJ'],
+    ['Rio Grande do Norte', 'Natal', 7, 5, 'TRT-21', 'RN'], ['Rondônia', 'Porto Velho', 12, 1, 'TRT-14', 'RO'],
+    ['Roraima', 'Boa Vista', 12, 1, 'TRT-11', 'RR'], ['Rio Grande do Sul', 'Porto Alegre', 3, 4, 'TRT-4', 'RS'],
+    ['Santa Catarina', 'Florianópolis', 5, 4, 'TRT-12', 'SC'], ['Sergipe', 'Aracaju', 6, 5, 'TRT-20', 'SE'],
+    ['São Paulo', 'sao paulo - sp', 2, 3, 'TRT-2 e TRT-15', 'SP'], ['Tocantins', 'Palmas', 11, 1, 'TRT-10', 'TO'],
+  ];
+  assert.equal(states.length, 26);
+  for (const [state, capital, cjm, trf, trt, uf] of states) {
+    for (const query of [state, capital, uf]) assert.deepEqual(regionsFor(query), inState(cjm, trf, trt, uf), query);
+  }
+  for (const query of ['Distrito Federal', 'Brasília', 'DF']) {
+    assert.deepEqual(regionsFor(query).map(([id]) => id), EXPECTED.map(([id]) => id), `${query}: inclui os tribunais superiores`);
+  }
+  assert.deepEqual(regionsFor('Juiz de Fora'), inState(4, 6, 'TRT-3', 'MG'));
+  assert.deepEqual(regionsFor('Bagé'), inState(3, 4, 'TRT-4', 'RS'));
+  assert.deepEqual(regionsFor('Santa Maria'), inState(3, 4, 'TRT-4', 'RS'));
+  assert.deepEqual(regionsFor('Campinas'), inState(2, 3, 'TRT-15', 'SP'));
+  assert.equal(regionsFor('são pau').length, 5, 'nome incompleto');
+});
+
+test('as circunscrições militares são encontradas pelo número, pelo nome e pelo estado', async () => {
+  const workplaces = buildWorkplaces(await catalog(rows));
+  const found = (query: string) => searchWorkplaces(workplaces, query).map(({ workplace, region, path }) => [workplace.id, region, path]);
+  const second = '2ª Circunscrição Judiciária Militar (CJM): São Paulo';
+  for (const query of ['2ª CJM', '2a cjm', '2º CJM', '2 cjm', 'CJM 2', '2ª Circunscrição Judiciária Militar', '1ª Auditoria da 2ª CJM', '2ª CJM São Paulo']) {
+    assert.deepEqual(found(query), [['justica-militar', second, '/simulador/jmu']], query);
+  }
+  for (const query of ['CJM', 'Circunscrição Judiciária Militar', 'Auditoria Militar']) {
+    assert.deepEqual(found(query), [['justica-militar', undefined, '/simulador/jmu']], query);
+  }
+  for (let number = 1; number <= 12; number += 1) {
+    assert.match(String(found(`${number}ª CJM`)[0]?.[1]), new RegExp(`^${number}ª Circunscrição`), `${number}ª CJM`);
+  }
+  assert.equal(found('12ª CJM')[0][1], '12ª Circunscrição Judiciária Militar (CJM): Amazonas, Acre, Roraima e Rondônia');
+  assert.deepEqual(found('13ª CJM'), []);
+  assert.deepEqual(found('Auditoria Militar em Juiz de Fora'), [['justica-militar', '4ª Circunscrição Judiciária Militar (CJM)', '/simulador/jmu']]);
+});
+
+test('o lugar combina com o órgão e com o cargo, sem confundir outras palavras', async () => {
+  const workplaces = buildWorkplaces(await catalog(rows));
+  const ids = (query: string) => searchWorkplaces(workplaces, query).map((match) => match.workplace.id);
+  assert.deepEqual(ids('Justiça Federal'), ['justica-federal']);
+  assert.deepEqual(ids('Justiça Federal em Juiz de Fora'), ['justica-federal']);
+  assert.deepEqual(ids('TRF1 Pará'), ['justica-federal']);
+  assert.deepEqual(ids('TRT15 Campinas'), ['justica-do-trabalho']);
+  assert.deepEqual(ids('MPF São Paulo'), ['mpu']);
+  assert.deepEqual(ids('Justiça do Trabalho da Bahia'), ['justica-do-trabalho']);
+  const officers = searchWorkplaces(workplaces, 'oficial de justiça São Paulo');
+  assert.deepEqual(officers.map((match) => match.workplace.id), ['justica-militar', 'justica-federal', 'justica-do-trabalho', 'justica-eleitoral']);
+  assert.ok(officers.every((match) => match.path?.includes('cargo=Oficial')));
+  assert.deepEqual(ids('agente de segurança São Paulo'), ['justica-militar', 'justica-federal', 'justica-do-trabalho', 'justica-eleitoral', 'mpu']);
+  for (const query of ['TJ SP', 'Escrevente São Paulo', 'Polícia Federal São Paulo', 'juiz São Paulo', 'cargo para']) assert.deepEqual(ids(query), [], query);
+});
+
 const text = (tree: ReactTestRenderer) => JSON.stringify(tree.toJSON());
 
 test('a lista mostra a situação de cada ramo e o atalho para simular', async () => {
