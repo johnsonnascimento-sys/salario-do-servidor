@@ -1,8 +1,9 @@
 import { useId } from 'react';
 import { orgStatusLabel } from '../../services/config/orgStatusLabel';
 import type { ComparisonOptions } from '../../services/compare/careerComparison';
-import type { QuickSelection, QuickSimulationOrg } from '../../services/compare/quickComparison';
+import type { QuickActivityGratificationOptions, QuickSelection, QuickSimulationOrg } from '../../services/compare/quickComparison';
 import type { PensionRegimeAnswer, PensionRegimeSource } from '../../utils/pensionRegimeStatus';
+import { GratificationEligibilityNotices } from '../Calculator/cards/GratificationEligibilityNotices';
 import { PensionRegimeQuestion } from '../Calculator/PensionRegimeQuestion';
 import { FIELD, HELP, LABEL } from '../Compare/compareFields';
 
@@ -49,6 +50,7 @@ interface Props {
   hasCareer: boolean;
   options?: ComparisonOptions;
   selection?: QuickSelection;
+  activityGratification?: QuickActivityGratificationOptions;
   regime: PensionRegimeSource;
   onOrg: (slug: string) => void;
   onMonth: (month: string) => void;
@@ -59,12 +61,13 @@ interface Props {
 }
 
 export function QuickSimulationFields({
-  orgs, slug, month, year, dependents, dependentsInvalid, hasCareer, options, selection, regime,
+  orgs, slug, month, year, dependents, dependentsInvalid, hasCareer, options, selection, activityGratification, regime,
   onOrg, onMonth, onYear, onDependents, onSelection, onRegime,
 }: Props) {
   const id = useId();
   const noCareer = !hasCareer || !selection;
   const qualification = options?.qualification;
+  const activityOptions = activityGratification?.options ?? [];
   const functions = options ? [{ value: options.noFunctionCode, label: options.noFunctionLabel }, ...options.funcoes] : [];
   return (
     <form className={quickPanel} onSubmit={event => event.preventDefault()} aria-label="Dados da simulação">
@@ -94,6 +97,36 @@ export function QuickSimulationFields({
         <SelectField label="Função ou cargo em comissão" value={selection?.funcao ?? ''}
           placeholder="Escolha o cargo primeiro" options={noCareer ? [] : functions} disabled={noCareer}
           onChange={funcao => onSelection({ funcao })} />
+
+        {!noCareer && activityGratification && activityOptions.length > 0 && (
+          <div className="min-w-0 space-y-2">
+            <SelectField label="Gratificação de atividade" value={selection.gratEspecificaTipo}
+              options={[{ value: '0', label: 'Nenhuma' }, ...activityOptions]}
+              onChange={value => onSelection({
+                gratEspecificaTipo: activityOptions.find(option => option.value === value)?.value ?? '0',
+                incidirPSSGrat: undefined,
+              })} />
+            <p className={HELP}>Selecione se a gratificação consta no seu contracheque.</p>
+            {selection.gratEspecificaTipo !== '0' && (
+              <>
+                <GratificationEligibilityNotices type={selection.gratEspecificaTipo} funcao={selection.funcao}
+                  hasActiveFunction={selection.funcao !== options?.noFunctionCode}
+                  isMpuNorm={activityGratification.isMpuNorm} functionLocation="na simulação" />
+                {activityGratification.pssAvailable && (
+                  <label className={regimeStyles.checkboxLabel}>
+                    <input type="checkbox" className="h-4 w-4 shrink-0 accent-brand-blue"
+                      checked={selection.incidirPSSGrat}
+                      onChange={event => onSelection({ incidirPSSGrat: event.target.checked })} />
+                    <span>Incluir a gratificação no cálculo da previdência (PSS)</span>
+                  </label>
+                )}
+                {activityGratification.pssAvailable && !activityGratification.pssDefaultRegistered && (
+                  <p role="status" className={HELP}>O órgão não tem um padrão de contribuição cadastrado para essa gratificação. Confira a opção acima.</p>
+                )}
+              </>
+            )}
+          </div>
+        )}
 
         <fieldset className="min-w-0">
           <legend className="text-body font-bold text-brand-ink dark:text-white">Adicional de qualificação</legend>

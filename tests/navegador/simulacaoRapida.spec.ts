@@ -156,6 +156,74 @@ for (const answer of [undefined, 'antigo', 'rpc', 'nao_sei'] as const) {
   });
 }
 
+const activityField = (page: Page) => page.getByLabel('Gratificação de atividade', { exact: true });
+const activityPss = (page: Page) => page.getByRole('checkbox', { name: 'Incluir a gratificação no cálculo da previdência (PSS)' });
+const activityLine = (page: Page, name: string) => page.getByRole('complementary', { name: 'Seu salário no mês' })
+  .getByText(name, { exact: true });
+
+test('a GAE é opcional e dá os mesmos totais da calculadora completa', async ({ page }) => {
+  await openQuick(page, 'tst');
+  await chooseQuickCareer(page, 'analista', 'C13');
+  await expect(activityField(page)).toHaveValue('0');
+  await expect(netValue(page)).toHaveText(reais(NET_BASELINE[3].liquido.antigo));
+  await activityField(page).selectOption('gae');
+  await page.getByLabel('Função ou cargo em comissão').selectOption('fc1');
+  await expect(page.getByRole('alert')).toContainText('vedada a percepção da GAE');
+  await page.getByLabel('Função ou cargo em comissão').selectOption('0');
+  await expect(activityLine(page, 'Gratificação de Atividade Externa (GAE)')).toBeVisible();
+  await expect(activityPss(page)).toBeChecked();
+  const totals = await quickTotals(page);
+
+  await page.goto('/simulador/tst', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByLabel('Ano da folha')).toHaveValue('2026');
+  await irPara(page, 'Dados básicos');
+  await page.getByLabel('Cargo', { exact: true }).selectOption('analista');
+  await page.getByLabel('Classe/Padrão').selectOption('C13');
+  await irPara(page, 'Gratificações e licenças específicas');
+  await page.locator('#gratificacao-especifica').getByRole('radio', { name: /Gratificação de Atividade Externa/ }).check();
+  await irPara(page, 'Resultado');
+  for (const [index, label] of fullTotals.entries()) await expect(fullTotal(page, label)).toHaveText(totals[index]);
+});
+
+test('a GAS segue o padrão de previdência do TST e preserva a escolha ao adicionar mais itens', async ({ page }) => {
+  await openQuick(page, 'tst');
+  await chooseQuickCareer(page, 'tecnico', 'A1');
+  await activityField(page).selectOption('gas');
+  await expect(activityLine(page, 'Gratificação de Atividade de Segurança (GAS)')).toBeVisible();
+  await expect(activityPss(page)).toBeChecked();
+  const withPss = await quickTotals(page);
+
+  await activityPss(page).uncheck();
+  const withoutPss = await quickTotals(page);
+  expect(withoutPss[0]).toBe(withPss[0]);
+  expect(withoutPss[1]).not.toBe(withPss[1]);
+  expect(withoutPss[2]).not.toBe(withPss[2]);
+
+  await addItems(page).click();
+  await expect(page).toHaveURL(/\/simulador\/tst$/);
+  await expect(page.getByLabel('Ano da folha')).toHaveValue('2026');
+  await irPara(page, 'Gratificações e licenças específicas');
+  await expect(page.locator('#gratificacao-especifica').getByRole('radio', { name: /Gratificação de Atividade de Segurança/ })).toBeChecked();
+  await irPara(page, 'Resultado');
+  for (const [index, label] of fullTotals.entries()) await expect(fullTotal(page, label)).toHaveText(withoutPss[index]);
+});
+
+test('o MPU oferece GAS e aplica seu padrão de previdência na transferência', async ({ page }) => {
+  await openQuick(page, 'mpu');
+  await chooseQuickCareer(page, 'tecnico', 'A1');
+  await expect(activityField(page).locator('option[value="gae"]')).toHaveCount(0);
+  await expect(activityField(page).locator('option[value="projeto"], option[value="pericia"]')).toHaveCount(0);
+  await activityField(page).selectOption('gas');
+  await expect(activityPss(page)).not.toBeChecked();
+  await expect(activityLine(page, 'Gratificação de Atividade de Segurança (GAS)')).toBeVisible();
+  const totals = await quickTotals(page);
+  await addItems(page).click();
+  await expect(page).toHaveURL(/\/simulador\/mpu$/);
+  await expect(page.getByLabel('Ano da folha')).toHaveValue('2026');
+  await irPara(page, 'Resultado');
+  for (const [index, label] of fullTotals.entries()) await expect(fullTotal(page, label)).toHaveText(totals[index]);
+});
+
 test('uma competência sem tabela retira os valores e a transferência', async ({ page }) => {
   await openQuick(page, 'tst');
   await chooseQuickCareer(page, 'tecnico', 'A1');
@@ -243,6 +311,7 @@ for (const viewport of widths) {
         - combobox "Cargo"
         - combobox "Classe e padrão"
         - combobox "Função ou cargo em comissão"
+        - combobox "Gratificação de atividade"
         - group "Adicional de qualificação":
           - combobox "Por título"
           - combobox "Por treinamento"
@@ -256,7 +325,7 @@ for (const viewport of widths) {
     `);
     const keyboardOrder = [
       'Órgão', 'Mês da folha', 'Ano da folha', 'Cargo', 'Classe e padrão',
-      'Função ou cargo em comissão', 'Por título', 'Por treinamento', 'Dependentes para o Imposto de Renda',
+      'Função ou cargo em comissão', 'Gratificação de atividade', 'Por título', 'Por treinamento', 'Dependentes para o Imposto de Renda',
     ];
     await orgField(page).focus();
     for (const [index, label] of keyboardOrder.entries()) {

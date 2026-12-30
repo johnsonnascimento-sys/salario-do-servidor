@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 29/12/2026 23:42
+Atualizado em: 30/12/2026 00:39
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -113,6 +113,7 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 1. `/simulacao-rapida` atende servidores efetivos de órgãos ativos ou em beta do PJU e do MPU, conforme o catálogo. As opções e o cálculo usam os serviços compartilhados com o comparador e a competência escolhida.
 2. Sem tabela aplicável à competência ou com o cálculo pendente, a tela exibe um aviso e omite valores. A barra de líquido tem espaço próprio no celular, abaixo da área rolável.
 3. “Adicionar mais itens” transfere as entradas e a resposta sobre previdência para a calculadora por estado de navegação. A medição de acesso usa apenas o caminho da página.
+4. GAE e GAS entram por escolha explícita, conforme as opções do órgão e os padrões previdenciários do simulador completo. A tela permite ajustar a contribuição sobre a gratificação e transfere essa escolha ao abrir a calculadora. [Regras de GAE/GAS](src/docs/regras/GAE_GAS.md).
 
 ### 4.2 Descontos e entradas
 

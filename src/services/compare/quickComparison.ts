@@ -1,6 +1,10 @@
 import type { CalculatorState, CourtConfig } from '../../types';
+import { INITIAL_STATE } from '../../types/initialState';
 import type { AbateTetoMemory } from '../../types/constitutionalCeiling';
 import { buildCalculatorResultRows } from '../../utils/calculatorResultRows';
+import {
+  getGratificationSelectionPatch, getSpecificGratificationOptionLabel, isGratificationOutsideBases,
+} from '../../utils/gratificationSelection';
 import { mapCalculationResult } from '../../utils/mapCalculationResult';
 import { getPayrollPresentation } from '../../utils/payrollPresentation';
 import { parseReferencePointFromKey, pickBestMenuOptionByReference, pickPeriodFromScheduleByReference } from '../../utils/referenceDateUtils';
@@ -11,6 +15,7 @@ import { mapEffectiveConfigToCourtConfig } from '../config/mapEffectiveConfig';
 import { hasConfirmedMonthlyIncomeTaxTable } from '../config/monthlyIncomeTaxTable';
 import { resolveMonth, validCompetence } from '../config/monthlyRule';
 import { listRawPublicOrgCatalog } from '../config/orgCatalogService';
+import { isSpecificGratificationAllowedForCareer, resolveOrgCapabilities } from '../config/orgCapabilities';
 import { getPowerHubByBranch } from '../config/catalogCalculatorGroups';
 import { buildComparisonState, resolveFederalComparisonSelection, type ComparisonPremises, type ComparisonSelection } from './careerComparison';
 
@@ -69,17 +74,51 @@ export function resolveQuickMonth(config: CourtConfig, competence: string) {
 }
 
 type QuickMonth = Extract<ReturnType<typeof resolveQuickMonth>, { date: string }>;
-export type QuickSelection = Pick<ComparisonSelection, 'cargo' | 'padrao' | 'funcao' | 'aqTitle' | 'aqTraining'>;
+export const QUICK_ACTIVITY_GRATIFICATIONS = ['gae', 'gas', 'gas_pesquisa'] as const;
+type QuickActivityGratification = typeof QUICK_ACTIVITY_GRATIFICATIONS[number];
+
+export type QuickSelection = Pick<ComparisonSelection, 'cargo' | 'padrao' | 'funcao' | 'aqTitle' | 'aqTraining'> & {
+  gratEspecificaTipo: '0' | QuickActivityGratification;
+  incidirPSSGrat: boolean;
+};
 
 export function resolveQuickSimulationSelection(config: CourtConfig, wanted: Partial<QuickSelection>, month: QuickMonth) {
-  return resolveFederalComparisonSelection(config, wanted, month.period);
+  const { options, selection } = resolveFederalComparisonSelection(config, wanted, month.period);
+  const { specificGratification: capabilities } = resolveOrgCapabilities(config);
+  const allowed = QUICK_ACTIVITY_GRATIFICATIONS.filter(type =>
+    capabilities.options.includes(type) && isSpecificGratificationAllowedForCareer(capabilities.normativeProfile, selection.cargo, type)
+  );
+  const gratEspecificaTipo = allowed.find(type => type === wanted.gratEspecificaTipo) ?? '0';
+  const pssDefault = getGratificationSelectionPatch(gratEspecificaTipo, config).incidirPSSGrat;
+  const pssAvailable = gratEspecificaTipo !== '0' && !isGratificationOutsideBases(gratEspecificaTipo, config);
+  const incidirPSSGrat = gratEspecificaTipo === '0'
+    ? INITIAL_STATE.incidirPSSGrat
+    : pssAvailable && (wanted.incidirPSSGrat ?? pssDefault ?? INITIAL_STATE.incidirPSSGrat);
+  return {
+    options,
+    selection: {
+      ...selection,
+      gratEspecificaTipo,
+      incidirPSSGrat,
+    },
+    activityGratification: {
+      options: allowed.map(type => ({ value: type, label: getSpecificGratificationOptionLabel(type) })),
+      isMpuNorm: capabilities.normativeProfile === 'mpu',
+      pssAvailable,
+      pssDefaultRegistered: typeof pssDefault === 'boolean',
+    },
+  };
 }
+
+export type QuickActivityGratificationOptions = ReturnType<typeof resolveQuickSimulationSelection>['activityGratification'];
 
 type QuickPremises = Omit<ComparisonPremises, 'vigencia'> & Pick<CalculatorState, 'regimePrevConfirmacao'>;
 
 export function buildQuickSimulationState(config: CourtConfig, selection: QuickSelection, premises: QuickPremises, month: QuickMonth) {
   return {
     ...buildComparisonState(config, selection, premises, month.date, month.period),
+    ...getGratificationSelectionPatch(selection.gratEspecificaTipo, config),
+    incidirPSSGrat: selection.incidirPSSGrat,
     tabelaPSS: month.tabelaPSS,
     tabelaIR: month.tabelaIR,
     regimePrevConfirmacao: premises.regimePrevConfirmacao,

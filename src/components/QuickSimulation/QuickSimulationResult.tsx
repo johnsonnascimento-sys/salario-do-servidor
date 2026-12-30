@@ -2,8 +2,9 @@ import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { CalculatorState } from '../../types';
 import { functionLabel } from '../../services/compare/comparisonLabels';
-import type { QuickSimulationResult as Result } from '../../services/compare/quickComparison';
+import { QUICK_ACTIVITY_GRATIFICATIONS, type QuickSimulationResult as Result } from '../../services/compare/quickComparison';
 import { formatCurrency } from '../../utils/calculations';
+import { getSpecificGratificationOptionLabel, getSpecificGratificationPayslipLabel } from '../../utils/gratificationSelection';
 import {
   describePensionRegime, pensionRegimeGroup, pensionRegimeShortText, type PensionRegimeSource,
 } from '../../utils/pensionRegimeStatus';
@@ -11,6 +12,9 @@ import { PayrollTablesCard } from '../Calculator/PayrollTablesCard';
 import { quickPanel } from './QuickSimulationFields';
 
 const LABELS: Record<string, string> = {
+  ...Object.fromEntries(QUICK_ACTIVITY_GRATIFICATIONS.map(type => [
+    getSpecificGratificationPayslipLabel(type), getSpecificGratificationOptionLabel(type),
+  ])),
   'CONTRIBUIÇÃO RPPS (PSS)': 'Contribuição para a previdência',
   'IMPOSTO DE RENDA-EC (EXERCÍCIO CORRENTE)': 'Imposto de Renda retido na fonte',
   'AQ TÍTULOS (LEI 15.292)': 'Adicional de qualificação por título',

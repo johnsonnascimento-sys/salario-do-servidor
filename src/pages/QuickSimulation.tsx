@@ -121,6 +121,7 @@ export default function QuickSimulation() {
           <QuickSimulationFields
             orgs={orgs ?? []} slug={slug} {...reference} dependents={dependents} dependentsInvalid={!validDependents}
             hasCareer={hasCareer} options={fields?.options} selection={fields?.selection} regime={regime}
+            activityGratification={fields?.activityGratification}
             onOrg={value => { setSlug(value); setWanted({}); }}
             onMonth={month => setReference(value => ({ ...value, month }))} onYear={year => setReference(value => ({ ...value, year }))}
             onSelection={patch => setWanted({ ...(fields?.selection ?? wanted), ...patch })}

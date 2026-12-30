@@ -206,6 +206,7 @@ Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem depend
 
 - [x] Criar a página `/simulacao-rapida` com uma única simulação.
 - [x] Pedir órgão, mês e ano, cargo, padrão, função, qualificação, regime e dependentes.
+- [x] Oferecer GAE e GAS quando disponíveis no órgão, com escolha sobre a contribuição previdenciária.
 - [x] Manter o líquido visível na barra do celular e ao lado do formulário no computador.
 - [x] Mostrar as parcelas calculadas, o que entrou automaticamente e o que fica fora.
 - [x] Oferecer "Adicionar mais itens", que abre a calculadora completa já preenchida.
@@ -214,9 +215,11 @@ Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem depend
 **Pronto quando:** as duas telas derem o mesmo líquido, bruto e descontos para os mesmos dados.
 
 - [ ] Johnson termina a simulação no celular, sem ajuda, em até 2 minutos. A confirmação cabe a Johnson.
+- **Medição em 30/12/2026:** Johnson informou 50 segundos no celular, na versão anterior à inclusão de GAE e GAS. A confirmação de que o preenchimento foi sem ajuda fica pendente.
 
 **Registro:** 29/12/2026, [PR 245](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/245).
 
+- **Gratificações:** a pedido de Johnson após o teste, a tela oferece GAE e GAS por escolha, com os padrões previdenciários da calculadora completa e opção de ajuste. A modalidade de pesquisa e análise aparece quando cadastrada.
 - **Paridade:** `tests/navegador/simulacaoRapida.spec.ts` compara os três totais com o simulador preenchido do zero em TST, JMU, CJF e MPU, de dezembro de 2025 a dezembro de 2026. Os casos incluem a troca anual de tabelas, o auxílio-alimentação proporcional de fevereiro e a troca salarial de julho.
 - **Outras verificações:** os oito líquidos de referência do TST, transferência das entradas e do regime, avisos ao faltar tabela ou ao ficar pendente o cálculo, controles por teclado e ausência de sobreposição e rolagem lateral em 320, 390, 768 e 1.280 pixels. A publicação estática é conferida em `test:content` e em `tests/navegador/seoBuild.spec.ts`.
 - **Comandos:** `typecheck`, `validate:calculator-modules`, `test:content`, `test:all`, `build` e `test:browser`. Os resultados ficam na descrição e nas checagens do PR.
