@@ -22,7 +22,7 @@ O envio é feito **sem seu nome e sem ligação com sua conta**. Mesmo assim, em
 
 **[Fato do projeto]**
 - O site é hospedado na **Vercel** (plano Hobby), com publicação apenas a partir da branch `main` e medição de acessos pelo **Vercel Web Analytics** (sem cookies, contando apenas caminhos de página, sem valores simulados).
-- O banco de dados e a autenticação ficam no **Supabase** (PostgreSQL, projeto `govzmfpwrbsmqgzjtfmt`), na região **São Paulo (`sa-east-1`), confirmada em 30/12/2026**.
+- O banco de dados e a autenticação ficam no **Supabase** (PostgreSQL, projeto `govzmfpwrbsmqgzjtfmt`), no **plano gratuito (Free)**, na região **São Paulo (`sa-east-1`)**, ambos confirmados em 30/12/2026.
 - O acesso administrativo usa `admin_allowlist` vinculada ao UUID do usuário e exige segundo fator validado (`aal2`) via `is_admin_user()` (conforme o [Plano de segurança](PLANO_SEGURANCA.md), item 04).
 - Hoje **não existem** Vercel Functions (`api/`) nem Supabase Edge Functions (`supabase/functions/`) no repositório.
 - A política de segurança de conteúdo (CSP) em `vercel.json` restringe scripts a `'self'` e conexões a `'self'`, `https://*.supabase.co` e `wss://*.supabase.co`.
@@ -65,7 +65,7 @@ O envio é feito **sem seu nome e sem ligação com sua conta**. Mesmo assim, em
 
 É permitido enviar tanto casos **com diferença** quanto casos **sem nenhuma diferença** (`itens_divergentes` vazio `[]`, desde que haja ao menos uma rubrica em `rubricas_conferidas`).
 
-> **Órgãos pequenos definidos pelo proprietário em 30/12/2026:** **`jmu`**, **`stf`**, **`stj`** e **`cnj`**. Neles aplicam-se regras extras de redução de risco (ver tabela abaixo e seção 4).
+> **Órgãos pequenos definidos pelo proprietário em 30/12/2026:** **`jmu`**, **`stf`**, **`stj`** e **`cnj`**. Neles — **e também sempre que `tribunal_regional` for informado em `tst` ou `tse`** — aplicam-se regras extras de redução de risco: apenas o código da rubrica e a diferença arredondada em reais inteiros, sem valores exatos, sem `padrao` e sem `nivel_funcao` (ver tabela abaixo e seção 4).
 
 ### 2.1 Campos enviados pelo navegador
 
@@ -82,12 +82,12 @@ O envio é feito **sem seu nome e sem ligação com sua conta**. Mesmo assim, em
 | `tem_funcao` | `true` ou `false` | Saber se o caso é com ou sem função (**sem o nível**), permitindo verificar a cobertura na seção 9 mesmo quando `nivel_funcao` não vai. | Sim |
 | `padrao` | `"C13"` | Conferir vencimento, GAJ/GAMPU e faixas progressivas. **Só vai** quando alguma rubrica divergente depender do padrão. **Nunca** vai em `jmu`, `stf`, `stj` e `cnj`. **Nunca** vai junto com `tribunal_regional`. | Condicional |
 | `nivel_funcao` | `"FC-3"` | Conferir base de IR, PSS ou substituição. **Só vai** se houver função e alguma divergência ligada a ela. **Nunca** vai em `jmu`, `stf`, `stj` e `cnj`. **Nunca** vai junto com `tribunal_regional`. | Condicional |
-| `tribunal_regional` | `"TRT2"` ou `"TRE-SP"` | Verificar cobertura em pelo menos 2 regionais distintos (seção 9). **Opcional e só permitido** na Justiça do Trabalho (`tst`) e na Justiça Eleitoral (`tse`). **Nunca** vai junto com `padrao` ou `nivel_funcao`. | Condicional (opcional) |
+| `tribunal_regional` | `"TRT2"` ou `"TRE-SP"` | Verificar cobertura em pelo menos 2 regionais distintos (seção 9). **Opcional e só permitido** na Justiça do Trabalho (`tst`) e na Justiça Eleitoral (`tse`). **Quando informado, valem as regras dos órgãos pequenos:** **nunca** vai junto com `padrao`, `nivel_funcao` ou valores exatos (em `itens_divergentes`, envia só o código da rubrica e a diferença arredondada em reais inteiros). | Condicional (opcional) |
 | `rubricas_conferidas` | `["vencimento_basico", "gampu", "auxilio_alimentacao"]` | Lista apenas dos **códigos** das rubricas conferidas que bateram, **sem valores**. Permite envio sem nenhuma diferença. | Condicional (obrigatório se `itens_divergentes` for vazio) |
-| `itens_divergentes` | **Regra geral:** `[{ "codigo": "pss_mensal", "simulado": 1842.30, "real": 1890.15, "diferenca": 47.85 }]` <br> **Órgãos pequenos (`jmu`, `stf`, `stj`, `cnj`):** `[{ "codigo": "pss_mensal", "diferenca_arredondada": 48 }]` | Apontar em qual rubrica padronizada do motor houve diferença. **Pode ficar vazio (`[]`)** quando todas as rubricas conferidas bateram. Em `jmu`, `stf`, `stj` e `cnj`, envia **só o código e a diferença arredondada em reais inteiros** (sem valores exatos nem centavos). | Condicional (obrigatório se `rubricas_conferidas` for vazio) |
+| `itens_divergentes` | **Regra geral (sem regional):** `[{ "codigo": "pss_mensal", "simulado": 1842.30, "real": 1890.15, "diferenca": 47.85 }]` <br> **Órgãos pequenos (`jmu`, `stf`, `stj`, `cnj`) ou quando `tribunal_regional` for informado:** `[{ "codigo": "pss_mensal", "diferenca_arredondada": 48 }]` | Apontar em qual rubrica padronizada do motor houve diferença. **Pode ficar vazio (`[]`)** quando todas as rubricas conferidas bateram. Em `jmu`, `stf`, `stj`, `cnj` **e quando `tribunal_regional` for informado**, envia **só o código e a diferença arredondada em reais inteiros** (sem valores exatos nem centavos). | Condicional (obrigatório se `rubricas_conferidas` for vazio) |
 | `causa_provavel` | `"base_calculo_diferente"` | Ajudar a triagem usando uma **lista fechada** de códigos (sem texto livre). Só se aplica quando há divergência. | Não |
 | `versao_app` | `"2026.12.30"` | Saber qual versão do motor gerou a simulação. | Sim (automático) |
-| `versao_termo_envio` | `"2026-12-30-v1"` | Identificar exatamente qual texto de autorização foi exibido e aceito pela pessoa. | Sim (automático) |
+| `versao_termo_envio` | `"2026-12-30-v1"` | Identificar exatamente qual texto de autorização foi exibido e aceito pela pessoa. **Enviada pelo navegador e conferida pelo servidor.** | Sim (automático) |
 
 ### 2.2 Campos gerados exclusivamente no servidor (nunca enviados pelo navegador)
 
@@ -99,7 +99,7 @@ O envio é feito **sem seu nome e sem ligação com sua conta**. Mesmo assim, em
 ### 2.3 Observações e limitações importantes
 
 - **[Proposta]** Transparência matemática (regra geral): `valor_simulado + diferenca = valor_real`. Mostrar os três números na pré-visualização facilita a leitura antes de confirmar.
-- **[Decisão do proprietário — 30/12/2026 (2A com ajuste)]** Em `jmu`, `stf`, `stj` e `cnj`, o servidor **só aceita** `codigo` e `diferenca_arredondada` (em reais inteiros) dentro de `itens_divergentes`, rejeitando `simulado`, `real` ou valores com centavos.
+- **[Decisão do proprietário — 30/12/2026 (2A com ajuste)]** Em `jmu`, `stf`, `stj` e `cnj` — **e sempre que `tribunal_regional` for informado em `tst` ou `tse`** —, o servidor **só aceita** `codigo` e `diferenca_arredondada` (em reais inteiros) dentro de `itens_divergentes`, rejeitando `simulado`, `real`, valores com centavos, `padrao` e `nivel_funcao`.
 - **[Proposta]** Rubricas manuais criadas pela pessoa e descontos estritamente pessoais (pensão alimentícia, consignado, sindicato, plano de saúde por faixa etária) **ficam fora** tanto de `itens_divergentes` quanto de `rubricas_conferidas`.
 - **[Proposta — limitação do Imposto de Renda]** Diferenças de **Imposto de Renda (IRRF)** podem depender da quantidade de **dependentes** e de **pensão alimentícia dedutível**. **Esses dois dados não são enviados** (e não serão coletados) para manter a coleta mínima e evitar novos quase-identificadores. A tela e a triagem devem lembrar essa limitação sempre que houver diferença no IRRF.
 
@@ -113,7 +113,7 @@ O envio é feito **sem seu nome e sem ligação com sua conta**. Mesmo assim, em
 - Quantidade de dependentes e valor/existência de pensão alimentícia.
 - Lotação, vara, procuradoria ou seção judiciária específica.
 - `tribunal_regional` fora da Justiça do Trabalho (`tst`) e da Justiça Eleitoral (`tse`), ou **combinado com `padrao` ou `nivel_funcao`**.
-- `padrao`, `nivel_funcao` e valores exatos (ou centavos) nos órgãos pequenos: **`jmu`, `stf`, `stj` e `cnj`**.
+- `padrao`, `nivel_funcao` e valores exatos (ou centavos) nos órgãos pequenos (**`jmu`, `stf`, `stj` e `cnj`**) **e sempre que `tribunal_regional` for informado** (`tst` ou `tse`).
 - Observações, notas, justificativas, fundamentos ou números de processo/documento (campos de `DRAFT_PRIVATE_FIELDS` em `src/utils/calculatorDraft.ts`).
 - Qualquer campo de **texto livre** (nem descrição aberta do problema, nem nomes de rubricas manuais digitadas pela pessoa).
 - Arquivo, PDF, Excel, foto ou captura de tela do contracheque.
@@ -140,7 +140,7 @@ Por esse motivo, este documento **não trata nem chama** o envio de "anônimo": 
 
 **[Decisões do proprietário — 30/12/2026 (2A e 3A com ajustes) + Proposta]** — camadas de proteção:
 1. **Regras extras para órgãos pequenos (`jmu`, `stf`, `stj` e `cnj`):** enviar **apenas** o código da rubrica e a diferença arredondada em reais inteiros (sem `simulado`, sem `real` e sem centavos), e **nunca** enviar `padrao` nem `nivel_funcao`.
-2. **Exclusão mútua no `tribunal_regional`:** na Justiça do Trabalho (`tst`) e na Justiça Eleitoral (`tse`), informar o regional é **opcional** e **nunca** pode ser combinado com `padrao` ou `nivel_funcao` no mesmo envio. Vara, procuradoria ou seção judiciária nunca são coletadas.
+2. **Mesma proteção ao informar `tribunal_regional`:** na Justiça do Trabalho (`tst`) e na Justiça Eleitoral (`tse`), informar o regional é **opcional**. Quando a pessoa escolhe informá-lo, valem **automaticamente as mesmas regras dos órgãos pequenos**: **sem `padrao`, sem `nivel_funcao` e sem valores exatos** — envia-se apenas o código da rubrica e a diferença arredondada em reais inteiros. Vara, procuradoria ou seção judiciária nunca são coletadas.
 3. **Só rubricas padronizadas:** não enviar o contracheque inteiro nem itens pessoais/variáveis (como pensão, consignado ou plano de saúde) que criem uma "impressão digital" do salário.
 4. **Condicionar `padrao` e `nivel_funcao` nos demais órgãos:** mesmo fora dos órgãos pequenos e sem `tribunal_regional`, omitir `padrao` e `nivel_funcao` sempre que a rubrica divergente não depender deles. Quando só for necessário saber se existe função, vai apenas `tem_funcao` (`true`/`false`), sem o nível.
 5. **Envios sem diferença sem valores:** quando tudo bater, enviar apenas os códigos em `rubricas_conferidas`, sem nenhum valor em reais.
@@ -156,11 +156,13 @@ Por esse motivo, este documento **não trata nem chama** o envio de "anônimo": 
 ### 4.4 Endereço IP e registros técnicos dos serviços usados
 
 **[Fato do projeto]**
-- O banco de produção (`govzmfpwrbsmqgzjtfmt`) está localizado em **São Paulo (`sa-east-1`), região confirmada em 30/12/2026**. Essa localização no Brasil **não elimina** a análise de transferência internacional (seção 8), por causa da Vercel (rede global), dos registros técnicos e do suporte dos provedores.
+- O banco de produção (`govzmfpwrbsmqgzjtfmt`) está localizado em **São Paulo (`sa-east-1`)** e opera no **plano gratuito (Free) do Supabase** — ambos confirmados em 30/12/2026. A localização no Brasil **não elimina** a análise de transferência internacional (seção 8), por causa da Vercel (rede global), dos registros técnicos e do suporte dos provedores.
 - A **Vercel** e o **Supabase** recebem automaticamente o endereço IP, horário, caminho da URL e cabeçalhos HTTP (como `User-Agent`) nos registros técnicos de rede/edge/gateway para operar o serviço, depurar falhas e mitigar abuso.
 - **Prazos de retenção documentados nas páginas oficiais (consultadas em 30/12/2026):**
-  - **Vercel** ([Runtime Logs — Vercel Docs](https://vercel.com/docs/observability/runtime-logs), consultado em 30/12/2026): retenção de runtime logs de **1 hora no plano Hobby** (plano atual do projeto); 1 dia no Pro; 3 dias no Enterprise; e até 14 dias consecutivos numa janela de 30 dias com o complemento Observability Plus.
-  - **Supabase** ([Logs — Supabase Docs](https://supabase.com/docs/guides/platform/logs), consultado em 30/12/2026): retenção de logs de API e banco de **1 dia (24 horas) no plano Free**, **7 dias no Pro**, **28 dias no Team** e **90 dias no Enterprise**.
+  - **Vercel (plano Hobby, atual do projeto):** há dois prazos documentados nas páginas oficiais — adotamos de forma conservadora o **prazo maior: até 12 horas**:
+    - [Runtime Logs — Vercel Docs](https://vercel.com/docs/observability/runtime-logs) (redireciona para `https://vercel.com/docs/logs/runtime`, consultado em 30/12/2026): informa **1 hora** de retenção para *Runtime logs* no plano Hobby (1 dia no Pro; 3 dias no Enterprise; 30 dias com Observability Plus).
+    - [Observability Limits and Pricing — Vercel Docs](https://vercel.com/docs/observability/limits-and-pricing) (redireciona para `https://vercel.com/docs/observability/observability-plus`, consultado em 30/12/2026): informa **1 hora** para *Runtime logs*, mas **12 horas** para *Data Retention* (Observability) e *Build Diagnostics* no plano Hobby (1 dia no Pro; 3 dias no Enterprise; 30 dias com Observability Plus).
+  - **Supabase (plano gratuito/Free, atual do projeto):** retenção de logs de API e banco de **1 dia (24 horas)**, conforme [Logs — Supabase Docs](https://supabase.com/docs/guides/platform/logs) (consultado em 30/12/2026). *(Nos planos pagos: 7 dias no Pro, 28 dias no Team e 90 dias no Enterprise.)*
 
 **[Proposta]**
 - **Nunca gravar** IP, `User-Agent`, cookies ou ID de sessão na tabela de envios.
@@ -169,8 +171,8 @@ Por esse motivo, este documento **não trata nem chama** o envio de "anônimo": 
 - Para o limite de frequência por IP no servidor, usar apenas um **hash temporário com sal rotativo** em memória ou tabela efêmera com expiração curta (minutos ou horas), **sem qualquer ligação** com o envio salvo.
 
 **[Dúvida / Confirmação técnica]**
-- Confirmar no painel do Supabase **qual plano está contratado hoje** no projeto `govzmfpwrbsmqgzjtfmt` (para saber se os logs ficam por 1 dia/Free ou 7 dias/Pro e qual é o ciclo exato de backups correspondente).
 - Confirmar nos termos/painéis de Vercel e Supabase se existem registros internos de segurança/rede mantidos fora da janela visível nos painéis de logs.
+- Em eventual mudança futura de plano no Supabase ou na Vercel, revisar os prazos de retenção de logs e backups antes de manter os textos da página de Privacidade.
 
 ---
 
@@ -206,7 +208,8 @@ Por esse motivo, este documento **não trata nem chama** o envio de "anônimo": 
 
 **[Proposta]**
 - **Exclusão definitiva (`DELETE` físico)** no PostgreSQL, sem lixeira lógica (*soft-delete*), executada por rotina automática periódica.
-- **[Fato do projeto / Transparência]** Cópias de segurança automáticas (*backups*) gerenciadas pelo Supabase não são editadas registro a registro e expiram conforme o ciclo de retenção do plano contratado (ver dúvida na seção 4.4).
+- **[Fato do projeto]** Conforme a documentação oficial de backups do Supabase ([Database Backups — Supabase Docs](https://supabase.com/docs/guides/platform/backups), consultada em 30/12/2026), o **plano gratuito (Free) não inclui backups diários automáticos** (disponíveis apenas nos planos pagos: Pro, Team e Enterprise). Assim, no plano atual, o `DELETE` físico remove o registro imediatamente do banco de produção, sem cópia em backup automático do provedor.
+- **[Transparência]** Caso o projeto migre para um plano pago com backups automáticos ou passe a fazer exportações manuais (`supabase db dump`), o prazo de expiração dessas cópias deverá ser avaliado e informado na página de Privacidade.
 
 ### 5.5 Como atender um pedido de exclusão sem nome e sem conta
 
@@ -243,15 +246,15 @@ Por esse motivo, este documento **não trata nem chama** o envio de "anônimo": 
 > - Padrão: `[ex.: C13 — ou "Não enviado" quando não depender dele, quando o regional for informado ou em JMU, STF, STJ e CNJ]`
 > - Nível da função: `[ex.: FC-3 — ou "Não enviado" quando não depender dele, quando o regional for informado ou em JMU, STF, STJ e CNJ]`
 > - Tribunal regional *(opcional, só na Justiça do Trabalho e na Eleitoral)*: `[ex.: TRT2 — ou "Não enviado"]`  
->   *(Se você escolher informar o regional, o padrão e o nível da função não serão enviados.)*
+>   *(Se você escolher informar o regional, o padrão, o nível da função e os valores exatos deixam de ser enviados — vai apenas a diferença arredondada em reais inteiros.)*
 > - Rubricas conferidas que bateram *(apenas códigos, sem valores)*: `[ex.: Vencimento básico, GAMPU, Auxílio-alimentação — ou "Nenhuma"]`
 > - Itens com diferença:
->   - *(Regra geral)* `[ex.: PSS mensal — Simulado: R$ 1.842,30 · Real: R$ 1.890,15 · Diferença: +R$ 47,85]`
->   - *(Em JMU, STF, STJ e CNJ)* `[ex.: PSS mensal — Diferença arredondada: +R$ 48]`
+>   - *(Regra geral, sem regional)* `[ex.: PSS mensal — Simulado: R$ 1.842,30 · Real: R$ 1.890,15 · Diferença: +R$ 47,85]`
+>   - *(Em JMU, STF, STJ e CNJ, ou quando o tribunal regional for informado)* `[ex.: PSS mensal — Diferença arredondada: +R$ 48]`
 >   - *(Quando tudo bater)* `Nenhuma diferença.`
 > - Causa provável *(opcional, só se houver diferença)*: `[ex.: Base de cálculo diferente — ou "Não informada"]`
 > - Versão do simulador: `[ex.: 2026.12.30]`
-> - Registro automático do aceite (gerado no servidor, sem identificar você): data/hora do envio e versão deste texto (`2026-12-30-v1`).
+> - Registro do aceite (sem identificar você): versão deste texto (`2026-12-30-v1`), enviada pelo navegador e conferida pelo servidor, e data/hora do envio, gerada no servidor.
 >
 > **O que NÃO será enviado:**
 > - Seu nome, CPF, matrícula, e-mail, telefone ou dados bancários.
@@ -260,7 +263,7 @@ Por esse motivo, este documento **não trata nem chama** o envio de "anônimo": 
 > - Observações, texto livre, rubricas manuais, arquivos ou fotos do contracheque.
 > - Seu usuário ou vínculo com sua conta da Minha Área, mesmo se você estiver logado.
 >
-> **Atenção sobre identificação indireta:** mesmo sem seu nome e sem ligação com sua conta, a combinação de órgão (ou regional), cargo, função, mês e valores pode ajudar a identificar alguém em alguns casos. Por isso, em JMU, STF, STJ e CNJ não enviamos padrão, nível da função nem valores exatos — apenas a diferença arredondada em reais inteiros. Os envios são guardados por **até 90 dias** (ou 30 dias após a conferência do órgão, o que vier primeiro) e só administradores autorizados com verificação em duas etapas têm acesso.
+> **Atenção sobre identificação indireta:** mesmo sem seu nome e sem ligação com sua conta, a combinação de órgão (ou regional), cargo, função, mês e valores pode ajudar a identificar alguém em alguns casos. Por isso, em JMU, STF, STJ e CNJ — e também quando você escolher informar o tribunal regional — não enviamos padrão, nível da função nem valores exatos, apenas a diferença arredondada em reais inteiros. Os envios são guardados por **até 90 dias** (ou 30 dias após a conferência do órgão, o que vier primeiro) e só administradores autorizados com verificação em duas etapas têm acesso.
 >
 > `[ ]` Li exatamente o que será enviado acima e **concordo com o envio voluntário** dessas informações para conferência das regras de cálculo do simulador.
 >
@@ -290,8 +293,9 @@ Por esse motivo, este documento **não trata nem chama** o envio de "anônimo": 
    - Limitar o tamanho do envio (ex.: até 4 KB).
    - Validar `org_slug` (somente órgãos ativos ou em beta do PJU/MPU), `competencia`, `tipo_folha` e faixas numéricas coerentes.
    - Exigir **ao menos um item** em `rubricas_conferidas` **ou** em `itens_divergentes` (permitindo `itens_divergentes: []` quando tudo bateu).
-   - Para **`jmu`, `stf`, `stj` e `cnj`**: rejeitar `padrao`, `nivel_funcao`, `simulado`, `real` e qualquer diferença com centavos — aceitar apenas `codigo` e `diferenca_arredondada` (inteiro).
-   - Para **`tribunal_regional`**: rejeitar fora de `tst`/`tse` e rejeitar se vier junto com `padrao` ou `nivel_funcao`.
+   - Para **`jmu`, `stf`, `stj` e `cnj`**, ou **sempre que `tribunal_regional` for informado**: rejeitar `padrao`, `nivel_funcao`, `simulado`, `real` e qualquer diferença com centavos — aceitar apenas `codigo` e `diferenca_arredondada` (inteiro).
+   - Para **`tribunal_regional`**: rejeitar fora de `tst`/`tse`.
+   - Conferir `versao_termo_envio` (enviada pelo navegador) contra a versão vigente do texto exibido.
    - Rejeitar `codigo_exclusao_hash` ou `consentimento_em` se enviados pelo navegador (ambos são gerados exclusivamente no servidor).
 2. **Limites de frequência e teto global:**
    - Limite por hash efêmero de IP (ex.: até **5 envios por hora** e **15 por dia**).
@@ -369,7 +373,7 @@ Referência oficial: [Lei nº 13.709/2018 (LGPD) — Planalto](https://www.plana
 2. Em **`#privacidade`**: incluir uma subseção ou cartão **"Comparar com o contracheque (opcional)"** explicando:
    - que a comparação funciona só no navegador, sem cadastro e sem envio;
    - que o envio é opcional, **sem seu nome e sem ligação com sua conta** (inclusive se estiver logado), e permite confirmar rubricas que bateram mesmo sem diferença;
-   - que em órgãos pequenos (`JMU`, `STF`, `STJ` e `CNJ`) vão apenas o código da rubrica e a diferença arredondada em reais inteiros, sem padrão e sem nível da função;
+   - que em órgãos pequenos (`JMU`, `STF`, `STJ` e `CNJ`) — e também quando a pessoa escolher informar o tribunal regional (`TRT`/`TRE`) — vão apenas o código da rubrica e a diferença arredondada em reais inteiros, sem valores exatos, sem padrão e sem nível da função;
    - o aviso de risco de identificação indireta e a limitação sobre dependentes/pensão no IRRF;
    - o registro mínimo do aceite (data/hora e versão do texto, sem identificar a pessoa), quem acessa (administradores autorizados com MFA), o prazo de guarda (90 dias ou 30 dias pós-conferência), a base legal (consentimento) e o código único gerado pelo servidor para exclusão.
 3. Em **`#armazenamento`**:
@@ -383,9 +387,9 @@ Referência oficial: [Lei nº 13.709/2018 (LGPD) — Planalto](https://www.plana
 
 | Categoria | Principais pontos |
 | --- | --- |
-| **[Fato do projeto]** | Vercel Hobby (runtime logs: **1 h** no Hobby; Analytics sem cookies, sem valores) · Supabase PostgreSQL em **São Paulo (`sa-east-1`)**, confirmada em 30/12/2026 (logs documentados: 1 dia Free / 7 dias Pro / 28 dias Team / 90 dias Enterprise) · Admin com UUID e `aal2` (2 contas) · Sem Edge/Vercel Functions hoje · CSP fechada em `vercel.json` · Rascunho só em `sessionStorage` sem `DRAFT_PRIVATE_FIELDS` · Aceite normativo via `/admin/normas` e `CHANGELOG.md`. |
-| **[Decisões — 30/12/2026] + [Proposta]** | Só na memória da tela (1A) · Envio opcional, sem nome e sem ligação com a conta (4A), aceitando envio sem diferença via `rubricas_conferidas` · Valores exatos na regra geral; em `jmu`, `stf`, `stj` e `cnj`, só código e diferença arredondada em reais inteiros (2A ajustada) · `padrao` e `nivel_funcao` só quando a rubrica depender deles, nunca em `jmu`/`stf`/`stj`/`cnj` e nunca junto com `tribunal_regional` (3A ajustada) · Campos `tem_funcao`, `tipo_folha` e `tribunal_regional` opcional em `tst`/`tse` · Dependentes e pensão nunca coletados (limitação de IRRF documentada) · `consentimento_em` e `versao_termo_envio` gerados no servidor (Art. 8º, § 2º) · Código único gerado pelo servidor, exibido 1x e guardado só em hash SHA-256 (6A) · Guarda de 90 dias ou 30 dias pós-conferência com `DELETE` físico (5A) · Validação estrita + hash efêmero de IP + honeypot + teto diário (7A) · 5 casos + 1 contracheque conferido diretamente pelo proprietário + norma oficial; envios sozinhos nunca tiram órgão do beta (8A ajustada). |
-| **[Dúvida / Confirmação jurídica]** | Plano atual do Supabase (`govzmfpwrbsmqgzjtfmt`) e ciclo exato de backups · Eventuais logs internos fora do painel em Vercel/Supabase · Escolha entre Supabase Edge Function e Vercel Function · Exceção do Art. 4º, I da LGPD · Enquadramento como dado pessoal indireto vs. anonimizado · Suficiência da comprovação mínima do consentimento (Art. 8º, § 2º) e exclusão por código (Art. 18) · Transferência internacional (Art. 33 e **Resolução CD/ANPD nº 19/2024**) · Dispensa de Encarregado/DPO (Res. CD/ANPD nº 2/2022). |
+| **[Fato do projeto]** | Vercel Hobby (logs: **1 h** em Runtime Logs e **12 h** em Data Retention/Build Diagnostics — adotamos o prazo maior, **até 12 h**; Analytics sem cookies, sem valores) · Supabase **plano gratuito (Free)** em **São Paulo (`sa-east-1`)**, confirmados em 30/12/2026 (logs de **1 dia / 24 h**; **sem backup diário automático**) · Admin com UUID e `aal2` (2 contas) · Sem Edge/Vercel Functions hoje · CSP fechada em `vercel.json` · Rascunho só em `sessionStorage` sem `DRAFT_PRIVATE_FIELDS` · Aceite normativo via `/admin/normas` e `CHANGELOG.md`. |
+| **[Decisões — 30/12/2026] + [Proposta]** | Só na memória da tela (1A) · Envio opcional, sem nome e sem ligação com a conta (4A), aceitando envio sem diferença via `rubricas_conferidas` · Valores exatos na regra geral; em `jmu`, `stf`, `stj`, `cnj` **e quando `tribunal_regional` for informado**, só código e diferença arredondada em reais inteiros, sem valores exatos (2A ajustada) · `padrao` e `nivel_funcao` só quando a rubrica depender deles, e nunca em `jmu`/`stf`/`stj`/`cnj` nem quando `tribunal_regional` for informado (3A ajustada) · Campos `tem_funcao`, `tipo_folha` e `tribunal_regional` opcional em `tst`/`tse` · Dependentes e pensão nunca coletados (limitação de IRRF documentada) · `versao_termo_envio` enviada pelo navegador e conferida pelo servidor; **apenas `consentimento_em` e `codigo_exclusao_hash` são gerados no servidor** (Art. 8º, § 2º) · Código único gerado pelo servidor, exibido 1x e guardado só em hash SHA-256 (6A) · Guarda de 90 dias ou 30 dias pós-conferência com `DELETE` físico (5A) · Validação estrita + hash efêmero de IP + honeypot + teto diário (7A) · 5 casos + 1 contracheque conferido diretamente pelo proprietário + norma oficial; envios sozinhos nunca tiram órgão do beta (8A ajustada). |
+| **[Dúvida / Confirmação jurídica]** | Eventuais logs internos fora do painel em Vercel/Supabase · Escolha entre Supabase Edge Function e Vercel Function · Exceção do Art. 4º, I da LGPD · Enquadramento como dado pessoal indireto vs. anonimizado · Suficiência da comprovação mínima do consentimento (Art. 8º, § 2º) e exclusão por código (Art. 18) · Transferência internacional (Art. 33 e **Resolução CD/ANPD nº 19/2024**) · Dispensa de Encarregado/DPO (Res. CD/ANPD nº 2/2022). |
 
 ---
 
@@ -402,13 +406,13 @@ Todas as 8 decisões abaixo foram respondidas pelo proprietário em **30/12/2026
    - **A)** `codigo`, `valor_simulado`, `valor_real` e `diferenca` apenas das rubricas padronizadas que divergem (fora itens pessoais e manuais). *(Recomendada inicialmente)*
    - **B)** Apenas `codigo` e a diferença arredondada em reais inteiros.
    - **C)** Deixar a pessoa escolher na tela entre enviar valores exatos ou diferença arredondada.
-   - **Decisão (30/12/2026):** **2A com ajuste** — valores exatos na regra geral; em órgãos pequenos (**JMU, STF, STJ e CNJ**), **apenas o código da rubrica e a diferença arredondada em reais inteiros** (sem valores exatos nem centavos).
+   - **Decisão (30/12/2026):** **2A com ajuste** — valores exatos na regra geral; em órgãos pequenos (**JMU, STF, STJ e CNJ**) **e sempre que `tribunal_regional` for informado** (`tst` ou `tse`), **apenas o código da rubrica e a diferença arredondada em reais inteiros** (sem valores exatos nem centavos).
 
 3. **Como tratar `padrao` salarial e `nivel_funcao` (FC/CJ), sobretudo em órgãos pequenos?**
    - **A)** Enviar apenas quando alguma rubrica divergente depender deles. *(Recomendada inicialmente)*
    - **B)** Sempre enviar.
    - **C)** Nunca enviar.
-   - **Decisão (30/12/2026):** **3A com ajuste** — `padrao` e `nivel_funcao` somente quando a rubrica divergente depender deles, e **nunca** em órgãos pequenos (**JMU, STF, STJ e CNJ**). *(Também nunca combinados com `tribunal_regional` em `tst`/`tse`.)*
+   - **Decisão (30/12/2026):** **3A com ajuste** — `padrao` e `nivel_funcao` somente quando a rubrica divergente depender deles, e **nunca** em órgãos pequenos (**JMU, STF, STJ e CNJ**) **nem quando `tribunal_regional` for informado** (`tst` ou `tse`).
 
 4. **Quem pode enviar diferenças e como tratar quem está logado na Minha Área?**
    - **A)** Qualquer pessoa, sempre sem nome e sem ligação com a conta mesmo se estiver logada. *(Recomendada)*
