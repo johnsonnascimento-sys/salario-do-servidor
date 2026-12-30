@@ -220,6 +220,22 @@ export const ContentBlockRenderer: React.FC<ContentBlockRendererProps> = ({
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
                 </div>
+                {block.shortcuts && block.shortcuts.length > 0 && (
+                  <div className="mt-5 border-t border-white/15 pt-4">
+                    <p className="text-caption font-semibold text-neutral-300">{block.shortcutsLabel ?? 'Ir direto ao campo:'}</p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {block.shortcuts.map((shortcut) => (
+                        <Link
+                          key={shortcut.to}
+                          to={shortcut.to}
+                          className="inline-flex min-h-9 items-center rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-caption font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-300"
+                        >
+                          {shortcut.label}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </section>
             );
           }

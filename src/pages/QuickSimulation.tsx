@@ -156,7 +156,7 @@ export default function QuickSimulation() {
             onSelection={patch => session.handleSelection({ ...(fields?.selection ?? wanted), ...patch })}
             onDependents={session.handleDependents} onRegime={session.handleRegime}
           />
-          <QuickSimulationResult {...net} competence={competence} advancedTo={advancedTo} advancedState={advanceState}
+          <QuickSimulationResult {...net} config={config} competence={competence} advancedTo={advancedTo} advancedState={advanceState}
             onOpenAdvanced={session.handleOpenAdvanced} />
         </div>
       </section>

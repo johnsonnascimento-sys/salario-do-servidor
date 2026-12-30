@@ -5,7 +5,7 @@ import type { CalculatorNavigationState } from '../../../types/calculatorRestore
 import { applyCalculatorFormPatch } from '../../../utils/calculatorFormPatch';
 import { hydrateCalculatorState } from '../../../utils/calculatorState';
 import { buildDraftState, isDraftFrom, readCalculatorDraft, saveCalculatorDraft, type CalculatorDraft } from '../../../utils/calculatorDraft';
-import { clearCalculatorDraft, clearQuickSimulationDraft } from '../../../utils/privateSessionStorage';
+import { clearCalculatorDraft, clearCalculatorShortcutHandled, clearQuickSimulationDraft } from '../../../utils/privateSessionStorage';
 
 export type DraftToRestore =
     /** Há rascunho, mas ainda não se sabe de quem é a sessão. */
@@ -24,6 +24,8 @@ interface DraftToRestoreArgs {
     hasSnapshot: boolean;
     resumeAdvanced?: CalculatorNavigationState['resumeAdvanced'];
     hasInMemoryResumed?: boolean;
+    /** Preserva o rascunho ao abrir a calculadora por link direto de atalho (ex.: `#horas-extras`). */
+    preserveDraftOnLink?: boolean;
 }
 
 /**
@@ -31,7 +33,7 @@ interface DraftToRestoreArgs {
  * o "voltar" do navegador, ao retornar do login e ao voltar da simulação rápida após recarregar.
  */
 export function useDraftToRestore({
-    slug, account, accountKnown, locationKey, savedPayslip, startBlank, hasSnapshot, resumeAdvanced, hasInMemoryResumed,
+    slug, account, accountKnown, locationKey, savedPayslip, startBlank, hasSnapshot, resumeAdvanced, hasInMemoryResumed, preserveDraftOnLink,
 }: DraftToRestoreArgs): DraftToRestore {
     const openedByLink = useNavigationType() === 'PUSH';
     const [stored] = useState<CalculatorDraft | null>(() => {
@@ -45,6 +47,7 @@ export function useDraftToRestore({
     const [startsNew] = useState(() => {
         if (startBlank) return true;
         if (resumingFromDraft) return false;
+        if (preserveDraftOnLink && !savedPayslip && !hasSnapshot && !resumeAdvanced) return false;
         if (openedByLink) return true;
         return hasSnapshot && stored?.entryKey !== locationKey;
     });
@@ -141,6 +144,7 @@ export function useCalculatorDraftAutosave({
         autoPersistedEntry.current = entryKey;
         clearCalculatorDraft();
         clearQuickSimulationDraft();
+        clearCalculatorShortcutHandled();
     }, [entryKey]);
 
     return {

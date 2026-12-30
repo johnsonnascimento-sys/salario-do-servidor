@@ -26,6 +26,7 @@ import { buildCalculatorSnapshot, hydrateCalculatorState, PERSISTED_CALCULATED_I
 import { isSavedStatePayrollActive, recalculatedNotice, savedStateCivilNotice, type SavedPayslipNotice, type SavedStatePayrollView } from '../utils/stateCivilSnapshot';
 import { clearLegacyCalculatorStorage, draftAccountMark } from '../utils/privateSessionStorage';
 import { useDraftToRestore } from '../components/Calculator/hooks/useCalculatorDraft';
+import { isCalculatorShortcutHash } from '../components/Calculator/calculatorSearchIndex';
 
 export const useCalculator = (options?: { hasInMemoryResumed?: boolean }) => {
     const { slug } = useParams<{ slug: string }>();
@@ -47,6 +48,7 @@ export const useCalculator = (options?: { hasInMemoryResumed?: boolean }) => {
         hasSnapshot: Boolean(navigationState?.restoreSnapshot?.calculatorState),
         resumeAdvanced: navigationState?.resumeAdvanced,
         hasInMemoryResumed: Boolean(options?.hasInMemoryResumed),
+        preserveDraftOnLink: isCalculatorShortcutHash(location.hash),
     });
     const prevAuthSessionRef = useRef<{ userId: string | null; epoch: number } | null>(
         accountKnown ? { userId: user?.id ?? null, epoch: sessionEpoch } : null,

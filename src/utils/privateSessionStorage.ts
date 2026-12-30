@@ -1,5 +1,6 @@
 import {
   CALCULATOR_DRAFT_STORAGE_KEY,
+  CALCULATOR_SHORTCUT_HANDLED_STORAGE_KEY,
   CALCULATOR_TAB_DRAFT_STORAGE_KEY,
   QUICK_SIMULATION_TAB_DRAFT_STORAGE_KEY,
   USER_AREA_LAST_CALCULATOR_STATE_KEY,
@@ -51,6 +52,15 @@ export function clearQuickSimulationDraft(): void {
   }
 }
 
+/** Apaga a marca técnica de atalhos por `#` já tratados nesta aba. */
+export function clearCalculatorShortcutHandled(): void {
+  try {
+    window.sessionStorage.removeItem(CALCULATOR_SHORTCUT_HANDLED_STORAGE_KEY);
+  } catch {
+    // Sem acesso ao armazenamento, não há marca para apagar.
+  }
+}
+
 /** Próximo número de sequência entre os rascunhos da aba, sem depender do relógio. */
 export function nextTabDraftSeq(): number {
   let maxSeq = 0;
@@ -89,10 +99,12 @@ export function clearCalculatorDraftFromOtherAccount(userId: string | null): voi
       const account = (JSON.parse(stored) as { account?: string | null } | null)?.account ?? null;
       if (account !== null && account !== expected) {
         window.sessionStorage.removeItem(key);
+        clearCalculatorShortcutHandled();
       }
     } catch {
       try {
         window.sessionStorage.removeItem(key);
+        clearCalculatorShortcutHandled();
       } catch {
         // Ignora falha ao limpar chave inacessível.
       }
@@ -105,6 +117,7 @@ export function clearPrivateCalculatorData(): void {
   clearLegacyCalculatorStorage();
   clearCalculatorDraft();
   clearQuickSimulationDraft();
+  clearCalculatorShortcutHandled();
 }
 
 export function broadcastAuthSessionReset(reason: SessionResetReason): void {

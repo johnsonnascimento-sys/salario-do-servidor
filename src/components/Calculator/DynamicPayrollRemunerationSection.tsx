@@ -195,7 +195,7 @@ export const DynamicPayrollRemunerationSection: React.FC<DynamicPayrollRemunerat
             </div>
 
             <div hidden={step !== CALCULATOR_STEP.qualification} className="space-y-5">
-                {state.commissionProfile ? <p className={`${styles.formSection} text-body-sm text-neutral-600 dark:text-neutral-300`}>O adicional de qualificação da carreira não se aplica ao vínculo selecionado.</p> : (
+                {state.commissionProfile ? <p id="adicional-qualificacao" tabIndex={-1} className={`${styles.formSection} ${calculatorTargetClass} text-body-sm text-neutral-600 dark:text-neutral-300`}>O adicional de qualificação da carreira não se aplica ao vínculo selecionado.</p> : (
                     <DynamicPayrollAQSection styles={styles} courtConfig={courtConfig} renderPreset={renderPreset} getPresetGrossLines={getPresetGrossLines} />
                 )}
             </div>

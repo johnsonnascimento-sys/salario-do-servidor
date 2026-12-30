@@ -20,7 +20,7 @@ export const useCalculatorTargetFocus = () => {
         clearHighlight();
         target.setAttribute('data-rubric-highlight', '');
         highlighted.current = target;
-        const focus = target.querySelector<HTMLElement>('[data-rubric-edit]') ?? target;
+        const focus = target.querySelector<HTMLElement>('[data-rubric-edit]:not(:disabled)') ?? target;
         focus.focus({ preventScroll: true });
         if (scroll) target.scrollIntoView({
             block: 'start',

@@ -40,10 +40,10 @@ export const SimplePresetFields: React.FC<SimplePresetFieldsProps> = ({
         ];
         return (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {groups.map(group => (
+                {groups.map((group, index) => (
                     <div key={group.field}>
                         <label htmlFor={`${fieldId}-${group.field}`} className={styles.label}>{group.label}</label>
-                        <select id={`${fieldId}-${group.field}`} className={styles.input} value={group.field === 'aqTituloPerc' && !allowedTitle(state.aqTituloPerc) ? 0 : state[group.field]} onChange={e => update(group.field, Number(e.target.value))}>
+                        <select id={`${fieldId}-${group.field}`} data-rubric-edit={index === 0 ? '' : undefined} className={styles.input} value={group.field === 'aqTituloPerc' && !allowedTitle(state.aqTituloPerc) ? 0 : state[group.field]} onChange={e => update(group.field, Number(e.target.value))}>
                             {group.options.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                         </select>
                     </div>

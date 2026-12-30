@@ -5,6 +5,7 @@ import { CalculatorCardHeading } from './CalculatorCardHeading';
 import { HelpContentLinks } from './HelpContentLinks';
 import { PresetGrossSummary } from './PresetGrossSummary';
 import { PresetGrossLine, PresetInstance } from './dynamicPayrollForm.helpers';
+import { calculatorTargetClass } from './hooks/useCalculatorTargetFocus';
 
 interface DynamicPayrollAQSectionProps {
     styles: Record<string, string>;
@@ -25,7 +26,7 @@ export const DynamicPayrollAQSection: React.FC<DynamicPayrollAQSectionProps> = (
     const isMpu = aqCap.normativeProfile === 'mpu';
 
     return (
-        <div className={`${styles.formSection} space-y-3`}>
+        <div id="adicional-qualificacao" tabIndex={-1} className={`${styles.formSection} ${calculatorTargetClass} space-y-3`}>
             <CalculatorCardHeading help={{
                 label: 'Sobre o Adicional de Qualificação',
                 content: <>

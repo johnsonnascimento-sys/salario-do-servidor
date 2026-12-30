@@ -224,7 +224,15 @@
       "title": "Monte a sua própria folha do MPU",
       "description": "Selecione seu cargo, padrão, AQ, função ou cargo em comissão, benefícios e descontos no simulador completo.",
       "orgSlug": "mpu",
-      "buttonLabel": "Simular salário no MPU"
+      "buttonLabel": "Simular salário no MPU",
+      "shortcuts": [
+        { "label": "Função", "to": "/simulador/mpu#funcao" },
+        { "label": "Qualificação", "to": "/simulador/mpu#qualificacao" },
+        { "label": "Horas extras", "to": "/simulador/mpu#horas-extras" },
+        { "label": "Substituição", "to": "/simulador/mpu#substituicao" },
+        { "label": "Diárias", "to": "/simulador/mpu#diarias" },
+        { "label": "Funpresp", "to": "/simulador/mpu#funpresp" }
+      ]
     }
   ]
 }

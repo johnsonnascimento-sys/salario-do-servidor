@@ -112,8 +112,19 @@ export default function Calculator() {
     const [loginTarget, setLoginTarget] = useState<{ path: string; draftKept: boolean } | null>(null);
     const [barHeight, setBarHeight] = useState(120);
     const mobileSteps = useMobileSteps();
-    const { changeStep, selectSearchResult, stepHeadingRef, searchDestination, focusSearchFallback } =
-        useCalculatorPageNavigation({ step, setStep, hash: location.hash, ready: !loadingConfig && !loadingAgency && restoreReady });
+    const {
+        changeStep, selectSearchResult, stepHeadingRef, searchDestination, focusSearchFallback,
+        shortcutNotice, dismissShortcutNotice,
+    } = useCalculatorPageNavigation({
+        step,
+        setStep,
+        hash: location.hash,
+        pathname: location.pathname,
+        locationKey: location.key,
+        courtConfig,
+        ready: !loadingConfig && !loadingAgency && restoreReady,
+        targetReady: !loadingConfig && !loadingAgency && restoreReady && calculationStatus !== 'idle' && calculationStatus !== 'calculating',
+    });
 
     useEffect(() => {
         suppressMemorySyncRef.current = false;
@@ -285,8 +296,8 @@ export default function Calculator() {
         <>
             <DraftNotice restored={restoredDraft?.session === draft.session} blocked={draft.blocked} onDiscard={discardDraft} />
             <CalculatorFeedback
-                failedExport={failedExport} onRetryExport={canSaveOrExport ? (failedExport === 'pdf' ? onExportPDF : onExportExcel) : undefined} saveFeedback={saveFeedback} switchFeedback={switchFeedback ?? savedNotice}
-                onDismiss={() => { setSaveFeedback(''); dismissSwitchFeedback(); dismissSavedNotice(); }}
+                failedExport={failedExport} onRetryExport={canSaveOrExport ? (failedExport === 'pdf' ? onExportPDF : onExportExcel) : undefined} saveFeedback={saveFeedback || shortcutNotice} switchFeedback={switchFeedback ?? savedNotice}
+                onDismiss={() => { setSaveFeedback(''); dismissShortcutNotice(); dismissSwitchFeedback(); dismissSavedNotice(); }}
             />
         </>
     );

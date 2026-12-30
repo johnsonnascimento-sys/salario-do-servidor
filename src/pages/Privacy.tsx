@@ -268,9 +268,10 @@ export default function Privacy() {
               <ul className="list-disc space-y-2 pl-5">
                 <li><strong>Guarda na simulação avançada:</strong> órgão, etapa, valores e opções preenchidos, inclusive o nome das rubricas que você cria.</li>
                 <li><strong>Guarda na simulação rápida:</strong> órgão, mês e ano, cargo, padrão, função, gratificação de atividade e a escolha de previdência sobre ela, qualificação, dependentes, regime previdenciário e confirmação, além do vínculo com o rascunho da simulação avançada do mesmo órgão (sem duplicar os lançamentos exclusivos do avançado).</li>
+                <li><strong>Atalhos diretos abertos nesta aba:</strong> guarda também uma marca técnica (<code>sds_calculator_shortcut_handled_v1</code>) dizendo apenas quais atalhos por <code>#</code> já foram abertos, para não repetir a abertura do catálogo ao recarregar ou voltar. Não contém valores nem dados pessoais.</li>
                 <li><strong>Com a conta aberta:</strong> guarda também um código curto, que só diz se o rascunho é da mesma conta.</li>
                 <li><strong>Não guarda:</strong> nome, observações, dados bancários, justificativas, números de processo ou documento e resultados do cálculo.</li>
-                <li><strong>É apagado:</strong> ao fechar a aba, ao usar “Apagar rascunho” ou “Limpar”, ao sair da conta, quando a sessão expira e quando a conta muda. Na simulação rápida, abrir a página por um link do site fora da troca de modo também limpa o rascunho anterior dela. Se o navegador reabrir uma aba fechada, o rascunho pode voltar com ela.</li>
+                <li><strong>É apagado:</strong> ao fechar a aba, ao usar “Apagar rascunho” ou “Limpar”, ao sair da conta, quando a sessão expira e quando a conta muda (inclusive a marca técnica dos atalhos, sem reabrir o catálogo sozinho). Na simulação rápida, abrir a página por um link do site fora da troca de modo também limpa o rascunho anterior dela. Se o navegador reabrir uma aba fechada, o rascunho pode voltar com ela.</li>
               </ul>
             </div>
           </div>

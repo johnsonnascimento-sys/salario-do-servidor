@@ -155,6 +155,17 @@ export const CALCULATOR_SECTIONS: CalculatorSection[] = [
     },
 ];
 
+export const CALCULATOR_SHORTCUT_HASHES = {
+    overtime: '#horas-extras',
+    vacation: '#ferias',
+    thirteenth: '#decimo-terceiro',
+    commissionFunction: '#funcao',
+    qualification: '#qualificacao',
+    substitution: '#substituicao',
+    dailies: '#diarias',
+    funpresp: '#funpresp',
+} as const;
+
 export const CALCULATOR_HASH_STEP_MAP: Record<string, number> = {
     '#resultado': CALCULATOR_STEP.result,
     '#detalhamento': CALCULATOR_STEP.result,
@@ -169,6 +180,14 @@ export const CALCULATOR_HASH_STEP_MAP: Record<string, number> = {
     '#observacoes': CALCULATOR_STEP.notes,
     '#remuneracao': CALCULATOR_STEP.basic,
     '#competencia': CALCULATOR_STEP.competence,
+    [CALCULATOR_SHORTCUT_HASHES.overtime]: CALCULATOR_STEP.credits,
+    [CALCULATOR_SHORTCUT_HASHES.vacation]: CALCULATOR_STEP.credits,
+    [CALCULATOR_SHORTCUT_HASHES.thirteenth]: CALCULATOR_STEP.credits,
+    [CALCULATOR_SHORTCUT_HASHES.commissionFunction]: CALCULATOR_STEP.basic,
+    [CALCULATOR_SHORTCUT_HASHES.qualification]: CALCULATOR_STEP.qualification,
+    [CALCULATOR_SHORTCUT_HASHES.substitution]: CALCULATOR_STEP.credits,
+    [CALCULATOR_SHORTCUT_HASHES.dailies]: CALCULATOR_STEP.credits,
+    [CALCULATOR_SHORTCUT_HASHES.funpresp]: CALCULATOR_STEP.pension,
 };
 
 export const getCalculatorSectionGroup = (step: number): CalculatorSectionGroup => {
