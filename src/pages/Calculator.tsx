@@ -127,8 +127,10 @@ export default function Calculator() {
         return () => events.forEach(name => document.removeEventListener?.(name, markInteracted, true));
     }, [location.key]);
 
+    const handledAuthResetRef = useRef(0);
     useEffect(() => {
-        if (authResetCount === 0) return;
+        if (authResetCount === handledAuthResetRef.current) return;
+        handledAuthResetRef.current = authResetCount;
         suppressMemorySyncRef.current = true;
         userInteractedRef.current = false;
         layoutRef.current.forgetAdvanced();

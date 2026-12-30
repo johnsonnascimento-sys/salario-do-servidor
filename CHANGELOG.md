@@ -1,7 +1,7 @@
 ## Correção do período e das tabelas após Limpar, Apagar rascunho e saída da conta — 30/12/2026
 
 - Corrigido um erro em que `preserveRestoredGlobals` permanecia ativo após “Limpar” (depois de trocar de modo ou abrir holerite salvo), “Apagar rascunho” após recarregar e saída da conta em outra aba, deixando `periodo` em `0` e exibindo vencimento/GAJ/líquido da tabela anterior (R$ 3.771,88 / R$ 5.280,63 / R$ 8.555,29 no TST em dezembro de 2026).
-- `useCalculatorRestore` passou a controlar o estado `cleared` por `location.key` via `markCleared()`, desativando `preserveRestoredGlobals` somente após limpeza ou saída da conta e reativando automaticamente em qualquer nova restauração. Em `useCalculator`, a saída/troca de conta sinaliza `authResetCount` para acionar o mesmo fluxo (preservando o comportamento do visitante que faz login partindo do simulador).
+- `useCalculatorRestore` passou a controlar o estado `cleared` por `location.key` via `markCleared()`, desativando `preserveRestoredGlobals` somente após limpeza ou saída da conta e reativando automaticamente em qualquer nova restauração. Em `useCalculator`, a saída/troca de conta sinaliza `authResetCount` para acionar o mesmo fluxo (preservando o comportamento do visitante que faz login partindo do simulador). O carregamento inicial da sessão ao recarregar deixou de ser tratado como troca de conta (mantendo o aviso de rascunho recuperado e o botão “Apagar rascunho” para quem está logado), e o efeito de limpeza em `Calculator.tsx` roda uma única vez por reset.
 - Holerites salvos e rascunhos restaurados continuam mantendo período e tabelas próprios.
 - **Não muda:** motor de cálculo, fórmulas, alíquotas, catálogos, banco e migrations.
 

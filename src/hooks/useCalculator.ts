@@ -48,10 +48,9 @@ export const useCalculator = (options?: { hasInMemoryResumed?: boolean }) => {
         resumeAdvanced: navigationState?.resumeAdvanced,
         hasInMemoryResumed: Boolean(options?.hasInMemoryResumed),
     });
-    const prevAuthSessionRef = useRef<{ userId: string | null; epoch: number }>({
-        userId: user?.id ?? null,
-        epoch: sessionEpoch,
-    });
+    const prevAuthSessionRef = useRef<{ userId: string | null; epoch: number } | null>(
+        accountKnown ? { userId: user?.id ?? null, epoch: sessionEpoch } : null,
+    );
     const [savingPayslip, setSavingPayslip] = useState(false);
     const [authResetCount, setAuthResetCount] = useState(0);
     const [loggedUserName, setLoggedUserName] = useState('');
@@ -184,8 +183,13 @@ export const useCalculator = (options?: { hasInMemoryResumed?: boolean }) => {
     }, [user, loggedUserName, state.nome, update, isRestoringSavedSnapshot]);
 
     useEffect(() => {
+        if (!accountKnown) return;
         const currentUserId = user?.id ?? null;
         const prev = prevAuthSessionRef.current;
+        if (prev === null) {
+            prevAuthSessionRef.current = { userId: currentUserId, epoch: sessionEpoch };
+            return;
+        }
         const epochChanged = prev.epoch !== sessionEpoch;
         const userChanged = prev.userId !== currentUserId;
         const loggedInFromAnon = prev.userId === null && currentUserId !== null;
@@ -198,7 +202,7 @@ export const useCalculator = (options?: { hasInMemoryResumed?: boolean }) => {
         }
 
         prevAuthSessionRef.current = { userId: currentUserId, epoch: sessionEpoch };
-    }, [user?.id, sessionEpoch, isRestoringSavedSnapshot, setState]);
+    }, [accountKnown, user?.id, sessionEpoch, isRestoringSavedSnapshot, setState]);
 
     const saveCurrentPayslip = useCallback(async () => {
         if (!canSaveOrExport) {
