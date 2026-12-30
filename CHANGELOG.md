@@ -1,9 +1,16 @@
-## Busca por estado, cidade e circunscrição militar — 29/12/2026
+## Títulos curtos no Google e gabarito do teste com colegas — 29/12/2026
 
-## 29/12/2026 — Busca e roteiro de usabilidade
+- Títulos dos simuladores e do comparador com até 60 caracteres, para não serem cortados na busca, e descrições reescritas com até 160. `npm run test:content` confere os limites.
+- O roteiro de teste com colegas traz o líquido esperado de cada tarefa, e a ficha registra o líquido encontrado e se a pessoa percebeu o erro.
+- Separados neste arquivo os registros da busca no Google e da busca por região, que estavam misturados.
+- **Não muda:** cálculo, normas, banco e catálogo.
+
+## Busca no Google e roteiro de teste com colegas — 29/12/2026
 
 - Páginas estáticas, metadados e sitemap para simuladores ativos ou beta e comparador, com textos compartilhados no navegador.
 - Roteiro de teste com colegas e contracheque fictício calculado pelo motor; medição e testes com pessoas seguem pendentes.
+
+## Busca por estado, cidade e circunscrição militar — 29/12/2026
 
 - Na página inicial, buscar um estado ou a capital mostra todos os ramos que atendem o lugar. “São Paulo” traz a 2ª Circunscrição Judiciária Militar (CJM), o TRF-3, o TRT-2, o TRT-15, o TRE-SP e o Ministério Público da União.
 - As 12 CJMs são encontradas pelo número, como “2ª CJM” ou “Auditoria da 2ª CJM”, e a opção mostra os estados atendidos.
