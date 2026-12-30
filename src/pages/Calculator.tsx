@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import { useDocumentSeo } from '../hooks/useDocumentSeo';
+import pagesSeo from '../content/page-seo.json';
 import { AlertCircle } from 'lucide-react';
 import { getPayrollTotals } from '../utils/payrollPresentation';
 import { useCalculator } from '../hooks/useCalculator';
@@ -61,6 +63,8 @@ export default function Calculator() {
     } = useCalculator();
 
     const location = useLocation();
+    const seo = pagesSeo[slug?.toLowerCase() as keyof typeof pagesSeo];
+    useDocumentSeo(seo ? { ...seo, path: `/simulador/${slug!.toLowerCase()}` } : { title: 'Simulador | Salário do Servidor', description: 'Simule a remuneração de servidores.', path: location.pathname });
     const navigationState = location.state as CalculatorNavigationState | null;
     const editPayslipId = new URLSearchParams(location.search).get('editPayslipId') || '';
     const startBlank = Boolean(navigationState?.startBlank);

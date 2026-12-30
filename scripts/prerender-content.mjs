@@ -233,6 +233,13 @@ export async function prerenderContent({
   const template = readFileSync(templatePath, 'utf8');
   const guides = readJsonDir(join(rootDir, 'src/content/guias'));
   const tables = readJsonDir(join(rootDir, 'src/content/tabelas'));
+  const seo = JSON.parse(readFileSync(join(rootDir, 'src/content/page-seo.json'), 'utf8'));
+  const catalog = ['pju', 'mpu'].flatMap((branch) => readJsonDir(join(rootDir, 'supabase/catalogs', branch)));
+  const available = catalog.filter((org) => ['active', 'beta'].includes(org.status));
+  const seoSlugs = Object.keys(seo).filter((slug) => !['pju', 'comparar'].includes(slug));
+  if (available.length !== seoSlugs.length || available.some((org) => !seoSlugs.includes(org.org_slug))) {
+    throw new Error('Atualize page-seo.json para corresponder aos órgãos active e beta do catálogo PJU/MPU.');
+  }
   const snapshot = skipNetwork ? { globalConfig: null, powerConfigs: {} } : await fetchPublicSnapshot(rootDir);
 
   const sitemapUrls = [
@@ -240,6 +247,18 @@ export async function prerenderContent({
     { loc: `${SITE_ORIGIN}/guias`, lastmod: new Date().toISOString().slice(0, 10) },
     { loc: `${SITE_ORIGIN}/tabelas`, lastmod: new Date().toISOString().slice(0, 10) },
   ];
+
+  for (const slug of [...available.map((org) => org.org_slug), 'comparar']) {
+    const page = seo[slug];
+    const routePath = slug === 'comparar' ? '/comparar' : `/simulador/${slug}`;
+    const canonicalUrl = `${SITE_ORIGIN}${routePath}`;
+    writeRouteFile(distDir, routePath, injectPageMeta(template, {
+      title: page.title, description: page.description, canonicalUrl, ogType: 'website',
+      jsonLd: { '@context': 'https://schema.org', '@type': 'WebPage', name: page.title, description: page.description, url: canonicalUrl, inLanguage: 'pt-BR' },
+      bodyHtml: `<main><h1>${escapeHtml(page.heading)}</h1><p>${escapeHtml(page.description)}</p></main>`,
+    }));
+    sitemapUrls.push({ loc: canonicalUrl, lastmod: new Date().toISOString().slice(0, 10) });
+  }
 
   // /guias
   writeRouteFile(
@@ -363,7 +382,7 @@ export async function prerenderContent({
   writeFileSync(join(distDir, 'sitemap.xml'), sitemapXml, 'utf8');
 
   return {
-    pagesGenerated: 2 + guides.length + tables.length,
+    pagesGenerated: 3 + available.length + guides.length + tables.length,
     sitemapUrls: sitemapUrls.length,
     hasSnapshot: Boolean(snapshot.globalConfig || Object.keys(snapshot.powerConfigs).length),
   };

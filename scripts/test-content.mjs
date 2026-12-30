@@ -144,3 +144,35 @@ test('cenários de live_calculated_example usam regimePrev válido', () => {
     }
   }
 });
+
+test('SEO estático cobre exatamente os órgãos ativos ou beta do PJU e MPU', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'sds-seo-'));
+  try {
+    writeFileSync(join(dir, 'index.html'), readFileSync('index.html'));
+    await prerenderContent({ distDir: dir, skipNetwork: true });
+    const seo = JSON.parse(readFileSync('src/content/page-seo.json', 'utf8'));
+    const catalog = ['pju', 'mpu'].flatMap(branch => readdirSync(`supabase/catalogs/${branch}`).filter(f => f.endsWith('.json')).map(f => JSON.parse(readFileSync(`supabase/catalogs/${branch}/${f}`, 'utf8'))));
+    const active = catalog.filter(o => ['active', 'beta'].includes(o.status));
+    const sitemap = readFileSync(join(dir, 'sitemap.xml'), 'utf8');
+    for (const org of active) assert.equal(/beta/i.test(seo[org.org_slug].description), org.status === 'beta', org.org_slug);
+    const paths = [...sitemap.matchAll(/<loc>https:\/\/www\.salariodoservidor\.com\.br(\/simulador\/[^<]+)<\/loc>/g)].map(m => m[1]).sort();
+    assert.deepEqual(paths, active.map(o => `/simulador/${o.org_slug}`).sort());
+    assert.ok(sitemap.includes('/comparar</loc>'));
+    const unique = { title: new Set(), description: new Set(), canonical: new Set() };
+    for (const slug of [...active.map(o => o.org_slug), 'comparar']) {
+      const path = slug === 'comparar' ? '/comparar' : `/simulador/${slug}`;
+      const html = readFileSync(join(dir, path, 'index.html'), 'utf8');
+      const title = html.match(/<title>(.*?)<\/title>/g) ?? [];
+      const description = html.match(/<meta name="description" content="([^"]*)" \/>/g) ?? [];
+      const canonical = html.match(/<link rel="canonical" href="([^"]*)" \/>/g) ?? [];
+      assert.equal(title.length, 1); assert.equal(description.length, 1); assert.equal(canonical.length, 1);
+      assert.ok(title[0].includes(seo[slug].title));
+      assert.ok(description[0].includes(seo[slug].description));
+      assert.ok(canonical[0].includes(`https://www.salariodoservidor.com.br${path}`));
+      assert.ok(html.includes(seo[slug].heading));
+      for (const field of ['og:title', 'og:description', 'og:url', 'og:type']) assert.ok(html.includes(`property="${field}"`));
+      unique.title.add(title[0]); unique.description.add(description[0]); unique.canonical.add(canonical[0]);
+    }
+    for (const values of Object.values(unique)) assert.equal(values.size, active.length + 1);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

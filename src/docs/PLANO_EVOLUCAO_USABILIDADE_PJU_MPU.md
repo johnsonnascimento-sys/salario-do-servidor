@@ -1,7 +1,7 @@
 # Plano de evolução da usabilidade: PJU e MPU
 
 **Data:** 29/12/2026  
-**Status:** entregas 0 ([PR 235](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/235)), 1 ([PR 236](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/236)), 2 ([PR 237](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/237)) e 3 ([PR 238](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/238)) concluídas, com merge em 29/12/2026. Entrega 4 ([PR 239](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/239)) com merge em 29/12/2026 e busca por região concluída depois. As entregas 5 a 8 não começaram.
+**Status:** entregas 0 a 3 concluídas nos PRs 235 a 238; entrega 4 concluída nos [PRs 239](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/239), [240](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/240) e [241](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/241). Entrega 5 em andamento; as seguintes não começaram.
 
 **Base da análise:** avaliações independentes realizadas pelo Codex e pelo Claude.  
 **Referências:** [regras do projeto](../../PROJECT_RULES.md), [plano de segurança](PLANO_SEGURANCA.md) (item 09) e [plano de foco PJU/MPU](PLANO_FOCO_PJU_MPU_2026-12-28.md).
@@ -181,7 +181,7 @@ Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem depend
 
 ## Entrega 5: Google, medição e colegas
 
-- [ ] Dar título e descrição próprios a cada simulador e ao comparador, e incluí-los no mapa do site.
+- [x] Dar título e descrição próprios a cada simulador e ao comparador, e incluí-los no mapa do site.
 - [ ] Contar, sem identificação nem valores, quem começa, chega ao resultado e exporta. Antes, conferir se o plano da Vercel permite.
 - [ ] Informar essa contagem na página de Privacidade.
 - [ ] Testar com três a cinco colegas, com dados fictícios.
@@ -195,6 +195,12 @@ Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem depend
 | Concurseiro | Comparar dois cargos |
 
 **Pronto quando:** as dificuldades estiverem anotadas e a entrega 6 ajustada a elas.
+
+**Registro:** 29/12/2026, [PR 242](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/242). HTML estático e sitemap cobrem os simuladores ativos ou beta e o comparador; o roteiro está em [ROTEIRO_TESTE_COLEGAS.md](ROTEIRO_TESTE_COLEGAS.md).
+
+- **Medição:** pendente de decisão do Johnson. O plano Hobby da Vercel não aceita eventos personalizados (conferido em 29/12/2026). Nenhuma alternativa de contagem foi implementada; a atualização da Privacidade depende dessa decisão.
+- **Colegas:** roteiro preparado; recrutamento, testes e registro das dificuldades continuam pendentes.
+- **Testes:** `typecheck`, `validate:calculator-modules`, `test:content`, `test:all` e `build` passaram; o build usou configuração pública fictícia. A abertura do build no computador e no celular foi conferida para TST, MPU e comparador com dados fictícios. A suíte completa de navegador passou no GitHub. Localmente, 169 passaram e 26 foram ignorados pela própria suíte; cinco falharam: três por ultrapassar 30 segundos e dois por um seletor de teste corrigido durante a execução. Os cinco passaram na repetição, com `--last-failed --timeout=90000`.
 
 ## Entrega 6: Simulação rápida
 
