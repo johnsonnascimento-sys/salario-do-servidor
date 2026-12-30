@@ -134,6 +134,7 @@ export function useQuickSimulationSession(loaded?: { slug: string; config?: Cour
     }
 
     if (navigationType === 'PUSH' && !fromAdvancedKey) {
+      layout.forgetAdvanced();
       clearQuickSimulationDraft();
       if (!touchedRef.current) resetFields();
       return;
@@ -171,6 +172,11 @@ export function useQuickSimulationSession(loaded?: { slug: string; config?: Cour
       setLinkedAdvancedDraft(validAdv);
       setPendingAdvancedSync(validAdv);
       touchedRef.current = false;
+      return;
+    }
+
+    if (navigationType === 'POP' && !touchedRef.current) {
+      resetFields();
     }
   }, [accountKnown, account, location.key, navigationType, fromAdvancedKey, inMemoryAdvanced, preferInMemory]);
 
@@ -270,13 +276,13 @@ export function useQuickSimulationSession(loaded?: { slug: string; config?: Cour
           };
         })()
       : undefined;
+  const memoryVisit =
+    (inMemoryAdvanced?.slug === slug ? inMemoryAdvanced : undefined) ??
+    layout.readAdvancedBySlug(slug);
   const memoryReturnVisit: AdvancedSimulationVisit | undefined =
-    inMemoryAdvanced && inMemoryAdvanced.slug === slug && linkedAdvancedSlug === slug
-      ? inMemoryAdvanced
-      : undefined;
-  const returnVisit: AdvancedSimulationVisit | undefined = preferInMemory
-    ? memoryReturnVisit ?? draftReturnVisit
-    : draftReturnVisit ?? memoryReturnVisit;
+    memoryVisit && linkedAdvancedSlug === slug ? memoryVisit : undefined;
+  const returnVisit: AdvancedSimulationVisit | undefined =
+    memoryReturnVisit ?? draftReturnVisit;
 
   return {
     slug,

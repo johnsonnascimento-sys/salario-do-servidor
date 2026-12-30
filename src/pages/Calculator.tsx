@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useOutletContext, useParams } from 'react-router-dom';
 import type { SiteLayoutContext } from '../components/MainLayout';
 import { useDocumentSeo } from '../hooks/useDocumentSeo';
@@ -61,8 +61,17 @@ export default function Calculator() {
     const layout = useOutletContext<SiteLayoutContext>();
     const navigationState = location.state as CalculatorNavigationState | null;
     const resume = navigationState?.resumeAdvanced;
-    const remembered = layout.readAdvanced(resume?.key);
+    const layoutRef = useRef(layout);
+    layoutRef.current = layout;
+    const remembered = useMemo(
+        () => layout.readAdvanced(resume?.key),
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [location.key, resume?.key],
+    );
     const resumed = remembered?.slug === routeSlug?.toLowerCase() ? remembered : undefined;
+    const memoryVisitKey = resumed?.key ?? location.key;
+    const suppressMemorySyncRef = useRef(false);
+    const userInteractedRef = useRef(false);
     const {
         state, effectiveState, calculationStatus, calculationError, calculationPending,
         pensionContexts, regimeNets, calculationReady, isCeilingEstimate, canSaveOrExport,
@@ -107,6 +116,18 @@ export default function Calculator() {
         useCalculatorPageNavigation({ step, setStep, hash: location.hash, ready: !loadingConfig && !loadingAgency && restoreReady });
 
     useEffect(() => {
+        suppressMemorySyncRef.current = false;
+        userInteractedRef.current = false;
+        const markInteracted = () => {
+            suppressMemorySyncRef.current = false;
+            userInteractedRef.current = true;
+        };
+        const events = ['click', 'keydown', 'input', 'change'] as const;
+        events.forEach(name => document.addEventListener?.(name, markInteracted, true));
+        return () => events.forEach(name => document.removeEventListener?.(name, markInteracted, true));
+    }, [location.key]);
+
+    useEffect(() => {
         if (restoreReady && step === CALCULATOR_STEP.result) trackSimulatorMilestone(courtConfig?.orgSlug, 'resultado');
     }, [restoreReady, step, courtConfig?.orgSlug]);
 
@@ -146,6 +167,9 @@ export default function Calculator() {
 
     const clearCalculator = (question: string, feedback: string) => {
         if (!window.confirm(question)) return;
+        suppressMemorySyncRef.current = true;
+        userInteractedRef.current = false;
+        layoutRef.current.forgetAdvanced();
         clearLegacyCalculatorStorage();
         draft.forget();
         setRestoredDraft(null);
@@ -185,15 +209,30 @@ export default function Calculator() {
     const unavailable = Boolean(agencyError || configError || !courtConfig);
     const resolvedAgencyName = activeHub ? activeHub.org_name : loadingAgency || agencyError || configError ? undefined : agencyName;
     const hasSimulationModes = isQuickSimulationOrg(courtConfig?.orgBranch, courtConfig?.orgStatus) && !editPayslipId;
+
+    useEffect(() => {
+        if (!hasSimulationModes || !restoreReady || !courtConfig || courtConfig.orgSlug !== slug?.toLowerCase()) return;
+        if (suppressMemorySyncRef.current) return;
+        const shouldSync = Boolean(resumed || navigationState?.fromQuick || restoredDraft || userInteractedRef.current);
+        if (!shouldSync) return;
+        layoutRef.current.rememberAdvanced({
+            key: memoryVisitKey,
+            slug: courtConfig.orgSlug,
+            step,
+            state,
+            quick: quickInputsFromAdvanced(state, courtConfig),
+        });
+    }, [hasSimulationModes, restoreReady, courtConfig, slug, resumed, navigationState?.fromQuick, restoredDraft, memoryVisitKey, step, state]);
+
     const simulationMode = hasSimulationModes ? {
         current: 'advanced' as const,
         to: '/simulacao-rapida',
-        state: { fromAdvanced: location.key },
+        state: { fromAdvanced: memoryVisitKey },
         onClick: (event: React.MouseEvent<HTMLAnchorElement>) => {
             if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !restoreReady || !courtConfig?.orgSlug) return;
             if (focusInvalidEntry()) { event.preventDefault(); return; }
             draft.saveNow();
-            layout.rememberAdvanced({ key: location.key, slug: courtConfig.orgSlug, step, state,
+            layout.rememberAdvanced({ key: memoryVisitKey, slug: courtConfig.orgSlug, step, state,
                 quick: quickInputsFromAdvanced(state, courtConfig) });
         },
     } : undefined;

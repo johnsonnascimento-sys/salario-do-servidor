@@ -937,6 +937,13 @@ test('ajuste 2: trocar de órgão na rápida e voltar ao original retoma verbas 
   await expect(vpniField(page)).toHaveValue('1.234,00');
 });
 
+/** No celular, as ações ficam atrás de "Exportar". */
+async function acionar(page: Page, nome: 'Salvar' | 'Holerites' | 'Limpar') {
+  const exportar = page.getByRole('button', { name: 'Exportar', exact: true });
+  if (await exportar.isVisible() && await exportar.getAttribute('aria-expanded') === 'false') await exportar.click();
+  await page.locator('[data-calculator-results-bar], aside').getByRole('button', { name: nome, exact: true }).filter({ visible: true }).first().click();
+}
+
 test('ajuste 3: Apagar rascunho e Limpar apagam também o rascunho da rápida', async ({ page }) => {
   await openQuick(page, 'tst');
   await chooseQuickCareer(page, 'analista', 'C13');
@@ -948,7 +955,7 @@ test('ajuste 3: Apagar rascunho e Limpar apagam também o rascunho da rápida', 
 
   // Testa "Limpar"
   page.once('dialog', dialog => dialog.accept());
-  await page.getByRole('button', { name: 'Limpar' }).filter({ visible: true }).first().click();
+  await acionar(page, 'Limpar');
   await expect.poll(() => draftItem(page, QUICK_DRAFT_KEY)).toBeNull();
   await page.goBack();
   await expect(page).toHaveURL(/\/simulacao-rapida$/);
@@ -968,5 +975,133 @@ test('ajuste 3: Apagar rascunho e Limpar apagam também o rascunho da rápida', 
   page.once('dialog', dialog => dialog.accept());
   await page.getByRole('button', { name: 'Apagar rascunho' }).click();
   await expect.poll(() => draftItem(page, QUICK_DRAFT_KEY)).toBeNull();
+});
+
+test('ponto 2: Limpar e Apagar rascunho descartam a visita em memória ao voltar', async ({ page }) => {
+  await openAdvanced(page, 'tst');
+  await irPara(page, 'Dados básicos');
+  await page.getByLabel('Cargo', { exact: true }).selectOption('analista');
+  await page.getByLabel('Classe/Padrão').selectOption('C13');
+  await irPara(page, 'Vantagens pessoais');
+  await vpniField(page).fill('1.234,00');
+  await vpniField(page).blur();
+  await esperarLiquidoAvancado(page, 18481.95);
+
+  await modeMenu(page).getByRole('link', { name: 'Rápido' }).click();
+  await expect(page).toHaveURL(/\/simulacao-rapida$/);
+  await expect(netValue(page)).toHaveText(reais(17734.91));
+  await expect(page.getByText('As parcelas extras ficam guardadas no avançado', { exact: false })).toBeVisible();
+
+  await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+  await expect(page).toHaveURL(/\/simulador\/tst$/);
+  await esperarLiquidoAvancado(page, 18481.95);
+
+  page.once('dialog', dialog => dialog.accept());
+  await acionar(page, 'Limpar');
+  await page.goBack();
+  await expect(page).toHaveURL(/\/simulacao-rapida$/);
+  await expect(orgField(page)).toHaveValue('');
+  await expect(page.getByText('As parcelas extras ficam guardadas no avançado', { exact: false })).toHaveCount(0);
+  await expect(netValue(page)).toHaveCount(0);
+
+  // Também com "Apagar rascunho" após recarregar o avançado.
+  await orgField(page).selectOption('tst');
+  await chooseQuickCareer(page, 'analista', 'C13');
+  await expect(netValue(page)).toHaveText(reais(17734.91));
+  await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+  await expect(page).toHaveURL(/\/simulador\/tst$/);
+  await esperarLiquidoAvancado(page, 17734.91);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Apagar rascunho' })).toBeVisible();
+  page.once('dialog', dialog => dialog.accept());
+  await page.getByRole('button', { name: 'Apagar rascunho' }).click();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/simulacao-rapida$/);
+  await expect(orgField(page)).toHaveValue('');
+  await expect(page.getByText('As parcelas extras ficam guardadas no avançado', { exact: false })).toHaveCount(0);
+  await expect(netValue(page)).toHaveCount(0);
+});
+
+test('ponto 2b: com sessionStorage bloqueado, Limpar também descarta a visita em memória', async ({ page }) => {
+  await page.addInitScript(() => {
+    const bloquear = (original: (...args: any[]) => any) => function (this: Storage, ...args: any[]) {
+      if (this === window.sessionStorage) throw new DOMException('bloqueado', 'QuotaExceededError');
+      return original.apply(this, args);
+    };
+    Storage.prototype.setItem = bloquear(Storage.prototype.setItem);
+    Storage.prototype.getItem = bloquear(Storage.prototype.getItem);
+    Storage.prototype.removeItem = bloquear(Storage.prototype.removeItem);
+  });
+  await openAdvanced(page, 'tst');
+  await irPara(page, 'Dados básicos');
+  await page.getByLabel('Cargo', { exact: true }).selectOption('analista');
+  await page.getByLabel('Classe/Padrão').selectOption('C13');
+  await irPara(page, 'Vantagens pessoais');
+  await vpniField(page).fill('1.234,00');
+  await vpniField(page).blur();
+  await esperarLiquidoAvancado(page, 18481.95);
+
+  await modeMenu(page).getByRole('link', { name: 'Rápido' }).click();
+  await expect(page).toHaveURL(/\/simulacao-rapida$/);
+  await expect(netValue(page)).toHaveText(reais(17734.91));
+  await expect(page.getByText('As parcelas extras ficam guardadas no avançado', { exact: false })).toBeVisible();
+
+  await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+  await expect(page).toHaveURL(/\/simulador\/tst$/);
+  await esperarLiquidoAvancado(page, 18481.95);
+
+  page.once('dialog', dialog => dialog.accept());
+  await acionar(page, 'Limpar');
+  await page.goBack();
+  await expect(page).toHaveURL(/\/simulacao-rapida$/);
+  await expect(orgField(page)).toHaveValue('');
+  await expect(page.getByText('As parcelas extras ficam guardadas no avançado', { exact: false })).toHaveCount(0);
+  await expect(netValue(page)).toHaveCount(0);
+});
+
+test('ponto 3: observações mais recentes são mantidas após voltar sem recarregar', async ({ page }) => {
+  await openAdvanced(page, 'tst');
+  await irPara(page, 'Dados básicos');
+  await page.getByLabel('Cargo', { exact: true }).selectOption('analista');
+  await page.getByLabel('Classe/Padrão').selectOption('C13');
+  await esperarLiquidoAvancado(page, 17734.91);
+  await irPara(page, 'Observações/Notas');
+  const notes = page.locator('#observacoes textarea');
+  await notes.fill('Anotação particular preservada');
+
+  await modeMenu(page).getByRole('link', { name: 'Rápido' }).click();
+  await expect(page).toHaveURL(/\/simulacao-rapida$/);
+  await expect(netValue(page)).toHaveText(reais(17734.91));
+
+  await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+  await expect(page).toHaveURL(/\/simulador\/tst$/);
+  await expect(notes).toHaveValue('Anotação particular preservada');
+  await irPara(page, 'Dados básicos');
+  await page.getByLabel('Cargo', { exact: true }).selectOption('tecnico');
+  await page.getByLabel('Classe/Padrão').selectOption('C13');
+  await irPara(page, 'Vantagens pessoais');
+  await vpniField(page).fill('2.000,00');
+  await vpniField(page).blur();
+  await esperarLiquidoAvancado(page, 13251.81);
+  await irPara(page, 'Observações/Notas');
+  await notes.fill('Anotação atualizada após troca');
+
+  await page.goBack();
+  await expect(page).toHaveURL(/\/simulacao-rapida$/);
+  await expect(page.getByLabel('Cargo', { exact: true })).toHaveValue('tecnico');
+  await expect(page.getByLabel('Classe e padrão')).toHaveValue('C13');
+
+  await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+  await expect(page).toHaveURL(/\/simulador\/tst$/);
+  await esperarLiquidoAvancado(page, 13251.81);
+  await expect(notes).toHaveValue('Anotação atualizada após troca');
+  await irPara(page, 'Vantagens pessoais');
+  await expect(vpniField(page)).toHaveValue('2.000,00');
+
+  // Observações continuam fora de sessionStorage, do endereço e do estado de navegação.
+  expect(await draftItem(page, DRAFT_KEY)).not.toContain('Anotação');
+  expect(await draftItem(page, QUICK_DRAFT_KEY)).not.toContain('Anotação');
+  expect(page.url()).not.toContain('Anotação');
+  expect(await page.evaluate(() => JSON.stringify(window.history.state))).not.toContain('Anotação');
 });
 

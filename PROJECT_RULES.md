@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 30/12/2026 10:17
+Atualizado em: 30/12/2026 11:30
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -115,7 +115,7 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 3. “Adicionar mais itens” transfere as entradas e a resposta sobre previdência para a calculadora por estado de navegação. A medição de acesso usa apenas o caminho da página.
 4. GAE e GAS entram por escolha explícita, conforme as opções do órgão e os padrões previdenciários do simulador completo. A tela permite ajustar a contribuição sobre a gratificação e transfere essa escolha ao abrir a calculadora. [Regras de GAE/GAS](src/docs/regras/GAE_GAS.md).
 5. A simulação rápida e a completa compartilham o cabeçalho azul, compacto e não fixo. O seletor “Rápido / Avançado” fica junto ao órgão. A busca por etapas pertence ao corpo da simulação avançada.
-6. A troca entre os modos leva os campos em comum e reaproveita o rascunho da calculadora (`sds_calculator_tab_draft_v1`) para retomar lançamentos exclusivos do avançado mesmo após recarregar ou usar voltar/avançar no navegador; sem recarregar, a cópia em memória do `MainLayout` também preserva observações da sessão. A rápida guarda apenas seus próprios campos em `sessionStorage` (`sds_quick_simulation_tab_draft_v1`), com limpeza ao abrir por link fora da troca de modo. Trocar de órgão na rápida não leva lançamentos de outro órgão. Dados pessoais e lançamentos exclusivos ficam fora do endereço e do estado de navegação.
+6. A troca entre os modos leva os campos em comum e reaproveita o rascunho da calculadora (`sds_calculator_tab_draft_v1`) para retomar lançamentos exclusivos do avançado mesmo após recarregar ou usar voltar/avançar no navegador; sem recarregar, a cópia em memória do `MainLayout` acompanha o último estado do avançado para preservar observações da sessão. A rápida guarda apenas seus próprios campos em `sessionStorage` (`sds_quick_simulation_tab_draft_v1`), com limpeza ao abrir por link fora da troca de modo. Trocar de órgão na rápida não leva lançamentos de outro órgão; voltar ao órgão original antes de abrir o avançado do outro órgão retoma o vínculo e o aviso de parcelas extras. Dados pessoais e lançamentos exclusivos ficam fora do endereço e do estado de navegação.
 7. Ao vir de um vínculo não efetivo (`exclusive_cj` ou `external`, no PJU ou no MPU), a simulação rápida avisa em linguagem simples que calcula como servidor efetivo. Se a pessoa escolher um cargo na rápida, o avançado passa a vínculo efetivo com todos os campos representados pela rápida e preserva lançamentos exclusivos; se não escolher, o vínculo e os dados do avançado permanecem como estavam.
 8. Ao chegar ao avançado pela rápida, o rascunho do avançado é gravado assim que a restauração termina e a configuração do órgão carrega, para que recarregar mantenha as verbas e a etapa. Abrir em branco, pelo comparador ou por exemplo de guia continua sem criar rascunho sozinho.
 
@@ -151,7 +151,7 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 
 1. Os rascunhos ficam só em `sessionStorage`, em duas chaves: `sds_calculator_tab_draft_v1` para a calculadora avançada (`src/utils/calculatorDraft.ts`) e `sds_quick_simulation_tab_draft_v1` para a simulação rápida (`src/utils/quickSimulationDraft.ts`), sem duplicar os lançamentos exclusivos do avançado. Nenhum deles guarda resultado nem os campos de `DRAFT_PRIVATE_FIELDS`. Campo novo de texto livre que possa identificar a pessoa, processo ou documento entra nessa lista.
 2. Holerite salvo e simulação nova vêm antes do rascunho. Holerite aberto para edição não vira rascunho. Ao chegar ao avançado pela simulação rápida, o rascunho é gravado após a restauração e o carregamento da configuração do órgão; abrir em branco, pelo comparador ou por exemplo de guia continua sem criar rascunho sozinho.
-3. Saída, expiração e troca de conta apagam ambos os rascunhos em todas as abas. O de uma conta nunca abre em outra nem para visitante. O de visitante no avançado só passa para a conta quando o login partiu do simulador.
+3. Saída, expiração e troca de conta apagam ambos os rascunhos em todas as abas. “Limpar” e “Apagar rascunho” na calculadora apagam ambos os rascunhos e a visita em memória da sessão. O de uma conta nunca abre em outra nem para visitante. O de visitante no avançado só passa para a conta quando o login partiu do simulador.
 4. Se o navegador bloquear `sessionStorage`, as duas telas seguem funcionando (com aviso). Se mudar o que é guardado, atualize também a página de Privacidade.
 
 ### 4.7 Regra de compatibilidade

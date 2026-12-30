@@ -3,9 +3,9 @@
 - Quando a pessoa vem de um vínculo não efetivo no avançado e escolhe um cargo na rápida, o avançado passa a servidor efetivo com todos os campos representados pela rápida e mantém os lançamentos exclusivos; se não escolher cargo, o vínculo e os dados do avançado ficam como estavam. A rápida passa a avisar sobre isso.
 - Voltar da rápida para o avançado grava o rascunho do avançado logo na chegada, evitando perda de verbas ao recarregar. Abrir em branco, pelo comparador ou por exemplo de guia continua sem criar rascunho sozinho.
 - A simulação rápida passou a guardar seus campos em `sessionStorage` (com as mesmas regras de conta, saída e expiração) e a reaproveitar o rascunho do avançado ao recarregar ou usar voltar/avançar no navegador, preservando verbas exclusivas e respeitando o que foi preenchido por último. Trocar de órgão na rápida não leva lançamentos de outro órgão.
-- Ao voltar pelo navegador (`POP`) após duas trocas, os rascunhos da aba passam a prevalecer sobre a visita antiga em memória (mantendo as observações em memória na ida e volta sem recarregar e o fallback com `sessionStorage` bloqueado).
+- Ao voltar pelo navegador (`POP`) após duas trocas, os rascunhos da aba passam a prevalecer sobre a visita antiga em memória; a cópia em memória do `MainLayout` acompanha o último estado do avançado para preservar as observações mais recentes na ida e volta sem recarregar (fora de `sessionStorage`, do endereço e do estado de navegação) e segue como fallback com `sessionStorage` bloqueado.
 - Trocar de órgão na rápida e voltar ao órgão original antes de abrir o avançado do outro órgão retoma o vínculo com o rascunho avançado e o aviso de parcelas extras (também após recarregar a rápida). Lançamentos continuam isolados por órgão.
-- “Apagar rascunho” e “Limpar” na calculadora passam a apagar também `sds_quick_simulation_tab_draft_v1`.
+- “Apagar rascunho” e “Limpar” na calculadora passam a apagar também `sds_quick_simulation_tab_draft_v1` e a visita em memória da sessão, inclusive com `sessionStorage` bloqueado.
 - **Não muda:** motor de cálculo, fórmulas, alíquotas, catálogos, banco e migrations.
 
 ## Cabeçalho e troca de simulador — 30/12/2026
