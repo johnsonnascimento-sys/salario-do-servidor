@@ -80,7 +80,7 @@ export default function Calculator() {
         donationModalOpen, setDonationModalOpen, exportPayslip, navigate,
         addRubrica, removeRubrica, updateRubrica, setState, agencyName, activeHub, savedNotice, dismissSavedNotice,
         configError, unavailableStatus, saveCurrentPayslip, savingPayslip, restoreSavedView,
-        slug, account, accountKnown, sessionEpoch, draftToRestore, selectingCareer,
+        slug, account, accountKnown, sessionEpoch, authResetCount, draftToRestore, selectingCareer,
     } = useCalculator({ hasInMemoryResumed: Boolean(resumed) });
 
     const seo = pagesSeo[slug?.toLowerCase() as keyof typeof pagesSeo];
@@ -90,10 +90,9 @@ export default function Calculator() {
     const restoreSnapshot = useMemo(() => resumed && resume
         ? { calculatorState: applyCalculatorFormPatch(resumed.state, resume.changes) }
         : navigationState?.restoreSnapshot, [navigationState, resumed, resume]);
-    const preserveRestoredGlobals = Boolean(editPayslipId || restoreSnapshot?.calculatorState);
     const [step, setStep] = useState<number>(resumed?.step ?? CALCULATOR_STEP.competence);
     const [restoredDraft, setRestoredDraft] = useState<{ step: number; session: string } | null>(null);
-    const { formKey, restoreReady, restoreError, markCleared } = useCalculatorRestore({
+    const { formKey, restoreReady, restoreError, cleared, markCleared } = useCalculatorRestore({
         editPayslipId, locationKey: location.key, startBlank, restoreSnapshot, setState, onSavedView: restoreSavedView,
         draft: draftToRestore,
         onDraftRestored: (savedStep, silent) => {
@@ -102,6 +101,7 @@ export default function Calculator() {
             if (!silent) setRestoredDraft({ step: nextStep, session: draft.session });
         },
     });
+    const preserveRestoredGlobals = !cleared && Boolean(editPayslipId || restoreSnapshot?.calculatorState);
     const draft = useCalculatorDraftAutosave({
         enabled: restoreReady && accountKnown && !editPayslipId && courtConfig?.orgSlug === slug?.toLowerCase(),
         state, step, slug, account, accountKnown, sessionEpoch, entryKey: location.key,
@@ -126,6 +126,16 @@ export default function Calculator() {
         events.forEach(name => document.addEventListener?.(name, markInteracted, true));
         return () => events.forEach(name => document.removeEventListener?.(name, markInteracted, true));
     }, [location.key]);
+
+    useEffect(() => {
+        if (authResetCount === 0) return;
+        suppressMemorySyncRef.current = true;
+        userInteractedRef.current = false;
+        layoutRef.current.forgetAdvanced();
+        setRestoredDraft(null);
+        restoreSavedView(null);
+        markCleared();
+    }, [authResetCount, markCleared, restoreSavedView]);
 
     useEffect(() => {
         if (restoreReady && step === CALCULATOR_STEP.result) trackSimulatorMilestone(courtConfig?.orgSlug, 'resultado');

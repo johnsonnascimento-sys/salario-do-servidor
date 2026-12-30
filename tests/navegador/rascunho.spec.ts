@@ -194,3 +194,91 @@ test('navegador que bloqueia o rascunho: a simulação segue e avisa', async ({ 
     await acionar(page, 'Salvar');
     await expect(page.getByRole('dialog')).toContainText('Exporte antes de entrar.');
 });
+
+const modeMenu = (page: Page) => page.getByRole('navigation', { name: 'Modo de simulação' });
+const semEspaco = (texto: string) => texto.replace(/\u00a0/g, ' ');
+
+async function conferirSimulacaoNovaDez2026(page: Page) {
+    await irPara(page, 'Resultado');
+    await esperarLiquido(page, 9004.21);
+    const detalhamento = page.locator('#detalhamento');
+    const vencimento = detalhamento.getByText('VENCIMENTO', { exact: false }).filter({ visible: true }).first()
+        .locator('xpath=following-sibling::*[1]');
+    await expect(async () => {
+        expect(semEspaco(await vencimento.innerText())).toBe('R$ 4.073,63');
+    }).toPass({ timeout: 15_000 });
+}
+
+test('Limpar após troca de modo restaura competência, vencimento e líquido de dezembro de 2026', async ({ page }) => {
+    await abrirCalculadora(page);
+    await modeMenu(page).getByRole('link', { name: 'Rápido' }).click();
+    await expect(page).toHaveURL(/\/simulacao-rapida$/);
+    await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+    await expect(page).toHaveURL(/\/simulador\/tst$/);
+
+    page.once('dialog', dialogo => dialogo.accept());
+    await acionar(page, 'Limpar');
+    await conferirSimulacaoNovaDez2026(page);
+});
+
+test('Apagar rascunho após troca de modo e recarregar restaura vencimento e líquido de dezembro de 2026', async ({ page }) => {
+    await abrirCalculadora(page);
+    await modeMenu(page).getByRole('link', { name: 'Rápido' }).click();
+    await expect(page).toHaveURL(/\/simulacao-rapida$/);
+    await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+    await expect(page).toHaveURL(/\/simulador\/tst$/);
+    await page.reload();
+    await expect(avisoDoRascunho(page).getByRole('button', { name: 'Apagar rascunho' })).toBeVisible();
+
+    page.once('dialog', dialogo => dialogo.accept());
+    await avisoDoRascunho(page).getByRole('button', { name: 'Apagar rascunho' }).click();
+    await conferirSimulacaoNovaDez2026(page);
+});
+
+test('sair em outra aba restaura competência, vencimento e líquido de dezembro de 2026', async ({ page, context }) => {
+    await abrirCalculadora(page);
+    await preencher(page);
+    const outraAba = await context.newPage();
+    await outraAba.goto('/privacidade');
+    await outraAba.evaluate(() => {
+        const canal = new BroadcastChannel('sds_auth_session_v1');
+        canal.postMessage({ reason: 'logout' });
+    });
+    await expect.poll(() => guardado(page)).toBeNull();
+    await outraAba.close();
+    await conferirSimulacaoNovaDez2026(page);
+});
+
+test('Limpar em holerite salvo aberto para edição restaura vencimento e líquido de dezembro de 2026', async ({ page }) => {
+    await abrirComHolerites(page, `/simulador/tst?editPayslipId=${salvo.id}`, [salvo]);
+    await esperarLiquido(page, salvo.liquido);
+
+    page.once('dialog', dialogo => dialogo.accept());
+    await acionar(page, 'Limpar');
+    await conferirSimulacaoNovaDez2026(page);
+});
+
+test('holerite salvo aberto sem Limpar mantém período e tabelas próprios', async ({ page }) => {
+    const salvoComPeriodoAnterior = {
+        ...salvo,
+        id: '14000000-0000-4000-8000-000000000003',
+        calculator_state: {
+            ...salvo.calculator_state,
+            periodo: 0,
+            tabelaPSS: '2025',
+            tabelaIR: '2025_maio',
+            mesRef: 'DEZEMBRO',
+            anoRef: 2026,
+        },
+    };
+    await abrirComHolerites(page, `/simulador/tst?editPayslipId=${salvoComPeriodoAnterior.id}`, [salvoComPeriodoAnterior]);
+    await irPara(page, 'Resultado');
+    const detalhamento = page.locator('#detalhamento');
+    const vencimento = detalhamento.getByText('VENCIMENTO', { exact: false }).filter({ visible: true }).first()
+        .locator('xpath=following-sibling::*[1]');
+    await expect(async () => {
+        expect(semEspaco(await vencimento.innerText())).toBe('R$ 9.292,14');
+    }).toPass({ timeout: 15_000 });
+    await expect(detalhamento).not.toContainText('10.035,51');
+    await expect(detalhamento).toContainText('01/01/2025');
+});

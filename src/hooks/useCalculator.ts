@@ -53,6 +53,7 @@ export const useCalculator = (options?: { hasInMemoryResumed?: boolean }) => {
         epoch: sessionEpoch,
     });
     const [savingPayslip, setSavingPayslip] = useState(false);
+    const [authResetCount, setAuthResetCount] = useState(0);
     const [loggedUserName, setLoggedUserName] = useState('');
     const [frozenSnapshot, setFrozenSnapshot] = useState<SavedStatePayrollView | null>(null);
     const [savedNotice, setSavedNotice] = useState<SavedPayslipNotice | null>(null);
@@ -193,6 +194,7 @@ export const useCalculator = (options?: { hasInMemoryResumed?: boolean }) => {
             clearLegacyCalculatorStorage();
             setLoggedUserName('');
             setState(hydrateCalculatorState(INITIAL_STATE));
+            setAuthResetCount(count => count + 1);
         }
 
         prevAuthSessionRef.current = { userId: currentUserId, epoch: sessionEpoch };
@@ -294,6 +296,7 @@ export const useCalculator = (options?: { hasInMemoryResumed?: boolean }) => {
         account,
         accountKnown,
         sessionEpoch,
+        authResetCount,
         draftToRestore,
         loggedUserName,
         restoreSavedView,

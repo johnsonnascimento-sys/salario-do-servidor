@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
+import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { CalculatorState, INITIAL_STATE } from '../../../types';
 import type { PayslipResultRow } from '../../../types/user';
 import { getPayslipById } from '../../../services/user/payslipService';
@@ -33,6 +33,8 @@ export function useCalculatorRestore({
 }: UseCalculatorRestoreArgs) {
   const lastRestoreSourceRef = useRef('');
   const [formKey, setFormKey] = useState(0);
+  const [clearedKey, setClearedKey] = useState<string | null>(null);
+  const cleared = clearedKey === locationKey;
   const [restoreReady, setRestoreReady] = useState(!(editPayslipId || restoreSnapshot?.calculatorState || draft.status !== 'none'));
   const [restoreError, setRestoreError] = useState('');
 
@@ -122,15 +124,17 @@ export function useCalculatorRestore({
     };
   }, [draft, editPayslipId, locationKey, restoreSnapshot, setState, startBlank]);
 
-  const markCleared = () => {
+  const markCleared = useCallback(() => {
+    setClearedKey(locationKey);
     setFormKey((prev) => prev + 1);
     lastRestoreSourceRef.current = 'blank';
-  };
+  }, [locationKey]);
 
   return {
     formKey,
     restoreReady,
     restoreError,
+    cleared,
     markCleared,
   };
 }
