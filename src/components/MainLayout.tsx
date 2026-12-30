@@ -14,6 +14,8 @@ export interface SiteTheme {
 export interface SiteLayoutContext extends SiteTheme {
   rememberAdvanced: (visit: AdvancedSimulationVisit) => void;
   readAdvanced: (key?: string) => AdvancedSimulationVisit | undefined;
+  readAdvancedBySlug: (slug?: string) => AdvancedSimulationVisit | undefined;
+  forgetAdvanced: () => void;
 }
 
 const THEME_STORAGE_KEY = 'sds_theme';
@@ -306,6 +308,9 @@ const MainLayout: React.FC = () => {
           rememberAdvanced: visit => { advancedVisit.current = { session, visit }; },
           readAdvanced: key => key && advancedVisit.current?.session === session && advancedVisit.current.visit.key === key
             ? advancedVisit.current.visit : undefined,
+          readAdvancedBySlug: slug => slug && advancedVisit.current?.session === session && advancedVisit.current.visit.slug === slug.toLowerCase()
+            ? advancedVisit.current.visit : undefined,
+          forgetAdvanced: () => { advancedVisit.current = undefined; },
         } satisfies SiteLayoutContext} />
       </main>
 

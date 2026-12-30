@@ -2,7 +2,7 @@ import { CALCULATOR_TAB_DRAFT_STORAGE_KEY } from '../constants/storage';
 import type { CalculatorState } from '../types';
 import { resolveBenefitValueMode } from '../services/config/benefitReference';
 import { stripCalculatedFieldsFromCalculatorState } from './calculatorState';
-import { clearCalculatorDraft } from './privateSessionStorage';
+import { clearCalculatorDraft, nextTabDraftSeq } from './privateSessionStorage';
 
 /**
  * Rascunho da calculadora, só na aba aberta (`sessionStorage`).
@@ -16,6 +16,8 @@ export interface CalculatorDraft {
     account: string | null;
     /** Entrada do histórico em que o rascunho nasceu: separa a comparação aberta da já editada. */
     entryKey: string;
+    /** Ordem relativa entre os rascunhos da aba, sem depender do relógio. */
+    seq?: number;
     /** O visitante pediu para entrar a partir desta simulação, neste horário. */
     loginRequestedAt?: number;
     state: Partial<CalculatorState>;
@@ -49,7 +51,8 @@ export const buildDraftState = (state: CalculatorState): Partial<CalculatorState
 /** Devolve `false` quando o navegador não deixa guardar. */
 export const saveCalculatorDraft = (draft: Omit<CalculatorDraft, 'version'>): boolean => {
     try {
-        window.sessionStorage.setItem(CALCULATOR_TAB_DRAFT_STORAGE_KEY, JSON.stringify({ version: DRAFT_VERSION, ...draft }));
+        const seq = draft.seq ?? nextTabDraftSeq();
+        window.sessionStorage.setItem(CALCULATOR_TAB_DRAFT_STORAGE_KEY, JSON.stringify({ version: DRAFT_VERSION, ...draft, seq }));
         return true;
     } catch {
         clearCalculatorDraft();
@@ -60,8 +63,9 @@ export const saveCalculatorDraft = (draft: Omit<CalculatorDraft, 'version'>): bo
 export const readCalculatorDraft = (): CalculatorDraft | null => {
     try {
         const draft = JSON.parse(window.sessionStorage.getItem(CALCULATOR_TAB_DRAFT_STORAGE_KEY) ?? 'null') as CalculatorDraft | null;
+        const validSeq = draft?.seq === undefined || (Number.isInteger(draft.seq) && draft.seq >= 0);
         const valid = draft?.version === DRAFT_VERSION && typeof draft.slug === 'string' && Number.isInteger(draft.step) &&
-            draft.step >= 0 && draft.state !== null && typeof draft.state === 'object';
+            draft.step >= 0 && validSeq && draft.state !== null && typeof draft.state === 'object';
         return valid ? draft : null;
     } catch {
         return null;

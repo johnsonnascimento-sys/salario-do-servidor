@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { useLocation, useOutletContext } from 'react-router-dom';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation, useOutletContext, useParams } from 'react-router-dom';
 import type { SiteLayoutContext } from '../components/MainLayout';
 import { useDocumentSeo } from '../hooks/useDocumentSeo';
 import pagesSeo from '../content/page-seo.json';
@@ -56,6 +56,22 @@ import { PENSION_REGIME_QUESTION_ID } from '../components/Calculator/PensionRegi
 import { CalculatorNavigationState } from '../types/calculatorRestore';
 
 export default function Calculator() {
+    const { slug: routeSlug } = useParams<{ slug: string }>();
+    const location = useLocation();
+    const layout = useOutletContext<SiteLayoutContext>();
+    const navigationState = location.state as CalculatorNavigationState | null;
+    const resume = navigationState?.resumeAdvanced;
+    const layoutRef = useRef(layout);
+    layoutRef.current = layout;
+    const remembered = useMemo(
+        () => layout.readAdvanced(resume?.key),
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [location.key, resume?.key],
+    );
+    const resumed = remembered?.slug === routeSlug?.toLowerCase() ? remembered : undefined;
+    const memoryVisitKey = resumed?.key ?? location.key;
+    const suppressMemorySyncRef = useRef(false);
+    const userInteractedRef = useRef(false);
     const {
         state, effectiveState, calculationStatus, calculationError, calculationPending,
         pensionContexts, regimeNets, calculationReady, isCeilingEstimate, canSaveOrExport,
@@ -64,19 +80,13 @@ export default function Calculator() {
         donationModalOpen, setDonationModalOpen, exportPayslip, navigate,
         addRubrica, removeRubrica, updateRubrica, setState, agencyName, activeHub, savedNotice, dismissSavedNotice,
         configError, unavailableStatus, saveCurrentPayslip, savingPayslip, restoreSavedView,
-        slug, account, sessionEpoch, draftToRestore, selectingCareer,
-    } = useCalculator();
+        slug, account, accountKnown, sessionEpoch, draftToRestore, selectingCareer,
+    } = useCalculator({ hasInMemoryResumed: Boolean(resumed) });
 
-    const location = useLocation();
-    const layout = useOutletContext<SiteLayoutContext>();
     const seo = pagesSeo[slug?.toLowerCase() as keyof typeof pagesSeo];
     useDocumentSeo(seo ? { ...seo, path: `/simulador/${slug!.toLowerCase()}` } : { title: 'Simulador | Salário do Servidor', description: 'Simule a remuneração de servidores.', path: location.pathname });
-    const navigationState = location.state as CalculatorNavigationState | null;
     const editPayslipId = new URLSearchParams(location.search).get('editPayslipId') || '';
     const startBlank = Boolean(navigationState?.startBlank);
-    const resume = navigationState?.resumeAdvanced;
-    const remembered = layout.readAdvanced(resume?.key);
-    const resumed = remembered?.slug === slug ? remembered : undefined;
     const restoreSnapshot = useMemo(() => resumed && resume
         ? { calculatorState: applyCalculatorFormPatch(resumed.state, resume.changes) }
         : navigationState?.restoreSnapshot, [navigationState, resumed, resume]);
@@ -86,15 +96,16 @@ export default function Calculator() {
     const { formKey, restoreReady, restoreError, markCleared } = useCalculatorRestore({
         editPayslipId, locationKey: location.key, startBlank, restoreSnapshot, setState, onSavedView: restoreSavedView,
         draft: draftToRestore,
-        onDraftRestored: savedStep => {
+        onDraftRestored: (savedStep, silent) => {
             const nextStep = Math.min(savedStep, CALCULATOR_STEP.result);
             setStep(nextStep);
-            setRestoredDraft({ step: nextStep, session: draft.session });
+            if (!silent) setRestoredDraft({ step: nextStep, session: draft.session });
         },
     });
     const draft = useCalculatorDraftAutosave({
-        enabled: restoreReady && !editPayslipId && courtConfig?.orgSlug === slug?.toLowerCase(),
-        state, step, slug, account, sessionEpoch, entryKey: location.key,
+        enabled: restoreReady && accountKnown && !editPayslipId && courtConfig?.orgSlug === slug?.toLowerCase(),
+        state, step, slug, account, accountKnown, sessionEpoch, entryKey: location.key,
+        persistOnEntry: Boolean(navigationState?.fromQuick),
     });
 
     const [saveFeedback, setSaveFeedback] = useState('');
@@ -103,6 +114,18 @@ export default function Calculator() {
     const mobileSteps = useMobileSteps();
     const { changeStep, selectSearchResult, stepHeadingRef, searchDestination, focusSearchFallback } =
         useCalculatorPageNavigation({ step, setStep, hash: location.hash, ready: !loadingConfig && !loadingAgency && restoreReady });
+
+    useEffect(() => {
+        suppressMemorySyncRef.current = false;
+        userInteractedRef.current = false;
+        const markInteracted = () => {
+            suppressMemorySyncRef.current = false;
+            userInteractedRef.current = true;
+        };
+        const events = ['click', 'keydown', 'input', 'change'] as const;
+        events.forEach(name => document.addEventListener?.(name, markInteracted, true));
+        return () => events.forEach(name => document.removeEventListener?.(name, markInteracted, true));
+    }, [location.key]);
 
     useEffect(() => {
         if (restoreReady && step === CALCULATOR_STEP.result) trackSimulatorMilestone(courtConfig?.orgSlug, 'resultado');
@@ -144,6 +167,9 @@ export default function Calculator() {
 
     const clearCalculator = (question: string, feedback: string) => {
         if (!window.confirm(question)) return;
+        suppressMemorySyncRef.current = true;
+        userInteractedRef.current = false;
+        layoutRef.current.forgetAdvanced();
         clearLegacyCalculatorStorage();
         draft.forget();
         setRestoredDraft(null);
@@ -183,14 +209,30 @@ export default function Calculator() {
     const unavailable = Boolean(agencyError || configError || !courtConfig);
     const resolvedAgencyName = activeHub ? activeHub.org_name : loadingAgency || agencyError || configError ? undefined : agencyName;
     const hasSimulationModes = isQuickSimulationOrg(courtConfig?.orgBranch, courtConfig?.orgStatus) && !editPayslipId;
+
+    useEffect(() => {
+        if (!hasSimulationModes || !restoreReady || !courtConfig || courtConfig.orgSlug !== slug?.toLowerCase()) return;
+        if (suppressMemorySyncRef.current) return;
+        const shouldSync = Boolean(resumed || navigationState?.fromQuick || restoredDraft || userInteractedRef.current);
+        if (!shouldSync) return;
+        layoutRef.current.rememberAdvanced({
+            key: memoryVisitKey,
+            slug: courtConfig.orgSlug,
+            step,
+            state,
+            quick: quickInputsFromAdvanced(state, courtConfig),
+        });
+    }, [hasSimulationModes, restoreReady, courtConfig, slug, resumed, navigationState?.fromQuick, restoredDraft, memoryVisitKey, step, state]);
+
     const simulationMode = hasSimulationModes ? {
         current: 'advanced' as const,
         to: '/simulacao-rapida',
-        state: { fromAdvanced: location.key },
+        state: { fromAdvanced: memoryVisitKey },
         onClick: (event: React.MouseEvent<HTMLAnchorElement>) => {
             if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !restoreReady || !courtConfig?.orgSlug) return;
             if (focusInvalidEntry()) { event.preventDefault(); return; }
-            layout.rememberAdvanced({ key: location.key, slug: courtConfig.orgSlug, step, state,
+            draft.saveNow();
+            layout.rememberAdvanced({ key: memoryVisitKey, slug: courtConfig.orgSlug, step, state,
                 quick: quickInputsFromAdvanced(state, courtConfig) });
         },
     } : undefined;

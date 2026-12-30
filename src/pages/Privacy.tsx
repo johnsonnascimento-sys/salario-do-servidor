@@ -263,12 +263,14 @@ export default function Privacy() {
               </p>
               <h3 id="rascunho" className="scroll-mt-24 pt-2 text-h4 font-bold text-neutral-900 dark:text-white">Rascunho da simulação</h3>
               <p>
-                Para você não perder o preenchimento ao recarregar a página ou ao entrar na conta, o simulador guarda um rascunho no armazenamento da aba (<code>sessionStorage</code>). Ele não é enviado a nós.
+                Para você não perder o preenchimento ao recarregar a página, usar “voltar” ou “avançar” no navegador ou entrar na conta, os simuladores guardam um rascunho no armazenamento da aba (<code>sessionStorage</code>). Ele não é enviado a nós.
               </p>
               <ul className="list-disc space-y-2 pl-5">
-                <li><strong>Guarda:</strong> órgão, etapa, valores e opções preenchidos, inclusive o nome das rubricas que você cria. Com a conta aberta, guarda também um código curto, que só diz se o rascunho é da mesma conta.</li>
+                <li><strong>Guarda na simulação avançada:</strong> órgão, etapa, valores e opções preenchidos, inclusive o nome das rubricas que você cria.</li>
+                <li><strong>Guarda na simulação rápida:</strong> órgão, mês e ano, cargo, padrão, função, gratificação de atividade e a escolha de previdência sobre ela, qualificação, dependentes, regime previdenciário e confirmação, além do vínculo com o rascunho da simulação avançada do mesmo órgão (sem duplicar os lançamentos exclusivos do avançado).</li>
+                <li><strong>Com a conta aberta:</strong> guarda também um código curto, que só diz se o rascunho é da mesma conta.</li>
                 <li><strong>Não guarda:</strong> nome, observações, dados bancários, justificativas, números de processo ou documento e resultados do cálculo.</li>
-                <li><strong>É apagado:</strong> ao fechar a aba, ao usar “Apagar rascunho” ou “Limpar”, ao sair da conta, quando a sessão expira e quando a conta muda. Se o navegador reabrir uma aba fechada, o rascunho pode voltar com ela.</li>
+                <li><strong>É apagado:</strong> ao fechar a aba, ao usar “Apagar rascunho” ou “Limpar”, ao sair da conta, quando a sessão expira e quando a conta muda. Na simulação rápida, abrir a página por um link do site fora da troca de modo também limpa o rascunho anterior dela. Se o navegador reabrir uma aba fechada, o rascunho pode voltar com ela.</li>
               </ul>
             </div>
           </div>

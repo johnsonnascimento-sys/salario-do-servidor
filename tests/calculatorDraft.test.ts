@@ -3,9 +3,11 @@ import test from 'node:test';
 import { INITIAL_STATE, type CalculatorState } from '../src/types';
 import { buildDraftState, isDraftFrom, readCalculatorDraft, saveCalculatorDraft } from '../src/utils/calculatorDraft';
 import { CALCULATED_STATE_KEYS, hydrateCalculatorState, PERSISTED_CALCULATED_INPUT_KEYS } from '../src/utils/calculatorState';
-import { clearCalculatorDraftFromOtherAccount, clearPrivateCalculatorData, draftAccountMark } from '../src/utils/privateSessionStorage';
+import { clearCalculatorDraftFromOtherAccount, clearPrivateCalculatorData, draftAccountMark, nextTabDraftSeq } from '../src/utils/privateSessionStorage';
+import { isQuickDraftFrom, readQuickSimulationDraft, saveQuickSimulationDraft } from '../src/utils/quickSimulationDraft';
 
 const CHAVE = 'sds_calculator_tab_draft_v1';
+const CHAVE_RAPIDA = 'sds_quick_simulation_tab_draft_v1';
 const CONTA_A = '14000000-0000-4000-8000-000000000001';
 const CONTA_B = '14000000-0000-4000-8000-000000000002';
 
@@ -115,4 +117,61 @@ test('saída, expiração e troca de conta apagam o rascunho e preservam a sess�
         assert.equal(aba.size, 0);
         assert.deepEqual([...site.keys()], ['sb-conta-auth-token', 'theme']);
     });
+});
+
+const rascunhoRapido = (extra = {}) => ({
+    account: null,
+    slug: 'tst',
+    reference: { year: '2026', month: '12' },
+    wanted: { cargo: 'analista', padrao: 'C13', funcao: '0', gratEspecificaTipo: '0' as const },
+    dependents: '0',
+    regimePrev: 'antigo' as const,
+    ...extra,
+});
+
+test('rascunho da rápida guarda só na aba, valida formato, gera seq crescente e isola por conta', () => {
+    const [a, b] = [draftAccountMark(CONTA_A), draftAccountMark(CONTA_B)];
+    comArmazenamento((aba, site) => {
+        const antes = new Map(site);
+        assert.equal(nextTabDraftSeq(), 1);
+        assert.equal(saveQuickSimulationDraft(rascunhoRapido({ account: a, linkedAdvancedSlug: 'tst' })), true);
+        const lido = readQuickSimulationDraft();
+        assert.ok(lido);
+        assert.equal(lido.seq, 1);
+        assert.equal(lido.linkedAdvancedSlug, 'tst');
+        assert.equal(saveCalculatorDraft(rascunho({ account: a })), true);
+        assert.equal(readCalculatorDraft()?.seq, 2);
+        assert.equal(saveQuickSimulationDraft(rascunhoRapido({ account: a })), true);
+        assert.equal(readQuickSimulationDraft()?.seq, 3);
+        assert.deepEqual(site, antes);
+
+        assert.equal(isQuickDraftFrom(readQuickSimulationDraft()!, a), true);
+        assert.equal(isQuickDraftFrom(readQuickSimulationDraft()!, b), false);
+        assert.equal(isQuickDraftFrom(readQuickSimulationDraft()!, null), false);
+
+        clearCalculatorDraftFromOtherAccount(CONTA_A);
+        assert.equal(aba.has(CHAVE_RAPIDA), true);
+        assert.equal(aba.has(CHAVE), true);
+
+        clearCalculatorDraftFromOtherAccount(CONTA_B);
+        assert.equal(aba.has(CHAVE_RAPIDA), false);
+        assert.equal(aba.has(CHAVE), false);
+
+        saveQuickSimulationDraft(rascunhoRapido({ account: a }));
+        saveCalculatorDraft(rascunho({ account: a }));
+        clearPrivateCalculatorData();
+        assert.equal(aba.size, 0);
+
+        for (const invalido of ['{', 'null', '{"version":2}', '{"version":1,"account":null,"seq":-1,"slug":"tst","reference":{"year":"2026","month":"12"},"wanted":{},"dependents":"0","regimePrev":"antigo"}']) {
+            aba.set(CHAVE_RAPIDA, invalido);
+            assert.equal(readQuickSimulationDraft(), null, invalido);
+        }
+    });
+
+    comArmazenamento(aba => {
+        assert.equal(saveQuickSimulationDraft(rascunhoRapido()), false);
+        assert.equal(aba.size, 0);
+    }, true);
+    assert.equal(saveQuickSimulationDraft(rascunhoRapido()), false, 'sem janela');
+    assert.equal(readQuickSimulationDraft(), null);
 });

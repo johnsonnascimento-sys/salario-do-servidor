@@ -27,7 +27,7 @@ import { isSavedStatePayrollActive, recalculatedNotice, savedStateCivilNotice, t
 import { clearLegacyCalculatorStorage, draftAccountMark } from '../utils/privateSessionStorage';
 import { useDraftToRestore } from '../components/Calculator/hooks/useCalculatorDraft';
 
-export const useCalculator = () => {
+export const useCalculator = (options?: { hasInMemoryResumed?: boolean }) => {
     const { slug } = useParams<{ slug: string }>();
     const navigate = useNavigate();
     const location = useLocation();
@@ -35,13 +35,18 @@ export const useCalculator = () => {
     const stateEditPayslipId = navigationState?.editPayslipId;
     const queryEditPayslipId = new URLSearchParams(location.search).get('editPayslipId') || undefined;
     const editPayslipId = stateEditPayslipId || queryEditPayslipId;
-    const isRestoringSavedSnapshot = Boolean(editPayslipId || navigationState?.restoreSnapshot?.calculatorState);
+    const isRestoringSavedSnapshot = Boolean(
+        editPayslipId || navigationState?.restoreSnapshot?.calculatorState || navigationState?.resumeAdvanced,
+    );
     const { user, loading: authLoading, sessionEpoch = 0 } = useUserAuth();
     const account = draftAccountMark(user?.id);
+    const accountKnown = Boolean(user) || !authLoading;
     const draftToRestore = useDraftToRestore({
-        slug, account, accountKnown: Boolean(user) || !authLoading, locationKey: location.key,
+        slug, account, accountKnown, locationKey: location.key,
         savedPayslip: Boolean(editPayslipId), startBlank: Boolean(navigationState?.startBlank),
         hasSnapshot: Boolean(navigationState?.restoreSnapshot?.calculatorState),
+        resumeAdvanced: navigationState?.resumeAdvanced,
+        hasInMemoryResumed: Boolean(options?.hasInMemoryResumed),
     });
     const prevAuthSessionRef = useRef<{ userId: string | null; epoch: number }>({
         userId: user?.id ?? null,
@@ -287,6 +292,7 @@ export const useCalculator = () => {
         slug,
         selectingCareer,
         account,
+        accountKnown,
         sessionEpoch,
         draftToRestore,
         loggedUserName,
