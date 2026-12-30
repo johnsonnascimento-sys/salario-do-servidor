@@ -15,9 +15,7 @@ test('metadados acompanham cada página e não vazam para a página inicial', as
   }
   await page.goto('/simulador/tst', { waitUntil: 'domcontentloaded' });
   await expect(page).toHaveTitle(seo.tst.title);
-  const menu = page.locator('summary[aria-label="Menu do site"]');
-  if (await menu.isVisible()) await menu.click();
-  await page.getByRole('link', { name: /início/i }).filter({ visible: true }).first().click();
+  await page.getByRole('link', { name: 'Salário do Servidor', exact: true }).first().click();
   await expect(page).not.toHaveTitle(seo.tst.title);
   await expect(page.locator('meta[name="description"]')).not.toHaveAttribute('content', seo.tst.description);
   await expect(page.locator('link[rel="canonical"][href$="/simulador/tst"]')).toHaveCount(0);
