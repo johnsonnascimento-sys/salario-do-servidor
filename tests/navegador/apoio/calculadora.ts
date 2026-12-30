@@ -24,7 +24,7 @@ export async function mockDatabase(
     opcoes: { catalogoCompleto?: boolean; regrasDoOrgao?: Record<string, unknown> } = {},
 ) {
     let conectado = holerites.length ? conta(USUARIO.email) : null;
-    const sheet = read(`supabase/catalogs/pju/${slug}.json`);
+    const sheet = read(`supabase/catalogs/${slug === 'mpu' ? 'mpu' : 'pju'}/${slug}.json`);
     if (opcoes.regrasDoOrgao) Object.assign(sheet.configuration, opcoes.regrasDoOrgao);
     const rows = (opcoes.catalogoCompleto ? ['pju', 'mpu'].flatMap(branch =>
         readdirSync(new URL(`../../../supabase/catalogs/${branch}`, import.meta.url))

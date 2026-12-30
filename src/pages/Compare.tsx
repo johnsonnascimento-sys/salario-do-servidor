@@ -5,6 +5,7 @@ import { CompareColumnPicker } from '../components/Compare/CompareColumnPicker';
 import { ComparePremises } from '../components/Compare/ComparePremises';
 import { CompareResultTable } from '../components/Compare/CompareResultTable';
 import { useDocumentSeo } from '../hooks/useDocumentSeo';
+import pagesSeo from '../content/page-seo.json';
 import { configService } from '../services/config/ConfigService';
 import { mapEffectiveConfigToCourtConfig } from '../services/config/mapEffectiveConfig';
 import { listRawPublicOrgCatalog } from '../services/config/orgCatalogService';
@@ -38,11 +39,7 @@ interface Computed {
 }
 
 export default function Compare() {
-  useDocumentSeo({
-    title: 'Comparar cargos | Salário do Servidor',
-    description: 'Compare a remuneração estimada de cargos do PJU e do MPU.',
-    path: '/comparar',
-  });
+  useDocumentSeo({ ...pagesSeo.comparar, path: '/comparar' });
 
   const [orgs, setOrgs] = useState<ComparableOrg[]>([]);
   const [catalogLoaded, setCatalogLoaded] = useState(false);

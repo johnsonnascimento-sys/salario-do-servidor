@@ -52,7 +52,8 @@ export function useDocumentSeo(options: DocumentSeoOptions) {
   } = options;
 
   useEffect(() => {
-    const canonicalUrl = `${SITE_ORIGIN}${path.startsWith('/') ? path : `/${path}`}`;
+    const cleanPath = path.split(/[?#]/, 1)[0];
+    const canonicalUrl = `${SITE_ORIGIN}${cleanPath.startsWith('/') ? cleanPath : `/${cleanPath}`}`;
     document.title = title;
 
     upsertMeta('meta[name="description"]', { name: 'description' }, description);
@@ -139,5 +140,16 @@ export function useDocumentSeo(options: DocumentSeoOptions) {
       '@context': 'https://schema.org',
       '@graph': graph,
     });
+
+    return () => {
+      document.title = 'Simulador de salário do PJU e do MPU | Salário do Servidor';
+      upsertMeta('meta[name="description"]', { name: 'description' }, 'Simulador de salário para servidores do PJU e do MPU, item por item: vencimento, gratificações, adicionais, previdência, imposto de renda, férias, 13º salário e verbas eventuais.');
+      document.head.querySelector('link[rel="canonical"]')?.remove();
+      document.head.querySelector('meta[property="og:url"]')?.remove();
+      document.head.querySelector('script[data-seo-jsonld="true"]')?.remove();
+      upsertMeta('meta[property="og:title"]', { property: 'og:title' }, document.title);
+      upsertMeta('meta[property="og:description"]', { property: 'og:description' }, 'Simulador de salário para servidores do PJU e do MPU.');
+      upsertMeta('meta[property="og:type"]', { property: 'og:type' }, 'website');
+    };
   }, [title, description, path, type, publishedOrUpdated, breadcrumbs, faq, schemaKind]);
 }
