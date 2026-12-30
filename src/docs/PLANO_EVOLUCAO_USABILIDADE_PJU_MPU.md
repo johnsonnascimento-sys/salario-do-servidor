@@ -215,6 +215,13 @@ Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem depend
 
 - [ ] Johnson termina a simulação no celular, sem ajuda, em até 2 minutos. A confirmação cabe a Johnson.
 
+**Registro:** 29/12/2026, [PR 245](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/245).
+
+- **Paridade:** `tests/navegador/simulacaoRapida.spec.ts` compara os três totais com o simulador preenchido do zero em TST, JMU, CJF e MPU, de dezembro de 2025 a dezembro de 2026. Os casos incluem a troca anual de tabelas, o auxílio-alimentação proporcional de fevereiro e a troca salarial de julho.
+- **Outras verificações:** os oito líquidos de referência do TST, transferência das entradas e do regime, avisos ao faltar tabela ou ao ficar pendente o cálculo, controles por teclado e ausência de sobreposição e rolagem lateral em 320, 390, 768 e 1.280 pixels. A publicação estática é conferida em `test:content` e em `tests/navegador/seoBuild.spec.ts`.
+- **Comandos:** `typecheck`, `validate:calculator-modules`, `test:content`, `test:all`, `build` e `test:browser`. Os resultados ficam na descrição e nas checagens do PR.
+- **Capturas:** [formulário no celular](capturas/simulacao-rapida/simulacao-rapida-390px.png), [parcelas no celular](capturas/simulacao-rapida/simulacao-rapida-390px-resultado.png) e [computador](capturas/simulacao-rapida/simulacao-rapida-1280px.png).
+
 ## Entrega 7: Comparar com o contracheque
 
 - [ ] Digitar os valores reais ao lado dos simulados, item por item.
