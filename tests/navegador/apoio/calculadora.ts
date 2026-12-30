@@ -93,11 +93,16 @@ export async function abrirComHolerites(page: Page, caminho: string, holerites: 
 }
 
 export async function irPara(page: Page, etapa: string) {
-    const abrirEtapas = page.getByRole('button', { name: 'Abrir etapas da simulação' });
-    const noCelular = await abrirEtapas.isVisible();
-    if (noCelular) await abrirEtapas.click();
-    const etapas = noCelular ? page.getByRole('dialog') : page.getByRole('navigation', { name: 'Etapas da simulação' });
-    await etapas.getByRole('button', { name: etapa }).click();
+    const abrirEtapas = page.getByRole('button', { name: 'Abrir etapas da simulação', exact: true });
+    const menuComputador = page.getByRole('navigation', { name: 'Etapas da simulação' }).locator('.calculator-nav-desktop');
+    const botaoComputador = menuComputador.getByRole('button', { name: etapa });
+    const controle = abrirEtapas.or(botaoComputador).filter({ visible: true });
+    const noCelular = await controle.getAttribute('aria-haspopup') === 'dialog';
+    await controle.click();
+    if (noCelular) {
+        const menuCelular = page.getByRole('dialog', { name: 'Etapas da simulação' });
+        await menuCelular.getByRole('button', { name: etapa }).click();
+    }
     await expect(page.getByRole('heading', { name: etapa, level: 2, exact: true })).toBeVisible();
 }
 
