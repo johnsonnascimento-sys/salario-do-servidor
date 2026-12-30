@@ -2,7 +2,7 @@
 
 - A simulação rápida oferece as gratificações de atividade externa e de segurança conforme o cadastro do órgão, incluindo a modalidade de pesquisa e análise quando disponível.
 - A contribuição sobre a gratificação começa com a seleção da calculadora completa e pode ser ajustada. “Adicionar mais itens” mantém a gratificação e a escolha previdenciária.
-- O plano registra os 50 segundos informados por Johnson no teste da versão anterior no celular.
+- O plano registra os 50 segundos que Johnson levou para chegar ao líquido no celular, sem ajuda, na versão anterior.
 
 ## Simulação rápida de salário — 29/12/2026
 

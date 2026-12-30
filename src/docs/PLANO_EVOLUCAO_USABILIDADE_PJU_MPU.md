@@ -1,7 +1,7 @@
 # Plano de evolução da usabilidade: PJU e MPU
 
 **Data:** 29/12/2026  
-**Status:** entregas 0 a 3 concluídas nos PRs 235 a 238; entrega 4 concluída nos [PRs 239](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/239), [240](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/240) e [241](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/241). Entrega 5 encerrada com dispensa do teste com colegas. Entrega 6 em validação; entregas 7 e 8 ainda não começaram.
+**Status:** entregas 0 a 3 concluídas nos PRs 235 a 238; entrega 4 concluída nos [PRs 239](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/239), [240](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/240) e [241](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/241). Entrega 5 encerrada com dispensa do teste com colegas. Entrega 6 com teste no celular confirmado e PR em revisão. Entregas 7 e 8 ainda não começaram.
 
 **Base da análise:** avaliações independentes realizadas pelo Codex e pelo Claude.  
 **Referências:** [regras do projeto](../../PROJECT_RULES.md), [plano de segurança](PLANO_SEGURANCA.md) (item 09) e [plano de foco PJU/MPU](PLANO_FOCO_PJU_MPU_2026-12-28.md).
@@ -214,8 +214,8 @@ Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem depend
 
 **Pronto quando:** as duas telas derem o mesmo líquido, bruto e descontos para os mesmos dados.
 
-- [ ] Johnson termina a simulação no celular, sem ajuda, em até 2 minutos. A confirmação cabe a Johnson.
-- **Medição em 30/12/2026:** Johnson informou 50 segundos no celular, na versão anterior à inclusão de GAE e GAS. A confirmação de que o preenchimento foi sem ajuda fica pendente.
+- [x] Johnson termina a simulação no celular, sem ajuda, em até 2 minutos.
+- **Medição em 30/12/2026:** Johnson confirmou que chegou ao líquido em 50 segundos, no celular e sem ajuda. Ele testou a versão anterior à inclusão de GAE e GAS.
 
 **Registro:** 29/12/2026, [PR 245](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/245).
 
