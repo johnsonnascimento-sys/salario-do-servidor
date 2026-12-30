@@ -196,11 +196,11 @@ Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem depend
 
 **Pronto quando:** as dificuldades estiverem anotadas e a entrega 6 ajustada a elas.
 
-**Registro:** 29/12/2026, PR a informar. HTML estático e sitemap cobrem os simuladores ativos ou beta e o comparador; o roteiro está em [ROTEIRO_TESTE_COLEGAS.md](ROTEIRO_TESTE_COLEGAS.md).
+**Registro:** 29/12/2026, [PR 242](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/242). HTML estático e sitemap cobrem os simuladores ativos ou beta e o comparador; o roteiro está em [ROTEIRO_TESTE_COLEGAS.md](ROTEIRO_TESTE_COLEGAS.md).
 
 - **Medição:** pendente de decisão do Johnson. O plano Hobby da Vercel não aceita eventos personalizados (conferido em 29/12/2026). Nenhuma alternativa de contagem foi implementada; a atualização da Privacidade depende dessa decisão.
 - **Colegas:** roteiro preparado; recrutamento, testes e registro das dificuldades continuam pendentes.
-- **Testes:** a registrar após a execução.
+- **Testes:** `typecheck`, `validate:calculator-modules`, `test:content`, `test:all` e `build` passaram; o build usou configuração pública fictícia. A abertura do build no computador e no celular foi conferida para TST, MPU e comparador com dados fictícios. A suíte completa de navegador está em execução.
 
 ## Entrega 6: Simulação rápida
 
