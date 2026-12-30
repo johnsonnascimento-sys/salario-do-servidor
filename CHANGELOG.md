@@ -1,7 +1,7 @@
 ## Títulos curtos no Google e gabarito do teste com colegas — 29/12/2026
 
 - Títulos dos simuladores e do comparador com até 60 caracteres, para não serem cortados na busca, e descrições reescritas com até 160. `npm run test:content` confere os limites.
-- O roteiro de teste com colegas traz o líquido esperado de cada tarefa, e a ficha registra o líquido encontrado e se a pessoa percebeu o erro.
+- O roteiro de teste com colegas traz o líquido esperado de cada tarefa, e a ficha registra o líquido encontrado e se a pessoa percebeu o erro. O recém-ingresso passa a usar o regime limitado ao teto do INSS, o habitual de quem entra hoje.
 - Separados neste arquivo os registros da busca no Google e da busca por região, que estavam misturados.
 - **Não muda:** cálculo, normas, banco e catálogo.
 

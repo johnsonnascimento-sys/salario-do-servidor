@@ -10,7 +10,7 @@ Não use nem anote nome, CPF, matrícula ou contracheque real. Quem acompanha ap
 
 ## Tarefas
 
-1. **Recém-ingresso, no celular:** você é uma pessoa recém-ingressa na Justiça do Trabalho, técnica A1, em dezembro de 2026, sem função, qualificação ou dependentes, no regime sem limite do teto do INSS e sem Funpresp. Descubra o líquido estimado.
+1. **Recém-ingresso, no celular:** você é uma pessoa recém-ingressa na Justiça do Trabalho, técnica A1, em dezembro de 2026, sem função, qualificação ou dependentes, no regime limitado ao teto do INSS e sem Funpresp. Descubra o líquido estimado.
 2. **Servidor experiente:** reproduza o contracheque fictício abaixo e encontre o líquido. Use dezembro de 2026, Justiça do Trabalho (TST), cargo técnico, padrão A1, sem função, sem adicional de qualificação, sem dependentes, regime sem limite do teto do INSS, sem Funpresp e sem outras verbas ou descontos.
 3. **Oficial de justiça:** simule dezembro de 2026 na Justiça do Trabalho para analista A1, no regime sem limite do teto do INSS, sem função, sem adicional de qualificação, sem dependentes e sem Funpresp, e inclua a Gratificação de Atividade Externa (GAE).
 4. **Quem fez hora extra:** simule dezembro de 2026 na Justiça do Trabalho para técnico A1, no regime sem limite do teto do INSS, sem função, sem adicional de qualificação, sem dependentes e sem Funpresp, e inclua uma hora e meia de hora extra feita em dia útil.
@@ -37,7 +37,7 @@ Não mostre à pessoa. Se o valor dela for diferente, não corrija durante a tar
 
 | Tarefa | Líquido esperado | Conferência |
 |---|---:|---|
-| 1 | R$ 9.004,21 | |
+| 1 | R$ 9.140,99 | Sem o limite do teto do INSS, seria R$ 9.004,21 |
 | 2 | R$ 9.004,21 | Todas as linhas iguais às do contracheque fictício |
 | 3 | R$ 14.281,23 | Sem a GAE, seria R$ 12.865,08 |
 | 4 | R$ 9.083,96 | Hora extra de R$ 109,99, a 50%. Sem ela, seria R$ 9.004,21 |
