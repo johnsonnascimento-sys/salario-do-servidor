@@ -37,20 +37,21 @@ export function useQuickSimulationSession(loaded?: { slug: string; config?: Cour
   const authSession = `${sessionEpoch}:${account ?? ''}`;
   const fromAdvancedKey = (location.state as { fromAdvanced?: string } | null)?.fromAdvanced;
   const inMemoryAdvanced = layout.readAdvanced(fromAdvancedKey);
+  const preferInMemory = Boolean(inMemoryAdvanced && navigationType !== 'POP');
 
   const [waitingAccount, setWaitingAccount] = useState(() =>
-    navigationType === 'POP' && !inMemoryAdvanced &&
-    Boolean(readQuickSimulationDraft() || (fromAdvancedKey && readCalculatorDraft())),
+    navigationType === 'POP' &&
+    Boolean(readQuickSimulationDraft() || readCalculatorDraft()),
   );
-  const [slug, setSlug] = useState(inMemoryAdvanced?.slug ?? '');
-  const [wanted, setWanted] = useState<Partial<QuickSelection>>(inMemoryAdvanced?.quick?.wanted ?? {});
-  const [reference, setReference] = useState(() => inMemoryAdvanced?.quick?.reference ?? todayReference());
-  const [dependents, setDependents] = useState(String(inMemoryAdvanced?.quick?.dependents ?? 0));
-  const [regimePrev, setRegime] = useState<PensionRegimeGroup>(inMemoryAdvanced?.quick?.regimePrev ?? 'antigo');
+  const [slug, setSlug] = useState(preferInMemory ? (inMemoryAdvanced?.slug ?? '') : '');
+  const [wanted, setWanted] = useState<Partial<QuickSelection>>(preferInMemory ? (inMemoryAdvanced?.quick?.wanted ?? {}) : {});
+  const [reference, setReference] = useState(() => (preferInMemory ? inMemoryAdvanced?.quick?.reference : undefined) ?? todayReference());
+  const [dependents, setDependents] = useState(String((preferInMemory ? inMemoryAdvanced?.quick?.dependents : undefined) ?? 0));
+  const [regimePrev, setRegime] = useState<PensionRegimeGroup>((preferInMemory ? inMemoryAdvanced?.quick?.regimePrev : undefined) ?? 'antigo');
   const [confirmation, setConfirmation] = useState<CalculatorState['regimePrevConfirmacao']>(
-    inMemoryAdvanced?.quick?.regimePrevConfirmacao,
+    preferInMemory ? inMemoryAdvanced?.quick?.regimePrevConfirmacao : undefined,
   );
-  const [linkedAdvancedSlug, setLinkedAdvancedSlug] = useState<string | undefined>(inMemoryAdvanced?.slug);
+  const [linkedAdvancedSlug, setLinkedAdvancedSlug] = useState<string | undefined>(preferInMemory ? inMemoryAdvanced?.slug : undefined);
   const [linkedAdvancedDraft, setLinkedAdvancedDraft] = useState<CalculatorDraft | null>(null);
   const [pendingAdvancedSync, setPendingAdvancedSync] = useState<CalculatorDraft | null>(null);
   const [draftBlocked, setDraftBlocked] = useState(false);
@@ -96,11 +97,16 @@ export function useQuickSimulationSession(loaded?: { slug: string; config?: Cour
     resolvedEntryRef.current = location.key;
     setWaitingAccount(false);
 
-    if (inMemoryAdvanced) {
+    const rawQuick = readQuickSimulationDraft();
+    const storedQuick = rawQuick && isQuickDraftFrom(rawQuick, account) ? rawQuick : null;
+    if (rawQuick && !storedQuick) clearQuickSimulationDraft();
+
+    const rawAdv = readCalculatorDraft();
+    const validAdv = rawAdv && isDraftFrom(rawAdv, account) ? rawAdv : null;
+
+    if (inMemoryAdvanced && (preferInMemory || (!storedQuick && !validAdv))) {
       const quick = inMemoryAdvanced.quick;
-      const rawAdv = readCalculatorDraft();
-      const matchingAdv = rawAdv && isDraftFrom(rawAdv, account) && rawAdv.slug === inMemoryAdvanced.slug
-        ? rawAdv : null;
+      const matchingAdv = validAdv && validAdv.slug === inMemoryAdvanced.slug ? validAdv : null;
       setLinkedAdvancedSlug(inMemoryAdvanced.slug);
       setLinkedAdvancedDraft(matchingAdv);
       setPendingAdvancedSync(null);
@@ -133,15 +139,9 @@ export function useQuickSimulationSession(loaded?: { slug: string; config?: Cour
       return;
     }
 
-    const rawQuick = readQuickSimulationDraft();
-    const storedQuick = rawQuick && isQuickDraftFrom(rawQuick, account) ? rawQuick : null;
-    if (rawQuick && !storedQuick) clearQuickSimulationDraft();
-
-    const rawAdv = readCalculatorDraft();
-    const validAdv = rawAdv && isDraftFrom(rawAdv, account) ? rawAdv : null;
-
     if (storedQuick) {
-      const matchingAdv = storedQuick.linkedAdvancedSlug && validAdv?.slug === storedQuick.linkedAdvancedSlug
+      const candidateAdvSlug = storedQuick.linkedAdvancedSlug ?? inMemoryAdvanced?.slug;
+      const matchingAdv = candidateAdvSlug && validAdv?.slug === candidateAdvSlug
         ? validAdv : null;
       if (matchingAdv && (matchingAdv.seq ?? 0) > storedQuick.seq) {
         setSlug(matchingAdv.slug);
@@ -159,20 +159,20 @@ export function useQuickSimulationSession(loaded?: { slug: string; config?: Cour
         setRegime(storedQuick.regimePrev);
         setConfirmation(storedQuick.regimePrevConfirmacao);
       }
-      setLinkedAdvancedSlug(matchingAdv ? matchingAdv.slug : undefined);
+      setLinkedAdvancedSlug(matchingAdv ? matchingAdv.slug : storedQuick.linkedAdvancedSlug);
       setLinkedAdvancedDraft(matchingAdv);
       setPendingAdvancedSync(null);
       return;
     }
 
-    if (fromAdvancedKey && validAdv) {
+    if ((fromAdvancedKey || inMemoryAdvanced) && validAdv) {
       setSlug(validAdv.slug);
       setLinkedAdvancedSlug(validAdv.slug);
       setLinkedAdvancedDraft(validAdv);
       setPendingAdvancedSync(validAdv);
       touchedRef.current = false;
     }
-  }, [accountKnown, account, location.key, navigationType, fromAdvancedKey, inMemoryAdvanced]);
+  }, [accountKnown, account, location.key, navigationType, fromAdvancedKey, inMemoryAdvanced, preferInMemory]);
 
   // Quando o avançado foi alterado depois da rápida (ex.: voltar do navegador), sincroniza após carregar a config.
   useEffect(() => {
@@ -226,8 +226,6 @@ export function useQuickSimulationSession(loaded?: { slug: string; config?: Cour
   const handleOrg = (nextSlug: string) => {
     markEdited();
     if (nextSlug !== slug) {
-      setLinkedAdvancedSlug(undefined);
-      setLinkedAdvancedDraft(null);
       setWanted({});
     }
     setSlug(nextSlug);
@@ -259,21 +257,26 @@ export function useQuickSimulationSession(loaded?: { slug: string; config?: Cour
   };
 
   const config = loaded?.slug === slug ? loaded.config : undefined;
-  const returnVisit: AdvancedSimulationVisit | undefined =
+  const draftReturnVisit: AdvancedSimulationVisit | undefined =
+    linkedAdvancedDraft && linkedAdvancedDraft.slug === slug && linkedAdvancedSlug === slug
+      ? (() => {
+          const state = hydrateCalculatorState(linkedAdvancedDraft.state);
+          return {
+            key: `draft:${slug}`,
+            slug,
+            step: linkedAdvancedDraft.step,
+            state,
+            quick: config ? quickInputsFromAdvanced(state, config) : undefined,
+          };
+        })()
+      : undefined;
+  const memoryReturnVisit: AdvancedSimulationVisit | undefined =
     inMemoryAdvanced && inMemoryAdvanced.slug === slug && linkedAdvancedSlug === slug
       ? inMemoryAdvanced
-      : linkedAdvancedDraft && linkedAdvancedDraft.slug === slug && linkedAdvancedSlug === slug
-        ? (() => {
-            const state = hydrateCalculatorState(linkedAdvancedDraft.state);
-            return {
-              key: `draft:${slug}`,
-              slug,
-              step: linkedAdvancedDraft.step,
-              state,
-              quick: config ? quickInputsFromAdvanced(state, config) : undefined,
-            };
-          })()
-        : undefined;
+      : undefined;
+  const returnVisit: AdvancedSimulationVisit | undefined = preferInMemory
+    ? memoryReturnVisit ?? draftReturnVisit
+    : draftReturnVisit ?? memoryReturnVisit;
 
   return {
     slug,

@@ -5,7 +5,7 @@ import type { CalculatorNavigationState } from '../../../types/calculatorRestore
 import { applyCalculatorFormPatch } from '../../../utils/calculatorFormPatch';
 import { hydrateCalculatorState } from '../../../utils/calculatorState';
 import { buildDraftState, isDraftFrom, readCalculatorDraft, saveCalculatorDraft, type CalculatorDraft } from '../../../utils/calculatorDraft';
-import { clearCalculatorDraft } from '../../../utils/privateSessionStorage';
+import { clearCalculatorDraft, clearQuickSimulationDraft } from '../../../utils/privateSessionStorage';
 
 export type DraftToRestore =
     /** Há rascunho, mas ainda não se sabe de quem é a sessão. */
@@ -140,6 +140,7 @@ export function useCalculatorDraftAutosave({
         touched.current = false;
         autoPersistedEntry.current = entryKey;
         clearCalculatorDraft();
+        clearQuickSimulationDraft();
     }, [entryKey]);
 
     return {
