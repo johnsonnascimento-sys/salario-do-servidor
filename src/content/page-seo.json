@@ -53,5 +53,10 @@
     "title": "Comparar salários de cargos do Judiciário e do MPU",
     "description": "Compare o salário bruto e o líquido de cargos do Poder Judiciário da União (PJU) e do Ministério Público da União (MPU), com as mesmas premissas.",
     "heading": "Comparar cargos do PJU e do MPU"
+  },
+  "simulacao-rapida": {
+    "title": "Simulação rápida de salário do Judiciário e do MPU",
+    "description": "Estime em uma tela o salário líquido de servidores do Poder Judiciário da União e do Ministério Público da União, com as tabelas do mês escolhido.",
+    "heading": "Simulação rápida"
   }
 }

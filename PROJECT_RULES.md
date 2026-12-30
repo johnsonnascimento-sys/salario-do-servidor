@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 29/12/2026 21:57
+Atualizado em: 29/12/2026 23:42
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -107,6 +107,12 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 2. As páginas organizam a coleta dos dados; não duplicam nem alteram os valores e regras do motor oficial.
 3. A folha militar estadual segue a mesma estrutura, com roteiro próprio descrito em [Remuneração de militar estadual](src/docs/regras/REMUNERACAO_MILITAR.md).
 4. A folha civil estadual tem motor próprio, descrito em [Remuneração de servidor civil estadual](src/docs/regras/REMUNERACAO_CIVIL_ESTADUAL.md). A tela usa as mesmas 12 etapas, com casca comum à folha militar (`StatePayrollShell.tsx`).
+
+### 4.1 Simulação rápida
+
+1. `/simulacao-rapida` atende servidores efetivos de órgãos ativos ou em beta do PJU e do MPU, conforme o catálogo. As opções e o cálculo usam os serviços compartilhados com o comparador e a competência escolhida.
+2. Sem tabela aplicável à competência ou com o cálculo pendente, a tela exibe um aviso e omite valores. A barra de líquido tem espaço próprio no celular, abaixo da área rolável.
+3. “Adicionar mais itens” transfere as entradas e a resposta sobre previdência para a calculadora por estado de navegação. A medição de acesso usa apenas o caminho da página.
 
 ### 4.2 Descontos e entradas
 

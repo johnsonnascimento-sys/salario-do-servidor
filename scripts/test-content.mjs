@@ -162,10 +162,11 @@ test('SEO estático cobre exatamente os órgãos ativos ou beta do PJU e MPU', a
     for (const org of active) assert.equal(/beta/i.test(seo[org.org_slug].description), org.status === 'beta', org.org_slug);
     const paths = [...sitemap.matchAll(/<loc>https:\/\/www\.salariodoservidor\.com\.br(\/simulador\/[^<]+)<\/loc>/g)].map(m => m[1]).sort();
     assert.deepEqual(paths, active.map(o => `/simulador/${o.org_slug}`).sort());
-    assert.ok(sitemap.includes('/comparar</loc>'));
+    const standalonePages = ['comparar', 'simulacao-rapida'];
+    for (const slug of standalonePages) assert.ok(sitemap.includes(`/${slug}</loc>`));
     const unique = { title: new Set(), description: new Set(), canonical: new Set() };
-    for (const slug of [...active.map(o => o.org_slug), 'comparar']) {
-      const path = slug === 'comparar' ? '/comparar' : `/simulador/${slug}`;
+    for (const slug of [...active.map(o => o.org_slug), ...standalonePages]) {
+      const path = standalonePages.includes(slug) ? `/${slug}` : `/simulador/${slug}`;
       const html = readFileSync(join(dir, path, 'index.html'), 'utf8');
       const title = html.match(/<title>(.*?)<\/title>/g) ?? [];
       const description = html.match(/<meta name="description" content="([^"]*)" \/>/g) ?? [];
@@ -178,6 +179,6 @@ test('SEO estático cobre exatamente os órgãos ativos ou beta do PJU e MPU', a
       for (const field of ['og:title', 'og:description', 'og:url', 'og:type']) assert.ok(html.includes(`property="${field}"`));
       unique.title.add(title[0]); unique.description.add(description[0]); unique.canonical.add(canonical[0]);
     }
-    for (const values of Object.values(unique)) assert.equal(values.size, active.length + 1);
+    for (const values of Object.values(unique)) assert.equal(values.size, active.length + standalonePages.length);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

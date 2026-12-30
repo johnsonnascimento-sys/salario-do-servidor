@@ -32,7 +32,9 @@ export const PensionRegimeQuestion: React.FC<{
     nets: RegimeNet[] | null;
     onAnswer: (answer: PensionRegimeAnswer) => void;
     styles: any;
-}> = ({ state, nets, onAnswer, styles }) => {
+    intro?: string;
+    headingAs?: 'h2' | 'h4';
+}> = ({ state, nets, onAnswer, styles, intro, headingAs: Heading = 'h4' }) => {
     const id = useId();
     const status = describePensionRegime(state);
     if (!status || status.confirmation === 'nao_se_aplica') return null;
@@ -44,8 +46,9 @@ export const PensionRegimeQuestion: React.FC<{
                 <PensionRegimeGuidance />
                 <HelpContentLinks guides={['contribuicao-previdenciaria-pss-funpresp']} tables={['pss']} />
             </> }}>
-                <h4 id={`${id}-titulo`} className="text-h5 font-bold tracking-tight text-brand-ink dark:text-white">Regime previdenciário</h4>
+                <Heading id={`${id}-titulo`} className="text-h5 font-bold tracking-tight text-brand-ink dark:text-white">Regime previdenciário</Heading>
             </CalculatorCardHeading>
+            {intro && <p className="text-body-sm text-neutral-700 dark:text-neutral-300">{intro}</p>}
             <fieldset aria-describedby={`${id}-situacao`} className="space-y-2">
                 <legend className="text-body text-neutral-700 dark:text-neutral-200">Como é a sua contribuição para a previdência (PSS)?</legend>
                 {OPTIONS.map(option => (

@@ -24,6 +24,7 @@ import GuideDetail from './pages/GuideDetail';
 import TablesIndex from './pages/TablesIndex';
 import TableDetail from './pages/TableDetail';
 import Compare from './pages/Compare';
+import QuickSimulation from './pages/QuickSimulation';
 import UserAccess from './pages/UserAccess';
 import UserDashboard from './pages/UserDashboard';
 import UserPayslipsPage from './pages/UserPayslipsPage';
@@ -108,6 +109,7 @@ function App() {
             <Route path="/tabelas" element={<TablesIndex />} />
             <Route path="/tabelas/:slug" element={<TableDetail />} />
             <Route path="/comparar" element={<Compare />} />
+            <Route path="/simulacao-rapida" element={<QuickSimulation />} />
             <Route path="/simulador/stm" element={<LegacyRedirect to="/simulador/jmu" />} />
             <Route path="/simulador/pm-sp" element={<LegacyRedirect to="/simulador/pmesp" />} />
             <Route path="/simulador/:slug" element={<Calculator />} />

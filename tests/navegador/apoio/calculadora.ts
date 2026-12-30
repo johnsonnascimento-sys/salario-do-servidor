@@ -3,6 +3,12 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 const read = (path: string) => JSON.parse(readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8'));
 const frozen = read('tests/fixtures/pju-config-2026-12-29.json');
+const mpuSeed = readFileSync(new URL('../../../supabase/migrations/20261214200000_register_mpu_beta_power_and_org_config.sql', import.meta.url), 'utf8')
+    .split('$mpu_power$')[1];
+const mpuPower = Object.fromEntries([...mpuSeed.matchAll(/\('([a-z_]+)', \$json\$([\s\S]*?)\$json\$::jsonb\)/g)]
+    .map(([, key, config]) => [key, JSON.parse(config)]));
+// Precisão da folha cadastrada em 20261216190000_mpu_wave1_precision_cne_normas.sql.
+mpuPower.remuneration_model.round_base_before_gratification = true;
 const asRows = (config: Record<string, unknown>) =>
     Object.entries(config).map(([config_key, config_value]) => ({ config_key, config_value, valid_to: null }));
 
@@ -26,10 +32,11 @@ export async function mockDatabase(
     let conectado = holerites.length ? conta(USUARIO.email) : null;
     const sheet = read(`supabase/catalogs/${slug === 'mpu' ? 'mpu' : 'pju'}/${slug}.json`);
     if (opcoes.regrasDoOrgao) Object.assign(sheet.configuration, opcoes.regrasDoOrgao);
-    const rows = (opcoes.catalogoCompleto ? ['pju', 'mpu'].flatMap(branch =>
+    const sheets = (opcoes.catalogoCompleto ? ['pju', 'mpu'].flatMap(branch =>
         readdirSync(new URL(`../../../supabase/catalogs/${branch}`, import.meta.url))
             .filter(name => name.endsWith('.json')).map(name => read(`supabase/catalogs/${branch}/${name}`))
-    ) : [sheet]).map(({ configuration, ...item }) => item);
+    ) : [sheet]).map(item => item.org_slug === slug ? sheet : item);
+    const rows = sheets.map(({ configuration, ...item }) => item);
     await page.route('https://example.supabase.co/**', route => {
         const url = new URL(route.request().url());
         const single = route.request().headers().accept?.includes('vnd.pgrst.object');
@@ -39,9 +46,12 @@ export async function mockDatabase(
                 const requested = url.searchParams.get('org_slug')?.replace('eq.', '');
                 return reply(rows.filter(item => !requested || item.org_slug === requested));
             }
-            case '/rest/v1/org_config': return reply(url.searchParams.get('status') ? [] : [sheet]);
+            case '/rest/v1/org_config': {
+                const requested = url.searchParams.get('org_slug')?.replace('eq.', '');
+                return reply(url.searchParams.get('status') ? [] : sheets.filter(item => !requested || item.org_slug === requested));
+            }
             case '/rest/v1/global_config': return reply(asRows(frozen.global_config));
-            case '/rest/v1/power_config': return reply(asRows(frozen.power_config));
+            case '/rest/v1/power_config': return reply(asRows(url.searchParams.get('power_name') === 'eq.MPU' ? mpuPower : frozen.power_config));
             case '/rest/v1/user_payslips': {
                 if (!holerites.length) return route.abort();
                 const id = url.searchParams.get('id')?.replace('eq.', '');

@@ -1,0 +1,111 @@
+import type { CalculatorState, CourtConfig } from '../../types';
+import type { AbateTetoMemory } from '../../types/constitutionalCeiling';
+import { buildCalculatorResultRows } from '../../utils/calculatorResultRows';
+import { mapCalculationResult } from '../../utils/mapCalculationResult';
+import { getPayrollPresentation } from '../../utils/payrollPresentation';
+import { parseReferencePointFromKey, pickBestMenuOptionByReference, pickPeriodFromScheduleByReference } from '../../utils/referenceDateUtils';
+import { mapStateToAgencyParams } from '../agency/adapters/stateToParams';
+import { AgencyCalculationEngine } from '../agency/engine/AgencyCalculationEngine';
+import { configService } from '../config/ConfigService';
+import { mapEffectiveConfigToCourtConfig } from '../config/mapEffectiveConfig';
+import { hasConfirmedMonthlyIncomeTaxTable } from '../config/monthlyIncomeTaxTable';
+import { resolveMonth, validCompetence } from '../config/monthlyRule';
+import { listRawPublicOrgCatalog } from '../config/orgCatalogService';
+import { getPowerHubByBranch } from '../config/catalogCalculatorGroups';
+import { buildComparisonState, resolveFederalComparisonSelection, type ComparisonPremises, type ComparisonSelection } from './careerComparison';
+
+export async function listQuickSimulationOrgs() {
+  const catalog = await listRawPublicOrgCatalog();
+  return catalog.filter(item =>
+    (item.branch === 'pju' || item.branch === 'mpu') &&
+    (item.status === 'active' || item.status === 'beta') && !item.is_hub
+  ).map(item => ({
+    slug: item.org_slug,
+    name: item.org_name,
+    status: item.status,
+    generalRule: getPowerHubByBranch(item.branch)?.general_slug === item.org_slug,
+  }));
+}
+
+export async function loadQuickSimulationConfig(slug: string): Promise<CourtConfig> {
+  return mapEffectiveConfigToCourtConfig(await configService.getEffectiveConfig(slug));
+}
+
+export type QuickSimulationOrg = Awaited<ReturnType<typeof listQuickSimulationOrgs>>[number];
+
+/** A competência começa no dia 1, como na seleção salarial do simulador completo. */
+export function resolveQuickMonth(config: CourtConfig, competence: string) {
+  if (!validCompetence(competence)) return { message: 'Informe um mês e um ano válidos.' };
+  const [year, month] = competence.split('-').map(Number);
+  const date = `${competence}-01`;
+  const schedule = (config.adjustment_schedule ?? []).filter(entry =>
+    entry.date && entry.date <= date && !entry.vetoed && entry.status !== 'vetoed' && entry.status !== 'projected'
+  );
+  const period = pickPeriodFromScheduleByReference(schedule, year, month);
+
+  // O comparador admite a tabela mais próxima. Aqui só entram tabelas que cobrem o mês.
+  const pensionTables = Object.entries(config.historico_pss ?? {}).flatMap(([key, table]) =>
+    table.validFrom ? [{ key, valid_from: table.validFrom, valid_to: table.validTo ?? null, source: key }] : []
+  );
+  const pension = resolveMonth(pensionTables, competence);
+  const incomeTax = Object.keys(config.historico_ir ?? {}).filter(key =>
+    hasConfirmedMonthlyIncomeTaxTable(config, key, competence)
+  );
+  const foodMenu = config.menus?.food_allowance ?? [];
+  const food = pickBestMenuOptionByReference(foodMenu, year, month);
+  const foodStart = food && parseReferencePointFromKey(food.label);
+  const hasFood = Boolean(food && Number.isFinite(food.value) && food.value >= 0 && foodStart &&
+    (foodStart.year < year || (foodStart.year === year && foodStart.month <= month)));
+  const missing = [
+    period === null && 'salário',
+    !pension && 'previdência',
+    incomeTax.length !== 1 && 'Imposto de Renda',
+    !hasFood && 'auxílio-alimentação',
+  ].filter(Boolean);
+  if (period === null || !pension || incomeTax.length !== 1 || !hasFood) {
+    return { message: `Não há tabela disponível para este mês (${missing.join(', ')}).` };
+  }
+  return { date, period, tabelaPSS: pension.key, tabelaIR: incomeTax[0] };
+}
+
+type QuickMonth = Extract<ReturnType<typeof resolveQuickMonth>, { date: string }>;
+export type QuickSelection = Pick<ComparisonSelection, 'cargo' | 'padrao' | 'funcao' | 'aqTitle' | 'aqTraining'>;
+
+export function resolveQuickSimulationSelection(config: CourtConfig, wanted: Partial<QuickSelection>, month: QuickMonth) {
+  return resolveFederalComparisonSelection(config, wanted, month.period);
+}
+
+type QuickPremises = Omit<ComparisonPremises, 'vigencia'> & Pick<CalculatorState, 'regimePrevConfirmacao'>;
+
+export function buildQuickSimulationState(config: CourtConfig, selection: QuickSelection, premises: QuickPremises, month: QuickMonth) {
+  return {
+    ...buildComparisonState(config, selection, premises, month.date, month.period),
+    tabelaPSS: month.tabelaPSS,
+    tabelaIR: month.tabelaIR,
+    regimePrevConfirmacao: premises.regimePrevConfirmacao,
+  };
+}
+
+export async function calculateQuickSimulation(orgSlug: string, config: CourtConfig, state: CalculatorState) {
+  const result = await new AgencyCalculationEngine().calculateTotal(mapStateToAgencyParams(state, orgSlug, config));
+  const { breakdown } = result;
+  const ceiling = typeof breakdown.abateTeto === 'object' ? breakdown.abateTeto as AbateTetoMemory : undefined;
+  const pending = [breakdown.occupationalPayMemory, breakdown.geccMemory, breakdown.birthAllowanceMemory,
+    breakdown.healthPlanMemory, breakdown.housingAllowanceMemory, ceiling].find(memory => memory?.status === 'pending');
+  if (pending || ceiling?.blocksDefinitiveResult) {
+    throw new Error(pending?.reason || ceiling?.reason || 'A folha deste mês precisa de mais dados para fechar.');
+  }
+  if (!((result.totalGross ?? 0) > 0) || ![result.totalGross, result.totalDeductions, result.netSalary].every(Number.isFinite)) {
+    throw new Error('A folha deste mês precisa de mais dados para fechar.');
+  }
+
+  const calculated = { ...state, ...mapCalculationResult(result, ceiling) };
+  const { resultRows, dailiesResultRows } = buildCalculatorResultRows(calculated, config, orgSlug);
+  return {
+    ...getPayrollPresentation(calculated, resultRows, dailiesResultRows),
+    tables: calculated.tablesUsed?.map(table => table.label === 'PSS' ? { ...table, label: 'Previdência' } : table),
+    food: calculated.auxAlimentacaoValor,
+  };
+}
+
+export type QuickSimulationResult = Awaited<ReturnType<typeof calculateQuickSimulation>>;

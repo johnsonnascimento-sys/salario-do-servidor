@@ -30,6 +30,7 @@ function getInitialTheme(): boolean {
 const NAV_ITEMS = [
   { label: 'Início', to: '/', matchPath: '/', matchHash: '' },
   { label: 'Simuladores', to: '/#simulators', matchPath: '/', matchHash: '#simulators' },
+  { label: 'Simulação rápida', to: '/simulacao-rapida', matchPath: '/simulacao-rapida', matchHash: '' },
   { label: 'Comparar', to: '/comparar', matchPath: '/comparar', matchHash: '' },
   { label: 'Guias', to: '/guias', matchPath: '/guias', matchHash: '' },
   { label: 'Tabelas', to: '/tabelas', matchPath: '/tabelas', matchHash: '' },
@@ -78,6 +79,7 @@ const MainLayout: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const isCalculator = useMatch('/simulador/:slug');
   const location = useLocation();
+  const isQuickSimulation = Boolean(useMatch('/simulacao-rapida'));
   const hasDarkHero =
     location.pathname === '/' ||
     location.pathname === '/quem-somos' ||
@@ -135,12 +137,12 @@ const MainLayout: React.FC = () => {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-neutral-50 font-sans text-neutral-900 transition-colors duration-300 dark:bg-neutral-950 dark:text-neutral-100">
+    <div className={`flex flex-col bg-neutral-50 font-sans text-neutral-900 transition-colors duration-300 dark:bg-neutral-950 dark:text-neutral-100 ${isQuickSimulation ? 'h-dvh lg:h-auto lg:min-h-screen' : 'min-h-screen'}`}>
       {!isCalculator && (
-        <header className={`sticky top-0 z-50 transition-colors ${headerTheme.header}`}>
+        <header className={`sticky top-0 z-50 shrink-0 transition-colors ${headerTheme.header}`}>
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="hidden h-20 xl:flex xl:items-center xl:justify-between">
-              <div className="flex min-w-0 items-center gap-8">
+              <div className="flex min-w-0 items-center gap-4 2xl:gap-8">
                 <Link
                   to="/"
                   className={`flex min-w-0 shrink-0 items-center gap-3 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${headerTheme.focusOutline}`}
@@ -164,7 +166,7 @@ const MainLayout: React.FC = () => {
                         key={item.to}
                         to={item.to}
                         aria-current={active ? 'page' : undefined}
-                        className={`rounded-full px-4 py-2 text-body font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${headerTheme.focusOutline} ${
+                        className={`rounded-full whitespace-nowrap px-2.5 py-2 text-body font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 2xl:px-4 ${headerTheme.focusOutline} ${
                           active ? headerTheme.navActive : headerTheme.navInactive
                         }`}
                       >
@@ -244,7 +246,7 @@ const MainLayout: React.FC = () => {
           </div>
 
           {mobileMenuOpen && (
-            <div id="mobile-site-nav" className={`border-t px-4 pt-3 pb-5 xl:hidden ${headerTheme.mobileDrawer}`}>
+            <div id="mobile-site-nav" className={`border-t px-4 pt-3 pb-5 xl:hidden ${headerTheme.mobileDrawer} ${isQuickSimulation ? 'max-h-[45dvh] overflow-y-auto' : ''}`}>
               <nav aria-label="Navegação principal mobile" className="flex flex-col gap-1">
                 {NAV_ITEMS.map((item) => {
                   const active = isNavItemActive(item);
@@ -285,11 +287,11 @@ const MainLayout: React.FC = () => {
         </header>
       )}
 
-      <main className="flex-grow">
+      <main className={isQuickSimulation ? 'min-h-0 flex-1' : 'flex-grow'}>
         <Outlet context={{ isDark, toggleTheme } satisfies SiteTheme} />
       </main>
 
-      <footer className="bg-brand-ink text-neutral-300 transition-colors duration-300 dark:bg-neutral-950">
+      <footer className={`bg-brand-ink text-neutral-300 transition-colors duration-300 dark:bg-neutral-950 ${isQuickSimulation ? 'hidden lg:block' : ''}`}>
         <div
           aria-hidden="true"
           className="h-0.5 w-full bg-gradient-to-r from-brand-blue via-brand-sky to-brand-green"

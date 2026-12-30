@@ -1,3 +1,10 @@
+## Simulação rápida de salário — 29/12/2026
+
+- Página `/simulacao-rapida` com uma folha por vez, acesso na Home e no menu, metadados e sitemap.
+- Mostra líquido, bruto, descontos e parcelas com as tabelas do mês escolhido. A barra do celular tem espaço próprio. A resposta “Não sei” mostra o líquido nos dois regimes.
+- “Adicionar mais itens” abre a calculadora com os mesmos dados e a mesma resposta sobre o regime previdenciário. As entradas seguem no estado de navegação.
+- O teste com colegas da entrega 5 foi dispensado por Johnson em 29/12/2026. O roteiro continua guardado no plano de usabilidade.
+
 ## Contagem de resultados e downloads — 29/12/2026
 
 - O site passa a contar quem abre a etapa Resultado e quem baixa o PDF ou o Excel, por simulador, sem identificação, valores ou respostas. Cada ação conta uma vez por carregamento da página.

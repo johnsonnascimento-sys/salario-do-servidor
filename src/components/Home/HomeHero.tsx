@@ -34,6 +34,9 @@ export const HomeHero: React.FC<HomeHeroProps> = ({ workplaces, onShowAll }) => 
           <button type="button" onClick={onShowAll} className={LINK_CLASS}>
             Ver todos os órgãos
           </button>
+          <Link to="/simulacao-rapida" className={LINK_CLASS}>
+            Simulação rápida
+          </Link>
           <Link to="/comparar" className={LINK_CLASS}>
             Comparar cargos
           </Link>
