@@ -1,7 +1,7 @@
 # Plano de evolução da usabilidade: PJU e MPU
 
 **Data:** 29/12/2026  
-**Status:** entregas 0 a 3 concluídas nos PRs 235 a 238; entrega 4 concluída nos [PRs 239](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/239), [240](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/240) e [241](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/241). Entrega 5 encerrada com dispensa do teste com colegas. Entrega 6 concluída no [PR 245](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/245), com merge em 30/12/2026. Entrega 7 ainda não começou. Entrega 8 em andamento (item 1 entregue em 30/12/2026).
+**Status:** entregas 0 a 3 concluídas nos PRs 235 a 238; entrega 4 concluída nos [PRs 239](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/239), [240](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/240) e [241](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/241). Entrega 5 encerrada com dispensa do teste com colegas. Entrega 6 concluída no [PR 245](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/245), com merge em 30/12/2026. Entrega 7 ainda não começou. Entrega 8 em andamento (item 1 concluído no [PR 249](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/249); item 2 entregue em 30/12/2026).
 
 **Base da análise:** avaliações independentes realizadas pelo Codex e pelo Claude.  
 **Referências:** [regras do projeto](../../PROJECT_RULES.md), [plano de segurança](PLANO_SEGURANCA.md) (item 09) e [plano de foco PJU/MPU](PLANO_FOCO_PJU_MPU_2026-12-28.md).
@@ -242,7 +242,7 @@ Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem depend
 ## Entrega 8: Atalhos e comparador
 
 - [x] Criar links diretos para horas extras, férias, 13º, função, qualificação, substituição, diárias e Funpresp.
-- [ ] Mostrar o efeito de cada mudança: líquido antes, depois e diferença.
+- [x] Mostrar o efeito de cada mudança: líquido antes, depois e diferença.
 - [ ] Comparador: manter nomes visíveis, dar acesso direto ao resultado e destacar a diferença mensal.
 - [ ] Simular progressão e reajustes já cadastrados.
 
@@ -254,6 +254,13 @@ Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem depend
 - **Onde os atalhos foram expostos:** na **Simulação rápida** (bloco "O que fica fora da simulação rápida", após escolher o órgão) e nos blocos `simulator_cta` de **4 guias temáticos** (`ferias-e-decimo-terceiro-servidor-publico`, `contribuicao-previdenciaria-pss-funpresp`, `como-e-calculado-salario-pju` e `como-e-calculado-salario-mpu`). Links do PJU nos guias apontam para `/simulador/pju-geral` (regra geral, sem diárias). A **Home** foi mantida limpa.
 - **Testes:** `tests/calculatorShortcuts.test.ts` e `tests/navegador/atalhosVerbas.spec.ts` (computador `1280x900` e celular `390x844`; capturas só com `SHORTCUT_SCREENSHOTS`).
 - **Capturas:** [horas extras no celular](capturas/atalhos-verbas/atalho-horas-extras-390px.png), [horas extras no computador](capturas/atalhos-verbas/atalho-horas-extras-1280px.png), [Funpresp no MPU no celular](capturas/atalhos-verbas/atalho-funpresp-mpu-390px.png), [Funpresp no MPU no computador](capturas/atalhos-verbas/atalho-funpresp-mpu-1280px.png), [atalhos na simulação rápida no celular](capturas/atalhos-verbas/simulacao-rapida-atalhos-390px.png) e [no computador](capturas/atalhos-verbas/simulacao-rapida-atalhos-1280px.png).
+
+**Registro do item 2:** 30/12/2026, branch `feat/efeito-ultima-mudanca`.
+
+- **Onde aparece:** no simulador avançado do PJU e do MPU (fora das folhas estaduais). No computador, em `LivePayslipSidebar` e em `ResultsOverview` na etapa **Resultado** (sem repetição). No celular, linha curta na `MobileResultsBar` e `"De R$ ... para R$ ..."` no painel expansível.
+- **Lógica:** `useLastChangeEffect` e `LastChangeNotice` (apenas em memória, em centavos, usando o mesmo líquido exibido na tela e anunciando uma vez no leitor de tela ao fim de cada mudança).
+- **Testes:** `tests/lastChangeEffect.test.ts` e `tests/navegador/efeitoMudanca.spec.ts` (computador `1280x900` e celular `390x844`; capturas só com `CHANGE_EFFECT_SCREENSHOTS`).
+- **Capturas:** [VPNI no computador](capturas/efeito-mudanca/efeito-vpni-1280px.png), [barra recolhida no celular](capturas/efeito-mudanca/efeito-vpni-recolhida-390px.png) e [barra expandida no celular](capturas/efeito-mudanca/efeito-vpni-expandida-390px.png).
 
 ## Para depois
 

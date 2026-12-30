@@ -3,6 +3,7 @@ import { AlertCircle, ChevronDown } from 'lucide-react';
 import { ResultsOverview } from './ResultsOverview';
 import { ResultsSummary } from './ResultsSummary';
 import type { RegimeNoticeData } from './RegimeNotice';
+import type { LastChangeEffect } from './hooks/useLastChangeEffect';
 import { IrEaContextSection } from './IrEaContextSection';
 import { toReferenceMonthIndex } from './referenceDateUtils';
 import { PayrollTablesCard } from './PayrollTablesCard';
@@ -37,6 +38,7 @@ interface CalculatorResultStepProps {
   canSaveOrExport?: boolean;
   savingPayslip?: boolean;
   regimeNotice?: RegimeNoticeData | null;
+  lastChange?: LastChangeEffect | null;
 }
 
 export const CalculatorResultStep: React.FC<CalculatorResultStepProps> = ({
@@ -66,6 +68,7 @@ export const CalculatorResultStep: React.FC<CalculatorResultStepProps> = ({
   canSaveOrExport,
   savingPayslip,
   regimeNotice,
+  lastChange,
 }) => (
   <section
     id="resultado"
@@ -134,6 +137,7 @@ export const CalculatorResultStep: React.FC<CalculatorResultStepProps> = ({
         canSaveOrExport={canSaveOrExport}
         savingPayslip={savingPayslip}
         regimeNotice={regimeNotice}
+        lastChange={lastChange}
       />
     )}
 

@@ -33,6 +33,7 @@ import { CalculatorResultStep } from '../components/Calculator/CalculatorResultS
 import { LivePayslipSidebar } from '../components/Calculator/LivePayslipSidebar';
 import { useCalculatorRestore } from '../components/Calculator/hooks/useCalculatorRestore';
 import { useCalculatorDraftAutosave } from '../components/Calculator/hooks/useCalculatorDraft';
+import { useLastChangeEffect } from '../components/Calculator/hooks/useLastChangeEffect';
 import { ActionFooter } from '../components/Calculator/ActionFooter';
 import { MobileResultsBar } from '../components/Calculator/MobileResultsBar';
 import { FieldCalculator } from '../components/Calculator/FieldCalculator';
@@ -73,7 +74,7 @@ export default function Calculator() {
     const suppressMemorySyncRef = useRef(false);
     const userInteractedRef = useRef(false);
     const {
-        state, effectiveState, calculationStatus, calculationError, calculationPending,
+        state, effectiveState, calculationStatus, calculationError, calculationPending, calculationInputToken,
         pensionContexts, regimeNets, calculationReady, isCeilingEstimate, canSaveOrExport,
         loadingAgency, agencyError, update, updateMany, updateSubstDays,
         courtConfig, loadingConfig, resultRows, dailiesResultRows, failedExport,
@@ -206,6 +207,7 @@ export default function Calculator() {
         clearCalculator('Apagar o rascunho e limpar os dados preenchidos?', 'Rascunho apagado. Os dados da calculadora foram limpos.');
 
     const isCeilingPending = calculationStatus === 'ceiling_pending';
+    const isStatePayroll = Boolean(courtConfig?.militaryPayroll || courtConfig?.stateCivilPayroll);
     const stepBadges = useMemo(
         () => computeCalculatorStepBadges({
             state: effectiveState, calculationStatus, calculationPending, calculationError, isCeilingPending,
@@ -216,6 +218,14 @@ export default function Calculator() {
         () => getPayrollTotals(effectiveState, resultRows, dailiesResultRows),
         [effectiveState, resultRows, dailiesResultRows]
     );
+    const lastChange = useLastChangeEffect({
+        enabled: !loadingConfig && !loadingAgency && !selectingCareer && restoreReady && !agencyError && !configError && Boolean(courtConfig) && !isStatePayroll,
+        resetKey: `${courtConfig?.orgSlug ?? ''}|${formKey}|${location.key}|${account ?? ''}|${sessionEpoch}|${authResetCount}`,
+        calculationValid: calculationReady && calculationStatus === 'ready' && !calculationError && !calculationPending && !isCeilingPending && !isCeilingEstimate,
+        netValue: payrollTotals.payrollNet,
+        dailiesNetValue: payrollTotals.dailiesNet,
+        inputToken: calculationInputToken,
+    });
     const {
         emptyRetroDraftIds, onlyEmptyRetroDrafts, pensionFeedback,
         displayCalculationError, errorDetail, resultMessage, resultLabel,
@@ -368,7 +378,11 @@ export default function Calculator() {
                 {...payslipActions} resultLabel={resultLabel} calculationReady={calculationReady}
                 resultMessage={resultMessage} liquido={effectiveState.liquido}
                 totalBruto={payrollTotals.payrollCredits} totalDescontos={payrollTotals.payrollDebits}
+                lastChange={lastChange.effect}
             />
+            <p role="status" aria-live="polite" aria-atomic="true" className="sr-only" data-last-change-announcement>
+                {lastChange.announcement}
+            </p>
 
             <div className="calculator-workspace calculator-shell flex flex-col" style={{ '--calculator-bar-height': `${barHeight}px` } as React.CSSProperties}>
                 {header}
@@ -461,6 +475,7 @@ export default function Calculator() {
                                 onReviewCeiling={reviewCeilingAssessment} onExportPDF={onExportPDF}
                                 onExportExcel={onExportExcel} onSavePayslip={handleSavePayslip}
                                 canSaveOrExport={canSaveOrExport} savingPayslip={savingPayslip}
+                                lastChange={lastChange.effect}
                             />
                         </div>
 
@@ -473,6 +488,7 @@ export default function Calculator() {
                             resultRows={resultRows} dailiesResultRows={dailiesResultRows} calculationReady={calculationReady}
                             resultLabel={resultLabel} resultMessage={resultMessage} errorDetail={errorDetail}
                             onViewFullResult={() => changeStep(CALCULATOR_STEP.result)}
+                            lastChange={lastChange.effect}
                         />
                     )}
                 </div>

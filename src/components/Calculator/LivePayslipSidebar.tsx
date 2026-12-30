@@ -16,6 +16,8 @@ import { militaryRoleText } from '../../utils/militaryPayslip';
 import { stateCivilRoleText } from '../../utils/stateCivilPayslip';
 import { formatCurrency } from '../../utils/calculations';
 import { RegimeNotice, type RegimeNoticeData } from './RegimeNotice';
+import { LastChangeNotice } from './LastChangeNotice';
+import type { LastChangeEffect } from './hooks/useLastChangeEffect';
 import { getPayrollPresentation } from '../../utils/payrollPresentation';
 import type { PayslipDisplayRow } from '../../utils/payslipRows';
 
@@ -38,6 +40,7 @@ interface LivePayslipSidebarProps {
     onOpenPayslips: () => void;
     onClearCalculator: () => void;
     regimeNotice?: RegimeNoticeData | null;
+    lastChange?: LastChangeEffect | null;
 }
 
 const MAX_PREVIEW_ROWS = 6;
@@ -74,6 +77,7 @@ export const LivePayslipSidebar: React.FC<LivePayslipSidebarProps> = ({
     onOpenPayslips,
     onClearCalculator,
     regimeNotice,
+    lastChange,
 }) => {
     const summary = useMemo(
         () => getPayrollPresentation(state, resultRows, dailiesResultRows),
@@ -163,6 +167,7 @@ export const LivePayslipSidebar: React.FC<LivePayslipSidebarProps> = ({
                                 </div>
                             )}
                         </div>
+                        {calculationReady && lastChange && <LastChangeNotice effect={lastChange} variant="full" />}
                         {calculationReady && <RegimeNotice notice={regimeNotice} tone="dark" showNets />}
 
                         {calculationReady && (

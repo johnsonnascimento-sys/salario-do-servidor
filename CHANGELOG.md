@@ -1,3 +1,13 @@
+## Efeito da última mudança no líquido — 30/12/2026
+
+- No simulador avançado do PJU e do MPU, o efeito da última mudança no líquido exibido passa a aparecer perto do valor líquido, usando apenas valores em memória (sem gravar em `sessionStorage`, banco, holerite salvo, PDF, Excel, endereço ou medição de acesso):
+  - **Computador:** em `LivePayslipSidebar` e na etapa **Resultado** (`ResultsOverview`, sem repetição).
+  - **Celular:** linha curta com a diferença em `MobileResultsBar`; detalhe `"De R$ ... para R$ ..."` dentro do painel que já expande.
+  - **Folhas estaduais (militar e civil):** não exibido.
+- Novo hook `useLastChangeEffect` (e componente `LastChangeNotice`): agrupa tudo o que é digitado no mesmo campo (`focusin` → `focusout`) em uma única mudança, atualiza a diferença contra o mesmo `"antes"`, anuncia no leitor de tela uma única vez ao fim da mudança, preserva o efeito em campos que não entram no cálculo (`nome`, `observacoes`, troca de etapa, catálogo, exportar e salvar), informa `"Última mudança: sem efeito no líquido"` quando apropriado e distingue alterações só em diárias (`"Última mudança: só nas diárias (+ R$ ...)"`).
+- Oculta a diferença enquanto há cálculo em andamento, erro, pendência, teto pendente, estimativa ou campo inválido, sem perder o `"antes"` válido; e apaga o efeito ao abrir, restaurar rascunho/holerite/rápida/atalho/guia/comparador, Limpar, Apagar rascunho, trocar de órgão, entrar, sair ou trocar de conta.
+- **Não muda:** motor de cálculo, fórmulas, alíquotas, tabelas, catálogos, banco e migrations.
+
 ## Links diretos para verbas na calculadora — 30/12/2026
 
 - Adicionados links diretos por `#` para 8 assuntos no PJU e no MPU, sem incluir verba, preencher valor ou mudar enquadramento sem confirmação: `#horas-extras`, `#ferias`, `#decimo-terceiro`, `#funcao`, `#qualificacao`, `#substituicao`, `#diarias` e `#funpresp`.

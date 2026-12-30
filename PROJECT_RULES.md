@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 30/12/2026 17:55
+Atualizado em: 30/12/2026 18:45
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -147,6 +147,7 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 3. Nenhum botão flutua sobre outro. A lista de etapas abre pelo alto da etapa e por “Etapas”, abaixo de “Voltar” e “Avançar”. Aviso preso à tela fica acima da barra e reserva espaço no fim da página.
 4. A barra usa o texto curto do regime, com “Confirmar” ao lado.
 5. Meus Holerites usa cartões abaixo de 1.024 pixels, com as mesmas ações da tabela.
+6. No simulador avançado do PJU e do MPU (fora das folhas estaduais), o efeito da última mudança no líquido exibido é calculado em centavos e mantido apenas em memória (`useLastChangeEffect` / `LastChangeNotice`), sem gravação em `sessionStorage`, banco, holerite salvo, PDF, Excel, endereço ou medição de acesso. Digitação no mesmo campo conta como uma única mudança; alterações em campos fora do cálculo não apagam o efeito anterior; diárias têm mensagem própria; estados pendentes, inválidos ou em recálculo ocultam a diferença sem corromper o `"antes"`; e abertura, restauração, limpeza, troca de órgão ou mudança de conta apagam o efeito.
 
 ### 4.6.1 Rascunho da calculadora
 
