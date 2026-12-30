@@ -210,7 +210,14 @@
       "type": "simulator_cta",
       "title": "Monte a sua própria folha do PJU",
       "description": "Selecione seu cargo, padrão, AQ, função comissionada, benefícios e descontos no simulador completo.",
-      "buttonLabel": "Simular salário no PJU"
+      "buttonLabel": "Simular salário no PJU",
+      "shortcuts": [
+        { "label": "Função", "to": "/simulador/jmu#funcao" },
+        { "label": "Qualificação", "to": "/simulador/jmu#qualificacao" },
+        { "label": "Horas extras", "to": "/simulador/jmu#horas-extras" },
+        { "label": "Substituição", "to": "/simulador/jmu#substituicao" },
+        { "label": "Diárias", "to": "/simulador/jmu#diarias" }
+      ]
     }
   ]
 }

@@ -1,3 +1,13 @@
+## Links diretos para verbas na calculadora — 30/12/2026
+
+- Adicionados links diretos por `#` para 8 assuntos no PJU e no MPU, sem incluir verba, preencher valor ou mudar enquadramento sem confirmação: `#horas-extras`, `#ferias`, `#decimo-terceiro`, `#funcao`, `#qualificacao`, `#substituicao`, `#diarias` e `#funpresp`.
+- Reaproveitados `CALCULATOR_HASH_STEP_MAP` (`calculatorSections.ts`), o índice da busca (`calculatorSearchIndex.ts`) e `useCalculatorPageNavigation`, com novos alvos de foco em Função, AQ e Funpresp e suporte a ignorar controles desabilitados em `useCalculatorTargetFocus`.
+- Links com atalho conhecido preservam o rascunho existente da aba e prevalecem sobre a etapa salva; holerites salvos mantêm seus dados intactos. Recarregar e usar "voltar" não repetem a abertura do catálogo nem perdem dados (controle de consumo único via `sds_calculator_shortcut_handled_v1`, com fallback em memória).
+- Quando o órgão não oferece o item (como `pju-geral#diarias`), a calculadora abre normalmente com aviso curto (`role="status"`).
+- Atalhos discretos adicionados na **Simulação rápida** (dentro de "O que fica fora da simulação rápida") e nos blocos `simulator_cta` de **4 guias temáticos**; a Home permaneceu limpa.
+- Os links com `#` legados continuam funcionando sem alterações.
+- **Não muda:** motor de cálculo, fórmulas, alíquotas, catálogos, banco e migrations.
+
 ## Correção do período e das tabelas após Limpar, Apagar rascunho e saída da conta — 30/12/2026
 
 - Corrigido um erro em que `preserveRestoredGlobals` permanecia ativo após “Limpar” (depois de trocar de modo ou abrir holerite salvo), “Apagar rascunho” após recarregar e saída da conta em outra aba, deixando `periodo` em `0` e exibindo vencimento/GAJ/líquido da tabela anterior (R$ 3.771,88 / R$ 5.280,63 / R$ 8.555,29 no TST em dezembro de 2026).

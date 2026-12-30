@@ -19,7 +19,7 @@ export const PensionParticipationSelect: React.FC<{
     const helpId = `${id}-help`;
     return <div data-pension-selection-field tabIndex={-1} role="group" aria-labelledby={`${id}-label`}>
         <label id={`${id}-label`} htmlFor={id} className={labelClassName}>{label}</label>
-        <select id={id} aria-describedby={helpId} className={className} value={value} disabled={disabled}
+        <select id={id} data-rubric-edit="" aria-describedby={helpId} className={className} value={value} disabled={disabled}
             onChange={event => {
                 const next = event.target.value as PensionParticipation;
                 if (disabled || (allowed && !allowed.includes(next)) || (next === 'patrocinado' && sponsoredDisabled)) return;

@@ -9,6 +9,9 @@ import { getSpecificGratificationOptionLabel, getSpecificGratificationPayslipLab
 import {
   describePensionRegime, pensionRegimeGroup, pensionRegimeShortText, type PensionRegimeSource,
 } from '../../utils/pensionRegimeStatus';
+import type { CourtConfig } from '../../types';
+import { isDailiesEnabled } from '../../services/config/orgCapabilities';
+import { CALCULATOR_SHORTCUT_HASHES } from '../Calculator/calculatorSections';
 import { PayrollTablesCard } from '../Calculator/PayrollTablesCard';
 import { quickPanel } from './QuickSimulationFields';
 
@@ -69,13 +72,24 @@ export function QuickNet({ regime, result, other, status, otherUnavailable }: Ne
   );
 }
 
-export function QuickSimulationResult({ competence, advancedTo, advancedState, onOpenAdvanced, ...net }: NetProps & {
+export function QuickSimulationResult({ config, competence, advancedTo, advancedState, onOpenAdvanced, ...net }: NetProps & {
+  config?: CourtConfig;
   advancedTo: string;
   advancedState?: CalculatorNavigationState;
   onOpenAdvanced?: MouseEventHandler<HTMLAnchorElement>;
   competence: string;
 }) {
   const { result } = net;
+  const shortcuts = advancedTo.startsWith('/simulador/')
+    ? [
+      { label: 'Horas extras', hash: CALCULATOR_SHORTCUT_HASHES.overtime },
+      { label: 'Férias', hash: CALCULATOR_SHORTCUT_HASHES.vacation },
+      { label: '13º salário', hash: CALCULATOR_SHORTCUT_HASHES.thirteenth },
+      { label: 'Substituição', hash: CALCULATOR_SHORTCUT_HASHES.substitution },
+      ...(!config || isDailiesEnabled(config) ? [{ label: 'Diárias', hash: CALCULATOR_SHORTCUT_HASHES.dailies }] : []),
+      ...(!config || config.previdenciaComplementar?.enabled ? [{ label: 'Funpresp', hash: CALCULATOR_SHORTCUT_HASHES.funpresp }] : []),
+    ]
+    : [];
   return (
     <aside className={`${quickPanel} space-y-5`} aria-labelledby="quick-result">
       <h2 id="quick-result" className="text-h4 font-extrabold tracking-tight text-brand-ink dark:text-white">Seu salário no mês</h2>
@@ -123,6 +137,24 @@ export function QuickSimulationResult({ competence, advancedTo, advancedState, o
           <li>Vantagens pessoais e descontos pessoais, como consignado e plano de saúde</li>
           <li>Outros auxílios, horas extras, férias e décimo terceiro</li>
         </ul>
+        {shortcuts.length > 0 && (
+          <div className="mt-3">
+            <p className="text-body-xs font-semibold text-neutral-600 dark:text-neutral-400">Abrir direto no avançado:</p>
+            <div className="mt-1.5 flex flex-wrap gap-2" aria-label="Atalhos diretos para o simulador avançado">
+              {shortcuts.map(item => (
+                <Link
+                  key={item.hash}
+                  to={{ pathname: advancedTo, hash: item.hash }}
+                  state={advancedState}
+                  onClick={onOpenAdvanced}
+                  className="inline-flex min-h-9 items-center rounded-lg border border-neutral-200 bg-white px-2.5 py-1 text-body-xs font-semibold text-brand-blue transition-colors hover:border-brand-blue/50 hover:bg-brand-blue/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-blue dark:border-neutral-700 dark:bg-neutral-900 dark:text-brand-sky dark:hover:border-brand-sky/50 dark:hover:bg-brand-sky/10"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
       </section>
     </aside>
   );

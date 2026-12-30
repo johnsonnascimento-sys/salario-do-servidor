@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 30/12/2026 13:50
+Atualizado em: 30/12/2026 17:15
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -107,6 +107,7 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 2. As páginas organizam a coleta dos dados; não duplicam nem alteram os valores e regras do motor oficial.
 3. A folha militar estadual segue a mesma estrutura, com roteiro próprio descrito em [Remuneração de militar estadual](src/docs/regras/REMUNERACAO_MILITAR.md).
 4. A folha civil estadual tem motor próprio, descrito em [Remuneração de servidor civil estadual](src/docs/regras/REMUNERACAO_CIVIL_ESTADUAL.md). A tela usa as mesmas 12 etapas, com casca comum à folha militar (`StatePayrollShell.tsx`).
+5. Links diretos por `#` (`#horas-extras`, `#ferias`, `#decimo-terceiro`, `#funcao`, `#qualificacao`, `#substituicao`, `#diarias` e `#funpresp`) reutilizam `CALCULATOR_HASH_STEP_MAP`, `calculatorSearchIndex.ts` e `useCalculatorPageNavigation`: levam apenas o assunto (sem valores, cargo ou dados pessoais), não incluem verba nem alteram enquadramento, focam o campo ou botão correspondente, preservam e prevalecem sobre a etapa de rascunho existente (mantendo holerites salvos intactos), avisam quando o órgão não oferece o item e não repetem a ação ao recarregar ou voltar. Hashes `#` legados continuam funcionando.
 
 ### 4.1 Simulação rápida
 

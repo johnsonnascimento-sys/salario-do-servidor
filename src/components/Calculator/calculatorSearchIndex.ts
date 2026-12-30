@@ -1,5 +1,5 @@
 import type { CourtConfig } from '../../types';
-import { CALCULATOR_SECTIONS, CALCULATOR_STEP } from './calculatorSections';
+import { CALCULATOR_SECTIONS, CALCULATOR_SHORTCUT_HASHES, CALCULATOR_STEP } from './calculatorSections';
 import { PRESET_CATALOG, type PredefinedRubricId } from './dynamicPayrollForm.helpers';
 import { isDangerPayEnabled, isHardshipPayEnabled } from '../../services/agency/engine/modules/occupationalPayCalculations';
 import { isDailiesEnabled, resolveOrgCapabilities } from '../../services/config/orgCapabilities';
@@ -52,7 +52,40 @@ const staticEntries = [
     searchElement(CALCULATOR_STEP.discounts, 'abate-teto-card', 'Abate-teto constitucional', ['abate teto', 'teto remuneratório', 'personalizar abate-teto'])
 ];
 
-export const buildCalculatorSearchIndex = (config: Pick<CourtConfig, 'dailies' | 'capabilities' | 'previdenciaComplementar' | 'transportIndemnity' | 'birthAllowance' | 'healthPlan' | 'housingAllowance' | 'gecc' | 'federalOccupationalPay' | 'dangerPayEnabled' | 'federalDangerPay' | 'hardshipPayEnabled' | 'federalHardshipPay' | 'nightShift'>): SearchEntry[] => {
+export interface CalculatorShortcut {
+    hash: string;
+    entryId: string;
+    label: string;
+}
+
+export const CALCULATOR_SHORTCUTS: readonly CalculatorShortcut[] = [
+    { hash: CALCULATOR_SHORTCUT_HASHES.overtime, entryId: 'hora_extra', label: 'Horas extras' },
+    { hash: CALCULATOR_SHORTCUT_HASHES.vacation, entryId: 'ferias', label: 'Férias' },
+    { hash: CALCULATOR_SHORTCUT_HASHES.thirteenth, entryId: 'decimo', label: '13º salário' },
+    { hash: CALCULATOR_SHORTCUT_HASHES.commissionFunction, entryId: 'campo-funcao', label: 'Função comissionada / cargo em comissão' },
+    { hash: CALCULATOR_SHORTCUT_HASHES.qualification, entryId: 'adicional-qualificacao', label: 'Adicional de Qualificação (AQ)' },
+    { hash: CALCULATOR_SHORTCUT_HASHES.substitution, entryId: 'substituicao', label: 'Substituição de função' },
+    { hash: CALCULATOR_SHORTCUT_HASHES.dailies, entryId: 'diarias', label: 'Diárias' },
+    { hash: CALCULATOR_SHORTCUT_HASHES.funpresp, entryId: 'funpresp-settings', label: 'Funpresp' },
+] as const;
+
+export const isCalculatorShortcutHash = (hash?: string): boolean => {
+    if (!hash) return false;
+    const normalized = hash.toLowerCase();
+    return CALCULATOR_SHORTCUTS.some(shortcut => shortcut.hash === normalized);
+};
+
+export type CalculatorHashResolution =
+    | { kind: 'destination'; destination: CalculatorSearchDestination; label: string }
+    | { kind: 'unavailable'; label: string; message: string };
+
+const hasConfiguredFunctions = (config: Pick<CourtConfig, 'bases'>): boolean => {
+    if (!config.bases) return true;
+    if (Object.keys(config.bases.funcoes ?? {}).length > 0) return true;
+    return Object.values(config.bases.funcoesByPeriod ?? {}).some(table => Object.keys(table ?? {}).length > 0);
+};
+
+export const buildCalculatorSearchIndex = (config: Pick<CourtConfig, 'dailies' | 'capabilities' | 'previdenciaComplementar' | 'transportIndemnity' | 'birthAllowance' | 'healthPlan' | 'housingAllowance' | 'gecc' | 'federalOccupationalPay' | 'dangerPayEnabled' | 'federalDangerPay' | 'hardshipPayEnabled' | 'federalHardshipPay' | 'nightShift'> & Partial<Pick<CourtConfig, 'bases' | 'militaryPayroll' | 'stateCivilPayroll'>>): SearchEntry[] => {
     const sections = CALCULATOR_SECTIONS.map(({ label }, step): SearchEntry => ({
         id: `step-${step}`, label, aliases: sectionAliases[step] ?? [], destination: { kind: 'step', step }
     }));
@@ -62,8 +95,15 @@ export const buildCalculatorSearchIndex = (config: Pick<CourtConfig, 'dailies' |
     const gratLabel = isMpu ? 'GAMPU' : 'GAJ';
     const specificGratCodes = caps.specificGratification.options
         .map(opt => opt.toUpperCase());
+    const hasAqOptions = !config.capabilities || caps.aq.titleOptions.length > 0 || caps.aq.vrTitleOptions.length > 0;
     const dynamicEntries: SearchEntry[] = [
         searchElement(CALCULATOR_STEP.basic, 'dados-principais', 'Dados principais', ['cargo', 'classe', 'padrão', fnLabel, 'função', `PSS sobre ${fnLabel}`, 'vencimento básico', gratLabel]),
+        ...(hasConfiguredFunctions(config as Pick<CourtConfig, 'bases'>)
+            ? [searchElement(CALCULATOR_STEP.basic, 'campo-funcao', caps.career.functionFieldLabel, [fnLabel, 'função', 'função comissionada', 'cargo em comissão'])]
+            : []),
+        ...(hasAqOptions
+            ? [searchElement(CALCULATOR_STEP.qualification, 'adicional-qualificacao', 'Adicional de Qualificação (AQ)', ['AQ', 'qualificação', 'títulos', 'treinamento'])]
+            : []),
         searchElement(CALCULATOR_STEP.specialCompensation, 'gratificacao-especifica', specificGratCodes.length ? `Gratificação específica (${specificGratCodes.join(' / ')})` : 'Gratificação específica', specificGratCodes),
         ...(config.previdenciaComplementar?.enabled
             ? [searchElement(CALCULATOR_STEP.pension, 'funpresp-settings', isMpu ? 'Funpresp-Exe' : 'Funpresp-Jud', ['Funpresp', 'previdência complementar'])]
@@ -101,4 +141,31 @@ export const searchCalculator = (entries: SearchEntry[], input: string) => {
         return matches ? [{ entry, rank: 2 }] : [];
     }).sort((a, b) => a.rank - b.rank || a.entry.destination.step - b.entry.destination.step)
         .map(({ entry }) => entry);
+};
+
+export const resolveCalculatorHashTarget = (hash: string | undefined, config: CourtConfig): CalculatorHashResolution | null => {
+    if (!hash) return null;
+    const normalized = hash.toLowerCase();
+    const shortcut = CALCULATOR_SHORTCUTS.find(item => item.hash === normalized);
+    if (!shortcut) return null;
+    if (config.militaryPayroll || config.stateCivilPayroll) {
+        return {
+            kind: 'unavailable',
+            label: shortcut.label,
+            message: `${shortcut.label} não está disponível para este órgão.`,
+        };
+    }
+    const entry = buildCalculatorSearchIndex(config).find(item => item.id === shortcut.entryId);
+    if (!entry) {
+        return {
+            kind: 'unavailable',
+            label: shortcut.label,
+            message: `${shortcut.label} não está disponível para este órgão.`,
+        };
+    }
+    return {
+        kind: 'destination',
+        destination: entry.destination,
+        label: shortcut.label,
+    };
 };

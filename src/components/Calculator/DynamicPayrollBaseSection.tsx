@@ -139,9 +139,9 @@ export const DynamicPayrollBaseSection: React.FC<DynamicPayrollBaseSectionProps>
                         ))}
                     </select>
                 </div>}
-                <div>
+                <div id="campo-funcao" tabIndex={-1} className={calculatorTargetClass}>
                     <label htmlFor={`${fieldId}-funcao`} className={styles.label}>{careerCap.functionFieldLabel}</label>
-                    <select id={`${fieldId}-funcao`} className={styles.input} value={state.funcao} onChange={e => update('funcao', e.target.value)}>
+                    <select id={`${fieldId}-funcao`} data-rubric-edit="" className={styles.input} value={state.funcao} onChange={e => update('funcao', e.target.value)}>
                         <option value={noFunctionCode}>{profile ? 'Selecione a função ou o cargo' : noFunctionLabel}</option>
                         {functionKeys.filter(funcao => !profile || profile.kind !== 'exclusive_cj' || isCommissionCargoCode(funcao, courtConfig?.commission?.versions)).map(funcao => (
                             <option key={funcao} value={funcao}>
