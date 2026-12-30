@@ -1,20 +1,18 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { useLocation, useOutletContext } from 'react-router-dom';
-import type { SiteLayoutContext } from '../components/MainLayout';
+import { useLocation } from 'react-router-dom';
 import { CalculatorHeader } from '../components/Calculator/CalculatorHeader';
 import { QuickSimulationFields } from '../components/QuickSimulation/QuickSimulationFields';
 import { QuickNet, QuickSimulationResult } from '../components/QuickSimulation/QuickSimulationResult';
-import { brazilianDate } from '../components/Content/formatters';
+import { useQuickSimulationSession } from '../components/QuickSimulation/useQuickSimulationSession';
 import pagesSeo from '../content/page-seo.json';
 import { useDocumentSeo } from '../hooks/useDocumentSeo';
 import type { CalculatorState, CourtConfig } from '../types';
 import {
   buildQuickSimulationState, calculateQuickSimulation, listQuickSimulationOrgs, loadQuickSimulationConfig,
-  resolveQuickMonth, resolveQuickSimulationSelection, type QuickSelection, type QuickSimulationOrg,
+  resolveQuickMonth, resolveQuickSimulationSelection, type QuickSimulationOrg,
   type QuickSimulationResult as Result,
 } from '../services/compare/quickComparison';
 import { buildAdvancedModeNavigation } from '../services/compare/simulationMode';
-import type { PensionRegimeAnswer, PensionRegimeGroup } from '../utils/pensionRegimeStatus';
 
 interface Calculation {
   input: CalculatorState;
@@ -30,28 +28,25 @@ export default function QuickSimulation() {
   useDocumentSeo({ ...pagesSeo['simulacao-rapida'], path: '/simulacao-rapida' });
 
   const location = useLocation();
-  const layout = useOutletContext<SiteLayoutContext>();
-  const advanced = layout.readAdvanced(location.state?.fromAdvanced);
   const orgRef = useRef<HTMLSelectElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [orgs, setOrgs] = useState<QuickSimulationOrg[]>();
-  const [slug, setSlug] = useState(advanced?.slug ?? '');
   const [loaded, setLoaded] = useState<{ slug: string; config?: CourtConfig }>();
-  const [wanted, setWanted] = useState<Partial<QuickSelection>>(advanced?.quick.wanted ?? {});
-  const [reference, setReference] = useState(() => {
-    if (advanced) return advanced.quick.reference;
-    const [year, month] = brazilianDate().split('-');
-    return { year, month };
-  });
-  const [dependents, setDependents] = useState(String(advanced?.quick.dependents ?? 0));
-  const [regimePrev, setRegime] = useState<PensionRegimeGroup>(advanced?.quick.regimePrev ?? 'antigo');
-  const [confirmation, setConfirmation] = useState<CalculatorState['regimePrevConfirmacao']>(advanced?.quick.regimePrevConfirmacao);
   const [completed, setCompleted] = useState<Calculation>();
+  const session = useQuickSimulationSession(loaded);
+  const {
+    slug, wanted, reference, dependents, regimePrev, confirmation,
+    returnVisit, waitingAccount, draftBlocked, resetCount,
+  } = session;
 
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
     if (location.state?.fromAdvanced) headingRef.current?.focus({ preventScroll: true });
   }, [location.key, location.state]);
+
+  useEffect(() => {
+    if (resetCount > 0) setCompleted(undefined);
+  }, [resetCount]);
 
   useEffect(() => {
     let active = true;
@@ -84,11 +79,11 @@ export default function QuickSimulation() {
     }, month);
   }, [config, month, hasCareer, fields, validDependents, regimePrev, confirmation, dependents]);
   const input = hasCareer && transferableState?.padrao ? transferableState : undefined;
-  const returnVisit = advanced?.slug === slug ? advanced : undefined;
   const advanceState = useMemo(() => buildAdvancedModeNavigation(config, transferableState, returnVisit),
     [config, transferableState, returnVisit]);
   const selectedOrg = orgs?.find(org => org.slug === slug);
   const advancedTo = selectedOrg || returnVisit ? `/simulador/${slug}` : '/#simulators';
+  const fromNonEffective = Boolean(returnVisit?.state.commissionProfile);
 
   useEffect(() => {
     if (!config || !input) return;
@@ -107,11 +102,6 @@ export default function QuickSimulation() {
     return () => { active = false; };
   }, [slug, config, input]);
 
-  const answerRegime = (answer: PensionRegimeAnswer) => {
-    if (answer !== 'nao_sei') setRegime(answer);
-    setConfirmation(answer === 'nao_sei' ? answer : 'confirmado');
-  };
-
   const current = completed?.input === input ? completed : undefined;
   const message = current?.message ?? month?.message ??
     (loaded?.slug === slug && !config ? 'Não foi possível carregar as tabelas deste órgão.' : undefined) ??
@@ -119,7 +109,7 @@ export default function QuickSimulation() {
     (hasCareer && fields && !fields.selection.padrao ? 'Não há padrões cadastrados para este cargo e mês.' : undefined) ??
     (orgs?.length === 0 ? 'Nenhum órgão disponível para a simulação rápida.' : undefined);
   const regime = { regimePrev, regimePrevConfirmacao: confirmation };
-  const status = message ?? (!orgs ? 'Carregando órgãos…'
+  const status = message ?? (waitingAccount || !orgs ? 'Carregando órgãos…'
       : !slug ? 'Escolha seu órgão para começar.'
         : !config ? 'Carregando as tabelas do órgão…'
           : !hasCareer ? 'Escolha o cargo para calcular.'
@@ -133,7 +123,7 @@ export default function QuickSimulation() {
         tabIndex={0} data-quick-scroll>
         <CalculatorHeader agencyName={selectedOrg?.name} courtConfig={config}
           onOpenOrgSwitcher={() => orgRef.current?.focus()} orgSwitcherLabel={slug ? 'Trocar órgão' : 'Selecionar órgão'}
-          simulationMode={{ current: 'quick', to: advancedTo, state: advanceState }} />
+          simulationMode={{ current: 'quick', to: advancedTo, state: advanceState, onClick: session.handleOpenAdvanced }} />
         <div className="border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
           <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-7 lg:px-8">
             <h1 id="quick-heading" ref={headingRef} tabIndex={-1}
@@ -141,22 +131,33 @@ export default function QuickSimulation() {
             <p className="mt-1.5 max-w-2xl text-body-sm text-neutral-700 sm:text-body dark:text-neutral-300">
               Estime seu salário como servidor efetivo do Poder Judiciário da União ou do Ministério Público da União.
             </p>
+            {fromNonEffective && (
+              <p role="status" className="mt-3 rounded-xl border border-warning-300 bg-warning-50 px-3.5 py-2.5 text-body-sm text-warning-900 dark:border-warning-800 dark:bg-warning-900/20 dark:text-warning-100">
+                A simulação rápida calcula apenas como servidor efetivo. Escolher um cargo aqui muda para servidor efetivo no avançado; se não escolher, o avançado continua como estava.
+              </p>
+            )}
             {returnVisit && <p className="mt-2 text-body-sm text-neutral-700 dark:text-neutral-300">
               As parcelas extras ficam guardadas no avançado e podem mudar o líquido por lá.
             </p>}
+            {draftBlocked && (
+              <p role="status" data-quick-draft-blocked className="mt-2 text-body-sm text-neutral-700 dark:text-neutral-300">
+                Este navegador não deixa guardar o rascunho. A simulação funciona, mas recarregar a página apaga o preenchimento.
+              </p>
+            )}
           </div>
         </div>
         <div className="mx-auto grid max-w-6xl items-start gap-4 px-4 py-4 sm:px-6 sm:py-6 lg:grid-cols-[1.15fr_1fr] lg:gap-6 lg:px-8">
           <QuickSimulationFields
-            orgs={orgs ?? []} slug={slug} {...reference} dependents={dependents} dependentsInvalid={!validDependents}
+            orgs={waitingAccount ? [] : orgs ?? []} slug={slug} {...reference} dependents={dependents} dependentsInvalid={!validDependents}
             hasCareer={hasCareer} options={fields?.options} selection={fields?.selection} regime={regime}
             activityGratification={fields?.activityGratification} orgRef={orgRef}
-            onOrg={value => { setSlug(value); setWanted({}); }}
-            onMonth={month => setReference(value => ({ ...value, month }))} onYear={year => setReference(value => ({ ...value, year }))}
-            onSelection={patch => setWanted({ ...(fields?.selection ?? wanted), ...patch })}
-            onDependents={setDependents} onRegime={answerRegime}
+            onOrg={session.handleOrg}
+            onMonth={session.handleMonth} onYear={session.handleYear}
+            onSelection={patch => session.handleSelection({ ...(fields?.selection ?? wanted), ...patch })}
+            onDependents={session.handleDependents} onRegime={session.handleRegime}
           />
-          <QuickSimulationResult {...net} competence={competence} advancedTo={advancedTo} advancedState={advanceState} />
+          <QuickSimulationResult {...net} competence={competence} advancedTo={advancedTo} advancedState={advanceState}
+            onOpenAdvanced={session.handleOpenAdvanced} />
         </div>
       </section>
       <div className="shrink-0 border-t border-white/15 bg-brand-ink px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-lg lg:hidden" data-quick-bar>

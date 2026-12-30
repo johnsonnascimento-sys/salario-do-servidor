@@ -1,3 +1,4 @@
+import type { MouseEventHandler } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { CalculatorNavigationState } from '../../types/calculatorRestore';
@@ -68,9 +69,10 @@ export function QuickNet({ regime, result, other, status, otherUnavailable }: Ne
   );
 }
 
-export function QuickSimulationResult({ competence, advancedTo, advancedState, ...net }: NetProps & {
+export function QuickSimulationResult({ competence, advancedTo, advancedState, onOpenAdvanced, ...net }: NetProps & {
   advancedTo: string;
   advancedState?: CalculatorNavigationState;
+  onOpenAdvanced?: MouseEventHandler<HTMLAnchorElement>;
   competence: string;
 }) {
   const { result } = net;
@@ -87,7 +89,7 @@ export function QuickSimulationResult({ competence, advancedTo, advancedState, .
           <div><dt className="text-body-xs text-neutral-700 dark:text-neutral-300">Descontos</dt>
             <dd data-quick-descontos className="text-body font-bold tabular-nums">{formatCurrency(result.payrollDebits)}</dd></div>
         </dl>
-        <Link to={advancedTo} state={advancedState}
+        <Link to={advancedTo} state={advancedState} onClick={onOpenAdvanced}
           className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-blue px-3 py-2 text-center text-body-sm font-bold text-white hover:bg-primary-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue dark:focus-visible:outline-brand-sky">
           Adicionar mais itens <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
         </Link>

@@ -30,7 +30,8 @@ export const useCalculatorState = () => {
     const shouldBypassDraftRestore = Boolean(
         editPayslipId ||
         navigationState?.startBlank ||
-        navigationState?.restoreSnapshot?.calculatorState
+        navigationState?.restoreSnapshot?.calculatorState ||
+        navigationState?.resumeAdvanced
     );
 
     const [state, setState] = useState<CalculatorState>(() => (

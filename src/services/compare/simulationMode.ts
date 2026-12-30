@@ -13,7 +13,7 @@ export interface AdvancedSimulationVisit {
   slug: string;
   step: number;
   state: CalculatorState;
-  quick: ReturnType<typeof quickInputsFromAdvanced>;
+  quick?: ReturnType<typeof quickInputsFromAdvanced>;
 }
 
 export function quickInputsFromAdvanced(state: CalculatorState, config: CourtConfig) {
@@ -40,11 +40,34 @@ export function quickInputsFromAdvanced(state: CalculatorState, config: CourtCon
 /** Compara com as entradas que a tela rápida consegue representar. As demais ficam no avançado. */
 export function buildAdvancedModeNavigation(config: CourtConfig | undefined, input: CalculatorState | undefined,
   visit?: AdvancedSimulationVisit): CalculatorNavigationState | undefined {
-  if (!visit) return input && { restoreSnapshot: { calculatorState: input } };
+  if (!visit) return input && { fromQuick: true, restoreSnapshot: { calculatorState: input } };
 
-  const { quick } = visit;
-  const month = config && resolveQuickMonth(config, `${quick.reference.year}-${quick.reference.month}`);
-  const original = config && isResolvedQuickMonth(month) ? buildQuickSimulationState(config, {
+  if (visit.state.commissionProfile) {
+    if (!(input?.cargo && input.padrao && config)) {
+      return { fromQuick: true, resumeAdvanced: { key: visit.key, slug: visit.slug, changes: {} } };
+    }
+    const {
+      mesRef, anoRef, periodo, tabelaPSS, tabelaIR,
+      cargo, padrao, funcao,
+      aqTituloVR, aqTreinoVR, aqTituloPerc, aqTreinoPerc,
+      gratEspecificaTipo, incidirPSSGrat,
+      dependentes, regimePrev, regimePrevConfirmacao,
+    } = input;
+    const changes: Partial<CalculatorState> = {
+      commissionProfile: undefined,
+      mesRef, anoRef, periodo, tabelaPSS, tabelaIR, simularDerrubadaVeto: false,
+      cargo, padrao, funcao,
+      aqTituloVR, aqTreinoVR, aqTituloPerc, aqTreinoPerc,
+      ...getGratificationSelectionPatch(gratEspecificaTipo, config),
+      incidirPSSGrat,
+      dependentes, regimePrev, regimePrevConfirmacao,
+    };
+    return { fromQuick: true, restoreSnapshot: { calculatorState: input }, resumeAdvanced: { key: visit.key, slug: visit.slug, changes } };
+  }
+
+  const quick = visit.quick ?? (config ? quickInputsFromAdvanced(visit.state, config) : undefined);
+  const month = config && quick && resolveQuickMonth(config, `${quick.reference.year}-${quick.reference.month}`);
+  const original = config && quick && isResolvedQuickMonth(month) ? buildQuickSimulationState(config, {
     ...resolveQuickSimulationSelection(config, quick.wanted, month).selection,
     ...(!quick.wanted.cargo && { cargo: '', padrao: '' }),
   }, { regimePrev: quick.regimePrev, regimePrevConfirmacao: quick.regimePrevConfirmacao, dependentes: quick.dependents }, month) : visit.state;
@@ -70,9 +93,13 @@ export function buildAdvancedModeNavigation(config: CourtConfig | undefined, inp
     const aqKeys = isVrAqPeriod(input.periodo, config)
       ? ['aqTituloVR', 'aqTreinoVR'] as const : ['aqTituloPerc', 'aqTreinoPerc'] as const;
     for (const key of aqKeys) {
-      if (input[key] !== original[key]) changes[key] = input[key];
+      if (input[key] !== original[key] || changedMonth) changes[key] = input[key];
     }
   }
 
-  return { restoreSnapshot: { calculatorState: input ?? {} }, resumeAdvanced: { key: visit.key, changes } };
+  return {
+    fromQuick: true,
+    ...(input ? { restoreSnapshot: { calculatorState: input } } : {}),
+    resumeAdvanced: { key: visit.key, slug: visit.slug, changes },
+  };
 }

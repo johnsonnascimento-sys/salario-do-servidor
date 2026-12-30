@@ -1,3 +1,10 @@
+## Correções na troca entre simulação rápida e avançada — 30/12/2026
+
+- Quando a pessoa vem de um vínculo não efetivo no avançado e escolhe um cargo na rápida, o avançado passa a servidor efetivo com todos os campos representados pela rápida e mantém os lançamentos exclusivos; se não escolher cargo, o vínculo e os dados do avançado ficam como estavam. A rápida passa a avisar sobre isso.
+- Voltar da rápida para o avançado grava o rascunho do avançado logo na chegada, evitando perda de verbas ao recarregar. Abrir em branco, pelo comparador ou por exemplo de guia continua sem criar rascunho sozinho.
+- A simulação rápida passou a guardar seus campos em `sessionStorage` (com as mesmas regras de conta, saída e expiração) e a reaproveitar o rascunho do avançado ao recarregar ou usar voltar/avançar no navegador, preservando verbas exclusivas e respeitando o que foi preenchido por último. Trocar de órgão na rápida não leva lançamentos de outro órgão.
+- **Não muda:** motor de cálculo, fórmulas, alíquotas, catálogos, banco e migrations.
+
 ## Cabeçalho e troca de simulador — 30/12/2026
 
 - A simulação rápida e a avançada usam o mesmo cabeçalho azul, compacto e não fixo, com acesso aos dois modos junto ao órgão.

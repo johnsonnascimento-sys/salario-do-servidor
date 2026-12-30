@@ -17,7 +17,7 @@ interface UseCalculatorRestoreArgs {
   /** Rascunho desta aba. Holerite salvo e simulação nova vêm antes dele. */
   draft: DraftToRestore;
   setState: Dispatch<SetStateAction<CalculatorState>>;
-  onDraftRestored: (step: number) => void;
+  onDraftRestored: (step: number, silent?: boolean) => void;
   onSavedView?: (view: SavedStatePayrollView | null) => void;
 }
 
@@ -108,7 +108,7 @@ export function useCalculatorRestore({
         });
     } else if (draft.status === 'ready' && draft.locationKey === locationKey) {
       applyHydratedState(draft.value.state);
-      onDraftRestored(draft.value.step);
+      onDraftRestored(draft.value.step, draft.silent);
     } else if (restoreSnapshot?.calculatorState) {
       applyHydratedState(restoreSnapshot.calculatorState, restoreSnapshot.resultRows || [], restoreSnapshot.savedTotals);
     } else {

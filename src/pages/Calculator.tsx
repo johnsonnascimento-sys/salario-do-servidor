@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useLocation, useOutletContext } from 'react-router-dom';
+import { useLocation, useOutletContext, useParams } from 'react-router-dom';
 import type { SiteLayoutContext } from '../components/MainLayout';
 import { useDocumentSeo } from '../hooks/useDocumentSeo';
 import pagesSeo from '../content/page-seo.json';
@@ -56,6 +56,13 @@ import { PENSION_REGIME_QUESTION_ID } from '../components/Calculator/PensionRegi
 import { CalculatorNavigationState } from '../types/calculatorRestore';
 
 export default function Calculator() {
+    const { slug: routeSlug } = useParams<{ slug: string }>();
+    const location = useLocation();
+    const layout = useOutletContext<SiteLayoutContext>();
+    const navigationState = location.state as CalculatorNavigationState | null;
+    const resume = navigationState?.resumeAdvanced;
+    const remembered = layout.readAdvanced(resume?.key);
+    const resumed = remembered?.slug === routeSlug?.toLowerCase() ? remembered : undefined;
     const {
         state, effectiveState, calculationStatus, calculationError, calculationPending,
         pensionContexts, regimeNets, calculationReady, isCeilingEstimate, canSaveOrExport,
@@ -64,19 +71,13 @@ export default function Calculator() {
         donationModalOpen, setDonationModalOpen, exportPayslip, navigate,
         addRubrica, removeRubrica, updateRubrica, setState, agencyName, activeHub, savedNotice, dismissSavedNotice,
         configError, unavailableStatus, saveCurrentPayslip, savingPayslip, restoreSavedView,
-        slug, account, sessionEpoch, draftToRestore, selectingCareer,
-    } = useCalculator();
+        slug, account, accountKnown, sessionEpoch, draftToRestore, selectingCareer,
+    } = useCalculator({ hasInMemoryResumed: Boolean(resumed) });
 
-    const location = useLocation();
-    const layout = useOutletContext<SiteLayoutContext>();
     const seo = pagesSeo[slug?.toLowerCase() as keyof typeof pagesSeo];
     useDocumentSeo(seo ? { ...seo, path: `/simulador/${slug!.toLowerCase()}` } : { title: 'Simulador | Salário do Servidor', description: 'Simule a remuneração de servidores.', path: location.pathname });
-    const navigationState = location.state as CalculatorNavigationState | null;
     const editPayslipId = new URLSearchParams(location.search).get('editPayslipId') || '';
     const startBlank = Boolean(navigationState?.startBlank);
-    const resume = navigationState?.resumeAdvanced;
-    const remembered = layout.readAdvanced(resume?.key);
-    const resumed = remembered?.slug === slug ? remembered : undefined;
     const restoreSnapshot = useMemo(() => resumed && resume
         ? { calculatorState: applyCalculatorFormPatch(resumed.state, resume.changes) }
         : navigationState?.restoreSnapshot, [navigationState, resumed, resume]);
@@ -86,15 +87,16 @@ export default function Calculator() {
     const { formKey, restoreReady, restoreError, markCleared } = useCalculatorRestore({
         editPayslipId, locationKey: location.key, startBlank, restoreSnapshot, setState, onSavedView: restoreSavedView,
         draft: draftToRestore,
-        onDraftRestored: savedStep => {
+        onDraftRestored: (savedStep, silent) => {
             const nextStep = Math.min(savedStep, CALCULATOR_STEP.result);
             setStep(nextStep);
-            setRestoredDraft({ step: nextStep, session: draft.session });
+            if (!silent) setRestoredDraft({ step: nextStep, session: draft.session });
         },
     });
     const draft = useCalculatorDraftAutosave({
-        enabled: restoreReady && !editPayslipId && courtConfig?.orgSlug === slug?.toLowerCase(),
-        state, step, slug, account, sessionEpoch, entryKey: location.key,
+        enabled: restoreReady && accountKnown && !editPayslipId && courtConfig?.orgSlug === slug?.toLowerCase(),
+        state, step, slug, account, accountKnown, sessionEpoch, entryKey: location.key,
+        persistOnEntry: Boolean(navigationState?.fromQuick),
     });
 
     const [saveFeedback, setSaveFeedback] = useState('');
@@ -190,6 +192,7 @@ export default function Calculator() {
         onClick: (event: React.MouseEvent<HTMLAnchorElement>) => {
             if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !restoreReady || !courtConfig?.orgSlug) return;
             if (focusInvalidEntry()) { event.preventDefault(); return; }
+            draft.saveNow();
             layout.rememberAdvanced({ key: location.key, slug: courtConfig.orgSlug, step, state,
                 quick: quickInputsFromAdvanced(state, courtConfig) });
         },

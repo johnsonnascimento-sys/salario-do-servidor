@@ -1,7 +1,7 @@
 # Plano de evolução da usabilidade: PJU e MPU
 
 **Data:** 29/12/2026  
-**Status:** entregas 0 a 3 concluídas nos PRs 235 a 238; entrega 4 concluída nos [PRs 239](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/239), [240](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/240) e [241](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/241). Entrega 5 encerrada com dispensa do teste com colegas. Entrega 6 com teste no celular confirmado e PR em revisão. Entregas 7 e 8 ainda não começaram.
+**Status:** entregas 0 a 3 concluídas nos PRs 235 a 238; entrega 4 concluída nos [PRs 239](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/239), [240](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/240) e [241](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/241). Entrega 5 encerrada com dispensa do teste com colegas. Entrega 6 concluída no [PR 245](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/245), com merge em 30/12/2026. Entregas 7 e 8 ainda não começaram.
 
 **Base da análise:** avaliações independentes realizadas pelo Codex e pelo Claude.  
 **Referências:** [regras do projeto](../../PROJECT_RULES.md), [plano de segurança](PLANO_SEGURANCA.md) (item 09) e [plano de foco PJU/MPU](PLANO_FOCO_PJU_MPU_2026-12-28.md).
@@ -220,7 +220,7 @@ Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem depend
 - **Medição em 30/12/2026:** Johnson confirmou que chegou ao líquido em 50 segundos, no celular e sem ajuda. Ele testou a versão anterior à inclusão de GAE e GAS.
 - **Segundo teste em 30/12/2026:** Johnson mediu 1 minuto na versão com GAE e GAS. Depois desse teste, pediu a troca entre as duas telas e o mesmo cabeçalho para ambas.
 
-**Registro:** 29/12/2026, [PR 245](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/245).
+**Registro:** 29/12/2026, [PR 245](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/245), com merge em 30/12/2026.
 
 - **Gratificações:** a pedido de Johnson após o teste, a tela oferece GAE e GAS por escolha, com os padrões previdenciários da calculadora completa e opção de ajuste. A modalidade de pesquisa e análise aparece quando cadastrada.
 - **Paridade:** `tests/navegador/simulacaoRapida.spec.ts` compara os três totais com o simulador preenchido do zero em TST, JMU, CJF e MPU, de dezembro de 2025 a dezembro de 2026. Os casos incluem a troca anual de tabelas, o auxílio-alimentação proporcional de fevereiro e a troca salarial de julho.
@@ -228,6 +228,7 @@ Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem depend
 - **Comandos:** `typecheck`, `validate:calculator-modules`, `test:content`, `test:all`, `build` e `test:browser`. Os resultados ficam na descrição e nas checagens do PR.
 - **Capturas:** [formulário no celular](capturas/simulacao-rapida/simulacao-rapida-390px.png), [parcelas no celular](capturas/simulacao-rapida/simulacao-rapida-390px-resultado.png) e [computador](capturas/simulacao-rapida/simulacao-rapida-1280px.png).
 - **Cabeçalho nos dois modos:** [rápido no celular](capturas/simulacao-rapida/simulacao-rapida-390px.png), [avançado no celular](capturas/simulacao-rapida/simulacao-avancada-390px.png), [rápido no computador](capturas/simulacao-rapida/simulacao-rapida-1280px.png) e [avançado no computador](capturas/simulacao-rapida/simulacao-avancada-1280px.png).
+- **Correção pós-merge em 30/12/2026 (troca entre rápida e avançada):** ao escolher cargo na rápida vindo de vínculo não efetivo (PJU ou MPU), o avançado passa a servidor efetivo com todos os campos representados pela rápida e aviso prévio na rápida (sem escolher cargo, preserva o avançado); a chegada ao avançado pela rápida grava o rascunho logo após restaurar (sem alterar abertura em branco, comparador ou guia); a rápida passou a persistir seus campos em `sessionStorage` reaproveitando o rascunho avançado e respeitando o que foi preenchido por último, sem levar lançamentos ao trocar de órgão. Testes em `tests/simulationMode.test.ts`, `tests/calculatorDraft.test.ts` e `tests/navegador/simulacaoRapida.spec.ts`.
 
 ## Entrega 7: Comparar com o contracheque
 

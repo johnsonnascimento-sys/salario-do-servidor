@@ -11,6 +11,8 @@ export interface CalculatorRestoreSnapshot {
 
 export interface CalculatorNavigationState {
   startBlank?: boolean;
+  /** Indica chegada pela simulação rápida (habilita gravar o rascunho após restaurar). */
+  fromQuick?: boolean;
   restoreSnapshot?: CalculatorRestoreSnapshot;
-  resumeAdvanced?: { key: string; changes: Partial<CalculatorState> };
+  resumeAdvanced?: { key: string; slug?: string; changes: Partial<CalculatorState> };
 }
