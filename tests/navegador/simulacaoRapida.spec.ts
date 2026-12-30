@@ -253,16 +253,15 @@ test('se o motor ficar pendente, nenhum total aparece', async ({ page }) => {
   await expect(addItems(page)).toHaveCount(0);
 });
 
-test('a Home e o menu levam à simulação rápida e mantêm os outros acessos', async ({ page }, info) => {
+test('a Home e o menu levam à simulação rápida e mantêm os outros acessos', async ({ page }) => {
   if (useFixture) await mockDatabase(page, 'tst', [], { catalogoCompleto: true });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('link', { name: 'Comparar cargos', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Ver todos os órgãos', exact: true })).toBeVisible();
   await page.locator('main').getByRole('link', { name: 'Simulação rápida', exact: true }).click();
   await expect(page).toHaveURL(/\/simulacao-rapida$/);
-  const mobile = info.project.name === 'celular';
-  if (mobile) await page.getByRole('button', { name: 'Abrir menu de navegação' }).click();
-  const navigation = page.getByRole('navigation', { name: mobile ? 'Navegação principal mobile' : 'Navegação principal', exact: true });
+  await page.getByLabel('Menu do site').click();
+  const navigation = page.getByRole('navigation', { name: 'Navegação do site', exact: true });
   await expect(navigation.getByRole('link', { name: 'Simulação rápida' })).toHaveAttribute('aria-current', 'page');
   await expect(navigation.getByRole('link', { name: 'Comparar' })).toHaveAttribute('href', '/comparar');
   await expect(navigation.getByRole('link', { name: 'Simuladores' })).toHaveAttribute('href', '/#simulators');
@@ -271,6 +270,78 @@ test('a Home e o menu levam à simulação rápida e mantêm os outros acessos',
     for (const slug of orgaos) await expect(orgField(page).locator(`option[value="${slug}"]`)).toHaveCount(1);
     for (const slug of ['pju', 'cnj', 'pmesp', 'tjsp']) await expect(orgField(page).locator(`option[value="${slug}"]`)).toHaveCount(0);
   }
+});
+
+const modeMenu = (page: Page) => page.getByRole('navigation', { name: 'Modo de simulação' });
+
+test('o seletor alterna entre as telas no mesmo órgão com os mesmos campos e totais', async ({ page }) => {
+  await openQuick(page, 'tst');
+  await page.getByLabel('Mês da folha').selectOption('02');
+  await chooseQuickCareer(page, 'tecnico', 'A1');
+  await activityField(page).selectOption('gas');
+  await activityPss(page).uncheck();
+  await page.getByLabel('Por título').selectOption({ label: 'Mestrado' });
+  await answerField(page, 'rpc').check();
+  await answerField(page, 'nao_sei').check();
+  const totals = await quickTotals(page);
+  const captures = process.env.QUICK_MODE_SCREENSHOTS;
+  const width = page.viewportSize()?.width;
+  if (captures) {
+    await page.locator('[data-quick-scroll]').evaluate(scroll => { scroll.scrollTop = 0; });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.screenshot({ path: `${captures}/simulacao-rapida-${width}px.png` });
+  }
+
+  await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+  await expect(page).toHaveURL(/\/simulador\/tst$/);
+  await expect(page.getByLabel('Mês da folha')).toHaveValue('FEVEREIRO');
+  await expect(page.locator('[data-calculator-header]')).toHaveCSS('position', 'static');
+  await expect(page.locator('[data-calculator-header]')).toContainText('Avançado');
+  await expect(page.getByRole('combobox', { name: 'Buscar na calculadora' })).toBeVisible();
+  if (captures) {
+    await expect(page.getByText(totals[2], { exact: true }).filter({ visible: true }).first()).toBeVisible();
+    await page.screenshot({ path: `${captures}/simulacao-avancada-${width}px.png` });
+  }
+  await irPara(page, 'Resultado');
+  for (const [index, label] of fullTotals.entries()) await expect(fullTotal(page, label)).toHaveText(totals[index]);
+
+  await modeMenu(page).getByRole('link', { name: 'Rápido' }).click();
+  await expect(page).toHaveURL(/\/simulacao-rapida$/);
+  await expect(orgField(page)).toHaveValue('tst');
+  await expect(page.getByLabel('Mês da folha')).toHaveValue('02');
+  await expect(activityField(page)).toHaveValue('gas');
+  await expect(activityPss(page)).not.toBeChecked();
+  await expect(answerField(page, 'nao_sei')).toBeChecked();
+  expect(await quickTotals(page)).toEqual(totals);
+});
+
+test('voltar ao avançado retoma a etapa e os lançamentos e aplica mudanças da rápida', async ({ page }) => {
+  await openQuick(page, 'tst');
+  await chooseQuickCareer(page, 'tecnico', 'A1');
+  await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+  await expect(page.getByLabel('Mês da folha')).toHaveValue('DEZEMBRO');
+  await irPara(page, 'Vantagens pessoais');
+  const vpni = page.getByRole('group', { name: 'Lançamento de VPNI 1' }).getByRole('textbox', { name: 'Valor (R$)' });
+  await vpni.fill('1.234,00');
+  await vpni.blur();
+  await irPara(page, 'Observações/Notas');
+  const notes = page.locator('#observacoes textarea');
+  await notes.fill('Anotação particular de teste');
+
+  await modeMenu(page).getByRole('link', { name: 'Rápido' }).click();
+  await expect(page).toHaveURL(/\/simulacao-rapida$/);
+  await expect(page.getByText('As parcelas extras ficam guardadas no avançado', { exact: false })).toBeVisible();
+  await page.getByLabel('Dependentes para o Imposto de Renda').fill('2');
+  await expect(addItems(page)).toBeVisible();
+  await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+  await expect(page).toHaveURL(/\/simulador\/tst$/);
+  await expect(notes).toBeVisible();
+  await expect(notes).toHaveValue('Anotação particular de teste');
+  expect(await page.evaluate(() => JSON.stringify(window.history.state))).not.toContain('Anotação particular de teste');
+  await irPara(page, 'Vantagens pessoais');
+  await expect(vpni).toHaveValue('1.234,00');
+  await irPara(page, 'Imposto de Renda');
+  await expect(page.getByLabel('Dependentes (IR)', { exact: true })).toHaveValue('2');
 });
 
 const widths = [
@@ -288,11 +359,14 @@ for (const viewport of widths) {
     await expect(net(page)).toContainText(reais(NET_BASELINE[3].liquido.rpc));
     await expect(net(page)).toBeInViewport();
     await semRolagemLateral(page);
+    const header = page.locator('[data-calculator-header]');
+    await expect(header).toHaveCSS('position', 'static');
+    await expect(header.getByRole('navigation', { name: 'Modo de simulação' })).toBeVisible();
     expect(await page.locator('[data-quick-scroll]').evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
 
     const form = page.getByRole('form', { name: 'Dados da simulação' });
     const covered = await page.locator('main').evaluate((main) => {
-      const controls = [...main.querySelectorAll<HTMLElement>('form select, form input, form button, main a')]
+      const controls = [...main.querySelectorAll<HTMLElement>('form select, form input, form button, a')]
         .filter(control => control.checkVisibility() && !control.matches(':disabled'));
       return controls.flatMap(control => {
         control.scrollIntoView({ block: 'center', behavior: 'instant' });
@@ -338,7 +412,10 @@ for (const viewport of widths) {
     await expect(netValue(page)).toHaveText(reais(NET_BASELINE[3].liquido.rpc));
     await page.keyboard.press('Tab');
     await expect(addItems(page)).toBeFocused();
-    if (viewport.width < 1024) await expect(net(page)).toBeInViewport();
+    if (viewport.width < 1024) {
+      await expect(header).not.toBeInViewport();
+      await expect(net(page)).toBeInViewport();
+    }
 
     if (process.env.QUICK_SCREENSHOTS && viewport.width === (info.project.name === 'celular' ? 390 : 1280)) {
       if (viewport.width === 1280) await page.setViewportSize({ width: 1280, height: 1100 });

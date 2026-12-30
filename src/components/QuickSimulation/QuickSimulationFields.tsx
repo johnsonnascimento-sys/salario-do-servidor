@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import type { Ref } from 'react';
 import { orgStatusLabel } from '../../services/config/orgStatusLabel';
 import type { ComparisonOptions } from '../../services/compare/careerComparison';
 import type { QuickActivityGratificationOptions, QuickSelection, QuickSimulationOrg } from '../../services/compare/quickComparison';
@@ -20,19 +21,20 @@ const regimeStyles = {
 
 export const quickPanel = 'min-w-0 rounded-2xl border border-neutral-200 bg-white p-4 sm:p-6 dark:border-neutral-800 dark:bg-neutral-900';
 
-function SelectField({ label, value, placeholder, options, disabled, onChange }: {
+function SelectField({ label, value, placeholder, options, disabled, onChange, selectRef }: {
   label: string;
   value: string | number;
   placeholder?: string;
   options: Array<{ value: string | number; label: string }>;
   disabled?: boolean;
   onChange: (value: string) => void;
+  selectRef?: Ref<HTMLSelectElement>;
 }) {
   const id = useId();
   return (
     <div className="min-w-0">
       <label htmlFor={id} className={LABEL}>{label}</label>
-      <select id={id} className={FIELD} value={value} disabled={disabled} onChange={event => onChange(event.target.value)}>
+      <select id={id} ref={selectRef} className={FIELD} value={value} disabled={disabled} onChange={event => onChange(event.target.value)}>
         {placeholder && <option value="" disabled>{placeholder}</option>}
         {options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>
@@ -52,6 +54,7 @@ interface Props {
   selection?: QuickSelection;
   activityGratification?: QuickActivityGratificationOptions;
   regime: PensionRegimeSource;
+  orgRef: Ref<HTMLSelectElement>;
   onOrg: (slug: string) => void;
   onMonth: (month: string) => void;
   onYear: (year: string) => void;
@@ -61,7 +64,7 @@ interface Props {
 }
 
 export function QuickSimulationFields({
-  orgs, slug, month, year, dependents, dependentsInvalid, hasCareer, options, selection, activityGratification, regime,
+  orgs, slug, month, year, dependents, dependentsInvalid, hasCareer, options, selection, activityGratification, regime, orgRef,
   onOrg, onMonth, onYear, onDependents, onSelection, onRegime,
 }: Props) {
   const id = useId();
@@ -72,7 +75,7 @@ export function QuickSimulationFields({
   return (
     <form className={quickPanel} onSubmit={event => event.preventDefault()} aria-label="Dados da simulação">
       <div className="grid gap-4">
-        <SelectField label="Órgão" value={slug} placeholder="Escolha seu órgão" disabled={!orgs.length}
+        <SelectField label="Órgão" value={slug} placeholder="Escolha seu órgão" disabled={!orgs.length} selectRef={orgRef}
           options={orgs.map(org => ({ value: org.slug, label: `${org.name} · ${orgStatusLabel(org.status, org.generalRule)}` }))}
           onChange={onOrg} />
 

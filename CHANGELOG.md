@@ -1,3 +1,9 @@
+## Cabeçalho e troca de simulador — 30/12/2026
+
+- A simulação rápida e a avançada usam o mesmo cabeçalho azul, compacto e não fixo, com acesso aos dois modos junto ao órgão.
+- A troca mantém os campos comuns e permite retomar os itens exclusivos do avançado na mesma sessão. A busca por etapas fica no corpo do avançado.
+- O plano registra o segundo teste de Johnson, em 1 minuto, na versão com GAE e GAS.
+
 ## GAE e GAS na simulação rápida — 30/12/2026
 
 - A simulação rápida oferece as gratificações de atividade externa e de segurança conforme o cadastro do órgão, incluindo a modalidade de pesquisa e análise quando disponível.

@@ -1,13 +1,19 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Outlet, Link, useLocation, useMatch } from 'react-router-dom';
 import { Sun, Moon, Heart, Mail, MapPin, Menu, X, UserCheck } from 'lucide-react';
 import logo from '../assets/logo.png';
 import { useAuth } from '../contexts/AuthContext';
 import { VersionBadge } from './ui/VersionBadge';
+import type { AdvancedSimulationVisit } from '../services/compare/simulationMode';
 
 export interface SiteTheme {
   isDark: boolean;
   toggleTheme: () => void;
+}
+
+export interface SiteLayoutContext extends SiteTheme {
+  rememberAdvanced: (visit: AdvancedSimulationVisit) => void;
+  readAdvanced: (key?: string) => AdvancedSimulationVisit | undefined;
 }
 
 const THEME_STORAGE_KEY = 'sds_theme';
@@ -90,7 +96,14 @@ const MainLayout: React.FC = () => {
     location.pathname.startsWith('/tabelas') ||
     location.pathname.startsWith('/minha-area');
   const headerTheme = HEADER_THEMES[hasDarkHero ? 'home' : 'default'];
-  const { user } = useAuth();
+  const { user, sessionEpoch } = useAuth();
+  const advancedVisit = useRef<{ visit: AdvancedSimulationVisit; session: string }>();
+  const session = `${sessionEpoch}:${user?.id ?? ''}`;
+  const isSimulation = Boolean(isCalculator || isQuickSimulation);
+
+  useEffect(() => {
+    if (!isSimulation || advancedVisit.current?.session !== session) advancedVisit.current = undefined;
+  }, [isSimulation, session]);
 
   const isAuthenticated = Boolean(user);
   const userAreaPath = isAuthenticated ? '/minha-area' : '/acesso';
@@ -138,7 +151,7 @@ const MainLayout: React.FC = () => {
 
   return (
     <div className={`flex flex-col bg-neutral-50 font-sans text-neutral-900 transition-colors duration-300 dark:bg-neutral-950 dark:text-neutral-100 ${isQuickSimulation ? 'h-dvh lg:h-auto lg:min-h-screen' : 'min-h-screen'}`}>
-      {!isCalculator && (
+      {!isSimulation && (
         <header className={`sticky top-0 z-50 shrink-0 transition-colors ${headerTheme.header}`}>
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="hidden h-20 xl:flex xl:items-center xl:justify-between">
@@ -246,7 +259,7 @@ const MainLayout: React.FC = () => {
           </div>
 
           {mobileMenuOpen && (
-            <div id="mobile-site-nav" className={`border-t px-4 pt-3 pb-5 xl:hidden ${headerTheme.mobileDrawer} ${isQuickSimulation ? 'max-h-[45dvh] overflow-y-auto' : ''}`}>
+            <div id="mobile-site-nav" className={`border-t px-4 pt-3 pb-5 xl:hidden ${headerTheme.mobileDrawer}`}>
               <nav aria-label="Navegação principal mobile" className="flex flex-col gap-1">
                 {NAV_ITEMS.map((item) => {
                   const active = isNavItemActive(item);
@@ -288,7 +301,12 @@ const MainLayout: React.FC = () => {
       )}
 
       <main className={isQuickSimulation ? 'min-h-0 flex-1' : 'flex-grow'}>
-        <Outlet context={{ isDark, toggleTheme } satisfies SiteTheme} />
+        <Outlet context={{
+          isDark, toggleTheme,
+          rememberAdvanced: visit => { advancedVisit.current = { session, visit }; },
+          readAdvanced: key => key && advancedVisit.current?.session === session && advancedVisit.current.visit.key === key
+            ? advancedVisit.current.visit : undefined,
+        } satisfies SiteLayoutContext} />
       </main>
 
       <footer className={`bg-brand-ink text-neutral-300 transition-colors duration-300 dark:bg-neutral-950 ${isQuickSimulation ? 'hidden lg:block' : ''}`}>

@@ -21,16 +21,16 @@ import { buildComparisonState, resolveFederalComparisonSelection, type Compariso
 
 export async function listQuickSimulationOrgs() {
   const catalog = await listRawPublicOrgCatalog();
-  return catalog.filter(item =>
-    (item.branch === 'pju' || item.branch === 'mpu') &&
-    (item.status === 'active' || item.status === 'beta') && !item.is_hub
-  ).map(item => ({
+  return catalog.filter(item => isQuickSimulationOrg(item.branch, item.status) && !item.is_hub).map(item => ({
     slug: item.org_slug,
     name: item.org_name,
     status: item.status,
     generalRule: getPowerHubByBranch(item.branch)?.general_slug === item.org_slug,
   }));
 }
+
+export const isQuickSimulationOrg = (branch?: string, status?: string) =>
+  (branch === 'pju' || branch === 'mpu') && (status === 'active' || status === 'beta');
 
 export async function loadQuickSimulationConfig(slug: string): Promise<CourtConfig> {
   return mapEffectiveConfigToCourtConfig(await configService.getEffectiveConfig(slug));
@@ -74,6 +74,9 @@ export function resolveQuickMonth(config: CourtConfig, competence: string) {
 }
 
 type QuickMonth = Extract<ReturnType<typeof resolveQuickMonth>, { date: string }>;
+export const isResolvedQuickMonth = (month?: ReturnType<typeof resolveQuickMonth>): month is QuickMonth =>
+  typeof month?.date === 'string';
+
 export const QUICK_ACTIVITY_GRATIFICATIONS = ['gae', 'gas', 'gas_pesquisa'] as const;
 type QuickActivityGratification = typeof QUICK_ACTIVITY_GRATIFICATIONS[number];
 
@@ -88,7 +91,7 @@ export function resolveQuickSimulationSelection(config: CourtConfig, wanted: Par
   const allowed = QUICK_ACTIVITY_GRATIFICATIONS.filter(type =>
     capabilities.options.includes(type) && isSpecificGratificationAllowedForCareer(capabilities.normativeProfile, selection.cargo, type)
   );
-  const gratEspecificaTipo = allowed.find(type => type === wanted.gratEspecificaTipo) ?? '0';
+  const gratEspecificaTipo: QuickSelection['gratEspecificaTipo'] = allowed.find(type => type === wanted.gratEspecificaTipo) ?? '0';
   const pssDefault = getGratificationSelectionPatch(gratEspecificaTipo, config).incidirPSSGrat;
   const pssAvailable = gratEspecificaTipo !== '0' && !isGratificationOutsideBases(gratEspecificaTipo, config);
   const incidirPSSGrat = gratEspecificaTipo === '0'

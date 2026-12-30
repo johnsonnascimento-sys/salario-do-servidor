@@ -1,6 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import type { CalculatorState } from '../../types';
+import type { CalculatorNavigationState } from '../../types/calculatorRestore';
 import { functionLabel } from '../../services/compare/comparisonLabels';
 import { QUICK_ACTIVITY_GRATIFICATIONS, type QuickSimulationResult as Result } from '../../services/compare/quickComparison';
 import { formatCurrency } from '../../utils/calculations';
@@ -68,10 +68,10 @@ export function QuickNet({ regime, result, other, status, otherUnavailable }: Ne
   );
 }
 
-export function QuickSimulationResult({ orgSlug, competence, state, ...net }: NetProps & {
-  orgSlug: string;
+export function QuickSimulationResult({ competence, advancedTo, advancedState, ...net }: NetProps & {
+  advancedTo: string;
+  advancedState?: CalculatorNavigationState;
   competence: string;
-  state?: CalculatorState;
 }) {
   const { result } = net;
   return (
@@ -80,14 +80,14 @@ export function QuickSimulationResult({ orgSlug, competence, state, ...net }: Ne
       <div className="hidden rounded-xl bg-brand-ink px-4 py-3 lg:sticky lg:top-20 lg:z-10 lg:block">
         <QuickNet {...net} />
       </div>
-      {result && state && <>
+      {result && <>
         <dl className="grid grid-cols-2 gap-2 rounded-xl bg-neutral-100 p-3 dark:bg-neutral-800">
           <div><dt className="text-body-xs text-neutral-700 dark:text-neutral-300">Bruto</dt>
             <dd data-quick-bruto className="text-body font-bold tabular-nums">{formatCurrency(result.payrollCredits)}</dd></div>
           <div><dt className="text-body-xs text-neutral-700 dark:text-neutral-300">Descontos</dt>
             <dd data-quick-descontos className="text-body font-bold tabular-nums">{formatCurrency(result.payrollDebits)}</dd></div>
         </dl>
-        <Link to={`/simulador/${orgSlug}`} state={{ restoreSnapshot: { calculatorState: state } }}
+        <Link to={advancedTo} state={advancedState}
           className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-blue px-3 py-2 text-center text-body-sm font-bold text-white hover:bg-primary-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue dark:focus-visible:outline-brand-sky">
           Adicionar mais itens <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
         </Link>

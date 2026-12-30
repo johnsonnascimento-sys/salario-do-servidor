@@ -211,11 +211,14 @@ Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem depend
 - [x] Mostrar as parcelas calculadas, o que entrou automaticamente e o que fica fora.
 - [x] Oferecer "Adicionar mais itens", que abre a calculadora completa já preenchida.
 - [x] Oferecer acesso na página inicial e no menu, com título, descrição e endereço no sitemap.
+- [x] Usar o mesmo cabeçalho azul, compacto e não fixo nos dois simuladores. O seletor **Rápido / Avançado** fica no cabeçalho, junto ao órgão. A busca por etapas fica no corpo do avançado.
+- [x] Permitir a troca nos dois sentidos com os campos em comum. Os lançamentos exclusivos do avançado ficam em memória durante a troca e voltam ao reabrir a mesma simulação.
 
 **Pronto quando:** as duas telas derem o mesmo líquido, bruto e descontos para os mesmos dados.
 
 - [x] Johnson termina a simulação no celular, sem ajuda, em até 2 minutos.
 - **Medição em 30/12/2026:** Johnson confirmou que chegou ao líquido em 50 segundos, no celular e sem ajuda. Ele testou a versão anterior à inclusão de GAE e GAS.
+- **Segundo teste em 30/12/2026:** Johnson mediu 1 minuto na versão com GAE e GAS. Depois desse teste, pediu a troca entre as duas telas e o mesmo cabeçalho para ambas.
 
 **Registro:** 29/12/2026, [PR 245](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/245).
 
@@ -224,6 +227,7 @@ Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem depend
 - **Outras verificações:** os oito líquidos de referência do TST, transferência das entradas e do regime, avisos ao faltar tabela ou ao ficar pendente o cálculo, controles por teclado e ausência de sobreposição e rolagem lateral em 320, 390, 768 e 1.280 pixels. A publicação estática é conferida em `test:content` e em `tests/navegador/seoBuild.spec.ts`.
 - **Comandos:** `typecheck`, `validate:calculator-modules`, `test:content`, `test:all`, `build` e `test:browser`. Os resultados ficam na descrição e nas checagens do PR.
 - **Capturas:** [formulário no celular](capturas/simulacao-rapida/simulacao-rapida-390px.png), [parcelas no celular](capturas/simulacao-rapida/simulacao-rapida-390px-resultado.png) e [computador](capturas/simulacao-rapida/simulacao-rapida-1280px.png).
+- **Cabeçalho nos dois modos:** [rápido no celular](capturas/simulacao-rapida/simulacao-rapida-390px.png), [avançado no celular](capturas/simulacao-rapida/simulacao-avancada-390px.png), [rápido no computador](capturas/simulacao-rapida/simulacao-rapida-1280px.png) e [avançado no computador](capturas/simulacao-rapida/simulacao-avancada-1280px.png).
 
 ## Entrega 7: Comparar com o contracheque
 
