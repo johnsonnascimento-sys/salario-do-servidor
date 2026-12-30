@@ -1,0 +1,436 @@
+import { expect, test, type Page } from '@playwright/test';
+import { NET_BASELINE } from '../fixtures/tstNetBaseline';
+import { irPara, mockDatabase, semRolagemLateral } from './apoio/calculadora';
+
+const useFixture = !process.env.E2E_BASE_URL || Boolean(process.env.SEO_BUILD_CHECK);
+const dataFixa = new Date('2026-12-29T12:00:00-03:00');
+const orgaos = ['tst', 'jmu', 'cjf', 'mpu'] as const;
+const regimes = {
+  antigo: 'Sem limite do teto do INSS',
+  rpc: 'Limitada ao teto do INSS',
+  nao_sei: 'Não sei',
+} as const;
+const reais = (value: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+const net = (page: Page) => page.locator('[data-quick-net]').filter({ visible: true });
+const netValue = (page: Page) => net(page).locator('[data-quick-net-value]');
+const orgField = (page: Page) => page.getByRole('combobox', { name: 'Órgão', exact: true });
+const answerField = (page: Page, regime: keyof typeof regimes) => page.getByRole('radio', { name: regimes[regime], exact: true });
+const addItems = (page: Page) => page.getByRole('link', { name: 'Adicionar mais itens' });
+
+async function openQuick(page: Page, slug: string) {
+  if (useFixture) await mockDatabase(page, slug);
+  await page.clock.setFixedTime(dataFixa);
+  await page.goto('/simulacao-rapida', { waitUntil: 'domcontentloaded' });
+  await orgField(page).selectOption(slug);
+}
+
+async function chooseQuickCareer(page: Page, cargo: string, padrao: string) {
+  await page.getByLabel('Cargo', { exact: true }).selectOption(cargo);
+  await page.getByLabel('Classe e padrão').selectOption(padrao);
+}
+
+const scenarios = [
+  { year: '2025', month: '12', fullMonth: 'DEZEMBRO', cargo: 'tecnico', padrao: 'A1', regime: 'antigo', fc: false, aq: true, dependents: 1 },
+  { year: '2026', month: '01', fullMonth: 'JANEIRO', cargo: 'analista', padrao: 'C13', regime: 'rpc', fc: false, aq: false, dependents: 0 },
+  { year: '2026', month: '02', fullMonth: 'FEVEREIRO', cargo: 'tecnico', padrao: 'C13', regime: 'rpc', fc: true, aq: true, dependents: 2 },
+  { year: '2026', month: '06', fullMonth: 'JUNHO', cargo: 'analista', padrao: 'C13', regime: 'antigo', fc: true, aq: true, dependents: 1 },
+  { year: '2026', month: '07', fullMonth: 'JULHO', cargo: 'analista', padrao: 'C13', regime: 'antigo', fc: true, aq: true, dependents: 1 },
+  { year: '2026', month: '12', fullMonth: 'DEZEMBRO', cargo: 'tecnico', padrao: 'A1', regime: 'antigo', fc: false, aq: false, dependents: 0 },
+] as const;
+
+const fullTotals = ['Total Créditos (Holerite)', 'Total Débitos (Holerite)', 'Total Líquido (Holerite)'] as const;
+function fullTotal(page: Page, label: typeof fullTotals[number]) {
+  return page.locator('#detalhamento').getByText(label, { exact: true }).filter({ visible: true }).locator('xpath=following-sibling::*[1]');
+}
+
+async function quickTotals(page: Page) {
+  const fields = [
+    page.locator('[data-quick-bruto]'), page.locator('[data-quick-descontos]'), netValue(page),
+  ];
+  await expect(addItems(page)).toBeVisible();
+  return await Promise.all(fields.map(field => field.innerText()));
+}
+
+for (const org of orgaos) {
+  for (const scenario of scenarios) {
+    test(`${org.toUpperCase()} ${scenario.month}/${scenario.year}: líquido, bruto e descontos iguais aos da calculadora`, async ({ page }) => {
+      const { year, month, fullMonth, cargo, padrao, regime, fc, aq, dependents } = scenario;
+      await openQuick(page, org);
+      await page.getByLabel('Ano da folha').fill(year);
+      await page.getByLabel('Mês da folha').selectOption(month);
+      await chooseQuickCareer(page, cargo, padrao);
+      if (fc) await page.getByLabel('Função ou cargo em comissão').selectOption('fc1');
+
+      let title = '0';
+      let training = '0';
+      if (aq) {
+        // As opções são escolhidas pelos nomes, para exercitar as modalidades
+        // percentual e por valor de referência de cada mês.
+        const titles = page.getByLabel('Por título', { exact: true });
+        const trainings = page.getByLabel('Por treinamento', { exact: true });
+        await titles.selectOption({ label: 'Mestrado' });
+        await trainings.selectOption({ label: '120 horas de cursos' });
+        title = await titles.inputValue();
+        training = await trainings.inputValue();
+        expect(Number(title)).toBeGreaterThan(0);
+        expect(Number(training)).toBeGreaterThan(0);
+      }
+      await page.getByLabel('Dependentes para o Imposto de Renda').fill(String(dependents));
+      await answerField(page, regime).check();
+      const totals = await quickTotals(page);
+      expect(new URL(page.url()).search).toBe('');
+
+      // Preenche a calculadora a partir de uma simulação em branco. O teste do
+      // botão abaixo cobre separadamente o preenchimento via snapshot.
+      await page.goto(`/simulador/${org}`, { waitUntil: 'domcontentloaded' });
+      await page.getByLabel('Ano da folha').selectOption(year);
+      await page.getByLabel('Mês da folha').selectOption(fullMonth);
+      await irPara(page, 'Dados básicos');
+      await page.getByLabel('Cargo', { exact: true }).selectOption(cargo);
+      await page.getByLabel('Classe/Padrão').selectOption(padrao);
+      if (fc) await page.locator('#dados-principais select[id$="-funcao"]').selectOption('fc1');
+      await answerField(page, regime).check();
+      if (aq) {
+        await irPara(page, 'Adicional de Qualificação (AQ)');
+        await page.getByRole('combobox', { name: /^Títulos \(/ }).selectOption(title);
+        await page.getByRole('combobox', { name: /^Treinamento \(/ }).selectOption(training);
+      }
+      if (dependents) {
+        await irPara(page, 'Imposto de Renda');
+        await page.getByLabel('Dependentes (IR)', { exact: true }).fill(String(dependents));
+      }
+      await irPara(page, 'Resultado');
+      for (const [index, label] of fullTotals.entries()) await expect(fullTotal(page, label)).toHaveText(totals[index]);
+    });
+  }
+}
+
+for (const baseline of NET_BASELINE) {
+  test(`${baseline.nome}: referência do TST nos dois regimes`, async ({ page }) => {
+    await openQuick(page, 'tst');
+    await chooseQuickCareer(page, baseline.cargo, baseline.padrao);
+    await expect(netValue(page)).toHaveText(reais(baseline.liquido.antigo));
+    await expect(net(page)).toContainText('não confirmado');
+    await answerField(page, 'nao_sei').check();
+    await expect(net(page)).toContainText(reais(baseline.liquido.antigo));
+    await expect(net(page)).toContainText(reais(baseline.liquido.rpc));
+    await answerField(page, 'rpc').check();
+    await expect(netValue(page)).toHaveText(reais(baseline.liquido.rpc));
+    await expect(net(page)).toContainText('Com teto do INSS (confirmado)');
+  });
+}
+
+for (const answer of [undefined, 'antigo', 'rpc', 'nao_sei'] as const) {
+  test(`Adicionar mais itens mantém a simulação e a resposta ${answer ?? 'em branco'}`, async ({ page }) => {
+    await openQuick(page, 'tst');
+    await page.getByLabel('Mês da folha').selectOption('02');
+    await chooseQuickCareer(page, 'analista', 'C13');
+    await page.getByLabel('Função ou cargo em comissão').selectOption('fc1');
+    await page.getByLabel('Por título').selectOption({ label: 'Mestrado' });
+    await page.getByLabel('Por treinamento').selectOption({ label: '120 horas de cursos' });
+    await page.getByLabel('Dependentes para o Imposto de Renda').fill('2');
+    if (answer) {
+      if (answer === 'nao_sei') await answerField(page, 'rpc').check();
+      await answerField(page, answer).check();
+    }
+    const totals = await quickTotals(page);
+
+    await addItems(page).click();
+    await expect(page).toHaveURL(/\/simulador\/tst$/);
+    await expect(page.getByLabel('Mês da folha')).toHaveValue('FEVEREIRO');
+    await expect(page.getByLabel('Ano da folha')).toHaveValue('2026');
+    await irPara(page, 'Dados básicos');
+    await expect(page.getByLabel('Cargo', { exact: true })).toHaveValue('analista');
+    await expect(page.getByLabel('Classe/Padrão')).toHaveValue('C13');
+    await expect(page.locator('#dados-principais select[id$="-funcao"]')).toHaveValue('fc1');
+    for (const value of Object.keys(regimes) as Array<keyof typeof regimes>) {
+      await expect(answerField(page, value)).toBeChecked({ checked: answer === value });
+    }
+    await irPara(page, 'Adicional de Qualificação (AQ)');
+    await expect(page.getByRole('combobox', { name: /^Títulos \(/ })).toHaveValue('3.5');
+    await expect(page.getByRole('combobox', { name: /^Treinamento \(/ })).toHaveValue('0.2');
+    await irPara(page, 'Imposto de Renda');
+    await expect(page.getByLabel('Dependentes (IR)', { exact: true })).toHaveValue('2');
+    await irPara(page, 'Resultado');
+    for (const [index, label] of fullTotals.entries()) await expect(fullTotal(page, label)).toHaveText(totals[index]);
+  });
+}
+
+const activityField = (page: Page) => page.getByLabel('Gratificação de atividade', { exact: true });
+const activityPss = (page: Page) => page.getByRole('checkbox', { name: 'Incluir a gratificação no cálculo da previdência (PSS)' });
+const activityLine = (page: Page, name: string) => page.getByRole('complementary', { name: 'Seu salário no mês' })
+  .getByText(name, { exact: true });
+
+test('a GAE é opcional e dá os mesmos totais da calculadora completa', async ({ page }) => {
+  await openQuick(page, 'tst');
+  await chooseQuickCareer(page, 'analista', 'C13');
+  await expect(activityField(page)).toHaveValue('0');
+  await expect(netValue(page)).toHaveText(reais(NET_BASELINE[3].liquido.antigo));
+  await activityField(page).selectOption('gae');
+  await page.getByLabel('Função ou cargo em comissão').selectOption('fc1');
+  await expect(page.getByRole('alert')).toContainText('vedada a percepção da GAE');
+  await page.getByLabel('Função ou cargo em comissão').selectOption('0');
+  await expect(activityLine(page, 'Gratificação de Atividade Externa (GAE)')).toBeVisible();
+  await expect(activityPss(page)).toBeChecked();
+  const totals = await quickTotals(page);
+
+  await page.goto('/simulador/tst', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByLabel('Ano da folha')).toHaveValue('2026');
+  await irPara(page, 'Dados básicos');
+  await page.getByLabel('Cargo', { exact: true }).selectOption('analista');
+  await page.getByLabel('Classe/Padrão').selectOption('C13');
+  await irPara(page, 'Gratificações e licenças específicas');
+  await page.locator('#gratificacao-especifica').getByRole('radio', { name: /Gratificação de Atividade Externa/ }).check();
+  await irPara(page, 'Resultado');
+  for (const [index, label] of fullTotals.entries()) await expect(fullTotal(page, label)).toHaveText(totals[index]);
+});
+
+test('a GAS segue o padrão de previdência do TST e preserva a escolha ao adicionar mais itens', async ({ page }) => {
+  await openQuick(page, 'tst');
+  await chooseQuickCareer(page, 'tecnico', 'A1');
+  await activityField(page).selectOption('gas');
+  await expect(activityLine(page, 'Gratificação de Atividade de Segurança (GAS)')).toBeVisible();
+  await expect(activityPss(page)).toBeChecked();
+  const withPss = await quickTotals(page);
+
+  await activityPss(page).uncheck();
+  const withoutPss = await quickTotals(page);
+  expect(withoutPss[0]).toBe(withPss[0]);
+  expect(withoutPss[1]).not.toBe(withPss[1]);
+  expect(withoutPss[2]).not.toBe(withPss[2]);
+
+  await addItems(page).click();
+  await expect(page).toHaveURL(/\/simulador\/tst$/);
+  await expect(page.getByLabel('Ano da folha')).toHaveValue('2026');
+  await irPara(page, 'Gratificações e licenças específicas');
+  await expect(page.locator('#gratificacao-especifica').getByRole('radio', { name: /Gratificação de Atividade de Segurança/ })).toBeChecked();
+  await irPara(page, 'Resultado');
+  for (const [index, label] of fullTotals.entries()) await expect(fullTotal(page, label)).toHaveText(withoutPss[index]);
+});
+
+test('o MPU oferece GAS e aplica seu padrão de previdência na transferência', async ({ page }) => {
+  await openQuick(page, 'mpu');
+  await chooseQuickCareer(page, 'tecnico', 'A1');
+  await expect(activityField(page).locator('option[value="gae"]')).toHaveCount(0);
+  await expect(activityField(page).locator('option[value="projeto"], option[value="pericia"]')).toHaveCount(0);
+  await activityField(page).selectOption('gas');
+  await expect(activityPss(page)).not.toBeChecked();
+  await expect(activityLine(page, 'Gratificação de Atividade de Segurança (GAS)')).toBeVisible();
+  const totals = await quickTotals(page);
+  await addItems(page).click();
+  await expect(page).toHaveURL(/\/simulador\/mpu$/);
+  await expect(page.getByLabel('Ano da folha')).toHaveValue('2026');
+  await irPara(page, 'Resultado');
+  for (const [index, label] of fullTotals.entries()) await expect(fullTotal(page, label)).toHaveText(totals[index]);
+});
+
+test('uma competência sem tabela retira os valores e a transferência', async ({ page }) => {
+  await openQuick(page, 'tst');
+  await chooseQuickCareer(page, 'tecnico', 'A1');
+  await expect(netValue(page)).toHaveText(reais(NET_BASELINE[0].liquido.antigo));
+  await page.getByLabel('Ano da folha').fill('2024');
+  await expect(net(page)).toContainText('Não há tabela disponível para este mês');
+  await expect(netValue(page)).toHaveCount(0);
+  await expect(page.locator('[data-quick-bruto], [data-quick-descontos]')).toHaveCount(0);
+  await expect(addItems(page)).toHaveCount(0);
+  await page.getByLabel('Ano da folha').fill('2027');
+  await expect(net(page)).toContainText('previdência');
+  await expect(netValue(page)).toHaveCount(0);
+  await page.getByLabel('Ano da folha').fill('2026');
+  await expect(netValue(page)).toHaveText(reais(NET_BASELINE[0].liquido.antigo));
+});
+
+test('se o motor ficar pendente, nenhum total aparece', async ({ page }) => {
+  test.skip(!useFixture, 'Usa uma tabela de teste sem faixas de Imposto de Renda.');
+  await mockDatabase(page, 'tst', [], { regrasDoOrgao: { ir_deduction: { '2026_jan': { brackets: [] } } } });
+  await page.clock.setFixedTime(dataFixa);
+  await page.goto('/simulacao-rapida', { waitUntil: 'domcontentloaded' });
+  await orgField(page).selectOption('tst');
+  await chooseQuickCareer(page, 'tecnico', 'A1');
+  await expect(net(page)).toContainText('a tabela escolhida não tem faixas cadastradas');
+  await expect(netValue(page)).toHaveCount(0);
+  await expect(page.locator('[data-quick-bruto], [data-quick-descontos]')).toHaveCount(0);
+  await expect(addItems(page)).toHaveCount(0);
+});
+
+test('a Home e o menu levam à simulação rápida e mantêm os outros acessos', async ({ page }) => {
+  if (useFixture) await mockDatabase(page, 'tst', [], { catalogoCompleto: true });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('link', { name: 'Comparar cargos', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ver todos os órgãos', exact: true })).toBeVisible();
+  await page.locator('main').getByRole('link', { name: 'Simulação rápida', exact: true }).click();
+  await expect(page).toHaveURL(/\/simulacao-rapida$/);
+  await page.getByLabel('Menu do site').click();
+  const navigation = page.getByRole('navigation', { name: 'Navegação do site', exact: true });
+  await expect(navigation.getByRole('link', { name: 'Simulação rápida' })).toHaveAttribute('aria-current', 'page');
+  await expect(navigation.getByRole('link', { name: 'Comparar' })).toHaveAttribute('href', '/comparar');
+  await expect(navigation.getByRole('link', { name: 'Simuladores' })).toHaveAttribute('href', '/#simulators');
+  await expect(orgField(page).locator('option[value="tst"]')).toHaveCount(1);
+  if (useFixture) {
+    for (const slug of orgaos) await expect(orgField(page).locator(`option[value="${slug}"]`)).toHaveCount(1);
+    for (const slug of ['pju', 'cnj', 'pmesp', 'tjsp']) await expect(orgField(page).locator(`option[value="${slug}"]`)).toHaveCount(0);
+  }
+});
+
+const modeMenu = (page: Page) => page.getByRole('navigation', { name: 'Modo de simulação' });
+
+test('o seletor alterna entre as telas no mesmo órgão com os mesmos campos e totais', async ({ page }) => {
+  await openQuick(page, 'tst');
+  await page.getByLabel('Mês da folha').selectOption('02');
+  await chooseQuickCareer(page, 'tecnico', 'A1');
+  await activityField(page).selectOption('gas');
+  await activityPss(page).uncheck();
+  await page.getByLabel('Por título').selectOption({ label: 'Mestrado' });
+  await answerField(page, 'rpc').check();
+  await answerField(page, 'nao_sei').check();
+  const totals = await quickTotals(page);
+  const captures = process.env.QUICK_MODE_SCREENSHOTS;
+  const width = page.viewportSize()?.width;
+  if (captures) {
+    await page.locator('[data-quick-scroll]').evaluate(scroll => { scroll.scrollTop = 0; });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.screenshot({ path: `${captures}/simulacao-rapida-${width}px.png` });
+  }
+
+  await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+  await expect(page).toHaveURL(/\/simulador\/tst$/);
+  await expect(page.getByLabel('Mês da folha')).toHaveValue('FEVEREIRO');
+  await expect(page.locator('[data-calculator-header]')).toHaveCSS('position', 'static');
+  await expect(page.locator('[data-calculator-header]')).toContainText('Avançado');
+  await expect(page.getByRole('combobox', { name: 'Buscar na calculadora' })).toBeVisible();
+  if (captures) {
+    await expect(page.getByText(totals[2], { exact: true }).filter({ visible: true }).first()).toBeVisible();
+    await page.screenshot({ path: `${captures}/simulacao-avancada-${width}px.png` });
+  }
+  await irPara(page, 'Resultado');
+  for (const [index, label] of fullTotals.entries()) await expect(fullTotal(page, label)).toHaveText(totals[index]);
+
+  await modeMenu(page).getByRole('link', { name: 'Rápido' }).click();
+  await expect(page).toHaveURL(/\/simulacao-rapida$/);
+  await expect(orgField(page)).toHaveValue('tst');
+  await expect(page.getByLabel('Mês da folha')).toHaveValue('02');
+  await expect(activityField(page)).toHaveValue('gas');
+  await expect(activityPss(page)).not.toBeChecked();
+  await expect(answerField(page, 'nao_sei')).toBeChecked();
+  expect(await quickTotals(page)).toEqual(totals);
+});
+
+test('voltar ao avançado retoma a etapa e os lançamentos e aplica mudanças da rápida', async ({ page }) => {
+  await openQuick(page, 'tst');
+  await chooseQuickCareer(page, 'tecnico', 'A1');
+  await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+  await expect(page.getByLabel('Mês da folha')).toHaveValue('DEZEMBRO');
+  await irPara(page, 'Vantagens pessoais');
+  const vpni = page.getByRole('group', { name: 'Lançamento de VPNI 1' }).getByRole('textbox', { name: 'Valor (R$)' });
+  await vpni.fill('1.234,00');
+  await vpni.blur();
+  await irPara(page, 'Observações/Notas');
+  const notes = page.locator('#observacoes textarea');
+  await notes.fill('Anotação particular de teste');
+
+  await modeMenu(page).getByRole('link', { name: 'Rápido' }).click();
+  await expect(page).toHaveURL(/\/simulacao-rapida$/);
+  await expect(page.getByText('As parcelas extras ficam guardadas no avançado', { exact: false })).toBeVisible();
+  await page.getByLabel('Dependentes para o Imposto de Renda').fill('2');
+  await expect(addItems(page)).toBeVisible();
+  await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+  await expect(page).toHaveURL(/\/simulador\/tst$/);
+  await expect(notes).toBeVisible();
+  await expect(notes).toHaveValue('Anotação particular de teste');
+  expect(await page.evaluate(() => JSON.stringify(window.history.state))).not.toContain('Anotação particular de teste');
+  await irPara(page, 'Vantagens pessoais');
+  await expect(vpni).toHaveValue('1.234,00');
+  await irPara(page, 'Imposto de Renda');
+  await expect(page.getByLabel('Dependentes (IR)', { exact: true })).toHaveValue('2');
+});
+
+const widths = [
+  { width: 320, height: 680 }, { width: 390, height: 844 },
+  { width: 768, height: 900 }, { width: 1280, height: 900 },
+] as const;
+
+for (const viewport of widths) {
+  test(`líquido visível e controles livres em ${viewport.width} px`, async ({ page }, info) => {
+    test.skip((viewport.width < 1024) !== (info.project.name === 'celular'), 'Usa o perfil de navegador da largura testada.');
+    await page.setViewportSize(viewport);
+    await openQuick(page, 'tst');
+    await chooseQuickCareer(page, 'analista', 'C13');
+    await answerField(page, 'nao_sei').check();
+    await expect(net(page)).toContainText(reais(NET_BASELINE[3].liquido.rpc));
+    await expect(net(page)).toBeInViewport();
+    await semRolagemLateral(page);
+    const header = page.locator('[data-calculator-header]');
+    await expect(header).toHaveCSS('position', 'static');
+    await expect(header.getByRole('navigation', { name: 'Modo de simulação' })).toBeVisible();
+    expect(await page.locator('[data-quick-scroll]').evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
+
+    const form = page.getByRole('form', { name: 'Dados da simulação' });
+    const covered = await page.locator('main').evaluate((main) => {
+      const controls = [...main.querySelectorAll<HTMLElement>('form select, form input, form button, a')]
+        .filter(control => control.checkVisibility() && !control.matches(':disabled'));
+      return controls.flatMap(control => {
+        control.scrollIntoView({ block: 'center', behavior: 'instant' });
+        const { left, top, width, height } = control.getBoundingClientRect();
+        const hit = document.elementFromPoint(left + width / 2, top + height / 2);
+        return hit && control.contains(hit) ? [] : [control.id || control.textContent?.trim()];
+      });
+    });
+    expect(covered).toEqual([]);
+    if (viewport.width < 1024) await expect(net(page)).toBeInViewport();
+    await expect(form).toMatchAriaSnapshot(`
+      - form "Dados da simulação":
+        - combobox "Órgão"
+        - combobox "Mês da folha"
+        - spinbutton "Ano da folha"
+        - combobox "Cargo"
+        - combobox "Classe e padrão"
+        - combobox "Função ou cargo em comissão"
+        - combobox "Gratificação de atividade"
+        - group "Adicional de qualificação":
+          - combobox "Por título"
+          - combobox "Por treinamento"
+        - spinbutton "Dependentes para o Imposto de Renda"
+        - region "Regime previdenciário":
+          - heading "Regime previdenciário" [level=2]
+          - group "Como é a sua contribuição para a previdência (PSS)?":
+            - radio "Sem limite do teto do INSS"
+            - radio "Limitada ao teto do INSS"
+            - radio "Não sei" [checked]
+    `);
+    const keyboardOrder = [
+      'Órgão', 'Mês da folha', 'Ano da folha', 'Cargo', 'Classe e padrão',
+      'Função ou cargo em comissão', 'Gratificação de atividade', 'Por título', 'Por treinamento', 'Dependentes para o Imposto de Renda',
+    ];
+    await orgField(page).focus();
+    for (const [index, label] of keyboardOrder.entries()) {
+      if (index > 0) await page.keyboard.press('Tab');
+      await expect(form.getByLabel(label, { exact: true })).toBeFocused();
+    }
+    await answerField(page, 'nao_sei').focus();
+    await page.keyboard.press('ArrowUp');
+    await expect(answerField(page, 'rpc')).toBeChecked();
+    await expect(netValue(page)).toHaveText(reais(NET_BASELINE[3].liquido.rpc));
+    await page.keyboard.press('Tab');
+    await expect(addItems(page)).toBeFocused();
+    if (viewport.width < 1024) {
+      await expect(header).not.toBeInViewport();
+      await expect(net(page)).toBeInViewport();
+    }
+
+    if (process.env.QUICK_SCREENSHOTS && viewport.width === (info.project.name === 'celular' ? 390 : 1280)) {
+      if (viewport.width === 1280) await page.setViewportSize({ width: 1280, height: 1100 });
+      await answerField(page, 'nao_sei').check();
+      await expect(net(page)).toContainText(reais(NET_BASELINE[3].liquido.antigo));
+      await page.locator('[data-quick-scroll]').evaluate(element => { element.scrollTop = 0; });
+      await page.evaluate(() => {
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+        window.scrollTo(0, 0);
+      });
+      await page.screenshot({ path: `${process.env.QUICK_SCREENSHOTS}/simulacao-rapida-${viewport.width}px.png` });
+      if (viewport.width === 390) {
+        await page.getByRole('heading', { name: 'Seu salário no mês' }).evaluate(element => element.scrollIntoView());
+        await page.screenshot({ path: `${process.env.QUICK_SCREENSHOTS}/simulacao-rapida-390px-resultado.png` });
+      }
+    }
+  });
+}

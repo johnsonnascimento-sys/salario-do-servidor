@@ -143,10 +143,10 @@ export function lacksFutureAdjustment(config: CourtConfig, vigencia: string | un
 }
 
 /** Só os vencimentos seguem a vigência futura; competência, tributos e benefícios permanecem os atuais. */
-const baseState = (config: CourtConfig, today: string = brazilianDate(), vigencia?: string) => {
+const baseState = (config: CourtConfig, today: string = brazilianDate(), vigencia?: string, periodOverride?: number) => {
   const applied = vigencia ? futureAdjustments(config, today).filter((entry) => entry.date <= vigencia) : [];
   return buildExampleCalculatorState(
-    { ...SCENARIO, orgSlug: config.orgSlug ?? '' }, config, today, applied[applied.length - 1]?.period
+    { ...SCENARIO, orgSlug: config.orgSlug ?? '' }, config, today, periodOverride ?? applied[applied.length - 1]?.period
   );
 };
 
@@ -218,7 +218,15 @@ export function resolveComparisonSelection(
   const state = baseState(config, today, vigencia);
   if (config.militaryPayroll) return resolveMilitarySelection(config, state, wanted);
 
-  const tables = getPeriodData(state.periodo, config);
+  return resolveFederalComparisonSelection(config, wanted, state.periodo);
+}
+
+export function resolveFederalComparisonSelection(
+  config: CourtConfig,
+  wanted: Partial<ComparisonSelection>,
+  period: number
+): { options: ComparisonOptions; selection: ComparisonSelection } {
+  const tables = getPeriodData(period, config);
   const cargoKeys = Object.keys(tables.salario);
   const cargo = wanted.cargo && cargoKeys.includes(wanted.cargo) ? wanted.cargo : cargoKeys[0] ?? '';
   const padroes = Object.entries(tables.salario[cargo] ?? {})
@@ -227,7 +235,7 @@ export function resolveComparisonSelection(
     .map(([value, amount]) => ({ value, label: functionLabel(value), amount: Number(amount) }));
   const noFunctionCode = config.careerCatalog?.noFunctionCode ?? '0';
   const padrao = padroes.some((item) => item.value === wanted.padrao) ? wanted.padrao! : padroes[0]?.value ?? '';
-  const qualification = resolveQualificationOptions(config, state.periodo, cargo, padrao);
+  const qualification = resolveQualificationOptions(config, period, cargo, padrao);
 
   return {
     options: {
@@ -255,12 +263,13 @@ export function buildComparisonState(
   config: CourtConfig,
   selection: ComparisonSelection,
   premises: ComparisonPremises,
-  today?: string
+  today?: string,
+  periodOverride?: number
 ): CalculatorState {
   if (config.stateCivilPayroll) return buildStateCivilComparisonState(config, selection, premises, today);
   const { vigencia, ...common } = premises;
   const { cargo, padrao, funcao, servicePeriods = 0, hazardDegree, foodDays = 0, mealShifts = {} } = selection;
-  const state = { ...baseState(config, today, vigencia), cargo, padrao, ...common };
+  const state = { ...baseState(config, today, vigencia, periodOverride), cargo, padrao, ...common };
   if (!config.militaryPayroll) {
     return { ...state, funcao, ...qualificationState(config, state.periodo, selection.aqTitle, selection.aqTraining) };
   }

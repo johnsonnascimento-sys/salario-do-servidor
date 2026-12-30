@@ -236,7 +236,8 @@ export async function prerenderContent({
   const seo = JSON.parse(readFileSync(join(rootDir, 'src/content/page-seo.json'), 'utf8'));
   const catalog = ['pju', 'mpu'].flatMap((branch) => readJsonDir(join(rootDir, 'supabase/catalogs', branch)));
   const available = catalog.filter((org) => ['active', 'beta'].includes(org.status));
-  const seoSlugs = Object.keys(seo).filter((slug) => !['pju', 'comparar'].includes(slug));
+  const standalonePages = ['comparar', 'simulacao-rapida'];
+  const seoSlugs = Object.keys(seo).filter((slug) => slug !== 'pju' && !standalonePages.includes(slug));
   if (available.length !== seoSlugs.length || available.some((org) => !seoSlugs.includes(org.org_slug))) {
     throw new Error('Atualize page-seo.json para corresponder aos órgãos active e beta do catálogo PJU/MPU.');
   }
@@ -248,9 +249,9 @@ export async function prerenderContent({
     { loc: `${SITE_ORIGIN}/tabelas`, lastmod: new Date().toISOString().slice(0, 10) },
   ];
 
-  for (const slug of [...available.map((org) => org.org_slug), 'comparar']) {
+  for (const slug of [...available.map((org) => org.org_slug), ...standalonePages]) {
     const page = seo[slug];
-    const routePath = slug === 'comparar' ? '/comparar' : `/simulador/${slug}`;
+    const routePath = standalonePages.includes(slug) ? `/${slug}` : `/simulador/${slug}`;
     const canonicalUrl = `${SITE_ORIGIN}${routePath}`;
     writeRouteFile(distDir, routePath, injectPageMeta(template, {
       title: page.title, description: page.description, canonicalUrl, ogType: 'website',

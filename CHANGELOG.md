@@ -1,3 +1,22 @@
+## Cabeçalho e troca de simulador — 30/12/2026
+
+- A simulação rápida e a avançada usam o mesmo cabeçalho azul, compacto e não fixo, com acesso aos dois modos junto ao órgão.
+- A troca mantém os campos comuns e permite retomar os itens exclusivos do avançado na mesma sessão. A busca por etapas fica no corpo do avançado.
+- O plano registra o segundo teste de Johnson, em 1 minuto, na versão com GAE e GAS.
+
+## GAE e GAS na simulação rápida — 30/12/2026
+
+- A simulação rápida oferece as gratificações de atividade externa e de segurança conforme o cadastro do órgão, incluindo a modalidade de pesquisa e análise quando disponível.
+- A contribuição sobre a gratificação começa com a seleção da calculadora completa e pode ser ajustada. “Adicionar mais itens” mantém a gratificação e a escolha previdenciária.
+- O plano registra os 50 segundos que Johnson levou para chegar ao líquido no celular, sem ajuda, na versão anterior.
+
+## Simulação rápida de salário — 29/12/2026
+
+- Página `/simulacao-rapida` com uma folha por vez, acesso na Home e no menu, metadados e sitemap.
+- Mostra líquido, bruto, descontos e parcelas com as tabelas do mês escolhido. A barra do celular tem espaço próprio. A resposta “Não sei” mostra o líquido nos dois regimes.
+- “Adicionar mais itens” abre a calculadora com os mesmos dados e a mesma resposta sobre o regime previdenciário. As entradas seguem no estado de navegação.
+- O teste com colegas da entrega 5 foi dispensado por Johnson em 29/12/2026. O roteiro continua guardado no plano de usabilidade.
+
 ## Contagem de resultados e downloads — 29/12/2026
 
 - O site passa a contar quem abre a etapa Resultado e quem baixa o PDF ou o Excel, por simulador, sem identificação, valores ou respostas. Cada ação conta uma vez por carregamento da página.

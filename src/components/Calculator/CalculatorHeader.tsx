@@ -1,7 +1,8 @@
 import { getPowerHubByBranch } from '../../services/config/catalogCalculatorGroups';
 import { orgStatusLabel } from '../../services/config/orgStatusLabel';
 import { useRef, useState } from 'react';
-import { Link, useOutletContext } from 'react-router-dom';
+import type { MouseEventHandler } from 'react';
+import { Link, useMatch, useOutletContext } from 'react-router-dom';
 import { ArrowLeftRight, Landmark, Menu, Moon, Search, Sun, X } from 'lucide-react';
 import type { SiteTheme } from '../MainLayout';
 import type { CourtConfig } from '../../types';
@@ -13,6 +14,7 @@ import logo from '../../assets/logo.png';
 const SITE_LINKS = [
     { to: '/', label: 'Início' },
     { to: '/#simulators', label: 'Simuladores' },
+    { to: '/simulacao-rapida', label: 'Simulação rápida' },
     { to: '/comparar', label: 'Comparar' },
     { to: '/guias', label: 'Guias' },
     { to: '/quem-somos', label: 'Quem Somos' },
@@ -22,7 +24,14 @@ const SITE_LINKS = [
 
 const headerAction = 'grid h-11 w-11 shrink-0 place-items-center rounded-xl text-neutral-200 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-sky';
 
-export function CalculatorHeader({ agencyName, courtConfig, onSelectSearchResult, onOpenOrgSwitcher, orgSwitcherLabel, searchEntries, searchSections, onOpenAccount }: {
+interface SimulationModeLink {
+    current: 'quick' | 'advanced';
+    to: string;
+    state?: unknown;
+    onClick?: MouseEventHandler<HTMLAnchorElement>;
+}
+
+export function CalculatorHeader({ agencyName, courtConfig, onSelectSearchResult, onOpenOrgSwitcher, orgSwitcherLabel, searchEntries, searchSections, onOpenAccount, simulationMode }: {
     agencyName?: string;
     courtConfig?: CourtConfig;
     onSelectSearchResult?: (destination: CalculatorSearchDestination) => void;
@@ -32,8 +41,10 @@ export function CalculatorHeader({ agencyName, courtConfig, onSelectSearchResult
     searchSections?: readonly CalculatorSection[];
     /** Antes de abrir a Minha Área, que pode pedir login. */
     onOpenAccount?: () => void;
+    simulationMode?: SimulationModeLink;
 }) {
     const theme = useOutletContext<SiteTheme | undefined>();
+    const isQuick = Boolean(useMatch('/simulacao-rapida'));
     const menuRef = useRef<HTMLDetailsElement>(null);
     const searchInputRef = useRef<HTMLInputElement>(null);
     const mobileSearchToggleRef = useRef<HTMLButtonElement>(null);
@@ -131,7 +142,13 @@ export function CalculatorHeader({ agencyName, courtConfig, onSelectSearchResult
                                     <Link
                                         key={link.to}
                                         to={link.to}
-                                        onClick={link.to === '/acesso' ? onOpenAccount : undefined}
+                                        state={link.to === simulationMode?.to ? simulationMode.state : undefined}
+                                        onClick={event => {
+                                            if (link.to === '/acesso') onOpenAccount?.();
+                                            if (link.to === simulationMode?.to) simulationMode.onClick?.(event);
+                                            if (!event.defaultPrevented && menuRef.current) menuRef.current.open = false;
+                                        }}
+                                        aria-current={link.to === '/simulacao-rapida' && isQuick ? 'page' : undefined}
                                         className="flex min-h-11 items-center rounded-lg px-3 text-body-sm font-semibold text-neutral-800 transition-colors hover:bg-neutral-100 dark:bg-transparent dark:text-neutral-100 dark:hover:bg-neutral-800"
                                     >
                                         {link.label}
@@ -179,6 +196,19 @@ export function CalculatorHeader({ agencyName, courtConfig, onSelectSearchResult
                             <span>{agencyName ? 'Trocar órgão' : 'Selecionar órgão'}</span>
                         </span>
                     </Link>
+                )}
+
+                {simulationMode && (
+                    <nav aria-label="Modo de simulação" className="grid grid-cols-2 rounded-xl border border-white/15 p-0.5 min-[960px]:col-start-3 min-[960px]:row-start-1 min-[960px]:justify-self-center">
+                        {(['quick', 'advanced'] as const).map(mode => {
+                            const label = mode === 'quick' ? 'Rápido' : 'Avançado';
+                            const item = 'flex min-h-11 items-center justify-center rounded-lg px-3 text-body-sm font-semibold';
+                            return mode === simulationMode.current
+                                ? <span key={mode} aria-current="page" className={`${item} bg-white/15 text-white`}>{label}</span>
+                                : <Link key={mode} to={simulationMode.to} state={simulationMode.state} onClick={simulationMode.onClick}
+                                    className={`${item} text-neutral-200 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-sky`}>{label}</Link>;
+                        })}
+                    </nav>
                 )}
 
                 {courtConfig && onSelectSearchResult && (

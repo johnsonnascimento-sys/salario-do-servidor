@@ -1,0 +1,127 @@
+import { ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import type { CalculatorNavigationState } from '../../types/calculatorRestore';
+import { functionLabel } from '../../services/compare/comparisonLabels';
+import { QUICK_ACTIVITY_GRATIFICATIONS, type QuickSimulationResult as Result } from '../../services/compare/quickComparison';
+import { formatCurrency } from '../../utils/calculations';
+import { getSpecificGratificationOptionLabel, getSpecificGratificationPayslipLabel } from '../../utils/gratificationSelection';
+import {
+  describePensionRegime, pensionRegimeGroup, pensionRegimeShortText, type PensionRegimeSource,
+} from '../../utils/pensionRegimeStatus';
+import { PayrollTablesCard } from '../Calculator/PayrollTablesCard';
+import { quickPanel } from './QuickSimulationFields';
+
+const LABELS: Record<string, string> = {
+  ...Object.fromEntries(QUICK_ACTIVITY_GRATIFICATIONS.map(type => [
+    getSpecificGratificationPayslipLabel(type), getSpecificGratificationOptionLabel(type),
+  ])),
+  'CONTRIBUIÇÃO RPPS (PSS)': 'Contribuição para a previdência',
+  'IMPOSTO DE RENDA-EC (EXERCÍCIO CORRENTE)': 'Imposto de Renda retido na fonte',
+  'AQ TÍTULOS (LEI 15.292)': 'Adicional de qualificação por título',
+  'AQ TREINAMENTO (LEI 15.292)': 'Adicional de qualificação por treinamento',
+  'ADICIONAL QUALIFICAÇÃO (TÍTULO)': 'Adicional de qualificação por título',
+  'ADICIONAL QUALIFICAÇÃO (TREINAMENTO)': 'Adicional de qualificação por treinamento',
+  'AUXILIO-ALIMENTACAO': 'Auxílio-alimentação',
+  'VENCIMENTO-ATIVO EC': 'Vencimento básico',
+  'GRAT. ATIV. JUD. (GAJ)': 'Gratificação de Atividade Judiciária (GAJ)',
+  'GAMPU': 'Gratificação de Atividade do Ministério Público da União (GAMPU)',
+};
+
+function rowLabel(label: string) {
+  if (label.startsWith('AUXILIO-ALIMENTACAO PROPORCIONAL')) return 'Auxílio-alimentação proporcional';
+  const code = label.match(/ - ((?:FC|CJ|CC)\d+|CNE)$/)?.[1];
+  if (code) return functionLabel(code);
+  const lower = label.toLowerCase();
+  return LABELS[label] ?? lower.charAt(0).toUpperCase() + lower.slice(1);
+}
+
+interface NetProps {
+  regime: PensionRegimeSource;
+  result?: Result;
+  other?: Result;
+  status: string;
+  otherUnavailable?: boolean;
+}
+
+export function QuickNet({ regime, result, other, status, otherUnavailable }: NetProps) {
+  const pension = describePensionRegime(regime);
+  const group = pensionRegimeGroup(regime.regimePrev);
+  const alternativeNet = other?.payrollNet;
+  return (
+    <div role="status" aria-atomic="true" data-quick-net className="min-w-0">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <span className="text-body-sm font-semibold text-neutral-200">Líquido estimado</span>
+        {result && <strong data-quick-net-value className="text-h3 font-extrabold tabular-nums text-white sm:text-h2">{formatCurrency(result.payrollNet)}</strong>}
+      </div>
+      {result && pension
+        ? <p className="text-body-xs text-neutral-200">{pensionRegimeShortText(pension)}</p>
+        : <p className="text-body-xs text-neutral-200">{status}</p>}
+      {pension?.unknown && result && (
+        <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-2 border-t border-white/20 pt-1.5 text-body-xs text-neutral-200">
+          <span>{group === 'antigo' ? 'Com teto do INSS' : 'Sem teto do INSS'}</span>
+          {alternativeNet !== undefined
+            ? <strong className="text-body-sm tabular-nums text-white">{formatCurrency(alternativeNet)}</strong>
+            : <span>{otherUnavailable ? 'Líquido indisponível' : 'Calculando…'}</span>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function QuickSimulationResult({ competence, advancedTo, advancedState, ...net }: NetProps & {
+  advancedTo: string;
+  advancedState?: CalculatorNavigationState;
+  competence: string;
+}) {
+  const { result } = net;
+  return (
+    <aside className={`${quickPanel} space-y-5`} aria-labelledby="quick-result">
+      <h2 id="quick-result" className="text-h4 font-extrabold tracking-tight text-brand-ink dark:text-white">Seu salário no mês</h2>
+      <div className="hidden rounded-xl bg-brand-ink px-4 py-3 lg:sticky lg:top-20 lg:z-10 lg:block">
+        <QuickNet {...net} />
+      </div>
+      {result && <>
+        <dl className="grid grid-cols-2 gap-2 rounded-xl bg-neutral-100 p-3 dark:bg-neutral-800">
+          <div><dt className="text-body-xs text-neutral-700 dark:text-neutral-300">Bruto</dt>
+            <dd data-quick-bruto className="text-body font-bold tabular-nums">{formatCurrency(result.payrollCredits)}</dd></div>
+          <div><dt className="text-body-xs text-neutral-700 dark:text-neutral-300">Descontos</dt>
+            <dd data-quick-descontos className="text-body font-bold tabular-nums">{formatCurrency(result.payrollDebits)}</dd></div>
+        </dl>
+        <Link to={advancedTo} state={advancedState}
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-blue px-3 py-2 text-center text-body-sm font-bold text-white hover:bg-primary-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue dark:focus-visible:outline-brand-sky">
+          Adicionar mais itens <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+        </Link>
+        {([{ type: 'C', title: 'O que você recebe' }, { type: 'D', title: 'O que é descontado' }] as const).map(({ type, title }) => (
+          <section key={type} className="border-t border-neutral-200 pt-4 dark:border-neutral-800">
+            <h3 className="text-body font-bold text-brand-ink dark:text-white">{title}</h3>
+            <dl className="mt-2 space-y-2">
+              {result.payrollRows.filter(row => row.type === type).map((row, index) => (
+                <div key={`${row.label}-${index}`} className="flex flex-wrap justify-between gap-x-3 text-body-sm">
+                  <dt className="min-w-0 text-neutral-700 dark:text-neutral-300">{rowLabel(row.label)}</dt>
+                  <dd className={`font-semibold tabular-nums ${type === 'D' ? 'text-error-700 dark:text-error-300' : ''}`}>{formatCurrency(row.value)}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        ))}
+        <PayrollTablesCard tables={result.tables} competence={competence} className="border-t border-neutral-200 pt-4 dark:border-neutral-800" />
+        <section className="border-t border-neutral-200 pt-4 dark:border-neutral-800">
+          <h3 className="text-body font-bold text-brand-ink dark:text-white">O que entrou automaticamente</h3>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-body-sm text-neutral-700 dark:text-neutral-300">
+            {Number(result.food) > 0 && <li>Auxílio-alimentação do mês</li>}
+            <li>Vencimento e gratificação da carreira, quando prevista</li>
+            <li>Contribuição para a previdência e Imposto de Renda, quando devidos</li>
+          </ul>
+        </section>
+      </>}
+      <section className="border-t border-neutral-200 pt-4 dark:border-neutral-800">
+        <h3 className="text-body font-bold text-brand-ink dark:text-white">O que fica fora da simulação rápida</h3>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-body-sm text-neutral-700 dark:text-neutral-300">
+          <li>Previdência complementar (Funpresp)</li>
+          <li>Vantagens pessoais e descontos pessoais, como consignado e plano de saúde</li>
+          <li>Outros auxílios, horas extras, férias e décimo terceiro</li>
+        </ul>
+      </section>
+    </aside>
+  );
+}

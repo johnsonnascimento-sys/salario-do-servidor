@@ -12,7 +12,8 @@ import { useState, useCallback } from 'react';
 import type { ChangeEvent } from 'react';
 import { useLocation } from 'react-router-dom';
 import { INITIAL_STATE, CalculatorState, Rubrica } from '../../types';
-import { applyCalculatorPatch, loadCalculatorDraftState } from '../../utils/calculatorState';
+import { loadCalculatorDraftState } from '../../utils/calculatorState';
+import { applyCalculatorFormPatch, invalidateOptionAmountsOnBaseChange } from '../../utils/calculatorFormPatch';
 import { CalculatorNavigationState } from '../../types/calculatorRestore';
 
 const createRubricaId = () => {
@@ -20,20 +21,6 @@ const createRubricaId = () => {
         return crypto.randomUUID();
     }
     return `rubrica-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-};
-
-const invalidateOptionAmountsOnBaseChange = (previous: CalculatorState, next: CalculatorState): CalculatorState => {
-    const referenceChanged = previous.anoRef !== next.anoRef || previous.mesRef !== next.mesRef;
-    const salarySelectionChanged = previous.cargo !== next.cargo || previous.padrao !== next.padrao || previous.periodo !== next.periodo;
-    if (!referenceChanged && !salarySelectionChanged) return next;
-
-    return {
-        ...next,
-        rubricasExtras: next.rubricasExtras.map(rubrica =>
-            referenceChanged || (rubrica.vantagemPessoal === 'ATS' && rubrica.atsPercentual !== undefined)
-                ? { ...rubrica, pensionOptionAmountConfirmed: false, pensionOptionConfirmedValue: undefined }
-                : rubrica)
-    };
 };
 
 export const useCalculatorState = () => {
@@ -51,7 +38,7 @@ export const useCalculatorState = () => {
     ));
 
     const updateMany = useCallback((patch: Partial<CalculatorState>) => {
-        setState(prev => invalidateOptionAmountsOnBaseChange(prev, applyCalculatorPatch(prev, patch)));
+        setState(prev => applyCalculatorFormPatch(prev, patch));
     }, []);
 
     const update = useCallback((field: keyof CalculatorState, value: any) => {

@@ -1,5 +1,6 @@
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useLocation, useOutletContext } from 'react-router-dom';
+import type { SiteLayoutContext } from '../components/MainLayout';
 import { useDocumentSeo } from '../hooks/useDocumentSeo';
 import pagesSeo from '../content/page-seo.json';
 import { AlertCircle } from 'lucide-react';
@@ -8,6 +9,7 @@ import { useCalculator } from '../hooks/useCalculator';
 import { styles } from '../components/Calculator/styles';
 import { GlobalSettings } from '../components/Calculator/GlobalSettings';
 import { CalculatorHeader } from '../components/Calculator/CalculatorHeader';
+import { CalculatorSearch } from '../components/Calculator/CalculatorSearch';
 import { CalculatorStepHeader } from '../components/Calculator/CalculatorStepHeader';
 import { DynamicPayrollForm } from '../components/Calculator/DynamicPayrollForm';
 import { ObservationsSection } from '../components/Calculator/ObservationsSection';
@@ -16,7 +18,6 @@ import { MobileStepsButton, StepActions, useMobileSteps } from '../components/Ca
 import { DraftNotice } from '../components/Calculator/DraftNotice';
 import { LoginNoticeDialog } from '../components/Calculator/LoginNoticeDialog';
 import {
-    CALCULATOR_HASH_STEP_MAP,
     CALCULATOR_SECTIONS,
     CALCULATOR_STEP,
     getCalculatorSectionGroup,
@@ -25,8 +26,7 @@ import {
     computeCalculatorStepBadges,
     deriveCalculatorStatusSummary,
 } from '../components/Calculator/calculatorStepBadges';
-import type { CalculatorSearchDestination } from '../components/Calculator/calculatorSearchIndex';
-import { calculatorTargetClass, useCalculatorTargetFocus } from '../components/Calculator/hooks/useCalculatorTargetFocus';
+import { calculatorTargetClass } from '../components/Calculator/hooks/useCalculatorTargetFocus';
 import { CalculatorFeedback, CareerGratificationSuggestion } from '../components/Calculator/CalculatorFeedback';
 import { CalculatorStatusView } from '../components/Calculator/CalculatorStatusView';
 import { CalculatorResultStep } from '../components/Calculator/CalculatorResultStep';
@@ -36,7 +36,7 @@ import { useCalculatorDraftAutosave } from '../components/Calculator/hooks/useCa
 import { ActionFooter } from '../components/Calculator/ActionFooter';
 import { MobileResultsBar } from '../components/Calculator/MobileResultsBar';
 import { FieldCalculator } from '../components/Calculator/FieldCalculator';
-import { unlessInvalidEntry } from '../components/Calculator/invalidEntry';
+import { focusInvalidEntry, unlessInvalidEntry } from '../components/Calculator/invalidEntry';
 import { HubOrgSelectorView } from '../components/Calculator/HubOrgSelectorView';
 import { HubOrgSwitcherModal } from '../components/Calculator/HubOrgSwitcherModal';
 import { useCalculatorHub } from '../components/Calculator/hooks/useCalculatorHub';
@@ -46,6 +46,10 @@ import DonationModal from '../components/DonationModal';
 import { INITIAL_STATE } from '../types';
 import { clearLegacyCalculatorStorage } from '../utils/privateSessionStorage';
 import { hydrateCalculatorState } from '../utils/calculatorState';
+import { applyCalculatorFormPatch } from '../utils/calculatorFormPatch';
+import { useCalculatorPageNavigation } from '../components/Calculator/hooks/useCalculatorPageNavigation';
+import { isQuickSimulationOrg } from '../services/compare/quickComparison';
+import { quickInputsFromAdvanced } from '../services/compare/simulationMode';
 import { describePensionRegime } from '../utils/pensionRegimeStatus';
 import { trackSimulatorMilestone } from '../utils/analyticsPrivacy';
 import { PENSION_REGIME_QUESTION_ID } from '../components/Calculator/PensionRegimeQuestion';
@@ -64,14 +68,20 @@ export default function Calculator() {
     } = useCalculator();
 
     const location = useLocation();
+    const layout = useOutletContext<SiteLayoutContext>();
     const seo = pagesSeo[slug?.toLowerCase() as keyof typeof pagesSeo];
     useDocumentSeo(seo ? { ...seo, path: `/simulador/${slug!.toLowerCase()}` } : { title: 'Simulador | Salário do Servidor', description: 'Simule a remuneração de servidores.', path: location.pathname });
     const navigationState = location.state as CalculatorNavigationState | null;
     const editPayslipId = new URLSearchParams(location.search).get('editPayslipId') || '';
     const startBlank = Boolean(navigationState?.startBlank);
-    const restoreSnapshot = navigationState?.restoreSnapshot;
+    const resume = navigationState?.resumeAdvanced;
+    const remembered = layout.readAdvanced(resume?.key);
+    const resumed = remembered?.slug === slug ? remembered : undefined;
+    const restoreSnapshot = useMemo(() => resumed && resume
+        ? { calculatorState: applyCalculatorFormPatch(resumed.state, resume.changes) }
+        : navigationState?.restoreSnapshot, [navigationState, resumed, resume]);
     const preserveRestoredGlobals = Boolean(editPayslipId || restoreSnapshot?.calculatorState);
-    const [step, setStep] = useState<number>(CALCULATOR_STEP.competence);
+    const [step, setStep] = useState<number>(resumed?.step ?? CALCULATOR_STEP.competence);
     const [restoredDraft, setRestoredDraft] = useState<{ step: number; session: string } | null>(null);
     const { formKey, restoreReady, restoreError, markCleared } = useCalculatorRestore({
         editPayslipId, locationKey: location.key, startBlank, restoreSnapshot, setState, onSavedView: restoreSavedView,
@@ -91,72 +101,12 @@ export default function Calculator() {
     const [loginTarget, setLoginTarget] = useState<{ path: string; draftKept: boolean } | null>(null);
     const [barHeight, setBarHeight] = useState(120);
     const mobileSteps = useMobileSteps();
-    const [searchDestination, setSearchDestination] = useState<CalculatorSearchDestination | null>(null);
-    const stepHeadingRef = useRef<HTMLHeadingElement>(null);
-    const focusSearchTarget = useCalculatorTargetFocus();
-    const initialScrollDone = useRef(false);
-
-    useLayoutEffect(() => {
-        const previousScrollRestoration = window.history.scrollRestoration;
-        window.history.scrollRestoration = 'manual';
-        window.scrollTo(0, 0);
-        return () => { window.history.scrollRestoration = previousScrollRestoration; };
-    }, []);
-
-    useEffect(() => {
-        if (initialScrollDone.current || loadingConfig || loadingAgency || !restoreReady) return;
-        initialScrollDone.current = true;
-        const frame = window.requestAnimationFrame(() => window.scrollTo(0, 0));
-        return () => window.cancelAnimationFrame(frame);
-    }, [loadingConfig, loadingAgency, restoreReady]);
-
-    const changeStep = unlessInvalidEntry((nextStep: number) => {
-        setSearchDestination(null);
-        setStep(nextStep);
-        window.requestAnimationFrame(() => {
-            stepHeadingRef.current?.focus({ preventScroll: true });
-            window.scrollTo({ top: 0, behavior: 'instant' });
-        });
-    });
-
-    const selectSearchResult = unlessInvalidEntry((destination: CalculatorSearchDestination) => {
-        setStep(destination.step);
-        setSearchDestination({ ...destination });
-    });
-
-    const focusSearchFallback = useCallback(() => {
-        focusSearchTarget(stepHeadingRef.current);
-    }, [focusSearchTarget]);
-
-    useLayoutEffect(() => {
-        if (searchDestination?.step !== step) return;
-        if (searchDestination.kind !== 'preset') {
-            const target = searchDestination.kind === 'element' ? document.getElementById(searchDestination.elementId) : null;
-            if (target instanceof HTMLDetailsElement) target.open = true;
-            if (!focusSearchTarget(target)) focusSearchFallback();
-        }
-        setSearchDestination(null);
-    }, [searchDestination, step, focusSearchTarget, focusSearchFallback]);
+    const { changeStep, selectSearchResult, stepHeadingRef, searchDestination, focusSearchFallback } =
+        useCalculatorPageNavigation({ step, setStep, hash: location.hash, ready: !loadingConfig && !loadingAgency && restoreReady });
 
     useEffect(() => {
         if (restoreReady && step === CALCULATOR_STEP.result) trackSimulatorMilestone(courtConfig?.orgSlug, 'resultado');
     }, [restoreReady, step, courtConfig?.orgSlug]);
-
-    useEffect(() => {
-        const { hash } = location;
-        if (!hash) return;
-        setSearchDestination(null);
-        if (Object.hasOwn(CALCULATOR_HASH_STEP_MAP, hash)) {
-            setStep(CALCULATOR_HASH_STEP_MAP[hash]);
-        }
-    }, [location.hash]);
-
-    useEffect(() => {
-        const { hash } = location;
-        if (!hash || loadingConfig || loadingAgency || !restoreReady) return;
-        const frame = window.requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView());
-        return () => window.cancelAnimationFrame(frame);
-    }, [location.hash, loadingConfig, loadingAgency, restoreReady, step]);
 
     useEffect(() => {
         if (typeof ResizeObserver === 'undefined') return;
@@ -232,11 +182,25 @@ export default function Calculator() {
     const loading = loadingConfig || loadingAgency || selectingCareer || draftToRestore.status === 'waiting';
     const unavailable = Boolean(agencyError || configError || !courtConfig);
     const resolvedAgencyName = activeHub ? activeHub.org_name : loadingAgency || agencyError || configError ? undefined : agencyName;
+    const hasSimulationModes = isQuickSimulationOrg(courtConfig?.orgBranch, courtConfig?.orgStatus) && !editPayslipId;
+    const simulationMode = hasSimulationModes ? {
+        current: 'advanced' as const,
+        to: '/simulacao-rapida',
+        state: { fromAdvanced: location.key },
+        onClick: (event: React.MouseEvent<HTMLAnchorElement>) => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !restoreReady || !courtConfig?.orgSlug) return;
+            if (focusInvalidEntry()) { event.preventDefault(); return; }
+            layout.rememberAdvanced({ key: location.key, slug: courtConfig.orgSlug, step, state,
+                quick: quickInputsFromAdvanced(state, courtConfig) });
+        },
+    } : undefined;
     const header = (
         <CalculatorHeader
-            agencyName={resolvedAgencyName} courtConfig={courtConfig ?? undefined} onSelectSearchResult={selectSearchResult}
+            agencyName={resolvedAgencyName} courtConfig={courtConfig ?? undefined}
+            onSelectSearchResult={hasSimulationModes ? undefined : selectSearchResult} simulationMode={simulationMode}
             onOpenOrgSwitcher={hub && !activeHub ? openSwitcher : undefined}
-            orgSwitcherLabel={hub && !activeHub ? 'Trocar tribunal' : undefined} onOpenAccount={draft.keepForLogin}
+            orgSwitcherLabel={hasSimulationModes ? 'Trocar órgão' : hub && !activeHub ? 'Trocar tribunal' : undefined}
+            onOpenAccount={draft.keepForLogin}
         />
     );
     if (activeHub) return <HubOrgSelectorView header={header} hub={activeHub} members={hubMembers} loading={loadingHubMembers} onSelectOrg={selectHubOrg} />;
@@ -343,6 +307,11 @@ export default function Calculator() {
 
             <div className="calculator-workspace calculator-shell flex flex-col" style={{ '--calculator-bar-height': `${barHeight}px` } as React.CSSProperties}>
                 {header}
+                {hasSimulationModes && (
+                    <div className="border-b border-neutral-200 bg-neutral-50 px-4 py-2 dark:border-neutral-800 dark:bg-neutral-950/60 sm:px-6">
+                        <CalculatorSearch courtConfig={courtConfig} onSelect={selectSearchResult} surface="light" className="max-w-xl" />
+                    </div>
+                )}
                 <div className="calculator-layout">
                     <CalculatorNavigation
                         step={step} onChange={changeStep} mobileOpen={mobileSteps.open}

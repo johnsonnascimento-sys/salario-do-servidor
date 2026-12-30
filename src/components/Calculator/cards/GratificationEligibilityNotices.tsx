@@ -2,11 +2,12 @@ import React from 'react';
 import { AlertTriangle } from 'lucide-react';
 import type { CalculatorState } from '../../../types';
 
-export function GratificationEligibilityNotices({ type, funcao, hasActiveFunction, isMpuNorm }: {
+export function GratificationEligibilityNotices({ type, funcao, hasActiveFunction, isMpuNorm, functionLocation = 'em Dados Básicos' }: {
     type: CalculatorState['gratEspecificaTipo'];
     funcao: string;
     hasActiveFunction: boolean;
     isMpuNorm: boolean;
+    functionLocation?: string;
 }) {
     return <>
         {isMpuNorm && (type === 'pericia' || type === 'projeto') && (
@@ -24,7 +25,7 @@ export function GratificationEligibilityNotices({ type, funcao, hasActiveFunctio
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
                     <div className="space-y-1">
                         <p className="font-semibold">
-                            Atenção: há função ou cargo em comissão selecionado em Dados Básicos ({funcao.toUpperCase()}).
+                            Atenção: há função ou cargo em comissão selecionado {functionLocation} ({funcao.toUpperCase()}).
                         </p>
                         {type === 'gae' ? (
                             <p>

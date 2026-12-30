@@ -7,7 +7,7 @@ test('metadados acompanham cada página e não vazam para a página inicial', as
   test.setTimeout(120_000);
   if (!process.env.E2E_BASE_URL || process.env.SEO_BUILD_CHECK) await mockDatabase(page, 'tst', [], { catalogoCompleto: true });
   for (const [slug, dados] of Object.entries(seo)) {
-    const path = slug === 'comparar' ? '/comparar' : `/simulador/${slug}`;
+    const path = ['comparar', 'simulacao-rapida'].includes(slug) ? `/${slug}` : `/simulador/${slug}`;
     await page.goto(`${path}?cargo=teste#resultado`, { waitUntil: 'domcontentloaded' });
     await expect(page).toHaveTitle(dados.title);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', dados.description);

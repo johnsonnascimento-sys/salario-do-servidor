@@ -1,7 +1,7 @@
 # Plano de evolução da usabilidade: PJU e MPU
 
 **Data:** 29/12/2026  
-**Status:** entregas 0 a 3 concluídas nos PRs 235 a 238; entrega 4 concluída nos [PRs 239](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/239), [240](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/240) e [241](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/241). Entrega 5 em andamento; as seguintes não começaram.
+**Status:** entregas 0 a 3 concluídas nos PRs 235 a 238; entrega 4 concluída nos [PRs 239](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/239), [240](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/240) e [241](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/241). Entrega 5 encerrada com dispensa do teste com colegas. Entrega 6 com teste no celular confirmado e PR em revisão. Entregas 7 e 8 ainda não começaram.
 
 **Base da análise:** avaliações independentes realizadas pelo Codex e pelo Claude.  
 **Referências:** [regras do projeto](../../PROJECT_RULES.md), [plano de segurança](PLANO_SEGURANCA.md) (item 09) e [plano de foco PJU/MPU](PLANO_FOCO_PJU_MPU_2026-12-28.md).
@@ -184,7 +184,7 @@ Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem depend
 - [x] Dar título e descrição próprios a cada simulador e ao comparador, e incluí-los no mapa do site.
 - [x] Contar, sem identificação nem valores, quem começa, chega ao resultado e exporta. Antes, conferir se o plano da Vercel permite.
 - [x] Informar essa contagem na página de Privacidade.
-- [ ] Testar com três a cinco colegas, com dados fictícios.
+- [ ] Testar com três a cinco colegas, com dados fictícios (dispensado em 29/12/2026).
 
 | Perfil | Tarefa |
 |---|---|
@@ -194,24 +194,40 @@ Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem depend
 | Quem fez hora extra | Calcular 1h30 |
 | Concurseiro | Comparar dois cargos |
 
-**Pronto quando:** as dificuldades estiverem anotadas e a entrega 6 ajustada a elas.
+**Encerramento:** em 29/12/2026, Johnson dispensou o teste com colegas. O item permanece desmarcado e o [roteiro está guardado](ROTEIRO_TESTE_COLEGAS.md).
 
-**Registro:** 29/12/2026, [PR 242](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/242). HTML estático e sitemap cobrem os simuladores ativos ou beta e o comparador; o roteiro está em [ROTEIRO_TESTE_COLEGAS.md](ROTEIRO_TESTE_COLEGAS.md).
+**Registro:** 29/12/2026, [PR 242](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/242). HTML estático e sitemap cobrem os simuladores ativos ou beta e o comparador.
 
 - **Medição, no [PR 244](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/244):** o plano Hobby da Vercel não aceita eventos personalizados, então as ações contam como páginas: `/simulador/<órgão>` para quem começa, e `/resultado`, `/pdf` e `/excel` no fim desse endereço para as demais. Os números ficam no painel da Vercel, em Analytics, na lista de páginas. Como o líquido já aparece ao lado ou na barra de baixo, quem só o lê ali não conta como resultado. Downloads feitos na Minha Área ficam fora.
-- **Colegas:** roteiro preparado; recrutamento, testes e registro das dificuldades continuam pendentes.
 - **Correções depois do merge, no [PR 243](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/243):** os títulos para o Google passaram a ter até 60 caracteres, com o limite conferido em `test:content`. O roteiro ganhou o líquido esperado de cada tarefa, conferido no motor e na tela, e a ficha registra o líquido encontrado.
 - **Testes:** `typecheck`, `validate:calculator-modules`, `test:content`, `test:all` e `build` passaram; o build usou configuração pública fictícia. A abertura do build no computador e no celular foi conferida para TST, MPU e comparador com dados fictícios. A suíte completa de navegador passou no GitHub. Localmente, 169 passaram e 26 foram ignorados pela própria suíte; cinco falharam: três por ultrapassar 30 segundos e dois por um seletor de teste corrigido durante a execução. Os cinco passaram na repetição, com `--last-failed --timeout=90000`.
 
 ## Entrega 6: Simulação rápida
 
-- [ ] Criar uma tela única com base no comparador, em vez de dois modos na calculadora.
-- [ ] Pedir órgão, mês, cargo, padrão, função, qualificação, regime e dependentes.
-- [ ] Deixar o líquido sempre visível no celular.
-- [ ] Mostrar o que entrou sozinho, como o auxílio-alimentação.
-- [ ] Oferecer "Adicionar mais itens", que abre a calculadora completa já preenchida.
+- [x] Criar a página `/simulacao-rapida` com uma única simulação.
+- [x] Pedir órgão, mês e ano, cargo, padrão, função, qualificação, regime e dependentes.
+- [x] Oferecer GAE e GAS quando disponíveis no órgão, com escolha sobre a contribuição previdenciária.
+- [x] Manter o líquido visível na barra do celular e ao lado do formulário no computador.
+- [x] Mostrar as parcelas calculadas, o que entrou automaticamente e o que fica fora.
+- [x] Oferecer "Adicionar mais itens", que abre a calculadora completa já preenchida.
+- [x] Oferecer acesso na página inicial e no menu, com título, descrição e endereço no sitemap.
+- [x] Usar o mesmo cabeçalho azul, compacto e não fixo nos dois simuladores. O seletor **Rápido / Avançado** fica no cabeçalho, junto ao órgão. A busca por etapas fica no corpo do avançado.
+- [x] Permitir a troca nos dois sentidos com os campos em comum. Os lançamentos exclusivos do avançado ficam em memória durante a troca e voltam ao reabrir a mesma simulação.
 
-**Pronto quando:** a tela rápida e a completa derem o mesmo valor para os mesmos dados, e pelo menos 80% dos testadores terminarem sem ajuda, em até 2 minutos (mediana).
+**Pronto quando:** as duas telas derem o mesmo líquido, bruto e descontos para os mesmos dados.
+
+- [x] Johnson termina a simulação no celular, sem ajuda, em até 2 minutos.
+- **Medição em 30/12/2026:** Johnson confirmou que chegou ao líquido em 50 segundos, no celular e sem ajuda. Ele testou a versão anterior à inclusão de GAE e GAS.
+- **Segundo teste em 30/12/2026:** Johnson mediu 1 minuto na versão com GAE e GAS. Depois desse teste, pediu a troca entre as duas telas e o mesmo cabeçalho para ambas.
+
+**Registro:** 29/12/2026, [PR 245](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/245).
+
+- **Gratificações:** a pedido de Johnson após o teste, a tela oferece GAE e GAS por escolha, com os padrões previdenciários da calculadora completa e opção de ajuste. A modalidade de pesquisa e análise aparece quando cadastrada.
+- **Paridade:** `tests/navegador/simulacaoRapida.spec.ts` compara os três totais com o simulador preenchido do zero em TST, JMU, CJF e MPU, de dezembro de 2025 a dezembro de 2026. Os casos incluem a troca anual de tabelas, o auxílio-alimentação proporcional de fevereiro e a troca salarial de julho.
+- **Outras verificações:** os oito líquidos de referência do TST, transferência das entradas e do regime, avisos ao faltar tabela ou ao ficar pendente o cálculo, controles por teclado e ausência de sobreposição e rolagem lateral em 320, 390, 768 e 1.280 pixels. A publicação estática é conferida em `test:content` e em `tests/navegador/seoBuild.spec.ts`.
+- **Comandos:** `typecheck`, `validate:calculator-modules`, `test:content`, `test:all`, `build` e `test:browser`. Os resultados ficam na descrição e nas checagens do PR.
+- **Capturas:** [formulário no celular](capturas/simulacao-rapida/simulacao-rapida-390px.png), [parcelas no celular](capturas/simulacao-rapida/simulacao-rapida-390px-resultado.png) e [computador](capturas/simulacao-rapida/simulacao-rapida-1280px.png).
+- **Cabeçalho nos dois modos:** [rápido no celular](capturas/simulacao-rapida/simulacao-rapida-390px.png), [avançado no celular](capturas/simulacao-rapida/simulacao-avancada-390px.png), [rápido no computador](capturas/simulacao-rapida/simulacao-rapida-1280px.png) e [avançado no computador](capturas/simulacao-rapida/simulacao-avancada-1280px.png).
 
 ## Entrega 7: Comparar com o contracheque
 
