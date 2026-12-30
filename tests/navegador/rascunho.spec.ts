@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { NET_BASELINE } from '../fixtures/tstNetBaseline';
-import { abrirCalculadora, abrirComHolerites, esperarLiquido, irPara } from './apoio/calculadora';
+import { abrirCalculadora, abrirComHolerites, esperarLiquido, irPara, mockDatabase } from './apoio/calculadora';
 
 const { cargo, padrao, liquido } = NET_BASELINE[3];
 const CHAVE = 'sds_calculator_tab_draft_v1';
@@ -193,4 +193,128 @@ test('navegador que bloqueia o rascunho: a simulação segue e avisa', async ({ 
     await expect(avisoDoRascunho(page)).toContainText('Este navegador não deixa guardar o rascunho.');
     await acionar(page, 'Salvar');
     await expect(page.getByRole('dialog')).toContainText('Exporte antes de entrar.');
+});
+
+const modeMenu = (page: Page) => page.getByRole('navigation', { name: 'Modo de simulação' });
+
+async function conferirSimulacaoNovaDez2026(page: Page) {
+    await irPara(page, 'Resultado');
+    await esperarLiquido(page, 9004.21);
+    const detalhamento = page.locator('#detalhamento');
+    await expect(detalhamento).toContainText('4.073,63');
+}
+
+test('Limpar após troca de modo restaura competência, vencimento e líquido de dezembro de 2026', async ({ page }) => {
+    await abrirCalculadora(page);
+    await modeMenu(page).getByRole('link', { name: 'Rápido' }).click();
+    await expect(page).toHaveURL(/\/simulacao-rapida$/);
+    await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+    await expect(page).toHaveURL(/\/simulador\/tst$/);
+    await esperarLiquido(page, 9004.21);
+
+    page.once('dialog', dialogo => dialogo.accept());
+    await acionar(page, 'Limpar');
+    await conferirSimulacaoNovaDez2026(page);
+});
+
+test('Apagar rascunho após troca de modo e recarregar restaura vencimento e líquido de dezembro de 2026', async ({ page }) => {
+    await abrirCalculadora(page);
+    await modeMenu(page).getByRole('link', { name: 'Rápido' }).click();
+    await expect(page).toHaveURL(/\/simulacao-rapida$/);
+    await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+    await expect(page).toHaveURL(/\/simulador\/tst$/);
+    await esperarLiquido(page, 9004.21);
+    await expect.poll(() => guardado(page)).not.toBeNull();
+    await page.reload();
+    await expect(avisoDoRascunho(page).getByRole('button', { name: 'Apagar rascunho' })).toBeVisible();
+
+    page.once('dialog', dialogo => dialogo.accept());
+    await avisoDoRascunho(page).getByRole('button', { name: 'Apagar rascunho' }).click();
+    await conferirSimulacaoNovaDez2026(page);
+});
+
+test('sair em outra aba restaura competência, vencimento e líquido de dezembro de 2026', async ({ page, context }) => {
+    await abrirCalculadora(page);
+    await preencher(page);
+    const outraAba = await context.newPage();
+    await outraAba.goto('/privacidade');
+    await outraAba.evaluate(() => {
+        const canal = new BroadcastChannel('sds_auth_session_v1');
+        canal.postMessage({ reason: 'logout' });
+    });
+    await expect.poll(() => guardado(page)).toBeNull();
+    await outraAba.close();
+    await conferirSimulacaoNovaDez2026(page);
+});
+
+test('Limpar em holerite salvo aberto para edição restaura vencimento e líquido de dezembro de 2026', async ({ page }) => {
+    await abrirComHolerites(page, `/simulador/tst?editPayslipId=${salvo.id}`, [salvo]);
+    await esperarLiquido(page, salvo.liquido);
+
+    page.once('dialog', dialogo => dialogo.accept());
+    await acionar(page, 'Limpar');
+    await conferirSimulacaoNovaDez2026(page);
+});
+
+test('holerite salvo aberto sem Limpar mantém período e tabelas próprios', async ({ page }) => {
+    const salvoComPeriodoAnterior = {
+        ...salvo,
+        id: '14000000-0000-4000-8000-000000000003',
+        calculator_state: {
+            ...salvo.calculator_state,
+            periodo: 0,
+            tabelaPSS: '2025',
+            tabelaIR: '2025_maio',
+            mesRef: 'DEZEMBRO',
+            anoRef: 2026,
+        },
+    };
+    await abrirComHolerites(page, `/simulador/tst?editPayslipId=${salvoComPeriodoAnterior.id}`, [salvoComPeriodoAnterior]);
+    await irPara(page, 'Resultado');
+    const detalhamento = page.locator('#detalhamento');
+    await expect(detalhamento).toContainText('9.292,14');
+    await expect(detalhamento).not.toContainText('10.035,51');
+    await expect(detalhamento).toContainText('8.157,41');
+});
+
+test('logado que recarrega vê aviso, botão Apagar rascunho, etapa e líquido; apagar restaura dezembro de 2026', async ({ page }) => {
+    await abrirCalculadora(page);
+    await acionar(page, 'Salvar');
+    await page.getByRole('button', { name: 'Já tenho conta' }).click();
+    await entrar(page, 'pessoa@example.invalid');
+    await expect(page).toHaveURL(/\/simulador\/tst$/);
+    await expect(page.getByLabel('Mês da folha')).toBeVisible();
+
+    await irPara(page, 'Dados básicos');
+    await page.getByLabel('Cargo', { exact: true }).selectOption('analista');
+    await page.getByLabel('Classe/Padrão').selectOption('C13');
+    await esperarLiquido(page, 17734.91);
+    await irPara(page, 'Vantagens pessoais');
+    await expect.poll(() => guardado(page)).not.toBeNull();
+
+    await page.reload();
+    await etapaAberta(page, 'Vantagens pessoais');
+    await esperarLiquido(page, 17734.91);
+    await expect(avisoDoRascunho(page)).toContainText('Recuperamos o que você preencheu nesta aba.');
+    await expect(avisoDoRascunho(page).getByRole('button', { name: 'Apagar rascunho' })).toBeVisible();
+
+    page.once('dialog', dialogo => dialogo.accept());
+    await avisoDoRascunho(page).getByRole('button', { name: 'Apagar rascunho' }).click();
+    await conferirSimulacaoNovaDez2026(page);
+});
+
+test('visitante com calculadora aberta que entra em outra aba volta ao período de dezembro de 2026', async ({ page, context }) => {
+    await abrirCalculadora(page);
+    await preencher(page);
+
+    const outraAba = await context.newPage();
+    await mockDatabase(outraAba, 'tst');
+    await outraAba.clock.setFixedTime(new Date('2026-12-29T12:00:00-03:00'));
+    await outraAba.goto('/acesso');
+    await entrar(outraAba, 'pessoa@example.invalid');
+    await expect(outraAba).not.toHaveURL(/\/acesso/);
+
+    await expect(page.getByRole('radio', { name: 'Limitada ao teto do INSS' })).not.toBeChecked();
+    await outraAba.close();
+    await conferirSimulacaoNovaDez2026(page);
 });

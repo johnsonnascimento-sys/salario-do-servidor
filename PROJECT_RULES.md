@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 30/12/2026 11:30
+Atualizado em: 30/12/2026 13:50
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
