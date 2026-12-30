@@ -210,6 +210,7 @@ test('Limpar após troca de modo restaura competência, vencimento e líquido de
     await expect(page).toHaveURL(/\/simulacao-rapida$/);
     await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
     await expect(page).toHaveURL(/\/simulador\/tst$/);
+    await esperarLiquido(page, 9004.21);
 
     page.once('dialog', dialogo => dialogo.accept());
     await acionar(page, 'Limpar');
@@ -273,5 +274,5 @@ test('holerite salvo aberto sem Limpar mantém período e tabelas próprios', as
     const detalhamento = page.locator('#detalhamento');
     await expect(detalhamento).toContainText('9.292,14');
     await expect(detalhamento).not.toContainText('10.035,51');
-    await expect(page.locator('#resultado')).toContainText('01/01/2025');
+    await expect(detalhamento).toContainText('8.157,41');
 });
