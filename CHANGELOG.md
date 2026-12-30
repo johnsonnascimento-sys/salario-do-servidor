@@ -2,9 +2,11 @@
 
 - Adicionados links diretos por `#` para 8 assuntos no PJU e no MPU, sem incluir verba, preencher valor ou mudar enquadramento sem confirmação: `#horas-extras`, `#ferias`, `#decimo-terceiro`, `#funcao`, `#qualificacao`, `#substituicao`, `#diarias` e `#funpresp`.
 - Reaproveitados `CALCULATOR_HASH_STEP_MAP` (`calculatorSections.ts`), o índice da busca (`calculatorSearchIndex.ts`) e `useCalculatorPageNavigation`, com novos alvos de foco em Função, AQ e Funpresp e suporte a ignorar controles desabilitados em `useCalculatorTargetFocus`.
-- Links com atalho conhecido preservam o rascunho existente da aba e prevalecem sobre a etapa salva; holerites salvos mantêm seus dados intactos. Recarregar e usar "voltar" não repetem a abertura do catálogo nem perdem dados (controle de consumo único via `sds_calculator_shortcut_handled_v1`, com fallback em memória).
+- Links com atalho conhecido preservam o rascunho existente da aba **apenas quando chegam sem dados próprios** (endereço direto ou guia) e prevalecem sobre a etapa salva; vindo da simulação rápida, seguem exatamente o comportamento do botão “Avançado” (preservando os dados recém-escolhidos, verbas exclusivas e observações) e abrem o assunto em seguida. Holerites salvos mantêm seus dados intactos.
+- Recarregar e usar "voltar" não repetem a abertura do catálogo nem perdem dados, combinando marca no estado do histórico (`sdsShortcutHandled`) e `sds_calculator_shortcut_handled_v1` em `sessionStorage` (com fallback em memória). A chave `sds_calculator_shortcut_handled_v1` é documentada em Privacidade e na regra 4.6.1 e apagada junto com os rascunhos em “Limpar”, “Apagar rascunho”, saída, expiração e troca de conta.
 - Quando o órgão não oferece o item (como `pju-geral#diarias`), a calculadora abre normalmente com aviso curto (`role="status"`).
-- Atalhos discretos adicionados na **Simulação rápida** (dentro de "O que fica fora da simulação rápida") e nos blocos `simulator_cta` de **4 guias temáticos**; a Home permaneceu limpa.
+- Atalhos discretos adicionados na **Simulação rápida** (dentro de "O que fica fora da simulação rápida") e nos blocos `simulator_cta` de **4 guias temáticos** (com links `(PJU — regra geral)` apontando para `/simulador/pju-geral` e sem “Diárias” no guia do PJU); a Home permaneceu limpa.
+- Capturas em `tests/navegador/atalhosVerbas.spec.ts` passam a ser gravadas apenas quando `SHORTCUT_SCREENSHOTS` está definida.
 - Os links com `#` legados continuam funcionando sem alterações.
 - **Não muda:** motor de cálculo, fórmulas, alíquotas, catálogos, banco e migrations.
 

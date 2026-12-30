@@ -46,7 +46,7 @@ export type ContentBlock =
   | { type: 'live_calculated_example'; scenario: LiveExampleScenario }
   | { type: 'legal_basis'; title?: string }
   | { type: 'faq'; title?: string }
-  | { type: 'simulator_cta'; title: string; description: string; orgSlug?: string; buttonLabel: string; shortcuts?: Array<{ label: string; to: string }> };
+  | { type: 'simulator_cta'; title: string; description: string; orgSlug?: string; buttonLabel: string; shortcutsLabel?: string; shortcuts?: Array<{ label: string; to: string }> };
 
 export interface BaseContentEntry {
   slug: string;

@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 30/12/2026 17:15
+Atualizado em: 30/12/2026 17:55
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -150,9 +150,9 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 
 ### 4.6.1 Rascunho da calculadora
 
-1. Os rascunhos ficam só em `sessionStorage`, em duas chaves: `sds_calculator_tab_draft_v1` para a calculadora avançada (`src/utils/calculatorDraft.ts`) e `sds_quick_simulation_tab_draft_v1` para a simulação rápida (`src/utils/quickSimulationDraft.ts`), sem duplicar os lançamentos exclusivos do avançado. Nenhum deles guarda resultado nem os campos de `DRAFT_PRIVATE_FIELDS`. Campo novo de texto livre que possa identificar a pessoa, processo ou documento entra nessa lista.
+1. Os rascunhos ficam só em `sessionStorage`, em duas chaves: `sds_calculator_tab_draft_v1` para a calculadora avançada (`src/utils/calculatorDraft.ts`) e `sds_quick_simulation_tab_draft_v1` para a simulação rápida (`src/utils/quickSimulationDraft.ts`), sem duplicar os lançamentos exclusivos do avançado. A chave técnica `sds_calculator_shortcut_handled_v1` guarda apenas os atalhos por `#` já tratados nesta aba (sem valores nem dados pessoais) e trabalha junto com a marca de histórico para não repetir a abertura do catálogo ao recarregar ou voltar. Nenhum deles guarda resultado nem os campos de `DRAFT_PRIVATE_FIELDS`. Campo novo de texto livre que possa identificar a pessoa, processo ou documento entra nessa lista.
 2. Holerite salvo e simulação nova vêm antes do rascunho. Holerite aberto para edição não vira rascunho. Ao chegar ao avançado pela simulação rápida, o rascunho é gravado após a restauração e o carregamento da configuração do órgão; abrir em branco, pelo comparador ou por exemplo de guia continua sem criar rascunho sozinho.
-3. Saída, expiração e troca de conta apagam ambos os rascunhos em todas as abas. “Limpar” e “Apagar rascunho” na calculadora apagam ambos os rascunhos e a visita em memória da sessão. O de uma conta nunca abre em outra nem para visitante. O de visitante no avançado só passa para a conta quando o login partiu do simulador.
+3. Saída, expiração e troca de conta apagam ambos os rascunhos e `sds_calculator_shortcut_handled_v1` em todas as abas. “Limpar” e “Apagar rascunho” na calculadora apagam ambos os rascunhos, `sds_calculator_shortcut_handled_v1` e a visita em memória da sessão, sem reabrir o catálogo sozinho. O de uma conta nunca abre em outra nem para visitante. O de visitante no avançado só passa para a conta quando o login partiu do simulador.
 4. Se o navegador bloquear `sessionStorage`, as duas telas seguem funcionando (com aviso). Se mudar o que é guardado, atualize também a página de Privacidade.
 
 ### 4.7 Regra de compatibilidade

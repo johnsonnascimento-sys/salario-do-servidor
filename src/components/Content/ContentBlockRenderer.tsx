@@ -222,7 +222,7 @@ export const ContentBlockRenderer: React.FC<ContentBlockRendererProps> = ({
                 </div>
                 {block.shortcuts && block.shortcuts.length > 0 && (
                   <div className="mt-5 border-t border-white/15 pt-4">
-                    <p className="text-caption font-semibold text-neutral-300">Ir direto ao campo:</p>
+                    <p className="text-caption font-semibold text-neutral-300">{block.shortcutsLabel ?? 'Ir direto ao campo:'}</p>
                     <div className="mt-2 flex flex-wrap gap-2">
                       {block.shortcuts.map((shortcut) => (
                         <Link

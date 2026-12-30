@@ -5,7 +5,7 @@ import type { CalculatorNavigationState } from '../../../types/calculatorRestore
 import { applyCalculatorFormPatch } from '../../../utils/calculatorFormPatch';
 import { hydrateCalculatorState } from '../../../utils/calculatorState';
 import { buildDraftState, isDraftFrom, readCalculatorDraft, saveCalculatorDraft, type CalculatorDraft } from '../../../utils/calculatorDraft';
-import { clearCalculatorDraft, clearQuickSimulationDraft } from '../../../utils/privateSessionStorage';
+import { clearCalculatorDraft, clearCalculatorShortcutHandled, clearQuickSimulationDraft } from '../../../utils/privateSessionStorage';
 
 export type DraftToRestore =
     /** Há rascunho, mas ainda não se sabe de quem é a sessão. */
@@ -47,7 +47,7 @@ export function useDraftToRestore({
     const [startsNew] = useState(() => {
         if (startBlank) return true;
         if (resumingFromDraft) return false;
-        if (preserveDraftOnLink && !savedPayslip) return false;
+        if (preserveDraftOnLink && !savedPayslip && !hasSnapshot && !resumeAdvanced) return false;
         if (openedByLink) return true;
         return hasSnapshot && stored?.entryKey !== locationKey;
     });
@@ -144,6 +144,7 @@ export function useCalculatorDraftAutosave({
         autoPersistedEntry.current = entryKey;
         clearCalculatorDraft();
         clearQuickSimulationDraft();
+        clearCalculatorShortcutHandled();
     }, [entryKey]);
 
     return {

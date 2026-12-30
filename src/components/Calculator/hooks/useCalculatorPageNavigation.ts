@@ -7,35 +7,53 @@ import {
     type CalculatorSearchDestination,
 } from '../calculatorSearchIndex';
 import { CALCULATOR_HASH_STEP_MAP } from '../calculatorSections';
+import { CALCULATOR_SHORTCUT_HANDLED_STORAGE_KEY } from '../../../constants/storage';
 import { unlessInvalidEntry } from '../invalidEntry';
 import { useCalculatorTargetFocus } from './useCalculatorTargetFocus';
 
-const SHORTCUT_HANDLED_KEY = 'sds_calculator_shortcut_handled_v1';
 const memoryHandledShortcuts = new Set<string>();
 let hasClientNavigated = false;
 
 function readHandledShortcuts(): Set<string> {
     try {
-        const raw = sessionStorage.getItem(SHORTCUT_HANDLED_KEY);
-        if (!raw) return new Set(memoryHandledShortcuts);
+        const raw = sessionStorage.getItem(CALCULATOR_SHORTCUT_HANDLED_STORAGE_KEY);
+        if (!raw) return new Set();
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) {
-            parsed.forEach(item => {
-                if (typeof item === 'string') memoryHandledShortcuts.add(item);
-            });
+            return new Set(parsed.filter((item): item is string => typeof item === 'string'));
         }
+        return new Set();
     } catch {
         // Fallback em memória quando sessionStorage estiver bloqueado.
+        return new Set(memoryHandledShortcuts);
     }
-    return new Set(memoryHandledShortcuts);
 }
 
-function markShortcutHandled(entryId: string) {
-    memoryHandledShortcuts.add(entryId);
+function hasHistoryShortcutMark(normalizedHash: string): boolean {
     try {
-        sessionStorage.setItem(SHORTCUT_HANDLED_KEY, JSON.stringify(Array.from(memoryHandledShortcuts).slice(-50)));
+        const historyState = window.history.state as { sdsShortcutHandled?: unknown } | null;
+        return historyState?.sdsShortcutHandled === normalizedHash;
+    } catch {
+        return false;
+    }
+}
+
+function markShortcutHandled(entryId: string, normalizedHash: string) {
+    try {
+        const currentState = window.history.state && typeof window.history.state === 'object'
+            ? window.history.state
+            : {};
+        window.history.replaceState({ ...currentState, sdsShortcutHandled: normalizedHash }, '');
+    } catch {
+        // Ignora falha caso history.replaceState esteja indisponível.
+    }
+    try {
+        const current = readHandledShortcuts();
+        current.add(entryId);
+        sessionStorage.setItem(CALCULATOR_SHORTCUT_HANDLED_STORAGE_KEY, JSON.stringify(Array.from(current).slice(-50)));
     } catch {
         // Fallback em memória quando sessionStorage estiver bloqueado.
+        memoryHandledShortcuts.add(entryId);
     }
 }
 
@@ -48,7 +66,13 @@ function getDocumentNavigationType(): string | undefined {
     }
 }
 
-function shouldSkipHandledShortcut(entryId: string, navigationType: NavigationType, isInitialDocumentMount: boolean): boolean {
+function shouldSkipHandledShortcut(
+    entryId: string,
+    normalizedHash: string,
+    navigationType: NavigationType,
+    isInitialDocumentMount: boolean,
+): boolean {
+    if (hasHistoryShortcutMark(normalizedHash)) return true;
     if (!readHandledShortcuts().has(entryId)) return false;
     if (!isInitialDocumentMount && navigationType === 'POP') return true;
     if (isInitialDocumentMount) {
@@ -143,11 +167,12 @@ export function useCalculatorPageNavigation({
         }
         if (isCalculatorShortcutHash(hash)) {
             if (!targetReady || !courtConfig) return;
-            const entryId = `${locationKey}|${pathname}|${hash.toLowerCase()}`;
+            const normalizedHash = hash.toLowerCase();
+            const entryId = `${locationKey}|${pathname}|${normalizedHash}`;
             if (handledShortcutInEffectRef.current === entryId) return;
             handledShortcutInEffectRef.current = entryId;
-            if (shouldSkipHandledShortcut(entryId, navigationType, isInitialDocumentMountRef.current)) return;
-            markShortcutHandled(entryId);
+            if (shouldSkipHandledShortcut(entryId, normalizedHash, navigationType, isInitialDocumentMountRef.current)) return;
+            markShortcutHandled(entryId, normalizedHash);
             const resolution = resolveCalculatorHashTarget(hash, courtConfig);
             if (!resolution) return;
             if (resolution.kind === 'unavailable') {

@@ -167,8 +167,8 @@
       "description": "Inclua férias e gratificação natalina no simulador completo para visualizar adiantamento, fechamento e impostos separados.",
       "buttonLabel": "Simular férias e 13º",
       "shortcuts": [
-        { "label": "Férias (PJU)", "to": "/simulador/jmu#ferias" },
-        { "label": "13º (PJU)", "to": "/simulador/jmu#decimo-terceiro" },
+        { "label": "Férias (PJU — regra geral)", "to": "/simulador/pju-geral#ferias" },
+        { "label": "13º (PJU — regra geral)", "to": "/simulador/pju-geral#decimo-terceiro" },
         { "label": "Férias (MPU)", "to": "/simulador/mpu#ferias" },
         { "label": "13º (MPU)", "to": "/simulador/mpu#decimo-terceiro" }
       ]
