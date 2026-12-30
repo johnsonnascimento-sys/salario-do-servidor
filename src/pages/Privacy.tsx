@@ -256,6 +256,9 @@ export default function Privacy() {
                 Medimos os acessos às páginas públicas com o Vercel Web Analytics, que não usa cookies. São registrados dados agregados, como página visitada, site de origem, país, navegador e tipo de aparelho. Não enviamos os valores da simulação, e a Minha Área fica fora da medição.
               </p>
               <p>
+                No simulador, contamos também quando alguém abre a etapa Resultado e quando baixa o PDF ou o Excel. Vai só o nome do simulador e a ação, sem valores, respostas ou o conteúdo do arquivo.
+              </p>
+              <p>
                 O armazenamento local do navegador (<code>localStorage</code>) é empregado exclusivamente de forma funcional para preservar sua preferência de tema (claro ou escuro) e manter sua sessão autenticada caso você acesse a Minha Área.
               </p>
               <h3 id="rascunho" className="scroll-mt-24 pt-2 text-h4 font-bold text-neutral-900 dark:text-white">Rascunho da simulação</h3>

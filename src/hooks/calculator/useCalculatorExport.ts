@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { exportToPDF, exportToExcel } from '../../services/exportService';
+import { trackSimulatorMilestone } from '../../utils/analyticsPrivacy';
 import type { CalculatorState, CourtConfig } from '../../types';
 import type { PayslipResultRow } from '../../types/user';
 
@@ -34,6 +35,7 @@ export function useCalculatorExport() {
         try {
             const exportFile = format === 'pdf' ? exportToPDF : exportToExcel;
             exportFile(state, resultRows, courtConfig);
+            trackSimulatorMilestone(courtConfig?.orgSlug, format);
             // A rotina de exportação dispara o download antes da oferta de apoio.
             if (firstExportOfSession()) window.setTimeout(() => setDonationModalOpen(true), 0);
         } catch {

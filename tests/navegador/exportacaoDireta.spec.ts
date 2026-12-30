@@ -42,6 +42,37 @@ for (const [formato, extensao, outroFormato, outraExtensao] of [
     });
 }
 
+test('resultado e downloads são contados uma vez, só com o órgão e a etapa', async ({ page }) => {
+    test.skip(Boolean(process.env.E2E_BASE_URL), 'Não conta acessos no site publicado');
+    await abrirCalculadora(page);
+    await esperarLiquido(page, 9004.21);
+    // Faz as vezes do script da Vercel, que só roda no site publicado.
+    await page.evaluate(async () => {
+        const { publicAnalyticsUrl } = await import(/* @vite-ignore */ `${location.origin}/src/utils/analyticsPrivacy.ts`);
+        const enviados: unknown[] = [];
+        Object.assign(window, {
+            enviados, vai: true,
+            va: (tipo: string) => { enviados.push([tipo, new URL(publicAnalyticsUrl(location.href)).pathname]); },
+        });
+    });
+    const enviados = () => page.evaluate(() => (window as unknown as { enviados: unknown[] }).enviados);
+    const baixar = (formato: string) => Promise.all([
+        page.waitForEvent('download'),
+        resultado(page).getByRole('button', { name: formato, exact: true }).click(),
+    ]);
+    await irPara(page, 'Resultado');
+    await expect.poll(enviados).toEqual([['pageview', '/simulador/tst/resultado']]);
+    await baixar('PDF');
+    await pedidoPix(page).getByRole('button', { name: 'Concluir' }).click();
+    await baixar('PDF');
+    await baixar('Excel');
+    await irPara(page, 'Dados básicos');
+    await irPara(page, 'Resultado');
+    expect(await enviados()).toEqual([
+        ['pageview', '/simulador/tst/resultado'], ['pageview', '/simulador/tst/pdf'], ['pageview', '/simulador/tst/excel'],
+    ]);
+});
+
 test('falha ao gerar arquivo mostra uma nova tentativa, sem perder os valores', async ({ page }) => {
     await abrirResultado(page);
     await page.evaluate(() => {

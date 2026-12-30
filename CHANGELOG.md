@@ -1,3 +1,10 @@
+## Contagem de resultados e downloads — 29/12/2026
+
+- O site passa a contar quem abre a etapa Resultado e quem baixa o PDF ou o Excel, por simulador, sem identificação, valores ou respostas. Cada ação conta uma vez por carregamento da página.
+- Os números aparecem no Web Analytics da Vercel, entre as páginas, como `/simulador/tst/resultado`, `/simulador/tst/pdf` e `/simulador/tst/excel`. Esses endereços só existem na contagem.
+- A página de Privacidade informa a contagem.
+- **Não muda:** cálculo, normas, banco e catálogo.
+
 ## Títulos curtos no Google e gabarito do teste com colegas — 29/12/2026
 
 - Títulos dos simuladores e do comparador com até 60 caracteres, para não serem cortados na busca, e descrições reescritas com até 160. `npm run test:content` confere os limites.
