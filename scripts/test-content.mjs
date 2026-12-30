@@ -154,6 +154,11 @@ test('SEO estático cobre exatamente os órgãos ativos ou beta do PJU e MPU', a
     const catalog = ['pju', 'mpu'].flatMap(branch => readdirSync(`supabase/catalogs/${branch}`).filter(f => f.endsWith('.json')).map(f => JSON.parse(readFileSync(`supabase/catalogs/${branch}/${f}`, 'utf8'))));
     const active = catalog.filter(o => ['active', 'beta'].includes(o.status));
     const sitemap = readFileSync(join(dir, 'sitemap.xml'), 'utf8');
+    // O Google costuma cortar títulos perto de 60 caracteres e descrições perto de 160.
+    for (const [slug, page] of Object.entries(seo)) {
+      assert.ok(page.title.length <= 60, `${slug}: título com ${page.title.length} caracteres`);
+      assert.ok(page.description.length <= 160, `${slug}: descrição com ${page.description.length} caracteres`);
+    }
     for (const org of active) assert.equal(/beta/i.test(seo[org.org_slug].description), org.status === 'beta', org.org_slug);
     const paths = [...sitemap.matchAll(/<loc>https:\/\/www\.salariodoservidor\.com\.br(\/simulador\/[^<]+)<\/loc>/g)].map(m => m[1]).sort();
     assert.deepEqual(paths, active.map(o => `/simulador/${o.org_slug}`).sort());

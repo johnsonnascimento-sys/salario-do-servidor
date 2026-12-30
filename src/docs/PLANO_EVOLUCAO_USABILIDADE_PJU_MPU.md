@@ -200,6 +200,7 @@ Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem depend
 
 - **Medição:** pendente de decisão do Johnson. O plano Hobby da Vercel não aceita eventos personalizados (conferido em 29/12/2026). Nenhuma alternativa de contagem foi implementada; a atualização da Privacidade depende dessa decisão.
 - **Colegas:** roteiro preparado; recrutamento, testes e registro das dificuldades continuam pendentes.
+- **Correções depois do merge, no [PR 243](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/243):** os títulos para o Google passaram a ter até 60 caracteres, com o limite conferido em `test:content`. O roteiro ganhou o líquido esperado de cada tarefa, conferido no motor e na tela, e a ficha registra o líquido encontrado.
 - **Testes:** `typecheck`, `validate:calculator-modules`, `test:content`, `test:all` e `build` passaram; o build usou configuração pública fictícia. A abertura do build no computador e no celular foi conferida para TST, MPU e comparador com dados fictícios. A suíte completa de navegador passou no GitHub. Localmente, 169 passaram e 26 foram ignorados pela própria suíte; cinco falharam: três por ultrapassar 30 segundos e dois por um seletor de teste corrigido durante a execução. Os cinco passaram na repetição, com `--last-failed --timeout=90000`.
 
 ## Entrega 6: Simulação rápida

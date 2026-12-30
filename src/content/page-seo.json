@@ -1,57 +1,57 @@
 {
   "jmu": {
-    "title": "Simulador de salário: Justiça Militar da União (JMU) | Salário do Servidor",
-    "description": "Simule a remuneração de servidores: Justiça Militar da União (JMU), com vencimento, vantagens e descontos conforme as escolhas informadas.",
-    "heading": "Simulador de salário: Justiça Militar da União (JMU)"
+    "title": "Simulador de salário da Justiça Militar da União (JMU)",
+    "description": "Calcule o salário líquido de servidores da Justiça Militar da União (JMU): vencimento, gratificações, previdência e imposto de renda.",
+    "heading": "Simulador de salário da Justiça Militar da União (JMU)"
   },
   "cjf": {
-    "title": "Simulador de salário: Justiça Federal (Conselho da Justiça Federal — CJF e Tribunais Regionais Federais — TRFs) | Salário do Servidor",
-    "description": "Simule a remuneração de servidores: Justiça Federal (Conselho da Justiça Federal — CJF e Tribunais Regionais Federais — TRFs), com vencimento, vantagens e descontos conforme as escolhas informadas.",
-    "heading": "Simulador de salário: Justiça Federal (Conselho da Justiça Federal — CJF e Tribunais Regionais Federais — TRFs)"
+    "title": "Simulador de salário do TRF e do CJF: Justiça Federal",
+    "description": "Calcule o salário líquido de servidores da Justiça Federal (CJF e TRFs): vencimento, gratificações, previdência e imposto de renda.",
+    "heading": "Simulador de salário da Justiça Federal (CJF e TRFs)"
   },
   "tst": {
-    "title": "Simulador de salário: Justiça do Trabalho (Tribunal Superior do Trabalho — TST e Tribunais Regionais do Trabalho — TRTs) | Salário do Servidor",
-    "description": "Simule a remuneração de servidores: Justiça do Trabalho (Tribunal Superior do Trabalho — TST e Tribunais Regionais do Trabalho — TRTs), com vencimento, vantagens e descontos conforme as escolhas informadas. Simulador em beta.",
-    "heading": "Simulador de salário: Justiça do Trabalho (Tribunal Superior do Trabalho — TST e Tribunais Regionais do Trabalho — TRTs)"
+    "title": "Simulador de salário do TRT e do TST: Justiça do Trabalho",
+    "description": "Calcule o salário líquido de servidores da Justiça do Trabalho (TST, CSJT e TRTs): vencimento, gratificações, previdência e imposto de renda. Em beta.",
+    "heading": "Simulador de salário da Justiça do Trabalho (TST, CSJT e TRTs)"
   },
   "tse": {
-    "title": "Simulador de salário: Justiça Eleitoral (Tribunal Superior Eleitoral — TSE e Tribunais Regionais Eleitorais — TREs) | Salário do Servidor",
-    "description": "Simule a remuneração de servidores: Justiça Eleitoral (Tribunal Superior Eleitoral — TSE e Tribunais Regionais Eleitorais — TREs), com vencimento, vantagens e descontos conforme as escolhas informadas. Simulador em beta.",
-    "heading": "Simulador de salário: Justiça Eleitoral (Tribunal Superior Eleitoral — TSE e Tribunais Regionais Eleitorais — TREs)"
+    "title": "Simulador de salário do TRE e do TSE: Justiça Eleitoral",
+    "description": "Calcule o salário líquido de servidores da Justiça Eleitoral (TSE e TREs): vencimento, gratificações, previdência e imposto de renda. Em beta.",
+    "heading": "Simulador de salário da Justiça Eleitoral (TSE e TREs)"
   },
   "tjdft": {
-    "title": "Simulador de salário: Tribunal de Justiça do Distrito Federal e dos Territórios (TJDFT) | Salário do Servidor",
-    "description": "Simule a remuneração de servidores: Tribunal de Justiça do Distrito Federal e dos Territórios (TJDFT), com vencimento, vantagens e descontos conforme as escolhas informadas. Simulador em beta.",
-    "heading": "Simulador de salário: Tribunal de Justiça do Distrito Federal e dos Territórios (TJDFT)"
+    "title": "Simulador de salário do TJDFT: Tribunal de Justiça do DF",
+    "description": "Calcule o salário líquido de servidores do Tribunal de Justiça do Distrito Federal (TJDFT): vencimento, gratificações, previdência e imposto de renda. Em beta.",
+    "heading": "Simulador de salário do Tribunal de Justiça do Distrito Federal e dos Territórios (TJDFT)"
   },
   "stj": {
-    "title": "Simulador de salário: Superior Tribunal de Justiça (STJ) | Salário do Servidor",
-    "description": "Simule a remuneração de servidores: Superior Tribunal de Justiça (STJ), com vencimento, vantagens e descontos conforme as escolhas informadas. Simulador em beta.",
-    "heading": "Simulador de salário: Superior Tribunal de Justiça (STJ)"
+    "title": "Simulador de salário do STJ: Superior Tribunal de Justiça",
+    "description": "Calcule o salário líquido de servidores do Superior Tribunal de Justiça (STJ): vencimento, gratificações, previdência e imposto de renda. Em beta.",
+    "heading": "Simulador de salário do Superior Tribunal de Justiça (STJ)"
   },
   "stf": {
-    "title": "Simulador de salário: Supremo Tribunal Federal (STF) | Salário do Servidor",
-    "description": "Simule a remuneração de servidores: Supremo Tribunal Federal (STF), com vencimento, vantagens e descontos conforme as escolhas informadas. Simulador em beta.",
-    "heading": "Simulador de salário: Supremo Tribunal Federal (STF)"
+    "title": "Simulador de salário do STF: Supremo Tribunal Federal",
+    "description": "Calcule o salário líquido de servidores do Supremo Tribunal Federal (STF): vencimento, gratificações, previdência e imposto de renda. Em beta.",
+    "heading": "Simulador de salário do Supremo Tribunal Federal (STF)"
   },
   "pju-geral": {
-    "title": "Simulador de salário: Poder Judiciário da União (PJU), regra geral | Salário do Servidor",
-    "description": "Simule a remuneração de servidores: Poder Judiciário da União (PJU), regra geral, com vencimento, vantagens e descontos conforme as escolhas informadas.",
-    "heading": "Simulador de salário: Poder Judiciário da União (PJU), regra geral"
+    "title": "Simulador de salário do Judiciário da União: regra geral",
+    "description": "Calcule o salário líquido de servidores do Judiciário da União pela regra geral: vencimento, gratificações, previdência e imposto de renda.",
+    "heading": "Simulador de salário do Poder Judiciário da União (PJU): regra geral"
   },
   "mpu": {
-    "title": "Simulador de salário: Ministério Público da União (MPU) | Salário do Servidor",
-    "description": "Simule a remuneração de servidores: Ministério Público da União (MPU), com vencimento, vantagens e descontos conforme as escolhas informadas. Simulador em beta.",
-    "heading": "Simulador de salário: Ministério Público da União (MPU)"
+    "title": "Simulador de salário do Ministério Público da União (MPU)",
+    "description": "Calcule o salário líquido de servidores do Ministério Público da União (MPU): vencimento, gratificações, previdência e imposto de renda. Em beta.",
+    "heading": "Simulador de salário do Ministério Público da União (MPU)"
   },
   "pju": {
-    "title": "Simulador do Poder Judiciário da União (PJU) | Salário do Servidor",
-    "description": "Escolha o órgão do Poder Judiciário da União (PJU) para simular a remuneração de servidores.",
-    "heading": "Simulador do Poder Judiciário da União (PJU)"
+    "title": "Simulador de salário do Poder Judiciário da União (PJU)",
+    "description": "Escolha o tribunal do Poder Judiciário da União (PJU) e calcule o salário líquido de servidores, item por item.",
+    "heading": "Simulador de salário do Poder Judiciário da União (PJU)"
   },
   "comparar": {
-    "title": "Comparar salários do Poder Judiciário da União (PJU) e do Ministério Público da União (MPU) | Salário do Servidor",
-    "description": "Compare estimativas de remuneração de cargos do Poder Judiciário da União (PJU) e do Ministério Público da União (MPU) com as mesmas premissas.",
+    "title": "Comparar salários de cargos do Judiciário e do MPU",
+    "description": "Compare o salário bruto e o líquido de cargos do Poder Judiciário da União (PJU) e do Ministério Público da União (MPU), com as mesmas premissas.",
     "heading": "Comparar cargos do PJU e do MPU"
   }
 }
