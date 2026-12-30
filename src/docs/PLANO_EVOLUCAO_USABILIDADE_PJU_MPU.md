@@ -182,8 +182,8 @@ Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem depend
 ## Entrega 5: Google, medição e colegas
 
 - [x] Dar título e descrição próprios a cada simulador e ao comparador, e incluí-los no mapa do site.
-- [ ] Contar, sem identificação nem valores, quem começa, chega ao resultado e exporta. Antes, conferir se o plano da Vercel permite.
-- [ ] Informar essa contagem na página de Privacidade.
+- [x] Contar, sem identificação nem valores, quem começa, chega ao resultado e exporta. Antes, conferir se o plano da Vercel permite.
+- [x] Informar essa contagem na página de Privacidade.
 - [ ] Testar com três a cinco colegas, com dados fictícios.
 
 | Perfil | Tarefa |
@@ -198,7 +198,7 @@ Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem depend
 
 **Registro:** 29/12/2026, [PR 242](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/242). HTML estático e sitemap cobrem os simuladores ativos ou beta e o comparador; o roteiro está em [ROTEIRO_TESTE_COLEGAS.md](ROTEIRO_TESTE_COLEGAS.md).
 
-- **Medição:** pendente de decisão do Johnson. O plano Hobby da Vercel não aceita eventos personalizados (conferido em 29/12/2026). Nenhuma alternativa de contagem foi implementada; a atualização da Privacidade depende dessa decisão.
+- **Medição, no [PR 244](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/244):** o plano Hobby da Vercel não aceita eventos personalizados, então as ações contam como páginas: `/simulador/<órgão>` para quem começa, e `/resultado`, `/pdf` e `/excel` no fim desse endereço para as demais. Os números ficam no painel da Vercel, em Analytics, na lista de páginas. Como o líquido já aparece ao lado ou na barra de baixo, quem só o lê ali não conta como resultado. Downloads feitos na Minha Área ficam fora.
 - **Colegas:** roteiro preparado; recrutamento, testes e registro das dificuldades continuam pendentes.
 - **Correções depois do merge, no [PR 243](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/243):** os títulos para o Google passaram a ter até 60 caracteres, com o limite conferido em `test:content`. O roteiro ganhou o líquido esperado de cada tarefa, conferido no motor e na tela, e a ficha registra o líquido encontrado.
 - **Testes:** `typecheck`, `validate:calculator-modules`, `test:content`, `test:all` e `build` passaram; o build usou configuração pública fictícia. A abertura do build no computador e no celular foi conferida para TST, MPU e comparador com dados fictícios. A suíte completa de navegador passou no GitHub. Localmente, 169 passaram e 26 foram ignorados pela própria suíte; cinco falharam: três por ultrapassar 30 segundos e dois por um seletor de teste corrigido durante a execução. Os cinco passaram na repetição, com `--last-failed --timeout=90000`.

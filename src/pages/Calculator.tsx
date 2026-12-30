@@ -47,6 +47,7 @@ import { INITIAL_STATE } from '../types';
 import { clearLegacyCalculatorStorage } from '../utils/privateSessionStorage';
 import { hydrateCalculatorState } from '../utils/calculatorState';
 import { describePensionRegime } from '../utils/pensionRegimeStatus';
+import { trackSimulatorMilestone } from '../utils/analyticsPrivacy';
 import { PENSION_REGIME_QUESTION_ID } from '../components/Calculator/PensionRegimeQuestion';
 import { CalculatorNavigationState } from '../types/calculatorRestore';
 
@@ -136,6 +137,10 @@ export default function Calculator() {
         }
         setSearchDestination(null);
     }, [searchDestination, step, focusSearchTarget, focusSearchFallback]);
+
+    useEffect(() => {
+        if (restoreReady && step === CALCULATOR_STEP.result) trackSimulatorMilestone(courtConfig?.orgSlug, 'resultado');
+    }, [restoreReady, step, courtConfig?.orgSlug]);
 
     useEffect(() => {
         const { hash } = location;
