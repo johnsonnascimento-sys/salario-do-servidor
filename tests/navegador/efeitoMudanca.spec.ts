@@ -285,3 +285,249 @@ test('MPU exibe o efeito e folha estadual (PMESP) não exibe', async ({ page }) 
     await lerLiquidoVisivel(page);
     await expect(efeitoVisivel(page)).toHaveCount(0);
 });
+
+const parseBrlCents = (texto: string): number => {
+    const match = texto.match(/([+-])?\s*R\$\s*([\d.]+,\d{2})/);
+    if (!match) throw new Error(`Valor em reais não encontrado: ${texto}`);
+    const sign = match[1] === '-' ? -1 : 1;
+    return sign * Math.round(Number(match[2].replace(/\./g, '').replace(',', '.')) * 100);
+};
+
+async function lerTotalEstimadoCents(page: Page): Promise<number> {
+    let valor = '';
+    await expect(async () => {
+        valor = await page.getByText('Total estimado', { exact: true }).filter({ visible: true }).first()
+            .locator('xpath=following-sibling::*[1]').innerText();
+        expect(valor).toMatch(/R\$\s*[\d.,]+/);
+    }).toPass({ timeout: 15_000 });
+    return parseBrlCents(norm(valor));
+}
+
+async function adicionarDuasDiarias(page: Page) {
+    await irPara(page, 'Créditos Eventuais');
+    await page.getByRole('button', { name: 'Adicionar crédito', exact: true }).click();
+    await page.getByRole('dialog', { name: 'Adicionar crédito' }).getByRole('button', { name: 'Adicionar Diárias de Viagem', exact: true }).click();
+    const cardDiarias = page.locator('[data-preset-id="diarias"]');
+    await cardDiarias.getByRole('button', { name: /Não sei as datas/i }).click();
+    const qtd = cardDiarias.locator('input[inputmode="decimal"]').first();
+    await qtd.fill('2');
+    await qtd.blur();
+    await expect(async () => {
+        expect(norm(await efeitoVisivel(page).first().innerText())).toContain('Última mudança: só nas diárias (+ R$ 1.700,08)');
+    }).toPass({ timeout: 10_000 });
+    const editor = page.locator('dialog[id^="preset-editor-"][open]');
+    if (await editor.count()) {
+        await editor.getByRole('button', { name: 'Fechar', exact: true }).click();
+        await expect(editor).toHaveCount(0);
+    }
+}
+
+test('diárias e depois VPNI: avisa "Líquido do holerite" na lateral, barra do celular e Resultado', async ({ page }, testInfo) => {
+    const isCelular = testInfo.project.name.includes('celular');
+    await abrirCalculadora(page, 'tst');
+    await irParaAnalistaC13(page);
+    await adicionarDuasDiarias(page);
+
+    // Verifica Total estimado antes da VPNI (17.734,91 + 1.700,08 = 19.434,99).
+    expect(await lerTotalEstimadoCents(page)).toBe(1943499);
+
+    await irPara(page, 'Vantagens pessoais');
+    const vpniInput = page.locator('#vantagem-vpni input[inputmode="decimal"]').first();
+    await vpniInput.fill('2000,00');
+    await vpniInput.blur();
+
+    // Total estimado depois da VPNI (18.945,66 + 1.700,08 = 20.645,74).
+    await expect.poll(() => lerTotalEstimadoCents(page)).toBe(2064574);
+
+    await expect(async () => {
+        expect(norm(await efeitoVisivel(page).first().innerText())).toContain('Última mudança: + R$ 1.210,75');
+    }).toPass({ timeout: 10_000 });
+
+    await expect(async () => {
+        expect(norm(await page.locator('[data-last-change-announcement]').innerText()))
+            .toBe('Última mudança: aumento de R$ 1.210,75. Líquido do holerite: de R$ 17.734,91 para R$ 18.945,66.');
+    }).toPass({ timeout: 10_000 });
+
+    if (isCelular) {
+        await semRolagemLateral(page);
+        expect(await botoesCobertos(page)).toEqual([]);
+        await page.getByRole('button', { name: 'Exportar', exact: true }).click();
+        const detalhe = norm(await page.locator('[data-last-change-detail]').innerText());
+        expect(detalhe).toContain('Líquido do holerite: de R$ 17.734,91 para R$ 18.945,66');
+        await expect(page.locator('[data-last-change-dailies]')).toHaveCount(0);
+        await page.getByRole('button', { name: 'Exportar', exact: true }).click();
+    } else {
+        const texto = norm(await efeitoVisivel(page).first().innerText());
+        expect(texto).toContain('Líquido do holerite: de R$ 17.734,91 para R$ 18.945,66');
+        await expect(page.locator('[data-last-change-dailies]')).toHaveCount(0);
+    }
+
+    // Etapa Resultado: aparece 1 vez sem repetição e no desktop mantém o detalhe correto.
+    await irPara(page, 'Resultado');
+    await expect(efeitoVisivel(page)).toHaveCount(1);
+    if (!isCelular) {
+        expect(norm(await efeitoVisivel(page).first().innerText()))
+            .toContain('Líquido do holerite: de R$ 17.734,91 para R$ 18.945,66');
+    }
+});
+
+test('troca de cargo com diárias lançadas mostra as duas diferenças fechando com o Total estimado', async ({ page }, testInfo) => {
+    const isCelular = testInfo.project.name.includes('celular');
+    await abrirCalculadora(page, 'tst');
+    await irParaAnalistaC13(page);
+    await adicionarDuasDiarias(page);
+
+    const totalAntes = await lerTotalEstimadoCents(page);
+    await irPara(page, 'Dados básicos');
+    await page.getByLabel('Cargo', { exact: true }).selectOption('tecnico');
+
+    await expect.poll(() => lerTotalEstimadoCents(page)).not.toBe(totalAntes);
+    const totalDepois = await lerTotalEstimadoCents(page);
+
+    let headline = '';
+    let detalhe = '';
+    let diariasTexto = '';
+
+    if (isCelular) {
+        await semRolagemLateral(page);
+        expect(await botoesCobertos(page)).toEqual([]);
+        headline = norm(await efeitoVisivel(page).first().innerText());
+        await page.getByRole('button', { name: 'Exportar', exact: true }).click();
+        await expect(page.locator('[data-last-change-dailies]').filter({ visible: true })).toHaveCount(1);
+        detalhe = norm(await page.locator('[data-last-change-detail]').innerText());
+        diariasTexto = norm(await page.locator('[data-last-change-dailies]').filter({ visible: true }).first().innerText());
+        await page.getByRole('button', { name: 'Exportar', exact: true }).click();
+    } else {
+        await expect(page.locator('[data-last-change-dailies]').filter({ visible: true })).toHaveCount(1);
+        const box = norm(await efeitoVisivel(page).first().innerText());
+        headline = box;
+        detalhe = box;
+        diariasTexto = norm(await page.locator('[data-last-change-dailies]').filter({ visible: true }).first().innerText());
+    }
+
+    expect(headline).toMatch(/Última mudança: - R\$/);
+    expect(detalhe).toContain('Líquido do holerite: de R$ 17.734,91 para');
+    expect(diariasTexto).toMatch(/^Diárias: [+-] R\$ .+ \(de R\$ 1\.700,08 para R\$ .+\)$/);
+
+    const diffHolerite = parseBrlCents(headline.match(/Última mudança:\s*([+-]\s*R\$\s*[\d.,]+)/)?.[1] ?? '');
+    const diffDiarias = parseBrlCents(diariasTexto.match(/Diárias:\s*([+-]\s*R\$\s*[\d.,]+)/)?.[1] ?? '');
+    expect(diffHolerite + diffDiarias).toBe(totalDepois - totalAntes);
+
+    const anuncio = norm(await page.locator('[data-last-change-announcement]').innerText());
+    expect(anuncio).toContain('Líquido do holerite: de R$ 17.734,91 para');
+    expect(anuncio).toContain('Diárias:');
+});
+
+test('troca de órgão com efeito na tela apaga o efeito e ele não volta sozinho', async ({ page }) => {
+    await mockDatabase(page, 'tst', [], { catalogoCompleto: true });
+    await page.clock.setFixedTime(new Date('2026-12-29T12:00:00-03:00'));
+    await page.goto('/simulador/tst');
+    await expect(page.getByLabel('Mês da folha')).toHaveValue('DEZEMBRO');
+
+    await irParaAnalistaC13(page);
+    await expect(efeitoVisivel(page)).toHaveCount(1);
+
+    await page.getByRole('button', { name: /Trocar (tribunal|órgão):/i }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: /JMU/i }).first().click();
+
+    await expect(page).toHaveURL(/\/simulador\/jmu$/);
+    await lerLiquidoVisivel(page);
+    await expect(efeitoVisivel(page)).toHaveCount(0);
+    // Garante que o efeito não volta após estabilizar.
+    await page.waitForTimeout(300);
+    await expect(efeitoVisivel(page)).toHaveCount(0);
+});
+
+test('entrar, sair e trocar de conta com efeito na tela apagam o efeito', async ({ page }) => {
+    await mockDatabase(page, 'tst');
+    await page.clock.setFixedTime(new Date('2026-12-29T12:00:00-03:00'));
+    await page.goto('/simulador/tst');
+    await expect(page.getByLabel('Mês da folha')).toHaveValue('DEZEMBRO');
+
+    await irParaAnalistaC13(page);
+    await expect(efeitoVisivel(page)).toHaveCount(1);
+
+    // 1. Entrar na conta A com efeito na tela.
+    await page.goto('/acesso?redirect=%2Fsimulador%2Ftst');
+    await page.getByLabel('Email', { exact: false }).first().fill('pessoa@example.invalid');
+    await page.getByLabel('Senha', { exact: false }).first().fill('senha-ficticia');
+    await page.locator('form').getByRole('button', { name: /Entrar/ }).click();
+    await expect(page).toHaveURL(/\/simulador\/tst$/);
+    await lerLiquidoVisivel(page);
+    await expect(efeitoVisivel(page)).toHaveCount(0);
+
+    // Gera novo efeito logado como conta A.
+    await irParaAnalistaC13(page);
+    await expect(efeitoVisivel(page)).toHaveCount(1);
+
+    // 2. Sair da conta A.
+    await page.goto('/minha-area');
+    await page.getByRole('button', { name: 'Sair' }).click();
+    await expect(page).toHaveURL(/\/acesso/);
+    await page.goto('/simulador/tst');
+    await lerLiquidoVisivel(page);
+    await expect(efeitoVisivel(page)).toHaveCount(0);
+
+    // 3. Troca de conta (A -> B).
+    await page.goto('/acesso?redirect=%2Fsimulador%2Ftst');
+    await page.getByLabel('Email', { exact: false }).first().fill('pessoa@example.invalid');
+    await page.getByLabel('Senha', { exact: false }).first().fill('senha-ficticia');
+    await page.locator('form').getByRole('button', { name: /Entrar/ }).click();
+    await expect(page).toHaveURL(/\/simulador\/tst$/);
+    await irParaAnalistaC13(page);
+    await expect(efeitoVisivel(page)).toHaveCount(1);
+
+    await page.goto('/minha-area');
+    await page.getByRole('button', { name: 'Sair' }).click();
+    await expect(page).toHaveURL(/\/acesso/);
+    await page.goto('/acesso?redirect=%2Fsimulador%2Ftst');
+    await page.getByLabel('Email', { exact: false }).first().fill('outra@example.invalid');
+    await page.getByLabel('Senha', { exact: false }).first().fill('senha-ficticia');
+    await page.locator('form').getByRole('button', { name: /Entrar/ }).click();
+    await expect(page).toHaveURL(/\/simulador\/tst$/);
+    await lerLiquidoVisivel(page);
+    await expect(efeitoVisivel(page)).toHaveCount(0);
+});
+
+test('cálculo pendente oculta o efeito e ao resolver compara com o "antes" correto', async ({ page }, testInfo) => {
+    const isCelular = testInfo.project.name.includes('celular');
+    await abrirCalculadora(page, 'tst');
+    await irParaAnalistaC13(page);
+
+    // Gera pendência real de apuração previdenciária via "PSS por competência original" na VPNI.
+    await irPara(page, 'Vantagens pessoais');
+    const vpniCard = page.locator('#vantagem-vpni');
+    const vpniInput = vpniCard.locator('input[inputmode="decimal"]').first();
+    await vpniInput.fill('2000,00');
+    await vpniInput.blur();
+    await esperarLiquido(page, 18945.66);
+
+    const taxSummary = vpniCard.locator('summary').first();
+    if (await taxSummary.isVisible()) await taxSummary.click();
+    const pssGroup = vpniCard.getByRole('group', { name: /PSS/i });
+    await pssGroup.getByRole('radio', { name: 'Competência original', exact: true }).check();
+
+    await expect(page.locator('#calculator-pension-pending').filter({ visible: true }).first()).toBeVisible();
+    await expect(efeitoVisivel(page)).toHaveCount(0);
+
+    // Resolve a pendência voltando PSS para mensal; compara contra o "antes" válido (18.945,66).
+    await pssGroup.getByRole('radio', { name: 'Mensal', exact: true }).check();
+    await expect(page.locator('#calculator-pension-pending').filter({ visible: true })).toHaveCount(0);
+    await esperarLiquido(page, 18945.66);
+
+    // Próxima mudança real compara contra 18.945,66 (antes da pendência).
+    await irPara(page, 'Imposto de Renda');
+    const depInput = page.locator('#dependentes-ir input[type="number"]').first();
+    await depInput.fill('3');
+    await depInput.blur();
+    await esperarLiquido(page, 19102.08);
+
+    await expect(async () => {
+        expect(norm(await efeitoVisivel(page).first().innerText())).toContain('Última mudança: + R$ 156,42');
+    }).toPass({ timeout: 10_000 });
+    if (!isCelular) {
+        expect(norm(await efeitoVisivel(page).first().innerText())).toContain('De R$ 18.945,66 para R$ 19.102,08');
+    }
+});

@@ -2,7 +2,16 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { formatCurrency, toCurrencyCents } from '../../../utils/calculations';
 
 export type LastChangeEffect =
-    | { kind: 'increase' | 'decrease'; beforeCents: number; afterCents: number; diffCents: number }
+    | {
+        kind: 'increase' | 'decrease';
+        beforeCents: number;
+        afterCents: number;
+        diffCents: number;
+        hasDailies: boolean;
+        beforeDailiesCents: number;
+        afterDailiesCents: number;
+        diffDailiesCents: number;
+    }
     | { kind: 'unchanged'; beforeCents: number; afterCents: number; diffCents: 0 }
     | { kind: 'dailies_only'; beforeDailiesCents: number; afterDailiesCents: number; diffDailiesCents: number };
 
@@ -15,6 +24,7 @@ export interface LastChangeSnapshot {
 export interface LastChangeTexts {
     headline: string;
     detail: string | null;
+    dailiesDetail: string | null;
     announcement: string;
 }
 
@@ -35,7 +45,16 @@ const sameLastChangeEffect = (a: LastChangeEffect | null, b: LastChangeEffect | 
             && a.afterDailiesCents === b.afterDailiesCents
             && a.diffDailiesCents === b.diffDailiesCents;
     }
-    if (a.kind !== 'dailies_only' && b.kind !== 'dailies_only') {
+    if ((a.kind === 'increase' || a.kind === 'decrease') && (b.kind === 'increase' || b.kind === 'decrease')) {
+        return a.beforeCents === b.beforeCents
+            && a.afterCents === b.afterCents
+            && a.diffCents === b.diffCents
+            && a.hasDailies === b.hasDailies
+            && a.beforeDailiesCents === b.beforeDailiesCents
+            && a.afterDailiesCents === b.afterDailiesCents
+            && a.diffDailiesCents === b.diffDailiesCents;
+    }
+    if (a.kind === 'unchanged' && b.kind === 'unchanged') {
         return a.beforeCents === b.beforeCents
             && a.afterCents === b.afterCents
             && a.diffCents === b.diffCents;
@@ -54,15 +73,19 @@ export function computeLastChangeEffect(
     after: Pick<LastChangeSnapshot, 'netCents' | 'dailiesCents'>,
 ): LastChangeEffect {
     const diffCents = after.netCents - before.netCents;
+    const diffDailiesCents = after.dailiesCents - before.dailiesCents;
     if (diffCents !== 0) {
         return {
             kind: diffCents > 0 ? 'increase' : 'decrease',
             beforeCents: before.netCents,
             afterCents: after.netCents,
             diffCents,
+            hasDailies: before.dailiesCents !== 0 || after.dailiesCents !== 0,
+            beforeDailiesCents: before.dailiesCents,
+            afterDailiesCents: after.dailiesCents,
+            diffDailiesCents,
         };
     }
-    const diffDailiesCents = after.dailiesCents - before.dailiesCents;
     if (diffDailiesCents !== 0) {
         return {
             kind: 'dailies_only',
@@ -86,9 +109,32 @@ export function formatLastChangeTexts(effect: LastChangeEffect): LastChangeTexts
         const after = formatCurrency(effect.afterCents / 100);
         const sign = effect.kind === 'increase' ? '+' : '-';
         const word = effect.kind === 'increase' ? 'aumento' : 'redução';
+        if (effect.hasDailies) {
+            const detail = `Líquido do holerite: de ${before} para ${after}`;
+            if (effect.diffDailiesCents !== 0) {
+                const dAbsDiff = formatCurrency(Math.abs(effect.diffDailiesCents) / 100);
+                const dBefore = formatCurrency(effect.beforeDailiesCents / 100);
+                const dAfter = formatCurrency(effect.afterDailiesCents / 100);
+                const dSign = effect.diffDailiesCents > 0 ? '+' : '-';
+                const dWord = effect.diffDailiesCents > 0 ? 'aumento' : 'redução';
+                return {
+                    headline: `Última mudança: ${sign} ${absDiff}`,
+                    detail,
+                    dailiesDetail: `Diárias: ${dSign} ${dAbsDiff} (de ${dBefore} para ${dAfter})`,
+                    announcement: `Última mudança: ${word} de ${absDiff}. ${detail}. Diárias: ${dWord} de ${dAbsDiff} (de ${dBefore} para ${dAfter}).`,
+                };
+            }
+            return {
+                headline: `Última mudança: ${sign} ${absDiff}`,
+                detail,
+                dailiesDetail: null,
+                announcement: `Última mudança: ${word} de ${absDiff}. ${detail}.`,
+            };
+        }
         return {
             headline: `Última mudança: ${sign} ${absDiff}`,
             detail: `De ${before} para ${after}`,
+            dailiesDetail: null,
             announcement: `Última mudança: ${word} de ${absDiff}. De ${before} para ${after}.`,
         };
     }
@@ -101,12 +147,14 @@ export function formatLastChangeTexts(effect: LastChangeEffect): LastChangeTexts
         return {
             headline: `Última mudança: só nas diárias (${sign} ${absDiff})`,
             detail: `Diárias (à parte do holerite): de ${before} para ${after}`,
+            dailiesDetail: null,
             announcement: `Última mudança: só nas diárias, ${word} de ${absDiff}. De ${before} para ${after}.`,
         };
     }
     return {
         headline: 'Última mudança: sem efeito no líquido',
         detail: null,
+        dailiesDetail: null,
         announcement: 'Última mudança: sem efeito no líquido.',
     };
 }

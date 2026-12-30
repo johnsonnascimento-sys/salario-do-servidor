@@ -16,17 +16,36 @@ const norm = (text: string) => text.replace(/\u00a0/g, ' ');
         { netCents: 1773491, dailiesCents: 0 },
         { netCents: 1894566, dailiesCents: 0 },
     );
-    assert.deepEqual(inc, { kind: 'increase', beforeCents: 1773491, afterCents: 1894566, diffCents: 121075 });
+    assert.deepEqual(inc, {
+        kind: 'increase',
+        beforeCents: 1773491,
+        afterCents: 1894566,
+        diffCents: 121075,
+        hasDailies: false,
+        beforeDailiesCents: 0,
+        afterDailiesCents: 0,
+        diffDailiesCents: 0,
+    });
     const incTexts = formatLastChangeTexts(inc);
     assert.equal(norm(incTexts.headline), 'Última mudança: + R$ 1.210,75');
     assert.equal(norm(incTexts.detail ?? ''), 'De R$ 17.734,91 para R$ 18.945,66');
+    assert.equal(incTexts.dailiesDetail, null);
     assert.equal(norm(incTexts.announcement), 'Última mudança: aumento de R$ 1.210,75. De R$ 17.734,91 para R$ 18.945,66.');
 
     const dec = computeLastChangeEffect(
         { netCents: 1894566, dailiesCents: 0 },
         { netCents: 1773491, dailiesCents: 0 },
     );
-    assert.deepEqual(dec, { kind: 'decrease', beforeCents: 1894566, afterCents: 1773491, diffCents: -121075 });
+    assert.deepEqual(dec, {
+        kind: 'decrease',
+        beforeCents: 1894566,
+        afterCents: 1773491,
+        diffCents: -121075,
+        hasDailies: false,
+        beforeDailiesCents: 0,
+        afterDailiesCents: 0,
+        diffDailiesCents: 0,
+    });
     assert.equal(norm(formatLastChangeTexts(dec).headline), 'Última mudança: - R$ 1.210,75');
 
     const dep = computeLastChangeEffect(
@@ -43,6 +62,7 @@ const norm = (text: string) => text.replace(/\u00a0/g, ' ');
     assert.equal(unchanged.kind, 'unchanged');
     assert.equal(formatLastChangeTexts(unchanged).headline, 'Última mudança: sem efeito no líquido');
     assert.equal(formatLastChangeTexts(unchanged).detail, null);
+    assert.equal(formatLastChangeTexts(unchanged).dailiesDetail, null);
 
     const dailiesUp = computeLastChangeEffect(
         { netCents: 1773491, dailiesCents: 0 },
@@ -51,6 +71,55 @@ const norm = (text: string) => text.replace(/\u00a0/g, ' ');
     assert.deepEqual(dailiesUp, { kind: 'dailies_only', beforeDailiesCents: 0, afterDailiesCents: 120050, diffDailiesCents: 120050 });
     assert.equal(norm(formatLastChangeTexts(dailiesUp).headline), 'Última mudança: só nas diárias (+ R$ 1.200,50)');
     assert.equal(norm(formatLastChangeTexts(dailiesUp).detail ?? ''), 'Diárias (à parte do holerite): de R$ 0,00 para R$ 1.200,50');
+    assert.equal(formatLastChangeTexts(dailiesUp).dailiesDetail, null);
+
+    // Líquido muda com diárias inalteradas: especifica "Líquido do holerite".
+    const netWithSameDailies = computeLastChangeEffect(
+        { netCents: 1773491, dailiesCents: 170008 },
+        { netCents: 1894566, dailiesCents: 170008 },
+    );
+    assert.deepEqual(netWithSameDailies, {
+        kind: 'increase',
+        beforeCents: 1773491,
+        afterCents: 1894566,
+        diffCents: 121075,
+        hasDailies: true,
+        beforeDailiesCents: 170008,
+        afterDailiesCents: 170008,
+        diffDailiesCents: 0,
+    });
+    const sameDailiesTexts = formatLastChangeTexts(netWithSameDailies);
+    assert.equal(norm(sameDailiesTexts.headline), 'Última mudança: + R$ 1.210,75');
+    assert.equal(norm(sameDailiesTexts.detail ?? ''), 'Líquido do holerite: de R$ 17.734,91 para R$ 18.945,66');
+    assert.equal(sameDailiesTexts.dailiesDetail, null);
+    assert.equal(
+        norm(sameDailiesTexts.announcement),
+        'Última mudança: aumento de R$ 1.210,75. Líquido do holerite: de R$ 17.734,91 para R$ 18.945,66.',
+    );
+
+    // Líquido e diárias mudam na mesma ação (ex.: troca de cargo com diárias lançadas).
+    const bothChanged = computeLastChangeEffect(
+        { netCents: 1773491, dailiesCents: 170008 },
+        { netCents: 1204106, dailiesCents: 141673 },
+    );
+    assert.deepEqual(bothChanged, {
+        kind: 'decrease',
+        beforeCents: 1773491,
+        afterCents: 1204106,
+        diffCents: -569385,
+        hasDailies: true,
+        beforeDailiesCents: 170008,
+        afterDailiesCents: 141673,
+        diffDailiesCents: -28335,
+    });
+    const bothTexts = formatLastChangeTexts(bothChanged);
+    assert.equal(norm(bothTexts.headline), 'Última mudança: - R$ 5.693,85');
+    assert.equal(norm(bothTexts.detail ?? ''), 'Líquido do holerite: de R$ 17.734,91 para R$ 12.041,06');
+    assert.equal(norm(bothTexts.dailiesDetail ?? ''), 'Diárias: - R$ 283,35 (de R$ 1.700,08 para R$ 1.416,73)');
+    assert.equal(
+        norm(bothTexts.announcement),
+        'Última mudança: redução de R$ 5.693,85. Líquido do holerite: de R$ 17.734,91 para R$ 12.041,06. Diárias: redução de R$ 283,35 (de R$ 1.700,08 para R$ 1.416,73).',
+    );
 }
 
 // 2. Hook: ciclo de vida, baseline, ação discreta, pendência, resetKey e enabled=false.

@@ -242,7 +242,7 @@ Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem depend
 ## Entrega 8: Atalhos e comparador
 
 - [x] Criar links diretos para horas extras, férias, 13º, função, qualificação, substituição, diárias e Funpresp.
-- [x] Mostrar o efeito de cada mudança: líquido antes, depois e diferença.
+- [x] Mostrar o efeito de cada mudança: líquido antes, depois e diferença (inclusive explicitação de `"Líquido do holerite"` quando há diárias e linha própria para diferença das diárias quando ambas mudam na mesma ação).
 - [ ] Comparador: manter nomes visíveis, dar acesso direto ao resultado e destacar a diferença mensal.
 - [ ] Simular progressão e reajustes já cadastrados.
 

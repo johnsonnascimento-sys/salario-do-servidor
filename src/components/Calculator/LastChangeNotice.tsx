@@ -30,18 +30,23 @@ export const LastChangeNotice: React.FC<LastChangeNoticeProps> = ({
     className = '',
 }) => {
     if (!effect) return null;
-    const { headline, detail } = formatLastChangeTexts(effect);
+    const { headline, detail, dailiesDetail } = formatLastChangeTexts(effect);
     const { Icon, color } = getVisual(effect);
 
     if (variant === 'detail') {
-        if (!detail) return null;
+        if (!detail && !dailiesDetail) return null;
         return (
-            <p
+            <div
                 data-last-change-detail
-                className={`rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-body-xs text-neutral-100 ${className}`}
+                className={`space-y-1 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-body-xs text-neutral-100 ${className}`}
             >
-                {detail}
-            </p>
+                {detail && <p className="tabular-nums">{detail}</p>}
+                {dailiesDetail && (
+                    <p data-last-change-dailies className="font-semibold tabular-nums text-brand-sky">
+                        {dailiesDetail}
+                    </p>
+                )}
+            </div>
         );
     }
 
@@ -69,6 +74,11 @@ export const LastChangeNotice: React.FC<LastChangeNoticeProps> = ({
             {detail && (
                 <p className="pl-5 text-body-xs tabular-nums text-neutral-200">
                     {detail}
+                </p>
+            )}
+            {dailiesDetail && (
+                <p data-last-change-dailies className="pl-5 text-body-xs font-semibold tabular-nums text-brand-sky">
+                    {dailiesDetail}
                 </p>
             )}
         </div>
