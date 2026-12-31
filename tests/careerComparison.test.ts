@@ -259,6 +259,54 @@ const baseRefConfig = {
     embarkationLabel: 'Adicional de deslocamento',
     externalGloss: { hospedagem: 0.5, alimentacao: 0, transporte: 0 },
     ldoCap: { enabled: true, perDiemLimit: 1153.37 },
+    abroad: {
+      source: 'Teste',
+      rates: { analista: 575.64, tecnico: 431.73 },
+      externalGloss: { hospedagem: 0.5, alimentacao: 0, transporte: 0 },
+      reductionIds: [],
+      notices: [],
+    },
+    ownVehicle: { enabled: true, ratePerKm: 1.53, maxKmPerTrip: 1000 },
+  },
+  transportIndemnity: {
+    enabled: true,
+    competenceMode: 'current_month' as const,
+    divisor: 30,
+    incidences: { ir: false, pss: false, funpresp: false },
+    normativeLabel: 'Teste',
+    info: '',
+    notes: [],
+    versions: [{
+      validFrom: '2026-01-01',
+      validTo: null,
+      fullAmount: 2391.3,
+      divisor: 30,
+      incidences: { ir: false, pss: false, funpresp: false },
+      normativeLabel: 'Teste',
+      reference: 'Teste',
+    }],
+  },
+  gecc: {
+    enabled: true,
+    versions: [{
+      valid_from: '2026-01-01',
+      valid_to: null,
+      source: 'Teste',
+      hoursMode: 'certified' as const,
+      minutesPerHour: 60,
+      planningMaxPercent: 0,
+      annualHoursLimit: 120,
+      exceptionalHoursLimit: 120,
+      incidences: { ir: true, pss: false, ceiling: false, funpresp: false },
+      educationLevels: [{ id: 'graduacao', label: 'Graduação' }],
+      activities: [{
+        id: 'instrutor',
+        kind: 'course' as const,
+        label: 'Instrutoria presencial',
+        hourValues: { graduacao: 326.45 },
+        allowPlanning: false,
+      }],
+    }],
   },
   gaactaRules: {
     enabled: true,
@@ -272,7 +320,7 @@ const baseRefConfig = {
   },
   capabilities: {
     ...config.capabilities,
-    overtime: { defaultDivisor: 175, defaultWeeklyHours: 35 },
+    overtime: { defaultDivisor: 175, defaultWeeklyHours: 35, monthlyHourCap: 30, recessMonthlyHourCap: 50 },
     specialCompensation: { gaactaAvailable: true },
     healthAssistance: { hasSelfManagement: true, selfManagementName: 'Pró-Ser', hasHealthAllowance: true },
   },
@@ -280,6 +328,22 @@ const baseRefConfig = {
 const config200 = {
   ...baseRefConfig,
   payrollRules: { ...baseRefConfig.payrollRules, overtimeMonthHours: 200 },
+  gecc: {
+    enabled: true,
+    versions: [{
+      ...baseRefConfig.gecc.versions[0],
+      activities: [{
+        id: 'instrutor_pct',
+        kind: 'course' as const,
+        label: 'Instrutoria percentual',
+        rates: { graduacao: 1.5 },
+        allowPlanning: false,
+      }],
+    }],
+  },
+  federalMaxBasicSalaryReference: {
+    versions: [{ valid_from: '2026-01-01', valid_to: null, amount: 10000, source: 'Teste' }],
+  },
   capabilities: {
     ...baseRefConfig.capabilities,
     overtime: { defaultDivisor: 200, defaultWeeklyHours: 40 },
@@ -293,17 +357,31 @@ assert.equal(fig175?.bruto, fig200?.bruto);
 assert.equal(fig175?.descontos, fig200?.descontos);
 assert.equal(fig175?.liquido, fig200?.liquido);
 
-const ref175 = await calculateComparisonReference('exemplo', baseRefConfig, { ...selection, funcao: 'cj3' }, premises, { today });
+const ref175 = await calculateComparisonReference('exemplo', baseRefConfig, { ...selection, funcao: 'cj3' }, premises, { today, monthlyNet: fig175?.liquido });
 const ref200 = await calculateComparisonReference('exemplo', config200, { ...selection, funcao: 'cj3' }, premises, { today });
 assert.ok(ref175 && ref200);
 assert.ok((ref175.overtime50.amount ?? 0) > (ref200.overtime50.amount ?? 0), 'divisor 175 deve gerar HE 50% maior que 200');
 assert.ok((ref175.overtime100.amount ?? 0) > (ref200.overtime100.amount ?? 0), 'divisor 175 deve gerar HE 100% maior que 200');
 assert.equal(ref175.overtime50.note, 'Divisor 175 (35h/sem)');
 assert.equal(ref200.overtime50.note, 'Divisor 200 (40h/sem)');
+assert.equal(ref175.overtimeMonthlyCap.label, '30h/mês');
+assert.equal(ref175.overtimeMonthlyCap.note, '50h/mês no recesso');
+assert.equal(ref200.overtimeMonthlyCap.label, 'Sem limite mensal fixo');
 assert.equal(ref175.dailyRate.amount, 927.32);
 assert.match(ref175.dailyRate.note ?? '', /1\.153,37/);
+assert.equal(ref175.abroadDailyRate.amount, 575.64);
+assert.equal(ref175.abroadDailyRate.currency, 'USD');
 assert.equal(ref175.embarkationAdditional.amount, 102);
 assert.equal(ref175.embarkationAdditional.note, 'Adicional de deslocamento');
+assert.equal(ref175.ownVehiclePerKm.amount, 1.53);
+assert.equal(ref175.ownVehiclePerKm.note, 'Até 1.000 km por viagem');
+assert.equal(ref175.transportIndemnity.amount, 2391.3);
+assert.equal(ref175.transportIndemnity.note, 'Integral (divisor 30)');
+assert.equal(ref175.geccHourRate.amount, 326.45);
+assert.equal(ref200.geccHourRate.amount, 150);
+assert.ok((ref175.annualNetEstimate.amount ?? 0) > (fig175?.liquido ?? 0) * 12, 'estimativa anual deve incluir 13º e férias');
+assert.match(ref175.annualNetEstimate.note ?? '', /12 meses \+ 13º/);
+assert.equal(ref200.annualNetEstimate.amount, null);
 assert.equal(ref175.healthAssistance.label, 'Autogestão (Pró-Ser) e auxílio-saúde');
 assert.equal(ref200.healthAssistance.label, 'Autogestão (PLAS/JMU)');
 assert.equal(ref175.gaacta.label, 'Prevista para CJ (15% a 22,5%)');

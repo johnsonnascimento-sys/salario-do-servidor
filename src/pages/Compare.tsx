@@ -114,15 +114,18 @@ export default function Compare() {
       if (!config) continue;
       const { selection } = resolveComparisonSelection(config, wanted);
       const generalRule = Boolean(orgs.find((org) => org.slug === orgSlug)?.generalRule);
-      Promise.all([
-        calculateComparison(orgSlug, config, selection, premises),
-        calculateComparisonReference(orgSlug, config, selection, premises, { generalRule }).catch(() => null),
-      ])
-        .then(([figures, reference]): Computed => ({
-          figures,
-          reference,
-          message: figures ? undefined : 'Este caso exige dados adicionais: use o simulador.',
-        }))
+      calculateComparison(orgSlug, config, selection, premises)
+        .then(async (figures): Promise<Computed> => {
+          const reference = await calculateComparisonReference(orgSlug, config, selection, premises, {
+            generalRule,
+            monthlyNet: figures?.liquido ?? null,
+          }).catch(() => null);
+          return {
+            figures,
+            reference,
+            message: figures ? undefined : 'Este caso exige dados adicionais: use o simulador.',
+          };
+        })
         .catch((): Computed => ({ figures: null, reference: null, message: 'Não foi possível calcular esta opção.' }))
         .then((computed) => { if (active) setResults((prev) => ({ ...prev, [id]: computed })); });
     }
