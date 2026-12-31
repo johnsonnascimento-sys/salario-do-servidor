@@ -275,8 +275,9 @@ export function useQuickSimulationSession(loaded?: { slug: string; config?: Cour
     setConfirmation(answer === 'nao_sei' ? answer : 'confirmado');
   };
 
-  const handleOpenAdvanced = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (!isPlainClick(event) || !slug || !accountKnown) return;
+  /** Guarda a rápida antes de sair para a avançada, para o “voltar” do navegador. */
+  const keepDraft = () => {
+    if (!slug || !accountKnown) return;
     const saved = saveQuickSimulationDraft({
       account,
       slug,
@@ -288,6 +289,9 @@ export function useQuickSimulationSession(loaded?: { slug: string; config?: Cour
       linkedAdvancedSlug: linkedAdvancedSlug === slug ? linkedAdvancedSlug : slug,
     });
     setDraftBlocked(!saved);
+  };
+  const handleOpenAdvanced = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (isPlainClick(event)) keepDraft();
   };
 
   const config = loaded?.slug === slug ? loaded.config : undefined;
@@ -331,5 +335,6 @@ export function useQuickSimulationSession(loaded?: { slug: string; config?: Cour
     handleDependents,
     handleRegime,
     handleOpenAdvanced,
+    keepDraft,
   };
 }

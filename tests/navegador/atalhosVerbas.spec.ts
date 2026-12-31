@@ -189,11 +189,11 @@ test('Passo A: atalho Horas extras da rápida aplica Analista C13 em vez do rasc
     await page.getByLabel('Classe/Padrão').selectOption(tecnicoC13.padrao);
     await esperarLiquido(page, tecnicoC13.liquido.antigo);
 
-    await page.getByRole('navigation', { name: 'Modo de simulação' }).getByRole('link', { name: 'Rápido' }).click();
+    await page.getByRole('navigation', { name: 'Modo de simulação' }).getByRole('link', { name: 'Rápida' }).click();
     await expect(page.getByRole('heading', { name: 'Simulação rápida', level: 1 })).toBeVisible();
     await page.getByLabel('Cargo', { exact: true }).selectOption(analistaC13.cargo);
     await page.getByLabel('Classe e padrão').selectOption(analistaC13.padrao);
-    await expect(page.locator('[data-quick-net-value]').filter({ visible: true }).first()).toContainText('17.734,91');
+    await esperarLiquido(page, analistaC13.liquido.antigo);
 
     const atalhos = page.getByLabel('Atalhos diretos para o simulador avançado');
     await atalhos.getByRole('link', { name: 'Horas extras' }).click();
@@ -220,7 +220,7 @@ test('Passo B: abrir /simulacao-rapida pelo endereço com rascunho Técnico C13 
     await page.getByLabel('Órgão', { exact: true }).selectOption('tst');
     await page.getByLabel('Cargo', { exact: true }).selectOption(analistaC13.cargo);
     await page.getByLabel('Classe e padrão').selectOption(analistaC13.padrao);
-    await expect(page.locator('[data-quick-net-value]').filter({ visible: true }).first()).toContainText('17.734,91');
+    await esperarLiquido(page, analistaC13.liquido.antigo);
 
     const atalhos = page.getByLabel('Atalhos diretos para o simulador avançado');
     await atalhos.getByRole('link', { name: 'Férias' }).click();
@@ -253,7 +253,7 @@ test('Passo C: atalho Substituição da rápida preserva Observações/Notas e V
     await irPara(page, 'Observações/Notas');
     await page.locator('textarea').filter({ visible: true }).first().fill(observacao);
 
-    await page.getByRole('navigation', { name: 'Modo de simulação' }).getByRole('link', { name: 'Rápido' }).click();
+    await page.getByRole('navigation', { name: 'Modo de simulação' }).getByRole('link', { name: 'Rápida' }).click();
     await expect(page.getByRole('heading', { name: 'Simulação rápida', level: 1 })).toBeVisible();
     const atalhos = page.getByLabel('Atalhos diretos para o simulador avançado');
     await atalhos.getByRole('link', { name: 'Substituição' }).click();

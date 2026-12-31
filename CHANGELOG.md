@@ -1,3 +1,12 @@
+## Resultado único na Simulação Rápida — 31/12/2026
+
+- Saiu o quadro “Seu salário no mês”, que repetia o resultado do quadro lateral. Ficam os atalhos **Abrir direto na avançada**, abaixo do formulário.
+- “Ver demonstrativo completo” abre a etapa **Resultado** da Simulação Avançada, com o preenchimento.
+- Com “Não sei” na previdência, os líquidos dos dois regimes aparecem no quadro lateral ou, em telas menores, abaixo da pergunta.
+- O balão ficou branco com contorno azul, sem verde-água, e a seta aponta para o seletor em todas as larguras. A opção de previdência marcada também ficou azul.
+- O seletor do topo passa a dizer **Rápida / Avançada**, como no resto do site.
+- **Não muda:** motor de cálculo, fórmulas, alíquotas, tabelas, catálogos, banco e migrations.
+
 ## Simulação Rápida e Avançada na página inicial e na calculadora — 31/12/2026
 
 - O menu tem um só link para os simuladores; saiu o link “Simulação rápida”.

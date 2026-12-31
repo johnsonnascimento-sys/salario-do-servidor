@@ -3,6 +3,7 @@ import type { Ref } from 'react';
 import { orgStatusLabel } from '../../services/config/orgStatusLabel';
 import type { ComparisonOptions } from '../../services/compare/careerComparison';
 import type { QuickActivityGratificationOptions, QuickSelection, QuickSimulationOrg } from '../../services/compare/quickComparison';
+import type { RegimeNet } from '../../hooks/calculator/useRegimeNets';
 import type { PensionRegimeAnswer, PensionRegimeSource } from '../../utils/pensionRegimeStatus';
 import { GratificationEligibilityNotices } from '../Calculator/cards/GratificationEligibilityNotices';
 import { PensionRegimeQuestion } from '../Calculator/PensionRegimeQuestion';
@@ -15,8 +16,9 @@ const MONTHS = Array.from({ length: 12 }, (_, i) => {
 });
 
 const regimeStyles = {
-  formSection: 'mt-5 border-t border-neutral-200 pt-5 dark:border-neutral-800',
-  checkboxLabel: 'flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-neutral-200 px-3 py-2 text-body-sm has-[:checked]:border-brand-blue has-[:checked]:bg-primary-50 dark:border-neutral-700 dark:has-[:checked]:border-brand-sky dark:has-[:checked]:bg-neutral-800',
+  // A partir de 1280 px, os dois líquidos do “Não sei” já aparecem no quadro lateral.
+  formSection: 'min-w-0 xl:[&_dl]:hidden border-t border-neutral-200 pt-5 dark:border-neutral-800',
+  checkboxLabel: 'flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-neutral-200 px-3 py-2 text-body-sm has-[:checked]:border-brand-blue has-[:checked]:bg-brand-blue/5 dark:border-neutral-700 dark:has-[:checked]:border-brand-sky dark:has-[:checked]:bg-neutral-800',
 };
 
 export const quickPanel = 'min-w-0 rounded-2xl border border-neutral-200 bg-white p-4 sm:p-6 dark:border-neutral-800 dark:bg-neutral-900';
@@ -54,6 +56,8 @@ interface Props {
   selection?: QuickSelection;
   activityGratification?: QuickActivityGratificationOptions;
   regime: PensionRegimeSource;
+  /** Líquido nos dois regimes, com a resposta “Não sei”. */
+  regimeNets: RegimeNet[] | null;
   /** Gratificação do cargo buscado na página inicial, ainda não marcada. */
   suggestion?: string;
   orgRef: Ref<HTMLSelectElement>;
@@ -66,7 +70,7 @@ interface Props {
 }
 
 export function QuickSimulationFields({
-  orgs, slug, month, year, dependents, dependentsInvalid, hasCareer, options, selection, activityGratification, suggestion, regime, orgRef,
+  orgs, slug, month, year, dependents, dependentsInvalid, hasCareer, options, selection, activityGratification, suggestion, regime, regimeNets, orgRef,
   onOrg, onMonth, onYear, onDependents, onSelection, onRegime,
 }: Props) {
   const id = useId();
@@ -75,8 +79,8 @@ export function QuickSimulationFields({
   const activityOptions = activityGratification?.options ?? [];
   const functions = options ? [{ value: options.noFunctionCode, label: options.noFunctionLabel }, ...options.funcoes] : [];
   return (
-    <form className={quickPanel} onSubmit={event => event.preventDefault()} aria-label="Dados da simulação">
-      <div className="grid gap-4">
+    <form className={`${quickPanel} grid items-start gap-5 lg:grid-cols-2 lg:gap-8`} onSubmit={event => event.preventDefault()} aria-label="Dados da simulação">
+      <div className="grid min-w-0 gap-4">
         <SelectField label="Órgão" value={slug} placeholder="Escolha seu órgão" disabled={!orgs.length} selectRef={orgRef}
           options={orgs.map(org => ({ value: org.slug, label: `${org.name} · ${orgStatusLabel(org.status, org.generalRule)}` }))}
           onChange={onOrg} />
@@ -135,6 +139,9 @@ export function QuickSimulationFields({
           </div>
         )}
 
+      </div>
+
+      <div className="grid min-w-0 gap-4">
         <fieldset className="min-w-0">
           <legend className="text-body font-bold text-brand-ink dark:text-white">Adicional de qualificação</legend>
           <div className="mt-2 grid gap-3 sm:grid-cols-2">
@@ -155,10 +162,10 @@ export function QuickSimulationFields({
             value={dependents} onChange={event => onDependents(event.target.value)} />
           {dependentsInvalid && <p id={`${id}-erro`} className={HELP}>Informe um número inteiro igual ou maior que zero.</p>}
         </div>
-      </div>
 
-      <PensionRegimeQuestion state={regime} nets={null} onAnswer={onRegime} styles={regimeStyles}
-        headingAs="h2" intro="INSS significa Instituto Nacional do Seguro Social." />
+        <PensionRegimeQuestion state={regime} nets={regimeNets} onAnswer={onRegime} styles={regimeStyles}
+          headingAs="h2" intro="INSS significa Instituto Nacional do Seguro Social." />
+      </div>
     </form>
   );
 }

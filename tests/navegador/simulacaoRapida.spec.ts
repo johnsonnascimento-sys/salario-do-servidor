@@ -11,11 +11,19 @@ const regimes = {
   nao_sei: 'Não sei',
 } as const;
 const reais = (value: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
-const net = (page: Page) => page.locator('[data-quick-net]').filter({ visible: true });
-const netValue = (page: Page) => net(page).locator('[data-quick-net-value]');
+// O resultado aparece uma vez só: no quadro lateral (1280 px ou mais) ou na barra de baixo.
+const net = (page: Page) => (page.viewportSize()?.width ?? 0) >= 1280
+  ? page.getByRole('complementary', { name: 'Resumo em tempo real do holerite' })
+  : page.locator('[data-calculator-results-bar]').filter({ visible: true });
+const netValue = (page: Page) => net(page).getByText('Líquido do holerite', { exact: true })
+  .locator('xpath=following-sibling::p').filter({ hasText: /R\$/ });
+const regimeNets = (page: Page) => page.getByRole('form', { name: 'Dados da simulação' })
+  .getByLabel('Líquido do holerite nos dois regimes');
+const barTotal = (page: Page, label: 'Bruto' | 'Descontos') => page.locator('.calculator-mobile-only[data-calculator-results-bar]')
+  .getByText(label, { exact: true }).locator('xpath=following-sibling::p');
 const orgField = (page: Page) => page.getByRole('combobox', { name: 'Órgão', exact: true });
 const answerField = (page: Page, regime: keyof typeof regimes) => page.getByRole('radio', { name: regimes[regime], exact: true });
-const addItems = (page: Page) => page.getByRole('link', { name: 'Abrir simulação avançada' });
+const addItems = (page: Page) => modeMenu(page).getByRole('link', { name: 'Avançada' });
 
 async function openQuick(page: Page, slug: string) {
   if (useFixture) await mockDatabase(page, slug);
@@ -44,11 +52,9 @@ function fullTotal(page: Page, label: typeof fullTotals[number]) {
 }
 
 async function quickTotals(page: Page) {
-  const fields = [
-    page.locator('[data-quick-bruto]'), page.locator('[data-quick-descontos]'), netValue(page),
-  ];
-  await expect(addItems(page)).toBeVisible();
-  return await Promise.all(fields.map(field => field.innerText()));
+  await expect(netValue(page)).toBeVisible();
+  const fields = [barTotal(page, 'Bruto'), barTotal(page, 'Descontos'), netValue(page)];
+  return await Promise.all(fields.map(async field => (await field.textContent() ?? '').trim()));
 }
 
 for (const org of orgaos) {
@@ -112,16 +118,16 @@ for (const baseline of NET_BASELINE) {
     await expect(netValue(page)).toHaveText(reais(baseline.liquido.antigo));
     await expect(net(page)).toContainText('não confirmado');
     await answerField(page, 'nao_sei').check();
-    await expect(net(page)).toContainText(reais(baseline.liquido.antigo));
-    await expect(net(page)).toContainText(reais(baseline.liquido.rpc));
+    await expect(regimeNets(page)).toContainText(reais(baseline.liquido.antigo));
+    await expect(regimeNets(page)).toContainText(reais(baseline.liquido.rpc));
     await answerField(page, 'rpc').check();
     await expect(netValue(page)).toHaveText(reais(baseline.liquido.rpc));
-    await expect(net(page)).toContainText('Com teto do INSS (confirmado)');
+    await expect(net(page)).toContainText(/teto do INSS \(confirmado\)/i);
   });
 }
 
 for (const answer of [undefined, 'antigo', 'rpc', 'nao_sei'] as const) {
-  test(`Abrir simulação avançada mantém a simulação e a resposta ${answer ?? 'em branco'}`, async ({ page }) => {
+  test(`passar para a avançada mantém a simulação e a resposta ${answer ?? 'em branco'}`, async ({ page }) => {
     await openQuick(page, 'tst');
     await page.getByLabel('Mês da folha').selectOption('02');
     await chooseQuickCareer(page, 'analista', 'C13');
@@ -158,8 +164,6 @@ for (const answer of [undefined, 'antigo', 'rpc', 'nao_sei'] as const) {
 
 const activityField = (page: Page) => page.getByLabel('Gratificação de atividade', { exact: true });
 const activityPss = (page: Page) => page.getByRole('checkbox', { name: 'Incluir a gratificação no cálculo da previdência (PSS)' });
-const activityLine = (page: Page, name: string) => page.getByRole('complementary', { name: 'Seu salário no mês' })
-  .getByText(name, { exact: true });
 
 test('a GAE é opcional e dá os mesmos totais da calculadora completa', async ({ page }) => {
   await openQuick(page, 'tst');
@@ -170,7 +174,7 @@ test('a GAE é opcional e dá os mesmos totais da calculadora completa', async (
   await page.getByLabel('Função ou cargo em comissão').selectOption('fc1');
   await expect(page.getByRole('alert')).toContainText('vedada a percepção da GAE');
   await page.getByLabel('Função ou cargo em comissão').selectOption('0');
-  await expect(activityLine(page, 'Gratificação de Atividade Externa (GAE)')).toBeVisible();
+  await expect(netValue(page)).not.toHaveText(reais(NET_BASELINE[3].liquido.antigo));
   await expect(activityPss(page)).toBeChecked();
   const totals = await quickTotals(page);
 
@@ -189,7 +193,7 @@ test('a GAS segue o padrão de previdência do TST e preserva a escolha ao abrir
   await openQuick(page, 'tst');
   await chooseQuickCareer(page, 'tecnico', 'A1');
   await activityField(page).selectOption('gas');
-  await expect(activityLine(page, 'Gratificação de Atividade de Segurança (GAS)')).toBeVisible();
+  await expect(netValue(page)).not.toHaveText(reais(NET_BASELINE[0].liquido.antigo));
   await expect(activityPss(page)).toBeChecked();
   const withPss = await quickTotals(page);
 
@@ -215,7 +219,7 @@ test('o MPU oferece GAS e aplica seu padrão de previdência na transferência',
   await expect(activityField(page).locator('option[value="projeto"], option[value="pericia"]')).toHaveCount(0);
   await activityField(page).selectOption('gas');
   await expect(activityPss(page)).not.toBeChecked();
-  await expect(activityLine(page, 'Gratificação de Atividade de Segurança (GAS)')).toBeVisible();
+  await expect(netValue(page)).not.toHaveText(reais(NET_BASELINE[0].liquido.antigo));
   const totals = await quickTotals(page);
   await addItems(page).click();
   await expect(page).toHaveURL(/\/simulador\/mpu$/);
@@ -231,8 +235,7 @@ test('uma competência sem tabela retira os valores e a transferência', async (
   await page.getByLabel('Ano da folha').fill('2024');
   await expect(net(page)).toContainText('Não há tabela disponível para este mês');
   await expect(netValue(page)).toHaveCount(0);
-  await expect(page.locator('[data-quick-bruto], [data-quick-descontos]')).toHaveCount(0);
-  await expect(addItems(page)).toHaveCount(0);
+  await expect(barTotal(page, 'Bruto')).toHaveCount(0);
   await page.getByLabel('Ano da folha').fill('2027');
   await expect(net(page)).toContainText('previdência');
   await expect(netValue(page)).toHaveCount(0);
@@ -249,8 +252,7 @@ test('se o motor ficar pendente, nenhum total aparece', async ({ page }) => {
   await chooseQuickCareer(page, 'tecnico', 'A1');
   await expect(net(page)).toContainText('a tabela escolhida não tem faixas cadastradas');
   await expect(netValue(page)).toHaveCount(0);
-  await expect(page.locator('[data-quick-bruto], [data-quick-descontos]')).toHaveCount(0);
-  await expect(addItems(page)).toHaveCount(0);
+  await expect(barTotal(page, 'Bruto')).toHaveCount(0);
 });
 
 test('a Home abre a simulação rápida no órgão escolhido e o menu tem um só link para os simuladores', async ({ page }) => {
@@ -267,6 +269,15 @@ test('a Home abre a simulação rápida no órgão escolhido e o menu tem um só
 
   const balao = page.getByRole('note', { name: 'Duas formas de abrir a calculadora' });
   await expect(balao).toContainText('Simulação Avançada');
+  // A seta acompanha o seletor mesmo depois que o nome do órgão entra no cabeçalho.
+  // Quando o centro do seletor passa da borda do balão, ela para a 24 px da borda.
+  await expect.poll(async () => {
+    const [seta, seletor, caixa] = await Promise.all([
+      balao.locator(':scope > span').boundingBox(), modeMenu(page).boundingBox(), balao.boundingBox(),
+    ]);
+    const alvo = Math.min(seletor!.x + seletor!.width / 2, caixa!.x + caixa!.width - 24);
+    return Math.abs(seta!.x + seta!.width / 2 - alvo);
+  }).toBeLessThan(4);
   await balao.getByRole('button', { name: 'Entendi' }).click();
   await expect(balao).toHaveCount(0);
   await page.getByRole('button', { name: /Qual a diferença/ }).click();
@@ -280,6 +291,22 @@ test('a Home abre a simulação rápida no órgão escolhido e o menu tem um só
     for (const slug of orgaos) await expect(orgField(page).locator(`option[value="${slug}"]`)).toHaveCount(1);
     for (const slug of ['pju', 'cnj', 'pmesp', 'tjsp']) await expect(orgField(page).locator(`option[value="${slug}"]`)).toHaveCount(0);
   }
+});
+
+test('o resultado aparece uma vez só e o demonstrativo abre a etapa Resultado da avançada', async ({ page }, info) => {
+  await openQuick(page, 'tst');
+  await chooseQuickCareer(page, 'analista', 'C13');
+  const valor = reais(NET_BASELINE[3].liquido.antigo);
+  await expect(netValue(page)).toHaveText(valor);
+  await expect(page.getByText('Seu salário no mês')).toHaveCount(0);
+  await expect(page.getByText(valor, { exact: true }).filter({ visible: true })).toHaveCount(1);
+  if (info.project.name !== 'computador') return;
+  await net(page).getByRole('button', { name: 'Ver demonstrativo completo' }).click();
+  await expect(page).toHaveURL(/\/simulador\/tst#resultado$/);
+  await expect(fullTotal(page, 'Total Líquido (Holerite)')).toHaveText(valor);
+  await page.goBack();
+  await expect(page.getByLabel('Cargo', { exact: true })).toHaveValue('analista');
+  await expect(netValue(page)).toHaveText(valor);
 });
 
 test('o quadro lateral e o rodapé da rápida são os da avançada', async ({ page }, info) => {
@@ -326,11 +353,11 @@ test('o seletor alterna entre as telas no mesmo órgão com os mesmos campos e t
     await page.screenshot({ path: `${captures}/simulacao-rapida-${width}px.png` });
   }
 
-  await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Avançada' }).click();
   await expect(page).toHaveURL(/\/simulador\/tst$/);
   await expect(page.getByLabel('Mês da folha')).toHaveValue('FEVEREIRO');
   await expect(page.locator('[data-calculator-header]')).toHaveCSS('position', 'static');
-  await expect(page.locator('[data-calculator-header]')).toContainText('Avançado');
+  await expect(page.locator('[data-calculator-header]')).toContainText('Avançada');
   await expect(page.getByRole('combobox', { name: 'Buscar na calculadora' })).toBeVisible();
   if (captures) {
     await expect(page.getByText(totals[2], { exact: true }).filter({ visible: true }).first()).toBeVisible();
@@ -339,7 +366,7 @@ test('o seletor alterna entre as telas no mesmo órgão com os mesmos campos e t
   await irPara(page, 'Resultado');
   for (const [index, label] of fullTotals.entries()) await expect(fullTotal(page, label)).toHaveText(totals[index]);
 
-  await modeMenu(page).getByRole('link', { name: 'Rápido' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Rápida' }).click();
   await expect(page).toHaveURL(/\/simulacao-rapida$/);
   await expect(orgField(page)).toHaveValue('tst');
   await expect(page.getByLabel('Mês da folha')).toHaveValue('02');
@@ -352,7 +379,7 @@ test('o seletor alterna entre as telas no mesmo órgão com os mesmos campos e t
 test('voltar ao avançado retoma a etapa e os lançamentos e aplica mudanças da rápida', async ({ page }) => {
   await openQuick(page, 'tst');
   await chooseQuickCareer(page, 'tecnico', 'A1');
-  await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Avançada' }).click();
   await expect(page.getByLabel('Mês da folha')).toHaveValue('DEZEMBRO');
   await irPara(page, 'Vantagens pessoais');
   const vpni = page.getByRole('group', { name: 'Lançamento de VPNI 1' }).getByRole('textbox', { name: 'Valor (R$)' });
@@ -362,12 +389,12 @@ test('voltar ao avançado retoma a etapa e os lançamentos e aplica mudanças da
   const notes = page.locator('#observacoes textarea');
   await notes.fill('Anotação particular de teste');
 
-  await modeMenu(page).getByRole('link', { name: 'Rápido' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Rápida' }).click();
   await expect(page).toHaveURL(/\/simulacao-rapida$/);
-  await expect(page.getByText('As parcelas extras ficam guardadas no avançado', { exact: false })).toBeVisible();
+  await expect(page.getByText('As parcelas extras ficam guardadas na avançada', { exact: false })).toBeVisible();
   await page.getByLabel('Dependentes para o Imposto de Renda').fill('2');
   await expect(addItems(page)).toBeVisible();
-  await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Avançada' }).click();
   await expect(page).toHaveURL(/\/simulador\/tst$/);
   await expect(notes).toBeVisible();
   await expect(notes).toHaveValue('Anotação particular de teste');
@@ -390,7 +417,7 @@ for (const viewport of widths) {
     await openQuick(page, 'tst');
     await chooseQuickCareer(page, 'analista', 'C13');
     await answerField(page, 'nao_sei').check();
-    await expect(net(page)).toContainText(reais(NET_BASELINE[3].liquido.rpc));
+    await expect(regimeNets(page)).toContainText(reais(NET_BASELINE[3].liquido.rpc));
     const resumo = viewport.width < 1280
       ? page.locator('[data-calculator-results-bar]').filter({ visible: true })
       : page.getByRole('complementary', { name: 'Resumo em tempo real do holerite' });
@@ -448,7 +475,7 @@ for (const viewport of widths) {
     await expect(answerField(page, 'rpc')).toBeChecked();
     await expect(netValue(page)).toHaveText(reais(NET_BASELINE[3].liquido.rpc));
     await page.keyboard.press('Tab');
-    await expect(addItems(page)).toBeFocused();
+    await expect(page.getByLabel('Atalhos diretos para o simulador avançado').getByRole('link').first()).toBeFocused();
     if (viewport.width < 1024) {
       await expect(resumo).toBeInViewport();
     }
@@ -464,8 +491,8 @@ for (const viewport of widths) {
       });
       await page.screenshot({ path: `${process.env.QUICK_SCREENSHOTS}/simulacao-rapida-${viewport.width}px.png` });
       if (viewport.width === 390) {
-        await page.getByRole('heading', { name: 'Seu salário no mês' }).evaluate(element => element.scrollIntoView());
-        await page.screenshot({ path: `${process.env.QUICK_SCREENSHOTS}/simulacao-rapida-390px-resultado.png` });
+        await page.getByLabel('Atalhos diretos para o simulador avançado').evaluate(element => element.scrollIntoView());
+        await page.screenshot({ path: `${process.env.QUICK_SCREENSHOTS}/simulacao-rapida-390px-atalhos.png` });
       }
     }
   });
@@ -505,14 +532,14 @@ test('falha 1: vindo de cargo em comissão sem vínculo no TST, escolher Analist
   await advancedFunctionField(page).selectOption('cj1');
   await esperarLiquidoAvancado(page, 8798.11);
 
-  await modeMenu(page).getByRole('link', { name: 'Rápido' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Rápida' }).click();
   await expect(page).toHaveURL(/\/simulacao-rapida$/);
   await expect(page.getByText('A simulação rápida calcula apenas como servidor efetivo.', { exact: false })).toBeVisible();
   await chooseQuickCareer(page, 'analista', 'C13');
   await page.getByLabel('Função ou cargo em comissão').selectOption('0');
   await expect(netValue(page)).toHaveText(reais(17734.91));
 
-  await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Avançada' }).click();
   await expect(page).toHaveURL(/\/simulador\/tst$/);
   await expect(bondField(page)).toHaveValue('career');
   await expect(page.getByLabel('Cargo', { exact: true })).toHaveValue('analista');
@@ -531,14 +558,14 @@ test('falha 1: vindo de cargo em comissão sem vínculo no TST, verba exclusiva 
   await advancedFunctionField(page).selectOption('cj1');
   await esperarLiquidoAvancado(page, 8798.11);
 
-  await modeMenu(page).getByRole('link', { name: 'Rápido' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Rápida' }).click();
   await expect(page).toHaveURL(/\/simulacao-rapida$/);
   await expect(page.getByText('A simulação rápida calcula apenas como servidor efetivo.', { exact: false })).toBeVisible();
   await chooseQuickCareer(page, 'analista', 'C13');
   await page.getByLabel('Função ou cargo em comissão').selectOption('0');
   await expect(netValue(page)).toHaveText(reais(17734.91));
 
-  await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Avançada' }).click();
   await expect(page).toHaveURL(/\/simulador\/tst$/);
   await expect(bondField(page)).toHaveValue('career');
   await expect(page.getByLabel('Cargo', { exact: true })).toHaveValue('analista');
@@ -556,9 +583,9 @@ test('falha 1: sem escolher cargo na rápida após vínculo não efetivo mantém
   await advancedFunctionField(page).selectOption('cj1');
   await esperarLiquidoAvancado(page, 8798.11);
 
-  await modeMenu(page).getByRole('link', { name: 'Rápido' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Rápida' }).click();
   await expect(page.getByText('muda para servidor efetivo', { exact: false })).toBeVisible();
-  await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Avançada' }).click();
   await expect(bondField(page)).toHaveValue('exclusive_cj');
   await expect(advancedFunctionField(page)).toHaveValue('cj1');
   await esperarLiquidoAvancado(page, 8798.11);
@@ -573,18 +600,18 @@ test('falha 1: sem escolher cargo na rápida após vínculo não efetivo mantém
   await pssMensal.fill('0');
   await pssMensal.blur();
 
-  await modeMenu(page).getByRole('link', { name: 'Rápido' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Rápida' }).click();
   await expect(page.getByText('muda para servidor efetivo', { exact: false })).toBeVisible();
-  await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Avançada' }).click();
   await expect(page).toHaveURL(/\/simulador\/tst$/);
   await irPara(page, 'Dados básicos');
   await expect(bondField(page)).toHaveValue('external');
   await expect(advancedFunctionField(page)).toHaveValue('cj1');
 
-  await modeMenu(page).getByRole('link', { name: 'Rápido' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Rápida' }).click();
   await chooseQuickCareer(page, 'analista', 'C13');
   await expect(netValue(page)).toHaveText(reais(17734.91));
-  await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Avançada' }).click();
   await expect(bondField(page)).toHaveValue('career');
   await expect(page.getByLabel('Cargo', { exact: true })).toHaveValue('analista');
   await expect(page.getByLabel('Classe/Padrão')).toHaveValue('C13');
@@ -604,17 +631,17 @@ test('falha 1: externo no MPU mantém o vínculo sem cargo e muda para efetivo a
   await pssMensal.fill('0');
   await pssMensal.blur();
 
-  await modeMenu(page).getByRole('link', { name: 'Rápido' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Rápida' }).click();
   await expect(page.getByText('muda para servidor efetivo', { exact: false })).toBeVisible();
-  await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Avançada' }).click();
   await irPara(page, 'Dados básicos');
   await expect(bondField(page)).toHaveValue('external');
   await expect(advancedFunctionField(page)).toHaveValue('cc1');
 
-  await modeMenu(page).getByRole('link', { name: 'Rápido' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Rápida' }).click();
   await chooseQuickCareer(page, 'analista', 'C13');
   const esperado = (await netValue(page).innerText()).replace(/\u00a0/g, ' ');
-  await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Avançada' }).click();
   await expect(bondField(page)).toHaveValue('career');
   await expect(page.getByLabel('Cargo', { exact: true })).toHaveValue('analista');
   await expect(page.getByLabel('Classe/Padrão')).toHaveValue('C13');
@@ -636,9 +663,9 @@ test('falha 2: voltar da rápida para o avançado grava o rascunho e mantém a V
   await vpniField(page).blur();
   await esperarLiquidoAvancado(page, 18481.95);
 
-  await modeMenu(page).getByRole('link', { name: 'Rápido' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Rápida' }).click();
   await expect(netValue(page)).toHaveText(reais(17734.91));
-  await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Avançada' }).click();
   await expect(page).toHaveURL(/\/simulador\/tst$/);
   await expect(page.getByRole('heading', { name: 'Vantagens pessoais', level: 2, exact: true })).toBeVisible();
   await esperarLiquidoAvancado(page, 18481.95);
@@ -724,7 +751,7 @@ test('falha 3b: voltar do avançado mantém a rápida, preserva VPNI e aplica ca
   await expect(page.getByLabel('Classe e padrão')).toHaveValue('C13');
   await expect(netValue(page)).toHaveText(reais(17734.91));
 
-  await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Avançada' }).click();
   await expect(page).toHaveURL(/\/simulador\/tst$/);
   await expect(page.getByRole('heading', { name: 'Vantagens pessoais', level: 2, exact: true })).toBeVisible();
   await expect(vpniField(page)).toHaveValue('1.234,00');
@@ -753,7 +780,7 @@ test('falha 3c: avançado com VPNI, ir para Rápido, recarregar e voltar mantém
   await vpniField(page).blur();
   await esperarLiquidoAvancado(page, 18481.95);
 
-  await modeMenu(page).getByRole('link', { name: 'Rápido' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Rápida' }).click();
   await expect(netValue(page)).toHaveText(reais(17734.91));
   await page.reload();
   await expect(orgField(page)).toHaveValue('tst');
@@ -761,7 +788,7 @@ test('falha 3c: avançado com VPNI, ir para Rápido, recarregar e voltar mantém
   await expect(page.getByLabel('Classe e padrão')).toHaveValue('C13');
   await expect(netValue(page)).toHaveText(reais(17734.91));
 
-  await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Avançada' }).click();
   await expect(page).toHaveURL(/\/simulador\/tst$/);
   await expect(page.getByRole('heading', { name: 'Vantagens pessoais', level: 2, exact: true })).toBeVisible();
   await expect(vpniField(page)).toHaveValue('1.234,00');
@@ -779,11 +806,11 @@ test('trocar de órgão na rápida não leva lançamentos exclusivos de outro ó
   await vpniField(page).blur();
   await esperarLiquidoAvancado(page, 18481.95);
 
-  await modeMenu(page).getByRole('link', { name: 'Rápido' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Rápida' }).click();
   await orgField(page).selectOption('jmu');
   await chooseQuickCareer(page, 'analista', 'C13');
   const esperado = (await netValue(page).innerText()).replace(/\u00a0/g, ' ');
-  await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Avançada' }).click();
   await expect(page).toHaveURL(/\/simulador\/jmu$/);
   await expect(async () => {
     const visivel = await page.getByText('Líquido do holerite', { exact: true }).filter({ visible: true }).first()
@@ -803,7 +830,7 @@ test('saída, broadcast de outra aba e troca de conta apagam o rascunho da rápi
   await page.getByLabel('Senha', { exact: false }).first().fill('senha-ficticia');
   await page.locator('form').getByRole('button', { name: /Entrar/ }).click();
   await expect(page).toHaveURL(/\/simulador\/tst$/);
-  await modeMenu(page).getByRole('link', { name: 'Rápido' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Rápida' }).click();
   await expect(page).toHaveURL(/\/simulacao-rapida$/);
 
   await orgField(page).selectOption('tst');
@@ -828,7 +855,7 @@ test('saída, broadcast de outra aba e troca de conta apagam o rascunho da rápi
   await orgField(page).selectOption('tst');
   await chooseQuickCareer(page, 'analista', 'C13');
   await expect(netValue(page)).toHaveText(reais(17734.91));
-  await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Avançada' }).click();
   await expect(page).toHaveURL(/\/simulador\/tst$/);
   await page.goto('/minha-area');
   await page.getByRole('button', { name: 'Sair' }).click();
@@ -875,9 +902,9 @@ test('com sessionStorage bloqueado, rápida e avançada seguem funcionando e man
   await vpniField(page).fill('1.234,00');
   await vpniField(page).blur();
   await esperarLiquidoAvancado(page, 18481.95);
-  await modeMenu(page).getByRole('link', { name: 'Rápido' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Rápida' }).click();
   await expect(netValue(page)).toHaveText(reais(17734.91));
-  await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Avançada' }).click();
   await expect(page.getByRole('heading', { name: 'Vantagens pessoais', level: 2, exact: true })).toBeVisible();
   await esperarLiquidoAvancado(page, 18481.95);
 });
@@ -892,11 +919,11 @@ test('ajuste 1a: voltar após duas trocas mantém o preenchimento mais recente d
   await vpniField(page).blur();
   await esperarLiquidoAvancado(page, 18481.95);
 
-  await modeMenu(page).getByRole('link', { name: 'Rápido' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Rápida' }).click();
   await expect(page).toHaveURL(/\/simulacao-rapida$/);
   await expect(netValue(page)).toHaveText(reais(17734.91));
 
-  await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Avançada' }).click();
   await expect(page).toHaveURL(/\/simulador\/tst$/);
   await irPara(page, 'Dados básicos');
   await page.getByLabel('Cargo', { exact: true }).selectOption('tecnico');
@@ -911,7 +938,7 @@ test('ajuste 1a: voltar após duas trocas mantém o preenchimento mais recente d
   await expect(page.getByLabel('Cargo', { exact: true })).toHaveValue('tecnico');
   await expect(page.getByLabel('Classe e padrão')).toHaveValue('C13');
 
-  await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Avançada' }).click();
   await expect(page).toHaveURL(/\/simulador\/tst$/);
   await irPara(page, 'Vantagens pessoais');
   await expect(vpniField(page)).toHaveValue('2.000,00');
@@ -925,13 +952,13 @@ test('ajuste 1b: voltar após editar dependentes na rápida mantém os 3 depende
   await page.getByLabel('Classe/Padrão').selectOption('C13');
   await esperarLiquidoAvancado(page, 17734.91);
 
-  await modeMenu(page).getByRole('link', { name: 'Rápido' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Rápida' }).click();
   await expect(page).toHaveURL(/\/simulacao-rapida$/);
   await expect(netValue(page)).toHaveText(reais(17734.91));
   await page.getByLabel('Dependentes para o Imposto de Renda').fill('3');
   await expect(netValue(page)).toHaveText(reais(17891.33));
 
-  await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Avançada' }).click();
   await expect(page).toHaveURL(/\/simulador\/tst$/);
   await esperarLiquidoAvancado(page, 17891.33);
 
@@ -952,23 +979,23 @@ test('ajuste 2: trocar de órgão na rápida e voltar ao original retoma verbas 
   await vpniField(page).blur();
   await esperarLiquidoAvancado(page, 18481.95);
 
-  await modeMenu(page).getByRole('link', { name: 'Rápido' }).click();
-  await expect(page.getByText('As parcelas extras ficam guardadas no avançado', { exact: false })).toBeVisible();
+  await modeMenu(page).getByRole('link', { name: 'Rápida' }).click();
+  await expect(page.getByText('As parcelas extras ficam guardadas na avançada', { exact: false })).toBeVisible();
   await orgField(page).selectOption('jmu');
-  await expect(page.getByText('As parcelas extras ficam guardadas no avançado', { exact: false })).toHaveCount(0);
+  await expect(page.getByText('As parcelas extras ficam guardadas na avançada', { exact: false })).toHaveCount(0);
 
   await orgField(page).selectOption('tst');
-  await expect(page.getByText('As parcelas extras ficam guardadas no avançado', { exact: false })).toBeVisible();
+  await expect(page.getByText('As parcelas extras ficam guardadas na avançada', { exact: false })).toBeVisible();
   await chooseQuickCareer(page, 'analista', 'C13');
   await expect(netValue(page)).toHaveText(reais(17734.91));
 
   // Também depois de recarregar a rápida.
   await page.reload();
   await expect(orgField(page)).toHaveValue('tst');
-  await expect(page.getByText('As parcelas extras ficam guardadas no avançado', { exact: false })).toBeVisible();
+  await expect(page.getByText('As parcelas extras ficam guardadas na avançada', { exact: false })).toBeVisible();
   await expect(netValue(page)).toHaveText(reais(17734.91));
 
-  await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Avançada' }).click();
   await expect(page).toHaveURL(/\/simulador\/tst$/);
   await esperarLiquidoAvancado(page, 18481.95);
   await irPara(page, 'Vantagens pessoais');
@@ -1025,12 +1052,12 @@ test('ponto 2: Limpar e Apagar rascunho descartam a visita em memória ao voltar
   await vpniField(page).blur();
   await esperarLiquidoAvancado(page, 18481.95);
 
-  await modeMenu(page).getByRole('link', { name: 'Rápido' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Rápida' }).click();
   await expect(page).toHaveURL(/\/simulacao-rapida$/);
   await expect(netValue(page)).toHaveText(reais(17734.91));
-  await expect(page.getByText('As parcelas extras ficam guardadas no avançado', { exact: false })).toBeVisible();
+  await expect(page.getByText('As parcelas extras ficam guardadas na avançada', { exact: false })).toBeVisible();
 
-  await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Avançada' }).click();
   await expect(page).toHaveURL(/\/simulador\/tst$/);
   await esperarLiquidoAvancado(page, 18481.95);
 
@@ -1039,14 +1066,14 @@ test('ponto 2: Limpar e Apagar rascunho descartam a visita em memória ao voltar
   await page.goBack();
   await expect(page).toHaveURL(/\/simulacao-rapida$/);
   await expect(orgField(page)).toHaveValue('');
-  await expect(page.getByText('As parcelas extras ficam guardadas no avançado', { exact: false })).toHaveCount(0);
+  await expect(page.getByText('As parcelas extras ficam guardadas na avançada', { exact: false })).toHaveCount(0);
   await expect(netValue(page)).toHaveCount(0);
 
   // Também com "Apagar rascunho" após recarregar o avançado.
   await orgField(page).selectOption('tst');
   await chooseQuickCareer(page, 'analista', 'C13');
   await expect(netValue(page)).toHaveText(reais(17734.91));
-  await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Avançada' }).click();
   await expect(page).toHaveURL(/\/simulador\/tst$/);
   await esperarLiquidoAvancado(page, 17734.91);
   await page.reload();
@@ -1056,7 +1083,7 @@ test('ponto 2: Limpar e Apagar rascunho descartam a visita em memória ao voltar
   await page.goBack();
   await expect(page).toHaveURL(/\/simulacao-rapida$/);
   await expect(orgField(page)).toHaveValue('');
-  await expect(page.getByText('As parcelas extras ficam guardadas no avançado', { exact: false })).toHaveCount(0);
+  await expect(page.getByText('As parcelas extras ficam guardadas na avançada', { exact: false })).toHaveCount(0);
   await expect(netValue(page)).toHaveCount(0);
 });
 
@@ -1079,12 +1106,12 @@ test('ponto 2b: com sessionStorage bloqueado, Limpar também descarta a visita e
   await vpniField(page).blur();
   await esperarLiquidoAvancado(page, 18481.95);
 
-  await modeMenu(page).getByRole('link', { name: 'Rápido' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Rápida' }).click();
   await expect(page).toHaveURL(/\/simulacao-rapida$/);
   await expect(netValue(page)).toHaveText(reais(17734.91));
-  await expect(page.getByText('As parcelas extras ficam guardadas no avançado', { exact: false })).toBeVisible();
+  await expect(page.getByText('As parcelas extras ficam guardadas na avançada', { exact: false })).toBeVisible();
 
-  await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Avançada' }).click();
   await expect(page).toHaveURL(/\/simulador\/tst$/);
   await esperarLiquidoAvancado(page, 18481.95);
 
@@ -1093,7 +1120,7 @@ test('ponto 2b: com sessionStorage bloqueado, Limpar também descarta a visita e
   await page.goBack();
   await expect(page).toHaveURL(/\/simulacao-rapida$/);
   await expect(orgField(page)).toHaveValue('');
-  await expect(page.getByText('As parcelas extras ficam guardadas no avançado', { exact: false })).toHaveCount(0);
+  await expect(page.getByText('As parcelas extras ficam guardadas na avançada', { exact: false })).toHaveCount(0);
   await expect(netValue(page)).toHaveCount(0);
 });
 
@@ -1107,11 +1134,11 @@ test('ponto 3: observações mais recentes são mantidas após voltar sem recarr
   const notes = page.locator('#observacoes textarea');
   await notes.fill('Anotação particular preservada');
 
-  await modeMenu(page).getByRole('link', { name: 'Rápido' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Rápida' }).click();
   await expect(page).toHaveURL(/\/simulacao-rapida$/);
   await expect(netValue(page)).toHaveText(reais(17734.91));
 
-  await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Avançada' }).click();
   await expect(page).toHaveURL(/\/simulador\/tst$/);
   await expect(notes).toHaveValue('Anotação particular preservada');
   await irPara(page, 'Dados básicos');
@@ -1129,7 +1156,7 @@ test('ponto 3: observações mais recentes são mantidas após voltar sem recarr
   await expect(page.getByLabel('Cargo', { exact: true })).toHaveValue('tecnico');
   await expect(page.getByLabel('Classe e padrão')).toHaveValue('C13');
 
-  await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+  await modeMenu(page).getByRole('link', { name: 'Avançada' }).click();
   await expect(page).toHaveURL(/\/simulador\/tst$/);
   await esperarLiquidoAvancado(page, 13251.81);
   await expect(notes).toHaveValue('Anotação atualizada após troca');
