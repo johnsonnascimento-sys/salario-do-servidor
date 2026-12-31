@@ -161,7 +161,7 @@ test('abrir o simulador por um link começa uma simulação nova; voltar no nave
     await page.getByRole('combobox', { name: 'Onde você trabalha?' }).fill('TST');
     await page.getByRole('option').first().click();
     await expect(page).toHaveURL(/\/simulacao-rapida\?orgao=tst$/);
-    await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+    await modeMenu(page).getByRole('link', { name: 'Avançada' }).click();
     await expect(page).toHaveURL(/\/simulador\/tst$/);
     await etapaAberta(page, 'Competência');
     await expect(avisoDoRascunho(page)).toHaveCount(0);
@@ -210,9 +210,9 @@ async function conferirSimulacaoNovaDez2026(page: Page) {
 
 test('Limpar após troca de modo restaura competência, vencimento e líquido de dezembro de 2026', async ({ page }) => {
     await abrirCalculadora(page);
-    await modeMenu(page).getByRole('link', { name: 'Rápido' }).click();
+    await modeMenu(page).getByRole('link', { name: 'Rápida' }).click();
     await expect(page).toHaveURL(/\/simulacao-rapida$/);
-    await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+    await modeMenu(page).getByRole('link', { name: 'Avançada' }).click();
     await expect(page).toHaveURL(/\/simulador\/tst$/);
     await expect(page.locator('[data-quick-scroll]')).toHaveCount(0);
     await esperarLiquido(page, 9004.21);
@@ -224,9 +224,9 @@ test('Limpar após troca de modo restaura competência, vencimento e líquido de
 
 test('Apagar rascunho após troca de modo e recarregar restaura vencimento e líquido de dezembro de 2026', async ({ page }) => {
     await abrirCalculadora(page);
-    await modeMenu(page).getByRole('link', { name: 'Rápido' }).click();
+    await modeMenu(page).getByRole('link', { name: 'Rápida' }).click();
     await expect(page).toHaveURL(/\/simulacao-rapida$/);
-    await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+    await modeMenu(page).getByRole('link', { name: 'Avançada' }).click();
     await expect(page).toHaveURL(/\/simulador\/tst$/);
     await expect(page.locator('[data-quick-scroll]')).toHaveCount(0);
     await esperarLiquido(page, 9004.21);

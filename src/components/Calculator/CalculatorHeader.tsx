@@ -196,7 +196,7 @@ export function CalculatorHeader({ agencyName, courtConfig, onSelectSearchResult
                 {simulationMode && (
                     <nav aria-label="Modo de simulação" className="grid grid-cols-2 rounded-xl border border-white/15 p-0.5 min-[960px]:col-start-3 min-[960px]:row-start-1 min-[960px]:justify-self-center">
                         {(['quick', 'advanced'] as const).map(mode => {
-                            const label = mode === 'quick' ? 'Rápido' : 'Avançado';
+                            const label = mode === 'quick' ? 'Rápida' : 'Avançada';
                             const item = 'flex min-h-11 items-center justify-center rounded-lg px-3 text-body-sm font-semibold';
                             return mode === simulationMode.current
                                 ? <span key={mode} aria-current="page" className={`${item} bg-white/15 text-white`}>{label}</span>

@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 31/12/2026 10:08
+Atualizado em: 31/12/2026 10:25
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -115,7 +115,7 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 2. Sem tabela aplicável à competência ou com o cálculo pendente, a tela exibe um aviso e omite valores. A barra de líquido tem espaço próprio no celular, abaixo da área rolável.
 3. O seletor de modo, o balão explicativo, “Ver demonstrativo completo” (etapa Resultado) e os atalhos “Abrir direto na avançada” transferem as entradas e a resposta sobre previdência para a calculadora por estado de navegação. A medição de acesso usa apenas o caminho da página.
 4. GAE e GAS entram por escolha explícita, conforme as opções do órgão e os padrões previdenciários do simulador completo. A tela permite ajustar a contribuição sobre a gratificação e transfere essa escolha ao abrir a calculadora. [Regras de GAE/GAS](src/docs/regras/GAE_GAS.md).
-5. A simulação rápida e a completa compartilham o cabeçalho azul, compacto e não fixo. O seletor “Rápido / Avançado” fica junto ao órgão. A busca por etapas pertence ao corpo da simulação avançada.
+5. A simulação rápida e a completa compartilham o cabeçalho azul, compacto e não fixo. O seletor “Rápida / Avançada” fica junto ao órgão. A busca por etapas pertence ao corpo da simulação avançada.
 6. A troca entre os modos leva os campos em comum e reaproveita o rascunho da calculadora (`sds_calculator_tab_draft_v1`) para retomar lançamentos exclusivos do avançado mesmo após recarregar ou usar voltar/avançar no navegador; sem recarregar, a cópia em memória do `MainLayout` acompanha o último estado do avançado para preservar observações da sessão. A rápida guarda apenas seus próprios campos em `sessionStorage` (`sds_quick_simulation_tab_draft_v1`), com limpeza ao abrir por link fora da troca de modo. Trocar de órgão na rápida não leva lançamentos de outro órgão; voltar ao órgão original antes de abrir o avançado do outro órgão retoma o vínculo e o aviso de parcelas extras. Dados pessoais e lançamentos exclusivos ficam fora do endereço e do estado de navegação.
 7. Ao vir de um vínculo não efetivo (`exclusive_cj` ou `external`, no PJU ou no MPU), a simulação rápida avisa em linguagem simples que calcula como servidor efetivo. Se a pessoa escolher um cargo na rápida, o avançado passa a vínculo efetivo com todos os campos representados pela rápida e preserva lançamentos exclusivos; se não escolher, o vínculo e os dados do avançado permanecem como estavam.
 8. Ao chegar ao avançado pela rápida, o rascunho do avançado é gravado assim que a restauração termina e a configuração do órgão carrega, para que recarregar mantenha as verbas e a etapa. Abrir em branco, pelo comparador ou por exemplo de guia continua sem criar rascunho sozinho.

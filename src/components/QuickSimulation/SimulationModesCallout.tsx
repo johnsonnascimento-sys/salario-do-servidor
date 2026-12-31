@@ -7,7 +7,7 @@ import { SIMULATION_MODES } from './simulationModesText';
 // Fechado vale enquanto a página estiver aberta; nada é gravado no navegador.
 let dismissed = false;
 
-/** Balão ligado ao seletor “Rápido / Avançado”, com a diferença entre os dois modos. */
+/** Balão ligado ao seletor “Rápida / Avançada”, com a diferença entre os dois modos. */
 export function SimulationModesCallout({ to, state, onOpenAdvanced }: {
   to: string;
   state?: CalculatorNavigationState;

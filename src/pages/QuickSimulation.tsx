@@ -223,11 +223,11 @@ export default function QuickSimulation() {
             </p>
             {fromNonEffective && (
               <p role="status" className="mt-3 rounded-xl border border-warning-300 bg-warning-50 px-3.5 py-2.5 text-body-sm text-warning-900 dark:border-warning-800 dark:bg-warning-900/20 dark:text-warning-100">
-                A simulação rápida calcula apenas como servidor efetivo. Escolher um cargo aqui muda para servidor efetivo no avançado; se não escolher, o avançado continua como estava.
+                A simulação rápida calcula apenas como servidor efetivo. Escolher um cargo aqui muda para servidor efetivo na avançada; se não escolher, a avançada continua como estava.
               </p>
             )}
             {returnVisit && <p className="mt-2 text-body-sm text-neutral-700 dark:text-neutral-300">
-              As parcelas extras ficam guardadas no avançado e podem mudar o líquido por lá.
+              As parcelas extras ficam guardadas na avançada e podem mudar o líquido por lá.
             </p>}
             {draftBlocked && (
               <p role="status" data-quick-draft-blocked className="mt-2 text-body-sm text-neutral-700 dark:text-neutral-300">
