@@ -3,7 +3,9 @@ import { toReferenceMonthIndex } from './referenceDateUtils';
 import React, { useEffect, useState } from 'react';
 import { CalculatorCardHeading } from './CalculatorCardHeading';
 import { HelpContentLinks } from './HelpContentLinks';
-import { PensionRegimeSelect, pensionRegimeGroup } from './PensionRegimeSelect';
+import { pensionRegimeGroup } from './PensionRegimeSelect';
+import { PensionRegimeQuestion } from './PensionRegimeQuestion';
+import type { RegimeNet } from '../../hooks/calculator/useRegimeNets';
 import type { PensionContext } from '../../services/agency/engine/modules/pensionContext';
 import { PensionParticipationSelect } from './PensionParticipationSelect';
 import { PENSION_HELP_CLASS } from './pensionHelp';
@@ -16,7 +18,7 @@ import { toPercentLabel, toPositiveNumber } from './dynamicPayrollForm.helpers';
 import { PresetGrossSummary } from './PresetGrossSummary';
 import { PresetGrossLine } from './dynamicPayrollForm.helpers';
 import { getPensionErrorFeedback } from '../../utils/pensionFeedback';
-import { describePensionRegime, type PensionRegimeAnswer } from '../../utils/pensionRegimeStatus';
+import { type PensionRegimeAnswer } from '../../utils/pensionRegimeStatus';
 import { groupPayslipRowsForDisplay } from '../../utils/payslipRows';
 import type { PayslipResultRow } from '../../types/user';
 import { calculatorTargetClass } from './hooks/useCalculatorTargetFocus';
@@ -183,8 +185,9 @@ interface DynamicPayrollTaxSectionProps {
     state: CalculatorState;
     update: (field: keyof CalculatorState, value: any) => void;
     handleRegimePrevChange: (value: string) => void;
-    /** Resposta compartilhada com a pergunta de Dados básicos. */
+    /** Resposta compartilhada do regime previdenciário. */
     handleRegimeAnswer?: (answer: PensionRegimeAnswer) => void;
+    regimeNets?: RegimeNet[] | null;
     showFunprespSection: boolean;
     previdenciaComplementar: CourtConfig['previdenciaComplementar'];
     funprespNormalOptions: number[];
@@ -200,7 +203,7 @@ interface DynamicPayrollTaxSectionProps {
 }
 
 export const DynamicPayrollTaxSection: React.FC<DynamicPayrollTaxSectionProps> = ({
-    activeSection, resultRows, styles, state, update, handleRegimePrevChange, handleRegimeAnswer, showFunprespSection,
+    activeSection, resultRows, styles, state, update, handleRegimePrevChange, handleRegimeAnswer, regimeNets = null, showFunprespSection,
     previdenciaComplementar: config, funprespNormalOptions, handleFunprespParticipacaoChange,
     funprespValidationError, funprespAdditionalValidationError, calculationError, pensionContext, selectionRequired, calculationReady, deducaoPorDependente, abonoGrossLines
 }) => {
@@ -245,39 +248,16 @@ export const DynamicPayrollTaxSection: React.FC<DynamicPayrollTaxSectionProps> =
             </label>)}
         </fieldset>
     );
-    const regimeStatus = describePensionRegime(state);
     return <div className="space-y-4">
         {activeSection === 'pension' && <>
-        <section id="regime-previdenciario" tabIndex={-1} aria-labelledby={`${fieldId}-regime-titulo`} className={`${styles.formSection} ${calculatorTargetClass} space-y-3`}>
-            <CalculatorCardHeading help={{ label: 'Explicação sobre regime previdenciário', content: <>
-                <p>O Regime Próprio de Previdência Social (RPPS) é a previdência do servidor público. O PSS é a contribuição para esse regime que aparece no contracheque. Selecione o limite que se aplica à sua contribuição na competência da folha.</p>
-                <ul className="list-disc space-y-1 pl-5">
-                    <li><strong>Sem limite do teto do INSS.</strong> O PSS é calculado sobre as parcelas que compõem a base do RPPS, sem aplicar o teto do INSS.</li>
-                    <li><strong>Limitada ao teto do INSS.</strong> O PSS é calculado sobre a base do RPPS até o teto vigente na competência selecionada.</li>
-                </ul>
-                <p>No Poder Judiciário da União, <strong>14/10/2013</strong> é o marco de início do regime de previdência complementar. Em regra, o limite se aplica a quem ingressou sob o novo regime ou formalizou a migração. Se você veio de outro cargo público sem interrupção do vínculo, confirme seu enquadramento com a Gestão de Pessoas. A data da posse no cargo atual, por si só, pode ser insuficiente.</p>
-                <p>As alíquotas progressivas do RPPS da União incidem por faixas de remuneração, conforme o art. 11 da Emenda Constitucional nº 103/2019.</p>
-                <p>Para reproduzir a inclusão de FC/CJ na base do PSS mensal do seu contracheque, marque a opção em Dados básicos, abaixo da seleção da função.</p>
-                <p className="space-x-1">
-                    <strong>Fundamentos legais</strong>{' '}
-                    <a className="underline" href="https://portal.stf.jus.br/constituicao-supremo/artigo.asp?abrirArtigo=40&amp;abrirBase=CF" target="_blank" rel="noreferrer">Constituição Federal, art. 40, caput e §§ 14 a 16</a>{' · '}
-                    <a className="underline" href="https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc103.htm" target="_blank" rel="noreferrer">Emenda Constitucional nº 103/2019, art. 11</a>{' · '}
-                    <a className="underline" href="https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l10.887.htm" target="_blank" rel="noreferrer">Lei nº 10.887/2004, art. 4º</a>{' · '}
-                    <a className="underline" href="https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12618.htm" target="_blank" rel="noreferrer">Lei nº 12.618/2012, arts. 1º e 3º</a>{' · '}
-                    <a className="underline" href="https://www.funprespjud.com.br/wp-content/uploads/2022/02/portaria_559_11-10-2013_dou_14102013.pdf" target="_blank" rel="noreferrer">Portaria Previc nº 559/2013, publicada em 14/10/2013</a>
-                </p>
-                <HelpContentLinks guides={['contribuicao-previdenciaria-pss-funpresp']} tables={['pss']} />
-            </>}}>
-                <h5 id={`${fieldId}-regime-titulo`} className="text-h5 font-bold tracking-tight text-brand-ink dark:text-white">Regime previdenciário</h5>
-            </CalculatorCardHeading>
-            <PensionRegimeSelect className={styles.input} labelClassName={styles.label} compact
-                label="Base de cálculo da contribuição"
-                value={state.regimePrev} onChange={handleRegimePrevChange} disabled={!pensionContext}
-                answer={handleRegimeAnswer && { confirmation: state.regimePrevConfirmacao, onAnswer: handleRegimeAnswer }} />
-            {handleRegimeAnswer && regimeStatus?.confirmation === 'nao_confirmado' && <p className={PENSION_HELP_CLASS}>
-                Regime não confirmado. O cálculo usa o regime {regimeStatus.label}. Esta é a mesma resposta da etapa Dados básicos.
-            </p>}
-        </section>
+        <PensionRegimeQuestion
+            state={state}
+            nets={regimeNets}
+            onAnswer={handleRegimeAnswer ?? (answer => { if (answer !== 'nao_sei') handleRegimePrevChange(answer); })}
+            disabled={!pensionContext}
+            styles={styles}
+            headingAs="h5"
+        />
         <section id="abono-permanencia" tabIndex={-1} aria-labelledby={`${fieldId}-abono-titulo`} className={`${styles.formSection} ${calculatorTargetClass} space-y-3`}>
             <CalculatorCardHeading help={{ label: 'Explicação sobre abono de permanência', content: <>
                 <p>O abono de permanência é devido ao servidor que já cumpriu os requisitos para aposentadoria voluntária e opta por permanecer em atividade. Nesta simulação, o valor corresponde à contribuição previdenciária (PSS) e é lançado como crédito na competência.</p>

@@ -168,7 +168,7 @@ export function QuickSimulationFields({
         </div>
 
         <PensionRegimeQuestion state={regime} nets={regimeNets} onAnswer={onRegime} styles={regimeStyles}
-          headingAs="h2" intro="INSS significa Instituto Nacional do Seguro Social." />
+          headingAs="h2" />
       </div>
     </form>
   );

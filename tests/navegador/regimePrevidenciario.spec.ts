@@ -12,7 +12,6 @@ const aviso = (page: Page) => page.locator('[data-calculator-results-bar], aside
 const textoDoRegime = (regime: 'antigo' | 'rpc', situacao: string, noCelular = test.info().project.name.startsWith('celular')) =>
     `${noCelular ? { antigo: 'Sem teto do INSS', rpc: 'Com teto do INSS' }[regime] : { antigo: 'sem limite do teto do INSS', rpc: 'limitado ao teto do INSS' }[regime]} (${situacao})${regime === 'rpc' && !noCelular ? '. Funpresp não incluída.' : ''}`;
 const pergunta = (page: Page) => page.getByRole('group', { name: /Como é a sua contribuição para a previdência/ });
-const campoPrevidencia = (page: Page) => page.getByRole('combobox', { name: 'Base de cálculo da contribuição' });
 const doisLiquidos = (area: Page | Locator) => area.getByLabel('Líquido do holerite nos dois regimes').filter({ visible: true }).first();
 
 async function escolherAnalista(page: Page) {
@@ -27,7 +26,7 @@ test('o líquido avisa que o regime não foi confirmado, e "Confirmar" leva à p
     await expect(aviso(page)).toContainText(textoDoRegime('antigo', 'não confirmado'));
     await semRolagemLateral(page);
     await aviso(page).getByRole('button', { name: 'Confirmar regime previdenciário' }).click();
-    await expect(page.getByRole('heading', { name: 'Dados básicos', level: 2, exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Previdência e abono', level: 2, exact: true })).toBeVisible();
     await expect(pergunta(page)).toBeInViewport();
     for (const opcao of await pergunta(page).getByRole('radio').all()) await expect(opcao).not.toBeChecked();
 
@@ -36,29 +35,29 @@ test('o líquido avisa que o regime não foi confirmado, e "Confirmar" leva à p
     await expect(aviso(page).getByRole('button')).toHaveCount(0);
 });
 
-test('Dados básicos e Previdência guardam a mesma resposta', async ({ page }) => {
+test('o card único de regime fica em Previdência e abono e atualiza o líquido', async ({ page }) => {
     await abrirCalculadora(page);
     await escolherAnalista(page);
+    await expect(pergunta(page)).toBeHidden();
+
+    await irPara(page, 'Previdência e abono');
     await pergunta(page).getByRole('radio', { name: 'Limitada ao teto do INSS' }).check();
     await esperarLiquido(page, liquido.rpc);
     await expect(aviso(page)).toContainText(textoDoRegime('rpc', 'confirmado'));
 
-    await irPara(page, 'Previdência e abono');
-    await expect(campoPrevidencia(page)).toHaveValue('rpc');
-    await campoPrevidencia(page).selectOption('nao_sei');
+    await pergunta(page).getByRole('radio', { name: 'Não sei' }).check();
     await esperarLiquido(page, liquido.rpc);
     await expect(aviso(page)).toContainText('(não confirmado)');
-    await campoPrevidencia(page).selectOption('antigo');
+    await pergunta(page).getByRole('radio', { name: 'Sem limite do teto do INSS' }).check();
     await esperarLiquido(page, liquido.antigo);
     await expect(aviso(page)).toContainText(textoDoRegime('antigo', 'confirmado'));
-
-    await irPara(page, 'Dados básicos');
     await expect(pergunta(page).getByRole('radio', { name: 'Sem limite do teto do INSS' })).toBeChecked();
 });
 
 test('"Não sei" orienta e mostra os dois líquidos, na pergunta e no resultado', async ({ page }) => {
     await abrirCalculadora(page);
     await escolherAnalista(page);
+    await irPara(page, 'Previdência e abono');
     await pergunta(page).getByRole('radio', { name: 'Não sei' }).check();
     for (const orientacao of ['Ingresso:', 'Vínculo anterior:', 'Migração:']) await expect(page.getByText(orientacao).filter({ visible: true })).toBeVisible();
     await expect(doisLiquidos(page)).toContainText(reais(liquido.antigo));
@@ -75,9 +74,11 @@ test('"Não sei" orienta e mostra os dois líquidos, na pergunta e no resultado'
 
 test('quem é só comissionado vê o INSS, sem pergunta sobre o teto', async ({ page }) => {
     await abrirCalculadora(page);
-    await irPara(page, 'Dados básicos');
+    await irPara(page, 'Previdência e abono');
     await expect(pergunta(page)).toBeVisible();
+    await irPara(page, 'Dados básicos');
     await page.getByLabel('Vínculo funcional').selectOption('exclusive_cj');
+    await irPara(page, 'Previdência e abono');
     await expect(pergunta(page)).toBeHidden();
 });
 
@@ -98,7 +99,7 @@ test('holerite salvo antes da pergunta abre com os mesmos valores e o regime nã
     await page.goto(`/simulador/tst?editPayslipId=${salvo.id}`);
     await esperarLiquido(page, salvo.liquido);
     await expect(aviso(page)).toContainText(textoDoRegime('rpc', 'não confirmado'));
-    await irPara(page, 'Dados básicos');
+    await irPara(page, 'Previdência e abono');
     for (const opcao of await pergunta(page).getByRole('radio').all()) await expect(opcao).not.toBeChecked();
     await irPara(page, 'Resultado');
     for (const { value } of salvo.result_rows) await expect(page.locator('#detalhamento')).toContainText(reais(value));
