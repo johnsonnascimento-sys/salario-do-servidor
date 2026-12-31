@@ -40,3 +40,14 @@ export const qualificationLabel = (label: string): string =>
 
 /** `C13` vira “Classe C, padrão 13”. */
 export const standardLabel = (code: string): string => code.replace(/^([A-Z])(\d+)$/, 'Classe $1, padrão $2');
+
+/**
+ * Cargo, padrão, função e órgão em poucas letras, para o cabeçalho preso no celular:
+ * “Classe C, padrão 13” vira “C13” e a função fica só com a sigla.
+ */
+export const shortColumnLines = (cargo?: string, padrao?: string, funcao?: string, orgao?: string): string[] => [
+  cargo?.replace(/ do Ministério Público da União$/, ''),
+  padrao?.replace(/^Classe ([A-Z]), padrão (\d+)$/, '$1$2'),
+  funcao?.match(/\(([^()]+)\)$/)?.[1] ?? funcao,
+  orgao,
+].filter((line): line is string => Boolean(line));

@@ -7,6 +7,8 @@ export interface CompareResultColumn {
   title: string;
   orgName: string;
   subtitle: string;
+  /** O mesmo, abreviado, para o cabeçalho no celular. */
+  shortLines: string[];
   figures: ComparisonFigures | null;
   /** Regime usado no líquido; ausente nas folhas estaduais. */
   regime?: string;
@@ -81,7 +83,8 @@ function describeDifference(value: number | null | undefined, reference: number 
 const valueOf = (figures: ComparisonFigures | null | undefined, key: FigureKey) =>
   figures ? (figures[key] === undefined ? 0 : figures[key]) : undefined;
 
-export const CompareResultTable: React.FC<{ columns: CompareResultColumn[] }> = ({ columns }) => {
+/** `top` é a altura do cabeçalho do site: os nomes das opções ficam presos logo abaixo. */
+export const CompareResultTable: React.FC<{ columns: CompareResultColumn[]; top: number }> = ({ columns, top }) => {
   const reference = columns[0]?.figures;
   const sections = SECTIONS.map((section) => ({
     // Parcela ainda não informada (`null`) também aparece, como "Não informado".
@@ -90,32 +93,23 @@ export const CompareResultTable: React.FC<{ columns: CompareResultColumn[] }> = 
   const rowGrid = `grid ${GRID[columns.length] ?? 'grid-cols-3'} sm:table-row`;
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
-      {/* No celular as colunas são estreitas: o nome completo de cada opção vem antes da tabela. */}
-      <ul className="space-y-3 border-b border-neutral-200 p-4 sm:hidden dark:border-neutral-800">
-        {columns.map((column) => (
-          <li key={column.id} className="text-body-sm">
-            <span className="block font-extrabold text-brand-ink dark:text-white">{column.title}: {column.orgName}</span>
-            <span className="block text-neutral-600 dark:text-neutral-400">{column.subtitle}</span>
-            {column.message && (
-              <span role="status" className="block text-caption font-semibold text-warning-700 dark:text-warning-300">{column.message}</span>
-            )}
-          </li>
-        ))}
-      </ul>
+    <div className="overflow-clip rounded-2xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
       {/* Os papéis explícitos preservam a tabela para leitores de tela quando a linha vira grade no celular. */}
       <table role="table" className="block w-full text-left text-body sm:table sm:table-fixed">
         <caption className="sr-only">Comparação de remuneração; as diferenças são em relação à primeira opção.</caption>
-        <thead role="rowgroup" className="block border-b border-neutral-200 bg-neutral-50 sm:table-header-group dark:border-neutral-800 dark:bg-neutral-950">
+        <thead role="rowgroup" style={{ top }} className="z-20 block border-b [@media(min-height:500px)]:sticky border-neutral-200 bg-neutral-50 sm:table-header-group dark:border-neutral-800 dark:bg-neutral-950">
           <tr role="row" className={rowGrid}>
             <th role="columnheader" scope="col" className="sr-only text-body-sm font-bold text-neutral-700 sm:not-sr-only sm:!px-5 sm:!py-3 dark:text-neutral-300">Parcela</th>
             {columns.map((column) => (
               <th role="columnheader" scope="col" key={column.id} className={`${NUMBER_CELL} break-words py-3 align-top`}>
                 <span className="block text-body-sm font-extrabold text-brand-ink sm:text-body dark:text-white">{column.title}</span>
+                {column.shortLines.map((line, index) => (
+                  <span key={index} className="block text-caption font-semibold text-neutral-600 sm:hidden dark:text-neutral-400">{line}</span>
+                ))}
                 <span className="hidden font-bold text-brand-ink sm:block dark:text-white">{column.orgName}</span>
                 <span className="hidden text-caption font-semibold text-neutral-600 sm:block dark:text-neutral-400">{column.subtitle}</span>
                 {column.message && (
-                  <span role="status" className="hidden text-caption font-semibold text-warning-700 sm:block dark:text-warning-300">{column.message}</span>
+                  <span className="hidden text-caption font-semibold text-warning-700 sm:block dark:text-warning-300">{column.message}</span>
                 )}
               </th>
             ))}
