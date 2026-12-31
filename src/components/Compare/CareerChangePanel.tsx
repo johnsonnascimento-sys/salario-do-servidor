@@ -168,6 +168,7 @@ export function CareerChangePanel({ orgs }: { orgs: ComparableOrg[] }) {
             </dl>
             <p className={`${HELP} mt-3`}>
               Mês de referência dos dois cálculos {month.split('-').reverse().join('/')}. {pensionRegimeAssumption({ regimePrev })}
+              {selection?.usesFallbackTaxTables && ' Para este mês futuro, previdência, Imposto de Renda e auxílio-alimentação usam as últimas tabelas cadastradas.'}
             </p>
           </>
         ) : <p className={HELP}>{reason}</p>}

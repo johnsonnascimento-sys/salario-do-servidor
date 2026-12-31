@@ -62,7 +62,19 @@ for (const [branch, slug, power, origin, destination, firstPeriod] of [
     assert.equal(resolveCareerChange(config, { ...input, origin: 'C13' }).destinations.length, 0);
     assert.equal(resolveCareerChange(config, { ...input, origin: 'C13' }).change, undefined);
     assert.equal(resolveCareerChange(config, { ...input, destination: 'A1' }).change, undefined);
-    assert.equal(resolveCareerChange(config, { ...input, competence: '2027-07' }).change, undefined);
+    const futureProgression = resolveCareerChange(config, { ...input, competence: '2027-07' });
+    assert.equal(futureProgression.usesFallbackTaxTables, true);
+    assert.ok(futureProgression.change);
+    await check(futureProgression.change, await officialNet(firstPeriod + 2, origin), await officialNet(firstPeriod + 2, destination));
+    const futureAdjustment = resolveCareerChange(config, { ...input, mode: 'adjustment', competence: '2027-07', adjustmentDate: dates[2] });
+    assert.equal(futureAdjustment.usesFallbackTaxTables, true);
+    assert.ok(futureAdjustment.change);
+    await check(futureAdjustment.change, await officialNet(firstPeriod + 2, origin), await officialNet(firstPeriod + 3, origin));
+    for (const outOfBounds of ['2024-12', '2029-07']) {
+      const blocked = resolveCareerChange(config, { ...input, competence: outOfBounds });
+      assert.equal(blocked.change, undefined, outOfBounds);
+      assert.ok(blocked.reason, outOfBounds);
+    }
 
     for (const [index, date] of dates.entries()) {
       const before = firstPeriod + index;

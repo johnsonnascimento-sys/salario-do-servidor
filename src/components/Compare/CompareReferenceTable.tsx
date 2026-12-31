@@ -16,20 +16,38 @@ export interface CompareReferenceColumn {
   reference: ComparisonReferenceValues | null;
 }
 
-type MoneyKey = 'overtime50' | 'overtime100' | 'dailyRate' | 'embarkationAdditional';
-type TextKey = 'healthAssistance' | 'gaacta';
+type MoneyKey =
+  | 'annualNetEstimate'
+  | 'overtime50'
+  | 'overtime100'
+  | 'dailyRate'
+  | 'abroadDailyRate'
+  | 'embarkationAdditional'
+  | 'ownVehiclePerKm'
+  | 'transportIndemnity'
+  | 'geccHourRate';
+type TextKey = 'overtimeMonthlyCap' | 'healthAssistance' | 'gaacta';
 
 interface ReferenceRow {
   key: MoneyKey | TextKey;
   label: string;
   kind: 'money' | 'text';
+  currency?: 'BRL' | 'USD';
+  /** Esconde a linha se nenhuma coluna tiver valor numérico. */
+  hideWhenAllEmpty?: boolean;
 }
 
 const ROWS: ReferenceRow[] = [
+  { key: 'annualNetEstimate', label: 'Estimativa anual líquida (com 13º e férias)', kind: 'money' },
   { key: 'overtime50', label: 'Hora extra 50% (dias úteis)', kind: 'money' },
   { key: 'overtime100', label: 'Hora extra 100% (domingos e feriados)', kind: 'money' },
+  { key: 'overtimeMonthlyCap', label: 'Limite mensal de horas extras', kind: 'text' },
   { key: 'dailyRate', label: 'Diária nacional (1 dia)', kind: 'money' },
+  { key: 'abroadDailyRate', label: 'Diária no exterior (1 dia)', kind: 'money', currency: 'USD', hideWhenAllEmpty: true },
   { key: 'embarkationAdditional', label: 'Adicional de embarque / deslocamento', kind: 'money' },
+  { key: 'ownVehiclePerKm', label: 'Veículo próprio em viagem (por km)', kind: 'money', hideWhenAllEmpty: true },
+  { key: 'transportIndemnity', label: 'Indenização de transporte (Oficial de Justiça)', kind: 'money', hideWhenAllEmpty: true },
+  { key: 'geccHourRate', label: 'GECC (hora de instrutoria — referência)', kind: 'money', hideWhenAllEmpty: true },
   { key: 'healthAssistance', label: 'Assistência à saúde', kind: 'text' },
   { key: 'gaacta', label: 'GAACTA (acúmulo de acervo)', kind: 'text' },
 ];
@@ -37,16 +55,28 @@ const ROWS: ReferenceRow[] = [
 const GRID: Record<number, string> = { 2: 'grid-cols-2', 3: 'grid-cols-3' };
 const VALUE_CELL = 'min-w-0 px-2 text-right sm:px-5 sm:py-3';
 
-function describeMoneyDifference(current: number | null, reference: number | null) {
+function formatMoney(value: number, currency: 'BRL' | 'USD' = 'BRL') {
+  if (currency === 'USD') {
+    return `US$ ${value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  }
+  return formatBRL(value);
+}
+
+function describeMoneyDifference(current: number | null, reference: number | null, currency: 'BRL' | 'USD' = 'BRL') {
   if (current === null || reference === null) return undefined;
   const difference = Math.round((current - reference) * 100) / 100;
   if (difference === 0) return undefined;
   const direction = difference > 0 ? 'a mais' : 'a menos';
-  return `${formatBRL(Math.abs(difference))} ${direction}`;
+  return `${formatMoney(Math.abs(difference), currency)} ${direction}`;
 }
 
 export const CompareReferenceTable: React.FC<{ columns: CompareReferenceColumn[]; top: number }> = ({ columns, top }) => {
   if (!columns.some((column) => column.reference)) return null;
+
+  const visibleRows = ROWS.filter((row) => {
+    if (!row.hideWhenAllEmpty) return true;
+    return columns.some((column) => column.reference && column.reference[row.key as MoneyKey].amount !== null);
+  });
 
   const rowGrid = `grid ${GRID[columns.length] ?? 'grid-cols-3'} sm:table-row`;
   const referenceCol = columns[0]?.reference;
@@ -100,7 +130,7 @@ export const CompareReferenceTable: React.FC<{ columns: CompareReferenceColumn[]
           </thead>
 
           <tbody role="rowgroup" className="block divide-y divide-neutral-100 border-t border-neutral-200 sm:table-row-group dark:divide-neutral-800 dark:border-neutral-800">
-            {ROWS.map((row) => (
+            {visibleRows.map((row) => (
               <tr role="row" key={row.key} className={rowGrid}>
                 <th
                   role="rowheader"
@@ -116,8 +146,9 @@ export const CompareReferenceTable: React.FC<{ columns: CompareReferenceColumn[]
                   if (row.kind === 'money') {
                     const cell: ReferenceMoneyValue | undefined = refData ? refData[row.key as MoneyKey] : undefined;
                     const amount = cell?.amount ?? null;
+                    const currency = cell?.currency ?? row.currency ?? 'BRL';
                     const refAmount = referenceCol ? referenceCol[row.key as MoneyKey].amount : null;
-                    const difference = index > 0 ? describeMoneyDifference(amount, refAmount) : undefined;
+                    const difference = index > 0 ? describeMoneyDifference(amount, refAmount, currency) : undefined;
                     return (
                       <td
                         role="cell"
@@ -128,7 +159,7 @@ export const CompareReferenceTable: React.FC<{ columns: CompareReferenceColumn[]
                           <span className="text-caption text-neutral-600 dark:text-neutral-400">{cell?.note ?? missingLabel}</span>
                         ) : (
                           <>
-                            <span className="sm:font-mono">{formatBRL(amount)}</span>
+                            <span className="sm:font-mono">{formatMoney(amount, currency)}</span>
                             {cell?.note && (
                               <span className="block text-caption font-normal text-neutral-500 dark:text-neutral-400">
                                 {cell.note}

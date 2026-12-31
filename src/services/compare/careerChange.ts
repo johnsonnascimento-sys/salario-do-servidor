@@ -2,7 +2,12 @@ import type { AdjustmentScheduleEntry, CourtConfig } from '../../types';
 import { toCurrencyCents } from '../../utils/calculations';
 import type { PensionRegimeGroup } from '../../utils/pensionRegimeStatus';
 import { resolveFederalComparisonSelection } from './careerComparison';
-import { buildQuickSimulationState, calculateQuickSimulation, isResolvedQuickMonth, resolveQuickMonth } from './quickComparison';
+import {
+  buildQuickSimulationState,
+  calculateQuickSimulation,
+  isResolvedQuickMonth,
+  resolveQuickSimulationMonth,
+} from './quickComparison';
 
 type DatedPeriod = AdjustmentScheduleEntry & { date: string };
 
@@ -39,8 +44,11 @@ export function resolveCareerChange(config: CourtConfig, input: CareerChangeInpu
     ? [{ before: periods[index - 1], after }]
     : []);
   const adjustment = adjustments.find(({ after }) => after.date === input.adjustmentDate);
-  const resolvedMonth = resolveQuickMonth(config, input.competence);
+  const resolvedMonth = resolveQuickSimulationMonth(config, input.competence);
   const month = isResolvedQuickMonth(resolvedMonth) ? resolvedMonth : undefined;
+  const usesFallbackTaxTables = Boolean(
+    'usesFallbackTaxTables' in resolvedMonth && resolvedMonth.usesFallbackTaxTables
+  );
   const reference = month ? periods.find(entry => entry.period === month.period) : undefined;
   const reason = resolvedMonth.message ?? (!reference ? 'O período salarial deste mês precisa ser confirmado no cadastro.' : undefined);
   const [before, after] = input.mode === 'adjustment'
@@ -77,5 +85,5 @@ export function resolveCareerChange(config: CourtConfig, input: CareerChangeInpu
     },
   } : undefined;
 
-  return { cargos, standards, destinations, adjustments, reason, change };
+  return { cargos, standards, destinations, adjustments, reason, usesFallbackTaxTables, change };
 }
