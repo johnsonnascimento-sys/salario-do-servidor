@@ -1,3 +1,10 @@
+## Ajuste de cores e tipografia da Simulação Rápida — 31/12/2026
+
+- O balão usa o azul-claro do site no lugar do verde-água, e a seta aponta para o seletor Rápido / Avançado em todas as larguras.
+- Os valores do resultado usam a mesma fonte numérica do quadro lateral; Bruto e Descontos, as mesmas cores. Nas listas, os valores ficam sempre à direita.
+- No tema escuro, o quadro do líquido ganhou contorno.
+- **Não muda:** motor de cálculo, fórmulas, alíquotas, tabelas, catálogos, banco e migrations.
+
 ## Simulação Rápida e Avançada na página inicial e na calculadora — 31/12/2026
 
 - O menu tem um só link para os simuladores; saiu o link “Simulação rápida”.

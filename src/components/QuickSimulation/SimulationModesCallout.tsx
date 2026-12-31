@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type MouseEventHandler } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEventHandler } from 'react';
 import { ArrowRight, HelpCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { CalculatorNavigationState } from '../../types/calculatorRestore';
@@ -17,17 +17,23 @@ export function SimulationModesCallout({ to, state, onOpenAdvanced }: {
   const balloonRef = useRef<HTMLDivElement>(null);
   const [arrow, setArrow] = useState<number>();
 
-  useLayoutEffect(() => {
+  const point = () => {
+    const balloon = balloonRef.current?.getBoundingClientRect();
+    const selector = document.querySelector('nav[aria-label="Modo de simulação"]')?.getBoundingClientRect();
+    if (!balloon || !selector) return;
+    setArrow(Math.round(Math.min(balloon.width - 24, Math.max(24, selector.left + selector.width / 2 - balloon.left))));
+  };
+
+  // Sem lista de dependências: o nome do órgão muda a posição do seletor no cabeçalho.
+  useLayoutEffect(point);
+
+  useEffect(() => {
     if (!open) return;
-    const point = () => {
-      const balloon = balloonRef.current?.getBoundingClientRect();
-      const selector = document.querySelector('nav[aria-label="Modo de simulação"]')?.getBoundingClientRect();
-      if (!balloon || !selector) return;
-      setArrow(Math.min(balloon.width - 24, Math.max(24, selector.left + selector.width / 2 - balloon.left)));
-    };
-    point();
-    window.addEventListener('resize', point);
-    return () => window.removeEventListener('resize', point);
+    let active = true;
+    const update = () => { if (active) point(); };
+    window.addEventListener('resize', update);
+    void document.fonts?.ready.then(update);
+    return () => { active = false; window.removeEventListener('resize', update); };
   }, [open]);
 
   if (!open) {
@@ -42,10 +48,10 @@ export function SimulationModesCallout({ to, state, onOpenAdvanced }: {
 
   return (
     <div ref={balloonRef} role="note" aria-label="Duas formas de abrir a calculadora" data-modes-callout
-      className="relative mb-5 rounded-2xl border-2 border-brand-blue bg-primary-50 p-4 dark:border-brand-sky dark:bg-neutral-800">
+      className="relative mb-5 rounded-2xl border-2 border-brand-blue bg-info-50 p-4 dark:border-brand-sky dark:bg-neutral-800">
       {arrow !== undefined && (
         <span aria-hidden="true" style={{ left: arrow }}
-          className="absolute -top-2 h-3.5 w-3.5 -translate-x-1/2 rotate-45 border-l-2 border-t-2 border-brand-blue bg-primary-50 dark:border-brand-sky dark:bg-neutral-800" />
+          className="absolute -top-2 h-3.5 w-3.5 -translate-x-1/2 rotate-45 border-l-2 border-t-2 border-brand-blue bg-info-50 dark:border-brand-sky dark:bg-neutral-800" />
       )}
       <p className="text-body-lg font-bold text-brand-ink dark:text-white">Há duas formas de abrir a calculadora</p>
       <dl className="mt-2 grid gap-3 sm:grid-cols-2">

@@ -55,7 +55,7 @@ export function QuickNet({ regime, result, other, status, otherUnavailable }: Ne
     <div role="status" aria-atomic="true" data-quick-net className="min-w-0">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <span className="text-body-sm font-semibold text-neutral-200">Líquido estimado</span>
-        {result && <strong data-quick-net-value className="text-h3 font-extrabold tabular-nums text-white sm:text-h2">{formatCurrency(result.payrollNet)}</strong>}
+        {result && <strong data-quick-net-value className="font-mono text-h3 font-bold tabular-nums text-white">{formatCurrency(result.payrollNet)}</strong>}
       </div>
       {result && pension
         ? <p className="text-body-xs text-neutral-200">{pensionRegimeShortText(pension)}</p>
@@ -64,7 +64,7 @@ export function QuickNet({ regime, result, other, status, otherUnavailable }: Ne
         <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-2 border-t border-white/20 pt-1.5 text-body-xs text-neutral-200">
           <span>{group === 'antigo' ? 'Com teto do INSS' : 'Sem teto do INSS'}</span>
           {alternativeNet !== undefined
-            ? <strong className="text-body-sm tabular-nums text-white">{formatCurrency(alternativeNet)}</strong>
+            ? <strong className="font-mono text-body-sm tabular-nums text-white">{formatCurrency(alternativeNet)}</strong>
             : <span>{otherUnavailable ? 'Líquido indisponível' : 'Calculando…'}</span>}
         </div>
       )}
@@ -93,15 +93,15 @@ export function QuickSimulationResult({ config, competence, advancedTo, advanced
   return (
     <aside className={`${quickPanel} space-y-5`} aria-labelledby="quick-result">
       <h2 id="quick-result" tabIndex={-1} className="scroll-mt-4 text-h4 font-extrabold tracking-tight text-brand-ink dark:text-white">Seu salário no mês</h2>
-      <div className="rounded-xl bg-brand-ink px-4 py-3">
+      <div className="rounded-xl border border-brand-ink bg-brand-ink px-4 py-3 dark:border-neutral-700">
         <QuickNet {...net} />
       </div>
       {result && <>
         <dl className="grid grid-cols-2 gap-2 rounded-xl bg-neutral-100 p-3 dark:bg-neutral-800">
           <div><dt className="text-body-xs text-neutral-700 dark:text-neutral-300">Bruto</dt>
-            <dd data-quick-bruto className="text-body font-bold tabular-nums">{formatCurrency(result.payrollCredits)}</dd></div>
+            <dd data-quick-bruto className="font-mono text-body font-bold tabular-nums text-success-700 dark:text-success-400">{formatCurrency(result.payrollCredits)}</dd></div>
           <div><dt className="text-body-xs text-neutral-700 dark:text-neutral-300">Descontos</dt>
-            <dd data-quick-descontos className="text-body font-bold tabular-nums">{formatCurrency(result.payrollDebits)}</dd></div>
+            <dd data-quick-descontos className="font-mono text-body font-bold tabular-nums text-error-700 dark:text-error-400">{formatCurrency(result.payrollDebits)}</dd></div>
         </dl>
         <section className="rounded-xl border-2 border-brand-blue/30 p-3.5 dark:border-brand-sky/30">
           <h3 className="text-body font-bold text-brand-ink dark:text-white">Precisa incluir mais itens?</h3>
@@ -109,7 +109,7 @@ export function QuickSimulationResult({ config, competence, advancedTo, advanced
             A Simulação Avançada é a calculadora completa, em etapas: hora extra, substituição, adicional noturno, férias, 13º, diárias e descontos pessoais. O que você preencheu aqui vai junto.
           </p>
           <Link to={advancedTo} state={advancedState} onClick={onOpenAdvanced}
-            className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-blue px-3 py-2 text-center text-body-sm font-bold text-white hover:bg-primary-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue dark:focus-visible:outline-brand-sky">
+            className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-blue px-3 py-2 text-center text-body-sm font-bold text-white hover:bg-brand-blue-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue dark:focus-visible:outline-brand-sky">
             Abrir simulação avançada <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
           </Link>
         </section>
@@ -120,7 +120,7 @@ export function QuickSimulationResult({ config, competence, advancedTo, advanced
               {result.payrollRows.filter(row => row.type === type).map((row, index) => (
                 <div key={`${row.label}-${index}`} className="flex flex-wrap justify-between gap-x-3 text-body-sm">
                   <dt className="min-w-0 text-neutral-700 dark:text-neutral-300">{rowLabel(row.label)}</dt>
-                  <dd className={`font-semibold tabular-nums ${type === 'D' ? 'text-error-700 dark:text-error-300' : ''}`}>{formatCurrency(row.value)}</dd>
+                  <dd className={`ml-auto font-mono font-semibold tabular-nums ${type === 'D' ? 'text-error-700 dark:text-error-400' : ''}`}>{formatCurrency(row.value)}</dd>
                 </div>
               ))}
             </dl>

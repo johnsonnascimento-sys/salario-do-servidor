@@ -267,6 +267,15 @@ test('a Home abre a simulação rápida no órgão escolhido e o menu tem um só
 
   const balao = page.getByRole('note', { name: 'Duas formas de abrir a calculadora' });
   await expect(balao).toContainText('Simulação Avançada');
+  // A seta acompanha o seletor mesmo depois que o nome do órgão entra no cabeçalho.
+  // Quando o centro do seletor passa da borda do balão, ela para a 24 px da borda.
+  await expect.poll(async () => {
+    const [seta, seletor, caixa] = await Promise.all([
+      balao.locator(':scope > span').boundingBox(), modeMenu(page).boundingBox(), balao.boundingBox(),
+    ]);
+    const alvo = Math.min(seletor!.x + seletor!.width / 2, caixa!.x + caixa!.width - 24);
+    return Math.abs(seta!.x + seta!.width / 2 - alvo);
+  }).toBeLessThan(4);
   await balao.getByRole('button', { name: 'Entendi' }).click();
   await expect(balao).toHaveCount(0);
   await page.getByRole('button', { name: /Qual a diferença/ }).click();
