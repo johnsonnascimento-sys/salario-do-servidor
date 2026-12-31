@@ -167,15 +167,16 @@ test('GAE e GAS ficam de fora até a pessoa escolher a gratificação', async ({
         .locator('xpath=following-sibling::*[1]')).not.toContainText('12.865,08');
 });
 
-test('etapa opcional e licença de Bagé recolhida, com acesso pela busca', async ({ page }) => {
+test('etapa opcional e licença de Bagé no padrão dos demais cards, com acesso pela busca', async ({ page }) => {
     await abrirCalculadora(page, 'jmu');
     await irPara(page, 'Gratificações e licenças específicas');
     await expect(page.getByText(/Etapa 6 de 12 · Opcional/)).toBeVisible();
     const bage = page.locator('#licenca-bage-card');
     await expect(bage).toBeVisible();
-    await expect(bage).not.toHaveAttribute('open');
+    await expect(bage.getByRole('checkbox', { name: 'Incluir licença de Bagé' })).toBeVisible();
+    await expect(bage.getByRole('checkbox', { name: 'Incluir licença de Bagé' })).not.toBeChecked();
     await buscarNaCalculadora(page, 'licença compensatória de Bagé');
-    await expect(bage).toHaveAttribute('open');
+    await expect(bage).toBeVisible();
     await expect(bage.getByRole('checkbox', { name: 'Incluir licença de Bagé' })).not.toBeChecked();
 });
 

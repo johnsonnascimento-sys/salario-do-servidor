@@ -544,3 +544,24 @@ test('migration das pendências do PJU troca só os campos conferidos e é reapl
         await db.close();
     }
 });
+
+test('licença de Bagé aparece como card padrão, sem details/summary recolhível', () => {
+    const html = renderToStaticMarkup(createElement(GaactaCompensatoryLeaveCard, {
+        state: { ...INITIAL_STATE, anoRef: 2026, mesRef: 'DEZEMBRO', licencaBage: undefined },
+        courtConfig: {
+            ...mockJmuConfig,
+            orgSlug: 'jmu',
+            capabilities: { specialCompensation: { normativeProfile: 'stm', localCompensatoryLeaveId: 'lotacao_bage' } },
+            compensatoryLeaveRules: { versions: [{ id: 'lotacao_bage', label: 'Bagé', validFrom: '2025-01', acquisitionDays: 4, maxDaysPerMonth: 7, reference: 'Res. STM nº 366/2025' }] },
+        },
+        updateMany: () => {},
+        calculationReady: false,
+        functionValues: {},
+        styles: {} as any,
+    } as any));
+    assert.match(html, /<section[^>]*id="licenca-bage-card"/);
+    assert.match(html, /Licença compensatória — Bagé \(Resolução STM nº 366\/2025\)/);
+    assert.match(html, /Incluir licença de Bagé/);
+    assert.doesNotMatch(html, /<details\b/);
+    assert.doesNotMatch(html, /<summary\b/);
+});
