@@ -262,7 +262,7 @@ Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem depend
 - **Testes:** `tests/lastChangeEffect.test.ts` e `tests/navegador/efeitoMudanca.spec.ts` (computador `1280x900` e celular `390x844`; capturas só com `CHANGE_EFFECT_SCREENSHOTS`).
 - **Capturas:** [VPNI no computador](capturas/efeito-mudanca/efeito-vpni-1280px.png), [barra recolhida no celular](capturas/efeito-mudanca/efeito-vpni-recolhida-390px.png) e [barra expandida no celular](capturas/efeito-mudanca/efeito-vpni-expandida-390px.png).
 
-**Registro do item 4** em 30/12/2026, branch `feat/simular-progressao-reajustes`.
+**Registro do item 4** em 30/12/2026. [PR 252](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/252)
 
 - Em `/comparar`, o modo **Simular progressão ou reajuste** mostra o líquido antes, depois e a diferença mensal para cargos efetivos do PJU e do MPU. Na progressão, a pessoa escolhe um padrão superior do mesmo cargo, inclusive de outra classe.
 - No reajuste, o padrão é o mesmo e o motor usa as tabelas imediatamente anterior e posterior à parcela escolhida. A mesma competência define o Imposto de Renda, a previdência e os benefícios dos dois cálculos. As duas datas salariais aparecem no resultado. Se a competência não tem tabela aplicável ou um dos cálculos não fecha, a tela omite os valores e mostra o motivo.

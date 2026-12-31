@@ -53,6 +53,7 @@ export default function Compare() {
   const [premises, setPremises] = useState<ComparisonPremises>({ regimePrev: 'antigo', dependentes: 0 });
   const [searchParams, setSearchParams] = useSearchParams();
   const careerMode = searchParams.get('modo') === 'carreira';
+  const openingCareer = useRef(false);
   const initialParams = useRef(searchParams);
   const nextId = useRef(MAX_COLUMNS + 1);
   const requested = useRef(new Set<string>());
@@ -121,7 +122,13 @@ export default function Compare() {
     resolved.map(({ column, selection }) => ({ orgSlug: column.orgSlug, wanted: selection ?? column.wanted })), premises
   ).toString();
   useEffect(() => {
-    if (!careerMode && comparisonUrl && comparisonUrl !== searchParams.toString()) setSearchParams(comparisonUrl, { replace: true });
+    if (careerMode) {
+      openingCareer.current = false;
+      return;
+    }
+    if (!openingCareer.current && comparisonUrl && comparisonUrl !== searchParams.toString()) {
+      setSearchParams(comparisonUrl, { replace: true });
+    }
   }, [careerMode, comparisonUrl, searchParams, setSearchParams]);
 
   const orgName = (slug: string) => orgs.find((org) => org.slug === slug)?.name ?? slug;
@@ -170,7 +177,9 @@ export default function Compare() {
             Modo do comparador
             <select className={FIELD} value={careerMode ? 'carreira' : 'cargos'} onChange={event => {
               const next = new URLSearchParams(comparisonUrl);
-              if (event.target.value === 'carreira') next.set('modo', 'carreira');
+              // O carregamento das colunas pode atualizar o endereço durante a troca de modo.
+              openingCareer.current = event.target.value === 'carreira';
+              if (openingCareer.current) next.set('modo', 'carreira');
               setSearchParams(next);
             }}>
               <option value="cargos">Comparar cargos</option>
