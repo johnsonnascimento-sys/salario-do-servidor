@@ -169,7 +169,7 @@ test.describe('texto inválido não some em silêncio', () => {
         const gasto = page.getByRole('textbox', { name: 'Gasto mensal de transporte (R$)' });
         await digitar(page, gasto, 'abc');
         page.on('dialog', dialog => dialog.accept());
-        const exportar = page.getByRole('button', { name: 'Exportar' });
+        const exportar = page.getByRole('button', { name: 'Ações' });
         if (await exportar.isVisible()) await exportar.click();
         await visivel(page.getByRole('button', { name: 'Limpar', exact: true })).click();
         await expect(page.locator('[data-invalid-entry]')).toHaveCount(0);

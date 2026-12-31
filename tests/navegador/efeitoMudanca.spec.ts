@@ -30,7 +30,7 @@ async function lerLiquidoVisivel(page: Page): Promise<string> {
 }
 
 async function acionarLimpar(page: Page) {
-    const exportar = page.getByRole('button', { name: 'Exportar', exact: true });
+    const exportar = page.getByRole('button', { name: 'Ações', exact: true });
     if (await exportar.isVisible() && await exportar.getAttribute('aria-expanded') === 'false') await exportar.click();
     await page.locator('[data-calculator-results-bar], aside').getByRole('button', { name: 'Limpar', exact: true }).filter({ visible: true }).first().click();
 }
@@ -117,12 +117,12 @@ test('TST dez/2026: VPNI 2.000,00 tecla por tecla, resultado sem repetição, ap
         if (CAPTURAS_DIR) {
             await page.screenshot({ path: `${CAPTURAS_DIR}/efeito-vpni-recolhida-390px.png`, fullPage: false });
         }
-        await page.getByRole('button', { name: 'Exportar', exact: true }).click();
+        await page.getByRole('button', { name: 'Ações', exact: true }).click();
         await expect(page.locator('[data-last-change-detail]')).toContainText('De R$ 17.734,91 para R$ 18.945,66');
         if (CAPTURAS_DIR) {
             await page.screenshot({ path: `${CAPTURAS_DIR}/efeito-vpni-expandida-390px.png`, fullPage: false });
         }
-        await page.getByRole('button', { name: 'Exportar', exact: true }).click();
+        await page.getByRole('button', { name: 'Ações', exact: true }).click();
     } else if (CAPTURAS_DIR) {
         await page.screenshot({ path: `${CAPTURAS_DIR}/efeito-vpni-1280px.png`, fullPage: false });
     }
@@ -352,11 +352,11 @@ test('diárias e depois VPNI: avisa "Líquido do holerite" na lateral, barra do 
     if (isCelular) {
         await semRolagemLateral(page);
         expect(await botoesCobertos(page)).toEqual([]);
-        await page.getByRole('button', { name: 'Exportar', exact: true }).click();
+        await page.getByRole('button', { name: 'Ações', exact: true }).click();
         const detalhe = norm(await page.locator('[data-last-change-detail]').innerText());
         expect(detalhe).toContain('Líquido do holerite: de R$ 17.734,91 para R$ 18.945,66');
         await expect(page.locator('[data-last-change-dailies]')).toHaveCount(0);
-        await page.getByRole('button', { name: 'Exportar', exact: true }).click();
+        await page.getByRole('button', { name: 'Ações', exact: true }).click();
     } else {
         const texto = norm(await efeitoVisivel(page).first().innerText());
         expect(texto).toContain('Líquido do holerite: de R$ 17.734,91 para R$ 18.945,66');
@@ -393,11 +393,11 @@ test('troca de cargo com diárias lançadas mostra as duas diferenças fechando 
         await semRolagemLateral(page);
         expect(await botoesCobertos(page)).toEqual([]);
         headline = norm(await efeitoVisivel(page).first().innerText());
-        await page.getByRole('button', { name: 'Exportar', exact: true }).click();
+        await page.getByRole('button', { name: 'Ações', exact: true }).click();
         await expect(page.locator('[data-last-change-dailies]').filter({ visible: true })).toHaveCount(1);
         detalhe = norm(await page.locator('[data-last-change-detail]').innerText());
         diariasTexto = norm(await page.locator('[data-last-change-dailies]').filter({ visible: true }).first().innerText());
-        await page.getByRole('button', { name: 'Exportar', exact: true }).click();
+        await page.getByRole('button', { name: 'Ações', exact: true }).click();
     } else {
         await expect(page.locator('[data-last-change-dailies]').filter({ visible: true })).toHaveCount(1);
         const box = norm(await efeitoVisivel(page).first().innerText());

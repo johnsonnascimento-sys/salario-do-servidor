@@ -104,7 +104,7 @@ test('entrada inválida ainda impede o download e leva ao campo', async ({ page 
     const campo = page.getByRole('group', { name: 'Lançamento de VPNI 1' }).getByRole('textbox', { name: 'Valor (R$)' });
     await campo.fill('abc');
     const barraCelular = page.locator('[data-calculator-results-bar]').filter({ visible: true }).first();
-    const abrirAcoes = barraCelular.getByRole('button', { name: 'Exportar', exact: true });
+    const abrirAcoes = barraCelular.getByRole('button', { name: 'Ações', exact: true });
     if (await abrirAcoes.isVisible()) await abrirAcoes.click();
     const pdf = page.getByRole('button', { name: /^(PDF|PDF \/ Holerite)$/ }).filter({ visible: true }).first();
     if (!(await pdf.isVisible())) await page.locator('summary').filter({ hasText: /^Exportar$/ }).filter({ visible: true }).click();

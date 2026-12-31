@@ -74,7 +74,7 @@ export const MobileResultsBar: React.FC<MobileResultsBarProps> = ({
                                 : 'border-white/25 bg-white/10 text-neutral-100 hover:bg-white/15'
                         }`}
                     >
-                        Exportar
+                        Ações
                         {isAccordionOpen ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
                     </button>
                 </div>

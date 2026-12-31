@@ -29,7 +29,7 @@ for (const { nome, ...tela } of TELAS) {
             expect(await botoesCobertos(page), etapa).toEqual([]);
         }
         await irPara(page, 'Dados básicos');
-        await page.getByRole('button', { name: 'Exportar', exact: true }).click();
+        await page.getByRole('button', { name: 'Ações', exact: true }).click();
         expect(await botoesCobertos(page), 'ações abertas').toEqual([]);
 
         const texto = await alturaDaLinha(page, '[data-calculator-results-bar] [data-regime-previdenciario] p');
