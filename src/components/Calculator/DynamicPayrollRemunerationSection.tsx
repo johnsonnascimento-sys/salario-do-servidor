@@ -12,7 +12,6 @@ import { CommissionProfileFields } from './CommissionProfileFields';
 import { CommissionGasField } from './CommissionGasField';
 import { DynamicPayrollAQSection } from './DynamicPayrollAQSection';
 import { DynamicPayrollBaseSection } from './DynamicPayrollBaseSection';
-import { PensionRegimeQuestion } from './PensionRegimeQuestion';
 import type { RegimeNet } from '../../hooks/calculator/useRegimeNets';
 import type { PensionRegimeAnswer } from '../../utils/pensionRegimeStatus';
 import { DynamicPayrollTaxSection } from './DynamicPayrollTaxSection';
@@ -112,6 +111,7 @@ export const DynamicPayrollRemunerationSection: React.FC<DynamicPayrollRemunerat
         update,
         handleRegimePrevChange,
         handleRegimeAnswer,
+        regimeNets,
         showFunprespSection,
         previdenciaComplementar,
         funprespNormalOptions,
@@ -156,7 +156,6 @@ export const DynamicPayrollRemunerationSection: React.FC<DynamicPayrollRemunerat
                     update={update}
                     updateMany={updateMany}
                 />
-                <PensionRegimeQuestion state={state} nets={regimeNets} onAnswer={handleRegimeAnswer} styles={styles} />
                 <CommissionProfileFields section="basic" state={state} courtConfig={courtConfig} update={update} styles={styles} />
             </div>
 

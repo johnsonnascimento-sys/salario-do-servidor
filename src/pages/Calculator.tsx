@@ -296,7 +296,7 @@ export default function Calculator() {
     }
 
     const regimeStatus = describePensionRegime(effectiveState);
-    const regimeNotice = regimeStatus && { status: regimeStatus, nets: regimeNets, onConfirm: () => selectSearchResult({ kind: 'element', step: CALCULATOR_STEP.basic, elementId: PENSION_REGIME_QUESTION_ID }) };
+    const regimeNotice = regimeStatus && { status: regimeStatus, nets: regimeNets, onConfirm: () => selectSearchResult({ kind: 'element', step: CALCULATOR_STEP.pension, elementId: PENSION_REGIME_QUESTION_ID }) };
     const onExportPDF = unlessInvalidEntry(() => exportPayslip('pdf'));
     const onExportExcel = unlessInvalidEntry(() => exportPayslip('excel'));
     const payslipActions = {

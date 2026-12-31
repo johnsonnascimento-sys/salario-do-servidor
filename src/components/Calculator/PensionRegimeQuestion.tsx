@@ -6,7 +6,7 @@ import { HelpContentLinks } from './HelpContentLinks';
 import { RegimeNets } from './RegimeNotice';
 import { calculatorTargetClass } from './hooks/useCalculatorTargetFocus';
 
-export const PENSION_REGIME_QUESTION_ID = 'pergunta-regime-previdenciario';
+export const PENSION_REGIME_QUESTION_ID = 'regime-previdenciario';
 
 const OPTIONS: Array<{ value: PensionRegimeAnswer; label: string; help: string }> = [
     { value: 'antigo', label: 'Sem limite do teto do INSS', help: 'O PSS incide sobre toda a base de contribuição.' },
@@ -26,15 +26,15 @@ const PensionRegimeGuidance: React.FC = () => (
     </div>
 );
 
-/** Pergunta de "Dados básicos". Usa a mesma resposta da etapa de Previdência. */
+/** Pergunta unificada de regime previdenciário (etapa Previdência e abono e Simulação Rápida). */
 export const PensionRegimeQuestion: React.FC<{
     state: PensionRegimeSource;
     nets: RegimeNet[] | null;
     onAnswer: (answer: PensionRegimeAnswer) => void;
     styles: any;
-    intro?: string;
-    headingAs?: 'h2' | 'h4';
-}> = ({ state, nets, onAnswer, styles, intro, headingAs: Heading = 'h4' }) => {
+    disabled?: boolean;
+    headingAs?: 'h2' | 'h4' | 'h5';
+}> = ({ state, nets, onAnswer, styles, disabled = false, headingAs: Heading = 'h4' }) => {
     const id = useId();
     const status = describePensionRegime(state);
     if (!status || status.confirmation === 'nao_se_aplica') return null;
@@ -42,19 +42,34 @@ export const PensionRegimeQuestion: React.FC<{
     return (
         <section id={PENSION_REGIME_QUESTION_ID} tabIndex={-1} aria-labelledby={`${id}-titulo`}
             className={`${styles.formSection} ${calculatorTargetClass} space-y-3`}>
-            <CalculatorCardHeading help={{ label: 'Como saber seu regime previdenciário', content: <>
-                <PensionRegimeGuidance />
+            <CalculatorCardHeading help={{ label: 'Explicação sobre regime previdenciário', content: <>
+                <p>O Regime Próprio de Previdência Social (RPPS) é a previdência do servidor público. O PSS é a contribuição para esse regime que aparece no contracheque. Selecione o limite que se aplica à sua contribuição na competência da folha.</p>
+                <ul className="list-disc space-y-1 pl-5">
+                    <li><strong>Sem limite do teto do INSS.</strong> O PSS é calculado sobre as parcelas que compõem a base do RPPS, sem aplicar o teto do INSS.</li>
+                    <li><strong>Limitada ao teto do INSS.</strong> O PSS é calculado sobre a base do RPPS até o teto vigente na competência selecionada.</li>
+                    <li><strong>Não sei.</strong> Mostra o líquido nos dois casos e orienta como descobrir seu enquadramento, mantendo o regime atual enquanto você não confirma.</li>
+                </ul>
+                <p>No Poder Judiciário da União (PJU) e no Ministério Público da União (MPU), <strong>14/10/2013</strong> é o marco de início do regime de previdência complementar. Em regra, o limite se aplica a quem ingressou sob o novo regime ou formalizou a migração. Se você veio de outro cargo público sem interrupção do vínculo, confirme seu enquadramento com a Gestão de Pessoas. A data da posse no cargo atual, por si só, pode ser insuficiente.</p>
+                <p>As alíquotas progressivas do RPPS da União incidem por faixas de remuneração, conforme o art. 11 da Emenda Constitucional nº 103/2019.</p>
+                <p>Para reproduzir a inclusão de FC/CJ na base do PSS mensal do seu contracheque, marque a opção em Dados básicos, abaixo da seleção da função.</p>
+                <p className="space-x-1">
+                    <strong>Fundamentos legais</strong>{' '}
+                    <a className="underline" href="https://portal.stf.jus.br/constituicao-supremo/artigo.asp?abrirArtigo=40&amp;abrirBase=CF" target="_blank" rel="noreferrer">Constituição Federal, art. 40, caput e §§ 14 a 16</a>{' · '}
+                    <a className="underline" href="https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc103.htm" target="_blank" rel="noreferrer">Emenda Constitucional nº 103/2019, art. 11</a>{' · '}
+                    <a className="underline" href="https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l10.887.htm" target="_blank" rel="noreferrer">Lei nº 10.887/2004, art. 4º</a>{' · '}
+                    <a className="underline" href="https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12618.htm" target="_blank" rel="noreferrer">Lei nº 12.618/2012, arts. 1º e 3º</a>{' · '}
+                    <a className="underline" href="https://www.funprespjud.com.br/wp-content/uploads/2022/02/portaria_559_11-10-2013_dou_14102013.pdf" target="_blank" rel="noreferrer">Portaria Previc nº 559/2013, publicada em 14/10/2013</a>
+                </p>
                 <HelpContentLinks guides={['contribuicao-previdenciaria-pss-funpresp']} tables={['pss']} />
             </> }}>
                 <Heading id={`${id}-titulo`} className="text-h5 font-bold tracking-tight text-brand-ink dark:text-white">Regime previdenciário</Heading>
             </CalculatorCardHeading>
-            {intro && <p className="text-body-sm text-neutral-700 dark:text-neutral-300">{intro}</p>}
             <fieldset aria-describedby={`${id}-situacao`} className="space-y-2">
                 <legend className="text-body text-neutral-700 dark:text-neutral-200">Como é a sua contribuição para a previdência (PSS)?</legend>
                 {OPTIONS.map(option => (
                     <label key={option.value} className={styles.checkboxLabel}>
                         <input type="radio" name={`${id}-regime`} value={option.value} checked={answer === option.value}
-                            aria-describedby={`${id}-${option.value}`} onChange={() => onAnswer(option.value)}
+                            disabled={disabled} aria-describedby={`${id}-${option.value}`} onChange={() => onAnswer(option.value)}
                             className="h-4 w-4 shrink-0 accent-brand-blue" />
                         <span className="min-w-0">
                             <span className="block font-semibold">{option.label}</span>

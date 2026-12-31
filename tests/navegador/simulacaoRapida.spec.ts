@@ -95,6 +95,7 @@ for (const org of orgaos) {
       await page.getByLabel('Cargo', { exact: true }).selectOption(cargo);
       await page.getByLabel('Classe/Padrão').selectOption(padrao);
       if (fc) await page.locator('#dados-principais select[id$="-funcao"]').selectOption('fc1');
+      await irPara(page, 'Previdência e abono');
       await answerField(page, regime).check();
       if (aq) {
         await irPara(page, 'Adicional de Qualificação (AQ)');
@@ -149,6 +150,7 @@ for (const answer of [undefined, 'antigo', 'rpc', 'nao_sei'] as const) {
     await expect(page.getByLabel('Cargo', { exact: true })).toHaveValue('analista');
     await expect(page.getByLabel('Classe/Padrão')).toHaveValue('C13');
     await expect(page.locator('#dados-principais select[id$="-funcao"]')).toHaveValue('fc1');
+    await irPara(page, 'Previdência e abono');
     for (const value of Object.keys(regimes) as Array<keyof typeof regimes>) {
       await expect(answerField(page, value)).toBeChecked({ checked: answer === value });
     }
@@ -167,6 +169,7 @@ const activityPss = (page: Page) => page.getByRole('checkbox', { name: 'Incluir 
 
 test('a GAE é opcional e dá os mesmos totais da calculadora completa', async ({ page }) => {
   await openQuick(page, 'tst');
+  await expect(page.getByText('INSS significa Instituto Nacional do Seguro Social.')).toHaveCount(0);
   await chooseQuickCareer(page, 'analista', 'C13');
   await expect(activityField(page)).toHaveValue('0');
   await expect(netValue(page)).toHaveText(reais(NET_BASELINE[3].liquido.antigo));
@@ -331,6 +334,7 @@ test('o balão de modos aparece visível ao abrir a calculadora avançada direta
 
 test('o resultado aparece uma vez só e o demonstrativo abre a etapa Resultado da avançada', async ({ page }, info) => {
   await openQuick(page, 'tst');
+  await expect(page.getByText('INSS significa Instituto Nacional do Seguro Social.')).toHaveCount(0);
   await chooseQuickCareer(page, 'analista', 'C13');
   const valor = reais(NET_BASELINE[3].liquido.antigo);
   await expect(netValue(page)).toHaveText(valor);
@@ -347,6 +351,7 @@ test('o resultado aparece uma vez só e o demonstrativo abre a etapa Resultado d
 
 test('o quadro lateral e o rodapé da rápida são os da avançada', async ({ page }, info) => {
   await openQuick(page, 'tst');
+  await expect(page.getByText('INSS significa Instituto Nacional do Seguro Social.')).toHaveCount(0);
   await chooseQuickCareer(page, 'analista', 'C13');
   const valor = reais(NET_BASELINE[3].liquido.antigo);
   if (info.project.name === 'celular') {
@@ -730,6 +735,7 @@ test('falha 2: abrir em branco ou pelo comparador continua sem criar rascunho so
 
 test('falha 3a: recarregar, voltar e avançar mantêm a rápida; link do site começa em branco', async ({ page }) => {
   await openQuick(page, 'tst');
+  await expect(page.getByText('INSS significa Instituto Nacional do Seguro Social.')).toHaveCount(0);
   await chooseQuickCareer(page, 'analista', 'C13');
   await page.getByLabel('Função ou cargo em comissão').selectOption('fc1');
   await page.getByLabel('Dependentes para o Imposto de Renda').fill('2');
@@ -770,6 +776,7 @@ test('falha 3a: recarregar, voltar e avançar mantêm a rápida; link do site co
 
 test('falha 3b: voltar do avançado mantém a rápida, preserva VPNI e aplica campo comum alterado por último', async ({ page }) => {
   await openQuick(page, 'tst');
+  await expect(page.getByText('INSS significa Instituto Nacional do Seguro Social.')).toHaveCount(0);
   await chooseQuickCareer(page, 'analista', 'C13');
   await expect(netValue(page)).toHaveText(reais(17734.91));
 
@@ -929,6 +936,7 @@ test('com sessionStorage bloqueado, rápida e avançada seguem funcionando e man
     Storage.prototype.removeItem = bloquear(Storage.prototype.removeItem);
   });
   await openQuick(page, 'tst');
+  await expect(page.getByText('INSS significa Instituto Nacional do Seguro Social.')).toHaveCount(0);
   await chooseQuickCareer(page, 'analista', 'C13');
   await expect(netValue(page)).toHaveText(reais(17734.91));
   await addItems(page).click();
@@ -1047,6 +1055,7 @@ async function acionar(page: Page, nome: 'Salvar' | 'Holerites' | 'Limpar') {
 
 test('ajuste 3: Apagar rascunho e Limpar apagam também o rascunho da rápida', async ({ page }) => {
   await openQuick(page, 'tst');
+  await expect(page.getByText('INSS significa Instituto Nacional do Seguro Social.')).toHaveCount(0);
   await chooseQuickCareer(page, 'analista', 'C13');
   await expect(netValue(page)).toHaveText(reais(17734.91));
   await addItems(page).click();

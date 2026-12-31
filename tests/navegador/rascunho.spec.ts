@@ -15,6 +15,7 @@ async function preencher(page: Page) {
     await irPara(page, 'Dados básicos');
     await page.getByLabel('Cargo', { exact: true }).selectOption(cargo);
     await page.getByLabel('Classe/Padrão').selectOption(padrao);
+    await irPara(page, 'Previdência e abono');
     await page.getByRole('radio', { name: 'Limitada ao teto do INSS' }).check();
     await esperarLiquido(page, liquido.rpc);
 }
@@ -34,10 +35,12 @@ async function entrar(page: Page, email: string) {
 
 async function conferirRecuperado(page: Page) {
     await esperarLiquido(page, liquido.rpc);
-    await etapaAberta(page, 'Dados básicos');
+    await etapaAberta(page, 'Previdência e abono');
+    await expect(page.getByRole('radio', { name: 'Limitada ao teto do INSS' })).toBeChecked();
+    await irPara(page, 'Dados básicos');
     await expect(page.getByLabel('Cargo', { exact: true })).toHaveValue(cargo);
     await expect(page.getByLabel('Classe/Padrão')).toHaveValue(padrao);
-    await expect(page.getByRole('radio', { name: 'Limitada ao teto do INSS' })).toBeChecked();
+    await irPara(page, 'Previdência e abono');
 }
 
 test.beforeEach(() => { test.skip(Boolean(process.env.E2E_BASE_URL), 'usa sessões e holerites fictícios'); });
@@ -50,7 +53,7 @@ test('recarregar devolve o preenchimento e a etapa, sem guardar observações ne
     await preencher(page);
     await irPara(page, 'Observações/Notas');
     await page.locator('textarea').filter({ visible: true }).first().fill('processo 123 da Maria');
-    await irPara(page, 'Dados básicos');
+    await irPara(page, 'Previdência e abono');
     const texto = (await guardado(page))!;
     for (const fora of ['Maria', 'observacoes', '"nome"', '"liquido"', 'totalBruto', 'result']) expect(texto).not.toContain(fora);
 
@@ -175,7 +178,7 @@ test('holerite salvo vem antes do rascunho e não vira rascunho', async ({ page 
     await page.goto(`/simulador/tst?editPayslipId=${salvo.id}`);
     await esperarLiquido(page, salvo.liquido);
     await expect(avisoDoRascunho(page)).toHaveCount(0);
-    await irPara(page, 'Dados básicos');
+    await irPara(page, 'Previdência e abono');
     await page.getByRole('radio', { name: 'Sem limite do teto do INSS' }).check();
     expect(await guardado(page)).toBe(antes);
     await page.reload();

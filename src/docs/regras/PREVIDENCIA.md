@@ -11,7 +11,7 @@ A Funpresp deve ser apresentada em resumo compartilhado por folha mensal, 13º e
 1. Todo líquido calculado de PJU e MPU informa o regime usado, na tela, no PDF e no Excel. Na calculadora, nos holerites salvos e nas exportações, informa também se ele foi confirmado. O texto vem de `pensionRegimeStatus.ts`.
 2. A resposta fica em `regimePrevConfirmacao` (`confirmado` ou `nao_sei`), separada de `regimePrev`. Não entra nos parâmetros do motor e não muda valor. Campo ausente ou inválido é regime não confirmado: nunca deduzir a confirmação do regime salvo, da data de ingresso ou da participação na Funpresp.
 3. Holerite salvo sem a resposta abre com o mesmo código de regime (`antigo`, `novo_antigo`, `migrado` ou `rpc`) e os mesmos valores.
-4. Dados básicos e a etapa de Previdência gravam a resposta pelo mesmo caminho, `handleRegimeAnswer`, que muda o regime e a confirmação juntos. “Não sei” mantém o regime em uso.
+4. A pergunta de regime previdenciário fica em **Previdência e abono** (e na simulação rápida) e grava a resposta pelo caminho único `handleRegimeAnswer`, que muda o regime e a confirmação juntos. “Não sei” mantém o regime em uso.
 5. Com “Não sei”, o líquido do outro regime sai do mesmo motor, sem fórmula própria. Participação na Funpresp incompatível com o outro regime conta como não participação, como na troca feita pela pessoa. Sem cálculo possível, o valor não aparece.
 6. “Funpresp não incluída” aparece no regime limitado ao teto, sem participação informada.
 7. Só comissionado e cedido ou requisitado de fora veem o INSS ou o regime de origem, sem pergunta. A regra não vale para as folhas estaduais.

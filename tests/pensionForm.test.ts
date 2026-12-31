@@ -164,14 +164,18 @@ test('opções adicionais contam apenas opções ativas e recolher não muda ent
         update: (k,v) => calls.push([k,v]), handleRegimePrevChange: () => {}, showFunprespSection: true,
         previdenciaComplementar: config, funprespNormalOptions: [.03], handleFunprespParticipacaoChange: () => {} }));
     const regime = tree.root.findByProps({ id: 'regime-previdenciario' });
-    assert.deepEqual(regime.findAllByType('option').map(option => option.children.join('')), [
-        'Sem limite do teto do INSS', 'Limitada ao teto do INSS',
+    assert.deepEqual(regime.findAllByProps({ type: 'radio' }).map(radio => radio.props.value), [
+        'antigo', 'rpc', 'nao_sei',
     ]);
     const help = regime.findByProps({ 'aria-label': 'Explicação sobre regime previdenciário' });
     assert.equal(help.props['aria-expanded'], false);
     act(() => help.props.onClick());
-    const helpText = regime.findByProps({ role: 'note' }).findAllByType('p').map(paragraph => paragraph.children.join('')).join(' ');
+    const helpNote = regime.findByProps({ role: 'note' });
+    const helpText = helpNote.findAllByType('p').map(paragraph => paragraph.children.join('')).join(' ');
+    const helpItems = helpNote.findAllByType('strong').map(item => item.children.join('')).join(' ');
     assert.match(helpText, /FC\/CJ na base do PSS mensal.*Dados básicos/);
+    assert.match(helpText, /PJU.*MPU/);
+    assert.match(helpItems, /Não sei/);
     assert.equal(regime.findAllByType('input').filter(input => input.props.type === 'checkbox').length, 0);
     const funpresp = tree.root.findByProps({ id: 'funpresp-settings' });
     const details = funpresp.findAllByType('details').find(details => details.props.onToggle)!;

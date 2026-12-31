@@ -109,6 +109,7 @@ test('com rascunho existente, recupera os dados e o link prevalece sobre a etapa
     await irPara(page, 'Dados básicos');
     await page.getByLabel('Cargo', { exact: true }).selectOption(cargo);
     await page.getByLabel('Classe/Padrão').selectOption(padrao);
+    await irPara(page, 'Previdência e abono');
     await page.getByRole('radio', { name: 'Limitada ao teto do INSS' }).check();
     await esperarLiquido(page, liquido.rpc);
 
@@ -140,19 +141,20 @@ test('recarregar e "voltar" não repetem o atalho nem perdem dados', async ({ pa
     await irPara(page, 'Dados básicos');
     await page.getByLabel('Cargo', { exact: true }).selectOption(cargo);
     await page.getByLabel('Classe/Padrão').selectOption(padrao);
+    await irPara(page, 'Previdência e abono');
     await page.getByRole('radio', { name: 'Limitada ao teto do INSS' }).check();
     await esperarLiquido(page, liquido.rpc);
 
     await page.reload();
     await esperarLiquido(page, liquido.rpc);
-    await expect(page.getByRole('heading', { name: 'Dados básicos', level: 2, exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Previdência e abono', level: 2, exact: true })).toBeVisible();
     await expect(page.getByRole('dialog', { name: 'Adicionar crédito' })).toHaveCount(0);
 
     await page.goto('/guias/ferias-e-decimo-terceiro-servidor-publico');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await page.goBack();
     await esperarLiquido(page, liquido.rpc);
-    await expect(page.getByRole('heading', { name: 'Dados básicos', level: 2, exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Previdência e abono', level: 2, exact: true })).toBeVisible();
     await expect(page.getByRole('dialog', { name: 'Adicionar crédito' })).toHaveCount(0);
 });
 

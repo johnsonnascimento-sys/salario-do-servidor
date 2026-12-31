@@ -11,7 +11,7 @@ for (const { nome, cargo, padrao, liquido } of NET_BASELINE) {
         await esperarLiquido(page, liquido.antigo);
 
         await irPara(page, 'Previdência e abono');
-        await page.getByRole('combobox', { name: 'Base de cálculo da contribuição' }).selectOption('rpc');
+        await page.getByRole('radio', { name: 'Limitada ao teto do INSS' }).check();
         await esperarLiquido(page, liquido.rpc);
     });
 }
