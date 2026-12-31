@@ -10,6 +10,12 @@ import {
 } from '../agency/adapters/militaryStateToParams';
 import { mapStateToAgencyParams } from '../agency/adapters/stateToParams';
 import { resolveMonth } from '../config/monthlyRule';
+import { isSpecificGratificationAllowedForCareer, resolveOrgCapabilities } from '../config/orgCapabilities';
+import {
+  getGratificationSelectionPatch,
+  getSpecificGratificationOptionLabel,
+  isGratificationOutsideBases,
+} from '../../utils/gratificationSelection';
 import { AgencyCalculationEngine } from '../agency/engine/AgencyCalculationEngine';
 import { getPeriodData } from '../agency/engine/modules/baseCalculations';
 import { brazilianDate, formatBRL } from '../../components/Content/formatters';
@@ -22,6 +28,17 @@ import { functionLabel, spellOut, standardLabel } from './comparisonLabels';
 import { buildStateCivilComparisonState, calculateStateCivilComparison, resolveStateCivilSelection } from './stateCivilComparison';
 import type { StateCivilTitle, StateCivilWorkplaceId } from '../../types/stateCivilPayroll';
 
+export type ComparisonActivityGratification = '0' | 'gae' | 'gas' | 'gas_pesquisa';
+
+export interface ComparisonActivityGratificationOptions {
+  options: Array<{ value: Exclude<ComparisonActivityGratification, '0'>; label: string }>;
+  isMpuNorm: boolean;
+  pssAvailable: boolean;
+  pssDefaultRegistered: boolean;
+}
+
+const ACTIVITY_GRATIFICATIONS: Array<Exclude<ComparisonActivityGratification, '0'>> = ['gae', 'gas', 'gas_pesquisa'];
+
 export interface ComparisonSelection {
   cargo: string;
   padrao: string;
@@ -29,6 +46,9 @@ export interface ComparisonSelection {
   /** Só na folha federal: adicional de qualificação por título e por treinamento. */
   aqTitle?: number;
   aqTraining?: number;
+  /** Só na folha federal: gratificação de atividade (GAE/GAS) e opção de PSS. */
+  gratEspecificaTipo?: ComparisonActivityGratification;
+  incidirPSSGrat?: boolean;
   /** Só na folha militar: quinquênios reconhecidos, grau de insalubridade e alimentação. */
   servicePeriods?: number;
   hazardDegree?: MilitaryHazardDegree;
@@ -65,6 +85,8 @@ export interface ComparisonOptions {
   noFunctionLabel: string;
   /** Presente só na folha federal. */
   qualification?: QualificationOptions;
+  /** Presente só na folha federal: gratificações de atividade permitidas ao cargo. */
+  activityGratification?: ComparisonActivityGratificationOptions;
   /** Presente só na folha militar, com as escolhas que mudam o valor de cada posto. */
   military?: {
     hasServiceTime: boolean;
@@ -84,6 +106,7 @@ export interface ComparisonOptions {
 export interface ComparisonFigures {
   vencimento: number;
   gratificacao: number;
+  gratificacaoAtividade?: number;
   quinquenios: number;
   sextaParte: number;
   insalubridade: number;
@@ -114,7 +137,7 @@ export interface ComparisonFigures {
   /** Ressalva sobre uma escolha desta opção. */
   alert?: string;
   /** Nome que a carreira dá à parcela, quando difere do nome da linha. */
-  labels: Partial<Record<'vencimento' | 'gratificacao' | 'funcao' | 'previdencia' | 'assistenciaMedica', string>>;
+  labels: Partial<Record<'vencimento' | 'gratificacao' | 'gratificacaoAtividade' | 'funcao' | 'previdencia' | 'assistenciaMedica', string>>;
 }
 
 const SCENARIO = { title: '', subtitle: '', stateOverrides: {} };
@@ -236,6 +259,16 @@ export function resolveFederalComparisonSelection(
   const noFunctionCode = config.careerCatalog?.noFunctionCode ?? '0';
   const padrao = padroes.some((item) => item.value === wanted.padrao) ? wanted.padrao! : padroes[0]?.value ?? '';
   const qualification = resolveQualificationOptions(config, period, cargo, padrao);
+  const { specificGratification: gratCaps } = resolveOrgCapabilities(config);
+  const allowedGrats = ACTIVITY_GRATIFICATIONS.filter((type) =>
+    gratCaps.options.includes(type) && isSpecificGratificationAllowedForCareer(gratCaps.normativeProfile, cargo, type)
+  );
+  const gratEspecificaTipo: ComparisonActivityGratification = allowedGrats.find((type) => type === wanted.gratEspecificaTipo) ?? '0';
+  const pssDefault = getGratificationSelectionPatch(gratEspecificaTipo, config).incidirPSSGrat;
+  const pssAvailable = gratEspecificaTipo !== '0' && !isGratificationOutsideBases(gratEspecificaTipo, config);
+  const incidirPSSGrat = gratEspecificaTipo !== '0' && pssAvailable
+    ? (wanted.incidirPSSGrat ?? pssDefault ?? false)
+    : undefined;
 
   return {
     options: {
@@ -248,6 +281,12 @@ export function resolveFederalComparisonSelection(
       noFunctionCode,
       noFunctionLabel: config.careerCatalog?.noFunctionLabel ?? 'Sem função',
       qualification,
+      activityGratification: {
+        options: allowedGrats.map((type) => ({ value: type, label: getSpecificGratificationOptionLabel(type) })),
+        isMpuNorm: gratCaps.normativeProfile === 'mpu',
+        pssAvailable,
+        pssDefaultRegistered: typeof pssDefault === 'boolean',
+      },
     },
     selection: {
       cargo,
@@ -255,6 +294,7 @@ export function resolveFederalComparisonSelection(
       funcao: funcoes.some((item) => item.value === wanted.funcao) ? wanted.funcao! : noFunctionCode,
       aqTitle: qualification.titles.some((item) => item.value === wanted.aqTitle) ? wanted.aqTitle : 0,
       aqTraining: qualification.training.some((item) => item.value === wanted.aqTraining) ? wanted.aqTraining : 0,
+      ...(gratEspecificaTipo !== '0' ? { gratEspecificaTipo, ...(pssAvailable ? { incidirPSSGrat } : {}) } : {}),
     },
   };
 }
@@ -271,7 +311,14 @@ export function buildComparisonState(
   const { cargo, padrao, funcao, servicePeriods = 0, hazardDegree, foodDays = 0, mealShifts = {} } = selection;
   const state = { ...baseState(config, today, vigencia, periodOverride), cargo, padrao, ...common };
   if (!config.militaryPayroll) {
-    return { ...state, funcao, ...qualificationState(config, state.periodo, selection.aqTitle, selection.aqTraining) };
+    const gratType = selection.gratEspecificaTipo ?? '0';
+    return {
+      ...state,
+      funcao,
+      ...qualificationState(config, state.periodo, selection.aqTitle, selection.aqTraining),
+      ...getGratificationSelectionPatch(gratType, config),
+      ...(gratType !== '0' && selection.incidirPSSGrat !== undefined ? { incidirPSSGrat: selection.incidirPSSGrat } : {}),
+    };
   }
 
   const military = withMilitaryDefaults(state, config).military!;
@@ -319,6 +366,7 @@ export async function calculateComparison(
   const credits = {
     vencimento: amount(breakdown.vencimento),
     gratificacao: amount(breakdown.gaj),
+    gratificacaoAtividade: amount(breakdown.gratEspecifica),
     quinquenios: amount(breakdown.quinquenios),
     sextaParte: amount(breakdown.sextaParte),
     insalubridade: amount(breakdown.insalubridade),
@@ -353,6 +401,9 @@ export async function calculateComparison(
     labels: {
       vencimento: breakdown.remunerationModel?.baseLabel,
       gratificacao: spellOut(breakdown.remunerationModel?.gratificationLabel ?? ''),
+      ...(selection.gratEspecificaTipo && selection.gratEspecificaTipo !== '0'
+        ? { gratificacaoAtividade: spellOut(getSpecificGratificationOptionLabel(selection.gratEspecificaTipo)) }
+        : {}),
       previdencia: spellOut(rules?.pension.label ?? 'PSS'),
       ...(rules ? { funcao: rules.pro_labore?.label, assistenciaMedica: spellOut(rules.medical_assistance.label) } : {}),
     },

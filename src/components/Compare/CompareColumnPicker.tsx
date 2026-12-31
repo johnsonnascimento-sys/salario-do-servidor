@@ -80,6 +80,37 @@ export const CompareColumnPicker: React.FC<CompareColumnPickerProps> = ({
         {options?.funcoes.map((funcao) => <option key={funcao.value} value={funcao.value}>{withAmount(funcao)}</option>)}
       </select>
 
+      {selection && options?.activityGratification && options.activityGratification.options.length > 0 && (
+        <div className="mt-3 space-y-1.5">
+          <label htmlFor={`${id}-grat`} className={LABEL}>Gratificação de atividade</label>
+          <select
+            id={`${id}-grat`}
+            className={FIELD}
+            value={selection.gratEspecificaTipo ?? '0'}
+            onChange={(e) => {
+              const next = options.activityGratification!.options.find((item) => item.value === e.target.value)?.value ?? '0';
+              onChange({ gratEspecificaTipo: next, incidirPSSGrat: undefined });
+            }}
+          >
+            <option value="0">Nenhuma</option>
+            {options.activityGratification.options.map((item) => (
+              <option key={item.value} value={item.value}>{item.label}</option>
+            ))}
+          </select>
+          {selection.gratEspecificaTipo && selection.gratEspecificaTipo !== '0' && options.activityGratification.pssAvailable && (
+            <label className="flex items-start gap-2 text-caption text-neutral-700 dark:text-neutral-300">
+              <input
+                type="checkbox"
+                className="mt-0.5 h-4 w-4 shrink-0 accent-brand-blue"
+                checked={Boolean(selection.incidirPSSGrat)}
+                onChange={(e) => onChange({ incidirPSSGrat: e.target.checked })}
+              />
+              <span>Incluir a gratificação no cálculo da previdência (PSS)</span>
+            </label>
+          )}
+        </div>
+      )}
+
       {selection && qualificationFields.map(({ key, label, items }) => (
         <React.Fragment key={key}>
           <label htmlFor={`${id}-${key}`} className={`${LABEL} mt-3`}>{label}</label>

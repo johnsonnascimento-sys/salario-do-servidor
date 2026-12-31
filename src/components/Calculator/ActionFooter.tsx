@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { ChevronDown, Download, FileText, RotateCcw, Save, Table as TableIcon, User } from 'lucide-react';
+import { ChevronDown, Download, FileText, RotateCcw, Save, Scale, Table as TableIcon, User } from 'lucide-react';
 import { CalculatorState } from '../../types';
 import { formatCurrency } from '../../utils/calculations';
 import { RegimeNotice, type RegimeNoticeData } from './RegimeNotice';
@@ -12,6 +12,7 @@ interface ActionFooterProps {
     onOpenPayslips?: () => void;
     savingPayslip?: boolean;
     onClearCalculator?: () => void;
+    compareTo?: string;
     calculationReady?: boolean;
     canSaveOrExport?: boolean;
     resultMessage?: string;
@@ -31,6 +32,7 @@ export const ActionFooter: React.FC<ActionFooterProps> = ({
     onOpenPayslips,
     savingPayslip,
     onClearCalculator,
+    compareTo,
     calculationReady = true,
     canSaveOrExport = calculationReady,
     resultMessage = 'Calculando...',
@@ -100,6 +102,12 @@ export const ActionFooter: React.FC<ActionFooterProps> = ({
                 </div>
 
                 <div className="flex shrink-0 items-center gap-1.5">
+                    {calculationReady && compareTo && (
+                        <a href={compareTo} className={buttonClass} title="Comparar com outros órgãos ou ver progressão">
+                            <Scale size={17} aria-hidden="true" />
+                            <span>Comparar</span>
+                        </a>
+                    )}
                     <button type="button" onClick={onClearCalculator} className={buttonClass}>
                         <RotateCcw size={17} aria-hidden="true" />
                         <span>Limpar</span>

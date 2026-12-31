@@ -52,6 +52,7 @@ import { useCalculatorPageNavigation } from '../components/Calculator/hooks/useC
 import { isQuickSimulationOrg } from '../services/compare/quickComparison';
 import { SimulationModesCallout } from '../components/QuickSimulation/SimulationModesCallout';
 import { quickInputsFromAdvanced } from '../services/compare/simulationMode';
+import { buildCompareUrlFromCalculatorState } from '../services/compare/comparisonUrl';
 import { describePensionRegime } from '../utils/pensionRegimeStatus';
 import { trackSimulatorMilestone } from '../utils/analyticsPrivacy';
 import { PENSION_REGIME_QUESTION_ID } from '../components/Calculator/PensionRegimeQuestion';
@@ -373,10 +374,13 @@ export default function Calculator() {
     );
     const pendingRubrics = calculationPending ? state.rubricasExtras.filter(rubrica => calculationPending.rubricaIds.includes(rubrica.id)) : [];
 
+    const compareTo = calculationReady && courtConfig?.orgSlug && !effectiveState.commissionProfile
+        ? buildCompareUrlFromCalculatorState(courtConfig.orgSlug, effectiveState, courtConfig)
+        : undefined;
     return (
         <>
             <MobileResultsBar
-                {...payslipActions} resultLabel={resultLabel} calculationReady={calculationReady}
+                {...payslipActions} compareTo={compareTo} resultLabel={resultLabel} calculationReady={calculationReady}
                 resultMessage={resultMessage} liquido={effectiveState.liquido}
                 totalBruto={payrollTotals.payrollCredits} totalDescontos={payrollTotals.payrollDebits}
                 lastChange={lastChange.effect}
@@ -493,7 +497,7 @@ export default function Calculator() {
 
                     {!isResultStep && (
                         <LivePayslipSidebar
-                            {...payslipActions} state={effectiveState} courtConfig={courtConfig} agencyName={resolvedAgencyName}
+                            {...payslipActions} compareTo={compareTo} state={effectiveState} courtConfig={courtConfig} agencyName={resolvedAgencyName}
                             resultRows={resultRows} dailiesResultRows={dailiesResultRows} calculationReady={calculationReady}
                             resultLabel={resultLabel} resultMessage={resultMessage} errorDetail={errorDetail}
                             onViewFullResult={() => changeStep(CALCULATOR_STEP.result)}
@@ -503,7 +507,7 @@ export default function Calculator() {
                 </div>
 
                 <ActionFooter
-                    {...payslipActions} resultLabel={resultLabel} errorDetail={errorDetail} calculationReady={calculationReady}
+                    {...payslipActions} compareTo={compareTo} resultLabel={resultLabel} errorDetail={errorDetail} calculationReady={calculationReady}
                     resultMessage={resultMessage} state={effectiveState}
                     totalBruto={payrollTotals.payrollCredits} totalDescontos={payrollTotals.payrollDebits}
                     alwaysShowOnXl={isResultStep}

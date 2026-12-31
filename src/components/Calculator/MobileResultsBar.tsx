@@ -1,5 +1,5 @@
 import React, { useId, useState } from 'react';
-import { ChevronDown, ChevronUp, FileText, RotateCcw, Save, Table as TableIcon, User } from 'lucide-react';
+import { ChevronDown, ChevronUp, FileText, RotateCcw, Save, Scale, Table as TableIcon, User } from 'lucide-react';
 import { VersionBadge } from '../ui/VersionBadge';
 import { formatCurrency } from '../../utils/calculations';
 import { RegimeNotice, type RegimeNoticeData } from './RegimeNotice';
@@ -15,6 +15,7 @@ interface MobileResultsBarProps {
     onSavePayslip?: () => void;
     onOpenPayslips?: () => void;
     onClearCalculator?: () => void;
+    compareTo?: string;
     calculationReady?: boolean;
     canSaveOrExport?: boolean;
     resultMessage?: string;
@@ -33,6 +34,7 @@ export const MobileResultsBar: React.FC<MobileResultsBarProps> = ({
     onSavePayslip,
     onOpenPayslips,
     onClearCalculator,
+    compareTo,
     calculationReady = true,
     canSaveOrExport = calculationReady,
     resultMessage = 'Calculando...',
@@ -138,6 +140,12 @@ export const MobileResultsBar: React.FC<MobileResultsBarProps> = ({
                             <TableIcon size={17} aria-hidden="true" />
                             <span>Excel</span>
                         </button>
+                        {calculationReady && compareTo && (
+                            <a href={compareTo} className={`col-span-2 ${actionClass}`}>
+                                <Scale size={17} aria-hidden="true" />
+                                <span>Comparar cargos / progressão</span>
+                            </a>
+                        )}
                     </div>
                     <div className="flex justify-center border-t border-white/10 pt-2">
                         <VersionBadge />
