@@ -17,6 +17,8 @@ import { militaryRoleText } from '../../utils/militaryPayslip';
 import { stateCivilRoleText } from '../../utils/stateCivilPayslip';
 import { formatCurrency } from '../../utils/calculations';
 import { RegimeNotice, type RegimeNoticeData } from './RegimeNotice';
+import { LastChangeNotice } from './LastChangeNotice';
+import type { LastChangeEffect } from './hooks/useLastChangeEffect';
 import { getPayrollPresentation } from '../../utils/payrollPresentation';
 
 interface ResultsOverviewProps {
@@ -34,6 +36,7 @@ interface ResultsOverviewProps {
   canSaveOrExport?: boolean;
   savingPayslip?: boolean;
   regimeNotice?: RegimeNoticeData | null;
+  lastChange?: LastChangeEffect | null;
 }
 
 const formatPercent = (value: number) => value.toFixed(1).replace('.', ',');
@@ -53,6 +56,7 @@ export const ResultsOverview: React.FC<ResultsOverviewProps> = ({
   canSaveOrExport = true,
   savingPayslip = false,
   regimeNotice,
+  lastChange,
 }) => {
   const summary = getPayrollPresentation(state, resultRows, dailiesResultRows);
 
@@ -143,6 +147,11 @@ export const ResultsOverview: React.FC<ResultsOverviewProps> = ({
                 {calculationReady ? formatCurrency(summary.payrollNet) : resultMessage}
               </p>
             </div>
+            {calculationReady && lastChange && (
+              <div className="calculator-desktop-only">
+                <LastChangeNotice effect={lastChange} variant="full" />
+              </div>
+            )}
             {calculationReady && <RegimeNotice notice={regimeNotice} tone="dark" showNets />}
 
             {calculationReady &&

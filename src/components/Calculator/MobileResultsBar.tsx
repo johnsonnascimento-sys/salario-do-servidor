@@ -3,6 +3,8 @@ import { ChevronDown, ChevronUp, FileText, RotateCcw, Save, Table as TableIcon, 
 import { VersionBadge } from '../ui/VersionBadge';
 import { formatCurrency } from '../../utils/calculations';
 import { RegimeNotice, type RegimeNoticeData } from './RegimeNotice';
+import { LastChangeNotice } from './LastChangeNotice';
+import type { LastChangeEffect } from './hooks/useLastChangeEffect';
 
 interface MobileResultsBarProps {
     liquido: number;
@@ -19,6 +21,7 @@ interface MobileResultsBarProps {
     resultLabel?: string;
     savingPayslip?: boolean;
     regimeNotice?: RegimeNoticeData | null;
+    lastChange?: LastChangeEffect | null;
 }
 
 export const MobileResultsBar: React.FC<MobileResultsBarProps> = ({
@@ -36,6 +39,7 @@ export const MobileResultsBar: React.FC<MobileResultsBarProps> = ({
     resultLabel = 'Líquido do holerite',
     savingPayslip = false,
     regimeNotice,
+    lastChange,
 }) => {
     const [isAccordionOpen, setIsAccordionOpen] = useState(false);
     const panelId = useId();
@@ -72,6 +76,7 @@ export const MobileResultsBar: React.FC<MobileResultsBarProps> = ({
                         {isAccordionOpen ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
                     </button>
                 </div>
+                {calculationReady && lastChange && <LastChangeNotice effect={lastChange} variant="compact" className="mt-1" />}
                 {calculationReady && <RegimeNotice notice={regimeNotice} tone="dark" compact className="mt-1" />}
 
                 <div
@@ -79,6 +84,7 @@ export const MobileResultsBar: React.FC<MobileResultsBarProps> = ({
                     hidden={!isAccordionOpen}
                     className="mt-3 max-h-[45dvh] space-y-3 overflow-y-auto border-t border-white/10 pt-3"
                 >
+                    {calculationReady && lastChange && <LastChangeNotice effect={lastChange} variant="detail" />}
                     {calculationReady && totalBruto !== undefined && totalDescontos !== undefined && (
                         <div className="grid grid-cols-2 gap-2">
                             <div className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 dark:bg-neutral-900">

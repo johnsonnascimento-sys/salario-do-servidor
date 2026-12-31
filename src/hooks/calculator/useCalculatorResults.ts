@@ -211,5 +211,6 @@ export const useCalculatorResults = (
     }, [resolvedState, engineState, courtConfig, calculationStatus, agency?.slug]);
 
     return { ...resultGroups, calculationStatus, calculationError, calculationPending,
+        calculationInputToken: inputToken,
         pensionContexts: isCurrent ? completed.pensionContexts ?? null : null };
 };

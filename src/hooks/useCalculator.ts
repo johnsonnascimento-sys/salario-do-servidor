@@ -108,7 +108,7 @@ export const useCalculator = (options?: { hasInMemoryResumed?: boolean }) => {
 
     const { donationModalOpen, setDonationModalOpen, failedExport, download } = useCalculatorExport();
 
-    const { effectiveState: liveResolvedState, calculatedState: liveCalculatedState, resultRows: liveResultRows, dailiesResultRows, calculationStatus: liveCalculationStatus, calculationError: liveCalculationError, calculationPending, pensionContexts } = useCalculatorResults(
+    const { effectiveState: liveResolvedState, calculatedState: liveCalculatedState, resultRows: liveResultRows, dailiesResultRows, calculationStatus: liveCalculationStatus, calculationError: liveCalculationError, calculationPending, calculationInputToken, pensionContexts } = useCalculatorResults(
         state,
         agencyService,
         courtConfig,
@@ -265,6 +265,7 @@ export const useCalculator = (options?: { hasInMemoryResumed?: boolean }) => {
         calculationStatus,
         calculationError,
         calculationPending,
+        calculationInputToken,
         pensionContexts,
         regimeNets,
         calculationReady,
