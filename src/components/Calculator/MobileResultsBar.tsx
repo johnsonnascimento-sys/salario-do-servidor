@@ -1,5 +1,4 @@
 import React, { useId, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { ChevronDown, ChevronUp, FileText, RotateCcw, Save, Scale, Table as TableIcon, User } from 'lucide-react';
 import { VersionBadge } from '../ui/VersionBadge';
 import { formatCurrency } from '../../utils/calculations';
@@ -142,10 +141,10 @@ export const MobileResultsBar: React.FC<MobileResultsBarProps> = ({
                             <span>Excel</span>
                         </button>
                         {calculationReady && compareTo && (
-                            <Link to={compareTo} className={`col-span-2 ${actionClass}`}>
+                            <a href={compareTo} className={`col-span-2 ${actionClass}`}>
                                 <Scale size={17} aria-hidden="true" />
                                 <span>Comparar cargos / progressão</span>
-                            </Link>
+                            </a>
                         )}
                     </div>
                     <div className="flex justify-center border-t border-white/10 pt-2">

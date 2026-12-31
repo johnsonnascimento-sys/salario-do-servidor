@@ -1,5 +1,4 @@
 import React, { useRef } from 'react';
-import { Link } from 'react-router-dom';
 import { ChevronDown, Download, FileText, RotateCcw, Save, Scale, Table as TableIcon, User } from 'lucide-react';
 import { CalculatorState } from '../../types';
 import { formatCurrency } from '../../utils/calculations';
@@ -104,10 +103,10 @@ export const ActionFooter: React.FC<ActionFooterProps> = ({
 
                 <div className="flex shrink-0 items-center gap-1.5">
                     {calculationReady && compareTo && (
-                        <Link to={compareTo} className={buttonClass} title="Comparar com outros órgãos ou ver progressão">
+                        <a href={compareTo} className={buttonClass} title="Comparar com outros órgãos ou ver progressão">
                             <Scale size={17} aria-hidden="true" />
                             <span>Comparar</span>
-                        </Link>
+                        </a>
                     )}
                     <button type="button" onClick={onClearCalculator} className={buttonClass}>
                         <RotateCcw size={17} aria-hidden="true" />

@@ -1,5 +1,4 @@
 import React, { useMemo } from 'react';
-import { Link } from 'react-router-dom';
 import {
     AlertCircle,
     ArrowRight,
@@ -331,10 +330,10 @@ export const LivePayslipSidebar: React.FC<LivePayslipSidebarProps> = ({
                         </button>
                     </div>
                     {calculationReady && compareTo && (
-                        <Link to={compareTo} className={`${secondaryActionClass} w-full`}>
+                        <a href={compareTo} className={`${secondaryActionClass} w-full`}>
                             <Scale className="h-4 w-4 shrink-0 text-brand-blue dark:text-brand-sky" aria-hidden="true" />
                             <span>Comparar cargos / progressão</span>
-                        </Link>
+                        </a>
                     )}
                 </div>
             </div>
