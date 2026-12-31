@@ -32,7 +32,7 @@ const ORG_CONFIGS: Record<string, { name: string; power: string; overtimeHours: 
         caps: {},
     },
     mpu: {
-        name: 'MPU (MPM, MPF, MPT, MPDFT e CNMP)',
+        name: 'Ministério Público da União (MPM, MPF, MPT, MPDFT e CNMP)',
         power: 'MPU',
         overtimeHours: 200,
         status: 'beta',

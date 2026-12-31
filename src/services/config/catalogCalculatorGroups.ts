@@ -31,7 +31,7 @@ export const catalogCalculatorGroups = [
   },
   {
     org_slug: 'mpu',
-    org_name: 'MPU (MPM, MPF, MPT, MPDFT e CNMP)',
+    org_name: 'Ministério Público da União (MPM, MPF, MPT, MPDFT e CNMP)',
     short_name: 'MPU',
     members: ['mpf', 'mpt', 'mpm', 'mpdft', 'cnmp'],
   },
