@@ -39,42 +39,45 @@ export const CompareHighlight = React.forwardRef<HTMLElement, { columns: Compare
       tabIndex={-1}
       aria-labelledby={HEADING_ID}
       style={{ scrollMarginTop: top + 8 }}
-      className="rounded-2xl border border-primary-200 bg-primary-50 p-4 sm:p-6 dark:border-neutral-700 dark:bg-neutral-900"
+      className="overflow-hidden rounded-2xl border border-white/10 bg-brand-ink text-white shadow-card dark:border-neutral-700 dark:bg-neutral-900"
     >
-      <h2 id={HEADING_ID} className="text-h3 font-extrabold text-brand-ink dark:text-white">Diferença mensal no líquido</h2>
+      <div aria-hidden="true" className="h-1 w-full brand-gradient" />
+      <div className="p-4 sm:p-6">
+      <h2 id={HEADING_ID} className="text-h3 font-extrabold">Diferença mensal no líquido</h2>
       <ul className={`mt-4 grid gap-3 ${columns.length > 2 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
         {columns.map((column, index) => {
           const liquid = column.figures?.liquido;
           const difference = index > 0 ? monthlyDifference(column, columns[0]) : undefined;
           return (
-            <li key={column.id} className="min-w-0 rounded-xl bg-white p-4 dark:bg-neutral-800">
-              <span className="block text-body-sm font-extrabold text-brand-ink dark:text-white">{column.title}: {column.orgName}</span>
-              <span className="block text-caption text-neutral-600 dark:text-neutral-400">{column.subtitle}</span>
+            <li key={column.id} className="min-w-0 rounded-xl border border-white/10 bg-white/5 p-4 dark:bg-neutral-800/80">
+              <span className="block text-body-sm font-extrabold text-brand-sky">{column.title}: {column.orgName}</span>
+              <span className="block text-caption text-neutral-300">{column.subtitle}</span>
               {difference && (
-                <p className="mt-2 text-brand-ink dark:text-white">
-                  <strong className="block text-h2 font-extrabold tabular-nums">{difference}</strong>
+                <p className="mt-2">
+                  <strong className={`block font-mono text-h2 font-extrabold tabular-nums ${difference.endsWith('mais') ? 'text-brand-green' : difference.endsWith('menos') ? 'text-error-300' : 'text-white'}`}>{difference}</strong>
                   <span className="block text-body-sm">por mês que a {columns[0].title}</span>
                 </p>
               )}
               {typeof liquid === 'number' && (
-                <p className="mt-2 text-body-sm text-neutral-800 dark:text-neutral-200">
+                <p className="mt-2 text-body-sm text-neutral-200">
                   Líquido estimado <span className="font-bold tabular-nums">{formatBRL(liquid)}</span>
-                  {column.regime && <span className="block text-caption text-neutral-600 dark:text-neutral-400">{column.regime}</span>}
+                  {column.regime && <span className="block text-caption text-neutral-300">{column.regime}</span>}
                 </p>
               )}
               {index > 0 && !difference && typeof liquid === 'number' && (
-                <p className="mt-1 text-caption text-neutral-600 dark:text-neutral-400">Sem diferença: falta o líquido da {columns[0].title}.</p>
+                <p className="mt-1 text-caption text-neutral-300">Sem diferença: falta o líquido da {columns[0].title}.</p>
               )}
               {hasMissingItem(column) && (
-                <p className="mt-1 text-caption font-semibold text-warning-700 dark:text-warning-300">Há parcela não informada, fora deste líquido.</p>
+                <p className="mt-1 text-caption font-semibold text-warning-300">Há parcela não informada, fora deste líquido.</p>
               )}
               {column.message && (
-                <p role="status" className="mt-1 text-caption font-semibold text-warning-700 dark:text-warning-300">{column.message}</p>
+                <p role="status" className="mt-1 text-caption font-semibold text-warning-300">{column.message}</p>
               )}
             </li>
           );
         })}
       </ul>
+      </div>
     </section>
   )
 );
